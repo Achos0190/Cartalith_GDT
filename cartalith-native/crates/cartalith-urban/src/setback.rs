@@ -346,27 +346,100 @@ pub const GATE_NEAR_M: f64 = 12.0;
 /// (`crate::cleanup::clear_fort_zone_keeping`, which kills every street through the curtain away from a gate) keeps the
 /// town's crossing. 483920 #30 at 2 048: the host's road crossed the river 33 m from its wall's nearest gate and the
 /// sweep killed the only crossing. Returns the gates added. Never moves a wall or a street.
-pub fn gate_bridges(site: &crate::site::Site, g: &crate::graph::Graph, wall: &mut crate::growth::WallState) -> usize {
+///
+/// `approaches`, the market (Ruling IB, PS-7; `generate_pass` passes it for a town with a street grain only): the
+/// streets joining each crossing to the market count as the bridge road too ([`bridge_roads`]), so where the wall runs
+/// between the market and its bridgehead the road meets it at a gate. 483920 #19 at 2 048 x 1 536 with `urban_parallel_streets` on: the
+/// refitted wall ran 5 m outside the market, between it and the bridgehead, and the sweep killed the approach's stub.
+pub fn gate_bridges(site: &crate::site::Site, g: &crate::graph::Graph, wall: &mut crate::growth::WallState, approaches: Option<Vec2>) -> usize {
     let (Some(ring), Some(land)) = (wall.ring.clone(), wall.land_arc.clone()) else { return 0 };
     let mut added = 0;
+    let near = approaches.map_or_else(std::collections::HashSet::new, |m| bridge_roads(site, g, m));
+    let approaches = approaches.is_some();
+    // HZ: the midpoint within 15 m outside the land arc, a gate within `GATE_NEAR_M`. Ruling IB (`approaches`): the
+    // sweep's own test (`crate::cleanup::clear_fort_zone_keeping`: an end or the midpoint in its clear band, judged at
+    // the midpoint; a gate within its keep radius), so every street of the bridge road the sweep would judge keeps a
+    // gate. 483920 #30 at 2 048 x 1 311 with the switch on: its town bridge's far end grazed the wall (nearest gate
+    // 56 m) and the host road's approach ran just outside it; both were swept, and the setback was refused.
+    let clear_dist = if approaches { crate::cleanup::fort_clear_dist(wall) } else { 15.0 };
+    let clear = |p: Vec2| !crate::geom::point_in_poly(p, &ring) && crate::growth::dist_to_line(p, &land) < clear_dist;
     for e in g.edges.iter().filter(|e| e.alive && e.cls != "quay") {
         let (a, b) = (g.nodes[e.a].pt(), g.nodes[e.b].pt());
-        if !site.river.windows(2).any(|w| crate::geom::seg_int(a, b, w[0], w[1]).is_some()) {
+        if !near.contains(&e.id) && !crosses_river(site, a, b) {
             continue;
         }
         let mid = a.lerp(b, 0.5);
         let mut pts = crate::growth::ring_crossings(&ring, a, b);
-        if pts.is_empty() && !crate::geom::point_in_poly(mid, &ring) && crate::growth::dist_to_line(mid, &land) < 15.0 {
+        let grazes = if approaches { clear(mid) || clear(a) || clear(b) } else { clear(mid) };
+        if pts.is_empty() && grazes {
             pts.push(mid);
         }
+        let keep = if approaches { crate::cleanup::fort_keep_r(clear_dist, e.cls) } else { GATE_NEAR_M };
         for pt in pts {
-            if !wall.gates.iter().any(|gt| gt.pt.dist(pt) < GATE_NEAR_M) {
+            if !wall.gates.iter().any(|gt| gt.pt.dist(pt) < keep) {
                 wall.gates.push(crate::growth::Gate { pt, water: false, prov: GATE_PROV.to_string() });
                 added += 1;
             }
         }
     }
     added
+}
+
+/// Whether the segment `a`-`b` crosses the town's river centreline.
+fn crosses_river(site: &crate::site::Site, a: Vec2, b: Vec2) -> bool {
+    site.river.windows(2).any(|w| crate::geom::seg_int(a, b, w[0], w[1]).is_some())
+}
+
+/// **Not the reference -- Ruling IB (owner, 2026-11-28)**: the town's bridge roads. For each live edge crossing the
+/// town's river, the shortest way along the live streets from the market to the nearer end of the crossing (by
+/// length; a quay may be walked but is never returned, since the sweep and the wall hug never take one): the road
+/// that joins the crossing to the town. Read by [`gate_bridges`] and by `crate::wallhug::hug_wall`, which must never
+/// take such a street for a stray one. Empty with no street within 200 m of the market (as [`reseek_crossing`]).
+/// 483920 #19 at 2 048 x 1 536: the approach from the market to the bridgehead was two edges from the crossing (the
+/// embankment split the bridge); #30 at 2 048 x 1 311: the host road's crossing joined the town along the bank,
+/// outside the wall. Never mutates the graph.
+pub fn bridge_roads(site: &crate::site::Site, g: &crate::graph::Graph, market: Vec2) -> std::collections::HashSet<usize> {
+    use std::cmp::Reverse;
+    let mut out = std::collections::HashSet::new();
+    let crossings: Vec<usize> =
+        g.edges.iter().filter(|e| e.alive && e.cls != "quay" && crosses_river(site, g.nodes[e.a].pt(), g.nodes[e.b].pt())).map(|e| e.id).collect();
+    let Some(start) = g.nearest_node(market.x, market.y, 200.0).filter(|_| !crossings.is_empty()) else { return out };
+    // Dijkstra from the market. Lengths are non-negative, so their bit patterns order as the numbers do; ties go to
+    // the lower node id, so the path is reproducible.
+    let mut dist = vec![f64::INFINITY; g.nodes.len()];
+    let mut via: Vec<Option<usize>> = vec![None; g.nodes.len()];
+    let mut heap = std::collections::BinaryHeap::from([Reverse((0f64.to_bits(), start))]);
+    dist[start] = 0.0;
+    while let Some(Reverse((d, n))) = heap.pop() {
+        let d = f64::from_bits(d);
+        if d > dist[n] {
+            continue;
+        }
+        for &k in &g.nodes[n].adj {
+            let e = &g.edges[k];
+            if !e.alive {
+                continue;
+            }
+            let m = if e.a == n { e.b } else { e.a };
+            let nd = d + g.nodes[n].pt().dist(g.nodes[m].pt());
+            if nd < dist[m] {
+                dist[m] = nd;
+                via[m] = Some(k);
+                heap.push(Reverse((nd.to_bits(), m)));
+            }
+        }
+    }
+    for c in crossings {
+        let (ea, eb) = (g.edges[c].a, g.edges[c].b);
+        let mut n = if dist[ea] <= dist[eb] { ea } else { eb };
+        while let Some(k) = via[n] {
+            if g.edges[k].cls != "quay" {
+                out.insert(k);
+            }
+            n = if g.edges[k].a == n { g.edges[k].b } else { g.edges[k].a };
+        }
+    }
+    out
 }
 
 /// The provenance of a gate [`gate_bridges`] adds.

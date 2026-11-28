@@ -196,12 +196,12 @@ fn a_bridge_road_at_the_wall_gets_a_gate_unless_one_is_near() {
     g.add_street(300.0, 500.0, 300.0, 730.0, "primary", 6.0, 0, "t");
     let ring = vec![Vec2::new(100.0, 100.0), Vec2::new(1500.0, 100.0), Vec2::new(1500.0, 545.0), Vec2::new(100.0, 545.0)];
     let mut wall = crate::growth::WallState { ring: Some(ring), land_arc: Some(vec![Vec2::new(100.0, 545.0), Vec2::new(1500.0, 545.0)]), ..Default::default() };
-    assert_eq!(gate_bridges(&site, &g, &mut wall), 1);
+    assert_eq!(gate_bridges(&site, &g, &mut wall, None), 1);
     assert!((wall.gates[0].pt.y - 545.0).abs() < 1e-6 && (wall.gates[0].pt.x - 300.0).abs() < 1e-6);
     wall.gates = vec![crate::growth::Gate { pt: Vec2::new(305.0, 545.0), water: false, prov: String::new() }];
-    assert_eq!(gate_bridges(&site, &g, &mut wall), 0);
+    assert_eq!(gate_bridges(&site, &g, &mut wall, None), 0);
     wall.gates = vec![crate::growth::Gate { pt: Vec2::new(315.0, 545.0), water: false, prov: String::new() }];
-    assert_eq!(gate_bridges(&site, &g, &mut wall), 1);
+    assert_eq!(gate_bridges(&site, &g, &mut wall, None), 1);
 }
 
 /// Protects Ruling HZ's street rule: with none of the market's streets across the river, one is laid from the street
@@ -238,10 +238,57 @@ fn a_bridge_road_grazing_the_wall_gets_a_gate_at_its_midpoint() {
     g.add_street(300.0, 530.0, 300.0, 730.0, "primary", 6.0, 0, "t");
     let ring = vec![Vec2::new(100.0, 100.0), Vec2::new(1500.0, 100.0), Vec2::new(1500.0, 500.0), Vec2::new(100.0, 500.0)];
     let mut wall = crate::growth::WallState { ring: Some(ring.clone()), land_arc: Some(vec![Vec2::new(310.0, 600.0), Vec2::new(310.0, 660.0)]), ..Default::default() };
-    assert_eq!(gate_bridges(&site, &g, &mut wall), 1);
+    assert_eq!(gate_bridges(&site, &g, &mut wall, None), 1);
     assert!((wall.gates[0].pt.y - 630.0).abs() < 1e-6);
     wall.gates.clear();
     wall.land_arc = Some(vec![Vec2::new(340.0, 600.0), Vec2::new(340.0, 660.0)]);
-    assert_eq!(gate_bridges(&site, &g, &mut wall), 0);
+    assert_eq!(gate_bridges(&site, &g, &mut wall, None), 0);
 }
 
+
+/// Protects Ruling IB's bridge road (PS-7): the streets joining a crossing to the market are the shortest way from the
+/// market to the bridge's nearer end, a branch off it is not, and a quay is walked but never returned.
+#[test]
+fn the_bridge_road_is_the_way_from_the_market_to_the_crossing() {
+    let site = river_site();
+    let mut g = crate::graph::Graph::new();
+    g.add_street(300.0, 300.0, 300.0, 520.0, "street", 4.0, 0, "approach");
+    g.add_street(300.0, 520.0, 300.0, 730.0, "primary", 6.0, 0, "bridge");
+    g.add_street(300.0, 300.0, 100.0, 300.0, "street", 4.0, 0, "branch");
+    let roads = bridge_roads(&site, &g, Vec2::new(300.0, 300.0));
+    assert_eq!(roads, std::collections::HashSet::from([0]), "the approach only (the bridge is the crossing itself)");
+    // Joined to the market only along a quay: the quay is walked, not returned.
+    let mut h = crate::graph::Graph::new();
+    h.add_street(300.0, 300.0, 400.0, 520.0, "quay", 4.0, 0, "quay");
+    h.add_street(400.0, 520.0, 400.0, 730.0, "primary", 6.0, 0, "bridge");
+    assert!(bridge_roads(&site, &h, Vec2::new(300.0, 300.0)).is_empty());
+    assert!(bridge_roads(&site, &g, Vec2::new(1600.0, 100.0)).is_empty(), "no street within 200 m of the market");
+}
+
+/// Protects Ruling IB's gates (PS-7, 483920 #19 and #30 at 2 048): with the market given, the wall is gated where the
+/// bridge road passes it (here the approach, which crosses the ring; HZ alone gates only the crossing street, so
+/// none), and a crossing whose end alone grazes the wall is gated at its midpoint, as the rampart sweep judges it.
+#[test]
+fn a_grained_town_gates_its_bridge_road_where_the_sweep_would_cut_it() {
+    let site = river_site();
+    let ring = vec![Vec2::new(100.0, 100.0), Vec2::new(1500.0, 100.0), Vec2::new(1500.0, 450.0), Vec2::new(100.0, 450.0)];
+    let land = Some(vec![Vec2::new(100.0, 450.0), Vec2::new(1500.0, 450.0)]);
+    let mut g = crate::graph::Graph::new();
+    g.add_street(300.0, 300.0, 300.0, 520.0, "street", 4.0, 0, "approach");
+    g.add_street(300.0, 520.0, 300.0, 730.0, "primary", 6.0, 0, "bridge");
+    let mut wall = crate::growth::WallState { ring: Some(ring.clone()), land_arc: land.clone(), ..Default::default() };
+    assert_eq!(gate_bridges(&site, &g, &mut wall, None), 0, "HZ: the crossing street stands clear of the wall");
+    assert_eq!(gate_bridges(&site, &g, &mut wall, Some(Vec2::new(300.0, 300.0))), 1);
+    assert!((wall.gates[0].pt.y - 450.0).abs() < 1e-6 && (wall.gates[0].pt.x - 300.0).abs() < 1e-6);
+    // The crossing's near end 5 m outside the land arc, its midpoint 85 m off: HZ reads the midpoint only.
+    let mut h = crate::graph::Graph::new();
+    h.add_street(300.0, 540.0, 300.0, 720.0, "primary", 6.0, 0, "bridge");
+    let arc = Some(vec![Vec2::new(250.0, 535.0), Vec2::new(350.0, 535.0)]);
+    let mut wall = crate::growth::WallState { ring: Some(ring), land_arc: arc, ..Default::default() };
+    assert_eq!(gate_bridges(&site, &h, &mut wall, None), 0);
+    assert_eq!(gate_bridges(&site, &h, &mut wall, Some(Vec2::new(300.0, 540.0))), 1);
+    assert!((wall.gates[0].pt.y - 630.0).abs() < 1e-6);
+    // A gate 20 m from that midpoint already keeps a primary (the sweep's keep radius, 15 + 16 m), so none is added.
+    wall.gates = vec![crate::growth::Gate { pt: Vec2::new(300.0, 610.0), water: false, prov: String::new() }];
+    assert_eq!(gate_bridges(&site, &h, &mut wall, Some(Vec2::new(300.0, 540.0))), 0);
+}

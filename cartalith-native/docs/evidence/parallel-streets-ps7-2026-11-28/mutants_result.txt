@@ -1,0 +1,13 @@
+M2 graze at an end: KILLED (exit 101) setback::tests::a_grained_town_gates_its_bridge_road_where_the_sweep_would_cut_it 
+M3 quay never returned: KILLED (exit 101) setback::tests::the_bridge_road_is_the_way_from_the_market_to_the_crossing 
+M4 the nearer end: KILLED (exit 101) setback::tests::the_bridge_road_is_the_way_from_the_market_to_the_crossing 
+M7 the sweep's keep radius: KILLED (exit 101) setback::tests::a_grained_town_gates_its_bridge_road_where_the_sweep_would_cut_it 
+M8 the 200 m market reach: KILLED (exit 101) setback::tests::the_bridge_road_is_the_way_from_the_market_to_the_crossing 
+M9 the approach's own ring crossing: KILLED (exit 101) setback::tests::a_grained_town_gates_its_bridge_road_where_the_sweep_would_cut_it 
+M10 withheld from the assistant: literal found 0 times, NOT RUN
+M11 on for new worlds: KILLED (exit 101) exactly_the_ruled_divergences_ship_at_the_app_boundary 
+M12 offered nowhere: KILLED (exit 101) internal_switches_keep_their_rows_and_are_offered_nowhere 
+M13 rules version: KILLED (exit 101) town_freeze::tests::the_rules_version_and_fixture_hashes_are_pinned 
+all restored
+M10 re-run alone (the first run's literal spanned a line end):
+M10 withheld from the assistant: KILLED (exit 101) internal_switches_keep_their_rows_and_are_offered_nowhere and 7 more

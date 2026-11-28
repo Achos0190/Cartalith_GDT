@@ -249,6 +249,12 @@ pub fn defaults() -> WorldParams {
     // and off on load for a save without the key (`DECISIONS.md` section 7p).
     // See `WorldParams::urban_river_stretch`.
     p.urban_river_stretch = true;
+    // Owner Ruling IB (2026-11-28, `PARALLEL_STREETS_SCOPE.md` section 20): new worlds lay their towns with parallel
+    // streets (PS-1/PS-2's town types, direction field and back streets), once PS-7 kept every crossing the switch-off
+    // towns had. Off in `WorldParams::defaults` (every urban golden pins the reference) and off on load for a save
+    // without the key (`LOADS_WHEN_ABSENT`, `DECISIONS.md` section 7p). Not a user control: the owner's addition to
+    // Ruling IB ("On should be the default and not have a visible switch"), so `param_catalogue::EXCLUDED` withholds it.
+    p.urban_parallel_streets = true;
     // Owner Ruling ET (2026-11-12; `RIVER_REALISM_SCOPE.md` RR-6): new worlds
     // classify lakes by a per-basin water balance (a lake holds water only
     // where inflow covers evaporation, else a playa). Off in
@@ -439,6 +445,14 @@ pub fn defaults() -> WorldParams {
     p
 }
 
+/// **Internal switches: no user control anywhere** (owner, Ruling IB, 2026-11-28: "On should be the default and not
+/// have a visible switch"). Each keeps its [`PARAMS`] row, so a save records the key and an older save loads it off
+/// ([`LOADS_WHEN_ABSENT`], `DECISIONS.md` section 7p), but no surface offers it: `get_param_info` marks it
+/// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
+/// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets` is on at the app boundary,
+/// `urban_burgage` off. Must never hold a key a user must be able to set.
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets"];
+
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
 #[rustfmt::skip]
@@ -565,7 +579,8 @@ pub const PARAMS: &[ParamSpec] = &[
     // measurements (`STATUS.md`, "Deep burgage plots, a prototype"). No
     // reference control. A save without the key loads OFF
     // (`LOADS_WHEN_ABSENT`). Read fresh whenever a layout is asked for, so it
-    // invalidates nothing and `param_catalogue::regen` calls it live.
+    // invalidates nothing and `param_catalogue::regen` calls it live. Not a user control since Ruling IB
+    // (2026-11-28): `NOT_OFFERED` withholds it from every surface.
     ParamSpec { key: "urban_burgage", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Deep burgage plots (prototype)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.urban_burgage), set_fn: |p, v| p.urban_burgage = v != 0.0 },
@@ -604,13 +619,13 @@ pub const PARAMS: &[ParamSpec] = &[
         label: "Town rivers follow the map's curve", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.urban_river_smooth), set_fn: |p, v| p.urban_river_smooth = v != 0.0 },
     // PARALLEL_STREETS_SCOPE.md PS-1 (owner Rulings FY, GC, GF): the town-type rule, the direction
-    // field and the ground gate (`cartalith_urban::field`); at PS-2 (Ruling GM) a town with a grain also grows back streets and a bent heading. OFF at both
-    // boundaries until the owner rules at PS-7: `defaults()` above leaves `WorldParams::defaults`'
-    // `false`, the exception `urban_burgage` takes. No reference control. A save without the key loads
-    // OFF (`LOADS_WHEN_ABSENT`). Read fresh whenever a layout is asked for, so it invalidates nothing
-    // and `param_catalogue::regen` calls it live.
+    // field and the ground gate (`cartalith_urban::field`); at PS-2 (Ruling GM) a town with a grain also grows back
+    // streets and a bent heading. ON at the app boundary since Ruling IB (2026-11-28, `defaults()` above), OFF in
+    // `WorldParams::defaults`. No reference control, and no user control either (Ruling IB: not offered, withheld by
+    // `param_catalogue::EXCLUDED`); the row stays so a save records the key. A save without the key loads OFF
+    // (`LOADS_WHEN_ABSENT`). Read fresh whenever a layout is asked for, so it invalidates nothing.
     ParamSpec { key: "urban_parallel_streets", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
-        label: "Parallel streets (in progress)", unit: "", reference_control: "",
+        label: "Parallel streets", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.urban_parallel_streets), set_fn: |p, v| p.urban_parallel_streets = v != 0.0 },
     // Ruling FZ item 5 (2026-11-17): names for rivers and the landmark kinds the engine did not name
     // (`cartalith_civ::name_style`). ON at the app boundary, OFF in `WorldParams::defaults`; no reference

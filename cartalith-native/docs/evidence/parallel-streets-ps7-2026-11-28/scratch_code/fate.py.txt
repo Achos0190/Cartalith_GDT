@@ -1,0 +1,24 @@
+"""fate.py off.txt on.txt: each town's crossing (bridge, ferry or none) and housing with bank_sites on, PS off against
+PS on (rows print for every town with a bridge or ferry note). Bar: no town loses its crossing."""
+import re, sys
+def rows(f):
+    seed = None; out = {}
+    for l in open(f, encoding="utf-8", errors="replace"):
+        m = re.match(r"TOWN seed (\d+) at (\d+)", l)
+        if m: seed = m.group(1) + "@" + m.group(2)
+        m = re.match(r"TOWN     on  #(\d+) (\w+) \((\d+),(\d+)\) pop 0:(.*)housed (\d+)% of (\d+)", l)
+        if m:
+            note = m.group(5)
+            k = "bridge" if re.search(r"BRIDGE \d+", note) else ("ferry" if re.search(r"FERRY \d+", note) else "none")
+            out[(seed, int(m.group(1)))] = (m.group(2), k, int(m.group(6)), int(m.group(7)))
+    return out
+a, b = rows(sys.argv[1]), rows(sys.argv[2])
+lost = gained = 0
+for k in sorted(set(a) | set(b)):
+    x, y = a.get(k), b.get(k)
+    kx = x[1] if x else "none (no row)"; ky = y[1] if y else "none (no row)"
+    if kx.split()[0] != ky.split()[0]:
+        print("%s #%d %s: off %s %s%% | on %s %s%%" % (k[0], k[1], (x or y)[0], kx, x and x[2], ky, y and y[2]))
+        if kx.split()[0] != "none" and ky.split()[0] == "none": lost += 1
+        if kx.split()[0] == "none": gained += 1
+print("crossings lost %d, gained %d" % (lost, gained))

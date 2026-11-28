@@ -7979,6 +7979,7 @@ mod tests {
         assert!(p.civ.port_shore && p.civ.map_crossings, "a new world nudges ports to the shore and charges every drawn crossing (Ruling FI)");
         assert!(p.urban_harbour_front && p.civ.port_reach, "a new world builds harbour towns to their water and badges ports within about 4 km (Ruling FK)");
         assert!(p.urban_river_stretch, "a new world stretches its river towns along their river (Ruling FS)");
+        assert!(p.urban_parallel_streets, "a new world lays its towns with parallel streets (Ruling IB)");
         assert!(p.civ.founding_year, "a new world gives its settlements founding years (Ruling FO item 1)");
         assert!(p.civ.loose_garrisons, "a new world gives unclaimed settlements their own garrison (Ruling GK)");
         assert!(p.civ.city_states, "a new world shows city-states and their spheres (F26 / Ruling GL)");
@@ -8006,7 +8007,7 @@ mod tests {
             "volc.kind_supervolcano", "volc.kind_flood_basalt", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank",
             "urban_street_village", "urban_market_scale", "civ.map_rivers", "civ.harbour_box", "civ.port_shore", "civ.map_crossings",
             "urban_harbour_front", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.founding_year", "urban_river_stretch", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_river_smooth", "name_unnamed_kinds", "ws_tect_editable",
-            "civ.loose_garrisons", "civ.city_states", "peak_auto", "civ.border_friction",
+            "urban_parallel_streets", "civ.loose_garrisons", "civ.city_states", "peak_auto", "civ.border_friction",
         ];
         want.sort_unstable();
         assert_eq!(changed, want, "the restore reports exactly the rules it put back");

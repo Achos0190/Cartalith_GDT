@@ -1435,6 +1435,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.urban_river_stretch = false;
     // And F28: a reference export derives plates and drift at generate time.
     expect.ws_tect_editable = false;
+    // And Ruling IB: a save without the key laid its towns without parallel streets.
+    expect.urban_parallel_streets = false;
     assert_eq!(p, expect, "a reference export must leave the table at its defaults");
 
     // Unknown keys, wrong types, and out-of-range values side by side.
@@ -1594,7 +1596,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     // Protects Ruling FE item 3's prototype being OFF at BOTH boundaries until
     // the owner rules (not the usual on-in-the-app split).
     assert!(!app.urban_burgage && !parity.urban_burgage, "deep burgage plots are a prototype, off in the app too");
-    assert!(!app.urban_parallel_streets && !parity.urban_parallel_streets, "parallel streets (PS-1) are off at both boundaries until the owner rules at PS-7");
+    assert!(app.urban_parallel_streets && !parity.urban_parallel_streets, "parallel streets are on for new worlds since Ruling IB (PS-7, 2026-11-28)");
     assert!(app.urban_market_road_bank && !parity.urban_market_road_bank, "a river town's market on its roads' bank, the 483920 #4 row (2026-11-17)");
     assert!(
         app.urban_growth_water_widen && !parity.urban_growth_water_widen && app.urban_town_bridge_search && !parity.urban_town_bridge_search,
@@ -1662,6 +1664,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.peak_auto = false; // Ruling GL / F29 (2026-11-22)
     neutral.civ.border_friction = 0.0; // Ruling GO (2026-11-22)
     neutral.urban_river_stretch = false;
+    neutral.urban_parallel_streets = false; // Ruling IB (2026-11-28)
     neutral.tect.narrow_plate_base_blur = false;
     neutral.passes.glacial = false;
     neutral.geology_model = false;

@@ -1,0 +1,6 @@
+#!/bin/bash
+# dump.sh <gh> <idx> <dir> [params]: one town dump, trace on.
+G="/c/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+mkdir -p C:/cw/ps7_scratch/$3
+cd C:/cw/ps7/cartalith-native/godot-project
+PS7_TRACE=1 APPDATA=C:/cw/ps7_scratch/app LOCALAPPDATA=C:/cw/ps7_scratch/app CARTALITH_CONFIG_PATH=C:/cw/ps7_scratch/cfg/cartalith.cfg "$G" --headless --path . --script res://_towncensus_probe.gd -- --seeds 483920 --gw 2048 --gh $1 ${4:+--params $4} --dump "C:/cw/ps7_scratch/$3|$2" > C:/cw/ps7_scratch/$3/trace.txt 2>&1

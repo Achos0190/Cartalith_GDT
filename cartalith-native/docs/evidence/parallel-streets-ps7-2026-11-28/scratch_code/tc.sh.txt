@@ -1,0 +1,19 @@
+#!/bin/bash
+# tc.sh <tag> <probe: towncensus|roadattach> <mode: off|on>: the town-on-bank / road-attach census on the six worlds
+# (four at 384, 483920 at 2048x1536, the owner's 532187), headless, scratch APPDATA. on = urban_parallel_streets: true.
+G="/c/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+TAG=$1; PR=$2; MODE=$3
+S=C:/cw/ps7_scratch; O=$S/out/$TAG; mkdir -p $O $S/app_$PR$MODE $S/cfg_$PR$MODE
+cd ${PROJ:-C:/cw/ps7/cartalith-native/godot-project}
+run() { # name args...
+  local n=$1; shift
+  APPDATA=$S/app_$PR$MODE LOCALAPPDATA=$S/app_$PR$MODE CARTALITH_CONFIG_PATH=$S/cfg_$PR$MODE/cartalith.cfg "$G" --headless --path . --script res://_${PR}_probe.gd -- "$@" > $O/${PR}_${MODE}_$n.txt 2>&1
+  echo "$n rc $?" >> $O/${PR}_${MODE}_status.txt
+}
+P384=(--params $S/ps_off.txt); POWN=(--params $S/owner_off.txt)
+if [ $MODE = on ]; then P384=(--params $S/ps_on.txt); POWN=(--params $S/owner_on.txt); fi
+X=(); [ $PR = towncensus ] && X=(--rows)
+run 384 --seeds 483920,912345,246371,83744 "${P384[@]}" "${X[@]}" $( [ $PR = towncensus ] && echo --max-quartered 6 )
+run 2048 --seeds 483920 --gw 2048 --gh 1536 "${P384[@]}" "${X[@]}" $( [ $PR = towncensus ] && echo --max-quartered 2 )
+run owner --seeds 532187 --gw 2048 --gh 1311 "${POWN[@]}" "${X[@]}" $( [ $PR = towncensus ] && echo --cell 1478,1159 --cell-min-housed 90 --max-quartered 0 )
+echo done >> $O/${PR}_${MODE}_status.txt

@@ -1,0 +1,35 @@
+"""PS-7 measured mutants: no unit test reaches the wall hug's exemption or generate_pass's gate call, so each mutant
+builds the DLL and dumps 483920 #19 (2048x1536) and #30 (2048x1311) with the app defaults (switch on). Killed = #19 has
+no bridge or #30's setback is refused. Restored in `finally`, hash checked.  python -I measured.py"""
+import hashlib, json, pathlib, shutil, subprocess, os
+R = pathlib.Path("C:/cw/ps7/cartalith-native"); S = "C:/cw/ps7_scratch"
+G = "C:/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+U = "crates/cartalith-urban/src/"
+MUT = [
+    ("M1 the hug never takes a bridge road", U + "wallhug.rs", "if !e.alive || e.cls == \"primary\" || approaches.contains(&e.id) {", "if !e.alive || e.cls == \"primary\" {"),
+    ("M5 a grained town gates its bridge road", U + "generate.rs", "if opts.reseek_crossings || grained {", "if opts.reseek_crossings {"),
+    ("M6 the market handed to gate_bridges", U + "generate.rs", "grained.then_some(anchors.market));", "None);"),
+]
+env = dict(os.environ, CARGO_TARGET_DIR="C:/cw/ps7_target")
+def dump(gh, i, d, params=None):
+    out = f"{S}/mutdump/{d}"; pathlib.Path(out).mkdir(parents=True, exist_ok=True)
+    e = dict(os.environ, APPDATA=S + "/app", LOCALAPPDATA=S + "/app", CARTALITH_CONFIG_PATH=S + "/cfg/cartalith.cfg")
+    subprocess.run([G, "--headless", "--path", str(R / "godot-project"), "--script", "res://_towncensus_probe.gd", "--", "--seeds", "483920",
+                    "--gw", "2048", "--gh", str(gh), "--dump", f"{out}|{i}"] + (["--params", params] if params else []), env=e, capture_output=True)
+    return json.load(open(f"{out}/town_483920_{i}_on.json"))
+def run(tag):
+    r = subprocess.run(["cargo", "build", "-p", "cartalith-godot"], cwd=R, env=env, capture_output=True, text=True)
+    if r.returncode: return "BUILD_ERROR"
+    shutil.copy("C:/cw/ps7_target/debug/cartalith_godot.dll", R / "target/debug/cartalith_godot.dll")
+    a = dump(1536, 19, tag + "_19"); b = dump(1311, 30, tag + "_30")
+    return f"#19 bridges {len(a['bridges'])} pop {a['pop']:.0f}; #30 bridges {len(b['bridges'])} refused {b['setback_refused']} pop {b['pop']:.0f}"
+
+# BEFORE = origin/main's behaviour: M1, M5 and M6 together (gate_bridges is then Ruling HZ's alone, on the re-seek pass).
+pa, pb = R / MUT[0][1], R / MUT[1][1]; sa, sb = pa.read_bytes(), pb.read_bytes()
+try:
+    pa.write_bytes(sa.decode().replace(MUT[0][2], MUT[0][3]).encode())
+    pb.write_bytes(sb.decode().replace(MUT[1][2], MUT[1][3]).replace(MUT[2][2], MUT[2][3]).encode())
+    print("before (M1 + M5 + M6):", run("before"), flush=True)
+finally:
+    pa.write_bytes(sa); pb.write_bytes(sb)
+print("restored; rebuilding the shipped DLL:", run("final"), flush=True)

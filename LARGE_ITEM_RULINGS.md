@@ -4171,6 +4171,8 @@ Owner: *"maybe we should move and order how the tools and context menu's work ba
 
 After PS-6 (`a91625d2`, `94eb54ad`): **one measured row fixes the two crossings lost with `urban_parallel_streets` on** (483920 #19 at 2048x1536, the rampart sweep killing its 217 m bridge; 483920 #30 at 2048x1311, HZ's guard refusing the setback with 0 crossings after re-seek), **then the switch goes on for new worlds** (on in `params::defaults`, off in `WorldParams::defaults` and for saves without the key). **The shore-routed wall staircase (Ruling HQ's `ring_round_water`, with or without the switch) gets its own row**: smooth the shore wall to the drawn shore.
 
+**Owner addition, the same day:** *"On should be the default and not have a visible switch."* `urban_parallel_streets` is on for new worlds and **offered in no UI**: not in the parameter catalogue's offered rows, the New World or parameter screens, the command search, or the assistant's action catalogue. The key stays in `WorldParams` and in saves, so an older save loads it off and keeps its look (`DECISIONS.md` §7p); it is no user control. The same applies to `urban_burgage`, which stays off and internal. (Built as `params::NOT_OFFERED`, `param_catalogue::EXCLUDED` and `get_param_info`'s `offered`; `PARALLEL_STREETS_SCOPE.md` section 20.)
+
 ## Ruling IC: eight open owner questions answered (owner, 2026-11-28)
 
 1. **Zoom refinement (ZR) after ZR-0's no-go: closed**; detail on zoom comes from the world-scale terrain plan.

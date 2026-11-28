@@ -79,10 +79,15 @@ use crate::urban_adapter::{
 /// own (a street from its market's streets across its river, a gate where a bridge road meets its wall) and kept if it
 /// then keeps them; no switch-off or fixture layout moves.
 /// `8` (2026-11-28, PS-6, `PARALLEL_STREETS_SCOPE.md` section 19): with `urban_parallel_streets` on, a town with a
-/// grain loses a quay carried into the map's water, gates its wall where its bridge road meets it, and a both-banks
-/// town that the grain houses past its target takes the far-bank pass (its town bridge, no far-bank growth) where the
-/// switch-off town does; with the switch off nothing moves (the ten fixtures did not), and an eleventh pins the path.
-pub const URBAN_RULES_VERSION: u32 = 8;
+/// grain loses a quay carried into the map's water, and a both-banks town that the grain houses past its target takes
+/// the far-bank pass (its town bridge, no far-bank growth) where the switch-off town does; with the switch off nothing
+/// moves (the ten fixtures did not), and an eleventh pins the path. (This note said v8 also gated the wall at the bridge
+/// road; PS-6 tried that and reverted it. v9 builds it.)
+/// `9` (2026-11-28, Ruling IB / PS-7, `PARALLEL_STREETS_SCOPE.md` section 20): with `urban_parallel_streets` on, the
+/// streets joining each river crossing to the market are never taken by the wall hug as stray, and the wall is gated
+/// wherever they pass it, judged as the rampart sweep judges (`cartalith_urban::setback::bridge_roads`,
+/// `gate_bridges`); with the switch off nothing moves. `params::defaults` turns the switch on for new worlds.
+pub const URBAN_RULES_VERSION: u32 = 9;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).

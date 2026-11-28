@@ -1,0 +1,26 @@
+"""contact.py: PS-7's frames. Per town a row: switch off | PS-2 + E + PS-6 (on, live toggle) at the opening frame, then
+the same two at x4 (market-centred). Writes frames/contact_<seed>.png.
+  python -I contact.py"""
+import os
+from PIL import Image, ImageDraw
+D = 'C:/cw/ps7_scratch/frames'
+def img(seed, i, ph, z):
+    p = f'{D}/s{seed}/viewer_{seed}_{i}_parallel{ph}_z{z}.png'
+    return Image.open(p).convert('RGB') if os.path.exists(p) else None
+def row(seed, i, w, label=''):
+    cells = [img(seed, i, ph, z) for z in (1, 4) for ph in (0, 1)]
+    cells = [c.resize((w, int(w * c.height / c.width))) if c else Image.new('RGB', (w, int(w * .66)), 'grey') for c in cells]
+    h = max(c.height for c in cells); r = Image.new('RGB', (w * 4 + 30, h + 18), 'white')
+    for k, c in enumerate(cells): r.paste(c, (k * w + (10 if k >= 2 else 0) + 5 * k, 18))
+    ImageDraw.Draw(r).text((4, 2), f'{seed} #{i} {label}   switch off | on by default, PS-7 (opening frame)        switch off | on  (x4)', fill='black')
+    return r
+def sheet(rows, out):
+    s = Image.new('RGB', (max(r.width for r in rows), sum(r.height for r in rows)), 'white'); y = 0
+    for r in rows: s.paste(r, (0, y)); y += r.height
+    s.save(out); print(out, s.size)
+if __name__ == '__main__':
+    for seed in (483920, 912345):
+        ids = sorted({int(f.split('_')[2]) for f in os.listdir(f'{D}/s{seed}')})
+        sheet([row(seed, i, 300) for i in ids], f'{D}/contact_{seed}.png')
+    sheet([row(483920, 0, 300, 'market-street'), row(912345, 19, 300, 'river'), row(912345, 25, 300, 'walled'), row(483920, 16, 300, 'open-water shore'),
+           row(483920, 3, 300, 'organic core'), row(483920, 9, 300, 'village'), row(483920, 8, 300, 'first-sight change (PS-6)')], f'{D}/combined.png')

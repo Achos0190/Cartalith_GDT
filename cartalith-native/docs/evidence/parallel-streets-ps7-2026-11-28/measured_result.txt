@@ -1,0 +1,11 @@
+control (as shipped): #19 bridges 1 pop 11066; #30 bridges 2 refused False pop 18834
+switch-off dumps written
+M0 before (M1 + M5 together): #19 bridges 0 pop 11066; #30 bridges 2 refused False pop 18850
+M1 the hug never takes a bridge road: #19 bridges 0 pop 11066; #30 bridges 2 refused False pop 18834
+M5 a grained town gates its bridge road: #19 bridges 0 pop 11066; #30 bridges 2 refused False pop 18850
+M6 the market handed to gate_bridges: #19 bridges 0 pop 11066; #30 bridges 2 refused True pop 18252
+restored; rebuilding the shipped DLL: #19 bridges 1 pop 11066; #30 bridges 2 refused False pop 18834
+
+before.py (M1 + M5 + M6 together = origin/main's behaviour):
+before (M1 + M5 + M6): #19 bridges 0 pop 11066; #30 bridges 2 refused True pop 18252
+M0 above (M1 + M5 only) was not origin/main: the re-seek pass still handed the market to gate_bridges.

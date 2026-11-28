@@ -9482,7 +9482,9 @@ impl WorldGen {
     /// - `reference_control` (String) — the reference HTML element id this
     ///   parameter's user control has, or `""` when the reference never
     ///   exposed it (see `GENERATION_PARAMETERS.md` — such a parameter is a
-    ///   deliberate superset, not a parity claim).
+    ///   deliberate superset, not a parity claim),
+    /// - `offered` (bool) — `false` for an internal switch no surface may
+    ///   offer (`params::NOT_OFFERED`, Ruling IB).
     ///
     /// `min`/`max`/`step` for every parameter the reference *does* expose are
     /// that control's real reachable range, converted through its own mapping
@@ -9502,6 +9504,8 @@ impl WorldGen {
                 "label" => s.label,
                 "unit" => s.unit,
                 "reference_control" => s.reference_control,
+                // Ruling IB: an internal switch has no user control (`params::NOT_OFFERED`).
+                "offered" => !params::NOT_OFFERED.contains(&s.key),
             };
             out.set(s.key, &d);
         }

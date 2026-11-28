@@ -1,0 +1,49 @@
+"""PS-7 named literal mutants (Ruling IB): each replaces one exact literal in what ships, runs the test that should go
+red, restores the file in `finally` and checks its hash. Measured mutants (no unit test reaches them) are listed in
+MEASURED and run by measure.sh (a DLL build and the #19 / #30 dumps).
+  python -I mutants.py"""
+import hashlib, pathlib, subprocess, os
+R = pathlib.Path("C:/cw/ps7/cartalith-native")
+U = "crates/cartalith-urban/src/"
+G = "crates/cartalith-godot/src/"
+UNIT = [
+    ("M2 graze at an end", U + "setback.rs", "let grazes = if approaches { clear(mid) || clear(a) || clear(b) } else { clear(mid) };",
+     "let grazes = clear(mid);", ["-p", "cartalith-urban", "--lib", "setback::tests"]),
+    ("M3 quay never returned", U + "setback.rs", '            if g.edges[k].cls != "quay" {\n                out.insert(k);',
+     "            if true {\n                out.insert(k);", ["-p", "cartalith-urban", "--lib", "setback::tests"]),
+    ("M4 the nearer end", U + "setback.rs", "let mut n = if dist[ea] <= dist[eb] { ea } else { eb };",
+     "let mut n = if dist[ea] > dist[eb] { ea } else { eb };", ["-p", "cartalith-urban", "--lib", "setback::tests"]),
+    ("M7 the sweep's keep radius", U + "setback.rs", "let keep = if approaches { crate::cleanup::fort_keep_r(clear_dist, e.cls) } else { GATE_NEAR_M };",
+     "let keep = GATE_NEAR_M;", ["-p", "cartalith-urban", "--lib", "setback::tests"]),
+    ("M8 the 200 m market reach", U + "setback.rs", "g.nearest_node(market.x, market.y, 200.0).filter(", "g.nearest_node(market.x, market.y, 2000.0).filter(",
+     ["-p", "cartalith-urban", "--lib", "setback::tests"]),
+    ("M9 the approach's own ring crossing", U + "setback.rs", "        if !near.contains(&e.id) && !crosses_river(site, a, b) {",
+     "        if !crosses_river(site, a, b) {", ["-p", "cartalith-urban", "--lib", "setback::tests"]),
+    ("M10 withheld from the assistant", G + "param_catalogue.rs", '    "urban_parallel_streets",', "",
+     ["-p", "cartalith-godot", "--test", "param_catalogue"]),
+    ("M11 on for new worlds", G + "params.rs", "    p.urban_parallel_streets = true;", "    p.urban_parallel_streets = false;",
+     ["-p", "cartalith-godot", "--test", "params_mapping"]),
+    ("M12 offered nowhere", G + "params.rs", 'pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets"];',
+     'pub const NOT_OFFERED: &[&str] = &["urban_burgage"];', ["-p", "cartalith-godot", "--test", "param_catalogue"]),
+    ("M13 rules version", "crates/cartalith-civ/src/town_freeze.rs", "pub const URBAN_RULES_VERSION: u32 = 9;", "pub const URBAN_RULES_VERSION: u32 = 8;",
+     ["-p", "cartalith-civ", "--lib", "town_freeze"]),
+]
+env = dict(os.environ, CARGO_TARGET_DIR="C:/cw/ps7_target")
+for name, f, old, new, args in UNIT:
+    p = R / f
+    src = p.read_bytes(); h = hashlib.sha256(src).hexdigest()
+    text = src.decode("utf-8")
+    n = text.count(old)
+    if n != 1:
+        print(f"{name}: literal found {n} times, NOT RUN"); continue
+    try:
+        p.write_bytes(text.replace(old, new).encode("utf-8"))
+        r = subprocess.run(["cargo", "test", *args], cwd=R, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        out = r.stdout + r.stderr
+        failed = [l for l in out.splitlines() if l.startswith("test ") and l.endswith("FAILED")]
+        verdict = "KILLED" if r.returncode != 0 else "SURVIVED"
+        print(f"{name}: {verdict} (exit {r.returncode}) {'; '.join(x[5:-10] for x in failed)[:300]}")
+    finally:
+        p.write_bytes(src)
+        assert hashlib.sha256(p.read_bytes()).hexdigest() == h, name + " not restored"
+print("all restored")

@@ -1462,7 +1462,9 @@ pub struct WorldParams {
     /// owner rules on the prototype's measurements (`DECISIONS.md` §7p;
     /// `STATUS.md`, "Deep burgage plots, a prototype"). Read fresh each time a
     /// layout is asked for (never stored), so it moves no generated field and
-    /// needs no regeneration. A save without the key loads it off.
+    /// needs no regeneration. A save without the key loads it off. Not a user
+    /// control since Ruling IB (2026-11-28): no surface offers it
+    /// (`params::NOT_OFFERED`).
     pub urban_burgage: bool,
     /// **A river town's market on its roads' bank** (2026-11-17, the 483920
     /// #4 under-build of `OUTSTANDING_WORK.md`): a river town (not a street
@@ -1530,11 +1532,12 @@ pub struct WorldParams {
     /// **With it on, a town of 1 500 and up with a street grain grows differently** (PS-2, Ruling GM,
     /// 2026-11-22: back streets and a heading bent toward the grain); every other town is unchanged.
     ///
-    /// **`false` here AND in the shipped app** (`params::defaults`) until the
-    /// owner rules at PS-7, the exception `urban_burgage` takes (`DECISIONS.md`
-    /// §7p). Read fresh each time a layout is asked for (never stored), so it
-    /// moves no generated field and needs no regeneration. A save without the
-    /// key loads it off.
+    /// **`false` here** (every golden); **`true` in the app** (`params::defaults`)
+    /// since owner Ruling IB (2026-11-28, PS-7), and off on load for a save
+    /// without the key (`DECISIONS.md` §7p). Not a user control: no surface
+    /// offers it (`params::NOT_OFFERED`, Ruling IB). Read fresh each time a
+    /// layout is asked for (never stored), so it moves no generated field and
+    /// needs no regeneration.
     pub urban_parallel_streets: bool,
     /// **Names for the kinds the engine did not name** (Ruling FZ item 5, owner 2026-11-17): rivers get a
     /// proper name and every landmark of a kind that has a name-style section (mounts, cliffs, holy sites,

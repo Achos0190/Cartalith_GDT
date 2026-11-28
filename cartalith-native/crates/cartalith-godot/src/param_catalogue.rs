@@ -46,9 +46,24 @@ use crate::params;
 /// reason). `lake_balance` (Ruling ET) is deliberately
 /// **offered**, the opposite call: it has a New World and Hydrology control and an
 /// effect a user names ("why is this lake dry?"), so the assistant can read it
-/// and set it like the other world switches.
-pub const EXCLUDED: &[&str] =
-    &["use_gpu", "geology_model", "geology_processes", "relief_model", "geology_karst", "geology_carve", "rough_routing", "basin_routing", "ws_tect_editable"];
+/// and set it like the other world switches. `urban_parallel_streets` and
+/// `urban_burgage` are internal switches with no user control anywhere (owner,
+/// Ruling IB, 2026-11-28: "On should be the default and not have a visible
+/// switch"; `params::NOT_OFFERED`): rows so a save records how its towns were
+/// laid out, not settings to offer.
+pub const EXCLUDED: &[&str] = &[
+    "use_gpu",
+    "geology_model",
+    "geology_processes",
+    "relief_model",
+    "geology_karst",
+    "geology_carve",
+    "rough_routing",
+    "basin_routing",
+    "ws_tect_editable",
+    "urban_burgage",
+    "urban_parallel_streets",
+];
 
 /// One line per registry group: what a user means by it, in their words (scope
 /// s.5b.1's table and s.5b.6's prompt, as the stage-1 prototype measured them).
@@ -135,14 +150,12 @@ pub const DESCS: &[(&str, &str)] = &[
     ("urban_market_scale", "On: a town's market square, or a village green, is sized with its population (current). Off: one square size for every place. Read when drawn."),
     ("urban_harbour_front", "On: harbour towns are built to their water and their river runs on to the sea (current). Off: centred on the map pin. Read when drawn."),
     ("urban_river_stretch", "On: river towns of about 5 000 and up stretch along their river where the banks allow (current). Off: one square-ish box. Read when drawn."),
-    ("urban_burgage", "On: a prototype; streets further apart, deep narrow plots, the house on the street and a yard behind. Off: house-deep lots (current). Read when drawn."),
     ("urban_market_road_bank", "On: a river town whose map point falls in the river puts its market on the bank its roads reach (current). Off: the first dry point found. Read when drawn."),
     ("urban_growth_water_widen", "On: a town whose ground is mostly water grows over a wider disc, up to 1.6 times (current). Off: the reference's radius. Read when drawn."),
     ("urban_river_smooth", "On: a river town's river is the same smooth curve the map draws (current). Off: the raw traced bends. Read when drawn."),
     ("urban_town_bridge_search", "On: a big river town whose bridge point fails tries other crossings so its far bank grows (current). Off: that one point only. Read when drawn."),
     ("urban_coastal_setback", "On: on a detailed map a coastal market comes to the water, set back up to 600 m only for surge, a cliff or marsh (current). Off: as before. Read when drawn."),
     ("urban_floodplain_setback", "On: on a detailed map a river town on floodplain stands on the first ground above flood level, up to 500 m back (current). Off: as before. Read when drawn."),
-    ("urban_parallel_streets", "On: in progress; a town of 1 500+ with a street grain grows back streets and straighter parallel streets (PS-2). Off: today's towns (current). Read when drawn."),
     ("name_unnamed_kinds", "On: rivers get names and landmarks a style name, from the world's name style. Off: they stay unnamed. Read when asked."),
     ("lake_balance", "On: a lake holds water only where inflow covers evaporation; dry basins shrink or become playas. Off: every wet-enough basin is a full lake."),
     // ---- planet

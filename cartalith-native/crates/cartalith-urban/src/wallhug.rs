@@ -1744,8 +1744,12 @@ pub fn hug_wall(
         let lot_corners = mass.clone();
         let near_corner = |p: Vec2| lot_corners.iter().any(|m| m.dist(p) <= FRONT_REACH_M);
         let mut stray: Vec<usize> = Vec::new();
+        // Ruling IB (PS-7, a town with a street grain only): the street joining a crossing to the market is the
+        // town's road to its bridge, never a stray street (483920 #19 at 2 048 x 1 536: its approach fronted no lot,
+        // was taken, and the bridge was pruned with its island).
+        let approaches = if parallel { crate::setback::bridge_roads(site, g, anchors.market) } else { std::collections::HashSet::new() };
         for e in &g.edges {
-            if !e.alive || e.cls == "primary" {
+            if !e.alive || e.cls == "primary" || approaches.contains(&e.id) {
                 continue;
             }
             let (a, b) = (g.nodes[e.a].pt(), g.nodes[e.b].pt());

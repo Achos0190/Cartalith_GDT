@@ -1,0 +1,22 @@
+"""cmp.py off.txt on.txt: the town census's bank_sites-on summary per world, PS off against PS on, and towns whose
+housing (bank_sites on) differs by 5 points or more."""
+import re, sys
+def rd(f):
+    w = {}; cur = None
+    for l in open(f, encoding='utf8', errors='replace'):
+        m = re.match(r'TOWN seed (\d+) at (\S+)', l)
+        if m: cur = m.group(1) + '@' + m.group(2); w[cur] = {'sum': '', 'rows': {}, 'fail': []}; continue
+        if cur is None: continue
+        if l.startswith('TOWN   on :'): w[cur]['sum'] = l.strip()
+        if 'FAIL' in l: w[cur]['fail'].append(l.strip()[:300])
+        m = re.match(r'TOWN     on  #(\d+) (\S+).*housed (\d+)% of (\d+)', l)
+        if m: w[cur]['rows'][int(m.group(1))] = (m.group(2), int(m.group(3)), int(m.group(4)), l)
+    return w
+a, b = rd(sys.argv[1]), rd(sys.argv[2])
+keys = ['housed p10', 'over drawn river', 'over drawn lake', 'over drawn sea', 'other bank', 'ferries', 'no street near', 'lost river', 'market in its river', 'buildings in water', 'moved']
+for wk in a:
+    print('==', wk)
+    for k in keys:
+        f = lambda s: next((p.strip() for p in s['sum'].split('|') if p.strip().startswith(k)), '-')
+        print('  %-20s off: %s\n  %-20s on : %s' % (k, f(a[wk]), '', f(b.get(wk, {'sum': ''}))))
+    print('  fails off', a[wk]['fail'], 'on', b.get(wk, {}).get('fail'))

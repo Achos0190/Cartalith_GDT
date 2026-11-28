@@ -798,6 +798,25 @@ pub fn clear_fort_zone(
     clear_fort_zone_keeping(wall, g, building_polys, parcel_polys, detail_pts, None)
 }
 
+/// The width of [`clear_fort_zone_keeping`]'s clear band outside the land arc, metres (the reference's): a
+/// bastioned trace's glacis offset plus 8, else 15. Shared with `crate::setback::gate_bridges` (Ruling IB), which must
+/// judge a street's graze as the sweep does.
+pub fn fort_clear_dist(wall: &WallState) -> f64 {
+    if wall.style == "bastioned" {
+        // JS `(fort && fort.glacisOff || 60) + 8` — one falsy test covering all
+        // three of "no fort", "a zero offset" and "a NaN one".
+        js_or(wall.fort.as_ref().map_or(0.0, |f| f.glacis_off), 60.0) + 8.0
+    } else {
+        15.0
+    }
+}
+
+/// How near a gate a street's wall passage must stand for [`clear_fort_zone_keeping`] to keep the street, metres (the
+/// reference's): a primary `clear_dist + 16`, any other `0.85 * clear_dist`.
+pub fn fort_keep_r(clear_dist: f64, cls: &str) -> f64 {
+    if cls == "primary" { clear_dist + 16.0 } else { clear_dist * 0.85 }
+}
+
 /// [`clear_fort_zone`], and with `market` (**not the reference**; Ruling HN,
 /// owner 2026-11-23, `GenOpts::bank_sites`) the street component holding the
 /// market is kept as well as the largest. `None` is [`clear_fort_zone`]
@@ -825,13 +844,7 @@ pub fn clear_fort_zone_keeping(
         return out;
     };
 
-    let clear_dist = if wall.style == "bastioned" {
-        // JS `(fort && fort.glacisOff || 60) + 8` — one falsy test covering all
-        // three of "no fort", "a zero offset" and "a NaN one".
-        js_or(wall.fort.as_ref().map_or(0.0, |f| f.glacis_off), 60.0) + 8.0
-    } else {
-        15.0
-    };
+    let clear_dist = fort_clear_dist(wall);
 
     // Outside the ring, but within `clear_dist` of the drawn land arc.
     let in_clear = |p: Vec2| !point_in_poly(p, ring) && dist_to_line(p, land) < clear_dist;
@@ -876,7 +889,7 @@ pub fn clear_fort_zone_keeping(
         if cross_pts.is_empty() && !graze {
             continue;
         }
-        let keep_r = if e.cls == "primary" { clear_dist + 16.0 } else { clear_dist * 0.85 };
+        let keep_r = fort_keep_r(clear_dist, e.cls);
         // `crossPts.length ? crossPts : [mid]` — a graze with no true crossing
         // is judged on its midpoint alone.
         let check: &[Vec2] = if cross_pts.is_empty() { std::slice::from_ref(&mid) } else { &cross_pts };

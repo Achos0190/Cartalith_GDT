@@ -1918,9 +1918,13 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         let building_polys: Vec<Vec<Vec2>> = buildings.iter().map(|b| b.poly.clone()).collect();
         let parcel_polys: Vec<Vec<Vec2>> = lots.iter().map(|l| l.par.poly.clone()).collect();
         let detail_pts: Vec<Option<Vec2>> = details.iter().map(Detail::anchor).collect();
-        // Ruling HZ: a bridge road meets the wall at a gate, so the sweep below keeps the crossing.
-        if opts.reseek_crossings {
-            crate::setback::gate_bridges(&site, &g, &mut wall_state);
+        // Ruling HZ: a bridge road meets the wall at a gate, so the sweep below keeps the crossing. Ruling IB: a town
+        // with a street grain gates the streets joining each crossing to its market too, every time (483920 #19 at 2 048 x 1 536: the
+        // refitted wall ran between the market and the bridgehead; #30 at 2 048 x 1 311: its bridge grazed the wall);
+        // with the switch off, as before.
+        let grained = parallel.as_ref().is_some_and(|p| p.field.is_some());
+        if opts.reseek_crossings || grained {
+            crate::setback::gate_bridges(&site, &g, &mut wall_state, grained.then_some(anchors.market));
         }
         // Ruling HN: beside the map's wide water the walled town keeps its own streets (`GenOpts::bank_sites`).
         let sweep = clear_fort_zone_keeping(&wall_state, &mut g, &building_polys, &parcel_polys, &detail_pts, opts.bank_sites.then_some(anchors.market));

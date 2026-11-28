@@ -231,8 +231,9 @@ fn town_bridge_search(p: &cartalith_engine::WorldParams) -> bool {
 
 /// Whether the census lays towns out with PS-1's plan
 /// (`PARALLEL_STREETS_SCOPE.md`, `cartalith_urban::field`): the app's
-/// (`WorldParams::urban_parallel_streets` from `params::defaults`, off) unless
-/// `TOWN_RIVER_PARALLEL=1` asks for it (2026-11-18). At PS-1 the plan moves no
+/// (`WorldParams::urban_parallel_streets` from `params::defaults`: off until
+/// Ruling IB, on since 2026-11-28) unless `TOWN_RIVER_PARALLEL=0` or `1` sets it
+/// (2026-11-18). At PS-1 the plan moves no
 /// street, lot or building, so every audit's text must be identical with it
 /// on (the milestone's "off byte-identical" bar, run both ways).
 fn parallel_streets(p: &cartalith_engine::WorldParams) -> bool {

@@ -1,0 +1,23 @@
+"""gates.py base_off_dir final_dir: the town-on-bank census's bank_sites-on summary per world, PS off | PS on."""
+import re, sys
+def summ(f):
+    w = {}; cur = None
+    for l in open(f, encoding='utf8', errors='replace'):
+        m = re.match(r'TOWN seed (\d+) at (\S+),', l)
+        if m: cur = m.group(1) + '@' + m.group(2)
+        if cur and l.startswith('TOWN   on :'):
+            s = l
+            g = lambda p, d='-': (re.search(p, s).group(1) if re.search(p, s) else d)
+            w[cur] = dict(p10=g(r'housed p10 ([\d.]+)'), lost=g(r'lost river (\d+)'), mkt=g(r'market in its river (\d+)'), wet=g(r'buildings in water (\d+)'),
+                          riv=g(r'over drawn river: buildings (\d+) of \d+, wall runs (\d+)') + '/' + g(r'wall runs (\d+) \(gated') + '/' + g(r'street edges (\d+) of'),
+                          lake=g(r'over drawn lake: (b \d+ w \d+ s \d+)'), sea=g(r'over drawn sea: (b \d+ w \d+ s \d+)'),
+                          other=g(r'other bank x1 (\d+)') + '/' + g(r'x4 (\d+)/') + '/' + g(r'x16 (\d+)/') + '/' + g(r'x64 (\d+)/'),
+                          bridge=g(r'longest bridge (\d+) m'), ferries=g(r'ferries (\d+) in'), nostreet=g(r'no street near the market (\d+)'), over=g(r'over 125 %\) (\d+)'))
+    return w
+a = {}; b = {}
+for s in ('384', '2048', 'owner'):
+    a.update(summ(f'{sys.argv[1]}/towncensus_off_{s}.txt')); b.update(summ(f'{sys.argv[2]}/towncensus_on_{s}.txt'))
+keys = ['p10', 'lost', 'mkt', 'wet', 'riv', 'lake', 'sea', 'other', 'bridge', 'ferries', 'nostreet', 'over']
+print('| world | ' + ' | '.join(keys) + ' |')
+for w in a:
+    print(f'| {w} | ' + ' | '.join(f'{a[w][k]} / {b[w][k]}' for k in keys) + ' |')

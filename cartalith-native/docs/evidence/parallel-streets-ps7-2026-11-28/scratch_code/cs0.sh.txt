@@ -1,0 +1,9 @@
+#!/bin/bash
+# cs0.sh <off|on>: cs0 probe dump of 483920 at 2048x1311 then cs0_hazard_census over it.
+G="/c/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+S=C:/cw/ps7_scratch; M=$1; mkdir -p $S/cs0 $S/app_cs0$M
+cd C:/cw/ps7/cartalith-native/godot-project
+APPDATA=$S/app_cs0$M LOCALAPPDATA=$S/app_cs0$M CARTALITH_CONFIG_PATH=$S/app_cs0$M/c.cfg "$G" --headless --path . --script res://_ps7_cs0_probe.gd -- --seed 483920 --gw 2048 --gh 1311 --out $S/cs0/dump_$M.jsonl --params $S/ps_$M.txt > $S/cs0/probe_$M.txt 2>&1
+cd C:/cw/ps7/cartalith-native
+CARGO_TARGET_DIR=C:/cw/ps7_target CS0_DUMP=$S/cs0/dump_$M.jsonl CS0_PARAMS=$S/ps_$M.txt cargo test -p cartalith-godot --lib cs0_hazard_census -- --ignored --nocapture > $S/cs0/cs0_$M.txt 2>&1
+echo "cs0 $M rc $?"

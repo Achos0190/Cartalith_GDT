@@ -1771,3 +1771,100 @@ guard), out of 1 232 settlements on six worlds, against 12 gained. Turn `urban_p
 those two traced as a follow-up row, hold it until they are fixed, or drop parallel streets? [hold for one more
 measured row on the two crossings, then on; the frames and bars otherwise hold PS-2 + E's baseline] **Q32.** The shore
 wall's staircase (item 4) is Ruling HQ's routing with the switch off too: a row of its own? [yes, separate from PS-7]
+
+## 20. PS-7 (2026-11-28, owner Ruling IB): the two crossings fixed; `urban_parallel_streets` on for new worlds, and no visible switch
+
+**Causes, traced edge by edge** (a `PS7_TRACE` build, since removed: every crossing edge before and after the
+rampart sweep, the sweep's victims with their nearest gate, and a backtrace at the kill of the approach edge):
+
+1. **483920 #19 at 2 048 x 1 536.** The far-bank pass lays the town bridge from a bridgehead 19 m east of the market,
+   joined to it by its approach street (`Town bridge approach`, class `street`). With the grain, `wallhug::hug_wall`'s
+   refit ring runs 5 m outside the market, between the market and the bridgehead. The approach fronts no lot, so the hug
+   takes it for a stray street that now leaves the ring and kills it (`hug_wall`'s stray loop). The bridge is then a
+   spur from the bridgehead; its last land edge grazes the clear band with no gate within 31 m (nearest 338 m), so
+   `cleanup::clear_fort_zone_keeping` kills it and prunes the bridge with its island. The switch-off ring crossed the
+   bridge itself and gated it there. This is why PS-6's three attempts failed: sparing crossings from the sweep and
+   gating at the bridgehead both acted after the hug had already cut the road; `gate_bridges` looked only at the edge
+   crossing the river, which does not reach the wall.
+2. **483920 #30 at 2 048 x 1 311.** The re-seek (`setback::reseek_crossing`) lays nothing on the grained far-bank
+   layout because the far-bank pass's own town bridge already crosses (`crossed` true). The sweep then kills that
+   bridge: its far end lies in the clear band, but Ruling HZ's `gate_bridges` judged a graze at the midpoint alone
+   (85 m off), while the sweep reads an end or the midpoint and judges at the midpoint (nearest gate 56 m). The host
+   road's crossing (edge 6) joins the town along the bank outside the wall, through two primaries grazing it 33 and
+   56 m from a gate; those were swept and the crossing pruned. Set-back layout 0 crossings, unset 2, so the guard
+   refused.
+
+**Fixed** (`cartalith_urban`; with `urban_parallel_streets` on and a grain only, so every switch-off layout is
+unchanged):
+
+- `setback::bridge_roads`: the town's bridge roads, the shortest way along live streets from the market to the nearer
+  end of each edge crossing the river (Dijkstra by length; a quay may be walked, never returned).
+- `wallhug::hug_wall` never takes a bridge road for a stray street.
+- `setback::gate_bridges` takes the market (`approaches`): it also gates the bridge roads where they cross the wall,
+  and judges a graze as the sweep does (an end or the midpoint in `cleanup::fort_clear_dist`'s band, a gate within
+  `cleanup::fort_keep_r`). `generate_pass` calls it for every grained walled town, not only on the re-seek pass. Both
+  helpers were factored out of `clear_fort_zone_keeping` unchanged.
+
+`URBAN_RULES_VERSION` 8 -> 9; the eleven fixture hashes did not move (no fixture has a wall between a grained market
+and its crossing); the v8 note's claim that PS-6 gated the bridge road was corrected (PS-6 reverted that).
+
+**The switch.** `urban_parallel_streets` is `true` in `params::defaults`, `false` in `WorldParams::defaults` and for a
+save without the key (`LOADS_WHEN_ABSENT`). Owner addition to Ruling IB: *"On should be the default and not have a
+visible switch."* `params::NOT_OFFERED` (`urban_burgage`, `urban_parallel_streets`): `get_param_info` marks each
+`offered: false`, `command_index.gd` lists no such row, `param_catalogue::EXCLUDED` withholds both from the assistant
+(offered parameters 149 -> 147; registry rows stay 158, so a save records both). `urban_burgage` stays off.
+
+**Shore-wall staircase (Ruling IB's separate row): not done here.** `wallhug::ring_round_water` routes on the town's
+22 m water raster and pulls straight only where the raster is dry; smoothing it to the drawn shore needs the map's
+drawn shore handed to the town, which this function does not have. Not small: left on its own row
+(`OUTSTANDING_WORK.md` 1a).
+
+**Measured** (evidence `cartalith-native/docs/evidence/parallel-streets-ps7-2026-11-28/`, `README.md`; "off" and "on"
+are `urban_parallel_streets`, every other rule the app's; since the switch is now on in `params::defaults`, "off" is
+set explicitly):
+
+- **The two towns** (`plots/`, `scratch_code/measured.py.txt`; BEFORE is this build with the three changes reverted
+  together, which reproduces both failures): #19 at 2 048 x 1 536 off 1 bridge / on before 0 / on after 1 (209 m over
+  the water), housed 11 066 of 9 406 either way; #30 at 2 048 x 1 311 off set back, 2 crossings / on before refused
+  (18 252 housed, the unset layout) / on after set back, 2 crossings, 18 834 housed.
+- **Crossings** (`town_census/fate.txt`, switch off against on): lost **0 / 0 / 0** (the 384 worlds / 483920 at
+  2 048 x 1 536 / the owner's 532187), gained 5 / 5 / 6 (PS-6: lost 0 / 1 / 0, gained 5 / 2 / 5).
+- **Town-on-bank gates** (`town_census/gates.txt`): every run exits 0 off and on; nothing over drawn river, lake or sea;
+  no market across its river at x1-x64; no walled town without a street near its market; housed p10 off / on 92.3 /
+  92.3, 85.8 / 85.8, 88.5 / 89.8, 89.8 / 91.0, 97.5 / 98.8, 99.8 / 100.0 (PS-6's); longest bridge 395 m at 483920
+  2 048 (unchanged) and 372 m on the owner's world (PS-6: 211 m; under Ruling HU's 400 m); the owner's town (cell 1478,
+  1159) keeps its 405 m ferry and houses 97 % (91 % off). The switch-off rows are identical to PS-6's (diff empty but
+  for timing and the params path).
+- **Road attachment** (`road_attach/`): every run exits 0; over 4 px 0 on all six worlds with `civ.bank_sites` on.
+- **Setback** (`cs0/`): with the switch on, coast "set back without a reason" 3 and housing-guard refusals **0**
+  (PS-6: 4 and 1, the 1 being #30); river rows unchanged; the switch-off run identical to PS-6's.
+- **PS-2's bars** (`census/table.txt`, the scope's census, on): 384 quads outside the core 58.8 %, needles 11.6 %,
+  housed p10 96, FS-1 22 / 38, riverside 4.1 %, wall / hull p90 1.106 and max 1.131, sharp vertices 139, market-street
+  phi max / delta 0.448 / 0.163, squares outside the wall 1; 2 048 x 1 311 quads 57.9 %, needles 12.2 %, housed p10
+  100, wall / hull 1.092 / 1.117, sharp 115, phi 0.478 / 0.202; stretch-water flags 0. Every bar of section 19 holds;
+  the switch-off rows are unchanged.
+- **Baselines**: the 12 ignored `fh_r2_baseline` / `g1_baseline` tests pass unchanged (their urban column lays towns
+  with `PlaceOverrides`' defaults, switch off), so nothing is re-recorded. JS goldens do not move.
+
+**Mutants** (`mutants_result.txt`, `measured_result.txt`; Python exact literal replace, restored in `finally`, hash
+checked): 13, all killed. Unit (10): the graze read at an end (M2), a quay never returned (M3), the nearer end (M4),
+the sweep's keep radius (M7), the 200 m market reach (M8), the bridge road's own wall crossing (M9), withheld from the
+assistant (M10), on for new worlds (M11), offered nowhere (M12), the rules version (M13). Measured (3; no unit test
+reaches the hug's stray loop or `generate_pass`'s call): the hug exemption (M1: #19 loses its bridge), the grained gate
+call (M5: #19), the market handed to `gate_bridges` (M6: #19, and #30 refused). Tests:
+`setback::tests::the_bridge_road_is_the_way_from_the_market_to_the_crossing`,
+`setback::tests::a_grained_town_gates_its_bridge_road_where_the_sweep_would_cut_it`,
+`param_catalogue::internal_switches_keep_their_rows_and_are_offered_nowhere` and the re-pinned version test.
+
+**Frames** (`frames/`; City Viewer, the shell's world at 384 x 288, windowed under the window lock with a scratch APPDATA,
+`_ps7_probe.gd --parallel 3`: the app's default first, asserted on, then the switch off live; `RESULT: PASS` x2; the
+toggle moved 17 of 18 and 8 of 9 layouts, the villages none; every frame looked at): `combined.png` is PS-6's PS-7
+sheet re-shot with the switch on by default (market-street 483920 #0, river 912345 #19, walled 912345 #25, open-water
+shore 483920 #16, organic core 483920 #3, the village 483920 #9, 483920 #8), and `contact_483920.png` /
+`contact_912345.png` hold the 27 settlements at the opening frame and x4. They match section 19's: silhouettes kept
+but 483920 #8 (a long wall round a thin town), 912345 #4 (laid round another centre) and 483920 #4 (stretched along its
+shore); villages identical; blocks more rectangular under scrutiny. #19 and #30 are at 2 048 and drawn as plots
+(`plots/*_sheet.png`: switch off, on before, on after): #19's bridge from its market is back, its gate under the
+market; #30 stands set back with both crossings, as the switch-off town does.
+
+**Owner questions:** none new. Q31 is answered by Ruling IB; Q32's row stays open (`OUTSTANDING_WORK.md` 1a).

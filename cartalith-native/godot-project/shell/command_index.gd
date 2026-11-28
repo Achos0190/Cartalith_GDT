@@ -246,7 +246,8 @@ func _add_parameters() -> void:
 	var has_world: bool = _bridge.has_world
 	for key in _bridge.param_keys():
 		var info: Dictionary = _bridge.param_info(String(key))
-		if info.is_empty():
+		## Ruling IB: an internal switch (`params::NOT_OFFERED`, `offered: false`) is no user control, so it is not listed.
+		if info.is_empty() or not bool(info.get("offered", true)):
 			continue
 		var unit := String(info.get("unit", ""))
 		var group := String(info.get("group", "")).capitalize()
