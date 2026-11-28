@@ -1,0 +1,77 @@
+shell from C:/Users/Vincent/AppData/Local/Temp/claude/7b78a520cee6aac3/00ffe296-8aa1-4e76-b7ec-e81351b1a7b7/scratchpad/tl2/shell_before
+lock taken 21:32:31
+lock released 21:33:35
+completed 
+form: desktop, canvas (1600.0, 900.0), mode before, dark true
+ok    welcome card shows Continue
+ok    the dark palette is active (the pixel literals below are the dark mockup's)
+ok    a world exists
+ok    the scratch vault connects  -- { "ok": true, "error": "", "vault_id": "vault_f71f3f5e61cc252b" }
+ok    the linked note is linked  -- { "ok": true, "error": "", "link_id": "link_a1250038d8753787" }
+ok    the collapsed strip offers its expand area
+ok    the ladder is on the strip
+ok    before any import the track follows the one linked note (3333..4447, Ruling HF)  -- { "min": 3333, "max": 4447, "from_world": true }
+ok    the scan found the vault's timelines (the badge says so)  -- 4 vault timelines new
+ok    L0 reached by the chevron  -- level 0
+RECT L0_noimport 14 779 1572 68 of 1600 900
+ok    pressing the badge opens the prompt
+ok    one line per timeline (4: the Chronos block, the table, the linked note, the private note)  -- ["â–¸  â—� Annals of Varrowmere  Â·  21 events  Â·  3000â€“4769", "â–¸  â—� Comet notes  Â·  2 events  Â·  already live on the timeline", "â–¸  â—� Wardens journal  private  Â·  4 events  Â·  4415â€“4447", "â–¸  â—� Saltcrown regnal table  Â·  9 events  Â·  3980â€“4262"]
+ok    no line shows a path
+ok    the linked note says it is already live  -- â–¸  â—� Comet notes  Â·  2 events  Â·  already live on the timeline
+RECT prompt 420 170 760 550 of 1600 900
+ok    opening a line shows one preview  -- 1
+FAIL  the preview is on the SHARED axis: the strip's own track, widened to the timeline's 3000..4769 (mockup: 'a preview on the shared axis')  -- preview 2911.55..4857.45, track { "min": 3333, "max": 4447, "from_world": true }
+RECT prompt_open 420 170 760 550 of 1600 900
+ok    Import... opens the entity picker and applies nothing yet
+ok    Import applies: the decision is 'import' and the 16 events (21 lines less 5 periods) are on the map  -- import, 16
+FAIL  the import marks the world dirty, so a save carries it
+ok    the shell's track follows the vault after the import (3000..4769)  -- { "min": 3000, "max": 4769, "from_world": true }
+FAIL  THE LADDER's track follows it too (what the strip draws)  -- canvas 3333..4447
+ok    the ladder's model holds the imported events  -- 238
+ok    the imported '=' markers are L0's landmark ticks  -- ["Islaavenmirareach founded", "Thorndunthornbaldstone founded", "First Saltcrown crowned", "Fall of Brannoch", "Lantern Charter signed"]
+FAIL  every landmark tick lies on the track (none drawn off the canvas)  -- [-639, -538, 3980, 4410, 4560]
+ok    the 5 '@' periods are the bands  -- 5
+ok    the result line and its Undo show  -- Imported: added 21, already on the timeline 0
+RECT prompt_imported 420 170 760 550 of 1600 900
+ok    Undo of Import removes the 21 events and the decision  -- 0, undecided
+FAIL  and the ladder drops them (its track back to the linked note)  -- canvas 3000..4769
+ok    imported again  -- 16
+ok    Link to... opens the entity picker
+ok    Link applies: the table is linked and decided 'link'  -- link
+FAIL  the linked table's 9 rows are live on the ladder  -- 0
+FAIL  Undo of Link removes the link it made (the note is no longer live)  -- ["Comet notes.md", "Saltcrown regnal table.md"]
+ok    and the decision
+ok    Keep applies on click
+ok    Undo of Keep
+ok    Ignore applies on click
+ok    Undo of Ignore
+RECT prompt_private 420 170 760 550 of 1600 900
+ok    'Leave the rest as they are' keeps every undecided one (table, private, linked note)
+ok    Done closes the prompt
+ok    nothing left to decide: the badge is gone  -- 3 vault timelines new
+ok    L0 after the import: the ladder rests at L0  -- level 0
+RECT L0 14 779 1572 68 of 1600 900
+FAIL  L0: the cursor carries an accent year chip at its top (mockup .cur-chip, #e0a34a)  -- (0.7843, 0.7961, 0.8039, 1.0)
+RECT L0_cursor 14 779 1572 68 of 1600 900
+ok    a click on the strip climbs to L1  -- level 1
+ok    L1: the imported events are marks on the track  -- 18
+FAIL  L1: a period band is neutral, not accent-tinted (|r - b| < 0.03)  -- (0.1412, 0.1255, 0.098, 1.0)
+RECT L1 14 713 1572 134 of 1600 900
+ok    L1: Tarn Bridge raised is drawn
+ok    L1: a tap on a mark moves the year cursor (3477)  -- 3477
+RECT L1_tapped 14 695 1572 152 of 1600 900
+ok    L2 is open  -- level 2
+ok    L2 lists the imported events  -- 238
+ok    L2: one row per event  -- 238 rows, 238 events
+RECT L2 832 52 760 638 of 1600 900
+ok    L3 writes the generated document with its marker  -- ---
+cartalith: generated-timeline
+world: Greater O
+ok    L3: periods, markers and the imported events in Chronos syntax
+ok    L3: private-note events are left out
+ok    L3: the vault editor opened it
+RECT L3 160 50 1280 761 of 1600 900
+ok    no note was edited by any of it
+RESULT desktop before: 56 checks, 9 failed
+FAIL ctx.error: 9 checks failed
+exit 1

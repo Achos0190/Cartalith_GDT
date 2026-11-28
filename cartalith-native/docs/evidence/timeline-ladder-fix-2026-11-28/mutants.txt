@@ -1,0 +1,35 @@
+Named literal mutants, 2026-11-28 (harness: exact literal, occurs once, bytes, restored in finally and sha256-checked;
+a GDScript mutant runs the real-shell drive on the named form, a Rust one its unit test or a rebuilt dll and the drive).
+
+M1_no_records_emit               KILLED       (drive:desktop; check: THE LADDER's track follows it too)
+M2_refresh_inside_emit           KILLED       (drive:phone; check: THE LADDER's track follows it too)
+M3_landmarks_off_track           KILLED       (drive:desktop; check: every landmark tick lies on the track)
+M4_link_undo_keeps_link          KILLED       (drive:desktop; check: Undo of Link removes the link it made)
+M5_decision_not_dirty            KILLED       (drive:desktop; check: the import marks the world dirty)
+M6_chip_unfilled                 KILLED       (drive:desktop; check: accent year chip)
+M7_band_accent_wash              KILLED       (drive:desktop; check: period band is neutral)
+M8_preview_own_axis              KILLED       (drive:desktop; check: a timeline inside the track previews on the whole track)
+M9_preview_draws_periods         KILLED       (drive:desktop; check: the preview leaves the 5 periods out)
+M10_phone_cluster_not_nearest    KILLED       (drive:phone; check: a tap on a mark moves the year cursor)
+M11_l2_no_scroll                 KILLED       (drive:desktop; check: L2 opens with the track)
+R1_linked_extra_keep             KILLED       (cargo:cartalith-vault:a_linked_table; check: a_linked_table_shows_its_events_live)
+R2_view_ignored                  KILLED       (cargo:cartalith-civ:consolidated_document; check: consolidated_document_is_marked)
+R3_bridge_no_extra_events        KILLED       (dll:desktop; check: the linked table's 9 rows are live)
+R4_bridge_no_period_flag         KILLED       (dll:desktop; check: the preview leaves the 5 periods out)
+R5_bridge_no_view                KILLED       (dll:desktop; check: L3 opens framed as the strip's track)
+M12_l3_note_stays                SURVIVED     (gtdrive:phone; check: the chevron: L1 steps down to L0)
+M13_touch_rows_full_lane         SURVIVED     (gtdrive:tablet; check: the whole canvas, axis row included, is on screen)
+R6_scan_offers_generated_doc     KILLED       (dll:desktop; check: the generated L3 document is not offered back)
+restoring the dll: ok
+summary: {'KILLED': 17, 'SURVIVED': 2}
+exit 0
+
+M12 retargeted: it survived the GT probe's phone chevron check because the stale L3 line was not that
+check's cause (the probe had pressed a Filter button the phone no longer shows). Against the check that
+sees the line (fix drive, 'stepping down from L2 leaves no stale L3 line in the strip'):
+M12_l3_note_stays                KILLED       (drive:desktop; check: leaves no stale L3 line in the strip)
+summary: {'KILLED': 1}
+
+M13 (touch sub-rows back to full labelled lanes) SURVIVED and stays so: with 30 px labelled rows the GT
+probe's tablet L1 strip ends 3 px above the 1000 px window (997), so its on-screen check cannot tell; the 22 px
+unlabelled touch sub-rows are a labelled judgement for room (19 px), not a pinned bar.

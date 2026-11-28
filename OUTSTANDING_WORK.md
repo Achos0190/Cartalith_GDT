@@ -29,7 +29,7 @@ GUI, then engine, then the LLM interface).
 ## Open work by area
 
 ### Timeline and story
-- **(running, Opus xhigh) Owner report 2026-11-28:** the timeline import and the ladder do not work or look like the mockup (`design/timeline-designs-2026-11-22/timeline_designs.html`, Ruling GT option C); gap list per level and form, the import flow end to end, fixes.
+- **Timeline ladder leftovers** (the 2026-11-28 fix of the owner's report is built, `STATUS.md` "The timeline ladder against its mockup"): the owner's own vault and a 6T and Pad pass of the restyle; L2 as the desktop's Context-panel tab (a sheet today, GT's measured deviation); the "N duplicates" half of the prompt's verdict sentence; the vault editor opens the generated L3 document in Write with Save showing (`VaultWindow._build_editor_pane`). `chronos_items.gd`, `chronos_prompt.gd`.
 - Junction hamlets in the live list carry founding years 100-300; moving the cursor back and re-snapshotting there gives that year those hamlets. `adopt_junction_hamlets`.
 
 ### Towns and urban layout

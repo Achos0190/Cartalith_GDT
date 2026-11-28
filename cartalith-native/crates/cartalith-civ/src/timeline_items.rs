@@ -449,7 +449,10 @@ fn note_stem(rel: &str) -> String {
 /// items are never written** (T9). Periods (`@`) come first, then every event in start order; a lane is
 /// the `{group}`, the origin note is `[[link]]` in the description slot. A line `to_line` cannot write
 /// is listed in [`ChronosExport::skipped`] and as a `#` comment, never silently dropped.
-pub fn consolidated_document(items: &[&TimelineItem], world: &str, date: &str) -> ChronosExport {
+/// `view` is the strip's track (Ruling HF: the user's start/end, else the vault's lowest/highest year), written first as
+/// `> DEFAULTVIEW` so the document opens framed as the strip is (the mockup's `> DEFAULTVIEW 3000|4769`); `None` frames
+/// every written item (what it always did before 2026-11-28, which opened the owner's vault at the world's foundings, -639).
+pub fn consolidated_document(items: &[&TimelineItem], world: &str, date: &str, view: Option<(i64, i64)>) -> ChronosExport {
     let kept: Vec<&TimelineItem> = items
         .iter()
         .copied()
@@ -490,11 +493,12 @@ pub fn consolidated_document(items: &[&TimelineItem], world: &str, date: &str) -
     }
     let world = world.replace(['\n', '\r'], " ");
     let mut text = format!(
-        "---\n{GENERATED_MARKER}\nworld: {world}\ngenerated: {date}\ndo-not-edit: regenerated each time it is opened; copy any block into your own note to keep it\n---\n\n# Consolidated timeline\n\n```chronos\n> ORDERBY start\n"
+        "---\n{GENERATED_MARKER}\nworld: {world}\ngenerated: {date}\ndo-not-edit: regenerated each time it is opened; copy any block into your own note to keep it\n---\n\n# Consolidated timeline\n\n```chronos\n"
     );
-    if let Some((lo, hi)) = year_extent(kept.iter().copied()) {
+    if let Some((lo, hi)) = view.or_else(|| year_extent(kept.iter().copied())) {
         text.push_str(&format!("> DEFAULTVIEW {lo}|{hi}\n"));
     }
+    text.push_str("> ORDERBY start\n");
     if !periods.is_empty() {
         text.push_str("# periods\n");
         text.push_str(&periods);

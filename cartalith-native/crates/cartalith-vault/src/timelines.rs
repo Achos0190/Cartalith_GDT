@@ -772,6 +772,23 @@ pub fn badge_count(decisions: &[TimelineDecision], vault_id: &str, found: &[(Str
     found.iter().filter(|(p, c)| standing(decisions, vault_id, p, c).needs_attention()).count()
 }
 
+/// The events of the timelines in `text` (note `rel`) that the Chronos reader does not see -- a dated table, a year
+/// list, the *Timelines* plugin's spans -- and that the user chose **Link** for. `CHRONOS_TIMELINE_DESIGN.md` s.4.3:
+/// Link means "the note's events then show on the strip for that item **live**"; the strip reads a linked note through
+/// `chronos::parse`, which sees ```` ```chronos ```` blocks only, so a Link on a dated table recorded the decision and the
+/// link and put nothing on the strip (owner's vault shape, 2026-11-28). A block that changed since the choice still
+/// shows (the link is live by definition). **Not** Chronos blocks (already read live) and **not** frontmatter dates
+/// (single facts with their own destination, `set_founded`, not a list of events); never a block without a Link
+/// decision, so an existing linked note shows exactly what it showed before.
+pub fn linked_extra_events(decisions: &[TimelineDecision], vault_id: &str, rel: &str, text: &str) -> Vec<Event> {
+    detect(text)
+        .into_iter()
+        .filter(|c| !matches!(c.form, Form::Chronos | Form::Frontmatter))
+        .filter(|c| matches!(standing(decisions, vault_id, rel, c), Standing::Decided(Decision::Link) | Standing::Changed(Decision::Link)))
+        .flat_map(|c| c.events)
+        .collect()
+}
+
 // ---------------------------------------------------------------------------------------------
 // Imported events (design §5) -- history/events.json
 // ---------------------------------------------------------------------------------------------

@@ -290,7 +290,7 @@ fn consolidated_document_is_marked_ordered_and_leaves_out_private() {
     let mut all = build(&src);
     all.extend(build(&secret));
     let refs: Vec<&TimelineItem> = all.iter().collect();
-    let d = consolidated_document(&refs, "Test world", "2026-11-22");
+    let d = consolidated_document(&refs, "Test world", "2026-11-22", None);
     assert!(is_generated_document(&d.text));
     assert!(d.text.starts_with("---\ncartalith: generated-timeline\nworld: Test world\ngenerated: 2026-11-22\n"));
     assert!(!d.text.contains("Wardens"), "private note's events are never written");
@@ -300,8 +300,12 @@ fn consolidated_document_is_marked_ordered_and_leaves_out_private() {
     assert!(periods_at < first_event, "periods first");
     assert!(d.text.contains("* [3333] #red {Notes} Comet | [[Annals of Varrowmere]]"), "{}", d.text);
     assert!(d.text.contains("- [4120~4168] {Conflict} War 7"));
-    assert!(d.text.contains("> DEFAULTVIEW 3000|4168"));
+    assert!(d.text.contains("> DEFAULTVIEW 3000|4168"), "no view given: every written item framed");
     assert_eq!((d.written, d.skipped.len()), (5, 0));
+    // 2026-11-28: the strip's track frames the document, written before ORDERBY as the mockup writes it
+    let framed = consolidated_document(&refs, "Test world", "2026-11-22", Some((3333, 4000)));
+    assert!(framed.text.contains("```chronos\n> DEFAULTVIEW 3333|4000\n> ORDERBY start\n"), "{}", framed.text);
+    assert!(!framed.text.contains("3000|4168"));
     // the block reads back through the real Chronos reader: 5 lines, none skipped
     let back = detect_forms(&d.text, &[Form::Chronos]);
     assert_eq!(back.len(), 1);

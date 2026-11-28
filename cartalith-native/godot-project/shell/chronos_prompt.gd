@@ -18,6 +18,19 @@ extends AcceptDialog
 ## **It never edits a note.** Every action is a call on `WorldGen`: `timeline_decide` (the decision row and, for Import, the
 ## imported events), `vault_attach` (the existing knowledge-link flow) and `timeline_decide_undo`. The window does not block the
 ## map (`exclusive = false`).
+##
+## **Drawn as the mockup draws it** (fixed 2026-11-28, owner: "the timeline import and how it looked don't seem to work or look
+## as the mockup"): a line is a status dot (filled `text_secondary` for a timeline that is live or decided, an accent ring for one
+## that is new), the note's name in medium ink, a warn-outlined "private" pill, the count and verdict right-aligned and faint,
+## then a chevron (or an accent "Show" for a linked note); the detail is indented under it with a caption, the preview on the
+## strip's own track WITH its period bands, one JOINED segmented control whose lit segment is the current choice, and the
+## verdict sentence with "More: epoch offset, re-sync, compare founding" as an accent link; the footer is a soft rule, "Leave the
+## rest as they are" as an accent link and a filled accent "Done" (`.pr`, `.row`, `.segs`, `.pr-f`, `.btn.acc`).
+## **Undo of a Link takes the link back too** (the same pass): the prompt's Link makes a knowledge link (`vault_attach`) before
+## it records the decision, and Undo only reverted the decision, so the note stayed live on the timeline. A decision, its undo
+## and the bulk Keep mark the world dirty, as `vault_attach` does, so a save carries them.
+
+const ChronosLanes := preload("res://shell/chronos_lanes.gd")
 
 var _shell: Node = null
 var _cands: Array = []
@@ -34,6 +47,14 @@ var _summary: Label = null
 ## Per card key: the last re-sync's undo token, and the founding year a "set" replaced (`{index, was}`).
 var _resync_undo: Dictionary = {}
 var _founded_undo: Dictionary = {}
+## The strip's period bands and track (`chronos_items.gd`) when the prompt opened; `_strip()` reads them live.
+var _bands: Array = []
+var _lo := 0
+var _hi := 1
+## Per card key: the link id this prompt's Link made (so its Undo removes it), and the line's dot and meta label (so a
+## decision updates the line in place).
+var _made_link: Dictionary = {}
+var _line_parts: Dictionary = {}
 
 ## The tap-target height in physical px: 44 dp on the phone (`DccTheme.PHONE_TAP_MIN` scaled by the phone's
 ## unit, as `DccShell._ptap` does), the shell's own button role elsewhere. Shared with `chronos_items.gd`
@@ -44,15 +65,20 @@ static func tap_h() -> int:
 		return ceili(DccTheme.PHONE_TAP_MIN * DccTheme.phone_scale())
 	return DccTheme.role_px("btn_min_h")
 
-## `existing` is the strip's events (for the preview's filled marks).
-func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = []) -> void:
+## `existing` is the strip's events (for the preview's filled marks); `bands`, `lo` and `hi` its period bands and track (the
+## preview's shared axis).
+func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [], bands: Array = [], lo: int = 0, hi: int = 1) -> void:
 	_shell = shell
 	_cands = cands.duplicate()
 	_on_change = on_change
 	_existing = existing
+	_bands = bands
+	_lo = lo
+	_hi = maxi(hi, lo + 1)
 	title = "Timelines in your vault"
 	exclusive = false
-	max_size = Vector2i(760, 620)
+	# never wider than the screen it opens on: a content that asks for more wraps or clips inside, never off the edge
+	max_size = Vector2i(mini(760, int(shell.get_viewport_rect().size.x) - 16) if shell != null else 760, 620)
 	name = "ChronosPrompt"
 	ok_button_text = "Done"
 	# AcceptDialog resets the minimum size of every Button in its own button row when its theme applies
@@ -66,11 +92,9 @@ func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [])
 	var root := VBoxContainer.new()
 	root.add_theme_constant_override("separation", 8)
 	pad.add_child(root)
-	_summary = DccTheme.mono_label("", "text", DccTheme.FS_SMALL, 0)
+	_summary = DccTheme.mono_label("", "text_bright", DccTheme.FS_BODY, 0, true) # `.pr-h`: ink, weight 500
 	_summary.name = "PromptSummary"
 	root.add_child(_summary)
-	var note := DccTheme.mono_label("nothing changes until you choose", "text_ghost", DccTheme.FS_MICRO, 0)
-	root.add_child(note)
 	var scroll := ScrollContainer.new()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -83,18 +107,72 @@ func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [])
 	_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_cards.add_theme_constant_override("separation", 6)
 	scroll.add_child(_cards)
-	var bulk := HFlowContainer.new()
+	# the footer (`.pr-f`): a soft rule, the one bulk action as an accent link, a filled accent Done at the right
+	root.add_child(_rule())
+	var bulk := HBoxContainer.new()
+	bulk.name = "Footer"
 	bulk.add_theme_constant_override("separation", 8)
 	root.add_child(bulk)
-	var keep_all := DccWidgets.segment(bulk, "Leave the rest as they are", func(): _bulk("keep"))
+	var keep_all := _link(bulk, "Leave the rest as they are", func(): _bulk("keep"))
 	keep_all.name = "KeepAll"
 	keep_all.tooltip_text = "Keep every timeline you have not decided: the notes and the map stay as they are."
-	var done := DccWidgets.chip(bulk, "Done", func(): hide(), true)
+	bulk.add_child(DccTheme.spacer())
+	var done := Button.new()
 	done.name = "Done"
-	done.size_flags_horizontal = Control.SIZE_SHRINK_END
+	done.text = "Done"
+	done.focus_mode = Control.FOCUS_NONE
+	done.add_theme_font_override("font", DccTheme.mono())
+	done.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)
+	for st in ["normal", "hover", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = DccTheme.c("accent_hover" if st != "normal" else "accent")
+		sb.set_corner_radius_all(4)
+		sb.content_margin_left = 10
+		sb.content_margin_right = 10
+		done.add_theme_stylebox_override(st, sb)
+	for fc in ["font_color", "font_hover_color", "font_pressed_color"]:
+		done.add_theme_color_override(fc, DccTheme.c("accent_ink"))
+	done.pressed.connect(func(): hide())
+	bulk.add_child(done)
 	for b in [keep_all, done]:
 		(b as Button).custom_minimum_size.y = maxf((b as Button).custom_minimum_size.y, float(tap_h()))
 	_build_cards()
+
+## What the preview draws against, read when a card opens rather than when the prompt did: an Import or Link moves the
+## strip's track, bands and events (Ruling HF) while the prompt stays open, and a card opened after one previewed on the
+## old axis (phone, 2026-11-28: 3333..4447 after the import made it 3000..4769). From the visible ladder's `_bands` and
+## `_events` and the shell's `tl_range()`; the values `setup` was handed when there is no ladder.
+func _strip() -> Dictionary:
+	var out := {"bands": _bands, "events": _existing, "lo": _lo, "hi": _hi}
+	if _shell == null:
+		return out
+	for n in _shell.find_children("ChronosItems", "VBoxContainer", true, false):
+		if (n as Control).is_visible_in_tree():
+			out["bands"] = n.get("_bands")
+			out["events"] = n.get("_events")
+			break
+	if _shell.has_method("tl_range"):
+		var r: Dictionary = _shell.tl_range()
+		out["lo"] = int(r["min"])
+		out["hi"] = int(r["max"])
+	return out
+
+## A soft rule (`--soft`), the line between the prompt's rows.
+func _rule() -> Control:
+	var r := ColorRect.new()
+	r.color = DccTheme.c("line_soft")
+	r.custom_minimum_size.y = 1
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	return r
+
+## An accent text link (`.lnk`): a flat mono button in the accent, the prompt's quiet actions.
+func _link(parent: Control, text: String, on_press: Callable) -> Button:
+	var b := DccWidgets.text_button(parent, text, on_press)
+	b.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)
+	b.add_theme_color_override("font_color", DccTheme.c("accent"))
+	b.add_theme_color_override("font_hover_color", DccTheme.c("accent_hover"))
+	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, float(tap_h()))
+	return b
 
 func _view_h() -> float:
 	return float(_shell.get_viewport_rect().size.y) if _shell != null else 600.0
@@ -148,62 +226,148 @@ func _card(c: Dictionary) -> void:
 	box.name = "Card_" + key.md5_text().substr(0, 8)
 	box.add_theme_constant_override("separation", 4)
 	_cards.add_child(box)
-	var st := String(c.get("standing", "undecided"))
-	var n := int(c["count"])
+	box.add_child(_rule())
+	var open_now := _open_key == key
+	# the line (`.row`): dot, name, private pill, the count and verdict right-aligned and faint, the chevron or "Show"
+	var row := HBoxContainer.new()
+	row.name = "LineRow"
+	row.add_theme_constant_override("separation", 8)
+	row.mouse_filter = Control.MOUSE_FILTER_STOP
+	box.add_child(row)
+	var dot := Dot.new()
+	dot.name = "Dot"
+	row.add_child(dot)
 	var line := Button.new()
 	line.name = "Line"
+	line.text = note_name(c)
 	line.flat = true
 	line.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	line.focus_mode = Control.FOCUS_NONE
 	line.custom_minimum_size.y = float(tap_h())
-	# a line is a sentence, so it wraps rather than pushing the dialog wider than a phone (measured at 450 px: "already live on" was cut)
-	line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_theme_font_override("font", DccTheme.mono())
-	line.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)
-	var dot := "●" if st != "decided" else "○"
-	var priv := "  private" if c.has("private") else ""
-	var open_now := _open_key == key
-	line.text = "%s  %s %s%s  ·  %d event%s  ·  %s" % ["▾" if open_now else "▸", dot, note_name(c), priv, n, "" if n == 1 else "s", _verdict(c)]
+	line.add_theme_font_override("font", DccTheme.mono(0, true))
+	line.add_theme_font_size_override("font_size", DccTheme.FS_BODY)
+	line.add_theme_color_override("font_color", DccTheme.c("text_bright"))
+	line.add_theme_color_override("font_hover_color", DccTheme.c("accent"))
+	line.add_theme_color_override("font_pressed_color", DccTheme.c("accent"))
 	line.tooltip_text = "%s (%s). Press to see where its events would land." % [String(c["rel"]), String(c["form_label"])]
-	box.add_child(line)
+	row.add_child(line)
+	if c.has("private"):
+		row.add_child(_pill("private", "warn"))
+	var meta := DccTheme.mono_label("", "text_faint", DccTheme.FS_SMALL, 0)
+	meta.name = "Meta"
+	meta.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	meta.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	meta.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART # a phone wraps it under itself rather than widening the window
+	row.add_child(meta)
+	var show := bool(c.get("linked", false)) and not open_now
+	var chev := DccTheme.mono_label("Show" if show else ("▾" if open_now else "▸"), "accent" if show else "text_faint", DccTheme.FS_SMALL, 0)
+	chev.name = "Chevron"
+	row.add_child(chev)
+	_line_parts[key] = {"dot": dot, "meta": meta}
+	_refresh_line(c)
+	var toggle := func():
+		_open_key = "" if _open_key == key else key
+		_build_cards()
+	line.pressed.connect(toggle)
+	row.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT and not (ev as InputEventMouseButton).pressed:
+			toggle.call())
 	var detail := VBoxContainer.new()
 	detail.name = "Detail"
 	detail.add_theme_constant_override("separation", 6)
 	detail.visible = open_now
-	box.add_child(detail)
-	line.pressed.connect(func():
-		_open_key = "" if _open_key == key else key
-		_build_cards())
+	var indent := MarginContainer.new() # `.detail{padding:4px 0 8px 15px}`
+	indent.add_theme_constant_override("margin_left", 15)
+	indent.add_theme_constant_override("margin_top", 4)
+	indent.add_theme_constant_override("margin_bottom", 8)
+	indent.visible = open_now
+	indent.add_child(detail)
+	box.add_child(indent)
 	_status[key] = _detail(detail, c, key)
-	box.add_child(HSeparator.new())
 
-## The detail of the open line: the preview axis, the segmented choice with its picker, the verdict sentence, the undo line
-## and "More".
+## The line's dot and its "N events · verdict", from the candidate's standing now (called again after every decision).
+func _refresh_line(c: Dictionary) -> void:
+	var parts: Dictionary = _line_parts.get(_key(c), {})
+	if parts.is_empty():
+		return
+	var st := String(c.get("standing", "undecided"))
+	var n := int(c["count"])
+	(parts["dot"] as Dot).settled = st == "decided" or (bool(c.get("linked", false)) and st != "changed")
+	(parts["dot"] as Dot).queue_redraw()
+	var v := _verdict(c)
+	(parts["meta"] as Label).text = "%d event%s%s" % [n, "" if n == 1 else "s", (" · " + v) if v != "" else ""]
+
+## A small outlined pill (`.pill.warn`): the "private" mark on a line.
+func _pill(text: String, token: String) -> Control:
+	var p := PanelContainer.new()
+	p.name = "Pill"
+	var sb := StyleBoxFlat.new()
+	sb.draw_center = false
+	sb.set_border_width_all(1)
+	sb.border_color = DccTheme.c(token)
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 7
+	sb.content_margin_right = 7
+	p.add_theme_stylebox_override("panel", sb)
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	p.add_child(DccTheme.mono_label(text, token, DccTheme.FS_TINY, 0))
+	return p
+
+## The status dot (`.dot-ok` / `.dot-new`): 7 px, filled `text_secondary` once the timeline is live or decided, an accent
+## ring while it is new.
+class Dot extends Control:
+	var settled := false
+	func _init() -> void:
+		custom_minimum_size = Vector2(9, 9)
+		size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	func _draw() -> void:
+		var c := size * 0.5
+		if settled:
+			draw_circle(c, 3.5, DccTheme.c("text_secondary"))
+		else:
+			draw_arc(c, 3.0, 0.0, TAU, 16, DccTheme.c("accent"), 1.5)
+
+## The detail of the open line (`.detail`): a caption, the preview on the shared axis, the joined segmented choice with its
+## picker, the verdict sentence with "More" as a link, the result line with its Undo, and the More box.
 func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
+	# autowrap BEFORE the text: set after, the first layout read the one-line width (561 px) and the dialog, which grows
+	# but never shrinks, took it (phone 450x975, 2026-11-28: a 620 px prompt with Undo and Done off the screen)
+	var cap := DccTheme.mono_label("", "text_faint", DccTheme.FS_SMALL, 0)
+	cap.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	cap.text = "Preview: where its events would land (hollow), against what is already there (filled)"
+	box.add_child(cap)
 	var pv := Preview.new()
 	pv.name = "Preview"
-	pv.setup(_existing, c.get("events", []))
+	var s := _strip()
+	pv.setup(s["events"], c.get("events", []), s["bands"], int(s["lo"]), int(s["hi"]))
 	box.add_child(pv)
-	var verdict := DccTheme.mono_label("", "text_ghost", DccTheme.FS_MICRO, 0)
-	verdict.name = "Verdict"
-	verdict.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(verdict)
-	var row := HFlowContainer.new()
+	# one segmented choice (`.segs`): joined, the current choice lit with the wash and an accent border
+	var row := HBoxContainer.new()
 	row.name = "Choices"
-	row.add_theme_constant_override("h_separation", 6)
+	row.add_theme_constant_override("separation", 0)
 	box.add_child(row)
 	var labels := {"link": "Link to…", "import": "Import…", "keep": "Keep in note", "ignore": "Ignore"}
 	if bool(c.get("linked", false)):
 		labels["link"] = "Show live"
+	var words := ["link", "import", "keep", "ignore"]
 	var chips := {}
-	for word in ["link", "import", "keep", "ignore"]:
-		var w: String = word
-		var chip := DccWidgets.segment(row, String(labels[w]), func(): pass)
+	for i in words.size():
+		var w: String = words[i]
+		var chip := Button.new()
 		chip.name = "Choice_" + w
+		chip.text = String(labels[w])
+		chip.focus_mode = Control.FOCUS_NONE
+		chip.add_theme_font_override("font", DccTheme.mono())
+		chip.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)
+		chip.custom_minimum_size.y = float(tap_h())
+		row.add_child(chip)
 		chips[w] = chip
-		DccWidgets.set_segment_on(chip, String(_choice[key]) == w and String(c.get("standing", "undecided")) == "decided")
-		chip.custom_minimum_size.y = maxf(chip.custom_minimum_size.y, float(tap_h()))
+	var paint := func(lit: String):
+		for i in words.size():
+			_seg_paint(chips[words[i]], words[i] == lit, i == 0, i == words.size() - 1)
+	paint.call(String(_choice[key]))
 	# the entity picker: only when Link (an unlinked note) or Import is chosen
 	var pick := HFlowContainer.new()
 	pick.name = "Picker"
@@ -219,33 +383,45 @@ func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
 	var go := DccWidgets.chip(pick, "Apply", func(): pass, true)
 	go.name = "Apply"
 	go.custom_minimum_size.y = maxf(go.custom_minimum_size.y, float(tap_h()))
-	var stl := DccTheme.mono_label("", "accent", DccTheme.FS_MICRO, 0)
+	# the verdict sentence, then "More" as a link on the same line (`.c-meta` + `.lnk`)
+	var vrow := HFlowContainer.new()
+	vrow.name = "VerdictRow"
+	vrow.add_theme_constant_override("h_separation", 6)
+	box.add_child(vrow)
+	var verdict := DccTheme.mono_label("", "text_faint", DccTheme.FS_SMALL, 0)
+	verdict.name = "Verdict"
+	vrow.add_child(verdict)
+	# the result of the last choice and its Undo, on one line
+	var res := HBoxContainer.new()
+	res.name = "Result"
+	res.add_theme_constant_override("separation", 8)
+	box.add_child(res)
+	var stl := DccTheme.mono_label("", "accent", DccTheme.FS_SMALL, 0)
 	stl.name = "Standing"
 	stl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	box.add_child(stl)
-	var warn := DccTheme.mono_label("", "accent", DccTheme.FS_MICRO, 0)
+	stl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	res.add_child(stl)
+	var undo := _link(res, "Undo", func(): pass)
+	undo.name = "Undo"
+	undo.visible = _undo.has(key) # a card rebuilt by opening another line keeps its Undo
+	var warn := DccTheme.mono_label("", "warn", DccTheme.FS_SMALL, 0)
 	warn.name = "Warning"
 	warn.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	box.add_child(warn)
-	var undo := DccWidgets.segment(box, "Undo", func(): pass)
-	undo.name = "Undo"
-	undo.visible = false
-	undo.custom_minimum_size.y = maxf(undo.custom_minimum_size.y, float(tap_h()))
 	undo.pressed.connect(func(): _do_undo(key, stl, undo))
 	var st := String(c.get("standing", "undecided"))
 	if st == "decided":
 		stl.text = "decided: %s" % String(c.get("previous", ""))
 	elif st == "changed":
 		stl.text = "changed since you decided (was %s)" % String(c.get("previous", ""))
-	_offset_pick[key] = _more(box, c, key, stl)
+	_offset_pick[key] = _more(box, vrow, c, key, stl)
 	go.pressed.connect(func(): _apply(c, key, stl, undo, warn))
 	for word in chips:
 		var w2: String = word
 		(chips[w2] as Button).pressed.connect(func():
 			_choice[key] = w2
 			stl.text = ""
-			for ww in chips:
-				DccWidgets.set_segment_on(chips[ww], ww == w2)
+			paint.call(w2)
 			warn.text = ""
 			if c.has("private") and (w2 == "import" or w2 == "link"):
 				warn.text = "This note is private (%s); its events will be saved in the project file, flagged private, and left out of the assistant and of exports." % String(c["private"])
@@ -266,6 +442,24 @@ func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
 			verdict.text = _verdict_sentence(c, key))
 	verdict.text = _verdict_sentence(c, key)
 	return stl
+
+## One segment of the joined control (`.seg`, `.seg.on`): a 1 px `line` border with the corners rounded only at the two ends;
+## lit, the accent wash behind an accent border and ink text.
+func _seg_paint(b: Button, on: bool, first: bool, last: bool) -> void:
+	for st in ["normal", "hover", "pressed"]:
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = DccTheme.c("accent_wash") if on else (DccTheme.c("line_soft") if st != "normal" else Color(0, 0, 0, 0))
+		sb.set_border_width_all(1)
+		sb.border_color = DccTheme.c("accent") if on else DccTheme.c("line")
+		sb.corner_radius_top_left = 4 if first else 0
+		sb.corner_radius_bottom_left = 4 if first else 0
+		sb.corner_radius_top_right = 4 if last else 0
+		sb.corner_radius_bottom_right = 4 if last else 0
+		sb.content_margin_left = 10
+		sb.content_margin_right = 10
+		b.add_theme_stylebox_override(st, sb)
+	for fc in ["font_color", "font_hover_color", "font_pressed_color"]:
+		b.add_theme_color_override(fc, DccTheme.c("text_bright") if on else DccTheme.c("text_secondary"))
 
 ## One sentence for what the timeline would do to the map, from the founding comparison when the note is linked to a
 ## settlement (design: "1 event agrees with a founding year", never "0 duplicates" before an import could know it).
@@ -289,17 +483,14 @@ func _verdict_sentence(c: Dictionary, key: String) -> String:
 
 ## "More": the epoch offset, Re-sync and Compare founding (design: behind one disclosure). Returns the epoch SpinBox, which
 ## `_apply` reads for an Import. Neither action edits a note.
-func _more(box: VBoxContainer, c: Dictionary, key: String, stl: Label) -> SpinBox:
+func _more(box: VBoxContainer, vrow: Container, c: Dictionary, key: String, stl: Label) -> SpinBox:
 	var more := VBoxContainer.new()
 	more.name = "MoreBox"
 	more.visible = false
 	more.add_theme_constant_override("separation", 4)
-	var tog := DccWidgets.segment(box, "More ▸", func(): pass)
+	var tog := _link(vrow, "More: epoch offset, re-sync, compare founding", func(): pass)
 	tog.name = "More"
-	tog.custom_minimum_size.y = maxf(tog.custom_minimum_size.y, float(tap_h()))
-	tog.pressed.connect(func():
-		more.visible = not more.visible
-		tog.text = "More ▾" if more.visible else "More ▸")
+	tog.pressed.connect(func(): more.visible = not more.visible)
 	box.add_child(more)
 	var off := SpinBox.new()
 	off.name = "EpochOffset"
@@ -348,64 +539,86 @@ func _extras(box: VBoxContainer, c: Dictionary, key: String, stl: Label) -> void
 	resync.pressed.connect(func(): _show_resync(c, key, out, acts))
 	found.pressed.connect(func(): _show_founding(c, key, out, acts))
 
-## The preview on the shared axis (design: hollow dashed marks where the timeline's events would land, over the filled marks
-## already there). One axis from the earliest to the latest year of either set; a range is a bar, a point a dot.
+## The preview on the shared axis (design: "hollow dashed marks show where its events would land, over the filled marks
+## already there"): **the strip's own track** with its period bands, widened only as far as this timeline reaches past it
+## (a timeline not yet imported is not in the track, Ruling HF, and every hollow mark needs a place). The marks already
+## there sit in the upper row, filled; the incoming ones in the lower row, dashed accent rings; then the axis with its
+## years (`viewBox 0 0 520 44`: bands 4..26, filled at 10, hollow at 21, axis at 28, years at 43).
 class Preview extends Control:
 	var have: Array = []
 	var incoming: Array = []
+	var bands: Array = []
 	var lo := 0.0
 	var hi := 1.0
-	func setup(existing: Array, inc: Array) -> void:
-		have = existing
-		incoming = inc
-		# the axis is the incoming timeline's span plus 5 %: the timeline already on the strip is drawn only where it falls
-		# inside it (a world's founding years can sit centuries earlier and would squash the preview into a corner)
-		var first := true
+	func setup(existing: Array, inc: Array, p_bands: Array = [], track_lo: int = 0, track_hi: int = 0) -> void:
+		# a Chronos `@` period (`period`, from `timelines_scan`) is a band, not an event: as a dashed range it covered the axis
+		incoming = inc.filter(func(e): return not bool((e as Dictionary).get("period", false)))
+		bands = p_bands
+		lo = float(track_lo)
+		hi = float(track_hi)
+		var have_track := track_hi > track_lo
 		for e in inc:
 			var d: Dictionary = e
 			var a := float(d.get("start", 0))
 			var z := float(d.get("end", a))
-			lo = a if first else minf(lo, a)
-			hi = z if first else maxf(hi, z)
-			first = false
+			lo = minf(lo, a) if have_track else a
+			hi = maxf(hi, z) if have_track else z
+			have_track = true
 		if hi <= lo:
 			hi = lo + 1.0
-		var pad := (hi - lo) * 0.05
-		lo -= pad
-		hi += pad
-		have = have.filter(func(e): return float(e["start_year"]) >= lo and float(e["start_year"]) <= hi)
-		custom_minimum_size = Vector2(160, 46)
+		have = existing.filter(func(e): return float(e["start_year"]) >= lo and float(e["start_year"]) <= hi)
+		custom_minimum_size = Vector2(160, 44)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 	func _x(y: float) -> float:
-		return 6.0 + (y - lo) / (hi - lo) * maxf(size.x - 12.0, 1.0)
+		return 10.0 + (y - lo) / (hi - lo) * maxf(size.x - 20.0, 1.0)
 	func _draw() -> void:
-		var ink := DccTheme.c("text_dim")
+		var sec := DccTheme.c("text_secondary")
 		var acc := DccTheme.c("accent")
 		var f := DccTheme.mono()
-		draw_line(Vector2(6, 26), Vector2(size.x - 6, 26), DccTheme.c("line"), 1.0)
+		var alphas: Array = ChronosLanes.BAND_ALPHA_DARK if DccTheme.is_dark() else ChronosLanes.BAND_ALPHA_LIGHT
+		for i in bands.size():
+			var b: Dictionary = bands[i]
+			var x0 := clampf(_x(float(b["from"])), 10.0, size.x - 10.0)
+			var x1 := clampf(_x(float(b["to"])), 10.0, size.x - 10.0)
+			if x1 - x0 >= 1.0:
+				draw_rect(Rect2(x0, 4, x1 - x0, 22), Color(DccTheme.c("line"), float(alphas[i % 2])))
 		for e in have:
 			var d: Dictionary = e
 			var x0 := _x(float(d["start_year"]))
 			var x1 := _x(float(d["end_year"])) if d.has("end_year") else x0
-			if x1 - x0 < 2.0:
-				draw_circle(Vector2(x0, 26), 3.0, ink)
+			if x1 - x0 < 3.0:
+				draw_circle(Vector2(x0, 10), 3.0, sec)
 			else:
-				draw_rect(Rect2(x0, 23, x1 - x0, 6), ink)
+				draw_rect(Rect2(x0, 7, x1 - x0, 6), sec)
 		for e in incoming:
 			var d: Dictionary = e
 			var x0 := _x(float(d["start"]))
 			var x1 := _x(float(d["end"])) if d.has("end") else x0
-			if x1 - x0 < 2.0:
-				draw_arc(Vector2(x0, 26), 4.0, 0.0, TAU, 12, acc, 1.5)
+			if x1 - x0 < 3.0:
+				# `.m-ghost`: a dashed accent ring, drawn as short arcs
+				for k in 6:
+					draw_arc(Vector2(x0, 21), 3.5, k * TAU / 6.0, k * TAU / 6.0 + TAU / 10.0, 4, acc, 1.3)
 			else:
-				var r := Rect2(x0, 21, x1 - x0, 10)
-				draw_dashed_line(r.position, Vector2(r.end.x, r.position.y), acc, 1.5, 4.0)
-				draw_dashed_line(Vector2(r.position.x, r.end.y), r.end, acc, 1.5, 4.0)
-				draw_dashed_line(r.position, Vector2(r.position.x, r.end.y), acc, 1.5, 4.0)
-				draw_dashed_line(Vector2(r.end.x, r.position.y), r.end, acc, 1.5, 4.0)
-		draw_string(f, Vector2(4, 44), str(int(lo)), HORIZONTAL_ALIGNMENT_LEFT, -1, 10, DccTheme.c("text_ghost"))
-		var s := str(int(hi))
-		draw_string(f, Vector2(size.x - 4 - f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x, 44), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 10, DccTheme.c("text_ghost"))
+				var r := Rect2(x0, 18, x1 - x0, 6)
+				draw_dashed_line(r.position, Vector2(r.end.x, r.position.y), acc, 1.3, 2.0)
+				draw_dashed_line(Vector2(r.position.x, r.end.y), r.end, acc, 1.3, 2.0)
+				draw_line(r.position, Vector2(r.position.x, r.end.y), acc, 1.3)
+				draw_line(Vector2(r.end.x, r.position.y), r.end, acc, 1.3)
+		var line := DccTheme.c("line")
+		draw_line(Vector2(10, 28), Vector2(size.x - 10, 28), line, 1.0)
+		var step := ChronosLanes._nice_step((hi - lo) / 4.0)
+		var t := ceilf(lo / step) * step
+		var last_x := -1000.0
+		while t <= hi:
+			var x := _x(t)
+			draw_line(Vector2(x, 28), Vector2(x, 32), line, 1.0)
+			var s := str(int(t))
+			var tw := f.get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9).x
+			var lx := clampf(x - tw * 0.5, 0.0, size.x - tw)
+			if lx > last_x + 6.0:
+				draw_string(f, Vector2(lx, 43), s, HORIZONTAL_ALIGNMENT_LEFT, -1, 9, DccTheme.c("text_faint"))
+				last_x = lx + tw
+			t += step
 
 func _clear(n: Node) -> void:
 	for ch in n.get_children():
@@ -573,6 +786,7 @@ func _apply(c: Dictionary, key: String, stl: Label, undo: Button, warn: Label) -
 				if not bool(att.get("ok", false)):
 					stl.text = "could not link: %s" % String(att.get("error", ""))
 					return
+				_made_link[key] = String(att.get("link_id", "")) # this Link's own link: its Undo removes it
 	var off: SpinBox = _offset_pick[key]
 	var got: Dictionary = b.world_gen.timeline_decide(String(c["rel"]), String(c["form"]), int(c["ordinal"]), word, kind, id, int(off.value))
 	if not bool(got.get("ok", false)):
@@ -588,6 +802,9 @@ func _apply(c: Dictionary, key: String, stl: Label, undo: Button, warn: Label) -
 	stl.text = msg
 	if got.has("private_warning"):
 		warn.text = String(got["private_warning"])
+	if b.has_method("mark_world_dirty"):
+		b.mark_world_dirty() # the decision and the imported events are saved with the world (`vault.json`)
+	_refresh_line(c)
 	if _on_change.is_valid():
 		_on_change.call()
 
@@ -603,13 +820,21 @@ func _do_undo(key: String, stl: Label, undo: Button) -> void:
 		return
 	var got: Dictionary = b.world_gen.timeline_decide_undo(String(_undo[key]))
 	if bool(got.get("ok", false)):
+		# a Link made its own knowledge link before the decision; undoing the decision alone left the note live on the
+		# timeline (2026-11-28), so the link goes too. A link that existed before the prompt is never touched.
+		if String(_made_link.get(key, "")) != "":
+			b.vault_detach(String(_made_link[key]))
+			_made_link.erase(key)
 		stl.text = "undone"
 		for c in _cands:
 			if _key(c) == key:
 				(c as Dictionary)["standing"] = "undecided"
 				(c as Dictionary)["previous"] = ""
+				_refresh_line(c)
 		undo.visible = false
 		_undo.erase(key)
+		if b.has_method("mark_world_dirty"):
+			b.mark_world_dirty()
 		if _on_change.is_valid():
 			_on_change.call()
 
@@ -627,6 +852,8 @@ func _bulk(word: String) -> void:
 			n += 1
 			cd["standing"] = "decided"
 			cd["previous"] = word
+	if n > 0 and b.has_method("mark_world_dirty"):
+		b.mark_world_dirty()
 	if _on_change.is_valid():
 		_on_change.call()
 	_build_cards()

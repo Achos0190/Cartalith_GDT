@@ -1,0 +1,108 @@
+shell from C:/cw/tl2/cartalith-native/godot-project/shell
+lock taken 22:36:05
+lock released 22:36:52
+completed 
+form: phone, canvas (450.0, 975.0)
+ok    worlds list shows + NEW WORLD
+ok    a world exists
+ok    the scratch vault connects  -- { "ok": true, "error": "", "vault_id": "vault_1f90ce3a95ed1d8f" }
+ok    Hist.md is linked  -- { "ok": true, "error": "", "link_id": "link_7d7ad2e57b490490" }
+ok    Annals.md is linked  -- { "ok": true, "error": "", "link_id": "link_721da5fed9907d8b" }
+ok    Private/Wardens journal.md is linked  -- { "ok": true, "error": "", "link_id": "link_abca26367dee426a" }
+ok    the scan found the Chronos block and the table  -- ["Annals.md|chronos", "Hist.md|chronos", "Ledger.md|table", "Private/Wardens journal.md|chronos"]
+ok    Hist.md imported (21 lines: it is live AND imported)
+ok    Ledger.md imported alone (imported only)
+ok    the ladder is on the strip
+ok    it rests at L0 on the phone (Ruling GT, T4)  -- level 0
+ok    the track fits the events (3000..4769)  -- { "min": 3000, "max": 4769, "from_world": true }
+ok    L0: the strip shows the vault's 5 `@` periods as bands  -- 5
+ok    L0: at most five landmark ticks (T5)  -- 3
+ok    L0: all three `=` markers are among the ticks (they rank first)
+ok    L0: periods are not events in the count
+ok    L0: one count line says events and periods  -- 245 events Â· 5 periods
+ok    L0: the vault timeline shows in the count line as a badge  -- 2 vault timelines new
+ok    a click on the strip climbs to L1  -- level 1
+ok    L1: four lanes  -- ["Founding", "Conflict", "Journey", "Notes"]
+ok    one mark per event: 'Glass Road built' (live and imported) is ONE mark  -- 1
+ok    one mark per event: 'Hollowfen Plague' is one mark
+ok    the shared mark is drawn ringed (both origins) and says so  -- Vault Â· Glass Road built (3890 to 3935) Â· note (live) + imported Â· Hist
+ok    a live-only note event and an imported-only event are marks of their own kind
+ok    points and ranges are both drawn
+ok    the phone draws no labels
+ok    no mark is placed outside the canvas  -- []
+ok    events off the axis are counted, not drawn  -- 220
+ok    the #red mark carries its colour tag
+ok    T10: the tagged mark is painted red, an untagged one is not  -- tagged (0.851, 0.3255, 0.3098, 1.0) plain (0.6627, 0.6784, 0.6902, 1.0)
+ok    L1: the whole canvas, axis row included, is on screen  -- [P: (24.0, 480.0), S: (402.0, 162.0)]
+ok    L1: clicking a mark moves the year cursor to it (3477)  -- 3477
+ok    L1: the tapped mark's title is shown  -- Vault Â· Tarn Bridge raised (3477) Â· note (live) + imported Â· Hist
+ok    phone L1: no Filter button (the filters are L2's)
+ok    a pair of neighbouring marks exists
+ok    between two close marks the finger is over both  -- 4
+ok    phone L1: a tap between two close marks picks the nearest, it opens no cluster  -- level 1, picked note:link_abca26367dee426a:4446c9bbe4efa0f3
+ok    L1: a cluster jumps to L2  -- level 2
+ok    L2: filtered to the cluster, with a chip that says so  -- 4 events here âœ•
+ok    L2: the table lists just the cluster's events  -- 4 rows, 4 marks
+ok    L2 is open
+ok    L2: one row per event, periods excluded  -- 245 rows of 245
+ok    L2: the count reads N of M  -- 245 of 245
+ok    L2: the private note's events are on the strip for their owner
+ok    L2: the table is on screen  -- [P: (16.0, 223.0), S: (418.0, 626.0)]
+ok    L2: searching 'siege' leaves the Siege of Varrowmere  -- 1 rows
+ok    L2: the count says 1 of M  -- 1 of 245
+ok    L2: clearing the search brings every row back  -- 245 of 245
+ok    L2: Kind = Note leaves exactly the vault's events  -- 25 rows, 25 vault events
+ok    L2: the Kind button says it is filtered  -- Kind: 1 â–¾
+ok    L2: toggling Note again clears the Kind filter  -- Kind: all â–¾
+ok    L2: the War of Two Tides row exists
+ok    L2: clicking a row moves the year (4120)  -- 4120
+ok    L2: the cursor's row is tinted
+ok    L3: an existing file without the marker is refused  -- _cartalith/Consolidated timeline.md already exists and is not a Cartalith generated timeline, so it was left as it is. Rename or move it to let Cartalith write this file.
+ok    L3: and it is byte-for-byte untouched
+ok    L3: the file is written with the marker  -- ---
+cartalith: generated-timeline
+world: Greater Omaryusbahr
+ok    L3: Chronos syntax, periods first then events
+ok    L3: lanes are groups and the origin note is a [[link]]  --  Varrowmere | [[Hist]]
+* [3333] {Notes} Comet of Ilse | [[Annals]]
+* [3477] {Notes} Tarn Bridge raised | [[Hist]]
+* [370
+ok    L3: the Chronos reader reads it back (21 + 2 + 5 lines + 0 skipped)  -- 248
+ok    L3: private-note events are left out
+ok    L3: the notes themselves are untouched (imports never edit a note)
+ok    L3: the vault editor opened it
+debug: is_generated_timeline(file)=true editor=VaultMarkdownEditor:<VBoxContainer#1274783231504> editable=false banner=true
+ok    L3: it is read-only with a banner  -- false
+ok    L3: reopening regenerates the file (an edit of the generated copy is replaced)
+debug: focus owner before Esc: none
+ok    Esc: L2 steps down to L1  -- level 1
+ok    the chevron: L1 steps down to L0  -- level 0
+ok    L0 is the floor: Back at L0 does nothing
+ok    phone: a swipe up on the strip climbs to L1  -- level 1
+ok    phone: a swipe down steps back to L0  -- level 0
+ok    phone: a sideways drag changes nothing
+ok    phone: the system Back request steps down  -- level 0
+ok    the level is remembered per device (L0 written)  -- 0
+ok    and a rebuilt strip rests where it was left (L1)  -- level 1
+ok    L1 written
+ok    Ownership spans join the model when a place is selected  -- 248
+ok    and the Kind menu offers Ownership
+ok    the badge is there for the prompt
+debug: hovered at the badge: /root/App/@Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderHead/TimelinesBadge
+debug: badge rect [P: (89.0, 646.0), S: (152.0, 49.0)] visible true; prompts 1
+ok    pressing the badge opens the prompt
+ok    the prompt is one line per timeline  -- 4 lines, 4 candidates
+ok    no line shows a path
+ok    the Annals note has a line
+ok    expanding a line shows its preview on the shared axis  -- 1
+ok    only one line is open at a time
+ok    the epoch offset is behind More
+ok    Keep applies on click, with an Undo  -- Kept in the note
+ok    the decision is recorded (decided: keep)
+ok    Undo takes the decision back  -- [{ "rel": "Annals.md", "form": "chronos", "form_label": "Chronos block", "ordinal": 0, "count": 2, "skipped": 0, "hash": "6bd41323319ea3b2", "linked": true, "standing": "undecided", "previous": "", "preview": ["3333 Comet of Ilse", "4415 Exile of the Wardens"], "year_min": 3333, "year_max": 4447, "events": [{ "start": 3333, "title": "Comet of Ilse" }, { "start": 4415, "title": "Exile of the Wardens", "end": 4447 }] }]
+ok    Import asks for its entity first (nothing applied yet)
+ok    the entity picker is open after choosing Import
+ok    More reveals epoch, Re-sync and Compare founding
+ok    no note was edited by any of it (Hist, Annals, Ledger)
+RESULT phone: 0 failed
+exit 0

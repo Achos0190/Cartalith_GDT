@@ -305,10 +305,14 @@ func run(ctx) -> void:
 
 	# the Filter button at L1
 	var fb: Button = _ladder().find_child("FilterToggle", true, false)
-	await _click_ctl(ctx, fb)
-	_check(ctx, "L1: Filter opens the filter bar", _ladder().find_child("LadderFilters", true, false).visible)
-	await ctx.capture("L1_filter_" + form)
-	await _click_ctl(ctx, fb)
+	if phone:
+		# the mockup's phone L1 has no Filter (2026-11-28): its filters are L2's
+		_check(ctx, "phone L1: no Filter button (the filters are L2's)", not fb.is_visible_in_tree())
+	else:
+		await _click_ctl(ctx, fb)
+		_check(ctx, "L1: Filter opens the filter bar", _ladder().find_child("LadderFilters", true, false).visible)
+		await ctx.capture("L1_filter_" + form)
+		await _click_ctl(ctx, fb)
 
 	# a cluster: two marks of one sub-row close together -> L2 filtered to them
 	cv = _canvas()
@@ -326,6 +330,12 @@ func run(ctx) -> void:
 		_check(ctx, "between two close marks the finger is over both", near_hits.size() >= 2, str(near_hits.size()))
 		await DriveCtx.click(ctx, _screen(cv, mid))
 		await ctx.wait(0.7)
+		if phone:
+			# 2026-11-28 (the mockup: "a tap on a lane picks the nearest item within 22 px"): the phone's finger takes one
+			var picked_key := String(_canvas().selected_key)
+			_check(ctx, "phone L1: a tap between two close marks picks the nearest, it opens no cluster", _level() == 1 and picked_key in [String(pair[0]["item"]["key"]), String(pair[1]["item"]["key"])], "level %d, picked %s" % [_level(), picked_key])
+			_ladder().call("_open_cluster", near_hits) # the cluster path itself, for the checks below
+			await ctx.wait(0.7)
 		_check(ctx, "L1: a cluster jumps to L2", _level() == 2, "level %d" % _level())
 		var chip: Button = _ladder().find_child("ClusterChip", true, false)
 		_check(ctx, "L2: filtered to the cluster, with a chip that says so", chip.visible and chip.text.contains("events here"), chip.text)
@@ -489,6 +499,17 @@ func run(ctx) -> void:
 		app.notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
 		await ctx.wait(0.5)
 		_check(ctx, "phone: the system Back request steps down", _level() == 0, "level %d" % _level())
+	elif form == "tablet":
+		# the tablet's L0 is the strip alone (2026-11-28, the mockup's "without the count line"): a tap on it climbs
+		cv = _canvas()
+		var sp := Vector2(cv.size.x * 0.5, cv.size.y * 0.5)
+		for k in 16:
+			if cv.marks_at(sp).is_empty():
+				break
+			sp.x += 17.0
+		await DriveCtx.click(ctx, _screen(cv, sp))
+		await ctx.wait(0.4)
+		_check(ctx, "tablet: a tap on the L0 strip climbs to L1", _level() == 1)
 	else:
 		await _click_ctl(ctx, _ladder().find_child("LadderUp", true, false))
 		await ctx.wait(0.4)

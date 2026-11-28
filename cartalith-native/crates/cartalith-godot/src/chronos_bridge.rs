@@ -117,6 +117,11 @@ impl WorldGen {
         let mut badge = 0;
         let mut rows: Array<VarDictionary> = Array::new();
         for n in &scan.found {
+            // the app's own L3 document (`_cartalith/Consolidated timeline.md`, marked) is no vault timeline: offered in the
+            // prompt it would import every event again (seen 2026-11-28: "Consolidated timeline, 248 events · -639-4769")
+            if self.vault.read(&n.path).is_ok_and(|t| ti::is_generated_document(&t)) {
+                continue;
+            }
             let linked = self.vault.store.links.iter().any(|l| l.relative_path == n.path);
             for c in &n.candidates {
                 let st = tl::standing(&self.vault.store.timelines, &vid, &n.path, c);
@@ -161,6 +166,11 @@ impl WorldGen {
                         let mut v = vdict! { "start" => e.start, "title" => e.name.as_str() };
                         if let Some(end) = e.end {
                             v.set("end", end);
+                        }
+                        // a Chronos `@` period is a band, not an event: the preview leaves it out (2026-11-28: five
+                        // periods drew as dashed ranges across the whole axis); absent, never false, for every other line
+                        if e.kind == cartalith_vault::chronos::Kind::Period {
+                            v.set("period", true);
                         }
                         v
                     })
@@ -370,7 +380,15 @@ impl WorldGen {
         let (items, _f) = self.ct_items(&VarDictionary::new());
         let refs: Vec<&ti::TimelineItem> = items.iter().collect();
         let secs = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0);
-        let doc = ti::consolidated_document(&refs, &world.to_string(), &civil_date(secs));
+        // Ruling HF: the document opens framed as the strip's track is -- the user's own start/end, else the lowest and
+        // highest year of the vault's linked or imported rows (what `DccShell.tl_range()` reads), else every item
+        let vault = ti::year_extent(items.iter().filter(|i| matches!(i.source, ItemSource::NoteEvent | ItemSource::Imported)));
+        let view = match (self.vault.store.tl_start, self.vault.store.tl_end, vault) {
+            (s, e, Some((lo, hi))) => Some((s.unwrap_or(lo), e.unwrap_or(hi))),
+            (Some(s), Some(e), None) => Some((s, e)),
+            _ => None,
+        };
+        let doc = ti::consolidated_document(&refs, &world.to_string(), &civil_date(secs), view);
         match self.vault.write_generated(REL, &doc.text, ti::is_generated_document) {
             Ok(true) => {
                 let mut out = ok();
@@ -555,8 +573,14 @@ impl WorldGen {
             };
             let vid = self.vault.store.vaults.first().map(|v| v.id.clone()).unwrap_or_default();
             for (rel, _live, chronos) in self.vault.entity_chronos(k, l.entity_id) {
+                let text = self.vault.read(&rel);
                 // an unreadable note is "not decided", never "public": it reads as private here
-                let private = self.vault.read(&rel).map(|t| cartalith_vault::private::private_marker(&rel, &t).is_some()).unwrap_or(true);
+                let private = text.as_ref().map(|t| cartalith_vault::private::private_marker(&rel, t).is_some()).unwrap_or(true);
+                let mut events = chronos.events;
+                // a table, list or plugin block the user chose Link for shows live too (`tl::linked_extra_events`)
+                if let Ok(t) = &text {
+                    events.extend(tl::linked_extra_events(&self.vault.store.timelines, &vid, &rel, t));
+                }
                 src.note_events.push(ti::NoteEventsInput {
                     link_id: l.link_id.clone(),
                     vault_id: vid.clone(),
@@ -564,7 +588,7 @@ impl WorldGen {
                     entity: Some((k, l.entity_id)),
                     factions: factions.clone(),
                     private,
-                    events: chronos.events,
+                    events,
                 });
             }
         }

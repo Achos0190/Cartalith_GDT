@@ -197,6 +197,29 @@ fn standing_and_badge() {
     assert_eq!(standing(&d, "other", "K.md", &c), Standing::Undecided, "another vault is another key");
 }
 
+/// Protects Link on a timeline the Chronos reader cannot see (2026-11-28: the owner's dated table, linked from the
+/// prompt, put nothing on the strip): only a table/list/span block decided **Link** adds its events, in this vault and
+/// note only; Keep, no decision, a Chronos block (read live elsewhere) and frontmatter add none; a changed block still does.
+#[test]
+fn a_linked_table_shows_its_events_live_and_nothing_else_does() {
+    let t = "---\nfounded: 1190\n---\n```chronos\n* [100] chron\n```\n| Year | Event |\n|---|---|\n| 1204 | Coronation |\n| 1210 | War |\n| 1220 | Peace |\n";
+    let all = detect(t);
+    let table = all.iter().find(|c| c.form == Form::Table).unwrap().clone();
+    let chron = all.iter().find(|c| c.form == Form::Chronos).unwrap().clone();
+    let mk = |c: &Candidate, dec| TimelineDecision {
+        vault_id: "v".into(), relative_path: "K.md".into(), form: c.form, ordinal: c.ordinal,
+        block_hash: c.block_hash.clone(), decision: dec, entity_kind: Some("settlement".into()), entity_id: Some(3), epoch_offset: None, decided: 5,
+    };
+    assert!(linked_extra_events(&[], "v", "K.md", t).is_empty(), "no decision: nothing new on the strip");
+    assert!(linked_extra_events(&[mk(&table, Decision::Keep)], "v", "K.md", t).is_empty(), "Keep stays in the note");
+    assert!(linked_extra_events(&[mk(&chron, Decision::Link)], "v", "K.md", t).is_empty(), "a Chronos block is read live already");
+    let got = linked_extra_events(&[mk(&table, Decision::Link)], "v", "K.md", t);
+    assert_eq!(got.iter().map(|e| (e.start, e.name.as_str())).collect::<Vec<_>>(), vec![(1204, "Coronation"), (1210, "War"), (1220, "Peace")]);
+    assert!(linked_extra_events(&[mk(&table, Decision::Link)], "v", "Other.md", t).is_empty(), "another note is another key");
+    let changed = format!("{t}| 1230 | Truce |\n");
+    assert_eq!(linked_extra_events(&[mk(&table, Decision::Link)], "v", "K.md", &changed).len(), 4, "a changed linked block stays live");
+}
+
 /// Protects the decision record's JSON shape (a `vault.json` row) with an absent optional omitted.
 #[test]
 fn decision_json_omits_absent_members() {

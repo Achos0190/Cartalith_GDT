@@ -17,7 +17,8 @@ extends VBoxContainer
 ## shell's one year writer `tl_set_year()` / `tl_set_date()`. The vault is **never edited** by anything here but the L3 file.
 ##
 ## **Navigation** (Ruling GT): a click or tap climbs a level (an L0 press that hits no landmark, "All N events", a
-## cluster at L1); Back, Esc or the chevron steps down one (`go_down()`; `DccShell`'s back chain calls it before the
+## pointer's cluster at L1; the phone's finger takes the nearest mark instead); Back, Esc or the chevron steps down one
+## (`go_down()`; `DccShell`'s back chain calls it before the
 ## exit gate); on the phone a vertical swipe on the canvas climbs or descends. The strip rests at L0 on the phone and
 ## L1 elsewhere, remembered **per device** (`timeline_items/level` in `DccSettings.CONFIG_PATH`); L2 is never a rest
 ## state. Filters and the L2 search survive a strip rebuild (the strip is rebuilt on every selection change) in statics.
@@ -64,6 +65,7 @@ var _compact := false
 var level := 1
 var _up: Button = null
 var _down: Button = null
+var _spacer: Control = null
 var _count: Label = null
 var _badge: Button = null
 var _filter_btn: Button = null
@@ -79,6 +81,8 @@ var _cluster_chip: Button = null
 var _table: Tree = null
 var _note: Label = null
 var _sheet: AcceptDialog = null
+## The L2 row to bring to the top on the table's next draw (`_on_table_drawn`), or null.
+var _scroll_target: TreeItem = null
 ## The model, rebuilt by `_refresh()`: every non-period item (with `lane`), the periods, and the track.
 var _events: Array = []
 var _periods: Array = []
@@ -97,33 +101,41 @@ func setup(shell: Node, compact: bool) -> VBoxContainer:
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_theme_constant_override("separation", 4)
 	level = _initial_level()
-	var head := HFlowContainer.new()
+	## The head is ONE quiet line, the mockup's count line (`.t-faint`): the counts, "N vault timelines new" as part of
+	## that line rather than a badge, then (L1) "All N events ›" and "Filter", and the level chevron at the end. Every
+	## control is a flat text button (`DccWidgets.text_button`, which floors the phone's tap target), not an outlined
+	## chip: the design's ladder has no chips at L0 or L1. On the phone the line sits UNDER the canvas (design: "tap to
+	## expand ⌃", "All 18 events ›" below the lanes).
+	var head := HBoxContainer.new()
 	head.name = "LadderHead"
-	head.add_theme_constant_override("h_separation", 6)
-	head.add_theme_constant_override("v_separation", 4)
+	head.add_theme_constant_override("separation", 10)
 	head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	add_child(head)
-	_down = DccWidgets.segment(head, "⌄ Back", go_down)
-	_down.name = "LadderDown"
-	_down.tooltip_text = "Step down one level (Back or Esc does the same)."
-	_up = DccWidgets.segment(head, "⌃", go_up)
-	_up.name = "LadderUp"
-	_up.tooltip_text = "Show more: lanes, then every event in a table."
-	_count = DccTheme.mono_label("", "text_ghost", _fs(), 0)
+	_count = DccTheme.mono_label("", "text_faint", _fs(), 0)
 	_count.name = "LadderCount"
 	head.add_child(_count)
-	_badge = DccWidgets.segment(head, "", _open_prompt)
+	_badge = DccWidgets.text_button(head, "", _open_prompt)
 	_badge.name = "TimelinesBadge"
 	_badge.visible = false
-	_all_btn = DccWidgets.segment(head, "", func(): _set_level(2))
+	_spacer = DccTheme.spacer()
+	head.add_child(_spacer)
+	if _compact:
+		head.alignment = BoxContainer.ALIGNMENT_CENTER # the phone's L0 caption is centred under the strip
+	_up = DccWidgets.text_button(head, "tap to expand ⌃" if _compact else "⌃", go_up)
+	_up.name = "LadderUp"
+	_up.tooltip_text = "Show more: lanes, then every event in a table."
+	_all_btn = DccWidgets.text_button(head, "", func(): _set_level(2))
 	_all_btn.name = "AllEvents"
-	_filter_btn = DccWidgets.segment(head, "Filter", func():
+	_filter_btn = DccWidgets.text_button(head, "Filter", func():
 		_s_filter_open = not _s_filter_open
 		_sync_visibility())
 	_filter_btn.name = "FilterToggle"
+	_down = DccWidgets.text_button(head, "⌄", go_down)
+	_down.name = "LadderDown"
+	_down.tooltip_text = "Step down one level (Back or Esc does the same)."
 	for b in [_down, _up, _badge, _all_btn, _filter_btn]:
-		if _compact:
-			(b as Button).add_theme_font_size_override("font_size", _fs())
+		(b as Button).add_theme_font_size_override("font_size", _fs())
+		(b as Button).add_theme_color_override("font_color", DccTheme.c("text_faint" if b == _badge else "text_dim"))
 		(b as Button).custom_minimum_size.y = maxf((b as Button).custom_minimum_size.y, float(ChronosPrompt.tap_h()))
 	_canvas = ChronosLanes.new()
 	_canvas.phone = shell.is_phone() if shell != null and shell.has_method("is_phone") else compact
@@ -138,11 +150,13 @@ func setup(shell: Node, compact: bool) -> VBoxContainer:
 		else:
 			go_down()
 	add_child(_canvas)
-	_picked = DccTheme.mono_label("", "text_dim", DccTheme.role_px("fs_timeline"), 0)
+	_picked = DccTheme.mono_label("", "text_dim", _fs(), 0)
 	_picked.name = "LadderPicked"
 	_picked.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_picked.visible = false
 	add_child(_picked)
+	if _compact:
+		move_child(head, _picked.get_index()) # the phone: lanes, the tapped title, then the line of actions
 	_build_filters()
 	_table = Tree.new()
 	_table.name = "LadderTable"
@@ -152,7 +166,16 @@ func setup(shell: Node, compact: bool) -> VBoxContainer:
 	_table.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_table.add_theme_font_override("font", DccTheme.mono())
 	_table.add_theme_font_size_override("font_size", maxi(10, _fs()))
+	# the mockup's table (`.tbl`): faint, left-aligned column titles on no button, a soft rule under every row
+	for st in ["title_button_normal", "title_button_hover", "title_button_pressed"]:
+		_table.add_theme_stylebox_override(st, DccTheme.empty())
+	_table.add_theme_color_override("title_button_color", DccTheme.c("text_faint"))
+	_table.add_theme_font_override("title_button_font", DccTheme.mono())
+	_table.add_theme_constant_override("draw_guides", 1)
+	_table.add_theme_color_override("guide_color", DccTheme.c("line_soft"))
+	_table.add_theme_color_override("font_color", DccTheme.c("text"))
 	_table.item_mouse_selected.connect(_on_table_clicked)
+	_table.draw.connect(_on_table_drawn, CONNECT_DEFERRED)
 	add_child(_table)
 	_note = DccTheme.mono_label("", "text_ghost", _fs(), 0)
 	_note.name = "LadderNote"
@@ -202,7 +225,15 @@ func _bridge() -> Object:
 		return null
 	return b
 
+## The records changed (a year recorded, an import, a link, an undo, the user's range): re-read on the next idle frame,
+## not inside the emit. **Deferred on purpose**: on the phone this ladder is connected to `timeline_records_changed`
+## before the shell's own extent-cache drop (`DccShell._tl_ext_drop`, connected on the first `tl_range()` with a world),
+## so a read inside the emit took the pre-change track (2026-11-28, the import that "doesn't seem to work").
 func _on_records_changed() -> void:
+	if is_inside_tree():
+		_refresh_live.call_deferred()
+
+func _refresh_live() -> void:
 	if is_inside_tree():
 		_refresh()
 		_start_scan()
@@ -305,23 +336,31 @@ func _unhandled_key_input(ev: InputEvent) -> void:
 
 ## Visibility per level; one place so L0/L1/L2 cannot disagree.
 func _sync_visibility() -> void:
-	var phone_l0 := _compact and level == 0
 	_canvas.visible = true
 	_canvas.level = mini(level, 1)
 	_down.visible = level > 0
-	_up.visible = level == 0
-	_count.visible = not phone_l0 and not (_compact and level == 2)
+	_up.visible = level == 0 and not DccTheme.is_tablet() # the tablet's L0 is the strip alone; a tap on it climbs
+	## The count line (design "Every level"): the desktop's at every level; the tablet's L0 strip has none ("the same
+	## strip in the bottom dock, without the count line"); the phone shows none ("bands and ticks only", then lanes, a
+	## tapped title and "All N events ›"). "N vault timelines new" stays wherever there is one: it is the prompt's door.
+	_count.visible = not _compact and not (DccTheme.is_tablet() and level == 0)
+	_spacer.visible = not (_compact and level == 0)
 	_all_btn.visible = level == 1
-	_filter_btn.visible = level == 1
+	_filter_btn.visible = level == 1 and not _compact
 	_filters.visible = level == 2 or (level == 1 and _s_filter_open)
 	_search.visible = level == 2
 	_doc_btn.visible = level == 2
 	_table.visible = level == 2
 	_cluster_chip.visible = level == 2 and not _s_cluster.is_empty()
-	_picked.visible = level < 2 and _picked.text != "" and not (_compact or DccTheme.is_tablet())
+	_picked.visible = level < 2 and _picked.text != ""
+	# the L3 result line ("Wrote _cartalith/...") belongs to L2's sheet; it stayed in the strip under the lanes after
+	# stepping down, a stale message the mockup's L0 and L1 do not have (2026-11-28)
+	if level < 2:
+		_note.visible = false
 	var nf := _filter_count()
 	_filter_btn.text = "Filter (%d)" % nf if nf > 0 else "Filter"
-	DccWidgets.set_segment_on(_filter_btn, _s_filter_open or nf > 0)
+	_filter_btn.add_theme_color_override("font_color", DccTheme.c("accent" if (_s_filter_open or nf > 0) else "text_dim"))
+	_update_badge()
 
 # -- the model ---------------------------------------------------------------------------------------------
 
@@ -366,7 +405,7 @@ func _refresh() -> void:
 	var lo := int(rng["min"])
 	var hi := int(rng["max"])
 	_bands = _make_bands(lo, hi)
-	_landmarks = _pick_landmarks(b)
+	_landmarks = _pick_landmarks(b, lo, hi)
 	for e in _events:
 		(e as Dictionary)["era"] = _era_of(int(e["start_year"]))
 	_sync_visibility()
@@ -478,16 +517,19 @@ func _era_of(year: int) -> String:
 
 ## At most `ChronosLanes.LANDMARKS_MAX` landmarks (Ruling GT, T5): the vault's `=` markers first, then conflicts, then
 ## capitals' foundings; within a tier, if there are more than the room left, spread evenly over the years so the ticks do
-## not bunch at one end. Returned in year order.
-func _pick_landmarks(b: Object) -> Array:
+## not bunch at one end. Returned in year order. **Only years on the track** (`lo..hi`): a world's own conflicts and
+## foundings can sit centuries before a vault's range (Ruling HF), and a tick there has no place on the strip, so it
+## would be drawn off the canvas and take one of the five places from a tick that can be seen.
+func _pick_landmarks(b: Object, lo: int, hi: int) -> Array:
 	var capitals := {}
 	for s in b.settlements():
 		var sd: Dictionary = s
 		if bool(sd.get("capital", false)) or String(sd.get("kind", "")) in ["capital", "metropolis"]:
 			capitals[int(sd.get("tid", -1))] = true
-	var markers: Array = _events.filter(func(i): return String(i.get("ev_kind", "")) == "marker")
-	var conflicts: Array = _events.filter(func(i): return String(i["source"]) == "Conflict")
-	var founds: Array = _events.filter(func(i): return String(i["source"]) == "Founding" and capitals.has(int(i.get("entity_id", -1))))
+	var on: Array = _events.filter(func(i): return int(i["start_year"]) >= lo and int(i["start_year"]) <= hi)
+	var markers: Array = on.filter(func(i): return String(i.get("ev_kind", "")) == "marker")
+	var conflicts: Array = on.filter(func(i): return String(i["source"]) == "Conflict")
+	var founds: Array = on.filter(func(i): return String(i["source"]) == "Founding" and capitals.has(int(i.get("entity_id", -1))))
 	var out: Array = []
 	for tier in [markers, conflicts, founds]:
 		var room: int = ChronosLanes.LANDMARKS_MAX - out.size()
@@ -575,7 +617,7 @@ func _build_filters() -> void:
 	if _compact:
 		_cluster_chip.add_theme_font_size_override("font_size", _fs())
 	_cluster_chip.custom_minimum_size.y = maxf(_cluster_chip.custom_minimum_size.y, float(ChronosPrompt.tap_h()))
-	_doc_btn = DccWidgets.chip(_filters, "Open as document", _open_document, true)
+	_doc_btn = DccWidgets.chip(_filters, "Open as document", _open_document) # `.btn`: a plain outline, not the accent
 	_doc_btn.name = "OpenAsDocument"
 	_doc_btn.tooltip_text = "Write the whole timeline as a read-only Markdown document in Chronos syntax (_cartalith/Consolidated timeline.md in your vault) and open it. It is regenerated each time and never replaces a file of yours. Private notes' events are left out."
 	_doc_btn.custom_minimum_size.y = maxf(_doc_btn.custom_minimum_size.y, float(ChronosPrompt.tap_h()))
@@ -617,6 +659,7 @@ func _fill_menu(which: String, rows: Array, active: Array) -> void:
 		pm.set_item_checked(i, active.has(rows[i][1]))
 		pm.set_item_metadata(i, rows[i][1])
 	mb.text = "%s: %s ▾" % [which, "all" if active.is_empty() else str(active.size())]
+	_pill(mb, not active.is_empty())
 	pm.id_pressed.connect(func(id: int):
 		var v: Variant = pm.get_item_metadata(id)
 		var arr: Array = _s_kinds if which == "Kind" else (_s_sources if which == "Source" else _s_factions)
@@ -626,7 +669,21 @@ func _fill_menu(which: String, rows: Array, active: Array) -> void:
 			arr.append(v)
 		pm.set_item_checked(id, arr.has(v))
 		mb.text = "%s: %s ▾" % [which, "all" if arr.is_empty() else str(arr.size())]
+		_pill(mb, not arr.is_empty())
 		_on_filters_changed())
+
+## A filter menu as the mockup's pill (`.pill`, `.pill.on`): a 1 px rounded outline, the accent while it filters.
+static func _pill(mb: MenuButton, on: bool) -> void:
+	var sb := StyleBoxFlat.new()
+	sb.draw_center = false
+	sb.set_border_width_all(1)
+	sb.border_color = DccTheme.c("accent" if on else "line")
+	sb.set_corner_radius_all(10)
+	sb.content_margin_left = 8
+	sb.content_margin_right = 8
+	for st in ["normal", "hover", "pressed", "focus"]:
+		mb.add_theme_stylebox_override(st, sb)
+	mb.add_theme_color_override("font_color", DccTheme.c("text_bright" if on else "text_dim"))
 
 func _on_filters_changed() -> void:
 	_shown = _filtered()
@@ -642,8 +699,16 @@ func _columns() -> Array:
 	if _compact:
 		return ["Year", "Event"]
 	if DccTheme.is_tablet():
-		return ["Year", "Event", "Kind"]
+		return ["Year", "Event"] # the tablet's sheet: year, mark, title (the mark leads the title)
 	return ["Year", "Event", "Kind", "Source", "Era"]
+
+## The lanes' mark as one glyph (the mockup's legend): a generated point ● or range ▬, a live note ○, an imported copy ◇,
+## both shown once ◉, a vault range ▭.
+static func mark_glyph(it: Dictionary) -> String:
+	var o := ChronosLanes.origin_of(it)
+	if it.has("end_year") or bool(it.get("open_end", false)):
+		return "▬" if o == "gen" else "▭"
+	return {"gen": "●", "note": "○", "imported": "◇", "both": "◉"}[o]
 
 func _when_text(it: Dictionary) -> String:
 	var s := str(int(it["start_year"]))
@@ -661,6 +726,7 @@ func _fill_table() -> void:
 	_table.columns = cols.size()
 	for c in cols.size():
 		_table.set_column_title(c, String(cols[c]))
+		_table.set_column_title_alignment(c, HORIZONTAL_ALIGNMENT_LEFT)
 		_table.set_column_expand(c, c == 1)
 		_table.set_column_custom_minimum_width(c, 92 if c == 0 else (130 if c >= 2 else 0))
 	var root := _table.create_item()
@@ -678,8 +744,10 @@ func _fill_table() -> void:
 			break
 		row.set_metadata(0, d)
 		row.set_text(0, _when_text(d))
-		var mark: String = {"gen": "●", "note": "○", "imported": "■", "both": "◉"}[ChronosLanes.origin_of(d)]
-		row.set_text(1, ("%s %s" % [mark, String(d["title"])]) if _compact else String(d["title"]) + ("  [private]" if bool(d.get("private", false)) else ""))
+		row.set_custom_color(0, DccTheme.c("text_dim")) # `.tbl td.num`: the year is dim
+		# the mark the lanes draw, before the title on every form (design L2: "year, mark, title"); kept in the title
+		# column so every reader of column 1 (probes, the HF note below) still finds the title there
+		row.set_text(1, "%s  %s%s" % [mark_glyph(d), String(d["title"]), "  [private]" if bool(d.get("private", false)) else ""])
 		## Ruling HF: an event outside the track keeps its year; the table says so (the canvas does not draw it).
 		if not _reaches(d, int(rng["min"]), int(rng["max"])):
 			row.set_text(1, row.get_text(1) + ("  (before the range)" if int(d["start_year"]) < int(rng["min"]) else "  (after the range)"))
@@ -690,9 +758,31 @@ func _fill_table() -> void:
 			row.set_text(3, _source_word(d))
 			row.set_text(4, String(d.get("era", "")))
 	_tint_rows()
+	# open on the track, not on the world events listed before it (Ruling HF keeps their years, so they sort first; on the
+	# owner's world that was 222 rows before the first vault event): the first row on the track at the top, as the
+	# mockup's table starts at the track's first year
+	var target: TreeItem = null
+	var ti := root.get_first_child()
+	while ti != null and target == null:
+		if _reaches(ti.get_metadata(0), int(rng["min"]), int(rng["max"])):
+			target = ti
+		ti = ti.get_next()
+	_scroll_target = target # scrolled on the table's next draw, when the sheet has given it its size
 	_nof.text = "%d of %d" % [rows.size(), _total]
 	_table.custom_minimum_size.y = _table_height()
 	_table.tooltip_text = ""
+
+## Scrolls the table so `_scroll_target` is its top row, once, on the draw after a fill (a deferred call ran before the
+## phone's sheet had sized the table, and scrolled nothing). From the last row up, `Tree.scroll_to_item` moves only as
+## far as it must, which leaves the row at the top (from above it would leave it at the bottom).
+func _on_table_drawn() -> void:
+	var row := _scroll_target
+	_scroll_target = null
+	if _table == null or _table.get_root() == null or row == null or _table.get_root().get_child_count() == 0:
+		return
+	var last := _table.get_root().get_child(_table.get_root().get_child_count() - 1)
+	_table.scroll_to_item(last)
+	_table.scroll_to_item(row)
 
 ## Tints the row that starts at the cursor's year and clears the rest. Called when the cursor moves; **never rebuilds
 ## the table**, because a row click moves the year from inside the Tree's own signal and a `clear()` there left the
@@ -738,12 +828,9 @@ func _pick_item(it: Dictionary) -> void:
 	else:
 		_shell.tl_set_year(y, true)
 	_canvas.selected_key = String(it.get("key", ""))
+	# the tapped title on its own line under the lanes, on every form (design: "a tap shows one title below")
 	_picked.text = ChronosLanes.describe(it)
-	# touch forms have no spare row: the tapped title takes the count line's place until the next refresh
-	var own_row := not (_compact or DccTheme.is_tablet())
-	if not own_row:
-		_count.text = _picked.text
-	_picked.visible = level < 2 and own_row
+	_picked.visible = level < 2
 	_canvas.queue_redraw()
 
 func _open_cluster(hit: Array) -> void:
@@ -858,14 +945,34 @@ func _update_badge() -> void:
 	var n := attention_count()
 	_badge.visible = n > 0
 	if n > 0:
-		_badge.text = "%d vault timeline%s new" % [n, "" if n == 1 else "s"]
+		# part of the count line when there is one ("18 events · 5 periods · 1 vault timeline new"), else on its own
+		_badge.text = "%s%d vault timeline%s new" % ["· " if _count.visible else "", n, "" if n == 1 else "s"]
 		_badge.tooltip_text = "Timelines found in your notes. Nothing has been changed; press to look at each."
+	# a head with nothing in it takes no row (the tablet's L0 with no new timeline: the mockup draws the strip alone)
+	var head := _badge.get_parent() as Control
+	head.visible = head.get_children().any(func(n): return n != _spacer and (n as Control).visible)
 
 func _open_prompt() -> void:
 	var d: AcceptDialog = ChronosPrompt.new()
 	_shell.add_child(d)
-	d.setup(_shell, candidates(), func():
-		invalidate_scan()
-		_start_scan()
-		_refresh(), _events)
+	var rng: Dictionary = _shell.tl_range()
+	d.setup(_shell, candidates(), _change_hook(_shell), _events, _bands, int(rng["min"]), int(rng["max"]))
 	d.popup_centered(Vector2i(760, 560) if not _shell.is_phone() else Vector2i(420, 760))
+
+## The prompt's change callback. Made inside a STATIC function, so the lambda is bound to the script and to no ladder
+## (a lambda made in an instance method is bound to that ladder and goes invalid when the strip rebuild frees it).
+static func _change_hook(shell: Node) -> Callable:
+	return func(): vault_changed(shell)
+
+## A decision in the prompt changed what the vault puts on the timeline (an Import, a Link, any Undo): forget the scan
+## and emit the shell's `timeline_records_changed`, which drops `tl_range()`'s two-second extent cache and rebuilds the
+## strip, so **the track follows the vault at once** (Ruling HF). The defect this replaces (owner, 2026-11-28: "the
+## timeline import ... doesn't seem to work"): the prompt called this ladder's `_refresh()` directly, which read the
+## cached extent from before the import, so the imported events fell outside the old track and were counted "off the
+## axis" instead of drawn, and nothing re-read it after the cache expired. **Static, and bound to the shell, never to a
+## ladder**: the desktop strip is rebuilt on that signal, which frees the ladder that opened the prompt while the prompt
+## stays open, and a callable bound to the freed ladder would silently stop the next decision from reaching the strip.
+static func vault_changed(shell: Node) -> void:
+	invalidate_scan()
+	if shell != null and is_instance_valid(shell) and shell.has_signal("timeline_records_changed"):
+		shell.timeline_records_changed.emit()
