@@ -4170,3 +4170,15 @@ Owner: *"maybe we should move and order how the tools and context menu's work ba
 ## Ruling IB: PS-7 -- fix the two crossings, then switch on; shore walls get their own row (owner, 2026-11-28)
 
 After PS-6 (`a91625d2`, `94eb54ad`): **one measured row fixes the two crossings lost with `urban_parallel_streets` on** (483920 #19 at 2048x1536, the rampart sweep killing its 217 m bridge; 483920 #30 at 2048x1311, HZ's guard refusing the setback with 0 crossings after re-seek), **then the switch goes on for new worlds** (on in `params::defaults`, off in `WorldParams::defaults` and for saves without the key). **The shore-routed wall staircase (Ruling HQ's `ring_round_water`, with or without the switch) gets its own row**: smooth the shore wall to the drawn shore.
+
+## Ruling IC: eight open owner questions answered (owner, 2026-11-28)
+
+1. **Zoom refinement (ZR) after ZR-0's no-go: closed**; detail on zoom comes from the world-scale terrain plan.
+2. **Ruling GB's 1.6 growth cap: kept** (246371 #0 stays as it is).
+3. **Ruling FC's "the map view" means the main map, not the City Viewer**: what FC applied to the City Viewer (hiding a landmark) applies on the main map.
+4. **3D-3's CDLOD morph: dropped** (no measurable effect; remove the code).
+5. **Phone sliders get `+`/`-` fine-adjust buttons** (Ruling EH item 1 follow-up).
+6. **`ramp_strength` starts visible**, default about 0.3, so colour-ramp edits show at once (a small change to the default look; measure and frame it).
+7. **16k/32k: 32k waits for tiling** (world-scale terrain); no page-file change.
+8. **Peak law: re-fit the three constants for taller default mountains** (`cartalith_engine::derived_peak`), behind §7p, measured.
+The small-LLM questions stay held.

@@ -11,20 +11,15 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
 
 ## Next, in order (owner)
 
-1. **(running, Opus) Parallel streets PS-7 (Ruling IB):** fix the two crossings lost with the switch on (483920 #19 rampart sweep, #30 HZ guard), then turn `urban_parallel_streets` on for new worlds as the default with **no visible switch** (owner 2026-11-28; key kept so older saves load off). PS-6 landed `a91625d2`/`94eb54ad`. Owner `PARALLEL_STREETS_SCOPE.md` §19.
 1a. **Shore-wall staircase (Ruling IB):** smooth Ruling HQ's shore-routed walls (`ring_round_water`) to the drawn shore; with or without parallel streets.
 2. **River follow-ups:** RR-T1 and RR-T2's town side are built and pushed (`urban_river_smooth`). Left: (a) the harbour-front sea extension (Ruling HC item 3): smooth the `to_sea` river of a river-mouth town too, same switch; (b) RR-T2 in the app: a world with two or more stream towns to measure quay and port counts and frame them (seed 483920 has none: its 20 undrawn river towns are merged `parallel_of` runs, not streams), and "not river-front typed"; (c) re-run `_rivertown_probe.gd` with `--mutate off` (not yet run). Owner `RIVER_REALISM_SCOPE.md` RR-T1, RR-T2. (c) the 20 towns per world on a merged `parallel_of` run keep the raw path at river width while the map draws the same water on the parent run 1-2 cells away: bind them to the parent drawn run (coordinator, 2026-11-22); (d) the probe's `--mutate off` run and the re-run of its edited ONE CURVE bar.
 2a. **Ruling HU's leftovers** (built 2026-11-23; STATUS "Ruling HU", evidence `docs/evidence/town-on-bank-hu-2026-11-23/`): (a) after a terrain change (sea level, sculpt) the shell's marker call still costs 62 to 97 ms on the main thread (809 ms before), not broken down; (b) 912345 #25 at 384 (no crossing in HN either) has a long chain and still finds no landing pair; (c) "a press at the drawn point finds it" fails for 83744 #3 and #85 at 384 in HQ's build and this one (not traced); (d) 83744's housed p10 against HN 91.0 -> 89.8 (its least housed towns are not ferry towns; not traced). **CS-0 measured 2026-11-23** (`COASTAL_SETBACK_RESEARCH.md` section 7): the research's go/no-go passes (31 % of coastal towns at 2 048 have a reason; heights resolve at 2 048, not at 384). Coast at 2 048: town bodies mostly at the water, but the market point 100-150 m back in most (25 of 36 by the market, 21 of them with houses within 40 m of the sea; 4 whole towns back with no reason); 5-6 at the water despite a reason. Rivers: 77 % on the bank with no reason, 20 % on a flagged floodplain, where section 3.4's walk finds a terrace for 40 of 51 at 2 048 (30 of 253 at 384). Owner to weigh three points (section 7.7) before CS-1.
 2b. **Ruling HS's leftovers** (built 2026-11-23; STATUS "Ruling HS" and "Ruling HZ", `COASTAL_SETBACK_RESEARCH.md` §8.3): (a) the guard keeping 483920 #30 back for its crossings is **built** as Ruling HZ (2026-11-24; CS-3's landings stay later); open: (b) B-FK1's badged hamlets with no quay 29-36 m from the drawn sea (CS-3's landing hard not built), (c) boxes under 2 % sea not coastal to the rule; CS-3's Inspect line.
-3. **Builds only when the owner asks.** Latest (2026-11-24, at the 98 % budget stop): v.26.11.24-003 with Ruling HZ -- APK on the 6T and in the D: folder, signed installer in the D: folder; the Pad installs from D:. Device checks due: vault connect on the Pad and 6T (`908b2fd1`'s four steps; delete the 6T's empty `CartalithScratchVault` after), routes at zoom, the TL-5 arm64 town. 
 4. **The small open rows** (each under its area below): Ruling GB's leftover towns, name-style
    leftovers.
-5. **The menu and function placement audit** (owner, 2026-11-17; Sonnet walks; **the verifier is Opus at high effort with Fable as its advisor**, owner 2026-11-23): map every function to
    every home on desktop, tablet and phone, and report doubles, misplacements and dead entries. Last before the refactor.
 5a. **Ruling IA: reorganise the tools and context menus** by global function and by the selected menu item/domain/object, designed from the audit's index (mockup and owner questions first). After item 5, before the refactor.
-6. **The codebase refactor** (`CODEBASE_REFACTOR_PROPOSAL.md`; inventory `CODEBASE_INVENTORY.md`). It absorbs the
    serial generation floor (Ruling FL item 3, see Performance).
-7. **World-scale terrain** (`WORLD_SCALE_TERRAIN_PLAN.md`; parked until the refactor). It absorbs ZR's no-go decision
    and FG's open bars (see Terrain).
    - Ruling GV (cut-out modes and provenance; folded into the plan, parked with it): a `region_source` manifest, a generation-rules version and field digest in every save, cell units in ground units, a warning on Generate over a region world, Regenerate region from source (plan §9). Free B (Re-simulate region) dropped by the owner.
 
@@ -51,6 +46,7 @@ GUI, then engine, then the LLM interface).
 - `ALIGNMENT_AUDIT.md` D29/H gaps: economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
 
 ### Rivers, water and terrain generation
+- **Ruling IC:** peak law re-fit for taller default mountains (`derived_peak`'s three constants), behind §7p, measured.
 - River combs after Ruling EV: the stale-status fix (snapshot `WorldGen::stages` in `restore_new_world_rules`, restore in `revert_new_world_rules`) and the comb follow-ups. `DELTA_GEOMETRY_RESEARCH.md` §14.6; `comb_host`.
 - Ruling EV: basin capture affects 0.05-0.09 % of land (two candidate designs, `DELTA_GEOMETRY_RESEARCH.md` §14.8); small knots where rivers meet.
 - `tile::tile_rivers` still uses the reference ease. `cartalith-hydrology`.
@@ -66,6 +62,7 @@ GUI, then engine, then the LLM interface).
 - Ruling FF leftover: road crossings on low-flow map river cells cost nothing (gate on order instead moves every road; owner call). `civ_river_crossing_cost`.
 
 ### Rendering, 3D and export
+- **Ruling IC:** `ramp_strength` default about 0.3 (measure and frame); drop 3D-3's CDLOD morph code.
 - An export with `content.coast` on but the live Coastline layer off still copies the plain raster province line along coasts (`580900b5`).
 - 3D-4 to 3D-8 (lit drape, sea and atmosphere first). `3D_VIEWPORT_SCOPE.md`; `shell/view3d*.gd`. 3D-3's CDLOD morph has no measurable effect (keep or drop is the owner's).
 - Render target gap list: the open gaps. `RENDER_TARGET_GAP_ASSESSMENT_2026-10-17.md`.
@@ -92,6 +89,7 @@ GUI, then engine, then the LLM interface).
 - Context card: faction rows only when the click hits no object; `_ctxpicks` fails 2 checks. `civilization_workspace.gd`.
 
 ### Desktop, tablet and phone shell
+- **Ruling IC:** phone sliders get `+`/`-` fine-adjust buttons; Ruling FC's landmark hiding applies on the main map (not the City Viewer).
 - **(running, Opus; priority) Owner report 2026-11-28: generated labels cannot be selected, moved, edited or kept, on every form** (v.26.11.24-003), although F3/F4 and the labels-on-touch work were probed green: reproduce through the owner's real path, fix, and rewrite the probes to use it.
 - Godot 4.7.2 delivers `parse_input_event` gestures twice (`580900b5`): the magnify is guarded in `viewport_host.gd`; the pan gesture and `city_viewer_window.gd`'s own magnify are not; confirm on a device whether a real Android pinch doubles.
 - **Owner report 2026-11-23, landmark and every other pin kind did not scale like settlement pins: built** (`STATUS.md`, "Pin size law"; probe `godot-project/_lmsize_probe.gd`, runner and mutant `tools/lmsize_run.py`, frames `docs/evidence/landmark-size-2026-11-23/`). Not yet device-checked on the Pad or phone. Open from it: placed icons now size by the shared law too (`_icon_radius`, no floor), which changes their on-screen size at every zoom and is for the owner's eye; the engine's icon resize handle (`icon_handles`) still has its own formula.
@@ -195,14 +193,11 @@ GUI, then engine, then the LLM interface).
 
 ## Owner questions still owed
 
-Checked against `LARGE_ITEM_RULINGS.md` through Ruling HJ (2026-11-22); numbering kept from the rebuild, answered items removed.
+Checked against `LARGE_ITEM_RULINGS.md` through Ruling IC (2026-11-28); numbering kept from the rebuild, answered items removed.
 
 1. **Zoom refinement after ZR-0's no-go:** close ZR, or scope a coarse-level landform process? (`ZOOM_REFINEMENT_SCOPE.md` §8.)
 3. **Ruling GB's 1.6 cap** on 246371 #0: keep or raise.
 5. **Ruling FC's reading** of "the map view" as the City Viewer: confirm.
 6. **3D-3's CDLOD morph:** keep or drop.
 7. **Ruling EH item 1 follow-ups:** phone slider `+`/`-` fine-adjust.
-9. **`ramp_strength` default 0:** keep (ramp edits invisible until Colour relief is raised).
-11. **16k/32k:** raise the page file, or run 32k only after tiling.
 12. **Small LLM Q-SL-1 to Q-SL-10** (held until after the rest).
-13. **Peak law re-fit:** only if taller defaults are wanted.
