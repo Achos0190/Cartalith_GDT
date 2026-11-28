@@ -5705,3 +5705,4 @@ Rows whose title says CLOSED but which still sat in a numbered section (`MISTAKE
 - Hand routes snapped to roads up to 58 cells away: snap now scales with zoom and targets POIs (`53245646`); routes already saved keep their snapped ends (owner re-draws).
 - Export 7-30 min: a window-visibility stall in `ExportOverlay.render_tile` (frame_post_draw never fires for a background window); force_draw fix, PNGs byte-identical (`fb160e53`).
 - Shell leftovers: double-delivered pinch guarded, undrawn labels no longer hit-tested, raster coast outline dropped under the Coastline layer, preset recolour in export checked (`580900b5`).
+- Vault rows: refused-connect reason in the vault window (no address), VE-4 SAF atomic write / read-only / outside-change check, TL-5 diff detail on Check frozen towns (`6ea5a08a`, `5f0fa949`).
