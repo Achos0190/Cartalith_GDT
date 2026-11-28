@@ -377,8 +377,10 @@ impl WorldGen {
     /// - `halo_em` / `tracking_em` — the class's type spec as multipliers of
     ///   the rendered font size (see [`class_dict`]).
     /// - `italic`.
-    /// - `key` — a generated row's [`label_bridge::auto_key`] (absent on a hand-placed row), the name the shell
-    ///   hands `auto_label_hit` for rows its live collision cull suppressed.
+    /// - `key` — a generated row's [`label_bridge::auto_key`] (absent on a hand-placed row): what the shell's pick
+    ///   (`MapOverlay.generated_label_key_at`) answers and the edit calls take.
+    /// - `edited` — on a generated row only: the user has an override over it, so the live cull keeps it like a
+    ///   hand-placed one.
     /// - `generated` — `true` for a pass output, `false` for a hand-placed
     ///   label. The Label tool's own hit-testing and index-based editing
     ///   (`label_hit_test`, `label_select`, `label_set`) still see **only**
@@ -403,6 +405,10 @@ impl WorldGen {
                 d.set("generated", generated);
                 // The generated row's identity (`auto_key`), so the shell names its live-culled rows to `auto_label_hit`.
                 if let Some(k) = key {
+                    // `edited`: the user has changed this generated label (an override exists), so the shell's live cull
+                    // treats it as placed by hand and never suppresses it (owner report 2026-11-28: a moved or resized name
+                    // vanished under a heavier one after reopening).
+                    d.set("edited", bridge.overrides.contains_key(&k));
                     d.set("key", k.as_str());
                 }
                 d

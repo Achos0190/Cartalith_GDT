@@ -1,0 +1,22 @@
+5252 form desktop canvas (1600.0, 900.0) touch=false phase=edit
+5261 ok    boot: the welcome card shows Continue without a world
+5960 ok    File > New world opens
+7555 ok    New World offers its generate button
+35216 ok    a world with the default grid (the 2048 class) exists  -- (2048, 1311)
+35225 ok    the rail offers CARTO
+36416 ok    CARTO's tool strip shows Label (L)
+37362 ok    the Label tool is armed  -- label
+37575    drawn generated names 47, picked { "key": "region|Hurnvragkragcairn Province|945.50|239.50", "box": [P: (643.0496, 238.3908), S: (316.0, 23.39999)], "class": "region" }
+37575 ok    setup: a generated name is drawn in the reachable map
+38529 FAIL  G1 a click on a generated name's text selects it  -- selected ''
+38540 ok    G1b ... and does not start a New label (no hand-placed label made, no name prompt)
+38745 FAIL  G2 its form (the text field) is on screen
+39326 ok    G4a the renamed name is drawn  -- [P: (643.0496, 238.3908), S: (316.0, 23.39999)]
+39507 FAIL  G4 a drag on it moves it  -- 945.500000 -> 945.5
+39508 ok    G4b ... and the map did not pan  -- (0.0, 0.0)
+39719 FAIL  G5a the form has a size slider
+39921 FAIL  G6a the form's Hide button is on screen
+40242 FAIL  G7a File > Save project opens
+51518 FAIL  G7b the save dialog offers Save
+174917 FAIL  G7 the world is saved
+174918 generated labels drive (desktop, edit): 19 checks, 8 failure(s)

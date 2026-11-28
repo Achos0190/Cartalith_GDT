@@ -1649,16 +1649,25 @@ func set_generated_size_mode_override(overrides: Dictionary) -> void:
 	queue_redraw()
 
 ## `lb["size_mode"]` is only ever read for **drawing** (`_label_font_px`,
-## `_seed_label_occupancy`) -- generated rows are not indexed into
-## `label_list()` and cannot be edited, so overwriting this key on the copy
-## `labels_render_list()` handed us changes nothing but what gets drawn.
+## `_seed_label_occupancy`) -- a generated row is edited through its override
+## (`auto_label_set`), never through this copy, so overwriting this key on the
+## copy `labels_render_list()` handed us changes nothing but what gets drawn.
 ## Hand-placed rows (`generated == false`) are never touched: their
-## `size_mode` is the user's own, set per label or applied from a role's base.
+## `size_mode` is the user's own, set per label or applied from a role's base;
+## nor is a generated row whose size the user set (`user_size_mode`, below).
 func _apply_generated_size_mode_override(rows: Array) -> void:
 	if _generated_size_mode_override.is_empty():
 		return
 	for lb: Dictionary in rows:
 		if not bool(lb.get("generated", false)):
+			continue
+		## A size the user set on this generated label wins over its class's default (owner report 2026-11-28, "resize it":
+		## a water name resized to 42 px was forced back to `zoom` and drawn at the 8 px floor). The engine emits every
+		## generated class `zoom` and only the CARTO size slider writes `fixed` into an override, so an edited row that
+		## arrives `fixed` is the user's. Read once, from the engine's row, before this function rewrites `size_mode`.
+		if not lb.has("user_size_mode"):
+			lb["user_size_mode"] = bool(lb.get("edited", false)) and String(lb.get("size_mode", "")) == "fixed"
+		if bool(lb["user_size_mode"]):
 			continue
 		var key := String(lb.get("class", ""))
 		if _generated_size_mode_override.has(key):
@@ -2239,10 +2248,10 @@ const LIVE_CULL_CLASS_RANK := {"continental": 0, "region": 1, "water": 2, "landm
 ## fit so one seed is one list on every form), so it cannot know the live fit, the zoom, or a "fixed" label's size. THIS is the
 ## runtime half (owner, 2026-11-23: "collision culling and adaptive per zoom seem to no longer work on the tab"): with the live
 ## font, tracking, unit and zoom (`_label_local_box`), walk the generated rows that survive the zoom-LOD gate in rank order and
-## suppress any whose box lands on one already kept. Hand-placed rows are never suppressed and are placed first (they take
+## suppress any whose box lands on one already kept. Hand-placed rows, and generated rows the user edited, are never suppressed and are placed first (they take
 ## space from the pass), `settlement` rows are never drawn here (the pin draws the name) so they reserve nothing.
 ## Cached on everything the boxes read; O(n^2) over the few dozen non-settlement rows. Off with `_label_live_cull`.
-## Must never draw, and never touches a hand-placed row.
+## Must never draw, and never suppresses a hand-placed or edited row.
 func _ensure_live_label_cull() -> void:
 	var rect := _displayed_rect()
 	var key := [_label_live_cull, _labels_rev, _camera_zoom, rect.size, _sym_gain, _lm_hidden_cells.size(), size]
@@ -2255,7 +2264,9 @@ func _ensure_live_label_cull() -> void:
 		lb.erase(LIVE_CULL_KEY)
 		if String(lb.get("text", "")).is_empty() or _label_hidden(lb):
 			continue
-		if not bool(lb.get("generated", false)):
+		## A generated row the user edited (`edited`, `labels_render_list`) is placed like a hand-placed one: moved or resized
+		## on purpose, it must not vanish under a heavier name (owner report 2026-11-28, "changes don't stick").
+		if not bool(lb.get("generated", false)) or bool(lb.get("edited", false)):
 			kept.append(_label_local_box(lb, rect))
 		elif String(lb.get("class", "")) != "settlement":
 			gen.append(lb)
@@ -2278,6 +2289,40 @@ func _ensure_live_label_cull() -> void:
 			lb[LIVE_CULL_KEY] = true
 		else:
 			kept.append(box)
+
+## Set by `CartographyWorkspace._on_any_tool_armed`: the Label tool is armed, so `_pick_mark` gives a press on a drawn
+## generated name to the tool instead of to a pin under it.
+var label_tool_armed := false
+
+## The `key` of the topmost generated label this frame DRAWS under grid point `(gx, gy)`, or `""`: the Label tool's pick for
+## generated labels (owner report 2026-11-28, "I can't manipulate the labels the program auto generates", every form).
+## **Why here and not the engine's `auto_label_hit`:** that boxes a label as a font-height square centred on its anchor, in
+## cells, at the ENGINE's size mode (`shell_label_box`, every generated class `Zoom`), while this control draws region,
+## settlement and landmark names `fixed` (`_generated_size_mode_override`) and as wide as their text. Computed from
+## `shell_label_box` with a 950 px map: on a default 2048-class world (0.46 px a cell) the square is about 6 px on screen in the
+## middle of a 100-300 px name, so a click on the name missed and opened New label instead; on the 256 x 160 worlds the earlier
+## probes used (3.7 px a cell) it is 170-250 px and always hit.
+## This tests the box the label pass draws and culls with (`_label_local_box`) under the same skips `_draw_labels` makes,
+## so what is hit is exactly what is on screen. On touch the box grows by 8 dp, a fingertip's slack on a name only about
+## 20 px tall (a labelled judgement). Must never draw or select.
+func generated_label_key_at(gx: float, gy: float) -> String:
+	var rect := _displayed_rect()
+	if rect.size.x <= 0.0:
+		return ""
+	_ensure_live_label_cull()
+	var interior := _interior_rect(rect)
+	var p := _point_to_screen(Vector2(gx, gy), rect)
+	var pad := 8.0 * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0) if DccTheme.is_touch() else 0.0
+	var pad_local := pad / maxf(_camera_zoom, 0.0001)
+	for i in range(_labels.size() - 1, -1, -1):   # drawn in list order, so the last one drawn is on top
+		var lb: Dictionary = _labels[i]
+		if not lb.has("key") or String(lb["text"]).is_empty() or _label_hidden(lb):
+			continue
+		if not interior.has_point(_point_to_screen(Vector2(lb["x"], lb["y"]), rect)):
+			continue
+		if _label_local_box(lb, rect).grow(pad_local).has_point(p):
+			return String(lb["key"])
+	return ""
 
 ## The `key` (`labels_render_list`, the engine's `auto_key`) of every generated row this frame does NOT draw -- suppressed by
 ## the live collision pass, below its zoom floor, faded out, or a hidden landmark's name (`_label_hidden`, the test every label
@@ -9411,6 +9456,13 @@ func _hit_test_icon(mouse: Vector2, interior: Rect2, rect: Rect2) -> Array:
 ## file must not ship. Nearest-centre lets the user reach either by pointing at
 ## it, and the tie rule keeps an exactly coincident pair behaving as before.
 func _pick_mark(mouse: Vector2, interior: Rect2, rect: Rect2) -> Dictionary:
+	## With the Label tool armed, a press on a drawn generated name is the name's, not the pin under it (owner report
+	## 2026-11-28: on the phone the tap that selected a name also selected the landmark beneath it, and the landmark's card
+	## covered the screen and the label's form). Hover and the left-click card follow, as they read this same pick.
+	if label_tool_armed:
+		var g := _grid_point(mouse, rect, interior)
+		if bool(g["valid"]) and generated_label_key_at(float(g["gx"]), float(g["gy"])) != "":
+			return {"s": -1, "l": -1, "i": -1, "p": -1}
 	var s := _hit_test_settlement(mouse, interior, rect)
 	var lh := _hit_test_landmark(mouse, interior, rect)
 	var ih := _hit_test_icon(mouse, interior, rect)

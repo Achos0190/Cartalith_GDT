@@ -1,0 +1,9 @@
+engine_square_pick     KILLED by FAIL  G1 a click on a generated name's text selects it  -- selected ''
+box_never_hits         KILLED by FAIL  G1 a click on a generated name's text selects it  -- selected ''
+no_auto_drag           KILLED by FAIL  G4 a drag on it moves it  -- 647.607692 -> 647.607692307692
+form_touch_only        KILLED by FAIL  G2 its form (the text field) is on screen
+edited_culled          KILLED by FAIL  G4c ... and, dropped on another name, it is still drawn (an edit is never culled)  -
+size_stays_zoom        KILLED by FAIL  G5b ... and the map draws it bigger  -- 12.6 -> 14.1 px
+class_mode_wins        KILLED by FAIL  G5b ... and the map draws it bigger  -- 12.6 -> 14.1 px
+# phone (pin_takes_label_tap)
+pin_takes_label_tap    KILLED (other check) FAIL  G4b ... and the map did not pan  -- (-20.27435, 0.0)

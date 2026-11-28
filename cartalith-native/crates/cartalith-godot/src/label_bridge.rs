@@ -266,6 +266,15 @@ impl LabelBridge {
     pub fn place(&mut self, candidates: &[cartalith_civ::labels::LabelCandidate]) -> &GeneratedLabels {
         let reserved = self.reserved_rects();
         let g = cartalith_civ::labels::generate_labels(candidates, &self.gen_settings, &self.typography, &reserved);
+        // An override ranks as the label it replaces. A saved override is read back with weight 0 (`label_from_dto`: the
+        // save carries no candidate weight), and the shell's zoom floor ranks a generated row by its weight within its class
+        // (`map_overlay.gd::_label_weight_bias`), so a reopened edit sat at the lightest rank and was not drawn at the zoom it
+        // was made at (owner report 2026-11-28, "changes don't stick"). The pass that just ran says what each key weighs now.
+        for lb in &g.labels {
+            if let Some(o) = self.overrides.get_mut(&auto_key(lb)) {
+                o.label.weight = lb.weight;
+            }
+        }
         self.generated = Some(g);
         self.generated.as_ref().expect("just assigned")
     }
@@ -1638,6 +1647,22 @@ mod tests {
         assert!(b.auto_reset(&key));
         assert_eq!(b.render_order().next().unwrap().0.name, "Auto");
         assert!(b.auto_edit("nope|x|0.00|0.00").is_none(), "a stale key invents nothing");
+    }
+
+    /// Protects: an override read back from a save (weight 0, `label_from_dto`) ranks as its generated label again once the
+    /// pass runs, so the shell's weight-ranked zoom floor draws a reopened edit where it drew it before the save.
+    #[test]
+    fn a_reloaded_override_takes_its_generated_labels_weight_from_the_next_run() {
+        let mut b = LabelBridge::new();
+        b.gen_settings.cull = None;
+        let mut cand = gen_cand(cartalith_civ::labels::LabelClass::Water, "Lake", 5.0);
+        cand.weight = 368.0;
+        b.place(&[cand.clone()]);
+        let key = b.auto_all().next().unwrap().0;
+        b.auto_edit(&key).unwrap().label.weight = 0.0; // as `label_from_dto` restores it
+        assert_eq!(b.auto_all().next().unwrap().1.weight, 0.0, "set-up: the override has lost its weight");
+        b.place(&[cand]);
+        assert_eq!(b.auto_all().next().unwrap().1.weight, 368.0);
     }
 
     /// Protects: `place` hands hand-placed labels to the pass as reservations: a colliding generated label yields, never the reverse.

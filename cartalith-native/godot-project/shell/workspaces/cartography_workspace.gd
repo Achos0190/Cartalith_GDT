@@ -1303,6 +1303,7 @@ func _register_tools() -> void:
 func _on_any_tool_armed(id: String) -> void:
 	if id != "icon":
 		bridge.icon_disarm()
+	app.viewport.overlay.label_tool_armed = id == "label"
 	## `05-right-dock-and-bars.md` §1.10/§1.9, GUI replacement stage 5.
 	## `rdMode4()`'s own fall-through: Label/Icon (rule 3) always win the
 	## right dock over Stops (rule 6), which is why the Anno calls sit inside
@@ -1902,7 +1903,7 @@ func _on_label_click(gx: float, gy: float) -> void:
 	var hit := bridge.label_hit_test_mode(gx, gy, app.viewport.label_px_per_cell(), sel_mode, app.viewport.zoom())
 	if hit < 0 and sel_mode == EngineBridge.SEL_REPLACE:
 		## F3/F4: a generated label under the pointer is edited and dragged through its override, never a second label.
-		var ak := bridge.auto_label_hit(gx, gy, app.viewport.label_px_per_cell(), app.viewport.zoom(), app.viewport.overlay.undrawn_label_keys())
+		var ak := _auto_label_at(gx, gy)
 		if ak != "":
 			bridge.label_select(-1)
 			_auto_sel = ak
@@ -1940,11 +1941,10 @@ func _on_label_click(gx: float, gy: float) -> void:
 ## Touch (owner report 2026-11-23, "impossible to modify existing labels"): a tap that selects a label shows its form. On the
 ## phone the form lives in the sheet, which sits at peek (a title) once the Label tool is armed from the map, so the selecting
 ## tap raises it to half; and if the label would then lie under the sheet the view is centred on it, so the label being edited is
-## still on screen to drag. Does nothing on a mouse form (the dock is already beside the map); on every touch form it opens
-## the Labels category so the form exists to be seen; the sheet is only raised from peek.
+## still on screen to drag. On every form it opens the Labels category so the form exists to be seen (owner report
+## 2026-11-28: on the desktop too, the Label tool armed from the tool strip left the CARTO dock on Style, and a selected label
+## had no form anywhere); the sheet is only raised from peek.
 func _reveal_label_form(gx: float, gy: float) -> void:
-	if not DccTheme.is_touch():
-		return
 	## The form is the Labels category's, and the Label tool can be armed from the tool row without opening it, which left a
 	## selected label with no form anywhere. Opening an open category is a no-op.
 	open_category("Labels")
@@ -2001,10 +2001,17 @@ func _touch_pad_cells() -> float:
 	return 22.0 * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0) / maxf(px_per_cell, 0.0001)
 
 
+## The generated label drawn under grid point `(gx, gy)`, as its key, or `""`: the overlay's pick over the boxes it draws
+## (`MapOverlay.generated_label_key_at`, owner report 2026-11-28: the engine's square box missed every drawn name on a
+## 2048-class world).
+func _auto_label_at(gx: float, gy: float) -> String:
+	return app.viewport.overlay.generated_label_key_at(gx, gy)
+
+
 ## `ViewportHost.touch_grab_cb`: does a finger pressed at screen point `at` land on what the Label tool already holds, so the
 ## drag that follows moves or resizes it instead of panning the map? True on the selected hand-placed label's body or any of
 ## its three handles (finger-sized, `_handle_hit`), or on the selected generated label's body. Read-only: it selects nothing
-## (`request_at` and `auto_label_hit` are the engine's pure picks), so a press on an unselected label still pans, and a tap
+## (`request_at` and `_auto_label_at` are pure picks), so a press on an unselected label still pans, and a tap
 ## on it still selects it through the ordinary click path.
 func _label_touch_grab(at: Vector2) -> bool:
 	if app.armed_tool != "label" or bridge.generating:
@@ -2022,7 +2029,7 @@ func _label_touch_grab(at: Vector2) -> bool:
 		for h in req["hits"]:
 			if String(h["kind"]) == "label" and int(h["id"]) == sel:
 				return true
-	if _auto_sel != "" and bridge.auto_label_hit(gx, gy, app.viewport.label_px_per_cell(), app.viewport.zoom(), app.viewport.overlay.undrawn_label_keys()) == _auto_sel:
+	if _auto_sel != "" and _auto_label_at(gx, gy) == _auto_sel:
 		return true
 	return false
 
@@ -2901,7 +2908,7 @@ var _label_class_summary: Label
 ## run that no longer matches the terrain beneath it. Cleared by the same
 ## `_regenerate_labels()` that would otherwise leave it stuck.
 var _label_terrain_stale := false
-## The HBox holding the "Generate labels" cue; hidden unless there is a world and labels are missing or stale.
+## The VBox holding the "Generate labels" cue (note above button); hidden unless there is a world and labels are missing or stale.
 var _label_gen_cue: Control
 ## The cue's note Label: "Labels haven't been generated..." or "The terrain has changed since...".
 var _label_gen_cue_note: Label
@@ -2994,8 +3001,12 @@ func _build_label_classes(parent: Control) -> void:
 	## something to say -- exactly the shape `_build_icon_placement()`'s own
 	## "no generated placement pass" note uses one screen up, a note beside the
 	## action that answers it rather than a separate dialog.
-	_label_gen_cue = HBoxContainer.new()
-	_label_gen_cue.add_theme_constant_override("separation", 8)
+	## Stacked, not side by side: the note (190 px at its narrowest) beside the button (167 px on the tablet's 44 px floor)
+	## needed 365 px, wider than the tablet's 320 px dock column, so with the cue showing the whole CARTO dock grew under
+	## the map and the Labels panel's right-hand controls (collision culling, the label form) could not be reached
+	## (measured 2026-11-28, `generated_labels_drive.gd` R3b, after reopening a world).
+	_label_gen_cue = VBoxContainer.new()
+	_label_gen_cue.add_theme_constant_override("separation", 6)
 	_label_gen_cue.visible = false
 	sec.add_child(_label_gen_cue)
 	_label_gen_cue_note = DccWidgets.note(_label_gen_cue, "")
@@ -4225,8 +4236,11 @@ func _build_auto_edit_form(key: String) -> void:
 	text_row.add_child(text_edit)
 	_label_edit_body.add_child(text_row)
 	DccWidgets.dock_slider(_label_edit_body, "Size", LABEL_SIZE_MIN, LABEL_SIZE_MAX, 1.0, float(g.get("size", 16.0)), "px",
-		func(v: float): _apply_auto_field(key, "size", v),
-		"This generated label's own size; it stays where you leave it.")
+		## The size is sent with `size_mode` `fixed` (owner report 2026-11-28, "resize it"): a water or continent name is drawn `zoom`, at size x px a
+		## cell / 2, which on a 2048-class world is under the 8 px floor at any slider value, so the slider moved nothing on the
+		## map. Fixed is what the slider's "px" means: that many screen px at every zoom.
+		func(v: float): _apply_auto_field(key, "size", v, {"size_mode": "fixed"}),
+		"This generated label's own size in screen px; it stays where you leave it.")
 	var hide_btn := DccWidgets.action(_label_edit_body, "Show" if bool(g.get("hidden", false)) else "Hide",
 		func():
 			_apply_auto_field(key, "hidden", not bool(bridge.auto_label_get(key).get("hidden", false)))
@@ -4253,10 +4267,12 @@ func _build_auto_edit_form(key: String) -> void:
 
 
 ## One field of generated label `key` through its override, inside the same idle-merged undo stream a hand-placed
-## label's fields use.
-func _apply_auto_field(key: String, field: String, value) -> void:
+## label's fields use. `also`: further fields written in the same call (the size slider sends `size_mode` with `size`).
+func _apply_auto_field(key: String, field: String, value, also: Dictionary = {}) -> void:
 	_hold_field_stream()
-	bridge.auto_label_set(key, {field: value})
+	var values := also.duplicate()
+	values[field] = value
+	bridge.auto_label_set(key, values)
 	app.viewport.refresh_annotations()
 
 

@@ -47,6 +47,10 @@ impl WorldGen {
     /// The topmost visible generated label under `(gx, gy)`, as its `key`, or `""` on a miss. Selects nothing; same box
     /// model and arguments as `label_hit_test`, plus `skip`: the keys (`labels_render_list`'s `key`) of generated rows the
     /// shell's live collision cull suppressed, which are not on the map and so are not hit.
+    ///
+    /// **Not the Label tool's pick any more** (owner report 2026-11-28): its font-height square is about 6 px on screen on a
+    /// 2048-class world, in the middle of a name 100-300 px wide, so the shell picks the box it draws instead
+    /// (`MapOverlay.generated_label_key_at`). Kept for `labels_hit_drive.gd` and the bridge's own tests.
     #[func]
     fn auto_label_hit(&self, gx: f64, gy: f64, px_per_cell: f64, zoom: f64, skip: PackedStringArray) -> GString {
         let skip: Vec<String> = skip.as_slice().iter().map(|s| s.to_string()).collect();

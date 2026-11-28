@@ -1,0 +1,22 @@
+5664 form tablet canvas (1684.0, 1000.0) touch=true phase=edit
+5673 ok    boot: the welcome card shows Continue without a world
+6358 ok    File > New world opens
+7948 ok    New World offers its generate button
+32930 ok    a world with the default grid (the 2048 class) exists  -- (2048, 1311)
+32939 ok    the rail offers CARTO
+34170 ok    CARTO's tool strip shows Label (L)
+35082 ok    the Label tool is armed  -- label
+35333    drawn generated names 57, picked { "key": "region|Lethel\'alethithbough Province|905.52|391.47", "box": [P: (624.3654, 377.7485), S: (346.8, 23.39999)], "class": "region" }
+35338 ok    setup: a generated name is drawn in the reachable map
+36169 FAIL  G1 a click on a generated name's text selects it  -- selected ''
+36178 ok    G1b ... and does not start a New label (no hand-placed label made, no name prompt)
+36410 FAIL  G2 its form (the text field) is on screen
+37003 ok    G4a the renamed name is drawn  -- [P: (624.3654, 377.7485), S: (346.8, 23.39999)]
+37185 FAIL  G4 a drag on it moves it  -- 905.515794 -> 905.515794487733
+37186 ok    G4b ... and the map did not pan  -- (0.0, 0.0)
+37421 FAIL  G5a the form has a size slider
+37647 FAIL  G6a the form's Hide button is on screen
+37955 FAIL  G7a File > Save project opens
+49257 FAIL  G7b the save dialog offers Save
+172626 FAIL  G7 the world is saved
+172632 generated labels drive (tablet, edit): 19 checks, 8 failure(s)

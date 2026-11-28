@@ -1,0 +1,25 @@
+5040 form tablet canvas (1684.0, 1000.0) touch=true phase=edit
+5046 ok    boot: the welcome card shows Continue without a world
+5732 ok    File > New world opens
+7320 ok    New World offers its generate button
+32482 ok    a world from New World's defaults exists  -- (2048, 1311)
+32491 ok    the rail offers CARTO
+33702 ok    CARTO's tool strip shows Label (L)
+34625 ok    the Label tool is armed  -- label
+34869    drawn generated names 46, picked { "key": "water|Lake Valarccastra|471.50|878.50", "box": [P: (499.9057, 663.7672), S: (95.82324, 12.31537)], "class": "water" }
+34869 ok    setup: a generated name is drawn in the reachable map
+35711 FAIL  G1 a click on a generated name's text selects it  -- selected ''
+35718 FAIL  G1b ... and does not start a New label (no hand-placed label made, no name prompt)  -- New settlement label
+35719 ok    G1c ... and selects no pin under the name (a pin's card would cover the form)  -- {  }
+35943 FAIL  G2 its form (the text field) is on screen
+36540 ok    G4a the renamed name is drawn  -- [P: (499.9057, 663.7672), S: (95.82324, 12.31537)]
+36541    dragging onto continental|Abedsahmarch|570.15|663.13
+36779 FAIL  G4 a drag on it moves it  -- 471.500000 -> 471.5
+36780 ok    G4b ... and the map did not pan  -- (0.0, 0.0)
+36807 ok    G4c ... and, dropped on another name, it is still drawn (an edit is never culled)  -- below_lod=false fade=1.00 live_culled=false
+37032 FAIL  G5a the form has a size slider
+37247 FAIL  G6a the form's Hide button is on screen
+37537 FAIL  G7a File > Save project opens
+48824 FAIL  G7b the save dialog offers Save
+172217 FAIL  G7 the world is saved
+172218 generated labels drive (tablet, edit): 21 checks, 9 failure(s)

@@ -1,0 +1,29 @@
+5856 form phone canvas (450.0, 975.0) touch=true phase=reopen
+5857 ok    setup: phase edit left its state
+5864 ok    boot: the worlds list shows + NEW WORLD
+5869 ok    R1a the worlds list shows the saved world  -- world_320250
+21871 ok    R1 the saved world is open again  -- C:/cw/glbl_scratch_fix/worlds/world_320250.ctl
+24097 ok    phone: the domain tab reaches CARTO  -- CARTO
+24106 ok    phone: CARTO's sheet offers the Label tool
+26064 ok    phone: the sheet is dragged down to peek  -- peek
+26064 ok    the Label tool is armed  -- label
+27202 ok    R2 the generated label is there  -- continental|Sevmarcvaldomcastra|1314.39|348.06
+27202 ok    R2 ... still renamed  -- Zorkmere
+27203 ok    R2 ... still where it was dragged  -- 1058.53645833333 vs 1058.53645833333
+27203 ok    R2 ... still its new size  -- 48.0 vs 48.0
+27204 ok    R2 ... and shown
+27204 ok    R2 ... and the map draws it  -- below_lod=false fade=1.00 live_culled=false
+28044 ok    R2b a click on the edited name selects it again  -- selected 'continental|Sevmarcvaldomcastra|1314.39|348.06'
+28047 ok    R3a the Labels panel shows collision culling
+28085 ok    R3b the toggle is on screen beside the map, not over it (0)  -- (401.5, 623.5) map [P: (0.0, 0.0), S: (450.0, 975.0)]
+29236 ok    R3c tap 0 switches collision culling (a labelling pass runs)
+29273 ok    R3b the toggle is on screen beside the map, not over it (1)  -- (401.5, 623.5) map [P: (0.0, 0.0), S: (450.0, 975.0)]
+30416 ok    R3c tap 1 switches collision culling (a labelling pass runs)
+30417 ok    R3d ... and neither tap opened a New label prompt
+30499 ok    R3 the generated label is there  -- continental|Sevmarcvaldomcastra|1314.39|348.06
+30500 ok    R3 ... still renamed  -- Zorkmere
+30501 ok    R3 ... still where it was dragged  -- 1058.53645833333 vs 1058.53645833333
+30501 ok    R3 ... still its new size  -- 48.0 vs 48.0
+30502 ok    R3 ... and shown
+30502 ok    R3 ... and the map draws it  -- below_lod=false fade=1.00 live_culled=false
+30503 generated labels drive (phone, reopen): 27 checks, 0 failure(s)

@@ -1,0 +1,28 @@
+5056 form desktop canvas (1600.0, 900.0) touch=false phase=reopen
+5057 ok    setup: phase edit left its state
+5065 ok    boot: the welcome card shows Continue without a world
+5071 ok    R1a the welcome card lists the saved world  -- world_497904
+14742 ok    R1 the saved world is open again  -- C:/cw/glbl_scratch_fix/worlds/world_497904.ctl
+14750 ok    the rail offers CARTO
+15947 ok    CARTO's tool strip shows Label (L)
+16863 ok    the Label tool is armed  -- label
+18124 ok    R2 the generated label is there  -- water|Lake Valarccastra|1561.24|288.41
+18124 ok    R2 ... still renamed  -- Zorkmere
+18125 ok    R2 ... still where it was dragged  -- 1140.45226793249 vs 1140.45226793249
+18125 ok    R2 ... still its new size  -- 42.0 vs 42.0
+18126 ok    R2 ... and shown
+18127 ok    R2 ... and the map draws it  -- below_lod=false fade=1.00 live_culled=false
+19009 ok    R2b a click on the edited name selects it again  -- selected 'water|Lake Valarccastra|1561.24|288.41'
+19012 ok    R3a the Labels panel shows collision culling
+19051 ok    R3b the toggle is on screen beside the map, not over it (0)  -- (330.0, 167.0) map [P: (372.0, 116.0), S: (948.0, 734.0)]
+20224 ok    R3c tap 0 switches collision culling (a labelling pass runs)
+20265 ok    R3b the toggle is on screen beside the map, not over it (1)  -- (330.0, 167.0) map [P: (372.0, 116.0), S: (948.0, 734.0)]
+21425 ok    R3c tap 1 switches collision culling (a labelling pass runs)
+21426 ok    R3d ... and neither tap opened a New label prompt
+21650 ok    R3 the generated label is there  -- water|Lake Valarccastra|1561.24|288.41
+21650 ok    R3 ... still renamed  -- Zorkmere
+21651 ok    R3 ... still where it was dragged  -- 1140.45226793249 vs 1140.45226793249
+21651 ok    R3 ... still its new size  -- 42.0 vs 42.0
+21652 ok    R3 ... and shown
+21653 ok    R3 ... and the map draws it  -- below_lod=false fade=1.00 live_culled=false
+21653 generated labels drive (desktop, reopen): 26 checks, 0 failure(s)

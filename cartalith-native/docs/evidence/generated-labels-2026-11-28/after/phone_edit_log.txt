@@ -1,0 +1,35 @@
+5667 form phone canvas (450.0, 975.0) touch=true phase=edit
+5675 ok    boot: the worlds list shows + NEW WORLD
+7376 ok    New World offers its generate button
+33076 ok    a world from New World's defaults exists  -- (2048, 1311)
+35235 ok    phone: the domain tab reaches CARTO  -- CARTO
+35241 ok    phone: CARTO's sheet offers the Label tool
+37164 ok    phone: the sheet is dragged down to peek  -- peek
+37165 ok    the Label tool is armed  -- label
+37910    drawn generated names 48, picked {  }
+37916    panning the map by (-25.68491, 153.4645) to bring a name into reach
+39151    drawn generated names 47, picked { "key": "continental|Sevmarcvaldomcastra|1314.39|348.06", "box": [P: (211.6572, 394.7188), S: (407.2463, 35.20081)], "class": "continental" }
+39152 ok    setup: a generated name is drawn in the reachable map
+40001 ok    G1 a click on a generated name's text selects it  -- selected 'continental|Sevmarcvaldomcastra|1314.39|348.06'
+40008 ok    G1b ... and does not start a New label (no hand-placed label made, no name prompt)
+40009 ok    G1c ... and selects no pin under the name (a pin's card would cover the form)  -- {  }
+40087 ok    G2 its form (the text field) is on screen
+40154 ok    G3a a tap on the text field focuses it
+40622 ok    G3 typing renames it  -- Zorkmere
+41212 ok    G4a the renamed name is drawn  -- [P: (240.6716, 241.2542), S: (171.5363, 35.20081)]
+41218    dragging onto continental|The Flavgalcastra Reach|1058.54|269.64
+41929 ok    G4 a drag on it moves it  -- 1314.389913 -> 1058.53645833333
+41930 ok    G4b ... and the map did not pan  -- (0.0, 0.0)
+41957 ok    G4c ... and, dropped on another name, it is still drawn (an edit is never culled)  -- below_lod=false fade=1.00 live_culled=false
+42042 ok    G5a the form has a size slider
+42531 ok    G5 dragging the size slider resizes it  -- 26.000000 -> 48.0
+42559 ok    G5b ... and the map draws it bigger  -- 35.2 -> 62.4 px
+42648 ok    G6a the form's Hide button is on screen
+43176 ok    G6 Hide hides it
+43177 ok    G6b ... and it is no longer drawn
+43266 ok    G6c the form now offers Show  -- SHOW
+43798 ok    G6d Show brings it back
+44907 ok    G7a File > Save project opens
+45967 ok    G7b the save dialog offers Save
+52702 ok    G7 the world is saved  -- C:/cw/glbl_scratch_fix/worlds/world_320250.ctl
+52703 generated labels drive (phone, edit): 29 checks, 0 failure(s)

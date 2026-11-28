@@ -103,9 +103,12 @@ def drive_shell(godot, form, script, dll, root, out, timeout=90):
     while not made:                      # the window lock is held only while the window is open
         try: LOCK.mkdir(); made = True
         except FileExistsError: time.sleep(5)
+    owner = LOCK / "owner"               # MISTAKES #26: who holds the lock, so no other lane takes it for an orphan
+    owner.write_text(f"fennara_drive.py pid {os.getpid()} root {root} script {script} {time.ctime()}")
     try:
         return drive(godot, proj, script, "res://shell/app.tscn", FORMS[form], timeout, env, out)
     finally:
+        owner.unlink(missing_ok=True)
         LOCK.rmdir()                     # we made it (the loop only exits on our own mkdir)
 
 

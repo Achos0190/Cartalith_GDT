@@ -1,0 +1,25 @@
+5675 form phone canvas (450.0, 975.0) touch=true phase=edit
+5681 ok    boot: the worlds list shows + NEW WORLD
+7370 ok    New World offers its generate button
+34030 ok    a world from New World's defaults exists  -- (2048, 1311)
+36218 ok    phone: the domain tab reaches CARTO  -- CARTO
+36225 ok    phone: CARTO's sheet offers the Label tool
+38145 ok    phone: the sheet is dragged down to peek  -- peek
+38146 ok    the Label tool is armed  -- label
+38869    drawn generated names 64, picked { "key": "continental|Orentamwash|982.86|652.93", "box": [P: (70.18463, 467.991), S: (248.4365, 35.20081)], "class": "continental" }
+38869 ok    setup: a generated name is drawn in the reachable map
+39672 FAIL  G1 a click on a generated name's text selects it  -- selected ''
+39679 FAIL  G1b ... and does not start a New label (no hand-placed label made, no name prompt)  -- New settlement label
+39679 ok    G1c ... and selects no pin under the name (a pin's card would cover the form)  -- {  }
+39719 FAIL  G2 its form (the text field) is on screen
+40250 ok    G4a the renamed name is drawn  -- [P: (70.18463, 467.991), S: (248.4365, 35.20081)]
+40251    dragging onto (no other name in reach: +70,+30)
+40519 FAIL  G4 a drag on it moves it  -- 982.858704 -> 982.858703820133
+40519 ok    G4b ... and the map did not pan  -- (0.0, 0.0)
+40547 ok    G4c ... and, dropped on another name, it is still drawn (an edit is never culled)  -- below_lod=false fade=1.00 live_culled=false
+40592 FAIL  G5a the form has a size slider
+40629 FAIL  G6a the form's Hide button is on screen
+40873 FAIL  G7a File > Save project opens
+52083 FAIL  G7b the save dialog offers Save
+175475 FAIL  G7 the world is saved
+175475 generated labels drive (phone, edit): 21 checks, 9 failure(s)

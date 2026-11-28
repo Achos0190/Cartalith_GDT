@@ -1,0 +1,33 @@
+6085 form desktop canvas (1600.0, 900.0) touch=false phase=edit
+6093 ok    boot: the welcome card shows Continue without a world
+6787 ok    File > New world opens
+8381 ok    New World offers its generate button
+34752 ok    a world from New World's defaults exists  -- (2048, 1311)
+34761 ok    the rail offers CARTO
+35945 ok    CARTO's tool strip shows Label (L)
+36863 ok    the Label tool is armed  -- label
+37098    drawn generated names 46, picked { "key": "water|Lake Valarccastra|1561.24|288.41", "box": [P: (1096.954, 271.1981), S: (97.6687, 12.55258)], "class": "water" }
+37099 ok    setup: a generated name is drawn in the reachable map
+37990 ok    G1 a click on a generated name's text selects it  -- selected 'water|Lake Valarccastra|1561.24|288.41'
+37997 ok    G1b ... and does not start a New label (no hand-placed label made, no name prompt)
+37998 ok    G1c ... and selects no pin under the name (a pin's card would cover the form)  -- {  }
+38218 ok    G2 its form (the text field) is on screen
+38299 ok    G3a a tap on the text field focuses it
+38804 ok    G3 typing renames it  -- Zorkmere
+39536 ok    G4a the renamed name is drawn  -- [P: (1120.095, 271.6308), S: (51.70703, 12.55258)]
+39537    dragging onto continental|Valquinforum|1140.45|344.94
+40363 ok    G4 a drag on it moves it  -- 1561.240049 -> 1140.45226793249
+40364 ok    G4b ... and the map did not pan  -- (0.0, 0.0)
+40391 ok    G4c ... and, dropped on another name, it is still drawn (an edit is never culled)  -- below_lod=false fade=1.00 live_culled=false
+40617 ok    G5a the form has a size slider
+41212 ok    G5 dragging the size slider resizes it  -- 15.000000 -> 42.0
+41238 ok    G5b ... and the map draws it bigger  -- 12.6 -> 54.6 px
+41468 ok    G6a the form's Hide button is on screen
+42017 ok    G6 Hide hides it
+42018 ok    G6b ... and it is no longer drawn
+42247 ok    G6c the form now offers Show  -- Show
+42794 ok    G6d Show brings it back
+43212 ok    G7a File > Save project opens
+44329 ok    G7b the save dialog offers Save
+49037 ok    G7 the world is saved  -- C:/cw/glbl_scratch_fix/worlds/world_497904.ctl
+49038 generated labels drive (desktop, edit): 29 checks, 0 failure(s)
