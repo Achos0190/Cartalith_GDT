@@ -195,9 +195,4 @@ GUI, then engine, then the LLM interface).
 
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling IC (2026-11-28); numbering kept from the rebuild, answered items removed.
 
-1. **Zoom refinement after ZR-0's no-go:** close ZR, or scope a coarse-level landform process? (`ZOOM_REFINEMENT_SCOPE.md` §8.)
-3. **Ruling GB's 1.6 cap** on 246371 #0: keep or raise.
-5. **Ruling FC's reading** of "the map view" as the City Viewer: confirm.
-6. **3D-3's CDLOD morph:** keep or drop.
-7. **Ruling EH item 1 follow-ups:** phone slider `+`/`-` fine-adjust.
 12. **Small LLM Q-SL-1 to Q-SL-10** (held until after the rest).
