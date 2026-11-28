@@ -51,7 +51,7 @@ GUI, then engine, then the LLM interface).
 - `ALIGNMENT_AUDIT.md` D29/H gaps: economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
 
 ### Rivers, water and terrain generation
-- **Ruling IC:** peak law re-fit for taller default mountains (`derived_peak`'s three constants), behind §7p, measured.
+- **(running, Opus) Ruling IC:** peak law re-fit for taller default mountains (`derived_peak`'s three constants), behind §7p, measured.
 - River combs after Ruling EV: the stale-status fix (snapshot `WorldGen::stages` in `restore_new_world_rules`, restore in `revert_new_world_rules`) and the comb follow-ups. `DELTA_GEOMETRY_RESEARCH.md` §14.6; `comb_host`.
 - Ruling EV: basin capture affects 0.05-0.09 % of land (two candidate designs, `DELTA_GEOMETRY_RESEARCH.md` §14.8); small knots where rivers meet.
 - `tile::tile_rivers` still uses the reference ease. `cartalith-hydrology`.
@@ -67,7 +67,7 @@ GUI, then engine, then the LLM interface).
 - Ruling FF leftover: road crossings on low-flow map river cells cost nothing (gate on order instead moves every road; owner call). `civ_river_crossing_cost`.
 
 ### Rendering, 3D and export
-- **Ruling IC:** `ramp_strength` default about 0.3 (measure and frame); drop 3D-3's CDLOD morph code.
+- **(running, Sonnet) Ruling IC:** `ramp_strength` default about 0.3 (measure and frame); drop 3D-3's CDLOD morph code.
 - An export with `content.coast` on but the live Coastline layer off still copies the plain raster province line along coasts (`580900b5`).
 - 3D-4 to 3D-8 (lit drape, sea and atmosphere first). `3D_VIEWPORT_SCOPE.md`; `shell/view3d*.gd`. 3D-3's CDLOD morph has no measurable effect (keep or drop is the owner's).
 - Render target gap list: the open gaps. `RENDER_TARGET_GAP_ASSESSMENT_2026-10-17.md`.
@@ -94,7 +94,7 @@ GUI, then engine, then the LLM interface).
 - Context card: faction rows only when the click hits no object; `_ctxpicks` fails 2 checks. `civilization_workspace.gd`.
 
 ### Desktop, tablet and phone shell
-- **Ruling IC:** phone sliders get `+`/`-` fine-adjust buttons; Ruling FC's landmark hiding applies on the main map (not the City Viewer).
+- **(running, Sonnet: the +/- half) Ruling IC:** phone sliders get `+`/`-` fine-adjust buttons; Ruling FC's landmark hiding applies on the main map (not the City Viewer).
 - **(running, Opus; priority) Owner report 2026-11-28: generated labels cannot be selected, moved, edited or kept, on every form** (v.26.11.24-003), although F3/F4 and the labels-on-touch work were probed green: reproduce through the owner's real path, fix, and rewrite the probes to use it.
 - Godot 4.7.2 delivers `parse_input_event` gestures twice (`580900b5`): the magnify is guarded in `viewport_host.gd`; the pan gesture and `city_viewer_window.gd`'s own magnify are not; confirm on a device whether a real Android pinch doubles.
 - **Owner report 2026-11-23, landmark and every other pin kind did not scale like settlement pins: built** (`STATUS.md`, "Pin size law"; probe `godot-project/_lmsize_probe.gd`, runner and mutant `tools/lmsize_run.py`, frames `docs/evidence/landmark-size-2026-11-23/`). Not yet device-checked on the Pad or phone. Open from it: placed icons now size by the shared law too (`_icon_radius`, no floor), which changes their on-screen size at every zoom and is for the owner's eye; the engine's icon resize handle (`icon_handles`) still has its own formula.
