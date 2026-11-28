@@ -1,0 +1,17 @@
+246371@384 #13 city: off none (no row) None% | on ferry 111%
+483920@384 #1 capital: off none (no row) None% | on ferry 109%
+483920@384 #11 town: off none (no row) None% | on ferry 147%
+83744@384 #6 town: off none 102% | on ferry 122%
+912345@384 #3 city: off none (no row) None% | on ferry 118%
+crossings lost 0, gained 5
+483920@2048 #3 city: off none (no row) None% | on bridge 116%
+483920@2048 #19 city: off bridge 97% | on none (no row) None%
+483920@2048 #20 town: off none (no row) None% | on bridge 135%
+crossings lost 1, gained 2
+532187@2048 #0 capital: off none (no row) None% | on bridge 116%
+532187@2048 #3 city: off none (no row) None% | on bridge 120%
+532187@2048 #8 town: off none 140% | on bridge 133%
+532187@2048 #11 city: off bridge 103% | on ferry 128%
+532187@2048 #16 city: off none (no row) None% | on bridge 119%
+532187@2048 #21 city: off none (no row) None% | on bridge 141%
+crossings lost 0, gained 5

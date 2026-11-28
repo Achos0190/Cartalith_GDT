@@ -1,0 +1,14 @@
+KILLED       Q1 quay sweep reads every class
+KILLED       Q2 quay sweep samples without the ends
+KILLED       Q3 quay sweep any -> all
+KILLED       Q4 quay sweep kills nothing
+KILLED       F1 replay dropped (both_banks test false)
+KILLED       F2 replay judges the grained first layout
+KILLED       F3 replay share 0.0 -> the switch-off share
+KILLED       F4 replay share 0.0 -> 1.0
+SURVIVED     F5 replay grain test dropped
+KILLED       V1 rules version 8 -> 7
+KILLED       V2 the eleventh fixture without the switch
+baseline (no mutant): urban SURVIVED civ SURVIVED
+MUTDONE
+("SURVIVED" on the baseline line means the unmutated tests pass, the control.)

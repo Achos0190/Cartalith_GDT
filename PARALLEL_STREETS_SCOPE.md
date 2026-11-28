@@ -1664,3 +1664,110 @@ traced first), or stop parallel streets at PS-2 and fix E and go to PS-6 / PS-7?
 switch question:** `urban_burgage` keeps its own switch (off at both boundaries): the prototype read its depths
 through `build_parcels_with` and wrote no second platting; it is scrubbed at PS-7 with the rest (Q7) if the owner
 turns parallel streets on.
+
+## 19. PS-6 integration (2026-11-28, owner Ruling HW): two interactions fixed behind `urban_parallel_streets`, OFF at both boundaries; two crossings still lost; PS-7's evidence
+
+**What was measured.** PS-2 + fix E against everything that has landed since: walls (the jag guard, Ruling HQ's
+shore routing), both banks, harbours, the bank sites (Rulings HG-HU), the setback and its crossing guard (HS, HZ),
+the road attachment and frozen towns (TL). Two censuses, each switch off against switch on, at app defaults
+(`params::defaults`: `civ.bank_sites`, both setback switches and every other app rule on):
+
+- **the town-on-bank census** (`_towncensus_probe.gd --rows`, every HG/HM/HN/HQ/HU gate) and **the road-attach census**
+  (`_roadattach_probe.gd`) on the six worlds of Ruling HZ's evidence: 483920, 912345, 246371 and 83744 at 384 x 288,
+  483920 at 2 048 x 1 536, and the owner's 532187 at 2 048 x 1 311 (`C:/cw/owner_repro/seed532187_params.txt`);
+- **the scope's census** (`parallel_streets_audit`, `both_banks_audit`, `stretch_water_audit`; three seeds at 384 x 288
+  and 2 048 x 1 311), which lays towns out without the bank-site and setback contexts, so it holds PS-2's own bars;
+- **Ruling HS/HZ's setback census** (`cs0_hazard_census` over `cs0_probe.gd`'s dump of 483920 at 2 048 x 1 311).
+
+Evidence: `cartalith-native/docs/evidence/parallel-streets-ps6-2026-11-28/` (`README.md` lists every file).
+
+**Interactions found** (switch on against switch off, before this change):
+
+1. **A quay in the map's river** (483920 #1 at 384, the one town-on-bank gate that failed: "street edges over the drawn
+   river 1", exit 1; section 18 had seen it too). An embankment quay asked for from (1492, 1190) to (1615, 1303) was
+   laid as (1485, 1190) to (1632, 1282), its end 27 m off and 20 m inside the drawn river. The embankment tests a
+   quay dry where it is asked for (six samples of the requested segment), `Graph::add_street` attaches its ends to
+   the network afterwards, and `cleanup::sweep_wet_streets` exempts quays. Which edge the end was attached to was not
+   traced.
+2. **Crossings lost where the grain houses a both-banks town past its target on one bank.** 912345 #7 at 384 housed
+   140 % of its target with the switch on, so `riverbank::second_pass` (judged against 1.25 times the target,
+   `PARALLEL_FAR_BANK_SLACK`) asked for no far-bank pass, and the town lost the ferry that pass lays for the switch-off
+   town (which housed 109 % only after its far bank).
+3. **Crossings lost to the rampart sweep** (not fixed, below): 483920 #19 at 2 048 x 1 536 takes the far-bank pass and
+   lays its 217 m town bridge, and `cleanup::clear_fort_zone_keeping` then kills it; 483920 #30 at 2 048 x 1 311 is
+   refused its setback by Ruling HZ's guard with the switch on (set-back layout 0 crossings even after the re-seek,
+   against the unset layout's 2), so it stands 318 m back as before Ruling HZ. The second is PS-2 + E's own (measured
+   on the build before this change too: `cs0/cs0_on_base.txt`).
+4. **Seen, not PS-2's:** the wall routed along a shore (Ruling HQ, `wallhug::ring_round_water`) is a staircase of the
+   water raster's cells, with the switch off too (483920 #16's ring off and on); PS-2's towns show more of it where
+   their wall runs further along the shore (483920 #5, #16 at x4).
+
+**Fixed** (only a town of 1 500 and up with a grain changes; `cartalith_urban`):
+
+- `cleanup::sweep_wet_quays`: with `civ.bank_sites`, a town with a grain also loses a quay with any 4 m sample in the
+  water, before `sweep_wet_streets` (`generate_pass`).
+- `generate::generate_laid`: a both-banks town with a grain whose own first layout asks for no far-bank pass takes it
+  where the switch-off town's first layout does, **with `share` 0**: the town bridge (or ferry) is laid and no far
+  bank grows, since the town already houses past its target and Ruling FB's far bank houses only a shortfall. A first
+  try with the switch-off town's share grew 246371 #13 (156 % of its target) a far bank and a wall 1.14 times its hull,
+  over 5.1's 1.11 p90; it was dropped. Fix E's pattern (the switch-off town's decision replayed); it costs one
+  switch-off first layout for such a town.
+- Tried and reverted (no gain on #19 or #30): sparing the river crossings from the rampart sweep; Ruling HZ's
+  `setback::gate_bridges` for every town with a grain; a gate at a bridgehead just outside the wall with the sweep
+  judging such a graze at its end, not its midpoint.
+
+**`URBAN_RULES_VERSION` 7 -> 8.** The ten fixture hashes did not move (each is laid out with the switch off); an eleventh
+fixture, the walled bank town with the switch on, pins the switch-on path (`58e5cffadff36924`,
+`the_parallel_fixture_has_a_grain`). Frozen towns record `urban_parallel_streets` among their switches already
+(`town_freeze::switch_record`; `switch_diff` reports a flip), so a frozen town stays frozen and reports the change.
+
+**The gates with the switch on** (town-on-bank census, `civ.bank_sites` on, switch off / on, this build):
+
+| world | housed p10 | lost river; market in river; buildings in water | over the drawn river (b, w, s); lake; sea | other bank x1-x64 | no street near market | longest bridge | ferries | over-housed (> 125 %) |
+|---|---|---|---|---|---|---|---|---|
+| 483920 @ 384 | 92.3 / 92.3 | 0; 0; 0 both | 0 / 0 everywhere (was s 1 on) | 0 / 0 | 0 / 0 | 0 / 0 m | 6 / 8 | 3 / 3 |
+| 912345 @ 384 | 85.8 / 85.8 | 0 both | 0 / 0 | 0 / 0 | 0 / 0 | 395 / 395 m | 7 / 8 | 4 / 6 |
+| 246371 @ 384 | 88.5 / 89.8 | 0 both | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 m | 9 / 10 | 4 / 4 |
+| 83744 @ 384 | 89.8 / 91.0 | 0 both | 0 / 0 | 0 / 0 | 0 / 0 | 0 / 0 m | 12 / 13 | 2 / 3 |
+| 483920 @ 2 048 x 1 536 | 97.5 / 98.8 | 0 both | 0 / 0 | 0 / 0 | 0 / 0 | 395 / 395 m | 9 / 9 | 5 / 9 |
+| 532187 @ 2 048 x 1 311 | 99.8 / 100.0 | 0 both | 0 / 0 | 0 / 0 | 0 / 0 | 160 / 211 m | 1 / 2 | 3 / 7 |
+
+Every run exits 0 (no gate failed; before the fix 483920 @ 384 exited 1). **Crossings** (`fate.txt`, each town's bridge
+or ferry, switch off against on): lost 0 / 1 / 0 (the 384 worlds / 483920 at 2 048 / the owner's), gained 5 / 2 / 5;
+before the fix lost 1 / 1 / 0. The owner's town (cell 1478, 1159) keeps its ferry (405 m) and houses 97 % (91 % with the switch off).
+**Road attachment** (`road_attach/`): every gate holds on all six worlds (over 4 px 0, made by the attach 0, along median
+7-23 m against off's 7-23 m). **Setback** (`cs0/`): with the switch on, coast "set back without a reason" 4 against 3
+and housing-guard refusals 1 against 0 (483920 #30, item 3; the same with PS-2 + E before this change); river rows
+unchanged. The switch-off rows of every census are identical to the build before (diff empty but for timing).
+
+**PS-2's bars** (the scope's census, switch off / PS-2 + E before / this build; `census/table.txt`): 384: quads outside
+the core 51.8 / 58.8 / **58.8 %** (PS-2's 58.5 % held), needles 11.5 / 11.6 / **11.6 %** (12.0 % held), needle
+buildings 0.50 / 0.60 / 0.60 %, housed p10 91 / 96 / 96, FS-1 kept 38 / 22 / 22 of 38, riverside 4.1 / 4.1 / 4.1 %,
+wall / hull p90 and max 1.099, 1.167 / 1.106, 1.131 / **1.106, 1.131** (5.1's 1.11 held), sharp vertices 162 / 140 / 139,
+market-street phi max / delta 0.455 / 0.163, squares outside the wall 1 / 1 / 1, unbuilt patches over 1 ha 0 / 4 / 4.
+2 048 x 1 311: every row identical to PS-2 + E (quads 57.9, needles 12.2, housed p10 100, wall / hull 1.092, 1.117).
+At 384 three market-street towns change (483920 #10, 912345 #2, 246371 #13: their town bridge, 6-58 more street edges).
+Stretched towns refused and stretch-water flags as before (0 flagged).
+
+**PS-7's evidence** (City Viewer, the shell's world at 384 x 288, windowed under `C:/cw/.win_lock` with a scratch
+APPDATA, `--parallel 2`: switch off, then on live, in one session; probe `RESULT: PASS` x2; all frames looked at):
+`frames/combined.png` (market-street 483920 #0, river 912345 #19, walled 912345 #25, the shore of open water 483920 #16
+(neither framed world has a coast-kind town of 1 500+), organic core 483920 #3, the village 483920 #9, and 483920 #8 as
+the first-sight change), and `contact_483920.png` / `contact_912345.png` (27 settlements), each at the opening frame and
+at x4. At first sight PS-2's towns keep their silhouettes but three: 483920 #8 (a long wall round a thin town, section
+17's), 912345 #4 (laid round another centre, section 18's) and 483920 #4 (stretched along its shore); 483920 #1 has
+an unbuilt middle. Villages are identical. Under scrutiny blocks are more rectangular, with back streets parallel to
+the frontage.
+
+**Mutants** (`mutants_result.txt`, Python exact literal replace, restored in `finally`, hash checked): 11; 10 killed,
+1 equivalent (the replay's grain test dropped: a town with no grain lays the same first layout with the switch off, so
+the replayed pass is its own, and the test only saves the extra layout). Tests: `cleanup::tests::a_quay_carried_into_the_water_goes_in_the_wet_quay_sweep`,
+`riverbank::tests::a_town_with_a_grain_takes_the_far_bank_where_the_switch_off_town_does` (seed 10 at 4 000),
+`town_freeze::tests::the_parallel_fixture_has_a_grain` and the re-pinned fixture test.
+
+**What this leaves for the owner (PS-7).** **Q31.** Two crossings are still lost with the switch on (483920 #19 at
+2 048 x 1 536, its bridge killed by the rampart sweep; 483920 #30 at 2 048 x 1 311, its setback refused by Ruling HZ's
+guard), out of 1 232 settlements on six worlds, against 12 gained. Turn `urban_parallel_streets` on for new worlds with
+those two traced as a follow-up row, hold it until they are fixed, or drop parallel streets? [hold for one more
+measured row on the two crossings, then on; the frames and bars otherwise hold PS-2 + E's baseline] **Q32.** The shore
+wall's staircase (item 4) is Ruling HQ's routing with the switch off too: a row of its own? [yes, separate from PS-7]

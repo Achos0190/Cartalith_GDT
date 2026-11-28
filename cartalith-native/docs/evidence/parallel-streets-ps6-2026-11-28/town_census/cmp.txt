@@ -1,0 +1,144 @@
+== 483920@384x288,
+  housed p10           off: housed p10 92.3 % (all towns 92.3 %)
+                       on : housed p10 92.3 % (all towns 92.3 %)
+  over drawn river     off: over drawn river: buildings 0 of 61466, wall runs 0 (gated 1), street edges 0 of 14606 (bridge edges 0 in 0 towns, longest bridge 0 m, over the water 0 m)
+                       on : over drawn river: buildings 0 of 63096, wall runs 0 (gated 0), street edges 0 of 15393 (bridge edges 0 in 0 towns, longest bridge 0 m, over the water 0 m)
+  over drawn lake      off: over drawn lake: b 0 w 0 s 0
+                       on : over drawn lake: b 0 w 0 s 0
+  over drawn sea       off: over drawn sea: b 0 w 0 s 0
+                       on : over drawn sea: b 0 w 0 s 0
+  other bank           off: other bank x1 0/229 x4 0/229 x16 0/229 x64 0/229
+                       on : other bank x1 0/229 x4 0/229 x16 0/229 x64 0/229
+  ferries              off: ferries 6 in 6 towns (longest 990 m)
+                       on : ferries 8 in 8 towns (longest 1312 m)
+  no street near       off: no street near the market 0
+                       on : no street near the market 0
+  lost river           off: lost river 0
+                       on : lost river 0
+  market in its river  off: market in its river 0
+                       on : market in its river 0
+  buildings in water   off: buildings in water 0
+                       on : buildings in water 0
+  moved                off: moved 142 (median 275 m, max 1705 m), past the 625 m reach 26, box grown 218
+                       on : moved 142 (median 275 m, max 1705 m), past the 625 m reach 26, box grown 218
+  fails off [] on []
+== 912345@384x288,
+  housed p10           off: housed p10 85.8 % (all towns 85.8 %)
+                       on : housed p10 85.8 % (all towns 85.8 %)
+  over drawn river     off: over drawn river: buildings 0 of 53375, wall runs 0 (gated 0), street edges 0 of 13291 (bridge edges 4 in 2 towns, longest bridge 395 m, over the water 315 m)
+                       on : over drawn river: buildings 0 of 53973, wall runs 0 (gated 0), street edges 0 of 13717 (bridge edges 4 in 2 towns, longest bridge 395 m, over the water 315 m)
+  over drawn lake      off: over drawn lake: b 0 w 0 s 0
+                       on : over drawn lake: b 0 w 0 s 0
+  over drawn sea       off: over drawn sea: b 0 w 0 s 0
+                       on : over drawn sea: b 0 w 0 s 0
+  other bank           off: other bank x1 0/231 x4 0/231 x16 0/231 x64 0/231
+                       on : other bank x1 0/231 x4 0/231 x16 0/231 x64 0/231
+  ferries              off: ferries 7 in 7 towns (longest 1445 m)
+                       on : ferries 8 in 8 towns (longest 1445 m)
+  no street near       off: no street near the market 0
+                       on : no street near the market 0
+  lost river           off: lost river 0
+                       on : lost river 0
+  market in its river  off: market in its river 0
+                       on : market in its river 0
+  buildings in water   off: buildings in water 0
+                       on : buildings in water 0
+  moved                off: moved 121 (median 275 m, max 1265 m), past the 625 m reach 13, box grown 220
+                       on : moved 121 (median 275 m, max 1265 m), past the 625 m reach 13, box grown 220
+  fails off [] on []
+== 246371@384x288,
+  housed p10           off: housed p10 88.5 % (all towns 88.5 %)
+                       on : housed p10 89.8 % (all towns 89.8 %)
+  over drawn river     off: over drawn river: buildings 0 of 60424, wall runs 0 (gated 0), street edges 0 of 15172 (bridge edges 0 in 0 towns, longest bridge 0 m, over the water 0 m)
+                       on : over drawn river: buildings 0 of 63291, wall runs 0 (gated 0), street edges 0 of 15822 (bridge edges 0 in 0 towns, longest bridge 0 m, over the water 0 m)
+  over drawn lake      off: over drawn lake: b 0 w 0 s 0
+                       on : over drawn lake: b 0 w 0 s 0
+  over drawn sea       off: over drawn sea: b 0 w 0 s 0
+                       on : over drawn sea: b 0 w 0 s 0
+  other bank           off: other bank x1 0/239 x4 0/239 x16 0/239 x64 0/239
+                       on : other bank x1 0/239 x4 0/239 x16 0/239 x64 0/239
+  ferries              off: ferries 9 in 9 towns (longest 1784 m)
+                       on : ferries 10 in 10 towns (longest 1784 m)
+  no street near       off: no street near the market 0
+                       on : no street near the market 0
+  lost river           off: lost river 0
+                       on : lost river 0
+  market in its river  off: market in its river 0
+                       on : market in its river 0
+  buildings in water   off: buildings in water 0
+                       on : buildings in water 0
+  moved                off: moved 155 (median 353 m, max 1650 m), past the 625 m reach 41, box grown 225
+                       on : moved 155 (median 353 m, max 1650 m), past the 625 m reach 41, box grown 225
+  fails off [] on []
+== 83744@384x288,
+  housed p10           off: housed p10 89.8 % (all towns 89.8 %)
+                       on : housed p10 91.0 % (all towns 91.0 %)
+  over drawn river     off: over drawn river: buildings 0 of 63827, wall runs 0 (gated 0), street edges 0 of 16195 (bridge edges 0 in 0 towns, longest bridge 0 m, over the water 0 m)
+                       on : over drawn river: buildings 0 of 66946, wall runs 0 (gated 0), street edges 0 of 16978 (bridge edges 0 in 0 towns, longest bridge 0 m, over the water 0 m)
+  over drawn lake      off: over drawn lake: b 0 w 0 s 0
+                       on : over drawn lake: b 0 w 0 s 0
+  over drawn sea       off: over drawn sea: b 0 w 0 s 0
+                       on : over drawn sea: b 0 w 0 s 0
+  other bank           off: other bank x1 0/228 x4 0/228 x16 0/228 x64 0/228
+                       on : other bank x1 0/228 x4 0/228 x16 0/228 x64 0/228
+  ferries              off: ferries 12 in 12 towns (longest 2053 m)
+                       on : ferries 13 in 13 towns (longest 2053 m)
+  no street near       off: no street near the market 0
+                       on : no street near the market 0
+  lost river           off: lost river 0
+                       on : lost river 0
+  market in its river  off: market in its river 0
+                       on : market in its river 0
+  buildings in water   off: buildings in water 0
+                       on : buildings in water 0
+  moved                off: moved 122 (median 275 m, max 1045 m), past the 625 m reach 1, box grown 212
+                       on : moved 122 (median 275 m, max 1045 m), past the 625 m reach 1, box grown 212
+  fails off [] on []
+== 483920@2048x1536,
+  housed p10           off: housed p10 97.5 % (all towns 97.5 %)
+                       on : housed p10 98.8 % (all towns 98.8 %)
+  over drawn river     off: over drawn river: buildings 0 of 58004, wall runs 0 (gated 1), street edges 0 of 15321 (bridge edges 23 in 15 towns, longest bridge 395 m, over the water 286 m)
+                       on : over drawn river: buildings 0 of 63678, wall runs 0 (gated 2), street edges 0 of 16158 (bridge edges 24 in 16 towns, longest bridge 395 m, over the water 323 m)
+  over drawn lake      off: over drawn lake: b 0 w 0 s 0
+                       on : over drawn lake: b 0 w 0 s 0
+  over drawn sea       off: over drawn sea: b 0 w 0 s 0
+                       on : over drawn sea: b 0 w 0 s 0
+  other bank           off: other bank x1 0/203 x4 0/203 x16 0/203 x64 0/203
+                       on : other bank x1 0/203 x4 0/203 x16 0/203 x64 0/203
+  ferries              off: ferries 9 in 8 towns (longest 573 m)
+                       on : ferries 9 in 8 towns (longest 573 m)
+  no street near       off: no street near the market 0
+                       on : no street near the market 0
+  lost river           off: lost river 0
+                       on : lost river 0
+  market in its river  off: market in its river 0
+                       on : market in its river 0
+  buildings in water   off: buildings in water 0
+                       on : buildings in water 0
+  moved                off: moved 105 (median 128 m, max 385 m), past the 625 m reach 0, box grown 169
+                       on : moved 105 (median 128 m, max 385 m), past the 625 m reach 0, box grown 169
+  fails off [] on []
+== 532187@2048x1311,
+  housed p10           off: housed p10 99.8 % (all towns 99.8 %)
+                       on : housed p10 100.0 % (all towns 100.0 %)
+  over drawn river     off: over drawn river: buildings 0 of 25929, wall runs 0 (gated 0), street edges 0 of 8331 (bridge edges 1 in 1 towns, longest bridge 160 m, over the water 140 m)
+                       on : over drawn river: buildings 0 of 27732, wall runs 0 (gated 2), street edges 0 of 8629 (bridge edges 5 in 5 towns, longest bridge 211 m, over the water 195 m)
+  over drawn lake      off: over drawn lake: b 0 w 0 s 0
+                       on : over drawn lake: b 0 w 0 s 0
+  over drawn sea       off: over drawn sea: b 0 w 0 s 0
+                       on : over drawn sea: b 0 w 0 s 0
+  other bank           off: other bank x1 0/39 x4 0/39 x16 0/39 x64 0/39
+                       on : other bank x1 0/39 x4 0/39 x16 0/39 x64 0/39
+  ferries              off: ferries 1 in 1 towns (longest 404 m)
+                       on : ferries 2 in 2 towns (longest 405 m)
+  no street near       off: no street near the market 0
+                       on : no street near the market 0
+  lost river           off: lost river 0
+                       on : lost river 0
+  market in its river  off: market in its river 0
+                       on : market in its river 0
+  buildings in water   off: buildings in water 0
+                       on : buildings in water 0
+  moved                off: moved 26 (median 164 m, max 275 m), past the 625 m reach 0, box grown 37
+                       on : moved 26 (median 164 m, max 275 m), past the 625 m reach 0, box grown 37
+  fails off [] on []

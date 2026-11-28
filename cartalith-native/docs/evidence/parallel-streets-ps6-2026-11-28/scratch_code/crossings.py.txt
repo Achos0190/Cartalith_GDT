@@ -1,0 +1,14 @@
+"""crossings.py: per framed town, live edges crossing its river centreline in the probe's dumps, switch off vs on."""
+import json, glob, os
+def o(a, b, c): return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0])
+def inter(p1, p2, p3, p4): return o(p1,p2,p3)*o(p1,p2,p4) < 0 and o(p3,p4,p1)*o(p3,p4,p2) < 0
+for s in ('483920', '912345'):
+    ids = sorted({int(f.split('_')[2]) for f in os.listdir('s' + s) if f.startswith('dump_') and f.endswith('_p0.json')})
+    for i in ids:
+        out = []
+        for p in (0, 1):
+            d = json.load(open('s%s/dump_%s_%d_p%d.json' % (s, s, i, p)))
+            riv = d['river']
+            n = sum(1 for e in d['edges'] for k in range(len(riv) - 1) if inter((e[2], e[3]), (e[4], e[5]), riv[k], riv[k + 1]))
+            out.append((n, len(d['buildings']), d['site_kind']))
+        print(s, i, 'off', out[0], 'on', out[1], 'LOST' if out[0][0] and not out[1][0] else '')

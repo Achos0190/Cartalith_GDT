@@ -1,0 +1,47 @@
+"""PS-6 named literal mutants. Python only: exact literal replace, occurs-once assert, BUILD_ERROR kept apart from
+SURVIVED, the file restored in a `finally` and its hash checked against the pre-run value.
+  python -I mutants.py > mutants_result.txt"""
+import hashlib, os, subprocess
+ROOT = 'C:/cw/ps6/cartalith-native'
+U = ROOT + '/crates/cartalith-urban/src/'
+C = ROOT + '/crates/cartalith-civ/src/'
+URBAN_TESTS = ['a_quay_carried_into_the_water_goes_in_the_wet_quay_sweep', 'a_town_with_a_grain_takes_the_far_bank_where_the_switch_off_town_does']
+CIV_TESTS = ['the_rules_version_and_fixture_hashes_are_pinned', 'the_parallel_fixture_has_a_grain']
+M = [
+    ('Q1 quay sweep reads every class', U + 'cleanup.rs', '.filter(|e| e.alive && e.cls == "quay")\n        .filter(|e| {', '.filter(|e| e.alive)\n        .filter(|e| {', 'urban'),
+    ('Q2 quay sweep samples without the ends', U + 'cleanup.rs', '            (0..=n).any(|i| site.is_water(a.lerp(b, i as f64 / n as f64)))', '            (1..n).any(|i| site.is_water(a.lerp(b, i as f64 / n as f64)))', 'urban'),
+    ('Q3 quay sweep any -> all', U + 'cleanup.rs', '            (0..=n).any(|i| site.is_water(a.lerp(b, i as f64 / n as f64)))', '            (0..=n).all(|i| site.is_water(a.lerp(b, i as f64 / n as f64)))', 'urban'),
+    ('Q4 quay sweep kills nothing', U + 'cleanup.rs', '    for &id in &wet {\n        kill_edge(g, id);\n    }\n    wet.len()', '    wet.len()', 'urban'),
+    ('F1 replay dropped (both_banks test false)', U + 'generate.rs', '(first.both_banks && first.parallel.as_ref()', '(false && first.parallel.as_ref()', 'urban'),
+    ('F2 replay judges the grained first layout', U + 'generate.rs', '&GenOpts { parallel_streets: false, ..opts.clone() }, RiverbankPass::First, front)))', '&GenOpts { parallel_streets: true, ..opts.clone() }, RiverbankPass::First, front)))', 'urban'),
+    ('F3 replay share 0.0 -> the switch-off share', U + 'generate.rs', '            .map(|_| RiverbankPass::FarBank { share: 0.0 })', '', 'urban'),
+    ('F4 replay share 0.0 -> 1.0', U + 'generate.rs', 'RiverbankPass::FarBank { share: 0.0 })', 'RiverbankPass::FarBank { share: 1.0 })', 'urban'),
+    ('F5 replay grain test dropped', U + 'generate.rs', '(first.both_banks && first.parallel.as_ref().is_some_and(|p| p.field.is_some()))', '(first.both_banks)', 'urban'),
+    ('V1 rules version 8 -> 7', C + 'town_freeze.rs', 'pub const URBAN_RULES_VERSION: u32 = 8;', 'pub const URBAN_RULES_VERSION: u32 = 7;', 'civ'),
+    ('V2 the eleventh fixture without the switch', C + 'town_freeze/tests.rs', 'let par = PlaceOverrides { parallel_streets: true, walls_override: Some(true), ..bank };', 'let par = PlaceOverrides { parallel_streets: false, walls_override: Some(true), ..bank };', 'civ'),
+]
+def run(kind):
+    if kind == 'urban':
+        args = ['cargo', 'test', '--release', '-p', 'cartalith-urban', '--lib', '--'] + URBAN_TESTS
+    else:
+        args = ['cargo', 'test', '--release', '-p', 'cartalith-civ', '--lib', '--'] + CIV_TESTS
+    env = dict(os.environ, CARGO_TARGET_DIR='C:/cw/ps6_target')
+    p = subprocess.run(args, cwd=ROOT, capture_output=True, text=True, env=env)
+    out = p.stdout + p.stderr
+    if 'error[' in out or 'could not compile' in out:
+        return 'BUILD_ERROR'
+    return 'KILLED' if p.returncode != 0 else 'SURVIVED'
+for name, path, old, new, kind in M:
+    raw = open(path, 'rb').read(); h0 = hashlib.sha256(raw).hexdigest()
+    text = raw.decode('utf8')
+    crlf = '\r\n' in text
+    o = old.replace('\n', '\r\n') if crlf else old; n = new.replace('\n', '\r\n') if crlf else new
+    assert text.count(o) == 1, (name, text.count(o))
+    try:
+        open(path, 'wb').write(text.replace(o, n).encode('utf8'))
+        res = run(kind)
+    finally:
+        open(path, 'wb').write(raw)
+    assert hashlib.sha256(open(path, 'rb').read()).hexdigest() == h0
+    print(f'{res:12s} {name}', flush=True)
+print('baseline (no mutant):', 'urban', run('urban'), 'civ', run('civ'))

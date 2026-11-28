@@ -391,6 +391,39 @@ pub fn sweep_wet_streets(site: &Site, g: &mut Graph, market: Vec2) -> usize {
     victims.len()
 }
 
+/// **Not the reference** (PS-6, `PARALLEL_STREETS_SCOPE.md` section 19;
+/// rides `urban_parallel_streets` and `GenOpts::bank_sites`): kills every
+/// live quay with a point in the water ([`Site::is_water`], sampled every
+/// [`WET_STREET_STEP_M`] with both ends), which [`sweep_wet_streets`]
+/// exempts. Why: a quay is tested dry where it is asked for
+/// (`riverbank::build_embankment_with` samples six points of the requested
+/// segment), not where `Graph::add_street` attaches its ends to the network
+/// (a node within 11 m, else a split of an edge within 9 m, the split
+/// clamped to 0.03-0.97 of that edge). Seed 483920 #1 at 384 x 288 with the
+/// switch on laid an embankment quay asked for from (1492, 1190) to
+/// (1615, 1303) as (1485, 1190) to (1632, 1282), its end 27 m off and 20 m
+/// inside the map's drawn river (PS-6's town-on-bank census; which edge the
+/// end was attached to was not traced; the switch-off towns of the six
+/// census worlds have no quay over the drawn water). Returns how many it
+/// killed. Must never kill a quay with no sample in the water.
+pub fn sweep_wet_quays(site: &Site, g: &mut Graph) -> usize {
+    let wet: Vec<usize> = g
+        .edges
+        .iter()
+        .filter(|e| e.alive && e.cls == "quay")
+        .filter(|e| {
+            let (a, b) = (g.nodes[e.a].pt(), g.nodes[e.b].pt());
+            let n = (a.dist(b) / WET_STREET_STEP_M).ceil().max(1.0) as usize;
+            (0..=n).any(|i| site.is_water(a.lerp(b, i as f64 / n as f64)))
+        })
+        .map(|e| e.id)
+        .collect();
+    for &id in &wet {
+        kill_edge(g, id);
+    }
+    wet.len()
+}
+
 /// The longest bridge a town lays across the map's water, metres: a longer
 /// crossing is a ferry ([`ferry_long_bridges`]). **Ruling HQ** (owner
 /// 2026-11-23: *"beyond a realistic span, about 400 m, a ferry landing instead

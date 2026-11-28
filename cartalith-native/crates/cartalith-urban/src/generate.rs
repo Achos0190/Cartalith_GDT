@@ -871,7 +871,27 @@ fn generate_front(seed: u32, opts: &GenOpts) -> Town {
 /// ([`GenOpts::harbour_front`] must be on too).
 fn generate_laid(seed: u32, opts: &GenOpts, front: bool) -> Town {
     let first = generate_pass(seed, opts, RiverbankPass::First, front);
-    match crate::riverbank::second_pass(&first) {
+    // **Not the reference** (PS-6, `PARALLEL_STREETS_SCOPE.md` section 19; with
+    // `urban_parallel_streets` on only): a both-banks town with a grain crosses its
+    // river wherever the switch-off town does, as fix E (Ruling HB) replays the
+    // switch-off town's stretch. The grain houses more on the market's bank, so
+    // past `riverbank::PARALLEL_FAR_BANK_SLACK` it skipped the far-bank pass, and
+    // with it the town bridge (or ferry) that pass lays (PS-6's census: 912345 #7
+    // at 384 x 288 housed 140 % of its target on one bank and lost its ferry).
+    // The pass is replayed with `share` 0: the bridge is laid, no far bank is
+    // grown (`growth::grow_far_bank` lays nothing at 0), since the town already
+    // houses past its target and Ruling FB's far bank houses only a shortfall (a
+    // first try with the switch-off town's share grew 246371 #13, at 156 % of its
+    // target, a far bank and a wall 1.14 times its hull). Costs one switch-off
+    // first layout for such a town; nothing changes with the switch off.
+    let second = crate::riverbank::second_pass(&first).or_else(|| {
+        (first.both_banks && first.parallel.as_ref().is_some_and(|p| p.field.is_some()))
+            .then(|| crate::riverbank::second_pass(&generate_pass(seed, &GenOpts { parallel_streets: false, ..opts.clone() }, RiverbankPass::First, front)))
+            .flatten()
+            .filter(|p| matches!(p, RiverbankPass::FarBank { .. }))
+            .map(|_| RiverbankPass::FarBank { share: 0.0 })
+    });
+    match second {
         Some(RiverbankPass::Village { .. }) => crate::riverbank::fit_village(first, |street_scale, trim| {
             generate_pass(seed, opts, RiverbankPass::Village { street_scale, trim }, front)
         }),
@@ -1629,6 +1649,10 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
     if opts.bank_sites {
         if opts.reseek_crossings {
             crate::setback::reseek_crossing(&site, &mut g, anchors.market, crate::cleanup::FERRY_REACH_RIVERS);
+        }
+        // PS-6 (`crate::cleanup::sweep_wet_quays`): a town with a grain also loses a quay carried into the water.
+        if parallel.as_ref().is_some_and(|p| p.field.is_some()) {
+            crate::cleanup::sweep_wet_quays(&site, &mut g);
         }
         crate::cleanup::sweep_wet_streets(&site, &mut g, anchors.market);
     }

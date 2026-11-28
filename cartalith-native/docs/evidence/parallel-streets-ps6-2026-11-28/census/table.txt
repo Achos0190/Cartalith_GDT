@@ -1,0 +1,8 @@
+run | quads 24 count / area | 83m+ by area 24 | needles / bldg | housed p10 | FS-1 kept | riverside | sq outside wall; unbuilt >1 ha | wall/hull p90 max; sharp | ms phi max / delta | rear hh
+out/cen_base[off] | 51.8 / 34.4 | 19.3 | 11.5 / 0.50 | 91 | 38/38 | 4.1 | 1; 0 | 1.099 1.167; 162 | - / - | -
+out/cen_base[proto] | 58.8 / 39.6 | 19.2 | 11.6 / 0.60 | 96 | 22/38 | 4.1 | 1; 4 | 1.106 1.131; 140 | 0.455 / 0.164 | -
+out/cen_final[proto] | 58.8 / 39.7 | 19.2 | 11.6 / 0.60 | 96 | 22/38 | 4.1 | 1; 4 | 1.106 1.131; 139 | 0.455 / 0.163 | -
+run | quads 24 count / area | 83m+ by area 24 | needles / bldg | housed p10 | FS-1 kept | riverside | sq outside wall; unbuilt >1 ha | wall/hull p90 max; sharp | ms phi max / delta | rear hh
+out/cen_base[off] | 48.4 / 29.0 | 25.8 | 11.4 / 0.60 | 91 | 39/39 | 3.9 | 1; 0 | 1.099 1.125; 170 | - / - | -
+out/cen_base[proto] | 57.9 / 39.1 | 23.2 | 12.2 / 0.64 | 100 | 20/39 | 3.4 | 0; 3 | 1.092 1.117; 118 | 0.472 / 0.202 | -
+out/cen_final[proto] | 57.9 / 39.1 | 23.2 | 12.2 / 0.64 | 100 | 20/39 | 3.4 | 0; 3 | 1.092 1.117; 118 | 0.472 / 0.202 | -

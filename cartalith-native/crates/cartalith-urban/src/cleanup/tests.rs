@@ -1424,6 +1424,25 @@ fn only_a_bridge_stands_in_the_water_after_the_wet_street_sweep() {
     assert_eq!(killed, before.1 + before.3 + 1);
 }
 
+/// Protects PS-6's `sweep_wet_quays` on the same 100 m river along `y = 600` (water from 548 to 652): a quay whose
+/// end alone is 4 m in the water goes (the sample at its end), a quay wholly on land stays, and a street in the water
+/// is not this pass's (it is `sweep_wet_streets`'s). MUTATION: the class test dropped kills the street; sampling
+/// without the ends keeps the dipping quay; `any` read as `all` keeps it too.
+#[test]
+fn a_quay_carried_into_the_water_goes_in_the_wet_quay_sweep() {
+    let mut site = build_site(7, 1700.0, 1250.0, "river", SiteOpts::default());
+    site.river = vec![Vec2::new(0.0, 600.0), Vec2::new(850.0, 600.0), Vec2::new(1700.0, 600.0)];
+    site.river_w = 100.0;
+    let mut g = Graph::new();
+    g.add_street(100.0, 530.0, 400.0, 530.0, "quay", 7.0, 0, "dry quay");
+    g.add_street(600.0, 540.0, 600.0, 552.0, "quay", 7.0, 0, "dipping quay");
+    g.add_street(900.0, 570.0, 1000.0, 570.0, "street", 6.0, 1, "in the water");
+    let live = |g: &Graph, why: &str| g.edges.iter().filter(|e| e.alive && e.prov == why).count();
+    assert_eq!((live(&g, "dry quay"), live(&g, "dipping quay"), live(&g, "in the water")), (1, 1, 1), "the fixture");
+    assert_eq!(sweep_wet_quays(&site, &mut g), 1);
+    assert_eq!((live(&g, "dry quay"), live(&g, "dipping quay"), live(&g, "in the water")), (1, 0, 1));
+}
+
 // ------------------------------------------------- the generate() ordering --
 
 /// **The runtime seam between milestones 9 and 11, walked in `generate()`'s own

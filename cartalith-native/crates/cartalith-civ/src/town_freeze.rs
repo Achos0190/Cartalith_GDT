@@ -78,7 +78,11 @@ use crate::urban_adapter::{
 /// `7` (2026-11-24, Ruling HZ): a set-back town the guard would refuse for fewer crossings is laid again seeking its
 /// own (a street from its market's streets across its river, a gate where a bridge road meets its wall) and kept if it
 /// then keeps them; no switch-off or fixture layout moves.
-pub const URBAN_RULES_VERSION: u32 = 7;
+/// `8` (2026-11-28, PS-6, `PARALLEL_STREETS_SCOPE.md` section 19): with `urban_parallel_streets` on, a town with a
+/// grain loses a quay carried into the map's water, gates its wall where its bridge road meets it, and a both-banks
+/// town that the grain houses past its target takes the far-bank pass (its town bridge, no far-bank growth) where the
+/// switch-off town does; with the switch off nothing moves (the ten fixtures did not), and an eleventh pins the path.
+pub const URBAN_RULES_VERSION: u32 = 8;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).

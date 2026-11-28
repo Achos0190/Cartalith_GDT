@@ -131,7 +131,23 @@ fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
     let sb = PlaceOverrides { setback: Some(&fields), ..base };
     let ctx = um_place_context_with(&uw, &settlement(10, 34, 47, 3_000), &[], &sb);
     out.push(("coastal town with the setback", run_layout(&ctx, None).expect("the setback town lays out")));
+    // PS-6 (rules v8): the bank river town again, walled, with `urban_parallel_streets` on: a town with a grain, so
+    // its hash pins PS-2, fix E and PS-6's switch-on path (`the_parallel_fixture_has_a_grain`).
+    let par = PlaceOverrides { parallel_streets: true, walls_override: Some(true), ..bank };
+    let ctx = um_place_context_with(&uw, &settlement(11, 20, 30, 5_000), &[], &par);
+    out.push(("walled bank town with parallel streets", run_layout(&ctx, None).expect("the parallel town lays out")));
     out
+}
+
+/// Protects the eleventh fixture's purpose: it is laid out with a grain (`UrbanLayout::parallel`'s field), so its
+/// pinned hash covers the switch-on path, and it is walled. A fixture with no grain would pin a switch-off layout.
+#[test]
+fn the_parallel_fixture_has_a_grain() {
+    let f = fixtures();
+    let (n, l) = f.last().expect("eleven fixtures");
+    assert_eq!(*n, "walled bank town with parallel streets");
+    assert!(l.parallel.as_ref().is_some_and(|p| p.field.is_some()), "no grain");
+    assert!(l.wall.ring.is_some(), "not walled");
 }
 
 /// The hand-set fields of the setback fixture (see `fixtures`).
@@ -147,15 +163,16 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// ferried streets keep their dry parts). The tenth is v6's, Ruling HS: the coastal town with both setback switches
 /// on, whose rule's layout the housing guard refuses, so its hash is the coastal town's own
 /// (`the_setback_fixture_keeps_the_reference_where_the_rule_houses_too_few`); v6 moved none of the nine. v7 (Ruling HZ) moves none of the ten: a set-back town seeks its crossing only
-/// where the guard refused it for fewer, which no fixture does.
+/// where the guard refused it for fewer, which no fixture does. v8 (PS-6) moves none of the ten (each is laid out with
+/// `urban_parallel_streets` off) and adds the eleventh, the walled bank town with a grain.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
 #[test]
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
-    let want: (u32, [(&str, &str); 10]) = (
-        7,
+    let want: (u32, [(&str, &str); 11]) = (
+        8,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -167,6 +184,7 @@ fn the_rules_version_and_fixture_hashes_are_pinned() {
             ("bank town on a river too wide to bridge", "3869d0bb60ae56ad"),
             ("coastal town on the map's shore", "d58a334ae8e9cdb3"),
             ("coastal town with the setback", "dd5837456e1f0bca"),
+            ("walled bank town with parallel streets", "58e5cffadff36924"),
         ],
     );
     assert_eq!((URBAN_RULES_VERSION, got.iter().map(|(n, h)| (*n, h.as_str())).collect::<Vec<_>>()), (want.0, want.1.to_vec()));

@@ -1665,3 +1665,26 @@ fn the_bank_site_rules_reach_the_layout_only_where_something_stands_in_the_water
     assert!(b.buildings.len() < a.buildings.len() && b.buildings.len() >= 150, "{} houses against {}", b.buildings.len(), a.buildings.len());
     assert_eq!(hash_model(&generate(4242, &o)), hash_model(&generate(4242, &on)), "and leaves a town with nothing in the water alone");
 }
+
+/// Protects PS-6's far-bank replay (`generate::generate_laid`): a both-banks town whose grain houses it past
+/// `PARALLEL_FAR_BANK_SLACK` on the market's bank (seed 10 at 4 000: 5 320 against the slack's 5 000) takes the
+/// far-bank pass where the switch-off town does (3 999 of 4 000), with `share` 0, so it keeps its town bridge and
+/// grows no far bank (it houses 5 320 still); the switch-off town is untouched. MUTATION: dropping the replay
+/// (`or_else`) leaves the grained town with no far-bank pass; replaying the switch-off share fails the 0.
+#[test]
+fn a_town_with_a_grain_takes_the_far_bank_where_the_switch_off_town_does() {
+    use super::{RiverbankPass, second_pass};
+    use crate::generate::generate_pass;
+    let off = GenOpts { pop: Some(4000.0), ..opts(true, true) };
+    let on = GenOpts { parallel_streets: true, ..off.clone() };
+    let first = generate_pass(10, &on, RiverbankPass::First, false);
+    assert_eq!((first.both_banks, first.pop, second_pass(&first)), (true, 5320.0, None), "the fixture: past the slack on one bank");
+    let (t_off, t_on) = (generate(10, &off), generate(10, &on));
+    let far = |t: &crate::generate::Town| match t.riverbank_pass {
+        Some(RiverbankPass::FarBank { share }) => Some(share),
+        _ => None,
+    };
+    assert_eq!(far(&t_off), Some(4000.0 / 3999.0 - 1.0), "the switch-off town asks for the far bank");
+    assert_eq!((far(&t_on), t_on.pop), (Some(0.0), 5320.0), "the grained town takes the pass and grows no far bank");
+    assert_eq!((t_off.town_bridge, t_on.town_bridge), (Some(super::TownBridge::Existing), Some(super::TownBridge::Existing)), "both cross");
+}
