@@ -5708,3 +5708,4 @@ Rows whose title says CLOSED but which still sat in a numbered section (`MISTAKE
 - Vault rows: refused-connect reason in the vault window (no address), VE-4 SAF atomic write / read-only / outside-change check, TL-5 diff detail on Check frozen towns (`6ea5a08a`, `5f0fa949`).
 - PS-6: wet quays swept, far-bank replay for grained towns, rules version 8 (`a91625d2`, `94eb54ad`).
 - Timeline ladder against the mockup and the vault import fixed: stale track after import, table links live, undo of link, dirty flag, landmarks, phone pick, the generated document no longer offered (`608df571`, `4371213d`).
+- PS-7: two lost crossings fixed (bridge roads exempt from the hug, gated), `urban_parallel_streets` on by default with no visible switch, `urban_burgage` hidden; rules version 9 (`1f92e407`, `024e5dc4`).
