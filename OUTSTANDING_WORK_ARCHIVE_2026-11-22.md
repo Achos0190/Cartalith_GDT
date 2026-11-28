@@ -5709,3 +5709,4 @@ Rows whose title says CLOSED but which still sat in a numbered section (`MISTAKE
 - PS-6: wet quays swept, far-bank replay for grained towns, rules version 8 (`a91625d2`, `94eb54ad`).
 - Timeline ladder against the mockup and the vault import fixed: stale track after import, table links live, undo of link, dirty flag, landmarks, phone pick, the generated document no longer offered (`608df571`, `4371213d`).
 - PS-7: two lost crossings fixed (bridge roads exempt from the hug, gated), `urban_parallel_streets` on by default with no visible switch, `urban_burgage` hidden; rules version 9 (`1f92e407`, `024e5dc4`).
+- Generated labels editable on PC, tablet and phone (pick by drawn box, form on every form, reopened edits drawn, edits survive the cull, resize works, pin no longer takes the tap, tablet dock fits) (`3ee8526b`, `68c8f605`).
