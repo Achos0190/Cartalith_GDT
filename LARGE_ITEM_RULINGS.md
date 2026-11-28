@@ -4182,3 +4182,9 @@ After PS-6 (`a91625d2`, `94eb54ad`): **one measured row fixes the two crossings 
 7. **16k/32k: 32k waits for tiling** (world-scale terrain); no page-file change.
 8. **Peak law: re-fit the three constants for taller default mountains** (`cartalith_engine::derived_peak`), behind §7p, measured.
 The small-LLM questions stay held.
+
+## Ruling ID: the small Cartalith model's questions (owner, 2026-11-28; reopens Ruling DK)
+
+`SMALL_LLM_ADDON_RESEARCH.md` Q-SL-1..10. Scope (owner): **a model that writes relatively creatively and knows how to drive Cartalith's tools/MCP.** **Base:** Qwen3.5-4B (Qwen3-4B fallback). **Teacher:** the owner asked for Claude, *"but tell me if it's okay according to the terms"* -- **held until the terms are confirmed** (see below); the local Qwen3.8-27B is the teacher meanwhile. **Use:** both personal use through LM Studio first **and** a path to a shipped add-on must stay possible (so data licence must allow redistribution). **Training:** Windows-native Unsloth, then WSL2; nights only, the owner unloads LM Studio's model first; two adapters (terrain/tool use and prose); phone tier only after the 4B passes. **Review of labels and prose traces:** Claude Opus, with Fable as advisor (not the owner). **Order:** after the GUI/engine list (Ruling priority order), starting with SL-0's go/no-go.
+
+Terms note (recalled, not re-verified at the time of this ruling): Anthropic's consumer terms prohibit using outputs to develop or train AI models, and the commercial terms prohibit training models that compete with Anthropic's services. A Claude-taught model -- especially one meant for redistribution -- is therefore likely not permitted; the local Qwen3.8-27B (Apache-2.0) is the safe teacher. Claude may still be used as an evaluator/reviewer, which is not training on its outputs. Confirm against the current terms before any Claude-taught data is produced.

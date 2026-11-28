@@ -23,7 +23,7 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
    and FG's open bars (see Terrain).
    - Ruling GV (cut-out modes and provenance; folded into the plan, parked with it): a `region_source` manifest, a generation-rules version and field digest in every save, cell units in ground units, a warning on Generate over a region world, Regenerate region from source (plan §9). Free B (Re-simulate region) dropped by the owner.
 
-After the whole list: the **performance pass across devices** (owner, 2026-11-08), then the LLM line (priority order:
+After the whole list: the **performance pass across devices**, then the small Cartalith model (Ruling ID: SL-0 go/no-go first; Qwen3.5-4B; local Qwen3.8-27B teacher unless the Anthropic terms allow Claude; review by Claude Opus with Fable as advisor) (owner, 2026-11-08), then the LLM line (priority order:
 GUI, then engine, then the LLM interface).
 
 ## Open work by area
@@ -195,4 +195,4 @@ GUI, then engine, then the LLM interface).
 
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling IC (2026-11-28); numbering kept from the rebuild, answered items removed.
 
-12. **Small LLM Q-SL-1 to Q-SL-10** (held until after the rest).
+(none open: Ruling ID answered the small-LLM set, 2026-11-28)
