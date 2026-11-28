@@ -4166,3 +4166,7 @@ After `9087364c`: on the guard that keeps 483920 #30 back 318 m because the set-
 ## Ruling IA: reorganise tools and context menus by global function and selected item (owner, 2026-11-28)
 
 Owner: *"maybe we should move and order how the tools and context menu's work based on global function and selected menu item. But this will be for after we indexed all menu's and before the refactor."* After the menu and function placement audit (queue item 5) has indexed every menu, tool and context entry on desktop, tablet and phone, a design pass reorganises the tool strip, tool ring and context card/menus so they follow (a) global functions available everywhere and (b) what the selected menu item / domain / object offers -- one placement model, proposed with a mockup and owner questions before any build. Ordered between the audit and the refactor.
+
+## Ruling IB: PS-7 -- fix the two crossings, then switch on; shore walls get their own row (owner, 2026-11-28)
+
+After PS-6 (`a91625d2`, `94eb54ad`): **one measured row fixes the two crossings lost with `urban_parallel_streets` on** (483920 #19 at 2048x1536, the rampart sweep killing its 217 m bridge; 483920 #30 at 2048x1311, HZ's guard refusing the setback with 0 crossings after re-seek), **then the switch goes on for new worlds** (on in `params::defaults`, off in `WorldParams::defaults` and for saves without the key). **The shore-routed wall staircase (Ruling HQ's `ring_round_water`, with or without the switch) gets its own row**: smooth the shore wall to the drawn shore.
