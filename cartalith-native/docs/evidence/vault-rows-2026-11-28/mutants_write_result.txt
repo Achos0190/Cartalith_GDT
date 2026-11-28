@@ -1,0 +1,5 @@
+write_in_place_only: RED (exit 1) first: FAIL: A2: no temp or backup sibling is left behind: [".Nareth.md.cartalith-tmp"]
+readonly_not_checked: RED (exit 1) first: FAIL: E1: a write on a read-only grant is refused in words:
+swap_not_undone: RED (exit 1) first: FAIL: C1: second rename refused: the note is put back and the in-place write still lands:
+stale_temp_kept: RED (exit 1) first: FAIL: D4: a stale temp from an earlier crash is replaced, not appended to or leaked
+missing_flag_dropped: RED (exit 3221225477) first: FAIL: G2: a note deleted behind the app's back reads as kind "missing", not "io": { "ok": false, "error": "not found: Places/Nareth.md", "kind": "io" 

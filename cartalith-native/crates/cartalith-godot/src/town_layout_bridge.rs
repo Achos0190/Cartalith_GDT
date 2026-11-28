@@ -824,8 +824,10 @@ impl WorldGen {
     }
 
     /// The drift check of one town (scope §4.2, TL-5): the cheap tier's reasons, then a fresh layout's stored form
-    /// against the frozen one: `"unchanged"`, `"rounding"` (same town within rounding) or `"changed"`.
-    fn town_drift(&self, idx: usize) -> Option<(Vec<String>, &'static str)> {
+    /// against the frozen one: `"unchanged"`, `"rounding"` (same town within rounding) or `"changed"`. The third
+    /// element is [`tf::diff::summary`]'s lines (where the two stored forms first differ), empty when unchanged: it
+    /// explains a `"changed"` that has no cheap reason, as the one arm64 town of 2026-11-23 had.
+    fn town_drift(&self, idx: usize) -> Option<(Vec<String>, &'static str, Vec<String>)> {
         let s = self.civ.as_ref()?.settlements.get(idx)?;
         let r = self.town_layouts.rows.get(&s.tid)?;
         let old = r.layout.as_ref()?;
@@ -839,7 +841,8 @@ impl WorldGen {
         } else {
             "changed"
         };
-        Some((reasons, verdict))
+        let detail = if verdict == "unchanged" { Vec::new() } else { tf::diff::summary(&a, &b) };
+        Some((reasons, verdict, detail))
     }
 
     /// The display name of settlement `idx`.
@@ -989,18 +992,20 @@ impl WorldGen {
         self.town_at(gx, gy).map_or(-1, |i| i as i64)
     }
 
-    /// The drift check of settlement `index`'s frozen town (scope §4.2, TL-5): `{ok, verdict, reasons}`, `verdict`
+    /// The drift check of settlement `index`'s frozen town (scope §4.2, TL-5): `{ok, verdict, reasons, detail}`, `verdict`
     /// one of `unchanged`, `rounding` (same town within rounding) or `changed`. Lays the town out once (0.1-2.4 s on
     /// a capital); never on open. `{ok: false}` for a town not frozen.
     #[func]
     fn town_check(&self, index: i64) -> VarDictionary {
         let mut d = VarDictionary::new();
         match usize::try_from(index).ok().and_then(|i| self.town_drift(i)) {
-            Some((reasons, verdict)) => {
+            Some((reasons, verdict, detail)) => {
                 d.set("ok", true);
                 d.set("verdict", verdict);
                 let r: PackedStringArray = reasons.iter().map(GString::from).collect();
                 d.set("reasons", &r);
+                let dt: PackedStringArray = detail.iter().map(GString::from).collect();
+                d.set("detail", &dt);
             }
             None => d.set("ok", false),
         }
@@ -1008,7 +1013,8 @@ impl WorldGen {
     }
 
     /// "Check frozen towns" (Ruling HA Q7): the drift check of every frozen town, `{count, unchanged, rounding,
-    /// changed, damaged, gone, rows: [{index, name, verdict, reasons}]}`. `gone` counts rows whose settlement no
+    /// changed, damaged, gone, rows: [{index, name, verdict, reasons, detail}]}`
+    /// (`detail`: where the frozen and the fresh stored forms first differ, empty when unchanged). `gone` counts rows whose settlement no
     /// longer exists (kept, Q11).
     #[func]
     fn towns_check_all(&self) -> VarDictionary {
@@ -1016,8 +1022,8 @@ impl WorldGen {
         let mut counts = [0i64; 3];
         let rows: Array<VarDictionary> = idxs
             .iter()
-            .filter_map(|i| self.town_drift(*i).map(|(r, v)| (*i, r, v)))
-            .map(|(i, reasons, v)| {
+            .filter_map(|i| self.town_drift(*i).map(|(r, v, dt)| (*i, r, v, dt)))
+            .map(|(i, reasons, v, detail)| {
                 counts[match v {
                     "unchanged" => 0,
                     "rounding" => 1,
@@ -1029,6 +1035,8 @@ impl WorldGen {
                 x.set("verdict", v);
                 let r: PackedStringArray = reasons.iter().map(GString::from).collect();
                 x.set("reasons", &r);
+                let dt: PackedStringArray = detail.iter().map(GString::from).collect();
+                x.set("detail", &dt);
                 x
             })
             .collect();

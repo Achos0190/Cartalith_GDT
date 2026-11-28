@@ -1,0 +1,10 @@
+TL-5 libm experiment, urban crate sites swapped to cartalith-jsmath (fdlibm) forms, seed 483920 world at 384x288,
+x86-64 Windows, frozen on the std-libm build, checked with `_tl5.gd ... check` (towns_check_all). Experiment code was
+temporary and is NOT in the tree. Bit n of CTL_JS selects the jsmath form at site n:
+  0 generate.rs disc_land_share cos/sin   1 wallhug atan2 (jag test, envelope sector)   2 wallhug+stretch hypot
+  3 wallhug envelope cos/sin              4 wallhug acos                                5 plaza square_scale powf -> js_exp(y*js_log(x))
+  6 riverbank cos(30 deg)
+CTL_JS=127 (all) : count 34 unchanged 33 rounding 1 changed 0   row 9 Kadzafirskadir "rounding"
+CTL_JS=1,2,4,8,16,64 each : 34 unchanged
+CTL_JS=32 (plaza powf only) : 33 unchanged, 1 rounding (Kadzafirskadir)
+Baseline (no swap, same file): 34 unchanged.

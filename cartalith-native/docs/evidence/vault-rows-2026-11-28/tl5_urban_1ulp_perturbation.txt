@@ -1,0 +1,28 @@
+TL-5 libm experiment: the std result at each urban site moved by ONE ULP away from zero (bit n of CTL_UP), checked as
+above. Sites 0-6 are the urban sites listed in tl5_urban_js_libm_swap.txt. Every setting, including all seven at once:
+34 unchanged, 0 rounding, 0 changed.
+== CTL_UP=127
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+== CTL_UP=1
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+== CTL_UP=2
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+== CTL_UP=4
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+== CTL_UP=8
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+== CTL_UP=16
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+== CTL_UP=32
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+== CTL_UP=64
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+ALLDONE

@@ -55,7 +55,8 @@
 //! | `"move_dir"` | `[from: String, to: String]` | `method: String`, as `"move"` but for a folder and everything in it. Must refuse, changing nothing, when `to` exists; a copy that could not delete every original answers `ok: false` naming what remains in both places |
 //! | `"move"` | `[from: String, to: String]` | `method: String` (`"move"`, `"rename"` or `"copy_delete"`: which the provider really used). Must refuse, changing nothing, when `to` exists; a copy that could not delete its original answers `ok: false` naming both paths |
 //!
-//! A call that cannot succeed returns `{"ok": false, "error": "..."}` and
+//! A call that cannot succeed returns `{"ok": false, "error": "..."}` (plus `"missing": true` when the cause is
+//! that the path is not there, which becomes a `NotFound` and so the deleted-note banner) and
 //! nothing here ever panics on it — an unreachable grant, a revoked
 //! permission or a missing file all become a normal [`VaultError`] the same
 //! way a missing directory does for [`FsVault`](cartalith_vault::FsVault).
@@ -166,6 +167,12 @@ impl SafVaultProvider {
             Ok(dict)
         } else {
             let msg = dict.get("error").map(|v| v.to_string()).unwrap_or_else(|| "the operation failed".to_string());
+            // A handler that says the path is not there (`missing: true`, set where it walked the path) is a
+            // `NotFound`, which `Error::write_kind` reads as `"missing"`: a note deleted outside the app raises the
+            // deleted-note banner, as it does for a folder vault, instead of the generic "io" one.
+            if dict.get("missing").and_then(|v| v.try_to::<bool>().ok()).unwrap_or(false) {
+                return Err(VaultError::Io(std::io::Error::new(std::io::ErrorKind::NotFound, msg)));
+            }
             Err(unavailable(msg))
         }
     }

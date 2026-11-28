@@ -33,6 +33,8 @@
 //! needs another field must add it to the codec first (the exhaustive destructure in [`encode`] makes a new
 //! `UrbanLayout` field a compile error here, scope R7).
 
+pub mod diff;
+
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Mutex, OnceLock};
 

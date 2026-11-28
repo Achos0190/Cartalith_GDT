@@ -86,6 +86,26 @@ func grant_is_held() -> bool:
 	return false
 
 
+## False when Android granted this tree **read-only**: the persisted grant's `isWritePermission()`. A tree that
+## is not among the persisted grants (the picker's session grant) cannot be asked that, so the root's own
+## `FLAG_DIR_SUPPORTS_CREATE` answers instead. `ok: false` when neither can be read, which the handler takes as
+## writable (it will meet the provider's own refusal at the first write and report it). Not run on a device.
+func writable() -> Dictionary:
+	if _tree == null and not bool(prepare().get("ok", false)):
+		return _fail("the Android folder is not reachable")
+	var perms = _resolver.getPersistedUriPermissions()
+	if perms != null:
+		var it = perms.iterator()
+		while it != null and bool(it.hasNext()):
+			var p = it.next()
+			if p != null and String(p.getUri().toString()) == _tree_uri_text:
+				return {"ok": true, "value": bool(p.isWritePermission())}
+	var c := capabilities()
+	if not bool(c.get("ok", false)):
+		return c
+	return {"ok": true, "value": bool(c.get("create", false))}
+
+
 ## Which step of `available()` fails, for one logcat line when a connect is refused: `available()` folds every
 ## failure into `false`, which named nothing on 2026-11-23. Step names and the Java exception's class only; no
 ## folder address and no exception message (both can carry the owner's folder name).

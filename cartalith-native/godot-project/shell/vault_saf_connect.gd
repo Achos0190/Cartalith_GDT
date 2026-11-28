@@ -36,25 +36,73 @@ static func pick(title: String, on_picked: Callable, on_error: Callable) -> void
 		on_error.call("the Android folder picker could not be opened (error %d)" % err)
 
 
-## Connects `tree_uri` through the real Android driver: prepare, persist the grant, bind. A grant that
-## cannot be persisted still connects (it works until the app closes) and says so in `warning`.
-static func connect_android(bridge, tree_uri: String, display_name: String = "") -> Dictionary:
-	var driver = AndroidDriver.new(tree_uri)
+## What to call an Android folder in the UI: the leaf of its decoded tree address (`.../tree/primary%3ADocuments%2FVault`
+## is "Vault"), `"Android folder"` when there is none, and any other text unchanged. A `content://` address is never
+## shown to a person (it names the owner's folders, and it was what the Pad's status line cut off, 2026-11-23); the
+## engine names a SAF vault after its address when no name is given, and a project saved by an earlier build holds
+## that name, so every place that draws a vault's name or root goes through this.
+static func friendly_name(s: String) -> String:
+	if not s.begins_with("content://"):
+		return s
+	var tail := s.get_slice("/tree/", 1) if s.contains("/tree/") else ""
+	tail = tail.get_slice("/document/", 0).uri_decode()
+	if tail.contains(":"):
+		tail = tail.get_slice(":", 1)
+	var leaf := tail.trim_suffix("/").get_file()
+	return leaf if leaf != "" else "Android folder"
+
+
+## Connects `tree_uri` through the Android driver: prepare, persist the grant, bind. A grant that
+## cannot be persisted still connects (it works until the app closes) and says so in `warning`. `driver` is
+## null in the app (the real `vault_saf_android.gd`); the probe passes a mocked one with the same methods.
+## A refusal also carries `reason`, the sentence the vault window draws (`refusal_reason`): the failed step
+## and the engine's text with every folder address removed.
+static func connect_android(bridge, tree_uri: String, display_name: String = "", driver = null) -> Dictionary:
+	if driver == null:
+		driver = AndroidDriver.new(tree_uri)
+	if display_name.strip_edges() == "":
+		display_name = friendly_name(tree_uri)   ## never the address, which is what the engine would name it
 	var ready: Dictionary = driver.prepare()
 	if not bool(ready.get("ok", false)):
+		ready["reason"] = refusal_reason(tree_uri, String(ready.get("error", "")), "the Android folder could not be opened")
 		return ready
 	var kept: Dictionary = driver.persist_grant()
 	var r := connect_with_driver(bridge, tree_uri, display_name, driver)
 	if bool(r.get("ok", false)) and not bool(kept.get("ok", false)):
 		r["warning"] = "Android may forget this folder when the app closes: %s" % String(kept.get("error", "the grant was not persisted"))
+	if bool(r.get("ok", false)) and driver.has_method("writable"):
+		var wr: Dictionary = driver.writable()
+		if bool(wr.get("ok", false)) and not bool(wr.get("value", true)):
+			r["warning"] = "Android shared this folder read-only: notes open, but nothing can be saved or renamed. Connect it again and allow changes.%s" % ((" " + String(r["warning"])) if r.has("warning") else "")
 	## One logcat line per attempt (tag `godot`), so the next device failure names its step: the 2026-11-23 failure
 	## left no line at all, and the refusal went only to the status line. The engine's error text is not printed,
 	## because it quotes the folder address; `diagnose()` names the step instead.
 	if bool(r.get("ok", false)):
 		print("[vault-saf] connect ok%s" % (" (grant not persisted)" if r.has("warning") else ""))
 	else:
-		print("[vault-saf] connect refused: %s" % driver.diagnose())
+		var step: String = driver.diagnose()
+		print("[vault-saf] connect refused: %s" % step)
+		r["reason"] = refusal_reason(tree_uri, String(r.get("error", "")), step)
 	return r
+
+
+## The refusal sentence for the vault window: `step` (`diagnose()`'s step names, which carry no address) then the
+## engine's own text with the folder address taken out. Never contains the address: the exact `tree_uri`, any
+## `content://` run, and its percent-decoded form are all replaced, because the engine's text quotes the tree
+## uri (`SafVaultProvider::describe`) and an error from Java can carry the decoded path.
+static func refusal_reason(tree_uri: String, engine_text: String, step: String) -> String:
+	var text := engine_text
+	for addr in [tree_uri, tree_uri.uri_decode()]:
+		if String(addr).length() > 0:
+			text = text.replace(String(addr), "the folder")
+	var rx := RegEx.new()
+	rx.compile("content://\\S*")
+	text = rx.sub(text, "the folder", true)
+	text = text.strip_edges()
+	var out := "Could not connect the folder: %s." % step.strip_edges().trim_suffix(".")
+	if text != "" and not out.contains(text):
+		out += " The vault said: %s" % text
+	return out
 
 
 ## The shared tail: a handler over `driver`, held alive, bound through the bridge. The probe calls this

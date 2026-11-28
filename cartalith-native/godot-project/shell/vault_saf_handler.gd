@@ -19,6 +19,7 @@ extends RefCounted
 ##   read_text(id) -> {ok, text}
 ##   read_bytes(id) -> {ok, bytes:PackedByteArray}        a picture (VE-7); `stat` is asked first for its length
 ##   write_text(id, text) -> {ok}                         replaces the whole file
+##   writable() -> {ok, value:bool}                      OPTIONAL: false when Android granted this folder read-only; a driver without it is taken as writable
 ##   create(parent_id, name, is_dir) -> {ok, id}          the id of what now exists with exactly that name
 ##   delete(id) -> {ok}
 ##   rename(id, new_name) -> {ok, id}                     only called when flags say FLAG_SUPPORTS_RENAME
@@ -61,15 +62,31 @@ func _saf_dispatch(op: String, args: Array) -> Dictionary:
 			var r := _resolve(String(args[0]))
 			return {"ok": true, "value": bool(r.get("ok", false)) and not bool(r.get("is_dir", false))}
 		"write":
-			return _op_write(String(args[0]), String(args[1]))
+			return _read_only_refusal() if _is_read_only() else _op_write(String(args[0]), String(args[1]))
 		"can_move":
 			var c: Dictionary = driver.capabilities()
-			return {"ok": true, "value": bool(c.get("ok", false)) and bool(c.get("create", false)) and bool(c.get("delete", false))}
+			return {"ok": true, "value": bool(c.get("ok", false)) and bool(c.get("create", false)) and bool(c.get("delete", false)) and not _is_read_only()}
 		"move":
-			return _op_move(String(args[0]), String(args[1]))
+			return _read_only_refusal() if _is_read_only() else _op_move(String(args[0]), String(args[1]))
 		"move_dir":
-			return _op_move_dir(String(args[0]), String(args[1]))
+			return _read_only_refusal() if _is_read_only() else _op_move_dir(String(args[0]), String(args[1]))
 	return _fail("unknown op: %s" % op)
+
+
+## True when the driver says Android granted this folder read-only. A driver with no `writable()`, or one that
+## cannot tell (`ok: false`), is taken as writable: refusing every write on a guess would be worse than the
+## provider's own refusal, which `_op_write` reports in full. Asked on every write, not cached, because the grant
+## can be revoked or downgraded while the app runs.
+func _is_read_only() -> bool:
+	if not driver.has_method("writable"):
+		return false
+	var w: Dictionary = driver.writable()
+	return bool(w.get("ok", false)) and not bool(w.get("value", true))
+
+
+## The one refusal text for a write, move or folder move on a read-only grant. Nothing has been touched.
+static func _read_only_refusal() -> Dictionary:
+	return _fail("this folder was shared with Cartalith read-only, so nothing was changed. Connect it again and allow changes.")
 
 
 static func _fail(msg: String) -> Dictionary:
@@ -179,7 +196,10 @@ func _op_list(limit: int, notes: bool = true) -> Dictionary:
 func _op_read(rel: String) -> Dictionary:
 	var r := _resolve(rel)
 	if not bool(r.get("ok", false)) or bool(r.get("is_dir", false)):
-		return _fail(String(r.get("error", "not a file: %s" % rel)))
+		var gone := _fail(String(r.get("error", "not a file: %s" % rel)))
+		if bool(r.get("missing", false)):
+			gone["missing"] = true   ## the Rust provider maps this to `NotFound`, so a deleted note is "missing", not "io"
+		return gone
 	var t: Dictionary = driver.read_text(String(r["id"]))
 	if not bool(t.get("ok", false)):
 		return t
@@ -214,8 +234,30 @@ func _op_meta(rel: String) -> Dictionary:
 	return {"ok": true, "modified": int(s.get("modified", 0)), "len": int(s.get("len", 0))}
 
 
+## The sibling a note is written to first. A dot-name, so every listing here (`_op_list`) and the vault's own
+## walk skip it; the extension names what it is, for a person who finds one after a crash.
+static func _tmp_name(name: String) -> String:
+	return ".%s.cartalith-tmp" % name
+
+
+static func _bak_name(name: String) -> String:
+	return ".%s.cartalith-bak" % name
+
+
 ## Writes, creating folders and the file as needed, then **reads it back**: a provider that ignores the
 ## truncate flag leaves the tail of a longer old file behind, and "ok" from the framework does not say so.
+##
+## **Atomicity (VE-4's SAF side).** The framework has no atomic replace, and `"wt"` truncates the note before
+## the first new byte lands, so a write cut off half way (the app killed, the grant revoked, the card full) used
+## to leave a short or empty note. For a note that already exists the new text is therefore written to a
+## temp sibling first and read back; the original is not touched until the whole new text is known good:
+##   1. rename the original to a backup, rename the temp to the note's name, delete the backup (the rename
+##      is one provider call each, which is the framework's nearest thing to atomic; either rename failing is
+##      undone, so the note is never left missing);
+##   2. a provider that cannot rename (no `FLAG_SUPPORTS_RENAME`): write the original in place, with the verified
+##      temp still beside it for the whole write, and delete the temp only once the original reads back. A write
+##      that fails then says the new text is kept in the temp (it is not lost).
+## A NEW note has nothing to lose: it is created, written and verified in place, and a failure deletes it.
 func _op_write(rel: String, text: String) -> Dictionary:
 	var segs := _segments(rel)
 	if segs.is_empty():
@@ -226,22 +268,73 @@ func _op_write(rel: String, text: String) -> Dictionary:
 	if not bool(dir.get("ok", false)):
 		return dir
 	var existing := _resolve(rel)
-	var id := ""
-	if bool(existing.get("ok", false)):
-		if bool(existing.get("is_dir", false)):
-			return _fail("%s is a folder" % rel)
-		id = String(existing["id"])
-	else:
+	if not bool(existing.get("ok", false)):
+		if not bool(existing.get("missing", false)):
+			return existing   ## unreachable is not absent: never create beside a note we could not look for
 		var made: Dictionary = driver.create(String(dir["id"]), name, false)
 		if not bool(made.get("ok", false)):
 			return made
-		id = String(made["id"])
+		var nid := String(made["id"])
+		var res := _write_verified(nid, text, rel)
+		if not bool(res.get("ok", false)):
+			driver.delete(nid)   ## best effort: no empty or half-written note under the real name
+		return res
+	if bool(existing.get("is_dir", false)):
+		return _fail("%s is a folder" % rel)
+	var id := String(existing["id"])
+	var dir_rel := "/".join(segs)
+	var tmp_rel := _tmp_name(name) if dir_rel == "" else "%s/%s" % [dir_rel, _tmp_name(name)]
+	var stale := _resolve(tmp_rel)
+	if bool(stale.get("ok", false)):
+		driver.delete(String(stale["id"]))   ## a temp left by a write that was cut off: its text is older than ours
+	var tmp: Dictionary = driver.create(String(dir["id"]), _tmp_name(name), false)
+	if not bool(tmp.get("ok", false)):
+		return _write_verified(id, text, rel)   ## cannot make a sibling: the older, verified in-place write
+	var tmp_id := String(tmp["id"])
+	var wt := _write_verified(tmp_id, text, rel)
+	if not bool(wt.get("ok", false)):
+		driver.delete(tmp_id)
+		return wt   ## the original has not been touched
+	var tmp_flags := int(_resolve(tmp_rel).get("flags", 0))
+	if (int(existing.get("flags", 0)) & FLAG_SUPPORTS_RENAME) != 0 and (tmp_flags & FLAG_SUPPORTS_RENAME) != 0:
+		var swapped := _swap(id, tmp_id, rel, name, dir_rel)
+		if bool(swapped.get("ok", false)):
+			return swapped
+		## `_swap` undid itself; fall through to the in-place write with the temp still holding the new text.
+	var w := _write_verified(id, text, rel)
+	if bool(w.get("ok", false)):
+		driver.delete(tmp_id)
+		return w
+	return _fail("%s Your new text is kept in %s beside the note." % [String(w.get("error", "the write failed")), _tmp_name(name)])
+
+
+## Writes `text` into document `id` and reads it back; `{ok}` only when it reads back identically.
+func _write_verified(id: String, text: String, rel: String) -> Dictionary:
 	var w: Dictionary = driver.write_text(id, text)
 	if not bool(w.get("ok", false)):
 		return w
 	var back: Dictionary = driver.read_text(id)
 	if not bool(back.get("ok", false)) or String(back.get("text", "")) != text:
 		return _fail("the written note does not read back identically (%s); the provider may not truncate" % rel)
+	return {"ok": true}
+
+
+## Step 1 of the atomic write: original -> backup, temp -> the note's name, backup deleted. Any failed rename is
+## undone (the backup is renamed back, the temp is left for the caller), so on `ok: false` the note is exactly
+## as it was. A backup that could not be deleted is not a failure: the note is already the new text, and the
+## dot-named leftover is hidden from every listing and replaced by the next write.
+func _swap(id: String, tmp_id: String, rel: String, name: String, dir_rel: String) -> Dictionary:
+	var bak: Dictionary = driver.rename(id, _bak_name(name))
+	if not bool(bak.get("ok", false)):
+		return bak
+	var fin: Dictionary = driver.rename(tmp_id, name)
+	var landed := bool(fin.get("ok", false)) and bool(_resolve(rel).get("ok", false))
+	if not landed:
+		var back: Dictionary = driver.rename(String(bak.get("id", id)), name)   ## put the original back
+		if not bool(back.get("ok", false)):
+			return _fail("the note %s was moved aside to %s and could not be put back; the new text is in %s" % [rel, _bak_name(name), _tmp_name(name)])
+		return _fail("the provider would not rename the new text into place")
+	driver.delete(String(bak.get("id", id)))
 	return {"ok": true}
 
 

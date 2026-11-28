@@ -1,0 +1,5 @@
+stream_length_off_by_one: RED (1 test(s) failed)
+differing_member_not_reported: RED (3 test(s) failed)
+cap_raised: RED (1 test(s) failed)
+missing_member_unnamed: RED (1 test(s) failed)
+length_difference_hidden: RED (1 test(s) failed)

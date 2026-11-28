@@ -3541,8 +3541,9 @@ func _build_estimate_block(col: Control, region: Dictionary) -> void:
 func _build_vault_block(col: Control) -> void:
 	var info: Dictionary = _bridge.vault_info() if _bridge != null else {}
 	var bound := bool(info.get("bound", false))
-	var root := String(info.get("root", ""))
-	var display := String(info.get("display_name", ""))
+	## An Android folder's address is never drawn (`VaultSafConnect.friendly_name`): its name instead.
+	var root: String = preload("res://shell/vault_saf_connect.gd").friendly_name(String(info.get("root", "")))
+	var display: String = preload("res://shell/vault_saf_connect.gd").friendly_name(String(info.get("display_name", "")))
 	var link_count := int(info.get("link_count", 0))
 	_col_header(col, "MARKDOWN VAULT · %s" % ("LINKED" if bound else "NOT LINKED"), VAULT_NOTE)
 	## The canvas borders this block in accent (`rgba(224,163,74,.35)`) because

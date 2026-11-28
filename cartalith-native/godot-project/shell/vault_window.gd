@@ -692,6 +692,7 @@ func _rebuild() -> void:
 ## not on this device, or none) with its Connect action.
 func _build_connection(info: Dictionary) -> void:
 	var bound: bool = bool(info.get("bound", false))
+	_build_refusal()
 	## The standalone browser, connected: the owner-approved 2026-09-21
 	## mockup draws a one-line connection header (`vault/ · 42 notes …
 	## read-only preview · open to edit`) in place of this section's full
@@ -702,9 +703,9 @@ func _build_connection(info: Dictionary) -> void:
 		_build_connection_header(info)
 		return
 	var sec := DccWidgets.section(_body, "Vault")
-	var name := String(info.get("display_name", ""))
+	var name := SafConnect.friendly_name(String(info.get("display_name", "")))
 	if bound:
-		DccWidgets.note(sec, "✓ Connected — %s\n%s" % [name, String(info.get("root", ""))])
+		DccWidgets.note(sec, "✓ Connected — %s\n%s" % [name, SafConnect.friendly_name(String(info.get("root", "")))])
 	elif name != "":
 		## §27 "Unbound": the project knows the vault, this device does not.
 		DccWidgets.note(sec, "● %s is known to this project but not connected on this device.\nReconnect it to read or write; links and cached text stay readable meanwhile." % name)
@@ -716,6 +717,7 @@ func _build_connection(info: Dictionary) -> void:
 	if bound:
 		var dis := DccWidgets.action(sec, "Disconnect", func():
 			bridge.vault_disconnect()
+			_connect_refusal = ""
 			_hist.clear()
 			_img_cache.clear()
 			_rename_last = {}
@@ -743,7 +745,7 @@ func _build_connection(info: Dictionary) -> void:
 ## `VBoxContainer` fold the outline/excerpt columns use above, is what keeps
 ## every word on screen rather than shrinking type until it happens to fit.
 func _build_connection_header(info: Dictionary) -> void:
-	var name := String(info.get("display_name", ""))
+	var name := SafConnect.friendly_name(String(info.get("display_name", "")))
 	var count := bridge.vault_list_files().size()
 	var head_text := "%s · %d note%s" % [
 		name if name != "" else "vault", count, "" if count == 1 else "s"]
@@ -774,6 +776,46 @@ func _build_connection_header(info: Dictionary) -> void:
 	row.add_child(DccTheme.mono_label(hint, "text_ghost", DccTheme.FS_MICRO, 1))
 
 
+## Why the last Connect was refused, or what a connect that worked wants said (read-only, grant not kept) (`SafConnect.refusal_reason`: the failed step and the engine's text, with the
+## folder address removed), or `""`. Drawn at the top of the window by `_build_refusal`, because the status line
+## is cut off on the Pad and not on screen on the phone (owner report 2026-11-23). Cleared by a connect that
+## succeeds and by Disconnect. Never holds a `content://` address.
+var _connect_refusal := ""
+## A probe's mocked SAF driver (`_vaultrefusal_probe.gd`); null in the app, where `connect_android` builds the real one.
+var _saf_driver_override = null
+
+
+## The refusal note, at the top of the connection block. A `Label` named `VaultRefusal` so a probe finds it; it
+## wraps (`DccWidgets.note`) so it is whole on a 393 dp phone, in the `warn` ink, not the ghost ink of a hint.
+func _build_refusal() -> void:
+	if _connect_refusal == "":
+		return
+	var l := DccWidgets.note(_body, _connect_refusal)
+	l.name = "VaultRefusal"
+	l.add_theme_color_override("font_color", DccTheme.c("warn"))
+
+
+## What the OS folder picker's answer does (Android): connect `uri` through the SAF handler and rebuild. Public
+## so a probe can run it with a mocked driver (`_saf_driver_override`) on a desktop, where no picker exists.
+func connect_saf_uri(uri: String) -> void:
+	_hist.clear()
+	_img_cache.clear()
+	_rename_last = {}
+	var r: Dictionary = SafConnect.connect_android(bridge, uri, "", _saf_driver_override)
+	_connect_refusal = String(r.get("reason", "Could not connect the folder.")) if not bool(r.get("ok", false)) else ""
+	if not bool(r.get("ok", false)):
+		## The status line is one short line (cut off on the Pad, hidden on the phone), so it only points
+		## here; the reason, without the folder address, is drawn in this window (`_build_refusal`).
+		app.set_status("hint", "Vault: could not connect. The reason is in the vault window.", "accent")
+	else:
+		if r.has("warning"):
+			## A connect that worked but needs saying (read-only, grant not kept): in the window too.
+			_connect_refusal = String(r["warning"])
+			app.set_status("hint", String(r["warning"]), "accent")
+		store_changed.emit()
+	_rebuild()
+
+
 ## Opens the folder picker and binds the chosen folder as the vault. A refused
 ## connect is reported on the status line with the engine's reason; success emits
 ## `store_changed` so the host persists. Rebuilds either way. Never writes to the
@@ -783,18 +825,7 @@ func _browse_vault() -> void:
 	## cannot read another app's files there (scoped storage), so it is the fallback only where the OS
 	## dialog does not exist.
 	if SafConnect.should_use_picker():
-		SafConnect.pick("Select markdown vault folder", func(uri: String):
-			_hist.clear()
-			_img_cache.clear()
-			_rename_last = {}
-			var r: Dictionary = SafConnect.connect_android(bridge, uri, "")
-			if not bool(r.get("ok", false)):
-				app.set_status("hint", "Vault: %s" % String(r.get("error", "could not connect")), "accent")
-			else:
-				if r.has("warning"):
-					app.set_status("hint", String(r["warning"]), "accent")
-				store_changed.emit()
-			_rebuild(),
+		SafConnect.pick("Select markdown vault folder", connect_saf_uri,
 			func(msg: String): app.set_status("hint", "Vault: %s" % msg, "accent"))
 		return
 	DccBrowseDialog.choose_folder(PopoutHost.dialog_host(app, self), "Select markdown vault folder", "",
@@ -804,8 +835,9 @@ func _browse_vault() -> void:
 			_img_cache.clear()
 			_rename_last = {}
 			var r := bridge.vault_connect(path, "")
+			_connect_refusal = SafConnect.refusal_reason(path, String(r.get("error", "")), "the folder was refused") if not bool(r.get("ok", false)) else ""
 			if not bool(r.get("ok", false)):
-				app.set_status("hint", "Vault: %s" % String(r.get("error", "could not connect")), "accent")
+				app.set_status("hint", "Vault: could not connect. The reason is in the vault window.", "accent")
 			else:
 				store_changed.emit()
 			_rebuild())
@@ -3165,6 +3197,40 @@ func flush_for_exit(rescue: bool) -> bool:
 	_rescued_rel = copy_rel
 	app.set_status("hint", "Your unsaved text was saved as %s." % copy_rel, "text")
 	return true
+
+
+## **An outside change is noticed when the app comes back to the front** (VE-4's SAF side: another app, a sync
+## client or a file manager can change a note while Cartalith is behind it, and until now that was found only when
+## the next save was refused). Reads the open note once through the same hash guard the save uses and compares:
+##   * unchanged: nothing happens (one read, no write);
+##   * changed and nothing unsaved here: the editor takes the new text at once and says so;
+##   * changed and unsaved edits here: the conflict banner goes up now (`_save_block`, Keep mine / Take theirs /
+##     Keep both / Compare), so the person chooses before typing further. Nothing is written or overwritten;
+##   * the note is gone: the "missing" banner.
+## A vault that cannot be read (unplugged, grant revoked) is left to the next save, which raises "unavailable".
+## Returns what it found (`"none"`, `"unchanged"`, `"reloaded"`, `"conflict"`, `"missing"`, `"unreadable"`) for the probe.
+func check_outside_change() -> String:
+	if _browse_path == "" or _editor == null or not is_instance_valid(_editor) or _browse_edit == null or _editor_path != _browse_path:
+		return "none"
+	var r := bridge.vault_read_file_for_edit(_browse_path)
+	if not bool(r.get("ok", false)):
+		if String(r.get("kind", "")) == "missing":
+			_save_block = {"kind": "missing", "error": ""}
+			_autosave_timer.stop()
+			_show_block()
+			return "missing"
+		return "unreadable"
+	var actual := String(r.get("hash", ""))
+	if actual == _browse_hash:
+		return "unchanged"
+	if not _is_dirty():
+		_take_theirs()
+		_editor.set_status("updated: changed outside Cartalith", false)
+		return "reloaded"
+	_save_block = {"kind": "conflict", "error": "", "actual": actual}
+	_autosave_timer.stop()
+	_show_block()
+	return "conflict"
 
 
 ## Brings the window back with its banner so the person sees why the app did not close

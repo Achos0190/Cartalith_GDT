@@ -1,0 +1,16 @@
+TL-5 libm experiment, cartalith-civ::urban_adapter sites (temporary code, not in the tree), same world and method as
+tl5_urban_js_libm_swap.txt. Bits of CTL_JS: 128 um_infer_age log10 -> js_log10; 256 um_harbour_scale powf -> js_exp/js_log;
+512 rotation cos/sin of -orient (two helpers) -> js_cos/js_sin; 1024 um_terrain_orient atan2 (two sites) -> js_atan2;
+(the pin's sin_cos at the origin offset rode with 512). 1920 = all four. The run was stopped after two settings (each
+takes ~4 min on the loaded machine); 1920 together covers the singles.
+== CTL_JS=1920
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+== CTL_JS=128
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+== CTL_JS=256
+TL5 open ok=true 
+TL5 reopen check: count 34 unchanged 34 rounding 0 changed 0 damaged 0 gone 0
+== CTL_JS=512
+TL5 open ok=true 

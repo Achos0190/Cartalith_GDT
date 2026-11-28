@@ -227,7 +227,8 @@ impl WorldGen {
 
     /// The browse panel's edit path: a whole file's raw text plus the hash it
     /// was read at, for a note picked but not attached to any entity.
-    /// `{ok, error, text, hash}`. `hash` must be handed back to
+    /// `{ok, error, text, hash}`, and on a refusal `kind` (`write_err`: `"missing"` for a note that is gone,
+    /// which the focus check reads to raise the deleted-note banner). `hash` must be handed back to
     /// `vault_write_file` unchanged — same pairing as
     /// `vault_preview_section_write`/`vault_write_section`, just with no
     /// link and no section splice in between.
@@ -240,7 +241,7 @@ impl WorldGen {
                 d.set("hash", hash);
                 d
             }
-            Err(e) => err(e),
+            Err(e) => write_err(&e),
         }
     }
 

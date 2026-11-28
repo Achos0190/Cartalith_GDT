@@ -1,0 +1,7 @@
+refusal_not_drawn: RED (exit 1) first: FAIL  a refused connect draws VaultRefusal inside the vault window
+address_leak: RED (exit 1) first: FAIL  it never shows the folder address (content://, primary, Scratch)  -- Could not connect the folder: stat(root) failed. The vault said: "content:/
+status_line_quotes_error: RED (exit 1) first: FAIL  no control anywhere in the shell shows a content:// address
+friendly_name_off: RED (exit 1) first: FAIL  no control anywhere in the shell shows a content:// address
+focus_hook_removed: RED (exit 1) first: FAIL  clean editor: focus-in loads the outside change  -- # Port
+focus_dirty_reloads: RED (exit 1) first: FAIL  dirty editor: the conflict banner is up at once  -- {  }
+done

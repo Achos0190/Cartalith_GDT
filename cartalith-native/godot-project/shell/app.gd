@@ -6816,6 +6816,9 @@ func _notification(what: int) -> void:
 		vault_window.flush_for_exit(true)
 	elif what == NOTIFICATION_WM_WINDOW_FOCUS_OUT:
 		vault_window.flush_for_exit(false)
+	elif what == NOTIFICATION_WM_WINDOW_FOCUS_IN or what == NOTIFICATION_APPLICATION_RESUMED:
+		## VE-4 (SAF side): another app may have changed the open note while this one was behind it.
+		vault_window.check_outside_change()
 
 ## The world on screen is a NEW one, not the project file it replaced: forget that file.
 ## `current_project_path = ""` makes Save behave as Save as (`save_project`), suggests a fresh
@@ -7300,7 +7303,10 @@ func open_frozen_towns_report(relay: bool) -> AcceptDialog:
 			var x: Dictionary = row
 			if String(x.get("verdict", "")) == "changed":
 				var why: Array = Array(x.get("reasons", PackedStringArray()))
-				lines.append("• %s: %s" % [String(x.get("name", "")), "; ".join(why) if not why.is_empty() else "the generator draws it differently now"])
+				## No cheap reason: the stored forms still differ, so say where (`WorldGen.town_check`'s `detail`: the member,
+				## the index and both values), so a device pass names what moved instead of only that something did.
+				var where: Array = Array(x.get("detail", PackedStringArray()))
+				lines.append("• %s: %s" % [String(x.get("name", "")), "; ".join(why) if not why.is_empty() else "the generator draws it differently now" + ("" if where.is_empty() else " (differs in " + "; ".join(where) + ")")])
 	d = _frozen_report_dialog("Check frozen towns", "
 ".join(lines))
 	return d
