@@ -485,6 +485,11 @@ Three shell rows from `MENU_FUNCTION_AUDIT.md`, shaped to Ruling IK (`MENU_REORG
   strip above the bottom nav with the header and the lead value, on the second point (not the first, which has no
   reading). Taps from the second point to a visible reading: 0 (was 4). The map above takes the next point; a tap on
   the header raises it full-screen (`_on_right_sheet_head_input`); every other open is full-screen as before.
+  Follow-up the same day (verifier): only one sheet shows above the nav. An open domain sheet drops to its peek while
+  the strip is up and returns to its detent when the strip closes (`_detent_before_reading`,
+  `_restore_detent_after_reading`); the strip stands on its drawn top (`_place_reading_strip`) and is 180 dp, so the
+  value and the segment line are whole. Checked for Measure and for Region select (a finger marquee): the two rects do
+  not overlap and the labels lie wholly inside; mutant (no collapse) goes red.
 - **X-18 (part of IA-0).** Rows that run nothing (`menus.gd::_todo`, `_readout`, `_signpost`) take ids from
   `DccMenus.ID_NO_COMMAND_FIRST` (100 000) up, globally unique, instead of their index; `CommandIndex.find_pin` skips
   readouts; Export atlas moved from 82 (Deselect's) to 89. No pinnable key changed (the 106 before are all present,

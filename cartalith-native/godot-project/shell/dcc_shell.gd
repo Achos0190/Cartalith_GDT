@@ -12540,15 +12540,46 @@ func phone_show_right_sheet(peek: bool = false) -> void:
 		_set_sheet_open("right", true)
 		if peek:
 			_right_sheet_peek = true
-			var bottom := -_phone_nav_reserve()
-			right_dock.set_anchor(SIDE_TOP, 1.0, true)  ## keep_offset: the two offsets below then place it
-			right_dock.offset_bottom = bottom
-			right_dock.offset_top = bottom - _ptap(RIGHT_SHEET_PEEK_DP)
+			## One sheet above the nav, never two stacked (verifier, 2026-11-29: the strip drew over the middle of an
+			## open GENERATE sheet and clipped both). The domain sheet drops to its own peek, remembered once per
+			## reading so the next point does not overwrite it, and comes back when the reading sheet closes
+			## (`_restore_detent_after_reading`). The strip then sits on the domain sheet's peek header.
+			right_dock.set_anchor(SIDE_TOP, 1.0, true)  ## keep_offset: `_place_reading_strip` sets the offsets
+			if _phone_detent != "peek":
+				_detent_before_reading = _phone_detent
+				_set_phone_detent("peek", false)
+				## Placed by arithmetic now, then on the domain sheet's drawn top once it has re-laid out: the
+				## arithmetic alone landed 1 px into it (probe, 785 vs 784), and the sheet's rect is stale until then.
+				_place_reading_strip(-(_phone_nav_reserve() + _phone_detent_height("peek")))
+				if _phone_tool_sheet != null:
+					_phone_tool_sheet.resized.connect(_place_reading_strip.bind(NAN), CONNECT_ONE_SHOT)
+			else:
+				_place_reading_strip()
 
-## The right sheet's peek height in dp: its 44 dp header, the context readout row, and a reading's section title and
-## lead value (Measure's Total length). A labelled judgement, checked on the frame `g15_phone_measure_two_taps`
-## (`tools/g15_measure_drive.gd`, 450 x 975 at density 1.171875), where the lead value is drawn whole in the strip.
-const RIGHT_SHEET_PEEK_DP := 150.0
+## Puts the peeked reading strip's foot at `bottom` (an offset from the viewport's foot) or, with none given, on the
+## domain sheet's drawn top, so the two never overlap. A no-op once the strip is no longer at its peek.
+func _place_reading_strip(bottom: float = NAN) -> void:
+	if not _right_sheet_peek:
+		return
+	if is_nan(bottom) and _phone_tool_sheet != null:
+		bottom = _phone_tool_sheet.get_global_rect().position.y - get_viewport_rect().size.y
+	right_dock.offset_bottom = bottom
+	right_dock.offset_top = bottom - _ptap(RIGHT_SHEET_PEEK_DP)
+
+## The right sheet's peek height in dp: its 44 dp header, the context readout row, a reading's section title, its
+## lead value (Measure's Total length) and the line under it (the segment count). A labelled judgement: 150 clipped
+## the segment count on the frame `g15_phone_measure_two_taps` (verifier, 2026-11-29); `tools/g15_measure_drive.gd`
+## (450 x 975 at density 1.171875) asserts the value and that line are drawn whole inside the strip.
+const RIGHT_SHEET_PEEK_DP := 180.0
+## The domain sheet's detent before a reading put it at peek (`phone_show_right_sheet(true)`); "" when none is held.
+var _detent_before_reading := ""
+
+## Puts the domain sheet back where it was before a reading collapsed it, once the reading sheet closes. Only while
+## it is still at the peek the reading left it at: a detent the user chose since then is theirs and stays.
+func _restore_detent_after_reading() -> void:
+	if _detent_before_reading != "" and _phone_detent == "peek":
+		_set_phone_detent(_detent_before_reading, false)
+	_detent_before_reading = ""
 ## True while the right sheet sits at its peek (`phone_show_right_sheet(true)`); every other open clears it.
 var _right_sheet_peek := false
 
@@ -12584,6 +12615,8 @@ func _set_sheet_open(side: String, open: bool) -> void:
 	else:
 		_right_sheet_open = open
 		right_dock.visible = open
+		if not open:
+			_restore_detent_after_reading()  ## G-15 follow-up: the domain sheet a reading collapsed comes back
 		if open:
 			## Full screen unless `phone_show_right_sheet(true)` puts it at its peek right after (audit G-15).
 			_right_sheet_peek = false
