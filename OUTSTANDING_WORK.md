@@ -78,6 +78,7 @@ GUI, then engine, then the LLM interface).
 - Raisz pictograms, mappa-mundi icons, Ordnance Survey symbology (Ruling BI): each needs a scope first.
 
 ### Civilisation, routes, planner and military
+- Ruling IH follow-ups (`e9c8ff20`, `4f2bdde2`; STATUS "Ruling IH"): two civilisation tests pass only with `hypsometry_earth` forced off -- `civ_pipeline_tests::port_candidates_move_onto_the_shore` (a 9.22-cell placement cascade on the remapped world) and `border_harness`'s `civ_reprovince` grown-province check on 483920; fix them on the remapped (default) world and drop the forced-off fixtures. Lake area about halves at 800-2 400 km and the land mask differs by 133-192 cells at the end (owner questions in the scope).
 - Military: on industrial rows a high-state-capacity standing army above its band (Ruling DL Q2, measure first). `manpower.rs`; `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.7.
 - Military: DL Q8, the `improvedAgrarian` levy below its band (measure first). `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.8.
 - FH-R2: re-measure M2's cost bar on today's tree by M2's own method (Ruling EA item 4). `FH_R2_PLAN.md` §6.
