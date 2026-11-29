@@ -555,6 +555,31 @@ tablet 1280x800 and 1700x1000 (grid fills the window, tap NEW WORLD, Escape, tap
 desktop 1600x900 and phone 450x975 (start screens unchanged); the mutant `_tablet_grid()` -> `false` turns the
 tablet run red. Not yet seen on the Pad.
 
+### Probes after Ruling HO, and the Move row (2026-11-29)
+
+The eight probes that read the welcome card were run on the tablet form, with the desktop as control, under a scratch
+`APPDATA` (windowed except where noted). `_pc7nav` (89 checks desktop, 6 tablet), `_pickerbtn` (84 and 84) and `_winconform` pass on both; the card
+structure `_pickerbtn` and `_winconform` read is still built under the grid, only hidden. `_popout_windows` passes on the tablet
+(21 checks); its desktop run fails one check that is not the grid: LM Studio is not serving qwen3-14b on 127.0.0.1:1234 (its
+own first-line requirement, 423 other checks pass). Four were updated to the grid's equivalents, each keeping what it
+tests: `_openfailgate_probe` gained `--tablet` (1600 x 1000 with `--force-touch`, asserts `DccTheme.is_tablet()` and that
+`_wgrid` is the screen), reads the world cards from `_wgrid_cards` and the refusal from `_wgrid_note`, and skips "status hint
+not covered" on the grid, which covers the status bar by design (the refusal lands on the grid's note, checked next);
+`_welcomepicker_probe`'s `tablet-touch` row is now `_measure_grid()` (all five worlds as cards, the three tiles, the 186 px
+floor, 44 px Continue, columns 3 from 1100 dp, page fills the viewport); `_worlddelete_probe` reads `_wgrid_note` on the
+tablet (booted with `--density 1.0`, as `--force-touch --vp 1700x1000` alone is a phone) and accepts the can in the lower half
+of the 186 px card (it sits 32 px above the card's bottom edge, 30 px was the desktop card's slack); `_vfy_op32_probe` had
+two stale strings (`Open project .zip…` is `.ctl…` now, a null button stalled the run) and is desktop-only by construction
+(windowed at 1600 x 900: headless clamps the dialog to its 880 x 560 floor, the same before Ruling HO). Mutant
+`_tablet_grid()` -> `false` (scratch copy) turns `_openfailgate --tablet`, `_welcomepicker` and `_worlddelete` red.
+
+The OUTSTANDING row's guess that the context card's Move row leaves the Context panel calling the moved icon deleted
+(`RightDock._live_icon`) is refuted by real input, not read: `tools/icon_move_drive.gd` selects an icon, presses the Icon
+page's Move row (`GlobalTools._icon_rows`, the callable the card carries) with a real click and clicks the map; on desktop
+1600x900 and phone 450x975 the page still reads the moved icon (the same click reaches the icon at its new cell, and
+`RightDock.on_icon_selected` or `select` re-read the row). No product change; the drive stays as a regression check, and
+`tools/icon_move_mutant.py` (removes both re-reads) turns M4 red on both forms.
+
 ### River follow-ups (2026-11-29)
 
 The harbour-front sea reach starts on the map's drawn river curve, and a town on a merged `parallel_of` run binds to

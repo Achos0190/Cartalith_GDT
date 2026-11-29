@@ -4,6 +4,7 @@ extends Node
 ## removes file and card, the open world is refused, a tap on the card body still opens.
 ##   godot --path . _worlddelete_probe.tscn -- --force-touch --vp 1080x2340 --density 2.8125 --shots DIR
 ##   godot --path . _worlddelete_probe.tscn -- --vp 1600x1000 --shots DIR
+##   godot --path . _worlddelete_probe.tscn -- --force-touch --vp 1700x1000 --density 1.0 --shots DIR   # tablet: the worlds grid (Ruling HO)
 ## Windowed, from a copy whose config/name is scratch. Worlds are dummy files in a user:// scratch folder;
 ## the owner's projects folder is never touched (storage root is overridden before anything is built).
 var _app: Node
@@ -70,6 +71,10 @@ func _shot(name: String) -> void:
 func _picker_text() -> String:
 	if _phone:
 		return String(_app.phone_project_picker._error_label.text)
+	## Ruling HO: the tablet's welcome mode is the worlds grid, whose one note line is `_wgrid_note`; the desktop's card has
+	## `_picker_note` (hidden on the tablet).
+	if DccTheme.is_tablet():
+		return String(_app.open_project_dialog._wgrid_note.text)
 	return String(_app.open_project_dialog._picker_note.text)
 
 func _ready() -> void:
@@ -112,7 +117,7 @@ func _ready() -> void:
 	_view = sv
 	await get_tree().create_timer(1.2).timeout
 	_phone = DccTheme.is_phone()
-	print("== %s ==" % ("phone" if _phone else "desktop"))
+	print("== %s ==" % ("phone" if _phone else ("tablet" if DccTheme.is_tablet() else "desktop")))
 	DccSettings._cfg.set_value("storage_roots", "projects", _root)
 	_app.open_welcome()
 	await _settle(10)
@@ -128,7 +133,12 @@ func _ready() -> void:
 		card = card.get_parent()
 	var cr := _rect(card)
 	var br := _rect(b)
-	_ok(br.end.x > cr.end.x - 30 * _app.get_window().content_scale_factor * 0 - 30 * (_rect(card).size.x / card.size.x) and br.end.y > cr.end.y - 30 * (_rect(card).size.x / card.size.x) and br.end.x <= cr.end.x + 1 and br.end.y <= cr.end.y + 1,
+	## The can stays inside the card's right 30 px, and at its bottom: within 30 px of the bottom edge on the desktop
+	## card and the phone, and in the lower half on the tablet's worlds grid (Ruling HO), whose cards are the canvas's
+	## 186 px tall, so the caption band the can sits in ends about 32 px above the card's bottom edge.
+	var scl: float = _rect(card).size.x / card.size.x
+	var low_ok: bool = (br.get_center().y > cr.get_center().y) if DccTheme.is_tablet() else (br.end.y > cr.end.y - 30 * scl)
+	_ok(br.end.x > cr.end.x - 30 * scl and low_ok and br.end.x <= cr.end.x + 1 and br.end.y <= cr.end.y + 1,
 		"can sits at the card's bottom right", "can %s card %s" % [br, cr])
 	_ok(DccTheme.c("block").r > 0.55 and DccTheme.c("block").r > 1.8 * DccTheme.c("block").g, "can colour is red")
 	await _shot("welcome_cards")

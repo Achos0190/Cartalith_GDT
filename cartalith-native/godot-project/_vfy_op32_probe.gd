@@ -5,8 +5,11 @@ extends Node
 ## user's own `user://cartalith_settings.cfg` is untouched -- and the staged
 ## projects directory is created and removed by this script.
 ##
-##   Godot_v4.7.1-stable_win64_console.exe --headless --path . _vfy_op32_probe.tscn
+##   Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1600x900 _vfy_op32_probe.tscn
 ##
+## **Desktop only.** It boots a 1920 x 1080 viewport with no touch, so it measures the desktop card; the tablet
+## starts on the full-screen worlds grid since Ruling HO (`OpenProjectDialog._tablet_grid()`), covered by
+## `tools/ho_world_grid_drive.gd` and `_openfailgate_probe.gd --tablet`. Run it windowed at 1600 x 900 or larger: headless clamps the dialog to its 880 x 560 floor, so the gallery size check fails there (pre-HO as well).
 ## Result: `VOP ok  [<tag>] <name>` / `VOP FAIL  [<tag>] <name>` per check, `VOP   [cold]` and
 ##         `VOP   [gallery] reachable buttons:` info lines, and a final `VOP DONE  failures=N`;
 ##         exit 1 when N > 0, else 0.
@@ -104,7 +107,7 @@ func _ready() -> void:
 	var btns: Array = []
 	_buttons(d, btns)
 	print("VOP   [cold] reachable buttons: %s" % str(btns))
-	for want in ["New world", "Open project .zip…", "Import a heightmap…",
+	for want in ["New world", "Open project .ctl…", "Import a heightmap…",
 			"Continue without a world"]:
 		var found := false
 		for b in btns:
@@ -178,14 +181,14 @@ func _ready() -> void:
 
 	d.open_welcome()
 	await _frames(8)
-	var browse: Button = _btn(picker, "Open project .zip")
+	var browse: Button = _btn(picker, "Open project .ctl")
 	browse.pressed.emit()
 	await _frames(10)
 	var browser_up := false
 	for c in d.get_children():
 		if c is Window and (c as Window).visible:
 			browser_up = true
-	_ck("cold", "Open .zip route opens a file browser", browser_up)
+	_ck("cold", "Open .ctl route opens a file browser", browser_up)
 	for c in d.get_children():
 		if c is Window:
 			(c as Window).hide()

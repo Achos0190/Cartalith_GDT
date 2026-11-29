@@ -19,6 +19,12 @@ extends Node
 ## `min_size` floor (880 x 560), which is the tightest rect the composition can
 ## legally be asked for.
 ##
+## **Since Ruling HO (2026-11-29) the tablet row is not the card.** On the tablet form the welcome mode is the
+## full-screen worlds grid (`OpenProjectDialog._tablet_grid()`, `_build_world_grid()`), so the `tablet-touch` row is
+## measured by `_measure_grid()` against the grid's own composition: the wordmark, one note line, the New world /
+## Open / Import tiles at the canvas's 186 px card floor, every saved world as a card (no three-card cap, the page
+## scrolls) and the `Continue without a world` button. The two desktop rows still measure the card.
+##
 ## `_gallery_check()` runs once on top of that. `File ▸ Open project…` is not
 ## this lane's screen, but `_build()` was split underneath it, so its own
 ## artboard figures are re-asserted rather than assumed.
@@ -197,6 +203,71 @@ func _measure(dlg, dens: Dictionary, state: String, expect_tiles: int) -> void:
 	dlg.hide()
 	await _frames(2)
 
+## Ruling HO's worlds grid, measured the way `_measure()` measures the card: what is on screen, what the routes
+## are, and that nothing is clipped. Every literal is the canvas's (`design/mcp-2026-09-07/Cartalith Tablet.dc.html`
+## `scrPicker`, lines 29-54: `min-height:186px` cards) or a count of what was staged,
+## never read back from the code under test. The grid is `top_level` and fills the viewport, so the window it is
+## judged against is the viewport, not `dens["w"]` x `dens["h"]`.
+func _measure_grid(dlg, dens: Dictionary, state: String, expect_cards: int) -> void:
+	dlg.open_welcome()
+	await _frames(8)
+	var tag := "%s/%s" % [dens["name"], state]
+	var page: Control = dlg._wgrid
+	var cards_holder: Container = dlg._wgrid_cards
+	var vp: Vector2 = app.get_viewport_rect().size
+	var tiles := 0
+	var cards := 0
+	var floor_ok := true
+	for c in cards_holder.get_children():
+		if String(c.name).begins_with("Tile"):
+			tiles += 1
+			floor_ok = floor_ok and (c as Control).custom_minimum_size.y == 186.0
+		else:
+			cards += 1
+			floor_ok = floor_ok and (c as Control).custom_minimum_size.y == 186.0
+	var texts: Array = []
+	_labels(page, texts)
+	var btns: Array = []
+	_buttons(page, btns)
+	var btn_h := 0.0
+	var btn_names := PackedStringArray()
+	for b in btns:
+		btn_h = maxf(btn_h, (b as Button).size.y)
+		btn_names.append((b as Button).text)
+	var tile_names := PackedStringArray()
+	for c in cards_holder.get_children():
+		if String(c.name).begins_with("Tile"):
+			tile_names.append(String(c.name))
+	var note_lines: int = (dlg._wgrid_note as Label).get_line_count()
+	var pmin := page.get_combined_minimum_size()
+	print("WP [%s] viewport=%dx%d page=%.0fx%.0f page.min=%.0fx%.0f cols=%d tiles=%s cards=%d btn_h=%.0f note_lines=%d" 		% [tag, vp.x, vp.y, page.size.x, page.size.y, pmin.x, pmin.y, cards_holder.columns, tile_names, cards, btn_h, note_lines])
+	print("WP [%s] actions=%s note='%s'" % [tag, btn_names, dlg._wgrid_note.text])
+
+	_check("%s: the gallery is not on screen" % tag, not dlg._gallery.visible)
+	_check("%s: the worlds grid is, the card is not" % tag, page.visible and not dlg._picker.visible)
+	_check("%s: %d world card(s), all of them" % [tag, expect_cards], cards == expect_cards,
+		"got %d, tiles %d" % [cards, tiles])
+	## The page is the whole screen, and its content fits the screen's width (the page scrolls vertically only).
+	_check("%s: the page fills the viewport" % tag, page.size.is_equal_approx(vp),
+		"page %s viewport %s" % [page.size, vp])
+	_check("%s: the content fits the width" % tag, pmin.x <= vp.x, "min %.0f viewport %.0f" % [pmin.x, vp.x])
+	_check("%s: the note never takes a third line" % tag, note_lines <= 2, "measured %d lines" % note_lines)
+	_check("%s: the wordmark and the heading are drawn" % tag, texts.has("CARTALITH") and texts.has("Open a world"),
+		"labels=%s" % [texts])
+	## New world and Open always; Import only with the heightmap binding (the welcome card hides it the same way).
+	var want_tiles := 3 if app.bridge.import_api else 2
+	_check("%s: every cold-start route has its tile" % tag,
+		tiles == want_tiles and tile_names.has("TileNEWWORLD") and tile_names.has("TileOPEN"),
+		"tiles=%s import_api=%s" % [tile_names, app.bridge.import_api])
+	_check("%s: Continue without a world is a button" % tag, btn_names.has("Continue without a world"),
+		"buttons=%s" % [btn_names])
+	_check("%s: every action clears the 44 px target floor" % tag, btn_h >= 44.0 and floor_ok,
+		"tallest button %.0f, card floors ok=%s" % [btn_h, floor_ok])
+	_check("%s: three columns from 1100 dp, two below" % tag,
+		cards_holder.columns == (3 if vp.x >= 1100.0 else 2), "columns=%d at %.0f" % [cards_holder.columns, vp.x])
+	dlg.hide()
+	await _frames(2)
+
 ## `File ▸ Open project…` is the composition this lane was told **not** to
 ## touch, and `_build()` was restructured underneath it, so it is re-verified
 ## against its own artboard ("Open project dialog 1920",
@@ -256,12 +327,23 @@ func _run_density(dens: Dictionary) -> void:
 	dlg.setup(app)
 	await _frames(2)
 
+	## The tablet's welcome mode is the worlds grid (Ruling HO): all five staged worlds, never the card's cap of three.
+	var grid := bool(dens["touch"])
 	_use(_root_empty)
-	await _measure(dlg, dens, "empty", 0)
+	if grid:
+		await _measure_grid(dlg, dens, "empty", 0)
+	else:
+		await _measure(dlg, dens, "empty", 0)
 	_use(_root_full)
-	await _measure(dlg, dens, "populated", 3)
+	if grid:
+		await _measure_grid(dlg, dens, "populated", STAGED.size())
+	else:
+		await _measure(dlg, dens, "populated", 3)
 	_use(_root_long)
-	await _measure(dlg, dens, "populated-deep-root", 3)
+	if grid:
+		await _measure_grid(dlg, dens, "populated-deep-root", STAGED.size())
+	else:
+		await _measure(dlg, dens, "populated-deep-root", 3)
 	## Once, on the base density: this lane owns the picker, and the gallery is
 	## here only to prove `_build()`'s split did not disturb it.
 	if String(dens["name"]) == "desktop-1920":

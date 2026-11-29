@@ -95,6 +95,9 @@ extends Node
 ##   Godot_v4.7.1-stable_win64_console.exe --headless --path . _openfailgate_probe.tscn -- --corrupt <path-to-a-non-zip-file>
 ## Run phone:
 ##   Godot_v4.7.1-stable_win64_console.exe --headless --path . _openfailgate_probe.tscn -- --force-touch --corrupt <path-to-a-non-zip-file>
+## Run tablet (Ruling HO, windowed: the worlds grid is the welcome mode there; its cards and note are read from
+## `_wgrid_cards` / `_wgrid_note`):
+##   Godot_v4.7.2-stable_win64_console.exe --path . _openfailgate_probe.tscn -- --force-touch --tablet --corrupt <path-to-a-non-zip-file>
 ## Result: an assertion, run headless as the header shows (`--headless --path . _openfailgate_probe.tscn -- --corrupt
 ## <path-to-a-non-zip-file>`, and with `--force-touch` for the phone composition). `--corrupt <path>` is required (a
 ## missing or nonexistent path prints `[FATAL] --corrupt <path> not given or does not exist` and exits 1). Prints `  OK
@@ -190,6 +193,15 @@ func _assert_phone_error_banner(pk: Node) -> void:
 	_ok(text.findn("engine refused") >= 0,
 		"FAILURE: the existing refusal reaches the inline banner (got \"%s\")" % text)
 
+## The status hint is the refusal's second landing place and it must not sit under the dialog. **Not on the tablet's
+## worlds grid (Ruling HO):** it fills the screen and covers the status bar by design, and the reason lands on the grid's
+## own `_wgrid_note` instead, which `_assert_dialog_note()` checks right after every call here.
+func _assert_hint_not_covered(hint: Label, dlg: Node) -> void:
+	if bool(dlg.call("_tablet_grid")):
+		return
+	var seen := _plainly_visible(hint, [dlg])
+	_ok(seen.ok, "FAILURE: status hint plainly visible, not covered by the dialog (%s)" % seen.why)
+
 ## Part B continued, 2026-09-13 -- the desktop counterpart of the phone check
 ## just above. `_pick_path()` now routes a failed open's reason into `_say()`,
 ## which writes `_picker_note` (welcome composition) or `_foot_note` (gallery)
@@ -203,7 +215,9 @@ func _assert_phone_error_banner(pk: Node) -> void:
 ## dialog and the status hint must not silently diverge in wording.
 func _assert_dialog_note(dlg: Node, refusal: String) -> void:
 	var welcome := bool(dlg.get("_welcome"))
-	var field := "_picker_note" if welcome else "_foot_note"
+	## Ruling HO: on the tablet the welcome mode is the full-screen worlds grid, whose one note line is `_wgrid_note`
+	## (`_say()`); `_picker_note` belongs to the desktop's card and is hidden there.
+	var field := ("_wgrid_note" if bool(dlg.call("_tablet_grid")) else "_picker_note") if welcome else "_foot_note"
 	var note: Label = dlg.get(field)
 	var seen := _plainly_visible_within(note, dlg)
 	_ok(seen.ok, "FAILURE: the dialog's own %s plainly visible inside the dialog's own rect (%s)"
@@ -297,7 +311,9 @@ func _click_picker_tile(dlg: Node, path: String) -> bool:
 	var basename := String(OpenProjectDialog.project_meta(path).get("name", ""))
 	if basename == "":
 		basename = path.get_file().get_basename()
-	var tiles: HFlowContainer = dlg.get("_picker_tiles")
+	## Ruling HO: the tablet's worlds grid holds the same `_build_tile(.., true)` cards in `_wgrid_cards` (beside its
+	## New world / Open / Import tiles, which have no `Title`), the desktop's card in `_picker_tiles`.
+	var tiles: Container = dlg.get("_wgrid_cards") if bool(dlg.call("_tablet_grid")) else dlg.get("_picker_tiles")
 	for wrap in tiles.get_children(true):
 		var title: Label = wrap.find_child("Title", true, false)
 		if title != null and String(title.text) == basename:
@@ -317,6 +333,10 @@ func _test_desktop_welcome_recent(app: Node) -> void:
 	dlg.call("open_welcome")
 	await _frames(5)
 	_ok(dlg.visible, "precondition: welcome dialog visible")
+	## Ruling HO: a tablet leg that quietly drew the desktop's card would pass every check below on the wrong screen.
+	if DccTheme.is_tablet():
+		_ok(bool(dlg.get("_wgrid").visible) and not bool(dlg.get("_picker").visible),
+			"precondition: the tablet's welcome mode is the full-screen worlds grid, not the card")
 	var clicked_good := _click_picker_tile(dlg, _good_path)
 	_ok(clicked_good, "precondition: the good save's own picker tile was found and clicked")
 	await _frames(5)
@@ -336,8 +356,7 @@ func _test_desktop_welcome_recent(app: Node) -> void:
 		_ok(app.current_project_path == _good_path,
 			"FAILURE: current_project_path unchanged by the refused open (still the earlier good save)")
 		var hint: Label = app._status_labels["hint"]
-		var seen := _plainly_visible(hint, [dlg])
-		_ok(seen.ok, "FAILURE: status hint plainly visible, not covered by the dialog (%s)" % seen.why)
+		_assert_hint_not_covered(hint, dlg)
 		_ok(String(hint.text).findn("engine refused") >= 0,
 			"FAILURE: the existing refusal reaches the status hint (got \"%s\")" % String(hint.text))
 		_assert_dialog_note(dlg, String(app.last_open_refusal))
@@ -407,8 +426,7 @@ func _test_desktop_open_button(app: Node) -> void:
 	_ok(dlg.visible, "FAILURE: dialog STILL visible after a corrupt-zip Open-button confirm")
 	_ok(app.current_project_path == _good_path, "FAILURE: current_project_path unchanged")
 	var hint: Label = app._status_labels["hint"]
-	var seen := _plainly_visible(hint, [dlg])
-	_ok(seen.ok, "FAILURE: status hint plainly visible, not covered by the dialog (%s)" % seen.why)
+	_assert_hint_not_covered(hint, dlg)
 	_ok(String(hint.text).findn("engine refused") >= 0,
 		"FAILURE: the existing refusal reaches the status hint (got \"%s\")" % String(hint.text))
 	_assert_dialog_note(dlg, String(app.last_open_refusal))
@@ -441,8 +459,7 @@ func _test_desktop_browse(app: Node) -> void:
 		_ok(dlg.visible, "FAILURE: dialog STILL visible after a corrupt-zip browse pick")
 		_ok(app.current_project_path == _good_path, "FAILURE: current_project_path unchanged")
 		var hint: Label = app._status_labels["hint"]
-		var seen := _plainly_visible(hint, [dlg])
-		_ok(seen.ok, "FAILURE: status hint plainly visible, not covered by the dialog (%s)" % seen.why)
+		_assert_hint_not_covered(hint, dlg)
 		_ok(String(hint.text).findn("engine refused") >= 0,
 			"FAILURE: the existing refusal reaches the status hint (got \"%s\")" % String(hint.text))
 		_assert_dialog_note(dlg, String(app.last_open_refusal))
@@ -516,9 +533,12 @@ func _ready() -> void:
 
 	_backup_settings()
 
-	var phone_requested := "--force-touch" in OS.get_cmdline_user_args()
+	## `--tablet` (with `--force-touch`) boots a 1600 x 1000 viewport as the tablet form, where the welcome mode is the
+	## worlds grid (Ruling HO); `--force-touch` alone is still the phone (1080 x 2340), no flag the desktop (1600 x 900).
+	var tablet_requested := "--tablet" in OS.get_cmdline_user_args()
+	var phone_requested := "--force-touch" in OS.get_cmdline_user_args() and not tablet_requested
 	var vp := SubViewport.new()
-	vp.size = Vector2i(1080, 2340) if phone_requested else Vector2i(1600, 900)
+	vp.size = Vector2i(1600, 1000) if tablet_requested else (Vector2i(1080, 2340) if phone_requested else Vector2i(1600, 900))
 	vp.gui_embed_subwindows = true
 	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
 	add_child(vp)
@@ -529,7 +549,11 @@ func _ready() -> void:
 	if phone_requested and not phone:
 		print("[FATAL] --force-touch given but did not boot into phone composition")
 		_restore_settings(); get_tree().quit(1); return
-	print("[BOOT] composition=%s" % ("phone" if phone else "desktop"))
+	if tablet_requested and not DccTheme.is_tablet():
+		print("[FATAL] --tablet given but did not boot into the tablet composition")
+		_restore_settings(); get_tree().quit(1); return
+	var form := "phone" if phone else ("tablet" if DccTheme.is_tablet() else "desktop")
+	print("[BOOT] composition=%s" % form)
 
 	if not _make_fixtures(app):
 		_restore_settings()
@@ -546,5 +570,5 @@ func _ready() -> void:
 
 	_cleanup_fixtures()
 	_restore_settings()
-	print("\n_openfailgate_probe (%s): %d failure(s)" % [("phone" if phone else "desktop"), _fail])
+	print("\n_openfailgate_probe (%s): %d failure(s)" % [form, _fail])
 	get_tree().quit(1 if _fail > 0 else 0)
