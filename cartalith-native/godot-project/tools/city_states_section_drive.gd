@@ -140,8 +140,23 @@ func run(ctx) -> void:
 	_check(ctx, "row 0 names the most populous seat with its population and aligned count",
 		r0 != null and r0.text.to_lower().begins_with(String(top["name"]).to_lower()) and r0.text.to_lower().contains("pop %d" % int(top["population"])) and r0.text.to_lower().contains("%d aligned" % (top["members"] as PackedInt64Array).size()),
 		r0.text if r0 != null else "no row")
+	# a seat the engine gives no population (pop 0) reads "pop --", never "pop 0" (positive control: such a seat exists)
+	var zero_seats := seats.filter(func(s): return int(s["population"]) <= 0)
+	_check(ctx, "positive control: the world has a seat with no population figure", zero_seats.size() > 0, str(zero_seats.size()))
+	var zero_rows := 0
+	var shown_zero := false
+	for c in app.find_children("CityStateRow*", "Button", true, false):
+		var tx: String = (c as Button).text.to_lower()  ## the phone upper-cases its buttons
+		if tx.contains("pop 0,"):
+			shown_zero = true
+		if tx.contains("pop --"):
+			zero_rows += 1
+	_check(ctx, "no row reads pop 0", not shown_zero)
+	_check(ctx, "every no-population seat reads pop --", zero_rows == zero_seats.size(), "%d rows, %d seats" % [zero_rows, zero_seats.size()])
 	await _scroll_to(ctx, _named("CityStatePromote1"))
 	await ctx.capture("section")
+	await _scroll_to(ctx, _named("CityStatePromote%d" % (seats.size() - 1)))
+	await ctx.capture("section_end_no_population")
 
 	# promote, then undo (before any selection: on the phone a selection opens Inspect over the dock)
 	var si := int(top["index"])

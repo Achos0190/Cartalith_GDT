@@ -266,6 +266,7 @@ func _build() -> void:
 	## G1 (found-bug sweep 2026-10-11): a world change drops the engine's click draft but
 	## `way_begin`/`route_begin` otherwise run only when the tool is ARMED, so a tool left armed
 	## across the change clicked into nothing. Re-begun here, after the engine is readable again.
+	_epoch_seen = bridge.world_epoch
 	bridge.generation_finished.connect(_redraft_after_world_change)
 	bridge.world_loaded.connect(_redraft_after_world_change)
 
@@ -351,6 +352,9 @@ func _build_tools() -> void:
 	app.register_tool_escape_handler("route", _commit_route)
 	app.tool_armed.connect(_on_infra_tool_armed)
 
+## `EngineBridge.world_epoch` as last seen by `_redraft_after_world_change`.
+var _epoch_seen := 0
+
 ## **G1 (found-bug sweep 2026-10-11): the Way/Route click draft does not survive a world change
 ## on its own.** A regenerate or an opened project gives the engine a fresh `InfraTools`, which
 ## has NO draft, while `_on_infra_tool_armed` is the only place `way_begin`/`route_begin` ran --
@@ -366,16 +370,19 @@ func _build_tools() -> void:
 ## a tool that is not armed (arming begins its own draft), and never commits: the old points
 ## belonged to a world that no longer exists.
 ##
-## **Known cost, deliberate:** `world_loaded` also fires for changes that do NOT replace the
-## engine's `InfraTools` (an applied asset pack, a fjord carve), and the engine exposes no
-## "is a draft open" query to tell them apart, so those restart an open draft too. That loses
-## a few unfinished clicks; the alternative (leaving the draft alone) is exactly the stale
-## draft this fixes whenever the signal did mean a new world.
+## `world_loaded` also fires for changes that do NOT replace the engine's `InfraTools` (an applied
+## asset pack, a fjord carve, a centring). Those keep the draft: `EngineBridge.world_epoch` only moves
+## when the world itself is replaced, and this acts only when it has moved since the last look.
 func _redraft_after_world_change(ok: Variant = true) -> void:
 	if ok is bool and not ok:
 		return
 	if bridge.generating:
 		return
+	## Same world (an applied asset pack, a fjord carve, a centring: `world_loaded` without a new `InfraTools`): the open draft
+	## is still the engine's, so leave it. Opening, generating, closing, importing or resampling bumps `world_epoch` first.
+	if bridge.world_epoch == _epoch_seen:
+		return
+	_epoch_seen = bridge.world_epoch
 	match _active_infra_tool:
 		"way":
 			_way_points = PackedVector2Array()

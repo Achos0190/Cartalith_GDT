@@ -79,12 +79,10 @@ GUI, then engine, then the LLM interface).
 - Raisz pictograms, mappa-mundi icons, Ordnance Survey symbology (Ruling BI): each needs a scope first.
 
 ### Civilisation, routes, planner and military
-- **(running, Sonnet)** City-states section (HX, `8813554a`): the smallest minor seats read "pop 0" because the engine reports no population for them.
-- **(running, Sonnet)** R8: seed 707's ~0.1-day sea route, not reproduced in Rust; print `route_get(i).points` in the shell. `journey_planner_view.gd`.
 - Military: on industrial rows a high-state-capacity standing army above its band (Ruling DL Q2, measure first). `manpower.rs`; `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.7.
 - Military: DL Q8, the `improvedAgrarian` levy below its band (measure first). `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.8.
 - FH-R2: re-measure M2's cost bar on today's tree by M2's own method (Ruling EA item 4). `FH_R2_PLAN.md` §6.
-- **(running, Sonnet)** G1 caveat: `world_loaded` from an asset pack or fjord carve restarts an open Way/Route draft; File > Open path unprobed. `_redraft_after_world_change`.
+- G1 caveat, remainder: the same-world half is built (`EngineBridge.world_epoch`, `_redraft_after_world_change`; a centring or fjord carve keeps an open Way draft, measured desktop and tablet), but the last check of `tools/draft_world_change_drive.gd` (after `load_save` of a different world, a real click with the Way tool still armed should add 1 point) read 0 and was not diagnosed: the window lock was held by an empty `C:/cw/.win_lock`, so the run with its diagnostic line did not happen; the epoch mutant (`draft_world_change_mutant.py epoch`) needs a fresh scratch root with an imported copy (a new root's import timed out at 900 s). Phone not confirmed. `infrastructure_workspace.gd`.
 - Context card: faction rows only when the click hits no object; `_ctxpicks` fails 2 checks. `civilization_workspace.gd`.
 
 ### Desktop, tablet and phone shell

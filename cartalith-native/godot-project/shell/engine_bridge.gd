@@ -44,6 +44,11 @@ signal urban_params_changed()
 ## markers' table lands from its thread (`_market_poll`), for the same re-ask.
 signal bank_params_changed()
 signal world_loaded()              ## A save or asset pack changed the world.
+## Counts the changes that hand the engine a DIFFERENT world (and so a fresh `InfraTools`): a generate, a save opened, a world
+## closed, an import, a region resampled. Bumped before the signals fire. `world_loaded` alone cannot tell these from an applied
+## asset pack, a fjord carve or a centring, which keep the world and its open Way/Route draft: a handler that must discard
+## per-world state compares this instead (`InfrastructureWorkspace._redraft_after_world_change`).
+var world_epoch := 0
 signal dirty_changed(dirty: bool)  ## `world_dirty` flipped.
 ## Edit-from-context: items were REMOVED from a hand-placed store, so the indices of the ones after them shifted.
 ## `kind` is `"label"`, `"icon"` or `"poi"` (Ruling EW item 4). Emitted after a successful `label_delete` / `icon_delete` / `poi_delete` and after
@@ -1211,6 +1216,7 @@ func _finish(seed_value: int, width_km: float, ok: bool) -> void:
 	last_summary = "%d x %d cells, %.0f x %.0f km, seed %d" % [
 		world_gen.get_width(), world_gen.get_height(),
 		last_width_km, last_height_km, seed_value]
+	world_epoch += 1
 	generation_finished.emit(true)
 	params_applied.emit()
 
@@ -1297,6 +1303,7 @@ func _finish_import(path: String, seed_value: int, ok: bool) -> void:
 		path.get_file(),
 		world_gen.get_width(), world_gen.get_height(),
 		last_width_km, last_height_km]
+	world_epoch += 1
 	generation_finished.emit(true)
 	params_applied.emit()
 	world_loaded.emit()
@@ -3301,6 +3308,7 @@ func load_save(path: String) -> bool:
 		## A freshly opened world is by definition identical to what is on
 		## disk. The clear comes *after* the emit because Godot delivers
 		## signals synchronously, and the handler above sets the flag.
+		world_epoch += 1
 		world_loaded.emit()
 		_set_dirty(false)
 		## The dials moved to whatever the save carried, so anything reading
@@ -3400,6 +3408,7 @@ func close_world() -> void:
 	_restore_gpu_prefs()
 	_read_param_table()
 	_read_landmark_kinds()
+	world_epoch += 1
 	world_loaded.emit()
 	## After the emit, for the same reason `load_save` clears it there: the
 	## handler above sets the flag, and an empty shell has nothing to save.
@@ -7312,6 +7321,7 @@ func _finish_region_new_world(ok: bool) -> void:
 	last_summary = "resampled region -- %d x %d cells, %.0f x %.0f km, inferred tectonics" % [
 		world_gen.get_width(), world_gen.get_height(),
 		last_width_km, last_height_km]
+	world_epoch += 1
 	generation_finished.emit(true)
 	params_applied.emit()
 	world_loaded.emit()

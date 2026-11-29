@@ -2415,7 +2415,11 @@ func _fill_city_states(parent: Control) -> void:
 		var d: Dictionary = seats[k]
 		var idx := int(d.get("index", -1))
 		var n := (d.get("members", PackedInt64Array()) as PackedInt64Array).size()
-		var text := "%s -- pop %d, %d aligned, sphere %d km²" % [String(d.get("name", "?")), int(d.get("population", 0)), n, int(round(float(d.get("km2", 0.0))))]
+		## The engine's `population` is the settlement's own `pop`; a minor seat (Ruling HK) can be a hamlet whose pop is 0, i.e.
+		## "no figure" -- shown as a dash, never as the plausible value 0 (MISTAKES: no value must not look like a value).
+		var pop := int(d.get("population", 0))
+		var pop_text := ("pop %d" % pop) if pop > 0 else "pop --"
+		var text := "%s -- %s, %d aligned, sphere %d km²" % [String(d.get("name", "?")), pop_text, n, int(round(float(d.get("km2", 0.0))))]
 		var row := DccWidgets.action(sec, text, func() -> void:
 			if idx >= 0:
 				app.select("settlement", idx)
