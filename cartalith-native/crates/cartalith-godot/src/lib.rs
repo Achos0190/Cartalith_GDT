@@ -7405,6 +7405,9 @@ struct WorldGen {
     /// Ruling HQ: how many times `bank_site::market_points` built its table on the main thread and off it, and
     /// the last build's milliseconds, for `market_points_stats` (a probe's measure of where the cost lands).
     market_builds: std::cell::Cell<(u32, u32, f64)>,
+    /// Ruling HU (2026-11-29): the milliseconds the last markers' job's snapshot took on the main thread
+    /// (`bank_site::market_job_start`), what is left of a terrain change's cost there; `market_points_stats` `snap_ms`.
+    market_snap_ms: std::cell::Cell<f64>,
     /// Ruling HU: the markers' table being built off the main thread (`bank_site::MarketJob`), at most one.
     market_job: std::cell::RefCell<Option<bank_site::MarketJob>>,
     /// Ruling HU: the markers read their table off the main thread (`bank_site::set_markers_async`; the shell sets it).
@@ -8250,6 +8253,7 @@ impl IRefCounted for WorldGen {
             setback_cache: std::cell::RefCell::new(None),
             market_cache: std::cell::RefCell::new(None),
             market_builds: std::cell::Cell::new((0, 0, 0.0)),
+            market_snap_ms: std::cell::Cell::new(0.0),
             market_job: std::cell::RefCell::new(None),
             markers_async: std::cell::Cell::new(false),
             market_jobs: std::cell::Cell::new(0),

@@ -32,7 +32,9 @@ pub(crate) const LAND: u8 = 0;
 pub(crate) const SEA: u8 = 1;
 pub(crate) const LAKE: u8 = 2;
 
-/// The map's drawn lake and sea for one world state (module doc).
+/// The map's drawn lake and sea for one world state (module doc). `PartialEq` for the tests that hold the markers' job's
+/// build to the in-place one.
+#[derive(Debug, PartialEq)]
 pub(crate) struct DrawnWater {
     /// `0` land, `1` ocean, `2` lake per cell: what the map draws.
     class: std::sync::Arc<[u8]>,
@@ -77,24 +79,79 @@ impl DrawnWater {
     }
 }
 
+/// Everything [`build_town_water`] reads, borrowed. One definition for the in-place build ([`WorldGen::town_water`])
+/// and the markers' job (`bank_site::MarketSnap::warm`), so the two cannot disagree about an input.
+#[derive(Clone, Copy)]
+pub(crate) struct WaterIn<'a> {
+    pub field: &'a [f32],
+    pub rainfall: &'a [f32],
+    /// `WorldState::flow_discharge` and `temperature`: the lake balance's inputs (Ruling ET), read only with `lake_balance`.
+    pub flow: &'a [f32],
+    pub temperature: &'a [f32],
+    /// The world's volcano table (Ruling DJ item 2: a maar's lake stands under the floor).
+    pub volcanoes: Option<&'a [cartalith_terrain::PlacedEdifice]>,
+    /// `WorldGen::forced_lakes` as stored; the shore field takes it only when it is a whole grid.
+    pub forced: Option<&'a [u8]>,
+    pub lake_balance: bool,
+    pub gw: usize,
+    pub gh: usize,
+    pub sea_level: f64,
+    pub world: bool,
+}
+
+/// **The map's drawn lake and sea as a point test** ([`DrawnWater`]) from its inputs: `WorldGen::drawn_water_bodies`'s
+/// flood and floor (`sea_live_bridge::water_bodies_at`), then `render::shore_field_forced_with` over it. A pure
+/// function of `i`, so it gives the same answer on the main thread and on the markers' job (Ruling HU). `None` for an
+/// empty grid or a field shorter than it, as `drawn_water_bodies` refuses, and when [`DrawnWater::new`] refuses.
+pub(crate) fn build_town_water(i: &WaterIn) -> Option<std::sync::Arc<DrawnWater>> {
+    let (gw, gh) = (i.gw, i.gh);
+    if gw == 0 || gh == 0 || i.field.len() < gw * gh {
+        return None;
+    }
+    let balance = render::LakeBalanceInputs::when(i.lake_balance, Some(i.flow), i.temperature);
+    let b = crate::sea_live_bridge::water_bodies_at(i.field, i.rainfall, gw, gh, i.sea_level, i.world, i.forced, i.volcanoes, balance);
+    let forced_mask = i.forced.filter(|m| m.len() == gw * gh);
+    let shore = render::shore_field_forced_with(i.field, &b.classification, &b.fill_level, i.rainfall, render::lakes_rain_gated(balance), forced_mask, gw, gh, i.sea_level, i.world);
+    DrawnWater::new(std::sync::Arc::from(b.classification), shore, gw, gh, i.sea_level).map(std::sync::Arc::new)
+}
+
 impl WorldGen {
     /// The map's drawn lake and sea for the world as it stands ([`DrawnWater`]), cached under `drawn_water_key` (one
     /// priority flood and one shore pass per world state). `None` before a world and for a loaded save, which lays
     /// out no town.
     pub(crate) fn town_water(&self) -> Option<std::sync::Arc<DrawnWater>> {
-        let key = self.drawn_water_key();
-        if let Some((k, w)) = self.town_water_cache.borrow().as_ref()
-            && *k == key
-        {
-            return Some(w.clone());
+        if let Some(w) = self.town_water_cached() {
+            return Some(w);
         }
         let Some(WorldSource::Generated(ws)) = self.source.as_ref() else { return None };
-        let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
-        let b = self.drawn_water_bodies()?;
-        let shore = render::shore_field_forced_with(&ws.field, &b.classification, &b.fill_level, &ws.rainfall, self.drawn_lakes_rain_gated(), self.forced_lake_mask(), gw, gh, self.sea_level, self.world);
-        let w = std::sync::Arc::new(DrawnWater::new(std::sync::Arc::from(b.classification), shore, gw, gh, self.sea_level)?);
-        *self.town_water_cache.borrow_mut() = Some((key, w.clone()));
+        let w = build_town_water(&self.water_in(ws))?;
+        *self.town_water_cache.borrow_mut() = Some((self.drawn_water_key(), w.clone()));
         Some(w)
+    }
+
+    /// [`Self::town_water`]'s cache, read and never built: the drawn water for the world as it stands when it is
+    /// already there (Ruling HU, 2026-11-29: the markers' job builds it on its own thread when it is not).
+    pub(crate) fn town_water_cached(&self) -> Option<std::sync::Arc<DrawnWater>> {
+        let key = self.drawn_water_key();
+        self.town_water_cache.borrow().as_ref().filter(|(k, _)| *k == key).map(|(_, w)| w.clone())
+    }
+
+    /// What [`build_town_water`] reads, from the live world: the one place the in-place build takes its inputs from
+    /// (the markers' job takes the same ones, owned, in `bank_site::Cold`).
+    fn water_in<'a>(&'a self, ws: &'a cartalith_engine::WorldState) -> WaterIn<'a> {
+        WaterIn {
+            field: &ws.field,
+            rainfall: &ws.rainfall,
+            flow: &ws.flow_discharge,
+            temperature: &ws.temperature,
+            volcanoes: ws.volcanoes.as_deref().map(|v| v.as_slice()),
+            forced: self.forced_lakes.as_deref(),
+            lake_balance: self.params.lake_balance,
+            gw: self.gw.max(0) as usize,
+            gh: self.gh.max(0) as usize,
+            sea_level: self.sea_level,
+            world: self.world,
+        }
     }
 
     /// **Ruling HS: the setback's hazard fields** for the world as it stands (`cartalith_civ::setback::SetbackFields`:
@@ -103,23 +160,28 @@ impl WorldGen {
     /// `None` with both `urban_coastal_setback` and `urban_floodplain_setback` off (every town is laid out as
     /// before), before a world and for a loaded save.
     pub(crate) fn setback_fields(&self) -> Option<std::sync::Arc<cartalith_civ::setback::SetbackFields>> {
-        let (coast, river) = (self.params.urban_coastal_setback, self.params.urban_floodplain_setback);
-        if !coast && !river {
-            return None;
-        }
-        let key = format!("{};p{};{coast}{river}", self.drawn_water_key(), self.params.peak_m.to_bits());
-        if let Some((k, f)) = self.setback_cache.borrow().as_ref()
-            && *k == key
-        {
-            return Some(f.clone());
+        let key = self.setback_key()?;
+        if let Some(f) = self.setback_cached(&key) {
+            return Some(f);
         }
         let (Some(WorldSource::Generated(ws)), Some(civ)) = (self.source.as_ref(), self.civ.as_ref()) else { return None };
         let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
         let f = std::sync::Arc::new(cartalith_civ::setback::SetbackFields::build(
-            &ws.field, &ws.flow_discharge, &ws.temperature, &ws.rainfall, &civ.water_bodies, gw, gh, self.sea_level, self.world, self.map_width_km, self.params.peak_m, coast, river,
+            &ws.field, &ws.flow_discharge, &ws.temperature, &ws.rainfall, &civ.water_bodies, gw, gh, self.sea_level, self.world, self.map_width_km, self.params.peak_m, self.params.urban_coastal_setback, self.params.urban_floodplain_setback,
         ));
         *self.setback_cache.borrow_mut() = Some((key, f.clone()));
         Some(f)
+    }
+
+    /// [`Self::setback_fields`]' cache key, `None` with both switches off (every town is laid out as before).
+    pub(crate) fn setback_key(&self) -> Option<String> {
+        let (coast, river) = (self.params.urban_coastal_setback, self.params.urban_floodplain_setback);
+        (coast || river).then(|| format!("{};p{};{coast}{river}", self.drawn_water_key(), self.params.peak_m.to_bits()))
+    }
+
+    /// [`Self::setback_fields`]' cache for `key` ([`Self::setback_key`]), read and never built.
+    pub(crate) fn setback_cached(&self, key: &str) -> Option<std::sync::Arc<cartalith_civ::setback::SetbackFields>> {
+        self.setback_cache.borrow().as_ref().filter(|(k, _)| k == key).map(|(_, f)| f.clone())
     }
 
     /// [`Self::town_water`] for the town layout: `None` with the `civ.bank_sites` switch off, so a world made

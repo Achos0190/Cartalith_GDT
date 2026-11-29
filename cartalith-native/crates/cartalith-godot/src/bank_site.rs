@@ -619,7 +619,11 @@ pub fn origin_point(geom: &RiverGeometry, index: &StrokeIndex, dry: &dyn Fn(f64,
 /// `market_key` it is built for, and its thread, which answers the table and its milliseconds.
 pub(crate) struct MarketJob {
     key: u64,
-    handle: std::thread::JoinHandle<(Vec<Option<(f64, f64)>>, f64)>,
+    /// The cache keys the job's [`Warmed`] caches were built for (`WorldGen::drawn_water_key`, `setback_key`), taken
+    /// when it started: what lands is stored under these and nothing else.
+    water_key: String,
+    setback_key: Option<String>,
+    handle: std::thread::JoinHandle<(Vec<Option<(f64, f64)>>, f64, Warmed)>,
 }
 
 /// **The marker's bank points for one density, off the main thread** (zoom regression, owner report 2026-11-23 (b)):
@@ -631,7 +635,9 @@ pub(crate) struct BankJob {
     at: (u32, u64),
     /// The `world_epoch` it was started on.
     epoch: u64,
-    handle: std::thread::JoinHandle<Vec<Option<(f64, f64)>>>,
+    /// `WorldGen::drawn_water_key` at the start: the key the drawn water the job built (if any) is stored under.
+    water_key: String,
+    handle: std::thread::JoinHandle<(Vec<Option<(f64, f64)>>, Option<std::sync::Arc<crate::town_water::DrawnWater>>)>,
 }
 
 /// Everything [`bank_points_in`] reads, owned or shared (`WorldGen::bank_snap` fills it), so the same function runs
@@ -656,6 +662,21 @@ pub(crate) struct BankSnap {
     /// The river zoom law in force where the snapshot was taken (`river_stroke::scale`): it is a process-wide value
     /// read through a thread-local override, so the worker holds the main thread's own to give its exact answer.
     law: (f32, f32),
+    /// Zoom regression, queue item 2a (a), 2026-11-29: set (and `drawn` empty) by a job's snapshot when the drawn water
+    /// was not cached, so the job builds it on its own thread ([`bank_points_job`]) instead of the main thread's
+    /// `town_water` building it in the marker call. `None` for an in-place caller.
+    cold_water: Option<ColdWater>,
+}
+
+/// [`bank_points_in`] for the live map's job: builds the drawn water the snapshot was taken without
+/// ([`BankSnap::cold_water`]) on the calling thread, answers from it, and hands it back for the main thread to store
+/// (`WorldGen::bank_points_poll`). With nothing cold it is [`bank_points_in`] and `None`.
+pub(crate) fn bank_points_job(mut s: BankSnap) -> (Vec<Option<(f64, f64)>>, Option<std::sync::Arc<crate::town_water::DrawnWater>>) {
+    let built = s.cold_water.take().and_then(|c| c.build(&s.field, s.gw, s.gh, s.sea_level));
+    if built.is_some() {
+        s.drawn = built.clone();
+    }
+    (bank_points_in(&s), built)
 }
 
 /// Every settlement's bank point ([`bank_point`]) from a [`BankSnap`]: `None` per settlement that stays on its cell
@@ -709,6 +730,88 @@ pub(crate) struct MarketSnap {
     stretch: HashMap<u64, cartalith_civ::urban_adapter::StretchChoice>,
     /// A frozen town's own market, per settlement (`None`: not frozen).
     frozen: Vec<Option<(f64, f64)>>,
+    /// The caches the snapshot was taken without, for [`Self::warm`] to build on the job's thread (`None`: every
+    /// cache the table reads was there, or the snapshot was taken in place).
+    cold: Option<Cold>,
+}
+
+/// **What the markers' job builds for itself** (Ruling HU, queue item 2a (a), 2026-11-29): the drawn water
+/// (`WorldGen::town_water`, 12 to 14 ms at 384 cells) and the setback's hazard fields (`setback_fields`, 4 to 6 ms)
+/// are caches only the towns read, and a terrain change used to rebuild both in `market_snap` on the main thread.
+/// A snapshot taken for the job carries their inputs here instead (`Arc` clones, the lake mask a copy) and the job
+/// builds them from the same code as the in-place paths ([`crate::town_water::build_town_water`],
+/// `SetbackFields::build`). Must never name the river geometry or the stroke index: those are shared with the map's
+/// own drawing, which builds them first on every terrain change (`build_color_texture`), and read the live object.
+pub(crate) struct Cold {
+    w: ColdWater,
+    /// The drawn water was not cached (and `map_water` / `town_water` of the snapshot are empty until it is built).
+    water: bool,
+    /// The setback's fields were wanted and not cached.
+    setback: bool,
+}
+
+/// **The inputs of the drawn water a snapshot was taken without** ([`crate::town_water::build_town_water`]): the world's
+/// rasters it reads beyond the height field (`Arc` clones) and the forced-lake mask (a copy), shared by the markers' job
+/// ([`Cold`]) and the bank points' job ([`BankSnap::cold_water`]), both of which read the drawn water and used to take it
+/// from the main thread's cache, building it there after a terrain change. The height field, grid and sea level come
+/// from the snapshot that carries it.
+pub(crate) struct ColdWater {
+    rainfall: std::sync::Arc<Vec<f32>>,
+    temperature: std::sync::Arc<Vec<f32>>,
+    flow: std::sync::Arc<Vec<f32>>,
+    volcanoes: Option<std::sync::Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
+    forced: Option<Vec<u8>>,
+    lake_balance: bool,
+    world: bool,
+}
+
+impl ColdWater {
+    /// The drawn water for `field` over `gw` x `gh` at `sea_level`, the in-place build's own body.
+    pub(crate) fn build(&self, field: &[f32], gw: usize, gh: usize, sea_level: f64) -> Option<std::sync::Arc<crate::town_water::DrawnWater>> {
+        crate::town_water::build_town_water(&crate::town_water::WaterIn {
+            field,
+            rainfall: &self.rainfall,
+            flow: &self.flow,
+            temperature: &self.temperature,
+            volcanoes: self.volcanoes.as_deref().map(|v| v.as_slice()),
+            forced: self.forced.as_deref(),
+            lake_balance: self.lake_balance,
+            gw,
+            gh,
+            sea_level,
+            world: self.world,
+        })
+    }
+}
+
+/// The caches [`MarketSnap::warm`] built, for the main thread to store when the job lands
+/// (`WorldGen::market_points_poll`), so the map's other readers find them warm as they would have after the in-place build.
+#[derive(Default)]
+pub(crate) struct Warmed {
+    water: Option<std::sync::Arc<crate::town_water::DrawnWater>>,
+    setback: Option<std::sync::Arc<cartalith_civ::setback::SetbackFields>>,
+}
+
+impl MarketSnap {
+    /// Builds what [`Cold`] lists, into the snapshot, and returns it. Pure: reads only the snapshot, so it runs on the
+    /// job's thread and gives the in-place answer (`warm_builds_what_the_in_place_path_builds`).
+    pub(crate) fn warm(&mut self) -> Warmed {
+        let Some(c) = self.cold.take() else { return Warmed::default() };
+        let mut out = Warmed::default();
+        if c.water {
+            out.water = c.w.build(&self.field, self.gw, self.gh, self.sea_level);
+            self.town_water = out.water.clone();
+            // `WorldGen::town_map_water`: the town's water raster, only with `civ.bank_sites`.
+            self.map_water = if self.params.civ.bank_sites { out.water.clone() } else { None };
+        }
+        if c.setback {
+            let p = &self.params;
+            let f = std::sync::Arc::new(cartalith_civ::setback::SetbackFields::build(&self.field, &self.flow, &c.w.temperature, &c.w.rainfall, &self.water_bodies, self.gw, self.gh, self.sea_level, c.w.world, self.map_width_km, p.peak_m, p.urban_coastal_setback, p.urban_floodplain_setback));
+            self.setback = Some(f.clone());
+            out.setback = Some(f);
+        }
+        out
+    }
 }
 
 /// **The markers' table** (`WorldGen::market_points`'s doc says what each entry is), built from a snapshot so the
@@ -1083,7 +1186,7 @@ impl WorldGen {
         // Ruling HM: each marker on its market's bank (`market_points`). Ruling HU: off the main thread when the shell
         // asked for that (`set_markers_async`); a probe's census reads the exact table.
         let markets = if self.markers_async.get() { self.market_points_marker() } else { self.market_points() };
-        Some(bank_points_in(&self.bank_snap(ppc, gap_px, markets)?))
+        Some(bank_points_in(&self.bank_snap(ppc, gap_px, markets, false)?))
     }
 
     /// Whether [`Self::bank_snap`] can answer at `ppc`: a generated world with settlements, a positive density and a
@@ -1095,17 +1198,26 @@ impl WorldGen {
 
     /// Everything [`bank_points_in`] reads for density `ppc` and gap `gap_px` with the markers' table `markets`;
     /// `None` with no world, a non-positive density or no drawn network.
-    fn bank_snap(&self, ppc: f32, gap_px: f64, markets: Vec<Option<(f64, f64)>>) -> Option<BankSnap> {
+    fn bank_snap(&self, ppc: f32, gap_px: f64, markets: Vec<Option<(f64, f64)>>, defer: bool) -> Option<BankSnap> {
         let (Some(civ), Some(crate::WorldSource::Generated(ws))) = (self.civ.as_ref(), self.source.as_ref()) else { return None };
         if !(ppc > 0.0) {
             return None;
         }
         let (geom, index) = self.bank_index()?;
+        // `defer` (the live map's job): the drawn water is built by the job when it is not cached.
+        let (drawn, cold_water) = if defer {
+            let cached = self.town_water_cached();
+            let cold = cached.is_none().then(|| self.cold_water(ws));
+            (cached, cold)
+        } else {
+            (self.town_water(), None)
+        };
         Some(BankSnap {
             geom,
             index,
             a: self.appearance(),
-            drawn: self.town_water(),
+            drawn,
+            cold_water,
             field: ws.field.clone(),
             water_bodies: civ.water_bodies.clone(),
             gw: self.gw.max(0) as usize,
@@ -1171,15 +1283,15 @@ impl WorldGen {
         // The last table, for this world and roster only: another world's markers are never shown on this one.
         let last = self.bank_last.borrow().clone().filter(|(e, v)| *e == self.world_epoch && v.len() == n).map(|(_, v)| v);
         let Some(last) = last else {
-            let v = bank_points_in(&self.bank_snap(ppc, gap_px, markets)?);
+            let v = bank_points_in(&self.bank_snap(ppc, gap_px, markets, false)?);
             self.bank_cache.borrow_mut().1.insert(at, v.clone());
             *self.bank_last.borrow_mut() = Some((self.world_epoch, v.clone()));
             return Some(v);
         };
         if self.bank_job.borrow().is_none() {
-            let snap = self.bank_snap(ppc, gap_px, markets)?;
-            let handle = std::thread::spawn(move || bank_points_in(&snap));
-            *self.bank_job.borrow_mut() = Some(BankJob { state, at, epoch: self.world_epoch, handle });
+            let snap = self.bank_snap(ppc, gap_px, markets, true)?;
+            let handle = std::thread::spawn(move || bank_points_job(snap));
+            *self.bank_job.borrow_mut() = Some(BankJob { state, at, epoch: self.world_epoch, water_key: self.drawn_water_key(), handle });
             self.bank_jobs.set(self.bank_jobs.get() + 1);
         }
         Some(last)
@@ -1198,7 +1310,14 @@ impl WorldGen {
             Some(_) => {}
         }
         let Some(job) = self.bank_job.borrow_mut().take() else { return 2 };
-        let Ok(v) = job.handle.join() else { return 2 };
+        let Ok((v, water)) = job.handle.join() else { return 2 };
+        // The drawn water the job built, stored for the map's other readers when the world still has its key.
+        if let Some(d) = water
+            && self.drawn_water_key() == job.water_key
+            && self.town_water_cached().is_none()
+        {
+            *self.town_water_cache.borrow_mut() = Some((job.water_key.clone(), d));
+        }
         let mut c = self.bank_cache.borrow_mut();
         if c.0 != job.state {
             *c = (job.state, HashMap::new());
@@ -1354,7 +1473,8 @@ impl WorldGen {
     /// left running ([`MarketJob`], one at a time: a key that moves while it runs is taken up when it lands, so a
     /// sea-level drag never stacks threads), and the last table is answered meanwhile, so
     /// a marker stays where it was drawn until the new table lands ([`Self::market_points_poll`], which the shell
-    /// calls until it does, and then re-asks). A last table for another roster (a different count) is not answered:
+    /// calls until it does, and then re-asks). The job's snapshot is taken without the drawn water and the setback's fields
+    /// when they are not cached; the job builds them ([`Cold`], 2026-11-29). A last table for another roster (a different count) is not answered:
     /// every marker then stands at its cell's bank point until the job lands. Before Ruling HU a live sea-level move,
     /// a sculpt, an open and a parameter write each rebuilt the table here, on the main thread (about 0.8 s at 236
     /// settlements, Ruling HQ's `marker_cost.txt`). The labels (`settlement_points`) still build it in place: a label
@@ -1390,18 +1510,23 @@ impl WorldGen {
     /// Starts the markers' job for `key` on its own thread from a snapshot of the world ([`MarketSnap`]); a job for
     /// an older key is dropped (its thread finishes and its table is discarded). Nothing with no world.
     fn market_job_start(&self, key: u64) {
-        let Some(snap) = self.market_snap() else {
+        let t_snap = std::time::Instant::now();
+        let Some(mut snap) = self.market_snap_with(true) else {
             // No town context to build (a world without its substrate): the table is answered in place, at once.
             *self.market_job.borrow_mut() = None;
             *self.market_cache.borrow_mut() = Some((key, self.market_frozen_or_cell()));
             return;
         };
+        self.market_snap_ms.set(t_snap.elapsed().as_secs_f64() * 1000.0);
+        let (water_key, setback_key) = (self.drawn_water_key(), self.setback_key());
         let handle = std::thread::spawn(move || {
             let t0 = std::time::Instant::now();
+            // The drawn water and the setback's fields are built here, from the snapshot, not on the main thread.
+            let warmed = snap.warm();
             let table = market_table(&snap);
-            (table, t0.elapsed().as_secs_f64() * 1000.0)
+            (table, t0.elapsed().as_secs_f64() * 1000.0, warmed)
         });
-        *self.market_job.borrow_mut() = Some(MarketJob { key, handle });
+        *self.market_job.borrow_mut() = Some(MarketJob { key, water_key, setback_key, handle });
         self.market_jobs.set(self.market_jobs.get() + 1);
     }
 
@@ -1419,13 +1544,14 @@ impl WorldGen {
             return 0;
         }
         let Some(job) = self.market_job.borrow_mut().take() else { return 2 };
-        let Ok((table, ms)) = job.handle.join() else { return 2 };
+        let Ok((table, ms, warmed)) = job.handle.join() else { return 2 };
         let key = self.market_key();
         // A table already built in place for the world as it stands (the warm-up, a label, an exact caller) stands.
         if self.market_cache.borrow().as_ref().is_some_and(|(k, _)| *k == key) {
             return 2;
         }
         if job.key == key {
+            self.market_warmed_land(&job.water_key, job.setback_key.as_deref(), warmed);
             self.market_landed(job.key, table, ms, false);
             return 1;
         }
@@ -1456,8 +1582,28 @@ impl WorldGen {
     /// bodies: a few megabytes at 2 048 cells); the ore rasters only when a mining town needs them, as
     /// `town_batch` builds them.
     fn market_snap(&self) -> Option<MarketSnap> {
+        self.market_snap_with(false)
+    }
+
+    /// [`Self::market_snap`], and with `defer` the drawn water and the setback's fields **left to the snapshot's own
+    /// thread** when they are not cached (Ruling HU, 2026-11-29; [`Cold`]): the job builds them ([`MarketSnap::warm`]) and
+    /// the main thread stores them when it lands ([`Self::market_warmed_land`]). What they are built from is the
+    /// in-place paths' own code, so the table is the same. The river geometry and its stroke index are still read
+    /// from the live object (built here if the map has not yet: its colour texture builds them on every terrain change).
+    fn market_snap_with(&self, defer: bool) -> Option<MarketSnap> {
         let (Some(civ), Some(crate::WorldSource::Generated(ws))) = (self.civ.as_ref(), self.source.as_ref()) else { return None };
         let frozen = self.market_frozen();
+        let setback_key = self.setback_key();
+        let (town_water, setback, cold) = if defer {
+            let town_water = self.town_water_cached();
+            let setback = setback_key.as_deref().and_then(|k| self.setback_cached(k));
+            let (water, want_setback) = (town_water.is_none(), setback_key.is_some() && setback.is_none());
+            let cold = (water || want_setback).then(|| Cold { w: self.cold_water(ws), water, setback: want_setback });
+            (town_water, setback, cold)
+        } else {
+            (self.town_water(), self.setback_fields(), None)
+        };
+        let map_water = if self.params.civ.bank_sites { town_water.clone() } else { None };
         let wants_ore = civ.settlements.iter().zip(&frozen).any(|(s, f)| f.is_none() && civ.place_extras.get(s.tid).specialisation == "mining");
         Some(MarketSnap {
             field: ws.field.clone(),
@@ -1473,28 +1619,52 @@ impl WorldGen {
             map_width_km: self.map_width_km,
             seed: self.seed,
             params: self.params.clone(),
-            map_water: self.town_map_water(),
-            town_water: self.town_water(),
+            map_water,
+            town_water,
             resources: self.ore_potentials(ws, civ, wants_ore),
             drawn: self.drawn_river_runs(),
-            setback: self.setback_fields(),
+            setback,
             extras: civ.settlements.iter().map(|s| (s.tid, civ.place_extras.get(s.tid))).collect(),
             faith: civ.settlements.iter().map(|s| (s.tid, civ.town_faith(s))).collect(),
             urban_rules: self.urban_rules,
             bank: self.bank_index(),
             stretch: self.stretch_choices.borrow().clone(),
             frozen,
+            cold,
         })
     }
 
+    /// [`ColdWater`] for the world as it stands: what a job needs to build the drawn water itself.
+    fn cold_water(&self, ws: &cartalith_engine::WorldState) -> ColdWater {
+        ColdWater { rainfall: ws.rainfall.clone(), temperature: ws.temperature.clone(), flow: ws.flow_discharge.clone(), volcanoes: ws.volcanoes.clone(), forced: self.forced_lakes.clone(), lake_balance: self.params.lake_balance, world: self.world }
+    }
+
+    /// Stores what the markers' job built ([`Warmed`]) under the keys it was started for, when the slot does not hold
+    /// them already and the world still has them (`key` moved with the world: a stale key stores nothing), so the
+    /// map's other readers find the caches warm.
+    fn market_warmed_land(&self, water_key: &str, setback_key: Option<&str>, w: Warmed) {
+        if let Some(d) = w.water
+            && self.drawn_water_key() == water_key
+            && self.town_water_cached().is_none()
+        {
+            *self.town_water_cache.borrow_mut() = Some((water_key.to_string(), d));
+        }
+        if let (Some(f), Some(k)) = (w.setback, setback_key)
+            && self.setback_key().as_deref() == Some(k)
+            && self.setback_cached(k).is_none()
+        {
+            *self.setback_cache.borrow_mut() = Some((k.to_string(), f));
+        }
+    }
+
     /// **Ruling HQ: where the markers' table was built** (`market_points`, the 0.75 s of Ruling HN's leftover
-    /// (f)): `{main, worker, last_ms, jobs}`, the builds on the main thread and off it (a job's table counts when it
-    /// lands) since this object was made, the last one's milliseconds, and the markers' jobs started (Ruling HU). Diagnostic for a probe (`_towncensus_probe.gd --time`); nothing in the shell
+    /// (f)): `{main, worker, last_ms, jobs, snap_ms}`, the builds on the main thread and off it (a job's table counts when it
+    /// lands) since this object was made, the last one's milliseconds, the markers' jobs started (Ruling HU), and `snap_ms`, the milliseconds the last job's snapshot took on the main thread (2026-11-29). Diagnostic for a probe (`_towncensus_probe.gd --time`); nothing in the shell
     /// reads it.
     #[func]
     fn market_points_stats(&self) -> VarDictionary {
         let (main, off, ms) = self.market_builds.get();
-        vdict! { "main" => main as i64, "worker" => off as i64, "last_ms" => ms, "jobs" => i64::from(self.market_jobs.get()) }
+        vdict! { "main" => main as i64, "worker" => off as i64, "last_ms" => ms, "jobs" => i64::from(self.market_jobs.get()), "snap_ms" => self.market_snap_ms.get() }
     }
 
     /// One hash of everything [`Self::market_points`] reads, listed from what
@@ -2074,6 +2244,167 @@ mod tests {
     use super::*;
     use crate::river_stroke::{DrawnRun, ScaleGuard};
 
+    /// A 96 x 72 world the drawn-water and setback builds are sensitive to: a ramp with sea in the west, a pit that
+    /// pools a lake in the east, a forced lake on dry land and a flow field that stands the lake balance (Ruling ET)
+    /// on its head. Fixture judgement; the controls in [`warm_builds_what_the_in_place_path_builds`] hold it to that.
+    fn warm_world() -> (MarketSnap, crate::town_water::WaterIn<'static>, Vec<u8>) {
+        let (gw, gh) = (96usize, 72usize);
+        let sea = 0.42f64;
+        let field: Vec<f32> = (0..gw * gh)
+            .map(|k| {
+                let (x, y) = ((k % gw) as f64, (k / gw) as f64);
+                let pit = 0.30 * (-((x - 70.0).powi(2) + (y - 36.0).powi(2)) / 60.0).exp();
+                (0.25 + 0.5 * x / gw as f64 + 0.03 * (x * 0.7).sin() * (y * 0.5).cos() - pit) as f32
+            })
+            .collect();
+        let rain = std::sync::Arc::new(vec![0.6f32; gw * gh]);
+        let temp = std::sync::Arc::new(vec![12.0f32; gw * gh]);
+        // No water arrives anywhere: with the balance on every lake is judged dry.
+        let flow = std::sync::Arc::new(vec![0.0f32; gw * gh]);
+        let flow_cold = flow.clone();
+        let mut forced = vec![0u8; gw * gh];
+        for y in 8..14 {
+            for x in 50..58 {
+                forced[y * gw + x] = 1;
+            }
+        }
+        let mut params = cartalith_engine::WorldParams::defaults(gw, gh, 1);
+        params.civ.bank_sites = true;
+        params.urban_coastal_setback = true;
+        // Different, so a swap of the two in the job is seen.
+        params.urban_floodplain_setback = false;
+        params.lake_balance = true;
+        let field = std::sync::Arc::new(field);
+        // Leaked so the borrowed `WaterIn` of the in-place side outlives the helper: a test fixture, a few hundred kB.
+        let (f, r, fl, t, fo): (&'static [f32], &'static [f32], &'static [f32], &'static [f32], &'static [u8]) = (
+            Box::leak(field.to_vec().into_boxed_slice()),
+            Box::leak(rain.to_vec().into_boxed_slice()),
+            Box::leak(flow.to_vec().into_boxed_slice()),
+            Box::leak(temp.to_vec().into_boxed_slice()),
+            Box::leak(forced.clone().into_boxed_slice()),
+        );
+        let in_place = crate::town_water::WaterIn { field: f, rainfall: r, flow: fl, temperature: t, volcanoes: None, forced: Some(fo), lake_balance: true, gw, gh, sea_level: sea, world: false };
+        let water_bodies = vec![0u8; gw * gh];
+        let snap = MarketSnap {
+            field,
+            flow,
+            order: None,
+            recv: None,
+            water_bodies: water_bodies.clone(),
+            settlements: Vec::new(),
+            ways: Vec::new(),
+            gw,
+            gh,
+            sea_level: sea,
+            map_width_km: 800.0,
+            seed: 1,
+            params,
+            map_water: None,
+            town_water: None,
+            resources: None,
+            drawn: Vec::new(),
+            setback: None,
+            extras: HashMap::new(),
+            faith: HashMap::new(),
+            urban_rules: None,
+            bank: None,
+            stretch: HashMap::new(),
+            frozen: Vec::new(),
+            cold: Some(Cold { w: ColdWater { rainfall: rain, temperature: temp, flow: flow_cold, volcanoes: None, forced: Some(forced.clone()), lake_balance: true, world: false }, water: true, setback: true }),
+        };
+        (snap, in_place, water_bodies)
+    }
+
+    /// Protects Ruling HU's queue item 2a (a): the drawn water and the setback's fields the markers' job builds on its
+    /// own thread (`MarketSnap::warm`, from [`Cold`]) are what the in-place paths build
+    /// (`town_water::build_town_water` and `SetbackFields::build` called with the live object's inputs on the calling
+    /// thread), field for field, and the snapshot carries them (`town_water`, `map_water` with `civ.bank_sites`,
+    /// `setback`) so the table reads them. Controls: the forced lake and the lake balance each move the drawn water
+    /// (so a job that dropped either is seen), the setback's fields are not empty, and `cold` is spent. MUTATIONS:
+    /// `forced: None` or `lake_balance: false` in the `warm` call, `c.water`/`c.setback` ignored, a swapped coast and
+    /// river flag, or `map_water` left empty each turn a check red.
+    #[test]
+    fn warm_builds_what_the_in_place_path_builds() {
+        let (mut snap, w_in, water_bodies) = warm_world();
+        let expected_water = crate::town_water::build_town_water(&w_in).expect("the in-place drawn water");
+        let sb = |p: &cartalith_engine::WorldParams| cartalith_civ::setback::SetbackFields::build(&snap.field, &snap.flow, w_in.temperature, w_in.rainfall, &water_bodies, snap.gw, snap.gh, snap.sea_level, false, snap.map_width_km, p.peak_m, p.urban_coastal_setback, p.urban_floodplain_setback);
+        let expected_setback = sb(&snap.params);
+        // The controls: each input the job carries is one the answer depends on.
+        let no_forced = crate::town_water::build_town_water(&crate::town_water::WaterIn { forced: None, ..w_in }).expect("water");
+        let no_balance = crate::town_water::build_town_water(&crate::town_water::WaterIn { lake_balance: false, ..w_in }).expect("water");
+        assert_ne!(*expected_water, *no_forced, "control: the forced lake moves the drawn water");
+        assert_ne!(*expected_water, *no_balance, "control: the lake balance moves the drawn water");
+        assert!(expected_setback.flood.iter().any(|&v| v != 0.0) && expected_setback.coast && !expected_setback.river, "control: the setback's fields are real and the two flags differ");
+        // On the calling thread and on another one, the same.
+        let there = std::thread::spawn(move || {
+            let w = snap.warm();
+            (snap, w)
+        })
+        .join()
+        .expect("the job's thread");
+        let (snap, warmed) = there;
+        let got = warmed.water.expect("the job built the drawn water");
+        assert_eq!(*got, *expected_water, "the job's drawn water is the in-place one");
+        assert_eq!(snap.town_water.as_deref(), Some(&*expected_water), "the snapshot reads it");
+        assert_eq!(snap.map_water.as_deref(), Some(&*expected_water), "the town's water raster too, with civ.bank_sites");
+        let f = warmed.setback.expect("the job built the setback's fields");
+        assert_eq!((f.coast, f.river), (expected_setback.coast, expected_setback.river));
+        assert_eq!(f.flood, expected_setback.flood, "flood field");
+        assert_eq!(f.wetland, expected_setback.wetland, "wetland mask");
+        assert_eq!(f.landform, expected_setback.landform, "landform classes");
+        assert_eq!(f.metres_per_unit, expected_setback.metres_per_unit);
+        assert!(snap.setback.is_some() && snap.cold.is_none(), "the snapshot holds the fields and nothing is left cold");
+    }
+
+    /// Protects queue item 2a (a) for the bank points: the live map's job builds the drawn water its snapshot was taken
+    /// without ([`BankSnap::cold_water`], [`bank_points_job`]) on its own thread, the table it answers is the in-place
+    /// one (a snapshot with the water already built), and the water it hands back is the in-place water. A 20 x 20 land
+    /// with one row of deep pit on the south bank's sampling line: the cell under the south point is land, and the map's
+    /// smooth water test (`DrawnWater::class_at`, half a cell north) is sea, so only a snapshot that holds the drawn water
+    /// refuses the south bank. Controls: the table without the water differs. MUTATIONS: `s.drawn = built.clone()` removed
+    /// (the job answers without its water), or `cold_water` never read, turn the equality red.
+    #[test]
+    fn the_bank_job_builds_the_drawn_water_it_answers_from() {
+        let _law = ScaleGuard::hold(Some((1.0, 1.0)));
+        let (gw, gh) = (20usize, 20usize);
+        let mut field = vec![1.0f32; gw * gh];
+        for x in 6..=11 {
+            field[10 * gw + x] = -2.0;
+        }
+        let sea = 0.5;
+        let w_in = crate::town_water::WaterIn { field: &field, rainfall: &vec![0.6; gw * gh], flow: &vec![0.0; gw * gh], temperature: &vec![12.0; gw * gh], volcanoes: None, forced: None, lake_balance: false, gw, gh, sea_level: sea, world: false };
+        let expected_water = crate::town_water::build_town_water(&w_in).expect("the in-place drawn water");
+        let mut r = run(&[(2.5, 10.5), (8.5, 10.5), (14.5, 10.5)], 0.4);
+        r.ranks = vec![1.0; 3];
+        let geom = std::sync::Arc::new(RiverGeometry { runs: vec![r] });
+        let snap = |drawn: Option<std::sync::Arc<crate::town_water::DrawnWater>>, cold: bool| BankSnap {
+            index: std::sync::Arc::new(StrokeIndex::new(&geom)),
+            geom: geom.clone(),
+            a: TerrainAppearance::default(),
+            drawn,
+            field: std::sync::Arc::new(field.clone()),
+            water_bodies: vec![0; gw * gh],
+            gw,
+            gh,
+            sea_level: sea,
+            centres: vec![(8.5, 10.6)],
+            markets: vec![None],
+            ppc: 1.0,
+            gap_px: 0.0,
+            law: (1.0, 1.0),
+            cold_water: cold.then(|| ColdWater { rainfall: std::sync::Arc::new(vec![0.6; gw * gh]), temperature: std::sync::Arc::new(vec![12.0; gw * gh]), flow: std::sync::Arc::new(vec![0.0; gw * gh]), volcanoes: None, forced: None, lake_balance: false, world: false }),
+        };
+        let in_place = bank_points_in(&snap(Some(expected_water.clone()), false));
+        let without = bank_points_in(&snap(None, false));
+        assert_ne!(in_place, without, "control: the drawn water moves this marker ({in_place:?} against {without:?})");
+        let s = snap(None, true);
+        let (table, built) = std::thread::spawn(move || bank_points_job(s)).join().expect("the job's thread");
+        assert_eq!(table, in_place, "the job's table is the in-place one");
+        assert_eq!(built.as_deref(), Some(&*expected_water), "the water the job hands back is the in-place water");
+        let (plain, none) = bank_points_job(snap(Some(expected_water.clone()), false));
+        assert!(none.is_none() && plain == in_place, "a snapshot with nothing cold is bank_points_in and builds nothing");
+    }
+
     /// A drawn run through `pts`, `width` cells wide all along, unranked (so
     /// drawn at every zoom: `DrawnRun::ranks` empty), one piece.
     fn run(pts: &[(f32, f32)], width: f32) -> DrawnRun {
@@ -2267,6 +2598,7 @@ mod tests {
             ppc: 1.0,
             gap_px: 0.0,
             law: (1.0, 1.0),
+            cold_water: None,
         };
         let here = {
             let _other = ScaleGuard::hold(Some((1.0, 0.044)));

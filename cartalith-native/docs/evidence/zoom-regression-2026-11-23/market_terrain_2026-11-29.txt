@@ -1,0 +1,156 @@
+Queue item 2a (a), 2026-11-29: the markers' job builds the drawn water and the setback's fields (and the bank-points job its own copy of the drawn water) on its own thread.
+
+Machine: Windows 11, desktop 1600x900 window, release DLLs (fat LTO). BEFORE = origin/main a2639bc8; AFTER = this change. Runs alternate before/after; each run's load (cargo/rustc
+processes counted with tasklist at its start and end; other lanes build and run Godot on this machine, so a run with many is noisy and says so) is printed with it.
+Harness: tools/marker_async_drive.gd through the real shell (fennara_drive.drive_shell), seed 483920, 800 km. HU_MAPFIRST=1 runs the map's own rebuild (EngineBridge.color_texture(), which
+world_workspace._apply_sea_level_live calls on release) before the marker call: the order the app runs in. HU_MAPFIRST=0 makes the marker call the first reader after the change (the drive's old order).
+'marker call' = the shell's EngineBridge.settlement_bank_offsets(ppc, -1, false) right after the change: milliseconds on the main thread. 'job snapshot' = market_points_stats().snap_ms.
+
+== 2048 x 1311, map first (HU_MAPFIRST=1): the owner's usual size
+  big_m1_r1_after      sea 0.50->0.51: marker call     9.2 ms (map's colour texture  1486.6 ms, job snapshot   2.0 ms) | sculpt: marker call     8.5 ms | sea drag slowest marker call     8.0 ms | cargo/rustc processes at start/end: not recorded
+  big_m1_r1_before     sea 0.50->0.51: marker call   383.9 ms (map's colour texture  1573.0 ms, job snapshot  -1.0 ms) | sculpt: marker call   361.3 ms | sea drag slowest marker call   662.0 ms | cargo/rustc processes at start/end: 2/6
+  big_m1_r2_after      sea 0.50->0.51: marker call     9.6 ms (map's colour texture  1481.0 ms, job snapshot   2.1 ms) | sculpt: marker call     8.8 ms | sea drag slowest marker call     7.8 ms | cargo/rustc processes at start/end: 0/18
+  big_m1_r2_before     sea 0.50->0.51: marker call   369.4 ms (map's colour texture  1478.6 ms, job snapshot  -1.0 ms) | sculpt: marker call   364.1 ms | sea drag slowest marker call   369.9 ms | cargo/rustc processes at start/end: 0/0
+  big_m1_r3_after      sea 0.50->0.51: marker call     9.3 ms (map's colour texture  1516.7 ms, job snapshot   1.8 ms) | sculpt: marker call     8.7 ms | sea drag slowest marker call    11.5 ms | cargo/rustc processes at start/end: 3/2
+  big_m1_r3_before     sea 0.50->0.51: marker call   594.2 ms (map's colour texture  2375.1 ms, job snapshot  -1.0 ms) | sculpt: marker call   603.1 ms | sea drag slowest marker call   471.6 ms | cargo/rustc processes at start/end: 18/3
+
+== 384 x 288, map first: a small world
+  small_m1_r1_after    sea 0.50->0.51: marker call     1.8 ms (map's colour texture   103.3 ms, job snapshot   0.3 ms) | sculpt: marker call     1.5 ms | sea drag slowest marker call     1.5 ms | cargo/rustc processes at start/end: 0/0
+  small_m1_r1_before   sea 0.50->0.51: marker call    14.4 ms (map's colour texture    97.6 ms, job snapshot  -1.0 ms) | sculpt: marker call    13.0 ms | sea drag slowest marker call    13.7 ms | cargo/rustc processes at start/end: 0/0
+  small_m1_r2_after    sea 0.50->0.51: marker call     1.8 ms (map's colour texture   101.0 ms, job snapshot   0.2 ms) | sculpt: marker call     1.5 ms | sea drag slowest marker call     2.0 ms | cargo/rustc processes at start/end: 6/3
+  small_m1_r2_before   sea 0.50->0.51: marker call    13.8 ms (map's colour texture    99.3 ms, job snapshot  -1.0 ms) | sculpt: marker call    13.6 ms | sea drag slowest marker call    15.1 ms | cargo/rustc processes at start/end: 0/6
+
+== 384 x 288, marker call first (HU_MAPFIRST=0): the old order: the marker call also pays the river geometry the map builds
+  small_m0_r1_after    sea 0.50->0.51: marker call    27.3 ms (map's colour texture     0.0 ms, job snapshot   0.2 ms) | sculpt: marker call    36.8 ms | sea drag slowest marker call    25.2 ms | cargo/rustc processes at start/end: 2/0
+  small_m0_r1_before   sea 0.50->0.51: marker call    52.8 ms (map's colour texture     0.0 ms, job snapshot  -1.0 ms) | sculpt: marker call    49.5 ms | sea drag slowest marker call    52.5 ms | cargo/rustc processes at start/end: 2/2
+  small_m0_r2_after    sea 0.50->0.51: marker call    26.6 ms (map's colour texture     0.0 ms, job snapshot   0.2 ms) | sculpt: marker call    36.4 ms | sea drag slowest marker call    30.5 ms | cargo/rustc processes at start/end: 0/0
+  small_m0_r2_before   sea 0.50->0.51: marker call    38.7 ms (map's colour texture     0.0 ms, job snapshot  -1.0 ms) | sculpt: marker call    49.5 ms | sea drag slowest marker call    40.2 ms | cargo/rustc processes at start/end: 0/0
+  small_m0_r3_after    sea 0.50->0.51: marker call    27.2 ms (map's colour texture     0.0 ms, job snapshot   0.2 ms) | sculpt: marker call    36.5 ms | sea drag slowest marker call    29.9 ms | cargo/rustc processes at start/end: 0/0
+  small_m0_r3_before   sea 0.50->0.51: marker call    38.3 ms (map's colour texture     0.0 ms, job snapshot  -1.0 ms) | sculpt: marker call    48.4 ms | sea drag slowest marker call    36.7 ms | cargo/rustc processes at start/end: 0/0
+
+Notes: big_m1_r1_before is from the first alternation of this lane (same harness, drive's DRAG bound then the old one). An intermediate AFTER that only deferred the markers' snapshot (the bank
+points' snapshot still built the drawn water in place) measured 464.9 / 481.5 / 602.5 ms at 2048: no gain, which is how the bank job's copy was found.
+The map's own colour texture (1.5 s at 2048, 0.1 s at 384) is the map's rebuild, unchanged; the river geometry (30-54 ms at 384 in the old order) is the map's own cache and is built there first.
+The drive's OPEN case fails two checks before and after (a markers' table built on the main thread): not this mechanism (OUTSTANDING_WORK.md 2a).
+The drive's 'one job at a time' bound counts the drag's length against a job's (a step with the map first takes longer than a job at 2048).
+
+== Real input, three forms: tools/market_terrain_drive.gd, final script, this change's DLL (384 x 288, seed 483920). Slider: mouse (desktop) or touch (tablet, phone) press, drag, release on the Sea level row's HSlider;
+   Sculpt: the Sculpt category, a feature chip, a drag on the map, 'Commit to map' clicked. Frames: terrain4_shots/<form>_sea.png and <form>_sculpt.png in this lane's scratch (opened and read).
+--- desktop
+RUN terrain desktop started 19:01:36 cargo_rustc=0
+completed 
+form desktop canvas (1600.0, 900.0) touch=false
+ok    the switch is on, the world has settlements and markers stand off their cells (the control)  -- 234 settlements, 155 off their cell
+   Sea level slider off screen (rect [P: (240.0, 1389.0), S: (78.0, 14.0)]); 1 visible Button(s) read 'Planet'
+ok    the World data Sea level slider exists
+SEA: real drag of the slider handle 452 -> 454 px at y 213 (value 0.500 -> 0.530)
+ok    SEA: the level moved (the slider's value reached the engine)  -- 0.500 -> 0.530
+SEA LEVEL drag: longest frame while settling 17.6 ms; the job's snapshot on the main thread 0.2 ms; job tables 1 -> 2; main-thread builds 0 -> 0
+ok    SEA LEVEL drag: the terrain moved (the control: the river network key changed)
+ok    SEA LEVEL drag: a table landed from the job  -- { "main": 0, "worker": 2, "last_ms": 662.016, "jobs": 1, "snap_ms": 0.1878 }
+ok    SEA LEVEL drag: no table was built on the main thread  -- { "main": 0, "worker": 2, "last_ms": 662.016, "jobs": 1, "snap_ms": 0.1878 }
+ok    SEA LEVEL drag: the settled markers are the exact ones  -- 0 of 234 elsewhere, 26 off their cell
+ok    SEA LEVEL drag: the rivers are drawn (the overlay holds a network)  -- 451 runs
+ok    SCULPT: the World dock offers the Sculpt category
+ok    SCULPT: the category shows its feature chips
+ok    SCULPT: the Sculpt tool is armed  -- sculpt
+ok    SCULPT: the drag put a stamp on the draft  -- 1
+ok    SCULPT: Commit to map is on screen and enabled
+ok    SCULPT: the draft was committed  -- 0
+SCULPT commit: longest frame while settling 8.2 ms; the job's snapshot on the main thread 0.2 ms; job tables 2 -> 3; main-thread builds 0 -> 0
+ok    SCULPT commit: the terrain moved (the control: the river network key changed)
+ok    SCULPT commit: a table landed from the job  -- { "main": 0, "worker": 3, "last_ms": 655.6141, "jobs": 2, "snap_ms": 0.2013 }
+ok    SCULPT commit: no table was built on the main thread  -- { "main": 0, "worker": 3, "last_ms": 655.6141, "jobs": 2, "snap_ms": 0.2013 }
+ok    SCULPT commit: the settled markers are the exact ones  -- 0 of 234 elsewhere, 21 off their cell
+ok    SCULPT commit: the rivers are drawn (the overlay holds a network)  -- 430 runs
+RESULT PASS
+exit 0 finished 19:06:15
+--- tablet
+RUN terrain tablet started 19:06:15 cargo_rustc=3
+completed 
+form tablet canvas (1684.0, 1000.0) touch=true
+ok    the switch is on, the world has settlements and markers stand off their cells (the control)  -- 234 settlements, 156 off their cell
+   Sea level slider off screen (rect [P: (312.0, 2614.0), S: (0.0, 14.0)]); 1 visible Button(s) read 'Planet'
+ok    the World data Sea level slider exists
+SEA: real drag of the slider handle 466 -> 476 px at y 282 (value 0.500 -> 0.540)
+ok    SEA: the level moved (the slider's value reached the engine)  -- 0.500 -> 0.540
+SEA LEVEL drag: longest frame while settling 16.8 ms; the job's snapshot on the main thread 0.2 ms; job tables 1 -> 2; main-thread builds 0 -> 0
+ok    SEA LEVEL drag: the terrain moved (the control: the river network key changed)
+ok    SEA LEVEL drag: a table landed from the job  -- { "main": 0, "worker": 2, "last_ms": 666.3156, "jobs": 1, "snap_ms": 0.1906 }
+ok    SEA LEVEL drag: no table was built on the main thread  -- { "main": 0, "worker": 2, "last_ms": 666.3156, "jobs": 1, "snap_ms": 0.1906 }
+ok    SEA LEVEL drag: the settled markers are the exact ones  -- 0 of 234 elsewhere, 11 off their cell
+ok    SEA LEVEL drag: the rivers are drawn (the overlay holds a network)  -- 451 runs
+ok    SCULPT: the World dock offers the Sculpt category
+ok    SCULPT: the category shows its feature chips
+ok    SCULPT: the Sculpt tool is armed  -- sculpt
+ok    SCULPT: the drag put a stamp on the draft  -- 1
+ok    SCULPT: Commit to map is on screen and enabled
+ok    SCULPT: the draft was committed  -- 0
+SCULPT commit: longest frame while settling 7.7 ms; the job's snapshot on the main thread 0.2 ms; job tables 2 -> 3; main-thread builds 0 -> 0
+ok    SCULPT commit: the terrain moved (the control: the river network key changed)
+ok    SCULPT commit: a table landed from the job  -- { "main": 0, "worker": 3, "last_ms": 670.774, "jobs": 2, "snap_ms": 0.2067 }
+ok    SCULPT commit: no table was built on the main thread  -- { "main": 0, "worker": 3, "last_ms": 670.774, "jobs": 2, "snap_ms": 0.2067 }
+ok    SCULPT commit: the settled markers are the exact ones  -- 0 of 234 elsewhere, 10 off their cell
+ok    SCULPT commit: the rivers are drawn (the overlay holds a network)  -- 428 runs
+RESULT PASS
+exit 0 finished 19:06:38
+--- phone
+RUN terrain phone started 19:06:38 cargo_rustc=3
+completed 
+form phone canvas (450.0, 975.0) touch=true
+ok    the switch is on, the world has settlements and markers stand off their cells (the control)  -- 234 settlements, 173 off their cell
+   Sea level slider off screen (rect [P: (0.0, 2023.0), S: (66.0, 48.0)]); 1 visible Button(s) read 'Planet'
+ok    the World data Sea level slider exists
+SEA: real drag of the slider handle 289 -> 291 px at y 687 (value 0.500 -> 0.540)
+ok    SEA: the level moved (the slider's value reached the engine)  -- 0.500 -> 0.540
+SEA LEVEL drag: longest frame while settling 17.7 ms; the job's snapshot on the main thread 0.1 ms; job tables 1 -> 2; main-thread builds 0 -> 0
+ok    SEA LEVEL drag: the terrain moved (the control: the river network key changed)
+ok    SEA LEVEL drag: a table landed from the job  -- { "main": 0, "worker": 2, "last_ms": 752.7759, "jobs": 1, "snap_ms": 0.1398 }
+ok    SEA LEVEL drag: no table was built on the main thread  -- { "main": 0, "worker": 2, "last_ms": 752.7759, "jobs": 1, "snap_ms": 0.1398 }
+ok    SEA LEVEL drag: the settled markers are the exact ones  -- 0 of 234 elsewhere, 10 off their cell
+ok    SEA LEVEL drag: the rivers are drawn (the overlay holds a network)  -- 451 runs
+ok    SCULPT: the World dock offers the Sculpt category
+ok    SCULPT: the category shows its feature chips
+ok    SCULPT: the Sculpt tool is armed  -- sculpt
+ok    SCULPT: the drag put a stamp on the draft  -- 1
+ok    SCULPT: Commit to map is on screen and enabled
+ok    SCULPT: the draft was committed  -- 0
+SCULPT commit: longest frame while settling 8.0 ms; the job's snapshot on the main thread 0.1 ms; job tables 2 -> 3; main-thread builds 0 -> 0
+ok    SCULPT commit: the terrain moved (the control: the river network key changed)
+ok    SCULPT commit: a table landed from the job  -- { "main": 0, "worker": 3, "last_ms": 747.5247, "jobs": 2, "snap_ms": 0.1178 }
+ok    SCULPT commit: no table was built on the main thread  -- { "main": 0, "worker": 3, "last_ms": 747.5247, "jobs": 2, "snap_ms": 0.1178 }
+ok    SCULPT commit: the settled markers are the exact ones  -- 0 of 234 elsewhere, 11 off their cell
+ok    SCULPT commit: the rivers are drawn (the overlay holds a network)  -- 428 runs
+RESULT PASS
+exit 0 finished 19:07:04
+
+== Mutant of that drive (tools/market_terrain_mutant.py): EngineBridge._market_poll ends its wait at once, so no job lands. Desktop:
+completed
+form desktop canvas (1600.0, 900.0) touch=false
+ok    the switch is on, the world has settlements and markers stand off their cells (the control)  -- 234 settlements, 155 off their cell
+   Sea level slider off screen (rect [P: (240.0, 1389.0), S: (78.0, 14.0)]); 1 visible Button(s) read 'Planet'
+ok    the World data Sea level slider exists
+SEA: real drag of the slider handle 452 -> 454 px at y 213 (value 0.500 -> 0.530)
+ok    SEA: the level moved (the slider's value reached the engine)  -- 0.500 -> 0.530
+SEA LEVEL drag: longest frame while settling 7.5 ms; the job's snapshot on the main thread 0.1 ms; job tables 1 -> 1; main-thread builds 0 -> 0
+ok    SEA LEVEL drag: the terrain moved (the control: the river network key changed)
+FAIL  SEA LEVEL drag: a table landed from the job  -- { "main": 0, "worker": 1, "last_ms": 832.3917, "jobs": 1, "snap_ms": 0.1356 }
+ok    SEA LEVEL drag: no table was built on the main thread  -- { "main": 0, "worker": 1, "last_ms": 832.3917, "jobs": 1, "snap_ms": 0.1356 }
+FAIL  SEA LEVEL drag: the settled markers are the exact ones  -- 138 of 234 elsewhere, 26 off their cell
+ok    SEA LEVEL drag: the rivers are drawn (the overlay holds a network)  -- 451 runs
+ok    SCULPT: the World dock offers the Sculpt category
+ok    SCULPT: the category shows its feature chips
+ok    SCULPT: the Sculpt tool is armed  -- sculpt
+ok    SCULPT: the drag put a stamp on the draft  -- 1
+ok    SCULPT: Commit to map is on screen and enabled
+ok    SCULPT: the draft was committed  -- 0
+SCULPT commit: longest frame while settling 8.4 ms; the job's snapshot on the main thread 0.2 ms; job tables 1 -> 1; main-thread builds 1 -> 1
+ok    SCULPT commit: the terrain moved (the control: the river network key changed)
+FAIL  SCULPT commit: a table landed from the job  -- { "main": 1, "worker": 1, "last_ms": 650.1797, "jobs": 2, "snap_ms": 0.2344 }
+ok    SCULPT commit: no table was built on the main thread  -- { "main": 1, "worker": 1, "last_ms": 650.1797, "jobs": 2, "snap_ms": 0.2344 }
+FAIL  SCULPT commit: the settled markers are the exact ones  -- 12 of 234 elsewhere, 21 off their cell
+ok    SCULPT commit: the rivers are drawn (the overlay holds a network)  -- 430 runs
+RESULT FAIL (4)
+FAIL 4 checks
+KILLED
+exit 0

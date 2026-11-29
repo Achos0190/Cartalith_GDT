@@ -513,7 +513,30 @@ offsets until it lands; one body, `bank_points_in`, serves it and the exact path
 (`tools/bank_async_drive.gd`, desktop, tablet and phone: 0 of 18 settled steps off; its mutant goes red;
 `the_bank_points_job_answers_from_its_snapshots_law_on_any_thread`). `BANK_ZOOM_STEPS` is unchanged. The call per notch
 is under 1 ms; `_zoomcost_probe` frames over 16.7 ms: median 61 before, 33 after (`docs/evidence/zoom-regression-2026-11-23/bank_async_2026-11-29.txt`).
-What the marker call still costs after a terrain change is broken down there and in `OUTSTANDING_WORK.md` queue item 2a.
+What the marker call still cost after a terrain change is the next entry.
+
+### Zoom regression: the terrain-change marker call (2026-11-29)
+
+After a sea-level move or a sculpt the live map's marker call rebuilt, on the main thread, two caches only the towns read:
+the drawn water (`town_water`, the flood and the shore field) and the setback's hazard fields (`setback_fields`): in the
+markers' job snapshot (`WorldGen::market_snap`) and again in the bank points' snapshot (`bank_snap`). Now a job's snapshot
+is taken without them (`bank_site::Cold`, `ColdWater`), the job builds them from the in-place paths' own code
+(`town_water::build_town_water`, `SetbackFields::build`; `MarketSnap::warm`, `bank_points_job`) and the main thread stores
+what it built when the job lands (`market_warmed_land`, `bank_points_poll`), so the map's other readers find them warm. A
+landed table is the in-place one: `warm_builds_what_the_in_place_path_builds` (the forced lake, the lake balance, the two
+setback flags and the sea level each carried across, 7 mutants killed) and `the_bank_job_builds_the_drawn_water_it_answers_from`
+(a marker the water moves; 4 mutants killed). Measured through the real shell (`tools/marker_async_drive.gd`, `HU_MAPFIRST=1`,
+the app's order: the map's colour texture first), 2 048 x 1 311 cells, three alternating runs: the marker call after a sea-level
+step 369, 384, 594 ms before and 9.2, 9.6, 9.3 ms after, after a sculpt 361, 364, 603 and 8.5, 8.8, 8.7, the slowest call in a
+ten-step drag 662, 370, 472 and 8.0, 7.8, 11.5 (cargo/rustc processes 0 to 18 beside the runs; the loaded ones are the high
+befores); at 384 cells 13 to 14 ms before and 1.5 to 1.8 after. In the old order (marker call first, no map rebuild) the call
+still pays the river geometry the map would build: 38 to 53 before and 27 to 37 after. `tools/market_terrain_drive.gd` makes both
+terrain changes by real input on desktop (mouse), tablet and phone (touch): the Sea level slider pressed, dragged and released,
+and a sculpt stroke drawn and committed by its button; after each, no table on the main thread, the settled markers are the exact
+ones and the rivers are drawn (PASS on all three; frames opened). Its mutant (`tools/market_terrain_mutant.py`, `_market_poll`
+never landing a job) fails four checks. Not moved, and why: the river geometry and the stroke index (the map's own cache, built
+first by its colour texture), and the drive's OPEN case (`get_roads` -> `route_drawn`, an exact table by design). Evidence:
+`docs/evidence/zoom-regression-2026-11-23/market_terrain_2026-11-29.txt`.
 
 ### Documentation restructure, Ruling IG (2026-11-29)
 
