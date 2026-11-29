@@ -1,5 +1,7 @@
 # 3D viewport — scope (a vertex mesh over the existing raster)
 
+> **Lean since 2026-11-29 (Ruling IG).** The device-sharing evidence, the scope's own measurements and the 3D-0 tables were cut; the original is frozen as `archive/3D_VIEWPORT_SCOPE_2026-11-29.md`. The design (3), the gate (4), milestones 3D-0 to 3D-8 with their acceptance bars (5), risks, owner questions and the 3D-0 findings and go/no-go (8.3, 8.6) are kept. **Open:** 3D-4 to 3D-8, and the gate on a slow device (3D-0(c), 3D-7) (`OUTSTANDING_WORK.md`).
+
 **What this is.** The scope for a navigable 3D view of the map. It defines
 milestones 3D-0 to 3D-8 and gives the reasoning for them. It carries **no
 status column**: progress lives only in `cartalith-native/docs/STATUS.md`
@@ -145,97 +147,7 @@ brief asks.**
 
 ### 2.1 Can `cartalith-gpu`'s wgpu compute and Godot's renderer share a device?
 
-**Under the renderer that ships (`gl_compatibility`): no. They are separate
-devices, and data crosses through the CPU.**
-
-- **Godot exposes no GPU device here.** Measured today under
-  `gl_compatibility`/`opengl3` on the dev desktop:
-  `RenderingServer.get_rendering_device()` returned `null`, and so did
-  `create_local_rendering_device()`. The Godot class reference agrees:
-  *"RenderingDevice is not available when running in headless mode or when
-  using the Compatibility rendering method."* With no `RenderingDevice` there
-  is no Vulkan handle to hand to wgpu, and no way to import a wgpu buffer or
-  image.
-- **wgpu cannot join Godot's GL context either.** wgpu is deliberately kept
-  off GL. `cartalith-gpu/src/multi.rs`'s `COMPUTE_BACKENDS` is
-  `VULKAN | DX12 | METAL | BROWSER_WEBGPU`, and `compute_instance()` is the
-  only instance construction site. This is the `6b2c4d9` fix for wgpu standing
-  up a second GL context inside Godot's process (the `6a97911` crash). The
-  separation is half of what makes today's arrangement work, not an accident
-  to tidy away (research, Question 2). Searched: `wgpu-hal-30.0.0/src/gles/`
-  for `pub unsafe fn new_external` and `pub unsafe fn from_raw`; neither
-  matched, so the GLES backend offers no adopt-a-context constructor.
-
-**Under Forward+ or Mobile on Vulkan: possible in the API, unsafe in
-practice.**
-
-- **Godot hands out the raw handles.** Measured today, `forward_plus/vulkan`
-  and `mobile/vulkan`:
-  `RenderingDevice.get_driver_resource(DRIVER_RESOURCE_LOGICAL_DEVICE |
-  TOPMOST_OBJECT | COMMAND_QUEUE, RID(), 0)` all returned non-zero, and
-  `QUEUE_FAMILY` returned 0. Under `forward_plus/d3d12` the device and queue
-  handles were non-zero but `TOPMOST_OBJECT` was 0. The 4.7
-  `extension_api.json` names the Vulkan aliases
-  (`DRIVER_RESOURCE_VULKAN_DEVICE`, `_INSTANCE`, `_QUEUE`,
-  `_QUEUE_FAMILY_INDEX`, `_IMAGE`, `_BUFFER`). It also lists
-  `RenderingDevice.texture_create_from_extension` (wrap a native image in an
-  RD texture) and `RenderingServer.texture_create_from_native_handle`.
-- **wgpu 30 can adopt them.** These are in the locked wgpu 30.0.0 source:
-  - `wgpu::Instance::from_hal` (`src/api/instance.rs`);
-  - `Adapter::create_device_from_hal` (`src/api/adapter.rs`);
-  - `wgpu_hal::vulkan::Adapter::device_from_raw` (`src/vulkan/adapter.rs`);
-  - `Device::create_texture_from_hal` and `create_buffer_from_hal`
-    (`src/api/device.rs`).
-
-  So a wgpu device can wrap Godot's `VkDevice`, and Godot can wrap a
-  wgpu-created image.
-- **Why that path is unsafe in practice. Each reason is checked, not assumed:**
-  1. **`device_from_raw`'s safety contract can't be shown to hold.** It
-     requires that *"`enabled_extensions` must be a superset of
-     `required_device_extensions()`"* and that the device was created with
-     wgpu's `physical_device_features()`. Godot created its device with its
-     own extension set, and nothing exposes that set: in 4.7's
-     `extension_api.json` the only `RenderingDevice` method with "extension"
-     in its name is `texture_create_from_extension`. A violated contract here
-     is undefined behaviour, not an error.
-  2. **Sharing a queue needs one lock that both sides honour.** The Vulkan
-     specification lists *"The `queue` parameter in vkQueueSubmit"* among
-     the externally synchronised parameters. The exception is a queue
-     created with `VK_DEVICE_QUEUE_CREATE_INTERNALLY_SYNCHRONIZED_BIT_KHR`,
-     and Godot gives no sign of using it. Godot submits from its render
-     thread. wgpu submits from wherever `Queue::submit`, `write_buffer` or
-     `poll` is called, and that includes the generation thread and the
-     `lod_worker` pool. Every wgpu submit would have to be marshalled onto
-     Godot's render thread (`RenderingServer.call_on_render_thread` exists
-     for this), which reshapes the whole GPU crate.
-  3. **The renderer switch itself fails on this hardware, cause unknown.**
-     Forward+ and Mobile lose the device during a generate
-     (`VK_ERROR_DEVICE_LOST` 3 of 3; `DXGI_ERROR_DEVICE_REMOVED` on d3d12;
-     research §Question 2, and `STATUS.md`'s 2026-09-01 entry). It recurred in
-     probes on 2026-09-07 (`OUTSTANDING_WORK.md`, "The `--generate` leg of the
-     capture probes crashes the GPU"). **It is still unattributed.** The
-     isolation control was never run: one generate under `forward_plus` with
-     `use_gpu=false`, blocked because `engine_bridge.gd::_ready` forces
-     `param_set("use_gpu", true)`. Searched: `git log --grep` for
-     `forward_plus|device lost|isolation control` returns no later
-     measurement. Sharing a device makes two stacks more coupled, not less.
-- **Two separate Vulkan devices with shared memory** is a third option. wgpu
-  can export memory through `VK_KHR_external_memory_win32`/`_fd`, which
-  `wgpu-hal`'s `adapter.rs` enables when available. It still needs Godot on a
-  `RenderingDevice` renderer to import the memory, plus semaphores across two
-  devices, so it inherits reason 3.
-- **Has anyone shipped wgpu on Godot's own `VkDevice`?** No source found.
-
-**What this means for 3D: nothing is lost.** The 3D viewport's inputs are
-height and colour tiles. `lod_worker`'s rayon pool already produces them on
-the CPU (`LodSnapshot::render_tile`, LOD-D6), and the shell already uploads
-them as textures for 2D. A tile is 256² RGBA8, 262 kB (`LodBudget`'s own doc).
-A height tile of the same size in `FORMAT_RF` is the same order. The upload
-already happens every time 2D draws a tile. **The 3D design in §3 needs no
-interop, so the coexistence question does not gate it.** What it does gate is
-the deferred **Full-GPU** path (GPU-driven culling, GPU tile synthesis inside
-Godot; §2.3), which needs a `RenderingDevice` renderer whatever happens with
-wgpu.
+**Under the renderer that ships (`gl_compatibility`): no. They are separate devices, and data crosses through the CPU.** Godot exposes no GPU device there; under Forward+ or Mobile a shared device is possible in principle but the 3D viewport does not need it, because its heights and colours are already CPU products of the `lod_worker` pool. Cut 2026-11-29 (Ruling IG); the evidence and tables are in `archive/3D_VIEWPORT_SCOPE_2026-11-29.md` under the same heading.
 
 ### 2.2 Why `gl_compatibility`, and does 3D need anything else?
 
@@ -318,42 +230,7 @@ above it makes the minimum tier unverifiable on owned hardware.
 
 ### 2.4 Measurements taken for this scope
 
-**Setup.** One machine (Ryzen 7 9800X3D / RX 7800 XT, Godot 4.7.1,
-`gl_compatibility`, windowed 1600 × 900, vsync off). Each run is unshaded,
-with every vertex in view (worst case) and one 1 024² height texture. Frame
-time is the wall-clock delta between `_process` calls over 300 frames, after
-60 warm-up frames. **Each configuration ran twice in separate processes**,
-and the two figures are given as median (min..max) for each run.
-
-**These are scratch measurements, not this app's**: no world, no colour
-drape, no overlays. They size §4's bars and prove nothing about the shipping
-shell.
-
-| Workload | Triangles | Draw calls | Frame time, run 1 | Frame time, run 2 | Video memory |
-|---|---|---|---|---|---|
-| One 257² mesh | 131 072 | 1 | 0.133 ms (0.042..0.401) | 0.138 (0.047..0.333) | 21.9 MB |
-| One 1 025² mesh | 2 097 152 | 1 | 0.599 (0.501..0.843) | 0.603 (0.438..0.842) | 70.7 MB |
-| One 2 049² mesh | 8 388 608 | 1 | 1.964 (1.076..2.856) | 1.967 (0.846..3.139) | 226.7 MB |
-| 256 patches of 65², one `MeshInstance3D` each | 2 097 152 | 256 | 0.973 (0.371..1.917) | 0.971 (0.678..1.278) | 18.8 MB |
-| 1 024 patches, separate | 8 388 608 | 1 024 | 2.750 (2.088..3.549) | 2.743 (2.160..3.418) | 18.8 MB |
-| 4 096 patches, separate | 33 554 432 | 4 096 | 9.995 (7.482..12.187) | 9.974 (7.616..12.403) | 18.8 MB |
-| 256 patches, one `MultiMesh` | 2 097 152 | 1 | 0.921 (0.070..2.251) | 0.913 (0.716..1.131) | 18.8 MB |
-| 1 024 patches, one `MultiMesh` | 8 388 608 | 1 | 1.909 (1.692..2.795) | 1.866 (1.702..2.042) | 18.9 MB |
-| 4 096 patches, one `MultiMesh` | 33 554 432 | 1 | 5.962 (4.555..7.088) | 5.967 (5.698..6.309) | 19.0 MB |
-
-**What the table supports:**
-
-- **Desktop has an order of magnitude of headroom.** §3.12's Standard
-  workload is about 2 M triangles, and it ran in about 1 ms here.
-- **At 1 024 patches and above, `MultiMesh` beats one node per patch.** It
-  measured 1.9 ms against 2.7 ms at 1 024 patches, and 6.0 ms against 10.0 ms
-  at 4 096, so the per-node cost under Compatibility is real.
-- **A reused patch keeps memory flat; a whole-world mesh does not.**
-
-**What it does not support:** any statement about the Adreno 630. That is
-3D-0(c).
-
----
+One dev machine (Ryzen 7 9800X3D / RX 7800 XT, Godot 4.7.1, `gl_compatibility`, windowed 1600 x 900, vsync off), each run unshaded with every vertex in view and one 1 024 squared height texture, frame time as the wall-clock delta over 300 frames: the numbers that sized the tiers of section 4. Cut 2026-11-29 (Ruling IG); the evidence and tables are in `archive/3D_VIEWPORT_SCOPE_2026-11-29.md` under the same heading.
 
 ## 3. Design
 
@@ -1298,51 +1175,11 @@ unless stated.
 
 ### 8.1 (b) Desktop prototype: the numbers
 
-Frame time is the median (min..max) of 300 frames, and p95. There were three
-separate processes per world, and the spread across them is given.
-
-| Workload | Triangles | Draws | Median, 3 runs | p95, 3 runs | GPU texture memory |
-|---|---|---|---|---|---|
-| ×4 view, `z0` = 5 (2048) | 2.13 M | 2 | 0.782–0.785 ms | 0.855–0.859 ms | 137.6 MB |
-| ×16 view, `z0` = 7 (2048) | 2.36 M | 2 | 0.980–1.061 ms | 1.057–1.116 ms | 150.9 MB |
-| ×64 view, `z0` = 9 (2048) | 4.19 M | 2 | 1.525–1.575 ms | 1.582–1.666 ms | 250.7 MB (512 layers with the backdrop) |
-| **Standard (desktop), 512 × 65², one `MultiMesh`** (2048) | 4.19 M | 1 | 1.315–1.333 ms | **1.390–1.404 ms** | 249.6 MB |
-| Standard, the same (512 × 384) | 4.19 M | 1 | 1.303–1.327 ms | 1.370–1.402 ms | 292.4 MB |
-
-- **Tile build** (colour and heights together, one tile, main thread,
-  release): median 7.13–7.15 ms on 2048, from 1 572–2 244 tiles per run
-  (min 1.67, max 34.91). On 512 × 384 it was 8.33–8.92 ms. A cold view of 256
-  tiles is about 1.8 s of synthesis, so §3.13's streaming and parent
-  fallback are needed. A synchronous fill is not an option.
-- **Memory.** Texture memory per layer pair is about 0.5 MB, which agrees
-  with §3.12's 0.53 MB. Host working set was 594–628 MB on the 2048 world,
-  with the generate included, and the peak was 782–884 MB.
-- **VTF on real data.** Exaggeration 0 against 3.4 moved 191 509–359 943
-  sampled pixels per view, so the vertex-texture fetch works with the
-  shipped tiles.
-- **No holes.** 0 sky pixels in the lower 40 % of every frame. That is a hole
-  indicator, not B2.
+3D-0 desktop prototype on a real world (seed 24601 at 2048 x 1311 and a 512 x 384 world): median (min..max) frame time and p95 over 300 frames, three processes per world, with triangles, draws and GPU texture memory per workload. Raw output in `cartalith-native/docs/evidence/3d0-2026-10-19/`. Cut 2026-11-29 (Ruling IG); the evidence and tables are in `archive/3D_VIEWPORT_SCOPE_2026-11-29.md` under the same heading.
 
 ### 8.2 Detail at every zoom level (the hard requirement)
 
-**At every camera height, the level 2D draws carries more detail than a
-coarser one.** The metric is the mean luminance gradient per screen pixel in
-the near field. At each camera, the drawn level `z0` is compared with the same
-camera drawing tiles three levels coarser:
-
-| World | ×4 | ×16 | ×64 |
-|---|---|---|---|
-| 2048 × 1311 (exaggeration 3.4) | 0.878 vs 0.580 (1.51×) | 3.756 vs 0.714 (5.26×) | 7.545 vs 1.301 (5.80×) |
-| 2048 × 1311 (exaggeration 1.0) | 1.43× | 4.42× | 6.13× |
-| 512 × 384 (exaggeration 3.4) | 6.320 vs 0.471 (13.4×) | 4.383 vs 0.684 (6.41×) | 1.496 vs 0.692 (2.16×) |
-
-- **On 2048, the near-field detail rises at every step from ×4 to ×64.**
-- **On 512 it falls from ×4 to ×64**, although at each height the drawn
-  level still beats the coarse one. In the ×64 frame (capture 06) the
-  near field is steep spires, and the drape is stretched down their faces.
-  This is texture stretch on steep geometry, which is §8.3's finding seen from
-  the drape's side. The three views also frame different ground, so this is
-  not B6. B6 (3D detail ≥ 2D at the same `px_per_cell`) is still 3D-3's bar.
+**At every camera height, the level 2D draws carries more detail than a coarser one** (mean luminance gradient per screen pixel in the near field, the drawn level `z0` against tiles three levels coarser): the hard requirement of "zoom gains detail" holds for the 3D drape. Cut 2026-11-29 (Ruling IG); the evidence and tables are in `archive/3D_VIEWPORT_SCOPE_2026-11-29.md` under the same heading.
 
 ### 8.3 Finding: the tile heights are shading detail, and are too rough as geometry
 
@@ -1374,21 +1211,7 @@ each view drew (2048 world):
 
 ### 8.4 (a) The isolation control
 
-The shell's `_shot.tscn -- --generate` was run (512 × 384, seed 483920) under
-`forward_plus`/Vulkan at 1280 × 800. It ran from a scratch copy whose
-`engine_bridge.gd` boot line was switched by an environment variable:
-
-- `use_gpu = false`: 3 of 3 clean, with no wgpu adapter in the log.
-- `use_gpu = true`: 3 of 3 clean. The wgpu Vulkan adapter came up in each
-  run, and there was no `DEVICE_LOST`.
-
-**The 2026-09-01 device loss (3 of 3 then, on Godot 4.7.1 with the same
-driver, 26.7.1) does not reproduce on 4.7.2.** So the control cannot blame
-wgpu or clear it, because there is no failure left to attribute. Q2's
-renderer question may reopen on evidence, but the cause was never found.
-Two things changed between the runs: Godot 4.7.1 → 4.7.2, and the shell. A
-renderer switch would need its own soak test first. None of 3D-1 to 3D-8
-needs it.
+The isolation control left open on 2026-09-01: one generation of a 512 x 384 world (seed 483920) under `forward_plus`/Vulkan at 1280 x 800 from a scratch copy whose `engine_bridge.gd` boot line was switched by an environment variable, to tell whether wgpu causes the device loss. It does not gate 3D. Cut 2026-11-29 (Ruling IG); the evidence and tables are in `archive/3D_VIEWPORT_SCOPE_2026-11-29.md` under the same heading.
 
 ### 8.5 (c) The 6T
 
