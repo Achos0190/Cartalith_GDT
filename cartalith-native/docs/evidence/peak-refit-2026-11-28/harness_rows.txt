@@ -1,0 +1,96 @@
+test peak_refit_harness::measure_peak_refit ... ENERGY seed 12345 km 800: E 2.560 cm/yr, GQ 4765 m, now 5779 m
+ROW seed 12345 km 800 before: peak 4765 top 5690 mean_elev 1834 | land 63.73% | T<0 16.44% | glacier 3.02% (1818 cells) | rivers 505 river_cells 15330 | lake_cells 920 lakes 8 | settlements 30 | T_mean 8.01 C rain_mean 0.3180
+ROW seed 12345 km 800 after: peak 5779 top 6909 mean_elev 2204 | land 63.73% | T<0 28.17% | glacier 6.24% (3754 cells) | rivers 504 river_cells 15295 | lake_cells 930 lakes 8 | settlements 30 | T_mean 5.61 C rain_mean 0.3156
+ENERGY seed 12345 km 1200: E 2.560 cm/yr, GQ 5039 m, now 6232 m
+ROW seed 12345 km 1200 before: peak 5039 top 7468 mean_elev 1936 | land 63.81% | T<0 19.48% | glacier 4.78% (2884 cells) | rivers 772 river_cells 10078 | lake_cells 949 lakes 5 | settlements 33 | T_mean 7.36 C rain_mean 0.3156
+ROW seed 12345 km 1200 after: peak 6232 top 8312 mean_elev 2369 | land 63.79% | T<0 34.04% | glacier 8.63% (5203 cells) | rivers 796 river_cells 9785 | lake_cells 922 lakes 5 | settlements 31 | T_mean 4.55 C rain_mean 0.3113
+ENERGY seed 12345 km 2400: E 2.560 cm/yr, GQ 5190 m, now 6526 m
+ROW seed 12345 km 2400 before: peak 5190 top 8601 mean_elev 1963 | land 63.74% | T<0 20.70% | glacier 7.16% (4310 cells) | rivers 1643 river_cells 4997 | lake_cells 919 lakes 6 | settlements 33 | T_mean 7.18 C rain_mean 0.3246
+ROW seed 12345 km 2400 after: peak 6526 top 9569 mean_elev 2451 | land 63.73% | T<0 37.81% | glacier 10.98% (6609 cells) | rivers 1612 river_cells 4916 | lake_cells 914 lakes 5 | settlements 31 | T_mean 4.01 C rain_mean 0.3182
+ENERGY seed 12345 km 40075: E 2.768 cm/yr, GQ 5429 m, now 6848 m
+ROW seed 12345 km 40075 before: peak 5429 top 10858 mean_elev 1874 | land 65.11% | T<0 42.48% | glacier 8.53% (4097 cells) | rivers 7415 river_cells 8437 | lake_cells 3678 lakes 11 | settlements 32 | T_mean 0.73 C rain_mean 0.3450
+ROW seed 12345 km 40075 after: peak 6848 top 7154 mean_elev 2341 | land 65.09% | T<0 52.26% | glacier 11.45% (5494 cells) | rivers 7507 river_cells 8574 | lake_cells 3682 lakes 12 | settlements 27 | T_mean -2.31 C rain_mean 0.3529
+ENERGY seed 314159 km 800: E 2.495 cm/yr, GQ 4701 m, now 5696 m
+ROW seed 314159 km 800 before: peak 4701 top 7030 mean_elev 2018 | land 76.41% | T<0 15.50% | glacier 3.37% (2435 cells) | rivers 549 river_cells 16931 | lake_cells 6125 lakes 21 | settlements 31 | T_mean 8.53 C rain_mean 0.3293
+ROW seed 314159 km 800 after: peak 5696 top 8186 mean_elev 2429 | land 76.39% | T<0 24.32% | glacier 5.20% (3750 cells) | rivers 542 river_cells 16739 | lake_cells 6303 lakes 19 | settlements 32 | T_mean 5.86 C rain_mean 0.3310
+ENERGY seed 314159 km 1200: E 2.495 cm/yr, GQ 4968 m, now 6138 m
+ROW seed 314159 km 1200 before: peak 4968 top 8151 mean_elev 2093 | land 75.71% | T<0 17.16% | glacier 4.94% (3536 cells) | rivers 833 river_cells 11521 | lake_cells 6255 lakes 19 | settlements 34 | T_mean 8.04 C rain_mean 0.3314
+ROW seed 314159 km 1200 after: peak 6138 top 10071 mean_elev 2567 | land 75.71% | T<0 27.22% | glacier 7.60% (5439 cells) | rivers 835 river_cells 11465 | lake_cells 6223 lakes 18 | settlements 33 | T_mean 4.96 C rain_mean 0.3307
+ENERGY seed 314159 km 2400: E 2.495 cm/yr, GQ 5115 m, now 6426 m
+ROW seed 314159 km 2400 before: peak 5115 top 7972 mean_elev 2107 | land 75.73% | T<0 17.56% | glacier 5.68% (4066 cells) | rivers 1859 river_cells 5453 | lake_cells 5883 lakes 20 | settlements 32 | T_mean 7.95 C rain_mean 0.3367
+ROW seed 314159 km 2400 after: peak 6426 top 8922 mean_elev 2634 | land 75.72% | T<0 30.35% | glacier 9.43% (6742 cells) | rivers 1874 river_cells 5462 | lake_cells 5909 lakes 15 | settlements 33 | T_mean 4.53 C rain_mean 0.3327
+ENERGY seed 314159 km 40075: E 2.640 cm/yr, GQ 5288 m, now 6666 m
+ROW seed 314159 km 40075 before: peak 5288 top 10576 mean_elev 2316 | land 66.42% | T<0 55.82% | glacier 9.91% (4851 cells) | rivers 7082 river_cells 8371 | lake_cells 5845 lakes 12 | settlements 33 | T_mean -6.07 C rain_mean 0.3079
+ROW seed 314159 km 40075 after: peak 6666 top 13333 mean_elev 2907 | land 66.41% | T<0 64.68% | glacier 12.60% (6168 cells) | rivers 7065 river_cells 8369 | lake_cells 5871 lakes 11 | settlements 29 | T_mean -9.92 C rain_mean 0.3069
+ENERGY seed 404 km 800: E 2.313 cm/yr, GQ 4517 m, now 5453 m
+ROW seed 404 km 800 before: peak 4517 top 7609 mean_elev 2155 | land 77.74% | T<0 31.19% | glacier 5.26% (3866 cells) | rivers 585 river_cells 18148 | lake_cells 2262 lakes 15 | settlements 33 | T_mean 6.50 C rain_mean 0.3212
+ROW seed 404 km 800 after: peak 5453 top 8629 mean_elev 2572 | land 77.72% | T<0 45.72% | glacier 6.84% (5019 cells) | rivers 583 river_cells 18128 | lake_cells 2315 lakes 16 | settlements 33 | T_mean 3.79 C rain_mean 0.3188
+ENERGY seed 404 km 1200: E 2.313 cm/yr, GQ 4766 m, now 5866 m
+ROW seed 404 km 1200 before: peak 4766 top 6850 mean_elev 2246 | land 77.66% | T<0 35.16% | glacier 7.34% (5385 cells) | rivers 814 river_cells 11948 | lake_cells 2356 lakes 10 | settlements 32 | T_mean 5.91 C rain_mean 0.3205
+ROW seed 404 km 1200 after: peak 5866 top 7524 mean_elev 2738 | land 77.66% | T<0 49.91% | glacier 10.15% (7446 cells) | rivers 829 river_cells 12641 | lake_cells 2413 lakes 8 | settlements 33 | T_mean 2.71 C rain_mean 0.3146
+ENERGY seed 404 km 2400: E 2.313 cm/yr, GQ 4903 m, now 6135 m
+ROW seed 404 km 2400 before: peak 4903 top 8715 mean_elev 2302 | land 77.65% | T<0 37.59% | glacier 12.84% (9421 cells) | rivers 1944 river_cells 5904 | lake_cells 2468 lakes 10 | settlements 29 | T_mean 5.54 C rain_mean 0.3167
+ROW seed 404 km 2400 after: peak 6135 top 9589 mean_elev 2857 | land 77.64% | T<0 52.50% | glacier 17.94% (13156 cells) | rivers 1971 river_cells 5888 | lake_cells 2529 lakes 9 | settlements 30 | T_mean 1.93 C rain_mean 0.3121
+ENERGY seed 404 km 40075: E 2.455 cm/yr, GQ 5077 m, now 6385 m
+ROW seed 404 km 40075 before: peak 5077 top 5488 mean_elev 1658 | land 59.91% | T<0 42.14% | glacier 3.37% (1488 cells) | rivers 7065 river_cells 8104 | lake_cells 4758 lakes 3 | settlements 31 | T_mean 0.27 C rain_mean 0.3433
+ROW seed 404 km 40075 after: peak 6385 top 6778 mean_elev 2071 | land 59.88% | T<0 48.75% | glacier 5.83% (2575 cells) | rivers 7029 river_cells 8151 | lake_cells 4774 lakes 3 | settlements 30 | T_mean -2.41 C rain_mean 0.3394
+ENERGY seed 707 km 800: E 2.448 cm/yr, GQ 4654 m, now 5635 m
+ROW seed 707 km 800 before: peak 4654 top 6088 mean_elev 1666 | land 60.71% | T<0 15.99% | glacier 2.17% (1247 cells) | rivers 509 river_cells 12160 | lake_cells 695 lakes 13 | settlements 33 | T_mean 8.90 C rain_mean 0.2602
+ROW seed 707 km 800 after: peak 5635 top 6911 mean_elev 1996 | land 60.66% | T<0 23.04% | glacier 2.48% (1420 cells) | rivers 532 river_cells 12285 | lake_cells 696 lakes 13 | settlements 29 | T_mean 6.75 C rain_mean 0.2629
+ENERGY seed 707 km 1200: E 2.448 cm/yr, GQ 4917 m, now 6071 m
+ROW seed 707 km 1200 before: peak 4917 top 8803 mean_elev 1830 | land 61.15% | T<0 19.27% | glacier 4.55% (2626 cells) | rivers 748 river_cells 8080 | lake_cells 290 lakes 14 | settlements 34 | T_mean 7.79 C rain_mean 0.2458
+ROW seed 707 km 1200 after: peak 6071 top 10468 mean_elev 2225 | land 61.12% | T<0 28.00% | glacier 5.44% (3139 cells) | rivers 745 river_cells 8203 | lake_cells 300 lakes 14 | settlements 34 | T_mean 5.21 C rain_mean 0.2464
+ENERGY seed 707 km 2400: E 2.448 cm/yr, GQ 5062 m, now 6354 m
+ROW seed 707 km 2400 before: peak 5062 top 7413 mean_elev 1798 | land 60.55% | T<0 18.57% | glacier 5.98% (3419 cells) | rivers 1761 river_cells 4491 | lake_cells 1086 lakes 6 | settlements 36 | T_mean 8.04 C rain_mean 0.2740
+ROW seed 707 km 2400 after: peak 6354 top 6722 mean_elev 2239 | land 60.53% | T<0 28.50% | glacier 7.68% (4392 cells) | rivers 1795 river_cells 4540 | lake_cells 1083 lakes 7 | settlements 36 | T_mean 5.17 C rain_mean 0.2772
+ENERGY seed 707 km 40075: E 2.769 cm/yr, GQ 5429 m, now 6848 m
+ROW seed 707 km 40075 before: peak 5429 top 10858 mean_elev 2296 | land 64.01% | T<0 54.76% | glacier 14.33% (6763 cells) | rivers 6604 river_cells 7612 | lake_cells 7210 lakes 7 | settlements 30 | T_mean -4.29 C rain_mean 0.2880
+ROW seed 707 km 40075 after: peak 6848 top 13696 mean_elev 2876 | land 63.99% | T<0 66.72% | glacier 19.62% (9257 cells) | rivers 6548 river_cells 7461 | lake_cells 7212 lakes 9 | settlements 29 | T_mean -8.06 C rain_mean 0.2866
+ENERGY seed 24601 km 800: E 1.848 cm/yr, GQ 4020 m, now 4759 m
+ROW seed 24601 km 800 before: peak 4020 top 5110 mean_elev 1985 | land 82.04% | T<0 21.54% | glacier 5.20% (4026 cells) | rivers 562 river_cells 19850 | lake_cells 79 lakes 11 | settlements 30 | T_mean 8.81 C rain_mean 0.3308
+ROW seed 24601 km 800 after: peak 4759 top 5651 mean_elev 2341 | land 82.02% | T<0 25.76% | glacier 5.39% (4179 cells) | rivers 556 river_cells 19844 | lake_cells 79 lakes 11 | settlements 31 | T_mean 6.49 C rain_mean 0.3312
+ENERGY seed 24601 km 1200: E 1.848 cm/yr, GQ 4220 m, now 5089 m
+ROW seed 24601 km 1200 before: peak 4220 top 6286 mean_elev 2095 | land 82.15% | T<0 23.25% | glacier 7.00% (5432 cells) | rivers 864 river_cells 14237 | lake_cells 98 lakes 20 | settlements 31 | T_mean 8.09 C rain_mean 0.3368
+ROW seed 24601 km 1200 after: peak 5089 top 6948 mean_elev 2516 | land 82.13% | T<0 28.40% | glacier 7.35% (5700 cells) | rivers 881 river_cells 14151 | lake_cells 101 lakes 18 | settlements 30 | T_mean 5.36 C rain_mean 0.3361
+ENERGY seed 24601 km 2400: E 1.848 cm/yr, GQ 4330 m, now 5304 m
+ROW seed 24601 km 2400 before: peak 4330 top 8660 mean_elev 2138 | land 81.95% | T<0 23.58% | glacier 7.94% (6148 cells) | rivers 1754 river_cells 6675 | lake_cells 100 lakes 16 | settlements 32 | T_mean 7.82 C rain_mean 0.3439
+ROW seed 24601 km 2400 after: peak 5304 top 10391 mean_elev 2612 | land 81.95% | T<0 29.61% | glacier 8.42% (6520 cells) | rivers 1904 river_cells 6806 | lake_cells 99 lakes 16 | settlements 35 | T_mean 4.75 C rain_mean 0.3412
+ENERGY seed 24601 km 40075: E 1.774 cm/yr, GQ 4241 m, now 5178 m
+ROW seed 24601 km 40075 before: peak 4241 top 4984 mean_elev 2336 | land 90.55% | T<0 56.29% | glacier 39.11% (26111 cells) | rivers 10775 river_cells 12722 | lake_cells 4677 lakes 13 | settlements 27 | T_mean -6.54 C rain_mean 0.4665
+ROW seed 24601 km 40075 after: peak 5178 top 5808 mean_elev 2840 | land 90.55% | T<0 64.98% | glacier 46.86% (31288 cells) | rivers 10804 river_cells 12794 | lake_cells 4685 lakes 13 | settlements 24 | T_mean -9.82 C rain_mean 0.4676
+ENERGY seed 483920 km 800: E 2.343 cm/yr, GQ 4548 m, now 5495 m
+ROW seed 483920 km 800 before: peak 4548 top 7510 mean_elev 1917 | land 79.63% | T<0 16.33% | glacier 4.38% (3296 cells) | rivers 571 river_cells 15428 | lake_cells 9931 lakes 19 | settlements 29 | T_mean 9.07 C rain_mean 0.3010
+ROW seed 483920 km 800 after: peak 5495 top 8476 mean_elev 2289 | land 79.63% | T<0 23.54% | glacier 4.53% (3404 cells) | rivers 565 river_cells 15699 | lake_cells 10207 lakes 14 | settlements 29 | T_mean 6.65 C rain_mean 0.2976
+ENERGY seed 483920 km 1200: E 2.343 cm/yr, GQ 4800 m, now 5913 m
+ROW seed 483920 km 1200 before: peak 4800 top 5180 mean_elev 1995 | land 79.65% | T<0 17.26% | glacier 5.20% (3911 cells) | rivers 830 river_cells 12192 | lake_cells 8345 lakes 10 | settlements 32 | T_mean 8.56 C rain_mean 0.3101
+ROW seed 483920 km 1200 after: peak 5913 top 6283 mean_elev 2437 | land 79.65% | T<0 27.87% | glacier 6.49% (4885 cells) | rivers 835 river_cells 11784 | lake_cells 8091 lakes 8 | settlements 31 | T_mean 5.69 C rain_mean 0.3010
+ENERGY seed 483920 km 2400: E 2.343 cm/yr, GQ 4939 m, now 6185 m
+ROW seed 483920 km 2400 before: peak 4939 top 9879 mean_elev 2033 | land 79.65% | T<0 18.04% | glacier 7.02% (5279 cells) | rivers 1923 river_cells 5172 | lake_cells 7828 lakes 7 | settlements 32 | T_mean 8.31 C rain_mean 0.3084
+ROW seed 483920 km 2400 after: peak 6185 top 11732 mean_elev 2527 | land 79.66% | T<0 30.67% | glacier 11.55% (8693 cells) | rivers 1917 river_cells 5127 | lake_cells 7730 lakes 7 | settlements 29 | T_mean 5.10 C rain_mean 0.2982
+ENERGY seed 483920 km 40075: E 2.563 cm/yr, GQ 5202 m, now 6552 m
+ROW seed 483920 km 40075 before: peak 5202 top 10403 mean_elev 1892 | land 76.82% | T<0 49.24% | glacier 6.49% (3676 cells) | rivers 8910 river_cells 10507 | lake_cells 6435 lakes 9 | settlements 28 | T_mean -2.09 C rain_mean 0.3692
+ROW seed 483920 km 40075 after: peak 6552 top 7421 mean_elev 2363 | land 76.82% | T<0 59.21% | glacier 10.45% (5919 cells) | rivers 8880 river_cells 10456 | lake_cells 6341 lakes 9 | settlements 28 | T_mean -5.15 C rain_mean 0.3710
+ENERGY seed 912345 km 800: E 1.749 cm/yr, GQ 3910 m, now 4600 m
+ROW seed 912345 km 800 before: peak 3910 top 5982 mean_elev 1690 | land 62.86% | T<0 9.90% | glacier 0.90% (532 cells) | rivers 590 river_cells 13970 | lake_cells 1410 lakes 27 | settlements 30 | T_mean 10.91 C rain_mean 0.4019
+ROW seed 912345 km 800 after: peak 4600 top 6771 mean_elev 1971 | land 62.83% | T<0 16.17% | glacier 1.31% (775 cells) | rivers 594 river_cells 13854 | lake_cells 1406 lakes 25 | settlements 29 | T_mean 9.09 C rain_mean 0.4041
+ENERGY seed 912345 km 1200: E 1.749 cm/yr, GQ 4099 m, now 4911 m
+ROW seed 912345 km 1200 before: peak 4099 top 6342 mean_elev 1757 | land 62.68% | T<0 11.36% | glacier 1.88% (1112 cells) | rivers 868 river_cells 10027 | lake_cells 1356 lakes 24 | settlements 30 | T_mean 10.49 C rain_mean 0.4116
+ROW seed 912345 km 1200 after: peak 4911 top 7521 mean_elev 2086 | land 62.67% | T<0 19.29% | glacier 3.00% (1774 cells) | rivers 872 river_cells 10150 | lake_cells 1369 lakes 23 | settlements 30 | T_mean 8.35 C rain_mean 0.4148
+ENERGY seed 912345 km 2400: E 1.749 cm/yr, GQ 4203 m, now 5113 m
+ROW seed 912345 km 2400 before: peak 4203 top 8406 mean_elev 1774 | land 62.60% | T<0 11.55% | glacier 4.37% (2587 cells) | rivers 1990 river_cells 5279 | lake_cells 1308 lakes 16 | settlements 34 | T_mean 10.39 C rain_mean 0.4177
+ROW seed 912345 km 2400 after: peak 5113 top 10226 mean_elev 2141 | land 62.59% | T<0 20.86% | glacier 7.96% (4709 cells) | rivers 1991 river_cells 5253 | lake_cells 1313 lakes 17 | settlements 34 | T_mean 8.00 C rain_mean 0.4211
+ENERGY seed 912345 km 40075: E 1.967 cm/yr, GQ 4487 m, now 5546 m
+ROW seed 912345 km 40075 before: peak 4487 top 8975 mean_elev 1708 | land 57.08% | T<0 39.54% | glacier 3.02% (1271 cells) | rivers 7133 river_cells 7695 | lake_cells 17416 lakes 6 | settlements 33 | T_mean 1.14 C rain_mean 0.3560
+ROW seed 912345 km 40075 after: peak 5546 top 11092 mean_elev 2097 | land 57.07% | T<0 47.80% | glacier 6.89% (2898 cells) | rivers 7042 river_cells 7668 | lake_cells 17375 lakes 5 | settlements 30 | T_mean -1.39 C rain_mean 0.3516
+ENERGY seed 246371 km 800: E 3.076 cm/yr, GQ 5244 m, now 6356 m
+ROW seed 246371 km 800 before: peak 5244 top 9278 mean_elev 2259 | land 71.37% | T<0 21.92% | glacier 2.29% (1541 cells) | rivers 571 river_cells 18688 | lake_cells 324 lakes 20 | settlements 29 | T_mean 7.54 C rain_mean 0.4319
+ROW seed 246371 km 800 after: peak 6356 top 10711 mean_elev 2718 | land 71.36% | T<0 26.99% | glacier 2.66% (1791 cells) | rivers 563 river_cells 18479 | lake_cells 331 lakes 16 | settlements 29 | T_mean 4.55 C rain_mean 0.4224
+ENERGY seed 246371 km 1200: E 3.076 cm/yr, GQ 5565 m, now 6877 m
+ROW seed 246371 km 1200 before: peak 5565 top 6502 mean_elev 2349 | land 71.34% | T<0 22.51% | glacier 2.79% (1881 cells) | rivers 868 river_cells 12195 | lake_cells 281 lakes 13 | settlements 31 | T_mean 6.95 C rain_mean 0.4269
+ROW seed 246371 km 1200 after: peak 6877 top 7321 mean_elev 2890 | land 71.33% | T<0 28.48% | glacier 3.36% (2262 cells) | rivers 861 river_cells 12001 | lake_cells 280 lakes 14 | settlements 30 | T_mean 3.44 C rain_mean 0.4120
+ENERGY seed 246371 km 2400: E 3.076 cm/yr, GQ 5743 m, now 7216 m
+ROW seed 246371 km 2400 before: peak 5743 top 8771 mean_elev 2419 | land 71.35% | T<0 23.20% | glacier 4.01% (2702 cells) | rivers 1850 river_cells 6483 | lake_cells 287 lakes 10 | settlements 34 | T_mean 6.49 C rain_mean 0.4306
+ROW seed 246371 km 2400 after: peak 7216 top 9584 mean_elev 3029 | land 71.34% | T<0 30.51% | glacier 4.91% (3308 cells) | rivers 1812 river_cells 6068 | lake_cells 291 lakes 10 | settlements 32 | T_mean 2.53 C rain_mean 0.4128
+ENERGY seed 246371 km 40075: E 3.335 cm/yr, GQ 6007 m, now 7529 m
+ROW seed 246371 km 40075 before: peak 6007 top 6360 mean_elev 2602 | land 69.70% | T<0 62.37% | glacier 8.07% (4145 cells) | rivers 7510 river_cells 8704 | lake_cells 4236 lakes 16 | settlements 32 | T_mean -8.71 C rain_mean 0.3221
+ROW seed 246371 km 40075 after: peak 7529 top 7871 mean_elev 3248 | land 69.70% | T<0 69.24% | glacier 8.39% (4309 cells) | rivers 7498 river_cells 8651 | lake_cells 4235 lakes 16 | settlements 27 | T_mean -12.91 C rain_mean 0.3212

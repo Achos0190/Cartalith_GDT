@@ -20,8 +20,11 @@ fn law_anchors_are_literal_and_monotone() {
     // (cm/yr, km) -> metres: Alps-like 1 cm/yr and Himalaya-like 5 cm/yr on a continent-sized map.
     let near = |a: f64, b: f64| (a - b).abs() < 1.0;
     assert!(near(peak_from_energy(0.0, 1e9), 2000.0));
-    assert!((3150.0..3250.0).contains(&peak_from_energy(1.0, 1e9)), "slow, old belt ~3.2 km");
-    assert!((7200.0..7400.0).contains(&peak_from_energy(5.0, 1e9)), "fast collision ~7.3 km");
+    // Ruling IC item 8's re-fit (2026-11-28); Ruling GQ's law gave 3.2 and 7.3 km for the first two.
+    assert!((3500.0..3650.0).contains(&peak_from_energy(1.0, 1e9)), "slow belt ~3.6 km");
+    assert!((8550.0..8650.0).contains(&peak_from_energy(5.0, 1e9)), "fast collision ~8.6 km, near the Himalaya");
+    assert!((2550.0..2650.0).contains(&peak_from_energy(0.5, 1e9)), "a weak collision stays low, ~2.6 km");
+    assert!((5500.0..5650.0).contains(&peak_from_energy(2.4, 800.0)), "a default world on an 800 km map, ~5.6 km");
     assert!(peak_from_energy(1e6, 1e9) < 9000.5, "saturates near 9 km");
     assert!(peak_from_energy(5.0, 200.0) < peak_from_energy(5.0, 800.0) && peak_from_energy(5.0, 800.0) < peak_from_energy(5.0, 8000.0));
     let mut last = 0.0;
@@ -97,7 +100,8 @@ fn measure_f29() {
 fn resolve_writes_the_derived_peak_when_on_and_pins_a_literal_world() {
     let mut q = p(483920, 14, 1.0, 3000.0);
     resolve_peak(&mut q);
-    assert!((4900.0..5020.0).contains(&q.peak_m), "483920 at 14 plates, drift 1, 3000 km: {}", q.peak_m);
+    // 4 900-5 020 m under Ruling GQ's law; 6 221 m since Ruling IC item 8's re-fit (2026-11-28).
+    assert!((6170.0..6270.0).contains(&q.peak_m), "483920 at 14 plates, drift 1, 3000 km: {}", q.peak_m);
     let mut off = p(483920, 14, 1.0, 3000.0);
     off.peak_auto = false;
     off.peak_m = 4321.0;

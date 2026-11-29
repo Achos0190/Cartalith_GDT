@@ -2933,17 +2933,25 @@ pub const PEAK_RANGE_M: f64 = 7000.0;
 /// default world (14 plates, drift 1) put 7-8 km summits everywhere and 50 % of land below 0 C (14 % at the old 4 000 m),
 /// so the typical convergent margin (2-4 cm/yr, 90th percentile of the unit speeds ~1-1.5) is 2 cm/yr per unit.
 pub const PEAK_CM_PER_UNIT: f64 = 2.0;
-/// Scale of the saturation, cm/yr (Ruling GQ re-fit, 2026-11-22; F29 had a plain exponential with scale 3). The law is
-/// `1 - exp(-(E / scale)^PEAK_SHAPE)`: 1 cm/yr -> 3.2 km, 5 cm/yr -> 7.3 km. Fitted by `sweep_cold_share` and `measure_f29`
-/// in `tests/peak_f29.rs` so a default world (14 plates, drift 1) lands at 4.5-5 km on 800 and 3 000 km maps, with its
-/// land share below 0 C within a few points of the 4 000 m figure, and drift 2 on a 3 000 km map reaches 7 km.
-pub const PEAK_SCALE_CM: f64 = 3.8;
-/// Exponent of the saturation (Ruling GQ): above 1 the curve starts convex, so a weak collision stays low (drift 0.5 is
-/// about 3.2 km) while a strong one still climbs toward the ~9 km ceiling. Fitted, a labelled judgement.
-pub const PEAK_SHAPE: f64 = 1.25;
-/// e-folding map width, km: a range needs a belt (Himalaya ~250 km wide, ~2 400 km long) to hold its relief. Ruling GQ
-/// moved it from 1 000 to 400 so the 800 km default map is not penalised (0.86 of full, 3 000 km is 1.0). Fitted.
-pub const PEAK_SIZE_KM: f64 = 400.0;
+/// Scale of the saturation, cm/yr. The law is `1 - exp(-(E / scale)^PEAK_SHAPE)`: 1 cm/yr -> 3.6 km, 5 cm/yr -> 8.6 km
+/// (the Himalaya, 8 849 m at 4-5 cm/yr). **Ruling IC item 8 re-fit (owner, 2026-11-28), for taller default
+/// mountains:** fitted by `peak_refit_harness` (`cartalith-godot`) to the seed mean of the app's default world (eight
+/// seeds) at a judged target of 5.5 km on an 800 km map, 5.9 km at 1 200 km, 6.1 km at 2 400 km and 6.5 km on the
+/// planet. The two small maps follow the summits of the ranges such a map holds (Elbrus 5 642 m, Denali 6 190 m;
+/// recalled from the standard references, to be confirmed); the two large ones are held below Aconcagua (6 961 m) and
+/// Everest (8 849 m) by a measured bar, because `peak_m` scales ALL land, not only the crests: the Earth-summit fit
+/// (scale 1.66, shape 1.5, width 875 km, measured the same day) put 45 % of a 2 400 km world's land below 0 C (21 %
+/// before) and a planet's mean land temperature at -10 C (-3 C before). Bar: land below 0 C rises by at most about
+/// ten points at any width. Was 3.8 (Ruling GQ, 2026-11-22) and, before that, F29's plain exponential with scale 3.
+pub const PEAK_SCALE_CM: f64 = 2.48;
+/// Exponent of the saturation: above 1 the curve starts convex, so a weak collision stays low (0.5 cm/yr is about
+/// 2.6 km) while a strong one climbs toward the ~9 km ceiling. 1.5 since Ruling IC item 8 (the fit above; 1.25 under
+/// Ruling GQ). Fitted, a labelled judgement.
+pub const PEAK_SHAPE: f64 = 1.5;
+/// e-folding map width, km: a range needs a belt (Himalaya ~250 km wide, ~2 400 km long) to hold its relief, and a
+/// wider map holds the stronger of more collisions. 450 since Ruling IC item 8 (0.83 of full at 800 km, 0.995 at
+/// 2 400 km); Ruling GQ had 400, F29 1 000. Fitted.
+pub const PEAK_SIZE_KM: f64 = 450.0;
 /// The proxy grid's width in cells (see [`collision_energy_cm_yr`]).
 const PEAK_PROXY_W: usize = 256;
 

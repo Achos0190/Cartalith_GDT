@@ -71,6 +71,9 @@ mod sea_site_census;
 // `BORDER_FORMATION_RESEARCH.md` §1.4, an ignored measurement that pins nothing.
 #[cfg(test)]
 mod border_harness;
+// Ruling IC item 8 (2026-11-28): the peak re-fit's before/after measurement, an ignored harness that pins nothing.
+#[cfg(test)]
+mod peak_refit_harness;
 #[cfg(test)]
 mod junction_census;
 // Ruling EU items 2 and 3 (2026-11-13): the planner census -- routes with
