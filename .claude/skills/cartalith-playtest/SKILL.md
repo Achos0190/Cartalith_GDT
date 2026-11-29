@@ -43,7 +43,7 @@ own process tree, and exits 0 / 1 on a `FAIL` line. Your script (`extends RefCou
 uses `DriveCtx`: `dump_ui(ctx, contains)` (every visible control: path, class, text, rect, enabled, tooltip, plus open popup rows),
 `click(ctx, pos)`, `type_text(ctx, node, s)` (real key events), `menu_open(ctx, "File", "New world")` (bar menu, phone MENU tab, or
 `"ring"`), `rect_of(control)` (click space: never `get_global_rect()` inside a dialog), and Fennara's `ctx.capture(label)` for the
-frame to Read. Boot: desktop/tablet show a modal welcome card ("Continue without a world" first); the phone shows the worlds list
+frame to Read. Boot: the desktop shows a modal welcome card, the tablet the full-screen worlds grid (Ruling HO; both carry "Continue without a world"); the phone shows the worlds list
 ("+ NEW WORLD" then CANCEL). `drive_proof.gd` is the worked example on all three forms; `drive_mutant.py` shows how a helper is
 mutation-tested. Parse-check your script headless in the scratch root before spending a lock turn. Popup rows are chosen with Down and
 Enter keys, not a mouse click; the ring path is untested. The older form, `fennara_drive.py <godot> <project copy> res://script.gd -- <args>`,

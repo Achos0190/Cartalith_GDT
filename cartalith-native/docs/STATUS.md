@@ -527,6 +527,18 @@ quoted headings of every kept file against the active tree and code comments, an
 new dangling reference; the nine remaining hits are false positives (a JSON key, a CLI flag, another document's section
 number).
 
+### Ruling HO (2026-11-29)
+
+The tablet's cold start is the tablet canvas's full-screen worlds grid (`scrPicker`): `CARTALITH`, `Open a world`, a
+note line, then NEW WORLD, OPEN and (with the import binding) IMPORT tiles and every saved world as a card, 3 columns
+from 1100 dp and 2 below (`OpenProjectDialog._build_world_grid()`, `_tablet_grid()`). The same cards, worlds and open
+paths as the desktop's welcome card, which is unchanged; the phone keeps `PhoneProjectPicker`. `Continue without a
+world`, Escape and Android back close it; closing it gives the window back its own size for `File ▸ Open project…`.
+The canvas's `LIVE`/`DRAFT`/`ARCHIVE` pill is not drawn (no data). Drive `tools/ho_world_grid_drive.gd` is green at
+tablet 1280x800 and 1700x1000 (grid fills the window, tap NEW WORLD, Escape, tap a card opens that save) and on
+desktop 1600x900 and phone 450x975 (start screens unchanged); the mutant `_tablet_grid()` -> `false` turns the
+tablet run red. Not yet seen on the Pad.
+
 ### River follow-ups (2026-11-29)
 
 The harbour-front sea reach starts on the map's drawn river curve, and a town on a merged `parallel_of` run binds to

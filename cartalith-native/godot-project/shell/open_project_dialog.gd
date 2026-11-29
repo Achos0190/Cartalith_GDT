@@ -82,7 +82,10 @@ const WorldDelete := preload("res://shell/world_delete.gd")
 ## lines 28-53, `state.scr = 'picker'`): a vertically centred column
 ## of a wordmark, up to three world cards, a row of peer action buttons and one
 ## foot line. `app.gd`'s `_ready` opens it once when no world exists; phone
-## goes to `phone_project_picker.gd` instead and never reaches this.
+## goes to `phone_project_picker.gd` instead and never reaches this. **On the
+## tablet the same mode draws a third composition** (Ruling HO, 2026-11-23): the
+## tablet canvas's full-screen worlds grid, `_build_world_grid()`, from the same
+## worlds, cards and open paths -- the centred column below is the desktop's.
 ##
 ## **It used to be the gallery with different words in the head**, and that was
 ## the finding: `_paint_head()` re-lettered the modal title to `Cartalith`,
@@ -172,6 +175,22 @@ const PICKER_MAX_TILES := 3
 ## `--btnH` is 28 and `DCC_SHELL_SPEC.md` §13's floor is 44. See the header.
 const PICKER_BTN_H := 44
 
+## Ruling HO (owner, 2026-11-23): on the tablet the cold start is the tablet canvas's full-screen
+## worlds grid, `scrPicker` (`design/mcp-2026-09-07/Cartalith Tablet.dc.html` lines 29-54,
+## inventoried in `TABLET_UI_SPEC.md` section 1), not the centred welcome card above. Every figure
+## below is the canvas's own: `min-height:186px` cards, a `height:96px` thumbnail, `gap:14px`,
+## `border-radius:16px`, `padding:34px 40px`, and `pickCols = port ? 2 : 3`, which
+## `TABLET_UI_SPEC.md` states as "2 columns under 1100 dp, 3 above".
+const GRID_CARD_MIN_H := 186
+## The grid card's thumbnail height (the canvas's `height:96px`).
+const GRID_THUMB_H := 96
+## Gap between grid cards, both axes (the canvas's `gap:14px`).
+const GRID_GAP := 14
+## Card corner radius (the canvas's `border-radius:16px`).
+const GRID_CARD_RADIUS := 16
+## Width in dp at and above which the grid takes three columns, two below (`TABLET_UI_SPEC.md` section 1).
+const GRID_THREE_COL_DP := 1100.0
+
 ## The shell (`DccApp`) given to `setup`; the dialog uses it for phone fit and listens to its
 ## `phone_insets_changed`.
 var _host: DccApp
@@ -229,6 +248,14 @@ var _picker_tiles: HFlowContainer
 ## The picker's one-line note (`text_dim`, up to two lines, ellipsis), created in `_build_picker`.
 var _picker_note: Label
 var _picker_import_btn: Button   ## Held so `_refresh()` can re-ask the bridge.
+## Ruling HO's tablet cold start (`_build_world_grid()`): the scrolling page, its card grid, its
+## one note line (the canvas's subtitle slot).
+var _wgrid: Control
+var _wgrid_cards: GridContainer
+var _wgrid_note: Label
+## The window's size before the grid filled the screen; `Vector2i.ZERO` while the grid is not up
+## (`_present()` sets it, `_leave_grid()` restores and clears it).
+var _card_size := Vector2i.ZERO
 
 ## Phone (§13). `DccWidgets.phone_window()`'s header comment carries the whole
 ## treatment and why; here it decides whether the toolbar stacks and whether
@@ -282,6 +309,16 @@ func setup(host: DccApp) -> void:
 	## Guarded on visibility so a drop onto the shell while this dialog is
 	## closed is not silently swallowed by a hidden dialog.
 	files_dropped.connect(_on_files_dropped)
+	## Ruling HO: whichever way the full-screen grid closes (a card, Escape, back, Continue), the
+	## window gets its own size back before anything else opens it.
+	visibility_changed.connect(func():
+		if not visible:
+			_leave_grid())
+	## A tablet turned while the grid is up keeps it full-screen; columns follow on the refresh.
+	host.get_viewport().size_changed.connect(func():
+		if visible and _tablet_grid():
+			_fill_screen()
+			_refresh())
 	if _phone:
 		## Rotation changes how many tiles fit across the gallery; the window
 		## geometry itself is `phone_window()`'s own relay's business.
@@ -339,10 +376,55 @@ func open_welcome() -> void:
 ## overflowed instead of scrolling. `Window.popup(rect)` sizes as part of
 ## showing. See `dcc_widgets.gd`'s own header for the measurement.
 func _present() -> void:
-	if not DccWidgets.phone_present(self, _host):
-		popup_centered()
+	if DccWidgets.phone_present(self, _host):
+		_fit_phone_content()
 		return
-	_fit_phone_content()
+	if _tablet_grid():
+		## Ruling HO: the tablet's cold start fills the screen. `min_size` (880 x 560) is the
+		## gallery's floor and would refuse a portrait tablet, so it goes while the grid is up, and
+		## so does the button row: it holds only the resize grip (`DccWidgets._desktop_window_size`),
+		## which has nothing to resize on a full-screen page. `_leave_grid()` puts all three back.
+		if _card_size == Vector2i.ZERO:
+			_card_size = size
+		min_size = Vector2i.ZERO
+		get_ok_button().get_parent().visible = false
+		_fill_screen()
+		popup()
+		return
+	_leave_grid()
+	popup_centered()
+
+## Ruling HO: the window and the grid page both take the whole viewport. The page is `top_level`
+## (`_build()`) and sized here, because `AcceptDialog` sizes its content child above a band it
+## keeps for the button row even when that row is hidden: measured 54 px short of the bottom at
+## 1280 x 800 and 1700 x 1000 with the page left to the dialog's own layout.
+func _fill_screen() -> void:
+	var vp := _host.get_viewport_rect().size
+	position = Vector2i.ZERO
+	size = Vector2i(vp)
+	_wgrid.position = Vector2.ZERO
+	_wgrid.size = vp
+
+## Undo what the full-screen grid changed, once it is no longer on screen: the window's own size
+## (the remembered or authored one it had before), the 880 x 560 floor and the button row. The size
+## is written back to `DccSettings` too, because `DccWidgets._desktop_window_size()`'s close handler
+## runs first and has just remembered the full-screen size as this window's choice. No-op when the
+## grid was not up, so the desktop's sizes are never touched.
+func _leave_grid() -> void:
+	if _card_size == Vector2i.ZERO:
+		return
+	size = _card_size
+	min_size = Vector2i(880, 560)
+	get_ok_button().get_parent().visible = true
+	DccSettings.set_window_size(DccWidgets.window_key(self), _card_size)
+	_card_size = Vector2i.ZERO
+
+## Ruling HO: true while the cold start is open on the tablet form, the one case that draws the
+## full-screen worlds grid. Desktop keeps the welcome card and the phone never reaches this dialog
+## at cold start (`DccApp.open_welcome()` sends it to `PhoneProjectPicker`). Read live, never
+## cached, so a dialog rebuilt after a class change (`represent_restore`) answers for its new form.
+func _tablet_grid() -> bool:
+	return _welcome and DccTheme.is_tablet() and not _phone
 
 ## The two things about *this* screen that a generic phone presentation cannot
 ## know: which head text does not fit, and how many tiles do.
@@ -426,6 +508,11 @@ func _build() -> void:
 	## one runs, and `_welcome` starts false.
 	_picker.visible = false
 	outer.add_child(_picker)
+	_wgrid = _build_world_grid()
+	_wgrid.visible = false
+	## Out of the dialog's layout: `_fill_screen()` places it over the whole window.
+	_wgrid.top_level = true
+	outer.add_child(_wgrid)
 
 ## Build the gallery composition: head, search and scope toolbar, a scrolling tile grid (refitted
 ## by `_fit_columns()` on a phone) and the foot. Called once from `_build()`; `_refresh()` fills
@@ -928,14 +1015,17 @@ func _welcome_paths() -> Array:
 ## still parented.
 func _refresh() -> void:
 	_drawn = true
-	for holder in [_grid, _picker_tiles]:
+	for holder in [_grid, _picker_tiles, _wgrid_cards]:
 		for c in holder.get_children():
 			holder.remove_child(c)
 			c.queue_free()
 	_tiles.clear()
 	_gallery.visible = not _welcome
-	_picker.visible = _welcome
-	if _welcome:
+	_picker.visible = _welcome and not _tablet_grid()
+	_wgrid.visible = _tablet_grid()
+	if _tablet_grid():
+		_refresh_world_grid()
+	elif _welcome:
 		_refresh_picker()
 	else:
 		_refresh_gallery()
@@ -1001,6 +1091,113 @@ func _refresh_picker() -> void:
 	else:
 		_picker_note.text = "projects read from %s" % root
 
+## Ruling HO's tablet cold start: the tablet canvas's `scrPicker` page (see the `GRID_*` constants
+## for every figure's source). A scrolling column of the `CARTALITH` wordmark, `Open a world`, one
+## note line in the subtitle's slot, and a card grid that `_refresh_world_grid()` fills. Built once,
+## beside `_gallery` and `_picker`; `_refresh()` shows exactly one of the three.
+##
+## **Not a second implementation of the welcome screen.** The cards are `_build_tile(..., true)`, the
+## worlds are `_welcome_paths()`, a card opens through `_pick_path()`, and New world, Open and
+## Import call the same `_host.open_new_world()`, `_browse_from_disk()` and
+## `_host.open_heightmap_import()` the welcome card's buttons call.
+##
+## Where it departs from the canvas, and why:
+## - the subtitle (`pickerSub`, the prototype naming its own frames) carries the projects root and
+##   any refusal (`_say()`), the welcome card's foot line;
+## - the canvas draws New world only; the ruling adds Open as a tile, and the heightmap import (the
+##   welcome card's third route, hidden without the binding) takes a tile in the same vocabulary so
+##   no cold-start route is lost;
+## - the canvas's `LIVE`/`DRAFT`/`ARCHIVE` pill and `status` line have no data behind them (this
+##   file's header, "One drawn element has no data"), so they are not drawn; `CURRENT` is;
+## - `Continue without a world` stays, in the head's right corner: this shell's start screen is not
+##   a gate (Escape and Android back also close it, `DccShell._notification`).
+func _build_world_grid() -> Control:
+	var scroll := ScrollContainer.new()
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	scroll.add_child(_pad(col, 40, 34, 40, 34))
+	(scroll.get_child(0) as Control).size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var head := HBoxContainer.new()
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	## `500 var(--m2)`, `.3em` (9 px -> 3), `var(--acc)`.
+	words.add_child(DccTheme.mono_label("CARTALITH", "accent", DccTheme.FS_MICRO, 3, true))
+	## `400 26px`, `var(--ink)`, `padding:10px 0 4px`.
+	words.add_child(_pad(DccTheme.mono_label("Open a world", "text_bright", DccTheme.FS_HERO), 0, 10, 0, 4))
+	## `var(--m1)`, `var(--faint)`, `padding-bottom:22px`. Wrapped, never clipped (`MISTAKES.md`).
+	_wgrid_note = DccTheme.mono_label("", "text_faint", DccTheme.FS_TINY)
+	_wgrid_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(_pad(_wgrid_note, 0, 0, 0, 22))
+	head.add_child(words)
+	var out := DccWidgets.text_button(head, "Continue without a world", func(): hide())
+	out.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	out.custom_minimum_size.y = maxf(out.custom_minimum_size.y, PICKER_BTN_H)
+	col.add_child(head)
+
+	_wgrid_cards = GridContainer.new()
+	_wgrid_cards.add_theme_constant_override("h_separation", GRID_GAP)
+	_wgrid_cards.add_theme_constant_override("v_separation", GRID_GAP)
+	_wgrid_cards.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.add_child(_wgrid_cards)
+	return scroll
+
+## Fill the worlds grid: New world, Open and (with the binding) Import first, then every world
+## `_welcome_paths()` returns -- no three-card cap, since the page scrolls. Columns follow the
+## window's width in dp, re-read on every refresh (`GRID_THREE_COL_DP`).
+func _refresh_world_grid() -> void:
+	_wgrid_cards.columns = 3 if _host.get_viewport_rect().size.x >= GRID_THREE_COL_DP else 2
+	_grid_action_tile(DccTheme.mono_label("+", "accent", 30), "NEW WORLD", "seed · size · plates", func():
+		hide()
+		_host.open_new_world())
+	_grid_action_tile(DccIcons.rect("import", 30, "accent"), "OPEN", "a .ctl save from disk", _browse_from_disk)
+	if _host.bridge.import_api:
+		_grid_action_tile(DccIcons.rect("mountains", 30, "accent"), "IMPORT", "a heightmap image", func():
+			hide()
+			_host.open_heightmap_import())
+	var paths := _welcome_paths()
+	for p in paths:
+		_wgrid_cards.add_child(_build_tile(String(p), project_meta(String(p)), true))
+	var root := DccSettings.storage_root("projects")
+	_wgrid_note.text = ("no saved worlds yet — start one above · projects read from %s" % root) 		if paths.is_empty() else ("%d worlds · projects read from %s" % [paths.size(), root])
+
+## One of the grid's action tiles, drawn as the canvas's NEW WORLD card: `1px dashed var(--bor)`
+## (Godot's `StyleBoxFlat` has no dash, so solid, as `_build_import_tile()` already does), the
+## card radius and floor, a 30 px accent glyph (the canvas's `300 30px` `+`; Open and Import take the
+## shell's own icons, since the canvas draws no tile for them), a `var(--m1)` `.14em` caption and a
+## `var(--m2)` `var(--dis)` sub-line. A left press anywhere on it runs `on_press`; nothing else does.
+func _grid_action_tile(glyph: Control, caption: String, sub: String, on_press: Callable) -> void:
+	var wrap := PanelContainer.new()
+	wrap.name = "Tile" + caption.replace(" ", "")
+	wrap.custom_minimum_size = Vector2(0, GRID_CARD_MIN_H)
+	wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	wrap.add_theme_stylebox_override("panel", _card_box("border", "panel"))
+	var col := VBoxContainer.new()
+	col.alignment = BoxContainer.ALIGNMENT_CENTER
+	col.add_theme_constant_override("separation", 9)
+	wrap.add_child(col)
+	glyph.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	if glyph is Label:
+		(glyph as Label).horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	col.add_child(glyph)
+	for part in [[caption, "text_secondary", DccTheme.FS_TINY, 1],
+			[sub, "text_ghost", DccTheme.FS_MICRO, 0]]:
+		var l := DccTheme.mono_label(part[0], part[1], part[2], part[3])
+		l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col.add_child(l)
+	_ignore_mouse(wrap)
+	wrap.gui_input.connect(func(event: InputEvent):
+		var mb := event as InputEventMouseButton
+		## On the press, as the world cards below do (`_build_tile`'s picker branch).
+		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			on_press.call())
+	_wgrid_cards.add_child(wrap)
+
 ## The search well offers "name, seed or region". Name and seed are real
 ## fields; "region" has no equivalent -- a save carries no region name -- so
 ## the path itself stands in for it, which is what a folder-per-region layout
@@ -1065,12 +1262,15 @@ func _build_import_tile() -> Control:
 ## ground -- which is the property the card was drawn for.
 func _build_tile(path: String, meta: Dictionary, picker: bool = false) -> Control:
 	var current := _host != null and _host.current_project_path == path
+	## Ruling HO: on the tablet's worlds grid the same picker card fills its grid cell, at the
+	## canvas's 186 px floor, instead of the welcome row's fixed 252 px.
+	var in_grid := picker and _tablet_grid()
 	var wrap := PanelContainer.new()
-	wrap.custom_minimum_size = Vector2(PICKER_TILE_W, 0) if picker else TILE_MIN
-	if not picker:
+	wrap.custom_minimum_size = Vector2(0, GRID_CARD_MIN_H) if in_grid 		else (Vector2(PICKER_TILE_W, 0) if picker else TILE_MIN)
+	if not picker or in_grid:
 		wrap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	wrap.add_theme_stylebox_override("panel",
-		DccTheme.outline("accent" if current else "line", "sunken" if picker else "panel"))
+		_card_box("accent" if current else "line", "sunken" if picker else "panel"))
 
 	var col := VBoxContainer.new()
 	col.add_theme_constant_override("separation", 0)
@@ -1079,7 +1279,11 @@ func _build_tile(path: String, meta: Dictionary, picker: bool = false) -> Contro
 	## The world's own map, or the identicon behind it -- see `thumbnail()`.
 	var thumb := Control.new()
 	thumb.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	thumb.custom_minimum_size.y = PICKER_THUMB_H if picker else 128
+	thumb.custom_minimum_size.y = (GRID_THUMB_H if in_grid else PICKER_THUMB_H) if picker else 128
+	## In the grid the thumbnail is the canvas's fixed 96 px and the caption takes what the 186 px
+	## floor leaves; elsewhere it stretches as before.
+	if in_grid:
+		thumb.size_flags_vertical = Control.SIZE_FILL
 	thumb.clip_contents = true
 	var tex := TextureRect.new()
 	tex.texture = thumbnail(path)
@@ -1161,8 +1365,8 @@ func _build_tile(path: String, meta: Dictionary, picker: bool = false) -> Contro
 		## for one to feed, so one click opens. `style-hover="border-color:
 		## var(--acc)"` is the only affordance saying it is clickable, and it is
 		## load-bearing here in a way it is not in the gallery.
-		var rest := DccTheme.outline("accent" if current else "line", "sunken")
-		var hot := DccTheme.outline("accent", "sunken")
+		var rest := _card_box("accent" if current else "line", "sunken")
+		var hot := _card_box("accent", "sunken")
 		wrap.mouse_entered.connect(func(): wrap.add_theme_stylebox_override("panel", hot))
 		wrap.mouse_exited.connect(func(): wrap.add_theme_stylebox_override("panel", rest))
 		wrap.gui_input.connect(func(event: InputEvent):
@@ -1197,6 +1401,15 @@ func _build_tile(path: String, meta: Dictionary, picker: bool = false) -> Contro
 	if _selected == path:
 		_paint_tile(path, true)
 	return wrap
+
+## A card's outline box: `DccTheme.outline()` as every tile has it, with the tablet canvas's
+## `border-radius:16px` while Ruling HO's worlds grid is the composition (`_tablet_grid()`).
+## Square everywhere else, as before; never changes the border or fill tokens it is given.
+func _card_box(border_token: String, bg_token: String) -> StyleBoxFlat:
+	var sb := DccTheme.outline(border_token, bg_token)
+	if _tablet_grid():
+		sb.set_corner_radius_all(GRID_CARD_RADIUS)
+	return sb
 
 ## Mark `path` as the selected tile: repaint the previous and new tiles and refresh the Open
 ## button. Selection is only a highlight; nothing opens until `_confirm()` or a picker tile click.
@@ -1324,7 +1537,9 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 ## mode. Writing to `_foot_note` alone put the only feedback for a bad drop
 ## into a hidden control the moment welcome stopped being the gallery.
 func _say(text: String) -> void:
-	if _welcome:
+	if _tablet_grid():
+		_wgrid_note.text = text
+	elif _welcome:
 		_picker_note.text = text
 	else:
 		_foot_note.text = text

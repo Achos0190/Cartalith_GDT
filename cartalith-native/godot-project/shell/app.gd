@@ -5352,9 +5352,10 @@ func open_project_picker() -> void:
 		open_project_dialog.open()
 
 ## The welcome prompt, shown once on a cold start (see `_ready`). Desktop and
-## tablet get `open_project_dialog.gd`'s welcome mode, unchanged -- see that
-## file's header for why it is one screen with three actions rather than a
-## second dialog in front of it. Phone gets its own entry screen instead
+## tablet get `open_project_dialog.gd`'s welcome mode -- see that file's header
+## for why it is one screen with three actions rather than a second dialog in
+## front of it; on the tablet that mode is the full-screen worlds grid (Ruling HO,
+## `OpenProjectDialog._tablet_grid()`), on the desktop the centred card. Phone gets its own entry screen instead
 ## (`phone_project_picker.gd`'s own header for the full reasoning: same
 ## recents, same New-world/Open-.zip flows, the locked spec's one-column card
 ## layout rather than the desktop gallery scaled down).
