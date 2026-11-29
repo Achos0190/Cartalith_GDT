@@ -293,6 +293,9 @@ var status_label: Label
 var save_button: Button
 ## The header's "Revert to opened…" button, made in `_build_header`; it emits `revert_requested`.
 var revert_button: Button
+## Set by `set_read_only()` (Ruling GT's generated L3 timeline): the text cannot change here, so the formatting toolbar
+## stays dead in every mode and Save and Revert stay on screen, disabled, saying why. False for every ordinary note.
+var read_only := false
 ## VE-4's save banner (a conflict, a deleted note, a read-only file, a vanished vault): hidden until
 ## `show_banner`. Built in `setup` between the header and the toolbar so it is the first thing read.
 var banner: PanelContainer
@@ -715,7 +718,9 @@ func set_mode(m: String) -> void:
 	for k in buttons:
 		if k in ["write", "split", "preview"]:
 			continue
-		(buttons[k] as Button).disabled = not writing
+		## read-only: every button that writes is dead; Find (and its bar, but not Replace) still reads
+		var dead: bool = read_only and (not String(k).begins_with("find") or k == "find_replace")
+		(buttons[k] as Button).disabled = not writing or dead
 	_refresh_undo_state()
 	_dock_key = ""
 	_hide_variants()
@@ -1341,9 +1346,22 @@ func _undo_redo(undo: bool) -> void:
 func _refresh_undo_state() -> void:
 	if text_edit == null or not buttons.has("undo"):
 		return
-	var writing := _mode != "preview"
+	var writing := _mode != "preview" and not read_only
 	(buttons["undo"] as Button).disabled = not (writing and text_edit.has_undo())
 	(buttons["redo"] as Button).disabled = not (writing and text_edit.has_redo())
+
+
+## Makes this editor read-only (Ruling GT, L3: the generated consolidated timeline, rewritten each time it is opened, so an
+## edit here would be lost): the text cannot be typed into, every formatting button is dead in Write and Split, and Save
+## and Revert stay where they always are but disabled with `why` as their tooltip, so the header still says what it would
+## do and why it will not. Write and Preview still switch. Must never be undone for the same open note.
+func set_read_only(why: String) -> void:
+	read_only = true
+	text_edit.editable = false
+	for b in [save_button, revert_button]:
+		(b as Button).disabled = true
+		(b as Button).tooltip_text = why
+	set_mode(_mode)
 
 
 ## Build the source `TextEdit` (wrapping, shell field styling, caret and shortcut hooks) and the
@@ -2165,6 +2183,10 @@ func _on_source_input(ev: InputEvent) -> void:
 		return
 	var k := ev as InputEventKey
 	if k == null or not k.pressed:
+		return
+	## `set_read_only()`: no smart key and no formatting shortcut (each writes the text programmatically, which the
+	## TextEdit's own `editable` does not stop); only Preview (E), Find (F) and Save (S, which the host refuses) remain.
+	if read_only and not ((k.ctrl_pressed or k.meta_pressed) and k.keycode in [KEY_E, KEY_F, KEY_S]):
 		return
 	if not (k.ctrl_pressed or k.meta_pressed) and not k.alt_pressed and _smart_key(k):
 		text_edit.accept_event()

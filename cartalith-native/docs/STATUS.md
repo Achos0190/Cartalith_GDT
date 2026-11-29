@@ -277,7 +277,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   the prompt says "N duplicates".
 - **Story menu.** Journeys, conflicts, political and faction history, notes for the selection, the assistant, session
   mode (Story menus SM-1 to SM-7, Ruling CK). Name styles from CSV (Records ▸ Name styles…, Ruling FZ).
-- **Open:** L2 as the desktop's Context-panel tab, the generated L3 document opening in Write (`OUTSTANDING_WORK.md`).
+- **L2 and L3 by form:** on the desktop L2 is the Context panel's EVENTS tab beside the live map; the tablet and phone
+  keep their sheets; L3 opens in Write, read-only, with Save shown disabled ("Timeline ladder L2 tab and read-only L3").
 - History: `archive/STATUS_2026-11-29.md` (Timeline and Story planning groups; "Ruling GD / GE"; "The timeline ladder
   against its mockup …").
 
@@ -514,6 +515,25 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+
+### Timeline ladder L2 tab and read-only L3 (2026-11-29)
+
+Ruling GT's last two leftovers (`design/timeline-designs-2026-11-22/timeline_designs.html` option C). **Desktop L2 is the
+Context panel's EVENTS tab** beside the live map, not the right-edge sheet: the ladder lends its filter bar, note line and
+table to `RightDock.host_events` (one table, moved, never copied); the tab shows Year and Event; it survives strip rebuilds
+and selections (`ChronosItems._s_docked`), and its ✕, Esc or the chevron step down to L1 and restore the panel's previous
+tab (`release_events`). The tablet's 560 px sheet and the phone's sheet stay, as the design draws them. **L3** opens in
+Write like every note; Ruling GT makes it read-only, so `MdEditor.set_read_only` keeps Save and Revert on screen but
+disabled with the reason, kills the formatting toolbar and its shortcuts, and `VaultWindow._save_note` refuses Ctrl+S.
+Also fixed: the ladder's per-device level was written by its own `ConfigFile` and overwritten by the next settings save
+(read back "unset" after the vault opened); it now goes through `DccSettings.timeline_level`. Drive
+`tools/ladder_drive.gd` (desktop, tablet 1700x1000 at density 1.0, phone 450x975 at 1.171875): green on all three (desktop 112 checks,
+tablet 98, phone 100, 0 failed, no script error); it now also checks where L2 lives per form, one table, L2 across a
+rebuild and a selection, the tab switch and its ✕, the saved level through L2, and on L3 Write, disabled Save and Revert,
+a live Find, and that Ctrl+B and Ctrl+S change nothing. Four mutants each turn it red on the desktop: no dock host (L2
+back in a sheet), no resume after a rebuild, Save left enabled with the Ctrl+B guard off, and the old direct
+`ConfigFile` write. The phone's disabled Save keeps the accent fill of `DccWidgets.action`'s primary style (dim text):
+disabled, but louder than the desktop's grey. `cargo test --workspace --no-fail-fast`: 292 suites, 9 346 passed, 0 failed.
 
 ### Menu reorganisation IA-2 (2026-11-29)
 

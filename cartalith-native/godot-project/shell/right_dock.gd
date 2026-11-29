@@ -1095,6 +1095,22 @@ var _note_body: VBoxContainer
 ## PC-5. The Note tab's logic and the vault window it asks for the editor (`context_note.gd`).
 var _note = null
 
+## Ruling GT, L2 on the desktop (`design/timeline-designs-2026-11-22/timeline_designs.html` option C: "Desktop: the table
+## opens as a Context-panel tab beside the map, which stays live"). The timeline ladder (`chronos_items.gd`) **lends** its
+## filter bar, note line and table to this tab while it is at L2; it is not one of the user's arranged tabs (it is never in
+## `DccApp.context_panel_modules()`, never saved) and it exists in the strip only while a ladder holds it.
+const TAB_EVENTS := "events"
+## The EVENTS tab's frame, a sibling of Inspect's scroll as `_note_frame` is (the table scrolls itself, and a scroll
+## around it would hand it an unbounded height). `_events_head` is the panel header redrawn above it; `_events_body` is
+## where the ladder puts its nodes. Built on first use, kept (hidden) after.
+var _events_frame: VBoxContainer
+var _events_head: VBoxContainer
+var _events_body: VBoxContainer
+## The ladder that holds the EVENTS tab, or null when none does. Written only by `host_events()` and `release_events()`.
+var _events_owner: Node = null
+## The tab shown before the EVENTS tab took over, restored when the ladder lets it go (never `TAB_EVENTS` itself).
+var _events_prev_tab := TAB_INSPECT
+
 ## PC-4. The landmark the Landmark context shows, as an index into `bridge.landmarks()` (the
 ## selection's id for kind "landmark"), or -1 when it was shown by a path that carries no index.
 var _landmark_index := -1
@@ -1326,6 +1342,8 @@ func current_tab() -> String:
 ## PC-10. The tab drawn now: `_tab`, or Inspect when `_tab` is a module that is not in the user's
 ## arrangement any more or does not fit the subject shown (`ContextModules.fits()`).
 func _effective_tab() -> String:
+	if _tab == TAB_EVENTS:
+		return TAB_EVENTS if _events_held() else TAB_INSPECT
 	if _tab == TAB_INSPECT or _tab == TAB_ASK or app == null:
 		return _tab
 	if _tab == TAB_NOTE:
@@ -1352,6 +1370,7 @@ func show_tab(tab: String) -> bool:
 	## PC-10: a module is shown only while the user's arrangement holds it (`DccApp.open_context_tab()`
 	## adds it first); Inspect and Ask as before.
 	if not (tab in [TAB_INSPECT, TAB_ASK]) and not (tab == TAB_NOTE and app.context_panel_modules().has(TAB_NOTE)) \
+			and not (tab == TAB_EVENTS and _events_held()) \
 			and not (app.context_panel_modules().has(tab) and not ContextModules.spec(tab).is_empty()):
 		return false
 	_tab = tab
@@ -1382,11 +1401,16 @@ func _apply_tab() -> void:
 		_ask_frame.visible = _tab == TAB_ASK
 	if _note_frame != null:
 		_note_frame.visible = _tab == TAB_NOTE
-	scroll.visible = _tab != TAB_ASK and _tab != TAB_NOTE
+	var events := _effective_tab() == TAB_EVENTS
+	if _events_frame != null:
+		_events_frame.visible = events
+	scroll.visible = _tab != TAB_ASK and _tab != TAB_NOTE and not events
 	if _tab == TAB_ASK:
 		refresh_ask(true)
 	elif _tab == TAB_NOTE:
 		refresh_note(true)
+	elif events:
+		refresh_events()
 	else:
 		## The Inspect header's tab strip shows which tab is on; it is in the body, so redraw it.
 		## PC-10: a module tab is drawn in the same body, by the same rebuild.
@@ -1457,6 +1481,90 @@ func _ensure_note_frame(scroll: Control) -> void:
 	var col := scroll.get_parent()
 	col.add_child(_note_frame)
 	col.move_child(_note_frame, (_ask_frame.get_index() if _ask_frame != null else scroll.get_index()) + 1)
+
+## Ruling GT, L2 (desktop). True while a live ladder holds the EVENTS tab.
+func _events_held() -> bool:
+	return _events_owner != null and is_instance_valid(_events_owner) and _events_owner.is_inside_tree()
+
+## Ruling GT, L2 (desktop). The timeline ladder `owner` asks for the EVENTS tab: the panel is revealed (as
+## `DccApp.open_context_tab()` reveals it), the tab is shown, and the empty body is returned for the ladder to move its
+## filter bar, note line and table into. Returns null where there is no Context panel to host it (the phone; the
+## tablet keeps its sheet by the design's own words, so its ladder never asks). A ladder that replaces another (the
+## strip is rebuilt on every records or selection change) takes the tab over: the old ladder's nodes still in the body
+## are freed here, because their ladder is on its way out and will never take them back. Must never touch the user's
+## tab arrangement.
+func host_events(owner: Node) -> Control:
+	if not _panel_chrome() or app == null:
+		return null
+	var scroll: Control = app.get("_right_dock_scroll")
+	if scroll == null:
+		return null
+	if _events_frame == null:
+		_events_frame = VBoxContainer.new()
+		_events_frame.name = "ContextEventsFrame"
+		_events_frame.add_theme_constant_override("separation", 0)
+		_events_frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_events_frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		_events_head = VBoxContainer.new()
+		_events_head.name = "ContextEventsHead"
+		_events_head.add_theme_constant_override("separation", 0)
+		_events_frame.add_child(_events_head)
+		_events_body = VBoxContainer.new()
+		_events_body.name = "ContextEventsBody"
+		_events_body.add_theme_constant_override("separation", 6)
+		_events_body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		_events_body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var pad := DccWidgets.pad(_events_frame, 8, 4, 8, 6)
+		pad.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		pad.add_child(_events_body)
+		var col := scroll.get_parent()
+		col.add_child(_events_frame)
+		col.move_child(_events_frame, scroll.get_index() + 1)
+	_clear_events_body()
+	if _tab != TAB_EVENTS:
+		_events_prev_tab = _tab
+	_events_owner = owner
+	app.open_context_tab("") # reveal the panel (shown, not collapsed); "" shows no tab of the arrangement
+	_tab = TAB_EVENTS
+	_apply_tab()
+	return _events_body
+
+## Ruling GT, L2 (desktop). The ladder `owner` lets the EVENTS tab go (stepped down from L2, or left the tree): the tab
+## leaves the strip and the tab shown before it comes back. A no-op for any ladder but the holder, so an old ladder
+## leaving after a new one took the tab over changes nothing. Anything still in the body is freed (the holder takes its
+## nodes back before it calls this; a ladder leaving the tree does not).
+func release_events(owner: Node) -> void:
+	if owner != _events_owner:
+		return
+	_events_owner = null
+	_clear_events_body()
+	if _events_head != null: # its tab strip still holds the EVENTS tab; the frame is hidden, but a search would find it
+		for c in _events_head.get_children():
+			_events_head.remove_child(c)
+			c.queue_free()
+	if _tab == TAB_EVENTS:
+		_tab = _events_prev_tab
+		if app != null:
+			_apply_tab()
+	elif app != null:
+		_rebuild() # the strip's EVENTS tab goes
+
+func _clear_events_body() -> void:
+	if _events_body == null:
+		return
+	for c in _events_body.get_children():
+		_events_body.remove_child(c)
+		c.queue_free()
+
+## Ruling GT, L2 (desktop). Redraws the EVENTS tab's header (the subject, the pin and the tab strip, as the Note tab's).
+## A no-op unless the EVENTS tab is shown. Called on every `_rebuild()` and on a tab switch.
+func refresh_events() -> void:
+	if _events_frame == null or _effective_tab() != TAB_EVENTS:
+		return
+	for c in _events_head.get_children():
+		_events_head.remove_child(c)
+		c.queue_free()
+	_build_context_header(_events_head)
 
 ## PC-5. Redraws the Note tab: the panel header and `ContextNote.refresh()` for the panel's subject (the
 ## pinned one, else what it shows). A no-op unless the Note tab is the one shown; a note already docked
@@ -1741,6 +1849,22 @@ func _build_tab_strip(box: Control) -> void:
 		b.gui_input.connect(_on_tab_input.bind(b, key))
 		b.button_down.connect(_on_tab_down.bind(b, key))
 		b.set_drag_forwarding(_tab_drag_data.bind(b, key), _tab_can_drop.bind(key), _tab_drop.bind(key))
+	## Ruling GT, L2: the timeline's EVENTS tab, last, only while a ladder holds it. Not arranged (no hold menu, no drag):
+	## its ✕ steps the ladder down to L1, as Esc and the strip's chevron do, which closes the tab.
+	if _events_held():
+		var eb := DccWidgets.segment(tabs, "EVENTS", func(): show_tab(TAB_EVENTS))
+		eb.name = "CtxTabEvents"
+		eb.tooltip_text = "Every timeline event in a table, opened from the timeline strip (All N events). The map stays live beside it; a row moves the year."
+		DccWidgets.set_segment_on(eb, eff == TAB_EVENTS)
+		var xb := DccWidgets.segment(tabs, "✕", func():
+			if _events_held():
+				_events_owner.go_down())
+		xb.name = "CtxTabEventsClose"
+		xb.tooltip_text = "Close the events table (the timeline steps down to its lanes; Esc does the same)."
+		if tablet:
+			var t := float(DccTheme.role_px("row_min_h"))
+			for x in [eb, xb]:
+				(x as Button).custom_minimum_size = Vector2(maxf((x as Button).custom_minimum_size.x, t), maxf((x as Button).custom_minimum_size.y, t))
 	var add := DccWidgets.segment(row, "+", _open_add_menu)
 	add.name = "CtxTabAdd"
 	add.tooltip_text = "Add a tab: the modules this panel can show, each checked when it is already here. The arrangement is saved with your settings, never in the world file."
@@ -2629,7 +2753,7 @@ func _rebuild() -> void:
 	var palette_first := eff == TAB_INSPECT and _context == CTX_SAMPLE and _tool_section() == TOOL_PINS
 	if palette_first:
 		_append_tool(body)
-	elif eff != TAB_INSPECT and eff != TAB_ASK and eff != TAB_NOTE:
+	elif eff != TAB_INSPECT and eff != TAB_ASK and eff != TAB_NOTE and eff != TAB_EVENTS:
 		_build_module_tab(body, eff)
 	else:
 		_dispatch(body)
@@ -2649,6 +2773,8 @@ func _rebuild() -> void:
 	refresh_ask()
 	## PC-5: so does the Note tab.
 	refresh_note()
+	## Ruling GT: and the timeline's EVENTS tab.
+	refresh_events()
 
 ## `_build_settlement` falls back to `_build_sample()` when its own data is
 ## missing (a settlement deselected out from under the dock) -- mirrored here

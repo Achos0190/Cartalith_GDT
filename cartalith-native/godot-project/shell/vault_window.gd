@@ -2835,8 +2835,11 @@ func _build_editor_pane(parent: Control, docked: bool = false) -> void:
 	_editor_path = _browse_path
 	## Ruling GT, L3: the consolidated timeline Cartalith generates (`cartalith: generated-timeline` frontmatter) is read-only
 	## here, with a banner saying so, because it is rewritten each time it is opened and an edit would be lost.
+	## Save stays on screen, disabled with the reason (the 2026-11-29 decision on the "Save showing" row): offering a Save
+	## that the next "Open as document" overwrites would contradict the ruling's read-only document.
+	## It opens in Write like every note (`_open_editor` and `_reset_note_state` start each note there).
 	if is_generated_timeline(_browse_text):
-		ed.text_edit.editable = false
+		ed.set_read_only("Read-only: Cartalith generated this timeline and rewrites it each time you open it from the timeline, so there is nothing here to save. Copy a block into your own note to keep it.")
 		ed.show_banner("Generated timeline: read-only. Cartalith rewrites it each time you open it from the timeline; copy a block into your own note to keep it.", [])
 	## The session undo: rebuild the editor's history from the checkpoints (VE-4).
 	var snaps: Array = (_hist.get(_browse_path, []) as Array).duplicate()
@@ -3101,6 +3104,10 @@ func _after_save() -> void:
 ## (`_write_now`), plus a status-bar line so the press is acknowledged.
 func _save_note() -> void:
 	if _editor == null or _browse_edit == null:
+		return
+	## Ruling GT, L3: Ctrl+S on the generated timeline writes nothing (its Save button is disabled; the key is not).
+	if bool(_editor.get("read_only")):
+		app.set_status("hint", "%s is generated and read-only: nothing was saved." % _browse_path.get_file(), "text_ghost")
 		return
 	if _write_now():
 		app.set_status("hint", "%s saved." % _browse_path.get_file(), "text_ghost")

@@ -8,7 +8,8 @@ extends VBoxContainer
 ##       ticks (the `=` markers, then conflicts, then capitals' foundings), the cursor and one count line.
 ##   L1  four lanes (Founding, Conflict, Journey, From the vault), a point against a range, a label only where it fits;
 ##       `Ownership` joins only when a place or faction is selected.
-##   L2  a filterable table of every event: a search box and three filter menus (Kind, Source, Faction).
+##   L2  a filterable table of every event: a search box and three filter menus (Kind, Source, Faction). On the desktop
+##       it is the Context panel's EVENTS tab beside the live map (`RightDock.host_events`); a sheet on the tablet and phone.
 ##   L3  "Open as document": `WorldGen.timeline_open_document` writes `_cartalith/Consolidated timeline.md` (generated,
 ##       read-only, `cartalith: generated-timeline`, never over an unmarked file) and the vault editor opens it with a banner.
 ##
@@ -20,7 +21,7 @@ extends VBoxContainer
 ## pointer's cluster at L1; the phone's finger takes the nearest mark instead); Back, Esc or the chevron steps down one
 ## (`go_down()`; `DccShell`'s back chain calls it before the
 ## exit gate); on the phone a vertical swipe on the canvas climbs or descends. The strip rests at L0 on the phone and
-## L1 elsewhere, remembered **per device** (`timeline_items/level` in `DccSettings.CONFIG_PATH`); L2 is never a rest
+## L1 elsewhere, remembered **per device** (`DccSettings.timeline_level`, `[timeline_items] level`); L2 is never a rest
 ## state. Filters and the L2 search survive a strip rebuild (the strip is rebuilt on every selection change) in statics.
 ##
 ## **The badge is passive** (Ruling GE: *"a passive badge, no automatic prompt"*): the vault scan is read-budgeted and
@@ -59,6 +60,10 @@ static var _s_factions: Array = []
 static var _s_search := ""
 static var _s_cluster: Array = []
 static var _s_filter_open := false
+## True while L2 is open in the desktop's Context panel (the EVENTS tab), so a strip rebuild (every records or selection
+## change frees this ladder and builds a new one) reopens it there instead of dropping the table from beside the map.
+## Session only: L2 is never a rest state on the device (`_remember`).
+static var _s_docked := false
 
 var _shell: Node = null
 var _compact := false
@@ -81,6 +86,8 @@ var _cluster_chip: Button = null
 var _table: Tree = null
 var _note: Label = null
 var _sheet: AcceptDialog = null
+## The desktop's L2 host: the Context panel's EVENTS tab body (`RightDock.host_events`), or null.
+var _docked: Control = null
 ## The L2 row to bring to the top on the table's next draw (`_on_table_drawn`), or null.
 var _scroll_target: TreeItem = null
 ## The model, rebuilt by `_refresh()`: every non-period item (with `lane`), the periods, and the track.
@@ -195,6 +202,8 @@ func setup(shell: Node, compact: bool) -> VBoxContainer:
 
 ## The strip builds this before it is in the tree, so the first read and the scan wait for `_ready`.
 func _ready() -> void:
+	if level == 2:
+		_sync_sheet() # the desktop's EVENTS tab, reopened after a strip rebuild
 	_refresh()
 	_start_scan()
 
@@ -209,6 +218,13 @@ func _on_selection(_sel: Dictionary) -> void:
 		_refresh.call_deferred()
 
 func _exit_tree() -> void:
+	# a rebuilt strip frees this ladder while it holds the EVENTS tab; the dock frees the lent nodes and the new ladder
+	# (`_s_docked`) takes the tab again
+	if _docked != null:
+		_docked = null
+		var dock := _right_dock()
+		if dock != null:
+			dock.release_events(self)
 	if _shell != null:
 		if _shell.has_signal("selection_changed") and _shell.selection_changed.is_connected(_on_selection):
 			_shell.selection_changed.disconnect(_on_selection)
@@ -242,12 +258,11 @@ func _refresh_live() -> void:
 
 ## The remembered level of this device, or the form's default: L0 on the phone, L1 elsewhere (Ruling GT, T4).
 func _initial_level() -> int:
+	if _s_docked and not _compact and not DccTheme.is_tablet():
+		return 2
 	if _s_level >= 0:
 		return _s_level
-	var cfg := ConfigFile.new()
-	cfg.load(DccSettings.CONFIG_PATH)
-	var dflt := 0 if _compact else 1
-	_s_level = clampi(int(cfg.get_value("timeline_items", "level", dflt)), 0, 1)
+	_s_level = clampi(DccSettings.timeline_level(0 if _compact else 1), 0, 1)
 	return _s_level
 
 func _remember(l: int) -> void:
@@ -255,10 +270,7 @@ func _remember(l: int) -> void:
 	if rest == _s_level:
 		return
 	_s_level = rest
-	var cfg := ConfigFile.new()
-	cfg.load(DccSettings.CONFIG_PATH)
-	cfg.set_value("timeline_items", "level", rest)
-	cfg.save(DccSettings.CONFIG_PATH)
+	DccSettings.set_timeline_level(rest)
 
 func _set_level(l: int) -> void:
 	level = clampi(l, 0, 2)
@@ -268,16 +280,26 @@ func _set_level(l: int) -> void:
 	_sync_sheet()
 	_refresh()
 
-## L2 is a **sheet**, not a body under the lanes: the strip's other rows already fill the room under the map (measured
-## windowed: inline, the table started at y 867 of 1000 on the tablet and at 677 of 900 on the desktop, its bottom off the
-## window on both). The design draws it so: the tablet's 520 dp sheet, the phone's sheet, and on the desktop a panel beside the
-## map, which stays live (the sheet is not modal and sits at the right edge).
+## L2 is not a body under the lanes: the strip's other rows already fill the room under the map (measured windowed:
+## inline, the table started at y 867 of 1000 on the tablet and at 677 of 900 on the desktop, its bottom off the window on
+## both). The design places it per form: "Desktop: the table opens as a Context-panel tab beside the map, which stays
+## live" (`RightDock.host_events`, the EVENTS tab); "Tablet: a 520 dp sheet"; the phone's sheet. Where the desktop has no
+## Context panel to lend (none built), it falls back to the sheet.
 
-## Opens or closes the L2 sheet to match `level`. The filter bar, the note line and the table are *moved* into it (so there
-## is one table, not two) and moved back on close. Closing the sheet by its own X, Esc or the system Back is stepping down
-## to L1.
+## Opens or closes L2's host to match `level`. The filter bar, the note line and the table are *moved* into it (so there
+## is one table, not two) and moved back on close. Closing the sheet by its own X, Esc or the system Back, or the EVENTS
+## tab by its ✕, is stepping down to L1.
 func _sync_sheet() -> void:
-	if level == 2 and _sheet == null:
+	if level == 2 and _sheet == null and _docked == null:
+		var dock := _right_dock() if not _compact and not DccTheme.is_tablet() else null
+		_docked = dock.host_events(self) if dock != null else null
+		if _docked != null:
+			_s_docked = true
+			for n in [_note, _filters, _table]:
+				(n as Node).reparent(_docked, false)
+			_table.size_flags_vertical = Control.SIZE_EXPAND_FILL
+			_table.custom_minimum_size.y = 200.0
+			return
 		_sheet = AcceptDialog.new()
 		_sheet.name = "LadderSheet"
 		_sheet.title = "Timeline events"
@@ -307,14 +329,29 @@ func _sync_sheet() -> void:
 		else:
 			var w := mini(int(vp.x) - 16, 760)
 			_sheet.popup(Rect2i(int(vp.x) - w - 8, 52, w, int(vp.y * 0.72)))
-	elif level < 2 and _sheet != null:
+	elif level < 2 and (_sheet != null or _docked != null):
 		var sh := _sheet
 		_sheet = null
+		var was_docked := _docked != null
+		_docked = null
+		_s_docked = false
 		for n in [_table, _filters, _note]:
 			(n as Node).reparent(self, false)
 		move_child(_note, 1)
 		_table.size_flags_vertical = Control.SIZE_FILL
-		sh.queue_free()
+		if sh != null:
+			sh.queue_free()
+		if was_docked:
+			var dock := _right_dock()
+			if dock != null:
+				dock.release_events(self)
+
+## The shell's Context panel controller (`RightDock`), or null where there is none.
+func _right_dock() -> Object:
+	if _shell == null:
+		return null
+	var rd: Variant = _shell.get("right_dock_ctrl")
+	return rd if rd != null and is_instance_valid(rd) and (rd as Object).has_method("host_events") else null
 
 ## One level up (more detail); a no-op at L2.
 func go_up() -> void:
@@ -353,7 +390,7 @@ func _sync_visibility() -> void:
 	_table.visible = level == 2
 	_cluster_chip.visible = level == 2 and not _s_cluster.is_empty()
 	_picked.visible = level < 2 and _picked.text != ""
-	# the L3 result line ("Wrote _cartalith/...") belongs to L2's sheet; it stayed in the strip under the lanes after
+	# the L3 result line ("Wrote _cartalith/...") belongs to L2's host (sheet or EVENTS tab); it stayed in the strip under the lanes after
 	# stepping down, a stale message the mockup's L0 and L1 do not have (2026-11-28)
 	if level < 2:
 		_note.visible = false
@@ -696,7 +733,9 @@ func _on_filters_changed() -> void:
 # -- the table (L2) ----------------------------------------------------------------------------------------
 
 func _columns() -> Array:
-	if _compact:
+	if _compact or _docked != null:
+		## the Context panel is a narrow column: the design's tab beside the map draws year, mark and title only (the
+		## mark leads the title; Kind and Source are the filters above it)
 		return ["Year", "Event"]
 	if DccTheme.is_tablet():
 		return ["Year", "Event"] # the tablet's sheet: year, mark, title (the mark leads the title)
@@ -803,7 +842,7 @@ func _tint_rows() -> void:
 		row = row.get_next()
 
 func _table_height() -> float:
-	if _sheet != null:
+	if _sheet != null or _docked != null:
 		return 200.0
 	var vh := float(get_viewport_rect().size.y) if is_inside_tree() else 800.0
 	return clampf(vh * (TABLE_SHARE_PHONE if _compact else (TABLE_SHARE_TABLET if DccTheme.is_tablet() else TABLE_SHARE)), 160.0, 420.0)

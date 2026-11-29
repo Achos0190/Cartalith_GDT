@@ -79,6 +79,24 @@ func _ladder() -> Node:
 	return null
 
 
+## An L2 node (the filter bar, the table, the note line): in the visible ladder at L0/L1 and in the tablet's and phone's
+## sheet (a child of the ladder); on the desktop at L2 the ladder lends them to the Context panel's EVENTS tab.
+func _l2(n: String) -> Node:
+	var l := _ladder()
+	var hit: Node = null if l == null else l.find_child(n, true, false)
+	if hit == null and app.right_dock_ctrl != null and app.right_dock_ctrl.get("_events_body") != null:
+		hit = (app.right_dock_ctrl.get("_events_body") as Node).find_child(n, true, false)
+	return hit
+
+
+## The first control named `n` that is on screen (the dock's hidden Inspect body carries a copy of the tab strip too).
+func _shown(n: String) -> Control:
+	for c in app.find_children(n, "Control", true, false):
+		if (c as Control).is_visible_in_tree():
+			return c
+	return null
+
+
 func _canvas() -> Control:
 	var l := _ladder()
 	return null if l == null else l.find_child("ChronosLanes", true, false)
@@ -310,7 +328,7 @@ func run(ctx) -> void:
 		_check(ctx, "phone L1: no Filter button (the filters are L2's)", not fb.is_visible_in_tree())
 	else:
 		await _click_ctl(ctx, fb)
-		_check(ctx, "L1: Filter opens the filter bar", _ladder().find_child("LadderFilters", true, false).visible)
+		_check(ctx, "L1: Filter opens the filter bar", _l2("LadderFilters").visible)
 		await ctx.capture("L1_filter_" + form)
 		await _click_ctl(ctx, fb)
 
@@ -337,9 +355,9 @@ func run(ctx) -> void:
 			_ladder().call("_open_cluster", near_hits) # the cluster path itself, for the checks below
 			await ctx.wait(0.7)
 		_check(ctx, "L1: a cluster jumps to L2", _level() == 2, "level %d" % _level())
-		var chip: Button = _ladder().find_child("ClusterChip", true, false)
+		var chip: Button = _l2("ClusterChip")
 		_check(ctx, "L2: filtered to the cluster, with a chip that says so", chip.visible and chip.text.contains("events here"), chip.text)
-		var tbl: Tree = _ladder().find_child("LadderTable", true, false)
+		var tbl: Tree = _l2("LadderTable")
 		var n_rows := tbl.get_root().get_child_count()
 		_check(ctx, "L2: the table lists just the cluster's events", n_rows == near_hits.size(), "%d rows, %d marks" % [n_rows, near_hits.size()])
 		await ctx.capture("L2_cluster_" + form)
@@ -354,11 +372,11 @@ func run(ctx) -> void:
 		await _click_ctl(ctx, all_btn)
 		await ctx.wait(0.6)
 	_check(ctx, "L2 is open", _level() == 2)
-	var table: Tree = _ladder().find_child("LadderTable", true, false)
+	var table: Tree = _l2("LadderTable")
 	var total_events: int = int(_ladder().get("_total"))
 	var rows_n := table.get_root().get_child_count()
 	_check(ctx, "L2: one row per event, periods excluded", rows_n == total_events and total_events >= 30, "%d rows of %d" % [rows_n, total_events])
-	var nof: Label = _ladder().find_child("LadderNOf", true, false)
+	var nof: Label = _l2("LadderNOf")
 	_check(ctx, "L2: the count reads N of M", nof.text == "%d of %d" % [rows_n, total_events], nof.text)
 	var titles := []
 	var it := table.get_root().get_first_child()
@@ -367,43 +385,65 @@ func run(ctx) -> void:
 		it = it.get_next()
 	_check(ctx, "L2: the private note's events are on the strip for their owner", titles.any(func(t): return String(t).contains("Secret oath")))
 	_check(ctx, "L2: the table is on screen", DriveCtx.rect_of(table).end.y <= size.y - 1.0 and DriveCtx.rect_of(table).position.y >= 0.0, str(DriveCtx.rect_of(table)))
+	# where L2 lives (design, option C): the desktop's Context-panel tab beside the live map; the tablet's and phone's sheet
+	var rd = app.right_dock_ctrl
+	var ev_body: Node = rd.get("_events_body") if rd != null else null
+	var in_sheet: bool = _ladder().find_child("LadderSheet", true, false) != null
+	if form == "desktop":
+		_check(ctx, "desktop L2: the table is in the Context panel's EVENTS tab, not a sheet", ev_body != null and ev_body.is_ancestor_of(table) and not in_sheet, "sheet %s" % str(in_sheet))
+		var evt: Button = _shown("CtxTabEvents")
+		_check(ctx, "desktop L2: the panel shows the EVENTS tab, lit", evt != null and evt.is_visible_in_tree() and String(rd.current_tab()) == "events", "tab %s" % String(rd.current_tab()))
+		_check(ctx, "desktop L2: the table sits beside the map (right of the map's centre), on screen", DriveCtx.rect_of(table).position.x > size.x * 0.5 and DriveCtx.rect_of(table).end.x <= size.x + 1.0, str(DriveCtx.rect_of(table)))
+		_check(ctx, "desktop L2: one table only", app.find_children("LadderTable", "Tree", true, false).size() == 1, str(app.find_children("LadderTable", "Tree", true, false).size()))
+	else:
+		_check(ctx, "%s L2: the table is in the sheet (the design's %s)" % [form, "520 dp sheet" if form == "tablet" else "phone sheet"], in_sheet and _ladder().find_child("LadderSheet", true, false).is_ancestor_of(table) and (ev_body == null or not ev_body.is_ancestor_of(table)))
 	await ctx.capture("L2_" + form)
 	# search
-	var search: LineEdit = _ladder().find_child("LadderSearch", true, false)
+	var search: LineEdit = _l2("LadderSearch")
 	await DriveCtx.type_text(ctx, search, "siege")
 	await ctx.wait(0.5)
 	rows_n = table.get_root().get_child_count()
 	_check(ctx, "L2: searching 'siege' leaves the Siege of Varrowmere", rows_n == 1 and table.get_root().get_first_child().get_text(1).contains("Siege"), "%d rows" % rows_n)
-	nof = _ladder().find_child("LadderNOf", true, false)
+	nof = _l2("LadderNOf")
 	_check(ctx, "L2: the count says 1 of M", nof.text == "1 of %d" % total_events, nof.text)
 	await ctx.capture("L2_search_" + form)
+	if form == "desktop":
+		# a strip rebuild (every records or selection change frees the ladder): L2 stays open in the tab, search intact
+		app.emit_signal("timeline_records_changed")
+		await ctx.wait(1.2)
+		table = _l2("LadderTable")
+		_check(ctx, "desktop: after a strip rebuild L2 is still open in the EVENTS tab", _level() == 2 and table != null and app.right_dock_ctrl.get("_events_body").is_ancestor_of(table), "level %d" % _level())
+		_check(ctx, "desktop: the search survives the rebuild (1 row, the field still says siege)", table != null and table.get_root().get_child_count() == 1 and (_l2("LadderSearch") as LineEdit).text == "siege", "" if table == null else str(table.get_root().get_child_count()))
+		_check(ctx, "desktop: still one table after the rebuild", app.find_children("LadderTable", "Tree", true, false).size() == 1, str(app.find_children("LadderTable", "Tree", true, false).size()))
+		search = _l2("LadderSearch")
+		table = _l2("LadderTable")
 	await DriveCtx.type_text(ctx, search, "")
 	await DriveCtx.tap_key(ctx, KEY_BACKSPACE)
 	await ctx.wait(0.4)
 	_check(ctx, "L2: clearing the search brings every row back", table.get_root().get_child_count() == total_events, "%d of %d" % [table.get_root().get_child_count(), total_events])
 	# the Kind menu, by real clicks and keys
-	var kind_mb: MenuButton = _ladder().find_child("Menu_Kind", true, false)
+	var kind_mb: MenuButton = _l2("Menu_Kind")
 	await _click_ctl(ctx, kind_mb)
 	var ok_pick: bool = await DriveCtx.click_popup_item(ctx, kind_mb.get_popup(), "Note")
 	if kind_mb.get_popup().visible:
 		await DriveCtx.tap_key(ctx, KEY_ESCAPE)
 	await ctx.wait(0.4)
-	table = _ladder().find_child("LadderTable", true, false)
+	table = _l2("LadderTable")
 	rows_n = table.get_root().get_child_count()
 	var vault_rows: int = bridge.world_gen.timeline_items({"kinds": PackedStringArray(["Note", "Imported"])})["items"].filter(func(i): return String(i.get("ev_kind", "")) != "period").size()
 	_check(ctx, "L2: Kind = Note leaves exactly the vault's events", ok_pick and rows_n == vault_rows and vault_rows > 20, "%d rows, %d vault events" % [rows_n, vault_rows])
-	_check(ctx, "L2: the Kind button says it is filtered", _ladder().find_child("Menu_Kind", true, false).text.contains("1"), _ladder().find_child("Menu_Kind", true, false).text)
+	_check(ctx, "L2: the Kind button says it is filtered", _l2("Menu_Kind").text.contains("1"), _l2("Menu_Kind").text)
 	await ctx.capture("L2_kind_" + form)
 	# clear it again
-	kind_mb = _ladder().find_child("Menu_Kind", true, false)
+	kind_mb = _l2("Menu_Kind")
 	await _click_ctl(ctx, kind_mb)
 	await DriveCtx.click_popup_item(ctx, kind_mb.get_popup(), "Note")
 	if kind_mb.get_popup().visible:
 		await DriveCtx.tap_key(ctx, KEY_ESCAPE)
 	await ctx.wait(0.4)
-	_check(ctx, "L2: toggling Note again clears the Kind filter", _ladder().find_child("Menu_Kind", true, false).text.contains("all"), _ladder().find_child("Menu_Kind", true, false).text)
+	_check(ctx, "L2: toggling Note again clears the Kind filter", _l2("Menu_Kind").text.contains("all"), _l2("Menu_Kind").text)
 	# a row click moves the year, and the row is tinted
-	table = _ladder().find_child("LadderTable", true, false)
+	table = _l2("LadderTable")
 	var row: TreeItem = null
 	it = table.get_root().get_first_child()
 	while it != null:
@@ -418,7 +458,7 @@ func run(ctx) -> void:
 		await DriveCtx.click(ctx, table.get_screen_transform() * rr.get_center())
 		await ctx.wait(0.6)
 		_check(ctx, "L2: clicking a row moves the year (4120)", int(app.tl_year()) == 4120, str(app.tl_year()))
-		table = _ladder().find_child("LadderTable", true, false)
+		table = _l2("LadderTable")
 		var tinted := false
 		it = table.get_root().get_first_child()
 		while it != null:
@@ -426,20 +466,36 @@ func run(ctx) -> void:
 				tinted = true
 			it = it.get_next()
 		_check(ctx, "L2: the cursor's row is tinted", tinted)
+	if form == "desktop":
+		# the map stays live: a selection on it changes the panel's subject while the EVENTS tab stays up
+		app.select("settlement", 0)
+		await ctx.wait(1.5)
+		_check(ctx, "desktop: selecting a place leaves L2 open in the EVENTS tab", _level() == 2 and String(app.right_dock_ctrl.current_tab()) == "events", "level %d tab %s" % [_level(), String(app.right_dock_ctrl.current_tab())])
+		await ctx.capture("L2_selected_" + form)
+		app.select("", -1)
+		await ctx.wait(1.0)
+		# another tab, and back
+		var insp: Button = _shown("CtxTabInspect")
+		await _click_ctl(ctx, insp)
+		await ctx.wait(0.6)
+		_check(ctx, "desktop: pressing INSPECT shows Inspect; the EVENTS tab stays in the strip", String(app.right_dock_ctrl.current_tab()) == "inspect" and _shown("CtxTabEvents") != null and _level() == 2)
+		await _click_ctl(ctx, _shown("CtxTabEvents"))
+		await ctx.wait(0.6)
+		_check(ctx, "desktop: pressing EVENTS shows the table again", String(app.right_dock_ctrl.current_tab()) == "events" and (_l2("LadderTable") as Control).is_visible_in_tree())
 
 	# (7) L3
 	var doc_rel := "_cartalith/Consolidated timeline.md"
 	_write(doc_rel, "# My own note\n\nThis is not generated. Keep it.\n")
 	var own := _read(doc_rel)
-	var docbtn: Button = _ladder().find_child("OpenAsDocument", true, false)
+	var docbtn: Button = _l2("OpenAsDocument")
 	await _click_ctl(ctx, docbtn)
 	await ctx.wait(0.8)
-	var note: Label = _ladder().find_child("LadderNote", true, false)
+	var note: Label = _l2("LadderNote")
 	_check(ctx, "L3: an existing file without the marker is refused", note.visible and note.text.contains("already exists") and note.text.contains("left as it is"), note.text)
 	_check(ctx, "L3: and it is byte-for-byte untouched", _read(doc_rel) == own)
 	await ctx.capture("L3_refused_" + form)
 	DirAccess.remove_absolute(VAULT.path_join(doc_rel))
-	docbtn = _ladder().find_child("OpenAsDocument", true, false)
+	docbtn = _l2("OpenAsDocument")
 	await _click_ctl(ctx, docbtn)
 	await ctx.wait(1.5)
 	var gen := _read(doc_rel)
@@ -454,16 +510,46 @@ func run(ctx) -> void:
 	var ed: Node = vw.find_child("VaultMarkdownEditor", true, false) if vw != null else null
 	ctx.log("debug: is_generated_timeline(file)=%s editor=%s editable=%s banner=%s" % [str(VaultWindow.is_generated_timeline(_read(doc_rel))), str(ed), str(ed.text_edit.editable) if ed != null else "-", str(ed.banner.visible) if ed != null else "-"])
 	_check(ctx, "L3: it is read-only with a banner", ed != null and not bool(ed.text_edit.editable) and String(ed.get("_banner_label").text).begins_with("Generated timeline: read-only"), "" if ed == null else str(ed.text_edit.editable))
+	# 2026-11-29: it opens in Write (the raw Chronos lines), even when the last note was left in Preview (set below before the
+	# second open), and Save is on screen but disabled with the reason, since the ruling makes the document read-only
+	_check(ctx, "L3: it opens in Write", ed != null and ed.mode() == "write", "" if ed == null else ed.mode())
+	var sv: Button = ed.save_button if ed != null else null
+	_check(ctx, "L3: Save shows, disabled, saying it is read-only", sv != null and sv.is_visible_in_tree() and sv.disabled and sv.tooltip_text.begins_with("Read-only"), "" if sv == null else "%s %s" % [str(sv.disabled), sv.tooltip_text.substr(0, 30)])
+	_check(ctx, "L3: Revert is disabled too, and the formatting toolbar is dead", ed != null and ed.revert_button.disabled and (ed.buttons["bold"] as Button).disabled if ed != null and ed.buttons.has("bold") else false)
+	_check(ctx, "L3: Find still works on it (its button is live, Replace is not)", ed != null and not (ed.buttons["find"] as Button).disabled and (ed.buttons["find_replace"] as Button).disabled)
+	var gen_bytes := _read(doc_rel)
+	var mt0 := FileAccess.get_modified_time(VAULT.path_join(doc_rel))
+	ed.text_edit.grab_focus()
+	await ctx.wait(0.2)
+	var ed_text: String = ed.text_edit.text
+	ed.text_edit.select(10, 0, 10, 8) # a selection Ctrl+B would wrap in **...**
+	for key in [KEY_B, KEY_S]:
+		for down in [true, false]:
+			var ks := InputEventKey.new()
+			ks.pressed = down
+			ks.keycode = key
+			ks.physical_keycode = key
+			ks.ctrl_pressed = true
+			app.get_viewport().push_input(ks)
+			await ctx.wait(0.05)
+	_check(ctx, "L3: Ctrl+B changes nothing in the read-only text", ed.text_edit.text == ed_text)
+	await ctx.wait(0.6)
+	_check(ctx, "L3: Ctrl+S writes nothing to the generated file", _read(doc_rel) == gen_bytes and FileAccess.get_modified_time(VAULT.path_join(doc_rel)) == mt0)
 	await ctx.capture("L3_" + form)
 	# rewritten each time it is opened
 	var stamp_a := _read(doc_rel)
 	_write(doc_rel, stamp_a.replace("Consolidated timeline", "Consolidated timeline (edited)"))
+	vw.set("_editor_mode", "preview") # the last note left in Preview: the generated one still opens in Write
 	vw.hide()
 	await ctx.wait(0.4)
-	docbtn = _ladder().find_child("OpenAsDocument", true, false)
+	docbtn = _l2("OpenAsDocument")
 	await _click_ctl(ctx, docbtn)
 	await ctx.wait(1.2)
 	_check(ctx, "L3: reopening regenerates the file (an edit of the generated copy is replaced)", _read(doc_rel) == stamp_a)
+	ed = vw.find_child("VaultMarkdownEditor", true, false)
+	_check(ctx, "L3: opened after a note left in Preview, it is still Write", ed != null and ed.mode() == "write", "" if ed == null else ed.mode())
+	await ctx.capture("L3_again_" + form)
+	vw.set("_editor_mode", "write")
 	if vw.visible:
 		vw.hide()
 	await ctx.wait(0.4)
@@ -479,6 +565,19 @@ func run(ctx) -> void:
 			await DriveCtx.tap_key(ctx, KEY_ESCAPE)
 			await ctx.wait(0.5)
 	_check(ctx, "Esc: L2 steps down to L1", _level() == 1, "level %d" % _level())
+	if form == "desktop":
+		_check(ctx, "desktop: stepping down closes the EVENTS tab and shows the tab before it", _shown("CtxTabEvents") == null and String(app.right_dock_ctrl.current_tab()) == "inspect", String(app.right_dock_ctrl.current_tab()))
+		_check(ctx, "desktop: the table is back in the ladder, hidden", _ladder().find_child("LadderTable", true, false) != null and not (_ladder().find_child("LadderTable", true, false) as Control).visible)
+		# and the tab's own close
+		await _click_ctl(ctx, _ladder().find_child("AllEvents", true, false))
+		await ctx.wait(0.6)
+		_check(ctx, "desktop: All N events reopens the EVENTS tab", _level() == 2 and String(app.right_dock_ctrl.current_tab()) == "events")
+		await _click_ctl(ctx, _shown("CtxTabEventsClose"))
+		await ctx.wait(0.6)
+		_check(ctx, "desktop: the tab's ✕ steps down to L1 and closes it", _level() == 1 and _shown("CtxTabEvents") == null, "level %d" % _level())
+		var cfg2 := ConfigFile.new()
+		cfg2.load(cfg_path)
+		_check(ctx, "desktop: the remembered level stayed 1 through L2", int(cfg2.get_value("timeline_items", "level", -1)) == 1, "%s at %s" % [str(cfg2.get_value("timeline_items", "level", "unset")), cfg_path])
 	var dn: Button = _ladder().find_child("LadderDown", true, false)
 	await _click_ctl(ctx, dn)
 	await ctx.wait(0.5)
@@ -544,7 +643,7 @@ func run(ctx) -> void:
 	await ctx.wait(2.5)
 	var ev_sel: Array = _ladder().get("_events")
 	_check(ctx, "Ownership spans join the model when a place is selected", ev_sel.any(func(i): return String(i.get("key", "")).begins_with("span:")), str(ev_sel.size()))
-	var kmb: MenuButton = _ladder().find_child("Menu_Kind", true, false)
+	var kmb: MenuButton = _l2("Menu_Kind")
 	_check(ctx, "and the Kind menu offers Ownership", range(kmb.get_popup().item_count).any(func(i): return kmb.get_popup().get_item_text(i) == "Ownership"))
 	app.select("", -1)
 	await ctx.wait(0.8)

@@ -244,6 +244,20 @@ static func reset_to_defaults() -> Dictionary:
 static func _save() -> void:
 	_cfg.save(CONFIG_PATH)
 
+## Ruling GT, T4: the timeline ladder's resting level on this device (`[timeline_items] level`, 0 or 1), or `dflt` when
+## none was saved. Through this store, not a second `ConfigFile` on the same path: the ladder's own load-and-save was
+## overwritten by the next save of `_cfg` from any setter (found 2026-11-29: a desktop session that opened the vault and
+## the Context panel lost the saved level, read back "unset").
+static func timeline_level(dflt: int) -> int:
+	_ensure_loaded()
+	return int(_cfg.get_value("timeline_items", "level", dflt))
+
+## Ruling GT, T4: saves the ladder's resting level (the caller clamps it to 0 or 1; L2 is never a rest state).
+static func set_timeline_level(level: int) -> void:
+	_ensure_loaded()
+	_cfg.set_value("timeline_items", "level", level)
+	_save()
+
 ## Where a storage root points until the user changes it: a fixed
 ## sub-folder of `OS.get_user_data_dir()` per key, or the bare data dir for an
 ## unknown key (never an error).
