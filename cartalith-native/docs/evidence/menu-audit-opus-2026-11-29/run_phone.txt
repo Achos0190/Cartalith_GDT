@@ -1,0 +1,34 @@
+MV|phone|FORM|is_phone=true is_tablet=false canvas=(450.0, 975.0) window=(450.0, 975.0) scale=(1.0, 1.0)
+MV|phone|OVERFLOW|tapped=true popover_node=true visible=true new=Save project // — // Theme // dark // Close world // A one-finger drag only moves the map while Pan (✋) is armed.
+MV|phone|OVERFLOW-ROWS|Save project | — [enabled] ;; Theme | dark [enabled] ;; Close world [enabled]
+MV|phone|OVERFLOW-CLOSED|true
+MV|phone|MEASURE|domain tab found=true
+MV|phone|MEASURE|palette tapped=true armed=measure detent=half
+MV|phone|G15|after two taps: points=2 right_dock context=measure right_sheet_open=false dock_labels_with_km(in tree)= on_screen_new=
+MV|phone|G15|MENU>Window>Context panel>Inspect taps=true,true,true,true right_sheet_open=true visible dock labels=MEASURE // § MEASURE · DISTANCE // Total length // 67 km // 1 segment · 2 points // › SEGMENTS // 1 // 67 km · 122° · ↺ 302° // § DERIVED // Straight line // 66.9 km // Overall bearing // 122° · ↺ 302° // Sinuosity // 1.00 // Δ elevation // -1627 m // 3D length // › ACTIONS // SAVE MEASUREMENT // COPY READING // COPY SAVED AS CSV // PLAN A JOURNEY // Saved measurements travel in the project file and are dropped when the // Copy reading puts THIS reading on the clipboard as tab-separated text.
+MV|phone|G15|selection sheet close tapped=true open_now=false
+MV|phone|FAN|node=true
+MV|phone|FAN|pill rect=[P: (20.0, 399.0), S: (114.0, 48.0)] visible_tree=true
+MV|phone|FAN|held+slid: open=true state={ "open": true, "sticky": false, "hover": "SW", "sub_dir": "", "sub_hover": -1, "sub_count": 0 }
+MV|phone|FAN|slots N=Inspect, E=Measure, W=Region, S=Undo, NW=Uplift, NE=Carve, SE=Freehand, SW=Paint
+MV|phone|FAN|after release open=true sticky=true
+MV|phone|FAN|closed=true
+MV|phone|UNDO|chip node=true visible=false can_undo_any=false
+MV|phone|UNDO|domain tab text=GENERATE
+MV|phone|UNDO|domain hold: fan open=true centres={ "world": (86.14519, 766.091), "civilization": (168.0, 734.6699), "cartography": (249.8548, 766.091) }
+MV|phone|UNDO|domain now=civilization
+MV|phone|UNDO|civil sheet new=
+MV|phone|TAP-MISS|Settlement
+MV|phone|UNDO|settlement armed tapped=false armed=paint
+MV|phone|UNDO|settlements 215 -> 215 right_sheet_open=false chip visible=false
+MV|phone|UNDO|after closing: detent=peek chip visible=false chip rect=[P: (17.0, 583.0), S: (52.0, 52.0)]
+MV|phone|QUICK|MENU root has Quick=false Customise=true rows=program · data · preferences // CIVIL · INSPECT // Settlement, Territory, Way and Route tools are armed from the tool bar // Rahnashwell · 1.0 GB // QUICK // asset packs   /Packs // Unavailable: A readout shows a value; there is nothing to run. // Customise… // Pin, unpin and reorder commands // › // MENUS // ⧉ // File // new · open · save · export · storage // 21 // ✎ // Edit // undo · clipboard · find · reset // 14 // ▦ // Assets // library · packs · families · landmark types // Records // data manager · records · technical // Story // time · journeys · conflicts · notes // 12 // ⚙ // Preferences // performance · graphics · LOD · memory · app // 34 // ▢ // Window // regions · session · 3D · workspace · layouts // ? // Help // documentation · shortcuts · credits · about // 7 // STATUS // World
+MV|phone|SCROLL-MISS|Quick bar
+MV|phone|QUICK|Preferences > Quick bar tapped=false new=
+MV|phone|QUICK|pin added err='Already pinned.' hub=true drawer=true visible=true
+MV|phone|QUICK|grip rect=[P: (0.0, 316.0), S: (52.0, 103.0)] visible=true drawer rect=[P: (0.0, 92.0), S: (450.0, 551.0)]
+MV|phone|QUICK|grip tap: new=QUICK  1 // asset packs   /Packs
+Unavailable: A readout shows a value; there is no // Customise…
+Pin, unpin and reorder commands
+MV|phone|QUICK|MENU root with a pin: Quick=false Customise=true new=program · data · preferences // CIVIL · INSPECT // Settlement, Territory, Way and Route tools are armed from the tool bar // Rahnashwell · 1.0 GB // QUICK // asset packs   /Packs // Unavailable: A readout shows a value; there is nothing to run. // Customise… // Pin, unpin and reorder commands // › // MENUS // ⧉ // File // new · open · save · export · storage // 21 // ✎ // Edit // undo · clipboard · find · reset // 14 // ▦ // Assets // library · packs · families · landmark types // Records // data manager · records · technical // Story // time · journeys · conflicts · notes // 12 // ⚙ // Preferences // performance · graphics · LOD · memory · app // 34 // ▢ // Window // regions · session · 3D · workspace · layouts // ? // Help // documentation · shortcuts · credits · about // 7 // STATUS // World
+MV|phone|DONE

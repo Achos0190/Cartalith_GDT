@@ -1,0 +1,523 @@
+extends RefCounted
+## Opus verification of MENU_FUNCTION_AUDIT.md (queue item 5): the phone surfaces the Sonnet pass did not reach (the ⋮
+## popover, the undo chip, the quick drawer, the tool fan) and anomaly G-15 (Measure shows no reading on the phone).
+## Scratch, not product. A finger is a ScreenTouch/ScreenDrag handed to `Input.parse_input_event` (the OS path, Godot
+## emulates the mouse itself), with the push_input pair (ScreenTouch + device -1 mouse) as a logged fallback. The world is
+## generated through the bridge as set-up; every step after that is a tap on something drawn. Lines start "MV|".
+
+var _ctx
+var _app
+var _vp: Viewport
+var _scale := Vector2.ONE   # canvas px -> window px
+
+
+func _l(s: String) -> void:
+	_ctx.log("MV|phone|%s" % s)
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await _app.get_tree().process_frame
+
+
+func _all(n: Node, out: Array = []) -> Array:
+	out.append(n)
+	for c in n.get_children(true):
+		_all(c, out)
+	return out
+
+
+func _texts(lo := 0.0) -> Dictionary:
+	var d := {}
+	for e in DriveCtx.dump_ui(_ctx):
+		var t := str(e["text"]).strip_edges()
+		if t != "" and float(e["rect"][1]) >= lo:
+			d[t] = true
+	return d
+
+
+func _new_since(before: Dictionary) -> String:
+	var out: PackedStringArray = []
+	for k in _texts():
+		if not before.has(k):
+			out.append(String(k).substr(0, 70))
+	return " // ".join(out.slice(0, 40))
+
+
+func _find(t: String, exact := true, lo := 0.0) -> Dictionary:
+	var best := {}
+	for e in DriveCtx.dump_ui(_ctx, t):
+		var s := str(e["text"]).strip_edges()
+		if (s == t if exact else s.begins_with(t)) and float(e["rect"][1]) >= lo:
+			if best.is_empty() or float(e["rect"][1]) > float(best["rect"][1]):
+				best = e   # the lowest match: bottom tabs over titles
+	return best
+
+
+func _c(e: Dictionary) -> Vector2:
+	var r: Array = e["rect"]
+	return Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
+
+
+func _touch(p: Vector2, down: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = down
+	t.position = p * _scale
+	Input.parse_input_event(t)
+
+
+func _drag_to(p: Vector2, from: Vector2) -> void:
+	var d := InputEventScreenDrag.new()
+	d.index = 0
+	d.position = p * _scale
+	d.relative = (p - from) * _scale
+	Input.parse_input_event(d)
+
+
+func _tap(p: Vector2, hold := 0.06) -> void:
+	_touch(p, true)
+	await _frames(2)
+	if hold > 0.1:
+		await _ctx.wait(hold)
+	_touch(p, false)
+	await _frames(6)
+
+
+func _tap_text(t: String, exact := true, lo := 0.0, hold := 0.06) -> bool:
+	var e := _find(t, exact, lo)
+	if e.is_empty():
+		_l("TAP-MISS|%s" % t)
+		return false
+	await _tap(_c(e), hold)
+	await _ctx.wait(0.5)
+	return true
+
+
+## Taps the top-right close control of whatever full-screen surface is up (MENU, the selection sheet): the visible
+## Button with the largest x in the top 110 px. Read off the drawn rects, never a handler.
+func _close_top_right() -> bool:
+	var best := {}
+	for e in DriveCtx.dump_ui(_ctx):
+		var r: Array = e["rect"]
+		if String(e["class"]).contains("Button") and float(r[1]) < 110.0 and float(r[0]) > 330.0 and float(r[3]) > 20.0:
+			if best.is_empty() or float(r[0]) > float(best["rect"][0]):
+				best = e
+	if best.is_empty():
+		return false
+	await _tap(_c(best))
+	await _ctx.wait(0.6)
+	return true
+
+
+## A finger swipe from `a` to `b` (scrolls a list, cycles the domain tab).
+func _swipe(a: Vector2, b: Vector2, steps := 8) -> void:
+	_touch(a, true)
+	await _frames(2)
+	var cur := a
+	for s in steps:
+		var nxt := a.lerp(b, float(s + 1) / float(steps))
+		_drag_to(nxt, cur)
+		cur = nxt
+		await _frames(2)
+	_touch(b, false)
+	await _frames(6)
+
+
+## Scrolls the open list up until `t` is drawn, then taps it.
+func _scroll_tap(t: String) -> bool:
+	for _i in 10:
+		var e := _find(t, false, 100.0)
+		if not e.is_empty() and float(e["rect"][1]) < 800.0:
+			await _tap(_c(e))
+			await _ctx.wait(0.8)
+			return true
+		await _swipe(Vector2(225, 700), Vector2(225, 350))
+		await _ctx.wait(0.4)
+	_l("SCROLL-MISS|%s" % t)
+	return false
+
+
+func _map_pt(fx: float, fy: float) -> Vector2:
+	var r: Rect2 = (_app.viewport as Control).get_global_rect()
+	return r.position + Vector2(r.size.x * fx, r.size.y * fy)
+
+
+func _boot() -> void:
+	for _i in 80:
+		if not _find("+ NEW WORLD").is_empty():
+			break
+		await _ctx.wait(0.25)
+	await _tap_text("+ NEW WORLD")
+	for _i in 40:
+		if not _find("CANCEL").is_empty():
+			break
+		await _ctx.wait(0.25)
+	await _tap_text("CANCEL")
+	await _ctx.wait(1.0)
+	_app.bridge.generate({"seed": 4242, "width_km": 400.0, "grid_w": 256, "grid_h": 160,
+		"archetype": "", "villages": true, "sea_level": 0.45}, true)
+	while _app.bridge.generating:
+		await _ctx.wait(0.25)
+	await _ctx.wait(2.0)
+	for _i in 60:
+		if _app.busy_overlay == null or not _app.busy_overlay.visible:
+			break
+		await _ctx.wait(0.5)
+	await _ctx.wait(1.0)
+
+
+func _overflow_leg() -> void:
+	var before := _texts()
+	var ok := await _tap_text("⋮")
+	await _ctx.wait(0.6)
+	var pop: Control = _app.get("_phone_overflow_pop")
+	_l("OVERFLOW|tapped=%s popover_node=%s visible=%s new=%s" % [str(ok), str(pop != null),
+		str(pop != null and pop.is_visible_in_tree()), _new_since(before)])
+	await _ctx.capture("phone_overflow")
+	if pop != null and pop.is_visible_in_tree():
+		var rows: PackedStringArray = []
+		for n in _all(pop):
+			if n is Button:
+				var lab: PackedStringArray = []
+				for m in _all(n):
+					if m is Label and (m as Label).text != "":
+						lab.append((m as Label).text)
+				rows.append("%s [%s]%s" % [" | ".join(lab), "disabled" if (n as Button).disabled else "enabled",
+					(" tip=" + (n as Button).tooltip_text) if (n as Button).tooltip_text != "" else ""])
+		_l("OVERFLOW-ROWS|%s" % " ;; ".join(rows))
+	await DriveCtx.tap_key(_ctx, KEY_ESCAPE)
+	await _ctx.wait(0.4)
+	if pop != null and pop.is_visible_in_tree():
+		await _tap(Vector2(100, 600))   # outside the popover
+		await _ctx.wait(0.4)
+	_l("OVERFLOW-CLOSED|%s" % str(pop == null or not pop.is_visible_in_tree()))
+
+
+func _measure_leg() -> void:
+	var dom := _find("GENERATE", true, 700.0)
+	_l("MEASURE|domain tab found=%s" % str(not dom.is_empty()))
+	await _tap(_c(dom))
+	await _ctx.wait(1.0)
+	var ok := await _tap_text("Measure", true, 300.0)
+	await _ctx.wait(0.5)
+	_l("MEASURE|palette tapped=%s armed=%s detent=%s" % [str(ok), str(_app.armed_tool),
+		str(_app.phone_detent()) if _app.has_method("phone_detent") else "?"])
+	var a := Vector2(110, 200)
+	var b := Vector2(330, 340)
+	var before := _texts()
+	await _tap(a)
+	await _ctx.wait(0.4)
+	await _tap(b)
+	await _ctx.wait(0.8)
+	var rd = _app.right_dock_ctrl
+	var reading := ""
+	for n in _all(rd):
+		if n is Label and (n as Label).text.contains("km"):
+			reading += (n as Label).text.substr(0, 40) + " / "
+	_l("G15|after two taps: points=%d right_dock context=%s right_sheet_open=%s dock_labels_with_km(in tree)=%s on_screen_new=%s" % [
+		GlobalTools._measure_points.size(), str(rd.get("_context")), str(_app.get("_right_sheet_open")), reading.substr(0, 300), _new_since(before)])
+	await _ctx.capture("phone_measure_two_taps")
+	# the pill: a tap raises the sheet to the tool's options (tool_fan.gd header)
+	var pill := _find("MEASURE", true, 200.0)
+	if not pill.is_empty():
+		var b2 := _texts()
+		await _tap(_c(pill))
+		await _ctx.wait(0.8)
+		_l("G15|pill tap: detent=%s new=%s" % [str(_app.phone_detent()), _new_since(b2)])
+		await _ctx.capture("phone_measure_pill_tap")
+	# the one route a user has to the selection sheet: MENU > Window > Context panel > Inspect
+	var b3 := _texts()
+	var r1 := await _tap_text("MENU", true, 700.0)
+	await _ctx.wait(0.8)
+	var r2 := await _tap_text("Window", false, 100.0)
+	await _ctx.wait(0.8)
+	var r3 := await _tap_text("Context panel", false, 100.0)
+	await _ctx.wait(0.8)
+	var r4 := await _tap_text("Inspect", false, 100.0)
+	await _ctx.wait(1.0)
+	var vis := _new_since(b3)
+	_l("G15|MENU>Window>Context panel>Inspect taps=%s,%s,%s,%s right_sheet_open=%s visible dock labels=%s" % [str(r1), str(r2),
+		str(r3), str(r4), str(_app.get("_right_sheet_open")), vis.substr(0, 600)])
+	await _ctx.capture("phone_measure_via_context_panel")
+	var closed := await _close_top_right()
+	_l("G15|selection sheet close tapped=%s open_now=%s" % [str(closed), str(_app.get("_right_sheet_open"))])
+	await _ctx.capture("phone_after_sheet_close")
+
+
+func _fan_leg() -> void:
+	var fan = _app.get("_tool_fan")
+	if fan == null:
+		for n in _all(_app):
+			if n.get_script() != null and String((n.get_script() as Script).resource_path).ends_with("tool_fan.gd"):
+				fan = n
+	_l("FAN|node=%s" % str(fan != null))
+	if fan == null:
+		return
+	var pr: Rect2 = fan.pill_global_rect()
+	_l("FAN|pill rect=%s visible_tree=%s" % [str(pr), str(fan._pill.is_visible_in_tree()) if fan.get("_pill") != null else "?"])
+	if pr.size == Vector2.ZERO:
+		return
+	var c := pr.get_center()
+	_touch(c, true)
+	await _frames(2)
+	await _ctx.wait(0.4)   # past FAN_HOLD_MS 260
+	_drag_to(c + Vector2(0, -30), c)
+	await _frames(4)
+	_drag_to(c + Vector2(0, -60), c + Vector2(0, -30))
+	await _frames(6)
+	var st: Dictionary = fan.debug_state()
+	_l("FAN|held+slid: open=%s state=%s" % [str(fan.is_open()), str(st).substr(0, 700)])
+	await _ctx.capture("phone_tool_fan_open")
+	var labels: PackedStringArray = []
+	for d in fan.get("_slots").keys() if fan.get("_slots") is Dictionary else []:
+		var s = fan.get("_slots")[d]
+		labels.append("%s=%s" % [d, str(s.get("label", "")) if s is Dictionary else str(s)])
+	_l("FAN|slots %s" % ", ".join(labels))
+	_touch(c + Vector2(0, -60), false)   # release with no hover target: sticky or close (tool_fan.gd release grammar)
+	await _frames(6)
+	_l("FAN|after release open=%s sticky=%s" % [str(fan.is_open()), str(fan.is_sticky())])
+	if fan.is_open():
+		await DriveCtx.tap_key(_ctx, KEY_ESCAPE)
+		await _ctx.wait(0.3)
+		if fan.is_open():
+			await _tap(c)   # a tap on the pill closes a sticky fan
+	_l("FAN|closed=%s" % str(not fan.is_open()))
+
+
+func _undo_leg() -> void:
+	var chip: Button = _app.get("_phone_undo_chip")
+	_l("UNDO|chip node=%s visible=%s can_undo_any=%s" % [str(chip != null), str(chip != null and chip.is_visible_in_tree()),
+		str(_app.can_undo_any()) if _app.has_method("can_undo_any") else "?"])
+	# a step to undo: CIVIL > Settlement > a tap on land. Domain switch by a hold on the domain tab (the fan).
+	var dom := _find("MEASURE", true, 700.0)
+	if dom.is_empty():
+		dom = _find("GENERATE", true, 700.0)
+	for e in DriveCtx.dump_ui(_ctx):
+		if float(e["rect"][1]) > 850.0 and str(e["text"]) in ["GENERATE", "CIVIL", "CARTO", "MEASURE"]:
+			dom = e
+	_l("UNDO|domain tab text=%s" % str(dom.get("text", "-")))
+	var c := _c(dom)
+	_touch(c, true)
+	await _ctx.wait(0.7)
+	await _frames(4)
+	var dfan = null
+	for n in _all(_app):
+		if n.get_script() != null and String((n.get_script() as Script).resource_path).ends_with("phone_domain_fan.gd"):
+			dfan = n
+	var centres: Dictionary = dfan.get("_centres") if dfan != null else {}
+	_l("UNDO|domain hold: fan open=%s centres=%s" % [str(dfan != null and dfan.is_open()), str(centres)])
+	await _ctx.capture("phone_domain_fan_open")
+	var civ_key := ""
+	for k in centres:
+		if String(k).begins_with("civ"):
+			civ_key = String(k)
+	if civ_key != "":
+		var to: Vector2 = centres[civ_key]
+		_drag_to(c.lerp(to, 0.5), c)
+		await _frames(3)
+		_drag_to(to, c.lerp(to, 0.5))
+		await _frames(3)
+		_touch(to, false)
+	else:
+		_touch(c, false)
+	await _ctx.wait(1.0)
+	_l("UNDO|domain now=%s" % str(_app.active_domain()))
+	await _ctx.capture("phone_after_domain_fan")
+	# the CIVIL sheet's palette
+	var b2 := _texts()
+	var civtab := {}
+	for e in DriveCtx.dump_ui(_ctx):
+		if float(e["rect"][1]) > 850.0 and str(e["text"]) == "CIVIL":
+			civtab = e
+	await _ctx.capture("phone_civil_sheet")   # the fan's release already raised the CIVIL sheet (frame phone_after_domain_fan)
+	_l("UNDO|civil sheet new=%s" % _new_since(b2))
+	# the Settlement cell, at the coordinates read off frame phone_after_domain_fan (its caption is drawn, not a Label)
+	await _tap(Vector2(210, 509))
+	var ok: bool = String(_app.armed_tool) == "settlement"
+	await _ctx.wait(0.5)
+	_l("UNDO|settlement armed tapped=%s armed=%s" % [str(ok), str(_app.armed_tool)])
+	# a land spot: walk a few spots until one drops a settlement
+	var n0: int = _app.bridge.settlements().size()
+	for f in [Vector2(150, 250), Vector2(230, 200), Vector2(100, 300), Vector2(300, 170), Vector2(60, 200)]:
+		await _tap(f)
+		await _ctx.wait(0.8)
+		_l("UNDO|tap %s armed=%s settlements=%d status=%s" % [str(f), str(_app.armed_tool), _app.bridge.settlements().size(),
+			str(_app.get("_status_text")) if _app.get("_status_text") != null else "-"])
+		if _app.bridge.settlements().size() != n0:
+			break
+	_l("UNDO|settlements %d -> %d right_sheet_open=%s chip visible=%s" % [n0, _app.bridge.settlements().size(),
+		str(_app.get("_right_sheet_open")), str(chip.is_visible_in_tree())])
+	await _ctx.capture("phone_after_drop")
+	if bool(_app.get("_right_sheet_open")):
+		await _close_top_right()
+	# the CIVIL sheet itself may cover the map band: its own close
+	_l("UNDO|after closing: detent=%s chip visible=%s chip rect=%s" % [str(_app.phone_detent()), str(chip.is_visible_in_tree()), str(DriveCtx.rect_of(chip))])
+	await _ctx.capture("phone_undo_chip_shown")
+	if chip.is_visible_in_tree():
+		var cr := DriveCtx.rect_of(chip)
+		var b3 := _texts()
+		await _tap(cr.get_center(), 0.8)   # a hold: the history popover
+		await _ctx.wait(0.6)
+		_l("UNDO|chip hold new=%s" % _new_since(b3))
+		await _ctx.capture("phone_undo_chip_hold")
+		await DriveCtx.tap_key(_ctx, KEY_ESCAPE)
+		await _ctx.wait(0.5)
+		var n1: int = _app.bridge.settlements().size()
+		await _tap(cr.get_center())
+		await _ctx.wait(0.8)
+		_l("UNDO|chip tap: settlements %d -> %d chip visible=%s" % [n1, _app.bridge.settlements().size(), str(chip.is_visible_in_tree())])
+
+
+## The undo chip through an edit a phone user makes: the domain fan to CARTO, a style preset in its sheet (a look change
+## is an undo step, `look_history`), then the chip: a hold shows the history popover, a tap undoes.
+func _undo2_leg() -> void:
+	var chip: Button = _app.get("_phone_undo_chip")
+	_l("UNDO2|start chip visible=%s can_undo_any=%s" % [str(chip.is_visible_in_tree()), str(_app.can_undo_any())])
+	var dom := {}
+	for e in DriveCtx.dump_ui(_ctx):
+		if float(e["rect"][1]) > 850.0 and str(e["text"]) in ["GENERATE", "CIVIL", "CARTO"]:
+			dom = e
+	var c := _c(dom)
+	_touch(c, true)
+	await _ctx.wait(0.7)
+	await _frames(4)
+	var dfan = null
+	for n in _all(_app):
+		if n.get_script() != null and String((n.get_script() as Script).resource_path).ends_with("phone_domain_fan.gd"):
+			dfan = n
+	var centres: Dictionary = dfan.get("_centres") if dfan != null else {}
+	if centres.has("cartography"):
+		var to: Vector2 = centres["cartography"]
+		_drag_to(c.lerp(to, 0.5), c)
+		await _frames(3)
+		_drag_to(to, c.lerp(to, 0.5))
+		await _frames(3)
+		_touch(to, false)
+	else:
+		_touch(c, false)
+	await _ctx.wait(1.2)
+	_l("UNDO2|domain now=%s" % str(_app.active_domain()))
+	await _ctx.capture("phone_carto_sheet")
+	var hit := {}
+	for _i in 8:
+		for e in DriveCtx.dump_ui(_ctx):
+			if str(e["text"]).strip_edges() == "Natural Vibrant" and float(e["rect"][1]) > 420.0 and float(e["rect"][1]) < 820.0:
+				hit = e
+		if not hit.is_empty():
+			break
+		await _swipe(Vector2(225, 760), Vector2(225, 520))
+		await _ctx.wait(0.4)
+	_l("UNDO2|preset button found=%s" % str(not hit.is_empty()))
+	if hit.is_empty():
+		return
+	await _tap(_c(hit))
+	await _ctx.wait(1.5)
+	_l("UNDO2|after preset: can_undo_any=%s chip visible=%s rect=%s" % [str(_app.can_undo_any()), str(chip.is_visible_in_tree()),
+		str(DriveCtx.rect_of(chip))])
+	# lower the sheet so the chip's band is clear (the sheet's own close)
+	var x := {}
+	for e in DriveCtx.dump_ui(_ctx):
+		var r: Array = e["rect"]
+		if String(e["class"]).contains("Button") and float(r[0]) > 370.0 and float(r[1]) > 380.0 and float(r[1]) < 520.0:
+			x = e
+	if not x.is_empty():
+		await _tap(_c(x))
+		await _ctx.wait(0.8)
+	_l("UNDO2|sheet lowered=%s detent=%s chip visible=%s rect=%s" % [str(not x.is_empty()), str(_app.phone_detent()),
+		str(chip.is_visible_in_tree()), str(DriveCtx.rect_of(chip))])
+	await _ctx.capture("phone_undo_chip_shown")
+	if not chip.is_visible_in_tree():
+		return
+	var cr := DriveCtx.rect_of(chip)
+	var b3 := _texts()
+	await _tap(cr.get_center(), 0.9)
+	await _ctx.wait(0.6)
+	_l("UNDO2|chip hold new=%s" % _new_since(b3))
+	await _ctx.capture("phone_undo_chip_hold")
+	await _tap(Vector2(300, 200))   # off the popover
+	await _ctx.wait(0.6)
+	var b4 := _texts()
+	await _tap(cr.get_center())
+	await _ctx.wait(1.0)
+	_l("UNDO2|chip tap: can_undo_any=%s chip visible=%s new=%s" % [str(_app.can_undo_any()), str(chip.is_visible_in_tree()),
+		_new_since(b4)])
+	await _ctx.capture("phone_after_chip_undo")
+
+
+func _quick_leg() -> void:
+	var b := _texts()
+	await _tap_text("MENU", true, 700.0)
+	await _ctx.wait(0.8)
+	_l("QUICK|MENU root has Quick=%s Customise=%s rows=%s" % [str(not _find("Quick", false, 100.0).is_empty()),
+		str(not _find("Customise", false, 100.0).is_empty()), _new_since(b)])
+	await _ctx.capture("phone_menu_root_nopins")
+	# the route a fresh install has: Preferences > Quick bar…
+	await _tap_text("Preferences", true, 100.0)
+	await _ctx.wait(0.8)
+	var b2 := _texts()
+	var ok := await _scroll_tap("Quick bar")
+	await _ctx.wait(1.2)
+	_l("QUICK|Preferences > Quick bar tapped=%s new=%s" % [str(ok), _new_since(b2)])
+	await _ctx.capture("phone_quick_bar_window")
+	for _i in 3:
+		if not await _close_top_right():
+			break
+	# set-up for the drawer: one pin stored the way the Customise window stores it (a settings write, not navigation)
+	var err: String = DccSettings.quick_bar_add("bar", "menu:17", "Change locations…")
+	var qb = _app.get("phone_quick")
+	if qb == null:
+		for n in _all(_app):
+			if n.get_script() != null and String((n.get_script() as Script).resource_path).ends_with("quick_bar_phone.gd"):
+				qb = n
+	if qb != null:
+		qb.refresh()
+	await _ctx.wait(0.8)
+	var drawer: Control = qb.drawer() if qb != null else null
+	_l("QUICK|pin added err='%s' hub=%s drawer=%s visible=%s" % [err, str(qb != null), str(drawer != null),
+		str(drawer != null and drawer.is_visible_in_tree())])
+	await _ctx.capture("phone_quick_grip")
+	if drawer != null:
+		var grip: Control = drawer.get("_grip")
+		var grip_rect: Rect2 = DriveCtx.rect_of(grip) if grip != null else Rect2()
+		_l("QUICK|grip rect=%s visible=%s drawer rect=%s" % [str(grip_rect), str(grip != null and grip.is_visible_in_tree()), str(drawer.get_global_rect())])
+		var b3 := _texts()
+		if grip_rect.size != Vector2.ZERO:
+			await _tap(grip_rect.get_center())
+		await _ctx.wait(0.8)
+		_l("QUICK|grip tap: new=%s" % _new_since(b3))
+		await _ctx.capture("phone_quick_drawer_open")
+	var b4 := _texts()
+	await _tap_text("MENU", true, 700.0)
+	await _ctx.wait(0.8)
+	_l("QUICK|MENU root with a pin: Quick=%s Customise=%s new=%s" % [str(not _find("Quick", false, 100.0).is_empty()),
+		str(not _find("Customise", false, 100.0).is_empty()), _new_since(b4)])
+	await _ctx.capture("phone_menu_root_onepin")
+	await _close_top_right()
+
+
+func run(ctx) -> void:
+	_ctx = ctx
+	_app = ctx.get_scene_root()
+	_vp = _app.get_viewport()
+	var ws := Vector2(DisplayServer.window_get_size())
+	var cv := _vp.get_visible_rect().size
+	_scale = ws / cv
+	await _boot()
+	_l("FORM|is_phone=%s is_tablet=%s canvas=%s window=%s scale=%s" % [str(DccTheme.is_phone()), str(DccTheme.is_tablet()),
+		str(cv), str(ws), str(_scale)])
+	await _ctx.capture("phone_world")
+	var only := OS.get_environment("MV_ONLY")
+	if only == "" or only.contains("overflow"):
+		await _overflow_leg()
+	if only == "" or only.contains("measure"):
+		await _measure_leg()
+	if only == "" or only.contains("fan"):
+		await _fan_leg()
+	if only == "" or (only.contains("undo") and not only.contains("undo2")):
+		await _undo_leg()
+	if only.contains("undo2"):
+		await _undo2_leg()
+	if only == "" or only.contains("quick"):
+		await _quick_leg()
+	_l("DONE")

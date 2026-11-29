@@ -1,0 +1,7 @@
+MV|phone|FORM|is_phone=true is_tablet=false canvas=(450.0, 975.0) window=(450.0, 975.0) scale=(1.0, 1.0)
+MV|phone|UNDO2|start chip visible=false can_undo_any=false
+MV|phone|UNDO2|domain now=cartography
+MV|phone|UNDO2|preset button found=true
+MV|phone|UNDO2|after preset: can_undo_any=false chip visible=false rect=[P: (17.0, 326.0), S: (52.0, 52.0)]
+MV|phone|UNDO2|sheet lowered=true detent=peek chip visible=false rect=[P: (17.0, 648.0), S: (52.0, 52.0)]
+MV|phone|DONE

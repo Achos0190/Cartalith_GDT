@@ -1,0 +1,38 @@
+"""Lists user-action controls (buttons, chips, toggles, menu items) per window file and per right-dock builder.
+Literal labels only; a label built at run time is reported as <dynamic> with its line. Read-only."""
+import re, sys, pathlib, collections
+sys.stdout.reconfigure(encoding="utf-8")
+root = pathlib.Path(sys.argv[1])
+files = sorted(list(root.glob("*_window.gd")) + list(root.glob("*_dialog.gd")) + [root / "right_dock.gd", root / "context_modules.gd", root / "pin_palette.gd", root / "landmark_filter_panel.gd", root / "colour_fill.gd", root / "colour_paint_tool.gd", root / "adjust_panel.gd", root / "section_strip.gd", root / "tool_bar.gd"])
+pats = [
+  ("action", re.compile(r'DccWidgets\.action\(\s*[^,]+,\s*"([^"]+)"')),
+  ("chip", re.compile(r'DccWidgets\.chip\(\s*[^,]+,\s*"([^"]+)"')),
+  ("text_button", re.compile(r'DccWidgets\.text_button\(\s*[^,]+,\s*"([^"]+)"')),
+  ("toggle", re.compile(r'DccWidgets\.toggle\(\s*[^,]+,\s*"([^"]+)"')),
+  ("confirm", re.compile(r'DccWidgets\.confirm\(\s*[^,]+,\s*"([^"]+)"')),
+  ("btn_text", re.compile(r'^\s*\w+\.text\s*=\s*"([^"]+)"')),
+  ("add_item", re.compile(r'add_(?:check_|radio_check_)?item\(\s*"([^"]+)"')),
+  ("own_btn", re.compile(r'_(?:btn|button|act|action|mk_button|make_button|small_button|foot_button)\(\s*(?:[^,"]+,\s*)?"([^"]+)"')),
+]
+func_re = re.compile(r'^(?:static )?func (\w+)')
+for f in files:
+    if not f.exists(): continue
+    out = collections.OrderedDict()
+    fn = "-"
+    prev = ""
+    for ln, line in enumerate(f.read_text(encoding="utf-8").splitlines(), 1):
+        m = func_re.match(line)
+        if m: fn = m.group(1)
+        s = line.split("##")[0]
+        for kind, p in pats:
+            for mm in p.finditer(s):
+                lab = mm.group(1)
+                if kind == "btn_text" and "Button" not in prev and "Button" not in s and not re.search(r'(btn|button|_b)\.text', s): continue
+                out.setdefault(fn, []).append(lab)
+        prev = line
+    print(f"== {f.name}")
+    for fn, labs in out.items():
+        seen = []
+        for l in labs:
+            if l not in seen: seen.append(l)
+        print(f"  {fn}: " + " | ".join(seen))

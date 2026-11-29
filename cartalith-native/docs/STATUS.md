@@ -484,7 +484,19 @@ advisor) gave each of its 79 table rows a verdict (72 confirmed, 5 partly, 1 wro
 findings, and ran a windowed pass with real input on the desktop (1600 x 900), the tablet (1280 x 800 and 1100 x 800) and the phone (a 384 x 832 dp window). Checked at:
 `DccTheme.classify` (a touch window is a tablet only at 900 dp of shortest side), `CommandIndex.build` and `search_block`, `viewport_host.gd::_build_navpad`, `menus.gd`
 (`_help`, `_docs_dir`, `_build_context_panel_menu`, the `ID_*` constants). No code changed; frames and run logs are in
-`cartalith-native/docs/evidence/menu-audit-verification-2026-11-29/`. What is left is queue item 5a in `OUTSTANDING_WORK.md`.
+`cartalith-native/docs/evidence/menu-audit-verification-2026-11-29/`.
+
+**Verified on Opus (2026-11-29, the pass the queue names; Claude Opus 5.5 at high effort, no Fable advisor available to
+the session).** It re-judged the PARTLY and WRONG verdicts at their symbols (P-12 and G-7 now CONFIRMED; X-2, X-10, T-8
+upheld; G-15 PARTLY: the phone's Measure reading is four taps away through `MENU ▸ Window ▸ Context panel ▸ Inspect`,
+because `right_dock.gd::show_measure` does not raise the sheet), spot-checked 22 CONFIRMED rows (all held), traced both
+anomalies windowed (the touch-tablet File one is X-19: a pointer click on a File popup shifted over its button runs
+`New world…` below about 1 000 dp of height; a finger through Godot's touch emulation did not), reached the phone's ⋮
+popover, quick drawer and tool fan (the undo chip only as a hidden node), and found a dead pin key (X-18: `CommandIndex.find_pin` resolves
+`menu:17` to a File readout) and a hidden phone quick-bar door (G-16). It added the selection-scoped actions (section
+2.17) and every window's internal actions (2.18). No code changed; runs, frames and the scan script are in
+`cartalith-native/docs/evidence/menu-audit-opus-2026-11-29/`. What is left is queue item 5a and three shell rows in
+`OUTSTANDING_WORK.md`.
 
 ### Zoom regression: the markers' bank points off the main thread (2026-11-29)
 

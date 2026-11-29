@@ -1,0 +1,222 @@
+== adjust_panel.gd
+  setup: +  | Reset layer
+  _build_entry: Up | Down | Delete
+  _build_curves: Add point | Remove point
+== asset_library_window.gd
+  _build_window_bar: Sort: slot order | Sort: name
+  _build_family_rail: Delete…
+  _build_slot_grid: Tag… | Collect… | Rename… | Duplicate | Delete | Add pin…
+  _fill_phone_drop_strip: + %s
+  _update_select_count: %s Select · %d
+  _build_inspector: ☆ | Apply name and colour
+  _refresh_refine: Undo %s
+  _on_validate: Validate
+  _build_slicer_modal: Reset view | %s · %s
+  _refresh_slicer_summary: Slice | Slice %d cells
+  _on_slicer_cell_selected: Slice this cell
+== browse_dialog.gd
+  _build_home_button: ⌂ Home
+  _build_foot: Cancel
+== city_viewer_window.gd
+  setup: Map look | Ink plan | Fit | + | −
+  _build_frozen_section: Freeze this town | Re-lay with current rules
+  _refresh_banner: Re-lay | Keep
+  _build_preview_banner: Show before | Apply | Cancel
+  _refill_picker: %s (%s)
+  _build_town_plan: New variant | Original
+== colour_fill.gd
+  build_into: Fill an area | Automatic cap | Land only | Commit fill | Discard
+== colour_paint_tool.gd
+  build_into: Paint on the map | Land only | Undo | Redo | Hide colour paint | Clear colour paint
+  _rebuild_layers: ● | %s  · %d | LOCKED | ▲ | ▼
+== conflicts_window.gd
+  _refresh: Draw a conflict
+== context_module_window.gd
+== context_modules.gd
+  build_faith: Select culture: %s
+  build_city: City viewer…
+  build_routes: Plan a journey from here
+  _subject_link: %s  · %s
+== context_window.gd
+  make_context: FOLLOW
+  attach_nav: ‹ BACK | FORWARD ›
+  follow: Follow the selection?
+== data_manager_window.gd
+  _build_window_bar: Close %s
+  _pattern_actions: Import heightmap… | Import GeoJSON… | Open project… | Import asset pack .zip… | Assets from a folder… | Export pack .zip… | Run
+  _checks_locate: Locate
+  _checks_actions: Run all validators
+  _build_wd_output_column: Browse…
+  _build_wd_footer: Export channel atlas… | Export %dK map… | Export heightmap…
+  _build_output_column: Choose…
+  _build_vault_block: Re-scan vault | Change folder… | Unlink
+  _build_tile_export_footer: Save as preset | Dry run | Export %d tiles
+== diagnostic_review_dialog.gd
+  open: Include the seed and generation parameters | Include the project file path
+== export_dialog.gd
+  setup: Current look | Choose… | Cancel export | Export
+  start_export: Replace file?
+== faction_roster_window.gd
+  setup: + Add faction | − Remove last
+  _build_identity_paint_notes: How heavily it paints → Cartography ▸ Feature style
+  _relation_card: Economy
+  _faith_run_button: Run belief model
+  _build_economy_readout: Trade flows →
+  _build_history_vault_row: Linked notes…
+  _colour_row: Reset
+  _fill_religion_library: New religion...
+  _religion_library_row: Edit | Delete
+  _religion_editor: Create religion | Cancel
+  _build_claims_block: Capital: %s › | Claim cells for this faction | Focus on capital
+  _build_influence_block: Analyse influence
+  _build_military_figures: Full breakdown → Civilization ▸ Military
+  _build_garrison_block: %s -- garrison %s · %s wall · defence %.2f
+  _build_conflicts_block: %s%s · %s · %s · %s
+  _build_settlement_sublist: %s — %s, %s | Transfer…
+  _open_transfer_menu: %d · %s
+== gen_info_dialog.gd
+  setup: Copy to clipboard
+== generation_rules_window.gd
+  _build: Close
+  _rebuild_presets: Reset
+== landmark_filter_panel.gd
+  refresh: Show all | Hide all | %s  %d | Scale with zoom
+== landmark_types_window.gd
+  _add_family: Open %s in the dock
+  _add_foot: Landmark icons… | Landmark label style…
+== llm_assistant_window.gd
+  _rebuild: Settings… | New | Open in a window | Paint region | Use the box | Clear region | View what is sent | View facts | Refresh | Reload | Reset | Stop | Send | Save to note
+  _fill_notes: No note chosen
+  _refresh_chips: Selection: %s
+  _maybe_ask_save_card: Save with the world | Not now
+  _on_proposal: Dismiss
+  _on_action_proposal: Dismiss | Apply %d action%s
+  _draw_view_card: Dismiss | Apply %d view change%s
+== llm_settings_window.gd
+  _rebuild: Allow knowledge search on this hosted endpoint | Refresh | Turn on Assistant enabled | Use for this run | Forget | Save key | Forget key | Token counter visible | Review consent… | Withdraw all consent
+  _build_profiles: New… | Duplicate | Rename… | Delete… | Make default | Reset
+  _refresh_profile_buttons: profile_new | profile_duplicate | profile_rename | profile_delete | profile_default | profile_reset
+  _models_render: Choose a model… | Type a name…
+== name_styles_window.gd
+  _build_import: Import CSV… | Export template…
+  _build_detail: Export .csv | Duplicate | Delete
+  _build_preview: Reseed
+  _build_assign: Use as world default | Clear default | Give to this faction | Give to every faction
+  _build_rename: Rename all… | Undo rename all
+== new_world_dialog.gd
+  _build: Imperial-seat tier (metropolis ★) | Biome carrying-capacity residual
+  _build_settlements_section: Village seeding (additive hamlets)
+  _build_auto_populate: Auto-populate the world
+  _build_desktop_footer: Cancel
+  _build_plates_row: - | +
+  _build_phone_actions: CANCEL | CREATE WORLD
+  _build_lake_balance: Lake water balance
+  _build_fixed_counts: Fixed settlement counts
+  _confirm_phone_memory: Large world
+== open_project_dialog.gd
+  _build_foot: Cancel | Open selected
+  _build_picker: %s New world… | Open project .ctl… | Import a heightmap… | Continue without a world
+== pin_palette.gd
+  _build: Cancel (keep the current kind)
+  _fill_grid: Add or edit pins…
+  _build_free: Use this label
+== place_editor_window.gd
+  _build_timeline: y%d | Add year | Go to year | Remove | Run simulation | Run & overwrite
+  _build_add_event_form: Add event
+  _build_layout: Generation rules… ↗
+  _build_identity: ⟳
+  _trade_row: %s %s %s -- %s, %s %d km
+  _build_traits: %s %s
+  _build_knowledge: Linked notes…
+  _build_backlinks: %s%s
+  _build_actions: Focus camera on settlement | Open in City Viewer | Delete place
+== planner_window.gd
+== quick_bar_window.gd
+  setup: ＋ Add to bar | ▲ Up | ▼ Down | ✕ Remove | Reset to empty | Export layout… | Import layout…
+  _apply_target_chrome: ＋ Replace the slot | Put every built-in back
+  _render_catalogue: No command matches \
+  import_from_path: Import a quick bar layout
+== right_dock.gd
+  refresh_note: Pop out
+  _build_context_header: CtxBack | CtxForward | CtxPin | CtxAskAbout | CtxPinToIt | CtxFollow
+  _open_tab_menu: Move left | Move right | Open in a window | Remove
+  _append_layers: Layer properties...
+  _build_settlement: Done editing | Economy | Politics | Logistics
+  _settlement_sphere_rows: Make this sphere a faction
+  _build_conflict: Ongoing | Delete conflict
+  _build_icon: Show settlement | Show landmark
+  _build_faction: Open in Factions…
+  _build_measure_actions: Save measurement | Copy reading | Copy saved as CSV | Plan a journey
+  _build_saved_measurements: Clear all
+  _build_region: Send to Data ▸ Export
+  _history_discard: ✕ discard the %d undone step%s
+  _confirm_revert: Revert to this state?
+  _build_sculpt: %s Undo | %s Redo | %s Commit to map | Discard draft
+  _sculpt_stamp_row: selected
+  _build_selected_stamp: Deselect | Show | Move up | Move down | Delete
+  _build_paint: %s Commit | Discard draft
+  _build_rock_paint: %s Commit | Discard draft
+  _paint_legend_row: arm
+  _build_stops: + add | reverse | Compare
+  _stops_row: selected
+  _build_selected_stop: Delete
+  _build_anno: Clear all
+  _build_anno_selected: ✕ delete label
+  _ext_section: %s %s
+== saved_journeys_window.gd
+  _refresh: Open the Journey planner
+== section_strip.gd
+  setup: close
+== settlement_types_window.gd
+  _build_list: + New type
+  _build_detail: Duplicate | Delete
+  _build_traits_chips: %s %s
+  _build_faction_defaults_link: Faction defaults now live in Factions ▸ Identity
+== shortcuts_dialog.gd
+  setup: Restore all to defaults
+  _row: reset
+== tool_bar.gd
+  _build_sculpt_options: Commit | Discard
+  _build_paint_options: Land only | Commit | Discard
+  _build_rock_options: Land only | Commit | Discard
+  _controls_paint: Spacing
+  _controls_way: Smooth
+  _controls_symmetry: Press the map… | Reset centre
+  _build_measure_options: Clear
+== travel_library_window.gd
+  _build: ‹ Entries | Close
+  _build_tab_strip: Reset tab to stock…
+  _refresh_tab_labels:  %s · %d 
+  _build_rail: + | ⧉ | ⇪ | ✕
+  _build_rail_row: %s%s   %s%s
+  _refresh_inspector: save definition | duplicate | revert
+== vault_window.gd
+  _build_connection: Connect vault… | Disconnect
+  _build_connection_header: Change vault…
+  _build_search: Search
+  _fill_search_results: Build the content index, then search again
+  _build_create: Create %s
+  _build_place_notes: Unlink | Attach an existing note…
+  _build_attached_to: Attach to %s
+  _build_attached_row: Open place editor | Reload source | Compare… | Detach
+  _build_frontmatter_row: Attach
+  _build_show_on_map: Show on map
+  _build_attach_picker: Attach to… | Cancel
+  _show_tree_menu: Rename folder... | Move folder... | Rename...
+  _build_editor_pane: ⧉ | ✎
+  _build_side_panel: Panel
+  _build_more: Disconnect
+  _build_browse_preview: %s: %s | Open to edit
+  _build_browse_centre: Centre on map
+  _build_links: Open | Reload source | Compare… | Detach
+  _compare_dialog: Reload source
+  _build_reader: Save local copy | Insert updated section into source…
+  _build_feedback: %s — %s | Preview & write Cartalith block… | Fill the note's own fields… | Remove the Cartalith block…
+  _preview_dialog: Don't ask again
+  _build_overview: %s %s — %s (%s)%s
+  _build_pick_entity: Find settlements
+  _build_places_without_notes: Connect a vault folder…
+  _pwn_table: Show %d more (%d not shown)
+  _pwn_row: New from template… | Attach existing…
+  _build_index: Refresh index | Rebuild
+== world_data_window.gd

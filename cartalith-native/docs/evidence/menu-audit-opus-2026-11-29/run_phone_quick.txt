@@ -1,0 +1,16 @@
+MV|phone|FORM|is_phone=true is_tablet=false canvas=(450.0, 975.0) window=(450.0, 975.0) scale=(1.0, 1.0)
+MV|phone|UNDO2|start armed=inspect chip visible=false can_undo_any=false
+MV|phone|UNDO2|tap (140.0, 150.0) -> Delete chip false
+MV|phone|UNDO2|tap (95.0, 150.0) -> Delete chip false
+MV|phone|UNDO2|tap (60.0, 145.0) -> Delete chip false
+MV|phone|UNDO2|tap (380.0, 230.0) -> Delete chip false
+MV|phone|QUICK|MENU root has Quick=false Customise=false rows=program · data · preferences // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the card // Rahnashwell · 1.1 GB // MENUS // ⧉ // File // new · open · save · export · storage // 21 // › // ✎ // Edit // undo · clipboard · find · reset // 14 // ▦ // Assets // library · packs · families · landmark types // ◍ // Records // data manager · records · technical // Story // time · journeys · conflicts · notes // 12 // ⚙ // Preferences // performance · graphics · LOD · memory · app // 34 // ▢ // Window // regions · session · 3D · workspace · layouts // ? // Help // documentation · shortcuts · credits · about // 7 // STATUS // Next // 256 x 160 cells, 400 x 250 km, seed 4242 // World // Resolution // 256×160 working
+MV|phone|SCROLL-MISS|Quick bar
+MV|phone|QUICK|Preferences > Quick bar tapped=false new=
+MV|phone|QUICK|pin added err='' hub=true drawer=true visible=true
+MV|phone|QUICK|grip rect=[P: (0.0, 348.5), S: (52.0, 103.0)] visible=true drawer rect=[P: (0.0, 92.0), S: (450.0, 616.0)]
+MV|phone|QUICK|grip tap: new=QUICK  1 // asset packs   /Packs
+Unavailable: A readout shows a value; there is no // Customise…
+Pin, unpin and reorder commands
+MV|phone|QUICK|MENU root with a pin: Quick=false Customise=true new=program · data · preferences // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the card // Rahnashwell · 1.1 GB // QUICK // asset packs   /Packs // Unavailable: A readout shows a value; there is nothing to run. // Customise… // Pin, unpin and reorder commands // › // MENUS // ⧉ // File // new · open · save · export · storage // 21 // ✎ // Edit // undo · clipboard · find · reset // 14 // ▦ // Assets // library · packs · families · landmark types // ◍ // Records // data manager · records · technical // Story // time · journeys · conflicts · notes // 12 // ⚙ // Preferences // performance · graphics · LOD · memory · app // 34 // ▢ // Window // regions · session · 3D · workspace · layouts // ? // Help // documentation · shortcuts · credits · about // 7 // STATUS
+MV|phone|DONE

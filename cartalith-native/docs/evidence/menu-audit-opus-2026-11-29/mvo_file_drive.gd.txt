@@ -1,0 +1,198 @@
+extends RefCounted
+## Opus verification of MENU_FUNCTION_AUDIT.md (queue item 5), anomaly 1: on the touch tablet bars, File rows targeted
+## after "New world…" did not activate in the Sonnet pass. Scratch, not product. Real input only (mouse events with
+## device 0 as the old harness sent, then a finger: ScreenTouch plus the emulated mouse with device -1). Passive
+## listeners log which menu id fired and who opened the New world dialog (get_stack()). Lines start "MV|".
+
+var _ctx
+var _app
+var _vp: Viewport
+var _form := ""
+var _log_ids: Array = []
+
+
+func _l(s: String) -> void:
+	_ctx.log("MV|%s|%s" % [_form, s])
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await _app.get_tree().process_frame
+
+
+func _press(p: Vector2, down: bool, touch: bool) -> void:
+	if touch:
+		var t := InputEventScreenTouch.new()
+		t.index = 0
+		t.pressed = down
+		t.position = p
+		_vp.push_input(t)
+	var m := InputEventMouseButton.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION if touch else 0
+	m.button_index = MOUSE_BUTTON_LEFT
+	m.pressed = down
+	m.position = p
+	m.global_position = p
+	m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+	_vp.push_input(m)
+
+
+## The device path: a finger as the OS hands it to Godot (`Input.parse_input_event`), which then emulates the mouse
+## itself when `emulate_mouse_from_touch` is on. Window coordinates (the canvas here: no stretch at density 1.0).
+func _os_touch(p: Vector2, down: bool) -> void:
+	var t := InputEventScreenTouch.new()
+	t.index = 0
+	t.pressed = down
+	t.position = p
+	Input.parse_input_event(t)
+
+
+func _move(p: Vector2, touch: bool) -> void:
+	var m := InputEventMouseMotion.new()
+	m.device = InputEvent.DEVICE_ID_EMULATION if touch else 0
+	m.position = p
+	m.global_position = p
+	_vp.push_input(m)
+
+
+func _nwd_visible() -> bool:
+	return _app.new_world_dialog != null and _app.new_world_dialog.visible
+
+
+func _visible_windows() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for n in _all(_app.get_tree().root):
+		if n is Window and n != _app.get_tree().root and (n as Window).visible:
+			out.append("%s(%s)" % [n.name, n.get_class()])
+	return out
+
+
+func _all(n: Node, out: Array = []) -> Array:
+	out.append(n)
+	for c in n.get_children(true):
+		_all(c, out)
+	return out
+
+
+func _esc_all() -> void:
+	for _i in 4:
+		await DriveCtx.tap_key(_ctx, KEY_ESCAPE)
+		await _ctx.wait(0.15)
+	if _nwd_visible():
+		_app.new_world_dialog.hide()   # teardown only: the leg under test has already been logged
+	await _ctx.wait(0.3)
+
+
+func _boot() -> void:
+	var first := "+ NEW WORLD" if DccTheme.is_phone() else "Continue without a world"
+	var e: Dictionary = {}
+	for _i in 80:
+		for x in DriveCtx.dump_ui(_ctx, first):
+			if str(x["text"]) == first:
+				e = x
+		if not e.is_empty():
+			break
+		await _ctx.wait(0.25)
+	var r: Array = e["rect"]
+	await DriveCtx.click(_ctx, Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0))
+	await _ctx.wait(1.0)
+
+
+## One File-menu leg: open the bar entry with `touch` or a mouse, log the popup at press and at release, then pick `row`
+## with Down/Enter keys and log what opened.
+func _leg(tag: String, menu: String, row: String, touch: bool, os := false) -> void:
+	await _esc_all()
+	var mb := DriveCtx._menu_button(_ctx, menu)
+	if mb == null:
+		_l("%s|NO-MENU|%s" % [tag, menu])
+		return
+	var pop := mb.get_popup()
+	var c := DriveCtx.rect_of(mb).get_center()
+	_log_ids.clear()
+	var nwd0 := _nwd_visible()
+	if os:
+		_os_touch(c, true)
+	else:
+		_move(c, touch)
+		await _frames(2)
+		_press(c, true, touch)
+	await _frames(3)
+	var vis_down := pop.visible
+	var nwd_down := _nwd_visible()
+	if os:
+		_os_touch(c, false)
+	else:
+		_press(c, false, touch)
+	await _frames(5)
+	var vis_up := pop.visible
+	var nwd_up := _nwd_visible()
+	_l("%s|OPEN|menu=%s touch=%s btn=%s popup_down=%s popup_up=%s popup_rect=%s focused=%d nwd_before=%s nwd_after_down=%s nwd_after_up=%s ids=%s windows=%s focus_owner=%s" % [
+		tag, menu, str(touch), str(DriveCtx.rect_of(mb)), str(vis_down), str(vis_up),
+		str(Rect2(pop.position, pop.size)), pop.get_focused_item(), str(nwd0), str(nwd_down), str(nwd_up),
+		str(_log_ids), str(_visible_windows()), str(_vp.gui_get_focus_owner())])
+	await _ctx.capture("%s_%s_open" % [_form, tag])
+	if not vis_up:
+		return
+	var want := -1
+	for i in pop.item_count:
+		if pop.get_item_text(i).to_lower().trim_suffix("…").begins_with(row.to_lower()):
+			want = i
+			break
+	_l("%s|ROWS|first=%s want=%d (%s) disabled=%s" % [tag, pop.get_item_text(0), want,
+		pop.get_item_text(want) if want >= 0 else "-", str(pop.is_item_disabled(want)) if want >= 0 else "-"])
+	if want < 0:
+		return
+	var guard := pop.item_count + 2
+	var downs := 0
+	while pop.get_focused_item() != want and guard > 0:
+		await DriveCtx.tap_key(_ctx, KEY_DOWN)
+		downs += 1
+		guard -= 1
+	var reached := pop.get_focused_item() == want
+	await DriveCtx.tap_key(_ctx, KEY_ENTER)
+	await _ctx.wait(0.8)
+	_l("%s|PICK|row=%s downs=%d reached=%s ids=%s nwd=%s windows=%s" % [tag, row, downs, str(reached), str(_log_ids),
+		str(_nwd_visible()), str(_visible_windows())])
+	await _ctx.capture("%s_%s_pick" % [_form, tag])
+
+
+func run(ctx) -> void:
+	_ctx = ctx
+	_app = ctx.get_scene_root()
+	_vp = _app.get_viewport()
+	_form = "phone" if DccTheme.is_phone() else ("tablet" if DccTheme.is_tablet() else "desktop")
+	await _boot()
+	_l("FORM|is_phone=%s is_tablet=%s is_touch=%s canvas=%s" % [str(DccTheme.is_phone()), str(DccTheme.is_tablet()),
+		str(DccTheme.is_touch()), str(_vp.get_visible_rect().size)])
+	# passive listeners: which id each bar popup emitted, and who opened the New world dialog
+	for n in _all(_app):
+		if n is MenuButton:
+			var mname := (n as MenuButton).text
+			(n as MenuButton).get_popup().id_pressed.connect(func(id: int): _log_ids.append("%s:%d" % [mname, id]))
+	_app.new_world_dialog.about_to_popup.connect(func():
+		var fr: PackedStringArray = []
+		for f in get_stack():
+			fr.append("%s:%s" % [String(f["source"]).get_file(), String(f["function"])])
+		if fr.is_empty() and Engine.has_method("capture_script_backtraces"):
+			for bt in Engine.capture_script_backtraces(false):
+				fr.append(str(bt.format()).replace("\n", " / "))
+		_l("NWD-OPENED-BY|%s" % " < ".join(fr)))
+	var bar: PackedStringArray = []
+	for n in _all(_app):
+		if n is MenuButton and (n as MenuButton).is_visible_in_tree():
+			bar.append((n as MenuButton).text)
+	_l("BAR|%s" % ", ".join(bar))
+	# no world yet: the old pass's order (New world… first, then later rows)
+	await _leg("m_new", "File", "New world", false)
+	await _leg("m_change", "File", "Change locations", false)
+	await _leg("m_records", "Records", "Name styles", false)
+	await _leg("t_change", "File", "Change locations", true)
+	await _leg("t_new", "File", "New world", true)
+	await _leg("t_change2", "File", "Change locations", true)
+	await _leg("t_records", "Records", "Name styles", true)
+	_l("EMULATE|emulate_mouse_from_touch=%s" % str(ProjectSettings.get_setting("input_devices/pointing/emulate_mouse_from_touch")))
+	await _leg("os_records", "Records", "Name styles", true, true)
+	await _leg("os_new", "File", "New world", true, true)
+	await _leg("os_change", "File", "Change locations", true, true)
+	await _esc_all()
+	_l("DONE")

@@ -1,0 +1,80 @@
+extends RefCounted
+## Opus verification of MENU_FUNCTION_AUDIT.md (queue item 5), X-12 extended: a menu row added without an explicit id
+## (`menus.gd::_readout`, `_todo`, `_signpost`: `PopupMenu.add_item(text)`) takes its index as its id, so it can carry a
+## `menu:<id>` pin key equal to a real command's. `CommandIndex.find_pin` returns the FIRST row with the key. This lists every
+## pinnable row whose own key resolves to a different row, then stores one such pin the way the right-click and Customise
+## paths store it (`DccSettings.quick_bar_add("bar", row.pin_key, row.title)`, set-up) and reads the chip the desktop bar
+## draws. Scratch, not product. Lines start "MV|".
+
+var _ctx
+var _app
+
+
+func _l(s: String) -> void:
+	_ctx.log("MV|%s|%s" % ["phone" if DccTheme.is_phone() else ("tablet" if DccTheme.is_tablet() else "desktop"), s])
+
+
+func run(ctx) -> void:
+	_ctx = ctx
+	_app = ctx.get_scene_root()
+	for _i in 80:
+		var hit := false
+		for e in DriveCtx.dump_ui(ctx, "Continue without a world"):
+			if str(e["text"]) == "Continue without a world":
+				var r: Array = e["rect"]
+				await DriveCtx.click(ctx, Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0))
+				hit = true
+		if hit:
+			break
+		await ctx.wait(0.25)
+	await ctx.wait(1.0)
+	_app.bridge.generate({"seed": 4242, "width_km": 400.0, "grid_w": 256, "grid_h": 160,
+		"archetype": "", "villages": true, "sea_level": 0.45}, true)
+	while _app.bridge.generating:
+		await ctx.wait(0.25)
+	await ctx.wait(2.0)
+	var idx := CommandIndex.new()
+	idx.build(_app, _app.bridge)
+	var rows: Array = idx.all()
+	var by_key := {}
+	for r in rows:
+		var k := String(r.get("pin_key", ""))
+		if k.begins_with("menu:"):
+			by_key[k] = int(by_key.get(k, 0)) + 1
+	var shared := 0
+	for k in by_key:
+		if int(by_key[k]) > 1:
+			shared += 1
+	var bad: PackedStringArray = []
+	var pinnable := 0
+	for r in rows:
+		if not bool(r.get("pinnable", false)):
+			continue
+		pinnable += 1
+		var k := String(r["pin_key"])
+		var got := idx.find_pin(k)
+		if String(got.get("title", "")) != String(r["title"]) or String(got.get("group", "")) != String(r["group"]):
+			bad.append("%s ▸ %s [%s] -> %s ▸ %s (kind %s, pinnable %s)" % [r["group"], r["title"], k, got.get("group", "-"),
+				got.get("title", "-"), got.get("kind", "-"), str(got.get("pinnable", "-"))])
+	_l("INDEX|rows=%d pinnable=%d menu_keys=%d keys_shared_by_2plus_rows=%d pinnable_rows_resolving_elsewhere=%d" % [rows.size(),
+		pinnable, by_key.size(), shared, bad.size()])
+	for b in bad:
+		_l("MISRESOLVE|%s" % b)
+	# set-up: the Change locations row pinned exactly as quick_bar_menu_pin.gd::_on_choice stores it
+	var target := {}
+	for r in rows:
+		if String(r.get("title", "")) == "Change locations" and bool(r.get("pinnable", false)):
+			target = r
+	_l("TARGET|%s pin_key=%s" % [str(target.get("title", "-")), str(target.get("pin_key", "-"))])
+	if not target.is_empty():
+		var why := DccSettings.quick_bar_add("bar", String(target["pin_key"]), String(target["title"]))
+		await ctx.wait(1.0)
+		var chips: PackedStringArray = []
+		for e in DriveCtx.dump_ui(ctx):
+			var t := str(e["text"])
+			if t.to_lower().contains("asset packs") or t.to_lower().contains("change locations"):
+				chips.append("%s @%s enabled=%s tip=%s" % [t, str(e["rect"]), str(e.get("enabled", "?")), str(e.get("tooltip", "")).substr(0, 90)])
+		_l("CHIP|add='%s' drawn: %s" % [why, " ;; ".join(chips)])
+		await ctx.capture("desktop_pin_change_locations")
+		DccSettings.quick_bar_remove("bar", String(target["pin_key"]))
+	_l("DONE")

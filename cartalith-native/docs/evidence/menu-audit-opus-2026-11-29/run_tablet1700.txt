@@ -1,0 +1,28 @@
+MV|tablet|FORM|is_phone=false is_tablet=true is_touch=true canvas=(1684.0, 1000.0)
+MV|tablet|BAR|File, Edit, Assets, Records, Story, Preferences, Window, Help
+MV|tablet|m_new|OPEN|menu=File touch=false btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup_down=true popup_up=true popup_rect=[P: (73.0, 29.0), S: (446.0, 951.0)] focused=-1 nwd_before=false nwd_after_down=false nwd_after_up=false ids=[] windows=["@PopupMenu@1616(PopupMenu)"] focus_owner=<Object#null>
+MV|tablet|m_new|ROWS|first=New world… want=0 (New world…) disabled=false
+MV|tablet|NWD-OPENED-BY|mvo_file_drive.gd:<anonymous lambda> < app.gd:open_new_world < menus.gd:_on_file < drive_ctx.gd:tap_key < mvo_file_drive.gd:_leg < drive_ctx.gd:tap_key < drive_ctx.gd:_frames
+MV|tablet|m_new|PICK|row=New world downs=1 reached=true ids=["File:10"] nwd=true windows=["@AcceptDialog@184(AcceptDialog)"]
+MV|tablet|m_change|OPEN|menu=File touch=false btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup_down=true popup_up=true popup_rect=[P: (73.0, 29.0), S: (446.0, 951.0)] focused=-1 nwd_before=false nwd_after_down=false nwd_after_up=false ids=[] windows=["@PopupMenu@1616(PopupMenu)"] focus_owner=<Object#null>
+MV|tablet|m_change|ROWS|first=New world… want=19 (Change locations…) disabled=false
+MV|tablet|m_change|PICK|row=Change locations downs=8 reached=true ids=["File:17"] nwd=false windows=["@AcceptDialog@8750(AcceptDialog)"]
+MV|tablet|m_records|OPEN|menu=Records touch=false btn=[P: (286.0, 0.0), S: (81.0, 51.0)] popup_down=true popup_up=true popup_rect=[P: (252.0, 31.0), S: (408.0, 786.0)] focused=-1 nwd_before=false nwd_after_down=false nwd_after_up=false ids=[] windows=["@PopupMenu@1721(PopupMenu)"] focus_owner=<Object#null>
+MV|tablet|m_records|ROWS|first=⧉ Data manager want=10 (Name styles…) disabled=false
+MV|tablet|m_records|PICK|row=Name styles downs=8 reached=true ids=["Records:736"] nwd=false windows=["@AcceptDialog@8779(AcceptDialog)"]
+MV|tablet|t_change|OPEN|menu=File touch=true btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup_down=false popup_up=false popup_rect=[P: (73.0, 29.0), S: (446.0, 951.0)] focused=-1 nwd_before=false nwd_after_down=false nwd_after_up=false ids=[] windows=[] focus_owner=<Object#null>
+MV|tablet|t_new|OPEN|menu=File touch=true btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup_down=false popup_up=false popup_rect=[P: (73.0, 29.0), S: (446.0, 951.0)] focused=-1 nwd_before=false nwd_after_down=false nwd_after_up=false ids=[] windows=[] focus_owner=<Object#null>
+MV|tablet|t_change2|OPEN|menu=File touch=true btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup_down=false popup_up=false popup_rect=[P: (73.0, 29.0), S: (446.0, 951.0)] focused=-1 nwd_before=false nwd_after_down=false nwd_after_up=false ids=[] windows=[] focus_owner=<Object#null>
+MV|tablet|t_records|OPEN|menu=Records touch=true btn=[P: (286.0, 0.0), S: (81.0, 51.0)] popup_down=false popup_up=false popup_rect=[P: (286.0, 51.0), S: (340.0, 718.0)] focused=-1 nwd_before=false nwd_after_down=false nwd_after_up=false ids=[] windows=[] focus_owner=<Object#null>
+MV|tablet|EMULATE|emulate_mouse_from_touch=true
+MV|tablet|os_records|OPEN|menu=Records touch=true btn=[P: (286.0, 0.0), S: (81.0, 51.0)] popup_down=true popup_up=true popup_rect=[P: (252.0, 31.0), S: (408.0, 786.0)] focused=-1 nwd_before=false nwd_after_down=false nwd_after_up=false ids=[] windows=["@PopupMenu@1721(PopupMenu)"] focus_owner=<Object#null>
+MV|tablet|os_records|ROWS|first=⧉ Data manager want=10 (Name styles…) disabled=false
+MV|tablet|os_records|PICK|row=Name styles downs=8 reached=true ids=["Records:736"] nwd=false windows=["@AcceptDialog@8779(AcceptDialog)"]
+MV|tablet|os_new|OPEN|menu=File touch=true btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup_down=true popup_up=true popup_rect=[P: (73.0, 29.0), S: (446.0, 951.0)] focused=-1 nwd_before=false nwd_after_down=false nwd_after_up=false ids=[] windows=["@PopupMenu@1616(PopupMenu)"] focus_owner=<Object#null>
+MV|tablet|os_new|ROWS|first=New world… want=0 (New world…) disabled=false
+MV|tablet|NWD-OPENED-BY|mvo_file_drive.gd:<anonymous lambda> < app.gd:open_new_world < menus.gd:_on_file < drive_ctx.gd:tap_key < mvo_file_drive.gd:_leg < drive_ctx.gd:tap_key < drive_ctx.gd:_frames
+MV|tablet|os_new|PICK|row=New world downs=1 reached=true ids=["File:10"] nwd=true windows=["@AcceptDialog@184(AcceptDialog)"]
+MV|tablet|os_change|OPEN|menu=File touch=true btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup_down=true popup_up=true popup_rect=[P: (73.0, 29.0), S: (446.0, 951.0)] focused=-1 nwd_before=false nwd_after_down=false nwd_after_up=false ids=[] windows=["@PopupMenu@1616(PopupMenu)"] focus_owner=<Object#null>
+MV|tablet|os_change|ROWS|first=New world… want=19 (Change locations…) disabled=false
+MV|tablet|os_change|PICK|row=Change locations downs=8 reached=true ids=["File:17"] nwd=false windows=["@AcceptDialog@8925(AcceptDialog)"]
+MV|tablet|DONE

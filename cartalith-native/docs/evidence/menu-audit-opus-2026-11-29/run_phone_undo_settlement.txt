@@ -1,0 +1,15 @@
+MV|phone|FORM|is_phone=true is_tablet=false canvas=(450.0, 975.0) window=(450.0, 975.0) scale=(1.0, 1.0)
+MV|phone|UNDO|chip node=true visible=false can_undo_any=false
+MV|phone|UNDO|domain tab text=GENERATE
+MV|phone|UNDO|domain hold: fan open=true centres={ "world": (86.14519, 766.091), "civilization": (168.0, 734.6699), "cartography": (249.8548, 766.091) }
+MV|phone|UNDO|domain now=civilization
+MV|phone|UNDO|civil sheet new=
+MV|phone|UNDO|settlement armed tapped=true armed=settlement
+MV|phone|UNDO|tap (150.0, 250.0) armed=settlement settlements=215 status=-
+MV|phone|UNDO|tap (230.0, 200.0) armed=settlement settlements=215 status=-
+MV|phone|UNDO|tap (100.0, 300.0) armed=settlement settlements=215 status=-
+MV|phone|UNDO|tap (300.0, 170.0) armed=settlement settlements=215 status=-
+MV|phone|UNDO|tap (60.0, 200.0) armed=settlement settlements=215 status=-
+MV|phone|UNDO|settlements 215 -> 215 right_sheet_open=true chip visible=false
+MV|phone|UNDO|after closing: detent=peek chip visible=false chip rect=[P: (17.0, 531.0), S: (52.0, 52.0)]
+MV|phone|DONE

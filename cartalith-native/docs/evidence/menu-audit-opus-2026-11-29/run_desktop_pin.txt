@@ -1,0 +1,5 @@
+MV|desktop|INDEX|rows=504 pinnable=106 menu_keys=263 keys_shared_by_2plus_rows=15 pinnable_rows_resolving_elsewhere=1
+MV|desktop|MISRESOLVE|File ▸ Change locations [menu:17] -> File ▸ asset packs   /Packs (kind readout, pinnable false)
+MV|desktop|TARGET|Change locations pin_key=menu:17
+MV|desktop|CHIP|add='Already pinned.' drawn: asset packs   /… @[164.0, 41.0, 122.0, 30.0] enabled=false tip=asset packs   /Packs -- unavailable: A readout shows a value; there is nothing to run.
+MV|desktop|DONE
