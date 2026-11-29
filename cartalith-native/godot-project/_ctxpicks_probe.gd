@@ -280,6 +280,20 @@ func _run() -> void:
 		var before_n: int = bridge.route_count()
 		await _click_row(_row("Delete “%s”" % rname))
 		_ok("RT Delete removed the committed route", bridge.route_count(), before_n - 1)
+		## **The planner is its own window on the desktop (PC-8, Ruling DY: `app.planner_in_window()`), not a view swap, so
+		## the click above left a 1280 x 780 window open over the map for the rest of the run.** The RV leg reads the
+		## framebuffer under the map, found 2026-11-29: the trace and the catchment were drawn (the status bar said "traced
+		## over 60 cells", the overlay held both) and the frame showed the planner, so "RV trace ink covers >= 95%" and
+		## "RV >= 90% of masked samples shaded" failed on 0 of 58 and 0 of 44. The product was right and the probe stale.
+		## Closed here, and asserted both ways so a planner that stopped opening in a window, or one this probe cannot close,
+		## is a failure rather than another silent cover.
+		var planner_win = app.journey_planner_view.get("_window")
+		if app.planner_in_window():
+			_ok_true("RT the planner opened as a desktop window (PC-8)", planner_win != null and planner_win.visible)
+			if planner_win != null:
+				planner_win.hide()
+			await _frames(3)
+			_ok_true("RT the planner window is closed before the pixel legs read the map", planner_win == null or not planner_win.visible)
 
 	# -- ST: sculpt-stamp pick + Select/Hide/Move up/down/Delete -----------------
 	app.select_domain("world")

@@ -4015,6 +4015,18 @@ func _touch_scroll_arbitrate(ctl: Control, unit: float) -> void:
 	if ctl is SpinBox and DccTheme.is_tablet():
 		DccWidgets.touch_focus_field((ctl as SpinBox).get_line_edit(), 8.0 * unit)
 		DccWidgets.touch_spinbox(ctl as SpinBox, 8.0 * unit)
+	## A plain `LineEdit` and an `HSlider` in a window (2026-11-29, row "Touch scroll, still blocking after shell batch B"). A
+	## `LineEdit` takes the press, so a vertical drag that began on one scrolled nothing (measured on the tablet's Vault
+	## window, 1700x1000), and an `HSlider` writes its value on touch-DOWN (`PgSlider`'s header). Both go through the same
+	## press/slop/verdict classes the docks use (`touch_focus_field()`, `touch_slider()`), each of which refuses a node that
+	## already has a script (`ramp_bar.gd` owns its drag on purpose and keeps it). The `LineEdit` half is tablet only, like the
+	## `SpinBox` above: `PgField` parks `focus_mode` at NONE, which refuses a programmatic `grab_focus()`, and the phone's
+	## vault editor broke on exactly that (see this function's header), so the phone's windows reach it only through their own
+	## `phone_fit()`.
+	if ctl is LineEdit and DccTheme.is_tablet():
+		DccWidgets.touch_focus_field(ctl as LineEdit, 8.0 * unit)
+	elif ctl is HSlider:
+		DccWidgets.touch_slider(ctl as HSlider, 8.0 * unit)
 	if ctl is OptionButton:
 		DccWidgets.touch_popup((ctl as OptionButton).get_popup(), 8.0 * unit)
 	elif ctl is MenuButton:

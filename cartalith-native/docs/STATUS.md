@@ -438,10 +438,37 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   change signal) shows it. Drive `godot-project/tools/touch_grab_drive.gd` on phone (450 x 975 at 1.171875, the 384 x 832
   dp layout of 1080 x 2340 at 2.8125, whose window does not fit this screen), tablet and desktop; mutants
   `tools/touch_grab_mutants.py` (eight, each turns the phone run red on its own check). Not yet checked on a device.
-- **Open:** Ruling HO's tablet worlds grid, touch scroll on a few controls, GUI replacement
+- **Open:** Ruling HO's tablet worlds grid, touch scroll in the windows the census cannot drive, GUI replacement
   stages 3 and 5 to 7, BUILD_ANSWERS §3/§4, `DCC_SHELL_SPEC.md` §11, F5 ring slots (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (DCC shell, GUI replacement and Map context groups; MS-1 to MS-11 and PC
   entries; shell batches A and B).
+- **Touch scroll in windows** (2026-11-29, closes OUTSTANDING's "Touch scroll, still blocking after shell batch B"): the
+  census (`tools/shell_batch_b_census_drive.gd`, tablet 1700x1000 and phone 450x975, real touch drags) now brings each
+  control into its scroller before measuring, measures only the Window that takes input (an open embedded dialog is
+  modal, so every dock control measured behind it read "blocks" before), reports `ramp_bar.gd` as owning its drag on
+  purpose, and drives 21 more windows (faction roster, world data, settlement types, generation info, shortcuts,
+  assistant settings, quick bar, places without notes, name styles, saved journeys, conflicts list, export dialog,
+  storage locations, undo history, credits, about, vault browse, place editor, city viewer, frozen towns report,
+  heightmap import) and nine Data manager pages, plus two bed windows it builds (a plain `LineEdit`, `HSlider` and
+  `SpinBox` in a tall scroller). Found and fixed on the tablet: a plain `LineEdit` in a window scrolled nothing and kept
+  the focus the drag gave it (faction roster, assistant settings, place editor; 4 of 4 blocked) and an unscripted window
+  `HSlider` took the drag as a value edit (bed: 2 edited); `DccShell._touch_scroll_arbitrate` now gives the window hook
+  `touch_focus_field` for a `LineEdit` (tablet only: `PgField` parks `focus_mode`, which refused a programmatic
+  `grab_focus` on the phone's vault editor) and `touch_slider` for an `HSlider`. The file browser's "New folder" row
+  blocked on both touch forms and its file rows on the tablet (`browse_dialog.gd`: PASS, the row acts on the tap's
+  release through `TAP_META` and `DccWidgets.is_tap`). Phone `SpinBox`es and sliders in real windows already passed
+  (New World, assistant settings, place editor); measured, not changed. Result, both forms: 0 failures; a tap still
+  focuses a field (8 of 8), no drag leaves one focused, `LineEdit`/`HSlider`/`SpinBox` measured in 5/3/5 windows.
+  Mutants (tablet): LineEdit hook off 6 of 8 blocked, slider hook off 2 edited values, browse row STOP 1 blocked on
+  tablet and phone, each red. Desktop control `tools/shell_touch_fields_desktop_drive.gd`: no script on the fields,
+  a click focuses at once, a click sets the slider. `_ve5_probe` tablet 84 checks with 1 failure that fails identically
+  on origin/main (a 1000-wide panel-placement check), phone 90 of 90.
+- **`_ctxpicks` was green in the product, red in the probe** (2026-11-29, closes the row "Context card: faction rows
+  only when the click hits no object"): the faction rows are offered on every claimed cell and the faction legs pass;
+  the two failing checks were the RV pixel legs (trace ink 0 of 58, catchment 0 of 44). The RT leg's "Open in Journey
+  Planner" opens the planner as its own desktop window (PC-8, `planner_in_window`), which stayed over the map for the
+  rest of the run; the status bar and the overlay both held the trace. `_ctxpicks_probe.gd` closes the window after RT
+  and asserts it opened and closed (145 of 145; without the close, 142 of 145 with those two RV checks red).
 
 ### Android and devices
 

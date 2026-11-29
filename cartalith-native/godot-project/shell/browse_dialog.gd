@@ -1033,7 +1033,9 @@ func _build_row(path: String, entry_name: String, live: bool, meta: String) -> C
 	## double-click-to-enter are untouched, and it also lets a flick reach the
 	## `ScrollContainer` above -- without which a phone could not scroll a
 	## directory listing at all.
-	if _phone and wrap.mouse_filter == Control.MOUSE_FILTER_STOP:
+	## The tablet too (2026-11-29): its file list is the same touch scroller, and the census
+	## (`tools/shell_batch_b_census_drive.gd`, tablet, Heightmap import) measured 33 of these rows blocking a drag.
+	if (_phone or DccTheme.is_tablet()) and wrap.mouse_filter == Control.MOUSE_FILTER_STOP:
 		wrap.mouse_filter = Control.MOUSE_FILTER_PASS
 
 	var row := HBoxContainer.new()
@@ -1140,8 +1142,15 @@ func _build_new_folder_row() -> Control:
 	## except the field, which has to keep its own caret once it appears.
 	_ignore_mouse(wrap)
 	field.mouse_filter = Control.MOUSE_FILTER_STOP
+	## On touch the row handles taps itself, so it asks the shell for the shared touch scroll (`DccWidgets.TAP_META`) and
+	## acts on the tap's RELEASE (`DccWidgets.is_tap`): a drag that begins on it scrolls the list instead of opening the
+	## field and raising the keyboard. Measured blocking on the tablet and the phone, `shell_batch_b_census_drive.gd`,
+	## Heightmap import, 2026-11-29. A pointer build is unchanged (`is_tap` is the left press there).
+	if DccTheme.is_touch():
+		wrap.mouse_filter = Control.MOUSE_FILTER_PASS
+		wrap.set_meta(DccWidgets.TAP_META, true)
 	wrap.gui_input.connect(func(event: InputEvent):
-		if event is InputEventMouseButton and (event as InputEventMouseButton).pressed:
+		if DccWidgets.is_tap(event, wrap):
 			label.visible = false
 			field.visible = true
 			field.grab_focus())
