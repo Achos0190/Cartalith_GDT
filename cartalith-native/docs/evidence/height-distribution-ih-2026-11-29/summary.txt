@@ -1,0 +1,50 @@
+km arm | peak top p995 | median mean below1k | mask_diff(max) land | frozen | rivers lake_cells lakes settl | T500 T1000 same500 same1000
+800 before n8 | 5366 6671 5417 | 2355 2272 16.1 | 0(0) 71.79 | 26.0 | 554 2769 15.0 30.6 | 20.17 18.72 20.17 18.72
+800 after n8 | 5366 6672 5414 | 448 1095 68.3 | 137(192) 71.80 | 11.4 | 572 1818 8.9 30.4 | 19.06 18.84 20.86 20.08
+   top after/before per seed: min 1.000 max 1.000 mean 1.000
+   p995 after/before per seed: min 0.991 max 1.003 mean 1.000
+   rivers after/before per seed: min 1.002 max 1.065 mean 1.033
+   lake_cells after/before per seed: min 0.023 max 0.892 mean 0.460
+   lakes after/before per seed: min 0.455 max 0.857 mean 0.597
+   settlements after/before per seed: min 0.906 max 1.103 mean 0.993
+1200 before n8 | 6191 7582 6080 | 2719 2603 14.4 | 0(0) 71.75 | 33.5 | 834 2459 13.5 33.5 | 20.28 18.85 20.28 18.85
+1200 after n8 | 6191 7539 5997 | 416 1128 70.2 | 133(166) 71.74 | 12.8 | 861 1756 5.6 30.0 | 19.03 18.74 21.06 20.39
+   top after/before per seed: min 0.953 max 1.000 mean 0.994
+   p995 after/before per seed: min 0.957 max 1.001 mean 0.987
+   rivers after/before per seed: min 0.992 max 1.086 mean 1.033
+   lake_cells after/before per seed: min 0.017 max 0.944 mean 0.454
+   lakes after/before per seed: min 0.333 max 0.688 mean 0.411
+   settlements after/before per seed: min 0.737 max 1.069 mean 0.908
+2400 before n8 | 7255 9164 6711 | 3172 3008 13.3 | 0(0) 71.66 | 44.8 | 1880 2529 10.9 33.0 | 20.24 18.84 20.24 18.84
+2400 after n8 | 7255 9128 6710 | 418 1142 72.5 | 170(357) 71.61 | 12.7 | 1887 1698 4.1 31.6 | 19.05 18.64 21.18 20.64
+   top after/before per seed: min 0.970 max 1.000 mean 0.996
+   p995 after/before per seed: min 0.990 max 1.002 mean 1.000
+   rivers after/before per seed: min 0.902 max 1.072 mean 1.004
+   lake_cells after/before per seed: min 0.001 max 0.831 mean 0.411
+   lakes after/before per seed: min 0.125 max 0.833 mean 0.404
+   settlements after/before per seed: min 0.806 max 1.094 mean 0.962
+40075 before n8 | 7824 8705 7318 | 3278 3137 14.5 | 0(0) 68.68 | 66.9 | 7769 6770 9.8 31.5 | 9.35 7.48 9.35 7.48
+40075 after n8 | 7824 8955 7326 | 433 1295 69.8 | 192(343) 68.66 | 44.3 | 7084 6217 3.9 28.2 | 7.20 6.76 10.31 9.43
+   top after/before per seed: min 1.000 max 1.239 mean 1.030
+   p995 after/before per seed: min 1.000 max 1.002 mean 1.001
+   rivers after/before per seed: min 0.840 max 1.008 mean 0.919
+   lake_cells after/before per seed: min 0.646 max 1.019 mean 0.896
+   lakes after/before per seed: min 0.214 max 1.333 mean 0.503
+   settlements after/before per seed: min 0.771 max 1.167 mean 0.902
+
+('1200', 'after', 'in_belt') n8 cells 7187 ratio 1.001 (min 1.001) still3km 100.0 T -8.60 frozen 85.8 glacier 44.6
+('1200', 'after', 'off_belt') n8 cells 15834 ratio 0.235 (min 0.096) still3km 5.5 T 15.25 frozen 5.5 glacier 2.9
+('1200', 'before', 'in_belt') n8 cells 7187 ratio 1.000 (min 1.000) still3km 100.0 T -8.56 frozen 85.7 glacier 50.1
+('1200', 'before', 'off_belt') n8 cells 15834 ratio 1.000 (min 1.000) still3km 100.0 T -2.33 frozen 48.4 glacier 5.0
+('2400', 'after', 'in_belt') n8 cells 6578 ratio 1.001 (min 1.000) still3km 100.0 T -12.75 frozen 90.6 glacier 73.2
+('2400', 'after', 'off_belt') n8 cells 24422 ratio 0.154 (min 0.100) still3km 0.1 T 17.24 frozen 0.6 glacier 0.0
+('2400', 'before', 'in_belt') n8 cells 6578 ratio 1.000 (min 1.000) still3km 100.0 T -12.73 frozen 90.6 glacier 73.4
+('2400', 'before', 'off_belt') n8 cells 24422 ratio 1.000 (min 1.000) still3km 100.0 T -3.74 frozen 63.1 glacier 5.2
+('40075', 'after', 'in_belt') n8 cells 5398 ratio 1.001 (min 1.000) still3km 100.0 T -21.18 frozen 95.5 glacier 74.2
+('40075', 'after', 'off_belt') n8 cells 16071 ratio 0.165 (min 0.113) still3km 0.1 T 6.08 frozen 34.2 glacier 0.0
+('40075', 'before', 'in_belt') n8 cells 5398 ratio 1.000 (min 1.000) still3km 100.0 T -21.15 frozen 95.5 glacier 74.3
+('40075', 'before', 'off_belt') n8 cells 16071 ratio 1.000 (min 1.000) still3km 100.0 T -16.21 frozen 78.5 glacier 13.2
+('800', 'after', 'in_belt') n8 cells 7266 ratio 1.001 (min 1.000) still3km 100.0 T -6.00 frozen 75.3 glacier 26.9
+('800', 'after', 'off_belt') n6 cells 8303 ratio 0.218 (min 0.082) still3km 2.4 T 17.92 frozen 1.9 glacier 0.3
+('800', 'before', 'in_belt') n7 cells 7071 ratio 1.000 (min 1.000) still3km 100.0 T -6.34 frozen 75.7 glacier 31.9
+('800', 'before', 'off_belt') n6 cells 8303 ratio 1.000 (min 1.000) still3km 100.0 T 1.19 frozen 27.5 glacier 2.4

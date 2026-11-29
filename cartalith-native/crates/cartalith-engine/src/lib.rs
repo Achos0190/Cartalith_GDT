@@ -1238,6 +1238,17 @@ pub struct WorldParams {
     /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move
     /// a world generated with it off. `DECISIONS.md` §7p.
     pub peak_earth: bool,
+    /// **Ruling IH: land heights toward Earth's hypsometric curve** (owner, 2026-11-29;
+    /// `HEIGHT_DISTRIBUTION_SCOPE.md` method H1). On, once the sea level is settled and before
+    /// erosion, land is remapped by one monotone curve
+    /// ([`cartalith_terrain::hypsometry::remap_land_heights`]) fitted so the land median lands on
+    /// Earth's 420.5 m, with the coast and the highest point fixed and the orogen belt
+    /// (`tect.orogen_relief`'s belt weight) protected by a blend, so high plateaus inside ranges stay
+    /// high. No climate term: plateaus follow the climate simulation at their real height (Ruling
+    /// IH). A hidden key (`params::NOT_OFFERED`): **`false` here** (the goldens' baseline), `true` in
+    /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move a
+    /// world generated with it off. `DECISIONS.md` §7p.
+    pub hypsometry_earth: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
     pub river_density: f64,
@@ -1770,6 +1781,7 @@ impl WorldParams {
             peak_m: 4000.0,
             peak_auto: false,
             peak_earth: false,
+            hypsometry_earth: false,
             map_width_km: 800.0,
             carve_rivers: true,
             river_density: 1.0,
@@ -2904,6 +2916,35 @@ pub fn generate_terrain(p: &WorldParams) -> WorldState {
     generate_terrain_inner(p, false)
 }
 
+/// **Ruling IH's measurement instrument**: the orogen belt weight `generate_terrain(p)` builds
+/// (`cartalith_terrain::orogen::belt_weight` over `compute_height`'s uplift term `t`, exactly as the
+/// orogen relief stage forms it) and, under `hypsometry_earth`, protects from the height remap. It
+/// re-runs the tectonic substrate, so it is for harnesses (`peak_refit_harness`'s plateau measure),
+/// never the generation path. Empty when `tect.orogen_relief` is off (generation then builds no belt).
+/// It must never differ from the belt generation uses: both read the same substrate function.
+#[must_use]
+pub fn orogen_belt_weight(p: &WorldParams) -> Vec<f32> {
+    if !p.tect.orogen_relief {
+        return Vec::new();
+    }
+    ensure_thread_pool();
+    let (tect_plates, tect_vel, _) = world_structure_derived(p);
+    let cf = p.world_structure.enabled.then(|| {
+        generate_continentality_field(p.gw, p.gh, p.world, p.tect.seed, p.world_structure.continentality, p.world_structure.fragmentation)
+    });
+    let ws_arg = cf.as_ref().map(|cf| WorldStructure { ocean_depth: p.world_structure.ocean_depth, continental_field: cf.as_slice() });
+    let gpu_set = open_gpu_set(p);
+    let mut unused = Vec::new();
+    let s = tectonic_substrate(p, tect_plates, tect_vel, ws_arg, gpu_set.as_ref(), &mut unused);
+    let t: Vec<f32> = match s.oro.as_deref() {
+        Some(o) => o.iter().zip(&s.stress.stress_field).map(|(&o, &st)| (o as f64 + (st as f64).min(0.0)) as f32).collect(),
+        None => s.stress.stress_field.clone(),
+    };
+    let tune = cartalith_terrain::orogen::OrogenTuning::default();
+    let r = (tune.belt_km / (p.map_width_km / p.gw as f64)).round().max(0.0) as i64;
+    cartalith_terrain::orogen::belt_weight(&t, p.gw, p.gh, r, p.world, &tune)
+}
+
 
 /// `deriveFromWorldStructure()` (reference HTML lines 2528-2538): once a
 /// World-Structure archetype is active, plates/velocity/volcano count are
@@ -3543,6 +3584,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // anchor otherwise (re-taken after volcanism below; the term never moves a
     // cell across the split, so the anchor's sea/land count is unchanged).
     let mut orogen_belt: Option<Vec<u8>> = None;
+    // The belt weight itself, kept for Ruling IH's plateau protection (`hypsometry_earth`) only.
+    let mut belt_weight: Option<Vec<f32>> = None;
     if p.tect.orogen_relief {
         let t: Vec<f32> = match oro.as_deref() {
             Some(o) => o.iter().zip(&stress.stress_field).map(|(&o, &s)| (o as f64 + (s as f64).min(0.0)) as f32).collect(),
@@ -3572,6 +3615,9 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
         // The cells the late breach below may lower (or, where it must fill,
         // raise): the dissected belt (everything the pass did not pin).
         orogen_belt = Some(belt.iter().map(|&b| u8::from(b >= tune.dissect_pin_below)).collect());
+        if p.hypsometry_earth {
+            belt_weight = Some(belt);
+        }
     }
     drop(oro);
     // Was computed between heterogeneity and orogeny, inside what is now the
@@ -3780,6 +3826,34 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     } else {
         p.sea_level
     };
+
+    // ---- Ruling IH: land heights toward Earth's curve (`WorldParams::hypsometry_earth`) ----
+    // Here because it needs the settled sea level (the land/sea split it must keep) and must come
+    // before every stage that reads relief: the geology column, erosion, rivers, lakes, climate,
+    // glaciers and settlements all then see one terrain (`HEIGHT_DISTRIBUTION_SCOPE.md` §4 rejects
+    // a metres-only remap, H3, because a field that erodes as a plateau and draws as a lowland
+    // disagrees with itself). After the World Structure solve, so the solve reads the field it
+    // always read and the coast is the same. Off, nothing runs.
+    // The protection weight: the orogen belt (its plateaus) or a volcanic edifice (its own
+    // proximity weight, `volcanic_field`), whichever is larger, so the crests -- range summits and
+    // the cones that are most worlds' highest points -- keep their heights (Ruling IH).
+    // The land the remap kept, so the coast can be held end to end (below, before `WorldState`).
+    let mut land_at_remap: Option<Vec<bool>> = None;
+    if p.hypsometry_earth {
+        land_at_remap = Some(field.iter().map(|&h| h as f64 > sea_level).collect());
+        let protect: Vec<f32> = match belt_weight.as_deref() {
+            Some(b) => b.iter().zip(&volcanic_field).map(|(&b, &v)| b.max(v)).collect(),
+            None => volcanic_field.clone(),
+        };
+        cartalith_terrain::hypsometry::remap_land_heights(
+            &mut field,
+            sea_level,
+            p.peak_m,
+            Some(&protect),
+            cartalith_terrain::hypsometry::EARTH_MEDIAN_LAND_M,
+        );
+    }
+    drop(belt_weight);
 
     // ---- VA-6 old volcano kinds (calderas, the supervolcano) ----
     // After the sea level is settled, so a World Structure world's solve
@@ -4677,6 +4751,18 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     // domain's ten-stage pipeline this counter represents). Both tick
     // through together, honestly reporting "no engine work here" rather
     // than lingering as if real computation were happening.
+    // Ruling IH keeps the coastline: the remap lowers the coastal fringe to tens of metres, and the
+    // carve and erosion passes then cut 200-850 of its cells per world under the sea (measured
+    // 2026-11-29 on `peak_refit_harness::measure_height_distribution`'s 32 worlds: all but a handful
+    // within two cells of the sea). Any cell that was land when the remap ran and is now at or under
+    // the sea is set one metre above it. Off (`hypsometry_earth` false), nothing runs.
+    if let Some(land) = land_at_remap {
+        let lift = (sea_level + cartalith_terrain::geology::m_to_norm(1.0, sea_level, p.peak_m)) as f32;
+        for (h, _) in field.iter_mut().zip(&land).filter(|(h, l)| **l && **h as f64 <= sea_level) {
+            *h = lift;
+        }
+    }
+
     crate::progress::advance(crate::progress::ECOLOGY_BIOMES);
     crate::progress::advance(crate::progress::RESOURCES_SOILS);
     crate::progress::finish();

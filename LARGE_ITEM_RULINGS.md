@@ -4217,3 +4217,5 @@ Owner, verbatim: *"we should only have the research and information present for 
 ## Ruling IH: the height distribution follows Earth's curve (owner, 2026-11-29)
 
 Answers to `HEIGHT_DISTRIBUTION_SCOPE.md`'s owner questions: **target Earth's hypsometric curve** (about 71 % of land below 1 km, mean about 840 m; the scope's Kossinna figures to be confirmed against a cited source); **method H1, a monotone land remap** (coastlines, crest heights and height order kept); **high plateaus inside orogen belts are protected** (Tibet-like plateaus stay high); **one rule at every map width; new worlds only, behind a hidden §7p switch; the absolute-metre lapse stays, no plateau-warmth term.**
+
+Owner addition, the same day: *"The plateaus should follow the climate simulation."* Protected plateaus get no special climate handling: their temperature, snow, glacier and biome come from the normal climate simulation at their real height, with no warmth term and no exemption from the lapse.

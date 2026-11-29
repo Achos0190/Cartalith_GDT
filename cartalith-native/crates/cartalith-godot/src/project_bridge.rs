@@ -8042,7 +8042,7 @@ mod tests {
             "volc.kind_supervolcano", "volc.kind_flood_basalt", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank",
             "urban_street_village", "urban_market_scale", "civ.map_rivers", "civ.harbour_box", "civ.port_shore", "civ.map_crossings",
             "urban_harbour_front", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.founding_year", "urban_river_stretch", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_river_smooth", "name_unnamed_kinds", "ws_tect_editable",
-            "urban_parallel_streets", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "civ.border_friction",
+            "urban_parallel_streets", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "civ.border_friction",
         ];
         want.sort_unstable();
         assert_eq!(changed, want, "the restore reports exactly the rules it put back");

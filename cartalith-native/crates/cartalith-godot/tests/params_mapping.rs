@@ -1430,6 +1430,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.peak_auto = false;
     // And Ruling IE: a save without the key had Ruling IC item 8's peak law and cones up to twice the peak.
     expect.peak_earth = false;
+    // And Ruling IH: a save without the key had the substrate's linear land heights.
+    expect.hypsometry_earth = false;
     // Ruling GO: a save without the key swept its territory over the road cost.
     expect.civ.border_friction = 0.0;
     // And Ruling FN: a save without the key laid its river towns out in the
@@ -1665,6 +1667,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.civ.city_states = false; // F26 / Ruling GL (2026-11-22)
     neutral.peak_auto = false; // Ruling GL / F29 (2026-11-22)
     neutral.peak_earth = false; // Ruling IE (2026-11-29)
+    neutral.hypsometry_earth = false; // Ruling IH (2026-11-29)
     neutral.civ.border_friction = 0.0; // Ruling GO (2026-11-22)
     neutral.urban_river_stretch = false;
     neutral.urban_parallel_streets = false; // Ruling IB (2026-11-28)

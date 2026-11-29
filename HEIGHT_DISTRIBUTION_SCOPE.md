@@ -77,6 +77,19 @@ H1's plains look painted on.
 
 ## 5. Milestones (definitions, not status)
 
+**Note (2026-11-29, Ruling IH).** The owner answered §7: Earth's curve, H1, belt plateaus protected (and following the
+climate simulation, no warmth term), one rule at every width, new worlds only behind a hidden §7p switch, the lapse
+unchanged. HD-0, HD-1 (with HD-2's per-world fit of gamma, to the median), and HD-4 were built under that ruling as
+`hypsometry_earth`; HD-3 (H2) and HD-5 (H4) were not asked for. Two departures from the text below, both measured:
+the curve carries a 5 % linear share (a pure power flattened the coastal plain and let erosion cut it under the sea),
+and the remap is protected by the orogen belt **and** each volcanic edifice (the cones are most worlds' highest
+points). The §2 Earth row's median and mean are now cited (ETOPO1, 420.5 m and 796 m; Kossinna 466 m and 871 m;
+Simpson & Simpson 2018, arXiv:1810.08658, Table 2); the band shares stay recalled. How far this got and every bar's
+reading: `cartalith-native/docs/STATUS.md`. Open owner questions from the build: the steep skirt where a protected
+belt meets the lowered plain (`PROTECT_FULL_AT`), whether old volcanoes count as crests (the highest point moved on 4
+of 32 worlds), lake area halving at 800-2 400 km (the HD-1 lake bar is not met: the upland-basin lakes go), and
+whether to fit the mean (1.1-1.3 km against Earth's 0.8-0.87 km, the protected belts).
+
 Every bar is measured on the eight seeds at 800, 1 200, 2 400 km and the planet with the harness above, against the
 same worlds with the switch off; frames before and after at 800 km and 2 400 km, looked at, and at x1/x4/x16 zoom in
 the app for the relief (the zoom-gains-detail requirement).

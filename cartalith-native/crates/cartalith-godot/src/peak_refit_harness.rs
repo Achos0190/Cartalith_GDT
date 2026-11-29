@@ -216,3 +216,128 @@ fn write_frame(dir: &str, name: &str, ws: &cartalith_engine::WorldState, civ: &c
     enc.set_depth(png::BitDepth::Eight);
     enc.write_header().unwrap().write_image_data(&up).unwrap();
 }
+
+/// Ruling IH (owner, 2026-11-29; `HEIGHT_DISTRIBUTION_SCOPE.md` HD-1): the height-distribution arms. The same eight
+/// seeds and four extents, the app's world with `hypsometry_earth` off ("before") and on ("after"), everything else
+/// the app's (`peak_earth` on). Per world it prints the bars' inputs: median and mean land metres and the land share
+/// below 1 km against Earth's (median 420.5 m, `cartalith_terrain::hypsometry::EARTH_MEDIAN_LAND_M`); the cells whose
+/// land/sea verdict differs from the before arm; the highest point and the 99.5th percentile; the planet's frozen
+/// share; rivers, lakes and settlements; lowland temperatures (absolute bands and the before arm's same cells); and the
+/// plateau measure. A plateau cell is before-arm land at or above 3 000 m whose eight neighbours are too (broad high
+/// ground), split by the orogen belt weight (`cartalith_engine::orogen_belt_weight`, the weight the remap protects):
+/// inside (`w >= 0.5`) and outside (`w < 0.1`). For both, the same cells' mean height before and after, the share still
+/// at or above 3 000 m, and (owner, Ruling IH: *"The plateaus should follow the climate simulation"*) their mean
+/// temperature, frozen and glacier shares and two commonest biomes before and after. Run: `cargo test --release
+/// -p cartalith-godot --lib -- --ignored measure_height_distribution --nocapture --test-threads=1`
+/// (`PEAK_FRAMES=<dir>` writes frames). Asserts nothing: the input of
+/// `docs/evidence/height-distribution-ih-2026-11-29/`.
+#[test]
+#[ignore]
+fn measure_height_distribution() {
+    use super::fh_r2_baseline::generate_world_hyps;
+    let seeds: Vec<i32> = SEEDS.iter().copied().chain([483920, 912345, 246371]).collect();
+    for &seed in &seeds {
+        for width in [800.0, 1200.0, 2400.0, 40075.0] {
+            let mut before: Option<(Vec<f64>, Vec<bool>)> = None;
+            let mut belt: Vec<f32> = Vec::new();
+            for (arm, on) in [("before", false), ("after", true)] {
+                let (ws, civ, gh, p) = generate_world_hyps(seed, width, 6, GW, on);
+                let n = GW * gh;
+                if belt.is_empty() {
+                    belt = cartalith_engine::orogen_belt_weight(&p);
+                }
+                let glacier = crate::render::build_glacier_potential(&ws.field, &ws.temperature, Some(&ws.flow_discharge), GW, gh, ws.sea_level, p.passes.glacial_snowline, p.map_width_km / GW as f64, p.world);
+                let is_land: Vec<bool> = (0..n).map(|i| ws.field[i] as f64 > ws.sea_level).collect();
+                let metres: Vec<f64> = (0..n).map(|i| if is_land[i] { (ws.field[i] as f64 - ws.sea_level) / (1.0 - ws.sea_level) * p.peak_m } else { f64::NAN }).collect();
+                let mut land_m: Vec<f64> = metres.iter().copied().filter(|m| !m.is_nan()).collect();
+                land_m.sort_by(|a, b| a.total_cmp(b));
+                let nl = land_m.len().max(1) as f64;
+                let median = land_m.get(land_m.len() / 2).copied().unwrap_or(0.0);
+                let mean = land_m.iter().sum::<f64>() / nl;
+                let below1k = 100.0 * land_m.iter().filter(|&&m| m < 1000.0).count() as f64 / nl;
+                let top = land_m.last().copied().unwrap_or(0.0);
+                // Where the highest point stands: its belt weight and its volcanic weight (an edifice's own).
+                let top_i = (0..n).filter(|&i| is_land[i]).max_by(|&a, &b| metres[a].total_cmp(&metres[b])).unwrap_or(0);
+                let p995 = land_m.get(((land_m.len() as f64 * 0.995) as usize).min(land_m.len().saturating_sub(1))).copied().unwrap_or(0.0);
+                let frozen = 100.0 * (0..n).filter(|&i| is_land[i] && ws.temperature[i] < 0.0).count() as f64 / nl;
+                let tmean = |f: &dyn Fn(usize) -> bool| {
+                    let c: Vec<f64> = (0..n).filter(|&i| is_land[i] && f(i)).map(|i| ws.temperature[i] as f64).collect();
+                    (c.iter().sum::<f64>() / c.len().max(1) as f64, c.len())
+                };
+                let (t500, n500) = tmean(&|i| metres[i] < 500.0);
+                let (t1000, n1000) = tmean(&|i| metres[i] < 1000.0);
+                let (bm, bl) = before.clone().unwrap_or_else(|| (metres.clone(), is_land.clone()));
+                let (s500, _) = tmean(&|i| bm[i] < 500.0);
+                let (s1000, _) = tmean(&|i| bm[i] < 1000.0);
+                let mask_diff = (0..n).filter(|&i| bl[i] != is_land[i]).count();
+                let mask_lost = (0..n).filter(|&i| bl[i] && !is_land[i]).count();
+                // Of those, the ones with no before-arm sea within two cells (inland, not the coast's own fringe).
+                let mask_inland = (0..n)
+                    .filter(|&i| bl[i] && !is_land[i])
+                    .filter(|&i| {
+                        let (x, y) = ((i % GW) as i64, (i / GW) as i64);
+                        (-2..=2).all(|dy| (-2..=2).all(|dx| {
+                            let (xx, yy) = ((x + dx).rem_euclid(GW as i64), (y + dy).clamp(0, gh as i64 - 1));
+                            bl[yy as usize * GW + xx as usize]
+                        }))
+                    })
+                    .count();
+                let rivers = match (ws.stream_order.as_ref(), ws.channels.as_ref()) {
+                    (Some(o), Some(ch)) => cartalith_hydrology::trace_river_polylines(o, &ch.recv, GW, gh, 1).len(),
+                    _ => 0,
+                };
+                let lake_cells = civ.water_bodies.iter().filter(|&&v| v == 2).count();
+                let lakes = lake_components(&civ.water_bodies, GW, gh, p.world);
+                // Lake cells on ground the before arm had at 1 000 m and over (where the lakes the remap loses stood).
+                let lake_hi = (0..n).filter(|&i| civ.water_bodies[i] == 2 && bm[i] >= 1000.0).count();
+                // Plateau cells, chosen on the before arm's heights (never by the value under test).
+                let broad = |i: usize| {
+                    let (x, y) = ((i % GW) as i64, (i / GW) as i64);
+                    bm[i] >= 3000.0
+                        && (-1..=1).all(|dy| (-1..=1).all(|dx| {
+                            let (xx, yy) = (if p.world { (x + dx).rem_euclid(GW as i64) } else { x + dx }, y + dy);
+                            xx >= 0 && yy >= 0 && (xx as usize) < GW && (yy as usize) < gh && bm[yy as usize * GW + xx as usize] >= 3000.0
+                        }))
+                };
+                let wb = |i: usize| belt.get(i).copied().unwrap_or(0.0);
+                for (tag, inside) in [("in_belt", true), ("off_belt", false)] {
+                    let cells: Vec<usize> = (0..n).filter(|&i| broad(i) && if inside { wb(i) >= 0.5 } else { wb(i) < 0.1 }).collect();
+                    let c = cells.len().max(1) as f64;
+                    let mb = cells.iter().map(|&i| bm[i]).sum::<f64>() / c;
+                    let ma = cells.iter().map(|&i| if metres[i].is_nan() { 0.0 } else { metres[i] }).sum::<f64>() / c;
+                    let keep = 100.0 * cells.iter().filter(|&&i| metres[i] >= 3000.0).count() as f64 / c;
+                    let t = cells.iter().map(|&i| ws.temperature[i] as f64).sum::<f64>() / c;
+                    let fr = 100.0 * cells.iter().filter(|&&i| ws.temperature[i] < 0.0).count() as f64 / c;
+                    let gl = 100.0 * cells.iter().filter(|&&i| glacier.get(i).is_some_and(|&g| g > 0.5)).count() as f64 / c;
+                    let mut hist = [0usize; 13];
+                    for &i in &cells {
+                        hist[cartalith_civ::classify_biome(ws.temperature[i] as f64, ws.rainfall[i] as f64) as usize] += 1;
+                    }
+                    let mut order: Vec<usize> = (0..13).collect();
+                    order.sort_by(|a, b| hist[*b].cmp(&hist[*a]));
+                    let biomes: Vec<String> = order.iter().take(2).filter(|&&k| hist[k] > 0).map(|&k| format!("{} {:.0}%", cartalith_civ::BIOME_KEYS[k], 100.0 * hist[k] as f64 / c)).collect();
+                    println!(
+                        "PLAT seed {seed} km {width} {arm} {tag}: cells {} mean_before {mb:.0} mean_now {ma:.0} ratio {:.3} still_3km {keep:.1}% | T {t:.2} C frozen {fr:.1}% glacier {gl:.1}% | biome {}",
+                        cells.len(),
+                        ma / mb.max(1.0),
+                        biomes.join(", "),
+                    );
+                }
+                if let Ok(dir) = std::env::var("PEAK_FRAMES") {
+                    write_frame(&dir, &format!("hd_{seed}_{width}_{arm}"), &ws, &civ, gh, &p, &glacier);
+                }
+                println!(
+                    "HD seed {seed} km {width} {arm}: peak {:.0} top {top:.0} top_belt {:.2} top_volc {:.2} p995 {p995:.0} | median {median:.0} mean {mean:.0} below1k {below1k:.1}% | mask_diff {mask_diff} lost {mask_lost} inland {mask_inland} land {:.2}% | frozen {frozen:.2}% | rivers {rivers} lake_cells {lake_cells} lake_hi {lake_hi} lakes {lakes} settlements {} | T500 {t500:.2} T1000 {t1000:.2} same500 {s500:.2} same1000 {s1000:.2} (n500 {n500} n1000 {n1000})",
+                    p.peak_m,
+                    belt.get(top_i).copied().unwrap_or(0.0),
+                    ws.volcanic_field[top_i],
+                    100.0 * land_m.len() as f64 / n as f64,
+                    civ.settlements.len(),
+                );
+                if before.is_none() {
+                    before = Some((metres, is_land));
+                }
+            }
+        }
+    }
+}
