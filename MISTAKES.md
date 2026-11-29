@@ -860,3 +860,10 @@ Custom pins (Ruling FP). The first desktop run of `_custompins_probe` passed C4 
 - **Root cause:** a pattern scoped to the whole file instead of its section; a ruling paraphrased from memory instead of read.
 - **Rule:** scope every scripted edit of `OUTSTANDING_WORK.md` to its section and print the section's headings before and after; read a ruling's text before putting a question about it to the owner.
 - **Verify:** `sed -n '/^## Next/,/^After the whole/p' OUTSTANDING_WORK.md` after every scripted edit; quote the ruling's own sentence in the question.
+
+### fennara_drive.py reuses its scratch root, so a mutant of a shell script ran the unmutated shell (2026-11-29)
+
+- **What happened:** the Civilisation lane's `hxpop` mutant and the epoch mutant "passed". `fennara_drive.py --root` reuses an existing scratch root and refreshes only `tools/`, so the mutated `shell/*.gd` never reached the run. The same lane left an empty, ownerless `C:/cw/.win_lock` after killing its own hung chain; it blocked every windowed lane until the owner approved its removal.
+- **Root cause:** the launcher copies only `tools/` into an existing root; a lock taken without an owner file cannot be proven anyone's.
+- **Rule:** to test any edit or mutant of `shell/*.gd`, use a fresh root, or copy the edited files into the root yourself, and confirm the mutant turns the check red before trusting a pass. Write your owner file in the same command that takes the lock.
+- **Verify:** a mutant run must go red; a lock folder is never left without an owner file.
