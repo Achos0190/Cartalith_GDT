@@ -143,7 +143,7 @@ GUI, then engine, then the LLM interface).
 - Ruling BK: annotate existing code for a human auditor (large; batch log in the archive). `find_gaps.py`.
 - **(running, Sonnet)** Defects found while annotating: `LoadError::OutOfRange`'s literal newline and the rest. `STATUS.md` "Rust annotation pass".
 - **(running, Sonnet)** `site::tests::golden_build_site` fails in release (a NaN's sign bit). `crates/cartalith-urban/src/site/tests.rs`.
-- **(running, Sonnet)** Reference: v2.71's function index and drift file (the file is in `reference/`; neither exists). `RC_ENGINE_CHANGES.md`.
+- (held: no HTML work, owner 2026-11-29) Reference: v2.71's function index and drift file (the file is in `reference/`; neither exists). `RC_ENGINE_CHANGES.md`.
 - Test hygiene: the staging file `MISTAKES_CANDIDATES_2026-10-26.md` remains.
 - **(running, Sonnet)** Gate: `cargo test --workspace` after any Rust change (newest entry in `STATUS.md`); probes are separate.
 
