@@ -415,3 +415,18 @@ fn f5_html_spans_follow_the_documented_syntax() {
     assert_eq!(Form::HtmlSpans.as_str(), "html_spans");
     assert!(of("plain text", Form::HtmlSpans).is_empty());
 }
+
+/// Protects the prompt's "N duplicates": the preview count equals what `import` then reports as duplicates, for the
+/// same entity and offset, is 0 for another entity or offset, and adds nothing. MUTATION: dropping the offset
+/// from the key (or the entity id) turns a line red.
+#[test]
+fn count_duplicates_previews_import_without_adding() {
+    let c = of("```chronos\n- [1204-03-14] Coronation\n@ [100~200] Reign\n```\n", Form::Chronos).remove(0);
+    let mut doc = EventsDoc::default();
+    assert_eq!(doc.count_duplicates(&c, "settlement", 42, -1000), 0, "an empty timeline has none");
+    doc.import(&c, "v", "K.md", "settlement", 42, -1000, false);
+    assert_eq!(doc.count_duplicates(&c, "settlement", 42, -1000), 2);
+    assert_eq!(doc.count_duplicates(&c, "settlement", 43, -1000), 0, "another entity");
+    assert_eq!(doc.count_duplicates(&c, "settlement", 42, -999), 0, "another offset");
+    assert_eq!(doc.events.len(), 2, "a preview adds nothing");
+}

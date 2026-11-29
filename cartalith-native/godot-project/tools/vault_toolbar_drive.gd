@@ -54,6 +54,8 @@ func run(ctx) -> void:
 	await ctx.wait(1.0)
 	var dir := ProjectSettings.globalize_path("user://small4_vault")
 	DirAccess.make_dir_recursive_absolute(dir)
+	# the docked pass creates this note; a leftover from an earlier form would make "Create" refuse (2026-11-29)
+	DirAccess.remove_absolute(dir + "/Settlements/Sevjuniana.md")
 	var f := FileAccess.open(dir + "/Test.md", FileAccess.WRITE)
 	f.store_string("# Test\n\nSome **text** for the toolbar.\n")
 	f.close()

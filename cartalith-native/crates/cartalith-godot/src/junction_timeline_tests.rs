@@ -129,3 +129,20 @@ fn with_no_hook_nothing_is_founded() {
     timeline_bridge::run_collapse_simulation_with(&mut civ2.timeline, civ2.year, &civ2.settlements, &civ2.ways, &civ2.territory, &world, &req, None);
     assert!(civ2.timeline.iter().all(|s| s.settlements.len() <= n), "no hook, no hamlet in any year");
 }
+
+/// Protects: a hamlet appears only from its founding year on. With the cursor moved back to year 0 and the
+/// live list (hamlets included) re-snapshotted, year 0 holds none of them and the latest year holds all.
+/// MUTATION: dropping `prune_unfounded` from `civ_add_year` puts them in year 0 and turns the first assert red.
+#[test]
+fn re_snapshotting_an_early_year_does_not_give_it_later_hamlets() {
+    let (mut civ, before, n) = fixture(true);
+    assert!(n > 0);
+    civ.year = 0;
+    civ.civ_add_year(0);
+    let hamlets: Vec<u64> = civ.settlements[before..].iter().map(|h| h.tid).collect();
+    let y0 = civ.timeline.iter().find(|s| s.year == 0).unwrap();
+    assert!(y0.settlements.iter().all(|s| !hamlets.contains(&s.tid)), "year 0 predates every hamlet");
+    let last = civ.timeline.iter().max_by_key(|s| s.year).unwrap();
+    assert!(hamlets.iter().all(|t| last.settlements.iter().any(|s| s.tid == *t)), "the last year keeps them");
+    assert_eq!(civ.settlements.len(), before + n, "the live list is untouched");
+}

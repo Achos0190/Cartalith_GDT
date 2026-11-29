@@ -478,6 +478,18 @@ impl WorldGen {
             .collect()
     }
 
+    /// How many of a note's events an Import to `(entity_kind, entity_id)` at `epoch_offset` would skip as
+    /// already on the timeline (the prompt's "N duplicates"). Read-only; 0 for an unknown note or kind.
+    #[func]
+    fn timeline_duplicates(&self, rel: GString, form: GString, ordinal: i64, entity_kind: GString, entity_id: i64, epoch_offset: i64) -> i64 {
+        let kind = entity_kind.to_string();
+        if EntityKind::parse(&kind).is_none() {
+            return 0;
+        }
+        let Some(c) = self.ct_candidate(&rel.to_string(), &form.to_string(), ordinal) else { return 0 };
+        self.vault.events.count_duplicates(&c, &kind, entity_id, epoch_offset) as i64
+    }
+
     /// The imported events' row count and private count, for the Items list header: `{ok, imported,
     /// private}`.
     #[func]

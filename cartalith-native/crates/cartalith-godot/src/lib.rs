@@ -3758,6 +3758,19 @@ impl CivData {
     /// Returns `true` when it moved the cursor onto a recorded year and loaded
     /// it -- the same answer [`CivData::civ_goto_year`] gives, for the same
     /// caller duty ([`civ_year_loaded`]). The early returns move nothing.
+    /// Takes every place out of the recorded years that precede its founding (Ruling FO's stamp): a hamlet a
+    /// recovery run founded in year 200 is not standing in the year-0 or year-100 frame, however the live list
+    /// reached that frame (a re-snapshot after moving the cursor back, or a second run anchoring year 0).
+    /// Only post-generation foundings count (`founded > 0`: generation stamps are `-1000..=-60`, year 0 being
+    /// the generated world), so a world's own places are never pruned from an early frame. No stamp, no change.
+    fn prune_unfounded(&mut self) {
+        let extras = &self.place_extras;
+        for snap in &mut self.timeline {
+            let y = snap.year;
+            snap.settlements.retain(|s| !matches!(extras.get(s.tid).founded, Some(f) if f > 0 && f > y));
+        }
+    }
+
     fn civ_add_year(&mut self, year: i64) -> bool {
         if self.timeline.is_empty() {
             cartalith_civ::timeline::civ_snapshot_save(
@@ -3767,6 +3780,7 @@ impl CivData {
                 self.settlements.clone(),
                 self.ways.clone(),
             );
+            self.prune_unfounded();
             self.record_live_context(year);
             return self.civ_goto_year(year);
         }
@@ -3777,6 +3791,7 @@ impl CivData {
             self.settlements.clone(),
             self.ways.clone(),
         );
+        self.prune_unfounded();
         self.record_live_context(self.year);
         // The live grid was just recorded as the cursor's year, so that is now
         // the year it holds.
@@ -25724,6 +25739,7 @@ impl WorldGen {
         if matches!(outcome, timeline_bridge::CollapseSimOutcome::Ran(_)) {
             // Village-flagged, so (as with Seed villages) no derived layer goes stale: the shell only repaints.
             hamlets = adopt_junction_hamlets(civ, founded_log, self.params.civ.founding_year);
+            civ.prune_unfounded();
         }
         match outcome {
             timeline_bridge::CollapseSimOutcome::NoSettlements => {

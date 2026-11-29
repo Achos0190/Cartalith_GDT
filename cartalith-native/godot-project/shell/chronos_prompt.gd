@@ -390,6 +390,9 @@ func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
 	box.add_child(vrow)
 	var verdict := DccTheme.mono_label("", "text_faint", DccTheme.FS_SMALL, 0)
 	verdict.name = "Verdict"
+	# the sentence can be long (founding comparison plus duplicates): wrap it, or it widens the whole card past a phone's window
+	verdict.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	verdict.custom_minimum_size.x = 120.0
 	vrow.add_child(verdict)
 	# the result of the last choice and its Undo, on one line
 	var res := HBoxContainer.new()
@@ -415,6 +418,9 @@ func _detail(box: VBoxContainer, c: Dictionary, key: String) -> Label:
 	elif st == "changed":
 		stl.text = "changed since you decided (was %s)" % String(c.get("previous", ""))
 	_offset_pick[key] = _more(box, vrow, c, key, stl)
+	# the duplicate count depends on the entity and the offset, so they refresh the sentence too
+	opt.item_selected.connect(func(_i): verdict.text = _verdict_sentence(c, key))
+	(_offset_pick[key] as SpinBox).value_changed.connect(func(_v): verdict.text = _verdict_sentence(c, key))
 	go.pressed.connect(func(): _apply(c, key, stl, undo, warn))
 	for word in chips:
 		var w2: String = word
@@ -466,20 +472,28 @@ func _seg_paint(b: Button, on: bool, first: bool, last: bool) -> void:
 func _verdict_sentence(c: Dictionary, key: String) -> String:
 	var b := _bridge()
 	var pk := _picked(key)
-	if b == null or pk.is_empty() or String(pk["kind"]) != "settlement":
+	if b == null or pk.is_empty():
 		return ""
-	var rows: Array = b.world_gen.timeline_founding_check(String(c["rel"]), String(c["form"]), int(c["ordinal"]), int(pk["id"]))
-	var agree := 0
-	var conflict := 0
-	for r in rows:
-		match String((r as Dictionary)["verdict"]):
-			"agrees":
-				agree += 1
-			"conflict":
-				conflict += 1
-	if agree + conflict == 0:
-		return ""
-	return "%d event%s agree%s with a founding year · %d disagree%s" % [agree, "" if agree == 1 else "s", "s" if agree == 1 else "", conflict, "s" if conflict == 1 else ""]
+	var parts: Array = []
+	if String(pk["kind"]) == "settlement":
+		var rows: Array = b.world_gen.timeline_founding_check(String(c["rel"]), String(c["form"]), int(c["ordinal"]), int(pk["id"]))
+		var agree := 0
+		var conflict := 0
+		for r in rows:
+			match String((r as Dictionary)["verdict"]):
+				"agrees":
+					agree += 1
+				"conflict":
+					conflict += 1
+		if agree + conflict > 0:
+			parts.append("%d event%s agree%s with a founding year · %d disagree%s" % [agree, "" if agree == 1 else "s", "s" if agree == 1 else "", conflict, "s" if conflict == 1 else ""])
+	# Only an Import can duplicate, and only once an entity is named: the count is the import's own dedup test.
+	if String(_choice.get(key, "")) == "import":
+		var off: SpinBox = _offset_pick.get(key)
+		var dup := int(b.world_gen.timeline_duplicates(String(c["rel"]), String(c["form"]), int(c["ordinal"]), String(pk["kind"]), int(pk["id"]), int(off.value) if off != null else 0))
+		if dup > 0:
+			parts.append("%d duplicate%s" % [dup, "" if dup == 1 else "s"])
+	return " · ".join(parts)
 
 ## "More": the epoch offset, Re-sync and Compare founding (design: behind one disclosure). Returns the epoch SpinBox, which
 ## `_apply` reads for an Import. Neither action edits a note.

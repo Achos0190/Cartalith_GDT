@@ -968,6 +968,22 @@ impl EventsDoc {
         rep
     }
 
+    /// How many of `c`'s events an [`Self::import`] with these arguments would skip as duplicates, without
+    /// importing: the same [`dedup_key`] test, over the rows already here (and only those, as the events of one
+    /// note do not duplicate each other in the preview). Read-only.
+    pub fn count_duplicates(&self, c: &Candidate, entity_kind: &str, entity_id: i64, epoch_offset: i64) -> usize {
+        c.events
+            .iter()
+            .filter(|src| {
+                let mut e = (*src).clone();
+                e.start += epoch_offset;
+                e.end = e.end.map(|y| y + epoch_offset);
+                let key = dedup_key(entity_kind, entity_id, &e);
+                self.events.iter().any(|x| x.dedup_key() == key)
+            })
+            .count()
+    }
+
     /// Removes the rows with these ids (the grouped undo of an import).
     pub fn remove_ids(&mut self, ids: &[u64]) {
         self.events.retain(|e| !ids.contains(&e.id));
