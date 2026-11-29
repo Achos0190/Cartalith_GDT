@@ -2128,6 +2128,33 @@ func set_labels(labels: Array) -> void:
 	_label_weight_log_range = _compute_label_weight_log_range(labels)
 	queue_redraw()
 
+## Ruling IF (owner, 2026-11-29: *"I want the auto placed ones to follow the same editable logic"*): each settlement's
+## name as the Label tool left it, by `tid` (`WorldGen.settlement_name_rows`: `key`, `text`, `x`, `y`, `size`,
+## `size_mode`, `hidden`, `edited`, `anchor_x`, `anchor_y`, `base_text`). The pin still draws its own name
+## (`_settlement_plan_step`: `SETTLEMENT_LOD`, the occupancy stepping, the halo and ink, Ruling FC's stand-down for a
+## revealed town all unchanged); this only changes WHAT it draws when the user edited it: the text, a hidden name, a
+## name moved off the pin (drawn centred where it was put) and a size set with the slider. Empty: every pin draws its
+## record's name as before.
+var _settle_names: Dictionary = {}
+
+## Replaces `_settle_names` from `settlement_name_rows()` rows and redraws. Never edits a row.
+func set_settlement_names(rows: Array) -> void:
+	var by_tid := {}
+	for r: Dictionary in rows:
+		if r.has("tid"):
+			by_tid[int(r["tid"])] = r
+	_settle_names = by_tid
+	queue_redraw()
+
+## The name row for settlement `s`, or `{}`: none, or a row that no longer names this settlement (its `base_text` is
+## not the record's name, so the roster changed since the labelling pass ran; the pin then draws the record's name and
+## the Label tool cannot pick it until the next pass). Pure.
+func _pin_name_row(s: Dictionary) -> Dictionary:
+	var r: Dictionary = _settle_names.get(int(s.get("tid", -1)), {})
+	if r.is_empty() or String(r.get("base_text", "")) != String(s.get("name", "")):
+		return {}
+	return r
+
 ## Per-class `[min, max]` of `log(weight + 1.0)` over every **generated** row
 ## -- see `_label_weight_log_range`'s own doc for why this is cached rather
 ## than recomputed per glyph. `+ 1.0` keeps a `weight == 0.0` row (there is no
@@ -2305,9 +2332,40 @@ var label_tool_armed := false
 ## This tests the box the label pass draws and culls with (`_label_local_box`) under the same skips `_draw_labels` makes,
 ## so what is hit is exactly what is on screen. On touch the box grows by 8 dp, a fingertip's slack on a name only about
 ## 20 px tall (a labelled judgement). Must never draw or select.
+## Ruling IF: a settlement's name, drawn by its pin and not by the label pass, answers too (`pin_name_key_at`), under the
+## label pass's names because the settlement layer is drawn under them.
 func generated_label_key_at(gx: float, gy: float) -> String:
 	var i := _drawn_label_row_at(gx, gy)
-	return String(_labels[i]["key"]) if i >= 0 and (_labels[i] as Dictionary).has("key") else ""
+	if i >= 0:
+		return String(_labels[i]["key"]) if (_labels[i] as Dictionary).has("key") else ""
+	return pin_name_key_at(gx, gy)
+
+## Ruling IF: the `key` (`settlement_name_rows`) of the settlement name drawn under grid point `(gx, gy)`, or `""`. It
+## tests the box each name was drawn in: the front set's placement plan (`_settlement_plan_step`'s entries, in this
+## control's local space, the plan the visible pins were drawn from), topmost (last drawn) first, the same 8 dp touch
+## slack as `_drawn_label_row_at`. A name the plan dropped, a dot, a hidden name or a revealed town's stood-down pin has no
+## box and is not hit; the pin itself is not a name and is never hit here. Must never draw or select.
+func pin_name_key_at(gx: float, gy: float) -> String:
+	var L: Dictionary = _layers.get("settlements", {})
+	if L.is_empty() or not _show_settlements:
+		return ""
+	var plan = L["plan"][int(L["front"])]
+	var rect := _displayed_rect()
+	if plan == null or rect.size.x <= 0.0:
+		return ""
+	var p := _point_to_screen(Vector2(gx, gy), rect)
+	var pad := 8.0 * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0) if DccTheme.is_touch() else 0.0
+	var pad_local := pad / maxf(_camera_zoom, 0.0001)
+	var entries: Array = plan["entries"]
+	for j in range(entries.size() - 1, -1, -1):
+		var en: Dictionary = entries[j]
+		if bool(en["dot"]) or en.get("box") == null or int(en["i"]) >= _settlements.size():
+			continue
+		if (en["box"] as Rect2).grow(pad_local).has_point(p):
+			var row := _pin_name_row(_settlements[int(en["i"])])
+			if not row.is_empty():
+				return String(row.get("key", ""))
+	return ""
 
 ## The index, in `label_list()` (the Label tool's own numbering), of the hand-placed label whose DRAWN box is under grid point
 ## `(gx, gy)`, or -1: the same pick as `generated_label_key_at`, for the rows the user placed (owner report 2026-11-28 for
@@ -2325,12 +2383,37 @@ func hand_label_index_at(gx: float, gy: float) -> int:
 			rank += 1
 	return rank
 
+## Ruling IF part 2: EVERY hand-placed label whose drawn box holds grid point `(gx, gy)`, as `label_list()` indices,
+## topmost first: the right-click card's pick (`ContextBroker.engine_picks`), which wants every hit where the Label tool
+## wants the top one (`hand_label_index_at`). It asked the engine's `label_pick_all`, the font-height square on the anchor
+## that is a few px inside a 100-300 px name on a 2048-class world, so a right-click on a name's text missed it. A
+## hand-placed name under a generated one is still listed (the card lists every kind under the pointer). Pure.
+func hand_label_indices_at(gx: float, gy: float) -> PackedInt64Array:
+	var out := PackedInt64Array()
+	var rank := {}   # `_labels` index -> its rank among the hand-placed rows, i.e. its `label_list()` index
+	var n := 0
+	for k in _labels.size():
+		if not bool((_labels[k] as Dictionary).get("generated", true)):
+			rank[k] = n
+			n += 1
+	for i in _drawn_label_rows_at(gx, gy):
+		if rank.has(i):
+			out.append(rank[i])
+	return out
+
 ## The topmost drawn row of `_labels` (generated or hand-placed) under `(gx, gy)`, as its index there, or -1: the box the
 ## label pass draws and culls with (`_label_local_box`) under the same skips `_draw_labels` makes. Pure.
 func _drawn_label_row_at(gx: float, gy: float) -> int:
+	var rows := _drawn_label_rows_at(gx, gy, true)
+	return rows[0] if not rows.is_empty() else -1
+
+## Every drawn row of `_labels` under `(gx, gy)`, topmost (last drawn) first, or only the topmost when `first_only`; the
+## test of `_drawn_label_row_at`. Pure.
+func _drawn_label_rows_at(gx: float, gy: float, first_only: bool = false) -> Array[int]:
+	var hits: Array[int] = []
 	var rect := _displayed_rect()
 	if rect.size.x <= 0.0:
-		return -1
+		return hits
 	_ensure_live_label_cull()
 	var interior := _interior_rect(rect)
 	var p := _point_to_screen(Vector2(gx, gy), rect)
@@ -2343,8 +2426,10 @@ func _drawn_label_row_at(gx: float, gy: float) -> int:
 		if not interior.has_point(_point_to_screen(Vector2(lb["x"], lb["y"]), rect)):
 			continue
 		if _label_local_box(lb, rect).grow(pad_local).has_point(p):
-			return i
-	return -1
+			hits.append(i)
+			if first_only:
+				break
+	return hits
 
 ## The `key` (`labels_render_list`, the engine's `auto_key`) of every generated row this frame does NOT draw -- suppressed by
 ## the live collision pass, below its zoom floor, faded out, or a hidden landmark's name (`_label_hidden`, the test every label
@@ -6458,19 +6543,37 @@ func _settlement_plan_step(plan: Dictionary, rect: Rect2, interior: Rect2, step:
 		# stay in this control's local space, so both come back through `/ k`.
 		var placed = null
 		var name: String = s.get("name", "")
+		var label_px: int = maxi(9, int((radius + sc) * k))
+		## Ruling IF: the name as the Label tool left it (`_pin_name_row`): renamed, hidden, resized (the slider writes
+		## `fixed` with a size in screen px, the rule `_apply_generated_size_mode_override` reads as the user's), moved.
+		var nrow := _pin_name_row(s)
+		var moved := false
+		if not nrow.is_empty():
+			name = "" if bool(nrow.get("hidden", false)) else String(nrow.get("text", name))
+			if bool(nrow.get("edited", false)) and String(nrow.get("size_mode", "")) == "fixed":
+				label_px = maxi(1, int(round(float(nrow.get("size", label_px)))))
+			moved = absf(float(nrow.get("x", 0.0)) - float(nrow.get("anchor_x", 0.0))) > 1e-6 				or absf(float(nrow.get("y", 0.0)) - float(nrow.get("anchor_y", 0.0))) > 1e-6
 		if not name.is_empty():
-			var label_px: int = maxi(9, int((radius + sc) * k))
 			var lw := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, label_px).x / k
 			var lh := float(label_px) * 1.3 / k
 			## The `drop` argument is `isPoi?0:_civTraitDrop(p,sz,lsc)` in
 			## the reference (line 15770) -- see `_trait_drop()` for why
 			## the POI half of that ternary has no analogue here.
 			var cands: Array[Rect2] = []
-			if pins:
+			if moved:
+				## Ruling IF: a name the user moved is drawn centred where it was put (the convention of a generated label's
+				## drag, `CartographyWorkspace._on_label_drag`), and like an edited generated label in the live cull it is
+				## never stepped aside or dropped: it takes its box whatever is there.
+				var c := _point_to_screen(Vector2(float(nrow["x"]), float(nrow["y"])), rect)
+				placed = Rect2(c - Vector2(lw, lh) / 2.0, Vector2(lw, lh))
+				occupied.append(placed)
+			elif pins:
 				cands = _pin_label_candidates(pe["bbox"], sc, lw, lh, _trait_drop(s, radius, sc))
 			else:
 				cands = _settlement_label_candidates(pos, radius, sc, lw, lh, _trait_drop(s, radius, sc))
 			for box in cands:
+				if placed != null:
+					break
 				var fits := true
 				for occ in occupied:
 					if occ.intersects(box):
@@ -6481,12 +6584,18 @@ func _settlement_plan_step(plan: Dictionary, rect: Rect2, interior: Rect2, step:
 				occupied.append(box)
 				placed = box
 				break
+			## Ruling IF: a name the user edited (renamed, resized) is never dropped for want of room, as an edited generated
+			## label is never culled (`_ensure_live_label_cull`): it takes its first candidate box whatever is there (measured,
+			## the drive's phone run: a name resized to 48 px fitted nowhere and vanished from the map).
+			if placed == null and not cands.is_empty() and bool(nrow.get("edited", false)):
+				placed = cands[0]
+				occupied.append(placed)
 		if pins:
 			## The pin reserves its own box, so a name placed after it (a lower tier's) steps around it.
 			occupied.append(pe["bbox"])
-			entries.append({"i": i, "pos": pos, "dot": false, "radius": radius, "box": placed, "pin": pe})
+			entries.append({"i": i, "pos": pos, "dot": false, "radius": radius, "box": placed, "pin": pe, "name": name, "label_px": label_px})
 		else:
-			entries.append({"i": i, "pos": pos, "dot": false, "radius": radius, "box": placed})
+			entries.append({"i": i, "pos": pos, "dot": false, "radius": radius, "box": placed, "name": name, "label_px": label_px})
 
 
 ## Drawing chunk `idx` of `count` of the settlement layer: that slice of the
@@ -6647,9 +6756,11 @@ func _draw_settlement_pin(e: Dictionary, sc: float, k: float, font: Font) -> voi
 func _draw_settlement_name(e: Dictionary, s: Dictionary, radius: float, sc: float, k: float, font: Font) -> void:
 	if e["box"] == null:
 		return
-	var name: String = s.get("name", "")
+	## The plan's text and size (Ruling IF: the Label tool's edit, if any); an entry from before the plan carried them
+	## falls back to the record's name and the pin's own size.
+	var name: String = e.get("name", s.get("name", ""))
 	var box: Rect2 = e["box"]
-	var label_px: int = maxi(9, int((radius + sc) * k))
+	var label_px: int = int(e.get("label_px", maxi(9, int((radius + sc) * k))))
 	var v_center: float = (font.get_ascent(label_px) - font.get_descent(label_px)) / 2.0
 	var draw_pos := Vector2(box.position.x, box.position.y + box.size.y / 2.0) * k + Vector2(0.0, v_center)
 	var outline_w: int = maxi(1, int(2.5 * sc * k))
@@ -10626,9 +10737,19 @@ func _draw_urban_layouts(rect: Rect2) -> void:
 		## at the layout's own, map-hydrology-disconnected geometry
 		## (OUTSTANDING_WORK.md, owner). `urban_layout_draw.gd`'s
 		## `draw_layout()` doc comment has the full reasoning.
+		## Ruling IF: the town's title ("THE TOWN OF ...", CL-8) names the settlement on the map once its plan replaces the
+		## pin, so it follows the name the Label tool left: a hidden name hides it, a renamed one renames it (on a shallow
+		## copy: `layout` is the served table's own row). Its place and size stay the town box's (`_draw_map_title`).
+		var titled := true
+		var nrow := _pin_name_row(s)
+		if not nrow.is_empty():
+			titled = not bool(nrow.get("hidden", false))
+			if titled and String(nrow.get("text", "")) != String(layout.get("place_name", "")) and String(nrow.get("text", "")).strip_edges() != "":
+				layout = layout.duplicate()
+				layout["place_name"] = String(nrow["text"])
 		URBAN_DRAW.draw_layout(_cv, layout, to_screen, m_scale,
 			1.0 / maxf(0.001, _camera_zoom), alpha, false,
-			1.0 if box_px >= URBAN_FINE_BOX_PX else 0.0, false)
+			1.0 if box_px >= URBAN_FINE_BOX_PX else 0.0, false, titled)
 
 
 # ── Export copy (EXPORT_SCOPE.md §7, milestone E4 batch B) ────────────────────

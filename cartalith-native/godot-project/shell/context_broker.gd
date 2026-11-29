@@ -120,9 +120,10 @@ func _init(p_app) -> void:
 	app = p_app
 
 
-## `map_overlay.gd`'s `_context_pick`: the engine's read-only label and icon
-## picks, as `{kind, id, label?, x, y}` rows. Labels first, then icons, each
-## topmost first (`label_pick_all` / `icon_pick_all`); `hits_at()` sorts the
+## `map_overlay.gd`'s `_context_pick`: the read-only label and icon picks, as
+## `{kind, id, label?, x, y}` rows. Labels first, then icons, each topmost first
+## (the overlay's drawn-box `hand_label_indices_at`, Ruling IF; the engine's
+## `icon_pick_all`); `hits_at()` sorts the
 ## lot by distance.
 func engine_picks(gx: float, gy: float, px_per_cell: float, zoom: float = 1.0) -> Array:
 	var out: Array = []
@@ -130,7 +131,9 @@ func engine_picks(gx: float, gy: float, px_per_cell: float, zoom: float = 1.0) -
 	if bridge == null or not bridge.has_world:
 		return out
 	var labels: Array = []
-	var li: PackedInt64Array = bridge.label_pick_all(gx, gy, px_per_cell, zoom)
+	## Ruling IF part 2: the boxes the map draws the names in (`MapOverlay.hand_label_indices_at`), not the engine's
+	## `label_pick_all` square, which on a 2048-class world missed a click on a hand-placed name's text.
+	var li: PackedInt64Array = app.viewport.overlay.hand_label_indices_at(gx, gy)
 	if not li.is_empty():
 		labels = bridge.label_list()
 	for i in li:

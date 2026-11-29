@@ -1,0 +1,25 @@
+8226 form desktop canvas (1600.0, 900.0) touch=false phase=plain
+8237 ok    boot: the welcome card shows Continue without a world
+8939 ok    File > New world opens
+10543 ok    New World offers its generate button
+41973 ok    a world from New World's defaults exists  -- (2048, 1311)
+42001 ok    setup: no hand-placed label and no edit before the save
+42198 ok    save: File > Save project opens
+43321 ok    save: the save dialog offers Save
+48042 ok    save: the world is saved  -- C:/cw/lif_scratch_m/worlds/world_615244.ctl
+48043 settlement names drive (desktop, plain): 8 checks, 0 failure(s)
+5061 form desktop canvas (1600.0, 900.0) touch=false phase=plainreopen
+5062 ok    setup: the earlier phase left its state
+5069 ok    boot: the welcome card shows Continue without a world
+5075 ok    R1a the welcome card lists the saved world  -- world_615244
+14557 ok    R1 the saved world is open again  -- C:/cw/lif_scratch_m/worlds/world_615244.ctl
+14566 ok    the rail offers CARTO
+15766 ok    CARTO's tool strip shows Label (L)
+16681 ok    the Label tool is armed  -- label
+17993 ok    P1 the reopened world's Labels panel does not say Labels need a generated world  -- []
+18000 FAIL  P1b ... and the labelling pass ran on it
+18000 FAIL  P2 ... and the pins' names have label keys  -- 21 names
+18355 ok    C0a bare map to place a name on
+19079 ok    C0b a click on bare ground asks for a New label name  -- New settlement label
+20312 FAIL  C0 the hand-placed name is drawn
+20312 settlement names drive (desktop, plainreopen): 13 checks, 3 failure(s)

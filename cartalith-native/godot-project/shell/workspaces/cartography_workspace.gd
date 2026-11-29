@@ -1905,6 +1905,10 @@ func _on_label_click(gx: float, gy: float) -> void:
 		## F3/F4: a generated label under the pointer is edited and dragged through its override, never a second label.
 		var ak := _auto_label_at(gx, gy)
 		if ak != "":
+			## A press on the label already selected starts a drag of it (on touch the press arrives as the drag begins):
+			## it must not raise the phone's sheet and re-centre the map under the finger 0.4 s into the drag
+			## (`_reveal_label_form`; measured, Ruling IF's drive: a 14 px jump of the map mid-drag on the phone).
+			var fresh := ak != _auto_sel
 			bridge.label_select(-1)
 			_auto_sel = ak
 			_auto_drag = true
@@ -1913,7 +1917,8 @@ func _on_label_click(gx: float, gy: float) -> void:
 			app.viewport.tool_overlay.set_handles([])
 			app.set_tool_options(_build_label_tool_options_row)
 			_rebuild_label_panel()
-			_reveal_label_form(gx, gy)
+			if fresh:
+				_reveal_label_form(gx, gy)
 			return
 	if hit >= 0:
 		_auto_sel = ""
@@ -1925,7 +1930,8 @@ func _on_label_click(gx: float, gy: float) -> void:
 		_label_drag_index = hit if sel_mode == EngineBridge.SEL_REPLACE else -1
 		app.set_tool_options(_build_label_tool_options_row)
 		_rebuild_label_panel()
-		_reveal_label_form(gx, gy)
+		if hit != sel:   ## as for a generated label above: a press on the label already selected is a drag, not a reveal
+			_reveal_label_form(gx, gy)
 	else:
 		_label_drag_mode = DragMode.NONE
 		_label_drag_index = -1

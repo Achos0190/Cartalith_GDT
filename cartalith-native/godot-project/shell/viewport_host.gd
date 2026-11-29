@@ -3456,6 +3456,8 @@ func refresh_annotations() -> void:
 	## already marshals a larger list on this same per-motion path, so a second
 	## one is not a new cost shape, and a cached copy would go stale the moment
 	## the CARTO panel re-ran the pass.
+	## Ruling IF: the pins' names as the Label tool left them, pushed with the labels they are edited beside.
+	overlay.set_settlement_names(_bridge.settlement_name_rows())
 	overlay.set_labels(_bridge.labels_render_list())
 	overlay.set_manual_routes(manual_routes())
 	## SP-4 conflicts: a regenerate or project open empties/restores the

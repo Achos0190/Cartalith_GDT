@@ -34,6 +34,28 @@ impl WorldGen {
         b.auto_all().map(|(k, lb, hidden)| row(&k, lb, hidden, b.overrides.contains_key(&k))).collect()
     }
 
+    /// Ruling IF (owner, 2026-11-29: *"I want the auto placed ones to follow the same editable logic"*): every named
+    /// settlement's name as its pin should draw it, one row per settlement of the last labelling run: `auto_label_get`'s
+    /// shape (`key`, `text`, `x`, `y`, `size`, `size_mode`, `hidden`, `edited`, ...) plus `tid` (the settlement it names)
+    /// and `anchor_x`, `anchor_y`, `base_text` (the unedited row's point and name, so the pin can tell a moved name from
+    /// one left where the pin puts it, and that the row is still this settlement's). Empty before the labelling pass.
+    /// `map_overlay.gd::set_settlement_names` reads it; the pin keeps its own placement, size and ink unless the user
+    /// moved, resized, renamed or hid the name. Never edits anything.
+    #[func]
+    fn settlement_name_rows(&self) -> Array<VarDictionary> {
+        let Some(b) = self.labels.as_ref() else { return Array::new() };
+        b.pin_names()
+            .map(|(tid, key, lb, hidden, edited, base)| {
+                let mut d = row(&key, lb, hidden, edited);
+                d.set("tid", tid);
+                d.set("anchor_x", base.x);
+                d.set("anchor_y", base.y);
+                d.set("base_text", base.name.as_str());
+                d
+            })
+            .collect()
+    }
+
     /// One generated label by `key` (`{}` when the current run does not hold it).
     #[func]
     fn auto_label_get(&self, key: GString) -> VarDictionary {

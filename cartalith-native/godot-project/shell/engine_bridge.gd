@@ -7412,6 +7412,14 @@ func labels_render_list() -> Array:
 		return label_list()
 	return world_gen.labels_render_list()
 
+## Ruling IF: every settlement's name as the Label tool left it, one row per settlement (`WorldGen.settlement_name_rows`), for
+## the pins to draw (`MapOverlay.set_settlement_names`). `[]` while `generating` or on an older cdylib: the pins then draw
+## their records' names, as before the ruling.
+func settlement_name_rows() -> Array:
+	if generating or not _has("settlement_name_rows"):
+		return []
+	return world_gen.settlement_name_rows()
+
 ## F3/F4 (owner findings 2026-11-21): the engine's edits over **generated** labels (`label_bridge/auto.rs`), addressed by key.
 ## Each answers its empty default while `generating` or on an older cdylib, like every label call.
 func auto_label_list() -> Array:

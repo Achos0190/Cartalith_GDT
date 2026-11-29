@@ -4319,6 +4319,14 @@ impl WorldGen {
             self.labels = Some(bridge);
             restored.push("labels");
         }
+        // Ruling IF part 3: a world saved with no hand-placed label and no edit over a generated one writes no labels
+        // document (the save's gate above), and `load_save` cleared `self.labels`, so the reopened world had no label
+        // bridge: `labels_generate` answered "Labels need a generated world" and the Labels panel offered Generate labels
+        // beside that sentence (frame `docs/evidence/labels-leftovers-2026-11-29/stale_before/desktop_01_reopened_labels.png`).
+        // A world is open here, so it gets the empty bridge `absorb` gives a generated one. Must never replace a restored one.
+        if self.labels.is_none() {
+            self.labels = Some(label_bridge::LabelBridge::new());
+        }
 
         if let Some(Ok(doc)) = data.parse::<IconsDoc>(SLOT_ICONS) {
             let mut editor = icon_bridge::IconEditor::new();

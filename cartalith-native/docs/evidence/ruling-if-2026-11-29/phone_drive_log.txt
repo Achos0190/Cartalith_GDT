@@ -1,0 +1,91 @@
+6058 form phone canvas (450.0, 975.0) touch=true phase=edit
+6066 ok    boot: the worlds list shows + NEW WORLD
+7745 ok    New World offers its generate button
+34196 ok    a world from New World's defaults exists  -- (2048, 1311)
+36398 ok    phone: the domain tab reaches CARTO  -- CARTO
+36405 ok    phone: CARTO's sheet offers the Label tool
+38317 ok    phone: the sheet is dragged down to peek  -- peek
+38318 ok    the Label tool is armed  -- label
+39050    pin names drawn 25 (25 with a key, 206 in the label pass), picked { "key": "settlement|Hurnmorgbrukpeak|1049.69|357.88", "box": [P: (259.1559, 237.4751), S: (80.0, 11.7)], "i": 6, "text": "Hurnmorgbrukpeak", "culled": true }
+39051 ok    setup: a settlement name is drawn by its pin in the reachable map
+39899 ok    N1 a click on a settlement name's text selects the name  -- selected 'settlement|Hurnmorgbrukpeak|1049.69|357.88', wanted 'settlement|Hurnmorgbrukpeak|1049.69|357.88'
+39906 ok    N1b ... and does not start a New label (no hand-placed label made, no name prompt)
+39907 ok    N1c ... and does not select the pin  -- {  }
+39983 ok    N2 its form (the text field) is on screen
+40623 ok    N3 typing renames the label  -- Zorkmere
+41167 ok    N3b ... the pin draws the new name  -- { "key": "settlement|Hurnmorgbrukpeak|1049.69|357.88", "box": [P: (259.1559, 237.4751), S: (39.0, 11.7)], "i": 6, "text": "Zorkmere" }
+41168 ok    N3c ... and the settlement keeps its own name  -- Hurnmorgbrukpeak -> Hurnmorgbrukpeak
+42286 ok    N4a the renamed name is drawn, clear of the controls over the map  -- [P: (259.1559, 237.4751), S: (39.0, 11.7)] in [P: (24.0, 24.0), S: (402.0, 660.0)]
+42298    dragging from (268.9059, 243.3251) onto (175.0671, 353.3938) (Hurngarngarnhaskcairn)
+42298    sheet before the drag: peek
+43168    camera offset after press, each move, release, settle: [(0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0), (0.0, 0.0)] (sheet peek)
+43169 ok    N4 a drag on it moves it  -- 1049.688903 -> 956.859583333333
+43170 ok    N4b ... and the map did not pan  -- (0.0, 0.0)
+43171 ok    N4c ... and the pin draws it where it was dropped, even on another name  -- [P: (155.5672, 347.5439), S: (39.0, 11.70001)], dropped at (175.0671, 353.3938)
+43287 ok    N5a the form has a size slider
+44911 ok    N5 dragging the size slider resizes it  -- 13.000000 -> 48.0
+44953 ok    N5b ... and the pin draws it bigger  -- 11.7 -> 62.4 px
+47104 ok    N6a the form's Hide button is on screen
+47698 ok    N6 Hide hides it
+47699 ok    N6b ... and the pin no longer draws it  -- {  }
+47783 ok    N6c the form now offers Show  -- SHOW
+48365 ok    N6d Show brings it back, drawn
+50612 ok    save: File > Save project opens
+51674 ok    save: the save dialog offers Save
+58203 ok    save: the world is saved  -- C:/cw/lif_scratch/worlds/world_266937.ctl
+58204 settlement names drive (phone, edit): 30 checks, 0 failure(s)
+5850 form phone canvas (450.0, 975.0) touch=true phase=reopen
+5851 ok    setup: the earlier phase left its state
+5858 ok    boot: the worlds list shows + NEW WORLD
+5864 ok    R1a the worlds list shows the saved world  -- world_266937
+22935 ok    R1 the saved world is open again  -- C:/cw/lif_scratch/worlds/world_266937.ctl
+25108 ok    phone: the domain tab reaches CARTO  -- CARTO
+25115 ok    phone: CARTO's sheet offers the Label tool
+27047 ok    phone: the sheet is dragged down to peek  -- peek
+27048 ok    the Label tool is armed  -- label
+28242 ok    R2 the settlement's name row is there  -- settlement|Hurnmorgbrukpeak|1049.69|357.88
+28242 ok    R2 ... still renamed  -- Zorkmere
+28243 ok    R2 ... still where it was dragged  -- 956.859583333333 vs 956.859583333333
+28244 ok    R2 ... still its new size  -- 48.0 vs 48.0
+28244 ok    R2 ... and shown
+28245 ok    R2 ... and the pin draws it with the new name  -- { "key": "settlement|Hurnmorgbrukpeak|1049.69|357.88", "box": [P: (71.0672, 322.194), S: (208.0, 62.39999)], "i": 6, "text": "Zorkmere" }
+28246 ok    R2 ... and the settlement keeps its own name  -- Hurnmorgbrukpeak vs Hurnmorgbrukpeak
+29120 ok    R2b a click on the edited name selects it again  -- selected 'settlement|Hurnmorgbrukpeak|1049.69|357.88'
+29123 ok    R3a the Labels panel shows collision culling
+30331 ok    R3b tap 0 switches collision culling (a labelling pass runs)
+31521 ok    R3b tap 1 switches collision culling (a labelling pass runs)
+32709 ok    R3 the settlement's name row is there  -- settlement|Hurnmorgbrukpeak|1049.69|357.88
+32710 ok    R3 ... still renamed  -- Zorkmere
+32710 ok    R3 ... still where it was dragged  -- 956.859583333333 vs 956.859583333333
+32711 ok    R3 ... still its new size  -- 48.0 vs 48.0
+32712 ok    R3 ... and shown
+32712 ok    R3 ... and the pin draws it with the new name  -- { "key": "settlement|Hurnmorgbrukpeak|1049.69|357.88", "box": [P: (71.0672, 322.194), S: (208.0, 62.39999)], "i": 6, "text": "Zorkmere" }
+32713 ok    R3 ... and the settlement keeps its own name  -- Hurnmorgbrukpeak vs Hurnmorgbrukpeak
+32714 settlement names drive (phone, reopen): 26 checks, 0 failure(s)
+5866 form phone canvas (450.0, 975.0) touch=true phase=plain
+5875 ok    boot: the worlds list shows + NEW WORLD
+7550 ok    New World offers its generate button
+34335 ok    a world from New World's defaults exists  -- (2048, 1311)
+34337 ok    setup: no hand-placed label and no edit before the save
+35450 ok    save: File > Save project opens
+36503 ok    save: the save dialog offers Save
+42852 ok    save: the world is saved  -- C:/cw/lif_scratch/worlds/world_290391.ctl
+42853 settlement names drive (phone, plain): 7 checks, 0 failure(s)
+5862 form phone canvas (450.0, 975.0) touch=true phase=plainreopen
+5863 ok    setup: the earlier phase left its state
+5871 ok    boot: the worlds list shows + NEW WORLD
+5877 ok    R1a the worlds list shows the saved world  -- world_290391
+21794 ok    R1 the saved world is open again  -- C:/cw/lif_scratch/worlds/world_290391.ctl
+23988 ok    phone: the domain tab reaches CARTO  -- CARTO
+23995 ok    phone: CARTO's sheet offers the Label tool
+25923 ok    phone: the sheet is dragged down to peek  -- peek
+25923 ok    the Label tool is armed  -- label
+27127 ok    P1 the reopened world's Labels panel does not say Labels need a generated world  -- []
+27128 ok    P1b ... and the labelling pass ran on it
+27129 ok    P2 ... and the pins' names have label keys  -- 26 names
+27603 ok    C0a bare map to place a name on
+28318 ok    C0b a click on bare ground asks for a New label name  -- New settlement label
+29625 ok    C0 the hand-placed name is drawn
+29626    hand name box [P: (149.29, 609.55), S: (71.01999, 16.90002)], the engine's square answers [] there
+31581 ok    C1 the card opened on the hand-placed name's text lists it  -- controls saying 'Rename “Quillhaven”': 0 before, 1 after
+32092 settlement names drive (phone, plainreopen): 15 checks, 0 failure(s)

@@ -77,7 +77,7 @@
 
 use cartalith_civ::labels::{
     arc_label_layout, civ_zoom_k, label_cull_rect, label_font_size, ArcLayout, GeneratedLabels,
-    HandleCircle, LabelBox, LabelCullMetrics, LabelEditSession, LabelGenSettings, LabelHandles, LabelRect,
+    HandleCircle, LabelBox, LabelClass, LabelCullMetrics, LabelEditSession, LabelGenSettings, LabelHandles, LabelRect,
     LabelSizeMode, LabelTypography, LabelViewEnv, MapLabel, LABEL_BOX_LINE_HEIGHT, LABEL_SIZE_MAX,
     LABEL_SIZE_MIN, LABEL_TYPOGRAPHY_DEFAULTS,
 };
@@ -201,6 +201,17 @@ pub struct LabelBridge {
     /// because a regenerate rebuilds `generated` and the key, built from the candidate's own class, name and cell, finds
     /// the same label again. A `BTreeMap` so the undo snapshot compares and saves in a stable order.
     pub overrides: std::collections::BTreeMap<String, AutoOverride>,
+    /// Ruling IF (owner, 2026-11-29: *"I want the auto placed ones to follow the same editable logic"*): one row per named
+    /// settlement of the last labelling run, `(tid, label)`, the label stamped exactly as `generate_labels` stamps a
+    /// settlement-class candidate. **Why it exists:** the map draws every settlement's name with its pin
+    /// (`map_overlay.gd::_settlement_plan_step`), while `generated` holds only the settlement candidates the engine's cull
+    /// kept (158 of 240 on the default world, `map_overlay.gd`'s `LABEL_CLASS_LOD` note), so the rest had no key and could
+    /// not be edited. These rows give every pin name an [`auto_key`] the override store (`overrides`) accepts, by the same
+    /// rule as a generated row. They are **never drawn by the label pass and never reserve space**: they are left out of
+    /// [`Self::render_order_keyed`] (so `labels_render_list`, the icon reservation and `auto_hit` see exactly what they saw
+    /// before); only [`Self::auto_all`], [`Self::auto_base`] and [`Self::pin_names`] read them. Rebuilt by every labelling
+    /// run, never saved (the overrides are).
+    pub pins: Vec<(i64, MapLabel)>,
 }
 
 /// One user edit over a generated label: the edited copy and whether it is hidden. See [`LabelBridge::overrides`].
@@ -243,6 +254,7 @@ impl LabelBridge {
             // freshly generated world looks like before the panel speaks.
             gen_settings: LabelGenSettings { cull: Some(LabelCullMetrics::default()), ..Default::default() },
             overrides: Default::default(),
+            pins: Vec::new(),
         }
     }
 
@@ -277,6 +289,44 @@ impl LabelBridge {
         }
         self.generated = Some(g);
         self.generated.as_ref().expect("just assigned")
+    }
+
+    /// Ruling IF: remembers every named settlement's pin-name row (see [`Self::pins`]). `tids[i]` is settlement `i`'s
+    /// `tid`; the settlement-class candidates are in settlement order (`labels::label_candidates` pushes one per
+    /// settlement), so the n-th is settlement n. A candidate with no `tid` (a shorter list) is skipped, never given a
+    /// stand-in id. Stamped with the class's typography and the run's size mode, as `generate_labels` stamps a kept one,
+    /// so a culled settlement's row and a kept one's are the same label and the form shows the same defaults.
+    pub fn remember_pins(&mut self, candidates: &[cartalith_civ::labels::LabelCandidate], tids: &[i64]) {
+        let ty = self.typography[LabelClass::Settlement.index()];
+        let size_mode = self.gen_settings.size_mode;
+        self.pins = candidates
+            .iter()
+            .filter(|c| c.class == LabelClass::Settlement)
+            .zip(tids)
+            .filter(|(c, _)| !c.name.is_empty())
+            .map(|(c, &tid)| {
+                let mut lb = MapLabel::new(c.x, c.y, c.name.clone());
+                lb.class = LabelClass::Settlement;
+                lb.size = ty.size;
+                lb.size_mode = size_mode;
+                lb.color = Some(ty.ink.to_string());
+                lb.weight = c.weight;
+                (tid, lb)
+            })
+            .collect();
+    }
+
+    /// Ruling IF: each pin-name row as `(tid, key, label as it should look, hidden, edited, the row's own unedited
+    /// label)`, the override applied as [`Self::auto_all`] applies it. What the settlement pins draw their names from
+    /// (`WorldGen::settlement_name_rows`).
+    pub fn pin_names(&self) -> impl Iterator<Item = (i64, String, &MapLabel, bool, bool, &MapLabel)> {
+        self.pins.iter().map(|(tid, base)| {
+            let key = auto_key(base);
+            match self.overrides.get(&key) {
+                Some(o) => (*tid, key, &o.label, o.hidden, true, base),
+                None => (*tid, key, base, false, false, base),
+            }
+        })
     }
 
     /// Every hand-placed label's estimated footprint, or an empty list when
@@ -315,7 +365,19 @@ impl LabelBridge {
 
     /// Every generated label with its [`auto_key`] and the label as it should look: the user's override where one exists,
     /// the generated label otherwise, **including hidden ones** (the panel lists them so they can be shown again).
+    ///
+    /// Ruling IF: followed by the pin-name rows ([`Self::pins`]) the run's cull left out, so every settlement name the map
+    /// draws can be listed, read and edited by its key; a kept settlement is listed once, as its generated row.
     pub fn auto_all(&self) -> impl Iterator<Item = (String, &MapLabel, bool)> {
+        let kept: std::collections::HashSet<String> = self.auto_gen().map(|(k, ..)| k).collect();
+        self.auto_gen().chain(
+            self.pin_names().filter(move |(_, k, ..)| !kept.contains(k)).map(|(_, k, lb, hidden, ..)| (k, lb, hidden)),
+        )
+    }
+
+    /// The generated run's own rows only ([`Self::auto_all`] without the pin-name rows), the user's overrides applied,
+    /// hidden ones included.
+    fn auto_gen(&self) -> impl Iterator<Item = (String, &MapLabel, bool)> {
         self.generated.iter().flat_map(|g| g.labels.iter()).map(|g| {
             let key = auto_key(g);
             match self.overrides.get(&key) {
@@ -325,14 +387,17 @@ impl LabelBridge {
         })
     }
 
-    /// [`Self::auto_all`] without the hidden ones: what is drawn and what a click can reach.
+    /// The generated run's rows without the hidden ones (never the pin-name rows, which the label pass does not draw): what
+    /// the label pass draws and what `auto_hit` can reach.
     pub fn auto_visible(&self) -> impl Iterator<Item = (String, &MapLabel)> {
-        self.auto_all().filter(|(_, _, hidden)| !*hidden).map(|(k, lb, _)| (k, lb))
+        self.auto_gen().filter(|(_, _, hidden)| !*hidden).map(|(k, lb, _)| (k, lb))
     }
 
-    /// The generated label `key` names, if the current run holds it.
+    /// The generated label `key` names, if the current run holds it: a row of the run, or (Ruling IF) a settlement's
+    /// pin-name row ([`Self::pins`]).
     fn auto_base(&self, key: &str) -> Option<&MapLabel> {
-        self.generated.as_ref()?.labels.iter().find(|g| auto_key(g) == key)
+        // Ruling IF: a pin-name row the cull left out is a base too, so its name can be edited.
+        self.generated.iter().flat_map(|g| g.labels.iter()).chain(self.pins.iter().map(|(_, lb)| lb)).find(|g| auto_key(g) == key)
     }
 
     /// The editable copy for `key`: the existing override, or a fresh one cloned from the generated label.
@@ -1647,6 +1712,40 @@ mod tests {
         assert!(b.auto_reset(&key));
         assert_eq!(b.render_order().next().unwrap().0.name, "Auto");
         assert!(b.auto_edit("nope|x|0.00|0.00").is_none(), "a stale key invents nothing");
+    }
+
+    /// Protects Ruling IF: every settlement's pin name gets a key, the culled ones included; a culled one is listed once,
+    /// can be edited and hidden through the override store like a kept one, and never joins the label pass's render order
+    /// (so nothing it draws or the icons reserve moves); a kept one is listed once, not twice.
+    #[test]
+    fn every_pin_name_is_editable_and_the_culled_ones_stay_out_of_the_render_order() {
+        let mut b = LabelBridge::new();
+        // Culling on (the shell's default): two settlements on one point, so the lighter is suppressed by the pass.
+        let big = cartalith_civ::labels::LabelCandidate { class: LabelClass::Settlement, name: "Big".into(), x: 5.0, y: 5.0, weight: 900.0 };
+        let small = cartalith_civ::labels::LabelCandidate { class: LabelClass::Settlement, name: "Small".into(), x: 5.0, y: 5.0, weight: 10.0 };
+        let lake = cartalith_civ::labels::LabelCandidate { class: LabelClass::Water, name: "Mere".into(), x: 40.0, y: 40.0, weight: 1.0 };
+        let cands = [big, small, lake];
+        b.remember_pins(&cands, &[11, 22]);
+        b.place(&cands);
+        assert_eq!(b.generated.as_ref().unwrap().labels.iter().map(|l| l.name.as_str()).collect::<Vec<_>>(), vec!["Big", "Mere"]);
+        let render: Vec<String> = b.render_order().map(|(l, _)| l.name.clone()).collect();
+        assert_eq!(render, vec!["Big", "Mere"], "the culled pin name is not drawn by the label pass");
+        let all: Vec<String> = b.auto_all().map(|(_, l, _)| l.name.clone()).collect();
+        assert_eq!(all, vec!["Big", "Mere", "Small"], "each settlement listed once, the culled one after the run");
+        let rows: Vec<(i64, String)> = b.pin_names().map(|(tid, _, l, ..)| (tid, l.name.clone())).collect();
+        assert_eq!(rows, vec![(11, "Big".to_string()), (22, "Small".to_string())]);
+        let key = "settlement|Small|5.00|5.00";
+        {
+            let o = b.auto_edit(key).expect("a culled pin name is editable");
+            o.label.name = "Renamed".into();
+            o.hidden = true;
+        }
+        let (_, _, lb, hidden, edited, base) = b.pin_names().nth(1).unwrap();
+        assert_eq!((lb.name.as_str(), hidden, edited, base.name.as_str()), ("Renamed", true, true, "Small"));
+        assert_eq!(b.render_order().count(), 2, "an edited pin name still stays out of the label pass");
+        b.remember_pins(&cands, &[11, 22]);
+        b.place(&cands);
+        assert_eq!(b.pin_names().nth(1).unwrap().2.name, "Renamed", "the edit survives a regenerate");
     }
 
     /// Protects: an override read back from a save (weight 0, `label_from_dto`) ranks as its generated label again once the

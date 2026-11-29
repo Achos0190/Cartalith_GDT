@@ -332,7 +332,10 @@ impl WorldGen {
         // Ruling HM: a settlement label is anchored on the bank its town stands on.
         let at = self.settlement_points();
         let candidates = label_candidates(&self.label_world(water.as_deref(), lake_min_cells, &at));
+        // Ruling IF: each settlement's `tid`, in the order `label_candidates` read them, so the pins can find their names.
+        let tids: Vec<i64> = self.civ.as_ref().map_or_else(Vec::new, |c| c.settlements.iter().map(|s| s.tid as i64).collect());
         let bridge = self.labels.as_mut().expect("checked above");
+        bridge.remember_pins(&candidates, &tids);
         let g = bridge.place(&candidates);
         let classes: Array<VarDictionary> = g.counts.iter().map(count_dict).collect();
         let total = g.labels.len() as i64;

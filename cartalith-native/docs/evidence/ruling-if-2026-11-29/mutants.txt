@@ -1,0 +1,16 @@
+Ruling IF mutants (2026-11-29). Each one exact literal in the scratch copy, restored and compared byte for byte.
+Drive mutants: cartalith-native/tools/settlement_names_mutants.py (desktop unless stated; a fresh default New World per run).
+pin_name_unpicked      KILLED by N1  (a click on a settlement name's text selects the name)
+pin_ignores_rename     KILLED by N3b (the pin draws the new name)
+pin_ignores_hidden     KILLED by N6b (the pin no longer draws it)
+pin_ignores_move       KILLED by N4c (the pin draws it where it was dropped)
+pin_ignores_size       KILLED by N5b (the pin draws it bigger: 11.7 -> 11.7 px)
+pin_takes_name_tap     KILLED by N1c (the pin was selected: a landmark under the name)
+card_engine_square     KILLED by C1  (the card on a hand-placed name's text: 0 rows naming it)
+reveal_on_every_press  KILLED by N4b on the phone (the map moved 9.25 px mid-drag)
+edited_name_dropped    SURVIVED on the phone (that run's world had room for the 48 px name; the case was seen on an earlier phone run, 11.7 -> 0.0 px)
+project_bridge "if self.labels.is_none() {" -> "if false {" (rebuilt dll, desktop plain + plainreopen): KILLED by P1b (the labelling pass did not run on the reopened world); P2 and C0 also red (no generated label drawn, and the Label tool could not place one). P1 itself stayed green: the dock showed Style, so its text test saw nothing (vacuous there).
+Rust unit mutants (cargo test -p cartalith-godot --lib), each KILLED by label_bridge::tests::every_pin_name_is_editable_and_the_culled_ones_stay_out_of_the_render_order:
+base_skips_pins   (auto_base without the pin rows)
+all_skips_pins    (auto_all without the pin rows)
+render_has_pins   (auto_visible over auto_all, so the pin rows join the render order)
