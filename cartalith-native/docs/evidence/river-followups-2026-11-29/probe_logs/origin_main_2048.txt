@@ -1,0 +1,58 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 594a231d6ebf
+ERROR: Couldn't open directory at path "C:/cw/rfu_scratch/app_rt_bg/Godot/app_userdata/rfu_before/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:882)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:912)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:980)
+       [3] _refresh (res://shell/open_project_dialog.gd:939)
+       [4] open_welcome (res://shell/open_project_dialog.gd:318)
+       [5] open_welcome (res://shell/app.gd:5366)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2837)
+
+== 1. the switch is live ==
+  PASS  urban_river_smooth is a registered parameter
+  PASS  urban_river_smooth is ON in the app's parameters (a new world)
+  PASS  the world has drawn rivers (541)
+  drawn strokes (widths, not parallel_of): off 505, on 505 (new 0); runs with parallel_of AND widths: off 0, on 0
+  PASS  NO PARALLEL DOUBLES: no parallel_of run carries a width, on or off (0, 0)
+  PASS  the switch only adds strokes (505 -> 505)
+
+== 2-4. one curve, smooth, nothing lost (every river town) ==
+  town #0 (776,965) nearest run drawn=true at 0.00 cells: offset off 163.6 on 0.0 m | turn off 45.0 on 12.1 | river vertices in box off 329 on 286 | river[0] off (-488.0635, 1801.875) on (-395.32, 1143.31)
+  town #1 (1210,1415) nearest run drawn=true at 0.00 cells: offset off 96.4 on 0.0 m | turn off 45.0 on 15.7 | river vertices in box off 380 on 303 | river[0] off (-332.5, 996.1021) on (-463.1191, 897.5599)
+  town #2 (242,2) nearest run drawn=true at 0.00 cells: offset off 164.0 on 0.0 m | turn off 45.0 on 32.3 | river vertices in box off 350 on 163 | river[0] off (467.1933, 3708.627) on (2277.905, 1745.505)
+  town #3 (51,296) nearest run drawn=true at 0.03 cells: offset off 123.4 on 0.0 m | turn off 45.0 on 49.2 | river vertices in box off 367 on 355 | river[0] off (2615.16, 1443.286) on (2370.778, 1573.209)
+  town #4 (1758,632) nearest run drawn=true at 0.00 cells: offset off 80.4 on 0.0 m | turn off 45.0 on 18.9 | river vertices in box off 141 on 160 | river[0] off (-154.989, 1406.44) on (-349.2047, 1423.559)
+  town #5 (1133,1339) nearest run drawn=true at 0.19 cells: offset off 153.6 on 0.0 m | turn off 45.0 on 30.5 | river vertices in box off 247 on 220 | river[0] off (135.0, -247.2798) on (122.1254, -404.1592)
+  town #6 (517,884) nearest run drawn=true at 0.26 cells: offset off 121.3 on 0.0 m | turn off 45.0 on 56.3 | river vertices in box off 446 on 438 | river[0] off (-173.4292, 840.8888) on (-436.3622, 591.1172)
+  town #7 (664,940) nearest run drawn=true at 0.00 cells: offset off 186.1 on 0.0 m | turn off 45.0 on 48.5 | river vertices in box off 309 on 311 | river[0] off (-508.2828, 944.8422) on (-501.8217, 979.9135)
+  town #8 (17,604) nearest run drawn=true at 0.46 cells: offset off 169.5 on 0.0 m | turn off 90.0 on 82.9 | river vertices in box off 449 on 319 | river[0] off (2929.998, 81.21158) on (2168.927, -69.60228)
+  town #9 (112,172) nearest run drawn=true at 0.78 cells: offset off 141.3 on 0.0 m | turn off 45.0 on 14.1 | river vertices in box off 191 on 223 | river[0] off (1240.625, -156.25) on (1710.107, -353.1147)
+  town #10 (118,629) nearest run drawn=true at 0.00 cells: offset off 276.2 on 0.0 m | turn off 90.0 on 22.2 | river vertices in box off 317 on 165 | river[0] off (1797.021, -265.4788) on (1931.665, 1878.858)
+  town #11 (1393,1351) nearest run drawn=true at 0.00 cells: offset off 43.6 on 0.0 m | turn off 45.0 on 28.1 | river vertices in box off 340 on 350 | river[0] off (58.77884, -144.5474) on (-24.5723, -281.1612)
+  UNDRAWN town #49 (1274,1402): run order 4 own_order 1 discharge 2103.60 (Q/Q_max 0.00757) cells 7 keys widths=false parallel_of=343
+  STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 202; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m
+  NOTE: 0 stream towns in this world: the in-app stream measurements need a world with at least two
+  202 river towns measured, 1 of them beside a river the map does not draw (no channel width, or a parallel run)
+  PASS  at least ten river towns measured (silently empty is a failure)
+  offset to the drawn river, per-town max (m): median off 161.2, on 0.0; towns on the curve (<= 30 m): 194 of 202
+  sharpest turn: median off 45.0, on 51.8 deg; staircase vertices over 30 deg: off 448, on 613
+  buildings moved by (median share): 0.117
+  PASS  ONE CURVE: at least 90% of the towns beside a DRAWN river have it within 30 m of the drawn river with the switch on (194 of 201; the others sit on a run the map merged into a heavier one)
+  ALL river towns within 30 m of a DRAWN run with the switch on: 195 of 202
+  PASS  ONE CURVE (all towns): at least 90% of ALL river towns, merged-run towns included, have the river within 30 m of a drawn run with the switch on (195 of 202)
+  PASS  control: with it off the median town's river is over 50 m from the drawn river (161.2 m)
+  FAIL  SMOOTH: the median town's sharpest turn is under 30 deg with it on (51.8)
+  FAIL  SMOOTH: the staircase is at least halved (448 -> 613 vertices over 30 deg)
+  PASS  nothing collapses: buildings move by under 25% in the median (0.117)
+RESULT: FAIL (2 failed) checks=12
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+rc 1

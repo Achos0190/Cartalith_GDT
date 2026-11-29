@@ -1,0 +1,80 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 594a231d6ebf
+ERROR: Couldn't open directory at path "C:/cw/rfu_scratch/app_rt_bp/Godot/app_userdata/rfu_before/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:882)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:912)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:980)
+       [3] _refresh (res://shell/open_project_dialog.gd:939)
+       [4] open_welcome (res://shell/open_project_dialog.gd:318)
+       [5] open_welcome (res://shell/app.gd:5366)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2837)
+
+== 1. the switch is live ==
+  PASS  urban_river_smooth is a registered parameter
+  PASS  urban_river_smooth is ON in the app's parameters (a new world)
+  PASS  the world has drawn rivers (594)
+  drawn strokes (widths, not parallel_of): off 480, on 480 (new 0); runs with parallel_of AND widths: off 0, on 0
+  PASS  NO PARALLEL DOUBLES: no parallel_of run carries a width, on or off (0, 0)
+  PASS  the switch only adds strokes (480 -> 480)
+
+== 2-4. one curve, smooth, nothing lost (every river town) ==
+  town #0 (8,49) nearest run drawn=true at 0.00 cells: offset off 123.2 on 0.0 m | turn off 0.0 on 2.7 | river vertices in box off 335 on 329 | river[0] off (-556.0823, -1716.082) on (-663.1631, -1682.735)
+  town #1 (20,33) nearest run drawn=false at 0.00 cells: offset off 732.0 on 0.0 m | turn off 45.0 on 8.4 | river vertices in box off 348 on 230 | river[0] off (3233.018, -933.6483) on (4198.161, -1003.919)
+  UNDRAWN town #1 (20,33): run order 4 own_order 3 discharge 2711.12 (Q/Q_max 0.24406) cells 19 keys widths=false parallel_of=47
+  town #2 (155,7) nearest run drawn=true at 0.00 cells: offset off 55.0 on 0.0 m | turn off 32.3 on 6.8 | river vertices in box off 181 on 222 | river[0] off (3233.693, 485.3598) on (3518.206, 3586.532)
+  town #3 (155,27) nearest run drawn=true at 0.00 cells: offset off 142.9 on 142.9 m | turn off 0.1 on 0.1 | river vertices in box off 266 on 266 | river[0] off (3263.333, 1285.0) on (3263.333, 1285.0)
+  town #4 (361,258) nearest run drawn=true at 0.18 cells: offset off 444.4 on 0.1 m | turn off 0.0 on 11.0 | river vertices in box off 309 on 298 | river[0] off (3313.333, 630.0) on (4479.856, 1129.284)
+  town #5 (153,271) nearest run drawn=true at 0.00 cells: offset off 96.0 on 0.0 m | turn off 45.0 on 26.4 | river vertices in box off 335 on 392 | river[0] off (2457.781, 384.7815) on (4246.493, -1205.566)
+  town #6 (211,237) nearest run drawn=true at 0.00 cells: offset off 469.7 on 0.0 m | turn off 135.0 on 78.1 | river vertices in box off 523 on 159 | river[0] off (2040.182, -436.6988) on (1013.199, -2733.91)
+  town #7 (148,248) nearest run drawn=true at 0.14 cells: offset off 378.6 on 0.0 m | turn off 90.0 on 84.4 | river vertices in box off 298 on 255 | river[0] off (1458.617, -1162.781) on (2229.568, -2192.718)
+  town #8 (6,68) nearest run drawn=true at 0.03 cells: offset off 440.3 on 0.0 m | turn off 45.0 on 108.3 | river vertices in box off 314 on 185 | river[0] off (3211.333, 1419.532) on (272.4759, 4526.619)
+  town #9 (243,264) nearest run drawn=true at 0.00 cells: offset off 487.8 on 0.0 m | turn off 45.0 on 2.6 | river vertices in box off 250 on 258 | river[0] off (1705.002, 3068.336) on (1624.353, 4709.037)
+  town #10 (219,263) nearest run drawn=true at 0.00 cells: offset off 450.2 on 0.0 m | turn off 45.0 on 9.0 | river vertices in box off 272 on 335 | river[0] off (-794.303, 3587.364) on (-1634.395, 2978.792)
+  town #11 (1,115) nearest run drawn=true at 0.02 cells: offset off 127.7 on 0.0 m | turn off 45.0 on 18.3 | river vertices in box off 286 on 295 | river[0] off (3319.346, -1342.885) on (3672.664, -1410.087)
+  UNDRAWN town #16 (140,232): run order 4 own_order 1 discharge 4306.76 (Q/Q_max 0.38770) cells 6 keys widths=false parallel_of=352
+  UNDRAWN town #27 (5,96): run order 3 own_order 1 discharge 2786.63 (Q/Q_max 0.25085) cells 11 keys widths=false parallel_of=218
+  UNDRAWN town #30 (254,125): run order 3 own_order 3 discharge 1389.62 (Q/Q_max 0.12509) cells 12 keys widths=false parallel_of=282
+  UNDRAWN town #39 (7,42): run order 4 own_order 1 discharge 35.02 (Q/Q_max 0.00315) cells 4 keys widths=false parallel_of=37
+  UNDRAWN town #47 (257,265): run order 3 own_order 3 discharge 513.79 (Q/Q_max 0.04625) cells 7 keys widths=false parallel_of=536
+  UNDRAWN town #58 (227,234): run order 3 own_order 1 discharge 1217.89 (Q/Q_max 0.10964) cells 5 keys widths=false parallel_of=404
+  UNDRAWN town #59 (239,271): run order 3 own_order 2 discharge 1797.16 (Q/Q_max 0.16178) cells 7 keys widths=false parallel_of=512
+  UNDRAWN town #69 (264,256): run order 3 own_order 2 discharge 3401.79 (Q/Q_max 0.30623) cells 8 keys widths=false parallel_of=504
+  UNDRAWN town #73 (158,39): run order 2 own_order 1 discharge 561.40 (Q/Q_max 0.05054) cells 5 keys widths=false parallel_of=77
+  UNDRAWN town #76 (326,155): run order 2 own_order 2 discharge 62.26 (Q/Q_max 0.00560) cells 7 keys widths=false parallel_of=336
+  UNDRAWN town #88 (299,182): run order 2 own_order 1 discharge 528.32 (Q/Q_max 0.04756) cells 5 keys widths=false parallel_of=375
+  UNDRAWN town #102 (170,19): run order 3 own_order 2 discharge 574.93 (Q/Q_max 0.05176) cells 5 keys widths=false parallel_of=34
+  UNDRAWN town #123 (122,286): run order 2 own_order 1 discharge 41.10 (Q/Q_max 0.00370) cells 6 keys widths=false parallel_of=562
+  UNDRAWN town #130 (209,277): run order 2 own_order 1 discharge 103.01 (Q/Q_max 0.00927) cells 7 keys widths=false parallel_of=568
+  UNDRAWN town #141 (7,35): run order 2 own_order 1 discharge 42.80 (Q/Q_max 0.00385) cells 5 keys widths=false parallel_of=53
+  UNDRAWN town #143 (242,243): run order 2 own_order 2 discharge 282.49 (Q/Q_max 0.02543) cells 5 keys widths=false parallel_of=484
+  UNDRAWN town #146 (168,88): run order 2 own_order 1 discharge 132.85 (Q/Q_max 0.01196) cells 4 keys widths=false parallel_of=184
+  UNDRAWN town #162 (204,239): run order 2 own_order 1 discharge 71.67 (Q/Q_max 0.00645) cells 7 keys widths=false parallel_of=489
+  UNDRAWN town #165 (266,111): run order 2 own_order 2 discharge 383.95 (Q/Q_max 0.03456) cells 8 keys widths=false parallel_of=252
+  UNDRAWN town #169 (14,49): run order 4 own_order 3 discharge 8007.47 (Q/Q_max 0.72084) cells 14 keys widths=false parallel_of=47
+  UNDRAWN town #221 (136,272): run order 2 own_order 1 discharge 112.51 (Q/Q_max 0.01013) cells 4 keys widths=false parallel_of=556
+  UNDRAWN town #237 (115,175): run order 2 own_order 1 discharge 106.19 (Q/Q_max 0.00956) cells 9 keys widths=false parallel_of=352
+  STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 220; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m
+  NOTE: 0 stream towns in this world: the in-app stream measurements need a world with at least two
+  220 river towns measured, 23 of them beside a river the map does not draw (no channel width, or a parallel run)
+  PASS  at least ten river towns measured (silently empty is a failure)
+  offset to the drawn river, per-town max (m): median off 374.3, on 0.0; towns on the curve (<= 30 m): 176 of 220
+  sharpest turn: median off 45.0, on 14.9 deg; staircase vertices over 30 deg: off 129, on 95
+  buildings moved by (median share): 0.124
+  FAIL  ONE CURVE: at least 90% of the towns beside a DRAWN river have it within 30 m of the drawn river with the switch on (176 of 197; the others sit on a run the map merged into a heavier one)
+  ALL river towns within 30 m of a DRAWN run with the switch on: 196 of 220
+  FAIL  ONE CURVE (all towns): at least 90% of ALL river towns, merged-run towns included, have the river within 30 m of a drawn run with the switch on (196 of 220)
+  PASS  control: with it off the median town's river is over 50 m from the drawn river (374.3 m)
+  PASS  SMOOTH: the median town's sharpest turn is under 30 deg with it on (14.9)
+  FAIL  SMOOTH: the staircase is at least halved (129 -> 95 vertices over 30 deg)
+  PASS  nothing collapses: buildings move by under 25% in the median (0.124)
+RESULT: FAIL (3 failed) checks=12
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+rc 1
