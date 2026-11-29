@@ -514,6 +514,48 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+
+### Menu reorganisation IA-2 (2026-11-29)
+
+Ruling IK's third milestone (`MENU_REORGANISATION_PROPOSAL.md` section 8 row IA-2, 6.4; audit G-7): every dock action
+6.4 lists is a command-index row now, `kind: "dock"`, keyed `dock:<domain>.<slug>`. A dock call site marks its control
+with `DccWidgets.as_command(button, slug, title, why_not)`; `Workspace.command_rows()` walks the built dock for marked
+controls (CIVIL's walk includes the composed Infrastructure panel, CARTO's the Render panel and the colour paint
+tools), and `CommandIndex._add_dock_commands()` turns them into rows. A press (search or chip) runs the control itself
+(`_fire_dock()`: its `pressed`, a toggle's `button_pressed`, or, for a choice, `DccShell.reveal_dock_control()`, which
+opens its category and its list), so nothing is implemented twice. Declared rows for commands whose only control is
+outside the dock: the WORLD pill's PIPELINE and SCULPT (`WorldWorkspace.command_rows`, the segment's own
+`_on_mode_switch_pressed` binding) and Generation rules… (`CivilizationWorkspace.command_rows`, the window's `open`).
+Settlement types… is its CIVIL dock button. Q11: plain actions and toggles are pinnable; a choice (Bake depth, Marker
+style), a style preset (its variants are tile chips), Save / Load look (the name field, the Saved pick), Place this
+family, Apply base, the Commit / Discard draft rows and the per-family Arm all / Arm none rows are not, each with its
+reason. Availability is the control's: disabled gives its tooltip, hidden (Un-finalize on an unfinalized world) says
+the dock does not offer it now.
+- **Counts.** With a generated world: 91 dock rows (WORLD 21, CIVIL 34 with 6 landmark families x 2 arm rows, CARTO
+  36 with the 18 presets). The IA-0 dump re-run (no world): index rows desktop 504 -> 587, wide tablet 536 -> 619,
+  short tablet 540 -> 623, phone 517 -> 600, N = 83 on every form; menu rows unchanged (363, 405, 414, 385) and every
+  ROW line identical apart from the live Working set readout's value; every IDX line of the before-picture still
+  present, the 83 added all `dock:`; pinnable 113 -> 146. The fixture pins re-store byte-identically (desktop).
+- **Bars.** All 59 listed actions (6.4 as written, presets once) found by a `.` search of their exact title (New seed,
+  Generate roads, Settlement types also typed into the real field: Ctrl+F on desktop and tablet, the Search button on
+  the phone); 55 dock rows fired through `CommandIndex.run_search`, each moving a counter on its own control by exactly
+  one (not fired: the 2 choices, the 3 declared rows, rows the dock does not offer now, and 13 that rewrite the world, open a file dialog or take over the screen; those are listed and searched); Show fauna, Settlement
+  types and SCULPT / PIPELINE give the same side effect from the control and the row; Q11 checked on 6 plain and 9
+  refused rows, and the Customise window's refusal sentence for an argument row.
+- **Fixes found by real input.** A desktop star in the Find dialog stored the pin but drew no chip until the next
+  domain change (`_toggle_star` refreshed only the phone's bar; it now refreshes `DccApp._quick_bar` too). Dock rows
+  read "WORLD dock" in the search list, the phone MENU Quick row and the drawer (not "WORLD dock menu"). A title is
+  taken when the control is marked: the phone draws dock buttons in capitals, and the first phone run indexed "NEW
+  SEED".
+- **Assistant.** `cartalith-llm`'s action catalogue reads only `kind == "menu"` rows (`llm_actions.gd::facts`); no
+  title or key it reads changed, so `actions.rs` is unchanged.
+Checked with real input: `tools/ia2_dock_drive.gd` on desktop 1600 x 900, wide tablet 1700 x 1000 (density 1.0) and
+phone 450 x 975 (density 1.171875), 0 failures each (search, run, pin by the star with a finger on the phone, run the
+pin from the bar chip or MENU ▸ Quick). Mutants (`tools/ia2_mut.py`, desktop): Generate roads' mark deleted (row not
+registered) KILLED by 3 checks; both pill rows bound to mode "a" (a different callable) KILLED; the new bar refresh
+replaced by `pass` KILLED (a first form deleting the line was a BUILD_ERROR, recorded). `_ms9_probe` gains a dock arm
+(runnable from search exactly when available; `--only dock`, desktop: 115 checks, 0 failed). `_cmdindex_probe` fails one check ("13 registered toggles", got 11) on
+`origin/main` too. Runs, dumps, frames and the launcher copy: `cartalith-native/docs/evidence/menu-reorg-ia2/`.
 ### EF-9 discrete-model bridge removed (2026-11-29)
 
 `ef9_bridge.rs` re-opened at each `#[func]` and the callers searched in Rust, `godot-project` (`.gd` and probes) and

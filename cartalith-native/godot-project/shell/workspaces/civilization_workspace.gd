@@ -2338,12 +2338,14 @@ func _fill_factions(parent: Control) -> void:
 	## The Settlement types… row below stays as the library door: FH-3 moved the
 	## per-faction default into the hub's Identity tab and left only the library here.
 	var roster_btn := DccWidgets.action(sec, "Open factions…", _open_roster_on_current, true)
+	DccWidgets.as_command(roster_btn, "open_factions")
 	roster_btn.tooltip_text = "The Factions window (the reference's Faction Roster, grown into tabs): world overview, per-faction cards, and the inspector (name / culture / religion / government / ag-tech, procedural banner, Territory fit, settlement sublist), plus add and remove faction."
 
 	## `lazy-riding-piglet.md` Batch D, artboard 1f. Beside the roster because the
 	## library feeds it: a faction's default type is chosen on the hub's Identity
 	## tab (FH-3) from the types this window authors.
 	var types_btn := DccWidgets.action(sec, "Settlement types…", func(): app.open_settlement_types())
+	DccWidgets.as_command(types_btn, "settlement_types")
 	types_btn.tooltip_text = "Named bundles (kind, specialisation, traits, walls, age policy) the settlement tool applies on drop. Each faction's default type is picked in Factions > Identity. A faction left on None behaves exactly as today."
 
 	_fill_city_states(parent)
@@ -2456,6 +2458,7 @@ func _fill_territories(parent: Control) -> void:
 	## one owner of the action, two ways in, no second implementation to drift.
 	var pol := DccWidgets.section(parent, "Recompute")
 	var recalc := DccWidgets.action(pol, "Recalculate territories", _recompute_civ)
+	DccWidgets.as_command(recalc, "recalculate_territories")
 	recalc.disabled = not bridge.has_world
 	recalc.tooltip_text = ("The reference's territory recompute. Runs Settlements ▸ Recompute "
 		+ "civilisation, which re-derives the whole civ layer downstream of the settlement "
@@ -2464,6 +2467,7 @@ func _fill_territories(parent: Control) -> void:
 		+ "Generate does that. Painting a claim by hand stays available too — the Territory "
 		+ "tool in %s." % DccWidgets.tools_home())
 	var gen_prov := DccWidgets.action(pol, "Generate provinces", _recompute_civ)
+	DccWidgets.as_command(gen_prov, "generate_provinces")
 	gen_prov.disabled = not bridge.has_world
 	gen_prov.tooltip_text = ("The reference's province generator. Same one call: Recompute "
 		+ "civilisation rebuilds the province partition and reports how many it produced. "
@@ -2489,6 +2493,7 @@ func _fill_territories(parent: Control) -> void:
 	## (`if(civTerritory && civTerritory.some(...) && !confirm(...)) return;`,
 	## reference 26665), skipping the prompt when there is nothing to lose.
 	var clear_ter := DccWidgets.action(pol, "Clear territory", _clear_territory)
+	DccWidgets.as_command(clear_ter, "clear_territory")
 	clear_ter.disabled = not bridge.has_world
 	## The computed borders come from the engine's `assign_territory`.
 	clear_ter.tooltip_text = ("Empties the claim map: both the computed borders "
@@ -2529,6 +2534,7 @@ func _fill_territories(parent: Control) -> void:
 func _build_influence(parent: Control) -> void:
 	var sec := DccWidgets.section(parent, "Borders & influence")
 	var run := DccWidgets.action(sec, "Analyse contested borders", _analyse_influence)
+	DccWidgets.as_command(run, "analyse_contested_borders")
 	run.disabled = not bridge.has_world
 	run.tooltip_text = ("Rebuilds the cost-distance influence field the territory pass computes "
 		+ "and discards, and reports it three ways: how far each faction's capitals actually "
@@ -2687,6 +2693,7 @@ func _build_recompute(parent: Control) -> void:
 	_recompute_badge = DccWidgets.note(sec, "")
 	_refresh_staleness()
 	_recompute_btn = DccWidgets.action(sec, "Recompute civilisation", _recompute_civ)
+	DccWidgets.as_command(_recompute_btn, "recompute_civilisation")
 	var b := _recompute_btn
 	b.tooltip_text = ("Re-derives everything downstream of the settlement list against the current "
 		+ "terrain: roads, sea lanes, territory, provinces, trade balances and the suitability "
@@ -3027,6 +3034,7 @@ func _build_pop_estimate(parent: Control) -> void:
 func _build_regional_population(parent: Control) -> void:
 	var btn := DccWidgets.action(parent, "Compute regional population (persons/km²)…",
 		_on_compute_regional_population)
+	DccWidgets.as_command(btn, "regional_population")
 	btn.tooltip_text = ("The reference's OTHER modeled-population figure (currentPopulationDensity's "
 		+ "persons/km² field, integrated over land) -- a conservative regional average that includes "
 		+ "waste ground, as opposed to the settled-core productivity the total above is grounded in. "
@@ -3080,6 +3088,7 @@ func _on_compute_regional_population() -> void:
 func _build_settlement_gaps(parent: Control) -> void:
 	var pop_sec := DccWidgets.section(parent, "Populate")
 	_populate_btn = DccWidgets.action(pop_sec, "Auto-populate world", _populate_world)
+	DccWidgets.as_command(_populate_btn, "auto_populate", "Auto-populate world")
 	_populate_btn.disabled = not bridge.has_world
 	_populate_btn.tooltip_text = ("The reference's #civAutoPopulateBtn. Re-places every settlement "
 		+ "from the current suitability field and rebuilds everything under it — roads, sea lanes, "
@@ -3096,6 +3105,7 @@ func _build_settlement_gaps(parent: Control) -> void:
 		+ "use World ▸ Generate.")
 	## F24 (owner finding 2026-11-21): village seeding after the first generation.
 	_seed_villages_btn = DccWidgets.action(pop_sec, "Seed villages", _seed_villages)
+	DccWidgets.as_command(_seed_villages_btn, "seed_villages", "Seed villages")
 	_seed_villages_btn.disabled = not bridge.has_world or bridge.settlements().is_empty()
 	_seed_villages_btn.tooltip_text = ("Runs the village pass that generation runs, over the settlements already "
 		+ "on the map, and ADDS hamlet-tier villages where there is room: nothing existing is moved, renamed "
@@ -3103,11 +3113,13 @@ func _build_settlement_gaps(parent: Control) -> void:
 		+ "Villages generation option was on. Deterministic. Press again for more where room is left. "
 		+ "Seconds on the main thread, like Recompute civilisation.")
 	_undo_villages_btn = DccWidgets.action(pop_sec, "Undo village seeding", _undo_seed_villages)
+	DccWidgets.as_command(_undo_villages_btn, "undo_village_seeding", "Undo village seeding")
 	_undo_villages_btn.disabled = not bridge.civ_seed_villages_can_undo()
 	_undo_villages_btn.tooltip_text = ("Takes away the villages the last Seed villages added and rebuilds "
 		+ "the roads and borders around the settlements that remain. Available until anything else adds "
 		+ "a place.")
 	_clear_places_btn = DccWidgets.action(pop_sec, "Clear places & routes", _clear_places)
+	DccWidgets.as_command(_clear_places_btn, "clear_places", "Clear places & routes")
 	_clear_places_btn.disabled = not bridge.has_world
 	_clear_places_btn.tooltip_text = ("The reference's #civClearPlacesBtn. Empties the settlement "
 		+ "list and everything indexed by it: per-place notes, trade balances, provinces and the "
@@ -4116,6 +4128,7 @@ func _religion_pane_diffusion(body: Control, st: Dictionary, state: String) -> v
 	## longer holds. ADHERENCE's copy of this action does carry the count, and
 	## can, because the field is not on that pane at all -- see there.
 	var go := DccWidgets.action(body, "Run diffusion", func(): _religion_run())
+	DccWidgets.as_command(go, "run_diffusion", "Run diffusion")
 	go.tooltip_text = ("Seeds the layer from the faction roster if it is missing or stale, then "
 		+ "runs the steps. A second press continues from where the first left off rather than "
 		+ "restarting. Nothing is written to the save file.")
@@ -4157,6 +4170,7 @@ func _religion_pane_adherence(body: Control, st: Dictionary, state: String,
 			var first := DccWidgets.action(body, "Run diffusion → %d year%s"
 				% [_religion_years, "" if _religion_years == 1 else "s"],
 				func(): _religion_run(), true)
+			DccWidgets.as_command(first, "run_diffusion", "Run diffusion")
 			first.tooltip_text = ("Seeds the layer from the faction roster, then runs the span "
 				+ "set in DIFFUSION. Nothing is written to the save file.")
 		_religion_stranded_layer(body)
@@ -4171,6 +4185,7 @@ func _religion_pane_adherence(body: Control, st: Dictionary, state: String,
 	var go := DccWidgets.action(body, "Run diffusion → %d more year%s"
 		% [_religion_years, "" if _religion_years == 1 else "s"],
 		func(): _religion_run(), true)
+	DccWidgets.as_command(go, "run_diffusion", "Run diffusion")
 	go.tooltip_text = ("Continues from where the last run left off, over the span set in "
 		+ "DIFFUSION. Re-seeds first if the layer is missing or stale. Nothing is written to "
 		+ "the save file.")
@@ -5999,11 +6014,17 @@ func _lm_types(parent: Control, kinds: Array, st: Dictionary, funnels: Dictionar
 		var bulk := HBoxContainer.new()
 		bulk.add_theme_constant_override("separation", 4)
 		body.add_child(bulk)
-		DccWidgets.chip(bulk, "arm all", func(): _lm_bulk(f, true)).tooltip_text = (
+		var arm_all := DccWidgets.chip(bulk, "arm all", func(): _lm_bulk(f, true))
+		DccWidgets.as_command(arm_all, "lm_arm_all_" + str(f), "Arm all: %s landmarks" % title,
+			"A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.")
+		arm_all.tooltip_text = (
 			"Arms every buildable type in this family at its retained cap, or at "
 			+ "its default where it has never been set. Thirteen detents six times "
 			+ "is not the way to turn a family on.")
-		DccWidgets.chip(bulk, "off", func(): _lm_bulk(f, false)).tooltip_text = (
+		var arm_none := DccWidgets.chip(bulk, "off", func(): _lm_bulk(f, false))
+		DccWidgets.as_command(arm_none, "lm_arm_none_" + str(f), "Arm none: %s landmarks" % title,
+			"A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.")
+		arm_none.tooltip_text = (
 			"Disarms every type in this family. Each row keeps its number and "
 			+ "says so, so this is reversible without retyping anything.")
 
@@ -6239,6 +6260,7 @@ func _lm_last_run(parent: Control) -> void:
 	sec.add_child(_lm_stale_timer)
 	_lm_stale_timer.start()
 	_lm_run_btn = DccWidgets.action(sec, "Run landmark pass", _lm_run, true)
+	DccWidgets.as_command(_lm_run_btn, "run_landmark_pass", "Run landmark pass")
 	_lm_run_btn.tooltip_text = ("Generates candidates for every armed type, scores "
 		+ "them, and spaces them under the exclusion radii above. Seconds, not "
 		+ "milliseconds -- but it runs on a worker thread, so the window stays "
@@ -8060,7 +8082,7 @@ func _build_timeline_years(body: Control) -> void:
 	yi.custom_minimum_size.x = 90
 	yi.value_changed.connect(func(v: float): _tl_add_year = int(v))
 	add_row.add_child(yi)
-	DccWidgets.action(add_row, "Add year", _tl_add_year_action)
+	DccWidgets.as_command(DccWidgets.action(add_row, "Add year", _tl_add_year_action), "add_year")
 	sec.add_child(add_row)
 
 	var years := _tl_years()
@@ -8346,7 +8368,8 @@ func _build_timeline_sim(body: Control) -> void:
 		func(v: float): app.tl_override_set(app.tl_override().get("start"), int(v)))
 	DccWidgets.number(grp, "Step years", 1.0, 1000000.0, 1.0, float(_tl_sim_step_years),
 		func(v: float): _tl_sim_step_years = int(v))
-	DccWidgets.action(grp, "Simulate", func(): _tl_run_simulation(false), true)
+	DccWidgets.as_command(DccWidgets.action(grp, "Simulate", func(): _tl_run_simulation(false), true),
+		"simulate", "Simulate (collapse / recovery)")
 	DccWidgets.note(grp,
 		"Runs a year-by-year simulation from the CURRENT settlements and writes one " +
 		"timeline entry per step. Collapse: each settlement's stress (trade/density/ " +
@@ -8425,3 +8448,16 @@ func _tl_format_sim_result(r: Dictionary) -> String:
 	var failed := int(r.get("failed", 0))
 	return "%s %d died, %d migrated (%d lost in transit/diaspora), %d settlement%s failed/abandoned." % [
 		head, died, migrated, unplaced, failed, "" if failed == 1 else "s"]
+
+## IA-2 (Ruling IK, proposal 6.5 "Windows with one door"): the dock's marked commands (`Workspace.command_rows()`,
+## which also finds the composed Infrastructure panel's) plus `Generation rules…`, whose only door is a button inside
+## the place editor (`place_editor_window.gd`), outside every dock. Its `call` is the window's own `open`, the method
+## that button runs, so the row is that door and not a second one. Omitted while the app has no such window (a probe
+## building the workspace bare), rather than listed as a row that cannot run.
+func command_rows() -> Array:
+	var out := super()
+	var win = app.get("generation_rules_window") if app != null else null
+	if win != null and is_instance_valid(win) and win.has_method("open"):
+		out.append({"slug": "generation_rules", "title": "Generation rules…", "why_not": "",
+			"call": Callable(win, "open")})
+	return out

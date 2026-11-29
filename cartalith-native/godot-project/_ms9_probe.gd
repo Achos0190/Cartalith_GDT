@@ -344,6 +344,13 @@ func _enumerate_and_press() -> void:
 					await _press_plain(sig, row)
 			"readout", "action":
 				await _press_blocked(row, "readout" if kind == "readout" else "pointer")
+			"dock":
+				## IA-2: a dock command runs its own dock control. Not fired here (Bake ALL, Erode, Clear places...
+				## would rewrite the probe's world); `tools/ia2_dock_drive.gd` fires each safe one and counts one call
+				## on its control. This sweep checks the gate: runnable from search exactly when the dock offers it.
+				var why: String = _app._ensure_command_index().search_block(row)
+				_ok(bool(row["available"]) == (why == ""),
+					"dock row %s is runnable from search exactly when available (%s)" % [String(row["pin_key"]), why])
 			_:
 				_ok(false, "unknown row kind %s" % kind)
 	_close()

@@ -962,11 +962,13 @@ func _build_generate_head(parent: Control) -> void:
 		sec.add_child(_phone_seed_label)
 		refresh_phone_seed_readout()
 	var seed_btn := DccWidgets.action(sec, "New seed", _roll_seed_marking_stale)
+	DccWidgets.as_command(seed_btn, "new_seed")
 	## Prose matches `app.gd::_new_seed()` -> `NewWorldDialog.randomise_seed()`, which only
 	## writes the dialog's seed (no-op when `seed_locked`); corrected 2026-10-12, it said
 	## it also regenerated.
 	seed_btn.tooltip_text = "The reference's #reseedBtn. Rolls a new random seed into File ▸ New world's Seed field (and its preview); it does nothing while the seed is locked. It does not regenerate: press Generate world to build from the new seed."
 	var centre := DccWidgets.action(sec, "Center landmasses", func(): app._center_landmasses())
+	DccWidgets.as_command(centre, "center_landmasses")
 	## Ruling DZ (2026-11-01): the tool-options bar's copy of this button is gone, and it carried
 	## the full disclosure (`DccApp.CENTRE_TOOLTIP`: cannot be undone, drops the civilisation layer,
 	## hand-placed layers do not rotate). This dock button is the pass's only home now, so it says it.
@@ -1175,9 +1177,11 @@ func _build_import(parent: Control) -> void:
 	var sec := DccWidgets.section(parent, "Import")
 	var load_btn := DccWidgets.action(sec, "Load heightmap…",
 		func(): app.open_data_manager("Import"))
+	DccWidgets.as_command(load_btn, "load_heightmap")
 	load_btn.tooltip_text = "The reference's #loadBtn. Opens Records ▸ Import, whose Heightmaps route decodes a PNG, takes it as the elevation field and infers tectonics under it."
 	var infer := DccWidgets.action(sec, "Infer tectonics from heightmap…",
 		func(): app.open_data_manager("Import"))
+	DccWidgets.as_command(infer, "infer_tectonics")
 	## Tectonics inference runs as part of the import (`cartalith_engine::import::infer_tectonics`);
 	## there is no separate entry point to re-run it over an already-imported surface.
 	infer.tooltip_text = "The reference's #inferTectBtn. Tectonics inference happens automatically during heightmap import -- there is no way to re-run it on a surface you already imported, so this opens the import dialog again."
@@ -1241,6 +1245,7 @@ func _fill_ecology(parent: Control) -> void:
 		func():
 			app.viewport.set_debug_layer("npp")
 			app.set_status("hint", "Analysis field: Net primary productivity (g/m²/yr).", "text"))
+	DccWidgets.as_command(npp, "show_productivity")
 	npp.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	## Backed by `cartalith_civ::build_npp`.
 	npp.tooltip_text = "Net primary productivity: 0-3000 g/m²/yr of dry matter, land only. One of the Layers popover's analysis fields -- this is a shortcut onto that one picker, not a second copy of it."
@@ -1280,6 +1285,7 @@ func _fill_ecology(parent: Control) -> void:
 		func():
 			app.viewport.set_debug_layer("wildlife")
 			app.set_status("hint", "Analysis field: Wildlife -- click a region marker for its roster.", "text"))
+	DccWidgets.as_command(wild, "show_fauna")
 	wild.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	## Backed by the engine's `current_wildlife()` call.
 	wild.tooltip_text = "Fauna: ecoregions coloured by species richness. Clicking a marker fills the right dock with that region's guilds and per-species population estimates."
@@ -1312,9 +1318,11 @@ func _build_world_data_foot(parent: Control) -> void:
 	var sec := DccWidgets.section(parent, "Read the fields")
 	var tables := DccWidgets.action(sec, "World data tables…",
 		func(): app.open_world_data())
+	DccWidgets.as_command(tables, "world_data_tables")
 	tables.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	var geo := DccWidgets.action(sec, "Export GeoJSON…",
 		func(): app.open_data_manager("Export"))
+	DccWidgets.as_command(geo, "export_geojson")
 	geo.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	geo.tooltip_text = "The reference's #exportGeoBtn. File ▸ Export ▸ GIS / GeoJSON writes coastlines, rivers, settlements, ways and territory as one FeatureCollection."
 	parent.add_child(_crs_body)
@@ -1449,8 +1457,10 @@ func _build_finalize(parent: Control) -> void:
 			DccSettings.set_bake_depth(i)
 			_refresh_finalize(),
 		"How deep the pyramid is baked. Level z holds 2^z x 2^z tiles, so the total is (4^(depth+1)-1)/3. Already-baked chunks are skipped, so raising the depth later only fills the gaps. The same setting lives in Preferences > Tiles & LOD > LOD levels -- one store, two entry points.")
+	DccWidgets.as_command(_bake_depth_choice, "bake_depth", "Bake depth")
 
 	_bake_button = DccWidgets.action(foot, "Bake ALL levels & finalize", _on_bake_all, true)
+	DccWidgets.as_command(_bake_button, "bake_all", "Bake ALL levels & finalize")
 	## **The read side is not wired, and this tooltip no longer says it is**
 	## (2026-09-01). It promised "deep zoom then reads bytes instead of
 	## re-synthesising octaves", which no draw path performs:
@@ -1468,6 +1478,7 @@ func _build_finalize(parent: Control) -> void:
 		_refresh_finalize()
 		if app != null and app.has_method("refresh_atlas_status"):
 			app.refresh_atlas_status())
+	DccWidgets.as_command(_unfinalize_button, "unfinalize")
 	_unfinalize_button.tooltip_text = "Unlock the world for further generation and sculpting. The baked atlas is left on disk: re-finalizing needs no re-bake unless a generation parameter actually changed."
 
 	var clear := DccWidgets.action(foot, "Clear this world's atlas", func():
@@ -1475,6 +1486,7 @@ func _build_finalize(parent: Control) -> void:
 		_refresh_finalize()
 		if app != null and app.has_method("refresh_atlas_status"):
 			app.refresh_atlas_status())
+	DccWidgets.as_command(clear, "clear_atlas")
 	clear.tooltip_text = "Delete every baked chunk for this world (Preferences ▸ Memory ▸ Clear caches). Un-finalizes too: a lock protecting nothing would strand the world read-only for no reason."
 
 	_refresh_finalize()
@@ -1890,6 +1902,7 @@ func _build_droplet_erosion(grp: Control) -> void:
 		sliders.append(made["slider"])
 
 	var btn := DccWidgets.action(grp, "Erode (droplet)", _run_erode_busy, true)
+	DccWidgets.as_command(btn, "erode")
 	btn.disabled = not live
 	## The disabled-state message names `WorldGen.erode_op()`, the missing binding.
 	btn.tooltip_text = ("The reference's #erodeBtn. Runs over the whole map and pushes one " +
@@ -1904,6 +1917,7 @@ func _build_droplet_erosion(grp: Control) -> void:
 		var d := _erode_defaults()
 		for i in rows.size():
 			(sliders[i] as HSlider).value = float(d[String((rows[i] as Array)[0])]))
+	DccWidgets.as_command(reset, "reset_dials")
 	## Both branches describe where the reset values come from: the engine's
 	## own `ErodeOpts::default()`, or (when that binding is unavailable) the
 	## shell's own transcribed copy of the legacy defaults.
@@ -1963,6 +1977,7 @@ func _build_fjord_row(grp: Control) -> void:
 	## this under "What it re-runs, and what it does not".
 	DccWidgets.note(grp, "Fjord carving is ported: it overdeepens the glacially-carvable coastal valleys into drowned inlets, leaving the ridges between them high. Preview the mask first with Layers ▸ Hydrology ▸ Fjord mask. Flow and climate are recomputed afterwards; the vector river network is not.")
 	var fjord := DccWidgets.action(grp, "Carve fjords", _carve_fjords)
+	DccWidgets.as_command(fjord, "carve_fjords")
 	fjord.tooltip_text = "The reference's #fjordBtn. Cold, steep, competent-rock coast only -- a warm or low-relief world honestly carves nothing."
 
 ## The Erode button's handler (2026-10-12): `_run_erode()` under the busy overlay ("erosion
@@ -3643,8 +3658,10 @@ func _build_sculpt_draft(parent: Control) -> void:
 
 	var actions := DccWidgets.group(sec, "Commit")
 	var commit_btn := DccWidgets.action(actions, "%s Commit to map" % DccIcons.SYMBOLS["tick"], _on_sculpt_commit, true)
+	DccWidgets.as_command(commit_btn, "sculpt_commit", "Commit to map (Sculpt)", "Acts on the open draft, so it is not a button you can pin; it runs from search while a draft is open.")
 	commit_btn.disabled = count == 0
 	var discard_btn := DccWidgets.action(actions, "Discard draft", _on_sculpt_discard)
+	DccWidgets.as_command(discard_btn, "sculpt_discard", "Discard draft (Sculpt)", "Acts on the open draft, so it is not a button you can pin; it runs from search while a draft is open.")
 	discard_btn.disabled = count == 0
 	_sculpt_commit_btn = commit_btn
 	_sculpt_discard_btn = discard_btn
@@ -4603,8 +4620,10 @@ func _build_paint(parent: Control) -> void:
 	var actions := DccWidgets.group(sec, "Commit")
 	var pending := bridge.paint_draft_count()
 	var commit_btn := DccWidgets.action(actions, "%s Commit" % DccIcons.SYMBOLS["tick"], _on_paint_commit, true)
+	DccWidgets.as_command(commit_btn, "paint_commit", "Commit paint to map (Biome & Terrain Paint)", "Acts on the open draft, so it is not a button you can pin; it runs from search while a draft is open.")
 	commit_btn.disabled = pending == 0
 	var discard_btn := DccWidgets.action(actions, "Discard draft", _on_paint_discard)
+	DccWidgets.as_command(discard_btn, "paint_discard", "Discard paint draft (Biome & Terrain Paint)", "Acts on the open draft, so it is not a button you can pin; it runs from search while a draft is open.")
 	discard_btn.disabled = pending == 0
 	if pending == 0:
 		var why := "Nothing pending. Paint on the map to enable this." if total == 0 \
@@ -4821,8 +4840,10 @@ func _build_rock_paint(sec: Control, st: Dictionary) -> void:
 	var actions := DccWidgets.group(sec, "Commit")
 	var pending := bridge.paint_draft_count()
 	var commit_btn := DccWidgets.action(actions, "%s Commit" % DccIcons.SYMBOLS["tick"], _on_paint_commit, true)
+	DccWidgets.as_command(commit_btn, "rock_paint_commit", "Commit paint to map (Rock paint)", "Acts on the open draft, so it is not a button you can pin; it runs from search while a draft is open.")
 	commit_btn.disabled = pending == 0
 	var discard_btn := DccWidgets.action(actions, "Discard draft", _on_paint_discard)
+	DccWidgets.as_command(discard_btn, "rock_paint_discard", "Discard paint draft (Rock paint)", "Acts on the open draft, so it is not a button you can pin; it runs from search while a draft is open.")
 	discard_btn.disabled = pending == 0
 	if pending == 0:
 		commit_btn.tooltip_text = "Nothing pending. Paint rock on the map to enable this."
@@ -5266,3 +5287,18 @@ func _refresh_tool_bar() -> void:
 	var bar := DccToolBar.instance()
 	if bar != null:
 		bar.refresh()
+
+## IA-2 (Ruling IK, proposal 6.4's "PIPELINE / SCULPT"): the dock's marked commands (`Workspace.command_rows()`)
+## plus the two halves of the WORLD mode pill, which the shell builds above the dock (`DccShell._mode_switch_segment`)
+## rather than inside it, so the walk cannot find them. Each row's `call` is the Callable the segment itself is
+## connected to (`_on_mode_switch_pressed` bound to the same domain and mode), so the row and the pill are one
+## command. Titles are the pill's own words (`DccShell.mode_switch_label`). Empty halves without an app (a probe
+## building the workspace bare).
+func command_rows() -> Array:
+	var out := super()
+	if app == null:
+		return out
+	for mode in ["a", "b"]:
+		out.append({"slug": "mode_" + mode, "title": DccShell.mode_switch_label("world", mode), "why_not": "",
+			"call": Callable(app, "_on_mode_switch_pressed").bind("world", mode)})
+	return out

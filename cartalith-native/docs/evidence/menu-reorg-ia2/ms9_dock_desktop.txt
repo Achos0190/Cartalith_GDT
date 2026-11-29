@@ -1,0 +1,34 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 115b37bcc29a
+ERROR: Couldn't open directory at path "C:/cw/ia2_root1/appdata_m/Godot/app_userdata/cartalith_drive_scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5367)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2837)
+  info  index rows: 595
+== guards ==
+== real pointer events (mouse) ==
+  info  click at (702.5, 428.0) (button viewport AcceptDialog, rect [P: (24.0, 142.0), S: (197.0, 52.0)])
+  info  after the click: hovered none, search open true
+  info  click at (702.5, 428.0) (button viewport AcceptDialog, rect [P: (24.0, 142.0), S: (197.0, 52.0)])
+  info  after the click: hovered none, search open true
+  info  click at (676.5, 428.0) (button viewport AcceptDialog, rect [P: (24.0, 142.0), S: (145.0, 52.0)])
+  info  after the click: hovered none, search open false
+  info  click at (676.5, 428.0) (button viewport AcceptDialog, rect [P: (24.0, 142.0), S: (145.0, 52.0)])
+  info  after the click: hovered none, search open true
+== touch floors ==
+  info  desktop: 60 drawn command rows, shortest 52.0 layout px
+== SUMMARY (desktop) ==
+RESULT: PASS (0 failed, 115 checks)
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

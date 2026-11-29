@@ -1,0 +1,10 @@
+not_registered
+  KILLED
+  IA2|FAIL|every 6.4 action is a dock row found by a . search of its title (missing ["Generate roads"])
+  IA2|FAIL|Q11: dock:civilization.generate_roads is pinnable (no row)
+  IA2|FAIL|'. Generate roads' draws its dock row
+other_callable
+  KILLED
+  IA2|FAIL|the SCULPT row gives mode 'a' (PIPELINE 'a'), the pill's SCULPT gives 'b'
+star_no_bar_refresh
+  BUILD_ERROR

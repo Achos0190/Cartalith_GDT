@@ -355,3 +355,43 @@ func push_dock_readout() -> void:
 func _not_built(what: String, why: String) -> void:
 	var body := DccWidgets.section(self, what)
 	DccWidgets.note(body, why)
+
+# -- IA-2: the dock's commands in the command index ----------------------------
+#
+# Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` 6.4 and audit G-7: a dock-only action had no row in the command index,
+# so search, the quick bar and the assistant could not reach it ("New seed", "Generate roads" and "Settlement types"
+# searched to "No matches"). Each command keeps its dock button and gains a row. The rows are READ off the built dock,
+# not listed a second time: a call site marks its control with `DccWidgets.as_command()` and this walk finds it, so a
+# command is in the index exactly while its button is in the dock.
+
+## This workspace's dock commands, one Dictionary per command, in dock build order. A marked control gives
+## `{slug, title, why_not, button}`; a subclass adds declared rows for a command whose only control lives outside the
+## dock (the WORLD mode switch, the Generation rules window), each `{slug, title, why_not, call}` where `call` is the
+## very Callable that control runs. The walk includes the workspaces composed into this one (CIVIL holds
+## Infrastructure, CARTO holds Render), because their panels are children of this one. A control queued for deletion
+## (a section being rebuilt) is skipped, and a slug is listed once: a control rebuilt under the same slug (Run
+## diffusion's three labels) is the same command. Never presses anything.
+func command_rows() -> Array:
+	var out: Array = []
+	_collect_commands(self, out, {})
+	return out
+
+func _collect_commands(n: Node, out: Array, seen: Dictionary) -> void:
+	if n is BaseButton and n.has_meta(DccWidgets.COMMAND_META) and not n.is_queued_for_deletion():
+		var m: Dictionary = n.get_meta(DccWidgets.COMMAND_META)
+		if not seen.has(m["slug"]):
+			seen[m["slug"]] = true
+			var row := m.duplicate()
+			row["button"] = n
+			out.append(row)
+	for c in n.get_children():
+		_collect_commands(c, out, seen)
+
+## The title of the category whose body holds `control`, or "" when none does (a control outside the accordion).
+## Read by `DccShell.reveal_dock_control()` so a search press on a choice can open the category it sits in.
+func category_of(control: Node) -> String:
+	for e: Dictionary in categories:
+		var body: Control = e.get("body")
+		if body != null and is_instance_valid(body) and body.is_ancestor_of(control):
+			return String(e.get("title", ""))
+	return ""

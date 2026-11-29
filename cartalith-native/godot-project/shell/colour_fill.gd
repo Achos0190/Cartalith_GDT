@@ -65,6 +65,7 @@ func build_into(body: Control) -> void:
 		DccWidgets.note(body, "The fill helper is not available in this version of Cartalith.")
 		return
 	var arm := DccWidgets.action(body, "Fill an area", func(): cp.app.arm_tool(TOOL_ID))
+	DccWidgets.as_command(arm, "fill_area")
 	arm.tooltip_text = "Arms the fill helper: tap inside a crater or a basin to outline it, adjust the outline, then Commit."
 	arm.custom_minimum_size = Vector2(maxf(arm.custom_minimum_size.x, _tap()), maxf(arm.custom_minimum_size.y, _tap()))
 	DccWidgets.note(body, "Tap inside a crater or basin. The outline is previewed; Level, Cap and Grow reshape it; Commit paints it with the brush above as one fill, one undo step.")

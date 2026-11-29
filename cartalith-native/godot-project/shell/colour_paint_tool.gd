@@ -222,6 +222,7 @@ func build_into(parent: Control) -> void:
 	## and the phone's CARTO sheet alike; hidden (zero height) until a regenerate changes the width under paint.
 	notice.build_into(body)
 	var arm := DccWidgets.action(body, "Paint on the map", func(): app.arm_tool(TOOL_ID), true)
+	DccWidgets.as_command(arm, "paint_on_map")
 	arm.tooltip_text = "Arms the colour brush: press and drag on the map to paint one stroke. Paint is presentation only -- it never changes the world."
 	## Material first and prominent: the owner's lava case is a material, not a colour.
 	var mats: Array = []
@@ -296,7 +297,9 @@ func build_into(parent: Control) -> void:
 	_redo_btn = DccWidgets.action(row, "Redo", redo)
 	_hide_btn = DccWidgets.toggle(body, "Hide colour paint", false, func(v: bool): set_hidden(v),
 		"Hides every mark without deleting any. Undoable.")
+	DccWidgets.as_command(_hide_btn, "hide_colour_paint", "Hide colour paint")
 	var clr := DccWidgets.action(body, "Clear colour paint", clear)
+	DccWidgets.as_command(clr, "clear_colour_paint")
 	clr.tooltip_text = "Removes every mark in every layer, and the layers. Undoable."
 	_status = DccWidgets.note(body, "")
 	_refresh_ui()
@@ -740,6 +743,8 @@ func _build_layers(body: Control) -> void:
 		b.tooltip_text = String(spec[3])
 		b.custom_minimum_size = Vector2(maxf(b.custom_minimum_size.x, _tap()), maxf(b.custom_minimum_size.y, _tap()))
 		_layer_actions[spec[0]] = b
+		if spec[0] == "new":
+			DccWidgets.as_command(b, "new_colour_layer", "New colour layer")
 	_rebuild_layers()
 
 ## Re-reads the layers and redraws the rows, **top layer first**: show/hide,

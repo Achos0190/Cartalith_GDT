@@ -691,6 +691,7 @@ func _build_data_overlays(parent: Control) -> void:
 			+ "legend and a shared opacity. A view whose input this world lacks is "
 			+ "greyed with its reason.") % [n, groups.size()])
 	var open := DccWidgets.action(sec, "Data overlays…", func(): app.layers_popover.open(), true)
+	DccWidgets.as_command(open, "data_overlays")
 	open.tooltip_text = "The map canvas's Layers popover -- the one picker for every analysis field, anchored under the viewport's own Layers button. Hotkeys 1-8 select the first eight available views."
 
 
@@ -1814,6 +1815,7 @@ func _build_icon_panel(parent: Control) -> void:
 		bridge.icon_clear_all()
 		app.viewport.refresh_annotations()
 		_rebuild_icon_panel())
+	DccWidgets.as_command(_icon_clear_btn, "clear_all_icons", "Clear all icons")
 	DccWidgets.note(sec,
 		"Arm the Icon tool above, then click the map to stamp it. Family, "
 		+ "variant, scale, rotation and jitter live in the tool options bar "
@@ -3123,6 +3125,7 @@ func _build_label_classes(parent: Control) -> void:
 	_label_gen_cue_note = DccWidgets.note(_label_gen_cue, "")
 	_label_gen_cue_btn = DccWidgets.action(_label_gen_cue, "Generate labels",
 		_regenerate_labels, true)
+	DccWidgets.as_command(_label_gen_cue_btn, "generate_labels", "Generate labels")
 	_label_gen_cue_btn.tooltip_text = "Runs the labelling pass now, over the world as it stands -- the same pass a class dial's release already re-runs."
 
 	var rows := DccWidgets.group(sec, "Classes", true)
@@ -3384,6 +3387,8 @@ func _build_label_classes(parent: Control) -> void:
 	defaults.add_child(_label_role_italic)
 	_label_role_apply = DccWidgets.action(defaults, "Apply to this role's labels",
 		_apply_role_defaults_to_labels)
+	DccWidgets.as_command(_label_role_apply, "apply_role_base", "Apply base to this role's labels",
+		"Acts on the label role chosen above it in the dock, so it cannot be pinned; it runs from search for that role.")
 
 	## There is no role-level font-family setting to hold: a label's own
 	## typography record only carries size/halo/tracking/italic/ink, and the
@@ -4011,6 +4016,8 @@ func _build_icon_placement(parent: Control) -> void:
 			_mark_inert(cb.get_parent() as Control)
 
 	var run := DccWidgets.action(sec, "Place this family", _run_icon_placement)
+	DccWidgets.as_command(run, "place_this_family", "Place this family",
+		"Places the icon family chosen above it in the dock, so it cannot be pinned; it runs from search for that family.")
 	run.disabled = _icon_placement_rows.is_empty()
 
 	## Where every counter the pass returns goes. Four rejection reasons, and
@@ -4159,6 +4166,7 @@ func _build_label_panel(parent: Control) -> void:
 		app.viewport.refresh_annotations()
 		app.viewport.tool_overlay.set_handles([])
 		_rebuild_label_panel())
+	DccWidgets.as_command(_label_clear_btn, "clear_all_labels", "Clear all labels")
 	sec.add_child(DccTheme.rule())
 	_label_edit_body = VBoxContainer.new()
 	_label_edit_body.add_theme_constant_override("separation", 2)

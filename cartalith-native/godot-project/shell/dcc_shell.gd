@@ -10669,7 +10669,9 @@ func _fill_search_results(container: VBoxContainer, res: Dictionary, close_fn: C
 				last_band = band
 		if commands:
 			var why := String(d.get("why", ""))
-			var line2: String = why if why != "" else "%s menu" % String(d.get("group", ""))
+			## IA-2: a dock command's group already names its home ("CIVIL dock"), so it gets no " menu".
+			var home := String(d.get("group", "")) if String(d.get("kind", "")) == "dock" else "%s menu" % String(d.get("group", ""))
+			var line2: String = why if why != "" else home
 			## MS-9: a check or radio row says which way it is set ("On", "Off", "Selected", "Not selected") so a
 			## press that toggles it can be seen to have; a row with no such state adds nothing (`state_word()` is
 			## "" then). Only an available row: an unavailable one shows its reason alone.
@@ -10682,7 +10684,7 @@ func _fill_search_results(container: VBoxContainer, res: Dictionary, close_fn: C
 			## the overlay closes, except a check or radio, which stays open and shows its new state; a row that
 			## cannot run (disabled, a readout, a pointer) says why from `search_block()` and stays open.
 			var cmd := _phone_list_row(String(d.get("title", "")), line2, _run_search_command.bind(d, close_fn))
-			(cmd as Button).accessibility_description = 				"%s. Lives under the %s menu. Tap to run it." % [line2, String(d.get("group", ""))]
+			(cmd as Button).accessibility_description = 				"%s. Lives under the %s. Tap to run it." % [line2, home]
 			## The result row carries the index row it draws (a meta, not a node name: sibling rows share a title and
 			## Godot renames duplicate names), so a probe (`_ms9_probe.gd`) presses the row the person would press and
 			## compares what happened with that row's own handler.
@@ -10775,14 +10777,40 @@ func reveal_param(key: String) -> String:
 	var cat := String(panel.call("param_category", key))
 	if cat == "":
 		return "This parameter has no control in the dock."
-	if session_hides_domain("world"):
+	var shown := _show_dock_category("world", cat)
+	if shown != "":
+		return shown
+	return String(panel.call("focus_param", key))
+
+## Makes `domain`'s dock visible on every form with category `cat` open (`reveal_param()`'s steps, shared since
+## IA-2): desktop re-expands a collapsed left dock, tablet the same `_toggle_dock()`, phone the domain tab's sheet at
+## least at its half detent. Returns "" on success, else the reason (Session mode hiding the domain).
+func _show_dock_category(domain: String, cat: String) -> String:
+	if session_hides_domain(domain):
 		return SESSION_REFUSED
-	select_domain_category("world", cat)
+	select_domain_category(domain, cat)
 	if _phone:
 		_pick_phone_tab("domain", false)
 	elif is_dock_collapsed("left"):
 		_toggle_dock(true)
-	return String(panel.call("focus_param", key))
+	return ""
+
+## IA-2 (Ruling IK Q11): a search press on a dock CHOICE (Bake depth, Marker style) cannot run it, because it needs
+## the value the person picks; this shows the control in its dock and opens its list, so the pick is theirs. Returns
+## "" on success, else the reason. Must never select a value itself.
+func reveal_dock_control(domain: String, control: Control) -> String:
+	var panel: Control = _workspace_panels.get(domain)
+	if panel == null or control == null or not is_instance_valid(control):
+		return "That control is not in the dock right now."
+	var cat := String(panel.call("category_of", control)) if panel.has_method("category_of") else ""
+	if cat == "":
+		return "That control is not in a dock category."
+	var shown := _show_dock_category(domain, cat)
+	if shown != "":
+		return shown
+	if control is OptionButton:
+		(control as OptionButton).show_popup.call_deferred()
+	return ""
 
 ## Where `_run_search_command()` says why a row did not run: the phone's toast, or the desktop
 ## Find dialog's count line (which the next keystroke rewrites, so it never goes stale).
@@ -10838,6 +10866,12 @@ func _toggle_star(star: Button, row: Dictionary) -> void:
 	var q = get("phone_quick")
 	if q != null:
 		q.refresh()
+	## IA-2 (found by `ia2_dock_drive.gd`'s real-input pin, 2026-11-29): the desktop and tablet bar is a separate
+	## view of the same store and was redrawn only on the next domain change, so a star pressed in the desktop Find
+	## dialog stored the pin and drew no chip. Redraw it here too (`DccApp._quick_bar`, absent on a bare shell).
+	var qb = get("_quick_bar")
+	if qb != null and is_instance_valid(qb):
+		qb.refresh()
 
 ## One band header inside the result list. Tracked mono caps in `text_faint`,
 ## the same vocabulary `DccWidgets.section()` uses for a dock section and the

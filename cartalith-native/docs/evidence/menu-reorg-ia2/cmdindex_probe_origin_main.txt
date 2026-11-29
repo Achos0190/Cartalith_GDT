@@ -1,0 +1,190 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+Cartalith shell build 9996d2cf18dd
+ERROR: Condition "!actions.custom_samplers.has(function->arguments[j].tex_builtin)" is true. Continuing.
+   at: _dump_node_code (servers/rendering/shader_compiler.cpp:1329)
+   GDScript backtrace (most recent call first):
+       [0] _build_preview (res://shell/new_world_dialog.gd:1234)
+       [1] _build (res://shell/new_world_dialog.gd:732)
+       [2] setup (res://shell/new_world_dialog.gd:618)
+       [3] _make_window (res://shell/app.gd:2619)
+       [4] _ready (res://shell/app.gd:2026)
+       [5] _ready (res://_cmdindex_probe.gd:51)
+       [6] _frames (res://_cmdindex_probe.gd:27)
+[BOOT] shell up
+
+=== 1: it found things, from both sources ===
+  info total entries: 504
+  ok   the index is not empty   got=true want=true
+  info parameters 156 · menu commands 304 · unavailable 21
+  ok   real generation parameters were indexed   got=true want=true
+  ok   real menu commands were indexed   got=true want=true
+
+=== 2: the wording is the ENGINE's, not this file's ===
+  ok   carries the engine's label Continentality   got=true want=true
+  ok   carries the engine's label Fragmentation   got=true want=true
+  ok   carries the engine's label Sea level   got=true want=true
+  ok   no raw dotted key leaked through as a title   got=true want=true
+
+=== 3: search narrows, and narrows honestly ===
+  info search 'riv' -> 24 rows
+  ok   'riv' finds something   got=true want=true
+  ok   every 'riv' hit actually contains it somewhere   got=true want=true
+  ok   a nonsense query returns nothing rather than everything   got=0 want=0
+  ok   an empty query returns everything   got=504 want=504
+
+=== 4: an unavailable row says WHY, in place ===
+  info unavailable rows carrying a reason: 21 of 21
+  ok   there ARE unavailable rows to test   got=true want=true
+  ok   every unavailable row carries a reason   got=21 want=21
+
+=== 5: it is generated, so a menu edit reaches it ===
+  ok   Cut is reported available   got=true want=true
+  ok   ...with no unavailability reason attached   got= want=
+  ok   ...indexed as a menu command, not a readout   got=menu want=menu
+  ok   ...under the Edit menu   got=Edit want=Edit
+  ok   the Edit menu's Cut row reached the index   got=true want=true
+
+=== 6: groups are real and banded ===
+  info groups: 19 -> ["World", "Planet", "World Structure", "Tectonics", "Volcanism", "Erosion", "Climate", "Weather"]
+  ok   more than one group   got=true want=true
+
+=== 7: CQ-0 pin identity and the pinnable set ===
+  info total rows 504 · pinnable 111 · unpinnable 393
+  info unpinnable by reason: { "param": 156, "check/radio": 145, "unavailable (_todo)": 21, "dynamic": 38, "readout": 20, "unsafe about_to_popup": 3, "extra without handler": 10 }
+  info pinnable rows whose popup refreshes state on open (chip must not copy `available`): 93
+  ok   some rows are pinnable (not silently empty)   got=true want=true
+  ok   0 duplicate pin_keys among pinnable rows   got=0 want=0
+  info real (non-ColorPicker) check/radio rows: 160
+  ok   there ARE check/radio rows to refuse   got=true want=true
+  FAIL exactly the 13 registered toggles among the check/radio rows are pinnable   got=11 want=13
+  ok   ...and each carries `toggle` and a valid state getter   got=0 want=0
+  ok   every unpinnable row has a non-empty why_not   got=0 want=0
+  pin  menu:10                            File               New world
+  pin  menu:710                           File               Generate world
+  pin  menu:11                            File               Open project
+  pin  menu:18                            File               New world from selection
+  pin  menu:12                            File               Save project
+  pin  menu:13                            File               Save as
+  pin  menu:14                            File               Autosave
+  pin  menu:15                            File               Revert to last save
+  pin  menu:16                            File               Close project
+  pin  menu:729                           File               Player map
+  pin  menu:730                           File               DM / full map
+  pin  menu:720                           File               Export map image
+  pin  menu:17                            File               Change locations
+  pin  menu:19                            File               Show project on disk
+  pin  menu:24                            File               Share project
+  pin  menu:121                           Edit               Undo history
+  pin  menu:84                            Edit               Cut
+  pin  menu:85                            Edit               Copy
+  pin  menu:86                            Edit               Paste
+  pin  menu:77                            Edit               Delete
+  pin  menu:87                            Edit               Select all
+  pin  menu:82                            Edit               Deselect
+  pin  menu:910                           Edit               Previous selection
+  pin  menu:911                           Edit               Next selection
+  pin  menu:935                           Edit               Previous context window
+  pin  menu:936                           Edit               Next context window
+  pin  menu:23                            Edit               Find on map
+  pin  menu:912                           Edit               Context card
+  pin  menu:913                           Edit               Cartwheel at the pointer
+  pin  menu:600                           Edit               Reset generation parameters
+  pin  menu:30                            Assets             ⧉ Asset library
+  pin  menu:31                            Assets             ⧉ Sprite sheet slicer (▦)
+  pin  menu:33                            Assets             Import asset pack .zip
+  pin  menu:34                            Assets             Open pack in library
+  pin  menu:35                            Assets             Pack report
+  pin  menu:41                            Assets             Import folder of art
+  pin  menu:42                            Assets             Compare pack with library
+  pin  menu:49                            Assets             Pack metadata
+  pin  menu:38                            Assets             Validate pack
+  pin  menu:39                            Assets             Export pack .zip
+  pin  menu:503                           Assets             Landmark types
+  pin  menu:36                            Assets             Apply library to map
+  pin  menu:37                            Assets             Clear library   destructive
+  pin  menu:40                            Records            ⧉ Data manager
+  pin  menu:719                           Records            Factions
+  pin  menu:721                           Records            Places
+  pin  menu:45                            Records            Markdown vault
+  pin  menu:716                           Records            Browse & edit a note
+  pin  menu:731                           Records            Places without notes
+  pin  menu:47                            Records            World data tables
+  pin  menu:736                           Records            Name styles
+  pin  menu:737                           Records            Check frozen towns
+  pin  menu:738                           Records            Re-lay all frozen towns
+  pin  menu:414                           Records            Repair / Normalize
+  pin  menu:723                           Story              Timeline
+  pin  menu:725                           Story              Faction history
+  pin  menu:726                           Story              Journey planner
+  pin  menu:732                           Story              Saved journeys
+  pin  menu:48                            Story              Travel library
+  pin  menu:733                           Story              Conflicts
+  pin  menu:727                           Story              Draw a conflict
+  pin  menu:901                           Story              Ask the assistant about the selection
+  pin  menu:250                           Preferences        Use the engine's own rig
+  pin  menu:623                           Preferences        Use the engine's own 3.4x
+  pin  menu:162                           Preferences        Enter deep detail now
+  pin  menu:59                            Preferences        Clear caches
+  pin  menu:56                            Preferences        Storage locations
+  pin  menu:900                           Preferences        Assistant
+  pin  menu:902                           Preferences        Quick bar
+  pin  menu:51                            Preferences        Dark
+  pin  menu:52                            Preferences        Light
+  pin  menu:951                           Preferences        Stylus tester
+  pin  menu:605                           Preferences        Keyboard shortcuts
+  pin  menu:905                           Preferences        Reset to default settings
+  pin  menu:60                            Window             Left dock
+  pin  menu:61                            Window             Context panel
+  pin  menu:914                           Window             Inspect
+  pin  menu:915                           Window             Note
+  pin  menu:916                           Window             Ask (assistant)
+  pin  menu:917                           Window             Pin to the current subject
+  pin  menu:918                           Window             Follow the selection
+  pin  menu:934                           Window             Reset panel
+  pin  menu:62                            Window             Timeline
+  pin  menu:63                            Window             Status bar
+  pin  menu:64                            Window             Domain rail
+  pin  menu:734                           Window             Session mode
+  pin  menu:66                            Window             Diagnostics overlay
+  pin  menu:800                           Window             3D view
+  pin  menu:801                           Window             Re-test 3D
+  pin  menu:65                            Window             Reset layout
+  pin  menu:602                           Window             Save layout as
+  pin  menu:603                           Window             Forget layout
+  pin  menu:72                            Help               Keyboard reference
+  pin  menu:70                            Help               Credits & academic principles
+  pin  menu:73                            Help               Generation info
+  pin  menu:700                           Help               Save diagnostic report
+  pin  menu:71                            Help               About
+  pin  tool:inspect                       Tools              Inspect
+  pin  tool:measure                       Tools              Measure
+  pin  tool:region                        Tools              Region select
+  pin  tool:sculpt                        Tools              Sculpt
+  pin  tool:paint                         Tools              Biome & Terrain Paint
+  pin  tool:settlement                    Tools              Settlement
+  pin  tool:territory                     Tools              Territory
+  pin  tool:territory_lasso               Tools              Territory lasso
+  pin  tool:way                           Tools              Way
+  pin  tool:route                         Tools              Route
+  pin  tool:conflict                      Tools              Conflict
+  pin  tool:icon                          Tools              Icon
+  pin  tool:label                         Tools              Label
+  pin  tool:poi                           Tools              Point of interest
+  ok   Journey planner is pinnable   got=true want=true
+  ok   Markdown vault is pinnable   got=true want=true
+  ok   an unknown pin_key resolves to {} rather than a plausible row   got=true want=true
+  ok   running an unpinnable row is refused   got=false want=false
+  ok   Journey planner chip runs   got=true want=true
+  ok   ...and journey_planner_view is visible   got=true want=true
+  ok   Markdown vault chip runs   got=true want=true
+  ok   ...and vault_window is visible   got=true want=true
+
+_cmdindex_probe: 1 FAILURE(S)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

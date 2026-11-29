@@ -25,6 +25,10 @@ class_name CommandIndex
 ##   edit to this file.
 ## - **Declared extras** — [`EXTRAS`], the few real actions that are neither a
 ##   parameter nor a menu row.
+## - **Dock commands** (IA-2, Ruling IK) — each workspace's `command_rows()`,
+##   read off the controls its dock built (`DccWidgets.as_command()` marks
+##   them), so a dock button is searchable and pinnable while it exists, and a
+##   press runs the button itself. Also the palette's tools (`_add_tools()`).
 ##
 ## A hand-maintained catalogue of an app's own features is the most reliably
 ## stale document a project can own. This one cannot disagree with the app,
@@ -188,7 +192,7 @@ var _bridge
 var _app
 
 ## (Re)builds the whole index: generation parameters, then every live menu row,
-## then `EXTRAS`. Clears first, so calling it again never duplicates rows. Must
+## the palette tools, the workspaces' dock commands (IA-2), then `EXTRAS`. Clears first, so calling it again never duplicates rows. Must
 ## not emit `about_to_popup` on any menu (see the header: those handlers evict
 ## baked chunks and enumerate GPU adapters).
 func build(app, bridge, refresh_first: bool = false) -> void:
@@ -199,6 +203,7 @@ func build(app, bridge, refresh_first: bool = false) -> void:
 	_add_parameters()
 	_add_menu_commands()
 	_add_tools()
+	_add_dock_commands()
 	_disambiguate_pin_keys()
 	for e in EXTRAS:
 		if bool(e.get("alias", false)) and _has_menu_title(String(e.get("title", ""))):
@@ -345,6 +350,72 @@ func _add_tools() -> void:
 			row["domain"] = dom
 			row["blurb"] += " (a %s tool: pinned there until you widen it)" % String(QuickBarRing.DOMAIN_NAMES.get(dom, dom))
 		_rows.append(row)
+
+## IA-2 (Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` 6.4, audit G-7): every workspace's dock commands, read off each
+## registered dock panel's `Workspace.command_rows()` (WORLD, CIVIL, CARTO; `DccShell._workspace_panels`), as
+## `kind: "dock"` rows keyed `dock:<domain>.<slug>`. A row holds the dock control itself (`_button`) or the one
+## Callable its outside control runs (`_call`), and `_fire()` runs that, so the index never implements a command.
+## Availability is the control's own: a disabled button is unavailable with its tooltip as the reason, a hidden one
+## is unavailable because the dock does not offer it now (Un-finalize on a world that is not finalized). Pinnable
+## (Ruling IK Q11) when it is a plain action or a toggle and available now; a choice (`OptionButton`) asks for an
+## argument, and a row marked with a `why_not` acts on a selection or a draft, so neither is.
+func _add_dock_commands() -> void:
+	if _app == null:
+		return
+	var panels = _app.get("_workspace_panels")
+	if not (panels is Dictionary):
+		return
+	for dom in panels:
+		var ws = panels[dom]
+		if ws == null or not is_instance_valid(ws) or not ws.has_method("command_rows"):
+			continue
+		var rail := String(dom).to_upper()
+		for d in DccShell.DOMAINS:
+			if String(d["id"]) == String(dom):
+				rail = String(d["rail"])
+		for c: Dictionary in ws.command_rows():
+			var b = c.get("button")
+			var call = c.get("call")
+			## The title `as_command()` took at build, never the button's text now (the phone draws it in capitals).
+			var title := String(c.get("title", ""))
+			title = title.replace("…", "").strip_edges()
+			var why := ""
+			if b is BaseButton:
+				if (b as BaseButton).disabled:
+					why = (b as Control).tooltip_text if (b as Control).tooltip_text.strip_edges() != "" 						else "Not available in the %s dock right now." % rail
+				elif not (b as Control).visible:
+					why = "The %s dock does not offer this right now." % rail
+			elif not (call is Callable and (call as Callable).is_valid()):
+				why = "Not available in this build."
+			var is_choice: bool = b is OptionButton
+			var is_toggle: bool = b is BaseButton and not is_choice and (b as BaseButton).toggle_mode
+			var why_not := String(c.get("why_not", ""))
+			if why_not == "" and is_choice:
+				why_not = "This asks you to choose a value, so a button cannot run it; search opens its control in the %s dock." % rail
+			if why_not == "" and why != "":
+				why_not = "Not available yet: " + why
+			var row := {
+				"title": title,
+				"blurb": "%s dock command, the same as its button there" % rail,
+				"group": rail + " dock",
+				"kind": "dock",
+				"key": "",
+				"available": why == "",
+				"why": why,
+				"pin_key": "dock:%s.%s" % [String(dom), String(c["slug"])],
+				"pinnable": why_not == "",
+				"why_not": why_not,
+				"domain_of": String(dom),
+				"_button": b,
+				"_call": call if call is Callable else Callable(),
+				"choice": is_choice,
+				"checkable": is_toggle,
+				"radio": false,
+				"refreshes_on_open": false,
+				"toggle": is_toggle,
+				"_state": (func() -> bool: return is_instance_valid(b) and (b as BaseButton).button_pressed) if is_toggle else Callable(),
+			}
+			_rows.append(row)
 
 ## Every menu row, walked off the live MenuBar. A `_todo` row is disabled and
 ## carries its reason as a tooltip -- both are read here, so the index reports
@@ -593,19 +664,44 @@ func run_row(row: Dictionary) -> bool:
 		return false
 	return _fire(row)
 
-## The one place a menu or tool row is performed: a TOOL row arms through `DccApp.arm_tool`, the very call
-## the palette's button makes (CQ-8, scope Q10: never a second Measure); any other emits the owning popup's
-## `id_pressed`. `run_row()` (a chip) and `run_search()` (a result) both end here.
+## The one place a menu, tool or dock row is performed: a TOOL row arms through `DccApp.arm_tool`, the very call
+## the palette's button makes (CQ-8, scope Q10: never a second Measure); a DOCK row runs its own control
+## (`_fire_dock()`, IA-2); any other emits the owning popup's `id_pressed`. `run_row()` (a chip) and `run_search()` (a result) both end here.
 func _fire(row: Dictionary) -> bool:
 	if String(row.get("kind", "")) == "tool":
 		if _app == null or not _app.has_method("arm_tool"):
 			return false
 		_app.arm_tool(String(row["_tool"]))
 		return true
+	if String(row.get("kind", "")) == "dock":
+		return _fire_dock(row)
 	var popup = row.get("_popup")
 	if popup == null or not is_instance_valid(popup):
 		return false
 	(popup as PopupMenu).id_pressed.emit(int(row["_id"]))
+	return true
+
+## IA-2: performs a dock row through its own control. A plain button emits its `pressed` (the signal its handler is
+## connected to, whatever that handler is: a method, a lambda, a bound preset index); a toggle flips through
+## `button_pressed`, which emits its `toggled` exactly as a click does; a choice cannot run without its value, so the
+## shell opens the control in its dock (`DccShell.reveal_dock_control()`); a declared row calls its one Callable.
+## Refuses (false) a freed control. Never calls a dock handler by name.
+func _fire_dock(row: Dictionary) -> bool:
+	var b = row.get("_button")
+	if b != null:
+		if not is_instance_valid(b):
+			return false
+		if b is OptionButton:
+			return _app != null and _app.has_method("reveal_dock_control") 				and String(_app.reveal_dock_control(String(row.get("domain_of", "")), b)) == ""
+		if (b as BaseButton).toggle_mode:
+			(b as BaseButton).button_pressed = not (b as BaseButton).button_pressed
+		else:
+			(b as BaseButton).pressed.emit()
+		return true
+	var cb: Callable = row.get("_call", Callable())
+	if not cb.is_valid():
+		return false
+	cb.call()
 	return true
 
 # -- MS-9: search runs every command ---------------------------------------------------------------
@@ -719,6 +815,13 @@ func search_block(row: Dictionary) -> String:
 	if not bool(row.get("available", false)):
 		var why := String(row.get("why", ""))
 		return why if why != "" else "This command is not available right now."
+	if kind == "dock":
+		var b = row.get("_button")
+		if b != null and not is_instance_valid(b):
+			return "That dock control was rebuilt since this list was built. Search again."
+		if b is BaseButton and (b as BaseButton).disabled:
+			var t := (b as Control).tooltip_text
+			return t if t.strip_edges() != "" else "This command is not available right now."
 	if kind == "menu":
 		var i := _item_of(row)
 		if i < 0:
@@ -743,6 +846,8 @@ func run_search(row: Dictionary) -> String:
 			return String(_app.call("reveal_param", String(row.get("key", ""))))
 		"tool":
 			return "" if _fire(row) else "Could not arm that tool."
+		"dock":
+			return "" if _fire(row) else "Could not run it."
 		"menu":
 			if not _fire(row):
 				return "Could not run it."

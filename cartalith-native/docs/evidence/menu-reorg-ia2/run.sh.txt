@@ -1,0 +1,11 @@
+#!/bin/sh
+# usage: run.sh <root> <outdir> <script res path> <tag> <form> [env assignments...]  (fresh settings every run)
+G="C:/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+ROOT=$1; OUT=$2; SCRIPT=$3; TAG=$4; FORM=$5; shift 5
+rm -rf "$ROOT/appdata" "$ROOT/localappdata"
+case $FORM in tablet_wide) DF=tablet;; *) DF=$FORM;; esac
+F2=$( [ "$FORM" = tablet_wide ] || [ "$FORM" = tablet_short ] && echo tablet || echo $FORM )
+env IA0_SRC=C:/cw/ia2_wt/cartalith-native IA0_FORM=$FORM IA2_FORM=$F2 "$@" \
+  python -I C:/cw/ia2_scratch/fd.py "$G" --shell $DF "$SCRIPT" --dll C:/cw/ia2_scratch/bin/cartalith_godot.dll \
+  --out "$OUT/$TAG" --root "$ROOT" --timeout 600 > "$OUT/$TAG.txt" 2>&1
+echo "$TAG exit $?"

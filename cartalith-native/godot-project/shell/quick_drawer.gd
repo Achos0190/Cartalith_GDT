@@ -441,6 +441,9 @@ static func _sub_for(e: Dictionary) -> String:
 		return String(e["reason"])
 	if String(e["kind"]) == "assistant":
 		return "Open the assistant panel"
+	## IA-2: a dock command's group already names its home ("WORLD dock").
+	if String(e["group"]).ends_with(" dock"):
+		return String(e["group"])
 	return "%s menu" % String(e["group"]) if String(e["group"]) != "" else ""
 
 # -- CQ-6: long-press a pin row to lift it, drag it along the list, drop it to reorder ---------------------------------

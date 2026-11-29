@@ -1058,6 +1058,7 @@ func build_travel_into(parent: Control) -> void:
 
 	var lib := DccWidgets.section(parent, "Travel library")
 	var b := DccWidgets.action(lib, "Travel library… (⇧L)", func(): app.open_travel_library())
+	DccWidgets.as_command(b, "travel_library", "Travel library…")
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.tooltip_text = "Animals, mounts, vehicles, vessels and saved party set-ups -- the reference tables the planner draws its speeds and loads from."
 
@@ -1112,6 +1113,7 @@ func _build_flows(parent: Control) -> void:
 	## the second one L346 removes; this one is renamed rather than kept twice.
 	var sec := DccWidgets.section(parent, "Trade flows")
 	_flows_run = DccWidgets.action(sec, "Match trade flows", _match_trade_flows)
+	DccWidgets.as_command(_flows_run, "match_trade_flows", "Match trade flows")
 	var run := _flows_run
 	run.disabled = not bridge.has_world
 	run.tooltip_text = ("Matches every settlement's surplus against every deficit it can "
@@ -1797,6 +1799,7 @@ func _delete_route(index: int) -> void:
 ## Ruling L L174 merged the two same-named sections.
 func _build_road_gaps(sec: Control) -> void:
 	_gen_roads_btn = DccWidgets.action(sec, "Generate roads", _generate_roads)
+	DccWidgets.as_command(_gen_roads_btn, "generate_roads", "Generate roads")
 	_gen_roads_btn.disabled = not bridge.has_world
 	_gen_roads_btn.tooltip_text = ("The reference's #civAutoRoutesBtn. Rebuilds the whole route "
 		+ "network over the settlements that exist right now: the hierarchical land topology, the "
@@ -1812,6 +1815,7 @@ func _build_road_gaps(sec: Control) -> void:
 		"Drawing a way or a journey by hand stays available in %s; this is " % DccWidgets.tools_home()
 		+ "the whole-network pass.")
 	_clear_ways_btn = DccWidgets.action(sec, "Clear ways & journeys", _clear_ways)
+	DccWidgets.as_command(_clear_ways_btn, "clear_ways", "Clear ways & journeys")
 	_clear_ways_btn.disabled = not bridge.has_world
 	_clear_ways_btn.tooltip_text = ("The reference's #civClearRoadsBtn. Empties both networks in "
 		+ "one press: the generated ways and sea lanes, and the manual ways and committed "
@@ -1997,6 +2001,7 @@ func _fill_logistics(parent: Control) -> void:
 		"the planner's own window, not copied here.")
 	var g := DccWidgets.group(sec, "Journey Planner")
 	var b := DccWidgets.action(g, "Open Journey Planner", func(): app.open_journey_planner(), true)
+	DccWidgets.as_command(b, "open_journey_planner")
 	## The in-shell takeover screen is `journey_planner_view.gd`.
 	b.tooltip_text = ("Arms the Journey tool and swaps to its own in-shell takeover -- " +
 		"the same thing the CIVIL rail's Journey planner node (⇧J) opens. " +

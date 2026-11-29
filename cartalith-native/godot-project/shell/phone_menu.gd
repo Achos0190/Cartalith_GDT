@@ -1621,7 +1621,8 @@ func _fill_quick(body: VBoxContainer) -> void:
 		elif String(entry["kind"]) == "assistant":
 			sub = "Open the assistant panel"
 		elif String(entry["group"]) != "":
-			sub = "%s menu" % String(entry["group"])
+			## IA-2: a dock command's group already names its home ("WORLD dock").
+			sub = String(entry["group"]) if String(entry["group"]).ends_with(" dock") else "%s menu" % String(entry["group"])
 		var row := _row(String(entry["title"]), sub, null, null, _press_quick.bind(entry), not live)
 		var key := String(entry["key"]).replace(":", "_").replace("/", "_")
 		row.name = "QuickRow_" + (key if String(entry["kind"]) == "pin" else "assistant")

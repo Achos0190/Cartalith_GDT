@@ -1543,6 +1543,7 @@ func _build_biome_colours() -> void:
 		var rs := DccWidgets.text_button(row, "Reset", func(): _reset_biome_colour(index))
 		rs.tooltip_text = "Drop your edit to %s: back to the reference's own colour, or to a loaded saved look's." % names[k]
 	var all := DccWidgets.action(body, "Reset all biome colours", _reset_biome_colours)
+	DccWidgets.as_command(all, "reset_biome_colours")
 	all.tooltip_text = "Drop every class's edit: back to the reference's own table (CART_BIOME_COLS), or to a loaded saved look's table. Does not touch the look, the ramp or the grade."
 	DccWidgets.note(body,
 		"Saved with the project. Reset appearance leaves your edits alone; the "
@@ -1732,6 +1733,10 @@ func _preset_tile(parent: Control, index: int, look_names: Array) -> Dictionary:
 	if STYLE_TIPS.has(String(entry[0])):
 		btn.tooltip_text += ". " + String(STYLE_TIPS[String(entry[0])])
 	btn.pressed.connect(_apply_preset.bind(index))
+	## IA-2 (proposal 6.4): one index row per preset, applying its base bundle as a press on this card does; the
+	## Dark / Light / Pastel chips below stay the variant choice, which is why the row is not pinnable.
+	DccWidgets.as_command(btn, "style_%d" % index, "%s (style preset)" % String(entry[0]),
+		"A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.")
 	card.add_child(btn)
 
 	var pad := MarginContainer.new()
@@ -2639,7 +2644,7 @@ func _build_appearance(groups: Array, title: String = "Rendering - advanced") ->
 		for key in entry[1]:
 			_appearance_slider(g, String(key))
 	if title != "Colour grade":
-		DccWidgets.action(body, "Reset to quality tier", func():
+		var reset_tier := DccWidgets.action(body, "Reset to quality tier", func():
 			if bridge.reset_appearance() > 0:
 				_sync_appearance()
 				## `reset_appearance()` hands back **every** tunable, and the
@@ -2657,6 +2662,7 @@ func _build_appearance(groups: Array, title: String = "Rendering - advanced") ->
 				on_adjust_restored()
 				_refresh_map()
 				_mark_custom())
+		DccWidgets.as_command(reset_tier, "reset_quality_tier")
 		DccWidgets.note(body,
 			"These are the quality tier's own values (Preferences > Render quality) "
 			+ "as the base look above reshapes them, editable. An edit survives a "
@@ -2863,8 +2869,8 @@ func _build_ramp() -> void:
 		"Colour relief is 0, so ramp colours are not shown. Raise Colour relief to see them.")
 	_update_ramp_hint()
 
-	DccWidgets.action(body, "Add stop", _on_add_stop)
-	DccWidgets.action(body, "Reverse", _on_reverse_ramp)
+	DccWidgets.as_command(DccWidgets.action(body, "Add stop", _on_add_stop), "add_stop")
+	DccWidgets.as_command(DccWidgets.action(body, "Reverse", _on_reverse_ramp), "reverse_ramp", "Reverse ramp")
 	DccWidgets.note(body,
 		"Stops are keyed to relative land elevation -- 0 at the shoreline, 1 at "
 		+ "the world's highest point -- so a saved ramp means the same picture on "
@@ -3519,7 +3525,8 @@ func _build_look_presets() -> void:
 	_preset_name.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)
 	DccWidgets.well(_preset_name)
 	body.add_child(_preset_name)
-	DccWidgets.action(body, "Save look", _on_save_look, true)
+	DccWidgets.as_command(DccWidgets.action(body, "Save look", _on_save_look, true), "save_look", "",
+		"Saves under the name typed in the field above it, so it cannot be pinned; it runs from search with that name.")
 	## Picking is deliberately not loading: a look replaces every value in this
 	## panel, so it is not something to trigger by scrolling a dropdown past the
 	## wrong entry, and `_on_save_look` selects the look it just wrote without
@@ -3530,7 +3537,8 @@ func _build_look_presets() -> void:
 	const PICK_TIP := "Looks saved on this machine. Picking one only selects it -- press Load look below to apply it."
 	_preset_pick = DccWidgets.choice(body, "Saved", [], -1, func(_i: int): pass, PICK_TIP)
 	_preset_pick.tooltip_text = PICK_TIP
-	DccWidgets.action(body, "Load look", _on_load_look)
+	DccWidgets.as_command(DccWidgets.action(body, "Load look", _on_load_look), "load_look", "",
+		"Loads the look picked in the Saved list above it, so it cannot be pinned; it runs from search for that pick.")
 	DccWidgets.note(body,
 		"A look is every value in this panel -- Map view, Rendering-advanced, the "
 		+ "ramp and the Painter styles -- written to its own small JSON file "
@@ -3656,11 +3664,12 @@ func _build_town_and_markers() -> void:
 			_redraw_overlay(),
 		"How a town plan is drawn everywhere: the City Viewer, the map's town layer and exports. Map look draws terrain ground, dark outlined roofs, a stone wall and a full citadel; Ink plan is the original line plan.")
 	var styles := ["Pins", "Circles", "Pins: icons", "Pins: painted"]
-	DccWidgets.choice(body, "Marker pins", styles, maxi(DccSettings.MARKER_STYLES.find(DccSettings.marker_style()), 0),
+	var marker := DccWidgets.choice(body, "Marker pins", styles, maxi(DccSettings.MARKER_STYLES.find(DccSettings.marker_style()), 0),
 		func(i: int):
 			DccSettings.set_marker_style(String(DccSettings.MARKER_STYLES[i]))
 			_redraw_overlay(),
 		"How the map's markers are drawn and clicked: Pins are teardrops that hold a pictogram; Circles are the plain class ring; Pins: icons and Pins: painted draw the same teardrops from your icon packs. Stored on this device.")
+	DccWidgets.as_command(marker, "marker_style", "Marker style")
 
 ## Repaints the map overlay after a draw choice changed (it re-reads the stored look and style on every draw).
 func _redraw_overlay() -> void:

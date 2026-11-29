@@ -1250,6 +1250,24 @@ static func style_spin(sb: SpinBox) -> void:
 ## because the pill's two variants differ by fill, not by size.
 const ACTION_META := "dcc_action_primary"
 
+## IA-2 (Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` 6.4, audit G-7): the meta key that marks a dock control as a
+## command-index row. Its value is the Dictionary `as_command()` writes; `Workspace.command_rows()` is its only reader.
+const COMMAND_META := "dcc_dock_command"
+
+## Marks dock control `b` (a `Button`, a `CheckBox` toggle or an `OptionButton` choice) as the workspace command
+## `slug`, so `CommandIndex` lists it as `dock:<domain>.<slug>` and a search press or a pinned chip runs THIS
+## control (its own `pressed`, toggle or choice), never a second copy of what it does. `title` overrides the button
+## text where that text changes with state or carries a count; empty means the text as built. `why_not`, when not
+## empty, makes the row unpinnable with that reason (Ruling IK Q11: a command that asks for an argument or acts on
+## a selection or a draft). Must never change the control itself: it only writes the meta. Returns `b`.
+## An empty `title` takes the button's text NOW, at build: the phone's later fit pass draws dock buttons in capitals
+## (measured 2026-11-29: "NEW SEED" in the phone index), and a title read after it would be the styling.
+static func as_command(b: Control, slug: String, title: String = "", why_not: String = "") -> Control:
+	if title == "" and b is Button:
+		title = (b as Button).text
+	b.set_meta(COMMAND_META, {"slug": slug, "title": title, "why_not": why_not})
+	return b
+
 ## §57's tier A: "commit/discard, transport, speed" -- the single factory
 ## behind all of them, so `role_px("btn_min_h")` (`[0, 44]`) resolved here
 ## reaches every one at once rather than needing a per-call-site fix. Padding

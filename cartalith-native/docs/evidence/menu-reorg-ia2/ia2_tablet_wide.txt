@@ -1,0 +1,139 @@
+completed 
+IA2|FORM|asked=tablet booted=tablet dp=(1684.0, 1000.0) canvas=(1684.0, 1000.0)
+IA2|PASS|booted as tablet (asked tablet)
+IA2|PASS|fresh settings: nothing pinned at launch
+IA2|PASS|a world is up (245 settlements)
+IA2|DOCK|dock:world.new_seed|New seed|available=true|pinnable=true|
+IA2|DOCK|dock:world.center_landmasses|Center landmasses|available=true|pinnable=true|
+IA2|DOCK|dock:world.load_heightmap|Load heightmap|available=true|pinnable=true|
+IA2|DOCK|dock:world.infer_tectonics|Infer tectonics from heightmap|available=true|pinnable=true|
+IA2|DOCK|dock:world.bake_depth|Bake depth|available=true|pinnable=false|This asks you to choose a value, so a button cannot run it; search opens its control in the WORLD dock.
+IA2|DOCK|dock:world.bake_all|Bake ALL levels & finalize|available=true|pinnable=true|
+IA2|DOCK|dock:world.unfinalize|Un-finalize|available=false|pinnable=false|The WORLD dock does not offer this right now.
+IA2|DOCK|dock:world.clear_atlas|Clear this world's atlas|available=true|pinnable=true|
+IA2|DOCK|dock:world.erode|Erode (droplet)|available=true|pinnable=true|
+IA2|DOCK|dock:world.reset_dials|Reset dials|available=true|pinnable=true|
+IA2|DOCK|dock:world.carve_fjords|Carve fjords|available=true|pinnable=true|
+IA2|DOCK|dock:world.show_productivity|Show productivity on the map|available=true|pinnable=true|
+IA2|DOCK|dock:world.show_fauna|Show fauna on the map|available=true|pinnable=true|
+IA2|DOCK|dock:world.world_data_tables|World data tables|available=true|pinnable=true|
+IA2|DOCK|dock:world.export_geojson|Export GeoJSON|available=true|pinnable=true|
+IA2|DOCK|dock:world.sculpt_commit|Commit to map (Sculpt)|available=false|pinnable=false|Not available in the WORLD dock right now.
+IA2|DOCK|dock:world.sculpt_discard|Discard draft (Sculpt)|available=false|pinnable=false|Not available in the WORLD dock right now.
+IA2|DOCK|dock:world.paint_commit|Commit paint to map (Biome & Terrain Paint)|available=false|pinnable=false|Nothing pending. Paint on the map to enable this.
+IA2|DOCK|dock:world.paint_discard|Discard paint draft (Biome & Terrain Paint)|available=false|pinnable=false|Nothing pending. Paint on the map to enable this.
+IA2|DOCK|dock:world.mode_a|PIPELINE|available=true|pinnable=true|
+IA2|DOCK|dock:world.mode_b|SCULPT|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.auto_populate|Auto-populate world|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.seed_villages|Seed villages|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.undo_village_seeding|Undo village seeding|available=false|pinnable=false|Takes away the villages the last Seed villages added and rebuilds the roads and borders around the settlements that remain. Available until anything else adds a place.
+IA2|DOCK|dock:civilization.clear_places|Clear places & routes|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.recompute_civilisation|Recompute civilisation|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.regional_population|Compute regional population (persons/kmÂ²)|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.lm_arm_all_physical|Arm all: physical landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_none_physical|Arm none: physical landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_all_transport|Arm all: transport landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_none_transport|Arm none: transport landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_all_economic|Arm all: economic landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_none_economic|Arm none: economic landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_all_military|Arm all: military landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_none_military|Arm none: military landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_all_cultural|Arm all: cultural landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_none_cultural|Arm none: cultural landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_all_historical|Arm all: historical landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.lm_arm_none_historical|Arm none: historical landmarks|available=true|pinnable=false|A bulk switch for one landmark family, made from the families this world has, so it cannot be pinned; it runs from search.
+IA2|DOCK|dock:civilization.run_landmark_pass|Run landmark pass|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.generate_roads|Generate roads|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.clear_ways|Clear ways & journeys|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.open_journey_planner|Open Journey Planner|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.travel_library|Travel library|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.open_factions|Open factions|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.settlement_types|Settlement types|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.recalculate_territories|Recalculate territories|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.generate_provinces|Generate provinces|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.clear_territory|Clear territory|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.analyse_contested_borders|Analyse contested borders|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.run_diffusion|Run diffusion|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.match_trade_flows|Match trade flows|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.add_year|Add year|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.simulate|Simulate (collapse / recovery)|available=true|pinnable=true|
+IA2|DOCK|dock:civilization.generation_rules|Generation rules|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.style_0|Natural Vibrant (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_1|Default (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_2|Antique (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_3|Ink (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_4|Watercolor (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_5|Print (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_6|Village (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_7|Atlas (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_8|Imhof relief (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_9|Blueprint (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_10|Ink wash (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_11|Woodcut (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_12|Vintage atlas (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_13|Nautical (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_14|Night (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_15|Cel / Toon (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_16|Tanaka relief (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.style_17|Satellite relief (style preset)|available=true|pinnable=false|A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.
+IA2|DOCK|dock:cartography.marker_style|Marker style|available=true|pinnable=false|This asks you to choose a value, so a button cannot run it; search opens its control in the CARTO dock.
+IA2|DOCK|dock:cartography.save_look|Save look|available=true|pinnable=false|Saves under the name typed in the field above it, so it cannot be pinned; it runs from search with that name.
+IA2|DOCK|dock:cartography.load_look|Load look|available=true|pinnable=false|Loads the look picked in the Saved list above it, so it cannot be pinned; it runs from search for that pick.
+IA2|DOCK|dock:cartography.reset_quality_tier|Reset to quality tier|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.add_stop|Add stop|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.reverse_ramp|Reverse ramp|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.reset_biome_colours|Reset all biome colours|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.paint_on_map|Paint on the map|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.fill_area|Fill an area|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.new_colour_layer|New colour layer|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.hide_colour_paint|Hide colour paint|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.clear_colour_paint|Clear colour paint|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.data_overlays|Data overlays|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.generate_labels|Generate labels|available=true|pinnable=true|
+IA2|DOCK|dock:cartography.apply_role_base|Apply base to this role's labels|available=false|pinnable=false|No labels are in this role yet. New ones take the base as they are created.
+IA2|DOCK|dock:cartography.clear_all_labels|Clear all labels|available=false|pinnable=false|No region labels placed yet -- arm Label (L) in TOOLS above and click empty ground. There is nothing to clear.
+IA2|DOCK|dock:cartography.place_this_family|Place this family|available=true|pinnable=false|Places the icon family chosen above it in the dock, so it cannot be pinned; it runs from search for that family.
+IA2|DOCK|dock:cartography.clear_all_icons|Clear all icons|available=false|pinnable=false|No icons placed yet -- arm the Icon tool above and click the map. There is nothing to clear.
+IA2|INDEX|rows=627 dock=91 world=21 civil=34 carto=36
+IA2|PASS|the index holds dock rows (91)
+IA2|PASS|every 6.4 action is a dock row found by a . search of its title (missing [])
+IA2|PASS|the style presets are one row each (18 rows, 18 presets)
+IA2|PASS|every dock row is keyed dock:<domain>.<slug> (0 are not)
+IA2|PASS|each index row ran its own dock control once (55 fired; bad [])
+IA2|PASS|Show fauna: button gives 'wildlife', row gives 'wildlife'
+IA2|PASS|Settlement types: the row opens its window (true), as the button does (true)
+IA2|PASS|the SCULPT row gives mode 'b' (PIPELINE 'a'), the pill's SCULPT gives 'b'
+IA2|PASS|Q11: dock:world.new_seed is pinnable ()
+IA2|PASS|Q11: dock:civilization.generate_roads is pinnable ()
+IA2|PASS|Q11: dock:world.show_fauna is pinnable ()
+IA2|PASS|Q11: dock:civilization.settlement_types is pinnable ()
+IA2|PASS|Q11: dock:world.mode_a is pinnable ()
+IA2|PASS|Q11: dock:civilization.generation_rules is pinnable ()
+IA2|PASS|Q11: dock:world.bake_depth is not pinnable, with a reason (This asks you to choose a value, so a button cannot run it; search opens its control in the WORLD dock.)
+IA2|PASS|Q11: dock:cartography.marker_style is not pinnable, with a reason (This asks you to choose a value, so a button cannot run it; search opens its control in the CARTO dock.)
+IA2|PASS|Q11: dock:cartography.style_0 is not pinnable, with a reason (A style preset: its Dark, Light and Pastel variants are chips on its tile, so it is not pinned as one button; search applies the base preset.)
+IA2|PASS|Q11: dock:cartography.place_this_family is not pinnable, with a reason (Places the icon family chosen above it in the dock, so it cannot be pinned; it runs from search for that family.)
+IA2|PASS|Q11: dock:cartography.apply_role_base is not pinnable, with a reason (Acts on the label role chosen above it in the dock, so it cannot be pinned; it runs from search for that role.)
+IA2|PASS|Q11: dock:cartography.save_look is not pinnable, with a reason (Saves under the name typed in the field above it, so it cannot be pinned; it runs from search with that name.)
+IA2|PASS|Q11: dock:cartography.load_look is not pinnable, with a reason (Loads the look picked in the Saved list above it, so it cannot be pinned; it runs from search for that pick.)
+IA2|PASS|Q11: dock:world.sculpt_commit is not pinnable, with a reason (Acts on the open draft, so it is not a button you can pin; it runs from search while a draft is open.)
+IA2|PASS|Q11: the per-family Arm all rows are not pinnable (6)
+IA2|PASS|Q11: the store refuses an argument row (Cannot be pinned: This asks you to choose a value, so a button cannot run it; search opens its control in the WORLD dock.)
+IA2|PASS|the search field opens with real input (New seed)
+IA2|SEARCH|field='. New seed'|drawn=["New seed"]
+IA2|PASS|'. New seed' draws its dock row
+IA2|PASS|the search field opens with real input (Generate roads)
+IA2|SEARCH|field='. Generate roads'|drawn=["Generate roads"]
+IA2|PASS|'. Generate roads' draws its dock row
+IA2|PASS|the search field opens with real input (Settlement types)
+IA2|SEARCH|field='. Settlement types'|drawn=["Settlement types"]
+IA2|PASS|'. Settlement types' draws its dock row
+IA2|PASS|the search field opens with real input (Show fauna on the map)
+IA2|SEARCH|field='. Show fauna on the map'|drawn=["Show fauna on the map"]
+IA2|PASS|'. Show fauna on the map' draws its dock row
+IA2|PASS|Show fauna's search row has a pin star
+IA2|PASS|the star pinned dock:world.show_fauna (bar [{ "k": "dock:world.show_fauna", "t": "Show fauna on the map" }])
+IA2|PASS|a press on the search row ran Show fauna (wildlife)
+IA2|PASS|the pin is drawn where pins live
+IA2|PASS|pressing the pin ran Show fauna (wildlife)
+IA2|DONE fails=0
