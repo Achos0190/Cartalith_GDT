@@ -107,7 +107,7 @@
 //! one that matters — subtracts `0.5` after converting; that is the one place
 //! the two conventions meet and it is stated here rather than rediscovered.
 
-use crate::{ChannelResult, build_channels_with_threshold, d8_receiver, d8_table, strahler_from_receivers, trace_river_polylines};
+use crate::{ChannelResult, build_channels_core, d8_receiver, d8_table, strahler_from_receivers, trace_river_polylines};
 
 /// Where a refined tile sits in the coarse world grid, and how much finer it
 /// is.
@@ -537,6 +537,25 @@ pub struct TileRivers {
 /// traces every channel too, and a consumer wanting main stems only can
 /// re-trace from [`TileRivers::order`] and `channels.recv`.
 ///
+/// # `integrated`: the world's integrated-drainage flag, so the tile ranks channels as the world does
+///
+/// `integrated` is `WorldState::integrated_drainage` (the §7p `integrate_drainage` switch: `false` in
+/// `WorldParams::defaults()` and when absent on load, `true` in `params::defaults()`). When `true` the
+/// tile gets the same two divergences the world pass has on that path
+/// ([`crate::build_channels_routed`]): the reference's slope ease is dropped away from density 1, and
+/// the receiver guard re-points a channel cell whose steered receiver is off the network to its D8
+/// receiver. The routing surface is `refined` itself: [`tile_flow`] accumulates along D8 on `refined`,
+/// so the guard's steepest descent on it is exactly the tree the tile's discharge ran along.
+///
+/// **Why** (owner, 2026-10-05, the river-comb diagnosis; STATUS "Integrated channel threshold drops the
+/// reference slope ease"): the reference ease lowers the threshold on steep ground for any density away
+/// from 1, in both directions, drawing a comb of parallel one-cell rivers into every shore. This
+/// function used to call the reference path unconditionally, so a tile at a density other than 1 would
+/// have brought that comb back at zoom. It has no non-test caller yet (`ZOOM_REFINEMENT_SCOPE.md`
+/// EF-1); whoever wires it passes the world's own flag. With `false` it is the reference path
+/// unchanged, which is what every existing tile test pins. Must never be `true` from a JS-parity
+/// caller.
+///
 /// # Both of the classifier's world-anchored numbers are supplied, not derived
 ///
 /// `build_channels` derives two things from the grid it is handed — the
@@ -557,11 +576,11 @@ pub fn tile_rivers(
     sea: f64,
     river_density: f64,
     thresh: f64,
+    integrated: bool,
 ) -> TileRivers {
     let flow = tile_flow(place, refined, coarse_field, coarse_flow);
     let (fine_w, fine_h) = (place.fine_w(), place.fine_h());
-    let channels =
-        build_channels_with_threshold(refined, &flow, fine_w, fine_h, sea, false, river_density, place.coarse_w * place.refine, thresh);
+    let channels = build_channels_core(refined, refined, &flow, fine_w, fine_h, sea, false, river_density, place.coarse_w * place.refine, thresh, integrated);
     let order = strahler_from_receivers(&channels.recv, &flow, &channels.chan);
     let polylines = trace_river_polylines(&order, &channels.recv, fine_w, fine_h, 1);
     TileRivers { flow, channels, order, polylines }

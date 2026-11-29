@@ -700,23 +700,29 @@ fn the_metrics_agree_with_the_picture() {
     assert!(frac > 0.99, "only {:.1}% of the pixels the metrics call ice actually drew differently", frac * 100.0);
 }
 
-/// Protects: the glacier field's memory budget and its accounting: the 2048 x 1311 field fits
-/// the scope's 10 MB (SI reading, with 0.75 MB slack) and `TileFields::bytes` includes it.
+/// Protects: the glacier field's memory budget and its accounting: the field
+/// `build_glacier_potential` really returns for the scope's 2048 x 1311 reference grid fits the
+/// scope's 10 MB (SI reading, with 0.75 MB slack), and `TileFields::bytes` includes it.
 ///
-/// LOD-D4's budget line: *"glacier field <= 10 MiB"*, at the scope's own
-/// reference grid.
+/// LOD-D4's budget line: *"glacier field <= 10 MiB"*, at the scope's own reference grid.
 ///
-/// Asserted as an exact byte count against the arithmetic written out, not
-/// against the function's own `len() * 4` — the same rule the lapse test
-/// follows.
+/// The budget half measures the field the builder actually allocates (`size_of_val` of the
+/// returned slice, on a flat 2048 x 1311 input), not `2048 * 1311 * 4` written out: that
+/// arithmetic would stay green if the builder returned two values per cell or an `f64` field.
+/// (An earlier version asserted the literal 10 739 712 against that arithmetic, which tested
+/// nothing; removed in the annotation-defects pass.) Mutant: making the builder return
+/// `2 * n` cells turns it red.
 #[test]
 fn the_glacier_field_stays_inside_its_budget() {
-    // 2048 × 1311 f32 = 10 739 712 B = 10.24 MiB — **over** a 10 MiB budget
-    // read as 10 × 1024², and under it read as 10 × 1000². The scope does not
-    // say which, so this asserts the number and states both readings rather
-    // than picking the flattering one.
-    let bytes = 2048usize * 1311 * 4;
-    assert_eq!(bytes, 10_739_712);
+    // 2048 x 1311 f32 = 10 739 712 B = 10.24 MiB: **over** a 10 MiB budget read as 10 x 1024^2,
+    // under it read as 10 x 1000^2. The scope does not say which, so both readings are printed and
+    // the SI one (with the scope's 0.75 MB slack) is the bar.
+    let (w, h) = (2048usize, 1311usize);
+    let n = w * h;
+    let (field, temp, flow) = (vec![0.9f32; n], vec![-5.0f32; n], vec![50.0f32; n]);
+    let big = render::build_glacier_potential(&field, &temp, Some(&flow), w, h, SEA, SNOWLINE, KM_PER_CELL, false);
+    assert_eq!(big.len(), n, "the glacier field is not one value per cell");
+    let bytes = std::mem::size_of_val(&big[..]);
     println!("glacier field at 2048x1311: {bytes} B = {:.2} MiB = {:.2} MB", bytes as f64 / (1024.0 * 1024.0), bytes as f64 / 1e6);
     assert!(bytes as f64 / 1e6 <= 10.0 + 0.75, "the glacier field is {} MB", bytes as f64 / 1e6);
 

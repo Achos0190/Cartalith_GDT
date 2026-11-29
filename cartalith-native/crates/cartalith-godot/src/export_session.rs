@@ -34,7 +34,6 @@
 //! The pixels cannot change: the worker calls the same
 //! [`ExportSnapshot::render_band`] the main thread called, on the same owned
 //! snapshot, band by band in plan order -- only the thread differs.
-#![allow(dead_code)]
 
 use std::path::Path;
 use std::sync::mpsc::{Receiver, TryRecvError};
@@ -115,7 +114,6 @@ struct Parts {
     world: bool,
     lat_n: f64,
     lat_s: f64,
-    map_width_km: f64,
     /// The world's height: decides water (`RenderCtx::water_height`).
     field: Arc<Vec<f32>>,
     /// RV-3's shaded height (`SnapshotInputs::shade`); `None` shades `field`.
@@ -274,7 +272,6 @@ impl ExportSnapshot {
             world: i.world,
             lat_n: i.lat_n,
             lat_s: i.lat_s,
-            map_width_km: i.map_width_km,
             field: i.field,
             shade,
             temperature: i.temperature,
@@ -318,11 +315,6 @@ impl ExportSnapshot {
         Some(crate::export_raster::with_export_rivers(self.parts.rivers.as_deref(), self.parts.fans.as_deref(), self.parts.paint.as_deref(), flag, |r| render::bake_export_band(&ctx, &self.bake, r, plan, band, &self.grade_cells, space)))
     }
 
-    /// The terrain look this snapshot was built with (the export's composed style).
-    /// Read-only: the snapshot owns it so the export keeps the look it began with.
-    pub fn appearance(&self) -> &TerrainAppearance {
-        &self.parts.appearance
-    }
 }
 
 // ---------------------------------------------------------------------------
@@ -364,6 +356,9 @@ pub(crate) struct BandFeed {
     /// The name of the thread that rendered this feed's bands, written once by
     /// the worker -- how a test tells the feed apart from a render on the
     /// caller's own thread (`bands_render_on_the_feed_thread_before_any_tile`).
+    /// Written by the worker in every build, read back only by [`ExportSessionCore::terrain_thread_name`],
+    /// which is test-only -- hence the narrow allow, not a module-wide one.
+    #[cfg_attr(not(test), allow(dead_code))]
     rendered_on: Arc<Mutex<Option<String>>>,
 }
 
@@ -641,11 +636,12 @@ impl ExportSessionCore {
     /// Open `path` and start a session that writes `plan` from `snapshot`,
     /// encoded and labelled in `space` (ET-E1). A format that cannot carry
     /// `space`'s label is refused before any file is opened.
+    #[cfg(test)]
     pub fn begin(&mut self, snapshot: Arc<ExportSnapshot>, plan: ExportBandPlan, format: StreamFormat, space: ColorSpace, path: &Path) -> Result<(), String> {
         self.begin_with(Box::new(move || Some(snapshot)), plan, format, space, path)
     }
 
-    /// [`Self::begin`] with the snapshot built on the feed thread by `build`
+    /// `begin` (test-only) with the snapshot built on the feed thread by `build`
     /// (`SnapshotBuild`). The same refusals; a `build` that returns `None`
     /// surfaces as band 0's error at the first [`Self::poll`] or tile.
     pub fn begin_with(&mut self, build: SnapshotBuild, plan: ExportBandPlan, format: StreamFormat, space: ColorSpace, path: &Path) -> Result<(), String> {
@@ -727,7 +723,8 @@ impl ExportSessionCore {
     }
 
     /// The name of the thread that rendered the open session's terrain, once it
-    /// has started; `None` before that or with no open session. For tests.
+    /// has started; `None` before that or with no open session. Test-only.
+    #[cfg(test)]
     pub(crate) fn terrain_thread_name(&self) -> Option<String> {
         match &self.state {
             SessionState::Open(s) => s.feed.rendered_on.lock().ok().and_then(|n| n.clone()),
@@ -825,13 +822,6 @@ impl ExportSessionCore {
         Ok(())
     }
 
-    /// The open session's plan, for the caller to cut tiles from.
-    pub fn plan(&self) -> Option<ExportBandPlan> {
-        match &self.state {
-            SessionState::Open(s) => Some(s.plan),
-            _ => None,
-        }
-    }
 }
 
 /// Why `s` cannot be finished yet, or `None` when every band is written.

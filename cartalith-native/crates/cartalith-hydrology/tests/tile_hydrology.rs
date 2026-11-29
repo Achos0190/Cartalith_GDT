@@ -299,7 +299,7 @@ fn tile_rivers_agree_with_the_coarse_network_at_the_tile_boundary() {
 
     for place in placements() {
         let refined = mock_refine(&c.field, &place, 0.00008, 3);
-        let tr = tile_rivers(&place, &refined, &c.field, &c.flow, SEA, 1.0, thresh);
+        let tr = tile_rivers(&place, &refined, &c.field, &c.flow, SEA, 1.0, thresh, false);
         let (fw, fh) = (place.fine_w(), place.fine_h());
         let tag = format!("tile ({},{}) {}x{} refine {}", place.x0, place.y0, place.cols, place.rows, place.refine);
 
@@ -554,7 +554,7 @@ fn a_flat_tile_with_no_inflow_produces_no_rivers() {
     // (i) A noiseless ramp: the exactly-derivable case.
     let c = coarse_pass(ramp_world(0.0));
     let refined: Vec<f32> = (0..fw * fh).map(|i| (0.90 - 0.0004 * (i / fw) as f64) as f32).collect();
-    let tr = tile_rivers(&place, &refined, &c.field, &c.flow, SEA, 1.0, thresh);
+    let tr = tile_rivers(&place, &refined, &c.field, &c.flow, SEA, 1.0, thresh, false);
     let peak = max_of(&tr.flow).1;
     assert_eq!(
         peak, expected_sheet,
@@ -569,7 +569,7 @@ fn a_flat_tile_with_no_inflow_produces_no_rivers() {
     // (ii) The same ramp with tie-breaking detail, through the mock.
     let c = coarse_pass(ramp_world(0.0001));
     let refined = mock_refine(&c.field, &place, 0.00002, 5);
-    let tr = tile_rivers(&place, &refined, &c.field, &c.flow, SEA, 1.0, thresh);
+    let tr = tile_rivers(&place, &refined, &c.field, &c.flow, SEA, 1.0, thresh, false);
     let peak = max_of(&tr.flow).1;
     assert!(peak < thresh as f32, "a noisy ramp's peak accumulation ({peak}) must stay under the world threshold ({thresh})");
     assert!(tr.polylines.is_empty(), "a noisy ramp must still trace no rivers");
@@ -578,7 +578,7 @@ fn a_flat_tile_with_no_inflow_produces_no_rivers() {
     // (iii) Dead flat: no receiver anywhere, so every cell keeps its seed.
     let c = coarse_pass(vec![0.6f32; W * H]);
     let refined = vec![0.6f32; fw * fh];
-    let tr = tile_rivers(&place, &refined, &c.field, &c.flow, SEA, 1.0, thresh);
+    let tr = tile_rivers(&place, &refined, &c.field, &c.flow, SEA, 1.0, thresh, false);
     assert!(tr.flow.iter().all(|&v| v == seed), "on a field with no downhill anywhere every cell must keep exactly its seed {seed}");
     assert!(tr.polylines.is_empty(), "dead flat ground must trace no rivers");
 }
@@ -646,9 +646,9 @@ fn tile_rivers_are_deterministic() {
     let refined = mock_refine(&c.field, &place, 0.00008, 3);
     let thresh = tile_channel_thresh(W, H, KM);
 
-    let a = tile_rivers(&place, &refined, &c.field, &c.flow, SEA, 1.0, thresh);
+    let a = tile_rivers(&place, &refined, &c.field, &c.flow, SEA, 1.0, thresh, false);
     let (field2, flow2, refined2) = (c.field.clone(), c.flow.clone(), refined.clone());
-    let b = tile_rivers(&place, &refined2, &field2, &flow2, SEA, 1.0, thresh);
+    let b = tile_rivers(&place, &refined2, &field2, &flow2, SEA, 1.0, thresh, false);
 
     assert_eq!(
         a.flow.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
@@ -660,6 +660,41 @@ fn tile_rivers_are_deterministic() {
     assert_eq!(a.order, b.order, "Strahler order must be identical across runs");
     assert_eq!(a.polylines, b.polylines, "polylines must be identical across runs");
     assert!(!a.polylines.is_empty(), "a determinism test over an empty result proves nothing");
+}
+
+/// `tile_rivers`' `integrated` flag: with it the tile ranks channels as the world pass does on the
+/// integrated-drainage path (the reference slope ease dropped away from density 1), without it the
+/// reference ease runs, as before.
+#[test]
+fn tile_rivers_integrated_drops_the_slope_ease_away_from_density_one() {
+    // Protects: the tile path's `integrated` divergence (the river-comb fix, owner 2026-10-05, applied
+    // to `tile_rivers` 2026-11-29). On a steep planar ramp (every column drains as its own one-cell
+    // strip, `slope_n` ~ 77 inside; the tile sits near the ramp's top so its strips' discharge, about 11 to 50 coarse cells, straddles `thresh` / 1.55, / 1.0 and / 0.8 = 16.9, 26.2 and 32.8) with `integrated = true` a cell channelizes exactly when its
+    // discharge clears `thresh / density`, so the count rises with density; with `false` the reference
+    // ease lets density 0.8 out-channel density 1.0 and density 1.55 out-channel `thresh / 1.55`.
+    // Mutant: `tile_rivers` passing `false` to the core regardless turns the exact-count assertion red.
+    let field: Vec<f32> = (0..W * H).map(|i| 0.5 + 0.3 * (H - 1 - i / W) as f32).collect();
+    let flow = compute_flow(W, H, &field, None, false, false);
+    let place = TilePlacement { coarse_w: W, coarse_h: H, x0: 100, y0: 10, cols: 16, rows: 40, refine: 2, world: false };
+    let refined = mock_refine(&field, &place, 0.0, 1);
+    let thresh = tile_channel_thresh(W, H, KM);
+    let count = |d: f64, integrated: bool| {
+        let tr = tile_rivers(&place, &refined, &field, &flow, SEA, d, thresh, integrated);
+        (tr.channels.chan.iter().filter(|&&v| v != 0).count(), tr.flow)
+    };
+    for d in [0.8, 1.0, 1.55] {
+        let (n, tflow) = count(d, true);
+        // Independent expectation, from the tile's own discharge and the un-eased threshold.
+        let want = tflow.iter().filter(|&&q| q as f64 > thresh / d).count();
+        assert_eq!(n, want, "integrated tile channels at density {d} are not the cells above thresh/density");
+    }
+    let (n08, _) = count(0.8, true);
+    let (n10, _) = count(1.0, true);
+    let (n155, _) = count(1.55, true);
+    assert!(n155 > n10 && n10 > n08, "integrated channel count must rise with density ({n08}, {n10}, {n155})");
+    // Positive controls: this ramp is steep enough for the reference ease to matter.
+    assert!(count(0.8, false).0 > count(1.0, false).0, "the reference ease must still make 0.8 out-channel 1.0 on this ramp");
+    assert!(count(1.55, false).0 > n155, "the reference ease must add channels at 1.55 on this ramp");
 }
 
 /// **Property 6**, and `MISTAKES.md`'s "add a capability" rule applied

@@ -51,7 +51,6 @@ GUI, then engine, then the LLM interface).
 - **Ruling IM** (owner, 2026-11-29): river legs' current from discharge and slope (upstream always costs on a flowing river), distances along the drawn river; measure first, hidden switch. After IL. `jp_river_condition`, `jp_river_candidates`.
 - Ruling II remainder (STATUS "Ruling II"; `hypsometry_ii`): lake area is 0.76-0.82 of the switch-off world's at 800-2 400 km (Ruling IH alone: 0.58-0.64); seed 83744 keeps its 20 % loss (its pooled basins are few in every arm, cause not measured), and the belt skirt's 95th-percentile slope did not fall (median did). At 2048 x 1311 (912345, 800 km) Lake Impvalcastra comes back and its dried bed's hard-edged rings are gone; small orange patches stay on its north shore. Whether more is wanted is the owner's call. `docs/evidence/lowland-lakes-ii-2026-11-29/`.
 - Ruling EV: basin capture affects 0.05-0.09 % of land (two candidate designs, `DELTA_GEOMETRY_RESEARCH.md` §14.8); small knots where rivers meet.
-- `tile::tile_rivers` still uses the reference ease. `cartalith-hydrology`.
 - River realism RR milestones not yet built (verify against `STATUS.md`). `RIVER_REALISM_SCOPE.md`.
 - Lake balance: the owner's 51203 window not re-measured; removed share 93/65/65 % vs harness 74-90 % unexplained; never looked at windowed. `apply_lake_balance`.
 - Multi-ridge orogenic belts (v2.36 multi-sheet belt, v2.35 junction fix): scheduled (Ruling AP), not built; scope into batches first. `RC_ENGINE_CHANGES.md` §6b.1-2; `cartalith-terrain` (no multi-sheet field exists). Fit-scale mountain breadth waits on it.
@@ -129,7 +128,6 @@ GUI, then engine, then the LLM interface).
 
 ### Discipline, tests and documents
 - Ruling BK: annotate existing code for a human auditor (large; batch log in the archive). `find_gaps.py`.
-- Defects left from the annotation pass (`STATUS.md` "Rust annotation pass"): the `GF11_*` constants duplicate `GF11_RULE`'s numbers with no agreement test; `lod_d4`'s `the_glacier_field_stays_inside_its_budget` asserts a constant against its own arithmetic; the three `landmark_dict_tests` are `#[ignore]`d; `export_session` has a module-wide `allow(dead_code)`.
 - (held: no HTML work, owner 2026-11-29) Reference: v2.71's function index and drift file (the file is in `reference/`; neither exists). `RC_ENGINE_CHANGES.md`.
 
 ### Device passes (owner-run)

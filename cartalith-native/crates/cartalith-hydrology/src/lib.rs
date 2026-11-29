@@ -968,7 +968,7 @@ pub fn build_channels_routed_with(
 /// to its D8 receiver (Ruling CF addendum). Must never be `true` from a
 /// JS-parity caller.
 #[allow(clippy::too_many_arguments)]
-fn build_channels_core(
+pub(crate) fn build_channels_core(
     fld: &[f32],
     route: &[f32],
     flow: &[f32],

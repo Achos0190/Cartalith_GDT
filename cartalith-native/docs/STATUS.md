@@ -127,7 +127,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   width from volume, subtle colour, falls from slope and rock (Ruling ES, RR-0 to RR-4, RR-6, RR-8; `channel_disc`);
   deltas readable at x16; short stubs hidden. River towns and the map share one smoothed river curve (RR-T1).
 - **Named features.** Rivers and other unnamed features get names in the world's naming style (`name_unnamed_kinds`).
-- **Open:** basin capture and the confluence knots (`DELTA_GEOMETRY_RESEARCH.md` §14.8), `tile::tile_rivers`' ease,
+- **Open:** basin capture and the confluence knots (`DELTA_GEOMETRY_RESEARCH.md` §14.8),
   RR milestones not built, the lake-balance re-measure (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` ("River combs resolved (Ruling EV)", "Lake water balance (Ruling ET)",
   "River realism (Ruling ES)", "Zoom-dependent river drawing (Ruling EN …)").
@@ -505,6 +505,32 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Annotation-pass defects and `tile_rivers`' ease (2026-11-29)
+
+Each row of `OUTSTANDING_WORK.md`'s two lines, verified at the symbols:
+- **`GF11_*` constants** (`tests/gf0_geology_harness.rs`): already closed by `876ae9c7`
+  (`gf11_constants_agree_with_the_rule_text` reads each number out of `GF11_RULE`); the row was stale. Mutant
+  `GF11_B4_RATIO` 2.0 to 2.1 turns it red.
+- **`lod_d4`'s `the_glacier_field_stays_inside_its_budget`** (`tests/lod_d4_ice_and_snow.rs`): the literal
+  10 739 712 was asserted against `2048 * 1311 * 4`. Now the budget half builds the real field at 2048 x 1311
+  (`build_glacier_potential`) and measures `size_of_val` of what it returns; the `TileFields::bytes` accounting half
+  is kept.
+- **`landmark_dict_tests`** (`cartalith-godot/src/lib.rs`): they were `#[ignore]`d because `VarDictionary`/`GString`
+  panic without a Godot engine. They now run: each reads the key literals out of its builder's `dict!` block and
+  compares them with the contract's key list; the `class` and `limit` tokens are asserted on the plain-Rust `as_str`.
+  No longer covered: that `caps` is a Dictionary of per-kind entries (a value-shape claim). Mutant: renaming
+  `"rejected_cap"` turns one red.
+- **`export_session`**: the module-wide `allow(dead_code)` is gone. Deleted `ExportSnapshot::appearance`,
+  `ExportSessionCore::plan` and the never-read `Parts::map_width_km`; `begin` and `terrain_thread_name` are
+  `#[cfg(test)]` (production uses `begin_with`); `BandFeed::rendered_on` has a named `cfg_attr(not(test), allow)`.
+- **`tile::tile_rivers`' ease**: "the reference ease" is `channel_threshold`'s `(1 + 8*slope_n)^(-|ln density|)`
+  factor, which the world pass drops on the integrated-drainage path (the river-comb fix, 2026-10-05). `tile_rivers`
+  took the reference path unconditionally, so a tile at a density other than 1 would bring the comb back. It now
+  takes `integrated: bool` (the world's existing `integrate_drainage` §7p switch, so no new switch) and calls
+  `build_channels_core` with it; `false` is the reference path, bit for bit. It has no non-test caller
+  (`ZOOM_REFINEMENT_SCOPE.md` EF-1), so whoever wires it passes `WorldState::integrated_drainage`. Test
+  `tile_rivers_integrated_drops_the_slope_ease_away_from_density_one`; passing `false` always turns it red.
 
 ### Menu reorganisation IA-0 and IA-1 (2026-11-29)
 
@@ -957,8 +983,7 @@ Save format 3: Zstandard rasters, backwards compatible, and the save carries the
 
 Ruling BK's pass over `cartalith-godot`, `cartalith-civ`, `cartalith-io` and `cartalith-engine` (2026-10-11 onward):
 every function, type and module documented, tests open with `Protects:`, constants name their sources. Its known
-defects (`GF11_*` constants with no agreement test, `lod_d4`'s constant asserted against itself, three `#[ignore]`d
-`landmark_dict_tests`, `export_session`'s module-wide `allow(dead_code)`) are in `OUTSTANDING_WORK.md`; annotating
+four known defects were closed 2026-11-29 (see "Annotation-pass defects and `tile_rivers`' ease" above); annotating
 the rest of the code is its own row.
 
 ## Milestone index (from the frozen ledger)

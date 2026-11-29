@@ -30150,131 +30150,81 @@ impl WorldGen {
     }
 }
 
-/// Key-by-key checks of the three `landmark_*` `Dictionary` shapes against
-/// the GDScript contract — present so a rename on either side is caught in
-/// source rather than only by the UI silently reading `null`.
+/// Key-by-key checks of the three `landmark_*` `Dictionary` shapes against the GDScript contract --
+/// present so a rename on either side is caught in source rather than only by the UI silently
+/// reading `null`.
 ///
-/// **`#[ignore]`d, not deleted.** Every test here constructs a real
-/// `VarDictionary`/`GString` (via `dict!`, straight `VarDictionary::new()`,
-/// or `GString::from`), and every one of those calls panics under plain
-/// `cargo test` with `"Godot engine not available; make sure you are not
-/// calling it from unit/doc tests"` (`godot-ffi-0.5.5`) — confirmed by
-/// actually running this suite, not assumed. That is also, empirically, why
-/// no other test anywhere in this crate builds a `VarDictionary`: every
-/// existing `#[cfg(test)]` module in `lib.rs` and every bridge module
-/// (`civ_roster_bridge.rs`, `params.rs`, …) tests plain Rust structs and
-/// pure functions instead, for exactly this reason, stated in their own
-/// module docs as "free of any `godot` dependency so it can be unit-tested".
-/// These three break that pattern on purpose, to assert the dict *shape*
-/// this task's own Verify section asks for; `#[ignore]` is what keeps them
-/// from failing `cargo test -p cartalith-godot --lib` while still compiling
-/// (so a real field-name typo is still a compile error) and remaining
-/// runnable by hand (`cargo test -p cartalith-godot --lib -- --ignored`)
-/// inside anything that does initialize the engine — a future `itest`-style
-/// harness, should this crate grow one.
+/// **Why these read the source rather than build a dictionary.** Constructing a `VarDictionary` or
+/// `GString` panics under plain `cargo test` (`"Godot engine not available; make sure you are not
+/// calling it from unit/doc tests"`, `godot-ffi-0.5.5`; confirmed by running the earlier
+/// `#[ignore]`d versions of these tests), which is also why no other test in this crate builds one.
+/// Three tests sat `#[ignore]`d for that reason and never ran. They now read the key literals out of
+/// each builder's own `dict! { "key" => .. }` text (`include_str!` of this file, cut at the builder's
+/// closing brace) and compare that set with the contract's key list written here, so they run on
+/// every `cargo test`. What they cannot see is a value's type or content; the two value claims the
+/// old tests made (`class` and `limit` are the lower-case tokens) are asserted on the plain-Rust
+/// `as_str` methods the builders call.
 #[cfg(test)]
 mod landmark_dict_tests {
-    use super::*;
-    use cartalith_civ::landmark::{Landmark, LandmarkClass, LandmarkFunnel, LandmarkLimit, LandmarkSettings};
-    use std::collections::BTreeMap;
+    use cartalith_civ::landmark::{LandmarkClass, LandmarkLimit};
 
-    /// Protects: `landmark_dict` carries every key the GDScript `landmarks()` contract names (with
-    /// the right `id` and `class` values) and omits the internal `seed`. `#[ignore]`d: it needs a
-    /// live Godot engine.
-    ///
-    /// The GDScript contract's `landmarks()` row, key-by-key — a rename on
-    /// either side fails this rather than the UI silently reading `null`.
+    /// The string keys of `fn {name}`'s `dict! { ... }` block, in source order: every line that
+    /// opens with a quoted literal followed by `=>`. Panics if the builder is not found, so a rename
+    /// of the builder is a failure, not a vacuous pass.
+    fn dict_keys(name: &str) -> Vec<String> {
+        // The checkout may be CRLF (autocrlf); the scan is written for LF.
+        let src = include_str!("lib.rs").replace("\r\n", "\n");
+        let head = format!("\nfn {name}(");
+        let start = src.find(&head).unwrap_or_else(|| panic!("builder `{name}` not found in lib.rs"));
+        let body = &src[start..start + src[start..].find("\n}\n").expect("builder has a closing brace")];
+        let keys: Vec<String> = body
+            .lines()
+            .filter_map(|l| {
+                let rest = l.trim_start().strip_prefix('"')?;
+                let (key, after) = rest.split_once('"')?;
+                after.trim_start().starts_with("=>").then(|| key.to_string())
+            })
+            .collect();
+        assert!(!keys.is_empty(), "read no keys from `{name}`: the scan is silently empty");
+        keys
+    }
+
+    fn assert_keys(name: &str, contract: &[&str]) {
+        let mut got = dict_keys(name);
+        let mut want: Vec<String> = contract.iter().map(|k| k.to_string()).collect();
+        got.sort();
+        want.sort();
+        assert_eq!(got, want, "`{name}`'s keys differ from the GDScript contract");
+    }
+
+    /// Protects: `landmark_dict` carries exactly the keys the GDScript `landmarks()` contract names
+    /// and omits the internal `seed`; `class` is the lower-case token. Mutant: renaming `"kind"` or
+    /// adding `"seed"` to the builder turns it red.
     #[test]
-    #[ignore = "VarDictionary/GString need a live Godot engine; see this module's own doc comment"]
     fn landmark_dict_carries_every_contract_key_and_omits_seed() {
-        let lm = Landmark {
-            id: 7,
-            kind: "waterfall".to_string(),
-            class: LandmarkClass::Regional,
-            x: 12,
-            y: 34,
-            elevation: 0.6,
-            score: 0.8,
-            importance: 0.5,
-            causal: vec!["tectonic uplift".to_string(), "river gradient".to_string()],
-            seed: 99,
-        };
-        let d = landmark_dict(&lm);
-        for key in ["id", "kind", "class", "x", "y", "elevation", "score", "importance", "causal"] {
-            assert!(d.contains_key(key), "missing key {key}");
-        }
-        assert_eq!(d.get("id").and_then(|v| v.try_to::<i64>().ok()), Some(7));
-        assert_eq!(
-            d.get("class").and_then(|v| v.try_to::<GString>().ok()),
-            Some(GString::from("regional"))
-        );
-        // The contract's own `landmarks()` row has no `seed` key.
-        assert!(!d.contains_key("seed"));
+        assert_keys("landmark_dict", &["id", "kind", "class", "x", "y", "elevation", "score", "importance", "causal"]);
+        assert_eq!(LandmarkClass::Regional.as_str(), "regional");
     }
 
-    /// Protects: `landmark_funnel_dict` carries every key of the `landmark_funnels()` contract, and
-    /// its `limit` is the lower-case token (`candidates`). `#[ignore]`d: it needs a live Godot
-    /// engine.
-    ///
-    /// The GDScript contract's `landmark_funnels()` (and `landmark_run()`'s
-    /// `funnels`) row, key-by-key.
+    /// Protects: `landmark_funnel_dict` carries exactly the keys of the `landmark_funnels()`
+    /// contract, and `limit` is the lower-case token. Mutant: dropping `"rejected_cap"` turns it red.
     #[test]
-    #[ignore = "VarDictionary/GString need a live Godot engine; see this module's own doc comment"]
     fn landmark_funnel_dict_carries_every_contract_key() {
-        let f = LandmarkFunnel {
-            kind: "waterfall".to_string(),
-            candidates: 1284,
-            rejected_constraint: 902,
-            rejected_score: 247,
-            rejected_spacing: 124,
-            rejected_cap: 7,
-            cap: 40,
-            placed: 11,
-            limit: LandmarkLimit::Candidates,
-        };
-        let d = landmark_funnel_dict(&f);
-        for key in [
-            "kind", "candidates", "rejected_constraint", "rejected_score", "rejected_spacing",
-            "rejected_cap", "cap",
-            "placed", "limit",
-        ] {
-            assert!(d.contains_key(key), "missing key {key}");
-        }
-        assert_eq!(
-            d.get("limit").and_then(|v| v.try_to::<GString>().ok()),
-            Some(GString::from("candidates"))
+        assert_keys(
+            "landmark_funnel_dict",
+            &["kind", "candidates", "rejected_constraint", "rejected_score", "rejected_spacing", "rejected_cap", "cap", "placed", "limit"],
         );
+        assert_eq!(LandmarkLimit::Candidates.as_str(), "candidates");
     }
 
-    /// Protects: `landmark_settings_dict` carries every key of the `landmark_settings()` contract
-    /// and its `caps` is a Dictionary holding the per-kind entries. `#[ignore]`d: it needs a live
-    /// Godot engine.
-    ///
-    /// The GDScript contract's `landmark_settings()` row, key-by-key.
+    /// Protects: `landmark_settings_dict` carries exactly the keys of the `landmark_settings()`
+    /// contract. (That `caps` is a Dictionary of per-kind entries is a value-shape claim this scan
+    /// cannot see.) Mutant: renaming `"crowding"` turns it red.
     #[test]
-    #[ignore = "VarDictionary/GString need a live Godot engine; see this module's own doc comment"]
     fn landmark_settings_dict_carries_every_contract_key() {
-        let mut caps = BTreeMap::new();
-        caps.insert("waterfall".to_string(), 40u32);
-        let mut armed = BTreeMap::new();
-        armed.insert("waterfall".to_string(), true);
-        let s = LandmarkSettings {
-            caps,
-            armed,
-            crowding: 1.0,
-            class_radius_km: [220.0, 34.0, 6.0, 18.0],
-            cross_type_competition: false,
-        };
-        let d = landmark_settings_dict(&s);
-        for key in ["caps", "armed", "crowding", "class_radius_km", "cross_type_competition"] {
-            assert!(d.contains_key(key), "missing key {key}");
-        }
-        let caps_dict =
-            d.get("caps").and_then(|v| v.try_to::<VarDictionary>().ok()).expect("caps is a Dictionary");
-        assert!(caps_dict.contains_key("waterfall"));
+        assert_keys("landmark_settings_dict", &["caps", "armed", "crowding", "class_radius_km", "cross_type_competition"]);
     }
 }
-
 
 /// The global Undo/Redo cursor's invariants (`UNWIRED_FUNCTIONS.md`'s
 /// "Global `Redo`" row).
