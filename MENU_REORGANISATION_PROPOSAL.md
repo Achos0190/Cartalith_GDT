@@ -1,5 +1,7 @@
 # Menu reorganisation proposal: global function and selection (Ruling IA)
 
+> **Scope (owner, 2026-11-29):** only how tools, menus and context menus are grouped and where each function lives. The mockup in `design/menu-reorg-2026-11-29/` illustrates the grouping; its graphics, styling and layout are **not** to be integrated. The shell keeps its existing look.
+
 **What this is.** Queue item 5a of `OUTSTANDING_WORK.md`, Ruling IA (owner, 2026-11-28): *"move and order how the tools
 and context menu's work based on global function and selected menu item"*, designed from the verified function index
 `MENU_FUNCTION_AUDIT.md` (Opus pass, `df6e1e79`). It is a **proposal with a mockup and owner questions; nothing in it is
