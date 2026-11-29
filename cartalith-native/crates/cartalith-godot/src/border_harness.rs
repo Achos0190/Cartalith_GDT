@@ -43,6 +43,11 @@ fn generate(seed: i32, gw: usize, strength: f64) -> (cartalith_engine::WorldStat
     let mut p = crate::with_call_args(crate::params::defaults(), seed, WIDTH_KM, gw, gh);
     p.civ.border_friction = strength;
     p.use_gpu = false;
+    // Ruling IH's height remap (`hypsometry_earth`, 2026-11-29) stays OFF here: on the remapped seed-483920 world
+    // `provinces_follow_terrain_through_reprovince_and_polity_move` finds `civ_reprovince` NOT keeping the grown
+    // provinces on an unchanged grid, a civilisation-layer finding for that lane; the Ruling GO bars here were measured
+    // on the linear land heights.
+    p.hypsometry_earth = false;
     let ws = cartalith_engine::generate_terrain(&p);
     let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
     let t0 = std::time::Instant::now();

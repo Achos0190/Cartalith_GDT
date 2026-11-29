@@ -900,6 +900,11 @@ fn app_params(seed: i32, km: f64, gw: usize, gh: usize) -> WorldParams {
     // pass or its late belt breach (a fill until the 2026-10-19 follow-up). A GF re-measurement on the ranged world is
     // its own row, not a side effect of the ruling.
     p.tect.orogen_relief = false;
+    // Ruling IH's height remap (`hypsometry_earth`, 2026-11-29) stays OFF for the same reason: every GF bar was
+    // measured on the linear land heights, and the replay's [`tail`] does not replay the remap's end-of-run coast
+    // guard (`generate_terrain_inner`), so with it on the replay diverges from `generate_terrain` on the cells the
+    // guard lifts. A GF re-measurement on the remapped world is its own row.
+    p.hypsometry_earth = false;
     p
 }
 

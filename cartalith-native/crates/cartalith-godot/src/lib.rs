@@ -2452,6 +2452,11 @@ mod civ_pipeline_tests {
             p.gh = 192;
             p.tect.seed = 12345;
             p.use_gpu = false;
+            // Ruling IH's height remap (`hypsometry_earth`, 2026-11-29) stays OFF on this fixture: on the remapped
+            // world `port_candidates_move_onto_the_shore` pairs towns by index across its two arms and reads a town
+            // 9.22 cells from its partner (a placement cascade, past the 1-cell nudge), so its pairing premise needs
+            // re-reading on the new terrain first. Reported to the civilisation lane, not settled here.
+            p.hypsometry_earth = false;
             (cartalith_engine::generate_terrain(&p), p)
         })
     }
