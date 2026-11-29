@@ -2452,11 +2452,6 @@ mod civ_pipeline_tests {
             p.gh = 192;
             p.tect.seed = 12345;
             p.use_gpu = false;
-            // Ruling IH's height remap (`hypsometry_earth`, 2026-11-29) stays OFF on this fixture: on the remapped
-            // world `port_candidates_move_onto_the_shore` pairs towns by index across its two arms and reads a town
-            // 9.22 cells from its partner (a placement cascade, past the 1-cell nudge), so its pairing premise needs
-            // re-reading on the new terrain first. Reported to the civilisation lane, not settled here.
-            p.hypsometry_earth = false;
             (cartalith_engine::generate_terrain(&p), p)
         })
     }
@@ -3013,8 +3008,17 @@ mod civ_pipeline_tests {
     /// `SHORE_NUDGE_KM` of where it stood with the switch off, every harbour
     /// has sea in its box, and there are more harbours than with it off. With
     /// it off the towns stand where Ruling FF left them. MUTATION: the
-    /// placement call passing `false`, or the nudge ignoring the reach, fails
-    /// a bar.
+    /// placement call passing `false` fails the harbour-count bar. A wider
+    /// reach (`shore_reach` floored at 12 cells, 2026-11-29) does not fail
+    /// here: every town this fixture nudges finds sea one cell away, so the
+    /// reach itself is held by `civ_settle_on_shore`'s own unit test.
+    ///
+    /// Only the placed towns are paired, by index: villages and Ruling GL's
+    /// junction hamlets (both in `village_tids`) are founded later from the
+    /// road network, which follows the towns, so a nudged town may move one
+    /// of them by more than the nudge. On Ruling IH's remapped fixture a
+    /// junction hamlet did (9.22 cells, its capital nudged one cell); the
+    /// placed towns all stayed within the reach.
     #[test]
     fn port_candidates_move_onto_the_shore() {
         let (ws, base) = world();
@@ -3022,10 +3026,13 @@ mod civ_pipeline_tests {
         let mut off_p = base.clone();
         off_p.civ.port_shore = false;
         let (on, off) = (civ(base, &[]), civ(&off_p, &[]));
-        assert_eq!(on.settlements.len(), off.settlements.len(), "the nudge adds and drops no town");
+        let placed = |c: &CivData| c.settlements.iter().filter(|s| !c.village_tids.contains(&s.tid)).cloned().collect::<Vec<_>>();
+        let (on_t, off_t) = (placed(&on), placed(&off));
+        assert!(on_t.len() > 1 && on_t.len() < on.settlements.len(), "premise: placed towns, and a founded hamlet or village to leave out ({} of {})", on_t.len(), on.settlements.len());
+        assert_eq!(on_t.len(), off_t.len(), "the nudge adds and drops no town");
         let cell_km = base.map_width_km / base.gw as f64;
         let mut moved = 0usize;
-        for (a, b) in on.settlements.iter().zip(&off.settlements) {
+        for (a, b) in on_t.iter().zip(&off_t) {
             let d = ((a.placement.x as f64 - b.placement.x as f64).powi(2) + (a.placement.y as f64 - b.placement.y as f64).powi(2)).sqrt();
             if d > 0.0 {
                 moved += 1;

@@ -95,8 +95,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `peak_auto`; Rulings GL F29, GQ, IC item 8), with Earth-summit peaks and volcanic and high-ceiling cones capped near
   1.3x the range peak (`peak_earth`, Ruling IE). Land heights follow Earth's hypsometric curve by a monotone remap that
   keeps coastlines, crests and height order and protects high plateaus in orogen belts (`hypsometry_earth`, Ruling IH,
-  `HEIGHT_DISTRIBUTION_SCOPE.md`); plateaus get no special climate handling. The follow-ups (two civ tests run with the
-  switch forced off, lowland lake placement, the belt-edge skirt) are open in `OUTSTANDING_WORK.md` (Ruling II).
+  `HEIGHT_DISTRIBUTION_SCOPE.md`); plateaus get no special climate handling. The follow-ups (lowland lake placement,
+  the belt-edge skirt) are open in `OUTSTANDING_WORK.md` (Ruling II).
 - **Geology.** A lithology model gives every cell a rock type (`geology_model`), viewable as a map layer. The rock-aware
   processes of `GEOLOGY_FIRST_SCOPE.md` (rock-aware stream power, threshold hillslope, karst, rock-dependent carving) are
   built but **off in the app** (`geology_processes`, `relief_model`, `geology_karst`, `geology_carve`; GF-9 waits,
@@ -494,7 +494,11 @@ name until the next labelling pass) are in `OUTSTANDING_WORK.md`.
 
 Land heights toward Earth's hypsometric curve behind the hidden `hypsometry_earth` (H1 monotone remap, plateaus in
 orogen belts protected, one rule at every width, new worlds only; `HEIGHT_DISTRIBUTION_SCOPE.md` HD-0, HD-1, HD-2,
-HD-4). The two civilisation tests that pass only with it forced off, and Ruling II's follow-ups, are open.
+HD-4). Ruling II's follow-ups are open. The two civilisation tests that had run with it forced off now run on the
+remapped world. `port_candidates_move_onto_the_shore` pairs only the placed towns: a junction hamlet founded later
+from the roads moved 9.22 cells after its capital was nudged one cell, which is expected. `carry_provinces` had a real
+bug: a seat standing on another faction's land claimed the province under it, so on seed 483920 an unedited grid
+re-cut 206 cells. Such a seat now claims nothing (`carry_ignores_a_seat_on_another_factions_land`).
 
 ### Ruling IE (2026-11-29)
 

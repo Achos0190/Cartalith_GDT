@@ -372,6 +372,11 @@ pub fn provinces_terrain(
 /// in `old` when that province is still seated (the old id at a new seat's own
 /// cell names it; an old id two seats claim is dropped) and still belongs to
 /// the cell's faction; any other owned cell takes the Voronoi path's province.
+/// A seat standing on another faction's land names nothing, as it seeds
+/// nothing in [`provinces_terrain`]: its cell holds that other faction's
+/// province, and claiming it would drop that province (two seats) and re-cut
+/// it by nearest seat on a grid nobody edited (Ruling IH's seed-483920 world,
+/// 206 cells, found 2026-11-29).
 /// The friction rasters are not resident after a generate, so this keeps the
 /// grown and snapped shape rather than regrowing it.
 ///
@@ -389,7 +394,7 @@ pub fn carry_provinces(old: &[i32], settlements: &[NamedSettlement], territory: 
     for p in &list {
         let s = &settlements[p.capital_settlement_index].placement;
         let o = old[s.y * gw + s.x];
-        if o > 0 {
+        if o > 0 && territory[s.y * gw + s.x] == p.faction {
             map.entry(o).and_modify(|v| *v = None).or_insert(Some(p.id));
         }
     }
@@ -1366,6 +1371,33 @@ mod tests {
         let (p, l4) = carry_provinces(&grown, &s, &territory, 1024, RH);
         let new = l4.iter().find(|q| q.capital_settlement_index == s.len() - 1).unwrap().id;
         assert_eq!(at(&p, 300), new, "the new seat holds its own cell");
+    }
+
+    /// Protects `carry_provinces` on a grid nobody edited when a seat stands
+    /// on another faction's land: the carry is the identity. Faction 1's seats
+    /// at x 100 and 900 meet on the river at x 525 (the grown seam; Voronoi
+    /// would put it at 500); faction 2 owns x >= 980 and also has a city at
+    /// x 300, inside faction 1's western province. Before the territory check
+    /// that stray seat claimed the western province too, the province was
+    /// dropped as claimed twice, and its cells were re-cut by nearest seat, so
+    /// x 501..525 went east (Ruling IH's seed-483920 world: 206 cells).
+    /// MUTATION: dropping `territory[..] == p.faction` from the claim fails
+    /// `moved == 0`.
+    #[test]
+    fn carry_ignores_a_seat_on_another_factions_land() {
+        let w = river_world(530);
+        let t = w.t();
+        let cost = crate::build_travel_cost(&w.field, 1024, RH, 0.3);
+        let territory: Vec<i32> = (0..1024 * RH).map(|i| if i % 1024 >= 980 { 2 } else { 1 }).collect();
+        let s = [capital(100, 20, 1, 15000), city(900, 20, 1, 15000), capital(1000, 20, 2, 15000), city(300, 20, 2, 15000)];
+        let (grown, list) = provinces_terrain(&s, &territory, &cost, &t, 1.0);
+        let stray = list.iter().find(|q| s[q.capital_settlement_index].placement.x == 300).expect("premise: the stray city is a seat");
+        assert_eq!(stray.faction, 2, "premise: the stray seat is faction 2's");
+        let west = list.iter().find(|q| s[q.capital_settlement_index].placement.x == 100).unwrap().id;
+        assert_eq!((at(&grown, 300), at(&grown, 525)), (west, west), "premise: the stray seat stands in the western province, grown to the river");
+        let (same, _) = carry_provinces(&grown, &s, &territory, 1024, RH);
+        let moved = (0..same.len()).filter(|&i| same[i] != grown[i]).count();
+        assert_eq!(moved, 0, "an unchanged grid keeps the grown provinces");
     }
 
     /// Protects `province_polylines`: only seams between provinces of one
