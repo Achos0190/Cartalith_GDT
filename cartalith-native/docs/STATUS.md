@@ -324,6 +324,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   and Send; live runs against LM Studio through the real panel (2026-11-17).
 - **Open:** live runs on tablet and phone, the hosted wire, AC-6, the request builder's own private-note check
   (`OUTSTANDING_WORK.md`, `LLM_ASSISTANT_SCOPE.md`). The small Cartalith model waits until the rest is done (Ruling ID).
+- **Live checks expect `qwen3.8-27b`** (owner, 2026-11-29: `qwen3-14b` was removed from LM Studio; local models are now `qwen3.8-27b` with its vision `mmproj` and `qwen3.5-0.8b`). Moved: `tests/ac2_live.rs` (default `AC2_LIVE_MODEL`, the `#[ignore]` reason, the `lms load` line), the `_popout_windows` probe's `_lms_up` check, and the defaults or usage lines of `_pc6ask`, `_llmedit_live`, `_asstfix`, `_llmprofiles_live`, `_llmplace_live`, `_llmknow_cli`, `_llmknow_eval_cli` and `tools/rk8_live.sh`. Left as recorded: the `models_lmstudio_*_live_2026-10-26.json` wire fixtures and `models_wires.rs`, dated-run comments, Ollama `qwen3:14b` usage lines, mock-only model-name strings in `_llmprofiles`, `_llmmodels`, `_pc6ask` (non-live part) and `ac2_actions.rs`.
 - History: `archive/STATUS_2026-11-29.md` (LLM-0 to LLM-11 entries; "Live assistant runs …").
 
 ### Editing tools, colour paint, labels, icons and pins
@@ -838,7 +839,7 @@ tablet run red. Not yet seen on the Pad.
 The eight probes that read the welcome card were run on the tablet form, with the desktop as control, under a scratch
 `APPDATA` (windowed except where noted). `_pc7nav` (89 checks desktop, 6 tablet), `_pickerbtn` (84 and 84) and `_winconform` pass on both; the card
 structure `_pickerbtn` and `_winconform` read is still built under the grid, only hidden. `_popout_windows` passes on the tablet
-(21 checks); its desktop run fails one check that is not the grid: LM Studio is not serving qwen3-14b on 127.0.0.1:1234 (its
+(21 checks); its desktop run fails one check that is not the grid: LM Studio is not serving the model the probe then expected, qwen3-14b, on 127.0.0.1:1234 (it now expects qwen3.8-27b; its
 own first-line requirement, 423 other checks pass). Four were updated to the grid's equivalents, each keeping what it
 tests: `_openfailgate_probe` gained `--tablet` (1600 x 1000 with `--force-touch`, asserts `DccTheme.is_tablet()` and that
 `_wgrid` is the screen), reads the world cards from `_wgrid_cards` and the refusal from `_wgrid_note`, and skips "status hint

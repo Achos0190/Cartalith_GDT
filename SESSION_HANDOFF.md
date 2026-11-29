@@ -292,7 +292,7 @@ Never run two windowed instances, or two installs on the phone, at once.
 **LM Studio (the local model server):** LM Studio 0.4.26, CLI `C:\Users\Vincent\.lmstudio\bin\lms.exe`, ROCm runtime
 only. The server listens on the LAN `0.0.0.0:1234` and is **left running by the owner's wish: never start or stop it,
 and never stop Ollama either** (stopping Ollama by process name leaves `llama-server` runners holding VRAM). Models:
-`qwen3.8-27b` UD-Q3_K_XL and `qwen3-14b`, hard-linked from Ollama's blobs. Best settings found: GPU offload max,
+`qwen3.8-27b` UD-Q3_K_XL (with its vision `mmproj`) and `qwen3.5-0.8b`, hard-linked from Ollama's blobs; `qwen3-14b` was removed 2026-11-29 and every live check now expects `qwen3.8-27b`. Best settings found: GPU offload max,
 context 8192, parallel 1, flash attention on, MTP on, thinking off via `reasoning_effort` = `none`.
 
 **APK recipe:** build the `android-dev` `.so` fresh (`cargo ndk`), export with `--export-debug` (debug keystore signing),

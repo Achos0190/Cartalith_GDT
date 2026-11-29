@@ -707,7 +707,7 @@ PSS), so the tests ran on a 512 x 328 world (7.6 s to generate, 0.9 GB PSS).
    allowed.
 3. In the app: MORE, Preferences, Assistant…: Assistant enabled (the consent
    card: shot), Local providers allowed, provider LM Studio, Base URL
-   `http://192.168.1.238:1234/v1`, model `qwen3.8-27b` (or `qwen3-14b`); shots of
+   `http://192.168.1.238:1234/v1`, model `qwen3.8-27b`; shots of
    the GPU box (phone text, no override row) and the consent card.
 4. Story, Notes, Assistant panel: a prose request on a place; time to first
    token and to the end (logcat timestamps from the tap); `bash $T

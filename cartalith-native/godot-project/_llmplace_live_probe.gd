@@ -5,7 +5,7 @@ extends Node
 ## stops anything itself.
 ##
 ##   godot --path . --resolution 1600x1000 res://_llmplace_live_probe.tscn -- \
-##       --arm A --preset lm_studio --base-url http://127.0.0.1:1234/v1 --model qwen3-14b \
+##       --arm A --preset lm_studio --base-url http://127.0.0.1:1234/v1 --model qwen3.8-27b \
 ##       --seeds 71077345,24601 --reps 2 --shots <dir> --out <file.jsonl> --vault <dir>
 ##
 ## **Windowed, never `--headless`**, from a project copy with its own `config/name` and a wiped user

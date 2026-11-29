@@ -40,7 +40,7 @@ extends Node
 ##             seeds, and a world generated with all windows native hashes equal to a docked one.
 ##   opener    a window opened from a native window places itself on the opener's screen (the rule table
 ##             and the live one-screen case; the two-monitor half is owner-run).
-##   assistant the Assistant native, against the REAL LM Studio qwen3-14b (owner 2026-10-26: no mock servers in new
+##   assistant the Assistant native, against the REAL LM Studio qwen3.8-27b (owner 2026-10-26: no mock servers in new
 ##             probes): Send, streaming, a move mid-stream, Stop, Close mid-stream, the off-gate, the busy
 ##             mute, and a Commands card with Apply and one undo IF the model proposes one (else NOT RUN).
 ##   orphan    (d) a child process that opened all six natively and quit its main tree exits.
@@ -1102,7 +1102,7 @@ func _opener() -> void:
 
 func _configure(over: Dictionary = {}) -> void:
 	var s := {"enabled": true, "commands": true, "prose": true, "local_allowed": true, "preset_id": "lm_studio",
-		"base_url": "http://127.0.0.1:1234/v1", "model": "qwen3-14b",
+		"base_url": "http://127.0.0.1:1234/v1", "model": "qwen3.8-27b",
 		"key_source": "env", "env_var": ENV_VAR, "ctx_entity": true, "ctx_params": true}
 	s.merge(over, true)
 	for k in s:
@@ -1169,7 +1169,7 @@ func _all_text(n: Node, out: Array) -> void:
 
 
 ## Owner instruction (2026-10-26): no mock model servers in new probes. This section talks to the REAL LM Studio
-## server (`lms server start --port 1234`, 127.0.0.1 only) with the real `qwen3-14b` loaded (`lms load qwen3-14b
+## server (`lms server start --port 1234`, 127.0.0.1 only) with the real `qwen3.8-27b` loaded (`lms load qwen3.8-27b
 ## --gpu max -c 8192 --parallel 1 -y`), thinking off through the preset's `reasoning_effort: none`. The probe starts
 ## and stops nothing: with no server it records ONE failure saying so rather than passing vacuously. A real model
 ## is not deterministic, so no assertion depends on WHAT it says -- only on what the window does with it (a partial
@@ -1179,14 +1179,14 @@ func _all_text(n: Node, out: Array) -> void:
 func _lms_up() -> bool:
 	var out: Array = []
 	OS.execute("curl", ["-s", "-m", "5", "http://127.0.0.1:1234/v1/models"], out)
-	return String("".join(out)).contains("qwen3-14b")
+	return String("".join(out)).contains("qwen3.8-27b")
 
 
 func _assistant() -> void:
-	print("== 10. the Assistant as a native window (real LM Studio, qwen3-14b) ==")
+	print("== 10. the Assistant as a native window (real LM Studio, qwen3.8-27b) ==")
 	var a: LlmAssistantWindow = _app.assistant_window
 	if not _lms_up():
-		_ok(false, "LM Studio is not serving qwen3-14b on 127.0.0.1:1234 (start it first; this probe never starts it)")
+		_ok(false, "LM Studio is not serving qwen3.8-27b on 127.0.0.1:1234 (start it first; this probe never starts it)")
 		return
 	DccSettings._ensure_loaded()
 	if DccSettings._cfg.has_section("llm"):

@@ -9,7 +9,7 @@ extends Node
 ## setting tool in it, and the world and the Vault it builds are thrown away on exit (the Vault directory is
 ## removed). Single runs; what it prints are observations, not rates.
 ##
-##   godot --headless --path . res://_llmknow_cli.tscn -- --preset lm_studio --model qwen3-14b \
+##   godot --headless --path . res://_llmknow_cli.tscn -- --preset lm_studio --model qwen3.8-27b \
 ##       --question port|faith|custom --mode tools|pre|both [--text "..."] [--seed N] [--grid W] \
 ##       [--base-url URL] [--max-tokens N] [--reasoning none] [--out FILE]
 ##

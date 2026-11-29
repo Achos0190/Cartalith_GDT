@@ -2,7 +2,7 @@
 # RK-8: one model's live knowledge evaluation, then the report over every model run so far.
 #
 #   tools/rk8_live.sh <preset> <model> <label> <out-dir> [more driver arguments...]
-#   e.g. tools/rk8_live.sh lm_studio qwen3-14b qwen3-14b "$PWD/docs/evidence/rag-2026-11-12/runs" --repeats 3
+#   e.g. tools/rk8_live.sh lm_studio qwen3.8-27b qwen3.8-27b "$PWD/docs/evidence/rag-2026-11-12/runs" --repeats 3
 #   <out-dir> must be an ABSOLUTE path (the driver and the report run from different directories).
 #
 # WHAT it does: runs `godot-project/_llmknow_eval_cli.tscn` for the three evaluation worlds, both modes

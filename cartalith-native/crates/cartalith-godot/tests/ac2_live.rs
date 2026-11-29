@@ -5,10 +5,10 @@
 //! `#[ignore]`: it needs LM Studio running on the owner's PC. It is NOT part of `cargo test`.
 //!
 //!   lms server start --port 1234
-//!   lms load qwen3-14b --gpu max -c 8192 --parallel 1 -y            (ROCm only, never Vulkan)
+//!   lms load qwen3.8-27b --gpu max -c 8192 --parallel 1 -y            (ROCm only, never Vulkan)
 //!   AC2_LIVE_OUT=<file> cargo test -p cartalith-godot --test ac2_live -- --ignored --nocapture
 //!
-//! `AC2_LIVE_MODEL` (default `qwen3-14b`) and `AC2_LIVE_ADDR` (default `127.0.0.1:1234`) override. It
+//! `AC2_LIVE_MODEL` (default `qwen3.8-27b`) and `AC2_LIVE_ADDR` (default `127.0.0.1:1234`) override. It
 //! sends ONLY the catalogue tools' conversation (no world is open, so the world lookups answer "not
 //! available"), applies nothing, and writes a transcript (each request's size, the server's own
 //! `prompt_tokens`, each tool call and its answer) to `AC2_LIVE_OUT`.
@@ -211,10 +211,10 @@ fn verdict_text(v: &ActionVerdict) -> String {
 }
 
 #[test]
-#[ignore = "needs LM Studio with qwen3-14b loaded on 127.0.0.1:1234 (ROCm only)"]
+#[ignore = "needs LM Studio with qwen3.8-27b loaded on 127.0.0.1:1234 (ROCm only)"]
 fn live_runs_with_the_real_local_model() {
     let addr = std::env::var("AC2_LIVE_ADDR").unwrap_or_else(|_| "127.0.0.1:1234".into());
-    let model = std::env::var("AC2_LIVE_MODEL").unwrap_or_else(|_| "qwen3-14b".into());
+    let model = std::env::var("AC2_LIVE_MODEL").unwrap_or_else(|_| "qwen3.8-27b".into());
     let cat = params_catalogue();
     let facts = ShellFacts::from_json_text(&fs::read_to_string(repo("crates/cartalith-llm/tests/fixtures/ac1_shell_facts_2026-10-31.json")).unwrap()).unwrap();
     let mut facts = facts;

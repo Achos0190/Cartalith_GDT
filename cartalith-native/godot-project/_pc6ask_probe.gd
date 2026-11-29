@@ -7,7 +7,7 @@ extends Node
 ##   tablet:  godot --path . --resolution 1600x1000 _pc6ask_probe.tscn -- --force-touch --shots <dir>
 ##   phone:   godot --path . --resolution 393x852   _pc6ask_probe.tscn -- --force-touch --phone --shots <dir>
 ##   live:    add --live [--model <id>] to the desktop line: one real request to LM Studio
-##            (127.0.0.1:1234; qwen3-14b unless --model names another, as LM Studio has it loaded)
+##            (127.0.0.1:1234; qwen3.8-27b unless --model names another, as LM Studio has it loaded)
 ##
 ## **Windowed, never `--headless`**, from a project copy with its own `config/name` and a wiped
 ## `app_userdata/<name>` (`MISTAKES.md`). Reads `--force-touch`, `--phone`, `--live`,
@@ -55,9 +55,9 @@ var _mode := "desktop"
 var _shots := ""
 var _phone := false
 var _live := false
-## The LM Studio model the live leg asks (`--model`); qwen3-14b unless told otherwise. The live leg
+## The LM Studio model the live leg asks (`--model`); qwen3.8-27b unless told otherwise. The live leg
 ## uses whatever LM Studio has loaded and never loads, unloads or rebinds anything itself.
-var _model := "qwen3-14b"
+var _model := "qwen3.8-27b"
 var _app: Node
 var _bridge
 var _win

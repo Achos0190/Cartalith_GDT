@@ -587,7 +587,7 @@ Environment evidence for the s.5a local-provider path, kept beside the tested-wi
 
 - **LM Studio 0.4.26** is installed. `winget` hung behind another stuck `winget`, so the signed installer was run directly after its hash was verified.
 - **Runtimes:** llama.cpp **ROCm 2.64.0** is selected; **Vulkan 2.64.0** is also installed.
-- **Models are shared with Ollama through NTFS hard links** under `C:\Users\Vincent\.lmstudio\models`: `qwen3-14b`, and `qwen3.8-27b` in the `UD-Q3_K_XL` quantisation with its `mmproj` file. Hard links, so no extra disk is used.
+- **Models are shared with Ollama through NTFS hard links** under `C:\Users\Vincent\.lmstudio\models`: `qwen3.8-27b` in the `UD-Q3_K_XL` quantisation with its `mmproj` file, and `qwen3.5-0.8b` (`qwen3-14b` was removed 2026-11-29; live checks expect `qwen3.8-27b`). Hard links, so no extra disk is used.
 - **Qwen3.8-27B `UD-Q3_K_XL`, generation speed, single runs:**
 
 | Server and backend | Measured speed | Note |

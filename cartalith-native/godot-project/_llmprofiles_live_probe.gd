@@ -1,10 +1,10 @@
 extends Node
 ## LIVE check of the Local profile against a REAL LM Studio (Ruling DQ; no mock model).
 ##
-##   godot --path . --resolution 1280x800 _llmprofiles_live_probe.tscn -- --model qwen3-14b [--url http://127.0.0.1:1234/v1]
+##   godot --path . --resolution 1280x800 _llmprofiles_live_probe.tscn -- --model qwen3.8-27b [--url http://127.0.0.1:1234/v1]
 ##
 ## NOT part of any suite: needs LM Studio running with the model loaded (`lms server start --port 1234`,
-## `lms load qwen3-14b --gpu max -c 8192 --parallel 1 -y`). With no server it prints SKIP and exits 0.
+## `lms load qwen3.8-27b --gpu max -c 8192 --parallel 1 -y`). With no server it prints SKIP and exits 0.
 ## Synthetic prompt only. It proves, on a real model, what `_llmprofiles_probe.gd` proves from the request
 ## bytes: the Local profile's pinned reply cap and thinking-off setting reach the wire and are honoured --
 ## the reply finishes with visible text, and the completion tokens the SERVER reports stay at or under the

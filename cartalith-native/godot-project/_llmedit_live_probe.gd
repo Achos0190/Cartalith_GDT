@@ -1,5 +1,5 @@
 extends Node
-## **LLM-7 against a REAL local model** (LM Studio, `qwen3-14b`, thinking off): the whole Edit path through
+## **LLM-7 against a REAL local model** (LM Studio, `qwen3.8-27b`, thinking off): the whole Edit path through
 ## the real panel -- region, gate, request, model, validator, card, preview -- and, with `--apply 1`, the
 ## one-click Apply, the field digests and the one-step undo. Not a regression gate (a real model is not
 ## deterministic); a dated, labelled observation. The regression gate with a scripted server is
@@ -7,7 +7,7 @@ extends Node
 ##
 ##   godot --path . --resolution 1600x1000 res://_llmedit_live_probe.tscn -- \
 ##       --prompt "Raise the area I painted into a ridge about 300 m high." --region ridge --runs 1 \
-##       --apply 1 --model qwen3-14b --port 1234 --out <dir> [--shots <dir>]
+##       --apply 1 --model qwen3.8-27b --port 1234 --out <dir> [--shots <dir>]
 ##
 ## `--region ridge` paints a diagonal stroke over inland ground with headroom; `--region coast` paints a
 ## strip along a real coastline found on a 4-cell lattice (land beside sea); `--region box` boxes a land
@@ -20,7 +20,7 @@ var _prompt := "Raise the area I painted into a ridge about 300 m high."
 var _region := "ridge"
 var _runs := 1
 var _apply := false
-var _model := "qwen3-14b"
+var _model := "qwen3.8-27b"
 var _port := 1234
 var _out := ""
 var _shots := ""

@@ -16,7 +16,7 @@ extends Node
 ## THE COMMAND (one per model; the owner swaps the model between commands, this driver never loads,
 ## unloads or switches one):
 ##
-##   godot --headless --path . res://_llmknow_eval_cli.tscn -- --preset lm_studio --model qwen3-14b \
+##   godot --headless --path . res://_llmknow_eval_cli.tscn -- --preset lm_studio --model qwen3.8-27b \
 ##       --out-dir <dir> [--label NAME] [--seeds 9137,24601,71077345] [--modes tools,pre] [--repeats 3] \
 ##       [--grid 256] [--per-category N] [--categories a,b] [--max-tokens 1024] [--base-url URL] [--key-env VAR]
 ##

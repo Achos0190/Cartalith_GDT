@@ -10,7 +10,7 @@ extends Node
 ##
 ## Windowed, never headless, from a project copy with its own `config/name` and a wiped user dir. No
 ## network without `--live`; `--live` makes real requests to the running LM Studio with the model as
-## loaded (qwen3-14b), thinking off. It never loads, unloads, switches models or stops the server. The key
+## loaded (qwen3.8-27b), thinking off. It never loads, unloads, switches models or stops the server. The key
 ## is never printed.
 ##
 ## What it protects: a second dialog opened while an exclusive dialog is showing (the consent card from the
@@ -235,7 +235,7 @@ func _leg(mode: String) -> void:
 	DccSettings.set_llm_value("local_allowed", true)
 	DccSettings.set_llm_value("preset_id", "lm_studio")
 	DccSettings.set_llm_value("base_url", _addr)
-	DccSettings.set_llm_value("model", "qwen3-14b")
+	DccSettings.set_llm_value("model", "qwen3.8-27b")
 	DccSettings.set_llm_value("thinking", "none")
 	_win._refresh()
 	print("tabs: %s" % str(_app.context_tabs()))
