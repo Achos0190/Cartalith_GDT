@@ -2744,3 +2744,8 @@ Owner addition, the same day: *"The plateaus should follow the climate simulatio
 ## Ruling II: Ruling IH's follow-ups (owner, 2026-11-29)
 
 Answers to the height-distribution build's questions (`e9c8ff20`, `4f2bdde2`): **scope lowland lake placement** as its own row (lake area roughly halves at 800-2 400 km once upland basins drop; measure first, then fix, new worlds only); **soften the steep skirt** where a protected belt meets the lowered plain while the plateau bar still holds (measured); **old volcanoes are not protected as crests**, they erode with age; **the mean land height is not fitted** (median and plateaus take precedence).
+
+## Ruling IJ: lowlands keep their old warmth under Earth hypsometry (owner, 2026-11-29)
+
+Asked after the owner's before/after visuals (`C:/cw/owner_visuals_2026-11-29/`): with `hypsometry_earth` (Ruling IH) the lowlands drop from about 2.0-2.4 km to about 0.5-0.6 km and, under the unchanged absolute-metre lapse, warm 10-12 °C (912345 at 800 km: mean 7.8 -> 19.4 °C), turning boreal and shrub plains into savanna with hard, saturated, straight-edged strips. Owner answer: **keep the old warmth** -- re-balance the climate base so lowland temperature and biomes match the world before the remap, while height still cools at the same lapse so high ground stays cold (Ruling IE item 1's bar: mean lowland temperature and lowland frozen share as before, within a stated tolerance). Smooth the hard diagonal biome edges too. Behind a hidden §7p switch, new worlds only; Ruling IH's "plateaus follow the climate simulation" and "no plateau-warmth term" stand.
+

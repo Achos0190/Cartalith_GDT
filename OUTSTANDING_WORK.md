@@ -56,6 +56,7 @@ GUI, then engine, then the LLM interface).
 - Alignment-audit gaps (D29/H, history in `archive/ALIGNMENT_AUDIT.md`): economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
 
 ### Rivers, water and terrain generation
+- **Ruling IJ** (owner, 2026-11-29): lowlands keep their pre-remap warmth under `hypsometry_earth` (now +10-12 °C, boreal/shrub -> savanna strips with straight edges); re-balance the climate base, keep the lapse, smooth the biome edges. In flight. `cartalith_climate::compute_temperature`, `cartalith_civ::classify_biome`.
 - River combs after Ruling EV: the stale-status fix (snapshot `WorldGen::stages` in `restore_new_world_rules`, restore in `revert_new_world_rules`) and the comb follow-ups. `DELTA_GEOMETRY_RESEARCH.md` §14.6; `comb_host`.
 - Ruling EV: basin capture affects 0.05-0.09 % of land (two candidate designs, `DELTA_GEOMETRY_RESEARCH.md` §14.8); small knots where rivers meet.
 - `tile::tile_rivers` still uses the reference ease. `cartalith-hydrology`.
