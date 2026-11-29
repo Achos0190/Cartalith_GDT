@@ -139,7 +139,7 @@ GUI, then engine, then the LLM interface).
 - Search field lag of 10-40 s on the 6T (not reproduced on desktop): time a keystroke on the device.
 
 ### Discipline, tests and documents
-- **(running, Sonnet: audit) Ruling IG:** documentation keeps only what describes the current Godot app: read-only per-file audit (keep / archive / rewrite), then move to `archive/` and rewrite STATUS and the rulings lean between batches.
+- **Ruling IG:** apply `DOCS_RESTRUCTURE_PLAN_2026-11-29.md` (audit done, `95a54eb0`; owner answers recorded): move 115 files to `archive/`, lean rewrites of STATUS, the rulings, DECISIONS, MISTAKES and CLAUDE.md. Between batches, when no lane edits STATUS or OUTSTANDING.
 - Ruling BK: annotate existing code for a human auditor (large; batch log in the archive). `find_gaps.py`.
 - Defects left from the annotation pass (`STATUS.md` "Rust annotation pass"): the `GF11_*` constants duplicate `GF11_RULE`'s numbers with no agreement test; `lod_d4`'s `the_glacier_field_stays_inside_its_budget` asserts a constant against its own arithmetic; the three `landmark_dict_tests` are `#[ignore]`d; `export_session` has a module-wide `allow(dead_code)`.
 - (held: no HTML work, owner 2026-11-29) Reference: v2.71's function index and drift file (the file is in `reference/`; neither exists). `RC_ENGINE_CHANGES.md`.
