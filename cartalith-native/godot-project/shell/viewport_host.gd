@@ -168,13 +168,25 @@ var _scale_label: Label
 var _scale_rule: Control
 ## True while there is a km figure worth drawing the rule for (a world, a grid, a laid-out viewport): what
 ## `_update_scale_bar()` used to write straight into `_scale_rule.visible`. A separate flag because on the phone
-## `_apply_safe_insets()` may also hide the vertical rule for want of room, and must be able to bring it back when
+## `_apply_safe_insets()` may also hide the phone's bar for want of room, and must be able to bring it back when
 ## the room returns without asking `_update_scale_bar()` again. Starts false on the phone (nothing measured yet) and
 ## true elsewhere (the desktop rule has always stood from the build).
 var _scale_valid := true
-## Whether the phone's vertical form is laid out right now (it fits the band between the corner chrome and the
-## bottom reserve). Read by the probe; written only by `_apply_safe_insets()`.
-var _scale_vertical := false
+## Whether the phone's scale unit (label and segmented bar as one pill, at the TOP of the map band on the edge
+## opposite the side drawer) is laid out right now: it fits between the corner chrome and the bottom reserve.
+## Read by the probe; written only by `_apply_safe_insets()`. Replaced the 2026-11-17 vertical rule, whose label
+## floated detached mid-map (owner, 2026-11-29: "rethink how the scale bar is laid out").
+var _scale_top := false
+## The phone unit's drawn bar length in px: `w_scale_bar` shrunk to the round number (1/2/5 x 10^n of the displayed
+## unit) at or under what `w_scale_bar` px spans, so the label names a round distance. Every other form keeps
+## `w_scale_bar` itself (the canvas's fixed-width bar). 0 until the first `_update_scale_bar()`.
+var _scale_bar_px := 0.0
+## The phone's two label texts: the round bar length (drawn with the bar) and the per-cell figure, which is all
+## the label may say when the bar is not drawn (no room: a bare "20 km" over no bar would be a false scale).
+var _scale_bar_text := ""
+var _scale_cell_text := ""
+## Which edge the phone unit is on this pass, set by `_apply_safe_insets()` and read by the draw.
+var _scale_on_right := false
 ## Zoom readout chrome label, top-right; made by `_chrome()` in `_ready`, text set by
 ## `_update_zoom_readout`, positioned by `_apply_safe_insets`.
 var _readout_label: Label
@@ -1125,8 +1137,9 @@ func _build_chrome() -> void:
 	## `false` on the scale bar: §5.4 gives it the ink and no pill.
 	_scale_label = _chrome(Control.PRESET_BOTTOM_LEFT, HORIZONTAL_ALIGNMENT_LEFT, false)
 	if DccTheme.is_phone():
-		## The phone's label sits mid-map beside the vertical rule rather than in a corner, over any terrain colour,
-		## and measured faint there (2026-11-17 frames): it takes the same scrim and ink as its HUD siblings.
+		## The phone's label floats over the map (at the top edge, as the head of the scale unit, or in a bottom corner
+		## when there is no room), over any terrain colour, and measured faint there (2026-11-17 frames): it takes the
+		## same scrim and ink as its HUD siblings. `_apply_safe_insets()` sizes and squares it for the unit.
 		_scale_label.add_theme_stylebox_override("normal", _hud_scrim_box())
 		_scale_label.add_theme_color_override("font_color", DccTheme.c("text_dim"))
 	## §5.4's rule, the half of the scale bar this port never drew. See
@@ -2422,6 +2435,7 @@ func safe_insets() -> Dictionary:
 func set_safe_insets(insets: Dictionary) -> void:
 	_safe_insets = insets
 	_apply_touch_scale(float(insets.get("scale", 1.0)))
+	_update_scale_bar()   ## The phone's bar length and label follow the device scale (and re-lay out, as below).
 	_apply_safe_insets()
 	if _view3d != null:
 		_view3d.set_frame(_safe_insets, _touch_scale)
@@ -2553,57 +2567,95 @@ func _apply_safe_insets() -> void:
 	## row"). Only on touch: the desktop has no row, so its corners never move.
 	_apply_hand()
 	var left_hand := _touch and _applied_hand == "left"
-	if _touch:
-		_set_anchor_side(_scale_rule, left_hand)
-		_set_anchor_side(_scale_label, left_hand)
-		_set_anchor_side(_coords_label, not left_hand)
+	var phone := DccTheme.is_phone()
+	## Which edge the scale bar takes. The phone's is the one OPPOSITE the side drawer's (owner, 2026-11-29: "put it on
+	## the opposite side of the side menu on phone"), from `DccSettings.drawer_side()`, the same call that places the
+	## drawer's grip, so it follows the handedness setting and a rotation. Every other form keeps the hand's edge.
+	var scale_right := left_hand
+	if phone:
+		var vp_px := get_viewport_rect().size
+		scale_right = DccSettings.drawer_side(vp_px.x > vp_px.y) == "left"
 
+	## The phone's unit is built in real device px like the Layers button and the navpad, so it grows by the same HD-03
+	## `_touch_scale` (the main viewport is not content-scaled: a raw 11 px label and an 80 px bar are 3 mm on a 1080 px
+	## handset). Label font, scrim padding and radius, bar height and bar length all take it; 1.0 elsewhere.
+	var k := maxf(1.0, _touch_scale) if phone else 1.0
+	if phone and _scale_valid:
+		_scale_label.text = _scale_bar_text   ## Sized, and fitted below, as the stacked unit; the fallback re-texts it.
+		_scale_label.add_theme_font_size_override("font_size", int(round(DccTheme.FS_SMALL * k)))
+		var lsb0 := _scale_label.get_theme_stylebox("normal")
+		if lsb0 is StyleBoxFlat:
+			var sb0 := lsb0 as StyleBoxFlat
+			sb0.content_margin_left = HUD_PAD_X * k
+			sb0.content_margin_right = HUD_PAD_X * k
+			sb0.content_margin_top = HUD_PAD_Y * k
+			sb0.content_margin_bottom = HUD_PAD_Y * k
+			sb0.set_corner_radius_all(int(round(HUD_RADIUS * k)))
 	var bar_w := float(DccTheme.role_px("w_scale_bar"))
 	var scale_size := _scale_label.get_minimum_size()
 	var readout_h := _readout_label.get_minimum_size().y
 
-	## **The phone draws the rule vertical** (owner, 2026-11-17: "Do the scale bar on phone. Maybe vertical instead
-	## of horizontal?"). A horizontal rule along the bottom would sit in the band the sheet, the coach tip, the
-	## armed-tool pill, the coordinate readout and the zoom row already share, so it runs down the dominant hand's
-	## OPPOSITE edge instead, from just under that edge's top-corner chrome (the Layers button on the left, the zoom
-	## readout on the right when the row has the left edge), with the label beside it and still horizontal so it reads
-	## the right way up. Same `_bar_km()` and ticks as the horizontal form; cells are square, so the length means the
-	## same km down the screen as across it. It is drawn only if it fits between that chrome and the bottom reserve
-	## (`b`, which is the sheet at its current detent, the timeline and the gesture inset): at the sheet's `full`
-	## detent, or in a short landscape band, it falls back to today's label-only corner rather than overlap.
-	var top_clear := (readout_h if left_hand else _layers_btn.custom_minimum_size.y) + float(NAVPAD_GAP)
+	## **The phone draws the scale as one unit at the top of the map band** (owner, 2026-11-29: "rethink how the scale
+	## bar is laid out"; before it was the 2026-11-17 vertical rule with its label detached mid-map, 190 px of pill
+	## beside a thin line). One scrim pill: the round distance on top, a segmented bar under it, both flush to the
+	## edge opposite the side drawer and just under that edge's top-corner chrome (the zoom readout on the right, the
+	## Layers button on the left). Not along the bottom: that band is shared by the sheet, the coach tip, the armed-tool
+	## pill, the coordinate readout and the zoom row. It is drawn only if it fits between that chrome and the bottom
+	## reserve (`b`: the sheet at its detent, the timeline and the gesture inset); at a portrait sheet's `full` detent
+	## (`_sheet_covers_map()`: `b` is clamped there, so it cannot be believed) or in a short landscape band, it falls
+	## back to a label-only bottom corner (saying only km per cell) rather than overlap.
+	var top_clear := (readout_h if scale_right else _layers_btn.custom_minimum_size.y) + float(NAVPAD_GAP)
 	var v_top := t + top_clear
-	var phone := DccTheme.is_phone()
-	_scale_vertical = phone and _scale_valid and (size.y <= 0.0 or v_top + bar_w <= size.y - b)
-	_scale_rule.visible = _scale_valid and (not phone or _scale_vertical)
+	var bar_h := float(DccTheme.role_px("h_scale_tick")) * 2.0 * k
+	var unit_w := maxf(scale_size.x, _scale_bar_px + 2.0 * HUD_PAD_X * k)
+	var unit_h := scale_size.y + bar_h + HUD_PAD_Y * k
+	_scale_top = phone and _scale_valid and not _sheet_covers_map() \
+		and (size.y <= 0.0 or v_top + unit_h <= size.y - b)
+	_scale_rule.visible = _scale_valid and (not phone or _scale_top)
+	## The label-only fallback lives in the bottom corner, where the coordinate readout takes the hand's own edge, so
+	## it goes back to the edge opposite the hand instead of landing on the readout.
+	if phone and not _scale_top:
+		scale_right = left_hand
+	_scale_on_right = scale_right
+	if _touch:
+		_set_anchor_side(_scale_rule, scale_right)
+		_set_anchor_side(_scale_label, scale_right)
+		_set_anchor_side(_coords_label, not left_hand)
+	if phone and _scale_valid:
+		## Stacked on the bar the label's bottom corners square off so label and bar read as one pill.
+		var lsb := _scale_label.get_theme_stylebox("normal")
+		if lsb is StyleBoxFlat:
+			(lsb as StyleBoxFlat).corner_radius_bottom_left = 0 if _scale_top else int(round(HUD_RADIUS * k))
+			(lsb as StyleBoxFlat).corner_radius_bottom_right = 0 if _scale_top else int(round(HUD_RADIUS * k))
+		if not _scale_top:
+			_scale_label.text = _scale_cell_text
+		_scale_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if scale_right else HORIZONTAL_ALIGNMENT_LEFT
+		scale_size = _scale_label.get_minimum_size()
 
 	var tick := float(DccTheme.role_px("h_scale_tick")) if _scale_rule.visible else 0.0
 	var stack := tick + (float(SCALE_BAR_GAP) if _scale_rule.visible else 0.0)
 
-	if _scale_vertical:
+	if _scale_top:
 		## Top-anchored, so the offsets are plain y from the top. `_set_anchor_side` above already chose the edge.
 		for c in [_scale_rule, _scale_label]:
 			c.anchor_top = 0.0
 			c.anchor_bottom = 0.0
 			c.grow_vertical = Control.GROW_DIRECTION_END
-		_scale_rule.custom_minimum_size = Vector2(tick, bar_w)
-		var edge := maxf(r if left_hand else l, float(NAVPAD_EDGE))
-		var gap := float(SCALE_BAR_GAP) * 2.0
-		_scale_rule.offset_top = v_top
-		_scale_rule.offset_bottom = v_top + bar_w
-		var mid_y := v_top + (bar_w - scale_size.y) * 0.5
-		_scale_label.offset_top = mid_y
-		_scale_label.offset_bottom = mid_y + scale_size.y
-		if left_hand:
-			_scale_rule.offset_right = -edge
-			_scale_rule.offset_left = -edge - tick
-			_scale_label.offset_right = -edge - tick - gap
-			_scale_label.offset_left = -edge - tick - gap - scale_size.x
+		var edge := maxf(r if scale_right else l, float(NAVPAD_EDGE))
+		_scale_rule.custom_minimum_size = Vector2(unit_w, bar_h + HUD_PAD_Y * k)
+		var lab_bottom := v_top + scale_size.y
+		_scale_label.offset_top = v_top
+		_scale_label.offset_bottom = lab_bottom
+		_scale_rule.offset_top = lab_bottom
+		_scale_rule.offset_bottom = v_top + unit_h
+		if scale_right:
+			for c in [_scale_rule, _scale_label]:
+				c.offset_right = -edge
+				c.offset_left = -edge - unit_w
 		else:
-			_scale_rule.offset_left = edge
-			_scale_rule.offset_right = edge + tick
-			_scale_label.offset_left = edge + tick + gap
-			_scale_label.offset_right = edge + tick + gap + scale_size.x
+			for c in [_scale_rule, _scale_label]:
+				c.offset_left = edge
+				c.offset_right = edge + unit_w
 		_scale_rule.queue_redraw()
 	else:
 		for c in [_scale_rule, _scale_label]:
@@ -2611,7 +2663,7 @@ func _apply_safe_insets() -> void:
 			c.anchor_bottom = 1.0
 			c.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		_scale_rule.custom_minimum_size = Vector2(bar_w, tick)
-		if left_hand:
+		if scale_right:
 			_scale_rule.offset_left = -r - bar_w
 			_scale_rule.offset_right = -r
 		else:
@@ -2621,7 +2673,7 @@ func _apply_safe_insets() -> void:
 		_scale_rule.offset_bottom = -b
 		_scale_rule.queue_redraw()
 
-		if left_hand:
+		if scale_right:
 			_scale_label.offset_right = -r
 			_scale_label.offset_left = -r - scale_size.x
 		else:
@@ -2773,6 +2825,19 @@ func _set_anchor_side(c: Control, right: bool) -> void:
 	c.anchor_left = a
 	c.anchor_right = a
 	c.grow_horizontal = Control.GROW_DIRECTION_BEGIN if right else Control.GROW_DIRECTION_END
+
+## True while a PORTRAIT phone's tool sheet is at its `full` detent, found by capability like `_pill_reserve()` (this
+## node stays ignorant of the shell). There `phone_content_insets()` clamps the bottom reserve to leave one tap target
+## of band, so `_safe_insets.bottom` understates the sheet and "it fits above `b`" would be a lie: the scale unit then
+## sits under the sheet. False when no ancestor offers it (desktop, tablet, a lone probe scene) and in landscape, where
+## the sheet is a right-hand dock and `b` is honest.
+func _sheet_covers_map() -> bool:
+	var n: Node = get_parent()
+	while n != null:
+		if n.has_method("phone_detent") and n.has_method("phone_is_landscape"):
+			return not bool(n.call("phone_is_landscape")) and String(n.call("phone_detent")) == "full"
+		n = n.get_parent()
+	return false
 
 ## The phone's armed-tool pill band (device px), found by capability so this node stays ignorant of the shell
 ## (the same pattern as `_announce_pan_mode`); 0 when no ancestor offers it (desktop, tablet, a lone probe scene).
@@ -3161,6 +3226,14 @@ const VP_CONTEXT_GAP := 8
 ## figure of the scale bar the two canvases agree on, which is why it is a
 ## constant here and the width and tick are a `role_px` pair.
 const SCALE_BAR_GAP := 3
+## Segments in the phone scale bar (alternating fill). Four, because the round lengths (1, 2, 5 x 10^n) split into
+## whole quarters of 25 / 50 / 125 of the bar's own unit often enough to read as a ruler; a labelled judgement, no
+## source. Only the phone draws segments; the canvas's desktop and tablet bars are plain rules.
+const SCALE_SEGMENTS := 4
+## The phone scale bar's longest length in dp (it is multiplied by `_touch_scale`, the HD-03 device scale, and shrinks
+## to the round number at or under it). 84: the touch bar of `Cartalith Tablet.dc.html` (`TAB:451`), the one touch
+## figure the canvases give for this bar; `role_px("w_scale_bar")`'s pointer 120 would be 30 % of a 393 dp screen.
+const PHONE_SCALE_BAR_DP := 84.0
 
 ## `ENV:916` / `TAB:451`, the ruled bar under the km label. **Neither the rule
 ## nor the ticks existed before 2026-09-07**; `_update_scale_bar()` wrote text
@@ -3222,18 +3295,27 @@ func _draw_scale_rule() -> void:
 	var tick := float(DccTheme.role_px("h_scale_tick"))
 	var touch := DccTheme.is_touch()
 	var ink: Color = DccTheme.c("text_dim") if touch else DccTheme.c("text_secondary")
-	if _scale_vertical:
-		## The phone's form: the same rule turned a quarter, ticks pointing into the map (right of a left-edge
-		## rule, left of a right-edge one), the spine on the screen-edge side so the ticks and the label face inward.
-		## Two px lines on a 1px-wide halo of the HUD scrim: the horizontal bar's 1 px hairline is a fraction of a
-		## millimetre on a 400 ppi panel and vanishes over mid-tone terrain (seen in the 2026-11-17 phone frames).
-		var on_right := _applied_hand == "left"
-		var th := 2.0
-		var spine := tick - th if on_right else 0.0
-		_scale_rule.draw_rect(Rect2(-1.0, -1.0, tick + 2.0, w + 2.0), DccTheme.c("hud_scrim"))
-		_scale_rule.draw_rect(Rect2(spine, 0.0, th, w), DccTheme.c("text_secondary"))
-		_scale_rule.draw_rect(Rect2(0.0, 0.0, tick, th), DccTheme.c("text_secondary"))
-		_scale_rule.draw_rect(Rect2(0.0, w - th, tick, th), DccTheme.c("text_secondary"))
+	if _scale_top:
+		## The phone's form (owner, 2026-11-29): the lower half of one scrim pill whose upper half is the label.
+		## `_scale_rule` is as wide as the pill; the bar is `_scale_bar_px` long, flush to the screen-edge side at the
+		## label's own text inset (`HUD_PAD_X`), `2 x tick` tall, in four alternating segments (filled `text_secondary`,
+		## then the scrim showing through) inside a 2 px outline: a 1 px hairline is a fraction of a millimetre on a
+		## 400 ppi panel and vanishes over mid-tone terrain (2026-11-17 phone frames), and a plain bar reads less
+		## as a measure than a segmented one. Backing is the HUD scrim (flat top, rounded bottom: the label has the
+		## other half), the same colour the label and its sibling readouts sit on.
+		var k := maxf(1.0, _touch_scale)   ## the phone unit's HD-03 growth, as `_apply_safe_insets()` applies it
+		var backing := DccTheme.flat(DccTheme.c("hud_scrim"), int(round(HUD_RADIUS * k)))
+		backing.corner_radius_top_left = 0
+		backing.corner_radius_top_right = 0
+		_scale_rule.draw_style_box(backing, Rect2(Vector2.ZERO, _scale_rule.size))
+		var bar_h := tick * 2.0 * k
+		var x0 := _scale_rule.size.x - HUD_PAD_X * k - _scale_bar_px if _scale_on_right else HUD_PAD_X * k
+		var ink_c: Color = DccTheme.c("text_secondary")
+		var seg := _scale_bar_px / float(SCALE_SEGMENTS)
+		for i in SCALE_SEGMENTS:
+			if i % 2 == 0:
+				_scale_rule.draw_rect(Rect2(x0 + seg * i, 0.0, seg, bar_h), ink_c)
+		_scale_rule.draw_rect(Rect2(x0, 0.0, _scale_bar_px, bar_h), ink_c, false, 2.0 * k)
 		return
 	_scale_rule.draw_rect(Rect2(0.0, 0.0 if touch else tick - 1.0, w, 1.0), ink)
 	_scale_rule.draw_rect(Rect2(0.0, 0.0, 1.0, tick), ink)
@@ -4241,15 +4323,36 @@ func _update_scale_bar() -> void:
 		_scale_valid = false
 		_scale_rule.visible = false
 		return
-	## Phone too since 2026-11-17 (owner: "Do the scale bar on phone. Maybe vertical instead of horizontal?"):
-	## `_apply_safe_insets()` below draws it vertical there, or hides it if the band has no room.
+	## Phone too since 2026-11-17; since 2026-11-29 as one top-edge unit (see `_apply_safe_insets()`), which hides
+	## the bar if the band has no room.
 	_scale_valid = true
 	_scale_rule.visible = true
 	## Cells are square in km, so one quotient describes both axes.
 	var per_cell := _width_km / float(gw)
-	_scale_label.text = "%s  ·  %s / cell" % [
-		DccUnits.format_adaptive(bar), DccUnits.format_adaptive(per_cell)]
+	_scale_cell_text = DccUnits.format_adaptive(per_cell) + " / cell"
+	_scale_bar_px = float(DccTheme.role_px("w_scale_bar"))
+	_scale_label.text = "%s  ·  %s" % [DccUnits.format_adaptive(bar), _scale_cell_text]
+	if DccTheme.is_phone():
+		## The phone names a ROUND distance (1, 2 or 5 x 10^n of the displayed unit) and draws the bar that long, so
+		## the bar is between 0.4 x and 1 x `w_scale_bar` wide and its label never reads "30.8 km". The km/cell
+		## figure is dropped from the label while the bar is drawn (it crowded a 393 dp screen; owner brief
+		## 2026-11-29) and comes back alone when the bar is not (`_apply_safe_insets()`).
+		var target_px := PHONE_SCALE_BAR_DP * maxf(1.0, _touch_scale)
+		var shown := DccUnits.to_unit(bar * target_px / _scale_bar_px)
+		var nice := _nice_length(shown)
+		_scale_bar_px = target_px * nice / shown
+		## `String.num(200.0)` is "200.0": a whole number prints bare ("200 km"), a fraction as is ("0.5 km").
+		_scale_bar_text = "%s %s" % [String.num(nice).trim_suffix(".0"), DccUnits.suffix()]
 	_apply_safe_insets()
+
+## The largest 1, 2 or 5 x 10^n that is at most `v` (`v > 0`): the cartographer's round bar length. Never rounds up,
+## so the bar it sizes is never longer than the `w_scale_bar` px the caller measured `v` over.
+static func _nice_length(v: float) -> float:
+	## `+ 1e-9`: log(1000)/log(10) is 2.9999999999999996, and an exact power of ten must stay itself, not drop to 5 x 10^(n-1).
+	var e := floorf(log(v) / log(10.0) + 1e-9)
+	var unit := pow(10.0, e)
+	var m := v / unit
+	return (1.0 if m < 2.0 else (2.0 if m < 5.0 else 5.0)) * unit
 
 ## The km spanned by `role_px("w_scale_bar")` screen pixels of map, at this
 ## zoom. Zero when there is no world, no grid or no laid-out viewport, which is

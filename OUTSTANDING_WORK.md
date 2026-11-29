@@ -32,9 +32,6 @@ GUI, then engine, then the LLM interface).
 
 ## Open work by area
 
-### Map view and shell
-- **Phone scale bar** (owner, 2026-11-29: *"Maybe rethink how the scale bar is laid out. And put it on the opposite side of the side menu on phone."*): one compact segmented bar with its label attached, on the side opposite the phone's side menu. In flight. `viewport_host.gd::_update_scale_bar`.
-
 ### Timeline and story
 - **Timeline ladder leftovers** (2026-11-29: the "N duplicates" half is built, `STATUS.md` "Timeline and vault rows 2026-11-29"): L2 as the desktop's Context-panel tab (a sheet today, GT's measured deviation, left); the vault editor opens the generated L3 document in Write with Save showing (`VaultWindow._build_editor_pane`). `chronos_items.gd`, `chronos_prompt.gd`.
 

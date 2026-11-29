@@ -692,6 +692,14 @@ static func dominant_hand() -> String:
 	var h := String(_cfg.get_value(_SEC_HANDEDNESS, "hand", "right"))
 	return h if HANDS.has(h) else "right"
 
+## Which edge the phone's quick (side) drawer and its grip are on, `"left"` or `"right"`: portrait puts it AWAY from
+## the dominant hand, landscape AT the hand (owner, 2026-11-13). The ONE answer for both `quick_drawer.gd` (which
+## places the grip by it) and `viewport_host.gd` (whose phone scale bar takes the opposite edge, owner 2026-11-29: "put
+## it on the opposite side of the side menu on phone"), so the two cannot drift apart. Never a second rule.
+static func drawer_side(landscape: bool) -> String:
+	var left_hand := dominant_hand() == "left"
+	return ("left" if left_hand else "right") if landscape else ("right" if left_hand else "left")
+
 ## Callables told after the dominant hand is stored (MS-5: the map's control row mirrors live). Each is called
 ## with no argument; a freed owner's Callable is skipped rather than called. Never a second store of the hand --
 ## listeners re-read `dominant_hand()`.

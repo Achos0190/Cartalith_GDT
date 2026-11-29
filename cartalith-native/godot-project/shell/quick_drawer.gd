@@ -187,7 +187,7 @@ func relayout() -> void:
 	## edge, which is the rail's right edge, so beside the rail and not under it. Right-handed: the screen's far
 	## right edge, which is inside the docked sheet's column (see `relayout`'s band). Portrait keeps MS-11's rule.
 	var land := bool(_app.call("phone_is_landscape"))
-	_side = ("left" if DccSettings.dominant_hand() == "left" else "right") if land else 		("right" if DccSettings.dominant_hand() == "left" else "left")
+	_side = DccSettings.drawer_side(land)   ## The one rule; the phone scale bar takes the opposite edge.
 	var vp := get_viewport_rect().size
 	var ins: Dictionary = _app.call("phone_content_insets")
 	var band := Rect2(float(ins["left"]), float(ins["top"]),
