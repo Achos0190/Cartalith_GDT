@@ -1,0 +1,1099 @@
+# Decision log
+
+> **Lean since 2026-11-29 (Ruling IG).** Every section number is unchanged (code cites `§7i`, `§7p` and the
+> rest). Each keeps its decision and the reasons for it; measurement narratives, verification logs and the
+> long §7p re-baseline entries are in `archive/DECISIONS_2026-11-29.md`.
+
+Every major choice, what it beat, and why. Read the reasoning before revisiting
+one — each was narrowed from real alternatives, not taken by default.
+| # | Decision | Beat |
+|---|---|---|
+| 1 | Native rewrite | wrapping the HTML app (Tauri/Electron/Capacitor) |
+| 2 | Rust engine | C/C++ |
+| 3 | Godot shell via `gdext` | pure Rust (bevy, wgpu+winit) |
+| 4 | 2D only for v1 (superseded for the 3D viewport by 4a) | 2D and 3D together |
+| 4a | 3D vertex-mesh viewport approved, staged and gated; 2D stays the base (Ruling CS, 2026-10-19) | a vertex world; 3D held off indefinitely |
+| 5 | Cloud session builds | local PC, or a hybrid |
+| 6 | Personal/hobby bar | store distribution |
+| 7 | Golden-value parity | independent correctness |
+| 8 | Code in a new repository | code beside these docs |
+| 9 | Godot version pinned at setup | a version pinned here |
+
+## 1. Native rewrite, not a wrapped web app
+
+Wrapping would cost almost nothing and reuse the whole tested engine. It was
+rejected on the stated goal, not on merit: a wrapper still runs the same
+Canvas2D/WebGL JS inside a webview, which is an installable icon rather than
+different performance — and Android WebView GPU and touch behaviour is a known
+source of quirks this project already works around.
+
+If the goal were "ship an exe and apk quickly," wrapping would be the right call.
+It is lower risk and far less work.
+
+## 2. Rust, not C/C++
+
+Performance is a wash — both compile through LLVM, neither is inherently faster
+when written competently. Three things decided it:
+
+- **Memory safety where it matters most here.** The engine manipulates large flat
+  arrays across many sequential passes, exactly where C/C++ produces silent
+  out-of-bounds and aliasing bugs. The HTML CHANGELOG records hitting this class
+  repeatedly — edge-clamping errors, off-by-one indexing, antimeridian wraparound,
+  NaN propagation — and catching it only through runtime testing, because JS
+  offers no compile-time guarantee. Rust catches much of it at compile time, or
+  panics at the faulty line rather than returning a wrong answer three passes on.
+- **One toolchain, three targets.** `cargo` cross-compiles to Windows, Android
+  (`cargo-ndk`), and WebAssembly, so a future browser build could share the engine
+  core. C/C++ reaches WASM through Emscripten with clunkier tooling.
+- **Mature Godot bindings.** `gdext` gives Rust GDExtension access without a
+  hand-written C ABI bridge.
+
+**The tradeoff, stated plainly:** the borrow checker fights the pattern this
+generator leans on — passes mutating large shared arrays in place. Expect real
+up-front thought about ownership (arena patterns, `&mut [f32]` threaded through
+functions, `rayon` where Web Workers were) rather than mechanical translation.
+A one-time cost during the port, not an ongoing tax.
+
+## 3. Godot shell, not pure Rust
+
+Godot solves for free what is not this project's differentiator: windowing, input
+including touch, a UI system, and one-click export for Windows and Android —
+which carries the NDK, Gradle, and signing plumbing a pure-Rust stack would have
+to build by hand. The value lives in generation and simulation, which is what
+moves to Rust.
+
+## 4. 2D only for v1
+
+3D means a second rendering pipeline — mesh generation, camera, lighting — on top
+of porting and verifying a generation engine. Cutting it keeps the first milestone
+achievable. `ROADMAP.md` Phase 3 brings it back.
+
+*Superseded for the 3D viewport by §4a (Ruling CS, 2026-10-19). The text above
+is kept as the original decision and its reasoning.*
+
+## 4a. The 3D vertex-mesh viewport is approved, staged and gated (owner, Ruling CS, 2026-10-19)
+
+**Decision.** `3D_VIEWPORT_SCOPE.md` is approved (`LARGE_ITEM_RULINGS.md`,
+Ruling CS item 4), and its first milestone, 3D-0 (the measurement go/no-go),
+is scheduled. For that scope this entry supersedes §4's "2D only". It does not
+lift §4 for anything else.
+
+**What stays as it was.**
+
+- **2D stays the product's base.** The simulation is a raster, and every
+  generation stage, save, export (`EXPORT_SCOPE.md`'s top-down bake) and
+  editing tool works on it. The 3D view is a display of that raster: a vertex
+  mesh displaced from the same deep-zoom height tiles the 2D view colours
+  (the scope's reading V1). It is not a vertex world (V3), which would
+  overturn the elevation-field architecture and the parity contract (§7).
+- **3D moves no golden.** It is a pure consumer of verified fields.
+- **The renderer stays `gl_compatibility`** (the scope's §2.2 and Q2 default).
+
+**Why §4's reasons no longer block it.** §4 gave two reasons. The timing
+reason was to keep the first milestone achievable, and Phase 1 shipped, so it
+is satisfied. The cost reason, a second rendering pipeline, still stands. It
+is paid by the scope's staged plan: milestones 3D-0 to 3D-8, each with
+numeric bars, behind a measured runtime capability gate (the scope's §4), so
+a device that cannot run 3D keeps 2D and is told why.
+
+**Not decided here.** The scope's owner questions Q1 to Q9 carry defaults
+that the milestones assume. Approving the scope did not rule on each one
+individually. A later ruling that moves a default is recorded in
+`LARGE_ITEM_RULINGS.md`, and the scope is changed to match.
+
+One default has since been ruled on: Ruling CT (2026-10-19) set the 3D view's
+vertical exaggeration to true scale, 1.0x, answering the scope's Q4.
+Ruling EA items 12 to 14 (2026-11-01) then confirmed the other eight, Q1 to Q3
+and Q5 to Q9, at their defaults, so no further default moved. The same ruling
+made a live exaggeration slider a backlog row.
+
+## 5. Cloud session builds; owner verifies on hardware
+
+Godot cross-exports to Windows and Android from Linux given the right SDKs and
+templates, so building needs no Windows machine.
+
+What a container cannot do is run the `.exe` on Windows, install and touch-test
+the `.apk`, or confirm real GPU behaviour. Build here, verify there — the same
+carve-out the HTML project already documents for WebGL, Workers, canvas, and
+touch. **Every milestone states which half it achieved.**
+
+## 6. Personal/hobby distribution
+
+Builds the owner runs: a plain `.exe`, a sideloaded `.apk`. No signing
+certificates, store listings, or policy compliance yet. This can change later at
+no architectural cost.
+
+## 7. Golden-value parity, not independent correctness
+
+The JS engine carries 200+ versions of measured, owner-verified correctness —
+scale-invariant terrain detail, river formation, climate coupling, settlement
+placement. Re-deriving that by feel would discard it silently.
+
+Parity makes the existing engine ground truth the port is checked against
+mechanically. `PARITY_TESTING.md` covers how, and why exact bit-identity — the
+standard the HTML project holds itself to JS-to-JS — is not achievable across
+languages.
+
+## 7a. Principled equivalence for GPU/optimized paths (owner decision, 2026-08-16)
+
+§7 above still governs the CPU reference pipeline — every subsystem ported
+this session (tectonics, climate, erosion, hydrology, rendering, real HTML
+export round-trip) stays golden-verified against the JS engine and that
+work is not being discarded or devalued.
+
+What changes: for GPU-accelerated or otherwise re-optimized paths, exact or
+tolerance-bound numerical matching against JS is **not** a requirement when
+it becomes impractical. The GPU-compute pilot (`archive/GPU_COMPUTE_PILOT_SCOPE.md`,
+`cartalith-gpu`) hit exactly this wall — `hash()`'s JS semantics depend on
+IEEE-754 *double*-precision rounding at an intermediate magnitude (~2^61)
+that exceeds `f32`'s useful range entirely, and WGSL has no working `f64`
+support on this toolchain (`naga` doesn't implement `enable f64;`). Owner's
+own framing: "rust, godot and wgpu are inherently a different type of code
+language" — cross-hardware GPU determinism is a categorically different,
+harder problem than the cross-*language*-on-CPU tolerance §7 already
+accepted, and insisting on JS-array-diffable output from a GPU path is not
+worth blocking real optimization over.
+
+The replacement bar, for any path where JS-parity genuinely can't be
+tested 1:1: implement the same **academic principles and generation flow**
+the reference embodies (the actual algorithm/model being approximated, not
+an arbitrary reinvention — `PROVENANCE.md`'s citation list still describes
+*why* a formula looks the way it does even when its exact digits are no
+longer being chased), and judge the result by whether it reaches an
+**equal-or-better visual/qualitative outcome**, not by array diffing.
+"Same seed reproduces the same world" (this port's own determinism
+contract) still holds *within* whichever path (CPU or GPU) actually ran —
+this is about JS-cross-checkability, not about abandoning determinism
+inside the Rust/wgpu implementation itself.
+
+**2026-11-23 - new PC worlds now default to the CPU path (owner Ruling HP, supersedes Ruling EY's "the PC keeps the GPU").** `EngineBridge.default_gpu_on()` is false on every device, so a world made without touching Preferences is the same world on the PC, tablet and phone for one seed (measured: `docs/evidence/cpu-default-2026-11-23/`). The GPU path stays available as `Preferences > GPU acceleration`; an explicit stored choice is kept, and a saved world carries `use_gpu` in its parameters, so a world made on the GPU reopens on it. The §7a principled-equivalence licence is unchanged (the GPU path is still a different world by design); only the boot default moved, a §7p deliberate change with no golden affected (`WorldParams::defaults` was always `use_gpu` false). The PC default of GPU on is not kept as an option.
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7a.*
+
+## 7b. Territory/border generation: cost-distance, strength-weighted (owner decision, 2026-08-16)
+
+> **Correction notice (2026-08-19, cross-repo documentation audit).** The
+> premise below — "no algorithm for this at all" — is **false**. The
+> reference has a real, wired auto-generation function,
+> `_civAutoPolity` (reference HTML line 20665, bound to the "Recalculate
+> Territories" button at line 26662), which runs `buildTravelCost` plus a
+> multi-source binary-heap Dijkstra seeded from **every settlement**
+> (diagonal-weighted, capped at `MAX_REACH = GW*0.35`) and writes the
+> territory raster through the local alias `terr` — the reason an earlier
+> grep for `civTerritory[` write sites (`archive/PHASE2_SCOPE.md` milestone 9)
+> missed it. RC's own vendored `archive/source-project-docs/research/political-fragmentation.md:48`
+> already says so plainly. This does not retract the decision below — the
+> port's capital-seeded, population-weighted design is still what's
+> implemented, and may still be the better result — but the "nothing to
+> golden-test against" premise in this section's own **Verification
+> standard** is false: `_civAutoPolity`'s output (all-settlement-seeded,
+> unweighted, reach-capped) is a real comparison point the port never had
+> before. Whether to adopt it, offer it as a second mode, or leave the
+> current design as-is un-reconciled is an open decision for the owner,
+> not something this notice resolves.
+>
+> **Resolved (2026-08-19, owner decision).** The current design stays as
+> the only mode. No reconciliation against `_civAutoPolity`, no second
+> mode offered. Closed — do not revisit without new owner direction.
+
+**Decision**: cost-distance Voronoi from capitals, weighted by faction
+strength (capital population) — not straight-line Voronoi. Each land cell
+is assigned to whichever capital reaches it at the lowest *effective*
+cost, where effective cost is the real terrain travel-cost distance
+(`buildTravelCost`/`roadDijkstra`, Phase 2 milestone 11) divided down by a
+monotonic function of that capital's settlement population (higher
+population → farther effective reach for the same terrain cost). This
+produces borders that follow mountain ranges and rivers rather than being
+geometrically arbitrary, and ties directly to two things this port already
+has real, cited grounding for: multiplicatively-weighted Voronoi
+diagrams (standard computational-geometry technique for size-weighted
+spatial competition) and Christaller's central place theory (1933,
+already cited in `PROVENANCE.md` for the civilisation layer generally —
+this is exactly the "settlement hierarchy projects influence proportional
+to size" idea Christaller describes, just applied to faction territory
+instead of trade-catchment radius).
+
+**Why not plain Voronoi**: straight-line nearest-capital ignores terrain
+entirely and reads as artificial — worse than doing nothing, for a port
+whose explicit goal (`DECISIONS.md` intro, owner's own framing) is an
+equal-or-better visual/qualitative result, not a technically-simplest one.
+
+**Why not simulated historical expansion** (a contested-territory
+flood-fill/war-of-conquest model): considered and deferred, not rejected —
+real complexity (temporal simulation, conflict resolution, balancing) for
+a v1 that a static weighted-Voronoi pass doesn't need. Revisit only if the
+static version's results feel wrong once actually seen, not preemptively.
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7b.*
+
+## 7c. Consequence of 7a, made explicit: GPU generation produces a different world than CPU, same seed (2026-08-16)
+
+Worth stating plainly once the first real consequence showed up
+(`GPU_LAYER_INTEGRATION_SCOPE.md` milestone 1, the GPU-safe noise
+redesign): because the GPU noise primitive is a genuinely different hash
+function from the CPU/JS-matching one (not a precision-tolerant port of
+the same algorithm — that was proven unreachable), **any pipeline stage
+that moves to GPU and depends on noise will produce different output than
+the CPU path, for the same seed.** Not "close within tolerance" —
+different, by design, the same way two different-but-valid noise
+functions always diverge from their first call.
+
+This does not break determinism *within* a path: the CPU path is fully
+deterministic and JS-matching (unchanged); the GPU path is fully
+deterministic given the new noise (same seed always reproduces the same
+GPU-generated world). What breaks is the assumption that "seed + GPU
+on/off" together fully determine one canonical world — they don't
+anymore, once GPU touches anything noise-derived. §7a already anticipated
+this ("this is about JS-cross-checkability, not about abandoning
+determinism inside the Rust/wgpu implementation itself") but didn't spell
+out the concrete UX consequence.
+
+**Implication for later UI/UX work** (per the `cartalith-ui-per-milestone`
+process): whenever a GPU-accelerated generation path is actually wired up
+and user-facing, the UI needs to communicate this honestly — a GPU toggle
+is not merely "faster," it's "a different (still valid, still
+deterministic-per-seed) world," the same way the reference's own
+archetype/world-structure toggles change generation, not a hidden
+performance-only switch. Exact wording/placement is a UI-pass decision
+when that toggle actually exists, not decided here — this entry exists so
+the fact isn't rediscovered as a surprise, or worse, silently hidden from
+the user, later.
+
+## 8. Documentation here, code in a new repository
+
+`Cartalith_RC` has strict conventions of its own — single HTML file, version per
+file, a test and hash discipline tied to that file — that a Cargo workspace does
+not fit. A separate repository avoids conflicts over `.gitignore` scope, CI
+assumptions, and `CLAUDE.md` ownership.
+
+These documents are written to be copied wholesale into that repository as its
+seed documentation. Nothing here depends on staying in `Cartalith_RC`.
+
+## 9. Godot version pinned at setup, not here
+
+Install the latest stable Godot 4.x available when the repository is created, and
+record the exact version in its own toolchain notes.
+
+This document was written against a knowledge cutoff. A patch version hardcoded
+here risks being stale — missing bugfixes, or naming a release no longer
+recommended — by the time anyone executes the plan. Same discipline the HTML
+project enforces about re-measuring rather than trusting a stale assumption.
+
+## 7d. Behavior is the contract, not implementation (owner decision, 2026-08-17)
+
+Owner's words, verbatim: "everything should be redesigned in rust and be more
+effective (so if qgis/mapbox do the same job and have the same visual result
+as the html version take the QGIS and mapbox examples and implementations as
+leading — this kind of thing wasn't possible in an efficient way at the time
+of the html). Other than that all described functions from the old project
+should be maintained."
+
+What this refines: §7's golden-parity discipline and §7a's principled-
+equivalence carve-out both already distinguish *what a feature produces* from
+*how it computes it*. This decision generalizes that distinction to the whole
+port: the reference HTML app defines the **feature contract** — every
+described function must exist and produce an equivalent result — but its
+*implementations* were shaped by a single-file browser app's constraints
+(no threads, no GPU compute, no native file I/O, one canvas). Where mature
+tools in the same problem domain (QGIS, Mapbox GL, and by extension the
+terrain/DCC lineage the shell now follows) solve the same job with the same
+visual result more effectively, their approach is **leading**, and the
+reference's approach is historical context, not a requirement.
+
+What this does NOT change: the CPU generation pipeline's existing golden
+verification stands — those algorithms were ported and verified precisely
+because their *outputs* are the contract, and nothing here re-litigates a
+verified stage. This decision governs how *unported and future* work is
+approached (rendering architecture, tiling, layer compositing, interaction
+models, file handling), and how already-ported presentation-layer code may be
+*improved past* JS parity — the door §7a already opened for GPU, now open on
+principle wherever a better-practice implementation preserves the behavioral
+contract.
+
+Practical test for any future pass: "would a user of the HTML app find this
+feature present and its result equivalent or better?" If yes, the
+implementation is free to differ. If a change would make a described function
+absent or visibly worse, it violates the contract regardless of how modern
+the replacement is.
+
+## 7e. Settlement coastal flag computed from final geometry, not the reference's own pre-snap order (2026-08-19)
+
+Owner report: settlements flagged coastal/river-adjacent weren't actually
+landing on the water. Investigation found the real root cause was a missing
+port of the reference's own `_civSnapToWaterEdge` (a bounded, tolerance-gated
+water-edge snap the reference added in v1.36/v1.39, after milestone 8's
+golden-parity harness had already deliberately scoped it out as DOM-coupled
+logic) — now ported as `place_settlements_with_water_edge_snap`
+(`cartalith-civ`), golden-verified against the real reference via 8 new unit
+tests built from a small hand-copied Node harness, not guessed.
+
+One small, deliberate deviation from the reference's own statement order
+found along the way and disclosed here per this section's own pattern: the
+reference computes a settlement's `coastal` flag (`_civIsCoastal`) ONCE,
+*before* `_civSnapToWaterEdge` runs, and never re-checks it (reference lines
+25423 vs 25558) — meaning the reference itself could, in principle, ship a
+settlement whose flag no longer matches its final post-snap position, even
+though in practice the snap only ever moves a site *closer* to water, so this
+has never been observed to matter. This port recomputes `coastal` on the
+FINAL position instead, in `place_settlements_with_water_edge_snap`, since
+both the position and `civ_is_coastal` already exist at that point and
+recomputing costs nothing extra. This is a correctness improvement with no
+observed behavioral cost, not a redesign — flagged per this project's own
+"never silently change a numerical result" discipline (`README.md`) rather
+than left as an unstated difference from the reference's literal ordering.
+
+Also disclosed: the reference's v1.46 landmass-scoped coastal-PREFERENCE
+swap (reference line 25447 — redistributes WHICH settlements are flagged
+coastal to hit a per-landmass target share, an abundance/distribution
+concern) and its crossroads-settlement promotion pass (reference line
+~25607) remain unported. Both are real, separate reference features,
+confirmed by reading them, not conflated with the geometry bug this entry
+fixes — left for a future pass if the owner wants them.
+
+## 7f. The pre-carve `computeFlow(true)` is skipped when carving runs (2026-08-24)
+
+`archive/GENERATION_PIPELINE_ARCHITECTURE_RESEARCH.md` §3.2.1 found, and this pass
+confirmed by re-reading every statement between the two points, that
+`generate_terrain` computes `flow_discharge` immediately before
+`carveRiverValleys` and then **unconditionally overwrites it** at that
+function's own step (3). The carve block in between reads `field`, `pre`,
+`stress.stress_field`, `resistance_field`, `rainfall` and its own locally
+computed `flow_for_network` — never `flow_discharge`. On the default path
+(`carve_rivers: true`) the first call's result is therefore discarded unread.
+
+**Why the reference does it.** It is a faithful port of the reference's own
+order. In JS, `flowField` is a module global that the renderer, every overlay
+and the sample readout may read at any moment, and `carveRiverValleys()` is
+conceptually a separate op that could be invoked on its own — so the reference
+has to leave the global current between the two. In this port it is a function
+local with no observer between its two assignments.
+
+**The deviation.** The call is skipped when `p.carve_rivers` is on. It is
+**not** skipped when `carve_rivers` is off, because there it is the output —
+the skip is conditional by construction, not an unconditional deletion.
+
+**Why this is not a §7 parity question.** It changes no formula, no constant
+and no operation order — the value that survives is the value that always
+survived, computed from the same inputs by the same call. The claim is
+*bit-identity*, and it is held to that by
+`precarve_flow_skip_leaves_generation_bit_identical` (`cartalith-engine`),
+which runs the same generation twice — once skipping, once with the
+reference's literal call order restored through a private
+`force_precarve_flow` escape hatch — and `assert_eq!`s every raster
+`WorldState` carries plus `gpu_stages_used`, over four carving fixtures
+(both `world` modes, several seeds) and two non-carving ones. `gpu_stages_used`
+cannot differ: `flow_on_gpu` returns `Some` iff `gpu_flow` is `Some`, which is
+fixed for the whole function, and the two flow calls inside the carve block
+push the same `"flow"` string under the same condition.
+
+Disclosed here rather than absorbed because `CLAUDE.md` requires it —
+deviating from the reference's own call sequence is a decision even when the
+output is provably identical. Same pattern as §7e.
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7f.*
+
+## 7g. New opt-in coupling between subsystems is an approved pattern (2026-08-24)
+
+`archive/GENERATION_PIPELINE_ARCHITECTURE_RESEARCH.md` §4 asked, as its item 5,
+whether the owner wants the door open to *adding* new feedback between
+subsystems — beyond the reduction work §3.2 and §3.2.4 already cover — the
+way the graphics literature has kept moving for a decade (erosion↔vegetation,
+cryosphere↔albedo, dynamic lithology; the latter two already named as
+documented follow-ups elsewhere in this repo).
+
+**Owner's answer: yes, opt-in additions are fair game**, on the same terms
+`ErosionPassParams` already demonstrates as a working pattern in this
+codebase (`crates/cartalith-engine`, wired 2026-08-24, `1f7c295`/`8e666ac`):
+
+- **Off by default.** A new coupling must not change any existing golden
+  output when its toggle is left at its default.
+- **Real physical justification**, not novelty for its own sake — the same
+  bar the six existing erosion passes were held to.
+- **Affordable because it is optional.** The cost of the *feature existing*
+  is roughly the cost of one more conditional branch and one more toggle in
+  `WorldParams`; the cost of *running* it is paid only by whoever turns it on.
+
+This is a standing decision for future work in this area, not a one-time
+approval — a later PR proposing a new opt-in coupling (e.g. erosion feeding
+back into vegetation/biome classification) does not need to re-litigate
+whether such additions are welcome, only whether the specific proposal meets
+the three bars above. Raised via `archive/PARITY_AUDIT.md` pass 2 (§13, finding F3),
+which found this decision existed only in conversation with no durable
+record — recorded here so it has one.
+
+## 7h. The save format is a tree, and it is no longer the reference's (owner decision, 2026-08-25)
+
+Two owner statements, in order, both verbatim.
+
+The requirement:
+
+> "The save zip should have all project files and the folder structure should
+> be a clean and clear tree without semantic overlap (not atlas and cartography
+> and both storing map tiles)"
+
+The compatibility ruling, given after this port raised that a tree is a
+deliberate divergence from the reference's `exportZip()` and asked whether both
+layouts should be written:
+
+> "Agreed, importing and reading should work from the old and new format, and
+> saving/exporting should strictly be the new format. (document this properly
+> as I'd like to upgrade the html version to include some of the new
+> functionality."
+
+**What is decided.** Readers accept both the flat legacy layout and the new
+tree. Writers produce only the tree. `SAVEFILE_COMPAT.md` is rewritten as a
+normative, implementation-neutral **specification** rather than an
+observational note, because the owner intends to implement it in the HTML app —
+so its audience is a second implementer working in JavaScript who cannot read
+this workspace's Rust.
+
+**Why this is recorded here.** `CLAUDE.md`'s standing rule is not to deviate
+from the reference silently, and this is the largest deviation the port has
+made in a format the reference defined. Before the ruling it was a judgment
+call this port would have had to justify; after it, it is settled, and the
+distinction matters to whoever re-reads this in six months wondering whether it
+is revisitable. It is not, absent a new owner decision.
+
+**What it costs, disclosed.** A project saved by this port can no longer be
+opened by an unmodified pre-upgrade `Cartalith Gen1` build. The earlier
+"judgment call, disclosed" in `SAVEFILE_COMPAT.md` — writing the whole
+parameter block under the reference's own nested names so that a save
+round-tripped through the HTML app — was worth its cost while it was nearly
+free. It stopped being free the moment it collided with the owner's structural
+requirement: keeping it would have meant writing every raster twice, once at
+the root for the reference and once under `rasters/` for the tree, which is
+*literally* the duplication the first quote forbids. The flat writer survives
+as an explicitly-labelled interoperability **export**, not as a save path
+(`SAVEFILE_COMPAT.md` §1.1).
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7h.*
+
+## 7i. Routes are pass-aware, using the reference's own corridor detector (owner decision, 2026-08-26)
+
+**The owner's words:** *"routes should be terrain aware. A steep cliff or
+mountain or any other feature would probably always have a most passable point
+and humans have a tendency to use those points naturally."*
+
+**What is used instead is also the reference's own.** `buildRouteCorridors`
+(reference line 5903) answers the same question at a scale that exists: it
+looks `gw/64` cells out along four axes, takes the **minimum** of the two
+flanking maxima — its own comment: *"a corridor needs a barrier on BOTH sides
+of the axis — min, not max. One steep flank is a hillside; two is a pass"* —
+and pushes the result through a knee at `0.45` so the field is near-zero almost
+everywhere and spikes only at genuine pinch points. It is already ported
+(`cartalith_civ::build_route_corridors`) and already carries golden coverage
+through settlement suitability, which is the only consumer the reference gives
+it. **The whole divergence is that a router now reads the field the reference
+computed to describe exactly what a router needs.**
+
+**How it is applied.** `RouteContext::corridors` carries the field;
+`civ_pass_relief` turns a corridor value into a multiplier on the land cell's
+*slope term*, `1 - 0.60 × corridor`. At full strength that is `0.40` — exactly
+`_civEnhancedTravelCost`'s own pass factor, so the magnitude is the
+reference's and only the detector changed. It never touches the `1 +`
+baseline, so a pass is cheaper to **climb**, never cheaper than flat ground,
+which is what stops a chain of cols out-competing a valley floor. `None` is
+byte-for-byte the reference, and **every golden fixture passes `None`**, so
+those tests keep meaning "matches v2.10" instead of quietly re-baselining onto
+this port's own output.
+
+**Relationship to §7d.** The §7d test — *"would a user of the HTML app find
+this feature present and its result equivalent or better?"* — is answered by
+both halves already existing in the HTML app: the detector, and the router that
+never asked it anything.
+
+The swamp/floodplain and river-crossing terms of `_civEnhancedTravelCost` that this section first left out were built on 2026-09-01 (`civ_swamp_penalty`, `civ_river_crossing_cost` in `cartalith-civ`, read by both the auto network and the Route/Way tools).
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7i.*
+
+## 7j. The Journey Planner applies its per-stage suggestions, not just shows them (owner decision, 2026-08-26)
+
+**The owner's words:** *"per stage should auto pick either according to terrain
+or animals/carriage. Basically it should always pick from technically best and
+available per stage. (and scale to group and cargo size)."*
+
+**The decision.** `jp_auto_stage_picks` applies them, behind `jp_compute`'s
+opt-in `auto_stage` key and the party form's own "Re-pack per stage where it
+pays" toggle — off by default, because it rewrites per-stage overrides and
+doing that unasked the first time a route opens would be acting behind the
+user.
+
+**Four rules keep it from being a worse answer than the suggestion it
+replaces**, all asserted in
+`auto_stage_picks_only_emit_measured_improvements_and_apply_as_overrides`:
+
+1. **The reference's +10% margin is kept.** Its stated reason — *"so a 1%
+   numerical wobble never nags the user"* — applies at least as strongly when
+   the swap is made rather than shown. A party that re-tacks its whole train
+   for a 2% gain is not modelling anything real.
+2. **A blocked stage is not skipped, and the margin does not apply to it.**
+   There is no percentage between "cannot cross" and "can cross". This is the
+   owner's own scenario: a train with carts does not cross Deep Sand *slowly*,
+   it is refused outright — so a picker that skipped blocked stages would have
+   been useless for precisely the case v1.66 was written for.
+3. **Availability is checked, because `jp_calc_land` deliberately does not.**
+   `jp_capacity_ex`'s v1.83 branch issues `group_size - declared` mounts to a
+   Mounted Rider party, because in the reference a human typed "Mounted Rider"
+   into the form and that *is* the declaration. With no human behind it, the
+   first run of this picker duly "discovered" that a twelve-person, 900 kg
+   merchant caravan travels **39% faster as riders** — by conjuring ten horses
+   it does not own and leaving the cargo on the road. `jp_stage_mode_available`
+   is this port's own gate and exists for that.
+4. **A hand-set per-stage field always wins.** `auto_stage` fills gaps in
+   `stage_overrides`; it never overwrites a value the user set.
+
+**All-or-nothing application.** The picks are measured against the stages the
+first plan derived, so applying them needs a second `jp_plan_full`. If that
+replan derives a different number of stages, nothing is applied and no picks
+are reported — rather than overrides landing on the wrong stages.
+
+**Relationship to §7d.** The feature is present in the HTML app as a
+recommendation the user must execute by hand, stage by stage, on a form that
+had no per-stage vehicle control at all until v1.66 added one. "Equivalent or
+better" is met by executing it.
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7j.*
+
+## 7k. Paint brush falloff: a probability-threshold edge, no palette index ever blended (owner ruling, 2026-08-31)
+
+**The owner's ruling** (`LARGE_ITEM_RULINGS.md`, taken by interrogation over
+`archive/UNWIRED_FUNCTIONS.md`'s Large section): *"Bind it — add a falloff term to
+`PaintStamp`... This is a deliberate divergence from the reference, not a
+parity fix... It must be recorded in `DECISIONS.md` as a divergence when it
+lands. Also resolves the duplicate: two `Hardness` copies are on screen at
+once today, and only one should survive."* This was the highest-severity row
+in `archive/UNWIRED_FUNCTIONS.md` and the source of both remaining dangerous-class
+entries there.
+
+**Why this is a divergence and not a parity gap.** There is nothing to
+port: the reference brush has no falloff of any shape to reproduce, hard or
+soft. `DCC_SHELL_SPEC.md` §4.5.2's tool options row lists the two sliders
+anyway, almost certainly carried over from the Sculpt row's own shape rather
+than a deliberate reference behaviour this port had simply failed to find.
+
+**The mechanism** (`cartalith_spatial::paint::PaintStamp::with_falloff`,
+`paint.rs:180`). The categorical-blending objection the reference's own
+comment raises is real and untouched by this: averaging two palette indices
+produces a meaningless third index, so every painted cell still carries
+exactly one clean index, always, at any hardness or softness. What softens
+is the disc's own *edge* — which cells a dab touches at all — never the
+*value* a touched cell receives.
+
+**The bit-identity guarantee.** `PaintStamp::new`/`PaintStamp::ungated`
+construct with `hardness: 1.0, softness: 0.0`. `(1.0 - 1.0) + 0.0` is `0.0`
+with no rounding — IEEE 754 subtraction of two equal finite operands is
+exact — so `feather_width()` is exactly `0.0` for every stamp that never
+calls `with_falloff`, and `PaintStamp::apply` skips the falloff branch
+entirely for it rather than evaluating a probability that always comes out
+to 1. This is a **strict superset** of the old behaviour, not a
+replacement: `cartalith-civ`'s territory brush (`cartalith-civ/src/
+tools.rs:973`, `cartalith-godot/src/civ_tools_bridge.rs:345`) calls
+`PaintStamp::ungated` and never `with_falloff`, so it is untouched by this
+entry and stays a hard disc forever, by construction rather than by a
+separate check. Every pre-existing golden/regression test for the hard-disc
+case — `cartalith-spatial/tests/golden_parity_paint.rs`'s 7 cases (checked
+against the reference's own `_paintAt`), `cartalith-civ`'s territory-brush
+suite, and every hard-disc test already in `paint.rs`'s own module — passed
+unchanged; none needed touching.
+
+**Relationship to §7d.** Moot rather than met. §7d asks whether a divergent
+implementation is equivalent-or-better for a reference *feature*; this one
+has no reference feature to be equivalent to, so there is nothing it could
+regress. Recorded per this section's own pattern (§7e, §7f) because
+deviating from "the reference has none at all" is still a decision, not
+because §7d's own test applies to it.
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7k.*
+
+## 7l. Crater frequency is an area density, behind an off-by-default flag (2026-09-02)
+
+**The defect.** `stampCraters` (reference line 3569) stamps exactly
+`state.crater.count` craters whatever the map represents:
+`while(placed<c.count && guard<c.count*40)`. `cellKm=state.mapWidthKm/GW`
+scales crater *size* correctly and the *count* not at all. Cartalith's own
+width range runs 5 km to 40 000 km, an area ratio of **64 000 000:1**, so the
+same slider position is a negligible density on a world and an unrenderably
+dense one on a region. Verified in the reference and in
+`cartalith_terrain::stamp_craters`, which ports it faithfully.
+
+**Owner ruling, 2026-09-02: break parity here.** Raised as a §7a conflict and
+ruled on directly — *"I'm the user telling you to break that on this point on
+basis of the new information that I've provided to make the generation more
+scientifically accurate."* So the density model is the **shipped default**
+(`CraterParams::physical_model: true`), not an opt-in. Setting it `false`
+restores the reference's own path byte for byte, and the import/inversion path
+keeps it.
+
+**The model.** `lambda = R20 * T * A * (20/Dmin)^b * I`, then
+`N ~ Poisson(lambda)`, then diameters drawn from a truncated `D^-b` law over
+`[Dmin, 400 km]`.
+
+- `R20 = 5.6e-15 km^-2 yr^-1` — Grieve & Shoemaker's rate for `D >= 20 km`.
+- `T` — a **geological** surface exposure age, default 100 Myr.
+- `A` — the map's real area, so a 5 km region and a 40 000 km world differ by
+  the 64 000 000x they actually differ by.
+- `Dmin` — **resolution-aware**: `max(1 km, 2 cells)`. This is what makes the
+  physical model tractable. At 2048 cells a 40 000 km map has 19.5 km cells, so
+  its smallest *resolvable* crater is ~39 km, not 1 km — and under `D^-2` that
+  floor removes the overwhelming majority of a population that would otherwise
+  number in the hundreds of thousands. Physics and performance agree.
+- `I = count/100` — the existing 0-200 slider as an intensity multiplier, so
+  the reference's own default of 100 means "physically calibrated".
+
+**Three clocks, and they must not be confused.** The owner's second ruling the
+same day: *"the timeline for civilisation is different than a timeline for a
+geological scale."* Cartalith now carries three distinct age quantities:
+
+| Quantity | Scale | What it means |
+|---|---|---|
+| the civilisation Timeline (`archive/TIMELINE_SCOPE.md`, the year cursor) | years - millennia | when things happened to people |
+| `CraterParams::surface_age_myr` | 10^4 - 10^9 years | how long this surface has collected impacts |
+| `CraterParams::age` | 0-1, unitless | how *worn* each crater looks (morphology) |
+
+Reading the year cursor into crater density would make a civilisation's rise
+change the crater count, which is nonsense. They are not points on one axis and
+nothing converts between them. `surface_age_myr` is deliberately its own
+parameter for this reason.
+
+**The size-frequency law is now built**, which the first cut deliberately left
+out: the reference's three flat bands (90% at 0.5-5 km radius, 9% at 5-25, 1%
+at 25-200) sampled *uniformly within* each band, which produces far too many
+large craters relative to small ones. `crater_diameter_km` replaces them with
+the inverse-CDF of a truncated power law. Morphology thresholds (`large`,
+`basin`) are keyed off the drawn radius in both modes, so a crater of a given
+size still looks the same — only how often each size is drawn changes.
+
+**Still not built:** a piecewise size-frequency exponent. `CRATER_SFD_EXPONENT`
+is a single `2.0` across 1-400 km, which is knowingly outside the range its
+evidence covers (caveat 2 above). A piecewise law would be more faithful, but no
+source in the supplied research gives a terrestrial exponent for the 1-20 km
+band, and inventing one would be worse than extrapolating a measured one. The
+constant is named and documented so it can be tuned when a source exists.
+
+### 7l-i. Degradation over geological time (2026-09-02, same authorisation)
+
+§7l built crater **frequency** and **size**; it did not build **morphology with
+age**, which is what made its own record incoherent. `stamp_one_crater` scaled
+depth by `1 - age*0.8` — linear in a unitless 0-1 term, carrying no length at
+all, so a 1 km crater and a 100 km crater of the same age came out equally
+fresh. Built now under the same crater authorisation, gated behind the same
+`crater.physical_model` flag, so every golden stays bit-identical.
+
+**`crater.age` multiplies the physical term; it does not feed it.** The two
+answer different questions — `crater.age` is an authoring control that shallows
+the whole population uniformly regardless of size, `tau` is size-dependent
+physics. Folding `age` into the elapsed time was rejected: `age = 0` would then
+mean "no degradation at all", so a cosmetic-looking slider would silently switch
+off the physical model. Caveat 3 above already warned that conflating those two
+would be a bug; a multiplier is what keeps them distinct.
+
+> **Superseded the same day.** Both were put to the owner and both were ruled
+> in — see §7l-ii immediately below, which also disposes of the two volcanism
+> flags §7l-i's neighbours were holding open. Nothing above is retracted; the
+> reasoning stands, the answer changed.
+
+### 7l-ii. The owner's three rulings of 2026-09-02
+
+Three questions were put to the owner on 2026-09-02 and **all three were
+answered yes**. They are recorded together because they landed together, and
+implemented so that **any one is revertible without the others** — the volcano
+flags are two independent lines in `cartalith_godot::params::defaults`, the
+diffusivity coupling is one parameter on `crater_degradation_tau`, and the
+`impact_field` damping is one multiplier in `stamp_one_crater`.
+
+The pattern §7l established carries all three: **`WorldParams::defaults` keeps
+the reference's behaviour** and `cartalith_godot::params::defaults` — the app
+boundary every `WorldGen` routes through — turns divergence on. That is what
+lets ~28 golden suites, sixteen of them in `cartalith-civ`, keep meaning "what
+the reference does" while the shipped generator diverges.
+`exactly_the_ruled_divergences_ship_at_the_app_boundary` now enumerates the
+roster and fails if a fourth divergence appears in either function.
+
+#### Ruling 1 — both volcanism flags ship
+
+`volc.exclude_transform` and `volc.edifice_model` were built, tested and left
+`false` at both boundaries because §7l's authorisation was *for craters*. They
+now default `true` at the app boundary, `false` in `WorldParams::defaults`.
+
+#### Ruling 2 — crater degradation reads the erosion diffusivity
+
+`crater_degradation_tau` carried a private `kappa`. It now takes
+`ErosionPassParams::diffuse_d`, because `hillslope_diffuse` (§7m) is the same
+physics at a different scale and a world cannot coherently hold two unrelated
+diffusivities.
+
+**The calibration is preserved exactly, not approximately.** The formula becomes
+
+```text
+tau = ln2 · (d / d_ref) · (T / T_ref) · (D_ref / D)²
+```
+
+with `d_ref = CRATER_DEGRADATION_DIFFUSE_D_REF = 0.15`, the reference's own
+`state.erosion.diffuseD`. At the default `d` that middle factor is `1.0` **bit
+for bit**, and it is written first so the remaining operand order is untouched,
+so the whole expression is the anchor it replaces, unchanged. §7l-i's half-life
+still holds and is still asserted; `the_default_diffusivity_reproduces_the_old_anchor`
+adds a direct `assert_eq!` against the old closed form at four `(D, T)` pairs.
+`the_crater_anchor_matches_the_shipped_diffusivity`, in `cartalith-engine`
+because the two constants live in crates that cannot see each other, fails if
+either side moves.
+
+#### Ruling 3 — `impact_field` degrades, gated behind `crater.physical_model`
+
+`impact_field` marks shocked rock and impact melt for the lithology stage, and
+was written pristine no matter how relaxed the crater — a fully degraded crater
+still stamped a fresh impact signature.
+
+**The gate stays**, on its true and smaller justification: `impact_field` is
+saved (`cartalith-io`) and is pinned by `golden_parity_volc_craters`' two
+reference-extracted `expected_impact` arrays. Those are the fixtures the gate
+protects. `tau` is `None` whenever `crater.physical_model` is false —
+`WorldParams::defaults` — so the factor is exactly `1.0` there and `(1 - t) ·
+1.0` is bit-identical to the value it always was.
+`the_reference_path_writes_an_undamped_shock_record` asserts the gate directly,
+and an ungate mutant is killed by it.
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7l.*
+
+## 7m. Hillslope diffusion is corrected for real map extent (2026-09-02)
+
+**The defect.** `hillslope_diffuse` (`cartalith-erosion/src/passes.rs`) computes
+`delta = d * (l + r + u + dn - 4h)` — an explicit five-point Laplacian at a grid
+spacing of exactly one cell, so `delta = d · dx² · ∇²z_real`. Matching the
+physical `dz = D·dt/dx²·∇²z` requires `d` to scale as `1/cell_km²`. It did not:
+`cartalith-erosion` contained **zero occurrences of `map_width_km`**, verified,
+and the same literal `diffuse_d` applied at every extent.
+
+**Scope, deliberately narrow.** The owner ruled 2026-09-02: *"let's only fix the
+hillslope extent blindness."* Two investigations had shown why the larger
+geological-clock feature was the wrong first move — at the app default
+`stream.uplift = 0.0`, so a duration term wired to erosion today would mean
+exactly one thing, a flatter world; and stream power equilibrates (measured in
+this engine: per-iteration change falls to 2e-5 by 360 iterations), so more time
+stops changing anything. **This is the extent fix alone. No clock.**
+
+**The correction is one-sided, and that is the safety story.**
+`hillslope_extent_scale(map_width_km, gw, d)` returns `(REF_CELL_KM/cell_km)²`
+anchored at 800 km / 2048 — the app's own untouched default, the same
+anchor-at-the-default discipline `terrain_detail_k` and `_V3D_RATIO0` use, so
+the correction is **exactly 1.0** there and every golden fixture is
+bit-identical. Reducing `d` for a coarse map is unconditionally safe. Raising it
+is not: at 5 km / 2048 the raw factor is ~25 600x, which would take `d = 0.15`
+to 3840 and detonate an explicit FTCS scheme whose stability bound is `d ≤ 0.25`.
+Increases are therefore capped at `HILLSLOPE_STABLE_D`.
+
+**Parity preserved without touching a single golden.** `d_scale` defaults to
+`1.0` at every existing call site, so all five erosion golden suites pass
+unedited. One subtlety made this non-obvious: `golden_parity_passes`'
+`hillslope_diffuse_case_2` pins the reference at **`d = 0.9`**, already past the
+stability wall. A blanket clamp would have broken parity, so the correction may
+*reduce* `d` freely but may only *raise* it to the bound, and a `d` the caller
+already chose above the bound passes through untouched. Asserted in
+`an_already_unstable_d_is_never_reduced_by_the_correction`.
+
+**Two siblings found and deliberately not fixed**, recorded so they are not lost:
+`erode_thermal`'s `talus` is a raw normalised height difference across one cell,
+so `tan θ = talus · peak_m / cell_km` gives 87° at 5 km, 7.0° at 800 km and
+0.14° at 40 000 km against a real scree repose of 30-37°; and the velocity and
+glacial kernels were not audited. `erode_thermal` is manual-op only, which is
+why it waits.
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7m.*
+
+## 7n. A source-engine re-baseline the port carries is a decision, not a parity failure (2026-09-20)
+
+§7's parity contract has one failure mode: a golden test goes red. That is
+correct for a regression, but `RC_ENGINE_CHANGES.md` documents source-engine
+versions where the owner changed `field` — the actual generated output — on
+purpose, and says so in its own words: *"a world generated from the same seed
+does not come back the same, which is a decision to carry across deliberately,
+not a regression to chase"* (`RC_ENGINE_CHANGES.md` §8.1). Nothing distinguished
+that from an ordinary bug before this entry: a fixture captured against the
+frozen `reference/Cartalith Gen1 v2.10.html` fails on every one of these
+identically to a real regression, and §7 alone gives no way to tell them apart.
+
+**The decision.** When a golden test's failure is traceable to one of these
+named upstream re-baselines rather than to a mistake in the port, it is
+recorded as a decision — this entry, plus the register `PARITY_TESTING.md`
+now carries — not silently fixed by widening a tolerance (§7's own rule) and
+not left as an unexplained red test. `PARITY_TESTING.md`'s new "Deliberate
+re-baselines are decisions, not failures" section is the mechanism: a named
+list of instances, and a marker convention (`// RE-BASELINE: vX.XX —
+RC_ENGINE_CHANGES.md §Y; DECISIONS.md §7n`) for the assertion site once a
+port actually reproduces the re-baselined behaviour.
+
+**What this is not.** It does not carry any of v2.48–v2.61 into the Rust
+port, and it makes no claim about how much of that span is already built —
+`OUTSTANDING_WORK.md` §2.9 covers that survey and it is explicitly
+unestablished. It also does not cover v2.58: `RC_ENGINE_CHANGES.md` says
+plainly that `hash_gen1.js` vs v2.57 is all identical there — it moves the
+rendered river overlay, not a generated value — so it is a rendering
+contract (§6j), not a re-baseline, and does not belong in this register.
+
+**Verification technique to carry with the decision, not just the list.**
+`RC_ENGINE_CHANGES.md` isolates each of v2.59, v2.60 and v2.61 to its own
+cause inside one build — forcing the changed flag equal on both sides of a
+diff and getting byte-identical output — rather than trusting the version
+label. A port re-baselining a golden fixture should isolate the same way
+before recording the row, not after.
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7n.*
+
+## 7o. Depression-filled flow routing: on at the app boundary, off in the golden baseline, and not a literal port (owner decision, 2026-09-22)
+
+§7n already named v2.59 (depression-filled routing on by default) as a
+re-baseline this port should carry — this entry is that carrying, and the two
+things about it that don't fit §7's ordinary shape.
+
+**Why it was built.** The owner reported rivers still reading as fragmented
+after the vector-rendering rework (§7… the river-drawing work landed the same
+day) had already fixed what a drawing-layer fix could fix. Root-caused to
+`compute_flow` sorting by raw height with no depression fill — `RC_ENGINE_
+CHANGES.md` §6g, its own **"highest-priority row"**: without it, most of a
+generated world's land drains into an interior pit and stops there, which no
+amount of bridging disconnected river fragments back together at the drawing
+layer can repair, because the underlying network genuinely never reaches the
+sea from most of the map. The owner authorized the real fix rather than
+continuing to patch the symptom.
+
+**Not a literal JS port, and said so rather than claimed otherwise.** The
+reference's own fix (`buildRoutingSurface`, v2.41) postdates every HTML
+snapshot in this repository — `reference/` holds v2.10 and v2.11 (the root also
+holds v2.11),
+and the source's own newest line is a dozen-plus versions further on
+(`CLAUDE.md`'s own disclosure). There is no JavaScript here to diff against.
+What is built is the **standard published algorithm** `RC_ENGINE_CHANGES.md`
+names — Barnes, Lehman & Mulla 2014, Priority-Flood+ε — implemented from its
+own well-known correct shape (a dual pit/open-queue flood fill from the
+map's outlets, each raised cell tilted to `next_up()` of its source so no
+flat ever forms), and *validated* against `RC_ENGINE_CHANGES.md` §6k's own
+disclosed before/after numbers (interior-pit land 68.5%→0.0%, sea-draining
+land ×1.63, etc.) rather than built to reproduce them exactly. Measured on
+four real worlds, the port's own numbers land in the same shape as the
+spec's, not identical to them (§6k's own 512px figures are themselves one
+specific seed, not a universal constant). This is the same class of decision
+§7a already opened for GPU paths — "principled equivalence", not byte parity
+— extended here to a case where byte parity was never possible because the
+reference to diff against doesn't exist in this repository at all.
+
+**Gated the same way `crater.physical_model` (§7l) already is, not an
+opt-in toggle the user must find.** `WorldParams::integrate_drainage` is
+`false` in `cartalith_engine::WorldParams::defaults()` — the parity baseline
+roughly thirty golden suites are captured against, all from v2.10/v2.11,
+none of which have any fill — and `true` in `cartalith_godot::params`'s own
+default-building function, which is what every world the shipped app
+actually generates uses. A save file that doesn't carry the key (every
+archive written before this flag existed, and every reference-app export)
+reloads with it off, so an old world reloads as the world it was — mirroring
+the source's own loader, which keeps defaulting an absent key to off even
+after v2.59 turned the flag on for new generation.
+
+*Measurements and the rest of this section's narrative: `archive/DECISIONS_2026-11-29.md` §7o.*
+
+## 7p. A deliberate engine/graphics improvement over the legacy HTML takes priority over it, and the superseded approach is scrubbed, not kept alongside it (owner decision, 2026-09-23)
+
+Owner's words, verbatim: *"any change we made in this project that improved
+or changed this engine and graphics away from the html was meant as an
+improvement over the legacy html and therefore should take priority. Any
+suggestions that it should be in that case still be held to the old
+superseded version is wrong."* Followed immediately by: *"the old information
+in that case should be scrubbed and only the new system implemented."*
+
+**What this sharpens, not replaces.** §7d already established that the
+reference defines the *feature contract*, not the *implementation*, and that
+a better-practice replacement is "free to differ" once it clears the "equal
+or better" bar. This entry makes two things explicit that §7d left as
+permission rather than instruction:
+
+1. **Priority, not just permission.** Where this port's engine or graphics
+   behavior was deliberately changed from what the legacy HTML did — GPU
+   paths under §7a's principled-equivalence bar, the rendering architecture
+   §7d itself named, HDR/wide-gamut output (Ruling AN), depression-filled
+   flow routing (§7o), or any future case of the same shape — that new
+   behavior **is the correct behavior**, full stop. A diagnosis or a fix that
+   treats the legacy HTML's older, simpler behavior as the thing to restore
+   is **wrong on its face** for anything already ruled a deliberate
+   improvement; matching the superseded version is not a fallback position
+   to fall back to.
+2. **Scrub, don't dual-path.** Once a new system supersedes an old approach
+   under this rule, the old approach is removed — code, comments, and doc
+   text that frame the new behavior as "diverging from the reference" (as if
+   the reference were still the standard being measured against) get
+   corrected to describe the new system as the standard on its own terms.
+   No two parallel implementations kept "for comparison," no CPU/legacy path
+   retained as an alternate mode once its GPU/new-architecture replacement is
+   the shipped default, no stale doc paragraph left implying the old
+   behavior is still an option.
+
+**What this does not change**, for the same reason §7a and §7d both already
+say so: the **CPU simulation pipeline's own golden verification stands**.
+This rule is about *engine and graphics* — presentation, rendering,
+GPU/optimized compute paths, and generation-*architecture* choices — not
+about re-litigating a simulation subsystem's ported, JS-golden-verified
+numerical output. A change to how terrain height, hydrology, or economy
+values are *computed* is still governed by §7's ordinary parity discipline
+unless a specific decision (§7a, §7o, or a future entry of this shape) says
+otherwise for that subsystem. The test for which side of the line a change
+falls on is the same one §7d already gives: does it change what a described
+*feature produces*, or how the *engine renders/computes it more effectively*
+while the feature's result stays equivalent-or-better? The first still needs
+its own ruling; the second is already covered by this entry.
+
+**Practical instruction for any future pass, including the visual-bug
+investigation this ruling was raised alongside**: when a reported visual
+defect (river rendering, lake draw, a style preset, anything presentation-
+layer) turns out to trace back to a *deliberate* engine/graphics change this
+port already made on purpose, the fix is to correct the **defect in the new
+approach**, not to revert toward what the legacy HTML rendered. If the
+"chaotic" or "flickering" symptom is actually a bug *in* the new pipeline
+(wrong blend mode, a stale shader uniform, an unhandled zoom-dependent case),
+fix that bug while keeping the new pipeline's improvement intact — do not
+treat "it didn't look like this in the old HTML" as evidence the new
+approach itself is the problem.
+
+**The re-baseline log.** Each deliberate change under this rule names its switch, which is **on in
+`params::defaults` (new worlds in the app), off in `WorldParams::defaults` (the golden baseline) and off when
+absent from a save**, unless the line says otherwise. One line per entry, in the order recorded; the full
+entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §7p.
+
+- 2026-10-25 - abundant land feeds a field army, not a treasury (owner Ruling DE).
+- 2026-10-26 - conscription and railways on the industrial rows (owner Ruling DL).
+- 2026-11-22 - plates, drift and volcano count stay editable under a World-Structure archetype (owner finding F28). Keys named: `tect.plates`, `tect.vel`, `volc.count`.
+- 2026-11-22 - peak altitude comes from the tectonics, not a 4 000 m default (owner Ruling GL, finding F29). Keys named: `peak_m`.
+- 2026-11-22 - the peak law re-fitted (owner Ruling GQ).
+- 2026-11-28 - the peak law re-fitted for taller default mountains (owner Ruling IC item 8). Keys named: `peak_m`, `peak_auto`.
+- 2026-11-29 - Earth-summit peaks with the cones capped (owner Ruling IE). Keys named: `peak_earth`, `peak_m`, `peak_auto`.
+- 2026-11-29 - land heights toward Earth's hypsometric curve (owner Ruling IH). Keys named: `hypsometry_earth`.
+- 2026-10-25 - lava flows follow the ground (owner request, Ruling DA step 1).
+- 2026-10-25 - the world ceiling is higher (owner Ruling DB item 3). Keys named: `tect.orogen_relief`, `peak_m`, `tect.high_ceiling`.
+- 2026-10-25 - a shield's rift zones follow the plate boundary (owner Ruling DB item 1).
+- 2026-10-25 - young lava flows build benches at the sea (owner Ruling DB item 2). Keys named: `volc.lava_bench`.
+- 2026-10-25 - lava domes on young stratocones (VA-6, Ruling DG: measure first, build only what holds). Keys named: `volc.kind_dome`, `volc.kind_maar`.
+- 2026-10-25 - calderas by age, maars, a supervolcano and a drawn flood basalt (VA-6, owner Ruling DJ). Keys named: `volc.kind_caldera`.
+- 2026-10-25 - a town's place of worship follows its ruling faction's religion (owner Ruling CY item 1).
+- 2026-10-25 - places of worship are drawn in every town view (owner Ruling CY item 1).
+- 2026-10-24 - acid crater lakes in Satellite relief (owner Ruling CX item 5).
+- 2026-10-24 - an active volcano keeps a dry crater (owner Ruling CX item 6). Keys named: `volc.dry_active_craters`.
+- 2026-10-24 - scoria cones are sized for the grid (owner Ruling CX item 4). Keys named: `volc.cinder_grid_law`.
+- 2026-10-24 - volcano ages are re-spread (owner Ruling CX item 2).
+- 2026-10-24 - VA-5's volcano morphometry is on in the app (owner Ruling CX item 1). Keys named: `volc.morphometry`.
+- 2026-10-24 - Natural Vibrant and Antique Parchment draw the forest canopy below stand scale (Ruling CW's order: "the forest texture for flat lowland in Natural Vibrant").
+- 2026-10-19 - pack sprites are resampled in premultiplied alpha in the app: an area-filtered map blit and a premultiplied library bake (Ruling CR, last paragraph).
+- 2026-10-19 - orogenic belts get ridged, dissected mountain ranges in the app's height field; volcano summits saturate instead of being clipped (owner, Ruling CU item 1; `archive/MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md` H1 and H2 at its §4 defaults, built and measured in its §7). Keys named: `tect.orogen_relief`, `relief_model`.
+- 2026-10-19 (later, after Ruling CV kept the term on) - the orogen relief term's ridged multifractal is replaced by slope-aligned gullies, its late fill by a capped breach, and Satellite relief's slope rock holds warm or vegetated ground (the build's own three visible defects; `archive/MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md` §7.7).
+- 2026-10-18 - volcano flank pits are filled in the app's final height field (owner, Ruling CO; `archive/EDIFICE_AND_STREAKS_2026-10-18.md` variant (c-late)). Keys named: `volc.fill_edifice_pits`.
+- 2026-10-18 - the rain field's weather-grid up-sample is a C2 B-spline in the app; the spike's other variants are removed (owner, Ruling CM; `archive/TERRAIN_STREAK_SPIKE_2026-10-18.md`). Keys named: `climate.rain_bspline`, `integrate_drainage`.
+- 2026-10-18 - EF-9 importance-driven refinement ships ON by default (owner, Ruling CL).
+- 2026-10-18 - belief coexistence, FH-R2 R2-2 (owner, Ruling CJ, `FH_R2_PLAN.md` Q4).
+- 2026-10-13 - estuary cut capped at the downstream neighbour (owner, Ruling CH addendum 2, Q14).
+- 2026-10-13 - tidal marsh accretes only (owner, Ruling CH addendum, Q12).
+- 2026-10-18 - category from the grid, texture from the tile (Ruling CI follow-up; the owner's "detail at every zoom level").
+- 2026-10-17 - kilometre-keyed zoom detail, with the relief-taper fix folded in (owner, Ruling CI item 1; the taper from `archive/MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md` §2.2, row S1).
+- 2026-10-12 - river receiver guard (owner, Ruling CF addendum, option F1).
+- 2026-10-12 - parcel water footprint and authored-battle spacing (owner, Ruling CF item 7).
+- 2026-10-12 - lithology corner blend (owner, Ruling CG addendum 2).
+- 2026-10-11 - adjustment stacks (owner, Ruling BZ order D, C, E, F; ET-C1/C2).
+- 2026-10-11 - lake basin-area floor (owner, Ruling CC).
+- 2026-10-05 - river-density slope ease (owner, "Follow up with 1"). Keys named: `integrate_drainage`.
+- 2026-11-11 - rivers wander across smooth slopes (owner Ruling ER; entry added 2026-11-16 by the docs audit, which found this §7p switch had no entry here). Keys named: `rough_routing`, `integrate_drainage`.
+- 2026-11-12 - the lake water balance is the new default (owner Ruling ET). Keys named: `lake_balance`.
+- 2026-11-12 - routes share trunks instead of running as parallel strokes (owner Ruling EU item 1). Keys named: `civ.merge_ways`.
+- 2026-11-13 - filled basins route floor-first, and a New World is made by the current rules (owner Ruling EV). Keys named: `basin_routing`.
+- 2026-11-14 - a town wall hugs the built-up area (owner Ruling EW item 1, last point).
+- 2026-11-14 - a river town sits on its river, and a town draws only the water the map has (owner Ruling EX). Keys named: `civ.river_front`.
+- 2026-11-14, later - placement checked town by town, and corrected (Ruling EX's follow-ups: *"per town placement is critical. If it misses it just looks silly"*; the restraint on moving towns lifted). Keys named: `civ.river_front`.
+- 2026-11-15 - which towns are river towns reads the map's rivers (Ruling EX's follow-up (c)). Keys named: `civ.river_front`.
+- 2026-11-15, later - a river town builds to its bank (Ruling EX's follow-ups: *"per town placement is critical. If it misses it just looks silly"*).
+- 2026-11-15, later still - big river towns grow on both banks, and the riverside mixes quays with houses on the water (Rulings FB and EZ item 1). Keys named: `urban_riverbank`.
+- 2026-11-15, later again - the both-banks town reworked after the City Viewer (coordinator: the market square outside the wall, a wall round an unbuilt patch, the near bank shrunk). Keys named: `urban_riverbank`.
+- 2026-11-15, evening - taut walls and street villages (owner Ruling FE items 1 and 2, answering `archive/TOWN_GENERATOR_JUDGEMENT.md` changes 1 and 2). Keys named: `urban_wall_hug`, `urban_street_village`.
+- 2026-11-15, night - the fuller waterfront and the market square sized with the town (`archive/TOWN_GENERATOR_JUDGEMENT.md` changes 5 and 6). Keys named: `urban_riverbank`, `urban_market_scale`.
+- 2026-11-16 - terrain detail follows the viewed scale, not the map's grid (owner, Ruling FG; F1-F3 of `WORLD_EMBOSS_FINDINGS_2026-11-15.md`). Re-baselines Ruling CI's deep-zoom tile law (2026-10-17 entry above).
+- 2026-11-16 - towns and roads read the map's rivers, and a harbour needs sea in the town box (owner Ruling FF items 5 and 6; Ruling EX follow-ups (a) and (b)). Keys named: `civ.map_rivers`, `civ.harbour_box`.
+- 2026-11-16 - port candidates move to the shore, and every drawn river crossing is charged (owner Ruling FI). Keys named: `civ.port_shore`, `civ.harbour_box`, `civ.map_crossings`, `civ.map_rivers`.
+- 2026-11-17 - `civ.map_crossings` opens a coastal or lakeside routing cell on a drawn river (Ruling FI left item (iii)). Keys named: `civ.map_crossings`.
+- 2026-11-17 - deep burgage plots, a prototype OFF at both boundaries (owner Ruling FE item 3). Keys named: `urban_burgage`.
+- 2026-11-17 - deep plots, the second prototype, still OFF at both boundaries (owner Ruling FW item 4). Keys named: `urban_burgage`, `urban_market_road_bank`.
+- 2026-11-17 - name styles from CSV (owner Ruling FZ). Keys named: `name_unnamed_kinds`, `urban_market_road_bank`, `civ.planner_dominant_biome`.
+- 2026-11-18 - parallel streets PS-1: town types, the direction field and the ground gate, OFF at both boundaries (owner Rulings FY, GA, GC, GF). Keys named: `urban_parallel_streets`, `urban_burgage`.
+- 2026-11-22 - parallel streets PS-2: back streets and a bent heading on a town with a grain, OFF at both boundaries (owner Rulings GH, GJ, GM). Keys named: `urban_parallel_streets`.
+- 2026-11-22 - one river curve for town and map, RR-T1 (owner Ruling FE item 4, answered by Ruling HC). Keys named: `urban_river_smooth`, `civ.bank_sites`.
+- 2026-11-24 - Ruling HZ: the setback guard seeks its town's crossings first (owner, after `9087364c`).
+- 2026-11-28 - Ruling IB: parallel streets ON for new worlds, with no visible switch; PS-7's bridge roads (owner Ruling IB and its addition, "On should be the default and not have a visible switch"). Keys named: `urban_parallel_streets`, `urban_burgage`.
+- 2026-11-23 - the coastal and floodplain setback (owner Ruling HS, `COASTAL_SETBACK_RESEARCH.md` sections 3 and 8). Keys named: `urban_coastal_setback`, `urban_floodplain_setback`.
+- 2026-11-23 - Ruling HQ's answers: the whole bridge, ferries that always land, the markers off the main thread (owner Ruling HU). Keys named: `civ.bank_sites`.
+- 2026-11-23 - Ruling HN's answers: more far bank, ferries, walls along the shore, the markers on the worker (owner Ruling HQ). Keys named: `civ.bank_sites`.
+- 2026-11-23 - a town's water is the map's water, and its market's bank is the marker's (owner Ruling HN, the follow-up to Ruling HM below). Keys named: `civ.bank_sites`.
+- 2026-11-23 - a river town stands on the drawn river's bank, with a river as wide as the map draws it (owner Ruling HM, and the owner's report of the same day). Keys named: `civ.bank_sites`.
+- 2026-11-22 - settlements stand on the river bank (owner Ruling HG). Keys named: `civ.bank_sites`, `urban_growth_water_widen`, `urban_town_bridge_search`.
+- 2026-11-16 - harbour towns lay out to their water, and a port candidate is a town within about 4 km of the ocean (owner Ruling FK). Keys named: `urban_harbour_front`, `urban_riverbank`, `civ.port_reach`, `civ.port_shore`.
+- 2026-11-16 - the town leftovers: a street village's market on its roads' bank and at its landing, and the bank walk on one bank (`archive/TOWN_GENERATOR_JUDGEMENT.md` changes 2 and 5's open bars; Ruling FK's left item (iii)). Keys named: `urban_street_village`, `urban_riverbank`.
+- 2026-11-17 - the town leftovers, second pass: a landing lane for river villages, walls set on the shore, the drawn town box (`OUTSTANDING_WORK.md`, the judgement row's (h), Ruling FK's left item (iii), the planned-versus-drawn box row). Keys named: `urban_street_village`, `urban_wall_hug`.
+- 2026-11-16 - river towns stretched along their river (owner Rulings FN and FQ); on in the app since 2026-11-17 (Ruling FS). Keys named: `urban_river_stretch`, `urban_riverbank`.
+- 2026-11-16 - a founding year for every settlement (owner Ruling FO item 1). Keys named: `civ.founding_year`.
+- 2026-11-22 - every faction may be deleted, and a settlement of no faction keeps its own garrison (owner Rulings GI and GK). Keys named: `civ.loose_garrisons`, `civ.base_ag_tech`, `civ.sea_lanes`, `civ.site_map_terms`.
+- 2026-11-22 - borders follow terrain (owner Rulings GN and GO). Keys named: `civ.border_friction`.
+- 2026-11-23 - provinces follow the nations' border logic (owner Ruling HR). Keys named: `civ.border_friction`.
+- 2026-11-22 - city-states and spheres of influence (finding F26, owner Ruling GL). Keys named: `civ.city_states`.
+- 2026-11-22 - the orogen gullies' first lattice cell is at least 6 grid cells wide (`cartalith_terrain::orogen::MIN_LATTICE_CELLS`; the ice-area vertical streaks; `OUTSTANDING_WORK.md` "ice/white map streaks"). Keys named: `tect.orogen_relief`.
+- 2026-11-22 - frozen towns are outside the switch story (owner Rulings GZ and HA, `TOWN_LAYOUT_SAVE_SCOPE.md`).
+- 2026-11-28 - `ramp_strength` ships at 0.3 (owner Ruling IC item 6).
+
+## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
+
+Causally-placed landmarks (`cartalith-civ/src/landmark.rs`,
+`LANDMARK_GENERATION_SCOPE.md`) are **exempt from §7's golden-value parity and
+from §7a/§7d's equivalence tests.** There is nothing to diff against:
+`FUNCTION_INDEX.md` returns nothing for "landmark", so the reference has no
+landmark generator. Ruling 12 in `LARGE_ITEM_RULINGS.md` decided this and asked
+for a note here, because §7a/§7d is where a lane looks. The note went unwritten
+for eighteen days; the 2026-09-24 alignment audit found the gap.
+
+**What the exemption does not lift.** The project's standing bar still applies,
+and ruling 12 says so:
+- property tests of what a placement must satisfy;
+- mutation-tested constants, with every pinning test asserting a literal and not
+  the constant against itself;
+- probes on the drawn output, since `cargo test` cannot see the shell.
+
+**Where it stops.** The exemption covers what landmarks *are* and *where they
+go*. It does not cover the inputs they read. A landmark placer that consumes a
+ported, golden-verified field (flow, the mountain-pass corridor detector, the
+mineral resources) must not change that field's computation. §7's ordinary
+discipline still governs those subsystems.
+
+## 7r. The touch shells take a dp unit by two mechanisms, one per composition (MS-1 stage S2, 2026-11-07)
+
+`MOBILE_SHELL_MS1_SPEC.md` §3.3; Ruling DV scheduled MS-1, and Ruling DY answered its questions.
+
+- **The phone** keeps its own multiplier. `DccShell._phone_scale` becomes the density, capped at short side ÷ 412
+  (MQ-3 (a)), and every `_pscale()`, `_ptap()`, `_pfont()` and `phone_present()` follows without an edit. The phone's root
+  window keeps a factor of 1, so nothing is scaled twice.
+- **The tablet** takes the viewport's content scale: the root `Window`'s `content_scale_factor`, in mode `DISABLED`, set
+  to density × UI scale. In a `--vp` probe host the same effect comes from the `SubViewport`'s `size_2d_override` with
+  stretch. Every `TABLET` figure, `role_px()` touch value and static-factory literal then reads as dp, with no call-site
+  edit.
+- **The PC** keeps a factor of 1.
+
+**What it beat.** One root factor for both would have meant re-pointing the phone's 41 present sites and 25 consumer
+lines, and every raw-pixel draw in the phone chrome would have grown, losing the 6T's pixel identity. A per-call-site
+density for the tablet would have meant auditing 205 `role_px()` lines, the `_scaled()` lines and every factory literal,
+which is DS-03 restated.
+
+**Measured before the choice was built** (`cartalith-native/docs/evidence/ms1-2026-11-07/`, S0):
+
+- `DISABLED` at a factor of 2 scales the canvas exactly. The engine raises the root's oversampling by itself, and a
+  12 px label's edge test reads 0.925.
+- `CANVAS_ITEMS` scales against the project's 1152 × 648 base instead, a factor of 2.083, so it is not used.
+- Embedded dialogs, popups and colour pickers inherit the factor.
+- Input maps back to canvas units.
+- `size_2d_override` with stretch draws the same pixels as the root factor: 0 of 120 000 differ.
+
+**What had to follow** were the three places that mix canvas units with physical pixels:
+
+- `ViewportHost._update_lod()` multiplies by the final transform;
+- `DccApp._capture_preview_png()` maps its crop through it;
+- `view3d.gd` lays its `SubViewportContainer` out at size × factor and draws it at 1 / factor, so the 3D image is
+  rendered at physical resolution.
+
+Off a device without `--density`, the tablet's density is the legacy 1.0, so no existing probe moves.
