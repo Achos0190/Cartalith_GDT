@@ -1650,20 +1650,26 @@ fn a_village_on_the_maps_wide_water_is_fitted_from_ninety_seven_per_cent() {
 
 /// Protects that `GenOpts::bank_sites` reaches `generate`: a walled street village (seed 7) whose fitted wall has a
 /// vertex in the channel is laid out differently with the flag on (the wall is taken off the water,
-/// `wallhug::wall_off_water`, and the rampart sweep then spares other houses), while a village with nothing in the
-/// water (seed 4242) is the same town to the model hash. MUTATION: the `wall_off_water` call in `generate_pass`
-/// put behind `false` makes the two seed-7 layouts equal. **It does not see** the four other places the flag is
+/// `wallhug::wall_off_water`, and laid along the channel, `wallhug::settle_wall_on_shore`, so the houses the
+/// sweeps keep change); a village with nothing in the water (seed 4242), the same town to the model hash until rules
+/// v10, now has its wall laid along the channel too. MUTATION: the `wall_off_water` call, or the `settle_wall_on_shore` call, in `generate_pass` put behind `false`
+/// changes the seed-7 house count. **It does not see** the four other places the flag is
 /// read in `generate_pass` (`Site::bank_ref`, the `sweep_wet_streets` call, the market handed to the rampart
 /// sweep, the off-box house sweep): each rule has its own unit test, and the census
 /// (`_towncensus_probe.gd`) is what holds their wiring.
 #[test]
-fn the_bank_site_rules_reach_the_layout_only_where_something_stands_in_the_water() {
+fn the_bank_site_rules_reach_the_layout() {
     let o = GenOpts { pop: Some(400.0), street_village: true, walls: Some(true), wall_hug: true, ..opts(true, true) };
     let on = GenOpts { bank_sites: true, ..o.clone() };
     let (a, b) = (generate(7, &o), generate(7, &on));
     assert_ne!(hash_model(&a), hash_model(&b), "the flag changes this layout");
-    assert!(b.buildings.len() < a.buildings.len() && b.buildings.len() >= 150, "{} houses against {}", b.buildings.len(), a.buildings.len());
-    assert_eq!(hash_model(&generate(4242, &o)), hash_model(&generate(4242, &on)), "and leaves a town with nothing in the water alone");
+    // Literals, measured: 186 houses off; 187 on (rules v10, Ruling IB: the wall off the water is also laid along the
+    // river's channel, `wallhug::settle_wall_on_shore`; it was 186 against a smaller count before).
+    assert_eq!((a.buildings.len(), b.buildings.len()), (186, 187), "houses off and on");
+    // Seed 4242 has nothing in the water; until rules v10 the flag left it alone to the model hash. Ruling IB lays its
+    // wall along the channel it runs beside, and it then houses 187 against 192 (measured).
+    let (c, d) = (generate(4242, &o), generate(4242, &on));
+    assert_eq!((c.buildings.len(), d.buildings.len()), (192, 187), "seed 4242's houses off and on");
 }
 
 /// Protects PS-6's far-bank replay (`generate::generate_laid`): a both-banks town whose grain houses it past

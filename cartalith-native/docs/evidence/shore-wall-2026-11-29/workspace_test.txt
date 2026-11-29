@@ -1,0 +1,560 @@
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_assets-2e7a8a02545f218c.exe)
+test result: ok. 244 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
+     Running tests\golden_parity_library.rs (C:/cw/shore_target\debug\deps\golden_parity_library-8849711007869375.exe)
+test result: ok. 32 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_manual_icons.rs (C:/cw/shore_target\debug\deps\golden_parity_manual_icons-bc50a53f73467d91.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_pack_manifest.rs (C:/cw/shore_target\debug\deps\golden_parity_pack_manifest-b60d799e45c92b91.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_pack_zip.rs (C:/cw/shore_target\debug\deps\golden_parity_pack_zip-a8545a8f34ff585c.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_placement.rs (C:/cw/shore_target\debug\deps\golden_parity_placement-e23a649ab1546e14.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_raster.rs (C:/cw/shore_target\debug\deps\golden_parity_raster-f34e2e79a875737b.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_scatter_rules.rs (C:/cw/shore_target\debug\deps\golden_parity_scatter_rules-79a8ae37c799e739.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_slicer.rs (C:/cw/shore_target\debug\deps\golden_parity_slicer-44d78530157dd3fc.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_zip_store.rs (C:/cw/shore_target\debug\deps\golden_parity_zip_store-491201db8400740a.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\hardening_asset_db.rs (C:/cw/shore_target\debug\deps\hardening_asset_db-2304b0e8a6fe61f0.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\hardening_v1_27.rs (C:/cw/shore_target\debug\deps\hardening_v1_27-1af3fc98ead7aaf7.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\lineart_ap10.rs (C:/cw/shore_target\debug\deps\lineart_ap10-17eb899e22a7df30.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.49s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_civ-d7219e84a83ede99.exe)
+test result: ok. 1185 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 19.45s
+     Running tests\bugsweep_road_edges.rs (C:/cw/shore_target\debug\deps\bugsweep_road_edges-8c2dc8d1a986f324.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\carve_leaves_no_pits.rs (C:/cw/shore_target\debug\deps\carve_leaves_no_pits-1d32a9597683dbaa.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\dry_active_craters.rs (C:/cw/shore_target\debug\deps\dry_active_craters-00c862fbbf7bd236.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ef9_mixed_edges.rs (C:/cw/shore_target\debug\deps\ef9_mixed_edges-0e48580c0194cddc.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ef9_refinement_gain.rs (C:/cw/shore_target\debug\deps\ef9_refinement_gain-46204461500045cf.exe)
+test result: ok. 27 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests\f33_dominant_stage_biome.rs (C:/cw/shore_target\debug\deps\f33_dominant_stage_biome-481339e54d603a2a.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\gf6_carve.rs (C:/cw/shore_target\debug\deps\gf6_carve-dff38524d44e21b8.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\gf6_identity_hashes.rs (C:/cw/shore_target\debug\deps\gf6_identity_hashes-d5b7abdd0a5b0216.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\gf6_karst_landmarks.rs (C:/cw/shore_target\debug\deps\gf6_karst_landmarks-f0a8e09bca5c777c.exe)
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.12s
+     Running tests\gf6_rock_landmarks.rs (C:/cw/shore_target\debug\deps\gf6_rock_landmarks-7d2f9d7209422e6d.exe)
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.07s
+     Running tests\golden_parity_affordance.rs (C:/cw/shore_target\debug\deps\golden_parity_affordance-b26bcc153812bcde.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_biome.rs (C:/cw/shore_target\debug\deps\golden_parity_biome-21ac79e0a445d090.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_carrying_capacity.rs (C:/cw/shore_target\debug\deps\golden_parity_carrying_capacity-e917684c1c3e676c.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_centrality_feedback.rs (C:/cw/shore_target\debug\deps\golden_parity_centrality_feedback-07cf13619c8b11c4.exe)
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_civ_tools.rs (C:/cw/shore_target\debug\deps\golden_parity_civ_tools-7217b341e80c1da3.exe)
+test result: ok. 16 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests\golden_parity_faction_aggregates.rs (C:/cw/shore_target\debug\deps\golden_parity_faction_aggregates-4034ddb5cd850a83.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\golden_parity_hierarchical_network.rs (C:/cw/shore_target\debug\deps\golden_parity_hierarchical_network-5c307f89ce0e3e27.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_labels.rs (C:/cw/shore_target\debug\deps\golden_parity_labels-653f0a30baa4fe20.exe)
+test result: ok. 21 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_metropolis_recovery.rs (C:/cw/shore_target\debug\deps\golden_parity_metropolis_recovery-0d654762366e5c15.exe)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_military.rs (C:/cw/shore_target\debug\deps\golden_parity_military-51a83d9a61954f68.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_resource_potentials.rs (C:/cw/shore_target\debug\deps\golden_parity_resource_potentials-b80597f6754b719e.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_road_consolidation.rs (C:/cw/shore_target\debug\deps\golden_parity_road_consolidation-23fcbe5661f46184.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_road_network.rs (C:/cw/shore_target\debug\deps\golden_parity_road_network-63a3665d404e6c6e.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_roster.rs (C:/cw/shore_target\debug\deps\golden_parity_roster-9853e66613f56cad.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_sea_routes.rs (C:/cw/shore_target\debug\deps\golden_parity_sea_routes-aaea859740ae0a51.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_settlement_naming.rs (C:/cw/shore_target\debug\deps\golden_parity_settlement_naming-4de3fb806405ae81.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_settlement_placement.rs (C:/cw/shore_target\debug\deps\golden_parity_settlement_placement-dd87bc2151ed8d9f.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_settlement_population.rs (C:/cw/shore_target\debug\deps\golden_parity_settlement_population-bf1a1a3d24513710.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_settlement_prereqs.rs (C:/cw/shore_target\debug\deps\golden_parity_settlement_prereqs-ae9c1033d6b138e4.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\golden_parity_settlement_suitability.rs (C:/cw/shore_target\debug\deps\golden_parity_settlement_suitability-491ea91cf11bb4a8.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\golden_parity_smelting_salt.rs (C:/cw/shore_target\debug\deps\golden_parity_smelting_salt-199ea635243f32ce.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\golden_parity_timeline_collapse.rs (C:/cw/shore_target\debug\deps\golden_parity_timeline_collapse-9db8bf2f97903f12.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_timeline_graph.rs (C:/cw/shore_target\debug\deps\golden_parity_timeline_graph-d6474830dc6c283d.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_timeline_orchestrator.rs (C:/cw/shore_target\debug\deps\golden_parity_timeline_orchestrator-d2100a03e5723330.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_urban_adapter.rs (C:/cw/shore_target\debug\deps\golden_parity_urban_adapter-371e0e46a6c9f241.exe)
+test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.86s
+     Running tests\golden_parity_village_connect.rs (C:/cw/shore_target\debug\deps\golden_parity_village_connect-0b33f85cfaf7a779.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.23s
+     Running tests\golden_parity_village_seeding.rs (C:/cw/shore_target\debug\deps\golden_parity_village_seeding-39d243a71c1273f5.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_want_counts.rs (C:/cw/shore_target\debug\deps\golden_parity_want_counts-b3bc025e171272aa.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_waterbodies.rs (C:/cw/shore_target\debug\deps\golden_parity_waterbodies-67c86fee7d778503.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_wildlife.rs (C:/cw/shore_target\debug\deps\golden_parity_wildlife-d3d22644f7da5fa9.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\industrial_army_driver_space.rs (C:/cw/shore_target\debug\deps\industrial_army_driver_space-b372c51da6528da8.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\industrial_below_band_ablation.rs (C:/cw/shore_target\debug\deps\industrial_below_band_ablation-e5070628377b60ec.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\integrated_drainage.rs (C:/cw/shore_target\debug\deps\integrated_drainage-7c6485ccb326e8dd.exe)
+test result: ok. 1 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.34s
+     Running tests\iterative_network.rs (C:/cw/shore_target\debug\deps\iterative_network-1ff6fca6b0f2d5c2.exe)
+test result: ok. 7 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 1.18s
+     Running tests\landmark_timing.rs (C:/cw/shore_target\debug\deps\landmark_timing-c716a51784a59cbb.exe)
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\mountain_relief_civ.rs (C:/cw/shore_target\debug\deps\mountain_relief_civ-0bab2adfceb2f0bf.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\route_km_on_map.rs (C:/cw/shore_target\debug\deps\route_km_on_map-d0cad56a01cce30b.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.77s
+     Running tests\route_points_in_bounds.rs (C:/cw/shore_target\debug\deps\route_points_in_bounds-b5a15a2917c92a2c.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.27s
+     Running tests\ruling_cd_batch1.rs (C:/cw/shore_target\debug\deps\ruling_cd_batch1-7a70e32fa19791c2.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ruling_cd_rivers.rs (C:/cw/shore_target\debug\deps\ruling_cd_rivers-91dcf4a0adf54a5a.exe)
+test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ruling_cd_slope.rs (C:/cw/shore_target\debug\deps\ruling_cd_slope-1b316e7f5c556f75.exe)
+test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ruling_eu_river_legs.rs (C:/cw/shore_target\debug\deps\ruling_eu_river_legs-735ad349a5b27837.exe)
+test result: ok. 22 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\volcano_cx_bars.rs (C:/cw/shore_target\debug\deps\volcano_cx_bars-d6682b89799d68dc.exe)
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\zero_length_route.rs (C:/cw/shore_target\debug\deps\zero_length_route-ceadc6b5d2cc4371.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_climate-b72162c94b405c85.exe)
+test result: ok. 27 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\deflect_flow_regression.rs (C:/cw/shore_target\debug\deps\deflect_flow_regression-deecd9d6adc14600.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_deflect_flow.rs (C:/cw/shore_target\debug\deps\golden_parity_deflect_flow-bec98f8fe2e6d39e.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_geoid.rs (C:/cw/shore_target\debug\deps\golden_parity_geoid-b121ebaf11227801.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_koppen.rs (C:/cw/shore_target\debug\deps\golden_parity_koppen-c3860b0571aa38b7.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_moisture_correctors.rs (C:/cw/shore_target\debug\deps\golden_parity_moisture_correctors-44ff03a83b6d43f7.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_ocean_current.rs (C:/cw/shore_target\debug\deps\golden_parity_ocean_current-1c7b1514345fa908.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_temperature.rs (C:/cw/shore_target\debug\deps\golden_parity_temperature-809a61b9dac38c1c.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_tides.rs (C:/cw/shore_target\debug\deps\golden_parity_tides-f90e6b64177f18f9.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_weather.rs (C:/cw/shore_target\debug\deps\golden_parity_weather-719adb9b8e5e03f2.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_windthrow.rs (C:/cw/shore_target\debug\deps\golden_parity_windthrow-4ffcf0d5b5260158.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ocean_current_regression.rs (C:/cw/shore_target\debug\deps\ocean_current_regression-c09c551c37691c2c.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_engine-5668a482bd7611c6.exe)
+test result: ok. 248 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 10.56s
+     Running tests\bake_real_world.rs (C:/cw/shore_target\debug\deps\bake_real_world-5526ea296ad9a420.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ef3_tile_erosion.rs (C:/cw/shore_target\debug\deps\ef3_tile_erosion-6516caa46df2b542.exe)
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.50s
+     Running tests\geology_gf1.rs (C:/cw/shore_target\debug\deps\geology_gf1-b630b7d9d3b45d8b.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.99s
+     Running tests\geology_gf11.rs (C:/cw/shore_target\debug\deps\geology_gf11-db2a056c74af3ddc.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.75s
+     Running tests\geology_gf2.rs (C:/cw/shore_target\debug\deps\geology_gf2-b371a09ef1a740d8.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.43s
+     Running tests\geology_gf4.rs (C:/cw/shore_target\debug\deps\geology_gf4-9a96190a0096fa8b.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.41s
+     Running tests\geology_gf5.rs (C:/cw/shore_target\debug\deps\geology_gf5-2ab9812a26945896.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.54s
+     Running tests\geology_gf6.rs (C:/cw/shore_target\debug\deps\geology_gf6-ebbd65a63f84cffe.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.25s
+     Running tests\geology_gf7.rs (C:/cw/shore_target\debug\deps\geology_gf7-218df8bb5a730f80.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.01s
+     Running tests\gf8_rock_paint.rs (C:/cw/shore_target\debug\deps\gf8_rock_paint-9e1f43827a1f3333.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.87s
+     Running tests\golden_parity_bake.rs (C:/cw/shore_target\debug\deps\golden_parity_bake-c19fa4f5efc95bfb.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_carve.rs (C:/cw/shore_target\debug\deps\golden_parity_carve-48969140ff9b323b.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_geojson.rs (C:/cw/shore_target\debug\deps\golden_parity_geojson-e2f2e3d00549e46f.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_pipeline.rs (C:/cw/shore_target\debug\deps\golden_parity_pipeline-3c3dbf7125680743.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_region_export.rs (C:/cw/shore_target\debug\deps\golden_parity_region_export-075dcd956d996817.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\golden_parity_sculpt_water.rs (C:/cw/shore_target\debug\deps\golden_parity_sculpt_water-f6e52c0b7732e53e.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\non_square_pipeline.rs (C:/cw/shore_target\debug\deps\non_square_pipeline-b5957e55b87888eb.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.62s
+     Running tests\peak_f29.rs (C:/cw/shore_target\debug\deps\peak_f29-66ff5a11bd347747.exe)
+test result: ok. 4 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests\thread_pool_setter_applies_first.rs (C:/cw/shore_target\debug\deps\thread_pool_setter_applies_first-c0af25a834f65346.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\thread_pool_setter_honesty.rs (C:/cw/shore_target\debug\deps\thread_pool_setter_honesty-37245ed47d044451.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\vector_features_real_world.rs (C:/cw/shore_target\debug\deps\vector_features_real_world-8877839e51721567.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.31s
+     Running tests\volcano_record.rs (C:/cw/shore_target\debug\deps\volcano_record-860621e09ffc9861.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.81s
+     Running tests\world_structure_orogeny.rs (C:/cw/shore_target\debug\deps\world_structure_orogeny-1eb0901478aad71e.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_erosion-b2996d79469ed75a.exe)
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.85s
+     Running tests\gf2_rock_stream_power.rs (C:/cw/shore_target\debug\deps\gf2_rock_stream_power-0702d0f1ee4e13eb.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\gf3_threshold_hillslope.rs (C:/cw/shore_target\debug\deps\gf3_threshold_hillslope-b29cceee18dbf4b8.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_droplet.rs (C:/cw/shore_target\debug\deps\golden_parity_droplet-56ee42fd2f8d9f26.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_passes.rs (C:/cw/shore_target\debug\deps\golden_parity_passes-08d1ccf603962e16.exe)
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_rebound.rs (C:/cw/shore_target\debug\deps\golden_parity_rebound-a5eb73a2c0ae2129.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_streampower.rs (C:/cw/shore_target\debug\deps\golden_parity_streampower-db3aed4cbe9f0384.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_thermal.rs (C:/cw/shore_target\debug\deps\golden_parity_thermal-90ceceaefa2ce25f.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\stream_power_refresh.rs (C:/cw/shore_target\debug\deps\stream_power_refresh-6b14ddaeb655b606.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_godot-4fde65f2a2f07d2d.exe)
+test result: ok. 1473 passed; 0 failed; 58 ignored; 0 measured; 0 filtered out; finished in 27.68s
+     Running tests\ac2_actions.rs (C:/cw/shore_target\debug\deps\ac2_actions-6d83fee579a9571b.exe)
+test result: ok. 26 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.89s
+     Running tests\ac2_live.rs (C:/cw/shore_target\debug\deps\ac2_live-e4b301bf16155534.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\ac4_live.rs (C:/cw/shore_target\debug\deps\ac4_live-4f17b4ae9b6f17da.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\appearance_ab_dump.rs (C:/cw/shore_target\debug\deps\appearance_ab_dump-e396cc6bdd60be64.exe)
+test result: ok. 45 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\appearance_tiers.rs (C:/cw/shore_target\debug\deps\appearance_tiers-1c5ad805c2f8f444.exe)
+test result: ok. 85 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.37s
+     Running tests\bake_raster.rs (C:/cw/shore_target\debug\deps\bake_raster-4a9808bbf44922e0.exe)
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+     Running tests\balanced_lake_shore.rs (C:/cw/shore_target\debug\deps\balanced_lake_shore-cfad4506a28497b9.exe)
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\base_lake_stamp.rs (C:/cw/shore_target\debug\deps\base_lake_stamp-90fbe9f67c3b2704.exe)
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\canopy_and_mottle.rs (C:/cw/shore_target\debug\deps\canopy_and_mottle-d68a6dfaca988c8a.exe)
+test result: ok. 73 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\cel_toon.rs (C:/cw/shore_target\debug\deps\cel_toon-46579063ddf2f127.exe)
+test result: ok. 62 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests\color_space.rs (C:/cw/shore_target\debug\deps\color_space-866c84e7a6b32062.exe)
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests\colour_paint.rs (C:/cw/shore_target\debug\deps\colour_paint-9fe0315ce2c51ffe.exe)
+test result: ok. 61 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.73s
+     Running tests\colour_paint_frames.rs (C:/cw/shore_target\debug\deps\colour_paint_frames-17e5a903cbd9bd06.exe)
+test result: ok. 44 passed; 0 failed; 8 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\edifice_furrow_tiles.rs (C:/cw/shore_target\debug\deps\edifice_furrow_tiles-fcb414e4dd69b1f3.exe)
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\export_bands.rs (C:/cw/shore_target\debug\deps\export_bands-4429a13e4cd4062a.exe)
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.66s
+     Running tests\export_options.rs (C:/cw/shore_target\debug\deps\export_options-042fa62cfafd2337.exe)
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\export_stream.rs (C:/cw/shore_target\debug\deps\export_stream-8d3fa2037a8a6e54.exe)
+test result: ok. 60 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 1.94s
+     Running tests\feature_icon_overlay.rs (C:/cw/shore_target\debug\deps\feature_icon_overlay-d8c45fe0689156a2.exe)
+test result: ok. 53 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+     Running tests\geology_micro_and_sky_fields.rs (C:/cw/shore_target\debug\deps\geology_micro_and_sky_fields-adadca56f1c88212.exe)
+test result: ok. 52 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\gf0_geology_harness.rs (C:/cw/shore_target\debug\deps\gf0_geology_harness-30cd03131989dec0.exe)
+test result: ok. 10 passed; 0 failed; 19 ignored; 0 measured; 0 filtered out; finished in 2.35s
+     Running tests\gf4_glacial_coastal.rs (C:/cw/shore_target\debug\deps\gf4_glacial_coastal-76082e7eb16b1df6.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\gf5_karst.rs (C:/cw/shore_target\debug\deps\gf5_karst-2e022bec20b856ae.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\gf6_rock_detail.rs (C:/cw/shore_target\debug\deps\gf6_rock_detail-610bcf88a3f17828.exe)
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\gf6_rock_ladder.rs (C:/cw/shore_target\debug\deps\gf6_rock_ladder-8b24ff4c34c0e50e.exe)
+test result: ok. 44 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_npr.rs (C:/cw/shore_target\debug\deps\golden_parity_npr-70fb974478fbc9c3.exe)
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_render.rs (C:/cw/shore_target\debug\deps\golden_parity_render-a3044ef692d0aba3.exe)
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_tile_biome.rs (C:/cw/shore_target\debug\deps\golden_parity_tile_biome-3c0c96a36d44b4d7.exe)
+test result: ok. 56 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests\hatch_shade_diag.rs (C:/cw/shore_target\debug\deps\hatch_shade_diag-ed9829a0d852b468.exe)
+test result: ok. 46 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\ice_column_ripple.rs (C:/cw/shore_target\debug\deps\ice_column_ripple-83b7e3e8d76509fe.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\lake_balance_generation.rs (C:/cw/shore_target\debug\deps\lake_balance_generation-2457d18f8b97cbc6.exe)
+test result: ok. 45 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.49s
+     Running tests\lake_balance_harness.rs (C:/cw/shore_target\debug\deps\lake_balance_harness-14d87f0b6c4b359e.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\lake_candidates_harness.rs (C:/cw/shore_target\debug\deps\lake_candidates_harness-1ca60fb3b37699d8.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\lake_floor_measurement.rs (C:/cw/shore_target\debug\deps\lake_floor_measurement-08ad61bc996052a6.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\lake_runoff_measurement.rs (C:/cw/shore_target\debug\deps\lake_runoff_measurement-3d9b84f6be0d841b.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\lattice_diag.rs (C:/cw/shore_target\debug\deps\lattice_diag-a481a975c4cdab14.exe)
+test result: ok. 44 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\lava_flows.rs (C:/cw/shore_target\debug\deps\lava_flows-e28ea343de464c6d.exe)
+test result: ok. 54 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests\layer_stack.rs (C:/cw/shore_target\debug\deps\layer_stack-f2199c5488f1c0c6.exe)
+test result: ok. 56 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests\litho_blend.rs (C:/cw/shore_target\debug\deps\litho_blend-1a8eee6636408c15.exe)
+test result: ok. 49 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\llm7_corpus.rs (C:/cw/shore_target\debug\deps\llm7_corpus-381eaffcf1af59d2.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\llm9_corpus.rs (C:/cw/shore_target\debug\deps\llm9_corpus-9efe1264fe58b574.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
+     Running tests\lod_d4_ice_and_snow.rs (C:/cw/shore_target\debug\deps\lod_d4_ice_and_snow-4b7c7b7fac5f455a.exe)
+test result: ok. 60 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\lod_d5_scale_aware.rs (C:/cw/shore_target\debug\deps\lod_d5_scale_aware-07f6d1cae4472af7.exe)
+test result: ok. 58 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.21s
+     Running tests\mountain_relief.rs (C:/cw/shore_target\debug\deps\mountain_relief-b075239878a54cfc.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\nonsquare.rs (C:/cw/shore_target\debug\deps\nonsquare-ca4de46bc00d620d.exe)
+test result: ok. 50 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.38s
+     Running tests\nwprev_cost.rs (C:/cw/shore_target\debug\deps\nwprev_cost-0b8d64cf67609380.exe)
+test result: ok. 0 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\pack_compositing.rs (C:/cw/shore_target\debug\deps\pack_compositing-c6f18b7e54fc094e.exe)
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\pack_marker_art.rs (C:/cw/shore_target\debug\deps\pack_marker_art-5a51b0b82ce3bbe0.exe)
+test result: ok. 51 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\pack_trait_badges.rs (C:/cw/shore_target\debug\deps\pack_trait_badges-1b9a49c93d22f9b7.exe)
+test result: ok. 57 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\paint_blend.rs (C:/cw/shore_target\debug\deps\paint_blend-d8ee67acbab58be7.exe)
+test result: ok. 63 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\paint_preview_cost.rs (C:/cw/shore_target\debug\deps\paint_preview_cost-b1d7aad7d369fde9.exe)
+test result: ok. 96 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\param_catalogue.rs (C:/cw/shore_target\debug\deps\param_catalogue-2bdc89aa1248218c.exe)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\params_mapping.rs (C:/cw/shore_target\debug\deps\params_mapping-aeb1213dc12c9f0a.exe)
+test result: ok. 59 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.58s
+     Running tests\pass_relief_measure.rs (C:/cw/shore_target\debug\deps\pass_relief_measure-02216412867ad564.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.42s
+     Running tests\planner_audit_journey.rs (C:/cw/shore_target\debug\deps\planner_audit_journey-0620d35eab68c03d.exe)
+test result: ok. 0 passed; 0 failed; 6 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\planner_audit_rivers.rs (C:/cw/shore_target\debug\deps\planner_audit_rivers-ac6e13136d3bce84.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\planner_audit_slope.rs (C:/cw/shore_target\debug\deps\planner_audit_slope-758e557e0456962f.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\playa_and_lake_depth.rs (C:/cw/shore_target\debug\deps\playa_and_lake_depth-653f18c187ad1869.exe)
+test result: ok. 56 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\project_document_channel.rs (C:/cw/shore_target\debug\deps\project_document_channel-d929370a3a5d3a95.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests\project_round_trip.rs (C:/cw/shore_target\debug\deps\project_round_trip-292a476c428b94e6.exe)
+test result: ok. 5 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.04s
+     Running tests\region_edit_limits.rs (C:/cw/shore_target\debug\deps\region_edit_limits-f811c29de4e4c78b.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.20s
+     Running tests\river_basin_routing_measurement.rs (C:/cw/shore_target\debug\deps\river_basin_routing_measurement-64e2da37b5fe295a.exe)
+test result: ok. 3 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\river_comb_harness.rs (C:/cw/shore_target\debug\deps\river_comb_harness-95de924e9d0047e1.exe)
+test result: ok. 2 passed; 0 failed; 5 ignored; 0 measured; 0 filtered out; finished in 0.62s
+     Running tests\river_entities.rs (C:/cw/shore_target\debug\deps\river_entities-f3c037c212f4dc8d.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running tests\river_gap_harness.rs (C:/cw/shore_target\debug\deps\river_gap_harness-01c894f1c836b915.exe)
+test result: ok. 2 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\river_gate_measurement.rs (C:/cw/shore_target\debug\deps\river_gate_measurement-3649a0f07509417d.exe)
+test result: ok. 0 passed; 0 failed; 2 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\river_lake_followup_measurement.rs (C:/cw/shore_target\debug\deps\river_lake_followup_measurement-35131e73db4fd296.exe)
+test result: ok. 44 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\river_realism_measurement.rs (C:/cw/shore_target\debug\deps\river_realism_measurement-0cd586ac9a033ac5.exe)
+test result: ok. 12 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\river_routing_measurement.rs (C:/cw/shore_target\debug\deps\river_routing_measurement-332bfaa84aece012.exe)
+test result: ok. 3 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\river_solid_tile.rs (C:/cw/shore_target\debug\deps\river_solid_tile-0e6d522a4fd9da5f.exe)
+test result: ok. 45 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\river_zoom_measurement.rs (C:/cw/shore_target\debug\deps\river_zoom_measurement-40baa5f5f3eaa609.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\rk7_knowledge_hardening.rs (C:/cw/shore_target\debug\deps\rk7_knowledge_hardening-63009c7a8f019160.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
+     Running tests\ruling_bi_style_presets.rs (C:/cw/shore_target\debug\deps\ruling_bi_style_presets-4d0ba1cfe9e55b64.exe)
+test result: ok. 50 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\satellite_relief.rs (C:/cw/shore_target\debug\deps\satellite_relief-d8082b57df0ca277.exe)
+test result: ok. 65 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+     Running tests\save_compression_measure.rs (C:/cw/shore_target\debug\deps\save_compression_measure-0010ae1499b75e6f.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\save_round_trip.rs (C:/cw/shore_target\debug\deps\save_round_trip-2151a275251b0a60.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\sculpt_live_l0_bench.rs (C:/cw/shore_target\debug\deps\sculpt_live_l0_bench-b849ca2a670b33a8.exe)
+test result: ok. 44 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\sdf_river_and_biome.rs (C:/cw/shore_target\debug\deps\sdf_river_and_biome-eb669fcc43034a7e.exe)
+test result: ok. 54 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests\slope_rock_and_wetness.rs (C:/cw/shore_target\debug\deps\slope_rock_and_wetness-e62c8011b5cb4338.exe)
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\sprite_filter.rs (C:/cw/shore_target\debug\deps\sprite_filter-faed5fdc49357b7c.exe)
+test result: ok. 47 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.42s
+     Running tests\tanaka_contours.rs (C:/cw/shore_target\debug\deps\tanaka_contours-c2aac591142dfb99.exe)
+test result: ok. 60 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\terrain_streak_spike.rs (C:/cw/shore_target\debug\deps\terrain_streak_spike-37c9e3660aa06543.exe)
+test result: ok. 46 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests\tile_shade_exag.rs (C:/cw/shore_target\debug\deps\tile_shade_exag-aa83521011391cf0.exe)
+test result: ok. 48 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.17s
+     Running tests\village_bands.rs (C:/cw/shore_target\debug\deps\village_bands-bf5c32fca824bc30.exe)
+test result: ok. 46 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\volcano_appearance.rs (C:/cw/shore_target\debug\deps\volcano_appearance-b47019178be54587.exe)
+test result: ok. 58 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 27.04s
+     Running tests\world_summary.rs (C:/cw/shore_target\debug\deps\world_summary-664f82735cc17b2d.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.19s
+     Running tests\zoom_detail_ladder.rs (C:/cw/shore_target\debug\deps\zoom_detail_ladder-497ab0e4c2027828.exe)
+test result: ok. 44 passed; 0 failed; 4 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\zr0_refine.rs (C:/cw/shore_target\debug\deps\zr0_refine-4ad64460bb0cf494.exe)
+test result: ok. 44 passed; 0 failed; 3 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_gpu-d9fcc67b5ff20533.exe)
+test result: ok. 102 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 6.67s
+     Running tests\affordance.rs (C:/cw/shore_target\debug\deps\affordance-ab7b34c66349cbda.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.61s
+     Running tests\multi_gpu.rs (C:/cw/shore_target\debug\deps\multi_gpu-f44f978c40ab8be4.exe)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 49.19s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_hydrology-e343ab80bc005051.exe)
+test result: ok. 66 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_flow.rs (C:/cw/shore_target\debug\deps\golden_parity_flow-71cc1810aebbcfc4.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_polylines.rs (C:/cw/shore_target\debug\deps\golden_parity_polylines-4059262d027588ae.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_river.rs (C:/cw/shore_target\debug\deps\golden_parity_river-58e3c68f6050b93d.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\tile_hydrology.rs (C:/cw/shore_target\debug\deps\tile_hydrology-8a34b502adfb4836.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_io-56f8c93dce53b8f7.exe)
+test result: ok. 161 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+     Running tests\golden_parity_real_export.rs (C:/cw/shore_target\debug\deps\golden_parity_real_export-6581eb5ec1d9c79c.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_save_writer.rs (C:/cw/shore_target\debug\deps\golden_parity_save_writer-943d1de101e589c0.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_tiles.rs (C:/cw/shore_target\debug\deps\golden_parity_tiles-bfb70098e5ed3489.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\legacy_records_import.rs (C:/cw/shore_target\debug\deps\legacy_records_import-8e7fe1471bd6e251.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\reference_geojson_round_trip.rs (C:/cw/shore_target\debug\deps\reference_geojson_round_trip-1afc0617585b1ecb.exe)
+test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_jsmath-4861cc48d501a50d.exe)
+test result: ok. 17 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.18s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_knowledge-324d66062f603558.exe)
+test result: ok. 77 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.34s
+     Running tests\knowledge_embed.rs (C:/cw/shore_target\debug\deps\knowledge_embed-82cf1d4bae69dee5.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 8.33s
+     Running tests\knowledge_eval.rs (C:/cw/shore_target\debug\deps\knowledge_eval-da5f4899dc3e6160.exe)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.76s
+     Running tests\knowledge_graph.rs (C:/cw/shore_target\debug\deps\knowledge_graph-8135deb0cc00bcab.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\knowledge_scale.rs (C:/cw/shore_target\debug\deps\knowledge_scale-b2f4a1f9216d3554.exe)
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\no_network.rs (C:/cw/shore_target\debug\deps\no_network-71a5a965d06558f6.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_llm-3118f812564053ef.exe)
+test result: ok. 293 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\ac1_static_sources.rs (C:/cw/shore_target\debug\deps\ac1_static_sources-0948eddc8e515299.exe)
+test result: ok. 2 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.03s
+     Running tests\llm1_bars.rs (C:/cw/shore_target\debug\deps\llm1_bars-0167ea089bb1aacc.exe)
+test result: ok. 20 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\llm3_live_fixtures.rs (C:/cw/shore_target\debug\deps\llm3_live_fixtures-b5989f5c610152df.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\llm4_bars.rs (C:/cw/shore_target\debug\deps\llm4_bars-a27a3ce8f8dcfa78.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\models_wires.rs (C:/cw/shore_target\debug\deps\models_wires-d24b23569447ad4d.exe)
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\no_network.rs (C:/cw/shore_target\debug\deps\no_network-54ac9bd8b35267f6.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_llm_loopback-039b5086e4479a77.exe)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\loopback.rs (C:/cw/shore_target\debug\deps\loopback-45cbc3962aea6912.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.29s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_noise-0f057d7ffebdc0f3.exe)
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity.rs (C:/cw/shore_target\debug\deps\golden_parity-c64a36464072cb6a.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_periodic.rs (C:/cw/shore_target\debug\deps\golden_parity_periodic-3528f6504980407d.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_rng-16026583c02aae60.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity.rs (C:/cw/shore_target\debug\deps\golden_parity-a20581c168f318ef.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_spatial-ad71387f5266b525.exe)
+test result: ok. 199 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 4.72s
+     Running tests\golden_parity_geo.rs (C:/cw/shore_target\debug\deps\golden_parity_geo-430892631f6a7fd5.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_measure_poly.rs (C:/cw/shore_target\debug\deps\golden_parity_measure_poly-1f55b167303ebb51.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_paint.rs (C:/cw/shore_target\debug\deps\golden_parity_paint-6a701ca9a0d5fa20.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_pyramid.rs (C:/cw/shore_target\debug\deps\golden_parity_pyramid-a6da9697b930ca21.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_region.rs (C:/cw/shore_target\debug\deps\golden_parity_region-06348d80998eba29.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_terrain-a8e6c0778662901a.exe)
+test result: ok. 299 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+     Running tests\golden_parity.rs (C:/cw/shore_target\debug\deps\golden_parity-28ed29f46a79e500.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_age.rs (C:/cw/shore_target\debug\deps\golden_parity_age-b27d565f44641176.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_amplify.rs (C:/cw/shore_target\debug\deps\golden_parity_amplify-46b61882bdccabbc.exe)
+test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_assign.rs (C:/cw/shore_target\debug\deps\golden_parity_assign-640c7ce9bdb94c3b.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_blur.rs (C:/cw/shore_target\debug\deps\golden_parity_blur-f3fa51c6ac058137.exe)
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_center.rs (C:/cw/shore_target\debug\deps\golden_parity_center-e649265dcb461340.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_fjord.rs (C:/cw/shore_target\debug\deps\golden_parity_fjord-e81c8c724b4de21c.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_flex_hetero_resist.rs (C:/cw/shore_target\debug\deps\golden_parity_flex_hetero_resist-7784a90682d84163.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_height.rs (C:/cw/shore_target\debug\deps\golden_parity_height-380e8e4f09dc7834.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_infer.rs (C:/cw/shore_target\debug\deps\golden_parity_infer-08019b89dcb547a7.exe)
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_landform.rs (C:/cw/shore_target\debug\deps\golden_parity_landform-49c586926b301603.exe)
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_orogeny.rs (C:/cw/shore_target\debug\deps\golden_parity_orogeny-8a2c03e14048169f.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_plate_circular_mean.rs (C:/cw/shore_target\debug\deps\golden_parity_plate_circular_mean-110cb8c2a82033a3.exe)
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+     Running tests\golden_parity_plates.rs (C:/cw/shore_target\debug\deps\golden_parity_plates-8de60f22e03c8436.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_sculpt.rs (C:/cw/shore_target\debug\deps\golden_parity_sculpt-474e34ca4c8f8a67.exe)
+test result: ok. 23 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\golden_parity_stress.rs (C:/cw/shore_target\debug\deps\golden_parity_stress-89ea673392657a54.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_tile_render.rs (C:/cw/shore_target\debug\deps\golden_parity_tile_render-c1165083d37a9e17.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_volc_craters.rs (C:/cw/shore_target\debug\deps\golden_parity_volc_craters-d24bdfe7f68feb7a.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_volc_provinces.rs (C:/cw/shore_target\debug\deps\golden_parity_volc_provinces-8c5d355654d697d0.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_world_structure.rs (C:/cw/shore_target\debug\deps\golden_parity_world_structure-425ed52c9d78f3bf.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\golden_parity_zoom_detail.rs (C:/cw/shore_target\debug\deps\golden_parity_zoom_detail-05772472e0c4fc42.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\volcano_edifice.rs (C:/cw/shore_target\debug\deps\volcano_edifice-4576a8ebea3bb06e.exe)
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running tests\volcano_transform_boundaries.rs (C:/cw/shore_target\debug\deps\volcano_transform_boundaries-73bcb0f7f0e9dfca.exe)
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.24s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_trace-2b6a2c2c1fe3bf7b.exe)
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+     Running tests\roundtrip.rs (C:/cw/shore_target\debug\deps\roundtrip-5e9a576dd7e6d1be.exe)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_urban-4fdc2936765c8fad.exe)
+test result: ok. 568 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 41.45s
+     Running unittests src\lib.rs (C:/cw/shore_target\debug\deps\cartalith_vault-8cbbbfa0a55fe3a8.exe)
+test result: ok. 267 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.40s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 1 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+rc 0
