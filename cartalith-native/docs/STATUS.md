@@ -261,7 +261,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (`landmark_filter_panel.gd`); Assets ▸ Landmark types is one window (Ruling EH). An unnamed landmark is linked by its
   type and nearest place; user-given names are saved (Rulings EI, EL). Generated landmarks and hand icons are one layer
   with two origins (ruling 14).
-- **Open:** six kinds still `buildable: false` (M8), M9's remainder (`LANDMARK_GENERATION_SCOPE.md`).
+- **Open:** six kinds still `buildable: false` (M8). M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
 - History: `archive/STATUS_2026-11-29.md` ("Landmarks: the 12 remaining M8 kinds …").
 
 ### Timeline and story
@@ -438,8 +438,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   change signal) shows it. Drive `godot-project/tools/touch_grab_drive.gd` on phone (450 x 975 at 1.171875, the 384 x 832
   dp layout of 1080 x 2340 at 2.8125, whose window does not fit this screen), tablet and desktop; mutants
   `tools/touch_grab_mutants.py` (eight, each turns the phone run red on its own check). Not yet checked on a device.
+- **GUI replacement stages 3, 5, 6, 7** (re-opened against the shell 2026-11-29; the stage numbers are `00-REPLACEMENT-PLAN.md` section 3's). Stage 3 (menus) is superseded by content: the bar is eight menus (`menus.gd` `add_menu`: File, Edit, Assets, Records, Story, Preferences, Window, Help; Ruling DY renamed World to Records, SM-1 added Story) and its grouping is Ruling IK's restructure (`OUTSTANDING_WORK.md` row 5a, IA-0 to IA-7); `--menuH` 36 is `DccTheme.H_MENU_BAR`. Stage 5 is built in every part but one, each part reshaped by a later ruling: the right dock is the Context panel (`right_dock.gd` `CTX_*`, `show_measure`, `show_region`, `show_stops`, `show_anno`, `show_territory`, `show_way`, `show_journey`; PC-4, PC-10, Ruling DY); the tool-options bar holds tool settings only (Ruling DZ; `tool_bar.gd` and the workspaces' `set_tool_options` rows); `statusMid` is `app.gd::_refresh_status_mid`; the timeline is `dcc_shell.gd::_build_timeline` (`TL_SPEEDS`); the viewport furniture is `viewport_host.gd` (`_layers_btn`, `_readout_label`, `_coords_label`, the scale bar) with `layers_popover.gd` (keys 1-8) and `section_strip.gd`; the tool palette is `global_tools.gd`. The one unbuilt part is the desktop toast stack (a row in `OUTSTANDING_WORK.md`). Stage 6 (phone) is superseded by Rulings DT, DU, DX, DY, EG and EH and MS-1 to MS-11 (`phone_menu.gd`, `phone_domain_fan.gd`; `spec/06-phone.md` stays verbatim, Ruling DT); what is left of it is MS-10's device pass and BUILD_ANSWERS section 4, each its own row. Stage 7 is closed: the plan says the prototypes do not specify the windows, so there is no spec to compare, and each of the eight surviving windows takes its colours from `DccTheme` and `DccWidgets` (the only hex literals are swatches in `asset_library_window.gd`). No pixel-level pass of the superseded `spec/03` and `spec/05` layouts was run, and none is wanted: the rulings above replaced them.
 - **Open:** Ruling HO's tablet worlds grid, touch scroll in the windows the census cannot drive, GUI replacement
-  stages 3 and 5 to 7, BUILD_ANSWERS §3/§4, `DCC_SHELL_SPEC.md` §11, F5 ring slots (`OUTSTANDING_WORK.md`).
+  stage 5's desktop toast, BUILD_ANSWERS §3/§4, `DCC_SHELL_SPEC.md` §11, F5 ring slots (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (DCC shell, GUI replacement and Map context groups; MS-1 to MS-11 and PC
   entries; shell batches A and B).
 - **Touch scroll in windows** (2026-11-29, closes OUTSTANDING's "Touch scroll, still blocking after shell batch B"): the
@@ -932,7 +933,7 @@ ledger, with each row's evidence, is `archive/STATUS_2026-11-29.md` "Milestone l
 - **Android build and device · `ANDROID_BUILD_SCOPE.md`.** done*: AND-1, AND-2; done: AND-3, AND-4a, AND-4b, AND-4c, AND-4d, AND-4e, AND-5, AND-7, AND-9, AND-10, AND-13; unverified: AND-6, AND-8; declined: AND-11, AND-12.
 - **DCC shell · `DCC_SHELL_SCOPE.md`.** done: DCC-1, DCC-2, DCC-3, DCC-T3, DCC-P412; unverified: DCC-T2.
 - **GUI feature parity · `archive/GUI_FEATURE_PARITY_SCOPE.md`.** done: GFP-1, GFP-3, GFP-4, GFP-5, GFP-6, GFP-7, GFP-8; partial: GFP-2.
-- **GUI replacement, 2026-08-31 · `design/dcc-environment-2026-08-31/spec/00-REPLACEMENT-PLAN.md`.** done: RP-0, RP-S1, RP-S2, RP-S4; superseded in part: RP-S3, RP-S5; superseded: RP-S6; not run as a pass: RP-S7.
+- **GUI replacement, 2026-08-31 · `design/dcc-environment-2026-08-31/spec/00-REPLACEMENT-PLAN.md`.** done: RP-0, RP-S1, RP-S2, RP-S4, RP-S7 (2026-11-29); superseded: RP-S3, RP-S6; built but for the desktop toast: RP-S5 (re-opened 2026-11-29, see "GUI replacement stages 3, 5, 6, 7" above).
 - **Map context · `MAP_CONTEXT_SCOPE.md`.** done: CM-1; done 2026-09-26: CM-2, CM-3, CM-5; verified 2026-09-26: CM-4; done 2026-09-27: CM-6; built 2026-09-28: CM-7.
 - **Superseded desktop shell · `archive/GUI_SHELL_SCOPE.md`.** declined: GSS-1, GSS-2, GSS-3, GSS-4.
 - **Export · `EXPORT_SCOPE.md`.** done: EXP-E1, EXP-E2, EXP-E3; built: EXP-E4; partial: EXP-E5.

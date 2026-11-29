@@ -47,7 +47,6 @@ GUI, then engine, then the LLM interface).
 - Town pins: the painted icon set has no `temple`; a landmark hidden by Ruling FC still suppresses its generated icon at its cell. `PinMarker.KIND_ICON`.
 - `map_overlay.gd`'s `_town_half_km` comment still says "planned box"; `forget_urban_layout(index)` does not re-read the boxes.
 - Landmark M8: six kinds still `buildable: false` (saddle, river crossing, temple, pilgrimage site, tomb, monument; the four cultural ones need designs). `cartalith-civ/src/landmark.rs` `kinds()`.
-- Landmark M9 remainder (verify). `LANDMARK_GENERATION_SCOPE.md`.
 - Alignment-audit gaps (D29/H, history in `archive/ALIGNMENT_AUDIT.md`): economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
 
 ### Rivers, water and terrain generation
@@ -95,7 +94,7 @@ GUI, then engine, then the LLM interface).
 - Touch scroll census coverage (`tools/shell_batch_b_census_drive.gd`; the measured fixes are in `STATUS.md`, "Touch scroll in windows"): the census does not drive the Journey planner (the tablet and phone view swap, the desktop window), the native file pickers, the Context tab windows, the City Viewer tabs past the first, or any window that only opens in a world state it never builds. `ramp_bar.gd` owns its drag on purpose and stays out.
 - Phone: the Splat/Biomes probes (Ruling EH item 1 follow-up; owner decision pending).
 - Phone 2026-10-26 finding, device only: SwiftKey IME duplication when editing the Save-as name with `adb` key events (unverified with a human typist). `dcc_shell.gd`.
-- GUI replacement stages 3, 5, 6 and 7: re-open each spec against the shell and close or narrow (verify; RP-S6 superseded). `design/dcc-environment-2026-08-31/spec/`.
+- GUI replacement stage 5 remainder (verified 2026-11-29; stages 3, 6, 7 closed, `STATUS.md` "GUI replacement stages 3, 5, 6, 7"): the desktop has no toast stack (`spec/05-right-dock-and-bars.md` section 5.8: pills over the viewport, 2 600 ms, at most 3); only the phone has one (`DccShell._show_phone_toast`, `phone_toast`), and the desktop says a refusal on the status line or in a dialog's count line. The owner's call whether the desktop wants it.
 - BUILD_ANSWERS §3: Data manager screenshots for the owner's approval. `data_manager_window.gd`.
 - BUILD_ANSWERS §4: content descriptions, dynamic type, the 48 dp sweep, screenshots.
 - `DCC_SHELL_SPEC.md` §11: the 51 stale citations (as parity rows).
