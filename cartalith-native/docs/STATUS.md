@@ -346,7 +346,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Also built, by name:** colour paint's per-point pen strength (Ruling EQ item 1); a per-tool choice of what pen
   pressure does (Ruling EM item 3); vault notes on labels and icons (Ruling EQ item 2); Change kind for generated
   landmarks and `PoiKind::Inn` (PP-7); the pin palette's tablet and phone forms (PP-6).
-- **Open:** ET-C2/Curves drag cost, ET-D2/D3 pen press point, the Icon and POI tools' touch drags, the IF leftovers
+- **Open:** ET-C2/Curves drag cost, ET-D2/D3 pen press point, the icon's resize handle on touch, the IF leftovers
   (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (Tool system and Sculpt live groups; "Colour paint CP-4 to CP-7 …";
   "Standard stylus input built …"; "Stylo 2 Pen link built …"; pin palette entries).
@@ -424,6 +424,20 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   spacer went with it. Drive `godot-project/tools/undo_chip_commit_drive.gd` (phone: Way and Label pills clear, tap
   Commit after a fjord carve and it commits; desktop and tablet: their Commit still commits); mutant
   `tools/undo_chip_commit_mutant.py lift` turns the phone run red (8 checks). Not yet checked on a device.
+- **Touch grab and gesture guards** (2026-11-29): on touch the Icon and Pins tools' one-finger drags no longer pan
+  when they start on what the tool can drag. `ViewportHost.touch_grab_cb` routes by the armed tool
+  (`CartographyWorkspace._touch_grab`): Label as before, Icon on the selected icon's box or handle (`_icon_touch_grab`;
+  selected only, so a brushed stand still pans), Pins on any placed pin (`_poi_touch_grab`); a drag on bare map still
+  pans. The Icon tool gained a move: a plain press on an icon selects it and a drag carries it through `icon_move`, one
+  undo step (`IconDragMode.MOVE`); on touch the icon's box wins over its finger-sized handle circle, the mouse keeps the
+  reference's handle-first order. A moved icon is re-selected so the Context panel does not call it deleted
+  (`RightDock._live_icon` keys by position), and on the phone the right sheet the press opened is closed again. Godot
+  4.7.2's double delivery of a `parse_input_event` gesture is now dropped for the map's pan gesture
+  (`ViewportHost._last_pan_sig`) and the City Viewer's pinch (`CityViewerWindow._last_magnify_sig`), as the map's
+  magnify already was. `DccApp._refresh_undo_ui` now refreshes the phone undo chip, so a planner stop press (which has no
+  change signal) shows it. Drive `godot-project/tools/touch_grab_drive.gd` on phone (450 x 975 at 1.171875, the 384 x 832
+  dp layout of 1080 x 2340 at 2.8125, whose window does not fit this screen), tablet and desktop; mutants
+  `tools/touch_grab_mutants.py` (eight, each turns the phone run red on its own check). Not yet checked on a device.
 - **Open:** Ruling HO's tablet worlds grid, touch scroll on a few controls, GUI replacement
   stages 3 and 5 to 7, BUILD_ANSWERS §3/§4, `DCC_SHELL_SPEC.md` §11, F5 ring slots (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (DCC shell, GUI replacement and Map context groups; MS-1 to MS-11 and PC

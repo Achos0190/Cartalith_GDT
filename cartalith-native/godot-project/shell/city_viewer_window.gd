@@ -108,6 +108,8 @@ var _settlement: Dictionary = {}
 ## Canvas view state — `_zoom` multiplies the fit scale, `_pan` is a screen
 ## offset applied after it.
 var _zoom := 1.0
+## The last pinch the canvas applied, `[process frame, centre, factor]`: the repeat guard in the magnify arm of the canvas input.
+var _last_magnify_sig: Array = []
 ## Screen-space pan offset of the canvas, applied after the fit scale (see the comment above);
 ## changed by `_zoom_by` and the drag handler, zeroed by `_reset_view`, read by `_draw_canvas`.
 var _pan := Vector2.ZERO
@@ -1190,6 +1192,14 @@ func _on_canvas_input(event: InputEvent) -> void:
 		## underneath takes the second half of the gesture (the canvas's own
 		## "one primary gesture per region" rule).
 		var mg := event as InputEventMagnifyGesture
+		## Godot 4.7.2 delivers a gesture sent through `Input.parse_input_event` (Android's gesture handler) twice in
+		## one frame, so one pinch of factor f zoomed f squared (`ViewportHost._input`'s magnify arm, which this guard
+		## copies). The repeat is the same frame, centre and factor; two genuine pinches in one frame differ and both apply.
+		var sig := [Engine.get_process_frames(), mg.position, mg.factor]
+		if sig == _last_magnify_sig:
+			_canvas.accept_event()
+			return
+		_last_magnify_sig = sig
 		_zoom_by(mg.factor, mg.position)
 		_canvas.accept_event()
 

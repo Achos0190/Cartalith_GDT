@@ -389,7 +389,8 @@ const _TP_FINGERNAV := 8
 
 var _tool_kind := TOOL_NONE
 ## A placing tool's "this press lands on what I hold" test: `Callable(screen_pos: Vector2) -> bool`, or invalid. Set by the
-## tool's owner (`CartographyWorkspace` for Label); consulted only for a one-finger press with a `TOOL_PLACING` tool armed.
+## tool's owner (`CartographyWorkspace._touch_grab`, for Label, Icon and Pins); consulted only for a one-finger press with a
+## `TOOL_PLACING` tool armed.
 var touch_grab_cb: Callable = Callable()
 var _tp := _TP_IDLE
 var _tp_origin := Vector2.ZERO
@@ -1345,6 +1346,8 @@ func rebuild_chrome() -> void:
 ## a dock must still clear `_panning`, or the camera sticks to the cursor.
 ## The last magnify gesture `_input` applied, `[process frame, pivot, factor]`: see the `InputEventMagnifyGesture` arm.
 var _last_magnify_sig: Array = []
+## The last pan gesture `_input` applied, `[process frame, position, delta]`: the same repeat guard, see `InputEventPanGesture`.
+var _last_pan_sig: Array = []
 
 func _input(event: InputEvent) -> void:
 	## **3D-1: while the 3D view is shown, the 2D camera takes nothing.** This
@@ -1476,6 +1479,14 @@ func _input(event: InputEvent) -> void:
 		## real pinch (which fires both) still zooms and pans exactly once
 		## each, like the reference's single `touchmove` does.
 		var pg := event as InputEventPanGesture
+		## The magnify arm's repeat guard, for the same Godot 4.7.2 double delivery (`tools/pinch_drive.gd`'s DIAG line
+		## counts a pan sent through `Input.parse_input_event` twice too): an identical event in the same frame is the
+		## second delivery and is dropped, so one two-finger drag moves the map once, not twice.
+		var psig := [Engine.get_process_frames(), pg.position, pg.delta]
+		if psig == _last_pan_sig:
+			get_viewport().set_input_as_handled()
+			return
+		_last_pan_sig = psig
 		_camera.position -= pg.delta
 		_update_lod()
 		get_viewport().set_input_as_handled()
@@ -1840,8 +1851,9 @@ func _touch_press(mb: InputEventMouseButton) -> bool:
 		_tp = _TP_PANLATCH
 	elif _tool_kind == TOOL_PLACING and touch_grab_cb.is_valid() and bool(touch_grab_cb.call(mb.position)):
 		## Labels on touch (owner report 2026-11-23, "impossible to modify existing labels"): a placing tool's drag
-		## pans, so a selected label could never be moved or resized by finger. The armed tool says this press
-		## lands on something it already holds (the selected label's body or a handle); the finger is then the
+		## pans, so a selected label could never be moved or resized by finger, nor an icon or a pin moved. The armed
+		## tool says this press lands on something it can drag (a selected label's body or handle, the selected icon or
+		## its handle, any placed pin); the finger is then the
 		## tool's, exactly as with a drawing tool, and the overlay still withholds the press so a tap is a tap.
 		_tp = _TP_DRAW
 	elif _tool_kind == TOOL_DRAWING:

@@ -7606,8 +7606,13 @@ func redo_last() -> void:
 
 ## Refresh the Edit menu's Undo/Redo rows (a disabled row swallows its accelerator,
 ## `menus.gd::refresh_undo_rows`) and the toolbar squares.
+## Also refreshes the phone's undo chip. The planner's stop steps report their changes only here (`_record_step`,
+## `stops_undo`, `stops_redo` in `journey_planner_view.gd`): a stop press has no change signal of its own, and the chip only listened to the
+## bridge and the look, group and year histories (OUTSTANDING_WORK, "the undo chip does not refresh on a planner stop
+## press"). `_refresh_phone_undo_chip` does nothing where no chip is built (desktop, tablet).
 func _refresh_undo_ui() -> void:
 	menus.refresh_undo_rows()
+	_refresh_phone_undo_chip()
 	if has_method("_refresh_menu_squares"):
 		call("_refresh_menu_squares")
 

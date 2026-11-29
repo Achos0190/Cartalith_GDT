@@ -222,13 +222,12 @@ enum DragMode { NONE, MOVE, RESIZE, ROTATE, ARC }
 ## `DragMode` above (`GUI_GAP_REGISTER.md` CA-05: `icon_handles()` returns
 ## exactly one circle, `"resize"`, since a manually-placed icon has no
 ## rotate/arc field at all -- `icon_bridge.rs`'s own doc comment). `MOVE`
-## has no counterpart here: a box hit **selects** (2026-09-01 -- see
-## `_on_icon_click`, which now calls `icon_hit_test` the way the Label tool
-## calls `label_hit_test`) but does not start a move-drag, because there is
-## no `icon_move` binding to drag against -- `icon_bridge.rs` exposes
-## place, hit-test, resize and delete and nothing that rewrites an icon's
-## `x`/`y`. Deleting and re-placing is the wired alternative.
-enum IconDragMode { NONE, RESIZE }
+## (2026-11-29, the touch-grab row): a plain press on an icon selects it and
+## starts a move-drag through `EngineBridge.icon_move` (the context card's
+## Move row's binding), so a drag carries it and a press with no travel only
+## selects. While MOVE is set, `_icon_drag_cx`/`_cy` hold the grab offset, not
+## a centre.
+enum IconDragMode { NONE, RESIZE, MOVE }
 
 # -- Icon tool state (UI-side only -- the engine holds the authoritative armed
 # selection via `icon_arm`; this is just what the tool options row shows and
@@ -282,11 +281,12 @@ var _icon_clear_btn: Button
 # `_label_drag_*` fields one handle down; see `IconDragMode`'s own doc
 # comment. --------------------------------------------------------------
 var _icon_drag_mode := IconDragMode.NONE
-## Index of the icon whose resize handle is being dragged, `-1` when none; set on grab, cleared by `_on_any_tool_armed` and `_on_world_changed`.
+## Index of the icon being resized or moved, `-1` when none; set on grab, cleared by `_on_any_tool_armed` and `_on_world_changed`.
 var _icon_drag_index := -1
-## Grid-space centre x of the dragged icon (`icon.x + 0.5`), captured at drag start and passed to `bridge.icon_resize`.
+## RESIZE: grid-space centre x of the dragged icon (`icon.x + 0.5`), captured at drag start and passed to `bridge.icon_resize`.
+## MOVE: the grab offset in x (press point minus `icon.x`).
 var _icon_drag_cx := 0.0
-## Grid-space centre y of the dragged icon (`icon.y + 0.5`), captured at drag start.
+## RESIZE: grid-space centre y of the dragged icon (`icon.y + 0.5`), captured at drag start. MOVE: the grab offset in y.
 var _icon_drag_cy := 0.0
 ## Distance from the grab point to the icon centre at drag start, floored at 1.0 cell (no source found for the floor at this line) so a resize ratio never divides by ~0.
 var _icon_drag_start_dist := 0.0
@@ -1287,7 +1287,9 @@ func _register_tools() -> void:
 	app.register_tool_drag_handler("label", _on_label_drag)
 	app.register_tool_release_handler("label", _on_label_release)
 	## Owner report 2026-11-23: on touch a drag with the Label tool panned the map, so no label could be moved or resized.
-	app.viewport.touch_grab_cb = _label_touch_grab
+	## The Icon and Pins tools had the same fault (OUTSTANDING_WORK "Labels on touch ... Still open from it"), so the one
+	## hook routes by the armed tool (`_touch_grab`).
+	app.viewport.touch_grab_cb = _touch_grab
 
 	## Neither tool needs its own Escape handler: `DCC_SHELL_SPEC.md` §4.5.6's
 	## "otherwise disarms back to Inspect" is exactly `app.gd`'s own default
@@ -1662,7 +1664,12 @@ func _on_icon_click(gx: float, gy: float) -> void:
 		return
 
 	var sel := bridge.icon_get_selected()
-	if sel >= 0 and mode == EngineBridge.SEL_REPLACE and bridge.icon_get_selection().size() == 1:
+	## On a touch form the handle's circle is finger-sized (`icon_handles` takes the zoom) and covers a small icon whole
+	## (measured 2026-11-29, `tools/touch_grab_drive.gd`: r 6.4 cells around a point 1.3 cells off a ~2-cell icon on the
+	## phone), so the reference's handle-first order left a finger no way to move it. There a press on the icon's own box
+	## moves it and the rest of the circle still resizes; the mouse keeps the reference's order.
+	var on_body := DccTheme.is_touch() and sel >= 0 and bridge.icon_pick_all(gx, gy).has(sel)
+	if sel >= 0 and not on_body and mode == EngineBridge.SEL_REPLACE and bridge.icon_get_selection().size() == 1:
 		var h: Dictionary = bridge.icon_handles(sel, app.viewport.zoom()).get("resize", {})
 		if not h.is_empty() and Vector2(gx, gy).distance_to(Vector2(h["x"], h["y"])) <= float(h["r"]):
 			_begin_icon_handle_drag(sel, gx, gy)
@@ -1683,7 +1690,17 @@ func _on_icon_click(gx: float, gy: float) -> void:
 	## `IconEditor::hit_test` performs the selection itself, in whichever mode
 	## the modifier named (`EngineBridge.SEL_*`): plain click replaces,
 	## Ctrl/Cmd adds or removes, Shift takes the range from the last one.
-	if bridge.icon_hit_test_mode(gx, gy, mode) >= 0:
+	var hit := bridge.icon_hit_test_mode(gx, gy, mode)
+	if hit >= 0:
+		## A plain press on an icon also starts a MOVE (`_on_icon_drag` carries it; a press with no travel only selected
+		## it). The touch twin is `_icon_touch_grab`, which hands a finger on the selected icon to this press.
+		if mode == EngineBridge.SEL_REPLACE:
+			var ic := bridge.icon_get(hit)
+			if ic.has("x") and ic.has("y"):
+				_icon_drag_mode = IconDragMode.MOVE
+				_icon_drag_index = hit
+				_icon_drag_cx = gx - float(ic["x"])   ## MOVE keeps the grab offset here, so the icon does not jump to the finger
+				_icon_drag_cy = gy - float(ic["y"])
 		_update_icon_handles_overlay()
 		_rebuild_icon_panel()
 		return
@@ -1724,7 +1741,9 @@ func _begin_icon_handle_drag(index: int, gx: float, gy: float) -> void:
 
 ## Handles pointer movement while the Icon tool is armed: with the density brush
 ## on, stamps under the pointer and refreshes only if something was placed; with
-## a resize handle grabbed, rescales that icon about its centre. Deliberately does
+## a resize handle grabbed, rescales that icon about its centre; with an icon
+## pressed (MOVE), carries it, keeping the grab offset (one undo step: the
+## press opened the annotation stream, the release closes it). Deliberately does
 ## not rebuild the list panel per sample (frame drops); `_on_icon_release` does it
 ## once.
 func _on_icon_drag(gx: float, gy: float) -> void:
@@ -1738,7 +1757,14 @@ func _on_icon_drag(gx: float, gy: float) -> void:
 		if bridge.icon_brush_stamp(gx, gy) > 0:
 			app.viewport.refresh_annotations()
 		return
-	if _icon_drag_mode != IconDragMode.RESIZE or _icon_drag_index < 0:
+	if _icon_drag_index < 0:
+		return
+	if _icon_drag_mode == IconDragMode.MOVE:
+		if bridge.icon_move(_icon_drag_index, gx - _icon_drag_cx, gy - _icon_drag_cy):
+			app.viewport.refresh_annotations()
+			_update_icon_handles_overlay()
+		return
+	if _icon_drag_mode != IconDragMode.RESIZE:
 		return
 	bridge.icon_resize(_icon_drag_index, _icon_drag_cx, _icon_drag_cy, gx, gy, _icon_drag_start_dist)
 	app.viewport.refresh_annotations()
@@ -1758,9 +1784,20 @@ func _on_icon_release(_gx: float, _gy: float, _valid: bool) -> void:
 		_rebuild_icon_panel()
 		return
 	if _icon_drag_mode != IconDragMode.NONE:
+		var moved := _icon_drag_mode == IconDragMode.MOVE
+		var idx := _icon_drag_index
 		_icon_drag_mode = IconDragMode.NONE
 		_icon_drag_index = -1
 		_rebuild_icon_panel()   ## Syncs the list row's own `×scale` readout to the drag's final value.
+		## A moved icon is re-selected so the Context panel re-reads its row: `RightDock._live_icon` keys the icon it shows
+		## by position too, and called the moved icon deleted (seen 2026-11-29 on the phone, `touch_grab_drive.gd`).
+		if moved and app.selection == {"kind": "icon", "id": idx}:
+			app.select("icon", idx, {"history": false})
+		## The press selected the icon, and on the phone a selection opens the right sheet over the map; a tap hides it
+		## again (`DccApp._on_element_tapped`, Ruling EO), a drag never reached that. A move is not a request to read, so
+		## the sheet goes too: the moved icon stays in view, its detail a swipe away. A no-op off the phone.
+		if moved:
+			app.phone_hide_right_sheet()
 
 
 ## Builds the "Placed icons" section: the list body that `_rebuild_icon_panel`
@@ -2034,7 +2071,56 @@ func _auto_label_at(gx: float, gy: float) -> String:
 	return app.viewport.overlay.generated_label_key_at(gx, gy)
 
 
-## `ViewportHost.touch_grab_cb`: does a finger pressed at screen point `at` land on what the Label tool already holds, so the
+## `ViewportHost.touch_grab_cb`, routed by the armed tool: does a one-finger press at screen point `at` land on something the
+## armed placing tool can drag (Label, Icon, Pins)? True gives the finger to the tool; false lets the drag pan. Read-only, and
+## false for every other tool, so a tool without a grab test keeps today's pan.
+func _touch_grab(at: Vector2) -> bool:
+	match String(app.armed_tool):
+		"label":
+			return _label_touch_grab(at)
+		"icon":
+			return _icon_touch_grab(at)
+		"poi":
+			return _poi_touch_grab(at)
+	return false
+
+
+## The Icon tool's grab test: true on the single selected icon's resize handle (the radius `_on_icon_click` tests, so the
+## press it hands over resizes) or on that icon's own box (`icon_pick_all`, which selects nothing, so the press moves it;
+## where the two overlap the box wins on touch, see `_on_icon_click`).
+## Selected-only, like the Label tool: an icon brush lays dense stands, and a grab on ANY icon would leave no ground to pan
+## from. A press on an unselected icon still pans; a tap on it selects it. With the density brush on a press paints, so
+## nothing is grabbed (a brush stroke on touch is not this row). Must never select or place anything.
+func _icon_touch_grab(at: Vector2) -> bool:
+	if bridge.generating or _icon_brush_on:
+		return false
+	var sel := bridge.icon_get_selected()
+	if sel < 0 or bridge.icon_get_selection().size() != 1:
+		return false
+	var ov: Control = app.viewport.overlay
+	var req: Dictionary = ov.request_at(ov.get_global_transform_with_canvas().affine_inverse() * at, "touch")
+	if req.is_empty():
+		return false
+	var gx := float(req["gx"])
+	var gy := float(req["gy"])
+	var h: Dictionary = bridge.icon_handles(sel, app.viewport.zoom()).get("resize", {})
+	if not h.is_empty() and Vector2(gx, gy).distance_to(Vector2(h["x"], h["y"])) <= float(h["r"]):
+		return true
+	return bridge.icon_pick_all(gx, gy).has(sel)
+
+
+## The Pins tool's grab test: true on any placed pin (`MapOverlay.poi_at`, the pick `_on_poi_click` makes), so the press
+## reaches `_on_poi_click`, which starts the move, and the drag carries it. Any pin, not only a selected one: that is what a
+## mouse press on a pin does (pins are sparse markers, so bare map stays to pan from). False in change mode, where a map press
+## changes nothing. Must never select or move anything itself.
+func _poi_touch_grab(at: Vector2) -> bool:
+	if bridge.generating or int(_pin_state["change_idx"]) >= 0 or int(_pin_state["change_lm"]) >= 0:
+		return false
+	var ov: Control = app.viewport.overlay
+	return int(ov.poi_at(ov.get_global_transform_with_canvas().affine_inverse() * at)) >= 0
+
+
+## The Label tool's grab test: does a finger pressed at screen point `at` land on what the Label tool already holds, so the
 ## drag that follows moves or resizes it instead of panning the map? True on the selected hand-placed label's body or any of
 ## its three handles (finger-sized, `_handle_hit`), or on the selected generated label's body. Read-only: it selects nothing
 ## (`request_at` and `_auto_label_at` are pure picks), so a press on an unselected label still pans, and a tap
