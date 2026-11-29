@@ -14,7 +14,7 @@ extends Control
 ## draped with the 2D picture, unlit) under an orbit or top-down camera
 ## (`view3d_camera.gd`), wherever the tier is Basic. **3D-3 draws Standard and
 ## Full as a quadtree** (`view3d_quadtree.gd`: the pyramid's tiles from the LOD
-## worker, one patch instance per node, the `L_3d` morph, skirts, frustum
+## worker, one patch instance per node, the `L_3d` level choice, skirts, frustum
 ## culling, prefetch and a node-level debug view), at the tier's patch size.
 ##
 ## Input (§3.9): on a mouse, left or middle drag pans, right drag orbits and

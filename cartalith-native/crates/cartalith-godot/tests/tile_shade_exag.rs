@@ -152,7 +152,7 @@ fn tile_shade_exag_is_the_v2_25_expression() {
 #[test]
 fn the_parity_path_keeps_v2_11_and_the_app_ships_v2_25() {
     assert!(!TerrainAppearance::js_reference().tile_shade_exag_scaled);
-    assert!(TerrainAppearance::default().tile_shade_exag_scaled);
+    assert!(TerrainAppearance::ramp_off().tile_shade_exag_scaled);
 }
 
 /// Protects: at one tile pixel per coarse cell the v2.25 flag leaves the tile byte-identical, so
@@ -165,8 +165,8 @@ fn the_parity_path_keeps_v2_11_and_the_app_ships_v2_25() {
 fn at_one_pixel_per_cell_the_flag_changes_nothing() {
     let (f, t, r) = world();
     let whole = TileBounds { x: 0.0, y: 0.0, w: (N - 1) as f64, h: (N - 1) as f64 };
-    let on = TerrainAppearance::default();
-    let off = TerrainAppearance { tile_shade_exag_scaled: false, ..TerrainAppearance::default() };
+    let on = TerrainAppearance::ramp_off();
+    let off = TerrainAppearance { tile_shade_exag_scaled: false, ..TerrainAppearance::ramp_off() };
     let a = tile_luma(&f, &t, &r, on, whole, N);
     let b = tile_luma(&f, &t, &r, off, whole, N);
     assert_eq!(a, b, "the flag moved a tile drawn at one pixel per cell");
@@ -223,7 +223,7 @@ fn a_zoomed_tiles_relief_contrast_tracks_the_main_maps() {
     // land colour, and with it this fixture's 8 px/cell "before" ratio from
     // 0.155 to 0.1567, just past the `1.25 / ppc` bound -- a colour change,
     // not a change to the shade scaling this test is about.
-    let base = TerrainAppearance { land_grain_warp: 0.0, ..TerrainAppearance::default() };
+    let base = TerrainAppearance { land_grain_warp: 0.0, ..TerrainAppearance::ramp_off() };
     let shipped = base.clone();
     let flat = TerrainAppearance { exag: 0.0, ..base.clone() };
     let before = TerrainAppearance { tile_shade_exag_scaled: false, ..base };

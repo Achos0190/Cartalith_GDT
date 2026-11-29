@@ -158,14 +158,14 @@ const FINISHED_RENDER_FNV1A: u64 = 0xad04_34bd_2ef2_6af5;
 /// golden-parity path. Literals, not `default().sea_grain_warp`.
 #[test]
 fn the_ocean_lattice_fix_is_on_in_the_shipped_look_only() {
-    assert_eq!(TerrainAppearance::default().sea_grain_warp, 1.0);
+    assert_eq!(TerrainAppearance::ramp_off().sea_grain_warp, 1.0);
     assert_eq!(TerrainAppearance::js_reference().sea_grain_warp, 0.0);
 }
 
 /// Protects: the finished default render hashes to the pinned `FINISHED_RENDER_FNV1A`, i.e. introducing the colour space (and later fusing the finishing passes) left the shipped sRGB image byte-identical, except where a ruling re-baselined it.
 #[test]
 fn default_render_is_byte_identical_to_the_pre_color_space_tree() {
-    assert_eq!(fnv1a(&finished_render(&TerrainAppearance::default())), FINISHED_RENDER_FNV1A);
+    assert_eq!(fnv1a(&finished_render(&TerrainAppearance::ramp_off())), FINISHED_RENDER_FNV1A);
 }
 
 /// Protects: running `apply_color_space(Srgb)` over the finished default render still hashes to `FINISHED_RENDER_FNV1A`, so the extra last stage is a no-op at the default.
@@ -176,7 +176,7 @@ fn default_render_is_byte_identical_to_the_pre_color_space_tree() {
 /// — so this is the shipped path, not a re-measurement of it.
 #[test]
 fn srgb_leaves_the_finished_render_untouched() {
-    let mut got = finished_render(&TerrainAppearance::default());
+    let mut got = finished_render(&TerrainAppearance::ramp_off());
     render::apply_color_space(ColorSpace::Srgb, &mut got);
     assert_eq!(fnv1a(&got), FINISHED_RENDER_FNV1A);
 }
@@ -200,7 +200,7 @@ fn strong_grade() -> TerrainAppearance {
         grade_temperature: -0.2,
         grade_highlight_tint: 0.3,
         grade_field_elevation: 0.5,
-        ..TerrainAppearance::default()
+        ..TerrainAppearance::ramp_off()
     }
 }
 
@@ -218,10 +218,10 @@ fn strong_grade() -> TerrainAppearance {
 /// All three numbers per case are literals measured 2026-09-23.
 #[test]
 fn fusing_the_finishing_passes_is_a_bounded_rounding_change() {
-    let antique = TerrainAppearance::default().with_look(render::LOOK_ANTIQUE);
+    let antique = TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE);
     let cases = [
-        ("default sRGB", TerrainAppearance::default(), ColorSpace::Srgb),
-        ("default P3", TerrainAppearance::default(), ColorSpace::DisplayP3),
+        ("default sRGB", TerrainAppearance::ramp_off(), ColorSpace::Srgb),
+        ("default P3", TerrainAppearance::ramp_off(), ColorSpace::DisplayP3),
         ("Antique sRGB", antique.clone(), ColorSpace::Srgb),
         ("Antique P3", antique, ColorSpace::DisplayP3),
         ("strong grade sRGB", strong_grade(), ColorSpace::Srgb),
@@ -279,7 +279,7 @@ const ANTIQUE_P3_FNV1A: u64 = 0xa2d4_1ee2_940d_917e;
 /// Protects: the Antique + Display P3 render (all three stages running) hashes to `ANTIQUE_P3_FNV1A`, and the old chained path still produces its own pinned hash, so the two paths stay distinguishable and each is pinned.
 #[test]
 fn the_graded_wide_gamut_render_is_the_re_baselined_image() {
-    let antique = TerrainAppearance::default().with_look(render::LOOK_ANTIQUE);
+    let antique = TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE);
     assert_eq!(fnv1a(&finished_render_in(&antique, ColorSpace::DisplayP3)), ANTIQUE_P3_FNV1A);
     // The old chain's value moved too with Ruling AP's snow aspect term
     // (2026-09-24; was `0x6c83_b198_b39e_4d68`), and again with Ruling AS's

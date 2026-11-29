@@ -1227,11 +1227,27 @@ fn every_ramp_preset_renders_a_distinct_image() {
 #[test]
 fn ramp_is_inert_at_zero_strength() {
     let s = synth();
-    let base = render_serial(&s, &TerrainAppearance::default());
-    let other = TerrainAppearance { ramp: ElevationRamp::preset("Mono").unwrap(), ..TerrainAppearance::default() };
+    let off = TerrainAppearance { ramp_strength: 0.0, ..TerrainAppearance::default() };
+    let base = render_serial(&s, &off);
+    let other = TerrainAppearance { ramp: ElevationRamp::preset("Mono").unwrap(), ..off.clone() };
     assert_eq!(base, render_serial(&s, &other), "the ramp changed the image while its strength was 0");
-    assert_eq!(TerrainAppearance::default().ramp_strength, 0.0, "CA-02 must ship off");
     assert_eq!(TerrainAppearance::js_reference().ramp_strength, 0.0, "the JS-parity path must never enter the ramp");
+}
+
+/// Protects: Ruling IC item 6 -- `default()` starts the ramp visible at 0.3
+/// (so a colour-ramp edit shows at once), while the JS-parity path stays at 0.
+/// The default render must differ from the strength-0 render (positive control:
+/// an empty diff is a failure) and a ramp edit must now move the default image.
+#[test]
+fn ramp_ships_visible_at_point_three() {
+    let s = synth();
+    assert_eq!(TerrainAppearance::default().ramp_strength, 0.3, "Ruling IC: ramp_strength defaults to 0.3");
+    let off = render_serial(&s, &TerrainAppearance { ramp_strength: 0.0, ..TerrainAppearance::default() });
+    let def = render_serial(&s, &TerrainAppearance::default());
+    let moved = off.iter().zip(&def).filter(|(a, b)| a != b).count();
+    assert!(moved > 0, "the 0.3 default changed no byte against 0.0");
+    let edited = render_serial(&s, &TerrainAppearance { ramp: ElevationRamp::preset("Mono").unwrap(), ..TerrainAppearance::default() });
+    assert_ne!(def, edited, "a ramp edit must show on the default look");
 }
 
 /// Protects: the elevation ramp recolouring land and never water (compared
@@ -1360,9 +1376,9 @@ fn per_stop_alpha_rides_the_same_curve_as_the_colour() {
 #[test]
 fn a_transparent_ramp_renders_nothing_at_full_strength() {
     let s = synth();
-    let base = render_serial(&s, &TerrainAppearance::default());
+    let base = render_serial(&s, &TerrainAppearance::ramp_off());
     let clear = ElevationRamp::normalized(ElevationRamp::preset("Mono").unwrap().stops().iter().map(|s| RampStop { a: 0.0, ..*s }));
-    let a = TerrainAppearance { ramp_strength: 1.0, ramp: clear, ..TerrainAppearance::default() };
+    let a = TerrainAppearance { ramp_strength: 1.0, ramp: clear, ..TerrainAppearance::ramp_off() };
     assert_eq!(base, render_serial(&s, &a), "an alpha-0 ramp still painted at full strength");
 }
 

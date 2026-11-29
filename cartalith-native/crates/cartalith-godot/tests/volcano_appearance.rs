@@ -104,7 +104,7 @@ fn world() -> World {
 }
 
 fn sat() -> TerrainAppearance {
-    let mut a = TerrainAppearance::default().with_look(LOOK_SATELLITE);
+    let mut a = TerrainAppearance::ramp_off().with_look(LOOK_SATELLITE);
     a.npr.peak_m = PEAK_M;
     a
 }
@@ -159,11 +159,11 @@ fn mean_on(buf: &[u8], idx: &VolcanoIndex, k: usize, t0: f64, t1: f64) -> (f64, 
 #[test]
 fn the_volcano_stage_is_satellite_relief_only() {
     let looks = [
-        ("default", TerrainAppearance::default()),
+        ("default", TerrainAppearance::ramp_off()),
         ("js_reference", TerrainAppearance::js_reference()),
-        ("Natural Vibrant", TerrainAppearance::default().with_look(render::LOOK_VIBRANT)),
-        ("Antique Parchment", TerrainAppearance::default().with_look(render::LOOK_ANTIQUE)),
-        ("Quality tier", TerrainAppearance::default().with_look(render::LOOK_TIER)),
+        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT)),
+        ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE)),
+        ("Quality tier", TerrainAppearance::ramp_off().with_look(render::LOOK_TIER)),
     ];
     for (name, a) in &looks {
         assert_eq!(a.volcano_look, 0.0, "{name}: volcano_look must be 0.0");
@@ -182,10 +182,10 @@ fn every_other_look_is_byte_identical_with_the_table_attached() {
     let mut off_sat = sat();
     off_sat.volcano_look = 0.0;
     for (name, a) in [
-        ("default", TerrainAppearance::default()),
+        ("default", TerrainAppearance::ramp_off()),
         ("js_reference", TerrainAppearance::js_reference()),
-        ("Natural Vibrant", TerrainAppearance::default().with_look(render::LOOK_VIBRANT)),
-        ("Antique Parchment", TerrainAppearance::default().with_look(render::LOOK_ANTIQUE)),
+        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT)),
+        ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE)),
         ("Satellite, stage off", off_sat),
     ] {
         assert!(screen(&ctx(&w, a.clone(), Some(&idx))) == screen(&ctx(&w, a, None)), "{name}: the table moved bytes");
@@ -220,7 +220,7 @@ fn an_active_crater_lake_is_acid_and_only_in_satellite_relief() {
     let (a, b) = (px(&with, 24, 32), px(&without, 24, 32));
     assert!(a.1 > a.0 + 40 && a != b, "the active crater lake is not acid: {a:?} (lake palette {b:?})");
     assert_eq!(px(&with, 72, 32), px(&without, 72, 32), "the extinct crater lake changed");
-    for a in [TerrainAppearance::default().with_look(render::LOOK_VIBRANT), TerrainAppearance::js_reference()] {
+    for a in [TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), TerrainAppearance::js_reference()] {
         let (x, y) = (ctx(&w, a.clone(), Some(&idx)).with_lakes(&lakes), ctx(&w, a, None).with_lakes(&lakes));
         assert_eq!(px(&x, 24, 32), px(&y, 24, 32), "another look tinted the crater lake");
     }
@@ -619,7 +619,7 @@ fn screen_export_and_tile_agree_on_the_volcanoes() {
 /// Satellite look's round-trips with the stage on.
 #[test]
 fn the_new_fields_serialise_only_when_set() {
-    for a in [TerrainAppearance::default(), TerrainAppearance::js_reference(), TerrainAppearance::default().with_look(render::LOOK_VIBRANT)] {
+    for a in [TerrainAppearance::ramp_off(), TerrainAppearance::js_reference(), TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT)] {
         let j = serde_json::to_string(&a).unwrap();
         assert!(!j.contains("volcano_look") && !j.contains("rock_tephra"), "{j}");
     }

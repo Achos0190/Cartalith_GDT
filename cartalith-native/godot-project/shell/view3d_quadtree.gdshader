@@ -19,9 +19,9 @@
 //   value = mix(level j-1, level j, smoothstep01(L - j + 0.5)), exactly the
 //   2D tile blend (`lod_tile.gdshader`, `continuous_lod::level_weight`). Two
 //   nodes that touch therefore compute the same height at the same point.
-// - Moves odd vertices toward the parent grid as the node's own weight falls
-//   (CDLOD's morph), over the first `morph_band` of a level's band, so the
-//   edge facing a coarser neighbour sits on that neighbour's vertices (§3.3).
+// - No position (CDLOD) morph: Ruling IC (2026-11-28) dropped it, measured to
+//   change 0.00011 -> 0.00012 of pixels. Vertices stay on the node's own grid;
+//   skirts cover any gap to a coarser neighbour.
 // - Skirts: skirt vertices drop by the node's skirt depth (the instance
 //   basis's y scale), a safety net where a neighbour is two levels away or a
 //   tile is late (§3.5).
@@ -59,13 +59,12 @@ uniform float ppc_entry = 0.0;
 uniform float sea_level = 0.42;
 uniform float peak_m = 4000.0;
 uniform float exag = 1.0;
-uniform float morph_band = 0.5;
 // Drape mip bias (labelled judgement, `view3d_quadtree.gd::DRAPE_BIAS`).
 uniform float drape_bias = -0.5;
 // 0 off; 1 tints each node by its level (§5's node-level debug view); 2 writes
 // the per-pixel level j as grey j / 16 (bar B1's level-index measurement); 3
 // paints skirt fragments pure green (the probe's measure of how much skirt
-// shows, which is how much the morph leaves uncovered).
+// shows, which is how much gap the skirts cover).
 uniform int debug_levels = 0;
 
 varying vec3 v_rel;
@@ -155,14 +154,6 @@ void vertex() {
 	// minus the camera, subtracted in 64-bit floats by the script (§3.11).
 	vec2 rel = (MODEL_MATRIX * vec4(p.x, 0.0, p.y, 1.0)).xz;
 	float yr;
-	float L0 = level_at(rel, cam_idx + rel / world_m, yr);
-	// CDLOD's morph: odd grid vertices slide to the lower even neighbour as
-	// the node's own weight falls, so at weight 0 the patch is its parent's grid.
-	float wk = smoothstep(0.0, 1.0, (L0 - k + 0.5) / morph_band);
-	vec2 gi = floor(p * (grid_n - 1.0) + 0.5);
-	vec2 odd = mod(gi, 2.0);
-	p -= odd / (grid_n - 1.0) * (1.0 - wk);
-	rel = (MODEL_MATRIX * vec4(p.x, 0.0, p.y, 1.0)).xz;
 	vec2 idx = cam_idx + rel / world_m;
 	float L = level_at(rel, idx, yr);
 	int m = up_for(L, k, have);

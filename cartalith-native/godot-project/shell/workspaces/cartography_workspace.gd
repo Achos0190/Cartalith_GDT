@@ -20,7 +20,7 @@ class_name CartographyWorkspace
 ## the raster to order against; `_build_layer_gaps()` states that split.
 ##
 ## **Two of those three carry controls at the shipped default, not three**
-## (2026-09-06). `TerrainAppearance::ramp_strength` ships at `0.0` and
+## (2026-09-06). `TerrainAppearance::ramp_strength` shipped at `0.0` (0.3 since Ruling IC) and
 ## `LayerStack::composite` skips Colour relief while its ramp contributes
 ## nothing, so that row folds to its name and its state -- in this dock's stack
 ## and in `right_dock.gd`'s appended Layers section, which reads the same engine

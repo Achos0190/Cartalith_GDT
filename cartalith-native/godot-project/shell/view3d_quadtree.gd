@@ -46,14 +46,6 @@ const View3DGate := preload("res://shell/view3d_gate.gd")
 ## How far below a split `L_3d` asks for the children already (§3.13 step 2,
 ## §8.5's `PREFETCH_LEVELS`), in levels.
 const PREFETCH_LEVELS := 0.25
-## The share of a level's band over which the CDLOD morph runs (shader uniform
-## `morph_band`). A labelled judgement: an edge facing a coarser neighbour is
-## fully morphed by construction (weight 0 there); a coarser node is unmorphed
-## along that edge only when `L_3d` falls by at most `1 - morph_band` across a
-## finer node, which at the desktop's focal length is about 0.35 level
-## (`log2(1 + 226 / f_px)` at f_px 813), so 0.5 leaves room. Where it does not
-## hold, the skirt covers the gap.
-const MORPH_BAND := 0.5
 ## Frames a tile may sit unused before it is the first evicted (§3.13 step 3's
 ## park time). A labelled judgement: about two seconds at 60 Hz.
 const PARK_FRAMES := 120
@@ -136,7 +128,7 @@ var last_select_ms := 0.0
 ## Why no terrain is drawn, when none is ("" while it is drawn).
 var reason := "no world yet"
 ## The node-level debug view (§5): 0 off, 1 tint by level, 2 level index,
-## 3 skirt fragments in pure green (the probe's morph measure).
+## 3 skirt fragments in pure green (the probe's skirt-share measure).
 var debug_levels := 0
 
 func _ready() -> void:
@@ -327,7 +319,6 @@ func _ensure_world() -> bool:
 	_mat.set_shader_parameter("cell_m", _cell_m)
 	_mat.set_shader_parameter("gw", float(_gw))
 	_mat.set_shader_parameter("grid_n", float(_n))
-	_mat.set_shader_parameter("morph_band", MORPH_BAND)
 	_mat.set_shader_parameter("drape_bias", DRAPE_BIAS)
 	_mat.set_shader_parameter("world_m", Vector2((_gw - 1) * _cell_m, (_gh - 1) * _cell_m))
 	return true
@@ -712,8 +703,7 @@ func _write(out: Array, cam: Array, f_px: float, ortho_ppc: float) -> bool:
 ## **An upper bound of the drawn surface's height near `(x_m, z_m)`**, metres
 ## (the camera's ground clamp, bar B4): the deepest drawn node over the point
 ## draws a mix of its own and its two parents' vertex grids, so the bound is
-## the highest vertex of those three grids within two vertex steps of it (the
-## morph moves a vertex at most one step). Where no drawn node covers the point
+## the highest vertex of those three grids within two vertex steps of it. Where no drawn node covers the point
 ## (outside the view), the deepest resident tile chain answers instead.
 func surface_bound(x_m: float, z_m: float) -> float:
 	if not world_known() or not _tiles.has(Vector3i.ZERO):

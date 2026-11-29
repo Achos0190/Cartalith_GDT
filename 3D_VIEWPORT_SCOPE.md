@@ -475,6 +475,8 @@ top-down 3D camera at the 2D view's scale. Its `px_per_cell(x)` is the 2D
 levels and the same weights follow, and so do the same heights and colours.
 Acceptance bar **B1** (§5) measures this.
 
+**Position morph dropped (Ruling IC, 2026-11-28).** Item 1 below, the CDLOD sideways slide, was built and measured to change 0.00011 -> 0.00012 of pixels, and was removed; vertices stay on the node's own grid and the skirts cover any gap to a coarser neighbour. The height and colour blend (item 2, `mix(level j-1, level j, w)`) stays.
+
 **The morph.** A vertex of a node at level k lies where
 `L_3d ∈ [k − 0.5, k + 0.5)`. It takes `w = smoothstep01(L_3d − k + 0.5)` and
 does two things:

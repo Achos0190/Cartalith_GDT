@@ -3186,6 +3186,8 @@ func _layer_row(parent: Control, d: Dictionary, index: int, count: int) -> void:
 
 	var id := String(d["id"])
 
+	## **Since Ruling IC (2026-11-28) `ramp_strength` ships at 0.3, so this fold now shows only after the user sets it to 0**; the
+	## measurements below were taken at the old 0.0 default and still describe the dark state.
 	## **Folded, not disclosed** -- the judgement this row was sent back for.
 	##
 	## `TerrainAppearance::ramp_strength` ships at `0.0` and `LayerStack::

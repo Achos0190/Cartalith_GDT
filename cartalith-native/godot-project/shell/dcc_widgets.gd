@@ -511,6 +511,23 @@ static func _row(parent: Control, label_text: String, tooltip: String) -> HBoxCo
 	parent.add_child(row)
 	return row
 
+## One fine-adjust button of a phone slider row (`slider()`): `dir` is -1 or +1
+## steps of the slider's own `step`, at the 44 dp touch floor in real pixels
+## (`PHONE_TAP_MIN` x `phone_scale()`). Must never move the value past min/max
+## (`Range` clamps) or skip `on_release`, which is where undo snapshots live.
+static func _step_button(glyph: String, s: HSlider, dir: float, on_release: Callable) -> Button:
+	var b := Button.new()
+	b.text = glyph
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size = Vector2.ONE * float(DccTheme.PHONE_TAP_MIN) * DccTheme.phone_scale()
+	b.set_meta("slider_step_button", true)
+	b.pressed.connect(func():
+		var before := s.value
+		s.value = before + dir * s.step
+		if s.value != before and on_release.is_valid():
+			on_release.call())
+	return b
+
 ## A continuous value: slider plus a right-aligned numeric readout. `on_change`
 ## is called with every value, including mid-drag -- cheap writes only, per
 ## `on_release`'s own doc below. Returns a Dictionary of the parts so a caller
@@ -551,7 +568,20 @@ static func slider(parent: Control, label_text: String, minimum: float, maximum:
 	s.focus_mode = Control.FOCUS_NONE
 	_style_slider(s)
 	row.add_child(DccTheme.spacer())
+	## Ruling IC item 5 (2026-11-28): a finger cannot land on one step of a 3 px
+	## track, so the phone gets `-` and `+` either side of it. One press = one
+	## `step`, through the slider's own `value` (so `on_change` and the clamp to
+	## min/max run exactly as for a drag) then `on_release` as a drag's end would.
+	var phone := DccTheme.is_phone()
+	if phone:
+		## Two 44 dp buttons cost ~100 px: a tighter row and a shorter track keep the row's minimum under a 450 px
+		## phone's sheet (measured 421 px with the stock 8 px gaps and 78 px track, 2026-11-29).
+		row.add_theme_constant_override("separation", 4)
+		s.custom_minimum_size.x = minf(s.custom_minimum_size.x, 60.0)
+		row.add_child(_step_button("−", s, -1.0, on_release))
 	row.add_child(s)
+	if phone:
+		row.add_child(_step_button("+", s, 1.0, on_release))
 	var readout_fs := DccTheme.role_px("fs_readout") if DccTheme.is_tablet() else DccTheme.FS_SMALL
 	var readout := DccTheme.mono_label("", "text", readout_fs, 0)
 	readout.custom_minimum_size.x = ROW_VALUE_W

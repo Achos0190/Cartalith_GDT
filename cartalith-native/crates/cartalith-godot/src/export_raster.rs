@@ -2625,14 +2625,14 @@ mod rv5_parity_tests {
     /// preset river treatment (ink, opacity, width) so the treatment itself is
     /// in the comparison.
     fn presets() -> Vec<(&'static str, TerrainAppearance)> {
-        let mut antique = TerrainAppearance::default().with_look(render::LOOK_ANTIQUE);
+        let mut antique = TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE);
         antique.river_ink = 0.6;
         antique.river_ink_r = 70.0;
         antique.river_ink_g = 60.0;
         antique.river_ink_b = 40.0;
         antique.river_opacity = 0.85;
         antique.river_width = 1.5;
-        vec![("default", TerrainAppearance::default()), ("antique+ink", antique)]
+        vec![("default", TerrainAppearance::ramp_off()), ("antique+ink", antique)]
     }
 
     /// The export's water coverage at every pixel of the `K` raster
@@ -3373,11 +3373,11 @@ mod adjust_census_tests {
     /// Antique Parchment, the reference look, and (since 2026-10-18) Ruling
     /// CI's Satellite relief.
     fn looks() -> Vec<(&'static str, TerrainAppearance)> {
-        let graded = TerrainAppearance { grade_exposure: 0.3, grade_saturation: 0.4, grade_field_biome: 0.5, ..TerrainAppearance::default() };
+        let graded = TerrainAppearance { grade_exposure: 0.3, grade_saturation: 0.4, grade_field_biome: 0.5, ..TerrainAppearance::ramp_off() };
         vec![
-            ("default", TerrainAppearance::default()),
+            ("default", TerrainAppearance::ramp_off()),
             ("graded", graded),
-            ("antique", TerrainAppearance::default().with_look(render::LOOK_ANTIQUE)),
+            ("antique", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE)),
             ("js_reference", TerrainAppearance::js_reference()),
             ("satellite", satellite()),
         ]
@@ -3389,7 +3389,7 @@ mod adjust_census_tests {
     /// -- `Npr::default()`'s `0` would leave them off and the row would pin
     /// less than the look draws.
     fn satellite() -> TerrainAppearance {
-        let mut a = TerrainAppearance::default().with_look(render::LOOK_SATELLITE);
+        let mut a = TerrainAppearance::ramp_off().with_look(render::LOOK_SATELLITE);
         a.npr.peak_m = 4000.0;
         a
     }

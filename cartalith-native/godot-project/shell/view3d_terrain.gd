@@ -18,7 +18,7 @@ extends Node3D
 ## window's level rises as the camera comes down, exactly as 2D's tiles do, so
 ## each step in brings finer tiles; one fixed world texture would stop gaining
 ## detail at its own resolution. It is one patch, so this is still Basic: the
-## quadtree, the `L_3d` morph and texture arrays are 3D-3's (§3.2, §3.3).
+## quadtree, the `L_3d` level choice and texture arrays are 3D-3's (§3.2, §3.3).
 ##
 ## Camera-relative (§3.11): the camera stays at the origin, and each mesh's
 ## origin is `node_origin - camera_position`, subtracted in 64-bit GDScript

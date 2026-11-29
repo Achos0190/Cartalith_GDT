@@ -126,7 +126,7 @@ fn stack(top_first: [(RasterLayer, bool, f64, BlendMode); 3]) -> LayerStack {
 
 /// The default appearance with only its layer stack replaced by `s`.
 fn with_stack(s: LayerStack) -> TerrainAppearance {
-    TerrainAppearance { layers: s, ..TerrainAppearance::default() }
+    TerrainAppearance { layers: s, ..TerrainAppearance::ramp_off() }
 }
 
 /// Fraction of byte positions where `a` and `b` differ by more than `tol` levels. Used to show a control visibly changes the picture.
@@ -145,9 +145,9 @@ fn moved(a: &[u8], b: &[u8], tol: i32) -> f64 {
 fn print_digests() {
     let s = synth();
     for (name, a) in [
-        ("default", TerrainAppearance::default()),
-        ("vibrant", TerrainAppearance::default().with_look(render::LOOK_VIBRANT)),
-        ("antique", TerrainAppearance::default().with_look(render::LOOK_ANTIQUE)),
+        ("default", TerrainAppearance::ramp_off()),
+        ("vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT)),
+        ("antique", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE)),
         ("js_reference", TerrainAppearance::js_reference()),
     ] {
         println!("screen {name:>13}: {:#018x}", digest(&render_all(&s, &a)));
@@ -182,7 +182,7 @@ fn cost_of_the_per_pixel_stack_test() {
     use std::hint::black_box;
     use std::time::Instant;
     let s = synth();
-    let a = TerrainAppearance::default();
+    let a = TerrainAppearance::ramp_off();
     let c = ctx(&s, a.clone());
 
     // 1. `is_default()` alone, amortized over the same number of calls a real
@@ -276,12 +276,12 @@ fn the_default_stack_renders_the_pre_change_image() {
         // was `0x81b0_0811_c277_6ed6`, bake `0x1f68_a1f5_72a0_07e1`.
         // Default, Vibrant and Antique re-baselined 2026-10-18 for Ruling CI's square-mottle fix (2026-10-18, `land_grain_warp` 0 -> 1 in `default()`: the land jitter lattices rotated and warped, R3's texture fbm rotated); `js_reference()` pins 0.0 and did not move. Default
         // screen was `0xa387_8f4c_024f_3af8`, bake `0xa180_8837_eca8_99d0`.
-        ("default", TerrainAppearance::default(), 0x9c67_0abd_2ef2_6af5u64, 0x31ae_5e30_6ce4_7318u64),
+        ("default", TerrainAppearance::ramp_off(), 0x9c67_0abd_2ef2_6af5u64, 0x31ae_5e30_6ce4_7318u64),
         // Vibrant re-baselined 2026-09-24, Ruling AP (screen was `0xeb64_802f_ae20_df7b`, bake `0x66cf_b547_b3b7_9dcc`).
         // Ruling AS: screen was `0xfb6a_cace_306d_8beb`, bake `0x9d3f_a5b1_d6a8_e398`.
         // Ruling BZ item 2 (`relief_lowpass`): screen was `0x3924_8927_030b_3252`, bake `0xdd7f_bad0_bdf5_58b3`.
         // Ruling CI square-mottle fix (2026-10-18): screen was `0x9e80_b92c_2456_7059`, bake `0xfb00_4c22_dc01_0b63`.
-        ("vibrant", TerrainAppearance::default().with_look(render::LOOK_VIBRANT), 0xdd2d_9320_3745_fd23, 0x694a_890b_1d47_a841),
+        ("vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0xdd2d_9320_3745_fd23, 0x694a_890b_1d47_a841),
         // Screen re-derived 2026-09-23 for Ruling AN (was `0xae24_83aa_9cb4_63bf`):
         // Antique is the one look here whose grade is not at rest, so it is
         // the one whose local-contrast -> grade hand-off lost its intermediate
@@ -291,7 +291,7 @@ fn the_default_stack_renders_the_pre_change_image() {
         // Ruling AS: screen was `0x6c64_1fa3_e8e9_633c`, bake `0x5468_5194_1b63_1d0d`.
         // Ruling BZ item 2 (`relief_lowpass`): screen was `0x64fc_5461_901f_eda2`, bake `0x90aa_6b83_172e_4d90`.
         // Ruling CI square-mottle fix (2026-10-18): screen was `0xbe7a_6dd1_b76e_f58b`, bake `0x7fe2_8a27_a9f0_734f`.
-        ("antique", TerrainAppearance::default().with_look(render::LOOK_ANTIQUE), 0xdc8f_2461_197f_67a0, 0xf9e8_15d9_ce38_56f7),
+        ("antique", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE), 0xdc8f_2461_197f_67a0, 0xf9e8_15d9_ce38_56f7),
         ("js_reference", TerrainAppearance::js_reference(), 0x4cba_6557_c30e_4029, 0x4cba_6557_c30e_4029),
     ] {
         assert!(a.layers.is_default(), "{name} did not start on the default stack");
@@ -317,10 +317,10 @@ fn an_explicitly_built_default_stack_is_the_identity() {
     assert!(explicit.is_default(), "a hand-built copy of DEFAULT did not compare equal to it");
     assert_eq!(
         render_all(&s, &with_stack(explicit.clone())),
-        render_all(&s, &TerrainAppearance::default()),
+        render_all(&s, &TerrainAppearance::ramp_off()),
         "the explicit default moved the on-screen image"
     );
-    assert_eq!(bake_all(&s, &with_stack(explicit)), bake_all(&s, &TerrainAppearance::default()), "the explicit default moved the export image");
+    assert_eq!(bake_all(&s, &with_stack(explicit)), bake_all(&s, &TerrainAppearance::ramp_off()), "the explicit default moved the export image");
 }
 
 /// Protects: `LayerStack::DEFAULT` is, by literal ids and mode names, terrain / colour relief / hillshade with Normal / Normal / Multiply, all visible at opacity 1.0.
@@ -362,12 +362,12 @@ fn the_default_stack_is_the_arrangement_this_renderer_hardcoded() {
 #[test]
 fn every_stack_control_moves_both_consumer_paths() {
     let s = synth();
-    let base_screen = render_all(&s, &TerrainAppearance::default());
-    let base_bake = bake_all(&s, &TerrainAppearance::default());
+    let base_screen = render_all(&s, &TerrainAppearance::ramp_off());
+    let base_bake = bake_all(&s, &TerrainAppearance::ramp_off());
     // A ramp the Colour relief row can actually carry: the shipped
     // `ramp_strength` is 0, so that row is empty until something turns it on,
     // and a test that reordered an empty layer would prove nothing.
-    let mut lit = TerrainAppearance::default();
+    let mut lit = TerrainAppearance::ramp_off();
     lit.set_tunable("ramp_strength", 0.6);
     lit.ramp = render::ElevationRamp::preset("Elevation").expect("the Elevation preset must exist");
     let lit_screen = render_all(&s, &lit);
@@ -475,7 +475,7 @@ fn terrain_hidden_leaves_a_bright_neutral_relief_plate() {
         atmo_desaturation: 0.0,
         atmo_contrast: 0.0,
         hydro_wet_strength: 0.0,
-        ..TerrainAppearance::default()
+        ..TerrainAppearance::ramp_off()
     };
     let a = TerrainAppearance {
         layers: stack([
@@ -532,11 +532,11 @@ fn the_composite_reproduces_the_pipeline_it_replaced() {
     e[1].blend = BlendMode::Multiply;
     assert!(inert.set(e));
     assert!(!inert.is_default(), "the forcing stack must not be the default, or this test proves nothing");
-    assert_eq!(TerrainAppearance::default().ramp_strength, 0.0, "this test relies on the colour relief row being empty at the default");
+    assert_eq!(TerrainAppearance::ramp_off().ramp_strength, 0.0, "this test relies on the colour relief row being empty at the default");
 
     for (name, base, got) in [
-        ("screen", render_all(&s, &TerrainAppearance::default()), render_all(&s, &with_stack(inert.clone()))),
-        ("bake", bake_all(&s, &TerrainAppearance::default()), bake_all(&s, &with_stack(inert))),
+        ("screen", render_all(&s, &TerrainAppearance::ramp_off()), render_all(&s, &with_stack(inert.clone()))),
+        ("bake", bake_all(&s, &TerrainAppearance::ramp_off()), bake_all(&s, &with_stack(inert))),
     ] {
         let worst = base.iter().zip(&got).map(|(p, q)| (*p as i32 - *q as i32).abs()).max().unwrap_or(0);
         assert!(worst <= 1, "{name}: the composite disagrees with the hardcoded pipeline by {worst} levels");

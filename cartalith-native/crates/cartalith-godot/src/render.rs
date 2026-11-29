@@ -858,7 +858,7 @@ impl ElevationRamp {
 
 impl Default for ElevationRamp {
     /// The first entry of [`RAMP_PRESETS`]. A ramp is always populated even
-    /// though `ramp_strength` starts at `0.0`, so the editor opens on
+    /// though `ramp_strength` started at `0.0` (0.3 since Ruling IC), so the editor opens on
     /// something to edit and the strength slider has something to reveal —
     /// an empty default would make the one control that turns the feature on
     /// appear dead, which is the exact failure CA-11 was.
@@ -2802,9 +2802,11 @@ impl Default for TerrainAppearance {
             ice_strength: 1.0,
             // Ruling AP: snow follows slope facing on the shipped map.
             snow_aspect_c: 2.0,
-            // CA-02: off, so the shipped look is unchanged; the ramp behind it
-            // is real so the slider has something to reveal.
-            ramp_strength: 0.0,
+            // CA-02 shipped this at 0.0 (dark); Ruling IC item 6 (2026-11-28)
+            // starts it visible at 0.3, so a colour-ramp edit shows at once.
+            // A labelled judgement ("about 0.3", owner); pinned and measured in
+            // `appearance_tiers.rs`. `js_reference()` pins it back to 0.0.
+            ramp_strength: 0.3,
             ramp: ElevationRamp::default(),
             splat_strength: 0.7,
             // The four unported reference stages and the three new controls:
@@ -3088,6 +3090,16 @@ impl TerrainAppearance {
         }
     }
 
+    /// `default()` as it was before Ruling IC (2026-11-28) moved `ramp_strength`
+    /// from 0.0 to 0.3: the look the pinned render tests were measured on.
+    /// Tests that hash or measure the default image use this so a pin keeps
+    /// protecting the feature it names rather than the ramp; the ramp's own
+    /// default is pinned in `appearance_tiers.rs::ramp_ships_visible_at_point_three`.
+    /// Must never be used by shipped code (the app's default is `default()`).
+    pub fn ramp_off() -> Self {
+        TerrainAppearance { ramp_strength: 0.0, ..Self::default() }
+    }
+
     // Used by `golden_parity_render.rs`, which compiles as its own target,
     // so the lib target alone sees it as unreachable.
     /// The reference HTML's exact default-settings shading: one sun, no
@@ -3242,6 +3254,9 @@ impl TerrainAppearance {
             // cannot reach the parity path.
             terrain_adjust: AdjustStack::default(),
             water_adjust: AdjustStack::default(),
+            // Ruling IC item 6: `default()` is 0.3 now; the parity path must
+            // never enter the ramp (`ramp_strength > 0.0` gates `ramp.sample`).
+            ramp_strength: 0.0,
             ..TerrainAppearance::default()
         }
     }

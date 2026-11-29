@@ -87,7 +87,7 @@ fn world(rain: f32) -> World {
 }
 
 fn sat() -> TerrainAppearance {
-    let mut a = TerrainAppearance::default().with_look(LOOK_SATELLITE);
+    let mut a = TerrainAppearance::ramp_off().with_look(LOOK_SATELLITE);
     a.npr.peak_m = PEAK_M;
     a
 }
@@ -153,11 +153,11 @@ fn flow_cells(idx: &VolcanoIndex, min_cov: f64, max_lg: f64) -> Vec<(usize, usiz
 fn lava_flows_are_satellite_relief_only() {
     let w = world(0.6);
     let looks = [
-        ("default", TerrainAppearance::default()),
+        ("default", TerrainAppearance::ramp_off()),
         ("js_reference", TerrainAppearance::js_reference()),
-        ("Natural Vibrant", TerrainAppearance::default().with_look(render::LOOK_VIBRANT)),
-        ("Antique Parchment", TerrainAppearance::default().with_look(render::LOOK_ANTIQUE)),
-        ("Quality tier", TerrainAppearance::default().with_look(render::LOOK_TIER)),
+        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT)),
+        ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE)),
+        ("Quality tier", TerrainAppearance::ramp_off().with_look(render::LOOK_TIER)),
     ];
     for (name, a) in &looks {
         assert_eq!(a.lava_flows, 0.0, "{name}: lava_flows must be 0.0");
@@ -391,7 +391,7 @@ fn screen_export_and_tile_agree_on_the_flows() {
 /// as it was saved.
 #[test]
 fn lava_flows_serialises_only_when_set() {
-    for a in [TerrainAppearance::default(), TerrainAppearance::js_reference(), TerrainAppearance::default().with_look(render::LOOK_VIBRANT)] {
+    for a in [TerrainAppearance::ramp_off(), TerrainAppearance::js_reference(), TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT)] {
         assert!(!serde_json::to_string(&a).unwrap().contains("lava_flows"));
     }
     let j = serde_json::to_string(&sat()).unwrap();

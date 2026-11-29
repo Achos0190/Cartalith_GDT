@@ -1520,6 +1520,24 @@ fn icon_from_dto(d: &IconDto) -> Option<cartalith_assets::manual::ManualIcon> {
     })
 }
 
+/// Ruling IC item 6 (2026-11-28): `ramp_strength` moved from 0.0 to 0.3 as the
+/// shipped default, so `appearance.json` always writes the key; a file that
+/// lacks it was saved before and opens at 0.0, keeping the look its author saw
+/// (`DECISIONS.md` §7p: an old save is never silently re-baselined). Never
+/// overwrites a stored value.
+fn pin_pre_ic_ramp(over: &mut std::collections::HashMap<String, f64>) {
+    over.entry("ramp_strength".to_string()).or_insert(0.0);
+}
+
+/// The overrides `appearance.json` writes: the user's, plus `ramp_strength` at
+/// its effective value when not overridden, so [`pin_pre_ic_ramp`] can tell a
+/// new save from an old one.
+fn written_overrides(over: &std::collections::HashMap<String, f64>, effective_ramp: f64) -> BTreeMap<String, f64> {
+    let mut o: BTreeMap<String, f64> = over.iter().map(|(k, v)| (k.clone(), *v)).collect();
+    o.entry("ramp_strength".to_string()).or_insert(effective_ramp);
+    o
+}
+
 // No `Debug`: `render::Npr` has none, and deriving one there for a struct
 // nothing ever prints would be a change to the renderer for this file's
 // convenience.
@@ -3795,7 +3813,11 @@ impl WorldGen {
                 quality: self.quality.name().to_string(),
                 look: self.look.clone(),
                 territory_opacity: self.territory_opacity,
-                overrides: self.appearance_over.iter().map(|(k, v)| (k.clone(), *v)).collect(),
+                // Ruling IC item 6: `ramp_strength` is always written, so a
+                // file lacking it can only be one saved before the default moved
+                // from 0.0 to 0.3 (`project_open` pins those to 0.0, keeping
+                // their look -- DECISIONS.md §7p: old saves do not re-baseline).
+                overrides: written_overrides(&self.appearance_over, self.appearance().ramp_strength),
                 ramp: self.appearance_ramp.clone(),
                 npr: self.npr.clone(),
                 biome_cols: biome_cols_member(&self.biome_col_overrides),
@@ -4509,6 +4531,8 @@ impl WorldGen {
                 self.territory_opacity = doc.territory_opacity;
             }
             self.appearance_over = doc.overrides.into_iter().collect();
+            // Ruling IC item 6: a file with no `ramp_strength` predates the 0.3 default; keep its look.
+            pin_pre_ic_ramp(&mut self.appearance_over);
             self.appearance_ramp = doc.ramp;
             self.npr = doc.npr;
             // CA-19. Replaced wholesale, `appearance_over`'s rule: an absent
@@ -4540,6 +4564,9 @@ impl WorldGen {
                 };
             }
             restored.push("appearance");
+        } else {
+            // Ruling IC item 6: no appearance document at all is a pre-0.3 archive too.
+            pin_pre_ic_ramp(&mut self.appearance_over);
         }
 
         // The vault is a document this engine *models*, so it goes through
@@ -10128,6 +10155,22 @@ mod biome_cols_tests {
             APPEARANCE_BEFORE_BIOME_COLS,
             "a load-and-save cycle rewrote a project written before biome_cols existed"
         );
+    }
+
+    /// Protects: Ruling IC item 6 -- a save lacking `ramp_strength` opens at 0.0 (its old look), a
+    /// stored value is never overwritten, and a new save always writes the key.
+    #[test]
+    fn ramp_strength_old_saves_keep_zero_and_new_saves_write_the_key() {
+        let mut old = std::collections::HashMap::new();
+        pin_pre_ic_ramp(&mut old);
+        assert_eq!(old["ramp_strength"], 0.0);
+        let mut stored = std::collections::HashMap::from([("ramp_strength".to_string(), 0.55)]);
+        pin_pre_ic_ramp(&mut stored);
+        assert_eq!(stored["ramp_strength"], 0.55);
+        let w = written_overrides(&std::collections::HashMap::new(), 0.3);
+        assert_eq!(w["ramp_strength"], 0.3);
+        let w2 = written_overrides(&stored, 0.3);
+        assert_eq!(w2["ramp_strength"], 0.55);
     }
 
     /// Protects: An edited class survives the writer and the reader, and the table on

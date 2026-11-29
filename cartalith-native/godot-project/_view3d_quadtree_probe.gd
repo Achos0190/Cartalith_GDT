@@ -1,6 +1,6 @@
 extends Node
 ## **3D-3 acceptance probe** (`3D_VIEWPORT_SCOPE.md` §5, "3D-3 · Standard
-## geometry: quadtree, `L_3d` morph, layer arrays, culling"; bars §5.1).
+## geometry: quadtree, `L_3d` levels, layer arrays, culling"; bars §5.1).
 ## What it protects, one leg per line of the milestone and its bars:
 ##
 ## - **A. Entry and structure.** `Window ▸ 3D view` at a forced Standard (or
@@ -402,8 +402,8 @@ var _skirt_share := 0.0
 ## The B2 skirt check's limit: a fraction of sampled pixels painted as skirt
 ## over the descent. A labelled judgement, about 9x what seed 483920 measured
 ## (0.00011, 2026-11-13), so a level boundary the skirts are papering over
-## at scale fails it. It does NOT see the morph removed: that measured 0.00012
-## (mutant m8), because with low-passed geometry the morph's visible share is
+## at scale fails it. It does NOT see the (since dropped, Ruling IC) position morph: that measured 0.00012
+## (mutant m8), because with low-passed geometry its visible share is
 ## about 125 pixels in 11 million on this path.
 const SKIRT_SHARE_MAX := 0.001
 var _mem_2d := 0.0

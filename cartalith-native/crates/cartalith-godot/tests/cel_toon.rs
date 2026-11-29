@@ -166,7 +166,7 @@ fn luma(px: &[u8], i: usize) -> f64 {
 
 /// The full cel look minus its keyline: banded light and flat albedo only.
 fn toon(k: f64) -> TerrainAppearance {
-    TerrainAppearance { toon_strength: k, ..TerrainAppearance::default() }
+    TerrainAppearance { toon_strength: k, ..TerrainAppearance::ramp_off() }
 }
 
 /// Protects: the shipped looks and the JS-parity appearance, on all three
@@ -237,10 +237,10 @@ fn default_js_reference_and_the_looks_are_bit_identical_to_the_pre_toon_tree() {
     // `0xfe94_5515_2962_e847`; Antique Parchment `0x1281_3978_16e3_a287`,
     // `0x2b73_1ed9_08db_cbd8`.
     let pinned: [(&str, TerrainAppearance, u64, u64, u64); 4] = [
-        ("default", TerrainAppearance::default(), 0x8fe6_9f4f_0613_ad3b, 0x258d_1be0_7b54_9a31, 0xd3e1_bc96_efd2_68ab),
+        ("default", TerrainAppearance::ramp_off(), 0x8fe6_9f4f_0613_ad3b, 0x258d_1be0_7b54_9a31, 0xd3e1_bc96_efd2_68ab),
         ("js_reference", TerrainAppearance::js_reference(), 0x5599_a657_c30e_4029, 0x6c8d_5b5b_8c05_f0ba, 0x730d_4ccc_05c5_da94),
-        ("Natural Vibrant", TerrainAppearance::default().with_look(render::LOOK_VIBRANT), 0x0b0f_d6e9_8463_cec0, 0x2eb0_9069_ab0b_6106, 0x3e0f_aa70_2378_ef67),
-        ("Antique Parchment", TerrainAppearance::default().with_look(render::LOOK_ANTIQUE), 0xf72a_9ae8_d198_ca95, 0x427d_5433_786b_f3ef, 0x988b_7122_3f7c_56a5),
+        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x0b0f_d6e9_8463_cec0, 0x2eb0_9069_ab0b_6106, 0x3e0f_aa70_2378_ef67),
+        ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE), 0xf72a_9ae8_d198_ca95, 0x427d_5433_786b_f3ef, 0x988b_7122_3f7c_56a5),
     ];
     for (name, a, g, b, t) in pinned {
         assert_eq!(fnv1a(&grid(&s, &a)), g, "{name}: the screen (cell_color) render moved");
@@ -253,7 +253,7 @@ fn default_js_reference_and_the_looks_are_bit_identical_to_the_pre_toon_tree() {
 /// premise of the digest test above. Literals, not `default().toon_*`.
 #[test]
 fn the_toon_keys_are_off_everywhere_but_the_preset() {
-    for a in [TerrainAppearance::default(), TerrainAppearance::js_reference()] {
+    for a in [TerrainAppearance::ramp_off(), TerrainAppearance::js_reference()] {
         assert_eq!(a.toon_strength, 0.0);
         assert_eq!(a.toon_outline, 0.0);
     }
@@ -348,10 +348,10 @@ fn toon_band_is_monotone_and_bounded() {
 /// own published weights rather than read back from the function.
 #[test]
 fn the_ladder_is_anchored_on_the_rigs_flat_ground_shade() {
-    let a = TerrainAppearance::default();
+    let a = TerrainAppearance::ramp_off();
     let s40 = 40f64.to_radians().sin();
     assert!((render::toon_flat_shade(&a, 0.4, 0.4, 0.2) - s40).abs() < 1e-12);
-    let mut m = TerrainAppearance::default();
+    let mut m = TerrainAppearance::ramp_off();
     m.npr.multi_sun = true;
     let ms = 0.4 * 45f64.to_radians().sin() + 0.3 * 35f64.to_radians().sin() + 0.2 + 0.1;
     assert!((ms - 0.75491).abs() < 1e-4, "the multi-sun rig's flat shade is {ms}");
@@ -436,7 +436,7 @@ fn median_local_sd(px: &[u8], s: &Synth) -> f64 {
 #[test]
 fn toon_strength_flattens_flat_ground() {
     let s = flat_world();
-    let quiet = TerrainAppearance { stipple_strength: 0.0, local_contrast: 0.0, paper_grain: 0.0, paper_mottle: 0.0, ..TerrainAppearance::default() };
+    let quiet = TerrainAppearance { stipple_strength: 0.0, local_contrast: 0.0, paper_grain: 0.0, paper_mottle: 0.0, ..TerrainAppearance::ramp_off() };
     let base = median_local_sd(&grid(&s, &quiet), &s);
     let flat = median_local_sd(&grid(&s, &TerrainAppearance { toon_strength: 1.0, ..quiet.clone() }), &s);
     println!("flat-ground mottle (median 3x3 luma sd): default {base:.3}, toon {flat:.3}");
@@ -464,7 +464,7 @@ fn a_grey_toon_render_has_at_most_four_light_levels() {
         local_contrast: 0.0,
         paper_strength: 0.0,
         border_width_frac: 0.0,
-        ..TerrainAppearance::default()
+        ..TerrainAppearance::ramp_off()
     };
     let count = |a: &TerrainAppearance| -> (usize, usize) {
         let px = grid(&s, a);
@@ -494,8 +494,8 @@ fn a_grey_toon_render_has_at_most_four_light_levels() {
 #[test]
 fn the_outline_touches_only_land_near_water() {
     let s = synth();
-    let base = grid(&s, &TerrainAppearance::default());
-    let inked = grid(&s, &TerrainAppearance { toon_outline: 1.0, ..TerrainAppearance::default() });
+    let base = grid(&s, &TerrainAppearance::ramp_off());
+    let inked = grid(&s, &TerrainAppearance { toon_outline: 1.0, ..TerrainAppearance::ramp_off() });
     let water = |x: i64, y: i64| x >= 0 && y >= 0 && (x as usize) < GW && (y as usize) < GH && (s.field[y as usize * GW + x as usize] as f64) < 0.42;
     let mut moved = 0;
     for y in 0..GH {
@@ -521,7 +521,7 @@ fn the_outline_touches_only_land_near_water() {
 #[test]
 fn an_export_at_grid_size_draws_the_screens_cel_look() {
     let s = synth();
-    let a = TerrainAppearance { toon_strength: 1.0, toon_outline: 1.0, ..TerrainAppearance::default() };
+    let a = TerrainAppearance { toon_strength: 1.0, toon_outline: 1.0, ..TerrainAppearance::ramp_off() };
     let screen = grid(&s, &a);
     let c = ctx(&s, a);
     let bf = BakeFields::new(&c);
@@ -529,7 +529,7 @@ fn an_export_at_grid_size_draws_the_screens_cel_look() {
     let worst = screen.iter().zip(export.iter()).map(|(p, q)| (*p as i32 - *q as i32).abs()).max().unwrap();
     assert!(worst <= 1, "export differs from screen by {worst} levels");
     // And the keyline is actually in it: the same export without it differs.
-    let c0 = ctx(&s, TerrainAppearance { toon_strength: 1.0, ..TerrainAppearance::default() });
+    let c0 = ctx(&s, TerrainAppearance { toon_strength: 1.0, ..TerrainAppearance::ramp_off() });
     let bf0 = BakeFields::new(&c0);
     let unlined = render::bake_rect(&c0, &bf0, None, GW, GH, 0, 0, GW, GH);
     assert!(export.chunks(3).zip(unlined.chunks(3)).filter(|(p, q)| p != q).count() > 50, "the export drew no keyline");
@@ -540,9 +540,9 @@ fn an_export_at_grid_size_draws_the_screens_cel_look() {
 #[test]
 fn the_deep_zoom_tile_draws_both_toon_stages() {
     let s = synth();
-    let base = tile(&s, &TerrainAppearance::default());
+    let base = tile(&s, &TerrainAppearance::ramp_off());
     let banded = tile(&s, &toon(1.0));
-    let inked = tile(&s, &TerrainAppearance { toon_outline: 1.0, ..TerrainAppearance::default() });
+    let inked = tile(&s, &TerrainAppearance { toon_outline: 1.0, ..TerrainAppearance::ramp_off() });
     let moved = |a: &[u8], b: &[u8]| a.chunks(4).zip(b.chunks(4)).filter(|(p, q)| p != q).count();
     assert!(moved(&base, &banded) > 500, "toon_strength moved {} tile pixels", moved(&base, &banded));
     assert!(moved(&base, &inked) > 20, "toon_outline moved {} tile pixels", moved(&base, &inked));
@@ -580,12 +580,12 @@ fn the_outline_follows_lake_shores_on_every_path() {
     let wb = cartalith_civ::build_water_bodies(&s.field, s.gw, s.gh, 0.42, false, Some(&s.rainfall));
     let lakes = wb.classification.iter().filter(|&&c| c == 2).count();
     assert!(lakes > 300, "the fixture's pit is not a lake ({lakes} lake cells)");
-    let on = TerrainAppearance { toon_outline: 1.0, ..TerrainAppearance::default() };
+    let on = TerrainAppearance { toon_outline: 1.0, ..TerrainAppearance::ramp_off() };
     let render_grid = |a: &TerrainAppearance| {
         let c = ctx(&s, a.clone()).with_lakes(&wb.classification);
         (0..s.gw * s.gh).map(|i| render::cell_color(&c, i % s.gw, i / s.gw)).collect::<Vec<_>>()
     };
-    let (g0, g1) = (render_grid(&TerrainAppearance::default()), render_grid(&on));
+    let (g0, g1) = (render_grid(&TerrainAppearance::ramp_off()), render_grid(&on));
     let moved: Vec<usize> = (0..g0.len()).filter(|&i| g0[i] != g1[i]).collect();
     assert!(moved.len() > 40, "the lake shore drew {} keyline cells", moved.len());
     for &i in &moved {
@@ -596,7 +596,7 @@ fn the_outline_follows_lake_shores_on_every_path() {
         let c = ctx(&s, a.clone()).with_lakes(&wb.classification);
         render::bake_rect(&c, &BakeFields::new(&c), None, s.gw, s.gh, 0, 0, s.gw, s.gh)
     };
-    let (b0, b1) = (bake_at(&TerrainAppearance::default()), bake_at(&on));
+    let (b0, b1) = (bake_at(&TerrainAppearance::ramp_off()), bake_at(&on));
     assert!(b0.chunks(3).zip(b1.chunks(3)).filter(|(p, q)| p != q).count() > 40, "the export drew no lake keyline");
     // The tile, over the lake, with the tile path's own lake test.
     let tile_at = |a: &TerrainAppearance| {
@@ -609,7 +609,7 @@ fn the_outline_follows_lake_shores_on_every_path() {
             .collect();
         render::render_biome_tile_rgba(&c, &t, px, px, TileBounds { x: x0, y: y0, w: span, h: span }, &TileFields::new(&c, None))
     };
-    let (t0, t1) = (tile_at(&TerrainAppearance::default()), tile_at(&on));
+    let (t0, t1) = (tile_at(&TerrainAppearance::ramp_off()), tile_at(&on));
     assert!(t0.chunks(4).zip(t1.chunks(4)).filter(|(p, q)| p != q).count() > 40, "the tile drew no lake keyline");
 }
 
@@ -621,7 +621,7 @@ fn a_world_without_water_draws_no_keyline() {
     let s = flat_world_small();
     // The plate frame off: it paints over the edge cells and would hide an
     // inked edge (measured: with the frame on, "off-plate is water" survived).
-    let off = TerrainAppearance { border_width_frac: 0.0, ..TerrainAppearance::default() };
+    let off = TerrainAppearance { border_width_frac: 0.0, ..TerrainAppearance::ramp_off() };
     let on = TerrainAppearance { toon_outline: 1.0, ..off.clone() };
     assert_eq!(grid(&s, &off), grid(&s, &on), "the screen inked the plate edge");
     let bake_at = |a: &TerrainAppearance| {
@@ -644,7 +644,7 @@ fn banding_leaves_flat_ground_at_its_own_light() {
         ao_strength: 0.0,
         hydro_wet_strength: 0.0,
         detail_micro_weight: 0.0,
-        ..TerrainAppearance::default()
+        ..TerrainAppearance::ramp_off()
     };
     let banded = TerrainAppearance { toon_strength: 1.0, ..grey.clone() };
     let (a, b) = (grid(&s, &grey), grid(&s, &banded));
@@ -667,7 +667,7 @@ fn the_biome_hand_over_is_crisp_under_toon() {
             s.temperature[y * s.gw + x] = -12.0 + 24.0 * x as f32 / (s.gw - 1) as f32;
         }
     }
-    let a = TerrainAppearance { toon_strength: 1.0, stipple_strength: 0.0, local_contrast: 0.0, paper_grain: 0.0, paper_mottle: 0.0, border_width_frac: 0.0, ..TerrainAppearance::default() };
+    let a = TerrainAppearance { toon_strength: 1.0, stipple_strength: 0.0, local_contrast: 0.0, paper_grain: 0.0, paper_mottle: 0.0, border_width_frac: 0.0, ..TerrainAppearance::ramp_off() };
     let px = grid(&s, &a);
     let y = s.gh / 2;
     // From column 16: the first dozen columns brighten from 225 toward the

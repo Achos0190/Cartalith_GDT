@@ -153,8 +153,8 @@ fn reference_grain(x: f64, y: f64, gw: usize) -> (f64, f64, f64) {
 #[test]
 fn land_grain_is_the_reference_at_zero_and_moves_at_one() {
     let gw = 2048;
-    let off = TerrainAppearance { land_grain_warp: 0.0, ..TerrainAppearance::default() };
-    let on = TerrainAppearance::default();
+    let off = TerrainAppearance { land_grain_warp: 0.0, ..TerrainAppearance::ramp_off() };
+    let on = TerrainAppearance::ramp_off();
     let mut moved = 0;
     for k in 0..500 {
         let (x, y) = (k as f64 * 3.17 + 0.5, k as f64 * 1.91 + 0.25);
@@ -215,8 +215,8 @@ fn the_warped_lattice_is_not_axis_aligned() {
         }
         f
     };
-    let old = axis_ratio(&field(&TerrainAppearance { land_grain_warp: 0.0, ..TerrainAppearance::default() }), n);
-    let new = axis_ratio(&field(&TerrainAppearance::default()), n);
+    let old = axis_ratio(&field(&TerrainAppearance { land_grain_warp: 0.0, ..TerrainAppearance::ramp_off() }), n);
+    let new = axis_ratio(&field(&TerrainAppearance::ramp_off()), n);
     println!("n_bio axis ratio: reference {old:.3}, warped {new:.3}");
     assert!(old > 1.3, "the reference lattice should read axis-aligned ({old})");
     assert!(new < 1.15, "the warped lattice still reads axis-aligned ({new})");
@@ -230,20 +230,20 @@ fn the_warped_lattice_is_not_axis_aligned() {
 /// Parchment.
 #[test]
 fn the_shipped_values_are_the_stated_ones() {
-    assert_eq!(TerrainAppearance::default().land_grain_warp, 1.0);
+    assert_eq!(TerrainAppearance::ramp_off().land_grain_warp, 1.0);
     assert_eq!(TerrainAppearance::js_reference().land_grain_warp, 0.0);
     for look in [render::LOOK_TIER, render::LOOK_VIBRANT, render::LOOK_ANTIQUE, render::LOOK_SATELLITE] {
-        assert_eq!(TerrainAppearance::default().with_look(look).land_grain_warp, 1.0, "{look}");
+        assert_eq!(TerrainAppearance::ramp_off().with_look(look).land_grain_warp, 1.0, "{look}");
     }
-    assert_eq!(TerrainAppearance::default().canopy_texture, 0.0);
+    assert_eq!(TerrainAppearance::ramp_off().canopy_texture, 0.0);
     assert_eq!(TerrainAppearance::js_reference().canopy_texture, 0.0);
-    assert_eq!(TerrainAppearance::default().with_look(render::LOOK_TIER).canopy_texture, 0.0);
-    assert_eq!(TerrainAppearance::default().with_look(render::LOOK_SATELLITE).canopy_texture, 1.0);
-    assert_eq!(TerrainAppearance::default().canopy_coarse_km, 4.0);
+    assert_eq!(TerrainAppearance::ramp_off().with_look(render::LOOK_TIER).canopy_texture, 0.0);
+    assert_eq!(TerrainAppearance::ramp_off().with_look(render::LOOK_SATELLITE).canopy_texture, 1.0);
+    assert_eq!(TerrainAppearance::ramp_off().canopy_coarse_km, 4.0);
     assert_eq!(TerrainAppearance::js_reference().canopy_coarse_km, 4.0);
-    assert_eq!(TerrainAppearance::default().with_look(render::LOOK_SATELLITE).canopy_coarse_km, 4.0);
+    assert_eq!(TerrainAppearance::ramp_off().with_look(render::LOOK_SATELLITE).canopy_coarse_km, 4.0);
     for look in [render::LOOK_VIBRANT, render::LOOK_ANTIQUE] {
-        let a = TerrainAppearance::default().with_look(look);
+        let a = TerrainAppearance::ramp_off().with_look(look);
         assert_eq!((a.canopy_texture, a.canopy_coarse_km), (0.8, 1.0), "{look}");
     }
 }
@@ -255,13 +255,13 @@ fn the_shipped_values_are_the_stated_ones() {
 /// older saved look without the key loads with the fix on.
 #[test]
 fn the_new_fields_serialize_as_stated() {
-    let d = serde_json::to_string(&TerrainAppearance::default()).unwrap();
+    let d = serde_json::to_string(&TerrainAppearance::ramp_off()).unwrap();
     assert!(!d.contains("\"canopy_texture\""), "default must not serialize canopy_texture");
     assert!(d.contains("\"land_grain_warp\":1.0"));
     let r = serde_json::to_string(&TerrainAppearance::js_reference()).unwrap();
     let back: TerrainAppearance = serde_json::from_str(&r).unwrap();
     assert_eq!(back.land_grain_warp, 0.0);
-    let s = serde_json::to_string(&TerrainAppearance::default().with_look(render::LOOK_SATELLITE)).unwrap();
+    let s = serde_json::to_string(&TerrainAppearance::ramp_off().with_look(render::LOOK_SATELLITE)).unwrap();
     let back: TerrainAppearance = serde_json::from_str(&s).unwrap();
     assert_eq!(back.canopy_texture, 1.0);
     // `canopy_coarse_km` (2026-10-24): left out at its 4 km default, so no
@@ -269,7 +269,7 @@ fn the_new_fields_serialize_as_stated() {
     // fingerprint; kept, and read back, where a look cuts it.
     assert!(!d.contains("canopy_coarse_km"), "default must not serialize canopy_coarse_km");
     assert!(!s.contains("canopy_coarse_km"), "Satellite relief keeps every octave and must not serialize it");
-    let v = serde_json::to_string(&TerrainAppearance::default().with_look(render::LOOK_VIBRANT)).unwrap();
+    let v = serde_json::to_string(&TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT)).unwrap();
     let back: TerrainAppearance = serde_json::from_str(&v).unwrap();
     assert_eq!((back.canopy_texture, back.canopy_coarse_km), (0.8, 1.0));
     let old = d.replace("\"land_grain_warp\":1.0,", "");
@@ -365,7 +365,7 @@ fn screen(c: &RenderCtx) -> Vec<u8> {
 /// which on a 64 x 48 fixture would cover most of the map and hide what is
 /// under test.
 fn plain() -> TerrainAppearance {
-    TerrainAppearance { border_width_frac: 0.0, paper_strength: 0.0, haze_strength: 0.0, ..TerrainAppearance::default() }
+    TerrainAppearance { border_width_frac: 0.0, paper_strength: 0.0, haze_strength: 0.0, ..TerrainAppearance::ramp_off() }
 }
 
 fn canopy_on() -> TerrainAppearance {
@@ -758,8 +758,8 @@ fn km_tile_snow_facing_reads_the_grid_gradient() {
 #[test]
 fn the_km_grain_is_the_per_cell_grain_at_the_anchor() {
     let gw = 2048;
-    let on = TerrainAppearance::default();
-    let off = TerrainAppearance { land_grain_warp: 0.0, ..TerrainAppearance::default() };
+    let on = TerrainAppearance::ramp_off();
+    let off = TerrainAppearance { land_grain_warp: 0.0, ..TerrainAppearance::ramp_off() };
     for cpp in [1.0, 0.25, 0.01] {
         let gs = Some(render::GrainScale { km_per_cell: KM_PER_CELL, cells_per_px: cpp, relief_fade: false });
         for k in 0..300 {
@@ -787,7 +787,7 @@ fn the_km_grain_is_capped_in_km_and_fades_by_footprint() {
     assert_eq!(f, l / 20.0);
     assert_eq!(vis, 0.0, "a 1-cell lattice at one pixel per cell must fade out");
     assert_eq!(render::grain_lattice(0.06, deep), (l / 20.0, 1.0));
-    let on = TerrainAppearance::default();
+    let on = TerrainAppearance::ramp_off();
     for k in 0..100 {
         let (x, y) = (k as f64 * 7.3 + 0.5, k as f64 * 2.9 + 0.25);
         assert_eq!(render::land_grain(&on, x, y, 2048, Some(base)), (0.5, 0.5, 0.5), "world fit kept a lattice");
@@ -860,7 +860,7 @@ fn the_low_relief_fade_is_one_where_it_should_be_and_a_quarter_on_flat_far_groun
 /// not touch ignores `keep` altogether.
 #[test]
 fn the_low_relief_fade_scales_a_capped_lattice_about_its_mean() {
-    let a = TerrainAppearance::default();
+    let a = TerrainAppearance::ramp_off();
     let gs = Some(world_scale(2.5));
     let mut moved = 0;
     for k in 0..200 {
@@ -896,7 +896,7 @@ fn the_low_relief_fade_scales_a_capped_lattice_about_its_mean() {
 #[test]
 fn the_low_relief_fade_never_touches_the_anchor() {
     let gw = 2048;
-    let a = TerrainAppearance::default();
+    let a = TerrainAppearance::ramp_off();
     for px_km in [0.01, 0.4, 1.0, 2.5, 40.0] {
         let gs = Some(render::GrainScale { km_per_cell: KM_PER_CELL, cells_per_px: px_km / KM_PER_CELL, relief_fade: true });
         for slope in [0.0, 0.001, 0.006, 0.05] {
@@ -1055,7 +1055,7 @@ fn the_detail_roughness_follows_the_biome() {
 #[test]
 fn the_world_warp_is_capped_with_its_lattices() {
     let l = 40075.0 / 2048.0;
-    let a = TerrainAppearance::default();
+    let a = TerrainAppearance::ramp_off();
     let gs = render::GrainScale { km_per_cell: l, cells_per_px: 0.01, relief_fade: false };
     let k = a.land_grain_warp * 0.5;
     assert!(k > 0.0, "premise: the shipped look warps the grain");

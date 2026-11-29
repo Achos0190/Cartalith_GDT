@@ -280,7 +280,7 @@ fn screen_finished(ctx: &RenderCtx, a: &TerrainAppearance) -> Vec<u8> {
 /// apart. That is the entire residual, and it is asserted as such.
 #[test]
 fn screen_identity_at_one_pixel_per_cell_with_the_shading_held_equal() {
-    let a = TerrainAppearance { exag: 0.0, ..TerrainAppearance::default() };
+    let a = TerrainAppearance { exag: 0.0, ..TerrainAppearance::ramp_off() };
     let ctx = ctx_for(a.clone()).with_map_scale(fx::MAP_WIDTH_KM);
     let screen = screen_finished(&ctx, &a);
     let tf = TileFields::new(&ctx, Some(&screen_rgb(&ctx))).without_lakes();
@@ -383,11 +383,11 @@ fn screen_residual_at_lod_entry_is_the_meso_asymmetry_and_is_measured() {
     let ms = ((N as f64 / 64.0).trunc() as usize).max(2);
     assert_eq!(ms, 4, "a 256 px tile's meso step is not 4; this measures a different span than it claims");
 
-    let (flat_worst, flat_mean) = measure(TerrainAppearance { exag: 0.0, ..TerrainAppearance::default() });
+    let (flat_worst, flat_mean) = measure(TerrainAppearance { exag: 0.0, ..TerrainAppearance::ramp_off() });
     println!("LOD entry, exag 0 (positive control): worst {flat_worst}, mean {flat_mean:.4}");
     assert!(flat_worst <= 1, "with the shading held equal the tile and the screen differ by {flat_worst} levels -- something other than the meso term has diverged");
 
-    let shipped = TerrainAppearance::default();
+    let shipped = TerrainAppearance::ramp_off();
     let (worst, mean) = measure(shipped.clone());
     println!("LOD entry, exag {} (256 px tile, ms {ms} against the map's 3 with its /3): worst {worst}, mean {mean:.4}", shipped.exag);
     // Measured, not guessed. The envelope is deliberately generous: what this
@@ -448,7 +448,7 @@ fn the_lake_branch_draws_a_lake_and_follows_the_terrain() {
     // own height (`render::is_lake_pixel`'s doc says why) -- so (3) below is
     // a v1.05 property, not a shipped-look one. The smooth band has its own
     // tests (`render::shore_tests`).
-    let a = TerrainAppearance { exag: 0.0, smooth_shores: false, ..TerrainAppearance::default() };
+    let a = TerrainAppearance { exag: 0.0, smooth_shores: false, ..TerrainAppearance::ramp_off() };
     let ctx = RenderCtx::with_appearance(&field, &temp, &rain, None, N, N, fx::SEA_LEVEL, false, fx::LAT_N, fx::LAT_S, a);
 
     // The precondition, checked rather than assumed: the classifier must
@@ -585,7 +585,7 @@ fn the_lake_branch_draws_a_lake_and_follows_the_terrain() {
 /// derivative or a tile-local local-contrast pass would each show up here.
 #[test]
 fn adjacent_tiles_agree_on_their_shared_column() {
-    let a = TerrainAppearance { crest_strength: 0.35, sdf_coast: 0.6, sdf_rivers: 0.5, sdf_biomes: 0.4, ..TerrainAppearance::default() };
+    let a = TerrainAppearance { crest_strength: 0.35, sdf_coast: 0.6, sdf_rivers: 0.5, sdf_biomes: 0.4, ..TerrainAppearance::ramp_off() };
     let ctx = ctx_for(a.clone()).with_map_scale(fx::MAP_WIDTH_KM);
     let tf = TileFields::new(&ctx, Some(&screen_rgb(&ctx)));
 
@@ -675,7 +675,7 @@ fn adjacent_tiles_agree_on_their_shared_column() {
 /// than estimated.
 #[test]
 fn tile_fields_stay_inside_the_scope_budget() {
-    let a = TerrainAppearance::default();
+    let a = TerrainAppearance::ramp_off();
     let ctx = ctx_for(a).with_map_scale(fx::MAP_WIDTH_KM);
     let screen = screen_rgb(&ctx);
     let tf = TileFields::new(&ctx, Some(&screen));
@@ -925,7 +925,7 @@ fn tile_synthesis_cost_at_256_squared_is_over_the_scope_budget() {
         })
     };
 
-    let shipped = TerrainAppearance::default().with_look(render::LOOK_VIBRANT);
+    let shipped = TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT);
     // The premise, checked rather than assumed: if the shipped look ever turns
     // an SDF on, this test is measuring something else and should say so.
     assert_eq!((shipped.sdf_coast, shipped.sdf_rivers, shipped.sdf_biomes), (0.0, 0.0, 0.0), "the shipped look now enables an SDF stage; re-read this test's doc comment");
