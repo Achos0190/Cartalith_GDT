@@ -3,17 +3,17 @@ Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
 
 [WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
 	windows_read_data_files_in_registry: Registry lookup failed to get layer manifest files.
-[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x16dafe3bf00, name: ?)
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x1b6a13f06f0, name: ?)
 [WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
 	Removing layer VK_LAYER_AMD_switchable_graphics (C:\WINDOWS\System32\DriverStore\FileRepository\amdvlk.inf_amd64_e18b53841ff643e4\amd-vulkan64.json) because it is a duplicate of VK_LAYER_AMD_switchable_graphics (C:\WINDOWS\System32\DriverStore\FileRepository\u0202642.inf_amd64_870f6b155aa057ce\B026261\amd-vulkan64.json)
-[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x16dafe3bf00, name: ?)
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x1b6a13f06f0, name: ?)
 [WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
 	Removing layer VK_LAYER_EOS_Overlay (C:\Program Files (x86)\Epic Games\Launcher\Portal\Extras\Overlay\EOSOverlayVkLayer-Win64.json) because it is a duplicate of VK_LAYER_EOS_Overlay (C:\Program Files (x86)\Epic Games\Launcher\Portal\Extras\Overlay\EOSOverlayVkLayer-Win32.json)
-[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x16dafe3bf00, name: ?)
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x1b6a13f06f0, name: ?)
 [INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
 [INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
 
-ROAD seed 532187 at 2048x1311, 45 settlements, 391 m a cell, fit 0.562 px a cell, end test 2.2 cells
-ROAD   off: road ends at a town 90 (at a moved town 29), ending near it with no copy in its box 4, through a town cell 2 | street median 200 max 423 m | market median 276 max 623 m | along median 195 m | marker x1 max 0.9 px | marker x4 max 3.6 px | marker x16 max 14.2 px | marker x64 max 56.8 px | ends the engine names 0 (not named, at its own bank or with no market: 0; at a market with no street: 0) | drawn end to street x16 max 9.7 px | drawn end to street x64 max 39.0 px | over its river in the box: at the town's crossing 1, with none 62 (made by the attach 73) | over 4.0 px: 70 | walled 8, rings with under 5 inside 0
-ROAD     on  #12 EMPTY RING: 0 buildings inside its wall
-ROAD   on : road ends at a town 90 (at a moved town 64), ending near it with no copy in its box 4, through a town cell 2 | street median 0 max 540 m | market median 0 max 1158 m | along median 40 m | marker x1 max 1.0 px | marker x4 max 5.4 px | marker x16 max 17.8 px | marker x64 max 68.0 px | ends the engine names 78 (not named, at its own bank or with no market: 12; at a market with no street: 0) | drawn end to street x16 max 12.4 px | drawn end to street x64 max 49.7 px | over its river in the box: at the town's crossing 0, with none 24 (made by the attach 0) | over 4.0 px: 0 | walled 10, rings with under 5 inside 1
+ROAD seed 532187 at 2048x1311, 41 settlements, 391 m a cell, fit 0.562 px a cell, end test 2.2 cells
+ROAD   off: road ends at a town 84 (at a moved town 39), ending near it with no copy in its box 1, through a town cell 0 | street median 159 max 961 m | market median 276 max 996 m | along median 180 m | marker x1 max 1.4 px | marker x4 max 5.7 px | marker x16 max 22.9 px | marker x64 max 91.6 px | ends the engine names 0 (not named, at its own bank or with no market: 0; at a market with no street: 0) | drawn end to street x16 max 22.1 px | drawn end to street x64 max 88.4 px | over its river in the box: at the town's crossing 3, with none 53 (made by the attach 56) | over 4.0 px: 65 | walled 6, rings with under 5 inside 0
+ROAD   on : road ends at a town 84 (at a moved town 80), ending near it with no copy in its box 1, through a town cell 0 | street median 0 max 584 m | market median 0 max 759 m | along median 20 m | marker x1 max 0.6 px | marker x4 max 6.0 px | marker x16 max 16.2 px | marker x64 max 57.4 px | ends the engine names 72 (not named, at its own bank or with no market: 12; at a market with no street: 0) | drawn end to street x16 max 13.4 px | drawn end to street x64 max 53.7 px | over its river in the box: at the town's crossing 0, with none 22 (made by the attach 0) | over 4.0 px: 2 | walled 8, rings with under 5 inside 0
+ROAD FAIL: 2 road ends more than 4.0 px from their town

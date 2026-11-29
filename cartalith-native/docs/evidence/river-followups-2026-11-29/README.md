@@ -6,7 +6,7 @@
 | `gates_table.txt`, `fate.txt` | the bars side by side (before / after) and the crossings count (0 lost, 0 gained) |
 | `mutants.txt` | the named literal mutants |
 | `stream_scan.txt` | `_rivertown_probe.gd --seed N --quick` STREAM TOWNS line for five seeds: 0 stream towns in each (RR-T2's in-app measurement has no world to run on) |
-| `probe_logs/` | `_rivertown_probe.gd` windowed logs: this change at 384 (full, with `frames_after_384/`) and `--mutate off`, origin/main and this change at `--gw 2048 --gh 1536`, origin/main at 384. Gates re-measured after the rebase onto `3a1a1ed9` (Ruling IE and IH moved the worlds) |
+| `probe_logs/` | `_rivertown_probe.gd` windowed logs: this change at 384 (full, with `frames_after_384/`) and `--mutate off`, origin/main and this change at `--gw 2048 --gh 1536`, origin/main at 384. Gates re-measured twice after rebases (Ruling IE and IH moved the worlds) |
 | `frames_after_384/` | the probe's City Viewer and map frames for four river towns, off and on |
 
 

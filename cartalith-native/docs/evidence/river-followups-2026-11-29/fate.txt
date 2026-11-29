@@ -1,2 +1,1 @@
-483920@2048 #196 hamlet: off none (no row) None% | on ferry 100%
-crossings lost 0, gained 1
+crossings lost 0, gained 0
