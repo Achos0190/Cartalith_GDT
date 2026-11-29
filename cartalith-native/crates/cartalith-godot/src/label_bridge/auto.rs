@@ -161,6 +161,24 @@ impl WorldGen {
         })
     }
 
+    /// Ruling IF: settlement `i`'s name row follows a rename or an add made outside the labelling pass
+    /// ([`label_bridge::LabelBridge::sync_pin`]), so the pin draws the new name, the Label tool picks it at once and an
+    /// edit keeps its key. `added`: the settlement was just appended; its anchor is computed as the labelling pass
+    /// computes it (`settlement_points`, Ruling HM; the cell centre with `civ.bank_sites` off), so the next run finds the
+    /// same key. That builds the markers' table in place when it is stale (about 0.8 s at 236 settlements, Ruling HQ's
+    /// `marker_cost.txt`), once per add; a rename reuses the row's own anchor and costs nothing. Called by
+    /// `civ_edit_settlement` (a `name` key), `civ_reroll_settlement_name` and `civ_drop_settlement`. Never renames the
+    /// settlement record.
+    pub(crate) fn sync_pin_name(&mut self, i: usize, added: bool) {
+        let Some(s) = self.civ.as_ref().and_then(|c| c.settlements.get(i)) else { return };
+        let (tid, name, pop) = (s.tid as i64, s.name.clone(), s.pop as f64);
+        let cell = (s.placement.x as f64 + cartalith_civ::labels::CELL_CENTRE, s.placement.y as f64 + cartalith_civ::labels::CELL_CENTRE);
+        let at = added.then(|| self.settlement_points().get(i).copied().unwrap_or(cell));
+        if let Some(b) = self.labels.as_mut() {
+            b.sync_pin(tid, &name, at, pop);
+        }
+    }
+
     /// The text generated label `key` currently shows, for an undo row's name; `""` when unknown.
     fn auto_label_name(&self, key: &str) -> String {
         self.labels.as_ref().and_then(|b| b.auto_all().find(|(k, ..)| k == key).map(|(_, lb, _)| lb.name.clone())).unwrap_or_default()

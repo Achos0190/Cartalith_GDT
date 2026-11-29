@@ -2147,8 +2147,10 @@ func set_settlement_names(rows: Array) -> void:
 	queue_redraw()
 
 ## The name row for settlement `s`, or `{}`: none, or a row that no longer names this settlement (its `base_text` is
-## not the record's name, so the roster changed since the labelling pass ran; the pin then draws the record's name and
-## the Label tool cannot pick it until the next pass). Pure.
+## not the record's name, so the roster changed since the labelling pass ran by a path that does not sync the row; the
+## pin then draws the record's name and the Label tool cannot pick it until the next pass). The place editor's rename,
+## its re-roll and the Settlement tool's add sync the row in the engine (`WorldGen.sync_pin_name`) and CIVIL re-reads it
+## (`civilization_workspace.gd::_refresh_civ_data`), so they never reach the `{}` here. Pure.
 func _pin_name_row(s: Dictionary) -> Dictionary:
 	var r: Dictionary = _settle_names.get(int(s.get("tid", -1)), {})
 	if r.is_empty() or String(r.get("base_text", "")) != String(s.get("name", "")):

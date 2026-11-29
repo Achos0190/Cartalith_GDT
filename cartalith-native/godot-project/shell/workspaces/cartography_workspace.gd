@@ -535,6 +535,10 @@ func _build() -> void:
 	_register_tools()
 	bridge.generation_finished.connect(func(ok: bool): if ok: _on_world_changed())
 	bridge.world_loaded.connect(_on_world_changed)
+	## Ruling IF: a place renamed in the place editor moves its name row to a new key (`WorldGen.sync_pin_name`). The
+	## list re-reads (the edited name shows its new text), and the form lets go of a selected key the rename retired
+	## (`_build_auto_edit_form` clears `_auto_sel` for a key the engine no longer holds), so it never edits nothing.
+	app.place_editor_window.place_changed.connect(_rebuild_label_panel)
 	## Ruling AZ (`OUTSTANDING_WORK.md` "Make the need to run CARTO ▸ Generate
 	## labels visible on screen"): `engine_bridge.gd`'s own forwarder-audit
 	## comment names the gap this closes -- `sculpt_commit()` emits only

@@ -487,8 +487,12 @@ on; the probe's staircase and smoothness bars fail on origin/main as before. Evi
 Settlement names drawn by their pins are edited with the Label tool like every generated label, through the label
 store (`WorldGen.settlement_name_rows`); the right-click card picks a hand-placed name by its drawn text
 (`MapOverlay.hand_label_indices_at`); a world saved with no labels reopens with a label bridge. Drive
-`godot-project/tools/settlement_names_drive.gd`. Leftovers (title not movable by the Label tool, a renamed settlement's
-name until the next labelling pass) are in `OUTSTANDING_WORK.md`.
+`godot-project/tools/settlement_names_drive.gd`. A settlement renamed in the place editor (or re-rolled) or added with
+the Settlement tool has its name row at once (`WorldGen::sync_pin_name`, `LabelBridge::sync_pin`; CIVIL re-reads the rows
+in `civilization_workspace.gd::_refresh_civ_data`, CARTO's label list on `place_changed`): pickable and editable by the Label tool, and a Label-tool edit made
+before the rename keeps its move, size and hide under the new key; edited text follows the new name unless it was retyped
+with the Label tool. A labelling pass re-files an edit whose key moved by `tid` (`LabelBridge::remember_pins`). Drive phase
+`placeedit`. Leftover (the town plan's title not movable by the Label tool) is in `OUTSTANDING_WORK.md`.
 
 ### Ruling IH (2026-11-29)
 

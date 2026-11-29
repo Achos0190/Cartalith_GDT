@@ -38,6 +38,13 @@ MUTANTS = {
     # an edited name that fits nowhere is dropped from the map (needs a world where the resized name has no room)
     "edited_name_dropped": (OV, "if placed == null and not cands.is_empty() and bool(nrow.get(\"edited\", false)):", "if false:",
         ["edit"], "N5b"),
+    # Ruling IF leftover: CIVIL does not re-read the name rows after a place edit (the pin then draws the record's name with
+    # no row, unpickable, until the next labelling pass); the engine half (`sync_pin_name`) is mutated in its own dll
+    "civ_names_not_reread": ("shell/workspaces/civilization_workspace.gd",
+        "\tapp.viewport.overlay.set_settlement_names(bridge.settlement_name_rows())\n", "\tpass\n", ["placeedit"], "E2 "),
+    # CARTO does not re-read its label list after a place edit, so its form keeps the key the rename retired
+    "carto_keeps_retired_key": ("shell/workspaces/cartography_workspace.gd",
+        "\tapp.place_editor_window.place_changed.connect(_rebuild_label_panel)\n", "\tpass\n", ["placeedit"], "E2b"),
     # the right-click card asks the engine's font-height square again
     "card_engine_square": (CB, "app.viewport.overlay.hand_label_indices_at(gx, gy)",
         "bridge.label_pick_all(gx, gy, px_per_cell, zoom)", ["plain", "plainreopen"], "C1 "),

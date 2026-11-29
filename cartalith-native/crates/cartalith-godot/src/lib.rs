@@ -17464,9 +17464,14 @@ impl WorldGen {
                 if hand_name && civ.settlements.len() > before {
                     civ.place_extras.set_name_given(civ.settlements[i].tid, true);
                 }
+                let added = civ.settlements.len() > before;
                 // SG-01: roads, territory, provinces and trade balances were
                 // all derived before this settlement existed.
                 self.civ_dirty = true;
+                // Ruling IF: a new settlement's name gets its row at once, pickable and editable by the Label tool.
+                if added {
+                    self.sync_pin_name(i, true);
+                }
                 i as i64
             }
             None => -1,
@@ -27884,6 +27889,8 @@ impl WorldGen {
         if let Some(w) = get_i("walls") {
             civ.place_extras.set_walls(tid, w);
         }
+        // Ruling IF: a rename here reaches the pin's name row at once (`sync_pin_name`), not at the next labelling pass.
+        let renamed = hand_named;
         if let Some(y) = founded_set {
             civ.place_extras.set_founded(tid, Some(y));
         } else if founded_clear {
@@ -27897,6 +27904,9 @@ impl WorldGen {
         let only_founded = fields.len() == usize::from(fields.get("founded").is_some()) + usize::from(fields.get("founded_clear").is_some());
         if !only_founded {
             self.civ_dirty = true;
+        }
+        if renamed {
+            self.sync_pin_name(i, false);
         }
         true
     }
@@ -28011,6 +28021,10 @@ impl WorldGen {
         let (tid, out) = (s.tid, GString::from(s.name.as_str()));
         // A re-roll asks for a generated name, so it is no longer hand-given.
         civ.place_extras.set_name_given(tid, false);
+        // Ruling IF: the re-rolled name reaches the pin's name row at once.
+        if let Ok(i) = usize::try_from(index) {
+            self.sync_pin_name(i, false);
+        }
         out
     }
 

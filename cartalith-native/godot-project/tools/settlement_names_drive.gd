@@ -11,6 +11,7 @@ extends RefCounted
 ##   phase "reopen"      (same --root): the world opens again (R1), every edit is drawn (R2), a click selects it again, then
 ##                        collision culling off and on (two labelling passes, a regenerate) and every edit is still drawn (R3).
 ##   phase "plain"       New World, then File > Save project with no label made or edited (the save carries no labels document).
+##   phase "placeedit"   a rename in the place editor and an add with the Settlement tool (see `_placeedit_leg`).
 ##   phase "plainreopen" that save reopened: the Labels panel does not say "Labels need a generated world" and the pass ran (P1),
 ##                        the pins' names have keys (P2); then a hand-placed name is made, and a right-click (desktop) or a
 ##                        hold (touch) on its text a quarter in from its left end opens the card with that label in it (C1).
@@ -21,6 +22,7 @@ extends RefCounted
 
 const NEW_NAME := "Zorkmere"
 const HAND_NAME := "Quillhaven"
+const PE_NAME := "Varnholt"   ## the place editor's rename (phase "placeedit")
 const STATE_FILE := "user://sn_drive_state.json"   ## what one phase did, for the next (user:// is the scratch APPDATA)
 
 var _fails := 0
@@ -833,6 +835,299 @@ func _free_point() -> Vector2:
 	return best if best_room > 0.0 else Vector2.INF
 
 
+## Ruling IF leftover (`OUTSTANDING_WORK.md`, "Ruling IF leftovers", second half): a settlement renamed in the place editor,
+## or added with the Settlement tool, has a pickable, editable name at once and keeps a Label-tool edit made before the
+## rename. Phase "placeedit": a drawn name is moved with the Label tool (E0); the place editor (opened by
+## `app.open_place_editor`, the call every opener makes) gets a new name typed into its name field with real keys and Enter
+## (E1); the pin then draws the new name under a key that carries it (E2), still where the Label tool left it (E3); a click
+## on it selects it (E4) and a drag moves it without panning (E5). Then the Settlement tool (armed by `app.arm_tool`, the
+## tool strip's own call) drops a city on bare map with a real click (A1); its name is drawn with a key (A2), a click
+## selects it (A3) and a drag moves it (A4). Mutant: `settlement_names_mutants.py` `civ_names_not_reread`.
+func _placeedit_leg() -> void:
+	await _boot("")
+	await _new_world()
+	_ov = _app.viewport.overlay
+	await _reach_label_tool()
+	if _form == "phone":
+		await _ctx.wait(0.6)
+	# a crowded map (the phone's most of all: region names overlap most pin names) is zoomed in with the map's own Zoom in
+	# button, a real press, until a name has room to be pressed and dropped clear of the label pass's names
+	if _form == "phone":
+		await _zoom_in_button()
+		await _zoom_in_button()
+	var pick := _pick_clear()
+	for _i in 4:
+		if not pick.is_empty():
+			break
+		if _touch:
+			await _pan_to_nearest_name()
+			pick = _pick_clear()
+		if pick.is_empty():
+			await _zoom_in_button()
+			pick = _pick_clear()
+	_check("setup: a settlement name is drawn by its pin, clear of the label pass's names", not pick.is_empty())
+	if pick.is_empty():
+		return
+	var key := String(pick["key"])
+	var si := int(pick["i"])
+	# E0 a Label-tool edit first: select the name, drag it
+	await _tap(_on_text(pick["box"]))
+	await _ctx.wait(0.7)
+	if _form == "phone":
+		await _sheet_to("peek")
+	var at := _on_text(_drawn_box(key))
+	await _drag(at, at + _clear_offset(key), 12)
+	await _ctx.wait(0.4)
+	var moved_x := float(_bridge.auto_label_get(key).get("x", 0.0))
+	_check("E0 the Label tool moved the name before the rename", _bridge.auto_label_get(key).get("edited", false) == true, str(_bridge.auto_label_get(key)))
+	await _shot("30_moved_before_rename")
+	# E1 rename in the place editor: real keys into its name field
+	_app.open_place_editor(si)
+	await _ctx.wait(1.0)
+	await _frames(6)
+	var pe = _app.place_editor_window
+	var le: LineEdit = pe._name_edit
+	_check("E1a the place editor shows its name field", le != null and le.is_visible_in_tree())
+	if le != null:
+		await _reveal(le)
+		await _tap(DriveCtx.rect_of(le).get_center())
+		if _vp.gui_get_focus_owner() != le:
+			le.grab_focus()   # the editor window has its own viewport on some forms; the keys then go there
+		var tvp: Viewport = le.get_viewport()
+		for down in [true, false]:
+			var k := InputEventKey.new()
+			k.pressed = down
+			k.keycode = KEY_A
+			k.physical_keycode = KEY_A
+			k.ctrl_pressed = true
+			tvp.push_input(k)
+		await _frames(2)
+		for ch in PE_NAME:
+			for down in [true, false]:
+				var k := InputEventKey.new()
+				k.pressed = down
+				k.unicode = ch.unicode_at(0)
+				k.keycode = OS.find_keycode_from_string(ch.to_upper())
+				k.physical_keycode = k.keycode
+				tvp.push_input(k)
+			await _frames(1)
+		for down in [true, false]:
+			var k := InputEventKey.new()
+			k.pressed = down
+			k.keycode = KEY_ENTER
+			k.physical_keycode = KEY_ENTER
+			tvp.push_input(k)
+		await _frames(6)
+	await _shot("31_place_editor_renamed")
+	_check("E1 the place editor renamed the settlement", _settlement_name(si) == PE_NAME, _settlement_name(si))
+	pe.hide()
+	await _ctx.wait(0.6)
+	await _frames(10)
+	if _app.armed_tool != "label":
+		await _reach_label_tool()
+	if _form == "phone":
+		await _sheet_to("peek")
+	var row := {}
+	for d in _pin_names():
+		if int(d["i"]) == si:
+			row = d
+	_check("E2 the pin draws the new name, with a name row (pickable)", String(row.get("text", "")) == PE_NAME and String(row.get("key", "")).contains("|" + PE_NAME + "|"), str(row))
+	var nkey := String(row.get("key", ""))
+	_check("E2b ... and CARTO's form holds no key the rename retired (it would edit nothing)", _carto._auto_sel != key, _carto._auto_sel)
+	_check("E3 ... and the Label tool's move survived the rename", nkey != "" and absf(float(_bridge.auto_label_get(nkey).get("x", -1.0)) - moved_x) < 0.01,
+		"%s vs %f" % [str(_bridge.auto_label_get(nkey).get("x")), moved_x])
+	await _shot("32_renamed_on_map")
+	if nkey != "":
+		await _pick_move(nkey, "E4", "E5", "33")
+	# A: add a settlement with the Settlement tool, then pick and move its name
+	var n0: int = _bridge.settlements().size()
+	var civ = null
+	for w in _app._workspaces:
+		if (w as Object).get_script().get_global_name() == "CivilizationWorkspace":
+			civ = w
+	civ._settlement_kind = "city"   # a city's name is drawn at the opening zoom; a hamlet is a dot there
+	_app.arm_tool("settlement")
+	await _ctx.wait(0.4)
+	var fp := _free_land_point()
+	for _z in 2:
+		if fp != Vector2.INF:
+			break
+		await _zoom_in_button()
+		fp = _free_land_point()
+	_check("A0 a bare land point to drop on", fp != Vector2.INF)
+	if fp == Vector2.INF:
+		return
+	await _tap(fp)
+	await _ctx.wait(1.5)
+	await _frames(10)
+	_check("A1 a click with the Settlement tool added a settlement", _bridge.settlements().size() == n0 + 1, "%d -> %d" % [n0, _bridge.settlements().size()])
+	var ni: int = _bridge.settlements().size() - 1
+	var nname := _settlement_name(ni)
+	await _shot("34a_dropped")
+	if _form == "phone":
+		# the phone opens the new place's inspector over the whole map; a finger closes it with its own Close button
+		var cl := await _wait_entry(func(e): return e["class"].contains("Button") and str(e["tooltip"]) == "Close" and e["rect"][1] < 120.0, 5.0)
+		_check("A1c phone: the new place's sheet offers Close", not cl.is_empty())
+		if not cl.is_empty():
+			await _tap(_centre(cl))
+			await _ctx.wait(0.8)
+	_app.arm_tool("label")   # the strip's own call; the strip itself was driven by `_reach_label_tool` above
+	await _ctx.wait(0.4)
+	_check("A1b the Label tool is armed again", _app.armed_tool == "label", _app.armed_tool)
+	if _form == "phone":
+		await _sheet_to("peek")
+	await _frames(10)
+	var arow := {}
+	for d in _pin_names():
+		if int(d["i"]) == ni:
+			arow = d
+	_check("A2 the new settlement's name is drawn with a name row (pickable)", nname != "" and String(arow.get("text", "")) == nname
+		and String(arow.get("key", "")).contains("|" + nname + "|"), "%s: %s" % [nname, str(arow)])
+	await _shot("34_added")
+	if String(arow.get("key", "")) != "":
+		await _pick_move(String(arow["key"]), "A3", "A4", "35")
+
+
+## The screen boxes of the names the label pass draws now (hidden and live-culled rows left out). A press there is
+## theirs before a pin name's (`MapOverlay.generated_label_key_at`), so the placeedit leg keeps its names clear of them.
+func _pass_boxes() -> Array:
+	var rect: Rect2 = _ov._displayed_rect()
+	var xf: Transform2D = _ov.get_global_transform_with_canvas()
+	var out: Array = []
+	for lb: Dictionary in _ov._labels:
+		if String(lb.get("text", "")) != "" and not _ov._label_hidden(lb) and not bool(lb.get(_ov.LIVE_CULL_KEY, false)):
+			out.append(xf * _ov._label_local_box(lb, rect))
+	return out
+
+
+## `_pick_drawn`'s choice among the names whose box, with a fingertip's slack (16 px), meets no name the label pass draws,
+## or {}.
+func _pick_clear() -> Dictionary:
+	var area := _map_area()
+	var chrome := _chrome_rects()
+	var boxes := _pass_boxes()
+	var best := {}
+	var best_d := -1.0
+	var names := _pin_names()
+	for d in names:
+		var bx: Rect2 = d["box"]
+		if d["key"] == "" or not area.encloses(bx.grow(16.0)) or not _free_at(_on_text(bx), chrome) or bx.size.x < 20.0:
+			continue
+		var clear := true
+		for b: Rect2 in boxes:
+			if b.intersects(bx.grow(16.0)):
+				clear = false
+		if not clear:
+			continue
+		var room := 1e9
+		for o in names:
+			if o != d:
+				room = minf(room, bx.get_center().distance_to((o["box"] as Rect2).get_center()))
+		if room > best_d:
+			best_d = room
+			best = d
+	_log("   placeedit pick: %s (of %d names, %d label-pass boxes)" % [str(best), names.size(), boxes.size()])
+	return best
+
+
+## A drag offset that drops name `key`'s drawn box where no label-pass name and no other pin name is, inside the reachable
+## map and clear of chrome (so the dropped name is still drawn and still answers a press), or a fixed one when none is.
+func _clear_offset(key: String) -> Vector2:
+	var bx := _drawn_box(key)
+	var area := _map_area()
+	var chrome := _chrome_rects()
+	var others: Array = _pass_boxes()
+	for d in _pin_names():
+		if d["key"] != key:
+			others.append(d["box"])
+	for off in [Vector2(60, 25), Vector2(-60, 25), Vector2(60, -25), Vector2(-60, -25), Vector2(0, 45), Vector2(0, -45),
+			Vector2(90, 0), Vector2(-90, 0), Vector2(40, 60), Vector2(-40, -60)]:
+		var nb := Rect2(bx.position + off, bx.size).grow(16.0)
+		if not area.encloses(nb) or not _free_at(_on_text(Rect2(bx.position + off, bx.size)), chrome):
+			continue
+		var clear := true
+		for o: Rect2 in others:
+			if o.intersects(nb):
+				clear = false
+		if clear:
+			return off
+	_log("   no clear drop for %s; using (60, 25)" % key)
+	return Vector2(60, 25)
+
+
+## A screen point on dry land in the reachable map, clear of chrome, at least 50 px from every drawn pin name and 30 px
+## from every label-pass name (so the drop
+## makes a new place rather than selecting one, and its name has room), or `Vector2.INF`. Land is read from the engine
+## (`sample_cell`'s `water` is "land"), only to choose where the click goes.
+func _free_land_point() -> Vector2:
+	var rect: Rect2 = _ov._displayed_rect()
+	var xf: Transform2D = _ov.get_global_transform_with_canvas()
+	var area := _map_area().intersection(xf * _ov._interior_rect(rect))
+	if _form == "phone":
+		# with the Settlement tool armed the phone's sheet is down and the map runs on under the tool strip and the tab
+		# bar (measured: a drop at y 950 of 975 put the new name under the tab bar); keep to the open map above them
+		area.size.y = minf(area.size.y, _vp.get_visible_rect().size.y * 0.65 - area.position.y)
+	var chrome := _chrome_rects()
+	var names := _pin_names()
+	for fy in [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8]:
+		for fx in [0.5, 0.4, 0.6, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]:
+			var p := area.position + area.size * Vector2(fx, fy)
+			if not _free_at(p, chrome):
+				continue
+			var far := true
+			for d in names:
+				if (d["box"] as Rect2).grow(50.0).has_point(p):
+					far = false
+			var g: Dictionary = _ov._grid_point(xf.affine_inverse() * p, rect, _ov._interior_rect(rect))
+			for b: Rect2 in _pass_boxes():
+				if b.grow(30.0).has_point(p):
+					far = false
+			if far and _ov.hits_at(xf.affine_inverse() * p).size() > 0:
+				far = false   # a pin or icon there: the drop would land on it, and the new name crowd it
+			if far and bool(g["valid"]) and String(_bridge.sample_cell(int(g["gx"]), int(g["gy"])).get("water", "")) == "land":
+				return p
+	return Vector2.INF
+
+
+## One press of the map's Zoom in button (`ViewportHost`'s nav pad), then the redraw.
+func _zoom_in_button() -> void:
+	var zb := await _wait_entry(func(e): return e["class"].contains("Button") and str(e["tooltip"]).begins_with("Zoom in"), 5.0)
+	if not zb.is_empty():
+		await _tap(_centre(zb))
+		await _ctx.wait(0.8)
+	await _frames(10)
+
+
+## Selects drawn name `key` with a click on its text and drags it: `sel` the selection check, `mv` the move check.
+func _pick_move(key: String, sel: String, mv: String, shot: String) -> void:
+	var b := _drawn_box(key)
+	if b.size.x > 0.0 and not (_map_area().encloses(b.grow(16.0)) and _free_at(_on_text(b), _chrome_rects())):
+		# under a control over the map (the phone's scale bar, the zoom rail): a finger on bare map pans it to the middle
+		var from := _free_point()
+		if from != Vector2.INF:
+			await _drag(from, from + (_map_area().get_center() - b.get_center()), 12)
+			await _ctx.wait(0.8)
+			await _frames(6)
+		b = _drawn_box(key)
+	await _tap(_on_text(b))
+	await _ctx.wait(0.7)
+	_check("%s a click on the name selects it" % sel, _carto._auto_sel == key, "selected '%s', wanted '%s'" % [_carto._auto_sel, key])
+	if _form == "phone":
+		await _sheet_to("peek")
+	b = _drawn_box(key)
+	var at := _on_text(b)
+	var to := at + _clear_offset(key)
+	var x0 := float(_bridge.auto_label_get(key).get("x", 0.0))
+	var cam0: Vector2 = _app.viewport._camera.position
+	await _drag(at, to, 12)
+	await _ctx.wait(0.4)
+	await _frames(6)
+	_check("%s a drag moves it" % mv, absf(float(_bridge.auto_label_get(key).get("x", x0)) - x0) > 0.5, "%f -> %s" % [x0, str(_bridge.auto_label_get(key).get("x"))])
+	_check("%s ... the map did not pan, and the pin draws it where it was dropped" % mv, (_app.viewport._camera.position as Vector2).distance_to(cam0) < 1.0
+		and _drawn_box(key).get_center().distance_to(to) < 14.0, "%s dropped at %s" % [str(_drawn_box(key)), str(to)])
+	await _shot("%s_picked_moved" % shot)
+
+
 func run(ctx) -> void:
 	_ctx = ctx
 	_app = ctx.get_scene_root()
@@ -850,5 +1145,6 @@ func run(ctx) -> void:
 		"reopen": await _reopen_leg()
 		"plain": await _plain_leg()
 		"plainreopen": await _plainreopen_leg()
+		"placeedit": await _placeedit_leg()
 		_: await _edit_leg()
 	_log("settlement names drive (%s, %s): %d checks, %d failure(s)" % [_form, phase if phase != "" else "edit", _checks, _fails])

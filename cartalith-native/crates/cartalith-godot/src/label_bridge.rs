@@ -296,24 +296,84 @@ impl LabelBridge {
     /// settlement), so the n-th is settlement n. A candidate with no `tid` (a shorter list) is skipped, never given a
     /// stand-in id. Stamped with the class's typography and the run's size mode, as `generate_labels` stamps a kept one,
     /// so a culled settlement's row and a kept one's are the same label and the form shows the same defaults.
+    ///
+    /// A settlement whose row's key moved since the last run (renamed, or its anchor moved) takes its edit with it:
+    /// the override under the old key is re-filed under the new one, matched by `tid` ([`Self::refile_pin_edit`]).
     pub fn remember_pins(&mut self, candidates: &[cartalith_civ::labels::LabelCandidate], tids: &[i64]) {
-        let ty = self.typography[LabelClass::Settlement.index()];
-        let size_mode = self.gen_settings.size_mode;
+        let old = std::mem::take(&mut self.pins);
         self.pins = candidates
             .iter()
             .filter(|c| c.class == LabelClass::Settlement)
             .zip(tids)
             .filter(|(c, _)| !c.name.is_empty())
-            .map(|(c, &tid)| {
-                let mut lb = MapLabel::new(c.x, c.y, c.name.clone());
-                lb.class = LabelClass::Settlement;
-                lb.size = ty.size;
-                lb.size_mode = size_mode;
-                lb.color = Some(ty.ink.to_string());
-                lb.weight = c.weight;
-                (tid, lb)
-            })
+            .map(|(c, &tid)| (tid, self.pin_label(c.x, c.y, c.name.clone(), c.weight)))
             .collect();
+        for (tid, was) in &old {
+            if let Some(now) = self.pins.iter().find(|(t, _)| t == tid).map(|(_, lb)| lb.clone()) {
+                self.refile_pin_edit(was, &now);
+            }
+        }
+    }
+
+    /// A pin-name row at `(x, y)`, stamped as `generate_labels` stamps a kept settlement-class label (the class's
+    /// typography and the run's size mode), so a culled settlement's row and a kept one's are the same label.
+    fn pin_label(&self, x: f64, y: f64, name: String, weight: f64) -> MapLabel {
+        let ty = self.typography[LabelClass::Settlement.index()];
+        let mut lb = MapLabel::new(x, y, name);
+        lb.class = LabelClass::Settlement;
+        lb.size = ty.size;
+        lb.size_mode = self.gen_settings.size_mode;
+        lb.color = Some(ty.ink.to_string());
+        lb.weight = weight;
+        lb
+    }
+
+    /// Ruling IF: the user's edit of a settlement's name row, re-filed from the key of `was` (the row as it stood) to the
+    /// key of `now` (the same settlement's row after a rename or an anchor move), so the move, size and hide survive.
+    /// The edited text follows the new name only when it was still the old one: a name the user retyped with the Label
+    /// tool is their label (Ruling IF: a label rename is not a settlement rename) and is kept. Never overwrites an edit
+    /// already filed under the new key, and does nothing when the key did not move.
+    fn refile_pin_edit(&mut self, was: &MapLabel, now: &MapLabel) {
+        let (old_key, new_key) = (auto_key(was), auto_key(now));
+        if old_key == new_key || self.overrides.contains_key(&new_key) {
+            return;
+        }
+        if let Some(mut o) = self.overrides.remove(&old_key) {
+            if o.label.name == was.name {
+                o.label.name = now.name.clone();
+            }
+            self.overrides.insert(new_key, o);
+        }
+    }
+
+    /// Ruling IF: settlement `tid` was renamed (`at` `None`) or added (`at` its label anchor, as `label_candidates`
+    /// would place it) outside the labelling pass, by the place editor, a re-roll or the Settlement tool. Its name row
+    /// follows at once, so the pin draws it, the Label tool can pick it and an edit made to it keeps its key across the
+    /// next run, a save and a reopen. A rename renames the row (and the run's kept row with the same key) and re-files
+    /// its edit ([`Self::refile_pin_edit`]). An add appends a row only once a labelling pass has run (before one, no
+    /// settlement has a row, and the pin draws its record's name). Never touches another settlement's row.
+    pub fn sync_pin(&mut self, tid: i64, name: &str, at: Option<(f64, f64)>, weight: f64) {
+        if name.is_empty() {
+            return;
+        }
+        if let Some(j) = self.pins.iter().position(|(t, _)| *t == tid) {
+            let was = self.pins[j].1.clone();
+            if was.name == name {
+                return;
+            }
+            self.pins[j].1.name = name.to_string();
+            let now = self.pins[j].1.clone();
+            let old_key = auto_key(&was);
+            for g in self.generated.iter_mut().flat_map(|g| g.labels.iter_mut()).filter(|g| auto_key(g) == old_key) {
+                g.name = name.to_string();
+            }
+            self.refile_pin_edit(&was, &now);
+        } else if let Some((x, y)) = at
+            && self.generated.is_some()
+        {
+            let lb = self.pin_label(x, y, name.to_string(), weight);
+            self.pins.push((tid, lb));
+        }
     }
 
     /// Ruling IF: each pin-name row as `(tid, key, label as it should look, hidden, edited, the row's own unedited
@@ -1746,6 +1806,49 @@ mod tests {
         b.remember_pins(&cands, &[11, 22]);
         b.place(&cands);
         assert_eq!(b.pin_names().nth(1).unwrap().2.name, "Renamed", "the edit survives a regenerate");
+    }
+
+    /// Protects Ruling IF's leftover (`OUTSTANDING_WORK.md`, "Ruling IF leftovers"): a settlement renamed or added outside
+    /// the labelling pass has a name row at once, under the key the next run gives it, and a rename keeps the Label tool's
+    /// move and hide while the edited text follows the new name; a name the user retyped with the Label tool is kept. A
+    /// run that re-keys a row (here: a rename the bridge was not told about) re-files the edit by `tid`.
+    #[test]
+    fn a_renamed_or_added_settlement_has_its_name_row_at_once_and_keeps_its_edit() {
+        let mut b = LabelBridge::new();
+        let cand = |name: &str, x: f64| cartalith_civ::labels::LabelCandidate { class: LabelClass::Settlement, name: name.into(), x, y: 5.0, weight: 100.0 };
+        b.sync_pin(33, "Early", Some((1.0, 1.0)), 1.0);
+        assert_eq!(b.pin_names().count(), 0, "before any run no settlement has a row, so an add makes none");
+        let cands = [cand("Oldham", 5.0), cand("Other", 60.0)];
+        b.remember_pins(&cands, &[11, 22]);
+        b.place(&cands);
+        {
+            let o = b.auto_edit("settlement|Oldham|5.00|5.00").unwrap();
+            o.label.x = 9.0;
+            o.hidden = true;
+        }
+        b.sync_pin(11, "Newham", None, 100.0);
+        let (tid, key, lb, hidden, edited, base) = b.pin_names().next().unwrap();
+        assert_eq!((tid, key.as_str(), lb.name.as_str(), lb.x, hidden, edited, base.name.as_str()), (11, "settlement|Newham|5.00|5.00", "Newham", 9.0, true, true, "Newham"));
+        assert_eq!(b.auto_all().filter(|(_, l, _)| l.name == "Newham").count(), 1, "the run's kept row was renamed with it, so it is listed once");
+        assert!(!b.overrides.contains_key("settlement|Oldham|5.00|5.00"), "no edit is left under the old name");
+        b.remember_pins(&[cand("Newham", 5.0), cand("Other", 60.0)], &[11, 22]);
+        b.place(&[cand("Newham", 5.0), cand("Other", 60.0)]);
+        assert_eq!(b.pin_names().next().unwrap().2.x, 9.0, "the next run finds the same edit under the new key");
+        // A name retyped with the Label tool is the user's label: a settlement rename keeps it.
+        b.auto_edit("settlement|Other|60.00|5.00").unwrap().label.name = "My label".into();
+        b.sync_pin(22, "Otherton", None, 100.0);
+        assert_eq!(b.pin_names().nth(1).unwrap().2.name, "My label");
+        // A rename the bridge was not told about: the next run re-files the edit by `tid`.
+        b.remember_pins(&[cand("Newham", 5.0), cand("Thirdby", 60.0)], &[11, 22]);
+        let r = b.pin_names().nth(1).unwrap();
+        assert_eq!((r.1.as_str(), r.2.name.as_str(), r.4), ("settlement|Thirdby|60.00|5.00", "My label", true));
+        // An add after a run appends a row at the anchor given, editable at once.
+        b.sync_pin(44, "Freshwick", Some((30.5, 7.5)), 50.0);
+        let r = b.pin_names().nth(2).unwrap();
+        assert_eq!((r.0, r.1.as_str(), r.4), (44, "settlement|Freshwick|30.50|7.50", false));
+        assert!(b.auto_edit("settlement|Freshwick|30.50|7.50").is_some(), "the new row takes an edit before any run");
+        b.sync_pin(44, "", None, 50.0);
+        assert_eq!(b.pin_names().nth(2).unwrap().2.name, "Freshwick", "an empty name renames nothing");
     }
 
     /// Protects: an override read back from a save (weight 0, `label_from_dto`) ranks as its generated label again once the
