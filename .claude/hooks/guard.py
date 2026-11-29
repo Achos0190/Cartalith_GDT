@@ -148,27 +148,39 @@ def main():
         prompt = ti.get("prompt", "")
         text = (ti.get("description", "") + " " + prompt).lower()
         mp = _load(POLICY_FILE, {}).get("models", {})
-        model = (ti.get("model") or mp.get("default", "sonnet")).lower()
+        if (ti.get("model") or "").lower() in mp.get("deny_models", []):
+            deny(f"no new {ti.get('model')} agents (owner: park on a 529, new agents use Opus or Sonnet)")
+        # Model and effort per task kind, from Anthropic's published coding data
+        # (budget_policy.json models._source): first matching rule wins; an
+        # explicit model/effort in the call is kept unless a cap overrides it.
+        desc = ti.get("description", "").lower()  # the short label names the task kind; every brief says "verify"
+        rule = next((r for r in mp.get("rules", []) if not r["words"] or any(w in desc for w in r["words"])),
+                    {"model": "opus", "effort": "medium"})
+        st = mp.get("subagent_types", {}).get(ti.get("subagent_type", ""))
+        if st:
+            rule = st
+        model = (ti.get("model") or rule["model"]).lower()
+        effort = (ti.get("effort") or rule.get("effort") or "medium").lower()
         if ti.get("subagent_type") == "fork":
             model = "opus"  # a fork always runs on this session's model
-        if model in mp.get("deny_models", []):
-            deny(f"no new {model} agents (owner: park on a 529, new agents use Opus or Sonnet)")
         tier, running, opus = current_tier()
         if running >= tier["max_total"]:
             deny(f"agent cap reached: {running} running, '{tier['name']}' allows {tier['max_total']} "
                  f"(.claude/hooks/budget_policy.json). Wait for an agent to report.")
         required = mp.get("opus_required_marker", "OPUS-REQUIRED") in prompt
-        opus_kind = required or any(w in text for w in mp.get("opus_task_words", []))
-        if model == "opus" and not opus_kind:
-            model = "sonnet"  # Opus only where needed: this task reads as a Sonnet task
         if model == "opus" and opus >= tier["max_opus"]:
             if required:
                 deny(f"Opus cap reached: {opus} Opus running, '{tier['name']}' allows {tier['max_opus']}; "
                      f"this brief requires Opus, so wait for an Opus agent to report.")
-            model = "sonnet"
-        new["model"] = model
-        if model == "sonnet" and mp.get("sonnet_effort") and "effort" not in ti:
-            new["effort"] = mp["sonnet_effort"]  # owner rule: Sonnet at max effort
+            fb = mp.get("opus_full_fallback", {"model": "sonnet", "effort": "high"})
+            model, effort = fb["model"], fb["effort"]
+        order = ["low", "medium", "high", "xhigh", "max"]
+        cap = mp.get("max_effort_by_model", {}).get(model)
+        if cap and effort in order and order.index(effort) > order.index(cap):
+            effort = cap  # e.g. Sonnet xhigh/max: extra review rounds, no measured gain
+        if ti.get("subagent_type") != "fork":
+            new["model"] = model
+            new["effort"] = effort
         if RULES_MARK not in prompt and os.path.exists(RULES_FILE):
             with open(RULES_FILE, encoding="utf-8") as fh:
                 rules = fh.read()
@@ -177,7 +189,7 @@ def main():
         print(json.dumps({"hookSpecificOutput": {
             "hookEventName": "PreToolUse",
             "permissionDecision": "allow",
-            "permissionDecisionReason": f"{tier['name']}: {running + 1}/{tier['max_total']} agents, model {model}",
+            "permissionDecisionReason": f"{tier['name']}: {running + 1}/{tier['max_total']} agents, {model} at {effort}",
             "updatedInput": new,
         }}))
     sys.exit(0)
