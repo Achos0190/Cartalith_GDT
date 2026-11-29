@@ -122,7 +122,7 @@ GUI, then engine, then the LLM interface).
 - Stream power on GPU: SP-G0 measure first. `GPU_STREAM_POWER_SCOPE.md`.
 - `build_water_bodies` on GPU (large, research). `GPU_LAYER_INTEGRATION_SCOPE.md`.
 - Tiled GPU compute beyond `gpu_warp`'s band split. `HARDWARE_ACCELERATION.md` §18.
-- EF-9.5 (incremental importance refresh after an edit): no function; no ruling drops it, but the cache it targeted is gone and the boost field rebuilds whole off-thread (Ruling CL item 4). Build only if an edit-to-redraw delay is measured (`ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md` §8.3). Discrete-model engine half (`subdivision::select_tiles`, `PolicyField`) is test-only: owner to say drop or keep.
+- EF-9.5 (incremental importance refresh after an edit): no function; no ruling drops it, but the cache it targeted is gone and the boost field rebuilds whole off-thread (Ruling CL item 4). Build only if an edit-to-redraw delay is measured (`ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md` §8.3). Discrete-model engine half (`subdivision::select_tiles`, `PolicyField`) is test-only: the refactor (queue item 6) decides drop or keep with the rest of the dead-code sweep.
 - Memory: lower the suitability plateau only if the handset peak says so. `MEMORY_OPTIMIZATION_SCOPE.md`.
 - Search field lag of 10-40 s on the 6T (not reproduced on desktop): time a keystroke on the device.
 
