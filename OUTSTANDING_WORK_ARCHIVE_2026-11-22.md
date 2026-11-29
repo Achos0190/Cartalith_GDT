@@ -5711,3 +5711,7 @@ Rows whose title says CLOSED but which still sat in a numbered section (`MISTAKE
 - PS-7: two lost crossings fixed (bridge roads exempt from the hug, gated), `urban_parallel_streets` on by default with no visible switch, `urban_burgage` hidden; rules version 9 (`1f92e407`, `024e5dc4`).
 - Generated labels editable on PC, tablet and phone (pick by drawn box, form on every form, reopened edits drawn, edits survive the cull, resize works, pin no longer takes the tap, tablet dock fits) (`3ee8526b`, `68c8f605`).
 - Ruling IC: `ramp_strength` default 0.3 (old saves pinned to 0), 3D-3's CDLOD morph removed, phone `-`/`+` slider buttons (`0cac4b6c`).
+- Ruling IC item 3: owner kept Ruling FC as built (2026-11-29; the question was misworded).
+- Ruling IC peak re-fit: default peaks about 0.9-1.3 km taller (5.5/5.9/6.1/6.5 km), cold-land limited; harness now applies the derived peak; 3 baselines re-recorded (`c4371de6`, `07a46a38`).
+- Label leftovers: hand-placed labels pick by the drawn box; the spurious terrain-changed cue on reopen fixed (`9aceac73`).
+- Shore-wall staircase (1a): walls laid along the drawn shore, rules version 10 (`774e2eb3`, `0cb3317c`).

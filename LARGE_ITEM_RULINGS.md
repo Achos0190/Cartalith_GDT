@@ -4177,7 +4177,7 @@ After PS-6 (`a91625d2`, `94eb54ad`): **one measured row fixes the two crossings 
 
 1. **Zoom refinement (ZR) after ZR-0's no-go: closed**; detail on zoom comes from the world-scale terrain plan.
 2. **Ruling GB's 1.6 growth cap: kept** (246371 #0 stays as it is).
-3. **Ruling FC's "the map view" means the main map, not the City Viewer**: what FC applied to the City Viewer (hiding a landmark) applies on the main map.
+3. **Ruling FC: kept as built** (owner, 2026-11-29: "Keep as is"; the question put on 2026-11-28 misdescribed FC).
 4. **3D-3's CDLOD morph: dropped** (no measurable effect; remove the code).
 5. **Phone sliders get `+`/`-` fine-adjust buttons** (Ruling EH item 1 follow-up).
 6. **`ramp_strength` starts visible**, default about 0.3, so colour-ramp edits show at once (a small change to the default look; measure and frame it).
