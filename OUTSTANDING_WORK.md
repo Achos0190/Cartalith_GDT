@@ -21,7 +21,7 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
    function placement audit, verified"). The Opus pass (high effort; no Fable advisor was available to the session) re-judged
    the PARTLY and WRONG verdicts, traced both anomalies windowed, reached the phone's ⋮ popover, quick drawer and tool fan (the undo chip
    only hidden), and added the selection-scoped actions and window internals (sections 2.17, 2.18). **Next is 5a.**
-5a. **Ruling IA: reorganise the tools and context menus** by global function and by the selected menu item/domain/object, designed from the audit's index (mockup and owner questions first). After item 5, before the refactor.
+5a. **Ruling IA: reorganise the tools and context menus**: **proposal and mockup ready, owner questions Q1-Q14 pending** (2026-11-29, `MENU_REORGANISATION_PROPOSAL.md` section 9; mockup `design/menu-reorg-2026-11-29/index.html`; STATUS "Menu reorganisation proposal"). Nothing is built. Once answered, milestones IA-0 to IA-7 (proposal section 8: ids and pin keys first, then the phone fixes, the index coverage, the moves). After item 5, before the refactor.
    Design inputs from the audit: no fit or zoom control on the desktop (G-1); no phone home for bookmarks (G-13); the phone's
    Measure and Region readings are four taps away (G-15, row below); dock-only actions outside the command index (G-7);
    Pin and Follow rows that do nothing on the phone (X-16); the phone's quick-bar door hidden until something is pinned

@@ -477,6 +477,10 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Menu reorganisation proposal, Ruling IA (2026-11-29)
+
+`MENU_REORGANISATION_PROPOSAL.md` (queue item 5a) designs Ruling IA from `MENU_FUNCTION_AUDIT.md`: two placement axes (the eight menus for global jobs, one home each; the palette, cartwheel, card and Context panel for what the selected domain, tool or object offers), every audited function's new home in a move table, the card per object kind, the phone's written exceptions, a pin-key migration rule (`CommandIndex._disambiguate_pin_keys`, `DccSettings` `[quick_bar]`), milestones IA-0 to IA-7 with bars, and owner questions Q1-Q14. Interactive mockup: `design/menu-reorg-2026-11-29/index.html` (colours from `dcc_theme.gd`). **Proposal only: no product code changed, nothing built; the owner's answers are pending.**
+
 ### Menu and function placement audit, verified (2026-11-29)
 
 `MENU_FUNCTION_AUDIT.md` (queue item 5) maps every user-facing function to its homes on the desktop, tablet and phone. A verifier pass (a Sonnet 5.5 session, not the Opus-high the queue names, with no Fable

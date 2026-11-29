@@ -1,0 +1,425 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Menu Reorganisation Mockup</title>
+<!--
+  Ruling IA mockup (queue item 5a, 2026-11-29). Companion to MENU_REORGANISATION_PROPOSAL.md at the repository root.
+  What it shows: the proposed eight menus (desktop, wide tablet), the short tablet bar, the phone MENU sheet, the tool
+  palette and ring per domain, and the context card per selected object kind on all three forms.
+  Colours are shell/dcc_theme.gd's DARK and LIGHT tables (token names kept as CSS variables). Fonts: Fira Sans and
+  IBM Plex Mono, the faces the shell bundles; loaded from Google Fonts here, with system fallbacks.
+  It is a design drawing: nothing here is built, and no row in it runs anything.
+-->
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fira+Sans:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root, :root[data-theme="dark"] {
+  --bg:#0d0e0f; --panel:#121314; --raised:#17191a; --sunken:#191c1e;
+  --line:rgba(255,255,255,.10); --line-soft:rgba(255,255,255,.07); --border:rgba(255,255,255,.16);
+  --text:#c8cbcd; --bright:#e8ebec; --sec:#a9adb0; --dim:#8d9296; --faint:#6f7478; --ghost:#5f6468;
+  --accent:#e0a34a; --accent-ink:#141005; --wash:rgba(224,163,74,.09); --wash2:rgba(224,163,74,.16);
+  --good:#6fae7d; --block:#c96a5a; --water:#6a9bc4; --map:#1b2a30; --land:#2c3326;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    --bg:#f4f2ee; --panel:#fbfaf7; --raised:#fbfaf7; --sunken:#eceae4;
+    --line:rgba(0,0,0,.14); --line-soft:rgba(0,0,0,.08); --border:rgba(0,0,0,.20);
+    --text:#23241f; --bright:#111210; --sec:#3d3f39; --dim:#6b6f6a; --faint:#8d9088; --ghost:#9a9d95;
+    --accent:#a4650f; --accent-ink:#f7f4ee; --wash:rgba(164,101,15,.09); --wash2:rgba(164,101,15,.16);
+    --good:#2c7a44; --block:#a03d2e; --water:#2e6a9e; --map:#cfdde0; --land:#dcd8c4;
+  }
+}
+:root[data-theme="light"] {
+  --bg:#f4f2ee; --panel:#fbfaf7; --raised:#fbfaf7; --sunken:#eceae4;
+  --line:rgba(0,0,0,.14); --line-soft:rgba(0,0,0,.08); --border:rgba(0,0,0,.20);
+  --text:#23241f; --bright:#111210; --sec:#3d3f39; --dim:#6b6f6a; --faint:#8d9088; --ghost:#9a9d95;
+  --accent:#a4650f; --accent-ink:#f7f4ee; --wash:rgba(164,101,15,.09); --wash2:rgba(164,101,15,.16);
+  --good:#2c7a44; --block:#a03d2e; --water:#2e6a9e; --map:#cfdde0; --land:#dcd8c4;
+}
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--text); font:13px/1.45 "Fira Sans",system-ui,sans-serif; }
+.mono { font-family:"IBM Plex Mono",ui-monospace,monospace; }
+header.top { padding:16px; border-bottom:1px solid var(--line); display:flex; flex-wrap:wrap; gap:12px 24px; align-items:center; }
+header.top h1 { margin:0; font-size:16px; font-weight:500; color:var(--bright); }
+.lbl { font:500 9px/1 "IBM Plex Mono",monospace; letter-spacing:.18em; text-transform:uppercase; color:var(--faint); }
+.seg { display:inline-flex; border:1px solid var(--border); border-radius:4px; overflow:hidden; }
+.seg button { background:transparent; color:var(--sec); border:0; border-right:1px solid var(--line); padding:6px 10px; font:inherit; font-size:12px; cursor:pointer; min-height:32px; }
+.seg button:last-child { border-right:0; }
+.seg button[aria-pressed="true"] { background:var(--accent); color:var(--accent-ink); }
+.ctl { display:flex; flex-direction:column; gap:6px; }
+.legend { display:flex; gap:12px; flex-wrap:wrap; font-size:12px; color:var(--dim); }
+.tag { font:500 9px/1 "IBM Plex Mono",monospace; letter-spacing:.08em; padding:2px 4px; border-radius:2px; margin-left:6px; text-transform:uppercase; white-space:nowrap; }
+.t-new { background:var(--wash2); color:var(--accent); }
+.t-move { background:rgba(106,155,196,.16); color:var(--water); }
+.t-ren { background:rgba(111,174,125,.16); color:var(--good); }
+.t-drop { background:rgba(201,106,90,.16); color:var(--block); }
+.t-p { background:var(--sunken); color:var(--dim); border:1px dashed var(--border); }
+main { padding:16px; display:grid; gap:16px; grid-template-columns:minmax(0,1.7fr) minmax(0,1.2fr) minmax(300px,.8fr); align-items:start; }
+@media (max-width:1300px) { main { grid-template-columns:1fr; } }
+.form h2 { margin:0 0 8px; font:500 11px/1 "IBM Plex Mono",monospace; letter-spacing:.16em; color:var(--dim); text-transform:uppercase; }
+.device { border:1px solid var(--border); border-radius:6px; overflow:hidden; background:var(--panel); position:relative; }
+.menubar { display:flex; align-items:stretch; height:36px; border-bottom:1px solid var(--line); background:var(--panel); position:relative; z-index:5; flex-wrap:nowrap; overflow-x:auto; }
+.menubar.touch { height:52px; }
+.menubar button.m { background:transparent; border:0; color:var(--text); font:inherit; font-size:12px; padding:0 10px; cursor:pointer; white-space:nowrap; }
+.menubar.touch button.m { padding:0 14px; font-size:13px; min-width:44px; }
+.menubar button.m[aria-expanded="true"] { background:var(--wash2); color:var(--bright); }
+.menubar .sq { margin-left:auto; display:flex; gap:2px; align-items:center; padding-right:6px; color:var(--faint); }
+.menubar .sq span { width:26px; height:24px; display:grid; place-items:center; border:1px solid var(--line); border-radius:3px; font-size:12px; }
+.popup { position:absolute; z-index:20; min-width:280px; max-width:360px; background:var(--raised); border:1px solid var(--border); border-radius:4px; box-shadow:0 8px 24px rgba(0,0,0,.35); padding:4px 0; max-height:560px; overflow:auto; }
+.popup .band { padding:8px 12px 4px; }
+.popup .row { display:flex; align-items:center; gap:8px; padding:5px 12px; font-size:12px; color:var(--text); min-height:26px; }
+.touch-pop .row { min-height:44px; font-size:13px; }
+.popup .row:hover { background:var(--wash); color:var(--bright); }
+.popup .row .k { margin-left:auto; font:11px "IBM Plex Mono",monospace; color:var(--faint); padding-left:12px; white-space:nowrap; }
+.popup .row.dis { color:var(--ghost); }
+.popup .row.dropped { color:var(--ghost); text-decoration:line-through; }
+.popup .sub { padding-left:24px; }
+.body { display:grid; grid-template-columns:40px 220px minmax(0,1fr) 210px; min-height:440px; }
+.rail { border-right:1px solid var(--line); display:flex; flex-direction:column; align-items:center; gap:6px; padding-top:8px; }
+.rail span { width:28px; height:28px; border-radius:3px; display:grid; place-items:center; font:500 9px "IBM Plex Mono",monospace; color:var(--dim); border:1px solid var(--line); }
+.rail span.on { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.dock { border-right:1px solid var(--line); padding:10px; font-size:12px; }
+.dock .cat { padding:6px 0; border-bottom:1px solid var(--line-soft); color:var(--sec); }
+.mapwrap { position:relative; background:var(--map); overflow:hidden; }
+.palette { position:relative; z-index:2; display:flex; gap:2px; padding:4px; background:var(--panel); border-bottom:1px solid var(--line); flex-wrap:wrap; align-items:center; }
+.palette .cell { padding:3px 6px; border:1px solid var(--line); border-radius:3px; font:11px "IBM Plex Mono",monospace; color:var(--sec); white-space:nowrap; }
+.palette .cell.armed { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.palette .div { width:1px; align-self:stretch; background:var(--border); margin:0 4px; }
+.land { position:absolute; inset:38px 18% 22% 12%; background:var(--land); border-radius:40% 55% 45% 60%; opacity:.9; }
+.marker { position:absolute; left:46%; top:46%; width:10px; height:10px; border-radius:50%; background:var(--accent); box-shadow:0 0 0 3px var(--wash2); }
+.card { position:absolute; left:calc(46% - 40px); top:calc(46% - 60px); width:250px; background:var(--raised); border:1px solid var(--border); border-radius:4px; box-shadow:0 8px 24px rgba(0,0,0,.35); font-size:12px; z-index:4; max-height:330px; overflow:auto; }
+.card .hd { padding:8px 10px; border-bottom:1px solid var(--line); }
+.card .hd b { color:var(--bright); font-weight:500; }
+.card .sec { padding:6px 10px 2px; }
+.card .r { padding:4px 10px; display:flex; align-items:center; min-height:24px; }
+.card .r.danger { color:var(--block); }
+.rdock { padding:10px; font-size:12px; }
+.rdock .hdr { display:flex; gap:4px; margin-bottom:8px; }
+.rdock .hdr span { border:1px solid var(--line); border-radius:3px; padding:2px 6px; font:11px "IBM Plex Mono",monospace; color:var(--sec); }
+.status { height:26px; border-top:1px solid var(--line); display:flex; align-items:center; padding:0 10px; gap:14px; font:10px "IBM Plex Mono",monospace; color:var(--faint); }
+/* ring */
+.ringbox { display:grid; place-items:center; padding:12px; border-top:1px solid var(--line); background:var(--panel); }
+.ring { position:relative; width:280px; height:280px; }
+.ring .slot { position:absolute; width:76px; margin-left:-38px; margin-top:-14px; text-align:center; font-size:11px; padding:4px 2px; border:1px solid var(--line); border-radius:12px; background:var(--raised); color:var(--sec); }
+.ring .slot.g { color:var(--dim); }
+.ring .hub { position:absolute; left:50%; top:50%; width:48px; height:48px; margin:-24px; border-radius:50%; border:1px solid var(--border); display:grid; place-items:center; color:var(--faint); }
+/* tablet */
+.tbody { display:grid; grid-template-columns:minmax(0,1fr) 190px; min-height:380px; }
+/* phone */
+.phone { width:min(100%,384px); margin:0 auto; height:780px; display:flex; flex-direction:column; }
+.appbar { height:56px; display:flex; align-items:center; gap:10px; padding:0 12px; border-bottom:1px solid var(--line); }
+.appbar .t { font-weight:500; color:var(--bright); }
+.appbar .ic { margin-left:auto; display:flex; gap:4px; }
+.appbar .ic span { width:40px; height:40px; display:grid; place-items:center; color:var(--sec); }
+.pmap { position:relative; flex:1; background:var(--map); overflow:hidden; }
+.strip { display:flex; gap:6px; align-items:center; padding:6px 8px; border-top:1px solid var(--line); background:var(--panel); overflow-x:auto; }
+.pill { min-height:44px; padding:0 14px; border-radius:22px; display:inline-flex; align-items:center; border:1px solid var(--border); color:var(--sec); font:500 11px "IBM Plex Mono",monospace; letter-spacing:.08em; white-space:nowrap; }
+.pill.acc { background:var(--accent); color:var(--accent-ink); border-color:var(--accent); }
+.tabs { height:64px; display:grid; grid-template-columns:repeat(4,1fr); border-top:1px solid var(--line); background:var(--panel); }
+.tabs button { background:transparent; border:0; color:var(--dim); font:500 10px "IBM Plex Mono",monospace; letter-spacing:.14em; cursor:pointer; min-height:44px; }
+.tabs button[aria-pressed="true"] { color:var(--accent); }
+.sheet { position:absolute; left:0; right:0; bottom:0; background:var(--panel); border-top:1px solid var(--border); border-radius:12px 12px 0 0; max-height:88%; overflow:auto; z-index:6; box-shadow:0 -8px 24px rgba(0,0,0,.3); }
+.sheet .grip { width:36px; height:4px; border-radius:2px; background:var(--border); margin:8px auto; }
+.sheet .srow { min-height:52px; display:flex; align-items:center; padding:0 16px; border-bottom:1px solid var(--line-soft); font-size:14px; cursor:pointer; }
+.sheet .srow .k { margin-left:auto; color:var(--faint); }
+.sheet .shead { padding:12px 16px 6px; }
+.sheet .note { padding:6px 16px 12px; color:var(--dim); font-size:12px; }
+.peek .r { min-height:44px; display:flex; align-items:center; padding:0 16px; font-size:13px; border-bottom:1px solid var(--line-soft); }
+.peek .r.danger { color:var(--block); }
+.peek .chips { display:flex; flex-wrap:wrap; gap:6px; padding:8px 16px; }
+.peek .chips span { min-height:44px; display:inline-flex; align-items:center; padding:0 12px; border:1px solid var(--border); border-radius:22px; font-size:12px; }
+.caption { font-size:12px; color:var(--dim); margin-top:8px; }
+.notes { padding:0 16px 24px; max-width:1100px; color:var(--dim); font-size:12px; }
+.notes b { color:var(--sec); font-weight:500; }
+button:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+@media (max-width:700px) { .body { grid-template-columns:1fr; } .rail,.dock,.rdock { display:none; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Ruling IA — menus by global function, tools and cards by selection</h1>
+  <div class="ctl"><span class="lbl">Selection</span><div class="seg" id="kinds"></div></div>
+  <div class="ctl"><span class="lbl">Domain</span><div class="seg" id="domains"></div></div>
+  <div class="ctl"><span class="lbl">Theme</span><div class="seg" id="theme"><button data-t="dark">Dark</button><button data-t="light">Light</button></div></div>
+  <div class="legend"><span><span class="tag t-new">new</span> a new door</span><span><span class="tag t-move">moved</span> moved here</span><span><span class="tag t-ren">renamed</span></span><span><span class="tag t-drop">gone</span> removed (struck)</span><span><span class="tag t-p">P</span> needs a new pick</span></div>
+</header>
+
+<main>
+  <section class="form">
+    <h2>Desktop · 1600 × 900 · the eight menus</h2>
+    <div class="device" id="desk">
+      <div class="menubar" data-form="desk"></div>
+      <div class="body">
+        <div class="rail" id="deskRail"></div>
+        <div class="dock" id="deskDock"></div>
+        <div class="mapwrap">
+          <div class="palette" id="deskPal"></div>
+          <div class="land"></div><div class="marker"></div>
+          <div class="card" id="deskCard"></div>
+        </div>
+        <div class="rdock" id="deskRd"></div>
+      </div>
+      <div class="ringbox"><span class="lbl" style="margin-bottom:8px">Cartwheel (RMB-drag, hold, Q) · positions never move</span><div class="ring" id="deskRing"></div></div>
+      <div class="status"><span>WORLD 2048 × 1536</span><span>stale 0</span><span>Ctrl+0 fit · Ctrl+= / Ctrl+- zoom (new)</span></div>
+    </div>
+    <p class="caption">Click a menu. Bands are the separator labels the shell draws. Struck rows leave the menu; their new home is in the proposal's move table.</p>
+  </section>
+
+  <section class="form">
+    <h2>Tablet · <span id="tabLabel">short bar, under 1 180 dp</span></h2>
+    <div class="seg" id="tabBar" style="margin-bottom:8px"><button data-b="short">Short bar</button><button data-b="wide">Wide bar</button></div>
+    <div class="device" id="tab">
+      <div class="menubar touch" data-form="tab"></div>
+      <div class="palette" id="tabPal"></div>
+      <div class="tbody">
+        <div class="mapwrap" style="min-height:380px"><div class="land"></div><div class="marker"></div><div class="card" id="tabCard"></div></div>
+        <div class="rdock" id="tabRd"></div>
+      </div>
+    </div>
+    <p class="caption">Short bar: World is File's WORLD band plus the two mode rows and Seed &amp; size; File leaves that band out (one row per command per bar). Touch-hold opens the same card.</p>
+  </section>
+
+  <section class="form">
+    <h2>Phone · 384 × 832 dp</h2>
+    <div class="device phone" id="ph">
+      <div class="appbar"><span class="t">Vhal Serai</span><span class="ic"><span>⌕</span><span>⋮</span></span></div>
+      <div class="pmap" id="pmap"><div class="land"></div><div class="marker"></div><div class="sheet" id="psheet"></div></div>
+      <div class="strip" id="pstrip"></div>
+      <div class="tabs" id="ptabs"></div>
+    </div>
+    <p class="caption">MAP shows the peek card for the selection. MENU repeats the desktop menus row for row; rows marked "not on the phone" are the written exceptions. Quick is always shown.</p>
+  </section>
+</main>
+
+<div class="notes">
+  <p><b>What this drawing is.</b> The proposal in <span class="mono">MENU_REORGANISATION_PROPOSAL.md</span> drawn as a clickable page: menus by global job (section 2), the palette and cartwheel per domain (3.1), the card per object kind (3.2), the Context panel header (3.3), and the tablet and phone forms (4). Nothing here is built. Owner questions Q1 to Q14 are in the proposal's section 9; rows they decide are drawn at their default.</p>
+</div>
+
+<script>
+// Row grammar: [label, key, tag, scope]. tag: "", "new", "move", "ren", "drop", "p". scope: "" all forms,
+// "desk" desktop only, "dt" desktop and tablet (not phone), "touch" tablet and phone, "tab" tablet only, "phone" phone only.
+// A string starting with "§" is a band label. A row whose label ends with " ▸" is a submenu (children not drawn).
+const MENUS = {
+  File: ["§World",
+    ["New world…","Ctrl+N"],["Generate world","Ctrl+R"],["Reset generation parameters","","move"],["Reset one stage ▸","","move"],["New world from selection…"],
+    "§Project",
+    ["Open project…","Ctrl+O"],["Recent worlds ▸"],["Save project","Ctrl+S"],["Save as…","Ctrl+Shift+S"],["Autosave ✓"],["Autosave interval ▸"],["Revert to last save"],["Close project","Ctrl+W"],["Show project on disk"],["Share project…"],
+    "§Files in and out",
+    ["Import ▸","","move"],["Export ▸"],
+    "§Storage locations",
+    ["Change locations…","","drop"],["projects · tile atlas cache · asset packs · exports (readouts)","","drop"]],
+  Edit: ["§History",["Undo","Ctrl+Z"],["Redo","Ctrl+Shift+Z"],["Undo history…"],
+    "§Clipboard",["Cut","Ctrl+X"],["Copy","Ctrl+C"],["Paste","Ctrl+V"],["Delete","Del"],
+    "§Selection",["Select all","Ctrl+A"],["Deselect","Ctrl+D"],["Previous selection","Alt+←"],["Next selection","Alt+→"],["Previous context window","Ctrl+[","","desk"],["Next context window","Ctrl+]","","desk"],["Bookmark the selection","Ctrl+B","new"],["Bookmarks ▸","","new"],
+    "§Find",["Search…","Ctrl+F","ren"],["Context card","Shift+F10","","dt"],["Cartwheel at the pointer","Q","","dt"],
+    ["Reset generation parameters","","drop"]],
+  Assets: [["⧉ Asset library","Shift+A"],["⧉ Sprite sheet slicer"],["Import asset pack .zip…"],["Open pack in library…"],["Pack report…"],["Import folder of art…"],["Compare pack with library…"],
+    "§Active pack",["Asset pack ▸"],["Icon families ▸"],["Texture sets ▸"],["Landmark types…"],["Apply library to map"],["Clear library…"],
+    ["Marker style ▸","","drop"]],
+  Records: ["§Records",["⧉ Data manager"],["Factions…","Ctrl+Shift+F"],["Places…"],["Markdown vault…","Ctrl+Shift+V"],["Browse & edit a note…"],["Places without notes…"],["World data tables…"],["Name styles…"],
+    "§Rules",["Settlement types…","","new"],["Generation rules…","","new"],
+    "§Town layouts",["Check frozen towns…","","ren"],["Re-lay all frozen towns…"],
+    "§Sources & validation",["Definitions"],
+    ["Import ▸ (now in File)","","drop"]],
+  Story: ["§Time",["Timeline","Ctrl+Shift+T"],["Political history of the selection…"],["Faction history…"],
+    "§Journeys",["Journey planner","Shift+J","new"],["Saved journeys…"],["Travel library…","Shift+L"],
+    "§Conflicts & campaigns",["Conflicts…"],["Campaigns this year: 2 (readout)"],["Draw a conflict","","drop"],
+    "§Notes",["Note for the selection","Ctrl+Shift+N"],["Ask the assistant about the selection…","Ctrl+J"]],
+  Preferences: ["§Performance",["GPU acceleration ✓"],["Devices ▸"],["CPU worker threads ▸"],["Try the GPU again"],
+    "§Graphics",["Render quality ▸"],["3D height ▸"],["Lighting rig defaults for new worlds ▸","","ren"],["Relief exaggeration for new worlds ▸","","ren"],["Anti-aliasing · anisotropy","","drop"],["3D viewport defaults","","drop"],
+    "§Tiles & LOD",["Tiled LOD ▸"],["Tile size · LOD levels ▸"],["Atlas cache ▸"],["Chunk debug overlay ▸"],
+    "§Memory",["Undo history ▸"],["Working set (readout)"],["Clear caches (all worlds)…","","ren"],
+    "§Application",["Storage locations…"],["Assistant…"],["Quick bar…"],["Open panels in their own window ✓","","","desk"],["Theme ▸"],["Units ▸"],["Stylus ▸"],["Handedness ▸","","","touch"],["UI scale ▸","","","touch"],["Brush edge sliders ✓","","","tab"],["Keyboard shortcuts…"],["Diagnostic trace ▸"],["Reset to default settings…"]],
+  Window: ["§Map view",["Fit world","Ctrl+0","new"],["Zoom in","Ctrl+=","new"],["Zoom out","Ctrl+-","new"],["Layers…","","new"],["3D view ✓","","move"],["3D capability ▸","","move"],["Diagnostics overlay ✓","Shift+D","move"],
+    "§Regions",["Left dock ✓"],["Show Context panel ✓","","ren"],["Timeline strip ✓","","ren"],["Status bar ✓"],["Domain rail ✓"],
+    ["Context panel ▸ (Inspect · Note · Ask)","Ctrl+1/2/3"],["  Pin · Follow","","","dt"],["  Modules · Reset panel","","","dt"],
+    "§Workspace",["Workspace ▸"],["Session mode ✓","Ctrl+Shift+M"],["Open windows ▸"],["Layouts ▸"],["Reset layout"]],
+  Help: [["Documentation"],["Keyboard reference…"],["Gesture reference…","","","phone"],["Credits & academic principles"],["Generation info…"],["Save diagnostic report…"],["About"]],
+};
+const SHORT = {
+  "☰": [["Undo","Ctrl+Z"],["Redo"],["Undo history…"],["⧉ Asset library"],["Landmark types…"],["Toggle theme"],["Units ▸"],["Fit world","","new"],["Keyboard reference…"],["About"],"§Menus",["Edit ▸"],["Assets ▸"],["Preferences ▸"],["Window ▸"],["Help ▸"],["Marker style ▸","","drop"]],
+  File: MENUS.File.filter((r,i)=>i>5),
+  World: ["§World",["Generate world","Ctrl+R"],["Reset generation parameters"],["Reset one stage ▸"],["New world from selection…"],["Seed & size…"],"§Mode",["Generation pipeline ◉"],["Sculpt ○"]],
+  Records: MENUS.Records, Story: MENUS.Story,
+};
+const DOMAINS = {
+  WORLD: {tools:["Sculpt","Paint B"], ring:{NW:"Uplift ▸",NE:"Carve ▸",SE:"Freehand ▸",SW:"Paint ▸"}, dock:["Generate","Planet","Geology","Hydrology","Climate","Ecology","World data","Terrain","Biomes"]},
+  CIVIL: {tools:["Settle S","Territory T","Lasso ⇧T","Way W","Route ⇧R","Conflict C"], ring:{NW:"Settle ▸",NE:"Territory ▸ +Lasso",SE:"Way ▸",SW:"Route"}, dock:["Populate","Settlements","Landmarks","Routes & ways","Travel","Factions","Territories","Relationships","Military","Culture","Religion","Economy","Timeline"]},
+  CARTO: {tools:["Icon I","Label L","Pins P"], ring:{NW:"Label",NE:"Icon ▸",SE:"View ▸",SW:"Style ▸"}, dock:["Style","Relief & light","Colours","Feature style","Layers","Labels","Icons"]},
+};
+// Card per kind: {head, sub, sections:[[name, rows]]}; a row is [label, tag, danger].
+const KINDS = {
+  Settlement:{head:"Vhal Serai",sub:"town · 412 m · temperate forest",dom:"CIVIL",sections:[
+    ["Object",[["Rename…"],["Edit Vhal Serai…"],["Open in city viewer…"],["Open Arrenhold…"],["Move viewer to Vhal Serai"],["Make this sphere a faction","new"],["Select culture: Arren","move"],["Delete Vhal Serai","",1]]],
+    ["Go / measure",[["Centre view here"],["Measure from here"],["Plan journey from here"],["Journey to here"]]],
+    ["Info",[["Copy coordinate ▸"],["Info here (settlement & ecology)"],["Note…"],["Ask about this"],["Bookmark","new"]]]]},
+  Road:{head:"Coast road",sub:"way · road · 84 km",dom:"CIVIL",sections:[
+    ["Object",[["Inspect Coast road"],["Delete Coast road","",1]]],["Place here",[["Start way here"]]],["Go / measure",[["Centre view here"],["Measure from here"]]],["Info",[["Copy coordinate ▸"]]]]},
+  River:{head:"Aun",sub:"river · order 4",dom:"WORLD",sections:[
+    ["Object",[["Inspect Aun"],["Trace downstream"],["Show catchment"],["Clear highlight"]]],["Go / measure",[["Centre view here"],["Cross-section from here"]]],["Info",[["Copy coordinate ▸"]]]]},
+  Label:{head:"The Narrows",sub:"label · sea",dom:"CARTO",sections:[
+    ["Object",[["Rename…"],["Move"],["Edit style…"],["Delete label","",1]]],["Go / measure",[["Centre view here"]]],["Info",[["Note…"],["Bookmark","new"]]]]},
+  Icon:{head:"Castle",sub:"icon · feature family",dom:"CARTO",sections:[
+    ["Object",[["Move"],["Show settlement","new"],["Show landmark","new"],["Delete icon","",1]]],["Go / measure",[["Centre view here"]]],["Info",[["Note…"],["Bookmark","new"]]]]},
+  Pin:{head:"Old well",sub:"pin · ruin",dom:"CARTO",sections:[
+    ["Object",[["Rename…"],["Kind ▸"],["Move"],["Delete pin","",1]]],["Go / measure",[["Centre view here"],["Measure from here"]]],["Info",[["Note…"],["Bookmark","new"]]]]},
+  Province:{head:"Lower Aun",sub:"province · Arrenhold",dom:"CIVIL",sections:[
+    ["Object",[["Select province","p"],["Conflicts here","p"],["Open Arrenhold…"]]],["Place here",[["Add event to timeline here"]]],["Go / measure",[["Centre view here"]]],["Info",[["Copy coordinate ▸"]]]]},
+  Faction:{head:"Arrenhold",sub:"claimed land · 31 provinces",dom:"CIVIL",sections:[
+    ["Object",[["Open Arrenhold…"],["Claim for Arrenhold"],["Political history","new"]]],["Place here",[["Drop settlement here"]]],["Go / measure",[["Centre view here"],["Measure from here"]]],["Info",[["Note…"],["Ask about this"],["Bookmark","new"]]]]},
+  Region:{head:"Region",sub:"marquee · 212 × 140 km",dom:"CARTO",sections:[
+    ["Object",[["Export this region…","ren"],["New world from selection…","new"],["Clear region","new"]]],["Go / measure",[["Measure from here"]]],["Info",[["Copy coordinate ▸"]]]]},
+  Nothing:{head:"Here",sub:"412 m · temperate forest · 812, 455",dom:"CIVIL",sections:[
+    ["Place here",[["Drop settlement here"],["Start way here"],["Start route here"],["Start conflict here","new"],["Add event to timeline here"]]],
+    ["Go / measure",[["Centre view here"],["Measure from here"],["Cross-section from here"],["Start export region here"]]],
+    ["Info",[["Copy coordinate ▸"],["Info here (settlement & ecology)"],["Pin sample here"]]]]},
+};
+const TAGTXT = {new:"new",move:"moved",ren:"renamed",drop:"gone",p:"P"};
+let state = {kind:"Settlement", domain:"CIVIL", bar:"short", ptab:"MAP", theme:null};
+const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const tag = t => t ? `<span class="tag t-${t}">${TAGTXT[t]}</span>` : "";
+
+function visible(scope, form) {
+  if (!scope) return true;
+  if (scope === "desk") return form === "desk";
+  if (scope === "dt") return form !== "phone";
+  if (scope === "touch") return form !== "desk";
+  if (scope === "tab") return form === "tab";
+  if (scope === "phone") return form === "phone";
+  return true;
+}
+function rowsHtml(rows, form, cls) {
+  return rows.map(r => {
+    if (typeof r === "string") return `<div class="band lbl">${esc(r.slice(1))}</div>`;
+    const [label, key, t, scope] = r;
+    if (!visible(scope, form)) {
+      if (form === "phone" && scope) return `<div class="${cls} dis">${esc(label)}<span class="k">not on the phone</span></div>`;
+      return "";
+    }
+    const c = t === "drop" ? " dropped" : "";
+    return `<div class="${cls}${c}">${esc(label)}${tag(t)}${key ? `<span class="k">${esc(key)}</span>` : ""}</div>`;
+  }).join("");
+}
+function closePopups() {
+  document.querySelectorAll(".popup").forEach(p => p.remove());
+  document.querySelectorAll(".menubar button.m").forEach(b => b.setAttribute("aria-expanded","false"));
+}
+function buildBar(el, menus, form) {
+  el.innerHTML = Object.keys(menus).map(n => `<button class="m" aria-haspopup="true" aria-expanded="false">${esc(n)}</button>`).join("")
+    + `<span class="sq"><span>↶</span><span>↷</span><span>◐</span></span>`;
+  el.querySelectorAll("button.m").forEach(b => b.addEventListener("click", ev => {
+    ev.stopPropagation();
+    const open = b.getAttribute("aria-expanded") === "true";
+    closePopups();
+    if (open) return;
+    b.setAttribute("aria-expanded","true");
+    const pop = document.createElement("div");
+    pop.className = "popup" + (form === "tab" ? " touch-pop" : "");
+    pop.innerHTML = rowsHtml(menus[b.textContent], form, "row");
+    const dev = el.closest(".device");
+    const br = b.getBoundingClientRect(), dr = dev.getBoundingClientRect();
+    pop.style.top = (br.bottom - dr.top) + "px";
+    pop.style.left = Math.max(0, Math.min(br.left - dr.left, dr.width - 290)) + "px";
+    dev.appendChild(pop);
+  }));
+}
+function cardHtml(k, compact) {
+  const K = KINDS[k];
+  let h = `<div class="hd"><b>${esc(K.head)}</b><div class="lbl" style="margin-top:4px">${esc(K.sub)}</div></div>`;
+  for (const [name, rows] of K.sections) {
+    h += `<div class="sec lbl">${esc(name)}</div>` + rows.map(([l,t,d]) => `<div class="r${d?" danger":""}">${esc(l)}${tag(t)}</div>`).join("");
+  }
+  return h;
+}
+function rdHtml(k) {
+  const K = KINDS[k];
+  return `<div class="hdr"><span>◀</span><span>▶</span><span>☆</span>${tag("new")}</div>
+    <div class="lbl" style="margin-bottom:4px">Context panel · Inspect · Note · Ask</div>
+    <div style="color:var(--bright)">${esc(K.head)}</div><div style="color:var(--dim)">${esc(K.sub)}</div>
+    <div class="caption">Pin · Follow on desktop and tablet only. The header's ☆ and the card's Bookmark are one call.</div>`;
+}
+function palHtml(dom, form) {
+  const D = DOMAINS[dom];
+  const g = ["Inspect V","Measure M","Region R","Pan"].map((c,i) => `<span class="cell${i===0?" armed":""}">${esc(c)}</span>`).join("");
+  const d = D.tools.map(c => `<span class="cell">${esc(c)}</span>`).join("");
+  return g + `<span class="div"></span>` + d + (form === "desk" ? `<span class="div"></span><span class="cell" title="quick bar">★ quick</span>` : "");
+}
+function ringHtml(dom) {
+  const R = DOMAINS[dom].ring, c = 140, r = 112;
+  const pos = {N:[0,-1],NE:[.72,-.72],E:[1,0],SE:[.72,.72],S:[0,1],SW:[-.72,.72],W:[-1,0],NW:[-.72,-.72]};
+  const lab = {N:"Inspect",E:"Measure ▸",S:"Undo",W:"Region",...R};
+  return Object.entries(pos).map(([k,[x,y]]) => `<div class="slot${"NESW".includes(k)&&k.length===1?" g":""}" style="left:${c+x*r}px;top:${c+y*r}px">${esc(lab[k])}${k==="NE"&&dom==="CIVIL"?tag("new"):""}</div>`).join("") + `<div class="hub">✕</div>`;
+}
+function phoneRender() {
+  const sheet = document.getElementById("psheet"), dom = state.domain;
+  document.getElementById("pstrip").innerHTML = `<span class="pill acc">INSPECT</span><span class="pill">MEASURE · undo point</span>${tag("new")}<span class="pill">${dom === "CARTO" ? "PINS" : DOMAINS[dom].tools[0].toUpperCase()}</span>`;
+  const t = state.ptab;
+  if (t === "MAP") {
+    const K = KINDS[state.kind];
+    const rows = K.sections.flatMap(([n, rs]) => rs.map(r => [n, ...r]));
+    sheet.className = "sheet peek";
+    sheet.innerHTML = `<div class="grip"></div><div class="shead"><b style="color:var(--bright)">${esc(K.head)}</b><div class="lbl" style="margin-top:4px">${esc(K.sub)} · peek card</div></div>`
+      + `<div class="chips"><span>◀</span><span>▶</span><span>☆ Bookmark</span></div>`
+      + rows.filter(r => !r[1].endsWith("▸")).map(([n,l,tg,d]) => `<div class="r${d?" danger":""}">${esc(l)}${tag(tg)}</div>`).join("");
+  } else if (t === "MENU") {
+    sheet.className = "sheet";
+    sheet.innerHTML = `<div class="grip"></div><div class="shead lbl">Menu · row for row with the desktop</div>`
+      + Object.keys(MENUS).map(n => `<div class="srow" data-m="${n}">${esc(n)}<span class="k">›</span></div>`).join("")
+      + `<div class="shead lbl">Quick ${tag("new")}</div><div class="note">Nothing pinned yet. Customise… adds commands; a long-press on a MENU row pins it.</div><div class="srow">Customise…</div>`
+      + `<div class="shead lbl">Status</div><div class="srow">Recompute stale stages<span class="k">0</span></div>`;
+    sheet.querySelectorAll(".srow[data-m]").forEach(r => r.addEventListener("click", () => {
+      const n = r.dataset.m;
+      sheet.innerHTML = `<div class="grip"></div><div class="srow" id="back">‹ ${esc(n)}</div>` + rowsHtml(MENUS[n], "phone", "srow");
+      sheet.querySelector("#back").addEventListener("click", phoneRender);
+    }));
+  } else if (t === "STORY") {
+    sheet.className = "sheet";
+    sheet.innerHTML = `<div class="grip"></div>` + ["TIME","JOURNEYS","CONFLICTS","NOTES"].map(x => `<div class="srow">${x}</div>`).join("");
+  } else {
+    sheet.className = "sheet";
+    sheet.innerHTML = `<div class="grip"></div><div class="shead lbl">${dom} sheet · hold the tab for the domain fan</div>` + DOMAINS[dom].dock.map(c => `<div class="srow">${esc(c)}<span class="k">›</span></div>`).join("");
+  }
+}
+function render() {
+  const K = KINDS[state.kind];
+  document.getElementById("kinds").innerHTML = Object.keys(KINDS).map(k => `<button aria-pressed="${k===state.kind}" data-k="${k}">${k}</button>`).join("");
+  document.getElementById("domains").innerHTML = Object.keys(DOMAINS).map(d => `<button aria-pressed="${d===state.domain}" data-d="${d}">${d}</button>`).join("");
+  document.querySelectorAll("#kinds button").forEach(b => b.onclick = () => { state.kind = b.dataset.k; state.domain = KINDS[state.kind].dom; render(); });
+  document.querySelectorAll("#domains button").forEach(b => b.onclick = () => { state.domain = b.dataset.d; render(); });
+  document.querySelectorAll("#tabBar button").forEach(b => { b.setAttribute("aria-pressed", b.dataset.b === state.bar); b.onclick = () => { state.bar = b.dataset.b; render(); }; });
+  document.getElementById("tabLabel").textContent = state.bar === "short" ? "short bar, under 1 180 dp" : "wide bar, 1 180 dp or more";
+  buildBar(document.querySelector('.menubar[data-form="desk"]'), MENUS, "desk");
+  buildBar(document.querySelector('.menubar[data-form="tab"]'), state.bar === "short" ? SHORT : MENUS, "tab");
+  document.getElementById("deskRail").innerHTML = ["W","C","M"].map((x,i) => `<span class="${Object.keys(DOMAINS)[i]===state.domain?"on":""}">${x}</span>`).join("");
+  document.getElementById("deskDock").innerHTML = `<div class="lbl" style="margin-bottom:6px">${state.domain} dock</div>` + DOMAINS[state.domain].dock.map(c => `<div class="cat">${esc(c)}</div>`).join("");
+  document.getElementById("deskPal").innerHTML = palHtml(state.domain, "desk");
+  document.getElementById("tabPal").innerHTML = palHtml(state.domain, "tab");
+  document.getElementById("deskCard").innerHTML = cardHtml(state.kind);
+  document.getElementById("tabCard").innerHTML = cardHtml(state.kind);
+  document.getElementById("deskRd").innerHTML = rdHtml(state.kind);
+  document.getElementById("tabRd").innerHTML = rdHtml(state.kind);
+  document.getElementById("deskRing").innerHTML = ringHtml(state.domain);
+  const tabs = ["MAP", state.domain === "WORLD" ? "WORLD" : state.domain, "STORY", "MENU"];
+  document.getElementById("ptabs").innerHTML = tabs.map((t,i) => `<button aria-pressed="${(i===1?"DOM":t)===state.ptab}" data-t="${i===1?"DOM":t}">${t}</button>`).join("");
+  document.querySelectorAll("#ptabs button").forEach(b => b.onclick = () => { state.ptab = b.dataset.t; render(); });
+  phoneRender();
+  closePopups();
+}
+document.addEventListener("click", closePopups);
+document.querySelectorAll("#theme button").forEach(b => b.addEventListener("click", () => {
+  document.documentElement.setAttribute("data-theme", b.dataset.t);
+  document.querySelectorAll("#theme button").forEach(x => x.setAttribute("aria-pressed", x === b));
+}));
+render();
+// Deep link for review and for the frame check: #menu=File&form=desk|tab opens that menu.
+(() => {
+  const q = new URLSearchParams(location.hash.slice(1));
+  if (q.get("bar")) { state.bar = q.get("bar"); render(); }
+  if (q.get("ptab")) { state.ptab = q.get("ptab"); render(); }
+  const m = q.get("menu"), f = q.get("form") || "desk";
+  if (m) [...document.querySelectorAll(`.menubar[data-form="${f}"] button.m`)].find(b => b.textContent === m)?.click();
+})();
+</script>
+</body>
+</html>
