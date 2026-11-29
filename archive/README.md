@@ -269,3 +269,13 @@ and every canvas a GUI document cites as the target stay in `design/` (owner ans
 | `design/round3-corrected/cartalith-round3-redrawn.html` | `archive/design/round3-corrected/cartalith-round3-redrawn.html` |
 | `design/vault-browser-2026-09-21/Cartalith Vault Browser.dc.html` | `archive/design/vault-browser-2026-09-21/Cartalith Vault Browser.dc.html` |
 | `design/vault-browser-2026-09-21/support.js` | `archive/design/vault-browser-2026-09-21/support.js` |
+
+## Scope and research documents cut lean (Ruling IG, step 6)
+
+The original of each is frozen here verbatim; the live file keeps the design still in force, the open milestones and every cited section number.
+
+| Live file | Frozen original | Cut |
+|---|---|---|
+| `GEOLOGY_FIRST_SCOPE.md` | `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md` | the measured findings of GF-0..GF-8, the GF-10 NO-GO and the stream-power refresh (5.4-5.11), the as-built narration under 7 (GF-4/5/6/8 measured, Ruling BY/CG/CH follow-ups), 4.15, 1.1-1.5 and the amendment preamble |
+| `URBAN_MORPHOLOGY_SCOPE.md` | `archive/URBAN_MORPHOLOGY_SCOPE_2026-11-29.md` | per-milestone golden-verification, mutation-testing and survivor logs, fixture-round narration and "corrections to later milestones" (milestones 1-17 are closed) |
+| `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md` | `archive/ELEVATION_FIELD_ARCHITECTURE_RESEARCH_2026-11-29.md` | 8.1 (the 2026-09-27 re-opening at the symbols), the built EF-9.0..EF-9.4 milestone bodies and 8.4 Findings (the measurements behind Ruling CL) |
