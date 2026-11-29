@@ -1,0 +1,689 @@
+# Status
+
+> **The single source of truth for progress** (owner decision, 2026-08-31). **Lean since 2026-11-29 (Ruling IG):**
+> this file says what the native app does **now**, one block per area, with a symbol to check each claim at. It is not
+> a changelog. Every dated entry written before 2026-11-29, with its measurements, probes, mutants and frames, the old
+> milestone ledger and its totals, and the old known-defects list are frozen verbatim in
+> `archive/STATUS_2026-11-29.md`; each area below points there for history. What is left is `OUTSTANDING_WORK.md`;
+> what was decided is `LARGE_ITEM_RULINGS.md` and `DECISIONS.md`; what goes wrong is `MISTAKES.md`.
+>
+> **How this file was rewritten.** The area blocks were written on 2026-11-29 from `FEATURES.md` (each feature checked
+> at its symbol on 2026-11-23, its appendix names what was opened), from the dated entries of 2026-11-23 to 2026-11-29
+> in the frozen copy, and from the code where either was in doubt (the switch list below is read from
+> `params::defaults` itself). A claim here is a claim: re-open the symbol before relying on it (`MISTAKES.md`).
+
+## Orientation
+
+- **What it is.** A Rust engine (the Cargo workspace in `cartalith-native/crates/`) inside a Godot 4.7.2 shell
+  (`cartalith-native/godot-project/`), ported from the legacy HTML app (`reference/`) and since improved past it under
+  `DECISIONS.md` §7p. It runs on Windows (installer, Ruling HH) and on Android phones and tablets (APK).
+- **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-3 of 3D-8;
+  phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
+  terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
+- **Build.** The latest device build is **v.26.11.24-003** (`cartalith-native/godot-project/version.txt`, read
+  2026-11-29), with Ruling HZ: APK on the OnePlus 6T and in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15), signed
+  installer beside it. Builds are made only when the owner asks.
+- **Tests.** `cargo test --workspace --no-fail-fast` on 2026-11-29 (the tree of this rewrite, after the 221 moves): 290 result lines, 9 122 passed, 0 failed, 208 ignored.
+- **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
+  `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
+  yet (held: no HTML work).
+- **Two boundaries, one rule** (`DECISIONS.md` §7p). A deliberate change is a switch that is **on in `params::defaults`**
+  (new worlds in the app), **off in `WorldParams::defaults`** (the golden baseline) and **off when absent from a save**.
+  JS goldens never move. Town-look and generation-rule switches are hidden (`params::NOT_OFFERED`).
+
+## Switches on in the app
+
+Read from `cartalith-native/crates/cartalith-godot/src/params.rs` `defaults()` on 2026-11-29. Every key below is **on in
+the app and off in `WorldParams::defaults`** unless marked. This is the one list of them; an area block names a switch only where it explains a feature.
+
+- **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
+  `peak_earth` (hidden), `hypsometry_earth` (hidden), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
+  `tect.orogen_relief`, `tect.high_ceiling`, `passes.glacial`, `geology_model`, `climate.rain_bspline`,
+  `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.dry_active_craters`, `volc.lava_bench`,
+  `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
+  **Built but off in the app too:** `geology_processes`, `relief_model`, `geology_karst`, `geology_carve` (GF-9's
+  switch-on is open).
+- **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `name_unnamed_kinds`.
+- **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
+  (0.6 in the app, 0 in the baseline), `civ.city_states`, `civ.map_rivers`, `civ.harbour_box`, `civ.port_shore`,
+  `civ.sea_lanes`, `civ.site_map_terms`, `civ.junction_settlements`, `civ.bank_sites`, `civ.map_crossings`,
+  `civ.port_reach`, `civ.planner_dominant_biome`, `civ.founding_year`.
+- **Towns:** `urban_wall_hug`, `urban_river_kind_map`, `urban_riverbank`, `urban_street_village`, `urban_market_scale`,
+  `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
+  `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
+  `urban_parallel_streets` (hidden, Ruling IB). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
+  prototype).
+- **Also set there:** `streak` (the spike's parameters at their defaults, every variant off).
+
+## What the app does, by area
+
+Each block says what is built and reachable now, with symbols; the last line of each points to its history. Paths are
+relative to `cartalith-native/` unless they start with a root document's name. Platform: **all** means desktop, tablet
+and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.gd`).
+
+### Generation pipeline and parity
+
+- **The pipeline.** `cartalith_engine::generate_terrain` runs the ten stages (tectonics, volcanism, craters, height,
+  erosion, hydrology, climate, biomes, ecology, civilisation through `compute_civilisation()` in
+  `crates/cartalith-godot/src/lib.rs`); WORLD ▸ Generate groups every parameter by stage (Planet, Geology, Hydrology,
+  Climate, Ecology; `workspaces/world_workspace.gd` `STAGES`), with Edit ▸ Reset one stage. All forms.
+- **Parity.** The CPU pipeline is golden-tested against the frozen JS engine (`PARITY_TESTING.md`; `tests/golden_parity_*`
+  per crate). GPU and optimised paths are held to principled equivalence, not byte parity (`DECISIONS.md` §7a, §7c);
+  landmarks have no parity contract (§7q). V8 float semantics go through `cartalith-jsmath` (`js_hypot`, `js_exp`,
+  `js_min`, `js_max`; `JS_SEMANTICS_AUDIT.md`).
+- **New world** (File ▸ New world…, `new_world_dialog.gd`): seed, archetype (Earth-like, Supercontinent, Archipelago,
+  Volcanic, Rift), size 200 km to 40 075 km (`SIZE_PRESETS`), aspect (`ASPECT_PRESETS`), resolution 512 to 8K
+  (`RESOLUTION_PRESETS`), a crude land-and-sea preview with its disclaimer (Ruling CE), a base technology level, and
+  auto-populate (`auto_populate.gd` `ORDER`, `DEFAULT_ON`). A New World is made by the current rules and resets numeric
+  rules to the app defaults (Rulings EV, HY; `restore_new_world_rules`). An opened world regenerates with its own seed
+  and size.
+- **Same world on every form.** Same seed and settings give the same world on desktop, tablet and phone on the default
+  CPU path (`tools/form_determinism.py`, drive `godot-project/tools/form_determinism_drive.gd`; see "Form determinism"
+  below).
+- **Also:** New world from selection (a region of the current world, fidelity A), heightmap import with inferred
+  tectonics (`import_heightmap`), Centre the world (`CENTRE_TOOLTIP`), multithreaded stages (Rayon; the big.LITTLE
+  thread rule at boot), optional GPU (off by default, Ruling HP).
+- History: `archive/STATUS_2026-11-29.md` (Orientation; the "Phase 1" and "Phase 2" ledger groups).
+
+### Terrain, geology and volcanoes
+
+- **Tectonics.** Plates, collision and subduction belts, island arcs, rifts and transforms; plates, drift and volcano
+  count stay editable under a World-Structure archetype (`ws_tect_editable`). Mountain belts carry ridged, dissected
+  ranges (`tect.orogen_relief`; `cartalith_terrain::orogen::gully_noise`, `breach_belt_pits`; the gully lattice's first
+  cell is at least 6 grid cells, `MIN_LATTICE_CELLS`). The world ceiling is higher (`tect.high_ceiling`).
+- **Peak heights.** Peak altitude comes from the tectonics through a fitted law (`cartalith_engine::derived_peak`,
+  `peak_auto`; Rulings GL F29, GQ, IC item 8), with Earth-summit peaks and volcanic and high-ceiling cones capped near
+  1.3x the range peak (`peak_earth`, Ruling IE). Land heights follow Earth's hypsometric curve by a monotone remap that
+  keeps coastlines, crests and height order and protects high plateaus in orogen belts (`hypsometry_earth`, Ruling IH,
+  `HEIGHT_DISTRIBUTION_SCOPE.md`); plateaus get no special climate handling. The follow-ups (two civ tests run with the
+  switch forced off, lowland lake placement, the belt-edge skirt) are open in `OUTSTANDING_WORK.md` (Ruling II).
+- **Geology.** A lithology model gives every cell a rock type (`geology_model`), viewable as a map layer. The rock-aware
+  processes of `GEOLOGY_FIRST_SCOPE.md` (rock-aware stream power, threshold hillslope, karst, rock-dependent carving) are
+  built but **off in the app** (`geology_processes`, `relief_model`, `geology_karst`, `geology_carve`; GF-9 waits,
+  Ruling CP).
+- **Volcanoes.** A per-volcano table (`WorldState::volcanoes`) with type, age and activity: stratocones, scoria cones
+  sized for the grid, lava domes, calderas by age, maars, a possible supervolcano and drawn flood basalts
+  (`volc.kind_*`); summit craters from real proportions (`volc.morphometry`), dry active craters, acid crater lakes in
+  Satellite relief, terrain-following lava flows and benches at the sea (`volc.lava_bench`), flank pits filled
+  (`volc.fill_edifice_pits`). Volcanoes are excluded from transform boundaries (`volc.exclude_transform`).
+- **Craters** by an area-density law with a size-frequency law and degradation over geological time
+  (`crater.physical_model`; `cartalith_terrain::crater_degradation_tau`; `DECISIONS.md` §7l).
+- **Erosion.** Stream-power carving in every world; glacial carving on (`passes.glacial`); hillslope (with the
+  extent correction, §7m), momentum, coastal, sediment-fill and tidal-flat passes off by default; droplet erosion and
+  fjord carving on demand (`carve_fjords`). Rain is up-sampled with a C2 B-spline (`climate.rain_bspline`).
+- History: `archive/STATUS_2026-11-29.md` (orogen, volcano appearance VA-0 to VA-6, geology GF-0 to GF-13, peak law
+  entries).
+
+### Rivers, water and lakes
+
+- **Drainage.** Depression-filled routing to the sea (`integrate_drainage`; `cartalith_hydrology::build_routing_surface`;
+  §7o); rivers wander on smooth slopes (`rough_routing`, Ruling ER); filled basins route floor-first (`basin_routing`,
+  Ruling EV). Water bodies are classified by hydrological topology (Rulings Q, T; `build_water_bodies`).
+- **Lakes.** A basin holds a lake only where inflow, including a runoff share of rain, beats evaporation; otherwise a
+  dry playa (`lake_balance`, Ruling ET; `apply_lake_balance`). Older worlds keep the basin-area floor (Ruling CC).
+- **Rivers on the map.** Rivers are painted into the map as water, not a line on top (Ruling BU, RIM-1 to RIM-7), ranked
+  by discharge and drawn by zoom, about half the network at the opening view (Ruling EN, RZ-0 to RZ-7 except RZ-5);
+  width from volume, subtle colour, falls from slope and rock (Ruling ES, RR-0 to RR-4, RR-6, RR-8; `channel_disc`);
+  deltas readable at x16; short stubs hidden. River towns and the map share one smoothed river curve (RR-T1).
+- **Named features.** Rivers and other unnamed features get names in the world's naming style (`name_unnamed_kinds`).
+- **Open:** basin capture and comb follow-ups (`DELTA_GEOMETRY_RESEARCH.md` §14.6, §14.8), `tile::tile_rivers`' ease,
+  RR milestones not built, the lake-balance re-measure (`OUTSTANDING_WORK.md`).
+- History: `archive/STATUS_2026-11-29.md` ("River combs resolved (Ruling EV)", "Lake water balance (Ruling ET)",
+  "River realism (Ruling ES)", "Zoom-dependent river drawing (Ruling EN …)").
+
+### Climate and ecology
+
+- Temperature with an absolute-metre lapse, rainfall, prevailing winds and ocean currents (`cartalith_climate`,
+  `compute_ocean_current`), Köppen classes; animated wind and current views (`wind_fx_layer.gd`).
+- 15 biome and 13 terrain classes, soil fertility, plant productivity, wildlife, wind-throw risk and resources (copper,
+  tin, iron, gold, salt, timber). The biome colour table is user-editable (Ruling P).
+- **Reading the world:** 38 data overlays in six groups (`sample_bridge.rs` `LAYER_GROUPS`), the measure tools
+  (`cartalith-spatial/src/measure.rs`, `global_tools.gd` `MEASURE_MODES`, `section_strip.gd`) and Records ▸ World data
+  tables. All forms.
+
+### Map looks, LOD, deep zoom and 3D
+
+- **Looks.** Style presets with Dark, Light and Pastel variants (`workspaces/render_workspace.gd` `STYLES`,
+  `STYLE_PRESETS`, `STYLE_VARIANTS`): Natural Vibrant, Antique, Ink, Watercolor, Print, Village, Atlas, Imhof relief,
+  Blueprint, Ink wash, Woodcut, Vintage atlas, Nautical, Night (rivers dimmer, Ruling BL), Cel / Toon, Tanaka relief and
+  Satellite relief (Rulings BI, CI, CU; `render.rs::satellite_relief`); forest canopy below stand scale in Natural
+  Vibrant and Antique Parchment (`render.rs::canopy_relief`); hand-drawn effects; relief and multi-sun light.
+- **Colour.** Editable elevation ramp (`ramp_strength` ships at 0.3, Ruling IC item 6) and biome colours; per-layer
+  adjustment stacks (levels, curves, hue/saturation/lightness; `adjust.rs`, `adjust_panel.gd`) with one shared look
+  undo history (`look_history.gd`); HDR/wide-gamut finishing in one pass; Display P3 output.
+- **Coast and borders.** The coast has its own line, and every border and coast line reads its preset ink (Ruling HV;
+  `cartalith_civ::border_terrain::coast_polylines`); the raster province line leaves the coast to the Coastline stroke.
+- **Deep zoom.** A tiled LOD pyramid with the ported per-tile renderer (`render::render_biome_tile_rgba`,
+  `lod_bridge.rs::lod_synthesize_tile`), EF-9 importance-driven refinement on every tier but Performance (Ruling CL;
+  `lod_worker.rs::budget_for_tier`), terrain detail that follows the viewed scale rather than the map's grid (Ruling FG),
+  and an atlas cache (Preferences ▸ Tiles & LOD). Zoom past the base grid gains no new landforms yet (ZR-0 was a no-go;
+  world-scale terrain is parked).
+- **3D view** (Window ▸ 3D view): the capability gate measures each device and sets Off, Basic, Standard or Full
+  (`shell/view3d_gate.gd` `TIER_NAMES`); Basic draws the terrain with an orbit and top-down camera (3D-2,
+  `view3d_camera.gd`, `view3d_terrain.gd`); Standard and Full draw a quadtree streamed from the LOD worker while 2D parks
+  (3D-3, `view3d_quadtree.gd`; its CDLOD position morph was removed, Ruling IC item 4). True scale by default, with a
+  3D height control (Ruling CT). 3D-4 to 3D-8 (lit drape, sea, atmosphere) are open.
+- **Open:** the zoom frame-time bar (`OUTSTANDING_WORK.md` "Zoom regression"), the snow aspect bar, the deep-zoom
+  diamond lattice re-check, the render target gap list.
+- History: `archive/STATUS_2026-11-29.md` (Phase 3 and LOD ledger groups; "Terrain detail follows the viewed scale";
+  3D-0 to 3D-3 entries).
+
+### Civilisation: factions, borders, governments, economy, military, religion
+
+- **Factions** (Records ▸ Factions…, `FactionRoster`): add, remove and rename; colour, currency, culture, government
+  form and religion each; relations. **Every faction may be deleted** and a world may have none (Rulings GI, HK;
+  `civ.factions` minimum 0).
+- **Borders.** Claims spread with terrain friction, so borders follow ridges, canyons and rivers, with a drawn border
+  line (`civ.border_friction`, Rulings GN, GO); provinces follow the same logic (Ruling HR; `border_terrain`). Territory
+  paint and lasso (T, ⇧T; `civ_territory_paint_at`). Moving a place between factions previews the land that changes
+  hands (`civ_polity_reassign`).
+- **City-states.** A large settlement of no faction is a city-state with a sphere of influence (`civ.city_states`,
+  Ruling GL F26; `city_state_bridge.rs`); a sphere can be promoted to a faction (`civ_promote_sphere`); CIVIL ▸ Factions
+  has a city-states section (Ruling HX), and minor city-states no longer read "pop 0".
+- **Governments.** Six core and two optional forms with authored manpower rows (G1, Ruling CZ;
+  `civ_government_vocabulary`, `civ_default_government`).
+- **Economy.** Faction economies with per-faction currencies, scarcity prices and tariffs (Rulings R, AB, AE), trade
+  flows, caravans as aggregate shipments per way (Ruling AF), food sheds, salt and iron (`civ_faction_economy`,
+  `civ_trade_flows`, `civ_food_shed`); industrial economies are less bound by their own land (Ruling FV).
+- **Military.** Standing, field and emergency armies and war duration per faction (`manpower.rs::civ_military_manpower`,
+  `civ_military_summary`): the ecological army term (Ruling DE), the industrial levy (Ruling DL), industrial standing
+  armies (Ruling FU), garrisons; a settlement of no faction keeps its own garrison at the world's base tech
+  (`civ.loose_garrisons`, `garrison::loose_garrison`, Ruling GK). Conflicts and campaigns are drawn with sides and
+  manpower (Story ▸ Conflicts…, `conflict_add`, `conflict_campaigns`; Ruling AW).
+- **Religion.** Custom religions with attributes, belief coexistence, a diffusion model (`civ_add_religion`,
+  `civ_belief_run`; FH-R2 R2-0 to R2-4), and places of worship drawn in every town and following the ruling faction's
+  rite (Ruling CY).
+- **Open:** the two tests that pass only with `hypsometry_earth` forced off, DL Q2/Q8 measurements, the FH-R2 M2 cost
+  re-measure, the G1 draft's last check, context-card faction rows (`OUTSTANDING_WORK.md`).
+- History: `archive/STATUS_2026-11-29.md` (Phase 2, economy, military and governments groups; "Ruling HR", "Ruling GI",
+  "Zero factions, Ruling HK", "F26 under Ruling GL").
+
+### Routes, sea lanes, the journey planner and travel
+
+- **Ways and roads.** Generated road networks routed on a finer grid on large worlds (Ruling BT), pass-aware
+  (`civ_pass_relief`, §7i), charging drawn river crossings (`civ.map_crossings`, `civ_river_crossing_cost`); routes that
+  come close merge into shared trunks (`civ.merge_ways`, Ruling EU); roads meet their towns at the drawn bank (see "Roads
+  meet their towns"). Hand ways (W) and committed routes (⇧R), with way-drag editing and undoable deletion (Ruling BA);
+  a hand route ends on its POIs (`WorldGen::snap_point` knows POIs).
+- **Sea lanes and ports.** Lanes between coastal settlements keep their own open-sea course and end on their port's
+  marker at every zoom (Rulings GR, GS, GU; `civ.sea_lanes`); port candidates move onto the shore (`civ.port_shore`) and
+  a port is a town within about 4 km of the ocean (`civ.port_reach`, Ruling FK); a harbour needs sea in the town box
+  (`civ.harbour_box`).
+- **Journey planner** (Story ▸ Journey planner, its own window, `JOURNEY_PLANNER_SPEC.md`): traveller, season, carriage,
+  route and stops; per-stage auto picks (§7j), river legs and stretches with a hull, vessels, foraging and suggested
+  resupply (Ruling BS), Tobler slope asymmetry (Ruling CG), the departure date, per-leg override fingerprints, a V-shaped
+  detour guard, journeys saved and a travel library (`TRAVEL_LIBRARY_SPEC.md`, TLS-1 to TLS-5). Measure to Journey says
+  where its figures came from.
+- **Open:** the guided way-drag commit cost (ET-D4), road crossings on low-flow cells (Ruling FF leftover).
+- History: `archive/STATUS_2026-11-29.md` ("Shared road trunks (Ruling EU item 1)", "The planner joins ways …",
+  Journey Planner and Travel Library groups).
+
+### Towns, urban layout and the City Viewer
+
+- **Siting.** Settlements are sited by suitability (water, terrain, crossings, junctions, harbours;
+  `civ.site_map_terms`, `civ.junction_settlements`, `civ.map_rivers`, `civ.river_front`) and stand on the drawn river's
+  bank, not in it (`civ.bank_sites`, Rulings HG, HM, HN, HQ, HU; `bank_site.rs`); each has a founding year
+  (`civ.founding_year`, Ruling FO) and a junction hamlet appears only from its founding year.
+- **Layouts.** Every settlement has a generated street plan (`cartalith-urban`, milestones UM-1 to UM-17) with houses,
+  market, walls and bridges, seen in the City Viewer with marker cards and notes (`city_viewer_window.gd`). River towns
+  use the drawn river's width and curve (`urban_river_smooth`, `urban_river_kind_map`), build to their bank and on both
+  banks where the terrain allows (`urban_riverbank`, Ruling FB), stretch along the river (`urban_river_stretch`, Ruling
+  FS), widen growth for water and seek other crossings (`urban_growth_water_widen`, `urban_town_bridge_search`, Ruling
+  GB); ferries cross wide water. Harbour towns face their sea (`urban_harbour_front`, Ruling FK). Villages grow as
+  street villages (`urban_street_village`), markets sit on their roads' bank and scale with the town
+  (`urban_market_road_bank`, `urban_market_scale`), walls are taut and hug the built-up area (`urban_wall_hug`, Ruling
+  FE), and a shore wall follows the drawn shore with no staircase. Coastal and floodplain towns keep a setback when the
+  ground gives a reason (`urban_coastal_setback`, `urban_floodplain_setback`, Ruling HS, with HZ's crossing guard).
+  Towns of a grain lay out with parallel streets (`urban_parallel_streets`, hidden; Ruling IB, PS-1, PS-2, PS-7).
+  Deep burgage plots stay a prototype (`urban_burgage`, off).
+- **The town look.** Teardrop pins at every zoom (Ruling FF), shown inside a town only when the town itself can be seen
+  (Ruling FC); overlapping pins tilt about their tips into a heart or fan, with rings past four (Ruling FA;
+  `PinMarker.fan_layout`); the city map's second style, title and harbour, user-placed POIs (Ruling EW, CL-0 to CL-11).
+- **Frozen towns.** A town's plan can be frozen into the save (from the City Viewer, or by placing a POI, label or
+  measurement inside it) and is then kept, not regenerated, until re-laid (Rulings GZ, HA; `town_freeze`,
+  `URBAN_RULES_VERSION` with a fixture-hash guard, now 11). Records ▸ Check frozen towns… names, for a changed town with
+  no cheap reason, where its stored forms first differ (`town_freeze::diff::summary`).
+- **Also built, by name:** the fuller waterfront and the market square sized with the town; the both-banks town
+  reworked after the City Viewer; the town leftovers' three passes (village markets at the landing, landing lanes,
+  walls over the sea set on the shore); map pin declutter (CL-12) and declutter in exports and the Circles style; owner
+  icon sets as teardrop options; the City Viewer's opening frame takes in the nearest water; a popped-out City Viewer
+  opens its marker card inside the pop-out; the town layer's first-zoom smudge fixed.
+- **Open:** the markers' table versus the laid-out market, the bank-offset zoom cost, the Ruling GB, HU and HS leftovers,
+  the TL-5 arm64 town (`OUTSTANDING_WORK.md`).
+- History: `archive/STATUS_2026-11-29.md` (Phase 5 group; "Towns sit on their river", "River towns build to their bank",
+  parallel streets PS-0 to PS-7, "Town layouts in the save: TL-0 to TL-8").
+
+### Landmarks
+
+- Causally placed landmarks of over 40 buildable kinds (`cartalith-civ/src/landmark.rs` `kinds()`, `LandmarkFunnel`):
+  peaks with a viewshed term, gorges, waterfalls, passes, fords, harbours, mines, forts, shrines, ruins and more, with a
+  temporal state; per-kind glyphs inside class rings, inspectable (Ruling AL); a landmark filter with a zoom law
+  (`landmark_filter_panel.gd`); Assets ▸ Landmark types is one window (Ruling EH). An unnamed landmark is linked by its
+  type and nearest place; user-given names are saved (Rulings EI, EL). Generated landmarks and hand icons are one layer
+  with two origins (ruling 14).
+- **Open:** six kinds still `buildable: false` (M8), M9's remainder (`LANDMARK_GENERATION_SCOPE.md`).
+- History: `archive/STATUS_2026-11-29.md` ("Landmarks: the 12 remaining M8 kinds …").
+
+### Timeline and story
+
+- **Timeline.** Record years, a collapse-and-recovery simulation, and stepping the map through time
+  (`civ_run_collapse_simulation`); the timeline stores mutations, not snapshots (ruling 27); Go to year makes a recorded
+  snapshot the paint base (Ruling AT); the world's timeline range follows the vault (Ruling HF).
+- **The year strip and chronos.** One read model (`chronos_items.gd`, `TimelineItem`) feeds the year strip with item,
+  kind and faction filters; the ladder has four levels from a minimal bar to a filterable table and a consolidated
+  timeline document (Rulings GD, GE, GT; judged against `design/timeline-designs-2026-11-22/`); dated events in vault
+  notes appear on it; vault timelines are offered for linking or import from a passive badge (`chronos_prompt.gd`), and
+  the prompt says "N duplicates".
+- **Story menu.** Journeys, conflicts, political and faction history, notes for the selection, the assistant, session
+  mode (Story menus SM-1 to SM-7, Ruling CK). Name styles from CSV (Records ▸ Name styles…, Ruling FZ).
+- **Open:** L2 as the desktop's Context-panel tab, the generated L3 document opening in Write (`OUTSTANDING_WORK.md`).
+- History: `archive/STATUS_2026-11-29.md` (Timeline and Story planning groups; "Ruling GD / GE"; "The timeline ladder
+  against its mockup …").
+
+### Vault and retrieval
+
+- **Markdown vault** (Records ▸ Markdown vault…, `crates/cartalith-vault`, `vault_bridge.rs`, `vault_window.gd`): connect
+  a folder of notes (on Android through the system folder picker, `vault_saf_android.gd`); one vault window with a real
+  Markdown editor following Obsidian's conventions (Rulings BE, BF): Write and Preview, `[[` suggestions over notes,
+  headings and map items (`vault_suggest`), peek, backlinks and mentions, rename with link rewriting (`vault_rename`),
+  folder rename and move, templates, tags and properties, task lists, embedded images, autosave with a conflict banner
+  and Compare (`vault_compare.gd`), a folder chooser on Create.
+- **Notes tied to the map.** A note for a place, faction, landmark, label, icon or POI, from the context card (one note
+  entry, Ruling FJ); private notes (one shared rule, Ruling DP; `vault_privacy.gd`) are never sent to the assistant.
+- **Android vault connect.** Fixed off-device: a refused connect shows its reason in the vault window, the SAF write is
+  atomic through a hidden sibling and refuses a read-only grant, the vault notices an outside change on focus, and the
+  folder is named by its leaf (see "Connecting a vault on Android" and "Vault rows"). The device checks are owed.
+- **Retrieval.** BM25 over the vault and the world's own data with contextual headers, link and relation expansion,
+  source-labelled citations (`knowledge_bridge.rs`; RK-0 to RK-7 built, RK-8 to RK-11's harnesses built, live runs
+  owed).
+- **Also built, by name:** VE-0 and VE-1 links that follow, return and peek; VE-2 `[[` suggestions with headings,
+  aliases and places; VE-3 Write colouring, Split, smart keys, find and replace, word count; VE-4 autosave, the conflict
+  banner, session undo and Revert to opened; VE-5 the side panel (backlinks, mentions, outline, properties, tags); VE-6
+  rename with link rewriting and create-from-link; VE-7 tables, pictures, embeds, task ticking, chronos rendering and
+  callouts in Preview; VE-8 the phone's editing form and keyboard row; VE-9 landmark links, the notes scope in Find and
+  the private badge; the 2 000-note caps routed to `LIST_CAP`; quitting flushes a pending note.
+- **Open:** VE-0, VE-4, VE-7, VE-8 device passes (`VAULT_EDITOR_PROPOSAL.md`).
+- History: `archive/STATUS_2026-11-29.md` (Markdown Vault and Retrieval groups; VE-0 to VE-9 entries).
+
+### The assistant
+
+- **Off by default; nothing is sent while it is off** (`crates/cartalith-llm/src/settings.rs`, `enabled: false`). Local
+  or cloud presets (Ollama, LM Studio, llama.cpp, vLLM, OpenRouter, OpenAI, Anthropic, Gemini; `presets.rs`) over a Rust
+  protocol crate and Godot transport (Rulings DC, DD; `llm_stream.rs`), with a consent screen (`llm_consent.gd`), keys in
+  the system's secure store (`llm_keystore.rs`, `llm_keystore_android.rs`), Local / External profiles per device (Ruling
+  DQ; `llm_profiles.gd`), and a GPU warning when a local model shares the machine (Ruling DF).
+- **Three permissions**, each turned on separately: answer, run commands, make edits. Parameter proposals that Apply
+  and regenerate (Ruling DS), with an Undo-and-regenerate offer; region edits inside a painted area, including the five
+  sculpt stamps and colour paint (Rulings DR, FW; LLM-7); an action catalogue with progressive disclosure
+  (`list_actions`, `search_actions`, `describe_action`; Ruling DW, AC-0 to AC-5); grounded place prose
+  (`place_facts.rs`); the context budget trimmed and the local window raised (Ruling FX); Ask about the selection.
+- **Also built, by name:** AC-4's `actions_pre` on and AC-7's action cards worded per kind; the consent card on Refresh
+  and Send; live runs against LM Studio through the real panel (2026-11-17).
+- **Open:** live runs on tablet and phone, the hosted wire, AC-6, the request builder's own private-note check
+  (`OUTSTANDING_WORK.md`, `LLM_ASSISTANT_SCOPE.md`). The small Cartalith model waits until the rest is done (Ruling ID).
+- History: `archive/STATUS_2026-11-29.md` (LLM-0 to LLM-11 entries; "Live assistant runs …").
+
+### Editing tools, colour paint, labels, icons and pins
+
+- **Sculpt** (WORLD ▸ Sculpt): raise, lower, smooth, and stamp mountains, hills, ridges, plateaus, cliffs, canyons,
+  valleys, rivers, lakes, basins, coastlines and volcanoes, with mirror and radial symmetry and live preview
+  (`cartalith-terrain/src/sculpt.rs` `Feature`, `sculpt_bridge.rs`); drainage and climate update after each edit; labels
+  do not regenerate after a sculpt (Ruling BB). **Biome & Terrain Paint** (B) with falloff (§7k) and the original raster
+  under a painted layer on an opacity slider (Ruling BR). Tablet brush edge sliders (F5b).
+- **Brush engine and pens.** Pen pressure and tilt shape the brush where a stylus is present (Ruling EE;
+  `StylusInput`), with pressure per tool for colour paint (Ruling EQ); a read-only Stylo 2 Bluetooth link with its tester
+  (Ruling EK; `android/pen-plugin`). Device passes are owed.
+- **Colour paint** (CARTO ▸ Colours, `colour_paint_tool.gd`): non-destructive strokes and filled areas in map
+  kilometres, Replace / Colour / Multiply before the light, land-only per mark, materials (lava, embers, ice glow, toxic
+  glow), named layers, composited in screen, tiles and export (CP-1 to CP-7, Rulings CN, CS).
+- **Labels and icons.** Labels (L) and icons (I) by hand or generated with the world's names; generated labels, and the
+  settlement names drawn by their pins, are selected, moved, renamed, resized, hidden and kept through the same label
+  store on every form, and survive save, reopen and regeneration (Rulings IF; see "Ruling IF" below); live label
+  collision culling at every zoom (see "Label collision culling, the live half"); labels and icons carry notes.
+- **Pins.** A CARTO pin palette places any pin kind by hand (Ruling FD, PP-1 to PP-7), including custom pins from the
+  asset library (Ruling FP); marker style pins, circles, icon pins or painted pins; landmark, POI, sample and icon pins
+  size by the same law as settlement pins (see "Pin size law").
+- **Also built, by name:** colour paint's per-point pen strength (Ruling EQ item 1); a per-tool choice of what pen
+  pressure does (Ruling EM item 3); vault notes on labels and icons (Ruling EQ item 2); Change kind for generated
+  landmarks and `PoiKind::Inn` (PP-7); the pin palette's tablet and phone forms (PP-6).
+- **Open:** ET-C2/Curves drag cost, ET-D2/D3 pen press point, the Icon and POI tools' touch drags, the IF leftovers
+  (`OUTSTANDING_WORK.md`).
+- History: `archive/STATUS_2026-11-29.md` (Tool system and Sculpt live groups; "Colour paint CP-4 to CP-7 …";
+  "Standard stylus input built …"; "Stylo 2 Pen link built …"; pin palette entries).
+
+### Assets
+
+- The asset library (Assets menu, `asset_library_window.gd`): import packs (`.zip`, keeping their format, Ruling F) or
+  folders of art, slice sprite sheets, compare packs, near-duplicate and seamless checks, refinement tools and line-art
+  conversion (AP-1 to AP-10, Rulings CQ, CR; `cartalith-assets/src/`), icon families and texture sets, applied to the
+  map. The whole library persists per device (Ruling FR), and a save carries the art its world uses (Ruling GW).
+- History: `archive/STATUS_2026-11-29.md` (Phase 4 group; "The whole asset library persists per device").
+
+### Saves, files and export
+
+- **Project files** (`.zip`, `cartalith-io/src/project.rs`, `PROJECT_FORMAT_VERSION` 3, `SAVEFILE_COMPAT.md`): a tree
+  (§7h) holding the world, civilisation, art, frozen towns, vault links and documents (`DOCUMENT_SLOTS`), rasters in
+  Zstandard with a byte-plane shuffle, backwards compatible (Rulings AJ, GX); flat HTML-era saves open with their
+  settlements, labels and icons (`legacy_import.rs`). Save, save as, revert, recent worlds, autosave and share; world
+  cards with a red trash can and a confirmation.
+- **Export** (File ▸ Export): player and DM maps, a map image as PNG, BigTIFF or JPEG from 2 048 to 32 768 px
+  (`export_options.rs` `FORMAT_NAMES`, `export_raster.rs` `BAKE_WIDTHS`; the 16K/32K banded path equals the monolithic
+  one), tile sets (XYZ, TMS, WMTS) and GeoJSON; the export no longer stalls when the window is not presented; GeoJSON
+  import creates an unknown faction (Ruling V); the Data manager is one window for import, export and validation
+  (`data_manager_window.gd`).
+- **Open:** the export coast line with the live layer off, `EXPORT_URBAN_MIN_BOX_PX`, Android tile measurement.
+- History: `archive/STATUS_2026-11-29.md` (Save file and Export groups; "Ruling GX and Ruling GW").
+
+### Desktop, tablet and phone shells
+
+- **One app, three shells**, chosen from the window's size in dp and re-chosen live (`DccTheme.classify`; the 900 dp
+  line and the screen deciding the class, Rulings EG, EM; MS-1, `MOBILE_SHELL_MS1_SPEC.md`); open windows are
+  re-presented in place on a class change (`window_represent.gd`). Three domains (WORLD, CIVIL, CARTO) from the left
+  rail on desktop and tablet and the domain tab on the phone; eight menus (File, Edit, Assets, Records, Story,
+  Preferences, Window, Help; `menus.gd`), mirrored by the phone's MENU (`phone_menu.gd`).
+- **Desktop** (PC-1 to PC-11, Ruling DY): one selection, one year and one note focus; the Context panel (Inspect, Note,
+  Ask and arrangeable modules; `context_modules.gd`); non-blocking context windows; the planner in its own window;
+  the tool-options bar holds tool settings only (Ruling DZ); command search with a `.` prefix (`command_index.gd`);
+  rebindable shortcuts; the quick bar (Ruling DH, CQ-0 to CQ-8; `quick_bar`); the cartwheel tool ring (Ruling BC);
+  pop-out windows for a second monitor (Ruling DK, PW-0 to PW-5; off by default); no map rotation (Ruling FT).
+- **Tablet and phone** (`MOBILE_SHELL_PROPOSAL.md` MS-1 to MS-11): the phone's STORY and MENU tabs and domain tab
+  (Rulings DT, DU, DX), the tool strip with per-tool option bars (Ruling EJ), the domain tool palette (Ruling FL), the
+  context card as a sheet, touch panning and one-handed zoom (Rulings EB, EC), a tap that selects and shows action
+  chips (Ruling EO), `-`/`+` slider steppers (Ruling IC item 5), coach tips that keep clear of working UI, the tablet
+  landscape dock at 320 dp, the brush edge sliders; touch scrolling with a shared fling (`TouchScroll`), long-press to
+  drag.
+- **Every form:** theme, units, UI scale 100-200 %, handedness, saved layouts, session mode, undo history with a memory
+  budget, Find on map, a diagnostics overlay, a diagnostic trace (`cartalith-trace`, off by default) and a diagnostic
+  report.
+- **Also built, by name** (each a dated entry in the frozen copy): PC-1 one selection, PC-2 one year, PC-3 the strip at
+  program scope, PC-4 the Context panel with its pin and Inspect, PC-5 the Note tab with one writer, PC-6 the assistant
+  as the Ask tab, PC-7 non-blocking context windows that follow until pinned, PC-8 the planner window with Pop out,
+  PC-9 the PC menus, keys, Escape and search, PC-10 the ten modules as tabs, PC-11 the tool-options bar; MS-5's control
+  row and gestures, tool strip, lead verbs and arming to peek; MS-6 the STORY sheet as four segments; MS-8 New World
+  auto-populate; MS-9 search runs every command; the central touch-scroll fix and the scroll fix for MENU, sheets and
+  windows; edit any map element from its context, with undo of label, icon and name edits; world cards with a red trash
+  can; first-run coach tips; the phone landscape grip, peek detent and docked sheet after rotation; the phone MAP
+  sheet's 3D HEIGHT slider and chunk-grid switch; large switches inside phone windows; the top bar memory readout for
+  the whole process; marker-card click-through; dialogs a pop-out spawns open on the asking window's monitor (Ruling EA
+  item 11); PW-5 Android and tablet gating; CIVIL ▸ Open factions… opens on the current faction; cultures selectable
+  and linkable.
+- **Open:** Ruling HO's tablet worlds grid, the phone undo chip overlap, touch scroll on a few controls, GUI replacement
+  stages 3 and 5 to 7, BUILD_ANSWERS §3/§4, `DCC_SHELL_SPEC.md` §11, F5 ring slots (`OUTSTANDING_WORK.md`).
+- History: `archive/STATUS_2026-11-29.md` (DCC shell, GUI replacement and Map context groups; MS-1 to MS-11 and PC
+  entries; shell batches A and B).
+
+### Android and devices
+
+- The APK (Gradle route with the Stylo 2 plugin, `ANDROID_BUILD_SCOPE.md` §1, §3.14) runs on the OnePlus 6T (Android 15)
+  and the OnePlus Pad 3 (Android 16); 2048 x 1311 is the Android resolution ceiling (Ruling AH); phones and tablets run
+  the CPU path (Ruling HP); file picking goes through SAF (Ruling A); the INTERNET and VIBRATE permissions are in the
+  preset; Help ▸ About shows the build version (`tools/bump_version.py`).
+- **Device passes owed** are listed in `OUTSTANDING_WORK.md` "Device passes (owner-run)".
+- History: `archive/STATUS_2026-11-29.md` (Android build and device group; the 6T and Pad 3 entries).
+
+### Performance, GPU and memory
+
+- CPU by default on every device; a stored GPU choice still wins and a save carries `use_gpu` (Ruling HP,
+  `EngineBridge.default_gpu_on()`); the GPU, when chosen, is used only where it pays (Ruling EZ item 3) and every GPU
+  result is vetted; device reuse with explicit device-loss handling (Ruling Y). Serial stages parallelised bit-identically;
+  release builds use LTO; generation may freeze the main thread, zoom and sharpen must be fast (Ruling BP). The previous
+  world is freed before the next (`release_world`).
+- Measured figures live in `PERFORMANCE_BENCHMARKS.md` (16k on the PC, Pad 3 and 6T timing); the open rows (the serial
+  floor, 32k, SP-G0, `build_water_bodies` on GPU, the zoom residual) are in `OUTSTANDING_WORK.md`.
+- History: `archive/STATUS_2026-11-29.md` (GPU, CPU multithreading and memory groups).
+
+### Tooling, tests and discipline
+
+- `cartalith-trace` (structured logging, off unless `CARTALITH_TRACE` is set; Ruling GP), the Fennara launcher
+  `tools/fennara_drive.py`, the `cartalith-playtest` skill and windowed `_*_probe.gd` / `tools/*_drive.gd` drives with
+  literal mutants. Ruling BK's annotation pass over existing code is open; its known defects are listed in
+  `OUTSTANDING_WORK.md` (see "Rust annotation pass").
+- History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
+
+## Landings cited by title
+
+`OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
+what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
+`archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Documentation restructure, Ruling IG (2026-11-29)
+
+Applied `archive/DOCS_RESTRUCTURE_PLAN_2026-11-29.md` with the owner's answers: 221 files moved into `archive/` with
+`git mv` (77 root documents, the source project's `docs/` tree, the retired port CHANGELOG, `cartalith-native/drafts/`,
+superseded design rounds), each listed in `archive/README.md`; `archive/PORT_ONLY_FEATURES.md` merged into `FEATURES.md` and the
+ChatGPT review's findings into `WORLD_SCALE_TERRAIN_PLAN.md` §13; GUI_GAP_REGISTER's device-build note copied into
+`ANDROID_BUILD_SCOPE.md` §3.15; this file, `LARGE_ITEM_RULINGS.md`, `DECISIONS.md`, `MISTAKES.md` and `CLAUDE.md`
+rewritten lean after freezing each verbatim as `archive/<NAME>_2026-11-29.md`. Checked: 0 dangling Markdown links in
+the active tree; every ruling letter has a heading; every preflight row is present. Step 6 (the KEEP-LEAN scope cuts)
+is open in `OUTSTANDING_WORK.md`.
+
+### River follow-ups (2026-11-29)
+
+The harbour-front sea reach starts on the map's drawn river curve, and a town on a merged `parallel_of` run binds to
+the nearest drawn run within `PARENT_BIND_CELLS` / `PARENT_BIND_M` (`urban_adapter` `um_water_ctx_box_smooth`,
+`drawn_stretch`; `URBAN_RULES_VERSION` 11, with `urban_river_smooth` on). RR-T2 has no world with stream towns to run
+on; the probe's staircase and smoothness bars fail on origin/main as before. Evidence
+`docs/evidence/river-followups-2026-11-29/`.
+
+### Ruling IF (2026-11-29)
+
+Settlement names drawn by their pins are edited with the Label tool like every generated label, through the label
+store (`WorldGen.settlement_name_rows`); the right-click card picks a hand-placed name by its drawn text
+(`MapOverlay.hand_label_indices_at`); a world saved with no labels reopens with a label bridge. Drive
+`godot-project/tools/settlement_names_drive.gd`. Leftovers (title not movable by the Label tool, a renamed settlement's
+name until the next labelling pass) are in `OUTSTANDING_WORK.md`.
+
+### Ruling IH (2026-11-29)
+
+Land heights toward Earth's hypsometric curve behind the hidden `hypsometry_earth` (H1 monotone remap, plateaus in
+orogen belts protected, one rule at every width, new worlds only; `HEIGHT_DISTRIBUTION_SCOPE.md` HD-0, HD-1, HD-2,
+HD-4). The two civilisation tests that pass only with it forced off, and Ruling II's follow-ups, are open.
+
+### Ruling IE (2026-11-29)
+
+Earth-summit peaks with volcanic and high-ceiling cones capped, behind the hidden `peak_earth`, with the climate base
+re-balanced so high ground stays cold and lowlands keep their warmth.
+
+### Timeline and vault rows 2026-11-29
+
+A junction hamlet appears on the timeline only from its founding year (`adopt_junction_hamlets`); the vault-timeline
+prompt says "N duplicates" (`EventsDoc::count_duplicates`, `ChronosBridge::timeline_duplicates`); the vault toolbar clip
+did not reproduce. L2 as a Context-panel tab and the L3 document in Write are left (`OUTSTANDING_WORK.md`).
+
+### Civilisation rows 2026-11-29
+
+Minor city-states no longer read "pop 0"; R8 (sea routes) closed; an open Way draft survives a same-world change
+(`EngineBridge.world_epoch`, `_redraft_after_world_change`); the different-world check is open.
+
+### Shore-wall staircase (2026-11-29)
+
+A wall along a lake, sea or river follows the drawn shore instead of the town's water raster's cell edges (Ruling IB's
+own row; rules version 10).
+
+### Ruling IC rows (2026-11-29)
+
+`ramp_strength` ships at 0.3, 3D-3's CDLOD position morph is removed, and phone sliders have `-`/`+` steppers
+(`DccWidgets.slider()` rows only; other sliders open).
+
+### Generated labels (2026-11-28)
+
+Generated labels can be selected, moved, renamed, resized, hidden and kept on every form; the hit-test reads the box
+the renderer draws (`MapOverlay.generated_label_key_at`, `_label_local_box`). Drive
+`godot-project/tools/generated_labels_drive.gd`; `MISTAKES.md` #28.
+
+### Vault rows (2026-11-28)
+
+A refused connect is shown in the vault window; the SAF write is atomic through a `.<name>.cartalith-tmp` sibling and
+refuses a read-only grant; the vault notices an outside change on focus; Check frozen towns names where a changed
+town's stored forms first differ (`town_freeze::diff::summary`). Device checks are owed.
+
+### Ruling HX and Ruling HY (2026-11-28)
+
+CIVIL ▸ Factions has a city-states section (Ruling HX); New World resets numeric rules to the app defaults too
+(Ruling HY).
+
+### Parallel streets PS-7 (2026-11-28)
+
+The two lost crossings fixed; `urban_parallel_streets` on for new worlds with no visible switch (Ruling IB;
+`params::NOT_OFFERED`, `param_catalogue::EXCLUDED`).
+
+### Roads meet their towns (2026-11-24)
+
+Land roads end at the town's drawn entry on the bank, behind `civ.bank_sites`; every generated way is drawn at cell
+centres like markers, towns and rivers (`MapOverlay._attach_route_ends`). What it left (markers versus the laid-out
+market, the bank-offset zoom cost, ends left at their own bank, clean-world findings) is in `OUTSTANDING_WORK.md`.
+
+### Sea lanes end on their port's marker (2026-11-24)
+
+Sea lanes end on their port's marker at every zoom (drive `godot-project/tools/sea_lane_ends_drive.gd`).
+
+### Pin size law (2026-11-24)
+
+Landmark, POI, sample and icon pins size by the same law as settlement pins (`_icon_radius`, no floor; probe
+`godot-project/_lmsize_probe.gd`). Not device-checked; the icon resize handle's own formula is open.
+
+### Label collision culling, the live half (2026-11-24)
+
+Generated labels are culled for collision live at every zoom on tablet, desktop and phone
+(`map_overlay.gd::_ensure_live_label_cull`; drive `godot-project/tools/labels_cull_drive.gd`).
+
+### Ruling HZ (2026-11-24)
+
+Ruling HS's setback guard seeks its town's crossings first (`GenOpts::reseek_crossings`, `setback::reseek_crossing`,
+`setback::gate_bridges`); rules version 7.
+
+### Ruling HU (2026-11-23)
+
+The 400 m test counts the whole bridge, the markers' table is built off the main thread (`set_markers_async`), the ferry
+losses traced, HN's U19 removed; behind `civ.bank_sites`, rules version 5. Its leftovers are `OUTSTANDING_WORK.md` 2a.
+
+### Ruling HS (2026-11-23)
+
+The coastal and floodplain setback, behind `urban_coastal_setback` and `urban_floodplain_setback`
+(`COASTAL_SETBACK_RESEARCH.md` §8); rules version 6. CS-3's landing is not built.
+
+### Ruling HQ, Ruling HN and Ruling HM (2026-11-23)
+
+A town follows the drawn river edge and the marker follows the market's bank (HM); more far bank, ferries past 400 m,
+walls along the shore, the markers' table on the worker (HN, HQ); all behind `civ.bank_sites`.
+
+### Ruling HR (2026-11-23)
+
+Provinces follow the nations' border logic, behind `civ.border_friction` (at 0, `civ_generate_provinces`' nearest-seat
+split exactly).
+
+### Ruling HV (2026-11-23)
+
+The coast has its own line, and every border and coast line reads its preset ink (render only).
+
+### Labels on touch (2026-11-23)
+
+Existing labels can be selected, dragged and edited with real touch on the phone and the tablet (drive
+`godot-project/tools/labels_touch_drive.gd`); the Icon and POI tools' touch drags are open.
+
+### Connecting a vault on Android (2026-11-23)
+
+Connecting a vault failed Android-wide after the picker returned and the grant persisted; fixed off-device
+(`vault_saf_android.gd::_query`, `grant_is_held`). The four device checks in
+`docs/evidence/vault-pad-2026-11-23/README.md` are owed on the Pad and the 6T.
+
+### CPU by default on every device (2026-11-23)
+
+`EngineBridge.default_gpu_on()` returns false everywhere (Ruling HP); a stored Preferences choice still wins, and a
+save carries `use_gpu`, so an old save reopens as made.
+
+### Form determinism (2026-11-23)
+
+Through the real New World dialog on desktop, tablet and phone, the request, the auto-populate plan and every
+parameter but `use_gpu` were equal; with CPU the default everywhere, `tools/form_determinism.py` asserts the same world
+on every form.
+
+### Town layouts in the save: TL-0 to TL-8 (2026-11-22)
+
+Town layouts kept in the save without graphics: recipe with `URBAN_RULES_VERSION` and a fixture-hash guard,
+fingerprint, delta-coded frozen geometry, pin anchors with re-attach (`entities/town_layouts.json`; Rulings GZ, HA;
+`TOWN_LAYOUT_SAVE_SCOPE.md`). TL-5's device leg found one arm64 town drawn differently; open.
+
+### Windows installer (2026-11-22)
+
+A per-user Inno Setup installer with a Start-menu shortcut and an uninstaller, upgrading in place
+(`cartalith-native/installer/cartalith.iss`, `tools/build_installer.sh`; recipe in `TOOLCHAIN.md`; Rulings HH, HI:
+self-signed now).
+
+### Ruling GX and Ruling GW (2026-11-22)
+
+Save format 3: Zstandard rasters, backwards compatible, and the save carries the art its world uses
+(`SAVEFILE_COMPAT.md` §3.3, §8.5, §16.5, §18.7).
+
+### Rust annotation pass
+
+Ruling BK's pass over `cartalith-godot`, `cartalith-civ`, `cartalith-io` and `cartalith-engine` (2026-10-11 onward):
+every function, type and module documented, tests open with `Protects:`, constants name their sources. Its known
+defects (`GF11_*` constants with no agreement test, `lod_d4`'s constant asserted against itself, three `#[ignore]`d
+`landmark_dict_tests`, `export_session`'s module-wide `allow(dead_code)`) are in `OUTSTANDING_WORK.md`; annotating
+the rest of the code is its own row.
+
+## Milestone index (from the frozen ledger)
+
+Every milestone id the old ledger tracked, by the status it last recorded there, so an id stays findable. **These are
+the frozen ledger's words, not re-checked for this rewrite**: where an area block above or `OUTSTANDING_WORK.md`
+disagrees, they win; re-open the symbol before relying on one. Milestones defined after the ledger stopped growing
+(3D, MS, PC, VE, CQ, AC, LLM, CL, PS, TL, CP, AP, RR, RZ, VA, GF and others) are named in the area blocks. The full
+ledger, with each row's evidence, is `archive/STATUS_2026-11-29.md` "Milestone ledger".
+
+- **Phase 1 — Terrain MVP · `archive/MVP_SCOPE.md`.** done: MVP-1, MVP-2, MVP-5, MVP-6, MVP-7, MVP-S6; done*: MVP-3, MVP-4; 4 of 5 shipped: MVP-OOS.
+- **Phase 2 — Civilisation layer · `archive/PHASE2_SCOPE.md`.** done: P2-01, P2-02, P2-03, P2-04, P2-05, P2-06, P2-07, P2-08, P2-09, P2-10, P2-11, P2-12, P2-13, P2-14, P2-15, P2-16, P2-17, P2-18, P2-19, P2-20, P2-21; unverified: P2-09i.
+- **Journey Planner · `archive/JOURNEY_PLANNER_SCOPE.md`.** done: JP-1, JP-2, JP-3, JP-4, JP-5, JP-6, JP-INT-1, JP-INT-2, JP-INT-3, JP-INT-4, JP-INT-5, JP-REROUTE, JP-06/08, JP-CONF, JP-QC1, JP-QC2, JP-QC3, JP-QC4, JP-CLAIM; declined: JP-PARTY.
+- **Travel Library · `TRAVEL_LIBRARY_SPEC.md`.** done: TLS-1, TLS-2, TLS-3, TLS-4, TLS-5.
+- **Economy and trade · `archive/ECONOMY_SCOPE.md`.** done: EC-1, EC-2, EC-3, EC-4, EC-5, EC-6, EC-7, EC-9, EC-10; partial: EC-8.
+- **Military manpower · `MILITARY_MANPOWER_SCOPE.md`.** done: MM-1, MM-2, MM-3, MM-4, MM-F2, MM-F3; declined: MM-5; done 2026-09-26: MM-6, MM-8; done in ruling aw's form: MM-7.
+- **Governments (G1) · `archive/GOVERNMENTS_SCOPE.md`.** done 2026-10-25: G1-0, G1-1, G1-2, G1-3, G1-4, G1-5; not proposed: G1-6.
+- **Story planning · `archive/STORY_PLANNING_SCOPE.md`.** done: SP-1, SP-2, SP-4, SP-5; partial: SP-3.
+- **Markdown Vault · `archive/MARKDOWN_VAULT_SCOPE.md`.** done: MV-0, MV-1, MV-2, MV-3, MV-5, MV-6; partial: MV-4.
+- **Retrieval knowledge base · `RAG_KNOWLEDGE_BASE_RESEARCH.md`.** done: RK-0, RK-1, RK-2, RK-3, RK-4, RK-5, RK-6, RK-7, RK-int; machinery built: RK-8; harness built: RK-9; library bars built: RK-10; rules and hooks built: RK-11.
+- **Landmark generation · `LANDMARK_GENERATION_SCOPE.md`.** done: LM-1, LM-2, LM-3, LM-4, LM-6, LM-7, LM-8, LM-9; partial: LM-5.
+- **Religion diffusion · `archive/RELIGION_DIFFUSION_SCOPE.md`.** done: RD-0, RD-1; not started: RD-2, RD-3, RD-4, RD-5, RD-6, RD-7.
+- **Timeline · `archive/TIMELINE_SCOPE.md`.** done: TL-1, TL-2, TL-3, TL-4, TL-5, TL-6.
+- **Phase 3 — 2D terrain appearance · `archive/TERRAIN_APPEARANCE_SCOPE.md`.** done: TA-1, TA-2, TA-3, TA-4, TA-4F, TA-5, TA-6, TA-20s.
+- **Sculpt live · `archive/SCULPT_LIVE_SCOPE.md`.** done: SL-0; not started: SL-1, SL-2, SL-4; declined: SL-3.
+- **Phase 4 — Asset Library · `archive/ASSET_LIBRARY_SCOPE.md`.** done: AL-1, AL-2, AL-3, AL-4, AL-5, AL-6, AL-7, AL-8, AL-9, AL-10.
+- **Phase 5 — Urban morphology · `URBAN_MORPHOLOGY_SCOPE.md`.** done: UM-1, UM-2, UM-3, UM-4, UM-5, UM-6, UM-7, UM-8A, UM-8, UM-9, UM-10, UM-11, UM-12, UM-13, UM-14, UM-15, UM-16, UM-17A, UM-17, UM-17A-G.
+- **Tool system · `archive/UNIFIED_TOOL_PLAN.md`.** done: UTP-A, UTP-B, UTP-C, UTP-D, UTP-E, UTP-E2, UTP-F.
+- **GPU compute pilot · `archive/GPU_COMPUTE_PILOT_SCOPE.md`.** done: PILOT-1, PILOT-2, PILOT-3, PILOT-4, PILOT-5, PILOT-6.
+- **GPU layer integration · `GPU_LAYER_INTEGRATION_SCOPE.md`.** done: GLI-1, GLI-2, GLI-3, GLI-4, GLI-5, GLI-6b, GLI-7, GLI-8, GLI-9, GLI-P2, GLI-D1, GLI-D2, GLI-E, GLI-M, GLI-POOL; declined: GLI-6a.
+- **CPU multithreading · `archive/CPU_MULTITHREADING_SCOPE.md`.** done: CPU-1, CPU-2, CPU-3, CPU-4, CPU-5; built elsewhere: CPU-6; declined: CPU-7.
+- **Memory optimisation · `MEMORY_OPTIMIZATION_SCOPE.md`.** done: MEM-1, MEM-2, MEM-4, MEM-6, MEM-7, MEM-8, MEM-9, MEM-10, MEM-11, MEM-13, MEM-14, MEM-15, MEM-16; done*: MEM-3; declined: MEM-5; not started: MEM-12.
+- **LOD and tiling · `archive/LOD_TILING_BASE_SCOPE.md` + `archive/LOD_TILING_INTEGRATION_SCOPE.md`.** done: LODB-1, LODB-2, LODI-M1, LODI-M3; done*: LODI-M0; declined: LODI-M2.
+- **LOD detail · `LOD_DETAIL_SCOPE.md`.** done: LOD-D0, LOD-D1; partial: LOD-D2, LOD-D3, LOD-D4, LOD-D5; done*: LOD-D6; blocked: LOD-D7.
+- **Save file and project archive · `SAVEFILE_COMPAT.md`.** done: SF-1, SF-2, SF-3, SF-5, SF-6, SF-7; declined: SF-4, SF-6.
+- **Android build and device · `ANDROID_BUILD_SCOPE.md`.** done*: AND-1, AND-2; done: AND-3, AND-4a, AND-4b, AND-4c, AND-4d, AND-4e, AND-5, AND-7, AND-9, AND-10, AND-13; unverified: AND-6, AND-8; declined: AND-11, AND-12.
+- **DCC shell · `DCC_SHELL_SCOPE.md`.** done: DCC-1, DCC-2, DCC-3, DCC-T3, DCC-P412; unverified: DCC-T2.
+- **GUI feature parity · `archive/GUI_FEATURE_PARITY_SCOPE.md`.** done: GFP-1, GFP-3, GFP-4, GFP-5, GFP-6, GFP-7, GFP-8; partial: GFP-2.
+- **GUI replacement, 2026-08-31 · `design/dcc-environment-2026-08-31/spec/00-REPLACEMENT-PLAN.md`.** done: RP-0, RP-S1, RP-S2, RP-S4; superseded in part: RP-S3, RP-S5; superseded: RP-S6; not run as a pass: RP-S7.
+- **Map context · `MAP_CONTEXT_SCOPE.md`.** done: CM-1; done 2026-09-26: CM-2, CM-3, CM-5; verified 2026-09-26: CM-4; done 2026-09-27: CM-6; built 2026-09-28: CM-7.
+- **Superseded desktop shell · `archive/GUI_SHELL_SCOPE.md`.** declined: GSS-1, GSS-2, GSS-3, GSS-4.
+- **Export · `EXPORT_SCOPE.md`.** done: EXP-E1, EXP-E2, EXP-E3; built: EXP-E4; partial: EXP-E5.
+- **Gap register · `archive/GUI_GAP_REGISTER.md`.** done: GGR-10, GGR-49, GGR-58, GGR-CA19, GGR-EXIT, GGR-BULK; partial: GGR-53, GGR-50, GGR-51; blocked: GGR-DS03; partly built: GGR-DS13; stale: GGR-RELIG; unverified: GGR-05.
+- **Options kept open · `ROADMAP.md`.** not started: OPT-STORE, OPT-WASM.
+
+## Known gaps in the record
+
+- **The reference has drifted.** `reference/Cartalith v2.71 DCC test.html` has no function index and no drift file
+  yet, so scope line ranges still resolve against v2.10 (held: no HTML work).
+- **Archived scope documents still carry their milestone prose**; they define history only. A row that needs one of
+  them is in `OUTSTANDING_WORK.md` and names its own symbol.
+- The old file's list of documents that contradicted themselves is in `archive/STATUS_2026-11-29.md` "Known defects in
+  the project record"; the documents it named are archived.
+
+## Maintaining this file
+
+- **Update it in the same change that changes its answer** (CLAUDE.md, rule 3). Edit the area block so it describes the
+  app as it now is, and name the symbol to check it at.
+- **When a landing is cited by name elsewhere**, give it a heading under "Landings cited by title" (newest first), a few
+  lines of what it built and its evidence folder. Measurements, mutants, probe counts and frame lists go in the commit
+  message and `cartalith-native/docs/evidence/`, not here: this file must not become a changelog again.
+- **Re-verify, never copy.** A status written here is one you saw at its symbol in that edit; a moving figure (a test
+  total, a build version) appears once, in Orientation, with its date.
+- **Prefer a symbol to a line number.** Line numbers drift within a day.
+- **Delete, do not strike.** When something stops being true, change the sentence; history is `git log -p` and the
+  frozen copy.

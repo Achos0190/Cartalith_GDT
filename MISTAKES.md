@@ -16,6 +16,7 @@ Compacted 2026-10-04 and again 2026-11-29 (Ruling IG): the preflight table is wh
 its cause, its check and its `×N`; session narratives are in `archive/MISTAKES_2026-11-29.md` and in `git log -p`.
 
 ---
+
 ## Preflight — find your trigger, apply the rule
 
 Scan the left column for what you are **about to do**. If a row matches, apply

@@ -281,7 +281,7 @@ then rows blocked on a design that does not exist, then rows blocked on the
 owner (ask, with `AskUserQuestion`).
 
 **The APK** is rebuilt and dropped on the D: drive when the owner asks (recipe
-in `archive/GUI_GAP_REGISTER.md`; expect `--export-release` to fail at signing, and
+in `ANDROID_BUILD_SCOPE.md` §3.14, drop folder §3.15; expect `--export-release` to fail at signing, and
 verify the `.so` inside the APK is the one just built). Never install a stale
 APK on the emulator — rebuild first.
 
@@ -321,7 +321,7 @@ project record).
 Supersedes the 2026-10-19 "in flight" section above where they differ. No hash or count here; derive them.
 
 **Derive the state:** `git fetch; git log --oneline -30 origin/main`; `git worktree list`; `git status`; read the
-"Where we left off" block at the top of `cartalith-native/docs/STATUS.md` (verified vs WIP), then
+Orientation and "Landings cited by title" sections of `cartalith-native/docs/STATUS.md`, then
 `OUTSTANDING_WORK.md` "Open after 2026-10-26". The top priority there is the Assistant consent UX.
 
 **Godot:** the editor is 4.7.2 with 4.7.2 export templates. The WinGet `godot4.cmd` shim still points to 4.7.1, so call
@@ -346,7 +346,7 @@ never a scene path in the export preset's command line (it loops the splash), `a
 `D:\Users\Vincent\Documents\Vincent\Persoonlijk\Writing\Tools & writing hacks\Mapping Tools\Cartalith.apk`, the
 previous one kept as `Cartalith.previous.apk`. On the LineageOS phone check "Allow network access" for the app.
 
-**Rules to put in every brief (see `archive/MISTAKES_CANDIDATES_2026-10-26.md`):** never `git checkout` a file with
+**Rules to put in every brief (see `MISTAKES.md`, "Merged candidates"):** never `git checkout` a file with
 uncommitted work; a mocked network test must use the product's real default URL; a fixture must be able to fail;
 "new" actions reset every identity field including the project path.
 

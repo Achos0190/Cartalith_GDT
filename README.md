@@ -83,7 +83,8 @@ what its milestones *are*, what the reference actually turned out to do, and
 the design reasoning behind both. **They no longer carry status** — as of
 2026-08-31 every status column and done/not-started marker moved to
 `STATUS.md`, and a scope document that still claims one is a leftover to fix,
-not to believe:
+not to believe. **A name prefixed `archive/` below is history** (Ruling IG, 2026-11-29): read it for why
+something was built, never for what is current.
 
 `archive/MVP_SCOPE.md` · `archive/PHASE2_SCOPE.md` · `archive/JOURNEY_PLANNER_SCOPE.md` ·
 `archive/ECONOMY_SCOPE.md` · `MILITARY_MANPOWER_SCOPE.md` (standing/field/emergency
@@ -157,7 +158,8 @@ choose from; not a scope, no status column).
 |---|---|
 | `cartalith-native/` | the Cargo workspace and the Godot project |
 | `reference/` | two frozen snapshots: `Cartalith Gen1 v2.10.html` + `FUNCTION_INDEX.md` — since 2026-08-23 a full checklist: every user-facing control (with backing functions) and a one-line purpose for all 1094 functions — and, since 2026-09-02 (`45b368d`), `Cartalith Gen1 v2.11.html` + `FUNCTION_INDEX_v2.11.md`, a byte copy of the v2.11 still at this repository's root. Scope-document line ranges resolve against v2.10; `REFERENCE_DRIFT_v2.10_to_v2.11.md` maps between them. Since 2026-11-01 also `Cartalith v2.71 DCC test.html`, the DCC line's v2.71, copied byte for byte from `Cartalith_RC` (`ed6b3d9`); its function index and drift file are open work (`OUTSTANDING_WORK.md` §2.8) |
-| `docs/` | **the source project's own documentation**, kept as provenance — see `archive/source-project-docs/README.md`; two filenames collide with the port's |
+| `archive/` | documents that no longer describe the current app (Ruling IG, 2026-11-29), moved with `git mv`: dated audits, closed scopes and research, the source project's old `docs/` tree (`archive/source-project-docs/`), the retired port CHANGELOG, the drafts and superseded design rounds, and the frozen full texts of the core files. Nothing in it is read by default; `archive/README.md` maps every move |
+| `research/` | `lod extra info.md`, the one source-project note kept as current (it targets this port's renderer) |
 | `design/` | owner-supplied UI mockups and handoff specs, imported verbatim |
 | `skills/` | the vendored Claude Code skills this project uses |
 

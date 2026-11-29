@@ -46,7 +46,7 @@ GUI, then engine, then the LLM interface).
 - `map_overlay.gd`'s `_town_half_km` comment still says "planned box"; `forget_urban_layout(index)` does not re-read the boxes.
 - Landmark M8: six kinds still `buildable: false` (saddle, river crossing, temple, pilgrimage site, tomb, monument; the four cultural ones need designs). `cartalith-civ/src/landmark.rs` `kinds()`.
 - Landmark M9 remainder (verify). `LANDMARK_GENERATION_SCOPE.md`.
-- `archive/ALIGNMENT_AUDIT.md` D29/H gaps: economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
+- Alignment-audit gaps (D29/H, history in `archive/ALIGNMENT_AUDIT.md`): economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
 
 ### Rivers, water and terrain generation
 - River combs after Ruling EV: the stale-status fix (snapshot `WorldGen::stages` in `restore_new_world_rules`, restore in `revert_new_world_rules`) and the comb follow-ups. `DELTA_GEOMETRY_RESEARCH.md` §14.6; `comb_host`.
@@ -135,11 +135,10 @@ GUI, then engine, then the LLM interface).
 - Search field lag of 10-40 s on the 6T (not reproduced on desktop): time a keystroke on the device.
 
 ### Discipline, tests and documents
-- **Ruling IG:** apply `archive/DOCS_RESTRUCTURE_PLAN_2026-11-29.md` (audit done, `95a54eb0`; owner answers recorded): move 115 files to `archive/`, lean rewrites of STATUS, the rulings, DECISIONS, MISTAKES and CLAUDE.md. Between batches, when no lane edits STATUS or OUTSTANDING.
+- **Ruling IG, what the restructure left** (applied 2026-11-29, STATUS "Documentation restructure, Ruling IG"; plan `archive/DOCS_RESTRUCTURE_PLAN_2026-11-29.md`): step 6, cutting the KEEP-LEAN scope and research documents (largest first: `GEOLOGY_FIRST_SCOPE.md`, `URBAN_MORPHOLOGY_SCOPE.md`, `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md`, `cartalith-native/docs/3D_TERRAIN_RENDER_RESEARCH.md`, `EDITING_TOOLS_SCOPE.md`, `COASTAL_SETBACK_RESEARCH.md`, `PERFORMANCE_BENCHMARKS.md`, `MEMORY_OPTIMIZATION_SCOPE.md`, then the rest of the plan's section 3b), each original frozen in `archive/` first and every section number that OUTSTANDING or code cites kept; README's reading order and SESSION_HANDOFF's stale 2026-10-19/26 tail. The guard's `cartalith-native/docs/CHANGELOG.md` rule in `.claude/hooks/guard_rules.json` names a path that moved (owner's file).
 - Ruling BK: annotate existing code for a human auditor (large; batch log in the archive). `find_gaps.py`.
 - Defects left from the annotation pass (`STATUS.md` "Rust annotation pass"): the `GF11_*` constants duplicate `GF11_RULE`'s numbers with no agreement test; `lod_d4`'s `the_glacier_field_stays_inside_its_budget` asserts a constant against its own arithmetic; the three `landmark_dict_tests` are `#[ignore]`d; `export_session` has a module-wide `allow(dead_code)`.
 - (held: no HTML work, owner 2026-11-29) Reference: v2.71's function index and drift file (the file is in `reference/`; neither exists). `RC_ENGINE_CHANGES.md`.
-- Test hygiene: the staging file `archive/MISTAKES_CANDIDATES_2026-10-26.md` remains.
 
 ### Device passes (owner-run)
 - Ruling IF on the 6T and the Pad: select, drag, resize and hide a settlement's name with the Label tool; the right-click card (hold) on a hand-placed name.
