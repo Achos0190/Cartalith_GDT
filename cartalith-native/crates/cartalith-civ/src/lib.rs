@@ -7426,7 +7426,18 @@ fn road_dijkstra(
     edge_cost: Option<&(dyn Fn(usize, usize, isize, isize) -> f64 + Sync)>,
     want_prev: bool,
 ) -> (Vec<f32>, Vec<i32>) {
-    road_dijkstra_multi(cost, gw, gh, &[sy * gw + sx], world, edge_cost, want_prev)
+    road_dijkstra_multi(cost, gw, gh, &[sy * gw + sx], world, edge_cost, want_prev, None)
+}
+
+/// [`road_dijkstra`] from cell `si` that **stops when `target` is popped**, and
+/// returns only `prev`. ET-D4 commit cost (2026-11-29): the way router reads
+/// nothing but `prev` along the chain from `target` back to `si`, and that chain
+/// is final once `target` is popped, so the rest of the whole-map traversal is
+/// work no reader sees. Callers must pass `stop` only when no cost is negative
+/// (`tools::civ_route_leg` checks); see [`road_dijkstra_multi`]'s `stop_at` for
+/// the proof. `dist` past the stop is incomplete, which is why it is not returned.
+pub(crate) fn road_dijkstra_until(cost: &[f32], gw: usize, gh: usize, si: usize, target: usize, world: bool, stop: bool) -> Vec<i32> {
+    road_dijkstra_multi(cost, gw, gh, &[si], world, None, true, stop.then_some(target)).1
 }
 
 /// `roadDijkstra`'s v1.71 multi-source form (reference v2.11 line 3301,
@@ -7451,6 +7462,7 @@ pub(crate) fn road_dijkstra_multi(
     world: bool,
     edge_cost: Option<&(dyn Fn(usize, usize, isize, isize) -> f64 + Sync)>,
     want_prev: bool,
+    stop_at: Option<usize>,
 ) -> (Vec<f32>, Vec<i32>) {
     // Bit-identical to the reference's own literal `1.4142135623730951`
     // (both parse to the same nearest f64) -- named per clippy's
@@ -7473,6 +7485,22 @@ pub(crate) fn road_dijkstra_multi(
             continue;
         }
         visited[i] = true;
+        // `stop_at` (ET-D4 commit cost, 2026-11-29; `None` for every other
+        // caller, which then runs exactly as before): leave once that cell is
+        // popped. Exact for `prev` along the chain from it back to a source,
+        // provided no cost is negative. Proof: write D for a popped cell's
+        // stored f32 `dist`. Every pushed key k is `D_i + step >= D_i`, and f32
+        // rounding is monotone, so the D of the cells popped (not skipped) never
+        // decreases; a cell's D is the f32 rounding of its smallest key, and
+        // keys are popped smallest first. A later relaxation of an already
+        // popped cell j would need `D_i + step < D_j` with `D_i >= D_j` and
+        // `step >= 0`: impossible. So a popped cell's `prev` never changes
+        // again; `prev[stop]` names a popped cell, and so on back to the
+        // source, which makes the whole chain final at this pop. Nothing after
+        // it can move what the full run would have returned along that chain.
+        if stop_at == Some(i) {
+            break;
+        }
         let d = dist[i] as f64;
         if d.is_infinite() {
             break;
@@ -22454,7 +22482,7 @@ Isle {name},1
                     for ec in [None, Some(&skew as &(dyn Fn(usize, usize, isize, isize) -> f64 + Sync))] {
                         let (d0, p0) = road_dijkstra_at_head(&cost, gw, gh, sx, sy, world, ec, want_prev);
                         let (d1, p1) = road_dijkstra(&cost, gw, gh, sx, sy, world, ec, want_prev);
-                        let (d2, p2) = road_dijkstra_multi(&cost, gw, gh, &[sy * gw + sx], world, ec, want_prev);
+                        let (d2, p2) = road_dijkstra_multi(&cost, gw, gh, &[sy * gw + sx], world, ec, want_prev, None);
                         let bits = |d: &[f32]| d.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
                         assert_eq!(bits(&d0), bits(&d1));
                         assert_eq!(bits(&d0), bits(&d2));
@@ -22480,7 +22508,7 @@ Isle {name},1
         let (gw, gh) = (23, 17);
         let cost = tie_heavy_cost(gw, gh);
         let srcs = [2 * gw + 2, 14 * gw + 20, 8 * gw + 6];
-        let (dist, prev) = road_dijkstra_multi(&cost, gw, gh, &srcs, false, None, true);
+        let (dist, prev) = road_dijkstra_multi(&cost, gw, gh, &srcs, false, None, true, None);
         let singles: Vec<Vec<f32>> =
             srcs.iter().map(|&s| road_dijkstra(&cost, gw, gh, s % gw, s / gw, false, None, false).0).collect();
         let mut owned = [0usize; 3];
@@ -22508,7 +22536,7 @@ Isle {name},1
         assert!(owned.iter().all(|&n| n > 10), "every source owns a region: {owned:?}");
         // A repeated source is seeded once (the `dist[si]!==0` guard) and
         // the result does not change.
-        let (d_dup, p_dup) = road_dijkstra_multi(&cost, gw, gh, &[srcs[0], srcs[1], srcs[0], srcs[2]], false, None, true);
+        let (d_dup, p_dup) = road_dijkstra_multi(&cost, gw, gh, &[srcs[0], srcs[1], srcs[0], srcs[2]], false, None, true, None);
         assert_eq!(d_dup.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), dist.iter().map(|v| v.to_bits()).collect::<Vec<_>>());
         assert_eq!(p_dup, prev);
     }

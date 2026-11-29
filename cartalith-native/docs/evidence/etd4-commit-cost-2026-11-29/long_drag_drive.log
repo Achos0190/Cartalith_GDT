@@ -1,0 +1,18 @@
+commit: 1 new way(s) 813 ms after the release (frames 0); hint 'Way #0 committed by drag, 49 leg(s) crossing terrain this way type avoids -- drawn on the map and listed under Civilizat'
+ok    1. the drag commits exactly one new hand way  -- 0 -> 1
+way: 175 points, km 2278.55333322827, keys ["store", "index", "points", "brks", "km", "way_type", "manual", "hidden"]
+ok    2. it starts and ends at the drag's ends  -- (51.20001, 164.0) vs (51.2, 164.0), (460.8001, 142.8805) vs (460.8, 142.8805)
+ok    3. it is routed (more than 40 points)  -- 175
+RESULT fails=0
+exit desktop 0
+commit: 1 new way(s) 819 ms after the release (frames 0); hint 'Way #0 committed by drag, 49 leg(s) crossing terrain this way type avoids -- drawn on the map and listed under Civilizat'
+ok    1. the drag commits exactly one new hand way  -- 0 -> 1
+way: 175 points, km 2278.55333322827, keys ["store", "index", "points", "brks", "km", "way_type", "manual", "hidden"]
+ok    2. it starts and ends at the drag's ends  -- (51.19999, 164.0) vs (51.2, 164.0), (460.8, 142.8805) vs (460.8, 142.8805)
+ok    3. it is routed (more than 40 points)  -- 175
+RESULT fails=0
+exit tablet 0
+r1_long_drag_34264.png
+r1_long_drag_35183.png
+[exited with code 0]
+mutant ETD4_MUTATE=1 (desktop, no press): FAIL 1. the drag commits exactly one new hand way -- 0 -> 0; RESULT fails=1; exit 1

@@ -215,7 +215,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   resupply (Ruling BS), Tobler slope asymmetry (Ruling CG), the departure date, per-leg override fingerprints, a V-shaped
   detour guard, journeys saved and a travel library (`TRAVEL_LIBRARY_SPEC.md`, TLS-1 to TLS-5). Measure to Journey says
   where its figures came from.
-- **Open:** the guided way-drag commit cost (ET-D4), road crossings on low-flow cells (Ruling FF leftover).
+- **Open:** road crossings on low-flow cells (Ruling FF leftover). The guided way-drag commit cost is fixed: see
+  "ET-D4 commit cost: one grid per commit, windowed legs".
 - History: `archive/STATUS_2026-11-29.md` ("Shared road trunks (Ruling EU item 1)", "The planner joins ways …",
   Journey Planner and Travel Library groups).
 
@@ -515,6 +516,29 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### ET-D4 commit cost: one grid per commit, windowed legs (2026-11-29)
+
+A guided road drag no longer rebuilds the whole-map cost grid and searches the whole map for every leg.
+`civ_join_dijkstra_segs_guided` builds the unguided grid once per commit and routes each leg through
+`tools::civ_route_leg`: a guided leg is searched only in `civ_guide_window` (the union of its guide segments' boxes,
+the corridor and a one-cell pad included, plus the two end cells; outside it the guided grid is impassable, so the
+heap sees the same keys in the same order), with the x-wrap used only by a full-width window; and every search stops
+when the target is popped (`road_dijkstra_until`, `road_dijkstra_multi`'s new `stop_at`, with the proof at the
+check: popped f32 distances never decrease, so a popped cell's `prev` is final; used only when no cost is negative).
+No result moves: the old body is kept as `civ_dijkstra_path_guided_whole_map`, the oracle. `tests/route_leg_window.rs`
+compares 3 816 legs to the bit (fixture worlds at routing scale 1 and 0.5, quantised heights for exact ties, lakes,
+all four edges, the seam, full-width guides on wrapped worlds, Land/Mixed/Water, guided and unguided) plus a whole
+guided join; `way_drag_window_census` (ignored, release) compares 3 362 legs of shell-shaped drags on the three main
+worlds and the owner world wrapped. Mutants killed: window without the corridor, with half of it, full-width window
+without wrap, trace without the window origin, stop at the source, stop when the target is first reached; one
+equivalent survivor (narrow window with wrap) is explained in the test. The planner's way join (`way_join.rs`) still
+searches the whole map. **Measured** (`_rendtime_probe.tscn --drag`, release DLLs, 2048x1312, 200 waypoints; today's
+world keeps no row fully guided on either build, so the probe now times its fewest-relaxed row, 2 relaxed legs): median
+1.08 s (0.52 to 1.33) against 5.18 s (4.89 to 6.98) before, 7 runs each on a machine loaded by other lanes' builds;
+on lighter load per row 0.50 to 0.53 s against 4.10 to 4.27 s, and 0.66 to 0.83 s against 5.21 to 5.80 s for a row with
+161 relaxed legs. Real input: `tools/etd4_long_drag_drive.gd` (desktop and tablet) commits a 241-sample drag across a
+512x328 world in about 0.8 s, ends on the drag's ends; mutant (no press) red. Evidence
+`docs/evidence/etd4-commit-cost-2026-11-29/`.
 
 ### Timeline ladder L2 tab and read-only L3 (2026-11-29)
 
@@ -576,6 +600,7 @@ registered) KILLED by 3 checks; both pill rows bound to mode "a" (a different ca
 replaced by `pass` KILLED (a first form deleting the line was a BUILD_ERROR, recorded). `_ms9_probe` gains a dock arm
 (runnable from search exactly when available; `--only dock`, desktop: 115 checks, 0 failed). `_cmdindex_probe` fails one check ("13 registered toggles", got 11) on
 `origin/main` too. Runs, dumps, frames and the launcher copy: `cartalith-native/docs/evidence/menu-reorg-ia2/`.
+
 ### EF-9 discrete-model bridge removed (2026-11-29)
 
 `ef9_bridge.rs` re-opened at each `#[func]` and the callers searched in Rust, `godot-project` (`.gd` and probes) and

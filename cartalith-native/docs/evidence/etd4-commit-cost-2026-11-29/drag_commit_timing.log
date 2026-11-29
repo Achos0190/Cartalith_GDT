@@ -1,0 +1,58 @@
+ET-D4 commit cost, 2026-11-29. `_rendtime_probe.tscn -- --drag --runs 7`, headless, 2048x1312 seed 483920, release DLLs
+copied into scratch projects: "base" = origin/main 1d00869f, "new" = this change. Each run is its own process; runs
+interleaved new, base, new, base, new, base. Machine shared with other lanes (load lines: cargo/rustc and Godot process
+counts). The probe's timed section needs a row whose every leg stays guided; on today's world no row qualified for
+EITHER build (same relaxed-leg counts per row on both), so the figures are its premise-search rows: one 200-waypoint
+drag commit (`way_stroke_end`) per row, relaxed legs as reported.
+
+== run 1 new (all rows)
+row 328: 834.7  row 406: 819.6  row 485: 774.1  row 564: 793.3  row 642: 802.3  row 721: 650.3  row 800: 511.6  row 879: 518.4  row 957: 804.8 ms
+== run 1 base (all rows)
+row 328: 5207.5 row 406: 5276.3 row 485: 4921.6 row 564: 5070.1 row 642: 4976.7 row 721: 4809.0 row 800: 4266.7 row 879: 4105.6 row 957: 3976.2 ms
+relaxed legs per row (both builds): 161 181 156 158 145 69 2 6 20
+
+== runs 2-3, rows 328 642 800 879 957
+== new
+load before: 3 cargo/rustc, 3 godot
+row 328: end 655.3 ms, committed true, relaxed legs 161
+row 642: end 703.0 ms, committed true, relaxed legs 145
+row 800: end 526.8 ms, committed true, relaxed legs 2
+row 879: end 484.3 ms, committed true, relaxed legs 6
+row 957: end 795.4 ms, committed true, relaxed legs 20
+load after: 3 cargo/rustc, 3 godot
+== base
+load before: 3 cargo/rustc, 3 godot
+row 328: end 5800.4 ms, committed true, relaxed legs 161
+row 642: end 5786.3 ms, committed true, relaxed legs 145
+row 800: end 4102.0 ms, committed true, relaxed legs 2
+row 879: end 4216.6 ms, committed true, relaxed legs 6
+row 957: end 4611.8 ms, committed true, relaxed legs 20
+load after: 3 cargo/rustc, 3 godot
+== new
+load before: 3 cargo/rustc, 3 godot
+row 328: end 761.4 ms, committed true, relaxed legs 161
+row 642: end 704.8 ms, committed true, relaxed legs 145
+row 800: end 502.8 ms, committed true, relaxed legs 2
+row 879: end 502.8 ms, committed true, relaxed legs 6
+row 957: end 782.6 ms, committed true, relaxed legs 20
+load after: 3 cargo/rustc, 5 godot
+== base
+load before: 3 cargo/rustc, 5 godot
+row 328: end 5709.6 ms, committed true, relaxed legs 161
+row 642: end 5682.8 ms, committed true, relaxed legs 145
+row 800: end 4195.0 ms, committed true, relaxed legs 2
+row 879: end 4113.3 ms, committed true, relaxed legs 6
+row 957: end 4502.5 ms, committed true, relaxed legs 20
+load after: 3 cargo/rustc, 3 godot
+
+== the probe's own timed section (7 runs + warm-up, one process per build; probe now times the fewest-relaxed row when no row stays fully guided). Machine heavily loaded by other lanes' builds (12 to 20 cargo/rustc).
+== new
+load before: 12 cargo/rustc, 6 godot
+no row kept every leg guided; timing row 800, the fewest relaxed legs (2)
+way_stroke_end, 200 waypoints, row 800, its fewest-relaxed or every-leg-guided row (ms): median 1081.7 min 521.0 max 1328.5 over 7 runs
+load after: 20 cargo/rustc, 6 godot
+== base
+load before: 20 cargo/rustc, 6 godot
+no row kept every leg guided; timing row 800, the fewest relaxed legs (2)
+way_stroke_end, 200 waypoints, row 800, its fewest-relaxed or every-leg-guided row (ms): median 5182.5 min 4891.3 max 6978.3 over 7 runs
+load after: 4 cargo/rustc, 8 godot

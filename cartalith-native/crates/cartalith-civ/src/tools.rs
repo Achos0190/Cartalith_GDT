@@ -55,7 +55,7 @@ use crate::way_class::{self, WayClass};
 
 use super::{
     NamedSettlement, RoadEdge, SettlementKind, SettlementPlacement, TerrainValid, Way, WayType, build_travel_cost, civ_apply_settlement_gravity, civ_biome_friction, civ_is_coastal,
-    civ_navigable_river_discount, civ_river_crossing_cost, civ_routing_grid, civ_smooth_path, civ_swamp_penalty, js_hypot, js_round, road_dijkstra, road_dijkstra_multi,
+    civ_navigable_river_discount, civ_river_crossing_cost, civ_routing_grid, civ_smooth_path, civ_swamp_penalty, js_hypot, js_round, road_dijkstra, road_dijkstra_multi, road_dijkstra_until,
 };
 
 // ===================== Territory / faction =====================
@@ -873,11 +873,11 @@ pub struct DijkstraPath {
 /// straight-line fallback plus its `reachable` flag. This function calls
 /// `road_dijkstra` at exactly one line.
 ///
-/// Rebuilding the whole cost grid per call is the reference's own
-/// behaviour and is kept: `civ_join_dijkstra_segs` calls this once per
-/// leg, so an n-waypoint way builds n-1 grids. Hoisting the grid out
-/// would be a real optimisation and a real divergence (settlement gravity
-/// and the way discount both mutate it), so it is not done here.
+/// The reference rebuilds the whole cost grid for every leg. Since the ET-D4
+/// commit-cost change (2026-11-29) `civ_join_dijkstra_segs` builds it once per
+/// join instead: the grid (terrain, way discounts, settlement gravity) depends
+/// on `ctx` and `mode` only, so every leg's rebuild was the same array, and the
+/// result is unchanged to the bit (pinned by `tests/route_leg_window.rs`).
 pub fn civ_dijkstra_path(ctx: &RouteContext, sx: f64, sy: f64, ex: f64, ey: f64, mode: RouteMode) -> DijkstraPath {
     civ_dijkstra_path_guided(ctx, sx, sy, ex, ey, mode, None)
 }
@@ -914,27 +914,82 @@ fn dist2_to_segment(p: (f64, f64), a: (f64, f64), b: (f64, f64)) -> f64 {
     (p.0 - qx) * (p.0 - qx) + (p.1 - qy) * (p.1 - qy)
 }
 
+/// The routing cells `(lo_x, hi_x, lo_y, hi_y)`, inclusive and **not** clamped
+/// to the grid, in which [`civ_apply_route_guide`] measures the distance to the
+/// guide segment `a`-`b`: the segment's box widened by the corridor `hw`, scaled
+/// to the routing grid and padded by one cell. Every cell the guide leaves
+/// passable is inside the union of these boxes; [`civ_guide_window`] relies on
+/// that, so the two must never compute the box differently.
+fn guide_segment_box(a: (f64, f64), b: (f64, f64), hw: f64, sc: f64) -> (i64, i64, i64, i64) {
+    let lo_x = ((a.0.min(b.0) - hw) * sc).floor() as i64 - 1;
+    let hi_x = ((a.0.max(b.0) + hw) * sc).ceil() as i64 + 1;
+    let lo_y = ((a.1.min(b.1) - hw) * sc).floor() as i64 - 1;
+    let hi_y = ((a.1.max(b.1) + hw) * sc).ceil() as i64 + 1;
+    (lo_x, hi_x, lo_y, hi_y)
+}
+
+/// A rectangle of the routing grid: `w * h` cells whose top-left is `(x0, y0)`.
+/// ET-D4 commit cost (2026-11-29): a guided leg is searched on this much of the
+/// grid only.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+struct GridWindow {
+    x0: usize,
+    y0: usize,
+    w: usize,
+    h: usize,
+}
+
+/// The window a guided leg is searched in: the union of every guide segment's
+/// [`guide_segment_box`] and the leg's two end cells, clamped to the `rw x rh`
+/// routing grid. Every cell outside it is impassable on the whole-map guided
+/// grid (the guide makes it so), so the window loses no passable cell.
+///
+/// **Only a window as wide as the grid is searched with the world's x-wrap**
+/// ([`civ_route_leg`]): there the wrap step can join two passable cells. A
+/// narrower window, even one touching an edge, is searched without wrap, which
+/// is exact because the cell across the seam is then outside it and so
+/// impassable on the whole-map guided grid.
+fn civ_guide_window(guide: &RouteGuide, sc: f64, rw: usize, rh: usize, cells: (usize, usize, usize, usize)) -> GridWindow {
+    let (mut lx, mut hx) = (cells.0.min(cells.2) as i64, cells.0.max(cells.2) as i64);
+    let (mut ly, mut hy) = (cells.1.min(cells.3) as i64, cells.1.max(cells.3) as i64);
+    for w in guide.pts.windows(2) {
+        let (a, b, c, d) = guide_segment_box(w[0], w[1], guide.half_width, sc);
+        lx = lx.min(a);
+        hx = hx.max(b);
+        ly = ly.min(c);
+        hy = hy.max(d);
+    }
+    let (x0, x1) = (lx.max(0) as usize, (hx.min(rw as i64 - 1)) as usize);
+    let (y0, y1) = (ly.max(0) as usize, (hy.min(rh as i64 - 1)) as usize);
+    GridWindow { x0, y0, w: x1 - x0 + 1, h: y1 - y0 + 1 }
+}
+
 /// Applies a [`RouteGuide`] to a finished routing cost grid: every cell farther
 /// than the corridor becomes impassable and every cell inside is scaled by the
 /// pull term. Only cells in the bounding box of each guide segment, widened by
 /// the corridor, have their distance computed; the rest are outside by
 /// construction. Never makes a cell cheaper, and leaves an already-impassable
 /// (`INFINITY`) cell impassable.
-fn civ_apply_route_guide(cost: &mut [f32], rw: usize, rh: usize, sc: f64, guide: &RouteGuide) {
+///
+/// `cost` is the window `win` of the routing grid (ET-D4 commit cost,
+/// 2026-11-29): `win.w * win.h` cells, row-major, whose top-left is routing cell
+/// `(win.x0, win.y0)`; a cell's distance is still measured at its **global**
+/// drawn position. The whole grid is the window `(0, 0, rw, rh)`, which is the
+/// pre-window function exactly. Must never be handed a window smaller than
+/// [`civ_guide_window`]'s: a corridor cell outside it would be lost.
+fn civ_apply_route_guide(cost: &mut [f32], win: GridWindow, sc: f64, guide: &RouteGuide) {
     let hw = guide.half_width;
     let mut best: std::collections::HashMap<usize, f64> = std::collections::HashMap::new();
     let drawn = |c: usize| js_round((c as f64 + 0.5) / sc);
+    let (x1, y1) = ((win.x0 + win.w) as i64 - 1, (win.y0 + win.h) as i64 - 1);
     for w in guide.pts.windows(2) {
+        let (lo_x, hi_x, lo_y, hi_y) = guide_segment_box(w[0], w[1], hw, sc);
         let (a, b) = (w[0], w[1]);
-        let lo_x = ((a.0.min(b.0) - hw) * sc).floor() as i64 - 1;
-        let hi_x = ((a.0.max(b.0) + hw) * sc).ceil() as i64 + 1;
-        let lo_y = ((a.1.min(b.1) - hw) * sc).floor() as i64 - 1;
-        let hi_y = ((a.1.max(b.1) + hw) * sc).ceil() as i64 + 1;
-        for ry in lo_y.max(0)..=hi_y.min(rh as i64 - 1) {
-            for rx in lo_x.max(0)..=hi_x.min(rw as i64 - 1) {
+        for ry in lo_y.max(win.y0 as i64)..=hi_y.min(y1) {
+            for rx in lo_x.max(win.x0 as i64)..=hi_x.min(x1) {
                 let p = (drawn(rx as usize), drawn(ry as usize));
                 let d2 = dist2_to_segment(p, a, b);
-                let e = best.entry(ry as usize * rw + rx as usize).or_insert(f64::INFINITY);
+                let e = best.entry((ry as usize - win.y0) * win.w + (rx as usize - win.x0)).or_insert(f64::INFINITY);
                 if d2 < *e {
                     *e = d2;
                 }
@@ -957,7 +1012,33 @@ fn civ_apply_route_guide(cost: &mut [f32], rw: usize, rh: usize, sc: f64, guide:
 /// [`civ_dijkstra_path`] with an optional [`RouteGuide`]. With `guide == None`
 /// this is `civ_dijkstra_path` exactly: the guide step is skipped by control
 /// flow, so every golden that calls the unguided function is untouched.
+///
+/// Since the ET-D4 commit-cost change (2026-11-29) it routes through
+/// [`civ_route_leg`] (a search that stops at the target, and a guided leg
+/// searched in its corridor's window only); its result is the whole-map search's
+/// to the bit, which [`civ_dijkstra_path_guided_whole_map`] keeps as the oracle.
 pub fn civ_dijkstra_path_guided(
+    ctx: &RouteContext,
+    sx: f64,
+    sy: f64,
+    ex: f64,
+    ey: f64,
+    mode: RouteMode,
+    guide: Option<&RouteGuide>,
+) -> DijkstraPath {
+    let base = civ_route_cost_grid(ctx, mode, None);
+    civ_route_leg(ctx, &base, (sx, sy, ex, ey), mode, guide)
+}
+
+/// The pre-2026-11-29 [`civ_dijkstra_path_guided`], kept unchanged as the
+/// **oracle** for the windowed, early-stopping search: the whole-map cost grid
+/// (guide applied to every cell), a whole-map `road_dijkstra` run to exhaustion,
+/// and the trace. Not for the app (it costs about 24 ms a leg at 2048 x 1312);
+/// the census tests (`tests/route_leg_window.rs` and `cartalith-godot`'s
+/// `way_drag_window_census`) compare every leg against it. Must never be changed
+/// to share [`civ_route_leg`]'s shortcuts, or it stops being an oracle.
+#[doc(hidden)]
+pub fn civ_dijkstra_path_guided_whole_map(
     ctx: &RouteContext,
     sx: f64,
     sy: f64,
@@ -968,12 +1049,54 @@ pub fn civ_dijkstra_path_guided(
 ) -> DijkstraPath {
     // WJ-1 (Ruling EU item 2, 2026-11-13): split into the cost grid, the
     // kernel call and the trace, unchanged in order and arithmetic, so the
-    // way join (`crate::way_join`) can cost and trace on the same grid. The
-    // golden tests that call this function are the proof it is a pure split.
+    // way join (`crate::way_join`) can cost and trace on the same grid.
     let grid = civ_route_cost_grid(ctx, mode, guide);
     let cells = civ_route_end_cells(&grid, sx, sy, ex, ey);
     let (_dist, prev) = road_dijkstra(&grid.cost, grid.rw, grid.rh, cells.0, cells.1, ctx.world, None, true);
     civ_route_trace(ctx, &grid, &prev, cells, (sx, sy, ex, ey), mode)
+}
+
+/// One routed leg `ends = (sx, sy, ex, ey)` on `base`, the leg's **unguided**
+/// finished cost grid ([`civ_route_cost_grid`] with no guide), which depends on
+/// `ctx` and `mode` only and so is built once per commit by
+/// [`civ_join_dijkstra_segs_guided`] (ET-D4 commit cost, 2026-11-29: before,
+/// every leg rebuilt it, about 24 ms a leg at 2048 x 1312).
+///
+/// Two shortcuts, each exact (the result equals
+/// [`civ_dijkstra_path_guided_whole_map`]'s to the bit):
+/// - **The search stops when the target is popped** (`road_dijkstra_until`;
+///   the proof is at `road_dijkstra_multi`'s `stop_at`). It needs every cost
+///   `>= 0`, so a grid holding a negative cost (none is built today) runs to
+///   exhaustion instead.
+/// - **A guided leg is searched in [`civ_guide_window`] only**, on a copy of
+///   that window of `base` with the guide applied there. Outside the window the
+///   whole-map guided grid is impassable, so no cell outside it is ever pushed;
+///   inside, the cells, their costs and their neighbour order are the whole
+///   map's, so the heap sees the same keys in the same order and pops the same
+///   cells. The x-wrap is used only by a full-width window (see there).
+///
+/// Must never be given a `base` that carries a guide: the guide would apply twice.
+fn civ_route_leg(ctx: &RouteContext, base: &CostGrid, ends: (f64, f64, f64, f64), mode: RouteMode, guide: Option<&RouteGuide>) -> DijkstraPath {
+    let (sx, sy, ex, ey) = ends;
+    let cells = civ_route_end_cells(base, sx, sy, ex, ey);
+    let nonneg = |c: &[f32]| !c.iter().any(|&v| v < 0.0);
+    let Some(g) = guide else {
+        let (si, ti) = (cells.1 * base.rw + cells.0, cells.3 * base.rw + cells.2);
+        let prev = road_dijkstra_until(&base.cost, base.rw, base.rh, si, ti, ctx.world, nonneg(&base.cost));
+        return civ_route_trace(ctx, base, &prev, cells, ends, mode);
+    };
+    let win = civ_guide_window(g, base.sc, base.rw, base.rh, cells);
+    let mut cost = Vec::with_capacity(win.w * win.h);
+    for y in win.y0..win.y0 + win.h {
+        cost.extend_from_slice(&base.cost[y * base.rw + win.x0..y * base.rw + win.x0 + win.w]);
+    }
+    civ_apply_route_guide(&mut cost, win, base.sc, g);
+    let wgrid = CostGrid { cost, rw: win.w, rh: win.h, sc: base.sc };
+    let lc = (cells.0 - win.x0, cells.1 - win.y0, cells.2 - win.x0, cells.3 - win.y0);
+    let (si, ti) = (lc.1 * win.w + lc.0, lc.3 * win.w + lc.2);
+    let wrap = ctx.world && win.w == base.rw;
+    let prev = road_dijkstra_until(&wgrid.cost, win.w, win.h, si, ti, wrap, nonneg(&wgrid.cost));
+    civ_route_trace_at(ctx, &wgrid, &prev, lc, (win.x0, win.y0), ends, mode)
 }
 
 /// The routing grid's start and end cells `(rsx, rsy, rex, rey)` for a leg
@@ -1053,7 +1176,7 @@ pub(crate) fn civ_route_cost_grid(ctx: &RouteContext, mode: RouteMode, guide: Op
     // (way discounts and gravity included) and its pull multiplies the terrain
     // cost rather than replacing it.
     if let Some(g) = guide {
-        civ_apply_route_guide(&mut cost, rw, rh, sc, g);
+        civ_apply_route_guide(&mut cost, GridWindow { x0: 0, y0: 0, w: rw, h: rh }, sc, g);
     }
     CostGrid { cost, rw, rh, sc }
 }
@@ -1093,6 +1216,23 @@ pub(crate) fn civ_route_trace(
     ends: (f64, f64, f64, f64),
     mode: RouteMode,
 ) -> DijkstraPath {
+    civ_route_trace_at(ctx, grid, prev, cells, (0, 0), ends, mode)
+}
+
+/// [`civ_route_trace`] over a window of the routing grid (ET-D4 commit cost,
+/// 2026-11-29): `grid`, `prev` and `cells` are the window's own (its `rw x rh`
+/// cells, local indices), and `origin` is the window's top-left routing cell, so
+/// each traced cell is drawn at its **global** position `((x0 + x) + 0.5) / sc`,
+/// the same float the whole-map trace computes. The whole grid is origin `(0, 0)`.
+fn civ_route_trace_at(
+    ctx: &RouteContext,
+    grid: &CostGrid,
+    prev: &[i32],
+    cells: (usize, usize, usize, usize),
+    origin: (usize, usize),
+    ends: (f64, f64, f64, f64),
+    mode: RouteMode,
+) -> DijkstraPath {
     let (rw, rh, sc) = (grid.rw, grid.rh, grid.sc);
     let (rsx, rsy, rex, rey) = cells;
     let (sx, sy, ex, ey) = ends;
@@ -1105,8 +1245,8 @@ pub(crate) fn civ_route_trace(
     let mut guard = (rw * rh) as i64;
     while ci != si as i64 && ci >= 0 && guard > 0 {
         guard -= 1;
-        let rx = (ci as usize % rw) as f64;
-        let ry = (ci as usize / rw) as f64;
+        let rx = (origin.0 + ci as usize % rw) as f64;
+        let ry = (origin.1 + ci as usize / rw) as f64;
         raw.push(((rx + 0.5) / sc, (ry + 0.5) / sc));
         let p = prev[ci as usize];
         if p < 0 || p as i64 == ci {
@@ -1201,14 +1341,17 @@ pub fn civ_join_dijkstra_segs_guided(
     let mut km = 0.0f64;
     let mut unreachable_legs = 0usize;
     let mut relaxed = 0usize;
+    // ET-D4 commit cost (2026-11-29): the unguided grid depends on `ctx` and
+    // `mode` only, so it is built once here rather than once per leg.
+    let base = (wps.len() >= 2).then(|| civ_route_cost_grid(ctx, mode, None));
     for k in 0..wps.len().saturating_sub(1) {
-        let (sx, sy) = wps[k];
-        let (ex, ey) = wps[k + 1];
+        let base = base.as_ref().expect("built whenever there is a leg");
+        let ends = (wps[k].0, wps[k].1, wps[k + 1].0, wps[k + 1].1);
         let guide = guides.and_then(|g| g.get(k));
-        let mut sm = civ_dijkstra_path_guided(ctx, sx, sy, ex, ey, mode, guide);
+        let mut sm = civ_route_leg(ctx, base, ends, mode, guide);
         if guide.is_some() && !sm.reachable {
             relaxed += 1;
-            sm = civ_dijkstra_path_guided(ctx, sx, sy, ex, ey, mode, None);
+            sm = civ_route_leg(ctx, base, ends, mode, None);
         }
         if sm.pts.is_empty() {
             continue;
@@ -1373,7 +1516,7 @@ pub fn civ_connect_village_addons(ctx: &RouteContext, is_village: &[bool]) -> Ve
 
     while !pending.is_empty() && guard > 0 {
         guard -= 1;
-        let (dist, prev) = road_dijkstra_multi(&cost, rw, rh, &sources, ctx.world, None, true);
+        let (dist, prev) = road_dijkstra_multi(&cost, rw, rh, &sources, ctx.world, None, true, None);
         let mut ranked: Vec<(usize, usize, f32)> = pending
             .iter()
             .filter_map(|&vi| {

@@ -81,6 +81,10 @@ mod junction_census;
 // ignored measurement through the real pipeline.
 #[cfg(test)]
 mod way_join_census;
+// ET-D4 commit cost (2026-11-29): the windowed router against the whole-map
+// search on the generated worlds; an ignored measurement.
+#[cfg(test)]
+mod way_drag_window_census;
 mod campaign_bridge;
 mod civ_military_bridge;
 mod civ_roster_bridge;

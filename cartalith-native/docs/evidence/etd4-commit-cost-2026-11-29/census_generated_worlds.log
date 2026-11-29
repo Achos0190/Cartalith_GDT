@@ -1,0 +1,11 @@
+test way_drag_window_census::windowed_router_matches_whole_map_on_generated_worlds ... owner 2048x1311 world=false: 1119 legs identical (guided reachable 819, guided blocked 300, seam legs 0); commits 970 ms windowed vs 24836 ms whole-map
+483920 1024x656 world=false: 562 legs identical (guided reachable 275, guided blocked 287, seam legs 0); commits 836 ms windowed vs 11770 ms whole-map
+912345 1024x656 world=false: 562 legs identical (guided reachable 358, guided blocked 204, seam legs 0); commits 708 ms windowed vs 10619 ms whole-map
+owner 2048x1311 world=true: 1119 legs identical (guided reachable 654, guided blocked 465, seam legs 1); commits 1306 ms windowed vs 23055 ms whole-map
+all worlds: 3362 legs, guided reachable 2106, guided blocked 1256
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1545 filtered out; finished in 390.24s
+
+
+[exited with code 0]

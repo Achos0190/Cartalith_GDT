@@ -939,7 +939,7 @@ pub fn freehand_cell_blocked(wb: u8, sea_lane: bool) -> bool {
 /// earlier control cannot be matched to it. If no point matches, the nearest
 /// point at or after the previous match is used; a leg whose slice is shorter
 /// than two points falls back to the straight chord. Deterministic.
-fn leg_sections(line: &[(f64, f64)], controls: &[(f64, f64)]) -> Vec<Vec<(f64, f64)>> {
+pub(crate) fn leg_sections(line: &[(f64, f64)], controls: &[(f64, f64)]) -> Vec<Vec<(f64, f64)>> {
     let mut idx: Vec<usize> = Vec::with_capacity(controls.len());
     let mut from = 0usize;
     for c in controls {
