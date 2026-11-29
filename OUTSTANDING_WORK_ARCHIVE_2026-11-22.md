@@ -5716,3 +5716,4 @@ Rows whose title says CLOSED but which still sat in a numbered section (`MISTAKE
 - Label leftovers: hand-placed labels pick by the drawn box; the spurious terrain-changed cue on reopen fixed (`9aceac73`).
 - Shore-wall staircase (1a): walls laid along the drawn shore, rules version 10 (`774e2eb3`, `0cb3317c`).
 - Discipline rows: `LoadError::OutOfRange` one-line message, `golden_build_site` NaN-equal in release, the gate row folded into MISTAKES; v2.71 index held (no HTML work) (`58910659`).
+- Sea-lane threading on the 51203 Pad world: closed, owner 2026-11-28 ("Sea Lane threading isn't an issue, was an old save").

@@ -79,13 +79,12 @@ GUI, then engine, then the LLM interface).
 - Raisz pictograms, mappa-mundi icons, Ordnance Survey symbology (Ruling BI): each needs a scope first.
 
 ### Civilisation, routes, planner and military
-- City-states section (HX, `8813554a`): the smallest minor seats read "pop 0" because the engine reports no population for them.
-- Sea lanes thread with Ruling GS on, on the owner's Pad world (seed 51203, 4 096 x 2 048, wrap, his list with `civ.sea_lanes` forced on): the tightened census bar reads **26.95 km**; framed, two lanes leave the port at (204, 1192) side by side down a narrow strait for about 10 km (`docs/evidence/sea-lane-ends-2026-11-23/owner51203_strait_lanes_on_off.png`). Suspects, read not tested: the lane 4012,1385 -> 204,1192 crosses the wrap seam, and a lane with pen breaks reaches `sea_lanes::snap_parallel` as an empty polyline (`civ_sea_routes_lanes`), so nothing merges; and GU's floor withholds the trunk discount in a strait narrower than half a long lane's median offing, while the thread zone prices trunk and side alike. A fix moves §7p output behind `civ.sea_lanes`. `sea_lanes.rs`, `lib.rs` `civ_sea_routes_lanes`, census `owner51203` (`SEA_CENSUS_PARAMS`).
-- R8: seed 707's ~0.1-day sea route, not reproduced in Rust; print `route_get(i).points` in the shell. `journey_planner_view.gd`.
+- **(running, Sonnet)** City-states section (HX, `8813554a`): the smallest minor seats read "pop 0" because the engine reports no population for them.
+- **(running, Sonnet)** R8: seed 707's ~0.1-day sea route, not reproduced in Rust; print `route_get(i).points` in the shell. `journey_planner_view.gd`.
 - Military: on industrial rows a high-state-capacity standing army above its band (Ruling DL Q2, measure first). `manpower.rs`; `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.7.
 - Military: DL Q8, the `improvedAgrarian` levy below its band (measure first). `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.8.
 - FH-R2: re-measure M2's cost bar on today's tree by M2's own method (Ruling EA item 4). `FH_R2_PLAN.md` §6.
-- G1 caveat: `world_loaded` from an asset pack or fjord carve restarts an open Way/Route draft; File > Open path unprobed. `_redraft_after_world_change`.
+- **(running, Sonnet)** G1 caveat: `world_loaded` from an asset pack or fjord carve restarts an open Way/Route draft; File > Open path unprobed. `_redraft_after_world_change`.
 - Context card: faction rows only when the click hits no object; `_ctxpicks` fails 2 checks. `civilization_workspace.gd`.
 
 ### Desktop, tablet and phone shell
