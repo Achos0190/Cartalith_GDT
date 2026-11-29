@@ -19,6 +19,7 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
    leftovers.
 5. **The menu and function placement audit** (owner, 2026-11-17; Sonnet walks; **the verifier is Opus at high effort with Fable as its advisor**, owner 2026-11-23): map every function to
    every home on desktop, tablet and phone, and report doubles, misplacements and dead entries. Last before the refactor.
+   **The walk is done (2026-11-29, `MENU_FUNCTION_AUDIT.md`) and awaits verification** (Opus at high effort, Fable as advisor): its section 6 lists what was run headless and what a windowed device pass must still check.
 5a. **Ruling IA: reorganise the tools and context menus** by global function and by the selected menu item/domain/object, designed from the audit's index (mockup and owner questions first). After item 5, before the refactor.
 6. **The codebase refactor** (`CODEBASE_REFACTOR_PROPOSAL.md`; inventory `CODEBASE_INVENTORY.md`). It absorbs the
    serial generation floor (Ruling FL item 3, see Performance).
