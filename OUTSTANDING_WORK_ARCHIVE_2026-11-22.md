@@ -5710,3 +5710,4 @@ Rows whose title says CLOSED but which still sat in a numbered section (`MISTAKE
 - Timeline ladder against the mockup and the vault import fixed: stale track after import, table links live, undo of link, dirty flag, landmarks, phone pick, the generated document no longer offered (`608df571`, `4371213d`).
 - PS-7: two lost crossings fixed (bridge roads exempt from the hug, gated), `urban_parallel_streets` on by default with no visible switch, `urban_burgage` hidden; rules version 9 (`1f92e407`, `024e5dc4`).
 - Generated labels editable on PC, tablet and phone (pick by drawn box, form on every form, reopened edits drawn, edits survive the cull, resize works, pin no longer takes the tap, tablet dock fits) (`3ee8526b`, `68c8f605`).
+- Ruling IC: `ramp_strength` default 0.3 (old saves pinned to 0), 3D-3's CDLOD morph removed, phone `-`/`+` slider buttons (`0cac4b6c`).

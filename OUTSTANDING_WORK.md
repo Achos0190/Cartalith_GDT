@@ -91,7 +91,8 @@ GUI, then engine, then the LLM interface).
 - Context card: faction rows only when the click hits no object; `_ctxpicks` fails 2 checks. `civilization_workspace.gd`.
 
 ### Desktop, tablet and phone shell
-- **Ruling IC:** Ruling FC's landmark hiding applies on the main map (not the City Viewer).
+- **(running, Sonnet) Ruling IC:** Ruling FC's landmark hiding applies on the main map (not the City Viewer).
+- Phone `-`/`+` slider buttons (`0cac4b6c`) reach only `DccWidgets.slider()` rows; sliders `app.gd` and `asset_library_window.gd` build themselves have none.
 - **(running, Sonnet)** Hand-placed labels still pick by the engine's font-height square (`label_hit_test_mode`, `label_pick_all`), the box that missed every generated name on a 2048-class world (`STATUS.md`, "Generated labels can be selected"); measure a click on a hand-placed name's text there the way `tools/generated_labels_drive.gd` does before changing it. `labels_hit_drive.gd` tests the engine pick, not the shell's.
 - **(running, Sonnet)** After reopening a saved world the CARTO Labels panel says "The terrain has changed since labels were last generated" although nothing was sculpted (`_label_terrain_stale`, set by `sculpt_draft_changed`; seen on the tablet in `tools/generated_labels_drive.gd`'s reopen phase, 2026-11-28): find which load step emits it.
 - Godot 4.7.2 delivers `parse_input_event` gestures twice (`580900b5`): the magnify is guarded in `viewport_host.gd`; the pan gesture and `city_viewer_window.gd`'s own magnify are not; confirm on a device whether a real Android pinch doubles.
