@@ -95,6 +95,8 @@ replace reading `README.md`, `DECISIONS.md` and `ARCHITECTURE.md` properly.
 
 ## Constraints
 
+- **Hard rules are enforced, not just written** (owner, 2026-11-29). `.claude/settings.json` runs `.claude/hooks/guard.py` before every Bash, PowerShell, edit and agent call: it refuses git stash, force-push, pushes to other branches, bulk or `.import`/`.uid`/`project.godot` staging, edits in `reference/`, `html/` or the retired CHANGELOG, changes to owner saves, `timeout`, killing Godot by name, device uninstall or clear, and drive-wide searches. It appends `.claude/hooks/agent_rules.md` to every agent brief. Change a rule there, not in a brief.
+
 - **`reference/` holds frozen snapshots. Do not edit any of them.** Re-freezing
   to a newer version is fine — regenerate the index in the same pass, so a
   snapshot and its index never drift.
