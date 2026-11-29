@@ -7668,6 +7668,11 @@ func _build_phone_shell() -> void:
 	_phone_undo_pop = _build_phone_undo_popover()
 	_phone_content_gap.add_child(_phone_undo_pop)
 	_wire_phone_undo_chip()
+	## The armed-tool strip shares this container's bottom edge, so the chip rides above it (`_place_phone_undo_chip`).
+	## A method callable connected once: a remount rebuilds the chip, not this connection (`_ms1swap_probe` counts it).
+	if not phone_insets_changed.is_connected(_place_phone_undo_chip):
+		phone_insets_changed.connect(_place_phone_undo_chip)
+	_place_phone_undo_chip()
 
 	## §6.2's sim strip. In `_phone_content_gap` for the undo chip's reason --
 	## it is the container that already excludes the bottom nav and the tool
@@ -11306,6 +11311,8 @@ func _build_phone_undo_chip() -> Button:
 	## (not `_phone_nav_reserve()` arithmetic against `_phone_root`) is the
 	## bound that is actually clear of both the bottom nav AND the tool sheet,
 	## and why bottom-LEFT keeps it off `ViewportHost`'s navpad on the right.
+	## The armed-tool strip shares that bottom edge, so `_place_phone_undo_chip()`
+	## rewrites the two vertical offsets below to sit above the strip.
 	b.set_anchors_preset(Control.PRESET_BOTTOM_LEFT)
 	b.offset_left = _pscale(16)
 	b.offset_top = -d - _pscale(16)
@@ -11378,6 +11385,26 @@ func _refresh_phone_undo_chip() -> void:
 		_phone_undo_chip.visible = false
 		return
 	_phone_undo_chip.visible = bool(call("can_undo_any")) if has_method("can_undo_any") 		else bridge.can_undo()
+
+## Lifts the phone undo chip, and its history popover with it, above the armed-tool strip
+## (`ToolStrip.reserve()` via `phone_tool_pill_reserve()`, 0 while no strip shows), the same lift `ViewportHost`
+## gives the navpad. Why: both sit at the bottom of `_phone_content_gap`, and the chip drew over the strip's
+## Commit pill after a Way carve (OUTSTANDING_WORK row "Phone, seen 2026-11-29", frame
+## `r1_draft_after_same_world_25406.png`), hiding its label and taking its taps. Runs on every
+## `phone_insets_changed`, which the strip emits on each height or visibility change. Must never put the chip
+## back inside the strip's band, and does nothing while the phone chrome is not built (desktop, tablet).
+func _place_phone_undo_chip() -> void:
+	if _phone_undo_chip == null or not is_instance_valid(_phone_undo_chip):
+		return
+	var d := _ptap(DccTheme.H_PHONE_PILL)
+	var bottom := -float(_pscale(16)) - phone_tool_pill_reserve()
+	_phone_undo_chip.offset_bottom = bottom
+	_phone_undo_chip.offset_top = bottom - d
+	if _phone_undo_pop != null and is_instance_valid(_phone_undo_pop):
+		## §6.2's `bottom:52px` off the chip: the chip's height plus 8 dp above its top edge.
+		var lift := -bottom + d + _pscale(8)
+		_phone_undo_pop.offset_top = -lift
+		_phone_undo_pop.offset_bottom = -lift
 
 ## Chip press start: arms the hold detector with a one-shot timer of `PHONE_UNDO_HOLD_SEC`,
 ## after which `_check_phone_undo_chip_hold()` decides tap versus hold.

@@ -27,7 +27,8 @@ extends PanelContainer
 ##
 ## Bottom-anchored in `DccShell._phone_content_gap`, directly above the tool sheet and clear of the bottom nav, as
 ## the pill was. `ViewportHost` lifts the map's control row by `reserve()` (read through
-## `DccShell.phone_tool_pill_reserve()`), so the row sits above the strip and the strip never covers a control.
+## `DccShell.phone_tool_pill_reserve()`), so the row sits above the strip and the strip never covers a control;
+## `DccShell._place_phone_undo_chip()` lifts the floating undo chip by the same figure.
 ## It is hidden, like the pill, while the MORE menu or the card's sheet covers the screen (`ToolFan._process`).
 ##
 ## ## What must never change
@@ -383,14 +384,7 @@ func _fill_pin_recents(id: String) -> void:
 	rec = rec.filter(func(k) -> bool: return PinPalette.recent_shows(String(k)))   ## Ruling FP: no blank tile for a custom pin with no picture
 	var armed := String(app.pin_armed_kind()) if id == "poi" else ""
 	var d: int = app.phone_tap(DccTheme.PHONE_TAP_MIN)
-	if not rec.is_empty():
-		## The floating undo chip (`DccShell._build_phone_undo_chip`) sits at the bottom-left of the same container, and shows
-		## once any edit can be undone, which is the moment after the first drop: this gap keeps it off the first recent
-		## (its left offset 16 dp, its width `H_PHONE_PILL`, less this strip's own left margin and padding).
-		var gap := Control.new()
-		gap.name = "UndoChipGap"
-		gap.custom_minimum_size.x = maxf(0.0, float(app.phone_px(16.0) + app.phone_tap(DccTheme.H_PHONE_PILL) + app.phone_px(6.0) - app.phone_px(EDGE_DP)))
-		_recents_row.add_child(gap)
+	## No gap for the floating undo chip: `DccShell._place_phone_undo_chip` lifts it above this whole strip.
 	for k in rec:
 		var kind := String(k)
 		var b := _make_button("", kind == armed)

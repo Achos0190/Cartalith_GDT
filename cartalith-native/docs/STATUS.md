@@ -407,7 +407,14 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   the whole process; marker-card click-through; dialogs a pop-out spawns open on the asking window's monitor (Ruling EA
   item 11); PW-5 Android and tablet gating; CIVIL ▸ Open factions… opens on the current faction; cultures selectable
   and linkable.
-- **Open:** Ruling HO's tablet worlds grid, the phone undo chip overlap, touch scroll on a few controls, GUI replacement
+- **Phone undo chip clear of the tool strip** (2026-11-29): the floating `↶` chip (`PhoneUndoChip`) and the armed-tool
+  strip both sat at the bottom of `_phone_content_gap`, so the chip drew over the strip's leading pill (LABEL) and, with
+  a Way draft, over Commit, and took their taps. `DccShell._place_phone_undo_chip` now lifts the chip and its history
+  popover by `phone_tool_pill_reserve()` on every `phone_insets_changed`, the navpad's lift; the strip's `UndoChipGap`
+  spacer went with it. Drive `godot-project/tools/undo_chip_commit_drive.gd` (phone: Way and Label pills clear, tap
+  Commit after a fjord carve and it commits; desktop and tablet: their Commit still commits); mutant
+  `tools/undo_chip_commit_mutant.py lift` turns the phone run red (8 checks). Not yet checked on a device.
+- **Open:** Ruling HO's tablet worlds grid, touch scroll on a few controls, GUI replacement
   stages 3 and 5 to 7, BUILD_ANSWERS §3/§4, `DCC_SHELL_SPEC.md` §11, F5 ring slots (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (DCC shell, GUI replacement and Map context groups; MS-1 to MS-11 and PC
   entries; shell batches A and B).

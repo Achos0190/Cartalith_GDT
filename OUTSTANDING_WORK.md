@@ -88,7 +88,6 @@ GUI, then engine, then the LLM interface).
 - Context card: faction rows only when the click hits no object; `_ctxpicks` fails 2 checks. `civilization_workspace.gd`.
 
 ### Desktop, tablet and phone shell
-- Phone, seen 2026-11-29 in a `draft_world_change_drive.gd` frame (450x975, after a fjord carve): a round undo button draws over the Way sheet's Commit pill, hiding its label. Not diagnosed; find which control and give it a place clear of the sheet.
 - Ruling IF leftover (`STATUS.md`, "Ruling IF"): the town plan's title follows a settlement name's rename and hide but is not movable or resizable by the Label tool (owner's call whether it should, `urban_layout_look.gd::_draw_map_title`).
 - Godot 4.7.2 delivers `parse_input_event` gestures twice (`580900b5`): the magnify is guarded in `viewport_host.gd`; the pan gesture and `city_viewer_window.gd`'s own magnify are not; confirm on a device whether a real Android pinch doubles.
 - **Owner report 2026-11-23, landmark and every other pin kind did not scale like settlement pins: built** (`STATUS.md`, "Pin size law"; probe `godot-project/_lmsize_probe.gd`, runner and mutant `tools/lmsize_run.py`, frames `docs/evidence/landmark-size-2026-11-23/`). Not yet device-checked on the Pad or phone. Open from it: placed icons now size by the shared law too (`_icon_radius`, no floor), which changes their on-screen size at every zoom and is for the owner's eye; the engine's icon resize handle (`icon_handles`) still has its own formula.
