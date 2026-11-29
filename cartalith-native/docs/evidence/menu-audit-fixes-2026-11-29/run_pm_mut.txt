@@ -1,0 +1,4 @@
+  FAIL  B: old key reads as new, old+new is one pin, unknown key kept (["menu:17", "menu:82", "menu:9017", "menu:55555"])
+  FAIL  B: the duplicate is counted, not silent (0)
+RESULT: FAIL (2 failed, 16 checks)
+MUTANT KILLED

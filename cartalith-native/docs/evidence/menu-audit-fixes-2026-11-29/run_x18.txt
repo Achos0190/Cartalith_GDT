@@ -1,0 +1,133 @@
+X18|PASS|booted as a desktop
+X18|KEY|menu:10=File â–¸ New world
+X18|KEY|menu:11=File â–¸ Open project
+X18|KEY|menu:121=Edit â–¸ Undo history
+X18|KEY|menu:12=File â–¸ Save project
+X18|KEY|menu:13=File â–¸ Save as
+X18|KEY|menu:14=File â–¸ Autosave
+X18|KEY|menu:15=File â–¸ Revert to last save
+X18|KEY|menu:162=Preferences â–¸ Enter deep detail now
+X18|KEY|menu:16=File â–¸ Close project
+X18|KEY|menu:17=File â–¸ Change locations
+X18|KEY|menu:18=File â–¸ New world from selection
+X18|KEY|menu:19=File â–¸ Show project on disk
+X18|KEY|menu:23=Edit â–¸ Find on map
+X18|KEY|menu:24=File â–¸ Share project
+X18|KEY|menu:250=Preferences â–¸ Use the engine's own rig
+X18|KEY|menu:30=Assets â–¸ â§‰ Asset library
+X18|KEY|menu:31=Assets â–¸ â§‰ Sprite sheet slicer (â–¦)
+X18|KEY|menu:33=Assets â–¸ Import asset pack .zip
+X18|KEY|menu:34=Assets â–¸ Open pack in library
+X18|KEY|menu:35=Assets â–¸ Pack report
+X18|KEY|menu:36=Assets â–¸ Apply library to map
+X18|KEY|menu:37=Assets â–¸ Clear library   destructive
+X18|KEY|menu:38=Assets â–¸ Validate pack
+X18|KEY|menu:39=Assets â–¸ Export pack .zip
+X18|KEY|menu:40=Records â–¸ â§‰ Data manager
+X18|KEY|menu:414=Records â–¸ Repair / Normalize
+X18|KEY|menu:41=Assets â–¸ Import folder of art
+X18|KEY|menu:42=Assets â–¸ Compare pack with library
+X18|KEY|menu:45=Records â–¸ Markdown vault
+X18|KEY|menu:47=Records â–¸ World data tables
+X18|KEY|menu:48=Story â–¸ Travel library
+X18|KEY|menu:49=Assets â–¸ Pack metadata
+X18|KEY|menu:503=Assets â–¸ Landmark types
+X18|KEY|menu:51=Preferences â–¸ Dark
+X18|KEY|menu:52=Preferences â–¸ Light
+X18|KEY|menu:56=Preferences â–¸ Storage locations
+X18|KEY|menu:58=Preferences â–¸ Follow system
+X18|KEY|menu:59=Preferences â–¸ Clear caches
+X18|KEY|menu:600=Edit â–¸ Reset generation parameters
+X18|KEY|menu:602=Window â–¸ Save layout as
+X18|KEY|menu:603=Window â–¸ Forget layout
+X18|KEY|menu:605=Preferences â–¸ Keyboard shortcuts
+X18|KEY|menu:60=Window â–¸ Left dock
+X18|KEY|menu:61=Window â–¸ Context panel
+X18|KEY|menu:623=Preferences â–¸ Use the engine's own 3.4x
+X18|KEY|menu:62=Window â–¸ Timeline
+X18|KEY|menu:63=Window â–¸ Status bar
+X18|KEY|menu:64=Window â–¸ Domain rail
+X18|KEY|menu:65=Window â–¸ Reset layout
+X18|KEY|menu:66=Window â–¸ Diagnostics overlay
+X18|KEY|menu:700=Help â–¸ Save diagnostic report
+X18|KEY|menu:70=Help â–¸ Credits & academic principles
+X18|KEY|menu:710=File â–¸ Generate world
+X18|KEY|menu:716=Records â–¸ Browse & edit a note
+X18|KEY|menu:719=Records â–¸ Factions
+X18|KEY|menu:71=Help â–¸ About
+X18|KEY|menu:720=File â–¸ Export map image
+X18|KEY|menu:721=Records â–¸ Places
+X18|KEY|menu:723=Story â–¸ Timeline
+X18|KEY|menu:725=Story â–¸ Faction history
+X18|KEY|menu:726=Story â–¸ Journey planner
+X18|KEY|menu:727=Story â–¸ Draw a conflict
+X18|KEY|menu:729=File â–¸ Player map
+X18|KEY|menu:72=Help â–¸ Keyboard reference
+X18|KEY|menu:730=File â–¸ DM / full map
+X18|KEY|menu:731=Records â–¸ Places without notes
+X18|KEY|menu:732=Story â–¸ Saved journeys
+X18|KEY|menu:733=Story â–¸ Conflicts
+X18|KEY|menu:734=Window â–¸ Session mode
+X18|KEY|menu:736=Records â–¸ Name styles
+X18|KEY|menu:737=Records â–¸ Check frozen towns
+X18|KEY|menu:738=Records â–¸ Re-lay all frozen towns
+X18|KEY|menu:73=Help â–¸ Generation info
+X18|KEY|menu:77=Edit â–¸ Delete
+X18|KEY|menu:800=Window â–¸ 3D view
+X18|KEY|menu:801=Window â–¸ Re-test 3D
+X18|KEY|menu:82=Edit â–¸ Deselect
+X18|KEY|menu:84=Edit â–¸ Cut
+X18|KEY|menu:85=Edit â–¸ Copy
+X18|KEY|menu:86=Edit â–¸ Paste
+X18|KEY|menu:87=Edit â–¸ Select all
+X18|KEY|menu:900=Preferences â–¸ Assistant
+X18|KEY|menu:901=Story â–¸ Ask the assistant about the selection
+X18|KEY|menu:902=Preferences â–¸ Quick bar
+X18|KEY|menu:903=Preferences â–¸ Open panels in their own window
+X18|KEY|menu:905=Preferences â–¸ Reset to default settings
+X18|KEY|menu:910=Edit â–¸ Previous selection
+X18|KEY|menu:911=Edit â–¸ Next selection
+X18|KEY|menu:912=Edit â–¸ Context card
+X18|KEY|menu:913=Edit â–¸ Cartwheel at the pointer
+X18|KEY|menu:914=Window â–¸ Inspect
+X18|KEY|menu:915=Window â–¸ Note
+X18|KEY|menu:916=Window â–¸ Ask (assistant)
+X18|KEY|menu:917=Window â–¸ Pin to the current subject
+X18|KEY|menu:918=Window â–¸ Follow the selection
+X18|KEY|menu:934=Window â–¸ Reset panel
+X18|KEY|menu:935=Edit â–¸ Previous context window
+X18|KEY|menu:936=Edit â–¸ Next context window
+X18|KEY|menu:951=Preferences â–¸ Stylus tester
+X18|KEY|tool:conflict=Tools â–¸ Conflict
+X18|KEY|tool:icon=Tools â–¸ Icon
+X18|KEY|tool:inspect=Tools â–¸ Inspect
+X18|KEY|tool:label=Tools â–¸ Label
+X18|KEY|tool:measure=Tools â–¸ Measure
+X18|KEY|tool:paint=Tools â–¸ Biome & Terrain Paint
+X18|KEY|tool:poi=Tools â–¸ Point of interest
+X18|KEY|tool:region=Tools â–¸ Region select
+X18|KEY|tool:route=Tools â–¸ Route
+X18|KEY|tool:sculpt=Tools â–¸ Sculpt
+X18|KEY|tool:settlement=Tools â–¸ Settlement
+X18|KEY|tool:territory=Tools â–¸ Territory
+X18|KEY|tool:territory_lasso=Tools â–¸ Territory lasso
+X18|KEY|tool:way=Tools â–¸ Way
+X18|SHAREDKEY|menu:0|Assets â–¸ Feature icons   0/10 ;; Assets â–¸ Splat channels   0/7 ;; Preferences â–¸ Automatic (highest-performance GPU) ;; Preferences â–¸ Single device ;; Preferences â–¸ Automatic ;; Preferences â–¸ No cap ;; Preferences â–¸ CPU tile pass ;; Preferences â–¸ performance ;; Preferences â–¸ 64 MB ;; Window â–¸ World
+X18|SHAREDKEY|menu:1|Assets â–¸ Settlement pins   0/9 ;; Assets â–¸ Biome textures   0/15 ;; Preferences â–¸ Rescan devices ;; Preferences â–¸ Split tiles ;; Preferences â–¸ 1 â€” 1 thread ;; Preferences â–¸ 1 GB ;; Preferences â–¸ Reduce working res ;; Preferences â–¸ balanced ;; Preferences â–¸ 128 MB ;; Window â–¸ Civilization
+X18|SHAREDKEY|menu:2|Assets â–¸ Settlement traits   0/7 ;; Assets â–¸ Terrain textures   0/13 ;; Preferences â–¸ Alternate frames ;; Preferences â–¸ 4 â€” quarter ;; Preferences â–¸ 2 GB ;; Preferences â–¸ Fail with error ;; Preferences â–¸ quality ;; Preferences â–¸ 256 MB ;; Window â–¸ Cartography
+X18|SHAREDKEY|menu:3|Assets â–¸ Points of interest   0/10 ;; Preferences â–¸ 8 â€” half ;; Preferences â–¸ 4 GB ;; Preferences â–¸ ultra ;; Preferences â–¸ 512 MB
+X18|SHAREDKEY|menu:4|Assets â–¸ Sea marks   0/8 ;; Preferences â–¸ 12 â€” cores - 4 (the spec's default) ;; Preferences â–¸ 8 GB ;; Preferences â–¸ 1024 MB
+X18|SHAREDKEY|menu:5|Assets â–¸ Custom icons   0/0 ;; Preferences â–¸ 16 â€” all cores ;; Preferences â–¸ 12 GB
+X18|SHAREDKEY|menu:6|Assets â–¸ Pins   0/0 ;; Preferences â–¸ Running 16 workers now ;; Preferences â–¸ 16 GB
+X18|SHAREDKEYS|7
+X18|INDEX|rows=504 pinnable=113
+X18|PASS|the index is populated (rows=504 pinnable=113)
+X18|PASS|no readout shares a pinnable row's key (0 do)
+X18|PASS|every pinnable key resolves to its own row ()
+X18|PASS|menu:17 resolves to Change locations
+X18|PASS|Deselect 82 and Export atlas 89 (got 82, 89)
+X18|CHIP|add='' { "path": "/root/App/@VBoxContainer@3/ToolPaletteBar/@MarginContainer@1588/@HBoxContainer@1587/QuickBar/Pin_menu_17", "class": "Button", "text": "Change locations", "rect": [164.0, 41.0, 122.0, 30.0], "enabled": true, "tooltip": "Change locations" }
+X18|PASS|the bar draws an enabled Change locations chip
+X18|DIALOG|Storage locations
+X18|PASS|clicking the chip opened the storage-locations dialog
+X18|DONE fails=0

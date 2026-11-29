@@ -2210,6 +2210,13 @@ func _show_on_phone() -> void:
 	if app != null and DccTheme.is_phone() and app.has_method("phone_show_right_sheet"):
 		app.phone_show_right_sheet()
 
+## Audit G-15 (2026-11-29; Ruling IK, IA-1 and Q9): `_show_on_phone()` for a tool's reading (Measure, Region). The
+## tool is still armed and the next tap must land on the map, so the sheet opens at its peek
+## (`phone_show_right_sheet(true)`), never full-screen over the map it measures. A no-op off the phone.
+func _show_reading_on_phone() -> void:
+	if app != null and DccTheme.is_phone() and app.has_method("phone_show_right_sheet"):
+		app.phone_show_right_sheet(true)
+
 ## SP-4. Called by `civilization_workspace.gd::select_conflict`.
 func show_conflict(id: int) -> void:
 	_context = CTX_CONFLICT
@@ -2272,6 +2279,11 @@ func show_measure(result: Dictionary, mode: String = "distance") -> void:
 	_measure_result = result
 	_measure_mode = mode
 	_rebuild()
+	## Audit G-15: on the phone this dock is a closed sheet, so a reading computed here was on no screen. Raised
+	## only once there is a reading: an empty dict, or a distance/bearing chain with no leg yet, is the click
+	## prompt, and would cover the map for nothing.
+	if not result.is_empty() and not (result.has("segments") and (result["segments"] as Array).is_empty()):
+		_show_reading_on_phone()
 
 ## Called by `GlobalTools` when a Region marquee commits -- `result` is
 ## `region_get()`'s own dict.
@@ -2280,6 +2292,7 @@ func show_region(result: Dictionary) -> void:
 	_context = CTX_REGION
 	_region_result = result
 	_rebuild()
+	_show_reading_on_phone()  ## Audit G-15: see `show_measure`.
 
 ## Called by `app.gd` on a map click while the Wildlife debug view is drawn
 ## -- `rec` is `bridge.wildlife_region_at()`'s own dict, straight through.

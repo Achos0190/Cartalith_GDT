@@ -477,6 +477,35 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Audit fixes G-15, X-18, X-19 (2026-11-29)
+
+Three shell rows from `MENU_FUNCTION_AUDIT.md`, shaped to Ruling IK (`MENU_REORGANISATION_PROPOSAL.md`):
+- **G-15 (IA-1's Q9 item).** On the phone a Measure or Region reading now raises the selection sheet at its peek
+  (`right_dock.gd::_show_reading_on_phone`, `dcc_shell.gd::phone_show_right_sheet(true)`, `RIGHT_SHEET_PEEK_DP`): a
+  strip above the bottom nav with the header and the lead value, on the second point (not the first, which has no
+  reading). Taps from the second point to a visible reading: 0 (was 4). The map above takes the next point; a tap on
+  the header raises it full-screen (`_on_right_sheet_head_input`); every other open is full-screen as before.
+- **X-18 (part of IA-0).** Rows that run nothing (`menus.gd::_todo`, `_readout`, `_signpost`) take ids from
+  `DccMenus.ID_NO_COMMAND_FIRST` (100 000) up, globally unique, instead of their index; `CommandIndex.find_pin` skips
+  readouts; Export atlas moved from 82 (Deselect's) to 89. No pinnable key changed (the 106 before are all present,
+  unchanged), so `DccSettings.PIN_KEY_MOVES` (old key to new key, applied in `_scan_pins` on every `[quick_bar]`
+  read) ships empty. Pinnable rows resolving to another row: 0 (was 1, Change locations); a pinned Change locations
+  chip opens its dialog. Seven real commands became pinnable that a readout or to-do at index 0 had marked as a data
+  list (`_is_index_popup`): Help's About, Credits, Keyboard reference, Generation info and Save diagnostic report,
+  Re-test 3D, and the lighting rig's Use the engine's own rig (113 pinnable, was 106).
+- **X-19.** A bar menu taller than the room below its button is capped there and scrolls
+  (`dcc_shell.gd::_fit_popup_below`, on `about_to_popup`), so the click that opens it is never over a row. At
+  1600 x 900 `--density=1.0` and the legacy 1280 x 800 touch window, a mouse click and a finger on File open it with
+  nothing run, and Down and Enter still reach Change locations….
+
+Checked with real input: `tools/g15_measure_drive.gd` (phone 450 x 975 at density 1.171875), `tools/x18_pin_drive.gd`
+(desktop), `tools/x19_file_drive.gd` (both touch windows), `_pinmoves_probe.gd` (headless; a current-format
+`[quick_bar]` written by the shipped writer round-trips byte-identically). Each has a literal mutant that turns it red.
+Runs and frames: `cartalith-native/docs/evidence/menu-audit-fixes-2026-11-29/`. **Left of IA-0:** 7 `menu:` keys are
+still shared (was 15), every one by data or ladder popups numbered from 0 (icon families, GPU, thread, VRAM, cache and
+quality ladders, Window's workspace list), none pinnable; the per-form row counts and the before-picture dump were not
+re-taken (no row was added or removed, only ids changed).
+
 ### Menu reorganisation proposal, Ruling IA (2026-11-29)
 
 `MENU_REORGANISATION_PROPOSAL.md` (queue item 5a) designs Ruling IA from `MENU_FUNCTION_AUDIT.md`: two placement axes (the eight menus for global jobs, one home each; the palette, cartwheel, card and Context panel for what the selected domain, tool or object offers), every audited function's new home in a move table, the card per object kind, the phone's written exceptions, a pin-key migration rule (`CommandIndex._disambiguate_pin_keys`, `DccSettings` `[quick_bar]`), milestones IA-0 to IA-7 with bars, and owner questions Q1-Q14. Interactive mockup: `design/menu-reorg-2026-11-29/index.html` (colours from `dcc_theme.gd`). **Proposal only: no product code changed, nothing built; the owner's answers are pending.**

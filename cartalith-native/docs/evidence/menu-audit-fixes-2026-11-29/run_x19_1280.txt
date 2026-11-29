@@ -1,0 +1,15 @@
+X19|FORM|is_phone=false is_tablet=true is_touch=true canvas=(1280.0, 800.0)
+X19|PASS|a touch tablet under 1 000 tall
+X19|mouse|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (446.0, 749.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse: File popup open after the release
+X19|PASS|mouse: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse: popup top 31 below the press point 26
+X19|PASS|mouse: popup bottom 780 inside the window
+X19|PASS|mouse: Down and Enter reached Change locationsâ€¦ (row 19) and opened its dialog
+X19|finger|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (446.0, 749.0)] visible=true ids=[] nwd=false
+X19|PASS|finger: File popup open after the release
+X19|PASS|finger: the release ran no row (ids=[], New world open=false)
+X19|PASS|finger: popup top 31 below the press point 26
+X19|PASS|finger: popup bottom 780 inside the window
+X19|PASS|finger: Down and Enter reached Change locationsâ€¦ (row 19) and opened its dialog
+X19|DONE fails=0

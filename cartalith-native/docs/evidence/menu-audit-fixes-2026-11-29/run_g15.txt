@@ -1,0 +1,17 @@
+G15|FORM|is_phone=true canvas=(450.0, 975.0) scale=(1.0, 1.0)
+G15|PASS|booted as a phone
+G15|PASS|GENERATE tab drawn
+G15|PASS|Measure armed from the palette (armed=measure)
+G15|PASS|one point: sheet stays down (no reading yet)
+G15|AFTER2|points=2 open=true visible=true rect=[P: (0.0, 693.0), S: (450.0, 164.0)]
+G15|PASS|two taps put two points down
+G15|PASS|the reading raised the sheet
+G15|PASS|sheet at its peek, above the bottom nav (top 693, bottom 857, nav 901, of 975)
+G15|PASS|Total length and its value drawn in the peek, with no tap
+G15|PASS|a tap above the sheet adds a third point (points=3)
+G15|PASS|a tap on the header raises it full-screen (rect [P: (0.0, 0.0), S: (450.0, 975.0)])
+G15|PASS|the raised sheet follows the chain (2 segments)
+G15|PASS|the âœ• closed the sheet
+G15|INSPECT|open=true rect=[P: (0.0, 0.0), S: (450.0, 975.0)]
+G15|PASS|Inspect opens the sheet full-screen
+G15|DONE fails=0

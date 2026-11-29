@@ -1,0 +1,13 @@
+X19|PASS|a touch tablet under 1 000 tall
+X19|FAIL|mouse: File popup open after the release
+X19|FAIL|mouse: the release ran no row (ids=["10"], New world open=true)
+X19|FAIL|mouse: popup top -20 below the press point 26
+X19|FAIL|mouse: popup bottom 931 inside the window
+X19|FAIL|mouse: Down and Enter reached Change locations… (row 19) and opened its dialog
+X19|FAIL|finger: File popup open after the release
+X19|PASS|finger: the release ran no row (ids=[], New world open=false)
+X19|FAIL|finger: popup top -20 below the press point 26
+X19|FAIL|finger: popup bottom 931 inside the window
+X19|FAIL|finger: Down and Enter reached Change locations… (row 19) and opened its dialog
+X19|DONE fails=9
+MUTANT KILLED

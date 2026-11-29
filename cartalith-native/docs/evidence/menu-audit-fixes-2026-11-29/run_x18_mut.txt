@@ -1,0 +1,10 @@
+X18|PASS|booted as a desktop
+X18|PASS|the index is populated (rows=504 pinnable=111)
+X18|FAIL|no readout shares a pinnable row's key (7 do)
+X18|PASS|every pinnable key resolves to its own row ()
+X18|PASS|menu:17 resolves to Change locations
+X18|PASS|Deselect 82 and Export atlas 89 (got 82, 89)
+X18|PASS|the bar draws an enabled Change locations chip
+X18|PASS|clicking the chip opened the storage-locations dialog
+X18|DONE fails=1
+MUTANT KILLED

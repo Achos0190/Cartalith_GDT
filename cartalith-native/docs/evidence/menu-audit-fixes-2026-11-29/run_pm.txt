@@ -1,0 +1,17 @@
+  ok    A: pin menu:17 stored
+  ok    A: pin menu:82 stored
+  ok    A: tool pin with domains stored
+  ok    A: dock pin stored
+  ok    A: the file holds a [quick_bar] section with menu:17
+  ok    A: bar keys and order survive a relaunch (["menu:17", "menu:82", "tool:measure"])
+  ok    A: titles survive
+  ok    A: domains survive (["world", "cartography"])
+  ok    A: dock survives
+  ok    A: re-storing what was read writes the file byte-identically
+  ok    B: old key reads as new, old+new is one pin, unknown key kept (["menu:9017", "menu:82", "menu:55555"])
+  ok    B: the moved pin keeps its stored title
+  ok    B: the duplicate is counted, not silent (1)
+  ok    B: a key no entry names is unchanged
+  ok    B: the default read path applies the shipped table
+  ok    C: no self-move and no two keys merged (0 entries)
+RESULT: PASS (0 failed, 16 checks)

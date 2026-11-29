@@ -1815,6 +1815,21 @@ static func _quick_bar_readable() -> bool:
 	var v = _cfg.get_value(_SEC_QUICK_BAR, "version")
 	return typeof(v) == TYPE_INT and int(v) >= 1 and int(v) <= QUICK_BAR_VERSION
 
+## Ruling IK, IA-0 (`MENU_REORGANISATION_PROPOSAL.md`, "Migration rule" (iii)): stored pin key -> the key the same
+## command has now, applied on every read of a `[quick_bar]` list (`_scan_pins`), so a pin survives a change of key.
+## One hop: a later move edits the earlier entry's target rather than chaining. **Empty at IA-0, measured, not
+## assumed:** IA-0 gave every row that runs nothing an id from `DccMenus.ID_NO_COMMAND_FIRST` up and moved Export
+## atlas from 82 to 89; neither changed a pinnable row's key (the 106 pinnable keys before it are all present, unchanged,
+## after it; `tools/x18_pin_drive.gd`'s KEY lines, 2026-11-29), and no row uses the `menu:<group>/<id>` form
+## (`CommandIndex._disambiguate_pin_keys` renamed 0). A key with no row is not an entry here: it stays and renders
+## greyed with its stored title (rule (iv)). Must never map a key to one that names a different command.
+const PIN_KEY_MOVES := {}
+
+## `key` after `PIN_KEY_MOVES` (or `moves`, the seam `_pinmoves_probe.gd` tests the rule through); unchanged when no
+## entry names it.
+static func moved_pin_key(key: String, moves: Dictionary = PIN_KEY_MOVES) -> String:
+	return String(moves.get(key, key))
+
 ## `raw` as a clean pin list: only well-formed `{k: non-empty String, t: String}` entries,
 ## a repeated `k` dropped after its first occurrence, cut to `cap`. A malformed entry is
 ## DROPPED, never repaired into a plausible one (`MISTAKES.md`: never encode "no value" as
@@ -1851,7 +1866,7 @@ static func _domains_sorted(d: Array) -> Array:
 ## `bad_domains` the titles (else keys) of pins whose `d` was present but unreadable (wrong type, empty,
 ## an unknown or repeated id) and so were kept as UNRESTRICTED pins -- the choice that can show a pin too
 ## widely but never hide the user's pin from every domain. A `d` naming all three domains is normalised to no `d`.
-static func _scan_pins(raw, cap: int, with_domains: bool = true) -> Dictionary:
+static func _scan_pins(raw, cap: int, with_domains: bool = true, moves: Dictionary = PIN_KEY_MOVES) -> Dictionary:
 	var out: Array = []
 	var dropped := 0
 	var bad: Array = []
@@ -1867,6 +1882,10 @@ static func _scan_pins(raw, cap: int, with_domains: bool = true) -> Dictionary:
 		var k = (e as Dictionary).get("k")
 		if typeof(k) != TYPE_STRING or String(k) == "" or seen.has(String(k)):
 			dropped += 1
+			continue
+		k = moved_pin_key(String(k), moves)
+		if seen.has(String(k)):
+			dropped += 1   ## an old key and its new key both stored: one pin, kept where it first stood
 			continue
 		var t = (e as Dictionary).get("t", "")
 		seen[String(k)] = true

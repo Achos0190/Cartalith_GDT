@@ -336,7 +336,10 @@ const ID_LOD_TILE_BORDERS := 80
 ## presser is this submenu's own `id_pressed` handler now, not
 ## `app.gd::_tool_options_generate()`.
 const ID_LOD_REFINE_VIEW := 81
-const ID_LOD_EXPORT_ATLAS := 82  ## Atlas cache ▸ Export atlas….
+## Was 82 until 2026-11-29, which is also `ID_DESELECT` (audit X-12/X-18: two constants on one value; the
+## assistant had to pick a name per row). 89: free by `grep -E '^const ID_' shell/menus.gd`, and no `*_FIRST`
+## block reaches it. Never pinnable (its popup's open handler is unsafe), so no stored pin key named it.
+const ID_LOD_EXPORT_ATLAS := 89  ## Atlas cache ▸ Export atlas….
 const ID_LOD_IMPORT_ATLAS := 83  ## Atlas cache ▸ Import atlas….
 ## `Atlas cache ▸ Refine viewshed for the current view` (Ruling AT,
 ## 2026-09-24): the manual "recompute and refine" visibility pass over the
@@ -809,10 +812,27 @@ func _tablet_bar_whole() -> bool:
 	var dp: Vector2 = DccTheme.layout().get("dp", Vector2.ZERO)
 	return DccTheme.tablet_bar_whole(dp.x)
 
+## Audit X-18 (2026-11-29): the first id handed to a row that runs nothing (`_todo`, `_readout`, `_signpost`).
+## `PopupMenu.add_item(text)` with no id gives a row its INDEX as its id, so File's "asset packs" readout (index 17)
+## shared `ID_STORAGE` 17 and `CommandIndex.find_pin("menu:17")` returned the readout, killing a pin of
+## Change locations…. Every command id in this file is under 1 100 (`ID_PRESSURE_CTRL_BASE` 1030 is the highest
+## block, by `grep -E '^const ID_' shell/menus.gd`, 2026-11-29), so ids from here up cannot meet one. A row that
+## runs nothing must never be given an id below this.
+const ID_NO_COMMAND_FIRST := 100000
+## The next such id. It counts up across every popup, so no two rows that run nothing share one either.
+var _no_command_next := ID_NO_COMMAND_FIRST
+
+## A fresh id for a row that runs nothing (see `ID_NO_COMMAND_FIRST`). Not stable across rebuilds, and need not
+## be: such a row is never pinnable (`CommandIndex._why_not_pinnable`: disabled or a readout) and nothing
+## dispatches on it.
+func _no_command_id() -> int:
+	_no_command_next += 1
+	return _no_command_next - 1
+
 ## Add an item the port cannot yet honour. Disabled, with the reason attached,
 ## so the menu never promises behaviour that does not exist.
 func _todo(p: PopupMenu, text: String, why: String) -> void:
-	p.add_item(text)
+	p.add_item(text, _no_command_id())
 	var i := p.item_count - 1
 	p.set_item_disabled(i, true)
 	p.set_item_tooltip(i, why)
@@ -829,7 +849,7 @@ func _todo(p: PopupMenu, text: String, why: String) -> void:
 ##
 ## Returns the row index, since every caller refreshes it later.
 func _readout(p: PopupMenu, text: String, why: String) -> int:
-	p.add_item(text)
+	p.add_item(text, _no_command_id())
 	var i := p.item_count - 1
 	p.set_item_disabled(i, true)
 	p.set_item_tooltip(i, why)
@@ -843,7 +863,7 @@ func _readout(p: PopupMenu, text: String, why: String) -> int:
 ##
 ## Returns the row index; a caller that rewrites the line later needs it.
 func _signpost(p: PopupMenu, text: String) -> int:
-	p.add_item(text)
+	p.add_item(text, _no_command_id())
 	var i := p.item_count - 1
 	p.set_item_disabled(i, true)
 	p.set_item_metadata(i, META_SIGNPOST)

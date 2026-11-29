@@ -746,8 +746,14 @@ func run_search(row: Dictionary) -> String:
 
 ## The live row for a stored `pin_key`, or an empty Dictionary when the command
 ## is gone from this build (callers show "not in this build"; never delete it).
+##
+## Audit X-18 (2026-11-29): only a row that can run answers. A readout prints a value, and before
+## `DccMenus.ID_NO_COMMAND_FIRST` one shared a command's id (File's "asset packs" readout took `menu:17`, the key
+## of Change locations…), so the first-match walk handed a pin the readout. A readout is skipped whatever its id.
 func find_pin(pin_key: String) -> Dictionary:
 	for r in _rows:
+		if String(r.get("kind", "")) == "readout":
+			continue
 		if String(r.get("pin_key", "")) == pin_key:
 			return r
 	return {}

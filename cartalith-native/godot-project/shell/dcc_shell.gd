@@ -2853,7 +2853,20 @@ func add_menu(title: String, on_built: Callable) -> MenuButton:
 	var popup := mb.get_popup()
 	style_popup(popup)
 	on_built.call(popup)
+	## Audit X-19 (2026-11-29): connected after `on_built`, so it runs after every refresher that changes the rows.
+	popup.about_to_popup.connect(_fit_popup_below.bind(mb, popup))
 	return mb
+
+## Audit X-19 (2026-11-29): caps a bar menu's height at the room below its button, so a menu taller than that
+## scrolls instead of being shifted up over the button. Measured on a touch bar at 1600 x 900 `--density=1.0`:
+## File is 951 tall, Godot moved it to y -20, and the release of the mouse click that opened it landed on row 0
+## and ran `New world…` every time. Below its button the release lands on the button, never on a row. Every form
+## and every menu, since a short desktop window has the same geometry; a menu that fits is unchanged.
+## Must never cap at zero or less (a window with no room left keeps Godot's own placement).
+func _fit_popup_below(mb: MenuButton, popup: PopupMenu) -> void:
+	var room := int(get_viewport().get_visible_rect().size.y - mb.get_global_rect().end.y)
+	if room > 0:
+		popup.max_size = Vector2i(16384, room)  ## 16384: Godot's own texture-size ceiling, i.e. no cap on the width.
 
 ## The canvas's own menu panel. **The body moved to `DccWidgets.style_popup()`
 ## 2026-08-25** and this is now a delegate, kept because `menus.gd` and
@@ -5682,6 +5695,8 @@ func _build_right_dock(as_sheet: bool = false) -> Control:
 	head_pad.add_theme_constant_override("margin_left", 6)
 	head_pad.add_theme_constant_override("margin_right", 12)
 	head_pad.add_child(head)
+	if as_sheet:
+		head_pad.gui_input.connect(_on_right_sheet_head_input)  ## G-15: a tap on the header raises a peeked sheet
 	col.add_child(head_pad)
 	col.add_child(DccTheme.rule())
 	col.add_child(_dock_readout("right"))
@@ -12513,9 +12528,37 @@ func _close_requested() -> void:
 ## `right_dock.gd` calls it when a map tap selects a mark (a landmark ring, an
 ## icon glyph), whose detail lands in that sheet and would otherwise stay
 ## closed. A no-op off the phone.
-func phone_show_right_sheet() -> void:
+##
+## `peek` (audit G-15; Ruling IK, IA-1 and Q9, 2026-11-29): a tool's reading (Measure, Region) opens the sheet at its
+## peek, a strip above the bottom nav tall enough for the header and the reading's lead value (`RIGHT_SHEET_PEEK_DP`),
+## so the reading is on screen with no tap, the armed tool's next tap still reaches the map above it, and MENU and the
+## tabs stay reachable (the first probe of a half sheet found MENU under it until it ended above the nav). A tap on
+## the sheet's header raises it full-screen (`_on_right_sheet_head_input`). Every other open is full-screen, as
+## before: `_set_sheet_open()` restores the full rect on each open.
+func phone_show_right_sheet(peek: bool = false) -> void:
 	if DccTheme.is_phone():
 		_set_sheet_open("right", true)
+		if peek:
+			_right_sheet_peek = true
+			var bottom := -_phone_nav_reserve()
+			right_dock.set_anchor(SIDE_TOP, 1.0, true)  ## keep_offset: the two offsets below then place it
+			right_dock.offset_bottom = bottom
+			right_dock.offset_top = bottom - _ptap(RIGHT_SHEET_PEEK_DP)
+
+## The right sheet's peek height in dp: its 44 dp header, the context readout row, and a reading's section title and
+## lead value (Measure's Total length). A labelled judgement, checked on the frame `g15_phone_measure_two_taps`
+## (`tools/g15_measure_drive.gd`, 450 x 975 at density 1.171875), where the lead value is drawn whole in the strip.
+const RIGHT_SHEET_PEEK_DP := 150.0
+## True while the right sheet sits at its peek (`phone_show_right_sheet(true)`); every other open clears it.
+var _right_sheet_peek := false
+
+## A tap on the right sheet's header while it sits at its peek raises it full-screen: the proposal's "a tap raises
+## it further" (Q9). Does nothing once the sheet is full; the ✕ is a Button and takes its own press first.
+func _on_right_sheet_head_input(ev: InputEvent) -> void:
+	var mb := ev as InputEventMouseButton
+	if _right_sheet_peek and mb != null and mb.button_index == MOUSE_BUTTON_LEFT and not mb.pressed:
+		_right_sheet_peek = false
+		right_dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 ## Closes the phone's right sheet if it is open; a no-op otherwise and off the phone. The twin of
 ## `phone_show_right_sheet()`: `DccApp._on_element_tapped` calls it once a tap's action chips are up, because the
@@ -12542,6 +12585,9 @@ func _set_sheet_open(side: String, open: bool) -> void:
 		_right_sheet_open = open
 		right_dock.visible = open
 		if open:
+			## Full screen unless `phone_show_right_sheet(true)` puts it at its peek right after (audit G-15).
+			_right_sheet_peek = false
+			right_dock.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 			_reset_dock_scroll(_right_dock_scroll)
 
 ## `phone_menu.gd::_render()` zeroes its own scroll the same way on every
