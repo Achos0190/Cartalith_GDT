@@ -1,0 +1,68 @@
+extends SceneTree
+## Ruling IB scratch check (not committed; kept as evidence text): the Rust port of the City Viewer's shore
+## (`cartalith_urban::wallhug::drawn_town_shore`, through `town_debug_json`'s `view_shore`) against the viewer's own
+## `urban_shore.gd` smoothing of the same layout's `water_mask_runs`: the largest distance from a Rust segment end to
+## the viewer's smoothed rings, per town. Usage: --seed N --gw W --gh H --ids a,b [--params FILE]
+const SHORE := preload("res://shell/urban_shore.gd")
+
+func _init() -> void:
+	var a := OS.get_cmdline_user_args()
+	var seed := 246371
+	var gw := 384
+	var gh := 288
+	var ids := PackedInt32Array()
+	var params := ""
+	var i := 0
+	while i < a.size():
+		match a[i]:
+			"--seed": seed = int(a[i + 1])
+			"--gw": gw = int(a[i + 1])
+			"--gh": gh = int(a[i + 1])
+			"--params": params = a[i + 1]
+			"--ids":
+				for t in a[i + 1].split(","):
+					ids.append(int(t))
+		i += 2
+	var wg: WorldGen = WorldGen.new()
+	wg.set_villages_enabled(true)
+	if params != "":
+		var f := FileAccess.open(params, FileAccess.READ)
+		var known: Dictionary = wg.get_params()
+		var set := {}
+		while not f.eof_reached():
+			var line := f.get_line()
+			var k := line.get_slice(": ", 0)
+			if not known.has(k) or line.find(": ") < 0:
+				continue
+			var v := line.get_slice(": ", 1).strip_edges()
+			match typeof(known[k]):
+				TYPE_BOOL: set[k] = v == "true"
+				TYPE_INT: set[k] = int(v)
+				TYPE_FLOAT: set[k] = float(v)
+				_: set[k] = v
+		wg.set_params(set)
+	wg.generate_sized(seed, 800.0, gw, gh)
+	wg.set_params({"civ.bank_sites": true})
+	var bad := 0
+	for id in ids:
+		var lay: Dictionary = wg.urban_layouts(PackedInt32Array([id]))[0]
+		var s := SHORE.smooth_rings(lay.get("water_mask_runs", []))
+		var dump: Dictionary = JSON.parse_string(wg.town_debug_json(id, 50.0))
+		var segs: Array = dump.get("view_shore", [])
+		var worst := 0.0
+		var n := 0
+		for sg in segs:
+			for p in [Vector2(sg[0], sg[1]), Vector2(sg[2], sg[3])]:
+				var best := INF
+				for ring in s["smooth"]:
+					var r: PackedVector2Array = ring
+					for k in r.size():
+						var q := Geometry2D.get_closest_point_to_segment(p, r[k], r[(k + 1) % r.size()])
+						best = minf(best, p.distance_to(q))
+				worst = maxf(worst, best)
+				n += 1
+		print("SHOREPORT seed %d #%d: %d Rust segment ends, %d viewer rings; largest distance to the viewer's shore %.6f m" % [seed, id, n, s["smooth"].size(), worst])
+		if n == 0 or worst > 0.01:
+			bad += 1
+	print("SHOREPORT RESULT: %s" % ("PASS" if bad == 0 else "FAIL"))
+	quit(0 if bad == 0 else 1)

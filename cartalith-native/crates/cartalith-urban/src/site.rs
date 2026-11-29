@@ -418,6 +418,13 @@ impl Site {
     pub fn riverbank(&self) -> bool {
         self.bank.is_some()
     }
+    /// **Not the reference** (Ruling IB): whether `p` is in the river's
+    /// channel on a riverbank site ([`Site::riverbank`]): the half of
+    /// [`Site::is_water`]'s riverbank test that reads the centreline and the
+    /// width, without the open-water raster. `false` on any other site.
+    pub fn in_channel(&self, p: Vec2) -> bool {
+        self.bank.is_some() && self.river_dist_synth(p) < self.river_w / 2.0
+    }
     /// **Not the reference** (Ruling FN, `crate::stretch`): lay this site's
     /// town out in the stretched frame `f` (`None` clears it). Set by
     /// `generate` once the market is placed, before any street is laid.

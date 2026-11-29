@@ -1604,7 +1604,32 @@ impl WorldGen {
                 .collect();
             // Ruling HS: the setback record (absent: none), its reasons' bits and the distance it records.
             let setback = l.setback.map(|sb| serde_json::json!({ "water": if sb.water == cartalith_civ::setback::SetbackWater::Coast { "coast" } else { "river" }, "reasons": sb.reasons, "to_m": sb.to.map(|t| t.1), "text": sb.describe() }));
+            // Ruling IB (the shore-wall row): what the map draws at each wall vertex, by the map's own point tests (the
+            // grid's classes, exactly), so a wall vertex on drawn water is counted without the grid's rounding.
+            let ring_class: Vec<String> = l.wall.ring.iter().flatten().map(|&v| {
+                let g = self.town_grid(&l, s.placement.x, s.placement.y, v);
+                if strokes.covering(g).is_some() {
+                    "3".to_string()
+                } else {
+                    match water.as_ref().map_or(crate::town_water::LAND, |w| w.class_at(field, g.0 - 0.5, g.1 - 0.5)) {
+                        crate::town_water::SEA => "1",
+                        crate::town_water::LAKE => "2",
+                        _ => "0",
+                    }
+                    .to_string()
+                }
+            }).collect();
+            // Ruling IB: the shore the City Viewer draws (the open-water raster smoothed as `urban_shore.gd` does,
+            // `cartalith_urban::wallhug::drawn_town_shore`) and the map's drawn shore the town was handed, as segments.
+            let seg = |v: &[(cartalith_civ::urban_adapter::Vec2, cartalith_civ::urban_adapter::Vec2)]| v.iter().map(|(a, b)| serde_json::json!([a.x, a.y, b.x, b.y])).collect::<Vec<_>>();
+            let (view_shore, map_shore) = crate::town_measures::laid_ctx(ctx, &l).water.as_ref().map_or((Vec::new(), Vec::new()), |w| {
+                let raster = w.ctx.open_water.as_deref().unwrap_or(&[]);
+                (seg(&cartalith_civ::urban_adapter::drawn_town_shore(raster, w.ctx.mw, w.ctx.mh, w.ctx.cell_m)), seg(&w.shore))
+            });
             Some(serde_json::json!({
+                "view_shore": view_shore,
+                "map_shore": map_shore,
+                "ring_class": ring_class,
                 "setback": setback,
                 "setback_refused": l.setback_refused,
                 "over": over,

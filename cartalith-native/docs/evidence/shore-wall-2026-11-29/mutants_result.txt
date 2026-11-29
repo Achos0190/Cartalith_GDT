@@ -1,0 +1,21 @@
+M1 reach 30 -> 35                        KILLED wallhug::tests::a_raster_staircase_is_set_on_the_drawn_shore ; wallhug::tests::a_run_across_the_shore_and_a_wall_with_no_shore_are_left 
+M2 inset 1 -> 0.5                        KILLED wallhug::tests::a_raster_staircase_is_set_on_the_drawn_shore ; wallhug::tests::a_settled_wall_never_stands_on_the_maps_water ; wallhug::tests::a_run_across_the_shore_and_a_wall_with_no_shore_are_left 
+M3 taper 40 -> 20                        KILLED wallhug::tests::a_raster_staircase_is_set_on_the_drawn_shore 
+M4 guard's water side ignored            KILLED wallhug::tests::a_settled_wall_never_stands_on_the_maps_water 
+M5 a sample on wet water settles         KILLED wallhug::tests::a_run_across_the_shore_and_a_wall_with_no_shore_are_left 
+M6 a settled point on wet water kept     KILLED wallhug::tests::a_run_across_the_shore_and_a_wall_with_no_shore_are_left 
+M7 viewer pull limit 0.3 -> 0.6          KILLED wallhug::tests::the_viewers_shore_is_traced_and_smoothed_off_the_raster 
+M8 box edge 4 -> 2 cells                 KILLED wallhug::tests::the_viewers_shore_is_traced_and_smoothed_off_the_raster 
+M9 drawn shore turned the wrong way      KILLED urban_adapter::tests::the_drawn_shore_follows_a_notch_between_lattice_corners ; urban_adapter::tests::the_drawn_shore_is_traced_onto_the_maps_own_line 
+M10 no refinement                        KILLED urban_adapter::tests::the_drawn_shore_follows_a_notch_between_lattice_corners 
+M11 refine tolerance 0.1 -> 10           KILLED urban_adapter::tests::the_drawn_shore_follows_a_notch_between_lattice_corners 
+M12 rules version 10 -> 9                KILLED town_freeze::tests::the_rules_version_and_fixture_hashes_are_pinned 
+M13 settle not called                    KILLED town_freeze::tests::the_rules_version_and_fixture_hashes_are_pinned 
+M14 no channel edges                     KILLED town_freeze::tests::the_rules_version_and_fixture_hashes_are_pinned 
+M15 Chaikin passes 2 -> 0                KILLED wallhug::tests::the_viewers_shore_is_traced_and_smoothed_off_the_raster 
+M16 streets not checked                  KILLED wallhug::tests::a_settled_wall_never_swallows_a_street_outside_it 
+M17 lots not checked                     KILLED wallhug::tests::a_settled_wall_never_swallows_a_street_outside_it 
+M18 street clearance 8 -> 0              KILLED wallhug::tests::a_settled_wall_never_swallows_a_street_outside_it 
+M19 river step 0.5 -> 1                  KILLED wallhug::tests::a_run_across_the_shore_and_a_wall_with_no_shore_are_left 
+M20 no graze rule                        KILLED wallhug::tests::a_wall_grazing_the_shore_is_left 
+restored, hashes checked

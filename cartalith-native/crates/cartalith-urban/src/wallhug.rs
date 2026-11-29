@@ -1453,6 +1453,469 @@ fn dry_route(a: Vec2, b: Vec2, dry: &dyn Fn(Vec2) -> bool) -> Option<Vec<Vec2>> 
     Some(pts)
 }
 
+/// How far from the drawn shore, metres, [`settle_on_shore`] takes a ring
+/// point onto it. **A labelled judgement**: a raster-bound wall stands at
+/// most one 22 m water cell plus [`SHORE_ROUTE_CLEAR_M`] off the drawn shore,
+/// 28 m; 30 m takes every such point and no stretch of wall that stands back
+/// from the water on purpose further than that.
+pub const SETTLE_REACH_M: f64 = 30.0;
+
+/// How far inland of the drawn shore (and of the map's, where that is
+/// further inland), metres, [`settle_on_shore`] sets a point. **A labelled judgement**: twice [`SETTLE_SIMPLIFY_M`], so a chord
+/// between two settled points that bows toward the water by the simplify's
+/// tolerance still stands half a metre clear of it; the wall's face on the
+/// shoreline, as a sea wall stands.
+pub const SETTLE_INSET_M: f64 = 1.0;
+
+/// The tolerance, metres, [`settle_on_shore`] simplifies a settled stretch to
+/// (Douglas-Peucker, [`simplify`]). **A labelled judgement**: half a metre,
+/// under a wall's own drawn width, so a straight shore keeps two vertices and
+/// a curved one a vertex every few tens of metres.
+pub const SETTLE_SIMPLIFY_M: f64 = 0.5;
+
+/// The longest stretch of a ring, metres, beyond [`SETTLE_REACH_M`] (and
+/// within twice it) that [`settle_on_shore`] joins to the runs on the shore
+/// either side. **A labelled judgement**: three 22 m water cells, so a
+/// raster staircase that steps in and out across the reach is set on the
+/// shore whole and does not leave teeth; a wall that turns inland for longer
+/// than that keeps its turn.
+pub const SETTLE_GAP_M: f64 = 66.0;
+
+/// How far along the ring, metres, from each end of a run [`settle_on_shore`]
+/// takes no sample onto the shore, so the wall runs straight from the last
+/// point off the shore to the first on it. **A labelled judgement**: over
+/// 40 m a wall coming off the reach (30 m out) meets the shore at about 37
+/// degrees, a slant and not a step; shorter, and the run's ends are the
+/// right-angle steps this row removes.
+pub const SETTLE_TAPER_M: f64 = 40.0;
+
+/// How far inland of a quay or waterfront street, metres, [`settle_on_shore`]
+/// lays a wall that would otherwise take the street in. **A labelled
+/// judgement**: the wall's own clearance from a street it fronts
+/// ([`CLEARANCE_M`]), so the street keeps its width outside the wall.
+pub const SETTLE_STREET_CLEAR_M: f64 = CLEARANCE_M;
+
+/// The pull limit of [`drawn_town_shore`]'s smoothing, in water cells: the
+/// City Viewer's own `urban_shore.gd` `PULL_LIMIT_CELLS` (its labelled
+/// judgement, 2026-11-15), so the shore the wall is set on is the shore the
+/// viewer draws.
+pub const VIEW_PULL_LIMIT_CELLS: f64 = 0.3;
+/// The averaging passes of [`drawn_town_shore`]: `urban_shore.gd`'s
+/// `SMOOTH_PASSES`, for the same reason.
+pub const VIEW_SMOOTH_PASSES: usize = 8;
+/// How near the box's edge, in water cells, [`drawn_town_shore`] drops a
+/// segment. **A labelled judgement**: the averaging spreads a corner about
+/// four cells each way (`urban_shore.gd`'s own note), so where the water
+/// meets the box's edge the traced edge bends round for four cells; a town's
+/// wall stands well inside its box.
+pub const VIEW_EDGE_CELLS: f64 = 4.0;
+/// The Chaikin passes of [`drawn_town_shore`]: `urban_shore.gd`'s
+/// `CHAIKIN_PASSES`, for the same reason.
+pub const VIEW_CHAIKIN_PASSES: usize = 2;
+
+/// **Not the reference** (Ruling IB, owner 2026-11-28, `OUTSTANDING_WORK.md`
+/// 1a): the lake and sea shore the City Viewer draws for a town whose water
+/// raster is `raster` (`mw` x `mh` cells of `cell` metres, `1` water), as
+/// segments in local metres, each with the water on its left (along
+/// `(-(b - a).y, (b - a).x)`, the right hand walking in `y`-down screen
+/// space). A port of `godot-project/shell/urban_shore.gd`'s `trace_rings`,
+/// `relax` and `chaikin` (the cell boundary traced as rings of unit steps,
+/// [`VIEW_SMOOTH_PASSES`] of `[1, 2, 1] / 4` averaging held within
+/// [`VIEW_PULL_LIMIT_CELLS`] of each traced vertex, [`VIEW_CHAIKIN_PASSES`] of
+/// corner cutting), less every segment within [`VIEW_EDGE_CELLS`] of the
+/// box's edge (the box's edge and the corners the smoothing rounds into it,
+/// not a shore). Why: the viewer draws the town's water from
+/// this raster, smoothed, so a wall set on any other line stands in its water
+/// or back from it. **Must never** be read as what counts as water: the
+/// raster is.
+pub fn drawn_town_shore(raster: &[u8], mw: usize, mh: usize, cell: f64) -> Vec<(Vec2, Vec2)> {
+    if raster.len() != mw * mh || !(cell > 0.0) {
+        return Vec::new();
+    }
+    let wet = |i: usize, j: usize| raster[j * mw + i] == 1;
+    let stride = mw + 1;
+    // Directed unit edges, water on the right walking in `y`-down space, keyed by start corner in first-touch
+    // order (the viewer's dictionary order), a corner's outgoing edges taken last first, as the viewer does.
+    let mut order: Vec<usize> = Vec::new();
+    let mut out: std::collections::HashMap<usize, Vec<usize>> = std::collections::HashMap::new();
+    let mut add = |a: usize, b: usize| {
+        for k in [a, b] {
+            out.entry(k).or_insert_with(|| {
+                order.push(k);
+                Vec::new()
+            });
+        }
+        out.get_mut(&a).expect("added").push(b);
+    };
+    for j in 0..mh {
+        for i in 0..mw {
+            if !wet(i, j) {
+                continue;
+            }
+            if j == 0 || !wet(i, j - 1) {
+                add(j * stride + i, j * stride + i + 1);
+            }
+            if i == mw - 1 || !wet(i + 1, j) {
+                add(j * stride + i + 1, (j + 1) * stride + i + 1);
+            }
+            if j == mh - 1 || !wet(i, j + 1) {
+                add((j + 1) * stride + i + 1, (j + 1) * stride + i);
+            }
+            if i == 0 || !wet(i - 1, j) {
+                add((j + 1) * stride + i, j * stride + i);
+            }
+        }
+    }
+    let at = |c: usize| Vec2::new((c % stride) as f64 * cell, (c / stride) as f64 * cell);
+    let mut segs = Vec::new();
+    for &start in &order {
+        while out.get(&start).is_some_and(|v| !v.is_empty()) {
+            let mut ring = Vec::new();
+            let mut cur = start;
+            loop {
+                ring.push(at(cur));
+                let Some(nxt) = out.get_mut(&cur).and_then(Vec::pop) else { break };
+                cur = nxt;
+                if cur == start {
+                    break;
+                }
+            }
+            if ring.len() < 4 {
+                continue;
+            }
+            // `relax`: averaging held within the pull limit of the traced vertex.
+            let (n, limit) = (ring.len(), cell * VIEW_PULL_LIMIT_CELLS);
+            let mut cur_r = ring.clone();
+            for _ in 0..VIEW_SMOOTH_PASSES {
+                cur_r = (0..n)
+                    .map(|k| {
+                        let v = (cur_r[(k + n - 1) % n] + cur_r[k] * 2.0 + cur_r[(k + 1) % n]) * 0.25;
+                        let off = v - ring[k];
+                        let l = off.dot(off).sqrt();
+                        if l > limit { ring[k] + off * (limit / l) } else { v }
+                    })
+                    .collect();
+            }
+            // `chaikin`: each edge gives its points a quarter and three quarters along.
+            for _ in 0..VIEW_CHAIKIN_PASSES {
+                let m = cur_r.len();
+                cur_r = (0..m).flat_map(|k| [cur_r[k].lerp(cur_r[(k + 1) % m], 0.25), cur_r[k].lerp(cur_r[(k + 1) % m], 0.75)]).collect();
+            }
+            let (wm, hm) = (mw as f64 * cell, mh as f64 * cell);
+            let m = cur_r.len();
+            for k in 0..m {
+                let (a, b) = (cur_r[k], cur_r[(k + 1) % m]);
+                let c = a.lerp(b, 0.5);
+                if c.x.min(c.y).min(wm - c.x).min(hm - c.y) > cell * VIEW_EDGE_CELLS {
+                    segs.push((a, b));
+                }
+            }
+        }
+    }
+    segs
+}
+
+/// **Not the reference** (**Ruling IB**, owner 2026-11-28, `OUTSTANDING_WORK.md`
+/// 1a, the shore-wall staircase; reached only with `GenOpts::bank_sites`,
+/// through [`settle_wall_on_shore`]): `ring` with every run of vertices within
+/// [`SETTLE_REACH_M`] of the drawn lake or sea shore `shore` (segments, each
+/// with the water on its left: [`drawn_town_shore`], the shore the City
+/// Viewer draws) set on that shore, and never on the map's own water `guard`
+/// (the host's `cartalith_civ::urban_adapter::drawn_shore`, same convention;
+/// a point within [`SETTLE_INSET_M`] of it or past it goes to it, that far
+/// inland) or on the water `wet` says is the map's (a river's channel). The
+/// ring is sampled every
+/// [`SHORE_STEP_M`]; a run of samples within the reach (a gap beyond it of at
+/// most [`SETTLE_GAP_M`], within twice the reach, joined in) goes, sample by
+/// sample, to the nearest shore point, set [`SETTLE_INSET_M`] onto the land
+/// (none within [`SETTLE_TAPER_M`] of either end; a run shorter than both
+/// tapers grazes the shore and is left), between the samples beyond the reach
+/// either side, and is simplified to
+/// [`SETTLE_SIMPLIFY_M`]. A run with a sample on the map's water (the water
+/// side of `guard`, or `wet`: a gated river wall's crossing), a settled point
+/// still on `wet` after stepping inland half a metre at a time (at most
+/// [`SETTLE_REACH_M`]), or a new line that would cross either shore keeps its old
+/// vertices; a run whose line on the shore would take in any of `streets` (a
+/// quay or waterfront street outside the wall, swept between the old line and
+/// the new) is laid parallel to the shore instead,
+/// [`SETTLE_STREET_CLEAR_M`] (else half or a quarter of it) inland of the
+/// furthest such street, and keeps
+/// its old vertices where that would take a street in too or leave any of
+/// `lots` (the lots' centres) outside;
+/// where a new line makes the ring cross itself, the small
+/// loops are cut off ([`untangle`]), else the runs that cross go back to their
+/// old vertices. `None` when nothing moved or every sample is within the
+/// reach (a town ringed by water).
+///
+/// Why: the town's water is a 22 m raster, so a wall along it (the circuit's
+/// bank walk, [`shore_snap`], Ruling HQ's [`ring_round_water`]) stood up to a
+/// cell back from the drawn shore and drew the raster's cell edges as a
+/// staircase (PS-6 item 4, 483920 #5 and #16 at 384), with or without
+/// parallel streets. **Must never** move a point farther than twice
+/// [`SETTLE_REACH_M`] from the shore, set a point on the map's water, or
+/// draw a new edge that crosses the ring or either shore.
+pub fn settle_on_shore(ring: &[Vec2], shore: &[(Vec2, Vec2)], guard: &[(Vec2, Vec2)], wet: &dyn Fn(Vec2) -> bool, streets: &[Vec2], lots: &[Vec2]) -> Option<Vec<Vec2>> {
+    let n = ring.len();
+    if n < 3 || shore.is_empty() {
+        return None;
+    }
+    // The nearest shore point to `p` within `reach`, the unit normal from it onto the land, and whether `p` is on
+    // the water's side.
+    let nearest_on = |segs: &[(Vec2, Vec2)], p: Vec2, reach: f64| -> Option<(Vec2, Vec2, bool)> {
+        let (mut best, mut bd) = (None, reach);
+        for &(a, b) in segs {
+            let ab = b - a;
+            let l2 = ab.dot(ab);
+            if l2 <= 0.0 {
+                continue;
+            }
+            let q = a + ab * ((p - a).dot(ab) / l2).clamp(0.0, 1.0);
+            let d = q.dist(p);
+            if d <= bd {
+                let l = l2.sqrt();
+                // The host turns each segment with the water on its left (`-ab.y, ab.x`): the land is on its right.
+                best = Some((q, Vec2::new(ab.y / l, -ab.x / l), ab.cross(p - a) > 0.0));
+                bd = d;
+            }
+        }
+        best
+    };
+    let nearest = |p: Vec2, reach: f64| nearest_on(shore, p, reach);
+    // A settled point kept off the map's water: within the inset of the map's shore, or past it, it goes to it.
+    let guarded = |t: Vec2| match nearest_on(guard, t, SETTLE_INSET_M) {
+        Some((q, land, _)) => q + land * SETTLE_INSET_M,
+        None => match nearest_on(guard, t, 2.0 * SETTLE_REACH_M) {
+            Some((q, land, true)) => q + land * SETTLE_INSET_M,
+            _ => t,
+        },
+    };
+    // The ring sampled every [`SHORE_STEP_M`], each sample with whether it is one of the ring's own vertices.
+    let mut samp: Vec<(Vec2, bool)> = Vec::new();
+    for k in 0..n {
+        let (a, b) = (ring[k], ring[(k + 1) % n]);
+        let m = (a.dist(b) / SHORE_STEP_M).ceil().max(1.0) as usize;
+        samp.extend((0..m).map(|t| (a.lerp(b, t as f64 / m as f64), t == 0)));
+    }
+    let ns = samp.len();
+    let mut on: Vec<bool> = samp.iter().map(|&(p, _)| nearest(p, SETTLE_REACH_M).is_some()).collect();
+    let start = (0..ns).find(|&i| !on[i])?;
+    // A stretch off the reach no longer than [`SETTLE_GAP_M`] between two on it, and within twice the reach, joins
+    // them: a staircase that steps in and out across the reach is one run, not teeth.
+    let mut k = 0;
+    while k < ns {
+        let i = (start + k) % ns;
+        if on[i] {
+            k += 1;
+            continue;
+        }
+        let len = (0..ns - k).take_while(|&d| !on[(i + d) % ns]).count();
+        let bounded = k > 0 && k + len < ns;
+        if bounded && len as f64 * SHORE_STEP_M <= SETTLE_GAP_M && (0..len).all(|d| nearest(samp[(i + d) % ns].0, 2.0 * SETTLE_REACH_M).is_some()) {
+            (0..len).for_each(|d| on[(i + d) % ns] = true);
+        }
+        k += len;
+    }
+    let (r, ro): (Vec<(Vec2, bool)>, Vec<bool>) = (0..ns).map(|k| (samp[(start + k) % ns], on[(start + k) % ns])).unzip();
+    // The ring as pieces in order: each `(settled, old)`, the old points always, the settled ones for a run that
+    // moved; a run whose settled line makes the ring cross itself goes back to its old points (below).
+    let mut pieces: Vec<(Option<Vec<Vec2>>, Vec<Vec2>)> = Vec::new();
+    let mut k = 0;
+    while k < ns {
+        // `r[k]` is off the shore: kept where it is a vertex, or where it bounds a run.
+        let e = (k + 1..ns).find(|&i| !ro[i]).unwrap_or(ns);
+        if r[k].1 || e > k + 1 || (k > 0 && ro[k - 1]) {
+            pieces.push((None, vec![r[k].0]));
+        }
+        if e > k + 1 {
+            // The run, with the sample off the shore either side, laid `offset` metres inland of the shore:
+            // `(settled, new line)`, `settled` `Some(true)` when a sample moved and `None` when one stood on the
+            // map's water (a wall the routing left across it), so the run stays as it was.
+            let lay = |offset: f64| -> (Option<bool>, Vec<Vec2>) {
+                let mut line: Vec<Vec2> = Vec::with_capacity(e - k + 1);
+                line.push(r[k].0);
+                let mut settled = Some(false);
+                for (t, &(p, _)) in r[k + 1..e].iter().enumerate() {
+                    let on_map = wet(p) || matches!(nearest_on(guard, p, 2.0 * SETTLE_REACH_M), Some((_, _, true)));
+                    match nearest(p, 2.0 * SETTLE_REACH_M).filter(|_| !on_map) {
+                        None => {
+                            settled = None;
+                            line.push(p);
+                        }
+                        Some((q, land, _)) => {
+                            // A sample within [`SETTLE_TAPER_M`] of the run's ends is left out, so the wall meets
+                            // the shore on a slant from the last point off it, not in a step.
+                            if (t + 1).min(e - k - 1 - t) as f64 * SHORE_STEP_M >= SETTLE_TAPER_M {
+                                // Stepped on inland, half a metre at a time, while it stands on the map's river (a
+                                // stroke drawn wider than the town's channel), at most [`SETTLE_REACH_M`].
+                                let mut to = guarded(q + land * offset);
+                                let mut back = 0.0;
+                                while wet(to) && back < SETTLE_REACH_M {
+                                    to = to + land * 0.5;
+                                    back += 0.5;
+                                }
+                                if wet(to) {
+                                    settled = None;
+                                }
+                                line.push(to);
+                            }
+                            settled = settled.map(|_| true);
+                        }
+                    }
+                }
+                line.push(r[e % ns].0);
+                // A run too short to keep a sample past both tapers grazes the shore rather than running along it.
+                if (e - k - 1) as f64 * SHORE_STEP_M < 2.0 * SETTLE_TAPER_M {
+                    settled = Some(false);
+                }
+                (settled, simplify(&line, SETTLE_SIMPLIFY_M))
+            };
+            // Whether a laid line can stand: it moved, it crosses neither shore, and the ground between the old line
+            // and it holds no street (a quay or waterfront street outside the wall would end up inside it, its gate
+            // gone).
+            let swept = |new: &[Vec2]| -> Vec<Vec2> { r[k..=e.min(ns - 1)].iter().map(|s| s.0).chain(std::iter::once(r[e % ns].0).filter(|_| e == ns)).chain(new.iter().rev().copied()).collect() };
+            let stands = |(settled, new): &(Option<bool>, Vec<Vec2>)| {
+                let sw = swept(new);
+                *settled == Some(true)
+                    && !streets.iter().chain(lots).any(|&p| point_in_poly(p, &sw))
+                    && new.windows(2).all(|w| !shore.iter().chain(guard).any(|&(c, d)| seg_int(w[0], w[1], c, d).is_some()))
+            };
+            // On the shore first; where that would take in a street, parallel to the shore just inland of the
+            // furthest street it would take in ([`SETTLE_STREET_CLEAR_M`] past it, else half or a quarter of that
+            // where a lot stands nearer): the wall keeps the streets between it and the water and loses the steps all
+            // the same, unless every such line would leave a lot outside.
+            let on_shore = lay(SETTLE_INSET_M);
+            let behind = {
+                let sw = swept(&on_shore.1);
+                streets.iter().filter(|&&p| point_in_poly(p, &sw)).filter_map(|&p| nearest(p, 2.0 * SETTLE_REACH_M).map(|(q, _, _)| q.dist(p))).fold(f64::NEG_INFINITY, f64::max)
+            };
+            let old: Vec<Vec2> = r[k + 1..e].iter().filter(|s| s.1).map(|s| s.0).collect();
+            let inland = [SETTLE_STREET_CLEAR_M, SETTLE_STREET_CLEAR_M / 2.0, SETTLE_STREET_CLEAR_M / 4.0];
+            let picked = std::iter::once(on_shore).chain(inland.into_iter().filter(|_| behind > f64::NEG_INFINITY).map(|c| lay(behind + c))).find(|l| stands(l));
+            pieces.push((picked.map(|(_, new)| new[1..new.len() - 1].to_vec()), old));
+        }
+        k = e;
+    }
+    let build = |pieces: &[(Option<Vec<Vec2>>, Vec<Vec2>)]| -> (Vec<Vec2>, Vec<usize>) {
+        let (mut out, mut owner) = (Vec::with_capacity(n), Vec::with_capacity(n));
+        for (pi, (new, old)) in pieces.iter().enumerate() {
+            let pts = new.as_ref().unwrap_or(old);
+            out.extend_from_slice(pts);
+            owner.extend(std::iter::repeat_n(pi, pts.len()));
+        }
+        (out, owner)
+    };
+    // While the ring crosses itself at an edge a settled run drew, the settled runs that own the crossing edges go
+    // back to their old points. A crossing between old edges alone was in the ring already and is left (`hug_wall`'s
+    // own business).
+    loop {
+        let (out, owner) = build(&pieces);
+        let m = out.len();
+        let mut culprits: Vec<usize> = Vec::new();
+        for a in 0..m {
+            for b in (a + 2)..m {
+                if a == 0 && b == m - 1 {
+                    continue;
+                }
+                let crossed = seg_int(out[a], out[(a + 1) % m], out[b], out[(b + 1) % m]).is_some_and(|h| h.t > 1e-6 && h.t < 1.0 - 1e-6 && h.u > 1e-6 && h.u < 1.0 - 1e-6);
+                if crossed {
+                    culprits.extend([a, (a + 1) % m, b, (b + 1) % m].iter().map(|&i| owner[i]).filter(|&pi| pieces[pi].0.is_some()));
+                }
+            }
+        }
+        if culprits.is_empty() {
+            return pieces.iter().any(|p| p.0.is_some()).then_some(out);
+        }
+        // A settled line folding on itself where its nearest shore point flips between two segments of a bend
+        // leaves a loop of a few square metres: cut off as the hug cuts its own ([`untangle`]), not undone.
+        if let Some(mut u) = untangle(&out) {
+            // The cut can leave a needle of a metre or two where the fold was (246371 #2 at 384 x 288, a 1.6 m hook
+            // turning 170 degrees): a vertex turning back by over 150 degrees with a side under a sample step goes.
+            let mut k = 0;
+            while u.len() > 3 && k < u.len() {
+                let m = u.len();
+                let (a, v, b) = (u[(k + m - 1) % m], u[k], u[(k + 1) % m]);
+                let (p, q) = (v - a, b - v);
+                let back = p.dot(q) < -(150.0f64.to_radians().cos().abs()) * p.dot(p).sqrt() * q.dot(q).sqrt();
+                if back && p.dot(p).min(q.dot(q)) < SHORE_STEP_M * SHORE_STEP_M {
+                    u.remove(k);
+                    k = k.saturating_sub(1);
+                } else {
+                    k += 1;
+                }
+            }
+            if !ring_self_crosses(&u) {
+                return Some(u);
+            }
+        }
+        culprits.into_iter().for_each(|pi| pieces[pi].0 = None);
+    }
+}
+
+/// [`settle_on_shore`] applied to a built wall (Ruling IB): the ring set on
+/// the shore the City Viewer draws ([`drawn_town_shore`] of the site's water
+/// raster: its open water on a riverbank site ([`Site::riverbank`]), as the
+/// host's `UrbanLayout::water_mask_runs` is, else its whole mask; and there
+/// the river channel's edges too), kept off the map's water `guard`, the
+/// channel and the map's drawn river strokes `rivers` (`(a, b, width)`), never taking in a street of `g` that stood wholly outside it nor
+/// leaving one of `parcels` that stood inside it outside, and every
+/// gate kept on the moved ring
+/// ([`nearest_on_ring`]). Nothing for a bastioned trace (its ring is the
+/// gorge, not the drawn wall), a wall with no ring, or a site with no water
+/// raster. Returns whether it moved the ring.
+pub fn settle_wall_on_shore(wall_state: &mut WallState, site: &Site, g: &Graph, parcels: &[Parcel], guard: &[(Vec2, Vec2)], rivers: &[(Vec2, Vec2, f64)]) -> bool {
+    if wall_state.style == "bastioned" {
+        return false;
+    }
+    let Some(w) = site.water_ctx() else { return false };
+    let raster = if site.riverbank() { w.open_water.as_deref().unwrap_or(&[]) } else { w.mask.as_slice() };
+    let mut shore = drawn_town_shore(raster, w.mw, w.mh, w.cell_m);
+    // On a riverbank site the viewer draws the river from its channel (`Site::water_poly`), which the raster does not
+    // hold: its edges are shore too, each turned with the channel on its left by asking `Site::in_channel` half a
+    // metre either side. An edge with the channel on both sides or neither (the band's end caps, a bend's fold) is
+    // not a shore.
+    if site.riverbank() {
+        let wp = &site.water_poly;
+        for k in 0..wp.len() {
+            let (a, b) = (wp[k], wp[(k + 1) % wp.len()]);
+            let d = b - a;
+            let l = d.dot(d).sqrt();
+            if l <= 0.0 {
+                continue;
+            }
+            let (m, nl) = (a.lerp(b, 0.5), Vec2::new(-d.y / l, d.x / l) * 0.5);
+            match (site.in_channel(m + nl), site.in_channel(m - nl)) {
+                (true, false) => shore.push((a, b)),
+                (false, true) => shore.push((b, a)),
+                _ => {}
+            }
+        }
+    }
+    let wet = |p: Vec2| site.in_channel(p) || rivers.iter().any(|&(a, b, w)| dist_pt_seg(p, a, b) < w / 2.0);
+    let Some(ring) = wall_state.ring.as_deref() else { return false };
+    // The live streets wholly outside the wall (a quay, a waterfront street), sampled every [`SHORE_STEP_M`]: what a
+    // settled run must not take in. A street through a gate stays through the moved wall, its gate kept on it.
+    let n = ring.len();
+    let outside = |a: Vec2, b: Vec2| !point_in_poly(a, ring) && !point_in_poly(b, ring) && !(0..n).any(|k| seg_int(a, b, ring[k], ring[(k + 1) % n]).is_some());
+    let streets: Vec<Vec2> = g
+        .edges
+        .iter()
+        .filter(|e| e.alive && outside(g.nodes[e.a].pt(), g.nodes[e.b].pt()))
+        .flat_map(|e| {
+            let (a, b) = (g.nodes[e.a].pt(), g.nodes[e.b].pt());
+            let m = (a.dist(b) / SHORE_STEP_M).ceil().max(1.0) as usize;
+            (0..=m).map(move |t| a.lerp(b, t as f64 / m as f64))
+        })
+        .collect();
+    // The lots inside the wall: what a run laid inland must not leave outside.
+    let lots: Vec<Vec2> = parcels.iter().map(|p| poly_centroid(&p.poly)).filter(|&c| point_in_poly(c, ring)).collect();
+    let Some(r) = settle_on_shore(ring, &shore, guard, &wet, &streets, &lots) else { return false };
+    for gt in wall_state.gates.iter_mut() {
+        gt.pt = nearest_on_ring(gt.pt, &r);
+    }
+    wall_state.ring = Some(r);
+    true
+}
+
 /// The point of the closed loop `ring` nearest `p` (`p` itself when it lies
 /// on the ring). For [`shore_snap`]'s caller, which keeps the wall's gates on
 /// the moved ring. `p` for a ring of fewer than two points.

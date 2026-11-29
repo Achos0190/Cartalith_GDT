@@ -1,0 +1,9 @@
+import json, sys, subprocess
+from PIL import Image
+src, out = sys.argv[1], sys.argv[2]
+subprocess.run([sys.executable, "-I", "plot_town.py", src, out + ".full.png"], check=True, capture_output=True)
+d = json.load(open(src)); k = 3 / d["step"]
+xs = [p[0] for p in d["ring"]]; ys = [p[1] for p in d["ring"]]
+m = 60
+im = Image.open(out + ".full.png").crop((int((min(xs) - m) * k), int((min(ys) - m) * k), int((max(xs) + m) * k), int((max(ys) + m) * k)))
+im.thumbnail((1600, 1600)); im.save(out); print(out, im.size)

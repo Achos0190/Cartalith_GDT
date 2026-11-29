@@ -1,0 +1,6 @@
+== 384
+crossings lost 0, gained 0
+== 2048
+crossings lost 0, gained 0
+== owner
+crossings lost 0, gained 0

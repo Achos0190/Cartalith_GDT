@@ -182,6 +182,8 @@
 //!   field away on the [`cartalith_urban::Town`] this function projects from.
 
 pub use cartalith_urban::riverbank::{RIVER_MIN_W_M, STREAM_WIDTH_M};
+/// Ruling IB: the shore the City Viewer draws for a town's water raster, for `cartalith-godot`'s census dump.
+pub use cartalith_urban::wallhug::drawn_town_shore;
 use cartalith_urban::{
     Economy, GenOpts, TerrainCtx, WaterCtx, generate, js_hypot, js_max, js_min, js_round,
 };
@@ -927,6 +929,12 @@ pub struct UmWater {
     /// water (one width for the town's river, a 22 m raster for the rest), and the wall of a town at a confluence
     /// kept a spike several hundred metres into a stroke the generator's water did not cover.
     pub strokes: Vec<(Vec2, Vec2, f64)>,
+    /// **Ruling IB** (owner 2026-11-28, `OUTSTANDING_WORK.md` 1a, the shore-wall staircase): the map's drawn lake and
+    /// sea shore through the box, as segments in the town's local metres ([`drawn_shore`]). Empty with no host test
+    /// of the map's water (`UrbanWorld::map_water`, which is `civ.bank_sites`). Read by
+    /// `cartalith_urban::wallhug::settle_on_shore` (through `GenOpts::drawn_shore`), which lays a shore wall along the
+    /// shore the City Viewer draws and never past this one, onto the map's water.
+    pub shore: Vec<(Vec2, Vec2)>,
 }
 
 /// `_umWaterCtx` (line 22300) — the real water near the settlement, packaged
@@ -1835,7 +1843,126 @@ fn finish_water_ctx(
         sea_frac: sea_cells as f64 / (mw * mh) as f64,
         to_sea: None,
         strokes: Vec::new(),
+        shore: w.map_water.map(|drawn| drawn_shore(&|x, y| {
+            let (gx, gy) = local_to_grid(x, y);
+            drawn(gx, gy)
+        }, mw, mh, cell_m)).unwrap_or_default(),
     })
+}
+
+/// How far, metres, the map's shore may bow off a [`drawn_shore`] segment before the segment is split there. **A
+/// labelled judgement**: a tenth of a metre, a tenth of the wall's inset (`cartalith_urban::wallhug::SETTLE_INSET_M`),
+/// so a wall a metre inland of the segments stands at least 0.9 m inland of the map's shore.
+pub const SHORE_REFINE_M: f64 = 0.1;
+
+/// The most times [`drawn_shore`] splits one lattice segment. **A labelled judgement**: six halvings take a 22 m
+/// segment to pieces of a third of a metre, past any bend the map's shore can make within a cell.
+pub const SHORE_REFINE_DEPTH: usize = 6;
+
+/// How many halvings [`drawn_shore`] spends finding where the map's shore crosses a lattice edge: 16 put the point
+/// within 22 m / 2^16 (a third of a millimetre) of the map's own test. **A labelled judgement**: far below any
+/// drawn width, and 16 tests per crossing edge.
+pub const SHORE_BISECT_STEPS: usize = 16;
+
+/// **Ruling IB** (owner 2026-11-28, `OUTSTANDING_WORK.md` 1a): the map's drawn lake and sea shore through a
+/// `mw` x `mh` box of `cell_m` cells, as segments in local metres, where `drawn(x, y)` is the map's own test at a
+/// local point ([`UrbanWorld::map_water`]). Marching squares over the cells' corners: each cell edge whose two
+/// corners disagree gets the point where the map's water starts, found by halving the edge
+/// [`SHORE_BISECT_STEPS`] times, and a cell with two such edges gets the segment between them; a cell with four
+/// (a saddle) is split by its centre's answer, the reference's own centre tap. Each segment `(a, b)` is turned so the
+/// map's water lies along `(-(b - a).y, (b - a).x)` from it (its left, with `y` up). So every vertex lies on the drawn
+/// shore to a third of a millimetre, and between vertices the line strays from the map's smooth shore (the zero
+/// line of a bilinear over map cells hundreds of metres wide) by the sagitta of a 22 m chord, millimetres.
+///
+/// Why: the town's water is a 22 m raster that calls a cell wet where the map draws water at any of five taps
+/// (`MAP_WATER_TAPS`), and the City Viewer draws that raster smoothed; a wall laid along the viewer's shore
+/// (`cartalith_urban::wallhug::settle_on_shore`, the shore-wall staircase of PS-6 and PS-7) must still never stand on
+/// the map's own water, which this line bounds. Each segment is then split
+/// where the map's shore bows more than [`SHORE_REFINE_M`] off it. Water narrower than a cell
+/// between two corners is missed here and stays in the raster, which keeps every wall and house off it. Must never
+/// return a point off the map's shore by more than the halving's precision.
+pub fn drawn_shore(drawn: &dyn Fn(f64, f64) -> bool, mw: usize, mh: usize, cell_m: f64) -> Vec<(Vec2, Vec2)> {
+    let at = |i: usize, j: usize| Vec2::new(i as f64 * cell_m, j as f64 * cell_m);
+    let wet: Vec<bool> = (0..=mh).flat_map(|j| (0..=mw).map(move |i| (i, j))).map(|(i, j)| { let p = at(i, j); drawn(p.x, p.y) }).collect();
+    let corner = |i: usize, j: usize| wet[j * (mw + 1) + i];
+    // The shore on the edge from `a` (wet `wa`) to `b`: halved until the step is spent.
+    let cross = |a: Vec2, wa: bool, b: Vec2| {
+        let (mut lo, mut hi) = (a, b);
+        for _ in 0..SHORE_BISECT_STEPS {
+            let m = lo.lerp(hi, 0.5);
+            if drawn(m.x, m.y) == wa { lo = m } else { hi = m }
+        }
+        lo.lerp(hi, 0.5)
+    };
+    // Each segment is turned so the map's water lies on its left, by the cell corner farthest from its line (on
+    // the side of the corner or corners it cuts off, whose answer is known): no further question to the map, whose
+    // shore can bow off a 22 m chord by centimetres.
+    let water_left = |a: Vec2, b: Vec2, corners: [(Vec2, bool); 4]| {
+        let d = b - a;
+        let (c, wet) = corners.into_iter().max_by(|x, y| d.cross(x.0 - a).abs().total_cmp(&d.cross(y.0 - a).abs())).expect("four corners");
+        if (d.cross(c - a) > 0.0) == wet { (a, b) } else { (b, a) }
+    };
+    let mut out = Vec::new();
+    for j in 0..mh {
+        for i in 0..mw {
+            let (c00, c10, c01, c11) = (corner(i, j), corner(i + 1, j), corner(i, j + 1), corner(i + 1, j + 1));
+            let (p00, p10, p01, p11) = (at(i, j), at(i + 1, j), at(i, j + 1), at(i + 1, j + 1));
+            // Top, right, bottom, left: the crossing on each edge whose corners disagree.
+            let e = [
+                (c00 != c10).then(|| cross(p00, c00, p10)),
+                (c10 != c11).then(|| cross(p10, c10, p11)),
+                (c01 != c11).then(|| cross(p01, c01, p11)),
+                (c00 != c01).then(|| cross(p00, c00, p01)),
+            ];
+            let hits: Vec<Vec2> = e.iter().flatten().copied().collect();
+            let k = [(p00, c00), (p10, c10), (p01, c01), (p11, c11)];
+            match hits.len() {
+                2 => out.push(water_left(hits[0], hits[1], k)),
+                4 => {
+                    let c = p00.lerp(p11, 0.5);
+                    let (t, r, b, l) = (hits[0], hits[1], hits[2], hits[3]);
+                    if drawn(c.x, c.y) == c00 {
+                        // The centre joins c00 and c11: the segments cut off c10 and c01.
+                        out.push(water_left(t, r, k));
+                        out.push(water_left(l, b, k));
+                    } else {
+                        out.push(water_left(t, l, k));
+                        out.push(water_left(r, b, k));
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    // Each segment bisected where the map's shore bows off it: across its midpoint (along its normal, half its length
+    // each way) the shore is found by halving, and where it stands over [`SHORE_REFINE_M`] off the chord the segment
+    // is split there, [`SHORE_REFINE_DEPTH`] times at most. A map shore bends sharply where its bilinear crosses a
+    // map cell's edge, between two lattice corners (912345 #31 at 384 x 288: a 3 m notch of sea the chord cut off).
+    let mut fine = Vec::with_capacity(out.len());
+    let mut stack: Vec<(Vec2, Vec2, usize)> = out.into_iter().rev().map(|(a, b)| (a, b, 0)).collect();
+    while let Some((a, b, depth)) = stack.pop() {
+        let d = b - a;
+        let l = d.x.hypot(d.y);
+        if depth >= SHORE_REFINE_DEPTH || l <= 2.0 * SHORE_REFINE_M {
+            fine.push((a, b));
+            continue;
+        }
+        // Along `n` from the midpoint lies the water (the segment's left).
+        let (m, n) = (a.lerp(b, 0.5), Vec2::new(-d.y / l, d.x / l));
+        let (lo, hi) = (m - n * (l / 2.0), m + n * (l / 2.0));
+        if drawn(lo.x, lo.y) || !drawn(hi.x, hi.y) {
+            fine.push((a, b));
+            continue;
+        }
+        let c = cross(lo, false, hi);
+        if c.dist(m) <= SHORE_REFINE_M {
+            fine.push((a, b));
+        } else {
+            stack.push((c, b, depth + 1));
+            stack.push((a, c, depth + 1));
+        }
+    }
+    fine
 }
 
 /// `_umTerrainCtx` (line 22403) — the land twin of [`um_water_ctx`]: a coarse
@@ -3716,6 +3843,10 @@ fn layout_opts(ctx: &UrbanContext, rules: Option<&Rules>) -> GenOpts {
         harbour_front: ctx.harbour_front,
         // Ruling FK item 1: the river carried to the sea, for the harbour
         // front's second layout only.
+        // Ruling IB: the map's drawn lake and sea shore (`UmWater::shore`), empty without `civ.bank_sites`.
+        drawn_shore: ctx.water.as_ref().map(|w| w.shore.clone()).unwrap_or_default(),
+        // Ruling IB: the map's drawn river strokes (`UmWater::strokes`), empty without `civ.bank_sites`.
+        drawn_rivers: ctx.water.as_ref().map(|w| w.strokes.clone()).unwrap_or_default(),
         water_to_sea: if ctx.harbour_front { ctx.water.as_ref().and_then(|w| w.to_sea.clone()) } else { None },
         // Ruling FN: a stretched river town's box and stretch.
         site_box: ctx.site_box,

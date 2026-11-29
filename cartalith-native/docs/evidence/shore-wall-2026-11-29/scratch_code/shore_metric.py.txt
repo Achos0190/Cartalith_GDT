@@ -1,0 +1,159 @@
+"""Shore-wall metrics over a `town_debug_json` dump (Ruling IB, OUTSTANDING 1a).
+
+  python -I shore_metric.py dump.json [...]
+
+Per town with a wall ring:
+  wet_v   ring vertices in the map's drawn lake/sea (grid class 1/2) or river stroke (3), a water gate's 15 m excepted
+          (`ring_class` from the dump when present: the map's own point test, exact; else the grid sample)
+  shore   ring samples every 1 m standing within NEAR_M of the drawn open-water shore (class 1/2 boundary)
+  dev     their distance to that shore, metres: p50 / p95 / max  (grid-limited: +-step/2)
+  core    the samples within NEAR_M of the shore and CORE_M (40 m) or more along the ring from one beyond it: the
+          shore stretch less its approach slants; its deviation p50 / p95 / max
+  parallel  how far the core strays from a line parallel to the shore: |distance - the median distance of the
+          ring within 40 m either way|, p95 / max (a wall at a constant offset scores 0, a staircase about its step)
+  --view-from F  takes the viewer's shore from dump F (a BEFORE dump has none; the raster is the same)
+  --view  measures shore, dev, stairs against the shore the City Viewer draws (the dump's `view_shore` segments,
+          `drawn_town_shore`) instead of the map's (grid class 1/2 boundary)
+  stairs  stair steps along the shore: two neighbouring ring vertices within NEAR_M of the shore, each turning
+          90 +- 15 degrees, the opposite way round, every side involved at most STAIR_SEG_M long (a raster step: the
+          22 m cell, twice over). A single right angle (where a wall leaves the shore) is not counted
+  steps60 the same with each turn 60 degrees or more (a raster step the routing pulled into a slant)
+  zig     the same vertices turning 30 degrees or more (the raster's diagonal zigzag, right angles included)
+"""
+import json, sys, math
+import numpy as np
+
+NEAR_M = 30.0
+CORE_M = 40
+STAIR_SEG_M = 50.0
+
+
+def shore_points(d):
+    g = np.frombuffer(d["grid"].encode(), dtype=np.uint8).reshape(d["gh"], d["gw"])
+    openw = (g == ord("1")) | (g == ord("2"))
+    st = d["step"]
+    pts = []
+    h = openw[:, 1:] != openw[:, :-1]
+    jj, ii = np.nonzero(h)
+    pts.append(np.stack([(ii + 1.0) * st, (jj + 0.5) * st], 1))
+    v = openw[1:, :] != openw[:-1, :]
+    jj, ii = np.nonzero(v)
+    pts.append(np.stack([(ii + 0.5) * st, (jj + 1.0) * st], 1))
+    return g, np.concatenate(pts, 0)
+
+
+def nearest(samples, bnd):
+    out = np.empty(len(samples))
+    for k in range(0, len(samples), 512):
+        s = samples[k:k + 512]
+        dd = ((s[:, None, :] - bnd[None, :, :]) ** 2).sum(-1)
+        out[k:k + 512] = np.sqrt(dd.min(1))
+    return out
+
+
+def seg_points(segs, step=0.5):
+    out = []
+    for ax, ay, bx, by in segs:
+        n = max(1, int(math.ceil(math.hypot(bx - ax, by - ay) / step)))
+        out += [(ax + (bx - ax) * t / n, ay + (by - ay) * t / n) for t in range(n + 1)]
+    return np.array(out) if out else np.zeros((0, 2))
+
+
+def metrics(d, shore="map"):
+    ring = d.get("ring") or []
+    if len(ring) < 3:
+        return None
+    g, bnd = shore_points(d)
+    if shore == "view":
+        bnd = seg_points(d.get("view_shore", []))
+    st = d["step"]
+    R = np.array(ring, float)
+    wg = [(x, y) for x, y, w in d["gates"] if w]
+    def cls(p):
+        i, j = int(p[0] // st), int(p[1] // st)
+        if 0 <= i < d["gw"] and 0 <= j < d["gh"]:
+            return chr(g[j, i])
+        return "0"
+    rc = d.get("ring_class")
+    wet_v = 0
+    for k, p in enumerate(R):
+        c = rc[k] if rc else cls(p)
+        if c in "123" and not any(math.hypot(p[0] - x, p[1] - y) <= 15.0 for x, y in wg):
+            wet_v += 1
+    if len(bnd) == 0:
+        return dict(n=len(R), wet_v=wet_v, shore=0, dev=(0, 0, 0), stairs=0, zig=0, core=0, devc=(0, 0, 0), steps60=0, par=(0, 0))
+    samp = []
+    n = len(R)
+    for k in range(n):
+        a, b = R[k], R[(k + 1) % n]
+        m = max(1, int(math.ceil(np.hypot(*(b - a)) / 1.0)))
+        for t in range(m):
+            samp.append(a + (b - a) * t / m)
+    samp = np.array(samp)
+    ds = nearest(samp, bnd)
+    near = ds[ds <= NEAR_M]
+    dv = nearest(R, bnd)
+    stairs = 0
+    zig = 0
+    turn = [0.0] * n  # signed turn at each vertex near the shore with short sides, degrees; 0 elsewhere
+    for k in range(n):
+        if dv[k] > NEAR_M:
+            continue
+        a, v, b = R[k - 1], R[k], R[(k + 1) % n]
+        u, w = v - a, b - v
+        lu, lw = np.hypot(*u), np.hypot(*w)
+        if lu < 1e-6 or lw < 1e-6 or lu > STAIR_SEG_M or lw > STAIR_SEG_M:
+            continue
+        ang = math.degrees(math.acos(max(-1, min(1, float(u @ w) / (lu * lw)))))
+        turn[k] = math.copysign(ang, u[0] * w[1] - u[1] * w[0])
+        if ang >= 30:
+            zig += 1
+    # A stair step: two neighbouring right-angle turns (90 +- 15 degrees) the opposite way round, joined by a side of at
+    # most STAIR_SEG_M, near the shore. A single right angle (a wall leaving the shore) is not one.
+    steps60 = 0
+    for k in range(n):
+        t0, t1 = turn[k], turn[(k + 1) % n]
+        if 75 <= abs(t0) <= 105 and 75 <= abs(t1) <= 105 and t0 * t1 < 0:
+            stairs += 1
+        if abs(t0) >= 60 and abs(t1) >= 60 and t0 * t1 < 0:
+            steps60 += 1
+    dev = (float(np.percentile(near, 50)), float(np.percentile(near, 95)), float(near.max())) if len(near) else (0, 0, 0)
+    # The shore stretches' core: 1 m samples within NEAR_M of the shore and at least CORE_M along the ring from any
+    # sample beyond it (the approach slants left out).
+    off = ds > NEAR_M
+    ns = len(ds)
+    gap = np.full(ns, 10 ** 9)
+    if off.any():
+        idx = np.nonzero(off)[0]
+        for k in range(ns):
+            dd = np.abs(idx - k)
+            gap[k] = int(np.minimum(dd, ns - dd).min())
+    core = ds[(~off) & (gap >= CORE_M)]
+    # How far the wall strays from a line parallel to the shore: each core sample's distance less the median distance
+    # of the ring within 40 m of it either way (a wall laid at a constant offset scores 0, a staircase its step).
+    ci = np.nonzero((~off) & (gap >= CORE_M))[0]
+    par = np.array([abs(ds[k] - np.median(ds[np.arange(k - 40, k + 41) % ns])) for k in ci]) if len(ci) else np.zeros(0)
+    parv = (float(np.percentile(par, 95)), float(par.max())) if len(par) else (0, 0)
+    devc = (float(np.percentile(core, 50)), float(np.percentile(core, 95)), float(core.max())) if len(core) else (0, 0, 0)
+    return dict(n=n, wet_v=wet_v, shore=len(near), dev=dev, stairs=stairs, zig=zig, core=len(core), devc=devc, steps60=steps60, par=parv)
+
+
+if __name__ == "__main__":
+    which = "map"
+    args = sys.argv[1:]
+    view_from = None
+    if args and args[0] in ("--view", "--map"):
+        which = args.pop(0)[2:]
+    if args and args[0] == "--view-from":
+        args.pop(0)
+        view_from = json.load(open(args.pop(0)))["view_shore"]
+    for f in args:
+        d = json.load(open(f))
+        if view_from is not None:
+            d["view_shore"] = view_from
+        m = metrics(d, which)
+        name = f.replace("\\", "/").split("/")[-1]
+        if m is None:
+            print("%s  no wall" % name)
+            continue
+        print("%s  verts %d  wet_v %d  shore_m %d  dev p50 %.1f p95 %.1f max %.1f m  stairs %d  steps60 %d  zig %d  core_m %d  core dev p50 %.1f p95 %.1f max %.1f  parallel p95 %.1f max %.1f" % (name, m["n"], m["wet_v"], m["shore"], *m["dev"], m["stairs"], m["steps60"], m["zig"], m["core"], *m["devc"], *m["par"]))

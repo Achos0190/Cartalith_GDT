@@ -331,6 +331,17 @@ pub struct GenOpts {
     /// ([`crate::setback::reseek_crossing`]) before the wet-street sweep. Set by [`generate`] alone, on the second
     /// layout of a set-back town that lost its crossing. `false` is the layout before the ruling.
     pub reseek_crossings: bool,
+    /// **Not the reference** -- Ruling IB (owner, 2026-11-28; `OUTSTANDING_WORK.md` 1a, the shore-wall staircase):
+    /// the map's drawn lake and sea shore through the box, as segments in local metres (the host's
+    /// `cartalith_civ::urban_adapter::drawn_shore`). Read only with [`Self::bank_sites`], by
+    /// [`crate::wallhug::settle_on_shore`], which lays a shore wall along the shore the City Viewer draws and never on
+    /// this water. Empty (the reference, and every host with no drawn water): the wall is still laid along the
+    /// viewer's shore, with no guard.
+    pub drawn_shore: Vec<(Vec2, Vec2)>,
+    /// **Not the reference** -- Ruling IB: the map's drawn river strokes through the box as `(a, b, width)` in local
+    /// metres (the host's `UmWater::strokes`, Ruling HN), read only with [`Self::bank_sites`] by
+    /// [`crate::wallhug::settle_wall_on_shore`], which keeps a settled wall off them. Empty: no stroke to keep off.
+    pub drawn_rivers: Vec<(Vec2, Vec2, f64)>,
 }
 
 /// `maxRf` (reference line 30967): the growth front's full radius, metres, for
@@ -1692,6 +1703,12 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
     // (`crate::wallhug::ring_off_water`). After the fit and the shore snap, whichever built the ring.
     if opts.bank_sites {
         crate::wallhug::wall_off_water(&mut wall_state, &site);
+        // **Not the reference** (Ruling IB, owner 2026-11-28; `OUTSTANDING_WORK.md` 1a): the wall where it runs
+        // along a lake, sea or river (the circuit's bank walk, the open-water snap and Ruling HQ's route, all on the
+        // 22 m raster's cell edges) is laid along the shore the City Viewer draws (on it, or parallel to it behind a
+        // quay or waterfront street), never on the map's drawn water, so it follows the shore and not the raster's
+        // staircase. Before the wall lots, so they plat against the wall that stays.
+        crate::wallhug::settle_wall_on_shore(&mut wall_state, &site, &g, &parcels, &opts.drawn_shore, &opts.drawn_rivers);
     }
     // **Not the reference** — a Ruling H departure (owner, 2026-09-22): lots
     // backing onto the wall from inside, and a faubourg against it outside.

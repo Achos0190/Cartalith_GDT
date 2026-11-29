@@ -1,0 +1,103 @@
+extends Node
+## Ruling IB scratch probe (not committed; kept in the evidence as text): City Viewer frames of shore-walled towns at
+## x1 (the opening frame), x4 and x16, the zoomed ones centred on the wall vertex nearest the town's drawn water (the
+## layout's `water_mask_runs`, which the viewer fills). The shell's own world, as `_viewerframe_probe.gd` makes it.
+## Usage (windowed): godot --path P --resolution 1600x1000 _shorewall_probe.tscn -- --seed N --ids a,b --out DIR --tag T
+## Asserts each id has a wall ring and that each frame is not blank (a positive control on the canvas's pixels).
+
+var _fails := 0
+
+func _ok(cond: bool, what: String) -> void:
+	print("  %s  %s" % ["PASS" if cond else "FAIL", what])
+	if not cond:
+		_fails += 1
+
+func _ready() -> void:
+	var seed_n := 483920
+	var ids: Array[int] = []
+	var out := ""
+	var tag := "x"
+	var args := OS.get_cmdline_user_args()
+	var i := 0
+	while i < args.size():
+		match args[i]:
+			"--seed": seed_n = int(args[i + 1])
+			"--out": out = args[i + 1]
+			"--tag": tag = args[i + 1]
+			"--ids":
+				for t in String(args[i + 1]).split(",", false):
+					ids.append(int(t))
+		i += 2
+	DirAccess.make_dir_recursive_absolute(out)
+	var vp := SubViewport.new()
+	vp.size = Vector2i(1600, 1000)
+	vp.gui_embed_subwindows = true
+	vp.render_target_update_mode = SubViewport.UPDATE_ALWAYS
+	add_child(vp)
+	var app: Node = load("res://shell/app.tscn").instantiate()
+	vp.add_child(app)
+	await get_tree().create_timer(1.0).timeout
+	var bridge = app.bridge
+	bridge.generate({"seed": seed_n, "width_km": 800.0, "grid_w": 384, "grid_h": 288, "archetype": "", "villages": true})
+	while bridge.generating:
+		await get_tree().create_timer(0.25).timeout
+	await get_tree().create_timer(1.0).timeout
+	if app.open_project_dialog:
+		app.open_project_dialog.hide()
+	var cv = app.city_viewer_window
+	for id in ids:
+		app.open_city_viewer(id)
+		for _f in 12:
+			await get_tree().process_frame
+		cv.size = Vector2i(1560, 960)
+		cv.position = Vector2i(20, 20)
+		for _f in 8:
+			await get_tree().process_frame
+		cv._reset_view()
+		for _f in 6:
+			await get_tree().process_frame
+		var lay: Dictionary = cv._layout
+		var ring := PackedVector2Array(lay.get("wall_ring", PackedVector2Array()))
+		print("  #%d kind %s real_water %s runs %d water_poly %d river %d" % [id, lay.get("site_kind", "?"), lay.get("uses_real_water", "?"), lay.get("water_mask_runs", []).size(), PackedVector2Array(lay.get("water_poly", PackedVector2Array())).size(), PackedVector2Array(lay.get("river", PackedVector2Array())).size()])
+		_ok(ring.size() >= 3, "#%d has a wall ring (%d vertices)" % [id, ring.size()])
+		## The wall vertex nearest a cell of the drawn water.
+		var centre: Vector2 = lay.get("market", Vector2.ZERO)
+		var best := INF
+		for v in ring:
+			for run in lay.get("water_mask_runs", []):
+				var q: PackedVector2Array = run
+				if q.size() < 4:
+					continue
+				var r := Rect2(q[0], q[2] - q[0])
+				var c := Vector2(clampf(v.x, r.position.x, r.end.x), clampf(v.y, r.position.y, r.end.y))
+				if v.distance_to(c) < best:
+					best = v.distance_to(c)
+					centre = v
+		print("  #%d centre %s (%.1f m from the water)" % [id, centre, best])
+		var rect := Rect2(cv._canvas.get_global_transform_with_canvas().origin + Vector2(cv.position), cv._canvas.size)
+		for z in [1.0, 4.0, 16.0]:
+			if z > 1.0:
+				cv._zoom = z
+				cv._pan = Vector2.ZERO
+				var sc: float = cv._view_transform()["scale"]
+				cv._pan = sc * (cv._fit_box().get_center() - centre)
+				cv._view_canvas = cv._canvas.size
+				cv._canvas.queue_redraw()
+			for _f in 6:
+				await get_tree().process_frame
+			await RenderingServer.frame_post_draw
+			var img: Image = vp.get_texture().get_image().get_region(Rect2i(rect).intersection(Rect2i(Vector2i.ZERO, vp.size)))
+			var lo := 1.0
+			var hi := 0.0
+			for y in range(0, img.get_height(), 37):
+				for x in range(0, img.get_width(), 37):
+					var l := img.get_pixel(x, y).get_luminance()
+					lo = minf(lo, l)
+					hi = maxf(hi, l)
+			_ok(hi - lo > 0.2, "#%d x%d frame is not blank (luminance %.2f..%.2f)" % [id, int(z), lo, hi])
+			if z == 1.0:
+				print("  #%d px per metre at x1 %.4f" % [id, float(cv._view_transform()["scale"])])
+			img.save_png(out.path_join("viewer_%d_%d_x%d_%s.png" % [seed_n, id, int(z), tag]))
+		cv.hide()
+	print("RESULT: %s (%d failed)" % ["PASS" if _fails == 0 else "FAIL", _fails])
+	get_tree().quit(0 if _fails == 0 else 1)

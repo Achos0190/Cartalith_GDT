@@ -1,0 +1,5 @@
+SHOREPORT seed 246371 #2: 664 Rust segment ends, 1 viewer rings; largest distance to the viewer's shore 0.000123 m
+SHOREPORT seed 246371 #6: 552 Rust segment ends, 1 viewer rings; largest distance to the viewer's shore 0.000122 m
+SHOREPORT RESULT: PASS
+SHOREPORT seed 83744 #10: 438 Rust segment ends, 2 viewer rings; largest distance to the viewer's shore 0.000123 m
+SHOREPORT RESULT: PASS

@@ -1,0 +1,63 @@
+"""Ruling IB unit mutants: exact literal replace (occurs exactly once), run the named tests, restore in `finally`, hash
+checked. BUILD_ERROR is reported apart from SURVIVED.
+  python -I mutants.py OUT.txt"""
+import hashlib, os, pathlib, subprocess, sys
+ROOT = pathlib.Path("C:/cw/shore/cartalith-native")
+U = "crates/cartalith-urban/src/wallhug.rs"
+C = "crates/cartalith-civ/src/urban_adapter.rs"
+G = "crates/cartalith-urban/src/generate.rs"
+F = "crates/cartalith-civ/src/town_freeze.rs"
+URB = ["-p", "cartalith-urban", "--lib", "wallhug"]
+CIV = ["-p", "cartalith-civ", "--lib", "drawn_shore"]
+FRZ = ["-p", "cartalith-civ", "--lib", "town_freeze"]
+M = [
+    ("M1 reach 30 -> 35", U, "pub const SETTLE_REACH_M: f64 = 30.0;", "pub const SETTLE_REACH_M: f64 = 35.0;", URB),
+    ("M2 inset 1 -> 0.5", U, "pub const SETTLE_INSET_M: f64 = 1.0;", "pub const SETTLE_INSET_M: f64 = 0.5;", URB),
+    ("M3 taper 40 -> 20", U, "pub const SETTLE_TAPER_M: f64 = 40.0;", "pub const SETTLE_TAPER_M: f64 = 20.0;", URB),
+    ("M4 guard's water side ignored", U, "Some((q, land, true)) => q + land * SETTLE_INSET_M,", "Some((_, _, true)) => t,", URB),
+    ("M5 a sample on wet water settles", U, "let on_map = wet(p) ||", "let on_map = false ||", URB),
+    ("M6 a settled point on wet water kept", U, "                                if wet(to) {", "                                if false {", URB),
+    ("M7 viewer pull limit 0.3 -> 0.6", U, "pub const VIEW_PULL_LIMIT_CELLS: f64 = 0.3;", "pub const VIEW_PULL_LIMIT_CELLS: f64 = 0.6;", URB),
+    ("M8 box edge 4 -> 2 cells", U, "pub const VIEW_EDGE_CELLS: f64 = 4.0;", "pub const VIEW_EDGE_CELLS: f64 = 2.0;", URB),
+    ("M9 drawn shore turned the wrong way", C, "if (d.cross(c - a) > 0.0) == wet { (a, b) } else { (b, a) }", "if (d.cross(c - a) > 0.0) == wet { (b, a) } else { (a, b) }", CIV),
+    ("M10 no refinement", C, "pub const SHORE_REFINE_DEPTH: usize = 6;", "pub const SHORE_REFINE_DEPTH: usize = 0;", CIV),
+    ("M11 refine tolerance 0.1 -> 10", C, "pub const SHORE_REFINE_M: f64 = 0.1;", "pub const SHORE_REFINE_M: f64 = 10.0;", CIV),
+    ("M12 rules version 10 -> 9", F, "pub const URBAN_RULES_VERSION: u32 = 10;", "pub const URBAN_RULES_VERSION: u32 = 9;", FRZ),
+    ("M13 settle not called", G, "        crate::wallhug::settle_wall_on_shore(&mut wall_state, &site, &g, &parcels, &opts.drawn_shore, &opts.drawn_rivers);", "        let _ = (&opts.drawn_shore, &opts.drawn_rivers);", FRZ),
+    ("M14 no channel edges", U, "    if site.riverbank() {\n        let wp = &site.water_poly;", "    if false {\n        let wp = &site.water_poly;", FRZ),
+    ("M15 Chaikin passes 2 -> 0", U, "pub const VIEW_CHAIKIN_PASSES: usize = 2;", "pub const VIEW_CHAIKIN_PASSES: usize = 0;", URB),
+    ("M16 streets not checked", U, "&& !streets.iter().chain(lots).any(", "&& !lots.iter().any(", URB),
+    ("M17 lots not checked", U, "&& !streets.iter().chain(lots).any(", "&& !streets.iter().any(", URB),
+    ("M18 street clearance 8 -> 0", U, "pub const SETTLE_STREET_CLEAR_M: f64 = CLEARANCE_M;", "pub const SETTLE_STREET_CLEAR_M: f64 = 0.0;", URB),
+    ("M19 river step 0.5 -> 1", U, "to = to + land * 0.5;", "to = to + land * 1.0;", URB),
+    ("M20 no graze rule", U, "< 2.0 * SETTLE_TAPER_M {", "< 0.0 * SETTLE_TAPER_M {", URB),
+]
+out = open(sys.argv[1], "w", encoding="utf-8")
+env = dict(os.environ, CARGO_TARGET_DIR="C:/cw/shore_target")
+START = int(os.environ.get("MUT_START", "1"))  # resume from this mutant's number
+for name, rel, old, new, args in [m for m in M if int(m[0].split()[0][1:]) >= START]:
+    p = ROOT / rel
+    src = p.read_bytes()
+    h = hashlib.sha256(src).hexdigest()
+    text = src.decode("utf-8")
+    assert text.count(old) == 1, (name, text.count(old))
+    try:
+        p.write_bytes(text.replace(old, new).encode("utf-8"))
+        r = subprocess.run(["cargo", "test", *args], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        log = r.stdout + r.stderr
+        if "error[" in log or "could not compile" in log:
+            verdict = "BUILD_ERROR"
+        elif r.returncode != 0:
+            verdict = "KILLED"
+        else:
+            verdict = "SURVIVED"
+        fails = [l for l in log.splitlines() if l.startswith("test ") and l.endswith("FAILED")]
+        line = "%-40s %s %s" % (name, verdict, "; ".join(f[5:-10] for f in fails[:4]))
+        print(line, flush=True)
+        out.write(line + "\n")
+        out.flush()
+    finally:
+        p.write_bytes(src)
+        assert hashlib.sha256(p.read_bytes()).hexdigest() == h, "restore failed " + rel
+print("restored, hashes checked")
+out.write("restored, hashes checked\n")

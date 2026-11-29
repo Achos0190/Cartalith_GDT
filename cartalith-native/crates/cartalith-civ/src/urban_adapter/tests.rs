@@ -2332,6 +2332,7 @@ fn box_water(river: bool, sea_frac: f64) -> UmWater {
         sea_frac,
         to_sea: None,
         strokes: Vec::new(),
+        shore: Vec::new(),
     }
 }
 
@@ -3050,4 +3051,40 @@ fn the_bank_site_layout_rules_are_on_exactly_where_the_map_s_widths_are_given() 
     assert!(flag(&wide, Some(BankOrigin { at: (20.9, 20.0), river_m: 180.0 })), "a town laid round its bank point");
     assert!(flag(&wide, None), "a town that stays round its cell beside the map's wide river");
     assert!(!flag(&unwidthed, None), "no drawn width: the reference's rules");
+}
+
+/// Protects Ruling IB's hand-off: [`drawn_shore`] traces the map's own shore (here the line `y = 50 + 0.3 x`, water
+/// past it, at larger `y`) through a 10 x 10 box of 22 m cells, every vertex on it to the halving's precision, the water on each
+/// segment's left, unbroken from the box's west edge to its east edge; a box with no shore gives none.
+#[test]
+fn the_drawn_shore_is_traced_onto_the_maps_own_line() {
+    let line = |x: f64| 50.0 + 0.3 * x;
+    let segs = drawn_shore(&|x, y| y > line(x), 10, 10, 22.0);
+    assert!(!segs.is_empty());
+    for &(a, b) in &segs {
+        for p in [a, b] {
+            assert!((p.y - line(p.x)).abs() < 1e-3, "{p:?} off the shore");
+        }
+    }
+    // The water (y above the line) on each segment's left: west to east here.
+    assert!(segs.iter().all(|(a, b)| b.x > a.x), "water on the left");
+    let span: f64 = segs.iter().map(|(a, b)| (a.x - b.x).abs()).sum();
+    assert!((span - 220.0).abs() < 1e-3, "covers the box's 220 m: {span}");
+    assert!(drawn_shore(&|_, _| false, 10, 10, 22.0).is_empty());
+}
+
+/// Protects Ruling IB's refinement: a notch of the map's water 6 m wide and 8 m deep between two lattice corners (the
+/// sharp bend a bilinear shore makes at a map cell's edge, 912345 #31 at 384 x 288) is traced to its tip, which the
+/// 22 m chords alone cut off: some vertex stands within 0.5 m of the tip at (99, 52).
+#[test]
+fn the_drawn_shore_follows_a_notch_between_lattice_corners() {
+    let shore_y = |x: f64| 60.0 - 8.0 * (1.0 - (x - 99.0).abs() / 3.0).max(0.0);
+    let segs = drawn_shore(&|x, y| y > shore_y(x), 10, 10, 22.0);
+    let tip = segs.iter().flat_map(|&(a, b)| [a, b]).map(|p| p.dist(Vec2::new(99.0, 52.0))).fold(f64::INFINITY, f64::min);
+    assert!(tip < 0.5, "nearest vertex {tip} m from the notch's tip");
+    for &(a, b) in &segs {
+        for p in [a, b] {
+            assert!((p.y - shore_y(p.x)).abs() < 1e-3, "{p:?} off the shore");
+        }
+    }
 }

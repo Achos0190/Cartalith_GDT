@@ -1,0 +1,29 @@
+"""Ruling IB frames: one windowed City Viewer session of _shorewall_probe.tscn in a project copy.
+  python -I run_frames.py PROJECT SEED IDS OUT_DIR TAG LOG
+Holds C:/cw/.win_lock only while Godot runs, with an owner file written at once (MISTAKES #26); waits for a lock that is
+not ours and never deletes it. Scratch APPDATA, LOCALAPPDATA and CARTALITH_CONFIG_PATH. No timeout wrapper."""
+import os, pathlib, subprocess, sys, time
+G = "C:/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+proj, seed, ids, out, tag, log = sys.argv[1:7]
+env = dict(os.environ)
+S = "C:/cw/shore_scratch/frames_scratch"
+env.update(APPDATA=S + "/appdata", LOCALAPPDATA=S + "/localappdata", CARTALITH_CONFIG_PATH=S + "/cfg/cartalith.cfg")
+for d in (S + "/appdata", S + "/localappdata", S + "/cfg", out):
+    pathlib.Path(d).mkdir(parents=True, exist_ok=True)
+LOCK = pathlib.Path("C:/cw/.win_lock"); OWNER = LOCK / "owner_shore_lane.txt"
+while True:
+    try:
+        LOCK.mkdir(); break
+    except FileExistsError:
+        time.sleep(10)
+lost = False
+try:
+    OWNER.write_text("shore-wall lane (worktree C:/cw/shore), City Viewer frames seed %s, pid %d, %s\n" % (seed, os.getpid(), time.ctime()))
+    with open(log, "w", encoding="utf-8") as f:
+        rc = subprocess.call([G, "--path", proj, "--resolution", "1600x1000", "_shorewall_probe.tscn", "--", "--seed", seed,
+                              "--ids", ids, "--out", out, "--tag", tag], stdout=f, stderr=subprocess.STDOUT, env=env)
+    lost = not OWNER.exists()
+finally:
+    if OWNER.exists():
+        OWNER.unlink(); LOCK.rmdir()
+print("rc", rc, "LOCK LOST" if lost else "")

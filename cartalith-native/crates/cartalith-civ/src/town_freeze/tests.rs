@@ -136,7 +136,49 @@ fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
     let par = PlaceOverrides { parallel_streets: true, walls_override: Some(true), ..bank };
     let ctx = um_place_context_with(&uw, &settlement(11, 20, 30, 5_000), &[], &par);
     out.push(("walled bank town with parallel streets", run_layout(&ctx, None).expect("the parallel town lays out")));
+    // Ruling IB (rules v10): the map-shore town again, walled, with the map's sea drawn [`SHORE_NEAR_M`] south of its
+    // cell and the map's drawn river widths handed over too, as the app does with `civ.bank_sites` (so the layout
+    // takes the bank rules): its wall along the drawn shore is set on that shore
+    // (`cartalith_urban::wallhug::settle_on_shore`; `the_shore_fixture_walls_on_the_drawn_shore`).
+    let near = |_x: f64, y: f64| y > 47.0 + SHORE_NEAR_M / 625.0;
+    let uw_near = UrbanWorld { map_water: Some(&near), ..w.world() };
+    let ctx = um_place_context_with(&uw_near, &settlement(12, 34, 47, 3_000), &[], &shore_walled(&drawn));
+    out.push(("walled coastal town on the map's shore", run_layout(&ctx, None).expect("the walled map-shore town lays out")));
     out
+}
+
+/// Protects the twelfth fixture's purpose (Ruling IB): its wall is laid parallel to the shore the City Viewer draws
+/// (`drawn_town_shore` of its open-water raster) or to the map's drawn shore, two vertices or more at one distance
+/// from it within the 30 m reach, so its pinned hash covers the shore settle.
+#[test]
+fn the_shore_fixture_walls_on_the_drawn_shore() {
+    let w = World::new();
+    let shore = |_x: f64, y: f64| y > 47.0 + SHORE_NEAR_M / 625.0;
+    let uw = UrbanWorld { map_water: Some(&shore), ..w.world() };
+    let drawn = [crate::urban_adapter::DrawnRiver { pts: w.rivers[0].clone(), ranks: Vec::new(), widths: vec![0.5; w.rivers[0].len()] }];
+    let ctx = um_place_context_with(&uw, &settlement(12, 34, 47, 3_000), &[], &shore_walled(&drawn));
+    let water = ctx.water.as_ref().expect("water");
+    assert!(!water.shore.is_empty(), "the map's drawn shore reached the town");
+    let c = &water.ctx;
+    let mut segs = cartalith_urban::wallhug::drawn_town_shore(c.open_water.as_deref().expect("open water"), c.mw, c.mh, c.cell_m);
+    segs.extend_from_slice(&water.shore);
+    let l = run_layout(&ctx, None).expect("lays out");
+    let ring = l.wall.ring.as_deref().expect("walled");
+    // Laid along the shore: two or more vertices at one distance from it, within the 30 m reach (a metre where the
+    // shore is free, further where a waterfront street stands between the wall and the water; 21.77 m here).
+    let d: Vec<f64> = ring.iter().map(|&p| segs.iter().map(|&(a, b)| cartalith_urban::geom::dist_pt_seg(p, a, b)).fold(f64::INFINITY, f64::min)).collect();
+    let on = d.iter().filter(|&&x| x <= 30.0 && d.iter().filter(|&&y| (x - y).abs() < 1e-6).count() >= 2).count();
+    assert!(on >= 2, "{d:?}");
+}
+
+/// Ruling IB's twelfth fixture: how far south of its cell's centre the map draws the sea's straight shore, metres
+/// (the map-shore fixture's is 300 m, beyond its wall's reach). Fixture judgement: near enough that the wall's south
+/// side stands within the settle's 30 m reach of it.
+const SHORE_NEAR_M: f64 = 25.0;
+
+/// The twelfth fixture's overrides: the app's switches, walled, with `drawn` as the map's drawn rivers.
+fn shore_walled<'a>(drawn: &'a [crate::urban_adapter::DrawnRiver]) -> PlaceOverrides<'a> {
+    PlaceOverrides { walls_override: Some(true), river_smooth: Some(drawn), ..app_switches() }
 }
 
 /// Protects the eleventh fixture's purpose: it is laid out with a grain (`UrbanLayout::parallel`'s field), so its
@@ -144,8 +186,7 @@ fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
 #[test]
 fn the_parallel_fixture_has_a_grain() {
     let f = fixtures();
-    let (n, l) = f.last().expect("eleven fixtures");
-    assert_eq!(*n, "walled bank town with parallel streets");
+    let (_, l) = f.iter().find(|(n, _)| *n == "walled bank town with parallel streets").expect("the eleventh fixture");
     assert!(l.parallel.as_ref().is_some_and(|p| p.field.is_some()), "no grain");
     assert!(l.wall.ring.is_some(), "not walled");
 }
@@ -155,7 +196,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
     crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M }
 }
 
-/// Protects TL-0's bar: [`URBAN_RULES_VERSION`] and the ten fixture towns' canonical hashes are committed literals
+/// Protects TL-0's bar: [`URBAN_RULES_VERSION`] and the twelve fixture towns' canonical hashes are committed literals
 /// (six until rules v2, whose change, Ruling HM, moves no town that is not laid round a drawn edge: the first six
 /// hashes are v1's, unchanged through v5; "bank river town" is the town v2 added, moved by v3 and by v4, not by v5;
 /// the map-shore town is the one v3, Ruling HN, added: its sea edge is the map's drawn shore, unmoved by v4 and v5;
@@ -166,15 +207,19 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// where the guard refused it for fewer, which no fixture does. v8 (PS-6) moves none of the ten (each is laid out with
 /// `urban_parallel_streets` off) and adds the eleventh, the walled bank town with a grain. v9 (Ruling IB) moves none of
 /// the eleven: its bridge-road gates and its hug exemption act only where a wall stands between a grained town's market
-/// and its crossing, which the eleventh's does not (`cartalith_urban::setback::tests` pins that path).
+/// and its crossing, which the eleventh's does not (`cartalith_urban::setback::tests` pins that path). v10 (Ruling IB,
+/// the shore-wall staircase) moves the three laid round the drawn river's edge ("bank river town", the town on a river
+/// too wide to bridge, the walled bank town with parallel streets: their walls along the river are laid along its
+/// channel), none of the other eight, and adds the twelfth, the map-shore town walled with the sea drawn 25 m
+/// south of its cell, whose wall it lays along the drawn shore.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
 #[test]
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
-    let want: (u32, [(&str, &str); 11]) = (
-        9,
+    let want: (u32, [(&str, &str); 12]) = (
+        10,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -182,11 +227,12 @@ fn the_rules_version_and_fixture_hashes_are_pinned() {
             ("coastal town", "dd5837456e1f0bca"),
             ("river town", "e4e55c3ac40ff4e6"),
             ("stretched river town", "cf58aeec8b057fde"),
-            ("bank river town", "f2cfc8624fd4ea41"),
-            ("bank town on a river too wide to bridge", "3869d0bb60ae56ad"),
+            ("bank river town", "8b8eb6316404cb6f"),
+            ("bank town on a river too wide to bridge", "efc128d7333b5584"),
             ("coastal town on the map's shore", "d58a334ae8e9cdb3"),
             ("coastal town with the setback", "dd5837456e1f0bca"),
-            ("walled bank town with parallel streets", "58e5cffadff36924"),
+            ("walled bank town with parallel streets", "0b334fcb4fc679f7"),
+            ("walled coastal town on the map's shore", "49a2126a924c5652"),
         ],
     );
     assert_eq!((URBAN_RULES_VERSION, got.iter().map(|(n, h)| (*n, h.as_str())).collect::<Vec<_>>()), (want.0, want.1.to_vec()));

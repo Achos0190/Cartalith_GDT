@@ -885,3 +885,129 @@ fn the_switch_off_refit_is_untouched_by_the_jag_guard() {
     assert!(ring_is_jagged(off.wall.ring.as_ref().expect("a walled town")), "today's refit ring is kept as it is, jagged or not");
 }
 
+
+/// Ruling IB's shore fixture: the map's drawn shore along `y = 105.3` from `x = -50` to `150` in 4 m segments, water
+/// past it (larger `y`, on each segment's left), and a ring whose top side is a raster staircase (two right-angle
+/// steps of 12 m) standing back from it. Fixture judgement.
+fn stair_fixture() -> (Vec<Vec2>, Vec<(Vec2, Vec2)>) {
+    let ring: Vec<Vec2> = [(0.0, 0.0), (100.0, 0.0), (100.0, 84.0), (78.0, 84.0), (78.0, 96.0), (22.0, 96.0), (22.0, 84.0), (0.0, 84.0)]
+        .iter()
+        .map(|&(x, y)| Vec2::new(x, y))
+        .collect();
+    let shore = (0..50).map(|k| (Vec2::new(-50.0 + 4.0 * k as f64, 105.3), Vec2::new(-46.0 + 4.0 * k as f64, 105.3))).collect();
+    (ring, shore)
+}
+
+/// Protects Ruling IB: the staircase a wall on the 22 m raster drew is set on the drawn shore, a metre inland of it,
+/// as one straight run (no step left), met on a slant from the two corners beyond the reach (105.3 m off), which do not
+/// move; the side (1 m inland), where the reach (30 m) starts and the 40 m taper are literals.
+#[test]
+fn a_raster_staircase_is_set_on_the_drawn_shore() {
+    let (ring, shore) = stair_fixture();
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[]).expect("settled");
+    // The kept corners, then each side's last sample beyond the reach (y = 72 stands 33.3 m off; the next, 76, 29.3 m),
+    // then a slant to the first sample 40 m along the run (the taper), and the top a metre inland of the shore.
+    let want = [(0.0, 0.0), (100.0, 0.0), (100.0, 72.0), (78.0, 104.3), (22.0, 104.3), (0.0, 72.0)];
+    assert_eq!(r.len(), want.len(), "{r:?}");
+    for (p, &(x, y)) in r.iter().zip(&want) {
+        assert!((p.x - x).abs() < 1e-9 && (p.y - y).abs() < 1e-9, "{p:?} for ({x}, {y}): {r:?}");
+    }
+}
+
+/// Protects Ruling IB's guards: a run standing on the map's water (a vertex past it) keeps its vertices, while one
+/// standing only past the drawn shore is set on it; with no shore, or a shore just beyond the reach (a literal 30 m), nothing moves.
+#[test]
+fn a_run_across_the_shore_and_a_wall_with_no_shore_are_left() {
+    let (mut ring, shore) = stair_fixture();
+    ring[4] = Vec2::new(78.0, 110.0);
+    // Past the map's water (`guard`, here the same line): kept as it was. Past only the drawn shore: set on it.
+    assert_eq!(settle_on_shore(&ring, &shore, &shore, &|_| false, &[], &[]), None);
+    assert!(settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[]).expect("settled").iter().all(|p| p.y < 105.3));
+    let (ring, _) = stair_fixture();
+    // On the map's own water by `wet` (a river channel): a step in it (y = 96 past 90) keeps the run; a settled point
+    // in it (104.3 past 104) is stepped inland half a metre, to 103.8.
+    assert_eq!(settle_on_shore(&ring, &shore, &[], &|p| p.y > 90.0, &[], &[]), None);
+    let r = settle_on_shore(&ring, &shore, &[], &|p| p.y > 104.0, &[], &[]).expect("stepped inland");
+    assert_eq!(r.iter().filter(|p| (p.y - 103.8).abs() < 1e-9).count(), 2, "half a metre inland: {r:?}");
+    // Water the settled point cannot step out of within the reach (a band 30 m deep, the top step's own line at 96
+    // left dry so no sample stands in it): the run stays.
+    let band = |p: Vec2| p.x > 40.0 && p.x < 60.0 && p.y > 74.0 && p.y < 104.5 && (p.y - 96.0).abs() > 1e-6;
+    assert_eq!(settle_on_shore(&ring, &shore, &[], &band, &[], &[]), None);
+    // A step standing in a channel (96 between 90 and 100) keeps the run although its settled point (104.3) is dry.
+    assert_eq!(settle_on_shore(&ring, &shore, &[], &|p| p.y > 90.0 && p.y < 100.0, &[], &[]), None);
+    assert_eq!(settle_on_shore(&ring, &[], &[], &|_| false, &[], &[]), None);
+    // A shore just beyond the reach (30 m): at y = 127.3 the highest step (y = 96) stands 31.3 m from it.
+    let far: Vec<(Vec2, Vec2)> = shore.iter().map(|&(a, b)| (Vec2::new(a.x, 127.3), Vec2::new(b.x, 127.3))).collect();
+    assert_eq!(settle_on_shore(&ring, &far, &[], &|_| false, &[], &[]), None);
+}
+
+/// Protects Ruling IB's guard: where the map draws its water further inland than the viewer's shore (here at
+/// `y = 103.0`, inside the 105.3 shore), the settled wall stands a metre inland of the map's water instead (102.0).
+#[test]
+fn a_settled_wall_never_stands_on_the_maps_water() {
+    let (ring, shore) = stair_fixture();
+    let guard: Vec<(Vec2, Vec2)> = shore.iter().map(|&(a, b)| (Vec2::new(a.x, 103.0), Vec2::new(b.x, 103.0))).collect();
+    let r = settle_on_shore(&ring, &shore, &guard, &|_| false, &[], &[]).expect("settled");
+    assert!(r.iter().all(|p| p.y < 103.0), "{r:?}");
+    assert_eq!(r.iter().filter(|p| (p.y - 102.0).abs() < 1e-9).count(), 2, "{r:?}");
+}
+
+/// Protects the port of the City Viewer's shore (`urban_shore.gd`): a 16 x 14 raster of 22 m cells, water in the
+/// bottom six rows, gives a shore along `y = 176` (the traced edge, a straight line the smoothing leaves straight but for the
+/// box corners' rounding, under half a metre),
+/// every segment with the water on its left (west to east, water at larger `y`), and none within four cells of the
+/// box's edge.
+#[test]
+fn the_viewers_shore_is_traced_and_smoothed_off_the_raster() {
+    let (mw, mh) = (16usize, 14usize);
+    let raster: Vec<u8> = (0..mw * mh).map(|k| u8::from(k / mw >= 8)).collect();
+    let segs = drawn_town_shore(&raster, mw, mh, 22.0);
+    assert!(!segs.is_empty());
+    for &(a, b) in &segs {
+        // Within half a metre: the box corners' rounding fades out along the shore.
+        assert!((a.y - 176.0).abs() < 0.5 && (b.y - 176.0).abs() < 0.5, "{a:?} {b:?}");
+        assert!(b.x > a.x, "water on the left");
+    }
+    // A step: one more water row east of x = 176; the corner is relaxed by at most the pull limit (0.3 cells, 6.6 m)
+    // and rounded, so the shore stays near the two traced edges and leaves the step between them.
+    let step: Vec<u8> = (0..mw * mh).map(|k| u8::from(k / mw >= 8 || (k / mw == 7 && k % mw >= 8))).collect();
+    let segs = drawn_town_shore(&step, mw, mh, 22.0);
+    assert!(segs.iter().all(|&(a, _)| a.y > 154.0 - 6.6 - 1e-9 && a.y < 176.0 + 6.6 + 1e-9), "held near the traced edge");
+    assert!(segs.iter().any(|&(a, _)| a.y > 154.0 + 1.0 && a.y < 176.0 - 1.0), "the step is smoothed");
+    // The step's smoothed corner, pinned (the port of the viewer's `relax` and `chaikin` at their own constants, which
+    // `_shoreport_probe` measured equal to the viewer's to 0.1 mm on two real towns): the segment count and the
+    // highest and lowest vertex near the step (x within 3 cells of 176).
+    let near: Vec<f64> = segs.iter().map(|&(a, _)| a).filter(|a| (a.x - 176.0).abs() < 66.0).map(|a| a.y).collect();
+    let (lo, hi) = (near.iter().copied().fold(f64::INFINITY, f64::min), near.iter().copied().fold(f64::NEG_INFINITY, f64::max));
+    assert_eq!(segs.len(), 35);
+    assert!((lo - 154.725928).abs() < 1e-6 && (hi - 175.347989).abs() < 1e-6, "{lo} {hi}");
+    assert!(drawn_town_shore(&step, mw, mh + 1, 22.0).is_empty(), "a raster of the wrong size");
+}
+
+/// Protects Ruling IB's graze rule: a wall whose corner only comes within the reach of the shore (here 25.3 m off, for
+/// about 30 m of ring, under the two 40 m tapers) runs past the shore rather than along it, and is left as it was
+/// rather than pulled out to the water in a V.
+#[test]
+fn a_wall_grazing_the_shore_is_left() {
+    let ring: Vec<Vec2> = [(0.0, 0.0), (100.0, 0.0), (100.0, 60.0), (50.0, 80.0), (0.0, 60.0)].iter().map(|&(x, y)| Vec2::new(x, y)).collect();
+    let (_, shore) = stair_fixture();
+    assert_eq!(settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[]), None);
+}
+
+/// Protects Ruling IB's street rule: a quay between the staircase and the shore (here at `y = 100`, 5.3 m off it,
+/// outside the wall) would be taken inside the wall set on the shore, its gate gone; the run is laid parallel to the
+/// shore 8 m (the wall's clearance) inland of the quay instead, at `y = 92`, and 4 m inland (`y = 96`) where that
+/// line would leave a lot outside.
+#[test]
+fn a_settled_wall_never_swallows_a_street_outside_it() {
+    let (ring, shore) = stair_fixture();
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &[Vec2::new(30.0, 100.0)], &[]).expect("laid inland");
+    assert_eq!(r.iter().filter(|p| (p.y - 92.0).abs() < 1e-9).count(), 2, "{r:?}");
+    assert!(r.iter().all(|p| p.y <= 92.0 + 1e-9), "{r:?}");
+    // A lot whose centre that line would leave outside (y = 94, inside the old top step): the line half the clearance
+    // inland of the quay (y = 96, the old top step's own) stands instead.
+    let r = settle_on_shore(&ring, &shore, &[], &|_| false, &[Vec2::new(30.0, 100.0)], &[Vec2::new(50.0, 94.0)]).expect("laid");
+    assert!(r.iter().all(|p| p.y <= 96.0 + 1e-9) && r.iter().filter(|p| (p.y - 96.0).abs() < 1e-9).count() >= 2, "{r:?}");
+    // A street inside the old wall is no obstacle.
+    assert!(settle_on_shore(&ring, &shore, &[], &|_| false, &[Vec2::new(50.0, 50.0)], &[]).is_some());
+}

@@ -1,0 +1,5 @@
+BASE                                 stairs 0  steps60 0  zig 8  core_m 1088  core dev p50 18.8 p95 19.0 max 19.1  parallel p95 0.3 max 0.5
+D1 no untangle of a folded line      stairs 0  steps60 1  zig 24  core_m 1171  core dev p50 13.0 p95 18.2 max 19.7  parallel p95 4.8 max 7.8
+D2 gap 66 -> 0                       stairs 0  steps60 0  zig 8  core_m 1088  core dev p50 18.8 p95 19.0 max 19.1  parallel p95 0.3 max 0.5
+D3 needle turn 150 -> 179.9          stairs 0  steps60 0  zig 11  core_m 1091  core dev p50 18.8 p95 19.0 max 19.1  parallel p95 0.3 max 0.8
+restored, hashes checked

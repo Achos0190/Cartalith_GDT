@@ -1,0 +1,4 @@
+#!/bin/bash
+# redump.sh <outdir>: the shore-walled towns at 2 m, six worlds in parallel (ROOT picks the project copy).
+A=$1
+STEP=2 ./dump.sh $A 483920 2048 1536 2,4,20,32 & STEP=2 ./dump.sh $A 532187 2048 1311 1 C:/cw/owner_repro/seed532187_params.txt & STEP=2 ./dump.sh $A 483920 384 288 2 & STEP=2 ./dump.sh $A 912345 384 288 16,31 & STEP=2 ./dump.sh $A 246371 384 288 2,6 & STEP=2 ./dump.sh $A 83744 384 288 10 & wait

@@ -1,0 +1,47 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:282)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build ab527a7e3411
+ERROR: Couldn't open directory at path "C:/cw/shore_scratch/frames_scratch/appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:882)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:912)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:980)
+       [3] _refresh (res://shell/open_project_dialog.gd:939)
+       [4] open_welcome (res://shell/open_project_dialog.gd:318)
+       [5] open_welcome (res://shell/app.gd:5366)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2837)
+  #5 kind river real_water true runs 17 water_poly 964 river 482
+  PASS  #5 has a wall ring (56 vertices)
+  #5 centre (667.7629, 990.9138) (21.1 m from the water)
+  PASS  #5 x1 frame is not blank (luminance 0.08..0.96)
+  #5 px per metre at x1 0.8564
+  PASS  #5 x4 frame is not blank (luminance 0.06..0.93)
+  PASS  #5 x16 frame is not blank (luminance 0.06..0.93)
+  #16 kind river real_water true runs 0 water_poly 896 river 448
+  PASS  #16 has a wall ring (26 vertices)
+  #16 centre (1533.312, 1308.312) (inf m from the water)
+  PASS  #16 x1 frame is not blank (luminance 0.06..0.96)
+  #16 px per metre at x1 1.3103
+  PASS  #16 x4 frame is not blank (luminance 0.06..0.93)
+  PASS  #16 x16 frame is not blank (luminance 0.06..0.93)
+  #4 kind river real_water true runs 96 water_poly 1052 river 526
+  PASS  #4 has a wall ring (293 vertices)
+  #4 centre (2064.903, 937.4869) (817.1 m from the water)
+  PASS  #4 x1 frame is not blank (luminance 0.06..0.81)
+  #4 px per metre at x1 0.5954
+  PASS  #4 x4 frame is not blank (luminance 0.06..0.93)
+  PASS  #4 x16 frame is not blank (luminance 0.06..0.93)
+RESULT: PASS (0 failed)
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

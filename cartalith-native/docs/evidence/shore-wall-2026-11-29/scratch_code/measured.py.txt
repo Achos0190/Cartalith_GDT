@@ -1,0 +1,42 @@
+"""Ruling IB measured mutants (no unit test reaches them): exact literal replace, DLL rebuilt, 246371 #2 at 384 x 288
+dumped (the town whose settled line folds and whose staircase steps in and out across the reach), the shore metric
+read; restore in `finally`, hash checked. The unmutated build first.
+  python -I measured.py OUT.txt"""
+import hashlib, os, pathlib, shutil, subprocess, sys
+ROOT = pathlib.Path("C:/cw/shore/cartalith-native")
+U = "crates/cartalith-urban/src/wallhug.rs"
+M = [
+    ("BASE", None, None, None),
+    ("D1 no untangle of a folded line", U, "        if let Some(mut u) = untangle(&out) {", "        if let Some(mut u) = None::<Vec<Vec2>> {"),
+    ("D2 gap 66 -> 0", U, "pub const SETTLE_GAP_M: f64 = 66.0;", "pub const SETTLE_GAP_M: f64 = 0.0;"),
+    ("D3 needle turn 150 -> 179.9", U, "150.0f64.to_radians()", "179.9f64.to_radians()"),
+]
+env = dict(os.environ, CARGO_TARGET_DIR="C:/cw/shore_target")
+out = open(sys.argv[1], "w", encoding="utf-8")
+for name, rel, old, new in M:
+    p = ROOT / rel if rel else None
+    src = p.read_bytes() if p else None
+    try:
+        if p:
+            text = src.decode("utf-8")
+            assert text.count(old) == 1, name
+            p.write_bytes(text.replace(old, new).encode("utf-8"))
+        b = subprocess.run(["cargo", "build", "-p", "cartalith-godot"], cwd=ROOT, env=env, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        if b.returncode != 0:
+            line = "%-36s BUILD_ERROR" % name
+        else:
+            shutil.copy("C:/cw/shore_target/debug/cartalith_godot.dll", "C:/cw/shore_mut/cartalith-native/target/debug/cartalith_godot.dll")
+            d = "C:/cw/shore_scratch/out/mut_" + name.split()[0]
+            subprocess.run(["C:/Program Files/Git/bin/bash.exe", "./dump.sh", d, "246371", "384", "288", "2"], cwd="C:/cw/shore_scratch", env=dict(os.environ, ROOT="C:/cw/shore_mut/cartalith-native", STEP="2"), capture_output=True)
+            m = subprocess.run([sys.executable, "-I", "shore_metric.py", "--view", d + "/town_246371_2_on.json"], cwd="C:/cw/shore_scratch", capture_output=True, text=True).stdout.strip()
+            line = "%-36s %s" % (name, m[m.find("stairs"):])
+        print(line, flush=True)
+        out.write(line + "\n")
+        out.flush()
+    finally:
+        if p:
+            h = hashlib.sha256(src).hexdigest()
+            p.write_bytes(src)
+            assert hashlib.sha256(p.read_bytes()).hexdigest() == h
+print("restored, hashes checked")
+out.write("restored, hashes checked\n")

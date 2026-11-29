@@ -1,0 +1,22 @@
+"""Before / after plots of a census town (plot_town.py over two dumps, cropped to the ring, the viewer's shore in
+magenta), side by side. python -I sheet.py BEFORE.json AFTER.json OUT.png TITLE"""
+import json, subprocess, sys
+from PIL import Image, ImageDraw
+def one(src, view):
+    subprocess.run([sys.executable, "-I", "plot_town.py", src, src + ".png"], check=True, capture_output=True)
+    d = json.load(open(src)); k = 3 / d["step"]
+    im = Image.open(src + ".png"); dr = ImageDraw.Draw(im)
+    for a, b, c, e in view:
+        dr.line([(a * k, b * k), (c * k, e * k)], fill=(255, 0, 255), width=1)
+    return im, d, k
+bi, bd, k = one(sys.argv[1], json.load(open(sys.argv[2]))["view_shore"])
+ai, ad, _ = one(sys.argv[2], ad_view := json.load(open(sys.argv[2]))["view_shore"])
+xs = [p[0] for p in bd["ring"] + ad["ring"]]; ys = [p[1] for p in bd["ring"] + ad["ring"]]
+box = (int((min(xs) - 40) * k), int((min(ys) - 40) * k), int((max(xs) + 40) * k), int((max(ys) + 40) * k))
+bi, ai = bi.crop(box), ai.crop(box)
+w, h = bi.size; s = min(1.0, 900 / w)
+bi, ai = bi.resize((int(w * s), int(h * s))), ai.resize((int(w * s), int(h * s)))
+out = Image.new("RGB", (bi.width * 2 + 10, bi.height + 24), "white")
+out.paste(bi, (0, 24)); out.paste(ai, (bi.width + 10, 24))
+ImageDraw.Draw(out).text((4, 4), sys.argv[4] + "   BEFORE (left) | AFTER (right); orange wall, magenta the City Viewer's shore", fill=(0, 0, 0))
+out.save(sys.argv[3]); print(sys.argv[3], out.size)

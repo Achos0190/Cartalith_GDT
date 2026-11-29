@@ -5,7 +5,7 @@ extends SceneTree
 ## by `WorldGen.town_bank_census` against the rulings' bars.
 ##
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://_towncensus_probe.gd -- ##       [--seeds a,b,c] [--gw N] [--gh N] [--view WxH] [--params FILE] [--rows] [--cell X,Y] [--cell-min-housed P] [--max-quartered N] [--no-villages]
-##       [--time] [--slider] [--dump 'DIR|i,j']
+##       [--time] [--slider] [--dump 'DIR|i,j'] [--dump-step M]
 ##
 ## Headless: it reads engine state only (no pixels). Run from a project copy with its own `config/name`.
 ## `--params` is a text file of `key: value` lines (an owner's world, as the app lists its parameters); lines that are
@@ -51,6 +51,7 @@ func _init() -> void:
 	var slider := false
 	var dump_dir := ""
 	var dump := PackedInt32Array()
+	var dump_step := 6.0
 	var villages := true
 	var cell := Vector2i(-1, -1)
 	var cell_min := -1.0
@@ -88,6 +89,9 @@ func _init() -> void:
 				dump_dir = a[i + 1].get_slice("|", 0)
 				for t in a[i + 1].get_slice("|", 1).split(","):
 					dump.append(int(t))
+			"--dump-step":
+				## Ruling IB: the dump grid's step, metres (default 6).
+				dump_step = float(a[i + 1])
 			"--no-villages":
 				villages = false
 				i -= 1
@@ -174,7 +178,7 @@ func _init() -> void:
 				wg.set_params({"civ.bank_sites": on})
 				for k in dump:
 					var f := FileAccess.open("%s/town_%d_%d_%s.json" % [dump_dir, seed, k, "on" if on else "off"], FileAccess.WRITE)
-					f.store_string(wg.town_debug_json(k, 6.0))
+					f.store_string(wg.town_debug_json(k, dump_step))
 					f.close()
 					print("TOWN dumped #%d %s" % [k, "on" if on else "off"])
 			wg = null

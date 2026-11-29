@@ -87,7 +87,15 @@ use crate::urban_adapter::{
 /// streets joining each river crossing to the market are never taken by the wall hug as stray, and the wall is gated
 /// wherever they pass it, judged as the rampart sweep judges (`cartalith_urban::setback::bridge_roads`,
 /// `gate_bridges`); with the switch off nothing moves. `params::defaults` turns the switch on for new worlds.
-pub const URBAN_RULES_VERSION: u32 = 9;
+/// `10` (2026-11-29, Ruling IB, `OUTSTANDING_WORK.md` 1a, the shore-wall staircase): with `civ.bank_sites` on, a wall
+/// within 30 m of a lake, sea or (on a riverbank site) river shore is set a metre inland of the shore the City Viewer
+/// draws, or parallel to it just inland of a quay or waterfront street outside the wall
+/// (`cartalith_urban::wallhug::settle_wall_on_shore`), and never on the map's drawn water or river strokes
+/// (`cartalith_civ::urban_adapter::drawn_shore`, `UmWater::strokes`), instead of standing on the 22 m water raster's
+/// cell edges; with the
+/// switch off nothing moves (the eight fixtures laid out without it did not; the three bank towns' walls along their
+/// river moved), and a twelfth, the map-shore town walled, pins the sea path.
+pub const URBAN_RULES_VERSION: u32 = 10;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
