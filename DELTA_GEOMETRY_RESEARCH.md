@@ -1,5 +1,7 @@
 # Delta geometry: research, diagnosis and redesign
 
+> **Lean since 2026-11-29 (Ruling IG).** The dated build and diagnosis narration (6, 10, 11, 12) was cut; the original is frozen as `archive/DELTA_GEOMETRY_RESEARCH_2026-11-29.md`. **Open:** 14.6 (river combs after Ruling EV) and 14.8 (basin capture) (`OUTSTANDING_WORK.md`).
+
 **Agent-produced 2026-11-11**, from the owner's remark on the Ruling EN before/after frames: *"deltas don't look
 natural"* (`OUTSTANDING_WORK.md` §2.5, "Natural-looking river deltas"). Research, a reading of the code at its
 symbols, a redesign, and its build notes. It defines and measures; it does not track status (`STATUS.md` does).
@@ -138,41 +140,7 @@ segments), so no new primitive is needed.
 
 ## 6. Cartalith's deltas, read at the symbols (origin/main `54e3aace`)
 
-6.1 **Where they are made.** `cartalith-godot/src/river_delta.rs::delta_fans` (RIM-4, Ruling BU). Render-only:
-a pure function of the drawn network (`river_stroke::RiverGeometry`, from `WorldGen::river_geometry_any`) and the
-drawn-water classification (`WorldGen::drawn_water_classification`), cached in `WorldGen::river_delta_fans` on the
-network's key. Its output is added to the river distance field (`river_field::build_with`), the colour field
-(`river_stroke::rasterize_colour_field_with`), the deep-zoom tiles (`lod_worker::SnapshotInputs::river_fans`) and
-the export (`export_raster`), all behind one gate, `river_delta::fans_drawn`. Nothing a simulation reads comes from
-it; no world field, save key or golden involves it. There is **no delta logic in generation**: the source
-project's v2.41 sediment-built deltas (`RC_ENGINE_CHANGES.md` §6g, default off there) are not ported.
-
-6.2 **The old shape** (`delta_fans` and `march` before this change): per eligible mouth (own order ≥ 3,
-discharge ≥ 2e-4 of the grid), an apex `(order − 1) × 8` cells upstream of the shore crossing, and from that ONE
-point 2 (order 3) or 4 (order ≥ 4) branches at the fixed angles ±22 and ±45 degrees about the chord, each turning
-from half its angle to its full angle over one setback and then marching **straight** until it met water; all of
-equal width `w / sqrt(channels)` tapering by 0.4.
-
-6.3 **Why it read as a comb.** Five causes, all in that function:
-1. **One apex, fixed angles**: every fan was the same symmetric rake, ±22/±45, on every world; nothing varied.
-2. **Straight branches**: after the bend the heading was constant, so each branch was a ruled line (sinuosity
-   1.000), beside a network whose rivers wander.
-3. **No hierarchy**: no branch ever split; four equal lines from one point.
-4. **Equal widths**: every branch the same `1/sqrt(5)` of the river.
-5. **Blind to the coast**: the angles were about the chord, not toward the water, so on a coast met obliquely the
-   branches ran nearly along it.
-
-The before frames (`cartalith-native/docs/evidence/delta-2026-11-11/before_*`, §8) show it: at x16 on the owner
-world each delta is a rake of straight lines from one point.
-
-6.4 **The comb that is NOT the fans.** At x1-x4 on the owner world much of what reads as a comb is the
-**network's own** parallel coastal streams: order-1 and 2 runs crossing a smooth coastal slope side by side
-(the comb Ruling BW's thinning, `cartalith_hydrology::river_draw_plan`, addresses). The `_nodelta` frames show
-which is which. This redesign changes the fans only; the network's parallel streams are generated river geometry
-(Ruling EN item 5: the network never moves here) and are left for their own row.
-
-6.5 **Ruling EN and the fans.** RZ-2 gave each fan its apex river's rank (`DrawnRun::ranks`), so a fan is never
-drawn without its river; RZ-5 (fans fading in by on-screen reach) was not built.
+Deltas are made in `cartalith-godot/src/river_delta.rs::delta_fans` (RIM-4, Ruling BU): render-only, a pure function of the drawn network (`river_stroke::RiverGeometry`) and the drawn-water classification, cached in `WorldGen::river_delta_fans`, added to the river distance field, the colour field, the deep-zoom tiles and the export behind one gate, `river_delta::fans_drawn`. There is no delta logic in generation; the source project's v2.41 sediment-built deltas (`RC_ENGINE_CHANGES.md` §6g) are not ported. Cut 2026-11-29 (Ruling IG); the full text is in `archive/DELTA_GEOMETRY_RESEARCH_2026-11-29.md` under the same heading.
 
 ## 7. The redesign
 
@@ -259,183 +227,15 @@ Measured on the probe (`river_delta_stats`, which now also returns `river_delta:
 
 ## 10. Build notes (2026-11-11)
 
-**Built** in `cartalith-godot/src/river_delta.rs` as section 7 describes (`delta_fans`, `Grow`, `SeaField`,
-`DeltaKind`, `RankOfDischarge`, `shape_of`); `WorldGen::river_delta_stats` now also reports `collided`, `splits`, the
-three kind counts and the measured shape. One change after the first windowed run: seaward steering starts only
-`EXEMPT_CELLS` past a channel's start, because steering from the first step read the owner world's split angle as
-57.5 degrees.
-
-**Verified.**
-- `cargo test --workspace` (separate target dir): 267 result lines, 7 827 passed, 0 failed. Four other tests whose
-  premise was the old four-branch rake were restated, not weakened in what they protect: `lod_bridge`
-  `a_tile_strokes_the_delta_fans_of_a_river_mouth` and `lod_worker`'s `delta_inputs` premise (an open coast now
-  grows one wave-dominated channel, so `>= 1` branch), `lod_worker` `a_snapshot_with_delta_fans_draws_them_and_keys_them`
-  (positive control `w / 4` changed pixels, measured 118), `export_raster`
-  `the_export_paints_the_delta_fans_on_land_only` (a fan pixel must lie on land or touch a land cell in its bilinear
-  footprint: the new tip ends at a shore corner), and the `lod_bridge` opaque-pixel rule (an opaque pixel beside a
-  fan may move by at most 2 levels: measured 1, 0.7 cells off the line).
-- Literal mutants (Python, exact replace, restored in `finally`, hash checked): 21 of 21 killed after adding
-  `the_shape_measure_sees_a_comb` and the shape constants to the literal pin (`PARALLEL_DEG` 0 survived the first
-  sweep).
-- **The network did not move**: every fans-off frame (`_riverzoom_probe.gd --rz-frames --rz-delta-pair`, new) at x1,
-  x4, x16 and x64 on the owner world, 483920 (1024x656) and 912345 (1536x983) is pixel-identical between origin/main
-  and this build (12 of 12). No world field, save key or golden is involved (section 6.1).
-- **Frames**: `cartalith-native/docs/evidence/delta-2026-11-11/` -- `before_owner_zNN` / `after_owner_zNN` (the
-  whole view, x1-x64, final build), and per mouth `*_mouthNNNN_*` (owner 2584 lake and 3246 ocean, 483920's 331 lake,
-  912345's 291 ocean). The per-mouth frames and the two smaller seeds' numbers were taken on the build before the
-  steering change above (a one-condition change; the owner's whole-view frames and the owner numbers below are the
-  final build's). Looked at: the before frames show each delta as a rake of straight lines from one point; the after
-  frames show branching, gently meandering distributaries with unequal widths.
-
-**Measured** (`river_delta_stats`; before = origin/main):
-
-| World | Mouths eligible | Fans before -> after | Channels | Kinds river/lobate/wave | Splits | Sinuosity p10/p50/p90 | `parallel_frac` | Split angle mean ± sd | Minor share | ms before -> after |
-|---|---|---|---|---|---|---|---|---|---|---|
-| owner 2048x1311 (246371), pre-steering-change build | 96 | 94 -> 71 | 223 -> 152 | 5 / 26 / 40 | 18 | 1.021 / 1.042 / 1.081 | 0.028 | 57.5 ± 9.8 | 0.33 | 0.7 -> 48.9 |
-| 483920 1024x656 | 15 | 15 -> 13 | 23 -> 38 | 4 / 4 / 5 | 5 | 1.012 / 1.040 / 1.065 | 0.000 | 61.1 ± 7.5 | 0.29 | 0.14 -> 3.8 |
-| 912345 1536x983 | 10 | 9 -> 5 | 18 -> 14 | 1 / 3 / 1 | 2 | 1.016 / 1.040 / 1.062 | 0.000 | 50.0 ± 2.5 | 0.38 | 0.13 -> 4.4 |
-
-Final build, owner world (`after2_owner.log`): 96 eligible, **77 fans**, 172 channels, kinds 6 / 26 / 45, 17 splits,
-sinuosity 1.020 / 1.042 / 1.090, `parallel_frac` 0.024, **split angle 70.0 ± 10.0 degrees** (cited 70.4; experiments
-68.3 ± 8.7), minor share 0.31, 33.5 ms.
-
-**Against the bars (section 8).** B1 no comb PASS (0.000-0.028 < 0.05). B2, B5, B6, B7, B8 PASS in the tests. B3
-sinuosity PASS (medians 1.04). B9 PASS (12 of 12 identical). B4 split angle: PASS on the tests' fixtures (60-80), and
-70.0 on the owner world with the final build (57.5 before the steering change; 61.1 and 50.0 on the two smaller seeds, pre-change build). B10 cost: **not met as written** -- the
-derivation is 4 to 34 ms (owner world 33.5 ms, final build) where it was under 1 ms (the per-mouth distance transform and the occupancy map); it runs
-once per network and is cached (`WorldGen::river_delta_fans`), so it is a one-off cost on a repaint, not per frame.
-
-**Open, measured.** (1) **Fewer mouths get a fan**: 77 of 96 on the owner world (final build; 71 before the steering change), 5 of 10 on 912345, because a
-channel that would touch another (most often the main channel itself, which meanders) is dropped
-(`collided` 57 on the owner world, 14 and 11 on the smaller seeds). The rake drew at every eligible mouth because its straight branches never came back. A
-next step that keeps the no-comb rule: let a channel that meets the main channel END there (an anabranch loop:
-Tejedor et al. 2015 report recombination on real deltas), instead of dropping it. (Built in section 12.) (2) The kinds split 7 % / 37 % /
-56 % river / lobate / wave on the owner world, close to the source project's v2.41 target of about 10 % river-
-dominated (section 3.2). (3) The whole-view frames at x1 and x4 still show straight parallel strokes at the coast:
-those are the network's own streams (6.4), identical with the fans off, and are the subject of the separate
-straight-river investigation (section 11).
-
-**Not changed, by design**: the gate (which mouths), the setback, the reach limit, the off switch, `fans_drawn`, every
-consumer path; the reference look draws no fan.
+Built in `river_delta.rs` as section 7 describes (`delta_fans`, `Grow`, `SeaField`, `DeltaKind`, `RankOfDischarge`, `shape_of`); `WorldGen::river_delta_stats` reports `collided`, `splits`, the three kind counts and the measured shape. Seaward steering starts only `EXEMPT_CELLS` past a channel's start. Cut 2026-11-29 (Ruling IG); the full text is in `archive/DELTA_GEOMETRY_RESEARCH_2026-11-29.md` under the same heading.
 
 ## 11. Straight river lines beyond the deltas (owner, 2026-11-11): measured by cause
 
-The owner, relayed: *"Investigate why sometimes we still get straight lines for rivers and correct it so we don't get
-these straight lines."* This section is the measurement. The fix needed an owner ruling (11.4); Ruling ER answered it, and section 13 has
-what was built.
-
-11.1 **The metric** (`cartalith-godot/src/river_straight.rs::straight_stats`, tested): over each polyline, the
-maximal stretches whose every point lies within `tol` cells of the stretch's own chord and that are at least
-`min_len` cells long; their share of the length, and the part whose chord lies within 3 degrees of a multiple of 45
-(a grid axis or diagonal: the D8 signature). `WorldGen::river_straightness` applies it to each stage of the drawn
-river, an ablation by stage: `traced` (the D8 cell path), `traced_const` (runs of ONE repeated D8 step), `spline`
-(Catmull-Rom through every traced cell, no simplification), `rdp` (the shipped curve, simplification then spline),
-`drawn` (the drawn pieces) and `drawn_open` (only what Ruling EN shows at the opening view). Probe:
-`_riverzoom_probe.gd --stats-only --straight` (windowed), `min_len` 8 cells, `tol` 0.25 cells, on origin/main before
-the delta redesign.
-
-11.2 **Measured** (share of length in straight stretches; axis-aligned share of that in brackets; longest stretch):
-
-| World | traced (D8) | traced, one repeated step | spline, no RDP | shipped curve | drawn | drawn at opening view |
-|---|---|---|---|---|---|---|
-| owner 2048x1311 (246371) | 58.1 % (100 %), 162 cells | 58.1 % | 58.5 % | 54.2 % | 44.5 % (82 %), 114 cells | 50.1 % (85 %) |
-| 483920, 1024x656 | 32.1 % (100 %), 61 | 32.1 % | 32.6 % | 30.4 % | 30.3 % (77 %), 50 | 31.3 % (77 %) |
-| 912345, 1024x656 | 40.9 % (100 %), 219 | 40.9 % | 41.2 % | 38.8 % | 35.3 % (75 %), 100 | 37.7 % (74 %) |
-| 24601, 1024x656 | 36.5 % (100 %), 93 | 36.5 % | 37.0 % | 33.8 % | 33.6 % (70 %), 64 | 33.3 % (70 %) |
-
-(The old fans were 92 % straight on the owner world, which the redesign in section 7 removes.)
-
-11.3 **Cause.** The straightness is in the **generated network**: a third to three fifths of every network's length
-is runs of one repeated D8 step, every one of them on a grid axis or diagonal, up to 162 cells (3 200 km on the owner
-world) in a line. D8 routing sends a whole smooth slope's water in one of eight directions, so a river crossing a
-planar slope is a ruler line. The drawing neither makes nor removes it: a spline through collinear cells is the same
-line (`spline` equals `traced`), and the simplification (`rdp`) changes the share by 1 to 4 points. Of the
-candidates the coordinator named: D8 straight runs are the cause; lakes are already cut out of the drawn pieces;
-the stroke applies its smoothing everywhere (it has nothing to smooth on a straight run); the coastal parallel runs
-are the same D8 runs on the coastal slope; the vector fallback strokes the same points.
-
-11.4 **What a fix needs, and why none is built here.**
-- **At the root (generation)**: routing that does not run a planar slope in one of eight directions -- for example a
-  seeded tie-break or a small deterministic noise term on the routing surface, or a multiple-direction method for the
-  trace. That moves the generated river network, which Ruling EN item 5 says never moves, and the goldens of the
-  reference path (`DECISIONS.md` §7p: a change to what the generator computes needs its own ruling and a disclosed
-  re-baseline). **An owner ruling is needed first.**
-- **Drawing only**: a deterministic, bounded display meander on the drawn curve, its amplitude limited by the cross
-  slope (so it never climbs out of a valley or over a ridge) and faded to zero at junctions and shore ends. Bounded to
-  stay inside the cells the river was traced through, it is under 0.5 cells: invisible at x1 and x4 (0.46 and 1.8
-  pixels a cell on the owner world), visible from about x16. Wide enough to break a 100-cell ruler line at x1 it would
-  leave the traced cells by several cells. So drawing alone fixes x16 and x64 only.
-- **Recommendation for the owner**: rule on the generation fix (it is the only one that changes x1 and x4, where the
-  owner saw the lines), and take the bounded display meander for the deep zooms either way.
-
+Measured by cause with `river_straight::straight_stats` (maximal stretches within `tol` cells of their own chord, and the share within 3 degrees of a grid axis or diagonal, the D8 signature); the fix needed an owner ruling, answered by Ruling ER, built in section 13. Cut 2026-11-29 (Ruling IG); the full text is in `archive/DELTA_GEOMETRY_RESEARCH_2026-11-29.md` under the same heading.
 
 ## 12. "The deltas seem to have gone" (owner, 2026-11-11): diagnosed and fixed
 
-The owner, on the x16 frames of section 10 (relayed): *"the deltas seem to have gone"*. In
-`evidence/delta-2026-11-11/after_owner_mouth3246_ocean_z16.png` no distributary is drawn; the other mouths show faint
-forks. Three causes were candidates: the no-contact rule dropping channels that touch the meandering main channel;
-channels getting late visibility ranks, so the zoom law hides them at x16; widths too thin to read.
-
-12.1 **Measured** (`river_delta::fan_seen`, new: per zoom over the opening fit view, the fans whose river is drawn
-and the channels drawn, i.e. with some point at or above the picking line `PICK_MIN_VISIBILITY` 0.5, by the one
-visibility law; keys `seen_zNN_*` of `WorldGen::river_delta_stats`; `_riverzoom_probe.gd --stats-only --rim4`,
-windowed). Owner world (246371, 2048 x 1311, density 1.55), origin/main `0f722870` plus the measurement:
-
-| Zoom | Fans whose river is drawn | Channels drawn / built | Median channel rank | Median apex rank |
-|---|---|---|---|---|
-| x1 | 11 of 77 | 0 / 172 | 1.0 | 0.21 |
-| x4 | 24 | 0 / 172 | 1.0 | 0.21 |
-| x16 | 58 | **0 / 172** | 1.0 | 0.21 |
-| x64 | 77 | 172 / 172 (median 13.4 px wide) | 1.0 | 0.21 |
-
-**Cause: the ranks.** Every channel had been built (172) and every one was hidden until x64, where the law draws the
-whole network. The median channel ranked 1.0, the very last of the network, against 0.21 for its river.
-`RankOfDischarge` read the network's own `(discharge, rank)` pairs and took a running maximum of the rank down the
-discharges, so any run with a late rank and a large discharge pushed every smaller discharge to that rank. Ruling EQ
-item 3 (`hide_short_stubs`) raises a short run's ranks toward 1 whatever its discharge, which supplies exactly such
-runs. The no-contact rule did drop channels (57), but it is not why the built ones vanished. Width is not the cause
-either: nothing was drawn to be thin.
-
-12.2 **Fixed** (`river_delta.rs`):
-- **The rank table reads discharge only.** `RankOfDischarge` is now the share of the drawn network's length whose
-  discharge is at least `q`, which is what `visibility_ranks` computes. A rank raised for another reason cannot
-  leak in. Tested at literals: 0, 0.4643, 0.7321, 1 on a three-river fixture, unchanged when one river's rank is
-  raised to 1.
-- **Whole by x16** (`DELTA_FULL_ZOOM` 16, `delta_rank`): a channel's rank is its own discharge's, never ahead of its
-  river's, and never later than the share the law reaches at x16 (`start^(1/3)`, 0.353 for a whole world), unless
-  the river itself is later. Between the opening view and x16 the smaller channels still fade in by discharge
-  (Ruling EN's RZ-5). From x16 a fan is whole wherever its river is drawn. This is the coordinator's "floor a delta
-  channel's visibility to its parent river's", applied from x16 so the opening view keeps showing only big rivers
-  (the second addendum to Ruling EN). It does not depend on the window: the share at a zoom over the fit depends
-  on the start share only. `delta_fans` takes the start share, and the fan cache key carries it.
-- **Loops** (`LOOP_MIN_CELLS` 6): a distributary that meets the river's own course, after running at least six
-  cells and at least six cells from where it left, ends on the course. It forms an anabranch round an island
-  (Tejedor et al. 2015) instead of being dropped. A channel that meets another distributary is still dropped, so the
-  no-comb rule stands. A loop keeps its width to the river and does not reduce the share of the later offtakes.
-  `DeltaStats::rejoined` counts them.
-- **No width floor was added.** The measured widths at x16 are 2.2 px (10th percentile) and 3.3 px (median) on the
-  owner world, and 5.0 and 7.2 px on 483920, above the existing 1 px stroke floor. A wider floor would break
-  `w_a^2 + w_b^2 = w_p^2` (bar B5) for no visible gain.
-
-12.3 **After** (same probe, same worlds, D8 routing as before):
-
-| World | Zoom | Fans whose river is drawn | Channels drawn / built | Width p10 / p50, px |
-|---|---|---|---|---|
-| owner | x1 | 11 of 78 | 25 / 180 | 1.0 / 1.0 |
-| owner | x4 | 24 | 51 / 180 | 1.0 / 1.0 |
-| owner | x16 | 59 | **135 / 180**, all 59 drawn rivers with channels | 2.2 / 3.3 |
-| owner | x64 | 78 | 180 / 180 | 8.5 / 13.3 |
-| 483920 (1024 x 656) | x1 | 10 of 13 | 17 / 32 | 1.0 / 1.0 |
-| 483920 | x4 | 12 | 28 / 32 | 1.3 / 1.9 |
-| 483920 | x16 | 13 | **32 / 32** | 5.0 / 7.2 |
-| 483920 | x64 | 13 | 32 / 32 | 20.0 / 28.8 |
-
-At x16 the 45 channels not drawn on the owner world belong to the 19 fans whose river is itself not drawn yet.
-Loops: 6 on the owner world (collisions 57 -> 50), 0 on 483920. Fans 77 -> 78, channels 172 -> 180. The shape bars
-still pass on the owner world: sinuosity p50 1.042, `parallel_frac` 0.026, split angle 69.7 degrees. Derivation:
-38 ms (33.5 before).
-Frames: `cartalith-native/docs/evidence/rivers-straight-2026-11-11/delta_*`, and the composite there. The owner's
-"gone" mouth 3246 at zoom 1600 % now draws its forks, and lake mouth 2584 its branching fan.
+Diagnosed with `river_delta::fan_seen` (per zoom, the fans and channels drawn at the picking line `PICK_MIN_VISIBILITY` 0.5) among three candidates (the no-contact rule, late visibility ranks, widths too thin) and fixed. Cut 2026-11-29 (Ruling IG); the full text is in `archive/DELTA_GEOMETRY_RESEARCH_2026-11-29.md` under the same heading.
 
 ## 13. Ruling ER: the routing changed for new worlds, and a display meander (2026-11-11)
 
@@ -574,7 +374,6 @@ lake mouth). `delta_after_*` are section 12's per-mouth frames; their "before" i
 `d1_owner.log` (the delta diagnosis), `d2_*.log` (after), `r_*_off/on.log` (13.4) and `routing_candidates.txt`
 (13.1). Looked at: at x16 and x64 the after frames show winding channels where the before frames show parallel ruler
 lines down the lake shore, and the 2584 delta draws its branching fan.
-
 
 ## 14. "Still see some heavy combing" (owner, 2026-11-13): two causes, both fixed (Ruling EV)
 

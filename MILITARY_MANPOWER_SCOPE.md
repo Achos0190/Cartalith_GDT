@@ -1,5 +1,7 @@
 # Military manpower — what a polity can put and keep under arms
 
+> **Lean since 2026-11-29 (Ruling IG).** The live-figure verification (3.1, 3.2, 3.2a) was cut; the original is frozen as `archive/MILITARY_MANPOWER_SCOPE_2026-11-29.md`. The owner's specification is kept verbatim. **Open:** DL Q2 and Q8 (`OUTSTANDING_WORK.md`, `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.7, §10.8).
+
 > **This document carries the specification, the derivation and the record of
 > what was measured; it does not track progress.** MM-1…MM-8 and the four
 > findings of §3.3 are defined here and **tracked only in
@@ -611,190 +613,15 @@ and the government that produced it on the line immediately above its verdict.
 
 ### 3.1 The worked examples — **both reproduced**
 
-Unit tests `worked_example_kingdom_a` / `_b`, with the owner's qualitative
-inputs mapped to drivers (75 % agricultural → `f = 3`; 55 % → `f = 11/9`;
-"weak taxation, poor roads" → monarchy, reach 0.20, road 0.10; "strong
-taxation, good roads/rivers, professional bureaucracy" → empire, reach 0.90,
-road 0.70, navigable 0.60, sea 0.50) and both at a population of exactly
-1 000 000:
-
-| | Kingdom A stated | A produced | Kingdom B stated | B produced |
-|---|---|---|---|---|
-| standing army | ~5 000 | **9 661** (5 846 before 2026-09-23) | ~20 000 | **25 750** (19 067 before) |
-| emergency levy | ~40 000 | **41 221** | 100 000+ | **98 889** |
-| field army | 15 000–20 000 | **15 870** | 40 000–60 000 | **47 368** |
-
-**Re-baselined 2026-09-23 by owner ruling AI (c), deliberately and with the
-owner's acceptance.** The standing figures no longer reproduce the stated
-ones — A is **+93 %** on "~5 000", B **+29 %** on "~20 000" — because the
-soldier upkeep is now derived from the era table (§2.4) rather than fitted to
-this example; the specification's table and its worked example disagree
-(finding 1), and the ruling chose the table. Against that table both land
-inside: A 1.30 % of citizens in High medieval's 0.5–2 % (centre 1.25 %), B
-3.95 % in Military-fiscal's 1–4 %. Levy and field army did not move. **One
-tension this surfaced, not resolved:** B's standing army is now 6.7 % above its
-own 365-day ladder rung (24 129) — the Military-fiscal band's top and the
-duration curve's "2 % for a year" anchor disagree there. Nothing clamps one by
-the other; that would be a ruling.
-
-Before the re-baseline, every figure was in range, the furthest out being
-Kingdom A's standing army at +17 %.
-
-The derived eras and durations, which the specification does not state and so
-cannot be fitted to:
-
-| | Kingdom A | Kingdom B |
-|---|---|---|
-| era (derived) | High medieval | Military-fiscal state |
-| citizen / free population (§2.6) | 745 500 (74.6 %, monarchy) | 651 900 (65.2 %, empire) |
-| standing share of citizens | 1.296 % since 2026-09-23 (0.784 % before; band 0.5–2 %, **within**) | 3.950 % since 2026-09-23 (2.925 % before; band 1–4 %, **within**) |
-| mobilization share of citizens | 5.53 % (band 5–15 %, **within**) | 15.17 % (band 10–25 %, **within**) |
-| standing share of total, for comparison | 0.966 % (0.585 % before) | 2.575 % (1.907 % before) |
-| field army sustainable | 337 days | 128 days |
-| full levy sustainable | 77 days | 41 days |
-| ladder 30 / 90 / 180 / 365 d | 41 221 · 37 126 · 23 756 · 15 067 | 98 889 · 59 455 · 38 045 · 24 129 |
-
-**Re-validated 2026-08-25 after §1a's ruling**: every headcount in both tables
-was unchanged to the unit, which is what
-`the_citizen_ruling_moves_no_headcount` was written to assert. What moved is
-the two verdict rows — Kingdom A's mobilization read `below` its 5 % floor
-against total population and reads `within` against its citizen body, which
-is exactly the reconciliation the ruling makes.
-
-Two of those are worth reading twice. **Kingdom A's full levy sustains 77
-days** — the feudal ~2-month obligation, out of a curve fitted on two unrelated
-points. And **Kingdom B's 90-day rung is 59 455 and its 180-day rung 38 045**,
-which brackets the owner's stated 40 000–60 000 field army almost exactly: a
-"field army" *is* a campaign-season force, and the model says so without being
-told.
+Both of the specification's worked examples (Kingdom A, a million people, and Kingdom B) are reproduced by `manpower.rs`; the tests that pin them are the evidence. Cut 2026-11-29 (Ruling IG); the full text is in `archive/MILITARY_MANPOWER_SCOPE_2026-11-29.md` under the same heading.
 
 ### 3.2 Live figures — a real 233-settlement, six-faction world
 
-> **Measured 2026-08-25; read §3.2 and §3.2a as the record that produced
-> findings 1-3, not as today's output.** Every standing figure and verdict in
-> them predates three later changes, each of which moves the standing side:
-> owner ruling 11's ecological ceiling (2026-09-06), per-faction default
-> governments (`roster::civ_default_government`, 2026-09-23 — the "all
-> `monarchy`" roster below is no longer the default), and owner ruling AI
-> (2026-09-23). The current standing-verdict counts on both of these worlds are
-> the "(b) + (c)" column of the last two rows of finding 2's table.
-
-Shell-level, seed 483920, 2400 km, 384×288, villages on, run windowed and
-headless. **PASS**, every claim measured.
-
-| faction | standing | field | levy | ladder 30 / 90 / 180 / 365 d |
-|---|---|---|---|---|
-| Veldmark | 1 509 | 9 305 | 20 262 | 20 262⌈pool⌉ · 13 874 · 8 878 · 5 631 |
-| Korrath | 1 380 | 7 656 | 17 239 | 17 239⌈pool⌉ · 12 413 · 7 943 · 5 038 |
-| Aurelia | 1 040 | 6 172 | 13 569 | 13 569⌈pool⌉ · 9 364 · 5 992 · 3 800 |
-| Sythe Dominion | 965 | 5 078 | 11 624 | 11 624⌈pool⌉ · 8 594 · 5 499 · 3 488 |
-| Mirelle | 877 | 4 532 | 10 449 | 10 449⌈pool⌉ · 7 872 · 5 037 · 3 195 |
-| Draumr League | 87 | 3 444 | 8 009 | 8 009⌈pool⌉ · 6 041 · 3 865 · 2 452 |
-
-Logistics capacity spreads 0.45 … 0.60 across the six, and the plausibility
-line reads *"no faction here can concentrate more than 43 % of what it can
-raise."*
-
-**Band verdicts after §1a's ruling (2026-08-25), same world, same seed.** Every
-headcount above is unchanged; only the denominator is. The default roster then
-seeded every faction `monarchy`, so the citizen fraction is 62.8 % throughout
-here — see §3.2a for the differentiated run.
-
-| faction | citizens / total | standing % of citizens | mobilization % of citizens | era |
-|---|---|---|---|---|
-| Veldmark | 215 862 / 343 620 | 0.70 % **within** | 9.4 % **within** | Bronze Age state |
-| Korrath | 198 078 / 315 310 | 0.70 % **within** | 8.7 % **within** | Bronze Age state |
-| Aurelia | 144 737 / 230 400 | 0.72 % **within** | 9.4 % **within** | Bronze Age state |
-| Sythe Dominion | 138 958 / 221 200 | 0.69 % **within** | 8.4 % **within** | Bronze Age state |
-| Mirelle | 129 516 / 206 170 | 0.68 % **within** | 8.1 % **within** | Bronze Age state |
-| Draumr League | 97 962 / 155 940 | 0.09 % **below** | 8.2 % **within** | Bronze Age state |
-
-Five of six now read `within` on both bands where the previous basis read
-`below` on standing for all six. **Draumr League is honestly still below**, and
-for a reason the model already discloses: its `ecological_factor` is 0.428 —
-its territory feeds well under half the people on it — which is finding 3, not
-a denominator problem. Its standing army is 87 against Veldmark's 1 509 on
-identical institutions, so no denominator was ever going to move it inside a
-band.
-
-The Faction Roster's Military block, on the same world, for Aurelia:
-
-```
-Power: 49/100 relative to the other factions  ·  2 of 27 settlements fortified (2 stone, 0 palisade, 0 ditch)
-Standing army 1 040 (professional core 324)  ·  sustainable field army 6 172  ·  emergency levy 13 569
-Out of a total population of 230 400 (90% in farming), of whom 57 600 are of military age.
-A field army stays out 172 days; a full levy 51.
-Citizen / free population 144 737 — 63% of the total, the share a monarchy confers.
-This is what the era bands below are measured against, not the whole population.
-Reads as a Bronze Age state (Administration + food storage). Standing 0.72% of citizens —
-within that era's 0.5–2.0% band; mobilization 9.4% — within its 5–15%.
-```
+Live figures on a real 233-settlement, six-faction world (verdicts against the era bands); re-measured after the citizen denominator of 1a and 2.6 in 3.2a. Cut 2026-11-29 (Ruling IG); the full text is in `archive/MILITARY_MANPOWER_SCOPE_2026-11-29.md` under the same heading.
 
 ### 3.2a The denominator differentiated — one government per faction
 
-The default roster was then all-`monarchy`, so a live run on it proved the
-citizen population exists but not that it *discriminates*. The engine probe
-therefore assigns a different government to each of the six and re-reads the
-verdicts (33 settlements, 1200 km, seed 483920). **The citizen fraction spreads
-0.378 … 0.978** across them, and the headcounts are pinned unchanged when the
-roster is restored.
-
-| faction | government | citizens / total | standing % of citizens | mobilization % of citizens | era |
-|---|---|---|---|---|---|
-| Aurelia | monarchy | 255 508 / 406 730 (62.8 %) | 0.562 % below | 13.09 % **within** | Iron Age agrarian state |
-| Veldmark | empire | 98 529 / 260 520 (37.8 %) | 0.910 % below | 21.62 % **within** | Classical agrarian state |
-| Korrath | republic | 113 686 / 196 620 (57.8 %) | 0.750 % below | 11.28 % **within** | Iron Age agrarian state |
-| Sythe Dominion | chiefdom | 243 807 / 249 240 (97.8 %) | 0.367 % below | 5.52 % **within** | Bronze Age state |
-| Mirelle | oligarchy | 76 780 / 160 560 (47.8 %) | 1.201 % **within** | 14.24 % **within** | Iron Age agrarian state |
-| Draumr League | theocracy | 107 699 / 171 440 (62.8 %) | 0.185 % below | 9.35 % below | Iron Age agrarian state |
-
-**Mobilization is fixed; standing is improved but not fixed, and that is
-reported rather than tuned.** On this sparser world the same six factions
-previously read `below` on *both* bands for all six; they now read `within` on
-mobilization for five of six, and `within` on standing only for the oligarchy —
-the narrowest citizen body of the set. The residual is finding 2's, not
-finding 1's: this model's standing armies land at **Imperial Rome's own
-ratio**, and the era table's standing column is the part of it that the
-specification's own cited figures never agreed with. (Finding 2 later
-corrects that framing: the ratio was a measured result at one ag-tech level,
-not a constant.) §1a's ruling closed the
-gap by roughly a factor of 1.6 rather than closing it entirely, and the honest
-statement is that the standing column remains the looser fit of the two.
-
-Engine-level (33 settlements, 1200 km) drove the assertions the shell cannot:
-
-- **Differentiated, not all-zero and not all-equal**: standing 199 … 1 435,
-  levy 10 074 … 33 444, levy share 5.88 % … 8.22 %.
-- **The model's own ordering holds for every faction**: standing < field <
-  levy, and no faction can mobilise more than 30 % of itself.
-- **The ladder decreases everywhere**, is `capped_by_pool` at 30 days for
-  every faction, and is *not* at 365 — so the demographic ceiling binds at the
-  short end and the fiscal curve at the long end, which is the shape the model
-  claims.
-- **Ag-tech is genuinely live** (it reached nothing before this pass):
-  `traditionalAgrarian → improvedAgrarian` moved faction 1's standing army
-  **1 435 → 2 615**.
-- **Government is genuinely live** (it reached nothing in *either* codebase):
-  `chiefdom → empire` moved it **948 → 1 841**.
-- **Geography is genuinely live**: with every faction forced onto identical
-  institutions, standing still spreads **199 … 1 435**, logistics
-  **0.415 … 0.841**, and ecological factor **0.428 … 2.000** (that upper
-  figure is the *old* `2.0` ceiling truncating the spread, which is finding 3
-  and was ruled on 2026-09-06; after that ruling the same probe read
-  0.438 … 2.912 on the 33-settlement world, and ruling AI (b) has since
-  re-normalised the factor). If this had
-  collapsed to one number the model would have been a technology lookup
-  wearing five variables.
-- **The citizen population is a real subset, differentiated, and moves no
-  headcount** (added 2026-08-25 for §1a): `citizen_population = total ×
-  fraction` is asserted per faction, the fraction spreads **0.378 … 0.978**
-  across six governments, total population does not move when only the
-  government does, and every levy restores exactly when the roster is put
-  back.
-
-Plus `cargo test`: `cartalith-civ` **421 → 435 → 440** lib tests (14 new in
-`manpower` for the model, 5 more for §1a's ruling), `cartalith-godot` 351,
-`cargo check -p cartalith-godot` clean, `cargo clippy -p cartalith-civ` clean.
+With one government per faction the citizen denominator is differentiated: on the 233-settlement world five of six factions read `within` on both bands where all six read `below` on standing before. Cut 2026-11-29 (Ruling IG); the full text is in `archive/MILITARY_MANPOWER_SCOPE_2026-11-29.md` under the same heading.
 
 ### 3.3 Four findings
 

@@ -14,138 +14,27 @@ section rather than by quietly rewriting the original text.
 
 ## Phase 0 — Walking skeleton
 
-No engine logic. Prove `gdext` + Godot + Rust builds and runs on two targets
-with placeholder content: a triangle, a button, a printed line. Steps in
-`TOOLCHAIN.md`.
-
-The two targets are Windows and Android — committed at `export_presets.cfg`.
-A WASM target was considered (`DECISIONS.md` §2) but has never been committed to
-and is not scheduled.
-
-**The Android export is the risk.** gdext's own docs call Android support
-experimental (`REFERENCES.md`). Surface trouble here immediately rather than
-discovering it mid-Phase 1.
+No engine logic: prove `gdext` + Godot + Rust builds and runs on Windows and Android (committed in `export_presets.cfg`) with a triangle, a button and a printed line; steps in `TOOLCHAIN.md`. A WASM target was considered (`DECISIONS.md` §2) and is not scheduled. The longer text, with the corrections recorded as each phase started, is in `archive/ROADMAP_2026-11-29.md` under the same heading.
 
 ## Phase 1 — Terrain MVP
 
-Scope in `archive/MVP_SCOPE.md`, which carries the seven success criteria. The phase is
-the full pipeline — tectonics, height, climate, erosion, hydrology —
-parity-verified (`PARITY_TESTING.md`), rendered in 2D, reading HTML saves
-(`SAVEFILE_COMPAT.md`), and packaged as an `.exe` and an `.apk` confirmed on the
-owner's hardware.
-
-Two things belong in the definition of done and are easy to forget: the **credits
-screen** and a **licence check** over the crates pulled in (`PROVENANCE.md`).
+The full terrain pipeline (tectonics, height, climate, erosion, hydrology), parity-verified (`PARITY_TESTING.md`), rendered in 2D, reading HTML saves (`SAVEFILE_COMPAT.md`) and packaged as an `.exe` and an `.apk` (scope in `archive/MVP_SCOPE.md`). The definition of done includes the credits screen and a licence check over the crates (`PROVENANCE.md`). The longer text, with the corrections recorded as each phase started, is in `archive/ROADMAP_2026-11-29.md` under the same heading.
 
 ## Phase 2 — Civilisation layer
 
-Block 2: factions, settlements, territory, roads, provinces, economy. A new
-`cartalith-civ` crate depending on `cartalith-engine`'s terrain without modifying
-it. `archive/PHASE2_SCOPE.md` carries the milestone definitions.
-
-It will need its own golden data. Settlement suitability is exactly the kind of
-subtly-tuned scoring — soil × rainfall optimum, flood penalty, coastal preference
-— that a rewrite gets plausibly wrong; read the v1.30 "one function" CHANGELOG
-entry before starting.
-
-The Journey Planner is large and largely self-contained. Consider it a sub-phase
-rather than bundling it. **That advice was taken**: it became its own scope
-document, `archive/JOURNEY_PLANNER_SCOPE.md`, with six engine milestones and five
-integration steps. Economy aggregation was likewise split out into
-`archive/ECONOMY_SCOPE.md`.
+Block 2: factions, settlements, territory, roads, provinces, economy, in a new `cartalith-civ` crate depending on `cartalith-engine`'s terrain without modifying it (`archive/PHASE2_SCOPE.md`). Settlement suitability is subtly tuned scoring and needs its own golden data. The Journey Planner is large and largely self-contained: *"Consider it a sub-phase rather than bundling it"*, and that advice was taken. It and economy aggregation were split out as their own scopes (`archive/JOURNEY_PLANNER_SCOPE.md`, `archive/ECONOMY_SCOPE.md`). The longer text, with the corrections recorded as each phase started, is in `archive/ROADMAP_2026-11-29.md` under the same heading.
 
 ## Phase 3 — Rendering and 3D
 
-Two halves, scoped separately.
-
-**2D fidelity beyond MVP's "correct and plain"** — multi-octave grain, hillshade
-quality, NPR styles — is `archive/TERRAIN_APPEARANCE_SCOPE.md`, six milestones plus a
-follow-up.
-
-**The 3D drape** deferred in `DECISIONS.md` §4, and with it the point to evaluate
-`Terrain3D` and `godot_heightmap_plugin` (`REFERENCES.md`) — as a dependency or as
-reference for a Godot-idiomatic clipmap renderer. **The owner parked 3D on
-2026-08-31**, the same day the research it commissioned landed:
-`cartalith-native/docs/3D_TERRAIN_RENDER_RESEARCH.md` explores the options,
-makes a recommendation, and parks itself with three questions unanswered.
-`DECISIONS.md` §4 stood until 2026-10-19 (see below).
-
-**2026-10-18: the 3D viewport track is scoped, not built.** The owner asked
-for the 3D mode on the roadmap: *"Maybe 3D should be done with vertices."*
-`3D_VIEWPORT_SCOPE.md` reads that as a display mesh displaced from the
-existing height tiles and morphed by the same continuous level `L(x)` as the 2D
-deep zoom (EF-9). The simulation stays a raster. The scope answers the
-research's three questions against today's tree (no shared wgpu/Godot device
-under `gl_compatibility`; stay on `gl_compatibility`; a raised floor buys
-headroom, not techniques). It defines a measured runtime capability gate and
-milestones 3D-0 (a measurement go/no-go) to 3D-8. **The owner approved it on
-2026-10-19** (Ruling CS item 4), recorded as `DECISIONS.md` §4a beside §4, and
-3D-0 was scheduled. How far it has got is `STATUS.md`'s answer.
-
-**The UI/UX half went further than this entry anticipated.** The entry named it
-as "the moment to install a UI/UX skill (`SKILLS.md`), once the interface
-outgrows four controls". What it became instead is a full DCC-style shell with
-its own scope document (`DCC_SHELL_SCOPE.md`): a hold was called on the GUI on
-2026-08-18 and **lifted later the same day** by the owner — *"replace the current
-GUI and replace it in full … including all it's wiring and functionality"* — and
-that replacement has been its own line of work since.
+Two halves. **2D fidelity** beyond the MVP (multi-octave grain, hillshade quality, NPR styles): `archive/TERRAIN_APPEARANCE_SCOPE.md`. **The 3D drape**, deferred in `DECISIONS.md` §4, scoped as `3D_VIEWPORT_SCOPE.md` (a display mesh displaced from the existing height tiles, morphed by the same continuous level `L(x)` as the 2D deep zoom, behind a measured capability gate; milestones 3D-0 to 3D-8) and approved by the owner on 2026-10-19 (Ruling CS item 4, `DECISIONS.md` §4a); the research is `cartalith-native/docs/3D_TERRAIN_RENDER_RESEARCH.md`. **The UI half** became a full DCC-style shell (`DCC_SHELL_SCOPE.md`): the hold called on the GUI on 2026-08-18 was lifted the same day (*"replace the current GUI and replace it in full ... including all it's wiring and functionality"*). Where each stands is `STATUS.md`'s answer. The longer text, with the corrections recorded as each phase started, is in `archive/ROADMAP_2026-11-29.md` under the same heading.
 
 ## Phase 4 — Asset Library
 
-Block 3, the sprite and texture pack system. `archive/ASSET_LIBRARY_SCOPE.md` carries the
-milestone definitions.
-
-The paragraph this entry originally carried said the phase was "lower priority
-unless custom art becomes a near-term goal — and probably better after Phase 3
-establishes what art plugs into. Confirm before starting." **The owner's explicit
-direction started it**, which satisfied the confirmation; it did not wait for
-Phase 3, and the dependency this entry assumed does not exist.
-
-**Two corrections to that paragraph, from reading the real code:** an asset is
-not arbitrary art but one PNG bound to a slot in a **frozen, ordered
-vocabulary**, and an asset pack is a real shipping serialization format
-(PKZIP + `pack.json`/`pack.csv`), not a proposal. The renderer genuinely
-draws pack sprites; the vector glyphs are the *fallback*. Also confirmed:
-Phase 5's urban morphology does **not** consume asset packs, so the two are
-independent.
-
-**Asset pack tools (owner request, 2026-10-18; a proposal, not scheduled).**
-These are tools for refining a pack someone already has: open it in the
-library, a pack report, seam fixing for ground textures, near-duplicates,
-refine verbs that write new variants, folder import adapters, and diff and
-merge. The milestones are AP-1…AP-9, and the owner questions are in
-`ASSET_PACK_TOOLS_PROPOSAL.md`.
-
-The proposal also narrows the sentence above. "The renderer genuinely draws
-pack sprites" holds for feature icons and trait badges only. Settlement, POI,
-sea-mark and custom art is not drawn on the map. Feature icons are baked at
-grid resolution, so they do not stay sharp at deep zoom.
+Block 3, the sprite and texture pack system (`archive/ASSET_LIBRARY_SCOPE.md`): an asset is one PNG bound to a slot in a frozen, ordered vocabulary, and a pack is a real shipping format (PKZIP + `pack.json`/`pack.csv`); the vector glyphs are the fallback. Phase 5 does not consume packs. **Asset pack tools** (owner request, 2026-10-18; a proposal): tools for refining a pack someone already has, milestones AP-1 to AP-9 in `ASSET_PACK_TOOLS_PROPOSAL.md`. Feature icons and trait badges are drawn from packs; settlement, POI, sea-mark and custom art is not yet, and feature icons are baked at grid resolution, so they do not stay sharp at deep zoom. The longer text, with the corrections recorded as each phase started, is in `archive/ROADMAP_2026-11-29.md` under the same heading.
 
 ## Phase 5 — Urban morphology
 
-Block 4, procedural city layouts. Already a self-contained DOM-free engine in the
-JS codebase, which suggests it ports cleanly into `cartalith-urban`, depending on
-`cartalith-rng` alone; the civ coupling lives one layer up in block 2's `_um*`
-adapter (`cartalith-civ` depends on `cartalith-urban`). `URBAN_MORPHOLOGY_SCOPE.md` carries the
-milestone definitions.
-
-**Started 2026-08-18. Two corrections to the paragraph above, from actually
-reading the code — see `URBAN_MORPHOLOGY_SCOPE.md`:**
-
-- "DOM-free" is right (zero hits for any browser API in block 4's whole range),
-  but **"ports cleanly" is true of the boundary and false of the effort**: 92
-  engine functions / 2,937 lines plus a 28-function / 925-line civ adapter —
-  ~3,860 lines, **the largest single unported subsystem** this port found,
-  bigger than the Journey Planner and the Asset Library. ~17 milestones, not one
-  phase-sized push.
-- **The engine has no civ dependency.** `generate(seed, opts)` takes only scalars
-  and two plain rasters; no civ types anywhere. The coupling is inverted:
-  `cartalith-civ/Cargo.toml` carries `cartalith-urban`, not the other way.
-
-**A third correction, 2026-09-13: the ~17 milestones are no longer the shape of
-what is left.** Every milestone has code, and 16 and 17 closed under adversarial
-verification on 2026-09-03 (`9e79e52`). What remains is defects, filed in
-`OUTSTANDING_WORK.md`; where they stand is `cartalith-native/docs/STATUS.md`’s.
+Block 4, procedural city layouts: a self-contained DOM-free engine in `cartalith-urban` depending on `cartalith-rng` alone; the civ coupling is one layer up (`cartalith-civ` depends on `cartalith-urban`). It was the largest single subsystem ported (92 engine functions, 2 937 lines, plus a 28-function civ adapter), as about 17 milestones (`URBAN_MORPHOLOGY_SCOPE.md`). Every milestone has code; what is left is defects, filed in `OUTSTANDING_WORK.md`. The longer text, with the corrections recorded as each phase started, is in `archive/ROADMAP_2026-11-29.md` under the same heading.
 
 ## Phase 6 — Story and tracking layer (owner direction, 2026-10-17)
 
