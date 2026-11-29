@@ -217,7 +217,7 @@ impl std::fmt::Display for LoadError {
             LoadError::RasterLength(message) => write!(f, "{message}"),
             LoadError::OutOfRange { field, value } => write!(
                 f,
-                "{field} is {value}, which this build cannot represent \n(the format allows the full safe-integer range; this engine seeds with a 32-bit value)"
+                "{field} is {value}, which this build cannot represent (the format allows the full safe-integer range; this engine seeds with a 32-bit value)"
             ),
         }
     }
@@ -353,6 +353,15 @@ pub(crate) fn load_from_archive(
 mod tests {
     use super::*;
     use std::io::{Cursor, Write};
+
+    /// Protects: `LoadError::OutOfRange`'s message is one line (it once held a literal newline
+    /// from a stray newline escape in the format string) and names the field and the value.
+    #[test]
+    fn out_of_range_message_is_one_line() {
+        let m = LoadError::OutOfRange { field: "world.seed", value: 1e20 }.to_string();
+        assert!(!m.contains('\n'), "{m:?}");
+        assert!(m.contains("world.seed") && m.contains("cannot represent ("), "{m:?}");
+    }
 
     /// Builds a synthetic save `.zip` matching `SAVEFILE_COMPAT.md`'s
     /// documented entry list — the closest available stand-in for a real

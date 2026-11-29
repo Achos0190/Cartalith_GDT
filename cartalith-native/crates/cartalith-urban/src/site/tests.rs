@@ -99,9 +99,11 @@ use super::*;
 /// scenarios, and the shared water/terrain rasters they reference by index.
 mod golden;
 
-/// Bit-exact comparison, so `NaN == NaN` and `+0.0 != -0.0`.
+/// Bit-exact comparison, so `+0.0 != -0.0`, except that any NaN equals any NaN: JS has one NaN,
+/// while Rust's sign bit differs between debug and release (`-NaN` from x86 `0.0/0.0`), so a
+/// bit compare failed `golden_build_site` in release only.
 fn same(a: f64, b: f64) -> bool {
-    a.to_bits() == b.to_bits()
+    (a.is_nan() && b.is_nan()) || a.to_bits() == b.to_bits()
 }
 
 /// Bit-exact assertion for one named scalar field, with both operands' bit
