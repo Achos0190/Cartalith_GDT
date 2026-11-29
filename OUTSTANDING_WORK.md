@@ -140,6 +140,7 @@ GUI, then engine, then the LLM interface).
 - Search field lag of 10-40 s on the 6T (not reproduced on desktop): time a keystroke on the device.
 
 ### Discipline, tests and documents
+- **(running, Sonnet: audit) Ruling IG:** documentation keeps only what describes the current Godot app: read-only per-file audit (keep / archive / rewrite), then move to `archive/` and rewrite STATUS and the rulings lean between batches.
 - Ruling BK: annotate existing code for a human auditor (large; batch log in the archive). `find_gaps.py`.
 - **(running, Sonnet)** Defects found while annotating: `LoadError::OutOfRange`'s literal newline and the rest. `STATUS.md` "Rust annotation pass".
 - **(running, Sonnet)** `site::tests::golden_build_site` fails in release (a NaN's sign bit). `crates/cartalith-urban/src/site/tests.rs`.

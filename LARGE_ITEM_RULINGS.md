@@ -4203,3 +4203,11 @@ Answers to the peak re-fit's questions (`c4371de6`, `cartalith-native/docs/evide
 ## Ruling IF: auto-placed names follow the same editable logic (owner, 2026-11-29)
 
 Owner, verbatim: *"I want the auto placed ones to follow the same editable logic"* -- after being told settlement names, drawn by their pins, cannot be edited with the Label tool. Every name the app places on the map (settlement names drawn by their pins included) is selectable, movable, renamable, resizable and hideable with the Label tool on desktop, tablet and phone, through the same label store and form as generated labels (`3ee8526b`), and the edits survive save, reopen and regeneration. A rename here renames the label only, not the settlement record, unless the design finds the two must stay one (raise it).
+
+## Ruling IG: documentation holds only what describes the current Godot app (owner, 2026-11-29)
+
+Owner, verbatim: *"we should only have the research and information present for the current godot version"*. Answers:
+1. **Documents that no longer describe the current app move to one `archive/` folder** (`git mv`, so history and links follow); nothing in it is read by default.
+2. **`STATUS.md` and `LARGE_ITEM_RULINGS.md` are rewritten lean**, as `OUTSTANDING_WORK.md` was on 2026-11-22: STATUS says what the app does now, per area; the rulings file keeps only rulings still in force; the old texts are frozen verbatim in `archive/`.
+3. **Kept in place as current:** the porting references (`JS_SEMANTICS_AUDIT.md`, `SAVEFILE_COMPAT.md`, `PARITY_TESTING.md`, `RC_ENGINE_CHANGES.md`, `reference/`), scope and research documents whose milestones are still open in `OUTSTANDING_WORK.md`, and the `design/` canvases still used as the GUI target. Everything else, the source project's `docs/` included, is judged per file.
+4. **Order:** a read-only audit classifies every file now; the moves and rewrites are applied between batches, when no lane is editing STATUS or OUTSTANDING.
