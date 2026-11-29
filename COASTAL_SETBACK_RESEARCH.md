@@ -1,5 +1,7 @@
 # Coastal setback: research, engine mapping and a proposed rule
 
+> **Lean since 2026-11-29 (Ruling IG).** The original (1 134 lines, with every cited example, the CS-0 tables and the as-built narration) is frozen as `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md`. Kept: the Summary (0), the proposed rule and bars (3), milestones (4), owner questions (5), sources (6), the CS-0 verdict (7.7) and the built bars (8.3). **Open:** CS-3's landings (`OUTSTANDING_WORK.md`, Ruling HS leftovers).
+
 **Research and design only, 2026-11-23.** This document defines; it does not
 track. Status lives in `cartalith-native/docs/STATUS.md`.
 
@@ -116,385 +118,49 @@ So the scope is:
 
 ### 1.1 Raiding and piracy
 
-- **Thucydides, *History* 1.7** [source, search summary of the Perseus/Perseids
-  text, Crawley translation]:
-  - The old towns, *"on account of the great prevalence of piracy, were built
-    away from the sea, whether on the islands or the continent"*.
-  - Later towns, founded once navigation was safer, had *"the shores becoming
-    the site of walled towns, and the isthmuses being occupied for the purposes
-    of commerce"*.
-  - The pirates *"used to plunder one another, and indeed all coast
-    populations"*.
-
-  This is the oldest written statement of the setback-for-raiding pattern, and
-  of its reversal once the sea was safe.
-  <https://cts.perseids.org/read/greekLit/tlg0003/tlg001/1st1K-eng1/1.7.1>
-- **The Cyclades' chora above its port** [source, search summary]:
-  - **Schinoussa:** *"built on a hill, just 1.2 km from the port, Chora (or
-    Panagia) cannot be seen from the sea at a glance. Its settlers chose this
-    place out of fear for the pirates"*.
-  - **Iraklia:** a 4.5 km road links the port with Chora.
-  - **Serifos:** the Chora sits on a rock 230 m above the harbour.
-  - **Kea:** the Chora is on the inland-facing slope, *"completely invisible
-    from the open sea"*.
-
-  Sources: Small Cyclades guide (Naxos municipality), Greek Reporter,
-  Culture Trip.
-  <https://www.naxos.gr/wp-content/uploads/2018/04/SMALL-CYCLADES-GUIDE-EN.pdf>,
-  <https://greekreporter.com/2026/06/04/spectacular-greek-choras-need-see/>,
-  <https://theculturetrip.com/europe/greece/articles/how-pirates-shaped-the-design-of-this-greek-island>.
-  The Greek words *skala* or *gialos* for the port were **not** confirmed by
-  these sources [recalled].
-- **Sóller and Port de Sóller, Mallorca:** about 3 km apart (Wikipedia; other
-  guides give 2 miles to 4 km). The pirate raids are documented, including the
-  1561 attack. That the town was **founded** inland *because of* pirates rests
-  only on travel guides [source, search summary; causation weak].
-  <https://en.wikipedia.org/wiki/S%C3%B3ller>
-- **Calabria's hill towns and their *marina* frazioni.** Santa Caterina dello
-  Ionio's people are said to have moved uphill around 1000 AD to escape
-  Saracen raids, and its seaside counterpart is Santa Caterina dello Ionio
-  Marina [source, travel guide, weak].
-  <https://summerinitaly.com/guide/santa-caterina-dello-ionio>.
-  The wider Calabrian pattern of a hill town plus a later *Marina di X* is
-  [recalled]. It was not verified here.
-- **Norse.** A shared boathouse (*naust*) on the shore served farms set back
-  from it. An inland farm *"often shared a naust on a neighbouring farm that
-  bordered the sea"* [source, a single archaeology blog: weak].
-  <https://arkeologi.blogspot.com/2005/12/boathouses-in-post-medieval-norway.html>.
-  No source here gives a typical farm-to-naust distance.
+Raiding and piracy: Thucydides states that the old towns were built away from the sea and later towns on the shore (cited in Summary 0, item 3). Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 1.2 Storms, surge and tsunami
 
-- **Old and New Winchelsea:**
-  - Storms from the 1230s, and the great storm of 1287, wrecked the old town
-    on the shingle.
-  - Edward I's new town was laid out on Iham hill, *"three miles from the
-    sea"*. The burgesses had moved there by about 1292.
-  - Sources differ on the founding date (1281 charter, 1288 hand-over).
-
-  [source, search summary: winchelsea.com, Wikipedia, National Trust]
-  <https://www.winchelsea.com/the-town-story/history/new-winchelsea>.
-  The relocated town kept a landing at the foot of its hill, the Strand
-  [recalled].
-- **Aneyoshi tsunami stone (Iwate, Japan):**
-  - The village moved uphill after the 1896 tsunami.
-  - It moved back to the shore, and was destroyed again in 1933.
-  - A stone then marked the line not to build below. The 2011 waves stopped
-    short of it.
-
-  [source, search summary: Smithsonian, Wikipedia]
-  <https://www.smithsonianmag.com/smart-news/century-old-warnings-against-tsunamis-dot-japans-coastline-180956448/>.
-  This is the cleanest modern statement of *"the core above the hazard line,
-  the boats below it"*. It also shows the pull back to the water once the
-  memory fades.
-- **Modern coastal setback law:**
-  - The Mediterranean ICZM Protocol (Barcelona Convention, 2008), Article 8-2,
-    requires a **100 m** setback zone, with adaptation clauses for local
-    conditions.
-  - Studies argue that 100 m can be too little for dune coasts under sea-level
-    rise.
-
-  [source, search summary: PAP/RAC explanatory report]
-  <https://www.marinespecies.org/r/images/2/2d/Article_8_FINAL.pdf>.
-  This is used only as an order-of-magnitude floor for "back from the storm
-  line". It is not a historical distance.
+Storms, surge and tsunami: why a core stands above the surge line; the engine reads it as `H_SURGE`. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 1.3 Cliffs and unstable shores
 
-- **Lynton and Lynmouth (North Devon):**
-  - Lynton stands on the cliff top. Lynmouth is the harbour village below, at
-    the meeting of the East and West Lyn.
-  - Since 1890 the two have been joined by a funicular. Its top station is
-    500 ft above the quay, and its track is 862 ft long at 1:1.75.
-
-  [source, search summary: Wikipedia, the railway's own site]
-  <https://en.wikipedia.org/wiki/Lynton_and_Lynmouth_Cliff_Railway>.
-
-  This pair is the best match for the owner's *"not near a cliff"*: a town on
-  the cliff top, a harbour hamlet in the cleft where a river cuts the cliff,
-  and a short, steep walk between them.
-
-  The landing sits where the river breaks the cliff [inference]. Section 3.3
-  uses this.
-- **Dunwich (Suffolk):**
-  - Storms and longshore drift moved the river's outlet about 4 km north,
-    towards Walberswick, and choked the harbour.
-  - Erosion then took the town, which had nearly gone by 1750.
-  - Wikipedia disputes the popular "lost in one storm" story.
-
-  [source, search summary]
-  <https://en.wikipedia.org/wiki/Dunwich>.
-
-  A town built at the edge of an eroding soft cliff loses itself. A town set
-  back keeps itself and loses only its landing [inference].
+Cliffs and unstable shores: why the core stays back from a cliff edge. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 1.4 Marsh, malaria and fresh water
 
-- **Italy:**
-  - The Maremma plain was hyperendemic for malaria until the mid-20th century.
-    *Anopheles* breeds in stagnant water on coastal plains and in river basins.
-  - The Pontine Marshes were drained only in the 1930s.
-
-  [source, search summary: Italian public-health and medical-history papers]
-  <https://pmc.ncbi.nlm.nih.gov/articles/PMC3395869>.
-  That people withdrew from the Pontine plain to hill towns and went down by
-  day rests on a 1933 newspaper [source, weak].
-  <https://dynamic-rsnz.natlib.govt.nz/newspapers/RMPOST19330403.2.54>.
-  W. H. S. Jones and Robert Sallares (*Malaria and Rome*, OUP 2002) is the
-  scholarly lead; it was **not read here** [recalled].
-- **Western Anatolia:** Brückner links *"silting up of ports, rising water
-  tables ... and spreading of malaria"* to the decline of its port cities from
-  the 3rd to 4th centuries AD [source, search summary of Brückner et al.].
-  <https://ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Turkey/Miletos&Ephesos-Brueckner2017.pdf>
-- **Fresh water.** A town needs wells or a stream. On a low coast, brackish
-  ground and a salt-water table make the first dry rise inland the better well
-  site [inference; not sourced here].
+Marsh, malaria and fresh water: why a wetland shore is set back. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 1.5 Shifting shorelines and silting
 
-- **Ephesus:**
-  - The Küçük Menderes delta pushed the coast west, and the harbours were
-    refounded farther west time and again.
-  - The river now reaches the sea 6 km west of the city.
-
-  [source, search summary: Stock, Brückner et al.]
-  <https://www.ancientportsantiques.com/wp-content/uploads/Documents/PLACES/Turkey/Ephese-Stock2016.pdf>
-- **Bruges and the Zwin:**
-  - A storm opened the Zwin in 1134, a tidal channel reaching about 15 km
-    inland.
-  - Damme, about 7 km from Bruges, was the transshipment outport, followed by
-    Sluis at the mouth.
-  - The channel silted from the late 13th century and was unusable by about
-    1500.
-
-  [source, search summary: VLIZ, visit-bruges]
-  <https://en.wikipedia.org/wiki/Zwin>, <https://visit-bruges.be/damme/damme>
-- **Burnham Overy (Norfolk):** Burnham Overy Town, on the River Burn, and
-  Burnham Overy Staithe, *"about one mile away"* on the coast. As the river
-  silted by the end of the Middle Ages, *"sea-going traffic [was] forced to
-  dock downstream at Overy Staithe"*, which became the port of the Burnhams
-  [source, search summary: Britain Express, Bury Mercury, Wikipedia].
-  <https://en.wikipedia.org/wiki/Burnham_Overy>.
-
-  Norfolk's *staithe* means a landing place [recalled]. This is the textbook
-  case of **a landing as its own small feature tied to a mother village**.
+Shifting shorelines and silting: why a silting estuary moves the town to an outport. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 1.6 Paired port and inland town: distances
 
-| Pair | Kind | Distance | Reason | Tag |
-|---|---|---|---|---|
-| Lynton – Lynmouth | cliff top / harbour in a river cleft | ~260 m track, 152 m (500 ft) climb | cliff | source (search summary) |
-| Schinoussa Chora – port | hill chora / port | 1.2 km | piracy | source (search summary) |
-| Burnham Overy Town – Staithe | village / staithe | ~1 mile (1.6 km) | silting | source (search summary) |
-| Canterbury – Fordwich | city / river port on the Stour (**river outport, not coastal evidence**) | ~2 miles (3.2 km) | navigation limit | distance: source (search summary); port role: recalled |
-| Sóller – Port de Sóller | town / port | ~3 km | piracy (weak) | source (search summary) |
-| Iraklia Chora – port | hill chora / port | 4.5 km road | piracy | source (search summary) |
-| Winchelsea – the sea (1288) | relocated hill town | ~3 miles | storms | source (search summary) |
-| Ravenna – Classe | city / naval and commercial port | ~4 km | lagoon, marsh | distance: source (search summary); reason: recalled |
-| Athens – Piraeus | city / port | ~6 km (Long Walls) | harbour quality, defence | distance: source (search summary); reason: recalled |
-| Exeter – Topsham | city / estuary port (**estuary outport, not coastal evidence**) | ~6 km | navigation limit | distance: source (search summary); port role: recalled |
-| Bruges – Damme | city / outport | ~7 km | silting | source (search summary) |
-
-**Reading the table** [inference]:
-
-- **0.2–1.6 km:** the same-community pairs, where people walked to the
-  landing daily.
-- **3–7 km:** a separate port town with its own population, joined to the
-  city by a road, a wall or a canal.
-
-The owner's *"not beyond walking distance"* describes the first band.
+The paired port and inland town, with distances: Lynton and Lynmouth, Sóller and Port de Sóller, Canterbury and Fordwich (0.5-5 km), Athens and Piraeus, Ravenna and Classe, Bruges and Damme, Exeter and Topsham (4-7 km); Summary 0 item 2. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 1.7 Walking distance: how far is "walkable"
 
-- **Marchetti's constant** (Marchetti 1994, *Anthropological invariants in
-  travel behavior*, IIASA (the PDF found is filed as RR-95-04), after Zahavi): people spend about one hour
-  a day travelling. At about 5 km/h on foot that gives a **2.5 km radius**,
-  and no pre-1800 city wall exceeds about 5 km across [source, search summary:
-  IIASA PDF, Bloomberg CityLab, Goff].
-  <https://pure.iiasa.ac.at/id/eprint/4071/1/RR-95-04.pdf>
-- **Tobler's hiking function:** `v = 6 exp(-3.5 |S + 0.05|)` km/h, where `S` is
-  the slope (rise over run).
-  - On the flat this gives 5.04 km/h.
-  - It peaks at 6 km/h on a 5 % descent.
-  - It falls to about 1.8 km/h at a 30 % climb.
-
-  Fitted by Tobler (1993) to Imhof's data [source, search summary: Wikipedia
-  and an arXiv study].
-  <https://en.wikipedia.org/wiki/Tobler%27s_hiking_function>
-
-  A setback onto a hill is therefore longer in minutes than in metres:
-  Lynton's climb is a short distance and a stiff walk.
-- **Bracton's market distance (13th century):**
-  - A reasonable day's journey is 20 miles, split into three parts: going,
-    trading, returning.
-  - A rival market within **6⅔ miles** was therefore a nuisance.
-
-  [source, search summary of Bracton's text at the Ames Foundation and a
-  Cambridge *Legal Studies* article]
-  <https://amesfoundation.law.harvard.edu/Bracton/Unframed/English/v3/198.htm>.
-
-  This is the outer bound for a round trip with business at the far end. It
-  is not a daily walk to the shore.
-- **Farm-to-field distance decay.** Chisholm (*Rural Settlement and Land Use*,
-  1962) found cultivation intensity falling beyond about 1 km from the
-  farmstead, with 3–4 km a practical limit [recalled; the search did not reach
-  the book].
-
-**Conclusion** [inference from the above]: a daily landing within **about
-30 minutes on foot**, Tobler-weighted, is "walking distance". On the flat
-that is about 2.5 km; up a steep slope it is much less. A separate port beyond
-about 3 km is its own settlement.
+Walking distance: about half an hour each way (Marchetti's one-hour daily budget, about 2.5 km at 5 km/h on the flat; Tobler's hiking function for slope; Bracton's 6 2/3-mile market rule as the outer bound); Summary 0 item 4. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 1.8 When settlements sit on the water, and the scope of the rule
 
-- **Fishing as the economy, in a sheltered place.** Staithes (North Yorkshire)
-  packs its houses round a harbour *"enclosed by high cliffs"* at the mouth of
-  Roxby Beck. Early in the 19th century it was the largest east-coast fishing
-  port north of the Wash [source, search summary: Wikipedia, VCH Hinderwell].
-  <https://en.wikipedia.org/wiki/Staithes>.
-
-  Shelter, a landing and an economy that works the water every day keep a
-  settlement on the shore despite the cliffs [inference].
-- **Trade and a good harbour.** Thucydides' later Greek towns *"on the
-  shores"* were walled ports. Once the sea is safe and the harbour is good,
-  the town comes down to the quay [source, as 1.1]. Athens kept its city
-  inland and walled a corridor to Piraeus instead [source, search summary,
-  Long Walls].
-- **So the rule:** the setback is a response to a **reason found in the
-  terrain**. A sheltered, dry, gently sloping shore with no reason gets no
-  setback. A port's quay always stays at the water [inference].
-- **Rivers differ.**
-  - A river is crossed, drunk from and lived along. The bank is the street.
-    That is why Rulings HG, HM and HN put towns on the bank.
-  - Storms, waves and cliffs act on sea coasts. The sources here give rivers
-    no setback for them.
-  - Raiding came up rivers too (the Viking raids are [recalled]). But no
-    source here ties a river town's siting back from the bank to raiding, so
-    the rule does not use it.
-  - **Floodplains are the exception:**
-    - **Oxford's medieval town** grew on the Summertown–Radley gravel terrace,
-      *"above flood level"*. Its fords and its first bridge (1004) were at the
-      terrace edge over the Cherwell [source, search summary: the Victoria
-      County History's "Medieval Oxford" (that it is volume 4 is recalled),
-      Oxford Archaeology, Oxford City Council HUCA 8].
-      <https://prod.british-history.ac.uk/node/15951>.
-    - **The Nile.** Its towns and villages *"were located on high ground in
-      the floodplain, along the elevated river banks (levées), on rocky
-      islands, or on hills of sand (geziras)"*, and some of the oldest still
-      stand on mounds [source, search summary: the quotation is from a
-      Cambridge chapter on Nile floodplain agriculture whose URL is not kept
-      here; the mounds from Britannica, linked below].
-      <https://www.britannica.com/place/Egypt/Rural-settlement>.
-    - **Bankfull flow**, which floods the floodplain, recurs about every
-      1.5 years on many rivers (Leopold, Wolman and Miller 1964; Wolman and
-      Leopold, USGS PP 282-C). Gravel and sandy beds can run 2–3 years or more
-      [source, search summary].
-      <https://pubs.usgs.gov/pp/0282c/report.pdf>.
-    - So a floodplain is flooded often. Its towns go to the terrace, or to
-      raised ground within it, and keep the crossing or landing at the river.
-- **Lakes: excluded.** No source found here supports a lake-shore setback.
-  Small lakes have short fetch, and large lakes are a sea-like case with no
-  evidence gathered. Question Q5 asks the owner.
-
----
+When settlements sit on the water and the scope of the rule: where the water is the economy and the harbour shelters, the setback is a response to a hazard, not a default; Summary 0 item 5. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ## 2. The engine today, read at the symbols
 
 ### 2.1 How a coastal or river town's cell is chosen
 
-All in `cartalith-civ/src/lib.rs` unless named [code]:
-
-1. **`place_settlements_on_rivers`** does the following, in order:
-   - `civ_snap_land`, then `civ_snap_coast`, then **`civ_snap_to_water_edge`**:
-     - It nudges the site at most `SETTLE_WATER_SNAP_KM` (12 km, *"a morning's
-       walk"*, reference line 20778) toward water.
-     - `seaNear` widens this to 30 km.
-     - It moves only if suitability stays at least the tolerance (0.80, or
-       0.60 when sea-near).
-     - Its `habitable` test refuses any cell whose flood exposure exceeds
-       **`SETTLE_FLOOD_SAFE` = 0.55**: *"the intent is the historical
-       waterfront-for-transport rule, 'the bank terrace, not the channel'"*.
-
-     **The reference itself already encodes the floodplain point at cell
-     level.**
-   - Ruling EX's river constraint (`civ_settle_on_river`, behind
-     `civ.river_front`).
-   - **`civ_is_coastal`** gives the port badge, within
-     `civ_port_radius_cells`:
-     - with **`civ.port_reach`** (Ruling FK item 2) on: `PORT_REACH_KM` = 4 km;
-     - otherwise: `max(6, floor(gw/60))` cells.
-   - **`civ.port_shore`** (Ruling FI, `civ_settle_on_shore`): a badged town
-     whose own box holds no sea (`urban_adapter::um_box_has_sea`, with sea
-     above `BOX_SEA_FRAC` = 0.02 of the box's 22 m raster) moves to the
-     nearest cell within `SHORE_NUDGE_KM` (4 km) whose box does. A river town
-     keeps to its river where it can.
-2. **Cell size** sets what the cell can express:
-   - At 384 cells over 800 km a cell is 2.08 km.
-   - At 2 048 cells a cell is 391 m.
-   - The town box is `SITE_WM` x `SITE_HM` = **1 700 x 1 250 m**
-     (`urban_adapter.rs`, `cartalith-urban/src/generate.rs`).
-
-   **A setback of a few hundred metres is below one cell at 384 and one to two
-   cells at 2 048. It belongs inside the town box, not in the cell choice**
-   [inference from these figures].
+The engine as read on 2026-11-23 for this section (the cell choice, the box and the marker, the harbour-distance check); the symbols are `civ_snap_to_water_edge`, `harbour_front_market` and the town box in `cartalith-civ`; Ruling HM rules the marker follows the market. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 2.2 Where the town and its marker stand inside the box
 
-- **`urban_harbour_front`** (Ruling FK item 1; `cartalith-urban/src/generate.rs`):
-  - `harbour_front_market` moves the market toward the nearest open water to
-    `HARBOUR_FRONT_M` (100 m), or to `HARBOUR_FRONT_RIVER_M` (120 m) on a river
-    site. These are the reference `placeAnchors`' market-to-harbour distances.
-  - Its doc says it *"must never return a point farther from the water than
-    `mc`"*.
-  - A harbour-front layout replaces the first one only if it houses at least
-    `HARBOUR_HOUSING_KEEP` (0.9) as many people.
-- **The quay** (`cartalith-urban/src/water.rs`, `build_harbour`, reference
-  `buildHarbour`) lays the quay, a back street, stubs, a **harbour road**,
-  piers, a mole and a defence. **A road from the town to its quay already
-  exists**: that is the path section 3.3 reuses.
-- **Rivers, Rulings HG, HM and HN** (`cartalith-godot/src/bank_site.rs`,
-  behind `civ.bank_sites`):
-  - `WorldGen::town_origin` lays a river town round the drawn river's edge
-    (`origin_point`). `ORIGIN_BANK_GAP_M` (30 m) is the reference's flood band
-    beside a channel; `ORIGIN_MIN_CLEAR_M` is 60 m from the centreline.
-  - The bank is the one the town's roads are on (`roads_bank`, a majority of
-    road samples).
-  - The marker follows the market (HM).
-  - **Today nothing in this path asks whether the drawn edge is floodplain.**
-    The cell was flood-safe in the reference's sense, but HM moves the origin
-    within the cell to the drawn edge, which can be the floodplain's lowest
-    ground [inference from the symbols; not measured].
-- **River villages** (`cartalith-urban/src/village.rs`): `landing_market` puts a
-  street village's market `LANDING_M` (32 m) from the channel, and
-  `landing_lane` lays a 4 m lane down to the water. **This is a landing path
-  already built, for villages.**
+The engine as read on 2026-11-23 for this section (the cell choice, the box and the marker, the harbour-distance check); the symbols are `civ_snap_to_water_edge`, `harbour_front_market` and the town box in `cartalith-civ`; Ruling HM rules the marker follows the market. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 2.3 What "a harbour over 23 m from water" means
 
-- **`cartalith_urban::generate::HARBOUR_REACH_M` = 23 m** [code]. *"One street,
-  the quay, between the houses and the drawn water"*: 11 m (half a 22 m raster
-  cell) plus 5 m (the quay's inset) plus 7 m (its width). It is a labelled
-  judgement from the harbour's own geometry.
-- **`town_reaches_water`** applies it to the town **body**: the buildings within
-  `max_rf` of the market, so quay houses 650 m from the walls do not count.
-- **The census** (`cartalith-godot/src/town_river_census.rs`,
-  `harbour_front_audit`, `HARBOUR_STREET_GAP_M` = the same constant) counts:
-  - harbours whose nearest building is over 23 m from the water;
-  - harbours whose body is over 23 m from the water.
-- **Its source is Ruling FK item 1** (`LARGE_ITEM_RULINGS.md`, 2026-11-16):
-  *"the town layout grows toward its sea (quay, harbour district) ... so no
-  harbour stands inland of its own water"*.
-- **The leftovers, as `STATUS.md` records them** (not re-measured here):
-  - The 2026-11-17 "Town leftovers, second pass" entry gives:
-    - 483920 #5 at 384 at **83 m**. The row's earlier 191 m was stale. Its
-      harbour-front try housed too few, so the reference layout was kept.
-    - 483920 #10 at 2 048 at **73 m**, with *"the map's river runs between the
-      city and the sea"*.
-    - **154:136 "now stands at the river mouth on the shore"**.
-  - So the row's "about 400 m inland" for 154:136 is stale by that entry.
-  - **Neither #5 nor #10 has a terrain reason on record.** Whether a setback
-    rule explains them at all is for CS-0 to measure, not for this document to
-    assume.
+The engine as read on 2026-11-23 for this section (the cell choice, the box and the marker, the harbour-distance check); the symbols are `civ_snap_to_water_edge`, `harbour_front_market` and the town box in `cartalith-civ`; Ruling HM rules the marker follows the market. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 2.4 Data the engine has for deciding a setback
 
@@ -838,194 +504,27 @@ each piece again).
 
 ### 7.1 How it was measured
 
-- **The towns are the app's.** `cs0_probe.gd` (headless, a project copy) generates each world through
-  `WorldGen.generate_sized`, exactly as `_towncensus_probe.gd` does, and dumps every settlement laid out by
-  `WorldGen.town_bank_census` and `WorldGen.town_debug_json` (both run `town_batch` + `stretch_layout`, so Ruling HM's
-  origin, the drawn river and Ruling HN's drawn lake and sea are in). `town_debug_json` gives the market, the pin, every
-  building and street with its class, and **what the map draws** at each point of an 8 m lattice over the box (land, sea,
-  lake, a river stroke at its ground width). Distances to the water are to that drawn water, **±6 m** (half a lattice
-  diagonal).
-- **The hazards are the terrain's.** `cs0_hazard_census` (an `#[ignore]`d test in
-  `cartalith-godot/src/town_river_census.rs`) regenerates the same terrain, builds `build_flood_field`,
-  `build_landform_field`, `build_wetland_mask` and `town_water::DrawnWater` as the civ pass and the map do, and joins.
-  **It refuses to join unless the two are one world:** every settlement cell's height equals the probe's `sample_cell`
-  (0 differ, all seven dumps) and the probe's drawn sea equals `DrawnWater` built here at every 7th lattice point (0 of
-  233 601 to 1 804 228 differ per world). The box-to-grid transform (`town_grid`, orient 0) matches the census's market
-  offset to 0.00 m.
-- **Worlds:** seeds 483920, 912345, 246371 and 83744 at 384 x 288; 483920 at **2 048 x 1 311** (the size Ruling FK's
-  leftovers were measured at; the HN census used 2 048 x 1 536); the owner's 532187 at 2 048 x 1 311 from
-  `C:/cw/owner_repro/seed532187_params.txt`. All 800 km, villages on, `civ.bank_sites` on. Plus the **app world**
-  (483920 at 384 x 288 as `EngineBridge.generate` makes it: sea level 0.5, experimental flags off), because the FK row's
-  154:136 lives there.
-- **Which towns.** *Coast*: the box holds the map's drawn sea (badged or not; lakes excluded, Q5). *River*: the layout has
-  a river and a drawn stroke is in the box. A river-mouth town is counted in both.
-
-**The reasons, as implemented** (section 3's proposal, its constants unchanged; `cs0` module in the test):
-
-| Reason | Test at a lattice point | Note |
-|---|---|---|
-| Surge | within `D_SURGE` (100 m) of the drawn sea **and** under `H_SURGE` above sea (4 m where the shore's exposure is at least 0.55, else 2 m) | **Section 3.2 disagrees with itself here:** its constants row gives a sheltered shore half `H_SURGE` (the main reading, above), while its input 1 asks for water "that is exposed" (a sheltered shore has no surge band). Both readings are given in 7.2. **Exposure proxy:** `river_delta::exposure`, the share of drawn-ocean cells in a half-disc of **5 km** facing out from the waterfront point nearest the market (5 km is this census's labelled judgement: the research's "river_delta's radius" is each mouth's own setback, not a figure). Height is the bilinear of the grid, as `TerrainCtx` reads it |
-| Cliff | a cliff top within `D_CLIFF` (50 m): land within one 22 m raster cell of the sea standing 15 m (`H_CLIFF`) or more above it, or a landform class 1 cell there | |
-| Marsh or flood (coast) | the point's cell is wetland, or its flood field is over `SETTLE_FLOOD_SAFE` (0.55) | `tidal_flats` is off in the app, so there is no tide test |
-| Floodplain (river) | the point's cell is landform 6 or flood over 0.55, **and** the point is under `H_FLOOD` (2 m) above the channel (the bilinear height at the river sample nearest the market) | |
-| Wetland (river) | the point's cell is wetland | |
-
-**The classes** (fixed before the data was read; "on the water" is the engine's own market-to-water distance,
-`HARBOUR_FRONT_M` 100 m on the coast and `HARBOUR_FRONT_RIVER_M` 120 m on a river):
-
-- **(a)** market set back, and section 3.2's formula sets it back too: no reason-free land within that distance of the
-  water inside the cap (600 m coast, 500 m river);
-- **(b)** market on the water, no reason at the market;
-- **(c)** market on the water with a reason at the market (the rule would move the core);
-- **(d)** market set back although reason-free land stands within that distance of the water.
+CS-0 measurement (2026-11-23): method, per-world alignment, the baselines of 3.7's bars and the field cost at layout time; the verdict is 7.7. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 7.2 Alignment, per world
 
-**Coast** (`H_SURGE` 4 m). "Reason" = the rule would move the core (a reason at the market) or hold it back (no
-reason-free land within 100 m of the sea in the cap).
-
-| World | Towns | (a) | (b) | (c) | (d) | With a reason | Surge / cliff / marsh-flood | Height reason splits the land in the cap | Cell fields vary in the cap |
-|---|---|---|---|---|---|---|---|---|---|
-| 483920 @384 | 14 | 12 | 1 | 1 | 0 | 13 | 10 / 0 / 9 | 11 | 0 |
-| 912345 @384 | 15 | 13 | 0 | 2 | 0 | 15 | 14 / 0 / 9 | 14 | 1 |
-| 246371 @384 | 9 | 6 | 0 | 1 | 2 | 7 | 3 / 1 / 6 | 6 | 0 |
-| 83744 @384 | 16 | 15 | 0 | 1 | 0 | 16 | 13 / 0 / 7 | 13 | 0 |
-| **all @384** | **54** | **46 (85 %)** | **1** | **5** | **2** | **51** | | **44** | **1** |
-| 483920 @2048 | 33 | 2 | 2 | 5 | 24 | 9 | 4 / 4 / 5 | 31 | 25 |
-| 532187 @2048 | 3 | 0 | 1 | 1 | 1 | 2 | 1 / 0 / 1 | 3 | 2 |
-| **all @2048** | **36** | **2 (6 %)** | **3 (8 %)** | **6 (17 %)** | **25 (69 %)** | **11 (31 %)** | | **34** | **27** |
-| app world 483920 @384 (sea 0.5) | 32 | 30 | 0 | 0 | 2 | 32 | 23 / 0 / 20 | 26 | 2 |
-
-The surge and marsh columns count a reason at the market or over the whole waterfront band (the land in the cap within
-100 m of the sea). The cliff reason appears in 1 of 54 boxes at 384.
-
-**What (d) is made of at 2 048:** of the 25, 24 are hamlets; **21 have a street or building within 40 m of the sea** (8
-within 23 m) and 20 have their market within 150 m of it. The whole town stands back in **four**: 483920 #7, #136, #186
-and 532187 #20. At 384 the (a) towns are similar: 16 of 46 have a street or building within 23 m of the sea. "Set back"
-in these tables is the market point; the houses are mostly at the water.
-
-**Section 3.2's input-1 reading** (no surge band on a sheltered shore) changes one town: the owner's 532187 #1 goes from
-(c) to (b) (exposure 0.25, its only reason was surge). Every other class is the same at both sizes.
-
-**`H_SURGE` sweep (2 / 4 / 8 m, sheltered half):** at 384 the classes barely move (483920: a 11/12/12; 912345:
-12/13/13; 246371: 6/6/7). At 2 048 they swing: 483920 is a 2, d 24 at 2 and 4 m, and **a 14, d 12 at 8 m**. The 2 048
-coast class depends on a constant the research labels a judgement.
-
-**River** (`H_FLOOD` 2 m).
-
-| World | Towns | (a) | (b) | (c) | (d) | Section 3.4's walk: applies / terrace found (2 m) | Floodplain / wetland | Height splits | Cell fields vary |
-|---|---|---|---|---|---|---|---|---|---|
-| 483920 @384 | 215 | 5 | 148 | 59 | 3 | 58 / 7 | 58 / 21 | 122 | 11 |
-| 912345 @384 | 217 | 4 | 137 | 71 | 5 | 70 / 2 | 70 / 13 | 79 | 4 |
-| 246371 @384 | 226 | 3 | 153 | 63 | 7 | 61 / 11 | 61 / 13 | 119 | 23 |
-| 83744 @384 | 214 | 6 | 141 | 66 | 1 | 64 / 10 | 64 / 37 | 124 | 2 |
-| **all @384** | **872** | **18 (2 %)** | **579 (66 %)** | **259 (30 %)** | **16 (2 %)** | **253 / 30** | | **444** | **40** |
-| 483920 @2048 | 217 | 1 | 171 | 41 | 4 | 40 / 33 | 40 / 10 | 194 | 103 |
-| 532187 @2048 | 39 | 0 | 26 | 11 | 2 | 11 / 7 | 11 / 1 | 33 | 26 |
-| **all @2048** | **256** | **1** | **197 (77 %)** | **52 (20 %)** | **6** | **51 / 40** | | **227** | **129** |
-
-**Section 3.4's walk** is the rule as drafted: from each market with the floodplain reason, straight away from the
-nearest drawn river sample, on the market's bank, to the first land sample at least `H_FLOOD` above the channel and not
-wetland, within `D_CAP_RIVER` (500 m); "none" where water, the box's edge or the cap comes first. At 2 048 it finds a
-terrace for **40 of 51** at 2 m (39 at 4 m, 35 at 8 m), median 168 m from the market for the (c) towns (483920: 140 m,
-max 384 m; 532187: 284 m); at 384 for **30 of 253** (15 at 4 m, 6 at 8 m). `H_FLOOD` 4 and 8 m move up to four towns per
-world from (b) to (c) (483920 at 2 048: c 41, 44, 45).
-
-**Examples** (seed, settlement index, cell; the rows are in `rows/rows_<seed>_<gw>.tsv`):
-
-- **(a)** 483920 #166 1456:298 at 2 048, a hamlet whose market stands 838 m from the sea on marsh/flood ground; 912345
-  #16 228:124 at 384, a capital, market 398 m back, its whole waterfront band surge and marsh.
-- **(b)** 483920 #120 879:263 and #146 1689:395 at 2 048; 532187 #33 843:527.
-- **(c) coast** 483920 #3 1520:293 at 2 048 (a capital, market 4 m from the sea, 0.8 m above it, a cliff top within
-  50 m; reason-free ground 76 m from the sea in the cap); #34 1404:968 (a town, market 20 m from the sea on a cliff top);
-  the owner's town 532187 #1 1478:1159 under the constants-row reading only (market 20 m from the sea, 0.9 m above it,
-  on a sheltered shore, exposure 0.25: under input 1 it is (b)).
-- **(c) river** 483920 #0 50:294 at 2 048 (a capital, market 53 m from its river, landform 6); 483920 #14 292:196 (a
-  village, flood 0.66).
-- **(d)** 483920 #7 1323:81 at 2 048 (market 272 m, nearest house 204 m from the sea; exposure 0.26, sheltered: no
-  reason); #136 1260:164 (384 m / 349 m); #186 1390:323 (175 m / 136 m); #30 1063:198, a capital whose market is 318 m
-  back on a marsh cell while its houses reach 19 m from the sea and reason-free shore stands 39 m from it.
+CS-0 measurement (2026-11-23): method, per-world alignment, the baselines of 3.7's bars and the field cost at layout time; the verdict is 7.7. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 7.3 What the numbers say
 
-1. **At 384 the coast "aligns", for the wrong reason.** 85 % of coastal towns are (a). But a 384 cell is 2.08 km, larger
-   than the box, so the per-cell flood and wetland fields are the same over the whole box (they vary in **1 of 54**
-   boxes), and the bilinear heights are so flat near the shore (in-box relief median 8-14 m in three worlds, 74 m in
-   246371) that the first 100 m is under 2-4 m almost everywhere: the surge test is true on nearly every waterfront.
-   The markets are set back (median 122-596 m per world) because of how the town sits in its box, not because a hazard
-   was read. **At 384 the research's reasons cannot pick a point**; they only say "everywhere", which section 3.7 calls
-   a finding for the owner.
-2. **At 2 048 the coast mostly matches the text in body, not in the market point.** 25 of 36 are (d) by the market
-   (over 100 m from the sea with reason-free shore in reach), but 21 of those 25 have their houses or streets within
-   40 m of the sea: the town is at the water and only its market point stands 100-150 m back (20 of 25). Four whole towns
-   stand back with no coast reason (483920 #7, #136, #186; 532187 #20, whose market is on a marsh cell). The research's
-   rule as drafted does **nothing** for (d): it never moves a reason-free market toward the water. Five or six are (c),
-   at the water on low or cliff-edged ground (the owner's town only under the constants-row reading), which CS-2 would
-   move; 2 are (a). This is one seed's 33 towns plus the owner's world's three.
-3. **Rivers: the bank default holds for most; the floodplain rule works at 2 048 and not at 384.** 66 % (384) and 77 %
-   (2 048) of river towns are (b), on the bank with no reason: Rulings HG, HM and HN as the research says. 30 % and 20 %
-   are (c), on a flagged floodplain cell:
-   - the market stands under 2 m above its channel in **866 of 872** river towns at 384 and **216 of 256** at 2 048, so
-     whether the rule applies is decided by the cell flag (at 2 048: flood over 0.55 in 38 of the 52, landform 6 in 18);
-   - **section 3.4's walk finds a terrace for 40 of the 51 it applies to at 2 048**, median 168 m from the market and
-     within the 500 m cap, and still finds 35 at 8 m: the heights show a terrace there. At 384 it finds one for 30 of
-     253: a 2 km cell's bilinear heights do not rise within a box's reach of the river;
-   - section 2.2's inference that HM's origin puts towns onto the floodplain is **mostly not what happens**: of the 52 (c)
-     at 2 048, 34 are laid round an HM origin off their cell, but only 2 of those have a cell of their own clear of both
-     flags (16 of 259 at 384). Most (c) river towns' own cells already carry the flag: `civ_snap_to_water_edge` tests
-     `SETTLE_FLOOD_SAFE` on the cells it moves a site to, and a site already touching the water keeps its cell (it
-     returns `None`; `cartalith-civ` `lib.rs`, its `habitable` closure and the test
-     `civ_snap_to_water_edge_flood_zone_blocks_the_only_reachable_edge`).
-4. **Do the heights resolve?** On the coast at 2 048 the height reason splits the land in the cap in **34 of 36** boxes
-   and the cell fields vary in 27; at 384, 44 of 54 split (but see point 1) and the cell fields vary in 1. On rivers the
-   heights split the land within 500 m in 227 of 256 at 2 048 and 444 of 872 at 384; section 3.4's walk reaches a
-   terrace in 40 of 51 at 2 048 and 30 of 253 at 384 (point 3).
+CS-0 measurement (2026-11-23): method, per-world alignment, the baselines of 3.7's bars and the field cost at layout time; the verdict is 7.7. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 7.4 The Ruling FK leftovers, re-measured
 
-| Row's town | Today, the old census (`harbour_front_audit`, the box's raster water, no HM/HN) | Today, the app path (the map's drawn water) | Hazard reason? |
-|---|---|---|---|
-| 483920 #5 at 384 (380:209; "83 m") | now **#4** in that census's world: nearest building **78 m**, town body 94 m from its water | **#5**, a hamlet: quay **12 m** and nearest building **12 m** from the drawn sea; market 116 m | Yes: surge and marsh over the whole waterfront band, marsh/flood at the market (exposure 0.60). Class (a). The FK gap is gone on the map's water |
-| 483920 #10 at 2 048 (1323:80; "73 m") | the town at 1323:80 is now **#7**, `pop_target` 2 083: nearest building **5 m**: closed | the `WorldGen` world has a hamlet at **1323:81** (#7): market 272 m, nearest house 204 m from the sea, quay 44 m from its river; on its river it is (b) (market 68 m from the river) | **None on the coast** (exposure 0.26, sheltered; no cliff, no marsh): coast class (d). It is a river-mouth hamlet on its river; the research gives rivers no setback, so its distance from the sea is the river's doing, as the FK entry said |
-| hamlet 154:136 (the app world; "about 400 m inland") | — (not in that world) | in today's app world 154:136 is **#22, a capital** (19 575 people): market 452 m from the sea, quay 21 m, nearest building 4 m; laid 220 m off its cell by HM | Yes: its own cell is flood 0.74 and wetland; surge and marsh over the whole band. Class (a) on the coast, (c) on its river |
-
-The census world and the `WorldGen` world differ at 2 048 (the census calls `compute_civilisation` with fewer inputs
-than `WorldGen::absorb`), so "#10" is two different settlements in them; both are given.
+CS-0 measurement (2026-11-23): method, per-world alignment, the baselines of 3.7's bars and the field cost at layout time; the verdict is 7.7. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 7.5 Baselines of section 3.7's bars (today, before any rule)
 
-| Bar | 384 (four seeds) | 2 048 (483920, 532187) |
-|---|---|---|
-| B-FK1: badged harbour with the sea in its box whose quay is over 23 m from any drawn water (else whose nearest street or building is over 23 m from the sea) | **8 of 19** (483920 #18, #28, #29; 912345 #25, #29; 246371 #14, #28; 83744 #5) | **6 of 12** (483920 #7, #25, #38, #39; 532187 #20, #33) |
-| B-FK2 | not defined until a rule records a setback | same |
-| B-FK3: the same over 23 m with no reason (class b or d) | **0** | **6** (the six above) |
-| Ports (badge) | 7, 5, 4, 3 | 9, 3 |
-| Sea lanes (the old census's world, `hfa/`) | 5, 2, 2 (83744 not run) | 5 (483920) |
-| Housed p10; towns under 80 % | 91.0 % / 11; 85.8 % / 18; 89.8 % / 13; 91.0 % / 16 | 97.5 % / 6; 98.8 % / 1 |
-| Buildings in the town's own water; over a drawn river (b/w/s); over drawn sea; over drawn lake | 0; 0/0/0 except 246371 0/**2**/0 (wall runs); 0; 0 | 0; 483920 0/**3**/0 (wall runs); 0; 0 |
-| Core buildings in a hazard band (towns whose market has a reason) | coast 33 of 54; river 271 of 872 | coast 11 of 36; river 52 of 256 |
-| Setback p90 (today's market-to-water) | coast 988 m (max 2 005); river 68 m (max 1 221) | coast 384 m (max 1 030); river 58 m (max 629) |
-| Walk from core to landing | no landing exists yet; the farthest market is 2 005 m from the sea at 384 (24 min at Tobler's 5.04 km/h on the flat) and 1 030 m at 2 048 (12 min) | |
-| Floodplain towns with a terrace in reach left on it (section 3.4's walk, `H_FLOOD` 2 m) | 30 (of 253 the rule applies to) | 40 (of 51) |
-| HN's markers across a drawn river from their market (x1 to x64) | 0 in every world | 0 |
-| `fh_r2_baseline`, `g1_baseline` pins | not run: no product code changed | |
-| Share set back, per reason | the reason columns of 7.2 | |
-
-The wall runs over a drawn river are Ruling HN's two known wall cases (being built under Ruling HQ).
+CS-0 measurement (2026-11-23): method, per-world alignment, the baselines of 3.7's bars and the field cost at layout time; the verdict is 7.7. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 7.6 Cost of the fields at layout time
 
-`CS0_TIME=1`, release, run alone, median of 5 with min..max, two separate processes:
-
-| Field | 384 x 288 | 2 048 x 1 311 | Bytes at 384 / 2 048 |
-|---|---|---|---|
-| flood (raw slope + `build_flood_field`) | 0.5 ms (0.4..0.6); 0.3 ms (0.3..0.5) | 4.9 ms (4.9..5.4); 5.0 ms (4.8..5.1) | f32: 442 368 / 10 739 712 |
-| wetland (slope + `build_wetland_mask`, water bodies given) | 0.4 ms (0.2..0.6); 0.2 ms (0.2..0.2) | 2.7 ms (2.5..2.8); 2.7 ms (2.6..2.9) | u8: 110 592 / 2 684 928 |
-| landform (`build_landform_field`) | 2.7 ms (2.6..3.0); 2.6 ms (2.6..2.7) | 57.7 ms (53.1..59.2); 50.3 ms (48.9..54.1) | u8: 110 592 / 2 684 928 |
-
-All three together are about 0.66 MB at 384 and 16.1 MB at 2 048, or about 65 ms to rebuild at 2 048 once per world
-state. Keeping them on the civ data or building them once per world state behind a cache are both cheap; per town they
-should not be rebuilt.
+CS-0 measurement (2026-11-23): method, per-world alignment, the baselines of 3.7's bars and the field cost at layout time; the verdict is 7.7. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 7.7 Verdict
 
@@ -1069,39 +568,11 @@ Rulings HG, HM, HN, HQ and HU's bars are hard gates. Evidence: `cartalith-native
 
 ### 8.1 What was built, per milestone
 
-| Id | Built | Where |
-|---|---|---|
-| CS-1 | The hazard test (surge on an exposed shore only, the input-1 reading; cliff top within 50 m; marsh or flood; the river's floodplain and wetland flags) and the two point choosers, as pure functions with literal-boundary tests; 21 named literal mutants, all killed | `cartalith_civ::setback` (`land_bits`, `cliff_top`, `fine_grid`, `exposure`, `setback_ctx`), `cartalith_urban::setback` (`coast_market`, `river_market`) |
-| CS-2 | The coastal rule in the market placement (`sited`), the quay unchanged, the harbour street as the path, behind `urban_coastal_setback` | `cartalith_urban::generate` |
-| CS-3 | **Partly**: the path is the harbour street (coast) and the landing lane (river). The "hard" (landing sheds) and the Inspect line are **not built** | — |
-| CS-4 | The river floodplain walk (section 3.4) on the market's own bank, a landing lane back to the river, behind `urban_floodplain_setback`; the markers' table lists the candidates without the rule for its bank test, so no marker stands across a river from its market | `cartalith_urban::setback::river_market`, `cartalith_civ::urban_adapter::um_market_offsets` |
-| CS-5 | The census reports the setback records, the towns set back without one, the bodies past their setback, the guard's refusals and the input-1 sweep | `town_river_census::cs0_hazard_census` (`HS ...` lines) |
-| CS-6 | Not built (Q3: later) | — |
-| Q6, Q7 | **Not built**: the map marker does not follow a coastal market (the markers' table reads the market only to choose a river bank, so a coastal marker stays at its cell's point: the x16 frames of #25, #143 and 532187 #20 show it unmoved), and a trading port gets no continuous harbour quarter | — |
-| CS-7 | `URBAN_RULES_VERSION` 6, the switch record (16 names), a tenth fixture; old worlds are offered the update once on Ruling HN's card, under a key of their own where only the setback is offered (`WorldGen::town_rules_offer`; driven by `tools/setback_offer_drive.gd` on a save written before the setback, its mutant red) | `cartalith_civ::town_freeze`, `bank_site.rs`, `shell/app.gd` |
-
-**Constants.** `COAST_FRONT_M` 70 m (the market's distance from the sea raster with no reason: `HARBOUR_FRONT_M` less a
-raster diagonal, because the raster calls a cell sea where the map draws sea at any corner; CS-0's (d) markets stood
-103-128 m from the drawn sea at 100 m from the raster); `COAST_CAP_M` 600 m; `RIVER_CAP_M` 500 m; `H_FLOOD_M` 2 m;
-`FINE_MAX_CELL_M` 625 m (half the box's short side); `H_SURGE_M` 4 m; `D_SURGE_M` 100 m; `E_EXPOSED` 0.55 over a 5 km
-half-disc; `D_CLIFF_M` 50 m; `H_CLIFF_M` 15 m; `FLOOD_SAFE` 0.55. **The guard**: a layout the rule changed is kept only
-where it houses at least 0.9 of the layout without the rule (`HARBOUR_HOUSING_KEEP`) **and keeps as many crossings**
-(detected bridges and ferries). The crossing term was added after the first census run: seed 483920 #1 at 2 048 x 1 536,
-a floodplain city walked back from its river, lost its bridge.
+As-built narration of CS-1 onward and the `H_SURGE` sweep at 4, 6 and 8 m (seed 483920, 2 048 x 1 311, 33 coastal towns); the bars are 8.3. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 8.2 The `H_SURGE` sweep (the product at 4, 6 and 8 m; seed 483920 at 2 048 x 1 311, 33 coastal towns)
 
-| `H_SURGE` | coastal towns set back with a reason | of them for surge |
-|---|---|---|
-| 4 m | 4 (#3 cliff 77 m, #143 surge 121 m, #196 surge 104 m, #199 marsh 108 m) | 2 |
-| 6 m | 10 | 8 |
-| 8 m | 18 | 16 |
-
-Every town that swings is a hamlet whose market moves from the 70 m point to 82-121 m from the sea: the surge band
-(100 m) on a shore whose first 100 m lies under 6-8 m. At 8 m more than half the coast's towns are set back for surge.
-**Pinned at 4 m**, the research's start: the swing is a shift of 12-51 m on hamlets, and at 8 m the reason stops
-distinguishing a hazardous shore from an ordinary low one (section 3.7: "a world where every town is set back is a
-finding"). The frames of two swinging towns at 4 and 8 m are in the evidence folder.
+As-built narration of CS-1 onward and the `H_SURGE` sweep at 4, 6 and 8 m (seed 483920, 2 048 x 1 311, 33 coastal towns); the bars are 8.3. Cut 2026-11-29 (Ruling IG); the full text with its cited examples is in `archive/COASTAL_SETBACK_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 8.3 Bars (before = `origin/main` at `94064bc5`, after = this build; `civ.bank_sites` on)
 

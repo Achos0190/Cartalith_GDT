@@ -1,5 +1,7 @@
 # Editing tools (PhotoCraft- and MapTiler-inspired) — scope document
 
+> **Lean since 2026-11-29 (Ruling IG).** Milestones D, C, E and F are built (`STATUS.md`); the original, with every built milestone's design, acceptance and batch text, is frozen as `archive/EDITING_TOOLS_SCOPE_2026-11-29.md`. Kept: what fixes the scope, the sources, the order and gates, the risks, what is not touched, the owner questions, and the milestones with open work (ET-C2, ET-D4, ET-D5) and the two whose wording code quotes (ET-E3, ET-E4). Open rows are in `OUTSTANDING_WORK.md`.
+
 Filed 2026-10-11, from the owner's request of 2026-10-10 (`OUTSTANDING_WORK.md`
 row **"PhotoCraft-inspired editing tools: brush engine, gradient editor, colour
 management, adjustment layers; and MapTiler-style style handling"**). This
@@ -93,220 +95,15 @@ knowledge only.
 
 ### 3.1 Milestones A and B, and the shared look history (commits read with `git show --stat`)
 
-- **A — the colour confirm dialog** (`84bfa153`, 2026-10-10).
-  `DccWidgets.confirmable_color(pick, on_revert, on_open, on_commit)`
-  (`shell/dcc_widgets.gd`) upgrades a `ColorPickerButton` in place:
-  - It remembers the opening colour (`st["old"]`), draws was/now `ColorRect`
-    swatches, and adds Cancel and OK.
-  - Every close that is not OK reverts. The revert calls `on_revert` explicitly,
-    because assigning `ColorPickerButton.color` emits no `color_changed`.
-  - It also reverts on `tree_exiting`, because a picker freed by a dock rebuild
-    never emits `popup_closed`.
-  - `on_open` and `on_commit` are the look-history hooks.
-
-  `STATUS.md` records it wired to the dock stop picker, the CARTO ramp swatches
-  and the biome swatches. Faction, label-colour and slicer pickers are not
-  wired.
-- **B — the interactive ramp bar** (`d938ce5a`). `shell/ramp_bar.gd` (no
-  `class_name`, `preload`ed) works as follows:
-  - Drag a handle to move a stop, or drag it off the bar to delete it.
-  - Click the bar to add a stop, and double-click a handle to open the A popup.
-  - Live engine writes are throttled to `LIVE_MS = 33`, and each gesture ends
-    in one `final` callback.
-  - The bar owns no history. `on_begin` lets the host snapshot before the first
-    write.
-- **The shared look history** (`590c12c5`, `5081090c`; Ruling BY item 2).
-  `shell/look_history.gd`:
-  - Entries are `{label, before, after}`, with a cursor and a redo tail.
-    `MAX_ENTRIES = 100` (labelled judgement).
-  - `snapshot()` reads the parts `ramp`/`mode`, `biomes` and `style`, and
-    `apply()` writes them back.
-  - `wants_undo()` / `wants_redo()` route Ctrl+Z between this history and the
-    heightmap stack, using `height_sig()`.
-
-  **The file's own header lists what it does not cover:** *"Painter/NPR/
-  appearance SLIDER edits, the layer stack, colour space, saved-look load, and
-  the quality tier."* Milestones C and F add parts to `snapshot()` and
-  `apply()`. They do not add a second history.
+What the look history and milestones A and B shipped when this scope was written; the shipped shape is read at the symbols (`look_history.gd`, `adjust.rs`, `adjust_panel.gd`). Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### 3.2 The brushes (for D)
 
-**Paint** (biome / terrain / splat), `crates/cartalith-godot/src/paint_bridge.rs`:
-- `Brush` holds `{value, radius, hardness, softness, erase, land_only}`.
-  Defaults are `radius 6.0`, `hardness 1.0`, `softness 0.0` and
-  `land_only true`.
-- `PAINT_RADIUS_RANGE = (1.0, 40.0)` and `PAINT_TILE_SIZE = 64`.
-- `PaintEditor::stroke_at(gx, gy)` pushes **one** `PaintStamp` per call. It
-  calls `PaintStamp::new`/`ungated` and then
-  `.with_falloff(hardness, softness)`.
-- **As filed (2026-10-11):** there was no begin/end pair, no spacing, no pressure and no stroke state. ET-D1/D2 then
-  added the stroke engine and `map_stroke_sample` (§ET-D2); this list is the state before them, kept as the reason they exist.
-
-`PaintStamp` (`crates/cartalith-spatial/src/paint.rs`):
-- It is a categorical disc. `with_falloff` widens a **probabilistic edge band**
-  (`feather_width = ((1 − hardness) + softness).clamp(0, 1) × radius`).
-- The decision in the band is `passes_falloff` against `cell_dither`, a
-  deterministic `fmix64` hash of the absolute cell position.
-- No palette index is ever blended (`DECISIONS.md` §7k).
-
-**The paint dispatch** is `shell/workspaces/world_workspace.gd::_paint_apply_dab`:
-- It calls `bridge.paint_set_brush(...)` and then `bridge.paint_stroke_at(gx,
-  gy)` once per `map_dragged` signal.
-- One motion sample makes one dab, so a fast drag leaves gaps between dabs.
-- Measured there 2026-09-04 (a cited figure, not re-measured): a full-grid
-  preview rebuild costs **0.73 / 1.48 / 4.55 / 16.80 ms** per dab at
-  512/1024/2048/4096². That is why `build_paint_preview_patch()` is used per dab
-  and the panel rebuild waits for release.
-
-**Paint undo** — is any reachable? A grep of `lib.rs` and `paint_bridge.rs` for
-`.undo()`/`.redo()` found only the sculpt draft's (`lib.rs`
-`sculpt_undo`/`sculpt_redo`). The paint commit records a "no snapshot" row in
-`undo.rs`. This is a reading, not an absence proof.
-
-**Sculpt** (height, including river carving),
-`crates/cartalith-terrain/src/sculpt.rs`:
-- **One `SculptStamp` per stroke**, holding `points: Vec<Point>` (a polyline),
-  `globals: SculptGlobals`, `params: FeatureParams` and `sea_level`.
-- `SculptGlobals`:
-  - `brush_size` 6..200 (default 32), `hardness` 0..1 (0.5) and `intensity`
-    0..1.5 (1.0);
-  - the noise block;
-  - `falloff: Falloff`, one of `Smooth` (default, the reference's smoothstep),
-    `Linear`, `Sharp` (t³) or `Constant`.
-- The coverage weight enters the effect at **two sites**:
-  - `k = cov * g.intensity` in the Freehand-Smooth branch;
-  - `k: hit.cov * g.intensity` in the general `Ctx` construction.
-- Two of thirteen features are `radial: true`: Lake and Volcano.
-- `River` is a sculpt feature: *"carves a bed along your stroke, lowers banks,
-  auto-fills water on commit"*. That makes river drawing a sculpt stroke.
-- `Falloff`'s own doc already scopes the three asks it declined: an elliptical
-  tip; **stroke spacing / jitter**, which *"need a stroke accumulator"* and
-  change *"one stamp per dab rather than one per stroke"*; and airbrush, which
-  is time-dependent.
-- `crates/cartalith-terrain/tests/golden_parity_sculpt.rs` exists. `Falloff`'s
-  doc says it holds 22 hashes, a count this document did not re-run.
-
-**The sculpt dispatch** is
-`world_workspace.gd::_sculpt_click`/`_sculpt_drag`/release:
-`sculpt_begin_stroke` → `sculpt_add_point` per motion sample →
-`sculpt_end_stroke`.
-
-**Roads** — the Way tool, `crates/cartalith-godot/src/infra_tools_bridge.rs`:
-- `InfraTools::way_append_point` appends **clicked** waypoints, and
-  `infrastructure_workspace.gd::_way_click` feeds it from `map_clicked`.
-- `way_commit` routes every leg by least-cost Dijkstra (`civ_commit_way`).
-- The module doc's section "No freehand way mode" records why the DCC spec's
-  "freehand / snap / least-cost" dropdown has only one real algorithm.
-
-**Where pointer pressure was lost (as filed, 2026-10-11; no longer true):** `map_overlay.gd::_gui_input` read an
-`InputEventMouseMotion` and emitted `map_dragged.emit(p["gx"], p["gy"])`, which
-`viewport_host.gd` relayed.
-- `mm.pressure`, `mm.tilt` and `mm.pen_inverted` exist on the event (Godot 4.7
-  class reference) and were then never read.
-- Grepping `shell/` for `pressure` found only `menus.gd`'s note that the canvas's
-  *Stylus pressure* and *Palm rejection* rows *"have no counterpart anywhere in
-  this shell"* (`TABLET_UI_SPEC.md` §2.1 recorded the same).
-- **Now:** `map_overlay.gd::_emit_stroke_sample` reads all three and emits `map_stroke_sample` (ET-D2, below);
-  the sculpt and paint tools consume it (ET-D3, ET-D5), and `Preferences ▸ Stylus` (`menus.gd::_build_stylus_submenu`,
-  Ruling EE) holds the pressure curve, the comfortable maximum, palm rejection (`stylus_input.gd::PALM_MS`) and the tester.
-
-**The design that exists:** `archive/design/Cartalith Paint Toolbar.dc.html` draws the
-tool options bar with `spacing 18 %`, `max Δ ±420 m`, `pressure on`,
-`presets ▾` and `symmetry off`. That artboard is the later bar
-(`DCC_SHELL_SCOPE.md`'s canvas-precedence table), so its values are the design
-defaults below, by the "newer canvas wins" rule. `archive/SCULPT_LIVE_SCOPE.md` L4 and
-`archive/SCULPT_FUNCTION_CHART.md` §10 scope sculpt *spacing* and *mirror* as unbuilt
-design. ET-D3 below is the build of those two items for sculpt; see `doc_notes`.
+The brush inventory when scoped (paint, sculpt, road and splat brushes and their constants) that D1-D5 replaced with one stroke engine, `cartalith-spatial`'s `stroke.rs`. Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### 3.3 The look pipeline (for C, E and F)
 
-**`render::finish_rgb(rgb, delta, grade, space)`** (`render.rs`):
-- It is the fused finishing pass of Ruling AN: local-contrast `delta`, then the
-  grade (`GradeAxes` with exposure, contrast, saturation, temperature, shadow
-  and highlight tints and gamma), then the display matrix. All of it is `f64`
-  per pixel, followed by **one quantiser**.
-- That quantiser truncates, and rounds only when the colour space re-encoded.
-- `finish_pixel_continuous` exposes the unquantised value.
-- The grade gates on `TerrainAppearance::grade_is_identity`, and the space on
-  `ColorSpace::Srgb`. Both are early returns, so byte identity holds by
-  control flow.
-- The grade's per-pixel field weights come from `build_grade_influence`. That is
-  one `f32` per pixel, and the buffer is **empty** when every weight is at rest.
-  This is the precedent for C's per-pixel layer weight.
-- Ruling AN lists four call sites: `lib.rs::build_color_texture` (screen);
-  `export_raster.rs` (`export_raster_png`, `export_layers`);
-  `render::bake_export_band` (banded export); and
-  `render::render_biome_tile_rgba` (LOD tiles).
-
-**`ColorSpace`** has two members, `Srgb` (default) and `DisplayP3`, listed in
-`COLOR_SPACES`. `SRGB_TO_P3` has non-negative entries and every row sums to 1,
-so it cannot clip and keeps neutrals exact. `apply_color_space`'s doc states
-three things:
-- the transform reaches **only** the terrain raster, not Godot-drawn overlays;
-- the project's `gl_compatibility` renderer does no colour management;
-- `forward_plus` *"loses the device on the owner's RX 7800 XT"*
-  (`cartalith-native/docs/3D_TERRAIN_RENDER_RESEARCH.md` has the table:
-  `VK_ERROR_DEVICE_LOST` and `DXGI_ERROR_DEVICE_REMOVED`).
-
-`project.godot` confirms `config/features=("4.7", "GL Compatibility")` and
-`renderer/rendering_method="gl_compatibility"` (also on mobile).
-
-**`LayerStack`** (`render.rs`) holds the terrain raster's three categories,
-`RasterLayer::{Terrain, ColourRelief, Hillshade}`:
-- Each `LayerEntry` has `{visible, opacity, blend}`. `BlendMode` is one of
-  Normal, Multiply, Screen, Overlay or Add.
-- It is composited in registers inside `land_color`. `LayerStack::DEFAULT` is
-  byte-identical by control flow (`is_default`).
-- It is **land only**: `sea_color_core` has its own shade and no ramp.
-- It is bound as `WorldGen::{get_layer_stack, set_layer_stack,
-  list_blend_modes}` and drawn by `render_workspace.gd`'s layer-stack panel.
-
-This is a *compositing* stack of light and colour categories. It is not an
-*adjustment* stack, and C does not replace it.
-
-**Style presets** are `render_workspace.gd::STYLE_PRESETS`, 17 entries counted
-2026-10-11, from "Natural Vibrant" to "Tanaka relief":
-- Each entry is `[name, look, npr{}, appearance-overrides{}?, ramp?]` and is
-  applied by `_apply_preset`.
-- Each preset also carries an overlay treatment (roads, sea lanes, labels,
-  borders, and since Ruling BX item 2 icons, journey markers, pins and
-  factions). `map_overlay.gd::set_style_treatment` applies it.
-- Colours are resolved at a few functions: `way_style_for`, `_treated_mix`,
-  `_treated_rgb`, `icon_fill_for`, `label_inks`, `journey_inks` and
-  `restyle_factions`.
-- `_overlaystyle_probe.gd` asserts label contrast ≥ 4.5 and class inks ≥ 3.0
-  (WCAG ratio).
-
-Looks are `LOOK_PRESETS` (`render.rs`): "Quality tier", "Natural Vibrant" and
-"Antique Parchment".
-
-**Persistence.** `project_bridge.rs::AppearanceDoc` saves `quality`, `look`,
-`territory_opacity`, `overrides`, `ramp`, `npr` and an optional `biome_cols`.
-`biome_cols` is omitted when it equals the reference table
-(`biome_cols_member`), so an untouched project stays byte-identical. The layer
-stack and the colour space are not members. The colour space is excluded on
-purpose: *"display = app, working space = document"* (`export_raster.rs`
-module doc).
-
-**Exports.**
-- `export_stream.rs::write_png` (`png` 0.18.1) and
-  `cartalith_assets::raster::encode_png_rgb8` (`image` 0.25.10) both write
-  **untagged** PNGs.
-- `export_raster.rs`'s module doc states the consequence and names the fix:
-  *"an ICC-tagged export (write `sRGB`/`Display P3` chunks and let the consumer
-  convert), which needs an encoder that takes a profile"*.
-- Overlays reach an export through a Godot `SubViewport`, composited by
-  `export_session.rs::composite_premul_over`. Any colour change made where
-  `map_overlay.gd` resolves an ink therefore reaches the export without further
-  work.
-
-**Imports.**
-- `cartalith_assets::raster::decode_png` uses `image::load_from_memory_with_format`
-  then `to_rgba8()`, so it ignores colour chunks.
-- It is reached by asset-pack loading (`cartalith-assets/src/library.rs`) and by
-  **heightmap** import (`cartalith-engine/src/import.rs` `decode_heightmap`,
-  `import_heightmap`).
-- A heightmap is data, not colour. ET-E2 must never colour-manage it.
+The look pipeline when scoped (`finish_rgb`, the style presets, the colour terms, and the "Imports" path, `decode_png`); read it at the symbols. Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ## 4. Milestone D — the brush engine (first, per Ruling BZ item 1)
 
@@ -339,206 +136,15 @@ and road drawing.
 
 ### ET-D1 — the stroke engine core (Rust, `godot`-free)
 
-**Design.** Add a new module beside `paint.rs` in `cartalith-spatial`,
-`stroke.rs`. It is generic machinery with no Cartalith semantics, which is the
-same placement argument `paint.rs`'s module doc makes. It takes a stream of
-samples `{x, y, pressure: Option<f32>, tilt: Option<(f32, f32)>, t_ms}` and
-emits dabs `{x, y, size_k, flow_k, angle}`.
-
-| Concern | Design |
-|---|---|
-| **Spacing** | A fraction of the current dab diameter, walked along the polyline with the remainder carried between segments: Krita's and PhotoCraft's model. The default is the Paint Toolbar artboard's `18 %` (design value); PhotoCraft's own default is 0.1. Applies only to dab tools |
-| **Smoothing** | Optional "pulled string": the dab follows a point lagging the pointer by a distance. PhotoCraft's default is 100 px *(as read via summary)*; here it is cells, with the default off (judgement) |
-| **Dynamics** | Each output (size, flow; angle for future tips) is driven by one sensor (pressure, tilt elevation, speed, fade), through PhotoCraft's law `(min + (1 − min) × control) × (1 − jitter × rnd)` clamped to `min`. A curve editor is **not** built, for the reason `Falloff`'s doc gives (Blender 5 converted hand-drawn curves back to presets) |
-| **Scatter** | A perpendicular offset (and an optional both-axes mode) in diameters, with count 1..N and count jitter. N is capped at 16, PhotoCraft's cap *(as read via summary)* |
-| **Symmetry** | Vertical, horizontal, dual (point) and N-fold radial about a centre plus an angle. Reflected dabs keep pressure and tilt. Applied **after** dynamics and jitter, so a mirrored dab is the exact mirror of its source |
-| **Determinism** | A splitmix/`fmix64`-style counter RNG keyed `(seed, dab_index, stream)`. `cell_dither`'s own `fmix64` is the precedent in the same crate |
-
-**Files.** New: `crates/cartalith-spatial/src/stroke.rs` and its tests. Edit:
-`crates/cartalith-spatial/src/lib.rs` (one `mod`/`pub use`).
-
-**Untouched.** `paint.rs`, `pass.rs`, every other crate, the shell.
-
-**Acceptance (unit tests, each mutation-checked):**
-- With spacing `s`, consecutive dab centres along a straight synthetic drag are
-  `s × diameter` apart to ±1e-9 cells, whatever the sample density.
-- Fed one sample every 3 diameters, the engine leaves no gap greater than
-  `s × diameter`. Today's one-dab-per-sample dispatch leaves gaps of 3 diameters
-  on the same input; assert that as the pre-change contrast.
-- The same 200 samples fed as 1, 7 and 200 chunks produce byte-equal dab lists.
-- With pressure absent, `size_k` and `flow_k` are exactly `1.0`, whatever the
-  pressure sensor's settings.
-- Symmetry produces the mirror of every dab to 1e-12 for each mode. N-fold
-  radial produces exactly N copies.
-- Mutation checks: the spacing remainder carry (drop it, and the spacing test
-  goes red); the RNG stream key (swap streams, and the chunking test is
-  unaffected while a pinned-literal scatter test goes red); the symmetry
-  ordering (apply jitter after the mirror, and the mirror test goes red).
-
-**Verification.** `cargo test --workspace` (never a crate subset). No probe:
-nothing here draws.
-
-**Risks.** Floating accumulation over long strokes. Carry the remainder in
-`f64` and test a 10 000-sample stroke against the closed form.
-
-**Batch.** One lane (Rust).
-
-**Design points settled while building ET-D1 (2026-10-11), kept here because they bind ET-D2.** (a) `Dual` symmetry is the vertical mirror, the horizontal mirror and their composition (point reflection): four copies, not two. (b) The engine has no end-of-stroke hook: with smoothing on, the dab point stops short of the last pointer position, so ET-D2 must add a `finish()` flush if the stroke's tail has to reach the pointer. (c) The first dab of a stroke has no travel direction; scatter uses the world x-axis there (a labelled judgement). (d) An absent sensor reading skips the whole dynamics law including jitter; jitter alone needs `Sensor::Off`. (e) Limits chosen as labelled judgements in `stroke.rs`: `MIN_SPACING` 0.01, `MAX_SPACING` 10, `MIN_STEP` 1e-3 cells, `MAX_RADIAL` 64, default speed reference 1000 cells/s, fade distance 100 cells, tilt range [-1, 1] (Godot's convention, not verified here).
+Built: `cartalith-spatial` `stroke.rs`, a `godot`-free stroke engine (spacing along the polyline with the remainder carried, optional pulled-string smoothing, dynamics from pressure, tilt, speed or fade, scatter capped at 16). Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### ET-D2 — paint on the engine (biome / terrain / splat)
 
-**Design.**
-- `paint_bridge.rs` gains `stroke_begin(seed)`, `stroke_sample(...)` and
-  `stroke_end()`. Each `stroke_sample` runs D1 and pushes one `PaintStamp` per
-  emitted dab. The dab radius is `brush.radius × size_k`, clamped to
-  `PAINT_RADIUS_RANGE`.
-- **Flow has no meaning for a categorical layer** (§7k: no index is blended).
-  So `flow_k` is not wired to paint. Pressure drives size only, plus optionally
-  the edge band width (softness).
-- The edge band gains a shape: the band's pass probability uses a `Falloff`-like
-  shape. Linear is today's ramp, kept as the default, so the
-  `with_falloff_at_the_construction_defaults_is_bit_identical_to_the_hard_disc`
-  test and `golden_parity_paint` hold.
-- `stroke_at` stays as the one-dab path; with spacing off the shell keeps
-  calling it.
-- A stroke becomes **one** paint undo step: the dabs from `stroke_begin` to
-  `stroke_end` group into one draft-history unit. See OQ-4.
-- The shell part:
-  - `map_overlay.gd` adds a **new** signal,
-    `map_stroke_sample(gx, gy, pressure, tilt_x, tilt_y, is_pen)`, beside
-    `map_dragged`. It does **not** change `map_dragged`'s signature, whose
-    listeners are `app.gd`, `global_tools.gd`, `tool_overlay.gd`,
-    `cartography_workspace.gd` and `world_workspace.gd` (a grep for
-    `map_dragged`, 2026-10-11).
-  - `viewport_host.gd` relays it behind the same `_generating()` gate.
-  - `world_workspace.gd`'s paint handlers switch to it.
-- `is_pen` is decided from the event: pressure strictly between 0 and 1 seen at
-  least once in the stroke, or a non-zero tilt, or `pen_inverted`. This rule is
-  a judgement, and it must be calibrated against the measurement in the
-  acceptance list.
-
-**Files.**
-- `crates/cartalith-godot/src/paint_bridge.rs`
-- `crates/cartalith-godot/src/lib.rs` (three `#[func]`s)
-- `crates/cartalith-spatial/src/paint.rs` (the band shape)
-- `godot-project/map_overlay.gd`
-- `godot-project/shell/viewport_host.gd`
-- `godot-project/shell/engine_bridge.gd`
-- `godot-project/shell/workspaces/world_workspace.gd`
-
-**Untouched.** Sculpt, the Way tool, `cartalith-civ`'s territory brush (it never
-calls `with_falloff`, per `paint.rs`'s doc), the render path and the preview
-patch path (`build_paint_preview_patch` is reused as is).
-
-**Acceptance:**
-- **Measured first:** the `pressure`/`tilt` that a mouse, the touch emulation
-  and (if available) a pen report on this machine, in a windowed probe. The
-  `is_pen` rule is written only after that measurement, and the measured values
-  are quoted in the probe header.
-- With spacing off and pressure absent, a scripted drag commits a paint layer
-  byte-equal to the same drag through today's `paint_stroke_at` path.
-  `golden_parity_paint` is unmoved.
-- With spacing 18 %, a scripted fast drag (1 sample per 3 radii) paints a
-  connected stroke. The painted-cell connectivity along the path is 1
-  component; today's path gives more than 1 on the same input, and the probe
-  must fail against the pre-change shell.
-- A stroke is one undo step: after a stroke of more than 10 dabs, one undo
-  empties the draft.
-
-**Verification.**
-- `cargo test --workspace`, plus a parse check of every touched `.gd` and
-  `shell/app.gd`.
-- A **windowed** probe from a scratch project copy with its own `config/name`
-  (no `--headless`: it rasterises; Godot 4.7.1 has no `--user-data-dir`).
-- Compare the `.dll` mtime against the `.rs` mtimes and state both.
-- The probe reaches the Paint tool through the real tab/sheet path on the phone
-  layout as well (`MISTAKES.md` "Add a control to a tool bar...").
-
-**Risks.**
-- Dab count rises with spacing, and preview cost is per dab (16.80 ms at 4096²
-  for a full rebuild). Batch the dabs of one motion sample into one
-  `build_paint_preview_patch` call.
-- `map_overlay.gd` is a shared, very large file. Keep the edit to the new signal
-  and its emission.
-
-**Batch.** Two lanes, file-disjoint:
-- (1) Rust: `paint.rs`, `paint_bridge.rs` and `lib.rs`;
-- (2) GDScript: `map_overlay.gd`, `viewport_host.gd`, `engine_bridge.gd` and
-  `world_workspace.gd`, against a stub `#[func]` list agreed in the brief.
-
-**Measured while building ET-D2 (2026-10-11; Godot 4.7.1, Windows 11, windowed, winink driver; the pen and touch rows are SYNTHETIC injection, no real pen or digitizer was available).** A real OS mouse reports pressure 1.0 while the button is held and 0.0 on hover, tilt (0, 0), `pen_inverted` false. An OS-injected pen (PT_PEN) reports pressure as value/1024 (0.2803 to 0.8789 for 200 to 900) and tilt as degrees/90 ((20, -10) degrees gives (0.2222, -0.1111)); a flat 1024 at zero tilt reports 1.0 with (0, 0), identical to a mouse. Godot touch emulation (`ScreenTouch`/`ScreenDrag` through `parse_input_event`) yields mouse motion with device -1 and the drag's own pressure (0.0 when none is set). The `is_pen` rule in `map_overlay.gd::_emit_stroke_sample` is therefore: pressure strictly between 0 and 1 seen at least once in the stroke, or non-zero tilt, or `pen_inverted`, latched for the stroke. It is UNVERIFIED against real hardware: a pen pressed to exactly 1.0 with no tilt reads as a mouse, and an Android finger reporting a mid-range pressure would read as a pen.
+Built: paint (biome, terrain, splat) on the engine; owner question OQ-4 (default yes): the `stroke_end` group is one draft-history unit. Open: a pen press point carries no pressure, by construction (`OUTSTANDING_WORK.md`). Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### ET-D3 — sculpt on the engine (height, including River)
 
-**Design.** Sculpt strokes are continuous polylines, so **spacing does not
-apply** to them: one stamp per stroke stays, and `Falloff`'s doc warns that
-changing it moves the draft, the stamp-stack UI, undo and the save format.
-Dynamics and symmetry do apply:
-- **Pressure.** `SculptStamp` gains `pressure: Option<Vec<f32>>`, one per
-  `points` entry, smoothed by D1.
-  - At the two coverage sites, `k` becomes `cov × intensity × p(s)`, where
-    `p(s)` interpolates pressure at the stroke parameter the hit carries
-    (`hit.s`, read in the `Ctx` construction). **Confirm `s`'s meaning at
-    `cover_at` before building.**
-  - When `pressure` is `None` the multiplication is skipped, not performed with
-    `1.0`, so `golden_parity_sculpt`'s hashes cannot move by an ulp.
-  - Pressure on size (a varying radius along the stroke) is **not** in this
-    milestone: radius enters all thirteen feature formulas and `bbox`, which is
-    the elliptical-tip cost `Falloff`'s doc names.
-- **Symmetry.** At `sculpt_end_stroke`, each mirror of the polyline (D1's
-  transform) is pushed as its own `SculptStamp`, so the stamp stack and undo see
-  N stamps. The seed derivation per mirror is a judgement (`seed + k`), stated
-  in the doc comment.
-- **River.** It inherits both. Pressure deepens or shallows the carved bed
-  through `k`. The water auto-fill on commit is untouched.
-- **Save format.** `pressure` serialises as an optional member, omitted when
-  `None`, so an old or untouched draft round-trips byte-identically. This is the
-  `biome_cols_member` precedent.
-- **Shell.** `world_workspace.gd`'s `_sculpt_click`/`_sculpt_drag` read the new
-  signal and pass pressure through a new `sculpt_add_point_p(x, y, p)`.
-  `sculpt_add_point` is kept for callers without pressure.
-
-**Files.**
-- `crates/cartalith-terrain/src/sculpt.rs`
-- `crates/cartalith-godot/src/sculpt_bridge.rs`
-- `crates/cartalith-godot/src/lib.rs` (sculpt `#[func]`s)
-- sculpt draft (de)serialisation in `project_bridge.rs` (its sculpt section
-  only)
-- `godot-project/shell/engine_bridge.gd`
-- `godot-project/shell/workspaces/world_workspace.gd` (sculpt handlers only)
-
-**Untouched.** The thirteen feature formulas (`eval` arms), `Falloff`, `bbox`,
-paint, the Way tool.
-
-**Acceptance:**
-- `golden_parity_sculpt` is unmoved; quote its count from the run, not from
-  this document.
-- Pressure measurably changes the effect: for a Mountains stroke with pressure
-  ramping 1 → 0.2, the committed height delta at the stroke's end is ≤ 0.25 of
-  its start (judgement bar, fixture-dependent; write the fixture first, then
-  the bar, then measure).
-- A vertical-mirror stroke produces two stamps whose committed height deltas are
-  mirror images to 1e-6. Fixture: a square grid, centre axis.
-- A draft with pressure saves and reopens with an equal `pressure` vector. An
-  old draft without it reopens byte-identically.
-- Mutation: replace the `None` skip with `× 1.0` and confirm the hash test still
-  passes. If it does, add the control-flow assertion that the skip branch was
-  taken. Remove the interpolation and confirm the ramp test goes red.
-
-**Verification.** `cargo test --workspace`, the parse check, and a windowed
-probe drawing a mirrored River stroke from a scratch copy. Compare the `.dll`
-and `.rs` mtimes.
-
-**Risks.** `SculptStamp`'s new field reaches `PassBuffer::rewrite_stamps`
-(sea-level re-stamping, Ruling AQ), so the re-stamp must carry the pressure
-through: a test re-stamps a pressured draft and compares.
-
-**Batch.** Two lanes:
-- (1) Rust: `sculpt.rs`, `sculpt_bridge.rs`, `lib.rs` and the `project_bridge.rs`
-  sculpt section;
-- (2) GDScript: `engine_bridge.gd` and the `world_workspace.gd` sculpt handlers.
-
-`lib.rs` is shared with D2, so D2 and D3 are **not** concurrent batches.
+Built: sculpt (height, including River) on the engine. Open: the same pen press point. Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### ET-D4 — road drawing on the engine
 
@@ -632,30 +238,7 @@ params}`.
 
 ### ET-C1 — the adjustment model and its maths (Rust)
 
-**Design.**
-- A new `render`-adjacent module, `crates/cartalith-godot/src/adjust.rs`.
-  `render.rs` is 12 325 lines; the `export_raster.rs` module doc argues the
-  same split.
-- It holds `AdjustStack { entries: Vec<Adjustment> }`, `AdjustStack::apply(c:
-  Rgb) -> Rgb` in **continuous 0..255 `f64`, no clamp to bytes inside**, and
-  `is_identity()`.
-- Its tests compare against literal expected values. A test never asserts a
-  constant against itself.
-
-**Files.** New `adjust.rs` and its tests; one `mod` line in `lib.rs`.
-
-**Untouched.** `finish_rgb`, every render path.
-
-**Acceptance:**
-- Each kind at rest is the identity, by control flow (`is_identity` true, and
-  `apply` skipped by the caller).
-- Levels with `(in 0..255, gamma 1, out 0..255)` returns its input bit-exactly.
-- HSL hue +360° returns its input within 1e-9.
-- A disabled entry contributes nothing, and an entry at opacity 0 likewise.
-- Mutation: perturb each formula's one non-trivial constant, and a literal test
-  goes red.
-
-**Batch.** One Rust lane.
+Built: the adjustment model and its maths in Rust (`adjust.rs`: levels, curves, hue/saturation/lightness). Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### ET-C2 — terrain and water stacks inside `finish_rgb`
 
@@ -745,82 +328,11 @@ cross-consumer byte census.
 
 ### ET-C3 — the labels/overlays stack (GDScript)
 
-**Design.**
-- The same `AdjustStack` semantics are applied to every Godot-drawn ink at the
-  points where `map_overlay.gd` already resolves one: `way_style_for`,
-  `_treated_mix`, `_treated_rgb`, `icon_fill_for`, the label ink and halo
-  functions, `journey_inks` and `restyle_factions`. The province border
-  texture's ink is resolved in `viewport_host.gd`.
-- There is one GDScript function, `adjust_overlay_color(c: Color) -> Color`. It
-  is a port of `adjust.rs`'s formulas, and a mirror test pins the two to each
-  other. That is the `river_field.rs`/`map_shore.gdshader` precedent.
-- **Guards kept** (Ruling BX item 2): faction colours stay pairwise
-  distinguishable, and label/halo contrast stays ≥ 4.5 (`_overlaystyle_probe.gd`'s
-  existing bars). An adjustment that would break a guard is clamped back to the
-  guard, and the panel says so.
-- Exports inherit the adjustment through the overlay `SubViewport`.
-
-**Files.**
-- `godot-project/map_overlay.gd` (the resolution functions only)
-- `godot-project/shell/viewport_host.gd` (border ink)
-- a new `godot-project/shell/overlay_adjust.gd` (no `class_name`, `preload`ed;
-  the `look_history.gd` precedent for avoiding the import pass)
-
-**Untouched.** The Rust renderer and the treatment tables in
-`render_workspace.gd`.
-
-**Acceptance:**
-- At rest, `style_treatment()` and every resolved ink are unchanged, value for
-  value.
-- A hue rotation moves road, label and border inks. The guards hold on all 17
-  presets.
-- The exported PNG's overlay pixels match the screen's (the existing export
-  probe's overlay section).
-- Mirror test: GDScript and Rust agree to 1/255 on a fixed table of 64 colours
-  through each kind.
-
-**Verification.** A windowed probe and the parse check.
-
-**Batch.** One GDScript lane. It may run beside C2's Rust lanes only if the
-brief proves file- and measurement-disjointness.
+Built: the labels and overlays stack in GDScript. Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### ET-C4 — the stack panel, history and persistence
 
-**Design.**
-- A per-layer panel lives in the CARTO/Render workspace: a layer selector
-  (Terrain · Water · Labels & overlays), an ordered list (add, remove, reorder,
-  enable, opacity), and per-kind editors. The Curves editor reuses
-  `ramp_bar.gd`'s gesture vocabulary.
-- **History:** `look_history.gd` gains an `adjust` part in `snapshot()` and
-  `apply()`, with one entry per gesture (Ruling BY item 2). A slider drag is one
-  entry.
-- **Persistence:** `AppearanceDoc` gains an optional `adjust` member, omitted
-  when every stack is empty, so an untouched project stays byte-identical. This
-  is `biome_cols_member`'s rule.
-  - Saved looks (presets) carry the stacks as well; the "Look/preset" format is
-    the owner's existing saved-look file.
-  - The colour space stays out of both, by the standing "display = app, working
-    space = document" rule.
-
-**Files.**
-- `godot-project/shell/workspaces/render_workspace.gd`
-- `godot-project/shell/look_history.gd`
-- `crates/cartalith-godot/src/project_bridge.rs` (`AppearanceDoc`)
-- the saved-look reader and writer (locate at its symbol before briefing)
-
-**Acceptance:**
-- One drag is one history entry, and undo restores the stack and the map bytes.
-- Save then open restores the stacks exactly.
-- An untouched project's `appearance.json` is byte-identical before and after
-  this milestone. A backward-compatibility test opens a project written before
-  it.
-
-**Verification.** A windowed probe (undo through the real accelerator *and* the
-menu; `STATUS.md` records the accelerator path as unverified for the look
-history), `cargo test --workspace` and the parse check.
-
-**Batch.** Two lanes: (1) Rust `project_bridge.rs` plus the saved-look format;
-(2) the GDScript panel plus `look_history.gd`.
+Built: the stack panel (`adjust_panel.gd`), history and persistence. Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ## 6. Milestone E — colour management
 
@@ -849,78 +361,11 @@ OQ-3 asks the owner about the default.
 
 ### ET-E1 — tagged PNG exports
 
-**Design.**
-- Every PNG export carries colour information:
-  - the `sRGB` chunk (rendering intent perceptual, a judgement) on the default
-    path;
-  - an `iCCP` with `moxcms`'s encoded Display P3 profile when the user exports
-    in Display P3.
-- That P3 export is a **new export option**, "Export colour space: sRGB /
-  Display P3". It is not the monitor setting, because a document is not the
-  monitor.
-- The P3 export bytes come from the same `SRGB_TO_P3` re-encode the screen uses.
-  Then the file and the screen agree on a P3 panel, which is the cost
-  `export_raster.rs`'s doc names.
-- Both encoders are covered: `export_stream.rs::write_png` and
-  `cartalith_assets::raster::encode_png_rgb8`.
-- The 16-bit heightmap PNG (`encode_png_luma16`) stays **untagged**: it is data.
-
-**Files.**
-- `crates/cartalith-godot/src/export_stream.rs`
-- `crates/cartalith-assets/src/raster.rs`
-- `crates/cartalith-godot/src/export_raster.rs`
-- `crates/cartalith-godot/src/export_options.rs`
-- the export dialog GDScript (locate at its symbol)
-
-**Acceptance:**
-- A default export decodes to **pixel bytes identical** to today's and contains
-  exactly one `sRGB` chunk and no `iCCP`. Parse the chunk list in the test.
-- A P3 export contains one `iCCP`, no `sRGB`, and a profile whose primaries,
-  parsed back with `moxcms`, are the P3 primaries (`.68/.32 .265/.69 .15/.06`,
-  D65) within 1e-4.
-- A P3 export's pixels equal the screen's in P3 mode, byte for byte.
-- The heightmap PNG has neither chunk.
-- Mutation: drop the chunk write, and the chunk test goes red.
-
-**Risks.** Third-party viewers differ. Note this in the dialog's hint, not in
-the acceptance.
-
-**Batch.** Two lanes: (1) the two encoders plus `export_raster.rs`; (2) the
-export options plus the dialog.
+Built: tagged PNG exports (`export_options.rs`, `export_raster.rs`). Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### ET-E2 — importing images with profiles
 
-**Design.**
-- Asset-pack images (`decode_png` via `library.rs`) are converted to the sRGB
-  working space at decode when they carry `cICP`, `iCCP`, `sRGB` or
-  `gAMA`/`cHRM`. The order is the PNG-3 precedence: cICP > iCCP > sRGB >
-  cHRM/gAMA.
-- The rendering intent is relative colorimetric with black-point compensation (a
-  judgement, matching PhotoCraft's gamut path).
-- An untagged image is treated as sRGB and left byte-identical.
-- **Heightmaps are never converted.** `decode_heightmap`/`import_heightmap` call
-  a data decode that ignores colour chunks, and a test asserts that a P3-tagged
-  heightmap imports to the same field as its untagged twin.
-- If the slicer/asset path has a JPEG route, it follows the same rule; locate it
-  at its symbol first.
-
-**Files.**
-- `crates/cartalith-assets/src/raster.rs` (a `decode_png_managed` beside
-  `decode_png`)
-- `crates/cartalith-assets/src/library.rs` (call site)
-- `crates/cartalith-engine/src/import.rs` (switch to an explicit data decode;
-  behaviour unchanged)
-
-**Acceptance:**
-- An untagged PNG decodes byte-identically to today.
-- A P3-tagged pure (255, 0, 0) decodes to sRGB red *clipped*, since P3 red is
-  outside sRGB. State the clipping policy (relative colorimetric clips) and test
-  that it holds.
-- The heightmap twin test passes.
-- Existing asset-pack goldens are unmoved; asset fixtures are untagged, which
-  must be checked first.
-
-**Batch.** One Rust lane.
+Built: importing images with profiles (`colour_import_tests.rs`; same bytes as `decode_png`). Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### ET-E3 — the print (CMYK) gamut warning in the picker
 
@@ -998,72 +443,15 @@ variants: *"the same level of information… different color schemes"*.
 
 ### ET-F1 — Look sliders as a quick edit over C's stacks
 
-**Design.**
-- The three sliders write **one HSL adjustment pinned at the top** of the
-  selected groups' stacks: all groups (the default), or Terrain, Water or Labels
-  & overlays. That is MapTiler's group selection.
-- It is an ordinary C entry, so it is undoable, saved and guarded with no new
-  machinery.
-- "Brightness" is OkLCh lightness, not `grade_exposure`, so it acts the same on
-  every group.
-- The existing grade sliders are kept; the Look control is the quick surface
-  over them, not a replacement.
-
-**Files.** `godot-project/shell/workspaces/render_workspace.gd` (the control),
-`godot-project/shell/look_history.gd` (label only).
-
-**Acceptance:**
-- At 0/0/0 the pinned entry is absent: the stack is unchanged, and so are the
-  bytes.
-- Saturation −100 % gives a capture whose terrain chroma (OkLCh C) is below
-  1e-3 on every pixel; labels follow when "all groups" is selected. That is
-  MapTiler's *"remove all the color"*.
-- The faction and label guards hold.
-
-**Batch.** One GDScript lane.
+Built: Look sliders as a quick edit over C's stacks. Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### ET-F2 — dark, light and pastel variants per preset
 
-**Design.**
-- A variant is a **rule**, not a hand-authored 51-row table (17 presets × 3). It
-  is a transform applied to a preset's appearance bundle, overlay treatment and
-  a pinned C entry:
-  - *dark*: paper and ground lightness down, inks inverted toward light, the
-    Night family's treatment;
-  - *light*: monochrome-leaning, lowered chroma, the MapTiler "light"
-    description;
-  - *pastel*: chroma down and lightness up, *"tuned-down contrast"* per the
-    MapTiler search snippet (that phrase was **not** found on a page fetched
-    here).
-- There is a per-preset override slot for any preset where a guard fails. See
-  OQ-5.
-- The UI is three chips under each style tile. An unknown variant falls back to
-  the base preset, as MapTiler's SDK does.
-
-**Files.** `godot-project/shell/workspaces/render_workspace.gd`
-(`STYLE_PRESETS`, `_apply_preset`), `godot-project/map_overlay.gd` (no new
-resolution points).
-
-**Acceptance:**
-- For all 17 presets × 3 variants (51 renders, windowed), labels meet ≥ 4.5,
-  class inks ≥ 3.0 and factions stay pairwise distinct (`_overlaystyle_probe.gd`'s
-  bars, reused).
-- The mean OkLCh L of the dark variant is below the base, which is below the
-  light variant. Calibrate the metric on two hand-checked presets first and put
-  both numbers in its label (`MISTAKES.md` "Invent a screening metric").
-- Base presets are unmoved: `_stylepresets_probe.gd` passes unchanged.
-
-**Batch.** One GDScript lane, plus a verifier walking all 51 renders.
+Built: Dark, Light and Pastel variants per preset (`STYLE_VARIANTS`). Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ### ET-F3 — variants in history, saves and saved looks
 
-**Design.** The preset part of `look_history.gd` records the variant. The project
-and the saved look record `{preset, variant}`, omitted when there is no variant.
-
-**Acceptance.** Undo across a variant switch restores the bytes. Save then open
-restores the variant. An untouched project stays byte-identical.
-
-**Batch.** Two lanes: Rust persistence and GDScript history.
+Built: variants recorded in history, saves and saved looks. Cut 2026-11-29 (Ruling IG); the design, acceptance and batch text is in `archive/EDITING_TOOLS_SCOPE_2026-11-29.md` under the same heading.
 
 ## 8. Order, batches and gates
 
