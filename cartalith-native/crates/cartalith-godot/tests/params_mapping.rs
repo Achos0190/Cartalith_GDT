@@ -912,7 +912,7 @@ fn a_save_without_the_cinder_law_key_reloads_without_it() {
     }
 }
 
-/// Protects Ruling ET's save rule: a save that carries `lake_balance: true` reloads with it
+/// Protects: Ruling ET's save rule: a save that carries `lake_balance: true` reloads with it
 /// on, and a save without the key (every save before 2026-11-12) reloads with it OFF, so its
 /// world keeps the rain-test lakes it was made with, while every other row still applies.
 #[test]
@@ -933,7 +933,7 @@ fn a_save_without_the_lake_balance_key_reloads_with_it_off() {
     assert!(!p.lake_balance, "an older save keeps its rain-test lakes");
 }
 
-/// Protects Ruling EU item 1's save rule: a save that carries `civ.merge_ways: true` reloads
+/// Protects: Ruling EU item 1's save rule: a save that carries `civ.merge_ways: true` reloads
 /// with it on, and a save without the key (every save before 2026-11-12) reloads with it OFF, so
 /// a Recompute or Generate roads on that world rebuilds the network it was saved with, while
 /// every other row still applies.
@@ -955,7 +955,7 @@ fn a_save_without_the_merge_ways_key_reloads_with_it_off() {
     assert!(!p.civ.merge_ways, "an older save keeps the network it was built with");
 }
 
-/// Protects Ruling EX's save rule (2026-11-14): a save that carries `civ.river_front: true`
+/// Protects: Ruling EX's save rule (2026-11-14): a save that carries `civ.river_front: true`
 /// reloads with it on, and a save without the key (every save before 2026-11-14) reloads with it
 /// OFF, so regenerating that world places its towns where they were, while every other row still
 /// applies. Literals, so a flipped default is caught.
@@ -977,7 +977,7 @@ fn a_save_without_the_river_front_key_reloads_with_it_off() {
     assert!(!p.civ.river_front, "an older save keeps the placements it was made with");
 }
 
-/// Protects owner Ruling EW item 1's switch (2026-11-14): the town wall hug is ON in the app's
+/// Protects: owner Ruling EW item 1's switch (2026-11-14): the town wall hug is ON in the app's
 /// parameters and OFF in the parity baseline (literals, so a flipped default is caught); a new
 /// save records it; a save that says on reloads on; a save without the key (every save before
 /// the ruling) reloads with it OFF, so its walls are drawn as they were, while every other row
@@ -1003,7 +1003,7 @@ fn the_wall_hug_is_on_in_the_app_off_in_parity_and_a_save_without_it_loads_off()
     assert_eq!(params::invalidates("urban_wall_hug"), None);
 }
 
-/// Protects Ruling EX's follow-up (c) switch (2026-11-15): river towns read from the map's
+/// Protects: Ruling EX's follow-up (c) switch (2026-11-15): river towns read from the map's
 /// rivers is ON in the app's parameters and OFF in the parity baseline (literals, so a flipped
 /// default is caught); a new save records it; a save that says on reloads on; a save without the
 /// key (every save before the change) reloads with it OFF, so a reopened world calls its river
@@ -1028,7 +1028,7 @@ fn the_map_river_kind_is_on_in_the_app_off_in_parity_and_a_save_without_it_loads
     assert_eq!(params::invalidates("urban_river_kind_map"), None);
 }
 
-/// Protects RR-T1's switch: ON in the app, OFF in the parity baseline (literals), a new save records
+/// Protects: RR-T1's switch: ON in the app, OFF in the parity baseline (literals), a new save records
 /// it, and a save without the key (every save before the change) reloads OFF.
 #[test]
 fn the_town_river_curve_is_on_in_the_app_off_in_parity_and_a_save_without_it_loads_off() {
@@ -1043,7 +1043,7 @@ fn the_town_river_curve_is_on_in_the_app_off_in_parity_and_a_save_without_it_loa
     assert!(!p.urban_river_smooth, "an older save keeps the raw trace");
 }
 
-/// Protects the riverbank switch (2026-11-15, under Ruling EX's follow-ups): a river town
+/// Protects: the riverbank switch (2026-11-15, under Ruling EX's follow-ups): a river town
 /// building to its bank is ON in the app's parameters and OFF in the parity baseline (literals,
 /// so a flipped default is caught); a new save records it; a save that says on reloads on; a
 /// save without the key (every save before the change) reloads with it OFF, so a reopened world
@@ -1463,7 +1463,7 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     assert!(p.tect.ridged, "a wrong-typed entry must leave the default alone");
 }
 
-/// Protects `params::LOADS_WHEN_ABSENT`, the one list `apply_saved_state` writes for a key a save does
+/// Protects: `params::LOADS_WHEN_ABSENT`, the one list `apply_saved_state` writes for a key a save does
 /// not carry and `restore_new_world_rules` reads (owner Ruling EV, 2026-11-13): every row names a real
 /// parameter and its value applies exactly (a typo'd key, or a value the setter clamps, would load the
 /// wrong thing in silence); the rules a New World puts back are exactly its boolean rows, never a
@@ -1492,7 +1492,7 @@ fn every_absent_row_is_a_parameter_and_applies_exactly() {
     }
 }
 
-/// Protects Ruling HP's "a world reopens as it was made": `use_gpu` is written by `save_state` and
+/// Protects: Ruling HP's "a world reopens as it was made": `use_gpu` is written by `save_state` and
 /// restored by `apply_saved_state`, so a world saved on the GPU path reopens on it (and one saved on
 /// the CPU stays there) whatever the boot default is. The default is `false` literally.
 #[test]
@@ -1962,7 +1962,7 @@ fn fixed_counts_are_off_unless_flagged_and_non_empty() {
     assert_eq!(p.civ.counts[4], 2000);
 }
 
-/// Protects F28 through the shell's own door: `param_set` on a World-Structure dial (the app's defaults, switch on)
+/// Protects: F28 through the shell's own door: `param_set` on a World-Structure dial (the app's defaults, switch on)
 /// derives plates 26, drift 1.6 and volcanoes 30 for fragmentation 0.9 / tectonic energy 0.8 / hotspot density 0.5,
 /// and the three then take a hand edit, which a later change of an unrelated dial leaves alone. With the switch off
 /// (the parity defaults) setting a dial derives nothing.

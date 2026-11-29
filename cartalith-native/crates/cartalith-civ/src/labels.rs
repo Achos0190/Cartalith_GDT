@@ -1961,7 +1961,7 @@ mod tests {
         assert_eq!(LabelClass::default(), LabelClass::Settlement);
     }
 
-    /// `parts.js:363`'s `spec` column, pinned digit for digit. Mutating any one
+    /// Protects: `parts.js:363`'s `spec` column, pinned digit for digit. Mutating any one
     /// of these fifteen numbers changes what the map looks like and nothing
     /// else in the workspace would notice, which is exactly why they are here.
     #[test]
@@ -2055,7 +2055,7 @@ mod tests {
         LabelCandidate { class, name: name.to_string(), x, y, weight: w }
     }
 
-    /// A NaN weight must not panic the sort.
+    /// Protects: A NaN weight must not panic the sort.
     ///
     /// Pins the `total_cmp` at the comparator: with the old
     /// `partial_cmp(..).unwrap_or(Equal)` the relation is intransitive, Rust's
@@ -2240,7 +2240,7 @@ mod tests {
         assert!((r.h - 13.0 * LABEL_BOX_LINE_HEIGHT / 2.0).abs() < 1e-12, "h = {}", r.h);
     }
 
-    /// The invariance [`LabelRect`] claims: doubling the on-screen scale
+    /// Protects: the invariance [`LabelRect`] claims: doubling the on-screen scale
     /// doubles the font px and the px-per-cell together, so the cell footprint
     /// is unchanged and the overlap answer cannot depend on the camera.
     #[test]
@@ -2298,7 +2298,7 @@ mod tests {
         );
     }
 
-    /// The whole reason culling is off by default in this crate: the same
+    /// Protects: the whole reason culling is off by default in this crate: the same
     /// world, the same dials, one flag apart.
     #[test]
     fn culling_off_places_the_overlapping_pair_and_reports_no_suppression() {
@@ -2314,7 +2314,7 @@ mod tests {
         assert!(LabelGenSettings::default().cull.is_none(), "the engine default is off");
     }
 
-    /// The class order is largest-reading first, and the culler inherits it:
+    /// Protects: the class order is largest-reading first, and the culler inherits it:
     /// the continental name is placed before the landmark descriptor under it,
     /// so the descriptor is the one that goes.
     #[test]
@@ -2331,7 +2331,7 @@ mod tests {
         assert_eq!(g.counts[LabelClass::Continental.index()].suppressed, 0);
     }
 
-    /// The lane's second hard rule. A hand-placed label is not in `candidates`
+    /// Protects: the lane's second hard rule. A hand-placed label is not in `candidates`
     /// and is not the pass's to move; it only ever takes space away.
     #[test]
     fn a_hand_placed_label_is_never_culled_by_a_generated_one() {
@@ -2360,7 +2360,7 @@ mod tests {
         assert_eq!(g.labels.len(), 1);
     }
 
-    /// Deterministic and stable, which is the lane's first hard rule: input
+    /// Protects: deterministic and stable, which is the lane's first hard rule: input
     /// order must not reach the suppressed set either.
     #[test]
     fn the_suppressed_set_is_the_same_set_in_the_same_order_however_the_input_arrives() {
@@ -2414,7 +2414,7 @@ mod tests {
         assert_eq!(generate_labels(&above, &cull_on(), &LABEL_TYPOGRAPHY_DEFAULTS, &[a]).labels.len(), 1);
     }
 
-    /// Culling must fail towards drawing. A box it cannot measure is not a
+    /// Protects: culling must fail towards drawing. A box it cannot measure is not a
     /// licence to delete a name.
     #[test]
     fn an_unmeasurable_box_overlaps_nothing_and_suppresses_nothing() {
@@ -2516,7 +2516,7 @@ mod tests {
         assert!(a.overlaps(&c));
     }
 
-    /// The culler is a linear scan of the accepted set per candidate, and the
+    /// Protects: the culler is a linear scan of the accepted set per candidate, and the
     /// obvious objection is that this is quadratic. It is not, in the shape
     /// that matters: the accepted set *saturates* at roughly map area over box
     /// area, because a label that fits has to fit somewhere nothing else is.
@@ -2599,7 +2599,7 @@ mod tests {
         assert!((lakes[1].cx - 4.0).abs() < 1e-12);
     }
 
-    /// A U-shaped lake's centroid is on the land inside the U; its label must
+    /// Protects: A U-shaped lake's centroid is on the land inside the U; its label must
     /// sit on the lake instead. A compact lake alongside keeps its fractional
     /// centroid exactly — the snap is for bodies that need it, not a rounding.
     #[test]
@@ -2634,7 +2634,7 @@ mod tests {
         assert_eq!(lake_features(&w, 8, 8, 0).len(), 1);
     }
 
-    /// The constant a caller gets when it does not choose one. It is a design
+    /// Protects: the constant a caller gets when it does not choose one. It is a design
     /// value, so it is pinned; see `LAKE_LABEL_MIN_CELLS`' own reasoning for
     /// where 24 comes from.
     #[test]
@@ -2674,7 +2674,7 @@ mod tests {
         assert_eq!(lake_features(&w, 16, 16, 1), lakes);
     }
 
-    /// What [`CIV_LAKE_NAME_RNG_SEED_INPUT`] exists for, asserted rather than
+    /// Protects: what [`CIV_LAKE_NAME_RNG_SEED_INPUT`] exists for, asserted rather than
     /// assumed.
     ///
     /// [`crate::civ_continent_name_rng`]'s own doc records the bug that
@@ -2697,7 +2697,7 @@ mod tests {
         assert_ne!(lake, settlement, "a lake and a settlement would be named the same thing");
     }
 
-    /// Every one of `FeatureKind::Lake`'s three forms is reachable. A weight
+    /// Protects: every one of `FeatureKind::Lake`'s three forms is reachable. A weight
     /// driven to an endpoint would silently make a map's lakes all read alike,
     /// and nothing else here would notice.
     #[test]
@@ -2836,7 +2836,7 @@ mod tests {
         assert_eq!(g.labels[0].name, "Greater Enn");
     }
 
-    /// Protects item 3 of `OUTSTANDING_WORK.md`'s "Four map-data defects":
+    /// Protects: item 3 of `OUTSTANDING_WORK.md`'s "Four map-data defects":
     /// **every one of the five classes** is anchored at its feature's cell
     /// centre, the point frame `map_overlay.gd::_draw_labels` draws in. Each
     /// feature sits in a known cell, and each expected anchor is that cell
@@ -2905,7 +2905,7 @@ mod tests {
         assert!(g.labels.is_empty());
     }
 
-    /// The pass over a **real generated world**, not a hand-built fixture.
+    /// Protects: the pass over a **real generated world**, not a hand-built fixture.
     ///
     /// This exists because of this port's own repeated failure mode: four
     /// subsystems shipped tests that passed on silently-empty golden output.
@@ -2969,7 +2969,7 @@ mod tests {
         let world = LabelWorld { landmarks: &landmarks, ..Default::default() };
         assert!(label_candidates(&world).is_empty());
     }
-    /// Protects Ruling HM's label anchor: with `settlement_at` a settlement's label and its region's seat are
+    /// Protects: Ruling HM's label anchor: with `settlement_at` a settlement's label and its region's seat are
     /// anchored at the point given (the bank its town is on), and with none at the cell centre (cell + 0.5).
     #[test]
     fn a_settlement_label_is_anchored_where_the_settlement_stands() {

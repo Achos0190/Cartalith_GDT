@@ -239,7 +239,7 @@ fn three_passes_run_two_feedback_rounds() {
     }
 }
 
-/// The re-baseline this loop is, measured: per world, the tier histogram the
+/// Protects: the re-baseline this loop is, measured: per world, the tier histogram the
 /// port produced before the loop existed (one pass) against the one it
 /// produces now (`CIV_AUTO_WORLD_PASSES`), plus how many seats changed kind.
 /// `cargo test -p cartalith-civ --test iterative_network -- --ignored --nocapture`
@@ -272,7 +272,7 @@ fn measure_tier_shift() {
     }
 }
 
-/// Census of duplicate geometry in the consolidated ways over real worlds
+/// Protects: census of duplicate geometry in the consolidated ways over real worlds
 /// (`DUPLICATE_WAYS_FINDING_2026-10-18.md`): pairs of ways whose point lists
 /// are identical, or one the reverse of the other, split by whether both come
 /// from the same raw edge or from two different edges.
@@ -328,7 +328,7 @@ fn hist(ps: &[civ::SettlementPlacement]) -> [usize; 5] {
     [Capital, City, Town, Village, Hamlet].map(|k| ps.iter().filter(|p| p.kind == k).count())
 }
 
-/// The reference's substitution, pinned as literals worked by hand:
+/// Protects: the reference's substitution, pinned as literals worked by hand:
 /// 256/22 = 11.636; x sqrt(33/24) = 13.645 -> 14; a total under 8 is floored
 /// to 8, x sqrt(33/8) = 23.63 -> 24; a 64-cell grid asking for 2000 rounds to
 /// 0 and takes the floor of 3.
@@ -346,7 +346,7 @@ fn want_counts_seed_params_are_the_references() {
     assert_eq!(civ::civ_want_counts_seed_params(64, 2000), (0.35, 3.0));
 }
 
-/// Counts off is the default placement, field for field -- the same seeds
+/// Protects: counts off is the default placement, field for field -- the same seeds
 /// through the counts entry point with `None` give what the production
 /// function gave before it existed.
 #[test]
@@ -367,7 +367,7 @@ fn no_counts_is_the_default_placement() {
     assert!(w.places.len() >= 8, "fixture too small");
 }
 
-/// On real worlds, every requested tier count is met exactly whenever the
+/// Protects: on real worlds, every requested tier count is met exactly whenever the
 /// world yields at least as many sites as were asked for; when it yields
 /// fewer, the quota is consumed in rank order and the shortfall falls on the
 /// LAST tiers with quota left -- which is the reference's behaviour too (it
@@ -416,7 +416,7 @@ fn fixed_counts_hold_on_real_worlds() {
     assert!(short >= 1, "no fixture ran short -- the shortfall branch is untested");
 }
 
-/// The re-tiering loop would undo the counts: one pass keeps them.
+/// Protects: the re-tiering loop would undo the counts: one pass keeps them.
 #[test]
 fn one_pass_keeps_the_counts_and_three_would_not() {
     // Protects: the interaction of counts with the re-tiering loop: one pass

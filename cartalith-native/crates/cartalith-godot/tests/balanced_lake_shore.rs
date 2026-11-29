@@ -60,7 +60,7 @@ fn water(balanced: bool) -> (cartalith_civ::WaterBodies, Vec<f32>, Vec<f32>) {
     (wb, flow, temp)
 }
 
-/// Protects `lakes_rain_gated` as the one definition: a world the balance classified (inputs present) is not
+/// Protects: `lakes_rain_gated` as the one definition: a world the balance classified (inputs present) is not
 /// rain-gated, every other one is.
 #[test]
 fn only_a_balanced_world_drops_the_rain_gate() {
@@ -71,7 +71,7 @@ fn only_a_balanced_world_drops_the_rain_gate() {
     assert!(render::lakes_rain_gated(LakeBalanceInputs::when(true, None, &temp)), "no flow field: the balance cannot run, the rain test stands");
 }
 
-/// Protects the fixture's premises, worked by hand: the rain rule leaves the dry bowl without a lake, and the
+/// Protects: the fixture's premises, worked by hand: the rain rule leaves the dry bowl without a lake, and the
 /// balance keeps exactly columns 8 and 9 (16 cells) at a surface lowered to 0.52.
 #[test]
 fn the_balance_makes_a_two_column_lake_in_the_dry_bowl() {
@@ -84,7 +84,7 @@ fn the_balance_makes_a_two_column_lake_in_the_dry_bowl() {
     assert_eq!(wb.fill_level[ROW * GW + 9], 0.52f32, "the surface is lowered to the first dry column's ground");
 }
 
-/// Protects the fix and its positive control: on the balanced lake's edge cell the rain-gated field is the clamp's
+/// Protects: the fix and its positive control: on the balanced lake's edge cell the rain-gated field is the clamp's
 /// `SHORE_EPS` (the stepped shore), and the balanced world's field is the depth margin, 0.006; on the first dry cell
 /// it is -0.004 against the gated -0.12; so the drawn shore crosses 0.6 of the way across, where the ground meets the
 /// water (0.516 at column 9.6), instead of hugging the lake cell's centre.
@@ -113,7 +113,7 @@ fn a_balanced_lake_in_dry_country_is_contoured_by_its_depth() {
     assert!(new[2 * GW + 2] < 0.0, "the plateau corner is land");
 }
 
-/// Protects the boundary of the fix: a rain-test world (no balance) gets exactly the field it always got, so the
+/// Protects: the boundary of the fix: a rain-test world (no balance) gets exactly the field it always got, so the
 /// reference's rain-gated edges (seed 483920's lake at cell 671,97) still draw where the rain rule puts them.
 #[test]
 fn a_rain_test_world_keeps_its_shore_field_bit_for_bit() {

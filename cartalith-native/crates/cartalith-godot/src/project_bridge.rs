@@ -7895,7 +7895,7 @@ mod tests {
         assert_eq!(warnings.iter().filter(|w| w.contains("religious policy")).count(), 1, "{warnings:?}");
     }
 
-    /// Protects Ruling FO item 1's save format, on the settlement document itself (literal JSON, not a round trip of
+    /// Protects: Ruling FO item 1's save format, on the settlement document itself (literal JSON, not a round trip of
     /// the code under test): a place with a founding year writes `"founded": -340` inside its `extras`; **year 0 writes
     /// `"founded": 0` and loads back as year 0, not unknown**; a place whose year is unknown writes no `founded` member
     /// at all (so a world made without the switch writes the bytes it did before); and an `extras` member from an older
@@ -7924,7 +7924,7 @@ mod tests {
         assert_eq!(zero.founded, Some(0), "year 0 loads as year 0");
     }
 
-    /// Protects owner Ruling EV (2026-11-13) on a REAL prior-format archive (written by the app on
+    /// Protects: owner Ruling EV (2026-11-13) on a REAL prior-format archive (written by the app on
     /// 2026-09-24, before Rulings ER, ET, EU and EV): opening it loads every generation rule it
     /// predates OFF, so the opened world regenerates as it was saved; then the New World restore
     /// (`params::restore_new_world_rules`, what `WorldGen::restore_new_world_rules` runs before
@@ -7935,7 +7935,7 @@ mod tests {
     /// test. Removing the `basin_routing` row from `LOADS_WHEN_ABSENT`, or making the restore skip
     /// a row, turns this red. The owner's 2026-11-13 combing world had rough routing, the lake
     /// balance and the shared trunks off for exactly the first half of this.
-    /// Protects Ruling HN's offer premise (`params::saved_without`) on the two real older archives of this
+    /// Protects: Ruling HN's offer premise (`params::saved_without`) on the two real older archives of this
     /// repository and on a save this build writes: both archives were written before `civ.bank_sites` and read
     /// "saved without it", while a state this build saves carries the key whether the switch is on or off, so an
     /// explicit off is never offered the update. MUTATION: `is_none_or` to `is_some_and` inverts all four.
@@ -8133,7 +8133,7 @@ mod tests {
         (data, buf.len())
     }
 
-    /// Protects Ruling EQ item 1 (`SAVEFILE_COMPAT.md`, `appearance_paint.json`):
+    /// Protects: Ruling EQ item 1 (`SAVEFILE_COMPAT.md`, `appearance_paint.json`):
     /// per-point pen strength is written rounded to 3 decimals, survives a
     /// real archive round trip equal to the rounded document, and re-saving
     /// the opened document writes the same text; a layer drawn with no
@@ -8174,7 +8174,7 @@ mod tests {
         assert_eq!(again[SLOT_COLOUR_PAINT], text, "re-saving writes the same bytes");
     }
 
-    /// Protects CP-3 (`COLOUR_PAINT_SCOPE.md` §9): the colour paint survives a
+    /// Protects: CP-3 (`COLOUR_PAINT_SCOPE.md` §9): the colour paint survives a
     /// real archive round trip -- marks, material, the hidden flag -- equal
     /// to the metre-rounded document written; re-saving the opened document
     /// writes the same bytes (the rounding is idempotent); and the slot is
@@ -8208,7 +8208,7 @@ mod tests {
         eprintln!("archive with the 2-mark colour paint {with_len} bytes, without {without_len} bytes (+{})", with_len as i64 - without_len as i64);
     }
 
-    /// Protects CP-3's additivity: a real archive written before the slot
+    /// Protects: CP-3's additivity: a real archive written before the slot
     /// existed opens with no paint and no warning; a project with no layer, or
     /// an empty one, writes no slot at all (absent, not empty).
     #[test]
@@ -8230,7 +8230,7 @@ mod tests {
         assert!(colour_paint_save_doc(Some(&named)).is_none(), "layers without marks, no slot");
     }
 
-    /// Protects Ruling CS's backward compatibility at the archive: a
+    /// Protects: Ruling CS's backward compatibility at the archive: a
     /// version-1 member -- written here through `ColourPaintDoc`, the type
     /// CP-3's save serialised and which the layers change left untouched --
     /// opens as one "Paint 1" layer, and saving it unchanged writes the
@@ -9256,7 +9256,7 @@ mod tests {
         }
     }
 
-    /// Protects F3: an override over a generated label survives a save, an older `labels.json` with no
+    /// Protects: F3: an override over a generated label survives a save, an older `labels.json` with no
     /// `auto_overrides` still parses, and a document with none writes no such member.
     #[test]
     fn a_label_override_round_trips_and_an_old_document_still_opens() {
@@ -9431,7 +9431,7 @@ mod tests {
         assert!(at(200).is_empty(), "an unrecorded year stays unrecorded");
     }
 
-    /// Protects G1-4's bar 1 (`GOVERNMENTS_SCOPE.md` §7.2, §8; Ruling CZ): the
+    /// Protects: G1-4's bar 1 (`GOVERNMENTS_SCOPE.md` §7.2, §8; Ruling CZ): the
     /// two **real** pre-G1 archives committed as fixtures (written 2026-09-24
     /// and 2026-09-28, before any G1 form existed; `MISTAKES.md`: never a
     /// fixture of empty collections) open with every faction on a reference
@@ -9465,7 +9465,7 @@ mod tests {
         }
     }
 
-    /// Protects G1-4's bar 2: every government key, the reference nine and the
+    /// Protects: G1-4's bar 2: every government key, the reference nine and the
     /// eight G1 appended in turn, survives a save and reopen on a faction
     /// (17 of 17), and a key this build does not know is kept verbatim on
     /// write-back (`SAVEFILE_COMPAT.md` §9.2: preserved, never defaulted).
@@ -9487,7 +9487,7 @@ mod tests {
         assert_eq!(back.faction_roster.0[1].government, "future_form", "unknown keys are preserved");
     }
 
-    /// Protects G1-4's bar 3: a timeline year recorded while a faction was a
+    /// Protects: G1-4's bar 3: a timeline year recorded while a faction was a
     /// `merchant_republic` keeps that form through a save and reopen, and the
     /// military reading of that year resolves to it (`resolve_institutions`)
     /// even after today's roster moves the faction back to `monarchy`.
@@ -11122,7 +11122,7 @@ mod substrate_tests {
         assert!(err.contains("version 2"), "{err}");
     }
 
-    /// Protects the optional `basin_routing` manifest member (owner Ruling EV,
+    /// Protects: the optional `basin_routing` manifest member (owner Ruling EV,
     /// `SAVEFILE_COMPAT.md` §8.3): a breadth-first world's manifest has no such key at all, so
     /// it is byte-identical to one written before the ruling; a floor-first world's carries
     /// `true`; and a manifest without the key reads back `false`, the tilt every earlier archive
@@ -11396,7 +11396,7 @@ mod geology_save_tests {
         }
     }
 
-    /// Protects VA-1's save (Ruling CW, `SAVEFILE_COMPAT.md` §8.4
+    /// Protects: VA-1's save (Ruling CW, `SAVEFILE_COMPAT.md` §8.4
     /// `volcanoes`): a generated world's volcano table reopens equal, every
     /// float by bits; a world without one writes no key and reopens without
     /// one (absent, never empty); a damaged table is refused whole with the

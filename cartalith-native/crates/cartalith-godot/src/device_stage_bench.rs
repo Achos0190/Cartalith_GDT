@@ -156,7 +156,7 @@ fn core_max_freqs() -> Vec<String> {
         .collect()
 }
 
-/// Times `reps` New World generations at the shell's default size and prints
+/// Protects: times `reps` New World generations at the shell's default size and prints
 /// one `STAGE` line per stage per rep, a `TOTAL` line per rep, the digest and
 /// the per-core tick shares. Protects nothing; see the module comment.
 #[test]

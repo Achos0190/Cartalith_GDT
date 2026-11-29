@@ -623,7 +623,7 @@ Land of {name},1
 ")
     }
 
-    /// Protects Ruling FZ item 4: Rename all renames every generated place and the continent, **never the
+    /// Protects: Ruling FZ item 4: Rename all renames every generated place and the continent, **never the
     /// hand-given one** (a literal name and a literal vocabulary), counts them, and one undo restores every
     /// old name exactly.
     #[test]
@@ -645,7 +645,7 @@ Land of {name},1
         assert_eq!(civ.continents[0].name, "Old Land");
     }
 
-    /// Protects the old-save rule: a world written before the record (`names_tracked` false) renames
+    /// Protects: the old-save rule: a world written before the record (`names_tracked` false) renames
     /// **nothing** (every name is of unknown origin), unless `include_unknown`; and even then a name flagged
     /// hand-given stays.
     #[test]

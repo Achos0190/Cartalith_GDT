@@ -824,7 +824,7 @@ mod tests {
         assert_eq!(icons.len(), before);
     }
 
-    /// [`IconOrigin`]'s `Default` is a load-bearing claim, not a formality:
+    /// Protects: [`IconOrigin`]'s `Default` is a load-bearing claim, not a formality:
     /// it is what a caller that has no origin to supply gets, and the only
     /// honest answer there is the one the archive's absent member takes.
     /// Asserted against the literal variant, so moving `#[default]` to
@@ -844,7 +844,7 @@ mod tests {
         }
     }
 
-    /// Both hand paths mark their output, and neither of them marks it
+    /// Protects: both hand paths mark their output, and neither of them marks it
     /// `Generated`. `place_manual_icon` is the click; `icon_brush_stamp` is
     /// the drag.
     #[test]

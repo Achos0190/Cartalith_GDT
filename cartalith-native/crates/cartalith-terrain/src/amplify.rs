@@ -1324,7 +1324,7 @@ mod tests {
         }
     }
 
-    /// The halo is only more of the same mapping: the padded tile's core is
+    /// Protects: the halo is only more of the same mapping: the padded tile's core is
     /// the unpadded tile **bit for bit**, through both the refine and the zoom
     /// octaves, so a halo can never move a texel the atlas already has.
     #[test]
@@ -1350,7 +1350,7 @@ mod tests {
         }
     }
 
-    /// …and the halo holds the **neighbour's** texels: the left tile's halo
+    /// Protects: …and the halo holds the **neighbour's** texels: the left tile's halo
     /// past its right edge is the right tile's first columns. Not to the bit —
     /// the two evaluate the same coarse coordinate by different sums — but to
     /// well under one `f32` step of anything a shader could see.
@@ -1427,7 +1427,7 @@ mod tests {
 
     // ---- Ruling O: the v2.69 sea-level guard -------------------------------
 
-    /// Every arm of [`clamp_toward_sea`] against a **literal** it must equal,
+    /// Protects: every arm of [`clamp_toward_sea`] against a **literal** it must equal,
     /// never against the expression that computed it — `MISTAKES.md`'s
     /// "write a test that pins a constant" row. The `0.5` in `half` is the
     /// only number in the function and these are what hold it: mutating it to
@@ -1463,7 +1463,7 @@ mod tests {
         assert!(clamp_toward_sea(0.6, f64::NAN, SEA).is_nan());
     }
 
-    /// The property Ruling O exists for, stated as a **count of crossings**
+    /// Protects: the property Ruling O exists for, stated as a **count of crossings**
     /// rather than as a hash: refinement adds resolution and does not move the
     /// coastline, in either direction, at any depth.
     ///
@@ -1521,7 +1521,7 @@ mod tests {
         }
     }
 
-    /// The other half of the ruling's mechanism: *"no flat shelf"*. Clamping
+    /// Protects: the other half of the ruling's mechanism: *"no flat shelf"*. Clamping
     /// the **result** to sea level would pin a coastal band to one value; the
     /// half-headroom bound on the **delta** goes to zero only exactly at the
     /// shelf, so the band keeps its relief.
@@ -1676,7 +1676,7 @@ mod tests {
         (data, b)
     }
 
-    /// The property [`sample_elevation`]'s doc comment states: the point query
+    /// Protects: the property [`sample_elevation`]'s doc comment states: the point query
     /// **is** the tile, not an approximation of it. Every texel, four levels,
     /// exact bits.
     ///
@@ -1719,7 +1719,7 @@ mod tests {
         assert_eq!(checked, 4 * 3 * tw * th);
     }
 
-    /// Ridged detail is a different noise family, and the correspondence has
+    /// Protects: ridged detail is a different noise family, and the correspondence has
     /// to hold for it too -- `opts.ridged` reaches only the first half of the
     /// body, so a transcription that switched families in the wrong place
     /// would still pass the fbm case above.
@@ -1768,7 +1768,7 @@ mod tests {
         }
     }
 
-    /// Every argument changes the answer. Derived from the signature rather
+    /// Protects: every argument changes the answer. Derived from the signature rather
     /// than from a guess at which ones matter -- the "derive the list from the
     /// definition" rule, applied to a pure function's own parameter list.
     #[test]
@@ -1850,7 +1850,7 @@ mod tests {
         e
     }
 
-    /// **The "not upsampling" proof.** At level 8 a tile's coarse footprint is
+    /// Protects: **The "not upsampling" proof.** At level 8 a tile's coarse footprint is
     /// a fifth of one cell wide, so bilinear upsampling of the coarse field
     /// over it is a plane broken only where it crosses a cell boundary — no
     /// new information, and the crease itself is the blockiness this design

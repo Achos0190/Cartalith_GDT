@@ -826,7 +826,7 @@ mod tests {
         assert!(m.is_empty());
     }
 
-    /// The owner-authorised re-baseline (2026-09-03), pinned to **literals**
+    /// Protects: the owner-authorised re-baseline (2026-09-03), pinned to **literals**
     /// on both sides so a revert of the emit site cannot pass: a pack of
     /// painted-ground art alone warns about nothing.
     ///
@@ -881,7 +881,7 @@ mod tests {
         assert_eq!(m.structures.traits.len(), 1);
     }
 
-    /// **AP-3 (Ruling CQ Q2, 2026-10-18): the four marker sections no longer
+    /// Protects: **AP-3 (Ruling CQ Q2, 2026-10-18): the four marker sections no longer
     /// warn.** This replaces three tests that pinned Ruling W's widening
     /// (`settlement_and_poi_are_now_named_by_the_unused_warning`,
     /// `custom_and_seamarks_are_named_by_the_unused_warning` and
@@ -1051,7 +1051,7 @@ mod tests {
         assert_eq!(raw.icons.len(), 1);
     }
 
-    /// Protects (Ruling FP): the `pins` section of a manifest. A valid entry is kept (colour lower-cased, name trimmed); a bad
+    /// Protects: (Ruling FP): the `pins` section of a manifest. A valid entry is kept (colour lower-cased, name trimmed); a bad
     /// colour, an empty name and an id with no art in `custom.Pins` are each refused with their own warning and never repaired;
     /// the section survives `to_raw` and serialises only when present (a pack with no pin has no `pins` key).
     #[test]

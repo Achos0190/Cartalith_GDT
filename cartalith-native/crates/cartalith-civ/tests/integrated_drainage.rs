@@ -343,7 +343,7 @@ fn time_routing_surface_at_shell_size() {
     println!("compute_flow (for scale)       2048x1312: median {:.0} ms ({:.0}..{:.0}), 7 runs", ts[3], ts[0], ts[6]);
 }
 
-/// The claim, as an assertion, on a world small enough to run every time: with
+/// Protects: the claim, as an assertion, on a world small enough to run every time: with
 /// integrated drainage no land terminates in an interior pit, and more of it
 /// reaches the sea. The fixture must actually have pits with the flag off, or
 /// the test proves nothing.

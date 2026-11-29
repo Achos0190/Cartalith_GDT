@@ -17,6 +17,7 @@ use cartalith_knowledge::vault::{KNOWLEDGE_NOTE_CAP, VaultIndex};
 use cartalith_knowledge::world::{FactionIn, SettlementIn, TradeFlowIn, WorldInput};
 use cartalith_vault::{BacklinkIndex, FsVault};
 
+/// A fresh empty directory under the system temp folder for one test, named by `tag` and the process id.
 fn scratch(tag: &str) -> PathBuf {
     let p = std::env::temp_dir().join(format!("cartalith-knowledge-graph-{tag}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&p);
@@ -24,12 +25,14 @@ fn scratch(tag: &str) -> PathBuf {
     p
 }
 
+/// Writes a note at `root/rel`, creating folders.
 fn put(root: &std::path::Path, rel: &str, text: &str) {
     let p = root.join(rel);
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
     std::fs::write(p, text).unwrap();
 }
 
+/// A one-faction world with settlements 11, 12 and 13 whose names the Vault notes below link to; each entity id is the one the machine-owned entity block names.
 fn world() -> WorldInput {
     let st = |id: i64, name: &str| SettlementIn { id, name: name.into(), kind: "town".into(), population: 100 * id as u32, faction: 1, ..Default::default() };
     WorldInput {
@@ -50,6 +53,7 @@ fn vault(root: &std::path::Path) {
     put(root, "DM/Plot.md", "# Plot\nthe secret, links to [[Kelvhold]]\n");
 }
 
+/// Writes the test Vault under a scratch directory, indexes it and the world, and returns the joined index, the Vault index and the directory.
 fn build(tag: &str) -> (KnowledgeIndex, VaultIndex, PathBuf) {
     let root = scratch(tag);
     vault(&root);
@@ -59,7 +63,7 @@ fn build(tag: &str) -> (KnowledgeIndex, VaultIndex, PathBuf) {
     (KnowledgeIndex::build(Some(&ws), Some(&vi)), vi, root)
 }
 
-/// Protects RK-4's Vault bar: for every non-private note the set of notes linking to it, from this
+/// Protects: RK-4's Vault bar: for every non-private note the set of notes linking to it, from this
 /// crate's edges, equals `BacklinkIndex::backlinks_to` (the vault's own resolver) once the private
 /// note is removed from the sources. Aliases are the one addition (`[[The Grey Port]]` reaches
 /// Kelvhold only here), so that row is asserted separately. A dangling link is no edge.
@@ -89,7 +93,7 @@ fn vault_link_edges_equal_the_backlink_index() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
-/// Protects the entity join both ways: the world settlement's neighbours include the note whose
+/// Protects: the entity join both ways: the world settlement's neighbours include the note whose
 /// `entity="settlement:11"` block names it (read as `documented_by`), the note's neighbours include
 /// the world document (read as `describes`), and a block naming a settlement with no document
 /// (`settlement:99`) joins nothing.
@@ -110,7 +114,7 @@ fn an_entity_block_joins_its_world_document_in_both_directions() {
     let _ = std::fs::remove_dir_all(&root);
 }
 
-/// Protects expansion order: with a query hint naming trade, the entity join is STILL first (the note
+/// Protects: expansion order: with a query hint naming trade, the entity join is STILL first (the note
 /// that documents the settlement), then the hinted trade partner, then the rest. MUTATION: demote
 /// `describes` below the hinted group and the first assert goes red.
 #[test]

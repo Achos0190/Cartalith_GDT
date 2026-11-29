@@ -246,7 +246,7 @@ fn coarse_flow_near(flow: &[f32], cx: f64, cy: f64) -> f32 {
     best
 }
 
-/// **Property 1, and the one the whole boundary condition exists for.** Where
+/// Protects: **Property 1, and the one the whole boundary condition exists for.** Where
 /// the tile's refined rivers reach the tile boundary, they must agree with the
 /// world pass about where the river is *and how big it is*.
 ///
@@ -387,7 +387,7 @@ fn tile_rivers_agree_with_the_coarse_network_at_the_tile_boundary() {
     );
 }
 
-/// **Property 2.** Whatever is put into a tile comes out of it. Every unit of
+/// Protects: **Property 2.** Whatever is put into a tile comes out of it. Every unit of
 /// water is either seeded on a fine cell or injected at a boundary crossing,
 /// and every unit ends either on the outer ring (it left the tile) or in an
 /// interior pit (it stopped).
@@ -444,7 +444,7 @@ fn tile_flow_conserves_what_enters_it() {
     }
 }
 
-/// **Property 3, and the whole reason this module exists.** The tile answer
+/// Protects: **Property 3, and the whole reason this module exists.** The tile answer
 /// must be the *world's* answer at finer resolution, not a small local
 /// watershed.
 ///
@@ -511,7 +511,7 @@ fn tile_flow_is_not_a_naive_local_rerun() {
     );
 }
 
-/// **Property 4.** No relief and no inflow must grow no rivers — the other
+/// Protects: **Property 4.** No relief and no inflow must grow no rivers — the other
 /// half of "correct", and the half a threshold taken from the tile's own cell
 /// count would fail.
 ///
@@ -583,7 +583,7 @@ fn a_flat_tile_with_no_inflow_produces_no_rivers() {
     assert!(tr.polylines.is_empty(), "dead flat ground must trace no rivers");
 }
 
-/// **Property 4b.** The tile hands the classifier the *world's* slope
+/// Protects: **Property 4b.** The tile hands the classifier the *world's* slope
 /// normalisation, not its own, and that is a live parameter rather than a
 /// documented intention.
 ///
@@ -632,7 +632,7 @@ fn the_tile_anchors_its_slope_normalisation_to_the_world_not_to_itself() {
     }
 }
 
-/// **Property 5.** Same inputs, bit-identical outputs — including from a
+/// Protects: **Property 5.** Same inputs, bit-identical outputs — including from a
 /// separately allocated copy of every input, so nothing has leaked in from an
 /// address or an allocation order.
 #[test]
@@ -662,7 +662,7 @@ fn tile_rivers_are_deterministic() {
     assert!(!a.polylines.is_empty(), "a determinism test over an empty result proves nothing");
 }
 
-/// `tile_rivers`' `integrated` flag: with it the tile ranks channels as the world pass does on the
+/// Protects: `tile_rivers`' `integrated` flag: with it the tile ranks channels as the world pass does on the
 /// integrated-drainage path (the reference slope ease dropped away from density 1), without it the
 /// reference ease runs, as before.
 #[test]
@@ -697,7 +697,7 @@ fn tile_rivers_integrated_drops_the_slope_ease_away_from_density_one() {
     assert!(count(1.55, false).0 > n155, "the reference ease must add channels at 1.55 on this ramp");
 }
 
-/// **Property 6**, and `MISTAKES.md`'s "add a capability" rule applied
+/// Protects: **Property 6**, and `MISTAKES.md`'s "add a capability" rule applied
 /// literally: *derive the list from the definition — every argument of the
 /// function you are guarding — exercise each in turn, change each input and
 /// confirm the dependent thing reacts.*

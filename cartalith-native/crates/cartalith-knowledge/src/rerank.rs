@@ -86,10 +86,13 @@ pub struct RerankRetriever<'a> {
 }
 
 impl Retriever for RerankRetriever<'_> {
+    /// The report label the caller gave this retriever; it never changes the ranking.
     fn name(&self) -> String {
         self.label.clone()
     }
 
+    /// Fuses the base lists to `FUSION_DEPTH` candidates, reranks them and keeps the top `HYBRID_TOP`. Any
+    /// reranker failure or wrong-length answer returns the fused order (see the arm below), never a partial reorder.
     fn retrieve(&self, q: &Question) -> Retrieved {
         let cands = self.base.fused_ids(q, FUSION_DEPTH);
         let texts: Vec<(String, String)> = cands.iter().filter_map(|id| self.base.index.get(id).map(|d| (id.clone(), crate::embed::embedding_text(d)))).collect();
@@ -147,10 +150,13 @@ pub struct RerankReport {
     pub verdict: RerankVerdict,
 }
 
+/// Recall@10 of `r` for each answerable question (one with gold), keyed by question id. Unanswerable
+/// questions are left out because they carry no recall to lift.
 fn r10_per_question(r: &dyn Retriever, qs: &[Question]) -> BTreeMap<String, f64> {
     qs.iter().filter(|q| !q.gold.is_empty()).map(|q| (q.id.clone(), score(r, std::slice::from_ref(q)).overall_recall10)).collect()
 }
 
+/// Mean of `per_q` over `ids`. An empty selection is 0.0, which the callers pair with an explicit "empty subset" reason, so it is never read as a measured zero lift.
 fn mean(ids: &BTreeSet<String>, per_q: &BTreeMap<String, f64>) -> f64 {
     let v: Vec<f64> = ids.iter().filter_map(|i| per_q.get(i)).copied().collect();
     if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 }
@@ -164,6 +170,8 @@ fn subset(qs: &[Question], index: &KnowledgeIndex) -> BTreeSet<String> {
     qs.iter().filter(|q| !q.gold.is_empty() && (q.category == "paraphrase" || lq.get(&q.id).is_some_and(|r| *r < 1.0))).map(|q| q.id.clone()).collect()
 }
 
+/// Recall@10 on the `exact_name` category alone: the guard that a reranker or context writer must not
+/// break the questions a plain lexical lookup already answers (the loss bar, `ADOPT_MAX_EXACT_LOSS_POINTS`).
 fn exact_name_r10(r: &dyn Retriever, qs: &[Question]) -> f64 {
     let ex: Vec<Question> = qs.iter().filter(|q| q.category == "exact_name").cloned().collect();
     score(r, &ex).by_category.get("exact_name").map_or(0.0, |c| c.recall10)
@@ -305,9 +313,11 @@ pub fn evaluate_context(base: &KnowledgeIndex, rebuilt: &KnowledgeIndex, qs: &[Q
 pub struct IdentityReranker;
 
 impl Reranker for IdentityReranker {
+    /// Report label of the identity control.
     fn name(&self) -> String {
         "control:identity".into()
     }
+    /// Scores by negative incoming rank so `reorder` returns the incoming order unchanged.
     fn score(&self, _q: &str, c: &[(String, String)]) -> Result<Vec<f64>, String> {
         Ok((0..c.len()).map(|i| -(i as f64)).collect())
     }
@@ -320,9 +330,12 @@ pub struct GoldReranker {
 }
 
 impl Reranker for GoldReranker {
+    /// Report label of the gold (cheating) control.
     fn name(&self) -> String {
         "control:gold".into()
     }
+    /// 1.0 for a candidate that is gold for a question whose text equals `query`, else 0.0. It reads the answer
+    /// key, so it is a ceiling that proves the adoption rule can say yes; it is never a model.
     fn score(&self, query: &str, c: &[(String, String)]) -> Result<Vec<f64>, String> {
         let gold: Vec<&String> = self.questions.iter().filter(|q| q.text == query).flat_map(|q| q.gold.iter()).collect();
         Ok(c.iter().map(|(id, _)| if gold.iter().any(|g| id_matches(g, id)) { 1.0 } else { 0.0 }).collect())
@@ -333,9 +346,11 @@ impl Reranker for GoldReranker {
 pub struct ReverseReranker;
 
 impl Reranker for ReverseReranker {
+    /// Report label of the reversing (harmful) control.
     fn name(&self) -> String {
         "control:reverse".into()
     }
+    /// Scores by rising index, so `reorder` returns the candidates last-first.
     fn score(&self, _q: &str, c: &[(String, String)]) -> Result<Vec<f64>, String> {
         Ok((0..c.len()).map(|i| i as f64).collect())
     }
@@ -345,9 +360,11 @@ impl Reranker for ReverseReranker {
 pub struct FailingWriter;
 
 impl ContextWriter for FailingWriter {
+    /// Report label of the always-failing writer.
     fn name(&self) -> String {
         "control:failing".into()
     }
+    /// Always fails, so every unit keeps its deterministic header.
     fn context(&self, _d: &Document) -> Result<String, String> {
         Err("the model is not available".into())
     }
@@ -361,9 +378,11 @@ pub struct QuestionWordsWriter {
 }
 
 impl ContextWriter for QuestionWordsWriter {
+    /// Report label of the question-words (cheating) writer.
     fn name(&self) -> String {
         "control:question-words".into()
     }
+    /// The words of every paraphrase question whose gold is `d`, or an error (no context) for any other unit.
     fn context(&self, d: &Document) -> Result<String, String> {
         let words: Vec<&str> = self.questions.iter().filter(|q| q.category == "paraphrase" && q.gold.iter().any(|g| id_matches(g, &d.id))).map(|q| q.text.as_str()).collect();
         if words.is_empty() { Err("no context for this unit".into()) } else { Ok(words.join(" ")) }
@@ -375,32 +394,40 @@ impl ContextWriter for QuestionWordsWriter {
 pub struct BoilerplateWriter;
 
 impl ContextWriter for BoilerplateWriter {
+    /// Report label of the boilerplate (harmful) writer.
     fn name(&self) -> String {
         "control:boilerplate".into()
     }
+    /// The same sentence for every unit; it adds one shared term, so it must lift nothing.
     fn context(&self, _d: &Document) -> Result<String, String> {
         Ok("This passage belongs to the shared chronicle of the realm.".into())
     }
 }
 
+/// Tests for the adoption rules: each bar is checked on its pass and its fail side with the controls above, on the three fixture worlds
+/// (`tests/fixtures/knowledge_eval_<seed>.json`). They load no model and open no socket.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::embed::{embed_all, VectorCache, PLAIN};
     use crate::gate::{gold_biased_set, index_for_fixture, HashingEmbedder};
 
+    /// Loads the checked-in evaluation fixture for `seed`; a missing or malformed file fails the test loudly.
     fn fixture(seed: i64) -> crate::eval::Fixture {
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join(format!("knowledge_eval_{seed}.json"));
         serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap()
     }
 
+    /// A per-test scratch directory removed on drop, so a failing assertion leaves nothing behind.
     struct Scratch(std::path::PathBuf);
     impl Drop for Scratch {
+        /// Removes the directory, ignoring a failure (it may not exist).
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
     }
 
+    /// Builds the fixture, its index and questions in a scratch Vault directory unique to the process and thread (tests run in parallel).
     fn prepared(seed: i64) -> (crate::eval::Fixture, KnowledgeIndex, Vec<Question>, Scratch) {
         let fx = fixture(seed);
         let dir = Scratch(std::env::temp_dir().join(format!("cart-rerank-{seed}-{}-{:?}", std::process::id(), std::thread::current().id()).replace(['(', ')', ' '], "")));
@@ -409,9 +436,10 @@ mod tests {
         (fx, i, q, dir)
     }
 
+    // A measured cost safely inside `MAX_ADDED_QUERY_MS`; 120 ms is a labelled placeholder for the tests, not a measurement of any model.
     const MEASURED: Cost = Cost { added_query_ms: Some(120.0), index_tokens: None };
 
-    /// Protects `reorder`: higher score first, equal scores keep incoming order (so a constant scorer is
+    /// Protects: `reorder`: higher score first, equal scores keep incoming order (so a constant scorer is
     /// the identity), and a longer score list than ids cannot index out of range.
     #[test]
     fn reorder_is_stable_and_bounded() {
@@ -421,7 +449,7 @@ mod tests {
         assert_eq!(reorder(&ids, &[0.0, 1.0, 2.0, 3.0]), vec!["c", "b", "a"]);
     }
 
-    /// Protects the reranker's fallback: the identity reranker leaves the hybrid's top 10 EXACTLY as it
+    /// Protects: the reranker's fallback: the identity reranker leaves the hybrid's top 10 EXACTLY as it
     /// was (ids and order), on all three worlds.
     #[test]
     fn the_identity_reranker_equals_the_unreranked_hybrid() {
@@ -436,7 +464,7 @@ mod tests {
         }
     }
 
-    /// Protects the pass and fail sides of the reranker bar: a cheating reranker over a deliberately
+    /// Protects: the pass and fail sides of the reranker bar: a cheating reranker over a deliberately
     /// weak dense list is adopted when its cost is measured, the reversing one is not, and an
     /// UNmeasured cost is `CostNotMeasured`, never `Adopt`.
     #[test]
@@ -456,7 +484,7 @@ mod tests {
         assert!(matches!(slow.verdict, RerankVerdict::NotNeeded { .. }));
     }
 
-    /// Protects the chunk-context fallback (RK-11 bar: "keep the deterministic header as the
+    /// Protects: the chunk-context fallback (RK-11 bar: "keep the deterministic header as the
     /// fallback"): a writer that fails on every unit leaves the index's results IDENTICAL to the
     /// deterministic index for every question, and the failure count equals the unit count.
     #[test]
@@ -471,7 +499,7 @@ mod tests {
         }
     }
 
-    /// Protects the context bar on both sides: the cheating writer (paraphrase question words) lifts the
+    /// Protects: the context bar on both sides: the cheating writer (paraphrase question words) lifts the
     /// paraphrase subset past the bar on every world and is adopted; the boilerplate writer is not.
     #[test]
     fn the_question_words_writer_is_adopted_and_the_boilerplate_writer_is_not() {
@@ -490,7 +518,7 @@ mod tests {
         }
     }
 
-    /// Protects the empty-map identity of the index hook: `build_with_extra_headers` with no entries
+    /// Protects: the empty-map identity of the index hook: `build_with_extra_headers` with no entries
     /// ranks every question exactly as `build` does.
     #[test]
     fn an_empty_extra_header_map_builds_the_same_index() {
@@ -503,7 +531,7 @@ mod tests {
         }
     }
 
-    /// Protects the cost bar by value: 500 ms.
+    /// Protects: the cost bar by value: 500 ms.
     #[test]
     fn the_added_latency_bar_is_half_a_second() {
         assert_eq!(MAX_ADDED_QUERY_MS, 500.0);

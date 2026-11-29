@@ -1744,7 +1744,7 @@ mod tests {
         assert!(drawn > 20.0, "and the raster draws it at 30 ppc ({drawn})");
     }
 
-    /// Protects the Nile rule: full lift over tan land, none over clearly
+    /// Protects: the Nile rule: full lift over tan land, none over clearly
     /// green land, identity at strength 0.
     #[test]
     fn the_floodplain_lift_belongs_to_dry_country() {
@@ -1754,7 +1754,7 @@ mod tests {
         assert_eq!(crate::render::FLOODPLAIN_GREEN_EXCESS, 0.06);
     }
 
-    /// Protects RR-3/RR-4 on the tiles and the export (Ruling ES): the detail
+    /// Protects: RR-3/RR-4 on the tiles and the export (Ruling ES): the detail
     /// field reaches the raster, white water lightens the water at x16 and
     /// leaves it byte-identical at x4, and a head ramp of 0 leaves the water
     /// as it was at x1 and removes it at x4 -- the gates the shader mirrors
@@ -1842,7 +1842,7 @@ mod tests {
         assert!((0..64).all(|y| (0..64).all(|x| (x, y) == (0, 0) || far.at(x, y).is_none())), "a pixel off every band was painted");
     }
 
-    /// Protects Ruling ES RR-2 part 3 (the wet bank) at literals: `wet` 0 is the
+    /// Protects: Ruling ES RR-2 part 3 (the wet bank) at literals: `wet` 0 is the
     /// pre-wet post colour bit for bit; `wet` 1 takes `BANK_WET` (12 %) of the
     /// luminance; half the land share takes half of that (`river_post_px`); the
     /// darkening comes before the bank ink (ink wins at weight 1); and water takes
@@ -1864,7 +1864,7 @@ mod tests {
         assert_eq!(river_post_px([100, 100, 100], [0.0, 0.0, 1.0], 0.0, [0.0; 3], 0.0), [100, 100, 100], "water takes none");
     }
 
-    /// Protects the wet bank's geometry: it is the bank outline's ring at the
+    /// Protects: the wet bank's geometry: it is the bank outline's ring at the
     /// wet strength (equal weights for equal strengths), zero with the strength
     /// at 0, and bounded by the strength.
     #[test]
@@ -1884,7 +1884,7 @@ mod tests {
         }
     }
 
-    /// Protects the raster: with the look's `river_wet_bank` on the post plane
+    /// Protects: the raster: with the look's `river_wet_bank` on the post plane
     /// carries a wet weight beside the river (and never under full water); with it
     /// at 0 no pixel carries one.
     #[test]
@@ -1921,7 +1921,7 @@ mod tests {
         assert!(covered > 0, "positive control: some post pixel lies under full water");
     }
 
-    /// Protects the shader mirror of the wet bank: `BANK_WET` equal to the Rust
+    /// Protects: the shader mirror of the wet bank: `BANK_WET` equal to the Rust
     /// constant, the ring gated on the strength, and both composites gated on the weight.
     #[test]
     fn the_shader_mirrors_the_wet_bank() {

@@ -3499,6 +3499,7 @@ pub struct ZeroedReadbackGuard {
 }
 
 impl Drop for ZeroedReadbackGuard {
+    /// Removes this guard's (width, height) entry, so the injection ends when the guard goes out of scope even if the test panics.
     fn drop(&mut self) {
         if let Ok(mut v) = INJECTED_ZEROED.lock()
             && let Some(i) = v.iter().position(|&g| g == (self.width, self.height))
@@ -3772,7 +3773,7 @@ mod tests {
         );
     }
 
-    /// Ruling Y (`LARGE_ITEM_RULINGS.md`, 2026-09-21): the `set_device_lost_callback`
+    /// Protects: ruling Y (`LARGE_ITEM_RULINGS.md`, 2026-09-21): the `set_device_lost_callback`
     /// registered in `request_gpu_device_from` really does flip the shared
     /// `lost` flag when `wgpu` reports the device gone -- not merely "the
     /// callback compiles and is never proven to run".
@@ -3814,7 +3815,7 @@ mod tests {
         );
     }
 
-    /// This is the pilot's actual correctness gate (`GPU_COMPUTE_PILOT_SCOPE.md`
+    /// Protects: this is the pilot's actual correctness gate (`GPU_COMPUTE_PILOT_SCOPE.md`
     /// "Done means" #2) -- not a smoke test to skip if inconvenient.
     #[test]
     fn gpu_self_test_result_is_reported_honestly() {
@@ -3831,7 +3832,7 @@ mod tests {
         // for the documented, expected-to-fail comparison and why.
     }
 
-    /// `GPU_COMPUTE_PILOT_SCOPE.md` "Done means" #3: the real correctness
+    /// Protects: `GPU_COMPUTE_PILOT_SCOPE.md` "Done means" #3: the real correctness
     /// question, at a real field size, checked by an actual test.
     #[test]
     fn f32_hash_diverges_from_cpu_reference() {
@@ -3868,7 +3869,7 @@ mod tests {
         // CHANGELOG.md records the actual numbers from this run.
     }
 
-    /// `GPU_COMPUTE_PILOT_SCOPE.md` "Done means" #4: the CPU fallback path
+    /// Protects: `GPU_COMPUTE_PILOT_SCOPE.md` "Done means" #4: the CPU fallback path
     /// must be actually exercised, not merely present.
     #[test]
     fn gpu_fallback_path_matches_cpu_reference() {
@@ -3897,7 +3898,7 @@ mod tests {
         assert_eq!(a, b);
     }
 
-    /// `GPU_COMPUTE_PILOT_SCOPE.md` item 5 / "Done means" #5: real measured
+    /// Protects: `GPU_COMPUTE_PILOT_SCOPE.md` item 5 / "Done means" #5: real measured
     /// numbers, independent of whether this particular kernel is
     /// correctness-viable (it isn't, see `f32_hash_diverges_from_cpu_reference`)
     /// -- dispatch/readback overhead characteristics are still real data
@@ -3955,7 +3956,7 @@ mod tests {
         init_gpu_safe_noise().ok()
     }
 
-    /// This IS the milestone's correctness gate (`GPU_LAYER_INTEGRATION_
+    /// Protects: this IS the milestone's correctness gate (`GPU_LAYER_INTEGRATION_
     /// SCOPE.md` "Done means": CPU/GPU verified identical or within a real
     /// tolerance) -- run at a real field size, not a toy grid, and asserted
     /// (unlike the old pilot's `f32_hash_diverges_from_cpu_reference`,
@@ -4026,7 +4027,7 @@ mod tests {
         assert_eq!(a, b);
     }
 
-    /// `GPU_LAYER_INTEGRATION_SCOPE.md` "Done means": the pilot's own
+    /// Protects: `GPU_LAYER_INTEGRATION_SCOPE.md` "Done means": the pilot's own
     /// numbers (4.46x at 512x512, up to 19.55x at 2048x2048) were measured
     /// against the non-portable `hash` kernel and are not confirmed for
     /// this new one -- re-measured here at the same sizes, same honest
@@ -4069,7 +4070,7 @@ mod tests {
         }
     }
 
-    /// Secondary pilot experiment: `wgpu::Features::SHADER_F64` is present
+    /// Protects: secondary pilot experiment: `wgpu::Features::SHADER_F64` is present
     /// on this adapter (confirmed -- see `CHANGELOG.md`), which raised the
     /// question of whether an `f64`-arithmetic WGSL kernel could reproduce
     /// the CPU reference exactly where the f32 kernel could not. It cannot
@@ -4220,7 +4221,7 @@ mod tests {
         assert_finite_and_bounded(&gy, -2.0 * amp, 2.0 * amp, "warp_y");
     }
 
-    /// `OUTSTANDING_WORK.md` §2.6 "World-wrap support for the milestone 1-5
+    /// Protects: `OUTSTANDING_WORK.md` §2.6 "World-wrap support for the milestone 1-5
     /// kernels": same shape as
     /// [`gpu_warp_matches_cpu_reference_at_real_field_size`], `world=true`.
     /// Same [`WARP_TOLERANCE`] as the non-world case -- the periodic branch
@@ -4294,7 +4295,7 @@ mod tests {
         assert_eq!(a_y, b_y, "gpu_warp not deterministic across runs (y)");
     }
 
-    /// Qualitative sanity check (`DECISIONS.md` §7a: "judged by looking at
+    /// Protects: qualitative sanity check (`DECISIONS.md` §7a: "judged by looking at
     /// it") -- writes a small grayscale PGM of the GPU warp_x field so it can
     /// actually be viewed, not just statistically summarized. PGM (not PNG)
     /// deliberately: trivial ASCII-header + raw-bytes format, no extra
@@ -4370,7 +4371,7 @@ mod tests {
         assert_finite_and_bounded(&gpu, -1.0, 1.0, "heterogeneity (post-normalize)");
     }
 
-    /// `OUTSTANDING_WORK.md` §2.6: same shape as
+    /// Protects: `OUTSTANDING_WORK.md` §2.6: same shape as
     /// [`gpu_heterogeneity_matches_cpu_reference_at_real_field_size`],
     /// `world=true` with `p_x` matching `compute_heterogeneity`'s own
     /// `oct = round(hf).max(2)` for this test's `hf` (`1.5 * 12.0 = 18.0`).
@@ -4435,7 +4436,7 @@ mod tests {
         assert_eq!(a, b, "gpu_heterogeneity not deterministic across runs");
     }
 
-    /// Real timing at the pilot's own tested sizes -- milestone 1's numbers
+    /// Protects: real timing at the pilot's own tested sizes -- milestone 1's numbers
     /// were for the bare noise kernel; these two functions do meaningfully
     /// more per-cell work (up to 4 `gpu_fbm` calls per warp cell, each 6
     /// octaves), so the ratios are not assumed to carry over unchanged.
@@ -4478,7 +4479,7 @@ mod tests {
         }
     }
 
-    /// Measures, does not gate: dispatch plus readback time for `gpu_heterogeneity` against
+    /// Protects: measures, does not gate: dispatch plus readback time for `gpu_heterogeneity` against
     /// its single-threaded CPU twin at four field sizes. Timing is never asserted. The only assertions are that each
     /// timed dispatch and each timed CPU call returned a field of the expected length and that
     /// the two agree within `GPU_SAFE_NOISE_TOLERANCE` after max-abs normalisation; the
@@ -4664,7 +4665,7 @@ mod tests {
         assert_eq!(a, b, "gpu_height not deterministic across runs");
     }
 
-    /// Qualitative sanity check (`DECISIONS.md` §7a) -- writes a small
+    /// Protects: qualitative sanity check (`DECISIONS.md` §7a) -- writes a small
     /// grayscale PGM of a real GPU height field.
     #[test]
     fn gpu_height_debug_image_written_for_visual_check() {
@@ -4718,7 +4719,7 @@ mod tests {
 
         use crate::timing_harness::*;
 
-        /// The property the doc comment claims, asserted independently of the
+        /// Protects: the property the doc comment claims, asserted independently of the
         /// value: odd so the median is a real sample, and above one so there is a
         /// range to report. `TIMING_ROUNDS = 1` or `= 4` must fail here.
         #[test]
@@ -4756,7 +4757,7 @@ mod tests {
             assert_eq!(t.rounds, 1);
         }
 
-        /// A one-sample `Timing` must never render as though it were measured --
+        /// Protects: A one-sample `Timing` must never render as though it were measured --
         /// that is the exact failure this file exists to prevent.
         #[test]
         fn a_single_sample_says_so_in_both_renderings() {
@@ -4802,7 +4803,7 @@ mod tests {
             parts.iter().map(|s| (*s).to_string()).collect::<Vec<_>>().into_iter()
         }
 
-        /// All three shapes libtest accepts, plus the ones that must NOT count as
+        /// Protects: all three shapes libtest accepts, plus the ones that must NOT count as
         /// serialised. A detector that answers `true` too readily is worse than
         /// none: it re-opens the door this harness closes.
         #[test]
@@ -4842,7 +4843,7 @@ mod tests {
         );
     }
 
-    /// Measures, does not gate: dispatch plus readback time for `gpu_height` at four field
+    /// Protects: measures, does not gate: dispatch plus readback time for `gpu_height` at four field
     /// sizes against its single-threaded f32 CPU twin (see `dispatch_gpu_height`'s own doc for
     /// why that is the wrong baseline to compare against `generate_terrain`'s multi-threaded
     /// f64 `compute_height`). Timing is never asserted. The only assertions are the output lengths and GPU/CPU
@@ -4898,7 +4899,7 @@ mod tests {
         }
     }
 
-    /// `OUTSTANDING_WORK.md` §2.6, *"investigate the `gpu_height` throughput
+    /// Protects: `OUTSTANDING_WORK.md` §2.6, *"investigate the `gpu_height` throughput
     /// drop from 1024² (8.13×) to 2048² (4.84×)"*. The cause on record --
     /// **memory-bandwidth-bound at 9 buffers** -- was stated and untested.
     /// **Tested 2026-09-03, and it holds.** This test is the whole
@@ -5034,7 +5035,7 @@ mod tests {
         }
     }
 
-    /// `OUTSTANDING_WORK.md` §2.6, *"decide `gpu_compute_height`'s status --
+    /// Protects: `OUTSTANDING_WORK.md` §2.6, *"decide `gpu_compute_height`'s status --
     /// built, verified, and never called"*. **Decided 2026-09-03: an
     /// undocumented consequence of milestone 8's shared device, plus a speed
     /// case that does not survive contact with the real CPU function. It is
@@ -5136,7 +5137,7 @@ mod tests {
         }
     }
 
-    /// `OUTSTANDING_WORK.md` §2.6, the two rows that both turn on one number:
+    /// Protects: `OUTSTANDING_WORK.md` §2.6, the two rows that both turn on one number:
     /// *"per-pipeline caching across repeated `generate_terrain` calls"* and
     /// *"hardware capability cache (§30) -- re-measure the handshake before
     /// building anything"*. This is that measurement -- what a second
@@ -5477,7 +5478,7 @@ mod tests {
         (px, py)
     }
 
-    /// `GPU_LAYER_INTEGRATION_SCOPE.md` milestone 5's actual headline
+    /// Protects: `GPU_LAYER_INTEGRATION_SCOPE.md` milestone 5's actual headline
     /// question: `assign_plates` (CPU, in-place-mutation JFA) and
     /// [`dispatch_gpu_assign_plates`] (GPU, double-buffered JFA) are two
     /// DIFFERENT completions of the jump-flood algorithm -- three-way
@@ -5566,7 +5567,7 @@ mod tests {
         assert_eq!(a, b, "same input must produce identical GPU JFA output across runs");
     }
 
-    /// World-wrap (`OUTSTANDING_WORK.md` §2.11, alignment audit A1). On a
+    /// Protects: world-wrap (`OUTSTANDING_WORK.md` §2.11, alignment audit A1). On a
     /// world map the x axis is a cylinder, so a cell just left of the seam can
     /// belong to a plate whose centre sits just right of it. The kernel used
     /// to ignore `world` entirely, which put every such cell on the nearest
@@ -5630,7 +5631,7 @@ mod tests {
         }
     }
 
-    /// Real timing, same honest methodology every prior milestone used.
+    /// Protects: real timing, same honest methodology every prior milestone used.
     /// JFA's pass count scales with `log2(max(w,h))`, not O(1) like the
     /// single-pass kernels milestones 1-4 measured -- report what's
     /// actually measured, don't assume the earlier ratios carry over.
@@ -5712,7 +5713,7 @@ mod tests {
         assert_eq!(a, b, "same input must produce identical GPU output across runs");
     }
 
-    /// Measures, does not gate: dispatch plus readback time for `gpu_gauss_blur` and
+    /// Protects: measures, does not gate: dispatch plus readback time for `gpu_gauss_blur` and
     /// `gpu_compute_resistance` against their real CPU counterparts at four field sizes. The
     /// only assertions are the four output lengths and GPU/CPU agreement (`BLUR_TOLERANCE`,
     /// `RESISTANCE_TOLERANCE`); timing is never asserted and figures print only when

@@ -88,7 +88,7 @@ fn upstream_count(ws: &WorldState) -> Vec<u16> {
     up
 }
 
-/// The view refuses every world GF-5 did not run on, and says which gate
+/// Protects: the view refuses every world GF-5 did not run on, and says which gate
 /// failed. Protects the "never a view for a world the karst model did not
 /// run on" rule; mutating any gate in `KarstView::for_world` turns it red.
 #[test]
@@ -120,7 +120,7 @@ fn the_view_refuses_every_world_the_karst_model_did_not_run_on() {
     assert!(KarstView::for_world(&ws, &t).is_ok());
 }
 
-/// On the treatment world: without the view cave reports `NoTerrain` with no
+/// Protects: on the treatment world: without the view cave reports `NoTerrain` with no
 /// candidates and spring places only channel heads; with it caves are placed,
 /// each on rock the pass dissolves (limestone, the only soluble type), each
 /// with relief of at least 40 m (`CAVE_MIN_RELIEF_M`, by literal), and every
@@ -173,7 +173,7 @@ fn cave_and_spring_read_the_karst_view_and_nothing_else() {
     assert!(on.funnel("cave").unwrap().closes() && on.funnel("spring").unwrap().closes());
 }
 
-/// The view's dissolution uses the engine's k_k (15 m at unit rain) scaled
+/// Protects: the view's dissolution uses the engine's k_k (15 m at unit rain) scaled
 /// by the geological clock, as `RockContext::karst` does: at τ = 1 no cell
 /// exceeds 15 m, at τ = 2 some cell does (up to 30 m at unit rain). Protects
 /// the replay against dropping the clock or changing k_k (mutating either
@@ -193,7 +193,7 @@ fn the_view_dissolves_by_k_k_and_the_clock() {
     assert!(two > 15.5, "tau 2: max {two} m");
 }
 
-/// The measurement: per seed, GF-5's inputs as the landmark pass reads them,
+/// Protects: the measurement: per seed, GF-5's inputs as the landmark pass reads them,
 /// and what cave and spring do with and without them, and how many other
 /// placements the view displaces (cross-kind spacing). Prints; asserts only
 /// the funnel identity.

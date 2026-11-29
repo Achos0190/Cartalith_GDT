@@ -473,7 +473,7 @@ fn measure_way_bundles() {
     }
 }
 
-/// Measurement: the 18 small worlds of the duplicate-ways census
+/// Protects: measurement: the 18 small worlds of the duplicate-ways census
 /// (`DUPLICATE_WAYS_FINDING_2026-10-18.md`: 256, 384 and 512 wide at three
 /// quarters the height, six seeds), villages off then on, OFF then ON.
 #[test]
@@ -512,7 +512,7 @@ fn measure_way_bundles_small_worlds() {
     }
 }
 
-/// Measurement: `compute_civilisation`'s wall time OFF and ON on the owner
+/// Protects: measurement: `compute_civilisation`'s wall time OFF and ON on the owner
 /// world, five runs each, interleaved, median with min..max. Run alone.
 #[test]
 #[ignore = "measurement; run alone in release"]
@@ -587,7 +587,7 @@ fn measure_way_merge_sweep() {
     }
 }
 
-/// Diagnosis (Ruling EU item 1): every overlap stretch left on the owner world
+/// Protects: diagnosis (Ruling EU item 1): every overlap stretch left on the owner world
 /// after the shipped merge, with the two ways' edges, whether each was re-traced,
 /// and the closest approach of their routing paths in routing cells. Protects
 /// nothing.
@@ -637,7 +637,7 @@ fn diagnose_remaining_overlaps() {
     }
 }
 
-/// Diagnosis (Ruling EU item 1's residue, R5): on the 18 small worlds with
+/// Protects: diagnosis (Ruling EU item 1's residue, R5): on the 18 small worlds with
 /// villages on (or, with `BUNDLE_DIAG_MAIN` set, the three main worlds) and the merge ON, every convergent bundle stretch left at the
 /// opening view and at x4, counted by the pair of way classes it runs between
 /// (track-track, track-road, road-road; "road" is any non-track class). Says
@@ -879,7 +879,7 @@ fn the_drawn_way_walk_follows_the_line() {
     assert_eq!(drawn_way_distance(&marked, gw, gh, (2.5, 2.5), (10.5, 10.5), 1000.0), None);
 }
 
-/// Measurement (verifier finding on Ruling EU item 1, 2026-11-12): how far a
+/// Protects: measurement (verifier finding on Ruling EU item 1, 2026-11-12): how far a
 /// village must walk along the drawn ways to reach the place its track was
 /// routed to, over the straight distance, OFF then ON, on the 18 small worlds
 /// with villages (or, with `TRACK_DETOUR_MAIN` set, the three main worlds).
@@ -1033,7 +1033,7 @@ pub(crate) fn sea_route_line(c: &CivData, gw: usize, gh: usize, km_per_cell: f64
     )
 }
 
-/// Measurement (verifier findings on Ruling EU item 1, 2026-11-12): on the
+/// Protects: measurement (verifier findings on Ruling EU item 1, 2026-11-12): on the
 /// three main worlds, OFF then ON, the drawn land ways by class (count and km)
 /// and the sea-lane audit ([`sea_route_line`]), plus whether the two layers'
 /// sea lanes are identical. Protects nothing; red can only mean a panic or an
@@ -1063,7 +1063,7 @@ fn measure_way_classes_and_sea_lanes() {
     }
 }
 
-/// Measurement (verifier finding on Ruling EU item 1, 2026-11-12: landmark
+/// Protects: measurement (verifier finding on Ruling EU item 1, 2026-11-12: landmark
 /// generation reads the merged ways and had not been measured). On the three
 /// main worlds, OFF then ON, the landmark pass is run over the layer's ways
 /// with the inputs `WorldGen::with_landmark_inputs` gives it that a headless
@@ -1126,7 +1126,7 @@ fn measure_landmarks_on_merged_ways() {
     }
 }
 
-/// Diagnosis (verifier finding on Ruling EU item 1, 2026-11-12): on one small
+/// Protects: diagnosis (verifier finding on Ruling EU item 1, 2026-11-12): on one small
 /// world (`TRACK_DIAG` = `"SIZE/SEED"`, default `256/12345`), ON, every village
 /// track whose walk along the drawn ways is more than 3 times the straight
 /// distance: the track's points, whether it is hidden, its two ends, and every

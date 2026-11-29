@@ -112,6 +112,7 @@ fn frontmatter_lines(text: &str) -> Vec<&str> {
     lines
 }
 
+/// Trims `s` and removes one pair of matching single or double quotes around it (frontmatter values are written both ways). An unmatched quote is left alone.
 fn unquote(s: &str) -> &str {
     let t = s.trim();
     for q in ['"', '\''] {
@@ -621,11 +622,13 @@ pub fn spawn_build(root: std::path::PathBuf, limit: usize) -> std::thread::JoinH
     })
 }
 
+/// Tests on notes written into a scratch directory: chunking, headers, exclusion and incremental refresh through the real `FsVault`.
 #[cfg(test)]
 mod tests {
     use super::*;
     use cartalith_vault::FsVault;
 
+    /// A fresh empty directory under the system temp folder, unique to the process and tag.
     fn scratch(tag: &str) -> std::path::PathBuf {
         let p = std::env::temp_dir().join(format!("cartalith-knowledge-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&p);
@@ -633,17 +636,19 @@ mod tests {
         p
     }
 
+    /// Writes `text` to `root/rel`, creating folders.
     fn write(root: &std::path::Path, rel: &str, text: &str) {
         let p = root.join(rel);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(p, text).unwrap();
     }
 
+    /// Removes all whitespace, so chunk coverage is compared on the characters that carry content.
     fn strip_ws(s: &str) -> String {
         s.chars().filter(|c| !c.is_whitespace()).collect()
     }
 
-    /// Protects the coverage bar on awkward inputs: chunk bodies concatenated equal the
+    /// Protects: the coverage bar on awkward inputs: chunk bodies concatenated equal the
     /// non-frontmatter text minus whitespace; none exceeds the cap unless unbreakable. Covers a
     /// CRLF note, no headings, empty, frontmatter-only, a 1 MB note and a single 5 000-char word.
     #[test]
@@ -676,7 +681,7 @@ mod tests {
         assert!(un.iter().any(|c| c.body.chars().count() > MAX_CHUNK_CHARS), "an unbreakable run is allowed to exceed the cap");
     }
 
-    /// Protects the heading paths and slice ids: nested headings give `One > Two`, a repeated
+    /// Protects: the heading paths and slice ids: nested headings give `One > Two`, a repeated
     /// heading path gets `~2`, and the cap is the literal 1600.
     #[test]
     fn heading_paths_nest_and_repeated_paths_get_slice_numbers() {
@@ -695,7 +700,7 @@ mod tests {
         );
     }
 
-    /// Protects every header field (RK-2 bar "path, heading path, type, tags, aliases"), each by a
+    /// Protects: every header field (RK-2 bar "path, heading path, type, tags, aliases"), each by a
     /// literal, plus the link filter.
     #[test]
     fn the_header_carries_path_headings_type_tags_aliases_and_links() {
@@ -709,7 +714,7 @@ mod tests {
         assert_eq!(h, "Vault | Settlements/Kelvhold.md | Kelvhold > The Old Quarter | type: settlement | tags: harbour, walled | aliases: The Grey Port, Kelv | links: Ashfall, Rhenmark");
     }
 
-    /// Protects that `parse_note_meta` excludes through the shared rule (Ruling DP): the K3 rows, plus
+    /// Protects: that `parse_note_meta` excludes through the shared rule (Ruling DP): the K3 rows, plus
     /// two markers that only the grounded place prose withheld before (`ai: false`, `#no-ai`), and
     /// that an ordinary note is NOT excluded (the control). The full table is in
     /// `cartalith_vault::private`'s tests. MUTATION: make `parse_note_meta` ignore the shared rule
@@ -744,7 +749,7 @@ title: never closed
         assert!(!ex("notes/DM.md", "a FILE named DM is not a folder"));
     }
 
-    /// Protects the exclusion bar end to end through a real vault on disk: an excluded note yields
+    /// Protects: the exclusion bar end to end through a real vault on disk: an excluded note yields
     /// 0 chunks and is absent from gazetteer names, link edges and entity joins; a note linking to it
     /// has no trace of it in its header. MUTATION: drop the `if nm.excluded` branch in `refresh`
     /// and the chunk count goes red.
@@ -777,7 +782,7 @@ title: never closed
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// Protects incremental refresh (RK-2 bar): after editing 1 of N notes a refresh re-reads exactly
+    /// Protects: incremental refresh (RK-2 bar): after editing 1 of N notes a refresh re-reads exactly
     /// 1; an untouched refresh re-reads 0; a deletion is dropped. The edit changes the length
     /// (`modified` has one-second granularity, `provider.rs`). A note becoming private is picked up and
     /// the linking note's header loses the link WITHOUT a re-read of it.
@@ -808,7 +813,7 @@ title: never closed
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// Protects the K9 cap as a LITERAL (not against itself): the shared cap is 12 000 notes, and the
+    /// Protects: the K9 cap as a LITERAL (not against itself): the shared cap is 12 000 notes, and the
     /// index uses the same number. MUTATION: change either constant and this goes red.
     #[test]
     fn the_note_cap_is_12000_and_shared() {
@@ -816,7 +821,7 @@ title: never closed
         assert_eq!(KNOWLEDGE_NOTE_CAP, 12_000);
     }
 
-    /// Protects the resolver: a stem, a full path, a path without extension and an alias each
+    /// Protects: the resolver: a stem, a full path, a path without extension and an alias each
     /// resolve (case-insensitively); an unknown target does not.
     #[test]
     fn the_resolver_finds_a_note_by_path_stem_or_alias() {

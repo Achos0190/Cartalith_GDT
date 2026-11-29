@@ -119,6 +119,7 @@ impl HostError {
 }
 
 impl fmt::Display for HostError {
+    /// Display prints the fixed reason text of [`HostError::reason`]; it holds no caller input.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(self.reason())
     }

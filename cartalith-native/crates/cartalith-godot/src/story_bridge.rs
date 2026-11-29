@@ -244,7 +244,7 @@ fn river_cache_key(field: &[f32], flow: &[f32], scalars: [u64; 9]) -> u64 {
 mod river_cache_tests {
     use super::river_cache_key;
 
-    /// Protects F6's cache: the planner reuses the river channels only while EVERY input is unchanged. Each
+    /// Protects: F6's cache: the planner reuses the river channels only while EVERY input is unchanged. Each
     /// of the nine scalars and a one-cell change in each raster must give a different key, and the same inputs
     /// the same key. MUTATION: drop any scalar or a raster from `river_cache_key` and its row goes red.
     #[test]

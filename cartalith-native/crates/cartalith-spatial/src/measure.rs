@@ -380,7 +380,7 @@ mod tests {
         assert!((cy - 5.0).abs() < 1e-12, "{cy}");
     }
 
-    /// The reference's own `Math.abs(sa) < 1e-9` branch: a collinear ring has
+    /// Protects: the reference's own `Math.abs(sa) < 1e-9` branch: a collinear ring has
     /// no area to weight by, so it falls back to the plain vertex mean.
     #[test]
     fn a_zero_area_polygon_falls_back_to_the_vertex_mean() {
@@ -402,7 +402,7 @@ mod tests {
         assert!(!point_in_polygon((5.0, 5.0), &[]));
     }
 
-    /// A concave ring is where a bounding-box test would disagree with a real
+    /// Protects: A concave ring is where a bounding-box test would disagree with a real
     /// crossing-number one, so it is the fixture that proves this is the
     /// latter: the notch's interior point is *outside* the polygon.
     #[test]
@@ -425,7 +425,7 @@ mod tests {
         assert!(point_in_polygon((8.5, 6.0), &u), "the right arm is inside");
     }
 
-    /// The anti-drift pin this module's own header promises: on a ring that is
+    /// Protects: the anti-drift pin this module's own header promises: on a ring that is
     /// legal under *both* conventions (explicitly closed, so `_geoRingArea`'s
     /// `i < len - 1` walks every real edge and `polyArea`'s `(i + 1) % n`
     /// contributes a zero-length closing edge) the two implementations in this

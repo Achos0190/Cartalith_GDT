@@ -1008,7 +1008,7 @@ mod tests {
         (0..64).map(|i| i as f32 * 0.25).collect()
     }
 
-    /// The property the whole bounded upload rests on, asserted against
+    /// Protects: the property the whole bounded upload rests on, asserted against
     /// `preview_into` as an oracle rather than a second transcription:
     /// **inside the window the two composites are identical**, and outside
     /// it `preview_touched_into` has not touched a single cell.
@@ -1061,7 +1061,7 @@ mod tests {
         assert_ne!(bounded[9], base[9]);
     }
 
-    /// The window covers a **hidden** stamp's footprint even though the
+    /// Protects: the window covers a **hidden** stamp's footprint even though the
     /// stamp is not applied — hiding one is itself a reason to repaint
     /// where it was, and a caller that only re-uploaded the visible union
     /// would leave the hidden stamp on screen forever.
@@ -1085,7 +1085,7 @@ mod tests {
         assert_eq!(bounded[i], base[i]);
     }
 
-    /// `None` here means *"the draft touched nothing"*, which is neither
+    /// Protects: `None` here means *"the draft touched nothing"*, which is neither
     /// "nothing needs drawing" nor "everything is dirty". The method writes
     /// **no** cell in that case, so a caller that misread it as an empty
     /// window renders a blank instead of stale pixels.

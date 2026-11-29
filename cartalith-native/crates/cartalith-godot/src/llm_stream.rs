@@ -313,6 +313,7 @@ impl DictFacts {
 }
 
 impl WorldFacts for DictFacts {
+    /// The ecology readings the shell captured for this turn, or `Unavailable` with the reason (the world cannot be read, the app did not read it, or the engine has none). It reads nothing else: no engine call is made from here.
     fn ecology(&self) -> Fact<EcologyFacts> {
         if let Some(r) = self.reason() {
             return Fact::Unavailable(r);
@@ -335,6 +336,7 @@ impl WorldFacts for DictFacts {
         })
     }
 
+    /// The captured reading of map cell (x, y). Three different "not available" answers are kept apart on purpose: the app did not read any cell, did not read this one, or the cell is outside the map (an empty dictionary), the last with the grid size in the message. A figure the engine did not supply stays absent, never 0.
     fn sample(&self, x: i64, y: i64) -> Fact<SampleFacts> {
         if let Some(r) = self.reason() {
             return Fact::Unavailable(r);
@@ -366,6 +368,7 @@ impl WorldFacts for DictFacts {
         })
     }
 
+    /// The captured world summary (grid size, sea level, land fraction, land cells), or `Unavailable`; all five figures are required, so a partial summary is refused rather than shown with blanks.
     fn summary(&self) -> Fact<SummaryFacts> {
         if let Some(r) = self.reason() {
             return Fact::Unavailable(r);
@@ -395,6 +398,7 @@ impl WorldFacts for DictFacts {
         })
     }
 
+    /// A sentence for the model when a world is generating, because the settings it then reads are those at the start of the run; `None` otherwise.
     fn parameters_note(&self) -> Option<String> {
         self.facts
             .get("generating")
@@ -414,6 +418,7 @@ fn value_variant(v: PValue, kind: Kind) -> Variant {
     }
 }
 
+/// The wire name of a regeneration level (`live`, `climate`, `settlements`, `generate`), written under `regen` in the catalogue dictionary handed to the shell.
 fn regen_id(r: Regen) -> &'static str {
     match r {
         Regen::Live => "live",
@@ -1210,6 +1215,7 @@ fn shown_from(args: &VarDictionary, allowed: bool) -> Option<Shown> {
     (!s.is_empty()).then_some(s)
 }
 
+/// Reads the optional `place_bundle` the shell sent: absent is `Ok(None)`; present but unreadable is a refusal the panel shows, never silently dropped (the model must not answer from a place it was not given).
 fn place_context(args: &VarDictionary) -> Result<Option<PlaceContext>, VarDictionary> {
     match opt_text(args, "place_bundle") {
         None => Ok(None),
@@ -1639,6 +1645,7 @@ impl LlmStream {
         }
     }
 
+    /// Checks the settings catalogue is complete and the request is not empty, and returns the sizes the panel's "this will send" line shows (`request_chars`, rows offered, groups, and the `shown` block's size when the shell passed one), or a refusal dictionary with a code and a reason. It sends nothing and changes nothing.
     #[func]
     fn params_preview(&self, args: VarDictionary) -> VarDictionary {
         let Some(current) = args.get("current").and_then(|v| v.try_to::<VarDictionary>().ok()) else {

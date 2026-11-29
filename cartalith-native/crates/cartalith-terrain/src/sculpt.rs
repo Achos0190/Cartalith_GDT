@@ -2166,7 +2166,7 @@ mod tests {
 
     // ---- footprint (Ruling AS) ----
 
-    /// Every cell `apply_into` changes is in the footprint, for every feature
+    /// Protects: every cell `apply_into` changes is in the footprint, for every feature
     /// and every Freehand sub-mode; the footprint is strictly smaller than the
     /// padded bbox; and intensity 0 reports nothing.
     #[test]
@@ -2917,7 +2917,7 @@ mod tests {
 
     // ---- Falloff ----
 
-    /// The regression this whole enum could cause: `Smooth` must be the ramp
+    /// Protects: the regression this whole enum could cause: `Smooth` must be the ramp
     /// the engine drew before `Falloff` existed, to the bit.
     ///
     /// The *field-level* proof is `tests/golden_parity_sculpt.rs`, whose 22
@@ -2943,7 +2943,7 @@ mod tests {
         assert!(Falloff::Smooth.coverage(f64::NAN).is_nan() == smoothstep(0.0, 1.0, f64::NAN).is_nan());
     }
 
-    /// The measurement behind [`Falloff`]'s "not a preset over `hardness`"
+    /// Protects: the measurement behind [`Falloff`]'s "not a preset over `hardness`"
     /// claim, re-run on every `cargo test` rather than quoted from a session.
     ///
     /// For each shape, sweep all 101 `hardness` steps and find the *closest*
@@ -3039,7 +3039,7 @@ mod tests {
             .fold(0.0f64, f64::max)
     }
 
-    /// The bound the row was given: *a new falloff must visibly change a
+    /// Protects: the bound the row was given: *a new falloff must visibly change a
     /// profile*. Measured on a real `apply_into`, not on the coverage curve —
     /// coverage is multiplied by `intensity` and then by the feature's own
     /// height, so a difference in the ramp is not automatically a difference
@@ -3078,7 +3078,7 @@ mod tests {
         }
     }
 
-    /// **The exponent, pinned by value -- because the pair test above does
+    /// Protects: **The exponent, pinned by value -- because the pair test above does
     /// NOT pin it, and its own comment used to claim otherwise.**
     ///
     /// That test asserts a FLOOR (`peak > 1/255`), so it answers "do these two
@@ -3111,7 +3111,7 @@ mod tests {
         assert!((Falloff::Smooth.coverage(0.5) - 0.125).abs() > 0.3);
     }
 
-    /// **Ridge is immune to the falloff, and that is Ridge's own formula
+    /// Protects: **Ridge is immune to the falloff, and that is Ridge's own formula
     /// talking, not a bug in this enum.** Recorded as a test because it is
     /// the first thing a reader will try to reproduce and the easiest thing
     /// to misdiagnose.
@@ -3158,7 +3158,7 @@ mod tests {
         );
     }
 
-    /// A `Falloff` index that this build does not have opens as `Smooth`
+    /// Protects: A `Falloff` index that this build does not have opens as `Smooth`
     /// rather than panicking or being silently dropped — the save-file rule
     /// [`Falloff::from_index`] documents.
     #[test]

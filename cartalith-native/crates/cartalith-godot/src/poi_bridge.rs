@@ -532,7 +532,7 @@ mod tests {
         assert_eq!(r.next_id, 8, "a counter of 0 is lifted past the largest restored id");
     }
 
-    /// Protects (the old-save round trip, Ruling FD item 2): a document written by the build BEFORE kind names (a literal,
+    /// Protects: (the old-save round trip, Ruling FD item 2): a document written by the build BEFORE kind names (a literal,
     /// not a fixture of empty collections) opens with every pin's kind as the same string, and saving it again gives
     /// the same text byte for byte: no `kind_name` and no `free_label` appear for legacy kinds.
     #[test]
@@ -573,7 +573,7 @@ mod tests {
         assert_eq!(again, old, "re-saving an old document must not add a member");
     }
 
-    /// Protects (PP-7): an inn saved by `cf430ea4`'s kind-name path (a literal: `kind: "other"`, `kind_name: "inn"`) loads as
+    /// Protects: (PP-7): an inn saved by `cf430ea4`'s kind-name path (a literal: `kind: "other"`, `kind_name: "inn"`) loads as
     /// the inn, the writer still emits exactly that form (so an older build opens the row and a re-save is byte-identical),
     /// and a hand-written `kind: "inn"` row is read as an inn too. Also: `PoiKind::Inn` is a legacy kind with its own words.
     #[test]
@@ -648,7 +648,7 @@ mod tests {
     const ID_A: &str = "custom-beehive-0a1b2c3d";
     const ID_B: &str = "custom-forge_2-ffffffff";
 
-    /// Protects (Ruling FP): a world's custom pins survive a real save and load with their name, colour and icon bytes; only
+    /// Protects: (Ruling FP): a world's custom pins survive a real save and load with their name, colour and icon bytes; only
     /// the pins a point still uses are written; the saved text names them; and a second save is byte-identical.
     #[test]
     fn custom_pins_round_trip_and_only_the_used_ones_are_saved() {
@@ -678,7 +678,7 @@ mod tests {
         assert!(r.custom_pins.is_empty() && r.pois.len() == 1 && r.dropped_pins == 0);
     }
 
-    /// Protects the missing-icon rule: a point whose custom pin picture is unreadable, absent or over the cap is KEPT (its kind
+    /// Protects: the missing-icon rule: a point whose custom pin picture is unreadable, absent or over the cap is KEPT (its kind
     /// is a well-formed custom id; the shell draws the missing marker), and only the picture row is dropped and counted. A
     /// malformed id is a dropped point, never a built-in.
     #[test]

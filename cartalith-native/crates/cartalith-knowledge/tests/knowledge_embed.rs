@@ -20,6 +20,7 @@ use cartalith_knowledge::eval::{score, Bm25Retriever, Fixture, Question, Retriev
 use cartalith_knowledge::gate::{gold_biased_set, index_for_fixture, HashingEmbedder};
 use cartalith_knowledge::search::KnowledgeIndex;
 
+/// A fixture world's index and questions plus the scratch Vault directory they were built from, removed when the context drops.
 struct Ctx {
     index: KnowledgeIndex,
     qs: Vec<Question>,
@@ -27,11 +28,13 @@ struct Ctx {
 }
 
 impl Drop for Ctx {
+    /// Removes the scratch directory; a failure is ignored.
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.dir);
     }
 }
 
+/// Loads fixture `seed` and builds its index in a process- and thread-unique scratch Vault (tests run in parallel).
 fn ctx(seed: i64) -> Ctx {
     let path = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join(format!("knowledge_eval_{seed}.json"));
     let fx: Fixture = serde_json::from_str(&std::fs::read_to_string(path).unwrap()).unwrap();
@@ -41,7 +44,7 @@ fn ctx(seed: i64) -> Ctx {
     Ctx { index, qs, dir }
 }
 
-/// Protects "RK-3's bars still hold (no regression)": with the hybrid code present and the lexical
+/// Protects: "RK-3's bars still hold (no regression)": with the hybrid code present and the lexical
 /// retriever unchanged, overall recall@10 stays at or above RK-3's 0.75 on all three worlds, and a
 /// hybrid retriever given NO query vectors returns exactly the lexical top 10 for every question and
 /// counts every one of them as a fallback (it never passes off a lexical answer as a hybrid one).
@@ -62,7 +65,7 @@ fn the_lexical_bar_holds_and_a_hybrid_with_no_query_vectors_is_the_lexical_list(
     }
 }
 
-/// Protects the determinism bar: given the same vectors, the fused top 10 is identical over 100 runs
+/// Protects: the determinism bar: given the same vectors, the fused top 10 is identical over 100 runs
 /// for every question, and identical again on an index rebuilt from the same files.
 #[test]
 fn the_fused_order_is_the_same_over_one_hundred_runs_and_a_rebuilt_index() {
@@ -86,7 +89,7 @@ fn the_fused_order_is_the_same_over_one_hundred_runs_and_a_rebuilt_index() {
     }
 }
 
-/// Protects the cache contract through `embed_all`: a cache saved for one model, loaded for another,
+/// Protects: the cache contract through `embed_all`: a cache saved for one model, loaded for another,
 /// comes back empty and invalidated, so the second model's vectors are all fresh; and the first
 /// model's file is not reused under the second's name.
 #[test]
@@ -105,7 +108,7 @@ fn a_cache_for_one_model_cannot_serve_another_through_embed_all() {
     assert!(inv && resized.is_empty());
 }
 
-/// Protects the consent bar: the plan's counts equal an independent recount from the index, the text
+/// Protects: the consent bar: the plan's counts equal an independent recount from the index, the text
 /// quotes the unit count, every kind with its count, the character total and the origin, no private
 /// canary is in any text that would be sent, and every text sent is one the plan counted.
 /// MUTATION: drop the kind list from `consent_text` and the per-kind asserts go red.

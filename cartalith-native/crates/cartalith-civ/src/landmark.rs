@@ -7416,7 +7416,7 @@ mod tests {
     const FIXTURE_CANNOT_SHAPE: [&str; 6] =
         ["delta", "ancient_forest", "salt_works", "glacial_feature", "historic_crossing", "sacred_grove"];
 
-    /// **Every detector must be able to place something.** Run with cross-type
+    /// Protects: **Every detector must be able to place something.** Run with cross-type
     /// competition off, because with it on a gorge and a waterfall at the same
     /// river crossing are one landmark by design and the second reports
     /// `spacing` — which is correct behaviour and would otherwise hide a
@@ -7498,7 +7498,7 @@ mod tests {
         }
     }
 
-    /// **The five kinds M8 closed, on a world nobody shaped for them.**
+    /// Protects: **The five kinds M8 closed, on a world nobody shaped for them.**
     ///
     /// `real_world` reproduces `compute_civilisation`'s own call sequence over
     /// `cartalith_engine::generate_terrain`'s output, so the way graph these
@@ -7552,7 +7552,7 @@ mod tests {
         }
     }
 
-    /// **The six kinds the viewshed closed, on a world nobody shaped for
+    /// Protects: **The six kinds the viewshed closed, on a world nobody shaped for
     /// them** — the same bar
     /// `every_way_graph_kind_places_on_a_world_generate_terrain_really_made`
     /// set for the way graph, and for the same reason: a flag flipped to
@@ -7657,7 +7657,7 @@ mod tests {
         assert!(checked >= 4, "only {} military placements to check", checked);
     }
 
-    /// **The viewshed is load-bearing, and this is how that is known.**
+    /// Protects: **The viewshed is load-bearing, and this is how that is known.**
     ///
     /// Take the same real world and remove every observer — no settlements, no
     /// ways. The terrain (and, for Border marker, the territory raster) is
@@ -7694,7 +7694,7 @@ mod tests {
         assert!(out.placed("peak") > 0, "peak needs no observer and must still place");
     }
 
-    /// **[`GARRISON_MAX_GRADIENT`] is load-bearing**, and — like the volcanic
+    /// Protects: **[`GARRISON_MAX_GRADIENT`] is load-bearing**, and — like the volcanic
     /// floor — no real world here reaches it: a local maximum of the broad TPI
     /// is nearly always a hilltop, where the central differences cancel and
     /// the gradient is ~0. Mutating the constant to `9.0` changed nothing on
@@ -7778,7 +7778,7 @@ mod tests {
         }
     }
 
-    /// **The field these kinds read is the curved one.** A flat plain, one
+    /// Protects: **The field these kinds read is the curved one.** A flat plain, one
     /// settlement, nothing in the way: visibility still stops, because a 2 m
     /// eye and a 10 m target part company at about 17.5 km. Both cells tested
     /// are inside the 40 km radius, so a zero here is the curvature term and
@@ -7802,7 +7802,7 @@ mod tests {
         assert_eq!(ctx.d.vis(32 * gw + 20), 0.0, "31 km of flat ground is over the horizon");
     }
 
-    /// **Ruling AV: a peak scores the land it overlooks.** Two identical
+    /// Protects: **Ruling AV: a peak scores the land it overlooks.** Two identical
     /// Gaussian summits on a plain, 64 cells (128 km) apart, each with one
     /// town 18 cells (36 km) out on the same row — inside the 20-cell horizon
     /// — on its outer side. Between B and its town, 3-4 cells from the town
@@ -7884,7 +7884,7 @@ mod tests {
         assert!((score(&bare, b) - 0.50).abs() < 1e-9, "B bare: {}", score(&bare, b));
     }
 
-    /// **The load-bearing test for `border_marker`.** A flat, fully visible
+    /// Protects: **The load-bearing test for `border_marker`.** A flat, fully visible
     /// world split down the middle into two factions' territory — faction 1
     /// west of `x = 32`, faction 2 east of it — with one observing settlement
     /// on each side of the line. If the detector is marking a real boundary
@@ -7943,7 +7943,7 @@ mod tests {
         }
     }
 
-    /// **The other half of the same decision, proven rather than asserted in
+    /// Protects: **The other half of the same decision, proven rather than asserted in
     /// prose.** Same seam, but the east side is unowned (`0`, `assign_territory`'s
     /// own sentinel for water or unreachable ground) rather than a second
     /// faction's. A marker needs a second polity to mark a line *against* —
@@ -7977,7 +7977,7 @@ mod tests {
         assert_eq!(out.placed("border_marker"), 0, "a frontier against unclaimed ground is not a border");
     }
 
-    /// **The viewshed half of §9.3's gate, load-bearing here too.** Same
+    /// Protects: **The viewshed half of §9.3's gate, load-bearing here too.** Same
     /// faction seam as the placing test, no settlements and no ways at all —
     /// `Derived::vis` never gets built, and the honest answer is `NoTerrain`,
     /// not a marker placed on a boundary nobody can see.
@@ -8002,7 +8002,7 @@ mod tests {
         assert_eq!(out.placed("border_marker"), 0);
     }
 
-    /// **[`VOLCANIC_MIN_ACTIVITY`] is load-bearing**, and a real world could
+    /// Protects: **[`VOLCANIC_MIN_ACTIVITY`] is load-bearing**, and a real world could
     /// not show it: every vent `generate_terrain` produced is well above the
     /// floor, so the funnel there reports zero constraint rejections and the
     /// constant is never exercised. This is the fixture shaped to reach the
@@ -8048,7 +8048,7 @@ mod tests {
         );
     }
 
-    /// VA-7 (Ruling CW): a placed volcanic feature names its sub-kind from the
+    /// Protects: VA-7 (Ruling CW): a placed volcanic feature names its sub-kind from the
     /// volcano table, with the evidence (activity, kind, age), and dashes it
     /// with the reason when there is no table; a lake inside the crater rim
     /// makes it a crater lake.
@@ -8111,7 +8111,7 @@ mod tests {
         assert!(run(Some(&[ed(cartalith_terrain::EdificeKind::Cinder, 0.3)]), None).starts_with("sub-kind: dormant cone (a dormant cinder, 447 yr"), "{}", run(Some(&[ed(cartalith_terrain::EdificeKind::Cinder, 0.3)]), None));
     }
 
-    /// The four military kinds **partition** one set of hilltops: no cell is
+    /// Protects: the four military kinds **partition** one set of hilltops: no cell is
     /// claimed by two of them. Run with cross-type competition off, so it is
     /// the partition being tested and not the spacing rings.
     #[test]
@@ -8178,7 +8178,7 @@ mod tests {
         }
     }
 
-    /// Ford and Bridge site **partition** the channel cells a way crosses;
+    /// Protects: ford and Bridge site **partition** the channel cells a way crosses;
     /// they never both claim one. That is the whole content of
     /// [`FORD_MAX_FLOW_MULT`] being read from both sides, and the reason
     /// `river_crossing` stays unbuilt.
@@ -8209,7 +8209,7 @@ mod tests {
         }
     }
 
-    /// The honest-degradation contract, for the one input all five share: a
+    /// Protects: the honest-degradation contract, for the one input all five share: a
     /// caller that passes no ways gets `NoTerrain` and zero candidates from
     /// every one of them, not a fabricated placement off some other field.
     #[test]
@@ -8232,7 +8232,7 @@ mod tests {
         assert!(r.placed("waterfall") + r.placed("peak") > 0);
     }
 
-    /// Market site and Caravan station are the same measurement with opposite
+    /// Protects: market site and Caravan station are the same measurement with opposite
     /// senses, so with settlements gone the first must not simply fall silent
     /// while the second fires **everywhere** on an infinite distance. Both
     /// refuse instead — `pool_trade_road`'s early return.
@@ -8283,7 +8283,7 @@ mod tests {
         vec![0.60f32; gw * gh]
     }
 
-    /// **The 20 km band between [`MARKET_MAX_SETTLEMENT_KM`] and
+    /// Protects: **The 20 km band between [`MARKET_MAX_SETTLEMENT_KM`] and
     /// [`CARAVAN_MIN_SETTLEMENT_KM`] is empty on purpose**, and
     /// [`TRADE_MIN_WAY_RANK`] really is the line at `Road`. Four short ways at
     /// measured distances from one settlement, on a flat map where nothing
@@ -8331,7 +8331,7 @@ mod tests {
         }
     }
 
-    /// **A junction is where a branch leaves a trunk, and nowhere else.** One
+    /// Protects: **A junction is where a branch leaves a trunk, and nowhere else.** One
     /// T on a flat map: 41 cells of trunk and 23 of branch, and exactly one
     /// cell carrying both. [`JUNCTION_MIN_WAYS`] at `1` would make every one
     /// of the 63 a junction; at `3` it would find none.
@@ -8365,7 +8365,7 @@ mod tests {
         assert!(f.rejected_constraint >= 60, "road cells not counted as road: {:?}", f);
     }
 
-    /// The three flow lines the way-graph kinds draw on one channel, pinned
+    /// Protects: the three flow lines the way-graph kinds draw on one channel, pinned
     /// against a hand-built hydrology so each is a number rather than a
     /// hope: **4x** the channel-initiation threshold is a Ford, **10x** is a
     /// Bridge site, and only **30x** — over
@@ -8432,7 +8432,7 @@ mod tests {
         }
     }
 
-    /// [`WayGrid`] counts **distinct polylines**, not stroke pixels — the
+    /// Protects: [`WayGrid`] counts **distinct polylines**, not stroke pixels — the
     /// claim `road_junction`'s old `not_built` reason made a condition of
     /// being built at all. Pinned on a way that doubles back through one cell:
     /// it must count once, and a second way through it must count twice.
@@ -8477,7 +8477,7 @@ mod tests {
         assert_eq!(g.rank[2 * 8 + 2], 3, "the busiest way on the cell sets the rank");
     }
 
-    /// **The whole justification for closing `rock_formation`'s `not_built`
+    /// Protects: **The whole justification for closing `rock_formation`'s `not_built`
     /// reason rather than just relaxing it**: uniformly strong rock is not a
     /// formation, only a strong patch standing out from its own
     /// neighbourhood is. Pinned directly, by mutation of the fixture rather
@@ -8525,7 +8525,7 @@ mod tests {
         );
     }
 
-    /// **The M8 residual's whole justification for `resource_extraction_site`
+    /// Protects: **The M8 residual's whole justification for `resource_extraction_site`
     /// being buildable at all**: it reads a disjoint resource set from Mine
     /// and Quarry, so it is a new kind rather than a second record on cells
     /// they already claim. Pinned directly rather than trusted from the doc
@@ -8639,7 +8639,7 @@ mod tests {
         }
     }
 
-    /// [`LandmarkLimit::as_str`] and [`LandmarkLimit::from_key`] are one wire
+    /// Protects: [`LandmarkLimit::as_str`] and [`LandmarkLimit::from_key`] are one wire
     /// format read in both directions, and this is what keeps them one.
     ///
     /// The `match` below is exhaustive over the enum, so an eighth variant
@@ -8670,7 +8670,7 @@ mod tests {
         assert_eq!(LandmarkLimit::from_key("no_such_limit"), None);
     }
 
-    /// `Unrecorded` is the archive reader's answer, never the generator's:
+    /// Protects: `Unrecorded` is the archive reader's answer, never the generator's:
     /// a pass that ran must always give a measured reason.
     #[test]
     fn generate_never_emits_unrecorded() {
@@ -8693,7 +8693,7 @@ mod tests {
         }
     }
 
-    /// [`seed_for`] is what `project_bridge.rs` rebuilds a loaded landmark's
+    /// Protects: [`seed_for`] is what `project_bridge.rs` rebuilds a loaded landmark's
     /// seed with, so it has to agree with the generator on every row -- and
     /// the step worth measuring is `feature == y * gw + x`, which is an
     /// assumption about every detector rather than about one function.
@@ -8735,7 +8735,7 @@ mod tests {
 
     // -- the stable key (`Landmark::key`) -----------------------------------
 
-    /// The precondition [`Landmark::key`] rests on, measured rather than
+    /// Protects: the precondition [`Landmark::key`] rests on, measured rather than
     /// argued: no two rows of one run share `(kind, x, y)`.
     ///
     /// Two settings, because the spacing field is what normally enforces it
@@ -8781,7 +8781,7 @@ mod tests {
         );
     }
 
-    /// The three transitions [`Landmark::key`]'s doc claims it survives, in
+    /// Protects: the three transitions [`Landmark::key`]'s doc claims it survives, in
     /// one test, against the one thing it must beat: [`Landmark::id`].
     ///
     /// Each arm asserts both halves — the key of a landmark that is still
@@ -8950,7 +8950,7 @@ mod tests {
             .collect()
     }
 
-    /// **The whole claim of the wiring**: the same world, the same settings,
+    /// Protects: **The whole claim of the wiring**: the same world, the same settings,
     /// and a battlefield appears exactly where a battle was drawn — and only
     /// because one was.
     #[test]
@@ -8984,7 +8984,7 @@ mod tests {
         assert_eq!(l.score, 0.5);
     }
 
-    /// Edge-case guard, in `a_zero_or_nan_crowding_…`'s spirit: battles that
+    /// Protects: edge-case guard, in `a_zero_or_nan_crowding_…`'s spirit: battles that
     /// cannot be placed — non-finite, off the grid, at sea — must not panic,
     /// must place nothing, and must not move a single other placement.
     #[test]
@@ -9020,7 +9020,7 @@ mod tests {
         assert!(generate(&e, &s, 5).landmarks.is_empty());
     }
 
-    /// Two battles on one cell are one field with two names, never two
+    /// Protects: two battles on one cell are one field with two names, never two
     /// records on one cell. Spacing cannot catch the second (it is dialled
     /// off here, and an authored battle is exempt from it anyway, Ruling CF
     /// item 7), so the one-candidate-per-cell merge is the only guard.
@@ -9040,7 +9040,7 @@ mod tests {
         assert!(l.causal.iter().any(|c| c.contains("Second")), "{:?}", l.causal);
     }
 
-    /// On a wrapping world a battle drawn one map-width east of a land cell
+    /// Protects: on a wrapping world a battle drawn one map-width east of a land cell
     /// is on that land cell; on a bounded map it is off the grid.
     /// Ruling CF item 7: a battle the owner draws is exempt from the spacing
     /// rings; every generated landmark still respects them, including the
@@ -9257,7 +9257,7 @@ mod tests {
 
     // -- owner ruling 14: hand-placed icons are obstacles --
 
-    /// The positive and its negative in one test, because either alone is a
+    /// Protects: the positive and its negative in one test, because either alone is a
     /// coincidence: with a hand-placed icon on the cell the winning peak
     /// takes, the peak moves to the other cone; with the icon removed and
     /// nothing else changed, it comes back to the same cell.
@@ -9297,7 +9297,7 @@ mod tests {
         assert_eq!((b.x, b.y), (16, 24), "removing the icon must restore the placement");
     }
 
-    /// An empty `manual_icons` slice must leave the pass bit-identical — the
+    /// Protects: an empty `manual_icons` slice must leave the pass bit-identical — the
     /// state every other test in this file is in, and the reason none of them
     /// moved when this input was added.
     #[test]
@@ -9315,7 +9315,7 @@ mod tests {
         assert_eq!(base.rejects, with.rejects);
     }
 
-    /// The design decision, asserted rather than argued: an icon ring is
+    /// Protects: the design decision, asserted rather than argued: an icon ring is
     /// **weaker** than a class ring.
     ///
     /// A `peak` is Regional, so its own ring is 34 km — 17 cells on this
@@ -9355,7 +9355,7 @@ mod tests {
         );
     }
 
-    /// A class radius of zero already means *no spacing for this class*, and
+    /// Protects: A class radius of zero already means *no spacing for this class*, and
     /// an icon ring must not survive that — which is the whole of the `min`
     /// in `generate`'s `ir`.
     #[test]
@@ -9379,7 +9379,7 @@ mod tests {
         assert_eq!(fu.rejected_spacing, 0, "nothing may be rejected on spacing at radius 0");
     }
 
-    /// An icon-blocked candidate still answers §5's "what would Crowding have
+    /// Protects: an icon-blocked candidate still answers §5's "what would Crowding have
     /// to be", and answers it against the icon ring it was actually turned
     /// away by — `None` there would read as "no setting clears this", which is
     /// false for a ring that divides by Crowding like every other.
@@ -9411,7 +9411,7 @@ mod tests {
         assert!((got - 1.5).abs() < 1e-9, "needs_crowding {got} against 1.5");
     }
 
-    /// When two rings block one candidate and **one of them cannot be
+    /// Protects: when two rings block one candidate and **one of them cannot be
     /// cleared**, the answer is `None` — not the other ring's number, which
     /// would promise a Crowding that still would not place it.
     ///
@@ -9478,7 +9478,7 @@ mod tests {
 
     // -- the rejected-candidate list (`LARGE_ITEM_RULINGS.md`, second half) --
 
-    /// The list is a partition of the funnel, not a second opinion on it: as
+    /// Protects: the list is a partition of the funnel, not a second opinion on it: as
     /// long as no kind hits [`REJECT_LIST_MAX_PER_KIND`], the rows per kind per
     /// reason must equal that kind's own three walk counters exactly.
     ///
@@ -9540,7 +9540,7 @@ mod tests {
         }
     }
 
-    /// **The number the `Lower crowding to fit` chip is owed.**
+    /// Protects: **The number the `Lower crowding to fit` chip is owed.**
     ///
     /// `two_cones` puts two Regional peaks 16 cells apart at 2 km per cell — 32
     /// km, inside the 34 km a Regional landmark keeps clear at `crowding 1.0`.
@@ -9590,7 +9590,7 @@ mod tests {
         }
     }
 
-    /// A blocker on the candidate's own cell has no finite answer, and saying
+    /// Protects: A blocker on the candidate's own cell has no finite answer, and saying
     /// so beats reporting an infinity. Cross-type competition puts a Regional
     /// peak and a Local rock formation in one field, so a Local candidate can
     /// land on a cell a Regional landmark already holds.
@@ -9610,7 +9610,7 @@ mod tests {
         }
     }
 
-    /// The bound exists so one slider drag cannot marshal 40 000 rows across
+    /// Protects: the bound exists so one slider drag cannot marshal 40 000 rows across
     /// the gdext boundary. A cap of 1 on a kind with hundreds of candidates is
     /// exactly that drag, and the funnel must still report the true total.
     #[test]
@@ -9657,7 +9657,7 @@ mod tests {
         }
     }
 
-    /// Why `generate` refuses to seed a non-finite [`ManualIconMark`] into
+    /// Protects: why `generate` refuses to seed a non-finite [`ManualIconMark`] into
     /// the icon field, measured rather than asserted: such a point **cannot
     /// block** (`fits` says `true`, every comparison against NaN being false)
     /// and yet **is reported as a conflict** by `nearest_conflict_sq`, whose
@@ -9681,7 +9681,7 @@ mod tests {
         );
     }
 
-    /// `nearest_conflict_sq` must agree with `fits` on the question `fits`
+    /// Protects: `nearest_conflict_sq` must agree with `fits` on the question `fits`
     /// answers, or `needs_crowding` is measured against a ring the pass never
     /// applied. Asserted directly on `Buckets`, since the disagreement would be
     /// invisible in a placement count.
@@ -10034,7 +10034,7 @@ mod tests {
         assert_eq!(thousands(-1500.0), "-1 500");
     }
 
-    /// **The wire format, pinned.**
+    /// Protects: **The wire format, pinned.**
     ///
     /// These seven strings are a contract between three components written by
     /// three different passes: this crate emits them, `landmark_bridge.rs`
@@ -10079,7 +10079,7 @@ mod tests {
         }
     }
 
-    /// Same argument for the class keys, which the shell reverse-looks-up in
+    /// Protects: same argument for the class keys, which the shell reverse-looks-up in
     /// `landmark_set_class_radius` and uses to pick a row's `CON`/`REG`/`LOC`/
     /// `CUL` badge and its map-marker radius.
     #[test]
@@ -10097,7 +10097,7 @@ mod tests {
         assert_eq!(LandmarkClass::Cultural.index(), 3);
     }
 
-    /// `OUTSTANDING_WORK.md`'s *"Nothing tells the user a landmark result
+    /// Protects: `OUTSTANDING_WORK.md`'s *"Nothing tells the user a landmark result
     /// predates their icons"* row: `LandmarkStore::icon_placed_since_run`'s
     /// own bookkeeping, isolated from `generate`'s placement logic (that is
     /// what every other test in this file already exercises). A trivial 4x4
@@ -10611,7 +10611,7 @@ mod tests {
             .collect()
     }
 
-    /// Protects cave's three rules: (1) without the view it reports
+    /// Protects: cave's three rules: (1) without the view it reports
     /// `NoTerrain` with no candidates; (2) on flat dissolving ground every
     /// candidate fails the 40 m relief minimum (mutating
     /// `CAVE_MIN_RELIEF_M` to 0 places caves there and turns this red); (3)
@@ -10651,7 +10651,7 @@ mod tests {
         assert_eq!((f.candidates, f.limit), (0, LandmarkLimit::NoTerrain), "{f:?}");
     }
 
-    /// Pins GF-6's scoring weights by literal, so a changed judgement is a
+    /// Protects: pins GF-6's scoring weights by literal, so a changed judgement is a
     /// visible change: spring with the spring line scales the old three by
     /// 0.70 and gives the contact 0.30; cave is 0.45 / 0.30 / 0.25; the
     /// relief minimum is 40 m. Each sums to 1.
@@ -10670,7 +10670,7 @@ mod tests {
         }
     }
 
-    /// Rock formation reads only the rock view since GF-6: without it, or
+    /// Protects: rock formation reads only the rock view since GF-6: without it, or
     /// with one for another grid, it is `NoTerrain` with no candidates, and
     /// it never falls back to `resistance_field`.
     #[test]
@@ -10693,7 +10693,7 @@ mod tests {
         assert_eq!(l.causal[1], "rock strength 0.85 against 0.30 nearby");
     }
 
-    /// The strength floor (0.55 on `s`) is a constraint of its own: a weak
+    /// Protects: the strength floor (0.55 on `s`) is a constraint of its own: a weak
     /// outcrop standing proud of weaker ground (tuff, `s` 0.35, in
     /// unconsolidated material, 0.10: a contrast of 0.25, above the 0.20
     /// minimum) is refused, while the same geometry in granite places.
@@ -10719,7 +10719,7 @@ mod tests {
         assert!(generate(&inputs(&w, &[]), &s, 5).placed("rock_formation") > 0, "the granite outcrop must place");
     }
 
-    /// Waterfall with knickpoints (GF-6, §4.7/§4.11): the domain and the
+    /// Protects: waterfall with knickpoints (GF-6, §4.7/§4.11): the domain and the
     /// constraints do not change, only the score and the facts. Knickpoints
     /// on every channel cell except the rock-blind placements' own pull
     /// placements onto them (the fixture's 18 passing candidates sit in a few
@@ -10762,7 +10762,7 @@ mod tests {
         }
     }
 
-    /// Pins GF-6's rock weights and kept thresholds by literal: waterfall
+    /// Protects: pins GF-6's rock weights and kept thresholds by literal: waterfall
     /// with knickpoints scales the old four by 0.70 and gives the knickpoint
     /// 0.30; rock formation keeps 0.55 and 0.20, now on `s`.
     #[test]

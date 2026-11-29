@@ -1095,7 +1095,12 @@ Save format 3: Zstandard rasters, backwards compatible, and the save carries the
 Ruling BK's pass over `cartalith-godot`, `cartalith-civ`, `cartalith-io` and `cartalith-engine` (2026-10-11 onward):
 every function, type and module documented, tests open with `Protects:`, constants name their sources. Its known
 four known defects were closed 2026-11-29 (see "Annotation-pass defects and `tile_rivers`' ease" above); annotating
-the rest of the code is its own row.
+the rest of the code is its own row, with its live batch log in `cartalith-native/docs/evidence/bk-annotation-batches.md`.
+Batch 35 (2026-11-30, comments only, checked by stripping `//` lines against `HEAD` in all 242 touched files):
+`cartalith-knowledge`, `-trace`, `-assets`, `-erosion`, `-gpu`, `-hydrology`, `-io` now scan at 0 gaps and `-vault`, `-spatial`,
+`-terrain` at false positives and `hypsometry.rs` only; `cartalith-godot`, `-civ` and `-llm` are part-way. The Rust scan
+(`cartalith-native/tools/find_gaps.py`, a line heuristic) went from 1083 items / 1259 tests / 225 consts to 710 / 451 / 189;
+most of the test drop is the uniform `Protects:` form on existing docs, not new reading (the log says so).
 
 ## Milestone index (from the frozen ledger)
 

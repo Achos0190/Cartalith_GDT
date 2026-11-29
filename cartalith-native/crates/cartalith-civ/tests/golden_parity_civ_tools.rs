@@ -410,7 +410,7 @@ fn case0_land_route_matches_civ_dijkstra_path() {
     );
 }
 
-/// The negative control, and the finding that corrected the plan: an
+/// Protects: the negative control, and the finding that corrected the plan: an
 /// unreachable land target does **not** come back as a start-to-end
 /// straight line. `_civSmoothPath` splits runs at any `|dx| > gw/2` jump --
 /// unconditionally, world mode or not -- and the reconstruction's
@@ -603,7 +603,7 @@ fn case1_territory_brush_matches_civ_paint_territory_at() {
     assert_eq!(fnv_u8(&layer), "7502e8708d4cf429");
 }
 
-/// The wrap case: both the land route and the water route cross the x seam,
+/// Protects: the wrap case: both the land route and the water route cross the x seam,
 /// which is the only path through `civ_smooth_path`'s run-splitting that
 /// produces a real `brks` entry. Nothing in case 0 reaches it.
 #[test]
@@ -729,7 +729,7 @@ fn case1_join_and_commit_match_the_reference() {
     assert_eq!(sea.way.km.to_bits(), 240.0f64.to_bits());
 }
 
-/// A cross-check that the two cases are not accidentally the same fixture
+/// Protects: A cross-check that the two cases are not accidentally the same fixture
 /// twice -- a harness carrying a copy-paste error would not be caught by
 /// any single-case assertion.
 #[test]

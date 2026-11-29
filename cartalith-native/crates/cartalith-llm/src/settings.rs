@@ -111,6 +111,7 @@ impl LlmSettings {
         }
     }
 
+    /// Whether the setting for `cap` (prose, commands or edit) is on.
     fn allows(&self, cap: Capability) -> bool {
         match cap {
             Capability::Prose => self.prose,

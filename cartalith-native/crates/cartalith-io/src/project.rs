@@ -4550,7 +4550,7 @@ mod tests {
         assert_eq!(back3.history_territory.get(&7), Some(&i32s(10)));
     }
 
-    /// Protects §8.5's row delta at the grid shapes where an off-by-one in "the first of a row" would show: one column
+    /// Protects: §8.5's row delta at the grid shapes where an off-by-one in "the first of a row" would show: one column
     /// (every element starts a row), two, a width that does not divide the 64 Ki write chunk, and one chunk boundary
     /// crossed mid-row (width 301 x 300 = 90 300 cells > 65 536), each with bit patterns that wrap on subtraction.
     #[test]
@@ -4569,7 +4569,7 @@ mod tests {
         }
     }
 
-    /// Protects the gallery thumbnail's reader (`read_height_samples`): for each of the three heightmap encodings (format 1 plain,
+    /// Protects: the gallery thumbnail's reader (`read_height_samples`): for each of the three heightmap encodings (format 1 plain,
     /// format 2 shuffled, format 3 delta-shuffled, the last at a width where a row spans two write chunks) the samples are exactly
     /// the cells the full reader decodes at the documented indices, and a flat, foreign or sea-less archive is refused.
     #[test]

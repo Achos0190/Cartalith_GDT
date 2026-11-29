@@ -776,6 +776,7 @@ When one fits, propose it directly with propose_actions. When none fits, browse 
         }
     }
 
+    /// Marks the conversation over and passes `s` through, so no later reply is accepted after a terminal step.
     fn finish(&mut self, s: Step) -> Step {
         self.done = true;
         s

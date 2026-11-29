@@ -2,6 +2,7 @@
 //! excerpts, and the ranked ids. `cargo run -p cartalith-knowledge --example misses -- <seed> [category]`.
 use cartalith_knowledge::eval::*;
 use cartalith_knowledge::model::id_matches;
+/// Builds the synthetic world and Vault for the seed in `argv[1]`, runs the BM25 retriever and prints each question's gold ids, whether every expected literal reached the top-5 excerpts and the ranked ids; `argv[2]` limits it to one category. Writes only under the system temp folder.
 fn main() {
     let a: Vec<String> = std::env::args().collect();
     let seed: i64 = a[1].parse().unwrap();

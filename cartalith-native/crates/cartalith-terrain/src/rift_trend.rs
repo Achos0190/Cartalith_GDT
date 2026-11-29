@@ -149,10 +149,12 @@ fn axis(a: f64) -> f64 {
     if r >= p { 0.0 } else { r }
 }
 
+/// Tests of the boundary trend on two-plate layouts and of the documented tuning.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// A plate at the origin with velocity (vx, vy) and zero base height.
     fn plate(vx: f64, vy: f64) -> Plate {
         Plate { x: 0.0, y: 0.0, vx, vy, base: 0.0 }
     }

@@ -97,6 +97,7 @@ pub struct LibraryStore {
 /// names a file and detects accidental damage (a truncated or flipped file), which is all this store needs. Width and height are
 /// mixed in so two images of different shape with equal bytes cannot share a key.
 fn content_hash(img: &DecodedImage) -> u64 {
+    // The 64-bit golden-ratio multiplier (2^64 / phi) as a mixing constant, as in many multiply-xorshift hashes [recalled]; the 0xcbf29ce484222325 seed below is the FNV-1a offset basis. Not a security parameter: the hash only names files.
     const K: u64 = 0x9E37_79B9_7F4A_7C15;
     let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ (u64::from(img.w) << 32 | u64::from(img.h));
     let mut chunks = img.rgba.chunks_exact(8);
@@ -134,6 +135,7 @@ fn is_valid_key(k: &str) -> bool {
 /// A fast fingerprint of one picture for change detection: size, length and 64 words sampled at an even stride (see the module
 /// doc for what this can and cannot see).
 fn weak_sig(img: &DecodedImage) -> u64 {
+    // The same mixing constant as `content_hash`.
     const K: u64 = 0x9E37_79B9_7F4A_7C15;
     let mut h = (u64::from(img.w) << 32 | u64::from(img.h)) ^ (img.rgba.len() as u64).wrapping_mul(K);
     let words = img.rgba.len() / 8;
@@ -180,14 +182,17 @@ pub fn write_atomic(path: &Path, bytes: &[u8]) -> std::io::Result<()> {
 }
 
 impl LibraryStore {
+    /// `<dir>/index.json`, the library index.
     fn index_path(&self) -> PathBuf {
         self.dir.join("index.json")
     }
 
+    /// `<dir>/img`, where the pictures live.
     fn img_dir(&self) -> PathBuf {
         self.dir.join("img")
     }
 
+    /// The file of the picture with content key `key`: `img/<key>.png`.
     fn img_path(&self, key: &str) -> PathBuf {
         self.img_dir().join(format!("{key}.png"))
     }
@@ -280,6 +285,7 @@ impl LibraryStore {
         let _ = fs::rename(path, PathBuf::from(to));
     }
 
+    /// Loads the library from `index.json`'s bytes into `session`, recording what it skipped in `report`. An unreadable index is moved aside as `index.json.corrupt-<time>`, the library starts empty and picture deletion is turned off for the run (`gc_enabled`), so a bad index can never cause pictures to be deleted.
     fn load_index(&mut self, session: &mut AssetLibrarySession, bytes: &[u8], report: &mut LoadReport) {
         let corrupt = |store: &mut LibraryStore, report: &mut LoadReport, why: String| {
             let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map_or(0, |d| d.as_secs());

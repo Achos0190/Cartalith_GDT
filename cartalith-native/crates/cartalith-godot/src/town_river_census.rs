@@ -659,7 +659,7 @@ const KINDS: [&str; 12] = [
 /// 384), rounded up.
 const CROSSING_SLACK_M: f64 = 120.0;
 
-/// The placement audit: every settlement of each seed laid out as the app lays
+/// Protects: the placement audit: every settlement of each seed laid out as the app lays
 /// it out, checked against the map's own rivers, sea and lakes and counted by
 /// [`KINDS`]; then whether every network town still has a way, and with
 /// `TOWN_RIVER_COMPARE` how far the towns moved against the same world with
@@ -1484,7 +1484,7 @@ fn spread(v: &mut [f64]) -> String {
     format!("n {} min {:.0} p10 {:.0} median {:.0} p90 {:.0} max {:.0}", v.len(), v[0], q(0.1), q(0.5), q(0.9), v[v.len() - 1])
 }
 
-/// **The riverbank audit** (2026-11-15, after `town_placement_audit` found
+/// Protects: **The riverbank audit** (2026-11-15, after `town_placement_audit` found
 /// every judged river-kind layout's nearest building further than a street
 /// from its river; owner, 2026-11-14: *"If it misses it just looks
 /// silly"*). For every settlement of each seed laid out `river` or
@@ -1698,7 +1698,7 @@ fn riverbank_gap_audit() {
     );
 }
 
-/// **The housing audit** (2026-11-15, the fh_r2 building-count drop: the
+/// Protects: **The housing audit** (2026-11-15, the fh_r2 building-count drop: the
 /// three largest towns' buildings on the 20 FH-R2 worlds fell 27 % across the
 /// lake runoff share and Ruling EX, `OUTSTANDING_WORK.md`'s "Town placement"
 /// row). For every settlement of each seed, laid out as the app lays it out
@@ -1801,7 +1801,7 @@ fn town_housing_audit() {
 /// do not count.
 const OVERLAP_M: f64 = 10.0;
 
-/// **The both-banks audit** (2026-11-15, Rulings FB and EZ item 1: *"Big river
+/// Protects: **The both-banks audit** (2026-11-15, Rulings FB and EZ item 1: *"Big river
 /// towns can grow around both banks when the terrain allows it"*; *"Riverside
 /// houses are fine, as well as having a street in between the river and
 /// house"*). Every settlement of each seed laid out as the app lays it out
@@ -2360,7 +2360,7 @@ fn both_banks_audit() {
 /// arithmetic), so the census and the layout cannot disagree about it.
 const HARBOUR_STREET_GAP_M: f64 = cartalith_civ::urban_adapter::HARBOUR_REACH_M;
 
-/// **The harbour-front audit** (owner Ruling FK, 2026-11-16: *"harbour towns
+/// Protects: **The harbour-front audit** (owner Ruling FK, 2026-11-16: *"harbour towns
 /// lay out to their water"* and *"port reach shrinks to about 4 km"*). Every
 /// settlement of each seed laid out as the app lays it out (`params::defaults`:
 /// the wall hug, the riverbank geometry, street villages and the square scale
@@ -2615,7 +2615,7 @@ fn harbour_front_audit() {
     println!("  market moved, m: {}", spread(&mut moved));
 }
 
-/// **Ruling FS** (owner, 2026-11-17): the class audit behind the river
+/// Protects: **Ruling FS** (owner, 2026-11-17): the class audit behind the river
 /// stretch's blocking defect (the app world's 246371 #11 at 384 x 288 losing
 /// its open water and harbour quays once stretched). For every town the plan
 /// stretches (`UrbanContext::site_box` set), it compares the layout the app
@@ -2770,7 +2770,7 @@ fn layout_geometry_hash(l: &cartalith_civ::urban_adapter::UrbanLayout) -> u64 {
     h
 }
 
-/// PS-1's census (`PARALLEL_STREETS_SCOPE.md` section 6): every town of
+/// Protects: PS-1's census (`PARALLEL_STREETS_SCOPE.md` section 6): every town of
 /// 1 500 and up in the census world laid out with `urban_parallel_streets`
 /// off and on. Prints, per town, its type, approach roads, core, ground
 /// (market's bank, far-bank strip before and after the cap), settled area in
@@ -2994,7 +2994,7 @@ fn parallel_streets_audit() {
     }
 }
 
-/// **The town-river smoothing audit** (RR-T1, Ruling FE item 4; `RIVER_REALISM_SCOPE.md`'s RR-T1 bars).
+/// Protects: **The town-river smoothing audit** (RR-T1, Ruling FE item 4; `RIVER_REALISM_SCOPE.md`'s RR-T1 bars).
 /// For every river town of each seed, laid out as the app lays it (`params::defaults`) twice, with
 /// `urban_river_smooth` off then on, it measures the layout's river against the curve the map draws for
 /// the same traced river (`river_render_polyline`, no pinned junctions), inside the town box:
@@ -3309,7 +3309,7 @@ mod cs0 {
     pub const REACH_M: f64 = 23.0;
 }
 
-/// **CS-0, the terrain side** (`COASTAL_SETBACK_RESEARCH.md` section 4, owner Ruling HQ 2026-11-23: *"Check the
+/// Protects: **CS-0, the terrain side** (`COASTAL_SETBACK_RESEARCH.md` section 4, owner Ruling HQ 2026-11-23: *"Check the
 /// current placing first ... and see if the current results align with the text"*). Measures today's engine against
 /// the research's hazard reasons; changes nothing.
 ///

@@ -66,7 +66,7 @@ fn assert_btw_close(actual: &[f64], expected: &[f64], label: &str) {
 
 // ---------- hand-checkable: 3-node path ----------
 
-/// Points at x=0,10,20 (y=0), cellKm=1, k=1, maxKm=15 (excludes the 0-2
+/// Protects: points at x=0,10,20 (y=0), cellKm=1, k=1, maxKm=15 (excludes the 0-2
 /// pair, raw distance 20). Node 1 ends up adjacent to both 0 and 2 (each of
 /// 0 and 2 picks node 1 as their single nearest neighbour; node 1 itself
 /// picks node 0, tied at distance 10 with node 2 but 0 comes first in
@@ -98,7 +98,7 @@ fn path_graph_3_matches_the_reference_and_a_hand_derivation() {
 
 // ---------- hand-checkable: 5-node chain ----------
 
-/// Points at x=0,5,10,15,20 (y=0), cellKm=1, k=2, generous maxKm=100 (every
+/// Protects: points at x=0,5,10,15,20 (y=0), cellKm=1, k=2, generous maxKm=100 (every
 /// pair is within range). Each node's two nearest neighbours are its
 /// immediate left/right along the line, so the graph is the path
 /// 0-1-2-3-4 with no shortcuts. Node 2 (the centre) is the sole
@@ -135,7 +135,7 @@ fn chain_5_matches_the_reference() {
 
 // ---------- world-wrap: a pair only adjacent through the seam ----------
 
-/// GW=100. Points A=(2,0), B=(98,0), C=(50,0), D=(50,30); maxKm=20, k=1.
+/// Protects: GW=100. Points A=(2,0), B=(98,0), C=(50,0), D=(50,30); maxKm=20, k=1.
 /// Without wrap every pairwise distance exceeds 20 (A-B=96, the rest at
 /// least 30) -- an empty graph. With wrap, A-B's wrap distance is
 /// `min(96, 100-96)=4`, well under 20, so A and B become each other's sole
@@ -176,7 +176,7 @@ fn wrap_pair_is_adjacent_only_with_world_wrap_on() {
 
 // ---------- world-wrap: a ring that only closes with wrap on ----------
 
-/// GW=100. Points evenly spaced around the wrapped X axis: 0, 25, 50, 75
+/// Protects: GW=100. Points evenly spaced around the wrapped X axis: 0, 25, 50, 75
 /// (y=0), k=2, maxKm=30. Each node's two nearest neighbours are its
 /// immediate ring neighbours (distance 25); the far side (distance 50)
 /// never qualifies. With wrap on, the seam edge (75 -> 0, wrap distance 25)
@@ -221,7 +221,7 @@ fn wrap_ring_4_closes_into_a_cycle_only_with_world_wrap_on() {
 
 // ---------- real-scale: 8 settlements on the engine's default extent ----------
 
-/// `gw=512`, `mapWidthKm=800` -> `cellKm=1.5625` (the engine's own default
+/// Protects: `gw=512`, `mapWidthKm=800` -> `cellKm=1.5625` (the engine's own default
 /// extent, `MVP_SCOPE.md`'s reference configuration). Eight positions
 /// loosely forming two coastal-scale clusters plus a bridging settlement
 /// (node 7) and an outlier (node 6), on a 512x328 grid. `maxLinkKm =

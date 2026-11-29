@@ -388,7 +388,7 @@ mod tests {
 
     /// Protects: names are matched exactly (no case folding, no trimming, no guessing), the words for a name, and the free
     /// label's trimming and cap.
-    /// Protects (Ruling FP): the custom id shape. Literals only: a well-formed id passes and every malformed one is refused,
+    /// Protects: (Ruling FP): the custom id shape. Literals only: a well-formed id passes and every malformed one is refused,
     /// and no built-in or legacy kind name is mistaken for one (the collision rule).
     #[test]
     fn custom_ids_have_one_shape_and_never_equal_a_builtin() {

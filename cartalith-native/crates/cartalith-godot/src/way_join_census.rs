@@ -407,7 +407,7 @@ fn measure_planner_way_join_and_river_offers() {
     }
 }
 
-/// Diagnostic for the verifier's V-shaped detour on seed 483920: scans the joined
+/// Protects: diagnostic for the verifier's V-shaped detour on seed 483920: scans the joined
 /// routes between the most populous towns of the census worlds for a ride on one
 /// way, a short step off it onto a different way, and a ride on the first way
 /// again (`A -> B -> A`), printing each with the cost ratio the join reported.

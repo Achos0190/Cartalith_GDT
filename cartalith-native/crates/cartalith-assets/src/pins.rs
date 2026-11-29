@@ -35,6 +35,7 @@ pub fn clean_pin_name(raw: &str) -> Option<String> {
     (!t.is_empty()).then_some(t)
 }
 
+/// Tests of the pin colour and name rules on literals.
 #[cfg(test)]
 mod tests {
     use super::*;

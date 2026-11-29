@@ -175,7 +175,7 @@ fn mortality_migration_rates_match_the_reference_across_characters_and_clamps() 
 
 // ---------- _civSettlementStress: character weighting, with a real L term ----------
 
-/// Four settlements, same graph (so `normBNow` is identical for everyone
+/// Protects: four settlements, same graph (so `normBNow` is identical for everyone
 /// under every character), differing only in pop (`D`'s population-rank
 /// half) and fortification (`V`), plus a caller-supplied `baselineNormB`
 /// that gives ONLY the first settlement (`HUB`, tid=1) a real trade-
@@ -257,7 +257,7 @@ fn settlement_stress_character_weighting_matches_the_reference() {
 
 // ---------- _civGravityMigrate ----------
 
-/// Two destinations at EQUAL distance (400km) and equal headroom (500) from
+/// Protects: two destinations at EQUAL distance (400km) and equal headroom (500) from
 /// one origin -- the only difference is A's explicit `fortified` trait.
 /// A single saturation pass (neither destination's headroom binds) is
 /// enough to isolate `_CIV_FORTIFIED_BONUS`'s effect cleanly: A receives
@@ -287,7 +287,7 @@ fn gravity_migrate_fortified_bonus_changes_destination_weighting() {
     );
 }
 
-/// A close destination (headroom 50) and a far destination (headroom
+/// Protects: A close destination (headroom 50) and a far destination (headroom
 /// 2000): a single proportional pass would over-allocate to the close one
 /// (its raw distance-weighted share exceeds 50), so the algorithm MUST
 /// cap it and re-offer the clipped remainder to the far one on a later
@@ -321,7 +321,7 @@ fn gravity_migrate_saturates_the_near_destination_and_reoffers_the_remainder() {
     assert_close(r.unplaced, 0.0, "combined headroom covers every migrant");
 }
 
-/// Same near/far shape, but now BOTH destinations' combined headroom (150)
+/// Protects: same near/far shape, but now BOTH destinations' combined headroom (150)
 /// is less than the migrant pool (1000) -- proves the system-wide
 /// unplaced/diaspora-loss statistic actually accumulates what remaining
 /// headroom cannot absorb, not just "some number came out of the loop".
@@ -349,7 +349,7 @@ fn gravity_migrate_reports_unplaced_diaspora_loss_when_headroom_is_exhausted() {
 
 // ---------- _civCollapseStep: abandonment floor ----------
 
-/// A single isolated settlement (no other settlement to migrate to, so
+/// Protects: A single isolated settlement (no other settlement to migrate to, so
 /// every migrant becomes unplaced diaspora loss and `stayers` alone
 /// determines the new population) at three starting populations chosen so
 /// the post-mortality/migration population lands at exactly one cell
@@ -437,7 +437,7 @@ fn collapse_step_abandonment_floor_boundary_matches_the_reference() {
 
 // ---------- _civCollapseStep: all four characters change the fail order ----------
 
-/// The same HUB/DENSE/UNDEFENDED/FORTRESS base fixture as the raw-stress
+/// Protects: the same HUB/DENSE/UNDEFENDED/FORTRESS base fixture as the raw-stress
 /// test above, run end-to-end through `civ_collapse_step` at `severity=0.5`,
 /// `stepYears=10`, WITHOUT a baseline (`t=0` -- `L=0` for everyone, so this
 /// isolates `D`/`V`'s contribution specifically, the realistic case for a
@@ -543,7 +543,7 @@ fn collapse_step_character_changes_which_settlements_fail() {
 
 // ---------- _civRecoveryGrowthStep: ruins clearing on exchange-tier promotion ----------
 
-/// A `ruins`+`fortified` Town (simulating a former City that collapsed
+/// Protects: A `ruins`+`fortified` Town (simulating a former City that collapsed
 /// down to Town, still fortified in its own ruins) with a high enough local
 /// agrarian density (300/km², vs 10 elsewhere in this file) that its OWN
 /// Town-kind catchment ceiling (`24*300=7200`) clears the City floor
@@ -582,7 +582,7 @@ fn recovery_growth_step_promotes_into_exchange_tier_and_clears_ruins() {
     assert!(p.fortified, "fortified is never cleared, even on promotion");
 }
 
-/// Same shape, lower density (100/km², so Village's own catchment ceiling
+/// Protects: same shape, lower density (100/km², so Village's own catchment ceiling
 /// -- `13.75*100=1375` -- clears the Town floor (800) but NOT the City
 /// floor): promotes Village -> Town over 100 years, but Town is NOT an
 /// exchange tier, so `ruins` must stay set.

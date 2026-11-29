@@ -2384,7 +2384,7 @@ mod tests {
         assert!(citizen_share("chiefdom") > citizen_share("empire"));
     }
 
-    /// Protects `GOVERNMENTS_SCOPE.md` §4.1's floor, as literals (`MISTAKES.md`:
+    /// Protects: `GOVERNMENTS_SCOPE.md` §4.1's floor, as literals (`MISTAKES.md`:
     /// never assert a constant against itself): the lowest citizen share over
     /// the **whole** table, appended rows included, is exactly `0.30`, and
     /// [`CITIZEN_MODERNISATION`] is exactly `0.68`. An appended row set below
@@ -2398,7 +2398,7 @@ mod tests {
         assert_eq!(CITIZEN_MODERNISATION, 0.68, "GOVERNMENTS_SCOPE.md §4.1: derived from the 0.30 floor");
     }
 
-    /// Protects G1's appended manpower rows (`GOVERNMENTS_SCOPE.md` §3.1-§3.2,
+    /// Protects: G1's appended manpower rows (`GOVERNMENTS_SCOPE.md` §3.1-§3.2,
     /// Ruling CZ Q2) as literals, one assertion per value, so each row's
     /// mutation is caught by name; and that every appended key is a roster
     /// key past the reference's nine.
@@ -2422,7 +2422,7 @@ mod tests {
         }
     }
 
-    /// Protects G1-5's bars 2-4 (`GOVERNMENTS_SCOPE.md` §8; Ruling CZ Q5).
+    /// Protects: G1-5's bars 2-4 (`GOVERNMENTS_SCOPE.md` §8; Ruling CZ Q5).
     /// The bonus is re-derived by §3.3's rule, independently of the constant:
     /// at a median khanate (reach 0.5, logistics exactly 0.5, ecological 1,
     /// `traditionalAgrarian`) the levy reach that puts the mobilization at the

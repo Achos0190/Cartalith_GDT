@@ -280,6 +280,7 @@ mod tests {
     use super::*;
     use crate::library::ItemTransform;
 
+    /// A library item whose content hash is `hash`; the picture itself is never read.
     fn item(hash: &str) -> LibraryItem {
         LibraryItem::new("x", hash)
     }

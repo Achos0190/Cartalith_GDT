@@ -712,7 +712,7 @@ mod tests {
         assert!(timeline.is_empty(), "a rejected run must not write anything");
     }
 
-    /// Protects F11 (2026-11-21: start 4200 / end 4700 overflowed to 8064): with `end_year` set the
+    /// Protects: F11 (2026-11-21: start 4200 / end 4700 overflowed to 8064): with `end_year` set the
     /// run ends exactly on it. 4200 -> 4700 in 10-year steps writes 50 steps and its last year is
     /// 4700 (literal); 4200 -> 4700 in 30-year steps writes 17 steps, the last one short, and its last
     /// year is still 4700, not 4710; without `end_year` the reference rule is unchanged (duration 500
@@ -773,7 +773,7 @@ mod tests {
         }
     }
 
-    /// Protects owner finding F27 / Ruling GL's timeline half: in recovery mode the `found` hook is
+    /// Protects: owner finding F27 / Ruling GL's timeline half: in recovery mode the `found` hook is
     /// called once per step with that step's year and what founds there appears in that step's
     /// snapshot AND every later one (never an earlier one); collapse mode never calls it; `None` is
     /// the plain run.

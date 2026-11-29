@@ -2315,7 +2315,7 @@ mod tests {
         (snap, in_place, water_bodies)
     }
 
-    /// Protects Ruling HU's queue item 2a (a): the drawn water and the setback's fields the markers' job builds on its
+    /// Protects: Ruling HU's queue item 2a (a): the drawn water and the setback's fields the markers' job builds on its
     /// own thread (`MarketSnap::warm`, from [`Cold`]) are what the in-place paths build
     /// (`town_water::build_town_water` and `SetbackFields::build` called with the live object's inputs on the calling
     /// thread), field for field, and the snapshot carries them (`town_water`, `map_water` with `civ.bank_sites`,
@@ -2356,7 +2356,7 @@ mod tests {
         assert!(snap.setback.is_some() && snap.cold.is_none(), "the snapshot holds the fields and nothing is left cold");
     }
 
-    /// Protects queue item 2a (a) for the bank points: the live map's job builds the drawn water its snapshot was taken
+    /// Protects: queue item 2a (a) for the bank points: the live map's job builds the drawn water its snapshot was taken
     /// without ([`BankSnap::cold_water`], [`bank_points_job`]) on its own thread, the table it answers is the in-place
     /// one (a snapshot with the water already built), and the water it hands back is the in-place water. A 20 x 20 land
     /// with one row of deep pit on the south bank's sampling line: the cell under the south point is land, and the map's
@@ -2438,7 +2438,7 @@ mod tests {
         bank_point(&BankQuery { geom, index: &index, a: &a, ppc, gap, dry, wide: widest_half(geom, &a), ground: None, reach_widths: None, same_bank: false }, c, None, Some(MARKET_FIRST_BANK))
     }
 
-    /// Protects the rule itself: a centre inside the stroke moves straight out
+    /// Protects: the rule itself: a centre inside the stroke moves straight out
     /// to the bank it is already on, to the stroke's edge plus the gap, and a
     /// centre already clear stays (`None`). The gap is 0.07 so the point is on
     /// no step of the ring search (steps of a quarter of the clearance): only
@@ -2457,7 +2457,7 @@ mod tests {
         assert!(bank(&g, 16.0, 0.07, &|_, _| true, (8.5, 10.74)).is_some(), "0.24 off the line is clear of the water (0.2) and inside the gap: it moves");
     }
 
-    /// Protects the one-pixel floor: at 1 px per cell the same 0.4-cell stroke
+    /// Protects: the one-pixel floor: at 1 px per cell the same 0.4-cell stroke
     /// is drawn one pixel wide (`river_stroke::MIN_STROKE_PX`), half a cell
     /// each side, so the marker stands 0.5 cells off the line, not 0.2.
     /// And the search for a covering stroke reaches as far as that floor: at
@@ -2475,7 +2475,7 @@ mod tests {
         assert!((far.1 - 14.5).abs() < 1e-6, "{far:?}");
     }
 
-    /// Protects the tie-break: a centre on the centreline has no bank of its
+    /// Protects: the tie-break: a centre on the centreline has no bank of its
     /// own and takes the north bank of an east-west river and the west bank of
     /// a north-south one ([`MARKET_FIRST_BANK`]). MUTATION: `MARKET_FIRST_BANK`
     /// to `(1.0, 0.13)` sends both the other way.
@@ -2488,7 +2488,7 @@ mod tests {
         assert!((q.0 - 10.25).abs() < 1e-6, "west: {q:?}");
     }
 
-    /// Protects "dry": where the settlement's own bank is open water (a lake
+    /// Protects: "dry": where the settlement's own bank is open water (a lake
     /// south of the river) the point is on the other bank, and where no ground
     /// is dry it stays. MUTATION: dropping `(q.dry)(p.0, p.1)` from `clear`
     /// leaves the first one in the lake at 10.75.
@@ -2501,7 +2501,7 @@ mod tests {
         assert_eq!(bank(&g, 16.0, 0.05, &|_, _| false, (8.5, 10.6)), None, "no dry ground: it stays");
     }
 
-    /// Protects the narrow strip: where the only dry ground is nearer the
+    /// Protects: the narrow strip: where the only dry ground is nearer the
     /// stroke than the gap (a 0.2-cell strip south of the river, open water
     /// everywhere else), the point is on that strip, out of the water, and not
     /// left in the river for want of the margin. MUTATION: `bank_point`
@@ -2515,7 +2515,7 @@ mod tests {
         assert!(p.1 > 10.7 && p.1 < 10.9, "{p:?}");
     }
 
-    /// Protects the confluence case the first census missed: a centre in a
+    /// Protects: the confluence case the first census missed: a centre in a
     /// thin tributary one edge-width from a wide trunk must clear BOTH, so
     /// the point that only clears the tributary (inside the trunk) is refused.
     /// MUTATION: `clear` testing only the covering stroke it started from (not
@@ -2537,7 +2537,7 @@ mod tests {
         assert!((p.0 - c.0).hypot(p.1 - c.1) <= (0.6 + 0.05) * SEARCH_REACH + 1e-9, "within the search reach");
     }
 
-    /// Protects the zoom law's part: a river the map does not draw at this
+    /// Protects: the zoom law's part: a river the map does not draw at this
     /// density (a headwater, rank 1, at the opening view) covers nothing, and
     /// the same river covers its centreline once the zoom shows it. A river
     /// fading in under half opacity is not yet drawn either (the pick rule's
@@ -2572,7 +2572,7 @@ mod tests {
         assert!(!cover(faint), "rank {faint} is at alpha {} at the opening view: not drawn yet", alpha(faint));
         assert!(cover(solid), "rank {solid} is at alpha {}: drawn", alpha(solid));
     }
-    /// Protects the live map's bank-points job (zoom regression, 2026-11-29): [`bank_points_in`] answers from its
+    /// Protects: the live map's bank-points job (zoom regression, 2026-11-29): [`bank_points_in`] answers from its
     /// snapshot's own zoom law whatever thread it runs on, so the job's table is the one the main thread would
     /// build. The river here is rank 1, which the snapshot's law `(1, 1)` draws at 1 px per cell and the
     /// process-wide default law (fit 0.46, start 0.044) hides; on the calling thread a different held law must not
@@ -2618,7 +2618,7 @@ mod tests {
         BankQuery { geom, index, a, ppc, gap, dry: &|_, _| true, wide: widest_half(geom, a), ground, reach_widths: None, same_bank }
     }
 
-    /// Protects Ruling HM's town edge ([`BankQuery::ground`]): on the ground a
+    /// Protects: Ruling HM's town edge ([`BankQuery::ground`]): on the ground a
     /// 0.4-cell river's edge is 0.2 cells from its centreline whatever the
     /// density (as drawn at one pixel per cell it is the pixel floor's 0.5),
     /// the gap is added to it, and a minimum wider than the stroke replaces
@@ -2641,7 +2641,7 @@ mod tests {
         assert!((p.1 - (10.5 - 0.23)).abs() < 1e-6, "the look's river width is not read on the ground: {p:?}");
     }
 
-    /// Protects Ruling HM's marker rule: the marker stands on its market's
+    /// Protects: Ruling HM's marker rule: the marker stands on its market's
     /// bank. A centre just south of the line goes south on its own, north
     /// when its market is north; a centre clear of the stroke stays, unless
     /// its market is across the river, when it goes to the market's edge;
@@ -2662,7 +2662,7 @@ mod tests {
         assert!((over.1 - 10.23).abs() < 1e-6, "across to the market's edge: {over:?}");
     }
 
-    /// Protects [`StrokeIndex::crosses`] and the same-bank rule built on it:
+    /// Protects: [`StrokeIndex::crosses`] and the same-bank rule built on it:
     /// a line over the centreline crosses, one along a bank does not, and a
     /// river that is not drawn has no banks. Where the market's bank has no
     /// dry ground at all the marker still leaves the water, on the other
@@ -2695,7 +2695,7 @@ mod tests {
         assert!(p.1 > 10.5, "the control: without the rule the nearer south bank is taken: {p:?}");
     }
 
-    /// Protects Ruling HN's marker rule (`bank_point`'s market fallbacks) on two rivers running west to east, 1.2
+    /// Protects: Ruling HN's marker rule (`bank_point`'s market fallbacks) on two rivers running west to east, 1.2
     /// cells apart, with the market on the tongue between them and the settlement's centre south of both:
     /// (1) at a zoom that draws them narrow the centre is clear of every stroke, the one candidate across the
     /// nearest river is refused only where the tongue is not dry there, and the marker still comes to the tongue
@@ -2733,7 +2733,7 @@ mod tests {
         assert!(!on_tongue(p) && wet_tongue(p.0, p.1), "a dry point off the tongue: {p:?}");
     }
 
-    /// Protects [`road_points`] and [`roads_bank`]: a settlement on the line whose one road runs
+    /// Protects: [`road_points`] and [`roads_bank`]: a settlement on the line whose one road runs
     /// off to the south is given the south bank, one whose road runs north
     /// the north bank, and one with a road each way neither; and a road's points walk outward from the
     /// settlement in the traced frame, 55 m apart.
@@ -2758,7 +2758,7 @@ mod tests {
         assert!((r[1].1 - r[0].1 - 0.055).abs() < 1e-6 && r[r.len() - 1].1 > r[0].1 + 1.6, "southward, 55 m a step, to the reach: {:?}", &r[..2]);
     }
 
-    /// Protects [`StrokeIndex::reach_widths`] and its use on the ground: a
+    /// Protects: [`StrokeIndex::reach_widths`] and its use on the ground: a
     /// run 0.2 cells wide that widens to 0.8 at its fourth point reads 0.8
     /// from 4.5 cells of run either side of it (its points are 4 apart), and a town two points upstream is
     /// kept clear of the wide width (0.4 from the line), not the local 0.1.
@@ -2779,7 +2779,7 @@ mod tests {
         assert!(p.1 > 10.1 + 0.05, "without it, the interpolated local width: {p:?}");
     }
 
-    /// Protects [`origin_point`]'s two metre constants as literals, on a
+    /// Protects: [`origin_point`]'s two metre constants as literals, on a
     /// 100 m grid: a town on the line of a 0.4-cell (40 m) river stands
     /// [`ORIGIN_MIN_CLEAR_M`] + [`ORIGIN_BANK_GAP_M`] = 90 m off it (the
     /// minimum, since half the width is 20 m), and on a 4-cell (400 m) river
@@ -2810,7 +2810,7 @@ mod tests {
         assert!((p.1 - (10.5 - 2.3)).abs() < 1e-6, "the widest width within its reach: {p:?}");
     }
 
-    /// Protects Ruling HN's origin rule on a 100 m grid: a town on the line of a 4-cell (400 m) river whose one
+    /// Protects: Ruling HN's origin rule on a 100 m grid: a town on the line of a 4-cell (400 m) river whose one
     /// road comes in from the south-east stands where that road reaches the bank (the first road point 230 m or
     /// more off the line, south), not straight out from the centre on the north bank the centre's tie-break names;
     /// a road whose landing is past the search's reach (2 x 230 m from the centre) is not followed; and with the
@@ -2840,7 +2840,7 @@ mod tests {
     }
 
 
-    /// Protects the owner's 2026-11-23 report fix (`attach_ends`): a road's end that a town reads is carried by the
+    /// Protects: the owner's 2026-11-23 report fix (`attach_ends`): a road's end that a town reads is carried by the
     /// whole shift onto the town's copy, the shift falls to nothing a second reach out, an end handed no shift and
     /// the point count stay as they were.
     #[test]
@@ -2867,7 +2867,7 @@ mod tests {
         assert_eq!(out[3], (3.0, 0.5), "half the first town's shift and none of the second's");
     }
 
-    /// Protects `finish_end`'s first rule: a road the move carried over a river (here the river is the line x = 5,
+    /// Protects: `finish_end`'s first rule: a road the move carried over a river (here the river is the line x = 5,
     /// drawn half a cell either side, and the move pushed the road's end from x 5.2, in the stroke, to x 2.2) is not
     /// moved and ends at its own landing, the stroke's edge (x 5.5), never at the market across the water; the length
     /// is kept.
@@ -2885,7 +2885,7 @@ mod tests {
         assert_eq!(out[1], orig[1], "the end is not moved");
     }
 
-    /// Protects `finish_end`'s second rule: with no river in the way the road ends at the market, from the road's point
+    /// Protects: `finish_end`'s second rule: with no river in the way the road ends at the market, from the road's point
     /// nearest it (the stub past that point is dropped), and the points past the zone are the moved ones.
     #[test]
     fn a_road_ends_at_its_towns_market_from_its_nearest_point() {
@@ -2899,7 +2899,7 @@ mod tests {
         assert_eq!(out[8], (8.0, 0.0));
     }
 
-    /// Protects `finish_end`'s "made" test: a road whose own line already crosses the river (the map routed it over
+    /// Protects: `finish_end`'s "made" test: a road whose own line already crosses the river (the map routed it over
     /// the water to the town) is the map's own crossing, not one the move made, so it still ends at the market.
     #[test]
     fn a_road_that_already_crossed_its_river_still_meets_the_market() {

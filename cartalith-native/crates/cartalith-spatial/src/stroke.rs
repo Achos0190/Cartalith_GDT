@@ -790,11 +790,13 @@ impl StrokeEngine {
 // Tests
 // ----------------------------------------------------------------------------
 
+/// Tests of the stroke engine on hand-made sample streams: dab spacing, dynamics, scatter, symmetry, smoothing, sensors and configuration checks.
 #[cfg(test)]
 mod tests {
     use super::*;
 
     /// A bare sample: no pressure, no tilt, time = index in ms.
+    /// A bare sample at (x, y), no pressure and no tilt, with time `i` ms.
     fn at(x: f64, y: f64, i: u64) -> Sample {
         Sample { x, y, pressure: None, tilt: None, t_ms: i }
     }

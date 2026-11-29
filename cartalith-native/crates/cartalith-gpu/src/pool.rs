@@ -500,7 +500,7 @@ mod tests {
     const H: u32 = 37; // co-prime-ish with W for the same reason: an x/y transpose bug would still be caught
     const N: usize = (W * H) as usize; // total cells at the fixture grid above
 
-    /// [`check_equivalence`] over `dispatch_gpu_warp` -- the simplest kernel
+    /// Protects: [`check_equivalence`] over `dispatch_gpu_warp` -- the simplest kernel
     /// here (no upstream fields, just `(x, y, seed)`).
     #[test]
     fn pooled_warp_matches_unpooled() {
@@ -515,7 +515,7 @@ mod tests {
         });
     }
 
-    /// [`check_equivalence`] over `dispatch_gpu_heterogeneity`.
+    /// Protects: [`check_equivalence`] over `dispatch_gpu_heterogeneity`.
     #[test]
     fn pooled_heterogeneity_matches_unpooled() {
         // Protects: pooled heterogeneity output is bit-identical to unpooled
@@ -528,7 +528,7 @@ mod tests {
         });
     }
 
-    /// [`check_equivalence`] over `dispatch_gpu_gauss_blur`, whose ping-pong
+    /// Protects: [`check_equivalence`] over `dispatch_gpu_gauss_blur`, whose ping-pong
     /// pass is one of the buffers the module doc names as written-before-read
     /// rather than cleared.
     #[test]
@@ -542,7 +542,7 @@ mod tests {
         });
     }
 
-    /// [`check_equivalence`] over `dispatch_gpu_thermal`'s three-pass
+    /// Protects: [`check_equivalence`] over `dispatch_gpu_thermal`'s three-pass
     /// ping-pong, chosen with an odd pass count so the result ends up in the
     /// buffer that started the run empty (once-written, never pre-cleared).
     #[test]
@@ -557,7 +557,7 @@ mod tests {
         });
     }
 
-    /// [`check_equivalence`] over `dispatch_gpu_assign_plates` (the JFA plate
+    /// Protects: [`check_equivalence`] over `dispatch_gpu_assign_plates` (the JFA plate
     /// assignment), whose pass-0 ping-pong buffers are among the
     /// written-before-read cases in the module doc.
     #[test]
@@ -573,7 +573,7 @@ mod tests {
         });
     }
 
-    /// [`check_equivalence`] over `dispatch_gpu_flow`, whose `delta` buffer is
+    /// Protects: [`check_equivalence`] over `dispatch_gpu_flow`, whose `delta` buffer is
     /// the module doc's own example of a buffer that must be cleared rather
     /// than relied on to already be zero.
     #[test]
@@ -590,7 +590,7 @@ mod tests {
         });
     }
 
-    /// [`check_equivalence`] over `stress_gather_grid_gpu_with`.
+    /// Protects: [`check_equivalence`] over `stress_gather_grid_gpu_with`.
     #[test]
     fn pooled_stress_gather_matches_unpooled() {
         // Protects: pooled plate-stress gathering is bit-identical to
@@ -613,7 +613,7 @@ mod tests {
         });
     }
 
-    /// [`check_equivalence`] over `dispatch_gpu_weather`, run over its own
+    /// Protects: [`check_equivalence`] over `dispatch_gpu_weather`, run over its own
     /// smaller weather grid (weather declares no grid of its own, per policy
     /// 1, so this stands in for the world-grid declaration a real generation
     /// always makes first).
@@ -668,7 +668,7 @@ mod tests {
         assert!(rain.iter().all(|&r| r.to_bits() == 0), "rain read back uninitialised");
     }
 
-    /// [`check_equivalence`] over the three noise-pilot-era kernels
+    /// Protects: [`check_equivalence`] over the three noise-pilot-era kernels
     /// (`dispatch_gpu`, `dispatch_gpu_resistance`, `dispatch_gpu_height`),
     /// each on its own standalone device and so its own pool.
     #[test]
@@ -708,7 +708,7 @@ mod tests {
         });
     }
 
-    /// [`check_equivalence`] over the four Phase 2 affordance kernels
+    /// Protects: [`check_equivalence`] over the four Phase 2 affordance kernels
     /// (`src/affordance.rs`): biome, carrying capacity, resources and
     /// suitability.
     #[test]

@@ -73,6 +73,7 @@ fn a_tree_archive_has_no_legacy_block() {
 /// report names what did not import.
 #[test]
 fn the_records_export_imports_every_settlement_label_and_icon() {
+    // The fixture archive: a flat-layout records export of the reference's seed 24601 (`tests/fixtures/legacy_records_seed24601.zip`).
     const NAME: &str = "legacy_records_seed24601.zip";
     let raw = raw_state(NAME);
     let data = open(NAME);

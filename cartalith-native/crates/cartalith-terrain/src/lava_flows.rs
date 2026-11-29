@@ -285,6 +285,7 @@ const KEEP_EVERY: usize = 2;
 /// 0.5 and 5 degrees. Judgement: on Hawaiian shields flows run straight down
 /// 5-10 degree flanks and wander across the near-flat coastal plain.
 const FOLLOW_LO: f64 = 0.0087;
+// Upper end of the follow ramp (tan 5 degrees = 0.0875); see `FOLLOW_LO` above.
 const FOLLOW_HI: f64 = 0.0875;
 /// The slope at and above which a flow keeps its base width, and the floor
 /// the widening is computed from (about 3 and 0.25 degrees): below 3 degrees
@@ -293,7 +294,9 @@ const FOLLOW_HI: f64 = 0.0875;
 /// Judgement standing in for the spreading of a gravity current on a low
 /// slope (the Holuhraun field's lobes on the Dyngjusandur plain).
 const WIDEN_REF: f64 = 0.0524;
+// The slope the widening is computed from (tan 0.25 degrees); see `WIDEN_REF`.
 const WIDEN_FLOOR: f64 = 0.0044;
+// The most a flow widens on a near-flat slope: twice its base width. Judgement; 3 drew a disc at every flow's end (see `WIDEN_REF`).
 const WIDEN_MAX: f64 = 2.0;
 /// A flow overtops a rise lower than this, metres: a flow is metres to tens
 /// of metres thick (Columbia River flows 10 to >300 ft, research §2.2;
@@ -309,6 +312,7 @@ const POND_KM: f64 = 1.5;
 /// cut every flow on a near-flat plain short (the second plan: shield flows'
 /// median 2.3 km against a 20 km budget). Judgements.
 const STALL_KM: f64 = 4.0;
+// A flow that has moved less than 2 km net over `STALL_KM` (4 km) of path is circling; judgement (see the paragraph above).
 const STALL_NET_KM: f64 = 2.0;
 
 /// Why a walk ended.
@@ -329,6 +333,7 @@ pub enum FlowEnd {
 /// of flat ground that it does. Judgement: enough that wide plains show a
 /// fan of lobes, few enough that a flow stays one flow.
 const MAX_BRANCHES: usize = 2;
+// Chance of a branch per km of flat ground (5 %); judgement (see the paragraph above).
 const BRANCH_PER_KM: f64 = 0.05;
 /// Slope under which a flow may branch (about 1.5 degrees).
 const BRANCH_SLOPE: f64 = 0.026;
@@ -343,6 +348,7 @@ const BUCKET_CELLS: f64 = 8.0;
 /// `volcano_look`'s `the_lookup_reach_covers_the_widest_margin` holds the
 /// two together.
 pub const REACH_HW: f64 = 2.1;
+// The fixed margin of the lookup reach, 0.15 km, added to `REACH_HW` half widths; judgement, tied to the renderer by `volcano_look`'s `the_lookup_reach_covers_the_widest_margin`.
 pub const REACH_KM: f64 = 0.15;
 /// The most flows [`LavaFlows::hits_at`] reports at one point. 8 since owner
 /// Ruling DB item 1: a fissure's segments and the sheets fed from it share
@@ -413,11 +419,13 @@ fn turn_toward(from: (f64, f64), to: (f64, f64), max: f64) -> (f64, f64) {
     }
 }
 
+/// Rotates the vector by `a` radians with the standard rotation matrix (counter-clockwise in a y-up frame, clockwise on screen where y grows down).
 fn rotate((x, y): (f64, f64), a: f64) -> (f64, f64) {
     let (s, c) = a.sin_cos();
     (x * c - y * s, x * s + y * c)
 }
 
+/// The unit vector in the direction of `(x, y)`, or `None` for a zero or non-finite vector (1e-12 is a numerical floor, judgement); never a made-up direction.
 fn normalise((x, y): (f64, f64)) -> Option<(f64, f64)> {
     let l = x.hypot(y);
     (l > 1e-12 && l.is_finite()).then(|| (x / l, y / l))
@@ -924,6 +932,7 @@ impl LavaFlows {
     }
 }
 
+/// Tests of the flow walk (direction, length bands, stopping rules, the sea bench, determinism) and of the hit lookup on small hand-built terrains.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -945,11 +954,12 @@ mod tests {
         f
     }
 
+    /// A hotspot shield of radius 6 cells and height 0.1 at (cx, cy) with the given age in years.
     fn shield(cx: f64, cy: f64, years: f64) -> PlacedEdifice {
         PlacedEdifice { rift_bearing: None, setting: VolcanicSetting::Hotspot, cx, cy, r: 6.0, h: 0.1, kind: Some(EdificeKind::Shield), age: 0.0, years: Some(years), crater: None }
     }
 
-    /// Protects Ruling DB item 2's bench: on the plane falling into the
+    /// Protects: Ruling DB item 2's bench: on the plane falling into the
     /// east sea (shallow: the sea floor 0.43 - 0.40 is 30 m deep at the
     /// edge at 1 000 m a unit), a young shield's flows that reach the sea
     /// add new land there, never more than the cap (1.5 km^2: 6 cells of
@@ -1001,7 +1011,7 @@ mod tests {
         assert_eq!((BENCH_MAX_KM2, BENCH_MAX_YEARS, BENCH_MAX_DEPTH_M, BENCH_HEIGHT_M), (1.5, 1000.0, 50.0, 5.0));
     }
 
-    /// Protects Ruling DB item 1's fissure field. A rift shield that records
+    /// Protects: Ruling DB item 1's fissure field. A rift shield that records
     /// a trend of 1.1 rad erupts rampart segments that each run along that
     /// trend (to 1e-4 rad, as an axis), are 1.5-12 km long in total (each
     /// segment at most a tenth longer than its share), and carry the
@@ -1050,7 +1060,7 @@ mod tests {
         assert_eq!(MAX_HITS, 8);
     }
 
-    /// Protects the walk's physics on a fixture built for it: every flow
+    /// Protects: the walk's physics on a fixture built for it: every flow
     /// runs downhill overall (its end lower than its vent), a flow released
     /// beside a valley ends up in it, flows that reach the east edge's sea
     /// say so, and widths widen only within the stated cap.
@@ -1082,7 +1092,7 @@ mod tests {
         }
     }
 
-    /// Protects reproducibility: the same table and field give the same
+    /// Protects: reproducibility: the same table and field give the same
     /// flows bit for bit; an extinct edifice, one without a morphology and an
     /// unknown scale give none; and the newest flow of an active edifice is
     /// the only active one, at the edifice's own age.
@@ -1106,7 +1116,7 @@ mod tests {
         assert!(LavaFlows::trace(&t, TraceInput { m_per_unit: f64::NAN, ..inp }).is_empty());
     }
 
-    /// Protects the length law's bands (literals, the module doc's table):
+    /// Protects: the length law's bands (literals, the module doc's table):
     /// every flow's budget-limited length stays inside its band, and a long
     /// plane lets a shield's flows reach well past the andesite band.
     #[test]
@@ -1134,7 +1144,7 @@ mod tests {
         }
     }
 
-    /// Protects the walk's guards, each on a fixture built to reach it:
+    /// Protects: the walk's guards, each on a fixture built to reach it:
     /// - the turn cap: no flow on the valley plane turns more than two capped
     ///   steps' worth (0.6 rad, a literal) between kept points;
     /// - the circling stop: on a dead-flat plateau (no gradient, only the
@@ -1179,7 +1189,7 @@ mod tests {
         }
     }
 
-    /// Protects `hits_at`: a point on a flow's centre line reports it at
+    /// Protects: `hits_at`: a point on a flow's centre line reports it at
     /// distance about 0, a point far off reports nothing, and hits come
     /// youngest first.
     #[test]

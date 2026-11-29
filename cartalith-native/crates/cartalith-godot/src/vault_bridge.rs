@@ -3116,7 +3116,7 @@ mod tests {
     /// grid-bounds check — stays there and is not reachable from here.
     /// Protects: the `(x, y)` order of `landmark_cell` (asymmetric fixtures) and
     /// that an absent landmark has no cell rather than the origin.
-    /// Protects Ruling EQ item 2's resolution: `label_cell` and `icon_cell`
+    /// Protects: Ruling EQ item 2's resolution: `label_cell` and `icon_cell`
     /// find the item by the id of its own cell and answer `(x, y)` in that
     /// order (asymmetric fixtures, fractional positions), answer `None` for an
     /// id nothing holds (never the origin), and **refuse an ambiguous id**

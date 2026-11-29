@@ -196,7 +196,7 @@ mod tests {
     use super::*;
     use crate::{lod_bridge, sea_live_bridge};
 
-    /// Protects Ruling HN's premise: [`DrawnWater::class_at`] is the water the map's deep-zoom tiles draw
+    /// Protects: Ruling HN's premise: [`DrawnWater::class_at`] is the water the map's deep-zoom tiles draw
     /// (`lod_bridge::synthesize_tile_water_mask`, the renderer's own `tile_water_class`), pixel for pixel, on a world
     /// with a sea, a lake with a smooth shore band, and land. Every pixel of every level-3 tile is compared; the
     /// counts of each class and of lake-band pixels (a lake cell beside a land cell) are the positive controls.

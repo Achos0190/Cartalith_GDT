@@ -29,7 +29,7 @@ const SEED: i32 = 24_601;
 const GW: usize = 256;
 const GH: usize = 192;
 
-/// Protects (measurement only): Ruling CD item 1 on the audit's real river.
+/// Protects: (measurement only): Ruling CD item 1 on the audit's real river.
 /// Traces the longest downstream run from a river head (each step to the
 /// 8-neighbour of most discharge, exactly as the audit's Q3 did), plans it as
 /// River Transport + Keelboat downstream and upstream, with and without the

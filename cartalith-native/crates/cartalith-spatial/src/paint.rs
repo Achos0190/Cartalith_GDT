@@ -584,7 +584,7 @@ mod tests {
     const W: usize = 16; // arbitrary small test grid, big enough for a brush stamp with margin
     const H: usize = 16; // matches W: this crate's tests use square grids throughout
 
-    /// The rim-cell divergence [`js_hypot`] exists for, at the smallest radius
+    /// Protects: the rim-cell divergence [`js_hypot`] exists for, at the smallest radius
     /// that can reach it.
     ///
     /// `(35, 120, 125)` is a Pythagorean triple, so the true distance from the
@@ -629,7 +629,7 @@ mod tests {
         assert_eq!(at(0, 125), 7); // exactly on the rim, but not a triple
     }
 
-    /// The other half of the same claim: for every radius the reference's own
+    /// Protects: the other half of the same claim: for every radius the reference's own
     /// sliders can produce (`_paintRadius` 1..=40, `_civTerRadius` 1..=20),
     /// [`js_hypot`] and `f64::hypot` choose the *same* cells — so this change
     /// cannot have moved any existing golden.
@@ -804,6 +804,7 @@ mod tests {
     /// times.
     #[test]
     fn falloff_is_deterministic_across_repeated_applications() {
+        // Grid side of this test: 48 cells, large enough for a radius-20 stamp centred at 24 with margin. Test geometry, not a tuned value.
         const G: usize = 48;
         let stamp = PaintStamp::ungated(24, 24, 20.0, 3).with_falloff(0.4, 0.0);
         let mut a = vec![0u8; G * G];
@@ -842,7 +843,9 @@ mod tests {
         // Radius 20 on a 48 grid keeps hypot-vs-js_hypot rim differences out
         // (none occur at this radius; the oracle would also fail on that).
         const G: usize = 48;
+        // The stamp centre: the middle of the 48-cell grid.
         const C: i64 = 24;
+        // Stamp radius in cells; see the comment above about keeping rim differences out.
         const R: f64 = 20.0;
         let cases: [(EdgeShape, fn(f64) -> f64); 4] = [
             (EdgeShape::Linear, |t| t),

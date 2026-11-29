@@ -197,7 +197,7 @@ const GOLDENS: [Golden; 6] = [
     },
 ];
 
-/// The fixtures are asserted non-degenerate *here*, in the test binary, and
+/// Protects: the fixtures are asserted non-degenerate *here*, in the test binary, and
 /// not only in the extractor — a fixture table that silently lost its
 /// contents in transcription would otherwise pass every comparison below
 /// against an empty loop.
@@ -256,7 +256,7 @@ fn point_in_polygon_matches_the_reference_on_every_probe() {
     }
 }
 
-/// Mutation guard, stated rather than implied: the `/2.0` in `polygon_area`,
+/// Protects: mutation guard, stated rather than implied: the `/2.0` in `polygon_area`,
 /// the `3.0 *` in `polygon_centroid`'s divisor and the `1e-9` degeneracy
 /// floor each have exactly one fixture that kills them, and this test names
 /// which.

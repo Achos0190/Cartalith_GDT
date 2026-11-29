@@ -13,11 +13,12 @@ const FORBIDDEN_SRC: [&str; 9] = ["std::net", "TcpStream", "TcpListener", "UdpSo
 /// Dependencies whose presence in `Cargo.toml` would make a socket one call away.
 const FORBIDDEN_DEPS: [&str; 7] = ["reqwest", "hyper", "ureq", "tokio", "async-std", "curl", "native-tls"];
 
+/// The needles that occur anywhere in `text`, in needle order. A plain substring test (it will also flag a word in a comment, which is the safe side for a no-socket rule).
 fn scan(text: &str, needles: &[&str]) -> Vec<String> {
     needles.iter().filter(|n| text.contains(**n)).map(|n| n.to_string()).collect()
 }
 
-/// Protects the no-socket rule over every file in `src/`.
+/// Protects: the no-socket rule over every file in `src/`.
 #[test]
 fn no_source_file_names_a_network_api() {
     let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("src");
@@ -34,7 +35,7 @@ fn no_source_file_names_a_network_api() {
     assert!(files >= 7, "the scan must see the crate's files, saw {files}");
 }
 
-/// Protects the dependency list.
+/// Protects: the dependency list.
 #[test]
 fn cargo_toml_lists_no_network_dependency() {
     let text = std::fs::read_to_string(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("Cargo.toml")).unwrap();
@@ -43,6 +44,7 @@ fn cargo_toml_lists_no_network_dependency() {
 }
 
 /// Positive control: the scanner flags a file that does name a socket, so a green run is not vacuous.
+/// Protects: the scanner itself, so the two tests above cannot pass because it matches nothing.
 #[test]
 fn the_scanner_can_fail() {
     assert_eq!(scan("let s = std::net::TcpStream::connect(a);", &FORBIDDEN_SRC), vec!["std::net".to_string(), "TcpStream".to_string()]);

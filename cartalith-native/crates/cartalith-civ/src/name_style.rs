@@ -949,7 +949,7 @@ a,b\n";
         assert!(r.issues.iter().any(|i| !i.error && i.message.contains("Syllables")));
     }
 
-    /// Protects the weighted pick's boundary: with weights 1 : 1 the draw 0.5 is the second entry (`x < acc`, not
+    /// Protects: the weighted pick's boundary: with weights 1 : 1 the draw 0.5 is the second entry (`x < acc`, not
     /// `<=`), draws just under it are the first, and the draw nearest 1 is the last: a literal boundary, since a
     /// seeded stream never lands exactly on one.
     #[test]
@@ -1004,7 +1004,7 @@ a,b\n";
         assert_ne!(run(5), run(6));
     }
 
-    /// Protects Ruling FZ item 3: for every built-in culture, export then import yields a style that
+    /// Protects: Ruling FZ item 3: for every built-in culture, export then import yields a style that
     /// names **exactly** what the built-in culture names at one seed (settlements, bounded stems, and
     /// every decorated feature kind the engine names today), and the second export is byte-identical
     /// to the first (a literal fixed point).

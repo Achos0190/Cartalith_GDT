@@ -241,7 +241,7 @@ fn plan_days(world: &JpWorld, pts: &[(f64, f64)], plan: &JpPlan) -> (Option<f64>
     (jp.total_days, jp.travel_days, jp)
 }
 
-/// Protects (measurement only): question 1, routes followed. Builds one hand-drawn
+/// Protects: (measurement only): question 1, routes followed. Builds one hand-drawn
 /// way of each land type (Road/Track/Ancient) through a deliberate detour waypoint,
 /// then commits a land Route between the way's two ends with and without the way on
 /// the map, and reports how much of the route lies on the way, in which direction,
@@ -316,7 +316,7 @@ fn q1_land_route_follows_a_hand_drawn_way() {
     }
 }
 
-/// Protects (measurement only): question 1 for sea lanes. Commits a sea lane
+/// Protects: (measurement only): question 1 for sea lanes. Commits a sea lane
 /// between two ocean cells through a detour waypoint, then a Water-mode Route with
 /// and without the lane, and reports overlap and whether the planner's stages see
 /// the lane at all. Guards only that both routes are real.
@@ -371,7 +371,7 @@ fn q1_sea_route_follows_a_sea_lane() {
     println!("Q1 sea: stages on the lane route: {}", stage_lines(&st));
 }
 
-/// Protects (measurement only): question 3 on a real river. Traces a river channel
+/// Protects: (measurement only): question 3 on a real river. Traces a river channel
 /// downstream on the generated world (each step to the 8-neighbour with the most
 /// discharge, which on a flow-accumulation field is the downstream cell) and plans
 /// it as River Transport in both directions. Reports how the planner classifies the
@@ -519,7 +519,7 @@ impl Lake {
     }
 }
 
-/// Protects (measurement only): question 3's mechanism. On a hand-built "river"
+/// Protects: (measurement only): question 3's mechanism. On a hand-built "river"
 /// stage (a lake strip, the only thing the planner calls a river), reports the
 /// derived condition and water days in both directions for a sloping bed and a
 /// flat bed, each with and without a large discharge on the strip -- i.e. whether
@@ -577,7 +577,7 @@ fn coarse_fields(fx: &Fx, p: &WorldParams) -> (JpCoarseField, JpCoarseField) {
     (ocean, wind)
 }
 
-/// Protects (measurement only): question 4. Plans one sea route (Water mode, real
+/// Protects: (measurement only): question 4. Plans one sea route (Water mode, real
 /// generated ocean) in both directions under the real current/wind fields, with the
 /// wind left automatic and then forced from four directions (`wind_manual`,
 /// `wind_dir_deg`), for a square-rigged Cog and an oared Keelboat-class hull, and
@@ -648,7 +648,7 @@ fn q4_sea_leg_wind_and_current_both_directions() {
     }
 }
 
-/// Protects (measurement only): a road-source inconsistency. A generated way that
+/// Protects: (measurement only): a road-source inconsistency. A generated way that
 /// is hidden is skipped by `jp_road_cells`, but the raw network edge it was built
 /// from is not, so the planner still credits the hidden road. Reports the road
 /// cells produced by (way hidden, edge present) and (way hidden, no edge).

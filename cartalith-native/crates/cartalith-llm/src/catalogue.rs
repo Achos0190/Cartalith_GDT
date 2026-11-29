@@ -294,6 +294,7 @@ pub struct Verdict {
 }
 
 impl Verdict {
+    /// A verdict that failed as a whole (a structural rule broke), with the rule and a plain reason and nothing valid, rejected or no-op.
     fn structural(rule: Rule, why: impl Into<String>) -> Self {
         Verdict { structural: Some((rule, why.into())), summary: None, valid: vec![], rejected: vec![], noop: vec![] }
     }

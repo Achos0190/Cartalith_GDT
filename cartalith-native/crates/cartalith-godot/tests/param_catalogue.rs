@@ -32,7 +32,7 @@ fn all_groups(c: &Catalogue) -> Vec<String> {
     c.group_names()
 }
 
-/// Protects the LLM-6a bar: `DESCS` has a non-empty entry for 100% of the
+/// Protects: the LLM-6a bar: `DESCS` has a non-empty entry for 100% of the
 /// OFFERED keys, naming any key missing one; nothing in `DESCS` or `INERT_WHEN`
 /// names a key the registry lacks (a stale row); the registry has the 141 rows
 /// of 2026-11-17 (`urban_market_road_bank`, the 483920 #4 row, offered, is the 141st; Ruling FE item 3's `urban_burgage` prototype, offered, is the 140th; Ruling FO item 1's `civ.founding_year`, offered, is the 139th; Ruling FN's `urban_river_stretch`, offered, is the 138th; Ruling FK's `urban_harbour_front` and `civ.port_reach`, both offered, are the 136th and 137th; Ruling FI's `civ.port_shore` and `civ.map_crossings`, both offered, are the 134th and 135th; Ruling FF's `civ.map_rivers` and `civ.harbour_box`, both offered, are the 132nd and 133rd; `urban_market_scale`, the town judgement's change 6, offered, is the 131st; `urban_street_village`, Ruling FE item 2, offered, is the 130th; `urban_riverbank`, offered, is the 129th; `urban_river_kind_map`, Ruling EX follow-up (c), offered, is the 128th; Ruling EX's `civ.river_front`, offered, is the 127th; Ruling EW item 1's `urban_wall_hug`, offered, the 126th; the 125th is `civ.base_ag_tech`, whatever its own note below says; Ruling EV's `basin_routing`, excluded, is the 124th; Ruling EU item 1's `civ.merge_ways`, offered, the 123rd; Ruling ET's `lake_balance`, offered, the 122nd; Ruling ER's `rough_routing`, excluded, the 121st) and
@@ -60,7 +60,7 @@ fn every_offered_key_has_a_description_and_no_row_is_stale() {
     }
 }
 
-/// Protects the description FORMAT the direction test reads: every number row
+/// Protects: the description FORMAT the direction test reads: every number row
 /// says what raising and lowering do (`Raise: .. Lower: ..`), every switch what
 /// on and off do (`On: .. Off: ..`), each at most 160 characters.
 #[test]
@@ -81,7 +81,7 @@ fn clause(key: &str, dir: i32) -> String {
     (if dir > 0 { up } else { down }).to_lowercase()
 }
 
-/// Protects the DIRECTION hints, for every key the LLM-6c stage-1 report scored
+/// Protects: the DIRECTION hints, for every key the LLM-6c stage-1 report scored
 /// and the intent it scored it for (`run_eval.py` `EXPECT`), reviewed against
 /// `GENERATION_PARAMETERS.md`: the clause for the expected direction names the
 /// intent's word. `climate.rain_dep` ("Dryness") is NOT scored as "drier": the
@@ -130,7 +130,7 @@ fn direction_hints_point_the_right_way() {
     assert!(!param_catalogue::desc("climate.rain_dep").unwrap().contains("world"), "rain_dep is not a global dial");
 }
 
-/// Protects the LLM-6a schema bar over the real rows: 100% of offered keys have a
+/// Protects: the LLM-6a schema bar over the real rows: 100% of offered keys have a
 /// valid entry (type, finite min <= default <= max, label, desc) and
 /// `Catalogue::problems()` is empty; each group's schema is at most 12 000 bytes
 /// (scope labelled judgement) and its measured size is printed; every excluded
@@ -170,7 +170,7 @@ fn the_generated_schema_is_valid_and_small() {
     assert!(missing_blurb.is_empty(), "groups with no blurb: {missing_blurb:?}");
 }
 
-/// Protects that `problems()` sees the real failure modes on real rows: a row
+/// Protects: that `problems()` sees the real failure modes on real rows: a row
 /// stripped of its description, a group stripped of its blurb, and a range
 /// narrowed so the current value falls outside each turn it non-empty.
 #[test]
@@ -187,7 +187,7 @@ fn a_broken_catalogue_is_reported() {
     assert_eq!(c.problems().len(), 2, "default and current 4000 m both outside: {:?}", c.problems());
 }
 
-/// Protects the derived tags on real rows: the ruled-divergence switches are
+/// Protects: the derived tags on real rows: the ruled-divergence switches are
 /// tagged advanced (thirteen-plus by `params.rs`'s own count; asserted against an
 /// independent recount of bool rows whose two defaults differ), no number row is;
 /// the cost classes follow `params::invalidates`, with literals for one key of
@@ -223,7 +223,7 @@ fn derived_tags_follow_the_registry() {
     assert!(none.rows.iter().all(|r| r.current.is_none() && r.inert.is_none()));
 }
 
-/// Protects the LLM-6b fuzz bar over the REAL rows: at least 500 hostile
+/// Protects: the LLM-6b fuzz bar over the REAL rows: at least 500 hostile
 /// proposals (one family per rejecting row of the s.5b.2 table), opened on three
 /// groups, 100% apply nothing; a generated valid set of 300 is 100% accepted with
 /// no rejection, so a validator that refuses everything fails here.
@@ -248,7 +248,7 @@ fn fuzz_over_the_real_rows() {
     }
 }
 
-/// Protects the worked example on the REAL rows (scope s.5b.3): the five changes
+/// Protects: the worked example on the REAL rows (scope s.5b.3): the five changes
 /// with the registry's current values 1.0, 0.12, 0.35, 4000, 0.85; and its
 /// failing variant's five verdicts, including `use_gpu` as excluded (V6) and
 /// `climate.rain_k` 2.7 over its real max 2.0 (V10).
@@ -279,7 +279,7 @@ fn worked_example_on_real_rows() {
     println!("V5 hint for climate.aridity: {}", v.rejected[0].why);
 }
 
-/// Protects the two-step conversation over the real catalogue: three groups
+/// Protects: the two-step conversation over the real catalogue: three groups
 /// open 34 keys (weather 12 + world 6 + tectonics 16, scope s.5b.3 step 3), the
 /// second request's key enum is exactly those, and a schema call for a group that
 /// does not exist opens nothing.
@@ -297,7 +297,7 @@ fn two_step_flow_over_real_rows() {
     assert!(bad.shown_groups().is_empty() && bad.tools(&c).len() == 1);
 }
 
-/// Replays Claude's "more volcanoes" run of 2026-10-26 (REPORT.md, Defects 1)
+/// Protects: replays Claude's "more volcanoes" run of 2026-10-26 (REPORT.md, Defects 1)
 /// over the REAL rows: schema call 1 for `world`, schema call 2 for `volcanism`,
 /// then `volc.count`. Before the union fix call 2 replaced call 1's groups and
 /// the model still had `volc.count` (so this one passes under replace too); the
@@ -376,7 +376,7 @@ fn json_of(v: params::Value, kind: params::Kind) -> Value {
     }
 }
 
-/// Protects the LLM-8 bar "`get_parameters` returns, for 100% of the registry's offered keys, a value
+/// Protects: the LLM-8 bar "`get_parameters` returns, for 100% of the registry's offered keys, a value
 /// equal to `get_params()[key]`" over the real registry: for each of the 116 offered keys, across the
 /// nine group queries, `current` equals the setter-side value (read back through `params::get`, the
 /// function `get_params()` is built from) and `default` equals `params::defaults()`'s, with
@@ -404,7 +404,7 @@ fn get_parameters_equals_the_registry_for_every_offered_key() {
     assert_eq!(seen, 147, "every offered key is answered exactly once across the nine groups"); // 149 until Ruling IB (2026-11-28); 147 until the two setback switches (Ruling HS, 2026-11-23); 146 until `civ.bank_sites` (Ruling HG, 2026-11-22); 145 until `urban_river_smooth` (RR-T1, 2026-11-22); 144 until `civ.city_states` (F26, 2026-11-22); 142 until `civ.border_friction` (Ruling GO, 2026-11-22); 136 until `urban_parallel_streets` (2026-11-18)
 }
 
-/// Protects `get_changed_parameters` against an independent diff of the two registry snapshots, and
+/// Protects: `get_changed_parameters` against an independent diff of the two registry snapshots, and
 /// that it reports no excluded key even if one was moved (a machine setting is not the assistant's
 /// to see). MUTATION: compare with `<` instead of `!=`, or list `use_gpu`: red.
 #[test]
@@ -433,7 +433,7 @@ fn changed_parameters_equal_an_independent_diff() {
     assert!(want.len() < MAX_CHANGED_LISTED);
 }
 
-/// Protects `describe_parameter` over all 116 offered keys: the group, the description, the "had a
+/// Protects: `describe_parameter` over all 116 offered keys: the group, the description, the "had a
 /// control in the original" flag and the "what a change needs" word each equal an independent read
 /// of the registry (`ParamSpec::group`, `param_catalogue::desc`, `reference_control`,
 /// `params::invalidates`), and the seven excluded keys are refused in words. MUTATION: swap the
@@ -469,7 +469,7 @@ fn describe_parameter_equals_the_registry_for_every_offered_key() {
     }
 }
 
-/// Protects the size bar: every group's `get_parameters` answer is under the result cap, the sizes
+/// Protects: the size bar: every group's `get_parameters` answer is under the result cap, the sizes
 /// are printed (`--nocapture`; the numbers go into STATUS.md), and "every setting at once" either
 /// fits or is REFUSED with advice (never cut).
 #[test]
@@ -498,7 +498,7 @@ fn query_answers_fit_the_result_cap() {
     assert_eq!(ch["changed_count"], 0, "a fresh world has nothing changed");
 }
 
-/// Protects the tool-result vocabulary against a world's free text: no catalogue field a query can
+/// Protects: the tool-result vocabulary against a world's free text: no catalogue field a query can
 /// return is a place for a user's own words (labels and descriptions are app constants), so every
 /// string in a full dump is from the registry or one of the fixed phrases. MUTATION: add a
 /// world-name field to an answer and this reds.
@@ -534,7 +534,7 @@ fn query_results_contain_only_registry_vocabulary() {
     assert!(foreign.is_empty(), "strings outside the registry vocabulary: {foreign:?}");
 }
 
-/// Protects Ruling FX's trim on the REAL rows: the schema result carries no `step`, drops `default`
+/// Protects: Ruling FX's trim on the REAL rows: the schema result carries no `step`, drops `default`
 /// only where it equals `current`, tags advanced rows with the bare literal `true`, and the three
 /// groups of the live run (climate, weather, world) stay under a literal byte ceiling (11 782 bytes
 /// before the trim, measured 2026-11-22). MUTATION: put `step` back, or the advanced string, or
@@ -560,7 +560,7 @@ fn the_schema_result_is_trimmed() {
     assert!(adv >= 5, "the world group has ruled-behaviour rows");
 }
 
-/// Protects Ruling IB's "not a visible switch" (owner, 2026-11-28): every internal switch (`params::NOT_OFFERED`) keeps
+/// Protects: Ruling IB's "not a visible switch" (owner, 2026-11-28): every internal switch (`params::NOT_OFFERED`) keeps
 /// its registry row (a save records it) and its load-when-absent value (an older save loads it off), but the assistant
 /// is never offered it (`param_catalogue::EXCLUDED`). `urban_parallel_streets` and `peak_earth` (Ruling IE) are on for
 /// new worlds, `urban_burgage` off. MUTATION: drop either key from `EXCLUDED` and this goes red.

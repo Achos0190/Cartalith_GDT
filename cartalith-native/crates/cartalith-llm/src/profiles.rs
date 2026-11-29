@@ -255,6 +255,7 @@ pub fn id_ok(id: &str) -> bool {
     !id.is_empty() && id.len() <= 32 && id.bytes().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == b'_' || c == b'-')
 }
 
+/// Trims `s`, drops control characters and keeps at most `max` characters (not bytes, so no character is split).
 fn truncate_chars(s: &str, max: usize) -> String {
     s.trim().chars().filter(|c| !c.is_control()).take(max).collect()
 }
@@ -495,6 +496,7 @@ impl ProfileSet {
         self.profiles.iter().find(|p| p.id == id)
     }
 
+    /// The position of profile `id`, or `OpError::Unknown`.
     fn index(&self, id: &str) -> Result<usize, OpError> {
         self.profiles.iter().position(|p| p.id == id).ok_or(OpError::Unknown)
     }
@@ -559,11 +561,13 @@ impl ProfileSet {
         .to_string()
     }
 
+    /// True when no profile other than `except` has this name, compared case-insensitively.
     fn name_free(&self, name: &str, except: Option<&str>) -> bool {
         let lower = name.to_lowercase();
         !self.profiles.iter().any(|p| Some(p.id.as_str()) != except && p.name.to_lowercase() == lower)
     }
 
+    /// The first unused `p<n>` id. A free one always exists because the profile count is capped.
     fn new_id(&self) -> String {
         (1u32..).map(|n| format!("p{n}")).find(|id| self.get(id).is_none()).expect("a free id exists")
     }

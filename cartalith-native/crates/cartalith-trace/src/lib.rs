@@ -40,7 +40,9 @@ pub const NUM_KEYS: &[&str] = &[
 pub const STR_KEYS: &[&str] = &["op", "stage", "kind", "form", "tool", "name", "backend"];
 /// Log-bridge targets whose `message` text is kept (library diagnostics, never user text).
 const MESSAGE_TARGETS: &[&str] = &["wgpu", "naga", "ash"];
+// The size at which the writer starts a new file: 8 MiB, the figure `TOOLING_PLAN.md` (archived) M1 specifies ("five files kept, 8 MiB each"). A design figure, not a measurement.
 const FILE_BYTES: u64 = 8 * 1024 * 1024;
+// How many trace files `prune` keeps (`TOOLING_PLAN.md` M1: "five files kept"), so a long session holds at most 5 x 8 MiB on disk.
 const FILES_KEPT: usize = 5;
 
 /// True for an operation-style name: `[a-z0-9_.:]`, 1..=48 bytes. Rejects spaces, capitals and `-`.
@@ -89,6 +91,7 @@ struct Fields {
 }
 
 impl Fields {
+    /// Appends `"key":<value>` to the object body, comma-separated, with `write` producing the value text. The caller has already passed the allowlist; this never checks it.
     fn put(&mut self, key: &str, write: impl FnOnce(&mut String)) {
         if !self.json.is_empty() {
             self.json.push(',');
@@ -97,6 +100,7 @@ impl Fields {
         self.json.push(':');
         write(&mut self.json);
     }
+    /// Records a numeric or boolean field only if its key is in [`NUM_KEYS`]; otherwise counts it in `dropped`. This is the privacy gate for numbers: an unlisted key never reaches the file.
     fn num(&mut self, f: &Field, write: impl FnOnce(&mut String)) {
         if NUM_KEYS.contains(&f.name()) {
             self.put(f.name(), write);
@@ -107,26 +111,31 @@ impl Fields {
 }
 
 impl Visit for Fields {
+    /// Allowlisted unsigned integer field.
     fn record_u64(&mut self, f: &Field, v: u64) {
         self.num(f, |o| {
             let _ = write!(o, "{v}");
         });
     }
+    /// Allowlisted signed integer field.
     fn record_i64(&mut self, f: &Field, v: i64) {
         self.num(f, |o| {
             let _ = write!(o, "{v}");
         });
     }
+    /// Allowlisted float field. A NaN or infinity is written as 0 because JSON has no such number; that conflates "no value" with zero (listed in `OUTSTANDING_WORK.md` as an annotation-pass defect, not changed here).
     fn record_f64(&mut self, f: &Field, v: f64) {
         self.num(f, |o| {
             let _ = write!(o, "{}", if v.is_finite() { v } else { 0.0 });
         });
     }
+    /// Allowlisted boolean field (`true`/`false`).
     fn record_bool(&mut self, f: &Field, v: bool) {
         self.num(f, |o| {
             let _ = write!(o, "{v}");
         });
     }
+    /// Strings are the privacy risk. Only a [`STR_KEYS`] key whose value passes [`is_name`] is kept; `log.target` and `message` are held back for `on_event`, which decides whether the `log` bridge's origin allows the message. Everything else is counted and dropped.
     fn record_str(&mut self, f: &Field, v: &str) {
         match f.name() {
             "log.target" => self.log_target = Some(v.to_owned()),
@@ -135,6 +144,7 @@ impl Visit for Fields {
             _ => self.dropped += 1,
         }
     }
+    /// Debug-formatted values arrive here. Only `message` (a `format_args!`) is kept, and then only if `on_event` accepts its target; the bridge's own bookkeeping fields (`log.module_path`, `log.file`, `log.line`) are ignored without counting, and any other debug value is dropped and counted.
     fn record_debug(&mut self, f: &Field, v: &dyn std::fmt::Debug) {
         // `message` arrives here (a `format_args!`); every other debug-formatted value is dropped.
         if f.name() == "message" {
@@ -151,6 +161,7 @@ struct SpanData {
     fields: String,
 }
 
+/// What the layer sends the writer thread: a finished JSON line, or a flush request carrying the channel on which the writer acknowledges once its file is flushed.
 enum Msg {
     Line(Vec<u8>),
     Flush(SyncSender<()>),
@@ -165,10 +176,12 @@ struct State {
 }
 
 static STATE: OnceLock<State> = OnceLock::new();
+/// The process-wide [`State`], created on first use with tracing off (level 0, no channel).
 fn state() -> &'static State {
     STATE.get_or_init(|| State { level: AtomicU8::new(0), tx: Mutex::new(None), lost: AtomicU64::new(0), t0: Instant::now() })
 }
 
+/// Maps a `tracing` level to the runtime scale 1 (error) to 5 (trace), the order [`parse_level`] and `max_level_hint` use.
 fn level_num(l: &Level) -> u8 {
     match *l {
         Level::ERROR => 1,
@@ -179,6 +192,7 @@ fn level_num(l: &Level) -> u8 {
     }
 }
 
+/// Parses a level name (case-insensitive) to 1..=5. `info`, `on`, `1` and `true` mean info; anything unrecognised is 0 (off), so a typo in a setting turns tracing off rather than on.
 fn parse_level(s: &str) -> u8 {
     match s.trim().to_ascii_lowercase().as_str() {
         "error" => 1,
@@ -198,6 +212,7 @@ pub fn is_on() -> bool {
 /// The layer: turns spans and events into allowlisted JSON lines.
 struct Trace;
 
+/// Hands one finished line to the writer without blocking: `try_send`, and a full or closed channel only increments the lost counter. A poisoned lock is recovered; tracing must never panic into the caller.
 fn send(line: String) {
     let s = state();
     let guard = s.tx.lock().unwrap_or_else(|e| e.into_inner());
@@ -208,6 +223,7 @@ fn send(line: String) {
     }
 }
 
+/// Writes the common start of a record (microseconds since the first use of the state, kind, level, target, thread id) and leaves the object open for the caller to continue. The target is JSON-escaped; the thread id is Rust's opaque `ThreadId` debug text, never a thread name a user could set.
 fn head(out: &mut String, kind: &str, meta: &tracing::Metadata<'_>) {
     let s = state();
     let _ = write!(
@@ -221,9 +237,11 @@ fn head(out: &mut String, kind: &str, meta: &tracing::Metadata<'_>) {
 }
 
 impl<S: Subscriber + for<'a> LookupSpan<'a>> Layer<S> for Trace {
+    /// A callsite is enabled when its level is at or below the runtime level (0 enables nothing).
     fn enabled(&self, m: &tracing::Metadata<'_>, _: Context<'_, S>) -> bool {
         level_num(m.level()) <= state().level.load(Ordering::Relaxed)
     }
+    /// Tells `tracing` the loudest level that can matter, so with tracing off every callsite is a disabled static after `rebuild_interest_cache` (the "one cached atomic load" of the module doc).
     fn max_level_hint(&self) -> Option<LevelFilter> {
         Some(match state().level.load(Ordering::Relaxed) {
             0 => LevelFilter::OFF,
@@ -234,6 +252,7 @@ impl<S: Subscriber + for<'a> LookupSpan<'a>> Layer<S> for Trace {
             _ => LevelFilter::TRACE,
         })
     }
+    /// Starts the span's clock and keeps its allowlisted fields until it closes.
     fn on_new_span(&self, attrs: &span::Attributes<'_>, id: &span::Id, ctx: Context<'_, S>) {
         let mut f = Fields::default();
         attrs.record(&mut f);
@@ -241,6 +260,7 @@ impl<S: Subscriber + for<'a> LookupSpan<'a>> Layer<S> for Trace {
             span.extensions_mut().insert(SpanData { start: Instant::now(), fields: f.json });
         }
     }
+    /// Emits the span's single record at close, with its elapsed microseconds, parent id and the fields collected at open. One line per span, so a span that never closes writes nothing.
     fn on_close(&self, id: span::Id, ctx: Context<'_, S>) {
         let Some(span) = ctx.span(&id) else { return };
         let ext = span.extensions();
@@ -251,6 +271,7 @@ impl<S: Subscriber + for<'a> LookupSpan<'a>> Layer<S> for Trace {
             span.name(), id.into_u64(), span.parent().map_or(0, |p| p.id().into_u64()), d.start.elapsed().as_micros(), d.fields);
         send(o);
     }
+    /// Emits one record per event. Free text is written only when the event came through the `log` bridge from a [`MESSAGE_TARGETS`] library, cut to 300 characters; the `message` of any other event is dropped, which is the privacy rule for user text.
     fn on_event(&self, event: &Event<'_>, ctx: Context<'_, S>) {
         let mut f = Fields::default();
         event.record(&mut f);
@@ -388,11 +409,12 @@ pub fn shell_event(op: &str, ms: f64, n: i64) -> bool {
     true
 }
 
+/// Unit tests of the pure helpers. The end-to-end behaviour (one global subscriber per process) is `tests/roundtrip.rs`.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects the privacy gate: a sentence, a key shape and a path are not names; an op is.
+    /// Protects: the privacy gate: a sentence, a key shape and a path are not names; an op is.
     #[test]
     fn is_name_rejects_text_and_keys() {
         assert!(is_name("menu.run:generate_world"));
@@ -404,13 +426,14 @@ mod tests {
         assert!(is_name(&"a".repeat(48)));
     }
 
-    /// Protects the file-name stamp against a calendar slip (a literal date, leap-year day).
+    /// Protects: the file-name stamp against a calendar slip (a literal date, leap-year day).
     #[test]
     fn stamp_is_a_utc_calendar_date() {
         assert_eq!(stamp(0), "19700101-000000");
         assert_eq!(stamp(1_709_210_096), "20240229-123456");
     }
 
+    /// Protects: the JSON escaper for a quote, a backslash and a control character (the only characters that break a JSON line).
     #[test]
     fn esc_escapes_quotes_and_controls() {
         let mut s = String::new();

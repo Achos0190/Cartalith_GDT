@@ -577,7 +577,7 @@ mod tests {
         assert!(st.iter().any(|s| (s.p, s.q) == (0, 2) && !s.overlap));
     }
 
-    /// Protects `river_crossing_runs` (Ruling FF item 5's census): an order-1
+    /// Protects: `river_crossing_runs` (Ruling FF item 5's census): an order-1
     /// channel is a crossing (the map's smallest river), each run holds the
     /// cells it crossed in drawn order, a gap of dry land splits two runs, and
     /// the count agrees with `river_crossings`. Mutating the `>= 1` to `>= 2`

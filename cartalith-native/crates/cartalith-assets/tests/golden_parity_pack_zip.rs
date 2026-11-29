@@ -194,7 +194,7 @@ fn parsing_a_real_reference_pack_matches_the_reference_parser() {
     );
 }
 
-/// The manifest this port re-emits must be the *same text* the reference's own
+/// Protects: the manifest this port re-emits must be the *same text* the reference's own
 /// exporter wrote — same key order (`textures`, `icons`, then only the
 /// non-empty `biomes`/`terrains`/`structures`/`custom`), same two-space
 /// indent, same one-element-array-not-bare-string shape for icon variants.
@@ -211,7 +211,7 @@ fn to_pack_json_reproduces_the_reference_exporters_own_manifest_text() {
 // Writing one back.
 // ===========================================================================
 
-/// Round-trip: read the reference's pack, write it back out, and check the
+/// Protects: round-trip: read the reference's pack, write it back out, and check the
 /// result against the reference's own archive record entry for entry.
 ///
 /// Exact byte equality is not the bar and could not be: the one DEFLATED entry

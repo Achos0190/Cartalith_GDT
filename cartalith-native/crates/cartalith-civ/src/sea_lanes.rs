@@ -401,7 +401,7 @@ mod tests {
         lane_paths(edges, &LaneIn { cost: &cost, rw: w, rh: h, world: false, rp: &rp, prev: &prev, weight: &weight, base: &base })
     }
 
-    /// Protects F39: a lane that sails within the call radius of a port that is
+    /// Protects: F39: a lane that sails within the call radius of a port that is
     /// not an end is split there (a -> p -> b); a port well off the lane is not.
     /// Mutating `CALL_RADIUS_CELLS` to 0.5 or 60.0 turns it red.
     #[test]
@@ -412,7 +412,7 @@ mod tests {
         assert_eq!(pairs, vec![(0, 2), (1, 2)], "a -> p -> b, the far port left out");
     }
 
-    /// Protects F16: a lane seven rows (just outside the call radius) from an earlier one joins its cells
+    /// Protects: F16: a lane seven rows (just outside the call radius) from an earlier one joins its cells
     /// (trail reinforcement). Mutating `REUSE_FACTOR` to 1.0 turns it red.
     #[test]
     fn a_parallel_lane_joins_the_trunk() {
@@ -423,7 +423,7 @@ mod tests {
         assert!(shared >= 60, "shared cells {shared}");
     }
 
-    /// Protects Ruling GU's floor: half the median land distance of the lane's own
+    /// Protects: Ruling GU's floor: half the median land distance of the lane's own
     /// course (median 20 here, floor 10; a coast-hugging lane's floor is 0). Mutating
     /// `REUSE_OFFSHORE_SHARE`, or taking the minimum instead of the median, turns it red.
     #[test]
@@ -433,7 +433,7 @@ mod tests {
         assert_eq!(reuse_floor(&[0, 0, 1], &land), 0, "a coast-hugging lane keeps every trunk");
     }
 
-    /// Protects the floor's use in the search: a laid trunk along the coast (row 3, land
+    /// Protects: the floor's use in the search: a laid trunk along the coast (row 3, land
     /// rows 0-2) pulls a lane from (2,20) to (87,20) onto it with floor 0, and does not
     /// with floor 8 (the trunk's cells are 1 from land). Dropping the floor test in the
     /// search turns the second half red.
@@ -459,7 +459,7 @@ mod tests {
         assert_eq!(mid(8), 20, "with the floor it keeps its open-sea course");
     }
 
-    /// Protects the land distance: the steps to the nearest land cell, 0 on land.
+    /// Protects: the land distance: the steps to the nearest land cell, 0 on land.
     #[test]
     fn land_distance_counts_steps_to_the_nearest_land() {
         let (w, h) = (10usize, 6usize);
@@ -476,7 +476,7 @@ mod tests {
         (vec![1.0; w * h], rp.to_vec())
     }
 
-    /// Protects the stamp: a lane path marks its own cells and every cell within
+    /// Protects: the stamp: a lane path marks its own cells and every cell within
     /// `THREAD_RADIUS_CELLS` (4) of them, and removing it clears both. Mutating
     /// `THREAD_RADIUS_CELLS` to 0 or 5 turns it red.
     #[test]
@@ -495,7 +495,7 @@ mod tests {
         assert!(laid.iter().chain(zone.iter()).all(|&v| v == 0));
     }
 
-    /// Protects the port exemption's reach: cells within 8 of a port are free, 9 not.
+    /// Protects: the port exemption's reach: cells within 8 of a port are free, 9 not.
     /// Mutating `THREAD_JUNCTION_CELLS` to 6 or 10 turns it red.
     #[test]
     fn the_port_exemption_reaches_eight_cells() {
@@ -508,7 +508,7 @@ mod tests {
         assert!(f[20 * w + 18] && !f[20 * w + 19]);
     }
 
-    /// Protects the thread penalty: a lane from (2,22) to (87,22) with a thread zone
+    /// Protects: the thread penalty: a lane from (2,22) to (87,22) with a thread zone
     /// over rows 18-24 (another lane's) leaves the zone to keep clear of it, where
     /// ports are far away; with the whole map marked free (the port exemption) it
     /// stays on row 22. Mutating `THREAD_FACTOR` to 1.0 or dropping the `free`
@@ -532,14 +532,14 @@ mod tests {
         assert!(rows(true).iter().all(|&r| r == 22), "free cells are not penalised");
     }
 
-    /// Never crosses land: with a land wall between, every lane cell is sea.
+    /// Protects: never crosses land: with a land wall between, every lane cell is sea.
     #[test]
     fn a_lane_never_crosses_land() {
         let l = lanes(40, 12, 2, &[(2, 5), (37, 5)], &[(0, 1)]);
         assert!(l[0].2.iter().all(|&c| c / 40 >= 2));
     }
 
-    /// Protects the merge: lane B runs 1.5 to 2 cells off lane A for a stretch; its
+    /// Protects: the merge: lane B runs 1.5 to 2 cells off lane A for a stretch; its
     /// interior vertices there are replaced by A's points, so B's middle lies exactly
     /// on A (y == 0) and B's ends (ports) do not move. Mutating `snap` below the gap
     /// (as `SNAP_CELLS` 3 to 1) leaves B off A and turns it red.
@@ -557,7 +557,7 @@ mod tests {
         assert_eq!(far[1], b);
     }
 
-    /// Protects the land guard: the same lanes with land between them (nothing is
+    /// Protects: the land guard: the same lanes with land between them (nothing is
     /// ocean) are left as they were.
     #[test]
     fn a_merge_never_crosses_land() {
@@ -568,7 +568,7 @@ mod tests {
         assert_eq!(lanes[1], b);
     }
 
-    /// Protects the connector test: the new segment from the lane's last vertex before
+    /// Protects: the connector test: the new segment from the lane's last vertex before
     /// the run to the trunk, and back from it, must be open water; here the midpoints are land, so nothing
     /// merges. Dropping the connector test merges it and turns this red.
     #[test]
@@ -586,7 +586,7 @@ mod tests {
         assert_eq!(snap_parallel(&mut vec![a, c], 3.0, &|_, _| true), 1);
     }
 
-    /// Protects the direction rule: a lane running along another and then doubling back
+    /// Protects: the direction rule: a lane running along another and then doubling back
     /// is merged only for the forward run; the vertex where it turns back is left as
     /// it was. Dropping the direction break replaces the turn-back too and turns it red.
     #[test]

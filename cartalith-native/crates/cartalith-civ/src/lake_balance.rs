@@ -248,7 +248,7 @@ mod tests {
         [wb.classification[cells[0]] == 2, wb.classification[cells[1]] == 2, wb.classification[cells[2]] == 2]
     }
 
-    /// Protects the evaporation proxy's three literal anchors: 2.0 at 25 C,
+    /// Protects: the evaporation proxy's three literal anchors: 2.0 at 25 C,
     /// flat above 35 C, zero below freezing (the constants' labelled
     /// judgements; a mutant on any one fails here).
     #[test]
@@ -259,7 +259,7 @@ mod tests {
         assert_eq!(lake_evaporation(-5.0), 0.0);
     }
 
-    /// Protects the spill case: inflow 10 covers 3 cells x 2.0, so the whole
+    /// Protects: the spill case: inflow 10 covers 3 cells x 2.0, so the whole
     /// bowl stays lake and its fill level is untouched.
     #[test]
     fn inflow_covering_evaporation_keeps_the_whole_lake() {
@@ -269,7 +269,7 @@ mod tests {
         assert!(wb.fill_level[cells[2]] > 0.59, "a spilling pool keeps its spill level");
     }
 
-    /// Protects the shrink case: inflow 5 pays for two cells (4.0), the
+    /// Protects: the shrink case: inflow 5 pays for two cells (4.0), the
     /// shallowest-bed third dries, and the pool's fill level drops to the
     /// first dry cell's height so the drawn shore agrees (0.54).
     #[test]
@@ -281,7 +281,7 @@ mod tests {
         assert_eq!(wb.fill_level[cells[1]], 0.54);
     }
 
-    /// Protects the tie: inflow exactly equal to two cells' evaporation (4.0)
+    /// Protects: the tie: inflow exactly equal to two cells' evaporation (4.0)
     /// holds two cells (`acc + e > inflow` is strict). A `>=` would hold one.
     #[test]
     fn inflow_equal_to_evaporation_holds_the_cell() {
@@ -289,7 +289,7 @@ mod tests {
         assert_eq!(lakes(&wb, cells), [true, true, false]);
     }
 
-    /// Protects the playa: inflow 1 cannot pay for even one cell (2.0), so the
+    /// Protects: the playa: inflow 1 cannot pay for even one cell (2.0), so the
     /// whole bowl is dry land and counted as dried.
     #[test]
     fn starved_basin_is_a_playa() {
@@ -299,7 +299,7 @@ mod tests {
         assert!(wb.classification.iter().all(|&c| c != 2));
     }
 
-    /// Protects the replacement of the rain gate: a bowl the per-cell rain test
+    /// Protects: the replacement of the rain gate: a bowl the per-cell rain test
     /// leaves dry (rain 0.0 under `LAKE_RAIN`) is a lake when a river feeds it.
     #[test]
     fn river_fed_basin_in_dry_country_is_a_lake() {
@@ -312,7 +312,7 @@ mod tests {
         assert_eq!(rep.cells_flooded, 3);
     }
 
-    /// Protects the do-nothing control: at 0 C nothing evaporates, so even a
+    /// Protects: the do-nothing control: at 0 C nothing evaporates, so even a
     /// pool with no inflow spills.
     #[test]
     fn no_evaporation_means_every_pool_spills() {
@@ -320,7 +320,7 @@ mod tests {
         assert_eq!(lakes(&wb, cells), [true, true, true]);
     }
 
-    /// Protects "no value is not a plausible value": a flow field of the
+    /// Protects: "no value is not a plausible value": a flow field of the
     /// wrong length changes nothing and reports nothing.
     #[test]
     fn missing_fields_leave_the_classification_alone() {
@@ -333,7 +333,7 @@ mod tests {
         assert_eq!(wb.classification, before);
     }
 
-    /// Protects the share's reach into the balance (a literal at each side of
+    /// Protects: the share's reach into the balance (a literal at each side of
     /// its edge): the bowl's inflow of 10 pays for three cells at 25 C (3 x 2.0
     /// = 6.0). At share 1.0 it is a lake; at share 0.5 only 5.0 arrives and the
     /// shallowest-bed third dries; at share 0.25 (2.5) one cell remains; and a
@@ -359,7 +359,7 @@ mod tests {
         }
     }
 
-    /// Protects the shipped constant against drifting out of the window the
+    /// Protects: the shipped constant against drifting out of the window the
     /// measurement chose it in (0.56 to 0.59, `RUNOFF_SHARE`'s doc). The bounds
     /// are the measurement's, not read back from the constant.
     #[test]

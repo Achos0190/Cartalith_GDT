@@ -2091,7 +2091,7 @@ mod tests {
         encode_png(&DecodedImage::new(n, n, data).unwrap()).unwrap()
     }
 
-    /// Protects AP-10 through the session: the conversion adds exactly one
+    /// Protects: AP-10 through the session: the conversion adds exactly one
     /// variant named `· line art` (Ruling CQ Q7), the original's pixels and
     /// record are untouched, the new variant is one ink colour at the family
     /// size, and its own bake (what export writes) equals its pixels: byte
@@ -2134,7 +2134,7 @@ mod tests {
         assert_eq!(s.db.items("icons:mountain").len(), 1);
     }
 
-    /// Protects AP-10's refusals: ground textures, blank art, unknown slots
+    /// Protects: AP-10's refusals: ground textures, blank art, unknown slots
     /// and indexes answer in words and add nothing.
     #[test]
     fn line_art_refuses_textures_blank_art_and_bad_indexes() {
@@ -2806,7 +2806,7 @@ mod tests {
         DecodedImage::new(256, 256, v).unwrap()
     }
 
-    /// Pins AP-1's finding (2026-10-18) under [`BakeFilter::Straight`],
+    /// Protects: pins AP-1's finding (2026-10-18) under [`BakeFilter::Straight`],
     /// which is still the session default and what every caller that does
     /// not opt in gets: `render_item` composites with `imageops::overlay`
     /// (source-over) onto a transparent canvas, and a pixel whose alpha is
@@ -2827,7 +2827,7 @@ mod tests {
         assert_eq!(worst_per_cycle, vec![1, 1, 1], "one level per bake, every bake");
     }
 
-    /// Protects Ruling CR's switched bake fix, as the app runs it: under
+    /// Protects: Ruling CR's switched bake fix, as the app runs it: under
     /// [`BakeFilter::Premultiplied`] the export -> open -> export round trip
     /// of a soft-edged sprite is byte-stable. On AP-1's 256² fixture no
     /// visible pixel moves on any cycle and every exported PNG is the same

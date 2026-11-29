@@ -2117,7 +2117,7 @@ rows
         assert!(!root.exists(), "a write recreated the vault folder");
     }
 
-    /// Protects Ruling GT's overwrite guard at the vault layer: `write_generated` creates a missing file,
+    /// Protects: Ruling GT's overwrite guard at the vault layer: `write_generated` creates a missing file,
     /// rewrites one its `is_ours` accepts, and leaves any other existing file byte-identical (`Ok(false)`),
     /// creating the folder it lives in.
     #[test]
@@ -2790,7 +2790,7 @@ rows
     /// `KnowledgeLink` follows and stays `Connected` (a note moved outside
     /// Cartalith reads `Missing`); the preview's counts match what happened;
     /// and the backlink index already knows the new path. Also that
-    /// Protects (VE-5): the Tags index counts notes, not mentions; groups spellings case-insensitively;
+    /// Protects: (VE-5): the Tags index counts notes, not mentions; groups spellings case-insensitively;
     /// reads frontmatter and inline tags and ignores code; orders by use then name; and reports a partial
     /// scan as partial (`scanned` < `total`) instead of as the whole.
     #[test]
@@ -2825,7 +2825,7 @@ tags: [Town, port]
         assert_eq!((part.scanned, part.total), (1, 4), "a capped scan says it is partial");
     }
 
-    /// Protects (Ruling DY, the 2 000-note cap gone): a vault of more than 2 000 notes is fully
+    /// Protects: (Ruling DY, the 2 000-note cap gone): a vault of more than 2 000 notes is fully
     /// listed, fully tag-scanned (`vault_bridge`'s non-positive `max_reads` is `LIST_CAP`) and
     /// searched for templates with `LIST_CAP`, including a template and a tag that sit past the
     /// 2 000th note. MUTATION: set the limit passed below back to 2000 and every assertion fails.
@@ -2850,7 +2850,7 @@ tags: [Town, port]
         assert!(t.iter().any(|t| t.rel == "zz-template.md"), "a template past the 2 000th file is found: {t:?}");
     }
 
-    /// `resolve_link` and `note_candidates` read the same vault, the latter
+    /// Protects: `resolve_link` and `note_candidates` read the same vault, the latter
     /// offering an alias from the index.
     #[test]
     fn a_rename_moves_the_note_rewrites_its_links_and_the_entity_link_follows() {
@@ -2900,7 +2900,7 @@ tags: [Town, port]
         let _ = std::fs::remove_dir_all(&root);
     }
 
-    /// Protects VE-6's all-or-report contract: a note that links to the renamed one but is read-only is
+    /// Protects: VE-6's all-or-report contract: a note that links to the renamed one but is read-only is
     /// never written (its bytes and its time stay), the move and every other rewrite still happen, the
     /// refusal is LISTED in `failed` with its path after the rename, and renaming back (the window's
     /// undo) puts every file back byte for byte -- the stale note simply resolves again.

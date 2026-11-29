@@ -171,7 +171,7 @@ fn stage_lines(jp: &cartalith_civ::JpJourneyPlan) -> String {
         .join(" ")
 }
 
-/// Protects (measurement only): the size of the slope term on a real world --
+/// Protects: (measurement only): the size of the slope term on a real world --
 /// the distribution of the router's grade over land cells and the factor each
 /// percentile gives off and on a way. Guards that land exists and the field is
 /// not all zero.
@@ -211,7 +211,7 @@ fn slope_distribution_over_land() {
     println!("mean grade: all land {inland_mean:.4}, coastal land ({} cells) {coast_mean:.4}", coast.len());
 }
 
-/// Protects (measurement only): before/after of Ruling CD items 2 and 5 on the
+/// Protects: (measurement only): before/after of Ruling CD items 2 and 5 on the
 /// audit's Q1 routes -- a land route with no way, and the same route with a
 /// hand-drawn Road, Track or Ancient way through the audit's detour waypoint --
 /// planned without slope measured (before) and with it (after), per stage.

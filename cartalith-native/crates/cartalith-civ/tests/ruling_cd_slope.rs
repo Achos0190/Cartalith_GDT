@@ -177,7 +177,7 @@ fn an_uphill_route_is_slower_than_a_flat_one_by_toblers_factor() {
     assert!(hill.days > flat.days * 1.4, "uphill {} flat {}", hill.days, flat.days);
 }
 
-/// Protects (Ruling CG item 4): the same hillside walked down is faster than
+/// Protects: (Ruling CG item 4): the same hillside walked down is faster than
 /// walked up, by Tobler's normalised ratio. At 5 % the descent sits on the
 /// curve's peak (`exp(+0.175)`) and the climb pays `exp(-0.175)`, so the
 /// down/up speed ratio is `exp(0.35)` = 1.419; the stage's grade is the same
@@ -287,7 +287,7 @@ fn the_slope_modifier_is_one_on_the_flat_and_falls_with_grade() {
     }
 }
 
-/// Protects (Ruling CG item 4): the shape of the signed curve. A gentle
+/// Protects: (Ruling CG item 4): the shape of the signed curve. A gentle
 /// descent is faster than flat (peak `exp(0.175)` at -5 %), -10 % is flat
 /// speed again, and a steep descent is slower than flat but faster than the
 /// same climb (-20 %: `exp(-0.35)`; +20 %: `exp(-0.7)`). A way walks the
@@ -309,7 +309,7 @@ fn the_signed_tobler_curve_peaks_at_a_gentle_descent() {
     assert!(jp_tobler_rel(-0.049) < k && jp_tobler_rel(-0.051) < k);
 }
 
-/// Protects (Ruling CG item 4): the mixed-stage rule. A stage that climbs
+/// Protects: (Ruling CG item 4): the mixed-stage rule. A stage that climbs
 /// `rise` and descends `fall` walks a `rise / G` share of its km up at grade
 /// `G = rise + fall` and the rest down at `-G`; the factor is the harmonic
 /// mean of the two. Literals computed outside the crate.
@@ -327,7 +327,7 @@ fn a_mixed_stage_is_the_harmonic_mean_of_its_climb_and_descent() {
     assert!(rev > mix, "the mostly-descending direction is faster: {rev} vs {mix}");
 }
 
-/// Protects (Ruling CG item 4 addendum, owner 2026-10-12): slope DOES apply
+/// Protects: (Ruling CG item 4 addendum, owner 2026-10-12): slope DOES apply
 /// on the `Hills` and `Mountain Trails` rows, on top of their own terrain
 /// factors. On a 10 % ramp of either, the trace carries the `slope` term at
 /// Tobler's uphill factor and the plan is slower than the same ramp with slope
@@ -352,7 +352,7 @@ fn slope_applies_on_hills_and_mountain_trails() {
     }
 }
 
-/// Protects (Ruling CG item 4): a round trip. An out-and-back route over the
+/// Protects: (Ruling CG item 4): a round trip. An out-and-back route over the
 /// ramp, planned as one stage (climb then descend: rise = fall), costs the
 /// same days as the two one-way plans added up, because time is additive and
 /// the stage factor is the harmonic mean of its climb and descent. Under the

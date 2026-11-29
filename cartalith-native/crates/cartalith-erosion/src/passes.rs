@@ -1374,7 +1374,7 @@ pub fn apply_tidal_sedimentation(
 mod tests {
     use super::*;
 
-    /// Exercises all three regions of the clamp: below zero, above one, and
+    /// Protects: exercises all three regions of the clamp: below zero, above one, and
     /// the pass-through middle.
     #[test]
     fn store_clamped01_clamps_at_both_ends_and_after_rounding() {
@@ -1389,7 +1389,7 @@ mod tests {
         assert_eq!(v, 0.25);
     }
 
-    /// Two out-of-bounds corners (clamped to the nearest edge value) and two
+    /// Protects: two out-of-bounds corners (clamped to the nearest edge value) and two
     /// in-bounds fractional positions (linear and bilinear).
     #[test]
     fn bilin_clamps_outside_the_grid_and_interpolates_inside() {
@@ -1402,7 +1402,7 @@ mod tests {
         assert_eq!(bilin(&a, 0.5, 0.5, 2, 2), 1.5);
     }
 
-    /// A near-zero speed input, below whatever floor the reference guards
+    /// Protects: A near-zero speed input, below whatever floor the reference guards
     /// meander shear with.
     #[test]
     fn centrifugal_shear_is_zero_below_the_speed_floor() {
@@ -1411,7 +1411,7 @@ mod tests {
         assert_eq!(centrifugal_shear(1e-7, 0.0, 1.0, 1.0), (0.0, 0.0, 0.0));
     }
 
-    /// Same spike run twice, once non-wrapping and once world-wrapping, and
+    /// Protects: same spike run twice, once non-wrapping and once world-wrapping, and
     /// compared at the far edge.
     #[test]
     fn hillslope_diffuse_wraps_in_x_only_when_world() {
@@ -1428,7 +1428,7 @@ mod tests {
         assert!(wrapped[7] > 0.5, "world wrap: the far edge must see it");
     }
 
-    /// A 3x3 bowl where every cell's supply drains into the single central
+    /// Protects: A 3x3 bowl where every cell's supply drains into the single central
     /// pit, checked for exact mass conservation.
     #[test]
     fn route_sediment_conserves_mass_into_a_single_pit() {
@@ -1447,7 +1447,7 @@ mod tests {
         assert!((after - before - deposited).abs() < 1e-6);
     }
 
-    /// Three cells spanning land, the intertidal band and deep water, so all
+    /// Protects: three cells spanning land, the intertidal band and deep water, so all
     /// three branches of the depth gate are exercised at once.
     #[test]
     fn apply_tidal_sedimentation_ignores_land_and_deep_water() {
@@ -1472,7 +1472,7 @@ mod tests {
 mod hillslope_extent_tests {
     use super::*;
 
-    /// The anchor is the whole safety story: at the app's own default the
+    /// Protects: the anchor is the whole safety story: at the app's own default the
     /// correction is exactly 1.0, so `WorldParams::defaults()` output — and
     /// every golden fixture — is unchanged, bit for bit.
     #[test]
@@ -1484,7 +1484,7 @@ mod hillslope_extent_tests {
         assert_eq!(hillslope_extent_scale(400.0, 1024, 0.15), 1.0);
     }
 
-    /// The defect, stated as a test: a coarse world must diffuse far less per
+    /// Protects: the defect, stated as a test: a coarse world must diffuse far less per
     /// pass than the anchor, because one 19.5 km cell is not one 390 m cell.
     ///
     /// Two ratios live here and they are easy to confuse — I did, first time.
@@ -1519,7 +1519,7 @@ mod hillslope_extent_tests {
         );
     }
 
-    /// **The one that stops an exploded height field.** A fine region wants a
+    /// Protects: **The one that stops an exploded height field.** A fine region wants a
     /// ~25 600x increase, which would take d = 0.15 to 3840 and detonate an
     /// explicit FTCS scheme whose stability bound is 0.25.
     #[test]
@@ -1538,7 +1538,7 @@ mod hillslope_extent_tests {
         }
     }
 
-    /// A `d` the caller already chose above the stability bound is passed
+    /// Protects: A `d` the caller already chose above the stability bound is passed
     /// through untouched rather than quietly weakened — `golden_parity_passes`'
     /// `hillslope_diffuse_case_2` pins the reference at d = 0.9, and parity is
     /// the contract.
@@ -1554,7 +1554,7 @@ mod hillslope_extent_tests {
         assert!(hillslope_extent_scale(40_000.0, 2048, 0.9) < 1.0);
     }
 
-    /// Degenerate inputs return the identity rather than a NaN or an infinity
+    /// Protects: degenerate inputs return the identity rather than a NaN or an infinity
     /// that would silently poison the field.
     #[test]
     fn degenerate_inputs_return_the_identity() {
@@ -1569,7 +1569,7 @@ mod hillslope_extent_tests {
         assert!(hillslope_extent_scale(800.0, 2048, 0.15).is_finite());
     }
 
-    /// Monotonic in extent: a larger map never diffuses more per pass.
+    /// Protects: monotonic in extent: a larger map never diffuses more per pass.
     #[test]
     fn the_correction_is_monotonic_in_extent() {
         // Protects: hillslope_extent_scale is monotonically non-increasing
@@ -1583,7 +1583,7 @@ mod hillslope_extent_tests {
         }
     }
 
-    /// And it reaches the kernel: scaling must actually change the field, or
+    /// Protects: and it reaches the kernel: scaling must actually change the field, or
     /// the whole correction is dead code.
     #[test]
     fn the_scale_actually_reaches_the_kernel() {

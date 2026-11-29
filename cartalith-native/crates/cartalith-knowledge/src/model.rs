@@ -100,11 +100,12 @@ pub fn vault_chunk_id(path: &str, headings: &[String], slice: usize) -> String {
     id
 }
 
+/// Tests that pin the id grammar and the citation labels as literals.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects the citation labels as literals (the panel and the consent text quote them).
+    /// Protects: the citation labels as literals (the panel and the consent text quote them).
     #[test]
     fn the_citation_labels_are_the_literals_of_ruling_dm() {
         assert_eq!(Source::World.label(), "WORLD DATA");
@@ -113,7 +114,7 @@ mod tests {
         assert_eq!(Source::Vault.key(), "vault");
     }
 
-    /// Protects id matching: a note id is answered by its chunks, a heading id by its slices, and
+    /// Protects: id matching: a note id is answered by its chunks, a heading id by its slices, and
     /// a prefix that is merely a longer name (`Kelvhold2.md`) is NOT an answer.
     #[test]
     fn a_gold_id_matches_itself_and_its_chunks_only() {
@@ -126,7 +127,7 @@ mod tests {
         assert!(id_matches("W:settlement:4", "W:settlement:4"));
     }
 
-    /// Protects the id grammar by literal.
+    /// Protects: the id grammar by literal.
     #[test]
     fn ids_are_built_by_the_documented_grammar() {
         assert_eq!(world_id("settlement", 42), "W:settlement:42");

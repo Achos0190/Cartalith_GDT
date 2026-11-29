@@ -3,8 +3,10 @@
 //! string never does (TOOLING_PLAN.md TR-1, TR-5).
 
 const NOTE: &str = "The queen hides the silver sword beneath the chapel";
+// Looks like an API key (the `sk-` prefix) so the test proves such a string never reaches the file, in a field value, a key slot or a message.
 const KEY: &str = "sk-CANARY0123456789abcdef";
 
+/// Protects: the whole privacy contract in one ordered run (a global subscriber can be installed once per process): off means no subscriber, no span, no file; on writes the allowlisted number and the span's real duration; a planted note sentence and a key-shaped string reach no field and no message; the shell hook refuses a non-name; the bridged wgpu record is kept while a non-library record is not; after `stop` nothing more is written.
 #[test]
 fn off_by_default_then_on_writes_allowlisted_fields_only() {
     // Off by default: no subscriber, a span is disabled, shell hook refuses, no file appears.

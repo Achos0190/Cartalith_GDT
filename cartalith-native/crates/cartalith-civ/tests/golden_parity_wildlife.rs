@@ -172,7 +172,7 @@ fn the_guild_tables_match_the_reference() {
     }
 }
 
-/// Every roster, entry for entry, in the reference's own order — the order
+/// Protects: every roster, entry for entry, in the reference's own order — the order
 /// is load-bearing, since `assignWildlife` slices the first `rich` of them.
 #[test]
 fn every_roster_matches_the_reference_entry_for_entry_and_in_order() {
@@ -367,7 +367,7 @@ fn current_wildlife_matches_the_reference_roster_for_roster() {
     );
 }
 
-/// Mutation checks on `regionRichness`' four constants: each has to move the
+/// Protects: mutation checks on `regionRichness`' four constants: each has to move the
 /// answer on a real captured record, or a wrong literal would sail through
 /// the golden above.
 #[test]
@@ -427,7 +427,7 @@ fn every_richness_constant_is_load_bearing() {
     assert!(region_richness(&pole, &base_o) / region_richness(&equator, &base_o) <= 1.6 + 1e-9);
 }
 
-/// The X-wrap flag has to reach both the flood fill and the circular mean —
+/// Protects: the X-wrap flag has to reach both the flood fill and the circular mean —
 /// the captured world wraps, so running it as a region must move the answer.
 #[test]
 fn the_wrap_flag_reaches_the_segmentation() {

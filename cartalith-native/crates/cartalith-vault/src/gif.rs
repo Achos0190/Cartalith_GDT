@@ -89,6 +89,7 @@ pub fn decode_gif(bytes: &[u8]) -> Result<GifFrames, String> {
     }
 }
 
+/// The decode proper, run by [`decode_gif`] under `catch_unwind`. Order matters: the header size is checked before any frame is built (a hostile header must not allocate), each frame is then composited and counted against the frame, side and byte caps, and the first cap reached turns the result into the first frame alone with [`Capped`] set. A file cut off after at least one frame keeps those frames; one cut off before its first frame is an `Err`.
 fn decode_inner(bytes: &[u8]) -> Result<GifFrames, String> {
     let dec = GifDecoder::new(Cursor::new(bytes)).map_err(|e| format!("not a readable GIF ({e})"))?;
     let (w, h) = dec.dimensions();
@@ -142,6 +143,7 @@ fn decode_inner(bytes: &[u8]) -> Result<GifFrames, String> {
     Ok(GifFrames { width: w, height: h, frames, delays_ms: delays, capped })
 }
 
+/// Tests build small GIFs with the `gif` encoder and decode them, so each cap, delay and disposal case is a known picture.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -171,12 +173,13 @@ mod tests {
         out
     }
 
+    /// The RGBA of pixel (x, y) in a frame buffer of width `w`.
     fn px(f: &[u8], w: u32, x: u32, y: u32) -> [u8; 4] {
         let i = ((y * w + x) * 4) as usize;
         [f[i], f[i + 1], f[i + 2], f[i + 3]]
     }
 
-    /// A one-frame GIF is one frame, the right size and colour, with its delay.
+    /// Protects: A one-frame GIF is one frame, the right size and colour, with its delay.
     #[test]
     fn a_static_gif_is_one_frame() {
         let g = decode_gif(&build(3, 2, &[(0, 0, 3, 2, [255, 0, 0], 7, ::gif::DisposalMethod::Keep)])).unwrap();
@@ -187,7 +190,7 @@ mod tests {
         assert_eq!(g.delays_ms, vec![70]);
     }
 
-    /// Delays are centiseconds in the file, milliseconds out, with the browsers' floor for 0.
+    /// Protects: delays are centiseconds in the file, milliseconds out, with the browsers' floor for 0.
     #[test]
     fn delays_are_read_in_ms_with_the_browsers_floor() {
         let k = ::gif::DisposalMethod::Keep;
@@ -207,7 +210,7 @@ mod tests {
         assert_eq!(g.delays_ms, vec![50, 250, 100, 100, 20]);
     }
 
-    /// Sub-rectangle frames and disposal come out composited: Keep leaves a frame, Background clears
+    /// Protects: sub-rectangle frames and disposal come out composited: Keep leaves a frame, Background clears
     /// its rectangle to transparent before the next frame draws.
     #[test]
     fn disposal_and_offsets_are_composited() {
@@ -232,7 +235,7 @@ mod tests {
         assert_eq!(px(f2, 4, 3, 3), [255, 0, 0, 255]);
     }
 
-    /// More than MAX_FRAMES falls back to the first frame and says which cap.
+    /// Protects: more than MAX_FRAMES falls back to the first frame and says which cap.
     #[test]
     fn over_the_frame_cap_is_the_first_frame_only() {
         let k = ::gif::DisposalMethod::Keep;
@@ -245,7 +248,7 @@ mod tests {
         assert_eq!((g.frames.len(), g.capped), (240, None));
     }
 
-    /// A side over MAX_SIDE_PX is the first frame only; one more pixel under it animates.
+    /// Protects: A side over MAX_SIDE_PX is the first frame only; one more pixel under it animates.
     #[test]
     fn over_the_dimension_cap_is_the_first_frame_only() {
         let k = ::gif::DisposalMethod::Keep;
@@ -257,7 +260,7 @@ mod tests {
         assert_eq!((g.frames.len(), g.capped), (2, None));
     }
 
-    /// The decoded-bytes cap: 1024 x 1024 x 4 = 4 MiB a frame, so 16 fit and a 17th does not.
+    /// Protects: the decoded-bytes cap: 1024 x 1024 x 4 = 4 MiB a frame, so 16 fit and a 17th does not.
     #[test]
     fn over_the_byte_cap_is_the_first_frame_only() {
         let k = ::gif::DisposalMethod::Keep;
@@ -271,7 +274,7 @@ mod tests {
         assert_eq!((g.frames.len(), g.capped), (1, Some(Capped::Bytes)));
     }
 
-    /// A header declaring a huge canvas is refused from the header, with no allocation.
+    /// Protects: A header declaring a huge canvas is refused from the header, with no allocation.
     #[test]
     fn a_single_frame_over_the_byte_cap_is_refused_from_the_header() {
         let mut b = b"GIF89a".to_vec();
@@ -280,7 +283,7 @@ mod tests {
         assert!(decode_gif(&b).is_err());
     }
 
-    /// Garbage, empty and cut-off input are messages, never a panic; a cut after the first frame
+    /// Protects: garbage, empty and cut-off input are messages, never a panic; a cut after the first frame
     /// keeps that frame.
     #[test]
     fn broken_gifs_are_errors_and_truncation_keeps_what_decoded() {
@@ -298,7 +301,7 @@ mod tests {
         assert_eq!(g.frames.len(), 1, "the frame before the cut stays; the broken second is dropped");
     }
 
-    /// The committed probe fixtures (`godot-project/_gif_fixtures/`, hand-written with an uncompressed LZW
+    /// Protects: the committed probe fixtures (`godot-project/_gif_fixtures/`, hand-written with an uncompressed LZW
     /// stream, so a decoder other than `gif`'s sees plain files) decode as the windowed probe expects:
     /// three 16 x 16 frames of 100 ms in red, green, blue; 250 frames held to the first; a truncated file an error.
     #[test]

@@ -57,7 +57,7 @@ fn world<'a>(f: &'a Flat, road: &'a HashMap<(i64, i64), cartalith_civ::JpRoadCel
     }
 }
 
-/// Protects F33. Route (0,9)..(23,9): points 0-19 grass, point 20 desert (0.5 km), points 21-23 grass (1.5 km).
+/// Protects: F33. Route (0,9)..(23,9): points 0-19 grass, point 20 desert (0.5 km), points 21-23 grass (1.5 km).
 /// The 1.5 km grass sliver is absorbed into the desert chunk, which then reaches the 2.0 km floor and survives.
 /// Reference label: "Hot Desert" for a 2.0 km stage that is 1.5 km grass. With the switch: "Steppe / Grassland".
 /// Both runs cut the same stages with the same km (the switch renames, never re-cuts), and the long first stage

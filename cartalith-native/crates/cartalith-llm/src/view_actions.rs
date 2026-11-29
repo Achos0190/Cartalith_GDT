@@ -190,6 +190,7 @@ pub struct ViewCatalogue {
     pub dropped: Vec<String>,
 }
 
+/// True for a fact id of lower-case letters, digits and underscores, non-empty and within `MAX_FACT_ID_CHARS`.
 fn id_ok(id: &str) -> bool {
     !id.is_empty() && id.chars().count() <= MAX_FACT_ID_CHARS && id.chars().all(|c| c.is_ascii_lowercase() || c.is_ascii_digit() || c == '_')
 }
@@ -203,6 +204,7 @@ fn forbidden(id: &str) -> Option<&'static str> {
     FORBIDDEN_STEMS.iter().copied().find(|s| probe.contains(s))
 }
 
+/// Reads one list of fact rows from the shell's context. A malformed row is dropped and recorded in `dropped` with the reason; more than `MAX_FACT_ROWS` are cut and the cut is recorded, never silent.
 fn rows_from(v: Option<&Value>, what: &str, dropped: &mut Vec<String>) -> Vec<FactRow> {
     let Some(arr) = v.and_then(Value::as_array) else { return Vec::new() };
     let mut out: Vec<FactRow> = Vec::new();
@@ -379,6 +381,7 @@ export or delete anything, and no action here does. Use only the listed actions 
 \n"
     }
 
+    /// The (at most three) names in `pool` closest to `got` by edit distance, comma-separated, for a "did you mean" in a rejection.
     fn near(&self, got: &str, pool: &[&str]) -> String {
         let mut v: Vec<(usize, &str)> = pool.iter().map(|p| (edit_distance(got, p), *p)).collect();
         v.sort();
@@ -434,6 +437,7 @@ pub struct ViewVerdict {
 }
 
 impl ViewVerdict {
+    /// A verdict that failed as a whole (a structural rule broke), with the rule and a plain reason and nothing valid, rejected or no-op.
     fn structural(rule: ViewRule, why: impl Into<String>) -> Self {
         ViewVerdict { structural: Some((rule, why.into())), summary: None, valid: vec![], rejected: vec![], noop: vec![] }
     }
@@ -480,6 +484,7 @@ impl ViewVerdict {
     }
 }
 
+/// A number as text for the preview: whole numbers without decimals, others with two (the 1e-9 whole-number tolerance is a judgement, source not recorded).
 fn num_text(x: f64) -> String {
     if (x - x.round()).abs() < 1e-9 { format!("{}", x.round() as i64) } else { format!("{x:.2}") }
 }
@@ -706,6 +711,7 @@ impl ViewCatalogue {
     }
 }
 
+/// The outcome of checking one action: a no-op (already the case, with why) or a change with its text.
 enum Checked {
     Noop(String),
     Change(ViewChange, String),

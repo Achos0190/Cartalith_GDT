@@ -75,15 +75,19 @@ pub trait KeyStore {
 pub struct NoStore;
 
 impl KeyStore for NoStore {
+    /// Never available.
     fn available(&self) -> bool {
         false
     }
+    /// Always `Err(Unavailable)`; there is nothing to read.
     fn read(&self, _: &str) -> Result<Option<String>, StoreError> {
         Err(StoreError::Unavailable)
     }
+    /// Always `Err(Unavailable)`; the secret is not kept anywhere.
     fn write(&self, _: &str, _: &str) -> Result<(), StoreError> {
         Err(StoreError::Unavailable)
     }
+    /// Always `Err(Unavailable)`.
     fn delete(&self, _: &str) -> Result<(), StoreError> {
         Err(StoreError::Unavailable)
     }
@@ -97,16 +101,20 @@ pub struct MemoryStore {
 }
 
 impl KeyStore for MemoryStore {
+    /// Always available.
     fn available(&self) -> bool {
         true
     }
+    /// The stored secret, or `Ok(None)` for an account never written.
     fn read(&self, account: &str) -> Result<Option<String>, StoreError> {
         Ok(self.items.borrow().get(account).cloned())
     }
+    /// Stores or replaces the secret in memory only.
     fn write(&self, account: &str, secret: &str) -> Result<(), StoreError> {
         self.items.borrow_mut().insert(account.to_owned(), secret.to_owned());
         Ok(())
     }
+    /// Removes the secret; removing an absent account succeeds, as the trait requires.
     fn delete(&self, account: &str) -> Result<(), StoreError> {
         self.items.borrow_mut().remove(account);
         Ok(())

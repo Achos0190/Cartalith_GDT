@@ -100,7 +100,7 @@ fn walking() -> JpPlan {
     JpPlan { transport: "Walking".into(), ..JpPlan::default() }
 }
 
-/// Protects the alignment threshold as a literal: `1 / 1.5` (Leopold and
+/// Protects: the alignment threshold as a literal: `1 / 1.5` (Leopold and
 /// Wolman's meander sinuosity), the recommendation margin and the least saving,
 /// so a change to any of them is deliberate.
 #[test]
@@ -110,7 +110,7 @@ fn eta_min_is_one_over_the_meander_sinuosity() {
     assert!((cartalith_civ::river_stretch::MIN_SAVING_DAYS - 0.05).abs() < 1e-15);
 }
 
-/// Protects the stretch finder: a river running beside the route three cells off
+/// Protects: the stretch finder: a river running beside the route three cells off
 /// is one downstream candidate over the channel cells level with the route
 /// (x = 4..=35, 32 cells; the cells beyond either end tie on route km and are
 /// longer), entering at the route's first point and leaving at its last, with
@@ -131,7 +131,7 @@ fn a_parallel_river_is_one_downstream_candidate() {
     assert!((c.channel_km - 31.0 * 12.0).abs() < 1e-9, "{}", c.channel_km);
 }
 
-/// Protects the corridor: the same river two cells beyond the radius is not
+/// Protects: the corridor: the same river two cells beyond the radius is not
 /// offered, and a route with no river network has no candidates.
 #[test]
 fn a_river_beyond_the_corridor_or_no_network_offers_nothing() {
@@ -144,7 +144,7 @@ fn a_river_beyond_the_corridor_or_no_network_offers_nothing() {
     assert!(jp_river_candidates(&no_net, &east(), 4.0, 24.0).is_empty());
 }
 
-/// Protects the navigability gate: the same channel at order 2 (below
+/// Protects: the navigability gate: the same channel at order 2 (below
 /// `NAVIGABLE_ORDER` 3) is never a candidate.
 #[test]
 fn a_channel_below_the_navigable_order_is_not_offered() {
@@ -153,7 +153,7 @@ fn a_channel_below_the_navigable_order_is_not_offered() {
     assert!(jp_river_candidates(&r.world(&road), &east(), 4.0, 24.0).is_empty());
 }
 
-/// Protects the direction: the route walked west is offered the same channel
+/// Protects: the direction: the route walked west is offered the same channel
 /// upstream, in travel order (east end first).
 #[test]
 fn a_route_against_the_flow_is_offered_upstream() {
@@ -166,7 +166,7 @@ fn a_route_against_the_flow_is_offered_upstream() {
     assert_eq!(c[0].cells[0], ROW * W + 35);
 }
 
-/// Protects the alignment rule: a channel crossing the route at right angles
+/// Protects: the alignment rule: a channel crossing the route at right angles
 /// (north to south along x = 20) makes no progress along it and is not offered.
 #[test]
 fn a_river_across_the_route_is_not_offered() {
@@ -186,7 +186,7 @@ fn a_river_across_the_route_is_not_offered() {
     assert!(jp_river_candidates(&r.world(&road), &east(), 4.0, 24.0).is_empty());
 }
 
-/// Protects the alignment threshold itself: a channel that winds down and up
+/// Protects: the alignment threshold itself: a channel that winds down and up
 /// between rows 7 and 11 while it advances one column (a sinuosity near 5, far
 /// past the meander threshold) beside the route is never offered, though every
 /// cell is inside the corridor and the whole stretch is long enough.
@@ -216,7 +216,7 @@ fn a_river_winding_far_more_than_a_meander_is_not_offered() {
     assert!(jp_river_candidates(&w, &east(), 8.0, 24.0).is_empty());
 }
 
-/// Protects owner question Q6's interim default: a party with a pack animal is
+/// Protects: owner question Q6's interim default: a party with a pack animal is
 /// offered no river stretch and is told why (its animals would otherwise vanish
 /// from the costing aboard), while the same party walking is offered one.
 #[test]
@@ -239,7 +239,7 @@ fn a_party_with_animals_is_told_why_no_stretch_is_offered() {
     assert_eq!(refused, Err(cartalith_civ::river_stretch::NOTE_ANIMALS_ABOARD));
 }
 
-/// Protects the minimum length: a stretch shorter than `min_km` along the route is
+/// Protects: the minimum length: a stretch shorter than `min_km` along the route is
 /// not offered (the whole stretch is 31 x 12 = 372 route km here).
 #[test]
 fn a_stretch_shorter_than_the_minimum_is_not_offered() {
@@ -257,7 +257,7 @@ fn leg(r: &Rv, vessel: Option<&str>) -> JpRiverLeg {
     JpRiverLeg { cells: c.cells, entry: pts[c.entry_k], exit: pts[c.exit_k], vessel: vessel.map(str::to_string) }
 }
 
-/// Protects the leg itself: a walking journey with the leg accepted plans the
+/// Protects: the leg itself: a walking journey with the leg accepted plans the
 /// channel as a river stage on its leg (whatever the transport), sails the leg's
 /// own hull, and travels fewer days than walking the whole way; with no leg the plan
 /// has no river stage at all.
@@ -287,7 +287,7 @@ fn an_accepted_leg_is_sailed_whatever_the_transport() {
     assert!(b < a, "sailing {b} d vs walking {a} d");
 }
 
-/// Protects the drop rule: a leg whose channel is no longer navigable (the
+/// Protects: the drop rule: a leg whose channel is no longer navigable (the
 /// world's rivers changed) is dropped with its reason, never moved onto another
 /// channel, and the journey plans exactly as with no leg.
 #[test]
@@ -312,7 +312,7 @@ fn a_leg_on_a_changed_river_is_dropped_not_moved() {
     assert_eq!(with.river_legs_dropped.len(), 1);
 }
 
-/// Protects the route check: a leg whose entry the route no longer passes is
+/// Protects: the route check: a leg whose entry the route no longer passes is
 /// dropped with that reason.
 #[test]
 fn a_leg_off_the_route_is_dropped() {
@@ -325,7 +325,7 @@ fn a_leg_off_the_route_is_dropped() {
     assert!(s.dropped[0].reason.contains("no longer passes"), "{}", s.dropped[0].reason);
 }
 
-/// Protects the splice: the spliced route is the route to the entry point, every
+/// Protects: the splice: the spliced route is the route to the entry point, every
 /// channel cell's centre, then the route from the exit point, with each spliced
 /// point marked by its leg.
 #[test]
@@ -344,7 +344,7 @@ fn the_splice_puts_the_channel_between_entry_and_exit() {
     assert_eq!((s.leg_of[0], s.leg_of[33]), (None, None));
 }
 
-/// Protects the vessel ranking on a real leg: hulls that cannot work a river are
+/// Protects: the vessel ranking on a real leg: hulls that cannot work a river are
 /// reported with the planner's own refusal, the rest are costed, and the
 /// recommendation is the cheapest hull within the margin of the fastest (an
 /// independent check over the ranks, not the function's own loop).
@@ -396,7 +396,7 @@ fn two_terrains() -> Rv {
     r
 }
 
-/// Protects the hops (verifier finding, 2026-11-13): the overland steps from the
+/// Protects: the hops (verifier finding, 2026-11-13): the overland steps from the
 /// route onto the river and back are walked, never sailed. The route runs along
 /// row 1, seven cells north of the channel, so each hop is 7 x 12 = 84 km; the
 /// leg spans the whole route, so the plan's land km are exactly the two hops and
@@ -427,7 +427,7 @@ fn the_hops_onto_and_off_the_river_are_walked() {
     assert_eq!((last.river_leg, rp[last.i0]), (None, (35.0, ROW as f64)));
 }
 
-/// Protects the cut (verifier finding, 2026-11-13: a 20 km leg re-partitioned
+/// Protects: the cut (verifier finding, 2026-11-13: a 20 km leg re-partitioned
 /// unrelated land and was offered as saving days the river did not buy): a stage
 /// of the route as walked that no leg touches is planned exactly as walked
 /// (terrain, condition, infrastructure, km, climb), every stage is either a
@@ -466,7 +466,7 @@ fn a_leg_leaves_the_stages_it_does_not_touch_as_walked() {
     }
 }
 
-/// Protects the override keys (verifier finding, 2026-11-13): a per-stage
+/// Protects: the override keys (verifier finding, 2026-11-13): a per-stage
 /// override is keyed by the stage of the route as walked, so accepting a leg,
 /// which inserts stages, applies it to the same ground and never to the leg's
 /// stage that now holds the same number.
@@ -491,7 +491,7 @@ fn an_override_stays_on_its_walked_stage_when_a_leg_is_accepted() {
     assert_ne!(sail.stages[lastw].base, Some(lastw));
 }
 
-/// Protects progress measured on the route's line (verifier finding,
+/// Protects: progress measured on the route's line (verifier finding,
 /// 2026-11-13): a route drawn on sparse points (5 cells apart, as a route drawn
 /// on a way's own points is) crossing a river at 53 degrees, past the 48 the
 /// alignment rule allows, is not offered, though crediting each channel cell
@@ -529,7 +529,7 @@ fn a_crossing_on_a_sparse_route_is_not_offered() {
     assert!(jp_river_candidates(&w, &pts, 4.0, 24.0).is_empty());
 }
 
-/// Protects the party's path (verifier finding, 2026-11-13): a plan with a leg
+/// Protects: the party's path (verifier finding, 2026-11-13): a plan with a leg
 /// is replayed on the route its stages index (`JourneyTimeline::points`), so a
 /// party dated to a point on the leg is drawn on the river (row 8), not on the
 /// committed route's point of the same number (row 1).
@@ -568,7 +568,7 @@ fn channel(cells: &[(usize, usize)]) -> Rv {
     r
 }
 
-/// Protects the channel's own minimum (verifier finding, 2026-11-13: one-step
+/// Protects: the channel's own minimum (verifier finding, 2026-11-13: one-step
 /// channels of 19.6 km were offered where the minimum was 39 km): a route that
 /// doubles back (east along row 5, then west along row 8) has a one-cell
 /// channel between its two arms whose progress along the route is hundreds of
@@ -589,7 +589,7 @@ fn a_channel_shorter_than_the_water_gap_is_not_offered_across_a_bend() {
     assert!(c[0].route_km > 100.0 && (c[0].channel_km - 12.0).abs() < 1e-9, "{:?}", c[0]);
 }
 
-/// Protects the end points of a stretch inside long route segments: on a route
+/// Protects: the end points of a stretch inside long route segments: on a route
 /// drawn on points six cells apart, a channel whose two ends are both nearest
 /// one route point (x = 16) is still offered, leaving the route at the start of
 /// its first end's segment (x = 10, point 1) and rejoining it at the end of its
@@ -616,7 +616,7 @@ fn broken_river() -> Rv {
     r
 }
 
-/// Protects the decline (Ruling EU item 3, the 2026-11-13 leftover): a declined
+/// Protects: the decline (Ruling EU item 3, the 2026-11-13 leftover): a declined
 /// stretch frees its measuring slot, so the next candidate is measured and offered
 /// on the following compute, as `MAX_MEASURED`'s doc says. Four literals, each the
 /// fixture measured once: with the bound at 1 the first compute offers one stretch

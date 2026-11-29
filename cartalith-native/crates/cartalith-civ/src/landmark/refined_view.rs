@@ -650,7 +650,7 @@ mod tests {
         }
     }
 
-    /// **The crop-and-overlay machinery is exact.** Pinned to the coarse model,
+    /// Protects: **The crop-and-overlay machinery is exact.** Pinned to the coarse model,
     /// a refined viewshed over a rectangle equals the whole-map field's cells in
     /// that rectangle **bit for bit** — flat world, a wrapping world with the
     /// rectangle hugging each seam edge, and a rectangle wide enough that the
@@ -736,7 +736,7 @@ mod tests {
         (f, gw, gh, hill)
     }
 
-    /// **The refined pass does what the coarse one cannot, and scoring reads it
+    /// Protects: **The refined pass does what the coarse one cannot, and scoring reads it
     /// only for the covered cells.** The town is 120 cells from the hill; the
     /// coarse horizon is 104, so the coarse field says nobody sees the summit.
     /// A fresh refined view over the hill says the town does, `Derived` takes
@@ -783,7 +783,7 @@ mod tests {
         assert!(!coarse.d.view_reach_label(hi, gw, c).contains("refined"));
     }
 
-    /// **Stale falls back to coarse, and says why.** A sculpt of one cell the
+    /// Protects: **Stale falls back to coarse, and says why.** A sculpt of one cell the
     /// window reads is `StaleTerrain`; a sculpt beyond the horizon of the
     /// rectangle is not a change to this result and leaves it `Fresh`. A new
     /// town is `StaleObservers`, not terrain.
@@ -835,7 +835,7 @@ mod tests {
         assert_eq!(status(&f, &[]), RefineStatus::StaleObservers);
     }
 
-    /// Stale scoring is exactly never-refined scoring: `Derived` ignores a
+    /// Protects: stale scoring is exactly never-refined scoring: `Derived` ignores a
     /// result whose status is not `Fresh`, field and label both.
     #[test]
     fn scoring_ignores_a_stale_refined_view_completely() {
@@ -864,7 +864,7 @@ mod tests {
         assert!(!stale.d.view_reach_label(hi, gw, inp.cell_km()).contains("refined"));
     }
 
-    /// **End to end through the store, which is what the shell holds.** The
+    /// Protects: **End to end through the store, which is what the shell holds.** The
     /// hill is a peak; with a fresh refined view the chain says the town
     /// watches it (weight 1.0, "(refined)"), without it the coarse chain says
     /// 0.0; `invalidate()` keeps the stored result (Ruling AT says stale, not
@@ -916,7 +916,7 @@ mod tests {
         assert_eq!(stale, never, "a stale result must read exactly like never having refined");
     }
 
-    /// Every refusal, and that none of them is a field of zeros.
+    /// Protects: every refusal, and that none of them is a field of zeros.
     #[test]
     fn a_refine_that_cannot_be_honest_is_refused_not_zero_filled() {
         // Protects: compute refuses an empty/out-of-grid view, an oversized view, no cell size,
@@ -958,7 +958,7 @@ mod tests {
         assert_eq!(compute(&none, ok).unwrap_err(), RefineError::NoObservers, "a hidden way is not an observer");
     }
 
-    /// `within_reach` against an independent oracle: for every observer cell on
+    /// Protects: `within_reach` against an independent oracle: for every observer cell on
     /// a small wrapping and a small flat grid, "is any cell of the rectangle
     /// within Chebyshev distance `r`" computed by brute force over the
     /// rectangle's cells with a circular column distance.
@@ -1002,7 +1002,7 @@ mod tests {
         }
     }
 
-    /// The stored form is validated on the way in, and the hex key codec is
+    /// Protects: the stored form is validated on the way in, and the hex key codec is
     /// exact.
     #[test]
     fn from_parts_refuses_what_disagrees_with_itself_and_keys_round_trip() {
@@ -1036,7 +1036,7 @@ mod tests {
         }
     }
 
-    /// The shipping model is what it says: refined road samples carry the same
+    /// Protects: the shipping model is what it says: refined road samples carry the same
     /// weight per km as the coarse ones, and the cap respects the step budget.
     #[test]
     fn the_shipping_model_keeps_a_kilometre_of_road_worth_the_same_and_stays_inside_the_budget() {

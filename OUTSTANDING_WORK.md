@@ -124,7 +124,8 @@ GUI, then engine, then the LLM interface).
 - Search field lag of 10-40 s on the 6T (not reproduced on desktop): time a keystroke on the device.
 
 ### Discipline, tests and documents
-- Ruling BK: annotate existing code for a human auditor (large; batch log in the archive). `find_gaps.py`.
+- Ruling BK: annotate existing code for a human auditor (large). Count with `cartalith-native/tools/find_gaps.py`; the live batch log, the scan's blind spots and the next order are `cartalith-native/docs/evidence/bk-annotation-batches.md` (batches 1 to 34 are in the archive). After batch 35: Rust 710 items / 451 tests / 189 consts left, shell 383 `func`s; worst `cartalith-godot` (346/28/99), `cartalith-civ` (156/56/35), `cartalith-llm` tests, `cartalith-urban`, `cartalith-engine`.
+- Defects left from the annotation pass (batch 35; not fixed, comments only): `cartalith-trace` `Fields::record_f64` writes NaN or infinity as `0`, so a missing figure and a real zero look the same in a trace line; `cartalith-godot` `chronos_bridge::now_secs` returns `0` (1970) when the clock is before the epoch, a plausible time for "unknown" on a stored decision.
 - (held: no HTML work, owner 2026-11-29) Reference: v2.71's function index and drift file (the file is in `reference/`; neither exists). `RC_ENGINE_CHANGES.md`.
 
 ### Device passes (owner-run)

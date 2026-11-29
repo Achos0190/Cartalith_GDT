@@ -185,11 +185,13 @@ pub(crate) fn rough_receiver(field: &[f32], gw: usize, gh: usize, i: usize, worl
     best
 }
 
+/// Tests of the shipped roughness: its literals, its seeded bounded noise, and that rough receivers are strictly lower and turn flow off the grid axis on a planar slope.
 #[cfg(test)]
 mod tests {
     use super::*;
 
     /// A planar slope falling to the east by `g` per cell, `w` x `h`.
+    /// A planar slope: height 10 at x = 0 falling by `g` per cell to the east.
     fn ramp(w: usize, h: usize, g: f32) -> Vec<f32> {
         (0..w * h).map(|i| 10.0 - g * (i % w) as f32).collect()
     }

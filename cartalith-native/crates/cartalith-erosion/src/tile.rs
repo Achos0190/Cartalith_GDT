@@ -622,7 +622,7 @@ mod tests {
 
     // -- the ring ------------------------------------------------------------
 
-    /// **The seam guarantee.** Every ring cell comes out bit-identical, and the
+    /// Protects: **The seam guarantee.** Every ring cell comes out bit-identical, and the
     /// interior does not — a test that only checked the first half would pass
     /// on a `tile_erode` that did nothing at all.
     #[test]
@@ -662,7 +662,7 @@ mod tests {
         );
     }
 
-    /// **The two halves of the ring guarantee a mutation test found were only
+    /// Protects: **The two halves of the ring guarantee a mutation test found were only
     /// holding by accident**, added after it did rather than claimed before.
     ///
     /// The bit-identity above is really three guards inside
@@ -741,7 +741,7 @@ mod tests {
         assert!(raised > 0, "no ring cell rises without the pin at uplift {}, so this case still proves nothing", p.uplift);
     }
 
-    /// The pin is a live parameter, not a documented intention: running the
+    /// Protects: the pin is a live parameter, not a documented intention: running the
     /// bare kernel over the same tile with no pin **does** move the ring, so
     /// the bit-identity above is [`tile_erode`]'s doing.
     #[test]
@@ -770,7 +770,7 @@ mod tests {
 
     // -- determinism ---------------------------------------------------------
 
-    /// Same inputs, bit-identical output — including from separately allocated
+    /// Protects: same inputs, bit-identical output — including from separately allocated
     /// copies of every input, so nothing has leaked in from an address or an
     /// allocation order.
     #[test]
@@ -800,7 +800,7 @@ mod tests {
 
     // -- every input reaches the output --------------------------------------
 
-    /// `MISTAKES.md`'s "add a capability" rule applied literally: *derive the
+    /// Protects: `MISTAKES.md`'s "add a capability" rule applied literally: *derive the
     /// list from the definition — every argument of the function you are
     /// guarding — exercise each in turn, change each input and confirm the
     /// dependent thing reacts.*
@@ -900,7 +900,7 @@ mod tests {
 
     // -- refusals ------------------------------------------------------------
 
-    /// Each refusal is reachable from a caller that has assembled the tile
+    /// Protects: each refusal is reachable from a caller that has assembled the tile
     /// wrongly, and each would otherwise be a panic deep inside the kernel
     /// after the expensive fill had already run — or, worse, a plausible
     /// answer over the wrong grid.
@@ -958,7 +958,7 @@ mod tests {
         assert!(std::panic::catch_unwind(|| uniform_area_seed(4, 4, 0)).is_err(), "refine 0 must be refused");
     }
 
-    /// [`uniform_area_seed`] is the unit convention, so it is asserted against
+    /// Protects: [`uniform_area_seed`] is the unit convention, so it is asserted against
     /// literals rather than against the expression that produced it
     /// (`MISTAKES.md`: an assertion written against the very field it is
     /// checking holds for every value of that field).
@@ -979,7 +979,7 @@ mod tests {
         }
     }
 
-    /// The ring is the perimeter and nothing else — the corner cells included
+    /// Protects: the ring is the perimeter and nothing else — the corner cells included
     /// once each, and a three-cell axis leaving exactly one interior line.
     #[test]
     fn the_ring_mask_is_the_perimeter() {

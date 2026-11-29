@@ -147,7 +147,7 @@ mod tests {
 
     use wgpu::DeviceType::{Cpu, DiscreteGpu, IntegratedGpu, Other, VirtualGpu};
 
-    /// Every branch of [`classify`]'s device-class/mobility decision, and the
+    /// Protects: every branch of [`classify`]'s device-class/mobility decision, and the
     /// [`ComputeTier`] ordering `classify` relies on for its `Ord` derive to
     /// mean "at least this capable".
     #[test]
@@ -166,7 +166,7 @@ mod tests {
         assert!(ComputeTier::CpuOnly < ComputeTier::GpuBasic && ComputeTier::GpuStandard < ComputeTier::GpuHigh);
     }
 
-    /// The largest grid is 8192², one f32 buffer of which is exactly 256 MiB.
+    /// Protects: the largest grid is 8192², one f32 buffer of which is exactly 256 MiB.
     /// One byte less and the device falls to Basic.
     #[test]
     fn buffer_ceiling_boundary_is_one_8192_squared_f32_grid() {
@@ -182,7 +182,7 @@ mod tests {
         assert_eq!(classify(Some(&d), false), ComputeTier::GpuBasic);
     }
 
-    /// Each of [`runs_every_kernel`]'s four checks demotes to `CpuOnly` on
+    /// Protects: each of [`runs_every_kernel`]'s four checks demotes to `CpuOnly` on
     /// its own when it fails, and every one passing at exactly its floor
     /// value still runs the GPU path -- the floors are inclusive, not strict.
     #[test]
@@ -213,7 +213,7 @@ mod tests {
         assert_eq!(classify(Some(&d), false), ComputeTier::GpuHigh);
     }
 
-    /// Memory pressure: a readback that failed at the largest grid demotes the
+    /// Protects: memory pressure: a readback that failed at the largest grid demotes the
     /// device; one that failed only above it does not.
     #[test]
     fn a_readback_failure_at_the_largest_grid_demotes() {
@@ -230,7 +230,7 @@ mod tests {
         crate::clear_readback_failures();
     }
 
-    /// The constants against the files they mirror, not against themselves.
+    /// Protects: the constants against the files they mirror, not against themselves.
     #[test]
     fn constants_match_the_shaders_and_the_new_world_dialog() {
         // Protects: the workgroup-size and grid-ceiling constants against the
@@ -262,7 +262,7 @@ mod tests {
         assert_eq!(REUSED_STAGE_MAX_STORAGE_BUFFERS, 8);
     }
 
-    /// Runs with or without a GPU: prints what this machine is, and holds the
+    /// Protects: runs with or without a GPU: prints what this machine is, and holds the
     /// one invariant that needs no hardware knowledge.
     #[test]
     fn compute_tier_on_this_machine() {

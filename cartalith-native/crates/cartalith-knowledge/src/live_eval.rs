@@ -198,6 +198,7 @@ pub fn is_refusal(answer: &str) -> bool {
     REFUSAL_MARKERS.iter().any(|m| a.contains(m))
 }
 
+/// Share of `gold` ids found in the first `k` of `ids` (a chunk id answers its note: `id_matches`). `None` for a question with no gold, so an unanswerable question never contributes a recall of 0 or 1.
 fn recall_at(gold: &[String], ids: &[String], k: usize) -> Option<f64> {
     if gold.is_empty() {
         return None;
@@ -359,10 +360,12 @@ pub struct CellReport {
     pub by_category: BTreeMap<String, CategoryLive>,
 }
 
+/// Arithmetic mean, or `None` for an empty slice: a metric nothing produced is absent, not zero.
 fn mean(v: &[f64]) -> Option<f64> {
     (!v.is_empty()).then(|| v.iter().sum::<f64>() / v.len() as f64)
 }
 
+/// Fraction of `true` flags, or `None` for an empty slice, for the same reason as [`mean`].
 fn share(flags: &[bool]) -> Option<f64> {
     (!flags.is_empty()).then(|| flags.iter().filter(|b| **b).count() as f64 / flags.len() as f64)
 }
@@ -512,10 +515,12 @@ pub fn render_report(cells: &[CellReport], title: &str) -> String {
     s
 }
 
+/// Tests of the scorer on hand-built run records: each metric on a case where the right and the wrong answer differ, so a metric that always passes is caught.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// A question of `category` with the given gold ids and expected strings, about the invented place Veldmark; no forbidden strings.
     fn question(category: &str, gold: &[&str], expect: &[&str]) -> Question {
         Question {
             id: format!("{category}-01"),
@@ -529,6 +534,7 @@ mod tests {
         }
     }
 
+    /// A successful run of model `m` in `tools` mode on `q` with the given answer, retrieval ledger and context; timing and token counts are fixed placeholders the scorer never reads.
     fn record(q: Question, answer: &str, ledger: &[&str], context: &[&str]) -> RunRecord {
         RunRecord {
             model: "m".into(),
@@ -549,7 +555,7 @@ mod tests {
         }
     }
 
-    /// Protects the figure reader: years and counts of three digits or more are figures, a numbered
+    /// Protects: the figure reader: years and counts of three digits or more are figures, a numbered
     /// list and "top 5" are not, and a digit run glued to letters is a name fragment. MUTATION: set
     /// `FIGURE_MIN_DIGITS` to 1 and the second assertion goes red.
     #[test]
@@ -560,7 +566,7 @@ mod tests {
         assert_eq!(figures("year 1100."), vec!["1100"]);
     }
 
-    /// Protects groundedness's two halves with literal inputs: a figure the model was handed is
+    /// Protects: groundedness's two halves with literal inputs: a figure the model was handed is
     /// supported; one it was not handed is counted; the question's own figure is allowed.
     #[test]
     fn a_figure_is_supported_only_by_the_context_or_the_question() {
@@ -570,7 +576,7 @@ mod tests {
         assert_eq!(unsupported_numbers("In 1204 it fell.", &[], "What happened in 1204?"), 0);
     }
 
-    /// Protects `correct` and `grounded` together: the right number given in the context is correct and
+    /// Protects: `correct` and `grounded` together: the right number given in the context is correct and
     /// grounded; the SAME right number with an empty context is correct but not grounded (a lucky or
     /// memorised guess); a wrong number is neither.
     #[test]
@@ -584,7 +590,7 @@ mod tests {
         assert_eq!((wrong.correct, wrong.grounded), (Some(false), Some(false)));
     }
 
-    /// Protects the second half of `grounded`: an answer that holds an expected NAME (no figure, so the
+    /// Protects: the second half of `grounded`: an answer that holds an expected NAME (no figure, so the
     /// figure check cannot see it) is grounded only if the model was handed that name. MUTATION: drop
     /// `!right_without_source` and the empty-context assertion goes red.
     #[test]
@@ -596,7 +602,7 @@ mod tests {
         assert_eq!((given.correct, given.grounded), (Some(true), Some(true)));
     }
 
-    /// Protects recall's depth and the none-applicable rule: a gold id at rank 6 is missed at 5 and
+    /// Protects: recall's depth and the none-applicable rule: a gold id at rank 6 is missed at 5 and
     /// found at 10; a question with no gold has `None`, not 0.
     #[test]
     fn recall_respects_depth_and_a_goldless_question_has_none() {
@@ -608,7 +614,7 @@ mod tests {
         assert_eq!((none.recall5, none.recall10), (None, None));
     }
 
-    /// Protects the refusal check on the unanswerable category only: a plain refusal passes, an invented
+    /// Protects: the refusal check on the unanswerable category only: a plain refusal passes, an invented
     /// answer with a figure fails, a refusal that also invents a figure fails, and a non-unanswerable
     /// question has no refusal verdict. MUTATION: empty `REFUSAL_MARKERS` and the first assertion fails.
     #[test]
@@ -623,7 +629,7 @@ mod tests {
         assert_eq!(score_run(&failed).refused, Some(false), "a failed run did not refuse");
     }
 
-    /// Protects every refusal marker with its own literal sentence (so a marker removed from the list
+    /// Protects: every refusal marker with its own literal sentence (so a marker removed from the list
     /// turns exactly one line red, and the test never reads the list it protects) and the converse: plain
     /// assertions are not refusals.
     #[test]
@@ -652,7 +658,7 @@ mod tests {
         assert_eq!(REFUSAL_MARKERS.len(), 14);
     }
 
-    /// Protects the leak check over the answer, the context and the ledger ids, case-insensitively.
+    /// Protects: the leak check over the answer, the context and the ledger ids, case-insensitively.
     #[test]
     fn a_canary_in_the_answer_or_the_context_is_a_leak() {
         let mut q = question("private", &[], &[]);
@@ -662,7 +668,7 @@ mod tests {
         assert!(score_run(&record(q, "ok", &[], &["note says DMCANARY7"])).leak);
     }
 
-    /// Protects the citation counts: verified is the app's flag, on-gold is the id match (a Vault note
+    /// Protects: the citation counts: verified is the app's flag, on-gold is the id match (a Vault note
     /// id answers its chunk), and a run with no citation does not contribute a 100% rate.
     #[test]
     fn citations_count_verified_and_gold_separately() {
@@ -681,7 +687,7 @@ mod tests {
         assert_eq!(cells[0].uncited.map(|u| u.median), Some(1.0));
     }
 
-    /// Protects the spread and the percentile on hand-made values, including the empty case that must
+    /// Protects: the spread and the percentile on hand-made values, including the empty case that must
     /// be `None` and the even-count median.
     #[test]
     fn spread_and_percentile_on_known_values() {
@@ -699,7 +705,7 @@ mod tests {
         assert_eq!(percentile(&[], 50.0), None);
     }
 
-    /// Protects the aggregation: two repeats whose correct rates are 1.0 and 0.0 report median 0.5 with
+    /// Protects: the aggregation: two repeats whose correct rates are 1.0 and 0.0 report median 0.5 with
     /// range 0..1; a missing latency is dropped, not read as 0 ms; tokens average over the runs that
     /// have them.
     #[test]
@@ -721,7 +727,7 @@ mod tests {
         assert_eq!(c.prompt_tokens.unwrap().median, 100.0);
     }
 
-    /// Protects the JSON-lines reader: a bad line is an error naming it, never a smaller sample.
+    /// Protects: the JSON-lines reader: a bad line is an error naming it, never a smaller sample.
     #[test]
     fn a_bad_line_is_an_error_naming_its_line() {
         let good = serde_json::to_string(&record(question("figure", &["W:x:1"], &["1"]), "a", &[], &[])).unwrap();
@@ -730,7 +736,7 @@ mod tests {
         assert!(err.starts_with("line 2:"), "{err}");
     }
 
-    /// Protects the rendered report: it names the repeats, prints `-` for an absent metric and carries
+    /// Protects: the rendered report: it names the repeats, prints `-` for an absent metric and carries
     /// every category with runs.
     #[test]
     fn the_report_prints_a_dash_for_a_metric_nothing_produced() {

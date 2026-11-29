@@ -93,6 +93,7 @@ pub const DIR_NAME: &str = "llm_keystore";
 #[cfg(target_os = "android")]
 pub use jvm_side::{available, delete, read, write};
 
+/// The Android half proper: JNI access to the Keystore. Compiled only on Android; everything above it (the file format and names) is pure and tested on every platform. Every JNI call goes through [`Env`], which clears a pending exception after each call instead of describing it (see "MUST NEVER" above).
 #[cfg(target_os = "android")]
 mod jvm_side {
     use super::{DIR_NAME, alias_for, blob, file_name_for};
@@ -106,7 +107,9 @@ mod jvm_side {
     use std::sync::OnceLock;
 
     unsafe extern "C" {
+        /// bionic's `dlopen`, declared here so no extra crate is needed to look `JNI_GetCreatedJavaVMs` up at run time (see "HOW THE JVM IS FOUND").
         fn dlopen(filename: *const c_char, flag: c_int) -> *mut c_void;
+        /// bionic's `dlsym`: the address of `symbol` in an opened library, or null.
         fn dlsym(handle: *mut c_void, symbol: *const c_char) -> *mut c_void;
     }
     /// bionic's `RTLD_NOW` (`<dlfcn.h>`: `RTLD_NOW 2`).
@@ -116,6 +119,7 @@ mod jvm_side {
     const PURPOSES: jint = 3;
     /// `Cipher.ENCRYPT_MODE` / `Cipher.DECRYPT_MODE` (1 / 2, Java SE).
     const ENCRYPT_MODE: jint = 1;
+    // `Cipher.DECRYPT_MODE`; the pair is documented on `ENCRYPT_MODE` above.
     const DECRYPT_MODE: jint = 2;
     /// AES key size, bits.
     const KEY_BITS: jint = 256;
@@ -167,6 +171,7 @@ mod jvm_side {
     }
 
     impl Drop for Env {
+        /// Detaches the thread only if this guard attached it; a thread that was already attached (Godot's main thread) is left attached.
         fn drop(&mut self) {
             if self.attached_here {
                 // SAFETY: this thread was attached by `Env::get` on `self.vm`.
@@ -179,6 +184,7 @@ mod jvm_side {
     const JAVA_FAILED: StoreError = StoreError::Failed("the Android Keystore refused the operation");
 
     impl Env {
+        /// The env of the calling thread: reuses an attached thread, attaches a detached one (and detaches on drop), and fails with a fixed reason if there is no JVM or the attach fails. No Java exception can be pending here.
         fn get() -> Result<Env, StoreError> {
             let vm = vm().ok_or(NO_JVM)?;
             let mut env: *mut c_void = std::ptr::null_mut();
@@ -218,18 +224,21 @@ mod jvm_side {
             if self.failed() || v.is_null_ref() { Err(JAVA_FAILED) } else { Ok(v) }
         }
 
+        /// `FindClass`, as a checked call: null or an exception is an error.
         fn class(&self, name: &std::ffi::CStr) -> Result<jclass, StoreError> {
             // SAFETY: NUL-terminated class name; result checked by `ok`.
             let c = unsafe { ((**self.env).v1_6.FindClass)(self.env, name.as_ptr()) };
             self.ok(c)
         }
 
+        /// `GetMethodID` for an instance method; the JNI signature is written beside every call site.
         fn method(&self, c: jclass, name: &std::ffi::CStr, sig: &std::ffi::CStr) -> Result<jmethodID, StoreError> {
             // SAFETY: `c` is a live class ref; strings NUL-terminated.
             let m = unsafe { ((**self.env).v1_6.GetMethodID)(self.env, c, name.as_ptr(), sig.as_ptr()) };
             self.ok(m)
         }
 
+        /// `GetStaticMethodID`, checked like [`Env::method`].
         fn static_method(
             &self,
             c: jclass,
@@ -241,6 +250,7 @@ mod jvm_side {
             self.ok(m)
         }
 
+        /// A Java `String` from `s`. Fails on an interior NUL. Only fixed ASCII (aliases, algorithm names) is passed through it, never the key.
         fn string(&self, s: &str) -> Result<jobject, StoreError> {
             let c = CString::new(s).map_err(|_| JAVA_FAILED)?;
             // SAFETY: NUL-terminated modified-UTF-8 (the inputs here are ASCII).
@@ -248,6 +258,7 @@ mod jvm_side {
             self.ok(j)
         }
 
+        /// A Java `byte[]` holding a copy of `b`. The caller [`Env::wipe`]s it if it held the plaintext.
         fn bytes(&self, b: &[u8]) -> Result<jbyteArray, StoreError> {
             let n = jsize::try_from(b.len()).map_err(|_| JAVA_FAILED)?;
             // SAFETY: a fresh array of `n` bytes, then a copy of exactly `n`.
@@ -258,6 +269,7 @@ mod jvm_side {
             }
         }
 
+        /// Copies a Java `byte[]` out, bounded by its own length.
         fn read_bytes(&self, a: jbyteArray) -> Result<Vec<u8>, StoreError> {
             // SAFETY: `a` is a live byte[]; the copy is bounded by its length.
             unsafe {
@@ -279,6 +291,7 @@ mod jvm_side {
             let _ = self.failed();
         }
 
+        /// A Java `String[]` of `items` (for the Keystore's block-mode and padding lists).
         fn new_string_array(&self, items: &[&str]) -> Result<jobject, StoreError> {
             let sc = self.class(c"java/lang/String")?;
             // SAFETY: a fresh String[] of `items.len()` nulls, then filled.
@@ -300,6 +313,7 @@ mod jvm_side {
             }
         }
 
+        /// Calls an object-returning method; a null result or an exception is an error.
         fn call_obj(&self, o: jobject, m: jmethodID, args: &[jvalue]) -> Result<jobject, StoreError> {
             // SAFETY: `m` belongs to `o`'s class and `args` match its signature
             // (each call site pairs them by the literal signature beside it).
@@ -315,18 +329,21 @@ mod jvm_side {
             if self.failed() { Err(JAVA_FAILED) } else { Ok(r) }
         }
 
+        /// Calls a `void` method; an exception is an error.
         fn call_void(&self, o: jobject, m: jmethodID, args: &[jvalue]) -> Result<(), StoreError> {
             // SAFETY: as `call_obj`.
             unsafe { ((**self.env).v1_6.CallVoidMethodA)(self.env, o, m, args.as_ptr()) };
             if self.failed() { Err(JAVA_FAILED) } else { Ok(()) }
         }
 
+        /// Calls a static object-returning method; a null result or an exception is an error.
         fn call_static_obj(&self, c: jclass, m: jmethodID, args: &[jvalue]) -> Result<jobject, StoreError> {
             // SAFETY: as `call_obj`, for a static method of `c`.
             let r = unsafe { ((**self.env).v1_6.CallStaticObjectMethodA)(self.env, c, m, args.as_ptr()) };
             self.ok(r)
         }
 
+        /// Constructs an object; a null result or an exception is an error.
         fn new_obj(&self, c: jclass, ctor: jmethodID, args: &[jvalue]) -> Result<jobject, StoreError> {
             // SAFETY: `ctor` is a `<init>` of `c` and `args` match it.
             let r = unsafe { ((**self.env).v1_6.NewObjectA)(self.env, c, ctor, args.as_ptr()) };
@@ -350,23 +367,29 @@ mod jvm_side {
         }
     }
 
+    /// Lets [`Env::ok`] treat both object references and method ids as "null means failed".
     trait IsNull {
+        /// True when the handle is null.
         fn is_null_ref(&self) -> bool;
     }
     impl IsNull for jobject {
+        /// True when the object reference is null.
         fn is_null_ref(&self) -> bool {
             self.is_null()
         }
     }
     impl IsNull for jmethodID {
+        /// True when the method id is null.
         fn is_null_ref(&self) -> bool {
             self.is_null()
         }
     }
 
+    /// A JNI argument holding an object reference.
     fn l(o: jobject) -> jvalue {
         jvalue { l: o }
     }
+    /// A JNI argument holding an int.
     fn i(v: jint) -> jvalue {
         jvalue { i: v }
     }
@@ -424,12 +447,14 @@ mod jvm_side {
         Ok((cc, c))
     }
 
+    /// The ciphertext folder under Godot's user data dir, or `None` when the engine reports no such dir (an empty string is "unknown", never the current directory).
     fn store_dir() -> Option<std::path::PathBuf> {
         use godot::obj::Singleton as _;
         let base = godot::classes::Os::singleton().get_user_data_dir().to_string();
         (!base.is_empty()).then(|| std::path::Path::new(&base).join(DIR_NAME))
     }
 
+    /// The ciphertext file for `account`; an unknown storage folder is an error, so a key is never written to a guessed place.
     fn file_for(account: &str) -> Result<std::path::PathBuf, StoreError> {
         store_dir()
             .map(|d| d.join(file_name_for(account)))
@@ -528,6 +553,7 @@ mod jvm_side {
     }
 }
 
+/// Tests of the pure half (`blob` and the names); the JNI half cannot run off a device (`LLM_ASSISTANT_SCOPE.md` LLM-10 is where it is exercised).
 #[cfg(test)]
 mod tests {
     use super::*;

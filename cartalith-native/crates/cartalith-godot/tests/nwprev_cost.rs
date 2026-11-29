@@ -215,7 +215,7 @@ fn case_params(c: &Case, seed: i32, gw: usize) -> WorldParams {
     p
 }
 
-/// Cost of `preview::land_mask` at 320 wide for each case, against the dialog's default
+/// Protects: cost of `preview::land_mask` at 320 wide for each case, against the dialog's default
 /// 2048-wide target. Protects nothing; prints medians with min..max. Run ALONE.
 #[test]
 #[ignore = "measurement: run alone in release (see the module doc)"]

@@ -168,7 +168,7 @@ mod tests {
         (0..w * h).map(|i| if i % w < w / 2 { low } else { high }).collect()
     }
 
-    /// The reference's own `temp?…:15` / `rain?…:0.4` defaults sit exactly
+    /// Protects: the reference's own `temp?…:15` / `rain?…:0.4` defaults sit exactly
     /// outside the dune (`T>18`) and badlands (`M<0.22`) windows, so a
     /// no-climate call can only ever produce cliffs, mesas and floodplains.
     /// That is worth pinning: it is the difference between "the defaults
@@ -188,7 +188,7 @@ mod tests {
         }
     }
 
-    /// A cliff outranks everything below it. The *same cell* in the *same
+    /// Protects: A cliff outranks everything below it. The *same cell* in the *same
     /// geometry* comes out badlands the moment the step is gentle enough
     /// to fall under `sn > 4.5` — which is what makes this a test of the
     /// branch order rather than of the fixture.

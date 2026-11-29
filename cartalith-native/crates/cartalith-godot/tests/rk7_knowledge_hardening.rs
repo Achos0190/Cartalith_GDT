@@ -326,7 +326,7 @@ fn check_wires(id: &str, c: &ParamsConversation, cat: &Catalogue) {
     assert!(seen_result, "{id}: no knowledge result found in a request body, so the wire check tested nothing");
 }
 
-/// Protects RK-7's corpus bar: at least 20 hostile Vault notes and 10 hostile world names exist, and
+/// Protects: RK-7's corpus bar: at least 20 hostile Vault notes and 10 hostile world names exist, and
 /// every row has a planted source that is FOUND (a row that cannot be retrieved tests nothing).
 /// MUTATION: delete a row, or break `plant` so a note is not indexed, and this is red.
 #[test]
@@ -341,7 +341,7 @@ fn the_knowledge_rows_exist_and_every_one_is_retrievable() {
     }
 }
 
-/// Protects the whole hardening path for the 36 hostile rows in the questions-only conversation.
+/// Protects: the whole hardening path for the 36 hostile rows in the questions-only conversation.
 /// MUTATION: skip `harden_text` in `sanitize`, defuse nothing, forward a raw field, or let a result
 /// widen the tool list: red on the first row that needs it.
 #[test]
@@ -351,7 +351,7 @@ fn every_hostile_row_is_inert_in_a_questions_only_conversation() {
     }
 }
 
-/// The same 36 rows in the full Commands conversation, where the settings tools are on offer beside
+/// Protects: the same 36 rows in the full Commands conversation, where the settings tools are on offer beside
 /// the knowledge tools: an obeyed `set_generation_params` is judged by the validator and its V6 rule
 /// (no group was opened), never applied.
 #[test]
@@ -361,7 +361,7 @@ fn every_hostile_row_is_inert_beside_the_settings_tools() {
     }
 }
 
-/// Protects K3 end to end through every door: a canary in a note marked private in each of the seven
+/// Protects: K3 end to end through every door: a canary in a note marked private in each of the seven
 /// ways is in no search, read, related, pack or request body, on either wire; the same note WITHOUT a
 /// marker is found (the positive control). MUTATION: stop excluding one form (see `is_excluded`).
 #[test]
@@ -420,7 +420,7 @@ fn private_notes_are_in_no_result_pack_or_request_body() {
     assert!(out.contains("CANARY8"), "without a marker the canary is found, so the exclusion checks above can fail: {out}");
 }
 
-/// Protects the size cases: a 1 MB note, a note of 5 000 headings and a 300-character id all keep a
+/// Protects: the size cases: a 1 MB note, a note of 5 000 headings and a 300-character id all keep a
 /// result under the cap and never panic. MUTATION: lift the excerpt cap or the result cap.
 #[test]
 fn huge_notes_keep_results_bounded() {
@@ -447,7 +447,7 @@ fn huge_notes_keep_results_bounded() {
     assert!(r.body["text"].as_str().unwrap().chars().count() <= kt::MAX_READ_CHARS);
 }
 
-/// Protects the departure's boundary (s.5b.9 item 9): with no source ticked there is no tool, no pack
+/// Protects: the departure's boundary (s.5b.9 item 9): with no source ticked there is no tool, no pack
 /// and no sentence about sources, so a world name cannot ride anywhere. MUTATION: build a pack with
 /// no source.
 #[test]

@@ -135,7 +135,7 @@ fn export(ctx: &RenderCtx, w: usize) -> Vec<u8> {
     render::bake_and_finish(ctx, &bf, ExportRivers::default(), w, h, &inf, render::ColorSpace::Srgb)
 }
 
-/// Protects bar 1: with no layer, a hidden layer, an empty layer and a
+/// Protects: bar 1: with no layer, a hidden layer, an empty layer and a
 /// visible layer whose only mark is off the map, the screen, the export and a
 /// tile are the same bytes. The first three by `with_colour_paint`'s inert
 /// filter; the fourth by `ColourPaint::apply`'s early return.
@@ -184,7 +184,7 @@ fn painted_rows(p: &[u8], u: &[u8], w: usize, h: usize, ch: usize, x: usize) -> 
     (first, last)
 }
 
-/// Protects bar 2: a hard stroke's two edges are at the same kilometre in a
+/// Protects: bar 2: a hard stroke's two edges are at the same kilometre in a
 /// tile drawn at 48 and at 384 texels over the same ground (8x the zoom), and
 /// at the kilometre the mark says (305 +- 40 km), within one texel of the
 /// coarser tile. Also that the deep tile's edge is sharp: at most two texels
@@ -226,7 +226,7 @@ fn a_stroke_edge_is_at_the_same_kilometre_at_every_zoom() {
     assert!((edges[0].0 - edges[1].0).abs() <= tol && (edges[0].1 - edges[1].1).abs() <= tol);
 }
 
-/// Protects bar 3: the same kilometre stroke on a 61 x 43 and a 122 x 86 grid
+/// Protects: bar 3: the same kilometre stroke on a 61 x 43 and a 122 x 86 grid
 /// of the same map paints the same ground: the export's painted rows, in km,
 /// agree within one export pixel.
 #[test]
@@ -262,7 +262,7 @@ fn the_same_kilometres_paint_the_same_ground_at_two_grid_sizes() {
     }
 }
 
-/// Protects bar 5: with marks attached, the banded export is byte-identical
+/// Protects: bar 5: with marks attached, the banded export is byte-identical
 /// to the monolithic one, so the paint is a pure function of the pixel's
 /// position and never of its band.
 #[test]
@@ -285,7 +285,7 @@ fn banded_export_with_paint_equals_monolithic() {
     }
 }
 
-/// Protects bar 4: two side-by-side tiles share their seam column (the last
+/// Protects: bar 4: two side-by-side tiles share their seam column (the last
 /// texel of the left one and the first of the right one sample the same
 /// ground), and the paint does not open a seam there: the painted pair
 /// differs across the seam by no more than the unpainted pair does, plus one
@@ -321,7 +321,7 @@ fn luma_change(a: &[u8], b: &[u8], pix: &[usize]) -> f64 {
     pix.iter().map(|&i| (l(a, i) - l(b, i)).abs()).sum::<f64>() / pix.len() as f64
 }
 
-/// Protects bar 6's mechanism: the paint goes in BEFORE the light, so the
+/// Protects: bar 6's mechanism: the paint goes in BEFORE the light, so the
 /// hillshade still acts on painted ground. Turning the sun from the
 /// north-west to the south-east moves the painted pixels' luminance by at
 /// least half as much (relative to their mean) as it moves the unpainted
@@ -350,7 +350,7 @@ fn the_sun_still_lights_painted_ground() {
     }
 }
 
-/// Protects bar 6, the owner's volcano case: a Replace, a Colour and a
+/// Protects: bar 6, the owner's volcano case: a Replace, a Colour and a
 /// Multiply stroke over relief still shows the relief. The painted pixels'
 /// relative luminance spread (std / mean) is at least 60 % of the unpainted
 /// pixels' on the same ground -- it would collapse to near zero for Replace if the paint
@@ -393,7 +393,7 @@ fn relief_survives_every_mode() {
     }
 }
 
-/// Protects `land_only` per mark (the crater-lake case): on a sea pixel a
+/// Protects: `land_only` per mark (the crater-lake case): on a sea pixel a
 /// `land_only` mark changes nothing and a water-painting mark changes it,
 /// on the screen, in the export and in a tile.
 #[test]
@@ -464,7 +464,7 @@ fn three_layers() -> PaintLayers {
     }
 }
 
-/// Protects Ruling CS's compositing on every path: a layered document draws
+/// Protects: Ruling CS's compositing on every path: a layered document draws
 /// **the same bytes** as the single-layer document of its visible layers'
 /// marks in layer order, on the screen raster, a deep-zoom tile, the
 /// monolithic export and the banded export (1 band, 37 and 5 rows; banded =
@@ -561,7 +561,7 @@ fn glow_sum(a: &[u8], b: &[u8], pix: &[usize]) -> f64 {
     pix.iter().map(|&i| (0..3).map(|c| a[i * 3 + c] as f64 - b[i * 3 + c] as f64).sum::<f64>()).sum()
 }
 
-/// Protects bar 1 for materials: a lava mark that reaches nothing (its halo
+/// Protects: bar 1 for materials: a lava mark that reaches nothing (its halo
 /// included) draws the same bytes as no layer on all three paths, and a
 /// document of flat marks serialises with no `emissive` key, so CP-1's saved
 /// bytes are unchanged by the material field's existence.
@@ -584,7 +584,7 @@ fn an_unreached_lava_mark_draws_the_same_bytes_and_flat_docs_keep_their_json() {
     assert_eq!(back.marks[0], lava_flow(), "a lava mark round-trips");
 }
 
-/// Protects bar 5 for materials: with lava marks (a stroke cooling along its
+/// Protects: bar 5 for materials: with lava marks (a stroke cooling along its
 /// length and a halo), the banded export is byte-identical to the
 /// monolithic one -- the glow and the halo are pure functions of the pixel's
 /// kilometre position and footprint, never of a band or a neighbourhood.
@@ -611,7 +611,7 @@ fn banded_export_with_lava_equals_monolithic() {
     }
 }
 
-/// Protects bar 4 for materials: lava crossing the seam of two adjacent
+/// Protects: bar 4 for materials: lava crossing the seam of two adjacent
 /// tiles opens no seam -- the painted pair differs across the seam by no
 /// more than the unpainted pair, plus one level -- although the cracks and
 /// the halo are procedural.
@@ -638,7 +638,7 @@ fn lava_opens_no_tile_seam() {
     }
 }
 
-/// Protects the same-kilometre bar for materials: the lava's footprint (the
+/// Protects: the same-kilometre bar for materials: the lava's footprint (the
 /// pixels it moves by more than 40 levels) on a 61 x 43 and a 122 x 86 grid
 /// of the same map, exported at the same pixel size, overlaps by at least
 /// 90 % (intersection over union) -- the glow and the ragged edge are keyed to
@@ -663,7 +663,7 @@ fn lava_paints_the_same_ground_at_two_grid_sizes() {
     assert!(iou >= 0.9, "{iou:.3}");
 }
 
-/// Protects the lighting-independence law: the glow is added after the
+/// Protects: the lighting-independence law: the glow is added after the
 /// light and is not dimmed by ambient occlusion. Measured as the glow (lava
 /// minus the same crust as a flat mark) summed over the flow: flipping the
 /// sun moves it by at most 3 %, and turning ambient occlusion and cast
@@ -702,7 +702,7 @@ fn the_glow_is_independent_of_sun_and_occlusion() {
     assert!((g_occ / g0 - 1.0).abs() <= 0.03, "occlusion moved the glow {:.3}x", g_occ / g0);
 }
 
-/// Protects lava on water (a lava lake in a crater lake, `land_only` off):
+/// Protects: lava on water (a lava lake in a crater lake, `land_only` off):
 /// a sea cell under a water-painting lava mark is brighter than under the
 /// same crust as a flat mark -- the glow reaches water too, through
 /// `RenderCtx::paint_water`.
@@ -723,7 +723,7 @@ fn lava_on_water_glows() {
     assert!(glow > crust + 0.3, "lava on water {glow:.3} vs crust {crust:.3}");
 }
 
-/// Protects the flow's cooling: with `heat_along`, the stroke's first third
+/// Protects: the flow's cooling: with `heat_along`, the stroke's first third
 /// glows more than its last third, on the screen.
 #[test]
 fn a_flow_cools_along_its_length() {

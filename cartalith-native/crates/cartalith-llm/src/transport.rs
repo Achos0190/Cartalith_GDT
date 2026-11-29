@@ -38,6 +38,7 @@ impl Header {
 }
 
 impl fmt::Debug for Header {
+    /// Debug hides the value of a sensitive header (the API key), printing `[hidden]`.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         if self.sensitive {
             write!(f, "{}: [hidden]", self.name)
@@ -61,6 +62,7 @@ pub struct HttpRequest {
 }
 
 impl fmt::Debug for HttpRequest {
+    /// Debug prints the URL, the headers (sensitive values hidden) and only the body's size, never its text, so a log of a request holds neither the key nor the prompt.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("HttpRequest")
             .field("url", &self.url)
@@ -205,6 +207,7 @@ impl MockTransport {
 }
 
 impl Transport for MockTransport {
+    /// Records the request and answers with the next queued reply. Panics if none is queued: the test, not the code under test, is then wrong.
     fn send(&mut self, request: &HttpRequest) -> Result<HttpResponse, LlmError> {
         self.sent.push(request.clone());
         match self.replies.pop_front().expect("MockTransport: no reply queued for this request") {

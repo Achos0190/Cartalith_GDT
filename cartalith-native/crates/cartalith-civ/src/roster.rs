@@ -723,7 +723,7 @@ mod tests {
         assert!(!has_key(&CIV_RELIGIONS, "sun_cult_"));
     }
 
-    /// Every `CIV_PRIMARY_SPECIALISATION` key must exist in the full picker
+    /// Protects: every `CIV_PRIMARY_SPECIALISATION` key must exist in the full picker
     /// vocabulary -- otherwise the editor could never select the value the
     /// economy layer keys off.
     #[test]
@@ -738,7 +738,7 @@ mod tests {
         }
     }
 
-    /// The five terrain-themed cultures each have exactly one best-fit
+    /// Protects: the five terrain-themed cultures each have exactly one best-fit
     /// religion (`CIV_RELIGION_DOMAIN`'s bijection), so the pick must not
     /// depend on `faction_index` at all -- two different factions of the same
     /// themed culture get the same religion, which is the correlation this
@@ -755,7 +755,7 @@ mod tests {
         assert_eq!(civ_default_religion("maritime", 6), "sea_lords");
     }
 
-    /// Never `"none"`, whatever the culture -- the one hard rule.
+    /// Protects: never `"none"`, whatever the culture -- the one hard rule.
     #[test]
     fn default_religion_never_returns_none() {
         // Protects: `civ_default_religion` never returns "none", for any of eight
@@ -767,7 +767,7 @@ mod tests {
         }
     }
 
-    /// The two unthemed cultures have no basis to discriminate among the
+    /// Protects: the two unthemed cultures have no basis to discriminate among the
     /// seven non-`"none"` religions (`belief::compat` ties them all at
     /// `NEUTRAL_COMPAT`), so the tie-break must actually vary with
     /// `faction_index` -- otherwise every "common"-culture faction on the map
@@ -785,7 +785,7 @@ mod tests {
         assert_eq!(civ_default_religion("common", 0), civ_default_religion("common", 7));
     }
 
-    /// An unrecognised culture key is `belief::compat`'s `CultureUnthemed`
+    /// Protects: an unrecognised culture key is `belief::compat`'s `CultureUnthemed`
     /// case for every candidate -- same tie as `common`/`imperial`, not a
     /// panic and not a fabricated verdict.
     #[test]
@@ -843,7 +843,7 @@ mod tests {
         }
     }
 
-    /// The reference's nine `CIV_GOVERNMENTS` minus `"none"` are eight forms; the cycle must walk
+    /// Protects: the reference's nine `CIV_GOVERNMENTS` minus `"none"` are eight forms; the cycle must walk
     /// all eight before repeating, and index 1 (the first real faction) must
     /// not land on `"none"`.
     #[test]
@@ -906,7 +906,7 @@ mod tests {
         }
     }
 
-    /// Protects G1-3's display table: one row per vocabulary key, in the same
+    /// Protects: G1-3's display table: one row per vocabulary key, in the same
     /// order, every group one of the five, Unclaimed alone ungrouped, every
     /// appended form (and only those) naming a reference anchor, and every
     /// hint one non-empty line.

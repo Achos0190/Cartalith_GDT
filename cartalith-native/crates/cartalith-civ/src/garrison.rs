@@ -622,7 +622,7 @@ mod tests {
         assert_eq!(e, vec![0.5, 0.5, 1.0]);
     }
 
-    /// Protects Ruling GI's loose garrison (a world with no faction): a town of 5 000 on the
+    /// Protects: Ruling GI's loose garrison (a world with no faction): a town of 5 000 on the
     /// Unclaimed row's `traditionalAgrarian` technology holds a literal headcount (recorded from
     /// this function, 2026-11-22; a change to the manpower model or to any input here moves it),
     /// its share is the whole and its exposure zero, walls change the shown multiplier but not

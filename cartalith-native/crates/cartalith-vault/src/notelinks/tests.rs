@@ -455,6 +455,7 @@ fn folder_vault() -> Vec<(String, String)> {
     ])
 }
 
+/// The paths of a plan's files, in the plan's order.
 fn paths_of(files: &[(String, String)]) -> Vec<String> {
     files.iter().map(|(p, _)| p.clone()).collect()
 }

@@ -64,6 +64,7 @@ impl ApiKey {
 }
 
 impl fmt::Debug for ApiKey {
+    /// Debug prints a fixed mask, never any part of the key.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str("ApiKey(****)")
     }

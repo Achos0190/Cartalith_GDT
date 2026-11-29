@@ -928,7 +928,7 @@ mod tests {
         assert!(pc > 0.0);
     }
 
-    /// Protects the join itself (Ruling EU item 2): a way whose loop the direct
+    /// Protects: the join itself (Ruling EU item 2): a way whose loop the direct
     /// router cuts across is ridden round the loop when that costs at most the
     /// margin more, and the ridden stretch is drawn on the way's own points.
     #[test]
@@ -959,7 +959,7 @@ mod tests {
         assert!(p.reachable);
     }
 
-    /// Protects the margin: the same loop made deep enough that riding it costs
+    /// Protects: the margin: the same loop made deep enough that riding it costs
     /// more than the margin over the direct route is not ridden.
     #[test]
     fn a_loop_dearer_than_the_margin_is_not_ridden() {
@@ -989,7 +989,7 @@ mod tests {
         assert_eq!(p, civ_dijkstra_path(&c, 5.0, 20.0, 55.0, 20.0, RouteMode::Land));
     }
 
-    /// Protects `drawn_ways`: a credited edge (a ref past the drawn ones) still
+    /// Protects: `drawn_ways`: a credited edge (a ref past the drawn ones) still
     /// counts as a ride but is never spliced onto, because no line of it is drawn.
     #[test]
     fn an_undrawn_edge_is_ridden_but_not_spliced() {
@@ -1016,7 +1016,7 @@ mod tests {
         assert_eq!(p, civ_dijkstra_path(&c, 2.0, 2.0, 25.0, 15.0, RouteMode::Water));
     }
 
-    /// Protects the parallel stroke (Ruling EU's "bundle of wires"): a route that
+    /// Protects: the parallel stroke (Ruling EU's "bundle of wires"): a route that
     /// already follows a straight road is drawn on the road's own line, where the
     /// unjoined router draws it on routed cell centres half a cell beside it.
     #[test]
@@ -1037,7 +1037,7 @@ mod tests {
         assert_eq!(on, 0, "{:?}", p.pts);
     }
 
-    /// Protects the stop step: a destination two cells past the end of the road it
+    /// Protects: the stop step: a destination two cells past the end of the road it
     /// rides is reached along the road to its end, then by one straight step, never
     /// by routed cells smoothed into a hook beside the road; the same at the start.
     #[test]
@@ -1062,7 +1062,7 @@ mod tests {
         assert!(p.pts.contains(&(8.0, 12.0)) && p.pts.contains(&(52.0, 12.0)), "{:?}", p.pts);
     }
 
-    /// Protects the stop step where the ride is cut short: a highway crossing the
+    /// Protects: the stop step where the ride is cut short: a highway crossing the
     /// road just before the stop owns the cells there (it has the higher planner
     /// priority), so the road's run ends before the crossing; the stop, beside the
     /// road two cells past it, is still reached along the road's own line and one
@@ -1101,7 +1101,7 @@ mod tests {
         }
     }
 
-    /// Protects the stop step's few-cells limit at the start (the first ride must
+    /// Protects: the stop step's few-cells limit at the start (the first ride must
     /// begin within `min_ride_cells` routed cells of the stop): where the router
     /// walks round corrugated ground beside the road's first stretch and joins the
     /// road only past it, the route is not redrawn along the road it avoided.
@@ -1124,7 +1124,7 @@ mod tests {
         assert_eq!(over, 0, "drawn over the ground the router walked round: {:?}", p.pts);
     }
 
-    /// Protects the same limit at the end of the route (`last_raw - l.2 <=
+    /// Protects: the same limit at the end of the route (`last_raw - l.2 <=
     /// min_ride_cells + 1`): the mirror of the start case.
     #[test]
     fn a_ride_left_far_from_the_end_is_not_drawn_on_along_the_road() {
@@ -1141,7 +1141,7 @@ mod tests {
         assert_eq!(over, 0, "drawn over the ground the router walked round: {:?}", p.pts);
     }
 
-    /// Protects the stop step's length bound (`extend_stretch`): a stop beside the
+    /// Protects: the stop step's length bound (`extend_stretch`): a stop beside the
     /// start of a road whose own line first loops far away is reached by the
     /// routed step, never by riding the loop. Kills the mutant that drops the
     /// bound (`if false`): the ride starts within the few-cells limit, so only the
@@ -1161,7 +1161,7 @@ mod tests {
         assert!(p.pts.iter().all(|q| q.1 < 20.0), "the route rode the loop: {:?}", p.pts);
     }
 
-    /// Protects the chained ride (`way_chain_runs`): a route along a line of short
+    /// Protects: the chained ride (`way_chain_runs`): a route along a line of short
     /// ways meeting end to end, each shorter than `MIN_RIDE_CELLS`, is drawn on
     /// each way's own line, where `way_runs` alone keeps none of them and the
     /// routed cells are drawn beside them.
@@ -1188,7 +1188,7 @@ mod tests {
         assert!(off.is_empty(), "drawn beside the chain: {off:?} of {:?}", p.pts);
     }
 
-    /// Protects the chained ride at a turn: a route that turns from one road onto
+    /// Protects: the chained ride at a turn: a route that turns from one road onto
     /// another at a junction is drawn along both roads to the junction, not as a
     /// chord cutting the corner beside them.
     #[test]
@@ -1205,7 +1205,7 @@ mod tests {
         assert!(off.is_empty(), "drawn off both roads: {off:?} of {:?}", p.pts);
     }
 
-    /// Protects `reown_by_proximity` with literal inputs: a point the grid gives to
+    /// Protects: `reown_by_proximity` with literal inputs: a point the grid gives to
     /// a way 3.3 cells off is handed to the way running through it; one whose grid
     /// owner is within `OWNER_SLACK_CELLS` of the nearest keeps it; a point near no
     /// way keeps whatever the grid said; an unowned point near a way takes it.
@@ -1226,7 +1226,7 @@ mod tests {
         assert!((OWNER_SLACK_CELLS - 1.0).abs() < 1e-12);
     }
 
-    /// Protects the terrain check on a splice: a way drawn across a lake (Ruling EU
+    /// Protects: the terrain check on a splice: a way drawn across a lake (Ruling EU
     /// item 1's residue, a way sample on water) is not spliced on a land leg where
     /// it crosses the water; the routed cells are kept, which stay on land.
     #[test]
@@ -1250,7 +1250,7 @@ mod tests {
         }
     }
 
-    /// Protects the run finder's hysteresis and limits with literal inputs: one
+    /// Protects: the run finder's hysteresis and limits with literal inputs: one
     /// point of another owner inside a ride is absorbed, two end it; a run shorter
     /// than the minimum is dropped; the route's own first and last points are never
     /// inside a run; an owner at or past `drawn_ways` is not a run.
@@ -1267,7 +1267,7 @@ mod tests {
         assert_eq!(way_runs(&o, 3, 0), Vec::<(usize, usize, usize)>::new());
     }
 
-    /// Protects the joined chain: two legs share their junction point once, the
+    /// Protects: the joined chain: two legs share their junction point once, the
     /// spans index the joined line, and the total km stays close to the plain join.
     #[test]
     fn joined_legs_chain_like_the_unjoined_join() {
@@ -1293,7 +1293,7 @@ mod tests {
         assert!((j.path.km - plain.km).abs() / plain.km < 0.25, "joined {} vs plain {}", j.path.km, plain.km);
     }
 
-    /// Protects determinism: the same request joins to the same line, report and
+    /// Protects: determinism: the same request joins to the same line, report and
     /// spans twice over (no iteration order, cache or clock reaches the result).
     #[test]
     fn the_join_is_deterministic() {
@@ -1332,7 +1332,7 @@ mod tests {
         (field, wb, a, b)
     }
 
-    /// Protects the V-detour repair (Ruling EU leftovers, 2026-11-13): a route that
+    /// Protects: the V-detour repair (Ruling EU leftovers, 2026-11-13): a route that
     /// rides drawn way A, steps off it onto an undrawn edge B and comes back to A
     /// is laid along A when A costs within the margin of B, and is then drawn on A's
     /// own points. Measured on the fixture, a literal each: the direct route rides
@@ -1361,7 +1361,7 @@ mod tests {
         }
     }
 
-    /// Protects the repair's margin: when the road's arch costs more than the margin
+    /// Protects: the repair's margin: when the road's arch costs more than the margin
     /// over the edge's stretch (A's arch at y = 3, one row farther out than the
     /// repaired fixture's y = 4, measured not repaired: the arches' costs differ by
     /// more than the 0.15 margin), the route keeps the cheaper edge, as the owner's
@@ -1377,7 +1377,7 @@ mod tests {
         assert_eq!(rep.cost_ratio, Some(1.0));
     }
 
-    /// Protects "drawn ways only": with neither road drawn (`drawn_ways` 0, both are
+    /// Protects: "drawn ways only": with neither road drawn (`drawn_ways` 0, both are
     /// credited edges), the V's two stretches are the router's own, and the repair
     /// does not lay one credited edge along the other: nothing is drawn on either,
     /// so there is no line to return to. The route is the direct one, unjoined.

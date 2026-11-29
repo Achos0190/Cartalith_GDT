@@ -819,7 +819,7 @@ fn fmt(v: Option<f64>) -> String {
     v.map_or("-".to_string(), |x| format!("{x:.3}"))
 }
 
-/// Every arm on every world. Prints one `ARM` line per (world, arm) with the
+/// Protects: every arm on every world. Prints one `ARM` line per (world, arm) with the
 /// height, flow, rain and x1-luminance ratios, the river statistics and the
 /// outlet agreement with `head`; and one `BIOME` line per (world, arm): the
 /// fraction of land (non-ocean, non-lake cells inside the edge band) in each
@@ -1040,7 +1040,7 @@ fn streak_spike_measure() {
     }
 }
 
-/// Which render term carries the rendered luminance's axis bias: on head's
+/// Protects: which render term carries the rendered luminance's axis bias: on head's
 /// world for two seeds, the x1 luminance's [`dir_ratio`] with the app's look,
 /// then with each `TerrainAppearance` tunable set to its declared minimum in
 /// turn. Prints one `RENDER` line per tunable whose ratio moved more than 5 %.
@@ -1083,7 +1083,7 @@ fn streak_spike_render_ablation() {
     }
 }
 
-/// Generation cost of head (the B-spline rain up-sample) against
+/// Protects: generation cost of head (the B-spline rain up-sample) against
 /// `rain_bilinear` on one world (314159, 2048 x 1311), alternated so drift
 /// hits both arms, five runs each; prints median and min..max. Run **alone**
 /// (`MISTAKES.md`, "Quote a timing").

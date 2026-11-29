@@ -40,6 +40,7 @@ fn target(account: &str) -> Option<String> {
     account_ok(account).then(|| format!("{TARGET_PREFIX}{account}"))
 }
 
+/// The Windows half: the key is kept as a generic credential (`CRED_TYPE_GENERIC`, persisted `CRED_PERSIST_LOCAL_MACHINE`) in Credential Manager under `TARGET_PREFIX` plus the account.
 #[cfg(windows)]
 mod win {
     use super::*;
@@ -53,6 +54,7 @@ mod win {
         s.encode_utf16().chain(std::iter::once(0)).collect()
     }
 
+    /// The saved secret, or `Ok(None)` when no credential exists (ERROR_NOT_FOUND is not an error).
     pub fn read(account: &str) -> Result<Option<String>, StoreError> {
         let name = wide(&target(account).ok_or(StoreError::Failed("the account id is not valid"))?);
         let mut out: *mut CREDENTIALW = std::ptr::null_mut();
@@ -86,6 +88,7 @@ mod win {
         String::from_utf8(bytes).map(Some).map_err(|_| StoreError::Failed("the saved value is not text"))
     }
 
+    /// Saves or replaces the credential for `account`.
     pub fn write(account: &str, secret: &str) -> Result<(), StoreError> {
         if secret.is_empty() || secret.len() > MAX_SECRET_BYTES {
             return Err(StoreError::Failed("the secret is empty or too long"));
@@ -107,6 +110,7 @@ mod win {
         if ok == 0 { Err(StoreError::Failed("the credential store refused the write")) } else { Ok(()) }
     }
 
+    /// Deletes the credential; deleting a missing one succeeds, as the trait requires.
     pub fn delete(account: &str) -> Result<(), StoreError> {
         let name = wide(&target(account).ok_or(StoreError::Failed("the account id is not valid"))?);
         // SAFETY: `name` is NUL-terminated and outlives the call.
@@ -135,6 +139,7 @@ impl KeyStore for OsKeyStore {
         }
     }
 
+    /// Reads through the platform store after validating the account id; where there is no store the answer is `Unavailable`, never an empty secret.
     fn read(&self, account: &str) -> Result<Option<String>, StoreError> {
         target(account).ok_or(StoreError::Failed("the account id is not valid"))?;
         #[cfg(windows)]
@@ -145,6 +150,7 @@ impl KeyStore for OsKeyStore {
         Err(StoreError::Unavailable)
     }
 
+    /// Validates the account id and the secret (not empty, within `MAX_SECRET_BYTES`) before handing it to the platform store; there is no fallback that keeps it elsewhere.
     fn write(&self, account: &str, secret: &str) -> Result<(), StoreError> {
         target(account).ok_or(StoreError::Failed("the account id is not valid"))?;
         if secret.is_empty() || secret.len() > MAX_SECRET_BYTES {
@@ -162,6 +168,7 @@ impl KeyStore for OsKeyStore {
         Err(StoreError::Unavailable)
     }
 
+    /// Validates the account id and deletes through the platform store.
     fn delete(&self, account: &str) -> Result<(), StoreError> {
         target(account).ok_or(StoreError::Failed("the account id is not valid"))?;
         #[cfg(windows)]
@@ -173,6 +180,7 @@ impl KeyStore for OsKeyStore {
     }
 }
 
+/// Tests of the account-to-target rule, and a round trip through the real store under a private account id (deleted on every path, so a user's saved key is never touched).
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -187,7 +195,7 @@ mod tests {
         }
     }
 
-    /// Protects the LLM-2 bar "Windows: key round-trips through Credential
+    /// Protects: the LLM-2 bar "Windows: key round-trips through Credential
     /// Manager": write, read the same bytes back, overwrite, delete, read
     /// `None`, delete again without error. Uses a private account id so a
     /// user's real saved key is never touched, and deletes it on every path.

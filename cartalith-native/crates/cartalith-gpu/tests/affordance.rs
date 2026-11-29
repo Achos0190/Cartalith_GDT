@@ -20,7 +20,7 @@ fn bits_eq(a: &[f32], b: &[f32]) -> bool {
     a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits())
 }
 
-/// The four Phase 2 affordance GPU kernels (biome, carrying capacity,
+/// Protects: the four Phase 2 affordance GPU kernels (biome, carrying capacity,
 /// resources, suitability) against `cartalith-civ`'s real CPU functions, on
 /// real generated worlds at two grid shapes (one a clean 256x256, one
 /// 251x171 -- the module doc's non-multiple-of-4 packing-tail case).

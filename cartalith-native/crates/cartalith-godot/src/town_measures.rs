@@ -437,7 +437,7 @@ pub(crate) fn streets_near(l: &cartalith_civ::urban_adapter::UrbanLayout, p: car
 mod tests {
     use super::*;
 
-    /// Protects Ruling HN's measure (`footprint_over_parts`) on a river along `y = 0`, 40 m wide (water where
+    /// Protects: Ruling HN's measure (`footprint_over_parts`) on a river along `y = 0`, 40 m wide (water where
     /// `|y| < 20`): of two houses the one with a corner 2 m in the water counts; of a ring whose south side runs
     /// through the water in two places, the run with a water gate on it is a gated river wall and the other counts;
     /// of the streets, a three-piece road that crosses the river with the detected crossing on its middle piece is a

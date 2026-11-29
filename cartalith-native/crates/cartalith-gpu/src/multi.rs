@@ -1294,7 +1294,7 @@ pub(crate) mod tests {
         READBACK_TEST_LOCK.lock().unwrap_or_else(std::sync::PoisonError::into_inner)
     }
 
-    /// The one behaviour that makes `last_backend()` a measurement rather
+    /// Protects: the one behaviour that makes `last_backend()` a measurement rather
     /// than a souvenir: a generation that opened no device must **overwrite**
     /// the previous reading, not inherit it. A CPU-only run still reporting
     /// `"vulkan"` from the run before it is precisely the unfalsifiable claim
@@ -1372,7 +1372,7 @@ pub(crate) mod tests {
         assert!(devs[2].is_software, "the Basic Render Driver is sorted last and flagged");
     }
 
-    /// The case that would be silently broken by keying on the name: two
+    /// Protects: the case that would be silently broken by keying on the name: two
     /// identical cards, which is the canonical multi-GPU rig.
     #[test]
     fn group_adapters_keeps_two_identical_cards_apart() {
@@ -1386,7 +1386,7 @@ pub(crate) mod tests {
         assert_ne!(devs[0].key, devs[1].key);
     }
 
-    /// A zero-id row with two same-named candidates is ambiguous, so it
+    /// Protects: A zero-id row with two same-named candidates is ambiguous, so it
     /// stays separate instead of being attached to an arbitrary one.
     #[test]
     fn group_adapters_leaves_an_ambiguous_zero_id_row_alone() {
@@ -1521,7 +1521,7 @@ pub(crate) mod tests {
         );
     }
 
-    /// The readback-failure record's own arithmetic, with no hardware:
+    /// Protects: the readback-failure record's own arithmetic, with no hardware:
     /// smallest-wins, at-or-above is banned, below still allowed.
     ///
     /// Uses a name no real adapter has, so it cannot collide with a
@@ -1553,7 +1553,7 @@ pub(crate) mod tests {
         assert_eq!(readback_failure_cells(NAME, VENDOR, wgpu::Backend::Vulkan), None);
     }
 
-    /// The predicate `menus.gd`'s `Preferences > Performance > Try the GPU
+    /// Protects: the predicate `menus.gd`'s `Preferences > Performance > Try the GPU
     /// again` row is enabled by, and the clearer that row calls, over the
     /// three states the row can be in.
     ///
@@ -1592,7 +1592,7 @@ pub(crate) mod tests {
         );
     }
 
-    /// [`compute_instance`] now reads `WGPU_BACKEND`, and the signal-11 fix
+    /// Protects: [`compute_instance`] now reads `WGPU_BACKEND`, and the signal-11 fix
     /// in [`COMPUTE_BACKENDS`] survives that only because the mask is applied
     /// as an **intersection afterwards**. This is that guarantee, checked
     /// against the real parser `wgpu::Backends::from_env` uses, without
@@ -1627,7 +1627,7 @@ pub(crate) mod tests {
         assert_eq!(wgpu::Backends::from_comma_list("dx12") & COMPUTE_BACKENDS, wgpu::Backends::DX12);
     }
 
-    /// `HARDWARE_ACCELERATION.md` §5/§31's "never a software fallback", as a
+    /// Protects: `HARDWARE_ACCELERATION.md` §5/§31's "never a software fallback", as a
     /// check that runs with no GPU -- which is the only way to test it on a
     /// machine that has one, since there the automatic pick would return the
     /// real card either way.
@@ -1664,7 +1664,7 @@ pub(crate) mod tests {
         assert_eq!(device_weight(sw[0].device_type), 0.0);
     }
 
-    /// The default install must behave exactly as it did before this
+    /// Protects: the default install must behave exactly as it did before this
     /// module: auto device, one device, no cap.
     #[test]
     fn default_preferences_change_nothing() {

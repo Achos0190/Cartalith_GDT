@@ -171,7 +171,7 @@ fn the_volcano_stage_is_satellite_relief_only() {
     assert_eq!(sat().volcano_look, 1.0);
 }
 
-/// Protects the ruling's "every other look byte-identical": attaching the
+/// Protects: the ruling's "every other look byte-identical": attaching the
 /// volcano table under every other look moves no byte, nor under Satellite
 /// relief with the stage set to 0.0 -- identity by control flow. Positive
 /// control: under Satellite relief it does move bytes.
@@ -193,7 +193,7 @@ fn every_other_look_is_byte_identical_with_the_table_attached() {
     assert!(screen(&ctx(&w, sat(), Some(&idx))) != screen(&ctx(&w, sat(), None)), "positive control: the stage must reach Satellite relief");
 }
 
-/// Protects owner Ruling CX item 5 through `cell_color` (the screen's own
+/// Protects: owner Ruling CX item 5 through `cell_color` (the screen's own
 /// lake branch): with a lake drawn in both craters, Satellite relief turns
 /// the ACTIVE shield's crater lake turquoise-to-emerald (green above red by
 /// 40 levels, a literal) while the EXTINCT stratocone's crater lake keeps the
@@ -250,7 +250,7 @@ fn ground_off_the_edifices_is_byte_identical() {
     assert!(moved_on > 300, "only {moved_on} edifice cells moved");
 }
 
-/// Protects question 6 (volcano age overrides the slope-rock warmth rule):
+/// Protects: question 6 (volcano age overrides the slope-rock warmth rule):
 /// in the same warm, humid climate and on the same slope, the young cone's
 /// upper flank (t 0.12..0.3: the summit the last eruption resurfaced, so the
 /// surface age is the edifice's own) is dark bare rock (low luminance, not
@@ -275,7 +275,7 @@ fn a_young_cone_is_bare_and_an_old_one_green_on_the_same_slope() {
     assert!(gap_on > gap_off + 25.0, "young {young:?} must be much darker than old {old:?} (gap {gap_on:.1} vs {gap_off:.1} without the stage)");
 }
 
-/// Protects question 9 and VA-2: the rock follows the edifice -- basalt on
+/// Protects: question 9 and VA-2: the rock follows the edifice -- basalt on
 /// the shield, andesite on the stratocone's core, the tephra slot on its
 /// outer flank, a blend between -- and the tephra index reads its own
 /// palette slot.
@@ -296,7 +296,7 @@ fn the_rock_follows_the_edifice() {
     assert_eq!(LithoSample::One(volcano_look::LITH_TEPHRA).ramp(&a, 0.5), volcano_look::TEPHRA_DEFAULT[1]);
 }
 
-/// Protects VA-6's two kinds in the look: a dormant lava dome is pale dacite
+/// Protects: VA-6's two kinds in the look: a dormant lava dome is pale dacite
 /// (mean luma well above the dormant stratocone's andesite core beside it,
 /// literal margin), has no crater staining or sulphur, and gains obsidian
 /// banding as the view zooms in (more distinct rock colours over the dome at
@@ -378,7 +378,7 @@ fn a_dome_is_pale_dacite_and_a_maar_holds_a_plain_lake() {
     assert_ne!(volcano_look::crater_lake(&ci, 30.3, 30.2, 0.4, 0.01, base, 1.0), base, "control: an active cone's crater lake is acid");
 }
 
-/// Protects owner Ruling DJ's two looks. A **supervolcano** reads the tephra
+/// Protects: owner Ruling DJ's two looks. A **supervolcano** reads the tephra
 /// slot (ignimbrite) and never glows or tints its caldera lake acid -- even
 /// a row whose years say active (the kind itself is quiet, "not an active
 /// vent") -- while an active stratocone at the same place does (control). A
@@ -432,7 +432,7 @@ fn a_supervolcano_is_quiet_ignimbrite_and_a_flood_basalt_has_trap_steps() {
     assert_eq!(r(f64::NAN, 20.0, 0.001), 0.0);
 }
 
-/// Protects owner Ruling DJ item 2's maar exemption: on the census grid
+/// Protects: owner Ruling DJ item 2's maar exemption: on the census grid
 /// (2048 x 1311, where Ruling CC's floor is 4 cells) two identical 3-cell
 /// pits both fall under the floor, but with the volcano table one inside a
 /// maar's crater stands (`water_bodies_floored_keep`), the other does not;
@@ -470,7 +470,7 @@ fn a_maar_lake_stands_under_the_lake_area_floor() {
     assert_eq!(c, kept);
 }
 
-/// Protects §6.3's cover reaching the pixel through `ground`: a
+/// Protects: §6.3's cover reaching the pixel through `ground`: a
 /// 1 000-year-old cinder cone's flank (one age: monogenetic) is covered in
 /// 1 800 mm of rain and about half bare in 900 mm (the curve's literal
 /// points: half cover at about 1 230 years at 900 mm).
@@ -487,7 +487,7 @@ fn the_cover_follows_rainfall_on_the_flank() {
     assert!((0.3..0.7).contains(&mid), "900 mm: bare {mid}");
 }
 
-/// Protects question 5: only an active edifice glows; its glow is under the
+/// Protects: question 5: only an active edifice glows; its glow is under the
 /// luminance cap; a dormant one stains but does not glow.
 #[test]
 fn only_active_craters_glow_and_under_the_cap() {
@@ -511,7 +511,7 @@ fn only_active_craters_glow_and_under_the_cap() {
     }
 }
 
-/// Owner Ruling CX item 6 on a real app world: every ACTIVE edifice's summit
+/// Protects: owner Ruling CX item 6 on a real app world: every ACTIVE edifice's summit
 /// zone holds no lake cell in the classification the map draws
 /// (`render::water_bodies_floored`, the one every map path and the civ
 /// layer read), and its vent carries the daytime glow in Satellite relief;
@@ -586,7 +586,7 @@ fn an_active_crater_holds_no_lake_and_glows_on_an_app_world() {
     }
 }
 
-/// Protects "tiles, screen and export must agree" under the stage: the
+/// Protects: "tiles, screen and export must agree" under the stage: the
 /// export's pixel at integer cells equals the screen within one level, and
 /// a one-pixel-per-cell tile equals the finished screen within one level.
 #[test]
@@ -619,7 +619,7 @@ fn screen_export_and_tile_agree_on_the_volcanoes() {
     assert!(worst_t <= 1, "tile vs screen worst {worst_t} levels");
 }
 
-/// Protects the save of appearance documents: the two new fields serialise
+/// Protects: the save of appearance documents: the two new fields serialise
 /// only when changed from their defaults, so every existing look's document
 /// (and the tile-cache fingerprint built from it) keeps its bytes; the
 /// Satellite look's round-trips with the stage on.
@@ -944,7 +944,7 @@ fn morphometry(field: &[f32], gw: usize, gh: usize, e: &PlacedEdifice, m_per_uni
     Some((h_m, w_km, mean_deg, max_deg, t_rim))
 }
 
-/// VA-0: per world, the per-edifice census from the final field; the field
+/// Protects: VA-0: per world, the per-edifice census from the final field; the field
 /// and `volcanic_field` digests (VA-1's "field identical" bar is checked by
 /// comparing these against a run of the same command at the base commit);
 /// and, for up to three edifices per world (the largest, the youngest and the

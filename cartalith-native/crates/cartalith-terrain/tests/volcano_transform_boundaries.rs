@@ -40,7 +40,7 @@ fn stress_for(seed: u32) -> (Vec<Plate>, Vec<u16>, cartalith_terrain::StressResu
     (plates, plate_id, stress)
 }
 
-/// The bug, quantified. Asserts the leak is *large*, not merely nonzero --
+/// Protects: the bug, quantified. Asserts the leak is *large*, not merely nonzero --
 /// a stricter claim, and the one that justifies calling this a correctness
 /// bug rather than an edge case.
 #[test]
@@ -127,7 +127,7 @@ fn arc_and_rift_pools_are_polluted_by_transform_cells() {
     );
 }
 
-/// The correction leaves both pools usable rather than emptying them --
+/// Protects: the correction leaves both pools usable rather than emptying them --
 /// checked on the real stress data, so the exclusion cannot silently degrade
 /// every world to hotspots-only.
 ///
@@ -158,7 +158,7 @@ fn excluding_transform_leaves_both_pools_populated() {
     }
 }
 
-/// The decisive behavioural test, and the geological claim stated exactly:
+/// Protects: the decisive behavioural test, and the geological claim stated exactly:
 /// **for volcanism, a margin that is entirely transform is the same thing as
 /// no margin at all.**
 ///
@@ -225,7 +225,7 @@ fn a_wholly_transform_margin_is_equivalent_to_no_margin() {
     assert_eq!(excluded, no_margin, "a wholly-transform margin was not equivalent to no margin");
 }
 
-/// End to end: excluding transform margins actually changes where volcanoes
+/// Protects: end to end: excluding transform margins actually changes where volcanoes
 /// land. Guards against the correction silently becoming a no-op -- the exact
 /// failure mode `stamp_volcanoes_provinces_is_deterministic` was written for.
 #[test]
@@ -266,7 +266,7 @@ fn exclusion_moves_volcanoes_and_is_deterministic() {
     assert!(excl_f.iter().all(|&v| (0.0..=1.0).contains(&v)), "height escaped [0,1]");
 }
 
-/// Hotspot volcanism is a genuinely boundary-independent mechanism, not a
+/// Protects: hotspot volcanism is a genuinely boundary-independent mechanism, not a
 /// boundary case wearing a different name. With **no plate boundaries at all**
 /// -- an empty mask, so both pools are empty and every province falls through
 /// to `hotspot` -- volcanoes are still placed. This is the property the

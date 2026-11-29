@@ -446,6 +446,7 @@ fn heading_text(line: &str) -> Option<String> {
     Some(rest.trim().trim_end_matches('#').trim().to_string())
 }
 
+/// True when any word of the enclosing heading is in `TIMELINE_HEADINGS` (case-insensitive, split on non-alphanumerics). A run of events under such a heading is admitted at a lower length (`HEADED_RUN_MIN`) than an unheaded one.
 fn heading_is_timeline(h: &Option<String>) -> bool {
     let Some(h) = h else { return false };
     h.to_lowercase()
@@ -540,6 +541,7 @@ fn when(s: &str) -> Option<(i64, Option<MonthDay>, Option<i64>, Option<MonthDay>
     Some((y, md, None, None, rest))
 }
 
+/// Builds an event from parsed pieces: a `Point` with no end year, an `Event` with one. An end month-day without an end year is discarded rather than kept as a stray.
 fn make_event(y: i64, md: Option<MonthDay>, e: Option<i64>, emd: Option<MonthDay>, name: &str, desc: Option<String>) -> Event {
     Event {
         kind: if e.is_some() { Kind::Event } else { Kind::Point },
@@ -586,6 +588,7 @@ fn bullet_event(line: &str) -> Option<Event> {
     Some(make_event(y, md, e, emd, name, None))
 }
 
+/// Admits a run of year-led bullets as an F3 candidate when it sits under a timeline heading with at least `HEADED_RUN_MIN` events, or is at least `ASCENDING_RUN_MIN` long with strictly rising years. Anything else is prose that happens to start with numbers, and is refused. The block hash is over (year, name) pairs only, so editing a description does not change the block's identity.
 fn year_list_candidate(run: &[(usize, Event)], heading: &Option<String>, ordinal: usize) -> Option<Candidate> {
     let n = run.len();
     let headed = heading_is_timeline(heading) && n >= HEADED_RUN_MIN;
@@ -598,11 +601,13 @@ fn year_list_candidate(run: &[(usize, Event)], heading: &Option<String>, ordinal
     Some(Candidate { form: Form::YearList, ordinal, events, skipped: Vec::new(), block_hash: content_hash(&src), heading: heading.clone() })
 }
 
+/// Splits one Markdown table row into trimmed cells, dropping the outer pipes.
 fn cells(line: &str) -> Vec<&str> {
     let t = line.trim().trim_start_matches('|').trim_end_matches('|');
     t.split('|').map(str::trim).collect()
 }
 
+/// Admits a Markdown table as an F4 candidate: a header, a separator row of dashes and colons, at least `TABLE_ROWS_MIN` rows, and a column named `year` or `date` whose cells are all dates. The first other non-empty cell of a row is the event's name and the rest its description. Rows whose date does not parse are skipped, not guessed; a column of full real-world dates is refused (see below).
 fn table_candidate(lines: &[&str], heading: &Option<String>, ordinal: usize) -> Option<Candidate> {
     if lines.len() < 2 + TABLE_ROWS_MIN {
         return None;
@@ -832,6 +837,7 @@ pub struct ImportedEvent {
     pub source_removed: bool,
 }
 
+/// Maps the stored kind word to a [`Kind`]; an unknown word is `Event` (the default), so a row with an unexpected kind still loads.
 fn kind_of(s: &str) -> Kind {
     match s {
         "period" => Kind::Period,
@@ -864,6 +870,7 @@ impl ImportedEvent {
     }
 }
 
+/// The design §4.5 identity of an imported event: owner entity, kind, trimmed lower-case name, start and end dates in Chronos's own date text. Two imports of the same line give the same key, which is how a re-import adds nothing.
 fn dedup_key(entity_kind: &str, entity_id: i64, e: &Event) -> String {
     let end = e.end.map(|y| chronos::format_date(y, e.end_md)).unwrap_or_default();
     format!(
@@ -884,6 +891,7 @@ pub struct EventsDoc {
 }
 
 impl Default for EventsDoc {
+    /// An empty slot with `next_id` 1, the first id an import issues.
     fn default() -> Self {
         EventsDoc { version: 1, next_id: 1, events: Vec::new() }
     }
@@ -904,6 +912,7 @@ impl EventsDoc {
         self.events.is_empty()
     }
 
+    /// The slot as pretty JSON for `history/events.json`. The document holds plain data, so serialization cannot fail; the `expect` states that invariant.
     pub fn to_json(&self) -> String {
         serde_json::to_string_pretty(self).expect("an EventsDoc always serializes")
     }
@@ -990,6 +999,7 @@ impl EventsDoc {
     }
 }
 
+/// Flattens a parsed [`Event`] and its provenance (vault, note, owner entity, line key) into the stored row. Pure; the caller issues the id.
 #[allow(clippy::too_many_arguments)]
 fn row_of(id: u64, e: &Event, vault_id: &str, rel: &str, entity_kind: &str, entity_id: i64, epoch_offset: i64, private: bool, line_key: String) -> ImportedEvent {
     ImportedEvent {

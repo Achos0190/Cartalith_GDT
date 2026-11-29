@@ -114,7 +114,7 @@ fn the_world_wrap_circular_mean_matches_v8_and_rusts_own_libm_does_not() {
     }
 }
 
-/// The per-plate counts behind the hash, so a failure says *how far* rather
+/// Protects: the per-plate counts behind the hash, so a failure says *how far* rather
 /// than only *that*. These are the shape of the audit's own 92/2000 and
 /// 98/2000 figures, re-measured here.
 #[test]

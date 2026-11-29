@@ -566,7 +566,7 @@ fn smelting_and_salt_case_2_synthetic_wide_catchments() {
     assert_eq!((a.source, b.source), ("salt lake", "none"), "only the arid lake is a salt lake");
 }
 
-/// Every branch this fixture set is meant to reach, asserted as a property
+/// Protects: every branch this fixture set is meant to reach, asserted as a property
 /// of the captured data rather than left to inspection -- the "silently
 /// empty golden output" trap this port has hit four times.
 #[test]

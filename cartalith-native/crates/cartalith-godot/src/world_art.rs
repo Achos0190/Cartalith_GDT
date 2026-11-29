@@ -171,7 +171,7 @@ mod tests {
         (a, HashSet::from([pin, slot]))
     }
 
-    /// Protects the round trip GW exists for: the used slots' pictures (and only those) are written, and an empty device B
+    /// Protects: the round trip GW exists for: the used slots' pictures (and only those) are written, and an empty device B
     /// ends up with the same pictures under the same names, transforms and slots after the record is merged and the art restored.
     #[test]
     fn art_written_from_device_a_arrives_on_an_empty_device_b() {
@@ -205,7 +205,7 @@ mod tests {
         assert_eq!(b.db.total_items(), 3);
     }
 
-    /// Protects "never replace": a device that already holds a different picture in the slot keeps it, and the world's picture
+    /// Protects: "never replace": a device that already holds a different picture in the slot keeps it, and the world's picture
     /// is added beside it only when it is not already there; a pin slot the device fills is left alone.
     #[test]
     fn a_device_picture_is_never_replaced_and_a_filled_pin_slot_is_left_alone() {
@@ -226,7 +226,7 @@ mod tests {
         assert_eq!(b.pin_catalog()[0].color, "#00ff00", "the device's pin keeps its colour");
     }
 
-    /// Protects the integrity rule: bytes filed under a key they do not hash to are refused and reported, not added.
+    /// Protects: the integrity rule: bytes filed under a key they do not hash to are refused and reported, not added.
     #[test]
     fn a_picture_that_does_not_match_its_key_is_refused() {
         let (mut a, used) = device_a();
@@ -240,7 +240,7 @@ mod tests {
         assert_eq!((r.added, r.refused.len()), (2, 1));
     }
 
-    /// Protects what "the world uses" means: a slot a placed icon names (matched on family, slot id and, for `custom`, the set) and a
+    /// Protects: what "the world uses" means: a slot a placed icon names (matched on family, slot id and, for `custom`, the set) and a
     /// pin a point of interest uses are used; a same-named slot in another set, an unplaced slot and an unused pin are not.
     #[test]
     fn used_slots_are_those_an_icon_or_a_pin_places() {
@@ -259,7 +259,7 @@ mod tests {
         assert!(!used_slots(&a, &[], &[]).contains(&oak) && !used_slots(&a, &[], &[]).contains(&oak_other));
     }
 
-    /// Protects the archive leg end to end (GW's test, with the real format-3 writer and reader): device A's used art goes into a
+    /// Protects: the archive leg end to end (GW's test, with the real format-3 writer and reader): device A's used art goes into a
     /// real `.zip` as `library/art/<key>.png` entries beside a `h`-tagged `library/assets.json`, and an empty device B that reads that
     /// archive ends with the same pictures; a save that embeds nothing carries no `library/art/` entry.
     #[test]
@@ -305,7 +305,7 @@ mod tests {
         assert!(read_project(Cursor::new(&buf2)).unwrap().foreign.keys().all(|k| !k.starts_with(ART_PREFIX)));
     }
 
-    /// Protects "a save without `library/art/` opens as today": no art, no change.
+    /// Protects: "a save without `library/art/` opens as today": no art, no change.
     #[test]
     fn no_art_changes_nothing() {
         let mut b = AssetLibrarySession::new();

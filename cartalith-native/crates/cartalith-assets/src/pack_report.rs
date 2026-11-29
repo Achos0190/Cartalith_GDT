@@ -398,19 +398,23 @@ mod tests {
     }
 
     impl Lib {
+        /// An empty library named "P" under CC-BY-4.0 (so the licence check has something to pass) with no pixels.
         fn new() -> Self {
             let mut db = AssetDB::new();
             db.pack.name = "P".into();
             db.pack.license = "CC-BY-4.0".into();
             Lib { db, px: HashMap::new() }
         }
+        /// Adds `im` as a new variant of slot `uid`, keeping its pixels for the report; a duplicate hash would make the add fail, which the test then sees.
         fn add(&mut self, uid: &str, im: DecodedImage) {
             assert!(self.db.add_item(uid, LibraryItem::new("x", item_hash(&im))), "{uid}");
             self.px.entry(uid.to_string()).or_default().push(im);
         }
+        /// Runs `pack_report` over the library with the stored pixels.
         fn report(&self) -> Vec<Finding> {
             pack_report(&self.db, |u, i| self.px.get(u).and_then(|v| v.get(i)))
         }
+        /// The kinds of finding reported for slot `uid`, in report order.
         fn kinds(&self, uid: &str) -> Vec<FindingKind> {
             self.report().into_iter().filter(|f| f.uid.as_deref() == Some(uid)).map(|f| f.kind).collect()
         }

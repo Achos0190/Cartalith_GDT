@@ -285,6 +285,7 @@ pub fn near_duplicate_groups_with<'a>(
     // most), so the O(n^2) pair scan is a few hundred thousand XORs.
     let n = entries.len();
     let mut parent: Vec<usize> = (0..n).collect();
+    /// Union-find `find` with path halving: the representative of `i`'s set, shortening the chain as it goes.
     fn root(p: &mut [usize], mut i: usize) -> usize {
         while p[i] != i {
             p[i] = p[p[i]];
@@ -328,6 +329,7 @@ mod tests {
     /// fixture is the same on every run and every machine.
     struct Lcg(u32);
     impl Lcg {
+        /// A seeded linear congruential step (multiplier 1 664 525, increment 1 013 904 223, the Numerical Recipes constants [recalled]) returning a value in [0, 1) from its top 24 bits. The tests need a repeatable noise source, not a good one.
         fn next(&mut self) -> f64 {
             self.0 = self.0.wrapping_mul(1_664_525).wrapping_add(1_013_904_223);
             f64::from(self.0 >> 8) / f64::from(1u32 << 24)
@@ -393,6 +395,7 @@ mod tests {
         DecodedImage::new(256, 256, px).unwrap()
     }
 
+    /// The image mirrored left to right: a variant the fingerprint is meant to still call near (one test asserts it).
     fn flip(img: &DecodedImage) -> DecodedImage {
         let (w, h) = (img.w as usize, img.h as usize);
         let mut out = vec![0u8; img.rgba.len()];
@@ -405,6 +408,7 @@ mod tests {
         DecodedImage::new(img.w, img.h, out).unwrap()
     }
 
+    /// Every colour channel scaled by `k` and rounded, alpha unchanged: a re-coloured variant of a sprite for the near-duplicate fixtures.
     fn tint(img: &DecodedImage, k: f64) -> DecodedImage {
         let mut out = img.clone();
         for p in out.rgba.chunks_exact_mut(4) {
@@ -468,7 +472,7 @@ mod tests {
         assert!(worst_same <= MAX_HAMMING);
     }
 
-    /// Protects (and discloses) what the finder does with one outline drawn
+    /// Protects: (and discloses) what the finder does with one outline drawn
     /// twice: the outline carries much of a 9 × 8 hash, so two shadings of
     /// one shape in one colour may come out near (the "same tree, slightly
     /// different" case the proposal's rank 6 is for), while a green and a

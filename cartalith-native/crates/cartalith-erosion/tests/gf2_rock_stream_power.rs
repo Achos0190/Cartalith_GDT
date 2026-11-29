@@ -73,7 +73,7 @@ fn close(a: f64, b: f64, what: &str) {
     assert!((a - b).abs() < 1e-6, "{what}: got {a}, want {b}");
 }
 
-/// Protects the κ lookup (§2.3's κ column raised to the contrast). Literals:
+/// Protects: the κ lookup (§2.3's κ column raised to the contrast). Literals:
 /// √0.30, √2.5, 2.0¹, 4.0¹, and x⁰ = 1 for every rock.
 #[test]
 fn kappa_multiplier_is_kappa_to_the_contrast() {
@@ -90,7 +90,7 @@ fn kappa_multiplier_is_kappa_to_the_contrast() {
     }
 }
 
-/// Protects the rock actually reaching the coefficient: one iteration on
+/// Protects: the rock actually reaching the coefficient: one iteration on
 /// granite (κ = 0.3) and on shale (κ = 2.5), contrast 1, K = 0.1.
 /// Granite: 0.5 / 1.03 = 0.485 436 9; shale: 0.5 / 1.25 = 0.4.
 #[test]
@@ -108,7 +108,7 @@ fn one_iteration_uses_the_exposed_rocks_kappa() {
     assert!(f.iter().enumerate().all(|(i, &v)| i == C || v == 0.0));
 }
 
-/// Protects §4.1's contact switch inside the solve. A granite cap over shale
+/// Protects: §4.1's contact switch inside the solve. A granite cap over shale
 /// with its contact at 0.49: iteration 1 erodes granite (0.5 → 0.485 436 9,
 /// now below the contact), so iteration 2 must erode **shale**:
 /// 0.485 436 9 / 1.25 = 0.388 349 5. Without the switch it would be
@@ -132,7 +132,7 @@ fn a_breached_cap_switches_to_the_substrate_mid_solve() {
     assert_eq!(col.contact[C], 0.2);
 }
 
-/// Protects §2.5's exposure rule inside the kernel and §4.9's division of
+/// Protects: §2.5's exposure rule inside the kernel and §4.9's division of
 /// labour. Regolith thicker than `R_EXPOSE` reads unconsolidated (κ = 4):
 /// with K = 0.01, 0.5 / 1.04 = 0.480 769 2 -- granite's κ would give
 /// 0.5 / 1.003 instead. And the kernel never writes regolith: the caller
@@ -156,7 +156,7 @@ fn thick_regolith_reads_unconsolidated_and_the_kernel_leaves_it_alone() {
     close(f[C] as f64, 0.498_504_5, "granite under a thin mantle: 0.5 / 1.003");
 }
 
-/// Protects the rock path's arithmetic against an oracle it does not
+/// Protects: the rock path's arithmetic against an oracle it does not
 /// compute: the **legacy** kernel. At contrast 0 every κ^c is exactly 1, and
 /// with `resist = 0` the legacy factor `max(0.05, 1 − 0)` is exactly 1 too, so
 /// the two kernels must agree bit for bit -- with deposition on, over several
@@ -199,7 +199,7 @@ fn at_contrast_zero_the_rock_kernel_is_the_legacy_kernel() {
     assert_eq!(f, legacy, "contrast 0 must reproduce the legacy kernel at resist 0 bit for bit");
 }
 
-/// Protects §4.2: the contact rises by exactly what rebound added (0.02 here),
+/// Protects: §4.2: the contact rises by exactly what rebound added (0.02 here),
 /// a single-layer cell's NaN contact stays NaN, and regolith is untouched.
 #[test]
 fn rebound_lifts_the_contact_by_its_own_increment() {
@@ -218,7 +218,7 @@ fn rebound_lifts_the_contact_by_its_own_increment() {
     assert_eq!(col.regolith[C], 0.003, "rebound does not change regolith thickness");
 }
 
-/// Protects `account_regolith`'s two modes: a lowering always strips (and
+/// Protects: `account_regolith`'s two modes: a lowering always strips (and
 /// floors at 0); a rise is deposit only when the caller says so.
 #[test]
 fn account_regolith_strips_and_optionally_deposits() {

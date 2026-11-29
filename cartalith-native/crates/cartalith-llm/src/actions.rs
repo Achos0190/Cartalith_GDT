@@ -235,6 +235,7 @@ pub struct ArgSpec {
 }
 
 impl ArgSpec {
+    /// An argument specification with no meaning sentence yet; add one with [`ArgSpec::hint`].
     fn new(name: &str, ty: ArgType, required: bool) -> Self {
         ArgSpec { name: name.to_owned(), ty, required, hint: None }
     }
@@ -1252,6 +1253,7 @@ impl Builder {
     }
 }
 
+/// Upper-cases the first character (a full Unicode upper-case mapping, which may be more than one character) and leaves the rest unchanged; empty in, empty out.
 fn capitalise(s: &str) -> String {
     let mut c = s.chars();
     c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()

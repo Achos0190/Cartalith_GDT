@@ -1001,7 +1001,7 @@ mod tests {
         assert_eq!(v[20 * gw + 40], 1.0, "the observer sees its own cell exactly once");
     }
 
-    /// The same plain, with the curve switched on: a 2 m eye and a 10 m target
+    /// Protects: the same plain, with the curve switched on: a 2 m eye and a 10 m target
     /// part company at `sqrt(2·R·2) + sqrt(2·R·10)` ≈ **17.5 km**, which is the
     /// textbook two-horizon distance and not a number this test invented.
     #[test]
@@ -1020,7 +1020,7 @@ mod tests {
         assert_eq!(v[20 * gw + 40 - 25], 0.0, "and over it in the other direction too");
     }
 
-    /// A ridge hides the ground behind it and **not** the summit beyond it.
+    /// Protects: A ridge hides the ground behind it and **not** the summit beyond it.
     /// The second half is the positive control: an occlusion test that says no
     /// to everything passes the first half on its own.
     #[test]

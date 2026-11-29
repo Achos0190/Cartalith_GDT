@@ -599,7 +599,7 @@ mod tests {
         (field, wb)
     }
 
-    /// Protects F37: a click in the strip's dry interior (x=9 of 6..12) snaps to the
+    /// Protects: F37: a click in the strip's dry interior (x=9 of 6..12) snaps to the
     /// nearest shore cell (x=11, 2 away; the other shore is 3 away), not stays put as the old nearest-land rule did.
     #[test]
     fn nearest_water_edge_cell_moves_a_dry_click_to_the_shore() {

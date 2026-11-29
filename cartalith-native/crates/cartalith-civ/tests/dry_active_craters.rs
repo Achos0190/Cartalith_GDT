@@ -59,7 +59,7 @@ fn lake_cells(class: &[u8], cx: f64) -> usize {
     (0..GW * GH).filter(|&i| class[i] == 2 && ((i % GW) as f64 - cx).hypot((i / GW) as f64 - 24.0) <= 4.0).count()
 }
 
-/// Protects the rule on a world where both craters pool: before the step
+/// Protects: the rule on a world where both craters pool: before the step
 /// each holds a lake; after it the ACTIVE crater holds no water cell while a
 /// DORMANT (1 000 yr) or EXTINCT (1 Myr) twin keeps its lake. No cell is
 /// lowered, nothing outside the active summit zone moves, and the raised
@@ -94,7 +94,7 @@ fn an_active_crater_is_dry_and_a_dormant_or_extinct_one_keeps_its_lake() {
     }
 }
 
-/// Protects the owner rule: a summit-zone cell that another edifice owns by
+/// Protects: the owner rule: a summit-zone cell that another edifice owns by
 /// the stamp's rule (`volcano_attr::VolcanoIndex::winner_at`) is not raised
 /// for the active one -- a dormant record centred 3 cells east of the active
 /// crater wins the crater's eastern cells, and they keep their height.
@@ -125,7 +125,7 @@ fn a_cell_another_edifice_owns_is_not_raised() {
     assert!(kept > 0 && raised > 0, "premise: the pit is split between two owners ({kept} kept, {raised} raised)");
 }
 
-/// Protects the gate: with no active edifice the step changes nothing (and
+/// Protects: the gate: with no active edifice the step changes nothing (and
 /// costs no flood), and an edifice with no morphology is never treated as
 /// active.
 #[test]

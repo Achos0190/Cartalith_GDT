@@ -454,6 +454,7 @@ pub struct Question {
     pub absent_name: Option<String>,
 }
 
+/// A question with id `<cat>-<nn>`, no forbidden literals and no absent name; `sub` is the words the substring baseline searches for (the baseline cannot read a sentence).
 fn q(cat: &str, n: usize, text: String, sub: String, gold: Vec<String>, expect: Vec<String>) -> Question {
     Question { id: format!("{cat}-{n:02}"), category: cat.to_string(), text, substring_query: sub, gold, expect, forbid: Vec::new(), absent_name: None }
 }
@@ -648,9 +649,11 @@ pub struct Bm25Retriever<'a> {
 }
 
 impl Retriever for Bm25Retriever<'_> {
+    /// The label given when the retriever was built.
     fn name(&self) -> String {
         self.label.clone()
     }
+    /// Runs the real `KnowledgeIndex::search` (limit 10) and fills the ledger: hit ids, excerpts and labels, plus the related-document expansion in `expanded_*`. An id already listed is not repeated in the expansion.
     fn retrieve(&self, q: &Question) -> Retrieved {
         let mut query = Query::new(&q.text);
         query.limit = 10;
@@ -681,9 +684,11 @@ impl Retriever for Bm25Retriever<'_> {
 pub struct NoRetrieval;
 
 impl Retriever for NoRetrieval {
+    /// The label of the null control.
     fn name(&self) -> String {
         "no retrieval".to_string()
     }
+    /// `available: true` with no hits, so every metric reads the floor (the "model with no retrieval" arm, which must score worst).
     fn retrieve(&self, _q: &Question) -> Retrieved {
         Retrieved { available: true, ..Default::default() }
     }
@@ -705,9 +710,11 @@ impl SubstringBaseline {
 }
 
 impl Retriever for SubstringBaseline {
+    /// The label of the baseline.
     fn name(&self) -> String {
         "substring (VaultSession::search)".to_string()
     }
+    /// Searches the connected Vault for `substring_query` (limit 10, 200-character context). A failed search is an empty, unavailable result, not an error: the baseline is a comparison, and its failure must not stop a run.
     fn retrieve(&self, q: &Question) -> Retrieved {
         let Ok(res) = self.session.search(&q.substring_query, 10, 200) else { return Retrieved::default() };
         let mut r = Retrieved { available: true, ..Default::default() };
@@ -730,9 +737,11 @@ pub struct ShuffledIndex<'a> {
 }
 
 impl Retriever for ShuffledIndex<'_> {
+    /// The label of the shuffled control.
     fn name(&self) -> String {
         "shuffled ids (control)".to_string()
     }
+    /// Retrieves as the BM25 retriever does, then permutes every returned id to another document of the index, so each excerpt no longer belongs to its id. A correct scorer reads this as chance.
     fn retrieve(&self, q: &Question) -> Retrieved {
         let ids: Vec<&str> = self.index.ids().collect();
         let mut r = Bm25Retriever { index: self.index, label: String::new() }.retrieve(q);
@@ -813,6 +822,7 @@ pub struct Report {
     pub conflict_both_sources: f64,
 }
 
+/// Share of `gold` found in the first `k` of `ids` (`id_matches`: a chunk answers its note). Returns 0.0 for empty gold only because the sole caller skips questions without gold; use `live_eval::recall_at`, which says `None`, where a missing value must stay missing.
 fn recall_at(gold: &[String], ids: &[String], k: usize) -> f64 {
     if gold.is_empty() {
         return 0.0;
@@ -996,11 +1006,12 @@ pub fn build_fixture(w: &WorldInput, generated: &str) -> Fixture {
     Fixture { seed: w.seed, generated: generated.to_string(), vault_hash: sv.hash(), vault_notes: sv.notes.len(), world: w.clone(), questions }
 }
 
+/// Tests of the matcher and the recall arithmetic on hand-made cases.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects the literal matcher: order and adjacency matter, case and punctuation do not.
+    /// Protects: the literal matcher: order and adjacency matter, case and punctuation do not.
     /// MUTATION: replace the window comparison with a membership test and the order asserts go red.
     #[test]
     fn a_literal_must_appear_in_order_and_adjacent() {
@@ -1012,7 +1023,7 @@ mod tests {
         assert!(!contains_literal("anything", ""));
     }
 
-    /// Protects the recall definition on hand-made ids: a gold note id is answered by its chunk, a
+    /// Protects: the recall definition on hand-made ids: a gold note id is answered by its chunk, a
     /// gold set is the fraction found, and depth matters.
     #[test]
     fn recall_is_the_fraction_of_gold_found_within_the_depth() {

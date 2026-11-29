@@ -141,7 +141,7 @@ fn every_opts_override_is_read() {
     );
 }
 
-/// The paleoclimate band's five constants cannot all be right on one
+/// Protects: the paleoclimate band's five constants cannot all be right on one
 /// world by luck; a second world 12 °C colder pins them.
 #[test]
 fn the_paleoclimate_band_matches_on_a_second_world_twelve_degrees_colder() {

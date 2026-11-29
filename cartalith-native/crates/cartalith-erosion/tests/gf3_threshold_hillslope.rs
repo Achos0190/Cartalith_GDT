@@ -56,7 +56,7 @@ fn rock<'a>(col: &'a GeologyColumn, cell_m: f64) -> ThresholdHillslope<'a> {
     ThresholdHillslope { column: col, r_expose: 0.001, cell_m, sea: SEA, peak_m: PEAK }
 }
 
-/// §4.3's formula at two extents and three angles, against literals worked by
+/// Protects: §4.3's formula at two extents and three angles, against literals worked by
 /// hand: `tan(45°) = 1`, so 390.625 × 0.58 / 4000 = 0.056640625 exactly, and a
 /// tenth of that at 80 km; `tan(60°)` and `tan(30°)` to 16 digits.
 #[test]
@@ -71,7 +71,7 @@ fn critical_talus_is_the_angle_scaled_by_cell_size_and_peak() {
     close(critical_talus(30.0, CELL_80, SEA, PEAK), 0.0032701480090818647);
 }
 
-/// A zero or negative anchor would make every threshold 0 or negative: a
+/// Protects: A zero or negative anchor would make every threshold 0 or negative: a
 /// plausible-looking number that collapses every slope. It must refuse.
 #[test]
 #[should_panic(expected = "positive peak_m")]
@@ -89,7 +89,7 @@ fn one_pass(col: &GeologyColumn, cell_m: f64, step: f32) -> Vec<f32> {
     f
 }
 
-/// Strong rock holds the 51° step exactly; shale (30°) sheds 0.125 of the
+/// Protects: strong rock holds the 51° step exactly; shale (30°) sheds 0.125 of the
 /// excess to literal heights, and the pair's mass is conserved.
 #[test]
 fn granite_holds_a_step_that_shale_sheds() {
@@ -109,7 +109,7 @@ fn granite_holds_a_step_that_shale_sheds() {
     assert!(((f[0] + f[1]) as f64 - 1.07).abs() < 1e-6, "mass must be conserved");
 }
 
-/// The threshold is the **shedding** cell's: a granite upper cell over a shale
+/// Protects: the threshold is the **shedding** cell's: a granite upper cell over a shale
 /// lower cell holds; the reverse would never shed uphill. Swapping which cell
 /// is shale moves the result.
 #[test]
@@ -137,7 +137,7 @@ fn the_threshold_is_the_upper_cells_rock() {
     assert!((f[1] as f64 - 0.5653376787528647).abs() < 1e-6, "shale upper at index 1 sheds, got {}", f[1]);
 }
 
-/// A granite cap over a shale substrate (§2.5): while the surface is above
+/// Protects: A granite cap over a shale substrate (§2.5): while the surface is above
 /// the contact the cap holds; once it is below, the substrate is exposed and
 /// the same step sheds. This is the contact switch applied per pass.
 #[test]
@@ -155,7 +155,7 @@ fn a_breached_cap_sheds_at_the_substrates_angle() {
     assert!((f[0] as f64 - 0.5653376787528647).abs() < 1e-6, "substrate exposed: sheds at shale's 30°, got {}", f[0]);
 }
 
-/// The exposed rock is re-read **every pass**: a granite cap standing a
+/// Protects: the exposed rock is re-read **every pass**: a granite cap standing a
 /// hair above its contact over a 0.12 step (steeper than granite's 60°,
 /// 0.0981) sheds as granite in the first pass, drops below the contact, and
 /// from then on sheds at shale's 30° (0.0327). After 16 passes the step is
@@ -178,7 +178,7 @@ fn a_cap_breached_mid_stage_sheds_at_the_substrates_angle_from_the_next_pass() {
     assert!(step < 0.06, "after the breach the step relaxes toward shale's 0.0327, not granite's 0.0981; got {step}");
 }
 
-/// Regolith thicker than `R_EXPOSE` reads unconsolidated (33°), whatever the
+/// Protects: regolith thicker than `R_EXPOSE` reads unconsolidated (33°), whatever the
 /// bedrock, so a talus apron on granite sheds.
 #[test]
 fn thick_regolith_sheds_at_the_angle_of_repose() {
@@ -193,7 +193,7 @@ fn thick_regolith_sheds_at_the_angle_of_repose() {
     assert!((f[1] as f64 - 0.5041521426111237).abs() < 1e-6, "lower {}", f[1]);
 }
 
-/// The same physical angle at two extents: a step of 51° (0.07 at 800 km,
+/// Protects: the same physical angle at two extents: a step of 51° (0.07 at 800 km,
 /// 0.007 at 80 km) is held by granite and shed by shale at both. The legacy
 /// scalar `talus = 0.012` would shed the first and hold the second.
 #[test]
@@ -212,7 +212,7 @@ fn the_same_angle_behaves_the_same_at_80_and_800_km() {
     }
 }
 
-/// On a world map the row wraps: a step between the last and the first cell
+/// Protects: on a world map the row wraps: a step between the last and the first cell
 /// sheds only when `wrap` is on.
 #[test]
 fn world_maps_wrap_in_x() {
@@ -242,7 +242,7 @@ fn world_maps_wrap_in_x() {
     assert!(wrapped[2] < open[2]);
 }
 
-/// The stage reads the column and never writes it (§4.3; the caller accounts
+/// Protects: the stage reads the column and never writes it (§4.3; the caller accounts
 /// regolith).
 #[test]
 fn the_column_is_never_written() {
@@ -260,7 +260,7 @@ fn the_column_is_never_written() {
     assert_eq!((col.rock_top.clone(), col.rock_sub.clone(), col.contact.clone(), col.regolith.clone()), before);
 }
 
-/// Passes relax a lone over-steep pair geometrically: each pass removes a
+/// Protects: passes relax a lone over-steep pair geometrically: each pass removes a
 /// quarter of the excess (an eighth leaves the upper cell and lands on the
 /// lower), so after `n` passes the excess is `0.75^n` of what it was.
 #[test]

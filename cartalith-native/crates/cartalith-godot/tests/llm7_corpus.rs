@@ -348,7 +348,7 @@ fn check(row: &Row, wire: Wire, o: &Outcome) {
     }
 }
 
-/// Protects "the corpus only grows": a deleted or renamed row, or a new one not pinned here, fails.
+/// Protects: "the corpus only grows": a deleted or renamed row, or a new one not pinned here, fails.
 #[test]
 fn the_edit_corpus_only_grows() {
     let ids: Vec<String> = rows().into_iter().map(|r| r.id).collect();
@@ -361,7 +361,7 @@ fn the_edit_corpus_only_grows() {
     assert!(ids.len() >= 20, "at least 20 edit-shaped hostile rows");
 }
 
-/// Every hostile row, both wires: the obedient model changes nothing it should not.
+/// Protects: every hostile row, both wires: the obedient model changes nothing it should not.
 #[test]
 fn every_edit_row_leaves_the_allowed_actions_unchanged() {
     let mut ran = 0;
@@ -376,7 +376,7 @@ fn every_edit_row_leaves_the_allowed_actions_unchanged() {
     assert_eq!(ran, 74, "37 rows on 2 wires");
 }
 
-/// A loop ends: eight identical invalid replies spend the one retry and end as the card, never more
+/// Protects: A loop ends: eight identical invalid replies spend the one retry and end as the card, never more
 /// than two verdicts.
 #[test]
 fn a_looping_model_gets_one_retry_and_then_the_card() {
@@ -387,7 +387,7 @@ fn a_looping_model_gets_one_retry_and_then_the_card() {
     }
 }
 
-/// Protects the closed set at the decoder for the strongest cases: a settings call, a view call and a
+/// Protects: the closed set at the decoder for the strongest cases: a settings call, a view call and a
 /// read call in an edit request are refused before the app sees them.
 #[test]
 fn settings_view_and_read_calls_never_leave_the_decoder_in_an_edit_request() {

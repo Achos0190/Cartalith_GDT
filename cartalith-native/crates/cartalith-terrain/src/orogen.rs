@@ -163,6 +163,7 @@ pub struct OrogenTuning {
 }
 
 impl Default for OrogenTuning {
+    /// The tuned values, each explained at its field above. Changing one changes the generated world, so it needs a re-baseline (`DECISIONS.md` §7p).
     fn default() -> Self {
         Self {
             lift_m: 400.0,
@@ -258,6 +259,7 @@ const GULLY_STRETCH: f64 = 1.6;
 /// parallel, equal gullies (314159's belt at x4, §7.7). 0.06 turns (22°) and
 /// 0.5: labelled judgements, read in the frames.
 const GULLY_TURN: f64 = 0.06;
+// The spread of the points' strengths, 1 - 0.5 .. 1; a labelled judgement read in the frames (see above).
 const GULLY_VARY: f64 = 0.5;
 
 /// One octave of **gully noise** at lattice coordinate `(x, y)`: ridges and
@@ -519,6 +521,7 @@ pub fn breach_belt_pits(gw: usize, gh: usize, field: &mut [f32], mask: &[u8], se
     use std::collections::BinaryHeap;
     let n = gw * gh;
     assert!(field.len() >= n && mask.len() >= n, "breach_belt_pits: short field");
+    // "No parent yet" in the breach search's parent array: an index no cell can reach.
     const NONE: u32 = u32::MAX;
     let mut closed = vec![false; n];
     let mut parent = vec![NONE; n];
@@ -713,6 +716,7 @@ pub fn soft_ceiling_to(v: f64, top: f64) -> f64 {
     }
 }
 
+/// Tests of the soft ceiling, belt weight, relief, gullies and belt breach on small synthetic belts.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -846,6 +850,7 @@ mod tests {
         (field, t)
     }
 
+    /// Orogen inputs for a non-wrapping world of 720 km (seed 5, peak 4 000 m, sea 0.42) with the uplift field `t`; see the comment inside for the cell size.
     fn inputs(gw: usize, gh: usize, t: &[f32]) -> OrogenInputs<'_> {
         // 720 km over 96 cells: 7.5 km cells, so the 30 km belt blur is a
         // radius of 4 cells and the belt ends well inside the land.

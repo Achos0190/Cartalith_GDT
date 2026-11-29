@@ -42,6 +42,7 @@ fn note(i: usize, n: usize, vocab: &[String], rng: &mut Rng) -> (String, String)
     (format!("Notes/Note {i}.md"), t)
 }
 
+/// The 6 000-word invented vocabulary (syllables joined at random): wide enough that postings lists and term tables are realistic, and containing no real note's words.
 fn vocab(rng: &mut Rng) -> Vec<String> {
     let syl = ["ka", "ro", "vel", "mir", "tan", "dor", "sul", "ith", "ben", "or", "ae", "lun", "gar", "shi", "pel", "nu"];
     (0..6000)
@@ -52,6 +53,7 @@ fn vocab(rng: &mut Rng) -> Vec<String> {
         .collect()
 }
 
+/// Writes `n` synthetic notes of about 4 KB into a scratch directory with headings, links and tags, and returns the directory, the total bytes written and the vocabulary.
 fn build_dir(n: usize) -> (std::path::PathBuf, usize, Vec<String>) {
     let dir = std::env::temp_dir().join(format!("cartalith-knowledge-scale-{n}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&dir);
@@ -67,6 +69,7 @@ fn build_dir(n: usize) -> (std::path::PathBuf, usize, Vec<String>) {
     (dir, bytes, v)
 }
 
+/// The median of a non-empty sample (the upper middle for an even count); sorts `v` in place. NaN-safe through `total_cmp`.
 fn median(v: &mut [f64]) -> f64 {
     v.sort_by(|a, b| a.total_cmp(b));
     v[v.len() / 2]
@@ -85,6 +88,7 @@ fn peak_mb() -> f64 {
 
 /// Measures the cold build (list, read, chunk, tokenize, index) at 2k, 5k and 10k notes, three runs
 /// each, and the query latency over 300 queries on the 10k index. Prints one line per size.
+/// Protects: nothing by assertion: it is a measurement that prints (see the module doc), so a slow machine cannot make it red.
 #[test]
 #[ignore = "a measurement: run alone, release profile (module doc)"]
 fn cold_build_and_query_latency_at_2k_5k_10k_notes() {

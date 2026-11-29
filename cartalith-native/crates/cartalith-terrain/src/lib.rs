@@ -1774,7 +1774,7 @@ mod edifice_tests {
         Edifice::new(edifice_shape(EdificeKind::Cinder), h, 40.0, 100.0, 100.0, 0.0)
     }
 
-    /// The gap this lane exists to close, stated as a test on the *reference's*
+    /// Protects: the gap this lane exists to close, stated as a test on the *reference's*
     /// own expression: its summit dip has no floor at all. `H*(1-t)^1.6 -
     /// H*0.5*(1-t/0.16)` is strictly increasing outward from `t = 0`, so the
     /// single deepest point is dead centre — a V-notch, i.e. a crater painted
@@ -1801,7 +1801,7 @@ mod edifice_tests {
         }
     }
 
-    /// The replacement: a genuinely flat floor of real extent out to `floor`,
+    /// Protects: the replacement: a genuinely flat floor of real extent out to `floor`,
     /// then a rise. Both halves matter — "flat out to `floor`" alone is
     /// vacuously true if `floor` is zero, which is exactly the degenerate
     /// point-bottomed shape this lane exists to remove.
@@ -1833,7 +1833,7 @@ mod edifice_tests {
         }
     }
 
-    /// The three morphologies are actually three shapes, and each one's
+    /// Protects: the three morphologies are actually three shapes, and each one's
     /// summit steepness is ordered the way its geology says: a scoria cone is
     /// nearly straight-sided, a stratocone is strongly concave-up, a shield is
     /// level at the top.
@@ -1857,7 +1857,7 @@ mod edifice_tests {
         assert!(st.s.depth > sh.s.depth, "a stratocone collapse should be deeper than a shield's");
     }
 
-    /// A shield's flanks are gentler than a stratocone's at the same height,
+    /// Protects: A shield's flanks are gentler than a stratocone's at the same height,
     /// and it tapers into the plain instead of ending in a scarp. The taper is
     /// what needs `b > 1`: at `b = 1` the profile `h(1-t^2)` reaches the toe at
     /// full slope.
@@ -1895,7 +1895,7 @@ mod edifice_tests {
         );
     }
 
-    /// Gullies are spaced by arc length, not by a fixed count, so a small cone
+    /// Protects: gullies are spaced by arc length, not by a fixed count, so a small cone
     /// and a large shield are both dissected at a legible scale.
     #[test]
     fn gullies_are_spaced_by_arc_length() {
@@ -1919,7 +1919,7 @@ mod edifice_tests {
         assert_eq!(at(200.0), 48, "huge edifices should cap rather than sub-divide per cell");
     }
 
-    /// The floor sits `depth` of the edifice height below the rim, and the wall
+    /// Protects: the floor sits `depth` of the edifice height below the rim, and the wall
     /// climbs monotonically from one to the other.
     #[test]
     fn caldera_wall_climbs_from_floor_to_rim() {
@@ -1943,7 +1943,7 @@ mod edifice_tests {
         assert!((prev - rim).abs() < 1e-9, "wall does not reach the rim: {prev} vs {rim}");
     }
 
-    /// The wall meets the outer flank with matching value *and* slope — the
+    /// Protects: the wall meets the outer flank with matching value *and* slope — the
     /// smoothstep's whole job. A crease here would read as a painted-on ring.
     #[test]
     fn caldera_rim_is_smooth() {
@@ -1959,7 +1959,7 @@ mod edifice_tests {
         assert!(outer < 0.0, "flank should descend outward, got {outer}");
     }
 
-    /// A shield has a level summit; a stratocone does not. This is the whole
+    /// Protects: A shield has a level summit; a stratocone does not. This is the whole
     /// point of the two-exponent family — with `a = 1` a flat summit is
     /// unreachable at any `b`.
     #[test]
@@ -1975,7 +1975,7 @@ mod edifice_tests {
         assert!(st_slope > 0.5, "stratocone summit should be steep, slope {st_slope}");
     }
 
-    /// The stratocone is steeper at the summit than the reference's one cone,
+    /// Protects: the stratocone is steeper at the summit than the reference's one cone,
     /// and gentler at the base: that is what "concave-up" buys, and it is what
     /// distinguishes a stratovolcano from the reference's single shape.
     #[test]
@@ -1999,7 +1999,7 @@ mod edifice_tests {
         );
     }
 
-    /// Age rounds the profile toward a straight cone, the same direction the
+    /// Protects: age rounds the profile toward a straight cone, the same direction the
     /// reference's `1.6 - age*0.8` moves in, and never past it — below `b = 1`
     /// the toe slope diverges.
     #[test]
@@ -2015,7 +2015,7 @@ mod edifice_tests {
         assert!((fresh.b - s.b).abs() < 1e-12);
     }
 
-    /// The setting picks the morphology; the size roll only picks the class
+    /// Protects: the setting picks the morphology; the size roll only picks the class
     /// within it. Same roll, three settings, three different answers.
     #[test]
     fn edifice_kind_follows_the_setting() {
@@ -2037,7 +2037,7 @@ mod edifice_tests {
         assert_eq!(edifice_kind(VolcanicSetting::Unclassified, 0.96), EdificeKind::Shield);
     }
 
-    /// Flank relief is exactly zero inside the depression and at the toe, so it
+    /// Protects: flank relief is exactly zero inside the depression and at the toe, so it
     /// can neither fill the caldera nor leave a rough edge where the edifice
     /// meets the surrounding terrain.
     #[test]
@@ -2057,7 +2057,7 @@ mod edifice_tests {
         }
     }
 
-    /// The relief is real, signed, and structured around the edifice rather
+    /// Protects: the relief is real, signed, and structured around the edifice rather
     /// than a constant offset — this is the assertion that would catch the
     /// silently-empty case the project has been bitten by four times.
     #[test]
@@ -2086,7 +2086,7 @@ mod edifice_tests {
         );
     }
 
-    /// Both relief terms are live, isolated from each other.
+    /// Protects: both relief terms are live, isolated from each other.
     ///
     /// `add_at`'s gully term is a function of `(t, theta)` alone and its fbm
     /// term of `(x, y)` alone, so holding one pair fixed while varying the other
@@ -2121,7 +2121,7 @@ mod edifice_tests {
         }
     }
 
-    /// Two edifices at different centres get different relief. The salt is
+    /// Protects: two edifices at different centres get different relief. The salt is
     /// derived from the centre — deliberately, rather than from an RNG draw —
     /// so a whole volcanic province does not come out stamped from one mould.
     #[test]
@@ -2138,7 +2138,7 @@ mod edifice_tests {
         assert_ne!(sample(&base), sample(&moved_y), "the salt ignores the centre's y");
     }
 
-    /// The setting reaches the stamp through `place_sized_volcano`, on the same
+    /// Protects: the setting reaches the stamp through `place_sized_volcano`, on the same
     /// RNG stream: identical seed and placement, two settings, two fields.
     #[test]
     fn setting_changes_what_place_sized_volcano_stamps() {
@@ -4363,7 +4363,7 @@ mod crater_density_tests {
         800.0 * h
     }
 
-    /// **The calibration claim, asserted rather than asserted-in-prose.**
+    /// Protects: **The calibration claim, asserted rather than asserted-in-prose.**
     /// `CRATER_SURFACE_AGE_MYR` is documented as landing the physical model
     /// near the reference's hand-tuned default of 100 craters on the default
     /// map. If that stops being true the doc comment is a lie, and this is
@@ -4382,7 +4382,7 @@ mod crater_density_tests {
         );
     }
 
-    /// The defect this whole change exists to fix: a 5 km region and a
+    /// Protects: the defect this whole change exists to fix: a 5 km region and a
     /// 40 000 km world get wildly different crater populations, because they
     /// represent areas differing by 64 000 000x.
     #[test]
@@ -4407,7 +4407,7 @@ mod crater_density_tests {
         assert!(world <= CRATER_AUTO_MAX as f64, "the guard must still bound it");
     }
 
-    /// The resolution floor is what keeps a world tractable: at 2048 cells a
+    /// Protects: the resolution floor is what keeps a world tractable: at 2048 cells a
     /// 40 000 km map cannot resolve anything under ~39 km, so the `D^-2` law
     /// must not be asked to generate the millions of 1 km craters that would
     /// physically be there.
@@ -4432,7 +4432,7 @@ mod crater_density_tests {
         assert_eq!(unfloored, CRATER_AUTO_MAX as f64, "unfloored, it pins the guard");
     }
 
-    /// The size-frequency law: small craters must vastly outnumber large ones,
+    /// Protects: the size-frequency law: small craters must vastly outnumber large ones,
     /// which is exactly what the reference's flat bands got wrong.
     #[test]
     fn diameters_follow_the_inverse_square_law() {
@@ -4458,7 +4458,7 @@ mod crater_density_tests {
         assert!(ge(20.0) / ge(1.0) < 0.01, "large craters should be rare");
     }
 
-    /// Poisson: right mean, and genuinely stochastic. Both halves matter -- a
+    /// Protects: poisson: right mean, and genuinely stochastic. Both halves matter -- a
     /// sampler that always returned `lambda` would pass a mean check alone.
     #[test]
     fn the_poisson_draw_has_the_right_mean_and_real_variance() {
@@ -4480,7 +4480,7 @@ mod crater_density_tests {
         assert!(distinct.len() > 10, "only {} distinct counts", distinct.len());
     }
 
-    /// Deterministic per seed (worlds must be reproducible) and varying across
+    /// Protects: deterministic per seed (worlds must be reproducible) and varying across
     /// seeds (or the stochastic half is decorative).
     #[test]
     fn auto_count_is_seed_deterministic_and_seed_varying() {
@@ -4495,7 +4495,7 @@ mod crater_density_tests {
         assert!(varied.iter().all(|&v| v >= 0));
     }
 
-    /// Zero-guards on every argument, and monotonic in the ones that should be.
+    /// Protects: zero-guards on every argument, and monotonic in the ones that should be.
     #[test]
     fn lambda_is_guarded_and_monotonic() {
         // Protects: crater_lambda zero-guards every argument and is
@@ -4527,7 +4527,7 @@ mod crater_degradation_tests {
     /// configuration unless it is deliberately varying it.
     const D: f64 = CRATER_DEGRADATION_DIFFUSE_D_REF;
 
-    /// **The anchor, asserted rather than left in prose.** `kappa` is not
+    /// Protects: **The anchor, asserted rather than left in prose.** `kappa` is not
     /// measured; it is pinned so a crater of `CRATER_D_MIN_KM` keeps exactly
     /// half its relief after one `CRATER_SURFACE_AGE_MYR` **at the default
     /// erosion diffusivity**. If this stops being true,
@@ -4545,7 +4545,7 @@ mod crater_degradation_tests {
         );
     }
 
-    /// **Owner ruling 2, 2026-09-02: the calibration survived the rewiring.**
+    /// Protects: **Owner ruling 2, 2026-09-02: the calibration survived the rewiring.**
     ///
     /// `crater_degradation_tau` used to carry a private `kappa`; it now reads
     /// `ErosionPassParams::diffuse_d`. The requirement was that the default
@@ -4574,7 +4574,7 @@ mod crater_degradation_tests {
         }
     }
 
-    /// **The coupling the ruling asked for, and the reason it is documented in
+    /// Protects: **The coupling the ruling asked for, and the reason it is documented in
     /// the GUI label**: `tau` is linear in the erosion diffusivity, so doubling
     /// `Diffusivity D` doubles the degradation state and a crater's surviving
     /// relief is squared. A user who touches an erosion slider changes how
@@ -4610,7 +4610,7 @@ mod crater_degradation_tests {
         assert_eq!(crater_degradation_tau(4.0, 100.0, f64::NAN), 0.0);
     }
 
-    /// **The finding.** `t_diff ∝ L²/kappa`, so degradation state goes as
+    /// Protects: **The finding.** `t_diff ∝ L²/kappa`, so degradation state goes as
     /// `1/D²` — halving the diameter quadruples it, and a 100 km crater's
     /// timescale is 10 000x a 1 km crater's. This is why a single surface of a
     /// single age holds fresh large craters and erased small ones, and why the
@@ -4642,7 +4642,7 @@ mod crater_degradation_tests {
         assert!(large > 0.9999, "a 100 km crater should be untouched, got {large}");
     }
 
-    /// Diffusive decay is exponential in time, so doubling the surface age
+    /// Protects: diffusive decay is exponential in time, so doubling the surface age
     /// squares what survives. Pins the `exp` form, not just monotonicity.
     #[test]
     fn doubling_the_surface_age_squares_what_survives() {
@@ -4655,7 +4655,7 @@ mod crater_degradation_tests {
         assert!(p2 < p1, "an older surface must be more degraded");
     }
 
-    /// `tau = 0` is "pristine, fully preserved" — **not** "degradation off",
+    /// Protects: `tau = 0` is "pristine, fully preserved" — **not** "degradation off",
     /// which is `None` at the call site. Conflating the two would silently make
     /// a brand-new surface behave like the reference path.
     #[test]
@@ -4672,7 +4672,7 @@ mod crater_degradation_tests {
         assert_eq!(keep(CRATER_FEATURE_RIM, 0.0), 1.0);
     }
 
-    /// **The other half of the anchor**: the default map must still look like
+    /// Protects: **The other half of the anchor**: the default map must still look like
     /// itself. Averaged over the population the physical model actually draws,
     /// craters keep about three quarters of their relief at the shipped
     /// default — worn, not erased. (The closed form for `b = 2` is
@@ -4698,7 +4698,7 @@ mod crater_degradation_tests {
         );
     }
 
-    /// Each feature relaxes on **its own** length, not the crater's, so the rim
+    /// Protects: each feature relaxes on **its own** length, not the crater's, so the rim
     /// — a fifth of the diameter wide — ages 25x faster than the bowl. Checked
     /// against the closed form at the crater's centre cell, where the bowl,
     /// the central peak and the first basin ring all land and the rim annulus
@@ -4786,7 +4786,7 @@ mod crater_degradation_tests {
         f.iter().map(|&v| (v as f64 - 0.5).abs()).sum::<f64>()
     }
 
-    /// End to end over the parameter's whole exposed range (0-4000 Myr): an old
+    /// Protects: end to end over the parameter's whole exposed range (0-4000 Myr): an old
     /// surface is measurably flatter than a young one, the output is not
     /// silently empty, and degradation consumes **no RNG** — the craters land
     /// in the same places at either age, so turning the surface age up wears a
@@ -4836,7 +4836,7 @@ mod crater_degradation_tests {
         );
     }
 
-    /// **Owner ruling 3, 2026-09-02**, and the physics it has to respect.
+    /// Protects: **Owner ruling 3, 2026-09-02**, and the physics it has to respect.
     ///
     /// `impact_field` marks shocked rock and impact melt for the lithology
     /// stage. It used to be written pristine no matter how relaxed the crater
@@ -4875,7 +4875,7 @@ mod crater_degradation_tests {
         assert!(shock_kept > 0.0, "the shock record was erased entirely");
     }
 
-    /// The rate, pinned against the closed form rather than against itself: the
+    /// Protects: the rate, pinned against the closed form rather than against itself: the
     /// shock aureole is `CRATER_FEATURE_SHOCK` crater diameters across, so its
     /// timescale is that squared — **4x** the bowl's at `1.0 D`.
     ///
@@ -4905,7 +4905,7 @@ mod crater_degradation_tests {
         );
     }
 
-    /// **Golden safety for ruling 3, stated as its own test.** The whole
+    /// Protects: **Golden safety for ruling 3, stated as its own test.** The whole
     /// authorisation rested on the damping being gated by `crater.physical_model`
     /// — `WorldParams::defaults` has it `false`, so sixteen `cartalith-civ`
     /// golden suites read an undamped `impact_field` and stay parity tests.
@@ -4931,7 +4931,7 @@ mod crater_degradation_tests {
         assert!(a.iter().any(|&v| v > 0.0), "the reference probe wrote no shock record");
     }
 
-    /// The same run on an 8 km map, where every crater the grid can resolve is
+    /// Protects: the same run on an 8 km map, where every crater the grid can resolve is
     /// about 2 km across — and there the same 4000 Myr erases the population
     /// almost completely.
     ///
@@ -4955,7 +4955,7 @@ mod crater_degradation_tests {
         );
     }
 
-    /// **Golden safety.** The reference has no degradation term, so the
+    /// Protects: **Golden safety.** The reference has no degradation term, so the
     /// reference path must ignore `surface_age_myr` entirely — bit for bit,
     /// which is what keeps `golden_parity_volc_craters`, `golden_parity_carve`,
     /// `golden_parity_pipeline` and the 16 `cartalith-civ` suites untouched.
@@ -5023,6 +5023,7 @@ mod volcano_trace_tests {
     }
 }
 
+/// Tests of the `soft_top` option of the volcano stamp (H2, Ruling CU item 1).
 #[cfg(test)]
 mod orogen_soft_top_tests {
     use super::*;

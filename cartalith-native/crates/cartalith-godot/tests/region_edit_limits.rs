@@ -14,7 +14,7 @@ use cartalith_terrain::region_edit as re;
 use cartalith_terrain::sculpt::Falloff;
 use serde_json::{Value, json};
 
-/// Protects "the validator and the engine call enforce the SAME limits". MUTATION: change a
+/// Protects: "the validator and the engine call enforce the SAME limits". MUTATION: change a
 /// constant on one side only and the matching assertion goes red.
 #[test]
 fn the_model_facing_limits_equal_the_engine_limits() {
@@ -65,7 +65,7 @@ fn facts(mask: &re::RegionMask, field: &[f32], gw: usize, gh: usize, sea: f64, p
     })
 }
 
-/// On three real worlds: a painted region is rasterised and measured; the validator, given only
+/// Protects: on three real worlds: a painted region is rasterised and measured; the validator, given only
 /// those numbers, accepts a ridge request and refuses an over-ceiling one; the validated operations
 /// are applied through the engine function; and an independent recount shows (a) no cell outside the
 /// region moved, (b) the largest rise is at most the stated metres, (c) a raise never lowers a cell
@@ -161,7 +161,7 @@ fn a_described_validated_applied_region_behaves_as_the_card_promises_on_three_se
     }
 }
 
-/// Ruling FW item 1 on three REAL generated worlds: each of the five stamps over a region painted as a
+/// Protects: ruling FW item 1 on three REAL generated worlds: each of the five stamps over a region painted as a
 /// curved stroke of dabs (a path with a bend, so the ridge, cliff and canyon have a real path) changes
 /// only cells inside the painted region (compared bit for bit over the whole world), changes at least
 /// one, never rises past the stated metres (a raise-like stamp) or sinks past them (the canyon), is

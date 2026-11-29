@@ -87,7 +87,7 @@ fn only_the_pins_set_is_a_pin() {
     assert!(s.pin_catalog().is_empty());
 }
 
-/// Protects the round trip (Ruling FP item 2): export carries the pin as its normalised icon plus `pins` name and colour;
+/// Protects: the round trip (Ruling FP item 2): export carries the pin as its normalised icon plus `pins` name and colour;
 /// a fresh library imports it with the same name, colour, slot and **the same kind id**; the manifest carries the new key
 /// only when a pin exists.
 #[test]
@@ -114,7 +114,7 @@ fn a_pack_round_trip_keeps_name_colour_and_kind_id() {
     assert!(!m.contains("pins"), "{m}");
 }
 
-/// Protects the hostile-pack rules: a `pins` entry with a bad colour or an empty name or no art leaves the art an ordinary
+/// Protects: the hostile-pack rules: a `pins` entry with a bad colour or an empty name or no art leaves the art an ordinary
 /// custom icon (named by its id), never a repaired pin; a good entry beside them still imports.
 #[test]
 fn a_pack_with_bad_pin_entries_is_refused_per_entry_not_repaired() {
@@ -141,7 +141,7 @@ fn a_pack_with_bad_pin_entries_is_refused_per_entry_not_repaired() {
     assert!(cat.iter().all(|e| e.slot_id != "ghost" && e.slot_id != "g"));
 }
 
-/// Protects Ruling FR at the session level: opening a world MERGES its pixel-less record into the library (superseding Ruling FP's
+/// Protects: Ruling FR at the session level: opening a world MERGES its pixel-less record into the library (superseding Ruling FP's
 /// snapshot, clear, apply, restore of the pins). Nothing the library holds is replaced or dropped: both pins and the Naval
 /// picture keep their ids, colours and pixels even where the record names the same pin slot with another colour; a slot only the
 /// record names is created empty; the record's collection is unioned in.

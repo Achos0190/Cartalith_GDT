@@ -12,6 +12,7 @@ use cartalith_knowledge::eval::{build_index_with, Fixture, SEEDS};
 use cartalith_knowledge::gate::{index_for_fixture, HashingEmbedder};
 use cartalith_knowledge::rerank::*;
 
+/// Runs the RK-11 trials (the three reranker and three chunk-context controls) on the three fixture worlds and prints one table row per trial with its verdict. Controls only: it loads no model and opens no socket.
 fn main() {
     println!("| World | Trial | Subset | Base R@10 | Trial R@10 | Lift (points) | Exact-name loss | Cost | Verdict |\n|---|---|---:|---:|---:|---:|---:|---|---|");
     for seed in SEEDS {

@@ -262,7 +262,7 @@ mod tests {
         }
     }
 
-    /// Protects B5's exact half: only soluble exposed rock is lowered, by
+    /// Protects: B5's exact half: only soluble exposed rock is lowered, by
     /// `depth·rain`, and an insoluble cell under the same rain is untouched.
     #[test]
     fn only_soluble_rock_dissolves_by_depth_times_rain() {
@@ -277,7 +277,7 @@ mod tests {
         assert!((f[3] - 0.78).abs() < 1e-6, "0.8 - 0.02 x 1.0 = 0.78, got {}", f[3]);
     }
 
-    /// Protects §4.12's column bound and the base level: a limestone cap
+    /// Protects: §4.12's column bound and the base level: a limestone cap
     /// dissolves only down to its insoluble contact, never below sea, and a
     /// sea cell is not touched.
     #[test]
@@ -300,7 +300,7 @@ mod tests {
         assert!(f[0] <= before + 1e-7 && f[0] >= 0.795 - 1e-6, "a consumed cap does not keep dissolving: {}", f[0]);
     }
 
-    /// Protects the regolith gate: limestone under more than `R_EXPOSE` of
+    /// Protects: the regolith gate: limestone under more than `R_EXPOSE` of
     /// regolith exposes unconsolidated material, which is insoluble.
     #[test]
     fn buried_limestone_does_not_dissolve() {
@@ -312,7 +312,7 @@ mod tests {
         assert_eq!(f[0], 0.8);
     }
 
-    /// Protects §4.6's runoff formula at literal values: high-permeability
+    /// Protects: §4.6's runoff formula at literal values: high-permeability
     /// limestone loses half its rain at φ = 0.5, very-low shale none,
     /// moderate sandstone a quarter; the sea keeps its rain.
     #[test]
@@ -325,7 +325,7 @@ mod tests {
         assert_eq!(r0, vec![0.6; 4], "phi 0 is the rain unchanged");
     }
 
-    /// Protects the ordinal spacing and the `Variable` rule (no claim: 0).
+    /// Protects: the ordinal spacing and the `Variable` rule (no claim: 0).
     #[test]
     fn permeability_fractions_are_the_judged_literals() {
         assert_eq!(permeability_fraction(Permeability::VeryLow), 0.0);
@@ -335,7 +335,7 @@ mod tests {
         assert_eq!(permeability_fraction(Permeability::Variable), 0.0);
     }
 
-    /// Protects the spring line's definition: a permeable cap exposing its
+    /// Protects: the spring line's definition: a permeable cap exposing its
     /// cap beside a cell exposing the impermeable substrate is marked; the
     /// substrate cell, a granite-capped pair and an all-cap row are not.
     #[test]

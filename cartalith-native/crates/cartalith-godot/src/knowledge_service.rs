@@ -281,7 +281,7 @@ mod tests {
         sanitize(call, &execute(k.index().unwrap(), call).to_string(), s).body
     }
 
-    /// Protects the three tools end to end through the REAL index and the Rust-side rebuild: a
+    /// Protects: the three tools end to end through the REAL index and the Rust-side rebuild: a
     /// search finds the world figure and the note, `related_sources` returns the trade partner,
     /// `read_source` returns the document and a Vault note id without a heading resolves, an unknown
     /// id returns three nearest ids and no text. MUTATION: skip `resolve`, return an empty body on a
@@ -312,7 +312,7 @@ mod tests {
         assert!(near[0].starts_with("W:settlement:11"), "{near:?}");
     }
 
-    /// Protects K3 and the source gates through the whole path: the private note's text and path are in
+    /// Protects: K3 and the source gates through the whole path: the private note's text and path are in
     /// no search result and no read; with the Vault unticked NO Vault text is held (the index has no
     /// vault side) and a Vault id is "no vault is connected"; with the world unticked the world is not
     /// built. MUTATION: keep the old Vault index after unticking, or index the DM folder.
@@ -339,7 +339,7 @@ mod tests {
         assert_eq!(w_only["reason"], "no world is open");
     }
 
-    /// Protects the mentions: a world document that names its neighbours with their ids reports exactly the
+    /// Protects: the mentions: a world document that names its neighbours with their ids reports exactly the
     /// ids that EXIST, a forged id typed into a name is not reported, and the read result carries them too.
     /// MUTATION: skip the existence check and the forged id appears.
     #[test]
@@ -358,7 +358,7 @@ mod tests {
         assert!(r["mentions"].as_array().unwrap().iter().any(|x| x == "W:settlement:12"), "{r}");
     }
 
-    /// Protects the refresh: a changed world is seen by the next call (the figure moves), an unchanged
+    /// Protects: the refresh: a changed world is seen by the next call (the figure moves), an unchanged
     /// one reuses the index, and editing one note is seen without rebuilding everything by hand.
     /// MUTATION: never rebuild on a world change.
     #[test]
@@ -377,7 +377,7 @@ mod tests {
         assert!(k.index().is_none());
     }
 
-    /// Protects the copy of the query/excerpt caps and the relation list against the knowledge crate
+    /// Protects: the copy of the query/excerpt caps and the relation list against the knowledge crate
     /// (the llm crate depends on neither). MUTATION: change a cap on either side.
     #[test]
     fn the_llm_crate_s_copies_equal_the_knowledge_crate() {

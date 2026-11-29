@@ -9,6 +9,7 @@
 
 use cartalith_knowledge::live_eval::{aggregate, parse_jsonl, render_report};
 
+/// Reads every JSON-lines run file in the directory given as `argv[1]`, scores and aggregates the runs and prints the RK-8 report (title from `argv[2]`). A bad line stops it, naming the file and line (exit 1), rather than shrinking the sample.
 fn main() {
     let mut args = std::env::args().skip(1);
     let Some(dir) = args.next() else {

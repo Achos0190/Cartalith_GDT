@@ -48,7 +48,7 @@ fn f32s(v: &[f32]) -> u64 {
     fnv(v.iter().flat_map(|x| x.to_bits().to_le_bytes()))
 }
 
-/// The switch-off identity, printed: FNV-1a hashes of thirteen arrays for the
+/// Protects: the switch-off identity, printed: FNV-1a hashes of thirteen arrays for the
 /// parity world, the app world and the processes-on world on two seeds at
 /// 512 x 328 (the GF-5 harness's set). Protects the claim that adding the
 /// carve switch, off, moves no array of any of the three; it asserts nothing
@@ -159,7 +159,7 @@ fn b8(ws: &WorldState, class: &[u8], gw: usize, gh: usize) -> (usize, Option<f64
     (ocean, (cells > 0).then(|| 100.0 * lake as f64 / cells as f64), small, cells)
 }
 
-/// B8, carved width by rock and knickpoints on every seed at 800 km.
+/// Protects: B8, carved width by rock and knickpoints on every seed at 800 km.
 /// Prints, with a verdict for B8; asserts non-empty populations and that the
 /// switch moved the world. It is the measurement `GEOLOGY_FIRST_SCOPE.md` §7
 /// records, not a regression guard.

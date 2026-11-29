@@ -994,7 +994,7 @@ mod tests {
     use super::*;
     use crate::provider::FileMeta;
 
-    /// Protects Ruling HF's saved start/end: a user-set range survives `to_json`/`from_json` (so a world
+    /// Protects: Ruling HF's saved start/end: a user-set range survives `to_json`/`from_json` (so a world
     /// reopens with it), an unset side is absent from the document rather than `0`, and a store holding only a
     /// range is not "empty" (or `vault.json` would be dropped and the override with it).
     #[test]
@@ -1431,7 +1431,7 @@ mod tests {
         assert!(first.contains("\"entity_kind\": \"landmark\""), "{first}");
     }
 
-    /// Protects Ruling EQ item 2: a label's and an icon's ids against
+    /// Protects: Ruling EQ item 2: a label's and an icon's ids against
     /// **literals** (FNV-1a 64 of the key, first 13 hex digits, computed
     /// independently of this crate), that the key text is `label@x,y` with
     /// Rust's shortest `f64` form (an integral value drops its `.0`), that a
@@ -1452,6 +1452,7 @@ mod tests {
         assert_eq!(EntityKind::Icon.as_str(), "icon");
     }
 
+    /// A link row of `kind` to note `path` in vault `vid` with a fixed label, an empty link id (the store issues it) and the other fields at defaults.
     fn link_for(kind: EntityKind, id: i64, vid: &str, path: &str) -> KnowledgeLink {
         KnowledgeLink {
             link_id: String::new(),
@@ -1469,7 +1470,7 @@ mod tests {
         }
     }
 
-    /// Protects Ruling EQ item 2's compatibility rule: a store with no label
+    /// Protects: Ruling EQ item 2's compatibility rule: a store with no label
     /// or icon link (an old vault) re-serialises byte for byte; a label link
     /// round-trips byte for byte and says `label` on the wire; and
     /// `reassign_entity` moves a note with its label (the link is found under
@@ -1504,7 +1505,7 @@ mod tests {
         assert_eq!(s.reassign_entity(EntityKind::Label, to, to), 0, "same id is a no-op");
     }
 
-    /// Protects Ruling EW item 4 (CL-11): a `poi` link says `poi` on the wire and round-trips byte for byte; a store with
+    /// Protects: Ruling EW item 4 (CL-11): a `poi` link says `poi` on the wire and round-trips byte for byte; a store with
     /// no POI link (every older vault) re-serialises unchanged; and the link is addressed by the POI's STORED id, so
     /// nothing re-points it when the POI moves (`reassign_entity` is never needed, unlike a label or an icon), while a link
     /// for a POI that is gone stays in the store (an absent entity, never a deletion).

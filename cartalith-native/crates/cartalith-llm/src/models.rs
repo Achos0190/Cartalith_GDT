@@ -187,10 +187,12 @@ pub struct ListFailure {
 }
 
 impl ListFailure {
+    /// A failure with a fixed code and the HTTP status that caused it.
     fn http(code: &'static str, status: u16) -> Self {
         ListFailure { code, status: Some(status), detail: None }
     }
 
+    /// A failure with a fixed code and no HTTP status (nothing was received).
     fn plain(code: &'static str) -> Self {
         ListFailure { code, status: None, detail: None }
     }
@@ -309,6 +311,7 @@ fn clean_id(v: &Value) -> Option<String> {
     Some(s.to_owned())
 }
 
+/// A strictly positive integer, or `None`; zero is treated as unknown rather than as a limit of 0.
 fn pos_u64(v: Option<&Value>) -> Option<u64> {
     v.and_then(Value::as_u64).filter(|n| *n > 0)
 }
@@ -516,6 +519,7 @@ impl ModelListJob {
         Some(ModelListJob { base_url: base_url.to_owned(), key, redactor, queue, current, retried: false, pages: 0, acc: None })
     }
 
+    /// The list request for the current source and page cursor `after`. A request that cannot be built is a `bad_shape` failure, never a send of a malformed request.
     fn request(&self, after: Option<&str>) -> Step {
         match build_list_request(self.current, &self.base_url, self.key.as_ref(), after) {
             Ok(r) => Step::Send(r),

@@ -34,7 +34,7 @@ fn violations(civ: &CivData, v: &SphereView) -> usize {
     cells + places
 }
 
-/// Protects Ruling GL on a real zero-faction world (seed 483920, 384 wide):
+/// Protects: Ruling GL on a real zero-faction world (seed 483920, 384 wide):
 /// there is at least one city-state, every seat is a sizeable loose place,
 /// spheres hold land and align other places, and promotion makes a faction of
 /// the seat and exactly its members, claims exactly its cells, and the undo
@@ -83,7 +83,7 @@ fn promotion_round_trips_on_a_zero_faction_world() {
     assert!(paint.as_ref().is_none_or(|c| c.iter().all(|&x| x == 0)) && before.3.is_none_or(|c| c.iter().all(|&x| x == 0)), "the paint is back to none");
 }
 
-/// Protects Ruling GL's "also beside nations" on a real world with six
+/// Protects: Ruling GL's "also beside nations" on a real world with six
 /// factions (seed 912345, 192 wide): with one faction deleted its places are
 /// loose again, city-states appear among them, and no sphere takes a claimed
 /// cell or a faction's settlement; promotion then refuses nothing and the new
@@ -105,7 +105,7 @@ fn spheres_beside_nations_never_take_faction_land() {
     }
 }
 
-/// Protects the per-year rule: with a year recorded and the claims of that
+/// Protects: the per-year rule: with a year recorded and the claims of that
 /// year on screen, the spheres read that year's settlements, so a seat whose
 /// population fell below the floor in that year has no sphere there and has
 /// one again at the year it was large. MUTATION: make `sphere_settlements`
@@ -129,7 +129,7 @@ fn spheres_follow_the_recorded_year() {
     assert!(view(&ws, &civ, gw, gh, &p).seats.iter().any(|s| s.tid == seat), "large again in year 0");
 }
 
-/// Protects the cost key: it moves with the friction strength and the height
+/// Protects: the cost key: it moves with the friction strength and the height
 /// field, and not with nothing. MUTATION: drop `border_friction` from the key.
 #[test]
 fn the_cost_key_moves_with_its_inputs() {

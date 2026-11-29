@@ -80,6 +80,7 @@ impl EdificeFrame {
     pub fn from_volcanic_field(v: &[f32], gw: usize, gh: usize) -> Self {
         let n = gw * gh;
         assert!(v.len() >= n, "EdificeFrame: short volcanic_field");
+        // "Not yet assigned" in the peak-of table, kept distinct from `NONE` (`u32::MAX`, a cell with no edifice), so a cell already resolved to "no edifice" is not walked up the gradient again.
         const UNSET: u32 = u32::MAX - 1;
         let mut peak_of = vec![UNSET; n];
         let mut path = Vec::new();
@@ -169,7 +170,9 @@ impl EdificeFrame {
 /// What [`fill_edifice_flank_pits`] reads per cell: no edifice, an edifice's
 /// flank, or a summit/caldera (which is never filled).
 pub const FLANK_NONE: u8 = 0;
+// Cell is on an edifice's flank.
 pub const FLANK_FLANK: u8 = 1;
+// Cell is a summit or caldera (never filled).
 pub const FLANK_CALDERA: u8 = 2;
 
 /// The summit radius, as a fraction of the recovered radius, that
@@ -440,6 +443,7 @@ pub fn dry_active_craters(
     out
 }
 
+/// Tests of the edifice frame, the flank mask and the pit fill on synthetic cones.
 #[cfg(test)]
 mod tests {
     use super::*;

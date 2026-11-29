@@ -53,7 +53,7 @@ fn recount(field: &[f32], temp: &[f32], rain: &[f32], sea: f64, peak: f64, gw: u
     (n, n as f64 / (gw * gh) as f64, ps, metres[n - 1], rsum / n as f64, tsum / n as f64)
 }
 
-/// Protects the LLM-8 bar on three real worlds: land count, fraction, all five percentiles, the
+/// Protects: the LLM-8 bar on three real worlds: land count, fraction, all five percentiles, the
 /// maximum and both means equal the recount. The fixture is asserted to have both land and sea
 /// and to differ between seeds (a test that passes on empty worlds proves nothing). MUTATION:
 /// change `<` to `<=` in the module, a percentile's rank rule, or the metres formula: red.
@@ -82,7 +82,7 @@ fn summary_equals_an_independent_recount_on_three_seeds() {
     assert!(fractions.windows(2).any(|w| (w[0] - w[1]).abs() > 1e-6), "three seeds, three different worlds: {fractions:?}");
 }
 
-/// Protects the definitions on a hand-made grid whose answer is known without running anything: a
+/// Protects: the definitions on a hand-made grid whose answer is known without running anything: a
 /// cell exactly at sea level IS land (`>=`), NaN is not land, ranks are nearest-rank (ten land
 /// cells give p05 = 1st, p25 = 3rd, p50 = 5th, p75 = 8th, p95 = 10th, not interpolated values),
 /// and metres are `(h - sea) / (1 - sea) * peak`. MUTATION: `>=` to `>`, or interpolate.
@@ -109,7 +109,7 @@ fn definitions_on_a_known_grid() {
     assert_eq!(s.land_temperature_mean_c, Some(10.0));
 }
 
-/// Protects absent-means-absent: an all-sea world has a real land fraction of 0 and NO percentile,
+/// Protects: absent-means-absent: an all-sea world has a real land fraction of 0 and NO percentile,
 /// maximum or mean; a raster of the wrong length drops its mean only; a field of the wrong length
 /// is not a world at all.
 #[test]
@@ -128,7 +128,7 @@ fn no_land_and_wrong_lengths_omit_instead_of_zero() {
     assert!(summarise(&land, &[], &[], f64::NAN, 4000.0, 4, 3).is_none());
 }
 
-/// Protects the sea-level-at-1 guard: `sea == 1` must not divide by zero (the engine's
+/// Protects: the sea-level-at-1 guard: `sea == 1` must not divide by zero (the engine's
 /// `elevation_m` uses `1e-6`), so such a world yields finite metres.
 #[test]
 fn sea_level_one_is_finite() {
@@ -136,7 +136,7 @@ fn sea_level_one_is_finite() {
     assert!(s.elevation_m.unwrap().iter().all(|x| x.1.is_finite()));
 }
 
-/// Protects the two copies of the percentile list: this module's must equal `cartalith-llm`'s (the
+/// Protects: the two copies of the percentile list: this module's must equal `cartalith-llm`'s (the
 /// tool reports exactly the percentiles the summary computes).
 #[test]
 fn percentile_lists_agree() {

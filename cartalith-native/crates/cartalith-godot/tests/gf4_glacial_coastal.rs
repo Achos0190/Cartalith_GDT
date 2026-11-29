@@ -254,7 +254,7 @@ fn show(r: &Result<f64, String>) -> String {
     }
 }
 
-/// B6, B7 and B8 on every seed at 800 km. Prints, with a verdict per bar;
+/// Protects: B6, B7 and B8 on every seed at 800 km. Prints, with a verdict per bar;
 /// asserts only its own validity: that the `c = 0` kernels are the legacy
 /// kernels bit for bit, that the legacy chain replayed from the
 /// glacial-off world reproduces the generated processes-on world (with and
@@ -458,7 +458,7 @@ fn gf4_bars() {
     }
 }
 
-/// B9 for the Ruling BJ flip: median of five whole generations of the app
+/// Protects: B9 for the Ruling BJ flip: median of five whole generations of the app
 /// world with the coastal pass off and on, interleaved, at 2048 x 1311, one
 /// seed (483920). Prints median with min..max; asserts nothing about the
 /// bar. Run alone: a parallel suite moves the number.

@@ -892,7 +892,7 @@ pub fn delete_settlement(settlements: &mut Vec<NamedSettlement>, index: usize) -
 /// `cargo test -p cartalith-godot`, with no Godot runtime.
 #[cfg(test)]
 mod tests {
-    /// Protects Ruling FO item 1's year model against **literals worked out by hand** from the reference's
+    /// Protects: Ruling FO item 1's year model against **literals worked out by hand** from the reference's
     /// `_umInferAge` (`60 + 240 log10(max(1, pop / 100))`, rounded, clamped `30..=1000`): 100 people are 60 years
     /// old, 1 000 are 300, 10 000 are 540, 100 000 are 780, and 10 000 000 clamp at 1 000; a hamlet below 100 (and
     /// the 20-person floor) is 60. The year is the **minus** of the age. MUTATION: the sign, the 240 or the 60
@@ -905,7 +905,7 @@ mod tests {
         }
     }
 
-    /// Protects the table's three rules for the year: [`PlaceExtrasTable::stamp_founded`] never overwrites an existing
+    /// Protects: the table's three rules for the year: [`PlaceExtrasTable::stamp_founded`] never overwrites an existing
     /// year (a hand-set one beats a later stamp) and reports whether it wrote; **year 0 is a year, not "unknown"**
     /// (`Some(0)` survives a stamp attempt); [`PlaceExtrasTable::set_founded`] `None` returns a place to unknown but
     /// creates no row for a `tid` that never had one; and `generation_place_extras` writes nothing when the switch is
@@ -1145,7 +1145,7 @@ mod tests {
         assert_eq!(rows, vec![cartalith_civ::trade::Tariff { importer: 1, exporter: 2, rate: 0.1 }]);
     }
 
-    /// Protects Ruling GI (owner, 2026-11-21): the last real faction can be removed, its
+    /// Protects: Ruling GI (owner, 2026-11-21): the last real faction can be removed, its
     /// settlement and cells go to Unclaimed (0, never a stand-in faction id), only Unclaimed
     /// itself is refused, and `add` works again from zero (it gets id 1). MUTATION: restore the
     /// `len <= 2` floor and the first `assert!` fails.

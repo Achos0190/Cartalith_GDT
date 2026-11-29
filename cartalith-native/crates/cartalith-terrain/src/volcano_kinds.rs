@@ -289,6 +289,7 @@ fn h01(cx: f64, cy: f64, salt: i32) -> f64 {
     cartalith_noise::hash((cx * 16.0) as i32, (cy * 16.0) as i32, salt)
 }
 
+/// The value at fraction `u` along the range `r` (`u` = 0 is `r.0`, 1 is `r.1`); no clamping.
 fn lerp(r: (f64, f64), u: f64) -> f64 {
     r.0 + (r.1 - r.0) * u
 }
@@ -910,23 +911,28 @@ pub fn flood_basalt_row(edifices: &[PlacedEdifice], field: &[f32], crust: &[f32]
     })
 }
 
+/// Tests of the caldera, dome, maar, supervolcano and flood-basalt rules against literal values from the research, on small synthetic grids.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    // Test grid width: small enough to run fast, large enough for an edifice of a few cells' radius with its flank. Test geometry, not a tuned value.
     const GW: usize = 96;
+    // Test grid height; see `GW`.
     const GH: usize = 96;
+    // The sea level the census worlds use (0.42), so the heights here match the app's.
     const SEA: f64 = 0.42;
     /// 0.39 km a cell, the census worlds' (800 km over 2048 cells).
     const KPC: f64 = 0.390625;
     /// Metres per normalised unit at sea 0.42 and a 4 000 m peak.
     const MPU: f64 = 4000.0 / 0.58;
 
+    /// An edifice of `kind` and `setting` at (cx, cy) with radius `r` cells, height 0.2, age 0.1 and the given age in years; no crater and no rift bearing.
     fn ed(kind: EdificeKind, setting: VolcanicSetting, years: f64, cx: f64, cy: f64, r: f64) -> PlacedEdifice {
         PlacedEdifice { setting, cx, cy, r, h: 0.2, kind: Some(kind), age: 0.1, years: Some(years), crater: None, rift_bearing: None }
     }
 
-    /// Protects the caldera age rule against literals: an arc stratocone at
+    /// Protects: the caldera age rule against literals: an arc stratocone at
     /// 10 000 years qualifies, at 9 999 it does not; a rift stratocone, a
     /// shield and a cinder cone never do.
     #[test]
@@ -938,7 +944,7 @@ mod tests {
         assert!(!is_caldera_cone(&ed(EdificeKind::Cinder, VolcanicSetting::Arc, 1.0e6, 0.0, 0.0, 30.0)));
     }
 
-    /// Protects `reprofile_calderas`' arithmetic: a stratocone stamped with
+    /// Protects: `reprofile_calderas`' arithmetic: a stratocone stamped with
     /// VA-5's crater, re-profiled when old, equals the caldera stamp plus the
     /// resurgent dome cell for cell; the row records no crater; nothing
     /// outside the disc moves; a young crater cone is left alone.
@@ -996,7 +1002,7 @@ mod tests {
         (vec![h; GW * GH], vec![0.5; GW * GH])
     }
 
-    /// Protects the dome rule: a dormant arc stratocone gets one dome (a new
+    /// Protects: the dome rule: a dormant arc stratocone gets one dome (a new
     /// row after the stamped rows, kind `Dome`, the parent's age), at least
     /// `MIN_ACROSS_CELLS` cells wide with relief over width inside the cited
     /// 0.125-0.35, on the upper flank; the same on a second run (no random
@@ -1034,7 +1040,7 @@ mod tests {
         assert!(f4.iter().all(|&v| v == 0.5));
     }
 
-    /// Protects the maar rule: beside a scoria cone on wet level ground, a
+    /// Protects: the maar rule: beside a scoria cone on wet level ground, a
     /// maar row whose crater is cut below grade by about 60-150 m (cited
     /// "tens to ~200 m") across 1.0-2.8 km; on dry ground far from the sea
     /// none (`refused_dry`); with the sea within 5 km a maar again whatever
@@ -1074,7 +1080,7 @@ mod tests {
         assert_eq!((reps.maars, reps.refused_steep), (0, 1));
     }
 
-    /// Protects the dome's pocket fill: a dome stamped across a gentle slope
+    /// Protects: the dome's pocket fill: a dome stamped across a gentle slope
     /// walls a pocket upslope, which is raised, and no one-cell pit is left
     /// anywhere.
     #[test]
@@ -1100,7 +1106,7 @@ mod tests {
         }
     }
 
-    /// Protects the dry-crater exclusion: Ruling CX item 6 dries an active
+    /// Protects: the dry-crater exclusion: Ruling CX item 6 dries an active
     /// cone's pooled crater, but never an active maar's (a phreatomagmatic
     /// pit holds groundwater, not magma). Control: the same pit under an
     /// active scoria cone is dried.
@@ -1122,7 +1128,7 @@ mod tests {
         assert_ne!(fc, f, "control: an active cone's pit is dried");
     }
 
-    /// Protects the owner rule for VA-6 rows: a dome on its parent's flank
+    /// Protects: the owner rule for VA-6 rows: a dome on its parent's flank
     /// owns its whole disc (it was stamped on top), out to its rim, while the
     /// parent keeps everything else; a table without VA-6 rows answers by
     /// `(1 - t)(1 - age)` exactly (a literal case).
@@ -1138,7 +1144,7 @@ mod tests {
         assert!((owner_value(&parent, 0.5) - 0.45).abs() < 1e-12, "(1 - 0.5)(1 - 0.1)");
     }
 
-    /// Protects Ruling DJ item 2's relaxed maar site: a scoria cone whose
+    /// Protects: Ruling DJ item 2's relaxed maar site: a scoria cone whose
     /// maar crater sits clear of a river but whose tuff ring would cross it
     /// is admitted now (the whole-ring rule refused it), the river cells are
     /// never raised by the ring, and a river through the crater itself still
@@ -1186,13 +1192,14 @@ mod tests {
         0.0
     }
 
-    /// Protects the supervolcano rule (Ruling DJ item 3): of two hotspot
+    /// Protects: the supervolcano rule (Ruling DJ item 3): of two hotspot
     /// edifices on continental crust, the YOUNGER is chosen and named as the
     /// parent; one on oceanic crust or with its apron off the land is never
     /// chosen; with none on a continent there is no supervolcano. Semi-major
     /// axis inside the cited 20-42 km (literals).
     #[test]
     fn the_supervolcano_sits_on_the_youngest_continental_hotspot() {
+        // Grid side for the supervolcano test: the semi-major axis must fit (the cited 20-42 km is 50 to 100 cells at 0.39 km per cell), so the grid is much larger than the other tests'.
         const N: usize = 1200;
         let land = vec![0.6f32; N * N];
         let crust = vec![1.0f32; N * N];
@@ -1221,7 +1228,7 @@ mod tests {
         assert!(s2.is_none_or(|s| s.parent != Some(2)), "an apron reaching the sea is refused");
     }
 
-    /// Protects the supervolcano's row (Ruling DJ item 3): the parent row is
+    /// Protects: the supervolcano's row (Ruling DJ item 3): the parent row is
     /// replaced in place (no other row and no index moves), as kind
     /// `Supervolcano`, the apron's reach as its radius (2.2 semi-major axes),
     /// the caldera rim and wall in `crater`, and at least 631 000 years --
@@ -1252,7 +1259,7 @@ mod tests {
         assert!(crate::volcano_attr::owner_value(&r, 0.99) > 1.0);
     }
 
-    /// Protects the flood basalt (Ruling DJ item 4): the row goes to the
+    /// Protects: the flood basalt (Ruling DJ item 4): the row goes to the
     /// OLDEST continental hotspot edifice with a stamped morphology, sized
     /// for 100 000 km^2 (radius sqrt(1e5 / pi) km, a literal 178.4 km) or
     /// 0.45 of the map's short side, at least 10^6.5 years old (extinct),
@@ -1260,6 +1267,7 @@ mod tests {
     /// stamped cone on the province still owns its own disc.
     #[test]
     fn the_flood_basalt_is_a_row_at_the_oldest_continental_hotspot() {
+        // Grid side for this test; see the supervolcano test above.
         const N: usize = 1200;
         let land = vec![0.6f32; N * N];
         let crust = vec![1.0f32; N * N];

@@ -72,7 +72,7 @@ fn production_funnel_equals_the_shared_balance() {
     assert_ne!(on.classification, plain.classification, "the switch must move this world's lakes");
 }
 
-/// **The re-measurement** (Ruling ET): the production funnel, switch off then
+/// Protects: **The re-measurement** (Ruling ET): the production funnel, switch off then
 /// on, on the owner world and seeds 483920 and 912345 at the harness's sizes.
 /// Prints lakes per world (pools holding a lake cell, the harness's own unit),
 /// lake cells, cells dried and flooded, and writes one before-over-after PNG

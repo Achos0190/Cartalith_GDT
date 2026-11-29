@@ -291,6 +291,7 @@ impl AnthropicDecoder {
         out.push(Event::Error(e));
     }
 
+    /// Keeps the token counts a `usage` object states. A key the provider omitted leaves the earlier value, so a final delta that carries only `output_tokens` does not erase the prompt count from `message_start`; a count never stated stays `None`, never 0.
     fn read_usage(&mut self, u: &Value) {
         if let Some(n) = u.get("input_tokens").and_then(Value::as_u64) {
             self.prompt_tokens = Some(n);
@@ -300,6 +301,7 @@ impl AnthropicDecoder {
         }
     }
 
+    /// Decodes one SSE message into events on `out`. The data's own `type` is authoritative and the SSE `event:` name is the fallback. Unparseable data fails the stream with a scrubbed message (the key never enters an error); unknown block kinds (thinking, server tools) are ignored, not shown.
     fn message(&mut self, m: SseMessage, out: &mut Vec<Event>) {
         let data = m.data.trim();
         if data.is_empty() {

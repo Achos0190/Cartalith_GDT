@@ -501,15 +501,17 @@ pub fn owner_of(edifices: &[PlacedEdifice], x: f64, y: f64) -> Option<VolcanoHit
     best
 }
 
+/// Tests of the age and activity maps, the zone fractions and the winner lookup (and its index against a brute force), against hand-worked literals.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// An edifice at (cx, cy), radius `r`, of the given age (0..1), kind and setting, height 0.2, no recorded years.
     fn ed(cx: f64, cy: f64, r: f64, age: f64, kind: Option<EdificeKind>, setting: VolcanicSetting) -> PlacedEdifice {
         PlacedEdifice { rift_bearing: None, setting, cx, cy, r, h: 0.2, kind, age, years: None, crater: None }
     }
 
-    /// Protects Ruling CW's map (still read for old tables) at its two ends
+    /// Protects: Ruling CW's map (still read for old tables) at its two ends
     /// and one interior point, against hand-worked literals: 10 years at 0,
     /// 10^6.5 at 1, 10^3.75 at 0.5; and the clamp outside the draw's range.
     #[test]
@@ -521,7 +523,7 @@ mod tests {
         assert_eq!(legacy_age_years(2.0), legacy_age_years(1.0));
     }
 
-    /// Protects Ruling CW's draw thresholds (0.05, 0.4) at both sides of each
+    /// Protects: Ruling CW's draw thresholds (0.05, 0.4) at both sides of each
     /// boundary, still the rule for a table saved before Ruling CX.
     #[test]
     fn legacy_activity_follows_the_ruling_cw_thresholds() {
@@ -533,7 +535,7 @@ mod tests {
         assert_eq!(legacy_activity_of(1.0), Activity::Extinct);
     }
 
-    /// Protects Ruling CX item 2's map against hand-worked literals: 10 years
+    /// Protects: Ruling CX item 2's map against hand-worked literals: 10 years
     /// at 0, 500 ka exactly at the knee 0.25, 10^6.5 at 1, 10^3.349485 at
     /// 0.125 (half way up the first piece: (1 + 5.69897)/2) and 10^6.099485
     /// at 0.625 (half way up the second: (5.69897 + 6.5)/2); monotone;
@@ -555,7 +557,7 @@ mod tests {
         assert_eq!(respread_age_years(2.0), respread_age_years(1.0));
     }
 
-    /// Protects the re-spread activity: 50 years and 500 ka are the
+    /// Protects: the re-spread activity: 50 years and 500 ka are the
     /// boundaries (literals), on both sides; and a row with no years is read
     /// under Ruling CW's thresholds, one with years under the new ones -- the
     /// same draw 0.3 is dormant on an old table and extinct on a new one.
@@ -585,7 +587,7 @@ mod tests {
         assert!((n(Activity::Extinct) - 0.375).abs() < 0.005, "extinct share {}", n(Activity::Extinct));
     }
 
-    /// Protects the vent heat's youth: 1 at 10 years, 0 at and past the band
+    /// Protects: the vent heat's youth: 1 at 10 years, 0 at and past the band
     /// edge, half way at the log midpoint, and exactly Ruling CW's
     /// `1 - age/0.05` on an old table.
     #[test]
@@ -600,7 +602,7 @@ mod tests {
         assert!((active_youth(&e) - 0.5).abs() < 1e-9);
     }
 
-    /// Protects the kind keys as a format: each round-trips, an unknown key
+    /// Protects: the kind keys as a format: each round-trips, an unknown key
     /// is refused rather than mapped to a kind.
     #[test]
     fn kind_keys_round_trip_and_unknown_is_refused() {
@@ -626,7 +628,7 @@ mod tests {
         assert_eq!(setting_from_key("transform"), None);
     }
 
-    /// Protects that the zone fractions are the stamp's own constants
+    /// Protects: that the zone fractions are the stamp's own constants
     /// (literals copied from `edifice_shape`'s table: a mutation there must
     /// show here too, which is the point of reading rather than restating).
     #[test]
@@ -642,7 +644,7 @@ mod tests {
         assert_eq!(zones(&ed(0.0, 0.0, 10.0, 0.1, None, VolcanicSetting::Arc)), None);
     }
 
-    /// Protects the basaltic split: shields and cinder cones basaltic, arc
+    /// Protects: the basaltic split: shields and cinder cones basaltic, arc
     /// stratocones andesitic, no answer without a morphology.
     #[test]
     fn basaltic_follows_kind_and_setting() {
@@ -653,7 +655,7 @@ mod tests {
         assert_eq!(is_basaltic(&ed(0.0, 0.0, 1.0, 0.0, None, VolcanicSetting::Arc)), None);
     }
 
-    /// Protects the owner rule: the larger `(1-t)(1-age)` wins, outside every
+    /// Protects: the owner rule: the larger `(1-t)(1-age)` wins, outside every
     /// disc there is no owner, and on an exact tie the earlier edifice keeps
     /// the point (the stamp's strict `>`).
     #[test]
@@ -677,7 +679,7 @@ mod tests {
         assert!(VolcanoIndex::new(&[dead], 64, 48).winner_at(20.0, 20.0).is_none());
     }
 
-    /// Protects the lattice: an edifice whose disc crosses a bucket edge is
+    /// Protects: the lattice: an edifice whose disc crosses a bucket edge is
     /// found from either side, so the index changes nothing but cost (the
     /// brute-force owner equals the indexed one at every point of a sweep).
     #[test]

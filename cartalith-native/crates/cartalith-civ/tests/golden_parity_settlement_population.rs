@@ -167,7 +167,7 @@ fn catchment_density_mean_is_zero_when_every_cell_in_range_is_sea() {
 
 // ---------- _civCatchmentPop / _civSettlementPopulation ----------
 
-/// All five settlement kinds, on a 10x10 all-land map with a uniform
+/// Protects: all five settlement kinds, on a 10x10 all-land map with a uniform
 /// density-10 field (map_width_km=800, so `cellKm=80` and every kind's
 /// catchment radius rounds down to the minimum 1 cell -- the reference's
 /// own `_civCatchmentRadiusCells` floor -- which is exactly why the mean
@@ -265,7 +265,7 @@ fn settlement_population_is_zero_for_a_nan_norm_b_over_an_all_sea_map() {
 
 // ---------- _civTierForPopulation ----------
 
-/// The reference's own six-tier table has a `metropolis` entry above
+/// Protects: the reference's own six-tier table has a `metropolis` entry above
 /// `capital` (floor 150000). This test used to stop one tier short and
 /// assert `Capital` on the last two rows -- the DOCUMENTED divergence
 /// `TIMELINE_SCOPE.md` §9 recorded while `SettlementKind` had no

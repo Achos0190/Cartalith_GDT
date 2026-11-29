@@ -16,7 +16,7 @@ fn find<'a>(v: &'a [TimelineItem], key: &str) -> &'a TimelineItem {
     v.iter().find(|i| i.key == key).unwrap_or_else(|| panic!("no item {key}: {:?}", v.iter().map(|i| &i.key).collect::<Vec<_>>()))
 }
 
-/// Protects each source's literal row: founding is a year-precision point on the settlement with
+/// Protects: each source's literal row: founding is a year-precision point on the settlement with
 /// its owner; `founded: None` emits NOTHING (not year 0); ownership spans carry open_end; a conflict
 /// without an end is open, not a point; a journey with a day gets a dated range and one without a
 /// plan is a point; snapshots are year ticks.
@@ -65,7 +65,7 @@ fn one_literal_row_per_source() {
     assert_eq!((w.end, w.open_end, w.precision), (None, false, Precision::Year), "no plan: a point, dated by year");
 }
 
-/// Protects "a point and an open range are different things": the two have the same `end: None`
+/// Protects: "a point and an open range are different things": the two have the same `end: None`
 /// and only `open_end` tells them apart.
 #[test]
 fn a_point_and_an_open_range_are_distinguished() {
@@ -76,7 +76,7 @@ fn a_point_and_an_open_range_are_distinguished() {
     assert_ne!((a.open_end, a.precision), (b.open_end, b.precision));
 }
 
-/// Protects note and imported rows: note events carry their origin, private and entity; an imported
+/// Protects: note and imported rows: note events carry their origin, private and entity; an imported
 /// row keeps its day and its "source removed" mark in the title; the list is sorted by date then key.
 #[test]
 fn note_and_imported_rows_and_sort_order() {
@@ -113,7 +113,7 @@ fn note_and_imported_rows_and_sort_order() {
     assert_eq!(build(&src), v, "a rebuild is reproducible");
 }
 
-/// Protects the filters: each axis alone, AND across groups, OR inside one, and the hidden count.
+/// Protects: the filters: each axis alone, AND across groups, OR inside one, and the hidden count.
 #[test]
 fn filters_and_hidden_count() {
     let src = ItemSources {
@@ -138,7 +138,7 @@ fn filters_and_hidden_count() {
     assert_eq!(two_kinds.visible.len(), 3, "OR inside a group");
 }
 
-/// Protects the track widening: the extent covers a founding at -340 and a range end, and is None
+/// Protects: the track widening: the extent covers a founding at -340 and a range end, and is None
 /// for nothing (never (0, 0)).
 #[test]
 fn year_extent_reaches_foundings() {
@@ -147,7 +147,7 @@ fn year_extent_reaches_foundings() {
     assert_eq!(year_extent(&build(&src)), Some((-340, 900)));
 }
 
-/// Protects the private rule for the assistant and exports: a private note's items are dropped by
+/// Protects: the private rule for the assistant and exports: a private note's items are dropped by
 /// `without_private` AND never written by `export_chronos` even when handed to it.
 #[test]
 fn private_items_are_hidden_and_never_exported() {
@@ -166,7 +166,7 @@ fn private_items_are_hidden_and_never_exported() {
     assert_eq!(x.written, 1);
 }
 
-/// CT-8's bar: the exported text parses with `chronos::parse` with `skipped` EMPTY, each event
+/// Protects: CT-8's bar: the exported text parses with `chronos::parse` with `skipped` EMPTY, each event
 /// round-trips through `to_line`/`parse_line`, an open range is written as a point, a title that
 /// cannot be written (empty after sanitising) is reported not dropped.
 #[test]
@@ -201,7 +201,7 @@ fn chronos_export_round_trips() {
     assert_eq!((y.written, y.skipped.clone()), (0, vec!["||".to_string()]));
 }
 
-/// Protects the Kind filter's wire words: each source parses back from its label, case-insensitively.
+/// Protects: the Kind filter's wire words: each source parses back from its label, case-insensitively.
 #[test]
 fn item_source_labels_round_trip() {
     for k in ItemSource::ALL {
@@ -211,7 +211,7 @@ fn item_source_labels_round_trip() {
     assert_eq!(ItemSource::parse("nope"), None);
 }
 
-/// Protects the owner's case (CT view issue 3): a 21-event note linked AND imported counts 21, not 43,
+/// Protects: the owner's case (CT view issue 3): a 21-event note linked AND imported counts 21, not 43,
 /// including a shifted import (`epoch_offset` moves the years, never the line identity), a point and a
 /// range keep their real forms once each, and an imported-only or linked-only note is untouched.
 #[test]
@@ -245,7 +245,7 @@ fn linked_and_imported_note_counts_once() {
     assert!(only_imported.iter().all(|i| !i.also_linked));
 }
 
-/// Protects CT view issue 1: the strip widens its track to the Note and Imported lanes only, so the
+/// Protects: CT view issue 1: the strip widens its track to the Note and Imported lanes only, so the
 /// extent is taken over the rows a filter keeps -- a founding at -635 must not drag the track back.
 #[test]
 fn year_extent_over_a_filtered_view_ignores_other_lanes() {
@@ -268,7 +268,7 @@ fn year_extent_over_a_filtered_view_ignores_other_lanes() {
     assert_eq!(year_extent(notes.visible.iter().copied()), Some((3000, 4769)));
 }
 
-/// Protects Ruling GT's L3 document: the marker frontmatter, `@` periods first, `=`/`*`/`-` per
+/// Protects: Ruling GT's L3 document: the marker frontmatter, `@` periods first, `=`/`*`/`-` per
 /// line with the lane as `{group}` and the origin as `[[link]]`, private items and the
 /// Snapshot/Ownership lanes left out, and that parsing it back through the Chronos reader finds the
 /// same events (so Obsidian's plugin reads it).
@@ -312,7 +312,7 @@ fn consolidated_document_is_marked_ordered_and_leaves_out_private() {
     assert_eq!(back[0].events.len(), 5);
 }
 
-/// Protects the overwrite guard (Ruling GT, T2/T3): only a file whose frontmatter holds the marker
+/// Protects: the overwrite guard (Ruling GT, T2/T3): only a file whose frontmatter holds the marker
 /// line counts as generated. A note without frontmatter, with other frontmatter, or that merely
 /// quotes the marker in its body is not.
 #[test]
@@ -325,7 +325,7 @@ fn only_a_marked_frontmatter_counts_as_generated() {
     assert!(!is_generated_document(""));
 }
 
-/// Protects T10's data half: a line's `#colour` and its Chronos kind survive into the item, for a
+/// Protects: T10's data half: a line's `#colour` and its Chronos kind survive into the item, for a
 /// live note row and for an imported one.
 #[test]
 fn items_carry_their_chronos_kind_and_colour() {

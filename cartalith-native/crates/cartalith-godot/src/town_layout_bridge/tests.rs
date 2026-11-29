@@ -78,7 +78,7 @@ fn reread(text: &str, pois: &[u32], w: &mut Vec<String>) -> TownTable {
 
 const POIS: [u32; 5] = [1, 2, 3, 4, 5];
 
-/// Protects TL-2's round-trip bar: five frozen towns saved, read back and saved again give byte-identical text, the
+/// Protects: TL-2's round-trip bar: five frozen towns saved, read back and saved again give byte-identical text, the
 /// rows come back usable with their anchors, and the text is integers and strings only (sorted keys, compact).
 #[test]
 fn the_slot_round_trips_byte_for_byte() {
@@ -104,13 +104,13 @@ fn the_slot_round_trips_byte_for_byte() {
     assert_eq!(back, t, "the table read back equals the one written");
 }
 
-/// Protects scope §7's first MUST: a world with no frozen town writes no member.
+/// Protects: scope §7's first MUST: a world with no frozen town writes no member.
 #[test]
 fn no_frozen_town_writes_no_member() {
     assert_eq!(save_text(&TownTable::default(), &POIS), None);
 }
 
-/// Protects the older-save bar: the two real prior-format archives checked in carry no slot, restore to an empty
+/// Protects: the older-save bar: the two real prior-format archives checked in carry no slot, restore to an empty
 /// table with no warning, and write no member back.
 #[test]
 fn older_saves_open_with_no_frozen_town_and_write_no_member() {
@@ -129,7 +129,7 @@ fn older_saves_open_with_no_frozen_town_and_write_no_member() {
     }
 }
 
-/// Protects scope §7's damage rows, each with its kept-verbatim write-back: a newer `version` and a document that is
+/// Protects: scope §7's damage rows, each with its kept-verbatim write-back: a newer `version` and a document that is
 /// not a town-layout document are kept whole; an unknown `enc`, a hash mismatch, a missing member and an out-of-range
 /// index each keep their row verbatim (unusable, warned) while the other rows stay usable; a dropped anchor (its POI
 /// gone, or its `fid` out of range) is counted.
@@ -189,7 +189,7 @@ fn every_damage_row_is_kept_verbatim_and_reported() {
     assert!(t.rows[&1].anchors.is_empty() && w.len() == 1, "{w:?}");
 }
 
-/// Protects TL-5's cheap tier: each of four injected differences (the rules version, a switch, the world, a
+/// Protects: TL-5's cheap tier: each of four injected differences (the rules version, a switch, the world, a
 /// place-editor field) is named, and equal recipes give no reason.
 #[test]
 fn the_cheap_tier_names_each_cause() {
@@ -216,7 +216,7 @@ fn the_cheap_tier_names_each_cause() {
     assert!(cheap_reasons(&older, &base).is_empty());
 }
 
-/// Protects TL-4's "0 pins lost" in the default suite: every mark of every synthetic town re-laid under the
+/// Protects: TL-4's "0 pins lost" in the default suite: every mark of every synthetic town re-laid under the
 /// `market_town` rules gets exactly one outcome (the census asserts the same over 64 real towns), a re-attached one moves
 /// to a finite point, and at least one of each outcome the rules change produces is counted.
 #[test]
@@ -254,7 +254,7 @@ fn relay_keeps_every_mark() {
     assert!(attached > 0 && attached < total, "plots and streets re-attach, buildings do not: {attached} of {total}");
 }
 
-/// Protects TL-7's bar: the chip shows at a 2x population gap either way and not at 1.9x.
+/// Protects: TL-7's bar: the chip shows at a 2x population gap either way and not at 1.9x.
 #[test]
 fn the_chip_shows_at_two_x_and_not_at_one_point_nine() {
     assert!(pop_chip(1000, 2000));
@@ -265,7 +265,7 @@ fn the_chip_shows_at_two_x_and_not_at_one_point_nine() {
     assert!(!pop_chip(500, 500));
 }
 
-/// Protects Ruling HN leftover (e), `town_centre`: an unfrozen town is found round the point it is laid round,
+/// Protects: Ruling HN leftover (e), `town_centre`: an unfrozen town is found round the point it is laid round,
 /// not its cell. A town at cell (10, 5) laid round (10.2, 5.1) in the adapter's frame, 400 m from its river, has
 /// its centre at (10.7, 5.6) in the traced frame and a box 1 700 + 2 x 400 = 2 500 m long; with no origin, the
 /// cell's centre and the reference's 1 700 m. MUTATION: dropping the half cell, or the grown box for the

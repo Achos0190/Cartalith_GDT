@@ -127,6 +127,7 @@ pub fn ollama_request_body(model: &str, inputs: &[String]) -> String {
     serde_json::json!({ "model": model, "input": inputs }).to_string()
 }
 
+/// One embedding from JSON: an array of finite numbers, narrowed to `f32` (the storage width of the cache). A non-array, a non-number or a NaN/infinity is an error: a half-read vector would rank silently wrong, so none is returned.
 fn vector_of(v: &Value) -> Result<Vec<f32>, String> {
     let arr = v.as_array().ok_or("an embedding was not an array")?;
     let mut out = Vec::with_capacity(arr.len());
@@ -140,6 +141,7 @@ fn vector_of(v: &Value) -> Result<Vec<f32>, String> {
     Ok(out)
 }
 
+/// The shared sanity check of both wire readers: exactly `expected` vectors, all of one non-zero dimension. Anything else is an error, never a short or ragged result.
 fn check_set(vs: Vec<Vec<f32>>, expected: usize) -> Result<Vec<Vec<f32>>, String> {
     if vs.len() != expected {
         return Err(format!("asked for {expected} embeddings and got {}", vs.len()));
@@ -190,6 +192,7 @@ pub fn text_hash(text: &str) -> u64 {
     h
 }
 
+/// The cache key of a text: its 16-digit FNV-1a hash plus its byte length, so two texts collide only if they share both.
 fn cache_key(text: &str) -> String {
     format!("{:016x}-{}", text_hash(text), text.len())
 }
@@ -489,20 +492,23 @@ impl HybridRetriever<'_> {
 }
 
 impl Retriever for HybridRetriever<'_> {
+    /// The label the report prints for this retriever.
     fn name(&self) -> String {
         self.label.clone()
     }
 
+    /// The fused (BM25 plus dense, by reciprocal-rank fusion) top `HYBRID_TOP` for `q`.
     fn retrieve(&self, q: &Question) -> Retrieved {
         self.retrieved_for(q, &self.fused_ids(q, HYBRID_TOP))
     }
 }
 
+/// Tests of the embedding layer on literal wire bodies and hand-made vectors: no model is called and no socket opened.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects the wire builders and readers on literal documents: the OpenAI body carries `input`
+    /// Protects: the wire builders and readers on literal documents: the OpenAI body carries `input`
     /// as an array and `dimensions` only when set; a reply out of order is put back; a count, a
     /// dimension or a non-number mismatch is an error, not a short result.
     #[test]
@@ -520,7 +526,7 @@ mod tests {
         assert!(parse_openai_response(r#"{"data":[{"index":5,"embedding":[1.0]}]}"#, 1).is_err(), "indexes must be 0..n");
     }
 
-    /// Protects the Ollama reader on a literal reply and its error cases.
+    /// Protects: the Ollama reader on a literal reply and its error cases.
     #[test]
     fn the_ollama_wire_reads_embeddings() {
         assert_eq!(ollama_request_body("m", &["a".into()]), r#"{"input":["a"],"model":"m"}"#);
@@ -529,7 +535,7 @@ mod tests {
         assert!(parse_ollama_response(r#"{"embeddings":[]}"#, 0).is_err(), "no vectors means no dimension");
     }
 
-    /// Protects the embedding text's cut: a unit longer than 6 000 characters is embedded as exactly its
+    /// Protects: the embedding text's cut: a unit longer than 6 000 characters is embedded as exactly its
     /// first 6 000, title and header first. MUTATION: change `MAX_EMBED_CHARS` and the literal goes red.
     #[test]
     fn a_long_unit_is_cut_to_six_thousand_characters() {
@@ -553,7 +559,7 @@ Header
 tiny");
     }
 
-    /// Protects the prefix rules with literals: Qwen3 prefixes only the query, nomic both.
+    /// Protects: the prefix rules with literals: Qwen3 prefixes only the query, nomic both.
     #[test]
     fn profiles_prefix_the_right_side() {
         assert_eq!(QWEN3.document_text("doc"), "doc");
@@ -563,7 +569,7 @@ tiny");
         assert_eq!(profile("nope"), None);
     }
 
-    /// Protects the cache's invalidation (RK-10 bar): a saved cache loads for the same model and
+    /// Protects: the cache's invalidation (RK-10 bar): a saved cache loads for the same model and
     /// dimension, and a different model, a different dimension or garbage each yield an EMPTY cache
     /// flagged invalidated. A vector of the wrong dimension is refused on `put`.
     /// MUTATION: drop the `c.model == model` clause and the model assertion goes red.
@@ -583,7 +589,7 @@ tiny");
         assert_eq!(c.get("hellO"), None, "the key is the exact text");
     }
 
-    /// Protects cosine's undefined cases: a zero vector and a length mismatch are `None`, not 0.
+    /// Protects: cosine's undefined cases: a zero vector and a length mismatch are `None`, not 0.
     #[test]
     fn cosine_is_none_where_undefined() {
         assert_eq!(cosine(&[1.0, 0.0], &[1.0, 0.0]), Some(1.0));
@@ -592,7 +598,7 @@ tiny");
         assert_eq!(cosine(&[1.0], &[1.0, 0.0]), None);
     }
 
-    /// Protects the dense ranking's order and tie-break on literal vectors: nearest first, equal
+    /// Protects: the dense ranking's order and tie-break on literal vectors: nearest first, equal
     /// scores by id, `k` respected.
     #[test]
     fn dense_rank_orders_by_cosine_then_id() {
@@ -606,7 +612,7 @@ tiny");
         assert_eq!(dense_rank(&[1.0, 0.0], &u, 1).len(), 1);
     }
 
-    /// Protects the off-by-default rule (RK-10): the setting off, no source ticked, or a hosted endpoint
+    /// Protects: the off-by-default rule (RK-10): the setting off, no source ticked, or a hosted endpoint
     /// with no opt-in each keep embeddings off; only the full combination enables. MUTATION: change
     /// any `&&` to `||` and a row goes red.
     #[test]
@@ -618,7 +624,7 @@ tiny");
         assert!(embeddings_enabled(true, true, false, true), "hosted and opted in");
     }
 
-    /// Protects RRF on a hand-worked example (k = 60): an id first in both lists scores 2/61; an id
+    /// Protects: RRF on a hand-worked example (k = 60): an id first in both lists scores 2/61; an id
     /// first in one and third in the other scores 1/61 + 1/63; a tie is broken by best rank, then id.
     /// MUTATION: change `RRF_K` and the literal score assertion goes red.
     #[test]

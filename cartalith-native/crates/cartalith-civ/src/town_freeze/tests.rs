@@ -147,7 +147,7 @@ fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
     out
 }
 
-/// Protects the twelfth fixture's purpose (Ruling IB): its wall is laid parallel to the shore the City Viewer draws
+/// Protects: the twelfth fixture's purpose (Ruling IB): its wall is laid parallel to the shore the City Viewer draws
 /// (`drawn_town_shore` of its open-water raster) or to the map's drawn shore, two vertices or more at one distance
 /// from it within the 30 m reach, so its pinned hash covers the shore settle.
 #[test]
@@ -181,7 +181,7 @@ fn shore_walled<'a>(drawn: &'a [crate::urban_adapter::DrawnRiver]) -> PlaceOverr
     PlaceOverrides { walls_override: Some(true), river_smooth: Some(drawn), ..app_switches() }
 }
 
-/// Protects the eleventh fixture's purpose: it is laid out with a grain (`UrbanLayout::parallel`'s field), so its
+/// Protects: the eleventh fixture's purpose: it is laid out with a grain (`UrbanLayout::parallel`'s field), so its
 /// pinned hash covers the switch-on path, and it is walled. A fixture with no grain would pin a switch-off layout.
 #[test]
 fn the_parallel_fixture_has_a_grain() {
@@ -196,7 +196,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
     crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M }
 }
 
-/// Protects TL-0's bar: [`URBAN_RULES_VERSION`] and the twelve fixture towns' canonical hashes are committed literals
+/// Protects: TL-0's bar: [`URBAN_RULES_VERSION`] and the twelve fixture towns' canonical hashes are committed literals
 /// (six until rules v2, whose change, Ruling HM, moves no town that is not laid round a drawn edge: the first six
 /// hashes are v1's, unchanged through v5; "bank river town" is the town v2 added, moved by v3 and by v4, not by v5;
 /// the map-shore town is the one v3, Ruling HN, added: its sea edge is the map's drawn shore, unmoved by v4 and v5;
@@ -258,7 +258,7 @@ fn the_fixtures_span_the_site_kinds_and_are_not_empty() {
     assert!(um_place_context_with(&w.world(), &settlement(6, 21, 38, 6_000), &[], &o).site_box.is_some(), "the stretched fixture has no plan");
 }
 
-/// Protects TL-1's codec bar on the fixtures: decode(encode(l)) re-encodes to the identical value (so a load then a
+/// Protects: TL-1's codec bar on the fixtures: decode(encode(l)) re-encodes to the identical value (so a load then a
 /// save writes the same bytes), and every vertex the shell draws comes back within half a quantum (0.05 m).
 #[test]
 fn decode_of_encode_re_encodes_identically_and_within_half_a_quantum() {
@@ -308,7 +308,7 @@ fn decode_of_encode_re_encodes_identically_and_within_half_a_quantum() {
     }
 }
 
-/// Protects the fingerprint: moving one building vertex by one quantum moves the hash; the hash is 16 hex digits.
+/// Protects: the fingerprint: moving one building vertex by one quantum moves the hash; the hash is 16 hex digits.
 #[test]
 fn layout_hash_moves_on_one_vertex() {
     let (_, l) = fixtures().remove(1);
@@ -319,7 +319,7 @@ fn layout_hash_moves_on_one_vertex() {
     assert_ne!(layout_hash(&encode(&l2)), h);
 }
 
-/// Protects scope §4.2's rounding tier: equal forms pass; one vertex flipped by one step passes; a building moved
+/// Protects: scope §4.2's rounding tier: equal forms pass; one vertex flipped by one step passes; a building moved
 /// by a metre fails; a changed string fails.
 #[test]
 fn within_rounding_accepts_a_flip_and_refuses_a_move() {
@@ -339,7 +339,7 @@ fn within_rounding_accepts_a_flip_and_refuses_a_move() {
     assert!(!within_rounding(&a, &encode(&renamed)));
 }
 
-/// Protects TL-0's `site_hash` bar: it moves when a water-mask cell, a terrain cell, a route end or a primary-path
+/// Protects: TL-0's `site_hash` bar: it moves when a water-mask cell, a terrain cell, a route end or a primary-path
 /// point moves (the four mutants of scope §8), and not when nothing moves.
 #[test]
 fn site_hash_moves_on_each_world_input() {
@@ -370,7 +370,7 @@ fn site_hash_moves_on_each_world_input() {
     assert_ne!(site_hash(&c), h2, "a primary-path point");
 }
 
-/// Protects the switch record: sixteen names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches), read from the overrides as in effect, and a switch absent from an
+/// Protects: the switch record: sixteen names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches), read from the overrides as in effect, and a switch absent from an
 /// older recipe reads as off (scope §4.1, §7 MUST).
 #[test]
 fn switch_record_and_absent_as_off() {
@@ -396,7 +396,7 @@ fn switch_record_and_absent_as_off() {
     assert_eq!(switch_diff(&older, &now), vec!["urban_parallel_streets".to_string()]);
 }
 
-/// Protects scope §7's damage rows at the codec: a missing member, a string index out of range and a node index
+/// Protects: scope §7's damage rows at the codec: a missing member, a string index out of range and a node index
 /// out of range each decode to an error, never a panic or a partial town.
 #[test]
 fn damaged_geometry_is_an_error_not_a_town() {
@@ -414,7 +414,7 @@ fn damaged_geometry_is_an_error_not_a_town() {
     assert!(decode(&json!("not an object")).is_err());
 }
 
-/// Protects TL-4's anchor arithmetic: a pin chosen inside a building binds to it and [`anchor_point`] puts it back
+/// Protects: TL-4's anchor arithmetic: a pin chosen inside a building binds to it and [`anchor_point`] puts it back
 /// within half a quantum; re-attaching to the identical layout keeps the same feature; a ground pin never
 /// re-attaches; a pin on a street keeps its position along the street.
 #[test]
@@ -440,7 +440,7 @@ fn anchors_round_trip_and_reattach_to_the_same_town() {
     }
 }
 
-/// Protects the gate rule of scope §4.4: a gate re-attaches by bearing from the market within 15 degrees, and a
+/// Protects: the gate rule of scope §4.4: a gate re-attaches by bearing from the market within 15 degrees, and a
 /// gate rotated 40 degrees about the market does not.
 #[test]
 fn gates_reattach_by_bearing() {
@@ -470,7 +470,7 @@ fn gates_reattach_by_bearing() {
 }
 
 
-/// Protects that rules v4's ninth fixture reaches Ruling HQ's ferry rule (so its pinned hash covers the path): the
+/// Protects: that rules v4's ninth fixture reaches Ruling HQ's ferry rule (so its pinned hash covers the path): the
 /// bank town on a river drawn 625 m wide has one `ferry` detail, and still has it after a freeze (encode, decode).
 /// MUTATION: no ferry detail emitted (`generate.rs`) turns it red.
 #[test]
@@ -484,7 +484,7 @@ fn the_fixture_on_a_river_too_wide_to_bridge_crosses_by_ferry() {
     assert_eq!(back.details.iter().filter(|d| d.kind == "ferry").count(), 1, "the ferry survives a freeze");
 }
 
-/// Protects Ruling HS's housing guard (`cartalith_urban::generate`): on the fixture's coast (a step from 0.65 to the
+/// Protects: Ruling HS's housing guard (`cartalith_urban::generate`): on the fixture's coast (a step from 0.65 to the
 /// 0.30 sea, too steep to build down to) the market brought to the water housed 172 against 3 474 at the box centre
 /// (measured 2026-11-23), so the layout without the rule is kept and marked refused, with no setback record. The
 /// raster is the positive control: the coastal rule could act (switch on, a fine grid, sea in the box).

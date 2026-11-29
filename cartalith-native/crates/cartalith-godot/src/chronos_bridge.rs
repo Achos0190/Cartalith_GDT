@@ -24,6 +24,7 @@ use godot::prelude::*;
 /// a preview is a shape, not a listing).
 const PREVIEW_EVENTS_MAX: usize = 400;
 
+/// Writes `<prefix>_month` and, if the date has a day, `<prefix>_day` into `d`. An absent month-day writes nothing (the key is omitted, never 0).
 fn md_set(d: &mut VarDictionary, prefix: &str, md: Option<cartalith_vault::chronos::MonthDay>) {
     if let Some(m) = md {
         d.set(format!("{prefix}_month").as_str(), m.month as i64);
@@ -46,6 +47,7 @@ fn civil_date(secs: i64) -> String {
     format!("{:04}-{:02}-{:02}", yoe + era * 400 + i64::from(m <= 2), m, d)
 }
 
+/// A timeline's standing as (state, decision) words for the shell: `undecided` has an empty decision word, `decided` and `changed` carry the decision (`keep`, `ignore`, `link` or `import`).
 fn standing_word(s: Standing) -> (&'static str, &'static str) {
     let w = |d: Decision| match d {
         Decision::Keep => "keep",
@@ -60,10 +62,12 @@ fn standing_word(s: Standing) -> (&'static str, &'static str) {
     }
 }
 
+/// The detection form named by `s`, or `None` for an unknown name.
 fn form_of(s: &str) -> Option<Form> {
     [Form::Chronos, Form::Frontmatter, Form::YearList, Form::Table, Form::HtmlSpans].into_iter().find(|f| f.as_str() == s)
 }
 
+/// The decision named by `s` (`keep`, `ignore`, `link`, `import`), or `None`.
 fn decision_of(s: &str) -> Option<Decision> {
     match s {
         "keep" => Some(Decision::Keep),
@@ -74,6 +78,7 @@ fn decision_of(s: &str) -> Option<Decision> {
     }
 }
 
+/// Unix seconds now; 0 if the clock is before 1970. That 0 is a plausible-looking value for "unknown" (listed as an annotation-pass defect in `OUTSTANDING_WORK.md`).
 fn now_secs() -> i64 {
     std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
 }
@@ -609,9 +614,10 @@ impl WorldGen {
     }
 }
 
+/// Tests of the date text the L3 document carries.
 #[cfg(test)]
 mod tests {
-    /// Protects the L3 document's `generated:` date: literal known days, incl. a leap day and the epoch.
+    /// Protects: the L3 document's `generated:` date: literal known days, incl. a leap day and the epoch.
     #[test]
     fn civil_date_is_the_utc_calendar_day() {
         assert_eq!(super::civil_date(0), "1970-01-01");

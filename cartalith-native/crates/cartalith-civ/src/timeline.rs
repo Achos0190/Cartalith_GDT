@@ -3269,7 +3269,7 @@ mod tests {
         assert_eq!(civ_tier_for_population(30000.0), SettlementKind::Capital);
     }
 
-    /// Was `tier_for_population_caps_at_capital_where_the_reference_would_say_
+    /// Protects: was `tier_for_population_caps_at_capital_where_the_reference_would_say_
     /// metropolis`, and asserted `Capital` on both rows. Those two numbers
     /// were never reference-derived -- they pinned this port's *own*
     /// documented divergence (the `TIMELINE_SCOPE.md` §9 cap), on the
@@ -3404,7 +3404,7 @@ mod tests {
         }
     }
 
-    /// Protects the fix for `OUTSTANDING_WORK.md` §2.3's way-tid row: a
+    /// Protects: the fix for `OUTSTANDING_WORK.md` §2.3's way-tid row: a
     /// rebuild that produces the same network gives every way its old tid
     /// back, so the diff between the years either side of it is empty. The
     /// rebuilt ways arrive reordered and with one edge walked the other way
@@ -3433,7 +3433,7 @@ mod tests {
         assert_eq!(d.present.len(), 4 + 3, "the diff saw every place and way");
     }
 
-    /// Protects the other half: a rebuild that genuinely drops one connection
+    /// Protects: the other half: a rebuild that genuinely drops one connection
     /// (1-2) and adds another (2-3) still reads as exactly that -- the dropped
     /// way's tid removed, the new way a fresh tid and added, the unchanged
     /// way untouched. Also a third run on pair 0-1, which the old network did
@@ -3459,7 +3459,7 @@ mod tests {
         assert_eq!(d.added.iter().copied().collect::<Vec<_>>(), vec![13, 14]);
     }
 
-    /// Protects the "no value is not a key" rule: an endpoint that is past
+    /// Protects: the "no value is not a key" rule: an endpoint that is past
     /// the list or has no tid gives the way no identity (and no ordinal), so
     /// it inherits nothing; and an inherited tid is never handed to a second
     /// way, nor to one when another way already carries it.

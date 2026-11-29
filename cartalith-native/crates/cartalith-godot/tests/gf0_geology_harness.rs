@@ -5269,7 +5269,7 @@ fn b6_gamma(gamma: &[f32], lowering_m: &[f64], q: &[f32], ice: &[usize]) -> Read
     }
 }
 
-/// B6 for the wired glacial pass (Ruling CH): the kernel's input is the
+/// Protects: B6 for the wired glacial pass (Ruling CH): the kernel's input is the
 /// processes-on light pass's output ([`light_pass`], stream power, rebound and
 /// GF-3's hillslope) with the priming temperature, which is where
 /// `generate_terrain_inner` now runs glacial. Control: `glacial_kernel_rock`

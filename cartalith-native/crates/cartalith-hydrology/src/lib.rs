@@ -3238,7 +3238,7 @@ mod tests {
         }
     }
 
-    /// `river_draw_plan` on a hand-built network, each rule exercised once.
+    /// Protects: `river_draw_plan` on a hand-built network, each rule exercised once.
     /// Strokes are 1 cell wide (so the hug reach is `1 + PARALLEL_GAP_CELLS`
     /// = 3 cells) except `coast_b`, whose 4-cell width widens every search
     /// window to 4.5 cells without changing any 1-cell pair's reach. Runs
@@ -3345,7 +3345,7 @@ mod tests {
         (w, h, flow, fld, rivers)
     }
 
-    /// The comb pass, each rule once: spacing, the three caps, the shore, the
+    /// Protects: the comb pass, each rule once: spacing, the three caps, the shore, the
     /// host never being hidden, and the unthinned plan staying the old one.
     #[test]
     fn comb_thinning_keeps_one_river_per_length_and_never_a_capped_one() {
@@ -3409,7 +3409,7 @@ mod tests {
         assert!((0..5).all(|i| pi.parallel_of[i].is_none()), "a run that does not end on a shore is never a comb tooth");
     }
 
-    /// The two *slope* `Math.hypot` call sites (`build_channels`' `slope_n`
+    /// Protects: the two *slope* `Math.hypot` call sites (`build_channels`' `slope_n`
     /// and `channel_disc`'s `slope_fac`) take arbitrary `f64` gradients, so V8's
     /// scaled Kahan sum and Rust's `f64::hypot` are free to disagree by an ulp
     /// — and `slope_n` lands in `flow[i] <= channel_threshold(..)`, a discrete
@@ -3499,7 +3499,7 @@ mod tests {
         println!("hypot: {differ}/{N} gradients differ, {flips} flip the channelization threshold");
     }
 
-    /// `channel_disc`'s `mag` must be the reference's `Math.min(1, log(f/t)/lmax)`
+    /// Protects: `channel_disc`'s `mag` must be the reference's `Math.min(1, log(f/t)/lmax)`
     /// with **no lower clamp** — see that function's own doc comment for why
     /// the `.max(0.0)` this port carried was wrong and where it is reachable.
     ///
@@ -3540,7 +3540,7 @@ mod tests {
         assert!(above.mag > 0.0 && above.amp > 0.45);
     }
 
-    /// The entity itself, on a synthetic tree: three headwater arms and one
+    /// Protects: the entity itself, on a synthetic tree: three headwater arms and one
     /// trunk running to the south edge. Asserts **shape and non-emptiness**,
     /// not just "no panic" — four subsystems in this port shipped tests that
     /// passed on empty golden output.
@@ -3634,7 +3634,7 @@ mod tests {
         assert_eq!(super::pick_river(&rivers, 0.5, 0.5, 0.5), None, "bare ground selects nothing");
     }
 
-    /// RV-2: the drawn width at every point is `channel_disc`'s own `half_w`
+    /// Protects: RV-2: the drawn width at every point is `channel_disc`'s own `half_w`
     /// where that is a new high, and holds the high through every dip, gap and
     /// junction point -- so it never narrows downstream.
     #[test]
@@ -3682,7 +3682,7 @@ mod tests {
         assert!(super::river_half_width_profile(&pts, 9, &fld, &dry, &order, w, h, false, 1.0, 1.0).is_none());
     }
 
-    /// A world with no channels at all must produce no rivers and refuse a
+    /// Protects: A world with no channels at all must produce no rivers and refuse a
     /// pick, rather than panicking or returning a phantom entity — the loaded
     /// -save case (`SAVEFILE_COMPAT.md` stores no channel topology).
     #[test]
@@ -3699,7 +3699,7 @@ mod tests {
         assert!(super::river_entities(&[0i16; 4], &[-1i32; 4], &[0f32; 4], &[0.5f32; 4], w, h, 1, 1.0, 1.0, false).is_empty());
     }
 
-    /// The whole contract of the radix substitution: **element-identical**,
+    /// Protects: the whole contract of the radix substitution: **element-identical**,
     /// not merely value-identical. `assert_eq!` on the index vector itself,
     /// because tie order decides the order equal-height cells add their
     /// `f32` discharge into a shared receiver, and float addition is not
@@ -3805,7 +3805,7 @@ mod tests {
     // recommendation, written after a `toFixed` unit test spent two
     // milestones asserting a bug it had reasoned its way into.
 
-    /// The whole reason `js_atan2` exists: `build_channels`'s receiver
+    /// Protects: the whole reason `js_atan2` exists: `build_channels`'s receiver
     /// argmax picks a **different cell** on a real input, and the cell
     /// `f64::atan2` picks is the wrong one.
     ///
@@ -3858,7 +3858,7 @@ mod tests {
         assert_eq!(r.recv[4], 6, "V8 picks cell 6; f64::atan2 picks cell 8");
     }
 
-    /// A trivial canary: if this fails to compile or run, the harness itself is
+    /// Protects: A trivial canary: if this fails to compile or run, the harness itself is
     /// broken and every other result in this file is meaningless.
     #[test]
     fn crate_compiles_and_tests_run() {
@@ -3866,7 +3866,7 @@ mod tests {
         assert_eq!(2 + 2, 4);
     }
 
-    /// enforce_river_channels re-applies a stored river floor after a later
+    /// Protects: enforce_river_channels re-applies a stored river floor after a later
     /// pass (deposition) may have raised the terrain back over it -- see that
     /// function's own doc comment for the deposition-refill problem this guards
     /// against.
@@ -3883,7 +3883,7 @@ mod tests {
         assert_eq!(field[3], 0.1, "already below the floor -> kept deeper");
     }
 
-    /// An empty river mask must leave the field bit-identical, not merely
+    /// Protects: an empty river mask must leave the field bit-identical, not merely
     /// mostly unchanged.
     #[test]
     fn enforce_river_channels_is_a_no_op_on_an_empty_mask() {
@@ -3894,7 +3894,7 @@ mod tests {
         assert_eq!(field, before);
     }
 
-    /// The owner's requirement, pinned: *"As soon as the map width/size becomes
+    /// Protects: the owner's requirement, pinned: *"As soon as the map width/size becomes
     /// lower the size width and length of a river should become bigger and
     /// more visible."*
     ///
@@ -3955,7 +3955,7 @@ mod tests {
         assert!(peak > 0.0 && peak <= 1.0, "ink stays in [0,1], got {peak}");
     }
 
-    /// A cell with no channel must ink nothing at all, and an empty/mismatched
+    /// Protects: A cell with no channel must ink nothing at all, and an empty/mismatched
     /// input must not panic -- the renderer calls this on whatever a world
     /// happens to carry.
     #[test]
@@ -3978,7 +3978,7 @@ mod tests {
         assert!(short.iter().all(|&v| v == 0.0));
     }
 
-    /// `RIVER_RENDER_AREA_K` pinned as a **literal**, not against itself
+    /// Protects: `RIVER_RENDER_AREA_K` pinned as a **literal**, not against itself
     /// (`MISTAKES.md`'s "write a test that pins a constant" row) -- this is
     /// the literal recorded as the reference's v2.72 value, carried verbatim.
     /// v2.72 is not a real source version (owner, 2026-09-28); this constant
@@ -3989,7 +3989,7 @@ mod tests {
         assert_eq!(super::RIVER_RENDER_AREA_K, 2.0);
     }
 
-    /// [`super::river_render_area_bar`] at the default extent and at the
+    /// Protects: [`super::river_render_area_bar`] at the default extent and at the
     /// reference's own measured large-extent case, pinned as literals.
     /// `river_coarse_ease` is a no-op (`1.0`) at/below 800 km and caps at
     /// `16.0`, so the bar is `2.0` at 800 km and `32.0` at 40 000 km (already
@@ -4004,7 +4004,7 @@ mod tests {
         assert_eq!(super::river_render_area_bar(200.0), 2.0);
     }
 
-    /// The core claim under test for the v2.72 "a detection ease is not a
+    /// Protects: the core claim under test for the v2.72 "a detection ease is not a
     /// display threshold" fix: a channelized cell with no channelized
     /// upstream neighbour of its own (`area == 1`) must not ink once
     /// `area_bar` is active, while the cell it drains into -- whose own
@@ -4052,7 +4052,7 @@ mod tests {
         assert!(ungated[head] > 0.0, "with the gate off, the headwater cell must ink too");
     }
 
-    /// v2.72's *second* reference fix — "cut the stem where it wraps"
+    /// Protects: v2.72's *second* reference fix — "cut the stem where it wraps"
     /// (`splitRiverPolylines` applied to the raster path) — measured against
     /// the disc-stamp technique, on a **real generated wrap regime**, not by
     /// reasoning about the code shape alone (`MISTAKES.md`: "write an oracle
@@ -4160,7 +4160,7 @@ mod tests {
         assert!(seam_inked, "the valley straddling the seam must ink on at least one side, or nothing channelized there");
     }
 
-    /// The port's own defect (`RC_ENGINE_CHANGES.md` §6l, ported forward
+    /// Protects: the port's own defect (`RC_ENGINE_CHANGES.md` §6l, ported forward
     /// unfixed until now): each channel cell stamps its disc independently of
     /// its neighbours in the receiver chain, so a diagonal receiver step
     /// between two `half_w < 1.0` cells left two discs that never touch, not
@@ -4302,7 +4302,7 @@ mod tests {
         }
     }
 
-    /// [`super::wrapped_axis_delta`] is what tells the connectivity bridge a
+    /// Protects: [`super::wrapped_axis_delta`] is what tells the connectivity bridge a
     /// genuine one-cell diagonal step (short via the wrap) from any other
     /// receiver relationship, and it must give the *same* short-distance
     /// answer the existing wrap-crossing test's own seam-detection code uses
@@ -4358,7 +4358,7 @@ mod tests {
         }
     }
 
-    /// `enforce_channel_descent`'s carve radius is `Math.hypot(x-px, y-py)`
+    /// Protects: `enforce_channel_descent`'s carve radius is `Math.hypot(x-px, y-py)`
     /// (reference line 8733), and this port wrote `f64::hypot` until today.
     ///
     /// **Small integers are not safe here.** Over the 400 offset pairs in
@@ -4561,7 +4561,7 @@ mod tests {
         (fld, w, h, vec![rv1_centres(&trunk)])
     }
 
-    /// RV-1 mechanism 2 (diagonal steps): the old per-run carve seals a
+    /// Protects: RV-1 mechanism 2 (diagonal steps): the old per-run carve seals a
     /// diagonal trench; the network carve opens it by cutting one orthogonal
     /// connector per step. See [`rv1_diagonal_fixture`] for the terrain.
     #[test]
@@ -4592,7 +4592,7 @@ mod tests {
         }
     }
 
-    /// RV-1 mechanism 1 (junctions): a tributary's floor at the confluence can
+    /// Protects: RV-1 mechanism 1 (junctions): a tributary's floor at the confluence can
     /// be lower than the trunk's own descending floor there. See
     /// [`rv1_junction_fixture`] for the terrain.
     #[test]
@@ -4617,7 +4617,7 @@ mod tests {
         assert!((new[junction] as f64) < 0.5, "the confluence is cut to the tributary's floor, not the trunk's 0.56");
     }
 
-    /// RV-1 mechanism 3 (coastal plains): the per-point drop can walk a long,
+    /// Protects: RV-1 mechanism 3 (coastal plains): the per-point drop can walk a long,
     /// gently-falling trunk's floor under sea level well inland. See
     /// [`rv1_lowland_fixture`] for the terrain.
     #[test]
@@ -4644,7 +4644,7 @@ mod tests {
         assert_eq!(rv1_pits(&new, w, h, RV1_SEA), Vec::<usize>::new());
     }
 
-    /// Mechanism 4: a run that stops short of its outlet. The channel ends at
+    /// Protects: mechanism 4: a run that stops short of its outlet. The channel ends at
     /// x = 15 (the next cell failed the channel test), and the valley carries
     /// on down to the sea uncarved. The run's own floor falls `drop` a step --
     /// faster than this valley -- so the old carve left its last reach below
@@ -4675,7 +4675,7 @@ mod tests {
         assert!(new[4 * w + 8] < base[4 * w + 8], "upstream the run is still cut");
     }
 
-    /// A run crossing a kept lake is floored at the lake's surface upstream of
+    /// Protects: A run crossing a kept lake is floored at the lake's surface upstream of
     /// it, not only inside it. The valley falls 0.0002 a cell, slower than
     /// `drop`, so by the time a 40-cell run reaches a basin 0.006 deep its own
     /// floor is 0.016 under the terrain -- under the basin's bed. Cut there, the
@@ -4708,7 +4708,7 @@ mod tests {
         assert!(new[4 * w + 41] as f64 >= level, "the run is floored at the lake's surface just above it");
     }
 
-    /// The same rule for the diagonal connectors: a lowland run stepping
+    /// Protects: the same rule for the diagonal connectors: a lowland run stepping
     /// diagonally across a plain 0.003 above sea level walks its floor under
     /// sea level within a few steps, and the connector it cuts at every step
     /// is land.
@@ -4735,7 +4735,7 @@ mod tests {
         }
     }
 
-    /// Real lakes survive: a run routed THROUGH a depression (integrated
+    /// Protects: real lakes survive: a run routed THROUGH a depression (integrated
     /// drainage) leaves it standing when handed the routing surface, and
     /// trenches through its rim -- the old behaviour -- without one.
     #[test]
@@ -4779,7 +4779,7 @@ mod tests {
         assert!(rv1_pits(&drained, w, h, RV1_SEA).len() < lake_before / 2, "without the surface the run trenches the rim");
     }
 
-    /// The channel-width law, bit-for-bit against reference lines 4532-4537 —
+    /// Protects: the channel-width law, bit-for-bit against reference lines 4532-4537 —
     /// the pin `slope_hypot_divergence_is_measured_not_assumed` never was.
     ///
     /// The fixture's gradient is one of the 33 475-in-160 000 `f32` height
@@ -4846,7 +4846,7 @@ mod tests {
         );
     }
 
-    /// `if(halfW<0.5)halfW=0.5` (reference line 4536) — the floor, and the
+    /// Protects: `if(halfW<0.5)halfW=0.5` (reference line 4536) — the floor, and the
     /// fact that it is **not** scaled by `width_k`, which is what keeps a
     /// world-scale map's rivers one cell wide.
     ///
@@ -4898,7 +4898,7 @@ mod tests {
         assert_eq!(narrow.half_w.to_bits(), 0.5f64.to_bits());
     }
 
-    /// `lmax = Math.log(W*H*0.05)` (reference line 4495). Every channel cell's
+    /// Protects: `lmax = Math.log(W*H*0.05)` (reference line 4495). Every channel cell's
     /// `mag` is divided by this, so the coefficient sets both `amp` and — through
     /// `mag²` — `half_w`.
     ///
@@ -4965,7 +4965,7 @@ mod tests {
         f
     }
 
-    /// The epsilon tilt itself: a pit is raised one f32 ULP above the ring cell
+    /// Protects: the epsilon tilt itself: a pit is raised one f32 ULP above the ring cell
     /// it is first reached from, never to a flat and never by a real-valued step,
     /// and every seed and every cell outside the depression is untouched.
     #[test]
@@ -4995,7 +4995,7 @@ mod tests {
         }
     }
 
-    /// `integrate = false` is `compute_flow` bit for bit; `integrate = true`
+    /// Protects: `integrate = false` is `compute_flow` bit for bit; `integrate = true`
     /// carries a filled pit's whole catchment out to the routing surface's edge
     /// outlet instead of stopping at the pit.
     #[test]
@@ -5013,7 +5013,7 @@ mod tests {
         assert_eq!(routed[2] - raw[2], raw[12]);
     }
 
-    /// A field with no depression anywhere returns bit-identical to the input --
+    /// Protects: A field with no depression anywhere returns bit-identical to the input --
     /// the fill must not perturb terrain it had no reason to touch.
     #[test]
     fn routing_surface_is_identity_where_nothing_is_enclosed() {
@@ -5025,7 +5025,7 @@ mod tests {
         assert!(s.iter().zip(&f).all(|(a, b)| a.to_bits() == b.to_bits()));
     }
 
-    /// A below-sea-level cell is already an outlet by the seed rule; nothing
+    /// Protects: A below-sea-level cell is already an outlet by the seed rule; nothing
     /// around it is filled and the surface is the field, bit for bit.
     #[test]
     fn sub_sea_cells_are_outlets_and_keep_their_height() {
@@ -5037,7 +5037,7 @@ mod tests {
         assert!(s.iter().zip(&f).all(|(a, b)| a.to_bits() == b.to_bits()));
     }
 
-    /// The `x`-wrap rule: a low `x = 0` cell is a kept edge outlet unwrapped and
+    /// Protects: the `x`-wrap rule: a low `x = 0` cell is a kept edge outlet unwrapped and
     /// must be filled over like interior ground once the world wraps; the `y`
     /// edge is unaffected either way, matching `d8_receiver`'s own asymmetry.
     #[test]
@@ -5058,7 +5058,7 @@ mod tests {
         assert_eq!(wrapped[5], 0.1, "the y edge is still an outlet under wrap");
     }
 
-    /// On generated terrain, in every wrap/sea-level combination: every cell's
+    /// Protects: on generated terrain, in every wrap/sea-level combination: every cell's
     /// receiver chain on the routed surface strictly descends and terminates at
     /// a genuine seed, never a cycle or an interior pit.
     #[test]
@@ -5099,7 +5099,7 @@ mod tests {
         f32::from_bits(v.to_bits() + cells)
     }
 
-    /// The Floor tilt keeps every promise the Breadth tilt makes, on the same
+    /// Protects: the Floor tilt keeps every promise the Breadth tilt makes, on the same
     /// generated fixtures: every cell's receiver chain strictly descends to a
     /// genuine seed, no cell is lowered, and a field with no depression comes
     /// back bit-identical.
@@ -5131,7 +5131,7 @@ mod tests {
         assert!(s.iter().zip(&ramp).all(|(a, b)| a.to_bits() == b.to_bits()), "a field with nothing enclosed must come back unchanged");
     }
 
-    /// **The Floor tilt's stated limit** (verifier finding, 2026-11-13): its
+    /// Protects: **The Floor tilt's stated limit** (verifier finding, 2026-11-13): its
     /// larger rise can top a saddle that the breadth-first fill leaves alone,
     /// and then the basin behind the saddle drains out through this one's
     /// spill. Both tilts still drain every cell; they differ in WHERE.
@@ -5173,7 +5173,7 @@ mod tests {
         assert!((fl[row + 60] - s - 295.0 * 5.960_464_5e-8).abs() < 1e-9, "Floor's rise at A's far end: {}", fl[row + 60] - s);
     }
 
-    /// The Floor tilt's steps, by literal: a cell reached orthogonally sits
+    /// Protects: the Floor tilt's steps, by literal: a cell reached orthogonally sits
     /// exactly 5 ULPs above the cell that reached it, one reached diagonally 7.
     #[test]
     fn the_floor_tilt_raises_five_ulps_orthogonally_and_seven_diagonally() {
@@ -5215,7 +5215,7 @@ mod tests {
         assert_eq!((b[w + 2], b[w + 3]), (ulps_above(0.5, 1), ulps_above(0.5, 2)));
     }
 
-    /// A basin whose floor lies far from its spill: the Breadth tilt sends the
+    /// Protects: A basin whose floor lies far from its spill: the Breadth tilt sends the
     /// far side's water straight at the spill, past the floor; the Floor tilt
     /// sends it down to the floor first.
     #[test]
@@ -5256,7 +5256,7 @@ mod tests {
         assert!(!breadth_path.contains(&floor));
     }
 
-    /// On an exactly flat basin floor the Breadth tilt is a chessboard
+    /// Protects: on an exactly flat basin floor the Breadth tilt is a chessboard
     /// distance, so every cell on its 45-degree lines has ONE strictly lower
     /// neighbour (a forced ruler line, whatever the receiver rule); the Floor
     /// tilt's chamfer steps leave exactly one such cell, the one beside the
@@ -5295,7 +5295,7 @@ mod tests {
         assert_eq!(singles(&fl), vec![w + 14], "Floor: only the cell beside the open spill cell (15,1) may have a single way down");
     }
 
-    /// Inside a filled depression, `build_channels_routed`'s receiver for a
+    /// Protects: inside a filled depression, `build_channels_routed`'s receiver for a
     /// channel cell matches `compute_flow`'s own D8 tree exactly, and always
     /// points at another channel cell.
     #[test]
@@ -5317,7 +5317,7 @@ mod tests {
         }
     }
 
-    /// With `route == fld`, `build_channels_routed` reproduces `build_channels`
+    /// Protects: with `route == fld`, `build_channels_routed` reproduces `build_channels`
     /// exactly -- same receivers, mask and slope field, bit for bit.
     #[test]
     fn build_channels_routed_over_the_field_is_build_channels() {
@@ -5332,7 +5332,7 @@ mod tests {
         assert!(a.slope.iter().zip(&b.slope).all(|(x, y)| x.to_bits() == y.to_bits()));
     }
 
-    /// The raw network genuinely dead-ends in interior pits on this fixture (the
+    /// Protects: the raw network genuinely dead-ends in interior pits on this fixture (the
     /// positive control); the routed network's mask and slope are identical to
     /// the raw one's and none of its channel cells end in an interior pit.
     #[test]
@@ -5354,7 +5354,7 @@ mod tests {
         assert_eq!(dead(&routed), 0);
     }
 
-    /// The integrated path's channel threshold on a steep planar ramp is the
+    /// Protects: the integrated path's channel threshold on a steep planar ramp is the
     /// plain `thresh / density`: density never lowers it further on steep
     /// ground, so channel count is monotone in density, while the reference
     /// path keeps its slope ease.
@@ -5414,7 +5414,7 @@ mod tests {
         (fld, route, flow)
     }
 
-    /// The receiver guard (Ruling CF addendum, option F1): on the integrated
+    /// Protects: the receiver guard (Ruling CF addendum, option F1): on the integrated
     /// path a channel cell whose steered receiver is off the network, or
     /// carries less discharge, takes the D8 receiver; a steered receiver that
     /// is a channel with at least the cell's discharge is kept; the reference
@@ -5472,7 +5472,7 @@ mod tests {
         f
     }
 
-    /// Over several seeds, on the integrated path with the shipped Strahler,
+    /// Protects: over several seeds, on the integrated path with the shipped Strahler,
     /// no order >= 3 channel cell hands on to a receiver that carries less
     /// discharge or is off the network: the property whose violations were the
     /// River Transport chain breaks.
@@ -5543,7 +5543,7 @@ mod tests {
         on_cycle
     }
 
-    /// The tree the drawn network walks (`combined_receivers` in
+    /// Protects: the tree the drawn network walks (`combined_receivers` in
     /// `cartalith-godot`'s `context_pick_bridge.rs`, repeated here because a
     /// cdylib cannot be linked): a cell's channel receiver where it has one,
     /// its steepest-descent receiver on the routing surface otherwise. On the

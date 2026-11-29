@@ -1374,7 +1374,7 @@ mod tests {
         }
     }
 
-    /// Protects CP-2's export producer: an `ExportSnapshot` built from inputs
+    /// Protects: CP-2's export producer: an `ExportSnapshot` built from inputs
     /// carrying a colour-paint layer draws it (bands move against the same
     /// snapshot without), and its banded output is the same at 1 000 and at
     /// 7 rows per band (the paint is a pure function of the pixel).
@@ -1407,7 +1407,7 @@ mod tests {
         assert_eq!(bands(&painted, &p1000), b, "banded = monolithic with colour paint");
     }
 
-    /// Protects Ruling EQ item 1 on the export path: a stroke with per-point
+    /// Protects: Ruling EQ item 1 on the export path: a stroke with per-point
     /// strength 0 -> 1 exports differently from the same stroke at full
     /// strength (fewer bytes of paint at its weak start), and its banded
     /// output is still identical at 7 and at 1 000 rows per band.

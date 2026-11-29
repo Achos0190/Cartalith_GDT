@@ -158,7 +158,7 @@ fn river_cells_by_rock(ws: &WorldState, r_expose: f32) -> [usize; 11] {
     out
 }
 
-/// B5, B8, river cells per rock and the spring line on every seed at 800 km.
+/// Protects: B5, B8, river cells per rock and the spring line on every seed at 800 km.
 /// Prints, with a verdict per bar; asserts B5's exact half, non-empty
 /// populations, and that the switch moved the world.
 #[test]
@@ -252,7 +252,7 @@ fn gf5_bars() {
     println!("\nspring line non-empty on at least one seed: {}", if springs_any { "PASS" } else { "FAIL" });
 }
 
-/// The switch-off identity, printed: FNV-1a hashes of thirteen arrays for the
+/// Protects: the switch-off identity, printed: FNV-1a hashes of thirteen arrays for the
 /// parity world, the app world and the processes-on world on two seeds at
 /// 512 x 328. Run on HEAD and on the change; the lines must match.
 #[test]

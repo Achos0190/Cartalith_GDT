@@ -110,11 +110,12 @@ pub fn content_tokens(text: &str) -> Vec<String> {
     tokenize(text).into_iter().filter(|t| !is_stopword(t)).collect()
 }
 
+/// Tests of the tokenizer on literal strings: folding, number joining, stop words and degenerate input.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects the stop-word table's sort order: `binary_search` on an unsorted table silently
+    /// Protects: the stop-word table's sort order: `binary_search` on an unsorted table silently
     /// misses words, which would make a stop word a content word for some inputs only. Also pins
     /// the literal length so an edit that adds a word moves this number on purpose.
     #[test]
@@ -129,7 +130,7 @@ mod tests {
         }
     }
 
-    /// Protects the invented-name path: case and diacritics fold, so the accented and the plain
+    /// Protects: the invented-name path: case and diacritics fold, so the accented and the plain
     /// spelling of a name produce the SAME token. MUTATION: remove the `é` arm of the fold and
     /// the first assert goes red.
     #[test]
@@ -139,7 +140,7 @@ mod tests {
         assert_eq!(tokenize("Straße Œuvre"), vec!["strasse".to_string(), "oeuvre".to_string()]);
     }
 
-    /// Protects the figure rule: a thousands comma joins, a full stop and a sentence comma split.
+    /// Protects: the figure rule: a thousands comma joins, a full stop and a sentence comma split.
     /// MUTATION: drop the comma arm and `8,420` becomes two tokens.
     #[test]
     fn a_thousands_comma_joins_and_other_punctuation_splits() {
@@ -148,7 +149,7 @@ mod tests {
         assert_eq!(tokenize("a,b 3, 4"), vec!["a".to_string(), "b".to_string(), "3".to_string(), "4".to_string()]);
     }
 
-    /// Protects totality: empty and punctuation-only text give no token (never an empty string),
+    /// Protects: totality: empty and punctuation-only text give no token (never an empty string),
     /// and a lone surrogate-adjacent or emoji input does not panic.
     #[test]
     fn empty_and_odd_inputs_never_yield_empty_tokens() {

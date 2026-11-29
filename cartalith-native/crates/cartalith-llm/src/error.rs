@@ -34,12 +34,14 @@ impl Scrubbed {
 }
 
 impl fmt::Debug for Scrubbed {
+    /// Debug prints the already-scrubbed text, so a log of an error never holds the key.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "{:?}", self.0)
     }
 }
 
 impl fmt::Display for Scrubbed {
+    /// Display prints the already-scrubbed text.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.write_str(&self.0)
     }
@@ -92,6 +94,7 @@ pub enum LlmError {
 }
 
 impl fmt::Display for LlmError {
+    /// The message shown to the user: a plain sentence naming the reason and, where one helps, the likely fix. It never echoes the request or the key.
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         match self {
             LlmError::InvalidKey(why) => write!(f, "The API key is not valid: {why}"),

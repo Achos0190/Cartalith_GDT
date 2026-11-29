@@ -45,7 +45,7 @@ fn scatter_accepts(keep: f64, density: f64) -> bool {
     !(keep >= f64::min(1.0, density))
 }
 
-/// **v1.27 fix #1.** A rule whose `density` is not a number must never reach
+/// Protects: **v1.27 fix #1.** A rule whose `density` is not a number must never reach
 /// the placement engine as `NaN`, because the predicate above cannot reject
 /// anything against a `NaN` threshold — the corrupt rule then places an icon
 /// on *every* jittered grid cell it visits, carpeting the map.
@@ -121,7 +121,7 @@ fn bucket_grid(map_width: usize, map_height: usize, cell: f64) -> (usize, usize)
     (dim(map_width), dim(map_height))
 }
 
-/// **v1.27 fix #2.** A `NaN` spacing makes the bucket grid degenerate: every
+/// Protects: **v1.27 fix #2.** A `NaN` spacing makes the bucket grid degenerate: every
 /// `(x/cell)|0` is `NaN|0 == 0`, so all icons land in one bucket and the
 /// nine-bucket neighbour scan becomes a scan over every icon placed so far —
 /// an O(1) test silently turned O(n²), on a map that can place thousands of
@@ -191,7 +191,7 @@ fn fix2_a_non_finite_spacing_cannot_collapse_the_bucket_grid() {
 // Fix 3 — the Object.assign aliasing bug
 // ============================================================================
 
-/// **v1.27 fix #3, which is structurally unreachable in this port** — verified
+/// Protects: **v1.27 fix #3, which is structurally unreachable in this port** — verified
 /// rather than assumed, and so ported as an assertion about the outcome rather
 /// than as defensive code.
 ///
@@ -259,7 +259,7 @@ fn fix3_a_rejected_field_falls_back_to_the_preset_not_to_itself() {
     }
 }
 
-/// The one hardening guarantee this port has and the reference cannot: there
+/// Protects: the one hardening guarantee this port has and the reference cannot: there
 /// is **no** `Deserialize` for [`ScatterRule`], so a rule cannot be conjured
 /// straight out of a project file — [`normalize_scatter_rule`] is the only
 /// door in, and the three fixes above are therefore not bypassable by a future

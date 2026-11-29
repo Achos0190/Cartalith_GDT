@@ -4,11 +4,12 @@
 
 use super::*;
 
+/// The candidates of one form found in `text`, so a test names the form it is exercising.
 fn of(text: &str, form: Form) -> Vec<Candidate> {
     detect_forms(text, &[form])
 }
 
-/// Protects F1 (the parser itself): two blocks give two candidates with ordinals 0 and 1, the
+/// Protects: F1 (the parser itself): two blocks give two candidates with ordinals 0 and 1, the
 /// events, the skipped line listed, and a different hash per block.
 #[test]
 fn f1_chronos_blocks_are_separate_candidates() {
@@ -26,7 +27,7 @@ fn f1_chronos_blocks_are_separate_candidates() {
     assert_eq!(c[0].heading.as_deref(), Some("Kelv"));
 }
 
-/// Protects "an empty or code block is not a timeline": a non-chronos fence is skipped whole, and a
+/// Protects: "an empty or code block is not a timeline": a non-chronos fence is skipped whole, and a
 /// year list inside it is not read.
 #[test]
 fn code_fences_are_not_scanned() {
@@ -34,7 +35,7 @@ fn code_fences_are_not_scanned() {
     assert!(detect(t).is_empty());
 }
 
-/// Protects the closed key list: `founded` and `year` are read (negative and `YYYY-MM-DD` too);
+/// Protects: the closed key list: `founded` and `year` are read (negative and `YYYY-MM-DD` too);
 /// `date`, `created`, `modified`, `updated` never are.
 #[test]
 fn f2_reads_only_the_closed_key_list() {
@@ -49,13 +50,13 @@ fn f2_reads_only_the_closed_key_list() {
     assert!(of("---\ndate: 2024-05-01\ncreated: 2024-01-01\n---\n", Form::Frontmatter).is_empty());
 }
 
-/// Protects F2 against a non-date value: `founded: long ago` and `year: 12x` read nothing.
+/// Protects: F2 against a non-date value: `founded: long ago` and `year: 12x` read nothing.
 #[test]
 fn f2_ignores_values_that_are_not_years() {
     assert!(of("---\nfounded: long ago\nyear: 12x\nborn: [1, 2]\n---\n", Form::Frontmatter).is_empty());
 }
 
-/// Protects F3's two admission rules and its heading match: a headed list of two counts, an
+/// Protects: F3's two admission rules and its heading match: a headed list of two counts, an
 /// unheaded ascending run of four counts, an unheaded run of three does not, `Historical` is not a
 /// timeline heading.
 #[test]
@@ -71,7 +72,7 @@ fn f3_admission_rules() {
     assert!(of("## History\n- 1204: only one\n", Form::YearList).is_empty());
 }
 
-/// Protects F3's item grammar: all the forms the design names parse, `- 3 cats` does not.
+/// Protects: F3's item grammar: all the forms the design names parse, `- 3 cats` does not.
 #[test]
 fn f3_item_forms() {
     let t = "## Timeline\n- 1204: Coronation\n- **1210** - War\n- 1215-1220 Siege\n- -340: Founded\n- 3 cats\n";
@@ -86,7 +87,7 @@ fn f3_item_forms() {
     assert_eq!(ev[3].start, -340);
 }
 
-/// Protects F4's guards: needs a Year/Date header, a separator row and three year rows.
+/// Protects: F4's guards: needs a Year/Date header, a separator row and three year rows.
 #[test]
 fn f4_table_rules() {
     let ok = "| Year | Event | Note |\n|---|---|---|\n| 1204 | Coronation | grand |\n| 1210 | War | |\n| 1220 | Peace | |\n";
@@ -100,11 +101,12 @@ fn f4_table_rules() {
     assert!(of(nohead, Form::Table).is_empty());
 }
 
+/// How many candidates of form `f` are found in `t`.
 fn count(t: &str, f: Form) -> usize {
     of(t, f).len()
 }
 
-/// CT-0, F3: a hand-labelled synthetic sample. `POS` are timelines a person would call one; `NEG`
+/// Protects: CT-0, F3: a hand-labelled synthetic sample. `POS` are timelines a person would call one; `NEG`
 /// are not. The assertion is on the literal tally so a looser heading rule or admission rule moves
 /// the number (the mutant is named in the build note).
 #[test]
@@ -143,7 +145,7 @@ fn ct0_year_list_precision_meets_the_gate() {
     assert!(precision >= 0.90, "F3 precision {precision} below the CT-0 gate");
 }
 
-/// CT-0, F4, same arrangement.
+/// Protects: CT-0, F4, same arrangement.
 #[test]
 fn ct0_table_precision_meets_the_gate() {
     const POS: &[&str] = &[
@@ -175,7 +177,7 @@ fn ct0_table_precision_meets_the_gate() {
     assert!(precision >= 0.90, "F4 precision {precision} below the CT-0 gate");
 }
 
-/// Protects the standing rules (design §4.4): undecided counts; decided does not; a changed block
+/// Protects: the standing rules (design §4.4): undecided counts; decided does not; a changed block
 /// resurfaces with the previous decision; an ignore resurfaces only when the hash changes.
 #[test]
 fn standing_and_badge() {
@@ -197,7 +199,7 @@ fn standing_and_badge() {
     assert_eq!(standing(&d, "other", "K.md", &c), Standing::Undecided, "another vault is another key");
 }
 
-/// Protects Link on a timeline the Chronos reader cannot see (2026-11-28: the owner's dated table, linked from the
+/// Protects: Link on a timeline the Chronos reader cannot see (2026-11-28: the owner's dated table, linked from the
 /// prompt, put nothing on the strip): only a table/list/span block decided **Link** adds its events, in this vault and
 /// note only; Keep, no decision, a Chronos block (read live elsewhere) and frontmatter add none; a changed block still does.
 #[test]
@@ -220,7 +222,7 @@ fn a_linked_table_shows_its_events_live_and_nothing_else_does() {
     assert_eq!(linked_extra_events(&[mk(&table, Decision::Link)], "v", "K.md", &changed).len(), 4, "a changed linked block stays live");
 }
 
-/// Protects the decision record's JSON shape (a `vault.json` row) with an absent optional omitted.
+/// Protects: the decision record's JSON shape (a `vault.json` row) with an absent optional omitted.
 #[test]
 fn decision_json_omits_absent_members() {
     let d = TimelineDecision {
@@ -232,7 +234,7 @@ fn decision_json_omits_absent_members() {
     assert_eq!(serde_json::from_str::<TimelineDecision>(&s).unwrap(), d);
 }
 
-/// Protects import: epoch offset applied to engine years, dedup on the second call, private
+/// Protects: import: epoch offset applied to engine years, dedup on the second call, private
 /// inherited, and the day kept; remove_ids is the undo.
 #[test]
 fn import_offsets_dedups_and_undoes() {
@@ -257,7 +259,7 @@ fn import_offsets_dedups_and_undoes() {
     assert_ne!(doc.to_json(), before, "next_id moved: the id counter is part of the saved state");
 }
 
-/// Protects the saved slot: round trip equal, and a malformed row costs exactly that row.
+/// Protects: the saved slot: round trip equal, and a malformed row costs exactly that row.
 #[test]
 fn events_doc_round_trip_and_tolerance() {
     let c = of("```chronos\n* [10] a\n* [20] b\n```\n", Form::Chronos).remove(0);
@@ -273,7 +275,7 @@ fn events_doc_round_trip_and_tolerance() {
     assert_eq!(EventsDoc::from_json("").unwrap().0, EventsDoc::default());
 }
 
-/// Protects re-sync (design §4.5): a new line is `added`, a vanished one `removed`, a line with the
+/// Protects: re-sync (design §4.5): a new line is `added`, a vanished one `removed`, a line with the
 /// same name and new dates `changed`; applying marks `source_removed` and never deletes.
 #[test]
 fn resync_added_removed_changed() {
@@ -296,7 +298,7 @@ fn resync_added_removed_changed() {
     assert_eq!(after, ResyncPlan::default());
 }
 
-/// Protects the founding comparison: equal agrees, different is a conflict carrying both, a
+/// Protects: the founding comparison: equal agrees, different is a conflict carrying both, a
 /// non-founding event or a `None` founded is not applicable (never year 0).
 #[test]
 fn founding_check_cases() {
@@ -307,7 +309,7 @@ fn founding_check_cases() {
     assert_eq!(founding_check(None, &ev("Founded", 0)), FoundingCheck::NotApplicable);
 }
 
-/// Protects line identity: it ignores the description and colour, and moves with kind, date or name.
+/// Protects: line identity: it ignores the description and colour, and moves with kind, date or name.
 #[test]
 fn line_key_identity() {
     let a = chronos::parse_line("* [100] Siege | one").unwrap();
@@ -318,7 +320,7 @@ fn line_key_identity() {
     assert_ne!(line_key(&a), line_key(&chronos::parse_line("* [100] Siege of").unwrap()));
 }
 
-/// CT-0's real-corpus pass. Run by the owner (or a later session) with the vault's folder in
+/// Protects: CT-0's real-corpus pass. Run by the owner (or a later session) with the vault's folder in
 /// `CARTALITH_CT0_VAULT`; it reads Markdown only, writes nothing, opens no socket, and prints
 /// per-form counts for the CT-0 report. `#[ignore]`d: it needs a vault.
 #[test]
@@ -339,7 +341,7 @@ fn ct0_corpus_pass_over_a_real_vault() {
     println!("notes {notes}: F1 {} F2 {} F3 {} F4 {} F5 {}", n[0], n[1], n[2], n[3], n[4]);
 }
 
-/// Protects the read budget: with a budget of 2 over 3 notes only 2 are decided and the third is in
+/// Protects: the read budget: with a budget of 2 over 3 notes only 2 are decided and the third is in
 /// neither list; an unreadable note is undecided, never "no timeline"; a note in a private folder
 /// carries the marker; a later call with the leftovers continues.
 #[test]
@@ -360,7 +362,7 @@ fn scan_is_budgeted_and_marks_private() {
     assert!(!unreadable.decided.contains(&"a.md".to_string()));
 }
 
-/// Protects the save: a store holding ONLY a decision is not empty (the `links.is_empty()` gate
+/// Protects: the save: a store holding ONLY a decision is not empty (the `links.is_empty()` gate
 /// defect, `MISTAKES.md`), the decision survives the document, and an older document -- one with
 /// no `timelines` member, as every prior writer produced -- opens and re-serialises byte-identically
 /// with no member added.
@@ -383,7 +385,7 @@ fn link_store_carries_decisions_and_old_documents_are_unchanged() {
     assert_eq!(back.timelines, only.timelines);
 }
 
-/// Protects F5 (CT-9), the Timelines plugin's HTML spans, against the syntax read from its public docs
+/// Protects: F5 (CT-9), the Timelines plugin's HTML spans, against the syntax read from its public docs
 /// (see `detect_html`): both quote styles, `span` and `div`, a range with `data-end-date`, a negative year,
 /// a `0` month/day meaning "not given", `data-title` winning over the text, the text used without it; and
 /// what is NOT read: a tag without the `ob-timelines` class, the other fork's `data-date`, a month the
@@ -416,7 +418,7 @@ fn f5_html_spans_follow_the_documented_syntax() {
     assert!(of("plain text", Form::HtmlSpans).is_empty());
 }
 
-/// Protects the prompt's "N duplicates": the preview count equals what `import` then reports as duplicates, for the
+/// Protects: the prompt's "N duplicates": the preview count equals what `import` then reports as duplicates, for the
 /// same entity and offset, is 0 for another entity or offset, and adds nothing. MUTATION: dropping the offset
 /// from the key (or the entity id) turns a line red.
 #[test]

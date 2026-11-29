@@ -423,7 +423,7 @@ mod tests {
         buf
     }
 
-    /// `build_test_zip` is modelled on a genuine `Cartalith Gen1` export,
+    /// Protects: `build_test_zip` is modelled on a genuine `Cartalith Gen1` export,
     /// which has no `origin` member and never will — so this is the reading
     /// of an archive from the HTML app itself, not of one this port wrote.
     /// It must be `None`, not `Some("gen")`: the file did not say.

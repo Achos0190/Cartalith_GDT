@@ -252,7 +252,7 @@ fn landmark_generate_at_the_shipping_default() {
     run_at(2048, 1311, 800.0, 2);
 }
 
-/// `landmark_geology_inputs()` (cartalith-godot/src/lib.rs) redoes the whole
+/// Protects: `landmark_geology_inputs()` (cartalith-godot/src/lib.rs) redoes the whole
 /// lithology + biome + resource-potential + slope + corridor chain on every
 /// `landmark_run()`. Time that half on its own at the shipping default.
 #[test]
@@ -314,7 +314,7 @@ fn geology_inputs_cost() {
     }
 }
 
-/// The fixture above is analytically smooth; a really generated heightfield is
+/// Protects: the fixture above is analytically smooth; a really generated heightfield is
 /// not, and candidate counts are what a rough field changes. Same size, same
 /// cell, fractal noise added — how much does `generate()` cost then?
 #[test]
@@ -396,7 +396,7 @@ fn landmark_generate_on_a_rough_field() {
     }
 }
 
-/// Where the 4 seconds actually go: `Derived::build`'s four analysis fields,
+/// Protects: where the 4 seconds actually go: `Derived::build`'s four analysis fields,
 /// timed directly. `r_fine`/`r_broad` are what `to_cells()` produces at the
 /// shell's own default (2048 columns @ 800 km -> 0.39 km cells): 3 km -> 8
 /// cells, 25 km -> 64 cells clamped to SCALE_MAX_CELLS = 40.

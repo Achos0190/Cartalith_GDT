@@ -1141,7 +1141,7 @@ pub fn crater_lake(index: &VolcanoIndex, x: f64, y: f64, km_per_cell: f64, px_km
 mod tests {
     use super::*;
 
-    /// Protects owner Ruling CX item 5: a lake pixel at the centre of an
+    /// Protects: owner Ruling CX item 5: a lake pixel at the centre of an
     /// active or a dormant crater turns turquoise-to-emerald (green and blue
     /// both above red by a margin, literals), an extinct crater's lake and a
     /// lake outside every summit zone keep `base` exactly, strength 0 is
@@ -1182,7 +1182,7 @@ mod tests {
         assert!((a.0 - b.0).abs() < 8.0 && (a.1 - b.1).abs() < 8.0 && (a.2 - b.2).abs() < 8.0, "tone moved with zoom: {a:?} vs {b:?}");
     }
 
-    /// Protects §6.3's four fitted points, read back from the function
+    /// Protects: §6.3's four fitted points, read back from the function
     /// against the research's literals (50 yr, 150 yr, 5 000 yr, 50 000 yr).
     #[test]
     fn half_cover_passes_through_the_four_points() {
@@ -1195,7 +1195,7 @@ mod tests {
         assert!((half_cover_log_years(200.0) - 5.699).abs() < 1e-9);
     }
 
-    /// Protects the logistic's shape: half cover at τ50, none a decade
+    /// Protects: the logistic's shape: half cover at τ50, none a decade
     /// before, full a decade after; a 1 000-year cone covered in the wet and
     /// bare in the dry (the research's "three to four orders of magnitude").
     #[test]
@@ -1208,7 +1208,7 @@ mod tests {
         assert!(cover(3.0, 450.0) < 0.01);
     }
 
-    /// Protects the lookup's reach against the drawn margin: the widest lobe
+    /// Protects: the lookup's reach against the drawn margin: the widest lobe
     /// times the widest ragged margin must stay inside the half widths the
     /// terrain crate's lattice answers for, or a flow is cut by a straight
     /// line along a bucket edge. Not a constant against itself: two
@@ -1218,7 +1218,7 @@ mod tests {
         assert!(cartalith_terrain::lava_flows::REACH_HW >= (1.0 + LOBE_AMP) * (1.0 + MARGIN_AMP), "reach {} under {}", cartalith_terrain::lava_flows::REACH_HW, (1.0 + LOBE_AMP) * (1.0 + MARGIN_AMP));
     }
 
-    /// Protects the daylight cap: a white-hot emission is scaled to the cap's
+    /// Protects: the daylight cap: a white-hot emission is scaled to the cap's
     /// luminance with its hue kept; a dim one is only scaled by `DAY_GLOW`.
     #[test]
     fn the_glow_is_capped_in_daylight() {
@@ -1232,7 +1232,7 @@ mod tests {
         assert!(capped_glow((0.0, 0.0, 0.0)).is_none());
     }
 
-    /// Protects the zoom law: the fbm's mean stays 0.5 whatever the
+    /// Protects: the zoom law: the fbm's mean stays 0.5 whatever the
     /// footprint, and at a footprint wider than every octave it is exactly the
     /// mean (no structure invented below the pixel).
     #[test]

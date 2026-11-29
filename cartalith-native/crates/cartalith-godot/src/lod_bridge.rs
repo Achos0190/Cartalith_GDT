@@ -1277,7 +1277,7 @@ mod tests {
     use super::*;
     use cartalith_engine::bake::pyramid_tile;
 
-    /// Protects Ruling ET's tile-cache rule: `lake_balance` is `#[serde(skip)]`, so the
+    /// Protects: Ruling ET's tile-cache rule: `lake_balance` is `#[serde(skip)]`, so the
     /// fingerprint must still move when it is on (or a toggled world would keep serving tiles
     /// drawn with the other water), and must not move when it is off (every pre-existing key).
     #[test]
@@ -1315,7 +1315,7 @@ mod tests {
 
     // -- 3D-3: the geometry grid ----------------------------------------------
 
-    /// Protects `geometry_grid`'s three rules with hand-computed literals on a
+    /// Protects: `geometry_grid`'s three rules with hand-computed literals on a
     /// 9 × 9 tile of `x² + 10·y` (a curved field, so a box mean differs from a
     /// point sample and a wrong box width shows): an interior vertex is its 5 × 5
     /// box's mean (58, where the point is 56), an edge vertex averages along its
@@ -1335,7 +1335,7 @@ mod tests {
         assert!(geometry_grid(&height[1..], w, h, 3).is_none(), "a short buffer is refused, not read past");
     }
 
-    /// Protects the crack rule: two tiles that share their edge column (as
+    /// Protects: the crack rule: two tiles that share their edge column (as
     /// `tile_bounds` neighbours do) but differ everywhere else give the SAME
     /// heights on that edge, so their meshes meet. A clamped 2D box would
     /// average different interiors on each side and fail this.
@@ -1746,7 +1746,7 @@ mod tests {
         assert_eq!(again.rgba, r.rgba);
     }
 
-    /// Protects owner finding F20: the 3D relief tile's detail fades out with depth. Literal pins on the curve (1 to
+    /// Protects: owner finding F20: the 3D relief tile's detail fades out with depth. Literal pins on the curve (1 to
     /// level 4, 0 from level 7, never rising), and over a world whose map width is known (so the kilometre law is
     /// on) a level-7 tile built with the 3D scale is strictly smoother -- less summed neighbour step -- than the
     /// same tile at scale 1, while a level-2 tile is identical (the scale is 1 there). Mutating either end level or

@@ -1746,7 +1746,7 @@ mod tests {
         assert_eq!(seq, vec![("Auto".to_string(), true), ("Mine".to_string(), false)]);
     }
 
-    /// Protects F3/F4: an edit over a generated label replaces it (never adds one), a hide removes it from the render
+    /// Protects: F3/F4: an edit over a generated label replaces it (never adds one), a hide removes it from the render
     /// order and the pick but keeps it listed, a move is what the pick then finds, and a regenerate keeps the edit.
     #[test]
     fn an_override_replaces_a_generated_label_and_survives_a_regenerate() {
@@ -1774,7 +1774,7 @@ mod tests {
         assert!(b.auto_edit("nope|x|0.00|0.00").is_none(), "a stale key invents nothing");
     }
 
-    /// Protects Ruling IF: every settlement's pin name gets a key, the culled ones included; a culled one is listed once,
+    /// Protects: Ruling IF: every settlement's pin name gets a key, the culled ones included; a culled one is listed once,
     /// can be edited and hidden through the override store like a kept one, and never joins the label pass's render order
     /// (so nothing it draws or the icons reserve moves); a kept one is listed once, not twice.
     #[test]
@@ -1808,7 +1808,7 @@ mod tests {
         assert_eq!(b.pin_names().nth(1).unwrap().2.name, "Renamed", "the edit survives a regenerate");
     }
 
-    /// Protects Ruling IF's leftover (`OUTSTANDING_WORK.md`, "Ruling IF leftovers"): a settlement renamed or added outside
+    /// Protects: Ruling IF's leftover (`OUTSTANDING_WORK.md`, "Ruling IF leftovers"): a settlement renamed or added outside
     /// the labelling pass has a name row at once, under the key the next run gives it, and a rename keeps the Label tool's
     /// move and hide while the edited text follows the new name; a name the user retyped with the Label tool is kept. A
     /// run that re-keys a row (here: a rename the bridge was not told about) re-files the edit by `tid`.

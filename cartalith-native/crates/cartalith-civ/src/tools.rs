@@ -1716,7 +1716,7 @@ mod tests {
         merge_territory_paint(&mut terr, &[0; 3]);
     }
 
-    /// The brush geometry itself is milestone C's `PaintStamp::ungated`;
+    /// Protects: the brush geometry itself is milestone C's `PaintStamp::ungated`;
     /// this pins that the two really do compose, and that the *ungated*
     /// constructor is the right one -- `_civPaintTerritoryAt` has no
     /// land/water gate, so a faction can own water cells.
@@ -1765,7 +1765,7 @@ mod tests {
         assert_eq!(civ_place_pick_weight(SettlementKind::Capital), 8.0);
     }
 
-    /// v1.88's whole point: prominence weighting, not nearest-pixel.
+    /// Protects: v1.88's whole point: prominence weighting, not nearest-pixel.
     #[test]
     fn a_bigger_settlement_outcompetes_a_closer_small_one() {
         // Protects: v1.88 prominence weighting: a capital 6 cells away beats a hamlet 2
@@ -1863,7 +1863,7 @@ mod tests {
         assert!(s.placement.capital);
     }
 
-    /// Ruling AR (2026-09-24): the coastal test wraps east-west only on a
+    /// Protects: ruling AR (2026-09-24): the coastal test wraps east-west only on a
     /// world map. Ocean on the west edge only; a drop three cells from the
     /// east edge is fifteen cells from that ocean across the map, but three
     /// across the seam -- inside `coast_r = max(6, gw/60) = 6` only if the
@@ -1889,7 +1889,7 @@ mod tests {
         assert!(drop(true), "a world map wraps: the same ocean is 3 cells away across the seam");
     }
 
-    /// The select-near-existing branch runs *before* the water refusal --
+    /// Protects: the select-near-existing branch runs *before* the water refusal --
     /// the reference's own order. A settlement whose terrain later changed
     /// under it is still selectable.
     #[test]
@@ -1982,7 +1982,7 @@ mod tests {
         RouteContext { field, water_bodies: wb, biome: None, river_order: None, places, ways, gw: 24, gh: 16, sea: 0.42, corridors: None, world: false, map_width_km: 240.0, flow: None, flow_thresh: 0.0 }
     }
 
-    /// `DECISIONS.md` §7i, the discrimination test: the relief scales with
+    /// Protects: `DECISIONS.md` §7i, the discrimination test: the relief scales with
     /// the corridor field, applies to the slope term only, never takes a
     /// cell below the flat-ground baseline, and reaches both land-capable
     /// cost grids while leaving the water grid alone.
@@ -2058,7 +2058,7 @@ mod tests {
         assert_eq!(civ_water_cost_grid(&wp).cost, civ_water_cost_grid(&wa).cost);
     }
 
-    /// `DECISIONS.md` §7i's "named as the obvious next step" pair, now
+    /// Protects: `DECISIONS.md` §7i's "named as the obvious next step" pair, now
     /// taken: swamp/floodplain and river ford-vs-bridge, reaching
     /// [`civ_land_cost_grid`]/[`civ_mixed_cost_grid`] through
     /// `ctx.flow`/`ctx.flow_thresh` exactly the way `ctx.corridors` reaches
@@ -2144,7 +2144,7 @@ mod tests {
         }
     }
 
-    /// The v1.47 flag that `_jpRerouteForMode` exists to check: an
+    /// Protects: the v1.47 flag that `_jpRerouteForMode` exists to check: an
     /// unreachable target still returns a drawable line, and `reachable`
     /// is the only way to tell.
     #[test]
@@ -2167,7 +2167,7 @@ mod tests {
         assert!(!civ_dijkstra_path(&ctx, 2.0, 2.0, 20.0, 13.0, RouteMode::Water).reachable, "land is impassable in water mode");
     }
 
-    /// Mixed mode's defining property: it may cross open water when that
+    /// Protects: mixed mode's defining property: it may cross open water when that
     /// is cheaper, so both of the pure modes' refusals become reachable.
     #[test]
     fn mixed_mode_connects_across_the_coastline() {
@@ -2215,7 +2215,7 @@ mod tests {
         assert_eq!(c.unreachable_legs, 0);
     }
 
-    /// The existing-way discount is what makes a second way follow the
+    /// Protects: the existing-way discount is what makes a second way follow the
     /// first instead of plotting its own line. Testing it by cost rather
     /// than by eye: the same journey costs fewer kilometres of detour once
     /// a way exists along it.
@@ -2245,7 +2245,7 @@ mod tests {
         assert!(pulled.pts.iter().filter(|&&(x, y)| (x - 12.0).abs() <= 1.0 && y > 4.0).count() >= 2);
         assert_eq!(straight.pts.iter().filter(|&&(x, y)| (x - 12.0).abs() <= 1.0 && y > 4.0).count(), 0);
     }
-    /// Protects Ruling EU item 2's ownership rule: `civ_way_owner_on_grid` names,
+    /// Protects: Ruling EU item 2's ownership rule: `civ_way_owner_on_grid` names,
     /// for every routing cell, the way whose discount `civ_way_discounts_on_grid`
     /// applies there, on a fixture where a track and a highway overlap (the
     /// highway wins the shared cells, the track keeps its own).
@@ -2291,7 +2291,7 @@ mod tests {
     }
 
 
-    /// A hidden way is skipped by the discount mask -- `_civMarkWaysOnGrid`
+    /// Protects: A hidden way is skipped by the discount mask -- `_civMarkWaysOnGrid`
     /// checks `w.hidden`, and a test that only ever used visible ways
     /// would not notice if the check were dropped.
     #[test]
@@ -2309,7 +2309,7 @@ mod tests {
         assert_eq!(b.pts, c.pts, "hiding a way must reproduce the no-ways result exactly");
     }
 
-    /// The v1.53 ferry exception: in land mode, and only in land mode, a
+    /// Protects: the v1.53 ferry exception: in land mode, and only in land mode, a
     /// cell on an existing sea lane becomes traversable. Its matching
     /// repair-pass exception is what stops the smoother "fixing" that leg
     /// back onto dry land.
@@ -2331,7 +2331,7 @@ mod tests {
         );
     }
 
-    /// Gravity is *"soft + capped by design ... it bends toward a
+    /// Protects: gravity is *"soft + capped by design ... it bends toward a
     /// settlement already near the geodesic but never takes a large
     /// detour for a far one"* -- so a flat map with one obvious straight
     /// line does not move at all, and a test built on one would prove

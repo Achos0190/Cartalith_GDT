@@ -30,6 +30,7 @@ const SCALES: [u32; 4] = [40, 160, 640, 2560];
 /// The five fixtures.
 const NAMES: [&str; 5] = ["pine", "castle", "mountain", "scan", "scan2"];
 
+/// The bytes of `tests/fixtures/lineart/<name>`; a missing file panics with its path, never an empty fixture.
 fn fixture(name: &str) -> Vec<u8> {
     let p = format!("{}/tests/fixtures/lineart/{name}", env!("CARGO_MANIFEST_DIR"));
     std::fs::read(&p).unwrap_or_else(|e| panic!("{p}: {e}"))
@@ -49,6 +50,7 @@ struct Truth {
     raw_sum: f64,
 }
 
+/// The hand-checked counts for sample `name` at output height `h` from `truth_<name>.json`; a missing key panics.
 fn truth(name: &str, h: u32) -> Truth {
     let v: serde_json::Value = serde_json::from_slice(&fixture(&format!("truth_{name}.json"))).unwrap();
     let t = &v[h.to_string()];
@@ -180,34 +182,34 @@ fn check_bars(name: &str, iou_floor: f64) {
     }
 }
 
-/// Bars (a)-(f) on the castle (outlines, windows as holes, a solid door,
+/// Protects: bars (a)-(f) on the castle (outlines, windows as holes, a solid door,
 /// a dashed line).
 #[test]
 fn castle_meets_the_bars() {
     check_bars("castle", 0.95);
 }
 
-/// Bars (a)-(f) on the JPEG pine (19 strokes 6 px wide at 1024).
+/// Protects: bars (a)-(f) on the JPEG pine (19 strokes 6 px wide at 1024).
 #[test]
 fn pine_meets_the_bars() {
     check_bars("pine", 0.95);
 }
 
-/// Bars (a)-(f) on the hatched mountain (4 px hatching 20 px apart: the
+/// Protects: bars (a)-(f) on the hatched mountain (4 px hatching 20 px apart: the
 /// 2-texel rule's case).
 #[test]
 fn mountain_meets_the_bars() {
     check_bars("mountain", 0.95);
 }
 
-/// Bars (a)-(f) on the research's bad scan (yellowed, 28 % fall-off, grain,
+/// Protects: bars (a)-(f) on the research's bad scan (yellowed, 28 % fall-off, grain,
 /// dust, ink starvation, blur, JPEG q35).
 #[test]
 fn scan_meets_the_bars() {
     check_bars("scan", 0.95);
 }
 
-/// Bars (b)-(f) on the generated pencil scan with a fold crease, which the
+/// Protects: bars (b)-(f) on the generated pencil scan with a fold crease, which the
 /// research never saw. Before `ink_by_two_scales` the crease came out as a
 /// solid line and merged four hatch strokes (10 components against 14).
 ///
@@ -223,7 +225,7 @@ fn pencil_scan_with_a_fold_meets_the_bars() {
     check_bars("scan2", 0.945);
 }
 
-/// Protects [`GapClosing::Auto`]'s calibration: the two scans are detected
+/// Protects: [`GapClosing::Auto`]'s calibration: the two scans are detected
 /// and closed, the three digital samples are not (closing would bridge the
 /// mountain's hatching: research Finding 3).
 #[test]
@@ -235,7 +237,7 @@ fn scan_detection_separates_the_fixtures() {
     }
 }
 
-/// Protects the 2-texel rule (research Finding 4): every fixture's thinnest
+/// Protects: the 2-texel rule (research Finding 4): every fixture's thinnest
 /// stroke asks for the 512² top level the research measured as sufficient.
 #[test]
 fn the_sdf_top_level_follows_the_two_texel_rule() {
@@ -245,7 +247,7 @@ fn the_sdf_top_level_follows_the_two_texel_rule() {
     }
 }
 
-/// Bar (h): deterministic. Two runs give byte-identical SDF levels and
+/// Protects: bar (h): deterministic. Two runs give byte-identical SDF levels and
 /// bakes, and both match a golden hash per fixture, so any change to the
 /// pipeline's arithmetic shows here as a deliberate re-baseline.
 #[test]

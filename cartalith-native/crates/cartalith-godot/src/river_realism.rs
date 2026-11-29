@@ -642,7 +642,7 @@ impl<'a> NetworkInputs<'a> {
 mod tests {
     use super::*;
 
-    /// Protects `count_runs` at literals: adjacent marks are one reach, a calm
+    /// Protects: `count_runs` at literals: adjacent marks are one reach, a calm
     /// point between marks splits them, NaN and zero are not marks, empty is 0.
     #[test]
     fn count_runs_counts_separate_reaches() {
@@ -652,7 +652,7 @@ mod tests {
         assert_eq!(count_runs(&[1.0, 1.0, 1.0]), 1);
     }
 
-    /// Protects the card's numbers (Ruling ES follow-up: "rapids N, falls M") on a
+    /// Protects: the card's numbers (Ruling ES follow-up: "rapids N, falls M") on a
     /// hand-built branch: a 9-cell staircase of 100 m steps over 1 km cells
     /// (gradient 0.1, over the 0.065 cascade bound and the waterfall bounds) with
     /// two flat steps splits it into two rapids reaches and two falls; making one
@@ -686,7 +686,7 @@ mod tests {
         assert_eq!(ni.branch_reaches(&[99], &|_| false), None);
     }
 
-    /// Protects RR-1's law at literal values: half the discharge is 1/sqrt(2)
+    /// Protects: RR-1's law at literal values: half the discharge is 1/sqrt(2)
     /// of the width, the largest river is exactly `w_max`, and an absent
     /// reading is no width (never a plausible floor).
     #[test]
@@ -700,7 +700,7 @@ mod tests {
         assert_eq!(hydraulic_full_width(500.0, 100.0, 1.0), Some(1.0));
     }
 
-    /// Protects the RR-1 default and exponent at their ruled/cited literals
+    /// Protects: the RR-1 default and exponent at their ruled/cited literals
     /// (Ruling ES item 1's 1.0 pending the owner's pick; Leopold & Maddock's 0.5).
     #[test]
     fn the_width_constants_are_pinned_by_literals() {
@@ -724,7 +724,7 @@ mod tests {
         assert_eq!(network_q_max(&[vec![f32::NAN]]), None);
     }
 
-    /// Protects RR-2's tone at its literals: the largest river at palette 6,
+    /// Protects: RR-2's tone at its literals: the largest river at palette 6,
     /// the least at 3.5, and between them `(1-u)^1.5`.
     #[test]
     fn the_tone_runs_from_the_trunk_to_the_head() {
@@ -735,7 +735,7 @@ mod tests {
         assert_eq!(TONE_GAMMA, 1.5);
     }
 
-    /// Protects owner finding F23: no river is see-through at any rank, any
+    /// Protects: owner finding F23: no river is see-through at any rank, any
     /// strength of the old translucency key, or any zoom -- literals, so
     /// restoring the 65 % law (0.65) or the head fade (0.0 at x4) goes red.
     #[test]
@@ -751,7 +751,7 @@ mod tests {
         }
     }
 
-    /// Protects the turbidity law: a steep humid river is clear, a flat desert
+    /// Protects: the turbidity law: a steep humid river is clear, a flat desert
     /// one fully turbid, and an absent reading is `None` (untinted).
     #[test]
     fn turbidity_reads_slope_and_aridity() {
@@ -769,7 +769,7 @@ mod tests {
         assert_eq!((RAIN_DRY, RAIN_HUMID), (0.15, 0.45));
     }
 
-    /// Protects the zoom gates at their ruled zooms: nothing at x1 for heads,
+    /// Protects: the zoom gates at their ruled zooms: nothing at x1 for heads,
     /// nothing at x4 or x8 for white water, complete at x4 and x16.
     #[test]
     fn the_gates_open_at_the_ruled_zooms() {
@@ -786,7 +786,7 @@ mod tests {
         assert_eq!(head_ramp(9.0), 1.0);
     }
 
-    /// Protects the reach classifier: a lone steep step is not white water,
+    /// Protects: the reach classifier: a lone steep step is not white water,
     /// two are, a cascade step reads 1, and no mark lands on water or a NaN.
     #[test]
     fn white_water_needs_a_steep_reach_on_land() {
@@ -835,7 +835,7 @@ mod tests {
         assert_eq!(DETAIL_NONE, [0.0, 0.0, 1.0]);
     }
 
-    /// Protects the hanging-valley signature at its 3x literal.
+    /// Protects: the hanging-valley signature at its 3x literal.
     #[test]
     fn a_hanging_valley_is_a_last_step_three_times_the_median() {
         assert!(hanging_last_step(&[10.0, 10.0, 10.0, 30.0]));

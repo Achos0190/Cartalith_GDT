@@ -1238,7 +1238,7 @@ mod tests {
         p[20 * 1024 + x]
     }
 
-    /// Protects Ruling HR's growth and snap, and its strength-0 off state.
+    /// Protects: Ruling HR's growth and snap, and its strength-0 off state.
     /// One faction owns a flat 1024 x 40 world; seats at x 100 and 900 split
     /// it at x 500 by nearest seat. A major river at x 530: at strength 1 the
     /// crossing (30 cells) moves the grown seam to about x 515, inside the
@@ -1330,7 +1330,7 @@ mod tests {
         }
     }
 
-    /// Protects `carry_provinces`: an unchanged grid keeps the grown raster
+    /// Protects: `carry_provinces`: an unchanged grid keeps the grown raster
     /// cell for cell; cells painted to another faction take that faction's
     /// province; ids are the Voronoi path's; an old province two seats now
     /// claim is re-cut. A mutant that re-cuts by seat (ignores `old`) loses
@@ -1373,7 +1373,7 @@ mod tests {
         assert_eq!(at(&p, 300), new, "the new seat holds its own cell");
     }
 
-    /// Protects `carry_provinces` on a grid nobody edited when a seat stands
+    /// Protects: `carry_provinces` on a grid nobody edited when a seat stands
     /// on another faction's land: the carry is the identity. Faction 1's seats
     /// at x 100 and 900 meet on the river at x 525 (the grown seam; Voronoi
     /// would put it at 500); faction 2 owns x >= 980 and also has a city at
@@ -1400,7 +1400,7 @@ mod tests {
         assert_eq!(moved, 0, "an unchanged grid keeps the grown provinces");
     }
 
-    /// Protects `province_polylines`: only seams between provinces of one
+    /// Protects: `province_polylines`: only seams between provinces of one
     /// faction, never a faction border. Faction 1 (x < 5) holds provinces 1
     /// and 2 split at y 3; faction 2 (x >= 5) is province 3.
     #[test]
@@ -1429,7 +1429,7 @@ mod tests {
         (0..gw * gh).map(|i| (r - (((i % gw) as f64 - cx).powi(2) + ((i / gw) as f64 - cy).powi(2)).sqrt()) as f32).collect()
     }
 
-    /// Protects the trace's placement: every vertex of a closed ring around a water disc lies on the bilinear zero
+    /// Protects: the trace's placement: every vertex of a closed ring around a water disc lies on the bilinear zero
     /// contour (its value within 1e-3 of zero, against a gradient of 1 per cell), the ring closes, and there is
     /// exactly one. Midpoint vertices count, so a skipped Newton step (a chord across the hyperbola) fails it.
     #[test]
@@ -1454,7 +1454,7 @@ mod tests {
         }
     }
 
-    /// Protects the saddle rule: a 2x2 checkerboard (water on one diagonal) with a wet centre joins the water
+    /// Protects: the saddle rule: a 2x2 checkerboard (water on one diagonal) with a wet centre joins the water
     /// (one S-less line through the middle region), a dry centre keeps the two wet corners apart. The centre's sign
     /// is the mean of the corners, so the two cases differ only by the corner magnitudes.
     #[test]
@@ -1471,7 +1471,7 @@ mod tests {
         assert!(b.iter().any(|l| near(l, (0.5, 0.5))) && b.iter().any(|l| near(l, (1.5, 1.5))), "dry centre: {b:?}");
     }
 
-    /// Protects the no-doubling rule from both sides: a border running along a straight shore removes the coast
+    /// Protects: the no-doubling rule from both sides: a border running along a straight shore removes the coast
     /// along it (and only there), while a border that merely ends at the shore leaves the coast whole.
     #[test]
     fn coast_drops_only_runs_that_follow_a_border() {

@@ -242,6 +242,7 @@ pub struct ColourMark {
     pub strength: Option<Vec<f64>>,
 }
 
+/// The serde default for `land_only`: a mark saved without the field loads land-only, the behaviour before the flag existed, so an old save paints as it did.
 fn default_true() -> bool {
     true
 }
@@ -341,6 +342,7 @@ struct PaintLayersIn {
 
 impl TryFrom<PaintLayersIn> for PaintLayers {
     type Error = String;
+    /// Reads either document version into the layered form: version 1 (a flat mark list, wrapped as one layer) or version 2 (named layers). A missing `marks` or `layers` member, or any other version, is an error naming it; an unknown version is refused, never guessed at.
     fn try_from(w: PaintLayersIn) -> Result<PaintLayers, String> {
         match w.version {
             DOC_VERSION => {
@@ -373,6 +375,7 @@ enum PaintLayersOut {
 }
 
 impl From<PaintLayers> for PaintLayersOut {
+    /// Writes the layers back as version 1 when they are still v1-shaped (one unnamed layer), so a world that never used layers keeps a file older builds can open, and as version 2 otherwise.
     fn from(l: PaintLayers) -> PaintLayersOut {
         if l.is_v1_shaped() {
             let visible = l.visible;
@@ -603,6 +606,7 @@ pub enum ColourPaintError {
 }
 
 impl std::fmt::Display for ColourPaintError {
+    /// The reason in words, quoting the limit or the mark that failed.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             ColourPaintError::TooManyMarks(n) => write!(f, "{n} marks (at most {MAX_MARKS})"),
@@ -1507,22 +1511,27 @@ fn build_index(marks: &[Prepared], margin_km: f64, flatten: bool) -> BucketIndex
     BucketIndex { x0: bb[0], y0: bb[1], bw, bh, nx, ny, margin_km, buckets, entries, segs }
 }
 
+/// Tests of the blend formulas (against literal values), the spatial index (against a brute force), layer compositing and the save forms.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// A land-only, fully opaque and hard stroke through `pts` with radius `r` km, no emissive material and no per-point strength.
     fn line(pts: &[[f64; 2]], r: f64, rgb: [u8; 3], blend: ColourBlend) -> ColourMark {
         ColourMark { shape: MarkShape::Line { points_km: pts.to_vec(), radius_km: r }, rgb, opacity: 1.0, hardness: 1.0, blend, land_only: true, emissive: None, strength: None }
     }
 
+    /// A one-layer paint set from `marks` with a 1.0 km index margin; the test panics if the marks are refused.
     fn layer(marks: Vec<ColourMark>) -> ColourPaint {
         ColourPaint::new(ColourPaintDoc { version: DOC_VERSION, visible: true, marks }, 1.0).unwrap()
     }
 
+    /// A land query at (x, y) km with pixel size `px` km.
     fn q(x: f64, y: f64, px: f64) -> PaintQuery {
         PaintQuery { x_km: x, y_km: y, px_km: px, water: false }
     }
 
+    // Mid grey, the backdrop of the blend-formula tests: 128 is the exact middle of 0..255 so Multiply and Colour give literal values that can be written by hand.
     const GREY: [f64; 3] = [128.0, 128.0, 128.0];
 
     /// Protects: the W3C formulas against literal values (not against
@@ -1637,6 +1646,7 @@ mod tests {
         assert_eq!(differing, 0);
     }
 
+    /// A stroke with a lava material: dark basalt base (34, 33, 38), the Fire ramp, crack density 0.5 and the given heat, along-stroke heat and glow radius (km).
     fn lava(pts: &[[f64; 2]], r: f64, heat: f64, along: f64, glow: f64) -> ColourMark {
         let mut m = line(pts, r, [34, 33, 38], ColourBlend::Replace);
         m.emissive = Some(EmissiveMaterial { ramp: GlowRamp::Fire, heat, crack_density: 0.5, glow_radius_km: glow, heat_along: along });
@@ -1677,7 +1687,7 @@ mod tests {
         assert_eq!(differing, 0);
     }
 
-    /// Protects the glow's order rules: a flat mark painted over lava hides
+    /// Protects: the glow's order rules: a flat mark painted over lava hides
     /// the glow it covers; overlapping lava marks merge (the hotter one sets
     /// the temperature, so a cool stroke over a hot pool does not cool it);
     /// and the halo reaches past the edge but not past its radius.
@@ -1725,7 +1735,7 @@ mod tests {
         assert!(both.apply_lit(GREY, q(9.5, 3.0, 0.01)).1[0] > 0.0 || both.apply_lit(GREY, q(9.0, -3.0, 0.01)).1[0] > 0.0, "premise: the wide halo reaches the cold crust's side");
     }
 
-    /// Protects the ragged edge: a lava dab's half-coverage radius varies
+    /// Protects: the ragged edge: a lava dab's half-coverage radius varies
     /// with direction by at least 15 % of its radius (lobes, not a pen's
     /// circle), while a flat dab's is constant -- and the lava's edge stays
     /// within `edge_reach` of the stroke's.
@@ -1822,11 +1832,12 @@ mod tests {
         assert_eq!(ColourBlend::from_key("Replace"), None);
     }
 
+    /// Builds a visible layer stack from `(name, visible, locked, marks)` rows, in the given order.
     fn layers_of(ls: Vec<(&str, bool, bool, Vec<ColourMark>)>) -> PaintLayers {
         PaintLayers { visible: true, layers: ls.into_iter().map(|(n, v, k, m)| PaintLayer { name: n.to_string(), visible: v, locked: k, marks: m }).collect() }
     }
 
-    /// Protects Ruling CS's compositing order: layers composite bottom
+    /// Protects: Ruling CS's compositing order: layers composite bottom
     /// first, so the top layer's Replace wins where both reach, and moving it
     /// to the bottom flips the winner; a hidden layer is left out of the
     /// render list entirely (its marks reach no pixel and `drawn_len` drops),
@@ -1852,7 +1863,7 @@ mod tests {
         assert_eq!(cp.apply(GREY, q(5.0, 0.0, 0.01)), GREY);
     }
 
-    /// Protects backward compatibility: a version-1 document reads as one
+    /// Protects: backward compatibility: a version-1 document reads as one
     /// visible, unlocked "Paint 1" layer and writes back the **same bytes**
     /// (compact and pretty); a renamed, locked, hidden or second layer writes
     /// version 2, which reads back equal; a one-layer layered document built
@@ -1896,7 +1907,7 @@ mod tests {
         }
     }
 
-    /// Protects the layer caps: the mark cap is a total over every layer
+    /// Protects: the layer caps: the mark cap is a total over every layer
     /// (hidden included; exactly 5 000 accepted, 5 002 refused), the layer
     /// count and names are capped, and a bad mark in a hidden layer is still
     /// refused (one rule set).
@@ -1926,7 +1937,7 @@ mod tests {
         assert!(e.rename(0, &"y".repeat(64)).is_ok());
     }
 
-    /// Protects the edit verbs: the first stroke creates "Paint 1"; new
+    /// Protects: the edit verbs: the first stroke creates "Paint 1"; new
     /// layers take the next free "Paint N" on top; a lock refuses add, clear
     /// and delete but not rename, hide or move; out-of-range indices are
     /// refused, never clamped onto another layer.
@@ -1962,12 +1973,13 @@ mod tests {
         assert_eq!(l.layers.len(), 2);
         assert!(serde_json::to_string(&l).unwrap().contains(r#""locked":true"#));
     }
+    /// `m` with per-point strengths `st` (Ruling EQ item 1).
     fn with_strength(mut m: ColourMark, st: &[f64]) -> ColourMark {
         m.strength = Some(st.to_vec());
         m
     }
 
-    /// Protects Ruling EQ item 1: per-point strength scales the opacity that
+    /// Protects: Ruling EQ item 1: per-point strength scales the opacity that
     /// goes on, interpolated along the stroke, against literal channel values
     /// (Replace red over grey 128 at alpha `a` has green `128 - 128 a`): zero
     /// at the first point leaves the ground alone, 0.25 a quarter of the way,
@@ -1995,7 +2007,7 @@ mod tests {
         assert!((out_of_range.apply(GREY, q(10.0, 0.0, 0.01))[1]).abs() < 1e-9);
     }
 
-    /// Protects the absence rule: a mark with no strength paints exactly as
+    /// Protects: the absence rule: a mark with no strength paints exactly as
     /// it did before Ruling EQ (full opacity, the same bits), and a stroke
     /// whose strength is all 1.0 paints the same pixel -- but the absent field
     /// is not stored as 1.0s.
@@ -2010,7 +2022,7 @@ mod tests {
         assert!(!serde_json::to_string(plain.doc()).unwrap().contains("strength"), "an unpressured mark writes no strength key");
     }
 
-    /// Protects the saved form: `strength` round-trips; a pre-EQ document
+    /// Protects: the saved form: `strength` round-trips; a pre-EQ document
     /// (no `strength` key, from the v1 fixture shape) parses to `None` and
     /// re-serialises byte for byte; a wrong-length, non-finite or area
     /// strength is refused whole.

@@ -156,6 +156,7 @@ fn per_question_r10(r: &dyn crate::eval::Retriever, qs: &[Question]) -> BTreeMap
         .collect()
 }
 
+/// Mean of `per_q` over `ids`; an empty selection is 0.0 and the caller reports it as an empty subset, never as a measured zero.
 fn mean_over(ids: &BTreeSet<String>, per_q: &BTreeMap<String, f64>) -> f64 {
     let v: Vec<f64> = ids.iter().filter_map(|i| per_q.get(i)).copied().collect();
     if v.is_empty() { 0.0 } else { v.iter().sum::<f64>() / v.len() as f64 }
@@ -281,6 +282,7 @@ impl GateReport {
 
 /// FNV-1a over a byte slice with a seed folded in: the feature hash of the stand-ins.
 fn fnv(seed: u64, bytes: &[u8]) -> u64 {
+    // 0xcbf29ce484222325 is the FNV-1a 64-bit offset basis and 0x100000001b3 below its prime (both recalled from the FNV reference, as in `embed::text_hash`); 0x9e3779b97f4a7c15 is the 64-bit golden-ratio constant (2^64 / phi) used to spread the seed. Stand-in feature hash only: nothing is persisted, so no compatibility requirement applies.
     let mut h: u64 = 0xcbf2_9ce4_8422_2325 ^ seed.wrapping_mul(0x9e37_79b9_7f4a_7c15);
     for b in bytes {
         h ^= u64::from(*b);
@@ -289,6 +291,7 @@ fn fnv(seed: u64, bytes: &[u8]) -> u64 {
     h
 }
 
+/// Scales `v` to unit length in place (arithmetic in f64); the zero vector is left as zeros, never divided by zero.
 fn normalise(v: &mut [f32]) {
     let n = v.iter().map(|x| f64::from(*x).powi(2)).sum::<f64>().sqrt();
     if n > 0.0 {
@@ -308,17 +311,21 @@ pub struct HashingEmbedder {
 }
 
 impl Embedder for HashingEmbedder {
+    /// The embedder id the vector cache and report print.
     fn name(&self) -> String {
         format!("stand-in:trigram-hash-{}", self.dim)
     }
+    /// The output dimension.
     fn dim(&self) -> usize {
         self.dim
     }
+    /// One signed trigram-hash vector per text; infallible, no model and no I/O.
     fn embed(&self, texts: &[String]) -> Result<Vec<Vec<f32>>, String> {
         Ok(texts.iter().map(|t| trigram_vector(t, self.dim)).collect())
     }
 }
 
+/// Hashes each token's boundary-marked character trigrams (`^tok$`) into `dim` signed buckets and normalises. It shares sub-word spelling between a paraphrase and its answer, which is all a stand-in needs to separate "some lift" from noise; it is not a semantic model and a verdict from it is never an RK-9 decision (module doc).
 fn trigram_vector(text: &str, dim: usize) -> Vec<f32> {
     let mut v = vec![0.0f32; dim];
     for tok in tokenize(text) {
@@ -326,6 +333,7 @@ fn trigram_vector(text: &str, dim: usize) -> Vec<f32> {
         for w in padded.windows(3) {
             let s: String = w.iter().collect();
             let h = fnv(0, s.as_bytes());
+            // The bucket is the hash mod `dim`; the sign comes from bit 40 of the hash, an unrelated bit, so colliding trigrams partly cancel instead of always adding.
             let slot = (h % dim as u64) as usize;
             v[slot] += if (h >> 40) & 1 == 0 { 1.0 } else { -1.0 };
         }
@@ -343,16 +351,20 @@ pub struct RandomEmbedder {
 }
 
 impl Embedder for RandomEmbedder {
+    /// The embedder id (`control:random-<dim>`).
     fn name(&self) -> String {
         format!("control:random-{}", self.dim)
     }
+    /// The output dimension.
     fn dim(&self) -> usize {
         self.dim
     }
+    /// A seeded pseudo-random unit vector per text, a function of the text bytes only, so a repeat call returns the same vector (the vector cache stays valid).
     fn embed(&self, texts: &[String]) -> Result<Vec<Vec<f32>>, String> {
         Ok(texts
             .iter()
             .map(|t| {
+                // Each component is an integer in [-1000, 1000] (hash mod 2001, shifted), a labelled judgement: any symmetric spread gives a random direction once normalised.
                 let mut v: Vec<f32> = (0..self.dim).map(|i| (fnv(self.seed.wrapping_add(i as u64 + 1), t.as_bytes()) % 2001) as f32 - 1000.0).collect();
                 normalise(&mut v);
                 v
@@ -398,23 +410,28 @@ pub fn index_for_fixture(fx: &Fixture, root: &std::path::Path) -> Result<(Knowle
     Ok((index, fx.questions.clone()))
 }
 
+/// Tests of the gate: its bars on a positive and a negative control, its refusal to decide on incomplete input, and the vector cache. They use the stand-in embedders, never a model.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::embed::PLAIN;
 
+    /// Loads the checked-in evaluation fixture for `seed` (a missing or malformed file panics).
     fn fixture(seed: i64) -> Fixture {
         let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join(format!("knowledge_eval_{seed}.json"));
         serde_json::from_str(&std::fs::read_to_string(path).expect("fixture present")).expect("fixture parses")
     }
 
+    /// A scratch directory removed on drop, so a failed assertion leaves nothing behind.
     struct Scratch(std::path::PathBuf);
     impl Drop for Scratch {
+        /// Removes the directory; a failure (already gone) is ignored.
         fn drop(&mut self) {
             let _ = std::fs::remove_dir_all(&self.0);
         }
     }
 
+    /// Builds the index and questions of fixture `seed` in a per-process, per-thread scratch Vault so parallel tests never share a directory.
     fn prepared(seed: i64) -> (KnowledgeIndex, Vec<Question>, Scratch) {
         let fx = fixture(seed);
         let dir = Scratch(std::env::temp_dir().join(format!("cart-gate-{seed}-{}-{:?}", std::process::id(), std::thread::current().id()).replace(['(', ')', ' '], "")));
@@ -423,7 +440,7 @@ mod tests {
         (i, q, dir)
     }
 
-    /// Protects the gate's pass side: the gold-biased control (which cheats) must be ADOPTED on every
+    /// Protects: the gate's pass side: the gold-biased control (which cheats) must be ADOPTED on every
     /// fixture world, with a lift above the bar and no exact-name loss above the allowance. If the
     /// gate cannot adopt this, it cannot adopt anything and RK-9's verdict means nothing.
     #[test]
@@ -439,7 +456,7 @@ mod tests {
         }
     }
 
-    /// Protects the gate's fail side: a random embedder must NOT be adopted on any fixture world (it
+    /// Protects: the gate's fail side: a random embedder must NOT be adopted on any fixture world (it
     /// lifts nothing and mixes noise into the exact-name list). If this passes by adopting, the gate
     /// adopts noise.
     #[test]
@@ -453,7 +470,7 @@ mod tests {
         }
     }
 
-    /// Protects the incompleteness rule: a vector set missing one unit or one question is `Incomplete`
+    /// Protects: the incompleteness rule: a vector set missing one unit or one question is `Incomplete`
     /// and carries no lift or loss, never "not needed".
     #[test]
     fn a_vector_set_that_misses_a_unit_or_a_question_decides_nothing() {
@@ -469,19 +486,23 @@ mod tests {
         assert_eq!(r.lift_points, 0.0);
     }
 
-    /// Protects the cache contract in `embed_all`: embedding the same corpus twice through one cache
+    /// Protects: the cache contract in `embed_all`: embedding the same corpus twice through one cache
     /// calls the embedder zero times the second time and returns identical vectors.
     #[test]
     fn a_second_embedding_pass_is_served_entirely_from_the_cache() {
         use std::cell::Cell;
+        /// An embedder that counts the texts it is asked to embed, to prove the cache answers a second pass.
         struct Counting(Cell<usize>, HashingEmbedder);
         impl Embedder for Counting {
+            /// Delegates to the wrapped stand-in.
             fn name(&self) -> String {
                 self.1.name()
             }
+            /// Delegates to the wrapped stand-in.
             fn dim(&self) -> usize {
                 self.1.dim
             }
+            /// Counts `texts.len()` then delegates; the count is the test's evidence of cache hits.
             fn embed(&self, texts: &[String]) -> Result<Vec<Vec<f32>>, String> {
                 self.0.set(self.0.get() + texts.len());
                 self.1.embed(texts)
@@ -498,7 +519,7 @@ mod tests {
         assert_eq!(a, b);
     }
 
-    /// Protects the numeric bar by value: the two thresholds are the milestone's, 10 and 1.
+    /// Protects: the numeric bar by value: the two thresholds are the milestone's, 10 and 1.
     /// MUTATION: change either constant and this goes red.
     #[test]
     fn the_adoption_thresholds_are_the_milestones() {
@@ -506,6 +527,7 @@ mod tests {
         assert_eq!(ADOPT_MAX_EXACT_LOSS_POINTS, 1.0);
     }
 
+    /// Protects: the report's shape only (a verdict line, a row per category with gold and the "not measured" timing text).
     /// Prints the stand-in rows the report quotes (`--nocapture`); asserts only that the report renders
     /// a verdict line and a row per category with gold.
     #[test]

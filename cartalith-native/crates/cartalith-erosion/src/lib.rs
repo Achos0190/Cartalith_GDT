@@ -1553,6 +1553,7 @@ fn deposit_by_basin(fld: &mut [f32], sed: &mut [f32], g: &BasinGroups, d: &Depos
     });
 }
 
+/// The routing one stream-power pass reads (built by `stream_power_routing`): cell indices in fill order, D8 receivers and distances, multiple-flow drainage area and the per-cell incision coefficient.
 struct StreamPowerRouting {
     /// Cell indices in priority-flood order, lowest filled height first, so a
     /// receiver is always updated before its donors.
@@ -1885,7 +1886,7 @@ pub fn recompute_resistance_after_erosion(resist: &mut [f32], pre: &[f32], post:
 mod tests {
     use super::recompute_resistance_after_erosion;
 
-    /// A trivial smoke test with no relationship to erosion arithmetic.
+    /// Protects: A trivial smoke test with no relationship to erosion arithmetic.
     #[test]
     fn crate_compiles_and_tests_run() {
         // Protects: the crate builds and its test harness actually runs —
@@ -1897,7 +1898,7 @@ mod tests {
 
     // Hand-derived against the JS formula (reference HTML line 3146):
     // `const ex=pre[i]-post[i]; if(ex>0) resist[i]=Math.min(1, resist[i]+k*ex);`
-    /// Exercises all four branches of the exhumation formula in one call:
+    /// Protects: exercises all four branches of the exhumation formula in one call:
     /// a genuine exhumation, an exact-zero non-exhumation, a negative
     /// (depositional) case, and a case that would overshoot the `1.0`
     /// basement-resistance ceiling without the `min`.
@@ -1922,12 +1923,14 @@ mod tests {
     }
 }
 
+/// Tests of the stream-power kernel's pinned-cell and routing-refresh options (Ruling CU item 1; the single test below).
 #[cfg(test)]
 mod pinned_refreshed_tests {
     use super::*;
 
     /// A 40 x 30 surface: a tilted plane with a bump and some hash-free
     /// ripple, sea along the bottom edge; pinned outside a central box.
+    /// The surface and pin mask the tests share: 40 x 30, a tilted plane with a bump and a ripple, sea along the bottom edge, pinned outside a central box.
     fn fixture() -> (Vec<f32>, Vec<bool>, usize, usize) {
         let (w, h) = (40usize, 30usize);
         let f: Vec<f32> = (0..w * h)
@@ -1941,6 +1944,7 @@ mod pinned_refreshed_tests {
         (f, pinned, w, h)
     }
 
+    /// Stream-power parameters with `iters` iterations: K 0.03, no uplift, deposit or climate term, sea 0.2, non-wrapping. Test values, not a recommended setting.
     fn params(iters: i32) -> StreamPowerParams {
         StreamPowerParams { k: 0.03, uplift: 0.0, deposit: 0.0, climate_k: 0.0, iters, resist: 0.0, g: 1.0, world: false, sea: 0.2 }
     }
@@ -1977,6 +1981,7 @@ mod pinned_refreshed_tests {
     }
 }
 
+/// Tests that the blocked multiple-flow drainage area pass is bit-identical to the serial pass (on a field with flats and a shuffled visiting order) and that its scratch is the stated size.
 #[cfg(test)]
 mod mfd_area_tests {
     use super::*;
@@ -2031,6 +2036,7 @@ mod mfd_area_tests {
     }
 }
 
+/// Tests of `MinHeap` against the reference's two-array pairwise-swap heap (`SwapHeap`, kept as the oracle): every pop must match.
 #[cfg(test)]
 mod minheap_tests {
     use super::*;
@@ -2043,6 +2049,7 @@ mod minheap_tests {
         len: usize,
     }
     impl SwapHeap {
+        /// Pushes `val` with priority `prio`, sifting up exactly as the reference does.
         fn push(&mut self, prio: f32, val: i32) {
             let mut i = self.len;
             self.len += 1;
@@ -2058,6 +2065,7 @@ mod minheap_tests {
                 i = par;
             }
         }
+        /// Pops the value with the lowest priority, sifting down exactly as the reference does.
         fn pop(&mut self) -> i32 {
             let rv = self.v[0];
             self.len -= 1;
@@ -2120,6 +2128,7 @@ mod minheap_tests {
     }
 }
 
+/// Tests that the per-basin parallel stream-power pass is bit-identical to the serial loops and that the basin groups partition the receiver forest.
 #[cfg(test)]
 mod basin_parallel_tests {
     use super::*;

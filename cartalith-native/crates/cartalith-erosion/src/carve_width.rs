@@ -189,7 +189,7 @@ mod tests {
         }
     }
 
-    /// Protects §4.7's direction and the judged magnitude: every rock's
+    /// Protects: §4.7's direction and the judged magnitude: every rock's
     /// factor as a literal, so a change to the pivot, the slope or a rock's
     /// `s` goes red here.
     #[test]
@@ -213,7 +213,7 @@ mod tests {
         }
     }
 
-    /// Protects the median, the land filter and the "no land, no factor"
+    /// Protects: the median, the land filter and the "no land, no factor"
     /// refusal, on a 4 x 1 strip at sea 0.5.
     #[test]
     fn the_run_factor_is_the_median_over_land_points() {
@@ -232,7 +232,7 @@ mod tests {
         assert_eq!(run_width_factor(&[pt(3.0)], &col, &field, 4, 1, 0.5, 0.0), None, "a run wholly in water has no factor");
     }
 
-    /// Protects the in-place scaling and that an all-water run keeps its width.
+    /// Protects: the in-place scaling and that an all-water run keeps its width.
     #[test]
     fn scaling_multiplies_each_run_and_skips_an_all_water_run() {
         let col = column(&[Rock::Granite, Rock::Shale, Rock::Shale, Rock::Unconsolidated], &[None; 4]);
@@ -244,7 +244,7 @@ mod tests {
         assert!((hw[0] - 1.5).abs() < 1e-6 && (hw[1] - 2.6).abs() < 1e-6 && hw[2] == 2.0, "{hw:?}");
     }
 
-    /// Protects every knickpoint condition: the lip is marked; a weaker cap,
+    /// Protects: every knickpoint condition: the lip is marked; a weaker cap,
     /// a same-rock column, a cap-to-cap step, a non-channel cell, a missing
     /// receiver and a receiver in the sea each are not.
     #[test]

@@ -611,7 +611,7 @@ mod tests {
         assert_eq!(u.bytes(), 0);
     }
 
-    /// Protects (LLM-5): step ids are never 0, strictly newest first, one per
+    /// Protects: (LLM-5): step ids are never 0, strictly newest first, one per
     /// held step, and an evicted step's id leaves with it.
     #[test]
     fn ids_are_unique_newest_first_and_follow_eviction() {
@@ -628,7 +628,7 @@ mod tests {
         assert_eq!(u.ids().len(), u.labels().len());
     }
 
-    /// Protects (LLM-5): a step popped and an equal step pushed back is a
+    /// Protects: (LLM-5): a step popped and an equal step pushed back is a
     /// *different* identity, which is what lets the grouped undo tell its own
     /// redo-tail entry from an unrelated commit-then-undo with the same label.
     #[test]

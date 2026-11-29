@@ -418,7 +418,7 @@ fn write_png(path: &str, rgb: Vec<u8>) {
     std::fs::write(path, png).unwrap();
 }
 
-/// The frames: per world, the volcano's crater filled red in each of the
+/// Protects: the frames: per world, the volcano's crater filled red in each of the
 /// three modes (and unpainted), the hand-drawn set (a coast tint, a
 /// desert-to-grass blend, a mountain tint) before and after, at x1 / x4 /
 /// x16 / x64. Prints the fill helper's numbers.
@@ -623,7 +623,7 @@ fn overdraw(layer: &ColourPaint, b: [f64; 4]) -> f64 {
     hits as f64 / (n * n) as f64
 }
 
-/// The cost bar (`COLOUR_PAINT_SCOPE.md` bar 7): tiles and the base raster
+/// Protects: the cost bar (`COLOUR_PAINT_SCOPE.md` bar 7): tiles and the base raster
 /// with no layer and with 1 000 hand-sized strokes in view, alternated so
 /// drift hits both arms. Three cases: (a) the bar's case, 1 000 strokes over
 /// the x4 view (a 6 x 4 block of level-4 tiles, about 300 x 200 km); (b) the
@@ -728,7 +728,7 @@ fn colour_paint_tile_cost() {
     println!("c: base raster, 1000 strokes over the map: off {:.1} ms ({:.1}..{:.1}), on {:.1} ms ({:.1}..{:.1}); ratio of medians {:.3}", t[0][3], t[0][0], t[0][6], t[1][3], t[1][0], t[1][6], t[1][3] / t[0][3]);
 }
 
-/// The save-size figure (`COLOUR_PAINT_SCOPE.md` §9): 5 000 strokes of 40
+/// Protects: the save-size figure (`COLOUR_PAINT_SCOPE.md` §9): 5 000 strokes of 40
 /// points each (the cap on marks, a typical hand stroke after
 /// simplification), serialised as `appearance_paint.json` would hold them.
 /// Prints bytes and the build time of the layer. Not a bar by itself.
@@ -762,7 +762,7 @@ fn colour_paint_save_size() {
     println!("5000 strokes x 40 points: JSON {} bytes (full precision), {} bytes (metre-rounded); layer build {:.1} ms, index {:?}", s.len(), r.len(), t0.elapsed().as_secs_f64() * 1e3, layer.index_stats());
 }
 
-/// Debug: the height profile through a point (`CP_AT=x,y`), for reading a
+/// Protects: debug: the height profile through a point (`CP_AT=x,y`), for reading a
 /// crater's shape off the grid. Prints only.
 #[test]
 #[ignore = "a probe; run explicitly"]
@@ -847,7 +847,7 @@ fn flank_flow(f: &[f32], gw: usize, gh: usize, cx: usize, cy: usize, steps: usiz
     pts
 }
 
-/// The lava frames (the owner's 2026-10-18 feedback on CP-1): per world, the
+/// Protects: the lava frames (the owner's 2026-10-18 feedback on CP-1): per world, the
 /// crater filled with lava and a flow down the flank whose heat falls along
 /// it, at x1 / x4 / x16 / x64, plus a heat sweep and the glow presets at x16
 /// and x64. `CP_CLICK` as in [`colour_paint_frames`]. Writes PNGs to
@@ -931,7 +931,7 @@ fn colour_paint_lava_frames() {
     }
 }
 
-/// Ruling CS's paint layers, read on frames (owner's hard requirement: judge
+/// Protects: ruling CS's paint layers, read on frames (owner's hard requirement: judge
 /// at x1 / x4 / x16 / x64). One world (`CP_ONLY` picks, default 71077345;
 /// `CP_CLICK` as above, default its snow-rimmed cone at 1578,690), three
 /// layers bottom first: "Ground" -- the crater filled red with the new default
@@ -1010,7 +1010,7 @@ fn colour_paint_layer_frames() {
     }
 }
 
-/// **CP-5 on real worlds** (`COLOUR_PAINT_SCOPE.md` §13): the shipped fill helper
+/// Protects: **CP-5 on real worlds** (`COLOUR_PAINT_SCOPE.md` §13): the shipped fill helper
 /// (`cartalith_spatial::colour_paint::fill::fill_from_click`, not the prototype
 /// above) clicked at each world's rimmed pits (`rimmed_pits`, or `CP_CLICK` as
 /// in `colour_paint_frames`), committed as the shell commits it -- an `Area` mark
@@ -1102,7 +1102,7 @@ fn scatter_opaque(n: usize, b: [f64; 4]) -> Vec<ColourMark> {
         .collect()
 }
 
-/// **CP-7's cost bar** (`COLOUR_PAINT_SCOPE.md` §10 case d, §16): the stress case -- 1 000 strokes packed into one
+/// Protects: **CP-7's cost bar** (`COLOUR_PAINT_SCOPE.md` §10 case d, §16): the stress case -- 1 000 strokes packed into one
 /// 6 x 4 level-6 tile block, overdraw about 13 -- with the strokes OPAQUE hard Replace (the only marks flatten can
 /// drop; the §10 table's strokes were 0.8 opaque and soft, which no flatten may touch), rendered through the tiles with
 /// the layer built unflattened and flattened, alternated. Prints the overdraw, the bucket entries of both builds, the

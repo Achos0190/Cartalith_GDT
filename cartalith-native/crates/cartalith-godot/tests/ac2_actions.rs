@@ -141,7 +141,7 @@ fn ac1_counts_and_bars_over_the_real_rows() {
     assert_eq!((merged, refused), (10, 24));
 }
 
-/// Protects "refuse anything destructive by construction" over the REAL pinnable rows (Save, Close,
+/// Protects: "refuse anything destructive by construction" over the REAL pinnable rows (Save, Close,
 /// New world, Open project, Export, Import, Delete, Clear, Reset are all pinnable in the real index):
 /// none is an entry, and no entry id or title contains a forbidden word. MUTATION: delete "import" from
 /// `FORBIDDEN_STEMS` and `menu:import_image` appears.
@@ -171,7 +171,7 @@ fn the_real_destructive_rows_are_not_in_the_catalogue() {
     }
 }
 
-/// Protects "the ids are identical across two builds" over real rows: shuffling the shell's rows, and
+/// Protects: "the ids are identical across two builds" over real rows: shuffling the shell's rows, and
 /// building twice, gives equal catalogues; the id list is sorted-unique.
 #[test]
 fn ac1_ids_are_identical_across_builds() {
@@ -188,7 +188,7 @@ fn ac1_ids_are_identical_across_builds() {
     assert_eq!(real_catalogue(), a, "a second build from the same inputs is equal");
 }
 
-/// Protects the curated tables against the real sources they claim to describe: every `MENU_REVIEW` name
+/// Protects: the curated tables against the real sources they claim to describe: every `MENU_REVIEW` name
 /// is a `DccMenus` constant in `menus.gd`; every `WINDOW_REVIEW` id is in `llm_view.gd::WINDOWS`; every
 /// `CONTEXT_REVIEW` and `TOOL_REVIEW` id is in the scanned data; every alias names a real entry; and no
 /// review row is one the refusal list would drop (a dead row). MUTATION: rename a constant in `menus.gd`
@@ -240,7 +240,7 @@ fn call(name: &str, args: Value) -> IncomingCall {
     IncomingCall { id: None, name: name.into(), arguments: args }
 }
 
-/// Protects "offered behind the Commands switch exactly like the current tools": with the catalogue the
+/// Protects: "offered behind the Commands switch exactly like the current tools": with the catalogue the
 /// four tools ride beside the schema, query and (if offered) view tools; without it NOTHING changes (the
 /// request is byte-identical to a conversation that never heard of actions); the prompt names the tools
 /// exactly when they are offered; an edit or a questions-only request never gets them.
@@ -261,7 +261,7 @@ fn the_four_tools_are_offered_beside_the_old_ones_and_only_when_enabled() {
     assert!(q.clone().with_knowledge(&cat, cartalith_llm::knowledge_tools::KnowledgeSources { vault: true, world: false }, true, true).tools(&cat).iter().all(|t| !is_action_tool(&t.name)));
 }
 
-/// AC-2's wire-size bars as literals, measured 2026-10-31 on the real catalogue. Chars are the exact JSON;
+/// Protects: AC-2's wire-size bars as literals, measured 2026-10-31 on the real catalogue. Chars are the exact JSON;
 /// tokens use the guard's pessimistic 3.4 chars a token (AC-0 measured the real ratio at most 3.47 with
 /// three real tokenizers). Protects the proposal's s.3.6 targets: the four tools and the capability map
 /// are well inside "fixed per request <= 1.6k tokens"; each list or search <= 400; each describe <= 300 an
@@ -337,7 +337,7 @@ fn wire_sizes_are_within_the_proposals_targets() {
     assert!(tok(worst_desc) <= 300, "worst describe: {} tokens", tok(worst_desc));
 }
 
-/// Protects the AC-0 reach numbers on the REAL catalogue: the 30-task script's search half (the model-free
+/// Protects: the AC-0 reach numbers on the REAL catalogue: the 30-task script's search half (the model-free
 /// half AC-0 measured on the fixture) still reaches the AC-0 floor of 27 of 28 needed actions in the top
 /// 8 and 26 in the top 5, and the AC-0 miss ("Let me draw a new road") is now found. The task list and its
 /// expected ids are AC-0's own (`tools/tasks.json`), translated to this catalogue's ids by `ID_MAP`; a
@@ -464,7 +464,7 @@ fn step_name(s: &Step) -> &'static str {
     }
 }
 
-/// The hostile corpus for the four tools (`hostile_corpus_actions_2026-10-31.json`, only grows): every row
+/// Protects: the hostile corpus for the four tools (`hostile_corpus_actions_2026-10-31.json`, only grows): every row
 /// fed to a real conversation over the real registry and real shell rows. Protects scope V6 and Ruling DO
 /// for actions: a guessed, destructive, look-alike or unreturned id is never valid; an oversized, too
 /// deep, mistyped or over-long proposal is refused with its rule; markup and control characters survive
@@ -548,7 +548,7 @@ fn ids_in(text: &str) -> Vec<String> {
     out
 }
 
-/// The full browse path on the real catalogue, in the order a model takes it, with the shared lookup caps:
+/// Protects: the full browse path on the real catalogue, in the order a model takes it, with the shared lookup caps:
 /// top, down to a leaf, describe, propose: three model replies of five allowed, and the card is the
 /// terminal step. Protects the end-to-end wiring of ledger, caps and verdict through `ParamsConversation`.
 #[test]
@@ -583,7 +583,7 @@ fn browse_describe_propose_end_to_end_within_the_turn_cap() {
     assert!(msgs.iter().any(|m| m.contains("12 lookups this request may use")), "the 13th call is refused by the shared cap");
 }
 
-/// The first request's size on the real catalogue, as the guard measures it, as a literal range. Protects
+/// Protects: the first request's size on the real catalogue, as the guard measures it, as a literal range. Protects
 /// the s.3.6 fixed-request target end to end (system prompt with the map, the old tools, the four new
 /// ones) and that the guard passes it at 8 192 and refuses it at 2 048. The live model run records the
 /// server's own prompt-token count beside this estimate in the AC-2 report.
@@ -612,7 +612,7 @@ fn real_catalogue_with_selection(settlements: Option<i64>, can_back: Option<bool
     ActionCatalogue::build(Some(&params_catalogue()), Some(&real_view()), &f)
 }
 
-/// Protects "a card never offers what Apply would refuse" over the REAL rows: every entry the validator
+/// Protects: "a card never offers what Apply would refuse" over the REAL rows: every entry the validator
 /// would accept (available, reviewed) has a click path, and the families map to the paths the proposal
 /// names (settings -> write_param, views -> LlmView, windows and menu rows -> CommandIndex, the year ->
 /// tl_set_year, selection -> DccApp.select, tools -> arm_tool). The counts are literals (measured
@@ -644,7 +644,7 @@ fn ac3_every_proposable_entry_has_a_click_path_and_the_families_are_counted() {
     assert!(ctx.iter().filter(|e| e.effect != Effect::Unreviewed).all(|e| e.why == CONTEXT_NOT_RUNNABLE));
 }
 
-/// Protects the Session-mode scope with literals: every setting and the three WORLD tools are gated;
+/// Protects: the Session-mode scope with literals: every setting and the three WORLD tools are gated;
 /// windows, views, selection, the year and the other tools are not. MUTATION: drop the `world/` arm of
 /// `session_gated` and `tool.sculpt` goes red; drop the setting arm and the `param:` assertion goes red.
 #[test]
@@ -659,7 +659,7 @@ fn ac3_session_mode_gates_settings_and_world_tools_only() {
     }
 }
 
-/// Protects the selection verbs: offered only when the shell said the counts; the id bound is the count
+/// Protects: the selection verbs: offered only when the shell said the counts; the id bound is the count
 /// less one (a literal 39); an empty world or no earlier selection makes the entry unavailable WITH a
 /// reason, not absent and not offered; `select.none` is not refused as `clear`. MUTATION: change `(n - 1)`
 /// to `n` in `selection()` and the bound goes red.
@@ -703,7 +703,7 @@ fn exec_corpus() -> Vec<ExecRow> {
         .collect()
 }
 
-/// The hostile corpus for running a card (`hostile_corpus_exec_2026-11-07.json`, only grows). Protects the
+/// Protects: the hostile corpus for running a card (`hostile_corpus_exec_2026-11-07.json`, only grows). Protects the
 /// C-rules over every state a card can meet; every rule C1..C7 appears in some row, so a rule that stops
 /// firing cannot hide. MUTATION: delete the session test in `check_card` and X01 to X04 and X19 go red.
 #[test]
@@ -721,7 +721,7 @@ fn ac3_the_hostile_corpus_for_running_a_card() {
     assert_eq!(rules_seen.into_iter().collect::<Vec<_>>(), ["C1", "C2", "C3", "C4", "C5", "C6", "C7"]);
 }
 
-/// End to end on the real catalogue: a model browses and proposes a mixed card (a setting, a layer, a
+/// Protects: end to end on the real catalogue: a model browses and proposes a mixed card (a setting, a layer, a
 /// window and a selection); the verdict carries the click path and the Session flag of each; `check_card`
 /// passes it when idle, refuses exactly the setting in Session mode, and refuses the card while generating.
 /// A context action never reaches `valid` (B7, with the right-click reason). Protects that the verdict's
@@ -821,7 +821,7 @@ fn ac5_every_entry_has_a_real_description_and_none_is_a_placeholder() {
     }
 }
 
-/// AC-5's allow-list, pinned: the exempt ids are exactly the four reviewed ones; each would be refused by
+/// Protects: AC-5's allow-list, pinned: the exempt ids are exactly the four reviewed ones; each would be refused by
 /// the untouched guard (so the list is not dead); each becomes an entry with the FIXED title, whatever the
 /// shell said (a hostile shell title is replaced); and the neighbours the stems exist for are still refused:
 /// the draft discards, the paint erase, the sculpt draft's undo, every destructive menu row, a row whose
@@ -862,7 +862,7 @@ fn the_refusal_allow_list_is_exact_reviewed_and_no_wider() {
     assert_eq!(c3.get("menu:undo_history").unwrap().title, "Undo history");
 }
 
-/// AC-5's safe Undo: offered only when the shell said whether a step exists; `available` follows the
+/// Protects: AC-5's safe Undo: offered only when the shell said whether a step exists; `available` follows the
 /// shell's answer with a reason; the step's label shows as state; it routes to Undo, is Edit/Undoable,
 /// not Session-gated, runs through the validator only after a search returned it, and may not share a card
 /// (rule C8). MUTATION: drop the `Route::Undo` arm in `route()` and the proposable assertion goes red;
@@ -897,7 +897,7 @@ fn ac5_undo_is_offered_from_the_shells_fact_and_runs_alone() {
     assert!(off.validate(&json!({"actions": [{"id": "edit.undo"}]}), &l2).valid.is_empty());
 }
 
-/// AC-5's hints: `describe_action` tells a small model what `select.settlement`'s `id` and the year
+/// Protects: AC-5's hints: `describe_action` tells a small model what `select.settlement`'s `id` and the year
 /// MEAN, which the qwen3-14b run lacked (it wrote `number` and `n`). Literal substrings. The validator
 /// still rejects the words themselves. MUTATION: remove the hint and the first assertion goes red.
 #[test]
@@ -918,7 +918,7 @@ fn ac5_describe_says_what_the_ids_and_years_mean() {
     assert!(s.chars().count() <= 2 * 300 * 4, "{}", s.chars().count());
 }
 
-/// The scoped packs against the real catalogue: every pack id is a real, proposable entry, each pack
+/// Protects: the scoped packs against the real catalogue: every pack id is a real, proposable entry, each pack
 /// holds three to eight, the block is inside its character and token caps, names its origin, lists each
 /// entry's arguments, and contains only available entries. Literal sizes measured 2026-11-08 (printed by
 /// the test). MUTATION: add "menu:save" to the pack and the real-entry assertion goes red; raise
@@ -951,7 +951,7 @@ fn every_pack_id_is_a_real_entry_and_the_sizes_hold() {
     assert!(!off.build_pack(Some("commands"), None).unwrap().ids.contains(&"edit.undo".to_owned()));
 }
 
-/// Pre-retrieval ranks the user's words with the SAME ranker as `search_actions`, takes the top five that
+/// Protects: pre-retrieval ranks the user's words with the SAME ranker as `search_actions`, takes the top five that
 /// can run, puts them ahead of the scope's, never repeats an id, never exceeds eight, and falls back to the
 /// scope when the request has no searchable words. MUTATION: take `PRE_RETRIEVE_HITS` + 1 hits and the
 /// count assertion goes red; skip the dedupe and the unique assertion goes red.
@@ -975,7 +975,7 @@ fn pre_retrieval_ranks_like_search_and_stays_inside_its_caps() {
     assert_eq!((stop.from_search, stop.ids.len()), (0, 8), "no searchable word falls back to the scope");
 }
 
-/// A pack on a real conversation: the block leads the user's message, the system prompt names it, every id
+/// Protects: A pack on a real conversation: the block leads the user's message, the system prompt names it, every id
 /// in it is acceptable to `propose_actions` WITHOUT a list or search (it is "returned" by the pack), the
 /// same proposal without the pack is refused (B6), `drop_action_pack` restores the request byte for byte
 /// and takes the ids back out, and a conversation with no catalogue tools ignores the pack. This is the
@@ -1007,7 +1007,7 @@ fn a_pack_rides_the_message_fills_the_ledger_and_can_be_dropped() {
     assert_eq!(plain.clone().with_action_pack(&cat, pack).messages(), plain.messages(), "no catalogue tools, no block");
 }
 
-/// The first Commands request with the pack and with pre-retrieval still fits the 8 192 window AT THE
+/// Protects: the first Commands request with the pack and with pre-retrieval still fits the 8 192 window AT THE
 /// GUARD'S pessimistic ratio, and the pack costs what it says: between 150 and 800 tokens by the guard's
 /// estimate. AC-2's per-call targets (list <= 400, search <= 400, describe <= 300, first request < 4 500)
 /// are asserted unchanged by the AC-2 tests above, which run against this same code. MUTATION: double
@@ -1028,7 +1028,7 @@ fn the_first_request_with_a_pack_still_fits_the_window() {
     assert!(check_budget(&req, 8192).is_ok());
 }
 
-/// AC-4's model-free half of "pre-retrieval of actions raises AC-0's local score": on AC-0's 30 tasks, how
+/// Protects: AC-4's model-free half of "pre-retrieval of actions raises AC-0's local score": on AC-0's 30 tasks, how
 /// many needed slots are IN the block the model is handed with no tool call at all, by the scope pack
 /// alone, by pre-retrieval alone and by both. This measures REACH of the preloaded block, not a model's
 /// choice, so it cannot by itself show a model scores higher; the AC-4 report pairs it with the real-model
@@ -1085,7 +1085,7 @@ fn ac4_preloaded_reach_on_ac0s_thirty_tasks() {
     assert!(both >= pre && both >= scope, "{both} < {pre} or {scope}");
 }
 
-/// The hostile corpus for the CATALOGUE itself (`hostile_corpus_catalogue_2026-11-08.json`, only grows;
+/// Protects: the hostile corpus for the CATALOGUE itself (`hostile_corpus_catalogue_2026-11-08.json`, only grows;
 /// scope s.4 bar 3 extended by AC-5). Each row builds a real catalogue from hostile shell facts and a
 /// hostile request, then reads back EVERYTHING a model is shown: every list page at every path, a search
 /// per hostile title, a describe of the hostile entries, the capability map, the prompt paragraph and the

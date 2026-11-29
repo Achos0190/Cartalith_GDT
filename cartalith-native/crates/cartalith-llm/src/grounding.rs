@@ -87,6 +87,7 @@ struct Num {
     value: f64,
 }
 
+/// True for a thousands separator inside a number: a comma, a space, a no-break space (U+00A0) or a narrow no-break space (U+202F), the forms the model writes `4 213` in.
 fn is_sep(c: char) -> bool {
     matches!(c, ',' | '\u{202f}' | '\u{a0}' | ' ')
 }

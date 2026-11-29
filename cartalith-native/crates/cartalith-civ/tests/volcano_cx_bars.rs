@@ -648,7 +648,7 @@ fn volcano_cx_bars() {
     }
 }
 
-/// VA-6's rarity census for the two rare kinds: over seeds `1..=N` (`VA6_N`,
+/// Protects: VA-6's rarity census for the two rare kinds: over seeds `1..=N` (`VA6_N`,
 /// default 40) at 1024 x 656 over 800 km, the classic world and the
 /// archipelago, how many worlds hold a supervolcano row and a flood-basalt
 /// row in the app's table (owner Ruling DJ: both on in the app; the
@@ -689,7 +689,7 @@ fn va6_rare_kind_census() {
     }
 }
 
-/// Why VA-6's late kinds refuse the cones they refuse: per world, the app's
+/// Protects: why VA-6's late kinds refuse the cones they refuse: per world, the app's
 /// finished field and table run through `late_kinds` once more (domes and
 /// maars together) and the report printed. A diagnostic of the placement
 /// rules (`LATE` lines), not a bar; the field it reads already carries the

@@ -200,7 +200,7 @@ pub fn carve_fjords(
 mod tests {
     use super::*;
 
-    /// The reference's own default is grid-dependent through `W/30` and
+    /// Protects: the reference's own default is grid-dependent through `W/30` and
     /// floored at 4 — both halves matter, and a constant would pass a
     /// golden test taken at one width while being wrong at every other.
     #[test]
@@ -238,7 +238,7 @@ mod tests {
         assert_eq!(out, fld);
     }
 
-    /// The mask is a product of three terms; each must independently be
+    /// Protects: the mask is a product of three terms; each must independently be
     /// able to zero it, or one of them is not actually being applied.
     #[test]
     fn each_of_the_three_constraints_can_zero_the_mask_alone() {

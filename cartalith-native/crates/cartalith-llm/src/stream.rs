@@ -52,18 +52,21 @@ enum Decoder {
 }
 
 impl Decoder {
+    /// Feeds one body chunk to the provider's decoder and returns the events it completed.
     fn push(&mut self, chunk: &[u8]) -> Vec<Event> {
         match self {
             Decoder::OpenAi(d) => d.push(chunk),
             Decoder::Anthropic(d) => d.push(chunk),
         }
     }
+    /// Tells the decoder the body ended and returns what it can still make of it (an unfinished stream becomes a `StreamEndedEarly` error there).
     fn finish(&mut self) -> Vec<Event> {
         match self {
             Decoder::OpenAi(d) => d.finish(),
             Decoder::Anthropic(d) => d.finish(),
         }
     }
+    /// True once the decoder has seen the provider's end-of-reply marker.
     fn is_finished(&self) -> bool {
         match self {
             Decoder::OpenAi(d) => d.is_finished(),

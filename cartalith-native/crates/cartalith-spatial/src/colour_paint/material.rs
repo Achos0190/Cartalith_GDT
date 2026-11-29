@@ -179,6 +179,7 @@ pub const NYQ_PX: f64 = 2.5;
 /// `CRACK_COLD + CRACK_HOT * t^1.5`. Labelled judgement: thin seams on a
 /// cool crust, wide open leads on a hot one.
 const CRACK_COLD: f64 = 0.012;
+// The hot end of the crack half-width (see the comment above for the pair and its formula); labelled judgement.
 const CRACK_HOT: f64 = 0.17;
 /// Each finer octave's cracks are this much narrower (relative to their
 /// cell) and dimmer than the one above: secondary fractures inside a plate
@@ -534,10 +535,12 @@ fn voronoi_edge(q: [f64; 2], salt: u32) -> (f64, u32) {
     (edge.max(0.0), hash2(ax, ay, salt ^ 0x00C0_FFEE))
 }
 
+/// Tests of the Fire ramp against literal stops, the temperature field, zoom-stable brightness, the glow halo and the Voronoi edge distance.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// A resolved Fire-ramp lava material at `heat` with crack density 0.5, glow radius 2 km and no along-stroke heat, for an interior depth of 3 km.
     fn lava(heat: f64) -> Resolved {
         Resolved::new(&EmissiveMaterial { ramp: GlowRamp::Fire, heat, crack_density: 0.5, glow_radius_km: 2.0, heat_along: 0.0 }, 3.0).unwrap()
     }

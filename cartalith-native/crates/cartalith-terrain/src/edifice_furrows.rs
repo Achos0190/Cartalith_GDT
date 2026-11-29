@@ -91,6 +91,7 @@ pub const FURROW_SPACING_KM: f64 = 1.5;
 /// judgement**, the same kind as the zoom law's one-octave Nyquist margin
 /// (`amplify::ZOOM_DETAIL_KM_NYQUIST_MARGIN`).
 const RESOLVE_LO_CELLS: f64 = 1.5;
+// Upper end of the fade (weight 1 at or above 3 cells of lattice spacing); see `RESOLVE_LO_CELLS`.
 const RESOLVE_HI_CELLS: f64 = 3.0;
 
 /// How much of a noise octave with lattice spacing `l` (in grid or texel
@@ -258,6 +259,7 @@ pub fn add_edifice_furrows_padded(data: &mut [f32], w: usize, h: usize, pad: usi
     }
 }
 
+/// Tests of the furrow ridge mean, fill rule, seam closure, radial direction and strength on small grids.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -281,6 +283,7 @@ mod tests {
         v
     }
 
+    /// Furrow options at the census cell size (800 km over 2048 cells), 1.5 km spacing, 4 000 m peak and sea 0.42.
     fn opts() -> FurrowOpts {
         FurrowOpts { km_per_cell: 800.0 / 2048.0, spacing_km: 1.5, peak_m: 4000.0, sea: 0.42 }
     }

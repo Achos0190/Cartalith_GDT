@@ -312,7 +312,7 @@ fn glacial_features_sit_only_inside_the_glacial_domain_on_a_generated_world() {
     }
 }
 
-/// Measurement, not a bar: how much the new kinds move what a world already showed. Runs the
+/// Protects: measurement, not a bar: how much the new kinds move what a world already showed. Runs the
 /// default settings with the 12 new kinds disarmed and armed on three seeds and prints, per
 /// seed, the landmarks of the old kinds that are in one result and not the other. `cargo test
 /// -- --ignored --nocapture displacement` reproduces the figures `STATUS.md` quotes.
@@ -362,7 +362,7 @@ fn displacement_of_old_kinds_by_the_new_ones() {
     }
 }
 
-/// Measurement, not a bar: why Delta's candidates are rejected on a real world. For each river
+/// Protects: measurement, not a bar: why Delta's candidates are rejected on a real world. For each river
 /// mouth it prints how many pass the flow test and the distribution of the plain share, so the
 /// 0.35 floor and the 10 m elevation are chosen against data (`MISTAKES.md`: measure before
 /// pinning a constant). `cargo test -- --ignored --nocapture delta_plain` reproduces it.
@@ -577,7 +577,7 @@ fn unowned_ground_is_not_sacred_even_if_the_unclaimed_entry_has_a_faith() {
     assert!(r.funnel("sacred_mountain").unwrap().rejected_constraint > 0, "the peaks were refused, not absent");
 }
 
-/// Measurement, not a bar: which of Salt works' three tests refuses the coastal dry cells of the
+/// Protects: measurement, not a bar: which of Salt works' three tests refuses the coastal dry cells of the
 /// owner's world (246371 at 2048 x 1311) and of a 256 x 192 census seed. Prints the share of
 /// candidates failing each test alone, so a km-scaled threshold that a cell cap has distorted at
 /// high resolution is seen (`SCALE_MAX_CELLS`' own caveat, §28).

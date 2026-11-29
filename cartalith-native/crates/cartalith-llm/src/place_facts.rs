@@ -94,21 +94,27 @@ pub const SECTION_ORDER: [(&str, &str); 11] = [
 // absent: the shell omits what the engine did not supply, and this never turns absence into 0.
 // ----------------------------------------------------------------------------------------
 
+/// A non-blank string at `k`, or `None`.
 fn st<'a>(v: &'a Value, k: &str) -> Option<&'a str> {
     v.get(k).and_then(Value::as_str).filter(|s| !s.trim().is_empty())
 }
+/// A finite number at `k`, or `None`.
 fn fl(v: &Value, k: &str) -> Option<f64> {
     v.get(k).and_then(Value::as_f64).filter(|x| x.is_finite())
 }
+/// An integer at `k`; a finite float is rounded (the shell sends ids and counts as numbers of either kind). Absent or non-numeric is `None`.
 fn it(v: &Value, k: &str) -> Option<i64> {
     v.get(k).and_then(|x| x.as_i64().or_else(|| x.as_f64().filter(|f| f.is_finite()).map(|f| f.round() as i64)))
 }
+/// A boolean at `k`, or `None`.
 fn bl(v: &Value, k: &str) -> Option<bool> {
     v.get(k).and_then(Value::as_bool)
 }
+/// The array at `k`, or an empty slice when absent or not an array.
 fn arr<'a>(v: &'a Value, k: &str) -> &'a [Value] {
     v.get(k).and_then(Value::as_array).map(Vec::as_slice).unwrap_or(&[])
 }
+/// The string elements of the array at `k` (non-strings are skipped).
 fn strs(v: &Value, k: &str) -> Vec<String> {
     arr(v, k).iter().filter_map(|x| x.as_str()).map(str::to_owned).collect()
 }
@@ -117,6 +123,7 @@ fn strs(v: &Value, k: &str) -> Vec<String> {
 fn f1(x: f64) -> String {
     format!("{x:.1}")
 }
+/// `x` rounded to a whole number as text, with the fixed-precision intent of [`f1`].
 fn f0(x: f64) -> String {
     format!("{x:.0}")
 }
@@ -316,6 +323,7 @@ impl Section {
     fn line(&mut self, text: impl Into<String>) {
         self.lines.push(text.into());
     }
+    /// True when the section has no lines.
     fn is_empty(&self) -> bool {
         self.lines.is_empty()
     }
@@ -331,9 +339,11 @@ struct Notes {
 }
 
 impl Notes {
+    /// Records that `item` could not be stated, with the reason, so the sent text can say "not available (reason)" instead of omitting it silently.
     fn na(&mut self, item: &str, reason: impl Into<String>) {
         self.not_available.push((item.to_owned(), reason.into()));
     }
+    /// Records that a list was cut to its cap, so the sent text says so.
     fn cut(&mut self, what: impl Into<String>) {
         self.truncated.push(what.into());
     }
@@ -369,10 +379,12 @@ pub struct PlaceFacts {
     pub place_name: String,
 }
 
+/// The display label of `key` in the shell's label table `group`, or `key` itself when the table has none, so a missing label shows the id rather than nothing.
 fn label_of(raw: &Value, group: &str, key: &str) -> String {
     raw.get("labels").and_then(|l| l.get(group)).and_then(|g| g.get(key)).and_then(Value::as_str).unwrap_or(key).to_owned()
 }
 
+/// The name of the faction with `id`, or `None` for an id with no row (never a made-up name).
 fn faction_name(raw: &Value, id: i64) -> Option<String> {
     arr(raw, "factions").iter().find(|f| it(f, "id") == Some(id)).and_then(|f| st(f, "name")).map(str::to_owned)
 }
@@ -835,6 +847,7 @@ pub fn build(raw: &Value) -> PlaceFacts {
     finish(raw, place_name, sections, notes, sel.kept.len(), sel.within, json!({"place_index": pi}))
 }
 
+/// Adds the terrain facts of the centre cell `c` (elevation, biome, ground, temperature, rainfall, slope, rock, river order, volcano), each only when the engine supplied it.
 fn terrain_lines(s: &mut Section, c: &Value) {
     if let Some(v) = fl(c, "elevation_m") {
         s.fact("elevation_m", "elevation", json!(v), format!("{} m above sea level", f0(v)));
@@ -877,6 +890,7 @@ fn survey(s: &mut Section, raw: &Value, p: &Value, ck: Option<f64>, notes: &mut 
         notes.na("land within 25 km", "the engine returned no terrain samples around the place");
         return;
     }
+    /// One terrain sample inside the survey radius: the sample, its distance in km and its compass bearing from the place.
     struct Pt<'a> {
         v: &'a Value,
         d: f64,
@@ -1050,6 +1064,7 @@ fn river_distance_km(river: &Value, px: f64, py: f64, ck: f64) -> Option<f64> {
     best.is_finite().then(|| best * ck)
 }
 
+/// Adds the landmarks within `RADIUS_KM` of the place, most important first, at most `MAX_LANDMARKS`, each with its distance, bearing, scale class and cause. If the landmark pass has not run, or the place has no position or the world no map width, says so as "not available" rather than listing none.
 fn landmarks(s: &mut Section, raw: &Value, p: &Value, ck: Option<f64>, notes: &mut Notes) {
     let Some(l) = raw.get("landmarks") else {
         notes.na("landmarks", "the landmark pass has not run for this world (Cartograph > Landmarks)");

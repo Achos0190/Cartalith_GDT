@@ -186,7 +186,7 @@ fn a_cold_world_matches_the_reference_and_moves_cirque_and_dune() {
     assert_ne!(base[4], 0, "...and the warm world's dunes were real");
 }
 
-/// `flow_hi` is a parameter here and a `riverFlowThresh(W,H)` call in the
+/// Protects: `flow_hi` is a parameter here and a `riverFlowThresh(W,H)` call in the
 /// reference. Feeding it a different threshold must move the floodplain
 /// count, or the parameter is not actually being read.
 #[test]

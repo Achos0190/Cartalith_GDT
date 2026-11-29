@@ -105,6 +105,7 @@ pub enum EditError {
 }
 
 impl std::fmt::Display for EditError {
+    /// The reason in words for the edit card, naming the limit that failed.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             EditError::Empty => write!(f, "the region holds no cells"),
@@ -157,6 +158,7 @@ pub struct RegionMask {
     pub boxed: bool,
 }
 
+/// `v` if it is a finite number; otherwise `BadNumber` naming `label`. Every number that reaches the rasteriser passes this, so a NaN never becomes a cell index.
 fn finite(label: &str, v: f64) -> Result<f64, EditError> {
     if v.is_finite() { Ok(v) } else { Err(EditError::BadNumber(format!("{label} is not a finite number"))) }
 }
@@ -1017,6 +1019,7 @@ pub fn run_rows(mask: &RegionMask, max_rows: usize, max_runs: usize) -> (usize, 
 /// for the staleness graph (the sculpt commit marks tiles the same way; every producer of tile ids
 /// tiles at 64 px, see `WorldGen::mark_and_recompute`).
 pub fn tiles_touched(mask: &RegionMask, gw: usize) -> Vec<usize> {
+    // The staleness graph's tile edge, 64 px: the same size every producer of tile ids uses (see the doc above and `WorldGen::mark_and_recompute`). Changing one without the others makes a marked tile miss its cells.
     const TILE: usize = 64;
     let tiles_x = gw.div_ceil(TILE);
     let mut out = Vec::new();
@@ -1076,19 +1079,22 @@ pub fn thumbnail_with(
     (tw, th, rgb)
 }
 
+/// Tests of the region rasteriser and the edit operations against hand-counted literals, with bit-for-bit identity checked outside the mask.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// A `gw x gh` field of the constant `v`.
     fn flat(gw: usize, gh: usize, v: f32) -> Vec<f32> {
         vec![v; gw * gh]
     }
 
+    /// A region spec that is one rectangle and no dabs.
     fn rect_spec(x: f64, y: f64, w: f64, h: f64) -> RegionSpec {
         RegionSpec { rect: Some([x, y, w, h]), dabs: vec![] }
     }
 
-    /// Protects the rasteriser's counting and clipping with literals: a 10 x 10 box is exactly 100
+    /// Protects: the rasteriser's counting and clipping with literals: a 10 x 10 box is exactly 100
     /// cells, a box hanging off the corner is clipped and says so, a shape wholly outside is refused.
     #[test]
     fn a_box_rasterises_to_its_exact_cell_count_and_clips_to_the_world() {
@@ -1100,7 +1106,7 @@ mod tests {
         assert_eq!(rasterise(&RegionSpec::default(), 64, 64), Err(EditError::Empty));
     }
 
-    /// F12 fixes 2 and 6: a painted stroke reports its end-to-end length and width in literal cells and its
+    /// Protects: F12 fixes 2 and 6: a painted stroke reports its end-to-end length and width in literal cells and its
     /// direction; a box and a single dab report none; the profile runs along that direction, rising where the
     /// ground rises. MUTATION: swap `axis` sign or the `+ 2.0 * path_r` and a literal goes red.
     #[test]
@@ -1126,7 +1132,7 @@ mod tests {
         assert_eq!(highest_m(&[], 0.0, 1000.0), None);
     }
 
-    /// Protects the size limits at their edges with literals. MUTATION: change `MAX_REGION_CELLS`
+    /// Protects: the size limits at their edges with literals. MUTATION: change `MAX_REGION_CELLS`
     /// or `MIN_REGION_CELLS` and one of the four assertions goes red.
     #[test]
     fn the_cell_limits_hold_at_their_edges() {
@@ -1138,7 +1144,7 @@ mod tests {
         assert_eq!(rasterise(&rect_spec(0.0, 0.0, 501.0, 500.0), 600, 600), Err(EditError::TooLarge(250_500)));
     }
 
-    /// Protects the dab rules: the radius range is the sculpt brush's (6..200), non-finite numbers
+    /// Protects: the dab rules: the radius range is the sculpt brush's (6..200), non-finite numbers
     /// and too many dabs are refused, never repaired.
     #[test]
     fn dabs_are_bounded_and_never_repaired() {
@@ -1155,7 +1161,7 @@ mod tests {
         assert!(rasterise(&ok, 64, 64).is_ok());
     }
 
-    /// A disc of radius 10 holds about pi r^2 = 314 cell centres; the exact counts are pinned as literals so a
+    /// Protects: A disc of radius 10 holds about pi r^2 = 314 cell centres; the exact counts are pinned as literals so a
     /// change to the centre rule (`+ 0.5`) or the inclusive edge turns it red. A dab centred ON a cell centre
     /// (32.5, 32.5) has lattice points at exactly distance 10 ((+-10, 0), (0, +-10), (+-6, +-8), (+-8, +-6): 12 of
     /// them), so only that case can tell `<=` from `<`: Gauss's count N(10) = 317 inclusive, 305 exclusive.
@@ -1167,11 +1173,12 @@ mod tests {
         assert_eq!(on_centre.count, 317, "the edge is inclusive: the 12 cells exactly 10 away are in");
     }
 
+    /// A 64 x 64 field at 0.5 (500 m at the tests' sea 0 and peak 1000 m), with its size.
     fn base_world() -> (Vec<f32>, usize, usize) {
         (flat(64, 64, 0.5), 64, 64)
     }
 
-    /// The core literal: sea 0, peak 1000 m, so 0.5 is 500 m. Raising a box by 100 m at constant
+    /// Protects: the core literal: sea 0, peak 1000 m, so 0.5 is 500 m. Raising a box by 100 m at constant
     /// full weight moves every region cell by exactly 0.1 and no other cell at all.
     #[test]
     fn a_constant_raise_moves_exactly_the_region_by_the_stated_metres() {
@@ -1200,7 +1207,7 @@ mod tests {
         assert_eq!((rep.capped, rep.floored, rep.became_sea, rep.became_land), (0, 0, 0, 0));
     }
 
-    /// The metres scale follows the world's own `metersPerUnit`: with sea 0.25 and peak 3000 m one
+    /// Protects: the metres scale follows the world's own `metersPerUnit`: with sea 0.25 and peak 3000 m one
     /// metre is 0.75/3000 height units, so a 400 m raise adds 0.1 exactly.
     #[test]
     fn the_height_scale_is_the_worlds_own_anchoring() {
@@ -1214,7 +1221,7 @@ mod tests {
         assert!((to_metres(0.5, 0.25, 3000.0) - 1000.0).abs() < 1e-9);
     }
 
-    /// A softness of 1 puts the maximum weight only at the deepest cells, so a raised long strip is a
+    /// Protects: A softness of 1 puts the maximum weight only at the deepest cells, so a raised long strip is a
     /// RIDGE: the centre line rises the full amount, the edges rise almost nothing. Literals: the strip
     /// is 40 x 10, the deepest cells are at distance 5.
     #[test]
@@ -1231,7 +1238,7 @@ mod tests {
         assert!(rep.max_up_m <= 300.0 + 1e-3 && rep.max_up_m > 299.9, "{rep:?}");
     }
 
-    /// Protects the per-cell limit with literals: a spike of 1.0 over 0.0 at peak 1000 m smoothed hard would
+    /// Protects: the per-cell limit with literals: a spike of 1.0 over 0.0 at peak 1000 m smoothed hard would
     /// fall 1000 m; the limit holds it to 600 m (0.6 units), and the report counts it. MUTATION: remove the
     /// limit pass and the spike falls to 0.0 (or the count is 0).
     #[test]
@@ -1254,7 +1261,7 @@ mod tests {
         assert!((rep.max_down_m - 600.0).abs() < 0.01, "{rep:?}");
     }
 
-    /// Protects the sculpt tools' clamp: a raise cannot pass the stamp's ceiling (`max(1, h0)`), and
+    /// Protects: the sculpt tools' clamp: a raise cannot pass the stamp's ceiling (`max(1, h0)`), and
     /// the report counts the cells it stopped; a lower cannot pass 0 and counts too.
     #[test]
     fn the_sculpt_clamp_stops_a_raise_at_the_ceiling_and_a_lower_at_zero_and_says_so() {
@@ -1273,7 +1280,7 @@ mod tests {
         assert_eq!(rep.floored, 400);
     }
 
-    /// Protects the smoothing: it moves a single spike toward its neighbours, never raises the
+    /// Protects: the smoothing: it moves a single spike toward its neighbours, never raises the
     /// maximum, writes only mask cells, and is the stamp's own blur (one pass at full weight on a
     /// spike of 1.0 over 0.0 leaves 0.0 + (1 - 0.0)... the centre becomes the neighbour average 0).
     #[test]
@@ -1292,7 +1299,7 @@ mod tests {
         assert_eq!(after[20 * 64 + 40], 1.0, "a spike outside the region is untouched");
     }
 
-    /// Protects "preview is what Apply does": the window path and a second run over a fresh window
+    /// Protects: "preview is what Apply does": the window path and a second run over a fresh window
     /// give bit-identical heights, and write-back changes no cell outside the mask.
     #[test]
     fn preview_and_apply_are_the_same_function_and_leave_the_outside_alone() {
@@ -1328,7 +1335,7 @@ mod tests {
         assert!(changed > 0, "the edit must change something");
     }
 
-    /// Protects every operation limit with literals, at the boundary and just above it.
+    /// Protects: every operation limit with literals, at the boundary and just above it.
     /// MUTATION: change any one constant and an assertion goes red.
     #[test]
     fn the_operation_limits_hold_at_their_edges() {
@@ -1353,7 +1360,7 @@ mod tests {
         assert!(check_ops(&[soft(1.01)]).is_err() && check_ops(&[soft(-0.01)]).is_err() && check_ops(&[soft(f64::NAN)]).is_err());
     }
 
-    /// A refused edit leaves the window untouched (the engine call's second wall).
+    /// Protects: A refused edit leaves the window untouched (the engine call's second wall).
     #[test]
     fn a_refused_edit_changes_nothing() {
         let field = flat(64, 64, 0.5);
@@ -1369,7 +1376,7 @@ mod tests {
         assert_eq!(w, keep);
     }
 
-    /// Protects `write_back`'s own mask rule (defence in depth: `apply_ops` already writes only mask cells, so a
+    /// Protects: `write_back`'s own mask rule (defence in depth: `apply_ops` already writes only mask cells, so a
     /// window altered OUTSIDE the mask is the only way to see it). A stray value planted outside the mask in the
     /// window must not reach the field; a value inside must. MUTATION: write every cell and the first assertion
     /// goes red.
@@ -1393,7 +1400,7 @@ mod tests {
         assert_eq!(f[32 * 64 + 32], 0.7);
     }
 
-    /// Protects `softness`: with Linear and softness 0 a cell two deep is already at full weight (the ramp is
+    /// Protects: `softness`: with Linear and softness 0 a cell two deep is already at full weight (the ramp is
     /// 1.5 cells wide); with softness 1 the same cell, in a region 5 deep, gets 2/5 of the amount. MUTATION:
     /// ignore softness and the two cases become equal.
     #[test]
@@ -1410,7 +1417,7 @@ mod tests {
         assert!((rise_at_depth_two(1.0) - 40.0).abs() < 0.01, "{}", rise_at_depth_two(1.0));
     }
 
-    /// The statistics are literal on a built field: a region whose left half is 0.4 and right half 0.6
+    /// Protects: the statistics are literal on a built field: a region whose left half is 0.4 and right half 0.6
     /// with sea 0.5 and peak 1000 m has min -200 m, max 200 m, mean 0, land fraction one half.
     #[test]
     fn stats_report_metres_land_fraction_and_slope() {
@@ -1433,7 +1440,7 @@ mod tests {
         assert!(stats(&mask, &field[..10], 64, 64, 0.5, 1000.0, None).is_none());
     }
 
-    /// Protects the model-facing description: rows are sampled every `ceil(h / max_rows)` cells, runs are
+    /// Protects: the model-facing description: rows are sampled every `ceil(h / max_rows)` cells, runs are
     /// literal inclusive ranges, a gap-ridden row is merged to the run cap and says it is approximate.
     #[test]
     fn run_rows_describe_the_shape_and_admit_when_lossy() {
@@ -1459,7 +1466,7 @@ mod tests {
         }
     }
 
-    /// Protects the tile ids: a region straddling the 64 px boundary touches every tile it overlaps.
+    /// Protects: the tile ids: a region straddling the 64 px boundary touches every tile it overlaps.
     #[test]
     fn tiles_touched_lists_every_overlapped_tile() {
         let m = rasterise(&rect_spec(60.0, 60.0, 10.0, 10.0), 200, 200).unwrap();
@@ -1467,7 +1474,7 @@ mod tests {
         assert_eq!(tiles_touched(&m, 200), vec![0, 1, 4, 5]);
     }
 
-    /// The thumbnail is bounded and the same scale for both states.
+    /// Protects: the thumbnail is bounded and the same scale for both states.
     #[test]
     fn a_thumbnail_is_bounded_and_dims_the_outside() {
         let field = flat(200, 200, 0.5);
@@ -1507,15 +1514,17 @@ mod tests {
         art_mask(10, 10, &refs, &[[14.5, 22.5], [30.5, 22.5], [46.5, 22.5]], 11.0)
     }
 
+    /// A gentle deterministic relief between 0.30 and 0.55 (a product of a sine and a cosine), so a stamp has slopes to work with and no cell is flat.
     fn hills(gw: usize, gh: usize) -> Vec<f32> {
         (0..gw * gh).map(|i| 0.30 + 0.25 * (((i % gw) as f32 * 0.13).sin() * ((i / gw) as f32 * 0.09).cos()).abs()).collect()
     }
 
+    /// A stamp operation of `kind` and `amount_m` with a smooth falloff and softness 0.5.
     fn stamp_op(kind: StampKind, amount_m: f64) -> EditOp {
         EditOp { op: Op::Stamp { kind, amount_m }, falloff: Falloff::Smooth, softness: 0.5 }
     }
 
-    /// Protects Ruling FW item 1's bound: EVERY cell outside a literal mask is bit-identical after each of
+    /// Protects: Ruling FW item 1's bound: EVERY cell outside a literal mask is bit-identical after each of
     /// the five stamps (compared as bit patterns, over the whole world, padding ring included), and the
     /// stamp really changes cells inside. MUTATION: make the stamp branch write every window cell, or
     /// multiply by 1 instead of the region's ramp `k`: the cliff (+-amount at the far edge) then moves
@@ -1556,7 +1565,7 @@ mod tests {
         }
     }
 
-    /// Protects "the preview is bit for bit the result": two independent evaluations of the same stamp
+    /// Protects: "the preview is bit for bit the result": two independent evaluations of the same stamp
     /// over fresh window copies agree to the bit, and the stamp has no random input. MUTATION: seed
     /// anything from a clock or a counter and the second run differs.
     #[test]
@@ -1574,7 +1583,7 @@ mod tests {
         }
     }
 
-    /// Protects `StampKind::peak_factor`: the model's `amount_m` is the strongest change, so the factor
+    /// Protects: `StampKind::peak_factor`: the model's `amount_m` is the strongest change, so the factor
     /// must be what the sculpt formula's strongest change is, MEASURED from `freehand_shape` itself with
     /// `amount` 1. MUTATION: change any factor in `peak_factor` or any constant of an arm.
     #[test]
@@ -1591,7 +1600,7 @@ mod tests {
         assert_eq!(factors, [1.0, 1.0, 1.5, 1.25, 1.5]);
     }
 
-    /// Protects the stamp's metres: a ridge of 100 m over a flat world (sea 0, peak 1000 m) raises its
+    /// Protects: the stamp's metres: a ridge of 100 m over a flat world (sea 0, peak 1000 m) raises its
     /// crest by 100 m within one f32 step and no more, and a volcano of 100 m peaks at 100 m, not 150.
     #[test]
     fn a_stamp_amount_is_the_strongest_change_in_metres() {
@@ -1605,7 +1614,7 @@ mod tests {
         }
     }
 
-    /// Protects the refusals: a drawn box has no path, so ridge, cliff and canyon refuse it with the
+    /// Protects: the refusals: a drawn box has no path, so ridge, cliff and canyon refuse it with the
     /// window untouched; mesa and volcano accept it and centre on a cell INSIDE the region. MUTATION:
     /// let `follows_path` return false, or drop the `boxed` test.
     #[test]
@@ -1631,7 +1640,7 @@ mod tests {
         }
     }
 
-    /// Protects the path digest: the same dabs in the same order give one digest, the same cells painted
+    /// Protects: the path digest: the same dabs in the same order give one digest, the same cells painted
     /// in the opposite order another (the region id alone cannot tell them apart). MUTATION: hash the
     /// cells instead of the points, or sort the points.
     #[test]
@@ -1650,7 +1659,7 @@ mod tests {
 
     // ---------------------------------------------------------------- Ruling FW item 2: the outline
 
-    /// Protects the trace with literal masks: a 3 x 2 block is one ring of its four corners, an L is six
+    /// Protects: the trace with literal masks: a 3 x 2 block is one ring of its four corners, an L is six
     /// corners, two blocks are two rings, in grid-edge coordinates offset by the mask's corner. MUTATION:
     /// keep collinear vertices, or drop the `x0`/`y0` offset.
     #[test]
@@ -1669,7 +1678,7 @@ mod tests {
         assert_eq!(mask_rings(&two).unwrap().len(), 2);
     }
 
-    /// Protects the refusals: a hole, and a piece pinched at a corner, are named and refused, never
+    /// Protects: the refusals: a hole, and a piece pinched at a corner, are named and refused, never
     /// traced into a ring that would paint the hole. MUTATION: skip the `used != total_edges` check.
     #[test]
     fn a_hole_is_refused_with_its_reason() {
@@ -1678,7 +1687,7 @@ mod tests {
         assert!(e.contains("hole"), "{e}");
     }
 
-    /// Protects the piece cap with a literal: 64 pieces trace, 65 are refused. MUTATION: change 64.
+    /// Protects: the piece cap with a literal: 64 pieces trace, 65 are refused. MUTATION: change 64.
     #[test]
     fn the_piece_cap_is_sixty_four() {
         let row = |n: usize| (0..n).map(|i| if i % 2 == 0 { '#' } else { '.' }).collect::<String>();
@@ -1690,7 +1699,7 @@ mod tests {
         assert_eq!(MAX_PAINT_PIECES, 64);
     }
 
-    /// Protects the clip-with-a-ramp rule (design s.5i item 2): a cliff is +-amount everywhere, so a hard
+    /// Protects: the clip-with-a-ramp rule (design s.5i item 2): a cliff is +-amount everywhere, so a hard
     /// cut at the mask edge would leave a wall. Over a flat world the change at cells touching the outside
     /// is a small fraction of the largest change, for every ramp that has a slope. MUTATION: drop `k` from
     /// the stamp branch's `want`.
@@ -1722,7 +1731,7 @@ mod tests {
         assert!(edge_max < 0.2 * all_max, "the change at the edge ({edge_max}) is not a small fraction of the largest ({all_max}): a wall");
     }
 
-    /// Protects the box rule for a region that is BOTH a box and painted: the union has a path in `path`
+    /// Protects: the box rule for a region that is BOTH a box and painted: the union has a path in `path`
     /// but is still a drawn box, so the path stamps refuse it. MUTATION: drop `mask.boxed ||`.
     #[test]
     fn a_box_plus_paint_still_refuses_the_path_stamps() {
@@ -1734,7 +1743,7 @@ mod tests {
         assert!(e.contains("drawn box has no path"), "{e}");
     }
 
-    /// Protects the radial centre's tie rule with a literal: a 6 x 4 block's deepest cells (depth 2) are
+    /// Protects: the radial centre's tie rule with a literal: a 6 x 4 block's deepest cells (depth 2) are
     /// the inner ring-free middle; the FIRST in row-major order wins, column 1, row 1 of the block. MUTATION:
     /// `>=` for `>` in `deepest_cell`.
     #[test]

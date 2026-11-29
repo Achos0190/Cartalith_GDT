@@ -468,7 +468,7 @@ fn env_u32(name: &str, default: u32) -> u32 {
     std::env::var(name).ok().and_then(|s| s.parse().ok()).unwrap_or(default)
 }
 
-/// **The EF-9.3 measurement.** Ignored: six worlds (minutes in release).
+/// Protects: **The EF-9.3 measurement.** Ignored: six worlds (minutes in release).
 #[test]
 #[ignore = "EF-9.3 measurement: minutes in release; run with --release --ignored --nocapture"]
 fn ef9_3_mixed_edge_measurement() {

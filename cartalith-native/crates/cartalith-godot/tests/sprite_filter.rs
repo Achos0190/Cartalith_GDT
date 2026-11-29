@@ -265,7 +265,7 @@ const ARMS: [(&str, BakeFilter, SpriteFilter); 4] = [
     ("premul+area (app)", BakeFilter::Premultiplied, SpriteFilter::Area),
 ];
 
-/// Protects Ruling CR's switched fix with measured bars, on the app's arm
+/// Protects: Ruling CR's switched fix with measured bars, on the app's arm
 /// (premultiplied bake + area blit), at ×1, ×4, ×16 and ×64:
 /// - **halo 0** on every sample and zoom (no dark fringe, no paper);
 /// - **ink mass 0.9-1.1** on every sample (the research's 0.95-1.05 band
@@ -330,7 +330,7 @@ fn both_switches_off_are_the_shipped_bake() {
     assert_eq!(render_item_with(&src, &t, 256, false, BakeFilter::Straight), cartalith_assets::render_item(&src, &t, 256, false));
 }
 
-/// Protects the area blit's arithmetic on a case solvable by hand: an
+/// Protects: the area blit's arithmetic on a case solvable by hand: an
 /// opaque 4×4 red sprite drawn at exactly 2×2 grid pixels on integer
 /// bounds paints those four pixels pure red and nothing else; drawn at
 /// (0.5, 0.5) it paints the corner pixel a quarter covered:

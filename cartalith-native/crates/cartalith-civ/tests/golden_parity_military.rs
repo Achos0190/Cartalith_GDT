@@ -120,7 +120,7 @@ fn place(
     }
 }
 
-/// Golden check of the wall specification, wall inference and place
+/// Protects: golden check of the wall specification, wall inference and place
 /// defensibility against values extracted from the reference, compared
 /// exactly (see the `check` closure below for why no tolerance is needed).
 #[test]
@@ -268,7 +268,7 @@ fn wall_spec_and_defensibility_match_the_reference() {
     );
 }
 
-/// `_umInferAge`, which the town rung's age test leans on. Already covered
+/// Protects: `_umInferAge`, which the town rung's age test leans on. Already covered
 /// by a unit test in `urban_adapter`; pinned here against the reference's
 /// own numbers because a drift in it silently moves the wall ladder.
 #[test]
@@ -284,7 +284,7 @@ fn infer_age_matches_the_reference() {
     }
 }
 
-/// Negative control: the ladder must not be a constant. If every rung
+/// Protects: negative control: the ladder must not be a constant. If every rung
 /// collapsed to one answer the test above would still pass its per-case
 /// assertions only by accident, so assert the spread directly.
 #[test]

@@ -3010,7 +3010,7 @@ impl WorldGen {
 /// they run under plain `cargo test -p cartalith-godot`.
 #[cfg(test)]
 mod tests {
-    /// Protects RR-T2 (Ruling HE): the town calls a watercourse a stream by the map's own headwater rank, so the
+    /// Protects: RR-T2 (Ruling HE): the town calls a watercourse a stream by the map's own headwater rank, so the
     /// adapter's copy of the constant must equal `HEADWATER_U_LO`, and the town's stream is narrower than its
     /// narrowest river. MUTATION: change either constant and this fails.
     #[test]
@@ -3117,7 +3117,7 @@ mod tests {
         assert!((s.u[a1 - 1] - 3.5).abs() < 1e-9 && (s.u[b0] - 6.5).abs() < 1e-9);
     }
 
-    /// A river whose last traced cells are water ends on the shore; one that
+    /// Protects: A river whose last traced cells are water ends on the shore; one that
     /// starts in water (a lake outlet) starts on it.
     #[test]
     fn a_stroke_ends_and_starts_on_the_shore() {

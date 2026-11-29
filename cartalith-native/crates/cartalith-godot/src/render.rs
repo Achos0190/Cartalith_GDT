@@ -15405,7 +15405,7 @@ mod shore_tests {
         0.5 * (a + b)
     }
 
-    /// Protects F22 (2026-11-21, "Animate water" removed): an appearance or settings JSON written before the
+    /// Protects: F22 (2026-11-21, "Animate water" removed): an appearance or settings JSON written before the
     /// removal still carries `"animate_water": true`, and it must load, keep every other member and not
     /// reappear on a re-save. `Npr` is `#[serde(default)]` with no `deny_unknown_fields`, which is what this pins.
     #[test]

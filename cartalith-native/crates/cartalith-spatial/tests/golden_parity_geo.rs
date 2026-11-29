@@ -247,6 +247,7 @@ fn cells_mask(cells: &'static [(i32, i32)]) -> impl Fn(i32, i32) -> bool {
 /// really uses all three decimals `toFixed(3)` keeps.
 #[test]
 fn geo_xy_matches_the_reference_when_the_cell_size_is_not_round() {
+    // The cell size in km: mapWidthKm 800 / GW 2048 = 0.390625, exact in binary, so the expected values below are reference outputs (JS `toFixed(3)` of x * K), not the Rust arithmetic checked against itself.
     const K: f64 = 0.390625;
     let want: &[((f64, f64), [f64; 2])] = &[
         ((0.0, 0.0), [0.0, 512.109]),

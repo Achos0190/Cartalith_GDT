@@ -233,12 +233,15 @@ pub trait WorldFacts {
 pub struct NoWorld(pub String);
 
 impl WorldFacts for NoWorld {
+    /// Unavailable, with this value's reason.
     fn ecology(&self) -> Fact<EcologyFacts> {
         Fact::Unavailable(self.0.clone())
     }
+    /// Unavailable, with this value's reason.
     fn sample(&self, _x: i64, _y: i64) -> Fact<SampleFacts> {
         Fact::Unavailable(self.0.clone())
     }
+    /// Unavailable, with this value's reason.
     fn summary(&self) -> Fact<SummaryFacts> {
         Fact::Unavailable(self.0.clone())
     }

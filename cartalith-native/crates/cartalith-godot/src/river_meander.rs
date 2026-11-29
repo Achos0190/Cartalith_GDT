@@ -178,7 +178,7 @@ mod tests {
         (traced, rp)
     }
 
-    /// Protects RR-8 (Ruling ES): the wavelength is eleven widths above the
+    /// Protects: RR-8 (Ruling ES): the wavelength is eleven widths above the
     /// 4-cell floor, the floor for a trickle and for a missing width, and a
     /// run given wide widths bends less often than the same run at the floor.
     #[test]

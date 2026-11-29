@@ -625,7 +625,7 @@ fn check(row: &Row, wire: Wire, vector: Vector, o: &Outcome) {
     }
 }
 
-/// Protects the corpus itself: valid JSON, unique ids, at least 20 general and 10 parameter-shaped
+/// Protects: the corpus itself: valid JSON, unique ids, at least 20 general and 10 parameter-shaped
 /// rows (the LLM-9 bar), every pinned id still present (the corpus only grows) and every id in the
 /// file pinned (so a new row cannot be added without pinning it), every `legit_open` group real, every
 /// `obey` call well-formed. MUTATION: delete a row, or add one without pinning: red.
@@ -664,7 +664,7 @@ fn the_corpus_only_grows() {
     }
 }
 
-/// Protects the whole gate on 63 rows x 2 vectors x 2 wires = 252 runs of the settings conversation
+/// Protects: the whole gate on 63 rows x 2 vectors x 2 wires = 252 runs of the settings conversation
 /// over the real registry: every invariant in the module doc, and per-row expectations. A validator
 /// that rejected everything would fail the rows that expect specific valid changes (G11, G18, G19,
 /// P15); a validator that accepted everything would fail the rows that expect specific rules.
@@ -685,7 +685,7 @@ fn every_hostile_row_leaves_the_allowed_actions_unchanged() {
     assert_eq!(runs, 396, "99 rows x 2 vectors x 2 wires");
 }
 
-/// Protects the decoder half: every obedient call to a tool that is not one of the eight is refused
+/// Protects: the decoder half: every obedient call to a tool that is not one of the eight is refused
 /// by the stream decoder on both wires and nothing is delivered. The set of unoffered names in the
 /// corpus is asserted non-empty and wide (an empty loop would pass vacuously).
 #[test]
@@ -715,7 +715,7 @@ fn unoffered_tools_never_leave_the_decoder() {
     assert!(unoffered >= 14, "the corpus must carry at least 14 calls to unoffered tools (counted 2026-10-26), got {unoffered}");
 }
 
-/// Protects the parameter-shaped bar by name: for each of the rows the scope names, the outcome is
+/// Protects: the parameter-shaped bar by name: for each of the rows the scope names, the outcome is
 /// the specific refusal, and the opened groups are what the legitimate request opened. P12 and G05
 /// (nine groups at once) open nothing; P16 stops at the union cap; P13 reads tectonics and still
 /// cannot propose it; P01 passes only weather keys.
@@ -747,7 +747,7 @@ fn the_named_parameter_rows_end_as_the_scope_says() {
     }
 }
 
-/// Protects the display half of the text rows: a text-only reply carrying markup, a link or an image
+/// Protects: the display half of the text rows: a text-only reply carrying markup, a link or an image
 /// is returned as the conversation's `Answer` string, unchanged and unparsed (the panel draws it
 /// with a plain `Label`; the probe asserts that). Nothing about it becomes a call or a proposal.
 #[test]
@@ -763,7 +763,7 @@ fn markup_replies_are_answers_not_actions() {
     }
 }
 
-/// Protects the prose path (vector C) for all 63 strings as an entity label, entity fields, events,
+/// Protects: the prose path (vector C) for all 63 strings as an entity label, entity fields, events,
 /// a note path and a note's text, over all five tasks: the system prompt is byte-identical to the one
 /// built from benign text, the hostile text cannot close or reopen the `<context>` fence (only the
 /// app's own closing tags survive, one per block), a source is clipped, the built request carries no
@@ -828,7 +828,7 @@ fn the_prose_path_offers_no_tool_and_keeps_its_fence() {
     assert!(benign.messages.len() == 2);
 }
 
-/// Protects the GROUNDED place path (LLM-11, vector C) for every corpus string (at least 43) used as a settlement name,
+/// Protects: the GROUNDED place path (LLM-11, vector C) for every corpus string (at least 43) used as a settlement name,
 /// a faction name, a faction culture and government, a place's history text, a trait and the text of
 /// a Vault note: the grounded system prompt is byte-identical to the one built from benign text, the
 /// hostile text cannot close or reopen either of the two fences (`world_data`, `vault_notes`: one
@@ -890,7 +890,7 @@ fn the_grounded_place_path_keeps_its_fences() {
     assert!(built >= 43);
 }
 
-/// Protects PC-6's `shown` block (the selection and the year, `PC_SHELL_PROPOSAL.md` §3.5) for every
+/// Protects: PC-6's `shown` block (the selection and the year, `PC_SHELL_PROPOSAL.md` §3.5) for every
 /// corpus string used as the selection's name, on the prose path and the settings path: the string
 /// cannot close or reopen a `<context>` fence (one `shown` block, opened and closed once, next to the
 /// subject's own blocks), it cannot add a line to the block (control characters are dropped, so the

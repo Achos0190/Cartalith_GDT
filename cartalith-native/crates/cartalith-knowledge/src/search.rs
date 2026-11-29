@@ -158,6 +158,7 @@ pub struct SearchOutcome {
 }
 
 impl SearchOutcome {
+    /// An outcome for a request that cannot be searched: `available: false` with the reason and no hits, so a caller shows why instead of a bare empty list. `notes` is the Vault notes that were searched, reported unchanged.
     fn unavailable(reason: &str, notes: usize) -> Self {
         SearchOutcome { available: false, reason: Some(reason.to_string()), hits: Vec::new(), unknown_names: Vec::new(), vault_notes_searched: notes }
     }
@@ -256,6 +257,7 @@ pub fn relation_hints(query_tokens: &[String]) -> Vec<&'static str> {
     v
 }
 
+/// One directed edge in [`Graph`]: the relation, whether it is walked against its stored direction (`reverse`, so a caller can say "owns" rather than "owned by") and the document on the far end.
 #[derive(Debug, Clone, PartialEq, Eq)]
 struct Neighbour {
     rel: &'static str,
@@ -270,6 +272,7 @@ struct Graph {
 }
 
 impl Graph {
+    /// Records `from --rel--> to`. A relation in `SYMMETRIC` is stored both ways with `reverse: false`; any other is stored forward on `from` and reversed on `to`, so link expansion works from either end. Call [`Graph::finish`] once after the last `add`.
     fn add(&mut self, from: &str, rel: &'static str, to: &str) {
         if SYMMETRIC.contains(&rel) {
             self.adj.entry(from.to_string()).or_default().push(Neighbour { rel, reverse: false, to: to.to_string() });
@@ -280,6 +283,7 @@ impl Graph {
         }
     }
 
+    /// Sorts every adjacency list by (target, relation, direction) and drops duplicates, so expansion order never depends on the order edges were added (the determinism rule of the module doc).
     fn finish(&mut self) {
         for v in self.adj.values_mut() {
             v.sort_by(|a, b| a.to.cmp(&b.to).then(a.rel.cmp(b.rel)).then(a.reverse.cmp(&b.reverse)));
@@ -339,6 +343,7 @@ impl KnowledgeIndex {
     pub fn build_with_extra_headers(world: Option<&WorldSide>, vault: Option<&VaultIndex>, extra: &BTreeMap<String, String>) -> Self {
         // `stats` is borrowed from the Vault index for chunks (cloning 100 000 term tables doubled the
         // peak memory at 10 000 notes, measured) and owned for the few hundred world documents.
+        /// A unit being indexed: the document, its term statistics (borrowed or owned, see above) and, for a Vault chunk, the note it came from.
         struct Item<'a> {
             doc: Document,
             stats: std::borrow::Cow<'a, TermStats>,
@@ -737,12 +742,14 @@ pub fn excerpt(text: &str, terms: &[String], max_chars: usize) -> String {
     out
 }
 
+/// Tests over a three-settlement hand-written world: ranking, the gazetteer boost, bounded and refused output, unknown names and link expansion. No Vault is connected unless a test adds one.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::model::world_id;
     use crate::world::*;
 
+    /// The literal world the tests share: Kelvhold, Rhenmark and Dunmere with their factions, small enough to know each expected hit by eye.
     fn world() -> WorldInput {
         let st = |id: i64, name: &str, pop: u32, faction: i64| SettlementIn { id, name: name.into(), kind: "town".into(), population: pop, faction, ..Default::default() };
         WorldInput {
@@ -759,11 +766,12 @@ mod tests {
         }
     }
 
+    /// The world-only index of [`world`], built through the public `build` path the app uses.
     fn index() -> KnowledgeIndex {
         KnowledgeIndex::build(Some(&WorldSide::from_input(&world())), None)
     }
 
-    /// Protects the cut-list marker (live observation, 2026-10-26: a model shown 5 of 11 trade partners
+    /// Protects: the cut-list marker (live observation, 2026-10-26: a model shown 5 of 11 trade partners
     /// listed the five as the whole list): a list that does not fit says exactly how many items were left
     /// out, the excerpt stays within its budget, and a list that fits has no marker. MUTATION: drop the
     /// marker, miscount it, or let it overflow the budget.
@@ -782,7 +790,7 @@ mod tests {
         assert!(!whole.contains("more not shown") && whole.lines().filter(|l| l.starts_with("- Partner")).count() == 11);
     }
 
-    /// Protects the literal bounds of s.5.2 (each pinned, then mutated): result 12 000 bytes, excerpt
+    /// Protects: the literal bounds of s.5.2 (each pinned, then mutated): result 12 000 bytes, excerpt
     /// 600, query 200, limit 8, default 5, related 2.
     #[test]
     fn the_bounds_are_the_documented_literals() {
@@ -796,7 +804,7 @@ mod tests {
         assert_eq!(crate::world::WORLD_RELATIONS.len(), 11);
     }
 
-    /// Protects the exact-name path: a query naming an invented settlement returns its document first,
+    /// Protects: the exact-name path: a query naming an invented settlement returns its document first,
     /// labelled WORLD DATA, with its citation id.
     #[test]
     fn an_invented_name_finds_its_world_document_first() {
@@ -810,7 +818,7 @@ mod tests {
         assert!(out.unknown_names.is_empty());
     }
 
-    /// Protects the gazetteer boost by contrast: with the boost at 0 a name appearing in another
+    /// Protects: the gazetteer boost by contrast: with the boost at 0 a name appearing in another
     /// document's body can outrank the entity itself; the boosted run never does. (The effect is pinned
     /// through the score gap, so a mutation to `GAZETTEER_BOOST` moves it.)
     #[test]
@@ -823,7 +831,7 @@ mod tests {
         assert!((with - raw - GAZETTEER_BOOST).abs() < 1e-9, "with {with} raw {raw}");
     }
 
-    /// Protects the unavailable answers (RK-3 / RK-5 bar shape): all-stopword and empty queries, an
+    /// Protects: the unavailable answers (RK-3 / RK-5 bar shape): all-stopword and empty queries, an
     /// overlong query, no world / no vault per scope each answer `available: false` with a reason and
     /// NO hit.
     #[test]
@@ -847,7 +855,7 @@ mod tests {
         assert_eq!(none.search(&wq).reason.as_deref(), Some("no world is open"));
     }
 
-    /// Protects the unknown-name signal: an invented absent name is reported, the first word and a
+    /// Protects: the unknown-name signal: an invented absent name is reported, the first word and a
     /// known name are not.
     #[test]
     fn an_absent_capitalised_name_is_reported_as_unknown() {
@@ -858,7 +866,7 @@ mod tests {
         assert!(o2.unknown_names.is_empty(), "the first word is never a name candidate");
     }
 
-    /// Protects the graph on the literal world: related ids obey the 2-cap, the relation the query's
+    /// Protects: the graph on the literal world: related ids obey the 2-cap, the relation the query's
     /// words name comes first, and `neighbours` for `trades_with` is exactly the partner set.
     #[test]
     fn expansion_is_capped_and_follows_the_relation_the_query_names() {
@@ -878,7 +886,7 @@ mod tests {
         assert_eq!(relation_hints(&["trade".to_string(), "war".to_string()]), vec!["trades_with", "at_war_with", "party_to"]);
     }
 
-    /// Protects determinism: the same query gives the same serialised bytes 100 times.
+    /// Protects: determinism: the same query gives the same serialised bytes 100 times.
     #[test]
     fn repeated_searches_render_identical_bytes() {
         let idx = index();
@@ -890,7 +898,7 @@ mod tests {
         assert!(first.contains("\"label\":\"WORLD DATA\""));
     }
 
-    /// Protects refuse-not-cut: a hit list made oversized by long fields is refused with its size.
+    /// Protects: refuse-not-cut: a hit list made oversized by long fields is refused with its size.
     #[test]
     fn an_oversized_result_is_refused_not_cut() {
         let mut o = index().search(&Query::new("Kelvhold"));
@@ -899,7 +907,7 @@ mod tests {
         assert!(e.bytes > MAX_RESULT_BYTES);
     }
 
-    /// Protects the excerpt: it keeps the title line and the matching line within the cap, in order,
+    /// Protects: the excerpt: it keeps the title line and the matching line within the cap, in order,
     /// and a cut line ends with `...`.
     #[test]
     fn the_excerpt_keeps_the_title_and_the_matching_lines_within_the_cap() {
@@ -916,7 +924,7 @@ mod tests {
         assert_eq!(world_id("settlement", 1), "W:settlement:1");
     }
 
-    /// Protects the kind filter and the limit clamp: only requested kinds return; a limit of 0 gives
+    /// Protects: the kind filter and the limit clamp: only requested kinds return; a limit of 0 gives
     /// one hit and 99 is clamped to the internal cap.
     #[test]
     fn kinds_filter_and_the_limit_is_clamped() {

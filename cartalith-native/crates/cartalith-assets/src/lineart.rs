@@ -833,6 +833,7 @@ pub fn ridge_widths(mask: &Mask) -> Vec<f64> {
 /// "outside" (scipy's convention), so a set filling the whole image has no
 /// finite distance and answers [`EDT_NONE`].
 pub fn edt(on: &[bool], w: usize, h: usize, of_background: bool) -> Vec<f64> {
+    // The "infinity" of the squared-distance parabolas: 1e20, the value Felzenszwalb and Huttenlocher's published code uses [recalled, not re-checked]. Far above any squared distance a real image produces; the final `>= INF / 2.0` test turns a pixel no parabola reached into `EDT_NONE`, which is what a caller sees.
     const INF: f64 = 1e20;
     let mut g = vec![0f64; w * h];
     for (gv, b) in g.iter_mut().zip(on.iter()) {
@@ -1150,6 +1151,7 @@ pub fn label_components(on: &[bool], w: usize, h: usize, eight: bool) -> (Vec<u3
     (labels, sizes)
 }
 
+/// Unit tests on small synthetic pages (see the module's own `//!` line): the distance transform against a brute force, the cleaning rules, the pyramid's level choice and the bake's single ink colour.
 #[cfg(test)]
 mod tests {
     //! Unit tests on small shapes built here. The four research samples and
@@ -1170,7 +1172,7 @@ mod tests {
         DecodedImage::new(n, n, rgba).unwrap()
     }
 
-    /// Protects the EDT's exactness: every distance equals a brute-force
+    /// Protects: the EDT's exactness: every distance equals a brute-force
     /// minimum over all background pixels, on a mask with irregular shapes
     /// (a jump flood, `build_coast_sdf`'s method, would fail this beyond one
     /// seed: `MISTAKES.md`, "Write an oracle").
@@ -1200,7 +1202,7 @@ mod tests {
         }
     }
 
-    /// Protects the EDT's "no background anywhere" answer: a full set has no
+    /// Protects: the EDT's "no background anywhere" answer: a full set has no
     /// finite distance, and says so with [`EDT_NONE`] rather than a
     /// plausible-looking number (`MISTAKES.md`, "no value as a plausible value").
     #[test]
@@ -1209,7 +1211,7 @@ mod tests {
         assert!(d.iter().all(|v| *v == 1e9));
     }
 
-    /// Protects Otsu: on a two-level image the threshold lands between the
+    /// Protects: Otsu: on a two-level image the threshold lands between the
     /// levels, so every dark pixel is ink and no light one is.
     #[test]
     fn otsu_splits_two_levels() {
@@ -1219,7 +1221,7 @@ mod tests {
         assert_eq!(v.iter().filter(|x| **x < t).count(), 250);
     }
 
-    /// Protects the paper flattening (research Finding 1): a solid block far
+    /// Protects: the paper flattening (research Finding 1): a solid block far
     /// larger than a narrow window, under a strong illumination gradient,
     /// stays solid, and the gradient's paper is not called ink.
     #[test]
@@ -1243,7 +1245,7 @@ mod tests {
         assert!(r.evidence.illumination > SCAN_ILLUMINATION, "a 30 % fall-off is scan-like: {:?}", r.evidence);
     }
 
-    /// Protects despeckle and pinhole fill: a 2 × 2 dust speck goes, a 2 × 2
+    /// Protects: despeckle and pinhole fill: a 2 × 2 dust speck goes, a 2 × 2
     /// pinhole inside a stroke is filled, and a 30 × 30 window stays open.
     /// Thresholds at 128² are 24·(128/1024)² = 0.375 → 1 and 0.19 → 1, so
     /// this runs at 1024² where the 24 / 12 px limits apply.
@@ -1268,7 +1270,7 @@ mod tests {
         assert_eq!(r.pinholes_filled, 1);
     }
 
-    /// Protects scans-only closing: on clean art Auto does not close, so two
+    /// Protects: scans-only closing: on clean art Auto does not close, so two
     /// strokes 1 px apart stay two; forced On merges them.
     #[test]
     fn auto_does_not_close_clean_art() {
@@ -1282,7 +1284,7 @@ mod tests {
         assert_eq!(r_on.components, 1);
     }
 
-    /// Protects the stroke floor (Ruling CR Q-L1): a 1 px line at 256²
+    /// Protects: the stroke floor (Ruling CR Q-L1): a 1 px line at 256²
     /// rendered at 32 px (0.125 px wide unfloored) is unbroken at alpha > 0.5
     /// in every column it crosses and carries about one pixel of ink per
     /// column (0.93 measured; bilinear sampling of the 128² level shaves the
@@ -1305,7 +1307,7 @@ mod tests {
         assert!(bold > faint * 1.5, "{bold} vs {faint}");
     }
 
-    /// Protects level selection (research Finding 5): no render reads more
+    /// Protects: level selection (research Finding 5): no render reads more
     /// than 4 texels per output pixel when a coarser level exists.
     #[test]
     fn level_choice_respects_four_texels_per_pixel() {
@@ -1320,7 +1322,7 @@ mod tests {
         assert_eq!(p.levels.last().unwrap().size, SDF_LEVEL_MIN);
     }
 
-    /// Protects the variant's colour contract (Ruling CQ Q4, halo 0): every
+    /// Protects: the variant's colour contract (Ruling CQ Q4, halo 0): every
     /// pixel with alpha is exactly the ink, every pixel without is (0,0,0,0).
     #[test]
     fn the_bake_is_one_ink_colour() {
@@ -1339,7 +1341,7 @@ mod tests {
         assert!(inked > 1000, "{inked}");
     }
 
-    /// Protects the refusals: blank paper, solid ink and empty images give
+    /// Protects: the refusals: blank paper, solid ink and empty images give
     /// a reason, not a blank variant.
     #[test]
     fn nothing_to_convert_is_an_error_not_a_blank_variant() {
@@ -1352,7 +1354,7 @@ mod tests {
         assert!(convert_line_art(&one, &o, 32).is_err());
     }
 
-    /// Protects transparency-as-paper: a keyed sprite (black strokes on
+    /// Protects: transparency-as-paper: a keyed sprite (black strokes on
     /// alpha 0) cleans exactly as the same strokes on white.
     #[test]
     fn transparency_reads_as_paper() {
@@ -1366,7 +1368,7 @@ mod tests {
         assert_eq!(clean_ink(&white, GapClosing::Off).0, clean_ink(&keyed, GapClosing::Off).0);
     }
 
-    /// Protects the two-scale ink test (`ink_by_two_scales`): on a 1024²
+    /// Protects: the two-scale ink test (`ink_by_two_scales`): on a 1024²
     /// page, a broad soft shadow (Gaussian, σ 30 px, 50 % deep) is dropped as
     /// shading, while a sharp 200 px solid block (wider than the stroke
     /// window, so it reaches the sharp-edge test) and a 4 px line crossing
@@ -1392,7 +1394,7 @@ mod tests {
         assert_eq!(r.components, 2, "{r:?}");
     }
 
-    /// Protects `working_image`'s pan scaling: a pan authored on the 256²
+    /// Protects: `working_image`'s pan scaling: a pan authored on the 256²
     /// family canvas moves the same fraction of the sprite at the 1024²
     /// working size (64 px family pan = 256 px working pan).
     #[test]
@@ -1450,7 +1452,7 @@ mod tests {
         DecodedImage::new(n, n, rgba).unwrap()
     }
 
-    /// Protects the grain half of scan detection ([`SCAN_GRAIN`]): an evenly
+    /// Protects: the grain half of scan detection ([`SCAN_GRAIN`]): an evenly
     /// lit page with ±6 levels of grain (no illumination fall-off, so only
     /// grain can say "scan") is detected and closed; the same page without
     /// grain is not. Both fixture scans also have a fall-off, so without
@@ -1465,7 +1467,7 @@ mod tests {
         assert!(!smooth.evidence.is_scan(), "{:?}", smooth.evidence);
     }
 
-    /// Protects the paper ceiling ([`PAPER_CEILING`]): on a grainy page whose
+    /// Protects: the paper ceiling ([`PAPER_CEILING`]): on a grainy page whose
     /// only mark is fainter than the ceiling, Otsu splits the paper's grain,
     /// and the ceiling is what keeps that split from becoming "ink". The
     /// answer is "no ink", not a variant of speckle.
@@ -1476,14 +1478,14 @@ mod tests {
         assert_eq!(err, LineArtError::NoInk);
     }
 
-    /// Protects the reflect boundary (scipy's `reflect`, not `mirror`).
+    /// Protects: the reflect boundary (scipy's `reflect`, not `mirror`).
     #[test]
     fn reflect_matches_scipy() {
         let got: Vec<usize> = (-3i64..7).map(|i| reflect(i, 4)).collect();
         assert_eq!(got, vec![2, 1, 0, 0, 1, 2, 3, 3, 2, 1]);
     }
 
-    /// Protects the sliding filters against a direct window computation.
+    /// Protects: the sliding filters against a direct window computation.
     #[test]
     fn sliding_filters_match_a_direct_window() {
         let line: Vec<f64> = (0..37).map(|i| ((i * 31) % 17) as f64).collect();

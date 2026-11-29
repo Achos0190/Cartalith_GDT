@@ -3988,7 +3988,7 @@ mod adjust_census_tests {
         assert_eq!(px, want.to_vec());
     }
 
-    /// Not a test: the ET-C2 cost measurement (scope risk "Cost: measure the
+    /// Protects: not a test: the ET-C2 cost measurement (scope risk "Cost: measure the
     /// stack pass at 2048² against `finish_rgb` at rest"). `finish_rgb` over a
     /// 2048 x 1311 buffer (the app's grid) with a local-contrast correction on
     /// (so the at-rest pass is the real per-pixel loop, not the early return),

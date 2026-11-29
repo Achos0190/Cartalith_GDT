@@ -272,10 +272,12 @@ pub fn private_marks(
     out
 }
 
+/// Tests of the private-note markers: every marker of both original lists is private as a literal row, and an ordinary note is not.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// The marker's label for a note, or `None` for an ordinary note.
     fn label(path: &str, text: &str) -> Option<String> {
         private_marker(path, text).map(|m| m.label())
     }
@@ -369,7 +371,7 @@ mod tests {
         }
     }
 
-    /// Protects the FAIL-CLOSED decision (Ruling DP): malformed frontmatter and an unrecognised
+    /// Protects: the FAIL-CLOSED decision (Ruling DP): malformed frontmatter and an unrecognised
     /// value on a flag or opt-out key are withheld, never read as public. Fail closed means withheld.
     /// MUTATION: make the unterminated-opener arm return `None` and the first row goes red.
     #[test]

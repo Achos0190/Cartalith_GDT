@@ -712,7 +712,7 @@ fn parallel_streaks(g: &GridWorld, plan: &RiverDrawPlan) -> (usize, usize) {
     (strips.len(), with)
 }
 
-/// The (factor, cap) grid: factors 1.0 (the shipped baseline), 2, 4, 8 crossed
+/// Protects: the (factor, cap) grid: factors 1.0 (the shipped baseline), 2, 4, 8 crossed
 /// with caps 32, 64, 100, 200 cells. `RC_GRID_WORLDS` limits the worlds.
 ///
 /// Per pair and world prints: comb-hidden strands (vs the unthinned plan) and
@@ -762,7 +762,7 @@ fn river_comb_grid() {
     }
 }
 
-/// Pictures for chosen pairs on the owner's world: `RC_PAIRS="f:c,f:c,..."`.
+/// Protects: pictures for chosen pairs on the owner's world: `RC_PAIRS="f:c,f:c,..."`.
 /// Left = the shipped plan, right = the pair, strands the pair hides
 /// beyond the shipped plan in red; the crop is the same dense crop as
 /// `river_comb_before_after`'s. Output `comb_246371_f<f>_c<c>.png` in `RC_OUT`.
@@ -801,7 +801,7 @@ fn river_comb_pair_pictures() {
     }
 }
 
-/// Diagnostic for the owner's world: of the runs DRAWN at the (8.0, 200) comb,
+/// Protects: diagnostic for the owner's world: of the runs DRAWN at the (8.0, 200) comb,
 /// why is each not a comb tooth? Counts by the first failing comb guard
 /// (order, tributary, discharge, joins another run, outlet not on a shore),
 /// split by whether the run is a straight strip, plus drawn-length shares.

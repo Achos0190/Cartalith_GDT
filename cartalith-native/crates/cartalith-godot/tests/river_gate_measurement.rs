@@ -595,7 +595,7 @@ fn gate2(ws: &WorldState, wrap: bool, gw: usize, gh: usize, km: f64, density: f6
 // The measurement.
 // ---------------------------------------------------------------------------
 
-/// Protects nothing by assertion beyond "the fixture reached the code" (each
+/// Protects: nothing by assertion beyond "the fixture reached the code" (each
 /// world has drawn rivers, shore mouths and order >= 3 navigable cells; every
 /// pooled size has at least one). Prints, per world and pooled per shape, the
 /// gate-1 and gate-2 tables `RIVER_GATE_MEASUREMENTS.md` quotes, with timing.
@@ -1120,7 +1120,7 @@ fn chain_breaks(ws: &WorldState, wrap: bool, gw: usize, gh: usize, km: f64, dens
     (b, navs)
 }
 
-/// **Chain breaks** (`RIVER_GATE_MEASUREMENTS.md` "Chain breaks"): sorts every
+/// Protects: **Chain breaks** (`RIVER_GATE_MEASUREMENTS.md` "Chain breaks"): sorts every
 /// place the planner's navigable chain drops below order 3 into a cause, over
 /// the same seed matrix as [`river_gate_measurement`], prints examples, and
 /// sizes two candidate fixes (topological Strahler; topological Strahler plus

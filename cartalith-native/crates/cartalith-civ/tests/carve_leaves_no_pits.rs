@@ -68,7 +68,7 @@ fn on_path(cls: &[u8], w: usize, polys: &[Vec<(f64, f64)>]) -> Vec<u8> {
         .collect()
 }
 
-/// A lowland valley stepping diagonally, walls 0.001 high, floor falling
+/// Protects: A lowland valley stepping diagonally, walls 0.001 high, floor falling
 /// 0.0002 a step (slower than `drop`): no lake before any carve.
 #[test]
 fn a_diagonal_trench_no_longer_classifies_as_a_string_of_lakes() {
@@ -104,7 +104,7 @@ fn a_diagonal_trench_no_longer_classifies_as_a_string_of_lakes() {
     assert_eq!(lakes(&new), 0, "the network carve leaves no lake anywhere on the map");
 }
 
-/// A tributary that crossed a deep hole reaches the trunk far below the
+/// Protects: A tributary that crossed a deep hole reaches the trunk far below the
 /// trunk's floor; the trunk is carved first, as trace order has it.
 #[test]
 fn a_confluence_no_longer_classifies_as_a_lake() {
@@ -140,7 +140,7 @@ fn a_confluence_no_longer_classifies_as_a_lake() {
     assert!(on_path(&new_cls, w, &polys).iter().all(|&c| c == 0), "every channel cell is land");
 }
 
-/// A long trunk across a plain 0.005 above sea level: the old accumulated
+/// Protects: A long trunk across a plain 0.005 above sea level: the old accumulated
 /// floor walked under sea level and the ocean flooded the valley from the
 /// mouth -- the "trunk vanishes into a sea-classed valley" report.
 #[test]
@@ -174,7 +174,7 @@ fn a_lowland_trunk_is_not_drowned_by_the_ocean() {
     assert_eq!(ocean(&new_cls), ocean(&build_water_bodies(&base, w, h, SEA, false, None).classification), "the sea is exactly the uncarved sea");
 }
 
-/// A run that stops short of its outlet: the channel ends at x = 15 and the
+/// Protects: A run that stops short of its outlet: the channel ends at x = 15 and the
 /// valley goes on down to the sea uncarved. The old floor, falling `drop` a
 /// step, sank the run's last reach below the cell it drains through -- the
 /// long channel-shaped lakes the probe's ×8 frames showed.

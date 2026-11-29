@@ -1947,7 +1947,7 @@ mod civ_merge_tests {
 
 /// Tests for [`province_cell_counts`], the Territory tab's per-province cell
 /// count, over plain integer grids.
-/// Protects the staleness half of Ruling EV's restore / revert pair (`OUTSTANDING_WORK.md`'s river-combs row): a
+/// Protects: the staleness half of Ruling EV's restore / revert pair (`OUTSTANDING_WORK.md`'s river-combs row): a
 /// failed new-world run's revert must leave the stage graph as it was before the restore marked hydrology and
 /// climate changed, instead of leaving the open world's indicator saying "stale" over a table that is its own again.
 #[cfg(test)]
@@ -1971,7 +1971,7 @@ mod rules_staleness_tests {
         STAGES.iter().map(|st| (g.stale_tiles(st.id()), (0..g.tile_count()).map(|t| g.version(st.id(), t)).collect())).collect()
     }
 
-    /// The restore makes hydrology and climate stale; the revert gives back exactly the pre-restore reading,
+    /// Protects: the restore makes hydrology and climate stale; the revert gives back exactly the pre-restore reading,
     /// versions included (a version that moved would invalidate caches keyed on it for nothing).
     #[test]
     fn a_revert_restores_the_staleness_the_world_had_before_the_restore() {
@@ -1988,7 +1988,7 @@ mod rules_staleness_tests {
         assert!(saved.is_none(), "the copy is spent by the revert");
     }
 
-    /// With no copy, or one of another tiling, the revert over-reports rather than guessing: climate and civ
+    /// Protects: with no copy, or one of another tiling, the revert over-reports rather than guessing: climate and civ
     /// stale (downstream of the hydrology and climate it marks changed), as before the copy existed.
     #[test]
     fn a_revert_without_a_matching_copy_marks_the_downstream_stale() {
@@ -2802,7 +2802,7 @@ mod civ_pipeline_tests {
         cartalith_civ::timeline::civ_year_diff(&tl, year)
     }
 
-    /// Protects F24 (2026-11-21, village seeding only existed inside the first generation): the keep path
+    /// Protects: F24 (2026-11-21, village seeding only existed inside the first generation): the keep path
     /// with `seed_villages` adds hamlet villages to a world generated WITHOUT them. Premise: the fixture's
     /// `civ.villages` is off, so 0 villages exist. After one seeding: `added > 0` (literal bound below),
     /// every old settlement kept with its tid and name, the new ones tid-unique, in `village_tids`, hamlets
@@ -2909,7 +2909,7 @@ mod civ_pipeline_tests {
         }
     }
 
-    /// Protects Ruling EX's wiring (owner report 2026-11-14) on a real world
+    /// Protects: Ruling EX's wiring (owner report 2026-11-14) on a real world
     /// (the 256 x 192 app fixture): `civ.river_front` reaches placement through
     /// `compute_civilisation`'s suitability context, so switching it off moves
     /// towns, and with it on (the fixture's own setting, the app's) the
@@ -2930,7 +2930,7 @@ mod civ_pipeline_tests {
         assert!(mean(&on) > mean(&off), "the term only adds: {} vs {}", mean(&on), mean(&off));
     }
 
-    /// Protects Ruling EX's follow-up (owner 2026-11-14: *"per town placement is
+    /// Protects: Ruling EX's follow-up (owner 2026-11-14: *"per town placement is
     /// critical. If it misses it just looks silly"*) on a real world (the
     /// 256 x 192 app fixture, villages on): with `civ.river_front` on, the
     /// settlements whose proxy square (`um_site_kind_radius_cells`) holds the
@@ -3011,7 +3011,7 @@ mod civ_pipeline_tests {
         }
     }
 
-    /// Protects Ruling FF item 5 (owner 2026-11-15) on a real world (the 256 x
+    /// Protects: Ruling FF item 5 (owner 2026-11-15) on a real world (the 256 x
     /// 192 app fixture): with `civ.map_rivers` on, the network the civ pass sites
     /// towns and prices roads on is the map's own (`WorldState::stream_order`):
     /// every settlement's panel `river_order` reading is the map's order at its
@@ -3055,7 +3055,7 @@ mod civ_pipeline_tests {
         assert!(cells(&on) != cells(&off) || paths(&on) != paths(&off), "the switch moved no town and no road");
     }
 
-    /// Protects Ruling FF item 6 (owner 2026-11-15): `harbour_badge` keeps a
+    /// Protects: Ruling FF item 6 (owner 2026-11-15): `harbour_badge` keeps a
     /// radius badge only with sea in the town box and never makes one, on a
     /// synthetic coast (sea west of `x = 10` on a 64-cell, 800 km grid, a cell
     /// 12.5 km); and on the 256 x 192 app fixture, with `civ.harbour_box` on,
@@ -3098,7 +3098,7 @@ mod civ_pipeline_tests {
         assert!(on.sea_routes.len() <= off.sea_routes.len(), "fewer ports, no more lanes: {} vs {}", on.sea_routes.len(), off.sea_routes.len());
     }
 
-    /// Protects Ruling FI items 1 and 3 (owner 2026-11-16) on the 256 x 192 app
+    /// Protects: Ruling FI items 1 and 3 (owner 2026-11-16) on the 256 x 192 app
     /// fixture: with `civ.port_shore` on (and `civ.harbour_box`, as shipped),
     /// at least one town moves (premise), every town that moved is within
     /// `SHORE_NUDGE_KM` of where it stood with the switch off, every harbour
@@ -3147,7 +3147,7 @@ mod civ_pipeline_tests {
         assert!(ports(&on) > ports(&off), "the nudge recovers harbours: {} vs {}", ports(&on), ports(&off));
     }
 
-    /// Protects Ruling FK item 2 (owner 2026-11-16) on the 256 x 192 app
+    /// Protects: Ruling FK item 2 (owner 2026-11-16) on the 256 x 192 app
     /// fixture, with the shore nudge and the box gate off so the badge is the
     /// radius test alone and no town moves: with `civ.port_reach` on, the
     /// badged towns are a strict subset of those badged with it off (premise:
@@ -3181,7 +3181,7 @@ mod civ_pipeline_tests {
         }
     }
 
-    /// Protects Ruling FI item 2 (owner 2026-11-16) on the 256 x 192 app
+    /// Protects: Ruling FI item 2 (owner 2026-11-16) on the 256 x 192 app
     /// fixture: `civ.map_crossings` moves no town (it prices roads only, after
     /// placement) and changes the road network (premise: the fixture's roads
     /// cross rivers the map draws below the flow threshold), and with it on
@@ -3221,7 +3221,7 @@ mod civ_pipeline_tests {
         assert!(river_cells.iter().any(|&i| c_off[i] == 0.0), "premise: off, some drawn river cell is free");
     }
 
-    /// Protects owner Ruling EU item 1's contract on a real world (the 256 x 192
+    /// Protects: owner Ruling EU item 1's contract on a real world (the 256 x 192
     /// app fixture, villages on): with `civ.merge_ways` on, the network joins
     /// exactly the same settlement pairs in the same order as with it off (only
     /// paths move), the merged network draws fewer kilometres of road (each
@@ -9458,7 +9458,7 @@ mod preview_binding_tests {
         preview_land_mask_inner(&|k| m.get(k).cloned(), preview_w, target_w)
     }
 
-    /// Protects NWP-2's acceptance: the binding's parameter path builds the
+    /// Protects: NWP-2's acceptance: the binding's parameter path builds the
     /// same `WorldParams` `generate_sized`/`generate_world_structure_sized`
     /// would (`with_call_args` over the stored params), and its mask equals
     /// `preview::land_mask` for them, byte for byte -- Classic and archetype.
@@ -30801,7 +30801,7 @@ fn parse_vm_rss_kb(status: &str) -> Option<i64> {
 mod process_resident_tests {
     use super::*;
 
-    /// Protects the Android readout: the kB figure is taken from `VmRSS`, not
+    /// Protects: the Android readout: the kB figure is taken from `VmRSS`, not
     /// from the `VmHWM` peak line beside it, and a missing line is `None`
     /// (which the caller turns into `-1`, never `0`).
     #[test]
@@ -30818,7 +30818,7 @@ Threads:	43
 "), None);
     }
 
-    /// Protects the desktop readout: on the test host the process is running,
+    /// Protects: the desktop readout: on the test host the process is running,
     /// so a real resident figure exists and is more than 1 MiB.
     #[cfg(any(windows, target_os = "linux"))]
     #[test]

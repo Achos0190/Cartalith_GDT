@@ -72,7 +72,7 @@ fn img_files(dir: &Path) -> Vec<String> {
     v
 }
 
-/// Protects the core promise: a library written by one process is read back by another with the same record, the same pixels,
+/// Protects: the core promise: a library written by one process is read back by another with the same record, the same pixels,
 /// the same pin kind ids. Literal expectations for the counts.
 #[test]
 fn a_synced_library_comes_back_identical_after_a_restart() {
@@ -98,7 +98,7 @@ fn a_synced_library_comes_back_identical_after_a_restart() {
     assert_eq!(b.db.get("custom:naval/lighthouse").unwrap().meta.tags, vec!["coast".to_string(), "tall".to_string()]);
 }
 
-/// Protects "write incrementally": an unchanged library costs no write, adding one picture writes exactly that picture (no
+/// Protects: "write incrementally": an unchanged library costs no write, adding one picture writes exactly that picture (no
 /// existing file is rewritten), and removing one deletes exactly its file.
 #[test]
 fn a_sync_writes_only_what_changed() {
@@ -126,7 +126,7 @@ fn a_sync_writes_only_what_changed() {
     assert_eq!(img_files(&sc.store()), before);
 }
 
-/// Protects the time budget: a budget too small for the work leaves it `pending` with the index NOT written (it would name
+/// Protects: the time budget: a budget too small for the work leaves it `pending` with the index NOT written (it would name
 /// pictures that are not on disk), and repeating the call finishes it to the same store an unbounded sync writes.
 #[test]
 fn a_small_budget_spreads_the_work_and_never_writes_an_index_ahead_of_its_pictures() {
@@ -155,7 +155,7 @@ fn a_small_budget_spreads_the_work_and_never_writes_an_index_ahead_of_its_pictur
     assert_eq!((rep.items, rep.skipped.len()), (12, 0));
 }
 
-/// Protects atomicity: a successful write leaves no `.tmp`; a write whose rename cannot happen (the target is a non-empty
+/// Protects: atomicity: a successful write leaves no `.tmp`; a write whose rename cannot happen (the target is a non-empty
 /// directory) fails, removes its temporary and leaves the target as it was; a stale `.tmp` from a crash is swept at open and
 /// never read, and the intact index beside it loads.
 #[test]
@@ -182,7 +182,7 @@ fn writes_are_atomic_and_a_stale_temporary_is_swept() {
     assert!(!sc.store().join("index.json.tmp").exists() && img_files(&sc.store()).iter().all(|n| !n.ends_with(".tmp")));
 }
 
-/// Protects "a corrupt or partial entry is skipped with a warning, never silently repaired": a truncated picture, a picture
+/// Protects: "a corrupt or partial entry is skipped with a warning, never silently repaired": a truncated picture, a picture
 /// replaced by a different valid one (name and content disagree), a missing picture and a key that tries to leave the directory
 /// are each reported by name and skipped; their slots and every other picture load; the damaged files are moved aside, not
 /// deleted, and a later sync does not delete them.
@@ -224,7 +224,7 @@ fn damaged_entries_are_skipped_reported_and_kept_aside() {
     assert_eq!(rep3.items, 2);
 }
 
-/// Protects the corrupt-index rule: an index that is not JSON, or has another store_version, is moved aside (not deleted), the
+/// Protects: the corrupt-index rule: an index that is not JSON, or has another store_version, is moved aside (not deleted), the
 /// library starts empty, and garbage collection stays off so the pictures it named are still on disk after a sync.
 #[test]
 fn an_unreadable_index_is_moved_aside_and_deletes_nothing() {
@@ -255,7 +255,7 @@ fn an_unreadable_index_is_moved_aside_and_deletes_nothing() {
     }
 }
 
-/// Protects the migration: a first start with Ruling FP's `custom_pins.zip` (a real pack written by this session's own exporter)
+/// Protects: the migration: a first start with Ruling FP's `custom_pins.zip` (a real pack written by this session's own exporter)
 /// and no index imports its pins with the same kind ids, writes the store at once, and renames the zip to `.migrated`; the next
 /// start loads the store alone and a leftover zip is ignored.
 #[test]
@@ -288,7 +288,7 @@ fn a_legacy_custom_pins_zip_is_migrated_once_into_the_store() {
     assert!(rep3.skipped.len() == 1 && bad.exists());
 }
 
-/// Protects "an emptied library is saved as emptied": clearing the library and syncing leaves a store that loads empty and holds
+/// Protects: "an emptied library is saved as emptied": clearing the library and syncing leaves a store that loads empty and holds
 /// no picture file (a deleted import does not come back at the next start).
 #[test]
 fn a_cleared_library_stays_cleared() {
@@ -306,7 +306,7 @@ fn a_cleared_library_stays_cleared() {
     assert!(store.size_bytes() > 0, "the (small) index is still there");
 }
 
-/// Protects the content key: it names the pixels and the shape (equal bytes, different width, give different keys), and
+/// Protects: the content key: it names the pixels and the shape (equal bytes, different width, give different keys), and
 /// `is_valid_key` accepts exactly the shape `content_key` writes.
 #[test]
 fn the_content_key_names_pixels_and_shape_and_validates() {

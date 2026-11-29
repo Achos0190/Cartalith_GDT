@@ -664,12 +664,14 @@ mod tests {
     /// A fresh, empty directory under the system temp dir, removed on drop.
     struct TempTree(PathBuf);
     impl TempTree {
+        /// Creates an empty directory named for `tag` and the process id, removing a leftover from a crashed run first.
         fn new(tag: &str) -> TempTree {
             let p = std::env::temp_dir().join(format!("cartalith_ap8_{tag}_{}", std::process::id()));
             let _ = fs::remove_dir_all(&p);
             fs::create_dir_all(&p).unwrap();
             TempTree(p)
         }
+        /// Writes `bytes` at `rel` under the tree, creating the folders.
         fn file(&self, rel: &str, bytes: &[u8]) {
             let p = self.0.join(rel);
             fs::create_dir_all(p.parent().unwrap()).unwrap();
@@ -677,6 +679,7 @@ mod tests {
         }
     }
     impl Drop for TempTree {
+        /// Removes the whole tree; a failure is ignored.
         fn drop(&mut self) {
             let _ = fs::remove_dir_all(&self.0);
         }

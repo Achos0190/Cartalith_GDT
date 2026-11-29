@@ -559,6 +559,7 @@ fn unavailable(reason: &str) -> Value {
     json!({"available": false, "reason": harden_text(reason, MAX_REASON_CHARS, false)})
 }
 
+/// A hardened string at `k`, cut to `max` characters, or `None` when absent, not a string or empty after hardening (so an empty value reads as absent, not as a blank query).
 fn str_field(m: &Map<String, Value>, k: &str, max: usize) -> Option<String> {
     m.get(k).and_then(Value::as_str).map(|s| harden_text(s, max, false)).filter(|s| !s.is_empty())
 }

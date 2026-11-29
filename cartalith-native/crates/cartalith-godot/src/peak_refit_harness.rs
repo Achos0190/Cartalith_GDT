@@ -217,7 +217,7 @@ fn write_frame(dir: &str, name: &str, ws: &cartalith_engine::WorldState, civ: &c
     enc.write_header().unwrap().write_image_data(&up).unwrap();
 }
 
-/// Ruling IH (owner, 2026-11-29; `HEIGHT_DISTRIBUTION_SCOPE.md` HD-1): the height-distribution arms. The same eight
+/// Protects: ruling IH (owner, 2026-11-29; `HEIGHT_DISTRIBUTION_SCOPE.md` HD-1): the height-distribution arms. The same eight
 /// seeds and four extents, the app's world with `hypsometry_earth` off ("before") and on ("after"), everything else
 /// the app's (`peak_earth` on). Per world it prints the bars' inputs: median and mean land metres and the land share
 /// below 1 km against Earth's (median 420.5 m, `cartalith_terrain::hypsometry::EARTH_MEDIAN_LAND_M`); the cells whose
@@ -344,7 +344,7 @@ fn measure_height_distribution() {
     }
 }
 
-/// Ruling II (owner, 2026-11-29): why lake area about halves at 800-2 400 km with `hypsometry_earth` on. For the
+/// Protects: ruling II (owner, 2026-11-29): why lake area about halves at 800-2 400 km with `hypsometry_earth` on. For the
 /// five usual seeds (483920, 912345, 246371, 83744, 51203) at 800, 1 200 and 2 400 km, the app's world with the switch
 /// off and on. Per world it prints the shipped lakes (`CivData::water_bodies`, cells and 4-connected lakes), the same
 /// flood without the water balance (`render::water_bodies_floored_balanced` with no balance), and the above-sea
@@ -460,7 +460,7 @@ fn measure_lowland_lakes() {
     }
 }
 
-/// Ruling IJ (owner, 2026-11-29): the lowland climate under Earth hypsometry, three arms per world -- `off` (no
+/// Protects: ruling IJ (owner, 2026-11-29): the lowland climate under Earth hypsometry, three arms per world -- `off` (no
 /// remap, the world the climate base was tuned on), `ii` (Ruling IH's remap with Ruling II's follow-ups, the app before
 /// this ruling) and `ij` (the same remap with `hypsometry_climate`, the re-anchored sea-level base). The five usual
 /// seeds at 800, 1 200 and 2 400 km and, for disclosure, the planet. The lowland `L` is chosen on an INPUT, never on

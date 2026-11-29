@@ -133,6 +133,7 @@ fn override_axes(o: &cartalith_civ::religion_profile::AxisOverrides) -> BTreeMap
     m
 }
 
+/// An `absent` map with the one entry `field` to `reason`, the renderer's way of saying "not available (reason)" for that field.
 fn absent1(field: &str, reason: &str) -> Absent {
     let mut a = Absent::new();
     a.insert(field.to_string(), reason.to_string());
@@ -690,6 +691,7 @@ impl WorldGen {
     }
 }
 
+/// Tests of the world collector on three generated 512-wide worlds, counting each kind of document from the engine's own tables rather than from the structs the renderer read.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -700,6 +702,7 @@ mod tests {
     /// keeps a world to seconds and still places dozens of settlements; the count is asserted so a
     /// fixture cannot silently become empty.
     const SEEDS: [i32; 3] = [71077345, 24601, 9137];
+    // Grid width of the test worlds, 512, so a world generates in seconds and still has dozens of settlements; the settlement count is asserted so an empty world cannot pass.
     const GW: usize = 512;
 
     /// One generated world through the app's own parameters, its civilisation layer, and the
@@ -708,6 +711,7 @@ mod tests {
         crate::fh_r2_baseline::generate_world(seed, 800.0, 8, GW)
     }
 
+    /// Generates the world for `seed` and collects its knowledge input, as the app does, with no landmarks, conflicts or journeys.
     fn collect(seed: i32) -> (WorldInput, CivData, cartalith_engine::WorldState, usize) {
         let (ws, civ, gh, p) = world(seed);
         let kw = KnowledgeWorld { civ: &civ, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: p.map_width_km, seed, world: p.world, peak_m: p.peak_m, river_kind_map: p.urban_river_kind_map };
@@ -715,11 +719,12 @@ mod tests {
         (input, civ, ws, gh)
     }
 
+    /// How many rendered documents are of `kind`.
     fn doc_count(docs: &[cartalith_knowledge::model::Document], kind: &str) -> usize {
         docs.iter().filter(|d| d.kind == kind).count()
     }
 
-    /// Protects RK-1's coverage bar on three real worlds: every settlement, faction, religion,
+    /// Protects: RK-1's coverage bar on three real worlds: every settlement, faction, religion,
     /// government, culture, province, continent, volcano and relation has a document, counted
     /// INDEPENDENTLY from `CivData` and the engine tables (not from the input structs the renderer
     /// read), and the world is not empty. MUTATION: skip one kind in `input` and its count goes red.
@@ -748,7 +753,7 @@ mod tests {
         }
     }
 
-    /// Protects the figures: for every settlement and faction on three real worlds the document's
+    /// Protects: the figures: for every settlement and faction on three real worlds the document's
     /// numbers equal the engine's, recounted from `CivData` with a different loop (a filter and a
     /// sum, not the renderer's input). Also the owner/capital/coastal words, the province name, and
     /// the claimed-cell count against the raw grid. MUTATION: render `pop + 1` and the first assert fails.
@@ -848,7 +853,7 @@ mod tests {
         assert!(on_river_all >= 1, "no settlement of the three seeds sits on a river: the river line was never checked with a real order");
     }
 
-    /// Protects the trade bar (the relational ground truth): for every settlement the partner ids in
+    /// Protects: the trade bar (the relational ground truth): for every settlement the partner ids in
     /// its document equal the partner set recounted from the raw flows, in BOTH directions, and a
     /// settlement with no flow says so. Run on three worlds. MUTATION: drop the `to` side in
     /// `render_settlement` and the partner sets differ.
@@ -897,7 +902,7 @@ mod tests {
         }
     }
 
-    /// Protects ownership/faith/government edges against the roster, recounted: for every settlement
+    /// Protects: ownership/faith/government edges against the roster, recounted: for every settlement
     /// `owned_by` its faction, for every faction `adheres_to` its religion's document and `governed_by`
     /// its government, `located_in` its province. RK-4's getter-equality bar for these relations.
     #[test]
@@ -925,7 +930,7 @@ mod tests {
         }
     }
 
-    /// Protects determinism and the size cap on real worlds: two renders are byte-identical (a
+    /// Protects: determinism and the size cap on real worlds: two renders are byte-identical (a
     /// 64-bit FNV over every id and body) and no document exceeds 6 000 bytes.
     #[test]
     fn two_renders_are_byte_identical_and_under_the_cap_on_three_seeds() {
@@ -948,7 +953,7 @@ mod tests {
         }
     }
 
-    /// Protects the relation rows: each faction pair's stance and value equal a direct call of
+    /// Protects: the relation rows: each faction pair's stance and value equal a direct call of
     /// `civ_faction_relations` over the roster (the engine's own function), and the no-claim-grid
     /// case renders `not available` rather than a number.
     #[test]
@@ -979,7 +984,7 @@ mod tests {
         assert!(f1.body.contains("claimed cells: not available"), "{}", f1.body);
     }
 
-    /// Protects the province rule on a settlement the generated worlds never produce (every site in
+    /// Protects: the province rule on a settlement the generated worlds never produce (every site in
     /// the three fixture worlds lies in a province): with its cell's province raster value set to 0
     /// the document says no province covers it (a real "none"), and with the raster removed the
     /// document says the raster is not KNOWN (an absent figure, a different statement). MUTATION:
@@ -990,6 +995,7 @@ mod tests {
         let s = civ.settlements[0].clone();
         let cell = s.placement.y * GW + s.placement.x;
         civ.provinces[cell] = 0;
+        /// The knowledge input for the (edited) civ data with fixed 800 km, peak 1 000 m and a non-wrapping world.
         fn input_of(civ: &CivData, ws: &cartalith_engine::WorldState, gh: usize) -> WorldInput {
             KnowledgeWorld { civ, ws, gw: GW, gh, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[0], world: false, peak_m: 1000.0, river_kind_map: crate::params::defaults().urban_river_kind_map }.input(&StoryParts { landmarks: &[], conflicts: &[], journeys: &[] })
         }
@@ -1002,7 +1008,7 @@ mod tests {
         assert!(body.contains("province: not available (the province raster is not known"), "{body}");
     }
 
-    /// Protects the Story-layer conversions on literal values (no engine run exists for them in a
+    /// Protects: the Story-layer conversions on literal values (no engine run exists for them in a
     /// fresh world): a conflict, a journey and a landmark each keep their figures, an unset conflict
     /// outcome is absent (not an empty note), and a landmark names its nearest settlement.
     #[test]
@@ -1046,7 +1052,7 @@ mod tests {
         assert!(docs.iter().any(|d| d.id == "W:landmark:7" && d.body.contains("kind: waterfall")));
     }
 
-    /// RK-1's timing bar, MEASURED (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.8: "render plus index build at
+    /// Protects: RK-1's timing bar, MEASURED (`RAG_KNOWLEDGE_BASE_RESEARCH.md` s.8: "render plus index build at
     /// the default grid, target at most 1 s median, min..max reported, run alone"). `#[ignore]`d: a
     /// timing is a measurement, not an assertion. Three worlds at the default 2048-wide grid; per world
     /// five repetitions of (a) collecting the input from the engine state, (b) rendering the
@@ -1098,7 +1104,7 @@ mod tests {
         println!("median over the three worlds: collect {:.3} s, render {:.3} s, build {:.3} s, render+build {:.3} s", m(|x| x.0), m(|x| x.1), m(|x| x.2), m(|x| x.1) + m(|x| x.2));
     }
 
-    /// Protects RK-8's preparation on three real worlds: the vault is written (the note count equals
+    /// Protects: RK-8's preparation on three real worlds: the vault is written (the note count equals
     /// the files on disk), the questions meet RK-0's size bar, the same world prepares to the SAME
     /// hash and questions twice (determinism), and the questions round-trip through the JSON the
     /// driver reads. MUTATION: skip `write_to` and the on-disk count goes red.
@@ -1109,6 +1115,7 @@ mod tests {
             let dir = std::env::temp_dir().join(format!("cart-rk8-prepare-{seed}-{}", std::process::id()));
             let _ = std::fs::remove_dir_all(&dir);
             let (hash, notes, json) = WorldGen::eval_prepare(&input, &dir).unwrap();
+            /// The number of files under `d`, recursively.
             fn count(d: &std::path::Path) -> usize {
                 std::fs::read_dir(d).unwrap().map(|e| e.unwrap().path()).map(|p| if p.is_dir() { count(&p) } else { 1 }).sum()
             }
@@ -1127,7 +1134,7 @@ mod tests {
         std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("..").join("cartalith-knowledge").join("tests").join("fixtures")
     }
 
-    /// REGENERATES the three committed fixtures (`knowledge_eval_<seed>.json`) from real generated
+    /// Protects: REGENERATES the three committed fixtures (`knowledge_eval_<seed>.json`) from real generated
     /// worlds: the world input as this bridge collects it today, the synthetic-vault hash and the
     /// questions. `#[ignore]`d on purpose (it writes files); run it, commit the three files, and
     /// `fixtures_are_current_for_all_three_seeds` in `cartalith-knowledge` then holds.
@@ -1145,7 +1152,7 @@ mod tests {
         }
     }
 
-    /// Protects the fixtures' provenance: the world inside each committed fixture EQUALS what this
+    /// Protects: the fixtures' provenance: the world inside each committed fixture EQUALS what this
     /// bridge collects from the engine today, so the fixture is a real producer's output and not a
     /// hand-written sentinel (`MISTAKES.md`: build a fixture from the real producer's output). A
     /// change to world generation, the civilisation layer or this collection that is not followed by a

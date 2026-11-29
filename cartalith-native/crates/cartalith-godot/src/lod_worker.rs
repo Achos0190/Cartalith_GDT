@@ -2230,7 +2230,7 @@ mod tests {
         }
     }
 
-    /// **3D-3's determinism claim, extended to the heights** (§5, 3D-3: "the
+    /// Protects: **3D-3's determinism claim, extended to the heights** (§5, 3D-3: "the
     /// determinism test extended to the heights"). Relief tiles from the worker
     /// pool equal the main thread's `render_tile_relief` bit for bit in colour
     /// AND relief, their vertex grid equals `geometry_grid` of that relief, the
@@ -3401,7 +3401,7 @@ mod tests {
         assert!(marked(&c_px) > marked(&b_px), "the bank line must be marked as river: {} -> {}", marked(&b_px), marked(&c_px));
     }
 
-    /// Protects Ruling BO in the worker path: a snapshot built with a forced
+    /// Protects: Ruling BO in the worker path: a snapshot built with a forced
     /// lake draws it into its tiles. A land block on the test world's
     /// plateau is forced, and the tile over it must differ from the unforced
     /// tile there while every pixel away from the block is unchanged -- the
@@ -3490,7 +3490,7 @@ mod tests {
         Arc::new(ColourPaint::new(ColourPaintDoc { version: DOC_VERSION, visible: true, marks: vec![m] }, 2.0 * kpc).expect("layer"))
     }
 
-    /// Protects CP-2's tile producer (`MISTAKES.md`: attaching a capability is
+    /// Protects: CP-2's tile producer (`MISTAKES.md`: attaching a capability is
     /// not the consumer reading it): a snapshot with no colour paint carries
     /// no [`COLOUR_PAINT_TAG`] (every app world keys as before CP-2); one with
     /// a layer carries the tag, fingerprints differently (a stored unpainted
@@ -3535,7 +3535,7 @@ mod tests {
         let moved = a.iter().zip(&b).filter(|(x, y)| x != y).count();
         assert!(moved > 100, "the colour paint must reach the centre tile ({moved} bytes moved)");
     }
-    /// Protects Ruling EQ item 1 on the tile path (the same `apply_lit` the
+    /// Protects: Ruling EQ item 1 on the tile path (the same `apply_lit` the
     /// screen and export call): a stroke's per-point strength moves the tile
     /// key (the fingerprint hashes the whole document), and a stroke fading
     /// from strength 0 to 1 draws a centre tile with less colour at its start

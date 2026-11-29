@@ -62,7 +62,7 @@ fn read(m: &MilWorld, view: &CivView, wrap: bool, params: &cartalith_engine::Civ
     (rows, g)
 }
 
-/// Protects Ruling GI's military half on two real worlds: with every faction deleted there is no
+/// Protects: Ruling GI's military half on two real worlds: with every faction deleted there is no
 /// faction army (zero manpower rows), and every settlement holds its own garrison, `Some`, finite,
 /// the whole of its own force, equal to `loose_garrison` read with the world's base ag-tech (Ruling
 /// GK item 2); a town-sized place has a positive one, with the switch off too (the zero-faction
@@ -105,7 +105,7 @@ fn zero_factions_military_is_settlement_garrisons_only() {
     }
 }
 
-/// Protects the collapse and recovery timeline on a zero-faction world: both modes run on the
+/// Protects: the collapse and recovery timeline on a zero-faction world: both modes run on the
 /// loose settlements, record their years, keep every settlement loose and every population
 /// finite, and a recorded year's military reading is again garrisons only.
 #[test]
@@ -133,7 +133,7 @@ fn zero_factions_timeline_runs_collapse_and_recovery() {
     assert!(civ.civ_goto_year(last.year), "the cursor loads a recorded zero-faction year");
 }
 
-/// Protects the economy, relations, belief, town layouts and the assistant's knowledge documents
+/// Protects: the economy, relations, belief, town layouts and the assistant's knowledge documents
 /// on a zero-faction world: trade runs between loose settlements with finite flows, there is no
 /// relation pair, a 100-year belief run leaves finite shares, the largest town lays out with the
 /// faith a loose place reads, and the knowledge base renders no faction or relation document, a
@@ -189,7 +189,7 @@ fn zero_factions_economy_relations_and_knowledge() {
     }
 }
 
-/// Protects the save format on a zero-faction world: the roster round-trips as Unclaimed alone
+/// Protects: the save format on a zero-faction world: the roster round-trips as Unclaimed alone
 /// (not re-seeded to six, which an empty `factions.json` would do), every settlement stays loose,
 /// and a faction can be added to the reopened roster.
 #[test]
@@ -203,7 +203,7 @@ fn zero_factions_save_and_reopen() {
     assert_eq!(back.faction_roster.add(), 1);
 }
 
-/// Protects SG-02's Recompute civilisation (`CivRebuild::Downstream`, the keep path) on a
+/// Protects: SG-02's Recompute civilisation (`CivRebuild::Downstream`, the keep path) on a
 /// zero-faction world: the kept settlements stay loose and no rebuilt territory cell names a
 /// faction the (Unclaimed-only) roster does not hold, so the recompute cannot resurrect a deleted
 /// faction's id.
@@ -229,7 +229,7 @@ fn zero_factions_recompute_keeps_the_world_loose() {
     assert!(merged.territory.iter().all(|&t| t >= 0 && t < n), "territory names a faction the roster lacks");
 }
 
-/// Protects Ruling GK on a real world that keeps its six factions: with `civ.loose_garrisons` off
+/// Protects: Ruling GK on a real world that keeps its six factions: with `civ.loose_garrisons` off
 /// every garrison equals MM-6's (`civ_garrisons`, unclaimed places `None`); with it on, every
 /// faction place keeps exactly the same figure and every unclaimed place gains its own
 /// (`loose_garrison` at the world's base ag-tech), and changing `civ.base_ag_tech` moves the
@@ -275,7 +275,7 @@ fn loose_garrisons_switch_in_a_world_with_factions() {
     assert!(found, "premise: some seed has both claimed and unclaimed settlements");
 }
 
-/// Protects Ruling GK's §7p split as literals: off at the parity boundary (`WorldParams::defaults`),
+/// Protects: Ruling GK's §7p split as literals: off at the parity boundary (`WorldParams::defaults`),
 /// on in the app (`params::defaults`). MUTATION: flip either default and this goes red.
 #[test]
 fn loose_garrisons_is_off_at_the_parity_boundary_and_on_in_the_app() {
@@ -283,7 +283,7 @@ fn loose_garrisons_is_off_at_the_parity_boundary_and_on_in_the_app() {
     assert!(crate::params::defaults().civ.loose_garrisons);
 }
 
-/// Protects Ruling HK's generation half on three seeds (one wrapped): a world generated with 0
+/// Protects: Ruling HK's generation half on three seeds (one wrapped): a world generated with 0
 /// factions places settlements with none claimed, the same stage-for-stage output as the deletion
 /// route on the settlement list's loose-ness, no NaN in any placed figure, and a save and reopen
 /// returns the same loose world. The three seeds are 12345, 707 and 483920 (the city-state
@@ -303,7 +303,7 @@ fn zero_factions_generates_on_three_seeds_and_round_trips() {
     }
 }
 
-/// Protects the Ruling GI route staying equal to the native one on what it shares: deleting six
+/// Protects: the Ruling GI route staying equal to the native one on what it shares: deleting six
 /// factions leaves every settlement loose on a roster of Unclaimed alone, as generating with 0 does.
 #[test]
 fn deleting_every_faction_still_reaches_the_same_state() {
@@ -321,7 +321,7 @@ fn zero_view(ws: &cartalith_engine::WorldState, civ: &CivData, gh: usize, p: &ca
     view_of(&cost.spheres(s, &civ.territory, GW, gh, p.world, minor_seats(&p.civ)), s, year)
 }
 
-/// Protects Ruling HK (owner, 2026-11-22: "put 0 here and have the city-state sphere of influence
+/// Protects: Ruling HK (owner, 2026-11-22: "put 0 here and have the city-state sphere of influence
 /// behaviour as default for everything") on three real 0-faction worlds with `civ.city_states` on, as
 /// the app default has it: every settlement is in a sphere (100 %), the seats include minor ones
 /// below `CITY_STATE_MIN_POP`, spheres hold land, and none holds a claimed cell. Prints the

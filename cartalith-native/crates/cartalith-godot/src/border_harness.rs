@@ -329,7 +329,7 @@ where
     }
 }
 
-/// Protects nothing (pins nothing): prints Ruling GO's bars over the three
+/// Protects: nothing (pins nothing): prints Ruling GO's bars over the three
 /// research seeds. Asserts only that each world reached the code (a border and
 /// owned land exist) and that the roads did not move with the strength, which
 /// is the ruling's own "roads bit-identical" bar.
@@ -372,7 +372,7 @@ fn border_harness() {
     }
 }
 
-/// Protects nothing (pins nothing): Ruling HR's measurement. Per seed and grid
+/// Protects: nothing (pins nothing): Ruling HR's measurement. Per seed and grid
 /// width, on the app's parameters (`civ.border_friction` 0.6), with the
 /// faction territory held fixed: "before" is the nearest-seat provinces
 /// (`civ_generate_provinces` over the world's own territory), "after" is the
@@ -473,7 +473,7 @@ fn province_harness() {
     assert!(measured > 0, "no world had a province seam to measure");
 }
 
-/// Protects Ruling HR at the app boundary on a real small world: at 0 the
+/// Protects: Ruling HR at the app boundary on a real small world: at 0 the
 /// provinces are the nearest-seat split and do not follow the terrain; at 0.6
 /// they differ from it (the fixture reaches the growth) with the same list (so
 /// every `Province::id` the vault links by is unchanged), an edit-free

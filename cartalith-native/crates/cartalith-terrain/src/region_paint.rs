@@ -75,10 +75,12 @@ pub fn paint_cell(paint: &ColourPaint, x: usize, y: usize, km_per_cell: f64, wat
     paint.apply(c, PaintQuery { x_km: (x as f64 + 0.5) * km_per_cell, y_km: (y as f64 + 0.5) * km_per_cell, px_km: km_per_cell, water })
 }
 
+/// Tests of region colour paint on ASCII-art masks: it never spills past the mask, water inside keeps its colour, the ring is in kilometres, and bad input is refused.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// A mask from rows of text at offset (x0, y0): `#` is a cell in the region, anything else is not.
     fn art(x0: usize, y0: usize, rows: &[&str]) -> RegionMask {
         let (w, h) = (rows[0].len(), rows.len());
         let cells: Vec<bool> = rows.iter().flat_map(|r| r.bytes().map(|b| b == b'#')).collect();
@@ -86,13 +88,15 @@ mod tests {
         RegionMask { x0, y0, w, h, cells, count, clipped: false, path: vec![], path_r: 0.0, boxed: false }
     }
 
+    // A backdrop colour with three distinct channels, so a swapped channel in a paint result shows.
     const GREY: [f64; 3] = [120.0, 130.0, 140.0];
 
+    /// True when (x, y) is inside the mask's box and its cell is set.
     fn inside(m: &RegionMask, x: usize, y: usize) -> bool {
         x >= m.x0 && y >= m.y0 && x < m.x0 + m.w && y < m.y0 + m.h && m.cells[(y - m.y0) * m.w + (x - m.x0)]
     }
 
-    /// Protects Ruling FW item 2's bound: over a 40 x 30 world, a literal mask with a notch and two pieces,
+    /// Protects: Ruling FW item 2's bound: over a 40 x 30 world, a literal mask with a notch and two pieces,
     /// every cell centre OUTSIDE the mask returns the backdrop's exact bits and every cell INSIDE changes,
     /// for both offered blends, at a footprint of one cell and of a quarter of a cell (deeper zoom). The
     /// kilometre scale is 2.5 km per cell so a unit slip (cells for km) fails. MUTATION: trace the ring one
@@ -127,7 +131,7 @@ mod tests {
         }
     }
 
-    /// Protects the land-only default: a water cell inside the region keeps its colour. MUTATION: set
+    /// Protects: the land-only default: a water cell inside the region keeps its colour. MUTATION: set
     /// `land_only` to false.
     #[test]
     fn water_inside_the_region_keeps_its_colour() {
@@ -137,7 +141,7 @@ mod tests {
         assert_ne!(paint_cell(&layer, 1, 1, 1.0, false, GREY), GREY);
     }
 
-    /// Protects the literal ring and its kilometres: a 3 x 2 block at (5, 7) with 2 km cells is the rectangle
+    /// Protects: the literal ring and its kilometres: a 3 x 2 block at (5, 7) with 2 km cells is the rectangle
     /// (10, 14) to (16, 18). MUTATION: change the scaling or the offset.
     #[test]
     fn the_ring_is_in_kilometres() {
@@ -148,7 +152,7 @@ mod tests {
         assert_eq!((marks[0].rgb, marks[0].opacity, marks[0].land_only), ([1, 2, 3], 0.5, true));
     }
 
-    /// Protects the refusals: no map width, a hole, a bad opacity. Each is an error in words, never a default.
+    /// Protects: the refusals: no map width, a hole, a bad opacity. Each is an error in words, never a default.
     #[test]
     fn no_scale_a_hole_and_a_bad_opacity_are_refused() {
         let m = art(0, 0, &["###", "###", "###"]);

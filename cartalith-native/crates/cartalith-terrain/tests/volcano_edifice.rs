@@ -180,7 +180,7 @@ fn provinces_traced(model: EdificeModel) -> (Vec<f32>, cartalith_terrain::Volcan
     (field, trace)
 }
 
-/// Protects VA-5 (`EdificeModel::Morphometric`, Ruling CW): no RNG draw
+/// Protects: VA-5 (`EdificeModel::Morphometric`, Ruling CW): no RNG draw
 /// moves (every edifice's position, setting, kind and age equal the
 /// morphological model's); a scoria cone's radius is its standing height
 /// over twice the cited fresh H/W of 0.179 (a literal), floored at the
@@ -225,7 +225,7 @@ fn morphometric_resizes_cinders_and_splits_strato_craters_without_moving_the_str
     assert_ne!(f_morph, f_va5, "the morphometry moved nothing");
 }
 
-/// Protects VA-5's cinder radius law on a grid fine enough to resolve it
+/// Protects: VA-5's cinder radius law on a grid fine enough to resolve it
 /// (40 km over 200 cells, 0.2 km per cell; the feature clamp is 0.12 of 160
 /// = 19.2 cells): every scoria cone between the stamp's 2-cell floor and that
 /// clamp has exactly its standing height over twice the cited fresh H/W of
@@ -263,7 +263,7 @@ fn morphometric_cinder_radius_is_the_cited_aspect_ratio() {
     assert!(exact >= 5, "only {exact} cinder cones inside the law's range; the test reaches too little");
 }
 
-/// Protects owner Ruling CX item 4's grid-aware cinder law on the same
+/// Protects: owner Ruling CX item 4's grid-aware cinder law on the same
 /// fixture: with it on, every scoria cone's radius is `max(0.45 * standing
 /// metres / (2 * 0.179), 2.5 cells)` (literals: the measured kept share and
 /// floor, and the cited fresh H/W), the stamp's own 2-cell floor and the

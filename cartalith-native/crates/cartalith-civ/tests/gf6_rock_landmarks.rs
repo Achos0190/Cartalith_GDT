@@ -56,7 +56,7 @@ fn run(ws: &WorldState, p: &WorldParams, rock: Option<&RockView>) -> LandmarkRes
     landmark::generate(&inp, &LandmarkSettings::default(), p.tect.seed as u64)
 }
 
-/// The refusals by gate: no column refuses outright; the app's world has
+/// Protects: the refusals by gate: no column refuses outright; the app's world has
 /// strength and no knickpoints, with the processes-off reason; a
 /// processes-on world has knickpoints on land channel cells only.
 #[test]
@@ -91,7 +91,7 @@ fn the_rock_view_refuses_by_gate_and_marks_knickpoints_only_with_the_processes_o
     }
 }
 
-/// On a real app world, every rock formation stands on rock of `s` at least
+/// Protects: on a real app world, every rock formation stands on rock of `s` at least
 /// 0.55 and names it; without the view the kind is `NoTerrain`.
 #[test]
 fn rock_formations_on_a_real_world_stand_on_strong_rock() {
@@ -113,7 +113,7 @@ fn rock_formations_on_a_real_world_stand_on_strong_rock() {
     assert_eq!((f.candidates, f.limit), (0, LandmarkLimit::NoTerrain));
 }
 
-/// The rock formation and waterfall funnels on every seed: rock formation on
+/// Protects: the rock formation and waterfall funnels on every seed: rock formation on
 /// the app's own world (strength only), and waterfall on the processes-on
 /// world with the knickpoints withheld and given. Prints; asserts only
 /// non-empty populations and the domain identity.

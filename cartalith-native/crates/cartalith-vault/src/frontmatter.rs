@@ -511,7 +511,7 @@ mod tests {
         assert!(aliases("# Kelvhold\naliases: Kelv\n").is_empty(), "no frontmatter");
     }
 
-    /// Protects (VE-5): the Properties form's read. Scalars are read whole (a comma in `title` is not a
+    /// Protects: (VE-5): the Properties form's read. Scalars are read whole (a comma in `title` is not a
     /// separator, a quoted value loses its quotes, a bare `key:` is an empty scalar), block and inline
     /// lists are items, file order is kept, a note with no frontmatter is `None`, and a malformed block
     /// or a repeated key lists what it can but is not editable.

@@ -452,7 +452,7 @@ pub(crate) fn geo_clock_readout_parts(p: &cartalith_engine::WorldParams, tau: f6
 mod geo_clock_readout_tests {
     use super::{geo_clock_readout_parts, GEO_CLOCK_INERT_REASON};
 
-    /// Protects GF-7's readout (§4.12 "The UI") on the app's own parameters:
+    /// Protects: GF-7's readout (§4.12 "The UI") on the app's own parameters:
     /// inert with its reason while `geology_processes` is off (the app
     /// today), the would-be counts still shown so the slider says what it
     /// will do, glacial listed because the app runs that pass and coastal not
@@ -475,7 +475,7 @@ mod geo_clock_readout_tests {
         assert_eq!(counts, "stream power 9 it \u{b7} hillslope 8 passes \u{b7} glacial 8 passes");
     }
 
-    /// Protects GF-13's model-time wording under the relief switch
+    /// Protects: GF-13's model-time wording under the relief switch
     /// (`GEOLOGY_FIRST_SCOPE.md` §4.16, §7 GF-13): with `relief_model` on the
     /// first clause names construction scaled by τ, since the light pass's
     /// stream power does not run there; τ is shown clamped (4.5 reads 4.00,

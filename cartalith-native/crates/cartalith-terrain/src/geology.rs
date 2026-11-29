@@ -892,7 +892,7 @@ pub fn build_geology(inp: &GeologyInputs) -> GeologyColumn {
 mod tests {
     use super::*;
 
-    /// Every table value, as a literal (`MISTAKES.md`: never assert a constant
+    /// Protects: every table value, as a literal (`MISTAKES.md`: never assert a constant
     /// against itself). Order: s, κ, θc, γ, ρ.
     #[test]
     fn rock_table_values_are_the_scope_values() {
@@ -948,7 +948,7 @@ mod tests {
         assert_eq!(ROCK_PROPS.iter().filter(|p| p.soluble).count(), 1);
     }
 
-    /// Marinos & Hoek (2000) Table 2, as read from the paper for GF-1.
+    /// Protects: marinos & Hoek (2000) Table 2, as read from the paper for GF-1.
     #[test]
     fn hoek_brown_mi_is_marinos_and_hoek_table_2() {
         // Protects: `ROCK_PROPS`'s Hoek-Brown `mi` values against Marinos &
@@ -972,7 +972,7 @@ mod tests {
         }
     }
 
-    /// Each rock's `s` lies inside its Selby class's quoted band, and the
+    /// Protects: each rock's `s` lies inside its Selby class's quoted band, and the
     /// bands are the quoted literals.
     #[test]
     fn strength_sits_inside_its_selby_band() {
@@ -1042,7 +1042,7 @@ mod tests {
         }
     }
 
-    /// §2.5's exposure rule, each branch, with the boundary cases.
+    /// Protects: §2.5's exposure rule, each branch, with the boundary cases.
     #[test]
     fn exposure_rule_each_branch() {
         // Protects: every branch of §2.5's exposure rule — cap above/at/below
@@ -1210,7 +1210,7 @@ mod tests {
         assert!(c.regolith.iter().all(|&v| v == 0.0));
     }
 
-    /// A basin far from the margin: limestone at low latitude, sandstone at
+    /// Protects: A basin far from the margin: limestone at low latitude, sandstone at
     /// high, both over shale; the rim outside the low keeps its basement.
     #[test]
     fn structural_lows_take_a_cover_by_latitude() {

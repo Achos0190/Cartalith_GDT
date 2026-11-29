@@ -97,6 +97,7 @@ impl ActionLedger {
         self.returned.is_empty()
     }
 
+    /// Records that `id` was shown to the model by a list, search or preloaded pack. Only ids recorded here are acceptable in a later proposal, so an action the model never saw cannot be proposed (see [`ActionLedger::knows`]).
     fn note(&mut self, id: &str) {
         self.returned.insert(id.to_owned());
     }
@@ -575,6 +576,7 @@ pub struct ActionVerdict {
 }
 
 impl ActionVerdict {
+    /// A verdict that failed as a whole (the call's shape was wrong), carrying the broken rule and a plain reason, with no valid and no rejected actions.
     fn structural(rule: ActionRule, why: impl Into<String>) -> Self {
         ActionVerdict { structural: Some((rule, why.into())), summary: None, valid: vec![], rejected: vec![] }
     }

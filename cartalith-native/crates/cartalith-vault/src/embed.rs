@@ -496,6 +496,7 @@ fn canonical_root(fs: &provider::FsVault) -> Option<std::path::PathBuf> {
     root.canonicalize().ok()
 }
 
+/// Tests of the embed syntax and the provider's default behaviour for pictures.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -916,6 +917,7 @@ mod tests {
     /// empty picture, and the default `list_attachments` stays empty (a bare name is then `Missing`, as before VE-7).
     #[test]
     fn the_default_provider_cannot_read_a_picture() {
+        /// A provider that implements only the required methods, so every default method is the one under test.
         #[derive(Debug)]
         struct Bare;
         impl provider::VaultProvider for Bare {

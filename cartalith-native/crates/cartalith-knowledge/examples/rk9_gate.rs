@@ -12,17 +12,20 @@ use cartalith_knowledge::embed::{embed_all, VectorCache, VectorSet, PLAIN};
 use cartalith_knowledge::eval::{Fixture, SEEDS};
 use cartalith_knowledge::gate::{evaluate, gold_biased_set, index_for_fixture, HashingEmbedder, RandomEmbedder, Timing};
 
+/// Loads the checked-in fixture for `seed`; a missing file panics naming the path.
 fn fixture(seed: i64) -> Fixture {
     let path = std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join(format!("knowledge_eval_{seed}.json"));
     serde_json::from_str(&std::fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()))).expect("fixture parses")
 }
 
+/// A scratch directory path for one seed, emptied if it exists.
 fn scratch(seed: i64) -> std::path::PathBuf {
     let d = std::env::temp_dir().join(format!("cart-rk9-{seed}-{}", std::process::id()));
     let _ = std::fs::remove_dir_all(&d);
     d
 }
 
+/// The RK-9 gate: `standin` evaluates the trigram-hash, random and gold-biased stand-ins on every fixture world; `live <dir>` evaluates each `<label>__<seed>.json` file there (a live run's saved vectors and, if measured, its timing) against that seed's questions. A stand-in verdict is a control run, never the RK-9 decision.
 fn main() {
     let mut args = std::env::args().skip(1);
     match args.next().as_deref() {
@@ -57,6 +60,7 @@ fn main() {
                 let stem = f.file_stem().unwrap().to_string_lossy().to_string();
                 let Some((_, seed)) = stem.rsplit_once("__") else { continue };
                 let seed: i64 = seed.parse().unwrap_or_else(|_| panic!("{stem}: the part after `__` must be the seed"));
+                /// The saved live-run file: the vectors and, if measured, the timing.
                 #[derive(serde::Deserialize)]
                 struct File {
                     vectors: VectorSet,

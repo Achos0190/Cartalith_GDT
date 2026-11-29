@@ -66,6 +66,7 @@ fn interner() -> std::sync::MutexGuard<'static, Interner> {
 }
 
 impl Interner {
+    /// The id of term `t`, minting the next one for a new term. Ids are dense and never reused or removed (append-only), which is why a poisoned lock is recoverable (see `interner`). Ids are an in-memory handle only: ordering always uses the text.
     fn intern(&mut self, t: &str) -> u32 {
         if let Some(&id) = self.ids.get(t) {
             return id;
@@ -237,16 +238,18 @@ impl Bm25Index {
     }
 }
 
+/// Tests of the scoring arithmetic on hand-made term statistics, with expected scores worked out by hand.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::tokenize::content_tokens;
 
+    /// Term statistics for a three-field document (title, header, body) from plain strings.
     fn stats(title: &str, header: &str, body: &str) -> TermStats {
         TermStats::from_fields([&content_tokens(title), &content_tokens(header), &content_tokens(body)])
     }
 
-    /// Protects the constants as LITERALS (not against themselves): Robertson's defaults and the
+    /// Protects: the constants as LITERALS (not against themselves): Robertson's defaults and the
     /// labelled field weights. MUTATION: change any of K1, B or a weight and this goes red.
     #[test]
     fn the_constants_are_the_documented_literals() {
@@ -256,7 +259,7 @@ mod tests {
         assert_eq!(FIELD_NAMES, ["title", "header", "body"]);
     }
 
-    /// Protects the interning contract: a term list is sorted by the term's TEXT even when the ids
+    /// Protects: the interning contract: a term list is sorted by the term's TEXT even when the ids
     /// were handed out in the opposite order, the same text always gets the same id, and the id
     /// reads back as its text. MUTATION: sort by id instead of text and "aaa" listed after "zzz" goes red.
     #[test]
@@ -271,7 +274,7 @@ mod tests {
         assert_eq!(second.tf.iter().map(|(_, c)| c[2]).collect::<Vec<_>>(), vec![1, 1]);
     }
 
-    /// Protects the formula on a one-term, one-document case worked by hand: N=2, df=1,
+    /// Protects: the formula on a one-term, one-document case worked by hand: N=2, df=1,
     /// idf = ln(1 + 1.5/1.5) = ln 2; the doc has body tf 1 and body length 1 = the average
     /// length, so tfn = 1, tf = 1 (body weight), score = ln2 * 1 * 2.2 / 2.2 = ln 2.
     #[test]
@@ -285,7 +288,7 @@ mod tests {
         assert!((hits[0].1 - std::f64::consts::LN_2).abs() < 1e-12, "{}", hits[0].1);
     }
 
-    /// Protects field weighting: the same term in the title outranks the same term in the body.
+    /// Protects: field weighting: the same term in the title outranks the same term in the body.
     /// MUTATION: make the weights equal and the order flips to a tie broken by index.
     #[test]
     fn a_title_hit_outranks_a_body_hit() {
@@ -297,7 +300,7 @@ mod tests {
         assert!(hits[0].1 > hits[1].1);
     }
 
-    /// Protects ties and determinism: equal scores order by ascending index, and repeated runs give
+    /// Protects: ties and determinism: equal scores order by ascending index, and repeated runs give
     /// the identical list. Also: an unknown term, an empty term list and a zero limit return nothing.
     #[test]
     fn ties_break_by_index_and_empty_queries_return_nothing() {
@@ -316,7 +319,7 @@ mod tests {
         assert!(Bm25Index::build(&[]).search(&q, 3).is_empty());
     }
 
-    /// Protects length normalisation, which the average-length case above cannot see: with the same
+    /// Protects: length normalisation, which the average-length case above cannot see: with the same
     /// term count, the shorter body outranks the longer one, and the gap is the value worked by hand
     /// for B = 0.75. Doc 0 has body length 2, doc 1 has length 6, so the average is 4; for tf = 1:
     /// norm0 = 0.25 + 0.75 * 2/4 = 0.625, norm1 = 0.25 + 0.75 * 6/4 = 1.375, and
@@ -338,7 +341,7 @@ mod tests {
         assert!((hits[1].1 - want(1.375)).abs() < 1e-12, "{}", hits[1].1);
     }
 
-    /// Protects rare-term weighting: a term in one document of four outweighs a term in all four.
+    /// Protects: rare-term weighting: a term in one document of four outweighs a term in all four.
     #[test]
     fn a_rarer_term_carries_more_weight() {
         let docs = [stats("", "", "common rare"), stats("", "", "common"), stats("", "", "common"), stats("", "", "common")];

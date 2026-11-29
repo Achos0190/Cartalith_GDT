@@ -261,7 +261,7 @@ mod tests {
         }
     }
 
-    /// Protects the threshold as a literal: 5 000 people is a city-state,
+    /// Protects: the threshold as a literal: 5 000 people is a city-state,
     /// 4 999 is not, and a faction's settlement of any size never is.
     /// MUTATION: `>=` to `>` or 5_000 to 6_000 fails the first assertion.
     #[test]
@@ -271,7 +271,7 @@ mod tests {
         assert!(!is_city_state(&place(0, 0, 50_000, 2)));
     }
 
-    /// Protects the reach as a literal: on a flat 240-wide grid (cost 1) a
+    /// Protects: the reach as a literal: on a flat 240-wide grid (cost 1) a
     /// seat of weight `w` reaches `240 / 10 * w` cells along a row and no
     /// farther. MUTATION: 1/10 to 1/12 (or 1/8) moves the edge.
     #[test]
@@ -287,7 +287,7 @@ mod tests {
         assert_eq!(sp.cells_of(0), want, "weight {w}");
     }
 
-    /// Protects Ruling GL's "never takes faction land": a sphere stops at a
+    /// Protects: Ruling GL's "never takes faction land": a sphere stops at a
     /// claimed cell even with open land past it, never labels a claimed cell,
     /// and never aligns a faction's settlement standing on unclaimed land
     /// inside it. MUTATION: drop `owner[i] == 0` from `open` and the wall is
@@ -307,7 +307,7 @@ mod tests {
         assert_eq!(sp.members_of(0), vec![3]);
     }
 
-    /// Protects the competition: two seats on one row split it, the larger
+    /// Protects: the competition: two seats on one row split it, the larger
     /// one (higher weight) reaching farther toward the smaller; a seat on
     /// claimed land has no sphere; a missing claim grid gives no spheres.
     /// MUTATION: drop `/ weights[k]` and the split moves to the midpoint.
@@ -327,7 +327,7 @@ mod tests {
         assert!(none.seats.is_empty() && none.cell.is_empty() && none.aligned == vec![None, None]);
     }
 
-    /// Protects water as a wall: an infinite-cost cell is never labelled and
+    /// Protects: water as a wall: an infinite-cost cell is never labelled and
     /// never crossed.
     #[test]
     fn a_sphere_never_crosses_water() {
@@ -340,7 +340,7 @@ mod tests {
         assert_eq!(sp.aligned[1], None);
     }
 
-    /// Protects Ruling HK: with `minor_seats` every loose place ends in a sphere -- a place no city-state
+    /// Protects: Ruling HK: with `minor_seats` every loose place ends in a sphere -- a place no city-state
     /// reaches founds a minor seat below `CITY_STATE_MIN_POP` (the larger of two far hamlets, which
     /// then absorbs the smaller one in its reach), and the switch off leaves them loose.
     /// MUTATION: drop the `while minor_seats` loop (all `None`), or take the smallest instead of the

@@ -179,6 +179,7 @@ pub enum FillError {
 }
 
 impl std::fmt::Display for FillError {
+    /// The reason in words for the fill tool's message; each says what the user can change.
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
         match self {
             FillError::BadField => write!(f, "this world has no height field to fill from"),
@@ -287,11 +288,13 @@ fn rim_of(f: &[f32], gw: usize, x: usize, y: usize) -> (f32, f64) {
 struct HeapCell(f32, usize);
 impl Eq for HeapCell {}
 impl PartialOrd for HeapCell {
+    /// Total, delegating to `cmp` (the order is total because it uses `total_cmp`).
     fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
         Some(self.cmp(o))
     }
 }
 impl Ord for HeapCell {
+    /// Reversed on height, then on index, so `BinaryHeap` (a max-heap) pops the lowest cell first and, on a tie, the lowest index: the flood order is deterministic.
     fn cmp(&self, o: &Self) -> Ordering {
         o.0.total_cmp(&self.0).then(o.1.cmp(&self.1))
     }
@@ -461,6 +464,7 @@ pub fn ring_area_km2(r: &[[f64; 2]]) -> f64 {
     ((0..n).map(|i| r[i][0] * r[(i + 1) % n][1] - r[(i + 1) % n][0] * r[i][1]).sum::<f64>() / 2.0).abs()
 }
 
+/// Tests on synthetic bowls (`bowl`): a closed bowl is outlined at its pour point, a breached one takes the capped fill, the level moves the ring, and bad input is an error rather than a panic.
 #[cfg(test)]
 mod tests {
     use super::*;

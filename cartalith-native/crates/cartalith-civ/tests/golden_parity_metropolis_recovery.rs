@@ -45,7 +45,7 @@ use cartalith_rng::Mulberry32;
 
 // ===================== `_civTierForPopulation`, uncapped =====================
 
-/// The reference's own `_civTierForPopulation` answers over the full
+/// Protects: the reference's own `_civTierForPopulation` answers over the full
 /// six-entry floor table, sampled just below and exactly at every boundary.
 /// The last three rows are the ones that used to read `"capital"` in this
 /// port while the reference said `"metropolis"` -- the documented cap that
@@ -105,7 +105,7 @@ fn towns(x0: usize, y: usize, n: usize, faction: i32) -> Vec<SettlementPlacement
         .collect()
 }
 
-/// Fixture 1: one faction of six, one capital, dominant betweenness.
+/// Protects: fixture 1: one faction of six, one capital, dominant betweenness.
 #[test]
 fn a_dominant_capital_of_a_large_polity_is_promoted() {
     // Protects: the positive path of `civ_select_metropolises` (reference
@@ -121,7 +121,7 @@ fn a_dominant_capital_of_a_large_polity_is_promoted() {
     );
 }
 
-/// Fixture 2: the same capital, one settlement short of `minFactionSize=6`.
+/// Protects: fixture 2: the same capital, one settlement short of `minFactionSize=6`.
 /// The polity-size term is what makes this rule about administrative
 /// capacity rather than pure centrality -- so it gets its own fixture, one
 /// settlement below the boundary.
@@ -139,7 +139,7 @@ fn a_faction_one_settlement_below_min_size_promotes_nothing() {
     );
 }
 
-/// Fixture 3: `normB >= btwThr` is inclusive at exactly 0.85. Quantised on
+/// Protects: fixture 3: `normB >= btwThr` is inclusive at exactly 0.85. Quantised on
 /// purpose (85/100), so the boundary is representable and the comparison's
 /// direction is genuinely under test rather than hidden in float noise.
 #[test]
@@ -163,7 +163,7 @@ fn the_betweenness_threshold_is_inclusive_at_exactly_0_85() {
     );
 }
 
-/// Fixture 4: the reference's own `maxBtwF<=0` early return.
+/// Protects: fixture 4: the reference's own `maxBtwF<=0` early return.
 #[test]
 fn a_non_positive_max_betweenness_promotes_nothing() {
     // Protects: the reference's `maxBtwF <= 0` early return. With every
@@ -179,7 +179,7 @@ fn a_non_positive_max_betweenness_promotes_nothing() {
     assert!(civ_select_metropolises(&places, &btw, 0.0, MetropolisOpts::default()).is_empty());
 }
 
-/// Fixture 5: two capitals in one faction, `perFaction=1` -- the *higher*
+/// Protects: fixture 5: two capitals in one faction, `perFaction=1` -- the *higher*
 /// betweenness one wins, and it is deliberately NOT the earlier index, so a
 /// port that silently kept input order instead of sorting would fail here.
 #[test]
@@ -199,7 +199,7 @@ fn per_faction_cap_keeps_the_more_central_of_two_capitals() {
     );
 }
 
-/// Fixture 6: four eligible factions, `globalCap=3` -- the fourth is
+/// Protects: fixture 6: four eligible factions, `globalCap=3` -- the fourth is
 /// dropped, and the three kept are the three most central.
 #[test]
 fn the_global_cap_truncates_a_fourth_eligible_faction() {
@@ -222,7 +222,7 @@ fn the_global_cap_truncates_a_fourth_eligible_faction() {
     );
 }
 
-/// Fixture 7: three capitals at *identical* normalised betweenness, so only
+/// Protects: fixture 7: three capitals at *identical* normalised betweenness, so only
 /// the `x`-then-`y` tie-break comparator decides the order -- and with
 /// `globalCap=2`, decides who is dropped outright. Expected order is
 /// `(10,3)` then `(10,9)` then `(30,5)`: x ascending first, y ascending to
@@ -265,7 +265,7 @@ fn the_tie_break_is_x_then_y_ascending() {
     );
 }
 
-/// Fixture 8: every `opts` field simultaneously off its default, so a port
+/// Protects: fixture 8: every `opts` field simultaneously off its default, so a port
 /// that hardcoded any one of the four defaults fails.
 #[test]
 fn every_opts_field_is_honoured_at_once() {
@@ -307,7 +307,7 @@ fn every_opts_field_is_honoured_at_once() {
     );
 }
 
-/// Fixture 9: `kind!=='capital'` is checked before anything else -- a city
+/// Protects: fixture 9: `kind!=='capital'` is checked before anything else -- a city
 /// with maximal betweenness in a large polity is still never promoted.
 /// Metropolis is a promotion *of a capital*, not of the most central place.
 #[test]
@@ -324,7 +324,7 @@ fn a_city_is_never_eligible_however_central() {
     );
 }
 
-/// The normalisation `_civNetworkMetrics` applies (`btw /= (n-1)(n-2)`,
+/// Protects: the normalisation `_civNetworkMetrics` applies (`btw /= (n-1)(n-2)`,
 /// reference line 21990) cancels in `betweenness/maxBtw`, which is the only
 /// way either value is read. This pins that reasoning rather than leaving it
 /// as a comment: the same fixture, normalised and un-normalised, must agree.
@@ -441,7 +441,7 @@ fn roster() -> Vec<CollapsePlace> {
     ]
 }
 
-/// Phase 0 is the reference's `band==null` no-op: the roster comes back
+/// Protects: phase 0 is the reference's `band==null` no-op: the roster comes back
 /// untouched **and the RNG is not advanced at all** -- which is exactly what
 /// makes "Recovery phase: Stable" byte-identical to not running the pass.
 #[test]
@@ -470,7 +470,7 @@ fn phase_stable_is_a_no_op_that_draws_nothing() {
     );
 }
 
-/// The full roster through phase I (Survival, band 0.04-0.10). The hamlet is
+/// Protects: the full roster through phase I (Survival, band 0.04-0.10). The hamlet is
 /// abandoned -- unanchored and below `dropThresh=18` -- and every surviving
 /// urban nucleus demotes into its own ruins. The `nextDraw` assertion is the
 /// load-bearing one: **six** draws were consumed for six inputs, even though
@@ -506,7 +506,7 @@ fn phase_survival_collapses_and_prunes_the_roster() {
     );
 }
 
-/// Phase II (Subsistence, 0.10-0.30) on the same roster and the same seed --
+/// Protects: phase II (Subsistence, 0.10-0.30) on the same roster and the same seed --
 /// the prune still applies (`phase<=2`), and the hamlet still fails it.
 #[test]
 fn phase_subsistence_on_the_same_roster_and_seed() {
@@ -534,7 +534,7 @@ fn phase_subsistence_on_the_same_roster_and_seed() {
     assert_eq!(rng.next_f64(), DRAWS_7[6]);
 }
 
-/// Phase III (Regional, 0.30-0.70): the prune is off (`phase>2`), so the
+/// Protects: phase III (Regional, 0.30-0.70): the prune is off (`phase>2`), so the
 /// hamlet survives at 18 -- and the city/town/village all keep their tier,
 /// so `ruins`/`fortified` stay clear on exactly those three. That split is
 /// what proves `demoted` gates the ruins flag rather than `was_urban` alone.
@@ -565,7 +565,7 @@ fn phase_regional_keeps_every_settlement_and_only_ruins_the_demoted() {
     assert_eq!(rng.next_f64(), DRAWS_7[6]);
 }
 
-/// Phase IV (Mature, 0.70-1.00): nothing demotes at all -- the metropolis
+/// Protects: phase IV (Mature, 0.70-1.00): nothing demotes at all -- the metropolis
 /// stays a metropolis. Without the uncapped tier table this row would read
 /// `Capital` and silently pass a hand-written expectation.
 #[test]
@@ -594,7 +594,7 @@ fn phase_mature_demotes_nothing_and_keeps_the_metropolis() {
     assert_eq!(rng.next_f64(), DRAWS_7[6]);
 }
 
-/// Six unanchored hamlets straddling `dropThresh=18`: the first is abandoned
+/// Protects: six unanchored hamlets straddling `dropThresh=18`: the first is abandoned
 /// (its scaled population rounds to 8, below 18), the rest survive -- one of
 /// them at exactly 18, pinning the `pop < dropThresh` comparison as strict.
 #[test]
@@ -627,7 +627,7 @@ fn unanchored_hamlets_below_the_drop_threshold_are_abandoned() {
     assert_eq!(rng.next_f64(), DRAWS_99[6]);
 }
 
-/// The identical fixture with `port` set on every entry: "survivors cluster
+/// Protects: the identical fixture with `port` set on every entry: "survivors cluster
 /// on water" (reference line 24631), so the one that was abandoned above is
 /// now anchored and survives at the `max(8, pop)` floor.
 #[test]
@@ -660,7 +660,7 @@ fn a_port_anchors_a_hamlet_the_prune_would_otherwise_take() {
     assert_eq!(rng.next_f64(), DRAWS_99[6]);
 }
 
-/// `was_urban` is `town|city|capital|metropolis` -- **wider** than
+/// Protects: `was_urban` is `town|city|capital|metropolis` -- **wider** than
 /// `civ_is_exchange_tier`'s `city|capital|metropolis`, which is the easy
 /// thing to get wrong. A town and a village of identical population, drawn
 /// consecutively from one stream: the town anchors, the village does not.
@@ -694,7 +694,7 @@ fn town_counts_as_urban_for_anchoring_but_village_does_not() {
     );
 }
 
-/// `opts.dropThresh` really is the knob: the same seed and roster at 40
+/// Protects: `opts.dropThresh` really is the knob: the same seed and roster at 40
 /// instead of 18 leaves only the largest hamlet standing.
 #[test]
 fn a_custom_drop_threshold_is_honoured() {
@@ -718,7 +718,7 @@ fn a_custom_drop_threshold_is_honoured() {
     assert_eq!(rng.next_f64(), DRAWS_99[6]);
 }
 
-/// …and it is ignored outright above phase II, however large -- the
+/// Protects: …and it is ignored outright above phase II, however large -- the
 /// reference's `(phase<=2) ? ... : 0` gate, tested with a threshold that
 /// would otherwise abandon every settlement in the world.
 #[test]
@@ -749,7 +749,7 @@ fn the_drop_threshold_is_ignored_above_phase_two() {
     assert_eq!(rng.next_f64(), DRAWS_99[3]);
 }
 
-/// The `max(8, pop)` floor, and the ordering detail behind it: the tier
+/// Protects: the `max(8, pop)` floor, and the ordering detail behind it: the tier
 /// decision reads the **unfloored** rounded population. Both towns here
 /// scale to below 8 and land on the floor, and both are classified `Hamlet`
 /// from the pre-floor value.
@@ -780,7 +780,7 @@ fn the_population_floor_is_eight_and_applies_after_the_tier_decision() {
     assert_eq!(rng.next_f64(), DRAWS_3[2]);
 }
 
-/// A metropolis is a real input tier to this pass, not just an output one:
+/// Protects: A metropolis is a real input tier to this pass, not just an output one:
 /// two of them collapse into cities inside their own ruins.
 #[test]
 fn a_metropolis_demotes_into_its_ruins() {
@@ -808,7 +808,7 @@ fn a_metropolis_demotes_into_its_ruins() {
     assert_eq!(rng.next_f64(), DRAWS_11[2]);
 }
 
-/// An already-`fortified`, already-`ruins` metropolis: the reference guards
+/// Protects: an already-`fortified`, already-`ruins` metropolis: the reference guards
 /// the trait push with `!p.traits.includes('fortified')`, which in this
 /// port's boolean representation is simply idempotent. Pinned so the
 /// representation change stays honest.
@@ -837,7 +837,7 @@ fn setting_ruins_and_fortified_is_idempotent() {
     assert_eq!(rng.next_f64(), DRAWS_11[1]);
 }
 
-/// An empty roster returns an empty roster and draws nothing, at every
+/// Protects: an empty roster returns an empty roster and draws nothing, at every
 /// phase -- the reference's `!places.length` early return.
 #[test]
 fn an_empty_roster_is_returned_empty_at_every_phase() {
@@ -904,7 +904,7 @@ fn recovery_phase_indices_and_bands_match_the_reference_tables() {
     assert_eq!(RecoveryPhase::from_index_clamped(99), RecoveryPhase::Mature);
 }
 
-/// One draw per settlement, exactly -- checked directly rather than only
+/// Protects: one draw per settlement, exactly -- checked directly rather than only
 /// through the fixtures above, because it is the property every one of them
 /// depends on.
 #[test]

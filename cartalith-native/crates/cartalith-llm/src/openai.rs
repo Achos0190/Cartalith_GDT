@@ -47,6 +47,7 @@ pub enum Role {
 }
 
 impl Role {
+    /// The role's name in the OpenAI-compatible message format.
     fn wire(self) -> &'static str {
         match self {
             Role::System => "system",

@@ -280,7 +280,7 @@ fn worlds() -> Vec<(i32, u32, i32)> {
     v
 }
 
-/// Protects G1-0's four bars (`GOVERNMENTS_SCOPE.md` §8) and, from G1-1 on,
+/// Protects: G1-0's four bars (`GOVERNMENTS_SCOPE.md` §8) and, from G1-1 on,
 /// the "0 of 20 worlds move" bar of every G1 stage:
 ///
 /// 1. 20 of 20 worlds recorded, every column non-empty, at least 6 real
@@ -388,7 +388,7 @@ const G1_FORMS: [(&str, &str); 8] = [
     ("tributary_hegemony", "empire"),
 ];
 
-/// G1-1's bar 4 (`GOVERNMENTS_SCOPE.md` §8): on every harness world, faction
+/// Protects: G1-1's bar 4 (`GOVERNMENTS_SCOPE.md` §8): on every harness world, faction
 /// 1 forced to each appended form in turn (then to that form's anchor row,
 /// then restored). Its standing army must be within 0.5x-2x of the same
 /// faction under the anchor.
@@ -586,7 +586,7 @@ impl Tally {
     }
 }
 
-/// EA-0's diagnostic (`ECOLOGICAL_ARMY_TERM_SCOPE.md` §2.3 and §7, Ruling DE),
+/// Protects: EA-0's diagnostic (`ECOLOGICAL_ARMY_TERM_SCOPE.md` §2.3 and §7, Ruling DE),
 /// committed as one ignored harness test over the 20 FH-R2 worlds and read
 /// through the app's own chain ([`read`]). Three readings per world:
 ///
@@ -1021,7 +1021,7 @@ fn ea0_ecological_ordering_diagnostic() {
 
 // ============================================== G1 comparison (2026-11-12)
 
-/// The owner's question after G1 shipped (2026-11-12): *"check which version
+/// Protects: the owner's question after G1 shipped (2026-11-12): *"check which version
 /// is relatively better"* -- the G1 build (seventeen forms, the khanate levy
 /// bonus, Ruling DE's ordering) against the reference model (the original
 /// nine forms). This is **measurement only**; it asserts nothing about which
@@ -1108,7 +1108,7 @@ fn g1_comparison_report() {
     assert!(lines > 0, "silently empty comparison output");
 }
 
-/// Scratch dump for the industrial standing-army row (`OUTSTANDING_WORK.md`,
+/// Protects: scratch dump for the industrial standing-army row (`OUTSTANDING_WORK.md`,
 /// "Military manpower: on the industrial rows, a high-state-capacity standing
 /// army above its own band"; `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.9,
 /// 2026-11-17). **Pins nothing; ignored.** Prints, per real faction on the 20

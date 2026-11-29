@@ -853,7 +853,7 @@ mod tests {
         v.iter().map(|s| s.to_string()).collect()
     }
 
-    /// Literals, not `assert_eq!(x, THE_CONSTANT)`. Hand-evaluated from the
+    /// Protects: literals, not `assert_eq!(x, THE_CONSTANT)`. Hand-evaluated from the
     /// reference at `px=100, py=200, sz=10, sc=2`:
     /// `r = max(2.2, 10*0.42) = 4.2`, `gap = 4.2*2.35 = 9.87`,
     /// `total = 2*9.87 = 19.74`, first `cx = 100 - 9.87 = 90.13`,
@@ -891,7 +891,7 @@ mod tests {
         assert!(trait_badge_layout(50.0, 60.0, &[], 10.0, 2.0).is_empty());
     }
 
-    /// `traits.slice(0,4)`: a settlement carrying all seven draws four.
+    /// Protects: `traits.slice(0,4)`: a settlement carrying all seven draws four.
     #[test]
     fn the_badge_row_is_capped_at_four_and_keeps_the_first_four() {
         // Protects: TRAIT_BADGES_SHOWN_MAX's `traits.slice(0,4)` cap.
@@ -913,7 +913,7 @@ mod tests {
         );
     }
 
-    /// The relationship v1.73 factored `_civTraitDrop` out to protect, asserted
+    /// Protects: the relationship v1.73 factored `_civTraitDrop` out to protect, asserted
     /// against the layout rather than against a copy of its own formula: the
     /// drop must reach exactly the bottom of the badge row. This is what goes
     /// red if either expression is edited alone.
@@ -936,7 +936,7 @@ mod tests {
         assert_eq!(trait_badge_drop(false, 10.0, 2.0), 0.0);
     }
 
-    /// `Math.max(2.2, sz*0.42)`: the floor bites for a small pin, the scaled
+    /// Protects: `Math.max(2.2, sz*0.42)`: the floor bites for a small pin, the scaled
     /// term for a large one, and the crossover is where the two agree.
     #[test]
     fn the_badge_radius_floor_is_the_references_own_2_2() {
@@ -957,7 +957,7 @@ mod tests {
         assert_eq!((r.dw, r.dh), (704.0, 11.0));
     }
 
-    /// `_traitSprite`: `dh=radius*2`, `dw=dh*(w/max(1,h))`, drawn at
+    /// Protects: `_traitSprite`: `dh=radius*2`, `dw=dh*(w/max(1,h))`, drawn at
     /// `(px-dw/2, py-dh/2)`. Every number here is a literal worked from the
     /// reference expression by hand, not from the implementation:
     /// `dh = 5*2 = 10`, `dw = 10*(64/32) = 20`, `dx = 100-10 = 90`,
@@ -973,7 +973,7 @@ mod tests {
         assert_eq!((r.dx + r.dw / 2.0, r.dy + r.dh / 2.0), (100.0, 200.0));
     }
 
-    /// The `2`, pinned against the `2.3` its two centre-anchored siblings use.
+    /// Protects: the `2`, pinned against the `2.3` its two centre-anchored siblings use.
     /// A square sprite at radius 10 must come out exactly 20 wide and 20 high;
     /// `_customSprite`/`_featureSprite`'s factor would make it 23.
     #[test]
@@ -995,7 +995,7 @@ mod tests {
         assert!(r.dw < b[1].cx - b[0].cx);
     }
 
-    /// `Math.max(1, v.h)` — a zero-height source must not divide by zero, and
+    /// Protects: `Math.max(1, v.h)` — a zero-height source must not divide by zero, and
     /// a NaN one must stay NaN the way `Math.max` does (`f64::max` would
     /// silently return `1` and paint a plausible sprite).
     #[test]

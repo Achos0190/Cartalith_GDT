@@ -207,7 +207,7 @@ fn small_world_with_lake_and_unreachable_island() {
     run_world(&world("small"));
 }
 
-/// RE-BASELINED 2026-09-28: owner ruling, follow-up to Ruling BT
+/// Protects: RE-BASELINED 2026-09-28: owner ruling, follow-up to Ruling BT
 /// (`LARGE_ITEM_RULINGS.md`) -- `civ_routing_grid`'s cap moved from
 /// `gw.min(384)` to `gw.min(RW_CAP)` (`RW_CAP = 1024`, see that function's
 /// own doc comment in `src/lib.rs`). This world is 480x200, so it used to
@@ -271,7 +271,7 @@ fn no_villages_means_no_tracks() {
     run_world(&world("no_villages"));
 }
 
-/// Shape, beyond the per-way equality above: the fixture is not silently
+/// Protects: shape, beyond the per-way equality above: the fixture is not silently
 /// empty, and the tracks it pins genuinely include sibling attachments.
 #[test]
 fn fixture_is_not_empty_and_reaches_siblings() {

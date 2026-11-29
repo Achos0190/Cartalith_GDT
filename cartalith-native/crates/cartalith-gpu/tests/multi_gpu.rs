@@ -57,7 +57,7 @@ fn real_devices() -> Vec<cartalith_gpu::GpuDeviceInfo> {
     enumerate_devices().into_iter().filter(|d| !d.is_software && d.supports_compute).collect()
 }
 
-/// [`enumerate_devices`] on a machine with no GPU at all (this crate's CI/
+/// Protects: [`enumerate_devices`] on a machine with no GPU at all (this crate's CI/
 /// headless reality) must return an empty `Vec`, not an error or a panic --
 /// the module doc's point. Every device that *is* returned must also carry a
 /// well-formed, unique key and a backend that is not also listed among its
@@ -96,7 +96,7 @@ fn enumeration_on_a_machine_with_no_gpu_is_empty_not_an_error() {
     }
 }
 
-/// Selecting a device by key must actually open *that* device -- the whole
+/// Protects: selecting a device by key must actually open *that* device -- the whole
 /// point of PR-01. Runs against every real device the machine has, so on a
 /// two-GPU machine it proves the integrated GPU is reachable too, not just
 /// the one `PowerPreference::HighPerformance` would have picked anyway.
@@ -125,7 +125,7 @@ fn every_enumerated_device_can_be_selected_and_opened() {
     }
 }
 
-/// The same guarantee through the **ambient** entry point: a key written with
+/// Protects: the same guarantee through the **ambient** entry point: a key written with
 /// `set_preferences` must be the device `init_gpu_device_set()` opens. This is
 /// the direct regression test for the 2026-08-24 bug, in which that call read
 /// the global twice and could resolve the adapter from a second, different
@@ -151,7 +151,7 @@ fn a_globally_set_device_key_is_the_device_that_opens() {
     set_preferences(GpuPreferences::default());
 }
 
-/// An unresolvable key (a GPU removed, a preference copied from another
+/// Protects: an unresolvable key (a GPU removed, a preference copied from another
 /// machine) must degrade to the automatic pick, not to no GPU at all.
 #[test]
 fn an_unknown_device_key_falls_back_to_auto() {
@@ -166,7 +166,7 @@ fn an_unknown_device_key_falls_back_to_auto() {
     println!("unknown key -> fell back to {:?}", set.primary().adapter_name);
 }
 
-/// The automatic pick must never open a software rasterizer, on either
+/// Protects: the automatic pick must never open a software rasterizer, on either
 /// entry into it -- no preference at all, and a preference naming a device
 /// that no longer resolves. Both take the same `HighPerformance` branch, and
 /// wgpu's own request does not exclude a CPU adapter there
@@ -217,7 +217,7 @@ fn the_automatic_pick_never_opens_a_software_rasterizer() {
     }
 }
 
-/// A device this crate opens must be able to bind a full-grid `f32` buffer at
+/// Protects: A device this crate opens must be able to bind a full-grid `f32` buffer at
 /// **every** resolution the shell offers -- `new_world_dialog.gd`'s
 /// `RESOLUTION_PRESETS = [512, 1024, 2048, 4096, 8192]`.
 ///
@@ -262,7 +262,7 @@ fn an_opened_device_can_bind_a_full_grid_at_every_shipped_resolution() {
     assert_eq!(wx.len(), 8192 * 8192, "the 8192² warp must return the whole grid");
 }
 
-/// PR-04: the allocator report is a *measurement*, so assert it moves with
+/// Protects: PR-04: the allocator report is a *measurement*, so assert it moves with
 /// a real allocation rather than merely being `Some`.
 #[test]
 fn device_usage_reports_this_apps_own_allocations() {
@@ -290,7 +290,7 @@ fn device_usage_reports_this_apps_own_allocations() {
     assert!(after.reserved_bytes > 0, "a device that has run a dispatch has reserved memory");
 }
 
-/// PR-02, and the correctness half of it: a split dispatch must produce the
+/// Protects: PR-02, and the correctness half of it: a split dispatch must produce the
 /// same field as the whole-grid dispatch.
 ///
 /// The comparison is against the **same device** running the whole grid, and
@@ -335,7 +335,7 @@ fn a_split_across_bands_on_one_device_is_bit_identical_to_the_whole_grid() {
     assert_eq!(band_y, whole_y, "warp_y likewise");
 }
 
-/// PR-02's real question: does `split tiles` across this machine's actual
+/// Protects: PR-02's real question: does `split tiles` across this machine's actual
 /// devices beat one device? Measured, printed, and asserted only on
 /// correctness -- never on being faster, because whether it is faster is
 /// exactly what is being measured (and, per
@@ -396,7 +396,7 @@ fn split_tiles_across_two_real_devices_measured() {
     }
 }
 
-/// Where [`cartalith_gpu::device_weight`]'s numbers come from. Prints the
+/// Protects: where [`cartalith_gpu::device_weight`]'s numbers come from. Prints the
 /// whole-grid warp time on each device on its own, which is exactly the
 /// ratio the row bands should be sized by. Measurement, not assertion --
 /// the constant is set from what this prints, and this test exists so the
@@ -443,7 +443,7 @@ fn per_device_warp_throughput_measured() {
     }
 }
 
-/// A `vram_budget_bytes` preference set one byte below a grid's own working
+/// Protects: A `vram_budget_bytes` preference set one byte below a grid's own working
 /// set must turn the GPU path off for that grid (and only that one) -- no
 /// hardware needed, since this reads the preference, not a live device.
 #[test]
@@ -462,7 +462,7 @@ fn a_vram_budget_below_the_grids_working_set_keeps_the_gpu_path_off() {
     assert!(cartalith_gpu::gpu_allowed_for_grid(2048, 2048), "no budget => never refused");
 }
 
-/// **The integrated-GPU 8192² readback, run for real on the real device.**
+/// Protects: **The integrated-GPU 8192² readback, run for real on the real device.**
 ///
 /// `504c2a6` fixed the *limits* half of the 8192² crash and reported what it
 /// deliberately left: the integrated Radeon passes every limits check at
@@ -552,7 +552,7 @@ fn the_integrated_gpu_at_8192_falls_back_instead_of_panicking() {
     cartalith_gpu::clear_readback_failures();
 }
 
-/// **The whole 8192² generation on the integrated GPU, the exact run that
+/// Protects: **The whole 8192² generation on the integrated GPU, the exact run that
 /// used to kill the process.**
 ///
 /// Slow (about a minute and a half, and several GB of working set) and worth

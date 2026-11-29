@@ -21,7 +21,7 @@ use cartalith_civ::landmark::{self, LandmarkInputs, LandmarkSettings};
 use cartalith_engine::generate_terrain;
 use std::hash::{Hash, Hasher};
 
-/// Prints, per seed, a hash of every placement and every funnel row except
+/// Protects: prints, per seed, a hash of every placement and every funnel row except
 /// cave's, every kind's placed count, then cave's row on its own. Protects
 /// the record of what GF-6 moves on an app world (module doc); it asserts
 /// nothing about the other build itself, because the comparison is between

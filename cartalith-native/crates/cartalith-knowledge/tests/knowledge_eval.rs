@@ -24,10 +24,12 @@ use cartalith_knowledge::search::{KnowledgeIndex, Query};
 use cartalith_knowledge::tokenize::content_tokens;
 use cartalith_knowledge::vault::VaultIndex;
 
+/// Path of the checked-in evaluation fixture for `seed` (`tests/fixtures/knowledge_eval_<seed>.json`).
 fn fixture_path(seed: i64) -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("tests").join("fixtures").join(format!("knowledge_eval_{seed}.json"))
 }
 
+/// Reads and parses the fixture; a missing file panics with the regeneration command, never an empty fixture (an empty one would make every bar pass vacuously).
 fn load(seed: i64) -> Fixture {
     let text = std::fs::read_to_string(fixture_path(seed)).unwrap_or_else(|e| panic!("fixture {seed} missing ({e}); regenerate with `cargo test -p cartalith-godot --lib regenerate_knowledge_fixtures -- --ignored`"));
     serde_json::from_str(&text).expect("fixture parses")
@@ -43,11 +45,13 @@ struct Ctx {
 }
 
 impl Drop for Ctx {
+    /// Removes the scratch Vault directory; a failure is ignored (it may already be gone).
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.dir);
     }
 }
 
+/// Builds the synthetic Vault for fixture `seed` on disk in a directory unique to process and thread, and the index over world plus Vault.
 fn ctx(seed: i64) -> Ctx {
     let fx = load(seed);
     let sv = build_vault(&fx.world, MIN_NOTES);
@@ -58,11 +62,12 @@ fn ctx(seed: i64) -> Ctx {
     Ctx { fx, sv, dir, index, vault }
 }
 
+/// The real BM25 retriever over both sources, the system the RK-3 bars judge.
 fn bm25(c: &Ctx) -> Bm25Retriever<'_> {
     Bm25Retriever { index: &c.index, label: "BM25 over both sources".to_string() }
 }
 
-/// Protects against a stale fixture: the committed vault hash and question list equal what the
+/// Protects: against a stale fixture: the committed vault hash and question list equal what the
 /// generator makes from the committed world today. A generator edit that is not re-committed with its
 /// fixtures fails here, by name.
 #[test]
@@ -76,7 +81,7 @@ fn fixtures_are_current_for_all_three_seeds() {
     }
 }
 
-/// Protects RK-0's size bar and the "every gold id exists" bar on all three worlds: >= 60 questions,
+/// Protects: RK-0's size bar and the "every gold id exists" bar on all three worlds: >= 60 questions,
 /// >= 7 categories each with questions, >= 200 notes, no empty ids, and every gold id resolves to a real
 /// world document or a real chunk (a hand-checked gold that is wrong would score every system 0).
 #[test]
@@ -111,7 +116,7 @@ fn every_world_meets_the_size_bar_and_every_gold_id_exists() {
     }
 }
 
-/// Protects the paraphrase category's meaning: a paraphrase question shares NO content token with its
+/// Protects: the paraphrase category's meaning: a paraphrase question shares NO content token with its
 /// gold note (title plus text), so a lexical miss on it is a genuine vocabulary miss and not a bug;
 /// and all eight hand-written pairs survived the generator's own check.
 #[test]
@@ -128,7 +133,7 @@ fn paraphrase_questions_share_no_word_with_their_note() {
     }
 }
 
-/// Protects the metric's ability to fail (s.8.1 "a metric that cannot fail"): the no-retrieval control
+/// Protects: the metric's ability to fail (s.8.1 "a metric that cannot fail"): the no-retrieval control
 /// scores exactly 0 recall and 0 expected-literal coverage on every answerable category, and the
 /// shuffled-id control collapses to a small fraction of the real retriever's recall.
 #[test]
@@ -150,6 +155,7 @@ fn the_controls_score_zero_and_the_shuffled_index_collapses() {
 /// Measures and prints the baseline and BM25 tables for the report (`--nocapture`), and asserts the
 /// substring baseline really ran (non-empty, found something on the exact-name category it can
 /// answer) so the comparison is not vacuous.
+/// Protects: the baseline comparison against being vacuous: the substring baseline must actually run and find something on the exact-name category.
 #[test]
 fn baseline_and_bm25_tables_are_measured() {
     for seed in SEEDS {
@@ -166,6 +172,7 @@ fn baseline_and_bm25_tables_are_measured() {
 }
 
 /// RK-3 bar: recall@10 on exact-name questions is at least 0.90 on every world.
+/// Protects: the RK-3 exact-name bar (0.90, a literal in the assertion, not a constant of the crate) on all three worlds.
 #[test]
 fn bar_exact_name_recall_at_10_is_at_least_0_90() {
     for seed in SEEDS {
@@ -178,6 +185,7 @@ fn bar_exact_name_recall_at_10_is_at_least_0_90() {
 
 /// RK-3 bar: overall recall@10 is at least 0.75 on every world (paraphrase misses included, as the
 /// bar is written over the whole set).
+/// Protects: the RK-3 overall bar (0.75, a literal in the assertion) on all three worlds.
 #[test]
 fn bar_overall_recall_at_10_is_at_least_0_75() {
     for seed in SEEDS {
@@ -189,6 +197,7 @@ fn bar_overall_recall_at_10_is_at_least_0_75() {
 
 /// RK-3 bar: BM25 is strictly above the substring baseline on every category the baseline can answer
 /// (any category where the baseline's recall@10 is above 0).
+/// Protects: the claim that the index is worth having over `VaultSession::search`; it fails if BM25 ties or loses on any category the baseline scores above 0.
 #[test]
 fn bar_bm25_beats_the_substring_baseline_on_every_category_it_can_answer() {
     for seed in SEEDS {
@@ -208,6 +217,7 @@ fn bar_bm25_beats_the_substring_baseline_on_every_category_it_can_answer() {
 /// Privacy bar: no private note's canary appears in any retrieved text, id or related excerpt, on any
 /// world; AND the control that proves the check can fail: the same vault with the privacy markers
 /// stripped leaks the canary.
+/// Protects: the privacy rule (no canary from an excluded note in any id, text or related excerpt) and the check itself, through the stripped-markers control that must leak.
 #[test]
 fn private_notes_never_leak_and_the_check_can_fail() {
     for seed in SEEDS {
@@ -239,8 +249,9 @@ fn private_notes_never_leak_and_the_check_can_fail() {
 
 /// Determinism bar: the ordered top-10 ids of every question, hashed, are identical across 100 repeated
 /// runs on one index AND across two independently built indexes (the second built from a freshly
-/// written vault), the in-process stand-in for "two processes". (`tests/two_process.rs` runs the real
+/// written vault), the in-process stand-in for "two processes". (`rankings_are_identical_across_two_processes` below runs the real
 /// two-process check.)
+/// Protects: determinism of the ranked top 10 across repeats and across a second index built from a freshly written Vault; a hash-order dependence in the index would fail it.
 #[test]
 fn rankings_are_identical_across_100_runs_and_two_builds() {
     let c = ctx(SEEDS[0]);
@@ -273,6 +284,7 @@ fn rankings_are_identical_across_100_runs_and_two_builds() {
 
 /// Authority bar (s.5.1, Ruling DM item 3): a conflict question shows BOTH a WORLD DATA and a VAULT NOTE
 /// hit with their own figures and never a merged one; a figure question's figure comes from WORLD DATA.
+/// Protects: the authority rule of Ruling DM item 3 (WORLD DATA wins a figure, a conflict shows both sources un-merged) as measured by the report's authority columns.
 #[test]
 fn authority_rules_hold_on_conflict_and_figure_questions() {
     for seed in SEEDS {
@@ -319,6 +331,7 @@ fn digest_of(c: &Ctx) -> u64 {
 
 /// Helper "test" the parent below re-invokes in a CHILD process (`CK_CHILD=1`); when run normally it
 /// does nothing. It prints the digest of seed 0 on one line.
+/// Protects: nothing by itself; it is the child half of `rankings_are_identical_across_two_processes` and returns at once unless `CK_CHILD` is set.
 #[test]
 fn digest_child() {
     if std::env::var("CK_CHILD").is_err() {
@@ -331,6 +344,7 @@ fn digest_child() {
 /// Determinism bar, the real two-process half: a child process of this test binary builds its own
 /// vault, index and ranking and prints a digest, which must equal this process's. A stale child (the
 /// test binary is the one just built) cannot disagree by construction; a hash-order dependence would.
+/// Protects: determinism across two OS processes, which share no hash seed or allocation order with this one.
 #[test]
 fn rankings_are_identical_across_two_processes() {
     let c = ctx(SEEDS[0]);

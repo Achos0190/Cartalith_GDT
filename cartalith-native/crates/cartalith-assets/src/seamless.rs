@@ -138,6 +138,7 @@ pub fn make_seamless(img: &DecodedImage) -> SeamlessOutcome {
     SeamlessOutcome { before, after: seam_score(&cur), fixed_x, fixed_y, image: Some(cur) }
 }
 
+/// Tests of the seam measure and the edge-blend on small generated tiles.
 #[cfg(test)]
 mod tests {
     use super::*;

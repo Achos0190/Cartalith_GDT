@@ -55,7 +55,7 @@ fn way(a: usize, b: usize, km: f64) -> Way {
 
 // ------------------------------------------------------------- ported rules
 
-/// Every one of the fifteen keys `TradeBalance` ranges over must land in
+/// Protects: every one of the fifteen keys `TradeBalance` ranges over must land in
 /// exactly one of the two reference tables. A key in neither would silently
 /// take `_civGoodReach`'s middle branch — the "worked good" case — and read
 /// as something the reference never classified it as.
@@ -71,7 +71,7 @@ fn every_resource_key_is_classified_bulk_or_luxury() {
     assert_eq!(BULK_GOODS.len() + LUXURY_GOODS.len(), CIV_RESOURCE_KEYS.len());
 }
 
-/// `civ_trade_bridge.rs` labels a good by indexing `RESOURCE_NAMES` with a
+/// Protects: `civ_trade_bridge.rs` labels a good by indexing `RESOURCE_NAMES` with a
 /// position found in `CIV_RESOURCE_KEYS`. The two vocabularies are
 /// documented as *different* (`RESOURCE_KEYS`' own doc comment says so), and
 /// they happen to coincide in this port — so the coincidence is asserted
@@ -85,7 +85,7 @@ fn the_two_resource_vocabularies_still_coincide() {
     assert_eq!(crate::RESOURCE_NAMES.len(), CIV_RESOURCE_KEYS.len());
 }
 
-/// `_civGoodReach`'s four branches, in its own order.
+/// Protects: `_civGoodReach`'s four branches, in its own order.
 #[test]
 fn good_reach_matches_the_reference_branches() {
     // Protects: `good_reach` follows `_civGoodReach`: luxuries long everywhere, bulk
@@ -103,7 +103,7 @@ fn good_reach_matches_the_reference_branches() {
     assert_ne!(good_reach("iron", nav(NavKind::River)), good_reach("iron", nav(NavKind::None)));
 }
 
-/// `_civFoodMode` — cheapest mode available to *both* ends. A sea port and
+/// Protects: `_civFoodMode` — cheapest mode available to *both* ends. A sea port and
 /// an inland town trade overland, which is the whole point of the function.
 #[test]
 fn trade_mode_is_the_cheaper_of_what_both_ends_have() {
@@ -117,7 +117,7 @@ fn trade_mode_is_the_cheaper_of_what_both_ends_have() {
     assert_eq!(trade_mode(nav(NavKind::None), nav(NavKind::None)), TradeMode::Land);
 }
 
-/// `2^(-d/D)`, at the doubling distance and at the reach cliff. The three
+/// Protects: `2^(-d/D)`, at the doubling distance and at the reach cliff. The three
 /// constants are mutation-checked here: changing any one of the six literals
 /// moves a value this test pins.
 #[test]
@@ -138,7 +138,7 @@ fn deliverable_halves_at_the_doubling_distance_and_cliffs_at_the_reach() {
     assert!(deliverable(500.0, TradeMode::River) > 0.0);
 }
 
-/// The `!(distKm>=0)` guard, kept in its negated form for NaN.
+/// Protects: the `!(distKm>=0)` guard, kept in its negated form for NaN.
 #[test]
 fn deliverable_absorbs_nan_the_way_js_does() {
     // Protects: a NaN or negative distance gives deliverable 0 (the negated
@@ -147,7 +147,7 @@ fn deliverable_absorbs_nan_the_way_js_does() {
     assert_eq!(deliverable(-1.0, TradeMode::Sea), 0.0);
 }
 
-/// `_civFoodConnected`'s three lines, including the one that matters most:
+/// Protects: `_civFoodConnected`'s three lines, including the one that matters most:
 /// inside the local radius no road is needed at all.
 #[test]
 fn connectivity_is_local_radius_then_water_then_road() {
@@ -169,7 +169,7 @@ fn connectivity_is_local_radius_then_water_then_road() {
     assert!(connected(&mut rc, 0, 1, 200.0, TradeMode::Land));
 }
 
-/// Transitivity, which is the reason this is a union-find and not a lookup:
+/// Protects: transitivity, which is the reason this is a union-find and not a lookup:
 /// A-B and B-C means A can be supplied from C.
 #[test]
 fn road_components_are_transitive() {
@@ -182,7 +182,7 @@ fn road_components_are_transitive() {
     assert!(rc.connected(3, 4));
 }
 
-/// A way whose endpoints are the same settlement, or out of range, must not
+/// Protects: A way whose endpoints are the same settlement, or out of range, must not
 /// merge anything or panic -- `civ_consolidate_and_smooth_ways` is not
 /// required to guarantee either.
 #[test]
@@ -248,7 +248,7 @@ fn run_t(
     trade_flows(&input, &w)
 }
 
-/// The shape of the whole thing on the smallest world that has one: a
+/// Protects: the shape of the whole thing on the smallest world that has one: a
 /// surplus, a deficit, and a road between them.
 #[test]
 fn a_surplus_and_a_deficit_on_one_road_is_a_flow() {
@@ -273,7 +273,7 @@ fn a_surplus_and_a_deficit_on_one_road_is_a_flow() {
     assert_eq!(net.transient_bytes > 0, true);
 }
 
-/// The supplier cap is real and it binds: a large consumer next to a small
+/// Protects: the supplier cap is real and it binds: a large consumer next to a small
 /// producer does not get its whole demand.
 #[test]
 fn one_consumer_never_draws_a_suppliers_whole_surplus() {
@@ -290,7 +290,7 @@ fn one_consumer_never_draws_a_suppliers_whole_surplus() {
     );
 }
 
-/// Two reachable suppliers split one demand, and the nearer one gets more --
+/// Protects: two reachable suppliers split one demand, and the nearer one gets more --
 /// which is the decay curve doing the work, not a rank.
 ///
 /// Both suppliers are inside `LOCAL_RADIUS_KM`, deliberately: `iron` is bulk
@@ -326,7 +326,7 @@ fn demand_splits_across_suppliers_by_deliverability() {
     assert!(ratio > 1.13 && ratio < 1.15, "the curve must actually separate them, got {ratio}");
 }
 
-/// The reach gate refuses what the decay curve would merely have thinned: a
+/// Protects: the reach gate refuses what the decay curve would merely have thinned: a
 /// bulk good from a landlocked supplier stops at `LOCAL_RADIUS_KM`, even
 /// though `deliverable` at 80 km is still a healthy 0.71. This is the rule
 /// behind the reference's own sentence about why bulk-producing sites
@@ -352,7 +352,7 @@ fn reach_refuses_a_bulk_good_the_decay_curve_would_still_have_carried() {
     assert_eq!(net2.flows[0].reach, Reach::Long);
 }
 
-/// A need with an exporter that cannot reach it is an unmet need, not a
+/// Protects: A need with an exporter that cannot reach it is an unmet need, not a
 /// silent zero — the reference's own `foodUnsupported` distinction.
 #[test]
 fn an_unreachable_exporter_leaves_an_unmet_need() {
@@ -370,7 +370,7 @@ fn an_unreachable_exporter_leaves_an_unmet_need() {
     assert!(net.unmet[0].exporter_exists, "somebody exports it; nobody in reach does");
 }
 
-/// The same pair, both on the sea, does trade — that is the whole reason the
+/// Protects: the same pair, both on the sea, does trade — that is the whole reason the
 /// mode exists, and it is the sharpest single check that the ported curve is
 /// wired to the ported navigability.
 #[test]
@@ -388,7 +388,7 @@ fn the_same_pair_trades_once_both_ends_are_ports() {
     assert!(net.way_load.iter().all(|&v| v == 0.0));
 }
 
-/// Nobody exports it at all: still unmet, and the flag says which kind of
+/// Protects: nobody exports it at all: still unmet, and the flag says which kind of
 /// nothing it is.
 #[test]
 fn a_good_nobody_exports_is_unmet_with_the_flag_down() {
@@ -400,7 +400,7 @@ fn a_good_nobody_exports_is_unmet_with_the_flag_down() {
     assert!(net.unmet.iter().all(|u| !u.exporter_exists));
 }
 
-/// A flow routes over the ways that join the two, not over a straight line:
+/// Protects: A flow routes over the ways that join the two, not over a straight line:
 /// a two-hop path loads both hops and leaves the unrelated way alone.
 #[test]
 fn a_flow_loads_every_way_on_its_shortest_path() {
@@ -427,7 +427,7 @@ fn a_flow_loads_every_way_on_its_shortest_path() {
     assert_eq!(net.way_load[2], 0.0, "an unrelated way carries nothing");
 }
 
-/// Ruling AF's caravan, read as a derived view (Ruling AP): each way's goods
+/// Protects: ruling AF's caravan, read as a derived view (Ruling AP): each way's goods
 /// tally names what is routed over it and sums to its load (2026-09-24).
 #[test]
 fn way_goods_sum_to_way_load_and_name_what_moves() {
@@ -460,7 +460,7 @@ fn way_goods_sum_to_way_load_and_name_what_moves() {
     assert!(net.way_goods[2].is_empty(), "an unrelated way carries no goods");
 }
 
-/// The seven keys `CIV_CONSUMED_RESOURCES` excludes can never be imports, so
+/// Protects: the seven keys `CIV_CONSUMED_RESOURCES` excludes can never be imports, so
 /// they can never be flows however much of them a settlement has. This
 /// asserts `TradeBalance`'s asymmetry survives into the match rather than
 /// being quietly worked around.
@@ -476,7 +476,7 @@ fn a_good_that_can_never_be_an_import_produces_no_flow() {
     assert!(net.unmet.is_empty());
 }
 
-/// Two runs on the same input agree exactly. Nothing is cached across calls
+/// Protects: two runs on the same input agree exactly. Nothing is cached across calls
 /// and nothing is order-dependent past the settlement order itself.
 #[test]
 fn the_match_is_deterministic() {
@@ -503,7 +503,7 @@ fn the_match_is_deterministic() {
     assert!(!a.flows.is_empty(), "the fixture must actually reach the code");
 }
 
-/// Empty and mismatched inputs return an empty network rather than panicking
+/// Protects: empty and mismatched inputs return an empty network rather than panicking
 /// — this runs behind a user-pressed button on whatever state the app is in.
 #[test]
 fn degenerate_inputs_are_empty_not_a_panic() {
@@ -584,7 +584,7 @@ fn whole_grid_is_one_catchment(pop: u32, fpu: f64) -> CatchmentFixture {
     (settlements, [fpu], dens, soil, field)
 }
 
-/// `local_capacity` in closed form: `civ_catchment_pop` over a uniform
+/// Protects: `local_capacity` in closed form: `civ_catchment_pop` over a uniform
 /// density field is just `density * catchment_km2` (the mean of a constant
 /// is the constant), and at `soil == soil_ref` with the default
 /// `FARMERS_PER_URBANITE`, `foodSurplusRatio` collapses to exactly
@@ -630,7 +630,7 @@ fn food_shed_local_capacity_closed_form_when_hinterland_and_import_are_both_zero
     assert!((out2.over_by - expect_over).abs() < 1e-6, "got {} want {expect_over}", out2.over_by);
 }
 
-/// The money test: the SAME grid, the same population, two different
+/// Protects: the money test: the SAME grid, the same population, two different
 /// `farmers_per_urbanite` values -- and `local_capacity` genuinely differs.
 /// This is `AG_TECH_LEVELS`' route to influencing the trade/economy layer;
 /// `roster.rs`'s own module doc used to say no such route was ported.
@@ -661,7 +661,7 @@ fn food_shed_ag_tech_genuinely_changes_local_capacity() {
     );
 }
 
-/// A world where `cell_km` is chosen so `MAX_REACH_KM[Land]/cell_km == 1`
+/// Protects: A world where `cell_km` is chosen so `MAX_REACH_KM[Land]/cell_km == 1`
 /// exactly, so the hinterland sweep only ever visits the immediate 3x3
 /// block. Of its 8 non-centre cells, the 4 orthogonal ones sit at distance
 /// `1.0` (inside the reach) and the 4 diagonal ones at `sqrt(2)` (just
@@ -710,7 +710,7 @@ fn food_shed_hinterland_counts_exactly_the_four_orthogonal_neighbours_at_the_rea
     assert_eq!(out.hinterland_capacity, out2.hinterland_capacity, "cells past the reach cliff must not matter");
 }
 
-/// A supplier one kilometre away, well inside `LOCAL_RADIUS_KM`, needs no
+/// Protects: A supplier one kilometre away, well inside `LOCAL_RADIUS_KM`, needs no
 /// road at all (`_civFoodConnected`'s own first branch) -- so a zero-pop
 /// neighbour with real catchment capacity shows up as real import capacity.
 #[test]
@@ -733,7 +733,7 @@ fn food_shed_import_draws_from_a_nearby_zero_pop_neighbour_with_no_road_needed()
     assert_eq!(out.best_mode, TradeMode::Land);
 }
 
-/// The same neighbour, moved past `LOCAL_RADIUS_KM` with no road between
+/// Protects: the same neighbour, moved past `LOCAL_RADIUS_KM` with no road between
 /// them: `_civFoodConnected` refuses it, so the same spare capacity
 /// contributes nothing, mirroring `connectivity_is_local_radius_then_water_then_road`
 /// above but through `civ_food_shed` rather than `connected` directly.
@@ -757,7 +757,7 @@ fn food_shed_import_is_refused_without_connectivity_even_with_real_spare_capacit
     assert_eq!(out.import_capacity, 0.0);
 }
 
-/// The reference's negated `!(spare>0)` form matters when
+/// Protects: the reference's negated `!(spare>0)` form matters when
 /// `farmers_per_urbanite` itself is `NaN` (a defensive case, not a real
 /// roster value): `js_max`/division propagate the `NaN` into `food_surplus_ratio`'s
 /// own `y_sub`, and that function's OWN negated guard collapses it to a
@@ -777,7 +777,7 @@ fn food_shed_nan_farmers_per_urbanite_yields_zero_local_capacity_not_nan() {
     assert!(out.supported.is_finite());
 }
 
-/// `soilAt?soilAt[li]:0.5` -- an empty/mis-sized soil slice reads as
+/// Protects: `soilAt?soilAt[li]:0.5` -- an empty/mis-sized soil slice reads as
 /// uniform `0.5` everywhere, matching a world with real `0.5` soil exactly.
 #[test]
 fn food_shed_missing_soil_defaults_to_one_half_everywhere() {
@@ -799,7 +799,7 @@ fn food_shed_missing_soil_defaults_to_one_half_everywhere() {
     assert_eq!(with_soil, missing);
 }
 
-/// A `p_idx` past the settlement slice returns the reference's own baseline
+/// Protects: A `p_idx` past the settlement slice returns the reference's own baseline
 /// object untouched, matching the reference's `if(!p||...) return out;`
 /// guard rather than panicking.
 #[test]
@@ -814,7 +814,7 @@ fn food_shed_out_of_range_index_returns_the_default() {
     assert_eq!(civ_food_shed(&input, &mut rc, 99), FoodShed::default());
 }
 
-/// `pop<=supported*1.0001` -- the reference's own 0.01% slack, checked on
+/// Protects: `pop<=supported*1.0001` -- the reference's own 0.01% slack, checked on
 /// both sides against the SAME multiplication `civ_food_shed` performs
 /// (not an assumed decimal), since `1.0001` is not exactly representable.
 #[test]
@@ -890,7 +890,7 @@ fn uniform_smelt(iron: f32, timber: f32, sea: f64, height: f32) -> Smelting {
     civ_place_smelting(&w, 1, 1, SettlementKind::Village)
 }
 
-/// Kills `ocean < sea -> <= sea`. The reference excludes a cell only when
+/// Protects: kills `ocean < sea -> <= sea`. The reference excludes a cell only when
 /// `field[i] < sea`, so a cell sitting *exactly* at sea level is land and
 /// counts -- a boundary no generated fixture lands on.
 #[test]
@@ -906,7 +906,7 @@ fn smelting_counts_a_cell_exactly_at_sea_level() {
     assert!((at.ore_kg_yr - 5.0 * cell_ha * ORE_KG_PER_HA_YR).abs() < 1e-6);
 }
 
-/// Kills `fuel_poor 0.5 -> 0.6` and `ore_rich 2.0 -> 1.9`. Both flags are
+/// Protects: kills `fuel_poor 0.5 -> 0.6` and `ore_rich 2.0 -> 1.9`. Both flags are
 /// bracketed from each side, at fuel/ore ratios no generated world produced:
 /// `iron_from_fuel/iron_from_ore` is `(1000/6.7)/(900*0.33) = 0.50254` times
 /// `timber/iron`, so the four pairs below sit at 0.283, 0.565, 1.950 and
@@ -941,7 +941,7 @@ fn fuel_poor_and_ore_rich_brackets_are_the_reference_multiples() {
     assert!(over.ore_rich && over.limited_by == "ore");
 }
 
-/// `Math.min` propagates `NaN`; `f64::min` absorbs it. A single unusable
+/// Protects: `Math.min` propagates `NaN`; `f64::min` absorbs it. A single unusable
 /// resource cell must leave `iron_kg_yr` unusable rather than silently
 /// reporting the other budget as the answer.
 #[test]
@@ -969,7 +969,7 @@ fn smelting_propagates_nan_the_way_math_min_does() {
     assert_eq!(s.limited_by, "ore", "`NaN < x` is false in JS and in Rust");
 }
 
-/// The reference's two early-outs (`!field`, `!pots.iron`) and its
+/// Protects: the reference's two early-outs (`!field`, `!pots.iron`) and its
 /// `if(pots.timber)` guard, which is the only one that still produces a
 /// number: no woodland at all is maximally fuel-poor, not an error.
 #[test]
@@ -1009,7 +1009,7 @@ fn smelting_absent_fields_match_the_reference_guards() {
     assert!(s.ore_kg_yr > 0.0 && s.iron_kg_yr == 0.0 && s.fuel_poor && s.limited_by == "fuel");
 }
 
-/// A world whose only variable is the salt mean, so the 0.25 threshold can
+/// Protects: A world whose only variable is the salt mean, so the 0.25 threshold can
 /// be approached from both sides. Kills `SALT_DEPOSIT_MEAN .25 -> .20`
 /// (0.22 must stay `none`) and pins the reference's strict `>` (an exact
 /// 0.25 is not a deposit).
@@ -1040,7 +1040,7 @@ fn salt_deposit_threshold_is_strictly_above_one_quarter() {
     assert_eq!(verdict(0.26), SaltAccess { has: true, source: "salt deposit" });
 }
 
-/// Kills `salt radius /128 -> /8`. `_civSaltAccess` calls
+/// Protects: kills `salt radius /128 -> /8`. `_civSaltAccess` calls
 /// `_civPlaceResourceContext(p)` with **no** radius, so the window is that
 /// function's own default `max(3, round(GW/128))` -- not the settlement's
 /// catchment radius and not any other derivation of `GW`. A nine-cell salt
@@ -1078,7 +1078,7 @@ fn salt_deposit_window_is_the_resource_contexts_own_default_radius() {
     assert_eq!(civ_salt_access(&w, 16, 16, NavKind::None).source, "salt deposit");
 }
 
-/// Kills `salt-lake cell clamp removed`. Branch 3 comes from
+/// Protects: kills `salt-lake cell clamp removed`. Branch 3 comes from
 /// `_umSiteProfile`, which clamps its cell into the grid before indexing;
 /// branch 2 comes from `_civPlaceResourceContext`, which does not clamp and
 /// bounds-tests each disc cell instead. Both are reproduced, so an
@@ -1116,7 +1116,7 @@ fn salt_lake_cell_is_clamped_while_the_deposit_window_is_not() {
     assert_eq!(civ_salt_access(&w, gw - 1, gh - 1, NavKind::None).source, "salt deposit");
 }
 
-/// The reference tries sea, then deposit, then lake, and the first that
+/// Protects: the reference tries sea, then deposit, then lake, and the first that
 /// fires wins. A coastal settlement standing on an arid salt lake with a
 /// deposit under it still reports `sea salt`.
 #[test]
@@ -1155,7 +1155,7 @@ fn salt_branch_order_is_sea_then_deposit_then_lake() {
     assert_eq!(w(&dry, NavKind::Stream).source, "salt lake");
 }
 
-/// Ruling ET follow-up: a basin the lake balance dried (a playa) is a salt-lake
+/// Protects: ruling ET follow-up: a basin the lake balance dried (a playa) is a salt-lake
 /// source, under the same dry-place gate (rain under 0.30) as a lake biome. It is
 /// land under the climate biome, so without the mask the place has no salt.
 #[test]
@@ -1692,7 +1692,7 @@ fn parity_digest(net: &TradeNetwork) -> u64 {
 /// would hold for any output.
 const PRE_PRICING_DIGEST: u64 = 0x1556_7c7d_f335_b4f9;
 
-/// Ruling AE's own open question 3: the faction-aware match must not move
+/// Protects: ruling AE's own open question 3: the faction-aware match must not move
 /// the single-faction, no-tariff answer.
 #[test]
 fn parity_one_faction_no_tariff_is_bit_identical_to_the_pre_pricing_match() {
@@ -1705,7 +1705,7 @@ fn parity_one_faction_no_tariff_is_bit_identical_to_the_pre_pricing_match() {
     assert!(net.flows.iter().all(|f| f.from_faction == 1 && f.to_faction == 1 && f.tariff == 0.0));
 }
 
-/// Stronger than the ruling asked: five factions, still no tariff rows —
+/// Protects: stronger than the ruling asked: five factions, still no tariff rows —
 /// faction membership alone must change nothing.
 #[test]
 fn parity_many_factions_no_tariff_is_bit_identical_too() {
@@ -1718,7 +1718,7 @@ fn parity_many_factions_no_tariff_is_bit_identical_too() {
     assert!(cross > 100, "the fixture must really cross factions, got {cross}");
 }
 
-/// A zero-rate row is the same as no row — the natural default of Ruling AE.
+/// Protects: A zero-rate row is the same as no row — the natural default of Ruling AE.
 #[test]
 fn a_zero_rate_tariff_row_changes_nothing() {
     // Protects: a zero-rate tariff row is the same as no row.
@@ -1741,7 +1741,7 @@ fn scarcity_price_literals() {
     assert!(scarcity_price(1e12, 1.0) < 2.0 && scarcity_price(1e12, 1.0) > 1.99);
 }
 
-/// Price is per good, from TradeBalance's verdicts weighted by the same
+/// Protects: price is per good, from TradeBalance's verdicts weighted by the same
 /// population scale the allocation uses: one importer of 1000 against one
 /// exporter of 1000 is D = 1000, S = 0.6 · 1000 = 600, price = 2000/1600.
 #[test]
@@ -1774,7 +1774,7 @@ fn two_faction_pair() -> (Vec<NamedSettlement>, Vec<TradeBalance>, Vec<Way>) {
     (s, b, vec![way(0, 1, 40.0), way(0, 2, 30.0)])
 }
 
-/// Direction of effect: a nonzero tariff strictly lowers the taxed flow's
+/// Protects: direction of effect: a nonzero tariff strictly lowers the taxed flow's
 /// volume and value (volume · price), lowers what its way carries, and
 /// leaves the same-faction flow and its way untouched.
 #[test]
@@ -1799,7 +1799,7 @@ fn a_tariff_strictly_reduces_only_the_flow_it_taxes() {
     assert_eq!(taxed.way_load[1].to_bits(), free.way_load[1].to_bits());
 }
 
-/// A tariff is the importer's policy: the reverse row taxes nothing here.
+/// Protects: A tariff is the importer's policy: the reverse row taxes nothing here.
 #[test]
 fn a_tariff_is_directional() {
     // Protects: a tariff is the importer's policy: the reverse row taxes nothing.
@@ -1808,7 +1808,7 @@ fn a_tariff_is_directional() {
     assert_eq!(run_t(&s, &b, &w, 160.0, &reverse), run(&s, &b, &w, 160.0));
 }
 
-/// Rate 1 is an embargo: the taxed flow is dropped, not kept at zero, and
+/// Protects: rate 1 is an embargo: the taxed flow is dropped, not kept at zero, and
 /// the demand is not silently moved onto another supplier.
 #[test]
 fn a_full_tariff_is_an_embargo() {
@@ -1862,7 +1862,7 @@ fn flow(from: usize, to: usize, good: &'static str, mode: TradeMode, volume: f64
     }
 }
 
-/// Ruling AQ's sea caravan, read as one row per unordered port pair: both
+/// Protects: ruling AQ's sea caravan, read as one row per unordered port pair: both
 /// directions of a pair are one lane, a good moving both ways is one entry,
 /// land and river flows make no sea caravan, and the rows come heaviest first.
 #[test]
@@ -1900,7 +1900,7 @@ fn sea_caravans_are_one_per_port_pair_combining_both_directions() {
     assert!(sea_caravans(&TradeNetwork::default()).is_empty(), "no flows, no caravans");
 }
 
-/// End to end on the tiny world: three ports matched by [`trade_flows`] give
+/// Protects: end to end on the tiny world: three ports matched by [`trade_flows`] give
 /// exactly one caravan per pair that trades by sea, and together the lanes
 /// carry exactly the sea flows' volume -- no more (nothing invented) and no
 /// less (nothing dropped).

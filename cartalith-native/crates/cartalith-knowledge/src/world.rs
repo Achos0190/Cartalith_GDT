@@ -387,6 +387,8 @@ struct Ctx<'a> {
 }
 
 impl<'a> Ctx<'a> {
+    /// Builds the id-to-name lookups once per render, so each reference resolves in O(log n) and the
+    /// renderers share one view of the input. Borrows `w`; copies no row.
     fn new(w: &'a WorldInput) -> Self {
         Ctx {
             w,
@@ -405,6 +407,8 @@ impl<'a> Ctx<'a> {
         }
     }
 
+    /// `Name (W:settlement:11)`, or the bare id for an id with no row (never an invented name), as
+    /// `faction_ref` does for factions.
     fn settlement_ref(&self, id: i64) -> String {
         match self.settlement_name.get(&id) {
             Some(n) => format!("{n} ({})", world_id("settlement", id)),
@@ -420,6 +424,7 @@ impl<'a> Ctx<'a> {
     }
 }
 
+/// Sorts settlements by (name, id), the module's list order (see "Determinism" above), so a list never depends on the input row order.
 fn sorted_by_name_settlements<'a>(mut v: Vec<&'a SettlementIn>) -> Vec<&'a SettlementIn> {
     v.sort_by(|a, b| a.name.cmp(&b.name).then(a.id.cmp(&b.id)));
     v
@@ -437,6 +442,10 @@ fn pair_flows(trade: &[TradeFlowIn]) -> BTreeMap<(i64, i64), Vec<&TradeFlowIn>> 
 
 // ---------------------------------------------------------------------------------- renderers
 
+/// The `W:settlement:<id>` document: kind, population, position, capital and coastal flags, owner faction,
+/// province, religion, river at the site, trade partners (from both ends of each flow) and nearby landmarks.
+/// `pairs` is `None` when the trade match was not computed, which renders "not available", never an empty
+/// list: no trade computed and no trade flow are different statements (tested).
 fn render_settlement(c: &Ctx, s: &SettlementIn, pairs: Option<&BTreeMap<(i64, i64), Vec<&TradeFlowIn>>>) -> Document {
     let id = world_id("settlement", s.id);
     let mut l: Vec<String> = Vec::new();
@@ -528,6 +537,9 @@ fn render_settlement(c: &Ctx, s: &SettlementIn, pairs: Option<&BTreeMap<(i64, i6
     }
 }
 
+/// The `W:faction:<id>` document: culture, religion, government, farming technology, settlement count and
+/// population, capital, provinces, relations with other factions and conflicts. A faction with no capital
+/// row says "not available" with its reason rather than naming a settlement.
 fn render_faction(c: &Ctx, f: &FactionIn) -> Document {
     let id = world_id("faction", f.id);
     let mut l: Vec<String> = Vec::new();
@@ -594,6 +606,8 @@ fn render_faction(c: &Ctx, f: &FactionIn) -> Document {
     }
 }
 
+/// The `W:religion:<key>` document: built-in or custom origin (a custom one names the base it behaves as),
+/// its attribute axes and the factions that hold it as state religion.
 fn render_religion(c: &Ctx, r: &ReligionIn) -> Document {
     let id = world_id("religion", &r.key);
     let mut l = vec![format!("Religion: {}", r.label), format!("id: {id}"), format!("key: {}", r.key)];
@@ -621,6 +635,8 @@ fn render_religion(c: &Ctx, r: &ReligionIn) -> Document {
     }
 }
 
+/// The `W:government:<key>` document: label, display group and description from the vocabulary row (each
+/// "not available" with a reason when the row carries none) and the factions governed this way.
 fn render_government(c: &Ctx, g: &GovernmentIn) -> Document {
     let id = world_id("government", &g.key);
     let mut l = vec![format!("Government: {}", g.label), format!("id: {id}"), format!("key: {}", g.key)];
@@ -640,6 +656,7 @@ fn render_government(c: &Ctx, g: &GovernmentIn) -> Document {
     }
 }
 
+/// The `W:culture:<key>` document: terrain affinity, the factions of this culture and their settlements and population.
 fn render_culture(c: &Ctx, cu: &CultureIn) -> Document {
     let id = world_id("culture", &cu.key);
     let mut l = vec![format!("Culture: {}", cu.name), format!("id: {id}"), format!("key: {}", cu.key)];
@@ -662,6 +679,7 @@ fn render_culture(c: &Ctx, cu: &CultureIn) -> Document {
     }
 }
 
+/// The `W:province:<id>` document: owner faction (not available for an unowned province) and the settlements inside it.
 fn render_province(c: &Ctx, p: &ProvinceIn) -> Document {
     let id = world_id("province", p.id);
     let mut l = vec![format!("Province: {}", p.name), format!("id: {id}")];
@@ -685,6 +703,7 @@ fn render_province(c: &Ctx, p: &ProvinceIn) -> Document {
     }
 }
 
+/// The `W:continent:<id>` document: cell count, the main faction (not available where none claims land) and its settlements.
 fn render_continent(c: &Ctx, k: &ContinentIn) -> Document {
     let id = world_id("continent", k.id);
     let mut l = vec![format!("Continent: {}", k.name), format!("id: {id}"), format!("cells: {}", k.cells)];
@@ -707,6 +726,7 @@ fn render_continent(c: &Ctx, k: &ContinentIn) -> Document {
     }
 }
 
+/// The `W:relation:<a>-<b>` document for one pair of factions: stance and value, each "not available" with its reason where the world had no claim grid.
 fn render_relation(c: &Ctx, r: &RelationIn) -> Document {
     let id = world_id("relation", format!("{}-{}", r.a, r.b));
     let an = c.faction_name.get(&r.a).copied().unwrap_or("");
@@ -726,6 +746,7 @@ fn render_relation(c: &Ctx, r: &RelationIn) -> Document {
     }
 }
 
+/// The `W:trade:<a>-<b>` document for one settlement pair (key = (smaller id, larger id)) with every flow between them in either direction.
 fn render_trade_pair(c: &Ctx, key: (i64, i64), flows: &[&TradeFlowIn]) -> Document {
     let id = world_id("trade", format!("{}-{}", key.0, key.1));
     let an = c.settlement_name.get(&key.0).copied().unwrap_or("");
@@ -749,6 +770,7 @@ fn render_trade_pair(c: &Ctx, key: (i64, i64), flows: &[&TradeFlowIn]) -> Docume
     }
 }
 
+/// The `W:landmark:<index>` document, titled by its name or, unnamed, by its kind; region, nearest settlement and cause are each "not available" with a reason when unrecorded.
 fn render_landmark(c: &Ctx, m: &LandmarkIn) -> Document {
     let id = world_id("landmark", m.index);
     let title = m.name.clone().unwrap_or_else(|| m.kind.clone());
@@ -767,6 +789,7 @@ fn render_landmark(c: &Ctx, m: &LandmarkIn) -> Document {
     }
 }
 
+/// The `W:river:<index>` document: length, order, tributaries, head and mouth cells, and the source and mouth elevations (each "not available" with a reason when unsampled). Rivers are unnamed in the engine, so the title says so and no name is invented.
 fn render_river(r: &RiverIn) -> Document {
     let id = world_id("river", r.index);
     let mut l = vec![
@@ -790,6 +813,7 @@ fn render_river(r: &RiverIn) -> Document {
     }
 }
 
+/// The `W:volcano:<id>` document: kind, position, age class and activity, each "not available" with its reason when the geology tables record none.
 fn render_volcano(v: &VolcanoIn) -> Document {
     let id = world_id("volcano", v.id);
     let mut l = vec![format!("Volcano {}", v.id), format!("id: {id}")];
@@ -809,6 +833,7 @@ fn render_volcano(v: &VolcanoIn) -> Document {
     }
 }
 
+/// The `W:conflict:<id>` document: kind, parties, start year and, if recorded, the end year (an unended conflict says why there is none).
 fn render_conflict(c: &Ctx, k: &ConflictIn) -> Document {
     let id = world_id("conflict", k.id);
     let mut l = vec![format!("Conflict: {}", k.name), format!("id: {id}"), format!("kind: {}", k.kind)];
@@ -828,6 +853,7 @@ fn render_conflict(c: &Ctx, k: &ConflictIn) -> Document {
     }
 }
 
+/// The `W:journey:<id>` document: party preset, start year and the route's length and travel mode, as the planner stored them.
 fn render_journey(j: &JourneyIn) -> Document {
     let id = world_id("journey", j.id);
     let l = vec![
@@ -1059,6 +1085,7 @@ pub fn entity_keys(w: &WorldInput) -> BTreeMap<String, String> {
     m
 }
 
+/// Tests of the renderer on a hand-written world (`tiny`), so each expected string is known without running the engine.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1083,11 +1110,12 @@ mod tests {
         }
     }
 
+    /// The document with `id`, or a panic naming the missing id.
     fn doc<'a>(docs: &'a [Document], id: &str) -> &'a Document {
         docs.iter().find(|d| d.id == id).unwrap_or_else(|| panic!("no document {id}"))
     }
 
-    /// Protects the settlement template on a hand-made row: every figure equals its input, the
+    /// Protects: the settlement template on a hand-made row: every figure equals its input, the
     /// citation id is present, and trade is rendered from BOTH endpoints (the partner appears in
     /// each other's document). MUTATION: swap `population` for another field and the literal fails.
     #[test]
@@ -1104,7 +1132,7 @@ mod tests {
         assert_eq!(k.source, Source::World);
     }
 
-    /// Protects "absent is not zero" (RK-1 bar, with its mutation): a village of population 0 renders
+    /// Protects: "absent is not zero" (RK-1 bar, with its mutation): a village of population 0 renders
     /// `population: 0` (a real zero); an absent province, religion and river each render `not
     /// available (reason)` and NEVER a number or a placeholder word. MUTATION: make `opt_line` print
     /// `0` for `None` and the reason asserts below go red.
@@ -1120,7 +1148,7 @@ mod tests {
         assert!(f.body.contains("claimed cells: not available (the territory grid is not known)"), "{}", f.body);
     }
 
-    /// Protects the supplied reason: a row's own `absent` entry wins over the field default.
+    /// Protects: the supplied reason: a row's own `absent` entry wins over the field default.
     #[test]
     fn a_rows_own_reason_wins_over_the_default() {
         let mut w = tiny();
@@ -1129,7 +1157,7 @@ mod tests {
         assert!(doc(&docs, "W:faction:1").body.contains("claimed cells: not available (a reopened archive carried no rasters/territory.i32)"));
     }
 
-    /// Protects the not-computed trade case: `trade: None` is "not available", `Some(empty)` is "none".
+    /// Protects: the not-computed trade case: `trade: None` is "not available", `Some(empty)` is "none".
     #[test]
     fn trade_not_computed_differs_from_trade_with_no_flow() {
         let mut w = tiny();
@@ -1142,7 +1170,7 @@ mod tests {
         assert!(!b.iter().any(|d| d.kind == "trade"));
     }
 
-    /// Protects determinism: two renders are identical, and documents come out sorted by id.
+    /// Protects: determinism: two renders are identical, and documents come out sorted by id.
     #[test]
     fn two_renders_are_identical_and_sorted() {
         let w = tiny();
@@ -1153,7 +1181,7 @@ mod tests {
         assert!(a.len() >= 10, "every kind with a row has a document: {}", a.len());
     }
 
-    /// Protects the size cap as a literal and the visible cut. A settlement with 150 trade partners
+    /// Protects: the size cap as a literal and the visible cut. A settlement with 150 trade partners
     /// renders to about 10 KB (a line per partner), so it must be cut at a line boundary to under 6 000
     /// bytes and SAY so (MUTATION: allow twice the cap and the length assert goes red). A faction with
     /// 600 settlements keeps its list, shortened to [`MAX_LIST_ITEMS`] items with the count of the
@@ -1181,7 +1209,7 @@ mod tests {
         assert!(f.body.contains("settlement list: "), "the list line survives");
     }
 
-    /// Protects the edge set on the hand-made world, including that a dangling reference is not an
+    /// Protects: the edge set on the hand-made world, including that a dangling reference is not an
     /// edge (a settlement of an unknown faction gets no `owned_by`).
     #[test]
     fn edges_follow_the_rows_and_skip_dangling_references() {

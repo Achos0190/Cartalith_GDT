@@ -52,7 +52,7 @@ fn water(inflow: f32, balanced: bool) -> cartalith_civ::WaterBodies {
     render::water_bodies_floored_balanced(&field, &rain, GW, GH, SEA, false, None, None, b)
 }
 
-/// Protects the mask's definition at literals: old lake and not now lake and
+/// Protects: the mask's definition at literals: old lake and not now lake and
 /// above sea. A below-sea cell, a still-lake cell, a never-lake cell and a
 /// length mismatch (which is "no information", an empty mask) are all 0 / empty.
 #[test]
@@ -64,7 +64,7 @@ fn the_playa_mask_is_old_lake_now_dry_above_sea() {
     assert!(render::playa_mask(&old, &now[..4], &field, SEA).is_empty());
 }
 
-/// Protects the funnel: a starved bowl is dry in the classification and a
+/// Protects: the funnel: a starved bowl is dry in the classification and a
 /// playa in the mask; the same bowl with inflow stays lake with no playa; and
 /// with the balance off the mask is absent (empty), not all zero.
 #[test]
@@ -96,7 +96,7 @@ fn dist(c: (f64, f64, f64), t: (f64, f64, f64)) -> f64 {
     (c.0 * 255.0 - t.0).abs() + (c.1 * 255.0 - t.1).abs() + (c.2 * 255.0 - t.2).abs()
 }
 
-/// Protects the salt flat on `cell_color`: a dry-bowl cell with the playa
+/// Protects: the salt flat on `cell_color`: a dry-bowl cell with the playa
 /// attached moves toward `PLAYA_SALT` under the app look, stays byte-identical
 /// under `js_reference` and under `playa_tint = 0`, and a cell off the playa
 /// never moves.
@@ -118,7 +118,7 @@ fn a_playa_cell_reads_as_salt_and_the_reference_look_is_untouched() {
     }
 }
 
-/// Protects the export bake's seam: `BakeFields::pixel` at an integer
+/// Protects: the export bake's seam: `BakeFields::pixel` at an integer
 /// coordinate agrees with `cell_color` (within the bake's own f32 bound) for
 /// the playa cell and for a lake cell with the depth tone, so the PNG shows
 /// the screen's salt flat and lake tone.
@@ -145,7 +145,7 @@ fn the_export_bake_draws_the_same_salt_flat_and_lake_tone() {
     }
 }
 
-/// Protects the tiles' seam: a tile over the dry bowl, built from
+/// Protects: the tiles' seam: a tile over the dry bowl, built from
 /// `TileFields::new` of a context whose look carries `lake_balance`, draws the
 /// salt flat (the pixel differs from the same tile with `playa_tint = 0` and is
 /// nearer the salt colour) and a tile outside the bowl does not move.
@@ -177,7 +177,7 @@ fn the_tiles_draw_the_salt_flat_from_the_same_funnel() {
     assert_eq!(draw(1.0, outside), draw(0.0, outside), "a tile off the playa must not move");
 }
 
-/// Protects RR-5's law at literal anchors: today's 0.30 up to four
+/// Protects: RR-5's law at literal anchors: today's 0.30 up to four
 /// `LAKE_DEPTH` (so ponds and shelves keep their tone), 0.62 at sixteen and
 /// beyond, the smoothstep midpoint 0.46 at ten, rising monotonically between.
 #[test]
@@ -198,7 +198,7 @@ fn the_lake_depth_axis_has_its_literal_anchors() {
     }
 }
 
-/// Protects the lake tone on `cell_color`: with the fill levels attached a deep
+/// Protects: the lake tone on `cell_color`: with the fill levels attached a deep
 /// cell is darker than a shelf cell under the app look; under `js_reference`
 /// (and with the fill levels absent) every lake cell is the constant-depth
 /// colour, byte for byte.
@@ -229,7 +229,7 @@ fn a_deep_lake_is_darker_than_a_shelf_and_the_reference_look_is_untouched() {
     }
 }
 
-/// Protects the look keys' defaults at literals: on in the app look, off in
+/// Protects: the look keys' defaults at literals: on in the app look, off in
 /// the reference pin, tunable 0..1.
 #[test]
 fn the_new_look_keys_are_on_in_the_app_and_off_in_the_reference() {
@@ -242,7 +242,7 @@ fn the_new_look_keys_are_on_in_the_app_and_off_in_the_reference() {
     }
 }
 
-/// Protects the salt-flat arithmetic at literals: on a full mask a grey (100,
+/// Protects: the salt-flat arithmetic at literals: on a full mask a grey (100,
 /// 100, 100) at grain 0.5 (crust factor exactly 1) goes half way to
 /// `PLAYA_SALT` (214, 206, 186); `playa_tint` 0.5 goes a quarter; an off-playa
 /// pixel, no mask and a wrong-size mask return the colour untouched.
@@ -268,7 +268,7 @@ fn the_salt_flat_mix_is_pinned_at_literals() {
     assert!((lo.0 - (100.0 + 114.0 * 0.4)).abs() < 1e-9 && (hi.0 - (100.0 + 114.0 * 0.6)).abs() < 1e-9, "{lo:?} {hi:?}");
 }
 
-/// Protects the cover's softness at literals: one set cell is exactly 1 at its
+/// Protects: the cover's softness at literals: one set cell is exactly 1 at its
 /// centre; half way to a clear neighbour the bilinear is 0.5 and the smoothstep
 /// over 0.3..0.7 leaves 0.5; a third of the way out (0.7) is 1, two thirds (0.3
 /// bilinear) is 0.
@@ -283,7 +283,7 @@ fn the_playa_cover_is_a_soft_contour_over_the_bilinear() {
     assert_eq!(render::playa_cover(&m, 9.0, 9.0, GW, GH), 0.0);
 }
 
-/// Protects `lake_depth_for` at literals: the tone strength scales the move
+/// Protects: `lake_depth_for` at literals: the tone strength scales the move
 /// from today's 0.30, absent or non-finite depth is today's 0.30.
 #[test]
 fn the_lake_depth_blend_is_pinned_at_literals() {
@@ -299,7 +299,7 @@ fn the_lake_depth_blend_is_pinned_at_literals() {
     assert!((render::lake_depth_for(&on, Some(10.0 * ld)) - 0.46).abs() < 1e-12);
 }
 
-/// Protects the tile lake tone against sub-cell relief: a tile whose heights
+/// Protects: the tile lake tone against sub-cell relief: a tile whose heights
 /// carry fractal noise (as an x64 tile does) draws a deep lake in the SAME colour
 /// as the smooth tile, because the depth is read from the grid's height, not the
 /// tile's. (The first version read the tile's and drew the lake blotchy at x64.)

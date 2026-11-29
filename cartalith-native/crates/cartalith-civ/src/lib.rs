@@ -10437,7 +10437,7 @@ fn join_cut_end(cut: (f64, f64), from: &[Way]) -> Option<(f64, f64)> {
 mod join_cut_end_tests {
     use super::*;
 
-    /// Protects the cut-end join on the geometry that found it (2026-11-29): a branch cut 3.51 cells from its
+    /// Protects: the cut-end join on the geometry that found it (2026-11-29): a branch cut 3.51 cells from its
     /// trunk's drawn line, with a village track 2.04 cells away. The distance snap alone leaves the end hanging
     /// (premise: the trunk is past `JUNCTION_SNAP_CELLS` and roads never snap onto tracks); joined by identity it
     /// lands on the trunk, and the snap afterwards keeps it there. A hidden way of the edge is never the target.
@@ -19927,7 +19927,7 @@ pub fn jp_auto_stage_picks(
 mod tests {
     use super::*;
 
-    /// A claim grid that is not `gw x gh` (a reopened project whose archive
+    /// Protects: A claim grid that is not `gw x gh` (a reopened project whose archive
     /// carried none holds an empty one) is the reference's "no territory"
     /// branch, not an index: this panicked before, for any route of two
     /// points. A whole grid still answers from its cell.
@@ -19942,7 +19942,7 @@ mod tests {
         assert!(!jp_claimed_at(Some(&[4, 4, 4, 0]), 2, 2, 1.0, 1.0));
     }
 
-    /// The live claim grid's convention is `0` = unclaimed (`assign_territory`,
+    /// Protects: the live claim grid's convention is `0` = unclaimed (`assign_territory`,
     /// paint, the reference's own `Uint8Array`). A `0` cell is not claimed;
     /// every faction id, including the first, is. Before 2026-09-26 the test
     /// was `>= 0`, which read an all-unclaimed grid as all claimed.
@@ -20055,7 +20055,7 @@ mod tests {
         assert_eq!(CIV_RESOURCE_KEYS[14], "alum");
     }
 
-    /// The reference's own instruction, made enforceable: *"block 2's
+    /// Protects: the reference's own instruction, made enforceable: *"block 2's
     /// CIV_RESOURCE_KEYS is the same vocabulary, but this function must stay
     /// pure/block-1-only, so it carries its own copy. **Keep the two in
     /// step.**"* (reference lines 6292-6293).
@@ -21595,7 +21595,7 @@ mod tests {
         assert_eq!(c.iter().map(|x| x.name.clone()).collect::<Vec<_>>(), again.iter().map(|x| x.name.clone()).collect::<Vec<_>>());
     }
 
-    /// Protects Ruling FZ: a landmass whose plurality faction holds a registered name style is named by that
+    /// Protects: Ruling FZ: a landmass whose plurality faction holds a registered name style is named by that
     /// style's `[Continents]` template (a literal template and a literal stem), a landmass no faction holds takes
     /// the world default style when one is given, and with no style the names are the built-in ones unchanged.
     #[test]
@@ -21762,7 +21762,7 @@ Isle {name},1
         assert_eq!(civ_continents_with_cultures(&lq, gw, gh, 1, Some(&territory), &edit5)[0].name, base[0].name);
     }
 
-    /// Found by the first real end-to-end run, not by reasoning: naming
+    /// Protects: found by the first real end-to-end run, not by reasoning: naming
     /// continents from `civ_name_rng` gave continent 1 and settlement 1 the
     /// same name in every world, because that stream's seed is a fixed
     /// reference quirk and both were drawing its first value.
@@ -21799,7 +21799,7 @@ Isle {name},1
             .collect()
     }
 
-    /// Audit 2026-09-24 Part 1 A2: a roster nobody edited must name exactly
+    /// Protects: audit 2026-09-24 Part 1 A2: a roster nobody edited must name exactly
     /// as no roster does, or every naming golden would move the day the
     /// roster is threaded in.
     #[test]
@@ -21814,7 +21814,7 @@ Isle {name},1
         assert_eq!(bare, name_and_populate_settlements(&placements));
     }
 
-    /// The defect itself: the reference names from the *editable*
+    /// Protects: the defect itself: the reference names from the *editable*
     /// `civFactionCulture[faction]` (v2.10 20718), so reassigning faction 1
     /// from `imperial` to `desert` must move faction 1's names into the
     /// desert pool -- and nothing else, since a name draws `1 + n + 1`
@@ -21928,7 +21928,7 @@ Isle {name},1
         assert_eq!(snapped, Some((1, 2)));
     }
 
-    /// [`place_settlements`] is kept as the pre-snap reference and has no
+    /// Protects: [`place_settlements`] is kept as the pre-snap reference and has no
     /// caller (see its own doc). A reference nothing exercises rots, so this
     /// pins the one claim that makes it worth keeping: on a world where the
     /// snap can do nothing, the two functions agree exactly.
@@ -22261,7 +22261,7 @@ Isle {name},1
         assert_eq!(capital_of, vec![true]);
     }
 
-    /// Protects Ruling HK: a faction count of 0 leaves every candidate loose (`0`) and no capital,
+    /// Protects: Ruling HK: a faction count of 0 leaves every candidate loose (`0`) and no capital,
     /// while 1 still claims the lot. MUTATION: delete the `faction_count <= 0` early return and the
     /// `.max(1)` below seeds faction 1 over everything.
     #[test]
@@ -22461,7 +22461,7 @@ Isle {name},1
             .collect()
     }
 
-    /// Every existing scalar caller of `road_dijkstra` is unaffected by the
+    /// Protects: every existing scalar caller of `road_dijkstra` is unaffected by the
     /// multi-source port: across sources, wrap on/off, `want_prev` on/off
     /// and a directional `edge_cost`, the new path returns `dist` and `prev`
     /// bit-identical to the pre-change function.
@@ -22496,7 +22496,7 @@ Isle {name},1
         assert_eq!(compared, 40);
     }
 
-    /// Several sources: every cell's distance is the minimum over the
+    /// Protects: several sources: every cell's distance is the minimum over the
     /// single-source runs (the nearest source wins), each source sits at 0
     /// with no predecessor, and walking `prev` from any reachable cell ends
     /// on the source nearest to it.
@@ -22541,7 +22541,7 @@ Isle {name},1
         assert_eq!(p_dup, prev);
     }
 
-    /// R5's storage change (`i64`/`i64`/`f64` -> `i32`/`i32`/`u32`) pinned
+    /// Protects: R5's storage change (`i64`/`i64`/`f64` -> `i32`/`i32`/`u32`) pinned
     /// where it can actually be seen: JFA with a single seed is *exactly*
     /// Euclidean, so every cell has a closed-form answer that does not
     /// depend on the propagation order, and the two values that carry the
@@ -22574,7 +22574,7 @@ Isle {name},1
         assert!(empty.iter().all(|&v| v == 1e9), "a seedless grid is all 1e9");
     }
 
-    /// `civ_swamp_penalty`/`civ_river_crossing_cost` -- `DECISIONS.md` §7i's
+    /// Protects: `civ_swamp_penalty`/`civ_river_crossing_cost` -- `DECISIONS.md` §7i's
     /// "named as the obvious next step" pair, factored out of
     /// `civ_enhanced_travel_cost` so [`tools::civ_land_cost_grid`]/
     /// [`tools::civ_mixed_cost_grid`] share the exact same formula.
@@ -22607,7 +22607,7 @@ Isle {name},1
         assert_eq!(civ_river_crossing_cost(Some(&[10.0f32]), 10.0, Some(&[1i16]), 0), 0.0);
     }
 
-    /// Protects Ruling FI item 2 (owner 2026-11-16): with `map_crossings`, a
+    /// Protects: Ruling FI item 2 (owner 2026-11-16): with `map_crossings`, a
     /// river the order raster draws is charged even below the flow threshold,
     /// at the at-threshold rate (`8 * ln 2 / 5 * ford_k`, literal); a cell with
     /// no drawn river is never charged; a 2x-coarse routing cell finds a river
@@ -22659,7 +22659,7 @@ Isle {name},1
         }
     }
 
-    /// Protects Ruling FI's left item (iii) (2026-11-17): with
+    /// Protects: Ruling FI's left item (iii) (2026-11-17): with
     /// `map_crossings`, a coarse routing cell whose sample is water but whose
     /// block holds a dry cell on a drawn river is passable, costed at that
     /// cell and charged as a crossing (the router and the census's charge map
@@ -22750,7 +22750,7 @@ Isle {name},1
         }
     }
 
-    /// `civ_sea_time_edge_cost` -- the `_civSeaTimeEdgeCost` port.
+    /// Protects: `civ_sea_time_edge_cost` -- the `_civSeaTimeEdgeCost` port.
     #[test]
     fn civ_sea_time_edge_cost_is_none_without_any_field_and_penalises_a_current_aligned_edge() {
         // Protects: no current or wind field gives no edge-cost function, and with a
@@ -22779,7 +22779,7 @@ Isle {name},1
         );
     }
 
-    /// `civ_sea_routes` with real fields supplied end to end -- a
+    /// Protects: `civ_sea_routes` with real fields supplied end to end -- a
     /// regression guard that wiring `ocean_f`/`wind_f` through
     /// [`civ_sea_time_edge_cost`] and its passability wrap did not break
     /// the ordinary "two ports, one lane" case, with or without them.
@@ -23123,7 +23123,7 @@ Isle {name},1
 
     // ---------------- CV-23: influence / claims / contested-ness ----------
 
-    /// The whole point of routing both through `territory_sweep`: the
+    /// Protects: the whole point of routing both through `territory_sweep`: the
     /// influence pass must not be a second opinion about who owns a cell.
     /// Run over layouts that exercise every branch of the runner-up update
     /// -- a same-faction displacement, a cross-faction displacement, and a
@@ -23183,7 +23183,7 @@ Isle {name},1
         }
     }
 
-    /// The runner-up is the true minimum over every faction that is not the
+    /// Protects: the runner-up is the true minimum over every faction that is not the
     /// owner -- checked against the brute-force per-faction minimum, which
     /// is the definition the one-pass invariant claims to reproduce.
     #[test]
@@ -23240,7 +23240,7 @@ Isle {name},1
         assert!(checked_rival > 30, "fixture must actually reach contested cells, reached {checked_rival}");
     }
 
-    /// A capital's own cell is the least contested thing on the map, and a
+    /// Protects: A capital's own cell is the least contested thing on the map, and a
     /// cell on the frontier between two equal capitals is the most. Without
     /// this the field could be uniformly anything and still pass the
     /// agreement tests above.
@@ -23274,7 +23274,7 @@ Isle {name},1
         }
     }
 
-    /// One faction on the map contests nothing, and unreachable cells are
+    /// Protects: one faction on the map contests nothing, and unreachable cells are
     /// `0` in every quantity rather than an `inf/inf` NaN reaching a caller.
     #[test]
     fn influence_without_a_rival_is_zero_and_never_nan() {
@@ -23291,7 +23291,7 @@ Isle {name},1
         assert_eq!(inf.contested[3], 0.0, "and reads as uncontested, not as NaN");
     }
 
-    /// Two capitals of different factions standing on the same cell is the
+    /// Protects: two capitals of different factions standing on the same cell is the
     /// one input that would divide `0.0` by `0.0`.
     #[test]
     fn influence_handles_two_capitals_on_one_cell() {
@@ -23914,7 +23914,7 @@ Isle {name},1
         (gw, gh, order, vec![poly])
     }
 
-    /// On the line, near it, and far from it -- the three cases, against
+    /// Protects: on the line, near it, and far from it -- the three cases, against
     /// literals rather than against the formula that produced them.
     #[test]
     fn river_reach_falls_off_linearly_with_distance() {
@@ -23938,7 +23938,7 @@ Isle {name},1
         assert_eq!(at(10, 4), 0.0, "beyond the reach");
     }
 
-    /// Euclidean, not Chebyshev or Manhattan -- asserted on its own fixture,
+    /// Protects: euclidean, not Chebyshev or Manhattan -- asserted on its own fixture,
     /// because beside a *column* of river cells the diagonal neighbour is
     /// never the nearest one and the column test above cannot see this.
     #[test]
@@ -23960,7 +23960,7 @@ Isle {name},1
         assert!(at(6, 6) < at(6, 4), "the diagonal is not being measured as Chebyshev");
     }
 
-    /// The ladder is read at the *river's* cell, not the querying cell, and
+    /// Protects: the ladder is read at the *river's* cell, not the querying cell, and
     /// order 1 buys nothing however close it runs.
     #[test]
     fn river_reach_scales_with_the_order_of_the_river_it_found() {
@@ -23987,7 +23987,7 @@ Isle {name},1
         }
     }
 
-    /// A big river slightly further away beats a small one close by -- which
+    /// Protects: A big river slightly further away beats a small one close by -- which
     /// is why this is a max over seeds and not a nearest-seed lookup.
     #[test]
     fn a_main_stem_outreaches_a_nearer_stream() {
@@ -24013,7 +24013,7 @@ Isle {name},1
         assert!((b - 0.6).abs() < 1e-6, "between the two: {b}");
     }
 
-    /// The finding Ruling N names: flow-heavy ground with no connected
+    /// Protects: the finding Ruling N names: flow-heavy ground with no connected
     /// waterway scores nothing. A one-cell channel is traced as a run of one
     /// point, which `trace_river_polylines` drops -- so no polyline reaches
     /// it and the term is zero however high its order raster reads.
@@ -24033,7 +24033,7 @@ Isle {name},1
         assert_eq!(river_order_tier(order[4 * gw + 4]), 1.0);
     }
 
-    /// A polyline point outside the grid is skipped rather than panicking or
+    /// Protects: A polyline point outside the grid is skipped rather than panicking or
     /// wrapping -- `trace_river_polylines` never emits one today, and a
     /// bounds check is cheaper than depending on that staying true.
     #[test]
@@ -24084,7 +24084,7 @@ Isle {name},1
         CoastWorld { field, wb, polys }
     }
 
-    /// The ramp: on the shore the term is near 1 and it reaches zero at
+    /// Protects: the ramp: on the shore the term is near 1 and it reaches zero at
     /// `SUIT_COAST_REACH_CELLS`, measured against the real interpolated
     /// crossing rather than a cell index.
     #[test]
@@ -24110,7 +24110,7 @@ Isle {name},1
         assert_eq!(r[8 * gw + 10], 0.0, "5.45 cells out is past the reach");
     }
 
-    /// **The finding this half of Ruling N exists for.** `trace_coastline`
+    /// Protects: **The finding this half of Ruling N exists for.** `trace_coastline`
     /// returns every water edge at sea level, a lake's included -- and a
     /// lake shore must score nothing on a *coastal* term, which is exactly
     /// what `build_coast_sdf` could not express.
@@ -24153,7 +24153,7 @@ Isle {name},1
         assert!(r[8 * gw + 4] > 0.8, "the sea shore scored {}", r[8 * gw + 4]);
     }
 
-    /// The scan is bounded at `ceil(R)` cells about each crossing's floor
+    /// Protects: the scan is bounded at `ceil(R)` cells about each crossing's floor
     /// cell, which is only correct because a crossing lies inside that cell.
     /// Proved against an unbounded scan over every ocean-shore point rather
     /// than left to the argument in the doc comment.
@@ -24193,7 +24193,7 @@ Isle {name},1
         assert_eq!(got, want, "the bounded scan missed a cell the full scan found");
     }
 
-    /// No coastline, or one entirely off the grid, scores nothing rather
+    /// Protects: no coastline, or one entirely off the grid, scores nothing rather
     /// than panicking or wrapping.
     #[test]
     fn coast_reach_handles_an_empty_or_off_grid_coastline() {
@@ -24372,7 +24372,7 @@ Isle {name},1
         }
     }
 
-    /// THE test: for every cell of a real field, the explainer's `score`
+    /// Protects: THE test: for every cell of a real field, the explainer's `score`
     /// must equal `build_settlement_suitability`'s own output exactly. If
     /// anyone edits one function's arithmetic without the other, this
     /// fails -- which is the whole point of having it.
@@ -24433,7 +24433,7 @@ Isle {name},1
         );
     }
 
-    /// Protects Ruling EX's river frontage raster (owner report 2026-11-14) and
+    /// Protects: Ruling EX's river frontage raster (owner report 2026-11-14) and
     /// its reach floor (the follow-up of the same day): the full order tier on
     /// the traced river's own cell, a linear fall to exactly zero at
     /// `SUIT_RIVER_FRONT_M` = 625 m where that is longer than 1.5 cells (1.6
@@ -24478,7 +24478,7 @@ Isle {name},1
         assert!(build_river_front(&poly, &order, gw, gh, 0.0).iter().all(|&v| v == 0.0));
     }
 
-    /// Protects Ruling EX's follow-up "on the river" raster (owner 2026-11-14):
+    /// Protects: Ruling EX's follow-up "on the river" raster (owner 2026-11-14):
     /// a cell is on the river when the traced SEGMENT, not only its vertices,
     /// passes within 625 m of the cell's centre, at every cell size. Literals.
     /// MUTATION: measuring to the vertex instead of the segment fails the
@@ -24504,7 +24504,7 @@ Isle {name},1
         assert!(build_river_on(&[], gw, gh, 390.625).iter().all(|&b| !b), "no river marks nothing");
     }
 
-    /// Protects the river constraint (Ruling EX's follow-up, owner 2026-11-14):
+    /// Protects: the river constraint (Ruling EX's follow-up, owner 2026-11-14):
     /// a town beside its river moves onto the highest-suitability cell on it
     /// within reach that the caller accepts, the nearer on a tie; a town already
     /// on its river, one with no river in reach, and one whose every river cell
@@ -24534,7 +24534,7 @@ Isle {name},1
         assert_eq!(civ_settle_on_river(2, 4, &on, &suit, gw, gh, 3, |_, _| false), None, "every cell refused: it stays");
     }
 
-    /// Protects the river constraint's wiring into placement (Ruling EX's
+    /// Protects: the river constraint's wiring into placement (Ruling EX's
     /// follow-up): with `Some` a town three cells from the river is placed on
     /// it; with `None` (the reference boundary) it stays where suitability put
     /// it, and `place_settlements_with_counts` is that `None`.
@@ -24712,7 +24712,7 @@ Isle {name},1
         assert_eq!(civ_settle_on_shore(10, 10, 6, None, &suit, gw, gh, corner, any), Some((14, 14)), "control: inside a 6-cell reach");
     }
 
-    /// Protects the river constraint in village seeding (Ruling EX's follow-up):
+    /// Protects: the river constraint in village seeding (Ruling EX's follow-up):
     /// an accepted village three cells from the river is seeded on it with
     /// `Some`, at its own cell with `None`, and the two draw the same name (the
     /// stream is consumed the same way). MUTATION: pushing the candidate's own
@@ -24748,7 +24748,7 @@ Isle {name},1
         assert_eq!(on_v[0].name, off[0].name, "the same name draw");
     }
 
-    /// Protects Ruling EX's term in the ranking: switched off (`None`, the
+    /// Protects: Ruling EX's term in the ranking: switched off (`None`, the
     /// reference boundary) the explanation lists no frontage row (that the
     /// score itself is unchanged is the suitability goldens' job: they pass
     /// `None` and still match the reference); switched on
@@ -24787,7 +24787,7 @@ Isle {name},1
         assert!(checked > 100, "a vacuous pass: {checked} scored cells");
     }
 
-    /// Finding F36: the confluence term and the stronger coast term are one more
+    /// Protects: finding F36: the confluence term and the stronger coast term are one more
     /// pair of rows and nothing when off. Switched on, `z` moves by exactly
     /// 0.15 (a literal) times the confluence raster plus 0.10 (a literal) times
     /// the cell's own coastal value, and the explainer reconstructs the score.
@@ -24828,7 +24828,7 @@ Isle {name},1
         assert!(checked > 100 && coastal > 0, "a vacuous pass: {checked} cells, {coastal} coastal");
     }
 
-    /// Finding F36's raster: a cell two polylines pass through is a confluence,
+    /// Protects: finding F36's raster: a cell two polylines pass through is a confluence,
     /// valued by the joined river's tier and fading over 3 cells; a lone river, a
     /// brook meeting a brook (order 1, tier 0) and far cells read 0.
     /// MUTATION: `n >= 2` -> `n >= 1` lights a lone river; -> `n >= 3` loses the
@@ -24860,7 +24860,7 @@ Isle {name},1
         assert!(b.iter().all(|&v| v == 0.0), "a brook meeting a brook earns nothing");
     }
 
-    /// Same equality demand on the no-context branch, which uses a
+    /// Protects: same equality demand on the no-context branch, which uses a
     /// different weight set and a different extra term.
     #[test]
     fn explanation_reconstructs_real_suitability_base_weights() {
@@ -24979,7 +24979,7 @@ Isle {name},1
         }
     }
 
-    /// Penalties must read as penalties -- a negative contribution, so the
+    /// Protects: penalties must read as penalties -- a negative contribution, so the
     /// UI can honestly say "held back by flood risk" rather than silently
     /// presenting it as a positive reason.
     #[test]
@@ -25023,7 +25023,7 @@ Isle {name},1
         );
     }
 
-    /// The mineral term reads only the nine ore keys. The fixture sets
+    /// Protects: the mineral term reads only the nine ore keys. The fixture sets
     /// clay (not an ore) to 1.0 everywhere, so a non-zero clay must not
     /// leak into the mineral contribution.
     #[test]
@@ -27367,7 +27367,7 @@ Isle {name},1
         }
     }
 
-    /// Protects Ruling EU item 2's source map: `jp_road_sources` credits exactly the
+    /// Protects: Ruling EU item 2's source map: `jp_road_sources` credits exactly the
     /// cells `jp_road_cells` credits, and each cell's source class has the very
     /// planner row the cell carries (the M5 fixture's highway, track and edge,
     /// which overlap), so a way span can never name a way the planner did not cost.
@@ -27404,7 +27404,7 @@ Isle {name},1
         assert_eq!(src[&(12, 11)].src, JpWaySrc::Edge(0));
     }
 
-    /// Protects `jp_way_spans`: a route along the M5 highway is one span naming it,
+    /// Protects: `jp_way_spans`: a route along the M5 highway is one span naming it,
     /// whose km is the stage-km rule over its points (11 one-cell steps of
     /// 800 / 24 km); a single point off the road inside it is bridged, two end it.
     #[test]
@@ -27564,7 +27564,7 @@ Isle {name},1
         );
     }
 
-    /// `jp_road_cells`' new `manual_ways` branch: the reference's own
+    /// Protects: `jp_road_cells`' new `manual_ways` branch: the reference's own
     /// `'ancient' -> ["Dirt Track","Deteriorated"]` mapping (the tuple no
     /// generated [`WayType`] produces), a manual `Track` reading the same
     /// track row as a generated track, and a `SeaLane` filtered out
@@ -28093,7 +28093,7 @@ Isle {name},1
         }
     }
 
-    /// The input `_jpEnsurePlan`'s `jn.sea` guess actually comes from --
+    /// Protects: the input `_jpEnsurePlan`'s `jn.sea` guess actually comes from --
     /// `_civCommitRoute`'s `_civPathWaterFrac(pts) >= 0.5`. Both branches of
     /// the reference's own `wb ? wb[fi] !== 0 : field[fi] < sea` fallback, and
     /// the threshold itself, which is a `>=` on an exactly-half route.
@@ -28166,7 +28166,7 @@ Isle {name},1
         assert_eq!(jp_auto_pick_vessel(&[]), None);
     }
 
-    /// `DECISIONS.md` §7j. Every pick must be a *measured* improvement over
+    /// Protects: `DECISIONS.md` §7j. Every pick must be a *measured* improvement over
     /// the margin, must be applicable as a real per-stage override, and must
     /// scale with the party rather than being a fixed table.
     #[test]
@@ -28324,7 +28324,7 @@ Isle {name},1
         assert_eq!(eff.party.cargo_kg, plan.party.cargo_kg);
     }
 
-    /// SP-2 (`journey_progress`) against the same golden journey the test
+    /// Protects: SP-2 (`journey_progress`) against the same golden journey the test
     /// below pins: the party's speed IS the planner's -- the timeline's
     /// travel/calendar days, distance and supply totals are the plan's own
     /// golden figures, not a re-derivation -- and the arrival is derived.
@@ -28729,7 +28729,7 @@ Isle {name},1
         p.total_days = Some(6.0);
     }
 
-    /// Ruling CD item 2 on the milestone-5 world: the same fixture planned
+    /// Protects: ruling CD item 2 on the milestone-5 world: the same fixture planned
     /// with slope measured (the along-track grade over its own height field),
     /// against the golden plan without it.
     #[test]
@@ -29939,7 +29939,7 @@ Isle {name},1
         }
     }
 
-    /// `Math.max(0,Math.min(1,NaN))` is `NaN` in JS; Rust's own
+    /// Protects: `Math.max(0,Math.min(1,NaN))` is `NaN` in JS; Rust's own
     /// `f64::min(1.0, NaN)` is `1.0`, which would turn an unusable input
     /// into a confident-looking full-strength power score. The clamp is
     /// therefore written with `js_min`/`js_max`, and these are the direct
@@ -29966,7 +29966,7 @@ Isle {name},1
         );
     }
 
-    /// **`NaN` is falsy in JS**, so the reference's `pop=p.pop||0` /
+    /// Protects: **`NaN` is falsy in JS**, so the reference's `pop=p.pop||0` /
     /// `p.tradeVolume||0` / `p.economicImportance||0` absorb a `NaN` field
     /// at the place, and a plain Rust read of the same field would not. The
     /// visible consequence: one bad settlement contributes nothing instead of
@@ -30017,7 +30017,7 @@ Isle {name},1
         assert_eq!(b.capital, Some(1));
     }
 
-    /// The reference's v1.55 "called before any world exists" guard. Note
+    /// Protects: the reference's v1.55 "called before any world exists" guard. Note
     /// the asymmetry, which is the reference's own: `worldMeanResource` is
     /// genuinely `{}` on this path while `worldMeanTerrain` is zero-filled.
     #[test]
@@ -30051,7 +30051,7 @@ Isle {name},1
         assert_eq!(out.max_pop, 0.0);
     }
 
-    /// `pots === null`: the world sums stay zero, every faction's resource
+    /// Protects: `pots === null`: the world sums stay zero, every faction's resource
     /// mean is zero, and the trade-balance rule finds nothing -- both means
     /// being zero puts every key on the "essentially absent worldwide"
     /// branch with nothing above its `0.05` floor.
@@ -30087,7 +30087,7 @@ Isle {name},1
         assert_eq!(out.by_faction[1].imports, vec!["food"]);
     }
 
-    /// `civFactionReligion[f]==='none'` zeroes the religious axis; anything
+    /// Protects: `civFactionReligion[f]==='none'` zeroes the religious axis; anything
     /// else makes it the same expression as `cultural`. Every fresh world
     /// starts all-`'none'`, so only a loaded save reaches the other branch.
     #[test]
@@ -30116,7 +30116,7 @@ Isle {name},1
         assert!(out.by_faction[2].power.overall > out.by_faction[1].power.overall);
     }
 
-    /// `_civFactionCapital`: capital-tier settlements win over higher-pop
+    /// Protects: `_civFactionCapital`: capital-tier settlements win over higher-pop
     /// non-capital ones; within the winning pool the pick is by population
     /// with a strict `>`, so a tie keeps the earlier place.
     #[test]
@@ -30152,7 +30152,7 @@ Isle {name},1
         );
     }
 
-    /// `CIV_PRIMARY_SPECIALISATION` maps five keys; every other value --
+    /// Protects: `CIV_PRIMARY_SPECIALISATION` maps five keys; every other value --
     /// and an absent one -- folds into `craft`.
     #[test]
     fn sector_output_folds_unmapped_specialisations_into_craft() {
@@ -30197,7 +30197,7 @@ Isle {name},1
         assert!((out.by_faction[1].craft_share - s.craft / s.total()).abs() < 1e-15);
     }
 
-    /// This port's real settlement data carries none of the four fields the
+    /// Protects: this port's real settlement data carries none of the four fields the
     /// reference's places do; `from_settlement` fills the reference's own
     /// absent-field values rather than inventing any.
     #[test]
@@ -30229,7 +30229,7 @@ Isle {name},1
         assert!(!p.fortified);
     }
 
-    /// `_civOceanDistField` is **ocean-only** (`wb[i]===1`), matching
+    /// Protects: `_civOceanDistField` is **ocean-only** (`wb[i]===1`), matching
     /// `_civIsCoastal`'s convention: a lake shore is not a coast. Without a
     /// classification it falls back to "anything below sea level".
     #[test]
@@ -30254,7 +30254,7 @@ Isle {name},1
         );
     }
 
-    /// A faction that owns nothing and holds nothing still produces a row,
+    /// Protects: A faction that owns nothing and holds nothing still produces a row,
     /// and that row is not silently all-zero: with a real world mean above
     /// it, its zero resource means read as standing import dependencies.
     #[test]
@@ -30299,7 +30299,7 @@ Isle {name},1
         assert!(b.strategic_resources.is_empty());
     }
 
-    /// `if(f<=0||f>=nF) continue` -- **both** bounds. The golden fixtures'
+    /// Protects: `if(f<=0||f>=nF) continue` -- **both** bounds. The golden fixtures'
     /// synthetic territory never assigns an out-of-range id, so the upper
     /// bound was an untested branch until a mutation survived and said so.
     #[test]
@@ -30323,7 +30323,7 @@ Isle {name},1
         assert_eq!(out.world_mean_terrain["hills"], 1.0);
     }
 
-    /// `_tmElevDenom=Math.max(1e-6,1-sea)` only bites when sea level is
+    /// Protects: `_tmElevDenom=Math.max(1e-6,1-sea)` only bites when sea level is
     /// within 1e-6 of the ceiling -- which no generated world is, so the
     /// golden fixtures cannot distinguish the floor's value. This does: at
     /// `sea=0.9999` the true denominator is 1e-4, and a coarser floor would
@@ -30344,7 +30344,7 @@ Isle {name},1
         assert_eq!(out.world_mean_terrain["hills"], 1.0);
     }
 
-    /// `Math.round` is `floor(x+0.5)` -- **half rounds up, toward +inf**,
+    /// Protects: `Math.round` is `floor(x+0.5)` -- **half rounds up, toward +inf**,
     /// where Rust's `f64::round` rounds half *away from zero*. The two agree
     /// on every positive value and disagree on every negative half, and
     /// `foodSurplus` is the one rounded value here that can go negative (a
@@ -30371,7 +30371,7 @@ Isle {name},1
         assert_eq!(out.by_faction[1].imports, vec!["food"]);
     }
 
-    /// The religious axis is the same expression as `cultural`, so a fixture
+    /// Protects: the religious axis is the same expression as `cultural`, so a fixture
     /// where both weights saturate to 1 cannot tell `0.7/0.3` from `0.6/0.4`
     /// -- which is exactly what a surviving mutation reported. Unequal
     /// populations make the split observable.
@@ -30404,7 +30404,7 @@ Isle {name},1
         assert_eq!(out.by_faction[1].power.religious, 0.0);
     }
 
-    /// `terr=(civTerritory&&civTerritory.length===GW*GH)?civTerritory:null`
+    /// Protects: `terr=(civTerritory&&civTerritory.length===GW*GH)?civTerritory:null`
     /// -- a wrong-length raster is treated as absent (the reference guards
     /// against a stale one surviving a resolution change). The world sums
     /// still accumulate; only the per-faction rows go empty.
@@ -30444,7 +30444,7 @@ Isle {name},1
     // `jp_calc_land` / `civ_dijkstra_path` already have goldens for.
     // ------------------------------------------------------------------
 
-    /// JP-04. The adaptor must feed `jp_journey_cost` exactly what the
+    /// Protects: JP-04. The adaptor must feed `jp_journey_cost` exactly what the
     /// reference's own call site (line 19854) feeds it -- so computing the
     /// cost by hand from the plan's own fields must give the same answer.
     #[test]
@@ -30498,7 +30498,7 @@ Isle {name},1
         );
     }
 
-    /// The reference bails on `plan.blocked` before pricing anything.
+    /// Protects: the reference bails on `plan.blocked` before pricing anything.
     #[test]
     fn jp_plan_cost_is_none_for_a_blocked_journey() {
         // Protects: the reference bails on a blocked plan before pricing anything: 400 t
@@ -30520,7 +30520,7 @@ Isle {name},1
         assert!(jp_plan_cost(&journey, &plan).is_none());
     }
 
-    /// JP-05. The trace is only worth showing if it *is* the calculation --
+    /// Protects: JP-05. The trace is only worth showing if it *is* the calculation --
     /// the product of its factors must BE the reported daily distance, on
     /// both calculators, on a real multi-stage journey.
     #[test]
@@ -30564,7 +30564,7 @@ Isle {name},1
         assert!(water > 0, "fixture must exercise the water calculator");
     }
 
-    /// A trace whose `load` term were pinned at 1.0 would still multiply out
+    /// Protects: A trace whose `load` term were pinned at 1.0 would still multiply out
     /// on an unloaded party -- so check the loaded case names a real
     /// sub-unity load factor belonging to the *converged* ratio.
     #[test]
@@ -30605,7 +30605,7 @@ Isle {name},1
         assert!((product - c.daily_km).abs() < 1e-9 * c.daily_km);
     }
 
-    /// JP-09's own datum: the sailing window is `jp_water_window`'s hours,
+    /// Protects: JP-09's own datum: the sailing window is `jp_water_window`'s hours,
     /// carried out rather than re-derived across the boundary.
     #[test]
     fn the_water_calc_carries_its_sailing_window() {
@@ -30635,7 +30635,7 @@ Isle {name},1
         assert_eq!(w.factor, 11.0);
     }
 
-    /// IN-06's stated remainder: a vessel resolver, the exact sibling of the
+    /// Protects: IN-06's stated remainder: a vessel resolver, the exact sibling of the
     /// animal one. `None` must be byte-for-byte the built-in table, a custom
     /// hull must actually re-plan the leg, and a resolver that answers for
     /// nothing must fall back per-lookup.
@@ -30689,7 +30689,7 @@ Isle {name},1
         );
     }
 
-    /// JP-07. A trim is a sub-polyline and nothing more: endpoints
+    /// Protects: JP-07. A trim is a sub-polyline and nothing more: endpoints
     /// interpolated on the segment they fall in, interior vertices kept.
     #[test]
     fn jp_trim_points_cuts_a_sub_polyline_by_arc_length() {
@@ -30726,7 +30726,7 @@ Isle {name},1
         );
     }
 
-    /// JP-03. `_jpRerouteForMode`'s two refusals, verbatim, plus the
+    /// Protects: JP-03. `_jpRerouteForMode`'s two refusals, verbatim, plus the
     /// `forceMode` override v1.100 exists for.
     #[test]
     fn jp_reroute_for_mode_refuses_what_the_reference_refuses() {
@@ -30781,7 +30781,7 @@ Isle {name},1
 
     // -- `civ_catmull_rom_sample`'s coincident-control-point guard ------------
 
-    /// The bug: two equal consecutive control points zero a knot interval
+    /// Protects: the bug: two equal consecutive control points zero a knot interval
     /// the Barry-Goldman evaluation divides by, and the *neighbouring*
     /// segments (not the degenerate one, which the `t2 - t1` skip catches)
     /// come out NaN. A single NaN coordinate poisons the whole polyline the
@@ -30812,7 +30812,7 @@ Isle {name},1
         }
     }
 
-    /// Three repeats in a row, and a repeat at both ends at once -- the
+    /// Protects: three repeats in a row, and a repeat at both ends at once -- the
     /// rounded output of `_civSmoothPath` can stall for several samples.
     #[test]
     fn catmull_rom_survives_runs_of_repeats() {
@@ -30829,7 +30829,7 @@ Isle {name},1
         assert_eq!(out, civ_catmull_rom_sample(&base, 0.25));
     }
 
-    /// The two degenerate shapes, pinned to what the reference already did:
+    /// Protects: the two degenerate shapes, pinned to what the reference already did:
     /// a single point passes through, and an all-identical list returns
     /// nothing (the reference skips every segment on `t2 - t1 < 1e-6`).
     #[test]
@@ -30843,7 +30843,7 @@ Isle {name},1
         );
     }
 
-    /// Mutation guard on the *exactness* of the collapse test. A merely
+    /// Protects: mutation guard on the *exactness* of the collapse test. A merely
     /// near-coincident pair is finite arithmetic in the reference and must
     /// stay a distinct control point -- widening `dedup` to an epsilon
     /// would be a real parity deviation, not a fix.

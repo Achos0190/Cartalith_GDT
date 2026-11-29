@@ -183,7 +183,7 @@ fn lava_flows_are_satellite_relief_only() {
     assert!(screen(&ctx(&w, sat(), Some(&idx_on))) != screen(&ctx(&w, sat(), Some(&plain))), "positive control: the flows must reach Satellite relief");
 }
 
-/// Protects "terrain-following": flows reach well beyond the edifice (at
+/// Protects: "terrain-following": flows reach well beyond the edifice (at
 /// least 40 cells off it), every cell a flow covers off the edifice is lower
 /// than the vent it came from, and on this plain some flow reaches the sea.
 #[test]
@@ -204,7 +204,7 @@ fn flows_leave_the_edifice_and_run_downhill() {
     assert!(fl.flows().iter().any(|l| l.reached_sea), "no flow reached the sea on a plain falling into it");
 }
 
-/// Protects "distinct from rivers": a young flow off the edifice is dark
+/// Protects: "distinct from rivers": a young flow off the edifice is dark
 /// (Rec.709 luma under 90) and neutral to warm -- blue never more than 6
 /// levels above red -- where the fixture's sea is blue well above red.
 #[test]
@@ -227,7 +227,7 @@ fn a_young_flow_is_dark_rock_not_water() {
     assert!(s[o + 2] as i32 > s[o] as i32 + 30, "control: the fixture's sea is blue");
 }
 
-/// Protects "weathering by eruption age": in 1 800 mm of rain a 400 kyr
+/// Protects: "weathering by eruption age": in 1 800 mm of rain a 400 kyr
 /// (dormant, the last age that still traces flows) shield's flows off the
 /// edifice lie within 6 RGB levels (Euclidean, on average) of the flow-less
 /// render -- faded into the ground -- where the same world's flows at 20
@@ -256,7 +256,7 @@ fn old_flows_fade_into_the_surrounding_ground() {
     assert!(dold < 6.0, "an old flow in a wet climate still shows: {dold:.1}");
 }
 
-/// Protects `PxGround::over_snow`: under snow (the fixture at -10 C), a
+/// Protects: `PxGround::over_snow`: under snow (the fixture at -10 C), a
 /// 20-year flow off the edifice still shows -- more than 40 RGB levels from
 /// the flow-less render -- while a 1 000-year flow is snowed over (under 6).
 #[test]
@@ -276,7 +276,7 @@ fn a_fresh_flow_shows_through_snow() {
     assert!(old < 6.0, "a 1 000-year flow shows through snow: {old:.1}");
 }
 
-/// Protects the daytime glow on an active flow: some flow cell off the
+/// Protects: the daytime glow on an active flow: some flow cell off the
 /// edifice glows (orange: red over blue), and no glow passes the luminance
 /// cap; a dormant (500-year) shield's flows do not glow.
 #[test]
@@ -306,7 +306,7 @@ fn an_active_flow_glows_under_the_cap() {
     }
 }
 
-/// Protects the zoom law on the flows: over the same patch of a flow's
+/// Protects: the zoom law on the flows: over the same patch of a flow's
 /// margin, the covered share stays within 3 points from a 0.5 km pixel to a
 /// 5 m pixel (the flow's area does not move with zoom) while its margin
 /// grows longer -- more crossings of half coverage between neighbouring
@@ -350,7 +350,7 @@ fn the_flow_margin_gains_detail_without_moving() {
     assert!((x_near as f64) < 3.0 * x_far as f64, "the margin is hairy: {x_far} -> {x_near} crossings");
 }
 
-/// Protects "consistent in screen, tiles and export": with the flows on,
+/// Protects: "consistent in screen, tiles and export": with the flows on,
 /// the export's pixel at integer cells equals the screen within one level,
 /// and a one-pixel-per-cell tile equals the finished screen within one
 /// level.
@@ -384,7 +384,7 @@ fn screen_export_and_tile_agree_on_the_flows() {
     assert!(worst_t <= 1, "tile vs screen worst {worst_t} levels");
 }
 
-/// Protects the save of appearance documents: `lava_flows` serialises only
+/// Protects: the save of appearance documents: `lava_flows` serialises only
 /// when set, so every existing look's document (and the tile-cache
 /// fingerprint built from it) keeps its bytes, and a Satellite relief
 /// document saved before the term (no key) reloads with the flows off --
@@ -402,7 +402,7 @@ fn lava_flows_serialises_only_when_set() {
     assert_eq!(back.lava_flows, 0.0, "an old document must reload without flows");
 }
 
-/// Protects reproducibility through the app's constructor: the same world
+/// Protects: reproducibility through the app's constructor: the same world
 /// gives the same flows, and a table that differs only in one edifice's
 /// recorded position gives different ones (the salt reads the position).
 #[test]
@@ -623,7 +623,7 @@ fn flow_measures(buf: &[u8], fl: &cartalith_terrain::lava_flows::LavaFlows, kpc:
     (n, lsum / n.max(1) as f64, blue, colours.len(), grad / gn.max(1) as f64)
 }
 
-/// Ruling DA step 1's census: per world, the traced flows' statistics and,
+/// Protects: ruling DA step 1's census: per world, the traced flows' statistics and,
 /// for the longest flow, a flow that reached the sea and an active flow,
 /// before/after frames at x1/x4/x16/x64 with the flow measures. Satellite
 /// relief at the Quality tier, as the app draws it.
@@ -914,7 +914,7 @@ fn lava_census() {
 }
 
 
-/// Finds Hawaii-like worlds (`HAWAII_LIKE`) whose youngest shield is young:
+/// Protects: finds Hawaii-like worlds (`HAWAII_LIKE`) whose youngest shield is young:
 /// a seed search for the census, printing each seed's youngest shield's age.
 /// `LV_SEEDS=<from>..<to>`.
 #[test]
@@ -932,7 +932,7 @@ fn find_young_shield_worlds() {
     }
 }
 
-/// The brief's "caldera lake cut by a straight edge" on 71077345, re-opened
+/// Protects: the brief's "caldera lake cut by a straight edge" on 71077345, re-opened
 /// (2026-10-25): the edge is the contour where H2's soft ceiling
 /// (`orogen::soft_ceiling`, knee 0.9) saturates. A tall cone stamped on
 /// ground already near the top leaves a stamped height far above 1, which

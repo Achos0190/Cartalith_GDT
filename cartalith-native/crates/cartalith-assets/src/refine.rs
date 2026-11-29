@@ -420,6 +420,7 @@ pub fn has_ink(img: &DecodedImage) -> bool {
 mod tests {
     use super::*;
 
+    /// An image built pixel by pixel from `f(x, y)`.
     fn img(w: u32, h: u32, f: impl Fn(u32, u32) -> [u8; 4]) -> DecodedImage {
         let mut v = Vec::with_capacity((w * h * 4) as usize);
         for y in 0..h {
@@ -440,6 +441,7 @@ mod tests {
         })
     }
 
+    /// The alpha channel as one byte per pixel.
     fn alpha(img: &DecodedImage) -> Vec<u8> {
         img.rgba.chunks_exact(4).map(|p| p[3]).collect()
     }

@@ -415,6 +415,7 @@ mod tests {
         assert_eq!(got, vec![(1, "Kelvhold", 0, 0, 10), (2, "Old Quarter", 4, 29, 46), (3, "Guild Row", 6, 49, 62)]);
     }
 
+    // A fixture, not a tuned value: a blank box, a ticked box inside a quoted ordered-list item, a custom-state box, two near-misses (`[]`, no space after the dash), a box inside a code fence (must be ignored) and an upper-case tick.
     const TASKS: &str = "- [ ] buy salt\n  > 1. [x] done\n* [/] custom\n- [] not\n-[ ] not\n```\n- [ ] code\n```\n+ [X]";
 
     /// Protects: a blank box ticks (one character changes, nothing else), any

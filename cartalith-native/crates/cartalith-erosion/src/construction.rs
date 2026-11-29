@@ -724,6 +724,7 @@ pub fn construct_with_budget(field: &mut [f32], column: &mut GeologyColumn, inp:
     }
 }
 
+/// Tests of the construction stage: B14 on the built stage against a hand-built geology fixture (`fixture`), the budget, uplift shape and edge rules, and that a skipped stage touches nothing.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -744,6 +745,7 @@ mod tests {
         mpu: f64,
     }
 
+    /// A 96 x 64 world at sea 0.42 and peak 4 000 m: a sea strip at x < 8, granite rising gently inland, and sandstone-over-shale caps (20 m west of x = 34, 400 m east of it, and a 10 m patch near the bottom right) over a shale substrate. Built to be small and to have an answer known by hand.
     fn fixture() -> Fix {
         let (gw, gh) = (96usize, 64usize);
         let n = gw * gh;
@@ -782,6 +784,7 @@ mod tests {
         Fix { gw, gh, z0, col, contact, sea, mpu }
     }
 
+    /// The stage's inputs over fixture `f` with construction strength `c` and the caller's zeroed fields.
     fn inputs<'a>(f: &Fix, zeros: &'a [f32], mask: &'a [u8], crust: &'a [f32], c: f64) -> ConstructionInputs<'a> {
         ConstructionInputs {
             gw: f.gw,
@@ -799,6 +802,7 @@ mod tests {
         }
     }
 
+    /// True when the two slices are equal bit for bit (compares `to_bits`, so NaN and -0.0 are distinguished from 0.0, unlike `==`).
     fn bits(a: &[f32], b: &[f32]) -> bool {
         a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits())
     }

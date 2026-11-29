@@ -830,7 +830,7 @@ fn fh_r2_m2_coexistence_bars() {
     assert!(iso_pct >= 90.0, "isolated-village bar: {iso_pct:.1} % < 90 %");
 }
 
-/// FH-R2 R2-2's **M2 cost bar** (`FH_R2_PLAN.md` §6): a 100-year
+/// Protects: FH-R2 R2-2's **M2 cost bar** (`FH_R2_PLAN.md` §6): a 100-year
 /// `civ_belief_run` (seed plus 100 steps, re-seeded each run by clearing the
 /// layer), median with min..max over five runs, run alone, against the
 /// pre-R2-2 median measured on the same worlds at `b769ad0f` (STATUS.md's R2-2
@@ -1209,7 +1209,7 @@ fn fh_r2_m3_rite_only() {
     assert_eq!(unexplained, 0, "every moved house must sit under a place of worship");
 }
 
-/// **The urban column's breakdown** (2026-11-15, the FH-R2 building-count
+/// Protects: **The urban column's breakdown** (2026-11-15, the FH-R2 building-count
 /// drop: the three largest towns' buildings fell 27 % across the lake runoff
 /// share and Ruling EX, `OUTSTANDING_WORK.md`'s "Town placement" row). For
 /// each of the 20 harness worlds and each of the three towns

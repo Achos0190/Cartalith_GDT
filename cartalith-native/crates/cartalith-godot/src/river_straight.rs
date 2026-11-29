@@ -258,7 +258,7 @@ mod tests {
             .collect()
     }
 
-    /// Protects the comb measure's calibration against a KNOWN BAD and KNOWN GOOD: five south-running teeth
+    /// Protects: the comb measure's calibration against a KNOWN BAD and KNOWN GOOD: five south-running teeth
     /// 3 cells apart are a comb along their whole length (share 1.0, the owner's 2026-11-13 picture), the same
     /// teeth gently meandering in phase still are (rough routing's wavy comb is still a comb), teeth 12 cells
     /// apart are not (ordinary valley spacing), one line alone is not, a line crossing another at a right
@@ -289,7 +289,7 @@ mod tests {
         assert_eq!(share(&[trunk, trib]), 0.0, "a tributary at 30 degrees is no comb");
     }
 
-    /// Protects `resample`: the measure does not depend on how densely a line stores its points -- the
+    /// Protects: `resample`: the measure does not depend on how densely a line stores its points -- the
     /// five-tooth comb stored at one point per 4 cells, and at four points a cell, measures the same.
     #[test]
     fn the_comb_measure_does_not_depend_on_point_spacing() {

@@ -117,7 +117,7 @@ fn pits(f: &[f32], sea: f32) -> usize {
     n
 }
 
-/// Protects the oracle's premise: on this fixture the refresh is not a no-op,
+/// Protects: the oracle's premise: on this fixture the refresh is not a no-op,
 /// and the surface stays inside `[0, 1]` (so the clamp between chained calls
 /// changes nothing). Without it, the chained-call equalities below could pass
 /// on a fixture where routing never changes, and prove nothing.
@@ -135,7 +135,7 @@ fn the_fixture_is_one_the_refresh_changes() {
     assert!(a.iter().chain(&b).all(|v| (0.0..=1.0).contains(v)), "the fixture left [0, 1], so the clamp is not a no-op");
 }
 
-/// Protects the refresh schedule: rebuilding before iterations `k, 2k, ...`
+/// Protects: the refresh schedule: rebuilding before iterations `k, 2k, ...`
 /// and only then. Oracle: `n / k` back-to-back frozen calls of `k` iterations
 /// (the frozen kernel routes once per call, so a call boundary *is* a
 /// refresh). Checked for `k` = 1, 2, 3 and 4 over 12 iterations.
@@ -156,7 +156,7 @@ fn refresh_every_k_equals_back_to_back_frozen_calls_of_k() {
     }
 }
 
-/// Protects the gate every existing caller relies on: an interval at or
+/// Protects: the gate every existing caller relies on: an interval at or
 /// beyond the iteration count never refreshes, so the kernel is the frozen
 /// one bit for bit (the app's 9-iteration light pass is the case that
 /// matters: `refresh_every >= 9` there is today's world).
@@ -175,7 +175,7 @@ fn an_interval_at_or_beyond_the_iteration_count_is_the_frozen_kernel() {
     }
 }
 
-/// Protects the effect the refresh exists for (§5.10's diagnosis): on a long
+/// Protects: the effect the refresh exists for (§5.10's diagnosis): on a long
 /// run the frozen tree leaves closed pits that the refreshed one does not.
 /// Literal counts, measured on this fixture at 36 iterations (τ = 4's light
 /// pass length), so a change in either kernel shows up as a changed count.
@@ -228,7 +228,7 @@ fn column(field: &[f32]) -> GeologyColumn {
     col
 }
 
-/// Protects the rock entry point's refresh the same way: every-`k` equals
+/// Protects: the rock entry point's refresh the same way: every-`k` equals
 /// back-to-back frozen rock calls of `k` iterations, bit for bit, on the
 /// field and on the column (whose contact the kernel may write).
 #[test]

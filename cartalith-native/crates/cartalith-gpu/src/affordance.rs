@@ -669,7 +669,7 @@ pub fn settlement_suitability_grid_gpu_with(
 mod tests {
     use super::*;
 
-    /// The cut is exact at the f32 on each side of every threshold this
+    /// Protects: the cut is exact at the f32 on each side of every threshold this
     /// module uses -- the property the whole "branches are the CPU's" claim
     /// rests on. Checked by brute force over the 64 f32 neighbours of each.
     #[test]
@@ -692,7 +692,7 @@ mod tests {
         }
     }
 
-    /// A derived monotone predicate (the resource kernel's elevation
+    /// Protects: A derived monotone predicate (the resource kernel's elevation
     /// fraction) reduces to a cut on the raw input.
     #[test]
     fn derived_cut_matches_elevation_fraction() {
@@ -715,7 +715,7 @@ mod tests {
         assert!((cut as f64) > sea && cut < 1.0);
     }
 
-    /// [`pack_u8`]'s byte order matches what every shader here unpacks with
+    /// Protects: [`pack_u8`]'s byte order matches what every shader here unpacks with
     /// `(w >> 8*(i&3)) & 0xff`, including the tail word past a multiple of 4.
     #[test]
     fn pack_u8_is_little_endian_four_per_word() {
