@@ -1,0 +1,21 @@
+== SKIRT_KM 30 (env override, temporary)
+800 SUM | 16767 9771 12617 | 83 54 85 | area ratio of sums ih 0.583 ii 0.752 | mean per-seed ratio ih 0.381 ii 0.987
+1200 SUM | 14832 9380 11846 | 80 34 68 | area ratio of sums ih 0.632 ii 0.799 | mean per-seed ratio ih 0.341 ii 0.801
+2400 SUM | 14538 9315 11898 | 65 22 49 | area ratio of sums ih 0.641 ii 0.818 | mean per-seed ratio ih 0.333 ii 0.793
+SK 800 n5 mean: off50 34 off95 205 ih50 62 ih95 189 ii50 55 ii95 210 platN 4652 ratio_ih 1.001 ratio_ii 1.001 still_ih 100 still_ii 100 med_off 2175 med_ih 415 med_ii 412 mask_ih 178 mask_ii 175 | min ratio_ii 1.000 still_ii 99.6
+SK 1200 n5 mean: off50 29 off95 152 ih50 55 ih95 169 ii50 50 ii95 180 platN 4744 ratio_ih 1.001 ratio_ii 1.000 still_ih 100 still_ii 100 med_off 2491 med_ih 416 med_ii 417 mask_ih 181 mask_ii 180 | min ratio_ii 1.000 still_ii 99.7
+SK 2400 n5 mean: off50 17 off95 88 ih50 35 ih95 113 ii50 35 ii95 115 platN 4393 ratio_ih 1.001 ratio_ii 1.000 still_ih 100 still_ii 100 med_off 2903 med_ih 416 med_ii 416 mask_ih 191 mask_ii 190 | min ratio_ii 0.999 still_ii 99.7
+== SKIRT_KM 45 (env override, temporary)
+800 SUM | 16767 9771 12670 | 83 54 78 | area ratio of sums ih 0.583 ii 0.756 | mean per-seed ratio ih 0.381 ii 0.810
+1200 SUM | 14832 9380 12133 | 80 34 69 | area ratio of sums ih 0.632 ii 0.818 | mean per-seed ratio ih 0.341 ii 0.974
+2400 SUM | 14538 9315 11861 | 65 22 48 | area ratio of sums ih 0.641 ii 0.816 | mean per-seed ratio ih 0.333 ii 0.798
+SK 800 n5 mean: off50 34 off95 205 ih50 62 ih95 189 ii50 49 ii95 210 platN 4652 ratio_ih 1.001 ratio_ii 1.001 still_ih 100 still_ii 100 med_off 2175 med_ih 415 med_ii 425 mask_ih 178 mask_ii 177 | min ratio_ii 1.000 still_ii 99.6
+SK 1200 n5 mean: off50 29 off95 152 ih50 55 ih95 169 ii50 46 ii95 180 platN 4744 ratio_ih 1.001 ratio_ii 1.000 still_ih 100 still_ii 100 med_off 2491 med_ih 416 med_ii 416 mask_ih 181 mask_ii 180 | min ratio_ii 1.000 still_ii 99.7
+SK 2400 n5 mean: off50 17 off95 88 ih50 35 ih95 113 ii50 33 ii95 115 platN 4393 ratio_ih 1.001 ratio_ii 1.000 still_ih 100 still_ii 100 med_off 2903 med_ih 416 med_ii 417 mask_ih 191 mask_ii 189 | min ratio_ii 0.999 still_ii 99.7
+== SKIRT_KM 60
+800 SUM | 16767 9771 12626 | 83 54 80 | area ratio of sums ih 0.583 ii 0.753 | mean per-seed ratio ih 0.381 ii 0.690
+1200 SUM | 14832 9380 12195 | 80 34 65 | area ratio of sums ih 0.632 ii 0.822 | mean per-seed ratio ih 0.341 ii 0.842
+2400 SUM | 14538 9315 12272 | 65 22 47 | area ratio of sums ih 0.641 ii 0.844 | mean per-seed ratio ih 0.333 ii 0.863
+SK 800 n5 mean: off50 34 off95 205 ih50 62 ih95 189 ii50 47 ii95 210 platN 4652 ratio_ih 1.001 ratio_ii 1.001 still_ih 100 still_ii 100 med_off 2175 med_ih 415 med_ii 466 mask_ih 178 mask_ii 176 | min ratio_ii 0.999 still_ii 99.6
+SK 1200 n5 mean: off50 29 off95 152 ih50 55 ih95 169 ii50 43 ii95 183 platN 4744 ratio_ih 1.001 ratio_ii 1.000 still_ih 100 still_ii 100 med_off 2491 med_ih 416 med_ii 417 mask_ih 181 mask_ii 176 | min ratio_ii 0.999 still_ii 99.7
+SK 2400 n5 mean: off50 17 off95 88 ih50 35 ih95 113 ii50 30 ii95 115 platN 4393 ratio_ih 1.001 ratio_ii 1.000 still_ih 100 still_ii 100 med_off 2903 med_ih 416 med_ii 417 mask_ih 191 mask_ii 188 | min ratio_ii 0.999 still_ii 99.7

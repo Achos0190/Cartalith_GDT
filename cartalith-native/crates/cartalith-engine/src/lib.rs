@@ -1249,6 +1249,18 @@ pub struct WorldParams {
     /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move a
     /// world generated with it off. `DECISIONS.md` §7p.
     pub hypsometry_earth: bool,
+    /// **Ruling II: the hypsometry remap's two follow-ups** (owner, 2026-11-29). Read only with
+    /// [`Self::hypsometry_earth`] on. (1) Closed basins keep their depth: the remap finds the
+    /// field's closed basins and lowers each one's sill with the land while keeping its depth below it
+    /// (`cartalith_terrain::hypsometry::remap_land_heights`' `basins`), because the curve otherwise
+    /// flattened lowland basins under the lake classifier's depth and about half the lake area went.
+    /// (2) The skirt where a protected orogen belt meets the lowered plain is softened: the belt's
+    /// protection is spread outward over `hypsometry::SKIRT_KM`
+    /// (`cartalith_terrain::hypsometry::soften_belt_skirt`), never lowered, so belt plateaus keep
+    /// their height. A hidden key (`params::NOT_OFFERED`): **`false` here**, `true` in
+    /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move a
+    /// world generated with it off, or with `hypsometry_earth` off. `DECISIONS.md` §7p.
+    pub hypsometry_ii: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
     pub river_density: f64,
@@ -1782,6 +1794,7 @@ impl WorldParams {
             peak_auto: false,
             peak_earth: false,
             hypsometry_earth: false,
+            hypsometry_ii: false,
             map_width_km: 800.0,
             carve_rivers: true,
             river_density: 1.0,
@@ -3841,15 +3854,28 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     let mut land_at_remap: Option<Vec<bool>> = None;
     if p.hypsometry_earth {
         land_at_remap = Some(field.iter().map(|&h| h as f64 > sea_level).collect());
-        let protect: Vec<f32> = match belt_weight.as_deref() {
+        // Ruling II (`WorldParams::hypsometry_ii`): the belt's protection spread outward so the
+        // plateau's drop to the plain is not a wall, and each basin's depth kept below its sill.
+        // Off, the belt's own weight and no basin rule: exactly Ruling IH's remap.
+        let skirt = belt_weight.as_deref().map(|b| {
+            if p.hypsometry_ii {
+                let r = (cartalith_terrain::hypsometry::SKIRT_KM / (p.map_width_km / gw as f64)).round().max(0.0) as i64;
+                cartalith_terrain::hypsometry::soften_belt_skirt(b, gw, gh, r, world)
+            } else {
+                b.to_vec()
+            }
+        });
+        let protect: Vec<f32> = match skirt.as_deref() {
             Some(b) => b.iter().zip(&volcanic_field).map(|(&b, &v)| b.max(v)).collect(),
             None => volcanic_field.clone(),
         };
+        let basins = p.hypsometry_ii.then_some(cartalith_terrain::hypsometry::BasinGrid { gw, gh, wrap: world });
         cartalith_terrain::hypsometry::remap_land_heights(
             &mut field,
             sea_level,
             p.peak_m,
             Some(&protect),
+            basins,
             cartalith_terrain::hypsometry::EARTH_MEDIAN_LAND_M,
         );
     }

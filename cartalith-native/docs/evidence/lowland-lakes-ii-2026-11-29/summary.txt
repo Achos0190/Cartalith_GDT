@@ -1,0 +1,22 @@
+width seed | lake_cells off ih ii | lakes off ih ii | pooled off ih ii
+800 246371 | 328 70 367 | 16 8 13 | 352 94 402
+800 483920 | 10114 6185 7319 | 14 12 14 | 8109 2754 7809
+800 51203 | 925 205 359 | 13 12 15 | 117 197 675
+800 83744 | 3994 3243 3195 | 16 10 11 | 2403 374 359
+800 912345 | 1406 68 1430 | 24 12 25 | 1508 172 1535
+800 SUM | 16767 9771 12670 | 83 54 78 | area ratio of sums ih 0.583 ii 0.756 | mean per-seed ratio ih 0.381 ii 0.810
+1200 246371 | 280 16 536 | 14 5 14 | 280 16 629
+1200 483920 | 8001 6165 6725 | 9 3 5 | 8097 3558 4367
+1200 51203 | 1286 84 272 | 15 8 21 | 453 37 1295
+1200 83744 | 3892 3091 3067 | 21 11 12 | 2469 202 194
+1200 912345 | 1373 24 1533 | 21 7 17 | 1373 27 1536
+1200 SUM | 14832 9380 12133 | 80 34 69 | area ratio of sums ih 0.632 ii 0.818 | mean per-seed ratio ih 0.341 ii 0.974
+2400 246371 | 288 1 262 | 8 1 6 | 288 1 262
+2400 483920 | 7778 6140 6602 | 8 4 5 | 8087 4091 4683
+2400 51203 | 1274 83 411 | 16 7 13 | 423 36 397
+2400 83744 | 3839 3089 3079 | 17 8 8 | 2538 201 193
+2400 912345 | 1359 2 1507 | 16 2 16 | 1359 2 1514
+2400 SUM | 14538 9315 11861 | 65 22 48 | area ratio of sums ih 0.641 ii 0.816 | mean per-seed ratio ih 0.333 ii 0.798
+SK 800 n5 mean: off50 34 off95 205 ih50 62 ih95 189 ii50 49 ii95 210 platN 4652 ratio_ih 1.001 ratio_ii 1.001 still_ih 100 still_ii 100 med_off 2175 med_ih 415 med_ii 425 mask_ih 178 mask_ii 177 | min ratio_ii 1.000 still_ii 99.6
+SK 1200 n5 mean: off50 29 off95 152 ih50 55 ih95 169 ii50 46 ii95 180 platN 4744 ratio_ih 1.001 ratio_ii 1.000 still_ih 100 still_ii 100 med_off 2491 med_ih 416 med_ii 416 mask_ih 181 mask_ii 180 | min ratio_ii 1.000 still_ii 99.7
+SK 2400 n5 mean: off50 17 off95 88 ih50 35 ih95 113 ii50 33 ii95 115 platN 4393 ratio_ih 1.001 ratio_ii 1.000 still_ih 100 still_ii 100 med_off 2903 med_ih 416 med_ii 417 mask_ih 191 mask_ii 189 | min ratio_ii 0.999 still_ii 99.7

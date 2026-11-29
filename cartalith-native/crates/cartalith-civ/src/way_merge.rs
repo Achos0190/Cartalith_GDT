@@ -474,8 +474,12 @@ pub fn civ_merge_network_paths(
 /// of the way it joins. A labelled judgement: consolidation cuts a branch at a
 /// cell of the busier way's routed path, but that way is drawn smoothed
 /// (`civ_smooth_path`'s RDP tolerance is 1.5 cells, then a Catmull-Rom), so the
-/// drawn trunk can pass up to about that far from the cut; 3 cells is twice
+/// drawn trunk usually passes within about that of the cut; 3 cells is twice
 /// that, and short of the distance at which two real roads sit side by side.
+/// "Usually" is not "always": on 2026-11-29 a trunk was drawn 3.51 cells from
+/// its cut, so consolidation now joins a cut end onto the way it was cut from
+/// itself (`consolidate_ways`' `join_cut_end`, merged network only), and this
+/// reach only finishes the join onto the drawn curve.
 pub const JUNCTION_SNAP_CELLS: f64 = 3.0;
 
 /// The render step `cartalith-godot`'s `way_render_polyline` samples a way's

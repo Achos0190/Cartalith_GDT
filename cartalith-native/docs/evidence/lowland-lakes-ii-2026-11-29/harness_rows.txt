@@ -1,0 +1,60 @@
+SK seed 483920 km 800: skirt_cells 13080 slope_m_per_km off p50 32 p95 211 ih p50 59 p95 208 ii p50 40 p95 224 | plateau cells 5524 ratio ih 1.001 ii 1.002 still_3km ih 100.0% ii 99.9% | median off 2369 ih 414 ii 410 | mask_diff ih 156 ii 179
+LL seed 483920 km 800 off: lake_cells 10114 lakes 14 | nobal_cells 7697 | pooled d1 8109 d2 8402 d4 8588 d8 8733 (LAKE_DEPTH 37 m) | lowered: cells 38536 pool 439 lake 354 | T_lake 17.63
+LL seed 483920 km 800 ih: lake_cells 6185 lakes 12 | nobal_cells 5848 | pooled d1 2754 d2 3779 d4 4218 d8 4449 (LAKE_DEPTH 37 m) | lowered: cells 38536 pool 118 lake 0 | T_lake 17.68
+LL seed 483920 km 800 ii: lake_cells 7319 lakes 14 | nobal_cells 7612 | pooled d1 7809 d2 8347 d4 8619 d8 8827 (LAKE_DEPTH 37 m) | lowered: cells 38536 pool 1073 lake 332 | T_lake 18.14
+SK seed 483920 km 1200: skirt_cells 12919 slope_m_per_km off p50 27 p95 149 ih p50 49 p95 175 ii p50 43 p95 183 | plateau cells 5012 ratio ih 1.001 ii 1.001 still_3km ih 100.0% ii 99.9% | median off 2745 ih 414 ii 419 | mask_diff ih 155 ii 160
+LL seed 483920 km 1200 off: lake_cells 8001 lakes 9 | nobal_cells 7778 | pooled d1 8097 d2 8384 d4 8584 d8 8727 (LAKE_DEPTH 43 m) | lowered: cells 41079 pool 684 lake 684 | T_lake 17.82
+LL seed 483920 km 1200 ih: lake_cells 6165 lakes 3 | nobal_cells 6104 | pooled d1 3558 d2 4583 d4 5031 d8 5234 (LAKE_DEPTH 43 m) | lowered: cells 41079 pool 397 lake 223 | T_lake 17.88
+LL seed 483920 km 1200 ii: lake_cells 6725 lakes 5 | nobal_cells 6005 | pooled d1 4367 d2 5316 d4 5861 d8 6161 (LAKE_DEPTH 43 m) | lowered: cells 41079 pool 608 lake 471 | T_lake 18.89
+SK seed 483920 km 2400: skirt_cells 11634 slope_m_per_km off p50 15 p95 80 ih p50 29 p95 117 ii p50 32 p95 116 | plateau cells 4372 ratio ih 1.000 ii 1.000 still_3km ih 100.0% ii 100.0% | median off 3189 ih 415 ii 415 | mask_diff ih 174 ii 162
+LL seed 483920 km 2400 off: lake_cells 7778 lakes 8 | nobal_cells 7414 | pooled d1 8087 d2 8426 d4 8607 d8 8721 (LAKE_DEPTH 51 m) | lowered: cells 44911 pool 1563 lake 690 | T_lake 18.19
+LL seed 483920 km 2400 ih: lake_cells 6140 lakes 4 | nobal_cells 5978 | pooled d1 4091 d2 5086 d4 5557 d8 5799 (LAKE_DEPTH 51 m) | lowered: cells 44911 pool 639 lake 50 | T_lake 18.16
+LL seed 483920 km 2400 ii: lake_cells 6602 lakes 5 | nobal_cells 5949 | pooled d1 4683 d2 5899 d4 6493 d8 6833 (LAKE_DEPTH 51 m) | lowered: cells 44911 pool 1035 lake 582 | T_lake 18.89
+SK seed 912345 km 800: skirt_cells 9372 slope_m_per_km off p50 37 p95 232 ih p50 74 p95 189 ii p50 64 p95 216 | plateau cells 6018 ratio ih 1.001 ii 1.001 still_3km ih 100.0% ii 100.0% | median off 2070 ih 415 ii 479 | mask_diff ih 112 ii 112
+LL seed 912345 km 800 off: lake_cells 1406 lakes 24 | nobal_cells 1289 | pooled d1 1508 d2 2091 d4 2450 d8 2683 (LAKE_DEPTH 33 m) | lowered: cells 30125 pool 1339 lake 1338 | T_lake 8.36
+LL seed 912345 km 800 ih: lake_cells 68 lakes 12 | nobal_cells 1 | pooled d1 172 d2 180 d4 225 d8 316 (LAKE_DEPTH 33 m) | lowered: cells 30125 pool 0 lake 0 | T_lake 3.34
+LL seed 912345 km 800 ii: lake_cells 1430 lakes 25 | nobal_cells 1330 | pooled d1 1535 d2 2108 d4 2477 d8 2725 (LAKE_DEPTH 33 m) | lowered: cells 30125 pool 1363 lake 1362 | T_lake 18.16
+SK seed 912345 km 1200: skirt_cells 7911 slope_m_per_km off p50 32 p95 183 ih p50 70 p95 174 ii p50 56 p95 188 | plateau cells 7491 ratio ih 1.001 ii 1.000 still_3km ih 100.0% ii 99.7% | median off 2362 ih 419 ii 415 | mask_diff ih 98 ii 100
+LL seed 912345 km 1200 off: lake_cells 1373 lakes 21 | nobal_cells 1291 | pooled d1 1373 d2 1953 d4 2307 d8 2546 (LAKE_DEPTH 38 m) | lowered: cells 32560 pool 1347 lake 1346 | T_lake 6.78
+LL seed 912345 km 1200 ih: lake_cells 24 lakes 7 | nobal_cells 0 | pooled d1 27 d2 34 d4 47 d8 139 (LAKE_DEPTH 38 m) | lowered: cells 32560 pool 0 lake 0 | T_lake -3.32
+LL seed 912345 km 1200 ii: lake_cells 1533 lakes 17 | nobal_cells 1426 | pooled d1 1536 d2 2161 d4 2586 d8 2820 (LAKE_DEPTH 38 m) | lowered: cells 32560 pool 1509 lake 1509 | T_lake 18.67
+SK seed 912345 km 2400: skirt_cells 7164 slope_m_per_km off p50 20 p95 99 ih p50 45 p95 117 ii p50 39 p95 120 | plateau cells 7055 ratio ih 1.001 ii 1.000 still_3km ih 100.0% ii 99.7% | median off 2727 ih 419 ii 418 | mask_diff ih 97 ii 100
+LL seed 912345 km 2400 off: lake_cells 1359 lakes 16 | nobal_cells 1300 | pooled d1 1359 d2 1921 d4 2269 d8 2516 (LAKE_DEPTH 44 m) | lowered: cells 34650 pool 1356 lake 1356 | T_lake 4.94
+LL seed 912345 km 2400 ih: lake_cells 2 lakes 2 | nobal_cells 0 | pooled d1 2 d2 4 d4 16 d8 86 (LAKE_DEPTH 44 m) | lowered: cells 34650 pool 0 lake 0 | T_lake -6.73
+LL seed 912345 km 2400 ii: lake_cells 1507 lakes 16 | nobal_cells 1457 | pooled d1 1514 d2 2102 d4 2478 d8 2713 (LAKE_DEPTH 44 m) | lowered: cells 34650 pool 1512 lake 1505 | T_lake 18.98
+SK seed 246371 km 800: skirt_cells 12891 slope_m_per_km off p50 41 p95 180 ih p50 67 p95 214 ii p50 51 p95 238 | plateau cells 4737 ratio ih 1.001 ii 1.001 still_3km ih 100.0% ii 100.0% | median off 2653 ih 416 ii 415 | mask_diff ih 134 ii 134
+LL seed 246371 km 800 off: lake_cells 328 lakes 16 | nobal_cells 287 | pooled d1 352 d2 456 d4 522 d8 588 (LAKE_DEPTH 40 m) | lowered: cells 44405 pool 266 lake 266 | T_lake 11.80
+LL seed 246371 km 800 ih: lake_cells 70 lakes 8 | nobal_cells 32 | pooled d1 94 d2 114 d4 166 d8 227 (LAKE_DEPTH 40 m) | lowered: cells 44405 pool 8 lake 8 | T_lake 6.11
+LL seed 246371 km 800 ii: lake_cells 367 lakes 13 | nobal_cells 329 | pooled d1 402 d2 588 d4 802 d8 987 (LAKE_DEPTH 40 m) | lowered: cells 44405 pool 315 lake 305 | T_lake 20.84
+SK seed 246371 km 1200: skirt_cells 10961 slope_m_per_km off p50 34 p95 148 ih p50 62 p95 203 ii p50 49 p95 211 | plateau cells 4305 ratio ih 1.002 ii 1.001 still_3km ih 100.0% ii 100.0% | median off 3076 ih 417 ii 416 | mask_diff ih 142 ii 144
+LL seed 246371 km 1200 off: lake_cells 280 lakes 14 | nobal_cells 255 | pooled d1 280 d2 376 d4 443 d8 501 (LAKE_DEPTH 47 m) | lowered: cells 45886 pool 258 lake 258 | T_lake 11.14
+LL seed 246371 km 1200 ih: lake_cells 16 lakes 5 | nobal_cells 10 | pooled d1 16 d2 25 d4 34 d8 48 (LAKE_DEPTH 47 m) | lowered: cells 45886 pool 0 lake 0 | T_lake -0.24
+LL seed 246371 km 1200 ii: lake_cells 536 lakes 14 | nobal_cells 506 | pooled d1 629 d2 1020 d4 1258 d8 1441 (LAKE_DEPTH 47 m) | lowered: cells 45886 pool 613 lake 520 | T_lake 24.29
+SK seed 246371 km 2400: skirt_cells 9742 slope_m_per_km off p50 20 p95 89 ih p50 38 p95 137 ii p50 35 p95 134 | plateau cells 3893 ratio ih 1.001 ii 1.000 still_3km ih 100.0% ii 100.0% | median off 3634 ih 417 ii 417 | mask_diff ih 149 ii 151
+LL seed 246371 km 2400 off: lake_cells 288 lakes 8 | nobal_cells 266 | pooled d1 288 d2 382 d4 438 d8 489 (LAKE_DEPTH 55 m) | lowered: cells 47827 pool 286 lake 286 | T_lake 9.78
+LL seed 246371 km 2400 ih: lake_cells 1 lakes 1 | nobal_cells 1 | pooled d1 1 d2 48 d4 53 d8 56 (LAKE_DEPTH 55 m) | lowered: cells 47827 pool 1 lake 1 | T_lake 24.45
+LL seed 246371 km 2400 ii: lake_cells 262 lakes 6 | nobal_cells 255 | pooled d1 262 d2 360 d4 401 d8 458 (LAKE_DEPTH 55 m) | lowered: cells 47827 pool 259 lake 259 | T_lake 24.20
+SK seed 83744 km 800: skirt_cells 15688 slope_m_per_km off p50 30 p95 199 ih p50 51 p95 158 ii p50 45 p95 173 | plateau cells 2932 ratio ih 1.001 ii 1.000 still_3km ih 100.0% ii 99.6% | median off 1916 ih 416 ii 410 | mask_diff ih 191 ii 178
+LL seed 83744 km 800 off: lake_cells 3994 lakes 16 | nobal_cells 5005 | pooled d1 2403 d2 2533 d4 2594 d8 2654 (LAKE_DEPTH 32 m) | lowered: cells 29876 pool 52 lake 52 | T_lake 26.69
+LL seed 83744 km 800 ih: lake_cells 3243 lakes 10 | nobal_cells 3233 | pooled d1 374 d2 1124 d4 1421 d8 1806 (LAKE_DEPTH 32 m) | lowered: cells 29876 pool 1 lake 0 | T_lake 27.05
+LL seed 83744 km 800 ii: lake_cells 3195 lakes 11 | nobal_cells 3214 | pooled d1 359 d2 1128 d4 1417 d8 1611 (LAKE_DEPTH 32 m) | lowered: cells 29876 pool 53 lake 26 | T_lake 27.06
+SK seed 83744 km 1200: skirt_cells 14272 slope_m_per_km off p50 24 p95 152 ih p50 43 p95 137 ii p50 38 p95 147 | plateau cells 3325 ratio ih 1.001 ii 1.000 still_3km ih 100.0% ii 99.7% | median off 2177 ih 416 ii 418 | mask_diff ih 193 ii 190
+LL seed 83744 km 1200 off: lake_cells 3892 lakes 21 | nobal_cells 5065 | pooled d1 2469 d2 2586 d4 2648 d8 2704 (LAKE_DEPTH 36 m) | lowered: cells 30127 pool 48 lake 48 | T_lake 26.80
+LL seed 83744 km 1200 ih: lake_cells 3091 lakes 11 | nobal_cells 3101 | pooled d1 202 d2 1098 d4 1435 d8 1646 (LAKE_DEPTH 36 m) | lowered: cells 30127 pool 0 lake 0 | T_lake 27.25
+LL seed 83744 km 1200 ii: lake_cells 3067 lakes 12 | nobal_cells 3081 | pooled d1 194 d2 928 d4 1256 d8 1486 (LAKE_DEPTH 36 m) | lowered: cells 30127 pool 66 lake 66 | T_lake 27.25
+SK seed 83744 km 2400: skirt_cells 12538 slope_m_per_km off p50 14 p95 94 ih p50 27 p95 89 ii p50 26 p95 92 | plateau cells 3546 ratio ih 1.001 ii 0.999 still_3km ih 100.0% ii 99.7% | median off 2524 ih 416 ii 417 | mask_diff ih 208 ii 206
+LL seed 83744 km 2400 off: lake_cells 3839 lakes 17 | nobal_cells 5125 | pooled d1 2538 d2 2663 d4 2714 d8 2761 (LAKE_DEPTH 42 m) | lowered: cells 31379 pool 53 lake 53 | T_lake 26.74
+LL seed 83744 km 2400 ih: lake_cells 3089 lakes 8 | nobal_cells 3098 | pooled d1 201 d2 1204 d4 1582 d8 1810 (LAKE_DEPTH 42 m) | lowered: cells 31379 pool 9 lake 9 | T_lake 27.26
+LL seed 83744 km 2400 ii: lake_cells 3079 lakes 8 | nobal_cells 3083 | pooled d1 193 d2 964 d4 1374 d8 1621 (LAKE_DEPTH 42 m) | lowered: cells 31379 pool 66 lake 66 | T_lake 27.26
+SK seed 51203 km 800: skirt_cells 15131 slope_m_per_km off p50 32 p95 203 ih p50 59 p95 175 ii p50 46 p95 198 | plateau cells 4048 ratio ih 1.000 ii 1.000 still_3km ih 100.0% ii 99.8% | median off 1865 ih 412 ii 413 | mask_diff ih 296 ii 283
+LL seed 51203 km 800 off: lake_cells 925 lakes 13 | nobal_cells 868 | pooled d1 117 d2 180 d4 258 d8 360 (LAKE_DEPTH 34 m) | lowered: cells 25874 pool 56 lake 56 | T_lake 17.21
+LL seed 51203 km 800 ih: lake_cells 205 lakes 12 | nobal_cells 65 | pooled d1 197 d2 384 d4 451 d8 506 (LAKE_DEPTH 34 m) | lowered: cells 25874 pool 134 lake 134 | T_lake 13.39
+LL seed 51203 km 800 ii: lake_cells 359 lakes 15 | nobal_cells 64 | pooled d1 675 d2 758 d4 867 d8 985 (LAKE_DEPTH 34 m) | lowered: cells 25874 pool 588 lake 290 | T_lake 10.91
+SK seed 51203 km 1200: skirt_cells 12045 slope_m_per_km off p50 26 p95 127 ih p50 53 p95 155 ii p50 45 p95 172 | plateau cells 3588 ratio ih 1.000 ii 1.000 still_3km ih 100.0% ii 99.9% | median off 2096 ih 415 ii 414 | mask_diff ih 316 ii 308
+LL seed 51203 km 1200 off: lake_cells 1286 lakes 15 | nobal_cells 840 | pooled d1 453 d2 699 d4 789 d8 912 (LAKE_DEPTH 39 m) | lowered: cells 25104 pool 447 lake 445 | T_lake 10.25
+LL seed 51203 km 1200 ih: lake_cells 84 lakes 8 | nobal_cells 49 | pooled d1 37 d2 178 d4 316 d8 466 (LAKE_DEPTH 39 m) | lowered: cells 25104 pool 34 lake 34 | T_lake 11.37
+LL seed 51203 km 1200 ii: lake_cells 272 lakes 21 | nobal_cells 52 | pooled d1 1295 d2 1651 d4 1963 d8 2159 (LAKE_DEPTH 39 m) | lowered: cells 25104 pool 1217 lake 186 | T_lake 10.61
+SK seed 51203 km 2400: skirt_cells 9820 slope_m_per_km off p50 16 p95 78 ih p50 35 p95 107 ii p50 34 p95 112 | plateau cells 3097 ratio ih 1.000 ii 1.000 still_3km ih 100.0% ii 100.0% | median off 2439 ih 415 ii 416 | mask_diff ih 327 ii 328
+LL seed 51203 km 2400 off: lake_cells 1274 lakes 16 | nobal_cells 856 | pooled d1 423 d2 664 d4 798 d8 939 (LAKE_DEPTH 45 m) | lowered: cells 26983 pool 421 lake 421 | T_lake 9.15
+LL seed 51203 km 2400 ih: lake_cells 83 lakes 7 | nobal_cells 49 | pooled d1 36 d2 165 d4 311 d8 450 (LAKE_DEPTH 45 m) | lowered: cells 26983 pool 34 lake 34 | T_lake 10.12
+LL seed 51203 km 2400 ii: lake_cells 411 lakes 13 | nobal_cells 112 | pooled d1 397 d2 697 d4 785 d8 887 (LAKE_DEPTH 45 m) | lowered: cells 26983 pool 393 lake 362 | T_lake 13.50

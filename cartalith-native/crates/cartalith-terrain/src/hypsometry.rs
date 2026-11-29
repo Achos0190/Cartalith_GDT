@@ -24,6 +24,15 @@
 //! their height and the blend fades out with the belt's own smooth edge. Protected cells get no
 //! climate term (owner, Ruling IH: *"The plateaus should follow the climate simulation"*).
 //!
+//! **Ruling II's follow-ups** (owner, 2026-11-29; `WorldParams::hypsometry_ii`, off unless asked
+//! for, so Ruling IH's worlds keep their bits). Closed basins keep their depth below their sill
+//! ([`remap_land_heights`]' `basins`, [`spill_and_basin_weight`]): the curve's lowland slope of about
+//! [`LINEAR_SHARE`] had flattened them under the lake classifier's depth, and lake area roughly
+//! halved at 800-2 400 km. And the belt's protection is spread outward ([`soften_belt_skirt`],
+//! [`SKIRT_KM`]) so a protected plateau does not meet the lowered plain as a wall. With `basins`, a
+//! basin's floor sits its old depth under its remapped sill, so the height order kept above
+//! holds for cells in no basin only.
+//!
 //! **What it must never do.**
 //! - Move a cell across the land/sea split at this stage: a sea cell is never touched, and the curve
 //!   is positive for every `u > 0` (a cell that f32 rounding would put on the sea keeps its height).
@@ -62,15 +71,44 @@ pub const PROTECT_FULL_AT: f32 = 0.5;
 /// a per cent of the full one.
 const FIT_SAMPLES: usize = 200_000;
 
+/// The grid a basin-keeping remap needs (Ruling II, `WorldParams::hypsometry_ii`): its size and
+/// whether it wraps east-west (a planet), so [`remap_land_heights`] can find the field's closed
+/// basins itself ([`spill_and_basin_weight`]).
+#[derive(Debug, Clone, Copy)]
+pub struct BasinGrid {
+    pub gw: usize,
+    pub gh: usize,
+    pub wrap: bool,
+}
+
 /// Remaps land heights in place (see the module doc) and returns the fitted `gamma` (1.0: no cell
 /// moved, because the land median was already at or below the target, or there is no land).
 /// `protect`, when given, is a per-cell weight (`>= PROTECT_FULL_AT` is fully protected).
 ///
+/// `basins`, when given (Ruling II, `WorldParams::hypsometry_ii`), keeps every closed basin's depth
+/// below its sill: the field's depression-filled surface is found ([`spill_and_basin_weight`]), and
+/// a cell `d` under its spill level `s` is remapped as **its spill level's remap minus `d`**, with
+/// one protection weight for the whole basin (the least on it and its rim), floored at the linear
+/// share of the remapped spill level (so it stays land). So a basin's sill comes down with the land
+/// around it and the basin keeps its depth, in metres, under it. Why: the curve's slope on the lowland is about
+/// [`LINEAR_SHARE`], so without this a 40 m-deep basin came out a few metres deep, under the lake
+/// classifier's fixed normalised depth (`cartalith_civ::LAKE_DEPTH`, 32-55 m at 800-2 400 km), and
+/// the carve and erosion passes then breached what was left (measured 2026-11-29,
+/// `peak_refit_harness::measure_lowland_lakes`: pooled cells deeper than `LAKE_DEPTH` fell 3-30x at
+/// the remap itself). One weight per basin because a protection gradient across a basin (a belt's
+/// skirt) otherwise tilts it by the gradient times the plateau-to-plain drop, hundreds of metres,
+/// which emptied it (measured with the skirt on, before the shared weight: 912345 at 800 km kept
+/// 29 of 2 157 pooled cells). A cell in no basin is remapped exactly as without `basins`. The result
+/// is still never above the cell's own height, and never on the sea.
+///
 /// # Panics
-/// If `protect` is given and is not `field.len()` long.
-pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, target_m: f64) -> f64 {
+/// If `protect` is given and is not `field.len()` long, or `basins` does not describe `field`.
+pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Option<&[f32]>, basins: Option<BasinGrid>, target_m: f64) -> f64 {
     if let Some(w) = protect {
         assert_eq!(w.len(), field.len(), "hypsometry: protect weight is not the field's size");
+    }
+    if let Some(g) = basins {
+        assert_eq!(g.gw * g.gh, field.len(), "hypsometry: basin grid is not the field's size");
     }
     let span = (1.0 - sea).max(1e-9);
     let land: Vec<usize> = (0..field.len()).filter(|&i| field[i] as f64 > sea).collect();
@@ -79,16 +117,45 @@ pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Opt
     }
     let u = |i: usize| (field[i] as f64 - sea) / span;
     let top = land.iter().map(|&i| u(i)).fold(0.0, f64::max);
-    let wt = |i: usize| protect.map_or(0.0, |w| (f64::from(w[i]) / f64::from(PROTECT_FULL_AT)).clamp(0.0, 1.0));
-    let remap = |ui: f64, w: f64, gamma: f64| {
-        let v = ui / top;
-        let r = if v > 0.0 { top * ((1.0 - LINEAR_SHARE) * js_exp(gamma * js_log(v)) + LINEAR_SHARE * v) } else { 0.0 };
-        w * ui + (1.0 - w) * r
+    let own_wt: Vec<f64> = match protect {
+        Some(w) => w.iter().map(|&w| (f64::from(w) / f64::from(PROTECT_FULL_AT)).clamp(0.0, 1.0)).collect(),
+        None => Vec::new(),
+    };
+    // The spill surface and each basin's shared weight (both `None` without `basins`).
+    let (spill, basin_wt) = match basins {
+        Some(g) => {
+            let (s, w) = spill_and_basin_weight(field, sea, &own_wt, g);
+            (Some(s), Some(w))
+        }
+        None => (None, None),
+    };
+    let wt = |i: usize| match basin_wt.as_ref().and_then(|b| b[i]) {
+        Some(w) => w,
+        None => own_wt.get(i).copied().unwrap_or(0.0),
+    };
+    // The cell's depth under its spill, in `u` units (0 without `basins`, and on every cell in no basin).
+    let depth = |i: usize| spill.as_ref().map_or(0.0, |s| ((f64::from(s[i]) - field[i] as f64) / span).max(0.0));
+    let curve = |ui: f64, gamma: f64| {
+        let v = (ui / top).min(1.0);
+        if v > 0.0 { top * ((1.0 - LINEAR_SHARE) * js_exp(gamma * js_log(v)) + LINEAR_SHARE * v) } else { 0.0 }
+    };
+    // In no basin (`d == 0`): Ruling IH's blend, unchanged. In a basin: the spill level's blend, less the depth.
+    let remap = |ui: f64, d: f64, w: f64, gamma: f64| {
+        if d > 0.0 {
+            let lvl = ui + d;
+            let sill = w * lvl + (1.0 - w) * curve(lvl, gamma);
+            // Floored at the linear share of the remapped sill: a basin deeper than the height its sill now
+            // stands above the sea takes 95 % of that height as its depth and stays land (the land mask never
+            // moves here).
+            (sill - d).max(LINEAR_SHARE * sill)
+        } else {
+            w * ui + (1.0 - w) * curve(ui, gamma)
+        }
     };
     let step = (land.len() / FIT_SAMPLES).max(1);
-    let sample: Vec<(f64, f64)> = land.iter().step_by(step).map(|&i| (u(i), wt(i))).collect();
+    let sample: Vec<(f64, f64, f64)> = land.iter().step_by(step).map(|&i| (u(i), depth(i), wt(i))).collect();
     let median = |gamma: f64| {
-        let mut v: Vec<f64> = sample.iter().map(|&(ui, w)| remap(ui, w, gamma)).collect();
+        let mut v: Vec<f64> = sample.iter().map(|&(ui, d, w)| remap(ui, d, w, gamma)).collect();
         let k = v.len() / 2;
         *v.select_nth_unstable_by(k, f64::total_cmp).1
     };
@@ -107,7 +174,7 @@ pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Opt
         }
         hi
     };
-    let new: Vec<f32> = land.iter().map(|&i| (sea + remap(u(i), wt(i), gamma) * span) as f32).collect();
+    let new: Vec<f32> = land.iter().map(|&i| (sea + remap(u(i), depth(i), wt(i), gamma) * span) as f32).collect();
     for (&i, h) in land.iter().zip(new) {
         // f32 rounding must never put a land cell on or under the sea.
         if h as f64 > sea {
@@ -115,6 +182,115 @@ pub fn remap_land_heights(field: &mut [f32], sea: f64, peak_m: f64, protect: Opt
         }
     }
     gamma
+}
+
+/// The field's depression-filled surface and each closed basin's shared protection weight, for
+/// [`remap_land_heights`]' `basins`. The fill is a plain Priority-Flood (Barnes, Lehman & Mulla 2014,
+/// without the epsilon, so a flat is not a basin), 4-connected like the lake classifier
+/// (`cartalith_civ::build_water_bodies`), seeded where that classifier seeds it: every sea cell, the
+/// top and bottom rows, and the side columns unless `wrap`. A basin is a 4-connected set of land cells
+/// strictly under their fill level; its weight is the least `own_wt` over its cells and their
+/// 4-neighbours (the rim holds the sill), `None` outside any basin. `own_wt` may be empty (no
+/// protection: every basin's weight is 0). Must never change the field.
+pub fn spill_and_basin_weight(field: &[f32], sea: f64, own_wt: &[f64], g: BasinGrid) -> (Vec<f32>, Vec<Option<f64>>) {
+    use std::cmp::Reverse;
+    use std::collections::BinaryHeap;
+    let (gw, gh, n) = (g.gw, g.gh, field.len());
+    let nbrs = |i: usize| {
+        let (x, y) = (i % gw, i / gw);
+        let mut v = [usize::MAX; 4];
+        if x > 0 { v[0] = i - 1 } else if g.wrap { v[0] = i + gw - 1 }
+        if x + 1 < gw { v[1] = i + 1 } else if g.wrap { v[1] = i + 1 - gw }
+        if y > 0 { v[2] = i - gw }
+        if y + 1 < gh { v[3] = i + gw }
+        v
+    };
+    // Heights as order-preserving keys (`f32::total_cmp`'s bit trick), so the heap needs no float `Ord`.
+    let key = |h: f32| {
+        let b = h.to_bits() as i32;
+        (b ^ ((((b >> 31) as u32) >> 1) as i32)) as i64
+    };
+    let mut fill = field.to_vec();
+    let mut done = vec![false; n];
+    let mut heap = BinaryHeap::new();
+    for i in 0..n {
+        let (x, y) = (i % gw, i / gw);
+        if (field[i] as f64) <= sea || y == 0 || y + 1 == gh || (!g.wrap && (x == 0 || x + 1 == gw)) {
+            done[i] = true;
+            heap.push(Reverse((key(fill[i]), i)));
+        }
+    }
+    while let Some(Reverse((_, i))) = heap.pop() {
+        for j in nbrs(i) {
+            if j != usize::MAX && !done[j] {
+                done[j] = true;
+                fill[j] = fill[j].max(fill[i]);
+                heap.push(Reverse((key(fill[j]), j)));
+            }
+        }
+    }
+    let pooled = |i: usize| (field[i] as f64) > sea && fill[i] > field[i];
+    let mut out = vec![None; n];
+    let mut seen = vec![false; n];
+    for s in 0..n {
+        if seen[s] || !pooled(s) {
+            continue;
+        }
+        seen[s] = true;
+        let (mut cells, mut stack, mut w) = (Vec::new(), vec![s], f64::INFINITY);
+        while let Some(i) = stack.pop() {
+            cells.push(i);
+            w = w.min(own_wt.get(i).copied().unwrap_or(0.0));
+            for j in nbrs(i) {
+                if j == usize::MAX {
+                    continue;
+                }
+                w = w.min(own_wt.get(j).copied().unwrap_or(0.0));
+                if !seen[j] && pooled(j) {
+                    seen[j] = true;
+                    stack.push(j);
+                }
+            }
+        }
+        for i in cells {
+            out[i] = Some(w);
+        }
+    }
+    (fill, out)
+}
+
+/// How far, in km, Ruling II's softened skirt carries the belt's protection out onto the lowered plain
+/// ([`soften_belt_skirt`]'s blur radius; two passes reach twice it). **Labelled judgement, chosen by
+/// measurement** (2026-11-29, `peak_refit_harness::measure_lowland_lakes`' `SK` rows, five seeds at
+/// 800, 1 200 and 2 400 km): the belt weight rises from 0 to full protection over a few tens of km
+/// (`orogen::OrogenTuning::belt_km` 30 km, three box passes), so a plateau's whole drop to the
+/// remapped plain fell inside that band and the band's median slope doubled against the switch-off
+/// world (34 / 29 / 17 m/km off, 62 / 55 / 35 with Ruling IH). At 45 km it is 49 / 46 / 33 with the
+/// land median still on Earth's on 14 of 15 worlds (912345 at 800 km: 479 m, the fit at
+/// [`GAMMA_MAX`]); 60 km softened more (47 / 43 / 30) but lifted three 800 km medians to 478-557 m,
+/// because the skirt protects land the curve must then take from the rest, and 30 km barely moved
+/// the slope (55 / 50 / 35). Ruling II: the median and the plateaus take precedence.
+pub const SKIRT_KM: f64 = 45.0;
+
+/// **Ruling II: the steep skirt where a protected belt meets the lowered plain, softened.** Returns a
+/// protection weight in [`remap_land_heights`]' units: the belt's own full-protection share
+/// `w = min(1, belt / PROTECT_FULL_AT)`, spread outward by two box-blur passes of radius `r` cells
+/// (`r` from [`SKIRT_KM`]; `wrap` wraps east-west), taking the larger of the two at every cell, then
+/// scaled back by [`PROTECT_FULL_AT`]. So the blend from a plateau's height to the curve's is spread
+/// over a wider band and the plain near a range climbs to it instead of meeting a wall. Must never
+/// lower any cell's protection (it is a `max`), so a plateau the remap protected stays exactly as
+/// protected; `r == 0` returns the input's protection unchanged.
+pub fn soften_belt_skirt(belt: &[f32], gw: usize, gh: usize, r: i64, wrap: bool) -> Vec<f32> {
+    let w: Vec<f32> = belt.iter().map(|&b| (b / PROTECT_FULL_AT).clamp(0.0, 1.0)).collect();
+    let mut out = w.clone();
+    if r > 0 && gw * gh == belt.len() {
+        let mut tmp = vec![0f32; w.len()];
+        for _ in 0..2 {
+            crate::box_h(&out, &mut tmp, gw, gh, r, wrap);
+            crate::box_v(&tmp, &mut out, gw, gh, r);
+        }
+    }
+    out.iter().zip(&w).map(|(&s, &w)| s.max(w) * PROTECT_FULL_AT).collect()
 }
 
 #[cfg(test)]
@@ -136,7 +312,7 @@ mod tests {
         let mut w = vec![0f32; f.len()];
         w[900] = 0.5; // one protected high cell, at exactly the full-protection weight
         w[950] = 0.25; // and one half protected
-        let g = remap_land_heights(&mut f, sea, peak, Some(&w), EARTH_MEDIAN_LAND_M);
+        let g = remap_land_heights(&mut f, sea, peak, Some(&w), None, EARTH_MEDIAN_LAND_M);
         assert!(g > 1.0 && g < GAMMA_MAX, "a fitted curve: {g}");
         for i in 0..f.len() {
             assert_eq!(before[i] as f64 > sea, f[i] as f64 > sea, "land mask moved at {i}");
@@ -163,12 +339,66 @@ mod tests {
         }
     }
 
+    /// Protects Ruling II's basin rule on a 60 x 60 ramp rising east with one 0.004-deep basin (the lake
+    /// classifier's own depth, about 41 m here) whose sill is the cell west of it: with `basins` the basin keeps
+    /// its depth below its sill, with and without a protection gradient across it, and no cell rises or goes
+    /// under the sea; without, the curve flattens it; and a field with no basin remaps to the same bits with and
+    /// without `basins`. MUTATION: drop `- d` (remap the floor as its sill), give each basin cell its own weight
+    /// instead of the basin's least, or seed the fill from every cell, and this goes red.
+    #[test]
+    fn basins_keep_their_depth_and_nothing_else_moves() {
+        let (gw, gh, sea, peak) = (60usize, 60usize, 0.4, 6000.0);
+        let g = BasinGrid { gw, gh, wrap: false };
+        let ramp: Vec<f32> = (0..gw * gh).map(|i| (0.41 + 0.59 * (i % gw) as f64 / (gw - 1) as f64) as f32).collect();
+        let (mut a, mut b) = (ramp.clone(), ramp.clone());
+        let ga = remap_land_heights(&mut a, sea, peak, None, None, EARTH_MEDIAN_LAND_M);
+        let gb = remap_land_heights(&mut b, sea, peak, None, Some(g), EARTH_MEDIAN_LAND_M);
+        assert_eq!(ga, gb);
+        assert_eq!(a, b, "a field with no basin must not move under the basin rule");
+        let mut f = ramp.clone();
+        let sill = 30 * gw + 11;
+        let pit: Vec<usize> = (28..33).flat_map(|y| (12..17).map(move |x| y * gw + x)).collect();
+        for &i in &pit {
+            f[i] = f[sill] - 0.004;
+        }
+        let depth = |h: &[f32]| f64::from(h[sill]) - f64::from(h[30 * gw + 14]);
+        let gradient: Vec<f32> = (0..gw * gh).map(|i| 0.5 * (i % gw) as f32 / (gw - 1) as f32).collect();
+        for protect in [None, Some(gradient.as_slice())] {
+            let (mut with, mut without) = (f.clone(), f.clone());
+            remap_land_heights(&mut with, sea, peak, protect, Some(g), EARTH_MEDIAN_LAND_M);
+            remap_land_heights(&mut without, sea, peak, protect, None, EARTH_MEDIAN_LAND_M);
+            assert!(depth(&without) < 0.002, "premise: the curve alone flattens the basin ({})", depth(&without));
+            assert!((depth(&with) - 0.004).abs() < 1e-4, "the basin keeps its 0.004 below its sill: {}", depth(&with));
+            for i in 0..f.len() {
+                assert!(with[i] <= f[i] && with[i] as f64 > sea, "cell {i} rose or went under the sea");
+            }
+        }
+    }
+
+    /// Protects Ruling II's skirt: protection is never lowered (a belt interior stays fully protected), it is
+    /// carried outward over about two radii and no further, and `r = 0` changes nothing. MUTATION: take `min`
+    /// instead of `max`, drop the blur passes, or scale back by 1 instead of `PROTECT_FULL_AT`, and this goes red.
+    #[test]
+    fn skirt_spreads_protection_outward_and_never_lowers_it() {
+        let (gw, gh) = (100usize, 4usize);
+        let belt: Vec<f32> = (0..gw * gh).map(|i| if i % gw < 50 { 1.0 } else { 0.0 }).collect();
+        let soft = soften_belt_skirt(&belt, gw, gh, 5, false);
+        for i in 0..gw * gh {
+            assert!(soft[i] >= belt[i].min(PROTECT_FULL_AT), "protection lowered at {i}");
+        }
+        let at = |x: usize| soft[gw + x];
+        assert!(at(10) >= PROTECT_FULL_AT && at(49) >= PROTECT_FULL_AT, "the belt interior stays fully protected");
+        assert!(at(50) > 0.1 && at(55) > 0.0 && at(55) < at(50), "protection carried out past the edge, falling");
+        assert!(at(61) < 1e-6, "and no further than two radii: {}", at(61));
+        assert_eq!(soften_belt_skirt(&belt, gw, gh, 0, false), belt.iter().map(|&b| (b / PROTECT_FULL_AT).clamp(0.0, 1.0) * PROTECT_FULL_AT).collect::<Vec<_>>());
+    }
+
     /// A world already at or under the target is not touched (no lifting toward it).
     #[test]
     fn low_world_is_untouched() {
         let mut f: Vec<f32> = (0..100).map(|i| (0.4 + 0.05 * i as f64 / 99.0) as f32).collect();
         let before = f.clone();
-        assert_eq!(remap_land_heights(&mut f, 0.4, 6000.0, None, EARTH_MEDIAN_LAND_M), 1.0);
+        assert_eq!(remap_land_heights(&mut f, 0.4, 6000.0, None, None, EARTH_MEDIAN_LAND_M), 1.0);
         assert_eq!(f, before);
     }
 }

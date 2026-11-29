@@ -10378,6 +10378,74 @@ pub fn civ_consolidate_merged_ways(
     consolidate_ways(topology, places, field, water_bodies, gw, gh, map_width_km, false)
 }
 
+/// Where a merged-network run cut at `cut` (the centre of a routing cell a busier edge claimed) joins
+/// that busier edge: the nearest point of its visible ways' polylines (`from`, the ways that edge
+/// emitted), or `None` when it drew none. Why: the cut cell lies on the busier edge's routed path, but
+/// that path is drawn simplified and smoothed (`civ_smooth_path`), which on 2026-11-29's fixture world
+/// (256 x 192, seed 12345, Ruling II's terrain) put the trunk 3.51 cells from its cut, past
+/// `way_merge::JUNCTION_SNAP_CELLS`, while a village track ran 2.04 cells away; the branch end was left
+/// hanging (`civ_pipeline_tests::recovery_keeps_every_road_on_the_settlements_it_joined`). The trunk is
+/// known here, so the end is joined onto it by identity, not by distance. Must never pick a way of
+/// another edge, and never a hidden one.
+fn join_cut_end(cut: (f64, f64), from: &[Way]) -> Option<(f64, f64)> {
+    let mut best: Option<((f64, f64), f64)> = None;
+    for w in from.iter().filter(|w| !w.hidden) {
+        for seg in w.pts.windows(2) {
+            let (p, q) = (seg[0], seg[1]);
+            let (sx, sy) = (q.0 - p.0, q.1 - p.1);
+            let l2 = sx * sx + sy * sy;
+            let t = if l2 > 0.0 { (((cut.0 - p.0) * sx + (cut.1 - p.1) * sy) / l2).clamp(0.0, 1.0) } else { 0.0 };
+            let r = (p.0 + sx * t, p.1 + sy * t);
+            let d = (cut.0 - r.0).hypot(cut.1 - r.1);
+            if best.is_none_or(|(_, bd)| d < bd) {
+                best = Some((r, d));
+            }
+        }
+    }
+    best.map(|(r, _)| r)
+}
+
+#[cfg(test)]
+mod join_cut_end_tests {
+    use super::*;
+
+    /// Protects the cut-end join on the geometry that found it (2026-11-29): a branch cut 3.51 cells from its
+    /// trunk's drawn line, with a village track 2.04 cells away. The distance snap alone leaves the end hanging
+    /// (premise: the trunk is past `JUNCTION_SNAP_CELLS` and roads never snap onto tracks); joined by identity it
+    /// lands on the trunk, and the snap afterwards keeps it there. A hidden way of the edge is never the target.
+    /// MUTATION: return `None`, or stop filtering hidden ways, and this goes red; dropping the call in
+    /// `consolidate_ways` turns `civ_pipeline_tests::recovery_keeps_every_road_on_the_settlements_it_joined` red.
+    #[test]
+    fn a_cut_branch_joins_the_trunk_it_was_cut_from() {
+        let way = |pts: Vec<(f64, f64)>, t: WayType, a: usize, b: usize, hidden: bool| Way {
+            tid: 0, pts, brks: Vec::new(), km: 1.0, name: String::new(), way_type: t, a_idx: a, b_idx: b, hidden,
+        };
+        let place = |x, y| NamedSettlement {
+            tid: 0,
+            placement: SettlementPlacement { x, y, suit: 0.5, faction: 1, capital: false, kind: SettlementKind::Town, coastal: false },
+            name: String::new(),
+            pop: 0,
+        };
+        let places = vec![place(0, 10), place(40, 10), place(20, 40), place(0, 20), place(40, 20)];
+        let trunk = way(vec![(0.0, 10.0), (20.0, 10.0), (40.0, 10.0)], WayType::Regional, 0, 1, false);
+        let ghost = way(vec![(0.0, 13.0), (40.0, 13.0)], WayType::Regional, 0, 1, true);
+        let track = way(vec![(0.0, 15.55), (40.0, 15.55)], WayType::Ancient, 3, 4, false);
+        let cut = (20.0, 13.51);
+        let branch = way(vec![cut, (20.0, 25.0), (20.0, 40.0)], WayType::Road, 1, 2, false);
+        // Premise: by distance alone the end stays where it was cut.
+        let mut alone = vec![trunk.clone(), track.clone(), branch.clone()];
+        way_merge::civ_snap_junction_ends(&mut alone, &places, 64);
+        assert_eq!(alone[2].pts[0], cut, "premise: the trunk is past the snap reach and the track is not a target");
+        let q = join_cut_end(cut, &[trunk.clone(), ghost]).expect("the edge drew a way");
+        assert!((q.0 - 20.0).abs() < 1e-9 && (q.1 - 10.0).abs() < 1e-9, "joined onto the trunk, not its hidden twin: {q:?}");
+        let mut joined = vec![trunk, track, branch];
+        joined[2].pts[0] = q;
+        way_merge::civ_snap_junction_ends(&mut joined, &places, 64);
+        assert_eq!(joined[2].pts[0], (20.0, 10.0), "the snap keeps the joined end on its trunk");
+        assert!(join_cut_end(cut, &[]).is_none(), "no way drawn: nothing to join");
+    }
+}
+
 /// The body of [`civ_consolidate_and_smooth_ways`] and
 /// [`civ_consolidate_merged_ways`]; `extend_back` is the one difference.
 #[allow(clippy::too_many_arguments)]
@@ -10411,6 +10479,11 @@ fn consolidate_ways(
     e_ordered.sort_by_key(|e| std::cmp::Reverse(e.3));
 
     let mut claimed: std::collections::HashSet<usize> = std::collections::HashSet::new();
+    // Merged network only (`!extend_back`): which edge first claimed each routing cell, and the ways
+    // each edge emitted (`ways[start..end]`), so a run cut at a claimed cell can be joined onto the
+    // way that cell belongs to ([`join_cut_end`]).
+    let mut claimer: std::collections::HashMap<usize, usize> = std::collections::HashMap::new();
+    let mut edge_ways: Vec<std::ops::Range<usize>> = Vec::new();
     let mut ways: Vec<Way> = Vec::new();
     for (a, b, path, max_u) in e_ordered {
         if a >= n || b >= n {
@@ -10455,7 +10528,12 @@ fn consolidate_ways(
         if let Some(r) = run {
             runs.push(r);
         }
+        let edge_no = edge_ways.len();
+        let first_way = ways.len();
         for &ci in path {
+            if !extend_back {
+                claimer.entry(ci).or_insert(edge_no);
+            }
             claimed.insert(ci);
         }
 
@@ -10543,9 +10621,28 @@ fn consolidate_ways(
             if sm.pts.len() < 2 {
                 continue;
             }
+            let mut pts = sm.pts;
+            // Merged network: a run that starts or ends at a cut (a cell a busier edge claimed) is
+            // joined onto that busier edge's own way, not left for `way_merge::civ_snap_junction_ends`
+            // to find by distance alone: smoothing can carry the trunk's line well over the snap reach
+            // from the cell it was cut at (3.51 cells measured, 2026-11-29; see `join_cut_end`).
+            if !extend_back {
+                let last_i = pts.len() - 1;
+                if idxs[0] != 0
+                    && let Some(q) = claimer.get(&path[idxs[0]]).and_then(|&e| join_cut_end(cell_pt(idxs[0]), &ways[edge_ways[e].clone()]))
+                {
+                    pts[0] = q;
+                }
+                let end = *idxs.last().unwrap();
+                if end != last_pi
+                    && let Some(q) = claimer.get(&path[end]).and_then(|&e| join_cut_end(cell_pt(end), &ways[edge_ways[e].clone()]))
+                {
+                    pts[last_i] = q;
+                }
+            }
             ways.push(Way {
                 tid: 0,
-                pts: sm.pts,
+                pts,
                 brks: sm.brks,
                 km: sm.km,
                 name: name.clone(),
@@ -10572,6 +10669,7 @@ fn consolidate_ways(
                 hidden: true,
             });
         }
+        edge_ways.push(first_way..ways.len());
     }
 
     // Endpoint snapping (reference v1.02): pull a way's own start/end

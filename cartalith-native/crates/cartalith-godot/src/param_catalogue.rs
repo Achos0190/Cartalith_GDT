@@ -52,7 +52,7 @@ use crate::params;
 /// switch"; `params::NOT_OFFERED`): rows so a save records how its towns were
 /// laid out, not settings to offer. `peak_earth` (Ruling IE, 2026-11-29) likewise:
 /// a row so a save records which peak law and cone cap made its world. `hypsometry_earth` (Ruling IH,
-/// 2026-11-29) too: which height distribution made it.
+/// 2026-11-29) too: which height distribution made it; and `hypsometry_ii` (Ruling II, 2026-11-29): which remap.
 pub const EXCLUDED: &[&str] = &[
     "use_gpu",
     "geology_model",
@@ -67,6 +67,7 @@ pub const EXCLUDED: &[&str] = &[
     "urban_parallel_streets",
     "peak_earth",
     "hypsometry_earth",
+    "hypsometry_ii",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope

@@ -85,7 +85,7 @@ GUI, then engine, then the LLM interface).
 - Raisz pictograms, mappa-mundi icons, Ordnance Survey symbology (Ruling BI): each needs a scope first.
 
 ### Civilisation, routes, planner and military
-- Ruling IH follow-ups (`e9c8ff20`, `4f2bdde2`; STATUS "Ruling IH"), Ruling II: scope lowland lake placement (lake area about halves at 800-2 400 km; measure first) and soften the belt-edge skirt while the plateau bar holds; old volcanoes stay unprotected, mean land not fitted. The land mask differs by 133-192 cells at the end (sea the switch-off world later raised).
+- Ruling II remainder (STATUS "Ruling II"; `hypsometry_ii`): lake area is 0.76-0.82 of the switch-off world's at 800-2 400 km (Ruling IH alone: 0.58-0.64); seed 83744 keeps its 20 % loss (its pooled basins are few in every arm, cause not measured), and the belt skirt's 95th-percentile slope did not fall (median did). At 2048 x 1311 (912345, 800 km) Lake Impvalcastra comes back and its dried bed's hard-edged rings are gone; small orange patches stay on its north shore. Whether more is wanted is the owner's call. `docs/evidence/lowland-lakes-ii-2026-11-29/`.
 - Military: on industrial rows a high-state-capacity standing army above its band (Ruling DL Q2, measure first). `manpower.rs`; `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.7.
 - Military: DL Q8, the `improvedAgrarian` levy below its band (measure first). `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.8.
 - FH-R2: re-measure M2's cost bar on today's tree by M2's own method (Ruling EA item 4). `FH_R2_PLAN.md` §6.

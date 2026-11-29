@@ -177,6 +177,10 @@ pub fn defaults() -> WorldParams {
     // (`WorldParams::hypsometry_earth`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a user
     // control (`NOT_OFFERED`): a row so a save records which height distribution made its world.
     p.hypsometry_earth = true;
+    // Owner Ruling II (2026-11-29): the remap's follow-ups, closed basins keep their depth and the belt skirt is
+    // softened (`WorldParams::hypsometry_ii`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a user
+    // control (`NOT_OFFERED`): a row so a save records which remap made its world.
+    p.hypsometry_ii = true;
     // Owner Ruling ER (2026-11-11; `DELTA_GEOMETRY_RESEARCH.md` section 13):
     // new worlds route flow and channels with a seeded sub-grid roughness, so
     // rivers crossing planar slopes wander instead of running as ruler lines
@@ -458,9 +462,9 @@ pub fn defaults() -> WorldParams {
 /// ([`LOADS_WHEN_ABSENT`], `DECISIONS.md` section 7p), but no surface offers it: `get_param_info` marks it
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
-/// `hypsometry_earth` (Ruling IH) are on at the app boundary, `urban_burgage` off. Must never hold a key a user must be
-/// able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth"];
+/// `hypsometry_earth` (Ruling IH) and `hypsometry_ii` (Ruling II) are on at the app boundary, `urban_burgage` off. Must
+/// never hold a key a user must be able to set.
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -491,6 +495,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "hypsometry_earth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Land heights on Earth's curve, plateaus kept", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.hypsometry_earth), set_fn: |p, v| p.hypsometry_earth = v != 0.0 },
+    // Ruling II (2026-11-29): the remap keeps closed basins' depth and softens the belt skirt
+    // (`WorldParams::hypsometry_ii`). ON at the app boundary, OFF in `WorldParams::defaults` and for a save without the
+    // key. Not offered (`NOT_OFFERED`).
+    ParamSpec { key: "hypsometry_ii", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Remapped land keeps its basins, soft range skirts", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.hypsometry_ii), set_fn: |p, v| p.hypsometry_ii = v != 0.0 },
     ParamSpec { key: "carve_rivers", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Carve river valleys on generation", unit: "", reference_control: "carveRiversChk",
         get_fn: |p| Value::Bool(p.carve_rivers), set_fn: |p, v| p.carve_rivers = v != 0.0 },
@@ -1411,6 +1421,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("peak_earth", ""),
     // Port-only (Ruling IH); the reference's land heights are the substrate's, linear.
     ("hypsometry_earth", ""),
+    // Port-only (Ruling II); the reference has no remap to follow up.
+    ("hypsometry_ii", ""),
     // Port-only (Ruling ER); the reference routes plain D8.
     ("rough_routing", ""),
     // Port-only (F28); the reference's sliders simply stay editable.
@@ -1873,6 +1885,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("peak_earth", Value::Bool(false)),
     // Ruling IH (2026-11-29): a save without the key had the substrate's linear land heights.
     ("hypsometry_earth", Value::Bool(false)),
+    // Ruling II (2026-11-29): a save without the key had Ruling IH's remap (basins flattened, the belt's own skirt).
+    ("hypsometry_ii", Value::Bool(false)),
     // GF-6's carve switch: a save without the key was generated with every
     // valley at the rock-blind width.
     ("geology_carve", Value::Bool(false)),

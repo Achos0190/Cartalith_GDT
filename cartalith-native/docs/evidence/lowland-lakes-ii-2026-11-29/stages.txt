@@ -1,0 +1,89 @@
+Temporary per-stage instrumentation (not committed): land cells deeper under a plain 8-neighbour fill (cartalith_hydrology::build_routing_surface) than 0.004 / 0.0005, printed after each stage of generate_terrain_inner. Rows: off, then Ruling IH; the first record's 'remap' tag was cut by the formatter.
+geology 5431/5982  construct 5431/5982  precarve 5431/5982  postcarve 4650/5035  postpasses 4650/5035  end 4573/4936  
+remap 2505/3562  geology 2517/3574  construct 2517/3574  precarve 2517/3574  postcarve 2231/2424  postpasses 2231/2422  end 2119/2250  
+LL seed 483920 km 800 off: lake_cells 10114 lakes 14 
+LL seed 483920 km 800 on: lake_cells 6185 lakes 12 
+remap 3582/4217  geology 3821/4495  construct 3821/4495  precarve 3821/4495  postcarve 3314/3734  postpasses 3314/3734  end 3290/3684  
+remap 2826/3798  geology 3106/4088  construct 3106/4088  precarve 3106/4088  postcarve 3017/3151  postpasses 3017/3151  end 3002/3120  
+LL seed 483920 km 1200 off: lake_cells 8001 lakes 9 
+LL seed 483920 km 1200 on: lake_cells 6165 lakes 3 
+remap 3691/4441  geology 3707/4457  construct 3707/4457  precarve 3707/4457  postcarve 3467/3958  postpasses 3467/3958  end 3464/3935  
+remap 3383/4392  geology 3399/4408  construct 3399/4408  precarve 3399/4408  postcarve 3210/3395  postpasses 3210/3395  end 3201/3380  
+LL seed 483920 km 2400 off: lake_cells 7778 lakes 8 
+LL seed 483920 km 2400 on: lake_cells 6140 lakes 4 
+remap 2157/4260  geology 2296/4399  construct 2296/4399  precarve 2296/4399  postcarve 1468/2614  postpasses 1468/2614  end 1461/2590  
+remap 221/2872  geology 360/3011  construct 360/3011  precarve 360/3011  postcarve 168/304  postpasses 168/304  end 156/279  
+LL seed 912345 km 800 off: lake_cells 1406 lakes 24 
+LL seed 912345 km 800 on: lake_cells 68 lakes 12 
+remap 2173/4250  geology 2143/4220  construct 2143/4220  precarve 2143/4220  postcarve 1330/2487  postpasses 1331/2487  end 1328/2473  
+remap 284/3093  geology 253/3062  construct 253/3062  precarve 253/3062  postcarve 23/110  postpasses 22/109  end 20/96  
+LL seed 912345 km 1200 off: lake_cells 1373 lakes 21 
+LL seed 912345 km 1200 on: lake_cells 24 lakes 7 
+remap 2104/4151  geology 2104/4151  construct 2104/4151  precarve 2104/4151  postcarve 1317/2455  postpasses 1317/2455  end 1307/2440  
+remap 166/2999  geology 166/2999  construct 166/2999  precarve 166/2999  postcarve 10/88  postpasses 10/88  end 0/73  
+LL seed 912345 km 2400 off: lake_cells 1359 lakes 16 
+LL seed 912345 km 2400 on: lake_cells 2 lakes 2 
+remap 427/1495  geology 507/1582  construct 507/1582  precarve 507/1582  postcarve 354/564  postpasses 354/564  end 337/530  
+remap 160/1665  geology 239/1750  construct 239/1750  precarve 239/1750  postcarve 95/211  postpasses 95/211  end 75/177  
+LL seed 246371 km 800 off: lake_cells 328 lakes 16 
+LL seed 246371 km 800 on: lake_cells 70 lakes 8 
+remap 413/1492  geology 419/1500  construct 419/1500  precarve 419/1500  postcarve 274/467  postpasses 274/466  end 266/453  
+remap 15/833  geology 21/841  construct 21/841  precarve 21/841  postcarve 18/38  postpasses 18/38  end 8/23  
+LL seed 246371 km 1200 off: lake_cells 280 lakes 14 
+LL seed 246371 km 1200 on: lake_cells 16 lakes 5 
+remap 386/1384  geology 386/1384  construct 386/1384  precarve 386/1384  postcarve 260/428  postpasses 260/428  end 260/427  
+remap 5/669  geology 5/669  construct 5/669  precarve 5/669  postcarve 0/2  postpasses 0/2  end 1/5  
+LL seed 246371 km 2400 off: lake_cells 288 lakes 8 
+LL seed 246371 km 2400 on: lake_cells 1 lakes 1 
+remap 119/615  geology 137/632  construct 137/632  precarve 137/632  postcarve 307/463  postpasses 307/463  end 301/445  
+remap 74/300  geology 92/317  construct 92/317  precarve 92/317  postcarve 46/90  postpasses 46/90  end 27/51  
+LL seed 83744 km 800 off: lake_cells 3994 lakes 16 
+LL seed 83744 km 800 on: lake_cells 3243 lakes 10 
+remap 120/571  geology 120/571  construct 120/571  precarve 120/571  postcarve 294/437  postpasses 294/437  end 281/413  
+remap 58/348  geology 58/348  construct 58/348  precarve 58/348  postcarve 19/46  postpasses 19/46  end 2/15  
+LL seed 83744 km 1200 off: lake_cells 3892 lakes 21 
+LL seed 83744 km 1200 on: lake_cells 3091 lakes 11 
+remap 119/607  geology 121/608  construct 121/608  precarve 121/608  postcarve 296/441  postpasses 296/441  end 291/425  
+remap 41/317  geology 43/318  construct 43/318  precarve 43/318  postcarve 8/26  postpasses 8/26  end 5/10  
+LL seed 83744 km 2400 off: lake_cells 3839 lakes 17 
+LL seed 83744 km 2400 on: lake_cells 3089 lakes 8 
+remap 248/1630  geology 279/1668  construct 279/1668  precarve 279/1668  postcarve 111/320  postpasses 110/318  end 100/290  
+remap 610/1370  geology 641/1408  construct 641/1408  precarve 641/1408  postcarve 160/468  postpasses 160/468  end 150/436  
+LL seed 51203 km 800 off: lake_cells 925 lakes 13 
+LL seed 51203 km 800 on: lake_cells 205 lakes 12 
+remap 782/2203  geology 783/2204  construct 783/2204  precarve 783/2204  postcarve 495/894  postpasses 493/893  end 445/851  
+remap 507/1540  geology 508/1541  construct 508/1541  precarve 508/1541  postcarve 77/428  postpasses 77/428  end 29/397  
+LL seed 51203 km 1200 off: lake_cells 1286 lakes 15 
+LL seed 51203 km 1200 on: lake_cells 84 lakes 8 
+remap 809/2311  geology 809/2311  construct 809/2311  precarve 809/2311  postcarve 437/830  postpasses 436/827  end 417/800  
+remap 531/1687  geology 531/1687  construct 531/1687  precarve 531/1687  postcarve 53/437  postpasses 53/437  end 34/408  
+LL seed 51203 km 2400 off: lake_cells 1274 lakes 16 
+LL seed 51203 km 2400 on: lake_cells 83 lakes 7 
+
+Ruling II arm with the skirt off (II_SKIRT_KM=0) and the first basin rule (own weight per cell, floor at 5 % of the cell's own height), for 912345:
+remap 2157/4260  geology 2296/4399  construct 2296/4399  precarve 2296/4399  postcarve 1468/2614  postpasses 1468/2614  end 1461/2590  
+remap 221/2872  geology 360/3011  construct 360/3011  precarve 360/3011  postcarve 168/304  postpasses 168/304  end 156/279  
+remap 1882/3831  geology 2021/3970  construct 2021/3970  precarve 2021/3970  postcarve 1409/2437  postpasses 1409/2437  end 1397/2411  
+LL seed 912345 km 800 off: lake_cells 1406 lakes 24 
+LL seed 912345 km 800 ih: lake_cells 68 lakes 12 
+LL seed 912345 km 800 ii: lake_cells 1329 lakes 26 
+remap 2173/4250  geology 2143/4220  construct 2143/4220  precarve 2143/4220  postcarve 1330/2487  postpasses 1331/2487  end 1328/2473  
+remap 284/3093  geology 253/3062  construct 253/3062  precarve 253/3062  postcarve 23/110  postpasses 22/109  end 20/96  
+remap 2103/4122  geology 2072/4091  construct 2072/4091  precarve 2072/4091  postcarve 1394/2584  postpasses 1393/2583  end 1391/2570  
+LL seed 912345 km 1200 off: lake_cells 1373 lakes 21 
+LL seed 912345 km 1200 ih: lake_cells 24 lakes 7 
+LL seed 912345 km 1200 ii: lake_cells 1407 lakes 24 
+
+Same, skirt 60 km (before the basin's shared weight): 912345
+remap 2157/4260  geology 2296/4399  construct 2296/4399  precarve 2296/4399  postcarve 1468/2614  postpasses 1468/2614  end 1461/2590  
+remap 221/2872  geology 360/3011  construct 360/3011  precarve 360/3011  postcarve 168/304  postpasses 168/304  end 156/279  
+remap 29/71  geology 168/210  construct 168/210  precarve 168/210  postcarve 168/197  postpasses 168/197  end 156/164  
+LL seed 912345 km 800 off: lake_cells 1406 lakes 24 
+LL seed 912345 km 800 ih: lake_cells 68 lakes 12 
+LL seed 912345 km 800 ii: lake_cells 67 lakes 12 
+remap 2173/4250  geology 2143/4220  construct 2143/4220  precarve 2143/4220  postcarve 1330/2487  postpasses 1331/2487  end 1328/2473  
+remap 284/3093  geology 253/3062  construct 253/3062  precarve 253/3062  postcarve 23/110  postpasses 22/109  end 20/96  
+remap 66/594  geology 35/564  construct 35/564  precarve 35/564  postcarve 23/38  postpasses 22/37  end 20/24  
+LL seed 912345 km 1200 off: lake_cells 1373 lakes 21 
+LL seed 912345 km 1200 ih: lake_cells 24 lakes 7 
+LL seed 912345 km 1200 ii: lake_cells 24 lakes 7 

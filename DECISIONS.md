@@ -964,6 +964,8 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
 - 2026-11-28 - the peak law re-fitted for taller default mountains (owner Ruling IC item 8). Keys named: `peak_m`, `peak_auto`.
 - 2026-11-29 - Earth-summit peaks with the cones capped (owner Ruling IE). Keys named: `peak_earth`, `peak_m`, `peak_auto`.
 - 2026-11-29 - land heights toward Earth's hypsometric curve (owner Ruling IH). Keys named: `hypsometry_earth`.
+- 2026-11-29 - the remap keeps closed basins' depth and softens the belt skirt (owner Ruling II). Keys named: `hypsometry_ii`.
+- 2026-11-29 - a merged road's cut end joins the road it was cut from (a fix in the merged-road pipeline, no switch: `consolidate_ways`' `join_cut_end`; the reference's consolidation is untouched).
 - 2026-10-25 - lava flows follow the ground (owner request, Ruling DA step 1).
 - 2026-10-25 - the world ceiling is higher (owner Ruling DB item 3). Keys named: `tect.orogen_relief`, `peak_m`, `tect.high_ceiling`.
 - 2026-10-25 - a shield's rift zones follow the plate boundary (owner Ruling DB item 1).

@@ -90,6 +90,10 @@ belt meets the lowered plain (`PROTECT_FULL_AT`), whether old volcanoes count as
 of 32 worlds), lake area halving at 800-2 400 km (the HD-1 lake bar is not met: the upland-basin lakes go), and
 whether to fit the mean (1.1-1.3 km against Earth's 0.8-0.87 km, the protected belts).
 
+**Note (2026-11-29, Ruling II).** The owner answered the build's questions: lowland lakes scoped and fixed, the skirt
+softened, old volcanoes unprotected, the mean not fitted. Built as `hypsometry_ii`; how far it got:
+`cartalith-native/docs/STATUS.md`.
+
 Every bar is measured on the eight seeds at 800, 1 200, 2 400 km and the planet with the harness above, against the
 same worlds with the switch off; frames before and after at 800 km and 2 400 km, looked at, and at x1/x4/x16 zoom in
 the app for the relief (the zoom-gains-detail requirement).

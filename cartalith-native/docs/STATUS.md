@@ -37,7 +37,7 @@ Read from `cartalith-native/crates/cartalith-godot/src/params.rs` `defaults()` o
 the app and off in `WorldParams::defaults`** unless marked. This is the one list of them; an area block names a switch only where it explains a feature.
 
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
-  `peak_earth` (hidden), `hypsometry_earth` (hidden), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
+  `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
   `tect.orogen_relief`, `tect.high_ceiling`, `passes.glacial`, `geology_model`, `climate.rain_bspline`,
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
@@ -95,8 +95,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `peak_auto`; Rulings GL F29, GQ, IC item 8), with Earth-summit peaks and volcanic and high-ceiling cones capped near
   1.3x the range peak (`peak_earth`, Ruling IE). Land heights follow Earth's hypsometric curve by a monotone remap that
   keeps coastlines, crests and height order and protects high plateaus in orogen belts (`hypsometry_earth`, Ruling IH,
-  `HEIGHT_DISTRIBUTION_SCOPE.md`); plateaus get no special climate handling. The follow-ups (lowland lake placement,
-  the belt-edge skirt) are open in `OUTSTANDING_WORK.md` (Ruling II).
+  `HEIGHT_DISTRIBUTION_SCOPE.md`); plateaus get no special climate handling. Closed basins keep their depth under the
+  remap and the belt's edge is softened (`hypsometry_ii`, Ruling II).
 - **Geology.** A lithology model gives every cell a rock type (`geology_model`), viewable as a map layer. The rock-aware
   processes of `GEOLOGY_FIRST_SCOPE.md` (rock-aware stream power, threshold hillslope, karst, rock-dependent carving) are
   built but **off in the app** (`geology_processes`, `relief_model`, `geology_karst`, `geology_carve`; GF-9 waits,
@@ -600,11 +600,35 @@ before the rename keeps its move, size and hide under the new key; edited text f
 with the Label tool. A labelling pass re-files an edit whose key moved by `tid` (`LabelBridge::remember_pins`). Drive phase
 `placeedit`. Leftover (the town plan's title not movable by the Label tool) is in `OUTSTANDING_WORK.md`.
 
+### Ruling II (2026-11-29)
+
+Ruling IH's follow-ups, behind the hidden `hypsometry_ii` (read only with `hypsometry_earth` on). Why the lakes went,
+measured stage by stage: the remap's lowland slope (about 0.05) cut each closed basin's depth under the lake
+classifier's fixed `LAKE_DEPTH` (32-55 m), and the carve passes then breached the shallow rest; the water balance and
+the sea were not the cause. Now each basin keeps its depth under its remapped sill, with one protection weight per
+basin (`hypsometry::spill_and_basin_weight`), and the belt's protection is spread 45 km outward
+(`soften_belt_skirt`, `SKIRT_KM`). Five seeds at 800 / 1 200 / 2 400 km (`peak_refit_harness::measure_lowland_lakes`):
+lake area 0.58 / 0.63 / 0.64 of the switch-off world's with Ruling IH, 0.76 / 0.82 / 0.82 now; lakes 54 / 34 / 22 ->
+78 / 69 / 48 (off 83 / 80 / 65). The skirt band's median slope 62 / 55 / 35 -> 49 / 46 / 33 m/km (off 34 / 29 / 17);
+its 95th percentile did not fall. Plateau bar held: belt plateaus keep 0.999-1.002 of their height, 99.6 % or more
+still at 3 km. Median land on Earth's 420 m on 14 of 15 worlds (912345 at 800 km: 479 m). The land-mask difference
+(sea the switch-off world raised later) is not this change's: seed means 177 / 180 / 189 cells, against Ruling IH's
+178 / 181 / 191. Old volcanoes
+stay unprotected; the mean is not fitted. Evidence `docs/evidence/lowland-lakes-ii-2026-11-29/`; what is left is in
+`OUTSTANDING_WORK.md`.
+
+Road fix found on Ruling II's world, no switch (a fix in the merged-road pipeline): a road cut where it meets a
+busier road now joins that road by identity (`consolidate_ways`' `join_cut_end`), not only by distance. On the
+256 x 192 fixture (seed 12345) a branch end hung 3.51 cells from its trunk's drawn line, past
+`way_merge::JUNCTION_SNAP_CELLS` (3), with a village track 2.04 cells away
+(`civ_pipeline_tests::recovery_keeps_every_road_on_the_settlements_it_joined`). The reference's consolidation
+(`civ_consolidate_and_smooth_ways`) is untouched.
+
 ### Ruling IH (2026-11-29)
 
 Land heights toward Earth's hypsometric curve behind the hidden `hypsometry_earth` (H1 monotone remap, plateaus in
 orogen belts protected, one rule at every width, new worlds only; `HEIGHT_DISTRIBUTION_SCOPE.md` HD-0, HD-1, HD-2,
-HD-4). Ruling II's follow-ups are open. The two civilisation tests that had run with it forced off now run on the
+HD-4). Ruling II's follow-ups: the section above. The two civilisation tests that had run with it forced off now run on the
 remapped world. `port_candidates_move_onto_the_shore` pairs only the placed towns: a junction hamlet founded later
 from the roads moved 9.22 cells after its capital was nudged one cell, which is expected. `carry_provinces` had a real
 bug: a seat standing on another faction's land claimed the province under it, so on seed 483920 an unedited grid

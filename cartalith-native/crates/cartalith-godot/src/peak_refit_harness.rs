@@ -341,3 +341,119 @@ fn measure_height_distribution() {
         }
     }
 }
+
+/// Ruling II (owner, 2026-11-29): why lake area about halves at 800-2 400 km with `hypsometry_earth` on. For the
+/// five usual seeds (483920, 912345, 246371, 83744, 51203) at 800, 1 200 and 2 400 km, the app's world with the switch
+/// off and on. Per world it prints the shipped lakes (`CivData::water_bodies`, cells and 4-connected lakes), the same
+/// flood without the water balance (`render::water_bodies_floored_balanced` with no balance), and the above-sea
+/// pooled cells of the flood (`fill_level - field`) deeper than 1, 1/2, 1/4 and 1/8 of `cartalith_civ::LAKE_DEPTH`
+/// (rain gate ignored), which separates "the depressions are gone" from "they are there but shallower than the
+/// fixed normalised depth". `lowered` counts lake cells on land the on arm has below 1 000 m and the off arm at
+/// 1 000 m or over (the land the remap lowered), in both arms. Run: `cargo test --release -p cartalith-godot --lib
+/// -- --ignored measure_lowland_lakes --nocapture --test-threads=1`. Asserts nothing: the input of
+/// `docs/evidence/lowland-lakes-ii-2026-11-29/`.
+#[test]
+#[ignore]
+fn measure_lowland_lakes() {
+    use super::fh_r2_baseline::generate_world_hyps_ii;
+    for seed in [483920, 912345, 246371, 83744, 51203] {
+        for width in [800.0, 1200.0, 2400.0] {
+            let arms: Vec<_> = [(false, false), (true, false), (true, true)].iter().map(|&(on, ii)| generate_world_hyps_ii(seed, width, 6, GW, on, ii)).collect();
+            let gh = arms[0].2;
+            let n = GW * gh;
+            let metres = |a: usize| -> Vec<f64> {
+                let (ws, _, _, p) = &arms[a];
+                (0..n).map(|i| (ws.field[i] as f64 - ws.sea_level) / (1.0 - ws.sea_level) * p.peak_m).collect()
+            };
+            let (m_off, m_on, m_ii) = (metres(0), metres(1), metres(2));
+            let lowered: Vec<bool> = (0..n).map(|i| m_off[i] >= 1000.0 && m_on[i] > 0.0 && m_on[i] < 1000.0).collect();
+            // The belt skirt (Ruling II item 2): land cells the remap protects in part (belt weight 0.02-0.5,
+            // `hypsometry::PROTECT_FULL_AT`), their steepest drop to a 4-neighbour in m/km, median and 95th
+            // percentile, per arm on the same cells. And the plateau bar (Ruling IH): off-arm land at or above
+            // 3 000 m whose eight neighbours are too, inside the belt (weight >= 0.5): its mean height on/off and
+            // the share still at or above 3 000 m on the on arm.
+            let belt = cartalith_engine::orogen_belt_weight(&arms[0].3);
+            let wbelt = |i: usize| belt.get(i).copied().unwrap_or(0.0);
+            let cell_km = arms[0].3.map_width_km / GW as f64;
+            let world = arms[0].3.world;
+            let nb = |i: usize| -> Vec<usize> {
+                let (x, y) = ((i % GW) as i64, (i / GW) as i64);
+                [(-1i64, 0i64), (1, 0), (0, -1), (0, 1)]
+                    .iter()
+                    .filter_map(|&(dx, dy)| {
+                        let xx = if world { (x + dx).rem_euclid(GW as i64) } else { x + dx };
+                        let yy = y + dy;
+                        (xx >= 0 && yy >= 0 && (xx as usize) < GW && (yy as usize) < gh).then(|| yy as usize * GW + xx as usize)
+                    })
+                    .collect()
+            };
+            let skirt: Vec<usize> = (0..n).filter(|&i| m_off[i] > 0.0 && wbelt(i) > 0.02 && wbelt(i) < 0.5).collect();
+            let slope = |m: &[f64]| -> (f64, f64) {
+                let mut v: Vec<f64> = skirt.iter().map(|&i| nb(i).iter().map(|&j| (m[j].max(0.0) - m[i].max(0.0)).abs()).fold(0.0, f64::max) / cell_km).collect();
+                v.sort_by(f64::total_cmp);
+                let q = |f: f64| v.get(((v.len() as f64 - 1.0) * f).round() as usize).copied().unwrap_or(f64::NAN);
+                (q(0.5), q(0.95))
+            };
+            let (s50_off, s95_off) = slope(&m_off);
+            let (s50_on, s95_on) = slope(&m_on);
+            let (s50_ii, s95_ii) = slope(&m_ii);
+            let plat: Vec<usize> = (0..n)
+                .filter(|&i| wbelt(i) >= 0.5 && m_off[i] >= 3000.0)
+                .filter(|&i| {
+                    let (x, y) = ((i % GW) as i64, (i / GW) as i64);
+                    (-1..=1).all(|dy| (-1..=1).all(|dx| {
+                        let (xx, yy) = (if world { (x + dx).rem_euclid(GW as i64) } else { x + dx }, y + dy);
+                        xx >= 0 && yy >= 0 && (xx as usize) < GW && (yy as usize) < gh && m_off[yy as usize * GW + xx as usize] >= 3000.0
+                    }))
+                })
+                .collect();
+            let pc = plat.len().max(1) as f64;
+            let ratio = |m: &[f64]| plat.iter().map(|&i| m[i]).sum::<f64>() / plat.iter().map(|&i| m_off[i]).sum::<f64>().max(1.0);
+            let still = |m: &[f64]| 100.0 * plat.iter().filter(|&&i| m[i] >= 3000.0).count() as f64 / pc;
+            let mask_diff = |m: &[f64]| (0..n).filter(|&i| (m[i] > 0.0) != (m_off[i] > 0.0)).count();
+            let median = |m: &[f64]| {
+                let mut v: Vec<f64> = m.iter().copied().filter(|&x| x > 0.0).collect();
+                v.sort_by(f64::total_cmp);
+                v.get(v.len() / 2).copied().unwrap_or(f64::NAN)
+            };
+            println!(
+                "SK seed {seed} km {width}: skirt_cells {} slope_m_per_km off p50 {s50_off:.0} p95 {s95_off:.0} ih p50 {s50_on:.0} p95 {s95_on:.0} ii p50 {s50_ii:.0} p95 {s95_ii:.0} | plateau cells {} ratio ih {:.3} ii {:.3} still_3km ih {:.1}% ii {:.1}% | median off {:.0} ih {:.0} ii {:.0} | mask_diff ih {} ii {}",
+                skirt.len(),
+                plat.len(),
+                ratio(&m_on),
+                ratio(&m_ii),
+                still(&m_on),
+                still(&m_ii),
+                median(&m_off),
+                median(&m_on),
+                median(&m_ii),
+                mask_diff(&m_on),
+                mask_diff(&m_ii),
+            );
+            for (a, arm) in ["off", "ih", "ii"].iter().enumerate() {
+                let (ws, civ, _, p) = &arms[a];
+                let sea = ws.sea_level;
+                let lake_cells = civ.water_bodies.iter().filter(|&&v| v == 2).count();
+                let lakes = lake_components(&civ.water_bodies, GW, gh, p.world);
+                let nobal = crate::render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, GW, gh, sea, p.world, None, ws.volcanoes.as_deref().map(|v| v.as_slice()), None);
+                let nobal_cells = nobal.classification.iter().filter(|&&v| v == 2).count();
+                let fill = &nobal.fill_level;
+                let pooled = |d: f64| (0..n).filter(|&i| ws.field[i] as f64 > sea && (fill[i] - ws.field[i]) as f64 > d).count();
+                let ld = cartalith_civ::LAKE_DEPTH;
+                let low_lake = (0..n).filter(|&i| civ.water_bodies[i] == 2 && lowered[i]).count();
+                let low_pool = (0..n).filter(|&i| lowered[i] && (fill[i] - ws.field[i]) as f64 > ld).count();
+                let lake_t: Vec<f64> = (0..n).filter(|&i| civ.water_bodies[i] == 2).map(|i| ws.temperature[i] as f64).collect();
+                println!(
+                    "LL seed {seed} km {width} {arm}: lake_cells {lake_cells} lakes {lakes} | nobal_cells {nobal_cells} | pooled d1 {} d2 {} d4 {} d8 {} (LAKE_DEPTH {:.0} m) | lowered: cells {} pool {low_pool} lake {low_lake} | T_lake {:.2}",
+                    pooled(ld),
+                    pooled(ld / 2.0),
+                    pooled(ld / 4.0),
+                    pooled(ld / 8.0),
+                    ld * p.peak_m / (1.0 - sea),
+                    lowered.iter().filter(|&&b| b).count(),
+                    lake_t.iter().sum::<f64>() / lake_t.len().max(1) as f64,
+                );
+            }
+        }
+    }
+}
