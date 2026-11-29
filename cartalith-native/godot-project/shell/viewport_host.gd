@@ -177,6 +177,10 @@ var _scale_valid := true
 ## Read by the probe; written only by `_apply_safe_insets()`. Replaced the 2026-11-17 vertical rule, whose label
 ## floated detached mid-map (owner, 2026-11-29: "rethink how the scale bar is laid out").
 var _scale_top := false
+## Whether the laid-out unit's bar runs VERTICALLY (a phone in portrait; owner, 2026-11-29 on the first cut: "vertical
+## would be better on a phone in portrait mode, horizontal would be good for horizontal mode on phone"). False in
+## landscape, where the bar is horizontal, and whenever `_scale_top` is false. Written only by `_apply_safe_insets()`.
+var _scale_vert := false
 ## The phone unit's drawn bar length in px: `w_scale_bar` shrunk to the round number (1/2/5 x 10^n of the displayed
 ## unit) at or under what `w_scale_bar` px spans, so the label names a round distance. Every other form keeps
 ## `w_scale_bar` itself (the canvas's fixed-width bar). 0 until the first `_update_scale_bar()`.
@@ -2597,7 +2601,7 @@ func _apply_safe_insets() -> void:
 
 	## **The phone draws the scale as one unit at the top of the map band** (owner, 2026-11-29: "rethink how the scale
 	## bar is laid out"; before it was the 2026-11-17 vertical rule with its label detached mid-map, 190 px of pill
-	## beside a thin line). One scrim pill: the round distance on top, a segmented bar under it, both flush to the
+	## beside a thin line). One scrim pill: the round distance on top, a segmented bar under it (down the edge in portrait, along it in landscape: owner, same day, on the first cut), both flush to the
 	## edge opposite the side drawer and just under that edge's top-corner chrome (the zoom readout on the right, the
 	## Layers button on the left). Not along the bottom: that band is shared by the sheet, the coach tip, the armed-tool
 	## pill, the coordinate readout and the zoom row. It is drawn only if it fits between that chrome and the bottom
@@ -2607,10 +2611,17 @@ func _apply_safe_insets() -> void:
 	var top_clear := (readout_h if scale_right else _layers_btn.custom_minimum_size.y) + float(NAVPAD_GAP)
 	var v_top := t + top_clear
 	var bar_h := float(DccTheme.role_px("h_scale_tick")) * 2.0 * k
-	var unit_w := maxf(scale_size.x, _scale_bar_px + 2.0 * HUD_PAD_X * k)
-	var unit_h := scale_size.y + bar_h + HUD_PAD_Y * k
+	## Portrait runs the bar down the edge (the screen is tall and narrow, so its length costs height where there is
+	## plenty), landscape along it. Cells are square, so `_scale_bar_px` is the same distance either way. The label is
+	## never rotated: it is the pill's head, a horizontal line over the bar's end.
+	var vp_px2 := get_viewport_rect().size
+	var vertical := phone and vp_px2.y > vp_px2.x
+	var unit_w := maxf(scale_size.x, (bar_h if vertical else _scale_bar_px) + 2.0 * HUD_PAD_X * k)
+	var rule_h := (_scale_bar_px if vertical else bar_h) + HUD_PAD_Y * k
+	var unit_h := scale_size.y + rule_h
 	_scale_top = phone and _scale_valid and not _sheet_covers_map() \
 		and (size.y <= 0.0 or v_top + unit_h <= size.y - b)
+	_scale_vert = _scale_top and vertical
 	_scale_rule.visible = _scale_valid and (not phone or _scale_top)
 	## The label-only fallback lives in the bottom corner, where the coordinate readout takes the hand's own edge, so
 	## it goes back to the edge opposite the hand instead of landing on the readout.
@@ -2642,7 +2653,7 @@ func _apply_safe_insets() -> void:
 			c.anchor_bottom = 0.0
 			c.grow_vertical = Control.GROW_DIRECTION_END
 		var edge := maxf(r if scale_right else l, float(NAVPAD_EDGE))
-		_scale_rule.custom_minimum_size = Vector2(unit_w, bar_h + HUD_PAD_Y * k)
+		_scale_rule.custom_minimum_size = Vector2(unit_w, rule_h)
 		var lab_bottom := v_top + scale_size.y
 		_scale_label.offset_top = v_top
 		_scale_label.offset_bottom = lab_bottom
@@ -3296,7 +3307,8 @@ func _draw_scale_rule() -> void:
 	var touch := DccTheme.is_touch()
 	var ink: Color = DccTheme.c("text_dim") if touch else DccTheme.c("text_secondary")
 	if _scale_top:
-		## The phone's form (owner, 2026-11-29): the lower half of one scrim pill whose upper half is the label.
+		## The phone's form (owner, 2026-11-29): the lower part of one scrim pill whose head is the label. Vertical in
+		## portrait (`_scale_vert`), horizontal in landscape; the horizontal description follows.
 		## `_scale_rule` is as wide as the pill; the bar is `_scale_bar_px` long, flush to the screen-edge side at the
 		## label's own text inset (`HUD_PAD_X`), `2 x tick` tall, in four alternating segments (filled `text_secondary`,
 		## then the scrim showing through) inside a 2 px outline: a 1 px hairline is a fraction of a millimetre on a
@@ -3309,9 +3321,17 @@ func _draw_scale_rule() -> void:
 		backing.corner_radius_top_right = 0
 		_scale_rule.draw_style_box(backing, Rect2(Vector2.ZERO, _scale_rule.size))
 		var bar_h := tick * 2.0 * k
-		var x0 := _scale_rule.size.x - HUD_PAD_X * k - _scale_bar_px if _scale_on_right else HUD_PAD_X * k
 		var ink_c: Color = DccTheme.c("text_secondary")
 		var seg := _scale_bar_px / float(SCALE_SEGMENTS)
+		if _scale_vert:
+			## Portrait: the bar hangs from the label down the pill, flush to the screen-edge side at the text inset.
+			var x1 := _scale_rule.size.x - HUD_PAD_X * k - bar_h if _scale_on_right else HUD_PAD_X * k
+			for i in SCALE_SEGMENTS:
+				if i % 2 == 0:
+					_scale_rule.draw_rect(Rect2(x1, seg * i, bar_h, seg), ink_c)
+			_scale_rule.draw_rect(Rect2(x1, 0.0, bar_h, _scale_bar_px), ink_c, false, 2.0 * k)
+			return
+		var x0 := _scale_rule.size.x - HUD_PAD_X * k - _scale_bar_px if _scale_on_right else HUD_PAD_X * k
 		for i in SCALE_SEGMENTS:
 			if i % 2 == 0:
 				_scale_rule.draw_rect(Rect2(x0 + seg * i, 0.0, seg, bar_h), ink_c)

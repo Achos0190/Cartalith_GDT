@@ -235,6 +235,7 @@ func _phone() -> void:
 		await _toast_case(vh, shell, hand)
 		await _drawer_open_case(vh, shell, hand)
 	await _units_case(vh)
+	await _rotation_case(vh)
 	DccSettings.set_dominant_hand("right")
 
 
@@ -320,6 +321,14 @@ func _side_and_clear(vh, shell, hand: String, tag: String, land: bool) -> void:
 	var ks := maxf(1.0, float(vh._touch_scale))
 	_check("%s: the bar is 0.4 to 1 x 84 dp x scale %.2f wide (%.1f px)" % [tag, ks, vh._scale_bar_px],
 		vh._scale_bar_px <= 84.0 * ks + 0.5 and vh._scale_bar_px >= 0.4 * 84.0 * ks - 0.5)
+	## Orientation per mode (owner, 2026-11-29: vertical in phone portrait, horizontal in phone landscape), as a LITERAL
+	## from the screen's shape, not read back from the code: the flag, the rule's long axis, and (in `_pixels`) the
+	## painted segments along that axis.
+	_ok("%s: the bar is %s" % [tag, "horizontal" if land else "vertical"], vh._scale_vert, not land)
+	if land:
+		_check("%s: the rule is at least the bar long across" % tag, rr.size.x >= vh._scale_bar_px)
+	else:
+		_check("%s: the rule is at least the bar long down" % tag, rr.size.y >= vh._scale_bar_px)
 	## One unit: the label sits directly on the bar's pad, same width, same left edge.
 	_check("%s: label sits on the bar (stacked, no gap)" % tag, absf(lr.end.y - rr.position.y) <= 1.0)
 	_check("%s: label and rule are the same width and column" % tag,
@@ -345,14 +354,14 @@ func _side_and_clear(vh, shell, hand: String, tag: String, land: bool) -> void:
 		var gap := _clear(unit, _grect(c))
 		print("MEASURE %s unit-%s gap=%.1f" % [tag, k, gap])
 		_check("%s: unit clear of %s" % [tag, k], gap >= 0.0)
-	await _pixels(vh, on_right, tag)
+	await _pixels(vh, on_right, not land, tag)
 
 
 ## The bar is really DRAWN, in the ink the code names: a node can be laid out right and paint nothing (a draw call
 ## dropped, the wrong colour, segments on the wrong side). Reads the frame (windowed only: headless never presents) at
 ## the middle of the first segment (filled, `text_secondary`) and of the second (the scrim showing through, NOT that
 ## ink), with the first segment at the screen-edge-far end for a left-edge unit and mirrored for a right-edge one.
-func _pixels(vh, on_right: bool, tag: String) -> void:
+func _pixels(vh, on_right: bool, vertical: bool, tag: String) -> void:
 	await RenderingServer.frame_post_draw
 	var img := _vp.get_texture().get_image()
 	if img == null:
@@ -363,11 +372,23 @@ func _pixels(vh, on_right: bool, tag: String) -> void:
 	var px: float = vh._scale_bar_px
 	var seg := px / 4.0
 	var ks := maxf(1.0, float(vh._touch_scale))
-	var x0 := rr.end.x - 9.0 * ks - px if on_right else rr.position.x + 9.0 * ks   ## the label's own text inset, 9 px x scale
-	var y := rr.position.y + float(DccTheme.role_px("h_scale_tick")) * ks   ## the middle of the 2 x tick x scale bar
-	var s0 := img.get_pixel(int(x0 + seg * 0.5), int(y))
-	var s1 := img.get_pixel(int(x0 + seg * 1.5), int(y))
-	var s2 := img.get_pixel(int(x0 + seg * 2.5), int(y))
+	var thick := float(DccTheme.role_px("h_scale_tick")) * 2.0 * ks   ## the bar's thickness: 2 x tick x scale
+	var s0: Color
+	var s1: Color
+	var s2: Color
+	if vertical:
+		## Down the pill: the bar's column is flush to the screen-edge side at the label's text inset (9 px x scale),
+		## its first segment starts at the rule's top.
+		var cx := rr.end.x - 9.0 * ks - thick * 0.5 if on_right else rr.position.x + 9.0 * ks + thick * 0.5
+		s0 = img.get_pixel(int(cx), int(rr.position.y + seg * 0.5))
+		s1 = img.get_pixel(int(cx), int(rr.position.y + seg * 1.5))
+		s2 = img.get_pixel(int(cx), int(rr.position.y + seg * 2.5))
+	else:
+		var x0 := rr.end.x - 9.0 * ks - px if on_right else rr.position.x + 9.0 * ks
+		var y := rr.position.y + thick * 0.5
+		s0 = img.get_pixel(int(x0 + seg * 0.5), int(y))
+		s1 = img.get_pixel(int(x0 + seg * 1.5), int(y))
+		s2 = img.get_pixel(int(x0 + seg * 2.5), int(y))
 	var d0 := absf(s0.r - ink.r) + absf(s0.g - ink.g) + absf(s0.b - ink.b)
 	var d1 := absf(s1.r - ink.r) + absf(s1.g - ink.g) + absf(s1.b - ink.b)
 	var d2 := absf(s2.r - ink.r) + absf(s2.g - ink.g) + absf(s2.b - ink.b)
@@ -425,6 +446,29 @@ func _toast_case(vh, shell, hand: String) -> void:
 		_check("toast_%s: unit clear of the coach tip" % hand, gap >= 0.0)
 		await _snap("toast_%s" % hand)
 		w.queue_free()
+
+
+## A live rotation (the viewport's size swapped, as a handset turning does): the vertical portrait bar becomes the
+## horizontal landscape one on the other edge (right-handed: the drawer moves from the left edge to the right, so the
+## unit goes from the right edge to the left), and back, with no restart.
+func _rotation_case(vh) -> void:
+	DccSettings.set_dominant_hand("right")
+	var portrait := _vp.size
+	var landscape := Vector2i(portrait.y, portrait.x)
+	for step in [["rot_to_landscape", landscape, false, false], ["rot_back_to_portrait", portrait, true, true]]:
+		_vp.size = step[1]
+		await get_tree().create_timer(1.0).timeout
+		await _frames(4)
+		vh.reset_view()
+		await _frames(3)
+		var tag: String = step[0]
+		_check("%s: still the phone form" % tag, DccTheme.is_phone())
+		_check("%s: the unit is laid out" % tag, vh._scale_top and vh._scale_rule.visible)
+		_ok("%s: the bar is %s" % [tag, "vertical" if step[2] else "horizontal"], vh._scale_vert, step[2])
+		var rr := _grect(vh._scale_rule)
+		var band_mid: float = (_grect(vh).position.x + float(vh._safe_insets["left"]) + _grect(vh).end.x - float(vh._safe_insets["right"])) * 0.5
+		_ok("%s: the unit is on the %s of the band" % [tag, "right" if step[3] else "left"], rr.get_center().x > band_mid, step[3])
+		await _snap(tag)
 
 
 ## Preferences > Units: the label and the bar length follow the setting through `refresh_scale_bar()` (what the menu's

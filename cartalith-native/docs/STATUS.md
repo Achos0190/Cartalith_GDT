@@ -392,13 +392,16 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   chips (Ruling EO), `-`/`+` slider steppers (Ruling IC item 5), coach tips that keep clear of working UI, the tablet
   landscape dock at 320 dp, the brush edge sliders; touch scrolling with a shared fling (`TouchScroll`), long-press to
   drag.
-- **Phone scale bar** (owner, 2026-11-29): one scrim pill at the top of the map band, a round distance (1, 2 or 5 x 10^n
-  of the displayed unit; Preferences > Units applies) over a four-segment bar of exactly that length, on the edge
-  opposite the side drawer. The edge comes from `DccSettings.drawer_side()`, the same call that places the drawer's grip,
-  so it follows handedness and rotation. The km-per-cell figure shows only when the bar is not drawn (a short band: a
+- **Phone scale bar** (owner, 2026-11-29, twice): one scrim pill at the top of the map band, a round distance (1, 2 or 5
+  x 10^n of the displayed unit; Preferences > Units applies) over a four-segment bar of exactly that length, on the edge
+  opposite the side drawer. **The bar runs vertically down the edge in portrait and horizontally in landscape** (the
+  label is never rotated; the owner's note on the first, all-horizontal cut), and switches live with rotation. The edge
+  comes from `DccSettings.drawer_side()`, the same call that places the drawer's grip, so it follows handedness and
+  rotation. The km-per-cell figure shows only when the bar is not drawn (a short band or a portrait full-detent sheet: a
   label-only bottom corner). Desktop and tablet keep the canvas's fixed-width plain bar. Read at
-  `ViewportHost._apply_safe_insets` / `_draw_scale_rule` / `_nice_length`; `_phonescale_probe.gd` checks it on phone
-  (393 x 852 and 1080 x 2340 portrait, landscape), tablet and desktop.
+  `ViewportHost._apply_safe_insets` (`_scale_vert`) / `_draw_scale_rule` / `_nice_length`; `_phonescale_probe.gd` checks
+  orientation, side, label, length, painted segments, clearances, a real drawer open and a live rotation on phone (393 x
+  852 and 1080 x 2340 portrait, landscape), plus tablet and desktop unchanged.
 - **Every form:** theme, units, UI scale 100-200 %, handedness, saved layouts, session mode, undo history with a memory
   budget, Find on map, a diagnostics overlay, a diagnostic trace (`cartalith-trace`, off by default) and a diagnostic
   report.
