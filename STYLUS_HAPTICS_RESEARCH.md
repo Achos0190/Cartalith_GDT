@@ -1,5 +1,7 @@
 # Stylus and haptics on the OnePlus Pad 3, for Cartalith's Godot shell
 
+> **Lean since 2026-11-29 (Ruling IG).** The process narration of the two verification passes was cut; the original is frozen as `archive/STYLUS_HAPTICS_RESEARCH_2026-11-29.md`. The findings, the Sources (the tags point at them), the relief design, the build plan and the owner questions are kept. **Open:** SH-0, SH-2 to SH-8 and the Q13 pen-motor experiment (`OUTSTANDING_WORK.md`).
+
 **Agent-produced 2026-11-01** (finished in the small hours of 2026-11-02 UTC), at maximum depth, at the owner's
 request. **Research, not a scope.** It has no milestones of record and no status column. §8 proposes a build plan for
 the owner to schedule or not; how far anything has got is `cartalith-native/docs/STATUS.md`'s answer, never this file's.
@@ -161,21 +163,7 @@ because line numbers in this tree drift within a day (`MISTAKES.md`).
 
 ### 1.1 Which tablet "OnePlus tab 3" means
 
-- **OnePlus Pad 3** is the product the words most likely mean. OnePlus sells it under that name, with a specification
-  page and a product page [verified: S1, S2]. Retailers give its model number as OPD2415 [unconfirmed: S13], LineageOS's
-  device list gives the same [verified: L1], and the firmware build reported for its Android 16 update is
-  `OPD2415_16.0.0.211 (EX01)` [secondary: S16].
-- **Other tablets the words could mean:**
-  - **OnePlus Pad 4** (launched 30 April 2026, *"currently limited to India"*): a 13.2-inch *"3.4K"* panel at 144 Hz;
-    its pen is the **OnePlus Stylo Pro**, with *"up to 16,000 pressure points"* and *"swappable tips"*
-    [secondary: S15]. That the panel is the Pad 3's 3392 × 2400, and the phrase "dual tips", come from search excerpts
-    [unconfirmed: S13].
-  - **OnePlus Pad 2** (2024) and **OnePlus Pad Lite**.
-  - **OnePlus Pad 2 Pro** (OPD2413), launched in China in May 2025, with a pen sold as *"the OnePlus Smart Stylus Pen
-    Pro"* [secondary: S19]. LineageOS builds it and the Pad 3 from one device tree, `erhai` [verified: L1]. So a report
-    about the Pad 2 Pro may hold for the Pad 3's hardware, but not necessarily for its pen or its software [judgement].
-- Everything below assumes the Pad 3 with the Stylo 2. If the owner holds a Pad 4, §1.2–§1.3 hold for its panel, but
-  §2 is about the wrong pen (Q1).
+"OnePlus tab 3" means the **OnePlus Pad 3** (model OPD2415, [verified: S1, S2, L1]); the firmware build reported for its Android 16 update is `OPD2415_16.0.0.211` [secondary: S16]. Cut 2026-11-29 (Ruling IG); the full text is in `archive/STYLUS_HAPTICS_RESEARCH_2026-11-29.md` under the same heading.
 
 ### 1.2 Display and system
 
@@ -669,35 +657,7 @@ plausible value that is not a reading. Cartalith's `map_stroke_sample` passes `n
 
 ### 5.3 The HTML working copy (one paragraph)
 
-`html/Cartalith v2.73 DCC test.html` has a touch layer that only listens for `pointerType === 'touch'`. Counts were
-taken with `grep -c`:
-- `pointerType`: 6 lines. Five are the touch layer (`_tchReplay`, `_tchMultiStart`, `_tchDown`, `_tchMove`,
-  `_tchUp`). The sixth sets the asset-library slicer canvas's grid-handle tolerance, 26 px for touch and 11 otherwise
-  [verified: re-run 2026-11-02 on the working tree, enclosing function named for each line].
-- `.pressure`, `tiltX`, `altitudeAngle`, `getCoalescedEvents`, `getPredictedEvents`, `navigator.vibrate`: 0 each.
-
-So it has no pen path and no haptics. A pen reaches the base `view` handlers as if it were a mouse [verified: the
-handlers, read 2026-11-02; no device run]:
-- Outside the Tiled LOD viewer, the sculpt brush ring (`sculptRenderCursor`) follows a hovering pen.
-- An eraser contact (`button` 5) sculpts like the tip outside LOD. Under LOD the sculpt path needs `e.button === 0`, so
-  an eraser contact pans. Paint's `pointerdown` has no button test, so an eraser paints. CIVIL's tools return unless
-  `e.button === 0`.
-- Sculpt points carry no pressure: `_sculptPts` holds `{x, y}` only.
-- Chrome on Android reports an eraser as `pointerType` "pen", with the eraser bit (32) set in `buttons` and `button` 5.
-  It passes tilt and twist only for a stylus tool, so an eraser's tilt reads 0 [verified: W4]. `navigator.vibrate`
-  needs a user gesture from Chrome 60, and Firefox for Android returns `true` without vibrating [verified: W5], so a
-  `true` does not prove a motor.
-
-Its changelog says so for haptics and *Pen draws, finger pans* [verified: `html/CHANGELOG_v2.73.md`]. These would
-carry over:
-- the Pointer Events pen axes;
-- pen-only drawing by `pointerType === 'pen'`, with the palm rule;
-- the relief computation in §7.4, which is plain arithmetic on the height grid;
-- on/off pulse trains through `navigator.vibrate` on Chrome for Android.
-
-Nothing else in this document applies to it.
-
----
+The HTML working copy's touch layer listens only for `pointerType === 'touch'` (five handlers, `_tchReplay` to `_tchUp`; a sixth line is the asset-library slicer's grid-handle tolerance, 26 px for touch and 11 otherwise), and under the tiled LOD viewer an eraser contact pans instead of sculpting. The working copy is not this port's code and no HTML work is scheduled. Cut 2026-11-29 (Ruling IG); the full text is in `archive/STYLUS_HAPTICS_RESEARCH_2026-11-29.md` under the same heading.
 
 ## 6. How the best apps do it
 
@@ -1519,167 +1479,8 @@ and not stock OxygenOS)
 
 ## Fact-check, 2026-11-01
 
-An adversarial check by a second agent, run in the early hours of 2026-11-02 UTC. It re-opened the sources behind
-every number, specification, API name or level, Godot file, issue and app behaviour: A1–A24 and A27 (each member's
-"Added in" line), AOSP `main` (A25–A27), a fresh sparse clone of Godot at `4.7.2-stable` (`git ls-remote` gives
-`ed1daf0bf001…`), every Godot issue, PR and proposal named, S1–S12, K1–K11, W1, W2 and R1–R5. It re-read the
-repository claims at their symbols, re-derived the dp table, §1.3's thresholds, the §7.5 table and the battery
-arithmetic, and re-ran the call-site count (9, with the same command). The corrections, each now in the text:
-
-1. **A hover cursor is not missing** (Finding 7, SH-6). `tool_overlay.gd::set_brush_cursor` draws a brush ring at the
-   cursor for sculpt, paint, colour paint and territory, on `cursor_sampled`, which `map_overlay.gd::_gui_input`
-   emits for every `InputEventMouseMotion` whatever the buttons. Pen hover arrives as mouse motion (§4.2), so the
-   ring should follow a hovering pen; that is code reading, not a device test. The old line cited "§2.3 symbols",
-   which §2.3 does not hold.
-2. **#124191–#124193 are withdrawn** (Finding 6, §4.3, §8.1). Their author closed each the day it was opened, after
-   *"Used an ai to write this. closing for now and will use my own words later."*; #124192's *"18 of 66 strokes"*
-   comes with *"I have not yet run it as a separate app on the device"*. The `NONE` claim stands on the source alone.
-3. **Tennison et al. analysed 17 participants, not 26** (§7.2): 26 were recruited, 7 pilots excluded, 2 removed (R2,
-   §4.1.1).
-4. **"Above 100 Hz as choppy"** (Finding 9) is not R2's finding: participants felt no feedback or no line (61.75 %,
-   pooled); "sporadic" describes the vibrometer signal.
-5. **1000 ÷ 62 = 16.1 rounds down to 16, not 15** (§7.3). The 15/s cap is kept as a labelled margin.
-6. **The pressure curve was adjusted in Clip Studio Paint only** (§6.2; S5, test #6), not in Infinite Painter; K12 does
-   not mention it.
-7. **HotHardware lists the pen at $100** (§2.1, S8), not $99.
-8. **The OPPO relation is reported** (§2.1): S4, already cited, says the Stylo 2 is *"a rebrand of the Oppo Pencil 2
-   Pro"* and the Pad 3 *"a rebrand of the Oppo Pad 4 Pro"*.
-9. **Search excerpts were tagged secondary** (Finding 1, §1.1, §1.2, §2.2). By this document's own rules S13 and S14 are
-   [unconfirmed]. The OxygenOS 16 rollout and the OPD2415 build now rest on S16 and the Pad 4 on S15, both opened and
-   both secondary. The Pad 4's exact 3392 × 2400, "dual tips", the rollout pause, the listings' model number and the
-   eraser-in-Notes claim stay [unconfirmed].
-10. **Who gets the pen haptics** (Finding 4, §2.3, §2.4): S12 says the unpatched third-party app does, so "OnePlus apps
-    only" is softened. S12's class name is its author's guess, citing XDA, not a quote from it.
-11. **R5 opened** (§7.2): it was tagged secondary "via search"; its PubMed abstract is now quoted. R4 cites Culbertson
-    et al.'s and Romano and Kuchenbecker's models (its references 7, 8, 28) and trains on Penn Haptic Texture Toolkit
-    data (reference 6); "the toolkit's models among them" was a gloss.
-12. **Scopes made explicit** (§7.2, §7.3): R3 proposes the power rule for *"a fine surface (spatial period<200 μm)"*; R1
-    measured feedback to a press on a virtual button; 5 mm/s is a setting of R4's renderer, not a perceptual limit.
-13. **Ruggedness tracks slope** (§7.4, new note; Finding 10 points to it). On a uniform plane `ruggedness` is 0.71–0.79
-    × `slope`, re-derived in `check/tri_vs_slope.py` in the session's scratch folder, outside the repository. So texture
-    would also play on smooth steep ground.
-14. **Android details** (§3, §7.7): `FLAG_CANCELED` is *"only set for events with ACTION_POINTER_UP and ACTION_CANCEL"*;
-    the `HapticFeedbackConstants` list said "every constant" but left out the page's two `FLAG_IGNORE_*` flags; the
-    `createWaveform` sentence is on A17, not A8; rung 1 needs API 31, because `PRIMITIVE_LOW_TICK` is level 31.
-15. **Touch slop** (Finding 6, §4.2): 8 dp is AOSP's default `TOUCH_SLOP`, and `config_viewConfigurationTouchSlop` can
-    change it per device; what is lost is the moves inside it.
-16. **Intensity scaling** (§7.8): the quoted AOSP help line is about `cmd vibrator_manager`'s own vibrations; which
-    setting scales an app's vibration was not established.
-17. **ET-D2 did not warn of a finger misfire** (SH-2). It measured that touch emulation passes the drag's pressure
-    through; the misfire is this document's inference and is unmeasured on the Pad 3.
-18. **Smaller fixes**: "That is not safe" (§4.4) is now tagged [judgement; untested], and Finding 8 names that route
-    and its tag; the `llm_keystore_android.rs`
-    quote is `ANDROID_BUILD_SCOPE.md`'s wording, not the module doc's; W2 verifies the WICG repository (§5.2); the tilt
-    row separates Pad 2 from Pad 3 (§2.2); the S Pen's hover is not in K11 (§2.4); R6 carries its full record.
-
-**Checked and held**: the S1–S3 figures and quotes; the review quotes; every other API level in §3; the A16–A24 quotes
-and primitive targets; the A25 constants; the A26 help text and `VibratorInfo.dump` keys; A27; every Godot source claim
-in §4.2 at the tag, including that VIBRATE reaches the manifest only from the preset (`permissions/vibrate` or
-`custom_permissions`) and that the app template declares no permission; the other issues, PRs and
-proposals; K1–K11; W1; R1–R4's quotes; the dp and §7.5 arithmetic; every repository symbol in §7.4–§7.6.
-
-**Not checked**: anything that needs the device (all of §8.2, and whether the ring follows a hovering pen on the Pad 3);
-the built APK's manifest (none in this checkout); the XDA thread, not attempted; R6–R8 beyond their Crossref records;
-search excerpts other than the two news pieces opened (S15, S16).
-
----
+An adversarial second agent re-opened the sources behind every number, specification, API name, Godot file, issue and app behaviour (S1-S12, K1-K11, W1, W2, R1-R5, A1-A27) and re-read the repository claims at their symbols; its corrections (among them that a hover cursor is not missing: `tool_overlay.gd::set_brush_cursor` draws a brush ring on `cursor_sampled`, which `map_overlay.gd::_gui_input` emits for every mouse motion, and pen hover arrives as mouse motion) are in the text above. Cut 2026-11-29 (Ruling IG); the full text is in `archive/STYLUS_HAPTICS_RESEARCH_2026-11-29.md` under the same heading.
 
 ## Supplement merge, 2026-11-02
 
-A second copy of this research lane ran at the same time and wrote a supplement, `STYLUS_HAPTICS_SUPPLEMENT.md`, which
-stays in the session's scratch folder, outside the repository. A verifier re-opened the source of every factual claim
-in it and gave each a verdict. This merge took only claims the verifier confirmed or downgraded, with the verifier's
-tags, and re-opened the load-bearing ones itself: the forum thread (as JSON); the LineageOS trees and kernel driver at
-the commits in L1–L8; AOSP's `runListVibrators`, `View.onHoverEvent` and stylus blocker; the Godot files of G6; the
-AndroPlus review, The Tech Outlook and the Lederman record (through WebFetch); the verifier's saved copies of the
-pages behind every new quotation; both AI-written repositories' READMEs and commit lines; and the HTML working copy's
-handlers. The fact-check above is unchanged.
-
-**Merged as confirmed:**
-- AndroPlus's touch latency, movement rate and refresh choices, replacing the 290 Hz search excerpt (§1.2, §7.9)
-  [secondary: S17]. The verifier's caveat holds: one reviewer's figures, method unstated, cited, not measured.
-- Notebookcheck's brightness and touch-scan figures (§1.2) [secondary: S18].
-- The forum report of `KEYCODE_F21`, and Drawpile's and Krita's F21 workarounds (§2.2, §6) [secondary: S20;
-  verified: K14, K15]. The supplement said Krita !2726's merge was not shown; it merged on 2026-03-27.
-- Godot 4.7.2's key table and its `KEY_UNKNOWN` path, the tilt copied from pointer 0, and the emulated mouse following
-  the first touch (§4.2) [verified: G6]; Android's `KEYCODE_F13`–`F24`, level 36 (§3.1) [verified: A5].
-- The LineageOS facts: no vibrator in the Pad 3's or the Pad 2's tree, the OnePlus 13's per-device vibrator, the older
-  common tree's tablet guard (§1.4), the touch controller, the pen charger, the panel mounting and the keyboard
-  touchpad (§1.2, §2.1, SH-2) [verified: L1–L5].
-- The AOSP primitive frequency targets (§3.3) [verified: A23], and the UX guide's texture constants, which correct this
-  document's old line *"No texture constant exists"* (§3.2) [verified: A29].
-- The NASA review, Villalonga and Sekuler, RealPen, Lederman et al., Sadia et al. and the C10-100 datasheet (§7.2,
-  §7.3, §7.8) [verified: R9–R13, H1].
-- From §6's apps: Krita's *Auto* touch painting from its own manual (upgrading the secondary K12), *Tilt Outline* and
-  effective outline size; Procreate's curve axes; Infinite Painter's low-latency settings [verified: K13, K7, K6].
-- The HTML facts (§5.3), with the verifier's two corrections: the sixth `pointerType` line is the asset-library
-  slicer's, not the touch layer's; and under the Tiled LOD viewer an eraser contact pans instead of sculpting. Chrome's
-  eraser mapping and browser support [verified: W4, W5].
-- The `getevent -lp` row, the double-tap `getevent -lt` row with the pen's presentation mode off and on, and the palm
-  probe with pan and magnify gestures logged (§8.2); the last two carry the verifier's additions.
-- The stale pen prose in `TABLET_UI_SPEC.md` §4.2 and `EDITING_TOOLS_SCOPE.md` §3.2, reported in §9.
-
-**Merged with the verifier's downgraded tag:**
-- *"The Stylo 2's double tap reaches third-party apps as a function key"* became an open question (§2.2). The report's
-  pen is named only "OnePlus Stylo", has a side button that holds, and ran on a Chinese Pad 2 Pro under ColorOS 16;
-  the Pad 2 Pro launched with a different pen [secondary: S19].
-- *"Strong evidence, not proof, that the Pad 3 has no motor"* became *unresolved; it may have none* (§1.4), with what a
-  device tree cannot show and the signs pointing the other way.
-- *"The pen can only give a constant texture and one-shot pulses"* stays a judgement on an unconfirmed premise, and the
-  touch driver's tablet-side on/off command is added (§2.3) [verified: L6].
-- *"Pressure, tilt and hover come from the touch screen"* holds for the touch driver; a LineageOS commit says newer
-  pens also relay data over Bluetooth [unconfirmed] (§2.2).
-- The palm-first case now includes pan and zoom gestures and AOSP's default of rejecting a palm (§4.2, SH-3).
-- Walker and Salisbury 2003 to [unconfirmed: record only]; Giudice et al. 2012 stays [unconfirmed], its doubtful
-  attribution stated (§7.2).
-
-**Upgraded by the verifier:** hover in or out of range only, from a judgement to [verified: L6];
-`BLUETOOTH_CONNECT` as a dangerous permission from API 31, from [unconfirmed] to [verified: A28]; `erhai` as the
-Pad 3 [verified: L1].
-
-**Found by the verifier, re-checked here, merged:** LineageOS's own pen service and its 120 Hz cap while a pen is
-connected (§1.2, §2.1) [verified: L2, L7]; the pen as its own input device in the touch driver (§4.2) [verified: L6];
-AOSP's stylus-over-touch blocker [verified: A30]; *"No vibrator found"* (§1.4) [verified: A26]; `STATUS.md`'s
-self-contradicting CM-4 row (§9).
-
-**Refused, and why:**
-- **Claims resting only on two AI-written sources.** The pen-protocol repository (S21) says in its README that most of
-  its code and docs were written with an AI, and all 60 of its commits carry a Claude co-author line. The Chrome hover
-  repro, https://github.com/SonyStone/stylus-hover-repro, has one commit, with the same line. The supplement had tagged
-  both [secondary]. S21 appears only as [unconfirmed: AI-written]; the repro is not used.
-- **"Empty output means no vibrator."** Refuted: the command prints *"No vibrator found"* [verified: A26].
-- **"The Pad 2 logs double taps as `KEY_F20`; single taps, holds and slides send nothing."** Refuted as written. The
-  source records `KEY_F20` only in its presentation mode, and "send nothing" describes the Bluetooth notification in
-  normal mode; the supplement fused the two modes. §2.2 reports what the source says, tagged AI-written.
-- **"Android's own guidance agrees" with the 5 ms gap threshold.** Refuted: a 5 ms threshold on a lab tactor and
-  Android's *"a 5 to 10 ms gap … is too short to be detectable"* disagree (§7.3).
-- **Sadia et al.'s "10 mm, chosen from vibrotactile guidelines".** A misquote; §7.2 uses the paper's own words.
-- **"The GL view never calls `setClickable`, so hover reaches Godot."** The mechanism is refuted: AOSP's
-  `View.onHoverEvent` passes hover to `onGenericMotionEvent` for clickable views too. The conclusion was already in
-  §3.1, so nothing was added.
-- **Duplicates**, not added again: Infinite Painter's non-standard-codes warning and the Windows Ink row (§6.2), the
-  50 ms gap and three-levels rules (§3.3, §7.3), the Xiaomi workarounds (§6.1), the "no barrel button" premise for
-  CM-4 (§8.1), and the supplement's Q15, which is Q11. Its vibrator-list row duplicated §8.2's, with the wrong
-  expected output; §8.2's row now comes first and gives the real one.
-- **The supplement's Q13, "map the pen's double tap to an action"**: not added. Its premise, that the Stylo 2 sends a
-  key, is unverified; it waits until SH-0 records one. The supplement's Q14, an unofficial Bluetooth route to the pen,
-  is this document's Q13, with its premise marked unconfirmed and the default "No".
-- **The supplement's battery arithmetic for the 6T** (20 ticks/s, a 3 700 mAh battery): not used. 20/s exceeds this
-  document's 15/s cap, and the capacity was not verified. §7.8 applies the datasheet current to this document's own
-  duty cycle instead.
-- **The browser test page** (`pen_haptics_test.html`): not copied into the repository. The verifier found it safe (no
-  network calls besides the page, no storage, no `eval`) and loading without errors in headless Chromium, but not
-  sound as it stands. Move lines are logged only when the log's length is a multiple of 8: 0 of 40 moves were logged,
-  then all 40 once the 400-line buffer was full, so the coalesced and predicted counts almost never show, and a full
-  buffer rewrites 400 lines per event, which can lower the rate it measures. A throwing `setPointerCapture` skips the
-  down line and the rate reset. One rate counter is reset by any `pointerdown`, a palm's included. A `true` from
-  `navigator.vibrate` does not show a motor. And it shows Chrome's view, not Godot's, so it could not replace SH-0's
-  `adb` rows or SH-9's tester.
-
-**Process notes** (no action taken): the two lanes shared one scratch folder, and the supplement's lane overwrote two
-of the other lane's scratch files (`scripts/apilevels.py` and `dl/aosp/haptics-ux-design.html`), which the file times
-bear out. The supplement reports that the permission system denied its lane a `curl` of OnePlus's specification pages
-under a browser user agent, and that it was not retried; that cannot be checked from here. AndroPlus refused `curl`
-(HTTP 403) and was read through WebFetch; PhoneArena (HTTP 403) and spatial.umaine.edu (a TLS failure, then HTTP 503)
-were not read. Files in the scratch folder from an earlier, unknown
-merge run (`merge/dl/`, `merge/testpage/`) were not used by the verifier or by this merge.
+A second research copy's supplement was verified claim by claim; only confirmed or downgraded claims were merged, with the verifier's tags. Outcomes now in the text: the Stylo 2 double tap reaching apps as a function key is an **open question**; "the Pad 3 has no motor" is **unresolved, it may have none** (section 1.4); AI-written sources are named and not used as evidence. Cut 2026-11-29 (Ruling IG); the full text is in `archive/STYLUS_HAPTICS_RESEARCH_2026-11-29.md` under the same heading.

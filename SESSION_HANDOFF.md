@@ -4,9 +4,8 @@ Paste everything below the line into a new session working in
 `C:\Users\Vincent\Cartalith_GDT`.
 
 Written to stay true: it contains **no counts, no commit hash, no test total**.
-Anything that moves is derived by a command in step 1. *(Refreshed 2026-10-19.
-The previous version carried hashes, batch tallies and a 2026-09-13 resume note
-that had been acted on; all were removed rather than updated.)*
+Anything that moves is derived by a command in step 1. *(Trimmed 2026-11-29, Ruling IG: the 2026-10-19 in-flight
+block, the backlog-count script for the retired OUTSTANDING layout and the 2026-10-26 resume pointers were removed.)*
 
 ---
 
@@ -129,39 +128,9 @@ cd cartalith-native && CARGO_TARGET_DIR=<your target dir> \
   | awk -F'[ ;]' '{p+=$4; f+=$6; i+=$8} END{print p" passed; "f" failed; "i" ignored"}'
 ```
 
-Then the backlog count. **The arithmetic here is not delegated and not done by
-hand** — totals in the record have disagreed with themselves repeatedly. Write
-this script and run it; every figure you publish comes from one run of it:
-
-```python
-# count_outstanding.py — run from the repo root
-# Open = a table row in §1–§4 whose first cell is NOT struck through.
-# Closed rows stay in the file as evidence (`~~row~~ — **CLOSED …**`), so a
-# count of every row is not the backlog.
-import collections, io, re
-HEADERS = {"Item","Question","#","Milestone","Claim",""}
-STRUCK = re.compile(r"^(\*\*)?~~")
-openr, closed, sizes, sec = collections.Counter(), collections.Counter(), collections.Counter(), None
-for line in io.open("OUTSTANDING_WORK.md", encoding="utf-8"):
-    h = re.match(r"^(#{2,4})\s+(.*)", line)
-    if h:
-        t = h.group(2).strip()
-        sec = t.split(" ")[0] if re.match(r"^\d", t) else None
-        continue
-    if not (sec and line.startswith("|")): continue
-    cells = [c.strip() for c in line.split("|")[1:-1]]
-    if not cells or all(re.fullmatch(r"[:\-]{2,}", c) for c in cells) or cells[0] in HEADERS: continue
-    top = sec.split(".")[0]
-    if STRUCK.match(cells[0]):
-        closed[top] += 1
-        continue
-    openr[top] += 1
-    for c in cells:
-        if c in ("large","medium","small"): sizes[c] += 1; break
-print(f"OPEN   S1={openr['1']} S2={openr['2']} S3={openr['3']} S4={openr['4']}  HEADLINE={sum(openr[k] for k in '1234')}")
-print(f"CLOSED S1={closed['1']} S2={closed['2']} S3={closed['3']} S4={closed['4']}  (kept as evidence)")
-print(f"open rows by size (rows with a size cell only): {dict(sizes)}")
-```
+Then the backlog. `OUTSTANDING_WORK.md` was rebuilt lean on 2026-11-22: it holds only what is left, by area, one line
+each, and never a "done" column, so there is no closed-row arithmetic to run. Read it for the list; count rows with
+`grep -c '^- '` per section if a figure is needed, from one run, never from memory.
 
 Finally, check for work still running (`/workflows`, or the task list). A verifier
 may be mid-flight; **its refutations are work, not noise.**
@@ -287,42 +256,27 @@ APK on the emulator — rebuild first.
 
 ---
 
-## What was in flight, and what the owner still owes (2026-10-19)
+## What is in flight, and what the owner still owes
 
-Pointers only; the rows carry the detail and the current state.
+Nothing here is state; derive it.
 
-- **In flight:** this file was refreshed while sibling documentation lanes
-  were finishing before the owner switched the computer off; no build lane was
-  known to be running. Check `git worktree list` and `git status` first — a
-  killed session leaves worktrees under `C:/cw/` and partial writes. `OUTSTANDING_WORK.md` §1 is the
-  in-flight list.
-- **Owner questions open:** `OUTSTANDING_WORK.md` §3.1 (blocked on an owner
-  decision) and §4, plus each scope document's owner-question section. Recent
-  ones worth knowing are recorded in `STATUS.md`'s dated entries: confirming the
-  colour-paint *layers* interpretation (Ruling CS asked for it against the
-  build); the mountain-relief channel-fraction bar, whose proxy itself is in
-  question (`archive/MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md`); and the volcano
-  colour-and-form research request (`archive/VOLCANO_APPEARANCE_NOTE_2026-10-19.md`).
-- **Waiting on hardware:** 3D-0(c) and the CP-4 / Android folder-import checks
-  need the OnePlus 6T on glass (`OUTSTANDING_WORK.md` §2.7 and §3.3).
-- **Next candidates** are in `OUTSTANDING_WORK.md` §2; `STATUS.md`'s *Where to
-  find things* table names the scope document for each recent subsystem (3D-2
-  is next for the 3D viewport; CP-4…CP-7 for colour paint; the multi-sheet
-  orogen belt for mountain ranges).
+- **In flight:** `git worktree list` and `git status` first; a killed session leaves worktrees under `C:/cw/` and partial
+  writes. Check `/workflows` or the task list for a running verifier: its refutations are work, not noise.
+- **Open owner questions, held rows and blocked rows:** `OUTSTANDING_WORK.md` (Blocked, Held by the owner, and Owner
+  questions still owed), plus each scope document's owner-question section.
+- **Waiting on hardware:** the device passes are listed under "Device passes" in `OUTSTANDING_WORK.md`.
+- **Next candidates:** the owner's next-in-order list at the top of `OUTSTANDING_WORK.md`; `STATUS.md` names the scope
+  document for each subsystem.
 
-Two live sources of real defects, productive every time they are opened:
-`archive/UNWIRED_FUNCTIONS.md` (a backlog with a `file:line` per row, plus a
-dangerous-class section) and §6 of `OUTSTANDING_WORK.md` (contradictions in the
-project record).
+A live source of real defects, productive every time it is opened: the contradictions in the project record
+(`OUTSTANDING_WORK.md`).
 
+## Environment recipes (last verified 2026-10-26; re-check before relying on one)
 
-## Refresh, 2026-10-26: environment recipes and where we left off
+No hash or count here; derive them.
 
-Supersedes the 2026-10-19 "in flight" section above where they differ. No hash or count here; derive them.
-
-**Derive the state:** `git fetch; git log --oneline -30 origin/main`; `git worktree list`; `git status`; read the
-Orientation and "Landings cited by title" sections of `cartalith-native/docs/STATUS.md`, then
-`OUTSTANDING_WORK.md` "Open after 2026-10-26". The top priority there is the Assistant consent UX.
+**Derive the state:** `git fetch; git log --oneline -30 origin/main`; `git worktree list`; `git status`; read
+`cartalith-native/docs/STATUS.md` (Orientation) and `OUTSTANDING_WORK.md` (the owner's next-in-order list).
 
 **Godot:** the editor is 4.7.2 with 4.7.2 export templates. The WinGet `godot4.cmd` shim still points to 4.7.1, so call
 `C:\Users\Vincent\AppData\Local\Microsoft\WinGet\Packages\GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe\Godot_v4.7.2-stable_win64_console.exe`.
@@ -349,5 +303,3 @@ previous one kept as `Cartalith.previous.apk`. On the LineageOS phone check "All
 **Rules to put in every brief (see `MISTAKES.md`, "Merged candidates"):** never `git checkout` a file with
 uncommitted work; a mocked network test must use the product's real default URL; a fixture must be able to fail;
 "new" actions reset every identity field including the project path.
-
-**Housekeeping the owner owes:** see the end of the "Where we left off" block in `STATUS.md`.
