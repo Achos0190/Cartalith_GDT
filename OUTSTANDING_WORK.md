@@ -51,7 +51,6 @@ GUI, then engine, then the LLM interface).
 ### Rivers, water and terrain generation
 - **Ruling IJ** (owner, 2026-11-29): lowlands keep their pre-remap warmth under `hypsometry_earth` (now +10-12 °C, boreal/shrub -> savanna strips with straight edges); re-balance the climate base, keep the lapse, smooth the biome edges. In flight. `cartalith_climate::compute_temperature`, `cartalith_civ::classify_biome`.
 - Ruling II remainder (STATUS "Ruling II"; `hypsometry_ii`): lake area is 0.76-0.82 of the switch-off world's at 800-2 400 km (Ruling IH alone: 0.58-0.64); seed 83744 keeps its 20 % loss (its pooled basins are few in every arm, cause not measured), and the belt skirt's 95th-percentile slope did not fall (median did). At 2048 x 1311 (912345, 800 km) Lake Impvalcastra comes back and its dried bed's hard-edged rings are gone; small orange patches stay on its north shore. Whether more is wanted is the owner's call. `docs/evidence/lowland-lakes-ii-2026-11-29/`.
-- River combs after Ruling EV: "the comb follow-ups" name no item. `DELTA_GEOMETRY_RESEARCH.md` §14.6 lists what moved, not work left; the real open lines are in the next row (basin capture, confluence knots). Delete this row unless the owner names a follow-up. `comb_host`.
 - Ruling EV: basin capture affects 0.05-0.09 % of land (two candidate designs, `DELTA_GEOMETRY_RESEARCH.md` §14.8); small knots where rivers meet.
 - `tile::tile_rivers` still uses the reference ease. `cartalith-hydrology`.
 - River realism RR milestones not yet built (verify against `STATUS.md`). `RIVER_REALISM_SCOPE.md`.
@@ -93,7 +92,6 @@ GUI, then engine, then the LLM interface).
 - Touch scroll census coverage (`tools/shell_batch_b_census_drive.gd`; the measured fixes are in `STATUS.md`, "Touch scroll in windows"): the census does not drive the Journey planner (the tablet and phone view swap, the desktop window), the native file pickers, the Context tab windows, the City Viewer tabs past the first, or any window that only opens in a world state it never builds. `ramp_bar.gd` owns its drag on purpose and stays out.
 - Phone: the Splat/Biomes probes (Ruling EH item 1 follow-up; owner decision pending).
 - Phone 2026-10-26 finding, device only: SwiftKey IME duplication when editing the Save-as name with `adb` key events (unverified with a human typist). `dcc_shell.gd`.
-- GUI replacement stage 5 remainder (verified 2026-11-29; stages 3, 6, 7 closed, `STATUS.md` "GUI replacement stages 3, 5, 6, 7"): the desktop has no toast stack (`spec/05-right-dock-and-bars.md` section 5.8: pills over the viewport, 2 600 ms, at most 3); only the phone has one (`DccShell._show_phone_toast`, `phone_toast`), and the desktop says a refusal on the status line or in a dialog's count line. The owner's call whether the desktop wants it.
 - BUILD_ANSWERS §3: Data manager screenshots for the owner's approval. `data_manager_window.gd`.
 - BUILD_ANSWERS §4: content descriptions, dynamic type, the 48 dp sweep, screenshots.
 - `DCC_SHELL_SPEC.md` §11: the 51 stale citations (as parity rows).
