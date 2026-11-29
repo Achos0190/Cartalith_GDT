@@ -1837,7 +1837,16 @@ static func _quick_bar_readable() -> bool:
 ## after it; `tools/x18_pin_drive.gd`'s KEY lines, 2026-11-29), and no row uses the `menu:<group>/<id>` form
 ## (`CommandIndex._disambiguate_pin_keys` renamed 0). A key with no row is not an entry here: it stays and renders
 ## greyed with its stored title (rule (iv)). Must never map a key to one that names a different command.
-const PIN_KEY_MOVES := {}
+## **IA-3's three entries**, each a door removed while its command lives on under another key: `menu:17` (File ▸
+## Change locations…) opens the dialog `menu:56` (Preferences ▸ Storage locations…) opens; `menu:727` (Story ▸ Draw a
+## conflict) armed the tool `tool:conflict` arms; `dock:civilization.generation_rules` (IA-2's declared row) runs the
+## window Records ▸ RULES ▸ Generation rules… (`menu:740`) opens. Moved rows keep their ids, so no other key moved;
+## the dropped unbuilt rows (Print sheet, the GPU radios, the Sources & validation gaps) map nowhere: rule (iv).
+const PIN_KEY_MOVES := {
+	"menu:17": "menu:56",
+	"menu:727": "tool:conflict",
+	"dock:civilization.generation_rules": "menu:740",
+}
 
 ## `key` after `PIN_KEY_MOVES` (or `moves`, the seam `_pinmoves_probe.gd` tests the rule through); unchanged when no
 ## entry names it.

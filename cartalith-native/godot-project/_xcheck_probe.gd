@@ -130,16 +130,17 @@ func _ready() -> void:
 		if t.begins_with("projects") or t.begins_with("tile atlas") or t.begins_with("asset packs") or t.begins_with("exports"):
 			if filep.get_item_metadata(i) != null: store_meta += 1
 			print("  STORAGE ROW '%s' meta=%s disabled=%s" % [t, str(filep.get_item_metadata(i)), str(filep.is_item_disabled(i))])
-	_ck("storage rows carrying META_READOUT", store_meta, 4)
+	_ck("storage rows carrying META_READOUT (File's storage band is gone since IA-3)", store_meta, 0)
 	print("  FILE DUPLICATE IDS (%d): %s" % [iddupes.size(), str(iddupes)])
 
 	# --- Close project position ---
 	var close_i := -1; var storage_i := -1
 	for i in filep.item_count:
 		if filep.get_item_text(i) == "Close project": close_i = i
-		if filep.is_item_separator(i) and filep.get_item_text(i) == "STORAGE LOCATIONS": storage_i = i
-	print("  Close project index=%d ; STORAGE LOCATIONS separator index=%d" % [close_i, storage_i])
-	_ck("Close project before STORAGE band (newest canvas)", close_i < storage_i, true)
+		if filep.is_item_separator(i) and filep.get_item_text(i) == "FILES IN AND OUT": storage_i = i
+	print("  Close project index=%d ; FILES IN AND OUT separator index=%d" % [close_i, storage_i])
+	## IA-3 (Q3): no storage band; Close still precedes the band after it.
+	_ck("Close project before the FILES IN AND OUT band (IA-3)", close_i >= 0 and close_i < storage_i, true)
 
 	# --- Recent worlds leaves ---
 	var rec := filep.get_node_or_null(NodePath("RecentWorlds"))

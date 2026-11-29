@@ -1,0 +1,71 @@
+X19|FORM|is_phone=false is_tablet=true is_touch=true canvas=(1684.0, 1000.0)
+X19|FAIL|a touch tablet under 1 000 tall
+X19|mouse0|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse0: File popup open after the release
+X19|PASS|mouse0: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse0: popup top 31 below the press point 26
+X19|PASS|mouse0: popup bottom 980 inside the window
+X19|mouse0|HEIGHT|natural=954 shown=949 rows=20
+X19|PASS|mouse0: Down and Enter reached Export (row 19, the last) and opened it
+X19|mouse1|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse1: File popup open after the release
+X19|PASS|mouse1: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse1: popup top 31 below the press point 26
+X19|PASS|mouse1: popup bottom 980 inside the window
+X19|mouse1|HEIGHT|natural=954 shown=949 rows=20
+X19|mouse2|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse2: File popup open after the release
+X19|PASS|mouse2: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse2: popup top 31 below the press point 26
+X19|PASS|mouse2: popup bottom 980 inside the window
+X19|mouse2|HEIGHT|natural=954 shown=949 rows=20
+X19|mouse3|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse3: File popup open after the release
+X19|PASS|mouse3: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse3: popup top 31 below the press point 26
+X19|PASS|mouse3: popup bottom 980 inside the window
+X19|mouse3|HEIGHT|natural=954 shown=949 rows=20
+X19|mouse4|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse4: File popup open after the release
+X19|PASS|mouse4: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse4: popup top 31 below the press point 26
+X19|PASS|mouse4: popup bottom 980 inside the window
+X19|mouse4|HEIGHT|natural=954 shown=949 rows=20
+X19|mouse5|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse5: File popup open after the release
+X19|PASS|mouse5: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse5: popup top 31 below the press point 26
+X19|PASS|mouse5: popup bottom 980 inside the window
+X19|mouse5|HEIGHT|natural=954 shown=949 rows=20
+X19|mouse6|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse6: File popup open after the release
+X19|PASS|mouse6: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse6: popup top 31 below the press point 26
+X19|PASS|mouse6: popup bottom 980 inside the window
+X19|mouse6|HEIGHT|natural=954 shown=949 rows=20
+X19|mouse7|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse7: File popup open after the release
+X19|PASS|mouse7: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse7: popup top 31 below the press point 26
+X19|PASS|mouse7: popup bottom 980 inside the window
+X19|mouse7|HEIGHT|natural=954 shown=949 rows=20
+X19|mouse8|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse8: File popup open after the release
+X19|PASS|mouse8: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse8: popup top 31 below the press point 26
+X19|PASS|mouse8: popup bottom 980 inside the window
+X19|mouse8|HEIGHT|natural=954 shown=949 rows=20
+X19|mouse9|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|mouse9: File popup open after the release
+X19|PASS|mouse9: the release ran no row (ids=[], New world open=false)
+X19|PASS|mouse9: popup top 31 below the press point 26
+X19|PASS|mouse9: popup bottom 980 inside the window
+X19|mouse9|HEIGHT|natural=954 shown=949 rows=20
+X19|finger|btn=[P: (107.0, 0.0), S: (53.0, 51.0)] popup=[P: (73.0, 31.0), S: (414.0, 949.0)] visible=true ids=[] nwd=false
+X19|PASS|finger: File popup open after the release
+X19|PASS|finger: the release ran no row (ids=[], New world open=false)
+X19|PASS|finger: popup top 31 below the press point 26
+X19|PASS|finger: popup bottom 980 inside the window
+X19|finger|HEIGHT|natural=954 shown=949 rows=20
+X19|PASS|finger: Down and Enter reached Export (row 19, the last) and opened it
+X19|DONE fails=1

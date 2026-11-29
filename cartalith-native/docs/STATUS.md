@@ -560,6 +560,81 @@ back in a sheet), no resume after a rebuild, Save left enabled with the Ctrl+B g
 `ConfigFile` write. The phone's disabled Save keeps the accent fill of `DccWidgets.action`'s primary style (dim text):
 disabled, but louder than the desktop's grey. `cargo test --workspace --no-fail-fast`: 292 suites, 9 346 passed, 0 failed.
 
+### Menu reorganisation IA-3 and IA-4 (2026-11-29)
+
+Ruling IK's fourth and fifth milestones (`MENU_REORGANISATION_PROPOSAL.md` section 2, section 8 rows IA-3 and IA-4; owner
+answers Q2 to Q6 at their defaults). Grouping and placement only; no graphics from the mockup. Every moved row keeps its
+id. Read at `menus.gd`:
+- **File** has three bands. WORLD: New world…, Generate world, Reset generation parameters and Reset one stage ▸ (from
+  Edit, Q4; ids 600 and 610-619; the short tablet bar keeps them in its World menu, as it keeps Generate world), New world
+  from selection…. PROJECT: Open project… to Share project…. FILES IN AND OUT: Import ▸ (from Records, Q2; route ids
+  400-404, node `WorldImport`) and Export ▸. The STORAGE LOCATIONS band (Change locations…, the four readouts) and both
+  signposts are gone (Q3): `Preferences ▸ Storage locations…` is the dialog's one menu door. Export lost Print sheet and
+  VTT battle map (Q5).
+- **Edit**: Find on map… is **Search…** (id 23, Ctrl+F; the dialog is titled Search too). No reset rows.
+- **Assets**: the Marker style submenu is gone (D-20); CARTO ▸ Style holds the choice and the index lists it as a dock row.
+- **Records**: no signposts; World data tables… and Name styles… close RECORDS; a **RULES** band with Settlement types…
+  (739, `app.open_settlement_types()`) and Generation rules… (740, the window's `open()`; IA-2's declared CIVIL row for it
+  went); TECHNICAL is **TOWN LAYOUTS**; SOURCES & VALIDATION is Definitions alone (the five gap routes left the menu, Q5).
+- **Story**: Draw a conflict is gone (Q6); the CIVIL palette's Conflict tool is its home.
+- **Preferences**: Lighting rig defaults **for new worlds**, Relief exaggeration **for new worlds**, Clear caches **(all
+  worlds)…**; Anti-aliasing · anisotropy, 3D viewport defaults and the three disabled GPU radios are gone (Q5).
+- **Window** has three bands. MAP VIEW (IA-4): **Fit world** Ctrl+0 (`reset_view`), **Zoom in** Ctrl+= and **Zoom out**
+  Ctrl+- (`zoom_step` by `ZOOM_BUTTON_STEP`), **Layers…** (the map button's own signal), 3D view, 3D capability ▸,
+  Diagnostics overlay. REGIONS: Left dock, **Show Context panel**, the Context panel ▸ submenu, **Timeline strip**,
+  Status bar, Domain rail. WORKSPACE: Workspace ▸, Session mode, Open windows ▸, Layouts ▸, Reset layout. The MAP VIEW
+  rows ignore their key when a text field has focus (`_typed_into_field`).
+- **Search keeps the old names** (`command_index.gd::EXTRAS`): "Zoom to fit" (X-11's pointer) now runs Fit world, "Find on
+  map" runs Search…, "Change locations" runs Storage locations…, "Draw a conflict" selects CIVIL and arms the Conflict
+  tool; "Records ▸ Import" points at File ▸ Import. An alias row runs the row it names and is never pinnable.
+- **Pins** (`DccSettings.PIN_KEY_MOVES`): `menu:17` reads as `menu:56`, `menu:727` as `tool:conflict`,
+  `dock:civilization.generation_rules` as `menu:740`. Rebinds and the assistant's catalogue key by id or constant name,
+  which did not change; `actions.rs` is unchanged (the retired constants `ID_STORAGE`, `ID_STORY_DRAW_CONFLICT` stay
+  defined so their ids are never reissued).
+- **Bars.** The IA-0 dump re-run on all four forms and diffed by `tools/ia3_dump_diff.py` against IA-2's, which
+  classifies every command id as unchanged, moved, renamed, dropped or added against literal tables written from
+  section 2: RESULT PASS on desktop, wide tablet, short tablet and phone. Menu rows 363 -> 341, 405 -> 383, 414 -> 392,
+  385 -> 363; 0 id changes among command rows; accelerators 35 -> 38 on the desktop (Ctrl+0, Ctrl+=, Ctrl+- added, none
+  used twice; 33 -> 36 on the tablets, 31 -> 34 on the phone). IA-0's own bars hold on every form (0 shared `menu:`
+  keys, every pinnable key resolves to itself). File's popup on a touch tablet at density 1.0: **954 px** tall uncapped (1 700 x 1 000; the
+  audit measured 951), so not shorter: the four rows that left (net) are paid back by three band labels. X-19's
+  misfire is held by the placement cap (`dcc_shell.gd::_fit_popup_below`, `14ad8908`): on its repro (1 600 x 900
+  `--density=1.0`) 10 mouse clicks on File ran **0** rows (popup window at y 31 under the press at y 26, capped at 849
+  and scrolling), a finger likewise, and Down and Enter reach the last row, Export (`tools/x19_file_drive.gd`).
+- **Real input** (`tools/ia3_menu_drive.gd`; a bar entry opened by a mouse click, the row taken with Down and Enter,
+  since a hover walk never focused a bar-menu row in this shell): desktop 1 600 x 900, 36 checks, 0 failed. File ▸
+  Reset generation parameters and Reset one stage ▸ 01 Planet put a moved parameter back; File ▸ Import ▸ Heightmaps
+  and Records ▸ Definitions open the Data manager; Edit ▸ Search… opens the dialog titled Search; Records ▸ Settlement
+  types… and Generation rules… open their windows; Preferences ▸ Storage locations… opens its dialog; Window ▸ Zoom in
+  and Zoom out step the zoom by 1.35000 and Fit world returns it to `reset_view`'s (1.20442 vs 1.20442); Ctrl+= and
+  Ctrl+- through `Input.parse_input_event` step by 1.35000, Ctrl+0 returns to the fit within 1e-3, and Ctrl+- in the
+  focused search field leaves the zoom alone; Layers… opens the popover; Show Context panel and Timeline strip toggle
+  their regions; ". zoom to fit" typed into the real field draws the row, which runs Fit world; the five old titles
+  are found once each. Wide tablet 1 700 x 1 000 (density 1.0) and phone 450 x 975 (density 1.171875, fingers): File ▸
+  Reset generation parameters runs and Window ▸ Fit world frames the world, 0 failed each. Frames opened: the File,
+  Records and Window menus open, the search row, Ctrl+0, Layers, and the tablet and phone after their rows.
+- **Mutants** (`tools/ia3_mut.py`, exact literal, restored in a `finally`), each KILLED: Reset generation parameters
+  built on id 607 (the dump diff: "id 600 is gone but is not in the drop table"); the "Find on map" alias line deleted
+  (the drive: found 0 times by title); Fit world built with no accelerator (the drive: Ctrl+0 left the zoom at 1.62596
+  against the fit's 1.20442).
+- **Probes updated** for the moves (risk 2): `_pc9menus`, `_storymenus`, `_fileedit`, `_sessionmode`, `_xcheck`,
+  `_pinmoves`, `_cl11` (G9), `_ms1swap` (the dialog title), `tools/x18_pin_drive.gd` (an old `menu:17` pin opens the
+  storage dialog through the move), `tools/x19_file_drive.gd` (ten mouse legs; the last row is Export now),
+  `tools/ia2_dock_drive.gd` (Generation rules is a menu row). Re-run on this tree: `_pc9menus` desktop 105/0, tablet
+  (1 024 x 768, the short bar) 93/0, phone 9/0; `_storymenus` desktop 97/0; `_cl11` desktop 116/0; `_pinmoves` 19/0;
+  `_fileedit` 40 checks, 0 failed (headless; it exits 0xC0000005 at teardown after its PASS line); `x18_pin_drive` 0
+  failed (an old `menu:17` pin draws "Storage locatio…" and opens the storage dialog); the IA-0 dump's own bars on all
+  four forms. Stale checks found and fixed on the way, each failing on `origin/main` too: `_pc9menus`' phone row count
+  (five; three since IA-1), `_storymenus`' export presets (no `coast`, since `1d00869f`), `_fileedit`'s loop over a
+  MenuButton freed by a generation. Still failing on `origin/main` and here alike, not this change's: `_sessionmode`'s
+  "kept: the Journey planner opens" (armed tool stays inspect; 53 checks, 1 failed on both trees) and `_xcheck`'s three
+  old literals (7 MenuButtons, 18 accelerators, Delete disabled with nothing selected).
+- `cargo test --workspace --no-fail-fast` on the rebased tree (`d1b23630` + this): 293 result lines, 9 348 passed, 0
+  failed, 208 ignored. No `.rs` changed here.
+- Left for IA-5: Edit ▸ Bookmark the selection (Ctrl+B) and Bookmarks ▸, and the Journey planner's Shift+J as a row
+  accelerator. Left by Q5's list: the Data manager's Locate button (a window internal). Evidence:
+  `cartalith-native/docs/evidence/menu-reorg-ia3/`.
+
 ### Menu reorganisation IA-2 (2026-11-29)
 
 Ruling IK's third milestone (`MENU_REORGANISATION_PROPOSAL.md` section 8 row IA-2, 6.4; audit G-7): every dock action

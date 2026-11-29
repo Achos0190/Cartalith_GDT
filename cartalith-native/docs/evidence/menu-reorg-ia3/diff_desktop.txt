@@ -1,0 +1,88 @@
+DIFF|DROPPED|17|File|Change locations…
+DIFF|RENAMED|23|Find on map… -> Search…
+DIFF|RENAMED|59|Clear caches… -> Clear caches (all worlds)…
+DIFF|RENAMED|61|Context panel -> Show Context panel
+DIFF|RENAMED|62|Timeline -> Timeline strip
+DIFF|MOVED|170|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|0 deg
+DIFF|MOVED|171|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|45 deg
+DIFF|MOVED|172|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|90 deg
+DIFF|MOVED|173|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|135 deg
+DIFF|MOVED|174|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|180 deg
+DIFF|MOVED|175|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|225 deg
+DIFF|MOVED|176|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|270 deg
+DIFF|MOVED|177|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|315 deg
+DIFF|MOVED|190|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|15 deg
+DIFF|MOVED|191|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|25 deg
+DIFF|MOVED|192|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|35 deg
+DIFF|MOVED|193|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|45 deg
+DIFF|MOVED|194|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|55 deg
+DIFF|MOVED|195|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|65 deg
+DIFF|MOVED|196|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|75 deg
+DIFF|MOVED|210|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|0.00
+DIFF|MOVED|211|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|0.15
+DIFF|MOVED|212|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|0.25
+DIFF|MOVED|213|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|0.35
+DIFF|MOVED|214|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|0.50
+DIFF|MOVED|215|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|0.70
+DIFF|MOVED|230|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|1 light (single sun)
+DIFF|MOVED|231|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|2 lights
+DIFF|MOVED|232|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|4 lights
+DIFF|MOVED|233|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|6 lights
+DIFF|MOVED|234|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|8 lights
+DIFF|MOVED|235|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|12 lights
+DIFF|MOVED|250|Preferences ▸ Lighting rig defaults -> Preferences ▸ Lighting rig defaults for new worlds|Use the engine's own rig
+DIFF|MOVED|400|Records ▸ Import -> File ▸ Import|Maps   tiles
+DIFF|MOVED|401|Records ▸ Import -> File ▸ Import|Heightmaps   PNG
+DIFF|MOVED|402|Records ▸ Import -> File ▸ Import|GIS / GeoJSON
+DIFF|MOVED|403|Records ▸ Import -> File ▸ Import|World Data   .ctl
+DIFF|MOVED|404|Records ▸ Import -> File ▸ Import|Assets   → Assets
+DIFF|DROPPED|409|Records ▸ Sources & validation|External Sources
+DIFF|DROPPED|410|Records ▸ Sources & validation|Connected Sources
+DIFF|DROPPED|411|Records ▸ Sources & validation|Source Registry
+DIFF|MOVED|412|Records ▸ Sources & validation -> Records|Definitions
+DIFF|DROPPED|413|Records ▸ Sources & validation|Check Data
+DIFF|DROPPED|414|Records ▸ Sources & validation|Repair / Normalize
+DIFF|MOVED|600|Edit -> File|Reset generation parameters
+DIFF|MOVED|610|Edit ▸ Reset one stage -> File ▸ Reset one stage|01 Planet
+DIFF|MOVED|611|Edit ▸ Reset one stage -> File ▸ Reset one stage|02 Extent & scale
+DIFF|MOVED|612|Edit ▸ Reset one stage -> File ▸ Reset one stage|03 World structure
+DIFF|MOVED|613|Edit ▸ Reset one stage -> File ▸ Reset one stage|04 Tectonics
+DIFF|MOVED|614|Edit ▸ Reset one stage -> File ▸ Reset one stage|05 Volcanism & impacts
+DIFF|MOVED|615|Edit ▸ Reset one stage -> File ▸ Reset one stage|06 Erosion
+DIFF|MOVED|616|Edit ▸ Reset one stage -> File ▸ Reset one stage|07 Hydrology
+DIFF|MOVED|617|Edit ▸ Reset one stage -> File ▸ Reset one stage|08 Climate
+DIFF|MOVED|618|Edit ▸ Reset one stage -> File ▸ Reset one stage|09 Ecology & biomes
+DIFF|MOVED|619|Edit ▸ Reset one stage -> File ▸ Reset one stage|10 Resources & soils
+DIFF|MOVED|620|Preferences ▸ Relief exaggeration -> Preferences ▸ Relief exaggeration for new worlds|1x
+DIFF|MOVED|621|Preferences ▸ Relief exaggeration -> Preferences ▸ Relief exaggeration for new worlds|2x
+DIFF|MOVED|622|Preferences ▸ Relief exaggeration -> Preferences ▸ Relief exaggeration for new worlds|4x
+DIFF|MOVED|623|Preferences ▸ Relief exaggeration -> Preferences ▸ Relief exaggeration for new worlds|Use the engine's own 3.4x
+DIFF|DROPPED|627|Assets ▸ Marker style|Pins
+DIFF|DROPPED|628|Assets ▸ Marker style|Circles
+DIFF|DROPPED|629|Assets ▸ Marker style|Pins: icons
+DIFF|DROPPED|637|Assets ▸ Marker style|Pins: painted
+DIFF|DROPPED|727|Story|Draw a conflict
+DIFF|DROPPED|206001|Preferences ▸ Multi-GPU mode|Split tiles
+DIFF|DROPPED|206002|Preferences ▸ Multi-GPU mode|Alternate frames
+DIFF|DROPPED|209001|Preferences ▸ Fallback when VRAM full|Reduce working res
+DIFF|ADDED|67|Window|Fit world|Ctrl+0
+DIFF|ADDED|68|Window|Zoom in|Ctrl+Equal
+DIFF|ADDED|69|Window|Zoom out|Ctrl+Minus
+DIFF|ADDED|79|Window|Layers…|-
+DIFF|ADDED|739|Records|Settlement types…|-
+DIFF|ADDED|740|Records|Generation rules…|-
+DIFF|DROPPED_TEXT|Print sheet (PDF)…
+DIFF|DROPPED_TEXT|VTT battle map (grid + walls)…
+DIFF|DROPPED_TEXT|projects   …/Worlds
+DIFF|DROPPED_TEXT|tile atlas cache   …/Cache/atlas
+DIFF|DROPPED_TEXT|asset packs   …/Packs
+DIFF|DROPPED_TEXT|exports   …/Exports
+DIFF|DROPPED_TEXT|imports live under Records ▸ Import
+DIFF|DROPPED_TEXT|asset packs under Assets
+DIFF|DROPPED_TEXT|Timeline is in Story ▸ Timeline
+DIFF|DROPPED_TEXT|Export is in File ▸ Export
+DIFF|DROPPED_TEXT|Anti-aliasing · anisotropy
+DIFF|DROPPED_TEXT|3D viewport defaults
+DIFF|ACCELERATORS|before=35 after=38 added=['Ctrl+0', 'Ctrl+Equal', 'Ctrl+Minus']
+DIFF|COUNT|menu rows before=363 after=341
+RESULT|PASS

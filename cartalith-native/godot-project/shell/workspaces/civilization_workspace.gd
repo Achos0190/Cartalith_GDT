@@ -8448,16 +8448,3 @@ func _tl_format_sim_result(r: Dictionary) -> String:
 	var failed := int(r.get("failed", 0))
 	return "%s %d died, %d migrated (%d lost in transit/diaspora), %d settlement%s failed/abandoned." % [
 		head, died, migrated, unplaced, failed, "" if failed == 1 else "s"]
-
-## IA-2 (Ruling IK, proposal 6.5 "Windows with one door"): the dock's marked commands (`Workspace.command_rows()`,
-## which also finds the composed Infrastructure panel's) plus `Generation rules…`, whose only door is a button inside
-## the place editor (`place_editor_window.gd`), outside every dock. Its `call` is the window's own `open`, the method
-## that button runs, so the row is that door and not a second one. Omitted while the app has no such window (a probe
-## building the workspace bare), rather than listed as a row that cannot run.
-func command_rows() -> Array:
-	var out := super()
-	var win = app.get("generation_rules_window") if app != null else null
-	if win != null and is_instance_valid(win) and win.has_method("open"):
-		out.append({"slug": "generation_rules", "title": "Generation rules…", "why_not": "",
-			"call": Callable(win, "open")})
-	return out

@@ -166,6 +166,9 @@ func _ready() -> void:
 
 	print("")
 	print("############ EXPORT — what the bar says about it, measured ############")
+	## A MenuButton gathered at boot can be freed by the generation (a dock control rebuilt; found 2026-11-29 on
+	## `origin/main` as well, "Trying to cast a freed object" at the loop below). Keep the live ones.
+	mbs = mbs.filter(func(m): return is_instance_valid(m))
 	## File owns save; the brief asks whether any row still implies a TILED
 	## export lives under Data (ruling 29). Read off the live menus, not off
 	## the ROUTES table, because the badge is concatenated at build time.
@@ -218,7 +221,7 @@ func _ready() -> void:
 		"apply_autosave_setting": DccMenus.ID_AUTOSAVE,
 		"revert_to_saved": DccMenus.ID_REVERT,
 		"close_project": DccMenus.ID_CLOSE,
-		"open_storage_locations": DccMenus.ID_STORAGE,
+		"open_storage_locations": DccMenus.ID_PREF_STORAGE,  ## IA-3: Preferences' row is the dialog's one menu door
 		"show_project_on_disk": DccMenus.ID_SHOW_ON_DISK,
 		"share_project": DccMenus.ID_SHARE_PROJECT,
 		"open_recent_project": -1,
@@ -301,7 +304,7 @@ func _ready() -> void:
 	await _frames(4)
 
 	print("")
-	print("--- the four STORAGE LOCATIONS rows, as the searchable index sees them ---")
+	print("--- storage-root rows in the index (File's STORAGE LOCATIONS band is gone since IA-3: none expected) ---")
 	var idx := CommandIndex.new()
 	idx.build(_app, _app.get("bridge"))
 	var storage_hits := 0
@@ -316,7 +319,7 @@ func _ready() -> void:
 	_ok("no storage-root row is indexed as a command", storage_hits, 0)
 
 	print("")
-	print("--- press: Edit ▸ Reset generation parameters ---")
+	print("--- press: File ▸ Reset generation parameters (in Edit until IA-3) ---")
 	## A parameter that really takes a fractional value, found by writing one
 	## and reading it back -- an integer-typed key silently rounds, which would
 	## make the "it moved" control vacuous and the reset assertion meaningless.
@@ -338,7 +341,9 @@ func _ready() -> void:
 		bridge.param_set(key, base)
 	_ok("found a parameter that really moved off its default", pk != "", true)
 	print("  info pinning %s (default %s, now %s)" % [pk, def_v, bridge.param_get(pk)])
-	edit_pop.id_pressed.emit(DccMenus.ID_EDIT_RESET_PARAMS)
+	_ok("IA-3: Reset generation parameters is File's row, not Edit's",
+		file_pop.get_item_index(DccMenus.ID_EDIT_RESET_PARAMS) >= 0 and edit_pop.get_item_index(DccMenus.ID_EDIT_RESET_PARAMS) < 0, true)
+	file_pop.id_pressed.emit(DccMenus.ID_EDIT_RESET_PARAMS)
 	await _frames(6)
 	_ok("Reset generation parameters put it back",
 		abs(float(bridge.param_get(pk)) - def_v) < 0.0001, true)

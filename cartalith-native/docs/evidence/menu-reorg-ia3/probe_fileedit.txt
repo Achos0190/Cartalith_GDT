@@ -1,0 +1,43 @@
+  ok   File menu found   got=true want=true
+  ok   Edit menu found   got=true want=true
+############ PASS A — NO WORLD ############
+  ok   a world landed   got=true want=true
+  ok   save_api reports a writer   got=true want=true
+############ PASS B — WORLD, NEVER SAVED ############
+  ok   File row count is stable across passes   got=44 want=44
+  ok   Edit row count is stable across passes   got=16 want=16
+  ok   no accelerator is bound twice in the menu bar   got=0 want=0
+  ok   host has open_new_world()   got=true want=true
+  ok   host has open_project_picker()   got=true want=true
+  ok   host has save_project()   got=true want=true
+  ok   host has save_project_as()   got=true want=true
+  ok   host has apply_autosave_setting()   got=true want=true
+  ok   host has revert_to_saved()   got=true want=true
+  ok   host has close_project()   got=true want=true
+  ok   host has open_storage_locations()   got=true want=true
+  ok   host has show_project_on_disk()   got=true want=true
+  ok   host has share_project()   got=true want=true
+  ok   host has open_recent_project()   got=true want=true
+  ok   host has undo_last()   got=true want=true
+  ok   host has open_undo_history()   got=true want=true
+  ok   host has delete_selection()   got=true want=true
+  ok   host has clear_selection()   got=true want=true
+  ok   host has open_find_on_map()   got=true want=true
+  ok   host has active_domain()   got=true want=true
+  ok   Autosave flipped the stored bit   got=false want=false
+  ok   …and flipping back restores it   got=true want=true
+  ok   AutosaveInterval submenu node exists   got=true want=true
+  ok   radio 1 min writes the setting   got=1 want=1
+  ok   radio 5 min writes the setting   got=5 want=5
+  ok   radio 15 min writes the setting   got=15 want=15
+  ok   Off writes autosave_enabled=false   got=false want=false
+  ok   a label to select   got=true want=true
+  ok   Select all selected something   got=true want=true
+  ok   Deselect cleared it   got=0 want=0
+  ok   Find on map opened something   got=true want=true
+  ok   Delete does nothing when nothing is selected   got=false want=false
+  ok   no storage-root row is indexed as a command   got=0 want=0
+  ok   found a parameter that really moved off its default   got=true want=true
+  ok   IA-3: Reset generation parameters is File's row, not Edit's   got=true want=true
+  ok   Reset generation parameters put it back   got=true want=true
+_fileedit_probe: PASS

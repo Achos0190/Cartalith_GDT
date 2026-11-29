@@ -1178,7 +1178,7 @@ func _build_import(parent: Control) -> void:
 	var load_btn := DccWidgets.action(sec, "Load heightmap…",
 		func(): app.open_data_manager("Import"))
 	DccWidgets.as_command(load_btn, "load_heightmap")
-	load_btn.tooltip_text = "The reference's #loadBtn. Opens Records ▸ Import, whose Heightmaps route decodes a PNG, takes it as the elevation field and infers tectonics under it."
+	load_btn.tooltip_text = "The reference's #loadBtn. Opens File ▸ Import, whose Heightmaps route decodes a PNG, takes it as the elevation field and infers tectonics under it."
 	var infer := DccWidgets.action(sec, "Infer tectonics from heightmap…",
 		func(): app.open_data_manager("Import"))
 	DccWidgets.as_command(infer, "infer_tectonics")
@@ -1487,7 +1487,7 @@ func _build_finalize(parent: Control) -> void:
 		if app != null and app.has_method("refresh_atlas_status"):
 			app.refresh_atlas_status())
 	DccWidgets.as_command(clear, "clear_atlas")
-	clear.tooltip_text = "Delete every baked chunk for this world (Preferences ▸ Memory ▸ Clear caches). Un-finalizes too: a lock protecting nothing would strand the world read-only for no reason."
+	clear.tooltip_text = "Delete every baked chunk for this world (Preferences ▸ Memory ▸ Clear caches (all worlds)…). Un-finalizes too: a lock protecting nothing would strand the world read-only for no reason."
 
 	_refresh_finalize()
 

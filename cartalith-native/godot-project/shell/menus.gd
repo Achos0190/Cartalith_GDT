@@ -23,7 +23,7 @@ const ID_SAVE_AS := 13  ## File ▸ Save as… (Ctrl+Shift+S).
 const ID_AUTOSAVE := 14
 const ID_REVERT := 15  ## File ▸ Revert to last save.
 const ID_CLOSE := 16  ## File ▸ Close project (Ctrl+W).
-const ID_STORAGE := 17  ## File ▸ Change locations… (storage-locations dialog); Preferences' entry is `ID_PREF_STORAGE`.
+const ID_STORAGE := 17  ## Retired by IA-3 (Q3): File ▸ Change locations…, the dialog `ID_PREF_STORAGE` opens. Kept so 17 is never reissued; a stored pin `menu:17` moves to `menu:56` (`DccSettings.PIN_KEY_MOVES`).
 const ID_SHOW_ON_DISK := 19  ## File ▸ Show project on disk.
 const ID_SHARE_PROJECT := 24  ## File ▸ Share project… (`app.gd::share_project()`): the Android share sheet, or reveal on desktop.
 ## `File ▸ New world from selection…` -- `ops_bridge.rs::region_new_world`, the
@@ -91,7 +91,7 @@ const ID_PASTE := 86  ## Edit ▸ Paste (Ctrl+V); handler `_paste_clipboard()`.
 const ID_SELECT_ALL := 87  ## Edit ▸ Select all (Ctrl+A); handler `_select_all()`, scoped to the active domain.
 const ID_UNDO_HISTORY := 121  ## Edit ▸ Undo history… (`open_undo_history()` on the host).
 const ID_PREF_UNDO_CLEAR := 22  ## Preferences ▸ Memory ▸ Undo history ▸ Clear undo history now.
-## `Edit ▸ Find on map…`. Was a `_todo` row (no id, since `_todo` never
+## `Edit ▸ Search…` ("Find on map…" until IA-3). Was a `_todo` row (no id, since `_todo` never
 ## assigns one) claiming "the entity index and its pan-to-hit are both still
 ## owed" -- `PlaceSearch` (shell/place_search.gd) is that index, built now.
 const ID_FIND_ON_MAP := 23
@@ -135,6 +135,8 @@ const ID_WORLD_DATA := 47  ## Records ▸ World data tables….
 const ID_NAME_STYLES := 736  ## Records ▸ Name styles… (Ruling FZ).
 ## `TOWN_LAYOUT_SAVE_SCOPE.md` §6, Ruling HA Q7: the frozen towns' bulk commands (Records ▸ TECHNICAL), which the command
 ## index lists because it walks this menu.
+const ID_SETTLEMENT_TYPES := 739  ## Records ▸ RULES ▸ Settlement types… (IA-3, P-4): `app.open_settlement_types()`.
+const ID_GENERATION_RULES := 740  ## Records ▸ RULES ▸ Generation rules… (IA-3, P-3): `GenerationRulesWindow.open()`.
 const ID_CHECK_FROZEN_TOWNS := 737  ## Records ▸ Check frozen towns….
 const ID_RELAY_FROZEN_TOWNS := 738  ## Records ▸ Re-lay all frozen towns….
 ## SM-1 (`STORY_MENUS_PROPOSAL.md` §3.2, Ruling CK): Records ▸ RECORDS ▸ Places… (World ▸ until Ruling DY),
@@ -145,7 +147,7 @@ const ID_PLACES := 721
 ## (`_open_timeline()`). Its own id rather than Story's (`ID_STORY_TIMELINE`)
 ## because only Story's row carries the accelerator, and `_bind_accelerator`
 ## keys a rebind by id.
-## Retired by PC-9: the row is the signpost `TIMELINE_MOVED_SIGNPOST` now. Kept defined, never
+## Retired by PC-9 (the row became a signpost, which IA-3 removed). Kept defined, never
 ## reissued (`_storymenus_probe.gd` names it; a pin `menu:722` reads 'not in this build').
 const ID_WORLD_TIMELINE := 722
 ## SM-2 (`STORY_MENUS_PROPOSAL.md` §3.3, Ruling CK): the Story menu's command
@@ -156,7 +158,7 @@ const ID_STORY_TIMELINE := 723  ## Story ▸ TIME ▸ Timeline (Ctrl+Shift+T).
 const ID_STORY_POLITICAL := 724  ## Story ▸ Political history of this place… (…of the selection once the Context panel has Inspect, PC-4).
 const ID_STORY_FACTION_HISTORY := 725  ## Story ▸ Faction history….
 const ID_STORY_JOURNEY_PLANNER := 726  ## Story ▸ JOURNEYS ▸ Journey planner (Shift+J is `app.gd`'s key).
-const ID_STORY_DRAW_CONFLICT := 727  ## Story ▸ CONFLICTS & CAMPAIGNS ▸ Draw a conflict.
+const ID_STORY_DRAW_CONFLICT := 727  ## Retired by IA-3 (Q6): Story ▸ Draw a conflict. Kept so 727 is never reissued; a pin `menu:727` moves to `tool:conflict`.
 const ID_STORY_NOTES_HERE := 728  ## Story ▸ NOTES ▸ Notes for this place (Ctrl+Shift+N; Note for the selection once the Context panel has Note, PC-5).
 ## SM-3 (`STORY_MENUS_PROPOSAL.md` §3.1, Ruling CK): File ▸ Export ▸ FOR THE
 ## TABLE's two presets over `export_dialog.gd`. 729 and 730 were unused
@@ -210,7 +212,7 @@ const ID_PREF_THEME_LIGHT := 52  ## Preferences ▸ Theme ▸ Light.
 const ID_PREF_QUALITY := 53  ## Id 53, reserved for a render-quality row; nothing in this file uses it (the Render quality submenu is addressed by tier index) -- intent unverified, left defined so 53 is not reissued.
 const ID_PREF_UNITS_KM := 54  ## Preferences ▸ Units ▸ kilometres.
 const ID_PREF_UNITS_MI := 55  ## Preferences ▸ Units ▸ miles.
-const ID_PREF_STORAGE := 56  ## Preferences ▸ Storage locations… (same dialog as `ID_STORAGE`).
+const ID_PREF_STORAGE := 56  ## Preferences ▸ Storage locations…, the storage dialog's one menu home since IA-3 (Q3).
 const ID_PREF_THEME_SYSTEM := 58  ## Preferences ▸ Theme ▸ Follow system.
 const ID_PREF_CLEAR_CACHES := 59  ## Preferences ▸ Clear caches….
 ## CM-4 residual (`OUTSTANDING_WORK.md`, `MAP_CONTEXT_SCOPE.md` §7.1):
@@ -277,6 +279,13 @@ const ID_WIN_STATUS := 63  ## Window region toggle: Status bar.
 const ID_WIN_RAIL := 64  ## Window region toggle: Domain rail.
 const ID_WIN_RESET := 65  ## Window ▸ Reset layout.
 const ID_WIN_DIAG_OVERLAY := 66  ## Window ▸ Diagnostics overlay (Shift+D, check item).
+## IA-4 (Ruling IK, audit G-1, P-7): Window ▸ MAP VIEW's four new rows. 67-69 and 79 were free (`grep -rnE` for each
+## value over `shell/`, 2026-11-29). Ctrl+0, Ctrl+= and Ctrl+- were free too: no `KEY_0`, `KEY_EQUAL` or `KEY_MINUS`
+## anywhere in `shell/` before these rows.
+const ID_WIN_FIT_WORLD := 67  ## Window ▸ MAP VIEW ▸ Fit world (Ctrl+0): `ViewportHost.reset_view()`, the navpad's ⌖.
+const ID_WIN_ZOOM_IN := 68  ## Window ▸ MAP VIEW ▸ Zoom in (Ctrl+=): `zoom_step(ZOOM_BUTTON_STEP)`, the navpad's +.
+const ID_WIN_ZOOM_OUT := 69  ## Window ▸ MAP VIEW ▸ Zoom out (Ctrl+-): `zoom_step(1 / ZOOM_BUTTON_STEP)`, the navpad's −.
+const ID_WIN_LAYERS := 79  ## Window ▸ MAP VIEW ▸ Layers…: the map's Layers button's own signal, so the popover opens once.
 
 ## `Preferences ▸ Tiles & LOD ▸ Tile size` -- §2.5's "256/512/1024".
 const ID_LOD_TILE_FIRST := 140      ## size i is ID_LOD_TILE_FIRST + i
@@ -445,7 +454,8 @@ const ID_GFX_EXAG_ENGINE := 623  ## Relief exaggeration ▸ Use the engine's own
 ## 625-626 were Preferences ▸ Graphics ▸ Town look (CL-1), moved to CARTO ▸ Style by F31 (2026-11-21); left free.
 ## Marker style (owner request 2026-11-14): row 0 Pins, row 1 Circles. 627-628, free by grep of shell/ and drafts/.
 ## The two icon-set rows (owner, 2026-11-15) take 629 and 637, the two free ids around the atlas rungs (630-636), by the same
-## grep: `MARKER_STYLE_IDS` maps each id to its `DccSettings.MARKER_STYLES` entry.
+## grep: `MARKER_STYLE_IDS` maps each id to its `DccSettings.MARKER_STYLES` entry. Retired by IA-3 with Assets ▸
+## Marker style (CARTO ▸ Style is the choice's one home); kept so 627-629 and 637 are never reissued. None was pinnable.
 const ID_GFX_MARKER_STYLE_FIRST := 627
 const MARKER_STYLE_IDS := {627: "pins", 628: "circles", 629: "icons", 637: "painted"}
 const ID_ATLAS_CAP_FIRST := 630     ## rung i is +i (630-636)
@@ -694,7 +704,7 @@ var _undo_budget_popup: PopupMenu
 var _undo_pref_row := -1   ## `Preferences ▸ Memory ▸ Undo history`'s own row; a
 	## submenu row carries no id, so its index is the only handle there is --
 	## the same reason `_track_gpu_pref_row` below keeps indices.
-## `Edit ▸ Reset one stage`, `Preferences ▸ Graphics ▸ Relief exaggeration`,
+## `File ▸ Reset one stage`, `Preferences ▸ Graphics ▸ Relief exaggeration`,
 ## `Preferences ▸ Tiles & LOD ▸ Atlas cache ▸ Size cap` and `Window ▸ Layouts` --
 ## the 2026-08-31 batch. `_layout_names` is index-parallel to the saved rows of
 ## `_layouts_popup` (which is rebuilt on every popup, since saving adds to it);
@@ -703,8 +713,6 @@ var _undo_pref_row := -1   ## `Preferences ▸ Memory ▸ Undo history`'s own ro
 var _reset_stage_popup: PopupMenu
 ## `Relief exaggeration` submenu.
 var _exag_popup: PopupMenu
-## Every Marker style submenu (Assets only since F31 moved the Preferences one to CARTO ▸ Style), all ticked from the one stored value.
-var _marker_style_popups: Array = []
 var _h3d_popup: PopupMenu  ## Preferences ▸ 3D height rungs (`_build_h3d_menu`)
 ## `Size cap · GB` submenu of the atlas cache.
 var _atlas_cap_popup: PopupMenu
@@ -1062,29 +1070,25 @@ const REGION_NEW_WORLD_NO_REGION := "No region is selected. Arm the Region selec
 ## Disabled-row reason while a generation owns the engine object.
 const REGION_NEW_WORLD_BUSY := "A generation is running. The engine object belongs to the worker thread until it finishes."
 
-## Builds the File menu: New world / Open project / Recent worlds (a submenu rebuilt
-## on every popup), New world from selection, Save / Save as / Autosave (+ interval
-## submenu), Revert, Close, and the storage rows. Enabled state of the save-related
-## rows is refreshed in this menu's `about_to_popup`, not fixed here; clicks go to
-## `_on_file`. Must not assume a world or a saved path exists when it builds.
+## Builds the File menu in three bands (IA-3, Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` section 2):
+## WORLD (New world, Generate world, Reset generation parameters, Reset one stage, New world from selection),
+## PROJECT (Open project, Recent worlds, Save / Save as / Autosave + interval, Revert, Close, Show on disk,
+## Share) and FILES IN AND OUT (Import, moved here from Records by Q2, and Export). The STORAGE LOCATIONS band
+## is gone (Q3): its Change locations… was the dialog `Preferences ▸ Storage locations…` opens, and its four
+## readouts repeat what that dialog lists. Enabled state of the save-related rows is refreshed in this menu's
+## `about_to_popup`, not fixed here; clicks go to `_on_file` (and `_on_world`, `_on_data`, the reset popups'
+## own handlers for the rows those own). Must not assume a world or a saved path exists when it builds.
 func _file(p: PopupMenu) -> void:
+	p.add_separator("WORLD")
 	_live(p, "New world…", ID_NEW_WORLD, KEY_MASK_CTRL | KEY_N)
 	_session_gate_row(p, p.item_count - 1)
 	## Ruling DY (PQ6): Generate world, directly after New world…, unless this bar's World menu holds it.
 	_build_generate_world_row(p)
-	_live(p, "Open project…", ID_OPEN_PROJECT, KEY_MASK_CTRL | KEY_O)
-
-	## A real submenu, per §2.1: "last 10 projects, path shown as secondary
-	## text." Rebuilt on every `about_to_popup` -- unlike `_quality_popup`'s
-	## fixed tier list, the recent list changes as projects are opened, so
-	## the cached-once-at-build-time pattern those other submenus use would
-	## go stale.
-	_recent_popup = PopupMenu.new()
-	_recent_popup.name = "RecentWorlds"
-	_shell.style_popup(_recent_popup)
-	p.add_child(_recent_popup)
-	p.add_submenu_item("Recent worlds", "RecentWorlds")
-	_recent_popup.id_pressed.connect(_on_recent_world)
+	## IA-3 (Q4): the two reset rows moved here from Edit, beside Generate world, with their ids (600, 610-619).
+	## The short tablet bar's World menu already holds them (`_world()`), so this bar leaves them out, the rule
+	## Generate world follows: one row per command per bar.
+	if not _generate_in_world:
+		_build_reset_generation(p)
 
 	## `ID_NEW_WORLD_FROM_SELECTION`'s own const carries why this row is in
 	## File and in this position. The tooltip is set **here** as well as in
@@ -1098,7 +1102,19 @@ func _file(p: PopupMenu) -> void:
 	p.set_item_tooltip(region_new_idx, REGION_NEW_WORLD_TIP)
 	_session_gate_row(p, region_new_idx)
 
-	p.add_separator()
+	p.add_separator("PROJECT")
+	_live(p, "Open project…", ID_OPEN_PROJECT, KEY_MASK_CTRL | KEY_O)
+	## A real submenu, per §2.1: "last 10 projects, path shown as secondary
+	## text." Rebuilt on every `about_to_popup` -- unlike `_quality_popup`'s
+	## fixed tier list, the recent list changes as projects are opened, so
+	## the cached-once-at-build-time pattern those other submenus use would
+	## go stale.
+	_recent_popup = PopupMenu.new()
+	_recent_popup.name = "RecentWorlds"
+	_shell.style_popup(_recent_popup)
+	p.add_child(_recent_popup)
+	p.add_submenu_item("Recent worlds", "RecentWorlds")
+	_recent_popup.id_pressed.connect(_on_recent_world)
 	## All five were `_todo` rows reading "requires a save writer" until
 	## `cartalith-io` grew one (`GUI_GAP_REGISTER.md` FI-01). They stay
 	## honest by a different mechanism now: enabled only against a build of
@@ -1161,50 +1177,10 @@ func _file(p: PopupMenu) -> void:
 	## disagree, the newer one wins.** Checked before moving: the three
 	## 2026-09-07 canvases do not draw the File menu open at all, so they do not
 	## supersede either -- the 08-31 parts file is the newest artefact that
-	## actually states this order.
+	## actually states this order. IA-3 (Q3) removed the storage band, so Show project on disk and Share project…
+	## now follow Close directly, closing the PROJECT band.
 	_live(p, "Close project", ID_CLOSE, KEY_MASK_CTRL | KEY_W)
 	var close_idx := p.item_count - 1
-	p.add_separator()
-	## SM-3 (§3.1, A2): File ▸ Export ▸, between Close and the storage band,
-	## where the mockup draws it.
-	_build_file_export(p)
-
-	## The storage band follows, under its own `STORAGE LOCATIONS` label, with
-	## the four roots listed read-only above the two actions.
-	p.add_separator("STORAGE LOCATIONS")
-	## `padding:2px 14px 8px;font:10px 'IBM Plex Mono';color:#6f7478` with the
-	## path in `#8d9296`: four read-only rows, not a control. Rebuilt on every
-	## popup because Change locations… can move any of them mid-session.
-	##
-	## **`_readout()`, not a bare `add_item` + `set_item_disabled`, since
-	## 2026-09-07.** These are the definition of a readout -- disabled, carrying
-	## a live value as their text, with the un-elided path on the tooltip that
-	## `_tail()`'s own header prescribes -- and they were built without the
-	## marker, so `command_index.gd::_walk_popup` indexed all four as unavailable
-	## *commands* and published a Windows path as the reason a user could not
-	## press them. Measured through the index before the fix: `title=projects
-	## …/Worlds  kind=menu  available=false  why=C:/Users/…/Worlds`, four times.
-	## `_readout()`'s own header states the rule -- *"the marker is the
-	## metadata, not the tooltip"* -- and `dcc_settings.gd`'s comment on
-	## `all_roots()` was already calling these "the File-menu readout rows"
-	## while nothing in the code said so.
-	var root_rows: Array[int] = []
-	for _i in DccSettings.ROOT_KEYS.size():
-		root_rows.append(_readout(p, "", ""))
-	## Filled at build time, not only from `about_to_popup`. `CommandIndex`
-	## reads the BUILT state (its own header says so), and `_walk_popup` skips a
-	## row whose text is blank -- so until the user happened to open File, the
-	## four roots were absent from search altogether rather than merely
-	## mis-typed. The same eager-refresh `_build_lighting_menu()` adopted on
-	## 2026-09-05, for the same reader and the same reason.
-	_refresh_storage_rows(p, root_rows)
-	## One item, one dialog with an inline Browse… per root (`DccApp.
-	## open_storage_locations()`) -- was two items (a read-only list plus a
-	## separate "Change locations…" item) opening two dialogs that showed the
-	## same four rows; merged on owner feedback (2026-08-19) as redundant
-	## menu surface, not two distinct capabilities. The canvas's own label for
-	## the surviving one is `Change locations…`, which is what it does.
-	_live(p, "Change locations…", ID_STORAGE)
 	_live(p, "Show project on disk", ID_SHOW_ON_DISK)
 	var show_idx := p.item_count - 1
 	p.set_item_tooltip(show_idx,
@@ -1217,20 +1193,15 @@ func _file(p: PopupMenu) -> void:
 	p.set_item_tooltip(share_idx,
 		"Saves the world, then hands the .zip to another app (Android share sheet) or reveals it in the file manager (desktop). Disabled until a world exists.")
 
-	## §2.1's static note: imports do not live in File. The canvas sets it in
-	## `9.5px 'IBM Plex Mono';color:#5f6468;line-height:1.6` and lets it **wrap
-	## over two lines**; a `PopupMenu` item cannot wrap, and a `PopupMenu` sizes
-	## itself to its widest item, so as one row this sentence alone made the
-	## File menu 380 px wide against the canvas's 298. Two disabled rows are the
-	## canvas's own two lines, at the canvas's own width.
-	## "Records" since Ruling DY renamed the menu (it was "Data" until SM-1, then "World", Ruling CK).
-	for line in ["imports live under Records ▸ Import",
-			"asset packs under Assets"]:
-		_signpost(p, line)
+	## IA-3 (Q2): Import beside Export. The Import submenu moved here from Records with its route ids (400-404) and
+	## its node name, so `_on_data` still serves it; a search for "Records ▸ Import" finds the pointer row in
+	## `command_index.gd::EXTRAS`. The signposts that said "imports live under Records ▸ Import" went with it.
+	p.add_separator("FILES IN AND OUT")
+	_route_submenu(p, "Import", "WorldImport", ["Import"])
+	_build_file_export(p)
 
 	p.about_to_popup.connect(func():
 		_refresh_recent_worlds()
-		_refresh_storage_rows(p, root_rows)
 		p.set_item_disabled(show_idx, _host.current_project_path == "")
 		p.set_item_disabled(share_idx, not _bridge.has_world)
 		var can_write: bool = _bridge.save_api
@@ -1285,35 +1256,6 @@ func _file(p: PopupMenu) -> void:
 		p.set_item_tooltip(region_new_idx,
 			region_why if region_why != "" else REGION_NEW_WORLD_TIP))
 	p.id_pressed.connect(_on_file)
-
-## The four `STORAGE LOCATIONS` readouts' live text and tooltip: the elided
-## label-plus-tail on the row, the whole path on the tooltip. Called once from
-## `_file()` at build time so a cold `CommandIndex` sees them, and again on
-## every popup because `Change locations…` can move any of them mid-session.
-func _refresh_storage_rows(p: PopupMenu, root_rows: Array[int]) -> void:
-	for ri in root_rows.size():
-		var key := String(DccSettings.ROOT_KEYS[ri])
-		var full := DccSettings.storage_root(key)
-		p.set_item_text(root_rows[ri], "%s   %s" % [
-			String(DccSettings.ROOT_LABELS[key]).to_lower(), _tail(full)])
-		p.set_item_tooltip(root_rows[ri], full)
-
-## The canvas prints a storage root as `~/Cartalith/Worlds` -- three segments,
-## because the mockup's roots live under a home directory. This port's real
-## roots are `OS.get_user_data_dir()`-relative (`dcc_settings.gd`'s own header
-## says why), which on Windows is six segments and ~70 characters, and a
-## `PopupMenu` sizes itself to its widest item -- four of those would have made
-## the File menu wider than the left dock. Last two segments, elided, with the
-## whole path on the tooltip.
-static func _tail(path: String) -> String:
-	var norm := path.replace("\\", "/")
-	var base := OS.get_user_data_dir().replace("\\", "/")
-	if base != "" and norm.begins_with(base):
-		return "…" + norm.substr(base.length())
-	var parts := norm.split("/", false)
-	if parts.size() <= 2:
-		return path
-	return "…/%s/%s" % [parts[parts.size() - 2], parts[parts.size() - 1]]
 
 ## What the `Autosave interval` row prints beside its own label -- the same
 ## live-state-in-the-label pattern `Edit ▸ Undo` uses. Says `off` when the
@@ -1459,7 +1401,8 @@ func _on_recent_world(id: int) -> void:
 			_host.open_recent_project(String(recents[id]))
 
 ## Dispatcher for the File menu's `id_pressed`: each arm calls the matching `_host`
-## method (new/open/save/save-as/autosave toggle/revert/close/storage/show-on-disk).
+## method (new/open/save/save-as/autosave toggle/revert/close/show-on-disk/share); Reset generation parameters
+## (moved from Edit by IA-3) goes to `_reset_all_params()`, the one arm Edit's and the tablet World menu's share.
 ## Enabled/disabled state is NOT decided here (the builder's `about_to_popup` does it),
 ## so each host method must refuse its own bad states. `New world from selection` is
 ## guarded with `has_method` so an older `app.gd` does not crash the dispatch.
@@ -1474,7 +1417,6 @@ func _on_file(id: int) -> void:
 			_host.apply_autosave_setting()
 		ID_REVERT: _host.revert_to_saved()
 		ID_CLOSE: _host.close_project()
-		ID_STORAGE: _host.open_storage_locations()
 		ID_SHOW_ON_DISK: _host.show_project_on_disk()
 		ID_SHARE_PROJECT: _host.share_project()
 		## Guarded rather than called bare, the same way `ID_FIND_ON_MAP` is:
@@ -1484,6 +1426,7 @@ func _on_file(id: int) -> void:
 		ID_NEW_WORLD_FROM_SELECTION:
 			if _host.has_method("new_world_from_selection"):
 				_host.new_world_from_selection()
+		ID_EDIT_RESET_PARAMS: _reset_all_params()
 
 # -- §2.2 Edit ----------------------------------------------------------------
 
@@ -1891,7 +1834,9 @@ func _build_edit_actions(p: PopupMenu) -> void:
 	## `_host` call this file did not itself add already is, since `_host`
 	## (`dcc_shell.gd`) is owned by a different pass and may not carry the
 	## method yet.
-	_live(p, "Find on map…", ID_FIND_ON_MAP, KEY_MASK_CTRL | KEY_F)
+	## IA-3 (P-6): "Search…", the name the dialog it opens answers to on every form; "Find on map" stays findable
+	## as an alias row (`command_index.gd::EXTRAS`) that runs this row.
+	_live(p, "Search…", ID_FIND_ON_MAP, KEY_MASK_CTRL | KEY_F)
 	_build_map_surface_rows(p)
 	## The four clipboard rows, in their own function because the state
 	## they read is five questions deep and this lambda is already long.
@@ -1900,8 +1845,8 @@ func _build_edit_actions(p: PopupMenu) -> void:
 
 ## Reset generation parameters + Reset one stage -- moved to the tablet's
 ## World menu (canvas "Reset to seed…", `TABLET_UI_SPEC.md` §2.1) 2026-09-12;
-## built here unchanged for PC/phone's Edit menu, in the same place it always
-## was. Kept as "Reset generation parameters" rather than renamed to the
+## built here for File's WORLD band on the PC, the phone and the wide tablet
+## (moved from Edit by IA-3, Q4; ids 600 and 610-619 unchanged). Kept as "Reset generation parameters" rather than renamed to the
 ## canvas's "Reset to seed…": the row does not touch the seed specifically
 ## (RESET_ALL_TIP says so), and Ruling E's precedent -- keep the engine's own
 ## truthful name over the canvas's imprecise one -- applies the same way here.
@@ -1932,19 +1877,15 @@ func _build_reset_generation(p: PopupMenu) -> void:
 		p.set_item_disabled(reset_idx, params_busy)
 		p.set_item_tooltip(reset_idx, RESET_BUSY_TIP if params_busy else RESET_ALL_TIP))
 
-## `full=false` on the tablet builds only the middle third (Cut…Find on map):
-## Undo/Redo/Undo history promote to ☰'s own top level and Reset generation
-## parameters moves to the new World menu -- see `_overflow()` and `_world()`.
-## `full=true` (the default, and PC/phone's only call) reproduces the
-## original single-function layout byte-for-byte, three helpers in sequence.
+## `full=false` on the tablet builds only the middle part (Cut…Cartwheel at the pointer): Undo/Redo/Undo history
+## promote to ☰'s own top level -- see `_overflow()`. `full=true` (the default, and PC/phone's only call) adds
+## them on top. Reset generation parameters and Reset one stage left Edit in IA-3 (Q4): they are File's WORLD band
+## now, or the short tablet bar's World menu.
 func _edit(p: PopupMenu, full: bool = true) -> void:
 	if full:
 		_build_undo_redo(p)
 		p.add_separator()
 	_build_edit_actions(p)
-	if full:
-		p.add_separator()
-		_build_reset_generation(p)
 	p.id_pressed.connect(_on_edit)
 	p.id_pressed.connect(_on_edit_selection)
 
@@ -1954,7 +1895,7 @@ const RESET_ALL_TIP := "Puts every generation parameter back to the app's own de
 ## worker thread, so `reset_params` must not be called.
 const RESET_BUSY_TIP := "A generation is running. The engine object belongs to the worker thread until it finishes, and a reset landing mid-run could not have affected the world being built anyway."
 
-## `Edit ▸ Reset one stage` -- the `keys` half of `reset_params(keys)`.
+## `File ▸ Reset one stage` -- the `keys` half of `reset_params(keys)`.
 ##
 ## The stage list is `WorldWorkspace.STAGES`, **read and never copied**: that
 ## table already carries each stage's parameter `groups` and its loose `keys`,
@@ -2001,7 +1942,7 @@ func _stage_param_keys(stage: Dictionary) -> Array:
 		out.append(key)
 	return out
 
-## Refreshes Edit ▸ Reset one stage on popup: every row is disabled while a generation
+## Refreshes File ▸ Reset one stage on popup: every row is disabled while a generation
 ## runs or no parameter set is available, and a stage that exposes no parameter keys is
 ## also disabled with that stage's own `gap` prose as the reason. Must not invent a
 ## reason of its own, and must not touch the engine while a generation owns it.
@@ -2026,7 +1967,7 @@ func _refresh_reset_stage_menu() -> void:
 				"Puts this stage's %d parameter%s back to the engine's default. Takes effect on the next Generate." % [
 					keys.size(), "" if keys.size() == 1 else "s"])
 
-## Serves Edit ▸ Reset one stage: resets only that stage's parameter keys (derived from
+## Serves File ▸ Reset one stage: resets only that stage's parameter keys (derived from
 ## `WorldWorkspace.STAGES` by `_stage_param_keys`) through `reset_params(keys)`. It does
 ## not regenerate; the status line says the change lands on the next Generate. Refuses
 ## while generating or when the stage has no keys, even if the row was somehow enabled.
@@ -2102,11 +2043,16 @@ func _on_edit(id: int) -> void:
 		## second copy that used to live in this file was deleted (OUTSTANDING_WORK.md,
 		## `menus._redo_last` duplicate) so the two cannot drift again.
 		ID_REDO: _host.redo_last()
-		ID_EDIT_RESET_PARAMS:
-			if not _bridge.generating and _bridge.params_available():
-				_bridge.reset_params()
-				_host.set_status("hint",
-					"every generation parameter back to default (next Generate)", "text_dim")
+		ID_EDIT_RESET_PARAMS: _reset_all_params()
+
+## Reset generation parameters, from whichever menu holds the row (File on the PC, phone and wide tablet since
+## IA-3; the short tablet bar's World menu, whose popup dispatches through `_on_edit`). Refuses while a generation
+## owns the engine or no parameter table is published, even if the row was somehow enabled. Never regenerates.
+func _reset_all_params() -> void:
+	if not _bridge.generating and _bridge.params_available():
+		_bridge.reset_params()
+		_host.set_status("hint",
+			"every generation parameter back to default (next Generate)", "text_dim")
 
 # -- §2.2's clipboard ---------------------------------------------------------
 
@@ -2811,8 +2757,9 @@ const LANDMARK_TYPES_WINDOW := preload("res://shell/landmark_types_window.gd")
 func _build_landmark_types_row(p: PopupMenu) -> void:
 	_live(p, "Landmark types…", ID_LM_TYPES)
 	p.set_item_tooltip(p.item_count - 1, LANDMARK_TYPES_NOTE)
-	## The marker-style choice sits beside the landmarks it restyles (owner request 2026-11-14).
-	_build_marker_style_menu(p, "MarkerStyleAssets")
+	## IA-3 (D-20, P-2): the Marker style submenu that sat here left Assets. It was a second door to the one stored
+	## choice (`DccSettings.marker_style()`); CARTO ▸ Style's control is its home, and the command index lists that
+	## control as the "Marker style" dock row (IA-2), so a search still finds it.
 
 ## Opens (building on first use) the Landmark types window. Also the entry for probes and the phone MENU.
 func _open_landmark_types() -> void:
@@ -3355,30 +3302,33 @@ func _data(p: PopupMenu) -> void:
 	## is the row, and the id the command index and a pin resolve to.
 	_live(p, "Places without notes…", ID_PLACES_WITHOUT_NOTES)
 	p.set_item_tooltip(p.item_count - 1, PLACES_WITHOUT_NOTES_TIP)
-	## PC-9 (finding M3): SM-1's Timeline row here ran the same `_open_timeline()`
-	## as Story ▸ TIME ▸ Timeline, so it is a signpost now. Story's row keeps the
-	## accelerator (Ctrl+Shift+T) and the id the assistant's window list names
-	## (`llm_view.gd::WINDOWS`). `ID_WORLD_TIMELINE` is retired, never reissued.
-	_signpost(p, TIMELINE_MOVED_SIGNPOST)
-	## Travel library… (⇧L) closed this band until SM-2, which moved it to
-	## Story ▸ JOURNEYS (`_story()`), the same id and accelerator.
-
-	p.add_separator("TECHNICAL")
+	## PC-9 (finding M3) made SM-1's Timeline row here a signpost to Story ▸ TIME ▸ Timeline; IA-3 removed the
+	## signpost (the proposal's "Records signposts" drop). `ID_WORLD_TIMELINE` is retired, never reissued.
+	## IA-3: World data tables… and Name styles… are records, so they close the RECORDS band; the TECHNICAL
+	## band became TOWN LAYOUTS below.
 	_live(p, "World data tables…", ID_WORLD_DATA)
 	## Ruling FZ: the owner called it `Data > Name styles…`; the Data menu is Records since Ruling DY.
 	_live(p, "Name styles…", ID_NAME_STYLES)
 	p.set_item_tooltip(p.item_count - 1, "Import a CSV name style, preview it per section, give it to the world or a faction, and Rename all with it. Hand-given names are never touched.")
+	## IA-3 (P-3, P-4): the two rule windows that had one door each get a menu home. Each row runs the very call
+	## its other door makes: `app.open_settlement_types()` (the CIVIL ▸ Factions button) and the Generation rules
+	## window's `open()` (the place editor's link).
+	p.add_separator("RULES")
+	_live(p, "Settlement types…", ID_SETTLEMENT_TYPES)
+	p.set_item_tooltip(p.item_count - 1, "Opens the Settlement types library, the same window the CIVIL ▸ Factions dock's Settlement types… button opens.")
+	_live(p, "Generation rules…", ID_GENERATION_RULES)
+	p.set_item_tooltip(p.item_count - 1, "Opens Generation rules, the rules town layouts are generated with: the same window as the place editor's Generation rules… link.")
+	p.add_separator("TOWN LAYOUTS")
 	_live(p, "Check frozen towns…", ID_CHECK_FROZEN_TOWNS)
 	p.set_item_tooltip(p.item_count - 1, "Lays every frozen town out again with the current rules and says, for each, whether it would be unchanged, the same within rounding, or different, and why. Changes nothing.")
 	_live(p, "Re-lay all frozen towns…", ID_RELAY_FROZEN_TOWNS)
 	p.set_item_tooltip(p.item_count - 1, "Re-lays every frozen town with the current rules, after asking. Pins, labels and icons follow their places; one that finds no match stays where it is and is listed. One undo step.")
-	_route_submenu(p, "Import", "WorldImport", ["Import"])
-	_route_submenu(p, "Sources & validation", "WorldSources", ["Sources", "Validation"])
-	## SM-3 (§3.1, Q4's default): the Export submenu moved to File ▸ Export
-	## (`_build_file_export()`), with the same route ids; imports stay here.
-	## The signpost is the proposal's own row, so a user who learned
-	## World ▸ Export ▸ is told where it went.
-	_signpost(p, "Export is in File ▸ Export")
+	## IA-3: Import moved to File ▸ FILES IN AND OUT (Q2), and the five Sources & validation routes that have no
+	## engine behind them (`DataManagerWindow.ROUTES` kind "gap": External, Connected, Source Registry, Check Data,
+	## Repair / Normalize) left the menu (Q5; each is an `OUTSTANDING_WORK.md` row). Definitions is what is left,
+	## a row of its own under the band rather than a submenu of one. The "Export is in File ▸ Export" signpost went.
+	p.add_separator("SOURCES & VALIDATION")
+	_add_route_rows(p, "Validation", true)
 	p.id_pressed.connect(_on_data)
 
 ## True while `build()` builds a bar whose World menu is `_world()` (the WORLD domain's own rows, Generate
@@ -3432,12 +3382,6 @@ const FACTIONS_TIP := "Open the Factions window: each faction's identity, territ
 ## `90_pc_milestone_stubs.gd::current_faction()`'s contract says, so the claim and the call agree.
 const FACTIONS_CURRENT_TIP := "Open the Factions window on the current faction: the selected faction, or the one that holds the selected place in the year the timeline shows; the last faction you viewed when nothing is selected. Each faction's identity, territory, settlements, economy and military in one place."
 
-## The signpost that replaces Records ▸ RECORDS ▸ Timeline (PC-9, finding M3), in the mockup's own
-## words (`design/mobile-shell-2026-10-31/Shell.dc.html`, the desktop menu). Prose, not a
-## command: `_signpost()` marks it, so the command index skips it and the probe that wants every
-## disabled row to state a reason does not read it as an undisclosed gap.
-const TIMELINE_MOVED_SIGNPOST := "Timeline is in Story ▸ Timeline"
-
 ## Records ▸ Factions… and Story ▸ Faction history… (`tab = "history"`): opens the Factions window on
 ## the current faction (finding W6) once the host can name one (`current_faction()`, PC-1), and on
 ## the last faction viewed before that, which is what `open_faction_roster(-1, …)` has always done
@@ -3472,7 +3416,8 @@ func _route_submenu(p: PopupMenu, title: String, node: String, groups: Array) ->
 	return sub
 
 ## Adds every `DataManagerWindow.ROUTES` row of `group` to `sub`, row i of the
-## table taking id `ID_DATA_ROUTE_FIRST + i`.
+## table taking id `ID_DATA_ROUTE_FIRST + i`. With `skip_gaps`, a route of kind "gap" (no engine behind it) is
+## left out: Records ▸ SOURCES & VALIDATION builds that way since IA-3 (Q5). Its id stays reserved, never reissued.
 ##
 ## **The id is the route's index in `ROUTES`, not its build order** (SM-3,
 ## 2026-10-18). Until then each row took the next free slot of
@@ -3481,14 +3426,14 @@ func _route_submenu(p: PopupMenu, title: String, node: String, groups: Array) ->
 ## builds the Export routes from File (which `build()` adds before World), and
 ## a build-order id would have renumbered all fifteen. Since `ROUTES` lists its
 ## groups in `GROUP_ORDER` anyway, the ids are the same 400-414 as before.
-func _add_route_rows(sub: PopupMenu, group: String) -> void:
+func _add_route_rows(sub: PopupMenu, group: String, skip_gaps: bool = false) -> void:
 	if _data_route_ids.size() != DataManagerWindow.ROUTES.size():
 		_data_route_ids.clear()
 		for r in DataManagerWindow.ROUTES:
 			_data_route_ids.append(String((r as Dictionary)["id"]))
 	for i in DataManagerWindow.ROUTES.size():
 		var route: Dictionary = DataManagerWindow.ROUTES[i]
-		if String(route["group"]) != group:
+		if String(route["group"]) != group or (skip_gaps and String(route.get("kind", "")) == "gap"):
 			continue
 		var badge := String(route.get("badge", ""))
 		sub.add_item("%s%s" % [String(route["label"]),
@@ -3506,17 +3451,16 @@ const EXPORT_PLAYER_TIP := "The map image dialog with the players' preset: every
 const EXPORT_DM_TIP := "The map image dialog with every layer switched on, Journey routes included: the full map for the DM's own use."
 
 ## **File ▸ Export ▸** (SM-3, `STORY_MENUS_PROPOSAL.md` §3.1, Ruling CK Q4;
-## mockup A2). Export is an act on the open project, so it joins File; imports
-## stay in World (`DCC_SHELL_SPEC.md` §2.1 keeps them out of File, and File's
-## own signposts below still say so). Three bands, the mockup's:
+## mockup A2). Export is an act on the open project, so it joins File. Imports
+## stayed in Records (`DCC_SHELL_SPEC.md` §2.1 kept them out of File) until
+## IA-3: Ruling IK's Q2 put Import beside Export, overruling that line. Three
+## bands, the mockup's:
 ##   FOR THE TABLE  Player map… (Ctrl+Shift+E) and DM / full map…, both the
 ##                  E5 dialog opened with a layer preset
 ##                  (`app.open_export_dialog(preset)`)
 ##   SHARE          Export map image… (`ID_EXPORT_MAP_IMAGE`, moved unchanged
-##                  from World ▸ Export), then Print sheet (PDF)… and VTT
-##                  battle map… drawn disabled with their reasons (no writer
-##                  exists: `export_options.rs::FORMAT_NAMES` is PNG,
-##                  BigTIFF and JPEG; no grid, wall or light data is computed anywhere)
+##                  from World ▸ Export); IA-3 (Q5) removed the two unbuilt
+##                  rows that followed it (Print sheet, VTT battle map)
 ##   DATA           the four `DataManagerWindow.ROUTES` Export routes, same
 ##                  ids as before (`_add_route_rows()`)
 ## The three dialog rows share `export_map_image_refusal()` (no API, a
@@ -3542,10 +3486,8 @@ func _build_file_export(p: PopupMenu) -> void:
 	## description (`ID_NEW_WORLD_FROM_SELECTION`'s comment gives that reason).
 	_live(sub, "Export map image…", ID_EXPORT_MAP_IMAGE)
 	var image_idx := sub.item_count - 1
-	_todo(sub, "Print sheet (PDF)…",
-		"No print or PDF writer exists. The streaming writer has PNG, BigTIFF and JPEG only (export_options.rs FORMAT_NAMES).")
-	_todo(sub, "VTT battle map (grid + walls)…",
-		"There is no virtual-tabletop export: no grid calibration, wall or light data is written.")
+	## IA-3 (Q5, X-1): Print sheet (PDF)… and VTT battle map (grid + walls)… were `_todo` rows here (no PDF writer;
+	## no grid, wall or light data). They left the menu and are `OUTSTANDING_WORK.md` rows.
 	sub.add_separator("DATA")
 	_add_route_rows(sub, "Export")
 	var tips := {player_idx: EXPORT_PLAYER_TIP, dm_idx: EXPORT_DM_TIP, image_idx: EXPORT_MAP_IMAGE_TIP}
@@ -3605,6 +3547,10 @@ func _on_data(id: int) -> void:
 		ID_VAULT: _host.open_vault_overview()
 		ID_VAULT_BROWSE: _host.open_vault_browse()
 		ID_PLACES_WITHOUT_NOTES: _host.open_places_without_notes()
+		ID_SETTLEMENT_TYPES: _host.open_settlement_types()
+		ID_GENERATION_RULES:
+			if _host.get("generation_rules_window") != null:
+				_host.generation_rules_window.open()
 
 ## Story ▸ TIME ▸ Timeline's action: open CIVIL ▸ Timeline (the year snapshots,
 ## `civilization_workspace.gd`'s `"Timeline"` category) and, on PC and tablet,
@@ -3745,9 +3691,9 @@ func _story(p: PopupMenu) -> void:
 	_live(p, "Conflicts…", ID_CONFLICTS_LIST)
 	p.set_item_tooltip(p.item_count - 1,
 		"Lists every conflict in this world with its kind, years and sides, active or not in the Timeline cursor's year; a row selects it on the map and opens it in the right dock.")
-	_live(p, "Draw a conflict", ID_STORY_DRAW_CONFLICT)
-	p.set_item_tooltip(p.item_count - 1,
-		"Arms the CIVIL Conflict tool: click to draw a front, an arrow, a siege or a battle, then Commit and fill in its sides and years in the right dock.")
+	## IA-3 (Q6, P-10): "Draw a conflict" left the menu: it was the only tool-arming row in any menu, and the
+	## CIVIL palette's Conflict tool is that tool's home. Search still finds the old title (an alias row in
+	## `command_index.gd::EXTRAS` that arms the tool).
 	_story_campaigns_idx = _readout(p, "Campaigns this year", "")
 
 	p.add_separator("NOTES")
@@ -3947,16 +3893,6 @@ func _on_story(id: int) -> void:
 			else:
 				_host.open_assistant_panel()
 		ID_CONFLICTS_LIST: _host.open_conflicts_list()
-		ID_STORY_DRAW_CONFLICT:
-			if not bool(_bridge.has_world):
-				_host.set_status("hint", STORY_NO_WORLD, "text_ghost")
-				return
-			## `select_domain` first: the Conflict tool belongs to the CIVIL
-			## workspace, whose `_on_civ_tool_armed` fills the options row
-			## only while CIVIL is the domain (the phone's Civilization screen
-			## armed its tools with the same two calls, in the same order).
-			_shell.select_domain("civilization")
-			_host.arm_tool("conflict")
 		ID_STORY_POLITICAL, ID_STORY_NOTES_HERE:
 			if bool(_story_forms["political" if id == ID_STORY_POLITICAL else "note"]):
 				var subject := _story_selection()
@@ -4752,8 +4688,8 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	_quality_pref_row = p.item_count - 1
 	_refresh_quality_row(p)
 
-	_todo(p, "Anti-aliasing · anisotropy",
-		"SS2.5 asks for off / MSAA 2x / 4x / 8x and anisotropy 1-16. Both are 3D-view settings. The 3D view (Window ▸ 3D view) draws terrain since 3D-2 (Basic: one unlit patch with a mipmapped drape), but no sample-count or anisotropy setting is built for it yet. The 2D map path composites whole rasters, where a sample count means nothing -- bolting MSAA onto it would be a control with no effect.")
+	## IA-3 (Q5): "Anti-aliasing · anisotropy" (a `_todo`: no sample-count or anisotropy setting is built for the 3D
+	## view) left the menu; it is an `OUTSTANDING_WORK.md` row now.
 	## Live since 2026-09-03, and this row's `_todo` was false the moment it
 	## shipped: it read *"the renderer is sRGB-only end to end: render.rs writes
 	## 8-bit sRGB bytes and nothing carries a colour space through to the
@@ -4792,8 +4728,8 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## (`dcc_shell.gd` renders `String(d.rail).to_upper()`).
 	_signpost(p, "Colour management — CARTO ▸ Colours ▸ Colour management")
 	_build_h3d_menu(p)
-	_todo(p, "3D viewport defaults",
-		"SS2.5's four parameters verbatim -- relief exaggeration, detail, light, flatten oceans -- replacing the reference's #genV3dSec, and exempt from the finalize lock. The 3D view (Window ▸ 3D view) draws terrain since 3D-2 and opens at the relief exaggeration kept for it, true scale 1.0x until set (not the 2D relief value above); the 3D card's HEIGHT slider writes it on the PC and the tablet, the phone's MAP sheet slider and Preferences ▸ Graphics ▸ 3D height write the same value. Detail and light are not wired yet (light is 3D-4's); until then oceans are always flattened.")
+	## IA-3 (Q5): "3D viewport defaults" (a `_todo`: detail and light are not wired; relief exaggeration is 3D height
+	## above) left the menu; it is an `OUTSTANDING_WORK.md` row now.
 	## Live since 2026-08-30. The reason that stood here identified its own fix
 	## exactly -- *"what is missing is only the project-level default store
 	## those per-layer values would seed from -- a settings key, not new
@@ -4823,7 +4759,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	_build_relief_exag_menu(p)
 	## F31 (owner findings 2026-11-21): Town look and Marker style moved out of Preferences into CARTO ▸ Style
 	## (`render_workspace.gd::_build_town_and_markers`); the one setting store (`DccSettings.city_look()` /
-	## `marker_style()`) is unchanged, and Assets ▸ Marker style keeps its second door.
+	## `marker_style()`) is unchanged; IA-3 removed Assets ▸ Marker style, its second door.
 	p.add_separator("TILES & LOD")
 	## **§2.5's Tiles & LOD group is four items, and this menu shipped all four
 	## behind one disabled row** reading `Tiled LOD · tile size · LOD level ·
@@ -4915,7 +4851,8 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## persistent tile atlas (`bake_bridge.rs`), written by WORLD ▸ Generate ▸ Finalize ▸
 	## Bake. Clearing un-finalizes too -- a lock protecting nothing would
 	## strand the world read-only for no reason.
-	_live(p, "Clear caches…", ID_PREF_CLEAR_CACHES)
+	## IA-3 (D-27): the label says its scope, beside the other three "clear" rows that each say theirs.
+	_live(p, "Clear caches (all worlds)…", ID_PREF_CLEAR_CACHES)
 	p.add_separator("APPLICATION")
 
 	## §2.5's Application group: "Storage locations… — Same modal as File."
@@ -5088,7 +5025,9 @@ func _build_relief_exag_menu(p: PopupMenu) -> void:
 	## before these three calls existed.
 	_refresh_relief_exag_menu()
 	p.add_child(_exag_popup)
-	p.add_submenu_item("Relief exaggeration", "ReliefExag")
+	## IA-3 (D-21): "for new worlds", because the live look is CARTO ▸ Relief & light; this is the default a fresh
+	## Generate starts from.
+	p.add_submenu_item("Relief exaggeration for new worlds", "ReliefExag")
 	p.set_item_tooltip(p.item_count - 1,
 		"The vertical exaggeration a fresh Generate starts from -- the relief the hillshade is computed from, the reference's own Relief slider. Per world it stays live under CARTO ▸ Relief & light ▸ Map view; this is only where a new world begins. Applied on Generate and never on opening a project, which carries its own stored appearance.")
 	_refresh_relief_exag_menu()
@@ -5126,46 +5065,6 @@ func _on_relief_exag(id: int) -> void:
 	_refresh_relief_exag_menu()
 	_host.set_status("hint", "relief exaggeration default %dx (next Generate)" % [
 		int(DccSettings.RELIEF_EXAG_CHOICES[i])], "text_dim")
-
-# -- Assets ▸ Marker style (owner request 2026-11-14, Ruling EW; the Preferences copy moved to CARTO by F31) ---------------------------------------
-
-## Builds a Marker style submenu for parent `p`: four radio rows, Pins (the teardrop, the default), Circles (the
-## class ring from before CL-2), ticked from `DccSettings.marker_style()` at build time and on `about_to_popup`
-## (a group with no tick at build time reads as having no setting, `_prefvalue_probe`). Called for Assets, beside Landmark types, so the choice is where either the map's look or its landmarks are being thought
-## about; each builds its OWN popup (a PopupMenu has one parent) and both are ticked from the one stored value.
-func _build_marker_style_menu(p: PopupMenu, node_name: String) -> void:
-	var pop := PopupMenu.new()
-	pop.name = node_name
-	_shell.style_popup(pop)
-	pop.add_radio_check_item("Pins", ID_GFX_MARKER_STYLE_FIRST)
-	pop.add_radio_check_item("Circles", ID_GFX_MARKER_STYLE_FIRST + 1)
-	pop.add_radio_check_item("Pins: icons", 629)
-	pop.add_radio_check_item("Pins: painted", 637)
-	pop.id_pressed.connect(_on_marker_style)
-	pop.about_to_popup.connect(_refresh_marker_style_menus)
-	_marker_style_popups.append(pop)
-	_refresh_marker_style_menus()
-	p.add_child(pop)
-	p.add_submenu_item("Marker style", node_name)
-	p.set_item_tooltip(p.item_count - 1,
-		"How the map's markers are drawn and clicked: Pins are teardrops that hold a pictogram (orange when the place has a note); Pins: icons and Pins: painted are the same teardrops drawn from your two icon sheets (a note shows as an orange dot; a kind with no icon keeps the drawn pin); Circles are the original landmark rings. The card, the note, the chips and your own points of interest work the same in both. A per-user setting, never stored in a world.")
-
-## Ticks every Marker style popup from the stored choice.
-func _refresh_marker_style_menus() -> void:
-	var style := DccSettings.marker_style()
-	for pop in _marker_style_popups:
-		if pop != null and is_instance_valid(pop):
-			for row in pop.item_count:
-				pop.set_item_checked(row, String(MARKER_STYLE_IDS.get(pop.get_item_id(row), "")) == style)
-
-## Serves both Marker style submenus: stores the choice and redraws the map, so the new shape (and its footprint, which
-## every hit test re-reads) is live at once. Never touches the world.
-func _on_marker_style(id: int) -> void:
-	DccSettings.set_marker_style(String(MARKER_STYLE_IDS.get(id, "pins")))
-	_refresh_marker_style_menus()
-	_host.set_status("hint", "marker style: %s" % DccSettings.marker_style(), "text_dim")
-	if _host != null and "viewport" in _host and _host.viewport != null and _host.viewport.overlay != null:
-		_host.viewport.overlay.queue_redraw()
 
 # -- Preferences ▸ 3D height (3D-2's HEIGHT row, Preferences control) ---------
 
@@ -5411,7 +5310,8 @@ func _on_gpu_device_choice(id: int) -> void:
 ## `single device` rather than `split tiles`, because splitting was measured
 ## on real hardware and only paid above 2048². Since Ruling EZ item 3
 ## (2026-11-15) `split tiles` is disabled too: the warp it split runs on the
-## CPU now (see that item's comment below).
+## CPU now. IA-3 (Ruling IK Q5) took both disabled rows out of the menu, so
+## Single device is the one row (the two are `OUTSTANDING_WORK.md` rows).
 func _build_gpu_mode_menu(p: PopupMenu) -> void:
 	_gpu_mode_popup = PopupMenu.new()
 	_gpu_mode_popup.name = "GpuMultiMode"
@@ -5419,18 +5319,9 @@ func _build_gpu_mode_menu(p: PopupMenu) -> void:
 	_gpu_mode_popup.add_radio_check_item("Single device", ID_LIST_GPU_MODE)
 	_gpu_mode_popup.set_item_tooltip(0,
 		"Everything on the one selected (or automatic) device. The default.")
-	_gpu_mode_popup.add_radio_check_item("Split tiles", ID_LIST_GPU_MODE + 1)
-	## Disabled since Ruling EZ item 3 (2026-11-15): the one stage it split,
-	## the domain warp, now runs on the CPU in every path (its GPU kernel gave a
-	## different world on each device), so selecting it would change nothing
-	## while implying otherwise -- the same reason Alternate frames is disabled.
-	_gpu_mode_popup.set_item_disabled(1, true)
-	_gpu_mode_popup.set_item_tooltip(1,
-		"Not available. It split the domain-warp stage into row bands across two devices, and the warp now runs on the CPU (on the GPU it made a different world on each device), so there is nothing left to split. The stages still on the GPU (plate assignment, the plate-height blur) read across the whole grid.")
-	_gpu_mode_popup.add_radio_check_item("Alternate frames", ID_LIST_GPU_MODE + 2)
-	_gpu_mode_popup.set_item_disabled(2, true)
-	_gpu_mode_popup.set_item_tooltip(2,
-		"Not built. The spec's own note is that alternate-frame rendering only helps the 3D view, which since 3D-2 draws one 131 k-triangle patch, far inside one device's frame, and nothing alternates its frames. Selecting it would be indistinguishable from Single device while implying otherwise.")
+	## IA-3 (Q5, X-3): "Split tiles" (+1; disabled since Ruling EZ item 3 moved the one stage it split, the domain
+	## warp, to the CPU) and "Alternate frames" (+2; never built, and only the 3D view could use it) were disabled
+	## radios here. They left the menu and are `OUTSTANDING_WORK.md` rows; their ids stay reserved.
 	_gpu_mode_popup.id_pressed.connect(_on_gpu_mode_choice)
 	_gpu_mode_popup.about_to_popup.connect(_refresh_gpu_mode_menu)
 	_shell.style_popup(_gpu_mode_popup)
@@ -5439,13 +5330,10 @@ func _build_gpu_mode_menu(p: PopupMenu) -> void:
 	_track_gpu_pref_row(p, "How work is divided when more than one device is selected. Takes effect on the next generate.")
 	_refresh_gpu_mode_menu()
 
-## Ticks Multi-GPU mode (single_device / split_tiles / alternate_frames) from the
-## bridge. Item 2 is permanently disabled at build time, so only 0 or 1 can really show.
+## Ticks Multi-GPU mode from the bridge. Only Single device has a row since IA-3; a stored "split_tiles" (an older
+## install) leaves it unticked, which is the truth: the engine is not in single-device mode.
 func _refresh_gpu_mode_menu() -> void:
-	var mode := _bridge.gpu_multi_mode()
-	_gpu_mode_popup.set_item_checked(0, mode == "single_device")
-	_gpu_mode_popup.set_item_checked(1, mode == "split_tiles")
-	_gpu_mode_popup.set_item_checked(2, mode == "alternate_frames")
+	_gpu_mode_popup.set_item_checked(0, _bridge.gpu_multi_mode() == "single_device")
 
 ## Serves Multi-GPU mode: maps the item index to the engine's mode name and only
 ## re-ticks if the bridge accepted it. The name list must stay in item order.
@@ -5610,7 +5498,8 @@ func _on_gpu_vram_choice(id: int) -> void:
 ## §2.5: "`CPU tile pass` (default) · `reduce working res` · `fail with error`".
 ## The first is already exactly what this port does whenever the GPU path is
 ## unavailable, so wiring it discloses existing behaviour; the third is real;
-## the middle one has no implementation and is disabled rather than accepted.
+## the middle one has no implementation; it was a disabled row until IA-3 (Ruling
+## IK Q5) took it out of the menu (an `OUTSTANDING_WORK.md` row now).
 func _build_gpu_fallback_menu(p: PopupMenu) -> void:
 	_gpu_fallback_popup = PopupMenu.new()
 	_gpu_fallback_popup.name = "GpuVramFallback"
@@ -5622,12 +5511,10 @@ func _build_gpu_fallback_menu(p: PopupMenu) -> void:
 		## implementation" and the result unchanged, while the toggle's tip
 		## (correctly) says GPU and CPU produce different worlds from one seed.
 		"The default, and already what happens on any GPU failure: the stage runs on the CPU instead. The world still generates, more slowly -- but that stage comes out as it does with GPU acceleration off, so the same seed can give a different world than a run where the GPU took it.")
-	_gpu_fallback_popup.add_radio_check_item("Reduce working res", ID_LIST_GPU_FALLBACK + 1)
-	_gpu_fallback_popup.set_item_disabled(1, true)
-	_gpu_fallback_popup.set_item_tooltip(1,
-		"Not built. Nothing in this pipeline computes a stage at a reduced grid and resamples back up -- LOD tile synthesis resamples an already-finished field, which is a different operation. Left visible so the gap is stated rather than silently missing.")
+	## IA-3 (Q5, X-3): "Reduce working res" (+1) was a disabled radio here (nothing computes a stage at a reduced grid);
+	## it left the menu and is an `OUTSTANDING_WORK.md` row. Its id stays reserved, so Fail with error keeps +2.
 	_gpu_fallback_popup.add_radio_check_item("Fail with error", ID_LIST_GPU_FALLBACK + 2)
-	_gpu_fallback_popup.set_item_tooltip(2,
+	_gpu_fallback_popup.set_item_tooltip(1,
 		"Refuse to generate rather than quietly dropping to the CPU. Useful when a benchmark run must be GPU or nothing.")
 	_gpu_fallback_popup.id_pressed.connect(_on_gpu_fallback_choice)
 	_gpu_fallback_popup.about_to_popup.connect(_refresh_gpu_fallback_menu)
@@ -5636,13 +5523,12 @@ func _build_gpu_fallback_menu(p: PopupMenu) -> void:
 	_track_gpu_pref_row(p, "What happens when a grid is over the budget above. Takes effect on the next generate.")
 	_refresh_gpu_fallback_menu()
 
-## Ticks the VRAM-exceeded fallback choice (cpu_tile_pass / reduce_working_res /
-## fail_with_error) from the bridge. The names must match `_on_gpu_fallback_choice`.
+## Ticks the VRAM-exceeded fallback choice (cpu_tile_pass / fail_with_error, rows 0 and 1 since IA-3) from the bridge.
+## The names must match `_on_gpu_fallback_choice`, which maps by id, not row.
 func _refresh_gpu_fallback_menu() -> void:
 	var cur := _bridge.gpu_vram_fallback()
 	_gpu_fallback_popup.set_item_checked(0, cur == "cpu_tile_pass")
-	_gpu_fallback_popup.set_item_checked(1, cur == "reduce_working_res")
-	_gpu_fallback_popup.set_item_checked(2, cur == "fail_with_error")
+	_gpu_fallback_popup.set_item_checked(1, cur == "fail_with_error")
 
 ## Serves the VRAM fallback choice: maps the item index to the engine's policy name and
 ## only re-ticks if the bridge accepted it.
@@ -5850,7 +5736,8 @@ func _build_lighting_menu(p: PopupMenu) -> void:
 	_lighting_popup.id_pressed.connect(_on_lighting)
 	_lighting_popup.about_to_popup.connect(_refresh_lighting_menu)
 	p.add_child(_lighting_popup)
-	p.add_submenu_item("Lighting rig defaults", "LightingRig")
+	## IA-3 (D-21): "for new worlds", as Relief exaggeration's row says it too.
+	p.add_submenu_item("Lighting rig defaults for new worlds", "LightingRig")
 	## **Missing until 2026-09-05, found auditing `command_index.gd`'s chrome
 	## skip.** `_light_source_idx` is a readout built with an empty `why` --
 	## "Silent chrome for one frame, exactly like the atlas stats row" above --
@@ -6319,7 +6206,7 @@ func _build_atlas_cache_menu(p: PopupMenu) -> void:
 	_atlas_popup.add_separator()
 	_atlas_popup.add_item("Clear atlas cache now…", ID_LOD_CLEAR_ATLAS)
 	_atlas_popup.set_item_tooltip(_atlas_popup.item_count - 1,
-		"The same action as Preferences > Memory > Clear caches..., confirmation and all -- one clearer with two entry points, since SS2.5 lists it in both groups.")
+		"The same action as Preferences > Memory > Clear caches (all worlds)..., confirmation and all -- one clearer with two entry points, since SS2.5 lists it in both groups.")
 	_atlas_popup.id_pressed.connect(func(id: int):
 		if id == ID_LOD_CLEAR_ATLAS:
 			_clear_caches()
@@ -6447,7 +6334,7 @@ func _refresh_atlas_cache_menu() -> void:
 		"%s\nRoot: %s" % [String(st.get("text", "")), String(st.get("root", ""))])
 	## **The tooltip has to move with the disabling, and until 2026-09-03 it did
 	## not.** This row was built with one build-time sentence -- *"The same
-	## action as Preferences > Memory > Clear caches..., confirmation and all"* --
+	## action as Preferences > Memory > Clear caches (all worlds)..., confirmation and all"* --
 	## and a comment here used to argue that Clear, unlike Export below, need
 	## not say why it goes dark. That was wrong for one reader in particular:
 	## `command_index.gd` takes a disabled row's tooltip as its `why`, so the
@@ -6468,7 +6355,7 @@ func _refresh_atlas_cache_menu() -> void:
 		_atlas_popup.set_item_tooltip(clear_idx,
 			"Nothing is baked for this world, so there is no cache to clear. Bake ALL levels & finalize (WORLD dock), or Refine detail for the current view above, first."
 			if chunks <= 0 else
-			"Deletes this world's %d baked chunk%s (%s), asking first. The same action as Preferences > Memory > Clear caches..., confirmation and all -- one clearer with two entry points, since SS2.5 lists it in both groups." % [
+			"Deletes this world's %d baked chunk%s (%s), asking first. The same action as Preferences > Memory > Clear caches (all worlds)..., confirmation and all -- one clearer with two entry points, since SS2.5 lists it in both groups." % [
 				chunks, "" if chunks == 1 else "s", String(st.get("bytes_text", "0 B"))])
 	## Export has exactly the same precondition Clear does -- an empty store
 	## exports an empty `PackedByteArray`, which would write a .zip holding
@@ -7000,6 +6887,36 @@ func _on_quality(id: int) -> void:
 ## re-test and force rows drive the gate. **The rows read the stored result**
 ## (`DccSettings.view3d_result()` through `View3DGate`'s static helpers), so
 ## building or opening this menu never creates the 3D view or runs the gate.
+## Window ▸ MAP VIEW's first four rows (IA-4): Fit world, Zoom in, Zoom out, Layers…. The desktop had no control for
+## any of them (G-1: the navpad is touch-only), so the keys and rows are the desktop's door to the very calls the
+## navpad and the Layers button make. Each row is a presentation, never a second zoom: `_on_map_view()` calls the
+## viewport's own `reset_view()` / `zoom_step()` and emits its own `layers_button_pressed`. Must never act on a
+## key press typed into a text field (`_typed_into_field()`): Ctrl+- in a field is the field's.
+func _build_map_view_rows(p: PopupMenu) -> void:
+	_live(p, "Fit world", ID_WIN_FIT_WORLD, KEY_MASK_CTRL | KEY_0)
+	p.set_item_tooltip(p.item_count - 1, "Frames the whole world in the view, as the navpad's ⌖ does (in the 3D view it frames the world in 3D).")
+	_live(p, "Zoom in", ID_WIN_ZOOM_IN, KEY_MASK_CTRL | KEY_EQUAL)
+	p.set_item_tooltip(p.item_count - 1, "One step closer about the view's centre, the navpad's + step.")
+	_live(p, "Zoom out", ID_WIN_ZOOM_OUT, KEY_MASK_CTRL | KEY_MINUS)
+	p.set_item_tooltip(p.item_count - 1, "One step further out about the view's centre, the navpad's − step.")
+	_live(p, "Layers…", ID_WIN_LAYERS)
+	p.set_item_tooltip(p.item_count - 1, "Opens the Layers popover, the same one the map's Layers button opens.")
+	p.id_pressed.connect(_on_map_view)
+
+## Serves Window ▸ MAP VIEW's four rows (`_build_map_view_rows()`); ignores every other id. Does nothing without a
+## viewport (a probe building the menus bare) and nothing when the press is the row's key typed into a text field.
+func _on_map_view(id: int) -> void:
+	if not [ID_WIN_FIT_WORLD, ID_WIN_ZOOM_IN, ID_WIN_ZOOM_OUT, ID_WIN_LAYERS].has(id) or _typed_into_field(id):
+		return
+	var vp: ViewportHost = _host.viewport if "viewport" in _host else null
+	if vp == null:
+		return
+	match id:
+		ID_WIN_FIT_WORLD: vp.reset_view()
+		ID_WIN_ZOOM_IN: vp.zoom_step(ViewportHost.ZOOM_BUTTON_STEP)
+		ID_WIN_ZOOM_OUT: vp.zoom_step(1.0 / ViewportHost.ZOOM_BUTTON_STEP)
+		ID_WIN_LAYERS: vp.layers_button_pressed.emit()
+
 func _build_view3d_rows(p: PopupMenu) -> void:
 	p.add_check_item("3D view", ID_WIN_VIEW_3D)
 	var row := p.item_count - 1
@@ -7073,13 +6990,37 @@ func _window(p: PopupMenu) -> void:
 	## layout records live as this popup's own check state (kept honest by
 	## `_sync_region_checks`), and `DccApp` publishes no reader for them.
 	_window_popup = p
+	## IA-3 / IA-4 (Ruling IK, proposal section 2, P-7, G-1): three bands. MAP VIEW first: what the map shows and
+	## how it is framed (Fit world, Zoom in and out, Layers…, 3D view, 3D capability, Diagnostics overlay); then
+	## REGIONS (the five region toggles and the Context panel's submenu); then WORKSPACE (Workspace, Session mode,
+	## Open windows, Layouts, Reset layout). Every row keeps its id; only the order and the band labels changed.
+	p.add_separator("MAP VIEW")
+	_build_map_view_rows(p)
+	## 3D-1's rows, then Diagnostics overlay: the 3D view is a way of showing the map, and the overlay draws on it.
+	_build_view3d_rows(p)
+	## `PARITY_AUDIT.md` §5 item 5: the reference's `#resOverlay` (Shift+D) --
+	## a top-right diagnostics HUD (`resource_overlay.gd`'s own header
+	## comment explains why "Resource" is a misnomer). Off by default,
+	## unlike the five region checks above -- this is a debug aid, not a
+	## layout region a "Reset layout" click should ever have to re-show.
+	p.add_check_item("Diagnostics overlay", ID_WIN_DIAG_OVERLAY)
+	var diag_idx := p.item_count - 1
+	_bind_accelerator(p, diag_idx, ID_WIN_DIAG_OVERLAY, KEY_MASK_SHIFT | KEY_D)
+	p.id_pressed.connect(func(id: int):
+		if id == ID_WIN_DIAG_OVERLAY:
+			_host.toggle_resource_overlay()
+			p.set_item_checked(diag_idx, _host.resource_overlay.visible))
+	p.add_separator("REGIONS")
 	## `WIN_REGION_IDS` for the order, `WIN_REGION_LABELS` for the wording --
 	## the same two sources `_layout_readout()` reads, so the save modal's
 	## rows cannot come to name a region this menu does not have, or miss one
 	## it does. The five labels were written out inline here until 2026-09-06,
 	## which made the readout a second copy of them.
 	for rid in WIN_REGION_IDS:
-		p.add_check_item(_region_label(rid), rid)
+		## IA-3 (D-10): the Context panel's check row reads "Show Context panel", so it does not carry the exact title
+		## of the submenu built under it. Only the row: the Save layout readout still names the region itself.
+		var label := _region_label(rid)
+		p.add_check_item("Show " + label if label == CONTEXT_PANEL_LABEL else label, rid)
 		p.set_item_checked(p.item_count - 1, true)
 		## PC-9 (§3.3, §3.8): the Context panel's submenu sits directly under
 		## its region row, as the mockup draws it, on every form factor (Ruling DX PQ13).
@@ -7103,45 +7044,7 @@ func _window(p: PopupMenu) -> void:
 			var wi := p.get_item_index(wid)
 			if wi >= 0:
 				p.set_item_checked(wi, _host.is_region_shown(wid)))
-	p.add_separator()
-
-	## SM-7: Session mode, between the region toggles and Diagnostics overlay --
-	## the mockup's A2 Window list (`design/story-menus-2026-10-17/mockup.html`
-	## `P_WIN`) draws it exactly there. A check row like the region toggles,
-	## because it is an on/off state the user reads back, and through
-	## `_bind_accelerator` so Ctrl+Shift+M is rebindable and listed by Help ▸
-	## Keyboard reference (which reads the live menus). Ctrl+Shift+M was free:
-	## `grep -rn "KEY_M\b" shell/` had no hits and `shortcuts_dialog.gd`'s
-	## `UNLISTED` names no M (2026-10-18, the §3.5 check re-run).
-	p.add_check_item("Session mode", ID_WIN_SESSION_MODE)
-	var sess_idx := p.item_count - 1
-	_bind_accelerator(p, sess_idx, ID_WIN_SESSION_MODE, KEY_MASK_CTRL | KEY_MASK_SHIFT | KEY_M)
-	p.set_item_tooltip(sess_idx, SESSION_MODE_TIP)
-	_session_check_rows.append([p, sess_idx])
-	p.about_to_popup.connect(func():
-		p.set_item_checked(sess_idx, _shell.is_session_mode()))
-	p.id_pressed.connect(func(id: int):
-		if id == ID_WIN_SESSION_MODE:
-			set_session_mode(not _shell.is_session_mode()))
-
-	## `PARITY_AUDIT.md` §5 item 5: the reference's `#resOverlay` (Shift+D) --
-	## a top-right diagnostics HUD (`resource_overlay.gd`'s own header
-	## comment explains why "Resource" is a misnomer). Off by default,
-	## unlike the five region checks above -- this is a debug aid, not a
-	## layout region a "Reset layout" click should ever have to re-show.
-	p.add_check_item("Diagnostics overlay", ID_WIN_DIAG_OVERLAY)
-	var diag_idx := p.item_count - 1
-	_bind_accelerator(p, diag_idx, ID_WIN_DIAG_OVERLAY, KEY_MASK_SHIFT | KEY_D)
-	p.id_pressed.connect(func(id: int):
-		if id == ID_WIN_DIAG_OVERLAY:
-			_host.toggle_resource_overlay()
-			p.set_item_checked(diag_idx, _host.resource_overlay.visible))
-	## 3D-1: after Diagnostics overlay, not before it -- SM-7's A2 order puts
-	## Session mode directly between the region toggles and Diagnostics
-	## overlay, and `_sessionmode_probe.gd` holds that adjacency.
-	_build_view3d_rows(p)
-	p.add_separator()
-
+	p.add_separator("WORKSPACE")
 	## WI-02: a real submenu over `DccShell.DOMAINS` -- the list itself is
 	## fixed so it's built once, like `_quality_popup`'s own tier list;
 	## `about_to_popup` only refreshes which row shows as the active domain,
@@ -7163,7 +7066,24 @@ func _window(p: PopupMenu) -> void:
 			_workspace_popup.set_item_checked(i, DccShell.DOMAINS[i].id == _shell.active_domain()))
 	_workspace_popup.id_pressed.connect(func(i: int):
 		_shell.select_domain(String(DccShell.DOMAINS[i - ID_LIST_WORKSPACE].id)))
-
+	## SM-7: Session mode. It sat between the region toggles and Diagnostics overlay (the mockup's A2 Window list,
+	## `design/story-menus-2026-10-17/mockup.html` `P_WIN`) until IA-3 put it in the WORKSPACE band, after
+	## Workspace, as Ruling IK's proposal section 2 orders it (a session is a way of working). A check row like the region toggles,
+	## because it is an on/off state the user reads back, and through
+	## `_bind_accelerator` so Ctrl+Shift+M is rebindable and listed by Help ▸
+	## Keyboard reference (which reads the live menus). Ctrl+Shift+M was free:
+	## `grep -rn "KEY_M\b" shell/` had no hits and `shortcuts_dialog.gd`'s
+	## `UNLISTED` names no M (2026-10-18, the §3.5 check re-run).
+	p.add_check_item("Session mode", ID_WIN_SESSION_MODE)
+	var sess_idx := p.item_count - 1
+	_bind_accelerator(p, sess_idx, ID_WIN_SESSION_MODE, KEY_MASK_CTRL | KEY_MASK_SHIFT | KEY_M)
+	p.set_item_tooltip(sess_idx, SESSION_MODE_TIP)
+	_session_check_rows.append([p, sess_idx])
+	p.about_to_popup.connect(func():
+		p.set_item_checked(sess_idx, _shell.is_session_mode()))
+	p.id_pressed.connect(func(id: int):
+		if id == ID_WIN_SESSION_MODE:
+			set_session_mode(not _shell.is_session_mode()))
 	## WI-03: `DccApp`'s own `AcceptDialog`s, listed live while `visible` and
 	## cleared+rebuilt on every `about_to_popup` -- the same rebuild-on-popup
 	## convention `_refresh_recent_worlds()` already uses above, because
@@ -7175,15 +7095,13 @@ func _window(p: PopupMenu) -> void:
 	p.add_submenu_item("Open windows", "OpenWindows")
 	_windows_popup.about_to_popup.connect(_refresh_open_windows)
 	_windows_popup.id_pressed.connect(_on_open_window)
-
-	p.add_separator()
-	_live(p, "Reset layout", ID_WIN_RESET)
 	## §2.6's `Save layout as…`, live since 2026-08-31. The reason that stood
 	## on it was true and inventoried its own fix: *"a named-preset section over
 	## data the shell is already holding, plus the read side that applies one."*
 	## That is all this is -- `DccSettings`' `layout` section and the two
 	## functions below it. Nothing new was needed on `DccShell`.
 	_build_layouts_menu(p)
+	_live(p, "Reset layout", ID_WIN_RESET)
 	p.id_pressed.connect(func(id: int):
 		_host.toggle_region(id)
 		_sync_region_checks(p, id))
@@ -7208,7 +7126,7 @@ func _build_layouts_menu(p: PopupMenu) -> void:
 	p.add_child(_layouts_popup)
 	p.add_submenu_item("Layouts", "Layouts")
 	p.set_item_tooltip(p.item_count - 1,
-		"Named snapshots of the five region toggles above, the active domain and its mode, and the domain rail's expansion -- plus the tool sheet's detent on the phone, which is recorded and restored for real since 2026-09-01. Reset layout is the built-in first entry; Save layout as… adds one and Forget layout… removes one. Generate, Sculpt, Cartography and Journey are seeded once on a first run and are ordinary saved layouts: forget them, or save over them, like any other.")
+		"Named snapshots of the five region toggles in REGIONS above, the active domain and its mode, and the domain rail's expansion -- plus the tool sheet's detent on the phone, which is recorded and restored for real since 2026-09-01. Reset layout is the built-in first entry; Save layout as… adds one and Forget layout… removes one. Generate, Sculpt, Cartography and Journey are seeded once on a first run and are ordinary saved layouts: forget them, or save over them, like any other.")
 	_refresh_layouts_menu()
 
 ## Rebuilds Window ▸ Layouts on every popup: Default, each saved layout (id = first + 1 +
@@ -7221,7 +7139,7 @@ func _refresh_layouts_menu() -> void:
 	_layout_names.clear()
 	_layouts_popup.add_item("Default (reset layout)", ID_WIN_LAYOUT_FIRST)
 	_layouts_popup.set_item_tooltip(0,
-		"Every region shown and the rail collapsed -- the layout the shell boots into. The same act as Reset layout above.")
+		"Every region shown and the rail collapsed -- the layout the shell boots into. The same act as Reset layout below.")
 	for name in DccSettings.layout_names():
 		_layout_names.append(String(name))
 		_layouts_popup.add_item(String(name), ID_WIN_LAYOUT_FIRST + _layout_names.size())
@@ -7357,7 +7275,7 @@ const SESSION_LAYOUT := "Session"
 ## readouts; keep the map, notes, timeline bar and planner"), resolved to this
 ## shell's surfaces by `dcc_shell.gd`'s Session-mode block. `_sessionmode_probe`
 ## checks each named item against the live shell.
-const SESSION_MODE_TIP := "For running a game or a writing session at the table. Hides the WORLD domain -- its rail mark and the Generate and Sculpt nodes, its dock (Generate, Planet, Geology, Hydrology, Climate, Ecology, World data, Terrain, Biomes), its sculpt and paint tool palette and RUN bar, and the right dock's pipeline and sculpt-stack readouts -- and disables the rows that start or reshape a world: File ▸ New world… and New world from selection…, Edit ▸ Reset generation parameters and Reset one stage, Window ▸ Workspace ▸ World, File ▸ Generate world, and on a tablet whose bar has a World menu World ▸ Generate world, Generation pipeline, Sculpt and Seed & size…; on a phone the GENERATE tab goes. Keeps the map, CIVIL and CARTO, the timeline bar, notes and the vault, the Journey planner and the Story menu. Switches to the layout named Session (seeded the first time) and back to the previous one when turned off; arrangement changes made meanwhile are kept as Session. The world, its generation settings and the undo history are not touched. Not remembered across restarts."
+const SESSION_MODE_TIP := "For running a game or a writing session at the table. Hides the WORLD domain -- its rail mark and the Generate and Sculpt nodes, its dock (Generate, Planet, Geology, Hydrology, Climate, Ecology, World data, Terrain, Biomes), its sculpt and paint tool palette and RUN bar, and the right dock's pipeline and sculpt-stack readouts -- and disables the rows that start or reshape a world: File ▸ New world…, Generate world, Reset generation parameters, Reset one stage and New world from selection…, Window ▸ Workspace ▸ World, and on a tablet whose bar has a World menu World ▸ Generate world, Generation pipeline, Sculpt and Seed & size…; on a phone the GENERATE tab goes. Keeps the map, CIVIL and CARTO, the timeline bar, notes and the vault, the Journey planner and the Story menu. Switches to the layout named Session (seeded the first time) and back to the previous one when turned off; arrangement changes made meanwhile are kept as Session. The world, its generation settings and the undo history are not touched. Not remembered across restarts."
 ## The reason every gated row carries while the mode is on.
 const SESSION_GATED_TIP := "Hidden by Session mode, which keeps generation out of reach at the table. Window ▸ Session mode, Ctrl+Shift+M, turns it off and brings this back."
 ## Refusal: a generation owns the engine. The draft check below reads the
@@ -7863,7 +7781,7 @@ const WIN_REGION_IDS: Array[int] = [ID_WIN_LEFT, ID_WIN_RIGHT, ID_WIN_TIMELINE,
 const WIN_REGION_LABELS := {
 	ID_WIN_LEFT: "Left dock",
 	ID_WIN_RIGHT: "Right dock",
-	ID_WIN_TIMELINE: "Timeline",
+	ID_WIN_TIMELINE: "Timeline strip",  ## IA-3 (D-4): the region's own name, so it is not read as Story ▸ Timeline
 	ID_WIN_STATUS: "Status bar",
 	ID_WIN_RAIL: "Domain rail",
 }

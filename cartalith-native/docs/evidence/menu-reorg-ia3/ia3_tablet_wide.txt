@@ -1,0 +1,9 @@
+IA3|FORM|asked=tablet booted=tablet dp=(1684.0, 1000.0) canvas=(1684.0, 1000.0)
+IA3|PASS|booted as tablet (asked tablet)
+IA3|PASS|a world is up
+IA3|PASS|set-up: a parameter moved off its default (sea_level)
+IA3|PASS|File â–¸ Reset generation parameters (moved from Edit) put sea_level back
+IA3|ZOOM|fit=1.16916 off=2.13080 after=1.16916
+IA3|PASS|positive control: the set-up moved the zoom off the fit
+IA3|PASS|Window â–¸ Fit world returned the zoom to reset_view's (1.16916 vs 1.16916)
+IA3|DONE fails=0

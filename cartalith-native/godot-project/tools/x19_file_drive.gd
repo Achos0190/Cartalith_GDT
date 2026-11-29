@@ -4,7 +4,8 @@ extends RefCounted
 ## it ran row 0, `New world…`. This presses and releases the mouse on File (real `InputEventMouse*` through
 ## `Viewport.push_input`), then a finger (`ScreenTouch` through `Input.parse_input_event`), and checks each time: the
 ## popup is open, it starts below the press point, no row ran, the New world dialog is closed; then Down and
-## Enter reach `Change locations…` (below the old fold) and the storage dialog opens.
+## Enter reach the last row (`Change locations…` until IA-3 removed it; `Export` since) and it opens. IA-3 runs the mouse
+## leg ten times (its bar: 0 misfires in 10 at 1600 x 900 `--density=1.0`) and prints the popup's natural height.
 ## Run on a touch-class window: 1600 x 900 `--force-touch --density=1.0` (a tablet) and 1280 x 800 `--force-touch`
 ## (the legacy aspect rule). Lines start "X19|"; a failed check prints "FAIL".
 ## Protects: `dcc_shell.gd::add_menu` -> `_fit_popup_below`.
@@ -15,6 +16,7 @@ var _app
 var _vp: Viewport
 var _fails := 0
 var _ids: PackedStringArray = []
+var _down_enter := true  ## IA-3: the Down-and-Enter half runs on the first mouse leg and the finger leg only
 
 
 func _l(s: String) -> void:
@@ -104,10 +106,14 @@ func _leg(tag: String, finger: bool) -> void:
 	## of 51 when it fits), so the claim is about the press point: the window starts below it.
 	_check(pr.position.y > c.y, "%s: popup top %.0f below the press point %.0f" % [tag, pr.position.y, c.y])
 	_check(pr.end.y <= _vp.get_visible_rect().size.y + 1.0, "%s: popup bottom %.0f inside the window" % [tag, pr.end.y])
-	## Below the old fold: Down to Change locations…, then Enter.
+	## IA-3: the popup's natural height (what it would be uncapped), the bar's "against today's 951" figure.
+	_l("%s|HEIGHT|natural=%.0f shown=%.0f rows=%d" % [tag, pop.get_contents_minimum_size().y, pr.size.y, pop.item_count])
+	if not _down_enter:
+		return
+	## The last row (the old fold was Change locations…, gone since IA-3): Down to Export ▸, then Enter opens it.
 	var want := -1
 	for i in pop.item_count:
-		if pop.get_item_text(i).begins_with("Change locations"):
+		if pop.get_item_text(i) == "Export":
 			want = i
 	var steps := 0
 	while pop.get_focused_item() != want and steps < 60:
@@ -115,8 +121,9 @@ func _leg(tag: String, finger: bool) -> void:
 		steps += 1
 	await DriveCtx.tap_key(_ctx, KEY_ENTER)
 	await _ctx.wait(0.8)
-	await _ctx.capture("x19_%s_change_locations" % tag)
-	_check(_storage_open(), "%s: Down and Enter reached Change locations… (row %d) and opened its dialog" % [tag, want])
+	await _ctx.capture("x19_%s_export" % tag)
+	var sub := pop.get_node_or_null(NodePath("FileExport")) as PopupMenu
+	_check(sub != null and sub.visible, "%s: Down and Enter reached Export (row %d, the last) and opened it" % [tag, want])
 
 
 func run(ctx) -> void:
@@ -139,7 +146,11 @@ func run(ctx) -> void:
 	await ctx.wait(1.0)
 	var mb := DriveCtx._menu_button(ctx, "File")
 	mb.get_popup().id_pressed.connect(func(id: int): _ids.append(str(id)))
-	await _leg("mouse", false)
+	## IA-3's bar: 0 misfires in 10 mouse clicks on File, then one finger, each followed by Down and Enter once.
+	for n in 10:
+		_down_enter = n == 0
+		await _leg("mouse%d" % n, false)
+	_down_enter = true
 	await _leg("finger", true)
 	await _close_all()
 	_l("DONE fails=%d" % _fails)

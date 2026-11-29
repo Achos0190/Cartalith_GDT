@@ -7483,7 +7483,7 @@ func open_storage_locations() -> void:
 			## the new root simply starts empty, which is the honest behaviour
 			## and the one a browser cache pane has.
 			var cache_note := DccTheme.label(
-				"The tile atlas baked by WORLD ▸ Generate ▸ Finalize lives here. Moving this root leaves the existing chunks in place and starts the new location empty; clear the old one from Preferences ▸ Memory ▸ Clear caches before you move it if you want the space back.",
+				"The tile atlas baked by WORLD ▸ Generate ▸ Finalize lives here. Moving this root leaves the existing chunks in place and starts the new location empty; clear the old one with Preferences ▸ Memory ▸ Clear caches (all worlds)… before you move it if you want the space back.",
 				"text_ghost", DccTheme.FS_MICRO)
 			cache_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 			## Desktop only, and this is load-bearing rather than tidying: a

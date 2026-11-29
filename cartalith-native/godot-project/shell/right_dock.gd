@@ -4598,7 +4598,7 @@ func _build_culture(body: Control) -> void:
 	var cs: Array = bridge.get_cultures()
 	if _culture_id < 0 or _culture_id >= cs.size():
 		DccWidgets.note(DccWidgets.section(body, "Culture"),
-			"No culture is selected. Pick one from Find on map (c prefix), a faction's Culture row or the Faith module.")
+			"No culture is selected. Pick one from Edit ▸ Search… (Ctrl+F, c prefix), a faction's Culture row or the Faith module.")
 		return
 	var key := String((cs[_culture_id] as Dictionary).get("key", ""))
 	for m in app.context_module_registry():

@@ -8,6 +8,8 @@ extends RefCounted
 ## dialog opened. Prints every pinnable key ("KEY|") so a before/after diff of the pinnable set can be taken.
 ## Lines start "X18|"; a failed check prints "FAIL".
 ## Protects: `menus.gd::_no_command_id` (and `_todo`/`_readout`/`_signpost`), `command_index.gd::find_pin`.
+## IA-3: the pin is an OLD one (`menu:17`, Change locations…, a row IA-3 removed); it must read as `menu:56` and the
+## chip must open the same dialog. Mutant for that half: `"menu:17": "menu:56",` deleted from `PIN_KEY_MOVES`.
 ## Mutant: `_readout`'s `p.add_item(text, _no_command_id())` back to `p.add_item(text)`; the shared-key check goes red (File's readout takes menu:17).
 
 var _ctx
@@ -97,7 +99,10 @@ func run(ctx) -> void:
 	_check(rows.size() > 300 and pinnable > 50, "the index is populated (rows=%d pinnable=%d)" % [rows.size(), pinnable])
 	_check(shared_readouts == 0, "no readout shares a pinnable row's key (%d do)" % shared_readouts)
 	_check(bad.is_empty(), "every pinnable key resolves to its own row (%s)" % " ;; ".join(bad))
-	_check(String(idx.find_pin("menu:17").get("title", "")) == "Change locations", "menu:17 resolves to Change locations")
+	## IA-3 (Q3): File ▸ Change locations… is gone, so no row carries `menu:17`; its stored pins read as `menu:56`
+	## (Preferences ▸ Storage locations…, the same dialog) through `DccSettings.PIN_KEY_MOVES`.
+	_check(idx.find_pin("menu:17").is_empty(), "IA-3: no row carries menu:17 any more")
+	_check(String(idx.find_pin("menu:56").get("title", "")) == "Storage locations", "menu:56 resolves to Storage locations")
 	_check(deselect_id == 82 and atlas_id == 89, "Deselect 82 and Export atlas 89 (got %d, %d)" % [deselect_id, atlas_id])
 
 	## The pin, stored the way `quick_bar_menu_pin.gd::_on_choice` stores it, then clicked with the mouse.
@@ -105,11 +110,12 @@ func run(ctx) -> void:
 	_app._quick_bar.refresh()   ## what `quick_bar_menu_pin.gd::_on_choice` does after its add
 	await ctx.wait(1.0)
 	var chip := {}
-	for e in DriveCtx.dump_ui(ctx, "Change locations"):
-		if String(e["class"]).contains("Button"):
+	## The chip draws the live row's title, elided ("Storage locatio…", measured 2026-11-29), so match its start.
+	for e in DriveCtx.dump_ui(ctx, "loc"):
+		if String(e["class"]).contains("Button") and (String(e["text"]).begins_with("Change loc") or String(e["text"]).begins_with("Storage loc")):
 			chip = e
 	_l("CHIP|add='%s' %s" % [why, str(chip)])
-	_check(not chip.is_empty() and bool(chip.get("enabled", false)), "the bar draws an enabled Change locations chip")
+	_check(not chip.is_empty() and bool(chip.get("enabled", false)), "the bar draws an enabled chip for the old pin (%s)" % str(chip.get("text", "none")))
 	await ctx.capture("x18_desktop_pin_chip")
 	var opened := false
 	if not chip.is_empty():
@@ -122,5 +128,7 @@ func run(ctx) -> void:
 				_l("DIALOG|%s" % (w as Window).title)
 		await ctx.capture("x18_desktop_pin_clicked")
 	_check(opened, "clicking the chip opened the storage-locations dialog")
-	DccSettings.quick_bar_remove("bar", "menu:17")
+	_l("PINS|%s" % str(DccSettings.quick_bar_value("bar")))
+	_check(str(DccSettings.quick_bar_value("bar")).contains("menu:56"), "IA-3: the stored old pin reads as menu:56")
+	DccSettings.quick_bar_remove("bar", "menu:56")
 	_l("DONE fails=%d" % _fails)

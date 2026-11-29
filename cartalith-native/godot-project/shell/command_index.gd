@@ -163,15 +163,24 @@ class_name CommandIndex
 ## its menu's name (`group`), so the WORD "world" stopped reaching the records
 ## rows. It cannot be an alias titled "World": Window ▸ Workspace ▸ World is a
 ## live row with that exact title, so `_has_menu_title()` would hide it forever.
+## **IA-3 (Ruling IK, proposal risk 1): old titles of moved rows, and rows that RUN.** An entry with `runs` (a live
+## row's pin key) is that row under its old title: "Zoom to fit" (audit X-11, a pointer that never ran) runs
+## Window ▸ Fit world; "Find on map" runs Edit ▸ Search…; "Change locations" runs Preferences ▸ Storage locations…;
+## "Draw a conflict" arms the Conflict tool. "Records ▸ Import" is a plain pointer (Import is a submenu; its rows keep
+## their titles). Renames whose old words are inside the new title (Clear caches, Context panel) need no alias.
 const EXTRAS: Array = [
-	{"title": "Zoom to fit", "blurb": "Frame the whole world in the viewport", "group": "View"},
+	{"title": "Zoom to fit", "blurb": "Window ▸ Fit world (Ctrl+0): frames the whole world in the view.", "group": "Window", "runs": "menu:67"},
+	{"title": "Find on map", "blurb": "Now Edit ▸ Search… (Ctrl+F), the same dialog under the name it has on every form.", "group": "Edit", "alias": true, "runs": "menu:23"},
+	{"title": "Change locations", "blurb": "Now Preferences ▸ Storage locations… (File's storage band was removed: it opened the same dialog).", "group": "Preferences", "alias": true, "runs": "menu:56"},
+	{"title": "Draw a conflict", "blurb": "Now the CIVIL palette's Conflict tool; Story ▸ Draw a conflict was removed. This row arms the tool.", "group": "Story", "alias": true, "runs": "tool:conflict"},
+	{"title": "Records ▸ Import", "blurb": "Moved: File ▸ Import ▸ (Maps, Heightmaps, GIS / GeoJSON, World Data, Assets), beside File ▸ Export.", "group": "File", "alias": true},
 	{"title": "Point sample", "blurb": "Read elevation, biome and climate under one cell", "group": "View"},
 	{"title": "Theme", "blurb": "Dark, Light or Follow system. Preferences ▸ Theme -- ☰ ▸ Preferences ▸ Theme on tablet, which also has a one-tap dark/light flip at ☰ ▸ Toggle theme", "group": "Preferences"},
 	{"title": "Import image", "blurb": "Moved: Assets ▸ ⧉ Asset library (Shift+A; ☰ on a tablet) opens the library, and its own Import image… in the rail foot imports into the focused slot.", "group": "Assets", "alias": true},
 	{"title": "Notes for this place", "blurb": "Now Story ▸ Note for the selection (Ctrl+Shift+N): the Context panel's Note tab, for the selected place or faction (any other subject says why it has no note).", "group": "Story", "alias": true},
 	{"title": "Right dock", "blurb": "Now the Context panel: Window ▸ Context panel (☰ ▸ Window on a tablet; on a phone, the selection sheet) shows or hides it, and the submenu under it opens Inspect, Note and Ask (Ctrl+1, Ctrl+2, Ctrl+3).", "group": "Window", "alias": true},
 	{"title": "Run pipeline", "blurb": "Now Generate world (Ctrl+R): File ▸ Generate world, or World ▸ Generate world on a tablet whose bar has a World menu. The same command under one label.", "group": "File", "alias": true},
-	{"title": "Records (was World)", "blurb": "The menu called World is Records now: ⧉ Data manager, Factions… (Ctrl+Shift+F), Places…, Markdown vault… (Ctrl+Shift+V), Browse & edit a note…, Places without notes…, World data tables…, Import and Sources & validation. Generate world (Ctrl+R) is in File. On a tablet whose bar has a World menu, that menu holds the WORLD domain's own rows.", "group": "Records"},
+	{"title": "Records (was World)", "blurb": "The menu called World is Records now: ⧉ Data manager, Factions… (Ctrl+Shift+F), Places…, Markdown vault… (Ctrl+Shift+V), Browse & edit a note…, Places without notes…, World data tables…, Name styles…, Settlement types…, Generation rules…, the frozen-town rows and Definitions. Generate world (Ctrl+R) and Import are in File. On a tablet whose bar has a World menu, that menu holds the WORLD domain's own rows.", "group": "Records"},
 	{"title": "Landmark icons", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens the Asset library on the points-of-interest family, whose slots landmark types draw with.", "group": "Assets"},
 	{"title": "Landmark label style", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens Cartography ▸ Labels, where a landmark's label style lives.", "group": "Assets"},
 ]
@@ -207,6 +216,26 @@ func build(app, bridge, refresh_first: bool = false) -> void:
 	_disambiguate_pin_keys()
 	for e in EXTRAS:
 		if bool(e.get("alias", false)) and _has_menu_title(String(e.get("title", ""))):
+			continue
+		## IA-3: an alias that RUNS. `runs` names the live row's pin key; the alias is that row under its old title
+		## (same popup, id or tool, so a press is the row's own press), never pinnable (pin the row itself) and never
+		## a `menu` row the assistant's catalogue would list twice (`llm_actions.gd` reads pinnable rows only). When the
+		## row is not on this bar, the entry falls back to a pointer below.
+		var target := find_pin(String(e.get("runs", ""))) if e.has("runs") else {}
+		if not target.is_empty():
+			var r: Dictionary = target.duplicate()
+			r["title"] = String(e["title"])
+			r["blurb"] = String(e.get("blurb", ""))
+			r["group"] = String(e.get("group", r.get("group", "Other")))
+			r["pin_key"] = "extra:" + _slug(String(e["title"]))
+			r["pinnable"] = false
+			r["why_not"] = "An old name: pin %s itself." % String(target.get("title", "the command"))
+			r["alias_of"] = String(e["runs"])
+			## An alias of a domain tool opens that domain first, as the menu row it replaces did (Story ▸ Draw a
+			## conflict selected CIVIL, whose workspace fills the tool's options only while it is the domain).
+			if String(r.get("kind", "")) == "tool" and r.has("domain"):
+				r["_select_domain"] = String(r["domain"])
+			_rows.append(r)
 			continue
 		_rows.append({
 			"title": String(e.get("title", "")),
@@ -671,6 +700,8 @@ func _fire(row: Dictionary) -> bool:
 	if String(row.get("kind", "")) == "tool":
 		if _app == null or not _app.has_method("arm_tool"):
 			return false
+		if row.has("_select_domain") and _app.has_method("select_domain"):
+			_app.select_domain(String(row["_select_domain"]))
 		_app.arm_tool(String(row["_tool"]))
 		return true
 	if String(row.get("kind", "")) == "dock":

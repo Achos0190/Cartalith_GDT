@@ -1,0 +1,10 @@
+  ok    no stored rebind of the cartwheel row (the user dir was wiped)
+  ok    the phone's menu model carries Records, not World (got ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"])
+  ok    the phone's File has Generate world after New world…
+  ok    the phone's Edit has neither map row (Ruling DX PQ10)
+  ok    the phone's Window ▸ Context panel has Inspect, Note and Ask and no MODULES band (got ["Inspect", "Note", "Ask (assistant)"])
+  ok    the phone has a PhoneMenu
+  ok    the MORE root names no World ▸ path
+  ok    MENU's Records popup finds the Records menu (EDIT W8)
+  ok    the data screen draws Records' rows (Factions…)
+RESULT: PASS (0 failed, 9 checks)

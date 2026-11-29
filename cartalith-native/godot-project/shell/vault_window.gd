@@ -5833,7 +5833,7 @@ func _pwn_filters(sec: Control, kinds: PackedStringArray) -> void:
 	DccWidgets.set_segment_on(cb, _pwn_conflict)
 	cb.disabled = not has_conflicts
 	cb.tooltip_text = "Keeps the places a conflict is attached to, directly or through their province (conflicts_touching_settlement)." \
-		if has_conflicts else "No conflict is recorded in this world. Draw one with Story ▸ Draw a conflict."
+		if has_conflicts else "No conflict is recorded in this world. Draw one with the CIVIL Conflict tool."
 
 ## A chip press: sets one filter, resets the page, rebuilds.
 func _pwn_set(what: String, value) -> void:

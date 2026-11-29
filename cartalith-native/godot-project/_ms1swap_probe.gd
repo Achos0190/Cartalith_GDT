@@ -1815,7 +1815,8 @@ func _rep_search(ph: Vector2i, tab: Vector2i) -> void:
 		var d = _app._desktop_search_dialog
 		_ok(d != old and not is_instance_valid(old), "find trip %d: the dialog is a new instance and the old one is freed" % t)
 		_ok(d != null and d.visible and String(_app._desktop_search_field.text) == "a", "find trip %d: open with its query ('%s')" % [t, str(_app._desktop_search_field.text) if d != null else "none"])
-		_ok(not str(_blockers()).contains("Find on map"), "find trip %d: the dialog holds nothing (%s)" % [t, str(_blockers())])
+		_ok(not str(_blockers()).contains("Search"),  ## the dialog's title since IA-3 ("Find on map" before)
+		 "find trip %d: the dialog holds nothing (%s)" % [t, str(_blockers())])
 		_ok(_app._desktop_search_results.get_child_count() > 0, "find trip %d: the results are filled again from the world (%d rows)" % [t, _app._desktop_search_results.get_child_count()])
 		if t == 1:
 			o0 = _orphans()

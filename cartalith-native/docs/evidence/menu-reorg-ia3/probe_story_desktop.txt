@@ -1,0 +1,104 @@
+STORY form=desktop_1366x768 touch=false
+STORY ok    menu bar titles are ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"]  -- ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"]
+STORY ok    no menu is titled Data any more  -- ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"]
+STORY ok    menu 'File' is drawn inside the 1366px-wide window  -- rect=[P: (96.0, 0.0), S: (40.0, 35.0)] row=[P: (96.0, 0.0), S: (438.0, 35.0)]
+STORY ok    menu 'Edit' is drawn inside the 1366px-wide window  -- rect=[P: (136.0, 0.0), S: (42.0, 35.0)] row=[P: (96.0, 0.0), S: (438.0, 35.0)]
+STORY ok    menu 'Assets' is drawn inside the 1366px-wide window  -- rect=[P: (178.0, 0.0), S: (54.0, 35.0)] row=[P: (96.0, 0.0), S: (438.0, 35.0)]
+STORY ok    menu 'Records' is drawn inside the 1366px-wide window  -- rect=[P: (232.0, 0.0), S: (63.0, 35.0)] row=[P: (96.0, 0.0), S: (438.0, 35.0)]
+STORY ok    menu 'Story' is drawn inside the 1366px-wide window  -- rect=[P: (295.0, 0.0), S: (49.0, 35.0)] row=[P: (96.0, 0.0), S: (438.0, 35.0)]
+STORY ok    menu 'Preferences' is drawn inside the 1366px-wide window  -- rect=[P: (344.0, 0.0), S: (82.0, 35.0)] row=[P: (96.0, 0.0), S: (438.0, 35.0)]
+STORY ok    menu 'Window' is drawn inside the 1366px-wide window  -- rect=[P: (426.0, 0.0), S: (62.0, 35.0)] row=[P: (96.0, 0.0), S: (438.0, 35.0)]
+STORY ok    menu 'Help' is drawn inside the 1366px-wide window  -- rect=[P: (488.0, 0.0), S: (46.0, 35.0)] row=[P: (96.0, 0.0), S: (438.0, 35.0)]
+STORY ok    a Records menu exists
+STORY ok    Records' rows are the proposal's §3.2 list, in order (PC-9 signpost)  -- ["⧉ Data manager", "|RECORDS", "Factions…", "Places…", "Markdown vault…", "Browse & edit a note…", "Places without notes…", "World data tables…", "Name styles…", "|RULES", "Settlement types…", "Generation rules…", "|TOWN LAYOUTS", "Check frozen towns…", "Re-lay all frozen towns…", "|SOURCES & VALIDATION", "Definitions"]
+STORY ok    File's row after New world… is Generate world  -- ["|WORLD", "New world…", "Generate world", "Reset generation parameters"]
+STORY ok    File ▸ Generate world is id 710 with Ctrl+R  -- idx=2
+STORY ok    File ▸ Export is a submenu (SM-3)
+STORY ok    File ▸ Import is a submenu (IA-3)
+STORY ok    Records has no Import ▸ or Sources & validation ▸ submenu (IA-3)
+STORY ok    every DataManagerWindow route row but the five dropped gaps appears exactly once (10 routes)  -- { 405: 1, 406: 1, 407: 1, 408: 1, 400: 1, 401: 1, 402: 1, 403: 1, 404: 1, 412: 1 }
+STORY ok    route id 400+i carries ROUTES[i]'s label  -- []
+STORY ok    World has no Export ▸ submenu any more (SM-3)
+STORY ok    File ▸ Export's rows are the proposal's §3.1 list, in order  -- ["|FOR THE TABLE", "Player map…", "DM / full map…", "|SHARE", "Export map image…", "|DATA", "Maps   tiles", "GIS / GeoJSON   .geojson", "World Data   map + atlas", "Assets   .zip"]
+STORY ok    Player map… carries Ctrl+Shift+E, rebindable
+STORY ok    Ctrl+Shift+E is used by exactly one row on the whole bar  -- [["File > Export > Player map…", 301989957]]
+STORY ok    Help ▸ Keyboard shortcuts lists Player map…
+STORY ok    Print sheet (PDF)… is not in File ▸ Export (IA-3)
+STORY ok    VTT battle map (grid + walls)… is not in File ▸ Export (IA-3)
+STORY ok    no world: Player / DM are refused with the No-world reason  -- No world yet. Generate or open one, then export it.
+STORY ok    closing File ▸ Export re-enables the preset rows for the keyboard
+STORY ok    Player map…'s tooltip says it hides whole layers, not DM-only items  -- The map image dialog with the players' preset: everything the map shows except Journey routes. This hides whole layers only -- nothing can be marked DM-only one place or label at a time yet, so a secret place on a shown layer still exports. Check the preview before sharing.
+STORY ok    Player map… with no world opens no dialog
+STORY ok    World ▸ Places without notes… is live (SM-5), id 731, with a tooltip  -- Opens the Markdown vault panel on the places that have no linked note -- settlements, provinces, continents or factions -- each with New from template… and Attach existing….
+STORY ok    Places… switches to CIVIL  -- civilization
+STORY ok    Records has no Timeline row or signpost and no row carries 722
+STORY ok    a Story menu exists
+STORY ok    Story's rows are the proposal's §3.3 list, in order  -- ["|TIME", "Timeline", "Political history of the selection", "Faction history…", "|JOURNEYS", "Journey planner", "Saved journeys…", "Travel library…", "|CONFLICTS & CAMPAIGNS", "Conflicts…", "Campaigns*", "|NOTES", "Note for the selection", "Places without notes is in Records", "Ask the assistant about the selection"]
+STORY ok    Story ▸ Saved journeys… is live with id 732 and a tooltip (SM-5/SM-6)  -- Lists every journey saved in this world (name, party, start year, length, mode); a row opens it in the Journey planner. Journeys are saved from the planner.
+STORY ok    Story ▸ Conflicts… is live with id 733 and a tooltip (SM-5/SM-6)  -- Lists every conflict in this world with its kind, years and sides, active or not in the Timeline cursor's year; a row selects it on the map and opens it in the right dock.
+STORY ok    Story ▸ Ask the assistant about the selection (LLM-3's id 901, PC-6's form) is enabled with a tooltip that names the Ask tab and says it is off until turned on  -- Opens the Context panel's Ask tab with the cursor in its input. One conversation lasts the session: it stays while you select other things, and New starts another. The chips above the input show what goes with your next message (the selection and the year), read when you press Send; tick Send: selection and year in Preferences ▸ Assistant to send them. Off until you turn the assistant on there; nothing is sent until then.
+STORY ok    Travel library left Records, the old World (SM-2 moved it to Story)
+STORY ok    Story ▸ Timeline accelerator is Ctrl+Shift+T  -- Ctrl+Shift+T
+STORY ok    Story ▸ Note for the selection accelerator is Ctrl+Shift+N  -- Ctrl+Shift+N
+STORY ok    Story ▸ Travel library… accelerator is Shift+L  -- Shift+L
+STORY ok    Story ▸ Journey planner accelerator is 
+STORY ok    id 723 is rebindable (went through _bind_accelerator)
+STORY ok    id 728 is rebindable (went through _bind_accelerator)
+STORY ok    Ctrl+Shift+T is used by exactly one row on the whole bar  -- [["Story > Timeline", 301989972]]
+STORY ok    Ctrl+Shift+N is used by exactly one row on the whole bar  -- [["Story > Note for the selection", 301989966]]
+STORY ok    Ctrl+Shift+M is used by exactly one row on the whole bar  -- [["Window > Session mode", 301989965]]
+STORY ok    Ctrl+Shift+M is Window ▸ Session mode (SM-7), rebindable  -- [["Window > Session mode", 301989965]]
+STORY ok    Help ▸ Keyboard shortcuts lists Story ▸ Timeline  -- 38
+STORY ok    Help ▸ Keyboard shortcuts lists Story ▸ Note for the selection  -- 38
+STORY ok    no world: the place rows are disabled with a reason  -- No world yet. Generate or open one first.
+STORY ok    no world: the campaigns readout prints no count  -- Campaigns this year — no world
+STORY ok    closing Story re-enables the accelerator rows for the keyboard
+STORY ok    generating: the campaigns readout says so  -- Campaigns this year — generating
+STORY ok    generating: the place rows say a generation is running  -- A generation is running. The selection is read when it finishes.
+STORY ok    the probe world has settlements  -- 216
+STORY ok    with a world: Player map… is enabled  -- The map image dialog with the players' preset: everything the map shows except Journey routes. This hides whole layers only -- nothing can be marked DM-only one place or label at a time yet, so a secret place on a shown layer still exports. Check the preview before sharing.
+STORY ok    player preset opens the dialog with switches { "rivers": true, "ways": true, "labels": true, "icons": true, "territory": true, "coast": true, "routes": false, "colour_paint": true }  -- visible=true got={ "rivers": true, "ways": true, "labels": true, "icons": true, "territory": true, "coast": true, "routes": false, "colour_paint": true } title=Export map image · Player map
+STORY SHOT C:/cw/ia3_scratch/out/shots/story/story_desktop_1366x768_export_player.png
+STORY ok    dm preset opens the dialog with switches { "rivers": true, "ways": true, "labels": true, "icons": true, "territory": true, "coast": true, "routes": true, "colour_paint": true }  -- visible=true got={ "rivers": true, "ways": true, "labels": true, "icons": true, "territory": true, "coast": true, "routes": true, "colour_paint": true } title=Export map image · DM / full map
+STORY ok    Export map image… opens the dialog without a preset title  -- Export map image
+STORY ok    the CIVIL workspace provides the story rows
+STORY ok    card: Open in city viewer… replaces Open city layout  -- Open in city viewer…
+STORY ok    card: the one note row reads Note… / Open note, and civ.vault_note is gone  -- Note…
+STORY ok    card: Add event is in Place here  -- place
+STORY ok    card: Add event to timeline here ▸ Battle · Siege · Front · Arrow  -- ["Battle", "Siege", "Front", "Arrow"]
+STORY ok    card: Add event's tooltip names the gap (Q7)  -- Records a conflict at the Timeline cursor's year: a battle or a siege here, or a front or an arrow starting here. Only these four kinds can be recorded -- free timeline events (a founding, a coronation) have no store yet.
+STORY ok    Add event ▸ Battle records one battle at the cursor's year  -- 0 -> 1 { "id": 1, "name": "", "kind": "battle", "start_year": 0, "sides": [], "outcome": "", "points": [(174.5, 49.5)], "active": true }
+STORY ok    Add event ▸ Front arms the Conflict tool, kind front, first point placed  -- conflict front 1
+STORY ok    card: Plan journey from here is an enabled Go row
+STORY ok    card: Journey to here is disabled with its reason while no start is pending  -- Pick a start first: right-click it ▸ Plan journey from here (or arm the Route tool and click a first stop).
+STORY SHOT C:/cw/ia3_scratch/out/shots/story/story_desktop_1366x768_card.png
+STORY ok    Plan journey from here arms Route with this cell as its first stop  -- route 1
+STORY ok    with a start pending, Journey to here is enabled
+STORY ok    Journey to here commits the route and opens the planner on it (desktop: its window; touch: the swap)  -- routes 0 -> 1
+STORY ok    world, nothing selected: Note for the selection is disabled with the no-place reason  -- Nothing selected. Select a place, a faction or a conflict on the map or in a list first.
+STORY ok    world: the campaigns readout counts this year  -- Campaigns in year 0: 1
+STORY ok    a settlement is current: both place rows are enabled
+STORY ok    Political history of the selection opens Inspect at its history section  -- history=InspectHistory:<VBoxContainer#1957230063095>
+STORY ok    Note for the selection opens the Context panel's Note tab  -- note
+STORY ok    note rows: the throw-away vault binds and settlement 0 attaches SmNoteA.md  -- { "ok": true, "error": "", "vault_id": "vault_324a00022ba99b67" }
+STORY ok    Note for the selection reaches the place's bound vault note (SmNoteA.md)  -- SmNoteA.md
+STORY ok    ... and the binding is the vault's own link, not a second store
+STORY ok    note rows: settlement 1 has no note before the row is pressed
+STORY ok    a place with no note: the row's Note tab offers Create (nothing created by looking)
+STORY ok    pressing Create writes the file in the vault and binds it to the place  -- Settlements/Hurngarngarnhaskcairn.md
+STORY ok    Faction history… opens the Factions window
+STORY ok    Story ▸ Timeline switches to CIVIL  -- civilization
+STORY ok    Story has no Draw a conflict row (IA-3)
+STORY ok    the "Draw a conflict" alias is a tool row  -- tool
+STORY ok    and running it arms the CIVIL Conflict tool
+STORY ok    Draw a conflict (alias) arms the CIVIL Conflict tool  -- civilization / conflict
+STORY ok    Travel library… opens its window
+STORY ok    Story ▸ Places without notes is a signpost (PC-9, finding M3)
+STORY ok    Records ▸ Places without notes… opens the vault panel on its section
+STORY ok    Story ▸ Saved journeys… opens its window
+STORY ok    Story ▸ Conflicts… opens its window listing every conflict (1 in the store)  -- rows=1
+STORY ok    Journey planner opens the planner (desktop, PC-8: in its own window, the map still shown)  -- civilization
+STORY SHOT C:/cw/ia3_scratch/out/shots/story/story_desktop_1366x768_world.png
+STORY SHOT C:/cw/ia3_scratch/out/shots/story/story_desktop_1366x768_story.png
+STORY SHOT C:/cw/ia3_scratch/out/shots/story/story_desktop_1366x768_file_export.png
+STORY RESULT 97 checks, 0 failed (desktop_1366x768)

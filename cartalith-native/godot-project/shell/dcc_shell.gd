@@ -11257,7 +11257,7 @@ func _ensure_desktop_search_dialog() -> void:
 	if _desktop_search_dialog != null:
 		return
 	var dlg := AcceptDialog.new()
-	dlg.title = "Find on map"
+	dlg.title = "Search"  ## IA-3 (P-6): the name of the Edit row that opens it, "Find on map" until then
 	dlg.ok_button_text = "Close"
 	dlg.min_size = Vector2i(400, 420)
 	add_child(dlg)

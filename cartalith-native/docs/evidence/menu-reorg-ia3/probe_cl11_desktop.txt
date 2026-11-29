@@ -1,0 +1,126 @@
+CL11 FORM desktop at (1600, 1000) touch=false
+CL11 ok    A0: thirteen kinds, the owner's twelve plus the inn (PP-7) beside the tavern, in order  -- ["tavern", "inn", "shop", "smithy", "temple", "shrine", "guild", "gate", "well", "ruin", "camp", "mine", "other"]
+CL11 ok    A0: every kind has a pictogram of its own except `other`, the stated dot
+CL11 ok    A0: a refused placement records nothing (unknown kind, off-grid)
+CL11 ok    A1: free on-screen spots exist  -- 4
+CL11 ok    A1: the CARTO workspace owns the tool
+CL11 ok    A1: the tool is armed and is a tap tool (a placing tool, not a drawing one)
+CL11 ok    A1: the right dock holds the pin palette, which offers every legacy kind
+CL11 ok    A2: a click on the map drops the pin and asks for its name
+CL11 ok    A2: ... and an answer names the tavern
+CL11 ok    A2: one POI, a tavern named as typed  -- [{ "id": 1, "x": 286.728618421053, "y": 128.597993421053, "kind": "tavern", "kind_label": "Tavern", "name": "The Gilded Mug", "index": 0 }]
+CL11 ok    A2: two undo steps: the drop, then the name (Ruling FD)  -- 1 -> 3
+CL11 ok    A2: the overlay has it
+CL11 ok    A2: it stands where the click was (grid 286.73,128.60 vs 286.73,128.60)
+CL11 ok    A3: the smithy answer names a second POI
+CL11 ok    A3: two POIs, the second a smithy  -- [{ "id": 1, "x": 286.728618421053, "y": 128.597993421053, "kind": "tavern", "kind_label": "Tavern", "name": "The Gilded Mug", "index": 0 }, { "id": 2, "x": 286.728618421053, "y": 168.130641447368, "kind": "smithy", "kind_label": "Smithy", "name": "Ironhand Forge", "index": 1 }]
+CL11 ok    A3: two more undo steps (drop, name)
+CL11 ok    A3: the two have different stored ids, both at least 1
+CL11 ok    A4: an empty name keeps the pin unnamed (one step for the drop, none for a name)  -- asked true
+CL11 ok    A4: undo takes the unnamed pin away again
+CL11 shot cl11_placed_desk.png
+CL11 ok    B0: the pin is white with no note ((0.9725, 0.9647, 0.9412, 1.0))
+CL11 ok    B1: a left click on the pin head opens the card
+CL11 ok    B1: the request is about that one POI, source click  -- [{ "kind": "poi", "id": 0, "dist": 17.1154174804688, "label": "The Gilded Mug" }]
+CL11 ok    B1: the click selected it, one history step  -- { "kind": "poi", "id": 0 }
+CL11 ok    B1: the card has a NOTE band  -- ["header|The Gilded Mug · poi", "rule|", "band|OBJECT", "action|Rename “The Gilded Mug”…", "action|Move “The Gilded Mug”", "action|Change kind…", "rule|", "action|Delete “The Gilded Mug”", "rule|", "band|NOTE", "action|Note…", "rule|", "band|GO / MEASURE", "action|Centre view here", "action|Measure from here", "action|Sculpt here", "action|Cross-section from here", "rule|", "band|INFO", "action|Copy coordinate"]
+CL11 ok    B1: with no vault the card has ONE note row, Note…, enabled (Ruling FJ: it opens the vault, where a folder is connected)  -- [{ "id": "note.open", "section": "note", "enabled": true, "tap": "Note", "chip": 1, "callable": <anonymous lambda>(self lambda), "label": "Note…", "chip_label": "Note", "detail": "No vault folder is connected yet." }]
+CL11 ok    B1: edit-from-context rows: Rename, Move, Change kind, Delete  -- ["el.poi_rename", "el.poi_move", "el.poi_kind", "el.poi_delete", "note.open", "global.centre", "global.measure_from", "world.sculpt_here", "world.section_from", "global.copy_coordinate"]
+CL11 shot cl11_card_desk.png
+CL11 ok    B2: the throw-away vault binds
+CL11 ok    B2: the card offers the one Note… row  -- ["header|The Gilded Mug · poi", "rule|", "band|OBJECT", "action|Rename “The Gilded Mug”…", "action|Move “The Gilded Mug”", "action|Change kind…", "rule|", "action|Delete “The Gilded Mug”", "rule|", "band|NOTE", "action|Note…", "rule|", "band|GO / MEASURE", "action|Centre view here", "action|Measure from here", "action|Sculpt here", "action|Cross-section from here", "rule|", "band|INFO", "action|Copy coordinate"]
+CL11 ok    B3: pressing it opens the vault on this POI (Ruling FJ)  -- poi 1
+CL11 ok    B3: the vault's place panel offers Create with the folder chooser
+CL11 ok    B3: the note is on disk, in the suggested folder, and names the POI  -- Points of interest/The Gilded Mug.md
+CL11 ok    B3: it is bound to the POI's stored id  -- [{ "link_id": "link_10d948394e5614eb", "path": "Points of interest/The Gilded Mug.md", "selection": "", "selection_label": "Whole document", "status": "connected", "entity_label": "The Gilded Mug", "local_changes": false }]
+CL11 ok    B3: the overlay says the POI has a note
+CL11 ok    B3: the pin is orange ((0.9412, 0.549, 0.1333, 1.0))
+CL11 ok    B3: the other POI is still white ((0.9725, 0.9647, 0.9412, 1.0))
+CL11 shot cl11_orange_desk.png
+CL11 ok    B4: the card now offers Open note (the one row)  -- ["header|The Gilded Mug · poi", "rule|", "band|OBJECT", "action|Rename “The Gilded Mug”…", "action|Move “The Gilded Mug”", "action|Change kind…", "rule|", "action|Delete “The Gilded Mug”", "rule|", "band|NOTE", "action|Open note", "rule|", "band|GO / MEASURE", "action|Centre view here", "action|Measure from here", "action|Sculpt here", "action|Cross-section from here", "rule|", "band|INFO", "action|Copy coordinate"]
+CL11 ok    B4: Open shows the vault on this POI (Ruling FJ: it no longer shows the Note tab)  -- poi
+CL11 ok    B5: the Context panel shows the POI (Inspect page title)  -- { "kind": "poi", "id": 0 }
+CL11 ok    C1: the card carries Move
+CL11 ok    C1: Move put it at the destination click
+CL11 ok    C1: one undo step  -- 5 -> 6
+CL11 ok    C1: its note is still bound (the id did not change)
+CL11 ok    C2: undo puts it back exactly
+CL11 ok    C2: ... and the overlay follows
+CL11 ok    C2: redo moves it again (to where the move put it)
+CL11 ok    C3: rename
+CL11 ok    C3: one undo step, the note still bound
+CL11 ok    C3: the same name records nothing
+CL11 ok    C3: undo restores the name
+CL11 ok    C4: change kind
+CL11 ok    C4: one undo step
+CL11 ok    C4: undo restores the kind
+CL11 ok    C5: the card carries Delete
+CL11 ok    C5: deleted, one undo step
+CL11 ok    C5: the selection of it was dropped
+CL11 ok    C5: the overlay follows
+CL11 ok    C6: undo of the delete restores it with its id  -- [{ "id": 1, "x": 286.728618421053, "y": 128.597993421053, "kind": "tavern", "kind_label": "Tavern", "name": "The Gilded Mug", "index": 0 }, { "id": 2, "x": 286.728618421053, "y": 168.130641447368, "kind": "smithy", "kind_label": "Smithy", "name": "Ironhand Forge", "index": 1 }]
+CL11 ok    C6: and its note is still bound
+CL11 ok    C6: and it is orange again ((0.9412, 0.549, 0.1333, 1.0))
+CL11 ok    C7: the first undo reverts the name only
+CL11 ok    C7: undoing the second placement leaves one
+CL11 ok    C7: redo brings it back with the same id
+CL11 ok    D0: two POIs to save  -- 2
+CL11 ok    D1: with the list empty but the counter moved the member is written (a retired id stays retired)
+CL11 ok    D1: the two come back
+CL11 ok    D2: saved with two POIs
+CL11 ok    D3: reopened
+CL11 ok    D3: ids, positions, kinds and names survive the reopen  -- [{ "id": 1, "x": 286.728618421053, "y": 128.597993421053, "kind": "tavern", "kind_label": "Tavern", "name": "The Gilded Mug", "index": 0 }, { "id": 2, "x": 286.728618421053, "y": 168.130641447368, "kind": "smithy", "kind_label": "Smithy", "name": "Ironhand Forge", "index": 1 }]
+CL11 ok    D3: the overlay shows them after the reopen
+CL11 ok    D3: the note binding survives (links in the vault store)
+CL11 ok    D4: the undo history is session-only: nothing to undo after the reopen
+CL11 ok    D5: a POI placed after the reopen gets a never-used id  -- { "id": 4, "x": 286.728618421053, "y": 128.597993421053, "kind": "well", "kind_label": "Well", "name": "Old Well" }
+CL11 ok    D6: a new world has no POIs
+CL11 ok    D6: and its save has no pois.json (older saves are byte-compatible)
+CL11 ok    D7: reopen the two-POI save
+CL11 ok    D7: two POIs again
+CL11 ok    E1: the smithy is found by its name  -- [{ "name": "Ironhand Forge", "kind": "poi", "subtitle": "Smithy · at grid (286, 168)", "x": 286.728618421053, "y": 168.130641447368, "entity": "poi", "id": 1 }]
+CL11 ok    E2: the tavern is found by a part of its name, with its list index as id
+CL11 ok    E3: and by its kind
+CL11 ok    E4: the hit carries the pin's position
+CL11 ok    E5: choosing the hit selects the POI  -- { "kind": "poi", "id": 1 }
+CL11 ok    F0: a town with a layout exists
+CL11 ok    F1: a POI beside the town and one far away
+CL11 ok    F2: the viewer shows the near POI as a pin and not the far one  -- ["gate"]
+CL11 ok    F3: its head picks it through the viewer's own hit test  -- idx 12 got 12 tip (630.908, 145.6838) head (630.908, 126.7838) pr 9.0
+CL11 ok    F3: 40 px beside the head picks nothing of this pin
+CL11 ok    F4: the pin is in the model frame: its tip is near the market anchor (within the 850 m radius)
+CL11 shot cl11_viewer_desk.png
+CL11 ok    F5: undoing both leaves the two POIs the legs worked on
+CL11 ok    G0: the default style is pins
+CL11 ok    G0: an unknown value is refused, not stored
+CL11 ok    G1: an isolated landmark exists
+CL11 style pins: landmark r=7.72 pad=2.00; POI r=8.15
+CL11 ok    G2 landmark pins: the head centre picks in all three tests  -- [true, true, true]
+CL11 ok    G2 landmark pins: a pad and 2 px beside the tip (outside the narrow stem) picks in none  -- [false, false, false]
+CL11 ok    G3 landmark pins: the pin's head is drawn (white, (0.9725, 0.9647, 0.9412, 1.0))
+CL11 ok    G4 POI pins: the head picks in every test  -- [true, true, true, true]
+CL11 ok    G4 POI pins: a pad and 2 px beside the tip picks in none  -- [false, false, false, false]
+CL11 ok    G5 POI pins: the head is drawn, orange ((0.9412, 0.549, 0.1333, 1.0))
+CL11 shot cl11_pins_desk.png
+CL11 ok    G6 pins: a click on the POI opens the card for it  -- [{ "kind": "poi", "id": 0, "dist": 17.1153869628906, "label": "The Gilded Mug" }]
+CL11 ok    G6 pins: a click on the landmark opens the card for it  -- [{ "kind": "landmark", "id": 332, "dist": 16.2116088867188 }]
+CL11 ok    G7 pins: 200 random points, the landmark tests agree (disagreements 0, hits 33)
+CL11 style circles: landmark r=8.07 pad=4.00; POI r=8.15
+CL11 ok    G2 landmark circles: a point on the ring's own disc (0.8 r beside the anchor) picks in all three tests  -- [true, true, true]
+CL11 ok    G2 landmark circles: a point just beyond the ring's radius plus its pad (above the anchor) picks in none  -- [false, false, false]
+CL11 ok    G2 landmark circles: the edge of the ring plus its pad picks, 1.5 px beyond does not  -- [true, true, true] / [false, false, false]
+CL11 ok    G3 landmark circles: nothing white at the pin's head position ((0.6353, 0.6078, 0.3569, 1.0)): the pin is not drawn
+CL11 ok    G3 landmark circles: the ring's stroke is drawn at its radius ((0.5843, 0.7333, 0.7765, 1.0) differs from terrain)
+CL11 ok    G4 POI circles: the disc beside the anchor picks in every test  -- [true, true, true, true]
+CL11 ok    G4 POI circles: a point just beyond the disc's radius plus its pad picks in none  -- [false, false, false, false]
+CL11 ok    G5 POI circles: the disc is drawn around the anchor, orange ((0.9412, 0.549, 0.1333, 1.0): this POI has a note)
+CL11 shot cl11_circles_desk.png
+CL11 ok    G6 circles: a click on the POI opens the card for it  -- [{ "kind": "poi", "id": 0, "dist": 2.445068359375, "label": "The Gilded Mug" }]
+CL11 ok    G6 circles: a click on the landmark opens the card for it  -- [{ "kind": "landmark", "id": 332, "dist": 2.42013549804688 }]
+CL11 ok    G7 circles: 200 random points, the landmark tests agree (disagreements 0, hits 32)
+CL11 ok    G8: the choice is on disk under [marker_style] style  -- 0
+CL11 ok    G8: a fresh load reads it back
+CL11 ok    G8: and back to pins on disk
+CL11 ok    G9: Assets has no Marker style submenu (IA-3)  -- ["⧉ Asset library", "⧉ Sprite sheet slicer (▦)", "Import asset pack .zip…", "Open pack in library…", "Pack report…", "Import folder of art…", "Compare pack with library…", "", "Asset pack", "Icon families", "Texture sets", "Landmark types…", "", "Apply library to map", "Clear library…   destructive"]
+CL11 ok    G9: search still finds Marker style, as CARTO's dock row
+CL11 ---- 116 checks, PASS ----

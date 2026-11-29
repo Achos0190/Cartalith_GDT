@@ -1,0 +1,6 @@
+mut_id exit 0
+mut_alias exit 1
+mut_key exit 1
+MUT|id|KILLED|DIFF|FAIL|id 600 (Edit Reset generation parameters) is gone but is not in the drop table
+MUT|alias|KILLED|IA3|FAIL|the old title 'Find on map' is found once by title (0)
+MUT|key|KILLED|IA3|FAIL|Ctrl+0 returned the zoom to reset_view's (1.62596 vs 1.20442)

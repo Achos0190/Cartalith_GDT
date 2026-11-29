@@ -173,7 +173,7 @@ func _refresh() -> void:
 		return
 	if not bool(_bridge.has_world):
 		_readout.text = "No world"
-		DccWidgets.note(_body, "No world yet. Generate or open one, then draw a conflict with Story ▸ Draw a conflict.")
+		DccWidgets.note(_body, "No world yet. Generate or open one, then draw a conflict with the CIVIL Conflict tool.")
 		return
 	var all: Array = _bridge.conflict_list()
 	var year := int(_bridge.get_civ_year())

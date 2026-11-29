@@ -951,21 +951,24 @@ func _leg_g() -> void:
 	var cfg2 := ConfigFile.new()
 	cfg2.load(DccSettings.CONFIG_PATH)
 	_ok("G8: and back to pins on disk", String(cfg2.get_value("marker_style", "style", "")) == "pins")
-	## The menus carry it and agree.
-	var menus = app.get("menus")
-	var pops: Array = menus._marker_style_popups if menus != null else []
-	_ok("G9: Assets has a Marker style submenu (the Preferences one moved to CARTO by F31)", pops.size() >= 1, str(pops.size()))
-	if pops.size() >= 1:
-		menus._on_marker_style(menus.ID_GFX_MARKER_STYLE_FIRST + 1)
-		await _frames(4)
-		_ok("G9: choosing Circles in the menu stores it", DccSettings.marker_style() == "circles")
-		var ticks_ok := true
-		for pop in pops:
-			ticks_ok = ticks_ok and (pop as PopupMenu).is_item_checked(1) and not (pop as PopupMenu).is_item_checked(0)
-		_ok("G9: and every submenu is ticked to match", ticks_ok)
-		menus._on_marker_style(menus.ID_GFX_MARKER_STYLE_FIRST)
-		await _frames(2)
-		_ok("G9: Pins in the menu goes back", DccSettings.marker_style() == "pins")
+	## IA-3 (Ruling IK, D-20): Assets ▸ Marker style is gone; CARTO ▸ Style holds the choice, and the command index
+	## lists that control as the "Marker style" dock row.
+	var assets_mb: MenuButton = null
+	for ch in app.menu_bar_row.get_children():
+		if ch is MenuButton and (ch as MenuButton).text == "Assets":
+			assets_mb = ch
+	var assets_rows: Array = []
+	if assets_mb != null:
+		for i in assets_mb.get_popup().item_count:
+			assets_rows.append(assets_mb.get_popup().get_item_text(i))
+	_ok("G9: Assets has no Marker style submenu (IA-3)", assets_mb == null or not assets_rows.has("Marker style"), str(assets_rows))
+	var cidx := CommandIndex.new()
+	cidx.build(app, app.bridge)
+	var dock_row := false
+	for r in cidx.all():
+		if String(r["title"]) == "Marker style" and String(r["kind"]) == "dock":
+			dock_row = true
+	_ok("G9: search still finds Marker style, as CARTO's dock row", dock_row)
 
 
 # ---- touch ---------------------------------------------------------------------------------------------------------------

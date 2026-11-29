@@ -4,7 +4,7 @@ extends RefCounted
 ## Run: `fennara_drive.py GODOT --shell phone|tablet|desktop res://tools/ia2_dock_drive.gd --dll … --out … --root …`, with
 ## `IA2_FORM` set to the form asked for (asserted first). Fresh settings (the launcher's empty APPDATA): nothing pinned.
 ## What it checks, each line "IA2|PASS|…" or "IA2|FAIL|…":
-##   - every action 6.4 lists (59 as written, `LISTED` below, the 18 style presets as one entry) has a `kind: "dock"` row
+##   - every action 6.4 lists (59 as written, 58 since IA-3 gave Generation rules a menu row; `LISTED` below, the 18 style presets as one entry) has a `kind: "dock"` row
 ##     whose title is that title, found through the `.` scope (`DccShell._search_result_set(". " + title)`, the call the
 ##     palette renders from); the 18 presets are 18 rows; New seed, Generate roads and Settlement types are typed into
 ##     the real search field with key events (Ctrl+F on desktop and tablet, the Search button on the phone) and their
@@ -41,14 +41,14 @@ const LISTED := {
 		"Arm none:", "Generate roads", "Clear ways & journeys", "Open Journey Planner", "Travel library",
 		"Open factions", "Settlement types", "Recalculate territories", "Generate provinces", "Clear territory",
 		"Analyse contested borders", "Run diffusion", "Match trade flows", "Add year",
-		"Simulate (collapse / recovery)", "Generation rules"],
+		"Simulate (collapse / recovery)"],  ## "Generation rules" left: IA-3 gave it Records ▸ RULES (a menu row)
 	"cartography": ["Save look", "Load look", "Reset to quality tier", "Marker style", "Add stop", "Reverse ramp",
 		"Reset all biome colours", "Paint on the map", "Fill an area", "New colour layer", "Clear colour paint",
 		"Hide colour paint", "Data overlays", "Generate labels", "Apply base to this role's labels",
 		"Clear all labels", "Place this family", "Clear all icons"],
 }
 const PLAIN := ["dock:world.new_seed", "dock:civilization.generate_roads", "dock:world.show_fauna",
-	"dock:civilization.settlement_types", "dock:world.mode_a", "dock:civilization.generation_rules"]
+	"dock:civilization.settlement_types", "dock:world.mode_a"]
 const NOT_PLAIN := ["dock:world.bake_depth", "dock:cartography.marker_style", "dock:cartography.style_0",
 	"dock:cartography.place_this_family", "dock:cartography.apply_role_base", "dock:cartography.save_look",
 	"dock:cartography.load_look", "dock:world.sculpt_commit"]

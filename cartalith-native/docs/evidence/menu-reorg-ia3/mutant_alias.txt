@@ -1,0 +1,43 @@
+IA3|FORM|asked=desktop booted=desktop dp=(1600.0, 900.0) canvas=(1600.0, 900.0)
+IA3|PASS|booted as desktop (asked desktop)
+IA3|PASS|a world is up
+IA3|PASS|set-up: a parameter moved off its default (sea_level)
+IA3|PASS|File â–¸ Reset generation parameters (moved from Edit) put sea_level back
+IA3|ZOOM|fit=1.20442 off=2.19505 after=1.20442
+IA3|PASS|positive control: the set-up moved the zoom off the fit
+IA3|PASS|Window â–¸ Fit world returned the zoom to reset_view's (1.20442 vs 1.20442)
+IA3|FILE|["WORLD", "New worldâ€¦", "Generate world", "Reset generation parameters", "Reset one stage", "New world from selectionâ€¦", "PROJECT", "Open projectâ€¦", "Recent worlds", "Save project", "Save asâ€¦", "Autosave", "Autosave interval   every 5 min", "Revert to last save", "Close project", "Show project on disk", "Share projectâ€¦", "FILES IN AND OUT", "Import", "Export"]
+IA3|PASS|File has Import and no Change locationsâ€¦
+IA3|PASS|File â–¸ Reset one stage â–¸ 01 Planet put planet.g back
+IA3|PASS|File â–¸ Import â–¸ Heightmaps opened the Data manager
+IA3|PASS|Edit reads Searchâ€¦ and holds no reset row
+IA3|PASS|Edit â–¸ Searchâ€¦ opened the dialog titled Search
+IA3|PASS|'. zoom to fit' draws the Zoom to fit row
+IA3|ALIAS|before=1.62596 fit=1.20442
+IA3|PASS|the Zoom to fit row is pressed from a zoom off the fit
+IA3|FAIL|the old title 'Find on map' is found once by title (0)
+IA3|PASS|the old title 'Change locations' is found once by title (1)
+IA3|PASS|the old title 'Draw a conflict' is found once by title (1)
+IA3|PASS|the old title 'Records â–¸ Import' is found once by title (1)
+IA3|PASS|the old title 'Zoom to fit' is found once by title (1)
+IA3|PASS|the Zoom to fit alias runs Fit world (; 1.20442 vs 1.20442)
+IA3|PASS|Records â–¸ Generation rulesâ€¦ opened its window
+IA3|PASS|Records â–¸ Settlement typesâ€¦ opened its window
+IA3|PASS|Records â–¸ Definitions opened the Data manager
+IA3|PASS|Preferences â–¸ Storage locationsâ€¦ opened the storage dialog
+IA3|PASS|Preferences draws 'Lighting rig defaults for new worlds'
+IA3|PASS|Preferences draws 'Relief exaggeration for new worlds'
+IA3|PASS|Preferences draws 'Clear caches (all worlds)â€¦'
+IA3|PASS|Preferences no longer draws 'Anti-aliasing Â· anisotropy'
+IA3|PASS|Preferences no longer draws '3D viewport defaults'
+IA3|ZOOMROWS|z0=1.20442 in=1.35000 out=1.35000
+IA3|PASS|Window â–¸ Zoom in / Zoom out step by 1.35 (1.35000, 1.35000)
+IA3|ZOOMKEYS|z0=1.20442 ctrl= 1.35000 ctrl- 1.35000
+IA3|PASS|Ctrl+= and Ctrl+- step by 1.35 (1.35000, 1.35000)
+IA3|PASS|positive control: the keys left the zoom off the fit
+IA3|PASS|Ctrl+0 returned the zoom to reset_view's (1.20442 vs 1.20442)
+IA3|PASS|Ctrl+- in a focused text field leaves the zoom alone (1.62596 vs 1.62596)
+IA3|PASS|Window â–¸ Layersâ€¦ opened the Layers popover
+IA3|PASS|Window â–¸ Show Context panel toggled its region (true -> false)
+IA3|PASS|Window â–¸ Timeline strip toggled its region (true -> false)
+IA3|DONE fails=1

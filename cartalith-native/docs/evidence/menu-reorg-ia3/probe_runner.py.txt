@@ -1,0 +1,41 @@
+"""Run a committed `_*_probe.tscn` from the worktree in the IA-3 scratch project, windowed, under C:/cw/.win_lock.
+python -I probe.py NAME OUT_TXT [godot args...] [-- probe args]   (headless when 'HEADLESS' is the first godot arg)
+Fresh APPDATA / LOCALAPPDATA / CARTALITH_CONFIG_PATH every run. Kills only its own process tree."""
+import os, pathlib, shutil, subprocess, sys, time
+G = "C:/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+SRC = pathlib.Path("C:/cw/ia3_wt/cartalith-native/godot-project")
+ROOT = pathlib.Path("C:/cw/ia3_scratch/root")
+PROJ = ROOT / "godot-project"
+LOCK = pathlib.Path("C:/cw/.win_lock")
+name, out, rest = sys.argv[1], sys.argv[2], sys.argv[3:]
+for ext in (".gd", ".tscn"):
+    shutil.copy(SRC / (name + ext), PROJ / (name + ext))
+head = rest and rest[0] == "HEADLESS"
+if head:
+    rest = ["--headless"] + rest[1:]
+app = ROOT / "probe_appdata"
+shutil.rmtree(app, ignore_errors=True)
+(app / "a").mkdir(parents=True); (app / "l").mkdir()
+env = dict(os.environ, APPDATA=str(app / "a"), LOCALAPPDATA=str(app / "l"), CARTALITH_CONFIG_PATH=str(app / "a" / "settings.cfg"))
+made = False
+if not head:
+    while not made:
+        try:
+            LOCK.mkdir(); made = True
+        except FileExistsError:
+            time.sleep(5)
+    (LOCK / "owner").write_text("ia3 probe.py pid %d %s %s" % (os.getpid(), name, time.ctime()))
+try:
+    with open(out, "w", encoding="utf-8", errors="replace") as f:
+        p = subprocess.Popen([G, "--path", str(PROJ)] + rest[:rest.index("--")] + [name + ".tscn"] + rest[rest.index("--"):] if "--" in rest
+                             else [G, "--path", str(PROJ)] + rest + [name + ".tscn"], stdout=f, stderr=subprocess.STDOUT, env=env)
+        try:
+            rc = p.wait(timeout=1200)
+        except subprocess.TimeoutExpired:
+            subprocess.run(["taskkill", "/T", "/F", "/PID", str(p.pid)], capture_output=True)
+            rc = "TIMEOUT"
+    print(name, "exit", rc)
+finally:
+    if made:
+        (LOCK / "owner").unlink(missing_ok=True)
+        LOCK.rmdir()

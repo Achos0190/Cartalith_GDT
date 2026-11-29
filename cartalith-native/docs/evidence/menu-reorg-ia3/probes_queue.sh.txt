@@ -1,0 +1,12 @@
+#!/bin/sh
+cd C:/cw/ia3_scratch
+mkdir -p out/shots
+python -I probe.py _pc9menus_probe out/pc9_desktop.txt --resolution 1600x1000 -- --shots C:/cw/ia3_scratch/out/shots/pc9_desktop
+python -I probe.py _pc9menus_probe out/pc9_tablet.txt --resolution 1024x768 -- --force-touch --shots C:/cw/ia3_scratch/out/shots/pc9_tablet
+python -I probe.py _pc9menus_probe out/pc9_phone.txt --resolution 393x852 -- --force-touch --shots C:/cw/ia3_scratch/out/shots/pc9_phone
+python -I probe.py _storymenus_probe out/story_desktop.txt -- --vp 1366x768 --out C:/cw/ia3_scratch/out/shots/story
+python -I probe.py _sessionmode_probe out/session_desktop.txt -- --vp 1366x768 --out C:/cw/ia3_scratch/out/shots/session
+python -I probe.py _xcheck_probe out/xcheck.txt --resolution 1600x900
+python -I probe.py _cl11_probe out/cl11_desktop.txt -- --vp 1600x1000 --out C:/cw/ia3_scratch/out/shots/cl11
+sh run.sh C:/cw/ia3_scratch/root C:/cw/ia3_scratch/out res://tools/x19_file_drive.gd x19_tablet1000 tablet
+for f in pc9_desktop pc9_tablet pc9_phone story_desktop session_desktop xcheck cl11_desktop; do echo "== $f"; grep -iE "FAIL|RESULT|DONE|SCRIPT ERROR|Parse Error" out/$f.txt | head -12; done

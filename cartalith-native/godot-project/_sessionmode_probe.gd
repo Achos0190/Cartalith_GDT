@@ -62,8 +62,9 @@ var _form := "desktop"
 ## The rows Session mode must disable, by menu path, per form factor. The
 ## tablet has no Edit menu of its own and holds the generation rows in World
 ## (DS-03 / Ruling CK Q2); its Window menu is under ☰.
+## IA-3 (Ruling IK Q4): the two reset rows are File's on the desktop and phone now (they were Edit's).
 const GATED_DESKTOP: Array = ["File > New world…", "File > New world from selection…",
-	"Edit > Reset generation parameters", "Edit > Reset one stage",
+	"File > Reset generation parameters", "File > Reset one stage",
 	"Window > Workspace > World", "File > Generate world"]
 const GATED_TABLET: Array = ["File > New world…", "File > New world from selection…",
 	"World > Generate world", "World > Reset generation parameters", "World > Reset one stage",
@@ -331,8 +332,10 @@ func _ready() -> void:
 	if si < 0:
 		_finish()
 		return
-	_check("it sits between the region toggles and Diagnostics overlay (A2)",
-		winp.get_item_index(DccMenus.ID_WIN_DIAG_OVERLAY) == si + 1
+	## IA-3 (Ruling IK, proposal section 2): Session mode moved from between the region toggles and Diagnostics
+	## overlay (SM-7's A2) to the WORKSPACE band, directly after Workspace and below every region toggle.
+	_check("it sits directly after Workspace, below the region toggles (IA-3)",
+		si > 0 and winp.get_item_text(si - 1) == "Workspace"
 			and winp.get_item_index(DccMenus.ID_WIN_RAIL) < si)
 	_check("its accelerator is Ctrl+Shift+M and it is rebindable",
 		winp.get_item_accelerator(si) == ACCEL and menus.is_rebindable_shortcut(DccMenus.ID_WIN_SESSION_MODE),

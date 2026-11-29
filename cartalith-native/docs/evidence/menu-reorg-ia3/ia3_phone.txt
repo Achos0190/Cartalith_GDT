@@ -1,0 +1,9 @@
+IA3|FORM|asked=phone booted=phone dp=(384.0, 832.0) canvas=(450.0, 975.0)
+IA3|PASS|booted as phone (asked phone)
+IA3|PASS|a world is up
+IA3|PASS|set-up: a parameter moved off its default (sea_level)
+IA3|PASS|File â–¸ Reset generation parameters (moved from Edit) put sea_level back
+IA3|ZOOM|fit=3.38211 off=6.16390 after=3.38211
+IA3|PASS|positive control: the set-up moved the zoom off the fit
+IA3|PASS|Window â–¸ Fit world returned the zoom to reset_view's (3.38211 vs 3.38211)
+IA3|DONE fails=0

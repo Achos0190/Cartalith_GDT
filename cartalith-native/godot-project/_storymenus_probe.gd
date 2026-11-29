@@ -78,15 +78,17 @@ var world_p: PopupMenu
 
 ## World's rows below the head row, as the proposal's §3.2 table lists them
 ## (separators by caption). Travel library… closed RECORDS until SM-2 moved it.
+## IA-3 (Ruling IK): no signposts; World data tables… and Name styles… close RECORDS; RULES and TOWN LAYOUTS
+## bands; Import moved to File; SOURCES & VALIDATION is Definitions alone (the five gap routes left, Q5).
 const WORLD_ROWS: Array = ["⧉ Data manager", "|RECORDS", "Factions…", "Places…",
-	"Markdown vault…", "Browse & edit a note…", "Places without notes…", "Timeline is in Story ▸ Timeline",
-	"|TECHNICAL", "World data tables…", "Name styles…", "Import", "Sources & validation",
-	"Export is in File ▸ Export"]
+	"Markdown vault…", "Browse & edit a note…", "Places without notes…",
+	"World data tables…", "Name styles…", "|RULES", "Settlement types…", "Generation rules…",
+	"|TOWN LAYOUTS", "Check frozen towns…", "Re-lay all frozen towns…", "|SOURCES & VALIDATION", "Definitions"]
 
 ## File ▸ Export ▸'s rows, the proposal's §3.1 table in A2's order. The DATA
 ## band is the four `ROUTES` Export rows as `_add_route_rows` labels them.
 const FILE_EXPORT_ROWS: Array = ["|FOR THE TABLE", "Player map…", "DM / full map…",
-	"|SHARE", "Export map image…", "Print sheet (PDF)…", "VTT battle map (grid + walls)…",
+	"|SHARE", "Export map image…",
 	"|DATA", "Maps   tiles", "GIS / GeoJSON   .geojson", "World Data   map + atlas", "Assets   .zip"]
 
 ## Story's rows, the proposal's §3.3 table in the mockup's (A2) order. The
@@ -95,7 +97,7 @@ const FILE_EXPORT_ROWS: Array = ["|FOR THE TABLE", "Player map…", "DM / full m
 ## PC-6: the assistant row is "Ask the assistant about the selection" once the panel has Ask.
 const STORY_ROWS: Array = ["|TIME", "Timeline", "Political history of the selection",
 	"Faction history…", "|JOURNEYS", "Journey planner", "Saved journeys…", "Travel library…",
-	"|CONFLICTS & CAMPAIGNS", "Conflicts…", "Draw a conflict", "Campaigns*",
+	"|CONFLICTS & CAMPAIGNS", "Conflicts…", "Campaigns*",
 	"|NOTES", "Note for the selection", "Places without notes is in Records", "Ask the assistant about the selection"]
 ## The rows SM-2 drew disabled, built by SM-5/SM-6: row -> the id it must carry
 ## (written as literals, not read from `DccMenus`, so a renumbered id fails here).
@@ -285,11 +287,13 @@ func _ready() -> void:
 	var file_mb := _menu_button("File")
 	var fexp: PopupMenu = _sub(file_mb.get_popup(), "Export") if file_mb != null else null
 	_check("File ▸ Export is a submenu (SM-3)", fexp != null)
-	var route_pops: Array = [fexp]
-	for t in ["Import", "Sources & validation"]:
-		var sp := _sub(world, t)
-		_check("World ▸ %s is a submenu" % t, sp != null)
-		route_pops.append(sp)
+	## IA-3: Import is File's (Q2), and Definitions sits in Records itself; the five Sources & validation gap
+	## routes are in no menu (Q5), so "every route once" means every route but those five.
+	var fimp: PopupMenu = _sub(file_mb.get_popup(), "Import") if file_mb != null else null
+	_check("File ▸ Import is a submenu (IA-3)", fimp != null)
+	_check("Records has no Import ▸ or Sources & validation ▸ submenu (IA-3)", _sub(world, "Import") == null and _sub(world, "Sources & validation") == null)
+	var route_pops: Array = [fexp, fimp, world]
+	var dropped_gaps := ["sources_external", "sources_connected", "sources_registry", "val_check", "val_repair"]
 	var mislabelled: Array = []
 	for sp in route_pops:
 		if sp == null:
@@ -302,8 +306,12 @@ func _ready() -> void:
 				var want_label := String(DataManagerWindow.ROUTES[id - DccMenus.ID_DATA_ROUTE_FIRST]["label"])
 				if not (sp as PopupMenu).get_item_text(i).begins_with(want_label):
 					mislabelled.append("%d=%s" % [id, (sp as PopupMenu).get_item_text(i)])
-	var once := seen.size() == DataManagerWindow.ROUTES.size() and seen.values().all(func(v): return v == 1)
-	_check("every DataManagerWindow route row appears exactly once (%d routes)" % DataManagerWindow.ROUTES.size(),
+	var leaked: Array = []
+	for id in seen:
+		if dropped_gaps.has(String(DataManagerWindow.ROUTES[int(id) - DccMenus.ID_DATA_ROUTE_FIRST]["id"])):
+			leaked.append(id)
+	var once := seen.size() == DataManagerWindow.ROUTES.size() - dropped_gaps.size() and leaked.is_empty() 		and seen.values().all(func(v): return v == 1)
+	_check("every DataManagerWindow route row but the five dropped gaps appears exactly once (%d routes)" % (DataManagerWindow.ROUTES.size() - dropped_gaps.size()),
 		once, str(seen))
 	_check("route id 400+i carries ROUTES[i]'s label", mislabelled.is_empty(), str(mislabelled))
 	_check("World has no Export ▸ submenu any more (SM-3)", _sub(world, "Export") == null)
@@ -325,11 +333,9 @@ func _ready() -> void:
 	_check("Places… switches to CIVIL", app.active_domain() == "civilization", app.active_domain())
 	app.select_domain("world")
 	await _frames(3)
-	## PC-9 (finding M3): Records' Timeline row is a signpost; no row carries 722.
-	var tsi := _index_of(world, "Timeline is in Story ▸ Timeline")
-	_check("Records ▸ Timeline is a disabled signpost carrying no command id",
-		tsi >= 0 and world.is_item_disabled(tsi) and world.get_item_metadata(tsi) == DccMenus.META_SIGNPOST
-			and world.get_item_index(DccMenus.ID_WORLD_TIMELINE) < 0, "idx=%d" % tsi)
+	## PC-9 (finding M3) made Records' Timeline row a signpost and IA-3 removed it; no row carries 722.
+	_check("Records has no Timeline row or signpost and no row carries 722",
+		_index_of(world, "Timeline is in Story ▸ Timeline") < 0 and world.get_item_index(DccMenus.ID_WORLD_TIMELINE) < 0)
 	app.select_domain("world")
 	await _frames(3)
 
@@ -452,11 +458,9 @@ func _sm3(fexp: PopupMenu) -> void:
 	var listed: Array = app.shortcuts_dialog._collect_from_menus()
 	_check("Help ▸ Keyboard shortcuts lists Player map…",
 		listed.any(func(e): return String(e[2]) == "Player map…"), "")
+	## IA-3 (Q5): the two unbuilt writers left the menu (they are backlog rows).
 	for t in ["Print sheet (PDF)…", "VTT battle map (grid + walls)…"]:
-		var i := _index_of(fexp, t)
-		_check("%s is disabled with its reason" % t,
-			i >= 0 and fexp.is_item_disabled(i) and fexp.get_item_tooltip(i).length() > 20,
-			fexp.get_item_tooltip(i) if i >= 0 else "missing")
+		_check("%s is not in File ▸ Export (IA-3)" % t, _index_of(fexp, t) < 0)
 	_check("no world: Player / DM are refused with the No-world reason",
 		fexp.is_item_disabled(pl) and fexp.is_item_disabled(dm)
 			and fexp.get_item_tooltip(pl).begins_with("No world"), fexp.get_item_tooltip(pl))
@@ -480,10 +484,12 @@ func _sm3_presets() -> void:
 	var pl := _index_of(fexp, "Player map…")
 	_check("with a world: Player map… is enabled", not fexp.is_item_disabled(pl), fexp.get_item_tooltip(pl))
 	fexp.popup_hide.emit()
+	## `coast` (the export's own province line, `1d00869f`) is on in both presets: the Player preset hides Journey
+	## routes only (`EXPORT_PLAYER_TIP`). This list missed it until IA-3's run of the probe (stale since that commit).
 	for preset in [["player", DccMenus.ID_EXPORT_PLAYER, {"rivers": true, "ways": true, "labels": true,
-			"icons": true, "territory": true, "routes": false, "colour_paint": true}],
+			"icons": true, "territory": true, "coast": true, "routes": false, "colour_paint": true}],
 			["dm", DccMenus.ID_EXPORT_DM, {"rivers": true, "ways": true, "labels": true,
-			"icons": true, "territory": true, "routes": true, "colour_paint": true}]]:
+			"icons": true, "territory": true, "coast": true, "routes": true, "colour_paint": true}]]:
 		fexp.id_pressed.emit(int(preset[1]))
 		await _frames(4)
 		var d = app.export_dialog
@@ -857,9 +863,18 @@ Bound text.
 	_check("Story ▸ Timeline switches to CIVIL", app.active_domain() == "civilization", app.active_domain())
 	app.select_domain("world")
 	await _frames(3)
-	story.id_pressed.emit(DccMenus.ID_STORY_DRAW_CONFLICT)
+	## IA-3 (Q6): Story ▸ Draw a conflict is gone; its old title is an alias row that arms the tool.
+	_check("Story has no Draw a conflict row (IA-3)", story.get_item_index(DccMenus.ID_STORY_DRAW_CONFLICT) < 0)
+	var cidx := CommandIndex.new()
+	cidx.build(app, app.bridge)
+	var draw: Dictionary = {}
+	for r in cidx.all():
+		if String(r["title"]) == "Draw a conflict":
+			draw = r
+	_check("the \"Draw a conflict\" alias is a tool row", String(draw.get("kind", "")) == "tool", str(draw.get("kind", "missing")))
+	_check("and running it arms the CIVIL Conflict tool", not draw.is_empty() and cidx.run_search(draw) == "")
 	await _frames(4)
-	_check("Draw a conflict arms the CIVIL Conflict tool",
+	_check("Draw a conflict (alias) arms the CIVIL Conflict tool",
 		app.active_domain() == "civilization" and String(app.armed_tool) == "conflict",
 		"%s / %s" % [app.active_domain(), app.armed_tool])
 	app.arm_tool("inspect")

@@ -290,7 +290,7 @@ func _build_height_row(col: VBoxContainer) -> void:
 	_height_value.text = "×%.2f" % x
 	_height_slider.value_changed.connect(set_height)
 	_height_box.add_child(_height_slider)
-	var note := DccTheme.label("Remembered in Preferences ▸ 3D viewport defaults for the next session · never saved with the world", "text_dim", _fs(DccTheme.FS_SMALL))
+	var note := DccTheme.label("Remembered in Preferences ▸ 3D height for the next session · never saved with the world", "text_dim", _fs(DccTheme.FS_SMALL))
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_height_box.add_child(note)
 

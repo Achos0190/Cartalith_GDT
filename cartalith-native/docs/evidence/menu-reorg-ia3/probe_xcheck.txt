@@ -1,0 +1,16 @@
+[FAIL] bar has 7 MenuButtons  got=80 want=7
+       TIP: How much of the map's look is rendered: Balanced drops local contrast and the paper's ageing mottle, Performance also drops paper grain, forest stippling and the geology tint, and Ultra adds extra light directions, stronger occlusion and more local contrast. Recommended for this machine: quality -- currently quality.
+	windows_read_data_files_in_registry: Registry lookup failed to get layer manifest files.
+         TIP: The default, and already what happens on any GPU failure: the stage runs on the CPU instead. The world still generates, more slowly -- but that stage comes out as it does with GPU acceleration off, so the same seed can give a different world than a run where the GPU took it.
+         TIP: Repaints the shell chrome. The map canvas stays dark either way -- a light map is a style preset, not a theme consequence. The map's own palette is chosen in CARTO ▸ Style ▸ Look, on the style chips (Antique, Ink, Watercolor, Print) and the Base look beside them.
+         TIP: How a pen's pressure maps to stroke strength. Linear is the pen as it reports; Soft eases light pressure in; Firm holds back until a harder press. Applies to sculpt and paint with a pen; a mouse or a finger carries no pressure.
+         TIP: How a pen's pressure maps to stroke strength. Linear is the pen as it reports; Soft eases light pressure in; Firm holds back until a harder press. Applies to sculpt and paint with a pen; a mouse or a finger carries no pressure.
+         TIP: How a pen's pressure maps to stroke strength. Linear is the pen as it reports; Soft eases light pressure in; Firm holds back until a harder press. Applies to sculpt and paint with a pen; a mouse or a finger carries no pressure.
+    16 EN   id=929  - 'Recent & bookmarks'
+         TIP: Adds a Recent & bookmarks tab: the selection history as a list, and the subjects you bookmark.
+[FAIL] distinct accelerators  got=38 want=18
+[PASS] accelerator collisions  got=0 want=0
+[PASS] storage rows carrying META_READOUT (File's storage band is gone since IA-3)  got=0 want=0
+[PASS] Close project before the FILES IN AND OUT band (IA-3)  got=true want=true
+[FAIL] Delete disabled when delete_selection() is false  got=false want=true
+[DONE] failures=3
