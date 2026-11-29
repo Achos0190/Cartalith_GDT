@@ -9,6 +9,11 @@
       "Edit(cartalith-native/docs/CHANGELOG.md)"
     ]
   },
+  "statusLine": {
+    "type": "command",
+    "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/usage_status.py\"",
+    "refreshInterval": 60
+  },
   "hooks": {
     "PreToolUse": [
       {
@@ -17,6 +22,28 @@
           {
             "type": "command",
             "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStart": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent_ledger.py\"",
+            "timeout": 10
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent_ledger.py\"",
             "timeout": 10
           }
         ]

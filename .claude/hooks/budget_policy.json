@@ -1,0 +1,22 @@
+{
+  "_what": "Agent cap, model and effort per launch, read by .claude/hooks/guard.py. Owner rules (2026-11-29): use 90-95% of each 5-hour window; 3 builders + a verifier is the standard batch, up to 6 when the budget allows; Sonnet at max effort where reliable, Opus only where needed; no new Fable agents (park on a 529). Edit here, never in a brief.",
+  "five_hour_target_pct": 92,
+  "five_hour_hard_stop_pct": 95,
+  "five_hour_window_hours": 5,
+  "pace": [
+    {"name": "behind pace: spend", "below_ratio": 0.8, "max_total": 6, "max_opus": 3},
+    {"name": "on pace", "below_ratio": 1.1, "max_total": 4, "max_opus": 2},
+    {"name": "ahead of pace: slow", "below_ratio": 99, "max_total": 2, "max_opus": 1}
+  ],
+  "near_target": {"name": "at 90-95%: last Sonnet only", "from_pct": 90, "max_total": 1, "max_opus": 0},
+  "week": {"tight_from_pct": 90, "tight_max_total": 2, "tight_max_opus": 1, "stop_from_pct": 97},
+  "no_usage_data": {"name": "no usage data", "max_total": 3, "max_opus": 2},
+  "models": {
+    "default": "sonnet",
+    "sonnet_effort": "max",
+    "opus_required_marker": "OPUS-REQUIRED",
+    "opus_task_words": ["verify", "verifier", "audit", "design", "scope", "research", "generation", "engine", "climate", "terrain", "hard bug", "regression", "reproduce"],
+    "deny_models": ["fable"]
+  },
+  "stale_agent_hours": 8
+}

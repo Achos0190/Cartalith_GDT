@@ -144,18 +144,116 @@ def main():
     elif tool in ("Edit", "Write", "NotebookEdit"):
         check_path(ti.get("file_path") or ti.get("notebook_path") or "")
     elif tool == "Agent":
+        new = dict(ti)
         prompt = ti.get("prompt", "")
+        text = (ti.get("description", "") + " " + prompt).lower()
+        mp = _load(POLICY_FILE, {}).get("models", {})
+        model = (ti.get("model") or mp.get("default", "sonnet")).lower()
+        if ti.get("subagent_type") == "fork":
+            model = "opus"  # a fork always runs on this session's model
+        if model in mp.get("deny_models", []):
+            deny(f"no new {model} agents (owner: park on a 529, new agents use Opus or Sonnet)")
+        tier, running, opus = current_tier()
+        if running >= tier["max_total"]:
+            deny(f"agent cap reached: {running} running, '{tier['name']}' allows {tier['max_total']} "
+                 f"(.claude/hooks/budget_policy.json). Wait for an agent to report.")
+        required = mp.get("opus_required_marker", "OPUS-REQUIRED") in prompt
+        opus_kind = required or any(w in text for w in mp.get("opus_task_words", []))
+        if model == "opus" and not opus_kind:
+            model = "sonnet"  # Opus only where needed: this task reads as a Sonnet task
+        if model == "opus" and opus >= tier["max_opus"]:
+            if required:
+                deny(f"Opus cap reached: {opus} Opus running, '{tier['name']}' allows {tier['max_opus']}; "
+                     f"this brief requires Opus, so wait for an Opus agent to report.")
+            model = "sonnet"
+        new["model"] = model
+        if model == "sonnet" and mp.get("sonnet_effort") and "effort" not in ti:
+            new["effort"] = mp["sonnet_effort"]  # owner rule: Sonnet at max effort
         if RULES_MARK not in prompt and os.path.exists(RULES_FILE):
             with open(RULES_FILE, encoding="utf-8") as fh:
                 rules = fh.read()
-            new = dict(ti)
             new["prompt"] = prompt.rstrip() + "\n\n" + RULES_MARK + "\n" + rules
-            print(json.dumps({"hookSpecificOutput": {
-                "hookEventName": "PreToolUse",
-                "permissionDecision": "allow",
-                "updatedInput": new,
-            }}))
+        log_pending(model)
+        print(json.dumps({"hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "allow",
+            "permissionDecisionReason": f"{tier['name']}: {running + 1}/{tier['max_total']} agents, model {model}",
+            "updatedInput": new,
+        }}))
     sys.exit(0)
+
+
+POLICY_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "budget_policy.json")
+USAGE_FILE = "C:/cw/.cartalith_usage.json"
+LEDGER_FILE = "C:/cw/.cartalith_agents.json"
+
+
+def _load(path, default):
+    try:
+        with open(path, encoding="utf-8") as fh:
+            return json.load(fh)
+    except (OSError, ValueError):
+        return default
+
+
+def current_tier():
+    """Return (tier, running agents, running Opus agents).
+
+    Pacing (owner, 2026-11-29: use 90-95% of each 5-hour window): the target
+    for now is target_pct x the elapsed share of the window; behind it the cap
+    rises, ahead of it the cap falls; from 90% only one last Sonnet, from 95%
+    none. The weekly figure tightens from 90% and stops at 97%. Usage older
+    than 30 minutes counts as missing, so a stale reading never keeps the cap
+    high; agents older than stale_agent_hours drop out of the count.
+    """
+    import time
+    pol = _load(POLICY_FILE, {})
+    led = _load(LEDGER_FILE, {"running": {}})
+    now = time.time()
+    stale = pol.get("stale_agent_hours", 8) * 3600
+    run = [a for a in led.get("running", {}).values() if now - a.get("since", now) < stale]
+    running = len(run)
+    opus = sum(1 for a in run if a.get("model") in ("opus", "?"))
+    use = _load(USAGE_FILE, {})
+    rl = use.get("rate_limits") or {}
+    h5 = (rl.get("five_hour") or {}).get("used_percentage")
+    wk = (rl.get("seven_day") or {}).get("used_percentage")
+    if h5 is None or wk is None or now - use.get("saved_at", 0) > 1800:
+        return dict(pol.get("no_usage_data", {"name": "no usage data", "max_total": 3, "max_opus": 2})), running, opus
+    w = pol.get("week", {})
+    if wk >= w.get("stop_from_pct", 97) or h5 >= pol.get("five_hour_hard_stop_pct", 95):
+        return {"name": f"stop (5h {h5:.0f}%, week {wk:.0f}%)", "max_total": 0, "max_opus": 0}, running, opus
+    nt = pol.get("near_target", {})
+    if h5 >= nt.get("from_pct", 90):
+        t = dict(nt)
+    else:
+        win = pol.get("five_hour_window_hours", 5) * 3600
+        reset = (rl.get("five_hour") or {}).get("resets_at")
+        try:
+            elapsed = min(1.0, max(0.05, 1 - (float(reset) - now) / win))
+        except (TypeError, ValueError):
+            elapsed = 0.5
+        ratio = h5 / (pol.get("five_hour_target_pct", 92) * elapsed)
+        t = next(dict(p) for p in pol.get("pace", []) if ratio < p["below_ratio"])
+        t["name"] += f" ({h5:.0f}% of 5h, target now {pol.get('five_hour_target_pct', 92) * elapsed:.0f}%)"
+    if wk >= w.get("tight_from_pct", 90):
+        t["max_total"] = min(t["max_total"], w.get("tight_max_total", 2))
+        t["max_opus"] = min(t["max_opus"], w.get("tight_max_opus", 1))
+        t["name"] += f", week {wk:.0f}% tight"
+    return t, running, opus
+
+
+def log_pending(model):
+    """Note a launch's model so the ledger can label the agent when it starts."""
+    import time
+    led = _load(LEDGER_FILE, {"running": {}, "pending": []})
+    led.setdefault("pending", []).append({"model": model, "at": time.time()})
+    led["pending"] = [p for p in led["pending"] if time.time() - p["at"] < 600]
+    try:
+        with open(LEDGER_FILE, "w", encoding="utf-8") as fh:
+            json.dump(led, fh)
+    except OSError:
+        pass
 
 
 if __name__ == "__main__":
