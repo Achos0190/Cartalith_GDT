@@ -695,7 +695,7 @@ func _ready() -> void:
 	_check(card_mid != null and "the world is generating; its seed is readable" in _texts(card_mid), "X: seed dashed with its reason")
 	if card_mid != null:
 		card_mid.hide()
-	_fire("U undo budget rung 128 MB", func(): menus._on_undo_budget(1))
+	_fire("U undo budget rung 128 MB", func(): menus._on_undo_budget(DccMenus.ID_LIST_UNDO_BUDGET + 1))
 	_check("applied when the run finishes" in _hint(), "U: rung says it is deferred ('%s')" % _hint().substr(0, 50))
 	_check(_pending() == 128, "U: 128 MB pending (got %d)" % _pending())
 	_fire("U undo Clear", func(): menus._on_undo_budget(DccMenus.ID_PREF_UNDO_CLEAR))

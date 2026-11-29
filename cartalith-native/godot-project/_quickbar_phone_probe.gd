@@ -25,7 +25,8 @@ extends Node
 ## already), and every size check has a positive control that must fail on a shrunk copy.
 ##
 ## ## What it protects
-##   1. THE EMPTY BAR: nothing is mounted, MORE has no Quick section, Preferences has the `Quick bar...` row;
+##   1. THE EMPTY BAR: nothing is mounted; MORE shows only the Quick band, the nothing-pinned note and Customise (no
+##      pin row; IA-1, audit G-16, changed "no Quick section" to this), Preferences has the `Quick bar...` row;
 ##   2. FIRST PIN, BY HAND: MORE > Preferences > Quick bar... opens the Customise window in its phone layout
 ##      (no ring tabs, a Commands / Pinned strip, every control at least 44 dp on both axes, list rows tall
 ##      enough to touch), and three adds by real clicks, a reorder, a removal and a reload all store the
@@ -297,8 +298,9 @@ func _empty() -> void:
 	var pm = _app._phone_menu
 	_ok(pm.is_open(), "MORE opens")
 	var rows: Array = pm.find_children("QuickRow_*", "", true, false)
-	_ok(rows.is_empty(), "MORE has no Quick row with an empty bar")
-	_ok(not _labels_text(pm).has("QUICK"), "MORE has no QUICK band with an empty bar")
+	_ok(rows.is_empty(), "MORE has no Quick pin row with an empty bar")
+	## IA-1 (audit G-16): the section is always drawn; empty, it is the note and Customise.
+	_ok(pm.find_child("QuickEmptyNote", true, false) != null and pm.find_child("QuickCustomise", true, false) != null, "MORE shows the nothing-pinned note and Customise with an empty bar")
 	pm._push(pm._menu_popup("Preferences", false), "Preferences", pm.SCREEN_LEVEL)
 	await _settle(6)
 	var texts := _labels_text(pm)
@@ -814,7 +816,7 @@ func _empty_again() -> void:
 	await _show("map", "full")
 	_ok(absf(_sheet_h() - _ref_full) < 1.5, "full is %.1f px = the empty reference %.1f" % [_sheet_h(), _ref_full])
 	await _show("more", "peek")
-	_ok(_app._phone_menu.find_children("QuickRow_*", "", true, false).is_empty() and not _labels_text(_app._phone_menu).has("QUICK"), "MORE has no Quick section again")
+	_ok(_app._phone_menu.find_children("QuickRow_*", "", true, false).is_empty() and _app._phone_menu.find_child("QuickEmptyNote", true, false) != null, "MORE has no pin row again, and the nothing-pinned note is back (IA-1, G-16)")
 	_app._phone_menu.close()
 
 

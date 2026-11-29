@@ -1,0 +1,155 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+== 1. the empty bar ==
+  ok    the pin store is empty at launch (the user dir was wiped)
+  ok    the assistant is off at launch
+Cartalith shell build 03460b934f20
+== phone portrait, viewport (393.0, 852.0), phone_scale 1.0000 ==
+  ok    the app owns a phone quick-bar controller
+  ok    nothing is mounted with an empty bar and the assistant off
+  ok    QuickBarPhone.entries() is empty
+  info  empty-bar sheet heights px: peek 66.0 half 340.0 full 644.0  (66.0 / 340.0 / 644.0 dp)
+  ok    the empty peek is 66 dp (66.00)
+  ok    MORE opens
+  ok    MORE has no Quick row with an empty bar
+  ok    MORE has no QUICK band with an empty bar
+  ok    Preferences lists the 'Quick bar…' row on the phone (the way to a first pin)
+== 2. the first pin, by hand ==
+  ok    Markdown vault (menu:45) and Journey planner (menu:726) are pinnable on the phone
+  ok    the Preferences screen draws a tappable 'Quick bar…' row
+  info  Quick bar row rect [P: (0.0, 687.0), S: (385.0, 52.0)] (screen (393.0, 852.0))
+  ok    tapping the row opens the Customise window
+  ok    and it fills the screen's width (393 of 393 px)
+  ok    the ring tabs (Ring dock, Ring slots) are not offered: the phone has no cartwheel
+  ok    a Commands / Pinned strip replaces them
+  ok    the Commands page shows first
+  ok    the window lays out in dp (content scale 1.000 = phone scale 1.000)
+  ok    no control in the window has a minimum wider than the window (393 dp)
+  ok    Customise, Commands page: 7 tappable controls, every one at least 44 dp on both axes
+  ok    a catalogue row is hit-tested over 50.0 dp (floor 44)
+  ok    positive control: a 20 dp button added to the page IS flagged by the walk
+  ok    the catalogue lists 'menu:45' for the search 'Markdown vault'
+  ok    the catalogue lists 'menu:726' for the search 'Journey planner'
+  ok    the catalogue lists 'menu:10' for the search 'New world'
+  ok    three real adds store [vault, planner, menu:10] in that order
+  ok    a tap on 'Pinned' shows the pinned list
+  ok    it lists the 3 pins
+  ok    Customise, Pinned page: 11 tappable controls, every one at least 44 dp on both axes
+  ok    a pinned row is hit-tested over 50.0 dp (floor 44)
+  ok    Down on the first pin stores [planner, vault, menu:10]
+  ok    Remove on the third stores [planner, vault]
+  ok    and the order survives a reload from disk
+  ok    the Close button ends at y=820, above the 20 px gesture inset (screen 852)
+  ok    Close closes the window
+== 3. the quick drawer ==
+  ok    the pins mounted the drawer, directly under the phone's root
+  ok    the peek is exactly as tall as with no pins (66.0 vs 66.0 px)
+  ok    half is as tall as with no pins (340.0 vs 340.0 px)
+  ok    the grip is drawn at the half detent
+  ok    the drawer holds the 2 pins in pin order (got ["Journey planner", "Markdown vault"])
+  ok    two pin rows and Customise last (3 rows)
+  ok    a real click on the grip opens the drawer
+  ok    the walk reads real minimums (widest visible node: /root/QuickBarPhoneProbe/App/@Control@3/@MarginContainer@45 at 398.0)
+  FAIL  no visible node's minimum width (398.0, /root/QuickBarPhoneProbe/App/@Control@3/@MarginContainer@45) exceeds the 393 px screen with the drawer open
+  ok    every drawer row is at least 44 dp tall (row 0: 52.0 dp)
+  ok    a real click on the Markdown vault row opens the vault window (same handler as the menu)
+  ok    and the drawer closed
+  ok    a real click on the Journey planner row opens the planner view
+  ok    a pin to a command that does not exist can be stored
+  ok    its row is kept and marked not live
+  ok    with the reason 'No longer available...' on its second line
+  ok    tapping it toasts instead of staying silent (0 -> 1 toasts)
+  ok    and the drawer stays open
+  ok    and the pin is still stored
+  ok    after cycling the tabs the store still holds both pins
+  ok    and the drawer still has its 2 pins and Customise
+  ok    at the FULL detent the drawer is not drawn (the map band is one tap target tall)
+  ok    full is as tall as with no pins (644.0 vs 644.0 px)
+  ok    back at peek the drawer is drawn and the sheet is 66.0 px again
+  ok    PHONE_TABS is MAP, the domain tab (caption from DOMAIN_TAB), STORY, MENU: ["MAP", "", "STORY", "MENU"]
+  ok    opened again: depth 1
+  ok    switching to MENU closes the drawer
+  ok    and everything closed leaves the pause depth at 0 (got 0)
+== 4. 24 pins ==
+  ok    24 distinct pinnable commands found
+  ok    24 pins are stored
+  ok    a 25th is refused by the store
+  ok    the drawer holds 24 pins and Customise (25 rows)
+  FAIL  no visible node's minimum width (398.0, /root/QuickBarPhoneProbe/App/@Control@3/@MarginContainer@45) exceeds the screen with 24 pins (393 px)
+  ok    and the widest minimum is the same with 24 pins as with 2 (398.0 vs 398.0 px): the pin count never reaches the layout
+  ok    the panel stays inside the screen vertically
+  ok    the list scrolls: content 1422 px against 221 px visible
+  ok    every row keeps at least 44 dp at 24 pins
+  ok    scrolled to the end, Customise is fully inside the panel
+  ok    and it is the last row
+  ok    a real click on Customise closes the drawer
+  ok    and opens the Customise window
+  ok    back to 2 pins
+== 5. MORE > Quick ==
+  ok    the QUICK band is the first thing in MORE's root (index 0 of 62 labels)
+  ok    one row per pin (2)
+  ok    every Quick row is at least 46 dp tall (min 52.0 dp)
+  ok    a Customise… row follows them
+  ok    rows are in pin order
+  ok    a tap on a Quick row closes MORE
+  ok    and runs the command (the vault window is open)
+  ok    Customise… closes MORE and opens the Customise window
+== 6. the Assistant chip on the phone ==
+  ok    hidden: no Assistant entry
+  ok    the drawer follows the write inside the same call (3 entries, the Assistant first)
+  ok    one process frame later the Assistant row is first
+  ok    and it is drawn once the drawer is open
+  ok    the real gate refuses, with a reason: 'This address is on this computer or your network, and "Local providers'
+  ok    greyed, and its reason is the gate's own sentence
+  ok    the row is at least 44 dp tall (124.0)
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	windows_read_data_files_in_registry: Registry lookup failed to get layer manifest files.
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x20e24ad8260, name: ?)
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	Removing layer VK_LAYER_AMD_switchable_graphics (C:\WINDOWS\System32\DriverStore\FileRepository\amdvlk.inf_amd64_e18b53841ff643e4\amd-vulkan64.json) because it is a duplicate of VK_LAYER_AMD_switchable_graphics (C:\WINDOWS\System32\DriverStore\FileRepository\u0202642.inf_amd64_870f6b155aa057ce\B026261\amd-vulkan64.json)
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x20e24ad8260, name: ?)
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	Removing layer VK_LAYER_EOS_Overlay (C:\Program Files (x86)\Epic Games\Launcher\Portal\Extras\Overlay\EOSOverlayVkLayer-Win64.json) because it is a duplicate of VK_LAYER_EOS_Overlay (C:\Program Files (x86)\Epic Games\Launcher\Portal\Extras\Overlay\EOSOverlayVkLayer-Win32.json)
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x20e24ad8260, name: ?)
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+  ok    tapping the greyed chip toasts the reason and opens the Assistant settings (not the panel)
+  ok    MORE > Quick has the Assistant row
+  ok    its second line carries the gate's reason
+  ok    after consent the real gate allows
+  ok    the Assistant row is live
+  ok    a real click on the live row opens the assistant panel
+  ok    and the drawer closed
+  ok    the chip is not a pin: still 2 stored pins
+  ok    switched off: gone within a frame although the gate allows
+== 7. the search-result star ==
+  ok    a '.' search shows 1 star(s) beside pinnable commands
+  ok    a star is 48 dp square (48.0 x 52.0 dp)
+  ok    the star sits at the row's right edge (ends at x=393 of 393 px)
+  ok    a tap toggles one pin through the store (2 -> 1)
+  ok    a second tap restores the store exactly
+== 8. empty again ==
+  ok    the sheet is the empty reference with the drawer and after it goes (340.0 -> 340.0 px; empty reference 340.0)
+  ok    the empty list is stored (clearing the last pin still writes)
+  ok    the drawer is unmounted and freed
+  ok    with the pause depth at 0
+  ok    peek is 66.0 px = the empty reference
+  ok    half is 340.0 px = the empty reference 340.0 (identity by control flow)
+  ok    full is 644.0 px = the empty reference 644.0
+  ok    MORE has no Quick section again
+== 9. a second launch with pins stored ==
+Cartalith shell build 03460b934f20
+  ok    the drawer is mounted a few frames after launch, from the stored pins alone
+  ok    under the phone's root
+  ok    and it shows at half with 2 pins and Customise
+  ok    in the stored order
+  ok    removing them unmounts it again
+RESULT: FAIL (2 failed, 119 checks)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 16 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

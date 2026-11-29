@@ -1596,15 +1596,22 @@ func _fill_status(body: VBoxContainer) -> void:
 ## invisible on a phone); tapping it toasts the same reason. A live row closes this overlay and then runs, so
 ## the command's own window is not left under MORE.
 ##
-## **Draws NOTHING when the bar is empty and the assistant is off** -- no band, no row, no gap -- which is
-## what keeps MORE's root pixel-identical to the tree before this milestone (`_quickbar_phoneid_probe.gd`).
-## The way to a first pin is then `Preferences > Quick bar...`, a row of the Preferences popup the phone
-## already lists. Rows are `_row()`'s 52 dp (the phone spec's list-row height), above the scope's 46 dp.
+## **Always drawn** since IA-1 (audit G-16, Ruling IK Q10): with nothing pinned the section is the band, one
+## line saying where pins come from (`QUICK_EMPTY_NOTE`) and `Customise...`, so the door to a first pin is on
+## MENU's root instead of near the bottom of Preferences' 34 rows. (Until IA-1 an empty bar with the assistant
+## off drew nothing here, CQ-6's pixel-identity bar.) The drawer grip stays unmounted until a pin exists
+## (`QuickBarPhone.refresh`), which Q10 kept. Rows are `_row()`'s 52 dp (the phone spec's list-row height).
 func _fill_quick(body: VBoxContainer) -> void:
 	var es := QuickBarPhone.entries(_shell)
-	if es.is_empty():
-		return
 	_head(body, "Quick")
+	var pins := 0
+	for e in es:
+		if String((e as Dictionary)["kind"]) == "pin":
+			pins += 1
+	if pins == 0:
+		var note := _row(QUICK_EMPTY_NOTE, "", null, null, Callable(), true)
+		note.name = "QuickEmptyNote"
+		_add(body, note)
 	for e in es:
 		var entry: Dictionary = e
 		var live := bool(entry["live"])
@@ -1619,7 +1626,43 @@ func _fill_quick(body: VBoxContainer) -> void:
 		var key := String(entry["key"]).replace(":", "_").replace("/", "_")
 		row.name = "QuickRow_" + (key if String(entry["kind"]) == "pin" else "assistant")
 		_add(body, row)
-	_add(body, _row("Customise…", "Pin, unpin and reorder commands", null, _chevron(), _quick_customise, false))
+	var cust := _row("Customise…", "Pin, unpin and reorder commands", null, _chevron(), _quick_customise, false)
+	cust.name = "QuickCustomise"
+	_add(body, cust)
+
+## The empty Quick section's one line (`MENU_REORGANISATION_PROPOSAL.md` section 4.2, worded there). Its long-press
+## clause is true because `_pin_row` exists (Q10); remove the clause if that gesture is ever dropped.
+const QUICK_EMPTY_NOTE := "Nothing pinned yet. Customise… adds commands; a long-press on a MENU row pins it."
+
+## IA-1 (Ruling IK Q10): a long-press on a MENU action row pins it to the quick bar, the phone's form of the
+## desktop's right-click (`QuickBarMenuPin`). The row is looked up in a fresh `CommandIndex` by (popup, item id),
+## as `QuickBarMenuPin.offer` does, and stored with the same `DccSettings.quick_bar_add`; the result is a toast at
+## the row. It only ever ADDS: an already pinned row says so and points at Customise, because a hold that silently
+## removed a pin would be an undoable loss with no menu to confirm it (the desktop's right-click shows one). A row
+## the index cannot pin toasts the index's own reason (`why_not`). It never runs the row's command.
+func _pin_row(p: PopupMenu, i: int, near: Control) -> void:
+	var idx := CommandIndex.new()
+	idx.build(_shell, _shell.bridge)
+	var row := {}
+	for r in idx.all():
+		if r.get("_popup") == p and int(r.get("_id", -1)) == p.get_item_id(i):
+			row = r
+			break
+	var title := String(row.get("title", _clean(p.get_item_text(i))))
+	var msg := ""
+	if row.is_empty() or not bool(row.get("pinnable", false)):
+		msg = "\"%s\" cannot be pinned. %s" % [title, String(row.get("why_not", ""))]
+	else:
+		var why := DccSettings.quick_bar_add("bar", String(row["pin_key"]), title)
+		if why == "":
+			msg = "Pinned \"%s\" to Quick." % title
+			if _shell.get("phone_quick") != null:
+				_shell.phone_quick.refresh()
+		elif DccSettings.quick_bar_value("bar").any(func(e): return String(e["k"]) == String(row["pin_key"])):
+			msg = "\"%s\" is already in Quick. Customise… removes it." % title
+		else:
+			msg = why
+	QuickBarPhone.say(_shell, msg.strip_edges(), near)
 
 ## A tap on a MORE ▸ Quick row. Close first, then run, so a command that opens a window does not open it under
 ## this overlay; a row that cannot run stays open and toasts its reason (`QuickBarPhone.press`).
@@ -2108,14 +2151,24 @@ func _popup_row(p: PopupMenu, i: int) -> Control:
 		var off_mark: Control = _radio(p.is_item_checked(i)) if p.is_item_radio_checkable(i) else null
 		return _row(text, p.get_item_tooltip(i), null, off_mark, Callable(), true)
 
+	## IA-1 Q10: a hold on an action row pins it (`_pin_row`); a tap runs it as before.
 	if p.is_item_checkable(i) or p.is_item_radio_checkable(i):
 		var on := p.is_item_checked(i)
 		var mark: Control = _radio(on) if p.is_item_radio_checkable(i) else _switch(on)
-		return _row(text, p.get_item_tooltip(i), null, mark,
+		var crow := _row(text, p.get_item_tooltip(i), null, mark,
 			func(): _activate(p, i, true), false)
+		_hold_to_pin(crow, p, i)
+		return crow
 
-	return _row(text, p.get_item_tooltip(i), null, null,
+	var arow := _row(text, p.get_item_tooltip(i), null, null,
 		func(): _activate(p, i, false), false)
+	_hold_to_pin(arow, p, i)
+	return arow
+
+## Gives row `row` (drawn for item `i` of `p`) the long-press that pins it. Stored as metadata that `_row_input`
+## reads, so `_row`'s signature and every other row stay as they were.
+func _hold_to_pin(row: Control, p: PopupMenu, i: int) -> void:
+	row.set_meta(_META_ON_HOLD, func(): _pin_row(p, i, row))
 
 ## Fire the item exactly as a pointer would: the two signals `menus.gd` is
 ## connected to, with the item's own id, so every handler, `bind` and
@@ -2152,6 +2205,12 @@ func _activate(p: PopupMenu, index: int, stay: bool) -> void:
 
 const _META_PRESSED := "pressed"  ## Meta key on a row: true between press and release; cleared once the pointer moves past `DccShell.PHONE_SCROLL_DEADZONE`.
 const _META_PRESS_POS := "press_pos"  ## Meta key on a row: where the press began, the origin for the deadzone test.
+const _META_ON_HOLD := "on_hold"  ## Meta key on a row: a Callable run instead of the tap when the press is held `ROW_HOLD_SEC` (IA-1, `_hold_to_pin`).
+const _META_PRESS_SERIAL := "press_serial"  ## Meta key on a row: which press a pending hold timer belongs to, so a stale timer never fires.
+## How long a still press must last to count as a long-press on a MENU row: the shell's own mobile long-press
+## threshold (`DccShell.PHONE_UNDO_HOLD_SEC`), so every hold in the phone shell takes the same time.
+const ROW_HOLD_SEC := DccShell.PHONE_UNDO_HOLD_SEC
+var _press_serial := 0
 
 ## `lead` is §6.6's `nav` glyph column -- *"Glyph `12px mono`, `width:18px`,
 ## centred"* -- and it is a seventh, optional argument rather than a reuse of
@@ -2269,6 +2328,19 @@ func _row_input(ev: InputEvent, row: PanelContainer, on_press: Callable) -> void
 		row.set_meta(_META_PRESSED, true)
 		row.set_meta(_META_PRESS_POS, row.get_global_transform_with_canvas() * pos)
 		row.add_theme_stylebox_override("panel", DccTheme.active_row(false))
+		var hold = row.get_meta(_META_ON_HOLD) if row.has_meta(_META_ON_HOLD) else null
+		if hold is Callable and row.is_inside_tree():
+			## IA-1: a press still down (not cancelled by the scroll deadzone above) after `ROW_HOLD_SEC` is a
+			## long-press: it ends the press, so the release that follows runs nothing, and calls the hold action.
+			_press_serial += 1
+			var serial := _press_serial
+			row.set_meta(_META_PRESS_SERIAL, serial)
+			row.get_tree().create_timer(ROW_HOLD_SEC).timeout.connect(func():
+				if is_instance_valid(row) and row.get_meta(_META_PRESSED, false) \
+						and int(row.get_meta(_META_PRESS_SERIAL, -1)) == serial:
+					row.set_meta(_META_PRESSED, false)
+					row.add_theme_stylebox_override("panel", DccTheme.empty())
+					(hold as Callable).call())
 		return
 	if not up or not row.get_meta(_META_PRESSED, false):
 		return

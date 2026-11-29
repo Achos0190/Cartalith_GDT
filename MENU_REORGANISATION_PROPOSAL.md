@@ -229,7 +229,7 @@ engine-backed rows ship, `MAP_CONTEXT_SCOPE.md` §4.2).
 - **MENU sheet:** the eight menus row for row (DT Q2), then **Quick (always shown; G-16)** and Status. With nothing
   pinned, Quick shows one line, *"Nothing pinned yet. Customise… adds commands; a long-press on a MENU row pins it"*, and
   the Customise… row (today `phone_menu.gd::_fill_quick` returns when `QuickBarPhone.entries` is empty). The long-press
-  clause is true only if IA-7 builds it; otherwise the line ends at "adds commands" (Q10).
+  clause holds: IA-1 built the gesture with G-16 (Q10 answered yes, Ruling IK).
 - **Quick drawer:** its grip stays hidden until a pin exists (Q10 asks whether to show an empty grip).
 - **Tool fan and tool strip:** as section 3.1; the strip gains the undo-point chip (G-2).
 - **Peek card:** the section 3.2 rows minus sub-lists and steppers (as built), plus **Bookmark** (G-13).

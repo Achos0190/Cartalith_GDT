@@ -506,6 +506,43 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Menu reorganisation IA-0 and IA-1 (2026-11-29)
+
+Ruling IK's first two milestones (`MENU_REORGANISATION_PROPOSAL.md` section 8), no menu moved:
+- **IA-0, ids.** The last 7 shared `menu:` keys are gone: every popup built from data or a ladder (Recent worlds, Icon
+  families, Texture sets, Render quality, Undo history, Devices, Multi-GPU mode, CPU worker threads, VRAM budget,
+  Fallback when VRAM full, Window ▸ Workspace, Open windows) numbers its rows from its own block,
+  `DccMenus.ID_LIST_FIRST` (200 000) + n x `ID_LIST_SPAN` (1 000), and its handler subtracts the base to get the index it
+  always read. `CommandIndex._is_index_popup` reads an id in `[ID_LIST_FIRST, ID_LIST_END)` as the mark id 0 was, so
+  those rows stay unpinnable. No pinnable key changed (113 on the desktop, the same keys and titles as before), so
+  `DccSettings.PIN_KEY_MOVES` stays empty. Before-picture, `cartalith-native/docs/evidence/menu-reorg-ia0/dump_*.txt`
+  (`tools/ia0_menu_dump.gd`, every row with id, kind, state, accelerator, and every command-index row with its pin key):
+  menu rows desktop 363, wide tablet 405, short tablet 414 (known density 1.0 at 1700 x 1000 and 1100 x 950), phone 385
+  (450 x 975 at 1.171875); on `origin/main` the same walk gave 363, 405, 414, 388, the proposal's counts, and IA-1's three
+  phone rows are the difference. Shared `menu:` keys 0 (7 before), pinnable rows resolving to another row 0, list rows
+  pinnable 0; the 28-pin `[quick_bar]` fixture written by the shipped writer on `origin/main` reads back with every pin
+  resolving to its stored title and re-stores byte-identically. Each list popup's handler, fired with its row's own
+  id, still sets what the row names (workspace, quality, threads, VRAM, fallback, undo budget, icon families).
+  Not given ids: submenu parent rows (`add_submenu_item` without an id still takes its index; the index does not key
+  them, so no pin can meet one, but on the phone Stylus and Diagnostic trace moved 34 to 33 and 37 to 36 with X-9's
+  row gone) and the counter ids of rows that run nothing (positional by build order). IA-3's "0 id changes" bar should
+  read command rows, or give those stable ids first.
+- **IA-1, phone.** G-16: MENU's root always shows Quick; with nothing pinned it is one line ("Nothing pinned yet.
+  Customise… adds commands; a long-press on a MENU row pins it.") and Customise… (`phone_menu.gd::_fill_quick`); the
+  drawer grip still mounts only once a pin exists. Q10: a hold of 0.45 s (`DccShell.PHONE_UNDO_HOLD_SEC`) on a MENU
+  action row pins it (`_hold_to_pin`, `_pin_row`, `_row_input`'s hold timer) through the same `quick_bar_add` and
+  toasts the result; it only adds (a pinned row says so and points at Customise), and the hold does not run the row.
+  X-16: `Window ▸ Context panel` on the phone is Inspect, Note, Ask (Pin and Follow not built there). X-9: Preferences'
+  edge-slider row is not built on the phone. Desktop and tablet unchanged (row dumps identical apart from ids).
+Checked with real input: `tools/ia1_menu_drive.gd` (phone with fingers: the empty Quick, a hold on Help ▸ About pins
+it without opening it and a tap still opens it, the 3-row Context panel, Preferences; tablet and desktop with mouse
+clicks on Window and Preferences as controls) and `tools/ia0_menu_dump.gd` on all four forms. Mutants, each red: two
+list blocks sharing a base (3 shared keys), the index-popup range check deleted (list rows pinnable), a handler's
+base subtraction deleted (fallback check), and one per IA-1 item. Probes updated for the new ids or the phone's new
+Quick: `_prefwinhelp_press` (0 failures), `_gsw_probe` (339 checks, 0 failed), `_busysync_probe` (93, 0),
+`_pc7windows_probe` (140, 0), `_quickbar_phone_probe` (its two Quick checks pass; its two overflow fails at 393 px are
+the same on `origin/main`). Runs, frames and the launcher copy: `cartalith-native/docs/evidence/menu-reorg-ia0/`.
+
 ### Audit fixes G-15, X-18, X-19 (2026-11-29)
 
 Three shell rows from `MENU_FUNCTION_AUDIT.md`, shaped to Ruling IK (`MENU_REORGANISATION_PROPOSAL.md`):
@@ -535,10 +572,8 @@ Three shell rows from `MENU_FUNCTION_AUDIT.md`, shaped to Ruling IK (`MENU_REORG
 Checked with real input: `tools/g15_measure_drive.gd` (phone 450 x 975 at density 1.171875), `tools/x18_pin_drive.gd`
 (desktop), `tools/x19_file_drive.gd` (both touch windows), `_pinmoves_probe.gd` (headless; a current-format
 `[quick_bar]` written by the shipped writer round-trips byte-identically). Each has a literal mutant that turns it red.
-Runs and frames: `cartalith-native/docs/evidence/menu-audit-fixes-2026-11-29/`. **Left of IA-0:** 7 `menu:` keys are
-still shared (was 15), every one by data or ladder popups numbered from 0 (icon families, GPU, thread, VRAM, cache and
-quality ladders, Window's workspace list), none pinnable; the per-form row counts and the before-picture dump were not
-re-taken (no row was added or removed, only ids changed).
+Runs and frames: `cartalith-native/docs/evidence/menu-audit-fixes-2026-11-29/`. The rest of IA-0 (the 7 keys still shared by data and
+ladder popups, the per-form dump) is "Menu reorganisation IA-0 and IA-1".
 
 ### Quick bar glyphs on Android (2026-11-29)
 

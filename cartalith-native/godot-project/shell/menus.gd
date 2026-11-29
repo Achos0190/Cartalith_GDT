@@ -573,10 +573,12 @@ var _gpu_pref_rows: Array[int] = []
 var _gpu_pref_tips: Array[String] = []
 ## Id of the `Automatic` row in the Devices submenu; device rows start at
 ## `GPU_DEV_FIRST`.
-const GPU_DEV_AUTO := 0
+## IA-0: inside the list block `ID_LIST_GPU_DEVICES` (was 0, 1 and 100, which shared `menu:0`/`menu:1` with
+## every other ladder and could meet a command id at 100 and up).
+const GPU_DEV_AUTO := ID_LIST_GPU_DEVICES
 ## Id of the `Rescan devices…` row in the Devices submenu.
-const GPU_DEV_RESCAN := 1
-const GPU_DEV_FIRST := 100      ## device i is GPU_DEV_FIRST + i
+const GPU_DEV_RESCAN := ID_LIST_GPU_DEVICES + 1
+const GPU_DEV_FIRST := ID_LIST_GPU_DEVICES + 100      ## device i is GPU_DEV_FIRST + i
 ## §2.5's "VRAM budget · GB". A fixed ladder rather than a spinner: the value
 ## only ever gates whole grid sizes, so a free-form GB field would offer a
 ## precision the decision does not have.
@@ -821,6 +823,32 @@ func _tablet_bar_whole() -> bool:
 const ID_NO_COMMAND_FIRST := 100000
 ## The next such id. It counts up across every popup, so no two rows that run nothing share one either.
 var _no_command_next := ID_NO_COMMAND_FIRST
+
+## IA-0 (Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` section 7 risk 3's migration rule): rows of a popup built
+## from data or a ladder (recent worlds, icon families, the GPU and CPU ladders, Window's workspace list...) used to
+## number from 0, so seven `menu:<id>` keys were each carried by up to ten rows (`tools/x18_pin_drive.gd`'s
+## SHAREDKEY lines, 2026-11-29). Each such popup now owns a block of `ID_LIST_SPAN` ids from its base, and its
+## handler subtracts the base to get back the index it always used, so behaviour is unchanged. The blocks sit above
+## `ID_NO_COMMAND_FIRST` and its counter (a few hundred rows), so neither can meet the other or a command id.
+## `CommandIndex._is_index_popup` reads an id in `[ID_LIST_FIRST, ID_LIST_END)` as the data-list mark that id 0 was,
+## so these rows stay unpinnable exactly as before. Never hand a command an id in this range.
+const ID_LIST_FIRST := 200000
+## Ids per list popup; the longest list (the GPU devices, from `GPU_DEV_FIRST`) needs 100 plus one per adapter.
+const ID_LIST_SPAN := 1000
+const ID_LIST_RECENT := ID_LIST_FIRST                        ## File ▸ Recent worlds, index into `recent_projects()`
+const ID_LIST_ICON_FAMILIES := ID_LIST_FIRST + 1 * ID_LIST_SPAN  ## Assets ▸ Icon families, index into `_icon_family_keys`
+const ID_LIST_TEXTURE_SETS := ID_LIST_FIRST + 2 * ID_LIST_SPAN   ## Assets ▸ Texture sets, index into `_texture_family_keys`
+const ID_LIST_QUALITY := ID_LIST_FIRST + 3 * ID_LIST_SPAN        ## Preferences ▸ Render quality, index into `quality_tiers()`
+const ID_LIST_UNDO_BUDGET := ID_LIST_FIRST + 4 * ID_LIST_SPAN    ## Preferences ▸ Undo budget, index into `UNDO_BUDGETS_MB`
+const ID_LIST_GPU_DEVICES := ID_LIST_FIRST + 5 * ID_LIST_SPAN    ## Preferences ▸ Devices (`GPU_DEV_*`)
+const ID_LIST_GPU_MODE := ID_LIST_FIRST + 6 * ID_LIST_SPAN       ## Preferences ▸ Multi-GPU mode, index into its names
+const ID_LIST_CPU_THREADS := ID_LIST_FIRST + 7 * ID_LIST_SPAN    ## Preferences ▸ CPU worker threads, index into `_cpu_thread_choices`
+const ID_LIST_GPU_VRAM := ID_LIST_FIRST + 8 * ID_LIST_SPAN       ## Preferences ▸ VRAM budget, index into `GPU_VRAM_CHOICES`
+const ID_LIST_GPU_FALLBACK := ID_LIST_FIRST + 9 * ID_LIST_SPAN   ## Preferences ▸ Fallback when VRAM full, index into its names
+const ID_LIST_WORKSPACE := ID_LIST_FIRST + 10 * ID_LIST_SPAN     ## Window ▸ Workspace, index into `DccShell.DOMAINS`
+const ID_LIST_OPEN_WINDOWS := ID_LIST_FIRST + 11 * ID_LIST_SPAN  ## Window ▸ Open windows, index into `_open_windows`
+## One past the last block. A new list popup takes the next block and moves this up.
+const ID_LIST_END := ID_LIST_FIRST + 12 * ID_LIST_SPAN
 
 ## A fresh id for a row that runs nothing (see `ID_NO_COMMAND_FIRST`). Not stable across rebuilds, and need not
 ## be: such a row is never pinnable (`CommandIndex._why_not_pinnable`: disabled or a readout) and nothing
@@ -1370,7 +1398,7 @@ func _refresh_recent_worlds() -> void:
 		## deleted) instead of repeating a borrowed phrase that does not fit.
 		if not FileAccess.file_exists(path):
 			label += " — file not found"
-			_recent_popup.add_item(label, i)
+			_recent_popup.add_item(label, ID_LIST_RECENT + i)
 			_recent_popup.set_item_tooltip(i,
 				"%s\nThis file has moved or been deleted since it was last opened." % path)
 			continue
@@ -1411,7 +1439,7 @@ func _refresh_recent_worlds() -> void:
 		var edited := String(meta.get("edited", ""))
 		if edited != "":
 			label += " · %s" % _terse_age(edited)
-		_recent_popup.add_item(label, i)
+		_recent_popup.add_item(label, ID_LIST_RECENT + i)
 		_recent_popup.set_item_tooltip(i, path)
 
 ## Serves a File ▸ Recent worlds row: the id is an index into the CURRENT
@@ -1422,6 +1450,7 @@ func _refresh_recent_worlds() -> void:
 ## here, so nothing waits on it. A host without that method (an older or stub host) gets the plain
 ## synchronous open it always had.
 func _on_recent_world(id: int) -> void:
+	id -= ID_LIST_RECENT   ## IA-0: the row's index (see `ID_LIST_FIRST`)
 	var recents: Array = DccSettings.recent_projects()
 	if id >= 0 and id < recents.size():
 		if _host.has_method("open_project_busy"):
@@ -2628,13 +2657,13 @@ func _assets(p: PopupMenu, full: bool = true) -> void:
 	_icon_family_keys.clear()
 	for fam in AssetLibraryWindow.FAMILIES:
 		if not bool(fam.get("texture", false)):
-			_icon_families_popup.add_item(String(fam["title"]), _icon_family_keys.size())
+			_icon_families_popup.add_item(String(fam["title"]), ID_LIST_ICON_FAMILIES + _icon_family_keys.size())
 			_icon_family_keys.append(String(fam["key"]))
 	_icon_families_popup.about_to_popup.connect(func():
-		_refresh_family_counts(_icon_families_popup, _icon_family_keys))
+		_refresh_family_counts(_icon_families_popup, _icon_family_keys, ID_LIST_ICON_FAMILIES))
 	_icon_families_popup.id_pressed.connect(
-		func(i: int): _host.open_asset_library(_icon_family_keys[i]))
-	_refresh_family_counts(_icon_families_popup, _icon_family_keys)
+		func(i: int): _host.open_asset_library(_icon_family_keys[i - ID_LIST_ICON_FAMILIES]))
+	_refresh_family_counts(_icon_families_popup, _icon_family_keys, ID_LIST_ICON_FAMILIES)
 
 	_texture_sets_popup = PopupMenu.new()
 	_texture_sets_popup.name = "TextureSets"
@@ -2645,13 +2674,13 @@ func _assets(p: PopupMenu, full: bool = true) -> void:
 	_texture_family_keys.clear()
 	for fam in AssetLibraryWindow.FAMILIES:
 		if bool(fam.get("texture", false)):
-			_texture_sets_popup.add_item(String(fam["title"]), _texture_family_keys.size())
+			_texture_sets_popup.add_item(String(fam["title"]), ID_LIST_TEXTURE_SETS + _texture_family_keys.size())
 			_texture_family_keys.append(String(fam["key"]))
 	_texture_sets_popup.about_to_popup.connect(func():
-		_refresh_family_counts(_texture_sets_popup, _texture_family_keys))
+		_refresh_family_counts(_texture_sets_popup, _texture_family_keys, ID_LIST_TEXTURE_SETS))
 	_texture_sets_popup.id_pressed.connect(
-		func(i: int): _host.open_asset_library(_texture_family_keys[i]))
-	_refresh_family_counts(_texture_sets_popup, _texture_family_keys)
+		func(i: int): _host.open_asset_library(_texture_family_keys[i - ID_LIST_TEXTURE_SETS]))
+	_refresh_family_counts(_texture_sets_popup, _texture_family_keys, ID_LIST_TEXTURE_SETS)
 
 	if full:
 		_build_landmark_types_row(p)
@@ -2683,8 +2712,8 @@ func _assets(p: PopupMenu, full: bool = true) -> void:
 ## (`_refresh_rail_counts`): a custom family's capacity is however many slots
 ## it currently has, a frozen one's is the count the crate froze -- the two
 ## differ, and taking `as_family_slots().size()` for both would report a
-## custom family as permanently full.
-func _refresh_family_counts(pm: PopupMenu, keys: Array[String]) -> void:
+## custom family as permanently full. `base` is the popup's IA-0 list block (row i has id `base + i`).
+func _refresh_family_counts(pm: PopupMenu, keys: Array[String], base: int) -> void:
 	for i in keys.size():
 		var key: String = keys[i]
 		var fam := _family_by_key(key)
@@ -2696,7 +2725,7 @@ func _refresh_family_counts(pm: PopupMenu, keys: Array[String]) -> void:
 			if bool((slot as Dictionary).get("filled", false)):
 				filled += 1
 		var capacity: int = slots.size() if bool(fam.get("custom", false)) 			else (fam["slots"] as Array).size()
-		var idx := pm.get_item_index(i)
+		var idx := pm.get_item_index(base + i)
 		if idx < 0:
 			continue
 		pm.set_item_text(idx, "%s   %d/%d" % [String(fam["title"]), filled, capacity])
@@ -4714,7 +4743,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	var tiers := _bridge.quality_tiers()
 	var current := _bridge.quality_tier()
 	for i in tiers.size():
-		_quality_popup.add_radio_check_item(tiers[i], i)
+		_quality_popup.add_radio_check_item(tiers[i], ID_LIST_QUALITY + i)
 		_quality_popup.set_item_checked(i, tiers[i] == current)
 	_quality_popup.id_pressed.connect(_on_quality)
 	_shell.style_popup(_quality_popup)
@@ -4846,7 +4875,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	_undo_budget_popup = PopupMenu.new()
 	_undo_budget_popup.name = "UndoBudget"
 	for i in UNDO_BUDGETS_MB.size():
-		_undo_budget_popup.add_radio_check_item("%d MB" % UNDO_BUDGETS_MB[i], i)
+		_undo_budget_popup.add_radio_check_item("%d MB" % UNDO_BUDGETS_MB[i], ID_LIST_UNDO_BUDGET + i)
 	_undo_budget_popup.add_separator()
 	_undo_budget_popup.add_item("Clear undo history now", ID_PREF_UNDO_CLEAR)
 	_undo_budget_popup.id_pressed.connect(_on_undo_budget)
@@ -4935,14 +4964,19 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## CM-4 residual: unconditional, unlike the two rows above -- see this
 	## function's own header comment for why.
 	## F19 (owner findings 2026-11-21): Handedness and the brush edge sliders only do anything on a touch form (a tablet's
-	## touch-hold dock and edge sliders), so the PC does not draw them. Tablet and phone keep both.
+	## touch-hold dock and edge sliders), so the PC does not draw them. The phone keeps Handedness only: IA-1, audit
+	## X-9 (Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` section 4.3), since `edge_sliders.gd` never mounts on the
+	## phone and the row's own tooltip says it has no effect there.
 	if DccTheme.is_touch():
 		_build_handedness_submenu(p)
+	if DccTheme.is_touch() and not DccTheme.is_phone():
 		p.add_check_item("Brush edge sliders (tablet)", ID_PREF_EDGE_SLIDERS)
 		p.set_item_checked(p.item_count - 1, DccSettings.edge_sliders_enabled())
 		p.set_item_tooltip(p.item_count - 1,
 			"On a tablet, while a brush is armed, two thin sliders (radius and strength) sit on the screen edge nearest your non-dominant hand (Preferences > Handedness). They change the same settings as the tool options bar. A pen stroke never moves them. Stored on this device. No effect on desktop or phone.")
 		_edge_sliders_pref_row = p.item_count - 1
+	else:
+		_edge_sliders_pref_row = -1   ## not built on this form: a rebuild must not keep a row index from another form
 	_build_stylus_submenu(p)
 	_build_ui_scale_submenu(p)
 	## **Built.** This row was a `_todo` reading "SS2.5 asks for an editable,
@@ -5382,10 +5416,10 @@ func _build_gpu_mode_menu(p: PopupMenu) -> void:
 	_gpu_mode_popup = PopupMenu.new()
 	_gpu_mode_popup.name = "GpuMultiMode"
 	_shell.style_popup(_gpu_mode_popup)
-	_gpu_mode_popup.add_radio_check_item("Single device", 0)
+	_gpu_mode_popup.add_radio_check_item("Single device", ID_LIST_GPU_MODE)
 	_gpu_mode_popup.set_item_tooltip(0,
 		"Everything on the one selected (or automatic) device. The default.")
-	_gpu_mode_popup.add_radio_check_item("Split tiles", 1)
+	_gpu_mode_popup.add_radio_check_item("Split tiles", ID_LIST_GPU_MODE + 1)
 	## Disabled since Ruling EZ item 3 (2026-11-15): the one stage it split,
 	## the domain warp, now runs on the CPU in every path (its GPU kernel gave a
 	## different world on each device), so selecting it would change nothing
@@ -5393,7 +5427,7 @@ func _build_gpu_mode_menu(p: PopupMenu) -> void:
 	_gpu_mode_popup.set_item_disabled(1, true)
 	_gpu_mode_popup.set_item_tooltip(1,
 		"Not available. It split the domain-warp stage into row bands across two devices, and the warp now runs on the CPU (on the GPU it made a different world on each device), so there is nothing left to split. The stages still on the GPU (plate assignment, the plate-height blur) read across the whole grid.")
-	_gpu_mode_popup.add_radio_check_item("Alternate frames", 2)
+	_gpu_mode_popup.add_radio_check_item("Alternate frames", ID_LIST_GPU_MODE + 2)
 	_gpu_mode_popup.set_item_disabled(2, true)
 	_gpu_mode_popup.set_item_tooltip(2,
 		"Not built. The spec's own note is that alternate-frame rendering only helps the 3D view, which since 3D-2 draws one 131 k-triangle patch, far inside one device's frame, and nothing alternates its frames. Selecting it would be indistinguishable from Single device while implying otherwise.")
@@ -5416,6 +5450,7 @@ func _refresh_gpu_mode_menu() -> void:
 ## Serves Multi-GPU mode: maps the item index to the engine's mode name and only
 ## re-ticks if the bridge accepted it. The name list must stay in item order.
 func _on_gpu_mode_choice(id: int) -> void:
+	id -= ID_LIST_GPU_MODE   ## IA-0: the row's index (see `ID_LIST_FIRST`)
 	var names := ["single_device", "split_tiles", "alternate_frames"]
 	if id < 0 or id >= names.size():
 		return
@@ -5455,7 +5490,7 @@ func _build_cpu_threads_menu(p: PopupMenu) -> void:
 			_cpu_thread_choices.append(n)
 			labels.append("%d — %s" % [n, rung[1]])
 	for i in _cpu_thread_choices.size():
-		_cpu_threads_popup.add_radio_check_item(String(labels[i]), i)
+		_cpu_threads_popup.add_radio_check_item(String(labels[i]), ID_LIST_CPU_THREADS + i)
 	_cpu_threads_popup.set_item_tooltip(0,
 		"Let Rayon size its own pool, which is one worker per logical core (%d here). What this install has always run; choosing it back is not the same as never having chosen -- it is still stored." % cores)
 	_cpu_threads_popup.id_pressed.connect(_on_cpu_threads_choice)
@@ -5481,7 +5516,7 @@ func _refresh_cpu_threads_menu() -> void:
 		_cpu_threads_popup.set_item_checked(i, _cpu_thread_choices[i] == stored)
 	## The readout, rebuilt each time: measured running count vs. stored
 	## preference. Carries an id past the ladder's own so the removal finds it.
-	var id := _cpu_thread_choices.size()
+	var id := ID_LIST_CPU_THREADS + _cpu_thread_choices.size()
 	var idx := _cpu_threads_popup.get_item_index(id)
 	if idx >= 0:
 		_cpu_threads_popup.remove_item(idx)
@@ -5510,6 +5545,7 @@ func _refresh_cpu_threads_menu() -> void:
 ## redraws. The worker pool is built once per launch, so a new count applies at next start
 ## (the readout row says which). An out-of-range id is ignored.
 func _on_cpu_threads_choice(id: int) -> void:
+	id -= ID_LIST_CPU_THREADS   ## IA-0: a rung's index (see `ID_LIST_FIRST`); the readout's index is past the ladder
 	if id < 0 or id >= _cpu_thread_choices.size():
 		return
 	_bridge.cpu_set_thread_count(_cpu_thread_choices[id])
@@ -5526,7 +5562,7 @@ func _build_gpu_vram_menu(p: PopupMenu) -> void:
 	_shell.style_popup(_gpu_vram_popup)
 	for i in GPU_VRAM_CHOICES.size():
 		var gb: float = GPU_VRAM_CHOICES[i]
-		_gpu_vram_popup.add_radio_check_item("No cap" if gb <= 0.0 else "%d GB" % int(gb), i)
+		_gpu_vram_popup.add_radio_check_item("No cap" if gb <= 0.0 else "%d GB" % int(gb), ID_LIST_GPU_VRAM + i)
 	_gpu_vram_popup.set_item_tooltip(0,
 		"The default. The spec asks for 75 percent of the smallest active device, which cannot be computed: wgpu exposes no VRAM size for an adapter on any backend, so there is nothing to take a percentage of.")
 	_gpu_vram_popup.id_pressed.connect(_on_gpu_vram_choice)
@@ -5546,7 +5582,7 @@ func _refresh_gpu_vram_menu() -> void:
 	## The estimate is the whole reason the cap is meaningful, so it is shown
 	## against the *current* grid rather than left for the user to guess.
 	var est := _bridge.gpu_vram_estimate()
-	var idx := _gpu_vram_popup.get_item_index(GPU_VRAM_CHOICES.size())
+	var idx := _gpu_vram_popup.get_item_index(ID_LIST_GPU_VRAM + GPU_VRAM_CHOICES.size())
 	if idx >= 0:
 		_gpu_vram_popup.remove_item(idx)
 	if not est.is_empty():
@@ -5560,11 +5596,12 @@ func _refresh_gpu_vram_menu() -> void:
 		## readout, not a command: `_readout()` marks it, then the id is set.
 		var i2 := _readout(_gpu_vram_popup, label,
 			"An upper bound on what this pipeline's own GPU buffers need, not a measurement of card occupancy: ten f32 grids, the count the heaviest stage (plate assignment) binds plus its staging buffers. Over budget, the fallback below decides what happens.")
-		_gpu_vram_popup.set_item_id(i2, GPU_VRAM_CHOICES.size())
+		_gpu_vram_popup.set_item_id(i2, ID_LIST_GPU_VRAM + GPU_VRAM_CHOICES.size())
 
 ## Serves the GPU VRAM budget ladder: stores the chosen budget (GB) through the bridge
 ## and redraws. An out-of-range id is ignored.
 func _on_gpu_vram_choice(id: int) -> void:
+	id -= ID_LIST_GPU_VRAM   ## IA-0: a rung's index (see `ID_LIST_FIRST`); the estimate's index is past the ladder
 	if id < 0 or id >= GPU_VRAM_CHOICES.size():
 		return
 	_bridge.gpu_set_vram_budget_gb(GPU_VRAM_CHOICES[id])
@@ -5578,18 +5615,18 @@ func _build_gpu_fallback_menu(p: PopupMenu) -> void:
 	_gpu_fallback_popup = PopupMenu.new()
 	_gpu_fallback_popup.name = "GpuVramFallback"
 	_shell.style_popup(_gpu_fallback_popup)
-	_gpu_fallback_popup.add_radio_check_item("CPU tile pass", 0)
+	_gpu_fallback_popup.add_radio_check_item("CPU tile pass", ID_LIST_GPU_FALLBACK)
 	_gpu_fallback_popup.set_item_tooltip(0,
 		## Made consistent with `GPU_TOGGLE_TIP` 2026-09-24 (ALIGNMENT_AUDIT
 		## Part 2 B11, DECISIONS.md §7p): the old text called CPU "the reference
 		## implementation" and the result unchanged, while the toggle's tip
 		## (correctly) says GPU and CPU produce different worlds from one seed.
 		"The default, and already what happens on any GPU failure: the stage runs on the CPU instead. The world still generates, more slowly -- but that stage comes out as it does with GPU acceleration off, so the same seed can give a different world than a run where the GPU took it.")
-	_gpu_fallback_popup.add_radio_check_item("Reduce working res", 1)
+	_gpu_fallback_popup.add_radio_check_item("Reduce working res", ID_LIST_GPU_FALLBACK + 1)
 	_gpu_fallback_popup.set_item_disabled(1, true)
 	_gpu_fallback_popup.set_item_tooltip(1,
 		"Not built. Nothing in this pipeline computes a stage at a reduced grid and resamples back up -- LOD tile synthesis resamples an already-finished field, which is a different operation. Left visible so the gap is stated rather than silently missing.")
-	_gpu_fallback_popup.add_radio_check_item("Fail with error", 2)
+	_gpu_fallback_popup.add_radio_check_item("Fail with error", ID_LIST_GPU_FALLBACK + 2)
 	_gpu_fallback_popup.set_item_tooltip(2,
 		"Refuse to generate rather than quietly dropping to the CPU. Useful when a benchmark run must be GPU or nothing.")
 	_gpu_fallback_popup.id_pressed.connect(_on_gpu_fallback_choice)
@@ -5610,6 +5647,7 @@ func _refresh_gpu_fallback_menu() -> void:
 ## Serves the VRAM fallback choice: maps the item index to the engine's policy name and
 ## only re-ticks if the bridge accepted it.
 func _on_gpu_fallback_choice(id: int) -> void:
+	id -= ID_LIST_GPU_FALLBACK   ## IA-0: the row's index (see `ID_LIST_FIRST`)
 	var names := ["cpu_tile_pass", "reduce_working_res", "fail_with_error"]
 	if id < 0 or id >= names.size():
 		return
@@ -6805,6 +6843,7 @@ func _on_undo_budget(id: int) -> void:
 			return
 		_bridge.clear_undo()
 		return
+	id -= ID_LIST_UNDO_BUDGET   ## IA-0: a rung's index (see `ID_LIST_FIRST`)
 	if id >= 0 and id < UNDO_BUDGETS_MB.size():
 		_bridge.set_undo_budget_mb(UNDO_BUDGETS_MB[id])
 		if _bridge.generating:
@@ -6929,6 +6968,7 @@ func _refresh_quality_row(p: PopupMenu) -> void:
 ## Serves the Quality tier submenu: applies the chosen tier through the bridge and, only on
 ## success, moves the radio tick and marks the project dirty. An unknown id is ignored.
 func _on_quality(id: int) -> void:
+	id -= ID_LIST_QUALITY   ## IA-0: the row's index (see `ID_LIST_FIRST`)
 	var tiers := _bridge.quality_tiers()
 	if id < 0 or id >= tiers.size():
 		return
@@ -7113,7 +7153,7 @@ func _window(p: PopupMenu) -> void:
 	p.add_child(_workspace_popup)
 	p.add_submenu_item("Workspace", "WorkspaceList")
 	for i in DccShell.DOMAINS.size():
-		_workspace_popup.add_radio_check_item(String(DccShell.DOMAINS[i].label), i)
+		_workspace_popup.add_radio_check_item(String(DccShell.DOMAINS[i].label), ID_LIST_WORKSPACE + i)
 		## SM-7: a domain Session mode hides is drawn disabled with the reason,
 		## so the row stays visible and says how to get it back.
 		if DccShell.SESSION_HIDDEN_DOMAINS.has(String(DccShell.DOMAINS[i].id)):
@@ -7122,7 +7162,7 @@ func _window(p: PopupMenu) -> void:
 		for i in DccShell.DOMAINS.size():
 			_workspace_popup.set_item_checked(i, DccShell.DOMAINS[i].id == _shell.active_domain()))
 	_workspace_popup.id_pressed.connect(func(i: int):
-		_shell.select_domain(String(DccShell.DOMAINS[i].id)))
+		_shell.select_domain(String(DccShell.DOMAINS[i - ID_LIST_WORKSPACE].id)))
 
 	## WI-03: `DccApp`'s own `AcceptDialog`s, listed live while `visible` and
 	## cleared+rebuilt on every `about_to_popup` -- the same rebuild-on-popup
@@ -7989,19 +8029,24 @@ func _build_context_panel_menu(p: PopupMenu) -> void:
 		sub.set_item_tooltip(sub.item_count - 1, CTX_ASK_TIP)
 	else:
 		_todo(sub, "Ask (assistant)", CTX_ASK_TODO)
-	sub.add_separator()
-	if _context_tab_ready("inspect") and _host_has("pin_context_panel"):
-		_live(sub, "Pin to the current subject", ID_WIN_CTX_PIN)
-		sub.set_item_tooltip(sub.item_count - 1, CTX_PIN_TIP)
-	else:
-		_todo(sub, "Pin to the current subject", CTX_PIN_TODO)
-	if _context_tab_ready("inspect") and _host_has("follow_selection"):
-		_live(sub, "Follow the selection", ID_WIN_CTX_FOLLOW)
-		sub.set_item_tooltip(sub.item_count - 1, CTX_FOLLOW_TIP)
-	else:
-		_todo(sub, "Follow the selection", CTX_FOLLOW_TODO)
+	## IA-1, audit X-16 (Ruling IK; `MENU_REORGANISATION_PROPOSAL.md` section 4.3): Pin and Follow are not built on
+	## the phone. The phone has no pin (`app.gd::pin_context_panel` answers false there, `right_dock.gd::pin` needs
+	## the panel chrome) and Follow acts only while pinned, so the two rows did nothing; Ruling DX PQ13's "every row
+	## a meaning there" now drops them, leaving Inspect, Note and Ask.
+	if not DccTheme.is_phone():
+		sub.add_separator()
+		if _context_tab_ready("inspect") and _host_has("pin_context_panel"):
+			_live(sub, "Pin to the current subject", ID_WIN_CTX_PIN)
+			sub.set_item_tooltip(sub.item_count - 1, CTX_PIN_TIP)
+		else:
+			_todo(sub, "Pin to the current subject", CTX_PIN_TODO)
+		if _context_tab_ready("inspect") and _host_has("follow_selection"):
+			_live(sub, "Follow the selection", ID_WIN_CTX_FOLLOW)
+			sub.set_item_tooltip(sub.item_count - 1, CTX_FOLLOW_TIP)
+		else:
+			_todo(sub, "Follow the selection", CTX_FOLLOW_TODO)
 	## Ruling DY: the modules, on the desktop and the tablet. Not on the phone, which has no panel to add a
-	## tab to (§3.11, "the model, not the panel"); its five rows above are Ruling DX PQ13's and stay.
+	## tab to (§3.11, "the model, not the panel"); its three rows above (X-16) are its whole submenu.
 	if not DccTheme.is_phone():
 		sub.add_separator("MODULES")
 		for m in CTX_MODULES:
@@ -8146,11 +8191,11 @@ func _refresh_open_windows() -> void:
 	_windows_popup.clear()
 	_open_windows.clear()
 	if _context_tab_ready("inspect") and _host.is_region_shown(ID_WIN_RIGHT):
-		_windows_popup.add_check_item(CONTEXT_PANEL_LABEL, _open_windows.size())
+		_windows_popup.add_check_item(CONTEXT_PANEL_LABEL, ID_LIST_OPEN_WINDOWS + _open_windows.size())
 		_windows_popup.set_item_checked(_windows_popup.item_count - 1, true)
 		_open_windows.append(CONTEXT_PANEL_LABEL)
 	for w in _visible_windows():
-		_windows_popup.add_check_item(_open_window_label(w as Window), _open_windows.size())
+		_windows_popup.add_check_item(_open_window_label(w as Window), ID_LIST_OPEN_WINDOWS + _open_windows.size())
 		_windows_popup.set_item_checked(_windows_popup.item_count - 1, true)
 		_open_windows.append(w)
 	## The context windows the trail holds behind the one on screen (`context_nav.gd`): not visible, so the
@@ -8159,7 +8204,7 @@ func _refresh_open_windows() -> void:
 	var nav = _host.get("context_nav")
 	if nav != null:
 		for w in nav.hidden_windows():
-			_windows_popup.add_item(_open_window_label(w as Window) + OPEN_WINDOW_TRAIL_SUFFIX, _open_windows.size())
+			_windows_popup.add_item(_open_window_label(w as Window) + OPEN_WINDOW_TRAIL_SUFFIX, ID_LIST_OPEN_WINDOWS + _open_windows.size())
 			_open_windows.append(w)
 	if _open_windows.is_empty():
 		_readout(_windows_popup, "No windows open", OPEN_WINDOWS_NONE_TIP)
@@ -8171,6 +8216,7 @@ func _refresh_open_windows() -> void:
 ## the map, or placed on a second screen, must not be pulled back to the centre.
 ## Ignores an index past the list or a window freed since the menu was built.
 func _on_open_window(id: int) -> void:
+	id -= ID_LIST_OPEN_WINDOWS   ## IA-0: the row's index (see `ID_LIST_FIRST`)
 	if id < 0 or id >= _open_windows.size():
 		return
 	var entry = _open_windows[id]

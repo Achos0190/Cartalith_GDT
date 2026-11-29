@@ -1,0 +1,877 @@
+completed 
+IA0|FORM|asked=desktop phone=false tablet=false dp=(1600.0, 900.0) whole_bar=true
+IA0|PASS|booted as desktop (asked desktop)
+IA0|ROW|File|10|item|enabled|Ctrl+N|New worldâ€¦
+IA0|ROW|File|710|item|enabled|Ctrl+R|Generate world
+IA0|ROW|File|11|item|enabled|Ctrl+O|Open projectâ€¦
+IA0|ROW|File|3|submenu|enabled|-|Recent worlds
+IA0|ROW|File|18|item|enabled|-|New world from selectionâ€¦
+IA0|ROW|File|12|item|enabled|Ctrl+S|Save project
+IA0|ROW|File|13|item|enabled|Ctrl+Shift+S|Save asâ€¦
+IA0|ROW|File|14|check|enabled|-|Autosave
+IA0|ROW|File|9|submenu|enabled|-|Autosave interval
+IA0|ROW|File â–¸ Autosave interval|130|radio|enabled|-|Off
+IA0|ROW|File â–¸ Autosave interval|131|radio|enabled|-|Every 1 min
+IA0|ROW|File â–¸ Autosave interval|132|radio|enabled|-|Every 5 min
+IA0|ROW|File â–¸ Autosave interval|133|radio|enabled|-|Every 15 min
+IA0|ROW|File|15|item|enabled|-|Revert to last save
+IA0|ROW|File|16|item|enabled|Ctrl+W|Close project
+IA0|ROW|File|13|submenu|enabled|-|Export
+IA0|ROW|File â–¸ Export|729|item|enabled|Ctrl+Shift+E|Player mapâ€¦
+IA0|ROW|File â–¸ Export|730|item|enabled|-|DM / full mapâ€¦
+IA0|ROW|File â–¸ Export|720|item|enabled|-|Export map imageâ€¦
+IA0|ROW|File â–¸ Export|100000|item|disabled|-|Print sheet (PDF)â€¦
+IA0|ROW|File â–¸ Export|100001|item|disabled|-|VTT battle map (grid + walls)â€¦
+IA0|ROW|File â–¸ Export|405|item|enabled|-|Maps   tiles
+IA0|ROW|File â–¸ Export|406|item|enabled|-|GIS / GeoJSON   .geojson
+IA0|ROW|File â–¸ Export|407|item|enabled|-|World Data   map + atlas
+IA0|ROW|File â–¸ Export|408|item|enabled|-|Assets   .zip
+IA0|ROW|File|100002|readout|disabled|-|projects   â€¦/Worlds
+IA0|ROW|File|100003|readout|disabled|-|tile atlas cache   â€¦/Cache/atlas
+IA0|ROW|File|100004|readout|disabled|-|asset packs   â€¦/Packs
+IA0|ROW|File|100005|readout|disabled|-|exports   â€¦/Exports
+IA0|ROW|File|17|item|enabled|-|Change locationsâ€¦
+IA0|ROW|File|19|item|enabled|-|Show project on disk
+IA0|ROW|File|24|item|enabled|-|Share projectâ€¦
+IA0|ROW|File|100006|signpost|disabled|-|imports live under Records â–¸ Import
+IA0|ROW|File|100007|signpost|disabled|-|asset packs under Assets
+IA0|ROW|Edit|20|item|disabled|Ctrl+Z|Undo
+IA0|ROW|Edit|21|item|disabled|Ctrl+Shift+Z|Redo
+IA0|ROW|Edit|121|item|enabled|-|Undo historyâ€¦
+IA0|ROW|Edit|84|item|enabled|Ctrl+X|Cut
+IA0|ROW|Edit|85|item|enabled|Ctrl+C|Copy
+IA0|ROW|Edit|86|item|enabled|Ctrl+V|Paste
+IA0|ROW|Edit|77|item|enabled|Delete|Delete
+IA0|ROW|Edit|87|item|enabled|Ctrl+A|Select all
+IA0|ROW|Edit|82|item|enabled|Ctrl+D|Deselect
+IA0|ROW|Edit|910|item|enabled|Alt+Left|Previous selection
+IA0|ROW|Edit|911|item|enabled|Alt+Right|Next selection
+IA0|ROW|Edit|935|item|enabled|Ctrl+BracketLeft|Previous context window
+IA0|ROW|Edit|936|item|enabled|Ctrl+BracketRight|Next context window
+IA0|ROW|Edit|23|item|enabled|Ctrl+F|Find on mapâ€¦
+IA0|ROW|Edit|912|item|enabled|Shift+F10|Context card
+IA0|ROW|Edit|913|item|enabled|Q|Cartwheel at the pointer
+IA0|ROW|Edit|600|item|enabled|-|Reset generation parameters
+IA0|ROW|Edit|21|submenu|enabled|-|Reset one stage
+IA0|ROW|Edit â–¸ Reset one stage|610|item|enabled|-|01 Planet
+IA0|ROW|Edit â–¸ Reset one stage|611|item|enabled|-|02 Extent & scale
+IA0|ROW|Edit â–¸ Reset one stage|612|item|enabled|-|03 World structure
+IA0|ROW|Edit â–¸ Reset one stage|613|item|enabled|-|04 Tectonics
+IA0|ROW|Edit â–¸ Reset one stage|614|item|enabled|-|05 Volcanism & impacts
+IA0|ROW|Edit â–¸ Reset one stage|615|item|enabled|-|06 Erosion
+IA0|ROW|Edit â–¸ Reset one stage|616|item|enabled|-|07 Hydrology
+IA0|ROW|Edit â–¸ Reset one stage|617|item|enabled|-|08 Climate
+IA0|ROW|Edit â–¸ Reset one stage|618|item|disabled|-|09 Ecology & biomes
+IA0|ROW|Edit â–¸ Reset one stage|619|item|disabled|-|10 Resources & soils
+IA0|ROW|Assets|30|item|enabled|Shift+A|â§‰ Asset library
+IA0|ROW|Assets|31|item|enabled|-|â§‰ Sprite sheet slicer (â–¦)
+IA0|ROW|Assets|33|item|enabled|-|Import asset pack .zipâ€¦
+IA0|ROW|Assets|34|item|enabled|-|Open pack in libraryâ€¦
+IA0|ROW|Assets|35|item|enabled|-|Pack reportâ€¦
+IA0|ROW|Assets|41|item|enabled|-|Import folder of artâ€¦
+IA0|ROW|Assets|42|item|enabled|-|Compare pack with libraryâ€¦
+IA0|ROW|Assets|8|submenu|enabled|-|Asset pack
+IA0|ROW|Assets â–¸ Asset pack|100008|readout|disabled|-|NAME   â€” loading â€”
+IA0|ROW|Assets â–¸ Asset pack|100009|readout|disabled|-|AUTHOR   â€” loading â€”
+IA0|ROW|Assets â–¸ Asset pack|100010|readout|disabled|-|LICENSE   â€” loading â€”
+IA0|ROW|Assets â–¸ Asset pack|100011|readout|disabled|-|SCHEMA   â€” loading â€”
+IA0|ROW|Assets â–¸ Asset pack|100012|readout|disabled|-|FILLED   â€” loading â€”
+IA0|ROW|Assets â–¸ Asset pack|49|item|enabled|-|Pack metadataâ€¦
+IA0|ROW|Assets â–¸ Asset pack|38|item|enabled|-|Validate pack
+IA0|ROW|Assets â–¸ Asset pack|39|item|enabled|Ctrl+Shift+P|Export pack .zipâ€¦
+IA0|ROW|Assets|9|submenu|enabled|-|Icon families
+IA0|ROW|Assets â–¸ Icon families|201000|item|enabled|-|Feature icons   0/10
+IA0|ROW|Assets â–¸ Icon families|201001|item|enabled|-|Settlement pins   0/9
+IA0|ROW|Assets â–¸ Icon families|201002|item|enabled|-|Settlement traits   0/7
+IA0|ROW|Assets â–¸ Icon families|201003|item|enabled|-|Points of interest   0/10
+IA0|ROW|Assets â–¸ Icon families|201004|item|enabled|-|Sea marks   0/8
+IA0|ROW|Assets â–¸ Icon families|201005|item|enabled|-|Custom icons   0/0
+IA0|ROW|Assets â–¸ Icon families|201006|item|enabled|-|Pins   0/0
+IA0|ROW|Assets|10|submenu|enabled|-|Texture sets
+IA0|ROW|Assets â–¸ Texture sets|202000|item|enabled|-|Splat channels   0/7
+IA0|ROW|Assets â–¸ Texture sets|202001|item|enabled|-|Biome textures   0/15
+IA0|ROW|Assets â–¸ Texture sets|202002|item|enabled|-|Terrain textures   0/13
+IA0|ROW|Assets|503|item|enabled|-|Landmark typesâ€¦
+IA0|ROW|Assets|12|submenu|enabled|-|Marker style
+IA0|ROW|Assets â–¸ Marker style|627|radio|enabled|-|Pins
+IA0|ROW|Assets â–¸ Marker style|628|radio|enabled|-|Circles
+IA0|ROW|Assets â–¸ Marker style|629|radio|enabled|-|Pins: icons
+IA0|ROW|Assets â–¸ Marker style|637|radio|enabled|-|Pins: painted
+IA0|ROW|Assets|36|item|enabled|-|Apply library to map
+IA0|ROW|Assets|37|item|enabled|-|Clear libraryâ€¦   destructive
+IA0|ROW|Records|40|item|enabled|-|â§‰ Data manager
+IA0|ROW|Records|719|item|enabled|Ctrl+Shift+F|Factionsâ€¦
+IA0|ROW|Records|721|item|enabled|-|Placesâ€¦
+IA0|ROW|Records|45|item|enabled|Ctrl+Shift+V|Markdown vaultâ€¦
+IA0|ROW|Records|716|item|enabled|-|Browse & edit a noteâ€¦
+IA0|ROW|Records|731|item|enabled|-|Places without notesâ€¦
+IA0|ROW|Records|100013|signpost|disabled|-|Timeline is in Story â–¸ Timeline
+IA0|ROW|Records|47|item|enabled|-|World data tablesâ€¦
+IA0|ROW|Records|736|item|enabled|-|Name stylesâ€¦
+IA0|ROW|Records|737|item|enabled|-|Check frozen townsâ€¦
+IA0|ROW|Records|738|item|enabled|-|Re-lay all frozen townsâ€¦
+IA0|ROW|Records|13|submenu|enabled|-|Import
+IA0|ROW|Records â–¸ Import|400|item|enabled|-|Maps   tiles
+IA0|ROW|Records â–¸ Import|401|item|enabled|-|Heightmaps   PNG
+IA0|ROW|Records â–¸ Import|402|item|enabled|-|GIS / GeoJSON
+IA0|ROW|Records â–¸ Import|403|item|enabled|-|World Data   .ctl
+IA0|ROW|Records â–¸ Import|404|item|enabled|-|Assets   â†’ Assets
+IA0|ROW|Records|14|submenu|enabled|-|Sources & validation
+IA0|ROW|Records â–¸ Sources & validation|409|item|enabled|-|External Sources
+IA0|ROW|Records â–¸ Sources & validation|410|item|enabled|-|Connected Sources
+IA0|ROW|Records â–¸ Sources & validation|411|item|enabled|-|Source Registry
+IA0|ROW|Records â–¸ Sources & validation|412|item|enabled|-|Definitions
+IA0|ROW|Records â–¸ Sources & validation|413|item|enabled|-|Check Data
+IA0|ROW|Records â–¸ Sources & validation|414|item|enabled|-|Repair / Normalize
+IA0|ROW|Records|100014|signpost|disabled|-|Export is in File â–¸ Export
+IA0|ROW|Story|723|item|enabled|Ctrl+Shift+T|Timeline
+IA0|ROW|Story|724|item|disabled|-|Political history of the selection
+IA0|ROW|Story|725|item|enabled|-|Faction historyâ€¦
+IA0|ROW|Story|726|item|enabled|-|Journey planner
+IA0|ROW|Story|732|item|enabled|-|Saved journeysâ€¦
+IA0|ROW|Story|48|item|enabled|Shift+L|Travel libraryâ€¦
+IA0|ROW|Story|733|item|enabled|-|Conflictsâ€¦
+IA0|ROW|Story|727|item|enabled|-|Draw a conflict
+IA0|ROW|Story|100015|readout|disabled|-|Campaigns this year â€” no world
+IA0|ROW|Story|728|item|disabled|Ctrl+Shift+N|Note for the selection
+IA0|ROW|Story|100016|signpost|disabled|-|Places without notes is in Records
+IA0|ROW|Story|901|item|enabled|Ctrl+J|Ask the assistant about the selection
+IA0|ROW|Preferences|50|check|enabled|-|GPU acceleration
+IA0|ROW|Preferences|100017|readout|disabled|-|   GPU off: every stage runs on the CPU
+IA0|ROW|Preferences|3|submenu|enabled|-|Devices
+IA0|ROW|Preferences â–¸ Devices|205000|check|enabled|-|Automatic (highest-performance GPU)
+IA0|ROW|Preferences â–¸ Devices|100018|readout|disabled|-|No GPU detected
+IA0|ROW|Preferences â–¸ Devices|100019|readout|disabled|-|Memory: not measured yet
+IA0|ROW|Preferences â–¸ Devices|205001|item|enabled|-|Rescan devicesâ€¦
+IA0|ROW|Preferences|4|submenu|enabled|-|Multi-GPU mode
+IA0|ROW|Preferences â–¸ Multi-GPU mode|206000|radio|enabled|-|Single device
+IA0|ROW|Preferences â–¸ Multi-GPU mode|206001|radio|disabled|-|Split tiles
+IA0|ROW|Preferences â–¸ Multi-GPU mode|206002|radio|disabled|-|Alternate frames
+IA0|ROW|Preferences|5|submenu|enabled|-|CPU worker threads
+IA0|ROW|Preferences â–¸ CPU worker threads|207000|radio|enabled|-|Automatic
+IA0|ROW|Preferences â–¸ CPU worker threads|207001|radio|enabled|-|1 â€” 1 thread
+IA0|ROW|Preferences â–¸ CPU worker threads|207002|radio|enabled|-|4 â€” quarter
+IA0|ROW|Preferences â–¸ CPU worker threads|207003|radio|enabled|-|8 â€” half
+IA0|ROW|Preferences â–¸ CPU worker threads|207004|radio|enabled|-|12 â€” cores - 4 (the spec's default)
+IA0|ROW|Preferences â–¸ CPU worker threads|207005|radio|enabled|-|16 â€” all cores
+IA0|ROW|Preferences â–¸ CPU worker threads|207006|readout|disabled|-|Running 16 workers now
+IA0|ROW|Preferences|6|submenu|enabled|-|VRAM budget
+IA0|ROW|Preferences â–¸ VRAM budget|208000|radio|enabled|-|No cap
+IA0|ROW|Preferences â–¸ VRAM budget|208001|radio|enabled|-|1 GB
+IA0|ROW|Preferences â–¸ VRAM budget|208002|radio|enabled|-|2 GB
+IA0|ROW|Preferences â–¸ VRAM budget|208003|radio|enabled|-|4 GB
+IA0|ROW|Preferences â–¸ VRAM budget|208004|radio|enabled|-|8 GB
+IA0|ROW|Preferences â–¸ VRAM budget|208005|radio|enabled|-|12 GB
+IA0|ROW|Preferences â–¸ VRAM budget|208006|radio|enabled|-|16 GB
+IA0|ROW|Preferences â–¸ VRAM budget|208007|radio|enabled|-|24 GB
+IA0|ROW|Preferences â–¸ VRAM budget|208008|readout|disabled|-|Estimate available after the first generate
+IA0|ROW|Preferences|7|submenu|enabled|-|Fallback when VRAM full
+IA0|ROW|Preferences â–¸ Fallback when VRAM full|209000|radio|enabled|-|CPU tile pass
+IA0|ROW|Preferences â–¸ Fallback when VRAM full|209001|radio|disabled|-|Reduce working res
+IA0|ROW|Preferences â–¸ Fallback when VRAM full|209002|radio|enabled|-|Fail with error
+IA0|ROW|Preferences|601|item|disabled|-|Try the GPU again
+IA0|ROW|Preferences|10|submenu|enabled|-|Render quality
+IA0|ROW|Preferences â–¸ Render quality|203000|radio|enabled|-|performance
+IA0|ROW|Preferences â–¸ Render quality|203001|radio|enabled|-|balanced
+IA0|ROW|Preferences â–¸ Render quality|203002|radio|enabled|-|quality
+IA0|ROW|Preferences â–¸ Render quality|203003|radio|enabled|-|ultra
+IA0|ROW|Preferences|100022|item|disabled|-|Anti-aliasing Â· anisotropy
+IA0|ROW|Preferences|100023|signpost|disabled|-|Colour management â€” CARTO â–¸ Colours â–¸ Colour management
+IA0|ROW|Preferences|13|submenu|enabled|-|3D height
+IA0|ROW|Preferences â–¸ 3D height|680|radio|enabled|-|1.00x
+IA0|ROW|Preferences â–¸ 3D height|681|radio|enabled|-|1.25x
+IA0|ROW|Preferences â–¸ 3D height|682|radio|enabled|-|1.50x
+IA0|ROW|Preferences â–¸ 3D height|683|radio|enabled|-|1.75x
+IA0|ROW|Preferences â–¸ 3D height|684|radio|enabled|-|2.00x
+IA0|ROW|Preferences â–¸ 3D height|685|radio|enabled|-|2.25x
+IA0|ROW|Preferences â–¸ 3D height|686|radio|enabled|-|2.50x
+IA0|ROW|Preferences â–¸ 3D height|687|radio|enabled|-|2.75x
+IA0|ROW|Preferences â–¸ 3D height|688|radio|enabled|-|3.00x
+IA0|ROW|Preferences â–¸ 3D height|689|radio|enabled|-|3.25x
+IA0|ROW|Preferences â–¸ 3D height|690|radio|enabled|-|3.50x
+IA0|ROW|Preferences â–¸ 3D height|691|radio|enabled|-|3.75x
+IA0|ROW|Preferences â–¸ 3D height|692|radio|enabled|-|4.00x
+IA0|ROW|Preferences|100024|item|disabled|-|3D viewport defaults
+IA0|ROW|Preferences|15|submenu|enabled|-|Lighting rig defaults
+IA0|ROW|Preferences â–¸ Lighting rig defaults|100025|readout|disabled|-|Following the engine
+IA0|ROW|Preferences â–¸ Lighting rig defaults|170|radio|enabled|-|0 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|171|radio|enabled|-|45 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|172|radio|enabled|-|90 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|173|radio|enabled|-|135 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|174|radio|enabled|-|180 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|175|radio|enabled|-|225 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|176|radio|enabled|-|270 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|177|radio|enabled|-|315 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|190|radio|enabled|-|15 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|191|radio|enabled|-|25 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|192|radio|enabled|-|35 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|193|radio|enabled|-|45 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|194|radio|enabled|-|55 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|195|radio|enabled|-|65 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|196|radio|enabled|-|75 deg
+IA0|ROW|Preferences â–¸ Lighting rig defaults|210|radio|enabled|-|0.00
+IA0|ROW|Preferences â–¸ Lighting rig defaults|211|radio|enabled|-|0.15
+IA0|ROW|Preferences â–¸ Lighting rig defaults|212|radio|enabled|-|0.25
+IA0|ROW|Preferences â–¸ Lighting rig defaults|213|radio|enabled|-|0.35
+IA0|ROW|Preferences â–¸ Lighting rig defaults|214|radio|enabled|-|0.50
+IA0|ROW|Preferences â–¸ Lighting rig defaults|215|radio|enabled|-|0.70
+IA0|ROW|Preferences â–¸ Lighting rig defaults|230|radio|enabled|-|1 light (single sun)
+IA0|ROW|Preferences â–¸ Lighting rig defaults|231|radio|enabled|-|2 lights
+IA0|ROW|Preferences â–¸ Lighting rig defaults|232|radio|enabled|-|4 lights
+IA0|ROW|Preferences â–¸ Lighting rig defaults|233|radio|enabled|-|6 lights
+IA0|ROW|Preferences â–¸ Lighting rig defaults|234|radio|enabled|-|8 lights
+IA0|ROW|Preferences â–¸ Lighting rig defaults|235|radio|enabled|-|12 lights
+IA0|ROW|Preferences â–¸ Lighting rig defaults|250|item|enabled|-|Use the engine's own rig
+IA0|ROW|Preferences|16|submenu|enabled|-|Relief exaggeration
+IA0|ROW|Preferences â–¸ Relief exaggeration|620|radio|enabled|-|1x
+IA0|ROW|Preferences â–¸ Relief exaggeration|621|radio|enabled|-|2x
+IA0|ROW|Preferences â–¸ Relief exaggeration|622|radio|enabled|-|4x
+IA0|ROW|Preferences â–¸ Relief exaggeration|623|item|enabled|-|Use the engine's own 3.4x
+IA0|ROW|Preferences|18|submenu|enabled|-|Tiled LOD
+IA0|ROW|Preferences â–¸ Tiled LOD|160|radio|enabled|-|Auto on zoom
+IA0|ROW|Preferences â–¸ Tiled LOD|161|radio|enabled|-|Manual
+IA0|ROW|Preferences â–¸ Tiled LOD|162|item|enabled|-|Enter deep detail now
+IA0|ROW|Preferences â–¸ Tiled LOD|163|item|disabled|-|Leave deep detail
+IA0|ROW|Preferences|19|submenu|enabled|-|Tile size Â· LOD levels
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|140|radio|enabled|-|256 px
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|141|radio|enabled|-|512 px
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|142|radio|enabled|-|1024 px
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|150|radio|enabled|-|LOD 0â€“0   1 tile
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|151|radio|enabled|-|LOD 0â€“1   5 tiles
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|152|radio|enabled|-|LOD 0â€“2   21 tiles
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|153|radio|enabled|-|LOD 0â€“3   85 tiles
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|154|radio|enabled|-|LOD 0â€“4   341 tiles
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|155|radio|enabled|-|LOD 0â€“5   1 365 tiles
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|156|radio|enabled|-|LOD 0â€“6   5 461 tiles
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|157|radio|enabled|-|LOD 0â€“7   21 845 tiles
+IA0|ROW|Preferences â–¸ Tile size Â· LOD levels|158|radio|enabled|-|LOD 0â€“8   87 381 tiles
+IA0|ROW|Preferences|20|submenu|enabled|-|Atlas cache
+IA0|ROW|Preferences â–¸ Atlas cache|100026|readout|disabled|-|0 chunks Â· 0 B Â· empty
+IA0|ROW|Preferences â–¸ Atlas cache|630|radio|enabled|-|No cap
+IA0|ROW|Preferences â–¸ Atlas cache|631|radio|enabled|-|0.5 GB
+IA0|ROW|Preferences â–¸ Atlas cache|632|radio|enabled|-|1 GB
+IA0|ROW|Preferences â–¸ Atlas cache|633|radio|enabled|-|2 GB
+IA0|ROW|Preferences â–¸ Atlas cache|634|radio|enabled|-|4 GB
+IA0|ROW|Preferences â–¸ Atlas cache|635|radio|enabled|-|8 GB
+IA0|ROW|Preferences â–¸ Atlas cache|636|radio|enabled|-|16 GB
+IA0|ROW|Preferences â–¸ Atlas cache|81|item|enabled|-|Refine detail for the current view
+IA0|ROW|Preferences â–¸ Atlas cache|88|item|enabled|-|Refine viewshed for the current view
+IA0|ROW|Preferences â–¸ Atlas cache|100027|readout|disabled|-|Viewshed: never refined
+IA0|ROW|Preferences â–¸ Atlas cache|89|item|disabled|-|Export atlasâ€¦
+IA0|ROW|Preferences â–¸ Atlas cache|83|item|enabled|-|Import atlasâ€¦
+IA0|ROW|Preferences â–¸ Atlas cache|149|item|disabled|-|Clear atlas cache nowâ€¦
+IA0|ROW|Preferences|21|submenu|enabled|-|Chunk debug overlay
+IA0|ROW|Preferences â–¸ Chunk debug overlay|74|check|enabled|-|Grid
+IA0|ROW|Preferences â–¸ Chunk debug overlay|75|check|enabled|-|Colors
+IA0|ROW|Preferences â–¸ Chunk debug overlay|76|check|enabled|-|Labels
+IA0|ROW|Preferences â–¸ Chunk debug overlay|80|check|enabled|-|Show tile borders on the map
+IA0|ROW|Preferences|23|submenu|enabled|-|Undo history
+IA0|ROW|Preferences â–¸ Undo history|204000|radio|enabled|-|64 MB
+IA0|ROW|Preferences â–¸ Undo history|204001|radio|enabled|-|128 MB
+IA0|ROW|Preferences â–¸ Undo history|204002|radio|enabled|-|256 MB
+IA0|ROW|Preferences â–¸ Undo history|204003|radio|enabled|-|512 MB
+IA0|ROW|Preferences â–¸ Undo history|204004|radio|enabled|-|1024 MB
+IA0|ROW|Preferences â–¸ Undo history|22|item|disabled|-|Clear undo history now
+IA0|ROW|Preferences|100028|readout|disabled|-|Working set   788 MB of 31.2 GB
+IA0|ROW|Preferences|59|item|enabled|-|Clear cachesâ€¦
+IA0|ROW|Preferences|56|item|enabled|-|Storage locationsâ€¦
+IA0|ROW|Preferences|900|item|enabled|-|Assistantâ€¦
+IA0|ROW|Preferences|902|item|enabled|-|Quick barâ€¦
+IA0|ROW|Preferences|903|check|enabled|-|Open panels in their own window
+IA0|ROW|Preferences|31|submenu|enabled|-|Theme
+IA0|ROW|Preferences â–¸ Theme|51|radio|enabled|-|Dark
+IA0|ROW|Preferences â–¸ Theme|52|radio|enabled|-|Light
+IA0|ROW|Preferences â–¸ Theme|58|radio|enabled|-|Follow system
+IA0|ROW|Preferences|32|submenu|enabled|-|Units
+IA0|ROW|Preferences â–¸ Units|54|radio|enabled|-|Kilometres
+IA0|ROW|Preferences â–¸ Units|55|radio|enabled|-|Miles
+IA0|ROW|Preferences â–¸ Units|604|radio|enabled|-|Nautical miles
+IA0|ROW|Preferences|33|submenu|enabled|-|Stylus
+IA0|ROW|Preferences â–¸ Stylus|940|check|enabled|-|Pen draws, finger pans
+IA0|ROW|Preferences â–¸ Stylus|951|item|enabled|-|Stylus testerâ€¦
+IA0|ROW|Preferences â–¸ Stylus|950|check|enabled|-|Tilt shapes the brush
+IA0|ROW|Preferences â–¸ Stylus|941|radio|enabled|-|Soft
+IA0|ROW|Preferences â–¸ Stylus|942|radio|enabled|-|Linear
+IA0|ROW|Preferences â–¸ Stylus|943|radio|enabled|-|Firm
+IA0|ROW|Preferences â–¸ Stylus|944|radio|enabled|-|100 % (the pen as it reports)
+IA0|ROW|Preferences â–¸ Stylus|945|radio|enabled|-|90 %
+IA0|ROW|Preferences â–¸ Stylus|946|radio|enabled|-|80 %
+IA0|ROW|Preferences â–¸ Stylus|947|radio|enabled|-|70 %
+IA0|ROW|Preferences â–¸ Stylus|948|radio|enabled|-|60 %
+IA0|ROW|Preferences â–¸ Stylus|949|radio|enabled|-|50 %
+IA0|ROW|Preferences â–¸ Stylus|1030|radio|enabled|-|Sculpt: pressure sets strength
+IA0|ROW|Preferences â–¸ Stylus|1031|radio|enabled|-|Sculpt: pressure ignored
+IA0|ROW|Preferences â–¸ Stylus|1033|radio|enabled|-|Paint: pressure sets size
+IA0|ROW|Preferences â–¸ Stylus|1034|radio|enabled|-|Paint: pressure ignored
+IA0|ROW|Preferences â–¸ Stylus|1036|radio|enabled|-|Colour: pressure sets strength
+IA0|ROW|Preferences â–¸ Stylus|1037|radio|enabled|-|Colour: pressure ignored
+IA0|ROW|Preferences|605|item|enabled|-|Keyboard shortcutsâ€¦
+IA0|ROW|Preferences|35|submenu|enabled|-|Diagnostic trace
+IA0|ROW|Preferences â–¸ Diagnostic trace|906|radio|enabled|-|Off
+IA0|ROW|Preferences â–¸ Diagnostic trace|907|radio|enabled|-|Info (stage and job timings)
+IA0|ROW|Preferences â–¸ Diagnostic trace|908|radio|enabled|-|Debug (finer records)
+IA0|ROW|Preferences|905|item|enabled|-|Reset to default settingsâ€¦
+IA0|ROW|Window|60|check|enabled|-|Left dock
+IA0|ROW|Window|61|check|enabled|-|Context panel
+IA0|ROW|Window|2|submenu|enabled|-|Context panel
+IA0|ROW|Window â–¸ Context panel|914|item|enabled|Ctrl+1|Inspect
+IA0|ROW|Window â–¸ Context panel|915|item|enabled|Ctrl+2|Note
+IA0|ROW|Window â–¸ Context panel|916|item|enabled|Ctrl+3|Ask (assistant)
+IA0|ROW|Window â–¸ Context panel|917|item|enabled|-|Pin to the current subject
+IA0|ROW|Window â–¸ Context panel|918|item|enabled|-|Follow the selection
+IA0|ROW|Window â–¸ Context panel|920|check|enabled|-|History
+IA0|ROW|Window â–¸ Context panel|921|check|enabled|-|Economy
+IA0|ROW|Window â–¸ Context panel|922|check|enabled|-|Military
+IA0|ROW|Window â–¸ Context panel|923|check|enabled|-|Faith, culture & relations
+IA0|ROW|Window â–¸ Context panel|924|check|enabled|-|Territory
+IA0|ROW|Window â–¸ Context panel|925|check|enabled|-|City layout
+IA0|ROW|Window â–¸ Context panel|926|check|enabled|-|Here
+IA0|ROW|Window â–¸ Context panel|927|check|enabled|-|Routes & journeys
+IA0|ROW|Window â–¸ Context panel|928|check|enabled|-|Links
+IA0|ROW|Window â–¸ Context panel|929|check|enabled|-|Recent & bookmarks
+IA0|ROW|Window â–¸ Context panel|934|item|enabled|-|Reset panel
+IA0|ROW|Window|62|check|enabled|-|Timeline
+IA0|ROW|Window|63|check|enabled|-|Status bar
+IA0|ROW|Window|64|check|enabled|-|Domain rail
+IA0|ROW|Window|734|check|enabled|Ctrl+Shift+M|Session mode
+IA0|ROW|Window|66|check|enabled|Shift+D|Diagnostics overlay
+IA0|ROW|Window|800|check|enabled|-|3D view
+IA0|ROW|Window|10|submenu|enabled|-|3D capability
+IA0|ROW|Window â–¸ 3D capability|100029|readout|disabled|-|3D tier: not tested
+IA0|ROW|Window â–¸ 3D capability|801|item|enabled|-|Re-test 3D
+IA0|ROW|Window â–¸ 3D capability|802|radio|enabled|-|Automatic (as measured)
+IA0|ROW|Window â–¸ 3D capability|803|radio|enabled|-|Off
+IA0|ROW|Window â–¸ 3D capability|804|radio|enabled|-|Basic
+IA0|ROW|Window â–¸ 3D capability|805|radio|enabled|-|Standard
+IA0|ROW|Window â–¸ 3D capability|806|radio|enabled|-|Full
+IA0|ROW|Window|12|submenu|enabled|-|Workspace
+IA0|ROW|Window â–¸ Workspace|210000|radio|enabled|-|World
+IA0|ROW|Window â–¸ Workspace|210001|radio|enabled|-|Civilization
+IA0|ROW|Window â–¸ Workspace|210002|radio|enabled|-|Cartography
+IA0|ROW|Window|13|submenu|enabled|-|Open windows
+IA0|ROW|Window|65|item|enabled|-|Reset layout
+IA0|ROW|Window|16|submenu|enabled|-|Layouts
+IA0|ROW|Window â–¸ Layouts|640|item|enabled|-|Default (reset layout)
+IA0|ROW|Window â–¸ Layouts|641|item|enabled|-|Cartography
+IA0|ROW|Window â–¸ Layouts|642|item|enabled|-|Generate
+IA0|ROW|Window â–¸ Layouts|643|item|enabled|-|Journey
+IA0|ROW|Window â–¸ Layouts|644|item|enabled|-|Sculpt
+IA0|ROW|Window â–¸ Layouts|602|item|enabled|-|Save layout asâ€¦
+IA0|ROW|Window â–¸ Layouts|603|item|enabled|-|Forget layoutâ€¦
+IA0|ROW|Help|100030|item|disabled|-|Documentation
+IA0|ROW|Help|72|item|enabled|-|Keyboard referenceâ€¦
+IA0|ROW|Help|70|item|enabled|-|Credits & academic principles
+IA0|ROW|Help|73|item|enabled|-|Generation infoâ€¦
+IA0|ROW|Help|700|item|enabled|-|Save diagnostic reportâ€¦
+IA0|ROW|Help|71|item|enabled|-|About
+IA0|COUNT|menu_rows=363
+IA0|IDX|World|Whole world (wrap in longitude)|param|param:world|-
+IA0|IDX|World|Sea level|param|param:sea_level|-
+IA0|IDX|World|Peak override (optional)|param|param:peak_m|-
+IA0|IDX|World|Peak altitude from tectonics (off = use the override)|param|param:peak_auto|-
+IA0|IDX|World|Carve river valleys on generation|param|param:carve_rivers|-
+IA0|IDX|World|River density|param|param:river_density|-
+IA0|IDX|World|Integrated drainage (route over filled depressions)|param|param:integrate_drainage|-
+IA0|IDX|World|Plates and drift editable under World Structure|param|param:ws_tect_editable|-
+IA0|IDX|World|Rough routing (rivers wander across smooth slopes)|param|param:rough_routing|-
+IA0|IDX|World|Basin routing (rivers in filled basins run to the floor)|param|param:basin_routing|-
+IA0|IDX|World|Town walls hug the built-up area|param|param:urban_wall_hug|-
+IA0|IDX|World|River towns read the map's rivers|param|param:urban_river_kind_map|-
+IA0|IDX|World|River towns build to the bank|param|param:urban_riverbank|-
+IA0|IDX|World|Villages line their roads|param|param:urban_street_village|-
+IA0|IDX|World|Market square sized with the town|param|param:urban_market_scale|-
+IA0|IDX|World|Harbour towns built to their water|param|param:urban_harbour_front|-
+IA0|IDX|World|River towns stretch along their river|param|param:urban_river_stretch|-
+IA0|IDX|World|River town markets on their roads' bank|param|param:urban_market_road_bank|-
+IA0|IDX|World|Widen the growth of water-clipped towns|param|param:urban_growth_water_widen|-
+IA0|IDX|World|River towns search for a crossing|param|param:urban_town_bridge_search|-
+IA0|IDX|World|Coastal markets set back only for a hazard|param|param:urban_coastal_setback|-
+IA0|IDX|World|River towns stand above the floodplain|param|param:urban_floodplain_setback|-
+IA0|IDX|World|Town rivers follow the map's curve|param|param:urban_river_smooth|-
+IA0|IDX|World|Name rivers, mounts, cliffs and holy sites|param|param:name_unnamed_kinds|-
+IA0|IDX|World|Lake water balance (dry basins become playas)|param|param:lake_balance|-
+IA0|IDX|World|Geology-first lithology model|param|param:geology_model|-
+IA0|IDX|World|Landform processes read the rock column|param|param:geology_processes|-
+IA0|IDX|World|Rock-aware relief construction|param|param:relief_model|-
+IA0|IDX|World|Karst dissolution and permeable runoff|param|param:geology_karst|-
+IA0|IDX|World|Valley width reads rock|param|param:geology_carve|-
+IA0|IDX|World|GPU acceleration|param|param:use_gpu|-
+IA0|IDX|Planet|Gravity|param|param:planet.g|-
+IA0|IDX|Planet|Day length|param|param:planet.rotation_hours|-
+IA0|IDX|Planet|Axial tilt|param|param:planet.axial_tilt_deg|-
+IA0|IDX|World Structure|Enable continental steering|param|param:world_structure.enabled|-
+IA0|IDX|World Structure|Continentality|param|param:world_structure.continentality|-
+IA0|IDX|World Structure|Fragmentation|param|param:world_structure.fragmentation|-
+IA0|IDX|World Structure|Tectonic energy|param|param:world_structure.tectonic_energy|-
+IA0|IDX|World Structure|Ocean depth|param|param:world_structure.ocean_depth|-
+IA0|IDX|World Structure|Hotspot density|param|param:world_structure.hotspot_density|-
+IA0|IDX|Tectonics|Plates|param|param:tect.plates|-
+IA0|IDX|Tectonics|Drift|param|param:tect.vel|-
+IA0|IDX|Tectonics|Warp|param|param:tect.warp|-
+IA0|IDX|Tectonics|Uplift spread|param|param:tect.blur_r|-
+IA0|IDX|Tectonics|Tectonic Î±|param|param:tect.alpha|-
+IA0|IDX|Tectonics|Noise Î²|param|param:tect.beta|-
+IA0|IDX|Tectonics|Erosion / age|param|param:tect.age_inf|-
+IA0|IDX|Tectonics|Ridged mountain detail|param|param:tect.ridged|-
+IA0|IDX|Tectonics|Flexure F|param|param:tect.flexure|-
+IA0|IDX|Tectonics|Heterogeneity C|param|param:tect.hetero|-
+IA0|IDX|Tectonics|Rock resistance|param|param:tect.resist|-
+IA0|IDX|Tectonics|Dynamic lithology (exhumation hardens rock)|param|param:tect.dynamic_lithology|-
+IA0|IDX|Tectonics|Lloyd relaxation passes|param|param:tect.lloyd|-
+IA0|IDX|Tectonics|Coastline leaves the plate outlines (v2.57 blur)|param|param:tect.narrow_plate_base_blur|-
+IA0|IDX|Tectonics|Ridged mountain ranges in the orogenic belts|param|param:tect.orogen_relief|-
+IA0|IDX|Tectonics|Higher world ceiling (tall volcanoes keep their summits)|param|param:tect.high_ceiling|-
+IA0|IDX|Volcanism|Volcanoes|param|param:volc.count|-
+IA0|IDX|Volcanism|Volcano age|param|param:volc.age|-
+IA0|IDX|Volcanism|Provinces & arc/rift placement|param|param:volc.provinces|-
+IA0|IDX|Volcanism|Exclude transform margins|param|param:volc.exclude_transform|-
+IA0|IDX|Volcanism|Shaped edifices (shield/strato/cone)|param|param:volc.edifice_model|-
+IA0|IDX|Volcanism|Drain volcano flank pits|param|param:volc.fill_edifice_pits|-
+IA0|IDX|Volcanism|Volcano morphometry (VA-5)|param|param:volc.morphometry|-
+IA0|IDX|Volcanism|Scoria cones sized for the grid (Ruling CX)|param|param:volc.cinder_grid_law|-
+IA0|IDX|Volcanism|Active craters stay dry (Ruling CX)|param|param:volc.dry_active_craters|-
+IA0|IDX|Volcanism|Young lava flows build benches at the sea (Ruling DB)|param|param:volc.lava_bench|-
+IA0|IDX|Volcanism|Lava domes on young stratocones (VA-6)|param|param:volc.kind_dome|-
+IA0|IDX|Volcanism|Maars beside scoria cones on wet ground (VA-6)|param|param:volc.kind_maar|-
+IA0|IDX|Volcanism|Old arc stratocones collapse into calderas (VA-6)|param|param:volc.kind_caldera|-
+IA0|IDX|Volcanism|A supervolcano caldera where a hotspot sits under a continent (VA-6)|param|param:volc.kind_supervolcano|-
+IA0|IDX|Volcanism|A flood-basalt plateau, drawn only (VA-6)|param|param:volc.kind_flood_basalt|-
+IA0|IDX|Volcanism|Craters|param|param:crater.count|-
+IA0|IDX|Volcanism|Crater age|param|param:crater.age|-
+IA0|IDX|Volcanism|Physical crater model (map area + wear)|param|param:crater.physical_model|-
+IA0|IDX|Volcanism|Surface age|param|param:crater.surface_age_myr|-
+IA0|IDX|Erosion|Geological age|param|param:geo.age|-
+IA0|IDX|Erosion|Uplift|param|param:stream.uplift|-
+IA0|IDX|Erosion|Channeling|param|param:stream.k|-
+IA0|IDX|Erosion|Iterations|param|param:stream.iters|-
+IA0|IDX|Erosion|Deposition|param|param:stream.deposit|-
+IA0|IDX|Erosion|Rain â†’ erosion|param|param:stream.climate_k|-
+IA0|IDX|Erosion|Velocity (momentum) erosion|param|param:passes.velocity|-
+IA0|IDX|Erosion|Velocity iterations|param|param:passes.velo_iters|-
+IA0|IDX|Erosion|Velocity strength|param|param:passes.velo_strength|-
+IA0|IDX|Erosion|Velocity meander|param|param:passes.velo_meander|-
+IA0|IDX|Erosion|Glacial erosion|param|param:passes.glacial|-
+IA0|IDX|Erosion|Snowline|param|param:passes.glacial_snowline|-
+IA0|IDX|Erosion|Glacial intensity|param|param:passes.glacial_kg|-
+IA0|IDX|Erosion|Glacial discharge exponent|param|param:passes.glacial_mg|-
+IA0|IDX|Erosion|U-width|param|param:passes.glacial_u_factor|-
+IA0|IDX|Erosion|Glacial passes|param|param:passes.glacial_passes|-
+IA0|IDX|Erosion|Coastal processes|param|param:passes.coastal|-
+IA0|IDX|Erosion|Wave strength|param|param:passes.wave_str|-
+IA0|IDX|Erosion|Estuary depth|param|param:passes.estuary_depth|-
+IA0|IDX|Erosion|Marsh band|param|param:passes.marsh_band|-
+IA0|IDX|Erosion|Coastal passes|param|param:passes.coastal_passes|-
+IA0|IDX|Erosion|Hillslope diffuse|param|param:passes.hillslope|-
+IA0|IDX|Erosion|Diffusivity D (also weathers craters)|param|param:passes.diffuse_d|-
+IA0|IDX|Erosion|Diffuse passes|param|param:passes.diffuse_passes|-
+IA0|IDX|Erosion|Sediment fill (route + redeposit)|param|param:passes.sediment_fill|-
+IA0|IDX|Erosion|Sediment transport capacity|param|param:passes.sediment_capacity|-
+IA0|IDX|Erosion|Evolve climate â†” terrain cycles|param|param:passes.evolve_cycles|-
+IA0|IDX|Erosion|Tidal flats (mudflat accretion)|param|param:passes.tidal_flats|-
+IA0|IDX|Erosion|Tidal accretion rate|param|param:passes.tidal_k|-
+IA0|IDX|Climate|North edge|param|param:climate.lat_n|-
+IA0|IDX|Climate|South edge|param|param:climate.lat_s|-
+IA0|IDX|Climate|Equator temperature|param|param:climate.equator_temp|-
+IA0|IDX|Climate|Pole temperature|param|param:climate.pole_temp|-
+IA0|IDX|Climate|Lapse rate|param|param:climate.lapse_rate|-
+IA0|IDX|Climate|Ice albedo|param|param:climate.albedo_k|-
+IA0|IDX|Climate|Ocean currents|param|param:climate.currents|-
+IA0|IDX|Climate|Ocean-current strength|param|param:climate.current_k|-
+IA0|IDX|Climate|Terrain wind deflection|param|param:climate.terrain_wind_deflection|-
+IA0|IDX|Weather|Iterations|param|param:climate.w_iters|-
+IA0|IDX|Weather|Orographic|param|param:climate.rain_k|-
+IA0|IDX|Weather|Evaporation|param|param:climate.evap|-
+IA0|IDX|Weather|Dryness|param|param:climate.rain_dep|-
+IA0|IDX|Weather|Ocean supply|param|param:climate.ocean|-
+IA0|IDX|Weather|Manual wind direction|param|param:climate.wind_manual|-
+IA0|IDX|Weather|Wind direction|param|param:climate.wind_dir_deg|-
+IA0|IDX|Weather|Pressure influence|param|param:climate.press_k|-
+IA0|IDX|Weather|Zonal belts|param|param:climate.zonal_k|-
+IA0|IDX|Weather|Sea-surface humidity|param|param:climate.ocean_hum|-
+IA0|IDX|Weather|Bulk aerodynamic evaporation|param|param:climate.bulk_evap|-
+IA0|IDX|Weather|Smooth (B-spline) rain up-sample|param|param:climate.rain_bspline|-
+IA0|IDX|Civ|Seed villages|param|param:civ.villages|-
+IA0|IDX|Civ|Imperial seats (metropolis tier)|param|param:civ.metropolis|-
+IA0|IDX|Civ|Post-collapse recovery phase|param|param:civ.recovery_phase|-
+IA0|IDX|Civ|Biome carrying-capacity residual|param|param:civ.biome_k|-
+IA0|IDX|Civ|Factions|param|param:civ.factions|-
+IA0|IDX|Civ|Settlement suitability floor|param|param:civ.seed_thresh|-
+IA0|IDX|Civ|Settlement packing|param|param:civ.seed_suppress_div|-
+IA0|IDX|Civ|Fixed settlement counts|param|param:civ.fixed_counts|-
+IA0|IDX|Civ|Capitals|param|param:civ.n_capital|-
+IA0|IDX|Civ|Cities|param|param:civ.n_city|-
+IA0|IDX|Civ|Towns|param|param:civ.n_town|-
+IA0|IDX|Civ|Villages|param|param:civ.n_village|-
+IA0|IDX|Civ|Hamlets|param|param:civ.n_hamlet|-
+IA0|IDX|Civ|Garrison border-exposure scale|param|param:civ.garrison_exposure_scale|-
+IA0|IDX|Civ|Unclaimed settlements keep their own garrison|param|param:civ.loose_garrisons|-
+IA0|IDX|Civ|Borders follow terrain|param|param:civ.border_friction|-
+IA0|IDX|Civ|City-states with spheres of influence|param|param:civ.city_states|-
+IA0|IDX|Civ|Merge roads into shared trunks|param|param:civ.merge_ways|-
+IA0|IDX|Civ|River towns sit on their river|param|param:civ.river_front|-
+IA0|IDX|Civ|Towns and roads use the map's rivers|param|param:civ.map_rivers|-
+IA0|IDX|Civ|Harbours need sea in the town|param|param:civ.harbour_box|-
+IA0|IDX|Civ|Port towns move to the shore|param|param:civ.port_shore|-
+IA0|IDX|Civ|Sea lanes call at ports and share trunks|param|param:civ.sea_lanes|-
+IA0|IDX|Civ|Towns favour river confluences and coasts|param|param:civ.site_map_terms|-
+IA0|IDX|Civ|Hamlets arise where roads meet|param|param:civ.junction_settlements|-
+IA0|IDX|Civ|Settlements stand on the river bank|param|param:civ.bank_sites|-
+IA0|IDX|Civ|Roads pay to cross every drawn river|param|param:civ.map_crossings|-
+IA0|IDX|Civ|Ports only within about 4 km of the sea|param|param:civ.port_reach|-
+IA0|IDX|Civ|Planner names a stage for its main biome|param|param:civ.planner_dominant_biome|-
+IA0|IDX|Civ|Settlements have a founding year|param|param:civ.founding_year|-
+IA0|IDX|Civ|Base agricultural technology|param|param:civ.base_ag_tech|-
+IA0|IDX|File|New world|menu|menu:10|pinnable
+IA0|IDX|File|Generate world|menu|menu:710|pinnable
+IA0|IDX|File|Open project|menu|menu:11|pinnable
+IA0|IDX|File|New world from selection|menu|menu:18|pinnable
+IA0|IDX|File|Save project|menu|menu:12|pinnable
+IA0|IDX|File|Save as|menu|menu:13|pinnable
+IA0|IDX|File|Autosave|menu|menu:14|pinnable
+IA0|IDX|File|Off|menu|menu:130|-
+IA0|IDX|File|Every 1 min|menu|menu:131|-
+IA0|IDX|File|Every 5 min|menu|menu:132|-
+IA0|IDX|File|Every 15 min|menu|menu:133|-
+IA0|IDX|File|Revert to last save|menu|menu:15|pinnable
+IA0|IDX|File|Close project|menu|menu:16|pinnable
+IA0|IDX|File|Player map|menu|menu:729|pinnable
+IA0|IDX|File|DM / full map|menu|menu:730|pinnable
+IA0|IDX|File|Export map image|menu|menu:720|pinnable
+IA0|IDX|File|Print sheet (PDF)|menu|menu:100000|-
+IA0|IDX|File|VTT battle map (grid + walls)|menu|menu:100001|-
+IA0|IDX|File|Maps   tiles|menu|menu:405|-
+IA0|IDX|File|GIS / GeoJSON   .geojson|menu|menu:406|-
+IA0|IDX|File|World Data   map + atlas|menu|menu:407|-
+IA0|IDX|File|Assets   .zip|menu|menu:408|-
+IA0|IDX|File|projects   /Worlds|readout|menu:100002|-
+IA0|IDX|File|tile atlas cache   /Cache/atlas|readout|menu:100003|-
+IA0|IDX|File|asset packs   /Packs|readout|menu:100004|-
+IA0|IDX|File|exports   /Exports|readout|menu:100005|-
+IA0|IDX|File|Change locations|menu|menu:17|pinnable
+IA0|IDX|File|Show project on disk|menu|menu:19|pinnable
+IA0|IDX|File|Share project|menu|menu:24|pinnable
+IA0|IDX|Edit|Undo|menu|menu:20|-
+IA0|IDX|Edit|Redo|menu|menu:21|-
+IA0|IDX|Edit|Undo history|menu|menu:121|pinnable
+IA0|IDX|Edit|Cut|menu|menu:84|pinnable
+IA0|IDX|Edit|Copy|menu|menu:85|pinnable
+IA0|IDX|Edit|Paste|menu|menu:86|pinnable
+IA0|IDX|Edit|Delete|menu|menu:77|pinnable
+IA0|IDX|Edit|Select all|menu|menu:87|pinnable
+IA0|IDX|Edit|Deselect|menu|menu:82|pinnable
+IA0|IDX|Edit|Previous selection|menu|menu:910|pinnable
+IA0|IDX|Edit|Next selection|menu|menu:911|pinnable
+IA0|IDX|Edit|Previous context window|menu|menu:935|pinnable
+IA0|IDX|Edit|Next context window|menu|menu:936|pinnable
+IA0|IDX|Edit|Find on map|menu|menu:23|pinnable
+IA0|IDX|Edit|Context card|menu|menu:912|pinnable
+IA0|IDX|Edit|Cartwheel at the pointer|menu|menu:913|pinnable
+IA0|IDX|Edit|Reset generation parameters|menu|menu:600|pinnable
+IA0|IDX|Edit|01 Planet|menu|menu:610|-
+IA0|IDX|Edit|02 Extent & scale|menu|menu:611|-
+IA0|IDX|Edit|03 World structure|menu|menu:612|-
+IA0|IDX|Edit|04 Tectonics|menu|menu:613|-
+IA0|IDX|Edit|05 Volcanism & impacts|menu|menu:614|-
+IA0|IDX|Edit|06 Erosion|menu|menu:615|-
+IA0|IDX|Edit|07 Hydrology|menu|menu:616|-
+IA0|IDX|Edit|08 Climate|menu|menu:617|-
+IA0|IDX|Edit|09 Ecology & biomes|menu|menu:618|-
+IA0|IDX|Edit|10 Resources & soils|menu|menu:619|-
+IA0|IDX|Assets|â§‰ Asset library|menu|menu:30|pinnable
+IA0|IDX|Assets|â§‰ Sprite sheet slicer (â–¦)|menu|menu:31|pinnable
+IA0|IDX|Assets|Import asset pack .zip|menu|menu:33|pinnable
+IA0|IDX|Assets|Open pack in library|menu|menu:34|pinnable
+IA0|IDX|Assets|Pack report|menu|menu:35|pinnable
+IA0|IDX|Assets|Import folder of art|menu|menu:41|pinnable
+IA0|IDX|Assets|Compare pack with library|menu|menu:42|pinnable
+IA0|IDX|Assets|NAME   â€” loading â€”|readout|menu:100008|-
+IA0|IDX|Assets|AUTHOR   â€” loading â€”|readout|menu:100009|-
+IA0|IDX|Assets|LICENSE   â€” loading â€”|readout|menu:100010|-
+IA0|IDX|Assets|SCHEMA   â€” loading â€”|readout|menu:100011|-
+IA0|IDX|Assets|FILLED   â€” loading â€”|readout|menu:100012|-
+IA0|IDX|Assets|Pack metadata|menu|menu:49|pinnable
+IA0|IDX|Assets|Validate pack|menu|menu:38|pinnable
+IA0|IDX|Assets|Export pack .zip|menu|menu:39|pinnable
+IA0|IDX|Assets|Feature icons   0/10|menu|menu:201000|pinnable
+IA0|IDX|Assets|Settlement pins   0/9|menu|menu:201001|pinnable
+IA0|IDX|Assets|Settlement traits   0/7|menu|menu:201002|pinnable
+IA0|IDX|Assets|Points of interest   0/10|menu|menu:201003|pinnable
+IA0|IDX|Assets|Sea marks   0/8|menu|menu:201004|pinnable
+IA0|IDX|Assets|Custom icons   0/0|menu|menu:201005|pinnable
+IA0|IDX|Assets|Pins   0/0|menu|menu:201006|pinnable
+IA0|IDX|Assets|Splat channels   0/7|menu|menu:202000|pinnable
+IA0|IDX|Assets|Biome textures   0/15|menu|menu:202001|pinnable
+IA0|IDX|Assets|Terrain textures   0/13|menu|menu:202002|pinnable
+IA0|IDX|Assets|Landmark types|menu|menu:503|pinnable
+IA0|IDX|Assets|Pins|menu|menu:627|-
+IA0|IDX|Assets|Circles|menu|menu:628|-
+IA0|IDX|Assets|Pins: icons|menu|menu:629|-
+IA0|IDX|Assets|Pins: painted|menu|menu:637|-
+IA0|IDX|Assets|Apply library to map|menu|menu:36|pinnable
+IA0|IDX|Assets|Clear library   destructive|menu|menu:37|pinnable
+IA0|IDX|Records|â§‰ Data manager|menu|menu:40|pinnable
+IA0|IDX|Records|Factions|menu|menu:719|pinnable
+IA0|IDX|Records|Places|menu|menu:721|pinnable
+IA0|IDX|Records|Markdown vault|menu|menu:45|pinnable
+IA0|IDX|Records|Browse & edit a note|menu|menu:716|pinnable
+IA0|IDX|Records|Places without notes|menu|menu:731|pinnable
+IA0|IDX|Records|World data tables|menu|menu:47|pinnable
+IA0|IDX|Records|Name styles|menu|menu:736|pinnable
+IA0|IDX|Records|Check frozen towns|menu|menu:737|pinnable
+IA0|IDX|Records|Re-lay all frozen towns|menu|menu:738|pinnable
+IA0|IDX|Records|Maps   tiles|menu|menu:400|-
+IA0|IDX|Records|Heightmaps   PNG|menu|menu:401|-
+IA0|IDX|Records|GIS / GeoJSON|menu|menu:402|-
+IA0|IDX|Records|World Data   .ctl|menu|menu:403|-
+IA0|IDX|Records|Assets   â†’ Assets|menu|menu:404|-
+IA0|IDX|Records|External Sources|menu|menu:409|-
+IA0|IDX|Records|Connected Sources|menu|menu:410|-
+IA0|IDX|Records|Source Registry|menu|menu:411|-
+IA0|IDX|Records|Definitions|menu|menu:412|-
+IA0|IDX|Records|Check Data|menu|menu:413|-
+IA0|IDX|Records|Repair / Normalize|menu|menu:414|pinnable
+IA0|IDX|Story|Timeline|menu|menu:723|pinnable
+IA0|IDX|Story|Political history of the selection|menu|menu:724|-
+IA0|IDX|Story|Faction history|menu|menu:725|pinnable
+IA0|IDX|Story|Journey planner|menu|menu:726|pinnable
+IA0|IDX|Story|Saved journeys|menu|menu:732|pinnable
+IA0|IDX|Story|Travel library|menu|menu:48|pinnable
+IA0|IDX|Story|Conflicts|menu|menu:733|pinnable
+IA0|IDX|Story|Draw a conflict|menu|menu:727|pinnable
+IA0|IDX|Story|Campaigns this year â€” no world|readout|menu:100015|-
+IA0|IDX|Story|Note for the selection|menu|menu:728|-
+IA0|IDX|Story|Ask the assistant about the selection|menu|menu:901|pinnable
+IA0|IDX|Preferences|GPU acceleration|menu|menu:50|-
+IA0|IDX|Preferences|GPU off: every stage runs on the CPU|readout|menu:100017|-
+IA0|IDX|Preferences|Automatic (highest-performance GPU)|menu|menu:205000|-
+IA0|IDX|Preferences|No GPU detected|readout|menu:100018|-
+IA0|IDX|Preferences|Memory: not measured yet|readout|menu:100019|-
+IA0|IDX|Preferences|Rescan devices|menu|menu:205001|-
+IA0|IDX|Preferences|Single device|menu|menu:206000|-
+IA0|IDX|Preferences|Split tiles|menu|menu:206001|-
+IA0|IDX|Preferences|Alternate frames|menu|menu:206002|-
+IA0|IDX|Preferences|Automatic|menu|menu:207000|-
+IA0|IDX|Preferences|1 â€” 1 thread|menu|menu:207001|-
+IA0|IDX|Preferences|4 â€” quarter|menu|menu:207002|-
+IA0|IDX|Preferences|8 â€” half|menu|menu:207003|-
+IA0|IDX|Preferences|12 â€” cores - 4 (the spec's default)|menu|menu:207004|-
+IA0|IDX|Preferences|16 â€” all cores|menu|menu:207005|-
+IA0|IDX|Preferences|Running 16 workers now|readout|menu:207006|-
+IA0|IDX|Preferences|No cap|menu|menu:208000|-
+IA0|IDX|Preferences|1 GB|menu|menu:208001|-
+IA0|IDX|Preferences|2 GB|menu|menu:208002|-
+IA0|IDX|Preferences|4 GB|menu|menu:208003|-
+IA0|IDX|Preferences|8 GB|menu|menu:208004|-
+IA0|IDX|Preferences|12 GB|menu|menu:208005|-
+IA0|IDX|Preferences|16 GB|menu|menu:208006|-
+IA0|IDX|Preferences|24 GB|menu|menu:208007|-
+IA0|IDX|Preferences|Estimate available after the first generate|readout|menu:208008|-
+IA0|IDX|Preferences|CPU tile pass|menu|menu:209000|-
+IA0|IDX|Preferences|Reduce working res|menu|menu:209001|-
+IA0|IDX|Preferences|Fail with error|menu|menu:209002|-
+IA0|IDX|Preferences|Try the GPU again|menu|menu:601|-
+IA0|IDX|Preferences|performance|menu|menu:203000|-
+IA0|IDX|Preferences|balanced|menu|menu:203001|-
+IA0|IDX|Preferences|quality|menu|menu:203002|-
+IA0|IDX|Preferences|ultra|menu|menu:203003|-
+IA0|IDX|Preferences|Anti-aliasing Â· anisotropy|menu|menu:100022|-
+IA0|IDX|Preferences|1.00x|menu|menu:680|-
+IA0|IDX|Preferences|1.25x|menu|menu:681|-
+IA0|IDX|Preferences|1.50x|menu|menu:682|-
+IA0|IDX|Preferences|1.75x|menu|menu:683|-
+IA0|IDX|Preferences|2.00x|menu|menu:684|-
+IA0|IDX|Preferences|2.25x|menu|menu:685|-
+IA0|IDX|Preferences|2.50x|menu|menu:686|-
+IA0|IDX|Preferences|2.75x|menu|menu:687|-
+IA0|IDX|Preferences|3.00x|menu|menu:688|-
+IA0|IDX|Preferences|3.25x|menu|menu:689|-
+IA0|IDX|Preferences|3.50x|menu|menu:690|-
+IA0|IDX|Preferences|3.75x|menu|menu:691|-
+IA0|IDX|Preferences|4.00x|menu|menu:692|-
+IA0|IDX|Preferences|3D viewport defaults|menu|menu:100024|-
+IA0|IDX|Preferences|Following the engine|readout|menu:100025|-
+IA0|IDX|Preferences|0 deg|menu|menu:170|-
+IA0|IDX|Preferences|45 deg|menu|menu:171|-
+IA0|IDX|Preferences|90 deg|menu|menu:172|-
+IA0|IDX|Preferences|135 deg|menu|menu:173|-
+IA0|IDX|Preferences|180 deg|menu|menu:174|-
+IA0|IDX|Preferences|225 deg|menu|menu:175|-
+IA0|IDX|Preferences|270 deg|menu|menu:176|-
+IA0|IDX|Preferences|315 deg|menu|menu:177|-
+IA0|IDX|Preferences|15 deg|menu|menu:190|-
+IA0|IDX|Preferences|25 deg|menu|menu:191|-
+IA0|IDX|Preferences|35 deg|menu|menu:192|-
+IA0|IDX|Preferences|45 deg|menu|menu:193|-
+IA0|IDX|Preferences|55 deg|menu|menu:194|-
+IA0|IDX|Preferences|65 deg|menu|menu:195|-
+IA0|IDX|Preferences|75 deg|menu|menu:196|-
+IA0|IDX|Preferences|0.00|menu|menu:210|-
+IA0|IDX|Preferences|0.15|menu|menu:211|-
+IA0|IDX|Preferences|0.25|menu|menu:212|-
+IA0|IDX|Preferences|0.35|menu|menu:213|-
+IA0|IDX|Preferences|0.50|menu|menu:214|-
+IA0|IDX|Preferences|0.70|menu|menu:215|-
+IA0|IDX|Preferences|1 light (single sun)|menu|menu:230|-
+IA0|IDX|Preferences|2 lights|menu|menu:231|-
+IA0|IDX|Preferences|4 lights|menu|menu:232|-
+IA0|IDX|Preferences|6 lights|menu|menu:233|-
+IA0|IDX|Preferences|8 lights|menu|menu:234|-
+IA0|IDX|Preferences|12 lights|menu|menu:235|-
+IA0|IDX|Preferences|Use the engine's own rig|menu|menu:250|pinnable
+IA0|IDX|Preferences|1x|menu|menu:620|-
+IA0|IDX|Preferences|2x|menu|menu:621|-
+IA0|IDX|Preferences|4x|menu|menu:622|-
+IA0|IDX|Preferences|Use the engine's own 3.4x|menu|menu:623|pinnable
+IA0|IDX|Preferences|Auto on zoom|menu|menu:160|-
+IA0|IDX|Preferences|Manual|menu|menu:161|-
+IA0|IDX|Preferences|Enter deep detail now|menu|menu:162|pinnable
+IA0|IDX|Preferences|Leave deep detail|menu|menu:163|-
+IA0|IDX|Preferences|256 px|menu|menu:140|-
+IA0|IDX|Preferences|512 px|menu|menu:141|-
+IA0|IDX|Preferences|1024 px|menu|menu:142|-
+IA0|IDX|Preferences|LOD 0â€“0   1 tile|menu|menu:150|-
+IA0|IDX|Preferences|LOD 0â€“1   5 tiles|menu|menu:151|-
+IA0|IDX|Preferences|LOD 0â€“2   21 tiles|menu|menu:152|-
+IA0|IDX|Preferences|LOD 0â€“3   85 tiles|menu|menu:153|-
+IA0|IDX|Preferences|LOD 0â€“4   341 tiles|menu|menu:154|-
+IA0|IDX|Preferences|LOD 0â€“5   1 365 tiles|menu|menu:155|-
+IA0|IDX|Preferences|LOD 0â€“6   5 461 tiles|menu|menu:156|-
+IA0|IDX|Preferences|LOD 0â€“7   21 845 tiles|menu|menu:157|-
+IA0|IDX|Preferences|LOD 0â€“8   87 381 tiles|menu|menu:158|-
+IA0|IDX|Preferences|0 chunks Â· 0 B Â· empty|readout|menu:100026|-
+IA0|IDX|Preferences|No cap|menu|menu:630|-
+IA0|IDX|Preferences|0.5 GB|menu|menu:631|-
+IA0|IDX|Preferences|1 GB|menu|menu:632|-
+IA0|IDX|Preferences|2 GB|menu|menu:633|-
+IA0|IDX|Preferences|4 GB|menu|menu:634|-
+IA0|IDX|Preferences|8 GB|menu|menu:635|-
+IA0|IDX|Preferences|16 GB|menu|menu:636|-
+IA0|IDX|Preferences|Refine detail for the current view|menu|menu:81|-
+IA0|IDX|Preferences|Refine viewshed for the current view|menu|menu:88|-
+IA0|IDX|Preferences|Viewshed: never refined|readout|menu:100027|-
+IA0|IDX|Preferences|Export atlas|menu|menu:89|-
+IA0|IDX|Preferences|Import atlas|menu|menu:83|-
+IA0|IDX|Preferences|Clear atlas cache now|menu|menu:149|-
+IA0|IDX|Preferences|Grid|menu|menu:74|-
+IA0|IDX|Preferences|Colors|menu|menu:75|-
+IA0|IDX|Preferences|Labels|menu|menu:76|-
+IA0|IDX|Preferences|Show tile borders on the map|menu|menu:80|-
+IA0|IDX|Preferences|64 MB|menu|menu:204000|-
+IA0|IDX|Preferences|128 MB|menu|menu:204001|-
+IA0|IDX|Preferences|256 MB|menu|menu:204002|-
+IA0|IDX|Preferences|512 MB|menu|menu:204003|-
+IA0|IDX|Preferences|1024 MB|menu|menu:204004|-
+IA0|IDX|Preferences|Clear undo history now|menu|menu:22|-
+IA0|IDX|Preferences|Working set   788 MB of 31.2 GB|readout|menu:100028|-
+IA0|IDX|Preferences|Clear caches|menu|menu:59|pinnable
+IA0|IDX|Preferences|Storage locations|menu|menu:56|pinnable
+IA0|IDX|Preferences|Assistant|menu|menu:900|pinnable
+IA0|IDX|Preferences|Quick bar|menu|menu:902|pinnable
+IA0|IDX|Preferences|Open panels in their own window|menu|menu:903|pinnable
+IA0|IDX|Preferences|Dark|menu|menu:51|pinnable
+IA0|IDX|Preferences|Light|menu|menu:52|pinnable
+IA0|IDX|Preferences|Follow system|menu|menu:58|pinnable
+IA0|IDX|Preferences|Kilometres|menu|menu:54|-
+IA0|IDX|Preferences|Miles|menu|menu:55|-
+IA0|IDX|Preferences|Nautical miles|menu|menu:604|-
+IA0|IDX|Preferences|Pen draws, finger pans|menu|menu:940|-
+IA0|IDX|Preferences|Stylus tester|menu|menu:951|pinnable
+IA0|IDX|Preferences|Tilt shapes the brush|menu|menu:950|-
+IA0|IDX|Preferences|Soft|menu|menu:941|-
+IA0|IDX|Preferences|Linear|menu|menu:942|-
+IA0|IDX|Preferences|Firm|menu|menu:943|-
+IA0|IDX|Preferences|100 % (the pen as it reports)|menu|menu:944|-
+IA0|IDX|Preferences|90 %|menu|menu:945|-
+IA0|IDX|Preferences|80 %|menu|menu:946|-
+IA0|IDX|Preferences|70 %|menu|menu:947|-
+IA0|IDX|Preferences|60 %|menu|menu:948|-
+IA0|IDX|Preferences|50 %|menu|menu:949|-
+IA0|IDX|Preferences|Sculpt: pressure sets strength|menu|menu:1030|-
+IA0|IDX|Preferences|Sculpt: pressure ignored|menu|menu:1031|-
+IA0|IDX|Preferences|Paint: pressure sets size|menu|menu:1033|-
+IA0|IDX|Preferences|Paint: pressure ignored|menu|menu:1034|-
+IA0|IDX|Preferences|Colour: pressure sets strength|menu|menu:1036|-
+IA0|IDX|Preferences|Colour: pressure ignored|menu|menu:1037|-
+IA0|IDX|Preferences|Keyboard shortcuts|menu|menu:605|pinnable
+IA0|IDX|Preferences|Off|menu|menu:906|-
+IA0|IDX|Preferences|Info (stage and job timings)|menu|menu:907|-
+IA0|IDX|Preferences|Debug (finer records)|menu|menu:908|-
+IA0|IDX|Preferences|Reset to default settings|menu|menu:905|pinnable
+IA0|IDX|Window|Left dock|menu|menu:60|pinnable
+IA0|IDX|Window|Context panel|menu|menu:61|pinnable
+IA0|IDX|Window|Inspect|menu|menu:914|pinnable
+IA0|IDX|Window|Note|menu|menu:915|pinnable
+IA0|IDX|Window|Ask (assistant)|menu|menu:916|pinnable
+IA0|IDX|Window|Pin to the current subject|menu|menu:917|pinnable
+IA0|IDX|Window|Follow the selection|menu|menu:918|pinnable
+IA0|IDX|Window|History|menu|menu:920|-
+IA0|IDX|Window|Economy|menu|menu:921|-
+IA0|IDX|Window|Military|menu|menu:922|-
+IA0|IDX|Window|Faith, culture & relations|menu|menu:923|-
+IA0|IDX|Window|Territory|menu|menu:924|-
+IA0|IDX|Window|City layout|menu|menu:925|-
+IA0|IDX|Window|Here|menu|menu:926|-
+IA0|IDX|Window|Routes & journeys|menu|menu:927|-
+IA0|IDX|Window|Links|menu|menu:928|-
+IA0|IDX|Window|Recent & bookmarks|menu|menu:929|-
+IA0|IDX|Window|Reset panel|menu|menu:934|pinnable
+IA0|IDX|Window|Timeline|menu|menu:62|pinnable
+IA0|IDX|Window|Status bar|menu|menu:63|pinnable
+IA0|IDX|Window|Domain rail|menu|menu:64|pinnable
+IA0|IDX|Window|Session mode|menu|menu:734|pinnable
+IA0|IDX|Window|Diagnostics overlay|menu|menu:66|pinnable
+IA0|IDX|Window|3D view|menu|menu:800|pinnable
+IA0|IDX|Window|3D tier: not tested|readout|menu:100029|-
+IA0|IDX|Window|Re-test 3D|menu|menu:801|pinnable
+IA0|IDX|Window|Automatic (as measured)|menu|menu:802|-
+IA0|IDX|Window|Off|menu|menu:803|-
+IA0|IDX|Window|Basic|menu|menu:804|-
+IA0|IDX|Window|Standard|menu|menu:805|-
+IA0|IDX|Window|Full|menu|menu:806|-
+IA0|IDX|Window|World|menu|menu:210000|-
+IA0|IDX|Window|Civilization|menu|menu:210001|-
+IA0|IDX|Window|Cartography|menu|menu:210002|-
+IA0|IDX|Window|Reset layout|menu|menu:65|pinnable
+IA0|IDX|Window|Default (reset layout)|menu|menu:640|-
+IA0|IDX|Window|Cartography|menu|menu:641|-
+IA0|IDX|Window|Generate|menu|menu:642|-
+IA0|IDX|Window|Journey|menu|menu:643|-
+IA0|IDX|Window|Sculpt|menu|menu:644|-
+IA0|IDX|Window|Save layout as|menu|menu:602|pinnable
+IA0|IDX|Window|Forget layout|menu|menu:603|pinnable
+IA0|IDX|Help|Documentation|menu|menu:100030|-
+IA0|IDX|Help|Keyboard reference|menu|menu:72|pinnable
+IA0|IDX|Help|Credits & academic principles|menu|menu:70|pinnable
+IA0|IDX|Help|Generation info|menu|menu:73|pinnable
+IA0|IDX|Help|Save diagnostic report|menu|menu:700|pinnable
+IA0|IDX|Help|About|menu|menu:71|pinnable
+IA0|IDX|Tools|Inspect|tool|tool:inspect|pinnable
+IA0|IDX|Tools|Measure|tool|tool:measure|pinnable
+IA0|IDX|Tools|Region select|tool|tool:region|pinnable
+IA0|IDX|Tools|Sculpt|tool|tool:sculpt|pinnable
+IA0|IDX|Tools|Biome & Terrain Paint|tool|tool:paint|pinnable
+IA0|IDX|Tools|Settlement|tool|tool:settlement|pinnable
+IA0|IDX|Tools|Territory|tool|tool:territory|pinnable
+IA0|IDX|Tools|Territory lasso|tool|tool:territory_lasso|pinnable
+IA0|IDX|Tools|Way|tool|tool:way|pinnable
+IA0|IDX|Tools|Route|tool|tool:route|pinnable
+IA0|IDX|Tools|Conflict|tool|tool:conflict|pinnable
+IA0|IDX|Tools|Icon|tool|tool:icon|pinnable
+IA0|IDX|Tools|Label|tool|tool:label|pinnable
+IA0|IDX|Tools|Point of interest|tool|tool:poi|pinnable
+IA0|IDX|View|Zoom to fit|action|extra:zoom_to_fit|-
+IA0|IDX|View|Point sample|action|extra:point_sample|-
+IA0|IDX|Preferences|Theme|action|extra:theme|-
+IA0|IDX|Assets|Import image|action|extra:import_image|-
+IA0|IDX|Story|Notes for this place|action|extra:notes_for_this_place|-
+IA0|IDX|Window|Right dock|action|extra:right_dock|-
+IA0|IDX|File|Run pipeline|action|extra:run_pipeline|-
+IA0|IDX|Records|Records (was World)|action|extra:records__was_world_|-
+IA0|IDX|Assets|Landmark icons|action|extra:landmark_icons|-
+IA0|IDX|Assets|Landmark label style|action|extra:landmark_label_style|-
+IA0|FAIL|no data-list or ladder row is pinnable (Assets â–¸ Feature icons   0/10 ;; Assets â–¸ Settlement pins   0/9 ;; Assets â–¸ Settlement traits   0/7 ;; Assets â–¸ Points of interest   0/10 ;; Assets â–¸ Sea marks   0/8 ;; Assets â–¸ Custom icons   0/0 ;; Assets â–¸ Pins   0/0 ;; Assets â–¸ Splat channels   0/7 ;; Assets â–¸ Biome textures   0/15 ;; Assets â–¸ Terrain textures   0/13)
+IA0|INDEX|rows=504 pinnable=123
+IA0|PASS|the index is populated (rows=504 pinnable=123)
+IA0|PASS|no menu: key is carried by two rows (0 are)
+IA0|PASS|every pinnable key resolves to its own row ()
+IA0|DONE fails=1

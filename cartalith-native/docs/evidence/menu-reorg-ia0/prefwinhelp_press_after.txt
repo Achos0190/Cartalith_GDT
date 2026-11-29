@@ -1,0 +1,106 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 563614341ad5
+ERROR: Couldn't open directory at path "C:/cw/ia0_root/papp/Godot/app_userdata/cartalith_drive_scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5367)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2837)
+[BOOT] shell up
+
+=== WINDOW - the five region toggles ===
+  ok   region 60 toggled then restored (check state moved)   got=true want=true
+  ok   region 61 toggled then restored (check state moved)   got=true want=true
+  ok   region 62 toggled then restored (check state moved)   got=true want=true
+  ok   region 63 toggled then restored (check state moved)   got=true want=true
+  ok   region 64 toggled then restored (check state moved)   got=true want=true
+
+=== WINDOW - Diagnostics overlay (66) ===
+  ok   Diagnostics overlay visibility flipped   got=true want=true
+  ok   and flipped back   got=false want=false
+
+=== WINDOW - Workspace submenu ===
+  ok   Workspace row 1 changed the active domain   got=true want=true
+     info domain world -> civilization
+  ok   Workspace row 0 restored it   got=world want=world
+
+=== WINDOW - Layouts (seeded) ===
+     info layout rows: ["Default (reset layout)", "Cartography", "Generate", "Journey", "Sculpt", "Save layout as…", "Forget layout…"]
+  ok   four task layouts are seeded   got=true want=true
+     info after pressing layout row id 643: domain=civilization
+  ok   a saved layout press moved the domain   got=true want=true
+
+=== PREFERENCES - Units radio (54/55/604) ===
+  ok   Miles selected -> units_mode()   got=mi want=mi
+  ok   DccUnits.suffix() followed   got=mi want=mi
+  ok   Nautical miles selected   got=nmi want=nmi
+  ok   suffix is the symbol, not the key   got=nm want=nm
+  ok   Kilometres selected   got=km want=km
+  ok   mode restored to what it was   got=km want=km
+
+=== PREFERENCES - Theme radio (51/52/58) ===
+  ok   Dark selected -> theme_mode()   got=dark want=dark
+  ok   DccTheme.is_dark() followed   got=true want=true
+  ok   Light selected   got=light want=light
+  ok   DccTheme.is_dark() followed   got=false want=false
+     info Follow system -> mode=system  dark=true  os_supported=true
+  ok   Follow system stored   got=system want=system
+
+=== PREFERENCES - Chunk debug overlay (74/75/76/80) ===
+  ok   debug row 74 flipped its check   got=true want=true
+  ok   debug row 75 flipped its check   got=true want=true
+  ok   debug row 76 flipped its check   got=true want=true
+  ok   debug row 80 flipped its check   got=true want=true
+
+=== PREFERENCES - Render quality / Undo budget / Relief exag ===
+  ok   quality tier changed   got=true want=true
+     info tier quality -> performance
+  ok   undo budget changed   got=true want=true
+     info budget 268435456 -> 67108864
+     info relief exag before: (unset)
+     info relief exag after rung 621: 2.0
+  ok   relief exaggeration setting restored to its pre-press presence and value   got=[false, 3.4] want=[false, 3.4]
+
+=== PREFERENCES - GPU acceleration checkbox (50) ===
+  ok   use_gpu param flipped   got=true want=true
+  ok   and the row's own check followed   got=true want=true
+
+=== HELP - the dialog rows ===
+ERROR: Attempting to make child window exclusive, but the parent window already has another exclusive child. This window: /root/PrefWinHelpPress/@SubViewport@2/App/@AcceptDialog@676, parent window: /root, current exclusive child window: /root/PrefWinHelpPress/@SubViewport@2/App/@AcceptDialog@1491
+   at: _set_transient_exclusive_child (scene/main/window.cpp:1160)
+   GDScript backtrace (most recent call first):
+       [0] _present_phone_aware (res://shell/shortcuts_dialog.gd:217)
+       [1] open (res://shell/shortcuts_dialog.gd:229)
+       [2] open_shortcuts (res://shell/app.gd:7154)
+       [3] _on_help (res://shell/menus.gd:8652)
+       [4] _ready (res://_prefwinhelp_press.gd:220)
+       [5] _frames (res://_prefwinhelp_press.gd:22)
+  ok   Help id 72 opened shortcuts_dialog   got=true want=true
+  ok   Help id 73 opened gen_info_dialog   got=true want=true
+  ok   Help id 70 put a window on screen   got=true want=true
+  ok   Help id 71 put a window on screen   got=true want=true
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	windows_read_data_files_in_registry: Registry lookup failed to get layer manifest files.
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x23feaa61a80, name: ?)
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	Removing layer VK_LAYER_AMD_switchable_graphics (C:\WINDOWS\System32\DriverStore\FileRepository\amdvlk.inf_amd64_e18b53841ff643e4\amd-vulkan64.json) because it is a duplicate of VK_LAYER_AMD_switchable_graphics (C:\WINDOWS\System32\DriverStore\FileRepository\u0202642.inf_amd64_870f6b155aa057ce\B026261\amd-vulkan64.json)
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x23feaa61a80, name: ?)
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	Removing layer VK_LAYER_EOS_Overlay (C:\Program Files (x86)\Epic Games\Launcher\Portal\Extras\Overlay\EOSOverlayVkLayer-Win64.json) because it is a duplicate of VK_LAYER_EOS_Overlay (C:\Program Files (x86)\Epic Games\Launcher\Portal\Extras\Overlay\EOSOverlayVkLayer-Win32.json)
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x23feaa61a80, name: ?)
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+  ok   Help id 700 put a window on screen   got=true want=true
+
+[RESULT] failures=0
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

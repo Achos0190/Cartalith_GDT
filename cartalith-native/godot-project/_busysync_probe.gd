@@ -562,7 +562,7 @@ func _leg_save_open() -> void:
 	var on_loaded := func(): loaded_inside["vis"] = ov.visible and ov.is_blocking()
 	bridge.world_loaded.connect(on_loaded)
 	await _arm(func(): return loaded_inside.has("vis"))
-	app.menus._on_recent_world(idx)
+	app.menus._on_recent_world(DccMenus.ID_LIST_RECENT + idx)   ## the row's id (IA-0 list block)
 	await _await_finished()
 	await _assert_run("O Recent worlds", "opening project…", "load")
 	bridge.world_loaded.disconnect(on_loaded)

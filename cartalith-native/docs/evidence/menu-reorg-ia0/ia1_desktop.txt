@@ -1,0 +1,12 @@
+completed 
+IA1|FORM|asked=desktop phone=false tablet=false dp=(1600.0, 900.0) canvas=(1600.0, 900.0) scale=(1.0, 1.0)
+IA1|PASS|booted as desktop (asked desktop)
+IA1|PASS|fresh settings: nothing pinned at launch
+IA1|PASS|a click on Window opens its menu
+IA1|X16|desktop popup rows=["Inspect", "Note", "Ask (assistant)", "Pin to the current subject", "Follow the selection", "History", "Economy", "Military", "Faith, culture & relations", "Territory", "City layout", "Here", "Routes & journeys", "Links", "Recent & bookmarks", "Reset panel"]
+IA1|PASS|desktop Context panel keeps Pin and Follow
+IA1|PASS|desktop Context panel keeps Inspect, Note, Ask
+IA1|PASS|a click on Preferences opens its menu
+IA1|PASS|desktop: the Preferences popup was read (32 rows)
+IA1|PASS|desktop: edge-slider row absent (as before IA-1)
+IA1|DONE fails=0

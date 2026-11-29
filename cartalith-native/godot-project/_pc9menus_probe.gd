@@ -29,7 +29,7 @@ extends Node
 ##      pointer · Q directly after Find on map…; neither map row on the phone.
 ##   E. WINDOW: the region row reads Context panel since PC-4 (it read Right dock before), then the
 ##      Context panel submenu: five rows, a MODULES band of ten and Reset panel on desktop and tablet
-##      (five and no band on the phone); since PC-4, Inspect, Pin, Follow and Reset panel are live
+##      (on the phone three, Inspect, Note and Ask, and no band: IA-1, audit X-16); since PC-4, Inspect, Pin, Follow and Reset panel are live
 ##      with tooltips, and since PC-5, PC-6 and PC-10 Note, Ask and the ten modules are too.
 ##   F. STORY / HELP / ASSETS: Story's NOTES band signposts Records; Help reads Keyboard
 ##      reference…; Assets has no Import image… row.

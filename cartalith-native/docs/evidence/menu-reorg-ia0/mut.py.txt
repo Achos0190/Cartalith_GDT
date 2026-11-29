@@ -1,0 +1,17 @@
+"""Literal mutant runner: mut.py <file> <old> <new> -- <cmd...>. old must occur exactly once; restored in finally; hash checked."""
+import sys, subprocess, hashlib
+f, old, new = sys.argv[1], sys.argv[2], sys.argv[3]
+cmd = sys.argv[sys.argv.index('--') + 1:]
+raw = open(f, 'rb').read()
+h = hashlib.sha256(raw).hexdigest()
+s = raw.decode('utf-8')
+n = s.count(old)
+assert n == 1, f"BUILD_ERROR: literal occurs {n} times"
+try:
+    open(f, 'wb').write(s.replace(old, new).encode('utf-8'))
+    r = subprocess.run(cmd)
+    print("MUTANT cmd exit", r.returncode)
+finally:
+    open(f, 'wb').write(raw)
+    assert hashlib.sha256(open(f, 'rb').read()).hexdigest() == h
+    print("restored")

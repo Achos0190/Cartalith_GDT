@@ -851,7 +851,7 @@ func _leg_open_windows() -> void:
 			idx = i
 	_ok(idx >= 0, "O: Open windows lists the open roster")
 	if idx >= 0:
-		menus._on_open_window(idx)
+		menus._on_open_window(DccMenus.ID_LIST_OPEN_WINDOWS + idx)   ## the row's id (IA-0 list block)
 		await _settle(4)
 		_ok(w.position == moved_to, "O: picking it raises it where the user put it (%s, was %s)" % [str(w.position), str(moved_to)])
 	w.hide()

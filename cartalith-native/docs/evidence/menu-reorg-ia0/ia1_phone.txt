@@ -1,0 +1,26 @@
+completed 
+IA1|FORM|asked=phone phone=true tablet=false dp=(384.0, 832.0) canvas=(450.0, 975.0) scale=(1.0, 1.0)
+IA1|PASS|booted as phone (asked phone)
+IA1|PASS|fresh settings: nothing pinned at launch
+IA1|PASS|MENU opens
+IA1|PASS|MENU root shows the Quick band with nothing pinned (["MENU", "", "QUICK", "Nothing pinned yet. Customiseâ€¦ adds commands; a long-press on a MENU row pins it.", "Customiseâ€¦", "Pin, unpin and reorder commands"])
+IA1|PASS|MENU root shows the one-line nothing-pinned note
+IA1|PASS|MENU root shows Customiseâ€¦
+IA1|PASS|no drawer grip is mounted while nothing is pinned
+IA1|PASS|Help lists About
+IA1|PASS|a hold on About pinned it (bar [{ "k": "menu:71", "t": "About" }])
+IA1|PASS|the hold did not run About
+IA1|PASS|the drawer grip mounts once a pin exists
+IA1|PASS|a short tap on About still opens it (control)
+IA1|PASS|MENU root lists the new pin
+IA1|PASS|and the nothing-pinned note is gone
+IA1|X16|popup rows=["Inspect", "Note", "Ask (assistant)"]
+IA1|PASS|phone Window â–¸ Context panel has 3 rows: Inspect, Note, Ask (["Inspect", "Note", "Ask (assistant)"])
+IA1|PASS|the three rows are drawn
+IA1|PASS|no Pin and no Follow row is drawn
+IA1|X9|phone Preferences popup found, 33 rows: ["GPU acceleration", "   GPU off: every stage runs on the CPU", "Devices   Automatic (highest-performance GPU)", "Multi-GPU mode   Single device", "CPU worker threads   Automatic", "VRAM budget   No cap", "Fallback when VRAM full   CPU tile pass", "Try the GPU again", "Render quality   quality", "Anti-aliasing Â· anisotropy", "Colour management â€” CARTO â–¸ Colours â–¸ Colour management", "3D height   1.00x", "3D viewport defaults", "Lighting rig defaults", "Relief exaggeration", "Tiled LOD   Auto on zoom", "Tile size Â· LOD levels   1024 px", "Atlas cache   No cap", "Chunk debug overlay", "Undo history   256 MB", "Working set   966 MB of 31.2 GB", "Clear cachesâ€¦", "Storage locationsâ€¦", "Assistantâ€¦", "Quick barâ€¦", "Theme   Dark", "Units   Kilometres", "Handedness   Right", "Stylus", "UI scale", "Keyboard shortcutsâ€¦", "Diagnostic trace   Off", "Reset to default settingsâ€¦"]
+IA1|PASS|the phone's Preferences popup was read (33 rows; an empty read would pass the checks below)
+IA1|PASS|phone Preferences has no edge-slider row
+IA1|PASS|and none is drawn
+IA1|PASS|phone Preferences still has Handedness (control)
+IA1|DONE fails=0

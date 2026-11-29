@@ -489,9 +489,16 @@ func _is_dynamic_id(id: int) -> bool:
 ## Measured by `_cmdindex_probe.gd` section 7: without this rule 41 pinnable rows
 ## shared 9 small ids across 8 such popups. (Not "id == position": a landmark
 ## family's popup has gaps, so that test missed it on the first attempt.)
+##
+## IA-0 (Ruling IK): the shell's own list popups no longer use id 0; each numbers its rows from a block in
+## `[DccMenus.ID_LIST_FIRST, DccMenus.ID_LIST_END)`, and an id in that range is the same mark, so every such
+## popup stays unpinnable as before. Id 0 is still read, for a list built from 0 by code outside `menus.gd`.
 func _is_index_popup(popup: PopupMenu) -> bool:
 	for i in popup.item_count:
-		if not popup.is_item_separator(i) and popup.get_item_id(i) == 0:
+		if popup.is_item_separator(i):
+			continue
+		var id := popup.get_item_id(i)
+		if id == 0 or (id >= DccMenus.ID_LIST_FIRST and id < DccMenus.ID_LIST_END):
 			return true
 	return false
 

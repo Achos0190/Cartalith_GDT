@@ -31,7 +31,9 @@ extends Node
 
 const SEED := 483920
 ## Tags whose difference is expected and reported, never counted (see above).
-const EXPECTED_DIFF := ["more_prefs"]
+## `more_root` since IA-1 (audit G-16, Ruling IK Q10): MENU's root always draws the Quick band, the nothing-pinned
+## note and Customise…, so with an empty bar it differs from the pre-CQ-6 tree on purpose.
+const EXPECTED_DIFF := ["more_prefs", "more_root"]
 
 var _out := ""
 var _base := ""
