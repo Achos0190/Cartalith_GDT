@@ -5718,3 +5718,4 @@ Rows whose title says CLOSED but which still sat in a numbered section (`MISTAKE
 - Discipline rows: `LoadError::OutOfRange` one-line message, `golden_build_site` NaN-equal in release, the gate row folded into MISTAKES; v2.71 index held (no HTML work) (`58910659`).
 - Sea-lane threading on the 51203 Pad world: closed, owner 2026-11-28 ("Sea Lane threading isn't an issue, was an old save").
 - Ruling IE: Earth-summit peaks (hidden `peak_earth`), cones capped at 1.3x, climate already absolute-metre lapse (no change), baselines re-recorded, `HEIGHT_DISTRIBUTION_SCOPE.md` written (`5dcaf96b`).
+- Ruling IF: settlement names editable through the label store (pin reads overrides; every named settlement keyed), context card picks drawn hand labels, empty label bridge on a no-labels reopen, phone drag no longer re-centres (`068044fd`).
