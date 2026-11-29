@@ -5715,3 +5715,4 @@ Rows whose title says CLOSED but which still sat in a numbered section (`MISTAKE
 - Ruling IC peak re-fit: default peaks about 0.9-1.3 km taller (5.5/5.9/6.1/6.5 km), cold-land limited; harness now applies the derived peak; 3 baselines re-recorded (`c4371de6`, `07a46a38`).
 - Label leftovers: hand-placed labels pick by the drawn box; the spurious terrain-changed cue on reopen fixed (`9aceac73`).
 - Shore-wall staircase (1a): walls laid along the drawn shore, rules version 10 (`774e2eb3`, `0cb3317c`).
+- Discipline rows: `LoadError::OutOfRange` one-line message, `golden_build_site` NaN-equal in release, the gate row folded into MISTAKES; v2.71 index held (no HTML work) (`58910659`).
