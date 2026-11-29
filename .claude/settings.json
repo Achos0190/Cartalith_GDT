@@ -11,7 +11,7 @@
   },
   "statusLine": {
     "type": "command",
-    "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/usage_status.py\"",
+    "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/status.py\"",
     "refreshInterval": 60
   },
   "hooks": {
@@ -32,7 +32,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent_ledger.py\"",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/ledger.py\"",
             "timeout": 10
           }
         ]
@@ -43,7 +43,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/agent_ledger.py\"",
+            "command": "python -I \"$CLAUDE_PROJECT_DIR/.claude/hooks/ledger.py\"",
             "timeout": 10
           }
         ]

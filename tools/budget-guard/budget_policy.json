@@ -1,0 +1,108 @@
+{
+  "_what": "Default budget-guard policy: agent cap paced to a target share of each 5-hour window, weekly brake, model and effort per task kind from Anthropic's published coding data. Copy to <project>/.claude/hooks/budget_policy.json to override per project.",
+  "five_hour_target_pct": 92,
+  "five_hour_hard_stop_pct": 95,
+  "five_hour_window_hours": 5,
+  "pace": [
+    {
+      "name": "behind pace: spend",
+      "below_ratio": 0.8,
+      "max_total": 6,
+      "max_opus": 3
+    },
+    {
+      "name": "on pace",
+      "below_ratio": 1.1,
+      "max_total": 4,
+      "max_opus": 2
+    },
+    {
+      "name": "ahead of pace: slow",
+      "below_ratio": 99,
+      "max_total": 2,
+      "max_opus": 1
+    }
+  ],
+  "near_target": {
+    "name": "at 90-95%: last Sonnet only",
+    "from_pct": 90,
+    "max_total": 1,
+    "max_opus": 0
+  },
+  "week": {
+    "tight_from_pct": 90,
+    "tight_max_total": 2,
+    "tight_max_opus": 1,
+    "stop_from_pct": 97
+  },
+  "no_usage_data": {
+    "name": "no usage data",
+    "max_total": 3,
+    "max_opus": 2
+  },
+  "models": {
+    "_source": "platform.claude.com/docs/en/about-claude/models/optimizing-for-cost-and-intelligence (SWE-bench Pro subset, Anthropic internal, directional): Sonnet 5.5 high 87.6% $0.11/solved; Opus 5.5 low 87.4% $0.12; Opus medium 92.8% $0.22; Opus high 95.3% $0.29; Opus xhigh 96.7% $0.74; internal long agentic benchmark: Opus medium 86.6%, Sonnet high 77.8%, Sonnet medium 62.7%; Sonnet xhigh/max add review rounds with no measured gain.",
+    "rules": [
+      {
+        "kind": "verify / re-run of a failure",
+        "words": [
+          "verify",
+          "verifier",
+          "re-run",
+          "rerun",
+          "retry",
+          "failed again"
+        ],
+        "model": "opus",
+        "effort": "high"
+      },
+      {
+        "kind": "small, documentation or read-only rows",
+        "words": [
+          "small rows",
+          "small row",
+          "docs",
+          "documentation",
+          "audit (read-only)",
+          "read-only",
+          "rows:",
+          "list",
+          "tidy"
+        ],
+        "model": "sonnet",
+        "effort": "high"
+      },
+      {
+        "kind": "build work (default)",
+        "words": [],
+        "model": "opus",
+        "effort": "medium"
+      }
+    ],
+    "subagent_types": {
+      "Explore": {
+        "model": "haiku",
+        "effort": "medium"
+      }
+    },
+    "max_effort_by_model": {
+      "sonnet": "high",
+      "haiku": "high"
+    },
+    "opus_full_fallback": {
+      "model": "sonnet",
+      "effort": "high"
+    },
+    "opus_required_marker": "OPUS-REQUIRED",
+    "deny_models": [
+      "fable"
+    ],
+    "default_effort_by_model": {
+      "opus": "medium",
+      "sonnet": "high",
+      "haiku": "medium"
+    }
+  },
+  "stale_agent_hours": 8,
+  "deny_reason": "owner: park Fable on a 529; new agents use Opus or Sonnet"
+}

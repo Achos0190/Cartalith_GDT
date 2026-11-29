@@ -96,7 +96,13 @@
     "opus_required_marker": "OPUS-REQUIRED",
     "deny_models": [
       "fable"
-    ]
+    ],
+    "default_effort_by_model": {
+      "opus": "medium",
+      "sonnet": "high",
+      "haiku": "medium"
+    }
   },
-  "stale_agent_hours": 8
+  "stale_agent_hours": 8,
+  "deny_reason": "owner: park Fable on a 529; new agents use Opus or Sonnet"
 }

@@ -1,0 +1,65 @@
+{
+  "_what": "Cartalith's hard rules for budget-guard (owner, 2026-11-29: 'set it up so the slips can't happen'). Sources: CLAUDE.md, MISTAKES.md, the owner's memory rules. Edit here, never in a brief.",
+  "git": {
+    "deny_stash": true,
+    "deny_force_push": true,
+    "allowed_push_branches": [
+      "main",
+      "claude/cartalith-rust-godot-setup-lhgtgh"
+    ],
+    "explicit_paths_only": true,
+    "deny_stage_regex": "\\.(import|uid)$|project\\.godot$",
+    "deny_destructive": true
+  },
+  "protected_paths": [
+    {
+      "glob": "reference/*",
+      "reason": "reference/ holds frozen snapshots; never edit them"
+    },
+    {
+      "glob": "html/*",
+      "reason": "no HTML work (owner, 2026-11-08); html/ is on hold"
+    },
+    {
+      "glob": "cartalith-native/docs/CHANGELOG.md",
+      "reason": "the port's CHANGELOG.md is retired; record progress in STATUS.md"
+    }
+  ],
+  "protected_path_regex": [
+    {
+      "regex": "Persoonlijk[/\\\\]+Writing[/\\\\]+CARTALITH",
+      "reason": "owner saves are read-only; work on a copy in C:/cw/owner_repro"
+    }
+  ],
+  "command_rules": [
+    {
+      "scope": "command",
+      "regex": "Persoonlijk[/\\\\]+Writing[/\\\\]+CARTALITH",
+      "and_regex": "\\b(rm|mv|del|Remove-Item|Move-Item)\\b|>",
+      "ignore_case": true,
+      "reason": "owner saves in D:\\...\\Writing\\CARTALITH are read-only; copy them out first"
+    },
+    {
+      "regex": "^timeout\\b",
+      "ignore_case": true,
+      "reason": "never use `timeout` (MISTAKES #26); use run_in_background or a bounded loop"
+    },
+    {
+      "regex": "^adb\\b",
+      "and_regex": "\\b(uninstall|pm\\s+clear|pm\\s+uninstall)\\b",
+      "reason": "never uninstall the app or clear its data on a device; adb install -r only"
+    },
+    {
+      "regex": "^(taskkill|stop-process)\\b",
+      "and_regex": "(?=.*godot)(?=.*(/im|-name|-processname))",
+      "ignore_case": true,
+      "reason": "never kill Godot by name; stop only processes whose command line names your own worktree"
+    },
+    {
+      "regex": "^(find|grep|rg|get-childitem|gci|ls|dir)\\b.*(\\s)(/|/c/?|/d/?|[cCdD]:[/\\\\]?|~/?|\\$HOME/?|/c/Users/?|/c/Users/Vincent/?|C:[/\\\\]Users([/\\\\]Vincent)?[/\\\\]?)(\\s|$)",
+      "and_regex": "(^|\\s)(-r|-R|-rn|-Rn|--recursive|-Recurse)\\b|^find\\b|^rg\\b",
+      "ignore_case": true,
+      "reason": "searches stay inside the Cartalith folder or C:/cw, never a drive or the home folder"
+    }
+  ]
+}

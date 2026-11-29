@@ -1,0 +1,32 @@
+{
+  "_what": "Example hard rules for one project. Copy to <project>/.claude/hooks/guard_rules.json and edit. Delete any part you do not want.",
+  "git": {
+    "deny_stash": true,
+    "deny_force_push": true,
+    "allowed_push_branches": [
+      "main"
+    ],
+    "explicit_paths_only": true,
+    "deny_stage_regex": "\\.env$|secrets?\\.json$",
+    "deny_destructive": true
+  },
+  "protected_paths": [
+    {
+      "glob": "vendor/*",
+      "reason": "vendored code: do not edit"
+    }
+  ],
+  "protected_path_regex": [],
+  "command_rules": [
+    {
+      "regex": "^timeout\\b",
+      "reason": "use a background run instead of timeout"
+    },
+    {
+      "regex": "^(find|grep|rg)\\b.*\\s(/|C:[/\\\\]?|~/?)(\\s|$)",
+      "and_regex": "(^|\\s)(-r|-R|--recursive)\\b|^find\\b|^rg\\b",
+      "ignore_case": true,
+      "reason": "keep searches inside the project"
+    }
+  ]
+}
