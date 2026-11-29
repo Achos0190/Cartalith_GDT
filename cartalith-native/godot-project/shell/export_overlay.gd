@@ -41,6 +41,8 @@ extends Node
 ## live stack orders them -- through `BORDER_SHADER`, which says why not a
 ## magnified `TextureRect`. Labelled judgement: the owner's "borders" is read as
 ## both, since the province lines are the only other border the map draws.
+## The province texture follows the export's own `content.coast`, not the live
+## Coastline layer (`export_province_texture`).
 ##
 ## **Tile seams** (batch C). Every tile is the same copy, shifted by a whole
 ## number of pixels, so a symbol crossing a seam is drawn by both tiles from the
@@ -176,10 +178,13 @@ static func band_tiles(w: int, y0: int, rows: int, tile_max: int) -> Array:
 ## `export_w x export_h` export of `content`, inside this node's own
 ## `SubViewport`. `borders` are the live map's territory and province
 ## `TextureRect`s, drawn behind the copy when `content.territory` is on (see
-## the file header); pass none to draw no borders. Returns an empty string, or
+## the file header); pass none to draw no borders. `province_tex`, when given,
+## replaces `borders[1]`'s (the province line's) texture: `run` passes the one
+## that matches the export's own `content.coast`, never the live layer's (see
+## `export_province_texture`). Returns an empty string, or
 ## why it could not -- no world, no rect, or a degenerate size -- in which case
 ## nothing was built.
-func setup(live: Control, export_w: int, export_h: int, content: Dictionary, borders: Array = []) -> String:
+func setup(live: Control, export_w: int, export_h: int, content: Dictionary, borders: Array = [], province_tex: Texture2D = null) -> String:
 	var lay := layout(export_w, export_h, int(live.get("_gw")), int(live.get("_gh")))
 	if lay.is_empty():
 		return "degenerate export %dx%d of a %dx%d grid" % [export_w, export_h, live.get("_gw"), live.get("_gh")]
@@ -194,8 +199,8 @@ func setup(live: Control, export_w: int, export_h: int, content: Dictionary, bor
 	add_child(_vp)
 	_borders.clear()
 	if bool(content.get("territory", false)):
-		for src in borders:
-			var t := _border_layer(src as TextureRect, lay["q"])
+		for i in borders.size():
+			var t := _border_layer(borders[i] as TextureRect, lay["q"], province_tex if i == 1 else null)
 			if t != null:
 				_vp.add_child(t)
 				_borders.append(t)
@@ -278,16 +283,17 @@ const BORDER_SHADER := "shader_type canvas_item;\n" \
 ## One border layer: a viewport-sized `ColorRect` (at the viewport's origin, not
 ## under the camera) drawing `src`'s grid texture through `BORDER_SHADER`, with
 ## `src`'s modulation and, for the province lines, its style material's ink and
-## alpha. Null for a missing source or texture (no territory: a reopened
+## alpha; `tex`, when given, is drawn in place of `src.texture` (the export's own
+## province line, `export_province_texture`). Null for a missing source or texture (no territory: a reopened
 ## archive without a claim grid, `lib.rs::build_territory_texture`).
-func _border_layer(src: TextureRect, q: Vector2) -> ColorRect:
+func _border_layer(src: TextureRect, q: Vector2, tex: Texture2D = null) -> ColorRect:
 	if src == null or src.texture == null:
 		return null
 	var sh := Shader.new()
 	sh.code = BORDER_SHADER
 	var m := ShaderMaterial.new()
 	m.shader = sh
-	m.set_shader_parameter("tex", src.texture)
+	m.set_shader_parameter("tex", tex if tex != null else src.texture)
 	m.set_shader_parameter("q", q)
 	var styled := src.material as ShaderMaterial
 	if styled != null and styled.get_shader_parameter("border_ink") is Color:
@@ -347,6 +353,22 @@ func render_tile(x: int, y: int, w: int, h: int, max_side: int = TILE_MAX) -> Pa
 func cancel() -> void:
 	_cancelled = true
 
+## The province line this export draws: the engine's texture chosen by the export's OWN `content.coast`
+## (`EngineBridge.province_boundary_texture`: with the coast on, the raster line leaves the coast to the Coastline
+## stroke, as the map does with its Coastline layer on), never by the live Coastline layer, whose texture
+## `borders[1]` (`viewport_host.gd`'s `province_view`) carries (OUTSTANDING_WORK, `580900b5`'s leftover: an export
+## with `content.coast` on and the layer off copied the plain line along every coast). Null -- `setup` then draws
+## `borders[1]`'s own texture -- when no border is drawn, the live map has no province texture (a world with no
+## claim grid: drawing one would invent a line the map does not have), or the bridge cannot build one.
+## Must never read the live layer state.
+static func export_province_texture(bridge: Object, content: Dictionary, borders: Array) -> Texture2D:
+	if not bool(content.get("territory", false)) or borders.size() < 2:
+		return null
+	var src := borders[1] as TextureRect
+	if src == null or src.texture == null or bridge == null or not bridge.has_method("province_boundary_texture"):
+		return null
+	return bridge.province_boundary_texture(bool(content.get("coast", false)))
+
 ## **One whole export with overlays**, end to end (E4 batches C and D): opens
 ## the session (`export_session_begin`, which snapshots the terrain), builds the
 ## overlay copy from `live` (and `borders`, see `setup`), fetches the town plans
@@ -389,7 +411,7 @@ func run(bridge: Node, path: String, opts: Dictionary, live: Control, borders: A
 	var bands := int(begun["bands"])
 	var band_rows := int(begun["band_rows"])
 	var ts := Time.get_ticks_usec()
-	var why := setup(live, W, H, opts.get("content", {}), borders)
+	var why := setup(live, W, H, opts.get("content", {}), borders, export_province_texture(bridge, opts.get("content", {}), borders))
 	_note("setup", (Time.get_ticks_usec() - ts) / 1000.0)
 	_phase("setup", ts)
 	tp = Time.get_ticks_usec()

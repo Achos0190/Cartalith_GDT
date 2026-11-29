@@ -1,0 +1,9 @@
+MUTANT run_passes_null on desktop: KILLED
+FAIL  coast ON, layer off: 0 province-line px on coast cells  76896 of 153151 line px on the coast
+FAIL  reverse, layer ON and coast OFF: the plain coast line is still exported  0 of 76220 line px on the coast
+MUTANT setup_ignores_override on desktop: KILLED
+FAIL  coast ON, layer off: 0 province-line px on coast cells  76896 of 153151 line px on the coast
+FAIL  reverse, layer ON and coast OFF: the plain coast line is still exported  0 of 76220 line px on the coast
+MUTANT coast_flag_forced_on on desktop: KILLED
+FAIL  control, coast OFF: the plain line along the coast is exported  0 of 76220 line px on the coast
+FAIL  reverse, layer ON and coast OFF: the plain coast line is still exported  0 of 76220 line px on the coast

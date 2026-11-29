@@ -372,7 +372,15 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   one), tile sets (XYZ, TMS, WMTS) and GeoJSON; the export no longer stalls when the window is not presented; GeoJSON
   import creates an unknown faction (Ruling V); the Data manager is one window for import, export and validation
   (`data_manager_window.gd`).
-- **Open:** the export coast line with the live layer off, `EXPORT_URBAN_MIN_BOX_PX`, Android tile measurement.
+- **Export follows its own Coastline flag (2026-11-29).** The province line an export draws is chosen by the export's
+  `content.coast`, never by the live Coastline layer (`ExportOverlay.export_province_texture`): coast on, the raster line
+  leaves the coast to the stroke as the map does with the layer on; coast off, the plain line. Before, the export copied
+  the live `province_view` texture, so coast on with the layer off exported the plain line along every coast (and the
+  reverse dropped it). Real shell, desktop, tablet and phone (`godot-project/tools/coast_export_raster_drive.gd`, seed
+  483920, 512x328, `civ.border_friction` 0, 2 048 px exports): province-line pixels on coast cells 0 of about 76 200 with
+  coast on and the layer off (before: 76 896 of 153 151), 77 116 with coast off (control) and with coast off while the layer
+  is on (before: 0). Three literal mutants killed. Evidence `docs/evidence/coast-export-raster-2026-11-29/`.
+- **Open:** `EXPORT_URBAN_MIN_BOX_PX`, Android tile measurement.
 - History: `archive/STATUS_2026-11-29.md` (Save file and Export groups; "Ruling GX and Ruling GW").
 
 ### Desktop, tablet and phone shells

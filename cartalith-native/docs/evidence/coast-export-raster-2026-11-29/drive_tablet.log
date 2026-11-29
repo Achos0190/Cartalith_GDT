@@ -1,0 +1,15 @@
+completed 
+ok    positive control: the plain line outlines the coast on this world  4802 coast-only cells
+ok    precondition: the live Coastline layer is off  
+ok    precondition: the live province texture is the plain one  
+ok    export wrote coast_on_line.png  
+ok    export wrote coast_on_noline.png  
+ok    export wrote coast_off_line.png  
+ok    export wrote coast_off_noline.png  
+ok    coast ON, layer off: the province line is drawn inland (positive control)  76214 line px
+ok    coast ON, layer off: 0 province-line px on coast cells  0 of 76214 line px on the coast
+ok    control, coast OFF: the plain line along the coast is exported  77116 of 153380 line px on the coast
+ok    reverse precondition: the live province texture is now the inland one  
+ok    export wrote layer_on_coast_off_line.png  
+ok    reverse, layer ON and coast OFF: the plain coast line is still exported  77116 of 153380 line px on the coast
+RESULT fails=0
