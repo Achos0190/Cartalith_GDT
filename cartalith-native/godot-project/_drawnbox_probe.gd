@@ -87,5 +87,15 @@ func _ready() -> void:
 	_ok(rev1 > rev0, "D3 the revision moved when entries changed (%d -> %d)" % [rev0, rev1])
 	overlay.set_urban_layouts(idx.slice(0, 1), got.slice(0, 1))
 	_ok(overlay._urban_boxes_rev == rev1, "D3 handing a layout in again leaves the revision (%d)" % overlay._urban_boxes_rev)
+	# D4 (Ruling J's single-town regenerate): forgetting ONE layout re-reads the boxes as the full refresh does, so
+	# a box gone stale for that town is the engine's current answer afterwards. The stale value is injected (a plan
+	# edit moves the engine's box; this probe cannot edit a plan), and 9999 m is no town's box.
+	var t0 := int(places[idx[0]]["tid"])
+	var want0: Vector2 = bridge.urban_layout_boxes().get(t0, Vector2(1700.0, 1250.0))
+	overlay._urban_boxes[t0] = Vector2(9999.0, 9999.0)
+	app.viewport.forget_urban_layout(idx[0])
+	var after0: Vector2 = overlay._urban_boxes.get(t0, Vector2(1700.0, 1250.0))
+	_ok(not overlay._urban_layouts.has(idx[0]), "D4 the forgotten layout is dropped from the map's cache")
+	_ok(after0.distance_to(want0) < 0.5, "D4 the forgotten town's box is the engine's current one (%s, want %s)" % [after0, want0])
 	print("RESULT: %s (%d failed) checks=%d" % ["PASS" if _fails == 0 else "FAIL", _fails, _checks])
 	get_tree().quit(0 if _fails == 0 else 1)

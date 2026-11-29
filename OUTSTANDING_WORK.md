@@ -45,14 +45,13 @@ GUI, then engine, then the LLM interface).
 - City Viewer: a bay town's smoothed shore has no shallow band of its own. `urban_shore.gd`.
 - Ruling EX: `um_site_profile`'s half-cell river distance (golden-pinned; needs a re-baseline ruling); the Map view's suitability layer shows the frontage term off. `sample_bridge.rs`.
 - Town pins: the painted icon set has no `temple`; a landmark hidden by Ruling FC still suppresses its generated icon at its cell. `PinMarker.KIND_ICON`.
-- `map_overlay.gd`'s `_town_half_km` comment still says "planned box"; `forget_urban_layout(index)` does not re-read the boxes.
 - Landmark M8: six kinds still `buildable: false` (saddle, river crossing, temple, pilgrimage site, tomb, monument; the four cultural ones need designs). `cartalith-civ/src/landmark.rs` `kinds()`.
 - Alignment-audit gaps (D29/H, history in `archive/ALIGNMENT_AUDIT.md`): economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
 
 ### Rivers, water and terrain generation
 - **Ruling IJ** (owner, 2026-11-29): lowlands keep their pre-remap warmth under `hypsometry_earth` (now +10-12 °C, boreal/shrub -> savanna strips with straight edges); re-balance the climate base, keep the lapse, smooth the biome edges. In flight. `cartalith_climate::compute_temperature`, `cartalith_civ::classify_biome`.
 - Ruling II remainder (STATUS "Ruling II"; `hypsometry_ii`): lake area is 0.76-0.82 of the switch-off world's at 800-2 400 km (Ruling IH alone: 0.58-0.64); seed 83744 keeps its 20 % loss (its pooled basins are few in every arm, cause not measured), and the belt skirt's 95th-percentile slope did not fall (median did). At 2048 x 1311 (912345, 800 km) Lake Impvalcastra comes back and its dried bed's hard-edged rings are gone; small orange patches stay on its north shore. Whether more is wanted is the owner's call. `docs/evidence/lowland-lakes-ii-2026-11-29/`.
-- River combs after Ruling EV: the stale-status fix (snapshot `WorldGen::stages` in `restore_new_world_rules`, restore in `revert_new_world_rules`) and the comb follow-ups. `DELTA_GEOMETRY_RESEARCH.md` §14.6; `comb_host`.
+- River combs after Ruling EV: "the comb follow-ups" name no item. `DELTA_GEOMETRY_RESEARCH.md` §14.6 lists what moved, not work left; the real open lines are in the next row (basin capture, confluence knots). Delete this row unless the owner names a follow-up. `comb_host`.
 - Ruling EV: basin capture affects 0.05-0.09 % of land (two candidate designs, `DELTA_GEOMETRY_RESEARCH.md` §14.8); small knots where rivers meet.
 - `tile::tile_rivers` still uses the reference ease. `cartalith-hydrology`.
 - River realism RR milestones not yet built (verify against `STATUS.md`). `RIVER_REALISM_SCOPE.md`.

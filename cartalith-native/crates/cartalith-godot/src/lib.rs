@@ -865,6 +865,39 @@ fn civ_settle_staleness(stages: &mut cartalith_spatial::StageGraph, civ_dirty: &
     }
 }
 
+/// What [`WorldGen::restore_new_world_rules`] does to the staleness graph: keeps a copy of it in `saved`, **then**
+/// marks hydrology and climate changed over every tile (the two stages a generation rule can move).
+///
+/// Why the copy: a revert ([`rules_revert_staleness`]) puts the rules back to the values the open world was made
+/// with, so the stages must read as they did before the restore, not as "everything downstream is stale" -- the
+/// open world is untouched and the shell's "up to date" indicator would be lying the other way. Free-standing over
+/// the two pieces of state it touches because `WorldGen`'s `#[func]`s cannot run under `cargo test`
+/// (see `civ_settle_staleness`). Never call it when the restore changed nothing: a stale `saved` would
+/// roll a later, unrelated edit's staleness back.
+fn rules_restore_staleness(stages: &mut cartalith_spatial::StageGraph, saved: &mut Option<cartalith_spatial::StageGraph>, reason: &str) {
+    *saved = Some(stages.clone());
+    let n = stages.tile_count();
+    for st in [PipelineStage::Hydrology, PipelineStage::Climate] {
+        stages.mark_changed_tiles(st.id(), 0..n, reason);
+    }
+}
+
+/// What [`WorldGen::revert_new_world_rules`] does to the staleness graph: puts back the copy
+/// [`rules_restore_staleness`] kept, so a revert leaves the stages as they were before the restore. With no copy
+/// (a revert with no restore before it) or a copy of another tiling (the world was replaced in between) it falls
+/// back to marking hydrology and climate changed, the safe over-report the revert did before this existed.
+fn rules_revert_staleness(stages: &mut cartalith_spatial::StageGraph, saved: &mut Option<cartalith_spatial::StageGraph>, reason: &str) {
+    match saved.take() {
+        Some(before) if before.tile_count() == stages.tile_count() => *stages = before,
+        _ => {
+            let n = stages.tile_count();
+            for st in [PipelineStage::Hydrology, PipelineStage::Climate] {
+                stages.mark_changed_tiles(st.id(), 0..n, reason);
+            }
+        }
+    }
+}
+
 /// Cells held by each province, from the per-cell province grid: `(id, cells)`
 /// rows ascending by id, one per province id that appears. `0` ("no province",
 /// see `CivData::provinces`) and negative ids are skipped, so unowned land is
@@ -1910,6 +1943,63 @@ mod civ_merge_tests {
 
 /// Tests for [`province_cell_counts`], the Territory tab's per-province cell
 /// count, over plain integer grids.
+/// Protects the staleness half of Ruling EV's restore / revert pair (`OUTSTANDING_WORK.md`'s river-combs row): a
+/// failed new-world run's revert must leave the stage graph as it was before the restore marked hydrology and
+/// climate changed, instead of leaving the open world's indicator saying "stale" over a table that is its own again.
+#[cfg(test)]
+mod rules_staleness_tests {
+    use super::*;
+
+    const STAGES: [PipelineStage; 4] = [PipelineStage::Height, PipelineStage::Hydrology, PipelineStage::Climate, PipelineStage::Civ];
+
+    /// A 3-tile graph with every stage settled, then Civ marked stale by a hand edit, so the "before" state is not
+    /// the all-clean one a reset to default could fake.
+    fn settled() -> cartalith_spatial::StageGraph {
+        let mut g = pipeline_stage_graph(3);
+        for st in STAGES {
+            g.mark_recomputed(st.id(), "fixture");
+        }
+        g.mark_changed(PipelineStage::Civ.id(), 1, "fixture_edit");
+        g
+    }
+
+    fn reading(g: &cartalith_spatial::StageGraph) -> Vec<(Vec<usize>, Vec<u64>)> {
+        STAGES.iter().map(|st| (g.stale_tiles(st.id()), (0..g.tile_count()).map(|t| g.version(st.id(), t)).collect())).collect()
+    }
+
+    /// The restore makes hydrology and climate stale; the revert gives back exactly the pre-restore reading,
+    /// versions included (a version that moved would invalidate caches keyed on it for nothing).
+    #[test]
+    fn a_revert_restores_the_staleness_the_world_had_before_the_restore() {
+        let mut g = settled();
+        let before = reading(&g);
+        let mut saved = None;
+        rules_restore_staleness(&mut g, &mut saved, "restore_new_world_rules");
+        // A change marks the stages DOWNSTREAM of the one changed stale: climate (of hydrology) and civ (of both).
+        assert_eq!(g.stale_tiles(PipelineStage::Climate.id()), vec![0, 1, 2], "control: the restore leaves climate stale on every tile");
+        assert_eq!(g.stale_tiles(PipelineStage::Civ.id()), vec![0, 1, 2], "control: and civ");
+        assert_ne!(reading(&g), before, "control: the restore moved the graph");
+        rules_revert_staleness(&mut g, &mut saved, "revert_new_world_rules");
+        assert_eq!(reading(&g), before);
+        assert!(saved.is_none(), "the copy is spent by the revert");
+    }
+
+    /// With no copy, or one of another tiling, the revert over-reports rather than guessing: climate and civ
+    /// stale (downstream of the hydrology and climate it marks changed), as before the copy existed.
+    #[test]
+    fn a_revert_without_a_matching_copy_marks_the_downstream_stale() {
+        let mut g = settled();
+        rules_revert_staleness(&mut g, &mut None, "revert_new_world_rules");
+        assert_eq!(g.stale_tiles(PipelineStage::Climate.id()), vec![0, 1, 2]);
+        assert_eq!(g.stale_tiles(PipelineStage::Civ.id()), vec![0, 1, 2]);
+        let mut g = settled();
+        let mut other = Some(pipeline_stage_graph(5));
+        rules_revert_staleness(&mut g, &mut other, "revert_new_world_rules");
+        assert_eq!(g.tile_count(), 3, "a copy of another tiling is not adopted");
+        assert_eq!(g.stale_tiles(PipelineStage::Climate.id()), vec![0, 1, 2]);
+    }
+}
+
 #[cfg(test)]
 mod province_cell_count_tests {
     use super::province_cell_counts;
@@ -7710,6 +7800,10 @@ struct WorldGen {
     /// Not `Option`: a zero-world graph is a legal, harmless empty graph, so
     /// there is nothing to defer.
     stages: cartalith_spatial::StageGraph,
+    /// The staleness graph as it was just before [`Self::restore_new_world_rules`] marked it, so
+    /// [`Self::revert_new_world_rules`] can put it back (`rules_restore_staleness`). `None` when the last
+    /// restore changed nothing.
+    stages_before_rules: Option<cartalith_spatial::StageGraph>,
     /// `GUI_GAP_REGISTER.md` **SG-01**: has a settlement been added, edited or
     /// deleted since the civ layer was last derived?
     ///
@@ -8294,6 +8388,7 @@ impl IRefCounted for WorldGen {
             sphere_redo: None,
             sphere_cache: Default::default(),
             stages: pipeline_stage_graph(1),
+            stages_before_rules: None,
             civ_dirty: false,
             bake: bake_bridge::BakeState::new(),
             vault: cartalith_vault::VaultSession::new(),
@@ -9689,9 +9784,10 @@ impl WorldGen {
         self.setback_absent = false;
         let chosen = self.rules_chosen.clone();
         let changed = params::restore_new_world_rules(&mut self.params, &|k: &str| chosen.iter().find(|&&(c, _)| c == k).map(|&(_, v)| v));
-        if !changed.is_empty() {
-            self.mark_param_change(PipelineStage::Hydrology, "restore_new_world_rules");
-            self.mark_param_change(PipelineStage::Climate, "restore_new_world_rules");
+        if changed.is_empty() || self.source.is_none() {
+            self.stages_before_rules = None;
+        } else {
+            rules_restore_staleness(&mut self.stages, &mut self.stages_before_rules, "restore_new_world_rules");
         }
         changed.into_iter().map(GString::from).collect()
     }
@@ -9741,9 +9837,8 @@ impl WorldGen {
                 out.push(&GString::from(rule));
             }
         }
-        if !out.is_empty() {
-            self.mark_param_change(PipelineStage::Hydrology, "revert_new_world_rules");
-            self.mark_param_change(PipelineStage::Climate, "revert_new_world_rules");
+        if !out.is_empty() && self.source.is_some() {
+            rules_revert_staleness(&mut self.stages, &mut self.stages_before_rules, "revert_new_world_rules");
         }
         out
     }

@@ -3901,9 +3901,12 @@ func _on_urban_layouts_needed(indices: PackedInt32Array) -> void:
 	overlay.set_urban_layouts(indices, _bridge.urban_layouts(indices))
 
 ## One settlement's town plan changed (the City Viewer's Town plan section):
-## drop that one cached layout so the map redraws it, and nothing else.
+## drop that one cached layout so the map redraws it, and nothing else, and re-read the town boxes
+## (`refresh_urban_boxes`, as `forget_all_urban_layouts` does): the new plan may have a different box, and the pin
+## claim and the culling read `_urban_boxes`, not the layout that was just dropped.
 func forget_urban_layout(index: int) -> void:
 	overlay.forget_urban_layout(index)
+	refresh_urban_boxes()
 
 ## The world-level town-generation rules changed (the Generation rules window):
 ## every cached town was laid out under the old rules, so drop them all and let

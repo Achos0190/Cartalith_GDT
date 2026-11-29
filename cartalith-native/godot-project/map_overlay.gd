@@ -7512,7 +7512,8 @@ func _town_pin_membership() -> Dictionary:
 	_town_pin_sets = out
 	if _settlements.is_empty() or _gw <= 0 or _map_width_km <= 0.0:
 		return out
-	## Ruling FQ: each town claims its own reach (`_town_half_km`: its planned box, 0.85 km for the reference's), so a
+	## Ruling FQ: each town claims its own reach (`_town_half_km`: half the larger side of its box in `_urban_boxes` -- the box it is drawn in once laid out, else the
+	## engine's planned box -- or 0.85 km for the reference's), so a
 	## stretched town's pins along its river hide with it. Buckets are the widest reach, so a 3 x 3 search still finds it.
 	var cell_km := _map_width_km / float(_gw)
 	var bsz := 1.0
@@ -10447,7 +10448,8 @@ func clear_urban_layouts() -> void:
 
 
 ## Drops ONE cached town, so the next draw re-requests exactly that index and
-## no other -- the City Viewer's single-settlement regenerate (Ruling J).
+## no other -- the City Viewer's single-settlement regenerate (Ruling J). Leaves `_urban_boxes` as it is:
+## `ViewportHost.forget_urban_layout` re-reads them after this, as `forget_all_urban_layouts` does.
 func forget_urban_layout(index: int) -> void:
 	_urban_layouts.erase(index)
 	queue_redraw()

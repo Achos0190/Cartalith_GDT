@@ -126,7 +126,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   width from volume, subtle colour, falls from slope and rock (Ruling ES, RR-0 to RR-4, RR-6, RR-8; `channel_disc`);
   deltas readable at x16; short stubs hidden. River towns and the map share one smoothed river curve (RR-T1).
 - **Named features.** Rivers and other unnamed features get names in the world's naming style (`name_unnamed_kinds`).
-- **Open:** basin capture and comb follow-ups (`DELTA_GEOMETRY_RESEARCH.md` §14.6, §14.8), `tile::tile_rivers`' ease,
+- **Open:** basin capture and the confluence knots (`DELTA_GEOMETRY_RESEARCH.md` §14.8), `tile::tile_rivers`' ease,
   RR milestones not built, the lake-balance re-measure (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` ("River combs resolved (Ruling EV)", "Lake water balance (Ruling ET)",
   "River realism (Ruling ES)", "Zoom-dependent river drawing (Ruling EN …)").
@@ -693,6 +693,18 @@ the nearest drawn run within `PARENT_BIND_CELLS` / `PARENT_BIND_M` (`urban_adapt
 `drawn_stretch`; `URBAN_RULES_VERSION` 11, with `urban_river_smooth` on). RR-T2 has no world with stream towns to run
 on; the probe's staircase and smoothness bars fail on origin/main as before. Evidence
 `docs/evidence/river-followups-2026-11-29/`.
+
+### Town boxes after a single regenerate; rules revert keeps the stage status (2026-11-29)
+
+Two rows closed, each re-opened at its symbol first. (1) `ViewportHost.forget_urban_layout(index)` now calls
+`refresh_urban_boxes()` after dropping the layout, as `forget_all_urban_layouts` does, so the pin claim and culling read the
+engine's current box for the regenerated town (`map_overlay.gd`'s `_town_half_km` comment in `_town_pin_membership` now
+names the box it reads). Probe `_drawnbox_probe.gd` D4 (a stale box injected for one town; after the forget it equals
+`urban_layout_boxes()`'s answer), mutant: the `refresh_urban_boxes()` line removed turns D4 red. (2) `WorldGen::restore_new_world_rules`
+keeps a copy of `stages` before marking hydrology and climate changed; `revert_new_world_rules` puts it back (a mismatched
+tiling or no copy falls back to the old marking). Free functions `rules_restore_staleness` / `rules_revert_staleness`, tests in
+`rules_staleness_tests`, mutants (revert never restores; restore keeps no copy) both killed. "The comb follow-ups" named no item
+in `DELTA_GEOMETRY_RESEARCH.md` §14.6 (it lists what moved); nothing was built for it.
 
 ### Ruling IF (2026-11-29)
 
