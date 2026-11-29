@@ -4213,3 +4213,7 @@ Owner, verbatim: *"we should only have the research and information present for 
 4. **Order:** a read-only audit classifies every file now; the moves and rewrites are applied between batches, when no lane is editing STATUS or OUTSTANDING.
 
 **Ruling IG, owner answers on the audit (2026-11-29; plan `DOCS_RESTRUCTURE_PLAN_2026-11-29.md`, `95a54eb0`):** `html/` stays in place; the 15 `docs/research/` notes cited by `PROVENANCE.md` are archived with their links repointed; `design/pin-icons-2026-11-15/` and `design/landmark-*` stay as source art; `PARALLEL_STREETS_SCOPE.md` and `GUI_GAP_REGISTER.md` are archived (the register's device-build recipe copied to `ANDROID_BUILD_SCOPE.md` first). The remaining owner items take the plan's defaults (`SAVEFILE_COMPAT.md` kept untrimmed; `FEATURES.md` kept and refreshed). Ruling letters never disappear: the lean rulings file keeps a one-line stub for each.
+
+## Ruling IH: the height distribution follows Earth's curve (owner, 2026-11-29)
+
+Answers to `HEIGHT_DISTRIBUTION_SCOPE.md`'s owner questions: **target Earth's hypsometric curve** (about 71 % of land below 1 km, mean about 840 m; the scope's Kossinna figures to be confirmed against a cited source); **method H1, a monotone land remap** (coastlines, crest heights and height order kept); **high plateaus inside orogen belts are protected** (Tibet-like plateaus stay high); **one rule at every map width; new worlds only, behind a hidden §7p switch; the absolute-metre lapse stays, no plateau-warmth term.**
