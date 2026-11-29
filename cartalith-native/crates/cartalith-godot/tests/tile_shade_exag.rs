@@ -223,7 +223,9 @@ fn a_zoomed_tiles_relief_contrast_tracks_the_main_maps() {
     // land colour, and with it this fixture's 8 px/cell "before" ratio from
     // 0.155 to 0.1567, just past the `1.25 / ppc` bound -- a colour change,
     // not a change to the shade scaling this test is about.
-    let base = TerrainAppearance { land_grain_warp: 0.0, ..TerrainAppearance::ramp_off() };
+    // `climate_ecotone_c = 0` (Ruling IJ, 2026-11-29) for the same reason: the climate ramps' hand-over is a colour
+    // change, and on this fixture it moved the 8 px/cell "before" ratio past the same bound.
+    let base = TerrainAppearance { land_grain_warp: 0.0, climate_ecotone_c: 0.0, ..TerrainAppearance::ramp_off() };
     let shipped = base.clone();
     let flat = TerrainAppearance { exag: 0.0, ..base.clone() };
     let before = TerrainAppearance { tile_shade_exag_scaled: false, ..base };

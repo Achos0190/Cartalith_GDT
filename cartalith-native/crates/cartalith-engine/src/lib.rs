@@ -1261,6 +1261,20 @@ pub struct WorldParams {
     /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move a
     /// world generated with it off, or with `hypsometry_earth` off. `DECISIONS.md` §7p.
     pub hypsometry_ii: bool,
+    /// **Ruling IJ: the climate's sea-level base re-anchored to the remapped land** (owner,
+    /// 2026-11-29). Read only with [`Self::hypsometry_earth`] on. The remap moves the lowland from
+    /// the substrate's height (a fixed share of `peak_m`) down to Earth's, and under the unchanged
+    /// absolute-metre lapse that warmed it 10-16 C (boreal and shrub plains turned savanna). On,
+    /// the sea-level temperatures the climate model starts from (`climate.equator_temp`,
+    /// `climate.pole_temp`) are lowered by [`climate_base_shift_c`], the lapse times the height the
+    /// remap took off the lowland, so the lowland keeps the warmth it had while height still cools
+    /// at the same lapse (high ground colder than before). Every climate output -- temperature,
+    /// snow, glacier, rain, biome, currents -- is still the simulation's, everywhere; there is no
+    /// per-cell or per-biome term (owner: *"climate should follow the models"*). A hidden key
+    /// (`params::NOT_OFFERED`): **`false` here**, `true` in `cartalith-godot`'s
+    /// `params::defaults`, `false` when a save lacks the key. Must never move a world generated
+    /// with it off, or with `hypsometry_earth` off. `DECISIONS.md` §7p.
+    pub hypsometry_climate: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
     pub river_density: f64,
@@ -1795,6 +1809,7 @@ impl WorldParams {
             peak_earth: false,
             hypsometry_earth: false,
             hypsometry_ii: false,
+            hypsometry_climate: false,
             map_width_km: 800.0,
             carve_rivers: true,
             river_density: 1.0,
@@ -4070,8 +4085,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             world,
             p.climate.lat_n,
             p.climate.lat_s,
-            p.climate.equator_temp,
-            p.climate.pole_temp,
+            sea_level_base_temps(p).0,
+            sea_level_base_temps(p).1,
             p.planet.axial_tilt_deg,
             p.planet.rotation_hours,
             p.climate.wind_manual,
@@ -4415,8 +4430,8 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
                 world,
                 p.climate.lat_n,
                 p.climate.lat_s,
-                p.climate.equator_temp,
-                p.climate.pole_temp,
+                sea_level_base_temps(p).0,
+                sea_level_base_temps(p).1,
                 p.planet.axial_tilt_deg,
                 p.planet.rotation_hours,
                 p.climate.wind_manual,
@@ -4822,6 +4837,44 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     }
 }
 
+/// **Ruling IJ's re-anchored climate base, in C** (owner, 2026-11-29; [`WorldParams::hypsometry_climate`]):
+/// how far the sea-level temperatures the climate model starts from are lowered on a world whose land
+/// was remapped onto Earth's curve. `0.0` -- the parameters' own base, by control flow -- unless both
+/// `hypsometry_earth` and `hypsometry_climate` are on.
+///
+/// **Why this is the model's input and not a patch.** Temperature is `t_sea(lat) - lapse * g * metres`
+/// (`cartalith_climate::compute_temperature`), so the lowland's warmth is the sea-level base less the
+/// lapse times the lowland's height. The remap takes the lowland from about
+/// [`cartalith_terrain::hypsometry::LOWLAND_SUBSTRATE_SHARE`] of `peak_m` (the substrate's, the
+/// height the climate base was tuned against) to about
+/// [`cartalith_terrain::hypsometry::LOWLAND_EARTH_MEAN_M`]; lowering the base by the lapse times that
+/// drop keeps the lowland's mean temperature where it was, and every cell -- sea, lowland, plateau,
+/// crest -- then gets the same model at its real height, so ground above the lowland is colder than
+/// before (Ruling IE item 1: "keep cold at heights and make the more flat areas still keep the same
+/// warmth"). The lapse is unchanged and nothing reads a cell's height to pick a term.
+///
+/// A function of `p` alone (both constants are measured over the harness's worlds,
+/// `peak_refit_harness::measure_lowland_climate`), so [`refresh_climate`], the staleness re-runs and
+/// a reopened save re-derive the same base without a stored number. Never negative: a lowland
+/// already at Earth's height is not warmed.
+pub fn climate_base_shift_c(p: &WorldParams) -> f64 {
+    if !(p.hypsometry_earth && p.hypsometry_climate) {
+        return 0.0;
+    }
+    let drop_m = cartalith_terrain::hypsometry::LOWLAND_SUBSTRATE_SHARE * p.peak_m - cartalith_terrain::hypsometry::LOWLAND_EARTH_MEAN_M;
+    (p.climate.lapse_rate * p.planet.g * drop_m / 1000.0).max(0.0)
+}
+
+/// `(equator_temp, pole_temp)` as the climate model is to read them: the parameters' values less
+/// [`climate_base_shift_c`] (both by the same amount, so `t_sea(lat)` moves uniformly and the
+/// equator-to-pole contrast is the parameters'). Every engine reader of the sea-level base goes
+/// through this, so temperature, weather, currents and the civilisation's coarse wind agree. Off
+/// (the shift is `0.0`), it returns the parameters' own two numbers, bit for bit.
+pub fn sea_level_base_temps(p: &WorldParams) -> (f64, f64) {
+    let d = climate_base_shift_c(p);
+    if d == 0.0 { (p.climate.equator_temp, p.climate.pole_temp) } else { (p.climate.equator_temp - d, p.climate.pole_temp - d) }
+}
+
 /// `computeFlow(true); refreshClimate();` (reference HTML line 5154) — the
 /// tail every terrain-changing op in the reference runs: re-derive discharge
 /// on the new surface, then temperature, rainfall, the moisture correctors
@@ -4838,12 +4891,13 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
 /// archetype re-anchors it during generation, and `WorldState::sea_level`
 /// carries the value actually used.
 pub fn climate_params_for(p: &WorldParams, sea_level: f64) -> ClimateParams {
+    let (equator_temp, pole_temp) = sea_level_base_temps(p);
     ClimateParams {
         world: p.world,
         lat_n: p.climate.lat_n,
         lat_s: p.climate.lat_s,
-        pole_temp: p.climate.pole_temp,
-        equator_temp: p.climate.equator_temp,
+        pole_temp,
+        equator_temp,
         tilt_deg: p.planet.axial_tilt_deg,
         rotation_hours: p.planet.rotation_hours,
         lapse_rate: p.climate.lapse_rate,
@@ -4857,12 +4911,13 @@ pub fn climate_params_for(p: &WorldParams, sea_level: f64) -> ClimateParams {
 /// [`climate_params_for`]'s sibling for [`WeatherParams`], and for the same
 /// reason.
 pub fn weather_params_for(p: &WorldParams, sea_level: f64) -> WeatherParams {
+    let (equator_temp, pole_temp) = sea_level_base_temps(p);
     WeatherParams {
         world: p.world,
         lat_n: p.climate.lat_n,
         lat_s: p.climate.lat_s,
-        pole_temp: p.climate.pole_temp,
-        equator_temp: p.climate.equator_temp,
+        pole_temp,
+        equator_temp,
         tilt_deg: p.planet.axial_tilt_deg,
         rotation_hours: p.planet.rotation_hours,
         lapse_rate: p.climate.lapse_rate,
@@ -5007,8 +5062,8 @@ pub fn refresh_climate(
             world,
             p.climate.lat_n,
             p.climate.lat_s,
-            p.climate.equator_temp,
-            p.climate.pole_temp,
+            sea_level_base_temps(p).0,
+            sea_level_base_temps(p).1,
             p.planet.axial_tilt_deg,
             p.planet.rotation_hours,
             p.climate.wind_manual,

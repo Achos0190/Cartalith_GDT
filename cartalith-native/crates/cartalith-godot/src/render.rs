@@ -2145,6 +2145,23 @@ pub struct TerrainAppearance {
     /// strength. Under `DECISIONS.md` §7p this is a deliberate app-side
     /// pixel change; parity stays verified on `js_reference()`.
     pub land_grain_warp: f64,
+    /// **Ruling IJ** (owner, 2026-11-29: "Smooth the hard diagonal biome edges"): the width, in C, of
+    /// the hand-over between the grass, forest and sand ramps at the reference's climate thresholds
+    /// (grass: savanna above 22 C below moisture 0.4, boreal below 4 C; forest: boreal below 3 C,
+    /// tropical above 20 C over moisture 0.45, dense over 0.62; sand: red above 24 C below 0.1), with
+    /// [`ECOTONE_MOIST_HALF`] across each moisture threshold. `0.0` is the reference's `if` chains
+    /// exactly, by a dedicated branch, and is what `js_reference()` pins.
+    ///
+    /// Why: those chains switch ramps outright, so where a lowland is flat (one temperature) the
+    /// moisture threshold draws the rain field's own contour as a hard colour step -- a straight
+    /// diagonal edge on a smooth rain gradient -- and the land jitter (`land_color`'s `te`, up to
+    /// +-4.75 C) flips pixels near 22 C back and forth, the saturated orange mottle (seed 912345,
+    /// 800 km, the owner's 2026-11-29 frames under Ruling IH). Measured by
+    /// `render::climate_ecotone_tests`. `8.0` in `default()` (every shipped look): a half-width of 4 C
+    /// covers the jitter. Must never change a colour away from the thresholds' bands: inside none of
+    /// them every weight is exactly 0 or 1.
+    #[serde(skip_serializing_if = "is_zero_f64")]
+    pub climate_ecotone_c: f64,
     /// **Ruling BI** (`LARGE_ITEM_RULINGS.md`, 2026-09-27), the "Nautical"
     /// preset's own small renderer addition, flagged by
     /// `MAP_STYLE_RESEARCH.md` §3/§4 as the one genuinely new table among the
@@ -2847,6 +2864,8 @@ impl Default for TerrainAppearance {
             // warped at `sea_grain_warp`'s own full strength. `js_reference()`
             // pins `0.0`. See the field's doc.
             land_grain_warp: 1.0,
+            // Ruling IJ: the ramps hand over across their climate thresholds (see the field's doc).
+            climate_ecotone_c: 8.0,
             // Ruling BI: off by default, exactly as `js_reference()` pins it
             // below -- see the field's own doc comment.
             sea_ramp_strength: 0.0,
@@ -3179,6 +3198,8 @@ impl TerrainAppearance {
             // lattices; the parity path keeps the reference's axis-aligned
             // ones (`land_grain`'s dedicated branch at `0.0`).
             land_grain_warp: 0.0,
+            // The reference's ramp switches, exactly (Ruling IJ's hand-over off).
+            climate_ecotone_c: 0.0,
             // Ruling BI: the bathymetric ramp is a shipped-look addition, not
             // a reference row -- `0.0` here too, so `sea_color_core` takes
             // the reference path exactly.
@@ -3704,6 +3725,10 @@ tunables! {
     // -- Not a reference row (Ruling CI, 2026-10-18): the land's square-mottle
     //    fix, on at `1.0` in every shipped look; `0.0` is the reference --
     "land_grain_warp"       => land_grain_warp,       0.0,   1.0,  "Land grain warp";
+    // -- Not a reference row (Ruling IJ, 2026-11-29): the climate ramps' hand-over width; `0.0`
+    //    is the reference's hard switches. A labelled judgement range: 20 C is wider than any
+    //    threshold gap it blends --
+    "climate_ecotone_c"     => climate_ecotone_c,     0.0,  20.0,  "Climate ecotone width (C)";
     // Ruling BI's "Nautical" preset -- see the field's own doc comment.
     "sea_ramp_strength"     => sea_ramp_strength,     0.0,   1.0,  "Bathymetric sea ramp";
     // -- Not reference rows (Ruling CI item 2 and its 2026-10-18 addendum):
@@ -6198,10 +6223,25 @@ impl<'a> RenderCtx<'a> {
     }
 }
 
+/// **Ruling IJ**: the half-width, in moisture units, of the hand-over across a ramp's moisture
+/// threshold when [`TerrainAppearance::climate_ecotone_c`] is on. 0.1: the land jitter moves
+/// moisture by up to `0.15 / 2 + 0.05 / 2 = 0.1` (`land_color`'s `me`), so the hand-over is at
+/// least as wide as the jitter and a pixel near the threshold mixes instead of flipping. Labelled
+/// judgement on that measure.
+pub(crate) const ECOTONE_MOIST_HALF: f64 = 0.1;
+
 /// `grassCol`/`forestCol`/`sandCol`/`rockCol`/`snowCol`/`wetlandCol`
 /// (7632-7638).
 fn grass_col(a: &TerrainAppearance, t: f64, m: f64, r: f64, tt: f64) -> Rgb {
-    let c = if t < 4.0 {
+    let c = if a.climate_ecotone_c > 0.0 {
+        // Ruling IJ: the same three ramps, handed over across the thresholds (see the field's doc).
+        let (e, em) = (a.climate_ecotone_c * 0.5, ECOTONE_MOIST_HALF);
+        let mid = mix(ramp3(&a.grass_dry, tt), ramp3(&a.grass_temp, tt), clamp01(m));
+        let hot = mix(ramp3(&a.grass_sav, tt), ramp3(&a.grass_dry, tt), clamp01(m * 2.0));
+        let cold = mix(ramp3(&a.grass_boreal, tt), ramp3(&a.grass_temp, tt), clamp01(m));
+        let c = mix(mid, hot, smoothstep(22.0 - e, 22.0 + e, t) * smoothstep(0.4 + em, 0.4 - em, m));
+        mix(c, cold, smoothstep(4.0 + e, 4.0 - e, t))
+    } else if t < 4.0 {
         mix(ramp3(&a.grass_boreal, tt), ramp3(&a.grass_temp, tt), clamp01(m))
     } else if t > 22.0 && m < 0.4 {
         mix(ramp3(&a.grass_sav, tt), ramp3(&a.grass_dry, tt), clamp01(m * 2.0))
@@ -6215,6 +6255,14 @@ fn grass_col(a: &TerrainAppearance, t: f64, m: f64, r: f64, tt: f64) -> Rgb {
 /// Forest ramp at palette position `tt`: boreal below 3 C, tropical above 20 C with moisture
 /// above 0.45, dense above moisture 0.62, else temperate (the reference's `forestCol`).
 fn forest_col(a: &TerrainAppearance, t: f64, m: f64, tt: f64) -> Rgb {
+    if a.climate_ecotone_c > 0.0 {
+        // Ruling IJ: the reference's precedence (boreal over tropical over dense over temperate) as
+        // blends applied in reverse order, each across its own threshold (see the field's doc).
+        let (e, em) = (a.climate_ecotone_c * 0.5, ECOTONE_MOIST_HALF);
+        let c = mix(ramp3(&a.wood_temp, tt), ramp3(&a.wood_dense, tt), smoothstep(0.62 - em, 0.62 + em, m));
+        let c = mix(c, ramp3(&a.wood_trop, tt), smoothstep(20.0 - e, 20.0 + e, t) * smoothstep(0.45 - em, 0.45 + em, m));
+        return mix(c, ramp3(&a.wood_boreal, tt), smoothstep(3.0 + e, 3.0 - e, t));
+    }
     if t < 3.0 {
         ramp3(&a.wood_boreal, tt)
     } else if t > 20.0 && m > 0.45 {
@@ -6228,6 +6276,11 @@ fn forest_col(a: &TerrainAppearance, t: f64, m: f64, tt: f64) -> Rgb {
 
 /// Sand ramp at `tt`: red above 24 C with moisture below 0.1, else desert (the reference's `sandCol`).
 fn sand_col(a: &TerrainAppearance, t: f64, m: f64, tt: f64) -> Rgb {
+    if a.climate_ecotone_c > 0.0 {
+        // Ruling IJ: red sand handed over across 24 C and moisture 0.1 (see the field's doc).
+        let (e, em) = (a.climate_ecotone_c * 0.5, ECOTONE_MOIST_HALF);
+        return mix(ramp3(&a.sand_desert, tt), ramp3(&a.sand_red, tt), smoothstep(24.0 - e, 24.0 + e, t) * smoothstep(0.1 + em, 0.1 - em, m));
+    }
     if t > 24.0 && m < 0.1 { ramp3(&a.sand_red, tt) } else { ramp3(&a.sand_desert, tt) }
 }
 
@@ -15950,5 +16003,81 @@ mod valley_split_tests {
     /// Raw `f32` bit patterns, so equality is bit-for-bit (see the `shore_tests` twin).
     fn bits(v: &[f32]) -> Vec<u32> {
         v.iter().map(|x| x.to_bits()).collect()
+    }
+}
+
+/// Ruling IJ's climate hand-over ([`TerrainAppearance::climate_ecotone_c`]): the grass, forest and
+/// sand ramps no longer switch at the reference's thresholds in the shipped look, and are untouched
+/// away from them and under `js_reference()`'s `0.0`.
+#[cfg(test)]
+mod climate_ecotone_tests {
+    use super::*;
+
+    fn off() -> TerrainAppearance {
+        TerrainAppearance { climate_ecotone_c: 0.0, ..TerrainAppearance::default() }
+    }
+
+    fn dist(a: Rgb, b: Rgb) -> f64 {
+        ((a.0 - b.0).powi(2) + (a.1 - b.1).powi(2) + (a.2 - b.2).powi(2)).sqrt()
+    }
+
+    /// The largest colour step between neighbouring samples of `f` over `lo..=hi` in `n` steps.
+    fn max_step(f: impl Fn(f64) -> Rgb, lo: f64, hi: f64, n: usize) -> f64 {
+        (0..n).map(|k| dist(f(lo + (hi - lo) * k as f64 / n as f64), f(lo + (hi - lo) * (k + 1) as f64 / n as f64))).fold(0.0, f64::max)
+    }
+
+    /// Protects: the hard steps the owner's frames showed exist under the reference's chains and are
+    /// gone in the shipped look -- across grass's moisture 0.4 at 23 C (the straight diagonal edge on
+    /// a rain contour), grass's 22 C at moisture 0.2 (the orange mottle), forest's moisture 0.62 and
+    /// 20 C, and sand's 24 C. 2 000 samples per sweep; a hand-over of a few colour units per sample
+    /// is a gradient, a jump of tens is an edge. MUTATION: `climate_ecotone_c: 8.0` -> `0.0` in
+    /// `default()`, or `ECOTONE_MOIST_HALF` -> `0.0`, turns it red.
+    #[test]
+    fn the_shipped_look_has_no_hard_step_at_a_climate_threshold() {
+        let on = TerrainAppearance::default();
+        type Sweep = (&'static str, fn(&TerrainAppearance, f64) -> Rgb, f64, f64);
+        let sweeps: [Sweep; 5] = [
+            ("grass m@0.4, 23 C", |a, m| grass_col(a, 23.0, m, 0.0, 0.5), 0.3, 0.5),
+            ("grass t@22, m 0.2", |a, t| grass_col(a, t, 0.2, 0.0, 0.5), 18.0, 26.0),
+            ("forest m@0.62, 10 C", |a, m| forest_col(a, 10.0, m, 0.5), 0.5, 0.75),
+            ("forest t@20, m 0.5", |a, t| forest_col(a, t, 0.5, 0.5), 16.0, 24.0),
+            ("sand t@24, m 0.05", |a, t| sand_col(a, t, 0.05, 0.5), 20.0, 28.0),
+        ];
+        for (name, f, lo, hi) in sweeps {
+            let hard = max_step(|x| f(&off(), x), lo, hi, 2000);
+            let soft = max_step(|x| f(&on, x), lo, hi, 2000);
+            assert!(hard > 5.0, "{name}: premise, the reference chain steps here ({hard:.2})");
+            assert!(soft < 0.5, "{name}: the shipped look still steps ({soft:.3} per sample)");
+        }
+    }
+
+    /// Protects: the hand-over spans the land jitter (`land_color`'s `te`, up to +-4.75 C), so a
+    /// jittered pixel near 22 C mixes rather than flips: the grass is still
+    /// blending: 2 C either side of 22 C it still differs from the full mixes at 17 C and 27 C. MUTATION: the
+    /// grass hand-over's `22.0 - e, 22.0 + e` -> `22.0 - 0.4, 22.0 + 0.4` turns it red.
+    #[test]
+    fn the_hand_over_is_as_wide_as_the_jitter() {
+        let on = TerrainAppearance::default();
+        let g = |t: f64| grass_col(&on, t, 0.2, 0.0, 0.5);
+        assert!(dist(g(24.0), g(27.0)) > 1.0, "the hand-over is done by 24 C");
+        assert!(dist(g(20.0), g(17.0)) > 1.0, "the hand-over starts after 20 C");
+    }
+
+    /// Protects: away from every threshold's band the shipped look's ramps are the reference's, bit
+    /// for bit (every weight is exactly 0 or 1 there).
+    #[test]
+    fn far_from_the_thresholds_nothing_moves() {
+        let on = TerrainAppearance::default();
+        for (t, m) in [(10.0, 0.2), (12.0, 0.75), (35.0, 0.9), (-10.0, 0.5)] {
+            assert_eq!(grass_col(&on, t, m, 0.1, 0.3), grass_col(&off(), t, m, 0.1, 0.3), "grass at {t} C, {m}");
+            assert_eq!(forest_col(&on, t, m, 0.3), forest_col(&off(), t, m, 0.3), "forest at {t} C, {m}");
+            assert_eq!(sand_col(&on, t, m, 0.3), sand_col(&off(), t, m, 0.3), "sand at {t} C, {m}");
+        }
+    }
+
+    /// Protects: `js_reference()` keeps the reference's switches.
+    #[test]
+    fn the_reference_look_keeps_the_switches() {
+        assert_eq!(TerrainAppearance::js_reference().climate_ecotone_c, 0.0);
     }
 }

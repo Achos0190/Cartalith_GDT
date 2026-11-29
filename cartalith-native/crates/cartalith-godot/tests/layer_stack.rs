@@ -276,12 +276,16 @@ fn the_default_stack_renders_the_pre_change_image() {
         // was `0x81b0_0811_c277_6ed6`, bake `0x1f68_a1f5_72a0_07e1`.
         // Default, Vibrant and Antique re-baselined 2026-10-18 for Ruling CI's square-mottle fix (2026-10-18, `land_grain_warp` 0 -> 1 in `default()`: the land jitter lattices rotated and warped, R3's texture fbm rotated); `js_reference()` pins 0.0 and did not move. Default
         // screen was `0xa387_8f4c_024f_3af8`, bake `0xa180_8837_eca8_99d0`.
-        ("default", TerrainAppearance::ramp_off(), 0x9c67_0abd_2ef2_6af5u64, 0x31ae_5e30_6ce4_7318u64),
+        // Default, Vibrant and Antique re-baselined 2026-11-29 for Ruling IJ's climate ecotones (`climate_ecotone_c` 8.0 in
+        // `default()`: the grass, forest and sand ramps hand over across their climate thresholds); `js_reference()` pins
+        // 0.0 and did not move. Default screen was `0x9c67_0abd_2ef2_6af5`, bake `0x31ae_5e30_6ce4_7318`.
+        ("default", TerrainAppearance::ramp_off(), 0x01e7_2ca8_f42a_5218u64, 0xb40a_a689_f80c_f970u64),
         // Vibrant re-baselined 2026-09-24, Ruling AP (screen was `0xeb64_802f_ae20_df7b`, bake `0x66cf_b547_b3b7_9dcc`).
         // Ruling AS: screen was `0xfb6a_cace_306d_8beb`, bake `0x9d3f_a5b1_d6a8_e398`.
         // Ruling BZ item 2 (`relief_lowpass`): screen was `0x3924_8927_030b_3252`, bake `0xdd7f_bad0_bdf5_58b3`.
         // Ruling CI square-mottle fix (2026-10-18): screen was `0x9e80_b92c_2456_7059`, bake `0xfb00_4c22_dc01_0b63`.
-        ("vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0xdd2d_9320_3745_fd23, 0x694a_890b_1d47_a841),
+        // Ruling IJ climate ecotones (2026-11-29): screen was `0xdd2d_9320_3745_fd23`, bake `0x694a_890b_1d47_a841`.
+        ("vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0xe61c_0d3e_81db_cbad, 0x1243_783f_5e22_a8f2),
         // Screen re-derived 2026-09-23 for Ruling AN (was `0xae24_83aa_9cb4_63bf`):
         // Antique is the one look here whose grade is not at rest, so it is
         // the one whose local-contrast -> grade hand-off lost its intermediate
@@ -291,7 +295,8 @@ fn the_default_stack_renders_the_pre_change_image() {
         // Ruling AS: screen was `0x6c64_1fa3_e8e9_633c`, bake `0x5468_5194_1b63_1d0d`.
         // Ruling BZ item 2 (`relief_lowpass`): screen was `0x64fc_5461_901f_eda2`, bake `0x90aa_6b83_172e_4d90`.
         // Ruling CI square-mottle fix (2026-10-18): screen was `0xbe7a_6dd1_b76e_f58b`, bake `0x7fe2_8a27_a9f0_734f`.
-        ("antique", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE), 0xdc8f_2461_197f_67a0, 0xf9e8_15d9_ce38_56f7),
+        // Ruling IJ climate ecotones (2026-11-29): screen was `0xdc8f_2461_197f_67a0`, bake `0xf9e8_15d9_ce38_56f7`.
+        ("antique", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE), 0x4f54_c0e9_0ff4_f6a7, 0x9af5_e499_c0e4_cd02),
         ("js_reference", TerrainAppearance::js_reference(), 0x4cba_6557_c30e_4029, 0x4cba_6557_c30e_4029),
     ] {
         assert!(a.layers.is_default(), "{name} did not start on the default stack");

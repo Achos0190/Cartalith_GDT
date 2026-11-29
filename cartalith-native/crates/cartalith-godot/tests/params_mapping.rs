@@ -1434,6 +1434,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.hypsometry_earth = false;
     // And Ruling II: a save without the key had Ruling IH's remap (basins flattened, the belt's own skirt).
     expect.hypsometry_ii = false;
+    // And Ruling IJ: a save without the key had the parameters' own sea-level climate base.
+    expect.hypsometry_climate = false;
     // Ruling GO: a save without the key swept its territory over the road cost.
     expect.civ.border_friction = 0.0;
     // And Ruling FN: a save without the key laid its river towns out in the
@@ -1671,6 +1673,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.peak_earth = false; // Ruling IE (2026-11-29)
     neutral.hypsometry_earth = false; // Ruling IH (2026-11-29)
     neutral.hypsometry_ii = false; // Ruling II (2026-11-29)
+    neutral.hypsometry_climate = false; // Ruling IJ (2026-11-29)
     neutral.civ.border_friction = 0.0; // Ruling GO (2026-11-22)
     neutral.urban_river_stretch = false;
     neutral.urban_parallel_streets = false; // Ruling IB (2026-11-28)

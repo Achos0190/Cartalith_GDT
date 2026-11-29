@@ -66,6 +66,18 @@ pub const LINEAR_SHARE: f64 = 0.05;
 /// their height on the first build (2026-11-29). Labelled judgement.
 pub const PROTECT_FULL_AT: f32 = 0.5;
 
+/// **Ruling IJ** (`cartalith_engine::climate_base_shift_c`): the substrate's lowland, as a share of
+/// `peak_m` -- the mean of `(h - sea) / (1 - sea)` over the land the remap puts below 1 000 m, taken
+/// on the same cells of the world generated without the remap. MEASURED, not fitted to the bar:
+/// `peak_refit_harness::measure_lowland_climate`, five seeds (483920, 912345, 246371, 83744, 51203)
+/// at 800 / 1 200 / 2 400 km, `params::defaults()` (`docs/evidence/lowland-climate-ij-2026-11-29/`).
+pub const LOWLAND_SUBSTRATE_SHARE: f64 = 0.342;
+
+/// **Ruling IJ**: the same cells' mean height after the remap, metres. MEASURED on the same worlds as
+/// [`LOWLAND_SUBSTRATE_SHARE`]; the remap fits the land median to [`EARTH_MEDIAN_LAND_M`] in
+/// absolute metres at every width, so this is close to constant.
+pub const LOWLAND_EARTH_MEAN_M: f64 = 302.0;
+
 /// The most land cells the median fit samples (every `k`-th land cell, deterministic): the fit's
 /// cost stays flat at 2048 x 1311. Judgement; a 200 000-sample median is within a few hundredths of
 /// a per cent of the full one.

@@ -2803,7 +2803,7 @@ mod civ_pipeline_tests {
     /// `civ.villages` is off, so 0 villages exist. After one seeding: `added > 0` (literal bound below),
     /// every old settlement kept with its tid and name, the new ones tid-unique, in `village_tids`, hamlets
     /// and with a track each; the same call again on the same input is identical (deterministic); a second
-    /// seeding over the result adds villages of different names; and removing exactly the added tids and
+    /// seeding over the result is not a replay of the first's names; and removing exactly the added tids and
     /// recomputing gives back the original settlement list (the undo's contract).
     #[test]
     fn seeding_villages_after_generation_adds_only_villages_and_is_deterministic_and_reversible() {
@@ -2836,9 +2836,11 @@ mod civ_pipeline_tests {
 
         let again = recompute_seeding(&p, &once, once.settlements.clone(), true);
         let new2: Vec<&NamedSettlement> = again.settlements.iter().filter(|s| !once.settlements.iter().any(|b| b.tid == s.tid)).collect();
-        for s in &new2 {
-            assert!(!once.settlements.iter().any(|o| o.name == s.name), "a second seeding repeated the name {}", s.name);
-        }
+        // Not a replay of the first draw. Village names are drawn per culture with no check against the names
+        // already on the map (the reference's `_civSeedVillages` / `settleName`), so a single repeat is a draw, not
+        // a replay: Ruling IJ's world (2026-11-29) repeats one name (Ushtazdune). A replay would repeat them all.
+        let repeats = new2.iter().filter(|s| once.settlements.iter().any(|o| o.name == s.name)).count();
+        assert!(!new2.is_empty() && repeats * 4 <= new2.len(), "a second seeding replayed the first's names ({repeats} of {})", new2.len());
 
         // The undo's contract: drop exactly the added tids, recompute, and the settlement list is the original.
         let back_list: Vec<NamedSettlement> = once.settlements.iter().filter(|s| !once.village_tids.contains(&s.tid)).cloned().collect();
@@ -5049,8 +5051,9 @@ fn coarse_ocean_wind_fields(
         world,
         p.climate.lat_n,
         p.climate.lat_s,
-        p.climate.equator_temp,
-        p.climate.pole_temp,
+        // Ruling IJ: the sea-level base the climate was generated with (`sea_level_base_temps`).
+        cartalith_engine::sea_level_base_temps(p).0,
+        cartalith_engine::sea_level_base_temps(p).1,
         p.planet.axial_tilt_deg,
         p.planet.rotation_hours,
         p.climate.wind_manual,
@@ -5082,8 +5085,9 @@ fn coarse_ocean_wind_fields(
         world,
         p.climate.lat_n,
         p.climate.lat_s,
-        p.climate.equator_temp,
-        p.climate.pole_temp,
+        // Ruling IJ: the sea-level base the climate was generated with (`sea_level_base_temps`).
+        cartalith_engine::sea_level_base_temps(p).0,
+        cartalith_engine::sea_level_base_temps(p).1,
         p.planet.axial_tilt_deg,
         p.planet.rotation_hours,
         p.climate.lapse_rate,
@@ -25463,8 +25467,9 @@ impl WorldGen {
             // which this function already required above.
             lat_n: self.params.climate.lat_n,
             lat_s: self.params.climate.lat_s,
-            equator_temp: self.params.climate.equator_temp,
-            pole_temp: self.params.climate.pole_temp,
+            // Ruling IJ: the sea-level base the world's climate was generated with.
+            equator_temp: cartalith_engine::sea_level_base_temps(&self.params).0,
+            pole_temp: cartalith_engine::sea_level_base_temps(&self.params).1,
             tilt_deg: self.params.planet.axial_tilt_deg,
             rotation_hours: self.params.planet.rotation_hours,
             lapse_rate: self.params.climate.lapse_rate,

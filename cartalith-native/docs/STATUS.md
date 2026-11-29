@@ -96,7 +96,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   1.3x the range peak (`peak_earth`, Ruling IE). Land heights follow Earth's hypsometric curve by a monotone remap that
   keeps coastlines, crests and height order and protects high plateaus in orogen belts (`hypsometry_earth`, Ruling IH,
   `HEIGHT_DISTRIBUTION_SCOPE.md`); plateaus get no special climate handling. Closed basins keep their depth under the
-  remap and the belt's edge is softened (`hypsometry_ii`, Ruling II).
+  remap and the belt's edge is softened (`hypsometry_ii`, Ruling II). The climate's sea-level base is lowered with the
+  remap so lowlands keep their pre-remap warmth and height cools at the same lapse (`hypsometry_climate`, Ruling IJ).
 - **Geology.** A lithology model gives every cell a rock type (`geology_model`), viewable as a map layer. The rock-aware
   processes of `GEOLOGY_FIRST_SCOPE.md` (rock-aware stream power, threshold hillslope, karst, rock-dependent carving) are
   built but **off in the app** (`geology_processes`, `relief_model`, `geology_karst`, `geology_carve`; GF-9 waits,
@@ -717,6 +718,22 @@ in `civilization_workspace.gd::_refresh_civ_data`, CARTO's label list on `place_
 before the rename keeps its move, size and hide under the new key; edited text follows the new name unless it was retyped
 with the Label tool. A labelling pass re-files an edit whose key moved by `tid` (`LabelBridge::remember_pins`). Drive phase
 `placeedit`. Leftover (the town plan's title not movable by the Label tool) is in `OUTSTANDING_WORK.md`.
+
+### Ruling IJ (2026-11-29)
+
+Lowlands keep their pre-remap warmth, behind the hidden `hypsometry_climate` (read only with `hypsometry_earth` on). The
+climate model's sea-level base (`climate.equator_temp`, `climate.pole_temp`) is lowered by the lapse times the height the remap
+took off the lowland (`cartalith_engine::climate_base_shift_c`: `LOWLAND_SUBSTRATE_SHARE` 0.342 of `peak_m` less
+`LOWLAND_EARTH_MEAN_M` 302 m, both measured), read everywhere the engine reads that base (`sea_level_base_temps`: temperature,
+weather, currents, the civilisation's coarse wind); the lapse and every climate output stay the simulation's (owner: "climate
+should follow the models"). Five seeds at 800 / 1 200 / 2 400 km (`peak_refit_harness::measure_lowland_climate`): lowland mean
+temperature -0.29 / -0.17 / +0.17 C from the remap-off world's (per world within 2 C; Ruling II's world was +9 to +13 C);
+lowland frozen share +0.3 / -0.4 / -4.4 points; land at and above 3 000 m 99-100 % frozen (51-60 % before); boreal near
+the old share, savanna and tropical forest mostly gone (the old warm coastal tail cannot survive a uniform base); the sea 9-13 C
+colder; the planet's sea mean -2 C. An imported heightmap keeps the parameters' base. The orange mottle and the hard rims on
+the biome bands were the renderer's ramp switches at fixed climate thresholds (`grass_col`, `forest_col`, `sand_col`); the
+shipped looks now blend across them (`TerrainAppearance::climate_ecotone_c`, 8 C; `0.0` in `js_reference()`). A band's
+straight outline on a flat plain is the rain field's own contour and stays. Evidence `docs/evidence/lowland-climate-ij-2026-11-29/`; what is left is in `OUTSTANDING_WORK.md`.
 
 ### Ruling II (2026-11-29)
 

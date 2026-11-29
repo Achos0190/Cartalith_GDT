@@ -933,7 +933,11 @@ fn a_flat_desert_at_far_zoom_is_smoother_than_a_sloped_one() {
     let km = 40075.0 / 2048.0 * GW as f64;
     let step = 2.5 / (40075.0 / 2048.0);
     let patch = |field: &Vec<f32>| -> f64 {
-        let c = RenderCtx::with_appearance(field, &temp, &rain, None, GW, GH, SEA, false, 55.0, 5.0, plain()).with_map_scale(km);
+        // `climate_ecotone_c = 0` (Ruling IJ, 2026-11-29): at 30 C and rain 0.05 the patch sits inside sand's
+        // red-to-desert hand-over, whose jitter-driven blend is mottle of its own (flat 0.0414 against 0.0510 sloped
+        // with it on); the slope wiring under test is measured on the reference's ramps, as it was.
+        let a = TerrainAppearance { climate_ecotone_c: 0.0, ..plain() };
+        let c = RenderCtx::with_appearance(field, &temp, &rain, None, GW, GH, SEA, false, 55.0, 5.0, a).with_map_scale(km);
         let bf = BakeFields::new(&c);
         // 40 x 40 pixels at 0.128 cells: 5 cells across, inside one sawtooth tooth.
         let m = 40;

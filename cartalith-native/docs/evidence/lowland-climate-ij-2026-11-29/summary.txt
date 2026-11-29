@@ -1,0 +1,85 @@
+Ruling IJ (owner, 2026-11-29): lowlands keep their pre-remap warmth under Earth hypsometry; "climate should follow the models".
+
+Harness: cartalith-godot peak_refit_harness::measure_lowland_climate (ignored, asserts nothing):
+  cargo test --release -p cartalith-godot --lib -- --ignored measure_lowland_climate --nocapture --test-threads=1
+Worlds: seeds 483920, 912345, 246371, 83744, 51203 at 800 / 1 200 / 2 400 km (and the planet, 40 075 km, for disclosure),
+params::defaults(), CPU, 384 cells wide, six factions. Arms: off (no remap), ii (Ruling IH + II: the app before this ruling),
+ij (the same remap with hypsometry_climate on). Rows: harness_rows.txt.
+L (the lowland) = land in both the off and ii arms that the ii arm puts below 1 000 m: chosen on an input, never on the
+temperature under test.
+
+THE CHANGE (cartalith_engine::climate_base_shift_c, sea_level_base_temps)
+Temperature is t_sea(lat) - lapse * g * metres (cartalith_climate::compute_temperature, and the same base in the weather grid,
+the currents and the civilisation's coarse wind). The remap takes L from the substrate's height (a share of peak_m) to Earth's
+(about 300 m). With hypsometry_climate on, equator_temp and pole_temp are both lowered by
+  shift = lapse * g * (LOWLAND_SUBSTRATE_SHARE * peak_m - LOWLAND_EARTH_MEAN_M) / 1000
+so L's mean temperature is what the off world gave it; the lapse is unchanged, every output is still the simulation's, and
+nothing reads a cell's height to pick a term. A function of the parameters alone, so a climate refresh, a sculpt and a reopened
+save re-derive the same base without a stored number. An imported heightmap keeps the parameters' base.
+
+THE FIT (first pass, FIT rows; the off and ii arms do not depend on the constants)
+mean metres of L in the off arm against peak_m, through the origin, 15 worlds: 0.342 (per seed 0.27-0.39: 51203 0.27-0.30,
+83744 0.29-0.30, 912345 0.33-0.35, 483920 0.37-0.38, 246371 0.38-0.39). Mean metres of L in the ii arm: 302 (257-351).
+Shift applied: 7.0-16.8 C at 800-2 400 km (planet about 15 C).
+
+BARS (seed means over the five seeds; ij minus off; per-world min..max in brackets)
+  width | lowland mean T          | lowland frozen share (pts) | frozen at/above 3 000 m (ij arm's band) | savanna % land | boreal % land
+  800   | -0.29 (-1.92..+1.18)    | +0.31 (-2.30..+4.48)       | 51.3 -> 99.0 %                          | 1.72 -> 0.24 (ii 4.42) | 5.36 -> 7.84 (ii 2.16)
+  1200  | -0.17 (-1.81..+1.32)    | -0.40 (-5.32..+6.34)       | 52.1 -> 99.96 %                         | 1.60 -> 0.00 (ii 4.64) | 7.64 -> 8.88 (ii 2.14)
+  2400  | +0.17 (-1.68..+1.96)    | -4.38 (-15.34..+6.25)      | 60.3 -> 99.96 %                         | 1.42 -> 0.00 (ii 4.40) | 8.84 -> 9.76 (ii 2.18)
+  planet| -1.69 (-3.65..+2.62)    | +0.49                      | 86.1 -> 100 %                           | 1.86 -> 0.00 (ii 5.02) | 3.46 -> 3.56 (ii 3.78)
+  (ii arm, for reference: lowland mean T +9.1 / +10.9 / +13.4 C over off; frozen 0 %.)
+
+Stated tolerances and verdicts:
+  1. Lowland mean temperature, seed mean within +-0.5 C of off: HELD at 800 / 1 200 / 2 400 (-0.29 / -0.17 / +0.17).
+     Per world within +-2.0 C: HELD (worst -1.92, +1.96). The per-world residue is the seed's own substrate share (0.27-0.39
+     against the fitted 0.342); the parameters alone cannot see it. Planet: -1.69 (disclosed, not a bar).
+  2. Lowland frozen share, seed mean within +-2 points: HELD at 800 / 1 200 (+0.31 / -0.40), MISSED at 2 400 (-4.38).
+  3. Frozen share at and above 3 000 m rises against off: HELD everywhere (51-60 % -> 99-100 %).
+  4. Savanna and boreal near off: boreal HELD (within +2.5 points; ii was 3-7 below). Savanna MISSED: 1.4-1.7 % -> 0-0.24 %
+     (closer to off than today's 4.4-4.6 %, but on the cold side). Tropical dry and wet forest: 4-5 % -> 0-1.5 %.
+
+WHY 2 AND 4 MISS (the model's limit, not a tuning gap)
+The off world's lowland spans 0.7-4 km of height, so its temperatures spread wide (p10 / p90 at 2 400 km: -7.4 / 19.2 C); the
+remap puts the same land within 1 km, so with the same lapse its spread is the latitude's alone (ij: -4.4 / 14.0 C). A uniform
+base can match the mean but not both tails: the warm tail (the off world's coastal tropics, already near sea level and barely
+lowered) loses its warmth, so savanna and tropical forest go; the cold tail at 2 400 km is warmer, so fewer lowland cells freeze.
+The sea is colder by the whole shift (seed means 21.1 -> 11.7 / 10.0 / 7.8 C; planet 13.1 -> -2.0 C). Getting the tails back
+would need a per-cell or per-biome term (ruled out: "climate should follow the models") or a remap that keeps more of the
+lowland's height spread (a terrain change, Ruling IH's to make).
+
+THE HARD DIAGONAL EDGES AND THE ORANGE MOTTLE (cause and fix, render only)
+render.rs grass_col switched ramps outright at 22 C below moisture 0.4 (savanna) and below 4 C (boreal); forest_col at 3 C,
+20 C over 0.45 and 0.62; sand_col at 24 C below 0.1 (the reference's grassCol / forestCol / sandCol). On a flat warm lowland
+(one temperature) the moisture threshold drew the rain field's smooth contour as a hard colour step -- the straight diagonal
+edge -- and the land jitter (land_color's te, up to +-4.75 C; me up to +-0.1) flipped pixels across 22 C, the orange mottle.
+Fix: TerrainAppearance::climate_ecotone_c (8 C in
+default(), so every shipped look; 0.0 in js_reference(), the reference's chains by a dedicated branch) blends the same ramps
+across each threshold, +-4 C and +-0.1 moisture (ECOTONE_MOIST_HALF). Measured in render::climate_ecotone_tests: the largest
+colour step per 1/2000 of each sweep falls from more than 5 to below 0.5 RGB units; away from the thresholds nothing moves.
+Not a generation change, so no generation switch: a render divergence carried as an appearance field (DECISIONS.md section 7p).
+What it does not change: the band's straight diagonal OUTLINE (savanna-tan against forest-green) is the rain field's own
+contour on a flat plain -- the forest weight is already continuous (material_weights), so that outline is the climate as
+simulated, drawn softly; it is not a renderer step. Under Ruling IJ the lowland is cooler and on 912345 and 483920 the hot
+band does not form at all. Frame: C:/cw/owner_visuals_2026-11-29/world_seed912345_ii_ecotones.png (today's II world, the
+climate switch off, hard switches | ecotones): the orange blotches with hard rims become a soft wash; the band outline stays.
+
+FRAMES (looked at): C:/cw/owner_visuals_2026-11-29/world_seed912345_ij.png and world_seed483920_ij.png (BEFORE remap off |
+MAIN + II today | + IJ; the first two columns are the earlier hl_wt / ov_scratch frames, the third this build).
+  912345: the orange strip and the hard-edged green/orange bands are gone; the lowlands read tan and olive as in BEFORE. The
+  mountain belts are much whiter than BEFORE (the protected plateaus are as high and now colder).
+  483920: the orange savanna plain and the green belt with straight edges are gone; the plain reads as BEFORE's tan. The
+  central and northern belts turn broadly white.
+
+MUTANTS (C:/cw/ij_scratch/mutate.py: exact literal, once, restored in finally): 10 of 10 killed. hypsometry_climate on in
+WorldParams::defaults; climate_params_for reading the unshifted base; the switch test dropped from climate_base_shift_c;
+LOWLAND_SUBSTRATE_SHARE 0.342 -> 0.30; LOWLAND_EARTH_MEAN_M 302 -> 0; import_heightmap keeping the flag; climate_ecotone_c
+8 -> 0 in default(); ECOTONE_MOIST_HALF 0.1 -> 0; the grass hand-over narrowed to +-0.4 C; js_reference() given 8.
+
+PINS: attributed with hypsometry_climate forced off in params::defaults() (all 12 ignored fh_r2 / g1 tests held on the old
+pins), then re-recorded with it on (fh_r2 relations/belief/urban 20 of 20 rows, roster none; G1_0 manpower 20 of 20,
+governments none; ea0's standing triple, E > 1, capped, the industrial triples and the six sweep hashes). Render pins moved by
+climate_ecotone_c alone (js_reference unmoved in every table): layer_stack, cel_toon, color_space, export_raster's census.
+Knowledge fixtures regenerated. Two civilisation tests that depended on the world: the province-growth test moves to seed
+912345 (483920 at 384 now has one province per faction); the second village seeding is asserted not to replay the first
+(one repeated name, Ushtazdune, is a draw: village names are not checked against the map, as in the reference).

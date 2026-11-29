@@ -48,3 +48,8 @@ km arm | peak top p995 | median mean below1k | mask_diff(max) land | frozen | ri
 ('800', 'after', 'off_belt') n6 cells 8303 ratio 0.218 (min 0.082) still3km 2.4 T 17.92 frozen 1.9 glacier 0.3
 ('800', 'before', 'in_belt') n7 cells 7071 ratio 1.000 (min 1.000) still3km 100.0 T -6.34 frozen 75.7 glacier 31.9
 ('800', 'before', 'off_belt') n6 cells 8303 ratio 1.000 (min 1.000) still3km 100.0 T 1.19 frozen 27.5 glacier 2.4
+
+CORRECTION 2026-11-29 (found under Ruling IJ): the biome names on the PLAT rows of harness_rows.txt read one off -- the
+harness printed BIOME_KEYS[k] for classify_biome's 1-based k ("boreal" is tundra, "conifer" is boreal, "savanna" is desert,
+"lake" is tropical rainforest). The percentages are of the right cells; only the names shifted. The harness is
+fixed (peak_refit_harness::measure_height_distribution, BIOME_KEYS[k - 1]); MISTAKES.md has the row.

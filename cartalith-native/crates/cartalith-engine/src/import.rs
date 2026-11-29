@@ -174,6 +174,10 @@ pub fn import_heightmap(bytes: &[u8], base: &WorldParams) -> Result<ImportedWorl
     let (field, gh) = decode_heightmap(bytes, base.gw)?;
     let mut params = base.clone();
     params.gh = gh;
+    // Ruling IJ: an imported image's heights were never remapped onto Earth's curve, so its
+    // climate keeps the parameters' own sea-level base, now and on every later refresh
+    // (`climate_base_shift_c` reads this flag through `climate_params_for`).
+    params.hypsometry_climate = false;
     let state = infer_tectonics(field, &params);
     Ok(ImportedWorld { params, state, source_size: (img.w, img.h) })
 }
@@ -439,6 +443,22 @@ mod tests {
         ] {
             assert_eq!(len, n, "{name} has the wrong length");
         }
+    }
+
+    /// Protects Ruling IJ's import rule: an imported image was never remapped onto Earth's curve, so
+    /// its parameters carry `hypsometry_climate` off even when the base world's are on, and every
+    /// later climate refresh keeps the parameters' own sea-level base. MUTATION: delete the
+    /// `params.hypsometry_climate = false` line in `import_heightmap` and this goes red.
+    #[test]
+    fn an_imported_world_keeps_the_parameters_climate_base() {
+        let mut base = WorldParams::defaults(48, 80, 12345);
+        base.hypsometry_earth = true;
+        base.hypsometry_climate = true;
+        base.peak_m = 6000.0;
+        assert!(crate::climate_base_shift_c(&base) > 0.0, "premise: the base world's climate is re-anchored");
+        let out = import_heightmap(&ramp_png(64, 32), &base).expect("valid PNG must import");
+        assert!(!out.params.hypsometry_climate);
+        assert_eq!(crate::climate_base_shift_c(&out.params), 0.0);
     }
 
     /// The whole point of the pass: the fields that were zero before it must

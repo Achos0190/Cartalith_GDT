@@ -3549,18 +3549,23 @@ mod adjust_census_tests {
     /// `2b8f957ac4e1e427` -> `e4989a4f1c058e48`, antique `8e06da50b9acb6da` -> `c242464118818f14`, satellite
     /// `7ff7ed3107406428` -> `56e748849326a7d0`. `js_reference` (no crest, no local contrast) did not move, and the screen,
     /// river, screen_p3, river_p3, export, banded and crop columns of every row did not move.
+    /// **RE-BASELINED 2026-11-29 under Ruling IJ's climate ecotones** (`TerrainAppearance::climate_ecotone_c`, `8.0` in
+    /// `default()` and so in every shipped look; `0.0` in `js_reference()`): the grass, forest and sand ramps hand over
+    /// across their climate thresholds instead of switching, so every pixel column of default, graded, antique and
+    /// satellite moved, and their fingerprint (the field serializes when non-zero). `js_reference` did not move in any
+    /// column. Old rows: default `[0x009bb5c7847620b7, 0x9ff7704f8c2792a5, 0xbbfaaaeaa7624b60, 0x2068415b341540cc, 0x4def868d09349a96, 0x4def868d09349a96, 0x30b34efdb56d3e74, 0x1d96c060a1724a0c, 0xc5590351215fe296]`; graded `[0xb8f16f53779f81cf, 0xae19e7cae54b4d07, 0x55bcaa2455414613, 0x9a7b45075c2d5160, 0x3ded135755f23af3, 0x3ded135755f23af3, 0xf851537558febba1, 0xe4989a4f1c058e48, 0xfba8a8db18c5affa]`; antique `[0x5f05026b3901c83e, 0x2e9f436d82a51911, 0x3aac1679f075bb1f, 0x6dd863d89db62f09, 0x85c78c158b762a2c, 0x85c78c158b762a2c, 0xfa99eb2662562443, 0xc242464118818f14, 0xfe7083b9d6bc3e13]`; satellite `[0x9a73323870452c50, 0xa33b0831066d545f, 0x463f5a0be5f900d4, 0x4c7f851cc4fdab98, 0xdd5a82ba9953187e, 0xdd5a82ba9953187e, 0x2e17edcacce82036, 0x56e748849326a7d0, 0x3ee37200d307e9eb]`.
     const HEAD: [(&str, [u64; 9]); 5] = [
         (
             "default",
-            [0x009bb5c7847620b7, 0x9ff7704f8c2792a5, 0xbbfaaaeaa7624b60, 0x2068415b341540cc, 0x4def868d09349a96, 0x4def868d09349a96, 0x30b34efdb56d3e74, 0x1d96c060a1724a0c, 0xc5590351215fe296],
+            [0xcbdb4315ea27cedd, 0x4e71285ece7af4b0, 0x91f4d19d17ceeecc, 0xfb2052ac27f27bf8, 0x882b4dc4cf2ee332, 0x882b4dc4cf2ee332, 0xe91b9d7cfaa54ae2, 0x94095e7ed0f65479, 0xd061e2f8a33f17b9],
         ),
         (
             "graded",
-            [0xb8f16f53779f81cf, 0xae19e7cae54b4d07, 0x55bcaa2455414613, 0x9a7b45075c2d5160, 0x3ded135755f23af3, 0x3ded135755f23af3, 0xf851537558febba1, 0xe4989a4f1c058e48, 0xfba8a8db18c5affa],
+            [0xf43d141c2abd323b, 0x7b9627006a618b94, 0x6e5d16a5bb8e5028, 0xa33c600323061e38, 0x30b84e11ee89a119, 0x30b84e11ee89a119, 0x5ecbe78ce8f865f8, 0xe9851207cb1a7d2b, 0x90d7cbf7c03c1a2d],
         ),
         (
             "antique",
-            [0x5f05026b3901c83e, 0x2e9f436d82a51911, 0x3aac1679f075bb1f, 0x6dd863d89db62f09, 0x85c78c158b762a2c, 0x85c78c158b762a2c, 0xfa99eb2662562443, 0xc242464118818f14, 0xfe7083b9d6bc3e13],
+            [0xf10ebd9ab138f768, 0x018fcb695a98f3a7, 0xad7f24a87f768e57, 0xcde162940ecd1a96, 0x713bc93d2d17de7b, 0x713bc93d2d17de7b, 0xd9df9403bd1c04b8, 0x65f34e581cecc440, 0xfcc093db985c202a],
         ),
         (
             "js_reference",
@@ -3594,7 +3599,7 @@ mod adjust_census_tests {
             // field serializes at 1.0). Every pixel column is unmoved -- this
             // fixture attaches no volcano table, so no flow is traced -- and
             // the four rows above did not move at all.
-            [0x9a73323870452c50, 0xa33b0831066d545f, 0x463f5a0be5f900d4, 0x4c7f851cc4fdab98, 0xdd5a82ba9953187e, 0xdd5a82ba9953187e, 0x2e17edcacce82036, 0x56e748849326a7d0, 0x3ee37200d307e9eb],
+            [0x87e81bb4c553298c, 0x42953586547819bb, 0x35a7ae22146b6c03, 0x57dbf98253e2b66f, 0x5a59d63ca7f0cc31, 0x5a59d63ca7f0cc31, 0x0f084c7c6a70a619, 0x8d3dd0cbaace51b6, 0x4f2e8dd5f9044bba],
         ),
     ];
 

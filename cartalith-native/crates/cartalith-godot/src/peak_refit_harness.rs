@@ -309,13 +309,15 @@ fn measure_height_distribution() {
                     let t = cells.iter().map(|&i| ws.temperature[i] as f64).sum::<f64>() / c;
                     let fr = 100.0 * cells.iter().filter(|&&i| ws.temperature[i] < 0.0).count() as f64 / c;
                     let gl = 100.0 * cells.iter().filter(|&&i| glacier.get(i).is_some_and(|&g| g > 0.5)).count() as f64 / c;
-                    let mut hist = [0usize; 13];
+                    // 14 slots: `classify_biome` answers 1..=12 (`BIOME_KEYS[k - 1]`; 0 is the sea), so every
+                    // label read one off before 2026-11-29 (tropical rainforest printed as "lake").
+                    let mut hist = [0usize; 14];
                     for &i in &cells {
                         hist[cartalith_civ::classify_biome(ws.temperature[i] as f64, ws.rainfall[i] as f64) as usize] += 1;
                     }
-                    let mut order: Vec<usize> = (0..13).collect();
+                    let mut order: Vec<usize> = (1..13).collect();
                     order.sort_by(|a, b| hist[*b].cmp(&hist[*a]));
-                    let biomes: Vec<String> = order.iter().take(2).filter(|&&k| hist[k] > 0).map(|&k| format!("{} {:.0}%", cartalith_civ::BIOME_KEYS[k], 100.0 * hist[k] as f64 / c)).collect();
+                    let biomes: Vec<String> = order.iter().take(2).filter(|&&k| hist[k] > 0).map(|&k| format!("{} {:.0}%", cartalith_civ::BIOME_KEYS[k.saturating_sub(1)], 100.0 * hist[k] as f64 / c)).collect();
                     println!(
                         "PLAT seed {seed} km {width} {arm} {tag}: cells {} mean_before {mb:.0} mean_now {ma:.0} ratio {:.3} still_3km {keep:.1}% | T {t:.2} C frozen {fr:.1}% glacier {gl:.1}% | biome {}",
                         cells.len(),
@@ -453,6 +455,89 @@ fn measure_lowland_lakes() {
                     lowered.iter().filter(|&&b| b).count(),
                     lake_t.iter().sum::<f64>() / lake_t.len().max(1) as f64,
                 );
+            }
+        }
+    }
+}
+
+/// Ruling IJ (owner, 2026-11-29): the lowland climate under Earth hypsometry, three arms per world -- `off` (no
+/// remap, the world the climate base was tuned on), `ii` (Ruling IH's remap with Ruling II's follow-ups, the app before
+/// this ruling) and `ij` (the same remap with `hypsometry_climate`, the re-anchored sea-level base). The five usual
+/// seeds at 800, 1 200 and 2 400 km and, for disclosure, the planet. The lowland `L` is chosen on an INPUT, never on
+/// the value under test: land in both the `off` and `ii` arms that the `ii` arm puts below 1 000 m (the land Earth's
+/// curve calls lowland). Per arm, over `L`: mean temperature, its 10th/50th/90th percentile, the frozen share (below
+/// 0 C) and mean rain; over all land: the frozen share at and above 2 000 m and 3 000 m (absolute bands, per arm), the
+/// same cells' frozen share as the `off` arm's land at and above 3 000 m, and the biome shares
+/// (`cartalith_civ::classify_biome`). `FIT` rows print the two measured inputs of
+/// `cartalith_engine::climate_base_shift_c`: the `off` arm's mean normalised height over `L` (a share of `peak_m`)
+/// and the `ii` arm's mean metres over `L`, with the shift the build applied. Run: `cargo test --release -p
+/// cartalith-godot --lib -- --ignored measure_lowland_climate --nocapture --test-threads=1` (`PEAK_FRAMES=<dir>`
+/// writes frames). Asserts nothing: the input of `docs/evidence/lowland-climate-ij-2026-11-29/`.
+#[test]
+#[ignore]
+fn measure_lowland_climate() {
+    use super::fh_r2_baseline::generate_world_ij;
+    let widths: Vec<f64> = std::env::var("IJ_WIDTHS").ok().map_or(vec![800.0, 1200.0, 2400.0, 40075.0], |v| v.split(',').filter_map(|s| s.parse().ok()).collect());
+    for seed in [483920, 912345, 246371, 83744, 51203] {
+        for &width in &widths {
+            let arms: Vec<_> = [(false, false), (true, false), (true, true)].iter().map(|&(h, c)| generate_world_ij(seed, width, 6, GW, h, c)).collect();
+            let gh = arms[0].2;
+            let n = GW * gh;
+            let metres = |a: usize| -> Vec<f64> {
+                let (ws, _, _, p) = &arms[a];
+                (0..n).map(|i| (ws.field[i] as f64 - ws.sea_level) / (1.0 - ws.sea_level) * p.peak_m).collect()
+            };
+            let m: Vec<Vec<f64>> = (0..3).map(metres).collect();
+            let low: Vec<usize> = (0..n).filter(|&i| m[0][i] > 0.0 && m[1][i] > 0.0 && m[1][i] < 1000.0).collect();
+            let hi_off: Vec<usize> = (0..n).filter(|&i| m[0][i] >= 3000.0).collect();
+            let lc = low.len().max(1) as f64;
+            let p0 = &arms[0].3;
+            let share = low.iter().map(|&i| m[0][i] / p0.peak_m).sum::<f64>() / lc;
+            let e_low = low.iter().map(|&i| m[1][i]).sum::<f64>() / lc;
+            println!(
+                "FIT seed {seed} km {width}: peak {:.0} lowland_cells {} share_off {share:.4} mean_m_off {:.0} mean_m_ii {e_low:.0} shift_applied {:.2} C",
+                p0.peak_m,
+                low.len(),
+                share * p0.peak_m,
+                cartalith_engine::climate_base_shift_c(&arms[2].3),
+            );
+            for (a, arm) in ["off", "ii", "ij"].iter().enumerate() {
+                let (ws, civ, _, p) = &arms[a];
+                let mut t: Vec<f64> = low.iter().map(|&i| ws.temperature[i] as f64).collect();
+                let tm = t.iter().sum::<f64>() / lc;
+                let fr = 100.0 * t.iter().filter(|&&v| v < 0.0).count() as f64 / lc;
+                t.sort_by(f64::total_cmp);
+                let q = |f: f64| t.get(((t.len() as f64 - 1.0) * f).round() as usize).copied().unwrap_or(f64::NAN);
+                let rain = low.iter().map(|&i| ws.rainfall[i] as f64).sum::<f64>() / lc;
+                let band = |lim: f64| {
+                    let c: Vec<usize> = (0..n).filter(|&i| m[a][i] >= lim).collect();
+                    (100.0 * c.iter().filter(|&&i| ws.temperature[i] < 0.0).count() as f64 / c.len().max(1) as f64, c.len())
+                };
+                let (f2, n2) = band(2000.0);
+                let (f3, n3) = band(3000.0);
+                let fh = 100.0 * hi_off.iter().filter(|&&i| ws.temperature[i] < 0.0).count() as f64 / hi_off.len().max(1) as f64;
+                let land: Vec<usize> = (0..n).filter(|&i| civ.water_bodies[i] == 0 && m[a][i] > 0.0).collect();
+                let mut hist = [0usize; 14];
+                for &i in &land {
+                    hist[cartalith_civ::classify_biome(ws.temperature[i] as f64, ws.rainfall[i] as f64) as usize] += 1;
+                }
+                let nl = land.len().max(1) as f64;
+                let biomes: Vec<String> = (1..13).map(|k| format!("{} {:.1}", cartalith_civ::BIOME_KEYS[k - 1], 100.0 * hist[k] as f64 / nl)).collect();
+                let sea: Vec<f64> = (0..n).filter(|&i| m[a][i] <= 0.0).map(|i| ws.temperature[i] as f64).collect();
+                let sea_t = sea.iter().sum::<f64>() / sea.len().max(1) as f64;
+                let land_rain = land.iter().map(|&i| ws.rainfall[i] as f64).sum::<f64>() / nl;
+                println!(
+                    "IJ seed {seed} km {width} {arm}: L T {tm:.2} p10 {:.2} p50 {:.2} p90 {:.2} frozen {fr:.2}% rain {rain:.4} | F2000 {f2:.1}% (n {n2}) F3000 {f3:.1}% (n {n3}) Fsame3000 {fh:.1}% (n {}) | sea_T {sea_t:.2} land_rain {land_rain:.4} | {}",
+                    q(0.1),
+                    q(0.5),
+                    q(0.9),
+                    hi_off.len(),
+                    biomes.join(", "),
+                );
+                if let Ok(dir) = std::env::var("PEAK_FRAMES") {
+                    let glacier = crate::render::build_glacier_potential(&ws.field, &ws.temperature, Some(&ws.flow_discharge), GW, gh, ws.sea_level, p.passes.glacial_snowline, p.map_width_km / GW as f64, p.world);
+                    write_frame(&dir, &format!("ij_{seed}_{width}_{arm}"), ws, civ, gh, p, &glacier);
+                }
             }
         }
     }
