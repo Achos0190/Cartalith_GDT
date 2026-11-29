@@ -1,0 +1,21 @@
+10031 form desktop canvas (1600.0, 900.0) touch=false
+10046 ok    boot: the welcome card shows Continue without a world
+10753 ok    File > New world opens
+12365 ok    New World offers its generate button
+49212 ok    a world from New World's defaults exists  -- (2048, 1311)
+49227 ok    the rail offers CARTO
+50584 ok    CARTO's tool strip shows Label (L)
+51545 ok    the Label tool is armed  -- label
+51562    free point (754.8, 483.0) (room 133)
+51563 ok    setup: bare map to place a name on
+52345 ok    H0a a click on bare ground asks for a New label name  -- New settlement label
+53924 ok    H0 the name is placed (one hand-placed label made)  -- 0 -> 1
+53965 ok    H0b the map draws it
+53969    hand label drawn [P: (674.2201, 474.55), S: (161.16, 16.89999)], px per cell 0.46, grid (2048, 1311)
+55331 ok    H1 a click on the hand-placed name's text selects it  -- selected 0, wanted 0
+55345 ok    H1b ... and opens no New label prompt and makes no second label  --  / 1 labels
+56922 ok    H2 a drag on the selected name moves it  -- 862.893618 -> 899.992616
+56924 ok    H2b ... and the map did not pan
+57246    free point (1026.0, 551.6) (room 130)
+58188 ok    H3 a click on bare ground away from every name still asks for a New label  -- New settlement label
+58593 hand labels drive (desktop): 16 checks, 0 failure(s)

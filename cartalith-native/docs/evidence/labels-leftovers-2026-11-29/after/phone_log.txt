@@ -1,0 +1,96 @@
+5662 form phone canvas (450.0, 975.0) touch=true
+5670 ok    boot: the worlds list shows + NEW WORLD
+7364 ok    New World offers its generate button
+39122 ok    a world from New World's defaults exists  -- (2048, 1311)
+41298 ok    phone: the domain tab reaches CARTO  -- CARTO
+41304 ok    phone: CARTO's sheet offers the Label tool
+43216 ok    phone: the sheet is dragged down to peek  -- peek
+43230 ok    the Label tool is armed  -- label
+43832    free point (0.0, 0.0) (room -1)
+43835 FAIL  setup: bare map to place a name on
+43858 hand labels drive (phone): 8 checks, 1 failure(s)
+5851 form phone canvas (450.0, 975.0) touch=true
+5859 ok    boot: the worlds list shows + NEW WORLD
+7517 ok    New World offers its generate button
+35113 ok    a world from New World's defaults exists  -- (2048, 1311)
+37360 ok    phone: the domain tab reaches CARTO  -- CARTO
+37366 ok    phone: CARTO's sheet offers the Label tool
+39311 ok    phone: the sheet is dragged down to peek  -- peek
+39312 ok    the Label tool is armed  -- label
+39933    free point (184.8, 156.0) (room 202)
+39936 ok    setup: bare map to place a name on
+40666 ok    H0a a click on bare ground asks for a New label name  -- New settlement label
+42120 ok    H0 the name is placed (one hand-placed label made)  -- 0 -> 1
+42162 ok    H0b the map draws it
+42163    hand label drawn [P: (104.22, 147.55), S: (161.16, 16.89999)], px per cell 0.22, grid (2048, 1311)
+43180 ok    H1 a click on the hand-placed name's text selects it  -- selected 0, wanted 0
+43190 ok    H1b ... and opens no New label prompt and makes no second label  --  / 1 labels
+43928 ok    H2 a drag on the selected name moves it  -- 969.946528 -> 996.448958
+43929 ok    H2b ... and the map did not pan
+44045    free point (64.2, 107.0) (room 159)
+44738 ok    H3 a click on bare ground away from every name still asks for a New label  -- New settlement label
+45140 hand labels drive (phone): 16 checks, 0 failure(s)
+12165 form phone canvas (450.0, 975.0) touch=true
+12180 ok    boot: the worlds list shows + NEW WORLD
+13876 ok    New World offers its generate button
+52493 ok    a world from New World's defaults exists  -- (2048, 1311)
+54815 ok    phone: the domain tab reaches CARTO  -- CARTO
+54830 ok    phone: CARTO's sheet offers the Label tool
+56805 ok    phone: the sheet is dragged down to peek  -- peek
+56806 ok    the Label tool is armed  -- label
+57435    free point (104.4, 222.0) (room 142)
+57436 ok    setup: bare map to place a name on
+58175 ok    H0a a click on bare ground asks for a New label name  -- New settlement label
+59707 ok    H0 the name is placed (one hand-placed label made)  -- 0 -> 1
+59749 ok    H0b the map draws it
+59750    hand label drawn [P: (23.82001, 213.5502), S: (161.16, 16.89999)], px per cell 0.22, grid (2048, 1311)
+60831 ok    H1 a click on the hand-placed name's text selects it  -- selected 0, wanted 0
+60849 ok    H1b ... and opens no New label prompt and makes no second label  --  / 1 labels
+61914 ok    H2 a drag on the selected name moves it  -- 861.839444 -> 888.341806
+61916 ok    H2b ... and the map did not pan
+62057    free point (104.4, 107.0) (room 131)
+62760 FAIL  H3 a click on bare ground away from every name still asks for a New label
+63359 hand labels drive (phone): 16 checks, 1 failure(s)
+6245 form phone canvas (450.0, 975.0) touch=true
+6252 ok    boot: the worlds list shows + NEW WORLD
+9504 ok    New World offers its generate button
+35947 ok    a world from New World's defaults exists  -- (2048, 1311)
+38202 ok    phone: the domain tab reaches CARTO  -- CARTO
+38212 ok    phone: CARTO's sheet offers the Label tool
+40158 ok    phone: the sheet is dragged down to peek  -- peek
+40159 ok    the Label tool is armed  -- label
+40791    free point (144.6, 618.0) (room 176)
+40792 ok    setup: bare map to place a name on
+41511 ok    H0a a click on bare ground asks for a New label name  -- New settlement label
+42987 ok    H0 the name is placed (one hand-placed label made)  -- 0 -> 1
+43028 ok    H0b the map draws it
+43029    hand label drawn [P: (64.02002, 609.55), S: (161.16, 16.90002)], px per cell 0.22, grid (2048, 1311)
+44084 ok    H1 a click on the hand-placed name's text selects it  -- selected 0, wanted 0
+44094 ok    H1b ... and opens no New label prompt and makes no second label  --  / 1 labels
+44355 FAIL  H2 a drag on the selected name moves it  -- 915.892986 -> 915.892986
+44356 ok    H2b ... and the map did not pan
+44484    free point (385.8, 190.0) (room 102)
+45235 ok    H3 a click on bare ground away from every name still asks for a New label  -- New settlement label
+45663 hand labels drive (phone): 16 checks, 1 failure(s)
+7497 form phone canvas (450.0, 975.0) touch=true
+7507 ok    boot: the worlds list shows + NEW WORLD
+9194 ok    New World offers its generate button
+42690 ok    a world from New World's defaults exists  -- (2048, 1311)
+44900 ok    phone: the domain tab reaches CARTO  -- CARTO
+44906 ok    phone: CARTO's sheet offers the Label tool
+46845 ok    phone: the sheet is dragged down to peek  -- peek
+46846 ok    the Label tool is armed  -- label
+47467    free point (385.8, 288.0) (room 196)
+47468 ok    setup: bare map to place a name on
+48215 ok    H0a a click on bare ground asks for a New label name  -- New settlement label
+49764 ok    H0 the name is placed (one hand-placed label made)  -- 0 -> 1
+49793 ok    H0b the map draws it
+49794    hand label drawn [P: (305.22, 279.5502), S: (161.16, 16.89999)], px per cell 0.22, grid (2048, 1311)
+50904 ok    H1 a click on the hand-placed name's text selects it  -- selected 0, wanted 0
+50959 ok    H1b ... and opens no New label prompt and makes no second label  --  / 1 labels
+52120    drag from (345.51, 288.0002), map area [P: (24.0, 24.0), S: (402.0, 660.0)]
+53214 ok    H2 a drag on the selected name moves it  -- 1240.214167 -> 1266.716667
+53215 ok    H2b ... and the map did not pan
+53333    free point (265.2, 231.5) (room 140)
+54065 ok    H3 a click on bare ground away from every name still asks for a New label  -- New settlement label
+54472 hand labels drive (phone): 16 checks, 0 failure(s)

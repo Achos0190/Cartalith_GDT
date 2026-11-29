@@ -1,0 +1,85 @@
+5239 form tablet canvas (1684.0, 1000.0) touch=true phase=
+5248 ok    boot: the welcome card shows Continue without a world
+5941 ok    File > New world opens
+7542 ok    New World offers its generate button
+34849 ok    a world from New World's defaults exists  -- (2048, 1311)
+34861 ok    the rail offers CARTO
+36059 ok    CARTO's tool strip shows Label (L)
+36969 ok    the Label tool is armed  -- label
+37022    after New World: cue [false, ""]
+37033    free point (1055.6, 400.1) (room 115)
+37033 ok    setup: bare map to place a name on
+39119 ok    setup: one hand-placed label made  -- 1
+39586 ok    a File > Save project opens
+40617 ok    b the save dialog offers Save
+47155 ok    c the world is saved  -- C:/cw/lbl2_root/worlds/world_397489.ctl
+47159 stale cue drive (tablet, edit): 12 checks, 0 failure(s)
+5656 form tablet canvas (1684.0, 1000.0) touch=true phase=reopen
+5657 ok    setup: phase edit left its state
+5665 ok    boot: the welcome card shows Continue without a world
+5671 ok    R1a the welcome card lists the saved world  -- world_397489
+16634 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_397489.ctl
+16645 ok    the rail offers CARTO
+17914 ok    CARTO's tool strip shows Label (L)
+18854 ok    the Label tool is armed  -- label
+19867    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+20149 ok    S0 positive control: the labelling pass ran on the reopened world
+20150 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+20151 ok    S1b ... and the stale flag is off
+20160    rail: 'World -- Terrain, hydrology, climate and' [0.0, 221.0, 47.0, 58.0]
+20161    rail: 'Civilization -- Settlements, factions, p' [0.0, 308.0, 47.0, 58.0]
+20162    rail: 'Cartography -- Layers, styles, labels, a' [0.0, 395.0, 47.0, 58.0]
+21072 ok    T0a the World dock offers the Sculpt category
+22188 ok    T0 the Sculpt category shows its feature chips
+23476 ok    T0b the Sculpt tool is armed  -- sculpt
+25622 ok    T1 the drag put a stamp on the draft  -- 1
+25667 ok    T2 Commit to map is on screen and enabled
+30927 ok    T3 the draft was committed  -- 0
+30936 ok    the rail offers CARTO
+32156 ok    CARTO's tool strip shows Label (L)
+33068 ok    the Label tool is armed  -- label
+33348 ok    S2 a real sculpt commit shows the terrain-changed cue  -- [true, "The terrain has changed since labels were last generated."]
+33354 stale cue drive (tablet, reopen): 20 checks, 0 failure(s)
+5281 form tablet canvas (1684.0, 1000.0) touch=true phase=
+5291 ok    boot: the welcome card shows Continue without a world
+5977 ok    File > New world opens
+7570 ok    New World offers its generate button
+38319 ok    a world from New World's defaults exists  -- (2048, 1311)
+38329 ok    the rail offers CARTO
+39553 ok    CARTO's tool strip shows Label (L)
+40461 ok    the Label tool is armed  -- label
+40508    after New World: cue [false, ""]
+40518    free point (486.8, 329.4) (room 178)
+40519 ok    setup: bare map to place a name on
+42495 ok    setup: one hand-placed label made  -- 1
+42923 ok    a File > Save project opens
+43945 ok    b the save dialog offers Save
+50877 ok    c the world is saved  -- C:/cw/lbl2_root/worlds/world_229331.ctl
+50878 stale cue drive (tablet, edit): 12 checks, 0 failure(s)
+7905 form tablet canvas (1684.0, 1000.0) touch=true phase=reopen
+7906 ok    setup: phase edit left its state
+7919 ok    boot: the welcome card shows Continue without a world
+7928 ok    R1a the welcome card lists the saved world  -- world_229331
+18548 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_229331.ctl
+18557 ok    the rail offers CARTO
+19749 ok    CARTO's tool strip shows Label (L)
+20667 ok    the Label tool is armed  -- label
+21668    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+21957 ok    S0 positive control: the labelling pass ran on the reopened world
+21958 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+21958 ok    S1b ... and the stale flag is off
+21967    rail: 'World -- Terrain, hydrology, climate and' [0.0, 221.0, 47.0, 58.0]
+21968    rail: 'Civilization -- Settlements, factions, p' [0.0, 308.0, 47.0, 58.0]
+21969    rail: 'Cartography -- Layers, styles, labels, a' [0.0, 395.0, 47.0, 58.0]
+22882 ok    T0a the World dock offers the Sculpt category
+24036 ok    T0 the Sculpt category shows its feature chips
+25571 ok    T0b the Sculpt tool is armed  -- sculpt
+28099 ok    T1 the drag put a stamp on the draft  -- 1
+28152    commit button: [P: (1381.0, 875.0), S: (295.0, 44.0)] disabled=false detent -
+28153 ok    T2 Commit to map is on screen and enabled
+35028 ok    T3 the draft was committed  -- 0
+35042 ok    the rail offers CARTO
+36354 ok    CARTO's tool strip shows Label (L)
+37289 ok    the Label tool is armed  -- label
+37633 ok    S2 a real sculpt commit shows the terrain-changed cue  -- [true, "The terrain has changed since labels were last generated."]
+37634 stale cue drive (tablet, reopen): 20 checks, 0 failure(s)

@@ -1,0 +1,304 @@
+5647 form phone canvas (450.0, 975.0) touch=true phase=
+5655 ok    boot: the worlds list shows + NEW WORLD
+7318 ok    New World offers its generate button
+32041 ok    a world from New World's defaults exists  -- (2048, 1311)
+34213 ok    phone: the domain tab reaches CARTO  -- CARTO
+34219 ok    phone: CARTO's sheet offers the Label tool
+36129 ok    phone: the sheet is dragged down to peek  -- peek
+36129 ok    the Label tool is armed  -- label
+36170    after New World: cue [false, ""]
+36184    free point (305.4, 420.0) (room 112)
+36185 ok    setup: bare map to place a name on
+38116 ok    setup: one hand-placed label made  -- 1
+39283 ok    a File > Save project opens
+40299 ok    b the save dialog offers Save
+46642 ok    c the world is saved  -- C:/cw/lbl2_root/worlds/world_883855.ctl
+46643 stale cue drive (phone, edit): 12 checks, 0 failure(s)
+5656 form phone canvas (450.0, 975.0) touch=true phase=reopen
+5657 ok    setup: phase edit left its state
+5665 ok    boot: the worlds list shows + NEW WORLD
+5671 ok    R1a the worlds list shows the saved world  -- world_883855
+21408 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_883855.ctl
+23569 ok    phone: the domain tab reaches CARTO  -- CARTO
+23576 ok    phone: CARTO's sheet offers the Label tool
+25491 ok    phone: the sheet is dragged down to peek  -- peek
+25492 ok    the Label tool is armed  -- label
+26502    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+26666 ok    S0 positive control: the labelling pass ran on the reopened world
+26667 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+26667 ok    S1b ... and the stale flag is off
+34632 FAIL  T0a the World dock offers the Sculpt category
+34639 ok    phone: the domain tab reaches CARTO  -- CARTO
+39718 FAIL  phone: CARTO's sheet offers the Label tool
+39719 ok    phone: the sheet is dragged down to peek  -- peek
+39719 ok    the Label tool is armed  -- label
+39883 FAIL  S2 a real sculpt commit shows the terrain-changed cue  -- [false, "Labels haven\'t been generated for this world yet."]
+39884 stale cue drive (phone, reopen): 17 checks, 3 failure(s)
+6279 form phone canvas (450.0, 975.0) touch=true phase=
+6287 ok    boot: the worlds list shows + NEW WORLD
+7941 ok    New World offers its generate button
+31644 ok    a world from New World's defaults exists  -- (2048, 1311)
+33846 ok    phone: the domain tab reaches CARTO  -- CARTO
+33852 ok    phone: CARTO's sheet offers the Label tool
+35773 ok    phone: the sheet is dragged down to peek  -- peek
+35774 ok    the Label tool is armed  -- label
+35814    after New World: cue [false, ""]
+35828    free point (104.4, 222.0) (room 281)
+35829 ok    setup: bare map to place a name on
+37728 ok    setup: one hand-placed label made  -- 1
+38889 ok    a File > Save project opens
+39904 ok    b the save dialog offers Save
+46149 ok    c the world is saved  -- C:/cw/lbl2_root/worlds/world_169997.ctl
+46150 stale cue drive (phone, edit): 12 checks, 0 failure(s)
+5677 form phone canvas (450.0, 975.0) touch=true phase=reopen
+5678 ok    setup: phase edit left its state
+5686 ok    boot: the worlds list shows + NEW WORLD
+5691 ok    R1a the worlds list shows the saved world  -- world_169997
+20942 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_169997.ctl
+23081 ok    phone: the domain tab reaches CARTO  -- CARTO
+23087 ok    phone: CARTO's sheet offers the Label tool
+25015 ok    phone: the sheet is dragged down to peek  -- peek
+25015 ok    the Label tool is armed  -- label
+26022    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+26187 ok    S0 positive control: the labelling pass ran on the reopened world
+26188 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+26189 ok    S1b ... and the stale flag is off
+34283    button: '' tip 'Zoom out' [282.0, 650.0, 48.0, 48.0]
+34284    button: '' tip 'Zoom in' [331.0, 650.0, 48.0, 48.0]
+34284    button: '' tip 'Reset view' [390.0, 650.0, 48.0, 48.0]
+34285    button: '✕' tip 'Disarm Label (back to Inspect)' [382.0, 721.0, 48.0, 48.0]
+34286    button: '' tip '' [387.0, 800.0, 48.0, 48.0]
+34286    button: '' tip 'layers · style · annotation' [0.0, 857.0, 112.0, 70.0]
+34287    button: '' tip 'The current domain. Hold, or s' [112.0, 857.0, 112.0, 70.0]
+34288    button: '' tip 'Time · Journeys · Conflicts · ' [224.0, 857.0, 113.0, 70.0]
+34289    button: '' tip 'program · data · preferences' [337.0, 857.0, 113.0, 70.0]
+34289 FAIL  T0a the World dock offers the Sculpt category
+34295 ok    phone: the domain tab reaches CARTO  -- CARTO
+39518 FAIL  phone: CARTO's sheet offers the Label tool
+39519 ok    phone: the sheet is dragged down to peek  -- peek
+39519 ok    the Label tool is armed  -- label
+39682 FAIL  S2 a real sculpt commit shows the terrain-changed cue  -- [false, "Labels haven\'t been generated for this world yet."]
+39682 stale cue drive (phone, reopen): 17 checks, 3 failure(s)
+5645 form phone canvas (450.0, 975.0) touch=true phase=reopen
+5646 ok    setup: phase edit left its state
+5653 ok    boot: the worlds list shows + NEW WORLD
+5659 ok    R1a the worlds list shows the saved world  -- world_169997
+20906 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_169997.ctl
+23101 ok    phone: the domain tab reaches CARTO  -- CARTO
+23107 ok    phone: CARTO's sheet offers the Label tool
+25027 ok    phone: the sheet is dragged down to peek  -- peek
+25028 ok    the Label tool is armed  -- label
+26035    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+26203 ok    S0 positive control: the labelling pass ran on the reopened world
+26203 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+26204 ok    S1b ... and the stale flag is off
+35271    button: '' tip 'Zoom out' [282.0, 650.0, 48.0, 48.0]
+35271    button: '' tip 'Zoom in' [331.0, 650.0, 48.0, 48.0]
+35272    button: '' tip 'Reset view' [390.0, 650.0, 48.0, 48.0]
+35273    button: '✕' tip 'Disarm Label (back to Inspect)' [382.0, 721.0, 48.0, 48.0]
+35274    button: '' tip '' [387.0, 800.0, 48.0, 48.0]
+35275    button: '' tip 'layers · style · annotation' [0.0, 857.0, 112.0, 70.0]
+35275    button: '' tip 'The current domain. Hold, or s' [112.0, 857.0, 112.0, 70.0]
+35276    button: '' tip 'Time · Journeys · Conflicts · ' [224.0, 857.0, 113.0, 70.0]
+35277    button: '' tip 'program · data · preferences' [337.0, 857.0, 113.0, 70.0]
+35278 FAIL  T0a the World dock offers the Sculpt category
+35284 ok    phone: the domain tab reaches CARTO  -- CARTO
+40507 FAIL  phone: CARTO's sheet offers the Label tool
+40507 ok    phone: the sheet is dragged down to peek  -- peek
+40508 ok    the Label tool is armed  -- label
+40673 FAIL  S2 a real sculpt commit shows the terrain-changed cue  -- [false, "Labels haven\'t been generated for this world yet."]
+40673 stale cue drive (phone, reopen): 17 checks, 3 failure(s)
+6691 form phone canvas (450.0, 975.0) touch=true phase=reopen
+6692 ok    setup: phase edit left its state
+6700 ok    boot: the worlds list shows + NEW WORLD
+6705 ok    R1a the worlds list shows the saved world  -- world_169997
+22448 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_169997.ctl
+24657 ok    phone: the domain tab reaches CARTO  -- CARTO
+24667 ok    phone: CARTO's sheet offers the Label tool
+26592 ok    phone: the sheet is dragged down to peek  -- peek
+26593 ok    the Label tool is armed  -- label
+27600    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+27775 ok    S0 positive control: the labelling pass ran on the reopened world
+27776 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+27776 ok    S1b ... and the stale flag is off
+29920 ok    T0a the World dock offers the Sculpt category
+31021 ok    T0 the Sculpt category shows its feature chips
+32130 ok    T0b the Sculpt tool is armed  -- sculpt
+34092 ok    T1 the drag put a stamp on the draft  -- 1
+34099 FAIL  T2 Commit to map is on screen and enabled
+36132 ok    phone: the domain tab reaches CARTO  -- CARTO
+36138 ok    phone: CARTO's sheet offers the Label tool
+38078 ok    phone: the sheet is dragged down to peek  -- peek
+38078 ok    the Label tool is armed  -- label
+38247 ok    S2 a real sculpt commit shows the terrain-changed cue  -- [true, "The terrain has changed since labels were last generated."]
+38248 stale cue drive (phone, reopen): 21 checks, 1 failure(s)
+6667 form phone canvas (450.0, 975.0) touch=true phase=reopen
+6668 ok    setup: phase edit left its state
+6675 ok    boot: the worlds list shows + NEW WORLD
+6681 ok    R1a the worlds list shows the saved world  -- world_169997
+23585 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_169997.ctl
+25890 ok    phone: the domain tab reaches CARTO  -- CARTO
+25904 ok    phone: CARTO's sheet offers the Label tool
+27874 ok    phone: the sheet is dragged down to peek  -- peek
+27875 ok    the Label tool is armed  -- label
+28882    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+29071 ok    S0 positive control: the labelling pass ran on the reopened world
+29072 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+29073 ok    S1b ... and the stale flag is off
+31386 ok    T0a the World dock offers the Sculpt category
+32507 ok    T0 the Sculpt category shows its feature chips
+33683 ok    T0b the Sculpt tool is armed  -- sculpt
+36022 ok    T1 the drag put a stamp on the draft  -- 1
+36030 FAIL  T2 Commit to map is on screen and enabled
+38159 ok    phone: the domain tab reaches CARTO  -- CARTO
+38174 ok    phone: CARTO's sheet offers the Label tool
+40191 ok    phone: the sheet is dragged down to peek  -- peek
+40192 ok    the Label tool is armed  -- label
+40364 ok    S2 a real sculpt commit shows the terrain-changed cue  -- [true, "The terrain has changed since labels were last generated."]
+40366 stale cue drive (phone, reopen): 21 checks, 1 failure(s)
+11527 form phone canvas (450.0, 975.0) touch=true phase=reopen
+11528 ok    setup: phase edit left its state
+11543 ok    boot: the worlds list shows + NEW WORLD
+11557 ok    R1a the worlds list shows the saved world  -- world_169997
+29606 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_169997.ctl
+31960 ok    phone: the domain tab reaches CARTO  -- CARTO
+31974 ok    phone: CARTO's sheet offers the Label tool
+33949 ok    phone: the sheet is dragged down to peek  -- peek
+33951 ok    the Label tool is armed  -- label
+34957    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+35150 ok    S0 positive control: the labelling pass ran on the reopened world
+35155 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+35156 ok    S1b ... and the stale flag is off
+37443 ok    T0a the World dock offers the Sculpt category
+38573 ok    T0 the Sculpt category shows its feature chips
+39777 ok    T0b the Sculpt tool is armed  -- sculpt
+42147 ok    T1 the drag put a stamp on the draft  -- 1
+42156    commit button: none detent half
+42239    a commit button: 'Commit' visible=true [P: (279.0, 377.0), S: (70.0, 48.0)]
+42240    a commit button: 'Commit' visible=false [P: (15.0, 564.0), S: (58.0, 25.0)]
+42241    a commit button: '› COMMIT' visible=true [P: (14.0, 2305.0), S: (416.0, 48.0)]
+42243    a commit button: '✓ COMMIT TO MAP' visible=true [P: (24.0, 2355.0), S: (406.0, 52.0)]
+42244    a commit button: '› COMMIT' visible=false [P: (0.0, 2647.0), S: (0.0, 22.0)]
+42249    a commit button: '✓ COMMIT' visible=false [P: (0.0, 2647.0), S: (48.0, 52.0)]
+42252    a commit button: '› COMMITTED THIS SESSION' visible=false [P: (0.0, 1285.0), S: (48.0, 48.0)]
+42253    a commit button: '› ROUTES COMMITTED THIS SESSION' visible=false [P: (0.0, 1285.0), S: (48.0, 48.0)]
+42261    a commit button: 'COMMIT FILL' visible=false [P: (0.0, 3859.0), S: (134.0, 52.0)]
+42262    a commit button: '› COMMIT' visible=false [P: (0.0, 31.0), S: (0.0, 22.0)]
+42267    a commit button: '✓ COMMIT TO MAP' visible=false [P: (0.0, 31.0), S: (48.0, 52.0)]
+42272 FAIL  T2 Commit to map is on screen and enabled
+44401 ok    phone: the domain tab reaches CARTO  -- CARTO
+44418 ok    phone: CARTO's sheet offers the Label tool
+46393 ok    phone: the sheet is dragged down to peek  -- peek
+46395 ok    the Label tool is armed  -- label
+46581 ok    S2 a real sculpt commit shows the terrain-changed cue  -- [true, "The terrain has changed since labels were last generated."]
+46585 stale cue drive (phone, reopen): 21 checks, 1 failure(s)
+11780 form phone canvas (450.0, 975.0) touch=true phase=reopen
+11782 ok    setup: phase edit left its state
+11796 ok    boot: the worlds list shows + NEW WORLD
+11810 ok    R1a the worlds list shows the saved world  -- world_169997
+30499 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_169997.ctl
+32806 ok    phone: the domain tab reaches CARTO  -- CARTO
+32821 ok    phone: CARTO's sheet offers the Label tool
+34827 ok    phone: the sheet is dragged down to peek  -- peek
+34831 ok    the Label tool is armed  -- label
+35834    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+36024 ok    S0 positive control: the labelling pass ran on the reopened world
+36025 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+36026 ok    S1b ... and the stale flag is off
+38330 ok    T0a the World dock offers the Sculpt category
+39451 ok    T0 the Sculpt category shows its feature chips
+40671 ok    T0b the Sculpt tool is armed  -- sculpt
+43064 ok    T1 the drag put a stamp on the draft  -- 1
+43117    commit button: [P: (24.0, 804.0), S: (406.0, 52.0)] disabled=false detent half
+43118 ok    T2 Commit to map is on screen and enabled
+49429 ok    T3 the draft was committed  -- 0
+51560 ok    phone: the domain tab reaches CARTO  -- CARTO
+51572 ok    phone: CARTO's sheet offers the Label tool
+53542 ok    phone: the sheet is dragged down to peek  -- peek
+53544 ok    the Label tool is armed  -- label
+53728 ok    S2 a real sculpt commit shows the terrain-changed cue  -- [true, "The terrain has changed since labels were last generated."]
+53729 stale cue drive (phone, reopen): 22 checks, 0 failure(s)
+11755 form phone canvas (450.0, 975.0) touch=true phase=
+11768 ok    boot: the worlds list shows + NEW WORLD
+13514 ok    New World offers its generate button
+48518 ok    a world from New World's defaults exists  -- (2048, 1311)
+50714 ok    phone: the domain tab reaches CARTO  -- CARTO
+50729 ok    phone: CARTO's sheet offers the Label tool
+52694 ok    phone: the sheet is dragged down to peek  -- peek
+52695 ok    the Label tool is armed  -- label
+52736    after New World: cue [false, ""]
+52761    free point (225.0, 354.0) (room 118)
+52762 ok    setup: bare map to place a name on
+54756 ok    setup: one hand-placed label made  -- 1
+56534 ok    a File > Save project opens
+57556 ok    b the save dialog offers Save
+66980 ok    c the world is saved  -- C:/cw/lbl2_root/worlds/world_422772.ctl
+66981 stale cue drive (phone, edit): 12 checks, 0 failure(s)
+8972 form phone canvas (450.0, 975.0) touch=true phase=reopen
+8973 ok    setup: phase edit left its state
+8986 ok    boot: the worlds list shows + NEW WORLD
+8996 ok    R1a the worlds list shows the saved world  -- world_422772
+25448 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_422772.ctl
+27639 ok    phone: the domain tab reaches CARTO  -- CARTO
+27649 ok    phone: CARTO's sheet offers the Label tool
+29598 ok    phone: the sheet is dragged down to peek  -- peek
+29600 ok    the Label tool is armed  -- label
+30605    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+30790 ok    S0 positive control: the labelling pass ran on the reopened world
+30792 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+30793 ok    S1b ... and the stale flag is off
+33062 ok    T0a the World dock offers the Sculpt category
+34176 ok    T0 the Sculpt category shows its feature chips
+35269 ok    T0b the Sculpt tool is armed  -- sculpt
+37411 ok    T1 the drag put a stamp on the draft  -- 1
+37452    commit button: [P: (10.0, 804.0), S: (432.0, 52.0)] disabled=false detent half
+37453 ok    T2 Commit to map is on screen and enabled
+43341 ok    T3 the draft was committed  -- 0
+45369 ok    phone: the domain tab reaches CARTO  -- CARTO
+45380 ok    phone: CARTO's sheet offers the Label tool
+47321 ok    phone: the sheet is dragged down to peek  -- peek
+47324 ok    the Label tool is armed  -- label
+47500 ok    S2 a real sculpt commit shows the terrain-changed cue  -- [true, "The terrain has changed since labels were last generated."]
+47501 stale cue drive (phone, reopen): 22 checks, 0 failure(s)
+11714 form phone canvas (450.0, 975.0) touch=true phase=
+11730 ok    boot: the worlds list shows + NEW WORLD
+13427 ok    New World offers its generate button
+49359 ok    a world from New World's defaults exists  -- (2048, 1311)
+51703 ok    phone: the domain tab reaches CARTO  -- CARTO
+51720 ok    phone: CARTO's sheet offers the Label tool
+53711 ok    phone: the sheet is dragged down to peek  -- peek
+53713 ok    the Label tool is armed  -- label
+53756    after New World: cue [false, ""]
+53784    free point (104.4, 486.0) (room 92)
+53786 ok    setup: bare map to place a name on
+55838 ok    setup: one hand-placed label made  -- 1
+57706 ok    a File > Save project opens
+58720 ok    b the save dialog offers Save
+68268 ok    c the world is saved  -- C:/cw/lbl2_root/worlds/world_531644.ctl
+68271 stale cue drive (phone, edit): 12 checks, 0 failure(s)
+12237 form phone canvas (450.0, 975.0) touch=true phase=reopen
+12239 ok    setup: phase edit left its state
+12254 ok    boot: the worlds list shows + NEW WORLD
+12270 ok    R1a the worlds list shows the saved world  -- world_531644
+31011 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_531644.ctl
+33328 ok    phone: the domain tab reaches CARTO  -- CARTO
+33343 ok    phone: CARTO's sheet offers the Label tool
+35343 ok    phone: the sheet is dragged down to peek  -- peek
+35345 ok    the Label tool is armed  -- label
+36342    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "labels", "name_styles", "appearance", "sculpt draft"]; stamps 0
+36546 ok    S0 positive control: the labelling pass ran on the reopened world
+36548 ok    S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [false, "Labels haven\'t been generated for this world yet."]
+36553 ok    S1b ... and the stale flag is off
+38850 ok    T0a the World dock offers the Sculpt category
+39980 ok    T0 the Sculpt category shows its feature chips
+41180 ok    T0b the Sculpt tool is armed  -- sculpt
+43905 ok    T1 the drag put a stamp on the draft  -- 1
+43958    commit button: [P: (10.0, 804.0), S: (432.0, 52.0)] disabled=false detent half
+43959 ok    T2 Commit to map is on screen and enabled
+50484 ok    T3 the draft was committed  -- 0
+52557 ok    phone: the domain tab reaches CARTO  -- CARTO
+52569 ok    phone: CARTO's sheet offers the Label tool
+54535 ok    phone: the sheet is dragged down to peek  -- peek
+54538 ok    the Label tool is armed  -- label
+54722 ok    S2 a real sculpt commit shows the terrain-changed cue  -- [true, "The terrain has changed since labels were last generated."]
+54724 stale cue drive (phone, reopen): 22 checks, 0 failure(s)

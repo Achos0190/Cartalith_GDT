@@ -2306,9 +2306,31 @@ var label_tool_armed := false
 ## so what is hit is exactly what is on screen. On touch the box grows by 8 dp, a fingertip's slack on a name only about
 ## 20 px tall (a labelled judgement). Must never draw or select.
 func generated_label_key_at(gx: float, gy: float) -> String:
+	var i := _drawn_label_row_at(gx, gy)
+	return String(_labels[i]["key"]) if i >= 0 and (_labels[i] as Dictionary).has("key") else ""
+
+## The index, in `label_list()` (the Label tool's own numbering), of the hand-placed label whose DRAWN box is under grid point
+## `(gx, gy)`, or -1: the same pick as `generated_label_key_at`, for the rows the user placed (owner report 2026-11-28 for
+## generated names; the hand-placed ones were still picked by the engine's font-height square, `label_hit_test_mode`, which on
+## a 2048-class world is a few px inside a 100-300 px name). The hand-placed rows are the tail of `labels_render_list`, in
+## `label_list()` order (`render_order_keyed`), so a row's index is its rank among the rows with no `generated` flag.
+## Must never draw or select.
+func hand_label_index_at(gx: float, gy: float) -> int:
+	var i := _drawn_label_row_at(gx, gy)
+	if i < 0 or bool((_labels[i] as Dictionary).get("generated", true)):
+		return -1
+	var rank := 0
+	for k in i:
+		if not bool((_labels[k] as Dictionary).get("generated", true)):
+			rank += 1
+	return rank
+
+## The topmost drawn row of `_labels` (generated or hand-placed) under `(gx, gy)`, as its index there, or -1: the box the
+## label pass draws and culls with (`_label_local_box`) under the same skips `_draw_labels` makes. Pure.
+func _drawn_label_row_at(gx: float, gy: float) -> int:
 	var rect := _displayed_rect()
 	if rect.size.x <= 0.0:
-		return ""
+		return -1
 	_ensure_live_label_cull()
 	var interior := _interior_rect(rect)
 	var p := _point_to_screen(Vector2(gx, gy), rect)
@@ -2316,13 +2338,13 @@ func generated_label_key_at(gx: float, gy: float) -> String:
 	var pad_local := pad / maxf(_camera_zoom, 0.0001)
 	for i in range(_labels.size() - 1, -1, -1):   # drawn in list order, so the last one drawn is on top
 		var lb: Dictionary = _labels[i]
-		if not lb.has("key") or String(lb["text"]).is_empty() or _label_hidden(lb):
+		if String(lb["text"]).is_empty() or _label_hidden(lb):
 			continue
 		if not interior.has_point(_point_to_screen(Vector2(lb["x"], lb["y"]), rect)):
 			continue
 		if _label_local_box(lb, rect).grow(pad_local).has_point(p):
-			return String(lb["key"])
-	return ""
+			return i
+	return -1
 
 ## The `key` (`labels_render_list`, the engine's `auto_key`) of every generated row this frame does NOT draw -- suppressed by
 ## the live collision pass, below its zoom floor, faded out, or a hidden landmark's name (`_label_hidden`, the test every label

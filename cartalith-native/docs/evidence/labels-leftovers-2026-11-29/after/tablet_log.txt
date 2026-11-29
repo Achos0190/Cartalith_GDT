@@ -1,0 +1,42 @@
+7913 form tablet canvas (1684.0, 1000.0) touch=true
+7922 ok    boot: the welcome card shows Continue without a world
+8610 ok    File > New world opens
+10200 ok    New World offers its generate button
+40277 ok    a world from New World's defaults exists  -- (2048, 1311)
+40286 ok    the rail offers CARTO
+41517 ok    CARTO's tool strip shows Label (L)
+42438 ok    the Label tool is armed  -- label
+42448    free point (676.4, 682.9) (room 197)
+42448 ok    setup: bare map to place a name on
+43195 ok    H0a a click on bare ground asks for a New label name  -- New settlement label
+44776 ok    H0 the name is placed (one hand-placed label made)  -- 0 -> 1
+44817 ok    H0b the map draws it
+44818    hand label drawn [P: (595.8201, 674.4501), S: (161.16, 16.90002)], px per cell 0.49, grid (2048, 1311)
+45933 ok    H1 a click on the hand-placed name's text selects it  -- selected 0, wanted 0
+45941 ok    H1b ... and opens no New label prompt and makes no second label  --  / 1 labels
+46868 ok    H2 a drag on the selected name moves it  -- 694.774034 -> 728.999184
+46869 ok    H2b ... and the map did not pan
+47148    free point (771.2, 470.8) (room 152)
+47859 ok    H3 a click on bare ground away from every name still asks for a New label  -- New settlement label
+48270 hand labels drive (tablet): 16 checks, 0 failure(s)
+6515 form tablet canvas (1684.0, 1000.0) touch=true
+6524 ok    boot: the welcome card shows Continue without a world
+7210 ok    File > New world opens
+8827 ok    New World offers its generate button
+40971 ok    a world from New World's defaults exists  -- (2048, 1311)
+40980 ok    the rail offers CARTO
+42182 ok    CARTO's tool strip shows Label (L)
+43096 ok    the Label tool is armed  -- label
+43107    free point (866.0, 682.9) (room 144)
+43108 ok    setup: bare map to place a name on
+43831 ok    H0a a click on bare ground asks for a New label name  -- New settlement label
+45309 ok    H0 the name is placed (one hand-placed label made)  -- 0 -> 1
+45350 ok    H0b the map draws it
+45351    hand label drawn [P: (785.42, 674.4501), S: (161.16, 16.90002)], px per cell 0.49, grid (2048, 1311)
+46588 ok    H1 a click on the hand-placed name's text selects it  -- selected 0, wanted 0
+46599 ok    H1b ... and opens no New label prompt and makes no second label  --  / 1 labels
+47769 ok    H2 a drag on the selected name moves it  -- 1024.000063 -> 1058.225151
+47771 ok    H2b ... and the map did not pan
+48096    free point (486.8, 258.7) (room 144)
+48834 ok    H3 a click on bare ground away from every name still asks for a New label  -- New settlement label
+49244 hand labels drive (tablet): 16 checks, 0 failure(s)

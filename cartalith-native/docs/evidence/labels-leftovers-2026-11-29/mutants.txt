@@ -1,0 +1,5 @@
+hand_box_never_hits      KILLED by FAIL  H1 a click on the hand-placed name's text selects it  -- selected -1, wanted 0
+stale_emit_after_load    KILLED by FAIL  S1 after reopening, the Labels panel shows no cue at all (nothing was sculpted)  -- [true, "Th
+stale_never_set          KILLED by FAIL  S2 a real sculpt commit shows the terrain-changed cue  -- [false, "Labels haven\'t been genera
+hand_no_touch_grab       KILLED by FAIL  H2 a drag on the selected name moves it  -- 1517.839106 -> 1517.839106
+pick_ignores_undrawn     KILLED by FAIL  no undrawn row is ever the shell's hit  leaked 15 of 23 undrawn

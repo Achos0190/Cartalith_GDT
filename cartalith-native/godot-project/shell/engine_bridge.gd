@@ -3286,6 +3286,18 @@ func load_save(path: String) -> bool:
 		last_height_km = world_gen.get_map_height_km() if sized_api else 0.0
 		last_summary = "%s -- %d x %d cells" % [
 			path.get_file(), world_gen.get_width(), world_gen.get_height()]
+		## `project_open` restored the archive's own Sculpt draft *inside* the
+		## engine, so nothing on this side went through
+		## `sculpt_restore_document()` and nothing emitted the signal
+		## `world_workspace.gd::_refresh_sculpt_draft` listens on. Without this
+		## the stamps are in the editor and the stack panel is empty until the
+		## next edit -- which reads exactly like the loss this restore fixed.
+		## **Before `world_loaded`, never after it** (2026-11-29): `CartographyWorkspace` flags its labels terrain-stale on every
+		## `sculpt_draft_changed` and clears the flag when `world_loaded` re-runs the labelling pass. Emitted after, it re-set the flag on
+		## every reopen of a world with a draft, and the Labels panel said "The terrain has changed since labels were last
+		## generated" although nothing was sculpted.
+		if last_open_restored.has("sculpt draft"):
+			sculpt_draft_changed.emit()
 		## A freshly opened world is by definition identical to what is on
 		## disk. The clear comes *after* the emit because Godot delivers
 		## signals synchronously, and the handler above sets the flag.
@@ -3294,14 +3306,6 @@ func load_save(path: String) -> bool:
 		## The dials moved to whatever the save carried, so anything reading
 		## `param_get` has to re-read them.
 		_read_param_table()
-		## `project_open` restored the archive's own Sculpt draft *inside* the
-		## engine, so nothing on this side went through
-		## `sculpt_restore_document()` and nothing emitted the signal
-		## `world_workspace.gd::_refresh_sculpt_draft` listens on. Without this
-		## the stamps are in the editor and the stack panel is empty until the
-		## next edit -- which reads exactly like the loss this restore fixed.
-		if last_open_restored.has("sculpt draft"):
-			sculpt_draft_changed.emit()
 	return ok
 
 ## `File ▸ Save project` / `Save as…` (`GUI_GAP_REGISTER.md` FI-01) — writes

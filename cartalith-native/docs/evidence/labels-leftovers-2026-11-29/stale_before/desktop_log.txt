@@ -1,0 +1,34 @@
+5448 form desktop canvas (1600.0, 900.0) touch=false phase=
+5460 ok    boot: the welcome card shows Continue without a world
+6159 ok    File > New world opens
+7747 ok    New World offers its generate button
+33567 ok    a world from New World's defaults exists  -- (2048, 1311)
+33581 ok    the rail offers CARTO
+34839 ok    CARTO's tool strip shows Label (L)
+35757 ok    the Label tool is armed  -- label
+35872    after New World: cue [false, ""]
+36309 ok    a File > Save project opens
+37312 ok    b the save dialog offers Save
+42158 ok    c the world is saved  -- C:/cw/lbl2_root/worlds/world_903676.ctl
+42159 stale cue drive (desktop, edit): 10 checks, 0 failure(s)
+7541 form desktop canvas (1600.0, 900.0) touch=false phase=reopen
+7542 ok    setup: phase edit left its state
+7551 ok    boot: the welcome card shows Continue without a world
+7557 ok    R1a the welcome card lists the saved world  -- world_903676
+17289 ok    R1 the saved world is open again  -- C:/cw/lbl2_root/worlds/world_903676.ctl
+17298 ok    the rail offers CARTO
+18517 ok    CARTO's tool strip shows Label (L)
+19444 ok    the Label tool is armed  -- label
+20444    sculpt draft restored on open: ["civ", "landmark settings", "landmarks", "name_styles", "appearance", "sculpt draft"]; stamps 0
+20879 ok    S1 after reopening, the Labels panel shows no terrain-changed cue  -- [true, "Labels haven\'t been generated for this world yet."]
+20880 FAIL  S1b ... and the stale flag is off
+21997    sculpt entry: Button lContainer@25/@MarginContainer@5/@HBoxContainer@4/@Button@11 '↶' tip 'Nothing to undo. This is the global height undo --' [547.0, 5.0, 24.0, 24.0]
+22001    sculpt entry: Button Container@96/@PanelContainer@92/@HBoxContainer@93/@Button@95 'SCULPT' tip 'Sculpt — click to show' [203.0, 166.0, 143.0, 24.0]
+22004    sculpt entry: Label r@2004/@VBoxContainer@2006/@MarginContainer@2008/@Label@2009 'The one act: seed, extent, steering, run -- plus the non-seed way in, and the terminal bake. Every parameter in the categories below feeds Generate, and Generate always runs all ten pipeline stages from the start. Hand edits are lighter: a sculpt or fjord carve re-runs only drainage and climate, and the civilisation layer has its own Recompute.' tip '' [54.0, 233.0, 289.0, 87.0]
+22005    sculpt entry: Button @2006/@MarginContainer@2013/@VBoxContainer@2012/@Button@2016 'Center landmasses' tip 'The reference's #centerBtn. Rotates the world in l' [54.0, 403.0, 289.0, 26.0]
+22019 ok    T0 a Sculpt tool button is offered
+22963 FAIL  T0b the Sculpt tool is armed  -- label
+23993 FAIL  T1 the drag put a stamp on the draft  -- 0
+29075 FAIL  T2 Commit to map is on screen and enabled
+29384 FAIL  S2 a real sculpt commit shows the terrain-changed cue  -- [true, "Labels haven\'t been generated for this world yet."]
+29385 stale cue drive (desktop, reopen): 14 checks, 5 failure(s)

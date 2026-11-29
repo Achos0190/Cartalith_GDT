@@ -1900,7 +1900,7 @@ func _on_label_click(gx: float, gy: float) -> void:
 			_begin_label_handle_drag(sel, mode, gx, gy)
 			return
 
-	var hit := bridge.label_hit_test_mode(gx, gy, app.viewport.label_px_per_cell(), sel_mode, app.viewport.zoom())
+	var hit := _hand_label_hit(gx, gy, sel_mode)
 	if hit < 0 and sel_mode == EngineBridge.SEL_REPLACE:
 		## F3/F4: a generated label under the pointer is edited and dragged through its override, never a second label.
 		var ak := _auto_label_at(gx, gy)
@@ -2001,6 +2001,22 @@ func _touch_pad_cells() -> float:
 	return 22.0 * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0) / maxf(px_per_cell, 0.0001)
 
 
+## The hand-placed label drawn under grid point `(gx, gy)`, selected the way the click's modifier says, or -1 (nothing drawn
+## there; the selection is left alone). The pick is the overlay's over the boxes it draws (`MapOverlay.hand_label_index_at`),
+## not the engine's `label_hit_test_mode` square, which on a 2048-class world is a few px inside a 100-300 px name (the same
+## defect `_auto_label_at` fixed for generated names, owner report 2026-11-28). The engine still applies the modifier: it is
+## asked at the picked label's own anchor, which its box is centred on, so replace/toggle/extend stay its rules; a plain click
+## selects through `label_select` (the anchor of a label hidden under another's box would pick the other one).
+func _hand_label_hit(gx: float, gy: float, sel_mode: int) -> int:
+	var i: int = app.viewport.overlay.hand_label_index_at(gx, gy)
+	if i < 0:
+		return -1
+	if sel_mode == EngineBridge.SEL_REPLACE:
+		return i if bridge.label_select(i) else -1
+	var lb := bridge.label_get(i)
+	return bridge.label_hit_test_mode(float(lb.get("x", gx)), float(lb.get("y", gy)), app.viewport.label_px_per_cell(), sel_mode, app.viewport.zoom())
+
+
 ## The generated label drawn under grid point `(gx, gy)`, as its key, or `""`: the overlay's pick over the boxes it draws
 ## (`MapOverlay.generated_label_key_at`, owner report 2026-11-28: the engine's square box missed every drawn name on a
 ## 2048-class world).
@@ -2026,9 +2042,8 @@ func _label_touch_grab(at: Vector2) -> bool:
 	if sel >= 0 and bridge.label_get_selection().size() == 1:
 		if _handle_hit(sel, gx, gy) != DragMode.NONE:
 			return true
-		for h in req["hits"]:
-			if String(h["kind"]) == "label" and int(h["id"]) == sel:
-				return true
+		if app.viewport.overlay.hand_label_index_at(gx, gy) == sel:   # the drawn box, not the engine's square
+			return true
 	if _auto_sel != "" and _auto_label_at(gx, gy) == _auto_sel:
 		return true
 	return false
