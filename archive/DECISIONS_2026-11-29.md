@@ -1,3 +1,7 @@
+> **Frozen 2026-11-29 (Ruling IG).** The full text of `DECISIONS.md` as it stood before its lean rewrite,
+> verbatim below this note. Do not edit it; the current, lean file is `DECISIONS.md`. Paths inside it are the paths of
+> the day: a document no longer at the root is in `archive/` (`archive/README.md` maps each move).
+
 # Decision log
 
 Every major choice, what it beat, and why. Read the reasoning before revisiting

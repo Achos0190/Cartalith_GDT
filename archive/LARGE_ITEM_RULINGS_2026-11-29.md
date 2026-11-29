@@ -1,3 +1,7 @@
+> **Frozen 2026-11-29 (Ruling IG).** The full text of `LARGE_ITEM_RULINGS.md` as it stood before its lean rewrite,
+> verbatim below this note. Do not edit it; the current, lean file is `LARGE_ITEM_RULINGS.md`. Paths inside it are the paths of
+> the day: a document no longer at the root is in `archive/` (`archive/README.md` maps each move).
+
 # Owner rulings on the eighteen Large rows
 
 > **Relationship to `cartalith-native/docs/STATUS.md`** (added 2026-08-31)
