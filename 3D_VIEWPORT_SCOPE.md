@@ -21,8 +21,8 @@ that beside §4 ("2D only for v1"), which it supersedes for this scope only.
 
 **Inputs read for this scope, and what each contributed:**
 
-- `cartalith-native/docs/3D_TERRAIN_RENDER_RESEARCH.md`. It is 1 708 lines
-  today; the "1 530" other documents quote is the 2026-09-01 count. It gave
+- `cartalith-native/docs/3D_TERRAIN_RENDER_RESEARCH.md`. It was 1 708
+  lines when this scope was written (cut lean 2026-11-29, original in `archive/`). It gave
   the approach survey, the capability-gate framing, the recommendation and
   the 2026-09-01 answers. **Two of its premises are now out of date (§0).**
 - `LARGE_ITEM_RULINGS.md`: the 3D rows, Ruling K, Ruling AZ, Ruling CI and

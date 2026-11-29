@@ -28,7 +28,7 @@ beside §4; its design is `3D_VIEWPORT_SCOPE.md`. How much has been *built* unde
 
 **Documents that no longer describe the current app are in `archive/`** (Ruling IG, 2026-11-29; map in `archive/README.md`).
 Nothing there is read by default and nothing there is current. A scope or research document that was cut lean keeps its
-section numbers and points at its frozen original in `archive/<NAME>_2026-11-29.md`.
+section numbers and points at its frozen original in `archive/` (the file name plus `_2026-11-29`).
 
 ## The workspace
 

@@ -454,8 +454,25 @@ superseded design rounds), each listed in `archive/README.md`; `archive/PORT_ONL
 ChatGPT review's findings into `WORLD_SCALE_TERRAIN_PLAN.md` §13; GUI_GAP_REGISTER's device-build note copied into
 `ANDROID_BUILD_SCOPE.md` §3.15; this file, `LARGE_ITEM_RULINGS.md`, `DECISIONS.md`, `MISTAKES.md` and `CLAUDE.md`
 rewritten lean after freezing each verbatim as `archive/<NAME>_2026-11-29.md`. Checked: 0 dangling Markdown links in
-the active tree; every ruling letter has a heading; every preflight row is present. Step 6 (the KEEP-LEAN scope cuts)
-is open in `OUTSTANDING_WORK.md`.
+the active tree; every ruling letter has a heading; every preflight row is present.
+
+Step 6 (the KEEP-LEAN scope and research cuts) applied the same day: each original is frozen verbatim as
+`archive/<NAME>_2026-11-29.md` (listed in `archive/README.md`), and the live file keeps the design still in force, the open
+milestones and every section number, milestone id and quoted heading that another document or a code comment cites (a cut
+section keeps its heading with a one-line summary and a pointer). Lines before and after: `GEOLOGY_FIRST_SCOPE.md` 5 610 to
+2 375, `URBAN_MORPHOLOGY_SCOPE.md` 1 966 to 1 172, `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md` 1 446 to 863,
+`cartalith-native/docs/3D_TERRAIN_RENDER_RESEARCH.md` 1 708 to 745, `EDITING_TOOLS_SCOPE.md` 1 157 to 545,
+`COASTAL_SETBACK_RESEARCH.md` 1 134 to 605, `PERFORMANCE_BENCHMARKS.md` 1 457 to 1 080, `MEMORY_OPTIMIZATION_SCOPE.md` 1 255 to
+586, `3D_VIEWPORT_SCOPE.md` 1 476 to 1 299, `CUSTOM_QUICK_BAR_SCOPE.md` 660 to 538, `DCC_SHELL_SCOPE.md` 644 to 271,
+`DELTA_GEOMETRY_RESEARCH.md` 822 to 621, `MILITARY_MANPOWER_SCOPE.md` 1 401 to 1 228, `ROADMAP.md` 319 to 208,
+`STYLUS_HAPTICS_RESEARCH.md` 1 685 to 1 486; `README.md` (reading order by area) 205 to 151 and `SESSION_HANDOFF.md` (the
+2026-10-19 in-flight block and the backlog script for the retired OUTSTANDING layout removed) 353 to 305. Five files ended
+above the plan's estimate (`PERFORMANCE_BENCHMARKS.md`, `3D_VIEWPORT_SCOPE.md`, `MILITARY_MANPOWER_SCOPE.md`,
+`STYLUS_HAPTICS_RESEARCH.md`, `GEOLOGY_FIRST_SCOPE.md`) because what remains is design in force, a verbatim owner
+specification or sources that tags in the text point at. Checked with a script (the cited section numbers, milestone ids and
+quoted headings of every kept file against the active tree and code comments, and every Markdown link and file name): no
+new dangling reference; the nine remaining hits are false positives (a JSON key, a CLI flag, another document's section
+number).
 
 ### River follow-ups (2026-11-29)
 
