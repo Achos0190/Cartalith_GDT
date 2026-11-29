@@ -1,0 +1,12 @@
+The candidate sweep (pass1-3 rows: arms k<keep>,t<target>,e<emean|n>) ran on a temporary engine hook, removed before the
+commit. It read three environment variables in cartalith_engine (generate_terrain_inner's remap call and
+climate_base_shift_c):
+
+  remap_land_heights(..., target_m = env IL_TARGET or EARTH_MEDIAN_LAND_M,
+                          keep     = env IL_KEEP   or (IL_KEEP_SHARE if hypsometry_il else 0.0))
+  climate_base_shift_c: drop_m = LOWLAND_SUBSTRATE_SHARE * peak_m - (env IL_EMEAN or LOWLAND_EARTH_MEAN_M)
+
+and peak_refit_harness::measure_lowland_remap_il parsed arms "k0.4,en" (keep 0.4, climate base shift off),
+"k0.5,e1158" (keep 0.5, hypsometry_climate on with LOWLAND_EARTH_MEAN_M read as 1158 m), "t800,en" (median target 800 m).
+The committed harness keeps the arms off / ii / ij / il only. Check: the committed switch's "il" arm reproduced the hook's
+"k0.25,en" rows exactly at all 20 worlds (pass3.log against pass1.log, every printed field up to the lake column).

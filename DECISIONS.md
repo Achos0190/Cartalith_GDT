@@ -966,6 +966,7 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
 - 2026-11-29 - land heights toward Earth's hypsometric curve (owner Ruling IH). Keys named: `hypsometry_earth`.
 - 2026-11-29 - the remap keeps closed basins' depth and softens the belt skirt (owner Ruling II). Keys named: `hypsometry_ii`.
 - 2026-11-29 - the climate's sea-level base is re-anchored to the remapped land, so lowlands keep their pre-remap warmth and height still cools at the same lapse (owner Ruling IJ). Keys named: `hypsometry_climate`. And the grass, forest and sand ramps hand over across their climate thresholds instead of switching (render only, `TerrainAppearance::climate_ecotone_c`, `0.0` in `js_reference()`).
+- 2026-11-29 - a gentler lowland remap: each unprotected land cell keeps a quarter of its own height on top of the curve, and the climate is the unchanged model at those heights (owner Ruling IL). Keys named: `hypsometry_il`; `hypsometry_climate` (Ruling IJ) is off for new worlds from this date.
 - 2026-11-29 - a merged road's cut end joins the road it was cut from (a fix in the merged-road pipeline, no switch: `consolidate_ways`' `join_cut_end`; the reference's consolidation is untouched).
 - 2026-10-25 - lava flows follow the ground (owner request, Ruling DA step 1).
 - 2026-10-25 - the world ceiling is higher (owner Ruling DB item 3). Keys named: `tect.orogen_relief`, `peak_m`, `tect.high_ceiling`.

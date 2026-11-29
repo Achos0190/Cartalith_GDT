@@ -53,7 +53,8 @@ use crate::params;
 /// laid out, not settings to offer. `peak_earth` (Ruling IE, 2026-11-29) likewise:
 /// a row so a save records which peak law and cone cap made its world. `hypsometry_earth` (Ruling IH,
 /// 2026-11-29) too: which height distribution made it; `hypsometry_ii` (Ruling II, 2026-11-29): which remap; and
-/// `hypsometry_climate` (Ruling IJ, 2026-11-29): which climate base.
+/// `hypsometry_climate` (Ruling IJ, 2026-11-29): which climate base; `hypsometry_il` (Ruling IL, 2026-11-29): how gentle
+/// the remap.
 pub const EXCLUDED: &[&str] = &[
     "use_gpu",
     "geology_model",
@@ -70,6 +71,7 @@ pub const EXCLUDED: &[&str] = &[
     "hypsometry_earth",
     "hypsometry_ii",
     "hypsometry_climate",
+    "hypsometry_il",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope

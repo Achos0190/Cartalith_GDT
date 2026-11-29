@@ -185,7 +185,16 @@ pub fn defaults() -> WorldParams {
     // their pre-remap warmth and height still cools at the same lapse (`WorldParams::hypsometry_climate`,
     // `cartalith_engine::climate_base_shift_c`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a
     // user control (`NOT_OFFERED`): a row so a save records which climate base made its world.
-    p.hypsometry_climate = true;
+    // **Off since Ruling IL** (owner, 2026-11-29): with the gentler remap below the lowland keeps a quarter of its
+    // height and its climate comes out of the unchanged model; Ruling IJ's base shift, re-measured for that remap,
+    // would again freeze the belts (`docs/evidence/lowland-remap-il-2026-11-29/`). A save with the key on still
+    // reopens as made.
+    p.hypsometry_climate = false;
+    // Owner Ruling IL (2026-11-29): the gentler lowland remap, each unprotected cell keeps a quarter of its own height
+    // on top of the curve's (`WorldParams::hypsometry_il`, `cartalith_terrain::hypsometry::IL_KEEP_SHARE`). Off in
+    // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`): a row so a save
+    // records which remap made its world.
+    p.hypsometry_il = true;
     // Owner Ruling ER (2026-11-11; `DELTA_GEOMETRY_RESEARCH.md` section 13):
     // new worlds route flow and channels with a seeded sub-grid roughness, so
     // rivers crossing planar slopes wander instead of running as ruler lines
@@ -467,9 +476,10 @@ pub fn defaults() -> WorldParams {
 /// ([`LOADS_WHEN_ABSENT`], `DECISIONS.md` section 7p), but no surface offers it: `get_param_info` marks it
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
-/// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II) and `hypsometry_climate` (Ruling IJ) are on at the app
-/// boundary, `urban_burgage` off. Must never hold a key a user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate"];
+/// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II) and `hypsometry_il` (Ruling IL) are on at the app
+/// boundary, `urban_burgage` and `hypsometry_climate` (Ruling IJ, off since Ruling IL) off. Must never hold a key a
+/// user must be able to set.
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -507,11 +517,16 @@ pub const PARAMS: &[ParamSpec] = &[
         label: "Remapped land keeps its basins, soft range skirts", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.hypsometry_ii), set_fn: |p, v| p.hypsometry_ii = v != 0.0 },
     // Ruling IJ (2026-11-29): the climate's sea-level base re-anchored to the remapped land
-    // (`WorldParams::hypsometry_climate`). ON at the app boundary, OFF in `WorldParams::defaults` and for a save without
-    // the key. Not offered (`NOT_OFFERED`).
+    // (`WorldParams::hypsometry_climate`). OFF at the app boundary since Ruling IL (2026-11-29), OFF in
+    // `WorldParams::defaults` and for a save without the key; a save with it on keeps it. Not offered (`NOT_OFFERED`).
     ParamSpec { key: "hypsometry_climate", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Remapped lowlands keep their warmth", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.hypsometry_climate), set_fn: |p, v| p.hypsometry_climate = v != 0.0 },
+    // Ruling IL (2026-11-29): the gentler lowland remap (`WorldParams::hypsometry_il`). ON at the app boundary, OFF in
+    // `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
+    ParamSpec { key: "hypsometry_il", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Remapped lowlands keep a quarter of their height", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.hypsometry_il), set_fn: |p, v| p.hypsometry_il = v != 0.0 },
     ParamSpec { key: "carve_rivers", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Carve river valleys on generation", unit: "", reference_control: "carveRiversChk",
         get_fn: |p| Value::Bool(p.carve_rivers), set_fn: |p, v| p.carve_rivers = v != 0.0 },
@@ -1436,6 +1451,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("hypsometry_ii", ""),
     // Port-only (Ruling IJ); the reference's climate base is its sliders', unshifted.
     ("hypsometry_climate", ""),
+    // Port-only (Ruling IL); the reference has no remap to soften.
+    ("hypsometry_il", ""),
     // Port-only (Ruling ER); the reference routes plain D8.
     ("rough_routing", ""),
     // Port-only (F28); the reference's sliders simply stay editable.
@@ -1902,6 +1919,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("hypsometry_ii", Value::Bool(false)),
     // Ruling IJ (2026-11-29): a save without the key had the parameters' own sea-level base.
     ("hypsometry_climate", Value::Bool(false)),
+    // Ruling IL (2026-11-29): a save without the key had Ruling IH's full remap (Ruling II's follow-ups as saved).
+    ("hypsometry_il", Value::Bool(false)),
     // GF-6's carve switch: a save without the key was generated with every
     // valley at the rock-blind width.
     ("geology_carve", Value::Bool(false)),

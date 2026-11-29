@@ -542,3 +542,137 @@ fn measure_lowland_climate() {
         }
     }
 }
+
+/// Ruling IL (owner, 2026-11-29): the gentler lowland remap against the worlds it sits between. Arms (`IL_ARMS`,
+/// `;`-separated, default all four): `off` (no remap), `ii` (Ruling IH + II, the climate base unshifted), `ij` (the same
+/// with Ruling IJ's base shift) and `il` (Ruling IL's remap, `hypsometry_il`, base unshifted: the app since this ruling).
+/// Five seeds (`IL_SEEDS`) at 800, 1 200, 2 400 km and the planet (`IJ_WIDTHS`), `IL_GW` cells wide (default 384).
+/// Per arm (`IL` rows): over the lowland `L` (land the `ii` arm puts below 1 000 m, chosen on an input, as in
+/// `measure_lowland_climate`) its mean metres, mean temperature and frozen share; the frozen share at and above
+/// 3 000 m and over all land; the sea's mean temperature; the median land height; the plateau bar (`measure_lowland_lakes`'
+/// cells); lake cells; and every biome's share of land (`classify_biome` is 1-based: `BIOME_KEYS[k - 1]`). On the planet
+/// (`BAND` rows) land below 500 m in the arm's own heights, mean annual temperature per 10-degree band and hemisphere,
+/// and the cos-latitude-weighted means of all cells, land and sea, for the Earth comparison. Run: `cargo test --release
+/// -p cartalith-godot --lib -- --ignored measure_lowland_remap_il --nocapture --test-threads=1`. Asserts nothing: the
+/// input of `docs/evidence/lowland-remap-il-2026-11-29/` (whose candidate sweep ran on a temporary hook, `sweep_hook.txt`).
+#[test]
+#[ignore]
+fn measure_lowland_remap_il() {
+    use super::fh_r2_baseline::generate_world_il;
+    let gw: usize = std::env::var("IL_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(GW);
+    let widths: Vec<f64> = std::env::var("IJ_WIDTHS").ok().map_or(vec![800.0, 1200.0, 2400.0, 40075.0], |v| v.split(',').filter_map(|s| s.parse().ok()).collect());
+    let arms_spec: Vec<String> = std::env::var("IL_ARMS").unwrap_or_else(|_| "off;ii;ij;il".into()).split(';').map(str::to_string).collect();
+    let seeds: Vec<i32> = std::env::var("IL_SEEDS").ok().map_or(vec![483920, 912345, 246371, 83744, 51203], |v| v.split(',').filter_map(|s| s.parse().ok()).collect());
+    for &seed in &seeds {
+        for &width in &widths {
+            let mut arms = Vec::new();
+            for spec in &arms_spec {
+                let (h, c, l) = match spec.as_str() {
+                    "off" => (false, false, false),
+                    "ii" => (true, false, false),
+                    "ij" => (true, true, false),
+                    "il" => (true, false, true),
+                    other => panic!("unknown arm {other}"),
+                };
+                let a = generate_world_il(seed, width, 6, gw, h, c, l);
+                let sh = cartalith_engine::climate_base_shift_c(&a.3);
+                arms.push((spec.clone(), a, sh));
+            }
+            let gh = arms[0].1.2;
+            let n = gw * gh;
+            let metres = |a: &(cartalith_engine::WorldState, crate::CivData, usize, cartalith_engine::WorldParams)| -> Vec<f64> {
+                (0..n).map(|i| (a.0.field[i] as f64 - a.0.sea_level) / (1.0 - a.0.sea_level) * a.3.peak_m).collect()
+            };
+            let off_i = arms.iter().position(|a| a.0 == "off").expect("the off arm");
+            let ii_i = arms.iter().position(|a| a.0 == "ii").expect("the ii arm");
+            let m_off = metres(&arms[off_i].1);
+            let m_ii = metres(&arms[ii_i].1);
+            let low: Vec<usize> = (0..n).filter(|&i| m_off[i] > 0.0 && m_ii[i] > 0.0 && m_ii[i] < 1000.0).collect();
+            let lc = low.len().max(1) as f64;
+            let p0 = &arms[off_i].1.3;
+            let belt = cartalith_engine::orogen_belt_weight(p0);
+            let world = p0.world;
+            let plat: Vec<usize> = (0..n)
+                .filter(|&i| belt.get(i).copied().unwrap_or(0.0) >= 0.5 && m_off[i] >= 3000.0)
+                .filter(|&i| {
+                    let (x, y) = ((i % gw) as i64, (i / gw) as i64);
+                    (-1..=1).all(|dy| (-1..=1).all(|dx| {
+                        let (xx, yy) = (if world { (x + dx).rem_euclid(gw as i64) } else { x + dx }, y + dy);
+                        xx >= 0 && yy >= 0 && (xx as usize) < gw && (yy as usize) < gh && m_off[yy as usize * gw + xx as usize] >= 3000.0
+                    }))
+                })
+                .collect();
+            let share = low.iter().map(|&i| m_off[i] / p0.peak_m).sum::<f64>() / lc;
+            for (spec, a, shift) in &arms {
+                let (ws, civ, _, p) = a;
+                let m = metres(a);
+                let tm = low.iter().map(|&i| ws.temperature[i] as f64).sum::<f64>() / lc;
+                let fr = 100.0 * low.iter().filter(|&&i| ws.temperature[i] < 0.0).count() as f64 / lc;
+                let mean_m = low.iter().map(|&i| m[i]).sum::<f64>() / lc;
+                let c3: Vec<usize> = (0..n).filter(|&i| m[i] >= 3000.0).collect();
+                let f3 = 100.0 * c3.iter().filter(|&&i| ws.temperature[i] < 0.0).count() as f64 / c3.len().max(1) as f64;
+                let land: Vec<usize> = (0..n).filter(|&i| civ.water_bodies[i] == 0 && m[i] > 0.0).collect();
+                let mut hist = [0usize; 14];
+                for &i in &land {
+                    hist[cartalith_civ::classify_biome(ws.temperature[i] as f64, ws.rainfall[i] as f64) as usize] += 1;
+                }
+                let nl = land.len().max(1) as f64;
+                let frz_land = 100.0 * land.iter().filter(|&&i| ws.temperature[i] < 0.0).count() as f64 / nl;
+                let biomes: Vec<String> = (1..13).map(|k| format!("{} {:.2}", cartalith_civ::BIOME_KEYS[k - 1], 100.0 * hist[k] as f64 / nl)).collect();
+                let sea: Vec<f64> = (0..n).filter(|&i| m[i] <= 0.0).map(|i| ws.temperature[i] as f64).collect();
+                let sea_t = sea.iter().sum::<f64>() / sea.len().max(1) as f64;
+                let mut lm: Vec<f64> = m.iter().copied().filter(|&x| x > 0.0).collect();
+                lm.sort_by(f64::total_cmp);
+                let med = lm.get(lm.len() / 2).copied().unwrap_or(f64::NAN);
+                let pr = plat.iter().map(|&i| m[i]).sum::<f64>() / plat.iter().map(|&i| m_off[i]).sum::<f64>().max(1.0);
+                let still = 100.0 * plat.iter().filter(|&&i| m[i] >= 3000.0).count() as f64 / plat.len().max(1) as f64;
+                let lakes = civ.water_bodies.iter().filter(|&&v| v == 2).count();
+                println!(
+                    "IL seed {seed} km {width} arm {spec}: peak {:.0} share_off {share:.4} Lmean_m {mean_m:.0} shift {shift:.2} | L_T {tm:.2} L_frozen {fr:.2} | F3000 {f3:.1} (n {}) frozen_land {frz_land:.2} | sea_T {sea_t:.2} | median_m {med:.0} | plat {pr:.3} still {still:.1} (n {}) | lake_cells {lakes} | {}",
+                    p.peak_m,
+                    c3.len(),
+                    plat.len(),
+                    biomes.join(", "),
+                );
+                // The Earth-calibration bands (owner, 2026-11-29: "you don't see the Netherlands sitting year round at
+                // 1 degree c"): on the planet, land below 500 m in this arm's own heights, mean annual temperature per
+                // 10-degree latitude band and hemisphere (the climate model's own latitude, `lat_at`); and the
+                // area-weighted (cos latitude) means of all cells, land and sea.
+                if p.world {
+                    let lat = |y: usize| cartalith_climate::lat_at(y, gh, true, 90.0, -90.0);
+                    let mut bands = Vec::new();
+                    for b in 0..9 {
+                        for (hemi, sign) in [("N", 1.0), ("S", -1.0)] {
+                            let (lo, hi) = (b as f64 * 10.0, b as f64 * 10.0 + 10.0);
+                            let c: Vec<usize> = (0..n)
+                                .filter(|&i| {
+                                    let l = sign * lat(i / gw);
+                                    l >= lo && l < hi && m[i] > 0.0 && m[i] < 500.0 && civ.water_bodies[i] == 0
+                                })
+                                .collect();
+                            let t = c.iter().map(|&i| ws.temperature[i] as f64).sum::<f64>() / c.len().max(1) as f64;
+                            // A band with no such land prints a dash, never a 0.
+                            bands.push(if c.is_empty() { format!("{hemi}{lo:.0} -") } else { format!("{hemi}{lo:.0} {t:.1} ({})", c.len()) });
+                        }
+                    }
+                    let wmean = |f: &dyn Fn(usize) -> bool| {
+                        let (mut a, mut w) = (0.0, 0.0);
+                        for i in (0..n).filter(|&i| f(i)) {
+                            let c = lat(i / gw).to_radians().cos();
+                            a += c * ws.temperature[i] as f64;
+                            w += c;
+                        }
+                        a / w.max(1e-9)
+                    };
+                    println!(
+                        "BAND seed {seed} arm {spec}: global {:.2} land {:.2} sea {:.2} | {}",
+                        wmean(&|_| true),
+                        wmean(&|i| m[i] > 0.0),
+                        wmean(&|i| m[i] <= 0.0),
+                        bands.join(", "),
+                    );
+                }
+            }
+        }
+    }
+}

@@ -482,13 +482,14 @@ fn province_harness() {
 /// City without a reprovince does not take its old province's seat with it.
 #[test]
 fn provinces_follow_terrain_through_reprovince_and_polity_move() {
-    // Seed 912345 since Ruling IJ (2026-11-29): on IJ's world 483920 at 384 gives every faction one province (6 of 6),
-    // so nothing grows; 912345 has 7 provinces and the growth moves 1 159 cells (measured).
-    let (_, a, gh, _) = generate(912345, 384, 0.0);
+    // Seed 12345 since Ruling IL (2026-11-29): on IL's world 912345 at 384 gives every faction one province (6 of 6), so
+    // nothing grows; 12345 has 8 provinces and the growth moves 1 150 cells (measured). Seed 912345 from Ruling IJ, when
+    // 483920 had one province per faction.
+    let (_, a, gh, _) = generate(12345, 384, 0.0);
     let (vor, _) = cartalith_civ::civ_generate_provinces(&a.settlements, &a.territory, 384, gh);
     assert!(!a.provinces_follow_terrain);
     assert_eq!(a.provinces, vor, "strength 0: the nearest-seat split");
-    let (_, mut b, gh, _) = generate(912345, 384, 0.6);
+    let (_, mut b, gh, _) = generate(12345, 384, 0.6);
     assert!(b.provinces_follow_terrain);
     let (vor, vlist) = cartalith_civ::civ_generate_provinces(&b.settlements, &b.territory, 384, gh);
     assert_eq!(format!("{:?}", b.province_list), format!("{vlist:?}"), "ids, names and seats unchanged");

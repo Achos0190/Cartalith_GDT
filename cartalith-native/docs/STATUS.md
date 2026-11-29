@@ -96,8 +96,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   1.3x the range peak (`peak_earth`, Ruling IE). Land heights follow Earth's hypsometric curve by a monotone remap that
   keeps coastlines, crests and height order and protects high plateaus in orogen belts (`hypsometry_earth`, Ruling IH,
   `HEIGHT_DISTRIBUTION_SCOPE.md`); plateaus get no special climate handling. Closed basins keep their depth under the
-  remap and the belt's edge is softened (`hypsometry_ii`, Ruling II). The climate's sea-level base is lowered with the
-  remap so lowlands keep their pre-remap warmth and height cools at the same lapse (`hypsometry_climate`, Ruling IJ).
+  remap and the belt's edge is softened (`hypsometry_ii`, Ruling II). The remap is gentler: each unprotected land cell
+  keeps a quarter of its own height (`hypsometry_il`, Ruling IL), and the climate is the unchanged model at those heights;
+  Ruling IJ's lowered sea-level base (`hypsometry_climate`) is off for new worlds and kept for saves made with it.
 - **Geology.** A lithology model gives every cell a rock type (`geology_model`), viewable as a map layer. The rock-aware
   processes of `GEOLOGY_FIRST_SCOPE.md` (rock-aware stream power, threshold hillslope, karst, rock-dependent carving) are
   built but **off in the app** (`geology_processes`, `relief_model`, `geology_karst`, `geology_carve`; GF-9 waits,
@@ -1082,6 +1083,23 @@ in `civilization_workspace.gd::_refresh_civ_data`, CARTO's label list on `place_
 before the rename keeps its move, size and hide under the new key; edited text follows the new name unless it was retyped
 with the Label tool. A labelling pass re-files an edit whose key moved by `tid` (`LabelBridge::remember_pins`). Drive phase
 `placeedit`. Leftover (the town plan's title not movable by the Label tool) is in `OUTSTANDING_WORK.md`.
+
+### Ruling IL (2026-11-29)
+
+A gentler lowland remap behind the hidden `hypsometry_il` (read only with `hypsometry_earth` on): every unprotected land cell
+keeps `cartalith_terrain::hypsometry::IL_KEEP_SHARE` (0.25) of its own height above the sea on top of Ruling IH's curve
+(`remap_land_heights`' `keep`; plateaus, basin depths, coast, crest and order kept). The app's `params::defaults()` turns
+Ruling IJ's base shift (`hypsometry_climate`) off with it: re-measured for the gentler remap (the lowland's remapped mean 729 m
+against IJ's 302 m), the shift froze the belts again (95-100 % at and above 3 km) and kept savanna near none. The owner chose
+keep 0.25 with no shift from the measured table. Five seeds at 800 / 1 200 / 2 400 km
+(`peak_refit_harness::measure_lowland_remap_il`): lowland 6.8 / 8.2 / 10.1 C above the remap-off world (II's 9.1-13.4; per
+world 15.3-19.1 C); desert and savanna 75-94 % of the way from IJ's world to II's; frozen at and above 3 km 69 / 72 / 76 %
+(II 70 / 73 / 78, IJ 99-100); all frozen land 19-33 % above II's; sea temperature as II's; plateau bar held; lake area not
+below II's; median land 0.9-1.1 km. On an Earth-width planet (2048 x 1024, five seeds) land below 500 m sits within 3 C of
+Earth's zonal annual means from 80 N to 50 S, global mean 14.2 C; the southern polar bands run 3-24 C warm in every arm but
+IJ because the climate model is hemispherically symmetric (Earth's are Antarctica's). The Earth values are recalled, to
+confirm against a cited climatology. Evidence `docs/evidence/lowland-remap-il-2026-11-29/`; frames
+`C:/cw/owner_visuals_2026-11-29/world_seed*_il.png`, `planet40k_seed*_il.png`; what is left is in `OUTSTANDING_WORK.md`.
 
 ### Ruling IJ (2026-11-29)
 

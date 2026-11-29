@@ -1,0 +1,85 @@
+Ruling IL (owner, 2026-11-29): a gentler lowland remap. Built: hidden switch hypsometry_il, keep share 0.25, with Ruling IJ's
+climate base shift (hypsometry_climate) turned off in the app's params::defaults. Owner's go, 2026-11-29: "k = 0.25, no base shift".
+
+Harness: cartalith-godot peak_refit_harness::measure_lowland_remap_il (ignored, asserts nothing):
+  cargo test --release -p cartalith-godot --lib -- --ignored measure_lowland_remap_il --nocapture --test-threads=1
+  (IL_ARMS, IL_SEEDS, IJ_WIDTHS, IL_GW select arms, seeds, widths, grid width; default off;ii;ij;il, the five seeds below,
+  800/1 200/2 400/40 075 km, 384 cells wide.)
+Worlds: seeds 483920, 912345, 246371, 83744, 51203 at 800 / 1 200 / 2 400 km (384 wide) and the planet (40 075 km, 384 and
+2048 wide), params::defaults(), CPU, six factions. Arms: off (no remap), ii (Ruling IH + II, base unshifted), ij (the same with
+IJ's base shift, the app before this ruling), il (this ruling). L = land in both off and ii that ii puts below 1 000 m (an
+input, as in IJ's harness). Candidate arms (k<keep>, t<median target m>, e<IJ constant or n = shift off>) ran on a temporary
+engine hook, sweep_hook.txt; the committed switch's il arm reproduces the hook's k0.25,en rows exactly at all 20 worlds.
+Files: rows_pass1.txt (k 0.25/0.4/0.55/0.7, t800, t1200, shift off), rows_pass2.txt (k 0.45/0.5), rows_pass3.txt (IJ's shift
+re-measured for k0.25 and k0.5, and the il switch; its "shift" column misprints 9.38-15.02 for the hook arms because the
+override was cleared before printing -- the generation used the stated constant, see their L_T), rows_planet2k.txt (planet
+at 2048 x 1024, with BAND rows). table_*.txt = summ.py (seed means per width), bands_planet2k.txt = bands.py.
+
+THE CHANGE (cartalith_terrain::hypsometry::remap_land_heights' keep, IL_KEEP_SHARE 0.25)
+u' = k u + (1 - k) remap(u): every unprotected land cell keeps a quarter of its own height above the sea on top of Ruling IH's
+curve (fitted as before). Protected plateaus, basin depths, coast, crest and height order are kept by both terms. keep = 0 is
+bit-for-bit Ruling IH/II. The climate is the unchanged model at the remapped heights (no base shift, no term).
+
+WHY NO BASE SHIFT (measured, rows_pass3): IJ's constants re-measured for the gentler remap (LOWLAND_SUBSTRATE_SHARE 0.342 is
+the off arm's and does not move; the remapped lowland's mean is 729 m at k0.25, 1 158 m at k0.5, against IJ's 302 m) put the
+lowland back on the remap-off world's temperature by construction, and with it: frozen at/above 3 000 m 95-100 % (k0.25) /
+84-96 % (k0.5), savanna 0-1.4 %, desert at the off world's share, sea 4-13 C colder. The owner's guides (desert and savanna
+50-70 % or more of the way from IJ to II, snow near II's, lowlands up to II's ~19 C) cannot be met with the shift on.
+
+REGIONAL BARS (seed means; per-world range where given)                      800 km        1 200 km      2 400 km
+  lowland mean T minus off      II                                          +9.1          +10.9         +13.4
+                                IJ                                          -0.3          -0.2          +0.2
+                                IL                                          +6.8          +8.2          +10.1
+  lowland mean T, IL per world: 15.3-19.1 C (II 18.6-21.3)                   owner: "Lowlands can come up to a good 19?"
+  desert / savanna, % of the way from IJ to II, IL                          92 / 94       87 / 87       87 / 75
+     (k0.4: 83/76, 75/61, 71/49; k0.5: 72/63, 64/49, 57/43; off: 9-14 / 33-35)
+  desert % land  off / II / IJ / IL                                         11.7/21.1/10.7/20.2  9.8/22.0/8.5/20.2  7.7/22.0/5.4/19.8
+  savanna % land off / II / IJ / IL                                         1.70/4.41/0.24/4.14  1.59/4.61/0.00/4.03 1.43/4.38/0.00/3.28
+  tropical forest % land off / II / IJ / IL                                 4.9/24.2/1.5/19.7    4.3/23.3/0.0/17.7   4.1/24.2/0.0/16.1
+  boreal / tundra / ice, IL (off)                                           3.3/13.8/4.3 (5.4/18.1/10.1)  3.4/13.4/5.4 (7.6/21.0/13.1)  3.7/12.7/6.6 (8.8/25.4/18.3)
+  frozen at/above 3 000 m       off / II / IJ / IL                          51/70/99/69   52/73/100/72  60/78/100/76
+  all frozen land               off / II / IJ / IL                          20.8/9.4/27.8/11.1  25.5/10.3/31.8/12.7  34.7/10.4/36.4/13.9
+     (IL +19 / +23 / +33 % of II's; the owner's guide was about +15 %; k0.4 +41 / +50 / +66 %)
+  sea mean T minus off          II = IL = 0.0; IJ -9.4 / -11.1 / -13.3
+  plateau bar (ratio, % still >= 3 km)                                       IL 1.001, 99.9 at every width: HELD
+  lake area against off         II 0.81 / 0.97 / 0.80; IL 1.08 / 0.86 / 0.80: not below II's (Ruling II's bar): HELD
+  median land height            off 2 175 / 2 491 / 2 903; II and IJ 425 / 416 / 417; IL 904 / 1 003 / 1 127 m (Earth 420.5;
+                                owner: "lowlands may sit somewhat above Earth's curve")
+
+THE PLANET (40 075 km, 2048 x 1024, five seeds): bands_planet2k.txt; table_planet2k.txt.
+  Land below 500 m, annual mean temperature per 10-degree band, against Earth. EARTH VALUES ARE RECALLED, NOT CITED: zonal-mean
+  annual surface air temperature as reanalysis climatologies plot it (NCEP/NCAR, ERA5; e.g. Hartmann, Global Physical
+  Climatology, ch. 1), to confirm against a tabulated, cited climatology. Bar: +-3 C per band.
+  IL is within 3 C of Earth from N80 to S50 (largest +2.9 at N40 and S30); global / land / sea means 14.2 / 9.3 / 19.5 C
+  (Earth about 14-15 / 8-9 / 17, recalled). II is within 3 C from N70 to S60; off within 3 C from N80 to S50 except S30 (+3.2); IJ is 13-15 C
+  under Earth in every band (global 1.3 C): the uniform base shift, a remap artefact.
+  Bands beyond 3 C, and the model's own reason (not the remap; present in every arm but IJ):
+    S60 / S70 / S80 (+3.3 / +13.3 / +23.5 for IL): the climate model is hemispherically symmetric -- t_sea = pole_temp +
+      (eq - pole_temp) cos(lat), pole_temp -25 C at both poles -- while Earth's southern zonal means are set by Antarctica's
+      2-3 km ice plateau and sea ice. The lowland below 500 m there is sea-level land on the symmetric curve. Matching it would
+      be a model input (a colder southern pole or a polar-continent term), not this ruling's.
+    N0-S20 run +1 to +2.4 everywhere: the model's equator_temp of 30 C (Earth about 26-27). Within the bar.
+  Planet biome shares (seed means) desert / savanna / tropical / boreal / tundra / ice %: off 0.4/0.3/2.3/5.7/19.0/53.2;
+  II 18.1/6.1/12.5/4.5/12.9/27.3; IJ 0.7/0.0/0.0/3.3/19.3/49.8; IL 13.7/4.1/9.6/4.2/14.7/33.0. Frozen at/above 3 km: off 73,
+  II 82, IJ 100, IL 81 %; all frozen land 67 / 37 / 62 / 44 %. Median land 3 286 / 415 / 415 / 1 133 m. IL is 75 % (desert)
+  and 67 % (savanna) of the way from IJ to II on the planet.
+
+FRAMES (looked at): C:/cw/owner_visuals_2026-11-29/world_seed912345_il.png, world_seed483920_il.png (800 km, 2048 x 1311:
+BEFORE | II | IJ | IL, default view and the whole world clean; BEFORE and II are the hl_ov / ov_scratch frames, made before
+Ruling IJ's ecotone render, so their hot plains show the old hard ramp switch), planet40k_seed912345_il.png and
+planet40k_seed483920_il.png (2048 x 1024, all four arms rendered by this build through the app's generate, clean view, with
+each column's biome shares and means from the same seed's 2048-wide harness world and the five-seed band table).
+  912345: IJ's white belts are back to II's narrow snow crests; the lowland reads tan and olive with a green south, between
+  BEFORE and II. 483920: the southern plain is warm sand with a soft orange core (II's saturated strip is half as wide and
+  ramps softly); the central and northern belts are no longer white. Planet: IL looks like II without the broad orange band.
+
+PINS: see the commit message and the rows' notes (fh_r2_baseline AT_CURRENT, g1_baseline): attributed with params::defaults()
+at hypsometry_il off and hypsometry_climate on (all 12 ignored fh_r2 / g1 tests held on today's pins), then re-recorded.
+  Moved with both as shipped: fh_r2 AT_CURRENT relations/belief/urban on 20 of 20 rows (roster none); G1_0 manpower on
+  20 of 20 (governments none); ea0's standing triple (128, 10, 152) -> (139, 12, 139), E > 1 114 -> 119, the six sweep
+  hashes, the industrial standing triple (246, 1, 43) -> (250, 1, 39). Knowledge fixtures regenerated. The province-growth
+  test moves to seed 12345 (912345 at 384 now has one province per faction).
+MUTANTS (C:/cw/il_scratch/mutate.py: exact literal, once, restored in finally): 8 of 8 killed. hypsometry_il on in
+WorldParams::defaults; keep 0 in the remap call; IL_KEEP_SHARE 0.25 -> 0.3; the blend reversed; params::defaults with
+hypsometry_il off; params::defaults keeping hypsometry_climate on; the load-when-absent row removed; the key not withheld
+from the assistant.

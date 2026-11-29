@@ -1275,6 +1275,19 @@ pub struct WorldParams {
     /// `params::defaults`, `false` when a save lacks the key. Must never move a world generated
     /// with it off, or with `hypsometry_earth` off. `DECISIONS.md` §7p.
     pub hypsometry_climate: bool,
+    /// **Ruling IL: a gentler lowland remap** (owner, 2026-11-29). Read only with
+    /// [`Self::hypsometry_earth`] on. Ruling IH's curve took the lowland from 0.7-4 km to under 1 km,
+    /// so under the unchanged lapse the lowland warmed 9-13 C (Ruling II's world), and Ruling IJ's
+    /// uniform base shift that undid it also made the protected belts 99-100 % frozen, the sea
+    /// 9-15 C colder, and took away the warm desert and savanna. On, every unprotected land cell keeps
+    /// [`cartalith_terrain::hypsometry::IL_KEEP_SHARE`] of its own height above the sea on top of the
+    /// curve's (`remap_land_heights`' `keep`), so the lowland keeps a quarter of its old height and
+    /// spread and its climate comes out of the unchanged model at that height; the app turns Ruling
+    /// IJ's base shift off with it (`cartalith-godot`'s `params::defaults`). A hidden key
+    /// (`params::NOT_OFFERED`): **`false` here**, `true` in `cartalith-godot`'s `params::defaults`,
+    /// `false` when a save lacks the key. Must never move a world generated with it off, or with
+    /// `hypsometry_earth` off. `DECISIONS.md` §7p.
+    pub hypsometry_il: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
     pub river_density: f64,
@@ -1810,6 +1823,7 @@ impl WorldParams {
             hypsometry_earth: false,
             hypsometry_ii: false,
             hypsometry_climate: false,
+            hypsometry_il: false,
             map_width_km: 800.0,
             carve_rivers: true,
             river_density: 1.0,
@@ -3892,6 +3906,9 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             Some(&protect),
             basins,
             cartalith_terrain::hypsometry::EARTH_MEDIAN_LAND_M,
+            // Ruling IL (`WorldParams::hypsometry_il`): each unprotected cell keeps a share of its own height;
+            // off, 0.0 and Ruling IH's curve bit for bit (`0 * u + 1 * r == r`).
+            if p.hypsometry_il { cartalith_terrain::hypsometry::IL_KEEP_SHARE } else { 0.0 },
         );
     }
     drop(belt_weight);
