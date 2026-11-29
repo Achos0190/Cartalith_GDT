@@ -21,8 +21,8 @@
       "reason": "no HTML work (owner, 2026-11-08); html/ is on hold"
     },
     {
-      "glob": "cartalith-native/docs/CHANGELOG.md",
-      "reason": "the port's CHANGELOG.md is retired; record progress in STATUS.md"
+      "glob": "archive/*",
+      "reason": "archive/ holds frozen history (Ruling IG); append nothing, trust no status in it. Record progress in STATUS.md"
     }
   ],
   "protected_path_regex": [
