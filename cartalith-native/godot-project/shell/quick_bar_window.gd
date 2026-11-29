@@ -315,7 +315,7 @@ func setup(a) -> void:
 	_detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	left.add_child(_detail)
-	_add_btn = _button(left, "＋ Add to bar", _add_selected)
+	_add_btn = _button(left, "+ Add to bar", _add_selected)
 	_add_btn.name = "Add"
 	_foot = DccTheme.label("", "text_ghost", DccTheme.FS_MICRO)
 	_foot.name = "Foot"
@@ -772,7 +772,7 @@ func _on_tab_changed() -> void:
 func _apply_target_chrome() -> void:
 	_diag.visible = _target == "share" or _target == "replace"
 	_builtin_lbl.visible = _target == "share" or _target == "replace"
-	_add_btn.text = "＋ Replace the slot" if _target == "replace" else "＋ Add to bar"
+	_add_btn.text = "+ Replace the slot" if _target == "replace" else "+ Add to bar"
 	_reset_btn.text = "Put every built-in back" if _target == "replace" else "Reset to empty"
 	match _target:
 		"bar":

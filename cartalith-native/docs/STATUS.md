@@ -511,6 +511,27 @@ still shared (was 15), every one by data or ladder popups numbered from 0 (icon 
 quality ladders, Window's workspace list), none pinnable; the per-form row counts and the before-picture dump were not
 re-taken (no row was added or removed, only ids changed).
 
+### Quick bar glyphs on Android (2026-11-29)
+
+Owner report: the tablet quick bar's `+` did not show on Android. Cause (read at `quick_bar.gd`): the chip was U+FF0B
+FULLWIDTH PLUS (and the overflow chip U+22EF), in no bundled face and in no non-CJK Android font; Windows drew it through
+Segoe UI Symbol and hid the bug. Now the chips are Plex Mono's own `+` and `…` (and `quick_bar_window.gd`'s two button
+labels), with the overflow chip's nudge re-measured (`_nudge(_more, -3)`, the `+` needs none; `_alignment_probe.gd` desktop and
+tablet green). **Audit:** 107 distinct non-ASCII codepoints in the shell's string literals; 26 are in both bundled faces, **81 are
+in only one or neither** (9 Fira Sans only, 12 Plex only, 60 neither: `▸` x246, `●`, `⧉`, `⇧`, `✓`, `✕`, `⚠`, the
+markdown editor's box-drawing). Read from the OnePlus 6T's own `/system/fonts` and `/product/fonts` (adb pull, 2026-11-29, every
+cmap read by `cartalith-native/tools/font_coverage.py`, Noto Sans CJK excluded because it holds U+FF0B and the 6T still drew
+tofu): **all 81 are carried by a non-CJK system font; U+FF0B was the only codepoint with none.** The Pad's own fonts were not
+read (not connected). A bundled subset symbol font was weighed and not added: it needs a download, a subsetter (fontTools is not
+installed), a licence file and changes 246 visible `▸` glyphs, against one substituted character; add one (Noto Sans Symbols 2, SIL
+OFL 1.1, subset to the 81) only if the Pad run below lists a `NONE`. **Guard:** `godot-project/_glyphcover_probe.gd`
+(headless, `--script`; `-- --self-test` injects U+FF0B) fails on any string codepoint that is not in both bundled faces or in
+its `SYSTEM_FALLBACK_OK` list (the 6T measurement); mutants: `＋` back in `quick_bar.gd` and in `quick_bar_window.gd`
+turn it red, `⋯` (allowed) survives as the control. **Windowed:** `godot-project/tools/quickbar_glyph_drive.gd` on tablet
+(1700x1000 touch) and desktop re-fonts the chip with no system fallback (the Android mimic), measures the glyph's ink by
+difference (`+` 16 px; the old U+FF0B draws Godot's 88 px "FF 0B" tofu box) and clicks the chip to open Customise; the phone has
+no quick bar (CQ-6). Device leg: `OUTSTANDING_WORK.md`, "Device passes".
+
 ### Menu reorganisation proposal, Ruling IA (2026-11-29)
 
 `MENU_REORGANISATION_PROPOSAL.md` (queue item 5a) designs Ruling IA from `MENU_FUNCTION_AUDIT.md`: two placement axes (the eight menus for global jobs, one home each; the palette, cartwheel, card and Context panel for what the selected domain, tool or object offers), every audited function's new home in a move table, the card per object kind, the phone's written exceptions, a pin-key migration rule (`CommandIndex._disambiguate_pin_keys`, `DccSettings` `[quick_bar]`), milestones IA-0 to IA-7 with bars, and owner questions Q1-Q14. Interactive mockup: `design/menu-reorg-2026-11-29/index.html` (colours from `dcc_theme.gd`). **Proposal only: no product code changed, nothing built; the owner's answers are pending.**

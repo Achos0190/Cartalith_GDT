@@ -7159,7 +7159,7 @@ func open_assistant_settings() -> void:
 	assistant_settings_window.open()
 
 ## `Preferences ▸ Quick bar…`: the Customise window for the pinned commands (CQ-3). The one
-## method the menu row, the `＋` chip, `⋯ ▸ Customise…` and a pin's right-click all call.
+## method the menu row, the `+` chip, `… ▸ Customise…` and a pin's right-click all call.
 func open_quick_bar_window() -> void:
 	quick_bar_window.open()
 

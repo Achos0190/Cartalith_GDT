@@ -6,7 +6,7 @@ extends RefCounted
 ##
 ## ## What it is, and the order it commits
 ##
-## The caller hands it `items`, the pin controls that are on screen, in order (the Assistant chip, `＋`, `⋯` and the drawer's
+## The caller hands it `items`, the pin controls that are on screen, in order (the Assistant chip, `+`, `…` and the drawer's
 ## Customise row are never in it: they are not pins and cannot move). `update()` takes the finger's position in GLOBAL canvas
 ## coordinates and finds the drop index: the number of OTHER items whose centre the finger has passed, which is the index
 ## the lifted pin takes in the list once it is out of its old place. The marker (a thin accent bar, a `top_level` child of the

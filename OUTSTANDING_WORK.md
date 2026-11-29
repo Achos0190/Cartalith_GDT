@@ -139,6 +139,7 @@ GUI, then engine, then the LLM interface).
 - (held: no HTML work, owner 2026-11-29) Reference: v2.71's function index and drift file (the file is in `reference/`; neither exists). `RC_ENGINE_CHANGES.md`.
 
 ### Device passes (owner-run)
+- **Quick bar `+` on the Pad** (owner report 2026-11-29, fixed off-device: STATUS "Quick bar glyphs on Android"). On the next APK open the tablet quick bar and confirm the `+` and, with many pins, the `…` chip draw; then `adb -s <pad> pull /system/fonts` and `/product/fonts` into a folder and run `python -I -X utf8 cartalith-native/tools/font_coverage.py <folder>`: any `NONE` line is a glyph empty on the Pad (add a subset symbol font then). `quick_bar.gd`, `_glyphcover_probe.gd`.
 - Ruling IF on the 6T and the Pad: select, drag, resize and hide a settlement's name with the Label tool; the right-click card (hold) on a hand-placed name.
 - Timeline restyle on the 6T and Pad, and the owner's own vault through the import prompt (the ladder leftovers' device legs).
 - MS-10 on the 6T, a tablet and a 4K window; MS-1 B7, B9 export half, B10. `MOBILE_SHELL_PROPOSAL.md`.

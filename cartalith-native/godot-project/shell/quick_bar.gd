@@ -21,8 +21,8 @@ class_name DccQuickBar
 ## the window's minimum width past 1 600 px (`app.gd::_install_tool_palette_bar`). A row of up
 ## to 24 chips would do the same, and `MISTAKES.md` records the shape three times ("Read a
 ## layout that overflows the screen"). So this node reports a minimum that does NOT depend on
-## how many pins it holds -- the `＋` chip's width -- takes whatever width the bar has left
-## (`SIZE_EXPAND_FILL`), shows the pins that fit and puts the rest behind a `⋯` chip's
+## how many pins it holds -- the `+` chip's width -- takes whatever width the bar has left
+## (`SIZE_EXPAND_FILL`), shows the pins that fit and puts the rest behind a `…` chip's
 ## `PopupMenu`, in pin order. The shown count is computed from the width this node was GIVEN,
 ## not from the window's. No chip label uses `clip_text` (it collapses a Label's minimum to 1);
 ## a long title is cut in code (`MAX_LABEL_CHARS`) and the full title is the tooltip.
@@ -30,8 +30,8 @@ class_name DccQuickBar
 ## ## Where pins are edited (CQ-3)
 ##
 ## All adding happens in the Customise window (`QuickBarWindow`, `Preferences ▸ Quick bar…`),
-## which the `＋` chip, the `⋯` menu's last row and a chip's right-click menu all open. The
-## interim grouped menu CQ-2 hung off `＋` is gone: the window lists the same pinnable rows, with
+## which the `+` chip, the `…` menu's last row and a chip's right-click menu all open. The
+## interim grouped menu CQ-2 hung off `+` is gone: the window lists the same pinnable rows, with
 ## search and the reasons for the rest, so keeping both would be two ways to do one thing. A
 ## chip's right-click menu still removes or moves it in place.
 ##
@@ -65,17 +65,17 @@ class_name DccQuickBar
 ## is not in `_chips`, is not counted by `pin_count()`, and is not part of the 24-pin cap. It is
 ## re-evaluated, with no index build, whenever `DccSettings.assistant_hub` announces a change, so it
 ## follows a setting inside the same call. It does not change `_get_minimum_size()`: when the bar is
-## too narrow for it, it moves into the `⋯` menu's first row rather than widening the shell.
+## too narrow for it, it moves into the `…` menu's first row rather than widening the shell.
 
 ## The gap between chips: the palette strip's own `separation` (`DccWidgets.tool_strip`).
 const GAP := 5
 ## Longest chip label in characters before it is cut with an ellipsis. A labelled judgement:
 ## about the width of "Journey planner" in the small mono face; the full title is the tooltip.
 const MAX_LABEL_CHARS := 16
-## The id of the `Customise…` row in the `⋯` and chip menus. Far above any pin index (the `⋯`
+## The id of the `Customise…` row in the `…` and chip menus. Far above any pin index (the `…`
 ## menu numbers its pins 0..23) so the two never collide.
 const ID_CUSTOMISE := 1000
-## The `⋯` menu's Assistant row and the Assistant chip's menu rows (CQ-7); above any pin index.
+## The `…` menu's Assistant row and the Assistant chip's menu rows (CQ-7); above any pin index.
 const ID_ASSISTANT := 1001
 const ID_ASSISTANT_HIDE := 1002
 ## Ruling DQ: the Assistant chip's menu lists the profiles; row `i` carries id `ID_PROFILE_BASE + i`.
@@ -100,9 +100,9 @@ const MARK_OFF := "○ "
 var _app
 ## Pinned chips in pin order, one per stored pin (hidden ones are overflow).
 var _chips: Array[Button] = []
-## The `＋` chip: always present, last.
+## The `+` chip: always present, last.
 var _plus: Button
-## The `⋯` overflow chip: shown only while at least one pin does not fit.
+## The `…` overflow chip: shown only while at least one pin does not fit.
 var _more: Button
 ## The conditional Assistant chip (CQ-7): always a child, visible only while `_assistant_state` is not
 ## hidden and it fits. NOT a pin (module header).
@@ -111,7 +111,7 @@ var _assistant: Button
 var _assistant_state := {"state": AssistantChip.HIDDEN, "reason": ""}
 ## The menu the Assistant chip's right-click pops up (Hide, Customise).
 var _assistant_menu: PopupMenu
-## The menus the `⋯` chip and a pin's right-click pop up.
+## The menus the `…` chip and a pin's right-click pop up.
 var _more_menu: PopupMenu
 var _chip_menu: PopupMenu
 ## The pin the open chip context menu belongs to.
@@ -141,19 +141,18 @@ func _init() -> void:
 	name = "QuickBar"
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	clip_contents = true
-	## Created BEFORE the `＋` chip so it is the first child and the first thing drawn (scope s.5:
-	## "first chip of the quick cluster"); pins are inserted before `＋`, hence after it.
+	## Created BEFORE the `+` chip so it is the first child and the first thing drawn (scope s.5:
+	## "first chip of the quick cluster"); pins are inserted before `+`, hence after it.
 	_assistant = _make_chip(AssistantChip.LABEL, _on_assistant_pressed)
 	_assistant.name = "QuickBarAssistant"
 	_assistant.visible = false
 	_assistant.gui_input.connect(_assistant_input)
 	_assistant.gui_input.connect(func(ev: InputEvent): _long_press_input(ev, _assistant, _open_assistant_menu))
-	_plus = _make_chip("＋", _on_plus_pressed)
+	_plus = _make_chip("+", _on_plus_pressed)
 	_plus.name = "QuickBarPlus"
-	_nudge(_plus, 1)
-	_more = _make_chip("⋯", _on_more_pressed)
+	_more = _make_chip("…", _on_more_pressed)
 	_more.name = "QuickBarMore"
-	_nudge(_more, -1)
+	_nudge(_more, -3)
 	_more.visible = false
 	_more_menu = PopupMenu.new()
 	_chip_menu = PopupMenu.new()
@@ -190,12 +189,14 @@ func _make_chip(text: String, on_press: Callable) -> Button:
 	return b
 
 ## Shifts a chip's text down by `dy` px (up when negative) by moving its content box, on every
-## stylebox state once (`normal` and `pressed` are one shared instance). Used for the two symbol
-## chips only: the `＋` and `⋯` glyphs have different vertical bearings in the mono face, so a
-## geometrically centred chip draws them 1.5 px high and 1 px low (measured by
-## `_alignment_probe.gd`, desktop, owner finding 2026-10-26). A labelled judgement, re-measured
-## per mode by that probe, not a font metric. A content box moves by half the margin difference,
-## so the margin change is twice the shift.
+## stylebox state once (`normal` and `pressed` are one shared instance). Used for the
+## `…` chip only (`+` needs none): both chips used to carry glyphs the bundled faces lack (`＋` U+FF0B,
+## `⋯` U+22EF, drawn from whatever the OS offered, and `＋` empty on Android: owner report 2026-11-29), whose
+## bearings the old nudges (+1, -1) were tuned to. They are Plex Mono's own `+` and `…` now; the `…`
+## sits on the baseline, so a geometrically centred chip draws it 2 px low (`_alignment_probe.gd`, desktop,
+## 2026-11-29: ink centre +2.0 px, then 0 with this shift) and the `+` 0 to 1 px low. A labelled
+## judgement, re-measured per mode by that probe, not a font metric. A content box moves by half the
+## margin difference, so the margin change is twice the shift.
 static func _nudge(b: Button, dy: int) -> void:
 	var seen := {}
 	for st in ["normal", "pressed", "hover", "disabled"]:
@@ -222,7 +223,7 @@ func pin_count() -> int:
 func shown_count() -> int:
 	return _shown
 
-## The titles of the pins behind the `⋯` chip, in pin order, as its menu lists them.
+## The titles of the pins behind the `…` chip, in pin order, as its menu lists them.
 func overflow_titles() -> PackedStringArray:
 	var out := PackedStringArray()
 	for c in _chips:
@@ -254,7 +255,7 @@ func refresh() -> void:
 		remove_child(c)
 		c.queue_free()
 	_chips.clear()
-	## CQ-8: only the pins shown in the ACTIVE domain get a chip; the cap and the `＋` tooltip speak of the
+	## CQ-8: only the pins shown in the ACTIVE domain get a chip; the cap and the `+` tooltip speak of the
 	## whole stored list, because that is what the cap limits.
 	var stored: Array = DccSettings.quick_bar_value("bar")
 	var pins: Array = DccSettings.quick_bar_pins_for("bar", current_domain())
@@ -439,7 +440,7 @@ static func run_pin_on(app, pin_key: String) -> String:
 # -- layout ---------------------------------------------------------------------------
 
 func _get_minimum_size() -> Vector2:
-	## CONSTANT: the `＋` chip. Never a function of the pin count (the module header).
+	## CONSTANT: the `+` chip. Never a function of the pin count (the module header).
 	if _plus == null:
 		return Vector2.ZERO
 	return Vector2(_plus.get_combined_minimum_size().x, float(cell_px()))
@@ -448,9 +449,9 @@ func _notification(what: int) -> void:
 	if what == NOTIFICATION_SORT_CHILDREN:
 		_layout()
 
-## Places the pins left to right that fit in the width this node has, then `⋯` (when any did
-## not fit), then `＋`. A hidden pin stays a child (so `refresh()` keeps owning it) and shows
-## in the `⋯` menu.
+## Places the pins left to right that fit in the width this node has, then `…` (when any did
+## not fit), then `+`. A hidden pin stays a child (so `refresh()` keeps owning it) and shows
+## in the `…` menu.
 func _layout() -> void:
 	var w := size.x
 	## Chips are the cell SQUARE tall (`cell_px()`), centred in the height this node was given. The
@@ -461,8 +462,8 @@ func _layout() -> void:
 	var y0 := roundf((size.y - h) * 0.5)
 	var pw := _plus.get_combined_minimum_size().x
 	var ow := _more.get_combined_minimum_size().x
-	## The Assistant chip leads the row when it is wanted and the bar can hold it beside `＋`. When it
-	## is wanted and does not fit it is shown in the `⋯` menu instead, so the bar's own minimum
+	## The Assistant chip leads the row when it is wanted and the bar can hold it beside `+`. When it
+	## is wanted and does not fit it is shown in the `…` menu instead, so the bar's own minimum
 	## width never depends on it (module header).
 	var aw := _assistant.get_combined_minimum_size().x
 	var wanted := String(_assistant_state["state"]) != AssistantChip.HIDDEN
@@ -471,7 +472,7 @@ func _layout() -> void:
 	var natural := 0.0
 	for c in _chips:
 		natural += c.get_combined_minimum_size().x + GAP
-	## `⋯` is needed when a pin does not fit OR the Assistant chip was moved into its menu.
+	## `…` is needed when a pin does not fit OR the Assistant chip was moved into its menu.
 	var all_fit := lead + natural + pw <= w
 	var assistant_in_more := wanted and not assistant_fits
 	var avail := (w - lead - pw - GAP) if all_fit and not assistant_in_more else (w - lead - pw - ow - 2 * GAP)
@@ -502,16 +503,16 @@ func _layout() -> void:
 		x += ow + GAP
 	fit_child_in_rect(_plus, Rect2(x, y0, pw, h))
 
-# -- the ＋ chip: add a pin -----------------------------------------------------------
+# -- the + chip: add a pin -----------------------------------------------------------
 
-## Opens the Customise window (CQ-3). The `＋` chip is the window's entry point on the bar;
+## Opens the Customise window (CQ-3). The `+` chip is the window's entry point on the bar;
 ## it stays live when the bar is full, because the window is also where a pin is removed and it
 ## states the cap's reason when an add is refused (scope s.3.5).
 func _on_plus_pressed() -> void:
 	open_customise()
 
 ## Opens `Preferences ▸ Quick bar…` through the app, the one method every entry point calls
-## (`menus.gd`'s row, this node's `＋`, `⋯ ▸ Customise…` and a pin's right-click), so they cannot
+## (`menus.gd`'s row, this node's `+`, `… ▸ Customise…` and a pin's right-click), so they cannot
 ## open different windows. A stub app without it says so in the status line, not silently.
 func open_customise() -> void:
 	if _app != null and _app.has_method("open_quick_bar_window"):
@@ -519,7 +520,7 @@ func open_customise() -> void:
 	else:
 		_say("The Customise window is not available here.")
 
-# -- the ⋯ chip: pins that did not fit ------------------------------------------------
+# -- the … chip: pins that did not fit ------------------------------------------------
 
 func _on_more_pressed() -> void:
 	_more_menu.clear()
