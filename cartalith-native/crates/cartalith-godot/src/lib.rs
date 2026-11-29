@@ -8186,9 +8186,9 @@ struct WorldGen {
     /// nothing Godot knows about. See `lod_worker`'s own module doc for why
     /// this is a Rust-side pool and not Godot's `WorkerThreadPool`.
     lod_worker: std::sync::Arc<lod_worker::LodWorker>,
-    /// **EF-9.4's per-world importance cache** (`ef9_bridge::Ef9Cache`): the
-    /// prepared rasters, Q2 policy inputs and tile scores
-    /// `lod_ef9_select` reads. A `RefCell` for the same reason [`Self::lod`]
+    /// **EF-9.4's per-world boost-field cache** (`ef9_bridge::Ef9Cache`): the
+    /// continuous model's `b(x)` and its background build, which
+    /// `lod_ef9_boost*` read. A `RefCell` for the same reason [`Self::lod`]
     /// is one: memoisation of a pure function of the world inside `&self`
     /// `#[func]`s, borrowed and released within one call.
     ef9: std::cell::RefCell<ef9_bridge::Ef9Cache>,

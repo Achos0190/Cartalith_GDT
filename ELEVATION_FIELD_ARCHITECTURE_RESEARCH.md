@@ -524,7 +524,7 @@ answer; what is left is `OUTSTANDING_WORK.md`'s.)*
 
 ## 8. EF-9 build plan
 
-> **Lean since 2026-11-29 (Ruling IG).** The full original is frozen as `archive/ELEVATION_FIELD_ARCHITECTURE_RESEARCH_2026-11-29.md`. The design reasoning of EF-0 to EF-8, the bars (4, 8.2), the continuous effective level (8.5) and the owner questions are kept; the 8.1 re-opening, the built EF-9.0 to EF-9.4 milestone bodies and the 8.4 findings were cut. **Open:** EF-9.5 (keep importance current after an edit; no function yet) and the check of what in `ef9_bridge.rs` is dead (`OUTSTANDING_WORK.md`).
+> **Lean since 2026-11-29 (Ruling IG).** The full original is frozen as `archive/ELEVATION_FIELD_ARCHITECTURE_RESEARCH_2026-11-29.md`. The design reasoning of EF-0 to EF-8, the bars (4, 8.2), the continuous effective level (8.5) and the owner questions are kept; the 8.1 re-opening, the built EF-9.0 to EF-9.4 milestone bodies and the 8.4 findings were cut. **Open:** EF-9.5 only (keep importance current after an edit; no function yet, see its note below). The dead-code check of `ef9_bridge.rs` was done 2026-11-29: the discrete model's `lod_ef9_select` and `lod_request_tile_conformed` were removed (`STATUS.md`).
 
 Written 2026-09-27 after Ruling AZ (`LARGE_ITEM_RULINGS.md`, dated 2026-09-28:
 *"Research tracks to start: … importance-driven refinement (EF-9)"*). EF-9.0 …
@@ -582,6 +582,8 @@ Mixed-level edges, engine-side. Built. Cut 2026-11-29 (Ruling IG); the full text
 Wired into the viewport behind a setting, then redesigned as the continuous effective level of 8.5. Built. Cut 2026-11-29 (Ruling IG); the full text is in `archive/ELEVATION_FIELD_ARCHITECTURE_RESEARCH_2026-11-29.md` under the same heading.
 
 #### EF-9.5 · Keep importance current after an edit
+
+**Status 2026-11-29: not built, not dropped by any ruling, and its premise has moved.** The per-tile score and policy cache this milestone was written to refresh belonged to the discrete display model and was removed with it (`ef9_bridge.rs`). The continuous model's boost field is rebuilt whole on its own thread when its key moves (Ruling CL item 4: 191 ms at 4096x2621, measured off the main thread, no hitch), so an edit costs one background rebuild. Build this only if an edit-to-redraw delay is measured; the file list below predates the removal.
 
 **What it is.**
 

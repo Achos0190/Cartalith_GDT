@@ -506,6 +506,21 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### EF-9 discrete-model bridge removed (2026-11-29)
+
+`ef9_bridge.rs` re-opened at each `#[func]` and the callers searched in Rust, `godot-project` (`.gd` and probes) and
+tests. **Live** (the viewport's continuous model, `viewport_host.gd::_ef9_plan`, `view3d_quadtree.gd::_sync_boost`):
+`lod_continuous_level`, `lod_ef9_gain`, `lod_ef9_plus_one_threshold`, `lod_ef9_boost`, `lod_ef9_boost_texture`,
+`lod_ef9_boost_tiles`. **Probe-only, kept**: `lod_synthesize_tile_conformed` (`_lodsweep_probe.gd` times a tile
+conformed on all eight sides). **Removed, zero callers**: `lod_ef9_select` and `lod_request_tile_conformed`, their
+`engine_bridge.gd` wrappers (themselves called by nothing), `ef9_ensure`, `basis_name` with its test, and the
+`Ef9Cache` fields they alone filled (importance field, Q2 policy inputs, tile scores). The cache key string is
+unchanged, so rebuild timing is too. The engine functions they called (`subdivision::select_tiles` and
+`conform_plan`, `importance::PolicyField`) and `lod_worker`'s non-zero conform mask now have only tests and
+`cartalith-civ`'s `ef9_mixed_edges` as callers; they stay until the owner says to drop the discrete model's engine
+half. **EF-9.5** (incremental importance refresh) has no function, and no ruling drops it, but the cache it would have
+refreshed is gone: the boost field is rebuilt whole off the main thread (Ruling CL item 4).
+
 ### Annotation-pass defects and `tile_rivers`' ease (2026-11-29)
 
 Each row of `OUTSTANDING_WORK.md`'s two lines, verified at the symbols:

@@ -4,7 +4,8 @@
 //!
 //! This is the *engine-side* rule. From **EF-9.4** (2026-10-17) the viewport
 //! called it through `cartalith_godot`'s `ef9_bridge.rs`
-//! (`WorldGen::lod_ef9_select`), behind a toggle that ships off, together with
+//! (`WorldGen::lod_ef9_select`, removed 2026-11-29 with no caller left), behind a
+//! toggle that ships off, together with
 //! [`conform_plan`] (which edges of a mixed-level selection are conformed).
 //! **Since 2026-10-18 the viewport no longer calls it**: a per-level selection
 //! made the drawn level jump at every level boundary (D3), and EF-9.4 now draws
