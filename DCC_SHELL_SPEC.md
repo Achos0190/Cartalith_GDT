@@ -3,7 +3,7 @@
 > **Imported from the owner's Claude Design project "UI mockups planning",
 > sync 2026-08-19T00:20Z** (supersedes the 23:05Z import). This revision added
 > **§4.5 Tool palette** and the twelve tool glyphs in §12, closing the gap
-> `STRANDED_TOOLS.md` opened: every tool that had a built engine and no surface
+> `archive/STRANDED_TOOLS.md` opened: every tool that had a built engine and no surface
 > got one.
 >
 > **The notices in this box are the port's annotations**, in date order. The
@@ -25,7 +25,7 @@
 >
 > 1. **§5.2's commit prose** says it "re-runs erosion, hydrology and climate
 >    once". `commit_sculpt_pass` deliberately marks tiles stale instead. The
->    engine is right and the line is stale — see `SCULPT_FUNCTION_CHART.md` §7.
+>    engine is right and the line is stale — see `archive/SCULPT_FUNCTION_CHART.md` §7.
 >    *Corrected 2026-09-24: this correction is itself stale since `8e666ac`
 >    (2026-08-24).* `WorldGen::sculpt_commit` now calls `mark_and_recompute`,
 >    whose `staleness::recompute_stale` **re-runs hydrology and climate once**
@@ -52,11 +52,11 @@
 >    `#reseedBtn` ("New seed"). §5.1's per-stage run/stale prose should be
 >    corrected at the design end — it describes no real version of the
 >    product. (Staleness left behind by *tools*, not dials, is a separate
->    mechanism — `UNIFIED_TOOL_PLAN.md` milestone A.)
+>    mechanism — `archive/UNIFIED_TOOL_PLAN.md` milestone A.)
 > 3. **§5.2's Brush shape / Stroke & grid / Actions blocks** (brush shapes,
 >    control-point editing, flip/rotate/flatten, falloff curves beyond
 >    `smoothstep`) had no engine behind them and are not in the reference
->    either — see `SCULPT_FUNCTION_CHART.md` §10. New design work, not a port
+>    either — see `archive/SCULPT_FUNCTION_CHART.md` §10. New design work, not a port
 >    gap. *Partly overtaken since:* `cartalith-terrain::sculpt::Falloff` now
 >    carries Smooth / Linear / Sharp / Constant; its doc comment records why
 >    §5.2's fifth option, a user-drawn Custom curve, is deliberately not built.
@@ -88,14 +88,14 @@
 > CIVIL; RENDER's (Terrain appearance groups) under CARTO. A rename and merge,
 > not a deletion: every tool, dock section and function below still exists,
 > reached through CIVIL or CARTO. §3's table is edited in place. §4.5.4 keeps
-> its heading and number because `GUI_GAP_REGISTER.md`'s IN-0x rows cite it.
-> The merge also resolves the CA-01/RN-01 contradiction `GUI_GAP_REGISTER.md`
+> its heading and number because `archive/GUI_GAP_REGISTER.md`'s IN-0x rows cite it.
+> The merge also resolves the CA-01/RN-01 contradiction `archive/GUI_GAP_REGISTER.md`
 > §8.6 flagged — CARTO and RENDER both proposed to own the same
 > `set_appearance()`-shaped `#[func]`.
 >
 > ### D · Left-rail menu structure v3 (2026-08-24)
 >
-> `design/Cartalith Menu Structure v3.dc.html`, vendored at `8cef062`,
+> `archive/design/Cartalith Menu Structure v3.dc.html`, vendored at `8cef062`,
 > **supersedes §3's dock-content column, §5's two-button switch, §5.1's
 > numbered ten-stage list *as navigation*, and §7's three-pane Cartography
 > layout.**
@@ -123,26 +123,27 @@
 >   Data menu; §2 is otherwise unchanged.
 >
 > Every `#id` keeps its wiring — v3's own closing rule: re-parenting, not
-> rewriting. `GUI_GAP_REGISTER.md` §6.10 / §6.11 / §6.13 carry the
+> rewriting. `archive/GUI_GAP_REGISTER.md` §6.10 / §6.11 / §6.13 carry the
 > per-category gaps, including the fifteen new gap IDs v3's unbacked rows
 > produced.
 >
 > ### Path note
 >
-> The design team writes to a `docs/`-rooted convention; here `docs/` holds
-> the **source project's** documentation and two filenames collide
-> (`UNIFIED_TOOL_PLAN.md`, `ROADMAP.md`) — `docs/README.md` records which is
-> which. `GENERATOR_PARAMETERS.md` below is the source project's
-> (`docs/GENERATOR_PARAMETERS.md`); this port's equivalent is
+> The design team writes to a `docs/`-rooted convention; here the **source
+> project's** documentation that used to be `docs/` is archived as `archive/source-project-docs/`
+> (Ruling IG, 2026-11-29); two of its filenames collide with the port's
+> (the unified tool plan and the roadmap) — `archive/source-project-docs/README.md` records which is
+> which. The parameter document cited below is the source project's
+> (`archive/source-project-docs/GENERATOR_PARAMETERS.md`); this port's equivalent is
 > `GENERATION_PARAMETERS.md` at the root. `terrain-appearance-rendering.md` is
-> on file here as `TERRAIN_APPEARANCE_RESEARCH.md`.
+> on file here as `archive/TERRAIN_APPEARANCE_RESEARCH.md`.
 
 Complete control-by-control specification of the Cartalith editor shell. Every
 region, every button, its behaviour, its state rules, and the v2.10 element it
 replaces. Nothing here is decorative: if a control is listed, it ships.
 
 Companion documents: `UI_SHELL_DESIGN.md` (why the regions are arranged this
-way), `UNIFIED_TOOL_PLAN.md` (what a tool is), `GENERATOR_PARAMETERS.md`
+way), `archive/UNIFIED_TOOL_PLAN.md` (what a tool is), `archive/source-project-docs/GENERATOR_PARAMETERS.md`
 (parameter ranges and defaults), `terrain-appearance-rendering.md` (the render
 pipeline the Cartography workspace drives).
 
@@ -231,7 +232,7 @@ Data ▸ Import, asset packs under Assets*.
 |---|---|---|
 | Undo | ⌘Z | Global undo. Depth from Preferences ▸ Memory ▸ Undo history (default 5). Replaces `#undoBtn` / `#undoMem`. |
 | Redo | ⌘⇧Z | — |
-| Undo history… | — | Panel listing the stack; clicking an entry rolls back to it. **Widened by the port (2026-08-25, `GUI_GAP_REGISTER.md` §42)**: the panel lists every *commit*, not only the reversible ones, because this application has seven edit domains and a panel showing one of them reads as a history of all seven. A row is `▲` (a height snapshot is held — clicking rolls back to it, as this line says), `·` (recorded, with the specific reason nothing is retained) or `◼` (a generate or a load, where history starts). It is a right-dock context rather than a floating panel, per `GUI_GAP_REGISTER.md` §7.1 proposal 3. |
+| Undo history… | — | Panel listing the stack; clicking an entry rolls back to it. **Widened by the port (2026-08-25, `archive/GUI_GAP_REGISTER.md` §42)**: the panel lists every *commit*, not only the reversible ones, because this application has seven edit domains and a panel showing one of them reads as a history of all seven. A row is `▲` (a height snapshot is held — clicking rolls back to it, as this line says), `·` (recorded, with the specific reason nothing is retained) or `◼` (a generate or a load, where history starts). It is a right-dock context rather than a floating panel, per `archive/GUI_GAP_REGISTER.md` §7.1 proposal 3. |
 | Cut / Copy / Paste | ⌘X ⌘C ⌘V | Operate on the current selection (labels, icons, places, stamps). |
 | Delete | ⌫ | Deletes the selection; never deletes a generation stage. |
 | Select all / Deselect | ⌘A ⌘D | Scoped to the active layer. |
@@ -307,7 +308,7 @@ implementation.
 > shell's copy of the decision lives beside `data_manager_window.gd`'s
 > `GROUP_ORDER`.
 >
-> The reasoning is `GUI_GAP_REGISTER.md` §7.4's research, accepted in full,
+> The reasoning is `archive/GUI_GAP_REGISTER.md` §7.4's research, accepted in full,
 > and it is a naming finding rather than a scheduling one: **no GIS
 > application of consequence has a top-level Conversion route**, because
 > conversion is not a destination — it is a *parameter of an export* (which
@@ -343,7 +344,7 @@ implementation.
 | | Tile size · LOD levels | 256/512/1024; levels 0–8 (`#lodMaxLevel`). |
 | | Atlas cache | Size cap in GB + Clear (`#lodBakeBtn`, `#lodClearAtlasBtn`). |
 | | Chunk debug overlay | `off · grid · colours` (`#lodDbgSeg`) + tile borders. |
-| Memory | Undo history | Steps, 1–50, default 5. **Superseded**: the control is a byte *budget*, not a step count, for the reason `GUI_GAP_REGISTER.md`'s `PR-11` gives — one `f32` height field is 256 MB at this port's 8192² ceiling, so a flat depth would commit to 1.25 GB of undo buffer on the largest world the UI offers. The reference's own `MAX_UNDO` is **5**, not 50, and binds as the second bound. |
+| Memory | Undo history | Steps, 1–50, default 5. **Superseded**: the control is a byte *budget*, not a step count, for the reason `archive/GUI_GAP_REGISTER.md`'s `PR-11` gives — one `f32` height field is 256 MB at this port's 8192² ceiling, so a flat depth would commit to 1.25 GB of undo buffer on the largest world the UI offers. The reference's own `MAX_UNDO` is **5**, not 50, and binds as the second bound. |
 | | Working set | Read-only, `1.6 GB of 12 GB`. |
 | | Clear caches… | Confirmation; clears atlas + field caches, never project data. |
 | Application | Storage locations… | Same modal as File. |
@@ -1039,7 +1040,7 @@ both themes at 12 px before it ships.
 > ### ⚠️ THE PHONE COLUMN BELOW IS SUPERSEDED
 >
 > **Owner ruling, 2026-08-25:** the phone follows
-> `design/Cartalith Android Phone.dc.html` at **412 dp**. This section's phone
+> `archive/design/Cartalith Android Phone.dc.html` at **412 dp**. This section's phone
 > figures were authored against the 393 dp `DCC shell android phone` artboard
 > and are no longer the target. `DCC_SHELL_SCOPE.md`'s "Which canvas wins"
 > header carries the ruling and the conflicts it settles.
@@ -1050,7 +1051,7 @@ both themes at 12 px before it ships.
 >
 > The 412 migration's record — before/after numbers at 1440×3168 and
 > 1080×2400, the device pass, and the five surfaces *designed* rather than
-> matched — is `GUI_GAP_REGISTER.md` §53; where it stands is `STATUS.md`
+> matched — is `archive/GUI_GAP_REGISTER.md` §53; where it stands is `STATUS.md`
 > (DCC-P412, and RP-S6 for `06-phone.md`). What the 412 canvas changes, item
 > by item:
 >

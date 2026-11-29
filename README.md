@@ -27,7 +27,7 @@ What the rest of this file is for, then:
 | How far along is anything? | **`cartalith-native/docs/STATUS.md`** |
 | What is left to pick up? | `OUTSTANDING_WORK.md` — the routed backlog |
 | What is a milestone, and why is it shaped that way? | the owning `*_SCOPE.md`, below |
-| What happened, and when? | `git log`. **`cartalith-native/docs/CHANGELOG.md` is retired** — frozen 2026-08-31, stops at 2026-08-26, historical narrative only |
+| What happened, and when? | `git log`. **`archive/CHANGELOG_native_retired.md` is retired** — frozen 2026-08-31, stops at 2026-08-26, historical narrative only |
 | How is the code laid out, and how do I work in it? | the rest of this file |
 
 **Standing decisions that are not status.** The UI hold was lifted by the owner
@@ -59,7 +59,7 @@ newest. `cartalith-llm` is the assistant's protocol crate, `LLM_ASSISTANT_SCOPE.
 types; `cartalith-llm-loopback` is test-only and nothing depends on it.)*
 
 `cartalith-vault` was, when written, the newest and the only one that was not engine work at
-all: the Markdown Vault integration (`MARKDOWN_VAULT_SCOPE.md`), depending on
+all: the Markdown Vault integration (`archive/MARKDOWN_VAULT_SCOPE.md`), depending on
 `serde`/`serde_json` and on nothing else in the workspace. `cartalith-knowledge`
 is the retrieval layer over the Vault and the world's own data
 (`RAG_KNOWLEDGE_BASE_RESEARCH.md`, Ruling DM): a tokenizer, an in-repo BM25, the
@@ -74,7 +74,7 @@ no Godot type, no model and no socket. It depends on `cartalith-vault`.
 |---|---|
 | `DECISIONS.md` | every choice, what it beat, and why — including §7d, the rule that behaviour is the contract and implementation is not |
 | `ARCHITECTURE.md` | the Rust↔Godot split and the crate layout |
-| `ROADMAP.md` | the phases (note: `docs/ROADMAP.md` is a *different*, source-project document) |
+| `ROADMAP.md` | the phases (note: `archive/source-project-docs/ROADMAP.md` is a *different*, source-project document) |
 | `PARITY_TESTING.md` | golden-value testing against the JS engine |
 | `PROVENANCE.md` | academic sources and formats; what must be hand-ported |
 
@@ -85,38 +85,38 @@ the design reasoning behind both. **They no longer carry status** — as of
 `STATUS.md`, and a scope document that still claims one is a leftover to fix,
 not to believe:
 
-`MVP_SCOPE.md` · `PHASE2_SCOPE.md` · `JOURNEY_PLANNER_SCOPE.md` ·
-`ECONOMY_SCOPE.md` · `MILITARY_MANPOWER_SCOPE.md` (standing/field/emergency
+`archive/MVP_SCOPE.md` · `archive/PHASE2_SCOPE.md` · `archive/JOURNEY_PLANNER_SCOPE.md` ·
+`archive/ECONOMY_SCOPE.md` · `MILITARY_MANPOWER_SCOPE.md` (standing/field/emergency
 armies and war duration, from five variables — carries the owner's supplied
 specification verbatim, since the reference has no model to check it against) ·
-`RELIGION_DIFFUSION_SCOPE.md` (a quantitative religion-diffusion model scoped
+`archive/RELIGION_DIFFUSION_SCOPE.md` (a quantitative religion-diffusion model scoped
 from an owner-supplied paper, preserved verbatim for the same reason — new
-scope, not a port) · `TIMELINE_SCOPE.md` (the timeline / collapse-recovery
+scope, not a port) · `archive/TIMELINE_SCOPE.md` (the timeline / collapse-recovery
 simulation, its reference function list re-verified line by line) ·
-`STORY_PLANNING_SCOPE.md` (settlement timelines, the conflict overlay and the
+`archive/STORY_PLANNING_SCOPE.md` (settlement timelines, the conflict overlay and the
 Journey entity over the Timeline's year cursor; carries the owner's three
 2026-08-25 forks) ·
-`ASSET_LIBRARY_SCOPE.md` · `URBAN_MORPHOLOGY_SCOPE.md` ·
-`TERRAIN_APPEARANCE_SCOPE.md` · `UNIFIED_TOOL_PLAN.md` ·
-`SCULPT_LIVE_SCOPE.md` (live sculpt manipulation, tiers L1-L3, owner ruling
+`archive/ASSET_LIBRARY_SCOPE.md` · `URBAN_MORPHOLOGY_SCOPE.md` ·
+`archive/TERRAIN_APPEARANCE_SCOPE.md` · `archive/UNIFIED_TOOL_PLAN.md` ·
+`archive/SCULPT_LIVE_SCOPE.md` (live sculpt manipulation, tiers L1-L3, owner ruling
 2026-08-18 — replaces the reference's deliberately cheap draft overlay) ·
-`EROSION_GEOLOGICAL_TIME_SCOPE.md` (geological time as a forcing framework for
+`archive/EROSION_GEOLOGICAL_TIME_SCOPE.md` (geological time as a forcing framework for
 the erosion kernels; partial by its own account, and its §7 names what is
 missing) ·
-`GPU_LAYER_INTEGRATION_SCOPE.md` · `GPU_COMPUTE_PILOT_SCOPE.md` ·
+`GPU_LAYER_INTEGRATION_SCOPE.md` · `archive/GPU_COMPUTE_PILOT_SCOPE.md` ·
 `GPU_STREAM_POWER_SCOPE.md` (stream-power erosion on the GPU as an algorithm
 change, SP-G0 to SP-G6, opening with a measurement go/no-go) ·
-`CPU_MULTITHREADING_SCOPE.md` · `MEMORY_OPTIMIZATION_SCOPE.md` ·
+`archive/CPU_MULTITHREADING_SCOPE.md` · `MEMORY_OPTIMIZATION_SCOPE.md` ·
 `PERFORMANCE_BENCHMARKS.md` (measured CPU/per-GPU/split comparison at 2048²
 and 8192², and what actually decides how the app feels) ·
-`LOD_TILING_BASE_SCOPE.md` · `LOD_TILING_INTEGRATION_SCOPE.md` ·
+`archive/LOD_TILING_BASE_SCOPE.md` · `archive/LOD_TILING_INTEGRATION_SCOPE.md` ·
 `LOD_DETAIL_SCOPE.md` (scale-dependent terrain detail, LOD-D0 to D6) · `ANDROID_BUILD_SCOPE.md` ·
 `MAP_CONTEXT_SCOPE.md` (right-click card, tool ring, touch forms — scheduled 2026-09-26) ·
 `GEOLOGY_FIRST_SCOPE.md` (Ruling BH: a pre-erosion lithology model and caprock column that every landform process reads, GF-0 to GF-7, opening with a measurement harness) ·
 `EXPORT_SCOPE.md` (16K/32K single-image export; shelved by the owner
 2026-08-25, un-shelved 2026-09-06 and resumed by Ruling AP 2026-09-23 — its
 header carries the current scope) ·
-`GUI_SHELL_SCOPE.md` (the superseded panel-browser shell; history only) ·
+`archive/GUI_SHELL_SCOPE.md` (the superseded panel-browser shell; history only) ·
 `GENERATION_PARAMETERS.md` · `SAVEFILE_COMPAT.md` · `TOOLCHAIN.md` ·
 `REFERENCES.md` · `SKILLS.md` · `LANDMARK_GENERATION_SCOPE.md`
 (causally-placed landmarks — the inventory of what this engine already had for
@@ -126,25 +126,25 @@ landing at 3 730 lines on 2026-08-30. It is the exact drift the single-source
 rule above exists to stop.*
 
 Later scope documents, proposals and research files (for example
-`RIVERS_IN_MAP_SCOPE.md`, `EDITING_TOOLS_SCOPE.md`, `COLOUR_PAINT_SCOPE.md`,
+`archive/RIVERS_IN_MAP_SCOPE.md`, `EDITING_TOOLS_SCOPE.md`, `COLOUR_PAINT_SCOPE.md`,
 `3D_VIEWPORT_SCOPE.md`, `ASSET_PACK_TOOLS_PROPOSAL.md`, `STORY_MENUS_PROPOSAL.md`
 and the dated findings files) are each described, one row apiece, in the
 contents table of the root `CLAUDE.md`. That table is the index of every
 root-level document; this list is not exhaustive.
 
-**Reference and direction** — inputs, not plans: `FUNCTIONAL_CONTRACT.md`
+**Reference and direction** — inputs, not plans: `archive/FUNCTIONAL_CONTRACT.md`
 (what the HTML app does, capability by capability), `VISION.md`,
-`UI_SHELL_DESIGN.md`, `DCC_SHELL_SCOPE.md`, `GUI_FEATURE_PARITY_SCOPE.md`,
-`GUI_GAP_REGISTER.md` (every disconnected control in the shipped shell,
+`UI_SHELL_DESIGN.md`, `DCC_SHELL_SCOPE.md`, `archive/GUI_FEATURE_PARITY_SCOPE.md`,
+`archive/GUI_GAP_REGISTER.md` (every disconnected control in the shipped shell,
 classified against the design; comparable-app research where no design
 exists; the menu-naming audit),
-`MARKDOWN_VAULT_INTEGRATION.md`, `REFERENCE_MAP_RECONSTRUCTION_RESEARCH.md`
+`archive/MARKDOWN_VAULT_INTEGRATION.md`, `archive/REFERENCE_MAP_RECONSTRUCTION_RESEARCH.md`
 (owner-requested 2026-09-13; a design with Ruling M’s answers, not scheduled),
-`docs/research/lod extra info.md` (owner-supplied 2026-09-12, the input to
+`research/lod extra info.md` (owner-supplied 2026-09-12, the input to
 `LOD_DETAIL_SCOPE.md`), and the four owner-supplied research
-documents (`TERRAIN_ARCHITECTURE_RESEARCH.md`,
-`HETEROGENEOUS_COMPUTE_RESEARCH.md`, `TERRAIN_APPEARANCE_RESEARCH.md`,
-`LANDMARK_GENERATION_RESEARCH.md`), each annotated with how much of it
+documents (`archive/TERRAIN_ARCHITECTURE_RESEARCH.md`,
+`archive/HETEROGENEOUS_COMPUTE_RESEARCH.md`, `archive/TERRAIN_APPEARANCE_RESEARCH.md`,
+`archive/LANDMARK_GENERATION_RESEARCH.md`), each annotated with how much of it
 applies to this port today, and `MAP_STYLE_RESEARCH.md` (agent-produced,
 2026-09-27 — a catalogue of real cartographic and illustrative graphic
 styles, cited, mapped onto the render workspace's existing preset/look/ramp/
@@ -157,7 +157,7 @@ choose from; not a scope, no status column).
 |---|---|
 | `cartalith-native/` | the Cargo workspace and the Godot project |
 | `reference/` | two frozen snapshots: `Cartalith Gen1 v2.10.html` + `FUNCTION_INDEX.md` — since 2026-08-23 a full checklist: every user-facing control (with backing functions) and a one-line purpose for all 1094 functions — and, since 2026-09-02 (`45b368d`), `Cartalith Gen1 v2.11.html` + `FUNCTION_INDEX_v2.11.md`, a byte copy of the v2.11 still at this repository's root. Scope-document line ranges resolve against v2.10; `REFERENCE_DRIFT_v2.10_to_v2.11.md` maps between them. Since 2026-11-01 also `Cartalith v2.71 DCC test.html`, the DCC line's v2.71, copied byte for byte from `Cartalith_RC` (`ed6b3d9`); its function index and drift file are open work (`OUTSTANDING_WORK.md` §2.8) |
-| `docs/` | **the source project's own documentation**, kept as provenance — see `docs/README.md`; two filenames collide with the port's |
+| `docs/` | **the source project's own documentation**, kept as provenance — see `archive/source-project-docs/README.md`; two filenames collide with the port's |
 | `design/` | owner-supplied UI mockups and handoff specs, imported verbatim |
 | `skills/` | the vendored Claude Code skills this project uses |
 

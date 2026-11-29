@@ -86,7 +86,7 @@ answering one question" failure the CHANGELOG keeps recording.
 
 ### `cartalith-porting-discipline/` — this port's own rules
 
-Encodes `DECISIONS.md`, `MVP_SCOPE.md`, `ARCHITECTURE.md`, and `PARITY_TESTING.md`
+Encodes `DECISIONS.md`, `archive/MVP_SCOPE.md`, `ARCHITECTURE.md`, and `PARITY_TESTING.md`
 as reflexes: which crate does this belong in, has it been parity-verified. Update
 it when those documents change — a skill enforcing a stale rule is worse than none.
 

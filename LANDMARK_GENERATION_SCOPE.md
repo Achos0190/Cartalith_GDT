@@ -1,6 +1,6 @@
 # Landmark generation: what exists, what is new, and in what order
 
-`LANDMARK_GENERATION_RESEARCH.md` is the owner-supplied framework — imported
+`archive/LANDMARK_GENERATION_RESEARCH.md` is the owner-supplied framework — imported
 verbatim, unedited, 2026-08-30. This document is the other half: it goes and
 finds out, crate by crate, which of the research's assumed inputs were real in
 this engine, separates what would be genuinely new work from what is
@@ -8,7 +8,7 @@ composition of things that already exist, and lays out an order to build in.
 It is an **inventory and a plan**: it defines M1-M9 and poses §4's six owner
 questions, all of which have since been ruled (§4 names each ruling). Every
 claim in §1 was checked against the workspace on **2026-08-30**, the same
-discipline `URBAN_MORPHOLOGY_SCOPE.md` and `MARKDOWN_VAULT_SCOPE.md` were held
+discipline `URBAN_MORPHOLOGY_SCOPE.md` and `archive/MARKDOWN_VAULT_SCOPE.md` were held
 to before any of their milestones started; its `file:line` citations were
 replaced by symbol names on 2026-09-23, with each symbol re-located then.
 
@@ -67,7 +67,7 @@ the build that followed. The mappings, the naming collisions and the
 | River centrelines | **Exists** | `trace_river_polylines`/`split_river_polylines` (`cartalith-hydrology/src/lib.rs`) |
 | Confluences | **Exists, implicitly** | Not extracted as a labelled list — but the receiver tree (`ChannelResult::recv`) encodes every confluence as any cell with more than one upstream channel neighbour, and polyline splitting is confluence-aware: `cartalith-hydrology/tests/golden_parity_polylines.rs`, `trace_river_polylines_case_0_confluence` |
 | Lakes | **Exists** | `build_water_bodies` (`cartalith-civ/src/lib.rs`; ocean/lake/land classification); `apply_force_lake`, `civ_lake_flooded` (same file) |
-| Drainage basins (as a discrete, labelled entity) | **Absent** | Zero hits for `watershed`, `drainage_basin`, `BasinId` anywhere in the workspace. A basin is derivable by walking `recv[]` to its outlet, but nothing labels or aggregates one as an object today — the same shape of gap `civ_continents` closed for landmasses (`MARKDOWN_VAULT_SCOPE.md` milestone 0) |
+| Drainage basins (as a discrete, labelled entity) | **Absent** | Zero hits for `watershed`, `drainage_basin`, `BasinId` anywhere in the workspace. A basin is derivable by walking `recv[]` to its outlet, but nothing labels or aggregates one as an object today — the same shape of gap `civ_continents` closed for landmasses (`archive/MARKDOWN_VAULT_SCOPE.md` milestone 0) |
 | Slope | **Exists, more than once** | `cartalith_civ::build_slope_field` (`cartalith-civ/src/lib.rs`, `slopeAt(x,y)*GW`); also recomputed inline as `sn` in `build_landform_field` (`cartalith-terrain/src/landform.rs`) and again per-pass inside `cartalith-erosion`. Three separate local recomputations, not one canonical reusable field |
 | Aspect (compass direction of steepest descent) | **Absent** | No such field anywhere. Every `aspect` hit in the workspace is the unrelated "aspect ratio of the grid" sense |
 | Curvature (2D terrain surface) | **Exists, inline only** | A real discrete Laplacian — `let curv = (l + rr + u + d - 4.0*hh) * w as f64; // Laplacian, resolution-scaled` — computed inside `build_landform_field` (`cartalith-terrain/src/landform.rs`, cirque branch) and used for exactly one threshold test. Not exposed as a standalone raster. (A *different*, unrelated `curvature` exists on `BoundaryPolyline` — 1D arc curvature for coastline/boundary polylines, `cartalith-terrain/src/lib.rs` — do not confuse the two) |
@@ -87,7 +87,7 @@ the build that followed. The mappings, the naming collisions and the
 | Geological resistance | **Exists, but naming collides with a different "resistance"** | `compute_resistance` (`cartalith-terrain/src/lib.rs`) is **tectonic/erosion** resistance (crustal type × age) — a different concept from `build_lithology`'s rock classification, despite the shared English word. Research §7's "R = geological resistance or lithological contrast" almost certainly means the lithology classification, not this function; flagged so a future implementer does not reach for the wrong one |
 | Ecology / biome | **Exists** | `classify_biome`/`build_biome_raster` (`cartalith-civ/src/lib.rs`) |
 | Political regions / provinces / factions | **Exists** | `Province` (`cartalith-civ/src/lib.rs`: id, faction, name, capital_settlement_index), `civ_generate_provinces`; `FactionEntry`/`FactionRoster` (`cartalith-godot/src/civ_roster_bridge.rs`); `assign_territory` (`cartalith-civ/src/lib.rs`, the cost-distance weighted Voronoi of `DECISIONS.md` §7b) |
-| Historical state / timeline | **Exists, for the settlement half only** | `TimelineSnapshot`/`YearDiff` (`cartalith-civ/src/timeline.rs`), `timeline_bridge.rs`'s collapse/recovery simulation (`run_collapse_simulation`) — directly usable for research §20's "Settlement → Expansion → Conflict/decline → Abandonment → Ruination" chain, **except the "Conflict" link**, which needs the conflict/battle entity `STORY_PLANNING_SCOPE.md` SP-4 defines |
+| Historical state / timeline | **Exists, for the settlement half only** | `TimelineSnapshot`/`YearDiff` (`cartalith-civ/src/timeline.rs`), `timeline_bridge.rs`'s collapse/recovery simulation (`run_collapse_simulation`) — directly usable for research §20's "Settlement → Expansion → Conflict/decline → Abandonment → Ruination" chain, **except the "Conflict" link**, which needs the conflict/battle entity `archive/STORY_PLANNING_SCOPE.md` SP-4 defines |
 | Poisson-disc sampling | **Building blocks exist; the algorithm does not** | Two related but distinct mechanisms, neither of them Bridson (2007): (1) `icon_brush_stamp` (`cartalith-assets/src/manual.rs`) is genuine dart-throwing with a blue-noise rejection radius, but scoped to one manual brush stamp — local, user-tool-driven, capped at 1 500 darts — not a global field; (2) `find_settlement_seeds` (`cartalith-civ/src/lib.rs`) is greedy non-maximum suppression with an exclusion radius over ranked local-maxima candidates, which is the same *spirit* as research §15-16's "spatial competition / exclusion radius" but is rank-then-suppress, not dart-thrown, and is specific to settlement placement. No generic, reusable multi-class Poisson-disc sampler exists. `cartalith_spatial::QuadTree<T>` existed then and was named here as the acceleration structure; it was **retired 2026-09-22** (`5c99cc9`) without ever being used for this, and M6's exclusion queries use their own bucket grid (`landmark.rs::Buckets`) |
 | **Viewshed / visibility** | **Confirmed absent** | Zero hits for `viewshed`, `line_of_sight`, `los(` in any of the sixteen crates. `cartalith-godot/src/render.rs`'s own module doc then listed "SVF/cast-shadow fields" among features it **deliberately excluded**, "depend[ing] on subsystems this port hasn't built yet." The nearest architectural relative was `build_ao`'s dual-radius blur-cavity math (see the TPI row above) — a statistical local-concavity estimate, not a geometric line-of-sight test, and it cannot answer "is B visible from A" without new code. *(Both relatives have moved since: `render.rs` now builds sky-view factor and cast shadow (`build_svf`, `build_sun_shadow`), and M7's line-of-sight primitive is `cartalith_terrain::analysis::visibility`.)* |
 
@@ -102,13 +102,13 @@ the build that followed. The mappings, the naming collisions and the
   damage/restoration) — independently converging on almost the same shape as
   the research's own §22 object model (`physical_basis`,
   `cultural_associations`, `historical_state`). `cartalith_vault::EntityKind`
-  (`MARKDOWN_VAULT_SCOPE.md` §1) had no `Landmark` variant then, so the
+  (`archive/MARKDOWN_VAULT_SCOPE.md` §1) had no `Landmark` variant then, so the
   template was unconnected to any engine entity — see §4 question 2.
 - **The owner's own UI vocabulary already names the concept.** `design/
-  Cartalith Menu Structure v3.dc.html` (`GUI_GAP_REGISTER.md`'s v3 menu-audit
+  Cartalith Menu Structure v3.dc.html` (`archive/GUI_GAP_REGISTER.md`'s v3 menu-audit
   table) lists **"Assets & landmarks"** as a CARTO submenu category and
   **"Points of interest"** as a CIVIL category — both unbacked menu labels on
-  2026-08-30, the same shape of gap `GUI_GAP_REGISTER.md` catalogues everywhere
+  2026-08-30, the same shape of gap `archive/GUI_GAP_REGISTER.md` catalogues everywhere
   else. Neither implies scope by itself; both are evidence the destination
   shell already has a place for this to land.
 
@@ -413,11 +413,11 @@ One physical feature, several civilisations' readings of it (research §26);
 state transitions (discovered → named → …→ ruined, research §25). This is
 research's own Phase 6, and it is the one milestone genuinely blocked on
 things outside this document's own dependency chain: the conflict/battle
-entity (`STORY_PLANNING_SCOPE.md` SP-4 — needed for the "Conflict/decline"
+entity (`archive/STORY_PLANNING_SCOPE.md` SP-4 — needed for the "Conflict/decline"
 link in a ruin's causal chain) and the Markdown Vault entity-kind decision
 (§4 question 2).
 
-**Depends on**: M8, `STORY_PLANNING_SCOPE.md` SP-4, and §4 questions 1-2
+**Depends on**: M8, `archive/STORY_PLANNING_SCOPE.md` SP-4, and §4 questions 1-2
 (both since ruled — a ruling authorises the work, it does not say it is
 built).
 
@@ -433,7 +433,7 @@ reasons are carried in `landmark.rs::kinds()`' `not_built` strings:
   is research §25's temporal state (§4 question 1's per-landmark *state*, not
   its save slot).
 - `destroyed_fortress` has no destruction to read: `Conflict::outcome` is free
-  text by `STORY_PLANNING_SCOPE.md` §5's deliberate no-resolution-model rule.
+  text by `archive/STORY_PLANNING_SCOPE.md` §5's deliberate no-resolution-model rule.
 
 The Cultural-family kinds stay unbuildable — most on research §26's own rule
 that cultural meaning must not be hardcoded into geography (it needs the
@@ -457,7 +457,7 @@ the Timeline (the M8 residual note above), and `ruin`'s and
 
 The strings are also **not shown to the user**. `landmark_kinds` in
 `cartalith-godot/src/lib.rs` emits a `not_built` key, and no `.gd` file reads
-it; the shell shows one generic "not buildable" reason. `ALIGNMENT_AUDIT.md`
+it; the shell shows one generic "not buildable" reason. `archive/ALIGNMENT_AUDIT.md`
 Part 1 item 8 has the full list. The kinds stay unbuilt, but the reasons need
 rewriting.
 
@@ -521,7 +521,7 @@ input cannot back. How far each has got is `STATUS.md`'s.
 ## 4. The owner questions — posed here, all since ruled
 
 Posed, not answered, when this document was written — the same discipline
-`STORY_PLANNING_SCOPE.md` §6 and `MARKDOWN_VAULT_SCOPE.md` §2 both used.
+`archive/STORY_PLANNING_SCOPE.md` §6 and `archive/MARKDOWN_VAULT_SCOPE.md` §2 both used.
 **All six have since been ruled.** Questions 1-5 were answered on 2026-09-06
 (`LARGE_ITEM_RULINGS.md` rulings 10, 13, 12, 24 and 16) and answered again on
 2026-09-23 by **Ruling AP**, which confirmed three of them, left ruling 24's
@@ -555,13 +555,13 @@ built** — where each piece stands is `cartalith-native/docs/STATUS.md`'s.
    state is the unscoped remainder, and it is what `battlefield_historic`
    waits on (M9).
 2. **Does a landmark become a `cartalith_vault::EntityKind`?**
-   `MARKDOWN_VAULT_SCOPE.md`'s own §2 table already proved that adding a
+   `archive/MARKDOWN_VAULT_SCOPE.md`'s own §2 table already proved that adding a
    kind is cheap (one variant, one `as_str` arm, one `parse` arm, one
    `entity_values` arm — CV-22/CV-02 both measured this in one session). The
    owner's own `design/vault-templates/Landmark template.md` already exists,
    independently converging on nearly the same field set the research's §22
    object model proposes (see §1's second "outside the checklist" finding).
-   But `MARKDOWN_VAULT_SCOPE.md` §4's identity-strength table would need a
+   But `archive/MARKDOWN_VAULT_SCOPE.md` §4's identity-strength table would need a
    new row, and a landmark's id is likely to be as weak as a continent's or
    province's (derived, not persistent across a regenerate) — worth deciding
    before, not after, notes start linking to it.
@@ -575,14 +575,14 @@ built** — where each piece stands is `cartalith-native/docs/STATUS.md`'s.
    variant is `cartalith_vault::EntityKind::Landmark`; its id is
    `Landmark::key()` (`kind@x,y`) hashed to a 52-bit `entity_id` by
    `cartalith_vault::links::landmark_entity_id`, and
-   `MARKDOWN_VAULT_SCOPE.md` §4's identity table carries its row.
+   `archive/MARKDOWN_VAULT_SCOPE.md` §4's identity table carries its row.
 3. **Does `DECISIONS.md` §7a/§7d's parity contract apply here at all?**
    `reference/FUNCTION_INDEX.md` was grepped for "landmark" and returns
    nothing — there is no JS behaviour anywhere to be faithful to, the same
-   finding `MARKDOWN_VAULT_SCOPE.md` §0 made about the vault itself. Is this
+   finding `archive/MARKDOWN_VAULT_SCOPE.md` §0 made about the vault itself. Is this
    entire subsystem tagged "principled equivalence / divergence-by-addition"
    from day one (§7a's "implement the same academic principles… judge by
-   visual/qualitative outcome," the same tag `STORY_PLANNING_SCOPE.md` §5
+   visual/qualitative outcome," the same tag `archive/STORY_PLANNING_SCOPE.md` §5
    carries), or does the owner want a different verification standard for
    the Category A pieces specifically, since several of those (TPI,
    viewshed, Poisson-disc) do have a textbook-correct answer that JS-parity
@@ -700,7 +700,7 @@ reference 4 (Inglis et al. 2022) is cited for.
 **What this project already knows about parallelising per-cell field work
 here, and what does not transfer:**
 
-- `CPU_MULTITHREADING_SCOPE.md` established the load-bearing distinction this
+- `archive/CPU_MULTITHREADING_SCOPE.md` established the load-bearing distinction this
   whole area turns on: a per-cell pass with **no cross-cell dependency**
   (`output[i] = f(input, i)`) parallelises for free and bit-exactly with
   `rayon`'s `par_iter`; a pass with **real cross-cell state** (flow
@@ -744,7 +744,7 @@ follow, not a new problem to solve.
 **Memory**, for calibration against any new per-cell field this subsystem
 adds: `MEMORY_OPTIMIZATION_SCOPE.md` measures **256 MB for a single `f32`/
 `u32` raster at 8192²**, and civ_continents was deliberately built *without*
-a per-cell raster for exactly this reason (`MARKDOWN_VAULT_SCOPE.md` §1: "no
+a per-cell raster for exactly this reason (`archive/MARKDOWN_VAULT_SCOPE.md` §1: "no
 new per-cell memory… 268 MB at this port's 8192² ceiling for a lookup nothing
 else performs"). Every new analytical field this subsystem adds (TPI at N
 scales, curvature, aspect, an observer-visibility accumulator) should be

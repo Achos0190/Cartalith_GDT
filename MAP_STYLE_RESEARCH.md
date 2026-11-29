@@ -85,7 +85,7 @@ them (`APPEARANCE_GROUPS`, `render_workspace.gd`):
   `grade_saturation`, `grade_temperature`, `grade_shadow_tint`,
   `grade_highlight_tint` (a presentation-only post-process, before rivers,
   labels and icons draw). *2026-09-28: this ordering describes rivers as a
-  layer drawn after the grade — `RIVERS_IN_MAP_SCOPE.md` moves rivers into
+  layer drawn after the grade — `archive/RIVERS_IN_MAP_SCOPE.md` moves rivers into
   the base colour field itself (RIM-1/RIM-7), so once that lands the grade
   applies to river pixels too, the same as any other terrain colour; re-verify
   this bullet against the code once RIM-7 ships.*

@@ -6,7 +6,7 @@ and the measurements each took, kept with their date and build. **What it is
 not:** status. What each pass left, and where Android stands, is
 `cartalith-native/docs/STATUS.md`'s "Android build and device" group
 (AND-1…AND-12); open device work is routed to this file from
-`OUTSTANDING_WORK.md`. The APK drop location is `GUI_GAP_REGISTER.md` §58
+`OUTSTANDING_WORK.md`. The APK drop location is `archive/GUI_GAP_REGISTER.md` §58
 ("Build and artefact"); signing policy is Ruling 23 in `LARGE_ITEM_RULINGS.md`.
 
 **Every figure in §3 is one handset reading of one build.** And **any Android
@@ -450,7 +450,7 @@ GDScript only, driven on the existing `android-dev` `.so`: press-and-hold on a
 settlement and on open water (the two branches of one context sheet), the place
 editor, the City Viewer and its picker, the faction roster, the CARTO left sheet.
 **The finding: no GUI input had ever reached `map_overlay.gd` on a phone**
-(`GUI_GAP_REGISTER.md` §22, PH-01). Found by moving to a `--force-touch` desktop
+(`archive/GUI_GAP_REGISTER.md` §22, PH-01). Found by moving to a `--force-touch` desktop
 run at 393 × 852 and asking `gui_get_hovered_control()` what was under the map
 centre — the chrome spacer. That loop (§2.2) is the reusable result. One
 observation from the drive, that the left panel sheet kept its scroll offset
@@ -482,7 +482,7 @@ civ-recompute) were recorded as unverified on device rather than as verified;
 LineageOS 22.2 / Android 15, physical density 450 with an override of 314,
 `_phone_scale` 2.748. `.so` 171 644 632 bytes, verified byte-identical inside
 the APK; `project.godot` md5 unchanged across all seven Godot invocations. Full
-findings are `GUI_GAP_REGISTER.md` §50.
+findings are `archive/GUI_GAP_REGISTER.md` §50.
 
 - **Frame time (SurfaceFlinger, §2.3):** deep-zoom panning median 16.7 / p99
   16.8 / max 16.9 ms, no frame over one vsync; a zoom notch median 16.7 / p99
@@ -494,7 +494,7 @@ findings are `GUI_GAP_REGISTER.md` §50.
 - **Memory: peak 1 033 MB, steady 818 MB — do not quote as a regression.** No
   pass in this chain fixed the seed, and six clean runs of the identical
   procedure on the identical APK measured **869 / 902 / 916 / 937 / 963 / 1 029
-  MB** steady — the whole apparent rise, from seed alone (`GUI_GAP_REGISTER.md`
+  MB** steady — the whole apparent rise, from seed alone (`archive/GUI_GAP_REGISTER.md`
   §52, `MEMORY_OPTIMIZATION_SCOPE.md`). The 2026-08-20 figure was also sampled
   every ~2 s against continuous sampling here. §52 names a likely real mechanism
   (canvas vertex buffers: 290.8 MiB across 311 237 drawn objects). A separate,
@@ -793,3 +793,24 @@ cold start (SP-2's 5 % bar), or anything on a device: the auto-mode classifier d
 Pad 3, and this pass did not retry or work around it. The owner's steps are in `STYLO2_PEN_PROPOSAL.md` section 11.3.
 
 **Verify every plugin change with a full Godot export, not the plugin's own Gradle build.** The plugin's `assembleRelease test` does not run the app's manifest merge; a duplicate component (a second `androidx.core.content.FileProvider`, which Godot's template already declares) only fails when Godot exports. Export until `export DONE` and an APK exists, then read its manifest (`aapt dump xmltree`). A FileProvider here must be a subclass (`CartalithShareProvider`).
+
+### 3.15 Where a device build is dropped (copied from `archive/GUI_GAP_REGISTER.md` before it was archived, Ruling IG, 2026-11-29)
+
+The register recorded the device-build recipe and its drop folder in its "Build and artefact" note, quoted here verbatim
+so it survives the register's move to `archive/GUI_GAP_REGISTER.md`:
+
+> `cargo ndk -t arm64-v8a build --profile android-dev -p cartalith-godot` then
+> `--export-debug "Android"` — the `.gdextension`'s `android.debug.arm64` line
+> resolves to that `android-dev` output, checked before exporting.
+> 207 699 354 bytes, md5 `f9c9e01984eddee01da82f8497b6b5b0`, copied to
+> `D:\Users\Vincent\Documents\Vincent\Persoonlijk\Writing\Tools & writing hacks\
+> Cartalith.apk` and md5-verified there.
+
+**That recipe is the old debug route and is not what a drop receives now.** The current recipe is section 3.14 (Gradle,
+release preset, Godot's debug keystore through the environment, `bump_version.py` first). What still holds from the note
+is the **drop folder**: the APK is copied to
+`D:\Users\Vincent\Documents\Vincent\Persoonlijk\Writing\Tools & writing hacks\Cartalith.apk` and md5-verified at the
+destination (owner, 2026-11-13: that folder only). The Windows export (`Cartalith.exe`, the console wrapper, the `.pck`
+and `cartalith_godot.dll`) goes to `...\Tools & writing hacks\Cartalith Windows\` beside it, also md5-verified, and a
+debug Windows export, when the owner asks for one, to `...\Tools & writing hacks\Cartalith Windows Debug\`
+(owner, 2026-11-22 and 2026-11-23). Build only when the owner asks (owner, 2026-11-21).

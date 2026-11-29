@@ -1620,7 +1620,7 @@ otherwise (Ruling J).
 
 ### Milestone 17a — the adapter and the first consumer
 
-Out of dependency order on purpose. `PARITY_AUDIT.md` §3.4 found 4,516 lines of
+Out of dependency order on purpose. `archive/PARITY_AUDIT.md` §3.4 found 4,516 lines of
 golden-tested engine across milestones 1-7 with **zero consumers**, because this
 document's old "don't wire in what nothing calls" rule had held for so long that
 the largest subsystem was also the least visible. *(That rule was superseded on

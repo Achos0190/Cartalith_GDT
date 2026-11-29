@@ -1,6 +1,6 @@
 # GPU layer integration: per-layer feasibility and sequencing
 
-Follows the GPU-compute pilot (`GPU_COMPUTE_PILOT_SCOPE.md`), the owner's
+Follows the GPU-compute pilot (`archive/GPU_COMPUTE_PILOT_SCOPE.md`), the owner's
 "principled equivalence" authorization (`DECISIONS.md` §7a) and the
 static-generation scope correction (`HARDWARE_ACCELERATION.md`, updated
 2026-08-16). This document is the "connect GPU to each layer" work itself —
@@ -17,7 +17,7 @@ them.
 > this port.
 >
 > "`CHANGELOG.md`" below always means the **retired**
-> `cartalith-native/docs/CHANGELOG.md` (frozen 2026-08-26), cited for the
+> `archive/CHANGELOG_native_retired.md` (frozen 2026-08-26), cited for the
 > full record of a pass that predates it. Symbols are named in preference to
 > line numbers, which have drifted in every file cited here.
 
@@ -50,7 +50,7 @@ later, or work defined in another document that belongs to the same effort.
 
 ## What the pilot established
 
-The pilot's findings are recorded in `GPU_COMPUTE_PILOT_SCOPE.md`'s *What the
+The pilot's findings are recorded in `archive/GPU_COMPUTE_PILOT_SCOPE.md`'s *What the
 pilot found*. Three of them set this document's agenda:
 
 - A standalone `wgpu` compute path works cleanly on real hardware
@@ -100,7 +100,7 @@ superseded rating away; it records findings, not status.
 | Route corridors, landmass quality (Phase 2 milestone 6) | Local-neighbourhood / connected-components | Mixed | Landmass quality's flood-fill has water bodies' poor-fit shape; route corridors' flanking-barrier check is more local. | — |
 | Faction assignment, road networks (Dijkstra/MST, Phase 2 milestones 8/11/12) | Graph algorithms | **Poor fit** | Real GPU graph algorithms are their own research area. | Milestone 9, candidate 3: stay on CPU, parallelise across sources |
 | Plate assignment (JFA) | *(not in the original table — misfiled as graph-shaped)* | — | — | Milestones 3/5: a textbook GPU algorithm |
-| Rendering (biome/hillshade colour synthesis, `render.rs`) | Per-cell, pure function of already-verified fields | **Best fit, no golden-parity tension at all** | Flagged as the safest target by both the pilot and the Phase-3 UI-reconnect note — presentation-layer, never checked against JS. | **The parity premise stopped holding two days later**: `TERRAIN_APPEARANCE_SCOPE.md` milestone 5 added `golden_parity_render.rs` (and `golden_parity_tile_render.rs` covers the LOD tile path), so a GPU port is a permanently diverging second renderer under §7c. CPU-`rayon` took the appearance pass to ~5% of generate+render instead (`OUTSTANDING_WORK.md` §2.6, closed 2026-09-23) |
+| Rendering (biome/hillshade colour synthesis, `render.rs`) | Per-cell, pure function of already-verified fields | **Best fit, no golden-parity tension at all** | Flagged as the safest target by both the pilot and the Phase-3 UI-reconnect note — presentation-layer, never checked against JS. | **The parity premise stopped holding two days later**: `archive/TERRAIN_APPEARANCE_SCOPE.md` milestone 5 added `golden_parity_render.rs` (and `golden_parity_tile_render.rs` covers the LOD tile path), so a GPU port is a permanently diverging second renderer under §7c. CPU-`rayon` took the appearance pass to ~5% of generate+render instead (`OUTSTANDING_WORK.md` §2.6, closed 2026-09-23) |
 
 **Reading this table**: the "poor fit" rows are not "never" — they're "real
 research/redesign effort, not a straightforward port," and belong in their
@@ -640,7 +640,7 @@ the honest expectation is that this stage never wins.
 
 **Found and fixed on the way, unrelated to this milestone**: two
 `timing_bench` examples collided at one output path and broke
-`cargo test --workspace`; `CPU_MULTITHREADING_SCOPE.md` pass 2 records the
+`cargo test --workspace`; `archive/CPU_MULTITHREADING_SCOPE.md` pass 2 records the
 rename.
 
 **Verified**: `cargo build --workspace`, `cargo test --workspace` (70
@@ -768,7 +768,7 @@ The owner's "do the algorithms for the GPU" directive, aimed at this
 document's repeatedly deferred "poor fit without a real algorithmic
 redesign" row. `cartalith_hydrology::compute_flow` is the flagship case:
 its own doc comment named the descending-height ordering dependency, and
-`CPU_MULTITHREADING_SCOPE.md` had confirmed it as the one stage Rayon could
+`archive/CPU_MULTITHREADING_SCOPE.md` had confirmed it as the one stage Rayon could
 not touch.
 
 ### The parallel formulation
@@ -777,7 +777,7 @@ not touch.
 descending height, then walks that order pushing each cell's running total
 into its single steepest-descent receiver. The redesign is the
 decomposition the literature establishes (Qin & Zhan 2012; the 2016 RUSLE
-paper; `HETEROGENEOUS_COMPUTE_RESEARCH.md` §48-49):
+paper; `archive/HETEROGENEOUS_COMPUTE_RESEARCH.md` §48-49):
 
 1. **Flow direction is a pure function of the height field.** It never
    reads `acc`, so the ordering is irrelevant to it — embarrassingly
@@ -915,7 +915,7 @@ not the tail of this one. For proportion: `build_water_bodies` measured
 cost.
 
 **Dijkstra/MST road networks (`cartalith-civ::road_dijkstra`): stay on
-CPU** — agreeing with `HETEROGENEOUS_COMPUTE_RESEARCH.md` §53, for two
+CPU** — agreeing with `archive/HETEROGENEOUS_COMPUTE_RESEARCH.md` §53, for two
 reasons found in the code. First, `road_dijkstra`'s `prev` array is what
 road geometry is made of, and unlike an accumulation sum (order-independent
 once the receiver forest exists) a shortest-path predecessor is
@@ -1056,7 +1056,7 @@ stream-power erosion. Neither turned out to be a plain per-cell port.
 
 **Thermal** (commit `08020ee`, 2026-09-23). `erode_thermal` writes
 `delta[i]` **and** scatters into up to 4 neighbours' `delta[j]` — the
-hazard `CPU_MULTITHREADING_SCOPE.md` pass 3 left sequential — so
+hazard `archive/CPU_MULTITHREADING_SCOPE.md` pass 3 left sequential — so
 `gpu_thermal.wgsl` is its gather: each cell recomputes every neighbour's
 excess and push from the frozen start-of-pass field (a radius-2 diamond, 13
 reads) and writes only itself. No atomics, no reduction, deterministic by

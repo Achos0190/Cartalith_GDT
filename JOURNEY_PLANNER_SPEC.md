@@ -7,7 +7,7 @@
 > design canvas supersedes it, or where the build departs from it; where two
 > canvases disagree, the newer wins (`CLAUDE.md`). It is not status — that is
 > `cartalith-native/docs/STATUS.md`'s — and it is not the engine: the `jp*` port,
-> its boundary and its request keys are `JOURNEY_PLANNER_SCOPE.md`.
+> its boundary and its request keys are `archive/JOURNEY_PLANNER_SCOPE.md`.
 
 Rebuild of the Cartalith Gen1 v2.10 journey planner on the DCC shell. **Every field and
 every computation of the v2.10 planner is kept**; only the layout and visual system change.
@@ -183,7 +183,7 @@ prose with the actions that resolve it. Then collapsible groups:
 > the party's marker follows the river leg.
 
 > **Port note — the trace is inline.** Built as an inline collapsible group over
-> the selected stage, not a `⧉` window, as `GUI_GAP_REGISTER.md` §7.12
+> the selected stage, not a `⧉` window, as `archive/GUI_GAP_REGISTER.md` §7.12
 > recommended; it draws every land/water factor from the engine's structured
 > trace and reconciles `∏ factor == daily_km`. No owner ruling amends this line
 > of the spec.

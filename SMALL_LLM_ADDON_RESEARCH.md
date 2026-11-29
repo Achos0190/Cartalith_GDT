@@ -4,7 +4,7 @@
 
 **Short answer.** The task the model must do is narrow (read a short catalogue, call one tool with valid numbers in the right direction, decline what cannot be done), which is exactly what a 1-4B model can be fine-tuned to do, and the evidence we already have says the *failure of weak models here is a protocol failure, not an intelligence failure* (s.3). Two things should come first, before any training: **(1)** measure whether an *unmodified* 4B model already clears the bar (s.9, SL-0), and **(2)** the app already speaks the OpenAI-compatible wire, so the cheapest "no Ollama" runtime is a bundled `llama-server` sidecar (s.2). Fine-tuning is justified only if (1) fails.
 
-> **2026-11-22 pointer:** `TOOLING_PLAN.md` (F12) documents byte for byte what an Edit Send carries, why Qwen's terrain edits underwhelm (six causes, three of them ours: the prompt offers `raise` as a ridge, no stroke geometry, a flat schema) and what a training set for the edit task would be (the app's validator as the label checker). Do the app fixes there before generating data, so the training prompt equals the shipped one.
+> **2026-11-22 pointer:** `archive/TOOLING_PLAN.md` (F12) documents byte for byte what an Edit Send carries, why Qwen's terrain edits underwhelm (six causes, three of them ours: the prompt offers `raise` as a ridge, no stroke geometry, a flat schema) and what a training set for the edit task would be (the app's validator as the label checker). Do the app fixes there before generating data, so the training prompt equals the shipped one.
 
 ## 1. Where the idea fits what exists [verified]
 
@@ -154,7 +154,7 @@ Effort: S about 1 day, M 2-4 days, L 1-2 weeks, one lane. Numbers are bars; none
 
 ## 10a. References (Part A)
 
-- `LLM_ASSISTANT_SCOPE.md`, `LLM_INTEGRATION_RESEARCH.md`, `cartalith-native/docs/evidence/llm-model-eval-2026-10-26/REPORT.md` (in this repository).
+- `LLM_ASSISTANT_SCOPE.md`, `archive/LLM_INTEGRATION_RESEARCH.md`, `cartalith-native/docs/evidence/llm-model-eval-2026-10-26/REPORT.md` (in this repository).
 - `llama-cpp-2` and `llama_cpp` crate pages on docs.rs (search results of 2026-10-26: licence and feature flags secondary; Android absent); mistral.rs and candle (search of 2026-10-26: MIT for mistral.rs, GPU list without Vulkan); small-model licence summaries from third-party comparison pages (search of 2026-10-26). **None of these were opened on the primary repositories**; treat every licence line as needing confirmation against the licence file in the model or code repository before shipping.
 
 ---

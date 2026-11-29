@@ -6,7 +6,7 @@
 > `2a`/`2b`, and is not edited apart from the one marked port note in §2. §6 is
 > this port's own: how the spec is realised and where the build departs from
 > it. Neither is status — that is `cartalith-native/docs/STATUS.md`'s. The
-> engine side of the planner this library feeds is `JOURNEY_PLANNER_SCOPE.md`.
+> engine side of the planner this library feeds is `archive/JOURNEY_PLANNER_SCOPE.md`.
 
 > **This is an ADDITION to the original DCC GUI.** It is not part of `DCC_SHELL_SPEC.md`
 > and does not exist in Cartalith Gen1 v2.10. Nothing in the original shell — menu bar,
@@ -183,7 +183,7 @@ the built-in table rather than sail a zero-hold hull — and the planner's Vesse
 picker draws it disabled. §3.3 has no per-water-type blacklist field
 (`ShipStats::invalid_water`), so a custom vessel is constrained by mode and
 water rating only; and §3.3's `sailing window` is not coupled to the engine's
-`jp_water_window`, a property of the water type (`JOURNEY_PLANNER_SCOPE.md`,
+`jp_water_window`, a property of the water type (`archive/JOURNEY_PLANNER_SCOPE.md`,
 "The Travel Library and the party form").
 
 **Vehicles are data only.** No resolver exists for `jp_capacity`'s
@@ -200,7 +200,7 @@ replaces the reference's JS-only `JP_PRESETS` with the strictly larger thing:
 stock set-ups *and* every set-up a user captures.
 
 **Usage** (§4). A saved journey (story planning's `Journey`,
-`STORY_PLANNING_SCOPE.md` SP-1) names a party preset, so a preset's usage counts
+`archive/STORY_PLANNING_SCOPE.md` SP-1) names a party preset, so a preset's usage counts
 journeys as well as set-ups (`InfraTools::preset_usage_in_journeys`). A journey
 names no animal, so an animal's journey usage is `0` in the engine by
 construction (`TravelLibrary::animal_usage_in_journeys`).

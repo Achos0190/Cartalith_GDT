@@ -47,7 +47,7 @@ from Linux. Both in `TOOLCHAIN.md`.
 
 Both are C++ GDExtension terrain systems for Godot 4 doing what the JS engine's 3D
 drape does. Listed so Phase 3 need not rediscover them; evaluating them during the
-2D MVP would breach `MVP_SCOPE.md`.
+2D MVP would breach `archive/MVP_SCOPE.md`.
 
 - **[`TokisanGames/Terrain3D`](https://github.com/TokisanGames/Terrain3D)** —
   GPU-driven clipmap terrain, 64 m to 65.5 km, up to 32 textures and 10 LOD

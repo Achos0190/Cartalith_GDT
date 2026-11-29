@@ -13,12 +13,12 @@ distinction the owner asked for is made visible rather than merely explained.
 > of a certain type should be placed. That is where the spacing calculation
 > should give the restraint.
 
-Inputs: `LANDMARK_GENERATION_RESEARCH.md` (owner-supplied, imported verbatim
+Inputs: `archive/LANDMARK_GENERATION_RESEARCH.md` (owner-supplied, imported verbatim
 2026-08-30 — §7, §8, §16, §17, §21, §22, §23, §29 are the sections this design
 answers to), `DCC_SHELL_SPEC.md` (§2 menus, §3 domains, §5.1 pipeline, §11
 tokens, §12 iconography, §13 touch), `UI_SHELL_DESIGN.md` (the disclosure
 grammar), `design/Cartalith DCC Shell.dc.html` and
-`design/android-2026-08-30/Cartalith Android.dc.html` (the visual vocabulary).
+`archive/design/android-2026-08-30/Cartalith Android.dc.html` (the visual vocabulary).
 
 Artboards, laid out by `canvas.json` across three pages:
 
@@ -38,9 +38,9 @@ Artboards, laid out by `canvas.json` across three pages:
    tool set, so the phone rules below are derived from the three newest things
    in this repository that *can* be read: the vendored `DCC_SHELL_SPEC.md` §13
    (2026-08-25, whose phone column is itself marked superseded),
-   `design/android-2026-08-30/README.md` (which paraphrases the Android spec's
+   `archive/design/android-2026-08-30/README.md` (which paraphrases the Android spec's
    locked decisions and carries the chosen chrome's exact values), and
-   `design/phone-redesign/canvas.json`'s TARGETS annotation. Where those three
+   `archive/design/phone-redesign/canvas.json`'s TARGETS annotation. Where those three
    disagree with the live spec, the live spec wins and this document is the
    stale party. Every phone figure below names which of the three it came from.
 2. **`LANDMARK_GENERATION_SCOPE.md` was written concurrently with this document
@@ -507,7 +507,7 @@ kind of thing about the same kind of content.
 
 ## 7 · The phone
 
-Per `design/android-2026-08-30/README.md`'s summary of `ANDROID_UI_SPEC.md`
+Per `archive/design/android-2026-08-30/README.md`'s summary of `ANDROID_UI_SPEC.md`
 (tabs `MAP · GENERATE · PLAN · MORE`, sheet detents peek/half/full) and its
 chosen-chrome values (bottom nav 66 px, active pill `rgba(224,163,74,.16)` at
 radius 14, sheet `22px 22px 0 0` on `#15171a`, handle 40×4).
@@ -548,7 +548,7 @@ Physical, this is a normal scrolling list rather than a wall.
 
 Rows are drawn at **56 dp** and the two-line row's own slider hit box at
 **48 dp**. This clears the brief's 44 px floor and Android's own 48 dp minimum
-simultaneously, which matters because `design/phone-redesign/canvas.json`
+simultaneously, which matters because `archive/design/phone-redesign/canvas.json`
 records the discrepancy explicitly: *"Built to Android's 48dp touch minimum, not
 the 44 the shell uses today — 44 is the iOS number and `DccTheme.PHONE_TAP_MIN`
 carries it on an Android-only build."* Drawing to 48 satisfies both specs and

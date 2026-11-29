@@ -126,12 +126,12 @@ Dropdowns drill in rather than cascade, with 48 dp rows and accelerators shown f
 the domain rail (with the active domain's nodes as 48 dp buttons), the left dock, the map, the inspector, the timeline
 and the status bar keep their desktop order.
 
-**The tool-options bar holds the armed tool's settings only** (Ruling DZ, 2026-11-01; `PC_SHELL_PROPOSAL.md`
+**The tool-options bar holds the armed tool's settings only** (Ruling DZ, 2026-11-01; `archive/PC_SHELL_PROPOSAL.md`
 §3.12). With no tool armed, it shows the context name and one hint (*Tap selects · hold opens the cartwheel and
 the card*). Generate world, New seed, Center landmasses and Bake ALL & finalize stay in the WORLD dock and the
 menus. The quick bar's pins at its right end stay.
 
-**The right dock and the strip, proposed later the same day.** `PC_SHELL_PROPOSAL.md` proposes the desktop's right dock
+**The right dock and the strip, proposed later the same day.** `archive/PC_SHELL_PROPOSAL.md` proposes the desktop's right dock
 as a **Context panel** (Inspect · Note · Ask, following the selection or pinned), and the timeline strip in every domain
 with CIVIL ▸ Timeline's controls in its expanded row. Because the tablet is the desktop shell, both reach the tablet at
 touch size; that is its PQ1 and PQ2, open. The mockup's tablet frame draws them. The tablet's windows stay modal sheets.
@@ -194,9 +194,9 @@ rather than clipping. The dock's chips are about 86 × 61 dp. The mockup draws a
 
 ### 2.5 The phone map's controls (DS-13)
 
-**What this is.** The design for `GUI_GAP_REGISTER.md` §57's DS-13, the row of map controls on a touch screen, written
+**What this is.** The design for `archive/GUI_GAP_REGISTER.md` §57's DS-13, the row of map controls on a touch screen, written
 2026-11-01 for the owner's approval. The owner answered three of its five questions the same day (Ruling EB items 2
-to 4: DS13-Q3, Q4 and Q5, below), and the other two after the research (`MAP_INTERACTION_RESEARCH.md`): Ruling EC
+to 4: DS13-Q3, Q4 and Q5, below), and the other two after the research (`archive/MAP_INTERACTION_RESEARCH.md`): Ruling EC
 items 1 to 4 keep DS13-Q1's and Q2's defaults and adopt both of the research's findings. It is drawn and working in the mockup (`Live.dc.html` at phone or
 tablet size) and checked by the mockup test `ds13.js`. That test covers phone portrait, phone landscape and tablet,
 each right- and left-handed, then the desktop's zoom step and the double-tap and thumb zoom on fresh pages: 204 checks
@@ -211,7 +211,7 @@ each right- and left-handed, then the desktop's zoom step and the double-tap and
   - ⟳, `view_fill`, which calls `reset_view()`: fit the world and clear the latch;
   - on the phone only, the `3D`/`2D` text pill, `_view3d_btn`.
 
-  This is the owner's 2026-09-05 board, `design/proposed-2026-09-05-round2/PhoneViewportControls.dc.html`, and it is
+  This is the owner's 2026-09-05 board, `archive/design/proposed-2026-09-05-round2/PhoneViewportControls.dc.html`, and it is
   built; the file's own comments say "a bottom row since DS-13".
 - **Placement** (`_apply_safe_insets()`). The row always sits on the right, `NAVPAD_EDGE` 12 dp in. It sits
   `NAVPAD_GAP` 10 dp above the sheet, and above the larger of the coordinate readout and the tool pill
@@ -260,7 +260,7 @@ zooms ×1.7) and thumb zoom with them (a double-tap held and slid zooms continuo
     zooms. The build sets both figures on glass (MS-10).
   - **Double-tap, hold, slide.** The second tap's finger stays down and slides past the touch slop, and the map zooms
     continuously about the point it landed on. **Sliding down zooms in and sliding up zooms out**, "Google Maps style"
-    in the owner's words. `MAP_INTERACTION_RESEARCH.md` §2 finds that direction in the Google Maps SDK for Android, in
+    in the owner's words. `archive/MAP_INTERACTION_RESEARCH.md` §2 finds that direction in the Google Maps SDK for Android, in
     Android's own quick scale (`ScaleGestureDetector`) and in most of the map apps it read. Apple Maps documents the
     reverse: drag up to zoom in. Lifting ends the zoom. Lifting without sliding is the plain double-tap.
   - **The second press's hold belongs to thumb zoom.** However long it is held, it opens no card. A press with no
@@ -272,7 +272,7 @@ zooms ×1.7) and thumb zoom with them (a double-tap held and slid zooms continuo
     finger moves the map. The placing tools are Settlement, Label, Icon, Conflict, a Route waypoint and a Measure
     point; Android's alternative, holding every tap back 300 ms, was not chosen.
   - **Stray strokes** (Ruling EC item 3, *"Yes, ignore it"*): once two fingers have been down, nothing more of that
-    touch reaches a drawing tool (`MAP_INTERACTION_RESEARCH.md` §4, Krita's fix).
+    touch reaches a drawing tool (`archive/MAP_INTERACTION_RESEARCH.md` §4, Krita's fix).
   - **The mockup** keeps both gestures off while a drawing tool is armed, labelled "pending DS13-Q1" in the map's
     accessible name and in MENU ▸ Preferences ▸ Touch & gestures. It was drawn before Ruling EC: it does not yet turn
     them on under ✋, and its label is stale (`OUTSTANDING_WORK.md`, the DS-13 row). A
@@ -410,7 +410,7 @@ DS-13 is one design for both.
 **Owner questions, with defaults.**
 1. **DS13-Q1. Is ✋ drawn only while a drawing tool is armed?** This changes the 2026-09-05 board, which always draws
    it. Default: yes.
-   **Answered (Ruling EC item 1): "Only with drawing tools"**, the default, after `MAP_INTERACTION_RESEARCH.md`. Its
+   **Answered (Ruling EC item 1): "Only with drawing tools"**, the default, after `archive/MAP_INTERACTION_RESEARCH.md`. Its
    two further findings were adopted too: the stray-stroke guard (item 3) and thumb zoom off with a placing or drawing
    tool unless ✋ is on (item 4).
 2. **DS13-Q2. Does one finger pan with a tap-only tool?** This is §4's approved "Drag: pan". It is asked by name
@@ -483,7 +483,7 @@ line in `#ebc080`, never only greyed.
 | Hold, slide to a slot, lift | tablet: picks a cartwheel slot; lifting on a `▸` slot opens its sub-ring | map |
 | Tap or drag the quick grip | phone: the quick drawer of pinned commands | map edge |
 | Drag; pinch; two-finger turn; double-tap | pan; zoom; rotate (a compass appears, tap for north up); zoom ×1.7 at the finger, built with thumb zoom (Ruling EB item 3) | map |
-| Double-tap, hold, slide (thumb zoom) | zoom continuously about the finger: slide down to zoom in, up to zoom out (Ruling EB item 3, "Google Maps style"; `MAP_INTERACTION_RESEARCH.md` §2). The held press opens no card. With a drawing tool armed: settled with DS13-Q1 (§2.5) | map |
+| Double-tap, hold, slide (thumb zoom) | zoom continuously about the finger: slide down to zoom in, up to zoom out (Ruling EB item 3, "Google Maps style"; `archive/MAP_INTERACTION_RESEARCH.md` §2). The held press opens no card. With a drawing tool armed: settled with DS13-Q1 (§2.5) | map |
 | Two-finger tap / three-finger tap | undo / redo (switchable) | map |
 | Swipe in from the right edge (28 dp, 60 dp travel) | inspector, where the platform leaves the edge to the app (with Android's gesture navigation it is Back) | map |
 | Hold the domain tab, slide, lift | switch WORLD · CIVIL · CARTO | bottom bar or rail |
@@ -547,7 +547,7 @@ stages, numeric bars and its own owner questions, is `MOBILE_SHELL_MS1_SPEC.md`.
 - **Q10 to Q12**, by Ruling DY (2026-11-01). They were added on 2026-10-31, after the owner asked whether the
   adaptable quick bar and the cartwheel were accounted for (§2.4).
 
-Every default stood except Q13's. Ruling DY's PQ6 (`PC_SHELL_PROPOSAL.md`) later amended Q7's answer: below 1 180 dp the
+Every default stood except Q13's. Ruling DY's PQ6 (`archive/PC_SHELL_PROPOSAL.md`) later amended Q7's answer: below 1 180 dp the
 bar is `☰ · File · World · Records · Story` (§2.2).
 
 | # | Question | Default | Answer |

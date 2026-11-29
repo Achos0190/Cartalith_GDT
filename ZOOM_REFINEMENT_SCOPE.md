@@ -249,7 +249,7 @@ For a tile `T = (z, col, row)` at a refined level, with `P` its parent at `z −
    computes it, sampled in **world texel coordinates** with an integer hash (no transcendental `libm`; §6 R3). It
    reads only world coordinates and the parent, so it is seamless by construction.
 4. **Drainage with a halo.** Over the padded tile (interior + halo `H`, default 16 texels): a priority-flood fill
-   with an ε gradient (lakes stay where the fill makes them; `LAKE_FILL_RESEARCH.md`), D8 receivers, and
+   with an ε gradient (lakes stay where the fill makes them; `archive/LAKE_FILL_RESEARCH.md`), D8 receivers, and
    accumulation seeded on the halo's open boundary with the **parent's stored flow** (bicubic, in physical drained
    area per texel). This is EF-1's inflow condition with the parent in place of the coarse world, so every channel
    the tile draws is the continuation of one its parent already carried, plus tributaries that only resolve here.

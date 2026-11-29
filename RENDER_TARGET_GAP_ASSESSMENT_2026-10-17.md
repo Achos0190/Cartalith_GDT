@@ -220,8 +220,8 @@ means nothing routes it today.
 | 2 | **Mountains: no ridged relief, no rock or crag, snow as blobs** | very high | large (terrain), medium (render) | `GEOLOGY_FIRST_SCOPE.md` (`relief_model`, off by default; not measured here), EF-3 (closed); **no row** for rock texture and crag colour as rendering |
 | 3 | **No coast-hugging shelf or shore halo; sea too pale; ocean lines** | high | **small to medium**: a coast-distance term into `sea_color_core` plus a darker deep ramp | **No row yet** (`MAP_STYLE_RESEARCH.md` §2.11 notes NatGeo's bathymetric shading; Ruling BI's Nautical ramp is a palette, not a shelf) |
 | 4 | **Square value-noise mottle on land** | high (visible at fit and ×4 everywhere) | small to try (an on/off measurement first) | **No row yet**. Related, but not the same symptom: the open "diamond-lattice pattern in deep-zoom tiles" row in §2.5 |
-| 5 | **Forest canopy texture** (none at any zoom) | high | medium | `TERRAIN_APPEARANCE_SCOPE.md` milestone 4 (forest stipple), LOD-D5; **no row** for canopy detail under zoom |
-| 6 | **Rivers wide, pale, and straight or parallel at deep zoom** | medium to high | medium | `RIVERS_IN_MAP_SCOPE.md` RIM-* (painted rivers), RV-*; **no row** for the straight/parallel/ladder courses |
+| 5 | **Forest canopy texture** (none at any zoom) | high | medium | `archive/TERRAIN_APPEARANCE_SCOPE.md` milestone 4 (forest stipple), LOD-D5; **no row** for canopy detail under zoom |
+| 6 | **Rivers wide, pale, and straight or parallel at deep zoom** | medium to high | medium | `archive/RIVERS_IN_MAP_SCOPE.md` RIM-* (painted rivers), RV-*; **no row** for the straight/parallel/ladder courses |
 | 7 | **Ice edge not fractal; flat at deep zoom** | medium | medium | `LOD_DETAIL_SCOPE.md` LOD-D4 (1 of 4 bars) |
 | 8 | **Overall tonal range and saturation** (1.7× tonal range, 3.5× edge energy in the target) | medium | small: a "satellite" look preset | `MAP_STYLE_RESEARCH.md` §4 presets (no satellite or photoreal one); **no row yet** |
 | 9 | **Frame, paper and default overlays** against a clean base layer | low to medium | small: a look with `border_width_frac = 0`, paper off | **No row yet** |

@@ -33,7 +33,7 @@ Sections, in this order:
 
 ## 0 · How this relates to CV-25
 
-`GUI_GAP_REGISTER.md` §40 built CV-25 as a *minimal military model*: three
+`archive/GUI_GAP_REGISTER.md` §40 built CV-25 as a *minimal military model*: three
 reference ports (`_umWallSpec`, `_umInferWalls`, `_civPlaceDefensibility`)
 plus wiring `_civFactionAggregates`' `power.military` axis, which had been fed
 a hardcoded `fortified: false` and was silently computing zero.
@@ -1040,7 +1040,7 @@ re-propose them without reopening the reasoning:
 - **Campaigns, unit movement, combat.** Each needs a clock, a map objective
   and an opposed force as simulation inputs, and a rule that resolves them.
   None exists. Story planning's conflicts (`cartalith_civ::conflict`,
-  `STORY_PLANNING_SCOPE.md` §5) do not change that. They are authored
+  `archive/STORY_PLANNING_SCOPE.md` §5) do not change that. They are authored
   annotations that read these headcounts per side (`side_manpower`) and decide
   nothing.
 - **Change over time.** Every number here is a reading of the world as it
@@ -1183,7 +1183,7 @@ of the war it annotates.
   them, and Ruling AW says to settle either with the owner before building it.
   Nothing here moves a force, decides a battle, or writes territory: the layer
   only reads what the author and the timeline already hold.
-- **No new clock.** The cursor is `CivData::year` (`STORY_PLANNING_SCOPE.md`
+- **No new clock.** The cursor is `CivData::year` (`archive/STORY_PLANNING_SCOPE.md`
   §5).
 - **Garrisons (MM-6) and manpower across the cursor (MM-8)** are the ruling's
   other two items. They are not drawn by this layer; they are defined in §5.6

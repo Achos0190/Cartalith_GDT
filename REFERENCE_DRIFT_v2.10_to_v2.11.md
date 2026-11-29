@@ -81,11 +81,11 @@ reference's script range.** (A looser regex that also counts bare 4–5 digit nu
 
 Two things shrink that number before anyone starts:
 
-- **336 of the 762 are in `cartalith-native/docs/CHANGELOG.md`, which is retired** — frozen at
+- **336 of the 762 are in `archive/CHANGELOG_native_retired.md`, which is retired** — frozen at
   2026-08-26 and explicitly not to be appended to or trusted as current. Its citations are history and
   must stay pointing at v2.10. That leaves **426 in live documents**, the largest holdings being
-  `URBAN_MORPHOLOGY_SCOPE.md` (62), `PHASE2_SCOPE.md` (49), `UNIFIED_TOOL_PLAN.md` (41),
-  `GUI_GAP_REGISTER.md` (39) and `ASSET_LIBRARY_SCOPE.md` (34).
+  `URBAN_MORPHOLOGY_SCOPE.md` (62), `archive/PHASE2_SCOPE.md` (49), `archive/UNIFIED_TOOL_PLAN.md` (41),
+  `archive/GUI_GAP_REGISTER.md` (39) and `archive/ASSET_LIBRARY_SCOPE.md` (34).
 - **353 of the 762 (46%) need only +26 or +39.**
 
 Correcting them is a separate pass; this document exists so that pass is arithmetic against §3 rather
@@ -306,7 +306,7 @@ Checks run on the new reference, so it is known usable and not merely present:
   next re-freeze and is a one-file change nobody has asked for yet.
 - **`FUNCTION_INDEX.md` (v2.10) was not modified**, and neither was
   `reference/Cartalith Gen1 v2.10.html`.
-- **`FUNCTIONAL_CONTRACT.md` was not re-tagged.** Its capability tags are still measured against
+- **`archive/FUNCTIONAL_CONTRACT.md` was not re-tagged.** Its capability tags are still measured against
   v2.10. The v2.11 delta for it is small and specific — the project-tree reader and the read-only
   Vault surfaces of §4.1 are new legacy-side capabilities that no tag covers.
 - **`OUTSTANDING_WORK.md` §2.8, `STATUS.md` and the retired `CHANGELOG.md` were not touched**, per the

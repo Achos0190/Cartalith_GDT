@@ -37,7 +37,7 @@ Newest first. The canvases are interactive prototypes, not static screens.
 | `design/Cartalith-Android-2026-09-07.dc.html` | The phone canvas `ANDROID_UI_SPEC.md` names as its authority |
 | `design/dcc-environment-2026-08-31/` | The 2026-08-31 replacement prototype (*"Replace the current GUI, do not upgrade"*) that `dcc_theme.gd`'s tokens were re-based onto, with `BUILD_ANSWERS.md` |
 | `design/*.dc.html` | The earlier DCC canvases: shell, menu structure v2/v3, journey planner, measurement and paint toolbars, GUI |
-| `design/android-2026-08-30/`, `design/phone-redesign/` | Earlier phone designs, superseded |
+| `archive/design/android-2026-08-30/`, `archive/design/phone-redesign/` | Earlier phone designs, superseded |
 | `design/landmark-generation/` | The landmark generator panel design |
 | `design/landmark-icons/` | The 49-glyph landmark icon set |
 | `DCC_SHELL_SPEC.md` | **The control-by-control specification** (repository root) |
@@ -259,7 +259,7 @@ covers icons, labels and sculpt stamps, not settlements; cut/copy/paste covers
 icons and labels; colour management offers sRGB and Display P3; units are
 display-only (km, mi, nautical mi), with everything stored in km. All four
 were once on the list above as *absent* and turned out to be built — check the
-code, or `UNWIRED_FUNCTIONS.md`, before drawing any control as missing.
+code, or `archive/UNWIRED_FUNCTIONS.md`, before drawing any control as missing.
 
 ---
 
@@ -269,7 +269,7 @@ Each came from a real defect. They are cheap to state and were costly to find.
 
 1. **A control with nothing behind it is a defect.** If a design draws something
    the engine cannot do, it must be drawn *disabled with its reason visible*, not
-   drawn live. The repo maintains `UNWIRED_FUNCTIONS.md` — a standing table of
+   drawn live. The repo maintains `archive/UNWIRED_FUNCTIONS.md` — a standing table of
    every presented-but-unbuilt function with a proposal — precisely so this stays
    honest.
 2. **A stale reason is the same defect wearing a disguise.** Several rows sat
@@ -328,6 +328,6 @@ Branch: `claude/cartalith-rust-godot-setup-lhgtgh`
 | `shell/menus.gd` | The seven menus |
 | `shell/workspaces/` | The workspace classes behind the three domains (INFRA and RENDER survive as classes composed into CIVIL and CARTO) |
 | `cartalith-native/crates/` | The 16 Rust crates behind it |
-| `UNWIRED_FUNCTIONS.md` | What is presented but not built, with proposals |
-| `DCC_CONTROL_INDEX.md` | Every control, indexed |
-| `GUI_GAP_REGISTER.md` | Every disconnected control found, and its history |
+| `archive/UNWIRED_FUNCTIONS.md` | What is presented but not built, with proposals |
+| `archive/DCC_CONTROL_INDEX.md` | Every control, indexed |
+| `archive/GUI_GAP_REGISTER.md` | Every disconnected control found, and its history |

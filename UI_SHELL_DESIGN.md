@@ -23,14 +23,15 @@
 > | The reference mockup has nine screens | It has **ten**; the tenth is the `Phone inset rules` card | `DCC_SHELL_SPEC.md`'s screen table |
 >
 > Path note: the design team writes to a `docs/`-rooted convention. In this
-> repository `docs/` holds the *source project's* documentation
-> (`docs/README.md` records which is which). `UNIFIED_TOOL_PLAN.md` below means
-> the port's own, at the root; `GENERATOR_PARAMETERS.md`,
-> `BIOME_AND_VISUALS_PLAN.md`, `ATLAS_ARCHITECTURE.md` and
-> `SCULPT_EDITOR_INTEGRATION_PLAN.md` are the source project's, under `docs/`
+> repository the *source project's* documentation that used to be `docs/` is
+> archived as `archive/source-project-docs/` (its `README.md` records which is which; Ruling IG, 2026-11-29).
+> `archive/UNIFIED_TOOL_PLAN.md` below means the port's own (archived from the root); the generator-parameter,
+> biome-and-visuals, atlas and sculpt-editor plans cited below are the source project's
+> (`archive/source-project-docs/GENERATOR_PARAMETERS.md`, `archive/source-project-docs/BIOME_AND_VISUALS_PLAN.md`,
+> `archive/source-project-docs/ATLAS_ARCHITECTURE.md`, `archive/source-project-docs/SCULPT_EDITOR_INTEGRATION_PLAN.md`)
 > (this port's parameter reference is `GENERATION_PARAMETERS.md` at the root).
 > `MENU_STRUCTURE.md` exists in neither place; the disclosure tree it names is
-> `design/Cartalith Menu Structure v2.dc.html`, superseded by `v3.dc.html`.
+> `archive/design/Cartalith Menu Structure v2.dc.html`, superseded by `v3.dc.html`.
 
 Why the editor is arranged the way it is. Supersedes the HTML app's single
 scrolling control column: Cartalith is a **map editor with a toolchain**, in the
@@ -62,7 +63,7 @@ library and Data manager windows, tablet, and phone.
 
 The load-bearing rule: **the top bar is about the program, the map is about the
 world.** A control that changes the world belongs to a workspace; a control that
-changes the program belongs to a menu. `UNIFIED_TOOL_PLAN.md` decides what a tool
+changes the program belongs to a menu. `archive/UNIFIED_TOOL_PLAN.md` decides what a tool
 *is*; this document decides where it appears.
 
 ## Consequences of that rule

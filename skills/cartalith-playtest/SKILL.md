@@ -11,7 +11,7 @@ description: >
 
 # Cartalith playtest
 
-Design: `TOOLING_PLAN.md` (M3). Read `MISTAKES.md`'s preflight first; its rows on pixels, windows,
+Design: `archive/TOOLING_PLAN.md` (M3). Read `MISTAKES.md`'s preflight first; its rows on pixels, windows,
 `.dll` freshness and the window lock apply to every step below.
 
 ## Before any run
@@ -32,7 +32,7 @@ Design: `TOOLING_PLAN.md` (M3). Read `MISTAKES.md`'s preflight first; its rows o
 ## Bug-hunt order
 Walk menus (`_fgui2_walk_probe.gd` presses every window-opening command), then each form, then odd sizes; check every window for overflow past the screen edge (`get_combined_minimum_size().x` against the screen). Report: form, steps, the frame path, the symbol, the check that now goes red.
 
-## Driving the real shell without writing a probe (TP-2/TP-3, built 2026-11-22; full usage in `TOOLING_PLAN.md`)
+## Driving the real shell without writing a probe (TP-2/TP-3, built 2026-11-22; full usage in `archive/TOOLING_PLAN.md`)
 ```
 python -I cartalith-native/tools/fennara_drive.py <godot 4.7.2 console exe> --shell desktop|tablet|phone res://tools/my_script.gd        --dll <target>/debug/cartalith_godot.dll --out <dir>
 ```

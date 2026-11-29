@@ -27,7 +27,7 @@ that beside §4 ("2D only for v1"), which it supersedes for this scope only.
   its addendum, and Ruling CL.
 - `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md`: §2, §4, EF-0 and §8.5.
 - `LOD_DETAIL_SCOPE.md`: the rules, and the bars of D0, D3 and D6.
-- `RENDER_TARGET_GAP_ASSESSMENT_2026-10-17.md`, `TERRAIN_ARCHITECTURE_RESEARCH.md`
+- `RENDER_TARGET_GAP_ASSESSMENT_2026-10-17.md`, `archive/TERRAIN_ARCHITECTURE_RESEARCH.md`
   §3–5 and `MAP_STYLE_RESEARCH.md` (the Berann row).
 - The code, opened at the symbols named below.
 - **New measurements taken for this scope** (§2.4). They came from a
@@ -563,7 +563,7 @@ in Schneider and Westermann 2006).
 
 ### 3.7 Rivers: painted into the colour, not ribbons
 
-- **Rivers stay in the colour** (Ruling BU, `RIVERS_IN_MAP_SCOPE.md`). The
+- **Rivers stay in the colour** (Ruling BU, `archive/RIVERS_IN_MAP_SCOPE.md`). The
   carved field puts river cells lower, so a painted river on the drape lies
   in its valley in 3D with no extra geometry.
 - **Not ribbons.** Ribbon geometry is the research's milestone 6, and it is
@@ -833,7 +833,7 @@ written with the `design:ux-copy` skill when built:
 the research's warning wording. The warning names the failure classes this
 project has already hit, not only "may be slow": a driver reset
 (`VK_ERROR_DEVICE_LOST`), and the AMD Compatibility crash in
-`GUI_GAP_REGISTER.md` §14.1.
+`archive/GUI_GAP_REGISTER.md` §14.1.
 
 **A forced tier that fails** (shader compile, a texture allocation, or a frame
 over 250 ms) drops one tier and says so. **It never crosses the gdext boundary

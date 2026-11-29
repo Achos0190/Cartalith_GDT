@@ -1007,7 +1007,7 @@ and every readout that reads flow, channels or the tectonic grids refused it —
 journey planning, trade flows, military, town layouts, the faction economy, the
 Sample panel, Erode, the LOD tiles' lithology — while telling the user the save
 "carries no civilisation layer", which was false for every project
-(`ALIGNMENT_AUDIT.md` Part 1 A1). The owner chose to **store the missing
+(`archive/ALIGNMENT_AUDIT.md` Part 1 A1). The owner chose to **store the missing
 rasters** rather than recompute them on open.
 
 **What.** Every grid of the generator's world state the core rasters do not
@@ -1446,7 +1446,7 @@ MUST NOT allow index `0` to be removed.
 | `currency` | object | MAY | The faction's own currency (Rulings R and AR; **Ruling AU**, added 2026-09-27): `name` (string), `symbol` (string, at most 6 characters) and `rate` (number, finite and `> 0`) — the rate is **units of this currency per one unit of the world trade price index**, the scarcity price every trade flow carries (`1` = a good whose world demand and supply balance). Every member is optional and present **only when the author set it**; an absent member means "not set", which a reader MUST show as a default and MUST NOT present as the author's choice (this implementation shows the name as `"<faction name> currency"`, the symbol as `¤`, and the rate as `1`, "at par"). A writer MUST omit the whole member when no field is set, so a file with no currency is byte-identical to one written before the member existed. A reader MUST treat an absent member as every field unset, MUST ignore a `currency` on faction `0` (Unclaimed issues none), MUST treat a blank `name`/`symbol` as unset, and MUST drop — not clamp, not replace with `1` — a `rate` that is not a finite number above zero, and SHOULD warn when it does. The rate is display-only: nothing generated or simulated reads it. |
 | `religious_policy` | string | MAY | **Since 2026-10-24 (FH-R2 R2-6).** The faction's religious policy: `plural`, `tolerant_establishment`, `exclusive_establishment` or `persecuting` (`cartalith_civ::religious_policy::CIV_RELIGIOUS_POLICIES`). A writer MUST omit the member for `plural`, the default, so a roster where no policy was changed is byte-identical to one written before the member existed; a reader MUST treat an absent member as `plural`. An unrecognised key MUST be preserved on write-back (the `religion` rule) and this implementation reads it as no modifier; a non-string value reads as `plural`, with a warning. It changes belief diffusion only (minority retention and conversion in that faction's settlements); an older reader ignores the member and runs with no policy. |
 
-**Government keys since G1 (2026-10-25, Ruling CZ, `GOVERNMENTS_SCOPE.md` §7.2).** The
+**Government keys since G1 (2026-10-25, Ruling CZ, `archive/GOVERNMENTS_SCOPE.md` §7.2).** The
 `government` vocabulary grew from the reference's nine keys to seventeen: `merchant_republic`,
 `city_league`, `sacral_monarchy`, `holy_order`, `feudal_realm`, `nomad_khanate`, `stratocracy` and
 `tributary_hegemony` were appended (`cartalith_civ::roster::CIV_GOVERNMENTS`). This is vocabulary,
@@ -1637,7 +1637,7 @@ or `0`.
 
 **Written since 2026-08-31**; this heading said "reserved" and the paragraph
 under it said "not written by any implementation today". **Engine-owned in
-this port since SP-1** (`STORY_PLANNING_SCOPE.md`, `750fe79`, 2026-09-21): the
+this port since SP-1** (`archive/STORY_PLANNING_SCOPE.md`, `750fe79`, 2026-09-21): the
 payload is `InfraTools::journeys`, a typed `Journey` entity, which
 `project_bridge.rs` writes and restores itself and lists in
 `ENGINE_OWNED_SLOTS`, so the shell may not write the slot. Until 2026-09-24
@@ -1775,7 +1775,7 @@ it has to get right. (This port did exactly that until SP-1.)
 
 ### 9.7 `entities/conflicts.json`
 
-**Written since 2026-09-23** (`STORY_PLANNING_SCOPE.md` SP-4). Engine-owned
+**Written since 2026-09-23** (`archive/STORY_PLANNING_SCOPE.md` SP-4). Engine-owned
 in this port: the store is the engine's, and the shell may not write the slot.
 Written only when at least one conflict exists.
 
@@ -1931,7 +1931,7 @@ already lets an older reader carry.
 
 ### 9.9 `entities/religions.json`
 
-**Written since 2026-10-05** (`FACTION_HUB_DESIGN.md` §6, phase R1 — custom
+**Written since 2026-10-05** (`archive/FACTION_HUB_DESIGN.md` §6, phase R1 — custom
 religions as named variants). Engine-owned in this port: the payload is
 `CivData::religions` (`cartalith_civ::religion_library::ReligionLibrary`),
 which `project_bridge.rs` writes and restores (`ReligionsDoc`) and lists in
@@ -2343,7 +2343,7 @@ generated reads it, and it carries no simulation meaning. Members:
 - `kind` — one of `tavern`, `shop`, `smithy`, `temple`, `shrine`, `guild`, `gate`, `well`, `ruin`, `camp`, `mine`, `other`.
   **An unknown value is not read as `other`**: it costs its row (§6.4a rung 2), because guessing would relabel a place the
   author named.
-- `kind_name`, `free_label` — *added 2026-11-15 (Ruling FD, `PIN_PALETTE_SCOPE.md` PP-2), both optional.* `kind_name` is the pin's
+- `kind_name`, `free_label` — *added 2026-11-15 (Ruling FD, `archive/PIN_PALETTE_SCOPE.md` PP-2), both optional.* `kind_name` is the pin's
   real kind when it is **not** one of the twelve above: any icon name of the pin sets (`waterfall`, `capital`, `inn`...; the
   62 in `cartalith_civ::poi::KIND_NAMES`, a test compares them with `icons/pins/{glyph,painted}/`). It wins over `kind`; the writer
   then writes `kind: "other"` beside it so a build from before this member still opens the row (as the question mark). A
@@ -2356,7 +2356,7 @@ generated reads it, and it carries no simulation meaning. Members:
   mark) or `notice` (exclamation mark) kind; a row pairing one with any other kind is unreadable and dropped. **Omitted when none.**
 - `name` — the user's text. **Omitted when the user gave none** (an empty string is not a name; an unnamed point of interest
   is shown by its kind), and a reader MUST treat an absent `name` as unnamed, never as a default word.
-- **Custom pins** (*added 2026-11-16, Ruling FP; `PIN_PALETTE_SCOPE.md` "Custom pins"*). A pin's `kind_name` may be a **custom kind id**,
+- **Custom pins** (*added 2026-11-16, Ruling FP; `archive/PIN_PALETTE_SCOPE.md` "Custom pins"*). A pin's `kind_name` may be a **custom kind id**,
   `custom-<slug>-<8 hex>` (`<slug>` 1 to 32 of `[a-z0-9_]`; `cartalith_civ::poi::is_custom_kind_id`). **Shape only is checked on
   read**: a hyphen never occurs in a built-in name, so a custom id can never equal one, and a well-formed id with no picture in this
   world is **kept** and drawn as the missing-icon marker, never read as another kind. `kind` is written `"other"` beside it (as for
@@ -2474,7 +2474,7 @@ any of them; none is required to display a world.
 
 | Slot | Carries | Notes |
 |---|---|---|
-| `library/assets.json` | asset-pack info, collections, custom slots, per-slot metadata and scatter rules | **Since format 3 (Ruling GW) the pictures the world uses are in the archive, under `library/art/<key>.png`, not in this document (§16.5); an item that has one carries `"h": "<key>"`.** The rest of this cell is what formats 1 and 2 said, and is still how a save without `library/art/` reads. **The item images are not in it.** The record carries each item's image *index*; the bytes those indices point at have no channel in this format. A restore therefore rebuilds every slot and zero items. **Since Ruling FR (2026-11-17) the shell MERGES this record into the device's library instead of replacing it** (`AssetDB::merge_library_file`: it creates slots the library lacks, fills only default metadata, unions collections, never removes or replaces an item), so an opening world no longer presents an empty library, and the old "reader MUST report zero items" duty is met by there being nothing to report: the library's pictures are the device's own (`ASSET_LIBRARY_SCOPE.md` §12). A reader that has no device library of its own still rebuilds slots with zero items and MUST say so. |
+| `library/assets.json` | asset-pack info, collections, custom slots, per-slot metadata and scatter rules | **Since format 3 (Ruling GW) the pictures the world uses are in the archive, under `library/art/<key>.png`, not in this document (§16.5); an item that has one carries `"h": "<key>"`.** The rest of this cell is what formats 1 and 2 said, and is still how a save without `library/art/` reads. **The item images are not in it.** The record carries each item's image *index*; the bytes those indices point at have no channel in this format. A restore therefore rebuilds every slot and zero items. **Since Ruling FR (2026-11-17) the shell MERGES this record into the device's library instead of replacing it** (`AssetDB::merge_library_file`: it creates slots the library lacks, fills only default metadata, unions collections, never removes or replaces an item), so an opening world no longer presents an empty library, and the old "reader MUST report zero items" duty is met by there being nothing to report: the library's pictures are the device's own (`archive/ASSET_LIBRARY_SCOPE.md` §12). A reader that has no device library of its own still rebuilds slots with zero items and MUST say so. |
 | `library/travel.json` | every **custom** animal, vehicle, vessel and party preset | Stock entries are deliberately absent: they are read-only by construction and rebuilt identically on every launch, so storing them would store one build's constants. A restore replaces the custom half and leaves stock alone. |
 | `library/settlement_types.json` | the user's settlement types: `{"types": [{"id", "name", "kind", "specialisation", "traits": [...], "walls", "age_mode", "age_years", "name_pool", "usage_count"}], "faction_defaults": {"<faction index>": "<type id>"}}` | Written by the shell's `SettlementTypeStore.document()`, only when there is at least one type or faction default. An **absent** slot means "no types" and clears the outgoing project's on open; so does a document that does not parse. A type row with no `id` is skipped. |
 | `drafts/paint.json` | the three committed paint layers, each a sparse `[index, value, …]` pair list, plus `gw`/`gh` | An index means nothing without the grid: a reader MUST refuse a document whose `gw`/`gh` are not the world's, because a layer decoded against a different grid is a scrambled picture, not a smaller one. |
@@ -2913,7 +2913,7 @@ integer `1` wherever an integer is specified. A reader MUST reject only a
 number with a genuine fractional part where an integer is required.
 
 This is not pedantry. It is the exact bug that cost this project a shipped
-subsystem, registered as **KV-04** in `GUI_GAP_REGISTER.md` §49 and fixed on
+subsystem, registered as **KV-04** in `archive/GUI_GAP_REGISTER.md` §49 and fixed on
 2026-08-25. The Markdown Vault's link store was written to disk by a component
 that re-parsed correct JSON through a layer with only one number type; two
 integer fields came back as `1.0` and `1787605785.0`; the strict parser on the
@@ -3411,7 +3411,7 @@ the rows would therefore be storing names for steps nothing could revert to —
 the snapshots are 4 bytes per cell each and are not in the archive either.
 
 **Nor is a "saved at" stamp**, and that is worth stating because it looks like
-an obvious addition. The right dock's `COMMITTED` rule (`GUI_GAP_REGISTER.md`
+an obvious addition. The right dock's `COMMITTED` rule (`archive/GUI_GAP_REGISTER.md`
 ED-02) needs two things when a project is reopened: *where* the boundary sits,
 and *when* the file was written. The first is the floor row the load has just
 created — the world on screen **is** the file, so the rule sits under that row
@@ -3943,7 +3943,7 @@ Exported picture PNGs carry exactly one `sRGB` chunk (13 bytes straight after IH
 
 ## `annotations/bookmarks.json` (2026-11-08, PC-10, Ruling DY)
 
-A caller-owned document slot (registered in `cartalith-io`'s `DOCUMENT_SLOTS`, listed among the caller-owned slots in `project_bridge.rs`'s `the_document_channel_partitions_every_registered_slot`) holding the Context panel's bookmarks (`PC_SHELL_PROPOSAL.md` §3.3, Recent & bookmarks; the owner's answer was that bookmarks are saved "In the world file"): `{"version":1,"bookmarks":[{"kind":"settlement"|"faction"|"landmark"|"conflict"|"culture"|"note","id":int,"name":string}]}`, oldest first, written by `app.gd::bookmarks_document()` and read by `restore_bookmarks_document()`. `id` is the subject's id in the shell's selection vocabulary (a settlement's index in the settlements list, a faction's id, a landmark's index); `name` is the subject's name when it was bookmarked, shown if the subject is gone.
+A caller-owned document slot (registered in `cartalith-io`'s `DOCUMENT_SLOTS`, listed among the caller-owned slots in `project_bridge.rs`'s `the_document_channel_partitions_every_registered_slot`) holding the Context panel's bookmarks (`archive/PC_SHELL_PROPOSAL.md` §3.3, Recent & bookmarks; the owner's answer was that bookmarks are saved "In the world file"): `{"version":1,"bookmarks":[{"kind":"settlement"|"faction"|"landmark"|"conflict"|"culture"|"note","id":int,"name":string}]}`, oldest first, written by `app.gd::bookmarks_document()` and read by `restore_bookmarks_document()`. `id` is the subject's id in the shell's selection vocabulary (a settlement's index in the settlements list, a faction's id, a landmark's index); `name` is the subject's name when it was bookmarked, shown if the subject is gone.
 
 - **Written only when there is at least one bookmark**, so older archives and untouched projects carry no such member and stay byte-identical.
 - **Reading**: absent means no bookmarks (an open drops the outgoing world's). Text that is not a JSON object, or a `version` that is not a positive number, adds "The bookmarks in this project could not be read" to the open's notes; a `version` above 1 adds "…were saved by a newer version of Cartalith"; in both cases the project opens with no bookmarks and the member is left as it is in the file. An entry without a string `kind` or a numeric `id` is dropped and counted in the notes, never repaired. At most 200 bookmarks are read (`BOOKMARKS_MAX`); the rest are dropped and counted.
@@ -3953,7 +3953,7 @@ A caller-owned document slot (registered in `cartalith-io`'s `DOCUMENT_SLOTS`, l
 
 ## `assistant/conversation.json` (2026-11-16, PC-6, Ruling DY)
 
-A caller-owned document slot (registered in `cartalith-io`'s `DOCUMENT_SLOTS`, listed among the caller-owned slots in `project_bridge.rs`'s `the_document_channel_partitions_every_registered_slot`) holding the assistant's conversation, saved "with the world" (`PC_SHELL_PROPOSAL.md` PQ5): `{"version":1,"messages":[{"who":"You"|"Assistant","text":string,"model":bool}]}`, oldest first, written by `llm_assistant_window.gd::conversation_document()` and read by `restore_conversation_document()`. Only the two parties' own turns as text: never the API key, a request's context, a source, a card or a system line.
+A caller-owned document slot (registered in `cartalith-io`'s `DOCUMENT_SLOTS`, listed among the caller-owned slots in `project_bridge.rs`'s `the_document_channel_partitions_every_registered_slot`) holding the assistant's conversation, saved "with the world" (`archive/PC_SHELL_PROPOSAL.md` PQ5): `{"version":1,"messages":[{"who":"You"|"Assistant","text":string,"model":bool}]}`, oldest first, written by `llm_assistant_window.gd::conversation_document()` and read by `restore_conversation_document()`. Only the two parties' own turns as text: never the API key, a request's context, a source, a card or a system line.
 
 - **Written only when the `conv_save` preference ("Save the assistant conversation with the world") is on and there is at least one turn**, so older archives, untouched projects and every project saved with the preference off carry no such member and stay byte-identical. At most 200 turns are written (the newest).
 - **Reading**: absent means "leave the session's conversation alone" (one conversation per session). Text that is not a JSON object, or a `version` other than 1, adds a sentence to the open's notes and restores nothing; an entry without a `who` of `You` or `Assistant` or without non-blank `text` is dropped, never repaired; a file with no readable turn restores nothing. A reply running at the time defers the restore with a note.

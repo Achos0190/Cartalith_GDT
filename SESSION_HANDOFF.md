@@ -281,7 +281,7 @@ then rows blocked on a design that does not exist, then rows blocked on the
 owner (ask, with `AskUserQuestion`).
 
 **The APK** is rebuilt and dropped on the D: drive when the owner asks (recipe
-in `GUI_GAP_REGISTER.md`; expect `--export-release` to fail at signing, and
+in `archive/GUI_GAP_REGISTER.md`; expect `--export-release` to fail at signing, and
 verify the `.so` inside the APK is the one just built). Never install a stale
 APK on the emulator — rebuild first.
 
@@ -301,8 +301,8 @@ Pointers only; the rows carry the detail and the current state.
   ones worth knowing are recorded in `STATUS.md`'s dated entries: confirming the
   colour-paint *layers* interpretation (Ruling CS asked for it against the
   build); the mountain-relief channel-fraction bar, whose proxy itself is in
-  question (`MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md`); and the volcano
-  colour-and-form research request (`VOLCANO_APPEARANCE_NOTE_2026-10-19.md`).
+  question (`archive/MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md`); and the volcano
+  colour-and-form research request (`archive/VOLCANO_APPEARANCE_NOTE_2026-10-19.md`).
 - **Waiting on hardware:** 3D-0(c) and the CP-4 / Android folder-import checks
   need the OnePlus 6T on glass (`OUTSTANDING_WORK.md` §2.7 and §3.3).
 - **Next candidates** are in `OUTSTANDING_WORK.md` §2; `STATUS.md`'s *Where to
@@ -311,7 +311,7 @@ Pointers only; the rows carry the detail and the current state.
   orogen belt for mountain ranges).
 
 Two live sources of real defects, productive every time they are opened:
-`UNWIRED_FUNCTIONS.md` (a backlog with a `file:line` per row, plus a
+`archive/UNWIRED_FUNCTIONS.md` (a backlog with a `file:line` per row, plus a
 dangerous-class section) and §6 of `OUTSTANDING_WORK.md` (contradictions in the
 project record).
 
@@ -346,7 +346,7 @@ never a scene path in the export preset's command line (it loops the splash), `a
 `D:\Users\Vincent\Documents\Vincent\Persoonlijk\Writing\Tools & writing hacks\Mapping Tools\Cartalith.apk`, the
 previous one kept as `Cartalith.previous.apk`. On the LineageOS phone check "Allow network access" for the app.
 
-**Rules to put in every brief (see `MISTAKES_CANDIDATES_2026-10-26.md`):** never `git checkout` a file with
+**Rules to put in every brief (see `archive/MISTAKES_CANDIDATES_2026-10-26.md`):** never `git checkout` a file with
 uncommitted work; a mocked network test must use the product's real default URL; a fixture must be able to fail;
 "new" actions reset every identity field including the project path.
 

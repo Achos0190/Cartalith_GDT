@@ -81,7 +81,7 @@ On resize, `_on_window_resized()` re-runs `_compute_layout_mode()` on the phone 
 it calls `_on_tablet_resized()`, which acts only when a tablet flips orientation, so a same-orientation resize keeps the
 dock widths a user dragged (WI-04). A pointer window's resize changes nothing. **`_phone` itself is never re-decided.**
 A phone stays a phone and a tablet stays a tablet for the life of the process. The comment on `_on_window_resized()`
-argues why that was safe on the 6T (`GUI_GAP_REGISTER.md` §56: over 52 cold starts, `root.size_changed` never fired).
+argues why that was safe on the 6T (`archive/GUI_GAP_REGISTER.md` §56: over 52 cold starts, `root.size_changed` never fired).
 
 ### 2.2 The 900 dp line, and what the code applies of it
 
@@ -162,7 +162,7 @@ phone under either 900 dp rule. Under the proposal's 600 dp width line it stays 
   at density 2, under the 44 dp floor. On the 6T the factor is 1 080 ÷ 412 = 2.621.
 - **Phone windows** use the same factor through `DccWidgets.phone_window()` and `phone_present()`. These set the
   window's own `content_scale_factor`, with mode `CANVAS_ITEMS` and aspect `IGNORE`. `DccWidgets.oversample()`'s header
-  records what that cost on this build (Godot 4.7.1; `GUI_GAP_REGISTER.md` HD-01):
+  records what that cost on this build (Godot 4.7.1; `archive/GUI_GAP_REGISTER.md` HD-01):
   - a content-scaled sub-window does not raise its font raster by itself (`get_oversampling()` reads 1.0 at a factor
     of 3.664);
   - `oversampling_override` does, once the window is in the tree, and a resize resets it to 1.0;
@@ -171,7 +171,7 @@ phone under either 900 dp rule. Under the proposal's 600 dp width line it stays 
   48, status bar 36, timeline 88 and the rest) or `max(44, round(px × TOUCH_SCALE))`. `role_px()` returns its touch
   column. Both give the same pixels at every density. Those figures are the design canvases' own, drawn in CSS px,
   which is to say dp, so they are correct only on a panel at density 1. On a 4K panel at density 2 the 52 px menu bar
-  is 26 dp. `GUI_GAP_REGISTER.md` §58 measured the effect at 3 840 × 2 400: the dock's type is the desktop's 10.5 px
+  is 26 dp. `archive/GUI_GAP_REGISTER.md` §58 measured the effect at 3 840 × 2 400: the dock's type is the desktop's 10.5 px
   (DS-03).
 - **Desktop.** Pixels, with `DccTheme`'s density sets: the base set, and `LAPTOP` below 1 920 px wide, chosen at boot.
   Out of scope, and unchanged by MS-1.
@@ -192,7 +192,7 @@ phone under either 900 dp rule. Under the proposal's 600 dp width line it stays 
 | Figure | Where it is | Density | The 6T in dp |
 |---|---|---|---|
 | 402 dpi | `_TABLET_MIN_DP`'s worked table | 2.5125 | 430 × 931 |
-| 384 × 832 dp | `GUI_GAP_REGISTER.md` §58 (*"at the tested densities"*) | 2.8125 (450 dpi) | 384 × 832 |
+| 384 × 832 dp | `archive/GUI_GAP_REGISTER.md` §58 (*"at the tested densities"*) | 2.8125 (450 dpi) | 384 × 832 |
 | 420 dpi | the density bucket commonly published for this model; **not measured in this tree** | 2.625 | 411 × 891 |
 
 After S2 the phone's unit is the density, so this figure decides what the owner's phone looks like afterwards.
@@ -525,7 +525,7 @@ The bars:
 ## 6. Files, symbols and counts
 
 Expected to change. The build may find more, and names them in its report. Stages S1 to S3 are drafted as
-GDScript in `cartalith-native/drafts/mobile-shell/` (drafts 01 and 02, not parse-checked; its README says how to apply them).
+GDScript in `archive/drafts/mobile-shell/` (drafts 01 and 02, not parse-checked; its README says how to apply them).
 
 | File | Symbols | Stage |
 |---|---|---|
@@ -656,7 +656,7 @@ The owner's 6T is 411 dp wide, so under (a) it does not change.
 is"*), and its own density sets already cover narrow and wide windows.
 
 > **Answered (Ruling DY): no.** The default's reason had become stale: the owner had since asked for the PC shell
-> refactor (`PC_SHELL_PROPOSAL.md`). So the question was put again as a fresh choice, and the answer was still no. The
+> refactor (`archive/PC_SHELL_PROPOSAL.md`). So the question was put again as a fresh choice, and the answer was still no. The
 > PC gets no UI scale and keeps its own density sets.
 
 **MQ-5. What happens to open windows when the layout changes class?**

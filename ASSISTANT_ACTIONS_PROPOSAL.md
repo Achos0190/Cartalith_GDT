@@ -135,7 +135,7 @@ Its sources:
 - `llm_view.gd`'s view verbs and windows;
 - the context card's dotted action ids;
 - the map tools;
-- the selection and the year, from `PC_SHELL_PROPOSAL.md`.
+- the selection and the year, from `archive/PC_SHELL_PROPOSAL.md`.
 
 **Each entry carries:**
 
@@ -215,15 +215,15 @@ Every action runs through the **same path as a person's click**, never a new one
 - parameters through `undo_group.write_param`;
 - view changes through `LlmView.apply`;
 - region edits through `llm_edit.gd`;
-- selection and year through `PC_SHELL_PROPOSAL.md`'s `DccApp.select` and `tl_set_year`.
+- selection and year through `archive/PC_SHELL_PROPOSAL.md`'s `DccApp.select` and `tl_set_year`.
 
 Then:
-- **Cards, not actions.** A proposal is a card in the Ask tab (`PC_SHELL_PROPOSAL.md` §3.5), and nothing runs before
+- **Cards, not actions.** A proposal is a card in the Ask tab (`archive/PC_SHELL_PROPOSAL.md` §3.5), and nothing runs before
   Apply (scope bar 7, *"no auto-run of any action in v1"*).
 - **Undo.** One Apply is one undo group (Ruling DD). A card may hold up to five actions, applied together as one step
   (AQ3).
 - **Dialogs** are opened and left to the person. The model never operates inside one, so `opens-window` actions are
-  open-only. With `PC_SHELL_PROPOSAL.md`'s non-modal windows, opening one no longer blocks anything.
+  open-only. With `archive/PC_SHELL_PROPOSAL.md`'s non-modal windows, opening one no longer blocks anything.
 - **Session mode** is checked on every Apply, and an action it refuses shows the refusal on the card (AC-3 fixes the
   gap in §1).
 - **Destructive actions** are never batched, and need a second confirmation on their own card.
@@ -262,7 +262,7 @@ so. It never truncates silently.
 | AC-4 | Action packs and pre-retrieval | Each scoped button preloads its pack. Pre-retrieval of actions raises AC-0's local score, or stays off |
 | AC-5 | Descriptions and the corpus | Every entry has a description, and none is a placeholder. The hostile-string corpus is extended to the catalogue (scope §4 bar 3) and runs green |
 | AC-6 | Fold the specialised tools in (optional) | Only if AC-0's numbers show no loss. The thirteen tools become catalogue entries plus packs |
-| AC-7 | The Ask tab's cards per kind | Setting, view, select, edit and window cards, as `PC_SHELL_PROPOSAL.md` §3.5 draws them (built 2026-11-08; build notes below) |
+| AC-7 | The Ask tab's cards per kind | Setting, view, select, edit and window cards, as `archive/PC_SHELL_PROPOSAL.md` §3.5 draws them (built 2026-11-08; build notes below) |
 
 ### Build notes for AC-4 and AC-5 (2026-11-08)
 
@@ -325,7 +325,7 @@ Decisions where this document left a choice, and what the build found. Design no
 
 ### Build notes for AC-7 (2026-11-08)
 
-Decisions where this document and `PC_SHELL_PROPOSAL.md` §3.5 left a choice. Design notes, not a status column: `cartalith-native/docs/STATUS.md` says what is built.
+Decisions where this document and `archive/PC_SHELL_PROPOSAL.md` §3.5 left a choice. Design notes, not a status column: `cartalith-native/docs/STATUS.md` says what is built.
 
 - **One card, one Apply, a section per kind.** §3.5 says a card of up to five actions is applied together as one step (AQ3), so a mixed proposal stays ONE card with one Apply and one Dismiss; what changes is that the actions are grouped under a heading for their kind (SETTING, EDIT, VIEW, SELECT, WINDOW), in the order of their weight (settings first, windows last), each section worded for its kind and ending in what Undo covers for it. A card with one kind shows no sub-heading and says it in its chip (`MODEL PROPOSAL · SETTING`); a mixed one says `ACTIONS`. A kind the table does not know is shown under its own wire name, never dropped.
 - **The words are one file that builds nothing and runs nothing.** `shell/llm_action_cards.gd` turns a card's validated actions into sections (a setting reads `Peak altitude: 4500 → 5500`, a layer `Hide the Rivers layer`, the style `Style: Natural Vibrant → Antique Parchment`, a selection `Select <name> (settlement 3)` with the name read from `bridge.settlements()`, the year `Move the year cursor to 398 (it is at -393 now)`, a tool `Arm the way tool: you then draw on the map yourself, this card draws nothing`, Undo `Undo the last step (<label>)`, a window `Open <title>: it opens for you to use, the assistant does not work inside it`). `llm_assistant_window.gd::_on_action_proposal` draws it. **Apply is unchanged**: `_apply_actions_card` -> `llm_actions.gd::run_card`, the only runner (AC-3), so a card has no second execution path.

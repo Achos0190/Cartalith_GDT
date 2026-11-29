@@ -11,7 +11,7 @@ sources), and lays out the design, the Godot mapping, the Rust crate upgrade, mi
 The design below carries both.
 
 **What it is not.** A build or a status record. How far any of it is built is `cartalith-native/docs/STATUS.md`'s
-answer. Routed from `OUTSTANDING_WORK.md` ("Phone and touch", the mobile shell row) and from `MARKDOWN_VAULT_SCOPE.md`,
+answer. Routed from `OUTSTANDING_WORK.md` ("Phone and touch", the mobile shell row) and from `archive/MARKDOWN_VAULT_SCOPE.md`,
 whose milestones this extends.
 
 **The owner's words (2026-10-31), verbatim:**

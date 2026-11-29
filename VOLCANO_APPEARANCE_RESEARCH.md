@@ -1,7 +1,7 @@
 # Volcano appearance and form — research
 
 **What this file is.** The research requested by the owner's note
-`VOLCANO_APPEARANCE_NOTE_2026-10-19.md` (owner, 2026-10-19: *"volcanic rock
+`archive/VOLCANO_APPEARANCE_NOTE_2026-10-19.md` (owner, 2026-10-19: *"volcanic rock
 and volcanos depending the type shape and age have different colours. Some are
 green and overgrown, others are still with an active caldera. Do research into
 this and what determines shape, size and visual aspects of volcanos."*).

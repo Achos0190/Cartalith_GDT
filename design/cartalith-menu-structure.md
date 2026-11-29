@@ -1,7 +1,7 @@
 # Cartalith — GUI menu structure (handoff spec)
 
 > **Imported from the owner's Claude Design project "UI mockups planning"
-> (2026-08-17), verbatim.** See `GUI_SHELL_SCOPE.md` at the repo root for how
+> (2026-08-17), verbatim.** See `archive/GUI_SHELL_SCOPE.md` for how
 > this maps onto the Godot port — in particular, this document's own
 > "Implementation notes for the code agent" §1 ("Re-parent, don't rewrite…
 > keep ids identical so existing handlers stay valid") describes the **JS

@@ -23,7 +23,7 @@ that builds phone MORE from `design/dcc-environment-2026-08-31/spec/06-phone.md`
 **Not the owner's `docs/ANDROID_UI_SPEC.md`.** Shell comments in
 `dcc_shell.gd`, `phone_menu.gd`, `phone_project_picker.gd` and `dcc_icons.gd`
 cite `docs/ANDROID_UI_SPEC.md` and its "Locked decisions". That is the owner's
-own document in the Claude Design project (`design/android-2026-08-30/README.md`
+own document in the Claude Design project (`archive/design/android-2026-08-30/README.md`
 points at it), never committed here. This file is a different document; do not
 repoint those citations at it. (An earlier version of this file claimed to be
 the file they meant, and called their `docs/` prefix a path error.)

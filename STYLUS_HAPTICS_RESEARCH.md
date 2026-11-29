@@ -79,7 +79,7 @@ because line numbers in this tree drift within a day (`MISTAKES.md`).
    `permissions/internet=true` [verified: `godot-project/export_presets.cfg`, `grep -n "permissions/"`]. Godot's
    `GodotNativeBridge.vibrate` catches the resulting `SecurityException` and logs *"VIBRATE permission not found"*
    [verified: G1]. This is read from the preset and the engine source; one `adb logcat` on the device confirms it
-   (§8.2). `PORT_ONLY_FEATURES.md` lists *"An installable APK with haptic feedback"* as a port feature
+   (§8.2). `archive/PORT_ONLY_FEATURES.md` lists *"An installable APK with haptic feedback"* as a port feature
    [verified: that file's Android row]; it is probably false today.
 6. **What Godot 4.7.2 passes to scripts from an Android pen** [verified: G1, read at tag `4.7.2-stable`]:
    - The pen arrives as **mouse events** (`InputEventMouseButton`/`InputEventMouseMotion`), not touch events.
@@ -732,7 +732,7 @@ Nothing else in this document applies to it.
 - **Touch painting and stray strokes.** *"Auto (the default) will automatically detect whether you have a stylus
   available and enable or disable touch painting accordingly"*; Auto was added and made the default in 5.2.13
   [verified: K13]. Long-press context menus are *"enabled by default on Android"* (5.2.14) [verified: K13]. Merge
-  request !2680's stray-stroke guard is in `MAP_INTERACTION_RESEARCH.md` §4 [secondary: K12]; Ruling EC adopted the
+  request !2680's stray-stroke guard is in `archive/MAP_INTERACTION_RESEARCH.md` §4 [secondary: K12]; Ruling EC adopted the
   guard.
 - **Brush outline.** *"Tilt Outline"* gives *"a circular outline with a tilt-indicator"*. *"Use effective outline
   size"* keeps the outline at *"the maximum possible brush diameter"* [verified: K13]. Both bear on SH-6's hover ring.
@@ -749,7 +749,7 @@ Nothing else in this document applies to it.
 | Apple UIKit | `coalescedTouches(for:)`: *"Some devices gather touch data at rates up to 240 Hz"*. `predictedTouches(for:)` exists *"to minimize the apparent latency"*. Pencil force is *"measured along the axis of the pencil"*. Hover `zOffset` is used *"to generate a preview that indicates where a hovering Apple Pencil touches down"* | [verified: K8] |
 | Windows Ink | *"By default, the InkCanvas supports ink input only from a pen"*. The eraser tip or erase button gives an erase stroke. Barrel-button input can be passed to the app unprocessed. Wet ink is drawn *"on a low-latency background thread"* | [verified: K10] |
 | Windows pen haptics | Continuous inking waveforms play *"while the pen contacts the screen"*. Interaction waveforms play for UI actions. *"Always stop haptic feedback when the pointer exits the element"* | [verified: K9] |
-| Clip Studio Paint, ibis Paint, Concepts | finger and palm policies are summarised in `MAP_INTERACTION_RESEARCH.md` §4. The Parka Blogs reviewer *"adjusted the pressure curve"* in Clip Studio Paint, on the Pad 2, and *"can draw the thin and thick lines more easily"* with the Stylo 2 | [secondary: K12; S5] |
+| Clip Studio Paint, ibis Paint, Concepts | finger and palm policies are summarised in `archive/MAP_INTERACTION_RESEARCH.md` §4. The Parka Blogs reviewer *"adjusted the pressure curve"* in Clip Studio Paint, on the Pad 2, and *"can draw the thin and thick lines more easily"* with the Stylo 2 | [secondary: K12; S5] |
 | ArcGIS Field Maps, QField | a stylus locks the markup tool and *"your fingers can still be used to pan, zoom"*; QField's freehand mode turns on when a stylus hovers | [secondary: K12] |
 | Wacom guidance | not opened this session | — |
 
@@ -1411,7 +1411,7 @@ and not stock OxygenOS)
 - **K10** Microsoft Learn, *Pen interactions and Windows Ink in Windows apps*,
   https://learn.microsoft.com/en-us/windows/apps/design/input/pen-and-stylus-interactions.
 - **K11** Samsung, *Air Actions* (S Pen Remote SDK), https://developer.samsung.com/galaxy-spen-remote/air-actions.html.
-- **K12** This repository's `MAP_INTERACTION_RESEARCH.md` (2026-11-01), §3–§4.
+- **K12** This repository's `archive/MAP_INTERACTION_RESEARCH.md` (2026-11-01), §3–§4.
 - **K13** Krita manual, *General Settings*, https://docs.krita.org/en/reference_manual/preferences/general_settings.html:
   touch painting's *Auto* (5.2.13), long-press context menus (5.2.14), *Tilt Outline*, *Use effective outline size*.
 - **K14** Drawpile: source on `main` at `2c2a616`, `src/desktop/dialogs/settingsdialog/tablet.cpp` (*"Translate F21 key
@@ -1505,7 +1505,7 @@ and not stock OxygenOS)
   EB, EC).
 - `EDITING_TOOLS_SCOPE.md` §3.2, ET-D1–ET-D3; `MAP_CONTEXT_SCOPE.md` §7; `ANDROID_BUILD_SCOPE.md` §1.3 and the Android
   device notes.
-- `TABLET_UI_SPEC.md`; `PORT_ONLY_FEATURES.md`; `OUTSTANDING_WORK.md` (the CM-4 device-check row); `TOOLCHAIN.md`.
+- `TABLET_UI_SPEC.md`; `archive/PORT_ONLY_FEATURES.md`; `OUTSTANDING_WORK.md` (the CM-4 device-check row); `TOOLCHAIN.md`.
 - Added by the supplement merge: `shell/viewport_host.gd` (its `InputEventPanGesture` and `InputEventMagnifyGesture`
   branches); `project.godot` (`enable_pan_and_scale_gestures`); `world_workspace.gd::_sculpt_take_pressure`;
   `map_overlay.gd::_emit_stroke_sample`; `cartalith-native/docs/STATUS.md` (the CM-4 row); `TABLET_UI_SPEC.md` §4.2;

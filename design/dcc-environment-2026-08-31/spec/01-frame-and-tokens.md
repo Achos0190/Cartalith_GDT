@@ -645,7 +645,7 @@ All other chevrons (`{{f.chev}}`, `{{g.chev}}`, `{{lmCatChev}}`, `{{facCatChev}}
 | Tool button | `width:var(--tool); height:var(--tool); border-radius:8px; display:grid; place-items:center` |
 | Hover styles (all 5 in the file) | `background:var(--wash)` (4 — menu items, node rows); `background:var(--ins)` (2 — dock close buttons); `color:var(--acc)` (1); `border-color:var(--acc)` (1 — picker card); `color:var(--acc);border-color:var(--acc)` (1) |
 
-**Slider thumbs stay 12 px and toggles stay 30×17 px at touch density**, while `--ctl` grows 24→36 px. The hit area scales; the visual affordance does not. Compare the 2026-08-30 Android brief in `design/android-2026-08-30/`, whose TARGETS note reads *"Slider thumbs grow to 19 px"* — the desktop file has no equivalent.
+**Slider thumbs stay 12 px and toggles stay 30×17 px at touch density**, while `--ctl` grows 24→36 px. The hit area scales; the visual affordance does not. Compare the 2026-08-30 Android brief in `archive/design/android-2026-08-30/`, whose TARGETS note reads *"Slider thumbs grow to 19 px"* — the desktop file has no equivalent.
 
 ---
 

@@ -16,8 +16,8 @@ Source documents (read them for the full evidence; this file summarises and link
 | `ZOOM_REFINEMENT_SCOPE.md` (`9460f1e6`, ZR-0 results appended in `1ca8d859`) | the per-tile refinement design, the atlas inventory, the ZR-0 no-go |
 | `cartalith-native/docs/evidence/zoom-refine-zr0-2026-11-16/` | ZR-0 sheets, `VERDICT.md`, `metrics.txt` |
 | `LARGE_ITEM_RULINGS.md` Rulings CI, FG, FH, GV | the owner's rulings |
-| `WORLD_SCALE_CHATGPT_REVIEW_2026-11-22.md` | the review of a ChatGPT regenerate-from-source proposal: claims checked at their symbols, the halo per stage, the two-resolution measurement |
-| `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md`, `LOD_DETAIL_SCOPE.md`, `LOD_TILING_BASE_SCOPE.md` | earlier research and scopes this builds on |
+| `archive/WORLD_SCALE_CHATGPT_REVIEW_2026-11-22.md` | the review of a ChatGPT regenerate-from-source proposal: claims checked at their symbols, the halo per stage, the two-resolution measurement |
+| `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md`, `LOD_DETAIL_SCOPE.md`, `archive/LOD_TILING_BASE_SCOPE.md` | earlier research and scopes this builds on |
 
 ---
 
@@ -88,7 +88,7 @@ Burn rivers / Micro-erode passes are not ported (off by default there, and two d
 - **Ruling FG** (2026-11-15): build F1-F3 (done).
 - **Ruling FH** (2026-11-16): refine as deep as the LOD goes; **on save, ask how many refined levels to include, with a
   size estimate**; the disk cap is a Preferences setting (defaults 2 GB desktop, 512 MB phone); ZR-0 first (done: no-go).
-- **Ruling GV** (2026-11-22, after `WORLD_SCALE_CHATGPT_REVIEW_2026-11-22.md`): three cut-out modes (§9). Keep
+- **Ruling GV** (2026-11-22, after `archive/WORLD_SCALE_CHATGPT_REVIEW_2026-11-22.md`): three cut-out modes (§9). Keep
   **New world from selection** (fidelity A), add the constrained **Regenerate region from source**. (A free **Re-simulate region**, fidelity B, was
   added and then **dropped** by the owner the same day: *"Drop it"*; §9a records why.) Also: a `region_source` manifest on region worlds, a generation-rules version and a field digest in every
   save (§8); cell-unit parameters in ground units for new worlds, behind a switch, with the tiled-pipeline scope
@@ -216,7 +216,7 @@ Cost: about 16 M cells for 400 × 400 km at 98 m -- about the size of today's 4k
 
 Briefly added under Ruling GV as a harness-only proof of concept, then dropped by the owner: *"Drop it"*, after
 *"our original thesis still stands and the chatgpt one we can reject"*. The reason is measured in
-`WORLD_SCALE_CHATGPT_REVIEW_2026-11-22.md` §3 and §8: a free re-simulation at a finer grid moves about half the major
+`archive/WORLD_SCALE_CHATGPT_REVIEW_2026-11-22.md` §3 and §8: a free re-simulation at a finer grid moves about half the major
 river cells even with the cell-unit terms corrected, so it is not the same region. It is not built, not planned and
 not a PoC. The constrained mode above is the plan's only regeneration path.
 
@@ -261,7 +261,7 @@ shading, tile drawing) may use floats freely since they change no saved data. Me
    200 km map (landform quality, `bind_r`, seam and river continuity, time).
 4. Then a scope for the tiled two-level pipeline (stage-by-stage locality census, a two-level drainage prototype at
    16k in 4k blocks, storage measurements) and the two save types. The census starts from
-   `WORLD_SCALE_CHATGPT_REVIEW_2026-11-22.md` §2.2 (cell-unit terms) and §2.4 (halo per stage).
+   `archive/WORLD_SCALE_CHATGPT_REVIEW_2026-11-22.md` §2.2 (cell-unit terms) and §2.4 (halo per stage).
 
 
 ### What the PC runs of 2026-11-16 mean (`PERFORMANCE_BENCHMARKS.md` §13; items 1 and 2 above are measured, 32k only as far as the commit limit allows)
@@ -322,3 +322,111 @@ PC 16k/32k runs, with per-stage time, peak memory and the device's per-app memor
 | Building the tiled engine, the cut-out regeneration and erosion boundary conditions | **Opus** | correctness-critical engine work with §7p and determinism constraints |
 | Save dialog with level count and size estimate, disk-cap slider, light/full save plumbing | **Sonnet** | shell and plumbing work with clear specs |
 | Visual judgement of landforms against native maps, icon and look reviews | **Fable** | the owner's preferred visual judge |
+
+## 13. From the 2026-11-22 review of a ChatGPT region proposal (merged 2026-11-29)
+
+`archive/WORLD_SCALE_CHATGPT_REVIEW_2026-11-22.md` checked a ChatGPT proposal to regenerate a region from the source
+world against this port. Ruling GV answered its owner questions and its answers are already written into sections 5,
+6, 8, 9 and 9a above (free B, "Re-simulate region", was then dropped entirely). Merged here under Ruling IG: the
+review's section 3 (what has merit) and section 4.1 (its two-resolution measurement), verbatim. Its claim-by-claim
+reading, the proposed edits (applied by Ruling GV) and the owner questions stay in the archived review.
+
+### 13.1 What has merit and is new to the plan (review section 3)
+
+Each item names what the plan lacks today.
+
+1. **A generation-rules version for `generate_terrain`, with a fixture-hash guard.** The plan's §8 names "rules
+   version" and never designs it. Copy `ZOOM_REFINEMENT_SCOPE.md` §4.3's pattern:
+   - a `GENERATION_RULES_VERSION` literal beside a committed hash of a small fixture world;
+   - any change to generated output moves the hash, and the fix is to bump both;
+   - mutating the version alone must also go red;
+   - the save writes the version.
+
+   This closes the hole the switch rows leave: unswitched changes such as Ruling EZ item 3.
+2. **A generation digest in the save.** Store a hash of the generated `heightmap` (and of `flow_discharge`) at
+   generate time, beside `world_key_signature`'s rules hash. A regenerate-from-source then checks itself before it
+   trusts its output: *same rules version + same rules hash + same digest = the source world*. Without the digest,
+   "deterministic" is a promise nobody verifies.
+3. **A source-world manifest on region worlds.** Add a `world.region_source` object to `project.json`: MAY, additive,
+   no `format_version` bump, under §6.3's unknown-entry rule. It holds:
+   - the parent's seed, rules version, rules hash and digest;
+   - the parent's `grid_width` × `grid_height`, `map_width_km` and `wrap_x`;
+   - the selection in parent cells **and** in map fractions.
+
+   This is ChatGPT's best point. It is what lets the plan's §9 regeneration, and its §9.5 snap-back, find their
+   source.
+4. **Name the regeneration a mode.** Call it "Regenerate region from source", beside today's "New world from
+   selection". The two map onto A and plan §9; giving them distinct names stops the two being confused. **It is a
+   world-construction mode, not a third save type.** The plan's two save types (§8) stay. The full save gains items
+   1-3.
+5. **Carry the global normalisers from the coarse pass** (§2.3 item 3). These are `normalize_field`'s min and max,
+   the stress and flexure maxima (`normalize_by_abs_max`, `compute_flexure`), the age normaliser and the World-Structure sea anchor. They are not new as an
+   idea, since the plan's §6 already gives global stages a coarse pass. They are **missing from its table**, and they
+   are the cheapest global state to carry: a handful of scalars.
+6. **A cell-unit census as the first step of the tiled-pipeline scope.** §2.2's table is the start of the
+   "stage-by-stage locality census" in plan §11 step 4. It also bears on plan §5 direction 1 (*"generate the base at
+   16k-32k"*). **A 16k generate of a seed is not a higher-resolution copy of the same seed at 2k**, because `blur_r`
+   is in cells. §4 measures the cost.
+
+---
+
+### 13.2 The measurement (review section 4.1)
+
+**Purpose.** What does option B do to a region? The same seed and the same parameters were run at two widths, and a
+central cut-out was compared.
+
+**Harness.** A scratch binary in `C:/cw/wsreview` (removed after). It called `cartalith_engine::generate_terrain` on
+`cartalith_godot::params::defaults()`, the app's own parameters, included by path as `nwprev_cost.rs` does. The
+settings:
+
+- `use_gpu` off;
+- six plates for a 1 200 km region and 36 for a 40 075 km world;
+- grid heights as `nwprev_cost.rs`'s `grid_h`.
+
+**Arms.**
+
+- **naive:** the same parameters at both widths.
+- **scaled:** `tect.blur_r` × the width ratio. This is `preview_params`' correction 1. The map width is held, so the
+  cell size really changes, and nothing else is converted.
+- **negative control:** the fine world of the next seed.
+
+**Window and metrics.** The fine world is block-reduced onto the coarse grid. Metrics are taken in the central
+40 % × 40 % window:
+
+- land/ocean agreement;
+- Pearson r of sea-relative height;
+- the median |Δh| over the window's 5-95 % relief;
+- **rivers:** the share of major-river cells (the land cells at or above the 0.98 quantile of discharge; block
+  maximum for the fine world) that have a river in the other world within one coarse cell, counted both ways.
+
+**Runs.** Seeds 1200, 42 and 51127, at 512 vs 1024, 1024 vs 2048 and 512 vs 2048. That is 18 comparisons per arm,
+one run each. **Times are not reported**: the coordinator's APK build was running on the same machine.
+
+| Arm | Land agreement | Height r | median \|Δh\| / relief | Rivers within one cell |
+|---|---|---|---|---|
+| naive | 95.8 % (87.9..98.8) | 0.959 (0.654..0.988) | 0.065 (0.024..0.180) | **25.5 % (0.0..49.6)** |
+| scaled | 98.6 % (90.7..99.6) | 0.994 (0.720..0.999) | 0.010 (0.003..0.059) | **49.7 % (7.8..82.1)** |
+| negative control | 33.7..59.0 % | -0.333..0.428 | 0.279..0.605 | 0.0..8.1 % |
+
+Each cell is the median (min..max) of 18. `[measured]`
+
+**Reading it** `[measured]` + `[inference]`:
+
+- **The broad geography survives a resolution change once `blur_r` is in ground units.** The median r is 0.994 and
+  median land agreement is 98.6 %. That matches the preview proposal's land-only result and extends it to heights.
+- **It does not survive at the cell scale that matters for a cut-out.** Even corrected, half the major river cells
+  move by more than one coarse cell, and the worst case keeps 7.8 %. The worst height case (region, seed 42, 1024 vs
+  2048) falls to r 0.72. Settlements are bound to real river and coast geometry (Ruling N), and plan §9.4 copies them
+  1:1. **So B, a free re-run, breaks the 1:1 copy.** The river network is decided by drainage, and drainage is
+  re-decided at every resolution.
+- **Converting `blur_r` closes most of the naive gap but not all of it.** The other cell-unit terms of §2.2 are still
+  unconverted: roughness, iteration counts, fill ULPs and cell-list draws.
+
+**Not measured:**
+
+- the GPU path;
+- World-Structure archetypes;
+- volcano and crater positions on their own;
+- any cut-out regenerated as its own map. Its plates would sit in a different frame (§2.5), so it would be an
+  unrelated world `[inference]`;
+- more seeds.

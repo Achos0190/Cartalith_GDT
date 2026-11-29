@@ -1,7 +1,7 @@
 # Roadmap
 
 A sketch, deliberately not over-planned. Each phase gets its own scope document —
-as `MVP_SCOPE.md` serves Phase 1 — written when it starts, informed by what the
+as `archive/MVP_SCOPE.md` serves Phase 1 — written when it starts, informed by what the
 previous phase actually taught.
 
 **This file defines the phases. It does not track them.** Read it for what a
@@ -28,7 +28,7 @@ discovering it mid-Phase 1.
 
 ## Phase 1 — Terrain MVP
 
-Scope in `MVP_SCOPE.md`, which carries the seven success criteria. The phase is
+Scope in `archive/MVP_SCOPE.md`, which carries the seven success criteria. The phase is
 the full pipeline — tectonics, height, climate, erosion, hydrology —
 parity-verified (`PARITY_TESTING.md`), rendered in 2D, reading HTML saves
 (`SAVEFILE_COMPAT.md`), and packaged as an `.exe` and an `.apk` confirmed on the
@@ -41,7 +41,7 @@ screen** and a **licence check** over the crates pulled in (`PROVENANCE.md`).
 
 Block 2: factions, settlements, territory, roads, provinces, economy. A new
 `cartalith-civ` crate depending on `cartalith-engine`'s terrain without modifying
-it. `PHASE2_SCOPE.md` carries the milestone definitions.
+it. `archive/PHASE2_SCOPE.md` carries the milestone definitions.
 
 It will need its own golden data. Settlement suitability is exactly the kind of
 subtly-tuned scoring — soil × rainfall optimum, flood penalty, coastal preference
@@ -50,16 +50,16 @@ entry before starting.
 
 The Journey Planner is large and largely self-contained. Consider it a sub-phase
 rather than bundling it. **That advice was taken**: it became its own scope
-document, `JOURNEY_PLANNER_SCOPE.md`, with six engine milestones and five
+document, `archive/JOURNEY_PLANNER_SCOPE.md`, with six engine milestones and five
 integration steps. Economy aggregation was likewise split out into
-`ECONOMY_SCOPE.md`.
+`archive/ECONOMY_SCOPE.md`.
 
 ## Phase 3 — Rendering and 3D
 
 Two halves, scoped separately.
 
 **2D fidelity beyond MVP's "correct and plain"** — multi-octave grain, hillshade
-quality, NPR styles — is `TERRAIN_APPEARANCE_SCOPE.md`, six milestones plus a
+quality, NPR styles — is `archive/TERRAIN_APPEARANCE_SCOPE.md`, six milestones plus a
 follow-up.
 
 **The 3D drape** deferred in `DECISIONS.md` §4, and with it the point to evaluate
@@ -92,7 +92,7 @@ that replacement has been its own line of work since.
 
 ## Phase 4 — Asset Library
 
-Block 3, the sprite and texture pack system. `ASSET_LIBRARY_SCOPE.md` carries the
+Block 3, the sprite and texture pack system. `archive/ASSET_LIBRARY_SCOPE.md` carries the
 milestone definitions.
 
 The paragraph this entry originally carried said the phase was "lower priority
@@ -199,11 +199,11 @@ render item is judged at several zoom levels, never at fit view only.
   may be the limit, so this meets the elevation-field work, EF-0 to EF-9), forest
   canopy texture, and the square mottle. The mountain-range row was parked by Ruling
   CI's addendum, **un-parked by Ruling CU** and kept on by Ruling CV
-  (`MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md`; the multi-sheet belt is its own
+  (`archive/MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md`; the multi-sheet belt is its own
   `OUTSTANDING_WORK.md` §2.9 row). Streaks and volcano edifices are Rulings CM and CO
-  (`TERRAIN_STREAK_SPIKE_2026-10-18.md`, `EDIFICE_AND_STREAKS_2026-10-18.md`);
+  (`archive/TERRAIN_STREAK_SPIKE_2026-10-18.md`, `archive/EDIFICE_AND_STREAKS_2026-10-18.md`);
   volcano colour and form is an owner note for later
-  (`VOLCANO_APPEARANCE_NOTE_2026-10-19.md`).
+  (`archive/VOLCANO_APPEARANCE_NOTE_2026-10-19.md`).
 - **How far any of this has got is `STATUS.md`'s answer**, not this section's.
 - **Out of scope for the render:** world shape (two continents with archipelagos) is a
   World Structure archetype question.
@@ -219,11 +219,11 @@ building it speculatively." **The owner triggered that revisit on 2026-08-17**,
 choosing to lay the foundation without waiting for the need — data structures
 only, touching nothing in the live pipeline. It therefore has scope documents of
 its own and is no longer an unscheduled option:
-`LOD_TILING_BASE_SCOPE.md` for the standalone base, and
-`LOD_TILING_INTEGRATION_SCOPE.md` for threading it through the pipeline.
+`archive/LOD_TILING_BASE_SCOPE.md` for the standalone base, and
+`archive/LOD_TILING_INTEGRATION_SCOPE.md` for threading it through the pipeline.
 
 **A second concrete need arrived on 2026-09-12**, in two parts: owner-supplied
-research (`docs/research/lod extra info.md`) and a target image — the Aletsch
+research (`research/lod extra info.md`) and a target image — the Aletsch
 glacier read top-down, with 3D still parked (`LARGE_ITEM_RULINGS.md`, Ruling K).
 What the pyramid could not do was measured first: a tile carried a shade ratio
 over one grid-resolution colour texture, so a deeper level could not show more —
@@ -231,7 +231,7 @@ detail per screen pixel fell from 0.0220 to 0.0017 between zoom 1 and zoom 40.
 **The order is the owner’s:** port `renderBiomeTileRGBA` so tiles carry colour,
 then draw ice from fields that already exist — no glaciation model, no second
 terrain dataset. `LOD_DETAIL_SCOPE.md` carries the milestones, LOD-D0 to D6 (D7
-optional); it extends `LOD_TILING_INTEGRATION_SCOPE.md`’s M1 and does not reopen
+optional); it extends `archive/LOD_TILING_INTEGRATION_SCOPE.md`’s M1 and does not reopen
 Z3, Z4 or the atlas. Its acceptance bar is the research’s own, turned into numbers:
 one continuous zoom, three seeds, zero pops, zero holes, no seams. It sits behind
 the GUI work. The research’s crate names are not this workspace’s and much of
@@ -250,7 +250,7 @@ disclosed limitation (`state.erosion`) are recorded in
 adjustable-opacity reference and sculpt a heightmap over it, with land and river
 edge detection and hand-drawn plate boundaries that only inform resource
 generation. Requested by the owner 2026-09-13; researched in
-`REFERENCE_MAP_RECONSTRUCTION_RESEARCH.md`, and the owner’s answers to its
+`archive/REFERENCE_MAP_RECONSTRUCTION_RESEARCH.md`, and the owner’s answers to its
 eleven questions are Ruling M in `LARGE_ITEM_RULINGS.md`. **Designed, not
 scheduled:** no build rows exist until the work is started, and its first step is
 the owner’s placement and canvas question.
@@ -262,7 +262,7 @@ and nobody has committed to. Raise them rather than assuming they are queued.
 ~~**Markdown Vault integration**~~ — **no longer unscheduled. Scheduled
 2026-08-24 on the owner's own instruction**, naming three entity kinds:
 continents, provinces and settlements (explicitly *not* POIs, which stay an
-unported concept). `MARKDOWN_VAULT_SCOPE.md` is the scope document this
+unported concept). `archive/MARKDOWN_VAULT_SCOPE.md` is the scope document this
 section demanded, and carries the milestone definitions.
 
 The verification this section asked for was done first and changed the plan:
@@ -290,11 +290,11 @@ block reference, when it renames a note or links an unlinked mention
 `DCC_SHELL_SPEC.md` §9's vault block in the Data manager assumes more than
 the V1 design allows (`obsidian://` links, note links in exported GeoJSON,
 two-way sync — the last an explicit V1 non-goal) and **was deliberately not
-touched by this work**; `DCC_CONTROL_INDEX.md` records the conflict and
-`MARKDOWN_VAULT_INTEGRATION.md`'s header resolves it.
+touched by this work**; `archive/DCC_CONTROL_INDEX.md` records the conflict and
+`archive/MARKDOWN_VAULT_INTEGRATION.md`'s header resolves it.
 
 **Landmark generation** — owner-supplied research imported 2026-08-30
-(`LANDMARK_GENERATION_RESEARCH.md`) and cataloged the same day
+(`archive/LANDMARK_GENERATION_RESEARCH.md`) and cataloged the same day
 (`LANDMARK_GENERATION_SCOPE.md`). Placed here rather than as a numbered phase
 because it is not one subsystem's work: it composes terrain, hydrology,
 civilisation, urban and vault data that already spans Phases 1, 2 and 5, the

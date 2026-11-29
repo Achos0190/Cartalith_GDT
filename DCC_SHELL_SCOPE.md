@@ -1,4 +1,4 @@
-# DCC shell: supersedes GUI_SHELL_SCOPE.md's target, real milestone plan
+# DCC shell: supersedes archive/GUI_SHELL_SCOPE.md's target, real milestone plan
 
 > **This document defines the DCC shell's milestones, its design rules and the
 > decisions behind them. It does not track them.** Where the work stands is in
@@ -53,10 +53,10 @@
 > drawer replaced by the canvas's `02 Domain` full-screen drill. The shell's
 > constant is `DccTheme.PHONE_REF_SHORT`. The migration's record — before/after
 > numbers at 1440×3168 and 1080×2400, the pass on the owner's OnePlus 6T, and
-> the five surfaces *designed* rather than matched — is `GUI_GAP_REGISTER.md`
+> the five surfaces *designed* rather than matched — is `archive/GUI_GAP_REGISTER.md`
 > §53; its state is `STATUS.md`'s DCC-P412.
 >
-> Recorded here rather than only in `GUI_GAP_REGISTER.md` §51 because it
+> Recorded here rather than only in `archive/GUI_GAP_REGISTER.md` §51 because it
 > resolves conflicts that have not happened yet, and every future design pass
 > needs it before it starts rather than after it has guessed.
 
@@ -76,7 +76,7 @@
 > the shell *and* its wiring and functionality. That puts tool-system milestone
 > F (shell wiring) inside this work rather than beside it.
 >
-> `DCC_CONTROL_INDEX.md` — the per-control audit this instruction was issued
+> `archive/DCC_CONTROL_INDEX.md` — the per-control audit this instruction was issued
 > alongside — is described in the next section. Its largest finding, that the
 > spec's ten-stage pipeline assumed **per-stage re-execution** the one-shot
 > `generate_terrain` cannot offer, was settled the next day: verified against
@@ -95,7 +95,7 @@
 Owner's instruction before any implementation: *"Before implementing the GUI I
 want you to properly index all functions and buttons in the design and compare
 it to the current program and functionalities."* Carried out as
-**`DCC_CONTROL_INDEX.md`** (repo root): 452 controls from the spec as first
+**`archive/DCC_CONTROL_INDEX.md`** (repo root): 452 controls from the spec as first
 imported, one row each, with the `#[func]`, parameter key or crate function
 behind each, a 2026-08-18 status (**wired** / **backed, unwired** / **engine
 gap** / **new**), and the summary the owner asked for — the engine gaps by
@@ -108,10 +108,10 @@ Two of its findings bore directly on this document's milestone plan: the
 spec's ten-stage pipeline does not partition the way
 `GENERATION_PARAMETERS.md`'s eight engine groups do and assumed per-stage
 re-execution (settled 2026-08-19, above); and the design had no surface for
-the ~11 non-terrain tools whose engine halves `UNIFIED_TOOL_PLAN.md`
+the ~11 non-terrain tools whose engine halves `archive/UNIFIED_TOOL_PLAN.md`
 milestones C-E own, so milestone F's target changed shape, not just its skin.
 The second was closed by the spec's 2026-08-19T00:20Z revision, whose §4.5
-Tool palette gives every such tool a surface (the gap `STRANDED_TOOLS.md`
+Tool palette gives every such tool a surface (the gap `archive/STRANDED_TOOLS.md`
 counted).
 
 ## The design import this plan answers (2026-08-17)
@@ -129,7 +129,7 @@ v2.dc.html` (the five-level disclosure grammar this shell's menus use). The
 design team's own `github.md` (not imported as a repo file, its content noted
 here) says explicitly: *"Cartalith GUI.dc.html (earlier panel-based
 directions, superseded)"* — confirming the navigator/panel shell built this
-session (`GUI_SHELL_SCOPE.md`, commits `5d44c6b` through `2dee8fc`, including
+session (`archive/GUI_SHELL_SCOPE.md`, commits `5d44c6b` through `2dee8fc`, including
 the Fable-5 ultracode declutter pass) is now superseded in full, not merely
 extended.
 
@@ -166,7 +166,7 @@ than recomputed mid-stroke.
 *The inventory in this section is the state of the port on **2026-08-18**, and
 it is the argument for the two-track split — the tracks are shaped by what
 existed and what did not on that day. Read it for the reasoning; the tools it
-calls absent are what Track 2's own milestones (`UNIFIED_TOOL_PLAN.md` A-F)
+calls absent are what Track 2's own milestones (`archive/UNIFIED_TOOL_PLAN.md` A-F)
 were written to build.*
 
 **Track 1 — shell restructure.** Layout, navigation, menu contents, visual
@@ -184,14 +184,14 @@ static generator (`HARDWARE_ACCELERATION.md`'s own correction, reaffirmed
 throughout this session). Two real things already exist that this would
 build on:
 
-- **`cartalith-spatial`** (`LOD_TILING_BASE_SCOPE.md`) — `TiledField<T>`,
+- **`cartalith-spatial`** (`archive/LOD_TILING_BASE_SCOPE.md`) — `TiledField<T>`,
   `QuadTree<T>`, and critically `DirtyTracker` (per-tile dirty flag + version
   counter), built standalone and unintegrated *specifically* "for whenever...
   a real large-world need actually triggers... integration." A real
   interactive-editing pass buffer with staleness propagation is exactly that
   trigger. This is the first concrete reason to integrate it since it was
   built.
-- **The reference app's own Sculpt editor** — `MVP_SCOPE.md`'s "Out of scope"
+- **The reference app's own Sculpt editor** — `archive/MVP_SCOPE.md`'s "Out of scope"
   table lists it (`block 1`) but **nothing in this project has investigated
   it yet.** It is the one place in the whole codebase (JS or Rust) where
   "paint terrain directly" already has a real, shipped implementation to
@@ -201,16 +201,16 @@ build on:
   "stroke" actually mutates) with real, load-bearing decisions worth reusing.
 
 `UI_SHELL_DESIGN.md` itself names the missing piece directly: *"`docs/
-UNIFIED_TOOL_PLAN.md` decides what a tool *is*; this document decides where
+archive/UNIFIED_TOOL_PLAN.md` decides what a tool *is*; this document decides where
 it appears."* That document does not exist yet, in this repo or the design
 project. Writing it — grounded in the reference's real Sculpt editor, not
 invented — is the real prerequisite for Track 2, the same way `JOURNEY_
-PLANNER_SCOPE.md`/`ASSET_LIBRARY_SCOPE.md` had to exist before those efforts
+PLANNER_SCOPE.md`/`archive/ASSET_LIBRARY_SCOPE.md` had to exist before those efforts
 could be milestoned honestly.
 
 ## A concurrent piece of work, and how it was re-pointed (2026-08-18)
 
-`GUI_FEATURE_PARITY_SCOPE.md` was commissioned this session (before this
+`archive/GUI_FEATURE_PARITY_SCOPE.md` was commissioned this session (before this
 import) to audit the *previous* shell's inert menus against the reference
 app and comparable tools. Its category-1/2 findings (real engine backing
 that exists vs. genuinely missing) remain valid — those are about the Rust
@@ -232,7 +232,7 @@ causal-chain Inspector data) into its new home — into menu items where the
 control is a program-level action, into the right dock's Properties/Sample
 where it's a live value. The left tool rail's ~17 tools are built and
 visible, honestly inert (no pass-buffer/commit/discard exists yet) — same
-"shell now, wire later" discipline `GUI_SHELL_SCOPE.md` milestone 1 already
+"shell now, wire later" discipline `archive/GUI_SHELL_SCOPE.md` milestone 1 already
 established successfully. Workspace tabs replace the old navigator groups.
 Menu bar replaces the old top-bar's 7-menu set with the new 8-menu set
 (File/Edit/Generate/Simulate/Render/Assets/View/Help) per `UI_SHELL_DESIGN.md`
@@ -243,7 +243,7 @@ program-scope menus (File · Edit · Assets · Data · Preferences · Window · 
 `DCC_SHELL_SPEC.md` §2); Generate, Simulate, Render and View became
 workspaces.*
 
-**Milestone 2 (parallel with milestone 1, no code)** — write `UNIFIED_TOOL_PLAN.md`
+**Milestone 2 (parallel with milestone 1, no code)** — write `archive/UNIFIED_TOOL_PLAN.md`
 for real: investigate the reference's Sculpt editor (`reference/Cartalith
 Gen1 v2.10.html`, grep `reference/FUNCTION_INDEX.md`), determine what each of
 the ~17 tool-rail tools actually needs to mutate at the engine level, which
@@ -254,7 +254,7 @@ port's own road/territory generation is algorithmic, not hand-drawn — verify
 rather than assume), and what the pass-buffer/commit/discard/staleness model
 requires from `cartalith-spatial`'s existing `DirtyTracker`/`TiledField`.
 This document is planning only — it does not implement the tool system, it
-scopes it honestly, the same way `JOURNEY_PLANNER_SCOPE.md` scoped Journey
+scopes it honestly, the same way `archive/JOURNEY_PLANNER_SCOPE.md` scoped Journey
 Planner into six real milestones rather than attempting it whole.
 
 **Milestone 3+** — the tool system itself, milestoned by whatever milestone 2
@@ -264,9 +264,9 @@ engine capability, not a port of already-computed data.
 
 **Read the two paragraphs above as the plan, not as open work.** Where
 milestone 2 and milestone 3+ stand is `STATUS.md`'s DCC-T2 and DCC-T3 rows
-(milestone 3+ *is* `UNIFIED_TOOL_PLAN.md`'s A-F, rows UTP-A…UTP-F). The
-deliverable of milestone 2 is `UNIFIED_TOOL_PLAN.md` itself, at the repository
-root, with the tool-by-tool table and the A-F breakdown; its "Milestone F as
+(milestone 3+ *is* `archive/UNIFIED_TOOL_PLAN.md`'s A-F, rows UTP-A…UTP-F). The
+deliverable of milestone 2 is the unified tool plan itself (at the repository root then,
+`archive/UNIFIED_TOOL_PLAN.md` since 2026-11-29), with the tool-by-tool table and the A-F breakdown; its "Milestone F as
 built (2026-09-01)" section is the tool-by-tool evidence for milestone 3+.
 **The two did not happen on the same day** — milestone 2 ran on 2026-08-18,
 milestone F closed on 2026-09-01 — and a 2026-09-06 correction here briefly
@@ -296,7 +296,7 @@ The desktop dark-theme DCC shell exists as real Godot scenes/Control nodes
 matching `UI_SHELL_DESIGN.md`'s six-region structure and the mockup's visual
 language, every currently-real feature is reachable through it, the tool
 rail is present and honest about what doesn't work yet, and the golden path
-is screenshot-verified unbroken. Milestone 2's `UNIFIED_TOOL_PLAN.md` gives
+is screenshot-verified unbroken. Milestone 2's `archive/UNIFIED_TOOL_PLAN.md` gives
 whoever picks up milestone 3 a real, scoped target instead of a green field.
 
 ## Milestone 1 as built (2026-08-18)
@@ -322,7 +322,7 @@ nodes; the 8-menu bar's real content change (not a rename) done correctly;
 every currently-real control re-parented (generation params into a File >
 New World dialog, load-save, credits, the four experimental flags +
 villages, all three map-overlay toggles now independent per
-`GUI_FEATURE_PARITY_SCOPE.md` item #9, the causal-chain inspector moved to
+`archive/GUI_FEATURE_PARITY_SCOPE.md` item #9, the causal-chain inspector moved to
 click-to-pin per item #10, asset-pack import wired per item #1); the
 16-tool rail across 5 groups, honestly inert, present with real tooltips
 naming what doesn't work; workspace tabs restyling tool-rail emphasis
@@ -376,13 +376,13 @@ its full academic-principles text; tool-rail selection and workspace-tab
 switching both confirmed structurally correct against `UI_SHELL_DESIGN.md`'s
 own rules (tab switching restyles tool-rail emphasis only, never the
 viewport or the already-selected tool's highlight). Full record:
-`cartalith-native/docs/CHANGELOG.md`'s "DCC shell milestone 1" entry (retired,
+`archive/CHANGELOG_native_retired.md`'s "DCC shell milestone 1" entry (retired,
 kept as history).
 
 ## Milestone 2 (GUI track): the Generate menu's parameter dialogs — as built (2026-08-18)
 
 Note on numbering: "milestone 2" was originally the *planning* task above
-(`UNIFIED_TOOL_PLAN.md`, the tool track). This is the second **shell** GUI
+(`archive/UNIFIED_TOOL_PLAN.md`, the tool track). This is the second **shell** GUI
 milestone and runs on the other track — the two are independent, and the tool
 track's numbering is unaffected.
 
@@ -431,7 +431,7 @@ dialogs are built at runtime):
 **Staleness — the decision this milestone was asked to make honestly.**
 `UI_SHELL_DESIGN.md` says each Generate stage "reports staleness". Two facts
 made a per-stage staleness indicator the wrong thing to build in this pass: no
-staleness system existed yet (`UNIFIED_TOOL_PLAN.md` scopes it as milestone A),
+staleness system existed yet (`archive/UNIFIED_TOOL_PLAN.md` scopes it as milestone A),
 and — the load-bearing one — **the engine is a one-shot generator**. `generate_terrain` runs the whole pipeline or none of it, so
 there is no per-stage incremental recompute for a stage to be stale
 *relative to*. A per-stage "stale" pip would advertise exactly the
@@ -446,7 +446,7 @@ status-bar note when a parameter has changed since the last generate, and a
 pass File > New World's Generate runs. When the tool system's real staleness
 model lands, this is the natural place to upgrade; until then it claims
 nothing the engine cannot do. *(`STATUS.md`'s DCC-2 row records this decision
-as superseded by the staleness slot of `UNIFIED_TOOL_PLAN.md` milestone A —
+as superseded by the staleness slot of `archive/UNIFIED_TOOL_PLAN.md` milestone A —
 staleness left behind by committed **tool** passes. Dials still regenerate the
 whole world, per `DCC_SHELL_SPEC.md` header correction #2.)*
 
@@ -641,4 +641,4 @@ code, and where its state is recorded:
 |---|---|---|
 | Light theme | `dcc_theme.gd`'s `const LIGHT` | AND-4c, GGR-10 |
 | Responsive breakpoints | `dcc_theme.gd`'s density sets (`TABLET`, `TABLET_PORTRAIT`, `LAPTOP`, the phone constants beside `PHONE_REF_SHORT`, desktop default) behind `is_touch()` / `is_phone()` / `is_laptop()`; the 412 dp phone migration | RP-S1, DCC-P412 |
-| All tool functionality | the tool track, `UNIFIED_TOOL_PLAN.md` milestones A-F | UTP-A…UTP-F, DCC-T3 |
+| All tool functionality | the tool track, `archive/UNIFIED_TOOL_PLAN.md` milestones A-F | UTP-A…UTP-F, DCC-T3 |

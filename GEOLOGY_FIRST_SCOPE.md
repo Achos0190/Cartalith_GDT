@@ -189,7 +189,7 @@ The new stage order in §3 removes it either way.
 |---|---|---|---|
 | Stream-power incision | `stream_power_kernel` → `stream_power_kernel_bounded` | **Yes, weakly.** `Cc_i = K·g·max(0.05, 1 − 0.7·tect.resist·R_i)·(1 + 2·climate_k·rain_i)·dt·A_i^0.5/L_i` | The factor `max(0.05, 1 − 0.7·resist·R)`. At the default `tect.resist = 0.50` it is `1 − 0.35·R`: **0.65 to 1.0** over `R` ∈ 0–1. On continental land (`R` ≥ 0.33) it is at most **1.36×** between the softest and hardest rock (arithmetic, not measurement). The literature spans orders of magnitude (§2.3). The 0.05 floor is unreachable below `resist ≈ 1.36`, and the slider stops at 1.0 |
 | Isostatic rebound | `isostatic_rebound` | No | `0.8·blur(max(0, pre − field))`. It does not read rock, and does not need to. It must **move the rock column with it** (§4.2) |
-| Thermal (talus) | `erode_thermal`; GPU `thermal_grid_gpu_with` | No. **It is not in generation at all.** It runs only in the manual Erode op (`erode_op`) | Scalar `talus = 0.012`, a raw normalised height difference. It is extent-blind: `EROSION_GEOLOGICAL_TIME_SCOPE.md` §2 derives 7° at 800 km and 87° at 5 km |
+| Thermal (talus) | `erode_thermal`; GPU `thermal_grid_gpu_with` | No. **It is not in generation at all.** It runs only in the manual Erode op (`erode_op`) | Scalar `talus = 0.012`, a raw normalised height difference. It is extent-blind: `archive/EROSION_GEOLOGICAL_TIME_SCOPE.md` §2 derives 7° at 800 km and 87° at 5 km |
 | Hillslope diffusion | `hillslope_diffuse` | No. Off at both boundaries | `diffuse_d` (extent-scaled by `hillslope_extent_scale`, §7m) |
 | Glacial | `glacial_kernel` | No. **On in the app** (Ruling AU) | `e = kg·g·Q^mg·S·0.001`. `kg = 0.15` is a scalar |
 | Coastal | `coastal_process` | No. Off at both boundaries | Wave cut `wave_str·exposure·0.002`; shore debris `·0.0005`; estuary cut `0.003·…` |
@@ -209,7 +209,7 @@ The new stage order in §3 removes it either way.
 - Thermal erosion is not "ignoring rock inside generation". It is not in
   generation at all.
 
-### 1.4 What `EROSION_GEOLOGICAL_TIME_SCOPE.md` provides
+### 1.4 What `archive/EROSION_GEOLOGICAL_TIME_SCOPE.md` provides
 
 Ruling BH says that scope's *"geological time is the clock they run on"*.
 **There is no clock.** The owner ruled on 2026-09-02 *"let's only fix the
@@ -841,7 +841,7 @@ larger design, which the owner declined on 2026-09-02.
   `×`, no reference control) and a `JS_PATHS` row.
 
 **Why dimensionless, not millions of years.** The pipeline has no calibrated
-time. `EROSION_GEOLOGICAL_TIME_SCOPE.md` §8 Q2 (a second self-referential
+time. `archive/EROSION_GEOLOGICAL_TIME_SCOPE.md` §8 Q2 (a second self-referential
 anchor) is unruled, and the owner declined that design. A slider labelled in
 Myr would claim a calibration nothing supports. τ is *relative* age: 2.0 means
 "the processes have run twice as long as a default world's". The UI says so.
@@ -923,7 +923,7 @@ contains the physics that slows the process down.**
 - It is a generation parameter, so moving it marks the world stale like any
   other stage-06 control (header correction #2 of `DCC_SHELL_SPEC.md`: the
   product regenerates; it does not re-run a single stage).
-- `DCC_CONTROL_INDEX.md` gains its row in GF-7. The phone and tablet sheets
+- `archive/DCC_CONTROL_INDEX.md` gains its row in GF-7. The phone and tablet sheets
   take it wherever they list stage-06 controls (`ANDROID_UI_SPEC.md`,
   `TABLET_UI_SPEC.md`).
 
@@ -3378,7 +3378,7 @@ Ruling BM: *"They re-baseline app worlds when switched on, with disclosure."*
   the new weathered mantle.
 - The floors, and §2.5's `R_EXPOSE`.
 - The stage-06 row, `geological age ×1.00`, with its effective-count readout
-  and tooltip. The `DCC_CONTROL_INDEX.md` row. The phone and tablet sheets.
+  and tooltip. The `archive/DCC_CONTROL_INDEX.md` row. The phone and tablet sheets.
 - `h₀` verified at its source (Heimsath et al. 1997) before it is pinned.
 
 **Done means:**

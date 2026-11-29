@@ -112,7 +112,7 @@ concurrency.
 
 | name | what it is |
 |---|---|
-| `cpu` | `use_gpu = false` — the CPU/Rayon path, `CPU_MULTITHREADING_SCOPE.md` milestones 1–3 |
+| `cpu` | `use_gpu = false` — the CPU/Rayon path, `archive/CPU_MULTITHREADING_SCOPE.md` milestones 1–3 |
 | `gpu0` | discrete RX 7800 XT, `single device` |
 | `gpu1` | integrated Radeon, `single device` |
 | `gpusplit` | both, `MultiGpuMode::SplitTiles` |
@@ -165,7 +165,7 @@ unchanged — this makes a bad configuration survivable, not good.
   8192². That direction is consistent with `GPU_LAYER_INTEGRATION_SCOPE.md`
   milestone 6's own finding that GPU loses below 2048² and wins above it.
 - **The ceiling is not the GPU.** Only six of the pipeline's stages are
-  GPU-eligible. `CPU_MULTITHREADING_SCOPE.md`'s 2026-08-19 stage breakdown
+  GPU-eligible. `archive/CPU_MULTITHREADING_SCOPE.md`'s 2026-08-19 stage breakdown
   measured the rest at ~35% Rayon-parallel and ~21% genuinely sequential
   (flood-fill water bodies, the road-network graph algorithm, settlement
   placement and naming). Amdahl, not the card, is what caps this at 1.44×.
@@ -373,7 +373,7 @@ shipped path (`compute_config_bench tilepar`, `cpu` 2048², 16 Rayon threads):
 Taken together, a Rayon-dispatched burst with the plain pass restructured
 would land the 48-tile update near **0.15 s** rather than 1.8 s. Neither is
 done here: this pass was scoped to measure, and redesigning the tile path is a
-`LOD_TILING_INTEGRATION_SCOPE.md` milestone, not a benchmark's call to make.
+`archive/LOD_TILING_INTEGRATION_SCOPE.md` milestone, not a benchmark's call to make.
 
 ### 5.5 Claimed (2026-08-25, the `/ponytail` pass) — a level below where §5.4 proposed
 
@@ -383,7 +383,7 @@ entirely inside the engine, with the shell asking for a tile exactly the way it
 does today: `amplify_region` and `add_zoom_detail`
 (`cartalith-terrain/src/amplify.rs`) and `shade_tile` (`tile_render.rs`) are the
 *entirety* of a tile's cost, and all three are `output[i] = f(frozen input, i)`
-— `CPU_MULTITHREADING_SCOPE.md`'s own bar, the shape milestones 1-3
+— `archive/CPU_MULTITHREADING_SCOPE.md`'s own bar, the shape milestones 1-3
 parallelised across five other crates. Row-parallel via `par_chunks_mut`,
 per-pixel arithmetic untouched and unreordered, so the output is **bit-identical**
 and the goldens pass at exact equality rather than a new tolerance.
@@ -407,7 +407,7 @@ level, including the deepest this port has.
 Batching the burst on top is still worth roughly the remaining ~4× (the
 per-dispatch overhead 48 separate row-parallel calls pay that one tile-parallel
 call would not), and stays where §5.4 put it: a
-`LOD_TILING_INTEGRATION_SCOPE.md` milestone, needing the shell. So is the
+`archive/LOD_TILING_INTEGRATION_SCOPE.md` milestone, needing the shell. So is the
 redundant plain pass — still 24–34 % of every tile, still inherent to the
 encoding.
 
@@ -443,7 +443,7 @@ independent blockers:
    consumes the previous stage's output. There is no pair of heavy stages that
    could run at the same time on different processors, so there is nothing to
    overlap without restructuring what depends on what — which is
-   `GENERATION_PIPELINE_ARCHITECTURE_RESEARCH.md`'s territory, not a wiring
+   `archive/GENERATION_PIPELINE_ARCHITECTURE_RESEARCH.md`'s territory, not a wiring
    task.
 2. **A row-band CPU/GPU split of any noise stage is barred by
    `DECISIONS.md` §7c.** The GPU noise primitive is *a genuinely different hash

@@ -8,7 +8,7 @@ pre-modern armies were actually bounded by food, foraging and supply, and propos
 measured on the 20 FH-R2 harness worlds. It also gives the re-baseline plan under `DECISIONS.md` §7p, milestones
 with numeric bars, and owner questions with recommended defaults.
 
-**Why it exists.** G1-1's bar 4 (`GOVERNMENTS_SCOPE.md` §8) asked for `standing < field < levy` in every forced
+**Why it exists.** G1-1's bar 4 (`archive/GOVERNMENTS_SCOPE.md` §8) asked for `standing < field < levy` in every forced
 reading. It did not hold, and not because of G1's rows: the reference's own forms break it on the same worlds.
 `g1_forced_forms_are_ordered_and_near_their_anchor` (`cartalith-godot/src/g1_baseline.rs`) reports the count.
 Its doc names the cause as missing an ecological term in `field = levy x (0.34 + 0.20 x logistics)`, and it
@@ -32,7 +32,7 @@ Ruling DE (`LARGE_ITEM_RULINGS.md`). The pass that wrote this document made no c
 | `cartalith-civ/src/roster.rs` | `AG_TECH_LEVELS` (`farmers_per_urbanite` 19, 9, 4, 1, 0.45, 0.15) |
 | `cartalith-godot/src/` | `g1_baseline.rs` (whole), `civ_military_bridge.rs` (`MilWorld::manpower_rows_of`'s `ManpowerInput` build, `resolve_institutions`), `fh_r2_baseline.rs` (grepped: no manpower column), `conflict_bridge.rs` (grepped: forwards `standing_army`/`field_army`) |
 | Consumers (grepped for `standing_army\|field_army`) | `conflict.rs`, `garrison.rs`, `conflict_bridge.rs`; shell `faction_roster_window.gd`, `right_dock.gd`, `civilization_workspace.gd`; probes `_manpower_probe.gd`, `_ecoclamp_probe.gd`, `_mpscale_probe.gd`, `_mm8garrison_probe.gd`, `_sp4conflict_probe.gd` |
-| Documents | `CLAUDE.md`, `MISTAKES.md` preflight, `MILITARY_MANPOWER_SCOPE.md` §1, §2.3-§2.4, §3.2a, §3.3 finding 3; `GOVERNMENTS_SCOPE.md` §8-§9; `LARGE_ITEM_RULINGS.md` Ruling CZ; `DECISIONS.md` §7p |
+| Documents | `CLAUDE.md`, `MISTAKES.md` preflight, `MILITARY_MANPOWER_SCOPE.md` §1, §2.3-§2.4, §3.2a, §3.3 finding 3; `archive/GOVERNMENTS_SCOPE.md` §8-§9; `LARGE_ITEM_RULINGS.md` Ruling CZ; `DECISIONS.md` §7p |
 
 **Not opened:** `campaign.rs`, `garrison.rs` beyond its module doc, and the probe bodies beyond
 `_manpower_probe.gd`'s header and its ordering check. **No probe was run in this pass.**
@@ -372,7 +372,7 @@ record each needs:**
 | `g1_forced_forms_are_ordered_and_near_their_anchor` | ordered becomes n | tightened to `ordered == n` with empty factions excluded and counted; the one-directional guard stays |
 | `_manpower_probe.gd`, `_ecoclamp_probe.gd`, `_mpscale_probe.gd`, `_mm8garrison_probe.gd`, `_sp4conflict_probe.gd` | printed figures for `E` > 1 factions | re-run after `cargo build` (the `.dll`, `MISTAKES.md`); any literal re-recorded with old beside new |
 | Garrisons (MM-6), manpower over time (MM-8), conflict readings | follow the standing army | no pin found by grep; MM-8's probe is the check |
-| Prose | `manpower.rs` module and constant docs (chain 1, `ECOLOGICAL_FLOOR`'s "linear" paragraph, `MilitaryDrivers::ecological_factor`), `MILITARY_MANPOWER_SCOPE.md` §2.3-§2.4 and §3.3 finding 3, `g1_baseline.rs`'s test doc, `GOVERNMENTS_SCOPE.md` §8 G1-1 bar 4 note, `STATUS.md`, `DECISIONS.md` §7p dated line | same change (`MISTAKES.md`, "Change behaviour") |
+| Prose | `manpower.rs` module and constant docs (chain 1, `ECOLOGICAL_FLOOR`'s "linear" paragraph, `MilitaryDrivers::ecological_factor`), `MILITARY_MANPOWER_SCOPE.md` §2.3-§2.4 and §3.3 finding 3, `g1_baseline.rs`'s test doc, `archive/GOVERNMENTS_SCOPE.md` §8 G1-1 bar 4 note, `STATUS.md`, `DECISIONS.md` §7p dated line | same change (`MISTAKES.md`, "Change behaviour") |
 
 `fh_r2_baseline.rs` has no manpower column (grepped) and does not move. No `cartalith-civ/tests/` golden reads
 manpower (grepped).

@@ -1,6 +1,6 @@
 # Codebase inventory
 
-**R0 of `CODEBASE_REFACTOR_PROPOSAL.md`, written 2026-11-16 by the docs audit (`DOCS_AUDIT_2026-11-16.md`) at `c28e3aa3`.** An index, not a status record: what is built and how far is `cartalith-native/docs/STATUS.md`'s answer. Every figure below was produced by a script over the tree at that commit (the method is section 9); re-run it rather than trust a count here once the tree moves.
+**R0 of `CODEBASE_REFACTOR_PROPOSAL.md`, written 2026-11-16 by the docs audit (`archive/DOCS_AUDIT_2026-11-16.md`) at `c28e3aa3`.** An index, not a status record: what is built and how far is `cartalith-native/docs/STATUS.md`'s answer. Every figure below was produced by a script over the tree at that commit (the method is section 9); re-run it rather than trust a count here once the tree moves.
 
 ## 1. Dependency graph
 
@@ -142,27 +142,27 @@ Depends on: `cartalith-jsmath`, `cartalith-noise`. Used by: `cartalith-engine`, 
 | `src/library.rs` | 1782 | 39 | 19 / 0 | The Asset Library model: `AssetDB`'s slot registry, `AssetCollections`, |
 | `src/lineart.rs` | 1470 | 13 | 17 / 0 | AP-10 (Ruling CR, 2026-10-18): line art to a clean, solid sprite. |
 | `src/manifest.rs` | 1020 | 15 | 11 / 0 | Asset-pack manifest: the `pack.json` / `pack.csv` data model, its parser, |
-| `src/manual.rs` | 1126 | 14 | 31 / 0 | Hand-placed map icons — `UNIFIED_TOOL_PLAN.md` milestone E, the Icon stamp |
+| `src/manual.rs` | 1126 | 14 | 31 / 0 | Hand-placed map icons — `archive/UNIFIED_TOOL_PLAN.md` milestone E, the Icon stamp |
 | `src/near_dupes.rs` | 617 | 5 | 8 / 0 | AP-6 (`ASSET_PACK_TOOLS_PROPOSAL.md` §6, Ruling CQ): find the *near* |
 | `src/ordered_map.rs` | 234 | 12 | 4 / 0 | A string-keyed map that preserves JSON document order. |
 | `src/pack_diff.rs` | 385 | 5 | 4 / 0 | Pack diff and merge (`ASSET_PACK_TOOLS_PROPOSAL.md` AP-9, Ruling CQ): |
 | `src/pack_import.rs` | 646 | 4 | 9 / 0 | Opening a pack `.zip` **into the Asset Library** (`ASSET_PACK_TOOLS_PROPOSAL.md` |
 | `src/pack_report.rs` | 565 | 5 | 6 / 0 | The pack report (`ASSET_PACK_TOOLS_PROPOSAL.md` AP-2, Ruling CQ): what is |
 | `src/placement.rs` | 1009 | 8 | 20 / 0 | Rule-driven icon placement — *where* a scattered asset lands on the map. |
-| `src/raster.rs` | 993 | 14 | 23 / 0 | Milestone 6 (`ASSET_LIBRARY_SCOPE.md`): the first place this crate touches |
+| `src/raster.rs` | 993 | 14 | 23 / 0 | Milestone 6 (`archive/ASSET_LIBRARY_SCOPE.md`): the first place this crate touches |
 | `src/refine.rs` | 578 | 11 | 8 / 0 | AP-7 (`ASSET_PACK_TOOLS_PROPOSAL.md` §6, Ruling CQ): the pixel half of |
 | `src/scatter.rs` | 845 | 10 | 17 / 0 | Scatter rules — the data that decides *where* an asset gets scattered. |
 | `src/seamless.rs` | 298 | 2 | 5 / 0 | AP-4 (`ASSET_PACK_TOOLS_PROPOSAL.md` §6, Ruling CQ): make a ground tile |
 | `src/slicer.rs` | 900 | 21 | 22 / 0 | The sprite-sheet slicer's arithmetic and pixel work — the reference's |
 | `src/slots.rs` | 570 | 12 | 9 / 0 | The frozen slot vocabularies an asset pack is written against. |
 | `tests/golden_parity_library.rs` | 563 | 0 | 32 / 0 | Golden-parity tests for `cartalith-assets`' Library model against the |
-| `tests/golden_parity_manual_icons.rs` | 518 | 0 | 7 / 0 | Golden-parity tests for `UNIFIED_TOOL_PLAN.md` milestone E's Icon stamp |
+| `tests/golden_parity_manual_icons.rs` | 518 | 0 | 7 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's Icon stamp |
 | `tests/golden_parity_pack_manifest.rs` | 575 | 0 | 9 / 0 | Golden-parity tests for `cartalith-assets`' manifest parser against the |
 | `tests/golden_parity_pack_zip.rs` | 283 | 0 | 4 / 0 | Golden-parity test for the pack **archive** layer against a pack the |
 | `tests/golden_parity_placement.rs` | 446 | 0 | 11 / 0 | Golden-parity tests for `cartalith-assets`' rule-driven icon placement |
-| `tests/golden_parity_raster.rs` | 144 | 0 | 2 / 0 | Golden-parity tests for the two milestone-6 (`ASSET_LIBRARY_SCOPE.md`) |
+| `tests/golden_parity_raster.rs` | 144 | 0 | 2 / 0 | Golden-parity tests for the two milestone-6 (`archive/ASSET_LIBRARY_SCOPE.md`) |
 | `tests/golden_parity_scatter_rules.rs` | 655 | 0 | 11 / 0 | Golden-parity tests for `cartalith-assets`' scatter rules against the |
-| `tests/golden_parity_slicer.rs` | 540 | 0 | 5 / 0 | Golden-parity tests for the sprite-sheet slicer (`ASSET_LIBRARY_SCOPE.md` |
+| `tests/golden_parity_slicer.rs` | 540 | 0 | 5 / 0 | Golden-parity tests for the sprite-sheet slicer (`archive/ASSET_LIBRARY_SCOPE.md` |
 | `tests/golden_parity_zip_store.rs` | 173 | 0 | 5 / 0 | Golden-parity tests for `zipStore` (reference `Cartalith Gen1 v2.10.html` |
 | `tests/hardening_asset_db.rs` | 252 | 0 | 7 / 0 | `AssetDB`'s own id-slugging and uid-collision hardening, named and pinned |
 | `tests/hardening_v1_27.rs` | 282 | 0 | 4 / 0 | The three v1.27 hardening fixes, each named and each pinned by a test. |
@@ -178,11 +178,11 @@ Depends on: `cartalith-engine`, `cartalith-erosion`, `cartalith-hydrology`, `car
 | `examples/civ_timing_bench.rs` | 120 | 0 | 0 / 0 |  |
 | `src/belief.rs` | 3445 | 33 | 47 / 0 | Culture and religion as quantitative traits, the compatibility relation |
 | `src/campaign.rs` | 463 | 4 | 8 / 0 | Ruling AW (`LARGE_ITEM_RULINGS.md`, 2026-09-24) -- war campaigns over time, |
-| `src/conflict.rs` | 493 | 15 | 8 / 0 | `STORY_PLANNING_SCOPE.md` SP-4 -- the conflict overlay's entity. |
+| `src/conflict.rs` | 493 | 15 | 8 / 0 | `archive/STORY_PLANNING_SCOPE.md` SP-4 -- the conflict overlay's entity. |
 | `src/currency.rs` | 127 | 4 | 4 / 0 | Per-faction currencies — Ruling R (2026-09-21), kept by Ruling AR and |
 | `src/garrison.rs` | 555 | 4 | 8 / 0 | Ruling AW (`LARGE_ITEM_RULINGS.md`, 2026-09-24) -- per-settlement |
-| `src/journey_progress.rs` | 581 | 12 | 8 / 0 | `STORY_PLANNING_SCOPE.md` SP-2 -- journey progression over the cursor. |
-| `src/labels.rs` | 2957 | 33 | 80 / 3 | Region-name labels — `UNIFIED_TOOL_PLAN.md` milestone E, the Label (`T`) |
+| `src/journey_progress.rs` | 581 | 12 | 8 / 0 | `archive/STORY_PLANNING_SCOPE.md` SP-2 -- journey progression over the cursor. |
+| `src/labels.rs` | 2957 | 33 | 80 / 3 | Region-name labels — `archive/UNIFIED_TOOL_PLAN.md` milestone E, the Label (`T`) |
 | `src/lake_balance.rs` | 369 | 3 | 10 / 0 | **RR-6, the per-basin lake water balance** (`RIVER_REALISM_SCOPE.md` RR-6; |
 | `src/landmark.rs` | 10784 | 37 | 94 / 0 | **Landmark generation** — the record, the cap table and one pass. |
 | `src/landmark/cultural_kinds.rs` | 131 | 2 | 0 / 0 | **M9's cultural half** — Sacred mountain, Sacred grove, Shrine and Ceremonial site |
@@ -196,18 +196,18 @@ Depends on: `cartalith-engine`, `cartalith-erosion`, `cartalith-hydrology`, `car
 | `src/landmark/temporal_kinds.rs` | 446 | 7 | 0 / 0 | **M9's temporal half** (`LANDMARK_GENERATION_SCOPE.md` M9; research §20 and §25): the four |
 | `src/lib.rs` | 30180 | 224 | 317 / 0 | Civilisation-layer affordance fields (`ROADMAP.md` Phase 2, milestone 1 |
 | `src/manpower.rs` | 2991 | 16 | 38 / 0 | Military manpower — what a polity can actually put and keep under arms |
-| `src/military.rs` | 354 | 4 | 9 / 0 | Fortification and defensive strength — `GUI_GAP_REGISTER.md` **CV-25**. |
+| `src/military.rs` | 354 | 4 | 9 / 0 | Fortification and defensive strength — `archive/GUI_GAP_REGISTER.md` **CV-25**. |
 | `src/naming.rs` | 475 | 6 | 11 / 0 | Name shaping for things the reference does not name. |
-| `src/poi.rs` | 320 | 8 | 5 / 0 | User-placed points of interest -- `CITY_MAP_LOOK_SCOPE.md` CL-11, Ruling EW item 4 |
-| `src/relations.rs` | 605 | 2 | 11 / 0 | Pairwise faction relations — `GUI_GAP_REGISTER.md` **CV-26**. |
+| `src/poi.rs` | 320 | 8 | 5 / 0 | User-placed points of interest -- `archive/CITY_MAP_LOOK_SCOPE.md` CL-11, Ruling EW item 4 |
+| `src/relations.rs` | 605 | 2 | 11 / 0 | Pairwise faction relations — `archive/GUI_GAP_REGISTER.md` **CV-26**. |
 | `src/religion_library.rs` | 774 | 17 | 12 / 0 | Custom religions as **named variants** of the built-ins -- |
 | `src/religion_profile.rs` | 723 | 8 | 8 / 0 | FH-R2 milestone R2-1's **`ReligionProfile` table**: each built-in religion's |
 | `src/religious_policy.rs` | 171 | 6 | 2 / 0 | FH-R2 milestone R2-6, the research document's **S6: a per-faction |
 | `src/river_class.rs` | 212 | 4 | 4 / 0 | River-channel classes, read by **both** the Route tool's mixed-domain router |
 | `src/river_stretch.rs` | 702 | 10 | 0 / 0 | Ruling EU item 3 (owner, 2026-11-12): **the planner offers river stretches, one |
 | `src/roster.rs` | 943 | 5 | 16 / 0 | The faction roster's and place editor's **vocabulary tables**, plus the |
-| `src/timeline.rs` | 4885 | 47 | 66 / 0 | Milestone 1 of `TIMELINE_SCOPE.md` -- the shared prerequisites the |
-| `src/tools.rs` | 2233 | 26 | 32 / 0 | `UNIFIED_TOOL_PLAN.md` milestone D -- the Civilization tool group's |
+| `src/timeline.rs` | 4885 | 47 | 66 / 0 | Milestone 1 of `archive/TIMELINE_SCOPE.md` -- the shared prerequisites the |
+| `src/tools.rs` | 2233 | 26 | 32 / 0 | `archive/UNIFIED_TOOL_PLAN.md` milestone D -- the Civilization tool group's |
 | `src/trade.rs` | 2168 | 21 | 0 / 0 | Trade **flows** — who trades with whom, over what water, along which way |
 | `src/trade/tests.rs` | 1930 | 0 | 68 / 0 | `trade.rs`'s own tests. |
 | `src/travel_library.rs` | 2048 | 22 | 21 / 0 | The Travel Library data model: `TRAVEL_LIBRARY_SPEC.md`'s four |
@@ -231,29 +231,29 @@ Depends on: `cartalith-engine`, `cartalith-erosion`, `cartalith-hydrology`, `car
 | `tests/golden_parity_biome.rs` | 106 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's biome classification |
 | `tests/golden_parity_carrying_capacity.rs` | 302 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's carrying capacity, NPP, and |
 | `tests/golden_parity_centrality_feedback.rs` | 318 | 0 | 20 / 0 | GENERATED by `tools/civ_tier_feedback_capture.js` -- do not hand-edit. |
-| `tests/golden_parity_civ_tools.rs` | 769 | 0 | 16 / 0 | Golden-parity tests for `UNIFIED_TOOL_PLAN.md` milestone D -- the |
-| `tests/golden_parity_faction_aggregates.rs` | 1345 | 0 | 2 / 0 | Golden-parity tests for `ECONOMY_SCOPE.md`'s last unstarted piece: |
+| `tests/golden_parity_civ_tools.rs` | 769 | 0 | 16 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone D -- the |
+| `tests/golden_parity_faction_aggregates.rs` | 1345 | 0 | 2 / 0 | Golden-parity tests for `archive/ECONOMY_SCOPE.md`'s last unstarted piece: |
 | `tests/golden_parity_hierarchical_network.rs` | 222 | 0 | 2 / 0 | Golden-parity tests for the civ auto-populate road network's raw |
-| `tests/golden_parity_labels.rs` | 691 | 0 | 21 / 0 | Golden-parity tests for `UNIFIED_TOOL_PLAN.md` milestone E's Label tool: |
+| `tests/golden_parity_labels.rs` | 691 | 0 | 21 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's Label tool: |
 | `tests/golden_parity_metropolis_recovery.rs` | 933 | 0 | 27 / 0 | Golden-parity tests for the two v0.75/v0.82 passes ported 2026-08-20 on |
-| `tests/golden_parity_military.rs` | 308 | 0 | 3 / 0 | Golden-parity tests for `GUI_GAP_REGISTER.md` **CV-25**'s three ported |
+| `tests/golden_parity_military.rs` | 308 | 0 | 3 / 0 | Golden-parity tests for `archive/GUI_GAP_REGISTER.md` **CV-25**'s three ported |
 | `tests/golden_parity_resource_potentials.rs` | 204 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's resource potentials |
 | `tests/golden_parity_road_consolidation.rs` | 396 | 0 | 4 / 0 | Golden-parity tests for road-corridor consolidation, classification, |
 | `tests/golden_parity_road_network.rs` | 201 | 0 | 2 / 0 | Golden-parity tests for the road network algorithm -- |
 | `tests/golden_parity_roster.rs` | 161 | 0 | 3 / 0 | Golden-parity tests for the two genuinely-ported functions behind |
-| `tests/golden_parity_sea_routes.rs` | 229 | 0 | 2 / 0 | Golden-parity tests for sea-lane routing -- `PHASE2_SCOPE.md` milestone |
+| `tests/golden_parity_sea_routes.rs` | 229 | 0 | 2 / 0 | Golden-parity tests for sea-lane routing -- `archive/PHASE2_SCOPE.md` milestone |
 | `tests/golden_parity_settlement_naming.rs` | 450 | 0 | 3 / 0 | Golden-parity tests for settlement population + naming -- |
 | `tests/golden_parity_settlement_placement.rs` | 361 | 0 | 2 / 0 | Golden-parity tests for the pure, non-DOM-coupled core of |
-| `tests/golden_parity_settlement_population.rs` | 313 | 0 | 9 / 0 | Golden-parity tests for `TIMELINE_SCOPE.md` milestone 1's population- |
+| `tests/golden_parity_settlement_population.rs` | 313 | 0 | 9 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 1's population- |
 | `tests/golden_parity_settlement_prereqs.rs` | 224 | 0 | 3 / 0 | Golden-parity tests for cartalith-civ's settlement-suitability |
 | `tests/golden_parity_settlement_suitability.rs` | 808 | 0 | 2 / 0 | Golden-parity tests for `buildSettlementSuitability`/`findSettlementSeeds` |
-| `tests/golden_parity_smelting_salt.rs` | 602 | 0 | 4 / 0 | Golden-parity tests for `ECONOMY_SCOPE.md`'s two remaining unblocked |
-| `tests/golden_parity_timeline_collapse.rs` | 619 | 0 | 9 / 0 | Golden-parity tests for `TIMELINE_SCOPE.md` milestone 3 |
-| `tests/golden_parity_timeline_graph.rs` | 324 | 0 | 6 / 0 | Golden-parity tests for `TIMELINE_SCOPE.md` milestone 2 |
-| `tests/golden_parity_timeline_orchestrator.rs` | 416 | 0 | 4 / 0 | Golden-parity tests for `TIMELINE_SCOPE.md` milestone 4's orchestrator: |
+| `tests/golden_parity_smelting_salt.rs` | 602 | 0 | 4 / 0 | Golden-parity tests for `archive/ECONOMY_SCOPE.md`'s two remaining unblocked |
+| `tests/golden_parity_timeline_collapse.rs` | 619 | 0 | 9 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 3 |
+| `tests/golden_parity_timeline_graph.rs` | 324 | 0 | 6 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 2 |
+| `tests/golden_parity_timeline_orchestrator.rs` | 416 | 0 | 4 / 0 | Golden-parity tests for `archive/TIMELINE_SCOPE.md` milestone 4's orchestrator: |
 | `tests/golden_parity_urban_adapter.rs` | 1546 | 0 | 9 / 0 | GENERATED by `cartalith-native/tools/um_block2_capture.js` -- do not hand-edit. |
 | `tests/golden_parity_village_connect.rs` | 293 | 0 | 7 / 0 | Golden parity for `_civConnectVillageAddons` (reference v2.11 line 25766) |
-| `tests/golden_parity_village_seeding.rs` | 109 | 0 | 1 / 0 | Golden-parity test for village seeding -- `PHASE2_SCOPE.md` milestone |
+| `tests/golden_parity_village_seeding.rs` | 109 | 0 | 1 / 0 | Golden-parity test for village seeding -- `archive/PHASE2_SCOPE.md` milestone |
 | `tests/golden_parity_want_counts.rs` | 51 | 0 | 1 / 0 | GENERATED by `tools/civ_want_counts_capture.js` -- do not edit by hand. |
 | `tests/golden_parity_waterbodies.rs` | 209 | 0 | 2 / 0 | Golden-parity tests for cartalith-civ's water-body classification |
 | `tests/golden_parity_wildlife.rs` | 462 | 0 | 8 / 0 | Golden-parity test for the wildlife / ecoregion layer |
@@ -311,16 +311,16 @@ Depends on: `cartalith-assets`, `cartalith-climate`, `cartalith-erosion`, `carta
 | `src/elevation.rs` | 1712 | 8 | 23 / 0 | **EF-0** — the elevation field as a queryable, deterministic, |
 | `src/erode_op.rs` | 742 | 2 | 11 / 2 | `erode()` — the reference's droplet-erosion button, assembled. |
 | `src/geo_clock.rs` | 394 | 13 | 6 / 0 | GF-7: the geological clock (`GEOLOGY_FIRST_SCOPE.md` §4.12; owner Ruling BJ, |
-| `src/geojson.rs` | 623 | 5 | 10 / 0 | `exportGeoJSON` — `UNIFIED_TOOL_PLAN.md` milestone E2, the vector half of |
+| `src/geojson.rs` | 623 | 5 | 10 / 0 | `exportGeoJSON` — `archive/UNIFIED_TOOL_PLAN.md` milestone E2, the vector half of |
 | `src/gpu_divergence_bench.rs` | 244 | 0 | 1 / 2 | Which GPU kernel makes the GPU path's world differ from one device to |
 | `src/import.rs` | 533 | 3 | 6 / 0 | Heightmap import — `loadImage()` + `inferTectonics()` (reference HTML |
 | `src/importance.rs` | 1051 | 19 | 14 / 0 | **EF-9.1** -- per-tile *importance*: how much a pyramid tile would gain |
 | `src/lib.rs` | 6203 | 30 | 41 / 7 | orchestrator: owns WorldState, runs the pipeline stages in order |
-| `src/preview.rs` | 433 | 7 | 9 / 0 | **The New World seed preview** (`NEW_WORLD_PREVIEW_PROPOSAL.md` NWP-1, |
+| `src/preview.rs` | 433 | 7 | 9 / 0 | **The New World seed preview** (`archive/NEW_WORLD_PREVIEW_PROPOSAL.md` NWP-1, |
 | `src/progress.rs` | 298 | 4 | 4 / 0 | Process-global generation-stage progress counter (the owner's locked |
-| `src/region_export.rs` | 992 | 5 | 27 / 0 | `exportRegionTiles` — `UNIFIED_TOOL_PLAN.md` milestones E and E2, the |
+| `src/region_export.rs` | 992 | 5 | 27 / 0 | `exportRegionTiles` — `archive/UNIFIED_TOOL_PLAN.md` milestones E and E2, the |
 | `src/rock_paint.rs` | 722 | 6 | 8 / 0 | GF-8: lithology painting's engine half (`GEOLOGY_FIRST_SCOPE.md` §4.13, |
-| `src/sculpt_commit.rs` | 516 | 3 | 10 / 0 | `sculptCommit`'s water hooks — `UNIFIED_TOOL_PLAN.md` milestone C's |
+| `src/sculpt_commit.rs` | 516 | 3 | 10 / 0 | `sculptCommit`'s water hooks — `archive/UNIFIED_TOOL_PLAN.md` milestone C's |
 | `src/slippy_export.rs` | 241 | 2 | 6 / 0 | A slippy-map tile pyramid export — the LOD pyramid written out under |
 | `src/staleness.rs` | 709 | 4 | 16 / 2 | Cartalith's own generation-stage dependency chain, as a |
 | `src/subdivision.rs` | 1328 | 16 | 27 / 0 | **EF-9.2** -- the subdivision rule: which pyramid tiles of a view to draw, |
@@ -339,7 +339,7 @@ Depends on: `cartalith-assets`, `cartalith-climate`, `cartalith-erosion`, `carta
 | `tests/golden_parity_carve.rs` | 215 | 0 | 3 / 0 | Golden-parity test for cartalith-engine::generate_terrain's full |
 | `tests/golden_parity_geojson.rs` | 226 | 0 | 2 / 0 | Golden-parity test for `exportGeoJSON` (reference `Cartalith Gen1 v2.10.html` |
 | `tests/golden_parity_pipeline.rs` | 119 | 0 | 2 / 0 | Golden-parity test for cartalith-engine::generate_terrain -- the tectonic |
-| `tests/golden_parity_region_export.rs` | 259 | 0 | 3 / 0 | Golden-parity test for `UNIFIED_TOOL_PLAN.md` milestones E and E2's |
+| `tests/golden_parity_region_export.rs` | 259 | 0 | 3 / 0 | Golden-parity test for `archive/UNIFIED_TOOL_PLAN.md` milestones E and E2's |
 | `tests/golden_parity_sculpt_water.rs` | 566 | 0 | 11 / 0 | Golden-parity tests for `sculptCommit`'s water hooks — |
 | `tests/non_square_pipeline.rs` | 129 | 0 | 7 / 0 | The full pipeline at non-square grid dimensions. |
 | `tests/thread_pool_setter_applies_first.rs` | 49 | 0 | 1 / 0 | The other half of `thread_pool_setter_honesty.rs`: `set_configured_thread_ |
@@ -380,26 +380,26 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `src/adjust.rs` | 1121 | 13 | 19 / 0 | Per-layer, non-destructive **adjustment stacks** (`EDITING_TOOLS_SCOPE.md` |
 | `src/annotation_bridge.rs` | 333 | 13 | 1 / 0 | `WorldGen`'s half of the annotation undo (`annotation_undo.rs` holds the |
 | `src/annotation_undo.rs` | 578 | 28 | 8 / 0 | Undo and redo for the hand-edited annotation stores: map labels, placed |
-| `src/asset_bridge.rs` | 2980 | 38 | 51 / 0 | The Asset Library's mutable, in-memory session: `GUI_GAP_REGISTER.md` |
+| `src/asset_bridge.rs` | 2980 | 38 | 51 / 0 | The Asset Library's mutable, in-memory session: `archive/GUI_GAP_REGISTER.md` |
 | `src/asset_bridge_ap89_tests.rs` | 376 | 0 | 10 / 0 | AP-8 (folder import) and AP-9 (pack diff and merge) at the session level: |
-| `src/bake_bridge.rs` | 664 | 9 | 14 / 0 | The bake/atlas/finalize system's shell-side state — `GUI_GAP_REGISTER.md` |
+| `src/bake_bridge.rs` | 664 | 9 | 14 / 0 | The bake/atlas/finalize system's shell-side state — `archive/GUI_GAP_REGISTER.md` |
 | `src/bugsweep_seed707.rs` | 207 | 0 | 1 / 1 | Found-bug sweep 2026-10-11, item R8: an **ignored measurement**, not a |
 | `src/campaign_bridge.rs` | 126 | 0 | 0 / 0 | Ruling AW -- the CARTO ▸ Conflict layer's data, over |
-| `src/civ_military_bridge.rs` | 1486 | 8 | 4 / 0 | CIVIL ▸ Military and CIVIL ▸ Relationships — `GUI_GAP_REGISTER.md` |
-| `src/civ_religion_bridge.rs` | 555 | 8 | 4 / 0 | The custom-religion library's `#[func]` surface -- `FACTION_HUB_DESIGN.md` |
-| `src/civ_roster_bridge.rs` | 1352 | 34 | 24 / 0 | The mutable civ **roster** state — `PARITY_AUDIT.md` §5 items 2, 3, 7, 9 |
-| `src/civ_tools_bridge.rs` | 965 | 14 | 31 / 0 | The CIVIL tool group's Godot-facing bridge state — `UNIFIED_TOOL_PLAN.md` |
-| `src/civ_trade_bridge.rs` | 1005 | 2 | 0 / 0 | CIVIL ▸ Trade — `GUI_GAP_REGISTER.md` **IN-13**, plus `ECONOMY_SCOPE.md` |
+| `src/civ_military_bridge.rs` | 1486 | 8 | 4 / 0 | CIVIL ▸ Military and CIVIL ▸ Relationships — `archive/GUI_GAP_REGISTER.md` |
+| `src/civ_religion_bridge.rs` | 555 | 8 | 4 / 0 | The custom-religion library's `#[func]` surface -- `archive/FACTION_HUB_DESIGN.md` |
+| `src/civ_roster_bridge.rs` | 1352 | 34 | 24 / 0 | The mutable civ **roster** state — `archive/PARITY_AUDIT.md` §5 items 2, 3, 7, 9 |
+| `src/civ_tools_bridge.rs` | 965 | 14 | 31 / 0 | The CIVIL tool group's Godot-facing bridge state — `archive/UNIFIED_TOOL_PLAN.md` |
+| `src/civ_trade_bridge.rs` | 1005 | 2 | 0 / 0 | CIVIL ▸ Trade — `archive/GUI_GAP_REGISTER.md` **IN-13**, plus `archive/ECONOMY_SCOPE.md` |
 | `src/colour_import.rs` | 645 | 10 | 0 / 0 | Colour-managed PNG import for **asset images** -- `EDITING_TOOLS_SCOPE.md` |
 | `src/colour_import_tests.rs` | 704 | 0 | 23 / 0 | Tests for `pack::colour_import` (ET-E2), compiled by `lib.rs` only: they |
 | `src/colour_paint_bridge.rs` | 423 | 7 | 0 / 0 | Ruling CN's colour-paint layer on `WorldGen` (`COLOUR_PAINT_SCOPE.md` |
-| `src/conflict_bridge.rs` | 564 | 4 | 3 / 0 | `STORY_PLANNING_SCOPE.md` SP-4 -- the conflict overlay's Godot surface |
+| `src/conflict_bridge.rs` | 564 | 4 | 3 / 0 | `archive/STORY_PLANNING_SCOPE.md` SP-4 -- the conflict overlay's Godot surface |
 | `src/context_pick_bridge.rs` | 2125 | 47 | 32 / 0 | CM-7's two engine rows (`MAP_CONTEXT_SCOPE.md` §9.2; Ruling BA, |
 | `src/device_stage_bench.rs` | 320 | 0 | 1 / 2 | Per-stage New World generation timing, run on the PC and on Android |
 | `src/ef9_bridge.rs` | 623 | 0 | 3 / 0 | **EF-9.4** -- importance-driven refinement, wired to the viewport |
-| `src/erode_bridge.rs` | 695 | 1 | 8 / 0 | The reference's `erode()` op — `PARITY_AUDIT.md` §23 F11 — and the |
+| `src/erode_bridge.rs` | 695 | 1 | 8 / 0 | The reference's `erode()` op — `archive/PARITY_AUDIT.md` §23 F11 — and the |
 | `src/export_options.rs` | 454 | 22 | 0 / 0 | The export options (`EXPORT_SCOPE.md` §7, milestone E3): one options value |
-| `src/export_raster.rs` | 4376 | 13 | 38 / 1 | The export raster and the channel atlas — `PARITY_AUDIT.md` §5 item 14's |
+| `src/export_raster.rs` | 4376 | 13 | 38 / 1 | The export raster and the channel atlas — `archive/PARITY_AUDIT.md` §5 item 14's |
 | `src/export_session.rs` | 2050 | 16 | 33 / 0 | The export overlay session's Godot-free core (`EXPORT_SCOPE.md` §7, |
 | `src/export_stream.rs` | 894 | 15 | 0 / 0 | The streaming export writer (`EXPORT_SCOPE.md` §7, milestone E2): band in, |
 | `src/fh_r2_baseline.rs` | 1215 | 4 | 7 / 7 | FH-R2 milestone R2-0's **M0 baseline** and R2-1's **M1 "zero bytes moved"** |
@@ -407,16 +407,16 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `src/geojson_apply.rs` | 893 | 7 | 14 / 0 | Applying an imported GeoJSON document to a live world — the other half of |
 | `src/geojson_bridge.rs` | 599 | 0 | 1 / 0 | `exportGeoJSON`'s Godot boundary, and the import direction alongside it |
 | `src/geology_save.rs` | 456 | 5 | 0 / 0 | The geology column in a project archive (`SAVEFILE_COMPAT.md` §8.4, |
-| `src/icon_bridge.rs` | 1938 | 25 | 66 / 0 | The Icon tool's Godot-facing bridge state — `UNIFIED_TOOL_PLAN.md` |
+| `src/icon_bridge.rs` | 1938 | 25 | 66 / 0 | The Icon tool's Godot-facing bridge state — `archive/UNIFIED_TOOL_PLAN.md` |
 | `src/icon_bridge/brush.rs` | 144 | 0 | 0 / 0 | CARTO ▸ Icon — the **density brush**'s Godot surface. |
 | `src/icon_bridge/generate.rs` | 522 | 1 | 4 / 0 | CARTO ▸ Icons — the generated placement pass's Godot surface. |
 | `src/icon_bridge/pick.rs` | 27 | 0 | 0 / 0 | The map context request's read-only icon pick (`MAP_CONTEXT_SCOPE.md` |
 | `src/info_tile.rs` | 536 | 6 | 8 / 0 | Deep-zoom tiles for the **info views** (LOD-D7, Ruling AV, 2026-09-24). |
 | `src/infra_tools_bridge.rs` | 2371 | 50 | 51 / 0 | The INFRA domain's Way/Route tools, plus the two global tools that ride |
-| `src/journey_bridge.rs` | 1253 | 16 | 29 / 0 | The Journey Planner's Godot-facing bridge — `JOURNEY_PLANNER_SCOPE.md`'s |
+| `src/journey_bridge.rs` | 1253 | 16 | 29 / 0 | The Journey Planner's Godot-facing bridge — `archive/JOURNEY_PLANNER_SCOPE.md`'s |
 | `src/knowledge_bridge.rs` | 1164 | 1 | 12 / 4 | The world as retrievable documents: this crate's half of `RAG_KNOWLEDGE_BASE_RESEARCH.md` |
 | `src/knowledge_service.rs` | 391 | 7 | 5 / 0 | The knowledge base's runtime: holds the index the assistant's knowledge tools and the |
-| `src/label_bridge.rs` | 1735 | 29 | 54 / 1 | The Label tool's Godot-facing bridge state — `UNIFIED_TOOL_PLAN.md` |
+| `src/label_bridge.rs` | 1735 | 29 | 54 / 1 | The Label tool's Godot-facing bridge state — `archive/UNIFIED_TOOL_PLAN.md` |
 | `src/label_bridge/generate.rs` | 533 | 0 | 5 / 0 | CARTO ▸ Labels — the generated labelling pass's Godot surface. |
 | `src/label_bridge/pick.rs` | 29 | 0 | 0 / 0 | The map context request's read-only label pick (`MAP_CONTEXT_SCOPE.md` |
 | `src/landmark_bridge.rs` | 318 | 7 | 9 / 0 | The Landmark Generation dock's thin `Variant`-adjacent helpers over |
@@ -428,23 +428,23 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `src/llm_keystore_android.rs` | 592 | 8 | 3 / 0 | The Android half of the LLM assistant's key store (`LLM_ASSISTANT_SCOPE.md` |
 | `src/llm_models.rs` | 220 | 0 | 0 / 0 | The model list for the settings dropdown, for the Godot shell (the owner's 2026-10-26 |
 | `src/llm_stream.rs` | 1975 | 0 | 0 / 0 | One streamed assistant reply, for the Godot shell (`LLM_ASSISTANT_SCOPE.md` |
-| `src/lod_bridge.rs` | 3369 | 23 | 47 / 7 | Interactive per-tile deep-zoom synthesis — `LOD_TILING_INTEGRATION_SCOPE.md` |
+| `src/lod_bridge.rs` | 3369 | 23 | 47 / 7 | Interactive per-tile deep-zoom synthesis — `archive/LOD_TILING_INTEGRATION_SCOPE.md` |
 | `src/lod_sweep.rs` | 1140 | 9 | 21 / 0 | LOD-D0's zoom-sweep metrics — `LOD_DETAIL_SCOPE.md`, "LOD-D0 · Zoom-sweep |
 | `src/lod_worker.rs` | 3575 | 38 | 33 / 0 | **`LOD_DETAIL_SCOPE.md` LOD-D6 — tile synthesis off the main thread, and |
 | `src/measure_bridge.rs` | 1185 | 6 | 29 / 0 | The measurement toolbar's world-reading half — |
-| `src/ops_bridge.rs` | 439 | 0 | 0 / 0 | Ported-and-unexposed engine capability — `PARITY_AUDIT.md` §23 F13. |
-| `src/pack.rs` | 1539 | 18 | 0 / 0 | Real asset-pack loading and sprite compositing — `ASSET_LIBRARY_SCOPE.md` |
-| `src/paint_bridge.rs` | 2360 | 35 | 45 / 0 | The Paint editor's Godot-facing bridge state — `UNIFIED_TOOL_PLAN.md` |
+| `src/ops_bridge.rs` | 439 | 0 | 0 / 0 | Ported-and-unexposed engine capability — `archive/PARITY_AUDIT.md` §23 F13. |
+| `src/pack.rs` | 1539 | 18 | 0 / 0 | Real asset-pack loading and sprite compositing — `archive/ASSET_LIBRARY_SCOPE.md` |
+| `src/paint_bridge.rs` | 2360 | 35 | 45 / 0 | The Paint editor's Godot-facing bridge state — `archive/UNIFIED_TOOL_PLAN.md` |
 | `src/param_catalogue.rs` | 357 | 5 | 0 / 0 | The generation-parameter catalogue for the language-model assistant |
 | `src/params.rs` | 1884 | 14 | 0 / 0 | The generation-parameter table: one flat, dotted-key namespace over |
-| `src/poi_bridge.rs` | 530 | 4 | 6 / 0 | `WorldGen`'s user-placed points of interest (`CITY_MAP_LOOK_SCOPE.md` CL-11, Ruling EW item 4: *"Yes, user-placed |
+| `src/poi_bridge.rs` | 530 | 4 | 6 / 0 | `WorldGen`'s user-placed points of interest (`archive/CITY_MAP_LOOK_SCOPE.md` CL-11, Ruling EW item 4: *"Yes, user-placed |
 | `src/print_gamut.rs` | 660 | 6 | 1 / 0 | The print (CMYK) gamut check behind the colour picker's warning -- |
 | `src/print_gamut_tests.rs` | 221 | 0 | 10 / 0 | Tests for `print_gamut.rs` (ET-E3). Kept in their own file so the module |
 | `src/progress_bridge.rs` | 73 | 0 | 0 / 0 | A stateless, separately-instantiated read-only window onto |
 | `src/project_bridge.rs` | 11323 | 3 | 126 / 0 | The project archive's Godot surface — `SAVEFILE_COMPAT.md`, owner |
 | `src/region_edit_bridge.rs` | 327 | 0 | 0 / 0 | The engine half of the assistant's edit actions (`LLM_ASSISTANT_SCOPE.md` s.5c, milestone |
 | `src/render.rs` | 15912 | 248 | 18 / 0 | Real default-settings 2D map rendering, ported from the reference HTML's |
-| `src/river_delta.rs` | 2113 | 12 | 23 / 0 | **River deltas on the painted path** (`RIVERS_IN_MAP_SCOPE.md` RIM-4 and |
+| `src/river_delta.rs` | 2113 | 12 | 23 / 0 | **River deltas on the painted path** (`archive/RIVERS_IN_MAP_SCOPE.md` RIM-4 and |
 | `src/river_field.rs` | 2003 | 23 | 32 / 0 | **RIM-1: the river as water in the map's own per-pixel field** |
 | `src/river_meander.rs` | 269 | 2 | 6 / 0 | **The display meander: a bounded wander on the drawn river for close zoom** |
 | `src/river_realism.rs` | 838 | 20 | 12 / 0 | **River realism (RR, `RIVER_REALISM_SCOPE.md`; owner Ruling ES, 2026-11-12).** |
@@ -452,20 +452,20 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `src/river_stroke.rs` | 4215 | 51 | 44 / 0 | RV-2 -- the drawn river stroke's geometry (`OUTSTANDING_WORK.md`, "RV-2, |
 | `src/rock_detail_bridge.rs` | 183 | 2 | 0 / 0 | **GF-6 §4.10** -- rock-styled deep-zoom detail, wired to the world |
 | `src/sample_bridge.rs` | 4365 | 37 | 38 / 6 | Per-cell field sampling and the debug-view raster palette — |
-| `src/sculpt_bridge.rs` | 1526 | 19 | 33 / 0 | The Sculpt editor's Godot-facing bridge state — `UNIFIED_TOOL_PLAN.md` |
+| `src/sculpt_bridge.rs` | 1526 | 19 | 33 / 0 | The Sculpt editor's Godot-facing bridge state — `archive/UNIFIED_TOOL_PLAN.md` |
 | `src/sea_live_bridge.rs` | 438 | 5 | 5 / 0 | **Live sea level** — Ruling AQ (`LARGE_ITEM_RULINGS.md`, 2026-09-24), with |
 | `src/selection.rs` | 390 | 13 | 15 / 0 | One selection **set** per entity kind — step one of the owner's ruling in |
-| `src/story_bridge.rs` | 1159 | 7 | 4 / 0 | `STORY_PLANNING_SCOPE.md` SP-2 -- journey progression over the year |
+| `src/story_bridge.rs` | 1159 | 7 | 4 / 0 | `archive/STORY_PLANNING_SCOPE.md` SP-2 -- journey progression over the year |
 | `src/substrate.rs` | 416 | 4 | 1 / 0 | The world substrate in a project archive (`SAVEFILE_COMPAT.md` §8.3, owner |
-| `src/timeline_bridge.rs` | 1059 | 4 | 18 / 0 | `TIMELINE_SCOPE.md` §5 milestone 5 -- the Godot boundary for the mechanistic |
+| `src/timeline_bridge.rs` | 1059 | 4 | 18 / 0 | `archive/TIMELINE_SCOPE.md` §5 milestone 5 -- the Godot boundary for the mechanistic |
 | `src/town_river_census.rs` | 2486 | 0 | 6 / 7 | The town-on-its-river census for the owner's report of 2026-11-14 |
 | `src/travel_bridge.rs` | 1802 | 33 | 28 / 0 | The Travel Library's mutable store: `TRAVEL_LIBRARY_SPEC.md`'s |
 | `src/undo.rs` | 1594 | 38 | 42 / 0 | Global heightmap undo — the reference's `pushUndo`/`undoLast`/ |
 | `src/undo_group_bridge.rs` | 298 | 3 | 6 / 0 | LLM-5 (`LLM_ASSISTANT_SCOPE.md` s.3, s.5b.4): the two read-only engine |
 | `src/urban_bridge.rs` | 1241 | 1 | 0 / 0 | Urban morphology's Godot-facing bridge — the first consumer |
 | `src/valley_shade.rs` | 904 | 2 | 19 / 0 | **RV-3: the valley the map shades is cut along the drawn river line** |
-| `src/vault_bridge.rs` | 3193 | 9 | 10 / 0 | The Markdown Vault's Godot surface (`MARKDOWN_VAULT_SCOPE.md` milestone 1). |
-| `src/vault_saf.rs` | 313 | 1 | 1 / 0 | The Android half of `MARKDOWN_VAULT_SCOPE.md` milestone 4 — the Storage |
+| `src/vault_bridge.rs` | 3193 | 9 | 10 / 0 | The Markdown Vault's Godot surface (`archive/MARKDOWN_VAULT_SCOPE.md` milestone 1). |
+| `src/vault_saf.rs` | 313 | 1 | 1 / 0 | The Android half of `archive/MARKDOWN_VAULT_SCOPE.md` milestone 4 — the Storage |
 | `src/volcano_look.rs` | 1248 | 16 | 6 / 0 | Volcano colours for the Satellite relief look (VA-2, VA-3, VA-4 of |
 | `src/wall_gap_census.rs` | 155 | 0 | 1 / 2 | The wall-gap census for owner Ruling EW item 1, last point (2026-11-13, |
 | `src/way_census.rs` | 1188 | 14 | 14 / 11 | The road-network census for owner Ruling EU item 1 (2026-11-12): how much |
@@ -474,8 +474,8 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `tests/ac2_actions.rs` | 1229 | 0 | 26 / 0 | AC-1 and AC-2 over the REAL rows (`ASSISTANT_ACTIONS_PROPOSAL.md` s.4; Ruling DW): the action |
 | `tests/ac2_live.rs` | 243 | 0 | 1 / 2 | AC-2's model-in-the-loop CHECK with the REAL local model (owner rule: no mock models for new checks): |
 | `tests/ac4_live.rs` | 299 | 0 | 1 / 2 | AC-4's model-in-the-loop SCORE (`ASSISTANT_ACTIONS_PROPOSAL.md` AC-4: "pre-retrieval of actions raises |
-| `tests/appearance_ab_dump.rs` | 375 | 0 | 3 / 5 | Deterministic A/B appearance dump — `TERRAIN_APPEARANCE_RESEARCH.md` |
-| `tests/appearance_tiers.rs` | 1536 | 0 | 40 / 1 | `TERRAIN_APPEARANCE_SCOPE.md` milestone 6 — the §29 quality-tier ladder and |
+| `tests/appearance_ab_dump.rs` | 375 | 0 | 3 / 5 | Deterministic A/B appearance dump — `archive/TERRAIN_APPEARANCE_RESEARCH.md` |
+| `tests/appearance_tiers.rs` | 1536 | 0 | 40 / 1 | `archive/TERRAIN_APPEARANCE_SCOPE.md` milestone 6 — the §29 quality-tier ladder and |
 | `tests/bake_raster.rs` | 625 | 0 | 13 / 0 | The export raster (`bakeDims`/`bakePixel`/`bakeSingle`/`bakeTiled`, |
 | `tests/balanced_lake_shore.rs` | 135 | 0 | 4 / 0 | **A lake the water balance made has a smooth shore** (Ruling ET's balance, RV-4's shoreline; verifier finding, |
 | `tests/base_lake_stamp.rs` | 70 | 0 | 2 / 0 | `RenderCtx::with_lakes` -- the reference's v0.103 base-map lake stamp |
@@ -496,7 +496,7 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `tests/gf5_karst.rs` | 302 | 0 | 2 / 2 | GF-5's measurement (`GEOLOGY_FIRST_SCOPE.md` §7 GF-5, bars B5 and B8 of |
 | `tests/gf6_rock_detail.rs` | 372 | 0 | 10 / 0 | **GF-6 §4.10: rock-styled deep-zoom detail** (`GEOLOGY_FIRST_SCOPE.md` |
 | `tests/gf6_rock_ladder.rs` | 244 | 0 | 1 / 2 | **GF-6 §4.10's measurement harness** (`GEOLOGY_FIRST_SCOPE.md` §4.10, §7 |
-| `tests/golden_parity_npr.rs` | 225 | 0 | 5 / 0 | Golden-parity test for the reference's **NPR block** (`GUI_GAP_REGISTER.md` |
+| `tests/golden_parity_npr.rs` | 225 | 0 | 5 / 0 | Golden-parity test for the reference's **NPR block** (`archive/GUI_GAP_REGISTER.md` |
 | `tests/golden_parity_render.rs` | 100 | 0 | 2 / 0 | Golden-parity test for `render::cell_color` (`PARITY_TESTING.md`). |
 | `tests/golden_parity_tile_biome.rs` | 969 | 0 | 13 / 2 | `render::render_biome_tile_rgba` — the LOD/atlas biome tile |
 | `tests/hatch_shade_diag.rs` | 222 | 0 | 3 / 2 | Measures: the dark diagonal hatching in the base texture (`OUTSTANDING_WORK.md`, |
@@ -507,7 +507,7 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `tests/lake_runoff_measurement.rs` | 158 | 0 | 1 / 1 | **Lake area before and after the runoff share** (owner choice 2026-11-13, *"Runoff share of rain"*; |
 | `tests/lattice_diag.rs` | 219 | 0 | 2 / 4 | SCRATCH diagnosis harness for the "diamond lattice" row. Not a regression test. |
 | `tests/lava_flows.rs` | 1229 | 0 | 16 / 10 | **Terrain-following lava flows** (owner Ruling DA step 1, 2026-10-25; |
-| `tests/layer_stack.rs` | 683 | 0 | 14 / 5 | `GUI_GAP_REGISTER.md` CA-03 / CA-04 and RD-10's precondition — the raster's |
+| `tests/layer_stack.rs` | 683 | 0 | 14 / 5 | `archive/GUI_GAP_REGISTER.md` CA-03 / CA-04 and RD-10's precondition — the raster's |
 | `tests/litho_blend.rs` | 169 | 0 | 5 / 0 | The lithology corner blend (Ruling CG addendum 2, owner, 2026-10-12; |
 | `tests/llm7_corpus.rs` | 388 | 0 | 4 / 0 | LLM-7: the hostile-string corpus for EDIT requests, run as a regression gate |
 | `tests/llm9_corpus.rs` | 939 | 0 | 8 / 0 | LLM-9: the hostile-string corpus, run as a regression gate over the REAL registry rows |
@@ -515,8 +515,8 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `tests/lod_d5_scale_aware.rs` | 855 | 0 | 14 / 0 | **LOD-D5** (`LOD_DETAIL_SCOPE.md`) — *"scale-aware shading weights, and |
 | `tests/mountain_relief.rs` | 498 | 0 | 2 / 5 | **Ruling CU item 1** (`LARGE_ITEM_RULINGS.md`, owner, 2026-10-19) -- the |
 | `tests/nonsquare.rs` | 264 | 0 | 7 / 3 | Non-square grids, end to end: generation, rendering, and sprite |
-| `tests/nwprev_cost.rs` | 466 | 0 | 3 / 4 | **New World seed preview: acceptance harness** (`NEW_WORLD_PREVIEW_PROPOSAL.md` |
-| `tests/pack_compositing.rs` | 174 | 0 | 3 / 0 | Real integration test for `ASSET_LIBRARY_SCOPE.md` milestone 7's sprite |
+| `tests/nwprev_cost.rs` | 466 | 0 | 3 / 4 | **New World seed preview: acceptance harness** (`archive/NEW_WORLD_PREVIEW_PROPOSAL.md` |
+| `tests/pack_compositing.rs` | 174 | 0 | 3 / 0 | Real integration test for `archive/ASSET_LIBRARY_SCOPE.md` milestone 7's sprite |
 | `tests/pack_marker_art.rs` | 197 | 0 | 7 / 0 | AP-3 (`ASSET_PACK_TOOLS_PROPOSAL.md` §6, Ruling CQ Q2): the engine half of |
 | `tests/pack_trait_badges.rs` | 370 | 0 | 13 / 0 | `OUTSTANDING_WORK.md` §2.5, sprite half: compositing an imported pack's own |
 | `tests/paint_blend.rs` | 602 | 0 | 19 / 0 | `landColorCore`'s paint-brush Biome/Terrain tint (reference HTML |
@@ -543,13 +543,13 @@ Depends on: `cartalith-assets`, `cartalith-civ`, `cartalith-climate`, `cartalith
 | `tests/rk7_knowledge_hardening.rs` | 462 | 0 | 6 / 0 | RK-7: injection and privacy hardening of the knowledge tools and the pre-retrieval pack |
 | `tests/ruling_bi_style_presets.rs` | 195 | 0 | 6 / 0 | **Ruling BI** (`LARGE_ITEM_RULINGS.md`, 2026-09-27) — the eight researched |
 | `tests/satellite_relief.rs` | 656 | 0 | 21 / 0 | **The "Satellite relief" look** (Ruling CI item 2, owner 2026-10-17, and its |
-| `tests/save_round_trip.rs` | 185 | 0 | 2 / 0 | The end-to-end save round trip (`SAVEFILE_COMPAT.md`, `GUI_GAP_REGISTER.md` |
-| `tests/sculpt_live_l0_bench.rs` | 503 | 0 | 1 / 2 | `SCULPT_LIVE_SCOPE.md` milestone **L0** — measure, don't optimise. |
+| `tests/save_round_trip.rs` | 185 | 0 | 2 / 0 | The end-to-end save round trip (`SAVEFILE_COMPAT.md`, `archive/GUI_GAP_REGISTER.md` |
+| `tests/sculpt_live_l0_bench.rs` | 503 | 0 | 1 / 2 | `archive/SCULPT_LIVE_SCOPE.md` milestone **L0** — measure, don't optimise. |
 | `tests/sdf_river_and_biome.rs` | 606 | 0 | 10 / 0 | **The B3/B4 legs of the reference's SDF trio** (`OUTSTANDING_WORK.md` §2.5, |
 | `tests/slope_rock_and_wetness.rs` | 113 | 0 | 2 / 0 | **The constants of the two reference viz stages ported 2026-09-03** |
 | `tests/sprite_filter.rs` | 358 | 0 | 3 / 0 | Ruling CR's switched sprite-chain fix (2026-10-18, last paragraph: |
 | `tests/tanaka_contours.rs` | 448 | 0 | 16 / 0 | Tanaka illuminated contours (Ruling BI, `MAP_STYLE_RESEARCH.md` section 2.2). |
-| `tests/terrain_streak_spike.rs` | 1119 | 0 | 5 / 3 | The terrain-streak measurement spike (`TERRAIN_STREAK_SPIKE_2026-10-18.md` |
+| `tests/terrain_streak_spike.rs` | 1119 | 0 | 5 / 3 | The terrain-streak measurement spike (`archive/TERRAIN_STREAK_SPIKE_2026-10-18.md` |
 | `tests/tile_shade_exag.rs` | 256 | 0 | 4 / 0 | v2.25's `tileShadeExag(bounds, W)` (`RC_ENGINE_CHANGES.md` §4, followed |
 | `tests/village_bands.rs` | 125 | 0 | 2 / 0 | `OUTSTANDING_WORK.md` §2.11, "The Village carto preset still looks harsh |
 | `tests/volcano_appearance.rs` | 1189 | 0 | 15 / 2 | **Volcano appearance** (`VOLCANO_APPEARANCE_RESEARCH.md` §7, VA-0 to VA-4; |
@@ -568,13 +568,13 @@ Depends on: `cartalith-noise`. Used by: `cartalith-engine`, `cartalith-godot`.
 | `examples/affordance_gpu_compare.rs` | 315 | 0 | 0 / 0 | CPU vs GPU for the four Phase 2 affordance fields (`OUTSTANDING_WORK.md` |
 | `examples/flow_downstream_settlements.rs` | 228 | 0 | 0 / 0 | `GPU_LAYER_INTEGRATION_SCOPE.md` milestone 9's real headline measurement. |
 | `src/affordance.rs` | 728 | 4 | 3 / 0 | Phase 2 per-cell affordance fields on GPU (`OUTSTANDING_WORK.md` §2.6, |
-| `src/lib.rs` | 6506 | 36 | 61 / 2 | GPU compute, grown from the original pilot (`GPU_COMPUTE_PILOT_SCOPE.md`, |
+| `src/lib.rs` | 6506 | 36 | 61 / 2 | GPU compute, grown from the original pilot (`archive/GPU_COMPUTE_PILOT_SCOPE.md`, |
 | `src/multi.rs` | 1737 | 46 | 20 / 0 | Multi-GPU: adapter enumeration, device selection, VRAM budgeting, and |
 | `src/pool.rs` | 913 | 10 | 14 / 0 | The VRAM buffer pool (`HARDWARE_ACCELERATION.md` §14; `OUTSTANDING_WORK.md` |
 | `src/tier.rs` | 277 | 2 | 6 / 0 | `HARDWARE_ACCELERATION.md` §4: the hardware capability tier. |
 | `src/timing_harness.rs` | 176 | 11 | 0 / 0 | The timing harness every `measured_*` / `*_measured` test in this crate uses. |
 | `tests/affordance.rs` | 206 | 0 | 1 / 0 | The four Phase 2 affordance kernels (`src/affordance.rs`) against the real |
-| `tests/multi_gpu.rs` | 609 | 0 | 13 / 0 | Multi-GPU against real hardware (`GUI_GAP_REGISTER.md` PR-01/PR-02/PR-04). |
+| `tests/multi_gpu.rs` | 609 | 0 | 13 / 0 | Multi-GPU against real hardware (`archive/GUI_GAP_REGISTER.md` PR-01/PR-02/PR-04). |
 
 Ignored harnesses (1): `src/lib.rs::measured_device_handshake_and_per_stage_pipeline_build`.
 
@@ -599,17 +599,17 @@ Depends on: `cartalith-spatial`. Used by: `cartalith-engine`, `cartalith-godot`.
 | File | Lines | pub fn | tests / ignored | What it is (first `//!` line) |
 |---|---|---|---|---|
 | `src/atlas.rs` | 1055 | 22 | 18 / 0 | The persistent tile atlas — reference lines 10688-10930, the store the |
-| `src/geojson_import.rs` | 1046 | 7 | 30 / 0 | GeoJSON **import** — `FUNCTIONAL_CONTRACT.md` DM-03's other half. |
-| `src/gzip.rs` | 135 | 2 | 6 / 0 | gzip for the region export's `.bin` tiles — `UNIFIED_TOOL_PLAN.md` |
+| `src/geojson_import.rs` | 1046 | 7 | 30 / 0 | GeoJSON **import** — `archive/FUNCTIONAL_CONTRACT.md` DM-03's other half. |
+| `src/gzip.rs` | 135 | 2 | 6 / 0 | gzip for the region export's `.bin` tiles — `archive/UNIFIED_TOOL_PLAN.md` |
 | `src/legacy.rs` | 749 | 2 | 5 / 0 | The flat layout's project records, normalised — owner **Ruling AU** |
 | `src/lib.rs` | 499 | 2 | 4 / 0 | save/load — the HTML app's .zip save format (SAVEFILE_COMPAT.md) |
 | `src/project.rs` | 4366 | 18 | 52 / 0 | The Cartalith **project archive** — reader and writer for the tree |
 | `src/save.rs` | 545 | 2 | 11 / 0 | The **interoperability export** — the flat legacy layout |
 | `src/slippy.rs` | 441 | 7 | 12 / 0 | Slippy-map addressing over the LOD pyramid — XYZ, TMS and WMTS paths, the |
-| `src/tiles.rs` | 627 | 6 | 20 / 0 | Region-export encodings — `UNIFIED_TOOL_PLAN.md` milestone E, the |
+| `src/tiles.rs` | 627 | 6 | 20 / 0 | Region-export encodings — `archive/UNIFIED_TOOL_PLAN.md` milestone E, the |
 | `tests/golden_parity_real_export.rs` | 88 | 0 | 1 / 0 | Golden-parity test against a **real** HTML-app export, not a synthetic |
 | `tests/golden_parity_save_writer.rs` | 126 | 0 | 2 / 0 | The writer, checked against the same **real** HTML-app export |
-| `tests/golden_parity_tiles.rs` | 245 | 0 | 8 / 0 | Golden-parity tests for `UNIFIED_TOOL_PLAN.md` milestone E's region-export |
+| `tests/golden_parity_tiles.rs` | 245 | 0 | 8 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's region-export |
 | `tests/legacy_records_import.rs` | 167 | 0 | 3 / 0 | Owner Ruling AU: a legacy flat `.zip` imports its settlements, labels and |
 | `tests/reference_geojson_round_trip.rs` | 236 | 0 | 12 / 0 | Importing the documents the *reference implementation itself* wrote — |
 
@@ -743,18 +743,18 @@ Depends on: `cartalith-jsmath`. Used by: `cartalith-engine`, `cartalith-godot`, 
 | `src/contour.rs` | 451 | 1 | 7 / 0 | Level-set contour tracing over a scalar grid — the shared |
 | `src/geo.rs` | 461 | 6 | 12 / 0 | Raster→vector boundary tracing and the local-planar coordinate transform |
 | `src/lib.rs` | 294 | 10 | 8 / 0 | Generic tiling, dirty-tracking and geometry pieces with no opinion on what |
-| `src/measure.rs` | 475 | 7 | 23 / 0 | The Measure tool — `UNIFIED_TOOL_PLAN.md` milestone E. |
-| `src/paint.rs` | 1161 | 17 | 30 / 0 | Categorical override painting — `UNIFIED_TOOL_PLAN.md` milestone C's |
+| `src/measure.rs` | 475 | 7 | 23 / 0 | The Measure tool — `archive/UNIFIED_TOOL_PLAN.md` milestone E. |
+| `src/paint.rs` | 1161 | 17 | 30 / 0 | Categorical override painting — `archive/UNIFIED_TOOL_PLAN.md` milestone C's |
 | `src/pass.rs` | 1345 | 29 | 31 / 0 | `PassBuffer<S>` — the non-destructive draft/commit/discard layer |
 | `src/pyramid.rs` | 312 | 9 | 7 / 0 | The LOD tile pyramid's addressing — the index arithmetic the reference's |
-| `src/region.rs` | 284 | 3 | 12 / 0 | Region selection geometry — `UNIFIED_TOOL_PLAN.md` milestone E, |
+| `src/region.rs` | 284 | 3 | 12 / 0 | Region selection geometry — `archive/UNIFIED_TOOL_PLAN.md` milestone E, |
 | `src/staleness.rs` | 592 | 18 | 17 / 0 | `StageGraph` — deferred, lazily-evaluated staleness across a pipeline of |
 | `src/stroke.rs` | 1238 | 7 | 16 / 0 | A deterministic, streamable brush-stroke engine: pointer samples in, dabs |
-| `tests/golden_parity_geo.rs` | 320 | 0 | 8 / 0 | Golden-parity tests for `UNIFIED_TOOL_PLAN.md` milestone E2's raster→vector |
+| `tests/golden_parity_geo.rs` | 320 | 0 | 8 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E2's raster→vector |
 | `tests/golden_parity_measure_poly.rs` | 278 | 0 | 5 / 0 | Golden-parity tests for the Area tool's three polygon primitives: |
 | `tests/golden_parity_paint.rs` | 279 | 0 | 7 / 0 | Golden-parity tests for the Cartography paint brush — |
 | `tests/golden_parity_pyramid.rs` | 126 | 0 | 4 / 0 | Golden-parity tests for the LOD pyramid's addressing — `pyramidDims` |
-| `tests/golden_parity_region.rs` | 89 | 0 | 2 / 0 | Golden-parity tests for `UNIFIED_TOOL_PLAN.md` milestone E's region |
+| `tests/golden_parity_region.rs` | 89 | 0 | 2 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's region |
 
 ### `cartalith-terrain`
 
@@ -762,7 +762,7 @@ Depends on: `cartalith-jsmath`, `cartalith-noise`, `cartalith-rng`, `cartalith-s
 
 | File | Lines | pub fn | tests / ignored | What it is (first `//!` line) |
 |---|---|---|---|---|
-| `src/amplify.rs` | 2179 | 16 | 37 / 0 | Regional amplification — `UNIFIED_TOOL_PLAN.md` milestone E, the compute |
+| `src/amplify.rs` | 2179 | 16 | 37 / 0 | Regional amplification — `archive/UNIFIED_TOOL_PLAN.md` milestone E, the compute |
 | `src/analysis.rs` | 1112 | 11 | 21 / 0 | Reusable terrain-analysis fields — slope, aspect, curvature, TPI, local |
 | `src/center.rs` | 186 | 4 | 4 / 0 | Landmass centering — the reference's `#centerBtn` (HTML lines 3150-3199). |
 | `src/edifice_furrows.rs` | 462 | 3 | 7 / 0 | **Tile-time radial furrows on volcano flanks** (owner Ruling CO item 3, |
@@ -776,14 +776,14 @@ Depends on: `cartalith-jsmath`, `cartalith-noise`, `cartalith-rng`, `cartalith-s
 | `src/orogen.rs` | 995 | 7 | 9 / 0 | **Orogen relief** -- a dissected mountain-range height term localised to |
 | `src/region_edit.rs` | 1041 | 10 | 19 / 0 | Region edits for the assistant's edit actions (`LLM_ASSISTANT_SCOPE.md` s.5c, milestone |
 | `src/rift_trend.rs` | 206 | 1 | 3 / 0 | The trend of a rift at a vent, read off the plate boundary at generation |
-| `src/sculpt.rs` | 3393 | 28 | 51 / 0 | The Sculpt editor's landform-stamp registry — `UNIFIED_TOOL_PLAN.md` |
-| `src/tile_render.rs` | 495 | 7 | 12 / 0 | The refined-tile visual: hypsometric tint × hillshade — `UNIFIED_TOOL_PLAN.md` |
+| `src/sculpt.rs` | 3393 | 28 | 51 / 0 | The Sculpt editor's landform-stamp registry — `archive/UNIFIED_TOOL_PLAN.md` |
+| `src/tile_render.rs` | 495 | 7 | 12 / 0 | The refined-tile visual: hypsometric tint × hillshade — `archive/UNIFIED_TOOL_PLAN.md` |
 | `src/vector.rs` | 663 | 3 | 8 / 0 | **EF-6** — the world's linear features as vectors, beyond the rivers |
 | `src/volcano_attr.rs` | 720 | 24 | 10 / 0 | Per-volcano attributes derived from the edifice record (VA-1, |
 | `src/volcano_kinds.rs` | 1290 | 8 | 11 / 0 | VA-6 of `VOLCANO_APPEARANCE_RESEARCH.md`: new volcano kinds, placed only |
 | `tests/golden_parity.rs` | 55 | 0 | 4 / 0 | Golden-parity test for `compute_warp` (fillWarpRows + computeWarpPrep + warpParams, |
 | `tests/golden_parity_age.rs` | 33 | 0 | 3 / 0 | Golden-parity test for build_age_field (PARITY_TESTING.md). |
-| `tests/golden_parity_amplify.rs` | 290 | 0 | 11 / 0 | Golden-parity tests for `UNIFIED_TOOL_PLAN.md` milestone E's region-export |
+| `tests/golden_parity_amplify.rs` | 290 | 0 | 11 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E's region-export |
 | `tests/golden_parity_assign.rs` | 51 | 0 | 4 / 0 | Golden-parity test for `assign_plates` (JFA Voronoi, PARITY_TESTING.md). |
 | `tests/golden_parity_blur.rs` | 48 | 0 | 4 / 0 | Golden-parity test for `gauss_blur` (three-pass box blur, PARITY_TESTING.md). |
 | `tests/golden_parity_center.rs` | 170 | 0 | 6 / 0 | Golden-parity test for landmass centering (`PARITY_TESTING.md`) — |
@@ -797,7 +797,7 @@ Depends on: `cartalith-jsmath`, `cartalith-noise`, `cartalith-rng`, `cartalith-s
 | `tests/golden_parity_plates.rs` | 81 | 0 | 5 / 0 | Golden-parity test for `build_plates` (PARITY_TESTING.md). Reference HTML |
 | `tests/golden_parity_sculpt.rs` | 669 | 0 | 23 / 0 | Golden-parity tests for the Sculpt editor's landform stamps — |
 | `tests/golden_parity_stress.rs` | 56 | 0 | 3 / 0 | Golden-parity test for `compute_stress` (PARITY_TESTING.md). Reference |
-| `tests/golden_parity_tile_render.rs` | 260 | 0 | 3 / 0 | Golden-parity tests for `UNIFIED_TOOL_PLAN.md` milestone E2's pixel half: |
+| `tests/golden_parity_tile_render.rs` | 260 | 0 | 3 / 0 | Golden-parity tests for `archive/UNIFIED_TOOL_PLAN.md` milestone E2's pixel half: |
 | `tests/golden_parity_volc_craters.rs` | 140 | 0 | 5 / 0 | Golden-parity test for stamp_volcanoes_simple and stamp_craters (PARITY_TESTING.md). |
 | `tests/golden_parity_volc_provinces.rs` | 81 | 0 | 1 / 0 | Golden-parity test for `stamp_volcanoes_provinces` (PARITY_TESTING.md). |
 | `tests/golden_parity_world_structure.rs` | 50 | 0 | 5 / 0 | Golden-parity tests for generate_continentality_field and |
@@ -886,20 +886,20 @@ Depends on: nothing in the workspace. Used by: `cartalith-godot`, `cartalith-kno
 
 | File | Lines | pub fn | tests / ignored | What it is (first `//!` line) |
 |---|---|---|---|---|
-| `src/backlinks.rs` | 556 | 24 | 0 / 0 | Backlinks and unlinked mentions — `GUI_GAP_REGISTER.md` **VA-01**. |
+| `src/backlinks.rs` | 556 | 24 | 0 / 0 | Backlinks and unlinked mentions — `archive/GUI_GAP_REGISTER.md` **VA-01**. |
 | `src/backlinks/tests.rs` | 441 | 0 | 18 / 0 | `backlinks.rs`'s own tests. |
-| `src/block.rs` | 371 | 5 | 7 / 0 | The machine-owned Cartalith block (`MARKDOWN_VAULT_INTEGRATION.md` §23, |
+| `src/block.rs` | 371 | 5 | 7 / 0 | The machine-owned Cartalith block (`archive/MARKDOWN_VAULT_INTEGRATION.md` §23, |
 | `src/chronos.rs` | 840 | 11 | 19 / 0 | Authored, dated events read out of a note's ` ```chronos ` code blocks |
 | `src/embed.rs` | 701 | 8 | 15 / 0 | Embeds (`![[note]]`, `![[note#Heading]]`, `![[pic.png/300]]`, `![alt](pic.png)`): what the |
 | `src/export.rs` | 526 | 5 | 7 / 0 | The exportable-field registry and the block renderer |
 | `src/frontmatter.rs` | 677 | 5 | 8 / 0 | Reading and editing one property of a note's YAML frontmatter, as lines. |
 | `src/lib.rs` | 3094 | 52 | 37 / 0 | Markdown Vault integration — the engine half. |
-| `src/links.rs` | 1798 | 36 | 17 / 0 | Knowledge links (`MARKDOWN_VAULT_INTEGRATION.md` §11, §26, §27). |
+| `src/links.rs` | 1798 | 36 | 17 / 0 | Knowledge links (`archive/MARKDOWN_VAULT_INTEGRATION.md` §11, §26, §27). |
 | `src/markdown.rs` | 768 | 13 | 17 / 0 | Section-aware Markdown reading and writing. |
 | `src/noteedit.rs` | 543 | 6 | 9 / 0 | Pure helpers the note editor calls on the text it is holding: the |
 | `src/notelinks.rs` | 1274 | 18 | 0 / 0 | Note-to-note links as an author writes them, in Obsidian's own syntax |
 | `src/notelinks/tests.rs` | 610 | 0 | 32 / 0 | `notelinks.rs`'s own tests: link spans, the resolver, the shortest-link |
-| `src/private.rs` | 430 | 5 | 7 / 0 | The ONE rule for "is this Vault note private?" (Ruling DP; `MARKDOWN_VAULT_SCOPE.md` s.Private notes). |
+| `src/private.rs` | 430 | 5 | 7 / 0 | The ONE rule for "is this Vault note private?" (Ruling DP; `archive/MARKDOWN_VAULT_SCOPE.md` s.Private notes). |
 | `src/provider.rs` | 723 | 15 | 8 / 0 | The vault provider trait, and the filesystem implementation of it |
 | `src/suggest.rs` | 231 | 2 | 4 / 0 | Ranking link targets for the editor's `[[` autocomplete. |
 | `src/template.rs` | 1188 | 18 | 20 / 0 | Creating a note from one of the author's own templates, and inserting one |
@@ -957,7 +957,7 @@ A further 336 `pub fn`s are used only inside their own file (public without a re
 | `shell/auto_populate.gd` | 135 | 3 | — | RefCounted | MS-8 (`MOBILE_SHELL_PROPOSAL.md` section 2.3, Ruling DT): New World's AUTO-POPULATE. |
 | `shell/browse_dialog.gd` | 1290 | 38 | DccBrowseDialog | AcceptDialog | The in-shell replacement for Godot's stock `FileDialog`, built from the |
 | `shell/busy_overlay.gd` | 849 | 42 | — | Control | The busy overlay: a modal, input-swallowing layer shown while the engine is busy, with one line |
-| `shell/city_viewer_window.gd` | 1406 | 48 | CityViewerWindow | AcceptDialog | The City Viewer (`GUI_GAP_REGISTER.md` UM-02) — the reference's |
+| `shell/city_viewer_window.gd` | 1406 | 48 | CityViewerWindow | AcceptDialog | The City Viewer (`archive/GUI_GAP_REGISTER.md` UM-02) — the reference's |
 | `shell/colour_fill.gd` | 270 | 17 | — | RefCounted | CARTO ▸ Colours ▸ **Fill an area** -- the colour-paint fill helper (`COLOUR_PAINT_SCOPE.md` §13, milestone CP-5). |
 | `shell/colour_paint_notice.gd` | 249 | 16 | — | RefCounted | The colour-paint **map-width notice** with **Scale with the map** (`COLOUR_PAINT_SCOPE.md` §5 and §17 Q5; owner |
 | `shell/colour_paint_tool.gd` | 1021 | 58 | — | RefCounted | CARTO ▸ Colours ▸ **Paint colour** -- Ruling CN's non-destructive colour |
@@ -966,11 +966,11 @@ A further 336 `pub fn`s are used only inside their own file (public without a re
 | `shell/context_broker.gd` | 812 | 34 | — | RefCounted | `MAP_CONTEXT_SCOPE.md` §3 and §9.1: **one request, many providers, one |
 | `shell/context_card.gd` | 1180 | 48 | — | PopupPanel | `MAP_CONTEXT_SCOPE.md` §4 and §9.1 -- **the context card**, CM-2. The |
 | `shell/context_key_relay.gd` | 87 | 3 | — | Node | PC-7. Carries the menu bar's chords out of a non-blocking context window (`context_window.gd`). |
-| `shell/context_module_window.gd` | 130 | 7 | — | AcceptDialog | PC-10 (`PC_SHELL_PROPOSAL.md` §3.3, "A window": a tab's menu ▸ Open in a window "shows that module in |
-| `shell/context_modules.gd` | 476 | 23 | — | RefCounted | PC-10 (`PC_SHELL_PROPOSAL.md` §3.3 "Modules: tabs you arrange", milestone PC-10; Ruling DY, PQ1): |
-| `shell/context_nav.gd` | 313 | 23 | — | RefCounted | PC-7's leftover (`PC_SHELL_PROPOSAL.md` §3.6 "One host with a back stack", finding W2): the one place that |
-| `shell/context_note.gd` | 503 | 18 | — | RefCounted | PC-5 (`PC_SHELL_PROPOSAL.md` §3.4 "The Note tab", milestone PC-5; Ruling DY, VQ1, VQ4, VQ6): the Context |
-| `shell/context_window.gd` | 391 | 18 | — | RefCounted | PC-7 (`PC_SHELL_PROPOSAL.md` §3.6, milestone PC-7; Ruling DY PQ3): the context windows that do |
+| `shell/context_module_window.gd` | 130 | 7 | — | AcceptDialog | PC-10 (`archive/PC_SHELL_PROPOSAL.md` §3.3, "A window": a tab's menu ▸ Open in a window "shows that module in |
+| `shell/context_modules.gd` | 476 | 23 | — | RefCounted | PC-10 (`archive/PC_SHELL_PROPOSAL.md` §3.3 "Modules: tabs you arrange", milestone PC-10; Ruling DY, PQ1): |
+| `shell/context_nav.gd` | 313 | 23 | — | RefCounted | PC-7's leftover (`archive/PC_SHELL_PROPOSAL.md` §3.6 "One host with a back stack", finding W2): the one place that |
+| `shell/context_note.gd` | 503 | 18 | — | RefCounted | PC-5 (`archive/PC_SHELL_PROPOSAL.md` §3.4 "The Note tab", milestone PC-5; Ruling DY, VQ1, VQ4, VQ6): the Context |
+| `shell/context_window.gd` | 391 | 18 | — | RefCounted | PC-7 (`archive/PC_SHELL_PROPOSAL.md` §3.6, milestone PC-7; Ruling DY PQ3): the context windows that do |
 | `shell/data_manager_window.gd` | 4251 | 121 | DataManagerWindow | AcceptDialog | MS-1 S4.5 (`window_represent.gd`, `S4_INVENTORY.md` section 18.7): the contract's shared helpers. |
 | `shell/dcc_icons.gd` | 408 | 4 | DccIcons | RefCounted | The drawn glyph set (`DCC_SHELL_SPEC.md` §12). |
 | `shell/dcc_settings.gd` | 2470 | 173 | DccSettings | RefCounted | Persisted, user-configurable shell state: the four storage roots |
@@ -984,7 +984,7 @@ A further 336 `pub fn`s are used only inside their own file (public without a re
 | `shell/engine_bridge.gd` | 10172 | 737 | EngineBridge | Node | The one place the shell touches `WorldGen`. |
 | `shell/export_dialog.gd` | 725 | 31 | — | AcceptDialog | **The single-image export dialog** (`EXPORT_SCOPE.md` §7, milestone E5): |
 | `shell/export_overlay.gd` | 472 | 16 | ExportOverlay | Node | The map overlay drawn for a 16K/32K image export (`EXPORT_SCOPE.md` §7, |
-| `shell/faction_banner.gd` | 130 | 4 | FactionBanner | Control | `_civFactionBannerCanvas` (reference line 14849) -- `PARITY_AUDIT.md` §5 |
+| `shell/faction_banner.gd` | 130 | 4 | FactionBanner | Control | `_civFactionBannerCanvas` (reference line 14849) -- `archive/PARITY_AUDIT.md` §5 |
 | `shell/faction_roster_window.gd` | 4232 | 137 | FactionRosterWindow | AcceptDialog | `civOpenFactionsBtn` → `civFactionsModal` (`_civOpenFactionsModal`, |
 | `shell/gen_info_dialog.gd` | 276 | 12 | GenInfoDialog | AcceptDialog | The reference's ℹ️ `#genInfoBtn` / `#genInfoPanel` / `generationInfoText()` |
 | `shell/generation_rules_window.gd` | 550 | 18 | GenerationRulesWindow | AcceptDialog | Design canvas artboard `1h` ("Generation rules"), `lazy-riding-piglet.md` |
@@ -995,7 +995,7 @@ A further 336 `pub fn`s are used only inside their own file (public without a re
 | `shell/landmark_types_window.gd` | 315 | 12 | — | AcceptDialog | `Assets ▸ Landmark types…` -- Ruling EH item 2 (`LARGE_ITEM_RULINGS.md`, owner 2026-11-08). |
 | `shell/layers_popover.gd` | 966 | 17 | LayersPopover | PopupPanel | The map canvas's Layers popover (`DCC_SHELL_SPEC.md` §9's layers button), |
 | `shell/lineart_refine.gd` | 310 | 12 | — | RefCounted | AP-10 (Ruling CR, 2026-10-18): the Asset library inspector's line-art |
-| `shell/llm_action_cards.gd` | 154 | 7 | — | RefCounted | AC-7 (`ASSISTANT_ACTIONS_PROPOSAL.md` milestone AC-7; `PC_SHELL_PROPOSAL.md` s.3.5 "Cards"): the WORDS of an |
+| `shell/llm_action_cards.gd` | 154 | 7 | — | RefCounted | AC-7 (`ASSISTANT_ACTIONS_PROPOSAL.md` milestone AC-7; `archive/PC_SHELL_PROPOSAL.md` s.3.5 "Cards"): the WORDS of an |
 | `shell/llm_actions.gd` | 416 | 11 | — | RefCounted | AC-1 (`ASSISTANT_ACTIONS_PROPOSAL.md` s.3.1; Ruling DW): the shell half of the ACTION CATALOGUE. |
 | `shell/llm_assistant_window.gd` | 2943 | 132 | LlmAssistantWindow | AcceptDialog | **The Assistant panel** (`LLM_ASSISTANT_SCOPE.md` milestone LLM-3: prose and Vault assist, |
 | `shell/llm_consent.gd` | 212 | 6 | LlmConsent | RefCounted | **The consent screen** (`LLM_ASSISTANT_SCOPE.md` s.1 rule 6, s.4 rule 6; Ruling DD |
@@ -1025,13 +1025,13 @@ A further 336 `pub fn`s are used only inside their own file (public without a re
 | `shell/paint_original.gd` | 246 | 10 | — | RefCounted | Ruling BR (`LARGE_ITEM_RULINGS.md`, 2026-09-28): while a paint tool is armed |
 | `shell/pen_link.gd` | 344 | 27 | PenLink | Node | The GDScript facade of the OnePlus Stylo 2 Pen link (Ruling EK; STYLO2_PEN_PROPOSAL.md sections 4, 5 and 6.3). |
 | `shell/phone_domain_fan.gd` | 178 | 9 | — | Control | MS-2: the domain fan. Holding the phone's domain tab opens three targets, WORLD · GENERATE, CIVIL and CARTO, |
-| `shell/phone_menu.gd` | 2472 | 92 | PhoneMenu | Control | The phone menu, built to `design/Cartalith Android Phone.dc.html` and, since MS-4, to the mobile shell mockup |
+| `shell/phone_menu.gd` | 2472 | 92 | PhoneMenu | Control | The phone menu, built to `archive/design/Cartalith Android Phone.dc.html` and, since MS-4, to the mobile shell mockup |
 | `shell/phone_project_picker.gd` | 533 | 14 | PhoneProjectPicker | AcceptDialog | The Android phone's entry screen. The owner's locked `docs/ANDROID_UI_SPEC |
-| `shell/pin_marker.gd` | 1056 | 38 | — | RefCounted | CL-1 / CL-2 (`CITY_MAP_LOOK_SCOPE.md` section 4.2, milestones CL-1 and CL-2; Ruling EW item 3): the one teardrop |
-| `shell/pin_palette.gd` | 519 | 21 | — | VBoxContainer | The pin palette (Ruling FD, `PIN_PALETTE_SCOPE.md` PP-3/PP-4/PP-5): the right dock's body while CARTO's Pins tool (tool id |
+| `shell/pin_marker.gd` | 1056 | 38 | — | RefCounted | CL-1 / CL-2 (`archive/CITY_MAP_LOOK_SCOPE.md` section 4.2, milestones CL-1 and CL-2; Ruling EW item 3): the one teardrop |
+| `shell/pin_palette.gd` | 519 | 21 | — | VBoxContainer | The pin palette (Ruling FD, `archive/PIN_PALETTE_SCOPE.md` PP-3/PP-4/PP-5): the right dock's body while CARTO's Pins tool (tool id |
 | `shell/place_editor_window.gd` | 2972 | 62 | PlaceEditorWindow | AcceptDialog | `placeEditPopup` / `_civPopulatePlaceEditor` (reference 16694) -- |
 | `shell/place_search.gd` | 412 | 14 | PlaceSearch | RefCounted | The world-entity search index `Edit ▸ Find on map…` (menus.gd ~532) was |
-| `shell/planner_window.gd` | 235 | 6 | — | AcceptDialog | PC-8 (`PC_SHELL_PROPOSAL.md` §3.7, milestone PC-8; Ruling DY PQ4) and PW-4 (`POPOUT_WINDOWS_SCOPE.md`, |
+| `shell/planner_window.gd` | 235 | 6 | — | AcceptDialog | PC-8 (`archive/PC_SHELL_PROPOSAL.md` §3.7, milestone PC-8; Ruling DY PQ4) and PW-4 (`POPOUT_WINDOWS_SCOPE.md`, |
 | `shell/popout_geometry.gd` | 151 | 4 | PopoutGeometry | RefCounted | Where a popped-out window should be put back (`POPOUT_WINDOWS_SCOPE.md` s.4 and PW-1, |
 | `shell/popout_host.gd` | 597 | 30 | PopoutHost | RefCounted | The one place that decides whether a tool window is a native OS window |
 | `shell/popout_key_forwarder.gd` | 49 | 1 | PopoutKeyForwarder | Node | Carries the three global keys out of a native pop-out (`POPOUT_WINDOWS_SCOPE.md` s.2.5 and PW-2 |
@@ -1062,7 +1062,7 @@ A further 336 `pub fn`s are used only inside their own file (public without a re
 | `shell/travel_library_window.gd` | 1236 | 33 | TravelLibraryWindow | AcceptDialog | MS-1 S4.5 (`window_represent.gd`, `S4_INVENTORY.md` section 18.7): the contract's shared helpers. |
 | `shell/undo_group.gd` | 880 | 46 | — | RefCounted | LLM-5 (`LLM_ASSISTANT_SCOPE.md` s.2, s.3, s.5b.4; Ruling DD Q10): the |
 | `shell/urban_layout_draw.gd` | 1423 | 17 | UrbanLayoutDraw | RefCounted | The one place a `urban_layouts()` dictionary is turned into strokes. |
-| `shell/urban_layout_look.gd` | 872 | 27 | — | RefCounted | The map look for a town plan (CITY_MAP_LOOK_SCOPE.md milestone CL-1, Ruling EW). |
+| `shell/urban_layout_look.gd` | 872 | 27 | — | RefCounted | The map look for a town plan (archive/CITY_MAP_LOOK_SCOPE.md milestone CL-1, Ruling EW). |
 | `shell/urban_shore.gd` | 394 | 15 | — | RefCounted | Smooth sea and lake shorelines for the town layouts (owner, 2026-11-15: "Sea and lake should not draw as |
 | `shell/vault_compare.gd` | 67 | 1 | VaultCompare | RefCounted | VE-4's Compare (`VAULT_EDITOR_PROPOSAL.md` s.7a): the pure half. A line diff of the editor's text |
 | `shell/vault_folder_pick.gd` | 332 | 11 | — | RefCounted | The folder chooser for a new vault note (owner, 2026-11-13: "make sure that from the note ... we also get the |
@@ -1072,7 +1072,7 @@ A further 336 `pub fn`s are used only inside their own file (public without a re
 | `shell/vault_saf_handler.gd` | 365 | 15 | — | RefCounted | The Android Storage Access Framework half of the vault, as the `_saf_dispatch` handler |
 | `shell/vault_side_panel.gd` | 781 | 42 | — | VBoxContainer | The vault editor's side panel (VE-5 of `VAULT_EDITOR_PROPOSAL.md` s.3.2, s.3.5): **Links** |
 | `shell/vault_store.gd` | 361 | 7 | VaultStore | RefCounted | Persistence for the Markdown Vault's knowledge links |
-| `shell/vault_template_chooser.gd` | 86 | 3 | — | RefCounted | VE-6's template chooser (`VAULT_EDITOR_PROPOSAL.md` VE-6, audit `GUI_PLANS_AUDIT_2026-11-16.md`): the one control a new |
+| `shell/vault_template_chooser.gd` | 86 | 3 | — | RefCounted | VE-6's template chooser (`VAULT_EDITOR_PROPOSAL.md` VE-6, audit `archive/GUI_PLANS_AUDIT_2026-11-16.md`): the one control a new |
 | `shell/vault_window.gd` | 5938 | 184 | VaultWindow | AcceptDialog | MS-1 S4.5 (`window_represent.gd`, `S4_INVENTORY.md` section 18.8): the contract's shared helpers. |
 | `shell/view3d.gd` | 862 | 48 | — | Control | No `class_name`, deliberately: `viewport_host.gd` preloads this file as |
 | `shell/view3d_camera.gd` | 294 | 23 | — | RefCounted | No `class_name`, deliberately: `view3d.gd` preloads this file, so it works in |
@@ -1094,7 +1094,7 @@ A further 336 `pub fn`s are used only inside their own file (public without a re
 
 ### Disabled menu rows (`menus.gd` `_todo`)
 
-Thirty-seven `_todo(` calls. **Four are unconditional** (always disabled): *Export ▸ Print sheet (PDF)…* and *VTT battle map (grid + walls)…* (routed by `STORY_MENUS_PROPOSAL.md` section 8 and `OUTSTANDING_WORK.md`'s "Story menus: the proposal's §8 later rows", unscheduled by Ruling EA item 7), *Preferences ▸ Anti-aliasing · anisotropy* and *3D viewport defaults* (both in `UNWIRED_FUNCTIONS.md` and `GUI_GAP_REGISTER.md`). The rest are fallbacks that show only when a binding is missing from an older native library or a state is empty (Redo, selection history, GPU devices, viewshed refine, atlas export/import/cap, Forget layout, the Context-panel tab rows, Documentation outside a checkout, Open panels in their own window where sub-windows are unsupported).
+Thirty-seven `_todo(` calls. **Four are unconditional** (always disabled): *Export ▸ Print sheet (PDF)…* and *VTT battle map (grid + walls)…* (routed by `STORY_MENUS_PROPOSAL.md` section 8 and `OUTSTANDING_WORK.md`'s "Story menus: the proposal's §8 later rows", unscheduled by Ruling EA item 7), *Preferences ▸ Anti-aliasing · anisotropy* and *3D viewport defaults* (both in `archive/UNWIRED_FUNCTIONS.md` and `archive/GUI_GAP_REGISTER.md`). The rest are fallbacks that show only when a binding is missing from an older native library or a state is empty (Redo, selection history, GPU devices, viewshed refine, atlas export/import/cap, Forget layout, the Context-panel tab rows, Documentation outside a checkout, Open panels in their own window where sub-windows are unsupported).
 
 ## 8. Settings keys (`DccSettings`)
 

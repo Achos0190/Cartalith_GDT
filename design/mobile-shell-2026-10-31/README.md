@@ -9,7 +9,7 @@ The proposals it illustrates, with the reasons, the rules and the owner question
 root:
 
 - `MOBILE_SHELL_PROPOSAL.md` for the phone and the tablet;
-- `PC_SHELL_PROPOSAL.md` for the desktop: one selection, one year, the Context panel, windows that do not
+- `archive/PC_SHELL_PROPOSAL.md` for the desktop: one selection, one year, the Context panel, windows that do not
   block the map, the docked assistant and the menu changes;
 - `VAULT_EDITOR_PROPOSAL.md` for the note editor.
 
@@ -147,7 +147,7 @@ is not duplicated here: copy `design/support.js` beside the files to open them f
     each.
 - **Menus** open as side-by-side columns, above any open window, and hovering across the bar switches menus. Right-click the map for the
   card; Q opens the cartwheel at the pointer. Both keys also have Edit rows, Context card and Cartwheel at the pointer,
-  so they can be rebound (`PC_SHELL_PROPOSAL.md` PQ10). The menus are checked row by row against the Godot drafts in
+  so they can be rebound (`archive/PC_SHELL_PROPOSAL.md` PQ10). The menus are checked row by row against the Godot drafts in
   `cartalith-native/docs/evidence/menu-parity-2026-11-01/`.
 
 ## Honest limits

@@ -46,7 +46,7 @@ cartalith-native/                 (workspace root, new repository)
 │   ├── cartalith-llm-loopback/   test-only: cartalith-llm over a real loopback
 │   │                             socket; nothing depends on it              [llm]
 │   ├── cartalith-trace/          opt-in JSON-lines trace of spans/events, allowlisted
-│   │                             fields only; off by default (TOOLING_PLAN.md M1)
+│   │                             fields only; off by default (archive/TOOLING_PLAN.md M1)
 │   ├── cartalith-spatial/        tiling, dirty-tracking, draft stack, geometry [jsmath]
 │   ├── cartalith-urban/          urban morphology (UME engine)        [jsmath, rng]
 │   ├── cartalith-assets/         asset packs, library, PNG            [jsmath, noise]
@@ -128,7 +128,7 @@ one crate defeats its purpose.
 ## Data flow
 
 1. Godot UI collects seed, resolution, and map width, then calls `WorldGen.generate(...)`.
-2. Rust runs the pipeline (`MVP_SCOPE.md`), off the main thread so the window stays
+2. Rust runs the pipeline (`archive/MVP_SCOPE.md`), off the main thread so the window stays
    responsive.
 3. Rust returns the generated fields as flat arrays or built `Image`s.
 4. Godot wraps them in an `ImageTexture` and draws — a `TextureRect` suffices for
@@ -144,7 +144,7 @@ this, rather than leaving it implicit.
 The JS engine runs erosion kernels in Web Workers with a synchronous fallback
 (root `CLAUDE.md` invariant 11). Rust's equivalent is `rayon`, which removes the
 need for a hand-written worker pool. The decomposition was decided per kernel
-and is recorded in `CPU_MULTITHREADING_SCOPE.md`'s passes and at each kernel:
+and is recorded in `archive/CPU_MULTITHREADING_SCOPE.md`'s passes and at each kernel:
 `cartalith-erosion::droplet_kernel` stays sequential (each droplet's path reads
 what every earlier droplet carved), and the CPU thermal pass stays sequential
 because its scatter-writes race; `gpu_thermal.wgsl` is the gather version that

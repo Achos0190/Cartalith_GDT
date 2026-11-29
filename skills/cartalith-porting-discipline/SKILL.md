@@ -19,7 +19,7 @@ license: Original — authored for this project, no external source.
 This project is porting `Cartalith Gen1 v*.html` (a ~200-version-deep, single-file
 JS/Canvas/WebGL procedural world generator) to a Rust engine core inside Godot. The full
 plan lives in the `Porting to Godot/` folder this skill ships alongside
-(`DECISIONS.md`, `MVP_SCOPE.md`, `ARCHITECTURE.md`, `PARITY_TESTING.md`,
+(`DECISIONS.md`, `archive/MVP_SCOPE.md`, `ARCHITECTURE.md`, `PARITY_TESTING.md`,
 `SAVEFILE_COMPAT.md`, `ROADMAP.md`, `REFERENCES.md`) — read the relevant one before acting,
 this skill is a set of reflexes, not a replacement for those documents.
 
@@ -56,7 +56,7 @@ crate list and reasoning):
    to reach for a Godot type inside `cartalith-engine` or a subsystem crate, that's a sign
    the abstraction is leaking; stop and re-route the data instead.
 5. Is it civ/politics, urban morphology, or asset-library logic? Those are **out of MVP
-   scope** (`MVP_SCOPE.md`) — confirm this is actually the right phase before writing it at
+   scope** (`archive/MVP_SCOPE.md`) — confirm this is actually the right phase before writing it at
    all (`ROADMAP.md`).
 
 ## Every ported formula needs a golden-parity check before it's considered done

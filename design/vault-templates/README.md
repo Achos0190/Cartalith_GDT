@@ -2,7 +2,7 @@
 
 Owner-supplied 2026-08-18 alongside the clarification that the integration
 targets a **generic Markdown vault**, not Obsidian
-(`MARKDOWN_VAULT_INTEGRATION.md`'s header carries that decision). Extracted
+(`archive/MARKDOWN_VAULT_INTEGRATION.md`'s header carries that decision). Extracted
 verbatim; these are the owner's real authoring templates, not invented
 examples.
 
@@ -26,7 +26,7 @@ but where it disagrees with this section, **this section wins**.
 1. **The folder structure is not meaningful.** Verbatim: *"the folder
    structure in the given zip can be disregarded. Only important thing are the
    files."* So a region is **not** structurally a folder — that was an artefact
-   of how the templates were zipped. `MARKDOWN_VAULT_INTEGRATION.md`'s
+   of how the templates were zipped. `archive/MARKDOWN_VAULT_INTEGRATION.md`'s
    `KnowledgeLink` model, which identifies a target by `vaultId` +
    `relativePath` to a **file**, is correct as written and needs no change.
    The finding below about linking a directory is void.
@@ -64,7 +64,7 @@ Four structural facts, each with a consequence for whoever scopes this.
 
 **1. A region is a folder, not a note.** `Region Template/` is a directory
 containing `Regional Overview.md`, `Regional Culture.md`, and a `Landmarks/`
-subfolder. `MARKDOWN_VAULT_INTEGRATION.md`'s `KnowledgeLink` identifies a
+subfolder. `archive/MARKDOWN_VAULT_INTEGRATION.md`'s `KnowledgeLink` identifies a
 target by `vaultId` + `relativePath` — a *file* path. Linking a Cartalith
 region to a vault region therefore means linking to a **directory with a
 conventional layout**, or to one note within it, and the model as written
@@ -116,9 +116,9 @@ Former Names · Era of Establishment · Founding date/myth · Ruling authority �
 Governance · Historical Significance · Culture & Identity · Unique customs ·
 Notable People · Known Issues / Threats.
 
-Governance and culture are worth calling out: `ECONOMY_SCOPE.md` found the
+Governance and culture are worth calling out: `archive/ECONOMY_SCOPE.md` found the
 reference's own Government/Religion/Ag-tech fields are **UI-only** with no
-simulation behind them, and `PHASE2_SCOPE.md` found culture is naming-flavour
+simulation behind them, and `archive/PHASE2_SCOPE.md` found culture is naming-flavour
 data only. So Cartalith has nothing true to say about them and must not
 pretend otherwise.
 

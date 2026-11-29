@@ -3,7 +3,8 @@
 A feature list for the native app (`cartalith-native/`: a Rust engine inside a Godot shell). It describes what the app
 does **today**. It does not cover the legacy HTML version or any plans.
 
-> **A dated cut, 2026-11-23.** Progress is recorded in `cartalith-native/docs/STATUS.md` and nowhere else. Where this
+> **A dated cut, 2026-11-23; refreshed 2026-11-29** (Ruling IG: links repointed, and `archive/PORT_ONLY_FEATURES.md`
+> merged in as the section "Beyond the legacy HTML"; what landed after 2026-11-23 is in `STATUS.md`, not here). Progress is recorded in `cartalith-native/docs/STATUS.md` and nowhere else. Where this
 > list and `STATUS.md` disagree, `STATUS.md` wins and this file is stale. Every feature below was checked at its symbol
 > in the code (a menu row, an engine function the shell calls, a shell file, or a switch default). The appendix names
 > the symbols that were opened.
@@ -249,6 +250,88 @@ map looks). The menus are File, Edit, Assets, Records, Story, Preferences, Windo
   (Help ▸ Save diagnostic report…). *All.*
 
 ---
+
+## Beyond the legacy HTML (merged from `archive/PORT_ONLY_FEATURES.md`, 2026-11-29)
+
+What the native app has that the legacy `reference/Cartalith Gen1 v2.11.html` does not: **New** (nothing like it in
+the legacy file) or **Improved** (the legacy file has a lesser version). Compiled 2026-09-13 by opening each symbol
+and searching v2.11 for the concept; merged here under Ruling IG with its 2026-09-13 status column dropped, since
+`cartalith-native/docs/STATUS.md` answers status. The original, with that column and its "checked and not listed"
+notes, is `archive/PORT_ONLY_FEATURES.md`.
+
+### World generation and simulation (Rust engine)
+
+| Feature | Kind | Where in the code |
+|---|---|---|
+| Military manpower model | New | `cartalith-civ/src/manpower.rs::civ_military_manpower`; bridged in `civ_military_bridge.rs` |
+| Causal landmark generation | New | `cartalith-civ/src/landmark.rs::generate`, `LandmarkFunnel`; `landmark_run` in `cartalith-godot/src/lib.rs` |
+| Continents as entities | New | `cartalith-civ/src/lib.rs::civ_continents`; `EntityKind::Continent` in `cartalith-vault` |
+| Multi-good trade matching | Improved | `cartalith-civ/src/trade.rs` |
+| Journey planner reads claimed land as claimed | Improved | `cartalith-civ/src/lib.rs::jp_claimed_at` (`> 0`) |
+| Physical crater model | New | `params.rs` rows `crater.physical_model`, `crater.surface_age_myr`; `cartalith_terrain::crater_degradation_tau` |
+| Depression-filled flow routing | Improved | `cartalith-hydrology/src/lib.rs::build_routing_surface`; `integrate_drainage` row in `params.rs` |
+| Erosion passes as generation parameters | Improved | `cartalith-godot/src/params.rs` (`passes.*`) |
+| GPU compute across generation | New | `cartalith-gpu/src/lib.rs`; dispatched from `cartalith-engine::generate_terrain` |
+| Pipeline-wide multithreading | Improved | `par_iter` throughout `cartalith-climate`, `-civ`, `-erosion`, `-engine`, `-terrain`, `-hydrology` |
+| Lower generation memory peak | Improved | `cartalith-godot/src/lib.rs::release_world`; `RESOURCE_BLOCK` in `cartalith-civ` |
+| Non-destructive tiled sculpt storage | Improved | `cartalith-spatial/src/pass.rs::PassBuffer`, `DirtyTracker`; `sculpt_bridge.rs` |
+
+### Data, files and interchange
+
+| Feature | Kind | Where in the code |
+|---|---|---|
+| Markdown Vault, read and write | Improved | `cartalith-vault/src/*`; 52 entry points in `vault_bridge.rs`; `shell/vault_window.gd` |
+| GeoJSON import and inspection | New | `cartalith-io/src/geojson_import.rs::parse_geojson`; `geojson_bridge.rs::geojson_inspect` |
+| New project-archive slots | New | `cartalith-io/src/project.rs::DOCUMENT_SLOTS` |
+| Autosave | New | `shell/dcc_settings.gd` (`autosave_*`); `app.gd::_setup_autosave`, `_autosave_tick` |
+| Recent projects | New | `shell/dcc_settings.gd::recent_projects`, `remember_project` |
+| Local diagnostic report | New | `shell/diagnostic_report.gd`; `diagnostic_review_dialog.gd` |
+| Data Manager window | Improved | `shell/data_manager_window.gd` |
+| Persisted LOD tiles in the save | New | `cartalith-io/src/project.rs::LodTiles` |
+
+### Interface and platforms
+
+| Feature | Kind | Where in the code |
+|---|---|---|
+| Android app | New | `shell/dcc_shell.gd::_haptic`, the `NOTIFICATION_WM_GO_BACK_REQUEST` handler; `app.gd::set_safe_insets` |
+| Desktop, tablet and phone layouts | Improved | `shell/dcc_theme.gd` (`is_touch`, `is_tablet`, `is_phone`, touch tokens); `phone_menu.gd` |
+| Command search | New | `shell/command_index.gd` |
+| Rebindable keyboard shortcuts | New | `shell/shortcuts_dialog.gd`; `menus.gd::_bind_accelerator` |
+| Find on map | New | `shell/place_search.gd`; Edit ▸ Find on map… |
+| Measure tools | New | `cartalith-spatial/src/measure.rs`; `measure_bridge.rs`; `shell/global_tools.gd::MEASURE_MODES`, `section_strip.gd` |
+| Undo history and redo | Improved | `app.gd::open_undo_history`, `right_dock.gd::show_history`; `EngineBridge.redo_available` |
+| Unified tool bar | Improved | `shell/tool_bar.gd` |
+| Memory and GPU readouts | New | `menus.gd::_refresh_working_set_row`; `app.gd` `top_mem` |
+| Coach marks | New | `app.gd::_maybe_show_coach_marks` |
+| Setup is not a lock | Improved | `app.gd::_open_welcome_when_drawn`; phone uses `phone_project_picker.gd` |
+| Failed-open recovery | Improved | `app.gd::_load_project` (`last_open_refusal`) |
+
+### Map rendering and appearance
+
+| Feature | Kind | Where in the code |
+|---|---|---|
+| Flow-based wetness halo | New | `render.rs::build_hydro_wetness`, `hydro_wet_strength` |
+| Local contrast | New | `render.rs::apply_local_contrast` |
+| Forest stippling from canopy | New | `render.rs::land_color` (stipple block) |
+| Plate border and neatline | New | `render.rs::apply_border`; `map_overlay.gd` |
+| Editable elevation colour ramp | New | `render.rs::ElevationRamp`, `RAMP_PRESETS`; `lib.rs::set_ramp_mode` |
+| Reorderable raster layer stack | New | `render.rs::LayerStack`; `lib.rs::get_layer_stack`, `set_layer_stack` |
+| Quality tiers | New | `render.rs::QualityTier`, `recommended_quality_tier`; `lib.rs::set_quality_tier` |
+| Display P3 colour space | New | `render.rs::ColorSpace::DisplayP3`; `lib.rs::get_color_space` |
+| Colour grade | New | `render.rs::apply_color_grade`, `build_grade_influence` |
+| Two-scale ambient occlusion | Improved | `render.rs::build_ao` |
+| Configurable multi-sun relief | Improved | `render.rs` (`relief_lights`, `multi_sun_from_normal`) |
+| Rock exposure from real lithology | Improved | `render.rs::rock_material_col`, `litho_strength` |
+| Richer paper ground | Improved | `render.rs::paper_tone`, `paper_wash` |
+| Route-corridor and travel-cost map views | Improved | `cartalith-godot/src/sample_bridge.rs` (`corridor`, `travel_cost`) |
+| Interactive deep-zoom tiles | Improved | `lod_bridge.rs::lod_synthesize_tile`; `cartalith_terrain::amplify::amplify_region`; `render.rs::render_biome_tile_rgba` |
+
+### Urban layouts
+
+| Feature | Kind | Where in the code |
+|---|---|---|
+| Round towers on curtain walls | New | `shell/urban_layout_draw.gd` (`WALL_TOWER`) |
+| Deep-zoom-safe ground fills | Improved | `urban_layout_draw.gd::_fill_ground_polygon` |
 
 ## Unverified (left out of the list above)
 

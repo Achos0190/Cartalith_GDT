@@ -6,7 +6,7 @@ what's genuinely new in it versus everything already scoped, and — honestly �
 which parts are reachable soon versus which are a different product entirely.
 
 It is a **direction**, not a specification. The wireframe handoff
-(`design/cartalith-menu-structure.md`, `GUI_SHELL_SCOPE.md`) is the structural
+(`design/cartalith-menu-structure.md`, `archive/GUI_SHELL_SCOPE.md`) is the structural
 spec; this is the thing that spec is trying to become.
 
 ## What the render shows
@@ -31,7 +31,7 @@ genuinely different idea from the layer panel currently built.
 stippling, river networks with real hierarchy, hand-lettered settlement
 glyphs, a paper/vellum ground with a physical border. This is far beyond the
 current biome/hillshade renderer — it's the target
-`TERRAIN_APPEARANCE_SCOPE.md` is walking toward.
+`archive/TERRAIN_APPEARANCE_SCOPE.md` is walking toward.
 
 **Causal chains, drawn on the map.** Three annotated arrow-chains over the
 terrain:
@@ -80,7 +80,7 @@ golden-parity discipline exists precisely so these values mean something. A
 a genuine, defensible product differentiator — and it is buildable now, not
 after some future simulation rewrite.
 
-It is also the honest expression of `TERRAIN_APPEARANCE_RESEARCH.md` §30's
+It is also the honest expression of `archive/TERRAIN_APPEARANCE_RESEARCH.md` §30's
 own rule: *"the objective is to make the physical differences represented by
 the world model visually legible."* Causality is the deepest form of that.
 
@@ -90,11 +90,11 @@ the world model visually legible."* Causality is the deepest form of that.
 - Causal-chain explanation ("why is this here?") — every input above is
   already computed and, where not yet exposed, needs only a `#[func]`.
 - Layer-stack metaphor as a real UI treatment — pure Godot Control work.
-- Atlas-quality rendering — `TERRAIN_APPEARANCE_SCOPE.md`'s own milestone
+- Atlas-quality rendering — `archive/TERRAIN_APPEARANCE_SCOPE.md`'s own milestone
   2+, the largest single visual gap between today and this render.
 
 **Real, but a substantial engine effort each:**
-- Journeys / Logistics — `JOURNEY_PLANNER_SCOPE.md`, ~70 reference
+- Journeys / Logistics — `archive/JOURNEY_PLANNER_SCOPE.md`, ~70 reference
   functions, 6 scoped milestones, 2 landed.
 - Industry / Ports / Fortifications as first-class systems — Ports exist
   implicitly (sea routes need coastal settlements); Industry and
@@ -149,7 +149,7 @@ owner's call, and it is the single biggest open question this render raises.
      `build_travel_cost`, both surfaced in the explainer as `minerals` and
      `travel_cost`); their downstream halves are unbuilt, and were not
      invented to complete the picture.
-2. **Atlas rendering** (`TERRAIN_APPEARANCE_SCOPE.md` m2+) — closes the
+2. **Atlas rendering** (`archive/TERRAIN_APPEARANCE_SCOPE.md` m2+) — closes the
    largest purely-visual gap. **Milestone 2 done 2026-08-17**: the relief
    itself now reads — multidirectional hillshade (6 weighted lights, the
    primary NW sun still dominant) plus heightfield ambient occlusion, so

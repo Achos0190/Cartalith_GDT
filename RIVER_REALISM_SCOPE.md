@@ -93,7 +93,7 @@ was run except the frame captures in §1.7).
   the owner world), so a river carrying 600× the threshold scores `mag` 0.54 and the quadratic term
   0.88 cells: the order term (`0.45` per order) dominates. On the owner world (`width_k` 1/16) the
   bracket cannot exceed `0.28` cells for any order up to 8, so the `0.5` floor binds everywhere;
-  `RIVER_ZOOM_VISIBILITY_RESEARCH.md` RZ-0 measured "one value for the whole network (the floor at
+  `archive/RIVER_ZOOM_VISIBILITY_RESEARCH.md` RZ-0 measured "one value for the whole network (the floor at
   `width_k` = 1/16)" on every 40 075 km shape. `settle_join_widths` and `channel_lmax` do not change
   this. Derived, not measured: a full width of 1 cell is 19.6 km there, 0.46 px at the fit view
   (floored to `MIN_STROKE_PX` 1), 1.8 px at x4, 7.4 px at x16, 29 px at x64.
@@ -170,7 +170,7 @@ was run except the frame captures in §1.7).
 
 ### 1.4 How lakes are placed and filled
 
-`cartalith-civ::build_water_bodies` (`LAKE_FILL_RESEARCH.md` Part 2, re-opened at the symbols: `LAKE_DEPTH`
+`cartalith-civ::build_water_bodies` (`archive/LAKE_FILL_RESEARCH.md` Part 2, re-opened at the symbols: `LAKE_DEPTH`
 0.004, `LAKE_RAIN` 0.22, `wb_visit`, `fill_level`, `basin`, `basin_outlet`, `apply_lake_area_floor`,
 `water_body_topology`):
 
@@ -315,7 +315,7 @@ are the answer to these eight frames; RR-4 to what none of them has.
   fill `rgb(199,224,245)` with a 0.5 px outline that fades out above z14. Lessons: translucent lines
   that let the land show through, a width *class* ladder (not one width), no outline at close zoom, and
   the large river as an area.
-- **OSM Carto, OpenMapTiles, Mapbox** (fetched for `RIVER_ZOOM_VISIBILITY_RESEARCH.md` §1.1, not
+- **OSM Carto, OpenMapTiles, Mapbox** (fetched for `archive/RIVER_ZOOM_VISIBILITY_RESEARCH.md` §1.1, not
   re-fetched): class-gated appearance, width growing about 1.3–1.5× per zoom level, and the big river
   as a polygon with the line "biased toward the smaller end".
 - **Satellite colour** (USGS remote-sensing page, CONFIRMED): clear water, sediment-laden water (often
@@ -375,13 +375,13 @@ are the answer to these eight frames; RR-4 to what none of them has.
 - **Fill-Spill-Merge** (Barnes, Callaghan & Wickert 2021, *ESurf* 9, CONFIRMED abstract): runoff fills
   depressions which overflow into their neighbours, O(N log N), **no evaporation or infiltration term**:
   it is a fills-to-spill model, as this engine is today.
-- **The rule for a generator** (`LAKE_FILL_RESEARCH.md` Part 1(b), carried): a basin is a lake when
+- **The rule for a generator** (`archive/LAKE_FILL_RESEARCH.md` Part 1(b), carried): a basin is a lake when
   inflow (routed runoff plus rain on the pool) exceeds evaporation over the pool's area at the spill
   level; otherwise the level falls until the two balance (`level = min(spill, balance)`), and when the
   balance height is at the pit floor the basin is a playa. A spilling lake feeds an outlet river;
   an endorheic one has none, and is saline.
 - **What this tree already learned** (`lake_candidates_harness.rs`, candidate 2, read in its module doc
-  and in `LAKE_FILL_RESEARCH.md`): a balance with every constant a judgement "drains or shrinks large
+  and in `archive/LAKE_FILL_RESEARCH.md`): a balance with every constant a judgement "drains or shrinks large
   lakes, cuts a lake that feeds a river below its spill, and credits a lake beside a river with no
   inflow". So the bar for any balance is: no lake that today feeds a drawn river may lose its outlet, and
   a basin's inflow must be the routed discharge at its cells, not a guess.
@@ -627,7 +627,7 @@ LAKE_DEPTH` read per pixel on the screen (`cell_color`), the export (`pixel_at`)
 
 ### RR-T1. The river through a town layout: one curve for town and map (Ruling FE item 4; generation, behind `urban_river_smooth`)
 
-Routed here by Ruling FE item 4 (owner, 2026-11-15, *"under river realism"*) from `TOWN_GENERATOR_JUDGEMENT.md` change 3. The
+Routed here by Ruling FE item 4 (owner, 2026-11-15, *"under river realism"*) from `archive/TOWN_GENERATOR_JUDGEMENT.md` change 3. The
 judgement's requirement is that **the town and the map share one curve**. Designed and built 2026-11-22.
 
 **What ships before it, read at the symbols.** The town's river is the *traced* D8 polyline: `urban_adapter::um_water_ctx_box`

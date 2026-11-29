@@ -80,7 +80,7 @@ octave, peak amplitude is `a0·2^−j_lo·0.5`):
 The coarse terrain's own gradient per cell does **not** grow with width. The pipeline lays out the same
 geography in cells at every width; the fit frames of seed 1200 at 200, 1200 and 5000 km are the same coastline
 (`sheet_equivalence_native_vs_world_zoomed.png`, left column). The median land slope per cell on the shipped
-grids is of order 10⁻³ (`MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md` §2.2, cited, not re-measured here). So
+grids is of order 10⁻³ (`archive/MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md` §2.2, cited, not re-measured here). So
 the synthetic slope against the real slope is about 100× at the anchor, and about 10⁴× on a 40 075 km world.
 The light reads the gradient per coarse cell (`tile_shade_exag`), so on a world the noise is all the light
 sees.

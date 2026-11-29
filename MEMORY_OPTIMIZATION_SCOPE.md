@@ -18,7 +18,7 @@ assume).
 > subsections are §1-§8 of *The generation peak, measured field by field*
 > (§6 is the ranked R1-R8 list, §8 the binding-constraint verdict — both
 > cited from elsewhere). A bare §47, §50, §52 or §54 is a section of
-> **`GUI_GAP_REGISTER.md`**, and MEM-01…MEM-04 are that register's rows in
+> **`archive/GUI_GAP_REGISTER.md`**, and MEM-01…MEM-04 are that register's rows in
 > its §52. `STATUS.md`'s MEM-1…MEM-15 are a third, unrelated set of IDs for
 > this document's milestones.
 
@@ -190,7 +190,7 @@ finding.
 cartalith-civ`, `cargo clippy -p cartalith-civ -p cartalith-godot
 --all-targets` (clean for the new code), `cargo test --workspace` (0
 regressions), `godot4 --headless --quit main.tscn` (clean). Full
-account in the retired `cartalith-native/docs/CHANGELOG.md`.
+account in the retired `archive/CHANGELOG_native_retired.md`.
 
 ## Tracked budget line item: the global undo stack (added 2026-08-23)
 
@@ -268,9 +268,9 @@ found: on Android the largest single lever on this app's memory is neither the
 generation pipeline's field buffers nor the undo stack, but the **map overlay's
 canvas geometry**.
 
-Prompted by the owner after `GUI_GAP_REGISTER.md` §50 recorded 1 033 MB peak /
+Prompted by the owner after `archive/GUI_GAP_REGISTER.md` §50 recorded 1 033 MB peak /
 818 MB steady against 2026-08-20's 878 / 647 and explicitly did not diagnose it.
-Full account, with the bisection and the harness, in **`GUI_GAP_REGISTER.md`
+Full account, with the bisection and the harness, in **`archive/GUI_GAP_REGISTER.md`
 §52**. Hardware: OnePlus 6T, Android 15, 1080 × 2340, `_phone_scale` 2.748,
 Adreno 630. Metric `dumpsys meminfo` `TOTAL PSS` plus its per-category rows —
 **no previous device pass recorded the categories, and recording them is what
@@ -308,7 +308,7 @@ clean run.
 
 ### The hi-DPI pass costs 1.4 MB, and that closes the question it was raised for
 
-`GUI_GAP_REGISTER.md` §47's two fixes were the standing hypothesis. Bisected on
+`archive/GUI_GAP_REGISTER.md` §47's two fixes were the standing hypothesis. Bisected on
 one build with a runtime switch, four cold boots, `Gfx dev` at the welcome
 screen:
 
@@ -334,7 +334,7 @@ one afternoon: **869 / 902 / 916 / 937 / 963 / 1 029 MB** steady. A 160 MB sprea
 seeds inside one process: 916 / 1 069 / 1 069 / 1 073 / 1 073 / 1 072 MB.
 
 A real level increase since 2026-08-20 is likely (647 MB is well below the 869 MB
-floor above) and `GUI_GAP_REGISTER.md` §52's MEM-02 names a mechanism for it,
+floor above) and `archive/GUI_GAP_REGISTER.md` §52's MEM-02 names a mechanism for it,
 but the *percentage* is not supportable. **Any future Android memory figure in this document or in
 `ANDROID_BUILD_SCOPE.md` must state its seed**, the same way every golden test
 states its fixture.
@@ -382,7 +382,7 @@ This pass made `Preferences ▸ Memory ▸ Working set…` (then an opener for t
 Performance window) report Godot's own video/texture/buffer memory, the glyph
 raster cache in bytes, and the frame's draw-call and object counts, beside
 `OS.get_static_memory_usage()` and labelled as outside it. That closed
-`GUI_GAP_REGISTER.md` §50's registered "the app's own Memory row under-reports
+`archive/GUI_GAP_REGISTER.md` §50's registered "the app's own Memory row under-reports
 by about 4× on Android" (§52's MEM-04): the figure stayed honest about its own
 source, but was no longer the only figure on screen.
 
@@ -408,13 +408,13 @@ is this one.
 disk: `cartalith-engine/src/bake.rs` writes a persistent store namespaced by
 `world_key`, skips already-baked chunks, resumes partial bakes and has
 export/import entries. And the steady-state Android memory this pass measured
-is not stored data at all but per-frame canvas geometry — `GUI_GAP_REGISTER.md`
+is not stored data at all but per-frame canvas geometry — `archive/GUI_GAP_REGISTER.md`
 §52, summarised above — and a separate pass took the `draw_multiline` collapse
 up (it measured a no-op and was retired; see *The overlay's zoom cost* below).
 
 ### Method, and the one rule this pass inherited
 
-`GUI_GAP_REGISTER.md` §52 retired the previous Android baseline because no pass
+`archive/GUI_GAP_REGISTER.md` §52 retired the previous Android baseline because no pass
 had fixed the seed and six clean runs of one build spanned 869–1 029 MB. So
 **every figure below states its seed**, and the pipeline turns out to be the
 one part of this app where that does not matter — see "the seed does not move
@@ -565,7 +565,7 @@ Three seeds, same build, same grid, on the handset:
 | 999001 | 618.34 MiB | 243.39 MiB |
 
 **3.85 MiB of spread on the peak (0.6 %), and none at all on the resident
-figure.** `GUI_GAP_REGISTER.md` §52 measured 160 MB of seed-to-seed spread on
+figure.** `archive/GUI_GAP_REGISTER.md` §52 measured 160 MB of seed-to-seed spread on
 the app's `TOTAL PSS`. None of it is the generation pipeline. It is all
 downstream geometry — which is exactly what §52's MEM-02 concluded from the
 other side, now confirmed by elimination rather than by inference.
@@ -755,7 +755,7 @@ larger half.
 
 - **Dropping the six unused resource fields earlier is a worse trade than it
   looks.** They cost 61.45 MiB held from `build_resource_potentials` to just
-  after the trade balances, and the `ECONOMY_SCOPE.md` wiring genuinely needs
+  after the trade balances, and the `archive/ECONOMY_SCOPE.md` wiring genuinely needs
   the full fifteen-key vocabulary there. Recomputing them at that point means a
   second `build_resource_potentials` — **470 ms on the handset** — to save
   61 MiB that R3 already reaches more cheaply.
@@ -818,11 +818,11 @@ no `export_presets.cfg` or `Cargo.toml`.
 
 The section above registered two levers and pulled neither. Both were pulled
 here, on the same handset, with **the seed fixed at 123456** — the discipline
-`GUI_GAP_REGISTER.md` §52's MEM-03 (summarised above) demanded, and the first
+`archive/GUI_GAP_REGISTER.md` §52's MEM-03 (summarised above) demanded, and the first
 time this document's Android figures have had one. Two APKs from one frozen snapshot of `HEAD`, differing in
 `map_overlay.gd` alone; both report `generated · 26.3 s` at 2048 × 1311. Full
 account, including why the working tree could not be used as the baseline, in
-**`GUI_GAP_REGISTER.md` §54**.
+**`archive/GUI_GAP_REGISTER.md` §54**.
 
 ### Lever 1, `draw_multiline` for the dash loop: **a measured no-op**
 
@@ -892,7 +892,7 @@ four zooms × four pans — **16 of 16 frames byte-identical**.
 **Deliberately not taken here**: one long way crossing the window keeps a
 bounding box that covers it, so its whole run is walked and dashed. Per-segment
 culling would fix that and is a bigger change; registered in
-`GUI_GAP_REGISTER.md` §54 rather than folded into this pass.
+`archive/GUI_GAP_REGISTER.md` §54 rather than folded into this pass.
 
 ## R1, R2 and R3 landed: 618.81 → 518.92 MiB, −16.1 % (2026-08-25, same day)
 

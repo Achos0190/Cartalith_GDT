@@ -3,14 +3,14 @@
 Prompted by the owner, 2026-08-31: *"For 3d I'd like to first explore
 options... do some research on how to render the terrain as detailed as you
 can. Since we're in a game engine anyway."* This is research, matching the
-posture `TERRAIN_ARCHITECTURE_RESEARCH.md` and `HARDWARE_ACCELERATION.md`
+posture `archive/TERRAIN_ARCHITECTURE_RESEARCH.md` and `HARDWARE_ACCELERATION.md`
 already established for adjacent territory — **filed for Phase 3, nothing
 built, nothing scoped, no code or `project.godot` changes made writing it.**
 `ROADMAP.md`'s own "Not a phase: LOD and large worlds" section already
 named the trigger for exactly this: *"Godot's terrain plugins may cover the
 3D case... revisit when a concrete need appears rather than building it
 speculatively."* Phase 3 (`ROADMAP.md`) is now open and partially landed
-(the 2D-fidelity half — `TERRAIN_APPEARANCE_SCOPE.md` milestones 1-6); the
+(the 2D-fidelity half — `archive/TERRAIN_APPEARANCE_SCOPE.md` milestones 1-6); the
 3D drape itself is still unstarted. This document is that revisit.
 
 **Revised once, same day, on two owner corrections, both folded in below
@@ -111,10 +111,10 @@ anything, not assumed.
   footprint (`bounds: Region`) combined with its real min/max height is
   exactly the AABB a frustum-culling or coarse-occlusion pass over terrain
   chunks needs. Real, and important to state precisely: **unintegrated**.
-  `LOD_TILING_BASE_SCOPE.md` built it standalone with 24 real unit tests
+  `archive/LOD_TILING_BASE_SCOPE.md` built it standalone with 24 real unit tests
   (aggregate min/max correctness, rejection-without-full-traversal query
   behaviour) and it is not a dependency of any other crate today — the
-  tool system's later `PassBuffer`/`StageGraph` (`UNIFIED_TOOL_PLAN.md`
+  tool system's later `PassBuffer`/`StageGraph` (`archive/UNIFIED_TOOL_PLAN.md`
   milestone A) was built on `TiledField`/`DirtyTracker` from the same
   crate, **not** on `QuadTree`. See §"Visibility-driven rendering" below
   for what reusing it for real would take.
@@ -125,7 +125,7 @@ anything, not assumed.
   tiles 2D image space at fixed-aspect rectangular footprints (a pyramid
   level's tile aspect equals `(gw-1)/(gh-1)` regardless of depth), built
   and integrated for the 2D deep-zoom colour-raster LOD compositor
-  (`LOD_TILING_BASE_SCOPE.md`, "Bake / tile pyramid / persistent atlas /
+  (`archive/LOD_TILING_BASE_SCOPE.md`, "Bake / tile pyramid / persistent atlas /
   finalize", `STATUS.md` 2026-08-24). It has no notion of a `Camera3D`,
   camera distance, or screen-space error — it selects a 2D tile by view
   *scale*, not a 3D chunk by view *frustum*. Do not conflate the two: this
@@ -162,7 +162,7 @@ anything, not assumed.
   sandstone, shale, metamorphic), tectonically derived from age/boundary
   fields, not painted on. Already reaches the 2D renderer as
   `RenderCtx::lithology` and `litho_palette`/`rock_material_col`
-  (`TERRAIN_APPEARANCE_SCOPE.md` milestone 5).
+  (`archive/TERRAIN_APPEARANCE_SCOPE.md` milestone 5).
 - `material_weights` (`render.rs:2674`) — the real per-cell splat-weight
   function: `Weights { snow, rock, sand, wetland, canopy, grass, ... }`,
   a function of temperature, moisture, slope, roughness, TWI, aspect and
@@ -170,7 +170,7 @@ anything, not assumed.
   3D shader needs, and it already exists, tuned, for the 2D renderer.
 - `SplatTextures`/`SplatChannel`/`splat_sample` (`render.rs:245-318`) —
   real ground-texture blending already wired into `land_color` (milestone
-  7 of `TERRAIN_APPEARANCE_SCOPE.md`), i.e. the engine already blends real
+  7 of `archive/TERRAIN_APPEARANCE_SCOPE.md`), i.e. the engine already blends real
   raster textures by material weight, just for a flat 2D image today.
 - `cartalith_civ::build_biome_raster` (`cartalith-civ/src/lib.rs:851`).
 
@@ -185,7 +185,7 @@ anything, not assumed.
   AO input to a 3D material; not a substitute for real-time 3D AO if that
   is ever wanted.
 - `build_hydro_wetness`, `build_lights` (multi-sun weighted directions,
-  `TERRAIN_APPEARANCE_SCOPE.md` milestone 2's 6-light rig), `multi_sun_from_normal`.
+  `archive/TERRAIN_APPEARANCE_SCOPE.md` milestone 2's 6-light rig), `multi_sun_from_normal`.
 - `build_color_texture`/`cell_color` — the full baked RGBA8 map, Rayon-
   parallelized (milestone 6, 955→293 ms at 2048×1311). This is the exact
   texture the reference's own `_v3dGrabColor` reuses as the 3D drape, and
@@ -207,7 +207,7 @@ anything, not assumed.
   nothing bakes `(nx, ny, nz)` into a texture channel today. Cheap to add
   (see §C) but not free — it is new, if small, engine or shader work.
 - **No true atmospheric/distance falloff anywhere**, 2D or 3D.
-  `TERRAIN_APPEARANCE_RESEARCH.md` §19 and `VISION.md`'s own milestone list
+  `archive/TERRAIN_APPEARANCE_RESEARCH.md` §19 and `VISION.md`'s own milestone list
   both name "atmospheric distance effects" as still-unstarted even for the
   2D renderer.
 - **No GPU-safe path for anything noise-driven inside a 3D shader.**
@@ -262,7 +262,7 @@ already is (§"What the engine already produces" above) — built over
 `WorldState.field`, each node already carries the min/max height a
 frustum/AABB test needs. **It is reusable for view culling and it is not
 wired to anything today** — real, tested, standalone code, per
-`LOD_TILING_BASE_SCOPE.md`'s own "standalone, not wired in" discipline.
+`archive/LOD_TILING_BASE_SCOPE.md`'s own "standalone, not wired in" discipline.
 `cartalith_spatial::pyramid` is not a substitute here — it tiles 2D image
 space, not 3D bounding volumes (see above).
 
@@ -359,7 +359,7 @@ working streaming system from a naive one:
   border stitching** (generate matching edge geometry between adjacent
   LODs — CDLOD's own approach), and **morphing/geomorphing** (interpolate
   vertex positions smoothly between LOD levels over a transition band,
-  vertex-shader side — the technique `TERRAIN_ARCHITECTURE_RESEARCH.md`
+  vertex-shader side — the technique `archive/TERRAIN_ARCHITECTURE_RESEARCH.md`
   §4-§5 already names for the UDLOD/CDLOD reference architectures).
 
 Godot gives none of this for terrain specifically — chunk residency,
@@ -389,7 +389,7 @@ requiring no custom shader work to get a basic version working.
   a heightfield, where CDLOD-style discrete-with-morphing already solves
   the visible-pop problem more simply.
 - **CDLOD / UDLOD** (`fstrugar/CDLOD`, `kurtkuehnert/terrain_renderer`,
-  both already `TERRAIN_ARCHITECTURE_RESEARCH.md`'s primary references) —
+  both already `archive/TERRAIN_ARCHITECTURE_RESEARCH.md`'s primary references) —
   regular grid patches at a quadtree level chosen by camera distance/
   screen-space error, seams closed by morphing. This is candidate 2/4's
   combined mechanism in §A, and remains the best-fit answer for
@@ -846,7 +846,7 @@ and CPU-side chunk-selection work, not raw triangle throughput.
 
 Nested concentric rings of decreasing resolution around the camera,
 elevation held in a toroidal-addressed texture that scrolls as the camera
-moves (`TERRAIN_ARCHITECTURE_RESEARCH.md` §21-§23, Kühnert's Chunked
+moves (`archive/TERRAIN_ARCHITECTURE_RESEARCH.md` §21-§23, Kühnert's Chunked
 Clipmap) — designed for worlds far larger than can fit in memory.
 
 **Minimum capability class**: no hard floor, but the per-frame toroidal
@@ -1008,7 +1008,7 @@ missing control.
 - **`RenderingServer.get_current_rendering_driver_name() → String`** —
   `"vulkan"`, `"d3d12"`, `"metal"`, `"opengl3"`, `"opengl3_es"`, or
   `"opengl3_angle"` — useful for recognizing the ANGLE fallback this
-  project already hit once on desktop (`GUI_GAP_REGISTER.md` §14.1's
+  project already hit once on desktop (`archive/GUI_GAP_REGISTER.md` §14.1's
   `gl_compatibility` crash on an AMD card, worked around with
   `--rendering-driver opengl3_angle`) as a distinct, loggable state.
 - **`RenderingServer.get_video_adapter_name() → String`**,
@@ -1095,7 +1095,7 @@ applies with equal force to a forced-and-unsupported 3D code path). A
 forced `Standard` attempt on genuinely `Basic`-only hardware risks the
 kind of driver-specific instability this project has already measured
 once for real: the Compatibility-renderer crash on an AMD desktop GPU
-(`GUI_GAP_REGISTER.md` §14.1, worked around with `opengl3_angle`) is a
+(`archive/GUI_GAP_REGISTER.md` §14.1, worked around with `opengl3_angle`) is a
 concrete, real example of "the renderer runs, but not reliably" on
 hardware that nominally supports the mode — the force-enable control
 should say plainly that it may reproduce exactly that class of failure,
@@ -1121,7 +1121,7 @@ Not a shortlist — this is the pick, and the reasoning:
    section's ranked order adds exactly the pieces the owner's second
    correction asked for (visibility-driven rendering, not "draw the whole
    world"), in the order that pays back fastest. This composes into
-   exactly the CDLOD/UDLOD architecture `TERRAIN_ARCHITECTURE_RESEARCH.md`
+   exactly the CDLOD/UDLOD architecture `archive/TERRAIN_ARCHITECTURE_RESEARCH.md`
    already recommended — this document independently arrives at the same
    shape from the project's real, current data, hardware-capability
    landscape, and MMO/open-world precedent, not from re-reading that
@@ -1211,7 +1211,7 @@ per-cell values into weight textures (a straightforward addition
 alongside the existing colour-texture bake, not a new computation) and
 writing a triplanar-projected 3D splat shader to consume them — the
 *data* is the hard part of this kind of feature everywhere else, and here
-it already exists, tuned across `TERRAIN_APPEARANCE_SCOPE.md`'s five
+it already exists, tuned across `archive/TERRAIN_APPEARANCE_SCOPE.md`'s five
 appearance milestones.
 
 ### Water — real data exists; the 3D rendering integration is new
@@ -1233,7 +1233,7 @@ not started.
 
 ### Atmosphere and fog — the cheapest item on this list, because it's mostly a Godot feature, not an engine one
 
-`TERRAIN_APPEARANCE_RESEARCH.md` §19 and `VISION.md` both name atmospheric
+`archive/TERRAIN_APPEARANCE_RESEARCH.md` §19 and `VISION.md` both name atmospheric
 distance effects as unstarted even in 2D. For a 3D scene specifically,
 though, this is largely **free**: Godot's `WorldEnvironment` node ships
 distance fog, sky and volumetric fog as built-in features requiring zero
@@ -1407,7 +1407,7 @@ equivalence, presentation-only" use, on the same footing `render.rs`'s
 existing GPU classification already sits on, not a new exception to argue
 for.
 
-**`LOD_TILING_BASE_SCOPE.md`/`cartalith-spatial`**: this document proposes
+**`archive/LOD_TILING_BASE_SCOPE.md`/`cartalith-spatial`**: this document proposes
 `QuadTree<T>` as the real first caller of a structure that document
 scoped, tested (24 unit tests), and deliberately left **unintegrated** —
 "ready to be picked up... whenever Phase 3 or a real large-world need
@@ -1452,7 +1452,7 @@ not asserted from arithmetic.
 records is a 2D atlas-style map with a real 3D-looking layer-stack
 *metaphor* (translucent plates, not a navigable 3D terrain), and its own
 "Reachable now" list already separates atlas-quality 2D rendering (mostly
-done, `TERRAIN_APPEARANCE_SCOPE.md`) from anything requiring a real 3D
+done, `archive/TERRAIN_APPEARANCE_SCOPE.md`) from anything requiring a real 3D
 engine. This document's recommendation does not compete with that work —
 it is a different, additive capability (a navigable 3D viewport) VISION.md
 itself never specified as *the* target render, which stays a 2D atlas
@@ -1462,7 +1462,7 @@ target.
 
 ## Sources consulted
 
-- [`kurtkuehnert/terrain_renderer`](https://github.com/kurtkuehnert/terrain_renderer) — UDLOD/Chunked Clipmap, already `TERRAIN_ARCHITECTURE_RESEARCH.md`'s primary reference.
+- [`kurtkuehnert/terrain_renderer`](https://github.com/kurtkuehnert/terrain_renderer) — UDLOD/Chunked Clipmap, already `archive/TERRAIN_ARCHITECTURE_RESEARCH.md`'s primary reference.
 - [`fstrugar/CDLOD`](https://github.com/fstrugar/CDLOD) — quadtree/distance LOD reference.
 - [`TokisanGames/Terrain3D`](https://github.com/TokisanGames/Terrain3D) and its [platform support docs](https://terrain3d.readthedocs.io/en/latest/docs/platforms.html).
 - [`Zylann/godot_heightmap_plugin`](https://github.com/Zylann/godot_heightmap_plugin) and [issue #105, flat terrain on Android/GLES3](https://github.com/Zylann/godot_heightmap_plugin/issues/105).
@@ -1680,7 +1680,7 @@ here).
 - **Whether any of this is true off this desktop.** Every failing run
   above is one RX 7800 XT on one driver. The same matrix on other
   hardware is unknown, and this GPU already has a recorded history of
-  renderer-specific misbehaviour (`GUI_GAP_REGISTER.md` §14.1).
+  renderer-specific misbehaviour (`archive/GUI_GAP_REGISTER.md` §14.1).
 - **What the GPU path actually does on the 6T.** Unchanged from the
   parked text, and still the highest-value cheap unknown in this area:
   wgpu, wgpu-hal and ash *are* compiled into the shipped
@@ -1696,10 +1696,10 @@ here).
   `eprintln!` failure path is not routed to logcat. Opening
   **View ▸ Performance** on the handset after one generate answers it.
 - **Two stale cross-references, noted not fixed** (this document is not
-  their home): `TERRAIN_APPEARANCE_SCOPE.md:44` and `:814` both cite
+  their home): `archive/TERRAIN_APPEARANCE_SCOPE.md:44` and `:814` both cite
   `STATUS.md` for a finding that `gl_compatibility` cannot dispatch
   compute; `STATUS.md` contains no such statement, and the finding lives
-  in the retired `cartalith-native/docs/CHANGELOG.md`.
+  in the retired `archive/CHANGELOG_native_retired.md`.
 
 **Nothing here unparks 3D, and nothing here proposes changing
 `renderer/rendering_method`.** The Milestone 0 decision in §D — stay on

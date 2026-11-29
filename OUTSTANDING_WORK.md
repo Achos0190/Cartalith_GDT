@@ -2,7 +2,7 @@
 
 > **A router, not a status record.** Each line says what is left, who owns it, and the symbol to check.
 > **`cartalith-native/docs/STATUS.md` wins on any status**; a line here that disagrees with it is a bug in this file.
-> History, evidence, struck rows, count logs and the contradiction log are in `OUTSTANDING_WORK_ARCHIVE_2026-11-22.md`
+> History, evidence, struck rows, count logs and the contradiction log are in `archive/OUTSTANDING_WORK_ARCHIVE_2026-11-22.md`
 > (old "`OUTSTANDING_WORK.md` §N" citations resolve there). Re-open a line at its symbol before scheduling it
 > (`MISTAKES.md` preflight). When a line is done, delete it here and record it in `STATUS.md`. No "done" column.
 
@@ -46,7 +46,7 @@ GUI, then engine, then the LLM interface).
 - `map_overlay.gd`'s `_town_half_km` comment still says "planned box"; `forget_urban_layout(index)` does not re-read the boxes.
 - Landmark M8: six kinds still `buildable: false` (saddle, river crossing, temple, pilgrimage site, tomb, monument; the four cultural ones need designs). `cartalith-civ/src/landmark.rs` `kinds()`.
 - Landmark M9 remainder (verify). `LANDMARK_GENERATION_SCOPE.md`.
-- `ALIGNMENT_AUDIT.md` D29/H gaps: economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
+- `archive/ALIGNMENT_AUDIT.md` D29/H gaps: economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
 
 ### Rivers, water and terrain generation
 - River combs after Ruling EV: the stale-status fix (snapshot `WorldGen::stages` in `restore_new_world_rules`, restore in `revert_new_world_rules`) and the comb follow-ups. `DELTA_GEOMETRY_RESEARCH.md` §14.6; `comb_host`.
@@ -135,11 +135,11 @@ GUI, then engine, then the LLM interface).
 - Search field lag of 10-40 s on the 6T (not reproduced on desktop): time a keystroke on the device.
 
 ### Discipline, tests and documents
-- **Ruling IG:** apply `DOCS_RESTRUCTURE_PLAN_2026-11-29.md` (audit done, `95a54eb0`; owner answers recorded): move 115 files to `archive/`, lean rewrites of STATUS, the rulings, DECISIONS, MISTAKES and CLAUDE.md. Between batches, when no lane edits STATUS or OUTSTANDING.
+- **Ruling IG:** apply `archive/DOCS_RESTRUCTURE_PLAN_2026-11-29.md` (audit done, `95a54eb0`; owner answers recorded): move 115 files to `archive/`, lean rewrites of STATUS, the rulings, DECISIONS, MISTAKES and CLAUDE.md. Between batches, when no lane edits STATUS or OUTSTANDING.
 - Ruling BK: annotate existing code for a human auditor (large; batch log in the archive). `find_gaps.py`.
 - Defects left from the annotation pass (`STATUS.md` "Rust annotation pass"): the `GF11_*` constants duplicate `GF11_RULE`'s numbers with no agreement test; `lod_d4`'s `the_glacier_field_stays_inside_its_budget` asserts a constant against its own arithmetic; the three `landmark_dict_tests` are `#[ignore]`d; `export_session` has a module-wide `allow(dead_code)`.
 - (held: no HTML work, owner 2026-11-29) Reference: v2.71's function index and drift file (the file is in `reference/`; neither exists). `RC_ENGINE_CHANGES.md`.
-- Test hygiene: the staging file `MISTAKES_CANDIDATES_2026-10-26.md` remains.
+- Test hygiene: the staging file `archive/MISTAKES_CANDIDATES_2026-10-26.md` remains.
 
 ### Device passes (owner-run)
 - Ruling IF on the 6T and the Pad: select, drag, resize and hide a settlement's name with the Label tool; the right-click card (hold) on a hand-placed name.

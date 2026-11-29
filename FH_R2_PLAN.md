@@ -25,8 +25,8 @@ drift (`MISTAKES.md`, "Re-resolve a citation late in a long pass").
 
 | Source | What it says |
 |---|---|
-| `FACTION_HUB_DESIGN.md` §6, phase table, row **R2 — real attributes** | Custom religions carry axes (exclusivity, locus, institutional form) that drive coexistence, retention and the siting rule. Engine change: `belief.rs` dynamics, `SettlementReligionState` use, civ→urban faith wiring (S3). **Hard dependency on S1-S7 and the S3 ruling; changes generated output, so it needs a ruling and a golden/pin re-baseline plan.** "R2 is not designed here." |
-| `FACTION_HUB_DESIGN.md` §7, milestone row **FH-R2** | "blocked on the researched expansion S1-S7 and the S3 ruling … changes generated output" |
+| `archive/FACTION_HUB_DESIGN.md` §6, phase table, row **R2 — real attributes** | Custom religions carry axes (exclusivity, locus, institutional form) that drive coexistence, retention and the siting rule. Engine change: `belief.rs` dynamics, `SettlementReligionState` use, civ→urban faith wiring (S3). **Hard dependency on S1-S7 and the S3 ruling; changes generated output, so it needs a ruling and a golden/pin re-baseline plan.** "R2 is not designed here." |
+| `archive/FACTION_HUB_DESIGN.md` §7, milestone row **FH-R2** | "blocked on the researched expansion S1-S7 and the S3 ruling … changes generated output" |
 | `LARGE_ITEM_RULINGS.md` **Ruling CB item 8** (2026-10-11) | "FH-R2 (religion expansion S1 to S7 plus the S3 ruling): scheduled after editing-tools milestone F." |
 | `LARGE_ITEM_RULINGS.md` **Ruling CF item 5** (2026-10-12) | "FH-R2: proceed with a plan first. Draft the research read (S1-S7 location to be found or asked) and the re-baseline plan for owner sign-off before any code." |
 | `OUTSTANDING_WORK.md`, the FH-R2 row (section 2.11 area) | Routes here. |
@@ -48,13 +48,13 @@ published, not built … staged S1–S7/G1 with 8 owner decisions gating the lar
 wiring …)"). It was read in full for this plan on 2026-10-12 (revision 6).
 
 **Naming hazard.** Two other "S1-S7" sets exist in this tree and are **not** this one:
-`docs/research/settlement-generation-audit.md` / `docs/HANDOFF.md` (the source project's v1.17 settlement
+`archive/source-project-docs/research/settlement-generation-audit.md` / `archive/source-project-docs/HANDOFF.md` (the source project's v1.17 settlement
 refactor, S1 Site Profile … S7 Diagnostic overlays, shipped) and `STATUS.md`'s `RP-S1`…`RP-S7` (the GUI
 replacement stages). A brief that says "S3" must say "religion-expansion S3".
 
 **Recommendation for the owner (question Q0 below):** import the research document verbatim into the
-repository as `RELIGION_GOVERNMENT_EXPANSION_RESEARCH.md`, as was done for `HYDROLOGY_CLASSIFICATION_RESEARCH.md`
-and `LANDMARK_GENERATION_RESEARCH.md`, so the spec this plan depends on cannot drift or vanish outside git.
+repository as `archive/RELIGION_GOVERNMENT_EXPANSION_RESEARCH.md`, as was done for `archive/HYDROLOGY_CLASSIFICATION_RESEARCH.md`
+and `archive/LANDMARK_GENERATION_RESEARCH.md`, so the spec this plan depends on cannot drift or vanish outside git.
 
 ### 2.1 The stages, as the research document defines them
 
@@ -238,7 +238,7 @@ research doc's reading of `build_faith_sites`); a before/after image of three to
 ## 7. Milestones
 
 Each is one verified batch; per the standing cap, one builder lane plus a verifier, Opus for any lane that
-changes generated output (the `FACTION_HUB_DESIGN.md` tier rule for FH-5/FH-R1).
+changes generated output (the `archive/FACTION_HUB_DESIGN.md` tier rule for FH-5/FH-R1).
 
 | # | Milestone | Needs | Output change |
 |---|---|---|---|
@@ -278,12 +278,12 @@ them.
 
 | # | Question (research doc decision in brackets) | Recommended default |
 |---|---|---|
-| **Q0** | Import "Religion & Government Expansion" into the repository as `RELIGION_GOVERNMENT_EXPANSION_RESEARCH.md`, verbatim? | **Yes** — the spec should live in git |
+| **Q0** | Import "Religion & Government Expansion" into the repository as `archive/RELIGION_GOVERNMENT_EXPANSION_RESEARCH.md`, verbatim? | **Yes** — the spec should live in git |
 | **Q1** | Approve the axes and the classification of the existing 8; is `flame_creed` a dualist fire-temple religion or a confessional monotheism? [D1] | Approve the axes; `flame_creed` = **dualist, exclusive-leaning** (the research doc's "softest" call; keeps it distinct from `one_god`) |
 | **Q2** | Approve the 7 new religions; add `joined_teachings`? Should the new archetypes be eligible for fresh-faction defaults? [D2, D8] | Approve the 7; **no** `joined_teachings`; **exclude all new archetypes from `civ_default_religion`** in R2-1 so S1 moves no output; revisit defaults in a separately ruled pass |
 | **Q3** | Authorise S3, the civ→urban faith wiring that changes every affiliated town's generated output, with the re-baseline in §5? [D4] | **Yes, in two steps**: S3a (rite only) first, S3b after Q5 |
 | **Q4** | Approve S2's three terms (retention, competition, trade influx) and M2's bars, including replacing `belief_has_no_syncretic_equilibrium`? | **Yes**, bars as written in §6 |
-| **Q5** | Belief determinism for town rendering: run a fixed number of years at generation time, or persist the simulated state? [D5] | **Persist**, and have S3b read the persisted state, falling back to the faction religion alone when none exists (never a fabricated share). A fixed generation-time run adds cost to every generate (the 4096-wide generate already blocks ~5.8 s, `FACTION_HUB_DESIGN.md` §8) |
+| **Q5** | Belief determinism for town rendering: run a fixed number of years at generation time, or persist the simulated state? [D5] | **Persist**, and have S3b read the persisted state, falling back to the faction religion alone when none exists (never a fabricated share). A fixed generation-time run adds cost to every generate (the 4096-wide generate already blocks ~5.8 s, `archive/FACTION_HUB_DESIGN.md` §8) |
 | **Q6** | For a custom religion: free axis values, or base profile plus overrides? | **Base profile plus overrides**, so an unedited custom religion stays byte-identical to its base |
 | **Q7** | Add the per-faction religious-policy axis (S6) as part of FH-R2? [D7] | **Yes, after S2**, with every faction's default policy carrying an exactly neutral modifier (1.0 on retention and conversion), so adding the axis moves nothing until a policy is changed |
 | **Q8** | Fixed archetype list now, world-instanced religions (S7) later? [D3] | **Fixed list now**; S7 its own row |
@@ -324,8 +324,8 @@ scoped as G1 and approved by Ruling CZ.
 
 ## 10. What was opened for this plan
 
-`MISTAKES.md` (preflight table); `FACTION_HUB_DESIGN.md` §6-§9; `LARGE_ITEM_RULINGS.md` Rulings CB and CF;
-`OUTSTANDING_WORK.md` (FH-R2 row and the 2026-09-23 religion entry); `RELIGION_DIFFUSION_SCOPE.md` §3-§4;
+`MISTAKES.md` (preflight table); `archive/FACTION_HUB_DESIGN.md` §6-§9; `LARGE_ITEM_RULINGS.md` Rulings CB and CF;
+`OUTSTANDING_WORK.md` (FH-R2 row and the 2026-09-23 religion entry); `archive/RELIGION_DIFFUSION_SCOPE.md` §3-§4;
 `DECISIONS.md` §7p; the research document above. Code: `roster.rs` (`CIV_RELIGIONS`, `CIV_GOVERNMENTS`,
 `civ_default_religion`, `civ_default_government`, their tests), `belief.rs` (`belief_step`, `belief_seed`,
 `CIV_RELIGION_COUNT`, `belief_has_no_syncretic_equilibrium`), `religion_library.rs` (module doc),

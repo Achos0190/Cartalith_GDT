@@ -286,7 +286,7 @@ path, area, radius, cross-section, Δ vertical).
   sub-ring with room to spare. Freehand's eight sub-modes are exactly eight.
   Biome & Terrain Paint's three targets are exactly the three `PaintStamp` layers the
   engine has (`DCC_SHELL_SPEC.md` §4.5.2's own ruling).
-  **`SCULPT_FUNCTION_CHART.md` §2 permits this regrouping and forbids a
+  **`archive/SCULPT_FUNCTION_CHART.md` §2 permits this regrouping and forbids a
   renumbering**: `FEATURE_KEYS`' index is a seed input. The ring maps a slot
   to a feature *key* and never to a position.
 - **CIVIL's four tools are its four tools.** Journey is not a drag/click tool
@@ -326,7 +326,7 @@ path, area, radius, cross-section, Δ vertical).
    `UI_SHELL_DESIGN.md` applies to menus that open windows.
 6. **Customisation is later, not never** (fork F5). v1 ships the fixed layout
    above. Letting users re-slot the diagonals is Blender's and Procreate's
-   answer to power users. It belongs in the keymap editor `GUI_GAP_REGISTER.md`
+   answer to power users. It belongs in the keymap editor `archive/GUI_GAP_REGISTER.md`
    already proposes, where *"right-click a tool button → Assign to ring slot"*
    would sit beside *Assign shortcut*. **Partly delivered, 2026-10-26 (Ruling
    DH Q3, `CUSTOM_QUICK_BAR_SCOPE.md` CQ-4):** a user-pinned *ring dock* under

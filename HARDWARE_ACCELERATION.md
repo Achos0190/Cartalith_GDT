@@ -1,8 +1,8 @@
 # Hardware Acceleration & Adaptive Compute Architecture
 
 > **The earliest of three owner-supplied architecture documents, in lineage
-> order: this one** (2026-08-16) → `TERRAIN_ARCHITECTURE_RESEARCH.md` (v1.0,
-> tiling/LOD/clipmaps) → `HETEROGENEOUS_COMPUTE_RESEARCH.md` (v3.0, which
+> order: this one** (2026-08-16) → `archive/TERRAIN_ARCHITECTURE_RESEARCH.md` (v1.0,
+> tiling/LOD/clipmaps) → `archive/HETEROGENEOUS_COMPUTE_RESEARCH.md` (v3.0, which
 > explicitly integrates both). The later two supersede much of what follows.
 > Kept because it is the owner's original stated intent and because the scope
 > correction recorded below — static one-shot generation, not continuous
@@ -10,7 +10,7 @@
 >
 > **What was actually built from this line of research**:
 > `GPU_LAYER_INTEGRATION_SCOPE.md` (nine milestones) and
-> `GPU_COMPUTE_PILOT_SCOPE.md` before it. No capability-tier classifier,
+> `archive/GPU_COMPUTE_PILOT_SCOPE.md` before it. No capability-tier classifier,
 > diagnostics panel, telemetry system or adaptive scheduler exists, and none
 > is scheduled.
 
@@ -20,10 +20,10 @@
 this is **not** an active, hook-enforced directive — it's preserved here
 verbatim as the owner's stated intent, pending a proper scoping pass.
 
-This project's own working discipline (`README.md`, `MVP_SCOPE.md`,
+This project's own working discipline (`README.md`, `archive/MVP_SCOPE.md`,
 `ROADMAP.md`) is to scope a new phase of work in its own document — what it
 covers, what it explicitly doesn't, how "done" is measured — before writing
-implementation code against it, the same way `MVP_SCOPE.md` did for Phase 1
+implementation code against it, the same way `archive/MVP_SCOPE.md` did for Phase 1
 before any Rust was ported. This document is the owner's raw input for that
 scoping pass, not the scope itself. See the assistant's response in the
 conversation this was captured from for the open questions that need
@@ -373,7 +373,7 @@ Hardware capability determines execution strategy. The simulation model remains 
 2026-08-16 (owner's own observation: "currently on my system it doesn't
 seem to fully use the cpu"): confirmed `rayon` was never added as a
 dependency and every per-cell loop across the entire pipeline ran on a
-single thread, on a 16-logical-core machine. `CPU_MULTITHREADING_SCOPE.md`
+single thread, on a 16-logical-core machine. `archive/CPU_MULTITHREADING_SCOPE.md`
 covers this — and unlike GPU work, it needs none of §7a's carve-out,
 since parallelizing an existing per-cell loop changes nothing about the
 math, only execution order across already-independent cells. Given GPU
@@ -405,7 +405,7 @@ clearer, not before.
 ### 2026-08-20 — Multi-GPU: what it enumerates, and what splitting actually buys
 
 The "real idea, not yet scoped" directly above **is now built**, on the
-owner's direct instruction (2026-08-20). `GUI_GAP_REGISTER.md` PR-01/PR-02/
+owner's direct instruction (2026-08-20). `archive/GUI_GAP_REGISTER.md` PR-01/PR-02/
 PR-04/PR-05 are closed; `cartalith-gpu/src/multi.rs` is the code and
 `cartalith-gpu/tests/multi_gpu.rs` produced every number below on this
 machine. Nothing here is projected or scaled from another figure.

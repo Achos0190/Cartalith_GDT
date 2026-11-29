@@ -90,7 +90,7 @@ and lighting:
 | **Mobile** | Vulkan / Metal | 3D on modern phones |
 | **Forward+** | Vulkan | desktop 3D; poorly optimised on mobile |
 
-The MVP is a 2D map on desktop and Android (`../../MVP_SCOPE.md`), which points
+The MVP is a 2D map on desktop and Android (`../../archive/MVP_SCOPE.md`), which points
 at **Compatibility** — it reaches the most Android hardware and asks the least
 of it.
 
@@ -108,7 +108,7 @@ resizing. Hand-computed positions look right on your window and wrong on a phone
 
 Give every interactive control a minimum size that a thumb can hit. The MVP UI is
 a seed field, a resolution picker, a width field, and a generate button
-(`../../MVP_SCOPE.md` point 11) — small enough that getting the layout right
+(`../../archive/MVP_SCOPE.md` point 11) — small enough that getting the layout right
 costs almost nothing and skipping it produces a build that is unusable on the
 device it targets.
 

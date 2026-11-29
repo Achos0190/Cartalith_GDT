@@ -210,12 +210,12 @@ knowledge only.
   the sculpt and paint tools consume it (ET-D3, ET-D5), and `Preferences ▸ Stylus` (`menus.gd::_build_stylus_submenu`,
   Ruling EE) holds the pressure curve, the comfortable maximum, palm rejection (`stylus_input.gd::PALM_MS`) and the tester.
 
-**The design that exists:** `design/Cartalith Paint Toolbar.dc.html` draws the
+**The design that exists:** `archive/design/Cartalith Paint Toolbar.dc.html` draws the
 tool options bar with `spacing 18 %`, `max Δ ±420 m`, `pressure on`,
 `presets ▾` and `symmetry off`. That artboard is the later bar
 (`DCC_SHELL_SCOPE.md`'s canvas-precedence table), so its values are the design
-defaults below, by the "newer canvas wins" rule. `SCULPT_LIVE_SCOPE.md` L4 and
-`SCULPT_FUNCTION_CHART.md` §10 scope sculpt *spacing* and *mirror* as unbuilt
+defaults below, by the "newer canvas wins" rule. `archive/SCULPT_LIVE_SCOPE.md` L4 and
+`archive/SCULPT_FUNCTION_CHART.md` §10 scope sculpt *spacing* and *mirror* as unbuilt
 design. ET-D3 below is the build of those two items for sculpt; see `doc_notes`.
 
 ### 3.3 The look pipeline (for C, E and F)
@@ -591,7 +591,7 @@ is needed.
 - Add `spacing`, `pressure` (on/off plus target: size / softness for paint,
   strength for sculpt), `symmetry` (mode plus a centre picked on the map, drawn
   by `tool_overlay.gd`) and `scatter` to the tool options rows.
-- These follow `design/Cartalith Paint Toolbar.dc.html`'s two-row bar and its
+- These follow `archive/design/Cartalith Paint Toolbar.dc.html`'s two-row bar and its
   drawn defaults (`spacing 18 %`, `pressure on`, `symmetry off`).
 - `presets ▾` stays out of this milestone (no design for its contents).
 - `scatter` has no artboard. Derive its row from the bar's own vocabulary

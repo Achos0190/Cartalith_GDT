@@ -26,26 +26,27 @@ implementation of a published method carries the same standing.
 quietly withdraw attribution the HTML app has always given. Not MVP-blocking —
 but it belongs in Phase 1's definition of done, not discovered at release.
 
-**`docs/research/` holds the derivations** — 38 documents, each carrying the
+**The source project's `docs/research/` holds the derivations** — 38 documents, each carrying the
 citations and the reasoning for one subsystem. These are not background reading;
-they are why constants have the values they do. The ones the terrain MVP depends
-on:
+they are why constants have the values they do. Archived 2026-11-29 as
+`archive/source-project-docs/research/` (Ruling IG, owner answer: archived, with these links repointed).
+The ones the terrain MVP depends on:
 
 | Document | Grounds |
 |---|---|
-| `scale-invariant-terrain.md` | `terrainDetailK`, `riverFlowThresh`, channel initiation vs. map scale |
-| `natural-rivers.md`, `river-overhaul.md`, `multiscale-rivers.md` | drainage networks, Strahler order, stream burning |
-| `pipeline-order-audit.md` | why the generate() stages run in the order they do |
-| `solar-energy-budget.md`, `gravity-influence.md` | insolation, axial tilt, rotation, lapse rate |
-| `weather-model-v2.md`, `system-coupling-audit.md` | wind, moisture advection, climate↔erosion coupling |
-| `physical-model-tails.md`, `engine-optimization.md` | model limits and where they were deliberately cut |
+| `archive/source-project-docs/research/scale-invariant-terrain.md` | `terrainDetailK`, `riverFlowThresh`, channel initiation vs. map scale |
+| `archive/source-project-docs/research/natural-rivers.md`, `archive/source-project-docs/research/river-overhaul.md`, `archive/source-project-docs/research/multiscale-rivers.md` | drainage networks, Strahler order, stream burning |
+| `archive/source-project-docs/research/pipeline-order-audit.md` | why the generate() stages run in the order they do |
+| `archive/source-project-docs/research/solar-energy-budget.md`, `archive/source-project-docs/research/gravity-influence.md` | insolation, axial tilt, rotation, lapse rate |
+| `archive/source-project-docs/research/weather-model-v2.md`, `archive/source-project-docs/research/system-coupling-audit.md` | wind, moisture advection, climate↔erosion coupling |
+| `archive/source-project-docs/research/physical-model-tails.md`, `archive/source-project-docs/research/engine-optimization.md` | model limits and where they were deliberately cut |
 
-**Copy `docs/research/` into the new repository** — at minimum the six above.
+**Copy `docs/research/` into the new repository** — at minimum the six above (done; archived 2026-11-29 under `archive/source-project-docs/research/`).
 A Rust port whose constants have no reachable derivation is a port that will be
 "cleaned up" by someone who cannot see why 0.0004 is 0.0004.
 
 **Two of those briefs point one level deeper than this repository holds.**
-`docs/research/gravity-influence.md` and `docs/research/weather-model-v2.md`
+`archive/source-project-docs/research/gravity-influence.md` and `archive/source-project-docs/research/weather-model-v2.md`
 each open by saying they cross-reference an owner-authored note at the *source
 repository's root* — `Gravity influence.md` (546 lines) and `Weather Model.md`
 (737 lines) in `Cartalith_RC` (identical copies also sit in `Cartalith-Gen1`) —
@@ -72,7 +73,7 @@ thresholds (`mountainTh: 0.58`, `hillTh: 0.53`, `placeMapIcons`'s own defaults)
 and its ridge-clustering/z-order approach from studying **Nortantis**
 (AGPL-3.0). The reference discloses this only in an inline comment ("the
 Nortantis approach is studied for ALGORITHM only", v2.10 ~line 6915) and in
-`docs/BIOME_AND_VISUALS_PLAN.md` §B3, which chose that framing precisely to
+`archive/source-project-docs/BIOME_AND_VISUALS_PLAN.md` §B3, which chose that framing precisely to
 keep licensing unconstrained. The port inherits the constants (default scatter
 rules, `cartalith-assets/src/scatter.rs`); the disclosure should travel with
 them — the native credits screen is the natural home.

@@ -50,7 +50,7 @@ holds, with three corrections:
   true.** The uplift normalise begins with a **serial** `ss` running sum of
   `|stress|`. It is kept serial on purpose: a parallel float sum could round
   differently and flip the `ss < 1e-3` branch. That decision is recorded in
-  `CPU_MULTITHREADING_SCOPE.md`. The loop is O(n) with trivial work per cell, so the
+  `archive/CPU_MULTITHREADING_SCOPE.md`. The loop is O(n) with trivial work per cell, so the
   1–2% figure is not affected.
 - **The accumulation runs in *reverse* fill order**, highest first. The row says
   "in fill order". The meaning is the same, because donors must be finished before
@@ -363,7 +363,7 @@ worst element of 2.98e-7):
 - 3 seeds × 512², 1024² and 2048² × `world` false and true;
 - `iters` at the default 9 and the panel maximum; `deposit` 0, 0.3 and 1.0;
 - `uplift` 0 (the default) and one non-zero value. At 0 the uplift term is inert
-  (`EROSION_GEOLOGICAL_TIME_SCOPE.md` §4, *"The default has no uplift"*).
+  (`archive/EROSION_GEOLOGICAL_TIME_SCOPE.md` §4, *"The default has no uplift"*).
 
 Each tolerance is set from the measured worst with its headroom stated, and each
 is mutation-tested per `MISTAKES.md`.

@@ -63,7 +63,7 @@ Three rules decide the rest:
 
 | Thing | Where | State |
 |---|---|---|
-| The owner's "measurement quick buttons" | `tool_bar.gd` — `DccToolBar._build_measure_tools()`, `_measure_button()`, `MEASURE_GROUP_POINT`, `MEASURE_GROUP_VERTICAL`; the canvas is `design/Cartalith Measurement Toolbar.dc.html` | Drawn as **button groups inside the tool options bar** (`DccShell` `tool_options_row`). **They exist only while Measure is armed** — `DccToolBar.mode` follows `app.tool_armed` |
+| The owner's "measurement quick buttons" | `tool_bar.gd` — `DccToolBar._build_measure_tools()`, `_measure_button()`, `MEASURE_GROUP_POINT`, `MEASURE_GROUP_VERTICAL`; the canvas is `archive/design/Cartalith Measurement Toolbar.dc.html` | Drawn as **button groups inside the tool options bar** (`DccShell` `tool_options_row`). **They exist only while Measure is armed** — `DccToolBar.mode` follows `app.tool_armed` |
 | The brush settings | `tool_bar.gd` — `_build_sculpt_options()`, `_build_paint_options()`, and the ET-D5 third row `build_brush_controls(parent, app, tool)` (spacing, pressure, scatter, symmetry; called by the Way tool's row too) | Appear only when Sculpt or Paint (or Way) is armed. Driven by `tool_armed`, `generation_finished`, `world_loaded` |
 | The tool palette bar | `app.gd` — `_install_tool_palette_bar()`, `tool_palette_bar`, `_tool_palette_row`, `set_domain_tools()`, `_strip_entries()`, `_rebuild_tool_strip()`, `_sync_tool_strip()`; `dcc_widgets.gd::tool_strip()` | A bar **of its own above the options bar**, **off the phone**, rebuilt on `workspace_changed`. Its comment records why it is not a prefix on the options bar: the palette (135–287 px) plus the options bar's up-to-1 440 px pushed the window's minimum width past 1 600 px |
 | The options bar's fit rules | `dcc_shell.gd` — `tool_options_row`; on a tablet the row sits in a horizontal scroller; `DccApp.set_tool_options(build)` wraps `DccShell.set_tool_options` | Heights from `DccTheme.role_px("h_tool_options")` (40 desktop, 56 tablet per `DESIGN_HANDOFF.md`). On the phone the options bar is the **bottom sheet** (MAP / GENERATE tabs drive its detent; PLAN and MORE open overlays) |
@@ -465,7 +465,7 @@ branch cites this scope or its ruling.
    static, so the notice lives on it, and every writer of an input of the chip's state announces it.
 8. **Pins of the assistant leak intent.** A visible Assistant chip tells a
    shoulder-surfer an LLM is configured. Minor; `assistant_button = false` hides it.
-9. **Stale prose.** `MAP_CONTEXT_SCOPE.md` §5.2 rule 6 and F5, `GUI_GAP_REGISTER.md`'s
+9. **Stale prose.** `MAP_CONTEXT_SCOPE.md` §5.2 rule 6 and F5, `archive/GUI_GAP_REGISTER.md`'s
    keymap-editor proposal and `shortcuts_dialog.gd` describe customisation as
    "later". *Mitigation:* when CQ-4 lands, fix those sentences in the same change
    (*MISTAKES.md* "Change behaviour").

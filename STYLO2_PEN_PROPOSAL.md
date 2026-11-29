@@ -110,7 +110,7 @@ So:
 | 3 | Slide encoding | ASCII `"film <pos>"` | the Kotlin parses `<pos>` as **hex** (`toIntOrNull(16)`) | one captured line (SP-3) |
 | 4 | Double tap and keys | a BLE notification | an AI-written project (not evidence) claims a key `F20` only in the pen's presentation mode; another OnePlus pen sends `F21` to every app on ColorOS 16 [secondary: S20]; Krita and Drawpile translate F21 [verified: K14, K15 of the earlier research] | SP-0 |
 | 5 | Battery notify | *"Battery change — battery notify char — byte"* | no UUID given, and the Kotlin does not subscribe to it | SP-3: query on a timer until the characteristic is named |
-| 6 | `stylus-input.md` | listed as the standard-input reference | not yet supplied | when it arrives, compare with `drafts/stylus-input/` |
+| 6 | `stylus-input.md` | listed as the standard-input reference | not yet supplied | when it arrives, compare with `archive/drafts/stylus-input/` |
 
 The pack's characteristic `18093046-…` is the one LineageOS's own pen service uses [verified there: L7 of the earlier
 research, code marked `Assisted-by: LLM`], which is partial, independent support for the GATT layout.
@@ -152,7 +152,7 @@ by page; where two sources disagree, both are given.
 | **Krita** | — | Tablet settings offer *"Use Mouse Events for Right and Middle clicks"* for tablets that report no side buttons; on Android, *"Treat page up/down keys as right/middle mouse buttons"* (Xiaomi). The pop-up palette opens with a right click. Its Qt fork translates OnePlus's `F21` key to a middle click, on unconditionally | — | — | [verified: docs.krita.org tablet settings and pop-up palette pages; K15 of the earlier research]; default button bindings [unconfirmed] |
 | **Clip Studio Paint** | Pencil double tap: set only in iPadOS's settings; squeeze defaults to CSP's Quick Access palette | Galaxy S Pen: *"Clip Studio Paint commands can be executed by pressing the pen button on the S Pen"*, assigned in CSP's Air Action Settings | — | — | [verified: tips.clip-studio.com article 555]; the double-tap FAQ [unconfirmed: search excerpt] |
 | **Infinite Painter** | Touch double-tap and long-press are separate "Gestures" | A "Stylus" section *"sets functions for the finger and the stylus buttons"*, shown only once a pressure-sensitive stylus is detected; it warns that secondary buttons *"may send non-standard codes"* | — | — | [verified: docs.infinitestudio.art settings]; the warning [verified: K6 of the earlier research] |
-| **Concepts** | "customisable gestures"; options not read | Finger Action can be set to pan | — | — | [unconfirmed: search excerpt]; finger action [verified: `MAP_INTERACTION_RESEARCH.md` §4] |
+| **Concepts** | "customisable gestures"; options not read | Finger Action can be set to pan | — | — | [unconfirmed: search excerpt]; finger action [verified: `archive/MAP_INTERACTION_RESEARCH.md` §4] |
 | **ArtRage** | not documented in what was found | per-stylus tool settings; pressure, tilt, barrel rotation | — | — | [unconfirmed: search excerpt] |
 | **Samsung S Pen (Air actions)** | Button double press and gestures, **per app** ("App actions") and system-wide ("Anywhere actions"); the S Pen Framework converts them to `KeyEvent`s for apps that declare them | press and hold opens Camera by default | — | **shown in the Air command menu; a low-battery notice at about 20 %** | [verified: K11 of the earlier research for the framework]; the rest [unconfirmed: samsung.com support excerpts] |
 | **Wacom (driver)** | — | Pro Pen 3D: upper button right click, middle Pan/Zoom; Pan/Scroll moves the canvas while the cursor stays put | **Touch Ring, Photoshop default: brush size**; zoom and scroll elsewhere; per-application tabs | the driver's own UI | [unconfirmed: 101.wacom.com and support.wacom.com excerpts] |
@@ -176,7 +176,7 @@ analogue [unconfirmed: negative search].
 
 **So no map-making or GIS app read here maps a pen's side input to anything.** What they share is the split this
 project already adopted: the pen draws, the finger navigates (Field Maps' stylus lock, QField's hover activation;
-Ruling EC; `MAP_INTERACTION_RESEARCH.md` pattern E). Cartalith's pen side inputs would be borrowed from drawing apps.
+Ruling EC; `archive/MAP_INTERACTION_RESEARCH.md` pattern E). Cartalith's pen side inputs would be borrowed from drawing apps.
 
 ### 3.3 Conventions that bind this proposal
 
@@ -238,7 +238,7 @@ paint, Region, Territory, Lasso, Way) against cost and misfire risk [judgement].
   re-placing the finger anywhere on the strip continues from the current value, as a scroll wheel does [judgement]. A
   dead band of 2 positions absorbs jitter until SP-5 measures it.
 - **Options:** Off · Brush size · Zoom (`viewport_host.gd`'s zoom about the screen centre, `ZOOM_BUTTON_STEP` 1.35 per N
-  positions) · Timeline year (`dcc_shell.gd::tl_set_year`, the one year writer `PC_SHELL_PROPOSAL.md` names) · Brush
+  positions) · Timeline year (`dcc_shell.gd::tl_set_year`, the one year writer `archive/PC_SHELL_PROPOSAL.md` names) · Brush
   strength.
 - **Feedback:** the brush ring (`tool_overlay.gd::set_brush_cursor`) redraws at the new size at the pen's hover
   position, or the screen centre if the pen is out of range; the year strip moves for a year scrub.
@@ -327,7 +327,7 @@ Stylo 2 ──BLE──> CartalithPen (Kotlin v2 plugin, .aar)          Android 
 - `shell/pen_link.gd`, owned by the app like `CommandIndex`. On a platform without the singleton, every method is a
   no-op and `state()` returns `"absent"`; the Stylus settings show the Pen link rows greyed with *"Needs a OnePlus
   Stylo 2 on Android"*. Nothing errors on desktop, the 6T, or another tablet.
-- **Settings** in the Stylus section drafted in `drafts/stylus-input/01_dcc_settings_stylus.gd` (per install, never in a
+- **Settings** in the Stylus section drafted in `archive/drafts/stylus-input/01_dcc_settings_stylus.gd` (per install, never in a
   world save): `pen_link_on` (default **false**), `double_tap_drawing` / `_placing` / `_none`, `slide_drawing` /
   `_placing` / `_none`, `low_battery_chip`.
 - **The slide accumulator:** keeps the last position and time; a report more than 250 ms after the previous one starts a
@@ -357,7 +357,7 @@ floor costs nothing on the device this is for.
 
 - The export preset changes `gradle_build/use_gradle_build=false` to `true`, and the Android build template must be
   installed in the project. That is an edit to `export_presets.cfg` under the owner's scoped authorisation (the
-  precedent `ANDROID_BUILD_SCOPE.md` §1.3 records), and it changes the APK recipe (`GUI_GAP_REGISTER.md`'s build and
+  precedent `ANDROID_BUILD_SCOPE.md` §1.3 records), and it changes the APK recipe (`archive/GUI_GAP_REGISTER.md`'s build and
   drop notes).
 - It also unblocks what the Gradle build was the obstacle for: Ruling AV's vault-folder `.aar`, and SH-10 if the owner
   ever wanted it. **This proposal asks for neither**; it only notes that the cost would be paid once.
@@ -408,7 +408,7 @@ measured on the Pad 3; desktop runs only prove absence handling.
 ### 9.1 What does not change
 
 - The standard-input work goes ahead as drafted: SH-2, SH-3, SH-4, SH-5, SH-6 and SH-9 in
-  `cartalith-native/drafts/stylus-input/` (being built now; this proposal adds nothing to them and changes none).
+  `archive/drafts/stylus-input/` (being built now; this proposal adds nothing to them and changes none).
 - No plugin, no Gradle, no `BLUETOOTH_CONNECT`, no BLE. The pen's double tap, slide and battery stay unused.
 
 ### 9.2 What is still possible inside EE

@@ -24,7 +24,7 @@ names, for each source, whether I fetched the page or only saw a search
 summary of it.
 
 **Two rulings bind everything below** (`LARGE_ITEM_RULINGS.md`, quoted in
-`ASSET_LIBRARY_SCOPE.md`'s header):
+`archive/ASSET_LIBRARY_SCOPE.md`'s header):
 
 - **Ruling F (2026-09-07):** packs stay `.zip`, and their format stays
   identical to the HTML app's. Every tool here therefore writes **pixels and
@@ -165,7 +165,7 @@ The table leads to three facts that shape this proposal:
   does both: `AssetImporter.importPackZip` ("Load an existing pack ZIP … into
   the library for editing", v2.10 line 27067), and `window._alImportPackZip`
   absorbs a header-loaded pack into the library (line 27933).
-  `ASSET_LIBRARY_SCOPE.md` §6 records this as "a named non-port". I found it
+  `archive/ASSET_LIBRARY_SCOPE.md` §6 records this as "a named non-port". I found it
   routed nowhere in `OUTSTANDING_WORK.md`.
   **So nobody can open an existing pack and refine it today.** They can only
   rebuild it slot by slot from loose PNGs.
@@ -428,7 +428,7 @@ what might be needed to convert LINE ART to proper assets. In the html
 version the lines weren't solid enough and often it became a blobby mess."*
 
 The data, the method table, the PhotoCraft comparison and the citations are
-in `LINEART_METHODS_RESEARCH_2026-10-18.md`. The frames and the generator are
+in `archive/LINEART_METHODS_RESEARCH_2026-10-18.md`. The frames and the generator are
 in `cartalith-native/docs/evidence/lineart-2026-10-18/`. This section holds
 the recommendation, the milestone and the owner questions. Every number below
 was produced today by that generator, on four synthetic samples:

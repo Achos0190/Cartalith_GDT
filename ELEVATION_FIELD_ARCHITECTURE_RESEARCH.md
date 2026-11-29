@@ -10,7 +10,7 @@ This is **research and a proposed design, not a scope document**. It was
 written with no milestone scheduled; EF-0, EF-1, EF-3, EF-6 and Ruling N's
 two halves have since been built from it, and EF-9 was authorised by Ruling
 AZ — its build plan is §8. Status is `cartalith-native/docs/STATUS.md`'s, not
-this file's. It follows `REFERENCE_MAP_RECONSTRUCTION_RESEARCH.md`'s
+this file's. It follows `archive/REFERENCE_MAP_RECONSTRUCTION_RESEARCH.md`'s
 own shape: findings checked at the symbol, a numbered design, then owner
 questions.
 
@@ -32,7 +32,7 @@ only to read:
 - **`viewport_host.gd`'s `_raster()` sets `TEXTURE_FILTER_NEAREST` on
   `map_view`.** The comment above it quotes the owner directly: *"the moment
   a cell occupies more than one screen pixel the base raster shows visibly
-  blocky single-cell squares"* — the exact complaint `LOD_TILING_INTEGRATION_SCOPE.md`
+  blocky single-cell squares"* — the exact complaint `archive/LOD_TILING_INTEGRATION_SCOPE.md`
   was written to fix.
 - **Below the LOD-tile threshold, that's the whole picture.** Above it,
   `lod_tile.gdshader` composites `lod_bridge::synthesize_tile_rgba`'s output —
@@ -56,7 +56,7 @@ structure — rather than a smoother rendering of the same coarse samples.
   `RC_ENGINE_CHANGES.md` §6h.1 measured the reference's own 24-bit atlas
   packing recovers everything an f32 source carries; 32-bit recovered "not
   one more" level. This document does not touch that finding.
-- **`cartalith_terrain::amplify_region`** (`UNIFIED_TOOL_PLAN.md` milestone
+- **`cartalith_terrain::amplify_region`** (`archive/UNIFIED_TOOL_PLAN.md` milestone
   E) already synthesizes real new elevation detail — *"an upsample of a
   height field plus world-space fBm detail tapered by local relief and faded
   out underwater"* (the module's own header). It is deterministic (pure
@@ -70,7 +70,7 @@ structure — rather than a smoother rendering of the same coarse samples.
   `DirtyTracker` remains, called from `cartalith-engine/src/sculpt_commit.rs`.
   The bullet below is kept as written.)*
 - **`cartalith_spatial::{QuadTree<T>, TiledField<T>, DirtyTracker}`** are
-  real, generic, tested primitives — and **unwired**. `LOD_TILING_INTEGRATION_SCOPE.md`
+  real, generic, tested primitives — and **unwired**. `archive/LOD_TILING_INTEGRATION_SCOPE.md`
   says so itself: *"no quadtree-driven viewport exists at all... zero [live
   wiring]."* `DirtyTracker` already tracks per-tile `dirty`/`reason`/`version`
   and is the mechanism `PassBuffer` uses for sculpt-draft edits — the same
@@ -300,7 +300,7 @@ re-deriving it is always an option) and cached (per the reference's own
 verbatim at `Cartalith Gen1 v2.11.html:10974` — real code, not a design
 guess) for as long as it's useful. `cartalith-io`'s already-proposed
 `LodTiles` persisted-pyramid save-archive entry (`SAVEFILE_COMPAT.md`,
-`LOD_TILING_INTEGRATION_SCOPE.md`) is the natural home for baked/edited tiles
+`archive/LOD_TILING_INTEGRATION_SCOPE.md`) is the natural home for baked/edited tiles
 that should survive a save/load, distinct from tiles that are cheap to
 re-derive and don't need to.
 
@@ -1206,7 +1206,7 @@ reaches that.
 
 **Principle.** Strugar's CDLOD (*Continuous Distance-Dependent Level of Detail
 for Rendering Heightmaps*, JGGT 14(4), 2009; cited in `docs/research/lod extra
-info.md` §3.3 and `TERRAIN_ARCHITECTURE_RESEARCH.md`) picks every vertex's level
+info.md` §3.3 and `archive/TERRAIN_ARCHITECTURE_RESEARCH.md`) picks every vertex's level
 from a continuous function of position (distance) and morphs over the end of
 each level's range, so neighbouring nodes of different levels agree where they
 meet. EF-9.4 now does the same with **importance in place of distance**, in

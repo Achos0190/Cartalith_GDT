@@ -4,7 +4,7 @@
 
 This document **defines** milestones LOD-D0 to LOD-D7. It does not track them:
 status lives only in `cartalith-native/docs/STATUS.md`. It was planned on
-2026-09-13 from the owner-supplied research note `docs/research/lod extra info.md`,
+2026-09-13 from the owner-supplied research note `research/lod extra info.md`,
 Ruling K in `LARGE_ITEM_RULINGS.md`, and a symbol-level map of what this workspace
 already has.
 
@@ -127,8 +127,8 @@ drift), chosen by `_lodBuildTileRGBA` when `state.mode === 'biome'`.
 
 ## Relation to the other LOD documents
 
-**`LOD_TILING_BASE_SCOPE.md`** built `cartalith-spatial` standalone.
-**`LOD_TILING_INTEGRATION_SCOPE.md`** owns tiers Z1–Z5 and milestones M0–M3; M1,
+**`archive/LOD_TILING_BASE_SCOPE.md`** built `cartalith-spatial` standalone.
+**`archive/LOD_TILING_INTEGRATION_SCOPE.md`** owns tiers Z1–Z5 and milestones M0–M3; M1,
 the interactive deep-zoom tiles, is what this document extends.
 
 **Nothing here re-scopes Z3** (streaming the base raster), **Z4** (export) **or the
@@ -149,7 +149,7 @@ two of them, and both are owner questions:
 ## Rules that apply to every milestone
 
 - **Nothing moves an existing golden.** New stages are gated the way
-  `TerrainAppearance` gated its milestones (`TERRAIN_APPEARANCE_SCOPE.md`,
+  `TerrainAppearance` gated its milestones (`archive/TERRAIN_APPEARANCE_SCOPE.md`,
   *Rules every milestone here holds*): inert under `js_reference()`, on in
   `default()`. `golden_parity_render.rs` stays unedited.
 - **Parity class is stated per milestone.**
@@ -564,8 +564,8 @@ detail change continuously with ground scale.
 **Non-goals:** new hydrology; channels the flow field does not carry; vector rivers
 (a separate backlog row, reverted 2026-09-13).
 
-*2026-09-28: adjusted by `RIVERS_IN_MAP_SCOPE.md`.* The "per-tile river SDF"
-this section describes is the same mechanism `RIVERS_IN_MAP_SCOPE.md`'s RIM-1
+*2026-09-28: adjusted by `archive/RIVERS_IN_MAP_SCOPE.md`.* The "per-tile river SDF"
+this section describes is the same mechanism `archive/RIVERS_IN_MAP_SCOPE.md`'s RIM-1
 proposes building sooner, as a per-pixel distance field merged with RV-4's
 `shore_field` rather than a separate per-tile threshold. When RIM-1 lands,
 this section's river SDF should be read as "RIM-1's field, sampled per tile,"
@@ -604,7 +604,7 @@ four stages and is the identity at `0.0`; `cartalith-terrain/src/amplify.rs`,
 **2026-10-17, Ruling CI:** the open question above is decided. The app's deep-zoom
 tiles key the zoom detail to kilometres and change its decay (`KmZoomDetail`,
 `TerrainAppearance::zoom_detail_km`), with the relief taper moved into ground
-units and given an elevation term (`MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md`
+units and given an elevation term (`archive/MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md`
 §2.2). `js_reference()` keeps the reference schedule. The law and the measured
 ladder are in `DECISIONS.md` §7p's 2026-10-17 entry; status is `STATUS.md`'s.
 
@@ -672,7 +672,7 @@ terrain tiles' own worker pool and in-flight cap. The shell side is
 ## Parked, and out of this document
 
 - **3D:** parked since 2026-08-31, and Ruling K confirms it.
-- **Clipmap geometry and streaming:** outside `LOD_TILING_INTEGRATION_SCOPE.md`'s
+- **Clipmap geometry and streaming:** outside `archive/LOD_TILING_INTEGRATION_SCOPE.md`'s
   boundary.
 - **A glaciation model:** not chosen.
 - **Microdetail beyond `add_zoom_detail`:** the research says only after the physical
@@ -722,7 +722,7 @@ it must not overlap a GUI verifier's tree.
    *Default:* CPU with a worker (D6), per appearance M6's measured verdict and to stay
    on the golden-verified path.
 5. **D3's colour-space morph borrows the CDLOD blending idea**, and
-   `LOD_TILING_INTEGRATION_SCOPE.md` rules out "anything resembling … clipmaps".
+   `archive/LOD_TILING_INTEGRATION_SCOPE.md` rules out "anything resembling … clipmaps".
    *Default:* rule it inside scope — it is a 2D shader blend with no geometry or
    paging — and record the ruling against that bullet.
 6. **Do info and debug views need deep-zoom tiles (D7)?**
