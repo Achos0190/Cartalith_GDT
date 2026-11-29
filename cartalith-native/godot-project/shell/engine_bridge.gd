@@ -1720,7 +1720,10 @@ func river_paint_params() -> Dictionary:
 ## table (each town's market on the map) is never rebuilt here on the main thread: after a sea-level move, a sculpt,
 ## an open or a parameter write the engine answers the last table (the markers stay where they were drawn) and builds
 ## the new one on a thread of its own (`set_markers_async`); `_market_poll` lands it and re-asks through
-## `bank_params_changed`. With `wait` true (the default: an export copy, which must not bake a table still being
+## `bank_params_changed`. The bank points themselves (9 to 84 ms a zoom step at 2 048 cells) are built the same way
+## since the zoom regression's last cause (owner report 2026-11-23 (b)): a step already built is answered from the
+## engine's per-step cache, a new one is built on a thread (`WorldGen.bank_points_poll`, landed by `_market_poll`)
+## and the last offsets are answered until it lands. With `wait` true (the default: an export copy, which must not bake a table still being
 ## built, and every probe) the answer is the exact one for the world as it stands.
 func settlement_bank_offsets(ppc: float, gap_px: float, wait := true) -> PackedVector2Array:
 	if generating or not _has("settlement_bank_offsets"):
@@ -1733,25 +1736,32 @@ func settlement_bank_offsets(ppc: float, gap_px: float, wait := true) -> PackedV
 		_market_poll()
 	return r
 
-## Ruling HU: true while `_market_poll` waits on the markers' job, so one waiter runs.
+## Ruling HU: true while `_market_poll` waits on the markers' jobs, so one waiter runs.
 var _market_polling := false
 
-## Ruling HU: waits for the markers' job (`WorldGen.market_points_poll`: 0 running, 1 landed, 2 none), checking every
-## 50 ms of idle time and never while a generation holds the engine; when a table lands, `bank_params_changed` makes
-## the map ask for its markers again (`MapOverlay.bank_stale`), which now finds the table built.
+## Ruling HU: waits for the markers' jobs, checking every 50 ms of idle time and never while a generation holds the
+## engine: the markers' table (`WorldGen.market_points_poll`) and, since the zoom regression's last cause (owner
+## report 2026-11-23 (b)), the bank points for one zoom step (`WorldGen.bank_points_poll`); each answers 0 running,
+## 1 landed, 2 none. Each landing emits `bank_params_changed`, which makes the map ask for its markers again
+## (`MapOverlay.bank_stale`), and that ask finds the landed table or starts the next job; the wait ends when
+## neither job runs.
 func _market_poll() -> void:
 	if _market_polling or not is_inside_tree():
 		return
 	_market_polling = true
-	var state := 0
-	while state == 0 and is_inside_tree():
+	var bank := _has("bank_points_poll")
+	while is_inside_tree():
+		var m := 0
+		var b := 2
 		if not generating:
-			state = world_gen.market_points_poll()
-		if state == 0:
-			await get_tree().create_timer(0.05).timeout
+			m = world_gen.market_points_poll()
+			b = world_gen.bank_points_poll() if bank else 2
+		if m == 1 or b == 1:
+			bank_params_changed.emit()
+		if m == 2 and b == 2:
+			break
+		await get_tree().create_timer(0.05).timeout
 	_market_polling = false
-	if state == 1:
-		bank_params_changed.emit()
 
 ## Ruling EQ item 4 (owner, 2026-11-11): the map view's live size, the window the river opening share is taken
 ## in (`WorldGen::set_river_view_size`). True when the law's fit moved, so the caller re-applies the shader's

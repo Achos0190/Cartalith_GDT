@@ -622,6 +622,61 @@ pub(crate) struct MarketJob {
     handle: std::thread::JoinHandle<(Vec<Option<(f64, f64)>>, f64)>,
 }
 
+/// **The marker's bank points for one density, off the main thread** (zoom regression, owner report 2026-11-23 (b)):
+/// the [`WorldGen::bank_state_key`] and the `(ppc, gap)` bits they are built for, and the thread that answers them.
+/// Before this the map's marker call built them in place, 9 to 84 ms of one frame on every new zoom step at 2 048
+/// cells (`docs/evidence/zoom-regression-2026-11-23/bank_async_2026-11-29.txt`).
+pub(crate) struct BankJob {
+    state: u64,
+    at: (u32, u64),
+    /// The `world_epoch` it was started on.
+    epoch: u64,
+    handle: std::thread::JoinHandle<Vec<Option<(f64, f64)>>>,
+}
+
+/// Everything [`bank_points_in`] reads, owned or shared (`WorldGen::bank_snap` fills it), so the same function runs
+/// on the main thread for an exact caller and on a thread of its own for the live map. Holds no Godot value and
+/// nothing behind a `RefCell`.
+pub(crate) struct BankSnap {
+    geom: std::sync::Arc<RiverGeometry>,
+    index: std::sync::Arc<StrokeIndex>,
+    a: TerrainAppearance,
+    drawn: Option<std::sync::Arc<crate::town_water::DrawnWater>>,
+    field: std::sync::Arc<Vec<f32>>,
+    water_bodies: Vec<u8>,
+    gw: usize,
+    gh: usize,
+    sea_level: f64,
+    /// Each settlement's cell centre (traced frame, cells), in `get_settlements()` order.
+    centres: Vec<(f64, f64)>,
+    /// Each settlement's market ([`WorldGen::market_points`] or its async form), the same order.
+    markets: Vec<Option<(f64, f64)>>,
+    ppc: f32,
+    gap_px: f64,
+    /// The river zoom law in force where the snapshot was taken (`river_stroke::scale`): it is a process-wide value
+    /// read through a thread-local override, so the worker holds the main thread's own to give its exact answer.
+    law: (f32, f32),
+}
+
+/// Every settlement's bank point ([`bank_point`]) from a [`BankSnap`]: `None` per settlement that stays on its cell
+/// centre. The one body behind both `WorldGen::bank_points_at` (in place) and the live map's job, so the two cannot
+/// disagree. Must never read anything but the snapshot.
+pub(crate) fn bank_points_in(s: &BankSnap) -> Vec<Option<(f64, f64)>> {
+    let _law = crate::river_stroke::ScaleGuard::hold(Some(s.law));
+    let (gw, gh) = (s.gw, s.gh);
+    // Ruling HN: and not where the map DRAWS lake or sea (`town_water::DrawnWater`, the traced frame less a
+    // half): the cell test alone called a point dry that the smooth shore puts in the sea, and a capital at a
+    // river's mouth was stood in it and not laid out (seed 483920 #4 at 2 048 x 1 536).
+    let dry = |x: f64, y: f64| {
+        x >= 0.0 && y >= 0.0 && (x as usize) < gw && (y as usize) < gh && {
+            let k = y as usize * gw + x as usize;
+            f64::from(s.field[k]) >= s.sea_level && s.water_bodies.get(k).is_none_or(|&c| c == 0) && s.drawn.as_ref().is_none_or(|w| w.class_at(&s.field, x - 0.5, y - 0.5) == crate::town_water::LAND)
+        }
+    };
+    let q = BankQuery { geom: &s.geom, index: &s.index, a: &s.a, ppc: s.ppc, gap: s.gap_px.max(0.0) / f64::from(s.ppc), dry: &dry, wide: widest_half(&s.geom, &s.a), ground: None, reach_widths: None, same_bank: true };
+    s.centres.iter().zip(&s.markets).map(|(&c, &m)| bank_point(&q, c, m, Some(MARKET_FIRST_BANK))).collect()
+}
+
 /// Everything [`market_table`] reads, owned (Ruling HU; `WorldGen::market_snap` fills it). Holds no Godot value
 /// and nothing behind a `RefCell`, so it can be moved to another thread.
 pub(crate) struct MarketSnap {
@@ -1022,28 +1077,147 @@ impl WorldGen {
     /// that stays on its cell centre. `None` with no world, a non-positive
     /// density or no drawn network.
     fn bank_points_at(&self, ppc: f32, gap_px: f64) -> Option<Vec<Option<(f64, f64)>>> {
+        if !self.bank_ready(ppc) {
+            return None;
+        }
+        // Ruling HM: each marker on its market's bank (`market_points`). Ruling HU: off the main thread when the shell
+        // asked for that (`set_markers_async`); a probe's census reads the exact table.
+        let markets = if self.markers_async.get() { self.market_points_marker() } else { self.market_points() };
+        Some(bank_points_in(&self.bank_snap(ppc, gap_px, markets)?))
+    }
+
+    /// Whether [`Self::bank_snap`] can answer at `ppc`: a generated world with settlements, a positive density and a
+    /// drawn network. Asked **before** the markers' table, which can be costly to build (or start a job) and is
+    /// wanted for nothing on a world with no drawn river.
+    fn bank_ready(&self, ppc: f32) -> bool {
+        self.civ.is_some() && matches!(self.source.as_ref(), Some(crate::WorldSource::Generated(_))) && ppc > 0.0 && self.bank_index().is_some()
+    }
+
+    /// Everything [`bank_points_in`] reads for density `ppc` and gap `gap_px` with the markers' table `markets`;
+    /// `None` with no world, a non-positive density or no drawn network.
+    fn bank_snap(&self, ppc: f32, gap_px: f64, markets: Vec<Option<(f64, f64)>>) -> Option<BankSnap> {
         let (Some(civ), Some(crate::WorldSource::Generated(ws))) = (self.civ.as_ref(), self.source.as_ref()) else { return None };
         if !(ppc > 0.0) {
             return None;
         }
         let (geom, index) = self.bank_index()?;
-        let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
+        Some(BankSnap {
+            geom,
+            index,
+            a: self.appearance(),
+            drawn: self.town_water(),
+            field: ws.field.clone(),
+            water_bodies: civ.water_bodies.clone(),
+            gw: self.gw.max(0) as usize,
+            gh: self.gh.max(0) as usize,
+            sea_level: self.sea_level,
+            centres: civ.settlements.iter().map(|s| (s.placement.x as f64 + 0.5, s.placement.y as f64 + 0.5)).collect(),
+            markets,
+            ppc,
+            gap_px,
+            law: crate::river_stroke::scale(),
+        })
+    }
+
+    /// One hash of everything [`bank_points_in`] reads but the density and the gap, taken from [`BankSnap`]'s
+    /// fields: the drawn rivers and their index (`river_network_key_str`), the terrain, sea level and drawn water
+    /// the dry test reads (`drawn_water_key`; `CivData::water_bodies` is built from the same), the settlements'
+    /// cells ([`Self::civ_shape_hash`]), the markers' table itself, the look's two river terms
+    /// `river_px_width` reads (`river_width`, `river_translucency`) and the zoom law (`river_stroke::scale`).
+    /// In-process only. Must grow with [`BankSnap`].
+    fn bank_state_key(&self, markets: &[Option<(f64, f64)>]) -> u64 {
+        use std::hash::{Hash, Hasher};
+        let mut h = std::collections::hash_map::DefaultHasher::new();
+        self.river_network_key_str().hash(&mut h);
+        self.drawn_water_key().hash(&mut h);
+        self.civ_shape_hash(&mut h);
+        for m in markets {
+            m.map(|(x, y)| (x.to_bits(), y.to_bits())).hash(&mut h);
+        }
         let a = self.appearance();
-        // Ruling HN: and not where the map DRAWS lake or sea (`town_water::DrawnWater`, the traced frame less a
-        // half): the cell test alone called a point dry that the smooth shore puts in the sea, and a capital at a
-        // river's mouth was stood in it and not laid out (seed 483920 #4 at 2 048 x 1 536).
-        let drawn = self.town_water();
-        let dry = |x: f64, y: f64| {
-            x >= 0.0 && y >= 0.0 && (x as usize) < gw && (y as usize) < gh && {
-                let k = y as usize * gw + x as usize;
-                f64::from(ws.field[k]) >= self.sea_level && civ.water_bodies.get(k).is_none_or(|&c| c == 0) && drawn.as_ref().is_none_or(|w| w.class_at(&ws.field, x - 0.5, y - 0.5) == crate::town_water::LAND)
+        (a.river_width.to_bits(), a.river_translucency.to_bits()).hash(&mut h);
+        let (fit, start) = crate::river_stroke::scale();
+        (fit.to_bits(), start.to_bits()).hash(&mut h);
+        h.finish()
+    }
+
+    /// **The live map's bank points, never built on the main thread** (zoom regression, owner report 2026-11-23
+    /// (b); the same pattern as Ruling HU's [`Self::market_points_marker`]). A table already built for this world
+    /// state at this `(ppc, gap)` is answered from the per-step cache (zooming back to a step costs nothing);
+    /// else a job is started for it (one at a time: an ask while one runs is taken up when it lands, through
+    /// [`Self::bank_points_poll`] and the shell re-asking) and the last table answered meanwhile, so each marker
+    /// stays where it was drawn for the few frames the job takes. With no last table for this roster (the first
+    /// ask on a world, a settlement added or removed) the table is built in place, once, so no marker is ever
+    /// drawn at a cell centre inside a river while a job runs.
+    fn bank_points_marker(&self, ppc: f32, gap_px: f64) -> Option<Vec<Option<(f64, f64)>>> {
+        let n = self.civ.as_ref()?.settlements.len();
+        if !self.bank_ready(ppc) {
+            return None;
+        }
+        let markets = self.market_points_marker();
+        let state = self.bank_state_key(&markets);
+        let at = (ppc.to_bits(), gap_px.to_bits());
+        {
+            let mut c = self.bank_cache.borrow_mut();
+            if c.0 != state {
+                *c = (state, HashMap::new());
             }
+            if let Some(v) = c.1.get(&at) {
+                let v = v.clone();
+                *self.bank_last.borrow_mut() = Some((self.world_epoch, v.clone()));
+                return Some(v);
+            }
+        }
+        // The last table, for this world and roster only: another world's markers are never shown on this one.
+        let last = self.bank_last.borrow().clone().filter(|(e, v)| *e == self.world_epoch && v.len() == n).map(|(_, v)| v);
+        let Some(last) = last else {
+            let v = bank_points_in(&self.bank_snap(ppc, gap_px, markets)?);
+            self.bank_cache.borrow_mut().1.insert(at, v.clone());
+            *self.bank_last.borrow_mut() = Some((self.world_epoch, v.clone()));
+            return Some(v);
         };
-        let q = BankQuery { geom: &geom, index: &index, a: &a, ppc, gap: gap_px.max(0.0) / f64::from(ppc), dry: &dry, wide: widest_half(&geom, &a), ground: None, reach_widths: None, same_bank: true };
-        // Ruling HM: each marker on its market's bank (`market_points`). Ruling HU: off the main thread when the shell
-        // asked for that (`set_markers_async`); a probe's census reads the exact table.
-        let markets = if self.markers_async.get() { self.market_points_marker() } else { self.market_points() };
-        Some(civ.settlements.iter().zip(markets).map(|(s, m)| bank_point(&q, (s.placement.x as f64 + 0.5, s.placement.y as f64 + 0.5), m, Some(MARKET_FIRST_BANK))).collect())
+        if self.bank_job.borrow().is_none() {
+            let snap = self.bank_snap(ppc, gap_px, markets)?;
+            let handle = std::thread::spawn(move || bank_points_in(&snap));
+            *self.bank_job.borrow_mut() = Some(BankJob { state, at, epoch: self.world_epoch, handle });
+            self.bank_jobs.set(self.bank_jobs.get() + 1);
+        }
+        Some(last)
+    }
+
+    /// **Lands the live map's bank-points job** ([`Self::bank_points_marker`]) when it has finished: `1` when a
+    /// table landed (the shell then asks for its markers again, `EngineBridge._market_poll`), `0` while the job
+    /// runs, `2` with no job. A table is filed under the world state it was built for, so one built for a world
+    /// that has since changed is never answered: the re-ask finds no table for the state as it stands and starts
+    /// the next job. Main thread only, like every call on this object.
+    #[func]
+    fn bank_points_poll(&self) -> i64 {
+        match self.bank_job.borrow().as_ref() {
+            None => return 2,
+            Some(j) if !j.handle.is_finished() => return 0,
+            Some(_) => {}
+        }
+        let Some(job) = self.bank_job.borrow_mut().take() else { return 2 };
+        let Ok(v) = job.handle.join() else { return 2 };
+        let mut c = self.bank_cache.borrow_mut();
+        if c.0 != job.state {
+            *c = (job.state, HashMap::new());
+        }
+        c.1.insert(job.at, v.clone());
+        drop(c);
+        // Kept as the last table only for the world it was built on (a job outlives nothing but a state change).
+        if job.epoch == self.world_epoch {
+            *self.bank_last.borrow_mut() = Some((job.epoch, v));
+        }
+        1
+    }
+
+    /// How many bank-points jobs [`Self::bank_points_marker`] has started on this object (`jobs`) and how many
+    /// per-step tables its cache holds for the world as it stands (`cached`). Diagnostic for a probe
+    /// (`tools/bank_async_drive.gd`); nothing in the shell reads it.
+    #[func]
+    fn bank_points_stats(&self) -> VarDictionary {
+        vdict! { "jobs" => i64::from(self.bank_jobs.get()), "cached" => self.bank_cache.borrow().1.len() as i64 }
     }
 
     /// **Ruling HM: where settlement `s`'s town is laid out**, when that is
@@ -1737,7 +1911,10 @@ impl WorldGen {
             return PackedVector2Array::new();
         }
         let gap = if gap_px < 0.0 { MARKER_GAP_PX } else { gap_px };
-        let (Some(civ), Some(pts)) = (self.civ.as_ref(), self.bank_points_at(ppc as f32, gap)) else { return PackedVector2Array::new() };
+        // The live map's markers never build their bank points in place (`bank_points_marker`); every other
+        // caller (an export copy, a probe) gets the exact answer for the world as it stands.
+        let pts = if self.markers_async.get() { self.bank_points_marker(ppc as f32, gap) } else { self.bank_points_at(ppc as f32, gap) };
+        let (Some(civ), Some(pts)) = (self.civ.as_ref(), pts) else { return PackedVector2Array::new() };
         pts.iter()
             .zip(&civ.settlements)
             .map(|(p, s)| p.map_or(Vector2::ZERO, |p| Vector2::new((p.0 - (s.placement.x as f64 + 0.5)) as f32, (p.1 - (s.placement.y as f64 + 0.5)) as f32)))
@@ -2064,6 +2241,45 @@ mod tests {
         assert!(!cover(faint), "rank {faint} is at alpha {} at the opening view: not drawn yet", alpha(faint));
         assert!(cover(solid), "rank {solid} is at alpha {}: drawn", alpha(solid));
     }
+    /// Protects the live map's bank-points job (zoom regression, 2026-11-29): [`bank_points_in`] answers from its
+    /// snapshot's own zoom law whatever thread it runs on, so the job's table is the one the main thread would
+    /// build. The river here is rank 1, which the snapshot's law `(1, 1)` draws at 1 px per cell and the
+    /// process-wide default law (fit 0.46, start 0.044) hides; on the calling thread a different held law must not
+    /// leak in either. MUTATION: dropping `ScaleGuard::hold(Some(s.law))` from `bank_points_in` leaves the worker's
+    /// marker on its cell (`None`).
+    #[test]
+    fn the_bank_points_job_answers_from_its_snapshots_law_on_any_thread() {
+        let mut r = run(&[(2.5, 10.5), (8.5, 10.5), (14.5, 10.5)], 0.4);
+        r.ranks = vec![1.0; 3];
+        let geom = std::sync::Arc::new(RiverGeometry { runs: vec![r] });
+        let snap = || BankSnap {
+            index: std::sync::Arc::new(StrokeIndex::new(&geom)),
+            geom: geom.clone(),
+            a: TerrainAppearance::default(),
+            drawn: None,
+            field: std::sync::Arc::new(vec![1.0; 20 * 20]),
+            water_bodies: vec![0; 20 * 20],
+            gw: 20,
+            gh: 20,
+            sea_level: 0.5,
+            centres: vec![(8.5, 10.6), (8.5, 3.5)],
+            markets: vec![None, None],
+            ppc: 1.0,
+            gap_px: 0.0,
+            law: (1.0, 1.0),
+        };
+        let here = {
+            let _other = ScaleGuard::hold(Some((1.0, 0.044)));
+            bank_points_in(&snap())
+        };
+        let s = snap();
+        let there = std::thread::spawn(move || bank_points_in(&s)).join().expect("the job's thread");
+        let p = there[0].expect("the worker moved the marker out of the drawn river");
+        assert!((p.1 - 11.0).abs() < 1e-6, "one-pixel stroke, half a cell south of the line: {p:?}");
+        assert_eq!(there[1], None, "a centre far from the river stays");
+        assert_eq!(here, there, "the same table on either thread");
+    }
+
     /// A query over `geom` for Ruling HM's tests: as drawn at `ppc` with `gap`
     /// cells, or on the ground with minimum `ground`; all ground dry.
     fn hm<'a>(geom: &'a RiverGeometry, index: &'a StrokeIndex, a: &'a TerrainAppearance, ppc: f32, gap: f64, ground: Option<f64>, same_bank: bool) -> BankQuery<'a> {

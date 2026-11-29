@@ -7,7 +7,7 @@ rm -rf $S; mkdir -p $S/target/debug $S/appdata $S/out
 cp -r $SRC $S/godot-project
 cp $DLL $S/target/debug/cartalith_godot.dll
 # untracked import files from the owner's tree
-(cd C:/Users/Vincent/Cartalith_GDT/cartalith-native/godot-project && find . -name '*.import' -o -name '*.uid' | grep -v "^./.godot" | cpio -pdmu $S/godot-project 2>/dev/null) 
+(cd C:/Users/Vincent/Cartalith_GDT/cartalith-native/godot-project && find . -name '*.import' -o -name '*.uid' | grep -v "^./.godot" | tar -cf - -T - | tar -xf - -C $S/godot-project) 
 cp -rn C:/Users/Vincent/Cartalith_GDT/cartalith-native/godot-project/.godot $S/godot-project/ 2>/dev/null
 if [ -n "$IMPORT" ]; then rm -f $S/godot-project/.godot/global_script_class_cache.cfg; fi
 sed -i "s/^config\/name=.*/config\/name=\"zoomscratch_$TAG\"/" $S/godot-project/project.godot

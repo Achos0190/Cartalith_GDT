@@ -1,0 +1,35 @@
+completed 
+ok    the switch is on and the world has settlements (the control)  -- 234 settlements
+SEA LEVEL 0.50 -> 0.51: main-thread builds 0 -> 0, job tables 1 -> 2 (last 1106 ms); the shell's marker call 69.5 ms; longest frame in 4 s 38 ms
+ok    SEA LEVEL 0.50 -> 0.51: no table built on the main thread  -- { "main": 0, "worker": 2, "last_ms": 1105.8709, "jobs": 1 }
+ok    SEA LEVEL 0.50 -> 0.51: a table landed from the job  -- { "main": 0, "worker": 2, "last_ms": 1105.8709, "jobs": 1 }
+ok    SEA LEVEL 0.50 -> 0.51: the markers are the exact ones once landed  -- 234 markers
+ok    SEA LEVEL 0.50 -> 0.51: the change moved the table (the control)  -- { "main": 0, "worker": 2, "last_ms": 1105.8709, "jobs": 1 }
+ok    SEA LEVEL 0.50 -> 0.51: the map's markers stand where the landed table puts them  -- 0 of 234 markers elsewhere at ppc 2.378
+SCULPT a stroke, committed: main-thread builds 0 -> 0, job tables 2 -> 3 (last 1088 ms); the shell's marker call 81.1 ms; longest frame in 4 s 38 ms
+ok    SCULPT a stroke, committed: no table built on the main thread  -- { "main": 0, "worker": 3, "last_ms": 1088.4382, "jobs": 2 }
+ok    SCULPT a stroke, committed: a table landed from the job  -- { "main": 0, "worker": 3, "last_ms": 1088.4382, "jobs": 2 }
+ok    SCULPT a stroke, committed: the markers are the exact ones once landed  -- 234 markers
+ok    SCULPT a stroke, committed: the change moved the table (the control)  -- { "main": 0, "worker": 3, "last_ms": 1088.4382, "jobs": 2 }
+ok    SCULPT a stroke, committed: the map's markers stand where the landed table puts them  -- 0 of 234 markers elsewhere at ppc 2.378
+OPEN the save made before the sea-level move: main-thread builds 0 -> 1, job tables 3 -> 3 (last 1631 ms); the shell's marker call 22.9 ms; longest frame in 4 s 260 ms
+FAIL  OPEN the save made before the sea-level move: no table built on the main thread  -- { "main": 1, "worker": 3, "last_ms": 1630.9457, "jobs": 2 }
+FAIL  OPEN the save made before the sea-level move: a table landed from the job  -- { "main": 1, "worker": 3, "last_ms": 1630.9457, "jobs": 2 }
+ok    OPEN the save made before the sea-level move: the markers are the exact ones once landed  -- 234 markers
+ok    OPEN the save made before the sea-level move: the change moved the table (the control)  -- { "main": 1, "worker": 3, "last_ms": 1630.9457, "jobs": 2 }
+ok    OPEN the save made before the sea-level move: the map's markers stand where the landed table puts them  -- 0 of 234 markers elsewhere at ppc 2.378
+PARAMETER WRITE urban_wall_hug: main-thread builds 1 -> 1, job tables 3 -> 4 (last 1306 ms); the shell's marker call 13.3 ms; longest frame in 4 s 45 ms
+ok    PARAMETER WRITE urban_wall_hug: no table built on the main thread  -- { "main": 1, "worker": 4, "last_ms": 1306.3144, "jobs": 3 }
+ok    PARAMETER WRITE urban_wall_hug: a table landed from the job  -- { "main": 1, "worker": 4, "last_ms": 1306.3144, "jobs": 3 }
+ok    PARAMETER WRITE urban_wall_hug: the markers are the exact ones once landed  -- 234 markers
+ok    PARAMETER WRITE urban_wall_hug: the change moved the table (the control)  -- { "main": 1, "worker": 4, "last_ms": 1306.3144, "jobs": 3 }
+ok    PARAMETER WRITE urban_wall_hug: the map's markers stand where the landed table puts them  -- 0 of 234 markers elsewhere at ppc 2.378
+SEA LEVEL DRAG, 10 steps: main-thread builds 1 -> 1, jobs started 2, tables landed 1; the slowest marker call 65.3 ms
+ok    DRAG: no table built on the main thread  -- { "main": 1, "worker": 5, "last_ms": 1068.549, "jobs": 5 }
+ok    DRAG: one job at a time (1 to 4 started for 10 steps) and a table landed  -- 2 started, 1 landed
+ok    DRAG: once settled the markers are the exact ones  -- 234 markers
+ok    EXPORT: the export copy builds
+EXPORT right after sea level 0.60: ppc 10.37, 0 of 234 markers differ between the last table and the exact one; 0 of the copy's stand elsewhere than the exact
+FAIL  EXPORT: the last table differs from the exact one (the control)  -- 0
+ok    EXPORT: the copy's markers are the exact ones  -- 0 elsewhere
+RESULT FAIL (3)

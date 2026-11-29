@@ -1,0 +1,39 @@
+Zoom regression, last cause: MapOverlay._bank_sync -> WorldGen::settlement_bank_offsets, 2026-11-29.
+
+1. Profile at the symbol (temporary eprintln timings inside bank_points_at, release DLL of origin/main bcc9ed2d, desktop
+1600x900, _zoomcost_probe seed 24601 2048x1311, 244 settlements, 7 cargo/rustc processes running). Per new zoom step, ms:
+  bank_index 0.01, appearance() 0.00-0.01, town_water() 0.00, widest_half 0.16-0.20, markets table 0.19-2.36,
+  bank_point per settlement (all 244): 62.2 at ppc 0.595, 83.8 at 0.707, 44.4 at 1.68, 32.7 at 2.38, 20.9 at 4.36,
+  11-14 at 7-13, 8.9 at 17.4. Total 9.3-84.3 ms. Everything but the per-settlement search is under 3 ms.
+  Tried and dropped: a dense cell table in place of StrokeIndex's HashMap (first ask 63 ms at ppc 0.595 against 62-74
+  before): the lookups are not the cost. Not taken further (the search itself, not cheap).
+
+2. Fix: bank_site::bank_points_marker (the live map, set_markers_async on): per-step cache under bank_state_key, a job
+   on its own thread for a new step (BankJob, one at a time, landed by WorldGen.bank_points_poll through
+   EngineBridge._market_poll -> bank_params_changed -> MapOverlay.bank_stale), the last offsets answered meanwhile;
+   built in place only with no last table for this world_epoch and roster. One body (bank_points_in) for both paths.
+   After it, the map's call per notch: 0.36-0.88 ms (same profile build).
+
+3. _zoomcost_probe, desktop 1600x900, release DLLs, vsync off, 24 notches, frames over 16.7 ms, runs alternated
+   (before = origin/main bcc9ed2d's code, after = this change; cargo/rustc processes counted after each run):
+     before:  61 (4)   54 (4)   102 (5)      median 61
+     after:   44 (4)   26 (7)    33 (2)      median 33
+     after, --bank off (no resolver, the floor):  19 (5)  56 (5)  8 (2)   median 19
+   Runner: zoom_run.sh with its cpio line (cpio is not installed here, so it silently copied no .import files) replaced
+   by tar.
+
+4. tools/bank_async_drive.gd through the real shell (fennara_drive.py --shell, seed 483920 384x288, 234 settlements):
+   desktop (wheel), tablet and phone (pinch): PASS on all three: 14 jobs over 14 steps in, every settled step's 234
+   markers identical to the exact answer (0 of 18 steps off), 0 jobs zooming back out (cache), sea level +0.01 settles
+   exact. Mutant (EngineBridge._market_poll not emitting on a bank landing): FAIL, 14 of 18 steps off and 4 of 234
+   after the sea-level move.
+
+5. Queue item 2a (a), the marker call after a terrain change (marker_async_drive.gd, same world, profile build): what is
+   left on the main thread is the markers' job snapshot (WorldGen::market_snap), not the bank points:
+     town_map_water / town_water (DrawnWater rebuild) 11.7-14.3 ms, drawn_river_runs (river_geometry_any rebuilt for
+     the new terrain) 30-54 ms, setback_fields 3.7-5.5 ms, bank_index (StrokeIndex) 0.3-2.2 ms.
+   Sea level 0.51: 69.5 ms before, 58.7 after; sculpt: 81.1 before, 72.4 after; sea-level drag step: 47-55 ms after
+   (each step rebuilds the river geometry in bank_index). The river geometry and drawn water are shared caches the
+   map's own river and shore drawing read too; moving their rebuild off the main thread is a separate change.
+   OPEN: 22.7 ms (bank points built in place once for the new world_epoch). The HU drive's OPEN case fails two checks
+   (one markers' table built on the main thread) with origin/main's own DLL as well as this one: pre-existing.

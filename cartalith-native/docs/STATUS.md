@@ -463,6 +463,19 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Zoom regression: the markers' bank points off the main thread (2026-11-29)
+
+The live map's marker call no longer builds every settlement's bank point on a new zoom step (owner report 2026-11-23
+(b)). Profiled at `bank_site::bank_points_at`: the per-settlement `bank_point` search was all of it (9 to 84 ms at 2 048
+cells, 244 settlements), `appearance()`, `town_water()`, `widest_half` and the keys under 3 ms together. Now
+`bank_site::bank_points_marker` answers a step it has built from a per-step cache (`bank_state_key`), builds a new one
+on a thread (`BankJob`, landed by `WorldGen.bank_points_poll` through `EngineBridge._market_poll`) and answers the last
+offsets until it lands; one body, `bank_points_in`, serves it and the exact path, so a landed table is identical
+(`tools/bank_async_drive.gd`, desktop, tablet and phone: 0 of 18 settled steps off; its mutant goes red;
+`the_bank_points_job_answers_from_its_snapshots_law_on_any_thread`). `BANK_ZOOM_STEPS` is unchanged. The call per notch
+is under 1 ms; `_zoomcost_probe` frames over 16.7 ms: median 61 before, 33 after (`docs/evidence/zoom-regression-2026-11-23/bank_async_2026-11-29.txt`).
+What the marker call still costs after a terrain change is broken down there and in `OUTSTANDING_WORK.md` queue item 2a.
+
 ### Documentation restructure, Ruling IG (2026-11-29)
 
 Applied `archive/DOCS_RESTRUCTURE_PLAN_2026-11-29.md` with the owner's answers: 221 files moved into `archive/` with

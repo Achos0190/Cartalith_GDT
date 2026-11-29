@@ -1,0 +1,27 @@
+completed 
+ok    the switch is on, the world has settlements and markers stand off their cells (the control)  -- 234 settlements, 155 off their cell
+form touch=false canvas (1600.0, 900.0)
+in   0: zoom 1.18 ppc 2.828, 0 of 234 markers elsewhere than exact, longest frame 17.5 ms, jobs 1
+in   1: zoom 1.36 ppc 3.364, 0 of 234 markers elsewhere than exact, longest frame 29.9 ms, jobs 2
+in   2: zoom 1.57 ppc 3.668, 0 of 234 markers elsewhere than exact, longest frame 22.7 ms, jobs 3
+in   3: zoom 1.80 ppc 4.362, 0 of 234 markers elsewhere than exact, longest frame 20.2 ms, jobs 4
+in   4: zoom 2.07 ppc 4.757, 0 of 234 markers elsewhere than exact, longest frame 18.0 ms, jobs 5
+in   5: zoom 2.38 ppc 5.657, 0 of 234 markers elsewhere than exact, longest frame 37.0 ms, jobs 6
+in   6: zoom 2.74 ppc 6.727, 0 of 234 markers elsewhere than exact, longest frame 67.3 ms, jobs 7
+in   7: zoom 3.15 ppc 7.336, 0 of 234 markers elsewhere than exact, longest frame 56.4 ms, jobs 8
+in   8: zoom 3.62 ppc 8.724, 0 of 234 markers elsewhere than exact, longest frame 59.1 ms, jobs 9
+in   9: zoom 4.17 ppc 9.514, 0 of 234 markers elsewhere than exact, longest frame 49.0 ms, jobs 10
+in  10: zoom 4.79 ppc 11.314, 0 of 234 markers elsewhere than exact, longest frame 48.6 ms, jobs 11
+in  11: zoom 5.51 ppc 13.454, 0 of 234 markers elsewhere than exact, longest frame 38.6 ms, jobs 12
+in  12: zoom 6.34 ppc 14.672, 0 of 234 markers elsewhere than exact, longest frame 61.4 ms, jobs 13
+in  13: zoom 7.29 ppc 17.448, 0 of 234 markers elsewhere than exact, longest frame 44.5 ms, jobs 14
+ok    zooming in started bank jobs (the async path ran)  -- 14 jobs
+out  0: zoom 6.34 ppc 14.672, 0 of 234 markers elsewhere than exact, longest frame 17.0 ms
+out  1: zoom 5.51 ppc 13.454, 0 of 234 markers elsewhere than exact, longest frame 27.0 ms
+out  2: zoom 4.79 ppc 11.314, 0 of 234 markers elsewhere than exact, longest frame 16.9 ms
+out  3: zoom 4.17 ppc 9.514, 0 of 234 markers elsewhere than exact, longest frame 16.9 ms
+ok    every settled zoom step has the exact markers  -- 0 of 18 steps had a marker elsewhere
+ok    zooming back out over built steps starts no job (the cache)  -- 0 jobs
+SEA LEVEL +0.01: the shell's marker call 37.8 ms
+ok    after a sea-level move the settled markers are the exact ones  -- 0 of 234 elsewhere, longest frame 91.6 ms
+RESULT PASS

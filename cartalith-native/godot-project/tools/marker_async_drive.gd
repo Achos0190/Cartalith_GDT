@@ -58,6 +58,22 @@ func _longest_frame(ctx, secs: float) -> float:
 	return worst
 
 
+## The live (async) answer at `ppc` once every markers' job has landed: since 2026-11-29 the bank points for a new
+## world state are a job of their own too (`WorldGen.bank_points_poll`), so the first async ask after the table
+## lands answers the last offsets and starts it; this asks until two answers agree with no job running.
+func _settled_async(ctx, bridge, ppc: float) -> PackedVector2Array:
+	var r: PackedVector2Array = bridge.settlement_bank_offsets(ppc, -1.0, false)
+	for _k in 200:
+		await ctx.wait(0.1)
+		if bridge._market_polling:
+			continue
+		var r2: PackedVector2Array = bridge.settlement_bank_offsets(ppc, -1.0, false)
+		if r2 == r and not bridge._market_polling:
+			return r2
+		r = r2
+	return r
+
+
 func _case(ctx, app, bridge, name: String, change: Callable) -> void:
 	var wg = bridge.world_gen
 	var has_job: bool = wg.has_method("market_points_poll")
@@ -77,7 +93,7 @@ func _case(ctx, app, bridge, name: String, change: Callable) -> void:
 	ctx.log("%s: main-thread builds %d -> %d, job tables %d -> %d (last %.0f ms); the shell's marker call %.1f ms; longest frame in 4 s %.0f ms" % [name, int(s0["main"]), int(s1["main"]), int(s0["worker"]), int(s1["worker"]), float(s1["last_ms"]), q_ms, worst])
 	_check(ctx, name + ": no table built on the main thread", int(s1["main"]) == int(s0["main"]), str(s1))
 	_check(ctx, name + ": a table landed from the job", int(s1["worker"]) > int(s0["worker"]), str(s1))
-	var got: PackedVector2Array = bridge.settlement_bank_offsets(2.4, -1.0, false)
+	var got: PackedVector2Array = await _settled_async(ctx, bridge, 2.4)
 	if has_job:
 		wg.set_markers_async(false)
 	var exact: PackedVector2Array = wg.settlement_bank_offsets(2.4, -1.0)
@@ -87,6 +103,10 @@ func _case(ctx, app, bridge, name: String, change: Callable) -> void:
 	## 5. The map took the landed table: the offsets the overlay stamped on its markers are the exact ones for the
 	## density it draws at (`EngineBridge._market_poll` re-asks through `bank_params_changed`).
 	var ov = app.viewport.overlay
+	for _g in 200:
+		if not bridge._market_polling and not ov._bank_dirty:
+			break
+		await ctx.wait(0.1)
 	var ppc: float = ov._bank_ppc
 	var at_ppc: PackedVector2Array = wg.settlement_bank_offsets(ppc, -1.0) if ppc > 0.0 else PackedVector2Array()
 	var off := 0
@@ -117,7 +137,7 @@ func _drag(ctx, bridge) -> void:
 	_check(ctx, "DRAG: no table built on the main thread", int(s1["main"]) == int(s0["main"]), str(s1))
 	## A job takes about 0.8 s and the drag 1 s, so one at a time starts 2 or 3; one per step would start 10.
 	_check(ctx, "DRAG: one job at a time (1 to 4 started for 10 steps) and a table landed", jobs >= 1 and jobs <= 4 and landed >= 1, "%d started, %d landed" % [jobs, landed])
-	var got: PackedVector2Array = bridge.settlement_bank_offsets(2.4, -1.0, false)
+	var got: PackedVector2Array = await _settled_async(ctx, bridge, 2.4)
 	var exact: PackedVector2Array = bridge.settlement_bank_offsets(2.4, -1.0)
 	_check(ctx, "DRAG: once settled the markers are the exact ones", got.size() > 0 and got == exact, "%d markers" % got.size())
 

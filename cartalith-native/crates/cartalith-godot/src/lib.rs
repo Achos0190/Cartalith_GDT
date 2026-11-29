@@ -7410,6 +7410,13 @@ struct WorldGen {
     /// Ruling HU: how many markers' jobs were started (`market_points_stats`' `jobs`), so a probe sees that a drag
     /// starts one at a time.
     market_jobs: std::cell::Cell<u32>,
+    /// Zoom regression (owner report 2026-11-23 (b)): the live map's bank points per `(ppc, gap)` bits for one
+    /// world state (`bank_site::bank_state_key`), the last table answered (with the `world_epoch` it was built for), the job building one off the main
+    /// thread (`bank_site::BankJob`, at most one) and how many were started (`bank_points_stats`).
+    bank_cache: std::cell::RefCell<(u64, std::collections::HashMap<(u32, u64), Vec<Option<(f64, f64)>>>)>,
+    bank_last: std::cell::RefCell<Option<(u64, Vec<Option<(f64, f64)>>)>>,
+    bank_job: std::cell::RefCell<Option<bank_site::BankJob>>,
+    bank_jobs: std::cell::Cell<u32>,
     /// [`Self::valley_shade_field`]'s cache (RV-3): its key and the shading
     /// height built for it. A rendering input only; never a world field.
     valley_shade_cache: std::cell::RefCell<Option<(String, std::sync::Arc<Vec<f32>>)>>,
@@ -8244,6 +8251,10 @@ impl IRefCounted for WorldGen {
             market_job: std::cell::RefCell::new(None),
             markers_async: std::cell::Cell::new(false),
             market_jobs: std::cell::Cell::new(0),
+            bank_cache: std::cell::RefCell::new((0, std::collections::HashMap::new())),
+            bank_last: std::cell::RefCell::new(None),
+            bank_job: std::cell::RefCell::new(None),
+            bank_jobs: std::cell::Cell::new(0),
             origin_cache: std::cell::RefCell::new((0, std::collections::HashMap::new())),
             bank_sites_absent: false,
             setback_absent: false,
