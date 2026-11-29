@@ -1,0 +1,2746 @@
+# Owner rulings
+
+> **Lean since 2026-11-29 (Ruling IG).** This file keeps, in full, the rulings still in force: the ones a later
+> change must obey (defaults, design rules, platform rules, discipline) or that still carry open work. Every other
+> ruling keeps its heading and one line: **superseded** by the ruling named, or **one-shot, done** (an answer or a
+> schedule whose result is built and recorded in `cartalith-native/docs/STATUS.md`). **No letter disappears**: code
+> cites rulings by letter, so `grep "Ruling XX"` must land here. Every ruling's full original text, with its
+> evidence, is in `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+>
+> **Nothing in this file is status.** These are decisions. Is it built? `cartalith-native/docs/STATUS.md`. Is it
+> queued? `OUTSTANDING_WORK.md`. Was it decided? Here. Cite a ruling rather than re-asking the owner.
+>
+> Two obligations outlive the rulings of 2026-08-31 that made them: **paint-brush falloff is recorded in
+> `DECISIONS.md` as a deliberate divergence from the reference**, and **colour management ships behind a default
+> that leaves sRGB byte-identical, or re-baselines deliberately and says so**.
+
+## Before the lettered rulings (2026-08-31 to 2026-09-06), condensed
+
+Code and documents cite these by number ("ruling 14", "ruling 26"). Each keeps its number and its answer here;
+the reasoning, costs and evidence are in `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+**2026-08-31, the eighteen Large rows.**
+Taken 2026-08-31, by interrogation over `archive/UNWIRED_FUNCTIONS.md`'s Large section (sixteen rows with proposals, plus the two recorded without one because they needed a decision rather than a design). Recorded here so the build can cite a ruling instead of re-asking.
+
+**2026-08-31, the eighteen Large rows: Build.**
+- **CARTO ▸ Labels: the whole panel**: **All three steps, in order**
+- **Label collision culling**: **Build with the labelling pass**
+- **CARTO ▸ Icons: generated placement**: **Build, and add a sea-marks asset family**
+- **The river entity**: **One binding plus viewport hit-testing**
+- **Civilisation authoring operations**: **Re-entrant civ stages plus a civ parameter group**
+- **Settlement diagnostics overlay**: **Surface the data now** (ruling stands; its stated premise was wrong — see below)
+- **Landmark funnel**: **Both halves**
+- **Cut · Copy · Paste · Select all**: **Selection sets → clipboard → commands**
+- **`Units` (km / mi)**: **Build, and add nautical miles**
+- **Rebindable keyboard shortcuts**: **Per-context table with conflict detection**
+- **Saved measurements + CSV**: **Fold into the caller-owned save slots**
+- **Colour management**: **Build it**
+- **Paint brush falloff**: **Bind it — add a falloff term to `PaintStamp`**
+- **CPU worker threads**: **Build it — a configurable pool**
+- **`Report an issue`**: **Replace with a local diagnostic dump**
+
+**2026-08-31, the eighteen Large rows: Schedule separately.**
+- **The manual-icon tool**: **Milestone E of `archive/UNIFIED_TOOL_PLAN.md`**, as its own scoped pass. Arming, rendering and persistence are three distinct gaps; the persistence half depends on the caller-owned save slots being writable.
+- **`Region ▸ New world from selection`**: **A scoped parity pass.** The resample is built and tested; the orchestration — allocate, clear warp fields, invalidate caches, refresh climate, empty the civ layer — is new `WorldGen` state and must not be folded into GUI work.
+
+**2026-08-31, the eighteen Large rows: Deferred, with research first.**
+- **The 3D viewport**: **Deferred — but explore options first.** Owner, verbatim: *"For 3d I'd like to first explore options, so defer for now. If you can put Sonnet or another smal agent on it to do some research on how to render the terrain as detailed as you can. Since we're in a game engine anyway…"* A research pass was dispatched the same day; its output is `cartalith-native/docs/3D_TERRAIN_RENDER_RESEARCH.md`. `DECISIONS.md` §4 stands until that is read. The two menu rows and the phone 2D/3D FAB stay drawn and disclosed; the FAB's toast becomes honest when `Preferences ▸ Graphics ▸ relief exaggeration` lands as a Small row.
+
+**Owner ruling — 2026-09-03, the pack-import warning.**
+**A golden re-baseline is authorised, and it is the first one this project has taken.** Every agent brief in this effort carries the line *"a golden re-baseline needs an owner ruling — you do not have one."* This is that ruling, and its scope is deliberately narrow.
+
+**Owner ruling — 2026-09-03, trait sprites.**
+`trait` is the one clause of that warning that is **true**: `asset_bridge.rs` round-trips `manifest.structures.traits` and `pack.rs` composites no trait sprite. Scheduled as an ordinary backlog row rather than folded into the warning fix.
+
+**Owner rulings — 2026-09-04.**
+- **1.** The pack warning: re-derive the whole list before ruling again.
+- **2.** "Selection wins, the tool appends" DOES extend to the Journey planner.
+- **3.** The flat export keeps `world_origin`.
+
+**Owner rulings — 2026-09-05, the five held groups from the menu design-conformance audit.**
+- **1.** Phone MORE — build the bespoke screens per `06-phone.md` §6.6.
+- **2.** Left dock — restructure to the 12 mode-gated blocks
+- **3.** Δ vertical — keep it live in 2D, and re-present it horizontally.
+- **4.** All three structural moves — go to where the newest design puts them.
+- **5.** All 37 no-design surfaces — derive from the DCC vocabulary and build them.
+
+**2026-09-05 (evening) — the round-2 design canvas.**
+- **6.** The WORLD left dock — Option B. The A/B mode switch comes back.
+- **7.** The timeline's pill on-state matches the WORLD dock's.
+
+**2026-09-06 — all nineteen open decisions answered.**
+- **8.** What is a conflict attached to? → GEOMETRY WITH OPTIONAL REFERENCES.
+- **9.** Journey route on regenerate? → INVALIDATE.
+- **10.** Landmark persistence? → PERSIST
+- **11.** Settlement density? → RAISE THE `ecological_factor` CEILING.
+- **12.** Parity contract for landmarks? → EXEMPT.
+- **13.** Landmark as a vault `EntityKind`? → YES
+- **14.** Generated landmarks vs the manual icon tool? → ONE LAYER, TWO ORIGINS.
+- **15.** 16K/32K export? → UN-SHELVE.
+- **16.** Viewshed budget? → CHEAP AND COARSE, PLUS A MANUAL "recompute and refine".
+- **17.** Sculpt stamp on sea-level move? → RE-READ LIVE
+- **18.** Shrink `STATUS.md`? → NO. *(Superseded by Ruling IG, 2026-11-29: `STATUS.md` was rewritten lean.)*
+- **19.** Diagnostics window? → NO WINDOW.
+- **20.** Phone app bar `☰` / `▤`? → STALE.
+- **21.** `statusMid`'s `repaint NN ms`? → `_refresh_map()` WALL TIME.
+- **22.** Declared-but-unused residue? → DELETE `init_gpu_f64`, KEEP `--good` / `--accH`.
+- **23.** Store distribution and signing? → NOT YET, a deliberate non-goal.
+- **24.** Landmarks in the crate graph? → CONSOLIDATE INTO `cartalith-civ`.
+- **25.** WASM target? → NOT YET, a deliberate non-goal.
+- **26.** The 16K/32K export codec? → PNG.
+- **27.** The timeline stores mutations, not snapshots.
+- **28.** LOD tiles are stored in the save, optionally.
+- **29.** Tiled output lives in the save path only, never in Data ▸ Export.
+
+## 2026-09-07 — three rulings from the GUI parity work
+
+All three were put to the owner with the measurement that raised them, and all three were answered the same day. **Two are code; the third deliberately is not.**
+
+### Ruling A — Android file-picking goes through SAF
+
+**The question.** Opening a project `.zip` on Android lands in the user’s real
+Documents and lists **zero files** — a 3.5 MB `Werk.zip` sits there, invisible.
+The two available mechanisms are exactly complementary, measured with **zero
+permissions**: the in-shell `DirAccess` browser lists directories fine and
+**cannot see a file another uid wrote**; SAF
+(`DisplayServer.file_dialog_show`, `FEATURE_NATIVE_DIALOG_FILE = true`) browses
+the whole device but its **directory** URI is unusable by `DirAccess` (err 31),
+so it cannot back a storage root.
+
+**Ruled: route file-picking to SAF.** `choose_file()` — Open project, import
+asset pack, choose sprite sheet — goes through Android’s own picker.
+**Folder-picking KEEPS the in-shell browser** it was just given, which is what
+closed the owner’s original complaint. Two mechanisms, split by mode, each on
+the side it actually works.
+
+**What this obliges.** `OPEN_FILE` returns a `content://` document URI.
+**`FileAccess` and `ZIPReader` both accept it — measured, err=0 and an exact
+byte length** — but the CALLERS do not know that: `app.gd`'s
+`_on_open_zip()`/`_on_import_pack()` and `asset_library_window.gd` treat the
+return as a filesystem path. **Audit every caller before shipping it**, and
+expect anything doing `get_base_dir()`, `path_join()` or a `dir_exists` check on
+the result to need a branch.
+
+**Explicitly NOT ruled: `MANAGE_EXTERNAL_STORAGE` is not being added.** It was
+offered and declined. It would let one browser serve both modes, and it needs
+`export_presets.cfg` (guarded), a manual "All files access" grant the user
+currently **cannot** give because the toggle is greyed out, and a Play Store
+justification. **Do not re-propose it as a shortcut.**
+
+### Ruling B — the selected Preferences chip keeps Medium and gains the accent
+
+**One-shot, done:** a style answer for one Preferences chip; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+### Ruling C — the invisible OFF switch track is a CANVAS defect, not a shell one
+
+**One-shot, done:** a canvas defect, not a shell change; nothing was built. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-07 (late) — the two tablet exceptions, so "100%" has a meaning
+
+**Context.** The owner checked the tablet and found it still shows the PC layout. `TABLET_UI_SPEC.md` had parked adoption behind *"an owner decision that has not been made"* — a decision that had in fact been given the same day. Of the canvas’s items, §4.2 named exactly **two as not adoptable**, and those two decide what "match 100%" can mean on tablet. Both are now ruled.
+
+### Ruling D — `Run stage NN` is DRAWN, and runs the whole pipeline
+
+**Superseded** by Ruling FM (2026-11-16): the per-stage tablet `Run stage NN` button was never built; Rulings DT, DY and EG reshaped the shells. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+### Ruling E — the tablet shows the ENGINE’s stage names, not the canvas’s
+
+**One-shot, done:** the tablet stage-name answer; the tablet shell was since reshaped (Rulings DT, DY, EG); a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-07 (late) — Ruling F: asset packs keep `.zip` AND their format
+
+**Owner: *"For assetpacks let’s keep the zip and formatting as is (identical to
+the html)."*** Given immediately after the project extension became `.ctl`, and
+it settles the obvious follow-on question before anyone asks it.
+
+**Two separate things are ruled here, and the second is the one that binds:**
+
+1. **The extension stays `.zip`.** Asset packs are a different artefact from a
+   project save. `.ctl` was adopted so the project picker stops offering
+   archives the reader will refuse; a pack picker has no such problem.
+2. **The FORMAT stays identical to the HTML app’s.** This is the constraint,
+   not the filename. **A pack written here must remain readable by the HTML
+   app and vice versa**, so nothing about the entry names, the layout or the
+   metadata may drift toward this port’s conventions.
+
+**What this forbids, stated because a tidy-minded pass would otherwise do it:**
+renaming pack exports to `.ctl` "for consistency"; folding pack entries into
+the project archive’s naming scheme; or applying `SAVEFILE_COMPAT.md`’s rules to
+a pack — **that document governs project archives and says so; a pack is not
+one.**
+
+**Already true in the tree, and that is why this ruling costs nothing.** The
+`.ctl` change deliberately split the ten GDScript sites into two populations
+and left five alone: asset packs (`app.gd:3338`,
+`asset_library_window.gd:1282`/`:3213`/`:3226`), the atlas cache
+(`menus.gd:4174`/`:4201`) and tile export (`data_manager_window.gd:3152`).
+**The ruling confirms a decision rather than reversing one — which is the good
+case, and worth recording precisely because nothing has to change.**
+
+**The atlas cache and tile exports are NOT covered by this ruling.** They kept
+`.zip` on the same reasoning — different artefacts — but the owner spoke only of
+asset packs, and their format is this port’s own rather than the HTML app’s. Do
+not extend the interoperability half to them without asking.
+
+## 2026-09-08 — Ruling G, made and WITHDRAWN the same hour
+
+**Superseded** by itself: withdrawn the same hour (2026-09-08), refuted by its own verifier; no successor. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+### Ruling G — **WITHDRAWN the same hour it was made.** `action()` does NOT take `2px 12px`
+
+**Superseded** by itself: withdrawn the same hour (2026-09-08), refuted by its own verifier; no successor. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-12 — urban generation, fortification, and the LOD zoom target
+
+Given through `AskUserQuestion` on 2026-09-12, after the main loop compared the owner’s two reference images against the code. **Both images are vendored** at `design/owner-references-2026-09-12/` — `urban-town-plan-walled-market-town.jpg` and `lod-zoom-target-aletsch-sentinel2.jpg` — so a lane opens the reference itself rather than a description of it. The option labels quoted below are the exact labels the owner selected.
+
+### Ruling H — urban generation moves toward the town plan by all three routes, and a re-baseline is authorised
+
+**One-shot, done:** the urban re-baseline toward the owner's town plan, authorised and carried out; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+### Ruling I — a citadel, and star forts that actually generate
+
+**One-shot, done:** the citadel and star forts, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+### Ruling J — a menu to set a settlement’s city type and regenerate that settlement alone
+
+**One-shot, done:** the per-settlement city-type menu, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+### Ruling K — the LOD zoom target is the Aletsch image, top-down; sharpness first, then ice
+
+Selected: *"Top-down equivalent (Recommended)"* and *"Sharpness first, then ice
+(Recommended)"*. **3D stays parked** (2026-08-31): the target is the image’s
+relief, snow, ice and vegetation as read from above, not its oblique camera.
+**The order is ruled.** First port `renderBiomeTileRGBA`, so LOD tiles carry
+colour rather than a shade ratio — without it no zoom level can add detail. Then
+draw ice from fields that already exist: `glacial_kernel`’s carved troughs, the
+`passes.glacial_snowline` parameter, and the snow and rock material fractions.
+**A glaciation model — ice extent, flow, moraine stripes — was offered and not
+chosen.** The owner-supplied research `research/lod extra info.md` is the
+design input for both steps.
+
+## 2026-09-13 — Ruling L: the PC left rail, re-sorted by the owner
+
+**The owner re-sorted every category and control on the PC left rail**, starting from the code-derived
+inventory of 2026-09-12. Vendored verbatim at `design/owner-references-2026-09-12/left_rail_tree_resorted.md` — **the tree in that file is the
+specification; this entry records only its standing rules and the owner’s resolved decisions.**
+
+**Grouping rules (the owner’s, abridged):** WORLD ▸ PIPELINE holds what the seed-driven pipeline reads
+or writes, in stage order; WORLD ▸ SCULPT holds everything done by hand on the map surface (height
+molding and biome painting), and **the mode pill is the only gate**; CIVIL is anything about people;
+CARTO is how the map is drawn, and **every visibility toggle lives in Layers**; each tab’s Tools row
+lists only tools that can be armed there.
+
+**Resolved decisions, as the owner wrote them:**
+1. Droplet Erode, Carve fjords and Center landmasses stay in Hydrology — on-demand passes grouped with
+   the domain they act on, not with Sculpt.
+2. **Biome paint lives in WORLD ▸ Sculpt ▸ Biomes (left dock).** The right-dock copy is a duplicate, to
+   retire once Sculpt ▸ Biomes is live; Biome paint (B) in the Tools row stays the way to arm it.
+3. **Resources is removed** — its values are calculated, not set; stage 10 stays a read-only row in
+   Pipeline status.
+4. **Linked vault notes live under CIVIL, per entity** — never a standalone category; Continents’ notes
+   move from WORLD ▸ World data to Territories ▸ Linked notes. **Standing rule for any future note link.**
+
+**It supersedes one earlier instruction, in mechanism not intent.** 2026-09-07: sculpt tools appear only
+when the sculpt menu is accessed, implemented as `_sculpt_body.visible = armed_tool == "sculpt"`. The
+re-sort makes **SCULPT mode itself** that gate and has picking a feature arm the tool, so the
+armed-tool gate goes.
+
+**Two things a builder must know, checked by the main loop when this was recorded:**
+- The tree carries the inventory’s *"(disabled: no binding)"* notes on **Erode (droplet)** and **Count
+  painted lakes as water**. **Those notes are wrong** — both guards ask the live `WorldGen`, both methods
+  are exported `#[func]`s, and both buttons are enabled. Carry the controls over; drop the notes.
+- **Decision 1 keeps Center landmasses in Hydrology, while the tree places it in Generate ▸ Run.**
+  **Owner, 2026-09-13: "Tree is leading"** — where the notes and the tree disagree, the tree wins;
+  Center landmasses goes to Generate ▸ Run.
+
+## 2026-09-13 — Ruling M: Reference Map Reconstruction Mode (owner answers to the research's eleven questions)
+
+**One-shot, done:** answers to `archive/REFERENCE_MAP_RECONSTRUCTION_RESEARCH.md`; the mode was never scheduled and its research is archived. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-20 — Ruling N: settlement river/coastal binding uses real geometry, not a proxy
+
+**The finding is `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md` EF-7.** The owner, discussing that document's design: *"a settlement should be properly rendered on a coast and along/around a river."* A targeted investigation (read-only, checked at the symbol, not assumed) confirmed this is real and precisely locatable, in both `Cartalith Gen1 v2.11.html` and this port, byte-for-byte the same design:
+
+- **Siting** (`cartalith-civ`'s `build_settlement_suitability`'s river term, `civ_is_coastal`) decides "has river"/"has coast" from per-cell statistical proxies — flow accumulation, Strahler order sampled at the settlement's own cell, distance to the nearest ocean cell — with no reference to any real, connected waterway or coastline. A cell can score full river marks from locally-high flow that belongs to a disconnected channel.
+- **Rendering** (`cartalith-urban`'s `build_site`) does pick one real traced river polyline for local layout, but its binding test is `riverPath` truthiness — true for an empty or one-point path. A **known, deliberately-reproduced** bug (`URBAN_MORPHOLOGY_SCOPE.md` milestone 5, finding 3, golden-pinned as `pathOfOne`/`pathEmpty`), carried for parity, never recognised as something to fix.
+- No scope document anywhere names this as a defect to close — the existing paper trail treats the proxy design as parity to preserve.
+
+**Owner ruling, 2026-09-20 — the large option, with one explicit constraint:**
+
+> "From the description I'd say Large. Keep in mind that this should also always be in proximity of the best settlement locations as per the layer for it."
+
+Siting itself changes, not just the downstream render binding: a settlement only scores as river/coastal when a real, connected waterway or coastline genuinely reaches it. **The existing suitability ranking stays the authority for where settlements go overall** (food, defensibility, resources, and the rest) — the fix changes what the river/coastal *term inside that ranking* measures, from a raw proxy value to real-geometry proximity. It is not a separate gate that bypasses or overrides the ranking.
+
+**What this authorises, concretely** (full detail in EF-7):
+- The suitability river term becomes distance-to-nearest-point-on-a-real-traced-river-polyline (`cartalith_hydrology::trace_river_polylines`'s existing whole-world output — no new field needed for this half), not a raw flow/order sample.
+- The coastal term becomes the equivalent check against a real traced coastline — **blocked on EF-6** (coastline vectorisation, not yet built). The river half has no such dependency and can proceed first.
+- `build_site`'s `riverPath`-truthiness bug is fixed in the same pass, same family of defect: require a minimum real length before a site draws river-bound. `pathOfOne`/`pathEmpty` are the golden fixtures this deliberately re-baselines.
+
+**Explicit deviation, disclosed per `DECISIONS.md`'s own rule, not assumed correct.** This re-baselines `build_settlement_suitability`'s and `civ_is_coastal`'s golden tests and ripples into anything downstream of settlement placement — economy, urban layout, faction territory. That blast radius is why this got a design pass and a recorded ruling before any build, rather than being built straight from the owner's word.
+
+**Not scheduled as a build yet.** The river half is unblocked; the coastal half waits on EF-6. Neither has a build row in `OUTSTANDING_WORK.md` as of this ruling.
+
+*Stale, noted 2026-09-24: both halves have since been built.* The river half is `649897f` (the suitability river term reads real traced river geometry, and `build_site`'s `riverPath` truthiness fix went in with it, re-baselining `pathOfOne`/`pathEmpty`). The coastal half is `9ad4399` (`build_coast_reach`, proximity to EF-6's traced coastline, is the suitability coastal term). **`civ_is_coastal` was deliberately left as a proxy.** It is the port and sea-lane eligibility gate, not the suitability term, and `9ad4399` scoped Ruling N to suitability only, so the "re-baselines `civ_is_coastal`'s golden tests" sentence above did not happen as written. Its east-west wrap on non-wrapping maps was a separate defect. Ruling AR fixed it (`c4435ee`: the `world` argument to `civ_is_coastal`). Status lives in `cartalith-native/docs/STATUS.md`.
+
+## 2026-09-21 — Ruling O: v2.69's tile-refinement sea-level clamp lands
+
+**One-shot, done:** the v2.69 tile-refinement sea-level clamp landed. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-21 — Ruling P: CA-19, the biome colour table becomes user-editable
+
+**One-shot, done:** the user-editable biome colour table, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-21 — Ruling Q: water bodies reclassify by hydrological topology, not size
+
+**The finding is `archive/HYDROLOGY_CLASSIFICATION_RESEARCH.md`, imported verbatim 2026-09-08, and `OUTSTANDING_WORK.md`'s own row on it.** `build_water_bodies` calls the *largest* below-sea connected component the ocean and every other one a lake — size-primary, relative rather than an absolute threshold, but size all the same, with no connectivity, basin-topology, connection-type or map-boundary state anywhere in it. Three failure modes follow directly: a world with little ocean and one huge inland basin makes the lake the ocean (largest wins); a genuinely marine body truncated by the map edge that is not the largest component becomes a lake (the research's `MAP_BOUNDED`/`UNRESOLVED` case, unrepresented here); and a Caspian-shaped case (a saline, connectivity-isolated sea) is unrepresentable in either direction, since salinity is not a stored property and `endorheic` is not a state.
+
+**The additive first step — deriving `ocean_connected`/`map_boundary_contact`/`basin_type` beside the existing classification, changing nothing it classifies — was already built and verified 2026-09-21 (commit `c6de2a2`), byte-identical, no golden moved.** `inflow_count`/`outflow_count`/`salinity` were deliberately not attempted there; they need a river/flow network the topology function doesn't carry.
+
+**Owner ruling, 2026-09-21: authorise the full reclassification, not just the additive metadata.** `build_water_bodies` moves to a topology-primary rule per the research. This re-baselines `build_water_bodies_largest_below_sea_component_is_ocean` and ripples into `build_biome_raster`, route costing (`RouteContext::water_bodies`), lake labelling (`lake_features`, keyed on `== 2`) and landmark placement — every downstream consumer of `WaterBodies::classification`. Each moved golden is recorded at the symbol, what changed and why, per `cartalith-porting-discipline` — not a tolerance widened.
+
+## 2026-09-21 — Ruling R: IN-13 trade flows use per-faction currencies with exchange rates
+
+**The finding is `OUTSTANDING_WORK.md`'s IN-13 row.** Trade flows (who trades with whom, prices, tariffs, caravans as entities) cannot be built without first deciding what "currency" means in this world — `TradeBalance` already names *what* moves, never *who* holds it or in what unit.
+
+**Owner ruling, 2026-09-21: each faction has its own currency, with an exchange rate between any two.** Cross-faction trade needs a conversion step at the point of exchange, not a single universal unit of account. This is a design decision at the start of a large, unbuilt subsystem — no golden exists yet to move, and the build itself is not scheduled by this ruling; it only settles the question that was blocking a design.
+
+*Status note, 2026-09-24:* this ruling is **still unbuilt**. What shipped instead was Ruling AB's single world-wide scarcity price index, with Ruling AE's tariffs (`bbc255f`). No `currency` or `exchange_rate` exists in any crate: the only matches are doc comments saying that a value is *not* a currency. Ruling AR (2026-09-24) confirms that R stands and is not superseded, and that per-faction currencies are built on top of AB's pricing.
+
+*Stale, noted 2026-09-27: built as Ruling AU shaped it* -- a user-set name, symbol and rate per faction on the roster (`civ_roster_bridge.rs::FactionCurrency`), conversion only in `cartalith_civ::currency`, saved in `entities/factions.json` (`SAVEFILE_COMPAT.md` §9.2). Where it stands is `STATUS.md`'s to say.
+
+## 2026-09-21 — Ruling S: v2.71 half 2, woodland as a spatial area — declined
+
+**The finding is `OUTSTANDING_WORK.md`'s v2.71-half-2 row (`RC_ENGINE_CHANGES.md` §8.2).** This port has zero spatial representation for woodland anywhere — only an abstract `woodland_ha` hectare figure feeding trade/fuel economics. The RC spec states two behavioural rules (arable wins in a conflict; no street-crossing guard, unlike farmland) but names no siting algorithm, polygon shape or density constants, and `Cartalith_RC` was not reachable from this session's filesystem to check the real `buildFarmland` v2.71 code. The row asked the owner to choose between waiting for the real source or building a non-ported placeholder now.
+
+**Owner ruling, 2026-09-21: disregard woodland as a spatial area, for now.** *"I'm not satisfied with it in the HTML version."* Not a resourcing deferral — the owner has looked at how the reference itself handles woodland and does not want it ported as-is, faithfully or not. Moved to `OUTSTANDING_WORK.md` §5 (declined and shelved). Reversible by a word, but a future re-proposal should design something the owner finds satisfying rather than default back to a faithful port of the reference's own woodland placement.
+
+## 2026-09-21 — Ruling T: hydrology's world-wrap case gets its own rule, size-primary
+
+**The finding is `OUTSTANDING_WORK.md`'s own follow-up row to Ruling Q**, flagged by the agent that built Ruling Q rather than decided silently: the topology-primary boundary-touching-is-ocean rule was applied uniformly to `world=true` (toroidal) maps, where the X edge is not a real edge at all — `archive/HYDROLOGY_CLASSIFICATION_RESEARCH.md` never addresses wrapped-world topology, so this was a judgment call, not something the research dictated. Confirmed to move real output: every golden file's `case_1_world_wrap` fixture moved under the uniform rule.
+
+**Owner ruling, 2026-09-21: special-case `world=true`.** A wrapped map keeps the old size-primary (largest-below-sea-component-is-ocean) rule; only bounded (non-wrapped) maps use Ruling Q's boundary-touching rule. Needs a build: `build_water_bodies` branches on `world`, and `case_1_world_wrap`'s golden fixture in `golden_parity_waterbodies.rs` (and any of the twelve other re-baselined files whose fixtures are wrapped-world) reverts toward its pre-Ruling-Q values for the wrapped case specifically — re-derive, don't guess, per the standing discipline.
+
+## 2026-09-21 — Ruling U: Refine detail moves to Preferences ▸ Tiles & LOD
+
+**One-shot, done:** Refine detail moved to Preferences, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-21 — Ruling V: GeoJSON import creates an unknown faction rather than remapping or dropping it
+
+**The finding is `OUTSTANDING_WORK.md`'s `archive/FUNCTIONAL_CONTRACT.md` DM-03 row.** The GeoJSON parser is built and hardened (`cartalith_io::parse_geojson`, verified against a 25-case table plus a 20 000-level nest); applying an imported document stalled on one open question: what happens when an imported feature names a faction this world does not have.
+
+**Owner ruling, 2026-09-21: create it.** An unknown faction name in an imported document becomes a new faction in this world, preserving the import's own intent rather than remapping by fuzzy name match or silently dropping authorship into "unclaimed." Still owed alongside the apply logic itself: the Data-manager Import route in GDScript, which doesn't exist yet.
+
+## 2026-09-21 — Ruling W: the pack-import unused-section warning names all four undrawn sections
+
+**One-shot, done:** the pack-import warning names the four undrawn sections (built). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-21 — Ruling X: `Data ▸ Export ▸ Maps ▸ tiles` stays in the export menu
+
+**The finding is `OUTSTANDING_WORK.md`'s own row, deliberately not ruled on by the 2026-09-07 menu audit that found it.** Ruling 29 (*"the tiled output should only live in the save menu. It has no merit in the export menu"*) scopes its own body to the LOD pyramid and the proposed Build Manager. `Data ▸ Export ▸ Maps ▸ tiles` is a different artefact — a region-marquee PNG tile grid (`PANE_PURPOSE.export_maps`), not the LOD pyramid — and the row's badge, tooltip and code all describe that different thing.
+
+**Owner ruling, 2026-09-21: Ruling 29 does not cover this row. Leave it in the export menu.** No code change — this closes the ambiguity, not a build.
+
+## 2026-09-21 — Ruling Y: build GPU device reuse across generations, with explicit device-loss handling
+
+**The finding is `OUTSTANDING_WORK.md`'s own row, re-scoped by measurement 2026-09-03.** Six pipeline builds total 2.60 ms against a device handshake of several hundred milliseconds — the device, not the pipelines, is where the reuse value is. Holding a `wgpu::Device` alive between `generate_terrain` calls changes lifetime and failure semantics around Wgpu's `lost` flag, which this project has already measured losing on `forward_plus`/Vulkan.
+
+**Owner ruling, 2026-09-21: build it, with a real recovery path for device loss** — not a feature that assumes the device never dies. The `lost` flag must be handled explicitly (re-acquire the device and retry, or fall back to CPU for that generation, rather than an unhandled panic/hang) since this project has already measured hitting it.
+
+## 2026-09-21 — Ruling Z: shrink the phone MAP tab's half-open detent to fit its real content
+
+**One-shot, done:** the phone MAP tab detent was shrunk to its content (built). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-23 — Ruling AA: the urban-algorithm town-plan row's radial arterials extend the radial branch, not organic `grow`
+
+**One-shot, done:** radial arterials extend the radial branch, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-23 — Ruling AB: IN-13 trade prices are scarcity-derived from `TradeBalance`
+
+**The finding is `OUTSTANDING_WORK.md`'s IN-13 row's remaining "prices, tariffs" piece.** No price exists anywhere in the engine today (`TradeFlow::volume` is a physical demand quantity, not monetary); the obvious candidate input is `TradeBalance`'s already-computed per-good surplus/deficit, but using it as the price basis is a design call, not a code-derivable default — the alternative was a new fixed per-good table, which the reference has none of to port (values would be invented).
+
+**Owner ruling, 2026-09-23: derive price from `TradeBalance`'s existing surplus/deficit (scarcity-based).** No new authored data. This still leaves open how the derivation itself is shaped (the specific curve from surplus/deficit to a price number) and the three other IN-13 blockers unresolved (tariff-rate source — reuse `civ_faction_relations` or a new field; confirming a faction-aware match doesn't move the existing single-faction/no-tariff probe output; caravan entity semantics) — this ruling settles only the price-basis question.
+
+*Status note, 2026-09-24:* the price is built (`bbc255f`, each `TradeFlow` carries `price`). The other blockers were ruled by AE (tariffs), AF and AP (caravans) and AQ (sea lanes).
+
+## 2026-09-23 — Ruling AC: a citadel enclosure is sited on a settlement's size tier, not faction-seat status
+
+**One-shot, done:** the citadel siting rule, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-23 — Ruling AD: courtyard-perimeter blocks are gated by outermost ring, distance from market
+
+**One-shot, done:** the courtyard-perimeter block gate, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-23 — Ruling AE: IN-13 tariffs get their own relationship field, not `civ_faction_relations`
+
+**The finding is IN-13 trade flows' second remaining sub-question**: whether a cross-faction tariff rate reuses `civ_faction_relations`'s existing pairwise score, or needs a dedicated field — `civ_faction_relations`'s own module doc is explicit that it deliberately is not diplomacy/treaties/vassalage, so reusing it for tariffs would repurpose a value past its stated scope.
+
+**Owner ruling, 2026-09-23: a new relationship field**, not a reuse of `civ_faction_relations`. Not yet built — this settles the source, not the field's own shape or default values. Two of IN-13's four original sub-questions remain: confirming the faction-aware trade match doesn't move the existing single-faction/no-tariff probe output (a verification constraint, not an owner decision), and caravan semantics (settled below, Ruling AF).
+
+*Stale, noted 2026-09-24: built.* `cartalith_civ::trade::Tariff` and `tariff_rate` shipped with AB's pricing in `bbc255f`.
+
+## 2026-09-23 — Ruling AF: one caravan is one aggregate shipment per way
+
+> Partly superseded: its cadence question by Rulings AP and AQ (a derived view replaces the persisted Journey entity).
+
+**The finding is IN-13 trade flows' fourth sub-question**: what a "caravan" entity represents — one `TradeFlow` row, an aggregate per way, or a manually-initiated shipment — which decides whether caravans are a visualization of the existing stateless trade match or a real simulated, persisted thing with its own movement/consumption rules against the Timeline's year cursor.
+
+**Owner ruling, 2026-09-23: one aggregate shipment per way** — a periodic bundle of all matched trade volume currently routed over one way, not one entity per individual flow and not a manual player action. Closest in shape to `cartalith_civ::travel_library::Journey` (route + start_year + a persisted DTO), fewer entities than a per-flow model, easier to keep in sync with `trade_flows()`'s own deliberately stateless match. Not yet built — the exact tick/refresh cadence against the trade match and the Timeline's year cursor is still an implementation detail for whoever builds it.
+
+*Superseded in part, noted 2026-09-24.* **Ruling AP** (2026-09-23) kept "one per way" and replaced the persisted, `Journey`-shaped entity with a **derived view**: one row per loaded way, rebuilt from the live trade match, nothing saved. So the cadence question above no longer arises. The land half is built as that view (`da51a57`: `TradeNetwork::way_goods`, and `civ_trade_flows`'s `caravans` array). Ruling AQ gave sea lanes one caravan each; that half is not built.
+
+## 2026-09-23 — Ruling AH: keep 2048×1311 as the Android resolution ceiling
+
+**The finding is `MEMORY_OPTIMIZATION_SCOPE.md` §8's own row**: 4096px needs 2.41 GiB and 8192px needs 9.65 GiB, so 2048×1311 is the last preset that fits Android's real memory budget; the doc twice declined to change `RESOLUTION_PRESETS` unilaterally.
+
+**Owner ruling, 2026-09-23: keep 2048×1311 as the Android ceiling.** Higher presets stay desktop-only where memory allows. Documentation-only — no code change needed.
+
+## 2026-09-23 — Ruling AI: fix military manpower's era-fixed standing-army ratio, and make it vary by agricultural/industrial development too
+
+**One-shot, done:** the military standing-army ratio fix, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-23 — Ruling AJ: add the save-format byte-plane shuffle; leave lossy u16 quantization alone
+
+**The finding is `STATUS.md`'s save-compression row**: a byte-plane shuffle would make saves 27–36% smaller and write faster (lossless), but needs a `format_version` bump and ends the save format's current "bare dump, no transformation" promise (`SAVEFILE_COMPAT.md` §8). A separate, lossy option — quantizing saved rasters to `u16` — was also on the table, currently barred by this project's own parity-testing rules.
+
+**Owner ruling, 2026-09-23: add the byte-plane shuffle. Do not add u16 quantization** (not asked for, stays barred). `SAVEFILE_COMPAT.md` §8's bare-dump promise needs correcting to record the shuffle as a deliberate, disclosed departure, the same way every other save-format decision in that document is recorded.
+
+**Built same day, commit `027248c`.** `PROJECT_FORMAT_VERSION` 1→2; fail-loud by entry name (`rasters/heightmap.shuffled.f32`), not version number, so a pre-change reader refuses the archive under §6.4 rather than misreading shuffled bytes. Real backward-compat proof: a genuine v1 archive generated with the unmodified pre-ruling writer reads bit-identically and re-saves cleanly to v2. Measured 25.2–36.3% smaller across three grid sizes, writes faster too. `SAVEFILE_COMPAT.md` §8/§18 corrected in place.
+
+## 2026-09-23 — Ruling AG: unify label glyph layout on `map_overlay.gd`'s own (more recent) font-size model
+
+**The finding is the `label_glyph_layout` row** (`archive/UNWIRED_FUNCTIONS.md`): two competing label-layout implementations exist — the engine's `label_glyph_layout`/`arc_label_layout` (Rust, `cartalith-civ/src/labels.rs`, introduced `29d0f50`/`611c5fa`, 2026-08-18) and `map_overlay.gd`'s own GDScript re-implementation with a different font-size model (introduced `fd9de7c`, 2026-09-01, **two weeks later**). `label_box_at`/`label_handles` already size off the engine's (older) font model, while the drawn glyphs size off the GDScript file's own (newer) model — a real mismatch between hit-testing/box placement and what's actually drawn.
+
+**Owner ruling, 2026-09-23: unify the models under the most recent one.** Checked at the symbol before recording this: `map_overlay.gd`'s own font-size model is the more recent of the two (2026-09-01 vs. 2026-08-18), so unification means bringing `label_box_at`/`label_handles` onto `map_overlay.gd`'s own model — not switching label drawing to call the engine's `label_glyph_layout` as originally proposed (that would have reverted to the OLDER model). Whether the engine's `label_glyph_layout`/`arc_label_layout` should also be updated to match (so the two stay unified going forward rather than just patched once) is an implementation call for whoever builds this, not decided here. Not yet built.
+
+## 2026-09-23 — Ruling AK: the general tool row (Inspect/Measure/Region-select/domain tools) moves to a new always-visible top bar, overriding the current design canvas
+
+**One-shot, done:** the general tool row move; the shell was since reshaped (Rulings DY, DZ); a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-23 — Ruling AL: a generated landmark draws its own per-kind glyph inside its class ring, and can be clicked to inspect
+
+**One-shot, done:** per-kind landmark glyphs and inspection, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-23 — Ruling AM: a settlement's authored history events are a `chronos` block in its own vault note, in the Chronos Timeline plugin's exact syntax
+
+**The question.** `archive/STORY_PLANNING_SCOPE.md` SP-3 wants authored events interleaved by date with a settlement's simulated history, and §3 already ruled they live in the Vault rather than in a new store. But `cartalith-vault::block` holds one opaque free-text body per entity with no dated-entry schema, so *some* markup for "a dated entry" had to be chosen before a typed accessor could exist (the SP-3 scoping pass, `OUTSTANDING_WORK.md` §2.3).
+
+**Owner ruling, 2026-09-23:** authored events go in the settlement's existing vault note as a fenced ` ```chronos ` code block, following the **Chronos Timeline** Obsidian plugin's syntax **exactly** — `- [Date~Date] #Color {Group Name} Event Name | Description`, with `@` periods, `*` points and `=` markers, dates `YYYY[-MM-DD[Thh:mm:ss]]`, negative years valid. **The reason is interoperability, and it is deliberate:** the same note opened in real Obsidian with that plugin installed draws a working interactive timeline with no Cartalith involvement. A private variant of the syntax would forfeit that for nothing, so none is accepted or invented.
+
+**Two consequences, both built into the reader (`cartalith_vault::chronos`):**
+
+- **Where in the note: anywhere, not inside the machine block.** §3's original wording ("inside the machine block") is superseded: the `CARTALITH:BEGIN/END` block is Cartalith-owned and replaced wholesale on every block write (`block::upsert`), so an author's event list inside it would be overwritten by the next export. The block is user content and lives outside it, like any other prose. `archive/STORY_PLANNING_SCOPE.md` §3 corrected to match.
+- **Year precision only.** This port's clock is the Timeline's signed `i64` year and `archive/STORY_PLANNING_SCOPE.md` §5 forbids a finer parallel clock, so `[1879-03-14]` is read as 1879; month/day/time are validated loosely and dropped. The note keeps them, so Obsidian still sees them. *Superseded 2026-09-23 by Ruling AO's addendum:* month and day are now kept (`chronos::Event`'s `start_md`/`end_md: Option<MonthDay>`, a fixed 365-day calendar, `MONTH_DAYS`); only time of day is still dropped.
+
+**Read-only, and nothing fails.** Cartalith reads the block and never writes one; the author edits the note in Obsidian or in the Vault window's existing editor. A line that is not valid Chronos is reported (count plus the line text) and skipped, never fatal — one typo must not blank a settlement's history. `> ORDERBY`/`> DEFAULTVIEW` flags and `#` comments are view directives, not events, and are passed over silently.
+
+**Addendum, 2026-09-23 — the write path (owner: *"even when using input fields it should add the syntax accordingly"*).** The "Read-only" paragraph above is superseded for *adding* events; existing lines are still edited in the note itself. The Settlement Editor's Political history tab now has an **Add event** form (year, optional end year, name, optional description, colour and group) that composes the Chronos line and writes it into the note, so the author never types the syntax:
+
+- `cartalith_vault::chronos::to_line` is `parse_line`'s inverse, refusing any value that would not read back identically (`every_optional_combination_round_trips_through_the_real_parser`, all 16 optional-part combinations, plus the owner's cheatsheet lines as literal text). `chronos::append_line` puts the line at the end of the note's last `chronos` block, or appends a new block at the end of the note — **never** into a block inside the machine block. Appended, not sorted: Chronos does not assume source order (`> ORDERBY`) and the reader sorts by year itself.
+- `VaultSession::add_chronos_event` writes the free-text body under the same `expect_hash` / `Error::SourceChanged` guard as `write_file` — **not** `write_block` — and re-syncs any link that was in step with the note, so the author's own add does not show as Stale.
+- `#[func] vault_add_chronos_event(rel, expect_hash, event)` returns `{ok, error, hash, conflict}`; `place_editor_window.gd::_build_add_event_form` / `_submit_event` draw the form and tell the author when the note changed elsewhere (nothing written; the list is re-read so the retry is against what they now see).
+- Only the plain `-` event kind is authored from the UI (SP-3's need). The serializer writes all four kinds because the grammar is shared; the UI does not offer periods, points or markers.
+- Evidence: the unit tests in `chronos::tests` and `tests::an_authored_event_is_written_as_chronos_and_a_concurrent_edit_refuses_it`; windowed probe `_pechronos_add_probe.gd`, which types into the real fields and presses the real button.
+
+## 2026-09-23 — Ruling AN: build toward HDR/wide-gamut output — the three finishing stages become one pass with one quantisation
+
+**One-shot, done:** the HDR/wide-gamut direction for the finishing stages, built as the editing tools' colour work; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-23 — Ruling AO: SP-2/SP-4's three open questions, ruled
+
+`archive/STORY_PLANNING_SCOPE.md` §6 named three unresolved questions gating SP-2 and SP-4. The owner ruled all three directly, in response to being asked exactly what was still needed:
+
+**Grain (SP-2): a real calendar date, not a fraction of a year — and it reuses Chronos's own date, not a second system.** The reference has no defined calendar object, but it consistently treats a year as 365 days with no month structure — `restCadence`/layover fields cap at 365, the food-demand formula multiplies by `*365*2` (`Cartalith Gen1 v2.11.html:6622`), and the Journey Planner already computes trip length in real days (`jpFmtDays`, `totalDays`) walking a season cycle by day-offset (`jpSeasonAt(startSeason, dayOffset)`, `:19313`). **Corrected same day**: Ruling AM already committed this port to writing dates in the Chronos plugin's own `YYYY-MM-DDThh:mm:ss` syntax for authored events, and Chronos's format carries a real year/month/day (`chronos::Event.start`/`.end` are years only today — §5's "no finer clock" rule for THAT feature — but the on-disk syntax and `chronos::parse`'s own grammar already accept month and day; only the reader currently discards them). SP-2 needs day-level positioning, so it should use that same year/month/day rather than inventing a parallel `(year, day_of_year)` representation the rest of the app doesn't share. **The calendar itself still needs a real, disclosed choice**: the reference's own 365-day-year assumption argues for a plain 12-month calendar with no leap years (month lengths summing to 365 — the simplest scheme that stays compatible with Chronos's `MM`/`DD` ranges and this port's existing day-count math), but no specific month-length table exists anywhere in this project yet. Whoever builds SP-2 picks one, states it plainly, and should extend `chronos::Event`/`chronos::parse`'s month/day handling (currently dropped) rather than duplicate date math elsewhere.
+
+**Regenerate semantics (SP-2): re-snap onto the new terrain.** A journey's route polyline is recomputed against the regenerated world rather than kept as-is with a staleness mark or invalidated outright. This is real, disclosed scope beyond the minimum: a re-snap needs to handle a stop point that no longer exists (a settlement that moved or was removed) and a route that is no longer geometrically valid — whoever builds this should name the edge-case behaviour explicitly rather than assume the happy path.
+
+**Attachment model (SP-4): a conflict can reference a settlement or province.** Not free-geometry-only — a drawn conflict (front, siege, battle marker) can optionally link to a real settlement/province, so moving the place moves the conflict and "what conflicts happened here" becomes a real query. This is what unblocks Landmark M9's cultural-interpretation work downstream. Real added scope over the free-geometry-only option: the attachment needs a real reference (by `tid` or similar stable id, not by name or position), and behaviour on the referenced entity's deletion/regenerate needs deciding by whoever builds it.
+
+Not yet built. See `OUTSTANDING_WORK.md`'s SP-2/SP-4 rows for status.
+
+*Stale, noted 2026-09-24:* the two addenda below record SP-2 and SP-4 as built. Status is in `cartalith-native/docs/STATUS.md`, not here.
+
+**Addendum, 2026-09-23 — SP-2 built; the three points this ruling left to the builder, as decided.** Implementing this ruling's own open points, not a new owner decision.
+
+- **The calendar: `cartalith_vault::chronos::MONTH_DAYS` = `[31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]`**, `DAYS_PER_YEAR` = 365. The Gregorian lengths with February fixed at 28 — no leap year, ever. It was chosen over an invented scheme because it keeps Chronos's own `MM`/`DD` meaning what an Obsidian user expects for 365 of 366 days. The owner's EBSS vault was checked first: it writes bare years and one `YYYY-MM` (`[4349-09]`, `Timeline Summary.md`) and names no months or month lengths, so there was no in-world calendar to match. The only date Chronos can write that this calendar cannot hold is `-02-29`. It reads as its bare year, the way every month/day read before this change. It is not refused.
+- **Where the date lives.** `chronos::Event` gains `start_md`/`end_md: Option<MonthDay>`. They are absent unless the source wrote a month this calendar has. With both absent, `to_line` writes byte-for-byte what it wrote before; the 16-combination round-trip test is unchanged and still passes. The calendar maths is `MonthDay::{new, day_of_year, from_day_of_year}`, `day_number` and `date_of_day_number`, all beside the parser, so there is one date representation. The cursor's day is `WorldGen::civ_day` (0..364), beside `CivData::year` and not a second clock: `civ_goto_year` still moves only the year, and only journeys read the day. A saved journey departs on **1 January of `Journey::start_year`**, because SP-1's persisted entity carries a year and nothing finer. A full departure date is a format change left for later.
+- **Rest days are spread evenly** over the journey (`journey_progress::JourneyTimeline::at`), not taken as a whole stop every Nth day. Arrival is derived as departure + `ceil(total_days)`, where `total_days` is `jp_plan`'s own figure (travel + rest + layovers).
+- **Re-snap policy** (`journey_progress::resnap_journey`, `story_bridge.rs`). The route snapshot keeps only its two endpoints as stops; `_jpRerouteForMode` re-paths the same two. Each endpoint is bound to the nearest old settlement within the planner's own stop radius (`jp_stop_radius_cells`), matched by **`tid` and name together**, because a fresh generate re-issues `tid`s from 1.
+  - **(a) The stop no longer exists** (no new settlement has that `tid` and name): **the journey is dropped** and reported by name in `journey_resnap_report()` and the log. A route to a place that no longer exists would still look planned.
+  - **(b) The route is no longer valid** (an unreachable leg under the journey's mode): **kept and flagged**, with the straight-line fallback and `unreachable_legs`. This matches how `route_commit` treats a freshly drawn route. The planner then judges it; usually that is a blocked stage, which draws no marker.
+  - An endpoint that was not a settlement keeps its cell, scaled by any grid-size change.
+
+### Addendum, 2026-09-23 — SP-4's open points, decided by the builder
+
+The ruling left the attachment's deletion/regenerate behaviour to whoever built SP-4. These are the calls made (`cartalith_civ::conflict`, `cartalith-godot/src/conflict_bridge.rs`), each stated so it can be overruled:
+
+- **A province is referenced by its seed settlement's `tid`, not by `Province::id`.** `civ_generate_provinces` numbers provinces positionally (faction order, then settlement order) on every run, so an id survives a recompute only by coincidence; the seed's `tid` survives it by construction. A province whose seed stops being a seed stops resolving. (`ConflictAnchor::Province(u64)`.) Provinces are a live entity — `get_provinces()`, `civ.province_list`, the vault's province links — so both halves of the ruling's "settlement or province" are built.
+- **Moving the place moves the conflict by translation.** The shape is stored as drawn plus the anchor's position when attached (`Conflict::anchor_at`); it is drawn translated by however far the anchor has since moved. Attaching and detaching never move the drawing. No settlement-move operation exists in this port today, so this is exercised by unit test only.
+- **The referenced place is deleted** (`civ_delete_settlement`, or a province seed lost to a recompute): **the anchor is kept, not cleared**; the shape draws where it was attached, at half alpha, and the right dock says "missing". If the `tid` resolves again, it re-attaches. Clearing it would lose the author's link silently; re-binding it would be worse.
+- **Auto-populate / Clear places** (`civ_populate`, `civ_clear_places`) reissue every `tid` on the same grid: conflicts are **kept, every anchor detached first** (shape baked where drawn), because a kept `tid` would re-bind to an unrelated new town.
+- **A new world** (generate, import, recentre) **or opening a project** empties the store, as it empties knowledge links and landmarks — `tid`s restart and the grid may differ. This is deliberately *not* SP-2's re-snap: a conflict has no route to re-solve, and there is no stable cross-world identity to re-snap onto.
+- **Outcome is free text**, not an enum: a closed outcome vocabulary is the first step of the resolution model `archive/STORY_PLANNING_SCOPE.md` §5 rules out.
+- **Years are plain `i64`**, the Timeline cursor's unit: SP-4's only question of time is "active in the cursor's year", which needs no day grain.
+- **Persistence: `entities/conflicts.json`, engine-owned** (`SAVEFILE_COMPAT.md` §9.7), the landmarks slot's arrangement — the store is engine state GDScript has no view of.
+- **The manpower read is the world as it stands, not the conflict's year.** `conflict_sides_manpower` returns exactly CIVIL ▸ Military's figures (`manpower_by_faction`). A year-scoped read would need the manpower pass rebuilt over a `TimelineSnapshot` (settlement populations and ways per year); not done, and said so in the dock.
+
+## 2026-09-23 — Ruling AP: fourteen open items ruled in one sitting, from the owner-decision backlog compiled the same day
+
+The backlog compiled earlier the same day (`OUTSTANDING_WORK.md`'s cross-referenced decision clusters) was put to the owner as fourteen `AskUserQuestion` prompts, each with a recommended option. Recorded here rather than left scattered across rows, so a later reader finds the ruling in one place per this file's own convention.
+
+**Which source-engine line this port follows: the DCC line, not the v2.22 mainline.** The reference forked at v2.22; every engine change from v2.25 on exists only on that branch, and `RC_ENGINE_CHANGES.md` already catalogues v2.11→v2.73 against it. This authorizes re-freezing the reference snapshot against the DCC line and resuming porting from that document's own change list — `OUTSTANDING_WORK.md` §2.8's re-freeze row is no longer blocked on "which line," only on the mechanical work of choosing an exact target version and re-generating the frozen snapshot + function index.
+
+**Landmark state persists across save/reload.** Reverses the assumption every landmark row to date has shipped under ("regenerate on load, no save-tree slot"). Real work: a save-format addition (an `entities/landmarks.json`-shaped slot, following the conflicts/journeys precedent), plus deciding what "state" actually means per landmark (a name the player gave it, at minimum — `research §25`'s discovered/named/monumentalized states are the fuller shape, not yet scoped in detail).
+
+**Province-level territory assignment: not now.** The lasso stays faction-only; no work authorized here.
+
+**The 16K/32K single-image export: resume it.** Un-shelves `EXPORT_SCOPE.md`'s batches B–D. Still gated on the two sub-questions the backlog named (five scope questions — content types, label/road/river detail, settlement filters, UI-freeze tolerance; and the codec/size tradeoff, where nothing makes a 32K file small and the one compressed option is blocked by licensing) — **not answered by this ruling**, raise them as their own batch when this is picked up rather than guessing.
+
+**Multi-ridge mountain ranges ("the Himalaya problem"): scheduled.** The spec contradiction blocking it (`RC_ENGINE_CHANGES.md` §6b.2 vs §9) was resolved 2026-09-21; this ruling is the scheduling authorization that row's own text said it still needed. Large (multi-sheet orogenic belt geometry) — a multi-batch feature, not a single dispatch.
+
+**Snow gets an aspect (slope-direction) term.** Reverses LOD-D4's declined golden re-baseline. A real, visible change to the main map's `materialWeights` snow term, not just LOD tiles — every existing snowy mountain's rendered look changes. Scheduled, not yet built.
+
+*Stale, noted 2026-09-24:* built in `19c38d9`, and verified partial. It shipped as `TerrainAppearance::snow_aspect_c` (2.0 °C shipped; 0.0 under `js_reference()`) and `snow_aspect_shift`. The Rust render hashes were re-baselined, and the JS-parity goldens did not move. LOD-D4's bar 1b is still not met. Status is in `STATUS.md`.
+
+**Asset library images: embedded in the save file.** Real save-format work — the library currently persists item definitions with no image payload at all.
+
+**Crater model constants: kept as they are.** No work authorized — this closes the question rather than opening a task. The port's independently-derived constants stay; re-deriving to match the reference exactly was declined.
+
+**IN-13 caravans: the derived view.** One row per way with active trade load, nothing persisted, rebuilt from the live trade match every time — not a saved entity with its own refresh rule. **Not yet resolved by this ruling**: whether a sea trade route counts as a "way" for this purpose or needs its own entity — Ruling AF's own text flagged this as "one more question, not yet asked"; it is asked now and **still open**, raise it before building the sea-lane case. *(Answered 2026-09-24 by Ruling AQ: one caravan per sea lane. The land half was built as this derived view in `da51a57`.)*
+
+**"Fixed size" map labels: fix them to actually stay fixed.** Confirms the already-flagged bug is a real defect, not intended behavior.
+
+**Landmarks become vault-linkable.** A new `cartalith_vault::EntityKind` variant, consistent with settlements and provinces. Identity is expected to be as weak as those two (derived, not stable across a regenerate) — that weakness is accepted, not a blocker.
+
+**The parity contract (`DECISIONS.md` §7a/§7d) does not apply to landmarks.** All landmark work is confirmed divergence-by-addition, tested for internal correctness and determinism rather than against a reference that never existed for this subsystem. Closes the question this file's landmark rulings (AL, and M9's own row) had been implicitly assuming but never formally settled.
+
+**The landmark viewshed budget: the conservative default already shipped stays.** No work authorized — M7's existing default is ratified as-is rather than replaced.
+
+**Landmark code stays in `cartalith-civ`.** No crate split authorized.
+
+*Correction, 2026-09-23, same evening — five of the landmark items above re-asked questions already ruled.* Persistence (ruling 10), vault-linkability (ruling 13), the parity contract (ruling 12), the viewshed budget (ruling 16) and crate placement (ruling 24, since superseded by the owner's ratify-the-split ruling) were all settled on 2026-09-06; today's answers match them, so nothing conflicts. Two things this ruling called new work **already exist**: the `entities/landmarks.json` save slot (`project_bridge.rs`'s `SLOT_LANDMARKS`, holding settings and the last run's placements) and `cartalith_vault::EntityKind::Landmark` (`45630cc`). What genuinely remains is per-landmark authored state (a player-given name first) and a shell entry point for linking a landmark to a note. Cause: the backlog these questions came from was compiled from `LANDMARK_GENERATION_SCOPE.md` §4, which still listed them as open (fixed in `d1b331c`); `MISTAKES.md` now carries the rule — search this file before putting a question to the owner.
+
+**Not asked, disclosed here as builder's calls instead** (genuinely low-stakes, no other work depends on the answer): the ice/snow memory-budget doc ambiguity (`≤10 MiB` — read as the binary/1024²-based convention, the stricter reading) and map-thumbnail hillshade (left flat, as already decided — nobody has asked for it since). GPU memory pooling's VRAM-retention question stays open with its own filed reopen trigger (`OUTSTANDING_WORK.md` §2.6); not urgent enough to ask about today.
+
+## 2026-09-24 — Ruling AQ: four open items ruled, from questions raised by the day's investigations
+
+**One-shot, done:** four investigation answers (sea level live, and others), built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-24 — Ruling AR: four items the civilisation alignment audit raised
+
+**One-shot, done:** four civilisation-audit answers (saving the missing rasters, and others), built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-24 — Ruling AS: four items the engine alignment audit and the sculpt cleanup raised
+
+**One-shot, done:** four engine-audit answers (the World Structure orogeny port, and others), built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-24 — Ruling AT: Go to year, the viewshed refine, and splat under a sculpt
+
+**One-shot, done:** Go to year, the viewshed refine and splat under a sculpt, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-24 — Ruling AU: tile shading, glaciation, currencies, legacy archives
+
+**One-shot, done:** tile shading, glaciation, currencies and legacy archives, answered and built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-24 — Ruling AV: Peak viewshed, the Android vault picker, Military wording, deep-zoom info views
+
+**One-shot, done:** peak viewshed, the Android vault picker and deep-zoom info views, built (its Military wording superseded by Ruling AW); a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-24 — Ruling AW: war campaigns over time are not declined
+
+**Supersedes Ruling AV's Military wording and `MILITARY_MANPOWER_SCOPE.md` §4's
+decline of campaigns, change over time, and per-settlement garrisons.** The
+owner, in their own words: war campaigns over time "should not be declined".
+Asked what to build, the owner answered: **"Territory over time and siege lines
+drawn in their own Conflict layer under Carto."** Asked about garrisons: **yes,
+derived.**
+
+- **Territory over time.** A war's effect is shown as territory changing across
+  the Timeline's year cursor: the claims a conflict moves between recorded
+  years, read through the existing timeline snapshots (Ruling AT's base model).
+- **Siege lines in their own Conflict layer under CARTO.** A new map layer,
+  listed with the other CARTO layers, draws conflicts: siege lines around a
+  besieged settlement and the fronts between the sides, following the year
+  cursor. It is its own layer, not part of the SP-4 conflict overlay in CIVIL.
+- **Per-settlement garrisons, derived.** Each faction's standing army is split
+  across its settlements by a stated rule (walls, capital, border exposure),
+  shown per settlement and usable as a conflict's starting forces.
+
+What the owner did not ask for is not implied: no unit-by-unit movement and no
+combat rule that resolves battles on its own. Settle any such step with the
+owner before building it.
+
+## 2026-09-26 — Ruling AX: the map-context forks (`MAP_CONTEXT_SCOPE.md` §10)
+
+Asked through the session's question tool the day the owner scheduled the map
+context work; the owner picked the recommended answer to each.
+
+**F1 — phone long-press: drop the sample pin *and* open the verbs, at 480 ms.**
+This settles the collision between `06-phone.md` §7 (pin, 480 ms) and the
+shipped `map_overlay.gd` (`_TOUCH_HOLD_MS := 500`, menu). CM-5 is unblocked.
+
+**F2 — build the phone's thumb fan, after CM-5.** CM-6 is unblocked, ordered
+after CM-5.
+
+**F3 — the ring's cardinals are global: Inspect / Measure / Undo / Region**,
+with each domain's four tool families on the diagonals (§5.1).
+
+**F4 — a settlement right-clicked in CARTO shows one "…in CIVIL ›" row**, not
+CIVIL's verbs inline.
+
+F5 (ring customisation and the tablet edge sliders) was not asked; the scope's
+recommendation, *later*, stands until the owner says otherwise.
+
+## 2026-09-28 — Ruling AY: migrate old conflict anchors on load
+
+**One-shot, done:** old conflict anchors migrate on load, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-28 — Ruling AZ: the owner-blocked rows, answered in one sitting
+
+Asked through the session's question tool, in four rounds, to clear every row
+the backlog tiering had marked as waiting on the owner.
+
+**Garrisons.** The border-exposure weight becomes a **user setting**, not a fixed
+value (the owner's own answer, replacing the scale of 1). A faction with no
+settlement marked Capital gets **no capital weight anywhere** — the rule matches
+what the dock shows.
+
+**Exit buttons.** Apply the proposed rule everywhere: **Close** for windows that
+only show or apply changes live; **OK / Cancel** only where changes are held
+until confirmed.
+
+**LOD tile sawtooth.** Not accepted as within tolerance: **keep fixing** the last
+configuration (1.67 against the bar).
+
+**Invisible label fix.** The owner had not (or cannot confirm they had) run
+CARTO ▸ Generate labels, so the fix was likely working as designed: close the
+defect, and make the need to generate labels clearer on screen.
+
+**Mouse clipped after setting a siege status.** Close as not reproducible; the
+owner will re-report with exact steps if it recurs.
+
+**Screens with no design** (phone error and storage-full states, the Data
+manager in the Environment prototype, phone sheets covering the tab bar, a
+touch hint for map drag, two export panes too wide for a phone): **derive them
+from the DCC canvases' own vocabulary**, per the standing rule, build them, and
+show the owner screenshots to approve.
+
+**Village map style.** Softer: **more colour bands**, matching the other presets.
+
+**Performance and platform.** Build now: **phone memory reduction** (the 878 MB
+peak for a default world, R1), **a smaller Android APK** (strip the remaining
+debug symbols), and **a GPU memory pool** kept between generations. Performance
+telemetry stays parked.
+
+**16K/32K export (E4 and the codec).**
+- Overlays in v1: **settlements, labels, roads and ways, icons and borders**.
+- Settlements: **the user picks a minimum tier** (default towns).
+- Rivers: **the vector line**, not the baked ink.
+- Town plans: **drawn above a size** readable at the export's resolution.
+- **No UI freezing** — the per-band 1-2 s freeze is not acceptable for v1;
+  render off the main thread with progress.
+- Codec: **offer JPEG alongside PNG** (amends ruling 26, which set PNG only);
+  the dialog still shows the expected size.
+
+**Research tracks to start:** the **3D viewport** (its three commissioned
+questions), **importance-driven refinement (EF-9)**, and **GPU stream-power
+erosion** (needs a scope first).
+
+**The v2.73 footpath class:** the owner will supply the v2.73 (or newer DCC)
+source file; the re-freeze and port wait on that file arriving. *Same day, the owner added: "Version 2.71 seems to be latest, 2.73 doesn't seem to exist." So the v2.73 footpath row, and the v2.72/v2.73 entries in `RC_ENGINE_CHANGES.md`, are unverified until the source folder is checked.*
+**Resolved by Ruling BQ, 2026-09-28, later the same day: confirmed — v2.72 and
+v2.73 do not exist, v2.71 is the latest. The footpath row is closed as having
+no source, not left waiting on a file that will not arrive.**
+
+## 2026-09-28 — Ruling BA: CM-7's two engine rows
+
+**One-shot, done:** CM-7's two engine rows, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-29 — Ruling BB: labels do not regenerate automatically after a sculpt
+
+Asked through the session's question tool after `09858bd` added the CARTO ▸
+Labels cue. The owner chose **"No, keep the cue"**: after a sculpt commit the
+generated labels stay where they were until the user presses Generate labels,
+and the Labels panel's "The terrain has changed since labels were last
+generated" cue is the signal. `engine_bridge.gd`'s note that the re-run is "a UI
+decision, not a binding decision" is now answered.
+
+## 2026-09-29 — Ruling BC: the tool ring matches the mockup's style and shape, in the theme's colours
+
+**One-shot, done:** the tool ring styled to the mockup in the theme's colours, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-29 — Ruling BD: the river carve is fixed at its source, and the valley is shaded along the smooth line
+
+**One-shot, done:** RV-1: the river carve fixed at its source and re-baselined; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-27 — Ruling BE: one vault window, with a real Markdown editor
+
+**One-shot, done:** one vault window with a real Markdown editor, built (the editor's open work is `VAULT_EDITOR_PROPOSAL.md`'s); a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-27 — Ruling BF: vault templates and Markdown follow Obsidian exactly
+
+Owner: *"I do have a templates folder in my obsidian vault. Maybe we should
+implement the same structure as obsidian to use templates. (same for how
+bold/links/etc work in markdown. I'd like to keep that syntax aligned. Same as
+for example with the chronos timeline plugging and formatting we did before."*
+
+This is the same rule as Ruling AM (Chronos): **Obsidian's own syntax and
+structure, exactly, with no Cartalith variant.** A note written or created in
+Cartalith must read identically in Obsidian, and the reverse.
+
+**Templates** (Obsidian core Templates plugin):
+- **The template folder** is read from `.obsidian/templates.json` (`folder`),
+  then from the Templater plugin's `templates_folder` if that plugin is
+  present. `template::discover`'s "the path contains *template*" rule is
+  kept only as the fallback when neither setting exists.
+- **Placeholders:** `{{title}}`, `{{date}}`, `{{time}}`, `{{date:FORMAT}}` and
+  `{{time:FORMAT}}` are filled.
+  - Formats use Moment.js tokens; the defaults come from `templates.json`'s
+    `dateFormat`/`timeFormat`, else Obsidian's own defaults (`YYYY-MM-DD`,
+    `HH:mm`).
+  - `{{date}}` means **today's real date**, as in Obsidian.
+  - The existing `{{…_Name}}` tokens (`template::fill_title`) keep working.
+  - This reverses `fill_title`'s deliberate "leave `{{title}}` and `{{date}}`
+    alone" — Obsidian fills them.
+- **Templater's `<% … %>`** is JavaScript only Templater can run. It is left
+  verbatim, never executed or imitated.
+- **The editor** gains **Insert template** at the caret, as Obsidian's command
+  does.
+
+**Markdown** — the editor's toolbar and Preview match Obsidian's syntax:
+- `**bold**`, `*italic*`, `~~strike~~`, `==highlight==`;
+- `[[note]]`, `[[note|alias]]`, `[[note#heading]]`, `![[embed]]`;
+- `#tag`, `- [ ]` tasks, `> [!note]` callouts, headings, lists, quotes, code.
+
+Underline stays `<u>…</u>`, since Obsidian has no native underline. Ctrl+E
+toggles Write/Preview, as Obsidian's reading-view shortcut does.
+
+## 2026-09-27 — Ruling BG: landslip and pinnacle landforms
+
+Asked by the owner with a photograph of the Trotternish ridge and the Old Man of
+Storr (Isle of Skye), and whether the generator could make it. It can already
+make the glacial lochs, the moorland and the stepped basalt escarpments. It
+cannot make the landslip (rotational slump blocks tilted back beneath a
+ragged scarp) or the pinnacles, which are far below one cell. The owner:
+*"I want the landslip and pinnacle forms."*
+
+**Landslips** are a generation process. They act on steep escarpments where
+a strong caprock lies over a weak substrate. Each one:
+- cuts a ragged arcuate scarp back into the plateau edge;
+- rotates and back-tilts the detached blocks downslope;
+- leaves hummocky ground whose hollows fill with small lochans.
+
+There is also a sculpt stamp to place a landslip by hand. The process moves
+generated output, so it re-baselines with every old → new golden value
+disclosed.
+
+**Pinnacles** exist at two scales:
+- as placed, named landmarks with their own marker, on slipped blocks and
+  sea cliffs;
+- as spires that appear in the LOD tile detail at deep zoom (ties to EF-9).
+
+Sea stacks use the same rule on coastal cliffs.
+
+It is scoped first: rock-strength source, slump model with its literature,
+a measurement proving it fires only where geology supports it, and the
+milestones.
+
+## 2026-09-27 — Ruling BH: geology first; every landform process reads it
+
+Owner: *"I believe it's important for landforms and terrain to be informed by
+the geology layer and age layers and lithology layer. Can we order the
+generator in such a way all this informs the geological features and how strong
+they are carved and created by the simulator."*
+
+Where the code stood when this was ruled (checked 2026-09-27):
+- `build_age_field` derives rock age from the plates.
+- `compute_resistance` sets resistance to 0.6 × crust type + 0.4 × age.
+- Resistance drives **only** `stream_power_kernel` (with
+  `recompute_resistance_after_erosion`).
+- Lithology is a derived label that informs no shaping process, except the
+  optional `dynamic_lithology`, which is off by default.
+- Thermal, glacial, coastal, the river carve and volcanism do not read
+  rock.
+
+The ruling:
+1. **Lithology is a real model computed before any erosion.** Each cell gets a
+   rock type from its plate setting, age, volcanism and deposition. Each type
+   carries properties: strength, erodibility, jointing and layering,
+   solubility and permeability.
+2. **Layering is explicit.** Caprock over a weak substrate is recorded as such.
+3. **Every shaping process reads it:**
+   - stream-power incision (already partly);
+   - the thermal talus angle;
+   - glacial erodibility;
+   - coastal cliff retreat;
+   - karst in soluble rock;
+   - landslip susceptibility;
+   - where pinnacles and stacks survive.
+   Resistant rock stands as ridges, scarps and cliffs; weak rock becomes
+   lowland.
+4. **Stages are reordered** so geology is complete before any process that
+   reads it. `archive/EROSION_GEOLOGICAL_TIME_SCOPE.md`'s geological time is the
+   clock they run on. *Correction, same day, from `GEOLOGY_FIRST_SCOPE.md`: that scope has no clock (the owner declined one on 2026-09-02), so BH builds none; see the scope's owner question 4.* *Superseded the same day by Ruling BJ: the owner chose to add a simple clock (the scope's GF-7).*
+
+It moves every generated world, so it re-baselines with every old → new
+disclosed (DECISIONS §7p). It is scoped first. **Ruling BG (landslips and
+pinnacles) builds on this model**, so the order is: BH scope, BH build, BG.
+
+## 2026-09-27 — Ruling BI: map style presets and new drawing techniques
+
+Asked after `MAP_STYLE_RESEARCH.md` (`6f8b303`).
+
+**Build all eight researched presets:**
+- Atlas, Imhof relief and Blueprint, all buildable from today's knobs;
+- Ink wash and Woodcut, which need small renderer additions;
+- Vintage atlas;
+- Nautical and Night, which need new ramps.
+
+Each follows the research document's knob values. They join
+`render_workspace.gd`'s `STYLE_PRESETS` and take their colours from the
+preset itself.
+
+**Schedule all four new techniques**, each scoped first, since each is a
+new rendering method:
+- true Tanaka illuminated contours;
+- Raisz physiographic pictograms;
+- mappa-mundi figurative icons;
+- Ordnance Survey-style symbology.
+
+Where the research flagged the existing `hachure` field's drawing as
+unverified, verify it before any preset relies on it.
+
+## 2026-09-27 — Ruling BJ: the geology-first scope's owner questions
+
+**One-shot, done:** the geology-first scope's four answers (11 rock types, lithology painting), built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-27 — Ruling BK: code is annotated so a human can audit it
+
+Owner: *"I'd also like the code to be properly annotated so it can be easily
+audited by a human. Take this with you for work to be done and all the code
+that is done we'll do later."*
+
+**Standing, from now on:** every change leaves its code auditable.
+- Every function, module and type has a doc comment saying what it does, why
+  it exists, and what it must never do.
+- Every non-obvious constant says where its value comes from: a measurement
+  (with the command or probe that measured it), a citation, the reference
+  (with the v2.11 function), or a labelled judgement.
+- Every non-obvious branch, workaround or deliberate divergence says why,
+  and names the ruling or commit behind it.
+- Every test says what it protects and what would make it fail.
+- Comments describe the code as it is. Prose that a change makes stale is
+  fixed in the same change (MISTAKES: "Change behaviour → hunt the prose").
+
+This is part of "done" for every lane, and the main loop checks it when
+verifying.
+
+**Existing code** gets a separate annotation-audit pass later. It is a
+backlog row, not in scope for current lanes, except for code a lane already
+touches.
+
+## 2026-09-27 — Ruling BL: Night's rivers stay dimmer
+
+With rivers now drawn through the style (the per-style rivers lane), Night's
+rivers pass through the preset's −0.35 exposure grade and read dimmer than
+the old overlay's bright cyan. The owner was asked whether to keep them
+luminous (draw them after the grade) or leave them as part of the image:
+*"Stay dimmer."* Night's rivers go through the grade like the rest of the map.
+
+## 2026-09-27 — Ruling BM: relief tracks rock by construction and by uplift-driven erosion
+
+GF-2, GF-3 and GF-7 (`22ec647`, `ec4e078`, `5875636`) built rock-aware stream
+power, a threshold hillslope and a geological clock, all behind
+`geology_processes`, which is off in the app. None made relief track rock
+(B1/B2/B4, `GEOLOGY_FIRST_SCOPE.md` §5.6–§5.8). The light pass lowers land by
+1–7 m, rebound returns 78–93 % of that, and the carve sets channel depth.
+With no ongoing uplift there is nothing for differential erosion to act
+against.
+
+Asked how relief should come to track rock, the owner chose **both**:
+1. **Rock-aware construction.** Rock strength enters how the heightmap is
+   built, before erosion, for the big shapes: hard caps held up as plateaus
+   and scarps, weak rock lowered.
+2. **Uplift-driven erosion.** An ongoing uplift field, derived from the
+   existing tectonics, lets differential erosion wear weak rock faster and
+   leave hard rock standing, for the detail.
+
+Scope both before building. They re-baseline app worlds when switched on,
+with disclosure. The clock (GF-7) should then act on uplift plus erosion, as
+the scope originally intended.
+
+## 2026-09-27 — Ruling BN: the Ruling BM scope's owner questions
+
+Asked after `GEOLOGY_FIRST_SCOPE.md` was amended for Ruling BM (`14c53a4`):
+- **Q14, coastline: yes.** Rock-aware construction may move the coastline.
+  Weak coastal rock can be lowered below sea level into new bays and inlets,
+  and hard headlands stay. This reverses the scope's default ("land stays
+  land") and must still make no inland pits.
+- **Q12, uplift sources: all of them.** Convergence, flexure and the
+  continental background, **plus rift shoulders (uplift) and basin
+  subsidence**. This reverses the scope's narrower default.
+- **Q18, order: relief first** (GF-10 → GF-13), then GF-4, GF-5, GF-6 and
+  GF-8, with GF-9 last.
+
+The other questions (Q13, Q15, Q16, Q17, Q19) keep the scope's defaults.
+
+## 2026-09-27 — Ruling BO: overnight standing answers
+
+**One-shot, done:** standing answers for one night's geology work (GF-10 to GF-13); superseded in effect by Rulings BY, CG and CP. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-28 — Ruling BP: a freeze during generation is acceptable; zoom and sharpen must be fast
+
+Owner, verbatim: *"A freeze during generation/sim isn't an issue even the html
+had loadscreen messages. As long as zooming and sharpening is fast"*.
+
+- A multi-second main-thread stall while generating, simulating or doing a
+  full recolour (`build_color_texture`: 2.6 s at 2048², 48.6 s at 8192²,
+  measured 2026-09-28) is **accepted**. It is not a defect to engineer away.
+- The 16.7 ms per-frame bar applies to **interactive** paths: zoom notches,
+  pan, and deep-zoom tile arrival ("sharpening"). Work there is judged
+  against it.
+- Same day, owner: *"But if it can be sped up I'm not against it"*. So
+  speeding up generation or the full recolour is welcome when it is cheap
+  and changes no output (byte-identical), but it ranks below the interactive
+  bar. No generation work needs to be moved off the main thread for its own sake.
+
+## 2026-09-28 — Ruling BQ: v2.72 and v2.73 do not exist
+
+Owner, verbatim: *"v2.72/73 this version doesn't exist. I was mistaken."*
+Confirms the same-day note already on record (§ the v2.73 footpath row, above):
+*"Version 2.71 seems to be latest, 2.73 doesn't seem to exist."* **v2.71 is the
+latest real source version.** The v2.72/v2.73 entries in `RC_ENGINE_CHANGES.md`
+§8 were recorded by `6aa1ff3` (2026-09-20) from an unverified source and reached
+this branch in the merge `24384a4`.
+
+- `RC_ENGINE_CHANGES.md` keeps both entries as history, each marked at its
+  heading as not a real source version, and its span/count figures corrected
+  (v2.11 → v2.71; 47 items, not 50).
+- Per `DECISIONS.md` §7p, what this port already built from those entries stays
+  built — the raster river display-area bar and the village-green plaza `kind`
+  are real, tested improvements. Their provenance is re-labelled everywhere as
+  "a port improvement; its spec was recorded as RC v2.72/v2.73, which does not
+  exist," in `STATUS.md` and in the code comments that cited them.
+- The v2.73-half-2 footpath class was never built and has no source to port
+  from; its `OUTSTANDING_WORK.md` row is closed rather than left blocked. The
+  idea can be re-raised as a port-original feature if the owner wants one.
+- `OUTSTANDING_WORK.md`, `STATUS.md` and `archive/FUNCTIONAL_CONTRACT.md` had each
+  carried a "v2.72"/"v2.73" count or provenance claim; all are corrected in the
+  same pass as this ruling.
+
+## 2026-09-28 — Ruling BR: show the original raster under a painted layer, on an opacity slider
+
+**One-shot, done:** the original raster under a painted layer on an opacity slider, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-28 — Ruling BS: journey supply = foraging plus suggested resupply stops; the all-or-nothing block goes
+
+**One-shot, done:** journey supply as foraging plus suggested resupply stops, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-28 — Ruling BT: roads are routed on a finer grid on large worlds
+
+**One-shot, done:** roads routed on a finer grid on large worlds, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-09-28 — Ruling BU: rivers become water in the map itself, not a line layer on top
+
+Owner, verbatim: *"the rivers already on the map should be more profound
+themselves, like the new lines we have created. But this time in the map
+itself, no longer the current depressions."*
+
+- **Direction, not a build order.** Rivers stop being a stroke drawn over a
+  finished raster (RV-2/RV-5's current shape) and become membership in the
+  map's own per-pixel colour field, merged seamlessly with RV-4's sea/lake
+  shoreline field. RV-3's shaded valley groove — the "current depressions"
+  named above — is retired for any cell the new river-water field covers.
+- **Scoped in full** as `archive/RIVERS_IN_MAP_SCOPE.md`, milestones RIM-1 through
+  RIM-7, marked FIRST NEXT in `OUTSTANDING_WORK.md` §2.5. Nothing is built
+  by this ruling; it authorizes the direction and the scope document that
+  follows it, per this file's own convention of recording the reasoning
+  rather than re-asking the owner later.
+- **River generation is untouched.** This is a rendering-layer change only,
+  in the same class as RV-2 through RV-5 before it — no generation golden
+  moves.
+- Supersedes the "zoom-sensitive rivers" research row's standalone framing
+  (folded into RIM-5) and §13's "rivers stay a separate system from the
+  terrain colour raster" framing in `archive/TERRAIN_APPEARANCE_SCOPE.md`, both
+  noted at their own documents.
+
+## 2026-10-05 — Ruling BV: river density no longer eases the channel threshold on slope, on the integrated path
+
+**One-shot, done:** river density no longer eases the channel threshold on slope, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-10 — Ruling BW: four owner calls on labels, import, river combs and old saves
+
+**One-shot, done:** four calls on labels, import, river combs and old saves, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-10 — Ruling BX: hatching fix, preset styling and the editing-tools scope
+
+**One-shot, done:** the hatching fix, preset styling and the editing-tools scope, carried out; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-10 — Ruling BY: geology construction alone, and one shared look-undo history
+
+**One-shot, done:** geology construction alone and one shared look-undo history, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-10 — Ruling BZ: editing-tools order, hatching candidate (b), generate freeze, v2.71 file
+
+**One-shot, done:** the editing-tools build order and hatching candidate, carried out; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-11 — Ruling CA: GF-11 cost bar, lake fix to be shown first, label culling, river comb factor
+
+**One-shot, done:** four bar and order answers (GF-11 cost, the lake fix shown first, label culling, comb factor), carried out; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-11 — Ruling CB: the editing-tools owner questions, rivers in exports, label weight, FH-R2
+
+**One-shot, done:** the editing-tools questions, rivers in exports and label weight, answered and built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-11 — Ruling CC: lake fix is a basin-area floor that scales with world size
+
+**One-shot, done:** the lake fix as a basin-area floor scaled with world size, built (later lake balance: Ruling ET); a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-11 — Ruling CD: journey planner conformance (rivers, slope, way types)
+
+**One-shot, done:** journey planner conformance (river travel, slope, way types), built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-12 — Ruling CE: the New World seed preview is built, with an approximation disclaimer
+
+**One-shot, done:** the New World seed preview is built with its disclaimer (`archive/NEW_WORLD_PREVIEW_PROPOSAL.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-12 — Ruling CF: the open-rulings round (chroma, Night, press ICC, planner goldens, FH-R2, river gates, output moves)
+
+Owner, answering the coordinating session's prompt for rulings, in the owner's selections:
+
+1. **ET-F1 chroma bar: the exact-grey Rust fix**, not a restated tolerance. Greys must stay exactly neutral through the Look path. It may move look outputs; re-baseline them and disclose it (DECISIONS §7p).
+2. **Night (Dark): lift the darkest surfaces slightly** for legibility.
+3. **Press `.icc` loader: deferred.** Own synthetic ICC v4 profile plus the generic fallback stand until a real press profile is available to test.
+4. **Planner leftovers (seam-run endpoints, off-map km): fix and re-baseline** the pinned goldens that move.
+5. **FH-R2: proceed with a plan first.** Draft the research read (S1-S7 location to be found or asked) and the re-baseline plan for owner sign-off before any code.
+6. **Order-versus-discharge river gate and River Transport discharge gate: measure first**, report numbers, change nothing yet. Ruling BV (no river density/threshold changes) stands meanwhile.
+7. **Parcel-water re-baseline and authored-battle spacing: do both, with re-baseline** and disclosure per DECISIONS §7p.
+8. **Delta look and interior hatching on 512x328: deferred**; Ruling BV stands.
+
+**Addendum (2026-10-12, to Ruling CF item 6).** The measurement (`archive/RIVER_GATE_MEASUREMENTS.md`, "Chain breaks") found a defect: `cartalith_hydrology::build_channels_core` steers each channel cell to an aspect-steered receiver that is not the D8 receiver the discharge flows to, so 3,759 order-3+ chains break across 37 worlds. **Owner ruled: option F1, the full fix** — a receiver guard in `build_channels_core` (when the steered receiver carries less discharge than the cell itself, use the D8 receiver), on the integrated-drainage path so the reference-path goldens stay put; one network for generation, drawing and planning. It moves app-world rivers and everything downstream: look at frames first for a staircase look, then re-baseline and disclose per DECISIONS §7p. The gate thresholds themselves stay as they are (Ruling BV); re-run the gate measurements after the fix before any gate decision (owner questions 9-11 take their defaults: keep the draw-side bridge and re-measure loose ends; count a river leaving the map border as reaching an outlet in the measurement only).
+
+## 2026-10-12 — Ruling CG: GF-13 stays off, FH-R2 R2-0/R2-1 approved, planner slope gains Tobler asymmetry
+
+**One-shot, done:** GF-13 off, FH-R2 R2-0/R2-1 approved, Tobler asymmetry, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-12 — Ruling CH: GF-4 bars and glacial wiring
+
+**One-shot, done:** GF-4's bars and glacial wiring, carried out; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-17 — Ruling CI: the photoreal target render and the zoom-gains-detail requirement
+
+Owner, after `RENDER_TARGET_GAP_ASSESSMENT_2026-10-17.md` (commit `adb12bf5`) against the second target render (`design/vision-render-2026-10-17/target_map_render.webp`, VISION.md "Second target"):
+
+1. **Zoom that gains detail at every zoom level is a hard feature** (standing; Ruling K / LOD_DETAIL_SCOPE.md). The assessment measured detail per pixel falling at every step past about x4 (median mean gradient 2.48 → 1.10 → 0.77 from x4 to x64; unique colours 42k → 25k → 4.6k). **Approved: re-key `add_zoom_detail`'s frequency to kilometres and change its octave decay** (LOD-D5's recorded open question), as a golden re-baseline done behind the app-side `params::defaults()` divergence so the JS-parity (`js_reference`) goldens stay put (DECISIONS §7p, `MISTAKES.md` "Change generated output"): measure zoom ladders before and after, disclose each re-baselined app pixel pin old → new, read frames at x4 / x16 / x64.
+2. **Add the target as a new named look ("Satellite relief")**, with no frame or paper, a navy deep ramp and a turquoise shelf, and a **coast-distance shelf/halo term in the sea colour** (0 in `js_reference()`, on in the new look). **Natural Vibrant stays the default** until the new look passes its own zoom ladder.
+3. **Investigate mountain relief first** (the highest ground reads as a snow blob with no ridges; the height field itself may be the limit — EF refinement / relief gain / ridge shading at x4–x64), then forest canopy, then the square mottle (`bio_jitter` on/off test). Assessment questions 5 (overlay defaults) and 6 (world shape) take their recommended defaults: leave the default; world shape is a World Structure archetype question, not rendering.
+
+**Addendum (2026-10-18, to Ruling CI).** After the zoom-detail re-key (`1fc9208f`: mean gradient at x64 0.41 → 2.89, the km law on in the app look, `js_reference` unchanged) and `archive/MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md` (`36930b48`):
+1. **Real mountain ranges in the height field: not yet.** Parked as a row (the investigation's H1/H2/H3 measurement spike and the multi-sheet belt); the owner wants to look at the new zoom detail and the Satellite relief look first.
+2. **Snow shedding by slope and slope rock go into the new "Satellite relief" look ONLY** (the investigation's R1/R2), alongside the navy deep ramp, turquoise shelf and the coast-distance shelf/halo term of Ruling CI item 2. Natural Vibrant and the reference rule stay as they are.
+
+## 2026-10-18 — Ruling CJ: FH-R2 Q1 and Q4 approved
+
+**One-shot, done:** FH-R2 Q1 and Q4 approved and built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-18 — Ruling CK: the story menus proposal approved at its defaults
+
+> Partly superseded: Q2 and Q3 by Ruling DY (PQ6: World renamed Records; the tablet menu split reopened).
+
+Owner, after seeing the mock (`design/story-menus-2026-10-17/mockup.html`) and `STORY_MENUS_PROPOSAL.md`: **approve Q1–Q7 at their recommended defaults.** Q1: add an eighth top-level menu, `Story`, against `DCC_SHELL_SPEC.md` §2's seven (with the rail section and the card verbs). Q2: on tablet, merge Data's rows into the existing tablet `World` menu below its pipeline rows. Q3: the renamed Data menu is called `World`. Q4: move export to `File ▸ Export ▸` (imports stay; a signpost row remains in World). Q5: Session mode is a toggle in `Window` that also seeds a layout. Q6: STORY is a node-list section of the rail, not a fourth domain (Ruling L item 4 forbids a standalone notes category). Q7: `Add event` stays limited to the four conflict kinds until a free-event store exists. Milestones SM-1 to SM-7 are scheduled in that order; probes that pin menu contents, rail nodes or card labels are updated in the same batches; `ROADMAP.md` Phase 6 is the home.
+
+*Reopened in part on 2026-11-01 by Ruling DY (PQ6): the World menu is renamed Records, which reopens Q3, and a touch tablet narrower than 1 180 dp shows separate World and Records menus, which reopens Q2.*
+
+## 2026-10-18 — Ruling CL: EF-9 ships ON by default
+
+Owner, after the EF-9.4 continuous effective-level rebuild (`273bc220`; `ELEVATION_FIELD_ARCHITECTURE_RESEARCH.md` §8.5): **ship EF-9 (`LodBudget::ef9_refine`) ON by default in the app.** Measured on vs off: I4 seam 18/18 vs 17/18, pops 0 vs 13, D3 8/12 vs 8/12 (the failing runs are today's display path in both states), payoff 33/34 views, about +0.9 ms per frame and +2.4 ms per camera step (medians). Done as a tier default with the toggle still available (`viewport_host.gd::set_ef9_refine`); it is a deliberate app-side change (DECISIONS §7p): the viewport moves, so pinned LOD/viewport pins are re-baselined with disclosure, and `js_reference` and every grid digest stay byte-identical. The cheapest tier may keep it off if its frame-time budget needs it.
+
+## 2026-10-18 — Ruling CM: terrain-streak spike outcome
+
+**One-shot, done:** the terrain-streak spike's outcome, carried into Ruling CO; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## 2026-10-18 — Ruling CN: a non-destructive colour-paint tool in CARTO ▸ Colours
+
+Owner, 2026-10-18, answering where painting belongs: *"The carto function has a colours tab. That's also where we need to have the terrain paint tools and colour selection to choose a colour for the terrain."* Read as a **presentation tool**, separate from WORLD paint (Biome, Terrain, Splat and Rock paint edit world data and stay in WORLD per `DCC_SHELL_SPEC.md` §4.5.2): **build a non-destructive "Paint colour" tool in `CARTO ▸ Colours`** — a brush plus a colour picker (with the print-gamut check the colour picker already carries), strokes stored in map kilometres so they gain detail at every zoom level (the hard requirement of 2026-10-17), composited consistently in the screen, deep-zoom tiles and export, saved with the project as an additive optional slot, with its own undo, hideable and clearable, and never touching world data or generation. Blend modes (replace / tint / multiply), behaviour across a regenerate (by position, in km) and the storage format are the scope's design questions, with defaults. The owner chose the layer itself (recommended option), not only shortcuts to WORLD paint; shortcut rows from CARTO into the WORLD paint tools remain a separate, optional nicety.
+
+## 2026-10-18 — Ruling CO: volcano pit fill (c-late) ships; edifice follow-ups take their defaults
+
+Owner, after `archive/EDIFICE_AND_STREAKS_2026-10-18.md` (`a0d0d1af`): the volcano pits come from the edifice gully term (4 cells: about 1.56 km at 800 km, about 5 km at 3000 km; at Earth width every volcano is clamped to a 2-cell radius). **Owner: ship variant (c-late), the pit fill on the FINAL field** (1-3-cell lakes on volcanoes from a median of 41 to 10, outlet agreement 99.93 %, frames indistinguishable from today at every zoom): off in `js_reference`/parity, ON in the app-side `params::defaults()`, as a deliberate app-side change with a disclosed re-baseline (DECISIONS §7p). The doc's other questions **take their defaults**: retire variant (a) as built in favour of a design row for type-dependent gully spacing and a gully depth capped by the cone; give tile-time furrows (b) a believability pass, then wire them into the deep-zoom tiles (zoom requirement); fold the 314159 streak row into the river-comb row (the streaks are the river comb: height north-south excess 1.48 falls to 0.21 with the carve off; no streak at any zoom with the river layer hidden); file the coarse-scale 2-cell radius floor as its own row.
+
+## 2026-10-18 — Ruling CP: GF-9 waits for a switch-on of the geology processes (route A, later)
+
+Owner, after `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 opened at its symbols" (`21dfc52e`): GF-9 is the last geology step and assumes the app ships the geology processes ON, which Ruling CG keeps off (GF-13's revised B4 holds on 2 of 5 seeds; the coastal B7 fails on 2 seeds). **Owner: wait, then switch on and take route A.** GF-9 stays parked; nothing is built now and the processes stay OFF in the app. A later switch-on is a deliberate, disclosed re-baseline of every app world (DECISIONS §7p) decided by the owner, after which route A deletes the old/new switches and removes `tect.dynamic_lithology`. Until then: G9-2 (build the civ projection early behind its own off switch) and G9-3 (remove `dynamic_lithology` before the switch-on) take their defaults (no). GF-6's leftover (RV-3 valley shade does not read the carve width `ω`) and GF-8's leftover (Rock draft layers not saved in `drafts/paint.json`) remain open rows.
+
+## 2026-10-18 — Ruling CQ: asset pack refinement tools approved at the proposal's defaults
+
+Owner, after `ASSET_PACK_TOOLS_PROPOSAL.md` (`c2e7eeb7`): **approve Q1–Q10 at the recommended defaults.** Q1: *Import pack* also fills the library as the reference's `importPackZip` does, and a separate *Open pack in library…* row is kept. Q2: draw settlement, POI, sea-mark and custom-family art on the map, behind a switch that is on in the app. Q3: move feature icons to a sprite pass that stays sharp at deep zoom, after AP-5's measurement, with export following the screen (an engine change: its pixel pins are re-baselined with disclosure, `js_reference` untouched). Q4: harmonise a pack to the Look by baking pixels. Q5: per-sprite pivot is baked as pan, no pack format change. Q6: no size-per-kilometre yet. Q7: refine tools write a new variant and never replace the original. Q8: keep the blank-licence → "CC0" export bytes but confirm before exporting with a blank licence. Q9: tags and licences stay in the project, not in `pack.json`. Q10: the loose-folder import adapter first. **Build AP-1 first**, then the first cut (pack report, seam checker, near-duplicate finder, batch fit/trim/pad, variant generation), all within Ruling F (pack format unchanged). The proposal's hard zoom requirement applies: sprites must keep quality at ×16 and ×64.
+
+## 2026-10-18 — Ruling CR: line-art conversion method and AP-10
+
+Owner, 2026-10-18, on the asset pack tools: *"be conscious about what might be needed to convert line art to proper assets. In the html version the lines weren't solid enough and often it became a blobby mess."* After `archive/LINEART_METHODS_RESEARCH_2026-10-18.md` and `ASSET_PACK_TOOLS_PROPOSAL.md` §9 (`909d08bc`): **approve the research's ranked pipeline and new milestone AP-10 (line-art conversion as a refine tool), with the recommended defaults** — Q-L1 solid lines at ×1 (a 1 px minimum stroke width) with a per-variant line-weight control (0.5–1.5 px, default 1.0), Q-L2 Otsu after paper flattening (not Sauvola), Q-L3 rebuild the signed distance field on load rather than save it, Q-L4 keep 256² pack sprites, Q-L5 vector-trace SVG export later, Q-L6 an optional "even line weight" verb (off by default). The pipeline: clean the ink at import at full source resolution (local paper flattening, threshold, despeckle, pinhole fill, scans-only 1 px gap closing), store a signed distance field of the cleaned mask (at least 2 texels across the thinnest stroke), render it with a 1 px edge ramp and 1 px minimum stroke width, one ink colour from the Look palette baked into the variant (Ruling CQ Q4), export keeps the PNG pack format. It writes a NEW variant, never replacing the original (Ruling CQ Q7). Fixing the blit (`blit_sprite`: one bilinear sample while shrinking 5–9×) and the bake (`render_item`: CatmullRom on straight alpha) is a separate, cheaper change behind a switch. Potrace is GPL and must not be linked. All measurements so far are on synthetic samples: real scans are to be tested in AP-10.
+
+## Ruling CS — painted icon edges, colour-paint default blend and layers, Fit all, 3D approved (owner, 2026-10-19)
+
+Four answers to the questions raised by AP-5, CP-2/CP-3, AP-7 and `3D_VIEWPORT_SCOPE.md`:
+
+1. **Painted feature icons stay faithful** when magnified (AP-5 Q-P1): no alpha sharpening, so soft art and drop shadows survive. Line-art icons already meet the ≤ 1 px bar.
+2. **Colour-paint default blend is Colour** (the owner's answer was *"1, but use paint kayersy"* — read as: option 1, **Colour**, **and organise paint into layers**). Interpretation recorded here; the layers part is to be confirmed against the first build: named paint layers with order, visibility and per-layer clear, each holding marks, composited in order before the light. Lava defaults stay as shipped until the owner rules otherwise.
+3. **AP-7 Fit all stays placement-only** (no new variant; Undo restores placements).
+4. **The 3D vertex-mesh viewport (`3D_VIEWPORT_SCOPE.md`) is approved** and 3D-0 (the measurement gate) is scheduled. `DECISIONS.md` §4 ("2D only for v1") gets a superseding entry beside it.
+
+## Ruling CT — 3D vertical exaggeration (owner, 2026-10-19)
+
+After 3D-0 (`791ad1d1`, GO for 3D-1) the owner chose, from the true-scale vs 3.4× captures at ×16/×64: **the 3D view defaults to true scale, 1.0× vertical exaggeration** (*"The first truescale 1 @ 16x"*), not 2D's 3.4×, which draws needles. This is 3D_VIEWPORT_SCOPE.md Q4. The ruling does not yet cover a user slider; 3D-1 may add one only if it costs nothing.
+
+## Ruling CU — mountain ranges un-parked; Satellite relief land tone pass (owner, 2026-10-19)
+
+The owner, seeing Satellite relief near-identical to Natural Vibrant on land and unlike the target render, said *"unpark and continue"* to the assistant's plan: **(1)** un-park the mountain-range row (Ruling CI's addendum had parked it as *"Not yet"*; `archive/MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md` H1, ridged / dissected orogen height field, `relief_model` under world structure, the volcano clip), and **(2)** build a land tone pass for the Satellite relief look only (tonal range, saturation, relief and edge contrast measured against `design/vision-render-2026-10-17/target_map_render.webp`; switch-guarded, other looks byte-identical). Both are judged at ×1/×4/×16/×64. Order: tone pass first (cheap, measurable), then the mountain height-field work under the investigation's §4 defaults, each re-opened at its symbols before building. One agent at a time (owner, 2026-10-19).
+
+## Ruling CV — mountain ranges stay on at 24 dissection iterations (owner, 2026-10-19)
+
+After `782ec8c7` (ridged, dissected orogen ranges; one of three bars, the channel fraction, fails and the measure itself falls when ranges are dissected): **keep `tect.orogen_relief` on** in `params::defaults()`, and **accept 24 dissection iterations** (about +3.4 s per 2048×1311 world generation). The multi-sheet belt stays its own `OUTSTANDING_WORK.md` §2.9 row. Also the master Landmarks switch hides hand-placed POI icons (commit `4be27175`) and the landmark zoom law's numbers stand.
+
+## Ruling CW — volcano appearance approved at the research defaults; order of the remaining work; two agents (owner, 2026-10-24)
+
+The owner directed: *"Do volcanoes first, the 6T isn't connected, after the textures from then on whatever is still outstanding."* Answers to the follow-up: **all nine questions in `VOLCANO_APPEARANCE_RESEARCH.md` §8 at the recommended defaults (all yes)** — a render-only classification first; a per-volcano age in years on a log scale up to 3 million years; active/dormant/extinct derived from age; Satellite relief first with every other look byte-identical; a subtle capped daytime glow on active craters; volcano age overriding the slope-rock warmth rule; the shape corrections (they move the height field, an app-only divergence) only after measuring final heights; new types in the research's order (caldera with lake and resurgent dome, lava dome, maar, flood basalt); a tephra/tuff rock palette slot. **Order: volcano appearance (VA-0…), then the forest texture for flat lowland in Natural Vibrant, then whatever remains outstanding.** The 6T is not connected, so device passes (3D-0(c), CP-4, E5, AP-8 on Android) stay open and are not attempted. **Agent cap: two at a time** (owner, 2026-10-24; supersedes the one-at-a-time instruction of 2026-10-19).
+
+## Ruling CX — volcano morphometry on, ages re-spread, and the crater-lake rules (owner, 2026-10-24)
+
+After VA-5 (`a45b4e6d`, built behind `volc.morphometry`, off at both boundaries) and the VA-1 report's finding that at the default `volc.age` almost no volcano is extinct on the approved age map, the owner decided:
+
+1. **Turn `volc.morphometry` on in the app**: `params::defaults()` on; `WorldParams::defaults()` and `js_reference()` stay off. A disclosed `DECISIONS.md` §7p re-baseline of every app world's volcanoes. A save without the key reloads as saved (off).
+2. **Re-spread volcano ages** so a world has a realistic mix of young, dormant, old-green and extinct volcanoes: map the age draw onto the log age scale so that about 500 ka falls at the dormant boundary, as the research's §6.1 justified. This changes only the age table and the look, **not the height field or any random draw order**. The hotspot chains keep their extinct members. Save compatibility: the optional `volcanoes` key already saved must still load, and an old table reloads as saved.
+3. **Fix `center_landmasses`**, which shifts every world grid except the geology column (so a centred world's rock is misregistered): re-open it at the symbol, write a failing test first, fix it, and shift the volcano table consistently.
+4. **Try a grid-resolution-aware cinder-cone law.** The 0.39 km grid and erosion hold cinder height-to-width at 0.06-0.12 against the cited 0.15-0.21. Measure first on the five census worlds (71077345, 24601, 314159, 483920, 246371). Keep the law only if it measurably improves toward the cited ratio without breaking the rivers, lakes, settlements and watersheds bars.
+5. **The acid crater-lake colour**: turquoise or emerald for the crater lakes of active and dormant volcanoes in Satellite relief, per the research (§3.5, §6.2).
+6. **(Owner addition, the same day.) A young volcano with magma or lava in its crater must not be filled with a lake.** An active volcano (age below the active threshold in the volcano table) keeps a dry crater showing the lava and the glow. A dormant one may hold an acid (turquoise or emerald) crater lake. An extinct one may hold a normal lake. Switch-guarded like the other volcano behaviour. It is a generation-side water change, so it is measured on the water bars: ocean cells on river paths, 1-3-cell lakes within 1.25x, outlet agreement. Any golden or pin that moves gets a RE-BASELINED comment and a `DECISIONS.md` §7p line.
+
+Each item is judged at x1/x4/x16/x64 with before/after frames, and committed separately. **Not in this ruling:** VA-6 (new volcano kinds).
+
+## Ruling CY — places of worship drawn, then the rite switched on; FH-R2 Q6 and Q7 confirmed as built (owner, 2026-10-24)
+
+**One-shot, done:** places of worship drawn, then the rite switched on, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling CZ — governments (G1) approved at every recommended default (owner, 2026-10-25)
+
+**One-shot, done:** governments (G1) built at every recommended default (`archive/GOVERNMENTS_SCOPE.md`; STATUS "Governments"). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling DA — terrain-following lava flows, step by step (owner, 2026-10-25)
+
+**One-shot, done:** terrain-following lava flows, built step by step; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling DB — fissure fields, a lava bench and the higher world ceiling (owner, 2026-10-25)
+
+**One-shot, done:** fissure fields, a lava bench and the higher world ceiling, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling DC — the optional LLM assistant: yes, with prose and commands, remote and local, phone and desktop, each behind its own setting (owner, 2026-10-25)
+
+The owner answered the first three questions of `archive/LLM_INTEGRATION_RESEARCH.md` §7 (the research follows his question *"what if we added LLM integration to Cartalith with an API; call a local model or whatever the user has; it has to work with an API key"*). Verbatim: **(a)** scope = prose **and** map commands, both; **(b)** providers = remote **and** local; **(c)** platforms = phone as well as desktop; and **"all three, but guarded by settings"**.
+
+Read together: Q1 is yes (the feature is wanted); Q2 is both prose/Vault assist and natural-language commands; Q3 is both hosted and local providers. Each capability sits **behind its own setting**, and the **whole feature is off by default** (this is also the research's recommended Q6 default, but Q6 itself is not yet ruled). Generation stays model-free: the model never sits on the seed-deterministic generation path.
+
+Consequences, as labelled judgements the owner may overrule:
+
+1. **Command actions need a grouped-undo milestone first.** The research's own condition (§6 "Deferred", Risk 5, Q10): per-tool undo means a model-emitted batch is not one-step undoable today. Commands are therefore limited to view/layer/parameter actions (LLM-5) until a grouped undo exists; edit actions (sculpt/paint) remain a separate owner ruling (Q10 open). Every action is a proposal the user confirms, executed by the existing undoable setters.
+2. **Phone is in scope, not deferred.** Android needs the `INTERNET` permission declared in the export preset (none exists today), a cleartext/LAN policy for local servers, and **Android Keystore** key storage (a plugin); LLM-8 is promoted from "later" to a v1 deliverable. Its unknowns (TLS roots, Keystore plugin, the open SAF vault milestone) stay the largest risks.
+3. **Per-capability settings:** at least prose/Vault assist, commands, remote providers, local providers, each independently switchable, all off until the user turns them on; the consent screen names what is sent. With everything off, a full session opens zero sockets (the LLM-2 bar).
+4. Both an OpenAI-compatible adapter (covers local and hosted) and the Anthropic adapter are in v1 (LLM-1, LLM-4).
+
+**Still open:** Q4 (transport; default hybrid), Q5 (key storage with no OS store), Q6 (default state; the "off by default" above is the owner's wording but the consent-screen form is not ruled), Q7 (Vault writes marked as model-generated), Q8 (cost caps), Q9 (answered in substance by (c): Android is in v1; its sequencing relative to desktop is not ruled) and Q10 (edit actions). No scope document exists yet; the `OUTSTANDING_WORK.md` row records the next step.
+
+## Ruling DD — the LLM assistant's remaining questions: hybrid transport, no plaintext key, consent screen, click-only Vault prose, no enforced cap, desktop-then-phone, edit actions behind grouped undo (owner, 2026-10-25)
+
+> Partly superseded: its "Apply never regenerates" rule by Ruling DS.
+
+The owner answered the questions Ruling DC left open (`archive/LLM_INTEGRATION_RESEARCH.md` §7), as recorded by the main loop:
+
+- **Q4 transport = Hybrid.** A Rust protocol crate (`cartalith-llm`: requests, SSE parsing, validation, redaction, mock-transport tests) over Godot's `HTTPClient` for the wire.
+- **Q5 key storage where no OS credential store exists = environment variable or refuse.** No plaintext key file.
+- **Q6 default = off by default, plus one consent screen naming what is sent.**
+- **Q7 Vault writes = model prose is written to the Vault only on a user click, and marked model-generated.**
+- **Q8 cost caps = NO enforced cap.** The owner chose "No cap". A token counter is still shown.
+- **Q9 phone sequencing:** answered by Ruling DC (phone is in v1). Within v1, the research default stands unless the owner says otherwise: desktop first, then phone.
+- **Q10 = the model MAY run edit actions (sculpt/paint)** once a grouped undo exists and is tested.
+
+Consequences, as labelled judgements the owner may overrule:
+
+1. **Grouped undo is a hard prerequisite for any edit action, and for commands generally.** No model-proposed action that changes the map runs before a single-step grouped undo exists and its test is green. Edit actions are still proposals the user confirms.
+2. **Settings guard each capability.** Prose/Vault assist, commands, view/layer/parameter actions, edit actions, remote providers and local providers are each their own switch, all off until turned on; edit actions are a separate switch from commands.
+3. **Q8 deviates from the research's recommendation, by owner choice.** `archive/LLM_INTEGRATION_RESEARCH.md` §5.3 and Q8 recommended a default per-session token cap. The owner ruled no enforced cap. The deviation is recorded here rather than reverted: no cap is enforced by default, but a visible running token counter, `max_tokens` on every request and no automatic retry beyond one remain, since they limit a single runaway request, not spend. A cap setting may exist as an opt-in, off by default. The risk (an unbounded bill on a hosted key) is the user's and the consent screen must say so.
+4. **No plaintext key anywhere.** Where neither Credential Manager nor Android Keystore is reachable, the key comes from an environment variable or the feature refuses to call a remote provider. This overrides the research's "last resort plain file".
+5. **Consent form:** one screen, shown before the first call, naming what is sent (the prompt and only the sources the user opted in), to which endpoint, and the cost-cap deviation above.
+6. `LLM_ASSISTANT_SCOPE.md` is the resulting scope document.
+
+## Ruling DE — the ecological army term: C1 at gamma 0 plus C2 (owner, 2026-10-25)
+
+After `ECOLOGICAL_ARMY_TERM_SCOPE.md` (`2789cf8a`), the owner approved the scope's recommended candidates, **C1 with gamma = 0 plus C2 (beta 0.5, capped at 0.90 of the levy), "as recommended"**. Q1 and Q2 are those words; Q3 to Q6 are read as the scope's recommended defaults, which is what "as recommended" names:
+
+1. **Q1:** C1 at gamma = 0. The standing army's budget reads the faction's ecological factor `E` only where the land falls short (`E` ≤ 1, linear, unchanged by control flow); above 1, abundant land adds no revenue (Domar 1970).
+2. **Q2:** yes, C2: a one-sided forage term on the field army, `field = levy · min(0.90, (0.34 + 0.20·L) · E^0.5)` for `E` > 1 only, so geography above 1 still moves a military output where the literature puts it (supply on the march). beta 0.5 and the 0.90 cap are labelled judgements the owner accepted.
+3. **Q3:** keep `E` ≤ 1 linear.
+4. **Q4:** keep `standing < field < levy` as an invariant asserted on the harness, empty factions excluded and counted, on the pre-industrial rows.
+5. **Q5:** accept the §6 re-baseline under `DECISIONS.md` §7p (`G1_0` manpower, Kingdom B, the discrimination test rewritten), no switch for the old budget, old values beside new.
+6. **Q6:** the industrial levy (§3 point 4) is its own row, not built here.
+
+**Build order:** EA-0 (the diagnostic harness, committed first), EA-1 (the term), EA-2 (re-baseline, probes and prose), each with the scope's numeric bars; a bar that fails stops the build for a report rather than a tuning.
+
+## Ruling DF — a local LLM provider on the same machine scales Cartalith back to the lowest-power GPU (owner, 2026-10-25)
+
+Owner, on the LLM assistant (Rulings DC, DD): when a local provider is selected, show a warning that GPU resources should be changed; when the LLM software runs on the **same machine**, scale Cartalith back to the least powerful GPU (usually the CPU's integrated graphics) so the dedicated card is left to the LLM. He first said it need not be automatic if it cannot be checked, then: *"I think it should be easy to check though. It's visible in the ip address if it's on the local network or on the same machine. So maybe automatically switching should hinge on that with a user override."*
+
+The rule, with its labelled judgements (the owner may overrule):
+
+1. **Same-machine detection reads the base-URL host only.** `localhost`, `127.0.0.0/8` (so `127.0.0.1`), `::1` and `::ffff:127.0.0.1` count as the same machine. Private LAN ranges (`10/8`, `172.16/12`, `192.168/16`, link-local `169.254/16` and `fe80::/10`) and every remote host do **not**: the LLM runs on another computer, so nothing is switched.
+2. **Behaviour.** Same machine: the automatic low-power-GPU preference applies while that provider is the active one. LAN or remote: no switch. The **warning is always shown for a local preset** and states what was detected and what will happen.
+3. **User override**, a setting with three values: **Automatic** (default, rule 1), **Always low-power GPU**, **Never change**.
+4. **Edge cases are covered by the override and a visible "detected as" line**, not by guessing: Docker and WSL (a container's `localhost` may or may not be the host's GPU), SSH tunnels and port forwards (a `localhost` URL whose server is elsewhere), a hostname that resolves to localhost, `host.docker.internal`. Hostnames other than `localhost` are **not resolved** (no DNS call, no network) and are classed "unknown, no switch".
+5. **What the app can switch is limited, and the rule does not promise more.** See `LLM_ASSISTANT_SCOPE.md` s.5a: the compute path (wgpu) can be pointed at another adapter without a restart; the Godot display adapter is not known to be switchable from inside the running app, so for it the rule is the warning and the "detected as" line.
+6. **Address classification is a pure function tested with no network** (new bar, milestone LLM-2), covering IPv4, IPv6, bracketed forms, hostnames, ports and a refused userinfo.
+
+## Ruling DG — VA-6 new volcano kinds, measure first, build only the kinds whose bars hold (owner brief, 2026-10-25)
+
+**One-shot, done:** VA-6 measured first; its five questions were answered by Ruling DJ. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling DH — the custom quick bar: every recommended default approved, with the Assistant chip's condition recorded (owner, 2026-10-25)
+
+**One-shot, done:** the custom quick bar at every recommended default, built (device passes: `CUSTOM_QUICK_BAR_SCOPE.md`); a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling DI — the assistant's parameter-driving questions P1-P5: every recommended default approved (owner, 2026-10-25)
+
+> Partly superseded: its "Apply never regenerates" rule by Ruling DS.
+
+Owner, on `LLM_ASSISTANT_SCOPE.md` s.5b's owner questions P1-P5, approved the recommended defaults. Recorded as answered:
+
+1. **P1. Reject an out-of-range or fractional model number; no clamping.** The proposal validator stays stricter than `params::set`, which clamps and rounds for a human's slider. After validation passes, any `clamped` or `rejected` entry from `set_params` is a bug and rolls the group back.
+2. **P2. The model may flip boolean switches**, tagged "advanced" where a ruling is involved. The six excluded keys stay out.
+3. **P3. Parameters and summary statistics are their own context-source checkbox**, off until ticked.
+4. **P4. Two-step catalogue only**: no one-step "send the whole catalogue", even for a large-context hosted model, so there is one behaviour to test.
+5. **P5. Never send map images for now.** Deferred; it is a privacy and cost decision and would need a later ruling.
+
+Consequences: LLM-6a is unblocked with these as fixed inputs; the validator (`cartalith-llm` `catalogue.rs`) rejects rather than coerces; the context-source checkbox in LLM-3's panel gains a parameters-and-statistics entry; no image path is built; the scope's P1-P5 are marked answered and the `OUTSTANDING_WORK.md` LLM row carries the answers.
+
+## Ruling DJ — VA-6's five questions answered: calderas as a disclosed re-baseline, maars relaxed, the supervolcano exempted from the bars, the flood basalt render-only, domes unchanged (owner, 2026-10-25)
+
+**One-shot, done:** VA-6's five answers (calderas, maars, the supervolcano), built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling DK — pop-out windows scheduled with both a global setting and a per-window button; the small Cartalith LLM add-on not scheduled (owner, 2026-10-25)
+
+> Partly superseded: the small model by Ruling EP (2026-11-11) and Ruling ID (2026-11-28, which reopens it).
+
+The owner's answers to `POPOUT_WINDOWS_SCOPE.md` §7 (Q1-Q7) and to `SMALL_LLM_ADDON_RESEARCH.md`, relayed by the coordinating session, recorded verbatim:
+
+**Pop-out windows**
+
+1. **Q1: default OFF.**
+2. **Q2: BOTH a global setting and a per-window pop-out button, from the start.** This **deviates** from the scope's recommendation ("global first, per-window later at PW-6"). Consequence: the per-window "Pop out / Dock" button moves into the pilot milestone (PW-2) and the old PW-6 is retired into it.
+3. **Q3: remember each window's monitor and position per device, clamped on-screen.**
+4. **Q4: v1 windows are the faction roster, then the other civilisation windows, then the planner.** Data Manager, Asset Library and file dialogs stay embedded.
+5. **Q5: keep the main map live while the planner is native.**
+6. **Q6: the OS title-bar frame is acceptable for v1.**
+7. **Q7: if PW-0 shows a large `gl_compatibility` cost, CONTINUE ANYWAY.** This **deviates** from the recommended "stop and report". Consequence: PW-0 and `STATUS.md` still record the measured numbers, and stop-and-report is kept **only** if the cost makes the app unusable, meaning it fails an existing bar in `PERFORMANCE_BENCHMARKS.md`.
+
+The feature is scheduled; the first milestone is PW-0 (a measurement spike, no shipped code).
+
+**Small Cartalith-tailored LLM add-on**
+
+The owner chose **"Not now."** The research stays on file, **nothing is scheduled**, and no milestone SL-0..SL-7 is opened. The owner will adopt the go/no-go gate pass rates after seeing SL-0 numbers; section 9's bars in the research are proposals until then.
+
+**Consequences:** `POPOUT_WINDOWS_SCOPE.md` marks Q1-Q7 answered and re-orders its milestones for Q2 and Q7; `SMALL_LLM_ADDON_RESEARCH.md` is marked not scheduled by owner decision; both `OUTSTANDING_WORK.md` rows are updated. Nothing is built by this ruling.
+
+## Ruling DL — the industrial levy: K2 at reach 0.80, a measure-first row for the industrial standing excess, a guard for the logistics-floor case, the industrial-war mobilization bands restated (owner, 2026-10-26)
+
+The owner's answers to `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.6 (`7bf7ee97`), relayed by the coordinating session:
+
+1. **Q1: K2 at R = 0.80.** Conscription raises the levy's reach toward 0.80 of the military-age pool (the ~80 % of men fit for duty France mobilised in 1914-18), and railway logistics enter the field share, **on the industrial labour brackets only** (`alpha_bracket` 4 and above). The ordering `standing < field < levy` stays **asserted on the pre-industrial rows only** (Ruling DE Q4) and is **reported** on the industrial rows.
+2. **Q2: yes**, the high-state-capacity standing-army excess on the industrial rows gets its own **measure-first** row: write the row and a short measure-first note; do not build it.
+3. **Q3: yes, guard** the `improvedAgrarian` logistics-floor case (a faction at the 0.150 logistics floor, `E` just under 1, high soldier upkeep, so standing ≈ field), so that a recurrence on any world is prevented, or at least detected by a test and handled in the model; measured first, minimal.
+4. **Q4: restate the industrial mobilization bands** against the denominator that makes them reachable (`Total industrial mobilization` 30-50 % of citizens cannot be reached with a 0.25 military-age pool and a 0.98 citizen ceiling; France's total was about 21 % of its population): write the restated bands with citations and their denominators, labelled as the owner's restatement, and make the code, tests and tooltips read them consistently.
+
+Decisions taken inside the build (labelled judgements, open to the owner): the industrialisation index is a linear ramp between `ALPHA_BRACKETS[3]` (0.45) and `[5]` (0.10), as the scope's replica used; the two restated cells are the owner's figures read as shares of **men** and halved onto the table's citizen denominator (10-20 % and 15-25 %), and `Early industrial` (15-30 %), which can be reached as stated, was left alone; Q3 is met by detection and classification rather than by a term that forces the ordering (measured: the case is a chain-2 shortfall in bracket 3, and a cap on the standing army would assert the ordering against itself). Outcome and numbers: `STATUS.md`, Ruling DL.
+
+**Owner answers to the two questions Ruling DL left open (`ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.8), relayed 2026-10-26 and recorded here as a note on this ruling, not a new letter:** **Q7 (restate `Early industrial` mobilization, 15-30 %, on the male-denominator reading): ask later, keep as stated** -- the band stays 15-30 % and nothing is changed or scheduled. **Q8 (prevent, rather than name, the `improvedAgrarian` logistics-floor class): a measure-first row** -- measure whether a bracket-3 levy term would remove the class and what it would move (Kingdom B among them) before any build; no code is to change under this answer.
+
+## Ruling DM — build a retrieval knowledge base over the Vault AND the world's own data (owner, 2026-10-26)
+
+The owner, after `RAG_KNOWLEDGE_BASE_RESEARCH.md`'s first form (a study of retrieval for the Vault), decided, relayed by the coordinating session: **BUILD it ("make it so")**, and it must serve as a knowledge base for the owner's **world** as well as the Vault.
+
+1. **Two knowledge sources.** (a) Vault notes; (b) the generated and edited world's data -- settlements, factions, religions, governments, relations, trade, landmarks, rivers, regions, volcanoes, timeline and story events, journeys -- exposed as retrievable documents **rendered from the engine's own getters**, deterministic, with "not available" in place of any invention.
+2. **Citations name the source kind.** Every fact in an answer says whether it came from **WORLD DATA** or a **VAULT NOTE**.
+3. **Authority rule.** The Vault story is canon for names and story; world data is authoritative for figures. A conflict shows both, never a merge.
+4. **Build starts at step 1:** link-, tag- and heading-aware retrieval plus BM25 over both source kinds, with contextual chunk headers and citations, wired into the LLM-8 query-tool framework as `search_knowledge` / `read_source` tools and into the grounded prose context. Embeddings, fusion and a reranker (steps 2 and 3) are built only if RK-9's measured gate shows misses.
+5. Milestones RK-0 onward, with numeric bars, are in `RAG_KNOWLEDGE_BASE_RESEARCH.md` section 8; its section 10 holds the questions K1-K10 with recommended defaults, still open.
+
+Consequences recorded by the writing session, open to the owner: (i) the knowledge tools return world and note free text, a **deliberate departure** from `LLM_ASSISTANT_SCOPE.md` s.5b.9 item 9 ("no free text from the world reaches a result"), confined to these tools and the pre-retrieval pack and gated by a hostile-corpus extension (RK-7) before they can be turned on (question K5); (ii) the feature is off by default with its own context-source settings, and zero sockets when off, as every assistant capability; (iii) generation output must not move.
+
+## Ruling DN — the retrieval knowledge base's ten questions K1-K10 answered (owner, 2026-10-26)
+
+The owner's answers to `RAG_KNOWLEDGE_BASE_RESEARCH.md` section 10, relayed by the coordinating session when it released RK-0 to RK-3, recorded here and not as a note on Ruling DM because they are decisions, not clarifications:
+
+1. **K1: the Vault and the world's data are two separate checkboxes, both OFF by default** (the Ruling DI P3 pattern). The plumbing is RK-5/RK-6; nothing is sent today.
+2. **K2: local endpoints only until a hosted endpoint is opted in, per endpoint.**
+3. **K3: private and DM notes are fully excluded**: frontmatter `dm: true` or `private: true`, tag `dm-only` or `secret` (frontmatter or inline `#hashtag`), or a folder named `DM`, `Private` or `Secrets`. An excluded note yields zero chunks, zero gazetteer entries and zero edges, and is not counted. **World data has no marker today, and the consent text must say so** (RK-5/RK-6).
+4. **K4: the Vault index is not persisted in step 1.** It is persisted (per vault, in its own `user://` file, with the word-list disclosure) only if RK-3's cold-build bar fails; if the bar fails at 10 000 notes the build stops and reports the number and this question instead of persisting.
+5. **K5: the knowledge tools may return world and note free text**, gated by RK-7's hardening. **Until RK-7 the tools stay unexposed to the model** (nothing in `cartalith-llm` or the shell offers `search_knowledge`, `read_source` or `related_sources`; the retrieval library is not wired to the assistant) and, when exposed, only behind the existing hostile-corpus gates.
+6. **K6: pre-retrieval on for local presets, the tools offered to all** (later milestones, RK-5/RK-6).
+7. **K7: a whole small vault is never sent to a hosted model**; retrieval only.
+8. **K8: a sources list on every answer.**
+9. **K9: the Vault holds roughly 2 000 to 10 000 notes.** `cartalith_vault::LIST_CAP` is raised from 2 000 to 12 000 (a labelled judgement: headroom above the stated maximum), the Rust defaults that followed it follow the new number, and the cold-build time and memory at 2 000, 5 000 and 10 000 synthetic notes are measured against RK-3's bar.
+10. **K10: no embedding model and no new crate until RK-9's numbers.** Step 1 uses an in-repo BM25 (small, deterministic, mutation-tested); `tantivy` is proposed, with numbers, only if the in-repo index misses a bar.
+
+Decisions taken inside the build (labelled judgements, open to the owner): BM25 constants are Robertson's defaults (k1 1.2, b 0.75) and field weights title 3.0, header 0.5, body 1.0 (the research puts the header below the body); the gazetteer adds a fixed 4.0 to a document whose name the query contains; stop words are a 61-word English list removed from query and index; the tokenizer folds diacritics and joins a thousands comma; a world's rivers get documents from order 3 up (rivers are unnamed); the continent a settlement stands on is found by re-labelling the land components and matching `civ_continents` by cell count and bounding box. Outcome and numbers: `STATUS.md`, Ruling DN.
+
+## Ruling DO — intern the knowledge index's terms before RK-9, then build RK-5, RK-6 and RK-7 under the gates (owner, 2026-10-26)
+
+**One-shot, done:** a build-order instruction for RK-5 to RK-9, carried out. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling DP — one shared private-note rule: the union of the knowledge base's list and the place prose's list (owner, 2026-10-26)
+
+The owner's decision, after the two features each shipped their own list (K3 in Ruling DN; the LLM-11 convention in `LLM_ASSISTANT_SCOPE.md` s.5d): **a note is private if ANY marker from EITHER list matches**, decided by one pure function that both features use, which also returns the matched marker for the audit and consent text.
+
+**One rule, in `cartalith_vault::private` (Ruling DP, owner 2026-10-26).** Two features each grew their own list of "private" markers: the retrieval knowledge base (K3, Ruling DN) and the grounded place prose (LLM-11, `LLM_ASSISTANT_SCOPE.md` s.5d). The owner's decision is the **union**: a note is private when ANY marker from EITHER list matches, and both features call the one pure function `private_marker(path, text)`, which returns the matched marker (a fixed-vocabulary label, never note text) for the audit and consent text. The clauses, first match wins: (1) a folder named `DM`, `Private` or `Secrets` at any depth, case-insensitive; (2) **malformed frontmatter** (an opening `---` that never closes, or a frontmatter line that is not blank, a comment, indented, a list item or `key: value`) -- **fail closed: the note is withheld**; (3) a frontmatter key `private`, `dm`, `dm-only`, `gm-only` or `secret` with `true`/`yes`/`y`/`1`/`on`, and **any value that is neither recognised-true nor recognised-false is also withheld**; (4) `ai`, `llm` or `cartalith-llm` with `false`/`no`/`n`/`0`/`off`/`exclude` (an unrecognised value withheld the same way); (5) a frontmatter tag `private`, `dm`, `dm-only`, `gm-only`, `secret` or `no-ai`, with or without `#`, case-insensitive, nested tags included; (6) the same tags as inline `#hashtags` (the `#` starts a line or follows whitespace; a heading and a URL fragment are not tags). Frontmatter keys are case-insensitive; BOM, CRLF, quotes and a trailing YAML comment are handled. Effect of the union: the knowledge base now also excludes `ai: false`, `llm: false` and the tags `private`, `dm`, `gm-only`, `no-ai`; the place prose now also withholds notes in a `DM/`, `Private/` or `Secrets/` folder and any tag nested under a listed tag. The old per-feature lists are deleted. World data still has no private marker (Ruling DN K3).
+
+Decisions taken inside the build (labelled judgements, open to the owner): **malformed frontmatter and an unrecognised flag value are withheld** (fail closed means withheld; the cost is that a note which opens with a horizontal rule and never closes it is withheld until fixed); an empty value (`private:`) is read as absent; the function lives in `cartalith-vault` because the knowledge base already depends on it and it has no network path, which meant `cartalith-llm` takes one workspace path dependency and its `no_network` test now names it; the audit text names marker KINDS, never a path. The visible badge in the Vault note list was not built (it needs a per-note read), and is filed in `OUTSTANDING_WORK.md`.
+
+## Ruling DQ — assistant profiles: a Local / External switch over named, per-device bundles (owner, 2026-10-26)
+
+The owner's request: *a global switch in the assistant (Local / External) with persistent per-device profiles that hold the settings for a local model and an external model across projects.* The owner's answers, recorded as decisions:
+
+1. **A profile is a named bundle of** provider preset, endpoint base URL, model, thinking mode (for example `reasoning_effort` none), the `Send: ...` context-source ticks (**separate per profile, default off**), `max_tokens` (**a profile can pin its own**), the retry limit, and the local-provider GPU override.
+2. **Two built-in profiles ship.** `Local`: LM Studio, `http://127.0.0.1:1234/v1`, model `qwen3.8-27b`, thinking off; **on the phone its address is empty, the user enters the LAN URL**. `External`: Anthropic, `claude-sonnet-5-5`. Users can add, rename, duplicate and delete custom profiles.
+3. **The switch** sits in the Assistant panel header, in Assistant settings and in the Assistant chip's menu; **switching applies everything at once**.
+4. **Persistence:** an allow-listed `[llm_profiles]` section of `cartalith_settings.cfg`, per device and never in a world save; phone and desktop have their own sets; the last used profile is restored at startup; one default profile per device.
+5. **Keys stay in the secure store, one entry per profile account;** a profile never holds a key; exports and saves never carry keys; deleting a profile never removes its stored key without asking (a confirmation offering Forget key).
+6. **Safety:** switching to a profile whose endpoint has no consent shows the consent card first; the master switch, Commands and Edit stay global and a profile never turns one on; a remote profile requires https; context ticks default off for a new profile; nothing is sent while the master switch is off; the GPU rule (Ruling DF) applies to local profiles only.
+
+Decisions taken inside the build (labelled judgements, open to the owner): (a) **the live `[llm]` keys stay the one thing every reader consults and the active profile mirrors them** (an edit anywhere is written through to it; a switch writes the whole profile in one save), rather than readers resolving through the profile; (b) the Local and Remote provider switches are **global like the master switch** (a profile never turns a provider class on, so a switch to a profile the gate would refuse shows the gate's reason); (c) with the master switch **off** a switch shows no consent card (nothing can be sent, and turning the master switch on asks); with it on, the profile is applied tentatively so the card tells the truth about the new ticks, and a decline restores every value; (d) **a profile with a problem (a remote address over http://, an unknown provider) is switched to, with the reason, and the gate refuses it** (cleartext_remote), because refusing the switch would leave a profile nobody can open to repair; no card is offered for it; (e) the built-in accounts are `lm_studio` and `anthropic`, the provider-id accounts keys lived under before profiles, so an existing saved key still resolves; a custom profile's account is `pf_<id>`, and a duplicate gets its own account and **no key**; (f) a new profile is blank (nothing chosen, every tick off), and settings made before profiles existed are kept as a custom profile named `Previous settings` at the first switch; (g) a fresh install changes nothing until the first switch, and the default profile is what a restart restores when the last used one is gone; (h) thinking is `default` or `none`; `none` is sent on every request where the preset has a known field, nothing otherwise; the retry limit is 0 or 1, never more; (i) the chip's menu is the desktop and tablet right-click menu; the phone reaches the switch in the panel header and settings; (j) a stored set from a newer build is read for the fields this build knows and rewritten without the others on the user's next edit; (k) at most 16 profiles, names 1 to 40 characters and unique ignoring case; built-ins cannot be renamed or deleted, only edited and reset. Design and evidence: `LLM_ASSISTANT_SCOPE.md` s.5g.
+
+## Ruling DR — edit actions over a painted region (LLM-7): scheduled, the recommended defaults E1-E6 taken, and the three build-time judgements recorded (owner, 2026-10-26)
+
+The owner's words, on `LLM_ASSISTANT_SCOPE.md` s.5c: *"continue development on this - maybe a way also to paint an area or communicate to the llm how, what and where"*. Recorded as the owner's answers (the recommended defaults of s.5c, taken because s.5c and Ruling DD say nothing against them):
+
+1. **E6 answered: scheduled now.** s.5c is no longer "for the future"; LLM-7 is built with the region input as its first slice (`LLM_ASSISTANT_SCOPE.md` s.5h).
+2. **E1: raise, lower and smooth only.** No ridge, noise, cliff, canyon or volcano operation in this version.
+3. **E3: local endpoints only.** The region's heights are sent, so an edit request goes only to a model on this computer or the local network; a hosted endpoint is refused in Rust before anything is dialled.
+4. **E4: sculpt only.** The model does not paint colours in the region; that is a later row.
+5. **E5: the preview is the app's.** It is computed from the validated operations on a copy of the region; the model supplies no preview.
+
+Two defaults were adjusted by the build, as **labelled judgements the owner may overrule**:
+
+6. **E2 (mask encoding): run-length rows, not a coarse polygon.** The default was "a coarse polygon plus statistics; run-length only if measurement shows the polygon loses the shape". The brief for this build named the alternative ("a downsampled coordinate list or run-length rows, caps labelled"), and a polygon cannot describe a concave, holed or two-part painted region without a simplification step that would itself need a bar. The model gets at most 24 rows of at most 6 x ranges each (a row with more has its smallest gaps closed and the text says `approximate`), the bounding box in cells and kilometres, the cell count and area, and the region's measured lowest, mean and highest height in metres, land share and mean slope. Numbers only, never an image (Ruling DI P5).
+7. **The region input is two things.** The existing Region select rectangle ("Use the box") and a new paint brush ("Paint region" in Assistant > Edit: the window hides, a bar on the map offers brush size, Undo stroke, Clear and Done). The brush is an unlisted tool id armed from the Assistant, not a palette cell, so no existing tool count changes.
+
+New questions the build raised, each taken at its recommended default and open to the owner:
+
+8. **E7: a region over committed colour paint is refused.** A sculpt clears the paint under it (Ruling AS) and the undo cannot bring it back, so the assistant refuses to edit there, with the count of painted cells, rather than destroy work Edit > Undo cannot restore. The user clears the paint or paints a different region.
+9. **E8: the bounds.** At most 250 000 cells in a region (about 9 percent of the default grid), 3 edits per proposal, 500 m per raise or lower, 600 m moved in all (and, in the engine, no single cell ends more than 600 m from where it began), strength 0.05 to 1, at most 8 smoothing passes. **The world's ceiling is not a rule**: a first cut refused a raise whose region maximum plus the raise passed the peak, and three real worlds showed it refused every raise where one summit stood above the peak, so the engine's clamp stops such cells and the preview counts them. The numbers are labelled judgements with no measurement behind them (the 431.8 m figure that motivated the per-cell bound is a measurement); the validator and the engine call carry the same numbers and a test pins them equal.
+10. **E9: an Edit request is its own conversation.** `propose_edit_actions` is the only tool in it; it needs the Edit switch, "Send: the painted region and its heights" and a local endpoint, and does not need the Commands switch or the parameter source. The region source is global, not part of a profile (a profile switch never turns it on).
+
+## Ruling DS: Apply on a setting proposal also regenerates the world (owner, 2026-10-26)
+
+The owner, on the assistant's parameter-proposal card: Apply must also rebuild the world with the changed settings, because the user otherwise has to switch screens and menus to press Generate. **This overrides the "Apply never regenerates" rule of Ruling DD and Ruling DI (`LLM_ASSISTANT_SCOPE.md` s.5b.4 item 4).** What it means: (1) Apply still writes the settings first, as one grouped undo step (LLM-5), and only after every change was written does the app start the rebuild through its existing user path, so the discard-hand-edits confirmation, the phone memory question, the busy overlay, progress, cancel and failure handling all apply and are not re-implemented; if a question is needed it appears right after Apply, with the settings already written and undoable. (2) The button reads "Apply and regenerate", and the card's effect line says what follows: a full rebuild when any change needs one (the verdict's `regen` class from `params::invalidates`), only the climate refresh when every change is climate or settlement class, nothing when all take effect at once (then the button is the plain "Apply N changes"). (3) One Edit > Undo restores the settings only; it does not rebuild the world, and the undone card says so ("press Generate to rebuild it"). (4) A card with refused or invalid changes, or Apply while a world generates or is finalized, behaves as before (no Apply, or disabled with the reason). A failed or declined rebuild leaves the new settings applied and says so. (5) A global user switch, "Regenerate when I apply a proposal" in `Preferences > Assistant`, default ON (the owner wants it); off restores the old settings-only Apply. Not a per-profile value. The view and edit cards are unchanged: they never regenerate.
+
+## Ruling DT: the mobile shell's four defaults: PLAN becomes STORY, MORE becomes MENU, the domain tab keeps GENERATE, auto-populate on (owner, 2026-10-31)
+
+> Partly superseded: "the domain tab keeps GENERATE" by Ruling EH (the phone's GENERATE column retires).
+
+Owner, on `MOBILE_SHELL_PROPOSAL.md` section 7, Q1 to Q4, verbatim: *"Yes to all four defaults"*. Recorded as answered:
+
+1. **Q1. The phone's PLAN tab becomes STORY**, holding TIME · JOURNEYS · CONFLICTS · NOTES, the desktop Story menu's own bands. The journey planner is STORY ▸ Journeys, and CIVIL ▸ Journeys opens it rather than a second planner.
+2. **Q2. MORE becomes MENU**: the eight desktop menus row for row, in the same order and under the same names, plus Quick and Status. The PC menu bar itself is unchanged (owner, 2026-10-31: *"Leave the pc menu as is"*). Ruling DH Q9's *"a section in MORE"* for pinned commands now reads *a section in MENU*.
+3. **Q3. The domain tab reads GENERATE while WORLD is the domain**, and CIVIL or CARTO otherwise. The domain fan and the sheet title name it WORLD · GENERATE.
+4. **Q4. New World's AUTO-POPULATE block is on by default, with all four switches on**: settlements (factions and territories), routes, names and labels, and landmarks and points of interest. Each runs the shell's existing pass after the terrain is generated; routes are greyed, with their reason, while settlements are off.
+
+Q5 to Q9 stay open with their stated defaults. This answers questions; it schedules nothing. When the milestones that build these land (MS-2, MS-4, MS-6 and MS-8), the documents that name today's phone tabs `MAP · GENERATE · PLAN · MORE` are corrected in the same change: `ANDROID_UI_SPEC.md` section 0.3 and `DESIGN_HANDOFF.md`. `design/dcc-environment-2026-08-31/spec/06-phone.md` is an imported design spec and stays verbatim.
+
+## Ruling DU: the mobile shell's remaining defaults, Q5 to Q9, all taken (owner, 2026-10-31)
+
+**One-shot, done:** the mobile shell's Q5 to Q9 defaults, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling DV: the mobile shell refactor starts with MS-1, and this pass is its documentation (owner, 2026-10-31)
+
+**One-shot, done:** MS-1 started as documentation only; MS-1 is built (`MOBILE_SHELL_MS1_SPEC.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling DW: the assistant's action catalogue approved, AQ1 to AQ6 at their defaults, AC-0 first (owner, 2026-10-31)
+
+Owner, on `ASSISTANT_ACTIONS_PROPOSAL.md`, verbatim, in two messages: *"Yes to all AQ defaults, start with AC-0"* and *"And I approve the design"*. The second came directly after the first, in the exchange about that proposal (including its `list_actions` browse-by-type addition), so it is recorded as approving that document's design. Recorded:
+
+1. **The design is approved:**
+   - progressive disclosure over one generated action catalogue;
+   - four always-on tools (`list_actions` to browse by type, `search_actions`, `describe_action` for up to three actions, `propose_actions` by id) and a ~200-token capability map;
+   - the scoped buttons as action packs, and pre-retrieval of actions;
+   - execution only through the click paths, in one undo group, with Session mode checked;
+   - a request-size guard.
+2. **AQ1 to AQ6 take their defaults:**
+   - AQ1: v1 kinds are query, view, select, setting, edit and window (open only). File actions (Save, Close, New world, Open, Export) are left out.
+   - AQ2: actions that open a window open it and stop.
+   - AQ3: a card may hold up to five actions applied as one undo step, never a destructive one among them.
+   - AQ4: pre-retrieval of actions is on for local profiles if AC-0 shows a gain.
+   - AQ5: Ruling DI P4 is not reopened: no native deferred loading; one behaviour everywhere.
+   - AQ6: the design aims at the Local reference's 8 192 window, with the guard refusing below it and a warning for a 4k profile.
+3. **AC-0 is the first milestone**: measure before building. AC-1 to AC-7 stay unscheduled.
+
+This does not answer `archive/PC_SHELL_PROPOSAL.md`'s PQ1 to PQ9.
+
+## Ruling DX: the menu questions: the phone follows the mockup, one label, no Alt+arrows in text, the card rows off the phone (owner, 2026-11-01)
+
+**One-shot, done:** the menu questions (phone follows the mockup, one label, no Alt+arrows in text), built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling DY: every remaining shell and editor question answered: a modular Context panel, the planner in its own window, World renamed Records, notes opening in Write (owner, 2026-11-01)
+
+The owner, on request (*"Prompt me the questions"*), answered every open question in four documents:
+`archive/PC_SHELL_PROPOSAL.md` (PQ1–PQ9), `MOBILE_SHELL_PROPOSAL.md` (Q10–Q12), `MOBILE_SHELL_MS1_SPEC.md` (MQ-1–MQ-5) and
+`VAULT_EDITOR_PROPOSAL.md` (VQ1–VQ7). The answers raised follow-ups, and those were asked too.
+
+The questions were multiple choice. Below, a label in quotation marks is the option the owner picked, and *italics*
+mark the owner's own text, verbatim and with its spelling. A judgement taken to make an answer buildable is labelled
+as one; each is open to the owner.
+
+**PC shell (`archive/PC_SHELL_PROPOSAL.md` §7)**
+
+1. **PQ1, the Context panel: *"1, but it should be modular. Make suggestions for modules."*** Option 1 was
+   "Desktop and tablet". The follow-up questions offered eleven modules. The owner answered "Tabs you arrange" and
+   chose ten: History; Economy; Military; Faith, culture & relations; Territory; City layout; Here; Routes &
+   journeys; Links; Recent & bookmarks. The eleventh, "Compare", was not chosen.
+   - **The right dock becomes the Context panel on the desktop and the tablet.**
+   - **What the owner chose:**
+     - Each module is a tab; Inspect · Note · Ask is the default set.
+     - `+` adds a module, and dragging reorders.
+     - Any tab can open in its own window.
+     - A module that does not fit the selected kind is hidden, not removed.
+     - The arrangement is saved with the user's settings, never in the world file.
+   - **Each module reuses a builder that already ships**, in the Place editor, the faction window, the right dock or
+     the vault crate. The panel and the window are two hosts for one implementation.
+   - **Judgements:**
+     - Inspect cannot be removed, because it anchors the panel.
+     - "Open in a window" is on the desktop only, because the tablet's windows are modal sheets (§3.11).
+     - Ctrl+1/2/3 stay on Inspect, Note and Ask whatever the order. Added modules have no default key.
+     - Window ▸ Context panel lists the modules as check rows, so each has a menu path and its key can be rebound.
+       These rows are not on the phone.
+   - **With Compare not chosen,** flow F8's pin and banner remain the way to compare two subjects.
+   - **Bookmarks: "In the world file".** Asked the same day, after the mockup was built, because the Recent &
+     bookmarks module needed a home for them.
+     - Bookmarks are saved inside the world file, as a new optional slot in the project `.zip`, beside PQ5's saved
+       conversation.
+     - The recent list stays session-only.
+2. **PQ2: "Approve it".** The strip in every domain is the design for `archive/GUI_GAP_REGISTER.md` CV-24. The wait the owner
+   set on 2026-09-03 is over: CV-24 can be built, as PC-3.
+3. **PQ3: "Yes, those five".**
+   - Five windows stop blocking the map and follow the selection until pinned: the faction roster, the Place editor,
+     the City viewer, Conflicts and Saved journeys.
+   - These stay modal: the Data manager, the Asset library, New world, Export, Open project and the file dialogs.
+4. **PQ4: *"Planner should open in a separate window that doesn't block the map (that way a user could put it on a
+   second screen for example)"*.** This replaces the default that was asked, which put the planner in a wide
+   workspace beside the map.
+   - **On the desktop the planner opens in its own non-blocking window**, one of §3.6's. The map stays visible and
+     takes clicks, and the selection still feeds Start here, Add as stop and End here.
+   - **This moves work earlier.** `POPOUT_WINDOWS_SCOPE.md` found that the planner is not a window today: it swaps
+     the main view, so popping it out was a re-hosting job. PC-8 now does that re-hosting.
+   - **The second screen comes through Ruling DK's per-window Pop out button**, which makes the window native (DK Q2).
+     An embedded window cannot leave the main window, so that use waits for PW's planner step. DK Q5 already keeps
+     the map live while the planner is native.
+   - **DK's order is unchanged:** the roster, then the other civilisation windows, then the planner. The first two
+     already pop out (PW-2, PW-3), so the planner's PW-4 is next. PC-8 and PW-4 re-host the same view and are best
+     done as one change.
+   - **The tablet and the phone are unchanged.**
+5. **PQ5: *"1, but the user should have the option to save it. Default off, prompted at first use."*** Option 1 was
+   "One per session". The follow-up's answer was "Inside the world file".
+   - **The conversation:** one per session, cleared only by New.
+   - **The preference:** "Save the assistant conversation with the world". It is off by default.
+   - **The first-use prompt:** the assistant's first use asks the question once. It says that the conversation then
+     travels inside the world file when the file is shared.
+   - **When on:** the conversation is saved in the world file, as a new optional slot in the project `.zip`, and
+     restored when the world opens.
+   - **Save format:** this changes it. `SAVEFILE_COMPAT.md` gains the slot when it is built, not before.
+   - **The assistant's security bars still hold:**
+     - the key is never in a save, a log or an export (`LLM_ASSISTANT_SCOPE.md`);
+     - private notes are never offered to Ask (Ruling DP).
+6. **PQ6: "Rename to 'Records'".** The default was to keep "World". The answer reopens Ruling CK Q3, which named the
+   renamed Data menu "World". The follow-ups' answers: "File, after New world…" for Generate world, and "File · World
+   · Records · Story" for the narrow tablet.
+   - **The World menu is now Records** on the desktop, and on a tablet 1 180 dp wide or more.
+   - **Generate world (Ctrl+R) moves to File, right after New world…,** on every form factor, the phone's MENU
+     included.
+   - **A touch tablet narrower than 1 180 dp shows four menus: File · World · Records · Story.**
+     - World keeps only the WORLD domain's rows: Generate world, Reset generation parameters, Reset one stage,
+       Pipeline / Sculpt, and Seed & size…. That is what "World" means in the domain tab.
+     - Records is the desktop's Records menu.
+     - This reopens Ruling CK Q2, which merged Data's rows into the tablet's World menu below its pipeline rows. It
+       also amends Ruling DU's Q7, which kept the shipped bar `☰ · File · World · Story` below 1 180 dp.
+     - The option said the fourth menu adds about 80 dp to a bar that can be 600 dp wide, and that this was not
+       measured. Measuring it is a bar for the build.
+   - **Judgement:** on that bar File leaves out Generate world, because World holds it. One row per command per bar.
+   - **Search keeps the old name.** `command_index.gd` `EXTRAS` gains a pointer row titled **"Records (was World)"**,
+     beside Ruling DX's "Run pipeline" alias, which now points to File.
+     - *Corrected the same day by the drafts:* an alias titled plain "World" would never show. Window ▸ Workspace ▸
+       World is a live row with that exact title. Draft `07_command_index.gd` adds a rule to `command_index.gd::build`
+       that skips an alias while a menu row has the same title (`_has_menu_title()`, new in that draft; the shipped
+       `build()` appends every extra).
+7. **PQ7: "Both, one shared state".** The simulator keeps both entry points: the Place editor's Timeline tab and
+   CIVIL ▸ Timeline's Simulate, over one state. Nothing is deleted.
+8. **PQ8: "Yes, all of them".** The new keys are taken:
+   - Ctrl+R; Ctrl+1/2/3; Ctrl+J; Ctrl+Shift+F; Ctrl+Shift+V;
+   - Alt+←/→, inert while typing (Ruling DX PQ12).
+9. **PQ9: "Quick fields only".** Inspect's edit mode holds name, class, faction and fortified. The Place editor keeps
+   its six tabs and follows the selection.
+
+**Mobile shell (`MOBILE_SHELL_PROPOSAL.md`)**
+
+10. **Q10: "Side drawer on a grip".** The phone's quick pins move from the MAP sheet's row to a drawer opened from a
+    grip. MENU keeps its Quick section.
+11. **Q11: "Away from the dominant hand".** The grip sits on the left by default and flips with Preferences ▸
+    Handedness.
+12. **Q12: "Yes, as shipped".** The tablet keeps three things as shipped:
+    - the quick bar's cluster;
+    - the cartwheel on a 500 ms hold;
+    - the cartwheel's dock of four.
+
+**MS-1 (`MOBILE_SHELL_MS1_SPEC.md` §8)**
+
+13. **MQ-1: "Width: under 600 dp = phone".** This is option (c), the recommendation:
+    - under 600 dp wide is a phone;
+    - under 500 dp tall in landscape is a phone landscape;
+    - everything else is a tablet.
+
+    It lands with MS-7's floating docks. MS-1 ships today's rule and moves no device.
+14. **MQ-2: "Accept DPI ÷ 160".** This applies only if S0 finds no way to read the platform density from GDScript.
+    The measured change is recorded in `DECISIONS.md`.
+15. **MQ-3: "Keep as today".** Until MS-2 to MS-6, phones narrower than 412 dp keep the 412-unit layout shrunk to
+    fit, and UI scale stays off on phones.
+16. **MQ-4: "No".** The PC gets no UI scale setting and keeps its own density sets. The question noted that its
+    original default had cited *"Leave the pc menu as is"*, and that the later PC refactor request overtook that
+    reason. The owner's answer stands on its own.
+17. **MQ-5: "Re-present in place".** The default was close and rebuild.
+    - When the layout changes class, every open window stays open and is re-presented in the new layout. Nothing is
+      freed.
+    - Each of the 28 files that call `phone_present()` gets a re-present path. This enlarges S4.
+    - The spec's quiescence rule is unchanged: a swap still waits for held input.
+
+**Vault editor (`VAULT_EDITOR_PROPOSAL.md` §8)**
+
+18. **VQ1: *"1, but keep an undo that reverts untill the opened state. This should be session only."*** Option 1 was
+    "Yes, autosave". The follow-up's answer was "First open this session".
+    - **Autosave:** about a second after typing stops, and on leaving the note. Ctrl/Cmd+S saves at once.
+    - **Outside edits:** a change made outside Cartalith raises the conflict banner and is never overwritten.
+    - **The undo:** each note keeps a session undo history. It reaches back to the note as it was **the first time it
+      was opened since Cartalith started**. Closing and reopening the note does not move that point, and quitting
+      clears it. None of it is written to disk.
+    - **A revert** goes through the same hash guard as a save.
+19. **VQ2: "Yes, offer to create".** Following an unresolved link offers to create the note with a template choice,
+    never silently.
+20. **VQ3: "Yes, after the count".** A rename rewrites links in other notes after saying how many will change.
+21. **VQ4: "Open in Write".** The default was Preview.
+    - **A note opens in Write**, with Preview a toggle (Ctrl/Cmd+E), as today.
+    - **Following a link in Write:** Ctrl/Cmd-click with a pointer; on touch, the `Open ›` chip, which shows when the
+      caret sits in a link.
+    - **Judgement:** the Context panel's Note tab is the same editor in a narrower frame (`archive/PC_SHELL_PROPOSAL.md` §3.4),
+      so it opens in Write too.
+22. **VQ5: "Yes, ⌖ and its template".** A link to a world entity with no note shows ⌖ and, when followed, offers that
+    kind's template and Centre on map.
+23. **VQ6: "Revert, ask first".** Cancel becomes "Revert to opened…". It says what will be lost and asks, and the
+    revert is one undo step.
+24. **VQ7: "Yes, 12 000".** The question's list of capped lists was not exact. It named browse, the link picker, the
+    index and search. Search is not one of them, and three caps were missing. Read at the symbols in `vault_window.gd`,
+    the caps are:
+    - **four `vault_list_files(2000)` calls:**
+      - the connection header's note count (`_build_connection_header`);
+      - the Browse list (`_build_browse`);
+      - the link picker (`_build_editor_pane`);
+      - the folder tree (`_refresh_browse_tree`);
+    - **the index's own `vault_refresh_backlinks(2000)`** (`_build_index`);
+    - **the default of 2000** in `engine_bridge.gd::vault_list_files`.
+
+    All of them take the crate's `LIST_CAP` (12 000) instead of a number of their own. The corrected list does not
+    change the answer.
+
+**Consequences:**
+- Each document marks its questions answered and carries the changes above.
+- The mockup and the GDScript drafts follow the answers.
+- `OUTSTANDING_WORK.md` and `STATUS.md` are updated.
+
+Nothing is built by this ruling. No open question remains in those four documents.
+
+## Ruling DZ: the tool-options bar holds tool settings only; Generate, New seed, Center landmasses and Bake leave it (owner, 2026-11-01)
+
+The owner, verbatim, while reviewing the desktop mockup: *"The buttons in the top rail new seed, generate and bake can
+be removed. Please see to only keep the paint/sculpt brush settings here."*
+
+The owner was then asked what the bar should hold for every other tool, and chose "Tool settings only".
+
+Recorded:
+1. **The tool-options bar holds the armed tool's settings and nothing else.**
+   - For sculpt and paint, that is brush size, strength and mode.
+   - Each other tool keeps its own settings: Measure, Way, Route, Territory, Settlement, Icon, Label and Conflict.
+   - *Judgement:* a tool's **Commit** and **Discard** stay. They finish that tool's own draft, and
+     `DCC_SHELL_SPEC.md` §4 lays the row out as "context label → parameters → spacer → commit/discard".
+2. **With no tool armed, the bar shows only the context name and a one-line hint.** For example, "GENERATE · WORLD"
+   and "Click selects · right-click opens the card · Q opens the cartwheel". The hint's wording is a judgement.
+3. **What leaves the bar, and where each item stays** (`MISTAKES.md`, "Delete a surface"):
+   - **Generate world:** the WORLD dock, File ▸ Generate world (Ctrl+R) and, on the narrow touch tablet, World ▸
+     Generate world.
+   - **New seed and Center landmasses:** the WORLD dock's RUN section.
+   - **Bake ALL & finalize:** the WORLD dock's Finalize foot. The bar's copy only ever pressed that button.
+   - **The "generating…" readout:** the busy overlay and the status bar's `pass` cell, which the same handler
+     already writes.
+4. **The quick bar's pins at the bar's right end stay.**
+5. **The journey planner's bar row moves into the planner's window** (Ruling DY, PQ4), with PC-8. That row is the
+   journey picker, a carriage readout, and re-route…, save journey and export table.
+6. **The phone is unchanged:** its tool strip appears only while a tool is armed, and then holds that tool's
+   settings.
+
+**Consequences:**
+- `archive/PC_SHELL_PROPOSAL.md` gains §3.12 and milestone PC-11.
+- `DCC_SHELL_SPEC.md` §4 carries a note: an owner decision is newer than a canvas.
+- Draft `archive/drafts/pc-shell/11_tool_options_bar.gd` holds the change, and two probes change with it.
+- The mockup follows.
+
+Nothing is built by this ruling.
+
+## Ruling EA: the backlog's open decisions, worked through: religion, geology, rock drafts, story extras (owner, 2026-11-01)
+
+The owner asked to work through the decisions `OUTSTANDING_WORK.md` §4 says are owed (*"Let's work trough the
+decisions, prompt me and think your questions trough"*).
+
+Before each question was put, its premise was re-checked at the symbols and against every ruling up to DZ. A label in
+quotation marks is the option the owner picked. The questions are numbered as §4 numbers them.
+
+**Not asked, because already answered.** Item 7's follow-up, *"the default age slider makes every arc/rift volcano
+young"*, was answered by Ruling CX item 2 (re-spread volcano ages, about 500 ka at the dormant boundary).
+- It is built: `cartalith_terrain::volcano_attr::respread_age_years`.
+- It was measured on the five census worlds (`STATUS.md`, 2026-10-24).
+- §4 had not been re-checked after Ruling CV, so it still listed the item.
+
+**Religion expansion (`FH_R2_PLAN.md` §9; item 1)**
+1. **Q5, belief determinism for S3b: "Your saved simulation".**
+   - **What is saved:** the belief state is saved with the project, as a new optional save slot.
+   - **What S3b reads:** when S3b (R2-5) is built, it reads that state. A world nobody simulated falls back to the
+     ruler's faith, as towns read it today (`urban_bridge.rs::town_faith`).
+   - **What does not change:** fresh worlds.
+   - **What it does not schedule:** this answer does not schedule S3b. R2-5 still needs the go-ahead that Ruling CY
+     withheld, and its deity-siting part needs S5.
+   - **Premise checked:** belief is not saved today (`project_bridge.rs` restores `belief: Vec::new()`), so a run
+     made in the simulator is lost on reload.
+2. **Q8, the fixed list: "Yes, and add an S7 row".**
+   - The built list is confirmed: `roster::CIV_RELIGIONS`, 15 entries, `none` included. A custom religion counts in
+     its base faith's share of the spread.
+   - World-instanced religions and schisms (S7) become their own unscheduled `OUTSTANDING_WORK.md` row.
+   - Until S7, two custom variants of the same base faith count as one faith in the spread.
+3. **The R2-1 seven's derived type words: "Confirm all".**
+   - **Organized:** The One God, The Revealed Law, The Middle Path and The Divine Throne.
+   - **Cult:** The Mysteries.
+   - **Folk:** Spirit Ways.
+   - **None, shown as a dash:** The Covenant.
+
+   These are display only (`religion_profile::RELIGION_PROFILES`, read by `civ_religion_vocabulary`).
+4. **M2's cost bar: "Accept; re-measure the bar".**
+   - **The breach:** 2.4× on the 1 024-wide world, 0.75 ms (0.72..0.79) against 0.30 ms (0.30..0.33) per 100 years
+     (`STATUS.md`, 2026-10-18), against a 2× bar. It is accepted.
+   - **Why it is acceptable:** the run happens only on demand, never during generation.
+   - **The new bar:** the cost is re-measured on today's tree, because the recorded figure predates R2-3 and R2-6.
+     The result is recorded as the new bar, disclosed as set after the result. The precedent is Ruling CA's GF-11
+     cost bar.
+
+**Geology (items 2 and 3)**
+5. **GF-9, when to switch the geology processes on: "Re-measure, switch on what passes".**
+   - **What is re-measured:** every switch-on bar, with frames, on today's app worlds. That is twice: for the
+     processes alone, and for the processes plus rock-aware construction.
+   - **What is switched on:** whatever passes, under Ruling BO. The rest is reported.
+   - **Why re-measure:** the readings on file are from 2026-10-12/13 worlds, re-baselined six times since (Rulings CM,
+     CO, CU/CV, CX, DB, DJ).
+   - **Ruling CP's route A** applies to what is switched on.
+6. **GF-8, unfinished Rock drafts: "Tie it to the switch-on".**
+   - Saving Rock drafts is built as part of the GF-9 switch-on, and dropped if the switch-on never comes.
+   - **Premise checked:** `WorldGen::rock_paint_gate` refuses while `geology_processes` is off. That is the app
+     default (`params::defaults()`), so no user can make a Rock draft today.
+
+**Story menus (item 4)**
+7. **`STORY_MENUS_PROPOSAL.md` §8's later rows: "None for now".** All four stay unscheduled:
+   - a per-item DM-only mark;
+   - free timeline events;
+   - print and VTT writers;
+   - a CIVIL ▸ Settlements rail node.
+
+   **Recorded with it:** the Player map export still includes a secret place whenever its layer is on, because
+   nothing marks a place DM-only. Free events can already be written as chronos lines in a place's note (Ruling AM).
+
+**Planner and rivers (items 5 and 6)**
+8. **The credited-edge reading: "Keep it centred".**
+   - `road_edge_map_path` keeps the exact inverse, `round(cx/sc)`, of the router's `round(px*sc)`
+     (`routing_grid_scale`). The band `jp_road_cells` credits stays centred on the road.
+   - This is recorded as a deliberate divergence from the reference's `(cx+0.5)/sc`, and the §3.1 row closes.
+   - **Premise checked:** in v2.11 that reading belongs to `buildRoadsOp`.
+     - The reference retired that tool's only UI at v0.64, and its zip loader sets `roads=null`.
+     - The port's road edges come from its own road network (`CivData::road_edges`), which the reference never
+       stores.
+     - So adopting the reference reading would have copied a drawing offset that becomes a one-cell error once
+       rounded.
+9. **River navigability and the river-mouth delta gate: "Keep both".**
+   - **Navigability:** a river is navigable from Strahler order 3 (`river_class.rs::NAVIGABLE_ORDER`), with no
+     discharge gate (River Transport's question 4 at its default).
+   - **Delta fans:** they keep `river_delta.rs`'s order-and-discharge rule (`MIN_ORDER` 3 and `MIN_DISCHARGE_FRAC`).
+   - **The measurement behind it,** taken after fix F1 (`archive/RIVER_GATE_MEASUREMENTS.md`):
+     - a discharge OR would take navigable cells from 73 737 to 159 641 at 512×328;
+     - only 271 cells of high-discharge river are still below order 3;
+     - discharge alone would add 1 246 to 1 977 small fans per map shape, pooled over that shape's twelve seeds, and 105
+       on the owner's world.
+       - *Corrected the same day:* the question put to the owner said "about 1 200 to 2 000 small fans per world". The
+         figures are per shape, pooled over twelve seeds, not per world.
+       - The answer's direction holds: discharge alone would mostly add fans on small order-1–2 streams.
+   - **Rows to close:** the rivers-in-map row and the River Transport row stop reading "awaiting the owner".
+   - **Not measured:** `archive/RIVER_GATE_MEASUREMENTS.md`'s "what would move" table misses a third reader of
+     `NAVIGABLE_ORDER`, `landmark.rs::pool_portage`. With no change made, nothing moves.
+10. **The `stage_overrides` re-chunk point: "Detect, drop and tell me".**
+    - **The problem:** a saved journey's per-leg overrides are keyed by stage number (`project_bridge.rs`,
+      `journey_planner_view.gd::_stage_overrides`). The port-only river legs are rebuilt from the current heights
+      (`story_bridge::jp_world_parts`), so after a regenerate, a sculpt or an engine change, an override can apply
+      to a different leg.
+    - **The fix:**
+      - each override saves a small fingerprint of the leg it was set on, as an optional additive save field;
+      - an override whose leg no longer matches is dropped, with a notice naming it;
+      - nothing is ever applied to a different leg.
+    - **What it costs:** small. `SAVEFILE_COMPAT.md` gains the field when it is built.
+
+**Pop-out windows (`POPOUT_WINDOWS_SCOPE.md` §11 finding 5; from the "Open after 2026-10-26" list)**
+11. **Dialogs a pop-out spawns: "Yes, same monitor".**
+    - **What changes:** a confirmation or picker opens on the screen of the window that asked. Where it would not fit
+      inside that window (finding 6: a native window's popups are embedded and clipped), it opens as its own window
+      on that screen, through the existing `opener_screen`/`centred_in` helpers.
+    - **The sites, found by grep:**
+      - five `DccWidgets.confirm(app` calls (the roster, the Place editor twice, the Vault twice);
+      - the Vault's compare and write-preview dialogs;
+      - the assistant's consent card (`LlmConsent.present(app`);
+      - the Vault's folder chooser.
+    - **Not affected:** the planner spawns none.
+    - **What it costs:** small. GDScript only, plus a probe.
+
+**3D, colour paint and EF-9 (§4 items 8 to 10; they had run on their defaults)**
+12. **3D Q3, shading once terrain shows (3D-4): "Lit, map shading a toggle away".** 3D-4 shows frames of both.
+13. **3D Q5, phones: "Let the speed check decide".**
+    - The capability gate, built in 3D-1 after 3D-0's measurement, offers 3D on a phone only where the device measures
+      smooth enough.
+    - It is calibrated on the OnePlus 6T in the owner's device pass. The 6T has not been measured in 3D yet.
+14. **3D, the rest: "Keep all, add the slider row".**
+    - **Confirmed at their defaults:**
+      - Q1 (the display mesh from the raster's tiles) and Q2 (`gl_compatibility`), both already in `DECISIONS.md` §4a;
+      - Q6 (overlays in 3D-6);
+      - Q7 (read-only tools in 3D, brushes later);
+      - Q8 (rivers painted into the colour);
+      - Q9 (enter top-down, then tilt).
+    - **3D-1's two departures stand:**
+      - `Window ▸ 3D view` is the menu home; the approved PC menus keep it there.
+      - The 3D/2D pill is on the phone only. That is interim: the approved mobile shell moves it into the phone's MAP
+        view row.
+    - **New row:** a live height-exaggeration slider, which Ruling CT left unbuilt, becomes a small backlog row.
+15. **Colour paint (`COLOUR_PAINT_SCOPE.md` §17): "Confirm as built".**
+    - **Ruling CS item 2's "use paint layers" is satisfied** by the named layers, as built (`PaintLayers`): order,
+      visibility, lock, rename, per-layer clear and delete, up to `MAX_LAYERS` 32.
+    - **Lava, Embers and the two glows keep opening on Replace.** On the Colour blend a lava crust would take the
+      ground's lightness.
+    - **Confirmed as shipped:**
+      - Q2: saved looks carry no paint;
+      - Q3: exports include paint;
+      - Q4: land-only per mark;
+      - Q5: paint keeps its kilometres when the map changes size (the notice half is not built);
+      - Q7: the lava defaults.
+    - **Q7's premise corrected:** cooling along a stroke ships at **0.0** (`colour_paint_tool.gd::heat_along`), not the
+      0.6 that §17 and `OUTSTANDING_WORK.md` quoted. The 0.6 came from the CP-1M cost benchmark.
+    - **Q6 dropped:** the long-press it waited on was settled by Ruling AX F1 on 2026-09-26.
+16. **EF-9 on the Performance tier: "Keep it off on Performance".**
+    - 'Performance' stays the cheap tier for good: `lod_worker.rs::budget_for_tier`, `ef9_refine` false there.
+    - **Premise corrected:** phones start on Quality, not on Performance. A saved project restores the tier it was saved
+      on (`project_bridge.rs`), so a phone runs Performance only if someone chose it.
+      - `WorldGen` starts on Quality on every device (`quality: QualityTier::Quality`), and
+        `recommended_quality_tier` is applied nowhere. So the 6T already runs EF-9.
+      - The 6T timing in the owner's device pass is pointed at Quality.
+      - The recorded cost is desktop-only: +0.9 to +1.2 ms per frame.
+
+**Consequences:**
+- `OUTSTANDING_WORK.md` §4 and §3.1 are refreshed against this ruling.
+- The answered rows close or become build rows: S7, the cost re-measure, GF-9's re-measure, the override fingerprint,
+  the pop-out dialogs and the exaggeration slider.
+- The owning documents mark their questions answered: `FH_R2_PLAN.md`, `GEOLOGY_FIRST_SCOPE.md`,
+  `STORY_MENUS_PROPOSAL.md`, `archive/RIVER_GATE_MEASUREMENTS.md`, `POPOUT_WINDOWS_SCOPE.md`, `3D_VIEWPORT_SCOPE.md` and
+  `COLOUR_PAINT_SCOPE.md`.
+
+Nothing is built by this ruling.
+
+## Ruling EB: the phone map's control row (DS-13) and Ruling EA's three small designs: the owner's answers (owner, 2026-11-01)
+
+**One-shot, done:** the phone map's control row (DS-13) and Ruling EA's three small designs, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling EC: touch panning (DS13-Q1/Q2), and the HTML working copy's next versions: features, the toll fix, corners, slider preview (owner, 2026-11-01)
+
+The owner asked to be prompted for the open questions. Two sets were put, each premise checked at its symbol first. A
+label in quotation marks is the option the owner picked; every answer took the recommended option.
+
+**Touch panning** (`MOBILE_SHELL_PROPOSAL.md` §2.5; the research is `archive/MAP_INTERACTION_RESEARCH.md`). This answers
+Ruling EB item 1. It binds the Godot shell and the HTML working copy alike.
+1. **DS13-Q1: "Only with drawing tools".** ✋ appears on the control row only while a drawing tool is armed (sculpt,
+   paint, territory, way and the like), and gives the finger back to panning.
+2. **DS13-Q2: "Yes, drag pans".** With a tap-only tool armed (Inspect, Measure, Settlement, Label, Icon, Route), a
+   one-finger drag past the touch slop pans the map. A tap still selects or places, and a hold still opens the card.
+   The shipped Godot build pans one finger only while ✋ is latched, so this is a build row, and
+   `phone_menu.gd::GESTURES`'s "Drag — Pans the map" claim becomes true when it lands.
+3. **Stray strokes: "Yes, ignore it".** Once two fingers have been down, nothing more of that touch reaches a drawing
+   tool (Krita's fix for the same defect, `archive/MAP_INTERACTION_RESEARCH.md` §4).
+4. **Thumb zoom with a drawing or placing tool: "Off unless ✋ is on".** With such a tool armed, a tap acts at once,
+   and double-tap and thumb zoom work only while ✋ is on. ✋ has one meaning: the finger moves the map.
+
+**The HTML working copy** (`html/`; the owner's earlier request: *"can you check and improve the visuals and
+performance of the html? Maybe even upgrade some features based of the godot version"*). The premises come from the
+2026-11-01 audits of v2.72, re-checked against v2.73.
+
+5. **Features to port, all four offered:**
+   - Export map image: a standalone PNG. Today the rendered image goes only inside the project .zip
+     (`bakeSingle`'s one caller).
+   - Find runs commands: the search box also runs any menu command by name.
+   - Relations and history: fill "Diplomatic relations — not yet implemented", and add a settlement's holders by
+     recorded year.
+   - The Measure tool: distance, bearing, area, radius, cross-section and height difference. It comes after stage 2,
+     because it must work by touch.
+6. **The planner's toll bug: "Apply Godot's fix".** `_jpClaimedAt` tests `civTerritory[…] >= 0`, so every cell, the sea
+   included, reads as claimed. The per-frontier toll (`JP_COST_TOLL_PER_BORDER` 6) never fires. Godot's
+   `cartalith-civ::jp_claimed_at` uses `> 0`.
+   - **The fix changes planner results**, measured by the audit on two seeds: tolls appear, and the infrastructure
+     tier changes on 12 of 77 and 41 of 84 stages.
+   - **Two consequences come with it:** unclaimed land reads "Ruined Region", and stages over water lose the
+     claimed-land floor.
+   - **Unaffected:** world generation.
+   - **Disclosure:** the version's changelog states the change.
+7. **Corners: "Rounded, as the design".**
+   - Controls take the design's radii, about 10–16 px on buttons, inputs, chips and pins. Panels and bands stay square.
+   - This replaces v2.23's `*{border-radius:0 !important}`. The newer design wins, and the Godot theme already rounds
+     controls (`dcc_theme.gd`, `btn_radius`).
+8. **Slider drag: "Preview while dragging".**
+   - While a look slider is dragged, the map renders a half-resolution preview, and it renders exactly on release.
+   - The audit measured 0.7–1 s per step at the 1 024 grid and 2.6–4.3 s at 2 048, on a loaded shared machine.
+   - The preview is never cached, saved, exported or baked, so the exact render, and what `hash_gen1` hashes, stays
+     byte-identical.
+
+**Consequences:** `MOBILE_SHELL_PROPOSAL.md` §2.5 marks DS13-Q1 and Q2 answered. The HTML's next versions carry items
+5–8, with the audits' performance and visual fixes. The HTML's v2.73 already builds items 1–4 as its defaults. Nothing
+in `cartalith-native/` is built by this ruling.
+
+## Ruling ED: the stylus and haptics on the OnePlus Pad 3: the device, the VIBRATE permission, the input plugin and the pen's own motor (owner, 2026-11-02)
+
+**Superseded** by Ruling EE (2026-11-02), then Ruling EK (2026-11-09) for the pen plugin. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling EE: the stylus is standard input only — pressure and touch; no haptics, no root, no plugin, no pen SDK (owner, 2026-11-02)
+
+> Partly superseded: the "no Kotlin plugin, no BLE" clause by Ruling EK (a read-only Stylo 2 plugin).
+
+The owner researched the pen's own haptics and settled the scope: *"we're not going into restricted area anymore. I
+did some research and it's impossible. So standard stylus input with pressure and touch is what it is."*
+
+This supersedes the parts of Ruling ED that looked past standard input:
+
+- **Off:** the haptic feedback (SH-7, SH-8, SH-12), the Bluetooth pen-motor experiment (Ruling ED Q13), and the open
+  Magisk/root module route. The app will not root a device, force-grant a protected permission, bind to OnePlus's
+  private pen service, or ship a pen-motor driver.
+- **Off too:** the Kotlin input plugin (SH-10) with its Gradle build (Ruling ED Q9), and anything else that reaches
+  beyond what Godot already delivers. "Standard" is the pointer input the engine passes today: pressure, tilt, hover
+  and touch.
+- **Kept:** SH-1's VIBRATE permission already landed in `export_presets.cfg` and stays. It is for the OnePlus 6T and
+  any device that has a motor; it is moot on the Pad 3, which has no vibrator (Ruling ED).
+- **The active work:** the standard stylus-input milestones — SH-2 (input hygiene within standard settings), SH-3 (pen
+  draws, finger pans, with a palm rule; Ruling EC), SH-4 (the pressure curve, GDScript only, engine law unchanged),
+  SH-5 (tilt to the brush: the GDScript toggle, and the Rust `paint_stroke_options` field as its own parity-gated
+  change — still standard input), SH-6 (the hover cursor's inner ring), and SH-9 (the stylus tester). Built as GDScript
+  drafts in `archive/drafts/stylus-input/`.
+
+The restricted area is not pursued, researched further, or documented as a route.
+
+## Ruling EF: the HTML working copy's order — fixes and feature ports first, then stage 3 (owner, 2026-11-02)
+
+Asked whether stage 3 or the audit fixes and the Godot feature ports came next, the owner answered: *"Fixes and
+feature ports first then stage 3."* This answers Q1 of the version plan written from the 2026-11-01 audits of v2.72
+(`html/audits/v2.72-2026-11-01/PLAN.md`), whose recommendation put the four ports after stage 3; the owner's order
+puts them before it.
+
+**The order.** Each is one new `Cartalith v2.NN DCC test.html`, its number confirmed free in Cartalith_RC when its
+lane starts (RC's newest is v2.71 as of 2026-11-02):
+1. **v2.74, the fix pass and the design alignment.** The plan's §5 (the Sun slider's cache key, the Settlements rows,
+   Credits under Settings, the contrast and native-control fixes, the clippings, the boot render behind the start
+   card, the shell's resize cost), with Ruling EC item 6 (the toll fix) and item 7 (rounded corners), and the plan's
+   §8 items that follow an existing ruling or the drawing (V24's washed on-state, V25, V29, V30).
+2. **v2.75, the speed pass.** The plan's §6 (generate: the routing-surface cache, the flood seeding, stage progress,
+   the civ edge-cost table) and §7 (the zoom, LOD, slider, brush and render-tail costs), with Ruling EC item 8 (the
+   half-resolution slider preview). `hash_gen1` stays ALL IDENTICAL.
+3. **v2.76, the first ports** (Ruling EC item 5): Export map image, Find runs commands, faction relations and a
+   settlement's political history.
+4. **v2.77, the Measure tool** (Ruling EC item 5), on v2.73's touch layer.
+5. **Then stage 3**: the Context panel's modules, the selection history and the planner window, with the map card's
+   two journey verbs (F07).
+
+**The plan's other questions are unanswered and take its stated defaults** — these are defaults, not rulings, and an
+answer replaces any of them: Q3, the light accent `#8b550d`; Q5, the washed on-state, keeping a fill only for
+tool-mode segments; Q6, the place popup's dark palette unchanged (its light theme is fixed either way); Q7 and Q8, no
+change to icons, fonts or the status-bar chips; Q9, the darker box behind the scale bar and legend; Q10(a)–(c) and
+(e), each built and shown to the owner; Q11, the view still resets on a domain switch; Q13(a), the port's CV-26
+relation weights, labelled as its judgement, without FH-R2's religion extension; Q13(b)–(d) and Q14, nothing built.
+
+## Ruling EG: tablets under 900 dp of shortest width use the phone GUI, sized by density (owner, 2026-11-07)
+
+MS-1 measured an 11-inch tablet at density 2: the desktop-parity shell leaves its map 346 dp wide beside two 400 dp
+docks (`MOBILE_SHELL_MS1_SPEC.md` B3, measured 2026-11-07). The owner answered: *"On 11" tablet we might just use the
+phone gui"*. Then, on how the phone GUI is sized there: *"Agreed on the density to prevent the blow up"*.
+
+1. **The line.** The owner's 900 dp shortest-width line (`design/dcc-environment-2026-08-31/BUILD_ANSWERS.md` §2.3,
+   `MOBILE_SHELL_MS1_SPEC.md` §2.2) is now a ruling. Below 900 dp of shortest width a touch window gets the phone
+   shell, **at every aspect ratio**. The code applies the line only below aspect 0.6 today (`_is_tablet_sized()` sits
+   after the aspect test), so a 16:10 or 4:3 tablet under 900 dp is wrongly a tablet. That gate is the change.
+   At 900 dp and above, the tablet shell stays as built.
+2. **Density, not the short side.** On such a tablet the phone GUI is sized in dp from the display density, never by
+   the short side ÷ 412. A 2 400 px short side would give 5.8 by that rule, against a density of 2, and blow every
+   phone surface up nearly threefold. This is the multiplier MS-1 S2 already ships for phones,
+   `_phone_scale = min(density × ui_scale, short_px ÷ 412)`, at least 1. The extra room is then left empty or used by
+   the phone layout's own dp-native reflow (MS-2 to MS-6). It is never filled by magnification.
+3. **What it moves.** The class can now change on one device: a tablet near 900 dp crosses the line when it rotates
+   or is split-screened. So S4 (a class change without a restart, `MOBILE_SHELL_MS1_SPEC.md` §3.5) is no longer an
+   edge case on tablets, and MS-7 (the tablet docking rule) is measured above 900 dp only. The S4.0 inventory
+   (`cartalith-native/docs/evidence/ms1-2026-11-07/S4_INVENTORY.md`) carries the consequences.
+
+It changes no generated output and no save.
+
+**Addendum, 2026-11-08: the owner's answer to Q-S4-1.** Asked whether Ruling EG's 900 dp shortest-width line or Ruling
+DY MQ-1 (c)'s 600 dp width line decides phone versus tablet (`S4_INVENTORY.md` X8), the owner answered: *"At 11" and
+900dp shortline just use the phone gui. (adapted/scaled according. But it's only sensible at this size)"*.
+
+- **EG's line decides.** Below 900 dp of shortest width a touch window uses the phone GUI. DY MQ-1 (c)'s width classes
+  stay as layout classes *inside* the tablet shell, for MS-7, and never choose between phone and tablet.
+- **Adapted, not blown up.** On such a tablet the phone GUI is adapted and scaled to the screen, by density as item 2
+  says, never by short side ÷ 412.
+- **Only at this size.** The owner limits this to the band just under the line, an 11-inch tablet being the case in
+  point. It is not a licence to stretch the phone GUI over larger screens. At 900 dp and above, the tablet shell stays.
+- **Correction to item 3.** Rotation does not cross a shortest-width line, because min(width, height) is the same either
+  way (found by the S4.0 inventory). What crosses it is split screen, a freeform window, a fold, Display size or UI
+  scale. S4 is still needed on tablets for those.
+
+## Ruling EH: the phone's GENERATE column retires; Landmark types moves to a window; CQ-8's three extensions are built (owner, 2026-11-08)
+
+Three answers, given together:
+
+1. **Retire the phone's GENERATE column.** MS-3 kept it (`82234124`), because its touch tuning was set on glass and
+   many probes pin it, and added an ALL segment that mounts the full WORLD dock. The owner chose the proposal's
+   form: the WORLD sheet becomes the dock's own categories (Generate, Planet, Geology, Hydrology, Climate, Ecology,
+   World data, Terrain, Biomes), and the parallel GENERATE column is removed. The `MISTAKES.md` "Delete a surface"
+   row applies in full. Every route into the column, and every function only it reaches, gets a new home proven by
+   real taps before it goes; the probes that pin it are re-pointed or retired with that proof. Its glass-set touch
+   figures are re-measured on the 6T, not assumed to carry over.
+2. **Assets ▸ Landmark types moves to a window.** It was the last three-level menu path (finding M7; `5c1d178f`
+   flattened the other four). Its roughly 49 type rows are read-only engine state whose per-family ids collide in
+   one popup. The submenu tree is replaced by one `Landmark types…` row that opens a browsable list window. Nothing it
+   shows may be lost. The phone MENU follows through MS-4's generated walk, so `_ms4_probe`'s computed count moves.
+3. **CQ-8: all three extensions are built** (`CUSTOM_QUICK_BAR_SCOPE.md` Q1, Q8, Q10):
+   - **Per-domain visibility.** There is still one global pin list, and each pin may be shown only in chosen domains
+     (WORLD, CIVIL, CARTO).
+   - **Toggle pins.** Check and radio rows (layers, autosave, theme) can be pinned as chips that show their live
+     on or off state, read from the command's own state source, never a mirrored copy.
+   - **Pin tools.** A tool (Measure, Region…) can be pinned as well as menu commands. It arms through the palette's
+     own path, never a second Measure implementation.
+
+None of this changes generated output or the save format. The quick-bar pins stay per-user (`[quick_bar]`), out of
+world saves.
+
+## Ruling EI: an unnamed landmark is linked by its type and nearest place (owner, 2026-11-08)
+
+**One-shot, done:** an unnamed landmark linked by its type and nearest place, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling EJ: the phone's per-tool option bars stay; arming drops the sheet only from the map (owner, 2026-11-09)
+
+Two answers on MS-5's tool strip (`c302a4ed`):
+
+1. **The per-tool option bars stay as the full options.** The strip shows a tool's common chips and Commit / Discard.
+   Tapping the tool chip still opens the full option bar. Nothing is deleted.
+2. **Arming drops the sheet to peek only when the tool was armed from the map** (the fan, the strip or the context
+   card). Arming from the dock keeps the sheet where it is, so the tool's options stay visible.
+
+## Ruling EK: Ruling EE is revisited, so a read-only Stylo 2 Bluetooth plugin may be built; double tap = last tool, slide = brush size (owner, 2026-11-09)
+
+Asked about `STYLO2_PEN_PROPOSAL.md` (`9cee84bf`), the owner chose to **revisit Ruling EE now** rather than run SP-0
+first. They set double tap's default to **Last tool** and the side slide's to **Brush size**.
+
+- **Superseded in EE:** "no Kotlin plugin, no Gradle, no BLE" is lifted, for one narrow, **read-only** Stylo 2
+  plugin as the proposal scopes it.
+  - It is a Kotlin Godot v2 Android plugin wrapping a fixed BLE client, with a GDScript facade.
+  - It is off by default. `BLUETOOTH_CONNECT` is asked for only when the user switches it on, and no scan or
+    location permission is used.
+  - On desktop, the 6T and any other device it is absent, and absent without an error.
+  - Its writes are limited to the three query commands: battery, firmware and name.
+- **Kept from EE:** no haptics. The pen-enable command, the two vibration commands and the firmware services are
+  never written. The app does not root a device, apply to Oplus for an authCode (proposal P7: no), or ship a pen
+  SDK.
+- **The client must be fixed before it ships** (proposal §2.4/§5). It must serialise the notification
+  subscriptions, report connected only after they are confirmed, close the connection on an unexpected disconnect,
+  check error statuses and match the paired pen exactly. The vibration-setting write is removed.
+- **Defaults:**
+  - Double tap selects the **last tool**. Off, the eraser/lower toggle, Undo, the Tool fan and any pinnable command
+    can be chosen per tool kind (P8 default).
+  - The slide sets **brush size**, with Zoom and Timeline year as options.
+  - Battery appears in settings and the tester, with a chip at 20 % or below (P5 default).
+  - No vibration-feel setting (P6).
+  - The plugin is experimental and in the owner's own builds only until SP-7 passes (P9).
+- **Still worth running:** SP-0's raw-input check. If the pen also sends a standard key, that path is used where it
+  is enough.
+- **Everything goes through existing entry points** (`arm_tool`, the brush steppers, `undo_last`, `pin_key`). No
+  generated output moves. The Gradle build switch is accepted (P10).
+
+## Ruling EL: user-given landmark names are saved with the world; the phone's slider steppers come back (owner, 2026-11-09)
+
+**One-shot, done:** user-given landmark names saved with the world, and the phone slider steppers, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling EM: the screen decides phone or tablet; the welcome idle-mode fix is applied; pen pressure per tool (owner, 2026-11-09)
+
+Three answers to the open questions of 2026-11-09 (`OUTSTANDING_WORK.md`), and the bug that prompted the first.
+
+1. **The actual screen decides phone versus tablet, never the UI scale.** `DccTheme.classify()` reads the 900 dp line
+   against the shortest side over the density alone (`class_short_dp`). UI scale still sizes the UI within the class
+   (`dp` and the width class stay over density x scale). This **reverses the UI-scale clause** of
+   `MOBILE_SHELL_MS1_SPEC.md` 2.2 and 3.6 (a scale "can cross a line"); those passages carry a note. A stored 200 % on
+   the OnePlus Pad 3 (2 400 / 2.225 = 1 078.7 dp short) is a tablet; 125 % too. `_ms1class_probe.gd`'s rows for 200 % and
+   125 % on the Pad (and the 4K at density 2, 125 % rows) now expect tablet. The 11-inch at density 2 (834 dp short) stays
+   a phone at any scale, by Ruling EG.
+2. **The welcome idle-mode fix is applied now**, not held for the performance pass. `app.gd::_open_welcome_when_drawn()`
+   holds `OS.low_processor_usage_mode` off across its frame waits and restores the value it found (the pattern of
+   `view3d_gate.gd`), so the welcome card appears on the Pad without a touch.
+3. **Pen pressure.** Biome paint: pressure is off, and the area comes from the slider only. Sculpt keeps pressure as
+   strength (`cartalith-terrain` `sculpt.rs`: k = cov x intensity x p). The per-tool "Pressure controls" choice
+   (strength / size / off) is still to build. Colour paint's use of pressure stays unchecked.
+
+Also found the same day, not a decision: a finger on the phone MENU, a sheet or a window panned the map behind it,
+because `ViewportHost._on_map()` tested geometry only. Fixed by requiring the topmost picked control at the press to be
+the map's own (`STATUS.md`, "Scroll-fix").
+
+## Ruling EN: rivers are drawn by zoom, ranked by discharge, about half the network at the opening view; exports follow the rule (owner, 2026-11-09)
+
+> Partly superseded: item 5 ("rivers never move") by Rulings ES and EV.
+
+Answering `archive/RIVER_ZOOM_VISIBILITY_RESEARCH.md` (`01fd37ef`):
+
+1. **The key is discharge, not stream order or width.** The research's length-weighted discharge rank `u` is
+   non-decreasing downstream, so a river can lose its head but never its middle. The biggest rivers show first.
+2. **Denser than proposed.** About **half** the drawn network length is visible at the opening (fit) view, not the
+   proposed 25-30 %. It fills in smoothly to the whole network as zoom grows. `P_FULL` (or the equivalent constant)
+   is set so that `f` is about 0.5 at the measured opening view; it is labelled as derived from this ruling and
+   measured, not assumed. Töpfer's 0.5 exponent stays.
+3. **Exports follow the zoom rule**, at their own scale: an export looks like the map at that scale.
+4. **The research's other defaults are taken:**
+   - a hidden river cannot be picked;
+   - the order-1 alpha is retired, keeping a width de-emphasis;
+   - delta fans fade in by their on-screen reach;
+   - no estuary or braided-channel model;
+   - the vector fallback follows the same rule;
+   - river labels are out of scope.
+5. **Never moves:** the generated river network, goldens, the planner or saves. Painted pixels move, and the new
+   probe captures are signed off against this ruling. RZ-0 (measuring the three keys on the 37 worlds) is still
+   run first, and its result is recorded.
+
+### Addendum to Ruling EN (owner, 2026-11-11, after the RZ-2 before/after pairs of seed 246371, x0.4 to x16)
+
+The owner looked at the frames and said, in four messages relayed by the coordinator:
+
+- "The difference should be more extreme and also deltas don't look natural." (Deltas are another agent's redesign;
+  not touched here.)
+- "On opening view, global/world I'd like to see maybe 5~10%."
+- "And that should scale to map size as well."
+
+These **replace item 2** ("about half at the opening view", "Toepfer's 0.5 exponent stays") and nothing else of EN:
+
+1. **A whole-world map (about 40 000 km wide) opens at about 7.5 % of the drawn network length** (the middle of
+   the owner's 5 to 10 %): the biggest rivers only. The rank by discharge is unchanged (items 1, 3, 4, 5 stand).
+2. **A smaller map opens with more**: the share SEEN at the opening fit view is `0.075 * sqrt(40 075 km / width_km)`,
+   capped at 1 (Toepfer and Pillewizer's square-root law on the map's scale at the fit view, the coordinator's
+   form): 0.34 at 2 000 km, 0.67 at 500 km, the whole network at 225 km and below.
+3. **Zooming in grows it to the whole network at x64 relative to the opening fit view**, geometrically (a constant
+   factor per octave), not at an absolute pixels-per-cell: `f(z) = start^(1 - ln z / ln 64)`, `z = ppc / fit_ppc`.
+   A 1024-wide and a 2048-wide grid therefore show the same progression. The visible share rises x1 to x64 as
+   0.075, 0.12, 0.19, 0.49, 1.0 on a world. This **retires** the absolute `P_FULL` of 1.84 px per cell and the
+   0.5 exponent. The constants (`Z_FULL` 64, the band as half of `f`, the start share 0.06 = 0.075 / 1.25, the
+   reference window 942 x 603 px) are labelled as derived from these remarks in `river_stroke.rs`.
+4. **One function** (`river_stroke::river_visibility`, with `open_share` / `start_share` / `set_scale`) serves the screen
+   shader (a GLSL copy held equal by a test), the tiles and the export.
+
+Open for the owner: the fit density is taken in a fixed reference window (the owner's own, 942 x 603) rather than the
+live viewport, so tiles and exports do not depend on the window; on another window the opening share is a little off.
+
+### Second addendum to Ruling EN (owner, 2026-11-11, relayed by the coordinator)
+
+The owner: *"I'd actually like to push down to 5.5%"*.
+
+This replaces only the 7.5 % of the first addendum's item 1: **a whole-world map opens at 5.5 % of the drawn network
+length**. The map-size scaling stands: the share seen at the opening fit view is `0.055 * sqrt(40 075 km / width_km)`,
+capped at 1 (0.25 at 2 000 km, 0.49 at 500 km, the whole network at 121 km and below). Everything else of EN and its
+first addendum stands. Built as `river_stroke::OPEN_SHARE_GLOBAL` 0.055 (the start share `0.044` = 0.055 / 1.25 is
+the default scale and the shader's default uniform).
+
+Recorded, not a blocker: at a hard cut of `f = 0.055` (`river_zoom_measurement.rs`, discharge key, median over 12
+seeds) the share of top-decile outlets not drawn at the opening view is 39 % on 512x328 (15 % at 7.5 %), 55 % on
+1024x656 (48 %) and **16 % on the owner world** (4 %).
+
+## Ruling EO: on touch, a tap on a map element selects it and shows its action chips (owner, 2026-11-11)
+
+Answers the touch question of the "Edit any map element directly from its context" row (`OUTSTANDING_WORK.md` §2.12; audit in `archive/EDIT_FROM_CONTEXT_AUDIT.md`).
+
+1. **A tap selects the element and shows its action chips**: Move, Delete, Rename and Note, as they apply to that element. A decision, not a default.
+2. **A long-press keeps the full context card** (`MAP_CONTEXT_SCOPE.md` fork F1 stands).
+3. **The chips are the card's own rows**, not a second set: each runs the existing path and one undo step.
+
+## Ruling EP: the custom Cartalith LLM is Qwen3.5-4B, and it waits until Cartalith is done (owner, 2026-11-11)
+
+Answering `SMALL_LLM_ADDON_RESEARCH.md` Part B (`d3fa6655`): *"Qwen 3.5 at 4b. But let's not do this until
+cartalith is done"*.
+
+- **The model is Qwen3.5-4B.** This answers Q-SL-1. Qwen3-4B stays the fallback if a step of the Qwen3.5 pipeline
+  fails to prove out.
+- **Deferred:** no training, data generation or model download starts until the rest of the outstanding Cartalith
+  work is finished. The course outline (Part B, lessons L0 to L11, milestones SL-8 to SL-15) stays on file as the plan.
+- **The other questions keep the plan's defaults for now:**
+  - local Qwen3.8-27B as the teacher;
+  - train on Windows first, then WSL2;
+  - two adapters;
+  - personal use first;
+  - serve through LM Studio first;
+  - the owner reviews the examples once;
+  - nights only on the GPU;
+  - no phone version yet.
+
+  The owner can change any of them when the work starts. This partly reopens Ruling DK.
+
+## Ruling EQ: colour paint gets pen pressure, labels and icons get notes, short river stubs hide, the river share follows the live window (owner, 2026-11-11)
+
+**One-shot, done:** colour-paint pressure, label and icon notes, short river stubs hidden, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling ER: straight rivers are fixed at the root and in the drawing; more directions answered by measurement (owner, 2026-11-11)
+
+**One-shot, done:** straight rivers fixed at the root and in the drawing, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling ES: rivers by volume, subtle colour, falls from slope and rock, lakes measured first (owner, 2026-11-12)
+
+Answering `RIVER_REALISM_SCOPE.md` §6 (`d2c6dd44`), questions Q1 to Q4; Q5 and Q6 were not asked. The owner, verbatim,
+question by question:
+
+1. **Q1, the biggest river's width:** *"Show me 1 and 2 cella"*. RR-1 is built: the drawn width follows discharge,
+   `w = W_MAX_CELLS * sqrt(Q / Q_max)` (`river_realism::W_MAX_CELLS`, one knob, the full width in cells of the world's
+   largest drawn river). Comparison frames at 1.0 and 2.0 on the owner world and seed 483920 at x1, x4, x16 and x64 are
+   in `cartalith-native/docs/evidence/river-realism-2026-11-12/`. **Decided (owner, 2026-11-12, after seeing the 1-versus-2-cell
+   frames): *"1 cell"*. `W_MAX_CELLS = 1.0` stands and is no longer pending.**
+2. **Q2, colour by volume and climate:** *"Yes, subtle"*. RR-2 is built: tone by discharge rank, small water
+   translucent, turbidity by slope and aridity, the floodplain lift in dry country only. **Presets may opt out**
+   (`river_turbidity`, `river_translucency`, `river_floodplain_arid` set to 0). **Follow-up (owner, 2026-11-12):** the built
+   trunk is darker than the scope's "x1/x4 colour moves under 8 levels" bar allows, and the owner, shown it at the opening
+   view, chose *"Keep it darker"*. **The missed subtlety bar is accepted by the owner**; it is not a defect to fix.
+3. **Q3, waterfalls:** *"Draw them from slope and rock"*. RR-4 is built: rapids and waterfalls drawn on the river from
+   x16, the slope test being the waterfall landmark's own constraints, and knickpoints read on any world that has a
+   geology column, even with the geology processes off. **The landmark's gate is unchanged.**
+4. **Q4, lake balance:** *"Measure first"*. Only RR-6's harness is built (`tests/lake_balance_harness.rs`): it reports
+   the lakes that would appear or vanish on the owner world and two seeds, with a frame. **No switch is flipped**;
+   nothing in the water classification moves. **Follow-up:** the owner asked to see the lake frames first and then
+   decided; see Ruling ET below.
+5. **Q5 and Q6 take the scope's defaults** (not asked): Q5, channel heads by area and slope (RR-7), **waits**; Q6,
+   heads fade in from x4, **yes**, so RR-3 is built. RR-5 (lake tone) and RR-8 (meander wavelength by width) are
+   render only and built if the budget allows. RR-0 (measure first) runs first.
+
+Everything except RR-6's harness is render only: no world field, save key or golden moves, and it follows the one
+visibility and geometry law in `river_stroke`, so the screen, the tiles, the export and picking agree.
+
+## Ruling ET: the lake water balance is the new default setting (owner, 2026-11-12)
+
+After the RR-6 lake frames (Ruling ES item 4, "Measure first"), the owner, verbatim: *"In regards to the lakes, make it
+the new default on setting"*. Read as: the per-basin lake water balance of `RIVER_REALISM_SCOPE.md` RR-6 becomes a
+generation setting, on for new worlds.
+
+1. **A setting, `lake_balance`.** Per `DECISIONS.md` section 7p it is **on in `params::defaults`** (new worlds, the
+   app) and **off in `WorldParams::defaults`** (every golden unchanged). **A save without the key loads it off**, so a
+   saved world keeps its lakes. It is a user-facing parameter: the parameter catalogue (and so the assistant's), the New
+   World screen and World ▸ Hydrology.
+2. **What it does.** A lake holds water only where the inflow covers the evaporation over it (`cartalith_civ::
+   lake_balance`; evaporation `2.0 * clamp(T, 0, 35) / 25` cell-units, a labelled judgement carried from the harness);
+   otherwise the basin shrinks to what its inflow pays for or is a **playa**. One implementation: the harness calls the
+   shared `lake_pools`. It governs the water classification only; terrain, flow and channels do not move.
+3. **A playa is not a new class.** It is land (class 0) drawn by the climate biome beneath it, so arid basins read as
+   sand and every lake consumer keeps its meaning. A salt-flat tint, and the trade module's salt-lake source reading
+   playas, were open follow-ups when this ruling was written; **both were built the same day** (the playa follow-up
+   below, `STATUS.md`): the playa is still no class, a separate mask (`WaterBodies::playa`) that render and trade read.
+4. **The routed network is unchanged.** A lake that no longer spills keeps the river that crossed it; the outlet cut is
+   not skipped (Ruling EN item 5 is not touched beyond Ruling ER's override). Measured through the shipped path on
+   the owner world: 322 lakes become 356 before Ruling CC's floor (282 become 307 with it); seed 483920, 41 become 66;
+   seed 912345, 26 become 45; the owner world's lake cells fall 44 283 to 28 226
+   (`cartalith-native/docs/evidence/lake-balance-2026-11-12/`).
+5. **Maar lakes are exempt** (Ruling DJ item 2): a crater lake the balance would dry still stands.
+
+## Ruling EU: routes merge into shared ways; the planner joins ways and offers river stretches (owner, 2026-11-12)
+
+The owner, verbatim: *"make sure all routes that are drawn are correct, and when any of them at any point come close to
+eachother visually just merge and become a single way to the same destination (some times it seems like a bundle of
+wires that are paralel going to a single point when they already had a logical point of convergence. Same for the
+planner; when a planned route comes close to a way its often more logical to take that path completely to the
+destination. Same when we come close to a river with the planner that flows in roughly the same direction as the route
+the user is planning (even if its for a short stretch or every stretch of river that is along the planned path or gives
+the planned route a quicker alternative) give the option per stretch of river to use the river as a travel path/medium
+and use the planner for the best recommended vessel."*
+
+The owner confirmed this reading of it, in three parts:
+
+1. **Generated ways merge into shared trunks.** Routes that come close on the way to the same place become one way, and
+   every drawn way is checked for correctness (water, duplicates, ends that do not meet). This changes generated ways
+   **for new worlds**: per `DECISIONS.md` section 7p, `civ.merge_ways` is **on in `params::defaults`** and **off in
+   `WorldParams::defaults`** (every golden keeps the reference's network). **A save without the key loads it off**, so a
+   saved world keeps its ways, and a Recompute or Generate roads on it rebuilds the roads it had.
+2. **The planner joins a way heading toward the destination** when a planned route comes close to one.
+3. **The planner offers river stretches**, per stretch, where a navigable river runs roughly along the route or gives a
+   quicker alternative, with the best recommended vessel.
+
+Part 1 is built first (`cartalith_civ::way_merge`; measured in `cartalith-native/docs/STATUS.md`). Parts 2 and 3 are
+routed from `OUTSTANDING_WORK.md`.
+
+## Ruling EV: river combs are resolved at the root: a New World is made by the current rules, and filled basins route floor-first (owner, 2026-11-13)
+
+The owner, verbatim, with two phone screenshots of seed 51203 (the river flow view and the relief view at zoom 788 %,
+the APK from `da0dbbbf`): *"Still see some heavy combing:"*, and then, on the diagnosis: *"resolve it"*.
+
+1. **A New World is made by the current generation rules.** The screenshotted world had rough routing (Ruling ER),
+   the lake water balance (Ruling ET) and the shared road trunks (Ruling EU item 1) off in a build that ships them
+   on: opening an older save loads the rules it predates off for that world, and New World generated from that
+   table. Now New World's Create and the heightmap import put every generation rule back to `params::defaults()`
+   unless the user set it this session; one list (`params::LOADS_WHEN_ABSENT`) drives both the load and the
+   restore. **A saved world keeps loading, and regenerating, with its own rules** (a save without a key still loads
+   it off). The New World screen's Lake water balance box shows the value Create will use. This changes no default,
+   so it needs no re-baseline.
+2. **Basin routing, `basin_routing`, for new worlds.** Even with rough routing on, a filled depression was crossed
+   by parallel grid-axis runs hung from a 45-degree ruler line: the depression fill tilts a basin as a chessboard
+   distance from its spill, and on that line a cell has one way down. Now the fill runs down the basin's own floor
+   first, in chamfer steps (`cartalith_hydrology::FillTilt::Floor`), so water inside a basin runs to its floor and
+   leaves by one path. Rivers move where they cross filled ground: this **overrides Ruling EN item 5** ("never
+   moves: the generated river network") **for this purpose only**, as Ruling ER did. Per `DECISIONS.md` §7p it is
+   off in `WorldParams::defaults` (every golden unchanged) and on in `params::defaults`; **a save without the key
+   loads it off**, so a saved world keeps its rivers. No GUI control, like `rough_routing`; the assistant's
+   catalogue leaves it out. The GPU flow kernel is skipped when it is on.
+3. **What moves with it, measured** (`DELTA_GEOMETRY_RESEARCH.md` section 14): on seed 51203, 246371, 483920 and
+   912345 the straight share on filled ground falls from 26-34 % to 7-14 % and its longest stretch from 25-88 cells
+   to 16-21; the comb share stays under 2 %. **Lakes grow** where a basin's water now reaches its floor: the lake
+   balance takes a pool's inflow from the routed discharge, and the carve follows the converged trunk into the floor
+   (lake cells under the balance +17 % on 51203, +23 % on 246371, +1 % and +6 % on the small worlds). That is
+   disclosed here, not ruled; it is an owner question in `OUTSTANDING_WORK.md`.
+4. **The owner's own world keeps its combs until it is made again.** A saved world stores its rivers and its
+   routing record (`WorldState::basin_routing`, `routing_roughness`), so nothing is re-routed on load. To see the
+   fix on seed 51203, on a build with this change: New World with the same seed and settings.
+
+**Verifier follow-up (2026-11-13, the same day; built under this ruling's "resolve it", no new decision).** A verifier
+found five gaps in what item 1 built and one understatement in item 3; each was confirmed at its symbol and is closed or
+corrected (`DELTA_GEOMETRY_RESEARCH.md` 14.1, 14.3, 14.6, 14.8):
+- **The rules follow the seed, not the route.** WORLD ▸ Generate world after New seed (and the tool-options Generate,
+  and the assistant's regenerate) made the new seed's world by an opened save's rules. Any generate at a seed other
+  than the open world's now gets the current rules too; a generate at the open world's own seed still regenerates it
+  with its own rules, which is what item 1's "keeps regenerating with its own rules" means.
+- **The New World preview draws the table Create uses** (it drew the live one, and the plate-base blur differs).
+- **Nothing is changed silently:** the New World screen names every rule Create will change, and the status hint names
+  the rules a run put back. The restore itself is unchanged (a save's explicit `false` cannot be told from an old
+  default, and the owner's world was saved with the three rules off).
+- **A run that fails puts the open world's rules back** (a heightmap the engine cannot read leaves that world open).
+- **The lake balance's shores were drawn cell-stepped in dry country** (from x7.88, before this ruling too): fixed,
+  render only (a balanced lake is contoured by depth, not by the rain test the balance replaced).
+- **Item 3's lake figures are `use_gpu` off.** On the owner's world as the app makes it (GPU on), lake cells under the
+  balance and Ruling CC's floor grow +52 % on the map and **2.06x inside the owner's window** (8 622 -> 17 782 cells;
+  most of the growth is the balance's inflow, +4.5 % by the rain test alone). Still disclosed, not ruled: the owner
+  question in `OUTSTANDING_WORK.md` §2.13 now carries these figures and the options.
+- **The two tilts do not fill exactly the same depressions** (as the code's doc and `DELTA_GEOMETRY_RESEARCH.md` 14.3
+  first claimed): the floor tilt's larger rise fills a few more rim cells and can capture a basin behind a low saddle;
+  measured, 0.05-0.09 % of land cells drain to another seed. Recorded, not fixed.
+
+**Follow-up (2026-11-13): the lake growth question, answered.** The owner was asked what to do about basin routing
+plus the balance doubling lake area in the owner's view (+52 % map-wide, GPU on; `DELTA_GEOMETRY_RESEARCH.md` 14.6).
+The options were: keep; a runoff share of the rain; cap the carve inside a filled depression; or turn basin routing
+off. The owner chose, verbatim: **"Runoff share of rain"**.
+
+1. **The balance counts a runoff share of rain as inflow, not all of it.** A pool's inflow (the highest routed
+   discharge among its cells) is multiplied by `cartalith_civ::lake_balance::RUNOFF_SHARE`, **0.58**, before it is
+   compared with the evaporation over the pool. **Basin routing stays on** (Ruling EV item 2 is unchanged).
+2. **Gate (`DECISIONS.md` section 7p).** The share is part of the lake balance, so it is on exactly where `lake_balance`
+   is: on in `params::defaults` (new worlds, the app) and off in `WorldParams::defaults` (every golden unchanged). It
+   has no setting of its own. **Disclosed:** lake classification is derived from the field, not stored, so a world
+   saved with `lake_balance` on (Ruling ET, written 2026-11-12) draws its lakes with the share when reopened; a save
+   without the key still loads the balance off and keeps its rain-test lakes.
+3. **The constant is calibrated, not cited.** The literature span (observed runoff coefficients about 0.05 to 0.6, the
+   Budyko/Fu curve) frames it; a climate-dependent Fu share read at each pool's own climate was built and measured
+   first and dropped: this model's inflow is the whole upstream catchment's discharge, so a pool in dry country fed by
+   a wetter catchment read at the clamp floor on every measured world (clamped 0.1-0.6 it shrank the lakes 33 % and
+   60 % on seeds 483920 and 912345). The owner's target (lake area within about 20 % of its pre-Ruling-EV size) picks
+   0.58: **+7 %, -19 % and +15 %** on 246371, 483920 and 912345 (GPU on), against **+7 %, +1 % and +31 %** with the
+   whole discharge. The window is narrow (below about 0.555 seed 483920 is more than 20 % smaller; at 0.60 a large basin
+   on 912345 spills and the area jumps). `DELTA_GEOMETRY_RESEARCH.md` 14.10.
+
+## Ruling EW: the city map look, its markers and user-placed points of interest (owner, 2026-11-13)
+
+**One-shot, done:** the city map look, markers and user POIs built as CL-0 to CL-11 (`archive/CITY_MAP_LOOK_SCOPE.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling EX: a river town sits on its river, and a town draws only the water the map has (owner, 2026-11-14)
+
+The owner, on the City Viewer frame of seed 483920's settlement #6 sent with Ruling EW item 1 (`cartalith-native/docs/evidence/city-look-2026-11-13/wallhug_before_after.png`):
+
+> *"Can you check the town/city you just sent me. The river passes below it. It's not on the river. And for the same matter double check this on the bigger map that it sits correctly."*
+
+Measured first (`cartalith-native/crates/cartalith-godot/src/town_river_census.rs`, the windowed `_townriver_probe.tscn`; numbers and frames in `cartalith-native/docs/STATUS.md`, "Towns sit on their river", and `cartalith-native/docs/evidence/town-river-2026-11-14/`). Three causes, all real:
+
+1. **That town was not on a river, and its layout invented one.** Settlement #6 was laid out `riverthrough` with `uses_real_water` false: the flow proxy (`um_site_kind_from_terrain`, two cells, 4 km, at 384 cells) saw river and sea cells, but none reached the 1.7 km town box, so `build_site` drew the reference's synthetic west-to-east river through it. On the map its river ends in a pool about a cell and a half away.
+2. **The town's river was drawn half a cell off the map's.** `um_water_ctx` compared traced river points (written at `col + 0.5`) with the settlement's `col`, so every real river reached the layout half a cell east and south of where the map draws it (1.04 km each way at 384 cells): 39 % of river towns drawn more than half a cell off at 384, 30 % at 2 048.
+3. **Siting left most river towns beside their river.** At the app's 2 048 cells, 60 % of river towns had their river further than 625 m (half the box's short side) from the marker.
+
+**What this ruling records** (the owner asked for the check and the fix; the brief that carried the request set the form: a Ruling N siting term, a term in the ranking, on for new worlds and off at the reference boundary):
+
+- `um_water_ctx` reads traced points in the settlement's frame (`traced_to_cell`): a coordinate fix, no switch. `um_site_profile` keeps the reference's frame because it is golden-pinned; moving it is left open.
+- A box no real water reaches is laid out `landlocked` when the world has a river network (`dry_box_kind`): no invented river or shoreline. No switch; no golden reaches it.
+- **`civ.river_front`**: settlement suitability gains a river frontage term (`build_river_front`, weight 0.25, reach 625 m), under Ruling N's constraint that the ranking stays the authority. On in `params::defaults`, off in `WorldParams::defaults` and for a save without the key (`DECISIONS.md` §7p). The weight is a measured judgement; 0.40 put more towns on rivers but moved most of a world's towns, which Ruling N's constraint rules out.
+
+**Follow-ups, owner, 2026-11-14** (on the build above, verbatim):
+
+1. *"You can push it harder, roads will connect anyway. But per town placement is critical. If it misses it just looks silly."*
+2. *"Placement should be checked and corrected by an opus agent"*
+
+What they change: the restraint recorded in the last bullet (keep most of a world's towns on their cells) is **lifted** for this term; moving towns is accepted. The goal is every river town on its river, as near 0 % off as practical, and a town that cannot sit on a river is not a river town: it is drawn landlocked or coastal, never with an invented river. Ruling N's constraint still holds: the suitability ranking decides where on the river a town goes. Built the same day under `civ.river_front` (the same switch, §7p unchanged); the check, the causes and the numbers are in `cartalith-native/docs/STATUS.md` ("Towns sit on their river"), the frames in `cartalith-native/docs/evidence/town-river-2026-11-14/`.
+
+## Ruling EY: phones and tablets default to the CPU path (owner, 2026-11-14)
+
+**Superseded** by Ruling HP (2026-11-23): CPU by default on every device. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling EZ: riverside houses, the PC's GPU default, and the GPU used where it pays (owner, 2026-11-15)
+
+> Partly superseded: item 2 (the PC's GPU default) by Ruling HP (CPU by default on every device).
+
+Answers to the questions raised by `ed6e3b96` (`urban_riverbank`), `5721443c` (the frame check) and `fbf2a0d6` (GPU per stage), verbatim:
+
+1. *"Riverside houses are fine, as well as having a street in between the river and house. So both conditions can exist (look at for example Amsterdam)"*. A river town's riverside may have houses backing directly onto the water **and** houses fronting a quay street along the bank, mixed within one town (Amsterdam's canals). Neither is to be the only form. The open defect stays open: 71 of 209 river towns on seed 483920 at 384 still stand every house more than two street widths from the bank (`cartalith-native/docs/evidence/riverbank-2026-11-15/framegap.txt`); the fix may now use either form.
+2. *"User preference remains here with the current default behaviour."* The PC keeps its current GPU default (Ruling EY unchanged: touch devices default to the CPU, the PC to the GPU), and the user's own setting wins.
+3. *"Yes, gpu should be used in the most efficient way."* Answers "should a narrower GPU path use only the kernels that are identical across devices (plate assignment, blur)?" with yes, and extends it: the GPU path should use the GPU only for kernels where it is measured faster on that device, and keep the device-identical kernels where possible, so the GPU path gains speed and stops producing a different world per device. It is still a different world from the CPU path (Ruling EY's reason for the touch default stands). Measurements: `PERFORMANCE_BENCHMARKS.md` §12.6 (on the 6T the GPU wins only plate assignment and the base blur; on the PC it is 1.5 to 25 times faster per kernel but no faster end to end).
+4. The stray `QBLEAK shared` quick-bar pin a probe wrote into the owner's real PC settings: *"Yes"* (remove it). Removed 2026-11-15 by the coordinator, with a backup beside the file (`cartalith_settings.cfg.bak-2026-11-15`).
+
+## Ruling FA: overlapping pins tilt about their tips into a heart or a fan (owner, 2026-11-15)
+
+Owner, verbatim: *"When the pins in a town overlap put them at a angle so the pin from the teardrop touches the place but the straight line is at a 90° angle. Effectively creating a hear like shape (and when it's three close to each other a fan like shape)"*.
+
+Replaces CL-1's head-overlap nudge (`pin_marker.gd::fan_offsets`, `map_overlay.gd::_fan`, which slide heads apart with leader lines). Overlapping teardrop pins keep their **tips on the exact place** and **rotate about the tip**: two pins tilt to either side so their straight stems meet at 90° (each 45° off vertical), which reads as a heart; three or more spread as a fan about the same tips. The click hit follows the drawn, rotated pin. Applies to the map and the City Viewer, and to the pins the owner means "in a town" (CL-10's settlement-pin case is decided by this ruling for pin-style markers; the Circles marker style is unaffected). Owning document: `archive/CITY_MAP_LOOK_SCOPE.md` (CL-1, CL-10).
+
+## Ruling FB: big river towns grow on both banks where the terrain allows (owner, 2026-11-15)
+
+Owner, verbatim: *"Big river towns can grow around both banks when the terrain allows it."* Answers `dab668a8`'s owner call (option a over option b): a large river town may extend across its river with bridges, rather than being held to the reference's one-bank layout with a 190 m bridgehead. "When the terrain allows it": the far bank is built only where it is buildable (slope, water, suitability), so a gorge or a marsh bank stays empty. The defects `dab668a8`'s V1 prototype showed must not ship: the wall must follow the built-up area and not cross the river around an empty interior, and villages must not be over-built (it reached 703 % of target). With Ruling EZ item 1 (houses may back onto the water or front a quay) this is the riverside design. Owning document: `URBAN_MORPHOLOGY_SCOPE.md`; evidence `cartalith-native/docs/evidence/town-housing-2026-11-15/`.
+
+## Ruling FC: a town's teardrop pins show only when the town itself can be seen (owner, 2026-11-15)
+
+Owner, verbatim: *"Hm, I'd like the tear drops from towns only visible when zoomed in enough so we can see the town on the map, or when the map view has been opened."* Seen right after Ruling FA's capture (`c33c0485`), where a town's points of interest crowd the world map. The teardrop pins belonging to a town (its points of interest and in-town landmarks) are hidden on the world map until the zoom is deep enough that the town's own layout is drawn on the map (the same zoom the town-layout layer uses, not a new threshold), and always show in the town's map view (the City Viewer). Pins not belonging to a town are unaffected. Owning document: `archive/CITY_MAP_LOOK_SCOPE.md`.
+
+## Ruling FD: a CARTO pin palette for placing pins by hand (owner, 2026-11-15)
+
+**One-shot, done:** the CARTO pin palette built as PP-1 to PP-7 (`archive/PIN_PALETTE_SCOPE.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling FE: the town generator judgement's owner questions (owner, 2026-11-15)
+
+**One-shot, done:** the town generator judgement's answers, built (`archive/TOWN_GENERATOR_JUDGEMENT.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling FF: town markers, city look default, tablet rail, pin colours, river network, harbour badge (owner, 2026-11-15)
+
+Owner answers to the coordinator's decision prompts:
+1. **Town markers: always pins.** Towns and villages on the world map draw as teardrop pins at every zoom (capital, city, town, village, hamlet icons per marker style), tilting under Ruling FA and decluttered under CL-12, instead of discs/glyphs. Settles CL-10's shape question.
+2. **City look: the map look is the default** (Ruling EW's `map` look); the ink look stays selectable.
+3. **Tablet domain rail: text only, like desktop.** Closes the tablet canvas row's last item.
+4. **Pin colours: keep as is** (volcano stays Terrain green, road junction stays Other grey).
+5. **River network: town siting and roads read the map's own river network** (`WorldState::stream_order`/`channels`), not the civ pass's rebuilt network, for new worlds (§7p: a switch ON in the app, OFF in the reference baseline). Settles Ruling EX follow-up item (a) and Ruling N's older river term.
+6. **Harbour badge only with sea in the town box.** `civ_is_coastal`'s 12.5 km reach no longer badges a river town whose box has no sea; port and sea-lane eligibility follow (§7p switch). Settles Ruling EX follow-up item (b).
+Also: build a fresh APK and install it on connected devices.
+
+## Ruling FG: terrain detail follows the viewed scale, not the map's grid (owner, 2026-11-15)
+
+Owner, on the world/region emboss difference: *"with the LOD scaling mechanism [the map scale] shouldn't make a difference. As the viewed scale constantly goes lower effectively."* After `WORLD_EMBOSS_FINDINGS_2026-11-15.md` (`f7afcc79`), the owner chose to build all three proposed changes (render-only; re-baselines Ruling CI's deep-zoom tile law under `DECISIONS.md` §7p):
+- **F1** the zoom-detail law's octave amplitude scales with the coarse field's own local relief and with biome/rock, sized in km and capped in metres, with the slope and height terms that fade on wide cells removed; the 800 km anchor's shipped look kept.
+- **F2** LOD depth counted in ground metres (finest about 10-20 m on any map), within a measured memory and time budget.
+- **F3** `land_grain` lattices keyed to km with a ceiling, fading on low relief at far zoom.
+Bars B1-B8 as in the findings (width invariance, terrain binding, flat land smooth, equal-km/px equivalence, zoom always gains detail, anchor kept, no noise snow, no mottle).
+
+## Ruling FH: zoom refinement depth, saving refined layers, disk cap (owner, 2026-11-16)
+
+Answers to `ZOOM_REFINEMENT_SCOPE.md`'s questions:
+1. **Depth: as deep as the LOD goes** (to about 2 m texels on a 40 075 km world), not stopping at about 15-20 m. Owner, verbatim: *"but a user should be asked at saving the project how many layers they want to save. A calculation should warn them about the approximate size"*. So refined tiles **can** go into a save (overrides the scope's Q7 default "no"): on save, the user picks how many refined levels to include, with an estimated size shown before saving.
+2. **Disk cap: a user setting** in Preferences, defaulting to the scope's values (2 GB desktop, 512 MB phone), refined tiles evicted before user bakes.
+3. **Start with ZR-0** (measure, go/no-go) before building the rest; other questions keep the scope's defaults until the owner says otherwise.
+
+## Ruling FI: ports, river crossings and river-mouth towns after the harbour gate (owner, 2026-11-16)
+
+After `8919dc7c` (Ruling FF items 5 and 6) cut ports from 15 to 5 at 384 (sea lanes 9 to 1; one seed with no port):
+1. **Move coastal towns to the shore**: a town that the placement treats as a port candidate is placed so its own box touches the sea, so the port count recovers without false badges.
+2. **Charge every crossing of a drawn map river**: road costs bridge or ford wherever a road crosses a river the map draws (map river order), not only where flow exceeds the river threshold (new worlds only; §7p).
+3. **River-mouth towns that read as seaside shift to the shore** (the one cell to the coast) and so become harbours.
+
+## Ruling FJ: one note entry on the card; the vault holds the detail (owner, 2026-11-16)
+
+Owner, on the phone card (screenshot of a capital's card showing both NOTE ▸ *Create note…* and INFO ▸ *Attach note to …*): *"There's two options for notes here, should maybe just open the vault and have these options in detail there."* The card (desktop, tablet, phone) shows a **single** note entry for the selected thing: *Open note* when one is linked, otherwise *Note…*, which opens the vault focused on this place. The vault then offers the detail: create a new note (with the folder chooser), attach an existing note, unlink, and the place's linked notes. The separate *Create note…* and *Attach note to …* rows are removed from the card. Owning documents: `VAULT_EDITOR_PROPOSAL.md`, `MAP_CONTEXT_SCOPE.md`.
+
+## Ruling FK: harbour towns lay out to their water; port reach about 4 km (owner, 2026-11-16)
+
+After `cfa1cf0d` (Ruling FI: ports 5 to 10, sea lanes 1 to 5; five river-mouth towns left their river and some harbour walls stand 400-650 m from their own sea):
+1. **Harbour towns lay out to the water**: keep the shore nudge; the town layout grows toward its sea (quay, harbour district) and a river-mouth town's river runs through the town to the sea, so no harbour stands inland of its own water.
+2. **Port reach shrinks to about 4 km** (from `civ_is_coastal`'s 12.5 km), so only towns that can reach the shore are port candidates.
+
+## Ruling FL: domain tool palette, the quick bar's three deferred extras, parallel generation timing (owner, 2026-11-16)
+
+1. **MS-3: a tool palette only.** The phone and tablet domain sheet gets a row of the domain's own tools at its top (for example Sculpt and Paint in WORLD, Pins and Measure in CARTO); no second chip strip (the section headers already serve as chips).
+2. **CQ-8's three deferred extras are all wanted:** export and import of the quick-bar layout as a file; a pin may replace one of the ring's four diagonal slots; a domain's own tools can be pinned to the bar.
+3. **Parallelising the serial generation floor waits for the refactor** (`CODEBASE_REFACTOR_PROPOSAL.md`), where the fills are unified anyway and an exact parallel fill is a candidate (`TERRAIN_COMPUTE_METHODS_RESEARCH.md`).
+
+## Ruling FM: Ruling D superseded (owner, 2026-11-16)
+
+The docs audit (`archive/DOCS_AUDIT_2026-11-16.md`) found Ruling D's (2026-09-07) per-stage *Run stage NN* tablet button was never built (`TABLET_UI_SPEC.md` had claimed it). Owner: **superseded** -- the later shell rulings (DT, DY, EG) reshaped the tablet and phone shells, and the pipeline is run from Generate.
+
+## Ruling FN: river towns may stretch along their river (owner, 2026-11-16)
+
+**Superseded** by Ruling FQ (2026-11-16), then Ruling FS (2026-11-17): the river stretch ships on. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling FO: the desktop shell leftovers' five questions (owner, 2026-11-16)
+
+**One-shot, done:** the desktop shell leftovers' five answers (founding year and others), built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling FP: custom pins as an asset category (owner, 2026-11-16)
+
+Owner: *"under assets we should maybe create a category for the pins. So a user can add their own they so please."* Answers:
+1. **Each added icon is a new placeable kind** in CARTO's pin palette, under a *Custom* category, with a user-chosen name and category colour. (Overriding a built-in kind's icon was not chosen.)
+2. **Custom pins travel in asset packs**, so they can be shared and imported with other art (`ASSET_PACK_TOOLS_PROPOSAL.md`'s pack format).
+3. **They live in the user's asset library, usable in every world**; a world saves which custom pins it uses (kind id, name, colour and the icon itself or its pack reference) so it still opens and draws correctly on another device or without the library.
+
+## Ruling FQ: ship the river stretch, riverside bar about 5 % (owner, 2026-11-16)
+
+**Superseded** by Ruling FS (2026-11-17): accepted at 4.1 / 3.7 % and shipped. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling FR: the whole asset library persists per device (owner, 2026-11-16)
+
+The custom-pins build (`782a5e85`) found the asset library is a session store: imported art is not kept across restarts, and opening a world replaced it with a pixel-less record (fixed for pins only, through `user://custom_pins.zip`). Owner: **persist the whole library** the same way -- everything imported stays across restarts and world openings, stored per device; worlds keep saving what they use.
+
+## Ruling FS: accept the river stretch at 4.1 / 3.7 % and ship it after the water defect (owner, 2026-11-17)
+
+After `872fe397` (every worse row fixed; riverside 4.1 % at 384 and 3.7 % at 2 048, short of Ruling FQ's ~5 %), owner: **(a)** -- accept the measured share and turn `urban_river_stretch` on in `params::defaults` once the 246371 #11 defect (the stretched 2.1 km box loses the open water and harbour quays) is diagnosed and fixed. The judgement's riverside bar is recorded as the measured 4.1 / 3.7 %, a floor for later changes.
+
+## Ruling FT: no map rotation (owner, 2026-11-17)
+
+Owner: *"I don't think map rotation is a necessity."* The map does not rotate; the phone MAP sheet's North-up toggle is dropped (it waited on rotation). Follow-up the same day: *"Keep the scale bar, in fact there is one already"* -- the scale bar stays always drawn (as it is on PC and tablet); the phone MAP sheet's scale-bar toggle is dropped too.
+
+## Ruling FU: industrial standing armies, candidate C3; the below-band majority measured first (owner, 2026-11-17)
+
+From `25a47318` (`ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.9-§10.10, Q9-Q15):
+1. **Build C3** (Q9, Q11, the defaults of Q12-Q14): on brackets 5 and 6 only, soldier upkeep x (fee / 0.09056)^0.5, reading (a); exponent 0.5; bracket 6 included; the ordering asserted on all six rows after the fix. The 0.5 and the reference fee are fitted to the bar and say so. No §7p switch (port-only model, no JS golden; Ruling DE Q5 and DL precedent). Q15: the `Modern mechanized` band is kept as written.
+2. **Open a measure-first row** (Q10) for the 164 of 290 industrial factions below the 5-10 % band (median E 0.25, the ecological floor). Nothing built there without a ruling.
+
+## Ruling FV: industrial economies are less bound by their own land (owner, 2026-11-17)
+
+From `f4f00a92` (`ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.13, Q16-Q20): 168 of 290 industrial factions sit below the 5-10 % standing band because chain 1 is linear in the ecological factor E below 1 (Ruling DE C1, as designed). Owner: **yes** (Q16) -- **candidate A**, a gated floor `g = max(E, 0.67)` (Q17, Q18), on brackets 5 and 6 only (Q19), pre-industrial rows untouched (Q20). The 0.67 is fitted to the band's lower edge and says so. Measured before build: sweep 253 / 1 / 36, grid era-13 262 740 / 0 / 20 284, 0 unordered.
+
+## Ruling FW: assistant region edits widened; deep plots get a second prototype (owner, 2026-11-17)
+
+**One-shot, done:** assistant region edits widened and the second deep-plots prototype, carried out; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling FX: the assistant's context budget -- trim the flow and raise the local window, at the measured optimum (owner, 2026-11-17)
+
+From `eb12de8f` (live runs, qwen3.8-27b at 8 192 tokens): the three-group parameter flow sits at 75-82 % of the window, so one repeated `get_param_schema` round is refused by the size guard (1 of 3 runs). Owner (AQ6): *"Trim the flow and raise the local window, find the optimal balance."* Both: shorten what the flow sends (schema size, no repeated schema round) and raise the local preset's context, choosing the context length by measurement on this machine (first-token latency, tok/s, VRAM headroom on the RX 7800 XT, success over repeated live runs), not by a default. The preset, the size guard and the scope record the chosen figure and why.
+
+## Ruling FY: plan a parallel-street town generator (owner, 2026-11-17)
+
+**One-shot, done:** the parallel-street generator was planned (`archive/PARALLEL_STREETS_SCOPE.md`) and built through PS-7 (Ruling IB). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling FZ: name styles from CSV (owner, 2026-11-17)
+
+**One-shot, done:** name styles imported from CSV, built; a one-shot answer; its outcome is recorded in `cartalith-native/docs/STATUS.md` (older entries: `archive/STATUS_2026-11-29.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling GA: parallel streets, PS-0 with every default (owner, 2026-11-17)
+
+**One-shot, done:** PS-0 ran with every default (`archive/PARALLEL_STREETS_SCOPE.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling GB: under-built towns -- widen growth for water, try other crossings (owner, 2026-11-17)
+
+From `f4c166c6` (`cartalith-native/docs/evidence/underbuilt-towns-2026-11-17/`): (A) towns whose 720 m growth disc is mostly water cannot reach their size -- **widen the growth radius by 1/sqrt(land share), capped at 1.6x, only where the land share is under 0.8** (ablation: 246371 #0 29 -> 58 %, 483920 #10 55 -> 76-98 %); (B) a river bending in a V round the market makes `lay_town_bridge` fail, so the far bank stays empty -- **try the nearest centreline vertices within `max_rf` for a crossing with both ends valid**. Both new worlds only (§7p), every must-hold bar held, frames for the owner. 246371 #7's mostly-water box is left as it is. The five app-world towns are to be re-checked from the app after the fix.
+
+## Ruling GC: parallel streets after PS-0 -- rear households and a larger footprint; a looser order cap for market-street towns (owner, 2026-11-17)
+
+**One-shot, done:** a PS-0 follow-up, carried into PS-1 and PS-2. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling GD: the chronos timeline -- per-item timeline data consolidated on Cartalith's timeline; vault timelines recognised and offered (owner, 2026-11-17)
+
+Owner, on VE-7's "drawn chronos track" (no specification until now): *"I want that to be the timeline data per item consolidated on the cartalith timeline. If any timelines are found in the vault the program should recognise it and ask what to do with it."*
+1. **One timeline.** Each item's own timeline data -- a settlement's founding year and history, a faction's or conflict's span, a journey, a note's chronos events -- is shown consolidated on Cartalith's timeline (the year strip and its views), filterable per item, not as separate per-note charts.
+2. **Vault timelines are recognised.** When the vault holds timelines (Chronos Timeline blocks, `chronos::parse`, Ruling AM; and any other recognisable dated-event form the scope names), the program detects them and **asks the user what to do**: for example link them to a map item, import their events onto Cartalith's timeline, keep them as the note's own, or ignore -- per timeline, remembered.
+3. A short design (where it sits in `VAULT_EDITOR_PROPOSAL.md` and `archive/TIMELINE_SCOPE.md` / `archive/STORY_PLANNING_SCOPE.md`, the prompt's options and defaults, desktop/tablet/phone forms) comes before the build, with owner questions; it is drawn from what the engine already holds at its symbols.
+4. **Alternative to weigh, owner the same day:** *"Or make it the primary cartalith timeline"* -- the consolidated chronos timeline becomes Cartalith's primary timeline (the main timeline view and, possibly, Chronos syntax as its storage/interchange format), rather than a view beside the existing year strip. The design compares both (a view on the existing timeline, or the primary timeline) with what each moves -- the year strip, `archive/TIMELINE_SCOPE.md`'s simulation, Story, saves -- and recommends one.
+
+## Ruling GE: the chronos timeline -- (a), a passive badge, every other default (owner, 2026-11-17)
+
+On `CHRONOS_TIMELINE_DESIGN.md` (`ff9abdc3`): **Q1 (a)** -- a consolidated view on today's year strip (founding, ownership, conflict, journey and note lanes, filterable by item, kind and faction), plus Chronos export of a filtered view and Chronos as an import format; the year cursor, the simulation's snapshots, Story and the save format stay as they are. **Q3: a passive "timelines found" badge**, no automatic prompt. **Q2, Q4-Q10: every default** as written (selection-follows view; unlinked notes default to Keep; a note's year is the engine's year with an editable epoch offset of 0; private-note events saved, flagged private and hidden from the assistant and exports; only `founded` sets a field; the six layer pills stay intent; the cursor's day saved as an additive `day` member). Build CT-0...CT-9 in order; F3/F4 only past CT-0's 0.90 precision gate.
+
+## Ruling GF: parallel streets Q12-Q13 defaults; start PS-1 (owner, 2026-11-18)
+
+**One-shot, done:** PS-1 started with the Q12-Q13 defaults. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling GG: parallel streets after PS-1 -- river-front first; start PS-2 (owner, 2026-11-18)
+
+On PS-1 (`8a3b33d7`, `archive/PARALLEL_STREETS_SCOPE.md` §10): **Q14 -- river-front stays first** in the type rule, as built (a river town with a road through its market is river-front, not market-street). **Q15 -- default**: F_req 1.12 decides Q13 (b). **Start PS-2** with its measure-first step 0 (go bars: quads >= 60 %, housed p10 >= 90, FS-1's 85 % kept share in >= 28 of 35 towns), reporting with before/after frames.
+
+## Ruling GH: parallel streets after PS-2 step 0 -- judge the footprint against a re-roll (owner, 2026-11-21)
+
+**One-shot, done:** a PS-2 step-0 instruction, carried out. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling GI: every faction may be deleted (owner, 2026-11-21)
+
+On F2 (`ae063511` kept a floor of one faction because the economy, manpower and collapse models read faction 1): **it must be possible to delete all factions.** With no faction, the collapse model and the military models work on loose settlements: armies are only each settlement's own garrison, no faction armies, levies or wars between factions. The economy, manpower and timeline paths must handle zero factions explicitly (no faction is never encoded as a plausible faction id). Relates to F26 (city-states that gather loose settlements into a faction).
+
+## Ruling GJ: PS-2 -- try a lower heading strength (owner, 2026-11-22)
+
+**One-shot, done:** a PS-2 tuning instruction, carried out. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling GK: loose settlements always keep their own garrison, at the world's base tech (owner, 2026-11-22)
+
+After Ruling GI (`4f803210`): (1) **an unclaimed settlement always keeps its own garrison** (`garrison::loose_garrison`), also in a world that has factions -- a §7p switch, new worlds only, since it changes output for worlds with factions; (2) **loose settlements read the world's base agricultural tech** (`civ.base_ag_tech`), not the Unclaimed row's default.
+
+## Ruling GL: findings F25-F29 (owner, 2026-11-22)
+
+**One-shot, done:** findings F25-F29 sent to research and built (borders as Ruling GO; `archive/BORDER_FORMATION_RESEARCH.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling GM: PS-2 accepted on look (owner, 2026-11-22)
+
+**One-shot, done:** PS-2 accepted on look and built. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling GN: what "continental influence" meant (owner, 2026-11-22)
+
+On `archive/BORDER_FORMATION_RESEARCH.md` Q1: *"Terrain features, like mountain ridges, canyons, rivers historically gave good strategic and defensive positions. Making them natural borders. Like the mountains between France and Spain, the Rhine river etc."* Borders should come to rest on defensible terrain features -- ridges and crests, canyons and gorges, major rivers -- rather than on straight bisectors. The build option is still the owner's to pick after the research summary.
+
+## Ruling GO: borders -- terrain friction plus snapping to features (owner, 2026-11-22)
+
+On `archive/BORDER_FORMATION_RESEARCH.md`: build **O1, a territory friction field** (relief, ridges and canyons dear; rivers cheap along and dear across; passes discounted; forest, marsh and desert as multipliers; the road cost untouched) **plus O2, snapping the settled border seam to the nearest ridge, canyon or river**, and **O4, a thin smoothed border line** drawn over the wash. Unclaimed or thin margins (O5) where friction is high follow. New worlds only (§7p), a strength slider where 0 reproduces today's territory; re-baselining the manpower ecological bars and the FH-R2/G1 worlds is accepted (research Q10 default). Q4 rivers as connectors-and-barriers (both signs), Q6 passes pull borders, Q9 no era-dependent friction for now.
+
+## Ruling GP: build the tooling plan (owner, 2026-11-22)
+
+**One-shot, done:** the tooling plan was built (`cartalith_trace`, `fennara_drive.py`; `archive/TOOLING_PLAN.md`). Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling GQ: re-fit the tectonic peak for milder defaults (owner, 2026-11-22)
+
+After F29 (`1ee81d3e`: default worlds 4 949-6 233 m, land below 0 °C roughly doubled), owner: **re-fit**. Keep "from tectonics, no hard cap", but tune the law's constants so a default world lands about 4.5-5 km and its cold-land share stays close to today's; strong collisions still reach high (7-9 km). The fit is measured on the three seeds and several drift settings and reported.
+
+## Ruling GR: sea lanes further offshore; only the big arc reeled in (owner, 2026-11-22)
+
+On the F39 frame for seed 83744 (`3c276bfd`): *"After is way too close, I like before better. Just the big arch could be reeled in a little bit."* The coast pull is too strong. Keep the lanes out in open water as before; reduce only the large detour arc (by the port calls and a mild limit on how far a lane may swing beyond a direct coastal course), and keep a minimum standoff from the shore away from ports.
+
+## Ruling GS: sea lanes keep their original distance from the coast (owner, 2026-11-22)
+
+After `41ea9901`: *"Yea know what just keep it as it originally was for the distance from the coast."* Remove the 2.5 km standoff cost (and no coast discount), so a lane's distance from the shore is decided as it was before F39. The port calls, trunk sharing (F16) and the swing limit that reined in the big arc stay.
+
+## Ruling GT: the timeline ladder (owner, 2026-11-22)
+
+On the design page `design/timeline-designs-2026-11-22/timeline_designs.html` (asked for 2026-11-22: calmer yet as informative, borrowing from Chronos; then *"a minimalist view that's expandable to something more granular up until opening a markdown document with the consolidated cartalith timeline"*): **option C, the ladder**, with every default of T2-T10 --
+L0 a minimal strip (period bands, at most five landmark ticks: the vault's `=` markers, then conflicts, then capitals' foundings), L1 four lanes (Founding, Conflict, Journey, From the vault; points against ranges), L2 a filterable table of every event, L3 a **generated, read-only** Markdown document in Chronos syntax at `_cartalith/Consolidated timeline.md`, written only on "Open as document", marked `cartalith: generated-timeline`, and never written over a file lacking that marker; private-note events are left out of it. The strip rests at L0 on the phone and L1 on desktop and tablet, remembered per device. A live note event and its imported copy are one mark with both origins. The prompt becomes one quiet line per timeline with a preview on the shared axis; choices apply on click with Undo (Import and Link still ask for the entity). Periods come from the vault's `@` lines (centuries when there are none). A vault `#colour` tag colours that item's mark only.
+
+## Ruling GU: a long lane keeps its own open-sea course (owner, 2026-11-22)
+
+After `46b53f7d` (Ruling GS: no coast pricing, threading merged; seed 83744's south-west lane joined the coast trunk at 1.4 km offshore against 4.2 before): **keep that lane's own open-sea course** -- weaken trunk sharing for long lanes (or where joining a trunk pulls a lane far toward the coast), so the arc stays offshore, while threading stays merged.
+
+## Ruling GV: cut-out regeneration modes and world provenance (owner, 2026-11-22)
+
+Answers to `archive/WORLD_SCALE_CHATGPT_REVIEW_2026-11-22.md` §6, written into `WORLD_SCALE_TERRAIN_PLAN.md` §5, §6, §8, §9 and §9a. All of it stays parked behind the refactor with the rest of world-scale terrain.
+1. **Q1, A versus B:** *"Also offer free B"*. Three modes, each opening a new world and never writing to the parent: keep **New world from selection** (fidelity A, as shipped); add the constrained **Regenerate region from source** (plan §9: parent substrate, normalisers and climate taken, rivers pinned, civ copied 1-to-1); and add a free **Re-simulate region** (fidelity B, plan §9a) that knowingly lets rivers and coasts move. B is labelled honestly in the UI: a new world inspired by the region, with towns re-sited, not copied. It must still keep the parent's plate layout, coarse climate, normalisers and sea level. Then, mid-answer: *"Do note for now it's proof of concept and check how it sits with your research"*. So B is a **proof of concept**: an experimental mode behind a default-off setting, with no save-format promises and a measured PoC bar (plan §9a), not a product bar; promoting it needs a later ruling on the PoC's numbers (review §8).
+2. **Q2:** a `world.region_source` manifest on every region world (parent seed, rules version and hash, digest, grid, extent, wrap, bounds). MAY, additive, no `format_version` bump.
+3. **Q3:** a `generation_rules_version` with a fixture-hash guard, and a digest of `heightmap` and `flow_discharge`, in every save; built before the tiled pipeline.
+4. **Q4:** cell-unit parameters in ground units for new worlds, behind a switch (§7p), scheduled with the tiled-pipeline scope; reference width 2048, so default-resolution worlds stay byte-identical.
+5. **Q5:** the cut-out is a world-construction mode, not a third save type; the plan's two save types stay.
+6. **Q6:** Generate on a region-origin world warns now (if the shell does not already), and offers Regenerate region from source once it exists.
+
+**Ruling GV, owner addendum (2026-11-22):** *"It should not yet be implemented into cartalith as a full thing."* Free B ("Re-simulate region") is a **proof of concept only**: it lives in an ignored test harness and scratch frames (the review's §8 two-step PoC), **not in the app** -- no menu entry, no setting, no save field, no shell code -- until a later ruling promotes it on the PoC's measured result. Where `WORLD_SCALE_TERRAIN_PLAN.md` §5/§9a say "behind a default-off setting", read "harness only" until then.
+
+**Ruling GV, second addendum (owner, 2026-11-22):** *"so our original thesis still stands and the chatgpt one we can reject"*, then *"Drop it"*: **free B (Re-simulate region) is dropped entirely**, not even a harness proof of concept. Ruling GV keeps only: New world from selection (as shipped), the plan's constrained Regenerate region from source, the `region_source` manifest, a generation-rules version and field digest in every save, the parent's global normalisers carried into a region, cell-unit parameters in ground units behind a switch, and the Generate-on-a-region-world warning.
+
+## Ruling GW: a save carries the art its world uses (owner, 2026-11-22)
+
+`SAVEFILE_COMPAT.md` §16.5: the archive stores `library/assets.json` (index, name, transform) but not the pixels, which live per device in `user://asset_library/` (Ruling FR). Owner: **embed the used art in the save** -- only the images the world actually places (pins, sprites, stamps) are written into the `.zip` under `library/art/<key>.png`; opening the world on another device adds any missing ones to that device's library (never replacing an existing key with different bytes without asking). Unused library items are not embedded. A save without `library/art/` opens as today. Also from this pass: VE-7's "drawn chronos track" row is superseded by Ruling GT's ladder.
+
+## Ruling GX: a newer save compression, backwards compatible (owner, 2026-11-22)
+
+Owner: *"update the underlying compression algorithm keep it backwards compatible. But saves from today should use the new compression."* Today (`format_version` 2, Ruling AJ): byte-plane shuffle + deflate (method 8). The measured candidate (`SAVEFILE_COMPAT.md` §18.1; `TERRAIN_COMPUTE_METHODS_RESEARCH.md` §6, whose recommendation is "zstd with byte-plane shuffle and delta"): **shuffle (+ delta if measured better) + Zstandard** for the raster entries -- at 2048x1311, shuffle+zstd-9 15.6 MiB vs shuffle+deflate 16.7 MiB; at 4096², write 1.92 s -> 0.52 s (zstd-3) or 85 vs 97 MiB (zstd-9). Rules:
+- **Every save written from today uses the new compression**; `format_version` 3.
+- **The reader opens every older archive** (format 1 and 2, deflate, with and without the shuffle) exactly as before; a round-trip test per older version.
+- Pick level and delta by measurement on real 2k and 4k worlds (size, write and read ms, on the PC and the 6T), recorded in `SAVEFILE_COMPAT.md` §18.
+- **Known price, accepted by this ruling:** §18.3 -- the legacy HTML reader and JSZip reject an archive with any zstd entry, so the HTML app can no longer open new saves (HTML work is on hold, owner 2026-11-08). Saves stay valid zip containers (method 93).
+- Built together with Ruling GW (art in the save) as one format-3 change.
+
+## Ruling GY: PS-3 answers (owner, 2026-11-22)
+
+**One-shot, done:** PS-3 answers, built. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling GZ: town layouts kept in the save without graphics (owner, 2026-11-22)
+
+Owner: *"how we can save town layouts without it being graphics (I'm think a hash string or something like that) that way if a user maps poi or pins a town that information won't be lost."* Today a layout is regenerated from the seed, the settlement and the generator rules (not stored); POIs are stored in absolute grid coordinates (`SAVEFILE_COMPAT.md` §11.2a), so a rules change can move the town under a pin. Approved design, to be scoped (`TOWN_LAYOUT_SAVE_SCOPE.md`) before any build:
+1. **Recipe** per town: its layout inputs plus a generator-rules version and the `urban_*` switches it was made with.
+2. **Fingerprint**: a hash of the generated layout; on open, a mismatch is reported, never silently accepted.
+3. **Frozen layout**: a town freezes automatically the first time the user places a pin or POI in it (or edits it); its streets, plots and buildings are stored as compact vector data (integer coordinates, Zstandard), never images; a frozen town never changes with later rules. The City Viewer offers "regenerate with current rules" with a before/after.
+4. **Anchors**: a pin also records what it sits on (building, street, plot) so it re-attaches after a regenerate.
+New slot `entities/town_layouts.json` (format 3, no version bump); a save without it regenerates as today.
+
+## Ruling HA: the town-layout save scope's answers (owner, 2026-11-22)
+
+`TOWN_LAYOUT_SAVE_SCOPE.md` (`b37692e6`, Ruling GZ): every default (Q1 deflated JSON, §3.3 unchanged; Q2 freeze on a pin in any settlement; Q3 one frozen layout through the timeline with a chip at a 2x population gap; Q4 and Q5 ask first, never automatic, and the City Viewer's "Regenerate" becomes "New variant"; Q7 "Check frozen towns" and "Re-lay all frozen towns"; Q8 an unmatched pin stays and is listed, nothing deleted; Q9 no lock glyph; Q10 a manual "Freeze this town"; Q11 keep a row whose settlement is gone) **except Q6: labels, icons and measurements inside a town anchor to it too, not only POIs.** Build TL-0...TL-8 after PS-4 and the river-through-town smoothing land (TL-0 pins the rules version after them); then a new APK for both devices (owner).
+
+## Ruling HB: PS-4 answers (owner, 2026-11-22)
+
+**One-shot, done:** PS-4 answers, built. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling HD: fix E and the water gate (owner, 2026-11-22)
+
+After `2aa402de` (`archive/PARALLEL_STREETS_SCOPE.md` section 17): **Q26** -- the water gate (reverted: met PS-4's riverside bar but raised needle lots above PS-2's baseline, and 483920 #7 became a long wall round an empty field) is **built again inside PS-5**, whose platting owns needles; the shell must then draw water gates in walls. **Q27** -- fix E's 2048 misses (riverside 3.4 vs 3.5 %, needles 12.2 vs 12.1 %, FS-1 kept 20 vs 21 of 39) are **accepted**, as Q24 accepted them.
+
+## Ruling HC: the river through a town follows the map (owner, 2026-11-22)
+
+RR-T1 (`RIVER_REALISM_SCOPE.md`, `urban_river_smooth`) answered. **(1) Follow the map.** One shared curve wins over keeping the town's old bank: the bank bar becomes *the market stands on the same side of the river as the map's marker*, replacing "no bank swap". **(2)** The 11 % of towns (53 of 478) whose market changed bank while the marker kept its side are investigated before the commit; a small, measurable fix goes in, otherwise the cause is reported. **(3)** The harbour-front sea extension (a river carried on to its sea) is smoothed as a follow-up, a separate commit, the same switch if it fits.
+
+## Ruling HF: the world's timeline range follows the vault (owner, 2026-11-22)
+
+Owner: *"The world should follow the highest and lowest value from the vault until a user overrides the start and end dates."* The world's timeline start and end (the strip's track, the collapse/recovery simulation's span, `tl_range`) **default to the lowest and highest year found in the vault's linked or imported timelines**; once the user sets a start or end date it wins and is kept (saved per world), and the vault no longer moves it. With no vault timelines, today's rule holds. **The world's own generated events outside that range keep their years** and are not re-dated; the axis is not widened for them -- they are listed in L2's table (with a "before the range" / "after the range" note) and counted, not drawn.
+
+## Ruling HE: a stream is a stream, with no port (owner, 2026-11-22)
+
+*"If a river is in fact a stream it should be sized accordingly and not get a port."* A watercourse below the map's own river-drawing gate is a **stream** in the town, by the rule the map uses, so town and map agree; it is laid and drawn at stream width, never river width; and it never produces a port, quay, harbour front or water lanes, nor makes the town river-front typed. Built as RR-T2 (`RIVER_REALISM_SCOPE.md`).
+
+## Ruling HG: settlements sit on the river bank, not in it (owner, 2026-11-22)
+
+Owner, after RR-T1/RR-T2: *"Only thing for on the map is that the settlements detect the edge of a river and sit on the bank, not in it."* On the main map a settlement's marker (and the position the town is laid around) must sit on dry land beside the drawn river's edge -- the edge being the drawn stroke's width (`river_geometry_any` widths), not the cell centre -- never on the water. Measure first how many settlements sit inside the drawn river today; the fix nudges the position to the nearest bank cell on the side the town's market already uses (Ruling HC), and changes generated output behind a §7p switch.
+
+## Ruling HH: a Windows installer (owner, 2026-11-22)
+
+Owner: *"as an exe has extra stuff, I think we should start thinking about an installer."* **Inno Setup, per-user, unsigned for now.** One `Cartalith-Setup-v.YY.MM.DD-NNN.exe` that installs into the user's own folder (no admin), adds Start-menu (and optional desktop) shortcuts and an uninstaller, and upgrades in place, keeping settings and worlds (they live in `%APPDATA%`, never in the install folder; the uninstaller never removes them). The `.iss` script is kept in the repository and built after every Windows export; the setup file goes to the D: drop folder beside the APK. Code signing is revisited before any public release (SmartScreen shows "unknown publisher" until then).
+
+## Ruling HI: self-signed now, SignPath later (owner, 2026-11-22)
+
+Owner: *"Let's do a self signed for now and in due time we'll go for signpath."* The Windows exe, engine DLL and setup are signed with a self-signed code-signing certificate (`CN=Cartalith (self-signed)`, CurrentUser store, private key non-exportable, never in the repository); SignPath Foundation's free open-source signing replaces it before any public release (requires the source to be public).
+
+## Ruling HJ: three old owner questions (owner, 2026-11-22)
+
+- **Ruling FF's crossings:** keep the flow-based crossing rule; do not gate road crossings on the map's drawn river order (no road moves).
+- **Way tool:** fix the waypoint spacing so the Corridor and Pull sliders act (the Waypoints slider stays).
+- **Saved 0-degree bearings:** disclose only; never migrate saved data (note it where the save notes and About list such things).
+
+## Ruling HK: zero factions, and the city-state spheres as the default for everything (owner, 2026-11-22)
+
+Owner, on the New World screen: *"The new world screen still needs at least 1 faction."* then *"Should be able to put 0 here and have the city-state sphere of influence behaviour as default for everything."*
+
+- `civ.factions` may be **0** (range minimum 0, New World's Factions box on every form). A 0-faction world places its settlements with none claimed and no capital (Ruling GI's loose settlements: base tech, loose garrisons).
+- At 0 factions the city-state system **covers every settlement**: a settlement that no seat of `CITY_STATE_MIN_POP` (5 000) or more reaches is aligned to the larger neighbour whose sphere reaches it; if none does, the largest settlement of its local cluster becomes a **minor seat** of its own, even below 5 000. `civ.city_states` stays on by default for new worlds, and the rule lives under that switch (`city_states::spheres`' `minor_seats`, passed by `city_state_bridge::minor_seats`). With any faction count above 0 the rule is Ruling GL's, unchanged.
+- "Make this sphere a faction" works for minor seats like any other. The rule keys on the **setting** being 0, not on the roster being empty, so promoting one sphere does not make the others' minor seats vanish.
+- Read as: "the sphere behaviour" is Ruling GL's spheres (reach `SPHERE_REACH_FRAC`, weight by population); a literal "every settlement its own city-state" and "one sphere per landmass" were considered and not built. A world emptied of factions by deletion (Ruling GI) keeps Ruling GL's rule, since its setting is not 0.
+
+## Ruling HL: the phone's Frozen badge under the title (owner, 2026-11-23)
+
+`TOWN_LAYOUT_SAVE_SCOPE.md` TL-6 (`a9649689`) put the phone City Viewer's "Frozen" badge in the scrolling side column; owner: **move it under the title**, always visible, as the scope sketched.
+
+## Ruling HM: the town follows the drawn edge; the marker follows the market's bank (owner, 2026-11-23)
+
+After `4e273cb2` (Ruling HG's marker half, `civ.bank_sites`): **the town plan is laid around the same drawn-edge point as the marker** (owner chose this over a metre offset, knowing that on coarse grids the edge can lie past the 625 m river-front reach; the build must then keep the town's river -- e.g. widen the river-front reach to cover the drawn edge -- rather than lose it). And **where the marker's bank and the market's bank disagree, the marker follows the market**, so the map and the City Viewer always agree. Behind `civ.bank_sites`; bump `URBAN_RULES_VERSION` and re-pin the frozen-town fixture hashes (frozen towns stay frozen and report the rules change).
+
+## Ruling HN: HM ships; close its misses; old saves offered the update; lake and sea edges next (owner, 2026-11-23)
+
+After `165da718`/`4221aba1`/`df926fc1` (towns on the bank, river at the map's width): **keep `civ.bank_sites` on for new worlds** and close the misses next -- housed p10 dipping on two worlds (owner's 97 -> 90 %, 83744 85 -> 83 %), 4 of ~1 230 markers across from their market (a market-only path through the generator if needed), walls and streets over the drawn stroke. **Opening an older world offers, once, to turn the switch on** ("This world was made before towns sat on the bank -- update?"); frozen towns stay as they are. **Lake and sea edges** in towns match what the map draws, with the same bar (no building over the map's drawn lake or sea). **The river look's width slider does not move towns**: towns follow the river's real ground width; the look only paints.
+
+## Ruling HO: the tablet opens on a full-screen worlds grid (owner, 2026-11-23)
+
+`TABLET_UI_SPEC.md`'s `scrPicker` (found as the one remaining tablet-canvas difference by shell batch B, `4fcf0d94`): **the tablet starts on a full-screen worlds grid** -- the user's worlds as tiles filling the screen, with New world and Open as tiles -- instead of the modal welcome card. Desktop and phone keep their own start screens.
+
+## Ruling HP: CPU by default on every device (owner, 2026-11-23)
+
+`de3bb411` found that the same seed gave a different world on the PC (GPU path by default, Ruling EY) than on touch devices (CPU path); with the same stored choice every device is byte-identical. Owner: **the compute path defaults to CPU everywhere**, so one seed gives one world on every device; GPU stays a per-device choice the user can turn on (it changes plate placement, so it is a different world, `DECISIONS.md` §7a). Supersedes Ruling EY's per-form default; a choice already stored on a device is kept.
+
+## Ruling HQ: HN's answers; check the setback research against today's placing first (owner, 2026-11-23)
+
+After `c284465e` (Ruling HN): **raise the far-bank cap for bank-site towns** (`FAR_BANK_MAX_RATIO`; the owner's 532187 town houses 78 %, aim at least 90 %); **limit bridge span** (beyond a realistic span, about 400 m, a ferry landing instead of a bridge); **route walls along a shore** (the two capitals with a wall run across water); **move the 0.75 s first-marker cost into the generation worker**. On `COASTAL_SETBACK_RESEARCH.md` (`9bb0a3c7`, `662f3d95`): before any setback rule, **check today's placing against the text** on Sonnet/Opus -- does the current engine already set towns back where the research says it should (and where it should not), measured at the symbols -- and report before CS-1.
+
+## Ruling HR: provinces follow the nations' border logic (owner, 2026-11-23)
+
+Owner: *"Provinces should follow the same borderlogic as nations."* Today `cartalith_civ::civ_generate_provinces` splits each faction's territory by per-cell nearest province seed (a Voronoi split inside the faction), while faction borders follow Ruling GO (friction cost-distance on defensible terrain, seam snapping to rivers, crests and canyon floors, a drawn border line). Provinces get the same: grown by the same friction cost-distance from their seats, seams snapped to the same natural features, drawn with the same line style (lighter weight than a national border); still never crossing a faction boundary. Behind the existing `civ.border_friction` switch if it fits (it changes generated output: §7p).
+
+## Ruling HS: CS-0's answers -- build the setback rule, markets to the water without a reason (owner, 2026-11-23)
+
+After CS-0 (`8391599f`, `e62a5095`; `COASTAL_SETBACK_RESEARCH.md` §7): **build CS-1 onward** for detailed (2048-class) grids; coarse grids report "no terrace in reach" rather than guessing. **A coastal market with no hazard reason comes down to the water** (class (d)), and is set back only where storm surge, a cliff or marsh justifies it -- **without harming the river/coast placement of Rulings HG, HM, HN and HQ** (their bars -- 0 buildings, streets and ungated walls over drawn water, 0 markers across from their market, housed p10 held, no town losing its river -- are hard gates for every CS milestone). **A sheltered shore (bay, lagoon) has no surge band**: sheltered harbours sit at the water (settles the owner's 532187 #1 as class (b)). Sweep `H_SURGE` against frames before pinning it.
+
+## Ruling HT: PS-5 reuses the deep-plots code (owner, 2026-11-23)
+
+**One-shot, done:** PS-5 reuses the deep-plots code, built. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling HU: HQ's answers (owner, 2026-11-23)
+
+After `62a9443e`/`f296e24e`: **the 400 m span counts the whole bridge, approaches included** (so the owner's 532187 town, 404 m with approaches, crosses by ferry); **every remaining main-thread marker rebuild** (live sea-level move, sculpt, opening a save, a parameter write; about 0.8 s at 236 settlements) **moves to a background job**; **trace now** the two ferry hamlets that lost housing (83744 #85 95 -> 76 %, 246371 #205 11 -> 0 %) and the 8 towns that lost their crossing for want of a landing pair, before PS-5 and the setback rule build on them.
+
+## Ruling HV: the coast gets its own line (owner, 2026-11-23)
+
+Ruling HR's province lines replaced the old raster province line, which also outlined coasts; that outline is gone. Owner: **the coast gets its own line** -- a coastline stroke traced from the map's drawn sea and lake edge (not from province or territory cells), its own layer toggle and style-preset ink, drawn in the map, the tiles and the export, smooth at every zoom, never doubling a border line that runs along the shore. Render-only, so no §7p switch.
+
+## Ruling HW: stop at PS-2 + fix E (owner, 2026-11-23)
+
+**Superseded** by Ruling IB (2026-11-28): PS-7 fixes the two crossings and switches parallel streets on. Full text: `archive/LARGE_ITEM_RULINGS_2026-11-29.md`.
+
+## Ruling HX: a city-states section in CIVIL > Factions (owner, 2026-11-24)
+
+Owner: *"A city states section in civil - factions would be good."* CIVIL > Factions gains a **City-states** section beside the faction list: each city-state seat (including Ruling HK's minor seats) with its population, aligned settlements and sphere size; select to show it on the map; "Make this sphere a faction" from the row (the same `civ_promote_sphere`, with undo/redo); and the `civ.city_states` switch state shown, with a short note when it is off (older saves). Desktop, tablet and phone forms. Queued after the current build (budget).
+
+## Ruling HY: New World resets numeric rules to the app defaults too (owner, 2026-11-24)
+
+`77bfe5e7` found a New World made after opening an older save inherits that save's `civ.border_friction` (0) because `restore_new_world_rules` resets only on/off rules. Owner: **New World resets it to the app default as well** -- a new world always starts from the app's current rules. Queued (small).
+
+## Ruling HZ: HS's guard and landing (owner, 2026-11-24)
+
+After `9087364c`: on the guard that keeps 483920 #30 back 318 m because the set-back layout has one crossing fewer, the owner asked *"Can we run the roads after the setback?"* -- read as: **lay the town's crossings and road ends after the setback is applied**, so the set-back town seeks its own bridge or ferry from its new market (and the drawn roads attach to it, `261d1249`) instead of the setback being refused for a crossing the pre-setback layout had. The guard then compares crossings found after re-seeking; generated civ roads (computed before towns) are not re-routed. **CS-3's landing: later.**
+
+## Ruling IA: reorganise tools and context menus by global function and selected item (owner, 2026-11-28)
+
+Owner: *"maybe we should move and order how the tools and context menu's work based on global function and selected menu item. But this will be for after we indexed all menu's and before the refactor."* After the menu and function placement audit (queue item 5) has indexed every menu, tool and context entry on desktop, tablet and phone, a design pass reorganises the tool strip, tool ring and context card/menus so they follow (a) global functions available everywhere and (b) what the selected menu item / domain / object offers -- one placement model, proposed with a mockup and owner questions before any build. Ordered between the audit and the refactor.
+
+## Ruling IB: PS-7 -- fix the two crossings, then switch on; shore walls get their own row (owner, 2026-11-28)
+
+After PS-6 (`a91625d2`, `94eb54ad`): **one measured row fixes the two crossings lost with `urban_parallel_streets` on** (483920 #19 at 2048x1536, the rampart sweep killing its 217 m bridge; 483920 #30 at 2048x1311, HZ's guard refusing the setback with 0 crossings after re-seek), **then the switch goes on for new worlds** (on in `params::defaults`, off in `WorldParams::defaults` and for saves without the key). **The shore-routed wall staircase (Ruling HQ's `ring_round_water`, with or without the switch) gets its own row**: smooth the shore wall to the drawn shore.
+
+**Owner addition, the same day:** *"On should be the default and not have a visible switch."* `urban_parallel_streets` is on for new worlds and **offered in no UI**: not in the parameter catalogue's offered rows, the New World or parameter screens, the command search, or the assistant's action catalogue. The key stays in `WorldParams` and in saves, so an older save loads it off and keeps its look (`DECISIONS.md` §7p); it is no user control. The same applies to `urban_burgage`, which stays off and internal. (Built as `params::NOT_OFFERED`, `param_catalogue::EXCLUDED` and `get_param_info`'s `offered`; `archive/PARALLEL_STREETS_SCOPE.md` section 20.)
+
+## Ruling IC: eight open owner questions answered (owner, 2026-11-28)
+
+1. **Zoom refinement (ZR) after ZR-0's no-go: closed**; detail on zoom comes from the world-scale terrain plan.
+2. **Ruling GB's 1.6 growth cap: kept** (246371 #0 stays as it is).
+3. **Ruling FC: kept as built** (owner, 2026-11-29: "Keep as is"; the question put on 2026-11-28 misdescribed FC).
+4. **3D-3's CDLOD morph: dropped** (no measurable effect; remove the code).
+5. **Phone sliders get `+`/`-` fine-adjust buttons** (Ruling EH item 1 follow-up).
+6. **`ramp_strength` starts visible**, default about 0.3, so colour-ramp edits show at once (a small change to the default look; measure and frame it).
+7. **16k/32k: 32k waits for tiling** (world-scale terrain); no page-file change.
+8. **Peak law: re-fit the three constants for taller default mountains** (`cartalith_engine::derived_peak`), behind §7p, measured.
+The small-LLM questions stay held.
+
+## Ruling ID: the small Cartalith model's questions (owner, 2026-11-28; reopens Ruling DK)
+
+`SMALL_LLM_ADDON_RESEARCH.md` Q-SL-1..10. Scope (owner): **a model that writes relatively creatively and knows how to drive Cartalith's tools/MCP.** **Base:** Qwen3.5-4B (Qwen3-4B fallback). **Teacher:** the owner asked for Claude, *"but tell me if it's okay according to the terms"* -- **held until the terms are confirmed** (see below); the local Qwen3.8-27B is the teacher meanwhile. **Use:** both personal use through LM Studio first **and** a path to a shipped add-on must stay possible (so data licence must allow redistribution). **Training:** Windows-native Unsloth, then WSL2; nights only, the owner unloads LM Studio's model first; two adapters (terrain/tool use and prose); phone tier only after the 4B passes. **Review of labels and prose traces:** Claude Opus, with Fable as advisor (not the owner). **Order:** after the GUI/engine list (Ruling priority order), starting with SL-0's go/no-go.
+
+Terms note (recalled, not re-verified at the time of this ruling): Anthropic's consumer terms prohibit using outputs to develop or train AI models, and the commercial terms prohibit training models that compete with Anthropic's services. A Claude-taught model -- especially one meant for redistribution -- is therefore likely not permitted; the local Qwen3.8-27B (Apache-2.0) is the safe teacher. Claude may still be used as an evaluator/reviewer, which is not training on its outputs. Confirm against the current terms before any Claude-taught data is produced.
+
+**Ruling ID, terms confirmed (2026-11-28):** Anthropic's Usage Policy (effective 2026-11-12) prohibits "use outputs to train an AI model (e.g., model scraping or model distillation) without prior authorization from Anthropic"; the commercial terms also bar training competing models except as expressly approved. **So Claude is not the teacher** unless Anthropic gives written authorization; the **local Qwen3.8-27B (Apache-2.0) is the teacher**. Claude Opus (with Fable as advisor) reviews labels and evaluates outputs, which is not training on Claude's outputs. Sources: https://www-cdn.anthropic.com/files/4zrzovbb/website/6ae2f5bb8675bcd9fac006125817ba1393b396e4.pdf (Usage Policy), https://www-cdn.anthropic.com/471bd07290603ee509a5ea0d5ccf131ea5897232/anthropic-vertex-commercial-terms-march-2024.pdf (commercial terms, 2024 version).
+
+## Ruling IE: Earth-summit peaks with a re-balanced climate; cones capped; lowland distribution scoped (owner, 2026-11-29)
+
+Answers to the peak re-fit's questions (`c4371de6`, `cartalith-native/docs/evidence/peak-refit-2026-11-28/REPORT.md`):
+1. **Peaks go to Earth-summit heights** (the report's option: about 5.4 / 6.2 / 7.3 / 7.8 km for 800 km / 1 200 km / 2 400 km / planet), owner, verbatim: *"and we have to readjust the base climate setting to keep cold at heights and make the more flat areas still keep the same warmth"*. So the climate's base is re-balanced with it: high ground stays cold, while low and flat land keeps today's warmth (bar: mean lowland temperature and lowland frozen share as before the re-fit, within a stated tolerance; frozen share above a stated height rises). Behind §7p (`peak_auto` or a new hidden key), new worlds only.
+2. **Scope a height-distribution change** so crests rise without lifting the lowlands (mean land about 2 km today, Earth about 840 m): research and a scope with measurements first, new worlds only.
+3. **Cap volcanic and high-ceiling cones** above the range peak (about 1.3x the peak height, measured; `tect.high_ceiling`).
+
+## Ruling IF: auto-placed names follow the same editable logic (owner, 2026-11-29)
+
+Owner, verbatim: *"I want the auto placed ones to follow the same editable logic"* -- after being told settlement names, drawn by their pins, cannot be edited with the Label tool. Every name the app places on the map (settlement names drawn by their pins included) is selectable, movable, renamable, resizable and hideable with the Label tool on desktop, tablet and phone, through the same label store and form as generated labels (`3ee8526b`), and the edits survive save, reopen and regeneration. A rename here renames the label only, not the settlement record, unless the design finds the two must stay one (raise it).
+
+## Ruling IG: documentation holds only what describes the current Godot app (owner, 2026-11-29)
+
+Owner, verbatim: *"we should only have the research and information present for the current godot version"*. Answers:
+1. **Documents that no longer describe the current app move to one `archive/` folder** (`git mv`, so history and links follow); nothing in it is read by default.
+2. **`STATUS.md` and `LARGE_ITEM_RULINGS.md` are rewritten lean**, as `OUTSTANDING_WORK.md` was on 2026-11-22: STATUS says what the app does now, per area; the rulings file keeps only rulings still in force; the old texts are frozen verbatim in `archive/`.
+3. **Kept in place as current:** the porting references (`JS_SEMANTICS_AUDIT.md`, `SAVEFILE_COMPAT.md`, `PARITY_TESTING.md`, `RC_ENGINE_CHANGES.md`, `reference/`), scope and research documents whose milestones are still open in `OUTSTANDING_WORK.md`, and the `design/` canvases still used as the GUI target. Everything else, the source project's `docs/` included, is judged per file.
+4. **Order:** a read-only audit classifies every file now; the moves and rewrites are applied between batches, when no lane is editing STATUS or OUTSTANDING.
+
+**Ruling IG, owner answers on the audit (2026-11-29; plan `archive/DOCS_RESTRUCTURE_PLAN_2026-11-29.md`, `95a54eb0`):** `html/` stays in place; the 15 `docs/research/` notes cited by `PROVENANCE.md` are archived with their links repointed; `design/pin-icons-2026-11-15/` and `design/landmark-*` stay as source art; `archive/PARALLEL_STREETS_SCOPE.md` and `archive/GUI_GAP_REGISTER.md` are archived (the register's device-build recipe copied to `ANDROID_BUILD_SCOPE.md` first). The remaining owner items take the plan's defaults (`SAVEFILE_COMPAT.md` kept untrimmed; `FEATURES.md` kept and refreshed). Ruling letters never disappear: the lean rulings file keeps a one-line stub for each.
+
+## Ruling IH: the height distribution follows Earth's curve (owner, 2026-11-29)
+
+Answers to `HEIGHT_DISTRIBUTION_SCOPE.md`'s owner questions: **target Earth's hypsometric curve** (about 71 % of land below 1 km, mean about 840 m; the scope's Kossinna figures to be confirmed against a cited source); **method H1, a monotone land remap** (coastlines, crest heights and height order kept); **high plateaus inside orogen belts are protected** (Tibet-like plateaus stay high); **one rule at every map width; new worlds only, behind a hidden §7p switch; the absolute-metre lapse stays, no plateau-warmth term.**
+
+Owner addition, the same day: *"The plateaus should follow the climate simulation."* Protected plateaus get no special climate handling: their temperature, snow, glacier and biome come from the normal climate simulation at their real height, with no warmth term and no exemption from the lapse.
+
+## Ruling II: Ruling IH's follow-ups (owner, 2026-11-29)
+
+Answers to the height-distribution build's questions (`e9c8ff20`, `4f2bdde2`): **scope lowland lake placement** as its own row (lake area roughly halves at 800-2 400 km once upland basins drop; measure first, then fix, new worlds only); **soften the steep skirt** where a protected belt meets the lowered plain while the plateau bar still holds (measured); **old volcanoes are not protected as crests**, they erode with age; **the mean land height is not fitted** (median and plateaus take precedence).
