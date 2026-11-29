@@ -1,0 +1,7 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+
+ROAD seed 483920 at 2048x1536, 241 settlements, 391 m a cell, fit 0.521 px a cell, end test 2.2 cells
+ROAD   off: road ends at a town 367 (at a moved town 261), ending near it with no copy in its box 24, through a town cell 0 | street median 195 max 1024 m | market median 276 max 1151 m | along median 195 m | marker x1 max 1.4 px | marker x4 max 5.5 px | marker x16 max 22.0 px | marker x64 max 88.2 px | ends the engine names 0 (not named, at its own bank or with no market: 0; at a market with no street: 0) | drawn end to street x16 max 21.9 px | drawn end to street x64 max 87.4 px | over its river in the box: at the town's crossing 11, with none 180 (made by the attach 184) | over 4.0 px: 287 | walled 15, rings with under 5 inside 0
+ROAD   on : road ends at a town 367 (at a moved town 333), ending near it with no copy in its box 24, through a town cell 0 | street median 0 max 1168 m | market median 0 max 1168 m | along median 17 m | marker x1 max 1.0 px | marker x4 max 4.8 px | marker x16 max 16.7 px | marker x64 max 66.7 px | ends the engine names 335 (not named, at its own bank or with no market: 32; at a market with no street: 0) | drawn end to street x16 max 24.9 px | drawn end to street x64 max 99.7 px | over its river in the box: at the town's crossing 2, with none 91 (made by the attach 0) | over 4.0 px: 0 | walled 16, rings with under 5 inside 0

@@ -2536,6 +2536,117 @@ fn a_river_ending_in_a_seaside_box_is_carried_to_the_sea() {
     assert!(um_water_ctx_with(&w, 20.0, 45.0, false).is_some_and(|u| u.to_sea.is_none()), "off: no second context");
 }
 
+/// Protects OUTSTANDING 2(a) (`urban_river_smooth` with `to_sea`): the river carried on to its sea starts on the map's
+/// drawn curve, not the raw trace, so the sea context and the plain one agree where they overlap, and the carried-on
+/// tail (the reach to the sea) is the same as without a drawn curve. The drawn run here wanders 0.2 cell (40 m) either
+/// side of the stem. MUTATION: leaving `river_ext` on the raw path (dropping the `split_off` splice in
+/// `um_water_ctx_box_smooth`) fails the first assertion; dropping the tail fails the last.
+#[test]
+fn the_river_carried_to_the_sea_follows_the_drawn_curve_too() {
+    let f = Fixture::new();
+    let order = vec![4i16; GW * GH];
+    let polys = vec![mouth_stem()];
+    let w = mouth_world(&f, &order, &polys);
+    let wavy: Vec<(f64, f64)> = (0..=15 * 8).map(|k| (20.5 + 0.2 * (k as f64 / 3.0).sin(), 30.5 + k as f64 / 8.0)).collect();
+    let runs = [DrawnRiver { pts: wavy, ranks: vec![], widths: vec![] }];
+    let raw = um_water_ctx_box_smooth(&w, 20.0, 45.0, true, SITE_WM, SITE_HM, None).expect("water");
+    let on = um_water_ctx_box_smooth(&w, 20.0, 45.0, true, SITE_WM, SITE_HM, Some(&runs)).expect("water");
+    let (plain, sea) = (on.ctx.river_path.as_ref().expect("path"), on.to_sea.as_ref().and_then(|c| c.river_path.as_ref()).expect("sea path"));
+    let raw_sea = raw.to_sea.as_ref().and_then(|c| c.river_path.as_ref()).expect("raw sea path");
+    assert_eq!(&sea[..plain.len()], &plain[..], "the sea reach starts on the same drawn curve as the town's river");
+    assert!(plain.iter().zip(raw.ctx.river_path.as_ref().unwrap()).any(|(a, b)| a.dist(*b) > 10.0), "positive control: the drawn curve really leaves the raw trace");
+    let raw_len = raw.ctx.river_path.as_ref().unwrap().len();
+    assert_eq!(&sea[plain.len()..], &raw_sea[raw_len..], "the reach to the sea is the raw tail");
+}
+
+/// Protects the hairpin found by the census on seed 483920 (towns #22, #24, #74: 178 degree turns): a drawn stretch that
+/// runs on past the raw trace's end (the parent run of a merged tributary met on its trunk) is not spliced to the raw
+/// reach to the sea, which would double back along the trunk; the raw reach is kept as it was (dropping it moved
+/// seed 83744's capital #6 over the sea). MUTATION:
+/// removing the `gap <= DRAWN_BIND_CELLS / gpm` test fails the assertion.
+#[test]
+fn a_drawn_run_past_the_raw_end_is_not_spliced_to_the_raw_sea_reach() {
+    let f = Fixture::new();
+    let order = vec![4i16; GW * GH];
+    let polys = vec![mouth_stem()];
+    let w = mouth_world(&f, &order, &polys);
+    // The same line, carried on 1.5 cells past the stem's last cell (45.5): inside the search radius.
+    let longer: Vec<(f64, f64)> = (0..=(17 * 8)).map(|k| (20.5, 30.5 + k as f64 / 8.0)).collect();
+    let runs = [DrawnRiver { pts: longer, ranks: vec![], widths: vec![] }];
+    let on = um_water_ctx_box_smooth(&w, 20.0, 45.0, true, SITE_WM, SITE_HM, Some(&runs)).expect("water");
+    let raw = um_water_ctx_box_smooth(&w, 20.0, 45.0, true, SITE_WM, SITE_HM, None).expect("water");
+    assert!(raw.to_sea.is_some(), "premise: the raw trace is carried to the sea");
+    assert_eq!(on.to_sea.as_ref().and_then(|c| c.river_path.clone()), raw.to_sea.as_ref().and_then(|c| c.river_path.clone()), "the raw sea reach is kept as it was, not spliced onto the longer drawn run");
+}
+
+/// Protects the sea guard of OUTSTANDING 2(c): a town whose box holds map sea keeps the raw path even where a parent
+/// drawn run could be bound (seed 83744's capital #6 got an ungated wall over the sea otherwise). The fixture's sea
+/// starts at row 48; a town at (20, 46.6) has it in its box. MUTATION: dropping the `sea_frac > 0.0` retry in
+/// `um_water_ctx_box_smooth` fails the assertion; the premise asserts keep the test from passing vacuously.
+#[test]
+fn a_box_holding_sea_keeps_the_raw_path_instead_of_a_parent_run() {
+    let f = Fixture::new();
+    let order = vec![4i16; GW * GH];
+    let polys = vec![(30..=47).map(|y| traced(20, y)).collect::<Vec<_>>()];
+    let w = UrbanWorld { map_width_km: 25.0, ..mouth_world(&f, &order, &polys) };
+    let pts: Vec<(f64, f64)> = (0..=18 * 4).map(|k| (21.5, 30.5 + k as f64 / 4.0)).collect();
+    let n = pts.len();
+    let runs = [DrawnRiver { pts, ranks: vec![], widths: vec![0.5; n] }];
+    let raw = um_water_ctx_box_smooth(&w, 20.0, 46.6, false, SITE_WM, SITE_HM, None).expect("water");
+    assert!(raw.sea_frac > 0.0, "premise: the box holds sea ({})", raw.sea_frac);
+    let (free, used) = um_water_ctx_box_smooth_in(&w, 20.0, 46.6, false, SITE_WM, SITE_HM, Some(&runs), true);
+    assert!(used && free.is_some_and(|u| u.ctx.river_path != raw.ctx.river_path), "premise: unguarded, the parent run is bound");
+    let on = um_water_ctx_box_smooth(&w, 20.0, 46.6, false, SITE_WM, SITE_HM, Some(&runs)).expect("water");
+    assert_eq!(on.ctx.river_path, raw.ctx.river_path, "the raw path is kept where the box holds sea");
+}
+
+/// Protects the drawn-water half of that guard: no raster sea in the box (`sea_frac` 0) but the map draws a lake across
+/// its south part (`UrbanWorld::map_water`): the raw path is kept as well. MUTATION: dropping `drawn_water_in_box()`
+/// from the retry in `um_water_ctx_box_smooth` fails the assertion.
+#[test]
+fn a_box_holding_drawn_water_keeps_the_raw_path_instead_of_a_parent_run() {
+    let f = Fixture::new();
+    let order = vec![4i16; GW * GH];
+    let polys = vec![(30..=47).map(|y| traced(20, y)).collect::<Vec<_>>()];
+    let lake = |_x: f64, y: f64| y >= 41.0;
+    let w = UrbanWorld { map_width_km: 25.0, map_water: Some(&lake), ..mouth_world(&f, &order, &polys) };
+    let pts: Vec<(f64, f64)> = (0..=18 * 4).map(|k| (21.5, 30.5 + k as f64 / 4.0)).collect();
+    let n = pts.len();
+    let runs = [DrawnRiver { pts, ranks: vec![], widths: vec![0.5; n] }];
+    let raw = um_water_ctx_box_smooth(&w, 20.0, 40.0, false, SITE_WM, SITE_HM, None).expect("water");
+    assert!(raw.sea_frac == 0.0, "premise: no raster sea in the box ({})", raw.sea_frac);
+    let (free, used) = um_water_ctx_box_smooth_in(&w, 20.0, 40.0, false, SITE_WM, SITE_HM, Some(&runs), true);
+    assert!(used && free.is_some_and(|u| u.ctx.river_path != raw.ctx.river_path), "premise: unguarded, the parent run is bound");
+    let on = um_water_ctx_box_smooth(&w, 20.0, 40.0, false, SITE_WM, SITE_HM, Some(&runs)).expect("water");
+    assert_eq!(on.ctx.river_path, raw.ctx.river_path, "the raw path is kept where the map draws water in the box");
+}
+
+/// Protects OUTSTANDING 2(c): a town whose own water the map merged into a heavier run (`parallel_of`, so no run of its
+/// own) binds to the parent's drawn run, which carries widths, up to `PARENT_BIND_CELLS` away; a run with no drawn width
+/// is never taken for a parent, and one past the bound is refused. MUTATION: dropping the `or_else` fallback fails the first
+/// assertion; dropping `need_widths` fails the second; `PARENT_BIND_M` of 1 400 fails the third.
+#[test]
+fn a_town_on_merged_water_binds_to_the_parent_drawn_run() {
+    let f = Fixture::new();
+    let order: Vec<i16> = (0..GW * GH).map(|i| if i % GW == 20 { 4 } else { 1 }).collect();
+    let stem: Vec<(f64, f64)> = (0..48).map(|y| traced(20, y)).collect();
+    let polys = vec![stem];
+    // 25 km across: a cell is 391 m, as at 2 048 cells on the 800 km default, so the parent is inside the town box.
+    let w = UrbanWorld { map_width_km: 25.0, ..river_world(&f, &order, &polys) };
+    let at = |x: f64, widths: bool| {
+        let pts: Vec<(f64, f64)> = (0..=48 * 4).map(|k| (x, k as f64 / 4.0 + 0.5)).collect();
+        let n = pts.len();
+        let runs = [DrawnRiver { pts, ranks: vec![], widths: if widths { vec![0.5; n] } else { vec![] } }];
+        let u = um_water_ctx_box_smooth(&w, 20.0, 24.0, false, SITE_WM, SITE_HM, Some(&runs)).expect("water");
+        u.ctx.river_path.expect("path").iter().map(|p| p.x).fold(0.0, f64::max)
+    };
+    let gpm = w.grid_per_meter();
+    // The drawn run one cell (391 m) east of the stem (its cell centre is x = 20.5).
+    assert!((at(21.5, true) - (SITE_WM / 2.0 + 1.0 / gpm)).abs() < 1.0, "bound to the parent one cell away");
+    assert!((at(21.5, false) - SITE_WM / 2.0).abs() < 1e-6, "a run with no drawn width is not a parent");
+    assert!((at(22.8, true) - SITE_WM / 2.0).abs() < 1e-6, "2.3 cells (900 m) away, past half the box (850 m), is another river");
+}
+
 /// Protects the junction half (`river_downstream`): a stem that stops on a
 /// trunk (the trunk along row 45 passes through the stem's last cell) is
 /// carried down the trunk, eastward to the edge of the search radius (6.375

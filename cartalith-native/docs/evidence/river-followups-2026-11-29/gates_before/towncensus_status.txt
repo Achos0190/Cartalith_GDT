@@ -1,0 +1,4 @@
+384 rc 1
+2048 rc 1
+owner rc 1
+done

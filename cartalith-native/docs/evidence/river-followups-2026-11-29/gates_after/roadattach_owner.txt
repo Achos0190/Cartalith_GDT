@@ -1,0 +1,19 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	windows_read_data_files_in_registry: Registry lookup failed to get layer manifest files.
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x2bcbf2a9d20, name: ?)
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	Removing layer VK_LAYER_AMD_switchable_graphics (C:\WINDOWS\System32\DriverStore\FileRepository\amdvlk.inf_amd64_e18b53841ff643e4\amd-vulkan64.json) because it is a duplicate of VK_LAYER_AMD_switchable_graphics (C:\WINDOWS\System32\DriverStore\FileRepository\u0202642.inf_amd64_870f6b155aa057ce\B026261\amd-vulkan64.json)
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x2bcbf2a9d20, name: ?)
+[WARN wgpu_hal::vulkan::instance] GENERAL [Loader Message (0x0)]
+	Removing layer VK_LAYER_EOS_Overlay (C:\Program Files (x86)\Epic Games\Launcher\Portal\Extras\Overlay\EOSOverlayVkLayer-Win64.json) because it is a duplicate of VK_LAYER_EOS_Overlay (C:\Program Files (x86)\Epic Games\Launcher\Portal\Extras\Overlay\EOSOverlayVkLayer-Win32.json)
+[WARN wgpu_hal::vulkan::instance] 	objects: (type: INSTANCE, hndl: 0x2bcbf2a9d20, name: ?)
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+
+ROAD seed 532187 at 2048x1311, 42 settlements, 391 m a cell, fit 0.562 px a cell, end test 2.2 cells
+ROAD   off: road ends at a town 93 (at a moved town 36), ending near it with no copy in its box 2, through a town cell 1 | street median 199 max 413 m | market median 276 max 739 m | along median 189 m | marker x1 max 0.9 px | marker x4 max 3.5 px | marker x16 max 14.0 px | marker x64 max 56.0 px | ends the engine names 0 (not named, at its own bank or with no market: 0; at a market with no street: 0) | drawn end to street x16 max 9.5 px | drawn end to street x64 max 38.0 px | over its river in the box: at the town's crossing 5, with none 63 (made by the attach 62) | over 4.0 px: 75 | walled 9, rings with under 5 inside 0
+ROAD     on  #7 EMPTY RING: 0 buildings inside its wall
+ROAD   on : road ends at a town 93 (at a moved town 87), ending near it with no copy in its box 2, through a town cell 1 | street median 0 max 540 m | market median 0 max 676 m | along median 27 m | marker x1 max 0.9 px | marker x4 max 5.7 px | marker x16 max 17.1 px | marker x64 max 64.0 px | ends the engine names 79 (not named, at its own bank or with no market: 14; at a market with no street: 0) | drawn end to street x16 max 12.4 px | drawn end to street x64 max 49.7 px | over its river in the box: at the town's crossing 0, with none 26 (made by the attach 0) | over 4.0 px: 0 | walled 9, rings with under 5 inside 1

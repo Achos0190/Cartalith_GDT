@@ -1,0 +1,5 @@
+seed 912345:   STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 228; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m
+seed 246371:   STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 230; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m
+seed 83744:   STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 219; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m
+seed 51203:   STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 221; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m
+seed 483920:   STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 220; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m

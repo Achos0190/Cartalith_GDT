@@ -1,0 +1,15 @@
+#!/bin/bash
+# tc.sh <tag> <project root (holds godot-project and target/debug)> <probe: towncensus|roadattach>: Ruling HZ's six
+# worlds at app defaults (the owner's world with the owner's own list), headless, scratch APPDATA per tag and probe.
+G="/c/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+TAG=$1; ROOT=$2; PR=$3
+S=C:/cw/rfu_scratch; O=$S/gates/$TAG; A=$S/app_${TAG}_$PR; mkdir -p $O $A
+cd $ROOT/godot-project
+run() { local n=$1; shift
+  APPDATA=$A LOCALAPPDATA=$A CARTALITH_CONFIG_PATH=$A/c.cfg "$G" --headless --path . --script res://_${PR}_probe.gd -- "$@" > $O/${PR}_$n.txt 2>&1
+  echo "$n rc $?" >> $O/${PR}_status.txt; }
+X=(); [ $PR = towncensus ] && X=(--rows)
+run 384 --seeds 483920,912345,246371,83744 "${X[@]}" $( [ $PR = towncensus ] && echo --max-quartered 6 )
+run 2048 --seeds 483920 --gw 2048 --gh 1536 "${X[@]}" $( [ $PR = towncensus ] && echo --max-quartered 2 )
+run owner --seeds 532187 --gw 2048 --gh 1311 --params C:/cw/owner_repro/seed532187_params.txt "${X[@]}" $( [ $PR = towncensus ] && echo --cell 1478,1159 --cell-min-housed 90 --max-quartered 0 )
+echo done >> $O/${PR}_status.txt

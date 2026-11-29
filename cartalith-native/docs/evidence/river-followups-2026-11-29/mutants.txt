@@ -1,0 +1,14 @@
+Named literal mutants, cargo test -p cartalith-civ --lib on the five new tests (scratch_code/mut.py.txt; restore in finally):
+M1 no parent fallback ("let p = if parent_bind {" -> "if false {")            KILLED
+M2 widths not needed (parent bind with need_widths false)                      KILLED
+M3 PARENT_BIND_M 850 -> 1400                                                   KILLED
+M4 no splice (river_ext never rebuilt from the drawn stretch)                  KILLED
+M5 no tail (sea reach dropped from the spliced path)                           KILLED
+M6 fallback bound = DRAWN_BIND_CELLS                                           KILLED
+M7 no metre cap (min(PARENT_BIND_CELLS, PARENT_BIND_M * gpm) -> PARENT_BIND_CELLS) KILLED
+H1 no gap guard (gap <= DRAWN_BIND_CELLS / gpm -> true)                        KILLED
+M8 drop the raw reach where the stretch ends past the raw end                  KILLED
+S1 no sea guard (used_parent && ... -> false &&)                               KILLED
+S2 no drawn-water test (|| drawn_water_in_box() -> || false)                   KILLED
+Probe mutant (_rivertown_probe.gd --mutate off, intermediate build): ONE CURVE FAILS, 6 of 220 towns within 30 m (control green).
+Earlier survivors fixed by changing the tests, not the code: PARENT_BIND_CELLS 3.5 and no-metre-cap survived a 3-cell fixture run; the run moved to 2.3 cells (900 m) past the 850 m cap.

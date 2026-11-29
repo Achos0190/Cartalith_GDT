@@ -79,7 +79,7 @@ func _measure(layout: Dictionary, s: Dictionary, runs: Array, gpm: float) -> Dic
 		var drawn: bool = r.has("widths") and not r.has("parallel_of")
 		for i in range(rp.size() - 1):
 			if rp[i].distance_to(centre) < 6.0 or rp[i + 1].distance_to(centre) < 6.0:
-				segs.append([rp[i], rp[i + 1]])
+				segs.append([rp[i], rp[i + 1], drawn])
 				var dd := _seg_dist(centre, rp[i], rp[i + 1])
 				if dd < near_d:
 					near_d = dd
@@ -87,16 +87,23 @@ func _measure(layout: Dictionary, s: Dictionary, runs: Array, gpm: float) -> Dic
 					near_run = r
 	var inside: Array = []
 	var worst := 0.0
+	var worst_drawn := 0.0
 	for v in river:
 		if v.x < 0.0 or v.y < 0.0 or v.x > wm or v.y > hm:
 			continue
 		inside.append(v)
 		var g := centre + (v - pin) * gpm
 		var best := INF
+		var best_drawn := INF
 		for sg in segs:
-			best = minf(best, _seg_dist(g, sg[0], sg[1]))
+			var dd := _seg_dist(g, sg[0], sg[1])
+			best = minf(best, dd)
+			if sg[2]:
+				best_drawn = minf(best_drawn, dd)
 		if best < INF:
 			worst = maxf(worst, best / gpm)
+		## OUTSTANDING 2(c): against the runs the map really draws only (a merged `parallel_of` run is not drawn).
+		worst_drawn = maxf(worst_drawn, (best_drawn if best_drawn < INF else 1.0e6) / gpm)
 	var turn := 0.0
 	var stairs := 0
 	for i in range(1, inside.size() - 1):
@@ -108,7 +115,7 @@ func _measure(layout: Dictionary, s: Dictionary, runs: Array, gpm: float) -> Dic
 		turn = maxf(turn, t)
 		if t > TURN_BAR_DEG:
 			stairs += 1
-	return {"near_run": near_run, "near_drawn": near_drawn, "near_d": near_d, "offset": worst, "turn": turn, "stairs": stairs, "n": inside.size(), "segs": segs.size()}
+	return {"near_run": near_run, "near_drawn": near_drawn, "near_d": near_d, "offset": worst, "offset_drawn": worst_drawn, "turn": turn, "stairs": stairs, "n": inside.size(), "segs": segs.size()}
 
 func _drawn_count(rs: Array) -> Array:
 	var d := 0
@@ -264,7 +271,9 @@ func _ready() -> void:
 	var kept: Array = []
 	var near := 0
 	var drawn_rows := 0
+	var near_all := 0
 	for r in rows:
+		near_all += 1 if float(r["on"]["offset_drawn"]) <= ON_OFFSET_BAR_M else 0
 		off_off.append(float(r["off"]["offset"]))
 		on_off.append(float(r["on"]["offset"]))
 		off_turn.append(float(r["off"]["turn"]))
@@ -279,6 +288,10 @@ func _ready() -> void:
 	print("  sharpest turn: median off %.1f, on %.1f deg; staircase vertices over %.0f deg: off %d, on %d" % [_median(off_turn), _median(on_turn), TURN_BAR_DEG, stairs_off, stairs_on])
 	print("  buildings moved by (median share): %.3f" % _median(kept))
 	_ok(float(near) >= 0.9 * float(drawn_rows), "ONE CURVE: at least 90%% of the towns beside a DRAWN river have it within %.0f m of the drawn river with the switch on (%d of %d; the others sit on a run the map merged into a heavier one)" % [ON_OFFSET_BAR_M, near, drawn_rows])
+	## OUTSTANDING 2(c), the edited bar: the towns on a merged `parallel_of` run now bind to the parent's drawn run, so the
+	## bar reads every river town against the runs the map draws, not only those beside a drawn one.
+	print("  ALL river towns within %.0f m of a DRAWN run with the switch on: %d of %d" % [ON_OFFSET_BAR_M, near_all, rows.size()])
+	_ok(float(near_all) >= 0.9 * float(rows.size()), "ONE CURVE (all towns): at least 90%% of ALL river towns, merged-run towns included, have the river within %.0f m of a drawn run with the switch on (%d of %d)" % [ON_OFFSET_BAR_M, near_all, rows.size()])
 	_ok(_median(off_off) > 50.0, "control: with it off the median town's river is over 50 m from the drawn river (%.1f m)" % _median(off_off))
 	_ok(_median(on_turn) < TURN_BAR_DEG, "SMOOTH: the median town's sharpest turn is under %.0f deg with it on (%.1f)" % [TURN_BAR_DEG, _median(on_turn)])
 	_ok(stairs_on * 2 <= stairs_off, "SMOOTH: the staircase is at least halved (%d -> %d vertices over %.0f deg)" % [stairs_off, stairs_on, TURN_BAR_DEG])

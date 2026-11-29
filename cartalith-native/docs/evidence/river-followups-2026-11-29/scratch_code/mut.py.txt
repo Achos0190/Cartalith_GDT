@@ -1,0 +1,19 @@
+import subprocess,sys
+P='crates/cartalith-civ/src/urban_adapter.rs'
+orig=open(P,encoding='utf8').read()
+M=[("M1 no parent fallback","let p = if parent_bind {","let p = if false {"),
+("M2 widths not needed","PARENT_BIND_M * gpm), true)","PARENT_BIND_M * gpm), false)"),
+("M3 bound 1400 m","pub const PARENT_BIND_M: f64 = 850.0;","pub const PARENT_BIND_M: f64 = 1400.0;"),
+("M4 no splice","river_ext = Some(l.iter().copied().chain(tail).collect());","let _ = tail;"),
+("M5 no tail","river_ext = Some(l.iter().copied().chain(tail).collect());","river_ext = Some(l.clone()); let _ = tail;"),
+("M6 fallback bound = first","js_min(PARENT_BIND_CELLS, PARENT_BIND_M * gpm), true)","DRAWN_BIND_CELLS, true)"),("H1 no gap guard","if gap <= DRAWN_BIND_CELLS / gpm {","if true {"),("M8 drop raw reach","} else if !used_parent {","} else if false {"),("S1 no sea guard","if used_parent && u.as_ref()","if false && u.as_ref()"),("S2 no drawn-water test","|| drawn_water_in_box()","|| false"),("M7 no metre cap","js_min(PARENT_BIND_CELLS, PARENT_BIND_M * gpm), true)","PARENT_BIND_CELLS, true)")]
+try:
+  for n,a,b in M:
+    assert orig.count(a)==1,n
+    open(P,'w',encoding='utf8').write(orig.replace(a,b))
+    r=subprocess.run(['cargo','test','-p','cartalith-civ','--lib','--','the_river_carried_to_the_sea_follows','a_town_on_merged_water','a_drawn_run_past','a_box_holding_sea','--test-threads','2'],capture_output=True,text=True)
+    out=r.stdout+r.stderr
+    st='BUILD_ERROR' if 'error[' in out or 'could not compile' in out else ('KILLED' if 'FAILED' in out else 'SURVIVED')
+    print(n,st,flush=True)
+finally:
+  open(P,'w',encoding='utf8').write(orig)

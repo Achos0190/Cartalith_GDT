@@ -1003,6 +1003,21 @@ pub fn um_water_ctx_box(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, wm: f64,
 /// second river is at least a cell away.
 pub const DRAWN_BIND_CELLS: f64 = 0.75;
 
+/// **Ruling HC item 3 / OUTSTANDING 2(c)**: how near, in grid cells, a drawn run *with a drawn
+/// width* must pass for a town whose own water the map merged (`parallel_of`) to bind to it as
+/// its parent. Measured on seed 483920: the 20 merged-run towns sit 1 to 2 cells from the parent's
+/// drawn curve; 2.5 is the labelled ceiling above that. Only runs carrying a width qualify, so a
+/// run the map does not draw at all is never taken for a parent.
+pub const PARENT_BIND_CELLS: f64 = 2.5;
+
+/// ...and never farther than this in metres, **a labelled judgement: half the town box** (`SITE_WM`
+/// 1 700 m, so a parent that does not pass through the box is not the town's water). Measured: at 384
+/// cells (2 083 m a cell) a one-cell bind put the river wholly outside the box and 19 river towns
+/// housed under a quarter of their switch-off count (a bar of the census, over 6 allowed); at 2 048
+/// cells (391 m) the same cells are inside the box. The effective bound is
+/// `min(PARENT_BIND_CELLS, PARENT_BIND_M * grid_per_meter)`.
+pub const PARENT_BIND_M: f64 = 850.0;
+
 /// **Ruling HN: how much wider than the map draws it a town lays its river**,
 /// metres over the whole width (half on each bank). The town measures its
 /// channel from its own centreline, the drawn curve clipped to the box and
@@ -1075,6 +1090,8 @@ fn drawn_stretch(
     at: (f64, f64),
     box_rad_g: f64,
     grid_to_local: &impl Fn(f64, f64) -> Vec2,
+    bind_cells: f64,
+    need_widths: bool,
 ) -> Option<(Vec<Vec2>, f32, usize, f32)> {
     let near = |run: &[(f64, f64)]| run.iter().map(|&q| js_hypot(q.0 - bound.0, q.1 - bound.1)).enumerate().fold((0usize, f64::INFINITY), |b, (i, d)| if d < b.1 { (i, d) } else { b });
     // Ruling HN: where two drawn runs pass the bound vertex (a junction: the tributary's trace ends on
@@ -1098,9 +1115,9 @@ fn drawn_stretch(
     let (ri, dr, bi) = runs
         .iter()
         .enumerate()
-        .filter(|(_, r)| r.pts.len() >= 2)
+        .filter(|(_, r)| r.pts.len() >= 2 && (!need_widths || r.widths.len() == r.pts.len()))
         .map(|(ri, r)| (ri, r, near(&r.pts)))
-        .filter(|(_, _, (_, d))| *d <= DRAWN_BIND_CELLS)
+        .filter(|(_, _, (_, d))| *d <= bind_cells)
         .min_by(|a, b| mean_width(b.1).total_cmp(&mean_width(a.1)).then(a.2.1.total_cmp(&b.2.1)))
         .map(|(ri, r, (i, _))| (ri, r, i))?;
     let rank = dr.ranks.get(bi).copied().unwrap_or(0.0);
@@ -1131,8 +1148,30 @@ fn drawn_stretch(
 /// carried on to the sea (`to_sea`'s [`UmWater::to_sea`] context, built only
 /// where the river ends in the box) keeps the raw path and its extension. `None` is [`um_water_ctx_box`] exactly.
 pub fn um_water_ctx_box_smooth(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, wm: f64, hm: f64, drawn: Option<&[DrawnRiver]>) -> Option<UmWater> {
+    // OUTSTANDING 2(c): a town whose box holds map sea or drawn lake or sea keeps the raw path even where a parent run could be bound
+    // (measured: seed 83744's capital #6 at 384 cells, bound to a 398 m parent beside the sea, got an ungated wall run
+    // over the drawn sea; the shore, not the river, decides there).
+    let (u, used_parent) = um_water_ctx_box_smooth_in(w, px, py, to_sea, wm, hm, drawn, true);
+    // `map_water` is the map's own drawn lake or sea (`civ.bank_sites`); sampled on a 25 x 19 lattice over the box.
+    let drawn_water_in_box = || {
+        w.map_water.is_some_and(|drawn| {
+            let (cx, cy, gpm) = (wm / 2.0, hm / 2.0, w.grid_per_meter());
+            (0..=24).any(|i| (0..=18).any(|j| drawn(px + (wm * i as f64 / 24.0 - cx) * gpm, py + (hm * j as f64 / 18.0 - cy) * gpm)))
+        })
+    };
+    if used_parent && u.as_ref().is_some_and(|u| u.sea_frac > 0.0 || drawn_water_in_box()) {
+        return um_water_ctx_box_smooth_in(w, px, py, to_sea, wm, hm, drawn, false).0;
+    }
+    u
+}
+
+/// [`um_water_ctx_box_smooth`]'s body; `parent_bind` allows the merged-run fallback ([`PARENT_BIND_M`]), and the second
+/// value is whether that fallback was the run taken.
+#[allow(clippy::too_many_arguments)]
+fn um_water_ctx_box_smooth_in(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, wm: f64, hm: f64, drawn: Option<&[DrawnRiver]>, parent_bind: bool) -> (Option<UmWater>, bool) {
+    let mut used_parent = false;
     if w.field.is_empty() {
-        return None;
+        return (None, false);
     }
     let cx = wm / 2.0;
     let cy = hm / 2.0;
@@ -1218,7 +1257,8 @@ pub fn um_water_ctx_box_smooth(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, w
                     if path_touches_box(&local, wm, hm) {
                         river_order = if raw == 0.0 { 1.0 } else { raw };
                         river_width_m = js_max(12.0, js_min(46.0, 10.0 + river_order * 7.0));
-                        if ext.len() != local.len() {
+                        let raw_len = local.len();
+                        if ext.len() != raw_len {
                             river_ext = Some(ext);
                         }
                         // RR-T1: the map's own drawn curve in place of the raw trace.
@@ -1226,8 +1266,34 @@ pub fn um_water_ctx_box_smooth(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, w
                         // above `STREAM_RANK_U`), the watercourse is a stream: laid at `STREAM_WIDTH_M`,
                         // never at a river's width.
                         let local = match drawn {
-                            Some(runs) => match drawn_stretch(runs, traced[bi], (px, py), box_rad_g, &grid_to_local) {
+                            Some(runs) => match drawn_stretch(runs, traced[bi], (px, py), box_rad_g, &grid_to_local, DRAWN_BIND_CELLS, false)
+                                // The map merged this water into a heavier neighbour (`parallel_of`): bind to the
+                                // parent's drawn run, which is where the water is drawn (OUTSTANDING 2(c)).
+                                .or_else(|| {
+                                    let p = if parent_bind { drawn_stretch(runs, traced[bi], (px, py), box_rad_g, &grid_to_local, js_min(PARENT_BIND_CELLS, PARENT_BIND_M * gpm), true) } else { None };
+                                    used_parent = p.is_some();
+                                    p
+                                })
+                            {
                                 Some((l, rank, ri, wide)) => {
+                                    // OUTSTANDING 2(a): the river carried on to its sea starts on the same curve.
+                                    // Only where the drawn stretch ends where the raw trace ended: a parent run
+                                    // that runs on past the raw end (a merged tributary met on its trunk) already
+                                    // carries the water downstream, and the raw tail spliced on would double back
+                                    // along it (measured: 178 degree turns at seed 483920 towns #22, #24, #74).
+                                    if let Some(e) = river_ext.take() {
+                                        let gap = l.last().zip(e.get(raw_len - 1)).map_or(f64::INFINITY, |(a, b)| a.dist(*b));
+                                        if gap <= DRAWN_BIND_CELLS / gpm {
+                                            let mut e = e;
+                                            let tail = e.split_off(raw_len);
+                                            river_ext = Some(l.iter().copied().chain(tail).collect());
+                                        } else if !used_parent {
+                                            // As before this change: the raw reach to the sea beside the drawn curve (a
+                                            // measured regression at seed 83744's capital #6 when it was dropped here).
+                                            river_ext = Some(e);
+                                        }
+                                        // A parent-bound town's water is the parent's: no raw reach to the sea beside it.
+                                    }
                                     // `!(rank < ..)`: a NaN rank (a run with no discharge reading) is a stream too.
                                     if !(rank < STREAM_RANK_U) {
                                         river_width_m = STREAM_WIDTH_M;
@@ -1248,9 +1314,8 @@ pub fn um_water_ctx_box_smooth(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, w
                                     bound_run = Some(ri);
                                     l
                                 }
-                                // No run near: the map merged this water into a heavier neighbour (`parallel_of`),
-                                // so it is a river drawn by its parent, not a stream (measured: all 20 undrawn
-                                // towns of seed 483920 are such runs, order 1 to 4). Raw path, river width.
+                                // No run near, not even a parent: raw path, river width (the map does not draw
+                                // this water at all; measured 4 towns of the census worlds).
                                 None => local,
                             },
                             None => local,
@@ -1293,7 +1358,7 @@ pub fn um_water_ctx_box_smooth(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, w
     }
     // Ruling FK item 1: the river carried on, as a second context.
     let to_sea = river_ext.and_then(|ext| finish_water_ctx(w, &local_to_grid, Some(ext), river_width_m, river_order, wm, hm, &all)).map(|u| u.ctx);
-    finish_water_ctx(w, &local_to_grid, river_path, river_width_m, river_order, wm, hm, &other).map(|u| UmWater { to_sea, strokes, ..u })
+    (finish_water_ctx(w, &local_to_grid, river_path, river_width_m, river_order, wm, hm, &other).map(|u| UmWater { to_sea, strokes, ..u }), used_parent)
 }
 
 /// **Not the reference** -- Ruling FK item 1: carries a river `local` (local
