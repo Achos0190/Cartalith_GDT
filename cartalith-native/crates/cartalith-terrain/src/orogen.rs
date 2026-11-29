@@ -654,13 +654,26 @@ pub fn soft_ceiling(v: f64) -> f64 {
 /// reached 1.80, about 26 600 m, because one field unit there is 28 000 m;
 /// relative to the sea the top stays a mountain-sized number everywhere.
 /// Only heights above the knee (0.9) change; the knee itself is unchanged.
+/// Under Ruling IE (`WorldParams::peak_earth`) the engine uses [`EARTH_CONE_HEADROOM`] instead.
 pub const HIGH_CEILING_HEADROOM: f64 = 1.0;
 
 /// The higher world ceiling's top, in field units, for a world whose sea
 /// level is `sea`: `1 + (1 - sea)·`[`HIGH_CEILING_HEADROOM`]. Never below 1
 /// (a sea at or above 1 leaves the old top), so never at or below the knee.
 pub fn high_ceiling_top(sea: f64) -> f64 {
-    1.0 + (1.0 - sea).max(0.0) * HIGH_CEILING_HEADROOM
+    high_ceiling_top_with(sea, HIGH_CEILING_HEADROOM)
+}
+
+/// **Ruling IE's cone cap** (owner, 2026-11-29: "about 1.3x the peak height"; `WorldParams::peak_earth`): the
+/// higher ceiling's headroom when the peaks stand at Earth-summit heights, so the tallest cone tops out near
+/// 1.3x `peak_m` (about 10 km under a 7.8 km planet crest) instead of twice it (15.6 km, where the planet's
+/// highest point had reached 13.7 km). The owner's figure; measured in `docs/evidence/peak-climate-ie-2026-11-29/`.
+pub const EARTH_CONE_HEADROOM: f64 = 0.3;
+
+/// [`high_ceiling_top`] at any headroom: `1 + (1 - sea)·headroom`, never below 1. The engine passes
+/// [`HIGH_CEILING_HEADROOM`] or [`EARTH_CONE_HEADROOM`], both above the knee's 0.9 for every sea below 1.
+pub fn high_ceiling_top_with(sea: f64, headroom: f64) -> f64 {
+    1.0 + (1.0 - sea).max(0.0) * headroom
 }
 
 /// The top a kernel or the tile synthesis clamps the height field to: 1 for every field that is at
@@ -736,6 +749,9 @@ mod tests {
         assert!((high_ceiling_top(0.42) - 1.58).abs() < 1e-12);
         assert!((high_ceiling_top(0.858) - 1.142).abs() < 1e-12);
         assert_eq!(high_ceiling_top(1.2), 1.0);
+        // Ruling IE's cone cap: the literal 0.3, so a top at 1.3x the land range.
+        assert_eq!(EARTH_CONE_HEADROOM, 0.3);
+        assert!((high_ceiling_top_with(0.42, EARTH_CONE_HEADROOM) - 1.174).abs() < 1e-12);
         let top = high_ceiling_top(0.42);
         assert_eq!(soft_ceiling_to(0.9, top), 0.9);
         assert_eq!(soft_ceiling_to(0.42, top), 0.42);

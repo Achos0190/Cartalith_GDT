@@ -300,7 +300,8 @@ pub struct TectonicParams {
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
-    /// [`cartalith_terrain::orogen::high_ceiling_top`] (twice `peak_m`) instead of 1, so the
+    /// [`cartalith_terrain::orogen::high_ceiling_top`] (twice `peak_m`; 1.3x under Ruling IE's
+    /// `WorldParams::peak_earth`) instead of 1, so the
     /// height field may hold values above 1 and a tall cone on high ground
     /// keeps its summit instead of a flat cap at 1 (71077345's "caldera lake
     /// cut by a straight edge"). Inert unless `orogen_relief` is on (that
@@ -1226,6 +1227,17 @@ pub struct WorldParams {
     /// goldens' baseline), `true` in `cartalith-godot`'s `params::defaults`, and
     /// `false` when a save lacks the key (`LOADS_WHEN_ABSENT`). `DECISIONS.md` §7p.
     pub peak_auto: bool,
+    /// **Ruling IE: Earth-summit peaks with the cones capped** (owner, 2026-11-29). On,
+    /// [`derived_peak_m`] uses the Earth-summit fit ([`EARTH_PEAK_SCALE_CM`],
+    /// [`EARTH_PEAK_SIZE_KM`]; about 5.4 / 6.2 / 7.3 / 7.8 km at 800 / 1 200 / 2 400 km and the
+    /// planet) instead of Ruling IC item 8's, and Ruling DB's higher ceiling saturates toward
+    /// `1 + `[`cartalith_terrain::orogen::EARTH_CONE_HEADROOM`] times the land range (a cone
+    /// tops out near 1.3x `peak_m`) instead of twice it. Inert for a typed peak's law (the cap
+    /// still applies) and for the cap without `tect.high_ceiling`. A hidden key
+    /// (`params::NOT_OFFERED`): **`false` here** (the goldens' baseline), `true` in
+    /// `cartalith-godot`'s `params::defaults`, `false` when a save lacks the key. Must never move
+    /// a world generated with it off. `DECISIONS.md` §7p.
+    pub peak_earth: bool,
     pub map_width_km: f64,
     pub carve_rivers: bool,
     pub river_density: f64,
@@ -1757,6 +1769,7 @@ impl WorldParams {
             sea_level: 0.42,
             peak_m: 4000.0,
             peak_auto: false,
+            peak_earth: false,
             map_width_km: 800.0,
             carve_rivers: true,
             river_density: 1.0,
@@ -2952,6 +2965,17 @@ pub const PEAK_SHAPE: f64 = 1.5;
 /// wider map holds the stronger of more collisions. 450 since Ruling IC item 8 (0.83 of full at 800 km, 0.995 at
 /// 2 400 km); Ruling GQ had 400, F29 1 000. Fitted.
 pub const PEAK_SIZE_KM: f64 = 450.0;
+/// **Ruling IE (owner, 2026-11-29): the Earth-summit fit**, used when `WorldParams::peak_earth` is on.
+/// The scale of the saturation, cm/yr, with [`PEAK_SHAPE`] 1.5 and [`EARTH_PEAK_SIZE_KM`]: fitted the same day as
+/// Ruling IC item 8 by `peak_refit_harness` to the summits of Earth's ranges a map that size holds (recalled from the
+/// standard references, to be confirmed: Elbrus 5 642 m, Denali 6 190 m, Aconcagua 6 961 m, Everest 8 849 m) for the
+/// eight-seed mean of the app's default world; seed means 5 366 / 6 191 / 7 255 / 7 824 m at 800 / 1 200 / 2 400 km
+/// and the planet (`docs/evidence/peak-refit-2026-11-28/REPORT.md`). Item 8 held it back for its cold land; the owner
+/// took it with the cones capped and the cold re-measured (`docs/evidence/peak-climate-ie-2026-11-29/`).
+pub const EARTH_PEAK_SCALE_CM: f64 = 1.66;
+/// The Earth-summit fit's e-folding map width, km (see [`EARTH_PEAK_SCALE_CM`]): 0.60 of full at 800 km, 0.94 at
+/// 2 400 km, so the small maps stay near Elbrus while the wide ones climb toward Everest. Fitted.
+pub const EARTH_PEAK_SIZE_KM: f64 = 875.0;
 /// The proxy grid's width in cells (see [`collision_energy_cm_yr`]).
 const PEAK_PROXY_W: usize = 256;
 
@@ -2999,13 +3023,24 @@ pub fn collision_energy_cm_yr(p: &WorldParams) -> f64 {
 /// The peak law: `base + range * (1 - e^(-(E/scale)^shape)) * (1 - e^(-W/size))`, metres. Monotone in both
 /// arguments; saturating at ~9 km, not clamped at any user-facing number.
 pub fn peak_from_energy(energy_cm_yr: f64, map_width_km: f64) -> f64 {
-    PEAK_BASE_M
-        + PEAK_RANGE_M * (1.0 - (-(energy_cm_yr.max(0.0) / PEAK_SCALE_CM).powf(PEAK_SHAPE)).exp()) * (1.0 - (-map_width_km.max(0.0) / PEAK_SIZE_KM).exp())
+    peak_law(energy_cm_yr, map_width_km, PEAK_SCALE_CM, PEAK_SIZE_KM)
 }
 
-/// The highest summit this world's tectonics and size support, metres.
+/// The same law at Ruling IE's Earth-summit fit ([`EARTH_PEAK_SCALE_CM`], [`EARTH_PEAK_SIZE_KM`]).
+pub fn peak_from_energy_earth(energy_cm_yr: f64, map_width_km: f64) -> f64 {
+    peak_law(energy_cm_yr, map_width_km, EARTH_PEAK_SCALE_CM, EARTH_PEAK_SIZE_KM)
+}
+
+/// The one body of both fits: `base + range * (1 - e^(-(E/scale)^PEAK_SHAPE)) * (1 - e^(-W/size))`.
+fn peak_law(energy_cm_yr: f64, map_width_km: f64, scale_cm: f64, size_km: f64) -> f64 {
+    PEAK_BASE_M + PEAK_RANGE_M * (1.0 - (-(energy_cm_yr.max(0.0) / scale_cm).powf(PEAK_SHAPE)).exp()) * (1.0 - (-map_width_km.max(0.0) / size_km).exp())
+}
+
+/// The highest summit this world's tectonics and size support, metres: the Earth-summit fit under
+/// `peak_earth` (Ruling IE), Ruling IC item 8's otherwise.
 pub fn derived_peak_m(p: &WorldParams) -> f64 {
-    peak_from_energy(collision_energy_cm_yr(p), p.map_width_km)
+    let e = collision_energy_cm_yr(p);
+    if p.peak_earth { peak_from_energy_earth(e, p.map_width_km) } else { peak_from_energy(e, p.map_width_km) }
 }
 
 /// The app boundary's one call: with `peak_auto` on, write [`derived_peak_m`] into `peak_m`.
@@ -3714,7 +3749,9 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
     } else {
         None
     };
-    let top = early_sea.map_or(1.0, cartalith_terrain::orogen::high_ceiling_top);
+    // Ruling IE (`WorldParams::peak_earth`): the cones are capped near 1.3x `peak_m`, not twice it.
+    let headroom = if p.peak_earth { cartalith_terrain::orogen::EARTH_CONE_HEADROOM } else { cartalith_terrain::orogen::HIGH_CEILING_HEADROOM };
+    let top = early_sea.map_or(1.0, |s| cartalith_terrain::orogen::high_ceiling_top_with(s, headroom));
     if p.tect.orogen_relief {
         for v in &mut field {
             *v = cartalith_terrain::orogen::soft_ceiling_to(*v as f64, top) as f32;
@@ -5109,7 +5146,8 @@ mod tests {
     /// the live field moves the level on this archipelago), and heights at
     /// or below the knee before the erosion stages agree closely enough that
     /// the land fraction moves by under 0.2 points. 24601 as the archipelago
-    /// archetype at 512 x 328.
+    /// archetype at 512 x 328. Also Ruling IE's cone cap under `peak_earth`: the same sea level, the top under
+    /// 1.3x the land range.
     #[test]
     fn the_higher_ceiling_keeps_the_sea_level_and_lifts_only_summits() {
         let mut base = WorldParams::defaults(512, 328, 24_601);
@@ -5138,6 +5176,15 @@ mod tests {
         let n = a.field.len();
         let frac = |w: &WorldState| w.field.iter().filter(|&&h| h as f64 > w.sea_level).count() as f64 / n as f64;
         assert!((frac(&a) - frac(&b)).abs() < 0.002, "land {} -> {}", frac(&a), frac(&b));
+        // Ruling IE's cone cap (`peak_earth`): same sea level, the summit under `1 + 0.3 (1 - sea)` (the literal
+        // headroom, not the constant), and lower than the uncapped world's where that one stood above it.
+        let mut cap = new.clone();
+        cap.peak_earth = true;
+        let c = generate_terrain(&cap);
+        assert_eq!(c.sea_level.to_bits(), b.sea_level.to_bits(), "the cap must not move the sea level");
+        let cmax = c.field.iter().copied().fold(0.0f32, f32::max);
+        let cap_top = (1.0 + 0.3 * (1.0 - c.sea_level)) as f32;
+        assert!(cmax <= cap_top && bmax > cap_top && cmax < bmax, "max {bmax} -> {cmax}, cap {cap_top}");
     }
 
     /// Protects: Ruling CU item 1's `TectonicParams::orogen_relief` -- off in

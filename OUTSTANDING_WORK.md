@@ -49,7 +49,7 @@ GUI, then engine, then the LLM interface).
 - `ALIGNMENT_AUDIT.md` D29/H gaps: economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
 
 ### Rivers, water and terrain generation
-- **(running, Opus) Ruling IE:** peaks to Earth-summit heights with the climate base re-balanced (high ground cold, lowlands keep today's warmth); cap cones at about 1.3x the peak; then scope a height-distribution change (crests up, lowlands not).
+- Height distribution (Ruling IE item 2): crests up, lowlands not; mean land is 2.3-3.1 km against Earth's ~0.84 km. Scoped, not built: HD-0…HD-5 and six owner questions. `HEIGHT_DISTRIBUTION_SCOPE.md`; `normalize_field`, `peak_refit_harness`.
 - River combs after Ruling EV: the stale-status fix (snapshot `WorldGen::stages` in `restore_new_world_rules`, restore in `revert_new_world_rules`) and the comb follow-ups. `DELTA_GEOMETRY_RESEARCH.md` §14.6; `comb_host`.
 - Ruling EV: basin capture affects 0.05-0.09 % of land (two candidate designs, `DELTA_GEOMETRY_RESEARCH.md` §14.8); small knots where rivers meet.
 - `tile::tile_rivers` still uses the reference ease. `cartalith-hydrology`.

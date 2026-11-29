@@ -50,7 +50,8 @@ use crate::params;
 /// `urban_burgage` are internal switches with no user control anywhere (owner,
 /// Ruling IB, 2026-11-28: "On should be the default and not have a visible
 /// switch"; `params::NOT_OFFERED`): rows so a save records how its towns were
-/// laid out, not settings to offer.
+/// laid out, not settings to offer. `peak_earth` (Ruling IE, 2026-11-29) likewise:
+/// a row so a save records which peak law and cone cap made its world.
 pub const EXCLUDED: &[&str] = &[
     "use_gpu",
     "geology_model",
@@ -63,6 +64,7 @@ pub const EXCLUDED: &[&str] = &[
     "ws_tect_editable",
     "urban_burgage",
     "urban_parallel_streets",
+    "peak_earth",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope

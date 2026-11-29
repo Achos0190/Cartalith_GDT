@@ -130,3 +130,24 @@ fn sweep_cold_share() {
         }
     }
 }
+
+/// Protects: Ruling IE's Earth-summit fit (`EARTH_PEAK_SCALE_CM` 1.66, `EARTH_PEAK_SIZE_KM` 875, owner 2026-11-29) as a
+/// literal table worked by hand from `2000 + 7000 (1 - e^(-(E/1.66)^1.5)) (1 - e^(-W/875))`, so a changed constant goes
+/// red; that `peak_earth` is off in `WorldParams::defaults`; and that `derived_peak_m` takes that fit exactly when it is on.
+#[test]
+fn earth_fit_anchors_are_literal_and_the_switch_selects_it() {
+    let near = |a: f64, b: f64| (a - b).abs() < 1.0;
+    assert!(near(peak_from_energy_earth(0.0, 1e9), 2000.0));
+    assert!(near(peak_from_energy_earth(1.0, 1e9), 4614.0), "{}", peak_from_energy_earth(1.0, 1e9));
+    assert!(near(peak_from_energy_earth(5.0, 1e9), 8962.0), "{}", peak_from_energy_earth(5.0, 1e9));
+    assert!(near(peak_from_energy_earth(2.4, 800.0), 5457.0), "{}", peak_from_energy_earth(2.4, 800.0));
+    assert!(near(peak_from_energy_earth(2.4, 2400.0), 7398.0), "{}", peak_from_energy_earth(2.4, 2400.0));
+    assert!(!WorldParams::defaults(64, 64, 1).peak_earth, "the parity baseline keeps Ruling IC item 8's law");
+    let off = p(483920, 14, 1.0, 2400.0);
+    let mut on = off.clone();
+    on.peak_earth = true;
+    let e = collision_energy_cm_yr(&off);
+    assert_eq!(derived_peak_m(&off), peak_from_energy(e, 2400.0));
+    assert_eq!(derived_peak_m(&on), peak_from_energy_earth(e, 2400.0));
+    assert!(derived_peak_m(&on) > derived_peak_m(&off), "a 2 400 km world stands taller under the Earth fit");
+}

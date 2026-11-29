@@ -544,9 +544,15 @@ fn an_active_crater_holds_no_lake_and_glows_on_an_app_world() {
     assert_eq!(wet[0], 0, "lake cells inside active summit zones (active/dormant/extinct: {wet:?})");
     assert!(wet[1] + wet[2] > 0, "premise: dormant or extinct summit zones still hold water ({wet:?})");
     // The positive control: the same world with the step off pools water in
-    // an active summit zone (measured 7 cells before the step existed).
+    // an active summit zone (measured 7 cells before the step existed). Under
+    // Ruling IE's cone cap (`peak_earth`, 2026-11-29) this world's active
+    // crater no longer pools even with the step off (measured: the control
+    // read 0), so the control also takes the ceiling the step was measured
+    // under; `idx` stays the app world's (edifices are stamped before the
+    // cap, which only reshapes heights above the knee).
     let mut q = p.clone();
     q.volc.dry_active_craters = false;
+    q.peak_earth = false;
     let wsq = cartalith_engine::generate_terrain(&q);
     let cq = render::water_bodies_floored(&wsq.field, &wsq.rainfall, gw, gh, wsq.sea_level, q.world, None).classification;
     let wet_off = (0..gw * gh)

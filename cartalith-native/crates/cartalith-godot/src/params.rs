@@ -169,6 +169,10 @@ pub fn defaults() -> WorldParams {
     // Owner Ruling GL / F29 (2026-11-22): peak altitude from tectonics (`cartalith_engine::derived_peak_m`),
     // `peak_m` becoming an optional override. Off in `WorldParams::defaults`; off when a save lacks the key.
     p.peak_auto = true;
+    // Owner Ruling IE (2026-11-29): the derived peak at Earth-summit heights and the cones capped near 1.3x it
+    // (`WorldParams::peak_earth`). Off in `WorldParams::defaults`; off when a save lacks the key. Not a user control
+    // (`NOT_OFFERED`): a row so a save records which peak law and cap made its world.
+    p.peak_earth = true;
     // Owner Ruling ER (2026-11-11; `DELTA_GEOMETRY_RESEARCH.md` section 13):
     // new worlds route flow and channels with a seeded sub-grid roughness, so
     // rivers crossing planar slopes wander instead of running as ruler lines
@@ -449,9 +453,9 @@ pub fn defaults() -> WorldParams {
 /// have a visible switch"). Each keeps its [`PARAMS`] row, so a save records the key and an older save loads it off
 /// ([`LOADS_WHEN_ABSENT`], `DECISIONS.md` section 7p), but no surface offers it: `get_param_info` marks it
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
-/// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets` is on at the app boundary,
-/// `urban_burgage` off. Must never hold a key a user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets"];
+/// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets` and `peak_earth` (Ruling IE) are on at the app
+/// boundary, `urban_burgage` off. Must never hold a key a user must be able to set.
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -472,6 +476,11 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "peak_auto", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Peak altitude from tectonics (off = use the override)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.peak_auto), set_fn: |p, v| p.peak_auto = v != 0.0 },
+    // Ruling IE (2026-11-29): Earth-summit peak law and the cone cap (`WorldParams::peak_earth`). ON at the app
+    // boundary, OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
+    ParamSpec { key: "peak_earth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Earth-summit peaks, cones capped", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.peak_earth), set_fn: |p, v| p.peak_earth = v != 0.0 },
     ParamSpec { key: "carve_rivers", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Carve river valleys on generation", unit: "", reference_control: "carveRiversChk",
         get_fn: |p| Value::Bool(p.carve_rivers), set_fn: |p, v| p.carve_rivers = v != 0.0 },
@@ -1388,6 +1397,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("integrate_drainage", ""),
     // Port-only (Ruling GL); the reference's peak is always the slider.
     ("peak_auto", ""),
+    // Port-only (Ruling IE); the reference's peak is always the slider.
+    ("peak_earth", ""),
     // Port-only (Ruling ER); the reference routes plain D8.
     ("rough_routing", ""),
     // Port-only (F28); the reference's sliders simply stay editable.
@@ -1846,6 +1857,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("geology_karst", Value::Bool(false)),
     // Ruling GL / F29: a save without the key kept its stored peak_m as typed.
     ("peak_auto", Value::Bool(false)),
+    // Ruling IE (2026-11-29): a save without the key had Ruling IC item 8's peak law and cones up to twice it.
+    ("peak_earth", Value::Bool(false)),
     // GF-6's carve switch: a save without the key was generated with every
     // valley at the rock-blind width.
     ("geology_carve", Value::Bool(false)),
