@@ -9,8 +9,13 @@ designed from. It defines no design and records no status: `STATUS.md` still ans
 shell edits are not in it. Every claim below was read at a symbol (file `::` function) or dumped from the running shell;
 documents were used only to find the symbols and to cite the ruling that makes a double deliberate.
 
-**This document has not been verified.** It is the walk (Sonnet); queue item 5 names an Opus-high verifier with Fable as
-advisor. Section 6 lists exactly what was and was not run.
+**Verified (2026-11-29, adversarial pass).** Every finding in sections 3.1 to 3.5 (X-17, a negative result, excepted) was re-opened at its
+symbol and given a verdict in the right-hand column (CONFIRMED, PARTLY or WRONG, each with its reason); 134 function names
+the walk could have missed were sampled in three samples (section 2.16 adds the ones it did; section 7.3); and a windowed pass with real input
+was run on the desktop, the tablet (wide and short bar) and the phone (section 7.2, frames in 7.4). **This pass is not the one the queue names:**
+the session ran as Sonnet 5.5 (the model its commit trailer names), not Opus at high effort, and **no Fable advisor was available** (the session had no `advisor`
+tool), so nobody advised on the verdicts. An Opus pass over the PARTLY and WRONG verdicts and over the completeness claims in 7.3 would close that gap.
+Where a row still reads as the walk wrote it, its verdict column says it held. Section 7.5 lists what the walk got wrong.
 
 ## 0. How to read the tables
 
@@ -19,7 +24,7 @@ advisor. Section 6 lists exactly what was and was not run.
 | Form | What it is | Menu bar |
 |---|---|---|
 | **Desktop** | window of 900 dp or more, no touch | the eight menus File · Edit · Assets · Records · Story · Preferences · Window · Help (`menus.gd::build`) |
-| **Tablet** | touch, 900 dp or more wide | **wide** (1 180 dp or more, `DccTheme.TABLET_WHOLE_BAR_DP`): the same eight menus as the desktop. **Short** (under 1 180 dp): ☰ · File · World · Records · Story (`menus.gd::_overflow`, `_world`) -- see 1.2 |
+| **Tablet** | touch, **shortest side 900 dp or more** at a known density (Ruling EG and EM, `DccTheme.classify`); with no `--density` the legacy aspect rule decides (aspect above 0.6). *The walk wrote "900 dp or more wide"; see section 7.5 item 1.* | **wide** (1 180 dp or more, `DccTheme.TABLET_WHOLE_BAR_DP`): the same eight menus as the desktop. **Short** (under 1 180 dp): ☰ · File · World · Records · Story (`menus.gd::_overflow`, `_world`) -- see 1.2 |
 | **Phone** | touch, under 900 dp | the eight menus are built too, in a hidden model node, and `phone_menu.gd::_fill_root` re-presents them **row for row** under MENU (Ruling DX Q13). It adds Quick and Status bands |
 
 Because the phone's MENU and the wide tablet read the same popups, **"M" in the tablet or phone column means the same
@@ -95,6 +100,14 @@ reflow only"; `_menutab_probe.gd`).
 | `Preferences ▸ Stylus ▸ Pen link (Stylo 2)` | absent | yes | yes | yes |
 | `Preferences ▸ Handedness`, `UI scale`, `Brush edge sliders (tablet)` | absent | yes | yes | yes (the edge-slider row does nothing on the phone, finding X-9) |
 | `Help ▸ Gesture reference…` | absent | absent | absent | yes |
+
+**Verifier note on reaching the short bar.** At a known density a touch window is a tablet only when its shortest side is
+900 dp or more (`DccTheme.classify`: `class_short_dp = min(px) / density`, `TABLET_MIN_DP`); the whole bar needs 1 180 dp
+of width on top of that (`TABLET_WHOLE_BAR_DP`). So the short bar (width under 1 180 dp) exists only in a near-square or
+portrait window, such as 1 000 x 1 500 dp; a 1 280 x 800 or 1 024 x 768 window at density 1.0 is a **phone**. The walk's
+two tablet dumps ran with no `--density`, which selects the legacy aspect rule (aspect above 0.6 is a tablet), a rule real
+devices never meet. The rows it dumped are still right for the bars they name, but "wide" and "short" are reached by width
+alone only off a device. Measured windowed (section 7.2): 1 280 x 800 with `--density=1.0` booted as a phone.
 
 ## 2. Function index
 
@@ -407,119 +420,158 @@ context rows, listed but not proposable), **tools** 14 (the same file's scan of 
 described by `TOOL_REVIEW`), the parameters, and the view verbs. Every other menu row is listed `unreviewed` and
 cannot be proposed. Dock-only buttons (finding G-7) are in neither.
 
+### 2.16 Functions the walk's index missed (added by the verifier)
+
+Found by sampling (section 7.3): shell functions with no row above. Most are inside a window the index lists as one row, so they are a scope choice more than an error. The **single-door** ones, reached from no menu, card, ring or index row, are the measure actions (row 1) and Delete conflict (row 3); bookmarks (row 5) have no phone home. Rows are read at their symbols; the measure actions were also seen on screen (section 7.2).
+
+| Function | Domain | Desktop | Tablet | Phone | Handler |
+|---|---|---|---|---|---|
+| Save measurement, Copy reading, Copy saved as CSV, Plan a journey (from the reading) | global | `RD:` Measure context ▸ ACTIONS group (windowed: all four present, Copy saved as CSV disabled until one is saved) | same | the actions exist in the right dock's tree and are **hidden** on the phone: after two Measure taps the sheet stayed on GENERATE and showed no reading (windowed, section 7.2); a route to them through the selection sheet was not found in the pass (G-15) | `right_dock.gd::_build_measure_actions` (`_on_measure_save`, `_on_measure_copy`, `_on_measure_csv`, `_on_plan_journey`). In no menu, card, ring or index row |
+| Layer properties… | CARTO | `RD:` layers list (`_append_layers`); opens CARTO ▸ Layers | same | selection sheet (same panel) | `right_dock.gd::_append_layers` (`select_domain_category("cartography", "Layers")`) |
+| Delete conflict | CIVIL | `RD:` Conflict context only. `Story ▸ Conflicts…` lists and selects, it does not delete | same | selection sheet (same panel) | `right_dock.gd` (`bridge.conflict_delete`, whose only caller this is) |
+| Open in Factions…, Show settlement, Show landmark | CIVIL | `RD:` Faction context ▸ Open in Factions…; Icon context ▸ Show settlement, Show landmark (they select what the icon stands on) | same | selection sheet | `right_dock.gd::_build_faction`, `_build_icon` |
+| Bookmark and unbookmark a subject; open a bookmark | notes | `Window ▸ Context panel ▸ Recent & bookmarks` module tab (a "☆ Bookmark <name>" button in its Bookmarks section) | same (module tab) | **none**: no module tab, no menu row, no card row (`app.toggle_bookmark` has one caller, `context_modules.gd`) | `context_modules.gd` (Recent & bookmarks), `app.toggle_bookmark`, `is_bookmarked` |
+| Pop out (each window), Fit screen | chrome | a Pop out button in each pop-out-capable window; `Preferences ▸ Open panels in their own window` makes it the default | disabled with reason (window switch) | absent | `popout_host.gd` |
+| Hide colour paint | CARTO | `Dock: CARTO ▸ Colours` toggle | same | sheet | `colour_paint_tool.gd::set_hidden` |
+| Convert line art (and its Undo) | assets | Asset library window, sprite families | same | same window | `lineart_refine.gd`, `asset_library_window.gd` |
+| Name styles window: Import CSV…, Export template…, Export .csv, Reseed, Use as world default, Clear default, Give to this faction, Give to every faction, Rename all…, Undo rename all | CIVIL | `Records ▸ Name styles…` window only | M | M | `name_styles_window.gd` |
+| Vault window: Connect vault…, Disconnect, Attach existing note, Attach, Detach, Show on map, Open to edit, Rename folder, Move folder, Save local copy, Insert updated section into source…, Preview & write Cartalith block…, Remove the Cartalith block…, Re-scan vault | notes | `Records ▸ Markdown vault…` / `Browse & edit a note…` windows and the Note tab | M | M | `vault_window.gd`, `vault_side_panel.gd` |
+| Data manager: Run all validators, Export heightmap…, Export channel atlas…, Export NK map…, Change folder…, Unlink, Save as preset, Dry run, Export N tiles | data | `Records ▸ ⧉ Data manager` and its routes | M | M | `data_manager_window.gd` |
+| Faction window: Transfer…, Claim cells for this faction, Focus on capital, Run belief model, New religion…, Analyse influence, + Add faction, − Remove last | CIVIL | `Records ▸ Factions…` window | M | M | `faction_roster_window.gd` |
+| Place editor: Go to year, Run simulation, Run & overwrite, Focus camera on settlement, Delete place | CIVIL | `Card: Edit`, `Records ▸ Places…`, ✎ in the dock | same | same | `place_editor_window.gd` |
+| Journey planner internals: isolate stage, fill down, copy to all land stages, save journey, export table, accept, decline, capture party… | CIVIL | `Story ▸ Journey planner` (window) | planner swaps the main view | planner swaps the main view | `journey_planner_view.gd` |
+| Export dialog: Current look, Cancel export | CARTO | `File ▸ Export ▸ …` | same | same | `export_dialog.gd` |
+| Layers popover landmark filter: Show all, Hide all, Scale with zoom | CARTO | Layers button popover | same | Layers button; MAP sheet | `landmark_filter_panel.gd` |
+| Colour fill: Automatic cap, Land only, Commit fill | CARTO | `Dock: CARTO ▸ Colours` Fill an area | same | sheet | `colour_fill.gd` |
+| Assistant settings: Allow knowledge search on a hosted endpoint, Token counter visible, Choose a model… | assistant | `Preferences ▸ Assistant…` | M | M | `llm_settings_window.gd` |
+| Quick bar: Remove from quick bar, Move left, Move right, Hide the Assistant chip | app | chip menu; `Preferences ▸ Quick bar…` | same | MENU ▸ Quick ▸ Customise… | `quick_bar.gd`, `quick_bar_window.gd` |
+| Stylus options: Pen draws and finger pans, Tilt shapes the brush, Pen link on, Flip slide direction, Low-battery notice | app | `Preferences ▸ Stylus ▸ …` (the pen link rows are touch only) | M | M | `menus.gd::_build_stylus_submenu`, `_build_penlink_submenu` |
+| Pin palette: Add or edit pins…, Use this label | CARTO | `RD:` pin palette while the Pins tool is armed | same | sheet | `pin_palette.gd` |
+| Welcome card; phone worlds list: Open project .ctl…, + New world | project | welcome card at boot (Continue without a world) | same | worlds list at boot | `app.open_welcome`, `phone_project_picker.gd` |
+| POI card and the City Viewer marker card | CARTO | a click on a pin or a marker | same | tap | `app.open_poi_card`, `app.open_viewer_marker_card` |
+| Open one Context-panel tab in its own window | chrome | a Context-panel tab's menu: open in a window | same (no windows) | absent | `app.open_context_tab_window` (`right_dock.gd`) |
+| Open the planner on a given route (route list and crosshair) | CIVIL | `RD:` route context, route crosshair, `Card: Plan journey` | same | same | `app.open_journey_planner_with_route` |
+
 ## 3. Findings
+
+**Verifier verdict column** (added 2026-11-29): CONFIRMED means the finding was re-opened at its symbol (or seen in a dump or a windowed run) and holds as written; PARTLY says what held and what did not; WRONG says why; ADDED marks a row the verifier appended. The doubles' "deliberate" verdicts were checked only as far as the cited comment or ruling reads that way.
 
 Verdict key for doubles: **deliberate** (a ruling or the code's own comment says so; cited), **unclear** (no ruling found,
 the design may still be right), **accidental** (reads as drift).
 
 ### 3.1 Doubles (same function, several homes)
 
-| # | Function | Homes | Verdict | Suggested fix |
-|---|---|---|---|---|
-| D-1 | Generate world | `File ▸ Generate world` (Ctrl+R) · short tablet `World ▸ Generate world` · WORLD dock button · phone sheet · EXTRAS alias "Run pipeline" | deliberate: Ruling DY ("File, after New world…"), `menus.gd::_build_generate_world_row` ("one row per command per bar") | none |
-| D-2 | New World dialog | `File ▸ New world…` · short tablet `World ▸ Seed & size…` · welcome screen | deliberate: `menus.gd::_world` comment ("Two labels reaching the same dialog is an established shape") | none |
-| D-3 | Storage locations | `File ▸ Change locations…` and `Preferences ▸ Storage locations…`, one dialog, two titles | deliberate: `DCC_SHELL_SPEC.md` §2.5 line 350 ("Same modal as File") | in the IA design pick one title or keep one row as a pointer |
-| D-4 | Timeline | `Story ▸ Timeline` · Records signpost · CIVIL dock Timeline · phone STORY ▸ TIME · **and `Window ▸ Timeline`, which is a different act** (shows the strip) · the strip | signpost deliberate (PC-9 finding M3); the shared word is unclear | name the window toggle "Timeline strip" |
-| D-5 | Journey planner | `Story ▸ Journey planner` · K: Shift+J · rail node · CIVIL dock Travel button · card "Plan journey from here" · phone STORY ▸ JOURNEYS and the CIVIL sheet row | deliberate: SM-2 / Ruling CK ("an additional entry point"), 2026-09-05 move. Shift+J is not rebindable and not in any menu column (`shortcuts_dialog.gd::UNLISTED`) | give the key a menu accelerator |
-| D-6 | Travel library | `Story ▸ Travel library…` (Shift+L) · CIVIL dock button with the key hard-coded in its label "(⇧L)" | unclear | drop the hard-coded key text or read it from the live accelerator |
-| D-7 | Faction window | `Records ▸ Factions…` · `Story ▸ Faction history…` (history tab) · CIVIL dock "Open factions…" · rail node · faction rows in the dock · card "Open <faction>…" | deliberate (FH-1, PC-9 W6: one opener, `menus._open_factions`) | none |
-| D-8 | Markdown vault | `Records ▸ Markdown vault…` · CIVIL dock Settlements button · scoped buttons on province, continent and culture rows · card Note… · RD Note tab · `Story ▸ Note for the selection` | deliberate (SM-1, PC-5) | none |
-| D-9 | Assistant | `Story ▸ Ask the assistant…` (Ctrl+J) · `Window ▸ Context panel ▸ Ask` (Ctrl+3) · card "Ask about this" · quick-bar chip · settings at `Preferences ▸ Assistant…` | deliberate (Rulings DY, EH item 3) | none |
-| D-10 | "Context panel" | two rows with this exact title in `Window`: the region check (id 61) and the submenu (id 2) | unclear (Ruling DY renamed the region toggle; no ruling on the clash) | rename the toggle "Show Context panel" |
-| D-11 | Layer visibility | Layers popover · CARTO dock Layers · RD layers list · phone MAP "Visible layers" | deliberate for the popover (`layers_popover.gd` header, CA-09: shares one field); the RD list is unclear | keep one editor per surface class |
-| D-12 | View field (data overlay) | popover · `Ring: SE View` · `Card: View field ▸` · keys 1 to 8 · phone MAP "View field" · CARTO dock "Data overlays…" · WORLD dock "Show productivity / fauna" | deliberate (ring and card are second presentations, `MAP_CONTEXT_SCOPE.md` §5.2) | none |
-| D-13 | Undo / redo | `Edit` rows · ↶ ↷ squares · Ctrl+Z / Ctrl+Y · `Ring: S` · phone undo chip · pen double-tap · tablet ☰ top level | deliberate | none |
-| D-14 | Theme | `Preferences ▸ Theme` · the ◐ square in the desktop and tablet menu bar · short tablet ☰ ▸ Toggle theme **and** ☰ ▸ Preferences ▸ Theme · phone ⋮ ▸ Theme · EXTRAS pointer. Three of the four homes flip dark and light; only the menu row can pick Follow system | deliberate (DS-03, phone canvas, the ◐ square's own tooltip; `_build_theme_submenu` header) | none |
-| D-15 | Measure | `Pal`/M · `Ring: E` · `Card: Measure from here` · mode chips (SCULPT · PAINT · MEASURE) in the options bar · phone MAP grid | deliberate (second presentations) | none |
-| D-16 | Save, Close | File rows · phone ⋮ ▸ Save project, Close world | deliberate (phone canvas `hMenu`) | none |
-| D-17 | Export data | `File ▸ Export ▸ GIS / GeoJSON` · WORLD dock "Export GeoJSON…" · RD Region "Send to Data ▸ Export" · Data manager routes | deliberate routes (SM-3), unclear for the WORLD dock button | one home plus pointers |
-| D-18 | Import | `Records ▸ Import ▸ Heightmaps` and WORLD dock "Load heightmap…" (opens that route); `Records ▸ Import ▸ World Data` and `File ▸ Open project…` ("same loader") | deliberate, stated in the route text | none |
-| D-19 | World data tables | `Records ▸ World data tables…` · WORLD dock World data · RD buttons | deliberate (reference's own buttons) | none |
-| D-20 | Marker style | `Assets ▸ Marker style` and CARTO dock Style, one stored value | unclear: `menus.gd` says F31 moved the Preferences copy to CARTO ▸ Style and left the Assets one | keep the CARTO one; drop or point the Assets one |
-| D-21 | Lighting and relief | `Preferences ▸ Lighting rig defaults`, `Relief exaggeration` (defaults for the next Generate) and CARTO dock Relief & light (live look) | unclear: related, different state | label the Preferences rows "…for new worlds" |
-| D-22 | 3D height | `Preferences ▸ 3D height` · 3D card · phone MAP slider | deliberate (one state, `View3D.set_height`) | none |
-| D-23 | Landmark types | `Assets ▸ Landmark types…` and CIVIL dock Landmarks | deliberate (Ruling EH item 2) | none |
-| D-24 | Quick bar editing | `Preferences ▸ Quick bar…` · ＋ chip · row right-click · phone MENU ▸ Quick ▸ Customise… | deliberate (CQ-3, CQ-6) | none |
-| D-25 | Stylus pressure | `Preferences ▸ Stylus ▸ Pressure controls` and each brush's own options row | deliberate (the tooltip says so) | none |
-| D-26 | Keyboard | `Help ▸ Keyboard reference…` (read-only) and `Preferences ▸ Keyboard shortcuts…` (rebind) | deliberate (PC-9) | none |
-| D-27 | "Clear" of derived data | `Preferences ▸ Clear caches…` · `Atlas cache ▸ Clear atlas cache now…` · WORLD dock "Clear this world's atlas" · `Undo history ▸ Clear undo history now` | unclear: four scopes, near-identical wording | one Memory group, scope in the label |
-| D-28 | Selection history | `Edit ▸ Previous / Next selection` · RD ◀ ▶ · Recent & bookmarks module | deliberate (PC-1, PC-4) | none |
-| D-29 | Domain switch | rail · `Window ▸ Workspace` · phone domain tab and fan · card "…in CIVIL ›" | deliberate | none |
-| D-30 | Opening the card and ring | RMB · Q · Shift+F10 · Menu key · `Edit ▸ Context card`, `Cartwheel at the pointer` · touch-hold | deliberate (PC-9 M8) | none |
+| # | Function | Homes | Verdict | Suggested fix | Verifier verdict |
+|---|---|---|---|---|---|
+| D-1 | Generate world | `File ▸ Generate world` (Ctrl+R) · short tablet `World ▸ Generate world` · WORLD dock button · phone sheet · EXTRAS alias "Run pipeline" | deliberate: Ruling DY ("File, after New world…"), `menus.gd::_build_generate_world_row` ("one row per command per bar") | none | CONFIRMED: File and short-bar World rows in the dumps; `menus.gd::_build_generate_world_row` exists; the dock button is `world_workspace._on_generate_pressed` |
+| D-2 | New World dialog | `File ▸ New world…` · short tablet `World ▸ Seed & size…` · welcome screen | deliberate: `menus.gd::_world` comment ("Two labels reaching the same dialog is an established shape") | none | CONFIRMED: `menus.gd::_world` comment "Two labels reaching the same dialog is an established shape" read |
+| D-3 | Storage locations | `File ▸ Change locations…` and `Preferences ▸ Storage locations…`, one dialog, two titles | deliberate: `DCC_SHELL_SPEC.md` §2.5 line 350 ("Same modal as File") | in the IA design pick one title or keep one row as a pointer | CONFIRMED: both rows in the dump (ids 17 and 56), `DCC_SHELL_SPEC.md` line 350 reads "Same modal as File"; windowed: both open the same dialog |
+| D-4 | Timeline | `Story ▸ Timeline` · Records signpost · CIVIL dock Timeline · phone STORY ▸ TIME · **and `Window ▸ Timeline`, which is a different act** (shows the strip) · the strip | signpost deliberate (PC-9 finding M3); the shared word is unclear | name the window toggle "Timeline strip" | CONFIRMED: `Window ▸ Timeline` is a region check (id 62), `Story ▸ Timeline` opens the timeline (windowed) |
+| D-5 | Journey planner | `Story ▸ Journey planner` · K: Shift+J · rail node · CIVIL dock Travel button · card "Plan journey from here" · phone STORY ▸ JOURNEYS and the CIVIL sheet row | deliberate: SM-2 / Ruling CK ("an additional entry point"), 2026-09-05 move. Shift+J is not rebindable and not in any menu column (`shortcuts_dialog.gd::UNLISTED`) | give the key a menu accelerator | CONFIRMED: `shortcuts_dialog.gd::UNLISTED` lists Shift+J; `app.gd::_unhandled_key_input` handles it |
+| D-6 | Travel library | `Story ▸ Travel library…` (Shift+L) · CIVIL dock button with the key hard-coded in its label "(⇧L)" | unclear | drop the hard-coded key text or read it from the live accelerator | CONFIRMED: `infrastructure_workspace.gd` button text is the literal "Travel library… (⇧L)" |
+| D-7 | Faction window | `Records ▸ Factions…` · `Story ▸ Faction history…` (history tab) · CIVIL dock "Open factions…" · rail node · faction rows in the dock · card "Open <faction>…" | deliberate (FH-1, PC-9 W6: one opener, `menus._open_factions`) | none | CONFIRMED: menu homes in the dumps; the card and rail rows read at their providers |
+| D-8 | Markdown vault | `Records ▸ Markdown vault…` · CIVIL dock Settlements button · scoped buttons on province, continent and culture rows · card Note… · RD Note tab · `Story ▸ Note for the selection` | deliberate (SM-1, PC-5) | none | CONFIRMED: menu homes in the dumps |
+| D-9 | Assistant | `Story ▸ Ask the assistant…` (Ctrl+J) · `Window ▸ Context panel ▸ Ask` (Ctrl+3) · card "Ask about this" · quick-bar chip · settings at `Preferences ▸ Assistant…` | deliberate (Rulings DY, EH item 3) | none | CONFIRMED: menu homes in the dumps |
+| D-10 | "Context panel" | two rows with this exact title in `Window`: the region check (id 61) and the submenu (id 2) | unclear (Ruling DY renamed the region toggle; no ruling on the clash) | rename the toggle "Show Context panel" | CONFIRMED: dump rows id 61 (check) and id 2 (submenu), both titled "Context panel"; windowed on the phone MENU: two rows with that title |
+| D-11 | Layer visibility | Layers popover · CARTO dock Layers · RD layers list · phone MAP "Visible layers" | deliberate for the popover (`layers_popover.gd` header, CA-09: shares one field); the RD list is unclear | keep one editor per surface class | CONFIRMED: read at `layers_popover.gd` and the CARTO dock |
+| D-12 | View field (data overlay) | popover · `Ring: SE View` · `Card: View field ▸` · keys 1 to 8 · phone MAP "View field" · CARTO dock "Data overlays…" · WORLD dock "Show productivity / fauna" | deliberate (ring and card are second presentations, `MAP_CONTEXT_SCOPE.md` §5.2) | none | CONFIRMED: read at the ring and card providers |
+| D-13 | Undo / redo | `Edit` rows · ↶ ↷ squares · Ctrl+Z / Ctrl+Y · `Ring: S` · phone undo chip · pen double-tap · tablet ☰ top level | deliberate | none | CONFIRMED: menu and square homes in the dumps |
+| D-14 | Theme | `Preferences ▸ Theme` · the ◐ square in the desktop and tablet menu bar · short tablet ☰ ▸ Toggle theme **and** ☰ ▸ Preferences ▸ Theme · phone ⋮ ▸ Theme · EXTRAS pointer. Three of the four homes flip dark and light; only the menu row can pick Follow system | deliberate (DS-03, phone canvas, the ◐ square's own tooltip; `_build_theme_submenu` header) | none | CONFIRMED: Theme row, the ◐ square and the short bar's ☰ ▸ Toggle theme all present |
+| D-15 | Measure | `Pal`/M · `Ring: E` · `Card: Measure from here` · mode chips (SCULPT · PAINT · MEASURE) in the options bar · phone MAP grid | deliberate (second presentations) | none | CONFIRMED: read at `global_tools.gd` |
+| D-16 | Save, Close | File rows · phone ⋮ ▸ Save project, Close world | deliberate (phone canvas `hMenu`) | none | CONFIRMED: phone ⋮ popover rows read at `dcc_shell.gd::_build_phone_overflow` |
+| D-17 | Export data | `File ▸ Export ▸ GIS / GeoJSON` · WORLD dock "Export GeoJSON…" · RD Region "Send to Data ▸ Export" · Data manager routes | deliberate routes (SM-3), unclear for the WORLD dock button | one home plus pointers | CONFIRMED: read at the dock and the data manager routes |
+| D-18 | Import | `Records ▸ Import ▸ Heightmaps` and WORLD dock "Load heightmap…" (opens that route); `Records ▸ Import ▸ World Data` and `File ▸ Open project…` ("same loader") | deliberate, stated in the route text | none | CONFIRMED: read at the route text |
+| D-19 | World data tables | `Records ▸ World data tables…` · WORLD dock World data · RD buttons | deliberate (reference's own buttons) | none | CONFIRMED: menu row and dock button read |
+| D-20 | Marker style | `Assets ▸ Marker style` and CARTO dock Style, one stored value | unclear: `menus.gd` says F31 moved the Preferences copy to CARTO ▸ Style and left the Assets one | keep the CARTO one; drop or point the Assets one | CONFIRMED: dump rows `Assets ▸ Marker style` (ids 627-637); `menus.gd` comment names F31 |
+| D-21 | Lighting and relief | `Preferences ▸ Lighting rig defaults`, `Relief exaggeration` (defaults for the next Generate) and CARTO dock Relief & light (live look) | unclear: related, different state | label the Preferences rows "…for new worlds" | CONFIRMED: dump rows read |
+| D-22 | 3D height | `Preferences ▸ 3D height` · 3D card · phone MAP slider | deliberate (one state, `View3D.set_height`) | none | CONFIRMED: dump row `Preferences ▸ 3D height` (id 13) |
+| D-23 | Landmark types | `Assets ▸ Landmark types…` and CIVIL dock Landmarks | deliberate (Ruling EH item 2) | none | CONFIRMED: dump row `Assets ▸ Landmark types…` (id 503) |
+| D-24 | Quick bar editing | `Preferences ▸ Quick bar…` · ＋ chip · row right-click · phone MENU ▸ Quick ▸ Customise… | deliberate (CQ-3, CQ-6) | none | CONFIRMED: read at `quick_bar.gd` and the Preferences row (id 902) |
+| D-25 | Stylus pressure | `Preferences ▸ Stylus ▸ Pressure controls` and each brush's own options row | deliberate (the tooltip says so) | none | CONFIRMED: dump shows the `Pressure controls` band under Stylus |
+| D-26 | Keyboard | `Help ▸ Keyboard reference…` (read-only) and `Preferences ▸ Keyboard shortcuts…` (rebind) | deliberate (PC-9) | none | CONFIRMED: both rows in the dump |
+| D-27 | "Clear" of derived data | `Preferences ▸ Clear caches…` · `Atlas cache ▸ Clear atlas cache now…` · WORLD dock "Clear this world's atlas" · `Undo history ▸ Clear undo history now` | unclear: four scopes, near-identical wording | one Memory group, scope in the label | CONFIRMED: all four rows in the dump (ids 59, 149, 22, and the WORLD dock button `Clear this world's atlas`) |
+| D-28 | Selection history | `Edit ▸ Previous / Next selection` · RD ◀ ▶ · Recent & bookmarks module | deliberate (PC-1, PC-4) | none | CONFIRMED: dump rows and the module |
+| D-29 | Domain switch | rail · `Window ▸ Workspace` · phone domain tab and fan · card "…in CIVIL ›" | deliberate | none | CONFIRMED: read at `DccShell` rail and the phone tabs |
+| D-30 | Opening the card and ring | RMB · Q · Shift+F10 · Menu key · `Edit ▸ Context card`, `Cartwheel at the pointer` · touch-hold | deliberate (PC-9 M8) | none | CONFIRMED: windowed on desktop: RMB opened the card, Q opened the ring, `Edit ▸ Context card` opened the card |
 
 ### 3.2 Misplacements (home contradicts the function's domain or a ruling)
 
-| # | Function and home | Why it is misplaced | Symbol | Suggested fix |
-|---|---|---|---|---|
-| P-1 | `Preferences` holds actions: Clear caches…, Rescan devices…, Try the GPU again, Refine detail / viewshed for the current view, Export / Import / Clear atlas, Enter / Leave deep detail now, Stylus tester…, Reset to default settings… | a preference is a stored choice; these are verbs. Ruling U (2026-09-21) put Refine detail there, the rest has no ruling | `menus.gd::_build_atlas_cache_menu`, `_build_tiled_lod_menu`, `_preferences` | Ruling IA: verbs go to the domain they act on, settings stay |
-| P-2 | `Assets ▸ Marker style` | a map display style, not an asset; CARTO ▸ Style holds the same value | `menus.gd::_build_marker_style_menu` | see D-20 |
-| P-3 | Generation rules window opens only from the **place editor** (`place_editor_window.gd::_build_layout`, "Generation rules… ↗") although it is world-level (`generation_rules_window.gd` header: "World-level … not per-faction"); no menu row, no command-index row, no dock entry | a world setting behind a per-place editor | `place_editor_window.gd::_build_layout` | Records or CIVIL ▸ Settlements, with a command-index row |
-| P-4 | Settlement types… only in the CIVIL **Factions** dock category | the window edits settlement bundles | `civilization_workspace.gd::_fill_factions`, `settlement_types_window.gd` | CIVIL ▸ Settlements; add a command-index row |
-| P-5 | `Edit ▸ Reset generation parameters` and `Reset one stage` | WORLD functions under Edit on the desktop, under World on the short tablet bar: the home depends on the form | `menus.gd::_build_reset_generation`, `_world` | one home, with WORLD as the domain |
-| P-6 | `Edit ▸ Find on map…` | it is the application's command and entity search (`.` scope, `n` notes, `f`, `s`, `r`…), named for its smallest job | `dcc_shell.gd::SEARCH_SCOPES` | rename to "Search…" and move to a top-level key |
-| P-7 | `Window` carries map-view items (3D view, 3D capability, Diagnostics overlay) and there is no View menu; the command index files "Zoom to fit" and "Point sample" under a group "View" that no menu has | the retired View menu left no home | `menus.gd::_window`, `command_index.gd::EXTRAS` | a View home for 3D, fit, layers |
-| P-8 | `Card: Select culture: <name>` sits in the INFO band | it changes the selection, not a reading | `civilization_workspace.gd::context_actions` (`civ.select_culture`) | OBJECT band |
-| P-9 | `Records ▸ Check frozen towns…`, `Re-lay all frozen towns…` | town-layout maintenance (CIVIL / CARTO work) under the data menu's TECHNICAL band | `menus.gd::_data` | review under Ruling IA |
-| P-10 | `Story ▸ Draw a conflict` is the only tool with a menu row; every other tool has none, and Conflict has no ring slot | inconsistent: a tool reachable by menu in one case only | `menus.gd::_story` | tool rows are generated from the registry or none are |
-| P-11 | CARTO right dock shows the ramp stops and the layer list with nothing selected, duplicating the CARTO dock | the Context panel is meant to follow the selection (Ruling DY) | `right_dock.gd` ramp and layers builders | leave to the dock, keep the panel for the selection |
-| P-12 | Three names for one tool: palette and command index "Point of interest", options bar and assistant "Pins", icon family "POI" | naming drift | `cartography_workspace.gd` tool registration, `llm` `TOOL_REVIEW` | one name |
+| # | Function and home | Why it is misplaced | Symbol | Suggested fix | Verifier verdict |
+|---|---|---|---|---|---|
+| P-1 | `Preferences` holds actions: Clear caches…, Rescan devices…, Try the GPU again, Refine detail / viewshed for the current view, Export / Import / Clear atlas, Enter / Leave deep detail now, Stylus tester…, Reset to default settings… | a preference is a stored choice; these are verbs. Ruling U (2026-09-21) put Refine detail there, the rest has no ruling | `menus.gd::_build_atlas_cache_menu`, `_build_tiled_lod_menu`, `_preferences` | Ruling IA: verbs go to the domain they act on, settings stay | CONFIRMED: every named row is under `Preferences` in the dump (Clear caches…, Try the GPU again, Atlas cache ▸ Refine/Export/Import/Clear, Tiled LOD ▸ Enter/Leave deep detail, Stylus ▸ tester, Reset to default settings…) |
+| P-2 | `Assets ▸ Marker style` | a map display style, not an asset; CARTO ▸ Style holds the same value | `menus.gd::_build_marker_style_menu` | see D-20 | CONFIRMED: dump `Assets ▸ Marker style`; `menus.gd` header says F31 moved the Preferences copy |
+| P-3 | Generation rules window opens only from the **place editor** (`place_editor_window.gd::_build_layout`, "Generation rules… ↗") although it is world-level (`generation_rules_window.gd` header: "World-level … not per-faction"); no menu row, no command-index row, no dock entry | a world setting behind a per-place editor | `place_editor_window.gd::_build_layout` | Records or CIVIL ▸ Settlements, with a command-index row | CONFIRMED: only caller of `generation_rules_window.open()` is `place_editor_window.gd` ("Generation rules… ↗"); no menu, index or dock entry (grep of the shell) |
+| P-4 | Settlement types… only in the CIVIL **Factions** dock category | the window edits settlement bundles | `civilization_workspace.gd::_fill_factions`, `settlement_types_window.gd` | CIVIL ▸ Settlements; add a command-index row | CONFIRMED: only caller of `open_settlement_types()` is `civilization_workspace.gd::_fill_factions` |
+| P-5 | `Edit ▸ Reset generation parameters` and `Reset one stage` | WORLD functions under Edit on the desktop, under World on the short tablet bar: the home depends on the form | `menus.gd::_build_reset_generation`, `_world` | one home, with WORLD as the domain | CONFIRMED: desktop dump has the rows under Edit, the short-tablet dump has them under World |
+| P-6 | `Edit ▸ Find on map…` | it is the application's command and entity search (`.` scope, `n` notes, `f`, `s`, `r`…), named for its smallest job | `dcc_shell.gd::SEARCH_SCOPES` | rename to "Search…" and move to a top-level key | CONFIRMED: `dcc_shell.gd::SEARCH_SCOPES` has eight scopes including notes and commands |
+| P-7 | `Window` carries map-view items (3D view, 3D capability, Diagnostics overlay) and there is no View menu; the command index files "Zoom to fit" and "Point sample" under a group "View" that no menu has | the retired View menu left no home | `menus.gd::_window`, `command_index.gd::EXTRAS` | a View home for 3D, fit, layers | CONFIRMED: `command_index.gd::EXTRAS` files "Zoom to fit" and "Point sample" under group "View"; no View menu in any dump |
+| P-8 | `Card: Select culture: <name>` sits in the INFO band | it changes the selection, not a reading | `civilization_workspace.gd::context_actions` (`civ.select_culture`) | OBJECT band | CONFIRMED: `civilization_workspace.gd::context_actions` builds `civ.select_culture` with `"section": "info"` and its callable is `app.select("culture", …)`; whether that belongs in OBJECT is a judgement |
+| P-9 | `Records ▸ Check frozen towns…`, `Re-lay all frozen towns…` | town-layout maintenance (CIVIL / CARTO work) under the data menu's TECHNICAL band | `menus.gd::_data` | review under Ruling IA | CONFIRMED: dump rows under Records |
+| P-10 | `Story ▸ Draw a conflict` is the only tool with a menu row; every other tool has none, and Conflict has no ring slot | inconsistent: a tool reachable by menu in one case only | `menus.gd::_story` | tool rows are generated from the registry or none are | CONFIRMED: `Story ▸ Draw a conflict` is the only tool row in any menu (dump); Conflict has no ring slot (`civilization_workspace.ring_slots`) |
+| P-11 | CARTO right dock shows the ramp stops and the layer list with nothing selected, duplicating the CARTO dock | the Context panel is meant to follow the selection (Ruling DY) | `right_dock.gd` ramp and layers builders | leave to the dock, keep the panel for the selection | CONFIRMED: right dock builds the ramp stops (`right_dock.gd::_build_stops`) with nothing selected; judgement stands |
+| P-12 | Three names for one tool: palette and command index "Point of interest", options bar and assistant "Pins", icon family "POI" | naming drift | `cartography_workspace.gd` tool registration, `llm` `TOOL_REVIEW` | one name | PARTLY: palette label "Point of interest" (`cartography_workspace.gd`), the assistant text says "Arm Pins" (`actions.rs`), the code says "Pins tool"; the options bar label itself was not found as "Pins" |
 
 ### 3.3 Dead entries (do nothing, are unreachable, or call nothing)
 
 "Disabled with a reason" rows are listed because they are visible controls that cannot act; whether to keep them is the
 design's call.
 
-| # | Entry | Evidence | Symbol |
-|---|---|---|---|
-| X-1 | `File ▸ Export ▸ Print sheet (PDF)…`, `VTT battle map (grid + walls)…` | unconditional `_todo`; no writer exists | `menus.gd::_build_file_export` |
-| X-2 | `Preferences ▸ Anti-aliasing · anisotropy`, `3D viewport defaults` | unconditional `_todo` (the second one's tooltip describes behaviour that does not exist) | `menus.gd::_preferences` |
-| X-3 | `Multi-GPU mode ▸ Split tiles`, `Alternate frames`; `Fallback ▸ Reduce working res` | disabled radios, "Not built" | `menus.gd::_build_gpu_mode_menu`, `_build_gpu_fallback_menu` |
-| X-4 | Six route rows: `Import ▸ Maps`, `Sources ▸ External / Connected / Registry`, `Validation ▸ Check Data`, `Repair / Normalize` | `kind: "gap"`; the pane shows the reason and a disabled "Run" chip | `data_manager_window.gd::ROUTES`, route pane footer |
-| X-5 | Data manager validation "Locate" button on every row | `func(): pass`, always disabled | `data_manager_window.gd::_checks_locate` |
-| X-6 | CARTO right dock ▸ ACTIONS ▸ **Compare** | handler is `func(): pass`, `disabled = true` ("§1.9's own (mock)") | `right_dock.gd::_build_stops` (`compare_btn`) |
-| X-7 | Timeline strip: the six layer toggles (Climate, Population, Economy, Politics, Infrastructure, Warfare) | record the choice; "no layer renders yet" (the strip prints that note) | `dcc_shell.gd::TL_LAYERS`, `TL_LAYER_NOTE` |
-| X-8 | Measure options bar, Distance and Bearing: "— 3 canvas options unbuilt" | a label for three absent options | `tool_bar.gd::_build_measure_options` (the `_bar_hint` call) |
-| X-9 | `Preferences ▸ Brush edge sliders (tablet)` **on the phone** | built for every touch form; `edge_sliders.gd` header says never on the phone | `menus.gd::_preferences` (the `is_touch` branch) |
-| X-10 | `Help ▸ Documentation` | disabled with a reason in every exported build and on Android; works only from the project folder | `menus.gd::_help`, `_docs_dir` |
-| X-11 | Command-index pointers that never run: **Zoom to fit** (no desktop control exists, G-1), Point sample, Theme, Landmark icons, Landmark label style, Records (was World), and the four aliases Import image, Notes for this place, Right dock, Run pipeline | `search_block` returns "This row points to where the command lives; it does not run." | `command_index.gd::EXTRAS`, `search_block` |
-| X-12 | Retired and unused ids: `ID_PREF_QUALITY` 53 (no row), `ID_WORLD_TIMELINE` 722 (no row, still named in the assistant's `DESC_ONLY` as `menu:world_timeline`), `ID_IMPORT_IMAGE` 32 (retired). **Id collision:** `ID_DESELECT` and `ID_LOD_EXPORT_ATLAS` are both 82 (separate popups, so no clash today; the quick-bar pin key `menu:82` is disambiguated by `CommandIndex._disambiguate_pin_keys`) | `menus.gd` constants | `llm_actions.gd::pick_name` already works around it |
-| X-13 | Assistant tool list disagrees with the shell's: the static scan (`data/action_static_sources.json`, `tools`) finds `journey` (an `arm_tool("journey")` literal; no palette cell or registry entry) and misses `territory_lasso` (armed through a variable); `TOOL_REVIEW` follows the scan | read, not run | `cartalith-llm/data/action_static_sources.json`, `actions.rs::TOOL_REVIEW`, `app.gd::_domain_tools` |
-| X-14 | Windows that say what is not built: faction emblem, diplomacy and treaties, hand-written political entries (`faction_roster_window.gd`, "Not built" section), the place editor's list of absent fields | stated gaps drawn as content | `faction_roster_window.gd::_build_gaps`, `place_editor_window.gd` |
-| X-15 | Fallback branches that cannot run any more: the `CTX_*_TODO` rows ("Not built yet … comes later with the Context panel") and the `SELECTION_HISTORY_TODO` rows; the Context panel and selection history are built | `_context_tab_ready` is true whenever the host has the methods | `menus.gd::_build_context_panel_menu`, `_build_selection_rows` |
-| X-16 | `Window ▸ Context panel ▸ Pin to the current subject` and `Follow the selection` **on the phone**: the rows are built and live-looking (Ruling DX PQ13 keeps five rows), but the phone has no pin (`app.gd::open_context_tab` comment, "The phone has no pin (§3.11)"): `pin_context_panel` answers false and the row says there is nothing to pin; Follow does nothing | `menus.gd::_build_context_panel_menu`, `app.gd::pin_context_panel`, `follow_selection` |
-| X-17 | Negative result: menu handlers call no missing method: every `_host.`, `_shell.` and `_bridge.` call in `menus.gd` resolves, and every `has_method` guard names a method that exists (checked by script, 2026-11-29) | -- | -- |
+| # | Entry | Evidence | Symbol | Verifier verdict |
+|---|---|---|---|---|
+| X-1 | `File ▸ Export ▸ Print sheet (PDF)…`, `VTT battle map (grid + walls)…` | unconditional `_todo`; no writer exists | `menus.gd::_build_file_export` | CONFIRMED: `_todo` calls read; windowed row read shows both disabled |
+| X-2 | `Preferences ▸ Anti-aliasing · anisotropy`, `3D viewport defaults` | unconditional `_todo` (verifier: the tooltips say truthfully what is and is not wired; 3D height is wired, detail, light and flatten are not) | `menus.gd::_preferences` | PARTLY: both rows are unconditional `_todo`; the claim that the 3D viewport defaults tooltip "describes behaviour that does not exist" is wrong, it states what is and is not wired (3D height is wired, detail and light are not). Its text does name `Preferences ▸ Graphics ▸ 3D height`, which is valid (GRAPHICS is a band) |
+| X-3 | `Multi-GPU mode ▸ Split tiles`, `Alternate frames`; `Fallback ▸ Reduce working res` | disabled radios, "Not built" | `menus.gd::_build_gpu_mode_menu`, `_build_gpu_fallback_menu` | CONFIRMED: `set_item_disabled` on all three radios (`menus.gd::_build_gpu_mode_menu`, `_build_gpu_fallback_menu`) |
+| X-4 | Six route rows: `Import ▸ Maps`, `Sources ▸ External / Connected / Registry`, `Validation ▸ Check Data`, `Repair / Normalize` | `kind: "gap"`; the pane shows the reason and a disabled "Run" chip | `data_manager_window.gd::ROUTES`, route pane footer | CONFIRMED: `data_manager_window.gd::ROUTES` has exactly six `"kind": "gap"` entries |
+| X-5 | Data manager validation "Locate" button on every row | `func(): pass`, always disabled | `data_manager_window.gd::_checks_locate` | CONFIRMED: `_checks_locate` is `func(): pass` and disabled |
+| X-6 | CARTO right dock ▸ ACTIONS ▸ **Compare** | handler is `func(): pass`, `disabled = true` ("§1.9's own (mock)") | `right_dock.gd::_build_stops` (`compare_btn`) | CONFIRMED: `right_dock.gd::_build_stops` builds Compare with `func(): pass` and `disabled = true` |
+| X-7 | Timeline strip: the six layer toggles (Climate, Population, Economy, Politics, Infrastructure, Warfare) | record the choice; "no layer renders yet" (the strip prints that note) | `dcc_shell.gd::TL_LAYERS`, `TL_LAYER_NOTE` | CONFIRMED: `dcc_shell.gd::TL_LAYER_NOTE` reads "they record which layer you want; no layer renders yet" |
+| X-8 | Measure options bar, Distance and Bearing: "— 3 canvas options unbuilt" | a label for three absent options | `tool_bar.gd::_build_measure_options` (the `_bar_hint` call) | CONFIRMED: `tool_bar.gd::_build_measure_options` prints "— 3 canvas options unbuilt" |
+| X-9 | `Preferences ▸ Brush edge sliders (tablet)` **on the phone** | built for every touch form; `edge_sliders.gd` header says never on the phone | `menus.gd::_preferences` (the `is_touch` branch) | CONFIRMED: `menus.gd::_preferences` builds it under `DccTheme.is_touch()` (phone included); `edge_sliders.gd` header says tablet only |
+| X-10 | `Help ▸ Documentation` | disabled with a reason in every exported build and on Android; works only from the project folder | `menus.gd::_help`, `_docs_dir` | PARTLY: the row is disabled with its reason whenever `_docs_dir()` finds no README.md two or one level above `res://`; windowed under a scratch project outside the repository it was disabled. "Every exported build" is a little strong: `_docs_dir`'s own comment says an exported build run from inside the repository has the documents; it is by design, not a fault |
+| X-11 | Command-index pointers that never run: **Zoom to fit** (no desktop control exists, G-1), Point sample, Theme, Landmark icons, Landmark label style, Records (was World), and the four aliases Import image, Notes for this place, Right dock, Run pipeline | `search_block` returns "This row points to where the command lives; it does not run." | `command_index.gd::EXTRAS`, `search_block` | CONFIRMED: ten `kind=action` rows in the dump; `command_index.gd::search_block` returns the "does not run" text; windowed on desktop: `. zoom to fit` lists "ZOOM TO FIT, View menu" (1 of 504 commands) and pressing it left the zoom at 1.6349 (section 7.2) |
+| X-12 | Retired and unused ids: `ID_PREF_QUALITY` 53 (no row), `ID_WORLD_TIMELINE` 722 (no row, still named in the assistant's `DESC_ONLY` as `menu:world_timeline`), `ID_IMPORT_IMAGE` 32 (retired). **Id collision:** `ID_DESELECT` and `ID_LOD_EXPORT_ATLAS` are both 82 (separate popups, so no clash in dispatch; both dump rows carry `pin=menu:82` and only Deselect is pinnable, because `Atlas cache ▸ Export atlas…` is never pinnable (`CommandIndex.UNSAFE_OPEN_HANDLERS`), so `_disambiguate_pin_keys` never fires: a latent collision, not a resolved one) | `menus.gd` constants | `llm_actions.gd::pick_name` already works around it | PARTLY: ids 53, 722 and 32 and the shared value 82 are confirmed (184 `ID_*` constants, exactly one duplicate value). The mechanism is wrong: `_disambiguate_pin_keys` does not engage, because `Atlas cache ▸ Export atlas…` is never pinnable (`UNSAFE_OPEN_HANDLERS` holds `_refresh_atlas_cache_menu`), so both dump rows keep `pin=menu:82` and only Deselect can be pinned. The collision is latent, not resolved |
+| X-13 | Assistant tool list disagrees with the shell's: the static scan (`data/action_static_sources.json`, `tools`) finds `journey` (an `arm_tool("journey")` literal; no palette cell or registry entry) and misses `territory_lasso` (armed through a variable); `TOOL_REVIEW` follows the scan | read, not run | `cartalith-llm/data/action_static_sources.json`, `actions.rs::TOOL_REVIEW`, `app.gd::_domain_tools` | CONFIRMED: `data/action_static_sources.json` `tools` holds `journey` and not `territory_lasso` |
+| X-14 | Windows that say what is not built: faction emblem, diplomacy and treaties, hand-written political entries (`faction_roster_window.gd`, "Not built" section), the place editor's list of absent fields | stated gaps drawn as content | `faction_roster_window.gd::_build_gaps`, `place_editor_window.gd` | CONFIRMED: read at `faction_roster_window.gd::_build_gaps` |
+| X-15 | Fallback branches that cannot run any more: the `CTX_*_TODO` rows ("Not built yet … comes later with the Context panel") and the `SELECTION_HISTORY_TODO` rows; the Context panel and selection history are built | `_context_tab_ready` is true whenever the host has the methods | `menus.gd::_build_context_panel_menu`, `_build_selection_rows` | CONFIRMED: `app.gd::context_tabs()` always returns inspect, note, ask, so every `CTX_*_TODO` branch is unreachable; their text still names `Story ▸ Notes for this place` and `Story ▸ Assistant panel…`, rows that no longer exist |
+| X-16 | `Window ▸ Context panel ▸ Pin to the current subject` and `Follow the selection` **on the phone** | the rows are built and live-looking (Ruling DX PQ13 keeps five rows), but the phone has no pin (`app.gd::open_context_tab` comment, "The phone has no pin (§3.11)"): `pin_context_panel` answers false and the row says there is nothing to pin; Follow does nothing | `menus.gd::_build_context_panel_menu`, `app.gd::pin_context_panel`, `follow_selection` | CONFIRMED: `app.gd::pin_context_panel` returns `right_dock_ctrl.pin()`, which returns false when `_panel_chrome()` is false (phone); `follow()` returns at once when not pinned. Windowed on the phone: MENU ▸ Window ▸ Context panel lists Pin and Follow as ordinary rows whose text describes a banner the phone lacks; Pin was enabled, pressing it changed nothing visible (frame `phone_window_context_panel_sub`) |
+| X-17 | Negative result: menu handlers call no missing method: every `_host.`, `_shell.` and `_bridge.` call in `menus.gd` resolves, and every `has_method` guard names a method that exists (checked by script, 2026-11-29) | -- | -- | NOT RE-RUN: a negative result. The verifier did not repeat the script |
 
 ### 3.4 Stale text (menu paths that no longer exist)
 
 Strings the user reads that name a row by its old place. None changes behaviour.
 
-| # | Text | Where | Should read |
-|---|---|---|---|
-| T-1 | "load an asset pack first — File ▸ Import asset pack" | `cartography_workspace.gd:1699` (status hint) | Assets ▸ Import asset pack .zip… |
-| T-2 | "no asset pack loaded — File ▸ Import asset pack" (shown on the disabled "Stamp armed icon here" card row, seen in the dump) | `cartography_workspace.gd:1059`, `:1552` | same |
-| T-3 | "importable by Assets ▸ Import pack…" | `asset_library_window.gd:4672` | Import asset pack .zip… |
-| T-4 | "(Data ▸ Travel library ⇧L)" | `journey_planner_view.gd:1970` | Story ▸ JOURNEYS ▸ Travel library… (Shift+L) |
-| T-5 | "in Data ▸ Markdown vault" | `data_manager_window.gd:501` | Records ▸ Markdown vault… |
-| T-6 | "Use Data > Vault > Refresh index." (a note the assistant reads) | `llm_place_facts.gd:342` | the vault window's Refresh index button |
-| T-7 | button "Send to Data ▸ Export" | `right_dock.gd` (Region actions) | File ▸ Export ▸ Maps |
-| T-8 | "Preferences ▸ Memory ▸ Clear caches" | `app.gd:7485`, `world_workspace.gd:1478` | Preferences ▸ Clear caches… (Memory is a band, not a submenu) |
+| # | Text | Where | Should read | Verifier verdict |
+|---|---|---|---|---|
+| T-1 | "load an asset pack first — File ▸ Import asset pack" | `cartography_workspace.gd:1699` (status hint) | Assets ▸ Import asset pack .zip… | CONFIRMED: string in `cartography_workspace.gd` ("File ▸ Import asset pack"); the row is `Assets ▸ Import asset pack .zip…` |
+| T-2 | "no asset pack loaded — File ▸ Import asset pack" (shown on the disabled "Stamp armed icon here" card row, seen in the dump) | `cartography_workspace.gd:1059`, `:1552` | same | CONFIRMED: two strings in `cartography_workspace.gd` |
+| T-3 | "importable by Assets ▸ Import pack…" | `asset_library_window.gd:4672` | Import asset pack .zip… | CONFIRMED: string in `asset_library_window.gd` ("Assets ▸ Import pack…") |
+| T-4 | "(Data ▸ Travel library ⇧L)" | `journey_planner_view.gd:1970` | Story ▸ JOURNEYS ▸ Travel library… (Shift+L) | CONFIRMED: string in `journey_planner_view.gd` |
+| T-5 | "in Data ▸ Markdown vault" | `data_manager_window.gd:501` | Records ▸ Markdown vault… | CONFIRMED: string in `data_manager_window.gd` |
+| T-6 | "Use Data > Vault > Refresh index." (a note the assistant reads) | `llm_place_facts.gd:342` | the vault window's Refresh index button | CONFIRMED: string in `llm_place_facts.gd` |
+| T-7 | button "Send to Data ▸ Export" | `right_dock.gd` (Region actions) | File ▸ Export ▸ Maps | CONFIRMED: button text in `right_dock.gd` |
+| T-8 | "Preferences ▸ Memory ▸ Clear caches" | `app.gd:7485`, `world_workspace.gd:1478` | **not stale** (verifier): MEMORY is a labelled band of the Preferences menu and Clear caches… sits under it; the same holds for "Preferences ▸ Graphics ▸ …" and "Preferences > Tiles & LOD > …" | WRONG: `Preferences` has the bands PERFORMANCE, GRAPHICS, TILES & LOD, MEMORY and APPLICATION (separators in the dump), and Clear caches… sits under MEMORY, so "Preferences ▸ Memory ▸ Clear caches" is a correct path. The same holds for "Preferences ▸ Graphics ▸ …" and "Preferences > Tiles & LOD > …" (not stale) |
+| T-9 | "(Render ▸ Display)" in the exported PNG colour-space tooltip | `data_manager_window.gd` (the colour-space row of the export route) | Preferences ▸ Colour management signpost, or CARTO ▸ Colours ▸ Colour management; there is no Render menu | ADDED by the verifier: `data_manager_window.gd` row tooltip names "Render ▸ Display"; no Render menu exists in any dump |
+| T-10 | "World ▸ Generate" (and "World ▸ Terrain ▸ Sculpt") used as a path in about a dozen user-visible strings | `tool_bar.gd` (Sculpt and Paint tooltip), `civilization_workspace.gd` (three notes), `infrastructure_workspace.gd`, `world_workspace.gd`, `right_dock.gd`, `new_world_dialog.gd` | **judgement:** these name the WORLD domain's Generate category (rail node Generate), not a menu. No menu is called World on the desktop, the wide tablet or the phone (Records since Ruling DY); the short tablet bar has one. A reader looking for the menu will not find it: say "WORLD dock ▸ Generate" | ADDED by the verifier (judgement): see the row; the strings were found by a scan of non-comment lines for `World ▸` |
 
 ### 3.5 Gaps per form (a function with no home on a form)
 
-| # | Gap | Form | Detail and symbol | Suggested fix |
-|---|---|---|---|---|
-| G-1 | **No fit, reset-view or zoom control** | desktop | the navpad is built only when touch (`viewport_host.gd::_build_navpad`); `reset_view` has no key, no menu row, no double-click; the index lists a "Zoom to fit" pointer that runs nothing | add a View home: Reset view (a key plus a row), zoom −/+ rows |
-| G-2 | Backspace-only functions: drop the last Measure point, drop the last lasso vertex | tablet, phone | `app.gd::register_tool_backspace_handler` is called by `global_tools.gd` (measure) and `civilization_workspace.gd` (lasso); no button; the options bar only offers Clear and Discard | an "Undo point" chip on those two tools |
-| G-3 | Keys with no menu column: Shift+J, keys 1 to 8, Menu key, Ctrl+Y, Esc, Space-hold | desktop | `shortcuts_dialog.gd::UNLISTED` lists them; Shift+J, 1 to 8 and Ctrl+Y are not rebindable | register as rows or `Shortcut` resources |
-| G-4 | Cartwheel and card rows absent | phone | stated drop (Ruling DX PQ10): the phone uses hold and the fan | none |
-| G-5 | Context panel modules (10) and Reset panel | phone | Ruling DY: the phone has the selection sheet, no module tabs, so History, Economy, Military, Faith, Territory, City layout, Here, Routes, Links, Recent & bookmarks have no tab. Most reach a window by another door (faction roster, place editor, city viewer) | decide in Ruling IA whether the sheet gets modules |
-| G-6 | Previous / Next context window | tablet, phone | no trail on touch (`ContextWindow.applies()`) | none |
-| G-7 | **Dock-only actions are not in the command index, the quick bar, or the assistant** | all forms | the index is menu rows, 14 tools, 156 parameters and 10 pointers (`CommandIndex.build`). At least 38 named dock actions, plus the 18 style presets and their variants, have no row: New seed, Center landmasses, Load heightmap…, Infer tectonics, Bake ALL levels & finalize, Un-finalize, Clear this world's atlas, Erode (droplet), Carve fjords, Show productivity / fauna, Auto-populate world, Seed villages, Undo village seeding, Clear places & routes, Recompute civilisation, Run landmark pass, arm all / off, Generate roads, Clear ways & journeys, Settlement types…, Recalculate territories, Generate provinces, Clear territory, Analyse contested borders, Run diffusion, Match trade flows, Add year, Simulate, Generate labels, Place this family, Clear all icons or labels, Save look, Load look, the style presets and variants, Paint on the map, Fill an area, colour layers, Data overlays… | a shared action registry that docks, menus, the index and the assistant all read |
-| G-8 | Tools with no cartwheel slot | all | Territory lasso, Conflict, Point of interest; the eight sculpt presets | add slots or a "More" sub-ring |
-| G-9 | Rail nodes (10) | phone | no rail; the sheet is one accordion per domain; the Journey planner node is STORY ▸ JOURNEYS and the CIVIL sheet row | none |
-| G-10 | Window ▸ Open panels in their own window | tablet, phone | disabled with reason, absent | none |
-| G-11 | Planner opens in its own window | desktop only | `app.gd::planner_in_window`; tablet and phone swap the main view (Ruling DY PQ4) | none |
-| G-12 | Pen link, handedness, UI scale | desktop | absent by design | none |
+| # | Gap | Form | Detail and symbol | Suggested fix | Verifier verdict |
+|---|---|---|---|---|---|
+| G-1 | **No fit, reset-view or zoom control** | desktop | the navpad is built only when touch (`viewport_host.gd::_build_navpad`); `reset_view` has no key, no menu row, no double-click; the index lists a "Zoom to fit" pointer that runs nothing | add a View home: Reset view (a key plus a row), zoom −/+ rows | CONFIRMED: windowed on the desktop, the wheel zoomed the map (1.236 to 1.635, the positive control); Home, 0, keypad 0, =, -, +, keypad + and -, End, each alone and with Ctrl, changed nothing; no control with the tooltip Reset view, Zoom in or Zoom out is on screen; the eight menus hold no row naming fit, zoom or reset view (the one "zoom" hit is Tiled LOD, Auto on zoom); `viewport_host.gd::_build_navpad` returns at once when not touch. The same windowed pass found the navpad on the tablet (zoom 1.984, in twice 3.615, Reset view 1.500) and on the phone (3.467, 6.318, 3.467; MAP sheet Fit world) |
+| G-2 | Backspace-only functions: drop the last Measure point, drop the last lasso vertex | tablet, phone | `app.gd::register_tool_backspace_handler` is called by `global_tools.gd` (measure) and `civilization_workspace.gd` (lasso); no button; the options bar only offers Clear and Discard | an "Undo point" chip on those two tools | CONFIRMED: `register_tool_backspace_handler` is called only by `global_tools.gd` (measure) and `civilization_workspace.gd` (lasso); `_measure_drop_last` and `_lasso_drop_last` have no other caller |
+| G-3 | Keys with no menu column: Shift+J, keys 1 to 8, Menu key, Ctrl+Y, Esc, Space-hold | desktop | `shortcuts_dialog.gd::UNLISTED` lists them; Shift+J, 1 to 8 and Ctrl+Y are not rebindable | register as rows or `Shortcut` resources | CONFIRMED: `shortcuts_dialog.gd::UNLISTED` has all six keys (it also lists Delete / Backspace) |
+| G-4 | Cartwheel and card rows absent | phone | stated drop (Ruling DX PQ10): the phone uses hold and the fan | none | CONFIRMED: the phone MENU root reported Edit with 14 rows (windowed), against 18 in the desktop dump; the four missing are Previous and Next context window, Context card and Cartwheel at the pointer (Ruling DX PQ10) |
+| G-5 | Context panel modules (10) and Reset panel | phone | Ruling DY: the phone has the selection sheet, no module tabs, so History, Economy, Military, Faith, Territory, City layout, Here, Routes, Links, Recent & bookmarks have no tab. Most reach a window by another door (faction roster, place editor, city viewer) | decide in Ruling IA whether the sheet gets modules | CONFIRMED: `menus.gd::_build_context_panel_menu` skips the MODULES band on the phone. Added: bookmarks have no phone home at all (G-13) |
+| G-6 | Previous / Next context window | tablet, phone | no trail on touch (`ContextWindow.applies()`) | none | CONFIRMED: read |
+| G-7 | **Dock-only actions are not in the command index, the quick bar, or the assistant** | all forms | the index is menu rows, 14 tools, 156 parameters and 10 pointers (`CommandIndex.build`). At least 38 named dock actions, plus the 18 style presets and their variants, have no row: New seed, Center landmasses, Load heightmap…, Infer tectonics, Bake ALL levels & finalize, Un-finalize, Clear this world's atlas, Erode (droplet), Carve fjords, Show productivity / fauna, Auto-populate world, Seed villages, Undo village seeding, Clear places & routes, Recompute civilisation, Run landmark pass, arm all / off, Generate roads, Clear ways & journeys, Settlement types…, Recalculate territories, Generate provinces, Clear territory, Analyse contested borders, Run diffusion, Match trade flows, Add year, Simulate, Generate labels, Place this family, Clear all icons or labels, Save look, Load look, the style presets and variants, Paint on the map, Fill an area, colour layers, Data overlays… | a shared action registry that docks, menus, the index and the assistant all read | PARTLY: `CommandIndex.build` adds parameters, menu rows, tools and `EXTRAS` only. Windowed (`. ` scope): New seed, Generate roads and Settlement types return "No matches". "Seed villages" returns a row, but it is the generation PARAMETER of that name (group Civ), not the dock action, which still has no row. The list of 38 was not recounted |
+| G-8 | Tools with no cartwheel slot | all | Territory lasso, Conflict, Point of interest; the eight sculpt presets | add slots or a "More" sub-ring | CONFIRMED: `ring_slots` of the three workspaces read; no slot for Territory lasso, Conflict or Point of interest |
+| G-9 | Rail nodes (10) | phone | no rail; the sheet is one accordion per domain; the Journey planner node is STORY ▸ JOURNEYS and the CIVIL sheet row | none | CONFIRMED: read |
+| G-10 | Window ▸ Open panels in their own window | tablet, phone | disabled with reason, absent | none | CONFIRMED: `PopoutHost.unsupported_reason` for is_tablet and is_phone |
+| G-11 | Planner opens in its own window | desktop only | `app.gd::planner_in_window`; tablet and phone swap the main view (Ruling DY PQ4) | none | CONFIRMED: read |
+| G-12 | Pen link, handedness, UI scale | desktop | absent by design | none | CONFIRMED: read (`menus.gd::_preferences` `DccTheme.is_touch()` branch) |
+| G-13 | **Bookmarks have no phone home** | phone | `app.toggle_bookmark` has one caller, the Recent & bookmarks module of the Context panel (`context_modules.gd`); the phone has no module tabs (G-5), no menu row and no card row for it, so a phone user can neither bookmark nor open a bookmark | decide with G-5 whether the selection sheet gets a star | ADDED by the verifier: `grep -ln bookmark` over the shell lists only `app.gd`, `context_modules.gd`, `menus.gd`; the menus.gd hits are the module row and its tooltip, not a bookmark action |
+| G-14 | **Delete conflict is single-door** | all | `bridge.conflict_delete` is called only from the Conflict context of the right dock (`right_dock.gd`); `Story ▸ Conflicts…` lists a conflict but cannot delete one, and the card, ring and index carry no delete | a row in the Conflicts window and a card row | ADDED by the verifier: `grep conflict_delete` finds one GDScript caller |
+| G-15 | **Measure on the phone shows no reading and none of its actions** | phone | windowed (`phone2_04_measure_points`): the Measure pill and the line draw, two taps later the sheet is still GENERATE; `Save measurement`, `Copy reading`, `Copy saved as CSV` and `Plan a journey` are in the right dock's tree and hidden. The audit says the phone reaches the Context panel through the selection sheet (`phone_show_right_sheet`); no step that opens it for a reading was found | a reading chip on the tool strip, or open the sheet on the second point (to check on a device) | ADDED by the verifier (windowed, one pass; a possible defect, not a certainty: the selection sheet was not opened by hand) |
 
 ## 4. Counts
 
@@ -538,8 +590,9 @@ Dumped 2026-11-29 from `origin/main` `68b3885e` with the shell's own `CommandInd
 | Cartwheel | 8 slots per domain: 4 global, 4 domain; 11 distinct sub-rings (Measure, Uplift, Carve, Freehand, Paint, Settle, Territory, Way, Icon, View, Style) |
 | Left-dock categories | WORLD 9 · CIVIL 13 · CARTO 7; rail nodes 10 |
 | Windows with their own file | 27 `*_window.gd` and `*_dialog.gd` files |
-| Function rows in section 2's tables | 207 (a radio ladder is one row; the 156 parameters are counted, not listed) |
-| Findings | doubles 30 (22 deliberate, 8 unclear or mixed, 0 clearly accidental) · misplacements 12 · dead entries 16 (X-17 is a negative result) · stale text 8 · gaps 12 |
+| Function rows in section 2's tables | 207 in the walk (a radio ladder is one row; the 156 parameters are counted, not listed), plus 25 added in 2.16 |
+| Findings (walk) | doubles 30 (22 deliberate, 8 unclear or mixed, 0 clearly accidental) · misplacements 12 · dead entries **16** (X-1 to X-16; X-17 is a negative result, and the commit message of `decf2cb3` counts it as a 17th) · stale text 8 · gaps 12 |
+| Findings (after verification) | of the walk's 79 table rows (X-17 included): CONFIRMED 72, PARTLY 5 (P-12, X-2, X-10, X-12, G-7), WRONG 1 (T-8), not re-run 1 (X-17); added by the verifier: stale text +2 (T-9, T-10), gaps +3 (G-13, G-14, G-15), function rows +25 (section 2.16) |
 
 ## 5. What Ruling IA should take from this
 
@@ -553,7 +606,9 @@ Dumped 2026-11-29 from `origin/main` `68b3885e` with the shell's own `CommandInd
 4. **The phone is the most uniform surface** (MENU repeats the eight menus). The tablet's short bar is the only form with
    its own rearrangement, and the rearrangement moves WORLD rows from Edit to World (P-5).
 
-## 6. Method, and what was not checked
+## 6. Method, and what was not checked (the walk)
+
+*Superseded in part by section 7: the windowed pass it asks for was run there.*
 
 **Run, headless, under a scratch `APPDATA` and `CARTALITH_CONFIG_PATH` (never the owner's home), one process per form
 (Godot 4.7.2 console).** A scratch probe (not committed) booted `app.tscn` in a `SubViewport` at 1600 x 900 (desktop),
@@ -588,3 +643,406 @@ titles (T-1 to T-8 are the misses, with a word-level match so a rename that keep
   are partly unseen.
 - The tablet column assumes a tablet at 1 280 dp and 1 024 dp; a Pad in portrait was not dumped.
 - Findings D-4, D-10, D-20, D-21 and D-27 are judgements; the verdict "unclear" means no ruling was found, not that none exists.
+
+## 7. Verification (2026-11-29; a Sonnet 5.5 session, not the Opus-high the queue names; no Fable advisor)
+
+### 7.1 Method
+
+* **State read.** `origin/main` at `decf2cb3` (the walk's own commit, which sits on `cbd6577d`), in a separate worktree (`C:/cw/mv_wt`), so
+  other lanes' edits were not in what was read. `origin/main` has since moved to `66b8ba06` (zoom-regression work in `viewport_host.gd`, `engine_bridge.gd` and `map_overlay.gd`); a
+  grep of that diff for the navpad, `reset_view`, `zoom_step`, menus, keys and the command index found no line, so no finding here depends on it. The windowed runs used the main tree's `godot-project` (tracked files identical to
+  `cbd6577d`; its untracked `*.import` files were needed) copied to a scratch root with its own `config/name`, an empty `APPDATA`
+  and `LOCALAPPDATA`, and its own `CARTALITH_CONFIG_PATH`; the Rust library was the main tree's `target/debug/cartalith_godot.dll`
+  built 2026-11-29 14:19 (the commits since then touch no engine binding the menus read, as the walk also noted). No owner save was
+  opened, no setting outside the scratch root was written.
+* **Findings re-opened.** 78 of the 79 rows of sections 3.1 to 3.5 were checked (X-17, a negative result, was not re-run) at the symbol it names (grep of the constant or the
+  function, a read of the builder), against the walk's dumps in `C:/cw/menu_audit_scratch/` where the claim is about what a menu draws, and
+  against the ruling or comment it cites. The verdict is in each table's last column.
+* **Completeness.** Three samples, below (7.3). Function names were taken from the code, not from the audit: a regex over every
+  `_live(`, `add_item(`, `add_check_item(`, `DccWidgets.action(`, `DccWidgets.chip(` and button-builder call in `shell/*.gd`
+  (294 distinct labels not found in the audit's text), every `func open_*`, `toggle_*`, `show_*`, `run_*`, `export_*`, `import_*` of
+  `app.gd`, and every branch of `app.gd::_unhandled_key_input`.
+* **Windowed pass.** One launch per form through a copy of `tools/fennara_drive.py` (the repo's launcher: Fennara's runtime
+  helper, `DriveCtx` for real events). The script pushes `InputEventMouseButton`, `InputEventKey` and `InputEventScreenTouch` into the
+  root viewport, reads state back from the live tree, and captures the framebuffer after each step (frames are opened, 7.4). It
+  calls no handler. Menu rows are chosen with Down and Enter key events; when Down never landed (a stale keyboard owner), the row was
+  placed with `PopupMenu.set_focused_item` and Enter was still a real key. `C:/cw/.win_lock` was held only while a window was
+  open. The script and the run logs are in the evidence folder.
+* **Forms.** Desktop 1600 x 900 (no touch). Tablet 1280 x 800 `--force-touch` and the short bar 1100 x 800 `--force-touch`, both with no
+  `--density`, because with `--density=1.0` the shell classes 1280 x 800 as a phone (7.5 item 1). Phone: the brief's 1080 x 2340 at
+  density 2.8125 is 384 x 832 dp, but the display is 1680 x 1050, so Windows clamped a 1080 x 2340 window to about 1080 x 1031 and the
+  shell drew its landscape phone layout; the pass that counts used a 432 x 936 window at density 1.125, the same 384 x 832 dp. A second phone launch (`phone2`) did the touch-only checks: a
+  finger is pushed as an `InputEventScreenTouch` plus the emulated left-button events with `device = -1`, which is what `ViewportHost._is_touch_mouse`
+  tests (plain mouse events never reach the touch router; the first attempt with them found no card and no fan, which was the harness, not the app).
+
+### 7.2 Windowed pass: real input, one launch per form
+
+| Form | Window and flags | Booted as | Result lines | Rows not reached |
+|---|---|---|---|---|
+| desktop | 1600 x 900, no touch | desktop | 87 | none |
+| tablet | 1280 x 800, `--force-touch`, no `--density` | tablet, wide bar | 90 | `file_new_world`, `file_change_locations`, `file_export_map_image` |
+| tablet_short | 1100 x 800, `--force-touch`, no `--density` | tablet, short bar | 64 | `short_file_new_world`, `short_burger_help_documentation_read` |
+| phone | 432 x 936, `--force-touch --density 1.125` (384 x 832 dp) | phone | 31 | `phone_file_new_world`, `phone_tab_GENERATE`, `phone_tab_CIVIL` |
+| phone2 | the same window, a second launch (touch holds and the sheet) | phone | 7 | none |
+
+A line is `ROW|form|id|result|detail`; below, each form's lines as the script logged them (long details cut; the `g1_key_*` lines and the Export and Context panel submenu lines are folded into the notes after the tables). `ABSENT` is a result, not a failure: it is the answer to "is there a control called this". Rows the script could not reach are listed above and are **not** counted as passes.
+
+**desktop** (87 result lines; rows folded into the notes below: 37)
+
+| Row | Result | What was read or seen |
+|---|---|---|
+| `help_documentation` | ROW-READ | Help > Documentation disabled=true tip=There is no in-app manual. The documents live in the project folder, which an installed copy does not carry; this row works when C… |
+| `file_print_sheet` | ROW-READ | File > Export disabled=false tip= |
+| `file_new_world` | OK | File > New world via keys; new: PREVIEW · HEIGHT · 320 × 205; Approximate preview: plate layout, land/ocean split and a ro; land 53% · 14 plates · region |
+| `help_keyboard_reference` | OK | Help > Keyboard reference via keys; new: Read from the menus themselves each time this opens, so it c; Ctrl+N; File — New world…; Ctrl+R; File — Generate world; Ctrl+O; … |
+| `pref_quick_bar` | OK | Preferences > Quick bar via keys; new: Pin commands to the bar beside the tool palette. Pins belong; Show the Assistant chip when the assistant is ready; The Assistant c… |
+| `pref_storage_locations` | OK | Preferences > Storage locations via keys; new: One folder picker per root. Each change saves immediately.; Projects; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/car… |
+| `file_change_locations` | OK | File > Change locations via keys; new: One folder picker per root. Each change saves immediately.; Projects; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/cartalith_d… |
+| `help_credits` | OK | Help > Credits via keys; new: [b]Cartalith Terrain Generator[/b] is a native Rust/Godot po; Close |
+| `help_about` | OK | Help > About via keys; new: Cartalith v.26.11.24-003 (build dc3039230d6f) |
+| `help_generation_info` | OK | Help > Generation info via keys; new: § PARAMETERS; The current generation's parameters, as plain text -- select; No world generated yet.; Copy to clipboard; Close |
+| `g1_wheel_positive_control` | OK | zoom 1.236 -> 1.635 |
+| `g1_navpad_controls_visible` | ABSENT | visible controls with tooltip Reset view / Zoom in / Zoom out: 0 of 3 |
+| `g1_menu_row_with_fit_zoom` | FOUND | Preferences > Tiled LOD   Auto on zoom |
+| `g1_menu_scan` | SOME | rows named fit/zoom/reset view in the eight menus (not their submenus): 1 |
+| `file_export_map_image` | OK | File > Export > Export map image via keys; new: FORMAT; PNG; Lossless: every line and letter exactly as rendered. The lar; SIZE; 16 384 x 10 240 px  ·  about 29 MB (esti… |
+| `assets_asset_library` | OK | Assets > Asset library via keys; new: ⧉ ASSET LIBRARY; map hidden while open; Sort: slot order; ▤ Sprite sheet…; ☐ Select · 0; Apply to map; Export pack .zip; Close ✕; F… |
+| `records_factions` | OK | Records > Factions via keys; new: 6 factions  ·  124 255 total settled population  ·  215 sett; Aurelia — 30 settlements, 2 456 pop; Veldmark — 27 settlements, 21 239 po… |
+| `records_places` | OK | Records > Places via keys; new: CIVIL · INSPECT; Settlement, Territory, Way and Route tools are armed from th; FACTIONS; CIVILIZATION; ▸  Populate; ▾  Settlements; § REC… |
+| `records_markdown_vault` | OK | Records > Markdown vault via keys; new: § VAULT; No Markdown vault connected. Any folder of .md files works —; Connect vault…; § PLACES WITHOUT NOTES; No vault connected… |
+| `records_data_manager` | OK | Records > Data manager via keys; new: ⧉ DATA MANAGER; import · export · sources · validation; Close ✕; ROUTES; IMPORT; Maps; tiles; Heightmaps; PNG; GIS / GeoJSON; World… |
+| `records_name_styles` | OK | Records > Name styles via keys; new: → NAME STYLES; Records ▸ Name styles; a CSV per style · weights · a section per kind of name; Drop a .csv here, or; Import CSV…; Com… |
+| `story_timeline` | OK | Story > Timeline via keys; new: ▸  Settlements; ▸  Landmarks; ▸  Routes & ways; ▸  Travel; ▸  Factions; ▸  Territories; ▸  Relationships; ▸  Military; ▸  Culture; ▸  Rel… |
+| `story_journey_planner` | OK | Story > Journey planner via keys; new: JOURNEY PLANNER; journey; (no committed route); set-up; party set-up…; capture party…; carriage: auto; re-route for Walking…; ⇧ dr… |
+| `story_conflicts` | OK | Story > Conflicts via keys; new: ◇ CONFLICTS; Story ▸ Conflicts; every conflict · select one to edit it in the right dock; 0 conflicts · 0 active in year 0; No conflict … |
+| `edit_undo_history` | OK | Edit > Undo history via keys; new: HISTORY; 1; STEPS; 01; ◼ Generate world; seed 4242 - 256 x 160 — history starts here; No COMMITTED rule: this project has not been sav… |
+| `edit_context_card` | OK | Edit > Context card via keys; new: Here; -2 m · ocean · Ocean; cell 128, 80 → 200 km E · 125 km S; PLACE HERE; Drop settlement here; Start way here; Start route here; Ad… |
+| `pref_theme_dark` | OK | Preferences > Theme via keys; new: GPU acceleration; GPU off: every stage runs on the CPU; Devices   Automatic (highest-performance GPU); Multi-GPU mode   Single device;… |
+| `window_3d_view` | OK | Window > 3D view via keys; new: 3D VIEW; 3D runs in Basic mode here: the 256 terrain layers Standard ; Basic terrain, tile level 2. Heights at 4.00× (1× is true sc; HEIG… |
+| `window_3d_view_off` | OK | Window > 3D view via keys; new: |
+| `card_rmb` | OPENED | new: Here; -571 m · ocean · Ocean; cell 127, 79 → 200 km E · 125 km S; PLACE HERE; Drop settlement here; Start way here; Start route here; Add event to timeline here; GO… |
+| `dock_new_seed` | PRESSED | WORLD dock New seed clicked (seed field before ?) |
+| `domain_CIVIL` | SHOWN | Compare: absent; Seed villages: in-tree enabled hidden; Generate roads: in-tree enabled hidden |
+| `domain_CARTO` | SHOWN | Compare: in-tree disabled visible; Seed villages: in-tree enabled hidden; Generate roads: in-tree enabled hidden |
+| `key_tool_measure` | OK | armed_tool=measure |
+| `key_tool_region` | OK | armed_tool=region |
+| `key_tool_inspect` | OK | armed_tool=inspect |
+| `ring_region` | OK | OK armed=region |
+| `rd_measure_actions` | READ | right-dock Measure actions: Save measurement=in-tree enabled visible, Copy reading=in-tree enabled visible, Copy saved as CSV=in-tree disabled visible, Plan a journey=in… |
+| `cmd_query` | RESULTS | query=. zoom to fit rows=[1 of 505 commands · rebuilt on open; MATCHED THE NAME; ZOOM TO FIT; View menu; Close] |
+| `cmd_zoom_to_fit_press` | DID-NOT-ZOOM | row text [ZOOM TO FIT]; zoom 1.6349 -> 1.6349; status after: . zoom to fit; s settlements; f factions; c cultures; lb labels; r routes |
+| `cmd_query` | RESULTS | query=. fit rows=[1 of 505 commands · rebuilt on open; MATCHED THE NAME; ZOOM TO FIT; View menu; Close] |
+| `cmd_query` | RESULTS | query=. reset view rows=[0 of 505 commands · rebuilt on open; No matches; Close] |
+| `cmd_query` | RESULTS | query=. New seed rows=[0 of 505 commands · rebuilt on open; No matches; Close] |
+| `cmd_query` | RESULTS | query=. Seed villages rows=[1 of 505 commands · rebuilt on open; MATCHED THE NAME; SEED VILLAGES; Civ menu; Close] |
+| `cmd_query` | RESULTS | query=. Generate world rows=[3 of 505 commands · rebuilt on open; MATCHED THE NAME; GENERATE WORLD; File menu; ☆; MATCHED THE DESCRIPTION; RECORDS (WAS WORLD); Records m… |
+| `cmd_query` | RESULTS | query=. Generate roads rows=[0 of 505 commands · rebuilt on open; No matches; Close] |
+| `cmd_query` | RESULTS | query=. Settlement types rows=[0 of 505 commands · rebuilt on open; No matches; Close] |
+| `cmd_query` | RESULTS | query=. Print sheet rows=[1 of 505 commands · rebuilt on open; MATCHED THE NAME; PRINT SHEET (PDF); No print or PDF writer exists. The streaming writer has PNG,; Close] |
+| `navpad_present_end` | ABSENT | tooltip Reset view |
+| `menubar_squares` | FOUND | undo square |
+
+**tablet** (90 result lines; rows folded into the notes below: 37)
+
+| Row | Result | What was read or seen |
+|---|---|---|
+| `help_documentation` | ROW-READ | Help > Documentation disabled=true tip=There is no in-app manual. The documents live in the project folder, which an installed copy does not carry; this row works when C… |
+| `file_print_sheet` | ROW-READ | File > Export disabled=false tip= |
+| `file_new_world` | NOT-REACHED | File > New world via ; new: PREVIEW · HEIGHT · 320 × 205; Approximate preview: plate layout, land/ocean split and a ro; land 75% · 14 plates · region |
+| `help_keyboard_reference` | OK | Help > Keyboard reference via keys; new: Read from the menus themselves each time this opens, so it c; Ctrl+N; File — New world…; Ctrl+R; File — Generate world; Ctrl+O; … |
+| `pref_quick_bar` | OK | Preferences > Quick bar via keys; new: Pin commands to the bar beside the tool palette. Pins belong; Show the Assistant chip when the assistant is ready; The Assistant c… |
+| `pref_storage_locations` | OK | Preferences > Storage locations via keys; new: One folder picker per root. Each change saves immediately.; Projects; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/car… |
+| `file_change_locations` | NOT-REACHED | File > Change locations via ; new: PREVIEW · HEIGHT · 320 × 205; Approximate preview: plate layout, land/ocean split and a ro; land 75% · 14 plates · region |
+| `help_credits` | OK | Help > Credits via keys; new: [b]Cartalith Terrain Generator[/b] is a native Rust/Godot po; Close |
+| `help_about` | OK | Help > About via keys; new: Cartalith v.26.11.24-003 (build dc3039230d6f) |
+| `help_generation_info` | OK | Help > Generation info via keys; new: § PARAMETERS; The current generation's parameters, as plain text -- select; No world generated yet.; Copy to clipboard; Close |
+| `g1_wheel_positive_control` | OK | zoom 1.500 -> 1.984 |
+| `g1_navpad_controls_visible` | PRESENT | visible controls with tooltip Reset view / Zoom in / Zoom out: 3 of 3 |
+| `g1_menu_row_with_fit_zoom` | FOUND | Preferences > Tiled LOD   Auto on zoom |
+| `g1_menu_scan` | SOME | rows named fit/zoom/reset view in the eight menus (not their submenus): 1 |
+| `file_export_map_image` | NOT-REACHED | File > Export > Export map image via ; new: PREVIEW · HEIGHT · 320 × 205; Approximate preview: plate layout, land/ocean split and a ro; land 73% · 14 plates · region |
+| `assets_asset_library` | OK | Assets > Asset library via keys; new: ⧉ ASSET LIBRARY; map hidden while open; Sort: slot order; ▤ Sprite sheet…; ☐ Select · 0; Apply to map; Export pack .zip; Close ✕; F… |
+| `records_factions` | OK | Records > Factions via keys; new: 6 factions  ·  124 255 total settled population  ·  215 sett; Aurelia — 30 settlements, 2 456 pop; Veldmark — 27 settlements, 21 239 po… |
+| `records_places` | OK | Records > Places via keys; new: CIVIL · INSPECT; Settlement, Territory, Way and Route tools are armed from th; FACTIONS; CIVILIZATION; ▸  Populate; ▾  Settlements; § REC… |
+| `records_markdown_vault` | OK | Records > Markdown vault via keys; new: § VAULT; No Markdown vault connected. Any folder of .md files works —; Connect vault…; § PLACES WITHOUT NOTES; No vault connected… |
+| `records_data_manager` | OK | Records > Data manager via keys; new: ⧉ DATA MANAGER; import · export · sources · validation; Close ✕; ROUTES; IMPORT; Maps; tiles; Heightmaps; PNG; GIS / GeoJSON; World… |
+| `records_name_styles` | OK | Records > Name styles via keys; new: → NAME STYLES; Records ▸ Name styles; a CSV per style · weights · a section per kind of name; Drop a .csv here, or; Import CSV…; Com… |
+| `story_timeline` | OK | Story > Timeline via keys; new: ▸  Settlements; ▸  Landmarks; ▸  Routes & ways; ▸  Travel; ▸  Factions; ▸  Territories; ▸  Relationships; ▸  Military; ▸  Culture; ▸  Rel… |
+| `story_journey_planner` | OK | Story > Journey planner via keys; new: JOURNEY PLANNER; journey; (no committed route); set-up; party set-up…; capture party…; carriage: auto; re-route for Walking…; JOUR… |
+| `story_conflicts` | OK | Story > Conflicts via keys; new: ◇ CONFLICTS; Story ▸ Conflicts; every conflict · select one to edit it in the right dock; 0 conflicts · 0 active in year 0; No conflict … |
+| `edit_undo_history` | OK | Edit > Undo history via keys; new: HISTORY; 1; STEPS; 01; ◼ Generate world; seed 4242 - 256 x 160 — history starts here; No COMMITTED rule: this project has not been sav… |
+| `edit_context_card` | OK | Edit > Context card via keys; new: Here; -2 m · ocean · Ocean; cell 128, 80 → 200 km E · 125 km S; PLACE HERE; Drop settlement here; Start way here; Start route here; Ad… |
+| `pref_theme_dark` | OK | Preferences > Theme via focus+enter; new: |
+| `window_3d_view` | OK | Window > 3D view via keys; new: 3D VIEW; 3D runs in Basic mode here: the 256 terrain layers Standard ; Basic terrain, tile level 1. Heights at 4.00× (1× is true sc; HEIG… |
+| `window_3d_view_off` | OK | Window > 3D view via keys; new: |
+| `card_rmb` | OPENED | new: Here; -571 m · ocean · Ocean; cell 127, 79 → 200 km E · 125 km S; PLACE HERE; Drop settlement here; Start way here; Start route here; Add event to timeline here; GO… |
+| `dock_new_seed` | PRESSED | WORLD dock New seed clicked (seed field before ?) |
+| `domain_CIVIL` | SHOWN | Compare: absent; Seed villages: in-tree enabled hidden; Generate roads: in-tree enabled hidden |
+| `domain_CARTO` | SHOWN | Compare: in-tree disabled visible; Seed villages: in-tree enabled hidden; Generate roads: in-tree enabled hidden |
+| `key_tool_measure` | OK | armed_tool=measure |
+| `key_tool_region` | OK | armed_tool=region |
+| `key_tool_inspect` | OK | armed_tool=inspect |
+| `ring_region` | OK | OK armed=region |
+| `rd_measure_actions` | READ | right-dock Measure actions: Save measurement=in-tree enabled visible, Copy reading=in-tree enabled visible, Copy saved as CSV=in-tree disabled visible, Plan a journey=in… |
+| `cmd_query` | RESULTS | query=. zoom to fit rows=[1 of 537 commands · rebuilt on open; MATCHED THE NAME; ZOOM TO FIT; View menu; Close] |
+| `cmd_zoom_to_fit_press` | DID-NOT-ZOOM | row text [ZOOM TO FIT]; zoom 1.9837 -> 1.9837; status after: . zoom to fit; s settlements; f factions; c cultures; lb labels; r routes |
+| `cmd_query` | RESULTS | query=. fit rows=[1 of 537 commands · rebuilt on open; MATCHED THE NAME; ZOOM TO FIT; View menu; Close] |
+| `cmd_query` | RESULTS | query=. reset view rows=[0 of 537 commands · rebuilt on open; No matches; Close] |
+| `cmd_query` | RESULTS | query=. New seed rows=[0 of 537 commands · rebuilt on open; No matches; Close] |
+| `cmd_query` | RESULTS | query=. Seed villages rows=[1 of 537 commands · rebuilt on open; MATCHED THE NAME; SEED VILLAGES; Civ menu; Close] |
+| `cmd_query` | RESULTS | query=. Generate world rows=[3 of 537 commands · rebuilt on open; MATCHED THE NAME; GENERATE WORLD; File menu; ☆; MATCHED THE DESCRIPTION; RECORDS (WAS WORLD); Records m… |
+| `cmd_query` | RESULTS | query=. Generate roads rows=[0 of 537 commands · rebuilt on open; No matches; Close] |
+| `cmd_query` | RESULTS | query=. Settlement types rows=[0 of 537 commands · rebuilt on open; No matches; Close] |
+| `cmd_query` | RESULTS | query=. Print sheet rows=[1 of 537 commands · rebuilt on open; MATCHED THE NAME; PRINT SHEET (PDF); No print or PDF writer exists. The streaming writer has PNG,; Close] |
+| `navpad_present_end` | PRESENT | tooltip Reset view |
+| `tablet_burger_menu` | ABSENT | short bar has ☰ (form tablet) |
+| `navpad_controls` | PRESENT | Zoom in true, Zoom out true, Reset view true |
+| `navpad_zoom_in_then_reset_view` | OK | zoom 1.984 -> in x2 3.615 -> Reset view 1.500 |
+| `pref_edge_sliders` | ROW-READ | Preferences > Brush edge sliders (tablet) disabled=false tip=On a tablet, while a brush is armed, two thin sliders (radius and strength) sit on the screen edge nearest y… |
+
+**tablet_short** (64 result lines; rows folded into the notes below: 0)
+
+| Row | Result | What was read or seen |
+|---|---|---|
+| `short_bar_menus` | READ | bar menu titles: ☰, File, World, Records, Story |
+| `short_burger_rows` | ROW-READ | ☰ > Edit disabled=false tip= |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Cut disabled=false |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Copy disabled=false |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Paste disabled=false |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Delete disabled=false |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Select all disabled=false |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Deselect disabled=false |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Previous selection disabled=false |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Next selection disabled=false |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Find on map… disabled=false |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Context card disabled=false |
+| `short_burger_rows_sub` | SUBROW | ☰ > Edit > Cartwheel at the pointer disabled=false |
+| `short_world_generate_world` | OK | World > Generate world via keys; new: GENERATING — STAGE 04; generating…; pass 4 / 10; repaint 137 ms |
+| `short_world_seed_and_size` | OK | World > Seed & size via keys; new: PREVIEW · HEIGHT · 320 × 205; Approximate preview: plate layout, land/ocean split and a ro; land 85% · 14 plates · region |
+| `short_file_new_world` | NOT-REACHED | File > New world via ; new: PREVIEW · HEIGHT · 320 × 205; Approximate preview: plate layout, land/ocean split and a ro; land 85% · 14 plates · region |
+| `short_burger_asset_library` | OK | ☰ > Asset library via keys; new: ⧉ ASSET LIBRARY; Sort: slot order; ▤ Sprite sheet…; ☐ Select · 0; Apply to map; Export pack .zip; Close ✕; FAMILIES; QUICK ACCESS; ★ Fav… |
+| `short_burger_undo_history` | OK | ☰ > Undo history via keys; new: |
+| `short_burger_keyboard_reference` | OK | ☰ > Keyboard reference via keys; new: Read from the menus themselves each time this opens, so it c; Ctrl+Z; ☰ — Undo; Ctrl+Shift+Z; ☰ — Redo; Shift+A; ☰ — ⧉ Asset librar… |
+| `short_burger_about` | OK | ☰ > About via keys; new: Cartalith v.26.11.24-003 (build dc3039230d6f) |
+| `short_burger_help_documentation_read` | NOT-REACHED | ☰ > Help > Documentation via ; new: Undo; Redo; Undo history…; ⧉ Asset library; Landmark types…; Marker style; Toggle theme; Units — kilometres; Keyboard reference…; Abo… |
+| `short_records_factions` | OK | Records > Factions via keys; new: 6 factions  ·  142 349 total settled population  ·  51 settl; Aurelia — 13 settlements, 26 323 pop; Veldmark — 1 settlements, 18 639 po… |
+| `short_records_places` | OK | Records > Places via keys; new: CIVIL · INSPECT; Settlement, Territory, Way and Route tools are armed from th; FACTIONS; CIVILIZATION; ▸  Populate; ▾  Settlements; § REC… |
+| `short_story_timeline` | OK | Story > Timeline via keys; new: ▸  Settlements; ▸  Landmarks; ▸  Routes & ways; ▸  Travel; ▸  Factions; ▸  Territories; ▸  Relationships; ▸  Military; ▸  Culture; ▸  Rel… |
+| `short_story_journey_planner` | OK | Story > Journey planner via keys; new: JOURNEY PLANNER; journey; (no committed route); set-up; party set-up…; capture party…; carriage: auto; JOURNEY; § JOURNEYS; Drop w… |
+| `short_burger_window_3d_view` | OK | ☰ > Window > 3D view via keys; new: 3D VIEW; 3D runs in Basic mode here: the 256 terrain layers Standard ; Basic terrain, tile level 1. Heights at 4.00× (1× is true sc; … |
+| `short_burger_window_3d_view_off` | OK | ☰ > Window > 3D view via keys; new: |
+| `short_burger_toggle_theme` | ROW-READ | ☰ > Toggle theme disabled=false tip= |
+| `short_burger_preferences` | ROW-READ | ☰ > Preferences disabled=false tip= |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > GPU acceleration disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences >    GPU off: every stage runs on the CPU disabled=true |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Devices disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Multi-GPU mode disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > CPU worker threads disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > VRAM budget disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Fallback when VRAM full disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Try the GPU again disabled=true |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Render quality disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Anti-aliasing · anisotropy disabled=true |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Colour management — CARTO ▸ Colours ▸ Colour management disabled=true |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > 3D height disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > 3D viewport defaults disabled=true |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Lighting rig defaults disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Relief exaggeration disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Tiled LOD disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Tile size · LOD levels disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Atlas cache disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Chunk debug overlay disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Undo history disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Working set   756 MB of 31.2 GB disabled=true |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Clear caches… disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Storage locations… disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Assistant… disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Quick bar… disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Open panels in their own window disabled=true |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Theme disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Handedness disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Brush edge sliders (tablet) disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Stylus disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > UI scale disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Keyboard shortcuts… disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Diagnostic trace disabled=false |
+| `short_burger_preferences_sub` | SUBROW | ☰ > Preferences > Reset to default settings… disabled=false |
+| `short_navpad` | PRESENT | Zoom in true Reset view true |
+
+**phone** (31 result lines; rows folded into the notes below: 0)
+
+| Row | Result | What was read or seen |
+|---|---|---|
+| `phone_boot_texts` | READ | visible texts: 20 km; equirect · zoom 347% · relief · Default; WORLD · RESOLVED; 16:40; ▲ ▮▮ --; CARTALITH; Rahnashwell · 4242; ⋮; Tap selects · hold opens the card; GEN… |
+| `phone_menu_File` | OPEN | labels(37): 20 km // MENU // program · data · preferences // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the car // ▤ // MAP // ⌗ // GENERATE // ➔ // … |
+| `phone_menu_Edit` | OPEN | labels(33): 20 km // MENU // program · data · preferences // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the car // ▤ // MAP // ⌗ // GENERATE // ➔ // … |
+| `phone_menu_Assets` | OPEN | labels(42): 20 km // MENU // program · data · preferences // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the car // ▤ // MAP // ⌗ // GENERATE // ➔ // … |
+| `phone_menu_Records` | OPEN | labels(32): 20 km // MENU // program · data · preferences // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the car // ▤ // MAP // ⌗ // GENERATE // ➔ // … |
+| `phone_menu_Story` | OPEN | labels(19): 20 km // STORY // Time · Journeys · Conflicts · Notes // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the car // ▤ // MAP // ⌗ // GENERATE … |
+| `phone_menu_Preferences` | OPEN | labels(52): 20 km // MENU // program · data · preferences // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the car // ▤ // MAP // ⌗ // GENERATE // ➔ // … |
+| `phone_menu_Window` | OPEN | labels(39): 20 km // MENU // program · data · preferences // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the car // ▤ // MAP // ⌗ // GENERATE // ➔ // … |
+| `phone_menu_Help` | OPEN | labels(22): 20 km // MENU // program · data · preferences // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the car // ▤ // MAP // ⌗ // GENERATE // ➔ // … |
+| `phone_window_context_panel_rows` | READ | 2 rows titled Context panel at y=[163, 211] |
+| `phone_context_panel_submenu` | OPEN | labels: 20 km // MENU // program · data · preferences // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the car // ▤ // MAP // ⌗ // GENERATE // ➔ // STOR… |
+| `phone_context_pin to` | PRESSED | enabled=true; new texts: Tap selects · hold opens the card; pipeline · seed 4242 |
+| `phone_context_follow` | ABSENT | Follow the selection |
+| `phone_help_gesture_reference` | OK | Help > Gesture reference via phone-menu; new: 16:41; program · data · preferences; GENERATE · WORLD; Tap selects · hold opens the cartwheel and the card; ‹; GESTURE REFE… |
+| `phone_file_new_world` | NOT-REACHED | File > New world via phone-menu; new: Tap selects · hold opens the card; pipeline · seed 4242 |
+| `phone_story_timeline` | OK | Story > Timeline via phone-menu; new: CIVIL; settlements · territory · ways · conflicts; TIMELINE · 0 AD; ▴; ◍ |
+| `phone_records_factions` | OK | Records > Factions via phone-menu; new: FACTIONS; roster · identity · territory · economy · military; 6 factions  ·  124 255 total settled population  ·  215 sett; Aurel… |
+| `phone_assets_library` | OK | Assets > ⧉ Asset library via phone-menu; new: ASSET LIBRARY; Splat channels; Sort: slot order; ▤ Slicer…; ☐ Select · 0; Apply; Export .zip; ✕; FAMILIES; SLOTS; SLOT; TX … |
+| `phone_help_about` | OK | Help > About via phone-menu; new: ABOUT; build & platform; Cartalith v.26.11.24-003 (build dc3039230d6f) |
+| `phone_navpad` | PRESENT | Zoom in true Reset view true |
+| `phone_zoom_to_fit_via_reset_view` | OK | 3.467 -> in 6.318 -> reset 3.467 |
+| `phone_map_sheet` | OPEN | labels: 20 km // Tap selects · hold opens the card // MAP // layers · style · annotation // § VIEW FIELD // Showing // Opacity // 100% // § MEASURE // § VISIBLE LAYERS /… |
+| `phone_map_sheet_fit_world_press` | PRESSED | zoom 3.987 -> 3.467 (start 3.467) |
+| `phone_search_commands_zoom` | RESULTS | new texts: . zoom; 5 of 535 commands · rebuilt on open; MATCHED THE NAME; AUTO ON ZOOM; Selected · Preferences menu; ZOOM; Not selected · Preferences menu; ZOOM TO FIT; … |
+| `phone_search_commands_new_seed` | RESULTS | new texts: . New seed; 0 of 535 commands · rebuilt on open; No matches |
+| `phone_overflow` | OPEN | rows: 20 km // equirect · zoom 347% · relief · Default // CARTO // 16:41 // ▲ ▮▮ -- // CARTALITH // Rahnashwell · 4242 // ⋮ // Tap selects · hold opens the card // MAP /… |
+| `phone_tab_GENERATE` | NOT-FOUND |  |
+| `phone_tab_CIVIL` | NOT-FOUND |  |
+| `phone_tab_CARTO` | OPEN | labels: 20 km // Tap selects · hold opens the card // MAP // layers · style · annotation // CARTOGRAPHY · STYLE // Presentation only — nothing here marks a generatio // … |
+| `phone_tab_STORY` | OPEN | labels: 20 km // STORY // Time · Journeys · Conflicts · Notes // CARTOGRAPHY · STYLE // Presentation only — nothing here marks a generatio // ▤ // MAP // ▦ // CARTO // ➔… |
+| `phone_hold_peek_card` | NOTHING | new: |
+
+**phone2** (7 result lines; rows folded into the notes below: 0)
+
+| Row | Result | What was read or seen |
+|---|---|---|
+| `phone_domain_sheet` | OPEN | labels: 20 km // Tap selects · hold opens the card // GENERATE // pipeline · seed 4242 // 9 // The one act: seed, extent, steering, run -- plus t // § RUN // SEED  91985… |
+| `phone_sheet_generate_world` | PRESENT | the domain sheet's GENERATE WORLD button |
+| `phone_palette_measure` | OK | armed_tool=measure |
+| `phone_rd_measure_actions` | READ | right-dock Measure actions in the tree: Save measurement=in-tree enabled hidden, Copy reading=in-tree enabled hidden, Copy saved as CSV=in-tree disabled hidden, Plan a j… |
+| `phone_hold_peek_card` | OPENED | new: River (order 1, 4 km to the sea · rapids 0 · falls 0); Map · cell 128, 32; Inspect river; Trace downstream; Show catchment; Centre view here |
+| `phone_domain_fan_hold` | OPENED | new: Tap selects · hold opens the card; ↩ |
+| `phone_story_tab` | OPEN | labels: 20 km // STORY // Time · Journeys · Conflicts · Notes // GENERATE · WORLD // Tap selects · hold opens the cartwheel and the car // ▤ // MAP // ⌗ // GENERATE // ➔… |
+
+**Notes on the folded lines and on what the tables show.**
+
+* **G-1 on every form.** The wheel zoomed the map on desktop (1.236 to 1.635) and tablet, as the positive control. Home, 0, keypad 0, =, -, +, keypad +,
+  keypad - and End, each alone and with Ctrl, changed the zoom by 0.0000 on the desktop and the tablet. On the desktop no control with the tooltip
+  Reset view, Zoom in or Zoom out is on screen (`g1_navpad_controls_visible` ABSENT) and the only row in the eight menus naming "zoom" is `Preferences ▸ Tiled LOD
+  Auto on zoom`. The tablet and the phone show the navpad (frames `tablet_02_world`, `tablet_06_ring_open`, `phone_03_navpad`): a zoom out and zoom in pair and a Reset view
+  button, and the phone MAP sheet carries Fit world.
+* **The command index pointer.** `. zoom to fit` returns one row, "ZOOM TO FIT, View menu"; pressing it changed nothing (desktop 1.6349 to 1.6349, tablet
+  1.9837 to 1.9837). `. fit` returns the same row, `. reset view` "No matches". There is no View menu on any form.
+* **Dock actions in the index.** `. New seed`, `. Generate roads` and `. Settlement types` returned "No matches"; `. Seed villages` returned the generation
+  parameter of that name (group Civ), and `. Print sheet (PDF)` returned the disabled export row with its reason.
+* **File ▸ Export** on the desktop lists Player map…, DM / full map…, Export map image…, Print sheet (PDF)… (disabled), VTT battle map (grid + walls)… (disabled),
+  Maps, GIS / GeoJSON, World Data and Assets (X-1 and the export rows of 2.1).
+* **Window ▸ Context panel** on the desktop lists Inspect, Note, Ask, Pin to the current subject, Follow the selection, a MODULES band of ten modules and Reset panel,
+  all enabled. On the phone the same submenu lists five rows (Inspect, Note, Ask (assistant), Pin to the current subject, Follow the selection), no modules
+  and no Reset panel, as 1.3 says; Pin reads "Keeps the panel on what it shows now while you select other things. A banner then offers to pin it to the new selection or to follow again", a banner the phone does
+  not have, and pressing it (enabled) changed nothing visible (frame `phone_window_context_panel_sub`): X-16.
+* **Phone homes seen working** (frames in 7.4): the MENU tab and its eight menus; Help ▸ Gesture reference (phone only); Records ▸ Factions…, Story ▸ Timeline,
+  Assets ▸ ⧉ Asset library and Help ▸ About by real taps; the navpad (zoom in twice 3.467 to 6.318, Reset view back to 3.467) and the MAP sheet's Fit world
+  (3.987 back to 3.467); the search overlay (`. zoom` lists "ZOOM TO FIT, View menu" among 5 of 535 commands, `. New seed` "No matches"); the domain sheet with its
+  palette (Inspect, Measure, Region select) and GENERATE WORLD; Measure armed from that palette draws its line; a hold on the map opens the peek card (River: Inspect river,
+  Trace downstream, Show catchment, Centre view here); a hold on the domain tab opens the domain fan. **Not seen:** the ⋮ popover (the tap landed on the MAP sheet), the undo chip,
+  the quick drawer, the tool fan.
+* **Phone MENU is the desktop's menus.** The first phone pass (a window Windows clamped to 1080 x 1031, which drew the landscape layout) read the MENU root's row counts: File 21,
+  Edit 14, Assets 14, Records 14, Story 12, Preferences 34. These equal the walk's headless phone dump and differ from the desktop's only where 1.3 says (Edit 18 on
+  the desktop: the four rows Previous and Next context window, Context card and Cartwheel at the pointer; Preferences 32 against 34; Help 6 against 7 with Gesture reference).
+
+### 7.3 Completeness samples
+
+Three samples of **134 function names** in all; each was looked up in this document's text (case-insensitive, ellipsis dropped) and, where
+it had no row, at its symbol.
+
+* **Sample A, 66 labels** chosen by eye from the 294 distinct button and row labels in `shell/*.gd` that the audit's text does not contain
+  (a regex over `_live(`, `add_item(`, `add_check_item(`, `DccWidgets.action(`, `DccWidgets.chip(` and the window builders). **15 had a row, 51 had none.**
+  Had a row: bookmark, welcome, commit to map, eyedropper, stamp, recompute stale, export region, drag, pen double-tap, history popover, grip, ink,
+  reverse, contour, save look. Had none: save measurement, copy reading, copy saved as csv, layer properties, delete conflict, open in factions, plan a journey, pop out, fit screen, hide colour paint, convert line art, current look, transfer, claim cells, focus on capital, run belief model, new religion, import csv, use as world default, rename all, connect vault, insert updated section, attach existing, reseed, open project .ctl, don't ask again, go to year, run simulation, delete place, focus camera, ink plan, knowledge search, token counter, hide the assistant chip, show all, scale with zoom, export heightmap, channel atlas, re-scan vault, unlink, make seamless, undo stroke, spacing, smooth, favourites, wave lines, village map, coastal wave, multi-sun, reset all biome, add stop.
+  Of the 51, **5 are functions with a home only in a context panel and no row in any menu, card, ring or the index** (Save measurement, Copy reading,
+  Copy saved as CSV, Plan a journey from a reading, Delete conflict); they are in 2.16 and in finding G-14. The bookmark action was "found"
+  only through the module's name (it has no phone home, G-13). Three more (Layer properties…, Open in Factions…, Hide colour paint) are buttons whose function a
+  menu or dock also reaches. The rest are controls inside a window the index lists as one row (Name styles, Vault, Data manager, Faction window, Place editor, Journey
+  planner, Asset library, Assistant settings), which 2.16 lists by window.
+* **Sample B, 50 functions**: every `func open_*`, `toggle_*`, `show_*`, `run_*`, `export_*`, `import_*` of `app.gd`. **43 are named in the
+  audit; 7 are not**: `open_city_viewer` (reached as the card row `civ.open_city_layout`, named there), `open_welcome` (named as "the welcome
+  screen"), `toggle_bookmark` (**G-13**), `open_poi_card`, `open_viewer_marker_card`, `open_context_tab_window` and
+  `open_journey_planner_with_route` (rows in 2.16).
+* **Sample C, 18 keys**: the 7 branches of `app.gd::_unhandled_key_input` (Q key-up, Esc, Backspace, Ctrl+Y, Delete, Menu, Shift+J) and the 11 tool
+  letters of `dcc_widgets.gd::_tool_entry` (V M R B S T ⇧T W ⇧R I L). All 18 are in the audit (G-2, G-3, section 2.9). **Windowed on the
+  desktop** M, R and V armed Measure, Region and Inspect, and no key changed the zoom (G-1).
+
+Per form, the sampled functions that the audit gives a home on all three forms were checked in 7.2: the menu rows (desktop and tablet by
+click and keys, phone under MENU), the tool keys and the ring (desktop and tablet), the card (desktop, tablet; phone by touch-hold), the
+right dock's measure actions (desktop and tablet: on screen; phone: in the tree and hidden, G-15), Fit and zoom (desktop none; tablet and phone navpad,
+phone MAP sheet) and the command search.
+
+### 7.4 Frames (opened and read; the files are in the evidence folder)
+
+| Form | Frame (under `cartalith-native/docs/evidence/menu-audit-verification-2026-11-29/`) | What it shows |
+|---|---|---|
+| desktop | `desktop_02_world.png` | a generated world, desktop shell, no zoom chrome on the map |
+| desktop | `desktop_03_zoomed.png` | after two wheel notches: the one way to zoom (G-1 positive control) |
+| desktop | `desktop_04_find_zoom_to_fit.png` | Find on map, `. zoom to fit`: the pointer row "ZOOM TO FIT, View menu" (the one command that matched) |
+| desktop | `desktop_05_find_zoom_pressed.png` | the row pressed: the zoom did not change |
+| desktop | `desktop_06_ring_open.png` | the cartwheel opened with Q (CARTO slots: Label, Icon, View, Style; Undo disabled) |
+| desktop | `desktop_06b_measure_two_points.png` | Measure, two points: the right dock ACTIONS group (Save measurement, Copy reading, Copy saved as CSV, Plan a journey) |
+| desktop | `desktop_08_context_card.png` | the right-click context card |
+| desktop | `desktop_10_dom_carto.png` | CARTO: the Context panel shows History and the ramp stops with nothing selected (P-11) |
+| desktop | `desktop_file_export_map_image.png` | File > Export > Export map image… |
+| desktop | `desktop_assets_asset_library.png` | Assets > Asset library (map hidden while open) |
+| desktop | `desktop_records_factions.png` | Records > Factions… |
+| desktop | `desktop_story_journey_planner.png` | Story > Journey planner |
+| desktop | `desktop_window_3d_view.png` | Window > 3D view |
+| tablet | `tablet_02_world.png` | the wide tablet bar (eight menus), rail, docks, navpad bottom right |
+| tablet | `tablet_06_ring_open.png` | the cartwheel (touch form, same slots) |
+| tablet | `tablet_06b_measure_two_points.png` | Measure on the tablet |
+| tablet | `tablet_11_navpad.png` | after the navpad: zoom in twice, then Reset view |
+| tablet | `tablet_records_factions.png` | Records > Factions… |
+| tablet_short | `tablet_short_02_world.png` | the short bar: ☰ File World Records Story |
+| tablet_short | `tablet_short_short_world_seed_and_size.png` | World > Seed & size…: the New world dialog |
+| tablet_short | `tablet_short_short_burger_asset_library.png` | the burger: Asset library |
+| tablet_short | `tablet_short_short_story_journey_planner.png` | Story > Journey planner |
+| phone2 | `phone2_02_domain_sheet.png` | the domain sheet: palette Inspect, Measure, Region select; PIPELINE and SCULPT; GENERATE WORLD |
+| phone2 | `phone2_04_measure_points.png` | Measure armed from the sheet palette: the pill, two points and the line; no reading on screen (G-15) |
+| phone2 | `phone2_05_hold.png` | a touch-hold on the map: the peek card (River, Inspect river, Trace downstream, Show catchment, Centre view here) |
+| phone2 | `phone2_06_domain_fan.png` | a hold on the domain tab: the domain fan |
+| phone | `phone_menu_file.png` | MENU > File |
+| phone | `phone_menu_window.png` | MENU > Window |
+| phone | `phone_window_context_panel_sub.png` | MENU > Window > Context panel: Pin and Follow listed as live rows (X-16) |
+| phone | `phone_03_navpad.png` | the navpad: zoom in twice, then Reset view |
+| phone | `phone_04_map_sheet.png` | the MAP sheet |
+| phone | `phone_05_search_zoom.png` | the search overlay, `. zoom`: five commands, among them ZOOM TO FIT, View menu |
+| phone | `phone_phone_help_gesture_reference.png` | Help > Gesture reference (phone only) |
+| phone | `phone_phone_records_factions.png` | Records > Factions… |
+
+### 7.5 What the walk got wrong or missed
+
+1. **The tablet is defined by shortest side, not width.** Section 0 said "touch, 900 dp or more wide". `DccTheme.classify` (Rulings EG and EM)
+   makes a touch window a tablet only at 900 dp of shortest side when the density is known; the walk's wide (1 280) and short (1 024) tablet dumps
+   ran with no `--density`, the legacy aspect rule. Windowed with `--density=1.0`, a 1 280 x 800 window booted as `is_phone=true`. Corrected in
+   section 0 and 1.2. The tablet rows themselves held: the windowed 1 280 x 800 and 1 100 x 800 windows (no `--density`) drew the eight-menu bar and
+   the five-item short bar the audit describes.
+2. **X-12's mechanism was wrong** (the pin key is not disambiguated; Export atlas is never pinnable). Row corrected.
+3. **T-8 was wrong** (Preferences has MEMORY, GRAPHICS and TILES & LOD bands, so those paths are right). Row corrected. **Added T-9 and T-10.**
+4. **X-2's tooltip claim was wrong**, X-10's "every exported build" was too strong, P-12 and G-7 held only in part (verdict column).
+5. **The Find on map `.` scope needs a space.** The legend said "the `.` scope"; `. zoom to fit` finds the pointer row, `.zoom to fit` finds
+   "No matches" (windowed, desktop; the index held 504 or 505 commands in different runs).
+6. **Missed functions and gaps.** Section 2.16 (25 rows), **G-13** (bookmarks have no phone home) and **G-14** (Delete conflict is single-door).
+7. **The commit message of `decf2cb3` counts 17 dead entries; the file has 16** (X-1 to X-16): X-17 is a negative result. Section 4 already said
+   16; the message was the stale one.
+8. **Counts held.** Menu rows 363, 405, 414 and 388 and the 504 command rows were re-counted from the walk's dump files; the windowed index
+   reported 504 commands in one desktop run and 505 in the final one (the one-row difference was not traced).
+
+### 7.6 Not verified, and anything odd
+
+* **No device.** Nothing ran on the OnePlus Pad 3 or the 6T. The tablet is a 1280 x 800 and a 1100 x 800 desktop window with the touch flag,
+  not a touchscreen: touch-only features were exercised by pushed `InputEventScreenTouch` events and by mouse where the shell takes it.
+* **The doubles' "deliberate" verdicts** are checked only as far as the cited comment or ruling reads that way; a design may still prefer
+  one home. Judgements (P-8, P-11, D-4, D-10, D-20, D-21, D-27) were not re-argued.
+* **Window internals** (the controls inside the 27 `*_window.gd` and `*_dialog.gd` files) were sampled (2.16), not enumerated.
+* **The 38 dock-only actions of G-7** were not recounted; four of them were looked up in the index by search (New seed, Generate roads, Settlement types and Seed villages): three found nothing and "Seed villages" found the same-named generation parameter, not the action.
+* **Rows still reading as the walk wrote them** were read, not re-run: the scripted ID-against-dispatcher and `_host.` call checks (X-17).
+* **Two anomalies, not findings.** (1) In desktop sessions that pressed the Zoom to fit result of Find on map and used the cartwheel before opening
+  menus, a menu popup stopped taking Down and Enter keys (the popup opened, no row highlighted, and with `set_focused_item` Enter still
+  did not activate it); with the menu steps run first every row activated. The cause (the search result, the ring, or the harness's event path)
+  was not isolated and a mouse click was not tried. (2) On the two touch bars, `File` rows targeted after `New world…` did not activate: on the
+  1 280 x 800 tablet all three File rows ended with the New world dialog on screen and the script's row pick returning nothing, and on the short bar
+  `File ▸ New world…` did the same when the dialog was already open; the desktop did not show this and every other menu worked on the tablets. Not traced,
+  so not recorded as a defect; the File rows were pressed on the desktop (New world…, Change locations…, Export ▸ Export map image…) and only listed under the phone's MENU.
+* **Not seen on the phone:** the ⋮ popover (the tap landed on the MAP sheet), the undo chip, the quick drawer and the tool fan.
+

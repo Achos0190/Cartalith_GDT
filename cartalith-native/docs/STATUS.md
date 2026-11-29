@@ -463,6 +463,15 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Menu and function placement audit, verified (2026-11-29)
+
+`MENU_FUNCTION_AUDIT.md` (queue item 5) maps every user-facing function to its homes on the desktop, tablet and phone. A verifier pass (a Sonnet 5.5 session, not the Opus-high the queue names, with no Fable
+advisor) gave each of its 79 table rows a verdict (72 confirmed, 5 partly, 1 wrong, 1 not re-run), added 25 function rows (section 2.16), 2 stale-path and 3 gap
+findings, and ran a windowed pass with real input on the desktop (1600 x 900), the tablet (1280 x 800 and 1100 x 800) and the phone (a 384 x 832 dp window). Checked at:
+`DccTheme.classify` (a touch window is a tablet only at 900 dp of shortest side), `CommandIndex.build` and `search_block`, `viewport_host.gd::_build_navpad`, `menus.gd`
+(`_help`, `_docs_dir`, `_build_context_panel_menu`, the `ID_*` constants). No code changed; frames and run logs are in
+`cartalith-native/docs/evidence/menu-audit-verification-2026-11-29/`. What is left is queue item 5a in `OUTSTANDING_WORK.md`.
+
 ### Zoom regression: the markers' bank points off the main thread (2026-11-29)
 
 The live map's marker call no longer builds every settlement's bank point on a new zoom step (owner report 2026-11-23

@@ -1,0 +1,71 @@
+completed 
+FORM tablet_short canvas (1100.0, 800.0) is_phone=false is_tablet=true touch=true
+ROW|tablet_short|short_bar_menus|READ|bar menu titles: ☰, File, World, Records, Story
+ROW|tablet_short|short_burger_rows|ROW-READ|☰ > Edit disabled=false tip=
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Cut disabled=false
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Copy disabled=false
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Paste disabled=false
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Delete disabled=false
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Select all disabled=false
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Deselect disabled=false
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Previous selection disabled=false
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Next selection disabled=false
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Find on map… disabled=false
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Context card disabled=false
+ROW|tablet_short|short_burger_rows_sub|SUBROW|☰ > Edit > Cartwheel at the pointer disabled=false
+ROW|tablet_short|short_world_generate_world|OK|World > Generate world via keys; new: GENERATING — STAGE 04; generating…; pass 4 / 10; repaint 137 ms
+ROW|tablet_short|short_world_seed_and_size|OK|World > Seed & size via keys; new: PREVIEW · HEIGHT · 320 × 205; Approximate preview: plate layout, land/ocean split and a ro; land 85% · 14 plates · region
+drawn in 27 ms; § SEED; Seed; 739122; LOCK; —; § EXTENT; Region; Whole world; Region — a framed area of a world. The map's north and south
+ROW|tablet_short|short_file_new_world|NOT-REACHED|File > New world via ; new: PREVIEW · HEIGHT · 320 × 205; Approximate preview: plate layout, land/ocean split and a ro; land 85% · 14 plates · region
+drawn in 27 ms; § SEED; Seed; 739122; LOCK; —; § EXTENT; Region; Whole world; Region — a framed area of a world. The map's north and south
+ROW|tablet_short|short_burger_asset_library|OK|☰ > Asset library via keys; new: ⧉ ASSET LIBRARY; Sort: slot order; ▤ Sprite sheet…; ☐ Select · 0; Apply to map; Export pack .zip; Close ✕; FAMILIES; QUICK ACCESS; ★ Favourites; 0; Recent
+ROW|tablet_short|short_burger_undo_history|OK|☰ > Undo history via keys; new: 
+ROW|tablet_short|short_burger_keyboard_reference|OK|☰ > Keyboard reference via keys; new: Read from the menus themselves each time this opens, so it c; Ctrl+Z; ☰ — Undo; Ctrl+Shift+Z; ☰ — Redo; Shift+A; ☰ — ⧉ Asset library; Ctrl+X; ☰ — Cut; Ctrl+C; ☰ — Copy; Ctrl+V
+ROW|tablet_short|short_burger_about|OK|☰ > About via keys; new: Cartalith v.26.11.24-003 (build dc3039230d6f)
+Native port of; Close
+ROW|tablet_short|short_burger_help_documentation_read|NOT-REACHED|☰ > Help > Documentation via ; new: Undo; Redo; Undo history…; ⧉ Asset library; Landmark types…; Marker style; Toggle theme; Units — kilometres; Keyboard reference…; About; Edit; Assets
+ROW|tablet_short|short_records_factions|OK|Records > Factions via keys; new: 6 factions  ·  142 349 total settled population  ·  51 settl; Aurelia — 13 settlements, 26 323 pop; Veldmark — 1 settlements, 18 639 pop; Korrath — 8 settlements, 3 842 pop; Sythe Dominion — 6 settlements, 23 718 pop; Mirelle — 9 settlements, 45 028 pop; Draumr League — 14 settlements, 24 799 pop; + Add faction; − Remove last; Identity; Territory; Settlements
+ROW|tablet_short|short_records_places|OK|Records > Places via keys; new: CIVIL · INSPECT; Settlement, Territory, Way and Route tools are armed from th; FACTIONS; CIVILIZATION; ▸  Populate; ▾  Settlements; § RECOMPUTE; Up to date -- nothing has changed under it since the last re; Recompute civilisation; A terrain or place edit leaves the civ layer stale on purpos; § ROSTER; 51 settlements -- 6 capitals, 4 towns, 4 villages, 37 hamlet
+ROW|tablet_short|short_story_timeline|OK|Story > Timeline via keys; new: ▸  Settlements; ▸  Landmarks; ▸  Routes & ways; ▸  Travel; ▸  Factions; ▸  Territories; ▸  Relationships; ▸  Military; ▸  Culture; ▸  Religion; — not run; ▸  Economy
+ROW|tablet_short|short_story_journey_planner|OK|Story > Journey planner via keys; new: JOURNEY PLANNER; journey; (no committed route); set-up; party set-up…; capture party…; carriage: auto; JOURNEY; § JOURNEYS; Drop waypoints with a crosshair; No committed routes yet -- use the crosshair above to drop w; § PARTY · TRAVELER
+ROW|tablet_short|short_burger_window_3d_view|OK|☰ > Window > 3D view via keys; new: 3D VIEW; 3D runs in Basic mode here: the 256 terrain layers Standard ; Basic terrain, tile level 1. Heights at 4.00× (1× is true sc; HEIGHT · 1× IS TRUE SCALE; ×4.00; Remembered in Preferences ▸ 3D viewport defaults for the nex; Back to 2D; Top-down; Re-test 3D; Force tier…
+ROW|tablet_short|short_burger_window_3d_view_off|OK|☰ > Window > 3D view via keys; new: 
+ROW|tablet_short|short_burger_toggle_theme|ROW-READ|☰ > Toggle theme disabled=false tip=
+ROW|tablet_short|short_burger_preferences|ROW-READ|☰ > Preferences disabled=false tip=
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > GPU acceleration disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences >    GPU off: every stage runs on the CPU disabled=true
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Devices disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Multi-GPU mode disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > CPU worker threads disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > VRAM budget disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Fallback when VRAM full disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Try the GPU again disabled=true
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Render quality disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Anti-aliasing · anisotropy disabled=true
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Colour management — CARTO ▸ Colours ▸ Colour management disabled=true
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > 3D height disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > 3D viewport defaults disabled=true
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Lighting rig defaults disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Relief exaggeration disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Tiled LOD disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Tile size · LOD levels disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Atlas cache disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Chunk debug overlay disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Undo history disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Working set   756 MB of 31.2 GB disabled=true
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Clear caches… disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Storage locations… disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Assistant… disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Quick bar… disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Open panels in their own window disabled=true
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Theme disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Handedness disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Brush edge sliders (tablet) disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Stylus disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > UI scale disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Keyboard shortcuts… disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Diagnostic trace disabled=false
+ROW|tablet_short|short_burger_preferences_sub|SUBROW|☰ > Preferences > Reset to default settings… disabled=false
+ROW|tablet_short|short_navpad|PRESENT|Zoom in true Reset view true
+DONE tablet_short
+EXIT 0

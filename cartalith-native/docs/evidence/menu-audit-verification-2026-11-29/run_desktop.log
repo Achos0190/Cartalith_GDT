@@ -1,0 +1,94 @@
+completed 
+FORM desktop canvas (1600.0, 900.0) is_phone=false is_tablet=false touch=false
+ROW|desktop|help_documentation|ROW-READ|Help > Documentation disabled=true tip=There is no in-app manual. The documents live in the project folder, which an installed copy does not carry; this row works when Cartalith r
+ROW|desktop|file_print_sheet|ROW-READ|File > Export disabled=false tip=
+ROW|desktop|file_print_sheet_sub|SUBROW|File > Export > Player map… disabled=false
+ROW|desktop|file_print_sheet_sub|SUBROW|File > Export > DM / full map… disabled=false
+ROW|desktop|file_print_sheet_sub|SUBROW|File > Export > Export map image… disabled=false
+ROW|desktop|file_print_sheet_sub|SUBROW|File > Export > Print sheet (PDF)… disabled=true
+ROW|desktop|file_print_sheet_sub|SUBROW|File > Export > VTT battle map (grid + walls)… disabled=true
+ROW|desktop|file_print_sheet_sub|SUBROW|File > Export > Maps   tiles disabled=false
+ROW|desktop|file_print_sheet_sub|SUBROW|File > Export > GIS / GeoJSON   .geojson disabled=false
+ROW|desktop|file_print_sheet_sub|SUBROW|File > Export > World Data   map + atlas disabled=false
+ROW|desktop|file_print_sheet_sub|SUBROW|File > Export > Assets   .zip disabled=false
+ROW|desktop|file_new_world|OK|File > New world via keys; new: PREVIEW · HEIGHT · 320 × 205; Approximate preview: plate layout, land/ocean split and a ro; land 53% · 14 plates · region
+drawn in 21 ms; § SEED; Seed; 206949; LOCK; § EXTENT; Region; Whole world; Region — a framed area of a world. The map's north and south; § SIZE
+ROW|desktop|help_keyboard_reference|OK|Help > Keyboard reference via keys; new: Read from the menus themselves each time this opens, so it c; Ctrl+N; File — New world…; Ctrl+R; File — Generate world; Ctrl+O; File — Open project…; Ctrl+S; File — Save project; Ctrl+Shift+S; File — Save as…; Ctrl+W
+ROW|desktop|pref_quick_bar|OK|Preferences > Quick bar via keys; new: Pin commands to the bar beside the tool palette. Pins belong; Show the Assistant chip when the assistant is ready; The Assistant chip is hidden: turn on the assistant in Setti; Pins on the bar beside the tool palette.; COMMANDS; Show commands that cannot be pinned (with the reason); ＋ Add to bar; 99 listed, 99 pinnable.; ON THE BAR  0 / 24; ▲ Up; ▼ Down; ✕ Remove
+ROW|desktop|pref_storage_locations|OK|Preferences > Storage locations via keys; new: One folder picker per root. Each change saves immediately.; Projects; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/cartalith_d; Browse…; Tile atlas cache; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/cartalith_d; The tile atlas baked by WORLD ▸ Generate ▸ Finalize lives he; Asset packs; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/cartalith_d; Exports; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/cartalith_d; Defaults derive from OS.get_user_data_dir() -- §2.1's own "~
+ROW|desktop|file_change_locations|OK|File > Change locations via keys; new: One folder picker per root. Each change saves immediately.; Projects; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/cartalith_d; Browse…; Tile atlas cache; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/cartalith_d; The tile atlas baked by WORLD ▸ Generate ▸ Finalize lives he; Asset packs; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/cartalith_d; Exports; C:/cw/mv_scratch/root/appdata/Godot/app_userdata/cartalith_d; Defaults derive from OS.get_user_data_dir() -- §2.1's own "~
+ROW|desktop|help_credits|OK|Help > Credits via keys; new: [b]Cartalith Terrain Generator[/b] is a native Rust/Godot po; Close
+ROW|desktop|help_about|OK|Help > About via keys; new: Cartalith v.26.11.24-003 (build dc3039230d6f)
+Native port of; Close
+ROW|desktop|help_generation_info|OK|Help > Generation info via keys; new: § PARAMETERS; The current generation's parameters, as plain text -- select; No world generated yet.; Copy to clipboard; Close
+ROW|desktop|g1_wheel_positive_control|OK|zoom 1.236 -> 1.635
+ROW|desktop|g1_key_Home|NO-EFFECT|1.6349 -> 1.6349
+ROW|desktop|g1_key_0|NO-EFFECT|1.6349 -> 1.6349
+ROW|desktop|g1_key_Kp 0|NO-EFFECT|1.6349 -> 1.6349
+ROW|desktop|g1_key_Equal|NO-EFFECT|1.6349 -> 1.6349
+ROW|desktop|g1_key_Minus|NO-EFFECT|1.6349 -> 1.6349
+ROW|desktop|g1_key_Plus|NO-EFFECT|1.6349 -> 1.6349
+ROW|desktop|g1_key_Kp Add|NO-EFFECT|1.6349 -> 1.6349
+ROW|desktop|g1_key_Kp Subtract|NO-EFFECT|1.6349 -> 1.6349
+ROW|desktop|g1_key_End|NO-EFFECT|1.6349 -> 1.6349
+ROW|desktop|g1_navpad_controls_visible|ABSENT|visible controls with tooltip Reset view / Zoom in / Zoom out: 0 of 3
+ROW|desktop|g1_menu_row_with_fit_zoom|FOUND|Preferences > Tiled LOD   Auto on zoom
+ROW|desktop|g1_menu_scan|SOME|rows named fit/zoom/reset view in the eight menus (not their submenus): 1
+ROW|desktop|file_export_map_image|OK|File > Export > Export map image via keys; new: FORMAT; PNG; Lossless: every line and letter exactly as rendered. The lar; SIZE; 16 384 x 10 240 px  ·  about 29 MB (estimate); 5 bands, largest band about 0.96 GB in memory. Measured once; CONTENT; Settlements; Towns and up; Rivers; Roads and ways; Labels
+ROW|desktop|assets_asset_library|OK|Assets > Asset library via keys; new: ⧉ ASSET LIBRARY; map hidden while open; Sort: slot order; ▤ Sprite sheet…; ☐ Select · 0; Apply to map; Export pack .zip; Close ✕; FAMILIES; QUICK ACCESS; ★ Favourites; 0
+ROW|desktop|records_factions|OK|Records > Factions via keys; new: 6 factions  ·  124 255 total settled population  ·  215 sett; Aurelia — 30 settlements, 2 456 pop; Veldmark — 27 settlements, 21 239 pop; Korrath — 8 settlements, 24 567 pop; Sythe Dominion — 57 settlements, 32 065 pop; Mirelle — 51 settlements, 25 644 pop; Draumr League — 42 settlements, 18 284 pop; + Add faction; − Remove last; Identity; Territory; Settlements
+ROW|desktop|records_places|OK|Records > Places via keys; new: CIVIL · INSPECT; Settlement, Territory, Way and Route tools are armed from th; FACTIONS; CIVILIZATION; ▸  Populate; ▾  Settlements; § RECOMPUTE; Up to date -- nothing has changed under it since the last re; Recompute civilisation; A terrain or place edit leaves the civ layer stale on purpos; § ROSTER; 215 settlements -- 5 capitals, 1 city, 1 town, 208 hamlets.
+ROW|desktop|records_markdown_vault|OK|Records > Markdown vault via keys; new: § VAULT; No Markdown vault connected. Any folder of .md files works —; Connect vault…; § PLACES WITHOUT NOTES; No vault connected; Connect a folder of .md files first. Any folder works; Obsid; Connect a vault folder…; § ATTACH OR CREATE A NOTE; Pick a settlement, province or continent to open its own Att; Find settlements; › PROVINCES; › CONTINENTS
+ROW|desktop|records_data_manager|OK|Records > Data manager via keys; new: ⧉ DATA MANAGER; import · export · sources · validation; Close ✕; ROUTES; IMPORT; Maps; tiles; Heightmaps; PNG; GIS / GeoJSON; World Data; .ctl
+ROW|desktop|records_name_styles|OK|Records > Name styles via keys; new: → NAME STYLES; Records ▸ Name styles; a CSV per style · weights · a section per kind of name; Drop a .csv here, or; Import CSV…; Common; Export template…; → CHECK; Nothing imported yet. After an import every row that was wro; → IMPORTED; No imported style on this device yet.; → BUILT IN (read-only)
+ROW|desktop|story_timeline|OK|Story > Timeline via keys; new: ▸  Settlements; ▸  Landmarks; ▸  Routes & ways; ▸  Travel; ▸  Factions; ▸  Territories; ▸  Relationships; ▸  Military; ▸  Culture; ▸  Religion; — not run; ▸  Economy
+ROW|desktop|story_journey_planner|OK|Story > Journey planner via keys; new: JOURNEY PLANNER; journey; (no committed route); set-up; party set-up…; capture party…; carriage: auto; re-route for Walking…; ⇧ drag spine to trim · ⌥ click isolates a stage; save journey; FROM THE SELECTION; no settlement selected
+ROW|desktop|story_conflicts|OK|Story > Conflicts via keys; new: ◇ CONFLICTS; Story ▸ Conflicts; every conflict · select one to edit it in the right dock; 0 conflicts · 0 active in year 0; No conflict is recorded in this world. Draw a front, an arro; Draw a conflict; Close; FOLLOW
+ROW|desktop|edit_undo_history|OK|Edit > Undo history via keys; new: HISTORY; 1; STEPS; 01; ◼ Generate world; seed 4242 - 256 x 160 — history starts here; No COMMITTED rule: this project has not been saved. File ▸ S; § COST; Reversible: 0 B of 256.0 MiB · 0 of 5 steps; A recorded-only row costs nothing -- it is a label and a tim; Click a step to move the cursor there, undone steps included
+ROW|desktop|edit_context_card|OK|Edit > Context card via keys; new: Here; -2 m · ocean · Ocean; cell 128, 80 → 200 km E · 125 km S; PLACE HERE; Drop settlement here; Start way here; Start route here; Add event to timeline here; GO / MEASURE; Centre view here; Measure from here; Plan journey from here
+ROW|desktop|pref_theme_dark|OK|Preferences > Theme via keys; new: GPU acceleration; GPU off: every stage runs on the CPU; Devices   Automatic (highest-performance GPU); Multi-GPU mode   Single device; CPU worker threads   Automatic; VRAM budget   No cap; Fallback when VRAM full   CPU tile pass; Try the GPU again; Render quality   quality; Anti-aliasing · anisotropy; Colour management — CARTO ▸ Colours ▸ Colour management; 3D height   4.00x
+ROW|desktop|window_3d_view|OK|Window > 3D view via keys; new: 3D VIEW; 3D runs in Basic mode here: the 256 terrain layers Standard ; Basic terrain, tile level 2. Heights at 4.00× (1× is true sc; HEIGHT · 1× IS TRUE SCALE; ×4.00; Remembered in Preferences ▸ 3D viewport defaults for the nex; Back to 2D; Top-down; Re-test 3D; Force tier…
+ROW|desktop|window_3d_view_off|OK|Window > 3D view via keys; new: 
+ROW|desktop|window_context_panel_sub|ROW|Inspect disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Note disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Ask (assistant) disabled=false
+ROW|desktop|window_context_panel_sub|ROW| disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Pin to the current subject disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Follow the selection disabled=false
+ROW|desktop|window_context_panel_sub|ROW|MODULES disabled=false
+ROW|desktop|window_context_panel_sub|ROW|History disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Economy disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Military disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Faith, culture & relations disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Territory disabled=false
+ROW|desktop|window_context_panel_sub|ROW|City layout disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Here disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Routes & journeys disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Links disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Recent & bookmarks disabled=false
+ROW|desktop|window_context_panel_sub|ROW| disabled=false
+ROW|desktop|window_context_panel_sub|ROW|Reset panel disabled=false
+ROW|desktop|card_rmb|OPENED|new: Here; -571 m · ocean · Ocean; cell 127, 79 → 200 km E · 125 km S; PLACE HERE; Drop settlement here; Start way here; Start route here; Add event to timeline here; GO / MEASURE; Centre view here; Measure from here; Plan journey from here; Journey to here; Pick a start first: right-click it ▸ Plan journey from here ; INFO; Copy coordinate
+ROW|desktop|dock_new_seed|PRESSED|WORLD dock New seed clicked (seed field before ?)
+ROW|desktop|domain_CIVIL|SHOWN|Compare: absent; Seed villages: in-tree enabled hidden; Generate roads: in-tree enabled hidden
+ROW|desktop|domain_CARTO|SHOWN|Compare: in-tree disabled visible; Seed villages: in-tree enabled hidden; Generate roads: in-tree enabled hidden
+ROW|desktop|key_tool_measure|OK|armed_tool=measure
+ROW|desktop|key_tool_region|OK|armed_tool=region
+ROW|desktop|key_tool_inspect|OK|armed_tool=inspect
+RING slots: N=Inspect, NE=Icon, E=Measure, SE=View, S=Undo, SW=Style, W=Region, NW=Label
+ROW|desktop|ring_region|OK|OK armed=region
+ROW|desktop|rd_measure_actions|READ|right-dock Measure actions: Save measurement=in-tree enabled visible, Copy reading=in-tree enabled visible, Copy saved as CSV=in-tree disabled visible, Plan a journey=in-tree enabled visible
+ROW|desktop|cmd_query|RESULTS|query=. zoom to fit rows=[1 of 505 commands · rebuilt on open; MATCHED THE NAME; ZOOM TO FIT; View menu; Close]
+ROW|desktop|cmd_zoom_to_fit_press|DID-NOT-ZOOM|row text [ZOOM TO FIT]; zoom 1.6349 -> 1.6349; status after: . zoom to fit; s settlements; f factions; c cultures; lb labels; r routes
+ROW|desktop|cmd_query|RESULTS|query=. fit rows=[1 of 505 commands · rebuilt on open; MATCHED THE NAME; ZOOM TO FIT; View menu; Close]
+ROW|desktop|cmd_query|RESULTS|query=. reset view rows=[0 of 505 commands · rebuilt on open; No matches; Close]
+ROW|desktop|cmd_query|RESULTS|query=. New seed rows=[0 of 505 commands · rebuilt on open; No matches; Close]
+ROW|desktop|cmd_query|RESULTS|query=. Seed villages rows=[1 of 505 commands · rebuilt on open; MATCHED THE NAME; SEED VILLAGES; Civ menu; Close]
+ROW|desktop|cmd_query|RESULTS|query=. Generate world rows=[3 of 505 commands · rebuilt on open; MATCHED THE NAME; GENERATE WORLD; File menu; ☆; MATCHED THE DESCRIPTION; RECORDS (WAS WORLD); Records menu; RUN PIPELINE; Close]
+ROW|desktop|cmd_query|RESULTS|query=. Generate roads rows=[0 of 505 commands · rebuilt on open; No matches; Close]
+ROW|desktop|cmd_query|RESULTS|query=. Settlement types rows=[0 of 505 commands · rebuilt on open; No matches; Close]
+ROW|desktop|cmd_query|RESULTS|query=. Print sheet rows=[1 of 505 commands · rebuilt on open; MATCHED THE NAME; PRINT SHEET (PDF); No print or PDF writer exists. The streaming writer has PNG,; Close]
+ROW|desktop|navpad_present_end|ABSENT|tooltip Reset view
+ROW|desktop|menubar_squares|FOUND|undo square
+DONE desktop
+EXIT 0

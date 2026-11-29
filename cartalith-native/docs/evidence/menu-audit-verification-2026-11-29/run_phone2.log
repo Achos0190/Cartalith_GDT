@@ -1,0 +1,10 @@
+completed 
+ROW|phone2|phone_domain_sheet|OPEN|labels: 20 km || Tap selects · hold opens the card || GENERATE || pipeline · seed 4242 || 9 || The one act: seed, extent, steering, run -- plus t || § RUN || SEED  919856  (used by the next Generate) || ▤ || MAP || ⌗ || GENERATE || ➔ || STORY || ☰ || MENU
+ROW|phone2|phone_sheet_generate_world|PRESENT|the domain sheet's GENERATE WORLD button
+ROW|phone2|phone_palette_measure|OK|armed_tool=measure
+ROW|phone2|phone_rd_measure_actions|READ|right-dock Measure actions in the tree: Save measurement=in-tree enabled hidden, Copy reading=in-tree enabled hidden, Copy saved as CSV=in-tree disabled hidden, Plan a journey=in-tree enabled hidden
+ROW|phone2|phone_hold_peek_card|OPENED|new: River (order 1, 4 km to the sea · rapids 0 · falls 0); Map · cell 128, 32; Inspect river; Trace downstream; Show catchment; Centre view here
+ROW|phone2|phone_domain_fan_hold|OPENED|new: Tap selects · hold opens the card; ↩
+ROW|phone2|phone_story_tab|OPEN|labels: 20 km || STORY || Time · Journeys · Conflicts · Notes || GENERATE · WORLD || Tap selects · hold opens the cartwheel and the car || ▤ || MAP || ⌗ || GENERATE || ➔ || STORY || ☰ || MENU || Timeline || Opens CIVIL ▸ Timeline -- the recorded year snapsh || Political history of the selection || Nothing selected. Select a place, a faction or a c || Faction history… || Opens the Factions window on its History tab, on t
+DONE phone2
+EXIT 0

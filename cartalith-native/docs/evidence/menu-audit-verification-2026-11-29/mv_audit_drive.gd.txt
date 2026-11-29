@@ -1,0 +1,777 @@
+extends RefCounted
+## Verifier drive for MENU_FUNCTION_AUDIT.md (queue item 5): windowed, real input, one run per form.
+## Every line it logs starts "ROW|form|id|verdict|detail" so the log can be pasted into the Verification section.
+## A scratch file, not part of the product: it reads state and pushes real events; it calls no handler directly.
+## Frames go to --out through ctx.capture.
+
+var _app: Node
+var _form := ""
+var _base: Dictionary = {}
+
+
+func _row(ctx, id: String, verdict: String, detail: String = "") -> void:
+	ctx.log("ROW|%s|%s|%s|%s" % [_form, id, verdict, detail])
+
+
+func _texts() -> Dictionary:
+	var d := {}
+	for e in DriveCtx.dump_ui(_ctx_hold):
+		var t := str(e["text"]).strip_edges()
+		if t != "":
+			d[t] = true
+	return d
+
+
+var _ctx_hold
+
+
+func _new_texts(before: Dictionary) -> PackedStringArray:
+	var out: PackedStringArray = []
+	var now := _texts()
+	for k in now:
+		if not before.has(k):
+			out.append(String(k).substr(0, 60))
+	return out
+
+
+func _find(t: String, cls: String = "", exact: bool = false) -> Dictionary:
+	for e in DriveCtx.dump_ui(_ctx_hold, t):
+		if cls != "" and e["class"] != cls:
+			continue
+		if exact and str(e["text"]).strip_edges().to_lower() != t.to_lower():
+			continue
+		return e
+	return {}
+
+
+func _click_e(ctx, e: Dictionary) -> void:
+	var r: Array = e["rect"]
+	await DriveCtx.click(ctx, Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0))
+
+
+func _wait_for(ctx, t: String, secs: float = 15.0, cls: String = "", exact: bool = false) -> Dictionary:
+	var end := Time.get_ticks_msec() + int(secs * 1000)
+	while Time.get_ticks_msec() < end:
+		var e := _find(t, cls, exact)
+		if not e.is_empty():
+			return e
+		await ctx.wait(0.25)
+	return {}
+
+
+func _key(ctx, code: Key, ctrl := false, shift := false, alt := false) -> void:
+	for down in [true, false]:
+		var k := InputEventKey.new()
+		k.pressed = down
+		k.keycode = code
+		k.physical_keycode = code
+		k.ctrl_pressed = ctrl
+		k.shift_pressed = shift
+		k.alt_pressed = alt
+		_app.get_viewport().push_input(k)
+		await ctx.wait(0.05)
+	await ctx.wait(0.3)
+
+
+func _dismiss(ctx, n: int = 3) -> void:
+	for _i in n:
+		await DriveCtx.tap_key(ctx, KEY_ESCAPE)
+		await ctx.wait(0.2)
+
+
+func _small_world(ctx) -> void:
+	_app.bridge.generate({"seed": 4242, "width_km": 400.0, "grid_w": 256, "grid_h": 160,
+		"archetype": "", "villages": true, "sea_level": 0.45}, true)
+	var end := Time.get_ticks_msec() + 120000
+	while _app.bridge.generating and Time.get_ticks_msec() < end:
+		await ctx.wait(0.25)
+	await ctx.wait(1.0)
+
+
+## Pick `label` in an open popup with real key events: Down until the row is focused, then Enter. When Down never lands (a stale
+## keyboard owner in the menu bar was seen to swallow it), `set_focused_item` places the highlight and Enter is still a real key.
+## Returns "keys", "focus+enter" or "" (row absent or disabled).
+func _pick_popup_row(ctx, p: PopupMenu, label: String) -> String:
+	var want := -1
+	var l := label.to_lower().trim_suffix("…")
+	for exact in [true, false]:
+		for i in p.item_count:
+			var tx := p.get_item_text(i).to_lower().trim_suffix("…")
+			if (tx == l) if exact else tx.contains(l):
+				want = i
+				break
+		if want >= 0:
+			break
+	if want < 0 or p.is_item_disabled(want) or p.is_item_separator(want):
+		return ""
+	var guard := p.item_count + 2
+	while p.get_focused_item() != want and guard > 0:
+		await DriveCtx.tap_key(ctx, KEY_DOWN)
+		guard -= 1
+	var how := "keys"
+	if p.get_focused_item() != want:
+		p.set_focused_item(want)
+		await ctx.wait(0.1)
+		how = "focus+enter"
+	await DriveCtx.tap_key(ctx, KEY_ENTER)
+	await ctx.wait(0.4)
+	return how
+
+
+## Open a menu row by real click + keys (a path "Export > Export map image" descends a submenu), report what appeared that was
+## not on screen before, capture a frame, dismiss. On the phone the MENU tab path of `DriveCtx.menu_open` is used.
+func _menu_step(ctx, id: String, menu: String, row: String, expect: String = "", shot: bool = true) -> void:
+	var before := _texts()
+	var how := ""
+	var ok := false
+	var mb := DriveCtx._menu_button(ctx, menu)
+	if mb != null:
+		await DriveCtx.click(ctx, DriveCtx.rect_of(mb).get_center())
+		await ctx.wait(0.4)
+		var popup := mb.get_popup()
+		if popup.visible:
+			var cur := popup
+			var parts := row.split(" > ")
+			for k in parts.size():
+				how = await _pick_popup_row(ctx, cur, parts[k])
+				if how == "":
+					break
+				if k < parts.size() - 1:
+					var nxt: PopupMenu = null
+					for i in cur.item_count:
+						if cur.get_item_text(i).to_lower().contains(parts[k].to_lower()) and cur.get_item_submenu_node(i) != null:
+							nxt = cur.get_item_submenu_node(i)
+					if nxt == null:
+						how = ""
+						break
+					cur = nxt
+					await ctx.wait(0.3)
+			ok = how != ""
+	else:
+		ok = await DriveCtx.menu_open(ctx, menu, row)
+		how = "phone-menu"
+	await ctx.wait(0.8)
+	var added := _new_texts(before)
+	var hit := expect == ""
+	for t in added:
+		if expect != "" and t.to_lower().contains(expect.to_lower()):
+			hit = true
+	if shot:
+		await ctx.capture("%s_%s" % [_form, id])
+	_row(ctx, id, ("OK" if (ok and hit) else ("OPENED-NO-MATCH" if ok else "NOT-REACHED")),
+		"%s > %s via %s; new: %s" % [menu, row, how, "; ".join(added.slice(0, 12))])
+	await _dismiss(ctx)
+
+
+## Read a menu row's state (enabled, tooltip) from the open popup without pressing it.
+func _read_row(ctx, id: String, menu: String, row: String, sub_of: String = "") -> void:
+	var mb := DriveCtx._menu_button(ctx, menu)
+	if mb == null:
+		_row(ctx, id, "NO-BAR-MENU", menu)
+		return
+	await DriveCtx.click(ctx, DriveCtx.rect_of(mb).get_center())
+	await ctx.wait(0.4)
+	var p := mb.get_popup()
+	var found := false
+	for i in p.item_count:
+		if p.get_item_text(i).to_lower().trim_suffix("…").begins_with(row.to_lower().trim_suffix("…")):
+			found = true
+			_row(ctx, id, "ROW-READ", "%s > %s disabled=%s tip=%s" % [menu, p.get_item_text(i), str(p.is_item_disabled(i)),
+				p.get_item_tooltip(i).substr(0, 140)])
+			var sm := p.get_item_submenu_node(i)
+			if sm != null:
+				for j in sm.item_count:
+					if not sm.is_item_separator(j):
+						_row(ctx, id + "_sub", "SUBROW", "%s > %s > %s disabled=%s" % [menu, p.get_item_text(i), sm.get_item_text(j), str(sm.is_item_disabled(j))])
+			break
+	if not found:
+		_row(ctx, id, "ROW-ABSENT", "%s > %s (rows: %d)" % [menu, row, p.item_count])
+	await _dismiss(ctx, 2)
+
+
+func _wheel(ctx, at: Vector2, up: bool) -> void:
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_WHEEL_UP if up else MOUSE_BUTTON_WHEEL_DOWN
+		e.pressed = down
+		e.position = at
+		e.global_position = at
+		_app.get_viewport().push_input(e)
+		await ctx.wait(0.05)
+	await ctx.wait(0.4)
+
+
+func _map_centre() -> Vector2:
+	var vp: Control = _app.viewport
+	return DriveCtx.rect_of(vp).get_center()
+
+
+func _boot_past_welcome(ctx, phone: bool) -> void:
+	if phone:
+		var nw := await _wait_for(ctx, "+ NEW WORLD", 25.0)
+		if not nw.is_empty():
+			await _click_e(ctx, nw)
+			var c := await _wait_for(ctx, "CANCEL", 15.0)
+			if not c.is_empty():
+				await _click_e(ctx, c)
+		await ctx.wait(1.0)
+	else:
+		var cont := await _wait_for(ctx, "Continue without a world", 25.0)
+		if not cont.is_empty():
+			await _click_e(ctx, cont)
+		await ctx.wait(0.8)
+
+
+func run(ctx) -> void:
+	_ctx_hold = ctx
+	_app = ctx.get_scene_root()
+	var size: Vector2 = _app.get_viewport().get_visible_rect().size
+	_form = "phone" if DccTheme.is_phone() else ("tablet" if DccTheme.is_touch() else "desktop")
+	if _form == "tablet" and size.x < 1180.0:
+		_form = "tablet_short"
+	ctx.log("FORM %s canvas %s is_phone=%s is_tablet=%s touch=%s" % [_form, str(size), str(DccTheme.is_phone()), str(DccTheme.is_tablet()), str(DccTheme.is_touch())])
+	await ctx.wait(2.0)
+	await ctx.capture("%s_00_boot" % _form)
+	if _form == "phone":
+		await _run_phone(ctx)
+	elif _form == "tablet_short":
+		await _run_short(ctx)
+	else:
+		await _run_bar(ctx)
+	ctx.log("DONE %s" % _form)
+
+
+# ---------------------------------------------------------------------------------------------------------------- desktop/tablet
+
+## The first visible Control whose tooltip is `tip` (icon-only buttons carry no text), or null. Reads only.
+func _by_tip(tip: String) -> Control:
+	for c in _app.get_tree().root.find_children("*", "Control", true, false):
+		if str((c as Control).tooltip_text) == tip and (c as Control).is_visible_in_tree():
+			return c as Control
+	return null
+
+
+## A Button by its text anywhere in the live tree (visible or scrolled away), and its state. Reads only.
+func _tree_btn(text: String) -> String:
+	var want := text.strip_edges().to_lower().trim_suffix("…")
+	for b in _app.get_tree().root.find_children("*", "Button", true, false):
+		var bt := str((b as Button).text).strip_edges().to_lower().trim_suffix("…")
+		if bt == want:
+			return "in-tree %s %s" % ["disabled" if (b as Button).disabled else "enabled", "visible" if (b as Control).is_visible_in_tree() else "hidden"]
+	return "absent"
+
+
+func _ring_pick(ctx, label: String) -> String:
+	var c := _map_centre()
+	DriveCtx._motion(ctx, c)
+	await ctx.wait(0.3)
+	await _key(ctx, KEY_Q)
+	await ctx.wait(0.6)
+	var ring = _app.context_broker.ring if _app.get("context_broker") != null else null
+	if ring == null or not ring.is_open():
+		return "RING-NOT-OPEN"
+	await ctx.capture("%s_06_ring_open" % _form)
+	var st: Dictionary = ring.debug_state()
+	var rc: Vector2 = st["centre"]
+	var names: PackedStringArray = []
+	for dir in ring.DIRS:
+		var slot: Variant = ring._slots.get(dir)
+		if slot is Dictionary:
+			names.append("%s=%s" % [dir, str(slot.get("label", ""))])
+	ctx.log("RING slots: %s" % ", ".join(names))
+	for dir in ring.DIRS:
+		var slot: Variant = ring._slots.get(dir)
+		if slot is Dictionary and str(slot.get("label", "")).to_lower() == label.to_lower():
+			await DriveCtx.click(ctx, rc + Vector2.from_angle(deg_to_rad(float(ring.ANGLES[dir]))) * float(st["radius"]))
+			await ctx.wait(0.4)
+			return "OK"
+	return "NO-SLOT"
+
+func _run_bar(ctx) -> void:
+	await _boot_past_welcome(ctx, false)
+	await ctx.capture("%s_01_noworld" % _form)
+	# --- before any world: menu rows read
+	await _read_row(ctx, "help_documentation", "Help", "Documentation")
+	await _read_row(ctx, "file_print_sheet", "File", "Export")
+	await _menu_step(ctx, "file_new_world", "File", "New world", "seed")
+	await _menu_step(ctx, "help_keyboard_reference", "Help", "Keyboard reference", "")
+	await _menu_step(ctx, "pref_quick_bar", "Preferences", "Quick bar", "")
+	await _menu_step(ctx, "pref_storage_locations", "Preferences", "Storage locations", "")
+	await _menu_step(ctx, "file_change_locations", "File", "Change locations", "")
+	await _menu_step(ctx, "help_credits", "Help", "Credits", "")
+	await _menu_step(ctx, "help_about", "Help", "About", "")
+	await _menu_step(ctx, "help_generation_info", "Help", "Generation info", "")
+	# --- a world
+	await _small_world(ctx)
+	await ctx.capture("%s_02_world" % _form)
+	var z0: float = float(_app.viewport.zoom())
+	# --- G-1: zoom / fit on this form
+	await _wheel(ctx, _map_centre(), true)
+	await _wheel(ctx, _map_centre(), true)
+	var z1: float = float(_app.viewport.zoom())
+	_row(ctx, "g1_wheel_positive_control", "OK" if z1 > z0 else "FAIL", "zoom %.3f -> %.3f" % [z0, z1])
+	await ctx.capture("%s_03_zoomed" % _form)
+	for kc in [KEY_HOME, KEY_0, KEY_KP_0, KEY_EQUAL, KEY_MINUS, KEY_PLUS, KEY_KP_ADD, KEY_KP_SUBTRACT, KEY_END]:
+		var zb: float = float(_app.viewport.zoom())
+		await _key(ctx, kc)
+		await _key(ctx, kc, true)
+		var za: float = float(_app.viewport.zoom())
+		_row(ctx, "g1_key_%s" % OS.get_keycode_string(kc), "NO-EFFECT" if absf(za - zb) < 1e-6 else "CHANGED", "%.4f -> %.4f" % [zb, za])
+	var navpad_hits := 0
+	for tp in ["Reset view", "Zoom in", "Zoom out"]:
+		if _by_tip(tp) != null:
+			navpad_hits += 1
+	_row(ctx, "g1_navpad_controls_visible", "PRESENT" if navpad_hits > 0 else "ABSENT", "visible controls with tooltip Reset view / Zoom in / Zoom out: %d of 3" % navpad_hits)
+	var fit_rows := 0
+	for mname in ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"]:
+		var mb := DriveCtx._menu_button(ctx, mname)
+		if mb == null:
+			continue
+		var p := mb.get_popup()
+		for i in p.item_count:
+			var tt := p.get_item_text(i).to_lower()
+			if tt.contains("fit") or tt.contains("zoom") or tt.contains("reset view"):
+				fit_rows += 1
+				_row(ctx, "g1_menu_row_with_fit_zoom", "FOUND", "%s > %s" % [mname, p.get_item_text(i)])
+	_row(ctx, "g1_menu_scan", "NONE" if fit_rows == 0 else "SOME", "rows named fit/zoom/reset view in the eight menus (not their submenus): %d" % fit_rows)
+	# --- menu rows with effects
+	await _menu_step(ctx, "file_export_map_image", "File", "Export > Export map image", "")
+	await _menu_step(ctx, "assets_asset_library", "Assets", "Asset library", "")
+	await _menu_step(ctx, "records_factions", "Records", "Factions", "")
+	await _menu_step(ctx, "records_places", "Records", "Places", "")
+	await _menu_step(ctx, "records_markdown_vault", "Records", "Markdown vault", "")
+	await _menu_step(ctx, "records_data_manager", "Records", "Data manager", "")
+	await _menu_step(ctx, "records_name_styles", "Records", "Name styles", "")
+	await _menu_step(ctx, "story_timeline", "Story", "Timeline", "")
+	await _menu_step(ctx, "story_journey_planner", "Story", "Journey planner", "")
+	await _menu_step(ctx, "story_conflicts", "Story", "Conflicts", "")
+	await _menu_step(ctx, "edit_undo_history", "Edit", "Undo history", "")
+	await _menu_step(ctx, "edit_context_card", "Edit", "Context card", "")
+	await _menu_step(ctx, "pref_theme_dark", "Preferences", "Theme", "")
+	await _menu_step(ctx, "window_3d_view", "Window", "3D view", "")
+	await ctx.capture("%s_07_3d" % _form)
+	await _menu_step(ctx, "window_3d_view_off", "Window", "3D view", "", false)
+	# --- window ▸ context panel rows: read
+	var mbw := DriveCtx._menu_button(ctx, "Window")
+	if mbw != null:
+		await DriveCtx.click(ctx, DriveCtx.rect_of(mbw).get_center())
+		await ctx.wait(0.4)
+		var pw := mbw.get_popup()
+		for i in pw.item_count:
+			if pw.get_item_text(i).begins_with("Context panel") and pw.get_item_submenu_node(i) != null:
+				var sub := pw.get_item_submenu_node(i)
+				for j in sub.item_count:
+					_row(ctx, "window_context_panel_sub", "ROW", "%s disabled=%s" % [sub.get_item_text(j), str(sub.is_item_disabled(j))])
+		await _dismiss(ctx, 2)
+	# --- context card by right click on the map
+	var cb := _texts()
+	var c := _map_centre()
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_RIGHT
+		e.pressed = down
+		e.position = c
+		e.global_position = c
+		e.button_mask = 2 if down else 0
+		_app.get_viewport().push_input(e)
+		await ctx.wait(0.1)
+	await ctx.wait(1.0)
+	await ctx.capture("%s_08_context_card" % _form)
+	_row(ctx, "card_rmb", "OPENED" if _new_texts(cb).size() > 0 else "NOTHING", "new: %s" % "; ".join(_new_texts(cb).slice(0, 16)))
+	await _dismiss(ctx, 2)
+	# --- dock actions: WORLD dock New seed, then CIVIL and CARTO docks
+	var wd := _find("WORLD", "", true)
+	if not wd.is_empty():
+		await _click_e(ctx, wd)
+		await ctx.wait(1.0)
+	var ns := _find("New seed", "", true)
+	if not ns.is_empty():
+		var s_before := String(_app.bridge.get("seed")) if _app.bridge.get("seed") != null else "?"
+		await _click_e(ctx, ns)
+		await ctx.wait(0.8)
+		_row(ctx, "dock_new_seed", "PRESSED", "WORLD dock New seed clicked (seed field before %s)" % s_before)
+	else:
+		_row(ctx, "dock_new_seed", "BUTTON-NOT-VISIBLE", "")
+	await ctx.capture("%s_09_world_dock" % _form)
+	for dom in ["CIVIL", "CARTO"]:
+		var d := _find(dom, "", true)
+		if not d.is_empty():
+			await _click_e(ctx, d)
+			await ctx.wait(1.0)
+			await ctx.capture("%s_10_dom_%s" % [_form, dom])
+			_row(ctx, "domain_%s" % dom, "SHOWN", "Compare: %s; Seed villages: %s; Generate roads: %s" % [_tree_btn("Compare"), _tree_btn("Seed villages"), _tree_btn("Generate roads")])
+		else:
+			_row(ctx, "domain_%s" % dom, "NOT-FOUND", "")
+	# timeline strip layer toggles
+	var tl := _find("Climate", "", true)
+	if not tl.is_empty():
+		_row(ctx, "timeline_layer_toggle", "FOUND", "tooltip: %s" % str(tl["tooltip"]).substr(0, 120))
+	# --- tool keys and ring
+	for pair in [[KEY_M, "measure"], [KEY_R, "region"], [KEY_V, "inspect"]]:
+		await _key(ctx, pair[0])
+		_row(ctx, "key_tool_%s" % pair[1], "OK" if String(_app.armed_tool) == pair[1] else "WRONG", "armed_tool=%s" % String(_app.armed_tool))
+	var ring_res: String = await _ring_pick(ctx, "Region")
+	_row(ctx, "ring_region", "OK" if (ring_res == "OK" and String(_app.armed_tool) == "region") else "FAIL", "%s armed=%s" % [ring_res, String(_app.armed_tool)])
+	await _key(ctx, KEY_M)
+	# measure two points on the map, then read the right dock's measure actions (functions the walk did not index)
+	var mc := _map_centre()
+	await DriveCtx.click(ctx, mc + Vector2(-80, 0))
+	await DriveCtx.click(ctx, mc + Vector2(80, 30))
+	await ctx.wait(0.6)
+	await ctx.capture("%s_06b_measure_two_points" % _form)
+	var act: PackedStringArray = []
+	for nm in ["Save measurement", "Copy reading", "Copy saved as CSV", "Plan a journey"]:
+		act.append("%s=%s" % [nm, _tree_btn(nm)])
+	_row(ctx, "rd_measure_actions", "READ", "right-dock Measure actions: %s" % ", ".join(act))
+	await _key(ctx, KEY_V)
+	# --- command search: is Zoom to fit a pointer, and are dock actions indexed?
+	var before := _texts()
+	await _key(ctx, KEY_F, true)
+	await ctx.wait(0.8)
+	var q := {}
+	for e in DriveCtx.dump_ui(ctx):
+		if e["class"] == "LineEdit" and e["enabled"]:
+			q = e
+	if not q.is_empty():
+		for query in [". zoom to fit", ". fit", ". reset view", ". New seed", ". Seed villages", ". Generate world", ". Generate roads", ". Settlement types", ". Print sheet"]:
+			await DriveCtx.type_text(ctx, q["path"], query)
+			await ctx.wait(1.0)
+			var rows: PackedStringArray = []
+			for t in _new_texts(before):
+				if t != query and not t.begins_with(". ") and not ["s settlements", "f factions", "c cultures", "lb labels", "r routes", "n notes", "l landmarks"].has(t):
+					rows.append(t)
+			if query == ". zoom to fit" or query == ". New seed":
+				await ctx.capture("%s_04_find_%s" % [_form, query.substr(2).replace(" ", "_")])
+			_row(ctx, "cmd_query", "RESULTS", "query=%s rows=[%s]" % [query, "; ".join(rows.slice(0, 14))])
+			if query == ". zoom to fit":
+				var hit := {}
+				for e in DriveCtx.dump_ui(ctx):
+					if e["class"] != "LineEdit" and str(e["text"]).strip_edges().to_lower().begins_with("zoom to fit"):
+						hit = e
+				if hit.is_empty():
+					_row(ctx, "cmd_zoom_to_fit_row", "NO-ROW", "no result row beginning Zoom to fit")
+				else:
+					var zb: float = float(_app.viewport.zoom())
+					await _click_e(ctx, hit)
+					await ctx.wait(1.0)
+					var zafter: float = float(_app.viewport.zoom())
+					await ctx.capture("%s_05_find_zoom_pressed" % _form)
+					_row(ctx, "cmd_zoom_to_fit_press", "DID-NOT-ZOOM" if absf(zafter - zb) < 1e-6 else "ZOOMED", "row text [%s]; zoom %.4f -> %.4f; status after: %s" % [str(hit["text"]).substr(0, 140), zb, zafter, "; ".join(_new_texts(before).slice(0, 6))])
+					# the dialog may have closed: reopen for the next queries
+					if _find("", "LineEdit").is_empty():
+						await _key(ctx, KEY_F, true)
+						await ctx.wait(0.8)
+						for e in DriveCtx.dump_ui(ctx):
+							if e["class"] == "LineEdit" and e["enabled"]:
+								q = e
+	else:
+		_row(ctx, "cmd_find_dialog", "NO-FIELD", "Ctrl+F opened no text field")
+	await _dismiss(ctx)
+	# --- touch-only chrome on this form
+	_row(ctx, "navpad_present_end", "PRESENT" if _by_tip("Reset view") != null else "ABSENT", "tooltip Reset view")
+	if _form == "tablet" or _form == "tablet_short":
+		await _tablet_extra(ctx)
+	else:
+		var undo := _find("↶")
+		_row(ctx, "menubar_squares", "FOUND" if not undo.is_empty() else "ABSENT", "undo square")
+
+
+func _tablet_extra(ctx) -> void:
+	# short bar: the hamburger and World menu
+	var burger := _find("☰", "", true)
+	_row(ctx, "tablet_burger_menu", "PRESENT" if not burger.is_empty() else "ABSENT", "short bar has ☰ (form %s)" % _form)
+	if not burger.is_empty():
+		await _menu_step(ctx, "tablet_short_world_generate", "World", "Generate world", "")
+		await _menu_step(ctx, "tablet_short_burger_undo_history", "☰", "Undo history", "")
+	var zin_c := _by_tip("Zoom in")
+	var zout_c := _by_tip("Zoom out")
+	var rv_c := _by_tip("Reset view")
+	_row(ctx, "navpad_controls", "PRESENT" if (zin_c != null and zout_c != null and rv_c != null) else "ABSENT", "Zoom in %s, Zoom out %s, Reset view %s" % [str(zin_c != null), str(zout_c != null), str(rv_c != null)])
+	if zin_c != null and rv_c != null:
+		await _key(ctx, KEY_V)
+		var z0: float = float(_app.viewport.zoom())
+		await DriveCtx.click(ctx, DriveCtx.rect_of(zin_c).get_center())
+		await DriveCtx.click(ctx, DriveCtx.rect_of(zin_c).get_center())
+		var z1: float = float(_app.viewport.zoom())
+		await DriveCtx.click(ctx, DriveCtx.rect_of(rv_c).get_center())
+		await ctx.wait(0.5)
+		var z2: float = float(_app.viewport.zoom())
+		await ctx.capture("%s_11_navpad" % _form)
+		_row(ctx, "navpad_zoom_in_then_reset_view", "OK" if (z1 > z0 and z2 < z1) else "CHECK", "zoom %.3f -> in x2 %.3f -> Reset view %.3f" % [z0, z1, z2])
+	# edge sliders pref row
+	await _read_row(ctx, "pref_edge_sliders", "Preferences", "Brush edge sliders")
+
+
+# ---------------------------------------------------------------------------------------------------------- short tablet bar
+## The short bar is ☰ . File . World . Records . Story (`menus.gd::_overflow`, `_world`): rows of the other menus sit under the burger.
+func _run_short(ctx) -> void:
+	await _boot_past_welcome(ctx, false)
+	await _small_world(ctx)
+	await ctx.capture("%s_02_world" % _form)
+	_row(ctx, "short_bar_menus", "READ", "bar menu titles: %s" % ", ".join(["☰", "File", "World", "Records", "Story", "Edit", "Assets", "Preferences", "Window", "Help"].filter(func(n): return DriveCtx._menu_button(ctx, n) != null)))
+	await _read_row(ctx, "short_burger_rows", "☰", "Edit")
+	await _menu_step(ctx, "short_world_generate_world", "World", "Generate world", "")
+	var gend := Time.get_ticks_msec() + 120000
+	while _app.bridge.generating and Time.get_ticks_msec() < gend:
+		await ctx.wait(0.5)
+	await ctx.wait(1.0)
+	await _menu_step(ctx, "short_world_seed_and_size", "World", "Seed & size", "seed")
+	await _menu_step(ctx, "short_file_new_world", "File", "New world", "seed")
+	await _menu_step(ctx, "short_burger_asset_library", "☰", "Asset library", "")
+	await _menu_step(ctx, "short_burger_undo_history", "☰", "Undo history", "")
+	await _menu_step(ctx, "short_burger_keyboard_reference", "☰", "Keyboard reference", "")
+	await _menu_step(ctx, "short_burger_about", "☰", "About", "")
+	await _menu_step(ctx, "short_burger_help_documentation_read", "☰", "Help > Documentation", "")
+	await _menu_step(ctx, "short_records_factions", "Records", "Factions", "")
+	await _menu_step(ctx, "short_records_places", "Records", "Places", "")
+	await _menu_step(ctx, "short_story_timeline", "Story", "Timeline", "")
+	await _menu_step(ctx, "short_story_journey_planner", "Story", "Journey planner", "")
+	await _menu_step(ctx, "short_burger_window_3d_view", "☰", "Window > 3D view", "")
+	await _menu_step(ctx, "short_burger_window_3d_view_off", "☰", "Window > 3D view", "", false)
+	await _read_row(ctx, "short_burger_toggle_theme", "☰", "Toggle theme")
+	await _read_row(ctx, "short_burger_preferences", "☰", "Preferences")
+	var zin_c := _by_tip("Zoom in")
+	var rv_c := _by_tip("Reset view")
+	_row(ctx, "short_navpad", "PRESENT" if (zin_c != null and rv_c != null) else "ABSENT", "Zoom in %s Reset view %s" % [str(zin_c != null), str(rv_c != null)])
+	await _key(ctx, KEY_V)
+
+
+# ---------------------------------------------------------------------------------------------------------------------- phone
+## A finger: a ScreenTouch plus the emulated LEFT mouse press and release Godot sends with it (`device = -1`, which is what
+## `ViewportHost._is_touch_mouse` tests), held for `hold` seconds.
+func _tap_touch(ctx, at: Vector2, hold: float = 0.05) -> void:
+	var mm := InputEventMouseMotion.new()
+	mm.position = at
+	mm.global_position = at
+	mm.device = -1
+	_app.get_viewport().push_input(mm)
+	await ctx.wait(0.1)
+	for down in [true, false]:
+		var t := InputEventScreenTouch.new()
+		t.index = 0
+		t.pressed = down
+		t.position = at
+		_app.get_viewport().push_input(t)
+		var b := InputEventMouseButton.new()
+		b.button_index = MOUSE_BUTTON_LEFT
+		b.pressed = down
+		b.position = at
+		b.global_position = at
+		b.device = -1
+		b.button_mask = 1 if down else 0
+		_app.get_viewport().push_input(b)
+		if down:
+			await ctx.wait(hold)
+	await ctx.wait(0.5)
+
+
+func _phone_labels(lo: float = 120.0) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for e in DriveCtx.dump_ui(_ctx_hold):
+		var tx := str(e["text"]).strip_edges()
+		if tx != "" and e["class"] == "Label" and e["rect"][1] > lo:
+			out.append(tx.substr(0, 50))
+	return out
+
+
+## Close the MENU overlay with its header X (the smallest-y control reading the X glyph), Esc as a fallback.
+func _phone_close_menu(ctx) -> void:
+	for _i in 3:
+		var xs: Array = DriveCtx.dump_ui(ctx, "✕")
+		xs = xs.filter(func(e): return str(e["text"]).strip_edges() == "✕")
+		if xs.is_empty():
+			break
+		xs.sort_custom(func(a, b): return a["rect"][1] < b["rect"][1])
+		var headerish := true
+		var still := false
+		for tx in _phone_labels(0.0):
+			if tx == "Menu" or tx.begins_with("Menu ·") or tx == "MENUS":
+				still = true
+		if not still:
+			break
+		await _click_e(ctx, xs[0])
+		await ctx.wait(0.6)
+	await ctx.wait(0.3)
+
+
+func _phone_menu_rows(ctx, id: String, mname: String) -> void:
+	var ok: bool = await DriveCtx.menu_open(ctx, mname, "")
+	if not ok:
+		await _phone_close_menu(ctx)
+		ok = await DriveCtx.menu_open(ctx, mname, "")
+	await ctx.wait(0.8)
+	var rows := _phone_labels()
+	await ctx.capture("phone_menu_%s" % mname, 2400)
+	_row(ctx, id, "OPEN" if ok else "NOT-OPEN", "labels(%d): %s" % [rows.size(), " || ".join(rows.slice(0, 90))])
+	await _phone_close_menu(ctx)
+
+
+func _run_phone(ctx) -> void:
+	await _boot_past_welcome(ctx, true)
+	await _small_world(ctx)
+	await ctx.capture("phone_01_world", 2400)
+	var z0: float = float(_app.viewport.zoom())
+	_row(ctx, "phone_boot_texts", "READ", "visible texts: %s" % "; ".join(_texts().keys().slice(0, 70)))
+	# every menu: row for row under MENU
+	for mname in ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"]:
+		await _phone_menu_rows(ctx, "phone_menu_%s" % mname, mname)
+	# Window > Context panel (the submenu is the second "Context panel" row) > Pin to the current subject
+	var okw: bool = await DriveCtx.menu_open(ctx, "Window", "")
+	await ctx.wait(0.6)
+	var cps: Array = []
+	for e in DriveCtx.dump_ui(ctx):
+		if str(e["text"]).strip_edges().to_lower().begins_with("context panel") and e["class"] == "Label":
+			cps.append(e)
+	cps.sort_custom(func(a, b): return a["rect"][1] < b["rect"][1])
+	_row(ctx, "phone_window_context_panel_rows", "READ", "%d rows titled Context panel at y=%s" % [cps.size(), str(cps.map(func(e): return int(e["rect"][1])))])
+	if cps.size() >= 2:
+		await _click_e(ctx, cps[1])
+		await ctx.wait(0.8)
+		var sub := _phone_labels()
+		await ctx.capture("phone_window_context_panel_sub", 2400)
+		_row(ctx, "phone_context_panel_submenu", "OPEN", "labels: %s" % " || ".join(sub.slice(0, 30)))
+		for nm in ["Pin to the current subject", "Follow the selection"]:
+			var r := _find(nm)
+			if r.is_empty():
+				_row(ctx, "phone_context_%s" % nm.substr(0, 6).to_lower(), "ABSENT", nm)
+			else:
+				var cb0 := _texts()
+				await _click_e(ctx, r)
+				await ctx.wait(0.8)
+				await ctx.capture("phone_context_%s" % nm.substr(0, 6).to_lower(), 2400)
+				_row(ctx, "phone_context_%s" % nm.substr(0, 6).to_lower(), "PRESSED", "enabled=%s; new texts: %s" % [str(r["enabled"]), "; ".join(_new_texts(cb0).slice(0, 8))])
+				if _find("Context panel", "Label").is_empty() and _find("Pin to the current subject").is_empty():
+					pass
+	await _phone_close_menu(ctx)
+	# specific rows by real press
+	await _menu_step(ctx, "phone_help_gesture_reference", "Help", "Gesture reference", "")
+	await _phone_close_menu(ctx)
+	await _menu_step(ctx, "phone_file_new_world", "File", "New world", "")
+	await _phone_close_menu(ctx)
+	await _menu_step(ctx, "phone_story_timeline", "Story", "Timeline", "")
+	await _phone_close_menu(ctx)
+	await _menu_step(ctx, "phone_records_factions", "Records", "Factions", "")
+	await _phone_close_menu(ctx)
+	await _menu_step(ctx, "phone_assets_library", "Assets", "⧉ Asset library", "")
+	await _phone_close_menu(ctx)
+	await _menu_step(ctx, "phone_help_about", "Help", "About", "")
+	await _phone_close_menu(ctx)
+	# navpad
+	var zin_c := _by_tip("Zoom in")
+	var rv_c := _by_tip("Reset view")
+	_row(ctx, "phone_navpad", "PRESENT" if (zin_c != null and rv_c != null) else "ABSENT", "Zoom in %s Reset view %s" % [str(zin_c != null), str(rv_c != null)])
+	if zin_c != null and rv_c != null:
+		await DriveCtx.click(ctx, DriveCtx.rect_of(zin_c).get_center())
+		await DriveCtx.click(ctx, DriveCtx.rect_of(zin_c).get_center())
+		var z1: float = float(_app.viewport.zoom())
+		await DriveCtx.click(ctx, DriveCtx.rect_of(rv_c).get_center())
+		await ctx.wait(0.5)
+		var z2: float = float(_app.viewport.zoom())
+		await ctx.capture("phone_03_navpad", 2400)
+		_row(ctx, "phone_zoom_to_fit_via_reset_view", "OK" if (z1 > z0 and absf(z2 - z0) < 0.5 * z0 + 0.01) else "CHECK", "%.3f -> in %.3f -> reset %.3f" % [z0, z1, z2])
+	# MAP tab sheet
+	var maptab := _find("MAP", "", true)
+	if not maptab.is_empty():
+		await _click_e(ctx, maptab)
+		await ctx.wait(1.0)
+		await ctx.capture("phone_04_map_sheet", 2400)
+		var fit := _find("Fit world")
+		_row(ctx, "phone_map_sheet", "OPEN", "labels: " + " || ".join(_phone_labels().slice(0, 60)))
+		if not fit.is_empty():
+			await _wheel(ctx, _map_centre(), true)
+			var zz: float = float(_app.viewport.zoom())
+			await _click_e(ctx, fit)
+			await ctx.wait(0.6)
+			_row(ctx, "phone_map_sheet_fit_world_press", "PRESSED", "zoom %.3f -> %.3f (start %.3f)" % [zz, float(_app.viewport.zoom()), z0])
+		else:
+			_row(ctx, "phone_map_sheet_fit_world_press", "ABSENT", "")
+		await _click_e(ctx, maptab)
+	# search overlay: the icon button at the top right of the app bar (it carries no text), clicked by position
+	var vr: Vector2 = _app.get_viewport().get_visible_rect().size
+	await DriveCtx.click(ctx, Vector2(vr.x * 345.0 / 432.0, vr.y * 58.0 / 936.0))
+	await ctx.wait(0.8)
+	var fld := {}
+	for e in DriveCtx.dump_ui(ctx):
+		if e["class"] == "LineEdit" and e["enabled"]:
+			fld = e
+	if not fld.is_empty():
+		var cb1 := _texts()
+		await DriveCtx.type_text(ctx, fld["path"], ". zoom")
+		await ctx.wait(1.0)
+		await ctx.capture("phone_05_search_zoom", 2400)
+		_row(ctx, "phone_search_commands_zoom", "RESULTS", "new texts: %s" % "; ".join(_new_texts(cb1).slice(0, 14)))
+		await DriveCtx.type_text(ctx, fld["path"], ". New seed")
+		await ctx.wait(1.0)
+		_row(ctx, "phone_search_commands_new_seed", "RESULTS", "new texts: %s" % "; ".join(_new_texts(cb1).slice(0, 14)))
+		await DriveCtx.tap_key(ctx, KEY_ESCAPE)
+	else:
+		_row(ctx, "phone_search_overlay", "NO-FIELD", "a tap at the app bar's search icon showed no text field")
+	# overflow popover
+	var more := _find("⋮")
+	if not more.is_empty():
+		await _click_e(ctx, more)
+		await ctx.wait(0.6)
+		await ctx.capture("phone_06_overflow", 2400)
+		_row(ctx, "phone_overflow", "OPEN", "rows: " + " || ".join(_sheet_labels().slice(0, 14)))
+		await DriveCtx.tap_key(ctx, KEY_ESCAPE)
+	else:
+		_row(ctx, "phone_overflow", "NO-BUTTON", "")
+	# domain tabs and sheet
+	for tab in ["GENERATE", "CIVIL", "CARTO", "STORY"]:
+		var tb := _find(tab, "", true)
+		if not tb.is_empty():
+			await _click_e(ctx, tb)
+			await ctx.wait(1.0)
+			await ctx.capture("phone_07_tab_%s" % tab, 2400)
+			_row(ctx, "phone_tab_%s" % tab, "OPEN", "labels: " + " || ".join(_phone_labels().slice(0, 50)))
+		else:
+			_row(ctx, "phone_tab_%s" % tab, "NOT-FOUND", "")
+	# measure on the phone: the sheet palette, two taps, then the right sheet's actions
+	var wt := _find("GENERATE", "", true)
+	if not wt.is_empty():
+		await _click_e(ctx, wt)
+		await ctx.wait(1.0)
+	var mb2 := _find("Measure", "Button", true)
+	if not mb2.is_empty():
+		await _click_e(ctx, mb2)
+		await ctx.wait(0.6)
+		_row(ctx, "phone_palette_measure", "OK" if String(_app.armed_tool) == "measure" else "WRONG", "armed_tool=%s" % String(_app.armed_tool))
+		await ctx.capture("phone_09_measure_armed", 2400)
+		await _tap_touch(ctx, Vector2(vr.x * 0.30, vr.y * 0.30))
+		await _tap_touch(ctx, Vector2(vr.x * 0.70, vr.y * 0.36))
+		await ctx.wait(0.6)
+		await ctx.capture("phone_10_measure_points", 2400)
+		var act: PackedStringArray = []
+		for nm in ["Save measurement", "Copy reading", "Copy saved as CSV", "Plan a journey"]:
+			act.append("%s=%s" % [nm, _tree_btn(nm)])
+		_row(ctx, "phone_rd_measure_actions", "READ", ", ".join(act))
+		await _key(ctx, KEY_V)
+	# hold on the map: peek card
+	var ct := Vector2(vr.x * 0.5, vr.y * 0.30)
+	var cb := _texts()
+	await _tap_touch(ctx, ct, 0.9)
+	await ctx.capture("phone_08_hold", 2400)
+	_row(ctx, "phone_hold_peek_card", "OPENED" if _new_texts(cb).size() > 0 else "NOTHING", "new: " + "; ".join(_new_texts(cb).slice(0, 16)))
+	await DriveCtx.tap_key(ctx, KEY_ESCAPE)
+	# domain fan: hold the domain tab
+	var dt := _find("GENERATE", "", true)
+	if not dt.is_empty():
+		var r: Array = dt["rect"]
+		var fb := _texts()
+		await _tap_touch(ctx, Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0), 1.0)
+		await ctx.capture("phone_11_domain_fan", 2400)
+		_row(ctx, "phone_domain_fan_hold", "OPENED" if _new_texts(fb).size() > 0 else "NOTHING", "new: " + "; ".join(_new_texts(fb).slice(0, 12)))
+		await DriveCtx.tap_key(ctx, KEY_ESCAPE)
+
+
+func _sheet_labels() -> PackedStringArray:
+	var out: PackedStringArray = []
+	for e in DriveCtx.dump_ui(_ctx_hold):
+		var t := str(e["text"]).strip_edges()
+		if t != "" and (e["class"] == "Label" or e["class"] == "Button" or e["class"] == "PopupMenu.item"):
+			out.append(t.substr(0, 40))
+	return out
+
+
+func _wheel_zoom_phone(ctx) -> void:
+	await _wheel(ctx, _map_centre(), true)

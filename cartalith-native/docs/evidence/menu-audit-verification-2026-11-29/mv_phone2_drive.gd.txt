@@ -1,0 +1,62 @@
+extends "res://tools/mv_audit_drive.gd"
+## Second phone pass: the touch-only homes the first pass did not reach (peek card, domain fan, sheet palette, Measure and the selection
+## sheet's actions). Reuses the first script's helpers; logs `ROW|phone2|...` lines.
+
+
+func run(ctx) -> void:
+	_ctx_hold = ctx
+	_app = ctx.get_scene_root()
+	_form = "phone2"
+	await ctx.wait(2.0)
+	await _boot_past_welcome(ctx, true)
+	await _small_world(ctx)
+	await ctx.capture("phone2_01_world", 2400)
+	var vr: Vector2 = _app.get_viewport().get_visible_rect().size
+	# the sheet: tap the middle (domain) tab
+	var tab_at := Vector2(vr.x * 160.0 / 432.0, vr.y * 855.0 / 936.0)
+	await DriveCtx.click(ctx, tab_at)
+	await ctx.wait(1.0)
+	await ctx.capture("phone2_02_domain_sheet", 2400)
+	_row(ctx, "phone_domain_sheet", "OPEN", "labels: %s" % " || ".join(_phone_labels().slice(0, 40)))
+	var gw := _find("GENERATE WORLD")
+	_row(ctx, "phone_sheet_generate_world", "PRESENT" if not gw.is_empty() else "ABSENT", "the domain sheet's GENERATE WORLD button")
+	# palette: Measure
+	var mb2 := _find("Measure", "Button", true)
+	if mb2.is_empty():
+		_row(ctx, "phone_palette_measure", "ABSENT", "no Measure button in the sheet palette")
+	else:
+		await _click_e(ctx, mb2)
+		await ctx.wait(0.6)
+		_row(ctx, "phone_palette_measure", "OK" if String(_app.armed_tool) == "measure" else "WRONG", "armed_tool=%s" % String(_app.armed_tool))
+		await ctx.capture("phone2_03_measure_armed", 2400)
+		await _tap_touch(ctx, Vector2(vr.x * 0.30, vr.y * 0.22))
+		await _tap_touch(ctx, Vector2(vr.x * 0.70, vr.y * 0.30))
+		await ctx.wait(0.8)
+		await ctx.capture("phone2_04_measure_points", 2400)
+		var act: PackedStringArray = []
+		for nm in ["Save measurement", "Copy reading", "Copy saved as CSV", "Plan a journey"]:
+			act.append("%s=%s" % [nm, _tree_btn(nm)])
+		_row(ctx, "phone_rd_measure_actions", "READ", "right-dock Measure actions in the tree: %s" % ", ".join(act))
+		await _key(ctx, KEY_V)
+	# peek card: touch-hold on the map (Inspect armed), above the sheet
+	var cb := _texts()
+	await _tap_touch(ctx, Vector2(vr.x * 0.5, vr.y * 0.20), 0.9)
+	await ctx.wait(0.5)
+	await ctx.capture("phone2_05_hold", 2400)
+	_row(ctx, "phone_hold_peek_card", "OPENED" if _new_texts(cb).size() > 0 else "NOTHING", "new: %s" % "; ".join(_new_texts(cb).slice(0, 16)))
+	await DriveCtx.tap_key(ctx, KEY_ESCAPE)
+	# domain fan: hold the domain tab
+	var fb := _texts()
+	await _tap_touch(ctx, tab_at, 1.0)
+	await ctx.wait(0.5)
+	await ctx.capture("phone2_06_domain_fan", 2400)
+	_row(ctx, "phone_domain_fan_hold", "OPENED" if _new_texts(fb).size() > 0 else "NOTHING", "new: %s" % "; ".join(_new_texts(fb).slice(0, 12)))
+	await DriveCtx.tap_key(ctx, KEY_ESCAPE)
+	# STORY tab rows
+	var st := _find("STORY", "", true)
+	if not st.is_empty():
+		await _click_e(ctx, st)
+		await ctx.wait(1.0)
+		await ctx.capture("phone2_07_story", 2400)
+		_row(ctx, "phone_story_tab", "OPEN", "labels: %s" % " || ".join(_phone_labels().slice(0, 40)))
+	ctx.log("DONE phone2")
