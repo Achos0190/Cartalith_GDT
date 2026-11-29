@@ -777,6 +777,7 @@ Custom pins (Ruling FP). The first desktop run of `_custompins_probe` passed C4 
 - **Root cause:** the launcher copies only `tools/` into an existing root; a lock taken without an owner file cannot be proven anyone's.
 
 - **Rule:** to test any edit or mutant of `shell/*.gd`, use a fresh root, or copy the edited files into the root yourself, and confirm the mutant turns the check red before trusting a pass. Write your owner file in the same command that takes the lock.
+- **Follow-up (2026-11-29, G1 lane): the "900 s import timeout" on a fresh root was a hang after the import had finished.** The `--headless --import` wrote its last `.godot` file 15 s after start and then sat idle for nine minutes; a second fresh root seeded with an imported root's `.godot` finished in 27 s. Rule: watch the newest file time under the root's `.godot`; when it has not moved for a few minutes the import is done, and the hung process (its command line names your root) may be stopped by PID. A drive's settlement-based click can also fall off screen on the phone (`reset_view` frames it at 338 %): log the canvas point before blaming the shell.
 
 - **Verify:** a mutant run must go red; a lock folder is never left without an owner file.
 

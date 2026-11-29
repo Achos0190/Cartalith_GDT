@@ -2758,6 +2758,8 @@ func _build_slot_grid() -> Control:
 	_style_slider(zoom)
 	zoom.value_changed.connect(func(v: float): _cell_px = v; _refresh_grid())
 	foot.add_child(zoom)
+	## Ruling IC item 5: the phone's `-`/`+` (one 4 px step). `1.0`: `phone_present()` content-scales this window.
+	DccWidgets.phone_step_buttons(zoom, Callable(), 1.0)
 
 	if _phone:
 		_phone_drop_strip = PhoneDropStrip.new()
@@ -3578,6 +3580,8 @@ func _build_inspector() -> Control:
 	_style_slider(_insp_scale)
 	_insp_scale.value_changed.connect(func(_v): _on_insp_transform_changed())
 	scale_row.add_child(_insp_scale)
+	## Ruling IC item 5: the phone's `-`/`+` (one 0.01x step). `1.0`: `phone_present()` content-scales this window.
+	DccWidgets.phone_step_buttons(_insp_scale, Callable(), 1.0)
 	_insp_scale_readout = DccTheme.mono_label("—", "text", DccTheme.FS_TINY)
 	_insp_scale_readout.custom_minimum_size.x = 38
 	_insp_scale_readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT

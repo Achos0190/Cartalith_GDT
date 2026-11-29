@@ -6,6 +6,12 @@ extends RefCounted
 ## Mutant: `draft_world_change_mutant.py` (the epoch guard off: the carve then restarts the draft and the keep checks go red).
 var _fails := 0
 
+## Phone only: canvas spots on the open map (450x975 phone form, measured on the 2026-11-29 frame
+## `r1_draft_two_points`): below the top bar and the scale bar, above the hint toast (y 460) and the WAY sheet,
+## clear of the big map label. `reset_view` frames the phone's map at 338 percent, so a settlement-based pick
+## projected off screen (settlement 0 at view x -283) and the clicks never reached the map.
+const PHONE_SPOTS := [Vector2(120, 300), Vector2(320, 300), Vector2(220, 420), Vector2(200, 250)]
+
 func _check(ctx, what: String, cond: bool, detail: String = "") -> void:
 	if not cond:
 		_fails += 1
@@ -72,9 +78,9 @@ func run(ctx) -> void:
 				bd = absf(dmin - 70.0)
 				best = i
 		picks.append(best)
-	for k in picks.slice(0, 2):
-		var p: Vector2 = app.viewport.grid_to_view(float(ss[k]["x"]), float(ss[k]["y"]))
-		await DriveCtx.click(ctx, app.viewport.global_position + p)
+	for k in 2:
+		var p: Vector2 = PHONE_SPOTS[k] if phone else app.viewport.global_position + app.viewport.grid_to_view(float(ss[picks[k]]["x"]), float(ss[picks[k]]["y"]))
+		await DriveCtx.click(ctx, p)
 		await ctx.wait(0.4)
 	var n0: int = (infra.get("_way_points") as PackedVector2Array).size()
 	_check(ctx, "two real clicks made a two-point draft", n0 == 2, str(n0))
@@ -91,8 +97,8 @@ func run(ctx) -> void:
 	_check(ctx, "the draft survived the same-world changes (2 points)", (infra.get("_way_points") as PackedVector2Array).size() == 2, str((infra.get("_way_points") as PackedVector2Array).size()))
 	app.viewport.reset_view()
 	await ctx.wait(0.5)
-	var p2: Vector2 = app.viewport.grid_to_view(float(ss[picks[2]]["x"]), float(ss[picks[2]]["y"]))
-	await DriveCtx.click(ctx, app.viewport.global_position + p2)
+	var p2: Vector2 = PHONE_SPOTS[2] if phone else app.viewport.global_position + app.viewport.grid_to_view(float(ss[picks[2]]["x"]), float(ss[picks[2]]["y"]))
+	await DriveCtx.click(ctx, p2)
 	await ctx.wait(0.4)
 	_check(ctx, "a third click still lands in the engine's draft (3 points)", (infra.get("_way_points") as PackedVector2Array).size() == 3, str((infra.get("_way_points") as PackedVector2Array).size()))
 	await ctx.capture("draft_after_same_world")
@@ -109,11 +115,11 @@ func run(ctx) -> void:
 	await ctx.wait(1.0)
 	ctx.log("after open: armed_tool=%s active_infra_tool=%s" % [app.armed_tool, str(infra.get("_active_infra_tool"))])
 	var ss2: Array = bridge.settlements()
-	var p3: Vector2 = app.viewport.grid_to_view(float(ss2[0]["x"]), float(ss2[0]["y"]))
-	await DriveCtx.click(ctx, app.viewport.global_position + p3)
+	var p3: Vector2 = PHONE_SPOTS[3] if phone else app.viewport.global_position + app.viewport.grid_to_view(float(ss2[0]["x"]), float(ss2[0]["y"]))
+	await DriveCtx.click(ctx, p3)
 	await ctx.wait(0.4)
 	_check(ctx, "and the armed Way tool draws on the opened world (1 point)", (infra.get("_way_points") as PackedVector2Array).size() == 1, str((infra.get("_way_points") as PackedVector2Array).size()))
 	if (infra.get("_way_points") as PackedVector2Array).size() == 0:
-		ctx.log("diag: click at view %s of settlement 0 (%s); direct engine append says %s; has_world=%s" % [str(p3), str(ss2[0]), str(bridge.way_append_point(float(ss2[0]["x"]), float(ss2[0]["y"]))), str(bridge.has_world)])
+		ctx.log("diag: click at canvas %s (desktop/tablet: settlement 0 %s); direct engine append says %s; has_world=%s" % [str(p3), str(ss2[0]), str(bridge.way_append_point(float(ss2[0]["x"]), float(ss2[0]["y"]))), str(bridge.has_world)])
 	await ctx.capture("draft_after_open")
 	ctx.log("G1 DRAFT %s" % ("FAIL: %d check(s)" % _fails if _fails > 0 else "PASS"))

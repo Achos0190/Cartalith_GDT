@@ -511,10 +511,23 @@ A junction hamlet appears on the timeline only from its founding year (`adopt_ju
 prompt says "N duplicates" (`EventsDoc::count_duplicates`, `ChronosBridge::timeline_duplicates`); the vault toolbar clip
 did not reproduce. L2 as a Context-panel tab and the L3 document in Write are left (`OUTSTANDING_WORK.md`).
 
+### G1 and phone slider steppers 2026-11-29
+
+An opened save now gets an empty Way/Route editor when it carries no hand-drawn way: `project_open` built one only
+from a saved way, so on every other opened world `way_begin` answered false and the Way and Route tools placed no
+point (`project_bridge.rs`, after the `hand_drawn` restore). `tools/draft_world_change_drive.gd` is green on desktop,
+tablet and phone (the phone clicks fixed on-map spots: `reset_view` frames it at 338 %, so settlement picks fell off
+screen); without the fix the open-then-click check reads 0; the epoch mutant in a fresh root turns two keep checks red.
+Phone `-`/`+` steppers reach sliders built outside `DccWidgets.slider()` through `DccWidgets.phone_step_buttons`: the
+phone's year scrub (`_phone_sim_slider`; `app.gd`'s own two timeline sliders are never built on the phone) and the
+asset library's zoom and inspector scale. Drive `tools/own_slider_step_drive.gd`, mutants
+`tools/own_slider_step_mutant.py off|year`.
+
 ### Civilisation rows 2026-11-29
 
 Minor city-states no longer read "pop 0"; R8 (sea routes) closed; an open Way draft survives a same-world change
-(`EngineBridge.world_epoch`, `_redraft_after_world_change`); the different-world check is open.
+(`EngineBridge.world_epoch`, `_redraft_after_world_change`); the different-world check is closed ("G1 and phone
+slider steppers 2026-11-29").
 
 ### Shore-wall staircase (2026-11-29)
 

@@ -4438,6 +4438,14 @@ impl WorldGen {
             self.infra = Some(infra);
             restored.push("ways");
         }
+        // G1 caveat (2026-11-29): `load_save` above dropped the outgoing world's `InfraTools`, and the branch above builds a
+        // new one only when the archive carries a hand-drawn way or route. Every other opened world was left with NONE, so
+        // `way_begin`/`route_begin` answered false and the Way and Route tools could not place a single point on it until a
+        // generate (`tools/draft_world_change_drive.gd`, "the armed Way tool draws on the opened world", read 0 points). An
+        // opened world gets an empty editor, as a generated one does (`absorb`). Must never replace one the branch built.
+        if self.infra.is_none() {
+            self.infra = Some(infra_tools_bridge::InfraTools::new());
+        }
 
         if let Some(r) = data
             .parse::<RegionsDoc>(SLOT_REGIONS)

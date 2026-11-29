@@ -11840,7 +11840,15 @@ func _build_phone_sim_strip() -> Control:
 	## `col`, not `row`: the second line of the strip, full width. Built here so
 	## the construction still reads in §6.2's own left-to-right order; only the
 	## parent differs, and `col` already holds `row` so this lands beneath it.
-	col.add_child(_phone_sim_slider)
+	## Ruling IC item 5: the year scrub gets the phone's `-`/`+` one-year buttons, so it sits in its own row with them.
+	## The buttons join `_phone_sim_transport`, so they disable with the slider when no timeline is available.
+	var scrub_row := HBoxContainer.new()
+	col.add_child(scrub_row)
+	scrub_row.add_child(_phone_sim_slider)
+	DccWidgets.phone_step_buttons(_phone_sim_slider)
+	for c in scrub_row.get_children():
+		if c != _phone_sim_slider:
+			_phone_sim_transport.append(c)
 	# Ruling GD/GE: the consolidated timeline items, a closed body behind an Items button on the phone.
 	col.add_child(preload("res://shell/chronos_items.gd").new().setup(self, true))
 	_phone_sim_transport.append(_phone_sim_slider)

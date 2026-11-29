@@ -515,11 +515,12 @@ static func _row(parent: Control, label_text: String, tooltip: String) -> HBoxCo
 ## steps of the slider's own `step`, at the 44 dp touch floor in real pixels
 ## (`PHONE_TAP_MIN` x `phone_scale()`). Must never move the value past min/max
 ## (`Range` clamps) or skip `on_release`, which is where undo snapshots live.
-static func _step_button(glyph: String, s: HSlider, dir: float, on_release: Callable) -> Button:
+## `unit` < 0 (no unit given) means `phone_scale()`; see `phone_step_buttons`.
+static func _step_button(glyph: String, s: HSlider, dir: float, on_release: Callable, unit: float = -1.0) -> Button:
 	var b := Button.new()
 	b.text = glyph
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2.ONE * float(DccTheme.PHONE_TAP_MIN) * DccTheme.phone_scale()
+	b.custom_minimum_size = Vector2.ONE * float(DccTheme.PHONE_TAP_MIN) * (DccTheme.phone_scale() if unit < 0.0 else unit)
 	b.set_meta("slider_step_button", true)
 	b.pressed.connect(func():
 		var before := s.value
@@ -527,6 +528,23 @@ static func _step_button(glyph: String, s: HSlider, dir: float, on_release: Call
 		if s.value != before and on_release.is_valid():
 			on_release.call())
 	return b
+
+## Ruling IC item 5 for a slider a caller built itself (not through `slider()`): on the phone, puts a `-`
+## `_step_button` before `s` and a `+` after it, as siblings in `s`'s parent, which must be a horizontal row
+## (an `HBoxContainer`) that already holds `s`. Does nothing off the phone. Must never run twice on one slider
+## (it would add a second pair) or be given a slider that is not yet parented (no row to put the buttons in).
+## `unit` is the buttons' scale: the shell's `phone_scale()` by default, `1.0` inside a window `phone_present()`
+## content-scales (that factor already carries the phone scale, and applying it twice squares it).
+static func phone_step_buttons(s: HSlider, on_release: Callable = Callable(), unit: float = -1.0) -> void:
+	if not DccTheme.is_phone():
+		return
+	var p := s.get_parent()
+	var minus := _step_button("−", s, -1.0, on_release, unit)
+	p.add_child(minus)
+	p.move_child(minus, s.get_index())
+	var plus := _step_button("+", s, 1.0, on_release, unit)
+	p.add_child(plus)
+	p.move_child(plus, s.get_index() + 1)
 
 ## A continuous value: slider plus a right-aligned numeric readout. `on_change`
 ## is called with every value, including mid-drag -- cheap writes only, per
@@ -578,10 +596,8 @@ static func slider(parent: Control, label_text: String, minimum: float, maximum:
 		## phone's sheet (measured 421 px with the stock 8 px gaps and 78 px track, 2026-11-29).
 		row.add_theme_constant_override("separation", 4)
 		s.custom_minimum_size.x = minf(s.custom_minimum_size.x, 60.0)
-		row.add_child(_step_button("−", s, -1.0, on_release))
 	row.add_child(s)
-	if phone:
-		row.add_child(_step_button("+", s, 1.0, on_release))
+	phone_step_buttons(s, on_release)
 	var readout_fs := DccTheme.role_px("fs_readout") if DccTheme.is_tablet() else DccTheme.FS_SMALL
 	var readout := DccTheme.mono_label("", "text", readout_fs, 0)
 	readout.custom_minimum_size.x = ROW_VALUE_W
