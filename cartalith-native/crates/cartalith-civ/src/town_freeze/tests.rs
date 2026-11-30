@@ -144,6 +144,10 @@ fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
     let uw_near = UrbanWorld { map_water: Some(&near), ..w.world() };
     let ctx = um_place_context_with(&uw_near, &settlement(12, 34, 47, 3_000), &[], &shore_walled(&drawn));
     out.push(("walled coastal town on the map's shore", run_layout(&ctx, None).expect("the walled map-shore town lays out")));
+    // TL-5 (rules v12): the bank river town again with `urban_snap_inputs` on: its world-derived reals at the digest's
+    // precision (`snap_world_inputs`), so its hash pins the switch-on path.
+    let ctx = um_place_context_with(&uw, &settlement(13, 20, 30, 5_000), &[], &bank_with(&drawn, true));
+    out.push(("bank river town with snapped inputs", run_layout(&ctx, None).expect("the snapped bank town lays out")));
     out
 }
 
@@ -213,14 +217,16 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// channel), none of the other eight, and adds the twelfth, the map-shore town walled with the sea drawn 25 m
 /// south of its cell, whose wall it lays along the drawn shore. v11 (2(a)/(c)) moves none of the twelve: it acts only
 /// with `urban_river_smooth` on, where a sea-carried river or a merged `parallel_of` run is met, which no fixture does.
+/// v12 (TL-5, `urban_snap_inputs`) moves none of the twelve (each is laid out with the switch off) and adds the
+/// thirteenth, the bank river town with its inputs snapped to the digest's precision.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
 #[test]
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
-    let want: (u32, [(&str, &str); 12]) = (
-        11,
+    let want: (u32, [(&str, &str); 13]) = (
+        12,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -234,6 +240,7 @@ fn the_rules_version_and_fixture_hashes_are_pinned() {
             ("coastal town with the setback", "dd5837456e1f0bca"),
             ("walled bank town with parallel streets", "0b334fcb4fc679f7"),
             ("walled coastal town on the map's shore", "49a2126a924c5652"),
+            ("bank river town with snapped inputs", "59b3cf824351f084"),
         ],
     );
     assert_eq!((URBAN_RULES_VERSION, got.iter().map(|(n, h)| (*n, h.as_str())).collect::<Vec<_>>()), (want.0, want.1.to_vec()));
@@ -370,13 +377,16 @@ fn site_hash_moves_on_each_world_input() {
     assert_ne!(site_hash(&c), h2, "a primary-path point");
 }
 
-/// Protects: the switch record: sixteen names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches), read from the overrides as in effect, and a switch absent from an
+/// Protects: the switch record: seventeen names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
+/// TL-5 `urban_snap_inputs`), read from the overrides as in effect, and a switch absent from an
 /// older recipe reads as off (scope §4.1, §7 MUST).
 #[test]
 fn switch_record_and_absent_as_off() {
     let o = app_switches();
     let r = switch_record(&o, true);
-    assert_eq!(r.len(), 16);
+    assert_eq!(r.len(), 17);
+    assert_eq!(r.get("urban_snap_inputs"), Some(&false), "TL-5: off unless the overrides say so");
+    assert_eq!(switch_record(&PlaceOverrides { snap_inputs: true, ..o }, true).get("urban_snap_inputs"), Some(&true));
     assert_eq!(r.get("civ_bank_origin"), Some(&false), "Ruling HM: no origin, not laid round the drawn edge");
     assert_eq!((r.get("urban_coastal_setback"), r.get("urban_floodplain_setback")), (Some(&false), Some(&false)), "Ruling HS: no fields, not in effect");
     let fields = crate::setback::SetbackFields { coast: true, river: false, ..Default::default() };
@@ -500,4 +510,123 @@ fn the_setback_fixture_keeps_the_reference_where_the_rule_houses_too_few() {
     let l = run_layout(&ctx, None).expect("lays out");
     assert!(l.setback_refused && l.setback.is_none());
     assert_eq!((l.market.x, l.market.y), (850.0, 625.0), "the box centre, the layout without the rule");
+}
+
+// ------------------------------------------------------------------------- TL-5: inputs at stored precision ---
+
+/// The bank river town's overrides (the seventh fixture) with `drawn` as the map's drawn river, `snap` as
+/// `PlaceOverrides::snap_inputs`: the fixture that reads the most world-derived reals (drawn river path and widths,
+/// strokes, terrain, a bank-grown box).
+fn bank_with<'a>(drawn: &'a [crate::urban_adapter::DrawnRiver], snap: bool) -> PlaceOverrides<'a> {
+    PlaceOverrides { river_smooth: Some(drawn), origin: Some(crate::urban_adapter::BankOrigin { at: (20.3, 30.0), river_m: 187.5 }), snap_inputs: snap, ..app_switches() }
+}
+
+/// `v` moved by `k` ulps (zero and non-finite values kept: they have no neighbour a libm could round to).
+fn ulps(v: f64, k: i64) -> f64 {
+    if v == 0.0 || !v.is_finite() { v } else { f64::from_bits((v.to_bits() as i64 + k) as u64) }
+}
+
+/// Every real [`snap_world_inputs`] rounds, as bits, in a fixed order: the comparison the TL-5 tests make. Written
+/// out member by member (not through `snap_world_inputs`), so a member that function stops rounding shows here.
+fn snapped_reals(c: &UrbanContext) -> Vec<u64> {
+    let mut out = Vec::new();
+    let mut put = |v: f64| out.push(v.to_bits());
+    if let Some((w, h)) = c.site_box { put(w); put(h); }
+    if let Some(p) = c.river_stretch { put(p.ahead_m); put(p.behind_m); put(p.across_m); }
+    if let Some(w) = c.water.as_ref() {
+        for x in std::iter::once(&w.ctx).chain(w.to_sea.as_ref()) {
+            put(x.cell_m);
+            x.river_path.iter().flatten().for_each(|p| { put(p.x); put(p.y); });
+            put(x.river_width_m.unwrap_or(-1.0));
+            put(x.river_order);
+            put(x.sea_lake_cells);
+        }
+        put(w.sea_frac);
+        w.strokes.iter().for_each(|(a, b, wd)| { put(a.x); put(a.y); put(b.x); put(b.y); put(*wd); });
+        w.shore.iter().for_each(|(a, b)| { put(a.x); put(a.y); put(b.x); put(b.y); });
+    }
+    if let Some(t) = c.terrain.as_ref() { put(t.cell_m); t.grid.iter().for_each(|&v| put(v)); put(t.h_min); put(t.h_max); }
+    c.route_ends.iter().flatten().for_each(|p| { put(p.x); put(p.y); });
+    c.primary_paths.iter().flatten().flatten().for_each(|p| { put(p.x); put(p.y); });
+    if let Some(s) = c.setback.as_ref() { put(s.cell_m); s.ground_m.iter().chain(&s.sea_m).for_each(|&v| put(f64::from(v))); }
+    out
+}
+
+/// `c` with every real [`snapped_reals`] lists moved by `k` ulps: a stand-in for another machine's `libm` rounding
+/// the drawn river (and so everything read round it) one ulp the other way.
+fn nudged(c: &UrbanContext, k: i64) -> UrbanContext {
+    let mut c = c.clone();
+    let pts = |v: &mut [Vec2]| v.iter_mut().for_each(|p| { p.x = ulps(p.x, k); p.y = ulps(p.y, k); });
+    c.site_box = c.site_box.map(|(w, h)| (ulps(w, k), ulps(h, k)));
+    if let Some(w) = c.water.as_mut() {
+        for x in std::iter::once(&mut w.ctx).chain(w.to_sea.as_mut()) {
+            x.cell_m = ulps(x.cell_m, k);
+            x.river_path.iter_mut().for_each(|p| pts(p));
+            x.river_width_m = x.river_width_m.map(|v| ulps(v, k));
+            x.river_order = ulps(x.river_order, k);
+            x.sea_lake_cells = ulps(x.sea_lake_cells, k);
+        }
+        w.sea_frac = ulps(w.sea_frac, k);
+        w.strokes.iter_mut().for_each(|(a, b, wd)| { pts(std::slice::from_mut(a)); pts(std::slice::from_mut(b)); *wd = ulps(*wd, k); });
+    }
+    if let Some(t) = c.terrain.as_mut() { t.grid.iter_mut().for_each(|v| *v = ulps(*v, k)); t.h_min = ulps(t.h_min, k); t.h_max = ulps(t.h_max, k); }
+    c.route_ends.iter_mut().for_each(|r| pts(r));
+    c.primary_paths.iter_mut().flatten().for_each(|p| pts(p));
+    c
+}
+
+/// Protects: TL-5's fix (`snap_world_inputs`, `WorldParams::urban_snap_inputs`): with every world-derived real of the
+/// bank river town moved one ulp either way (what another machine's `libm` does to the drawn river it recomputes on
+/// open), the snapped context holds the same bits, and lays out the same town, as the unmoved one. The premise is
+/// checked too: the nudge really moves the unsnapped reals. Mutant: drop the river path's line from
+/// `snap_water` (or any other member's) and the bit comparison goes red.
+#[test]
+fn one_ulp_either_way_lays_out_the_same_town_once_snapped() {
+    let w = World::new();
+    let drawn = [crate::urban_adapter::DrawnRiver { pts: w.rivers[0].clone(), ranks: Vec::new(), widths: vec![0.5; w.rivers[0].len()] }];
+    let raw = um_place_context_with(&w.world(), &settlement(7, 20, 30, 5_000), &[], &bank_with(&drawn, false));
+    assert!(raw.water.as_ref().is_some_and(|u| u.ctx.river_path.as_ref().is_some_and(|p| p.len() >= 2) && !u.strokes.is_empty()), "premise: the town reads a drawn river");
+    let mut base = raw.clone();
+    snap_world_inputs(&mut base);
+    let base_town = encode(&run_layout(&base, None).expect("lays out"));
+    for k in [1, -1] {
+        let moved = nudged(&raw, k);
+        assert_ne!(snapped_reals(&moved), snapped_reals(&raw), "premise: the nudge by {k} moves the reals");
+        let mut m = moved;
+        snap_world_inputs(&mut m);
+        assert_eq!(snapped_reals(&m), snapped_reals(&base), "one ulp ({k}) survives the snap");
+        assert_eq!(encode(&run_layout(&m, None).expect("lays out")), base_town, "one ulp ({k}) moved the town");
+    }
+}
+
+/// Protects: snapping never changes what the digest answers (`snap_world_inputs`' "must never"): over every fixture
+/// context kind (landlocked, coastal, river, stretched with its `plain`, bank, setback), `site_hash` of the snapped
+/// context equals the raw one's, and a second snap changes no bit. A frozen town made before TL-5 keeps its digest.
+#[test]
+fn snapping_keeps_the_site_hash_and_is_idempotent() {
+    let w = World::new();
+    let uw = w.world();
+    let drawn = [crate::urban_adapter::DrawnRiver { pts: w.rivers[0].clone(), ranks: Vec::new(), widths: vec![0.5; w.rivers[0].len()] }];
+    let others = [(21.0, 38.0, 6_000.0), (50.0, 8.0, 200.0)];
+    let fields = setback_fields();
+    let cases: [(NamedSettlement, PlaceOverrides); 6] = [
+        (settlement(2, 45, 12, 4_000), app_switches()),
+        (settlement(4, 34, 47, 3_000), app_switches()),
+        (settlement(5, 21, 30, 5_000), app_switches()),
+        (settlement(6, 21, 38, 6_000), PlaceOverrides { river_stretch: Some(&others), ..app_switches() }),
+        (settlement(7, 20, 30, 5_000), bank_with(&drawn, false)),
+        (settlement(10, 34, 47, 3_000), PlaceOverrides { setback: Some(&fields), ..app_switches() }),
+    ];
+    for (s, o) in cases {
+        let raw = um_place_context_with(&uw, &s, &[], &o);
+        let mut once = raw.clone();
+        snap_world_inputs(&mut once);
+        assert_eq!(site_hash(&once), site_hash(&raw), "town {}: the digest moved", s.tid);
+        let mut twice = once.clone();
+        snap_world_inputs(&mut twice);
+        assert_eq!(snapped_reals(&twice), snapped_reals(&once), "town {}: not idempotent", s.tid);
+        // The switch is the same snap, applied where the context is built.
+        let on = um_place_context_with(&uw, &s, &[], &PlaceOverrides { snap_inputs: true, ..o });
+        assert_eq!(snapped_reals(&on), snapped_reals(&once), "town {}: the switch is not snap_world_inputs", s.tid);
+    }
 }

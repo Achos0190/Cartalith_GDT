@@ -257,6 +257,8 @@ pub fn defaults() -> WorldParams {
     // Ruling HS (2026-11-23): the coastal and floodplain setback. Both off in `WorldParams::defaults`.
     p.urban_coastal_setback = true;
     p.urban_floodplain_setback = true;
+    // TL-5 (2026-11-30): a town's world-derived inputs at its digest's precision. Off in `WorldParams::defaults`.
+    p.urban_snap_inputs = true;
     // RR-T1 (Ruling FE item 4): the town's river is the map's drawn curve. Off in `WorldParams::defaults`.
     p.urban_river_smooth = true;
     // Ruling FZ item 5 (2026-11-17): rivers and the landmark kinds that were unnamed get names from the
@@ -476,10 +478,10 @@ pub fn defaults() -> WorldParams {
 /// ([`LOADS_WHEN_ABSENT`], `DECISIONS.md` section 7p), but no surface offers it: `get_param_info` marks it
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
-/// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II) and `hypsometry_il` (Ruling IL) are on at the app
-/// boundary, `urban_burgage` and `hypsometry_climate` (Ruling IJ, off since Ruling IL) off. Must never hold a key a
+/// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
+/// (TL-5) are on at the app boundary, `urban_burgage` and `hypsometry_climate` (Ruling IJ, off since Ruling IL) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -668,6 +670,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "urban_floodplain_setback", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "River towns stand above the floodplain", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.urban_floodplain_setback), set_fn: |p, v| p.urban_floodplain_setback = v != 0.0 },
+    // TL-5 (2026-11-30): a town's world-derived inputs snapped to its digest's precision, so a frozen town re-lays
+    // the same on another machine. ON at the app boundary, OFF in `WorldParams::defaults` and on load without the
+    // key; not offered (`NOT_OFFERED`): a row so a save records which inputs drew its towns.
+    ParamSpec { key: "urban_snap_inputs", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Town inputs at stored precision", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.urban_snap_inputs), set_fn: |p, v| p.urban_snap_inputs = v != 0.0 },
     // RR-T1 (Ruling FE item 4): a riverbank town's river is the curve the map draws. Same defaults, load
     // rule (`LOADS_WHEN_ABSENT`: off) and live regen as the rows above.
     ParamSpec { key: "urban_river_smooth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
@@ -1484,6 +1492,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     // Port-only (Ruling HS); the reference's market is the box centre or its harbour point.
     ("urban_coastal_setback", ""),
     ("urban_floodplain_setback", ""),
+    // Port-only (TL-5); the reference reads its context unrounded.
+    ("urban_snap_inputs", ""),
     // Port-only (RR-T1); the reference's river through a town is the raw trace.
     ("urban_river_smooth", ""),
     // Port-only (PARALLEL_STREETS_SCOPE.md PS-1); the reference has no town types or field.
@@ -1875,6 +1885,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // Ruling HS (2026-11-23): every save without the keys placed its markets with no setback.
     ("urban_coastal_setback", Value::Bool(false)),
     ("urban_floodplain_setback", Value::Bool(false)),
+    // TL-5 (2026-11-30): every save without the key laid its towns out from unrounded inputs.
+    ("urban_snap_inputs", Value::Bool(false)),
     // RR-T1 (2026-11-22): every save without the key drew the raw trace.
     ("urban_river_smooth", Value::Bool(false)),
     // Parallel streets, PS-1 (2026-11-18): every save without the key had no town types or field.

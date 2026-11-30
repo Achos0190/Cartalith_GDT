@@ -204,6 +204,8 @@ fn place_overrides_in<'a>(
         origin,
         // Ruling HS: the setback's fields and switches (`None` with both off). Read live.
         setback,
+        // TL-5: the context's reals at the digest's precision. Read live.
+        snap_inputs: params.urban_snap_inputs,
     }
 }
 

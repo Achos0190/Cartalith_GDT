@@ -1,0 +1,253 @@
+TL-5 one-ulp sweep, 2026-11-30, x86-64 Windows debug build of this tree (before the fix; temporary hook, not in the tree).
+World: seed 483920, 800 km, 384 x 288, every town frozen unperturbed, saved, then one re-lay per line in a new process
+with one group of every town context's reals moved by K ulps inside urban_adapter::run_layout_choosing (so a stretched
+town replayed through run_layout_as's Full arm is not nudged). Bits of TL5_NOISE: 1 terrain grid, 2 route ends,
+4 primary (road) paths, 8 river path (and the sea-carried context's), 16 river width, 32 drawn strokes (ends and
+width), 64 bank origin (origin_m), 128 sea share + river order + sea/lake cell share, 256 population/age/harbour
+scale/ore bearing, 512 the water distance transform. Rows: towns not 'unchanged', with the check's own detail line.
+
+== NOISE=1 K=1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== NOISE=2 K=1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== NOISE=4 K=1
+TL5 check: count 36 unchanged 26 rounding 2 changed 8 damaged 0
+TL5 row 1 Hurngarngarnhaskcairn rounding [] ["hug.refit[1]: 3feeea1baaf6733c vs 3feeea1baaf67333 (of 3)"]
+TL5 row 2 Ghalbahrghaltazdune changed [] ["block_plaza: 363 vs 364 items", "blocks.d[5300]: -445 vs -602 (5434 vs 5480 items)", "buildings.court[5110]: 1 vs 0 (5187 vs 5236 items)", "details.g[303]: 2 vs 0 (3969 vs 4230 items)", "edges[5860]: 717 vs 1186 (6804 vs 6808 items)", "hug.refit[1]: 3fedfeac3f3d8a24 vs 3fee00da1ce77a10 (of 3)"]
+TL5 row 3 Orenelywash changed [] ["buildings.court[3975]: 0 vs 1 (4105 vs 4103 items)", "hug.refit[1]: 3fece408f40ddae4 vs 3fece55ca49de6cf (of 3)", "parcels.cls[4311]: 12 vs 0 (4440 vs 4439 items)", "scalars[1]: 40d20b0000000000 vs 40d2098000000000 (of 7)"]
+TL5 row 5 Saesaesilvelrest changed [] ["buildings.court[3875]: 0 vs 1 (4390 vs 4384 items)", "edges[6492]: 1210 vs 858 (6552 vs 6556 items)", "farm.kind[78]: 24 vs 23 (of 83)", "parcels.cls[4549]: 11 vs 0 (5061 vs 5058 items)", "scalars[0]: 40e6ac2000000000 vs 40e6b66000000000 (of 7)"]
+TL5 row 8 Holvvikbjorsound rounding [] ["hug.refit[1]: 3fecd7b079466373 vs 3fecd7b079466370 (of 3)"]
+TL5 row 14 Arcprisflavforum changed [] ["block_plaza[0]: 0 vs 1 (9 vs 5 items)", "blocks.d[0]: 2254 vs 2410 (72 vs 40 items)", "buildings.court[27]: 0 vs 1 (89 vs 145 items)", "details.g: 6 vs 5 items", "edges[65]: 19 vs 3 (204 vs 188 items)", "farm.g: 76 vs 74 items"]
+TL5 row 16 Gormhurnandbrukward changed [] ["buildings.poly.d[1304]: -231 vs -161 (of 1336)", "parcels.poly.d[600]: -152 vs -83 (of 616)"]
+TL5 row 26 Lethylveldell changed [] ["buildings.poly.d[872]: 631 vs 556 (of 1344)", "parcels.poly.d[448]: 601 vs 526 (of 640)"]
+TL5 row 30 A'ela'elleaf changed [] ["buildings.court[479]: 0 vs 1 (566 vs 564 items)", "parcels.cls[385]: 0 vs 1 (517 vs 516 items)", "scalars[1]: 40a4460000000000 vs 40a43c0000000000 (of 7)"]
+TL5 row 34 Ulaanweelybend changed [] ["buildings.poly.d[240]: -279 vs -220 (of 1400)", "parcels.poly.d[120]: -276 vs -217 (of 624)"]
+== NOISE=8 K=1
+TL5 check: count 36 unchanged 17 rounding 1 changed 18 damaged 0
+TL5 row 0 Sevjuniana changed [] ["blocks.d[194]: 0 vs 205 (3994 vs 3992 items)", "buildings.court[565]: 0 vs 1 (4107 vs 4073 items)", "details.g: 8202 vs 8186 items", "edges[2557]: 29 vs 17 (5200 vs 5196 items)", "hug.refit[0]: 4024e75ffa14af33 vs 4024e75ffa14a9e6 (of 3)", "nodes[2010]: 164 vs 2252 (2020 vs 2018 items)"]
+TL5 row 1 Hurngarngarnhaskcairn changed [] ["block_plaza: 382 vs 377 items", "blocks.d[1754]: 77 vs 75 (4898 vs 4842 items)", "buildings.court[3720]: 0 vs 1 (4162 vs 4185 items)", "details.g[291]: 0 vs 2 (6445 vs 6375 items)", "edges[4233]: 836 vs 764 (6076 vs 6004 items)", "faith[0].c[1]: 12297 vs 12295 (of 2) (of 4)"]
+TL5 row 2 Ghalbahrghaltazdune changed [] ["block_plaza: 363 vs 395 items", "blocks.d[4]: -95 vs -20 (5434 vs 5704 items)", "buildings.court[500]: 0 vs 1 (5187 vs 5152 items)", "citadel.court[0]: 17546 vs 17747 (of 8)", "details.g[303]: 2 vs 0 (3969 vs 6080 items)", "edges[22]: 1 vs 0 (6804 vs 7068 items)"]
+TL5 row 3 Orenelywash rounding [] ["hug.refit[1]: 3fece408f40ddae4 vs 3fece408f40ddaeb (of 3)"]
+TL5 row 5 Saesaesilvelrest changed [] ["buildings.court[3874]: 0 vs 1 (4390 vs 4383 items)", "edges[6492]: 1210 vs 858 (6552 vs 6556 items)", "farm.kind[78]: 24 vs 23 (of 83)", "hug.refit[0]: 402475a9ae668e5a vs 402475a9ae669025 (of 3)", "parcels.cls[4372]: 0 vs 2 (5061 vs 5060 items)", "scalars[0]: 40e6ac2000000000 vs 40e6b66000000000 
+TL5 row 6 Hurnmorgbrukpeak changed [] ["buildings.poly.d[513]: 910 vs 812 (of 1304)", "parcels.poly.d[265]: 935 vs 837 (of 624)"]
+TL5 row 8 Holvvikbjorsound changed [] ["hug.refit[1]: 3fecd7b079466373 vs 3fecd7b05b8d4730 (of 3)"]
+TL5 row 9 Luculpjunlucara changed [] ["buildings.kind[467]: 19 vs 15 (of 590)", "hug.refit[0]: 402313a300d77021 vs 402313a300d76f6d (of 3)", "parcels.cls[488]: 3 vs 1 (of 614)"]
+TL5 row 10 Mornulveness changed [] ["buildings.kind[108]: 8 vs 10 (of 132)", "parcels.cls[60]: 0 vs 1 (of 77)"]
+TL5 row 11 Flavquincastra changed [] ["blocks.d[186]: 808 vs -138 (3982 vs 3986 items)", "buildings.court[731]: 0 vs 1 (5239 vs 5274 items)", "citadel.court[0]: 15233 vs 15242 (of 8)", "details.g[299]: 2 vs 0 (496 vs 479 items)", "edges[128]: 17 vs 41 (4836 vs 4840 items)", "faith[0].c[0]: 10848 vs 12129 (of 2) (of 4)"]
+TL5 row 13 Dagrhurnridge changed [] ["buildings.court[1973]: 1 vs 0 (2181 vs 2185 items)", "hug.refit[1]: 3fef54a7407e15f5 vs 3fef54a7407e160e (of 3)", "parcels.cls[2011]: 12 vs 4 (2267 vs 2268 items)", "scalars[1]: 40c3e30000000000 vs 40c3e58000000000 (of 7)"]
+TL5 row 15 Torgtorgyistwick changed [] ["buildings.court[105]: 0 vs 1 (of 193)", "parcels.cls[35]: 0 vs 1 (of 77)", "strs[4]: harbour vs burgher (of 17)"]
+TL5 row 16 Gormhurnandbrukward changed [] ["buildings.court[112]: 1 vs 0 (167 vs 166 items)", "parcels.cls[52]: 1 vs 0 (of 77)"]
+TL5 row 19 Casimpforum changed [] ["buildings.court[159]: 0 vs 1 (of 166)", "parcels.cls[120]: 0 vs 1 (of 123)"]
+TL5 row 23 Tibimpdomcorica changed [] ["block_plaza[0]: 1 vs 0 (3 vs 4 items)", "blocks.d[0]: 12743 vs 12702 (26 vs 32 items)", "buildings.court[14]: 0 vs 1 (206 vs 203 items)", "details.g: 4 vs 5 items", "edges[4]: 1 vs 2 (112 vs 124 items)", "farm.kind[0]: 12 vs 13 (of 121)"]
+TL5 row 24 Ithel'alordell changed [] ["buildings.poly.d[8]: 148 vs 50 (of 1328)", "parcels.poly.d[8]: 168 vs 70 (of 616)"]
+TL5 row 26 Lethylveldell changed [] ["block_plaza[1]: 0 vs 1 (4 vs 5 items)", "blocks.d[0]: 5969 vs 6104 (30 vs 36 items)", "buildings.court[16]: 1 vs 0 (168 vs 148 items)", "details.g: 1 vs 2 items", "edges[61]: 18 vs 13 (124 vs 128 items)", "farm.kind[0]: 10 vs 9 (of 84)"]
+TL5 row 29 Vela'ellorglen changed [] ["buildings.court[71]: 0 vs 1 (of 123)", "parcels.cls[56]: 0 vs 1 (of 81)"]
+TL5 row 32 Skalbjorkellwick changed [] ["bridge_pt[0]: 17925 vs 17797 (of 2)"]
+== NOISE=16 K=1
+TL5 check: count 36 unchanged 4 rounding 23 changed 9 damaged 0
+TL5 row 0 Sevjuniana changed [] ["buildings.court[3472]: 0 vs 1 (4107 vs 4106 items)", "hug.refit[1]: 3fed7954e914dd2b vs 3fed7954e914dd27 (of 3)", "parcels.cls[4100]: 13 vs 0 (4735 vs 4734 items)", "scalars[1]: 40d2a70000000000 vs 40d2a58000000000 (of 7)"]
+TL5 row 1 Hurngarngarnhaskcairn changed [] ["blocks.d[1771]: 375 vs 378 (of 4898)", "buildings.poly.d[15900]: 73 vs 75 (of 33296)", "details.pts.d[288]: 2794 vs 2799 (of 23968)", "faith[0].c[0]: 13365 vs 13366 (of 2) (of 4)", "hug.refit[1]: 3feeea1baaf6733c vs 3feeea17f79fdbb6 (of 3)", "parcels.poly.d[14852]: 102 vs 105 (of 37536)"]
+TL5 row 2 Ghalbahrghaltazdune changed [] ["block_plaza: 363 vs 366 items", "blocks.d[218]: -200 vs -194 (5434 vs 5508 items)", "buildings.court[292]: 0 vs 1 (5187 vs 5247 items)", "details.g[303]: 2 vs 0 (3969 vs 4300 items)", "edges[5796]: 1154 vs 1190 (6804 vs 6840 items)", "faith[1].c[0]: 16361 vs 14346 (of 2) (of 4)"]
+TL5 row 3 Orenelywash rounding [] ["hug.refit[1]: 3fece408f40ddae4 vs 3fece408f40ddade (of 3)", "scalars[6]: 4080733e14e55555 vs 4080733e14e55556 (of 7)"]
+TL5 row 4 Islaavenmirareach rounding [] ["scalars[6]: 407e2acced0d5555 vs 407e2acced0d5556 (of 7)"]
+TL5 row 5 Saesaesilvelrest changed [] ["block_plaza: 415 vs 442 items", "blocks.d[2988]: 11267 vs 11251 (5280 vs 5540 items)", "buildings.court[3818]: 0 vs 1 (4390 vs 4496 items)", "details.g[311]: 0 vs 2 (7373 vs 7771 items)", "edges[3540]: 653 vs 654 (6552 vs 6708 items)", "farm.g: 83 vs 85 items"]
+TL5 row 6 Hurnmorgbrukpeak rounding [] ["scalars[6]: 409285a91732aaab vs 409285a91732aaac (of 7)"]
+TL5 row 8 Holvvikbjorsound rounding [] ["hug.refit[1]: 3fecd7b079466373 vs 3fecd7b079466376 (of 3)", "scalars[6]: 407cca01ce7aaaaa vs 407cca01ce7aaaab (of 7)"]
+TL5 row 9 Luculpjunlucara rounding [] ["hug.refit[1]: 3feec95703b08b3a vs 3feec95703b08b49 (of 3)", "scalars[6]: 4084cc354fd00000 vs 4084cc354fd00001 (of 7)"]
+TL5 row 10 Mornulveness changed [] ["buildings.court: 132 vs 130 items", "parcels.cls[65]: 1 vs 0 (of 77)", "scalars[6]: 407f7f68c4780000 vs 407f7f68c4780001 (of 7)"]
+TL5 row 11 Flavquincastra rounding [] ["scalars[6]: 408311d84d280000 vs 408311d84d280001 (of 7)"]
+TL5 row 12 Novarcica rounding [] ["scalars[6]: 4089279d22900000 vs 4089279d22900001 (of 7)"]
+TL5 row 13 Dagrhurnridge changed [] ["blocks.d[50]: 215 vs 122 (2138 vs 2142 items)", "buildings.court[473]: 0 vs 1 (2181 vs 2183 items)", "details.g[814]: 2 vs 0 (2125 vs 2051 items)", "edges[48]: 16 vs 11 (2812 vs 2816 items)", "hug.refit[1]: 3fef54a7407e15f5 vs 3fef54a7407e15e3 (of 3)", "nodes[1068]: 360 vs -416 (1076 vs 1078 items
+TL5 row 14 Arcprisflavforum changed [] ["block_plaza[0]: 0 vs 1 (9 vs 5 items)", "blocks.d[0]: 2254 vs 2410 (72 vs 40 items)", "buildings.court[27]: 0 vs 1 (89 vs 146 items)", "details.g: 6 vs 5 items", "edges[65]: 19 vs 3 (204 vs 188 items)", "farm.g: 76 vs 74 items"]
+TL5 row 15 Torgtorgyistwick rounding [] ["scalars[6]: 408cb839da62aaaa vs 408cb839da62aaab (of 7)"]
+TL5 row 16 Gormhurnandbrukward changed [] ["buildings.court[112]: 1 vs 0 (167 vs 166 items)", "parcels.cls[52]: 1 vs 0 (of 77)", "scalars[6]: 407a374d9f600000 vs 407a374d9f600001 (of 7)"]
+TL5 row 17 Karhaskhaskpeak rounding [] ["scalars[6]: 407f58c1f38d5555 vs 407f58c1f38d5556 (of 7)"]
+TL5 row 18 Junoctvalulpcastra rounding [] ["scalars[6]: 4080526fd5b95555 vs 4080526fd5b95556 (of 7)"]
+TL5 row 19 Casimpforum rounding [] ["scalars[6]: 408948333dfd5555 vs 408948333dfd5556 (of 7)"]
+TL5 row 20 Valgalcorquinportus rounding [] ["scalars[6]: 407f9eea6faaaaaa vs 407f9eea6faaaaab (of 7)"]
+TL5 row 21 Domflavcastra rounding [] ["scalars[6]: 40801f2cb43d5555 vs 40801f2cb43d5556 (of 7)"]
+TL5 row 22 Silsila'elleaf rounding [] ["scalars[6]: 40753bb6b19d5555 vs 40753bb6b19d5556 (of 7)"]
+TL5 row 23 Tibimpdomcorica rounding [] ["scalars[6]: 408756c7b0355555 vs 408756c7b0355556 (of 7)"]
+TL5 row 24 Ithel'alordell changed [] ["buildings.poly.d[8]: 148 vs 50 (of 1328)", "parcels.poly.d[8]: 168 vs 70 (of 616)", "scalars[6]: 4074fc76111d5555 vs 4074fc76111d5556 (of 7)"]
+TL5 row 25 Impjunulpulpora rounding [] ["scalars[6]: 407a3e44bd3d5555 vs 407a3e44bd3d5556 (of 7)"]
+TL5 row 26 Lethylveldell rounding [] ["scalars[6]: 407cc77809555555 vs 407cc77809555556 (of 7)"]
+TL5 row 27 Brakstokward rounding [] ["scalars[6]: 4087006b1a080000 vs 4087006b1a080001 (of 7)"]
+TL5 row 28 Kadharyusnashrest rounding [] ["scalars[6]: 408103a406255555 vs 408103a406255556 (of 7)"]
+TL5 row 29 Vela'ellorglen rounding [] ["scalars[6]: 406e9aaae162aaaa vs 406e9aaae162aaab (of 7)"]
+TL5 row 30 A'ela'elleaf rounding [] ["scalars[6]: 407518206f0d5555 vs 407518206f0d5556 (of 7)"]
+TL5 row 31 Brentorgtorgkarskbay rounding [] ["scalars[6]: 4091af4d04755555 vs 4091af4d04755556 (of 7)"]
+TL5 row 32 Skalbjorkellwick rounding [] ["scalars[6]: 4056b43848555555 vs 4056b43848555556 (of 7)"]
+== NOISE=32 K=1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== NOISE=64 K=1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== NOISE=128 K=1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== NOISE=256 K=1
+TL5 check: count 36 unchanged 0 rounding 35 changed 1 damaged 0
+TL5 row 0 Sevjuniana rounding [] ["scalars[5]: 4083580000000000 vs 4083580000000001 (of 7)"]
+TL5 row 1 Hurngarngarnhaskcairn rounding [] ["scalars[5]: 4083700000000000 vs 4083700000000001 (of 7)"]
+TL5 row 2 Ghalbahrghaltazdune rounding [] ["scalars[5]: 4083d00000000000 vs 4083d00000000001 (of 7)"]
+TL5 row 3 Orenelywash rounding [] ["scalars[2]: 40e2769333333333 vs 40e2769333333334 (of 7)"]
+TL5 row 4 Islaavenmirareach rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 5 Saesaesilvelrest rounding [] ["scalars[5]: 4083900000000000 vs 4083900000000001 (of 7)"]
+TL5 row 6 Hurnmorgbrukpeak rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 7 Stokkarridge rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 8 Holvvikbjorsound changed [] ["buildings.court[4107]: 1 vs 0 (4547 vs 4552 items)", "edges[5124]: 907 vs 132 (5308 vs 5304 items)", "hug.refit[1]: 3fecd7b079466373 vs 3fecd0e5b8002a78 (of 3)", "nodes[1964]: -610 vs -4030 (2016 vs 2014 items)", "parcels.cls[4128]: 3 vs 1 (4727 vs 4735 items)", "scalars[0]: 40e26be000000000 vs 40
+TL5 row 9 Luculpjunlucara rounding [] ["scalars[2]: 40b0a70000000000 vs 40b0a70000000001 (of 7)"]
+TL5 row 10 Mornulveness rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 11 Flavquincastra rounding [] ["scalars[2]: 40e31a6000000000 vs 40e31a6000000001 (of 7)"]
+TL5 row 12 Novarcica rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 13 Dagrhurnridge rounding [] ["scalars[3]: 408a0ffff113e36b vs 408a0ffff113e36d (of 7)"]
+TL5 row 14 Arcprisflavforum rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 15 Torgtorgyistwick rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 16 Gormhurnandbrukward rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 17 Karhaskhaskpeak rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 18 Junoctvalulpcastra rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 19 Casimpforum rounding [] ["scalars[2]: 4063900000000000 vs 4063900000000001 (of 7)"]
+TL5 row 20 Valgalcorquinportus rounding [] ["scalars[2]: 4063e00000000000 vs 4063e00000000001 (of 7)"]
+TL5 row 21 Domflavcastra rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 22 Silsila'elleaf rounding [] ["scalars[2]: 4060780000000000 vs 4060780000000001 (of 7)"]
+TL5 row 23 Tibimpdomcorica rounding [] ["scalars[2]: 405f500000000000 vs 405f500000000001 (of 7)"]
+TL5 row 24 Ithel'alordell rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 25 Impjunulpulpora rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 26 Lethylveldell rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 27 Brakstokward rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 28 Kadharyusnashrest rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 29 Vela'ellorglen rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 30 A'ela'elleaf rounding [] ["scalars[2]: 40ac48cccccccccd vs 40ac48ccccccccce (of 7)"]
+TL5 row 31 Brentorgtorgkarskbay rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 32 Skalbjorkellwick rounding [] ["scalars[2]: 40adc70000000000 vs 40adc70000000001 (of 7)"]
+TL5 row 33 Fjorskalmornfjalstrand rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 34 Ulaanweelybend rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+TL5 row 35 Impoctflavarcopolis rounding [] ["scalars[2]: 4059000000000000 vs 4059000000000001 (of 7)"]
+== NOISE=512 K=1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== NOISE=1 K=-1
+TL5 check: count 36 unchanged 34 rounding 0 changed 2 damaged 0
+TL5 row 25 Impjunulpulpora changed [] ["bridge_pt[0]: 22707 vs 22595 (of 2)", "details.pts.d[2]: 10025 vs 9913 (of 8)", "harbour.piers[0]: 23710 vs 23599 (of 8)", "harbour_pt[0]: 22038 vs 21927 (of 2)"]
+TL5 row 32 Skalbjorkellwick changed [] ["bridge_pt[0]: 17925 vs 17904 (of 2)"]
+== NOISE=2 K=-1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== NOISE=4 K=-1
+TL5 check: count 36 unchanged 25 rounding 2 changed 9 damaged 0
+TL5 row 1 Hurngarngarnhaskcairn rounding [] ["hug.refit[1]: 3feeea1baaf6733c vs 3feeea1baaf67333 (of 3)"]
+TL5 row 2 Ghalbahrghaltazdune changed [] ["block_plaza: 363 vs 364 items", "blocks.d[5300]: -445 vs -602 (5434 vs 5480 items)", "buildings.court[5110]: 1 vs 0 (5187 vs 5237 items)", "details.g[303]: 2 vs 0 (3969 vs 4230 items)", "edges[5860]: 717 vs 1186 (6804 vs 6808 items)", "hug.refit[1]: 3fedfeac3f3d8a24 vs 3fee00d9f289f8ab (of 3)"]
+TL5 row 3 Orenelywash changed [] ["buildings.court[3975]: 0 vs 1 (4105 vs 4103 items)", "parcels.cls[4311]: 12 vs 0 (4440 vs 4439 items)", "scalars[1]: 40d20b0000000000 vs 40d2098000000000 (of 7)"]
+TL5 row 5 Saesaesilvelrest changed [] ["buildings.court[3879]: 0 vs 1 (4390 vs 4388 items)", "parcels.cls[4415]: 11 vs 0 (of 5061)"]
+TL5 row 8 Holvvikbjorsound rounding [] ["hug.refit[1]: 3fecd7b079466373 vs 3fecd7b079466370 (of 3)"]
+TL5 row 9 Luculpjunlucara changed [] ["buildings.court[510]: 0 vs 1 (590 vs 588 items)", "parcels.cls[511]: 1 vs 12 (614 vs 613 items)", "scalars[1]: 40a5fa0000000000 vs 40a5f00000000000 (of 7)"]
+TL5 row 16 Gormhurnandbrukward changed [] ["buildings.poly.d[1304]: -231 vs -161 (of 1336)", "parcels.poly.d[600]: -152 vs -83 (of 616)"]
+TL5 row 22 Silsila'elleaf changed [] ["buildings.poly.d[864]: -95 vs -52 (of 1776)", "parcels.poly.d[376]: -57 vs -14 (of 824)"]
+TL5 row 25 Impjunulpulpora changed [] ["buildings.poly.d[432]: -1037 vs -1090 (of 1368)", "parcels.poly.d[176]: -957 vs -1010 (of 616)"]
+TL5 row 30 A'ela'elleaf changed [] ["block_plaza: 34 vs 23 items", "blocks.d[6]: -253 vs -242 (380 vs 288 items)", "buildings.court[27]: 1 vs 0 (566 vs 555 items)", "details.g[55]: 2 vs 0 (101 vs 115 items)", "edges[8]: 0 vs 4 (584 vs 516 items)", "faith[0].c[0]: 9431 vs 9702 (of 2) (of 1)"]
+TL5 row 33 Fjorskalmornfjalstrand changed [] ["buildings.court[52]: 1 vs 0 (143 vs 142 items)", "details.kind[0]: 9 vs 10 (of 1)", "parcels.cls[35]: 2 vs 0 (of 78)", "strs[4]: suburb vs burgher (10 vs 11 items)"]
+== NOISE=8 K=-1
+TL5 check: count 36 unchanged 19 rounding 0 changed 17 damaged 0
+TL5 row 0 Sevjuniana changed [] ["blocks.d[194]: 0 vs 205 (3994 vs 3992 items)", "buildings.court[565]: 0 vs 1 (4107 vs 4074 items)", "details.g: 8202 vs 8186 items", "edges[2557]: 29 vs 17 (5200 vs 5196 items)", "hug.refit[0]: 4024e75ffa14af33 vs 4024e75ffa14ae80 (of 3)", "nodes[2010]: 164 vs 2252 (2020 vs 2018 items)"]
+TL5 row 1 Hurngarngarnhaskcairn changed [] ["block_plaza: 382 vs 377 items", "blocks.d[1754]: 77 vs 75 (4898 vs 4842 items)", "buildings.court[3720]: 0 vs 1 (4162 vs 4185 items)", "details.g[291]: 0 vs 2 (6445 vs 6375 items)", "edges[4233]: 836 vs 764 (6076 vs 6004 items)", "faith[0].c[1]: 12297 vs 12295 (of 2) (of 4)"]
+TL5 row 2 Ghalbahrghaltazdune changed [] ["block_plaza: 363 vs 356 items", "blocks.d[68]: -126 vs -31 (5434 vs 5400 items)", "buildings.court[292]: 0 vs 1 (5187 vs 5301 items)", "citadel.court[0]: 17546 vs 17492 (of 8)", "details.g[302]: 0 vs 2 (3969 vs 3645 items)", "edges[24]: 10 vs 9 (6804 vs 6632 items)"]
+TL5 row 3 Orenelywash changed [] ["block_plaza: 322 vs 318 items", "blocks.d[2792]: -5744 vs -10490 (4278 vs 4252 items)", "buildings.court[783]: 0 vs 1 (4105 vs 4288 items)", "details.g[294]: 0 vs 2 (5854 vs 5829 items)", "edges[756]: 168 vs 167 (5356 vs 5312 items)", "faith[3].c[0]: 15391 vs 15372 (of 2) (of 4)"]
+TL5 row 5 Saesaesilvelrest changed [] ["blocks.d[948]: 294 vs 295 (5280 vs 5282 items)", "buildings.court[1356]: 0 vs 1 (4390 vs 4372 items)", "details.g[7371]: 1 vs 0 (7373 vs 7435 items)", "edges[6492]: 1210 vs 858 (6552 vs 6564 items)", "farm.g: 83 vs 84 items", "hug.refit[0]: 402475a9ae668e5a vs 402475a9ae668ee5 (of 3)"]
+TL5 row 6 Hurnmorgbrukpeak changed [] ["buildings.poly.d[513]: 910 vs 812 (of 1304)", "parcels.poly.d[265]: 935 vs 837 (of 624)"]
+TL5 row 8 Holvvikbjorsound changed [] ["blocks.d[3423]: -242 vs -243 (4268 vs 4270 items)", "buildings.court[4106]: 0 vs 1 (4547 vs 4546 items)", "details.g[1511]: 2 vs 0 (3743 vs 3821 items)", "edges[5268]: 1003 vs 1002 (5308 vs 5312 items)", "hug.refit[1]: 3fecd7b079466373 vs 3fecd7b05b8d4725 (of 3)", "nodes[2006]: -469 vs -237 (2016 
+TL5 row 9 Luculpjunlucara changed [] ["buildings.court[509]: 0 vs 1 (590 vs 587 items)", "hug.refit[0]: 402313a300d77021 vs 402313a300d772a0 (of 3)", "parcels.cls[488]: 3 vs 1 (614 vs 613 items)", "scalars[1]: 40a5fa0000000000 vs 40a5f00000000000 (of 7)"]
+TL5 row 10 Mornulveness changed [] ["buildings.court: 132 vs 130 items", "parcels.cls[60]: 0 vs 1 (of 77)"]
+TL5 row 11 Flavquincastra changed [] ["blocks.d[186]: 808 vs -130 (3982 vs 3986 items)", "buildings.court[729]: 0 vs 1 (5239 vs 5238 items)", "citadel.court[0]: 15233 vs 15242 (of 8)", "details.g[299]: 2 vs 0 (496 vs 449 items)", "edges[128]: 17 vs 41 (4836 vs 4840 items)", "faith[0].c[0]: 10848 vs 12129 (of 2) (of 4)"]
+TL5 row 13 Dagrhurnridge changed [] ["blocks.d[48]: 674 vs 595 (2138 vs 2146 items)", "buildings.court[1235]: 1 vs 0 (2181 vs 2173 items)", "details.g[814]: 2 vs 0 (2125 vs 2183 items)", "edges[44]: 10 vs 11 (2812 vs 2820 items)", "hug.refit[1]: 3fef54a7407e15f5 vs 3fef54a7407e15dc (of 3)", "nodes[32]: -367 vs -645 (1076 vs 1080 items
+TL5 row 14 Arcprisflavforum changed [] ["block_plaza[0]: 0 vs 1 (9 vs 5 items)", "blocks.d[0]: 2254 vs 2410 (72 vs 40 items)", "buildings.court[27]: 0 vs 1 (89 vs 147 items)", "details.g: 6 vs 5 items", "edges[65]: 19 vs 3 (204 vs 188 items)", "farm.g: 76 vs 74 items"]
+TL5 row 16 Gormhurnandbrukward changed [] ["buildings.court[112]: 1 vs 0 (167 vs 166 items)", "parcels.cls[52]: 1 vs 0 (of 77)"]
+TL5 row 23 Tibimpdomcorica changed [] ["block_plaza[0]: 1 vs 0 (3 vs 4 items)", "blocks.d[0]: 12743 vs 12702 (26 vs 32 items)", "buildings.court[14]: 0 vs 1 (206 vs 203 items)", "details.g: 4 vs 5 items", "edges[4]: 1 vs 2 (112 vs 124 items)", "farm.kind[0]: 12 vs 13 (of 121)"]
+TL5 row 26 Lethylveldell changed [] ["block_plaza[1]: 0 vs 1 (4 vs 5 items)", "blocks.d[0]: 5969 vs 6104 (30 vs 36 items)", "buildings.court[16]: 1 vs 0 (168 vs 148 items)", "details.g: 1 vs 2 items", "edges[61]: 18 vs 13 (124 vs 128 items)", "farm.kind[0]: 10 vs 9 (of 84)"]
+TL5 row 30 A'ela'elleaf changed [] ["bridge_pt[0]: -6 vs -71 (of 2)", "ford[0]: -6 vs -71 (of 4)"]
+TL5 row 31 Brentorgtorgkarskbay changed [] ["buildings.poly.d[376]: -1055 vs -1068 (of 1160)", "parcels.poly.d[312]: -1068 vs -1081 (of 640)"]
+== NOISE=16 K=-1
+TL5 check: count 36 unchanged 4 rounding 22 changed 10 damaged 0
+TL5 row 0 Sevjuniana rounding [] ["hug.refit[1]: 3fed7954e914dd2b vs 3fed7954e914dd1e (of 3)", "scalars[6]: 408f9bade1ad5555 vs 408f9bade1ad5554 (of 7)"]
+TL5 row 1 Hurngarngarnhaskcairn changed [] ["blocks.d[1754]: 77 vs 75 (4898 vs 4894 items)", "buildings.court[3731]: 1 vs 0 (4162 vs 4163 items)", "details.g[2138]: 0 vs 2 (6445 vs 6470 items)", "edges[5981]: 1104 vs 973 (6076 vs 6072 items)", "faith[0].c[1]: 12297 vs 12295 (of 2) (of 4)", "hug.refit[1]: 3feeea1baaf6733c vs 3feeea1baaf67337 
+TL5 row 2 Ghalbahrghaltazdune changed [] ["block_plaza: 363 vs 367 items", "blocks.d[68]: -126 vs -49 (5434 vs 5524 items)", "buildings.court[292]: 0 vs 1 (5187 vs 5243 items)", "details.g[303]: 2 vs 0 (3969 vs 4338 items)", "edges[672]: 8 vs 174 (6804 vs 6876 items)", "faith[1].c[0]: 16361 vs 14346 (of 2) (of 4)"]
+TL5 row 3 Orenelywash rounding [] ["hug.refit[1]: 3fece408f40ddae4 vs 3fece408f40ddae8 (of 3)", "scalars[6]: 4080733e14e55555 vs 4080733e14e55554 (of 7)"]
+TL5 row 4 Islaavenmirareach rounding [] ["scalars[6]: 407e2acced0d5555 vs 407e2acced0d5554 (of 7)"]
+TL5 row 5 Saesaesilvelrest changed [] ["block_plaza: 415 vs 414 items", "blocks.d[576]: 2020 vs 1848 (5280 vs 5266 items)", "buildings.court[691]: 1 vs 0 (4390 vs 4445 items)", "citadel.court[1]: 5570 vs 5563 (of 8)", "details.g[332]: 2 vs 0 (7373 vs 7229 items)", "edges[548]: 60 vs 3 (6552 vs 6592 items)"]
+TL5 row 6 Hurnmorgbrukpeak changed [] ["buildings.poly.d[513]: 910 vs 812 (of 1304)", "parcels.poly.d[265]: 935 vs 837 (of 624)", "scalars[6]: 409285a91732aaab vs 409285a91732aaaa (of 7)"]
+TL5 row 8 Holvvikbjorsound rounding [] ["scalars[6]: 407cca01ce7aaaaa vs 407cca01ce7aaaa9 (of 7)"]
+TL5 row 9 Luculpjunlucara changed [] ["blocks.d[242]: -1213 vs -961 (738 vs 740 items)", "buildings.court[512]: 1 vs 0 (590 vs 591 items)", "details.g[64]: 0 vs 2 (99 vs 97 items)", "hug.refit[1]: 3feec95703b08b3a vs 3feec95703b08b41 (of 3)", "parcels.cls[191]: 1 vs 8 (614 vs 612 items)", "scalars[6]: 4084cc354fd00000 vs 4084cc354fcfff
+TL5 row 10 Mornulveness changed [] ["buildings.court: 132 vs 131 items", "parcels.cls[60]: 0 vs 1 (of 77)", "scalars[6]: 407f7f68c4780000 vs 407f7f68c477ffff (of 7)"]
+TL5 row 11 Flavquincastra changed [] ["blocks.d[186]: 808 vs -139 (3982 vs 3986 items)", "buildings.court[731]: 0 vs 1 (5239 vs 5277 items)", "citadel.court[0]: 15233 vs 15242 (of 8)", "details.g[299]: 2 vs 0 (496 vs 479 items)", "edges[128]: 17 vs 41 (4836 vs 4840 items)", "faith[0].c[0]: 10848 vs 12129 (of 2) (of 4)"]
+TL5 row 12 Novarcica changed [] ["buildings.poly.d[440]: 769 vs 674 (of 1200)", "parcels.poly.d[304]: 665 vs 570 (of 656)", "scalars[6]: 4089279d22900000 vs 4089279d228fffff (of 7)"]
+TL5 row 13 Dagrhurnridge rounding [] ["hug.refit[1]: 3fef54a7407e15f5 vs 3fef54a7407e1603 (of 3)", "scalars[6]: 40927984e012aaab vs 40927984e012aaaa (of 7)"]
+TL5 row 14 Arcprisflavforum changed [] ["block_plaza[0]: 0 vs 1 (9 vs 5 items)", "blocks.d[0]: 2254 vs 2410 (72 vs 40 items)", "buildings.court[27]: 0 vs 1 (89 vs 145 items)", "details.g: 6 vs 5 items", "edges[65]: 19 vs 3 (204 vs 188 items)", "farm.g: 76 vs 74 items"]
+TL5 row 15 Torgtorgyistwick rounding [] ["scalars[6]: 408cb839da62aaaa vs 408cb839da62aaa9 (of 7)"]
+TL5 row 16 Gormhurnandbrukward rounding [] ["scalars[6]: 407a374d9f600000 vs 407a374d9f5fffff (of 7)"]
+TL5 row 17 Karhaskhaskpeak rounding [] ["scalars[6]: 407f58c1f38d5555 vs 407f58c1f38d5554 (of 7)"]
+TL5 row 18 Junoctvalulpcastra rounding [] ["scalars[6]: 4080526fd5b95555 vs 4080526fd5b95554 (of 7)"]
+TL5 row 19 Casimpforum rounding [] ["scalars[6]: 408948333dfd5555 vs 408948333dfd5554 (of 7)"]
+TL5 row 20 Valgalcorquinportus rounding [] ["scalars[6]: 407f9eea6faaaaaa vs 407f9eea6faaaaa9 (of 7)"]
+TL5 row 21 Domflavcastra rounding [] ["scalars[6]: 40801f2cb43d5555 vs 40801f2cb43d5554 (of 7)"]
+TL5 row 22 Silsila'elleaf rounding [] ["scalars[6]: 40753bb6b19d5555 vs 40753bb6b19d5554 (of 7)"]
+TL5 row 23 Tibimpdomcorica rounding [] ["scalars[6]: 408756c7b0355555 vs 408756c7b0355554 (of 7)"]
+TL5 row 24 Ithel'alordell rounding [] ["scalars[6]: 4074fc76111d5555 vs 4074fc76111d5554 (of 7)"]
+TL5 row 25 Impjunulpulpora rounding [] ["scalars[6]: 407a3e44bd3d5555 vs 407a3e44bd3d5554 (of 7)"]
+TL5 row 26 Lethylveldell rounding [] ["scalars[6]: 407cc77809555555 vs 407cc77809555554 (of 7)"]
+TL5 row 27 Brakstokward rounding [] ["scalars[6]: 4087006b1a080000 vs 4087006b1a07ffff (of 7)"]
+TL5 row 28 Kadharyusnashrest rounding [] ["scalars[6]: 408103a406255555 vs 408103a406255554 (of 7)"]
+TL5 row 29 Vela'ellorglen rounding [] ["scalars[6]: 406e9aaae162aaaa vs 406e9aaae162aaa9 (of 7)"]
+TL5 row 30 A'ela'elleaf rounding [] ["scalars[6]: 407518206f0d5555 vs 407518206f0d5554 (of 7)"]
+TL5 row 31 Brentorgtorgkarskbay changed [] ["buildings.poly.d[376]: -1055 vs -1068 (of 1160)", "parcels.cls[73]: 0 vs 1 (of 80)", "scalars[6]: 4091af4d04755555 vs 4091af4d04755554 (of 7)"]
+TL5 row 32 Skalbjorkellwick rounding [] ["scalars[6]: 4056b43848555555 vs 4056b43848555554 (of 7)"]
+== NOISE=32 K=-1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== NOISE=64 K=-1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== NOISE=128 K=-1
+TL5 check: count 36 unchanged 27 rounding 0 changed 9 damaged 0
+TL5 row 11 Flavquincastra changed [] ["block_plaza[2]: 0 vs 1 (300 vs 260 items)", "blocks.d[4]: -321 vs -234 (3982 vs 3496 items)", "buildings.court[52]: 1 vs 0 (5239 vs 4609 items)", "citadel.court[0]: 15233 vs 14151 (of 8)", "details.g[289]: 0 vs 2 (496 vs 849 items)", "edges[6]: 1 vs 0 (4836 vs 4320 items)"]
+TL5 row 12 Novarcica changed [] ["block_plaza[1]: 0 vs 1 (4 vs 3 items)", "blocks.d[12]: -72 vs -79 (32 vs 30 items)", "buildings.court[21]: 1 vs 0 (150 vs 144 items)", "details.g: 23 vs 3 items", "edges[16]: 6 vs 5 (72 vs 68 items)", "farm.kind[0]: 12 vs 9 (of 110)"]
+TL5 row 15 Torgtorgyistwick changed [] ["block_plaza: 1 vs 2 items", "blocks.d[4]: 271 vs 493 (14 vs 16 items)", "buildings.court[6]: 1 vs 0 (193 vs 185 items)", "details.g: 4 vs 2 items", "edges[12]: 4 vs 1 (of 76)", "farm.kind[0]: 12 vs 10 (of 135)"]
+TL5 row 19 Casimpforum changed [] ["block_plaza[2]: 1 vs 0 (of 8)", "blocks.d[0]: 13137 vs 13043 (76 vs 78 items)", "buildings.court[92]: 1 vs 0 (166 vs 164 items)", "details.g: 15 vs 13 items", "edges[12]: 3 vs 4 (232 vs 236 items)", "faith[0].c[0]: 12171 vs 12549 (of 2) (of 1)"]
+TL5 row 20 Valgalcorquinportus changed [] ["block_plaza[0]: 0 vs 1 (10 vs 5 items)", "blocks.d[0]: 10654 vs 10708 (76 vs 40 items)", "buildings.court[22]: 0 vs 1 (231 vs 257 items)", "details.g: 5 vs 1 items", "edges[8]: 0 vs 3 (200 vs 120 items)", "faith[0].c[0]: 11315 vs 11221 (of 2) (of 1)"]
+TL5 row 21 Domflavcastra changed [] ["block_plaza[0]: 1 vs 0 (of 4)", "blocks.d[4]: -322 vs -151 (30 vs 32 items)", "buildings.court[25]: 1 vs 0 (142 vs 138 items)", "details.g[1]: 0 vs 2 (6 vs 3 items)", "edges[13]: 6 vs 0 (68 vs 80 items)", "harbour: missing from the new layout"]
+TL5 row 23 Tibimpdomcorica changed [] ["blocks.d[4]: -264 vs -138 (26 vs 28 items)", "buildings.court[9]: 0 vs 1 (206 vs 202 items)", "details.g: 4 vs 2 items", "edges[12]: 4 vs 5 (112 vs 120 items)", "farm.kind[0]: 12 vs 11 (of 121)", "harbour: missing from the new layout"]
+TL5 row 27 Brakstokward changed [] ["blocks.d[6]: 50 vs 68 (34 vs 30 items)", "buildings.court[25]: 0 vs 1 (154 vs 142 items)", "details.g: 5 vs 2 items", "edges[64]: 17 vs 1 (132 vs 128 items)", "harbour: missing from the new layout", "harbour_pt: missing from the new layout"]
+TL5 row 28 Kadharyusnashrest changed [] ["block_plaza[1]: 0 vs 1 (8 vs 4 items)", "blocks.d[2]: 218 vs 217 (62 vs 28 items)", "buildings.court[16]: 0 vs 1 (120 vs 156 items)", "details.g: 5 vs 1 items", "edges[4]: 0 vs 2 (156 vs 76 items)", "farm.kind[0]: 13 vs 10 (of 102)"]
+== NOISE=256 K=-1
+TL5 check: count 36 unchanged 0 rounding 36 changed 0 damaged 0
+TL5 row 0 Sevjuniana rounding [] ["scalars[2]: 40e4820000000000 vs 40e481ffffffffff (of 7)"]
+TL5 row 1 Hurngarngarnhaskcairn rounding [] ["scalars[2]: 40e4820000000000 vs 40e481ffffffffff (of 7)"]
+TL5 row 2 Ghalbahrghaltazdune rounding [] ["scalars[2]: 40e4820000000000 vs 40e481ffffffffff (of 7)"]
+TL5 row 3 Orenelywash rounding [] ["scalars[2]: 40e2769333333333 vs 40e2769333333332 (of 7)"]
+TL5 row 4 Islaavenmirareach rounding [] ["scalars[5]: 4060e00000000000 vs 4060dfffffffffff (of 7)"]
+TL5 row 5 Saesaesilvelrest rounding [] ["scalars[2]: 40e4820000000000 vs 40e481ffffffffff (of 7)"]
+TL5 row 6 Hurnmorgbrukpeak rounding [] ["scalars[5]: 4060600000000000 vs 40605fffffffffff (of 7)"]
+TL5 row 7 Stokkarridge rounding [] ["scalars[5]: 405c000000000000 vs 405bffffffffffff (of 7)"]
+TL5 row 8 Holvvikbjorsound rounding [] ["scalars[2]: 40e36fb000000000 vs 40e36fafffffffff (of 7)"]
+TL5 row 9 Luculpjunlucara rounding [] ["scalars[4]: 409fb80000000000 vs 409fb7ffffffffff (of 7)"]
+TL5 row 10 Mornulveness rounding [] ["scalars[5]: 4060400000000000 vs 40603fffffffffff (of 7)"]
+TL5 row 11 Flavquincastra rounding [] ["scalars[2]: 40e31a6000000000 vs 40e31a5fffffffff (of 7)"]
+TL5 row 12 Novarcica rounding [] ["scalars[5]: 405c000000000000 vs 405bffffffffffff (of 7)"]
+TL5 row 13 Dagrhurnridge rounding [] ["scalars[2]: 40d0022666666667 vs 40d0022666666666 (of 7)"]
+TL5 row 14 Arcprisflavforum rounding [] ["scalars[5]: 405bc00000000000 vs 405bbfffffffffff (of 7)"]
+TL5 row 15 Torgtorgyistwick rounding [] ["scalars[5]: 405e800000000000 vs 405e7fffffffffff (of 7)"]
+TL5 row 16 Gormhurnandbrukward rounding [] ["scalars[5]: 405cc00000000000 vs 405cbfffffffffff (of 7)"]
+TL5 row 17 Karhaskhaskpeak rounding [] ["scalars[5]: 405a000000000000 vs 4059ffffffffffff (of 7)"]
+TL5 row 18 Junoctvalulpcastra rounding [] ["scalars[5]: 405b000000000000 vs 405affffffffffff (of 7)"]
+TL5 row 19 Casimpforum rounding [] ["scalars[2]: 4063900000000000 vs 40638fffffffffff (of 7)"]
+TL5 row 20 Valgalcorquinportus rounding [] ["scalars[2]: 4063e00000000000 vs 4063dfffffffffff (of 7)"]
+TL5 row 21 Domflavcastra rounding [] ["scalars[5]: 405e400000000000 vs 405e3fffffffffff (of 7)"]
+TL5 row 22 Silsila'elleaf rounding [] ["scalars[2]: 4060780000000000 vs 406077ffffffffff (of 7)"]
+TL5 row 23 Tibimpdomcorica rounding [] ["scalars[2]: 405f500000000000 vs 405f4fffffffffff (of 7)"]
+TL5 row 24 Ithel'alordell rounding [] ["scalars[5]: 405b000000000000 vs 405affffffffffff (of 7)"]
+TL5 row 25 Impjunulpulpora rounding [] ["scalars[5]: 405b400000000000 vs 405b3fffffffffff (of 7)"]
+TL5 row 26 Lethylveldell rounding [] ["scalars[5]: 4059000000000000 vs 4058ffffffffffff (of 7)"]
+TL5 row 27 Brakstokward rounding [] ["scalars[5]: 4058400000000000 vs 40583fffffffffff (of 7)"]
+TL5 row 28 Kadharyusnashrest rounding [] ["scalars[5]: 405dc00000000000 vs 405dbfffffffffff (of 7)"]
+TL5 row 29 Vela'ellorglen rounding [] ["scalars[5]: 4058400000000000 vs 40583fffffffffff (of 7)"]
+TL5 row 30 A'ela'elleaf rounding [] ["scalars[2]: 40ac48cccccccccd vs 40ac48cccccccccc (of 7)"]
+TL5 row 31 Brentorgtorgkarskbay rounding [] ["scalars[5]: 405f800000000000 vs 405f7fffffffffff (of 7)"]
+TL5 row 32 Skalbjorkellwick rounding [] ["scalars[2]: 40adc70000000000 vs 40adc6ffffffffff (of 7)"]
+TL5 row 33 Fjorskalmornfjalstrand rounding [] ["scalars[5]: 404e000000000000 vs 404dffffffffffff (of 7)"]
+TL5 row 34 Ulaanweelybend rounding [] ["scalars[5]: 404e000000000000 vs 404dffffffffffff (of 7)"]
+TL5 row 35 Impoctflavarcopolis rounding [] ["scalars[5]: 404e000000000000 vs 404dffffffffffff (of 7)"]
+== NOISE=512 K=-1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+ALLDONE

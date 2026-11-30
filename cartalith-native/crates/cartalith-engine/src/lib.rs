@@ -1577,6 +1577,15 @@ pub struct WorldParams {
     /// 2 048-class grid (`cartalith_urban::setback::river_market`). Same
     /// defaults and load rule as [`WorldParams::urban_coastal_setback`].
     pub urban_floodplain_setback: bool,
+    /// **TL-5 (Ruling GZ's device leg, 2026-11-30): a town's world-derived inputs at the precision its digest
+    /// stores them** (`cartalith_civ::town_freeze::snap_world_inputs`): its river paths and widths, road paths,
+    /// route ends, terrain heights, boxes and drawn strokes are rounded to `site_hash`'s 0.1 m and 1e-6 quanta
+    /// before it is laid out, so a frozen town reopened on another machine (an arm64 phone recomputes the drawn
+    /// rivers with its own `libm`) is drawn from the same bits whenever its digest agrees. Off here (every golden
+    /// pins the unrounded reference context), **on in the app** (`params::defaults`), off on load for a save
+    /// without the key (`DECISIONS.md` section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a
+    /// layout is asked for, so it needs no regeneration.
+    pub urban_snap_inputs: bool,
     /// **One river curve for town and map** (RR-T1, Ruling FE item 4,
     /// `RIVER_REALISM_SCOPE.md`): a riverbank town's river centreline is the
     /// curve the map draws (`river_render_polyline`: RDP at 0.5 cells then
@@ -1865,6 +1874,8 @@ impl WorldParams {
             // Ruling HS: markets where the reference puts them.
             urban_coastal_setback: false,
             urban_floodplain_setback: false,
+            // TL-5: the unrounded context, as every golden had it.
+            urban_snap_inputs: false,
             // RR-T1: the raw trace, as every golden had it.
             urban_river_smooth: false,
             // PS-1 of the parallel streets: no plan, as every golden had.

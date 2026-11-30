@@ -900,7 +900,8 @@ pub fn um_terrain_orient(w: &UrbanWorld, px: f64, py: f64, kind: &str) -> f64 {
 // ------------------------------------------------------------ site rasters --
 
 /// [`um_water_ctx`]'s return: the engine's own [`WaterCtx`] plus the one
-/// adapter-side verdict `_umModelFor` reads off it (`ctx.water.mostlyWater`).
+/// adapter-side verdict `_umModelFor` reads off it (`ctx.water.mostlyWater`). `Clone` for [`UrbanContext`]'s.
+#[derive(Clone)]
 pub struct UmWater {
     pub ctx: WaterCtx,
     /// v1.00/v1.03: the settlement itself sits in open water — a mid-lake or
@@ -2657,6 +2658,8 @@ pub fn um_ore_bearing(
 /// `_umPlaceContext` (line 22635) — every field the reference returns except
 /// the three whose *host inputs* this port does not have. See this module's
 /// header for which three, and why each is absent rather than invented.
+/// `Clone` (2026-11-30) so a test can lay out a copy nudged by an ulp (`town_freeze`'s TL-5 tests).
+#[derive(Clone)]
 pub struct UrbanContext {
     /// Per-settlement deterministic seed — `hash(p.x|0, p.y|0, state.tect.seed)`
     /// mapped onto `u32`, the reference's own `pickIconVariant` precedent.
@@ -2936,6 +2939,12 @@ pub struct PlaceOverrides<'a> {
     /// layout and every JS-captured golden is unmoved by control flow. The
     /// app sets it where either switch is on.
     pub setback: Option<&'a crate::setback::SetbackFields>,
+    /// **TL-5** (`WorldParams::urban_snap_inputs`, 2026-11-30): the context's world-derived reals are snapped to the
+    /// precision `site_hash` stores them at ([`crate::town_freeze::snap_world_inputs`]), so a town reopened on
+    /// another machine is laid out from the same bits whenever its digest agrees. **Not a `_umPlaceContext`
+    /// field** and not in the reference, so `false` (the `Default`) is the unrounded reference context and every
+    /// JS-captured golden is unmoved by control flow.
+    pub snap_inputs: bool,
 }
 
 /// **Ruling HM** (owner, 2026-11-23: *the town plan is laid around the same
@@ -3178,7 +3187,7 @@ pub fn um_place_context_with(
         // Ruling HS: the hazard raster over this box (the box `water` was read for).
         let (sbw, sbh) = site_box.unwrap_or((SITE_WM, SITE_HM));
         let setback = o.setback.zip(water.as_ref()).map(|(f, u)| crate::setback::setback_ctx(w, f, &u.ctx, bx, by, sbw, sbh, u.sea_frac > BOX_SEA_FRAC));
-        UrbanContext {
+        let mut ctx = UrbanContext {
             setback,
             seed,
             culture: o.culture.map(str::to_string),
@@ -3213,7 +3222,13 @@ pub fn um_place_context_with(
             // Ruling HM: the box centre's offset from the cell, metres; zero for a town on
             // the map's wide water that stays round its cell.
             origin_m: (wide_water || o.origin.is_some()).then(|| o.origin.map_or(Vec2::new(0.0, 0.0), |b| Vec2::new((b.at.0 - px) / w.grid_per_meter(), (b.at.1 - py) / w.grid_per_meter()))),
+        };
+        // TL-5 (`PlaceOverrides::snap_inputs`): the reals the layout reads at the digest's precision. `plain`, built
+        // by this same closure, was snapped when it was built.
+        if o.snap_inputs {
+            crate::town_freeze::snap_world_inputs(&mut ctx);
         }
+        ctx
     };
     let plain = build(water, terrain, keep_box, None, None);
     match stretch {

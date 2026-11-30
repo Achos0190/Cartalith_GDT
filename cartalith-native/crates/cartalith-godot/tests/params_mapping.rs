@@ -1396,6 +1396,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     // And Ruling HS's setback: a save without the keys placed its markets with none.
     expect.urban_coastal_setback = false;
     expect.urban_floodplain_setback = false;
+    // And TL-5: a save without the key laid its towns out from unrounded inputs.
+    expect.urban_snap_inputs = false;
     // And RR-T1's river curve: a save without the key drew the raw trace.
     expect.urban_river_smooth = false;
     // And Ruling FZ's names for the unnamed kinds: a save without the key named none.
@@ -1616,6 +1618,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
         app.urban_coastal_setback && !parity.urban_coastal_setback && app.urban_floodplain_setback && !parity.urban_floodplain_setback,
         "Ruling HS (2026-11-23): the coastal and floodplain setback are on in the app, off at the parity boundary"
     );
+    assert!(app.urban_snap_inputs && !parity.urban_snap_inputs, "TL-5 (2026-11-30): a town's inputs at its digest's precision in the app, unrounded at the parity boundary");
     assert!(app.urban_river_smooth && !parity.urban_river_smooth, "RR-T1 (Ruling FE item 4): the town's river follows the map's curve in the app, the raw trace at the parity boundary");
     assert!(app.name_unnamed_kinds && !parity.name_unnamed_kinds, "names for rivers and the other unnamed kinds, Ruling FZ item 5 (2026-11-17)");
     // The streak spike's two ablations are NOT divergences: off at both
@@ -1654,6 +1657,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.urban_town_bridge_search = false;
     neutral.urban_coastal_setback = false;
     neutral.urban_floodplain_setback = false;
+    neutral.urban_snap_inputs = false;
     neutral.urban_river_smooth = false;
     neutral.name_unnamed_kinds = false;
     neutral.ws_tect_editable = false; // F28

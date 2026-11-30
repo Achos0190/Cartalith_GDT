@@ -1,0 +1,46 @@
+TL-5 fix verification, 2026-11-30, x86-64 Windows debug build of this tree with a temporary nudge hook (not in the tree)
+applied inside um_place_context_with BEFORE the snap (so the snap sees the nudged reals, as it would see another
+machine's). Arm 'snap': the world made with the app's defaults (urban_snap_inputs on); arm 'nosnap': the same world
+with set_params({urban_snap_inputs: false}) before generate_sized, saved with it off. Each arm frozen unperturbed,
+then re-laid in a new process with TL5_NOISE (4 road paths, 8 river path, 16 river width) moved by TL5_K ulps.
+
+#### ARM snap make
+TL5 settlements 36 frozen 36
+TL5 save true 
+TL5 open ok=true
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== ARM snap NOISE=4 K=1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== ARM snap NOISE=8 K=1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== ARM snap NOISE=16 K=1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== ARM snap NOISE=4 K=-1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== ARM snap NOISE=8 K=-1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== ARM snap NOISE=16 K=-1
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+#### ARM nosnap make
+TL5 set_params { "rejected": [], "clamped": [] }
+TL5 settlements 36 frozen 36
+TL5 save true 
+TL5 open ok=true
+TL5 check: count 36 unchanged 36 rounding 0 changed 0 damaged 0
+== ARM nosnap NOISE=4 K=1
+TL5 check: count 36 unchanged 26 rounding 2 changed 8 damaged 0
+== ARM nosnap NOISE=8 K=1
+TL5 check: count 36 unchanged 17 rounding 1 changed 18 damaged 0
+TL5 row 13 Dagrhurnridge changed [] ["buildings.court[1973]: 1 vs 0 (2181 vs 2185 items)", "hug.refit[1]: 3fef54a7407e15f5 vs 3fef54a7407e160e (of 3)", "parcels.cls[2011]: 12 vs 4 (2267 vs 2268 items)", "scalars[1]: 40c3e30000000000 vs 40c3e58000000000 (of 7)"]
+== ARM nosnap NOISE=16 K=1
+TL5 check: count 36 unchanged 4 rounding 23 changed 9 damaged 0
+TL5 row 13 Dagrhurnridge changed [] ["blocks.d[50]: 215 vs 122 (2138 vs 2142 items)", "buildings.court[473]: 0 vs 1 (2181 vs 2183 items)", "details.g[814]: 2 vs 0 (2125 vs 2051 items)", "edges[48]: 16 vs 11 (2812 vs 2816 items)", "hug.refit[1]: 3fef54a7407e15f5 vs 3fef54a7407e15e3 (of 3)", "nodes[10
+== ARM nosnap NOISE=4 K=-1
+TL5 check: count 36 unchanged 25 rounding 2 changed 9 damaged 0
+== ARM nosnap NOISE=8 K=-1
+TL5 check: count 36 unchanged 19 rounding 0 changed 17 damaged 0
+TL5 row 13 Dagrhurnridge changed [] ["blocks.d[48]: 674 vs 595 (2138 vs 2146 items)", "buildings.court[1235]: 1 vs 0 (2181 vs 2173 items)", "details.g[814]: 2 vs 0 (2125 vs 2183 items)", "edges[44]: 10 vs 11 (2812 vs 2820 items)", "hug.refit[1]: 3fef54a7407e15f5 vs 3fef54a7407e15dc (of 3)", "nodes[3
+== ARM nosnap NOISE=16 K=-1
+TL5 check: count 36 unchanged 4 rounding 22 changed 10 damaged 0
+TL5 row 13 Dagrhurnridge rounding [] ["hug.refit[1]: 3fef54a7407e15f5 vs 3fef54a7407e1603 (of 3)", "scalars[6]: 40927984e012aaab vs 40927984e012aaaa (of 7)"]
+ALLDONE

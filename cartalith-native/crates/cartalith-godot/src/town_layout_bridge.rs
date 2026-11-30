@@ -814,6 +814,7 @@ impl WorldGen {
             ("urban_town_bridge_search", p.urban_town_bridge_search),
             ("urban_coastal_setback", p.urban_coastal_setback),
             ("urban_floodplain_setback", p.urban_floodplain_setback),
+            ("urban_snap_inputs", p.urban_snap_inputs),
             ("urban_parallel_streets", p.urban_parallel_streets),
             ("urban_river_smooth", p.urban_river_smooth),
             ("urban_river_kind_map", p.urban_river_kind_map),

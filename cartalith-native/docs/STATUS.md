@@ -54,7 +54,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 - **Towns:** `urban_wall_hug`, `urban_river_kind_map`, `urban_riverbank`, `urban_street_village`, `urban_market_scale`,
   `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
-  `urban_parallel_streets` (hidden, Ruling IB). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
+  `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Also set there:** `streak` (the spike's parameters at their defaults, every variant off).
 
@@ -253,15 +253,17 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `PinMarker.fan_layout`); the city map's second style, title and harbour, user-placed POIs (Ruling EW, CL-0 to CL-11).
 - **Frozen towns.** A town's plan can be frozen into the save (from the City Viewer, or by placing a POI, label or
   measurement inside it) and is then kept, not regenerated, until re-laid (Rulings GZ, HA; `town_freeze`,
-  `URBAN_RULES_VERSION` with a fixture-hash guard, now 11). Records ▸ Check frozen towns… names, for a changed town with
-  no cheap reason, where its stored forms first differ (`town_freeze::diff::summary`).
+  `URBAN_RULES_VERSION` with a fixture-hash guard, now 12). Records ▸ Check frozen towns… names, for a changed town with
+  no cheap reason, where its stored forms first differ (`town_freeze::diff::summary`). A town's world-derived inputs are
+  snapped to the precision its `site_hash` stores before it is laid out (`urban_snap_inputs`, `town_freeze::snap_world_inputs`),
+  so a frozen town re-lays the same on another machine whenever its digest agrees ("TL-5's arm64 town", below).
 - **Also built, by name:** the fuller waterfront and the market square sized with the town; the both-banks town
   reworked after the City Viewer; the town leftovers' three passes (village markets at the landing, landing lanes,
   walls over the sea set on the shore); map pin declutter (CL-12) and declutter in exports and the Circles style; owner
   icon sets as teardrop options; the City Viewer's opening frame takes in the nearest water; a popped-out City Viewer
   opens its marker card inside the pop-out; the town layer's first-zoom smudge fixed.
 - **Open:** the markers' table versus the laid-out market, the bank-offset zoom cost, the Ruling GB, HU and HS leftovers,
-  the TL-5 arm64 town (`OUTSTANDING_WORK.md`).
+  the TL-5 arm64 town's device re-check (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (Phase 5 group; "Towns sit on their river", "River towns build to their bank",
   parallel streets PS-0 to PS-7, "Town layouts in the save: TL-0 to TL-8").
 
@@ -526,6 +528,20 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### TL-5's arm64 town: inputs at stored precision (2026-11-30)
+
+The 6T's one differently drawn town (Ruling GZ's device leg) has its mechanism found off-device: the town generator is
+chaotic in its world-derived inputs, and `site_hash` rounds them. One ulp on every town's road paths, river path,
+river width or water shares re-lays 8, 18, 10 and 9 of the seed 483920 world's 36 towns as "changed" with every digest
+agreeing (`docs/evidence/vault-rows-2026-11-30/tl5_context_1ulp_sweep.txt`); each machine recomputes the drawn river
+network on open with its own `libm`. Built: `town_freeze::snap_world_inputs` behind the hidden `urban_snap_inputs` (on in
+`params::defaults`, off in `WorldParams::defaults` and on load without the key; recorded in each frozen town's
+recipe), which rounds every such real to the digest's quanta before the layout; rules version 12 with a thirteenth
+fixture. With the switch on the same one-ulp nudges (road paths, river path, river width, either way) leave 36 of 36
+unchanged; with it off they give 26/25, 17/19 and 4/4 unchanged, as before (`tl5_snap_verify.txt`). Tests: `one_ulp_either_way_lays_out_the_same_town_once_snapped` (mutant: the river path left
+unrounded, red) and `snapping_keeps_the_site_hash_and_is_idempotent`. Which arm64 call differs is not pinned (no
+emulator here); the device re-check is open (`OUTSTANDING_WORK.md`).
 
 ### ET-D4 commit cost: one grid per commit, windowed legs (2026-11-29)
 

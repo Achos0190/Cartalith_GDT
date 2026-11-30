@@ -87,6 +87,9 @@ use crate::urban_adapter::{
 /// streets joining each river crossing to the market are never taken by the wall hug as stray, and the wall is gated
 /// wherever they pass it, judged as the rampart sweep judges (`cartalith_urban::setback::bridge_roads`,
 /// `gate_bridges`); with the switch off nothing moves. `params::defaults` turns the switch on for new worlds.
+/// `12` (2026-11-30, TL-5, with `urban_snap_inputs` on): a town's world-derived inputs are snapped to the precision
+/// `site_hash` stores them at ([`snap_world_inputs`]) before it is laid out; with the switch off nothing moves (the
+/// twelve fixtures did not), and a thirteenth, the bank river town snapped, pins the switch-on path.
 /// `11` (2026-11-29, `OUTSTANDING_WORK.md` 2(a)/(c), with `urban_river_smooth` on): the river carried on to its sea
 /// starts on the map's drawn curve, and a town on water the map merged into a heavier run (`parallel_of`) binds to
 /// that parent's drawn run (`urban_adapter::PARENT_BIND_CELLS`); with the switch off nothing moves.
@@ -98,7 +101,7 @@ use crate::urban_adapter::{
 /// cell edges; with the
 /// switch off nothing moves (the eight fixtures laid out without it did not; the three bank towns' walls along their
 /// river moved), and a twelfth, the map-shore town walled, pins the sea path.
-pub const URBAN_RULES_VERSION: u32 = 11;
+pub const URBAN_RULES_VERSION: u32 = 12;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -116,6 +119,12 @@ pub const Q_UNIT: f64 = 10_000.0;
 /// Integer steps per unit for roof and lot tones: 1e-3, a labelled judgement (a tone scales a fill's lightness; 0.1 %
 /// is below a visible step, and the fourth digit was incompressible noise in TL-1's census).
 pub const Q_TONE: f64 = 1_000.0;
+
+/// Integer steps per field unit for [`site_hash`]'s heights and shares (the terrain grid, river order, sea share):
+/// 1e-6. A labelled judgement made with the digest (TL-1): `round(v * 10)` of a 0..1 field would read every terrain
+/// as flat, and 1e-6 of the field is well under a metre of relief at any peak height. [`snap_world_inputs`] snaps to
+/// the same quantum.
+pub const Q_PER_H: f64 = 1e6;
 
 /// The version byte at the head of [`site_hash`]'s stream, so a later change to what the digest reads re-keys every
 /// recorded hash deliberately rather than silently.
@@ -172,6 +181,7 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         river_smooth,
         origin,
         setback,
+        snap_inputs,
     } = *o;
     [
         ("urban_wall_hug", wall_hug),
@@ -192,6 +202,8 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         // Ruling HS: the two setback switches, as in effect (`PlaceOverrides::setback`).
         ("urban_coastal_setback", setback.is_some_and(|f| f.coast)),
         ("urban_floodplain_setback", setback.is_some_and(|f| f.river)),
+        // TL-5: the context's reals snapped to the digest's precision (`snap_world_inputs`).
+        ("urban_snap_inputs", snap_inputs),
     ]
     .into_iter()
     .map(|(k, v)| (k.to_string(), v))
@@ -221,9 +233,9 @@ impl Stream {
     fn m(&mut self, v: f64) {
         self.i((v * Q_PER_M).round() as i64);
     }
-    /// A height in field units at 1e-6, since `round(v * 10)` of a 0..1 field would read every terrain as flat.
+    /// A height in field units at [`Q_PER_H`], since `round(v * 10)` of a 0..1 field would read every terrain as flat.
     fn h(&mut self, v: f64) {
-        self.i((v * 1e6).round() as i64);
+        self.i((v * Q_PER_H).round() as i64);
     }
     fn tag(&mut self, t: u8) {
         self.0.push(t);
@@ -328,6 +340,105 @@ pub fn site_hash(ctx: &UrbanContext) -> u64 {
         None => s.tag(0),
     }
     fnv1a64(&s.0)
+}
+
+/// `v` on the grid of `q` steps per unit, from its integer step: `round(v * q) / q`. Two values with the same step
+/// give the same bits, which is the point ([`snap_world_inputs`]).
+fn snap(v: f64, q: f64) -> f64 {
+    (v * q).round() / q
+}
+
+/// [`snap`] at [`Q_PER_M`] for each point of `v`.
+fn snap_pts(v: &mut [Vec2]) {
+    for p in v {
+        p.x = snap(p.x, Q_PER_M);
+        p.y = snap(p.y, Q_PER_M);
+    }
+}
+
+/// [`snap_world_inputs`] for one water context: the members [`site_hash`]'s `water` closure reads, at its quanta.
+fn snap_water(w: &mut cartalith_urban::WaterCtx) {
+    w.cell_m = snap(w.cell_m, Q_PER_M);
+    if let Some(p) = w.river_path.as_mut() {
+        snap_pts(p);
+    }
+    w.river_width_m = w.river_width_m.map(|v| snap(v, Q_PER_M));
+    w.river_order = snap(w.river_order, Q_PER_H);
+    w.sea_lake_cells = snap(w.sea_lake_cells, Q_PER_H);
+}
+
+/// **TL-5 (Ruling GZ's device leg; `WorldParams::urban_snap_inputs`): every world-derived real a town's layout
+/// reads, snapped to the precision [`site_hash`] stores it at**, so a town is a function of exactly what the digest
+/// covers. What it does: rounds, in place, each member `site_hash` quantises (the site and stretch boxes, the water
+/// contexts' cell size, river path, width, order and sea and lake share, the sea share, the terrain grid, the route
+/// ends and the primary paths) to the same quantum ([`Q_PER_M`] for metres, [`Q_PER_H`] for heights and shares), and
+/// does the same for the reals the digest does not read but the layout does (the map's drawn river strokes and shore
+/// at [`Q_PER_M`], the setback's heights at [`Q_PER_M`]), recursing into the reference-box `plain` context.
+///
+/// Why: the seed 483920 world frozen on x86-64 and re-laid on an arm64 phone drew one town differently while its
+/// recipe and `site_hash` agreed (`OUTSTANDING_WORK.md`, TL-5). Measured off-device 2026-11-30
+/// (`cartalith-native/docs/evidence/vault-rows-2026-11-30/`): moving each primary path, river path or river width
+/// of every town's context by one ulp re-lays 8, 18 and 9 of that world's 36 towns as "changed", so the generator
+/// turns a one-ulp input difference into a different town, and the digest, which rounds those inputs, cannot see it.
+/// The river paths and widths come from the map's drawn river network, which each machine recomputes on open with
+/// its own `libm`. After this, two machines whose inputs round to the same steps lay out the same inputs, bit for bit.
+///
+/// Must never change what `site_hash` answers for a context (snapping is idempotent at the digest's own quanta; a
+/// test holds `site_hash(snapped) == site_hash(raw)`), and must never run with the switch off (the reference's and
+/// every pre-TL-5 town's inputs are unrounded). A value exactly on a rounding boundary can still round two ways on
+/// two machines; then the digest differs too and the check names it ("the ground moved"), never a silent change.
+/// Not snapped: `orient` (the digest stores its bits), the masks and distance transform (integers, or derived from
+/// them), the bank origin (`origin_m`, which only places the pin) and the settings (population, age, harbour scale,
+/// ore bearing), which come from stored records rather than a per-machine computation.
+pub fn snap_world_inputs(ctx: &mut UrbanContext) {
+    ctx.site_box = ctx.site_box.map(|(w, h)| (snap(w, Q_PER_M), snap(h, Q_PER_M)));
+    if let Some(p) = ctx.river_stretch.as_mut() {
+        p.ahead_m = snap(p.ahead_m, Q_PER_M);
+        p.behind_m = snap(p.behind_m, Q_PER_M);
+        p.across_m = snap(p.across_m, Q_PER_M);
+    }
+    if let Some(w) = ctx.water.as_mut() {
+        snap_water(&mut w.ctx);
+        w.sea_frac = snap(w.sea_frac, Q_PER_H);
+        if let Some(t) = w.to_sea.as_mut() {
+            snap_water(t);
+        }
+        for (a, b, width) in &mut w.strokes {
+            snap_pts(std::slice::from_mut(a));
+            snap_pts(std::slice::from_mut(b));
+            *width = snap(*width, Q_PER_M);
+        }
+        for (a, b) in &mut w.shore {
+            snap_pts(std::slice::from_mut(a));
+            snap_pts(std::slice::from_mut(b));
+        }
+    }
+    if let Some(t) = ctx.terrain.as_mut() {
+        t.cell_m = snap(t.cell_m, Q_PER_M);
+        for v in &mut t.grid {
+            *v = snap(*v, Q_PER_H);
+        }
+        // The grid's own extremes (`um_terrain_ctx_box`): rounding is monotone, so these stay its min and max.
+        t.h_min = snap(t.h_min, Q_PER_H);
+        t.h_max = snap(t.h_max, Q_PER_H);
+    }
+    if let Some(r) = ctx.route_ends.as_mut() {
+        snap_pts(r);
+    }
+    if let Some(pp) = ctx.primary_paths.as_mut() {
+        for p in pp {
+            snap_pts(p);
+        }
+    }
+    if let Some(sb) = ctx.setback.as_mut() {
+        sb.cell_m = snap(sb.cell_m, Q_PER_M);
+        for v in sb.ground_m.iter_mut().chain(sb.sea_m.iter_mut()) {
+            *v = snap(f64::from(*v), Q_PER_M) as f32;
+        }
+    }
+    if let Some(p) = ctx.plain.as_mut() {
+        snap_world_inputs(p);
+    }
 }
 
 // -------------------------------------------------------------------------------------- the codec ---
