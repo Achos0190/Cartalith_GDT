@@ -2761,3 +2761,10 @@ After Ruling IJ (`4f297d20`, `hypsometry_climate`) restored the lowland mean tem
 
 The journey planner's river current comes only from a stretch's slope (`cartalith_civ::jp_river_condition`: 8 and 35 m/km), so a big slow lowland river reads Neutral both ways and upstream costs nothing; stretch distances follow grid cells (`river_stretch::jp_river_candidates`), not the drawn river line. Owner answer: **scope and build** -- the current from discharge and slope together, upstream on a flowing river always costing something, distances measured along the drawn river; measure first; behind a hidden §7p switch, new journeys only. After Ruling IL (both read the remapped heights).
 
+## Ruling IN: owner answers of 2026-11-30 (climate, river current, levy, small shell calls)
+
+1. **Climate against the cited Earth bands** (`docs/evidence/lowland-remap-il-2026-11-29/earth_reference.md`): **leave the climate model as is** -- the offsets (N40 +5.3 C, N50 +4.1, equator +3.6, the warm southern polar bands from one shared `pole_temp`, a sea 2.6-3.0 C warm) are accepted as this world's own climate. Owner: *"keep all information. We might revisit the topic"* -- the evidence and numbers stay; no calibration is built.
+2. **Ruling IM: build at `RIVER_LEG_CURRENT_SCOPE.md`'s defaults** (Q1-Q8 as recommended), IM-1 to IM-6.
+3. **DL Q8, the `improvedAgrarian` levy: option D** (`ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.16): the levy reaches its band by the derived +0.305 bonus (the khanate's rule), Kingdom B's field-army pin re-based (73 624 against its stated 40 000-60 000, disclosed). Behind §7p.
+4. **Small shell calls:** rename the vault template's "Points of interest" folder to "Pins" with a migration for existing vaults; the phone's disabled Save goes grey like the desktop's; the town plan's title becomes movable and resizable by the Label tool like other names (Ruling IF leftover). Touch resize for icons: left as is.
+
