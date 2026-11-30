@@ -3072,6 +3072,10 @@ class TouchScroll extends RefCounted:
 		_vetoed.clear()
 		pm.remove_theme_color_override("font_disabled_color")
 
+	## Feeds one touch event to the scroll gesture. A press stops any fling, starts tracking and arms the lift hold; a
+	## drag past the slop becomes a scroll that moves the content with the finger and keeps the last 16 samples for the
+	## fling; a release ends the tracking and starts a fling if it had scrolled. While a control is lifted the engine
+	## owns the drag, so the list does not scroll.
 	func _feed(ev: InputEvent, xf: Transform2D) -> void:
 		if ev is InputEventScreenTouch:
 			var t := ev as InputEventScreenTouch

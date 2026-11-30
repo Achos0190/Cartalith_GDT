@@ -34,6 +34,8 @@ static func is_available() -> bool:
 	return OS.get_name() == "Android" and Engine.has_singleton("AndroidRuntime")
 
 
+## Remembers the tree uri text the user granted. Nothing is touched until `prepare`, so constructing this off a device is
+## harmless.
 func _init(tree_uri: String = "") -> void:
 	_tree_uri_text = tree_uri
 
@@ -143,10 +145,14 @@ func _query(uri, cols: PackedStringArray):
 	return _resolver.query(uri, cols, null, null)
 
 
+## The uri of document `id` inside the granted tree. It is rebuilt from the id each time, so no stale uri is ever held. A
+## failed wrapped call answers null (see the file header), and callers test for it.
 func _doc_uri(id: String):
 	return _dc.buildDocumentUriUsingTree(_tree, id)
 
 
+## Whether the granted folder is reachable now: the root id resolves and its document can be stat-ed. It answers `{ok,
+## value}` with value false for an unreachable folder, so "not reachable" is a result and not an error.
 func available() -> Dictionary:
 	var r := root_id()
 	if not bool(r.get("ok", false)):
@@ -154,6 +160,8 @@ func available() -> Dictionary:
 	return {"ok": true, "value": bool(stat(String(r["id"])).get("ok", false))}
 
 
+## The document id of the granted tree's root, preparing the Java bridge first if needed. Fails with a reason when the
+## bridge, the folder or the id is missing.
 func root_id() -> Dictionary:
 	if _tree == null and not bool(prepare().get("ok", false)):
 		return _fail("the Android folder is not reachable")
@@ -188,6 +196,9 @@ func capabilities() -> Dictionary:
 	return {"ok": true, "create": (int(s["flags"]) & FLAG_DIR_SUPPORTS_CREATE) != 0, "delete": can_delete}
 
 
+## Lists the folder `id`: each child's id, display name, directory flag and the provider's capability flags, from a
+## `ContentResolver` query. A failed query is `{ok: false}` with a reason, never an empty list, because an empty list
+## means an empty folder.
 func children(id: String) -> Dictionary:
 	if _tree == null and not bool(prepare().get("ok", false)):
 		return _fail("the Android folder is not reachable")
@@ -208,6 +219,8 @@ func children(id: String) -> Dictionary:
 	return {"ok": true, "items": items}
 
 
+## The modified time, size and flags of document `id`. A column the provider leaves null reads 0, which the handler's
+## contract defines as unknown, and is never replaced by a plausible time. A missing document is `{ok: false}`.
 func stat(id: String) -> Dictionary:
 	var cols := PackedStringArray(["last_modified", "_size", "flags"])
 	var cur = _query(_doc_uri(id), cols)
@@ -222,6 +235,8 @@ func stat(id: String) -> Dictionary:
 	return out
 
 
+## Reads document `id` as UTF-8 text through `openInputStream` and `readAllBytes` (API 33; an older device answers an
+## error here, not a wrong text). It never writes.
 func read_text(id: String) -> Dictionary:
 	var stream = _resolver.openInputStream(_doc_uri(id))
 	if stream == null:
@@ -256,6 +271,9 @@ func write_text(id: String, text: String) -> Dictionary:
 	return {"ok": true}
 
 
+## Creates a file or folder `name` under `parent_id`. A provider that stored it under another name (an appended
+## extension, a collision suffix) is made to take the exact name, and if it refuses the new document is deleted and the
+## call fails, because a note under another name is a different note.
 func create(parent_id: String, name: String, is_dir: bool) -> Dictionary:
 	var uri = _dc.createDocument(_resolver, _doc_uri(parent_id), MIME_DIR if is_dir else MIME_FILE, name)
 	if uri == null:
@@ -278,12 +296,14 @@ func create(parent_id: String, name: String, is_dir: bool) -> Dictionary:
 	return {"ok": true, "id": String(_dc.getDocumentId(uri))}
 
 
+## Deletes document `id`. A provider that refuses is reported as `{ok: false}` rather than assumed to have deleted.
 func delete(id: String) -> Dictionary:
 	if bool(_dc.deleteDocument(_resolver, _doc_uri(id))):
 		return {"ok": true}
 	return _fail("the provider refused to delete it")
 
 
+## Renames document `id` in place and answers its new id (a provider may change the id). A refusal is `{ok: false}`.
 func rename(id: String, new_name: String) -> Dictionary:
 	var uri = _dc.renameDocument(_resolver, _doc_uri(id), new_name)
 	if uri == null:
@@ -291,6 +311,8 @@ func rename(id: String, new_name: String) -> Dictionary:
 	return {"ok": true, "id": String(_dc.getDocumentId(uri))}
 
 
+## Moves document `id` between two folders of the tree and answers its new id. A refusal is `{ok: false}` and nothing
+## moved.
 func move(id: String, from_parent_id: String, to_parent_id: String) -> Dictionary:
 	var uri = _dc.moveDocument(_resolver, _doc_uri(id), _doc_uri(from_parent_id), _doc_uri(to_parent_id))
 	if uri == null:

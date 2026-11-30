@@ -935,6 +935,8 @@ func _peek_band_px() -> float:
 				n += 1
 	return float(_ps(_PEEK_CARD_PEEK_DP_ONE_ROW if n <= 2 else _PEEK_CARD_PEEK_DP_TWO_ROWS))
 
+## The card's height at a detent: the peek band at `peek`, else the larger of the peek band and a capped share of the
+## screen height (`_PEEK_CARD_HALF_CAP_FRAC`) for the half detent.
 func _peek_detent_height(det: String) -> float:
 	var peek := _peek_band_px()
 	if det == "peek":

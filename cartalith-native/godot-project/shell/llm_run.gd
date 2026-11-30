@@ -146,6 +146,8 @@ var _terminal_sent := false
 var _first_byte_logged := false
 
 
+## Creates the Rust stream object when this build has it, and turns per-frame processing off until a run starts. Without
+## the Rust half `stream` stays null, and `available()` says so.
 func _init() -> void:
 	set_process(false)
 	if ClassDB.class_exists("LlmStream"):
@@ -220,10 +222,12 @@ func shutdown() -> void:
 	set_process(false)
 
 
+## Stops any running request when the node leaves the tree, so no worker thread outlives the window that started it.
 func _exit_tree() -> void:
 	shutdown()
 
 
+## Drains the wire each frame while a run is active.
 func _process(_delta: float) -> void:
 	pump()
 
@@ -269,6 +273,10 @@ func pump() -> void:
 		idle.emit()
 
 
+## Turns the wire's events into signals: text tokens (recording the time of the first), usage, tool calls, the model's
+## proposals, answers and failures, and the end of the reply. A terminal event is announced once and then the socket is
+## closed. The one automatic retry is taken only when Rust granted it, nothing was shown yet and the profile's retry
+## limit is above 0. An unknown event type is ignored, not an error.
 func _dispatch(events: Array) -> void:
 	for ev in events:
 		match String(ev.get("type", "")):
@@ -329,6 +337,7 @@ func _dispatch(events: Array) -> void:
 				pass
 
 
+## A copy of an event with its `type` key removed, so the signal carries the payload only.
 func _without_type(ev: Dictionary) -> Dictionary:
 	var d := ev.duplicate()
 	d.erase("type")

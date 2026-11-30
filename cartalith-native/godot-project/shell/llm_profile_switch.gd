@@ -28,6 +28,8 @@ var _title: Label
 var _filling := false
 
 
+## Builds the profile switch: a title and a dropdown of the stored profiles, and a note line for a refusal or a warning.
+## It subscribes to the profile hub so a change made anywhere redraws it.
 func _init() -> void:
 	name = "LlmProfileSwitch"
 	add_theme_constant_override("separation", 2)
@@ -73,11 +75,13 @@ func _enter_tree() -> void:
 	refresh.call_deferred()
 
 
+## Disconnects from the profile hub, so a freed switch is never called by it.
 func _exit_tree() -> void:
 	if LlmProfiles.hub.changed.is_connected(_on_hub_changed):
 		LlmProfiles.hub.changed.disconnect(_on_hub_changed)
 
 
+## The hub says the profiles changed: redraws the dropdown on the next idle frame, not inside the hub's own emit.
 func _on_hub_changed() -> void:
 	refresh.call_deferred()
 
@@ -117,6 +121,8 @@ func selected_id() -> String:
 	return String(option.get_item_metadata(i)) if i >= 0 and i < option.item_count else ""
 
 
+## A profile was chosen: switches to it. A refusal, or a switch to a profile that cannot send yet, is said in words in
+## the note. Ignored while the dropdown is being filled, and a row with no id just redraws.
 func _on_item_selected(index: int) -> void:
 	if _filling:
 		return

@@ -1634,6 +1634,8 @@ func _worship_label(site: Dictionary) -> String:
 	return String(site.get("name", String(site.get("faith", "?")).capitalize()))
 
 
+## Adds one key and value row to `parent`: the key in a fixed-width dim label, the value in a wrapping mono label. The
+## row is the tablet's row height, else 28 px (judgement, source not recorded).
 func _field(parent: Control, key: String, value: String) -> void:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)

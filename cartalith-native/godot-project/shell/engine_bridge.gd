@@ -1810,6 +1810,8 @@ func urban_layout_boxes() -> Dictionary:
 		return {}
 	return world_gen.urban_layout_boxes()
 
+## The engine's town layouts for the settlements at `indices`, decorated for drawing. An empty Array while a generation
+## holds the engine or when the binding lacks the call; empty means "none available", never a layout of nothing.
 func urban_layouts(indices: PackedInt32Array) -> Array:
 	# Mid-generation gate: the worker holds `WorldGen` (see `settlements()`).
 	if generating:
@@ -5544,6 +5546,8 @@ func civ_promote_sphere(index: int) -> Dictionary:
 		mark_world_dirty()
 	return r
 
+## Reassigns settlement `index` to polity `to` through the engine and marks the world changed when it succeeded. An empty
+## Dictionary while a generation holds the engine or the binding lacks the call; the engine's own reply otherwise.
 func civ_polity_reassign(index: int, to: int) -> Dictionary:
 	# Mid-generation gate (caller-gate audit 2026-10-12): the worker holds `WorldGen`.
 	if generating:

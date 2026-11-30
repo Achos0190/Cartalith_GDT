@@ -1308,6 +1308,7 @@ func _show_variants(anchor: Button, rows: Array) -> void:
 	_vc_panel.visible = true
 
 
+## Hides the variants card if it exists. It only hides, so reopening is cheap and the card keeps its built rows.
 func _hide_variants() -> void:
 	if _vc_panel != null:
 		_vc_panel.visible = false
@@ -1698,12 +1699,15 @@ func _on_meta_hover_started(meta: Variant) -> void:
 	_peek_timer.start(PEEK_HOLD_SEC if _peek_by_hold else PEEK_HOVER_SEC)
 
 
+## The pointer left a link: hides the peek card, unless it was opened by a hold (touch), where leaving must not close it.
 func _on_meta_hover_ended(_meta: Variant) -> void:
 	if _peek_by_hold:
 		return
 	_hide_peek()
 
 
+## Builds the link peek: a one-shot timer that shows the card after a delay, and a top-level, hidden panel with a rich-
+## text label. Top-level so the editor's clipping cannot cut it off; hidden so it costs nothing until a link is hovered.
 func _build_peek() -> void:
 	_peek_timer = Timer.new()
 	_peek_timer.one_shot = true
@@ -1761,6 +1765,7 @@ func _show_peek() -> void:
 	_peek.modulate.a = 1.0
 
 
+## Cancels a pending peek, hides the card and forgets its target and whether a hold opened it.
 func _hide_peek() -> void:
 	if _peek_timer != null:
 		_peek_timer.stop()
@@ -1836,6 +1841,8 @@ func apply_link() -> void:
 	_commit(link_wrap(text_edit.text, s.x, s.y))
 
 
+## How many suggestion rows the card shows: fewer on the phone, where the keyboard leaves little room
+## (`SUGGEST_ROWS_PHONE` against `SUGGEST_ROWS`).
 func _sg_limit() -> int:
 	return SUGGEST_ROWS_PHONE if _phone else SUGGEST_ROWS
 
@@ -1910,6 +1917,8 @@ func _on_text_changed() -> void:
 	_sg_update(true)
 
 
+## The caret moved: refreshes the heading lights and the undo state, restarts the timer that re-reads the context, and
+## updates the `[[` suggestion card for the new caret. It reads state only and never edits the text.
 func _on_caret_changed() -> void:
 	_refresh_heading_lights()
 	_refresh_undo_state()
@@ -1945,6 +1954,8 @@ func _sg_update(from_edit: bool) -> void:
 	_sg_place()
 
 
+## Closes the suggestion card, empties its items and gives Escape back to the window. After this the card is inert; a
+## later keystroke must open it afresh.
 func _sg_hide() -> void:
 	_sg_active = false
 	_sg_items = []
@@ -1977,6 +1988,8 @@ func _exit_tree() -> void:
 		_esc_hold(String(k), false)
 
 
+## The height of a suggestion row: the larger touch height once a touch has been seen or on the phone, else the pointer
+## height.
 func _sg_row_px() -> int:
 	return SUGGEST_ROW_TOUCH_PX if (_touch_seen or _phone) else SUGGEST_ROW_PX
 
@@ -1999,6 +2012,8 @@ static func _sg_text(it: Dictionary) -> String:
 	return t
 
 
+## Rebuilds the suggestion rows from `_sg_items`, one button per item named `SuggestRowN`, sized by `_sg_row_px`. It
+## frees the old rows first, so a re-render never stacks them.
 func _sg_render() -> void:
 	for c in _sg_box.get_children():
 		_sg_box.remove_child(c)
@@ -2035,6 +2050,8 @@ func _sg_style() -> void:
 			b.add_theme_stylebox_override(st, DccTheme.flat(Color(DccTheme.c("accent"), 0.24 if on else 0.0), 4))
 
 
+## The pointer is over row `i`: makes it the selected row and restyles. A repeat of the same row, or an index past the
+## end, does nothing.
 func _sg_hover(i: int) -> void:
 	if i != _sg_index and i < _sg_items.size():
 		_sg_index = i
@@ -3624,6 +3641,8 @@ func _find_refresh(jump: bool) -> void:
 	_update_find_count()
 
 
+## Sets the find bar's counter: a notice if one is set, blank for an empty query, "No matches", `N of M` when the
+## selection is a match, else `M matches`. It writes the label only.
 func _update_find_count() -> void:
 	if _find_notice != "":
 		_find_count.text = _find_notice
@@ -3642,6 +3661,8 @@ func _update_find_count() -> void:
 	_find_count.text = "%d match%s" % [_find_matches.size(), "" if _find_matches.size() == 1 else "es"]
 
 
+## Selects the `i`-th find match and centres the viewport on the caret. An index outside the matches does nothing, so a
+## stale index cannot select the wrong text.
 func _select_match(i: int) -> void:
 	if i < 0 or i >= _find_matches.size():
 		return

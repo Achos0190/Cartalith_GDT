@@ -784,6 +784,8 @@ func _on_profile_new() -> void:
 		"1 to 40 characters. A new profile starts empty: pick a provider and a model, then save a key if it needs one.")
 
 
+## Copies the active profile and says so. The key is not copied (a secret is never duplicated); the copy must be given
+## one if it needs it. Does nothing with no active profile.
 func _on_profile_duplicate() -> void:
 	var id := LlmProfiles.active_id()
 	if id == "":
@@ -794,6 +796,8 @@ func _on_profile_duplicate() -> void:
 	_refresh_profile_buttons()
 
 
+## Asks for a new name for the active profile and renames it on confirm. Does nothing when the active profile cannot be
+## found.
 func _on_profile_rename() -> void:
 	var id := LlmProfiles.active_id()
 	var row := LlmProfiles.find(LlmProfiles.load_set(), id)
@@ -815,6 +819,7 @@ func _on_profile_delete() -> void:
 		_rebuild_deferred())
 
 
+## Makes the active profile the default one on this device. Nothing with no active profile.
 func _on_profile_default() -> void:
 	var id := LlmProfiles.active_id()
 	if id != "":
@@ -822,6 +827,8 @@ func _on_profile_default() -> void:
 		_refresh_profile_buttons()
 
 
+## Resets the active profile to its shipped values and rebuilds the window (deferred, since the pressed button belongs to
+## what is rebuilt). Nothing with no active profile.
 func _on_profile_reset() -> void:
 	var id := LlmProfiles.active_id()
 	if id != "":
@@ -1068,6 +1075,8 @@ func _enable_assistant() -> void:
 	_rebuild_deferred()
 
 
+## Shows the consent card for sending to the endpoint `ep` and keeps it in `last_consent`. Nothing is sent before the
+## user agrees; declining calls `on_decline`.
 func _ask_consent(ep: Dictionary, on_agree: Callable, on_decline: Callable = Callable()) -> void:
 	last_consent = LlmConsent.present(app, ep, _preset_row(), on_agree, on_decline)
 

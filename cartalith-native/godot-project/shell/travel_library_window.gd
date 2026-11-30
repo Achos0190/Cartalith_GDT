@@ -335,6 +335,8 @@ func _fit_outer() -> void:
 		_outer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 
+## Builds the window's content once: the header (title, the menu path and the "definitions only" note), the status line
+## and the library's body. Called from setup; a second call would duplicate the content.
 func _build() -> void:
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 0)

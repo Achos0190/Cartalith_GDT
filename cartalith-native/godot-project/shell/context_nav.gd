@@ -57,6 +57,8 @@ var _moving := false
 var _bars: Dictionary = {}
 
 
+## Keeps the host and clears the trail whenever a world is generated or loaded: every stored index would mean a different
+## place in the new world, so a trail across it would walk to strangers.
 func _init(h) -> void:
 	host = h
 	## A new world makes every stored index meaningless; a trail across it would walk to strangers.
@@ -93,10 +95,12 @@ func current_window() -> Window:
 	return w if is_instance_valid(w) else null
 
 
+## True when there is an earlier visit than the cursor.
 func can_back() -> bool:
 	return _cursor > 0
 
 
+## True when there is a later visit than the cursor (the cursor is not on the last visit, and a trail exists).
 func can_forward() -> bool:
 	return _cursor >= 0 and _cursor < _entries.size() - 1
 
@@ -259,6 +263,8 @@ func _on_visibility(win: Window) -> void:
 	_check_over.call_deferred()
 
 
+## If every window of the trail is hidden, the trail is cleared; while one is shown it is synchronised. Does nothing
+## during a Back or Forward move, so the move itself cannot clear the trail.
 func _check_over() -> void:
 	if _moving:
 		return

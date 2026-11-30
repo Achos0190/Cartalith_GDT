@@ -44,6 +44,7 @@ var _doc_hash := 0
 var _box: VBoxContainer
 var _outline_gen := 0
 
+## Keeps the colour paint tool this notice serves; the notice reads the tool and owns no paint state.
 func _init(owner_tool) -> void:
 	cp = owner_tool
 
@@ -170,6 +171,8 @@ func on_world_changed() -> void:
 			cp.app.set_status("hint", "Map width %s → %s · paint marks kept their real size" % [_km(float(_basis)), _km(float(w))], "warn")
 	_remember_doc()
 
+## Remembers the length and hash of the paint document as it is now, so a later check can tell the same document (a
+## regenerate that changed the map width under the paint) from a different one (an opened project).
 func _remember_doc() -> void:
 	var doc: String = cp.bridge.colour_paint_document() if cp.bridge != null else ""
 	_doc_len = doc.length()

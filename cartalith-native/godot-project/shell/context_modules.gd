@@ -71,6 +71,7 @@ const ROAD_END_CELLS := 2.0
 ## world ends a few dozen ways at most; past this the section says how many it did not draw.
 const ROAD_ROWS_CAP := 24
 
+## Keeps the app the modules read from. The registry holds no state of its own.
 func _init(a) -> void:
 	app = a
 

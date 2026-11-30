@@ -50,6 +50,10 @@ var _faction := 1
 var _sections: Array = []
 var _file_drop_wired := false
 
+## One-time construction: stores the host and the bridge, sizes the window (1060 x 700, at least 640 x 420; judgement,
+## source not recorded), builds the header (phone or desktop form), the status line and the scrolling body, and refreshes
+## the body when a generation finishes or a world loads while the window is open. Call once; a second call would connect
+## the refresh handlers twice.
 func setup(host, bridge: EngineBridge) -> void:
 	_host = host
 	_bridge = bridge
@@ -92,6 +96,9 @@ func setup(host, bridge: EngineBridge) -> void:
 	bridge.generation_finished.connect(func(_ok: bool): if visible: _refresh())
 	bridge.world_loaded.connect(func(): if visible: _refresh())
 
+## Shows the window. The first call wires the OS file-drop (`Window.files_dropped` reaches a Window, never a Control, so
+## both this window and the root listen) so a dropped .csv imports. It rebuilds the body from the engine first, so what
+## is shown is never a previous session's state, and does not pop up when the phone form already presents it.
 func open() -> void:
 	if not _file_drop_wired:
 		_file_drop_wired = true
@@ -105,10 +112,13 @@ func open() -> void:
 	if _phone:
 		_host.phone_fit(self, 1.0)
 
+## Shows one status line in the status label, coloured by a theme token. It is the only place the window reports a result
+## or a refusal.
 func _say(text: String, token: String = "text_dim") -> void:
 	_status.text = text
 	_status.add_theme_color_override("font_color", DccTheme.c(token))
 
+## Removes and frees every child of `n`, so a section can be rebuilt in place.
 func _clear(n: Node) -> void:
 	for c in n.get_children():
 		n.remove_child(c)
@@ -122,6 +132,8 @@ func _label_of(key: String) -> String:
 			return String(e["name"])
 	return key.capitalize() if not key.begins_with("style:") else "a style not in this library (%s)" % key.trim_prefix("style:").left(6)
 
+## True for a built-in culture key. Library styles are keyed `style:...`, so anything else is built in; this decides
+## whether a style can be deleted or must be read from the engine.
 func _is_builtin(key: String) -> bool:
 	return not key.begins_with("style:")
 
@@ -194,10 +206,13 @@ func _build_import(parent: Control) -> void:
 	exp.tooltip_text = "Writes the chosen built-in culture in the exact import format: today's syllables in Start, Middle and End, repeats as weights, every section with its built-in templates. Import it unchanged and it names exactly what the culture names."
 	_check_panel(parent)
 
+## Opens the file chooser for a name-style .csv and imports the chosen path. It reads nothing itself; `_import_path`
+## does.
 func _pick_import() -> void:
 	DccBrowseDialog.choose_file(_host, "Import name style", PackedStringArray(["csv"]),
 		DccSettings.storage_root("exports"), "a name-style .csv", func(path: String): _import_path(path))
 
+## Imports each dropped .csv; any other file gets a status line naming it, never a silent skip.
 func _on_files_dropped(files: PackedStringArray) -> void:
 	for f in files:
 		if String(f).get_extension().to_lower() == "csv":
@@ -205,6 +220,8 @@ func _on_files_dropped(files: PackedStringArray) -> void:
 		else:
 			_say("%s is not a .csv; only name-style CSV files import." % String(f).get_file(), "accent")
 
+## Reads the file at `path` and hands its text to `import_text`. A missing file says so in the status line and imports
+## nothing.
 func _import_path(path: String) -> void:
 	if not FileAccess.file_exists(path):
 		_say("Could not read %s." % path.get_file(), "accent")
@@ -229,6 +246,8 @@ func import_text(text: String, source: String) -> Dictionary:
 	_refresh()
 	return r
 
+## Writes the built-in culture `culture` out as a name-style CSV, after the user picks where. An unknown culture says so
+## and writes nothing; the engine supplies the text, so the template is always what the engine actually uses.
 func _export_template(culture: String) -> void:
 	var csv := _bridge.ns_builtin_csv(culture)
 	if csv == "":
@@ -238,6 +257,8 @@ func _export_template(culture: String) -> void:
 		"the %s culture as a name-style CSV" % culture.capitalize(), "%s_template.csv" % culture,
 		func(path: String): _write_text(path, csv, "Exported the %s template" % culture.capitalize()))
 
+## Writes the selected style out as a CSV after the user picks where: from the engine for a built-in, from the library
+## for the user's own. An empty result says so and writes nothing.
 func _export_selected() -> void:
 	var csv := _bridge.ns_builtin_csv(_selected) if _is_builtin(_selected) else _csv_of(_selected)
 	if csv == "":
@@ -247,12 +268,16 @@ func _export_selected() -> void:
 		"%s as a name-style CSV" % _label_of(_selected), "%s.csv" % _label_of(_selected).to_snake_case(),
 		func(path: String): _write_text(path, csv, "Exported %s" % _label_of(_selected)))
 
+## The CSV text of library style `key`: the loaded entry's own text, else the engine's copy; empty when the engine has
+## none. Empty means "no such style", never an empty file.
 func _csv_of(key: String) -> String:
 	for e in _entries:
 		if String(e["key"]) == key:
 			return String(e["csv"])
 	return _bridge.ns_style_csv(key)
 
+## Writes `text` to `path` and reports `said` with the file name. A failed open reports it and writes nothing; it never
+## leaves a half-written success message.
 func _write_text(path: String, text: String, said: String) -> void:
 	var f := FileAccess.open(path, FileAccess.WRITE)
 	if f == null:
@@ -307,6 +332,9 @@ func _build_list(parent: Control, builtins: PackedStringArray) -> void:
 	for k in builtins:
 		_style_row(box, String(k), String(k).capitalize(), "built in")
 
+## One row in the style list: a flat button showing the name and whether it is built in or the user's, the selected row
+## in the accent colour. Pressing it selects the style and refreshes. On touch forms the row is at least the form's row
+## height (44 px on a phone).
 func _style_row(parent: Control, key: String, nm: String, kind: String) -> void:
 	var b := Button.new()
 	b.name = "NsRow_%s" % key.replace(":", "_")
@@ -353,6 +381,8 @@ func _build_detail(parent: Control) -> void:
 	_build_assign(box)
 	_build_rename(box)
 
+## Copies the selected style under the name `<name> copy`: parses the CSV with the new name, adds it to the library and
+## selects it. A parse refusal says so and adds nothing.
 func _duplicate_selected() -> void:
 	var csv := _bridge.ns_builtin_csv(_selected) if _is_builtin(_selected) else _csv_of(_selected)
 	if csv == "":
@@ -366,6 +396,8 @@ func _duplicate_selected() -> void:
 	_say("Duplicated as %s." % copy_name)
 	_refresh()
 
+## Removes the selected style from this device's library and says so; a built-in style is refused silently (the
+## library holds only the user's own). A world that used the style keeps its own copy, as the status line states.
 func _delete_selected() -> void:
 	if _is_builtin(_selected):
 		return
@@ -512,6 +544,9 @@ func _build_rename(parent: Control) -> void:
 	undo.name = "NsRenameUndo"
 	undo.disabled = not bool(st.get("can_undo", false))
 
+## Asks before a rename-all: counts how many places would be renamed (generated, plus unknown-origin when that is
+## ticked), names the hand-given names that are left alone, and states that one Undo puts every name back. Confirming
+## runs `do_rename_all`; nothing changes before that.
 func _confirm_rename() -> void:
 	var st: Dictionary = _bridge.ns_world_state()
 	var will := int(st.get("generated", 0)) + (int(st.get("unknown", 0)) if _include_unknown else 0)

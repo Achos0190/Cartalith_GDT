@@ -52,6 +52,7 @@ var _grow_s: Dictionary = {}
 var _commit_btn: Button
 var _discard_btn: Button
 
+## Keeps the colour paint tool this helper serves; all brush state is the tool's, none is copied here.
 func _init(owner_tool) -> void:
 	cp = owner_tool
 
@@ -175,6 +176,8 @@ func _draw() -> void:
 		ov.set_path_preview(pts)
 	_drawn = pts.size() > 0
 
+## The map's tool overlay, or null when the app, the viewport or the overlay does not exist (a probe scene). Callers must
+## handle null.
 func _overlay():
 	var app = cp.app
 	if app == null or app.viewport == null or app.viewport.tool_overlay == null:
@@ -251,6 +254,8 @@ func tool_rows() -> Array:
 			"step": func(_dir: int) -> void: cp.fill_land_only = not cp.fill_land_only}},
 	]
 
+## Moves the fill level by one `LEVEL_STEP_M` in direction `dir` (clamped to plus or minus `LEVEL_MAX_M`), updates the
+## slider and its readout without re-emitting, and re-runs the fill preview.
 func _step_level(dir: int) -> void:
 	level_m = clampf(level_m + LEVEL_STEP_M * dir, -LEVEL_MAX_M, LEVEL_MAX_M)
 	if not _level_s.is_empty() and is_instance_valid(_level_s["slider"]):

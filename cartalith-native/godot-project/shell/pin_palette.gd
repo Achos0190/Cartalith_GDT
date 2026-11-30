@@ -246,6 +246,8 @@ func setup(app, state: Dictionary) -> void:
 	_build()
 
 
+## Builds the palette: in change mode a banner naming the pin and a Cancel button, then the phone or the desktop form of
+## the category chips, the grid and the options. It runs once; changes go through the refresh methods.
 func _build() -> void:
 	if _changing():
 		var banner := DccTheme.label("Choose a new kind for “%s”" % String(_state.get("change_name", "this pin")), "accent", DccTheme.FS_SMALL)
@@ -361,6 +363,8 @@ func _finish_form(node: Node) -> void:
 		_app.phone_fit(node, _unit(), true)
 
 
+## Raises every button and text field under `node` to the touch minimum height, except those the phone fitting already
+## sized (marked `_phone_fitted`).
 func _floor_touch(node: Node) -> void:
 	for c in node.get_children():
 		if c is BaseButton or c is LineEdit:
@@ -386,6 +390,8 @@ func _build_chips() -> void:
 	_fill_chips()
 
 
+## Rebuilds the phone's category chips: "All" and each category, leaving out Custom while a landmark's kind is being
+## changed (a landmark's kind is one of the engine's own). The current category is the lit one.
 func _fill_chips() -> void:
 	for c in _chip_host.get_children():
 		_chip_host.remove_child(c)
@@ -419,6 +425,9 @@ func _fill_chips() -> void:
 	_finish_form(_chip_host)
 
 
+## Updates the "Armed" line: hidden in change mode (the pick changes a pin and arms nothing), otherwise it names what the
+## next drop will place, or says to pick a pin first. It words the action by input kind (tap or click) and shows Esc only
+## where a keyboard exists.
 func _refresh_armed() -> void:
 	if _armed_label == null:
 		return

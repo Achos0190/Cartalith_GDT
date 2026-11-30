@@ -116,6 +116,7 @@ func _notification(what: int) -> void:
 		cancel()
 
 
+## Drains the wire each frame while a listing runs.
 func _process(_delta: float) -> void:
 	pump()
 
@@ -169,6 +170,8 @@ func _handle(step: Dictionary) -> void:
 	_finish(step)
 
 
+## Ends the listing: shuts the wire and the Rust side down, stops processing and reports the result with its endpoint key
+## and origin. A successful listing is also kept in memory for the next open.
 func _finish(step: Dictionary) -> void:
 	if _wire != null:
 		_wire.shutdown()

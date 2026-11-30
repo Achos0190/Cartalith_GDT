@@ -158,6 +158,10 @@ var _drag_button := 0
 ## clamp steps the last frame took: the acceptance probe's B4 readings.
 var last_hag := 0.0
 var last_clamp_steps := 0
+## Builds the 3D view: a full-rect container with its own SubViewport and World3D (so nothing else in the main viewport
+## can meet it), a background colour environment, a camera at the origin looking straight down (the view starts top-down
+## at the 2D view, §3.9; the world moves under the camera, §3.11), the terrain node, the capability gate and the status
+## card. It fits the physical size once now and on every resize.
 func _ready() -> void:
 	## `..._and_offsets_`, not `set_anchors_preset()`: this node is added to an
 	## already-laid-out `ViewportHost`, and anchors alone left it at 0 x 0 with
@@ -489,6 +493,7 @@ func draws_terrain() -> bool:
 func camera_state() -> View3DCamera:
 	return _vcam
 
+## The 3D terrain node (the Basic tier's window mosaic), for probes.
 func terrain() -> View3DTerrain:
 	return _terrain
 
@@ -519,6 +524,7 @@ func set_debug_levels(mode: int) -> void:
 func _surface_bound(x: float, z: float) -> float:
 	return _quad.surface_bound(x, z) if uses_quadtree() and _quad != null else _terrain.surface_bound(x, z)
 
+## The 3D camera, for probes.
 func camera3d() -> Camera3D:
 	return _cam
 
@@ -530,6 +536,7 @@ func zoom_step(factor: float) -> void:
 func frame_world() -> void:
 	_vcam.frame_world(float(_sv.size.x) / maxf(float(_sv.size.y), 1.0))
 
+## True while the camera is the orthographic, straight-down one; false in Orbit.
 func is_top_down() -> bool:
 	return _vcam.ortho
 
@@ -778,6 +785,7 @@ func retest() -> void:
 	_busy = false
 	_refresh()
 
+## Opens the "Force tier" menu under its button, ticking the forced tier (Automatic when none is forced).
 func _open_force_menu() -> void:
 	var f := forced_tier()
 	_force_menu.set_item_checked(0, f < 0)

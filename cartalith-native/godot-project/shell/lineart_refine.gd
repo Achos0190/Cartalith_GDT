@@ -220,17 +220,21 @@ func _light_segments() -> void:
 		_win._set_segment_on(_gap_buttons[k], int(k) == _closing)
 
 
+## Chooses the ink colour by index and relights the segmented rows.
 func _pick_ink(i: int) -> void:
 	_ink_index = i
 	_light_segments()
 
 
+## Sets the line weight, relights the rows and refreshes the inspector.
 func _pick_weight(v: float) -> void:
 	_weight = v
 	_light_segments()
 	_win._refresh_inspector()
 
 
+## Sets how large a gap the converter closes (a code from the gap chips) and relights the rows. The conversion is not run
+## until the user asks.
 func _pick_gap(code: int) -> void:
 	_closing = code
 	_light_segments()

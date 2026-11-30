@@ -1349,6 +1349,10 @@ var _last_magnify_sig: Array = []
 ## The last pan gesture `_input` applied, `[process frame, position, delta]`: the same repeat guard, see `InputEventPanGesture`.
 var _last_pan_sig: Array = []
 
+## The map's raw input, before GUI dispatch: ignored while the 3D view is shown (so a wheel notch cannot zoom the hidden
+## map); a touch device first lets `_touch_input` consume a finger's events; then the mouse wheel zooms about the
+## pointer, the middle button pans, and a left drag pans when the navpad's pan mode is on. Handled events are marked so
+## the tool overlay never sees them.
 func _input(event: InputEvent) -> void:
 	## **3D-1: while the 3D view is shown, the 2D camera takes nothing.** This
 	## handler runs before GUI dispatch for every event (see above), so without
@@ -1806,11 +1810,16 @@ func _finger_down(index: int, pos: Vector2) -> void:
 			_panning = false
 			_tp = _TP_IGNORE
 
+## Forgets a lifted finger; with none left the multi-touch state ends.
 func _finger_up(index: int) -> void:
 	_fingers.erase(index)
 	if _fingers.is_empty():
 		_multi_touch = false
 
+## Classifies a finger's press on the map: ignored if a second finger is down (a stray) or it is a palm near the pen; the
+## second press of a double-tap becomes thumb zoom; otherwise the finger is a pan latch, a drawing finger, a finger
+## confined to navigation, or a candidate tap-or-pan, by the tool and the settings. Returns true when it consumed the
+## event.
 func _touch_press(mb: InputEventMouseButton) -> bool:
 	if not _on_map(mb.position):
 		_tp = _TP_IDLE
@@ -1863,6 +1872,9 @@ func _touch_press(mb: InputEventMouseButton) -> bool:
 		_tp = _TP_CANDIDATE
 	return false
 
+## Acts on a finger's drag by its class: thumb zoom slides, a candidate stays a tap inside `TOUCH_SLOP` (consumed, so a
+## wobble reaches no tool) until the hold fires or it moves past the slop and becomes a camera pan. Classes that belong
+## to a tool are left alone (returns false). Returns true when it consumed the event.
 func _touch_motion(mm: InputEventMouseMotion) -> bool:
 	if (mm.button_mask & MOUSE_BUTTON_MASK_LEFT) == 0:
 		return false
@@ -1910,6 +1922,9 @@ func _touch_motion(mm: InputEventMouseMotion) -> bool:
 		get_viewport().set_input_as_handled()
 	return handled
 
+## Closes a finger's gesture by its class: an ignored or panning finger is consumed; a confined-to-navigation tap draws
+## nothing; a thumb tap that did not zoom is a double-tap zoom; a short, still, quick candidate tap is remembered as the
+## first half of a double-tap. Returns true when it consumed the event.
 func _touch_release(mb: InputEventMouseButton) -> bool:
 	var prior := _tp
 	_tp = _TP_IDLE
@@ -1950,10 +1965,13 @@ func _double_tap_zoom(at_global: Vector2) -> void:
 	_dt_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_dt_tween.tween_method(_dt_step, 0.0, 1.0, float(DOUBLE_TAP_ANIM_MS) / 1000.0)
 
+## One tween step of the double-tap zoom: zooms about the tap point by the incremental factor between the previous and
+## current progress, so the animation takes the same zoom path as the wheel.
 func _dt_step(t: float) -> void:
 	_zoom_at(_dt_at, pow(DOUBLE_TAP_ZOOM, t - _dt_prev))
 	_dt_prev = t
 
+## Stops a running double-tap zoom, so a new press or a second finger does not fight it.
 func _kill_tap_zoom() -> void:
 	if _dt_tween != null and _dt_tween.is_valid():
 		_dt_tween.kill()
@@ -2448,6 +2466,9 @@ func safe_insets() -> Dictionary:
 	return _safe_insets.duplicate()
 
 
+## Takes the device's safe-area insets and touch scale from the shell, applies them to the touch-sized controls and the
+## scale bar, and passes the frame to the 3D view when it exists. Called whenever the insets change, so it must be cheap
+## and idempotent.
 func set_safe_insets(insets: Dictionary) -> void:
 	_safe_insets = insets
 	_apply_touch_scale(float(insets.get("scale", 1.0)))
@@ -5706,6 +5727,8 @@ func _on_river_view_resized() -> void:
 		_apply_shore_field()
 		invalidate_lod_tiles()
 
+## Drops every live LOD tile and re-requests the view's tiles, for when what they were built from changed. Does nothing
+## when there are none, so calling it needlessly costs nothing.
 func invalidate_lod_tiles() -> void:
 	if _lod_tiles.is_empty() and _lod_backlog.is_empty():
 		return

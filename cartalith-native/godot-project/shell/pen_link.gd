@@ -67,6 +67,8 @@ var _slide := {"last_pos": -1, "last_ms": -1000000, "carry": 0}
 ## Last outcome strings, for the tester: what the last tap/slide did.
 var _last_action := ""
 
+## Starts the link: attaches the plugin singleton when there is one and no backend was given (a probe's fake), follows
+## the armed tool, and applies the saved on/off setting. It must not start the pen when the setting is off.
 func _ready() -> void:
 	if _backend == null and Engine.has_singleton(PLUGIN):
 		attach_backend(Engine.get_singleton(PLUGIN))
@@ -100,9 +102,11 @@ func available() -> bool:
 func battery() -> int:
 	return _battery
 
+## The pen's firmware string, or "" when not connected. "" means unknown, never a version.
 func firmware() -> String:
 	return _firmware
 
+## The pen's advertised name, or "" when not connected.
 func device_name() -> String:
 	return _name
 
@@ -151,6 +155,8 @@ func apply_setting() -> void:
 		get_tree().on_request_permissions_result.connect(_on_permission_result)
 	OS.request_permission(PERMISSION)
 
+## The Android permission answer: granted starts the backend when the setting is on; denied turns the setting back off
+## and reports `no_permission`, so the switch never keeps claiming a link it cannot have. Other permissions are ignored.
 func _on_permission_result(permission: String, granted: bool) -> void:
 	if permission != PERMISSION:
 		return
@@ -162,6 +168,8 @@ func _on_permission_result(permission: String, granted: bool) -> void:
 		DccSettings.set_pen_link_on(false)
 		_on_pen_state("no_permission")
 
+## The backend's state changed: stores it, clears the battery, firmware and name unless connected (a stale figure from a
+## previous pen must not show), and announces it.
 func _on_pen_state(s: String) -> void:
 	_state = s
 	if s != "connected":
@@ -171,6 +179,8 @@ func _on_pen_state(s: String) -> void:
 	state_changed.emit(state())
 	info_changed.emit()
 
+## The pen reported its battery, firmware and name: the battery is kept only in 0 to 100 (else -1, unknown), and the low-
+## battery chip is considered.
 func _on_pen_info(b: int, fw: String, nm: String) -> void:
 	_battery = b if b >= 0 and b <= 100 else -1
 	_firmware = fw
@@ -339,6 +349,8 @@ func run_slide_action(action: String, steps: int) -> String:
 			return ""
 	return "Unknown pen action."
 
+## Shows a line on the shell's status line, if the app has one. The token argument is unused: the line is always the
+## ghost colour.
 func _say(text: String, _token: String = "") -> void:
 	if app != null and app.has_method("set_status"):
 		app.set_status("hint", text, "text_ghost")

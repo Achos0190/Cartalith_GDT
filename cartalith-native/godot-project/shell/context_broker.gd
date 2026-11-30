@@ -276,6 +276,9 @@ func note_rows(req: Dictionary) -> Array:
 ## which selects the subject through the one path first. Contacts nothing: only Send does.
 const ASK_KINDS := ["settlement", "faction", "landmark"]
 
+## The "Ask about this" row for a tapped point: only when the assistant is available and exactly one askable subject (a
+## kind in `ASK_KINDS` with a valid id) was hit. Two subjects, none, or no assistant gives no row. The row only opens the
+## assistant on that subject; sending is the panel's Send button alone.
 func ask_rows(req: Dictionary) -> Array:
 	if app.bridge == null or not app.bridge.llm_api:
 		return []

@@ -363,6 +363,9 @@ var _quick_rule: Control
 ## `arm_tool()`, both of which live on this class.
 var _palette_workspace_relay: Callable
 
+## Adds the tool palette bar above the tool options bar (desktop and tablet only): a 1 px rule, the quick-bar cluster,
+## and a row the palette fills. The quick bar is set up deferred, once the menus exist. The workspace-changed relay is
+## stored in a field so unmount can disconnect exactly it.
 func _install_tool_palette_bar() -> void:
 	if is_phone() or tool_options_bar == null:
 		return
@@ -753,6 +756,9 @@ func flush_library_store() -> void:
 		return
 	_library_store_report_result(bridge.as_store_sync(0))
 
+## Handles the asset library store's write result: on success clears the last error and, when more pictures are pending,
+## comes back in 0.25 s rather than after the full period. On failure it warns once per distinct error (not every
+## attempt); the library stays in memory and the next attempt is automatic.
 func _library_store_report_result(r: Dictionary) -> void:
 	if bool(r.get("ok", false)):
 		_library_store_last_error = ""
@@ -4110,6 +4116,10 @@ func _tl_sync_collapsed_slider(sl: HSlider) -> void:
 ## `_build_timeline_layers()`.
 const ChronosItemsScript := preload("res://shell/chronos_items.gd")
 
+## Builds the expanded timeline box (desktop and tablet): the transport row with play, step back and step forward, the
+## speed pills (floored at the transport tier's height), and the rows below it. It restores the vertical padding the
+## collapsed form removes on the same container. The play and forward squares are held in fields so the repaint can
+## disable them with a reason.
 func _build_timeline_expanded() -> void:
 	## §3.7's expanded box: `padding:8px var(--pad)` and **auto height**. Both
 	## are restores -- the collapsed form above pins a height and drops the
@@ -5137,6 +5147,8 @@ func _queue_tl_rows() -> void:
 	_tl_rows_queued = true
 	_run_tl_rows.call_deferred()
 
+## Runs the deferred timeline-rows refill, but only while the strip is expanded, on a non-phone, visible, not being
+## scrubbed and not in the journey tool; otherwise it does nothing, so a refill never fights a drag.
 func _run_tl_rows() -> void:
 	_tl_rows_queued = false
 	if not _tl_expanded or is_phone() or timeline_bar == null or not timeline_bar.visible \
@@ -6383,6 +6395,10 @@ const BANK_OFFER_TOP := 64.0  ## Below the menu bar or the phone's status row, d
 const BANK_OFFER_TOUCH_MIN := 44.0  ## The touch floor for its two buttons, dp (`DccTheme.PHONE_TAP_MIN`'s rule).
 var _bank_offer: PanelContainer
 
+## Offers the user the town-rule switches (river-bank sites or the coastal setback) when the engine has one to offer and
+## the user has not answered it before. It builds a card with the two choices (Update, Keep as it is), puts it above the
+## phone's toasts and places it under the top bar. Never changes a setting itself: only the buttons do, and an answer is
+## recorded either way.
 func _offer_bank_sites() -> void:
 	_close_bank_offer()
 	if bridge.world_gen == null or bridge.generating or not bridge.world_gen.has_method("bank_sites_offer"):
@@ -6442,6 +6458,7 @@ func _place_bank_offer() -> void:
 	_bank_offer.reset_size()
 	_bank_offer.reset_size.call_deferred()
 
+## Removes the bank-sites offer card and its resize connection, if there is one, so it cannot leak a handler.
 func _close_bank_offer() -> void:
 	if _bank_offer != null and is_instance_valid(_bank_offer):
 		if get_viewport().size_changed.is_connected(_place_bank_offer):
@@ -7342,6 +7359,7 @@ func _frozen_report_dialog(title_text: String, text: String) -> AcceptDialog:
 		d.popup_centered()
 	return d
 
+## Opens the Name styles window, creating it on first use, and returns it.
 func open_name_styles() -> AcceptDialog:
 	if name_styles_window == null:
 		name_styles_window = NAME_STYLES_WINDOW.new()
@@ -7917,6 +7935,8 @@ func show_project_on_disk() -> void:
 ## taking the saved path and it replaces the platform call, so a desktop probe can prove the call is made.
 var _share_spy: Callable = Callable()
 
+## Shares the project: writes it first (asking where to save when it has no path yet), then hands the written file to
+## the platform share through `_share_saved_file`. Refuses with a status line when there is no world.
 func share_project() -> void:
 	if not bridge.has_world:
 		set_status("hint", "no world to share", "accent")
@@ -8160,6 +8180,8 @@ static func app_version() -> String:
 	var v := f.get_as_text().strip_edges()
 	return v if not v.is_empty() else "unversioned"
 
+## Opens the About dialog: the version string, the build id, the port's origin and the Godot and OS versions. Phone form
+## is a full-screen sheet; the desktop dialog grows around its text.
 func open_about() -> void:
 	var d := AcceptDialog.new()
 	d.title = "About Cartalith"

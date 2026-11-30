@@ -1306,6 +1306,11 @@ func _republish_class(touch: bool) -> void:
 	## swap onto a phone has to switch it back on (its own comment, written for this).
 	set_process(_phone)
 
+## Builds the desktop and tablet composition: menu bar, tool options bar, the rail, the left dock, the map, the right
+## dock, then the timeline and the status bar, in a full-rect VBox. On the tablet each dock sits in a slot so a floated
+## dock can open over the map; the desktop is built without slots. It also gives the tablet the touch fitting the phone
+## shell gives its panels, which the tablet once lacked (see the measured note below). Must only run once per
+## composition; a class change unmounts first.
 func _build_desktop_shell() -> void:
 	var shell := VBoxContainer.new()
 	shell.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -2697,6 +2702,10 @@ var _phone_overflow_links: Array = []
 var _phone_undo_wired := false
 var _phone_overflow_wired := false
 
+## Connects the menu bar's Undo and Redo squares to every signal that changes what they can do (generation, parameters,
+## world load, dirty, annotations, the look history, undo groups, the year history), once per composition and deferred,
+## so the menus exist and a swap that has already removed the squares is skipped. Each connection is recorded so unmount
+## drops it with the bar it serves. It only refreshes the squares; it never performs an undo.
 func _wire_menu_squares() -> void:
 	(func() -> void:
 		var bridge := _find_engine_bridge()
@@ -6696,6 +6705,9 @@ const _TL_EXT_TTL_MS := 2000
 var _tl_ext_cache: Array = []
 var _tl_ext_at := -1000000
 
+## The first and last year of the vault's note and imported events, cached for `_TL_EXT_TTL_MS`, so the track can cover
+## them without asking the engine every frame. The cache is dropped by `_tl_ext_drop` on `timeline_records_changed`. An
+## empty Array means none, never a 0 to 0 range.
 func _tl_note_extent(bridge: Object) -> Array:
 	var now := Time.get_ticks_msec()
 	if now - _tl_ext_at < _TL_EXT_TTL_MS:
@@ -6709,6 +6721,8 @@ func _tl_note_extent(bridge: Object) -> Array:
 		_tl_ext_cache = [int(got["year_min"]), int(got["year_max"])]
 	return _tl_ext_cache
 
+## Invalidates the note-extent cache (sets its stamp far in the past) so the next read asks the engine again. Connected
+## to `timeline_records_changed`.
 func _tl_ext_drop() -> void:
 	_tl_ext_at = -1000000
 
@@ -7411,6 +7425,7 @@ func restore_status(snap: Dictionary) -> void:
 		if _status_labels.has(slot):
 			set_status(String(slot), String(snap[slot]["text"]), String(snap[slot]["token"]))
 
+## The text currently in the status bar slot `slot`, or "" when there is no such slot. Read-only; probes use it.
 func status_slot_text(slot: String) -> String:
 	if not _status_labels.has(slot):
 		return ""
@@ -8587,6 +8602,9 @@ func _phone_tab_for_domain(id: String) -> String:
 func _on_phone_menu_closed() -> void:
 	_restore_phone_tab_after_overlay.call_deferred()
 
+## When the phone menu has closed and the tab was left on MENU or STORY, returns to the tab that was under it: the domain
+## tab if that was MENU, STORY or MAP outside cartography. It does nothing while the menu is open, and it refreshes the
+## tabs and the sheet's header and body.
 func _restore_phone_tab_after_overlay() -> void:
 	if _phone_menu == null or _phone_menu.is_open():
 		return
@@ -9621,9 +9639,13 @@ func _close_quick_drawer_for_back() -> bool:
 func phone_px(dp: float) -> int:
 	return _pscale(dp)
 
+## A phone touch-target size in device pixels for `dp`, raised to the 44 dp floor (`_ptap`), for code outside this file
+## that must size in the shell's units. Nothing may compute its own scale.
 func phone_tap(dp: float) -> int:
 	return _ptap(dp)
 
+## A phone font size in device pixels for `dp` (`_pfont`), for code outside this file that must size in the shell's
+## units.
 func phone_font(dp: float) -> int:
 	return _pfont(dp)
 
@@ -9659,6 +9681,9 @@ func phone_toggle_tool_options() -> void:
 func phone_toast(text: String, near: Control = null) -> void:
 	_show_phone_toast(text, near)
 
+## The device px the bottom chrome takes off the map: the safe bottom inset, the bottom nav bar when visible (measured by
+## `_ptap`, not by its size, which is 0 before the first layout) and the timeline bar. Callers lift anything that sits at
+## the map's foot by this.
 func _phone_nav_reserve() -> float:
 	var r := float(_safe_bottom())
 	if _phone_menu_bar != null and _phone_menu_bar.visible:

@@ -131,6 +131,10 @@ var reason := "no world yet"
 ## 3 skirt fragments in pure green (the probe's skirt-share measure).
 var debug_levels := 0
 
+## Creates the shader material and the one `MultiMesh` instance that draws every node in a single call, with shadows off.
+## The instance gets a huge custom AABB because the terrain is displaced in the shader and the camera stays at the
+## origin, so Godot's own culling would hide it wrongly; culling is this script's job (§3.13). No mesh is set here:
+## `bind` sets it for the tier.
 func _ready() -> void:
 	_mat = ShaderMaterial.new()
 	_mat.shader = QShader
@@ -191,37 +195,50 @@ func clear(why: String) -> void:
 		_mmi.visible = false
 		_mm.visible_instance_count = 0
 
+## Sets the vertical exaggeration and passes it to the shader at once. The CPU-side height reads (`metres`) use the same
+## value, so what is picked is what is drawn.
 func set_exaggeration(x: float) -> void:
 	_exag = x
 	_mat.set_shader_parameter("exag", _exag)
 
+## The vertical exaggeration last set.
 func exaggeration() -> float:
 	return _exag
 
+## The `View3DGate.WORKLOADS` key this quadtree was bound for ("" before `bind`).
 func tier_key() -> String:
 	return _tier_key
 
+## Vertices per side of the shared patch (N), set by the tier in `bind`.
 func patch_verts() -> int:
 	return _n
 
+## How many nodes can be drawn at once (the tier's instance capacity).
 func node_cap() -> int:
 	return _cap_nodes
 
+## How many tile layers (texture-array slices) the tier holds resident.
 func layer_cap() -> int:
 	return _cap_layers
 
+## How many tiles are resident now (arrived from the worker and not freed).
 func resident() -> int:
 	return _tiles.size()
 
+## True once a world has been learnt (a grid, a metres-per-cell and a reference image). Before that nothing can be
+## selected or picked; callers must not treat the zero grid as a real size.
 func world_known() -> bool:
 	return _gw > 0 and _cell_m > 0.0 and _ref_img != null
 
+## The world grid size in cells as (width, height); (0, 0) until a world is known.
 func grid() -> Vector2i:
 	return Vector2i(_gw, _gh)
 
+## Metres per grid cell of the known world; 0.0 until a world is known, never a default size.
 func cell_m() -> float:
 	return _cell_m
 
+## The deepest pyramid level the world supports.
 func max_level() -> int:
 	return _max_level
 
@@ -277,6 +294,9 @@ static func make_patch(n: int) -> ArrayMesh:
 static func patch_triangles(n: int) -> int:
 	return 2 * (n - 1) * (n - 1) + 2 * 4 * (n - 1)
 
+## True when the engine can serve tiles to this quadtree: an engine object, a live readable-gate callable that answers
+## true, and the engine's `view3d_request_tile`. Asks the gate each time, because the world can become unreadable (a
+## generation) between frames.
 func _can_read() -> bool:
 	return _wg != null and _readable.is_valid() and bool(_readable.call()) and _wg.has_method("view3d_request_tile")
 
@@ -404,6 +424,8 @@ func _sync_boost(bridge: Object) -> void:
 	_mat.set_shader_parameter("boost_n", _boost_n)
 	_mat.set_shader_parameter("ppc_entry", _ppc_entry)
 
+## True when the EF-9.4 boost is on, its pyramid has arrived and the 2D entry gate is positive, so `L_3d` may add the
+## boost. Any one missing means no boost, never a guessed one.
 func _boost_live() -> bool:
 	return _boost_on and not _boost_pyr.is_empty() and _ppc_entry > 0.0
 
@@ -497,6 +519,9 @@ func _alloc_layer() -> int:
 	_tiles.erase(victim)
 	return layer
 
+## Requests tile `key` (level, col, row) from the LOD worker unless it is already resident or already asked. Returns
+## false only when the worker refused the request, so the caller can retry on a later frame; true
+## means "have it or asked for it". Records the frame asked.
 func _ask(key: Vector3i) -> bool:
 	if _tiles.has(key) or _asked.has(key):
 		return true
@@ -727,6 +752,9 @@ func surface_bound(x_m: float, z_m: float) -> float:
 		k = Vector3i(k.x - 1, k.y >> 1, k.z >> 1)
 	return metres(best)
 
+## The highest normalised height in tile `key`'s vertex grid within two vertices of the point (`sx`, `sz`) in world
+## fractions, so a ray test over a node sees the peak near it rather than one sample. The window is clamped to the grid.
+## Needs the tile resident.
 func _grid_max(key: Vector3i, sx: float, sz: float) -> float:
 	var n := float(1 << key.x)
 	var g: PackedFloat32Array = _tiles[key]["geo"]

@@ -31,6 +31,7 @@ var _marks: Dictionary = {}
 var _decided: Dictionary = {}
 
 
+## Keeps the engine bridge the privacy rule asks. Answers are cached until `forget`.
 func _init(b) -> void:
 	bridge = b
 

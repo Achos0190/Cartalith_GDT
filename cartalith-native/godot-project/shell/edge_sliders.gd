@@ -80,6 +80,8 @@ class Rail extends Control:
 	var value := 0.0
 	var dragging := false
 
+	## Makes the rail swallow pointer events (so a press on it never reaches the map beneath), take no keyboard focus,
+	## and show the vertical-resize cursor. It must never take focus: a focused rail would steal keys from the map.
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		focus_mode = Control.FOCUS_NONE
@@ -91,6 +93,8 @@ class Rail extends Control:
 			return 0.0
 		return pow(clampf((value - vmin) / (vmax - vmin), 0.0, 1.0), 1.0 / gamma)
 
+	## Moves the thumb to `v` (clamped) WITHOUT emitting `moved`. The strip uses it to follow the tool's own state;
+	## emitting here would write the value straight back to the tool and loop.
 	func set_value_quiet(v: float) -> void:
 		var c := clampf(v, vmin, vmax)
 		if not is_equal_approx(c, value):
@@ -101,6 +105,8 @@ class Rail extends Control:
 	func _pad() -> float:
 		return 16.0
 
+	## Maps a local y to a value: top of the travel is `vmax`, bottom `vmin`, bent by `gamma`, snapped to `step` and
+	## clamped. Pure: it changes no state, so a hover can never move the value.
 	func _value_at(y: float) -> float:
 		var h := maxf(1.0, size.y - 2.0 * _pad())
 		var t := clampf(1.0 - (y - _pad()) / h, 0.0, 1.0)
@@ -109,6 +115,8 @@ class Rail extends Control:
 			v = snappedf(v, step)
 		return clampf(v, vmin, vmax)
 
+	## Left-button press starts a drag and applies the value under the pointer; motion applies it only while a drag is
+	## open; release ends the drag and emits `released`. Any other button or a motion with no drag does nothing.
 	func _gui_input(ev: InputEvent) -> void:
 		## Only a press that began on THIS rail starts a drag; motion with no drag open is ignored outright, so no stray
 		## pointer (a pen hovering or stroking past the strip) can move it.
@@ -134,6 +142,8 @@ class Rail extends Control:
 			_apply(mm.position.y)
 			accept_event()
 
+	## Sets `value` from the pointer y and emits `moved` only when it actually changed (so a drag held on the end stop
+	## does not hammer the tool). Always redraws.
 	func _apply(y: float) -> void:
 		var v := _value_at(y)
 		if not is_equal_approx(v, value):
@@ -160,6 +170,8 @@ class Rail extends Control:
 		draw_string(font, Vector2(0.0, 12.0), caption, HORIZONTAL_ALIGNMENT_CENTER, size.x, 11, DccTheme.c("text_dim"))
 
 
+## Names the layer, makes it click-through, full-rect over the map and hidden. It must stay click-through: only the rails
+## (and not this layer) may take pointer events, or the whole map would stop responding while a brush is armed.
 func _init() -> void:
 	name = "EdgeSliders"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -167,6 +179,8 @@ func _init() -> void:
 	visible = false
 
 
+## Builds the translucent backing plate and the value readout label (hidden until a drag). Rails are not built here: they
+## depend on the armed tool and are built by `_rebuild_rails` from `_tick`.
 func _ready() -> void:
 	_backing = Control.new()
 	_backing.name = "Backing"
@@ -181,6 +195,8 @@ func _ready() -> void:
 	add_child(_readout)
 
 
+## The readout's background: the HUD scrim token, 6 px corners, 8 px by 4 px padding (judgement, source not recorded;
+## sized to read over any terrain colour).
 func _scrim() -> StyleBoxFlat:
 	var sb := DccTheme.flat(DccTheme.c("hud_scrim"), 6)
 	sb.content_margin_left = 8
@@ -202,6 +218,9 @@ func _draw_backing() -> void:
 	_backing.draw_style_box(DccTheme.flat(DccTheme.c("hud_scrim"), 8), r)
 
 
+## Counts time: calls `_tick` every `TICK_S`, and repaints the options bar at most every `BAR_REPAINT_S` while a drag has
+## made it stale. Doing the polling here, not in a signal, is what lets a value moved on the options bar show here within
+## a tick.
 func _process(delta: float) -> void:
 	_acc += delta
 	if _bar_dirty:
@@ -219,6 +238,9 @@ func _tablet() -> bool:
 	return DccTheme.is_tablet() and not DccTheme.is_phone()
 
 
+## Finds the app node by walking up from this layer to the ancestor that has the `tool_armed` signal and an `armed_tool`
+## property, and caches it. Returns null when there is none (a probe scene); callers must hide the strip then, not guess
+## a tool.
 func _find_app() -> Node:
 	if _app != null and is_instance_valid(_app):
 		return _app
@@ -231,6 +253,9 @@ func _find_app() -> Node:
 	return null
 
 
+## One poll: hides the strip unless this is a tablet, the setting is on and a tool with rails is armed; rebuilds the
+## rails when the tool or the dominant hand changed; lays them out; and re-reads each rail from the tool's own state
+## unless it is being dragged. A value the tool cannot give now (null) leaves the thumb where it is, never at 0.
 func _tick() -> void:
 	var app := _find_app()
 	var host := get_parent() as Control
@@ -258,6 +283,8 @@ func _tick() -> void:
 			r.set_value_quiet(float(v))
 
 
+## Hides the strip and the readout and drops any open drag, so a tool change in the middle of a drag cannot leave a rail
+## believing it is still held.
 func _hide() -> void:
 	visible = false
 	if _readout != null:
@@ -266,6 +293,7 @@ func _hide() -> void:
 		(r as Rail).dragging = false
 
 
+## The engine bridge node the app holds (`app.bridge`), or null.
 func _bridge(app: Node) -> Node:
 	return app.get("bridge")
 
@@ -276,6 +304,8 @@ func _world_ws(app: Node) -> Node:
 	return (panels as Dictionary).get("world") if panels is Dictionary else null
 
 
+## The colour paint tool object, found by scanning the app's workspaces for one exposing a `colour_paint` property. Null
+## when none has it, and callers must treat that as "no colour paint tool", not as a default.
 func _colour_tool(app: Node) -> Object:
 	var wss: Variant = app.get("_workspaces")
 	if wss is Array:
@@ -287,6 +317,9 @@ func _colour_tool(app: Node) -> Object:
 	return null
 
 
+## The min, max and step the engine declares for a sculpt global, read once from `get_sculpt_globals_info` and cached;
+## `fallback` is used only when the engine is generating or has no world or does not list the key. The rail's range
+## therefore follows the engine and is not a second copy of it.
 func _sculpt_range(bridge: Node, key: String, fallback: Array) -> Array:
 	if _sculpt_info.is_empty() and not bool(bridge.get("generating")) and bool(bridge.get("has_world")):
 		for c in bridge.get_sculpt_globals_info():
@@ -354,6 +387,8 @@ func _tool_descs(app: Node, tool_id: String) -> Array:
 	return []
 
 
+## Reads one sculpt global from the engine, or null while it is generating, has no world, or lacks the key. Null, never
+## 0: a 0 would look like a real brush value and be written back.
 func _sculpt_get(bridge: Node, key: String) -> Variant:
 	if bool(bridge.get("generating")) or not bool(bridge.get("has_world")):
 		return null
@@ -361,6 +396,8 @@ func _sculpt_get(bridge: Node, key: String) -> Variant:
 	return float(g[key]) if g.has(key) else null
 
 
+## Writes one sculpt global to the engine and marks the options bar stale so it repaints. It does nothing while a
+## generation holds the engine; a write then would race the worker.
 func _sculpt_set(bridge: Node, key: String, v: float) -> void:
 	if bool(bridge.get("generating")):
 		return
@@ -368,6 +405,8 @@ func _sculpt_set(bridge: Node, key: String, v: float) -> void:
 	_bar_dirty = true
 
 
+## Frees the old rails and builds one per descriptor of the armed tool, wiring `moved` and `released` to the tool's
+## setter. Called only when the tool or the hand changes, never per tick.
 func _rebuild_rails(app: Node) -> void:
 	for r in _rails:
 		(r as Node).queue_free()
@@ -393,6 +432,9 @@ func _rebuild_rails(app: Node) -> void:
 	move_child(_readout, get_child_count() - 1)
 
 
+## A rail moved: calls the tool's setter, then shows the readout beside the thumb on the side facing the map, with the
+## value read BACK from the tool (so what is shown is what the tool kept after its own clamp), formatted to the step's
+## decimals.
 func _on_moved(v: float, i: int) -> void:
 	var d: Dictionary = _descs[i]
 	(d["set"] as Callable).call(v)
@@ -412,6 +454,8 @@ func _on_moved(v: float, i: int) -> void:
 	_readout.position = Vector2(x, clampf(ty - ms.y * 0.5, 0.0, maxf(0.0, host.size.y - ms.y)))
 
 
+## A drag ended: hides the readout, repaints the options bar, and for the paint tool rebuilds its dock panel once (the
+## panel is a static set of widgets, so per-move rebuilds would be wasteful).
 func _on_released(_i: int) -> void:
 	_readout.visible = false
 	_repaint_bar()
@@ -433,10 +477,14 @@ func _repaint_bar() -> void:
 		bar.refresh()
 
 
+## True when the strip sits on the left edge, which is the case for a right-handed owner (the non-dominant hand is the
+## left). Reads the setting each time; it is never cached.
 func _on_left_edge() -> bool:
 	return DccSettings.dominant_hand() == "right"
 
 
+## The bounding rectangle of all rails in host coordinates; an empty Rect2 when there are none. Used to place the readout
+## and to keep other chrome clear.
 func _strip_rect() -> Rect2:
 	var r := Rect2()
 	for i in _rails.size():

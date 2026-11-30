@@ -4373,6 +4373,8 @@ func _rename_journey(i: int) -> void:
 		String((_journeys[i] as Dictionary).get("name", "")), "Rename",
 		func(nm: String): _rename_journey_now(i, nm))
 
+## Renames saved journey `i` (trimmed; an empty name or an index out of range does nothing) and mirrors the rename to the
+## engine's own journey store when the journey has an engine id, so the two never drift.
 func _rename_journey_now(i: int, nm: String) -> void:
 	if i < 0 or i >= _journeys.size() or nm.strip_edges() == "":
 		return
@@ -4382,6 +4384,8 @@ func _rename_journey_now(i: int, nm: String) -> void:
 		bridge.journey_rename(engine_id, nm)
 	_refresh_route_choice()
 
+## Deletes saved journey `i`, and its engine counterpart when it has an engine id, so the two stores never drift. An
+## index out of range does nothing.
 func _delete_journey(i: int) -> void:
 	if i < 0 or i >= _journeys.size():
 		return

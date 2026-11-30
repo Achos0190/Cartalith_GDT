@@ -224,6 +224,9 @@ func close_if_open() -> bool:
 	_animate_to(false)
 	return true
 
+## Re-lays the drawer out when the phone's tool-pill reserve has changed by more than half a pixel since the last layout,
+## so the drawer follows a bar that grows or shrinks. It does nothing otherwise, so an idle drawer costs one comparison a
+## frame.
 func _process(_delta: float) -> void:
 	if _app != null and absf(float(_app.call("phone_tool_pill_reserve")) - _reserve) > 0.5:
 		relayout()
@@ -246,6 +249,8 @@ func release_surface() -> void:
 		_tween = null
 	_set_open(false)
 
+## If the drawer is freed while it holds the map's pause (it is open), gives the pause back, so freeing an open drawer
+## can never leave the map frozen.
 func _exit_tree() -> void:
 	if _holding and _app != null and is_instance_valid(_app):
 		_holding = false
@@ -268,6 +273,9 @@ func _grip_px() -> Vector2:
 	var d := float((_app.call("_density") as Dictionary)["value"])
 	return Vector2(maxf(_px(GRIP_W_DP), roundf(GRIP_W_DP * d)), maxf(_px(GRIP_H_DP), roundf(GRIP_H_DP * d)))
 
+## Places the grip and the panel for the current side, orientation and travel. In landscape on the right the grip sits in
+## the free strip above the docked sheet, or floats over the sheet's edge when the sheet is open (a labelled trade: an
+## unreachable drawer is worse).
 func _place() -> void:
 	var g := _grip_px()
 	var y_mid := size.y * 0.5
@@ -339,6 +347,7 @@ func _tap(entry: Dictionary) -> void:
 	else:
 		QuickBarPhone.press(_app, entry, _panel)
 
+## Closes the drawer and opens the quick-bar customise window, if the app has one.
 func _customise() -> void:
 	_animate_to(false)
 	if _app != null and _app.has_method("open_quick_bar_window"):
@@ -419,6 +428,8 @@ func _animate_to(open: bool) -> void:
 	_tween.tween_method(_set_travel, _travel, _w if open else 0.0, ANIM_S)
 	_tween.finished.connect(func() -> void: _tween = null)
 
+## Sets how far the drawer is open (0 shut, 1 open) and re-places it. The animation drives this each frame; it never
+## changes `_open`, which has one writer.
 func _set_travel(v: float) -> void:
 	_travel = v
 	_place()
@@ -491,6 +502,8 @@ func _row_input(ev: InputEvent, row: Button) -> void:
 
 var _lp_origin := Vector2.ZERO
 
+## The visible pin rows of the list, which are the rows a reorder can lift (entries of kind `pin`; the fixed rows are not
+## draggable).
 func _pin_rows() -> Array:
 	var out: Array = []
 	for c in _list.get_children():
@@ -498,6 +511,8 @@ func _pin_rows() -> Array:
 			out.append(c)
 	return out
 
+## A long press on a pin row: starts a reorder at the finger. When it takes, the list stops scrolling under the finger (a
+## dead zone far larger than any drag) and a detent haptic is played.
 func _begin_lift(row: Button, local: Vector2) -> void:
 	if _reorder == null:
 		_reorder = QuickPinReorder.new(self, false, _pin_rows)
@@ -506,10 +521,13 @@ func _begin_lift(row: Button, local: Vector2) -> void:
 		if _app != null and _app.has_method("_haptic"):
 			_app.call("_haptic", "detent")
 
+## Abandons the lift and gives the list back its scrolling.
 func _end_lift() -> void:
 	_reorder.cancel()
 	_scroll.scroll_deadzone = 0
 
+## Feeds a lifted row's pointer events to the reorder. Motion also edge-scrolls the list; a release saves the new
+## position through the settings and refreshes the phone quick bar, only if the pin actually moved.
 func _lift_input(ev: InputEvent, row: Button) -> void:
 	var kind: String = QuickPinReorder.kind_of(ev)
 	if kind == "":

@@ -690,6 +690,8 @@ func represent_restore(bag: Dictionary) -> void:
 		open_for_tab(int(bag["index"]), String(bag["tab"]))
 		await WindowRepresent.restore_scroll(_body, int(bag["scroll"]))
 
+## Opens the editor on place `index` and switches to `tab` when it is one of `TAB_ORDER`. An unknown tab leaves the
+## window on its first tab; an index that does not open leaves it where it was.
 func open_for_tab(index: int, tab: String) -> void:
 	open_for(index)
 	if _index >= 0 and TAB_ORDER.has(tab):

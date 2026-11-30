@@ -354,6 +354,8 @@ var colour_paint
 func tool_state_keys() -> Array:
 	return ["_icon_brush_r", "_icon_brush_density"]
 
+## The settings a class swap carries: the base class's, plus the colour paint tool's own choices when it exists. It holds
+## no marks (the engine's).
 func export_tool_state() -> Dictionary:
 	var out := super.export_tool_state()
 	if is_instance_valid(colour_paint):
@@ -3769,6 +3771,10 @@ func _label_cull_ppc() -> float:
 		return 0.0
 	return minf(LABEL_CULL_REF_PX.x / float(g.x), LABEL_CULL_REF_PX.y / float(g.y))
 
+## Asks the engine to generate the map labels with the user's typography per class and the collision-cull settings.
+## `px_per_cell` is the fit of a FIXED reference frame, so one seed gives one label list on every window size and form;
+## the on-screen hit tests read the live fit instead. It also tells the overlay the same cull toggle for its runtime
+## half, then records the per-class counts.
 func _regenerate_labels() -> void:
 	var typography := {}
 	for entry in _label_class_specs:

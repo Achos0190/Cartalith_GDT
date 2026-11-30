@@ -101,7 +101,6 @@ var _body: VBoxContainer
 var _timer: Timer
 
 
-## Builds the tab row and the body. Call once, after the host's Callables are set.
 ## The phone's sheet is one part of a scrolling page whose header and connection line take about 190 dp, which a
 ## landscape phone with the keyboard up does not have (measured: a properties field 329 dp down in a window 186 dp
 ## tall, out of reach because the page does not scroll while a note is open). So while a field in the sheet has
@@ -120,6 +119,9 @@ func _process(_delta: float) -> void:
 	_set_overlay(want, vis)
 
 
+## Switches the phone sheet between its place in the page and a full-window overlay above the keyboard. As an overlay it
+## is top-level at the visible rectangle with a high z index; leaving restores the layout. It runs only when the state or
+## the window size changes (`_process` guards it).
 func _set_overlay(on: bool, vis: Rect2) -> void:
 	if on:
 		if not top_level:
@@ -145,12 +147,16 @@ func _draw() -> void:
 		draw_rect(Rect2(Vector2.ZERO, size), DccTheme.c("bg"))
 
 
+## If the sheet is freed while it is an overlay, tells the editor the keyboard mode ended, so the editor does not stay
+## laid out for a sheet that is gone.
 func _exit_tree() -> void:
 	if _overlay:
 		_overlay = false
 		keyboard_mode_changed.emit(false)
 
 
+## Builds the tab row and the body. Call once, after the host's Callables are set. On the phone it also starts `_process`
+## (for the keyboard overlay) and adds the Back-to-note button, which is the only way out of the sheet there.
 func setup() -> void:
 	name = "VaultSidePanel"
 	set_process(phone)
@@ -225,6 +231,8 @@ func on_saved() -> void:
 		rebuild()
 
 
+## The refresh timer fired: rebuilds the panel unless the person is typing in one of its fields, in which case it asks
+## again later. Rebuilding under a typing user would drop their focus and text.
 func _on_timer() -> void:
 	if _field_has_focus():
 		_timer.start()  ## the person is typing in one of our fields: ask again later, do not rebuild under them
@@ -258,14 +266,17 @@ func rebuild() -> void:
 			_build_tags()
 
 
+## The open note's relative path from the host's callable, or "" when the host gave none or no note is open.
 func _rel() -> String:
 	return String(note_rel.call()) if note_rel.is_valid() else ""
 
 
+## The editor's LIVE text from the host's callable (not the saved file), or "" when none. Edits are applied to this text.
 func _text() -> String:
 	return String(live_text.call()) if live_text.is_valid() else ""
 
 
+## Passes a message to the host's status line; does nothing when the host gave no callable.
 func _say(msg: String) -> void:
 	if say.is_valid():
 		say.call(msg)
@@ -281,6 +292,7 @@ func _note(text: String) -> Label:
 	return l
 
 
+## Adds a small monospace section heading to the body.
 func _heading(text: String) -> void:
 	var l := DccTheme.mono_label(text, "text_dim", DccTheme.FS_SMALL, 1)
 	_body.add_child(l)
@@ -315,6 +327,9 @@ func _private_suffix(rel: String) -> String:
 	return String(private_suffix.call(rel)) if private_suffix.is_valid() else ""
 
 
+## The Links tab: the open note's backlinks (each a button that opens the source at its first link) and its unlinked
+## mentions. When the link index has not been built it says the counts are unknown, not zero, and offers a Build button;
+## with no note open it says so.
 func _build_links() -> void:
 	var rel := _rel()
 	if rel == "":
@@ -397,6 +412,8 @@ func mention_line(source: String) -> int:
 	return int((spans[0] as Dictionary).get("line", 0)) if not spans.is_empty() else 0
 
 
+## Opens the mention's source note at the line of the mention, through the host's `open_note` callable. Does nothing
+## without one.
 func open_mention(source: String) -> void:
 	if open_note.is_valid():
 		open_note.call(source, mention_line(source))
@@ -468,6 +485,7 @@ func _build_outline() -> void:
 		row.add_child(b)
 
 
+## Asks the host to scroll the editor to a line or heading. Does nothing without the host's callable.
 func _jump(line: int, heading: String) -> void:
 	if jump_to.is_valid():
 		jump_to.call(line, heading)
@@ -499,6 +517,9 @@ func _build_props() -> void:
 		_build_add_row()
 
 
+## One frontmatter property: its name and a remove button, then either a text field (a scalar) or chips with an add field
+## (a list). Every edit goes through `set_list` or the property setters on the live text as one undo step. A read-only
+## note shows the values without the edit controls.
 func _build_prop_row(key: String, is_list: bool, values, editable: bool) -> void:
 	var box := VBoxContainer.new()
 	box.name = ("Prop_" + key).validate_node_name()
@@ -558,11 +579,13 @@ func _build_prop_row(key: String, is_list: bool, values, editable: bool) -> void
 		box.add_child(f)
 
 
+## Raises a text field to 44 px tall on the phone or any touch form, the touch-target floor.
 func _floor_field(f: LineEdit) -> void:
 	if phone or DccTheme.is_touch():
 		f.custom_minimum_size.y = maxf(f.custom_minimum_size.y, 44.0)
 
 
+## A copy of `items` with the element at `idx` removed. Copies, so the caller's array is never mutated.
 func _without(items: Array, idx: int) -> Array:
 	var out: Array = items.duplicate()
 	out.remove_at(idx)
@@ -661,6 +684,8 @@ func _build_private(props: Array, editable: bool) -> void:
 		_note("Private already, by %s. This switch adds the property; it cannot lift that." % why)
 
 
+## The add-property row: a name field and a value field and an Add button. A comma in the value is not split; it is one
+## scalar, as the heading above the row says.
 func _build_add_row() -> void:
 	_heading("ADD A PROPERTY")
 	var row := HFlowContainer.new()

@@ -98,12 +98,16 @@ var material := "colour"
 const TOOL_STATE_KEYS := ["material", "rgb", "blend", "radius_km", "hardness", "opacity", "land_only", "heat",
 	"crack", "glow_km", "heat_along", "fill_grow_km", "fill_land_only"]
 
+## The tool's own choices (`TOOL_STATE_KEYS`) as a Dictionary, for a form change to carry across. Reads the live
+## properties, so it can never go stale; it holds no marks, which belong to the engine.
 func export_tool_state() -> Dictionary:
 	var out := {}
 	for k in TOOL_STATE_KEYS:
 		out[k] = get(k)
 	return out
 
+## Writes back what `export_tool_state` returned. Keys absent from `bag` are left alone, never reset to a default, so an
+## older or partial bag cannot overwrite a choice with a made-up value.
 func import_tool_state(bag: Dictionary) -> void:
 	for k in TOOL_STATE_KEYS:
 		if bag.has(k):
@@ -313,12 +317,16 @@ func on_cursor_sampled(gx: float, gy: float, valid: bool) -> void:
 	var kpc := km_per_cell()
 	app.viewport.tool_overlay.set_brush_cursor(valid and kpc > 0.0, gx, gy, radius_km / kpc if kpc > 0.0 else 0.0)
 
+## Index of the current `material` in `MATERIALS`; 0 (the flat colour) when the key is unknown, so a stale saved name
+## falls back to the default material and not to an out-of-range row.
 func _material_index() -> int:
 	for i in MATERIALS.size():
 		if String(MATERIALS[i]["key"]) == material:
 			return i
 	return 0
 
+## Index of the current `blend` in `BLENDS`; 0 when the key is unknown. The Blend row reads this so it and `blend` never
+## disagree.
 func _blend_index() -> int:
 	for i in BLENDS.size():
 		if String(BLENDS[i]["key"]) == blend:
@@ -404,6 +412,9 @@ func _on_press(gx: float, gy: float) -> void:
 	_pts_pressure = [null]
 	_preview()
 
+## Adds a point to the open stroke, in map kilometres. Ignored with no stroke open or no map width; a point nearer than
+## `radius_km * SPACING` to the last is dropped, which bounds the stroke below the engine's per-mark point cap. It takes
+## the cached pen pressure for the point even when the point is dropped, so a sample never leaks into the next one.
 func _on_drag(gx: float, gy: float) -> void:
 	if not _open:
 		return
@@ -428,6 +439,8 @@ func _connect_stroke_sample() -> void:
 	if not vp.is_connected("map_stroke_sample", _on_stroke_sample):
 		vp.connect("map_stroke_sample", _on_stroke_sample)
 
+## Caches the viewport's latest pointer sample (grid position and pressure) for `_on_drag` to take. Only stores; it never
+## paints, so an event that arrives with no drag open does nothing.
 func _on_stroke_sample(gx: float, gy: float, pressure: Variant, _tx: Variant, _ty: Variant, _is_pen: bool) -> void:
 	_pending_sample = {"gx": gx, "gy": gy, "pressure": pressure}
 
@@ -469,6 +482,9 @@ static func _strengths_for(pressures: Array) -> Array:
 		out.append(last)
 	return out
 
+## Ends the stroke: adds the final point when the release is valid, simplifies the polyline (tolerance `radius_km *
+## SIMPLIFY`), and commits it as one mark and one undo step through `commit_line`. A pressure value is kept per kept
+## point, back-filled from the sampled points first.
 func _on_release(gx: float, gy: float, valid: bool) -> void:
 	if not _open:
 		return
@@ -628,6 +644,8 @@ func _swatch_name() -> String:
 	var i := _swatch_index()
 	return String(SWATCHES[i][0]) if i >= 0 else "custom"
 
+## Index of the swatch whose colour equals the brush colour (compared as hex without alpha), or -1 for a custom colour.
+## -1 is a real "none" and is never used as an index.
 func _swatch_index() -> int:
 	for i in SWATCHES.size():
 		if (SWATCHES[i][1] as Color).to_html(false) == rgb.to_html(false):
@@ -649,6 +667,8 @@ func _step_blend(dir: int) -> void:
 	if _blend_ob != null and is_instance_valid(_blend_ob):
 		_blend_ob.select(_blend_index())
 
+## Shows the open stroke as a path preview on the map's tool overlay. Does nothing without the app, the viewport or the
+## overlay (a probe scene); it draws only, and the engine is untouched until `commit_line`.
 func _preview() -> void:
 	if app == null or app.viewport == null or app.viewport.tool_overlay == null:
 		return
@@ -840,6 +860,8 @@ func _layer_button(row: Control, text: String, t: float, tip: String) -> Button:
 	row.add_child(b)
 	return b
 
+## Opens the rename prompt for the active layer and renames it through `rename_layer` on confirm. It does nothing when
+## there are no layers or no app.
 func _prompt_rename() -> void:
 	var ls := layers()
 	if ls.is_empty() or app == null:
@@ -878,6 +900,7 @@ func add_layer(name_: String) -> bool:
 		return true
 	return false
 
+## Renames layer `i` as one undo step. Returns whether the engine accepted it.
 func rename_layer(i: int, name_: String) -> bool:
 	return bool(_layer_op("colour_paint_layer_rename", [i, name_], "Rename layer").get("ok", false))
 
@@ -895,9 +918,12 @@ func move_layer(from: int, to: int) -> bool:
 	_rebuild_layers()
 	return true
 
+## Shows or hides layer `i` as one undo step. Returns whether the engine accepted it.
 func set_layer_visible(i: int, v: bool) -> bool:
 	return bool(_layer_op("colour_paint_layer_set_visible", [i, v], "Layer shown" if v else "Layer hidden").get("ok", false))
 
+## Locks or unlocks layer `i` (a locked layer takes no new strokes) as one undo step. Returns whether the engine accepted
+## it.
 func set_layer_locked(i: int, v: bool) -> bool:
 	return bool(_layer_op("colour_paint_layer_set_locked", [i, v], "Layer locked" if v else "Layer unlocked").get("ok", false))
 
@@ -911,6 +937,7 @@ func delete_layer(i: int) -> bool:
 	_rebuild_layers()
 	return true
 
+## Removes every mark on layer `i`, keeping the layer, as one undo step. Returns whether the engine accepted it.
 func clear_layer(i: int) -> bool:
 	return bool(_layer_op("colour_paint_layer_clear", [i], "Clear layer").get("ok", false))
 
@@ -922,6 +949,8 @@ func set_hidden(hidden: bool) -> void:
 		_push_undo(before, "Colour paint hidden" if hidden else "Colour paint shown")
 		_after_edit()
 
+## Removes the whole colour-paint document (every layer). The document before it is pushed on the undo stack only when
+## the engine accepted the clear; with no document there is nothing to clear and nothing is pushed.
 func clear() -> void:
 	var before: String = bridge.colour_paint_document()
 	if before == "":
@@ -991,12 +1020,17 @@ func _step(from: Array, to: Array) -> bool:
 	_after_edit()
 	return true
 
+## Whether this tool's own undo stack has a step; the Undo button reads it for its enabled state.
 func can_undo() -> bool:
 	return not _undo.is_empty()
 
+## Whether this tool's own redo stack has a step; the Redo button reads it for its enabled state.
 func can_redo() -> bool:
 	return not _redo.is_empty()
 
+## Records the document as it was before an edit and clears the redo stack. It then trims the oldest steps so this stack
+## stays inside what is left of the app's shared undo budget (the 64 MiB and 100-step fallbacks are used only when the
+## bridge cannot report its own) and never below one step.
 func _push_undo(doc: String, label: String) -> void:
 	serial += 1
 	_undo.append({"doc": doc, "label": label, "n": serial})
@@ -1030,6 +1064,8 @@ func on_world_changed() -> void:
 		notice.on_world_changed()
 	_refresh_ui()
 
+## Refreshes everything that shows paint after an engine edit: the map, the map-width notice and the tool's panel. Each
+## is skipped when it does not exist (a probe scene).
 func _after_edit() -> void:
 	if app != null and app.viewport != null:
 		app.viewport.refresh()

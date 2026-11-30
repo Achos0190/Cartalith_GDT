@@ -259,6 +259,10 @@ const PLACEHOLDER_COMMANDS := "Ask for a settings change (a drier climate), a vi
 const PLACEHOLDER_EDIT := "Ask for a terrain change inside your region (raise it into a ridge about 300 m high, smooth this coastline, lower the middle into a basin)…"
 
 
+## One-time wiring after construction: stores the app and the engine bridge, sizes the dialog (560 x 800, at least 440 x
+## 520; judgement, source not recorded), makes the phone form where needed, adds the pop-out button, creates the `LlmRun`
+## child and connects every one of its signals to this window's handlers, and subscribes to profile switches and Session-
+## mode changes. Call it once; a second call would connect every handler twice.
 func setup(a, b: EngineBridge) -> void:
 	app = a
 	bridge = b
@@ -560,12 +564,15 @@ func _field_h() -> int:
 	return 26
 
 
+## Removes and frees every child of `node`, used to rebuild a container (the picker rows, the chips) in place.
 func _clear(node: Control) -> void:
 	for c in node.get_children():
 		node.remove_child(c)
 		c.queue_free()
 
 
+## Adds a small wrapping label to `parent`. It states a minimum width because a wrapped label is measured at width 0 on
+## the first layout and would show a tower of one-letter lines.
 func _note_label(parent: Control, text: String, token: String = "text_ghost") -> Label:
 	var l := DccTheme.label(text, token, DccTheme.FS_MICRO)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -577,18 +584,24 @@ func _note_label(parent: Control, text: String, token: String = "text_ghost") ->
 	return l
 
 
+## Adds an action button to `parent` and raises its height to the field height of the current form, so a touch target is
+## never below the form's floor.
 func _button(parent: Control, text: String, on_press: Callable, primary: bool = false) -> Button:
 	var b := DccWidgets.action(parent, text, on_press, primary)
 	b.custom_minimum_size.y = maxi(int(b.custom_minimum_size.y), _field_h())
 	return b
 
 
+## Lets an OptionButton shrink below its longest item (trim with an ellipsis), so a long model or note name cannot widen
+## the window past a phone screen.
 func _shrinkable(ob: OptionButton) -> void:
 	ob.fit_to_longest_item = false
 	ob.clip_text = true
 	ob.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 
+## Colours the status dot with a theme token (never a literal colour). Colour only: the status line beside it carries
+## the words.
 func _dot(token: String) -> void:
 	_status_dot.add_theme_color_override("font_color", DccTheme.c(token))
 
@@ -1104,6 +1117,8 @@ func _entity_events() -> String:
 ## The private-note cache (`vault_privacy.gd`), made on first use over the bridge.
 var _privacy_cache: RefCounted = null
 
+## The shared Never-send-private rule object (Ruling DP), created on first use over the bridge. One instance, so every
+## check asks the same rule.
 func _privacy() -> RefCounted:
 	if _privacy_cache == null:
 		_privacy_cache = _PRIVACY.new(bridge)
@@ -1434,6 +1449,8 @@ func _pick_subject_task(spec: Array) -> void:
 	_relayout_phone.call_deferred()
 
 
+## The id of the task being run: the note action (`_note_action`) when the task is a note task, otherwise the task
+## itself.
 func _task_id() -> String:
 	return _note_action if _task == "note" else _task
 
@@ -1641,6 +1658,8 @@ func _refresh() -> void:
 	_refresh_cards()
 
 
+## The status line for the place entry: the name of the picked place, or the reason there is none (a generation running,
+## no world open, or none selected). A reason, never a blank, so the user is told why a place entry cannot start.
 func _place_text() -> String:
 	if _place.is_empty():
 		if bridge.generating:
@@ -1782,6 +1801,8 @@ func _facts_status_detail() -> String:
 ".join(parts)
 
 
+## Shows the user the exact facts bundle that a place entry would send (world data and the vault text, labelled as such)
+## as a transcript message. Nothing is sent by this, only shown; it does nothing when there is no valid bundle.
 func _on_view_facts() -> void:
 	if _facts.is_empty() or not bool(_facts.get("bundle", {}).get("ok", false)):
 		return
@@ -1794,6 +1815,8 @@ func _on_view_facts() -> void:
 	controls["facts_shown"] = true
 
 
+## Re-reads the current place and rebuilds its facts bundle, then refreshes the panel. The bundle is otherwise cached, so
+## this is how a user picks up a change made since.
 func _on_refresh_facts() -> void:
 	_place = _current_place()
 	_ensure_facts(true)
@@ -1839,6 +1862,8 @@ func _open_settings() -> void:
 	app.open_assistant_settings()
 
 
+## Switches the task chip. Ignored while a reply is running, so the controls a running turn depends on cannot change
+## under it; refreshes, and on a phone re-lays the sheet out next frame.
 func _pick_task(id: String) -> void:
 	if run.busy():
 		return
@@ -1867,6 +1892,9 @@ func _relayout_phone() -> void:
 	DccWidgets.reseat_dialog_bar(self)
 
 
+## The note picker changed. A hand pick stops the selection chip routing the note. Index 0 is "No note chosen"; a pick
+## the read refuses (a private or unreadable note) puts the picker back to 0, so it never shows a note the window is not
+## holding.
 func _on_note_picked(index: int) -> void:
 	if _building:
 		return
@@ -1901,6 +1929,8 @@ func _read_note(rel: String) -> bool:
 	return true
 
 
+## Re-reads the held note and its hash (the guard for the later write) so a save is checked against the file as it is
+## now. If the note can no longer be read it resets the picker to none. It says so in the transcript either way.
 func _reload_note() -> void:
 	if _note.is_empty():
 		return
@@ -2195,12 +2225,16 @@ func _on_send() -> void:
 	_refresh()
 
 
+## Stop pressed: asks the run to cancel and disables the button with a "Stopping" tooltip until the cancel lands, so a
+## second press cannot cancel twice.
 func _on_stop() -> void:
 	run.cancel()
 	_stop.disabled = true
 	_stop.tooltip_text = "Stopping…"
 
 
+## Appends a streamed token to the reply, shows it and scrolls to the end. Runs on the main thread from the run's signal;
+## it only displays, and the counter is Rust's.
 func _on_token(t: String) -> void:
 	_reply += t
 	if _reply_label != null:
@@ -2214,6 +2248,8 @@ func _on_usage(_info: Dictionary) -> void:
 	_refresh()
 
 
+## Resets the running token counts in the Rust stream, then refreshes the line. Does nothing when no run object is
+## available.
 func _on_reset_counter() -> void:
 	if run.available():
 		run.stream.reset_token_counts()
@@ -2226,6 +2262,8 @@ func _on_retrying(reason: String) -> void:
 	_refresh()
 
 
+## A reply ended normally: says so when it was cut at the length limit, then adds the entity mentions and the grounding
+## check, and refreshes. Never edits the reply.
 func _on_finished(info: Dictionary) -> void:
 	if info.get("finish_reason", "") == "length":
 		_add_msg("", "The reply was cut at the length limit.", "warn")
@@ -2234,6 +2272,8 @@ func _on_finished(info: Dictionary) -> void:
 	_refresh()
 
 
+## A request failed: shows the message with a network hint (a transport failure on Android also gets the hint button), as
+## a blocking-class message. It never retries; the one automatic retry is the run's.
 func _on_failed(message: String) -> void:
 	var transport: bool = run.last_failure_connect
 	_add_msg("", LlmNetHint.with_hint(message, transport), "block")
@@ -2242,6 +2282,7 @@ func _on_failed(message: String) -> void:
 	_refresh()
 
 
+## The cancel landed: says "Stopped." and re-enables the Stop button for the next run.
 func _on_cancelled() -> void:
 	_add_msg("", "Stopped.", "text_ghost")
 	_stop.disabled = false
@@ -2510,6 +2551,9 @@ func _add_msg(who: String, text: String, token: String, model_marked: bool = fal
 	return l
 
 
+## Scrolls the transcript to its end after one frame, when the scroll bar has its new maximum. The wait matters:
+## scrolling at once uses the old maximum and stops one message short. It checks the scroller is still alive after the
+## wait.
 func _scroll_to_end() -> void:
 	if _scroll == null:
 		return
@@ -2693,6 +2737,7 @@ func card_row(col: Control) -> Container:
 	return row
 
 
+## Adds a wrapping label of card text to `parent`, with a stated minimum width for the same reason as `_note_label`.
 func _card_text(parent: Control, text: String, token: String) -> Label:
 	var l := DccTheme.label(text, token, DccTheme.FS_SMALL)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -2868,6 +2913,9 @@ func _apply_blocked() -> String:
 	return String(run.stream.apply_availability(bridge.generating, bridge.is_finalized()))
 
 
+## Ends a card in `state` (applied, dismissed, undone): its buttons are disabled and the reason line shows `text` in
+## `token`. In the docked tab it also brings the result line into view next frame, since it can start above the
+## scroller's top after Apply.
 func _close_card(card: Dictionary, state: String, text: String, token: String) -> void:
 	card["state"] = state
 	_sync_scroll_floor()
@@ -2885,6 +2933,8 @@ func _close_card(card: Dictionary, state: String, text: String, token: String) -
 	rl.add_theme_color_override("font_color", DccTheme.c(token))
 
 
+## Dismisses a card that is still new, with "Nothing was changed". A card already applied or dismissed is left alone, and
+## nothing is written to the world.
 func _dismiss_card(card: Dictionary) -> void:
 	if card["state"] != "new":
 		return
@@ -2972,6 +3022,9 @@ func _refresh_undo_regen(card: Dictionary) -> void:
 	b.tooltip_text = why if why != "" else "Restores the previous settings in one undo step, then rebuilds the world with them."
 
 
+## Undoes an applied proposal and offers the rebuild: re-checks it can still be undone, steps the undo group back and,
+## only if the group really is undone, closes the card and starts the regeneration with the old settings. A refused step
+## changes nothing and says why in the status bar.
 func _undo_regen_card(card: Dictionary) -> void:
 	if _undo_regen_blocked(card) != "":
 		_refresh_cards()
@@ -3401,6 +3454,7 @@ func _edit_facts_dict() -> Dictionary:
 	return _edit_facts
 
 
+## The region facts of the edit task as JSON text for the run to send.
 func _edit_facts_json() -> String:
 	return JSON.stringify(_edit_facts_dict())
 
@@ -3465,12 +3519,16 @@ func _on_region_paint() -> void:
 		hide()
 
 
+## The region painting ended: sets the edit task, clears the cached region key and reopens the window that was hidden to
+## paint.
 func _after_paint() -> void:
 	_task = "edit"
 	_edit_key = ""
 	open()
 
 
+## Uses the current box selection as the region; a refusal reason is shown as a warning. The region key is cleared so the
+## facts are rebuilt.
 func _on_region_box() -> void:
 	var why: String = _REGION.use_box(app, bridge)
 	if why != "":
@@ -3479,6 +3537,7 @@ func _on_region_box() -> void:
 	_refresh()
 
 
+## Clears the chosen region and the cached key, then refreshes.
 func _on_region_clear() -> void:
 	_REGION.clear(app)
 	_edit_key = ""
@@ -3579,6 +3638,7 @@ func _group_names() -> Array:
 	return seen
 
 
+## Opens or closes the row of setting-group chips, then refreshes.
 func _toggle_groups() -> void:
 	_groups_flow.visible = not _groups_flow.visible
 	_refresh()

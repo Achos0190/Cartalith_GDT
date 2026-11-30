@@ -154,6 +154,8 @@ func shutdown() -> void:
 	_join()
 
 
+## Waits for the worker thread to finish, counts it out of `live_threads` and forgets it. Must be called from the main
+## thread only, and exactly once per start: it is how a thread is guaranteed not to outlive its owner.
 func _join() -> void:
 	if _thread != null and _thread.is_started():
 		_thread.wait_to_finish()
@@ -164,6 +166,7 @@ func _join() -> void:
 	_live.erase(self)
 
 
+## Whether a cancel was requested, read under the mutex. Called by the worker thread, so the flag is never read bare.
 func _cancelled() -> bool:
 	_mutex.lock()
 	var c := _cancel
@@ -171,6 +174,7 @@ func _cancelled() -> bool:
 	return c
 
 
+## Appends an event to the queue under the mutex. The worker thread calls it; the main thread drains the queue.
 func _push(item: Dictionary) -> void:
 	_mutex.lock()
 	_queue.append(item)

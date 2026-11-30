@@ -150,3 +150,54 @@ Next, in this order: `cartalith-urban` (26 / 192 / 24) and `cartalith-civ`'s `to
 `cartalith-godot`'s `town_layout_bridge*` once the arm64 town investigation closes (the same files hold the frozen-town
 recipe, so annotate only after it lands); `cartalith-engine` and `cartalith-terrain/src/hypsometry.rs` once the
 hypsometry lane closes; the generated files, at their capture scripts; then the shell's 388 `func`s.
+
+## Batch 37 (2026-11-30)
+
+Scope: the GDScript shell, `cartalith-native/godot-project/shell/**.gd`, all 388 `func`s the scan flagged, in 63 files (largest gaps
+first: `llm_assistant_window.gd` 30, `edge_sliders.gd` 22, `colour_paint_tool.gd`, `chronos_items.gd`, `chronos_prompt.gd`,
+`view3d_quadtree.gd`, `name_styles_window.gd`, `vault_side_panel.gd`, `chronos_lanes.gd`, `journey_crosshair.gd`,
+`markdown_editor.gd`, `vault_saf_android.gd`, `undo_group.gd`, then the nine each in `dcc_shell.gd`, `viewport_host.gd` and `app.gd`,
+and the rest down to one per file, including `right_dock.gd`, `menus.gd` and `workspaces/`). Comments only; no `.rs` file was
+touched, so no `cargo test` was run (nothing in the Rust suite can see a `.gd` comment).
+
+What was done: each flagged `func` was read (its body, and the lines around it where the body did not say why) before a `##` doc
+was written: what it does, why, and what it must never do (a null that must not be read as zero, a handler that must not run
+twice, a call that must not happen while a generation holds the engine). A constant that had no source says "judgement, source
+not recorded". The docs were inserted by a script keyed on line number AND function name, which refuses to write if the
+line is not that function, so none landed on the wrong `func`.
+
+How it was checked: every changed `.gd` equals its `HEAD` text with every comment line (`#` and `##`) removed, line for line (63
+files, 0 differences; one comment line was MOVED, below, which that check ignores by design). Every touched `.gd` and
+`shell/app.gd` parse-checks with the Godot 4.7.2 console exe (`--headless --check-only --script`, the class cache copied from
+the main tree into the worktree, nothing of it staged; a deliberately broken script was run first to see that the check does
+fail on a parse error). `find_gaps.py` shell scan: 388 undocumented before, 0 after (its heuristic: a `func` with no comment
+line directly above it).
+
+Corrections made while reading:
+
+- `vault_side_panel.gd`: the sentence "Builds the tab row and the body. Call once..." sat above `_process`, five functions
+  above the `setup()` it describes; it was moved onto `setup()` (comment only).
+- `chronos_prompt.gd`: my first draft of `Dot._init`'s doc contradicted the class doc ("7 px"); the control is 9 px with a 7 px
+  disc inside it, which both now say.
+- Four of my first drafts claimed more than the code shows and were cut back to what it does: `edge_sliders.gd::_colour_tool`
+  (what its null means), `name_styles_window.gd::_delete_selected` (a "no delete button" it does not show),
+  `undo_group.gd::_has_tagged` (its caller filters the spent-group list with it; budget trimming is not what it is for) and
+  `view3d_quadtree.gd::_ask` (why the worker refuses).
+
+Defects noticed and not fixed (see `OUTSTANDING_WORK.md`, Discipline):
+
+- `right_dock.gd::setup`'s world-replaced handler resets the river, settlement, landmark, icon, label and POI contexts and
+  the way draft, but `CTX_ROUTE`, `CTX_FACTION`, `CTX_MEASURE`, `CTX_CONFLICT`, `CTX_REGION`, `CTX_WILDLIFE` and `CTX_HISTORY` still
+  survive a regenerate holding an index into the world that is gone. The code's own comment says so ("same defect, unmeasured,
+  not fixed by this clause"); it is now a line in the backlog rather than only a comment.
+- `viewport_host.gd::_touch_press` and `_touch_motion` classify a touch from `_tp` state spread across five handlers; no probe
+  here exercised them, so the descriptions above are read from the code, not observed on a device.
+
+Counts (`find_gaps.py`, shell `func` scan): 388 undocumented before; 0 after. The Rust figures are unchanged from batch 36
+(108 items / 258 tests / 54 consts): no `.rs` file was touched.
+
+Next, in this order: `cartalith-urban` (26 / 192 / 24) and `cartalith-civ`'s `town_freeze*` and `urban_adapter*`,
+`cartalith-godot`'s `town_layout_bridge*` once the arm64 town investigation closes; `cartalith-engine` and
+`cartalith-terrain/src/hypsometry.rs` once the hypsometry lane closes; the generated files, at their capture scripts. The shell's
+`func` gap is closed; the scan does not see shell constants or tests, so `.gd` constants without a source remain an unmeasured
+gap (extend the scan before claiming the shell is annotated).

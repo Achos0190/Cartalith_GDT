@@ -74,6 +74,7 @@ var _kinds_version := -1
 static var _re: Dictionary = {}
 
 
+## Reads the colours from the current theme once; `refresh_palette` re-reads them.
 func _init() -> void:
 	_palette = palette()
 
@@ -124,6 +125,9 @@ func _sync_kinds(te: TextEdit) -> void:
 	_kinds_version = te.get_version()
 
 
+## Godot's per-line colouring hook: asks the cached line kinds (front matter, fence, normal), the link and match sources
+## for this line, and returns the colour at each place the role changes. A line outside the text, or no text edit,
+## answers an empty Dictionary; a line with no role is body-coloured.
 func _get_line_syntax_highlighting(line: int) -> Dictionary:
 	var te := get_text_edit()
 	if te == null or line < 0 or line >= te.get_line_count():

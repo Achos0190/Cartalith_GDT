@@ -700,6 +700,11 @@ func _government_label(roster: Dictionary) -> String:
 	return "Unknown form (%s), from a newer build" % key
 
 
+## Gives the dock its app and bridge and subscribes to the world signals: after a generation or when no world remains it
+## drops everything that points into the old world (the picked river, saved measurements, the pinned subject, the
+## settlement and the way draft), because an index or grid cell from a world that is gone would draw a plausible reading
+## over ground it was never made on. Other contexts that hold such indexes (route, faction, measure, conflict, region,
+## wildlife, history) are a known gap named in the comments below, not fixed here. Call once.
 func setup(a: DccApp, b: EngineBridge) -> void:
 	app = a
 	bridge = b
@@ -1549,6 +1554,7 @@ func release_events(owner: Node) -> void:
 	elif app != null:
 		_rebuild() # the strip's EVENTS tab goes
 
+## Removes and frees every child of the EVENTS tab body, if it exists, so it can be refilled.
 func _clear_events_body() -> void:
 	if _events_body == null:
 		return
@@ -1729,6 +1735,8 @@ func refresh_bookmark_star() -> void:
 	for b in _stars:
 		(b as Button).text = "★" if app.is_bookmarked(b.get_meta("subject", {})) else "☆"
 
+## A small chip button for the Context header, named, with a tooltip; on the tablet it is at least the row height square
+## so a finger can press it.
 func _header_button(parent: Control, node_name: String, text: String, on_press: Callable,
 		tip: String, accent := false) -> Button:
 	var b := DccWidgets.chip(parent, text, on_press, accent, 7, 2)
@@ -4890,6 +4898,8 @@ func delete_conflict(id: int) -> void:
 	if cw != null and is_instance_valid(cw) and cw.visible:
 		cw._refresh()
 
+## Tells the CIVIL workspace panel to refresh its conflicts list after this dock changed a conflict. Does nothing when
+## the panel is not built.
 func _conflicts_changed() -> void:
 	var civ = app.workspace_panel("civilization") if app.has_method("workspace_panel") else null
 	if civ != null and civ.has_method("refresh_conflicts"):
@@ -5109,6 +5119,8 @@ func _landmark_shown_label(lm: Dictionary) -> String:
 		return String(PinPaletteScript.label_for(String(lm["kind_override"])))
 	return _landmark_label(String(lm.get("kind", "")))
 
+## The display label of a landmark kind key from the engine's kind list, or the key capitalised when the engine does not
+## list it. Never an invented label.
 func _landmark_label(key: String) -> String:
 	for k in bridge.landmark_kinds():
 		if String((k as Dictionary).get("key", "")) == key:

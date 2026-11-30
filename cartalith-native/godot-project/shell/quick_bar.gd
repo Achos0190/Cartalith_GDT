@@ -137,6 +137,9 @@ var _notices_said := false
 ## Emitted whenever the stored pin list changed through this node.
 signal pins_changed
 
+## Builds the fixed chips: the Assistant chip first (so it is the first thing drawn in the cluster, hidden until an
+## assistant is live), then the others. Pins are inserted before the `+` chip, after it in tree order. It clips its
+## children so overflow never paints over the bar.
 func _init() -> void:
 	name = "QuickBar"
 	size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -235,9 +238,11 @@ func overflow_titles() -> PackedStringArray:
 func chips() -> Array[Button]:
 	return _chips
 
+## The `+` chip, which opens the customise window. Exposed for probes.
 func plus_chip() -> Button:
 	return _plus
 
+## The `...` chip, which lists the pins that did not fit. Exposed for probes.
 func more_chip() -> Button:
 	return _more
 
@@ -445,6 +450,7 @@ func _get_minimum_size() -> Vector2:
 		return Vector2.ZERO
 	return Vector2(_plus.get_combined_minimum_size().x, float(cell_px()))
 
+## Lays the chips out whenever Godot asks the container to sort its children.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_SORT_CHILDREN:
 		_layout()
@@ -547,6 +553,8 @@ func _on_more_pressed() -> void:
 	DccWidgets.style_popup(_more_menu)
 	_popup_under(_more_menu, _more)
 
+## A row of the overflow menu was chosen: Customise opens its window, the Assistant row opens the assistant, any other
+## row presses that pin through the same path a visible chip takes.
 func _on_more_item(id: int) -> void:
 	if id == ID_CUSTOMISE:
 		open_customise()
@@ -673,6 +681,8 @@ func open_chip_menu(chip: Button, pin_key: String) -> void:
 	DccWidgets.style_popup(_chip_menu)
 	_popup_under(_chip_menu, chip)
 
+## An item of a pin's own right-click menu: Customise opens the window; Remove, Move left and Move right change the pin
+## in the settings. A successful change rebuilds the chips and announces `pins_changed`.
 func _on_chip_menu_item(id: int) -> void:
 	if id == ID_CUSTOMISE:
 		open_customise()
@@ -733,6 +743,8 @@ func _fill_profile_rows(menu: PopupMenu) -> void:
 		menu.set_item_metadata(menu.item_count - 1, String(rows[i]["id"]))
 	menu.add_separator()
 
+## An item of the Assistant chip's menu: a profile switches the assistant's profile (a refusal is shown with its reason),
+## Customise opens the window, Hide hides the chip. It never sends anything to the model.
 func _on_assistant_menu_item(id: int) -> void:
 	if id >= ID_PROFILE_BASE and id < ID_PROFILE_BASE + 16:
 		var idx := _assistant_menu.get_item_index(id)

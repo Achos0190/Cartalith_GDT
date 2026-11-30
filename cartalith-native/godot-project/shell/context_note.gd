@@ -72,6 +72,7 @@ const VaultFolderPick := preload("res://shell/vault_folder_pick.gd")
 const VaultTemplateChooser := preload("res://shell/vault_template_chooser.gd")
 
 
+## Keeps the app the note frame reads from. The frame's structure is built later, by `build`, once.
 func _init(a) -> void:
 	app = a
 

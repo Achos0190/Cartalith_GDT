@@ -112,9 +112,11 @@ func cancel() -> void:
 	_to = -1
 	active = false
 
+## The component of `p` along the list's axis: x for a horizontal list (the bar), y for a vertical one (the drawer).
 func _axis(p: Vector2) -> float:
 	return p.x if _horizontal else p.y
 
+## The centre of control `c` along the list's axis, in global coordinates, for choosing the drop gap.
 func _centre(c: Control) -> float:
 	var r := c.get_global_rect()
 	return _axis(r.get_center())

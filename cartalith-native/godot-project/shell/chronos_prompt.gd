@@ -174,22 +174,31 @@ func _link(parent: Control, text: String, on_press: Callable) -> Button:
 	b.custom_minimum_size.y = maxf(b.custom_minimum_size.y, float(tap_h()))
 	return b
 
+## The shell viewport's height, or 600 px (judgement, source not recorded) when there is no shell, used to cap the
+## dialog's height.
 func _view_h() -> float:
 	return float(_shell.get_viewport_rect().size.y) if _shell != null else 600.0
 
+## The identity of one candidate timeline: its note path, its form and its ordinal in that note, joined by `|`. Per-line
+## state (choice, open line, undo token) is keyed by it, so it must not depend on the display name.
 func _key(c: Dictionary) -> String:
 	return "%s|%s|%d" % [String(c["rel"]), String(c["form"]), int(c["ordinal"])]
 
+## The choice a line starts on: `link` for a note already linked to a map item that is not private, otherwise `keep`.
+## Never `import`: importing changes the timeline, so it is only ever chosen by the user.
 func _default_choice(c: Dictionary) -> String:
 	if bool(c.get("linked", false)) and not c.has("private"):
 		return "link"
 	return "keep"
 
+## The engine bridge through the shell, or null without a shell. Callers must handle null, not assume a world.
 func _bridge() -> Object:
 	if _shell == null or not _shell.has_method("_find_engine_bridge"):
 		return null
 	return _shell._find_engine_bridge()
 
+## Rebuilds every timeline line from `_cands` (freeing the old ones) and the summary count, or shows "No timelines
+## found." for none. Called after any decision so the lines show the new standing.
 func _build_cards() -> void:
 	for ch in _cards.get_children():
 		_cards.remove_child(ch)
@@ -218,6 +227,9 @@ func _verdict(c: Dictionary) -> String:
 		return "%d–%d" % [int(c["year_min"]), int(c["year_max"])]
 	return ""
 
+## Builds one timeline as a line (dot, name, private pill, count and verdict, chevron) and, when it is the open one, its
+## detail beneath. The choice for the line is created on first sight from `_default_choice` and kept in `_choice`, so a
+## rebuild never resets what the user picked.
 func _card(c: Dictionary) -> void:
 	var key := _key(c)
 	if not _choice.has(key):
@@ -318,10 +330,13 @@ func _pill(text: String, token: String) -> Control:
 ## ring while it is new.
 class Dot extends Control:
 	var settled := false
+	## A 9 px square (room for the 7 px disc) that does not take the pointer, so a press on the dot reaches its line.
 	func _init() -> void:
 		custom_minimum_size = Vector2(9, 9)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	## Draws a filled disc (3.5 px radius, `text_secondary`) when settled, otherwise an accent ring (3 px radius, 1.5 px
+	## line). Colours come from theme tokens, never literals.
 	func _draw() -> void:
 		var c := size * 0.5
 		if settled:
@@ -564,6 +579,10 @@ class Preview extends Control:
 	var bands: Array = []
 	var lo := 0.0
 	var hi := 1.0
+	## Gives the preview its data: the events already on the timeline (`existing`), the incoming ones (`inc`, with any
+	## `@` period removed, since a period is a band and would cover the axis) and the strip's bands. The axis is the
+	## strip's own track widened only as far as the incoming events reach, and the existing marks are cut to that axis. A
+	## degenerate axis is widened by 1 so `_x` never divides by zero.
 	func setup(existing: Array, inc: Array, p_bands: Array = [], track_lo: int = 0, track_hi: int = 0) -> void:
 		# a Chronos `@` period (`period`, from `timelines_scan`) is a band, not an event: as a dashed range it covered the axis
 		incoming = inc.filter(func(e): return not bool((e as Dictionary).get("period", false)))
@@ -583,8 +602,12 @@ class Preview extends Control:
 		have = existing.filter(func(e): return float(e["start_year"]) >= lo and float(e["start_year"]) <= hi)
 		custom_minimum_size = Vector2(160, 44)
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
+	## Maps a year to an x on the axis, 10 px in from each edge. Needs `hi > lo`, which `setup` guarantees.
 	func _x(y: float) -> float:
 		return 10.0 + (y - lo) / (hi - lo) * maxf(size.x - 20.0, 1.0)
+	## Draws the preview: period bands, the existing marks filled in the upper row, the incoming ones as dashed accent
+	## outlines in the lower row (a ring when under 3 px wide, a box otherwise), then the axis with nice-step year ticks.
+	## A year label is skipped when it would touch the previous one. Read-only: it draws and changes nothing.
 	func _draw() -> void:
 		var sec := DccTheme.c("text_secondary")
 		var acc := DccTheme.c("accent")
@@ -634,11 +657,15 @@ class Preview extends Control:
 				last_x = lx + tw
 			t += step
 
+## Removes and frees every child of `n`. Used to empty the action row before it is refilled.
 func _clear(n: Node) -> void:
 	for ch in n.get_children():
 		n.remove_child(ch)
 		ch.queue_free()
 
+## Re-sync: asks the engine for the plan of what would be added, removed or changed on the map item the user picked, and
+## shows it in `out` with its actions in `acts`. Without a picked map item or on an engine error it says so in `out`. It
+## applies nothing itself.
 func _show_resync(c: Dictionary, key: String, out: Label, acts: Container) -> void:
 	_clear(acts)
 	var b := _bridge()
@@ -690,6 +717,9 @@ func _show_resync(c: Dictionary, key: String, out: Label, acts: Container) -> vo
 		if _on_change.is_valid():
 			_on_change.call())
 
+## Compare founding: asks the engine to compare the note's founding events with the picked settlement's founding year and
+## shows the verdict in `out`. It needs a settlement, and says so in `out` otherwise. Read-only until an action is
+## pressed.
 func _show_founding(c: Dictionary, key: String, out: Label, acts: Container) -> void:
 	_clear(acts)
 	var b := _bridge()
@@ -745,6 +775,9 @@ func _show_founding(c: Dictionary, key: String, out: Label, acts: Container) -> 
 			out.text = "Founding year restored."
 			_clear(acts)))
 
+## Fills the entity picker with the world's settlements (and the other kinds the engine lists), each carrying its kind,
+## id and label as metadata, and preselects the note's existing link if it has one, else the shell's current selection.
+## Does nothing without a bridge.
 func _fill_entities(opt: OptionButton, c: Dictionary) -> void:
 	var b := _bridge()
 	if b == null:
@@ -822,12 +855,17 @@ func _apply(c: Dictionary, key: String, stl: Label, undo: Button, warn: Label) -
 	if _on_change.is_valid():
 		_on_change.call()
 
+## The knowledge link already attached to the note at `rel`, or an empty Dictionary. An empty result means "not linked",
+## never a link to something.
 func _existing_link(b: Object, rel: String) -> Dictionary:
 	for l in b.vault_all_links():
 		if String((l as Dictionary).get("path", "")) == rel:
 			return l
 	return {}
 
+## Undoes the decision recorded under `key` through the engine's undo token. When that line had made its own knowledge
+## link it detaches it too; a link that existed before the prompt is never touched. The `undone` text is shown only when
+## the engine accepted the undo.
 func _do_undo(key: String, stl: Label, undo: Button) -> void:
 	var b := _bridge()
 	if b == null or not _undo.has(key):
@@ -852,6 +890,9 @@ func _do_undo(key: String, stl: Label, undo: Button) -> void:
 		if _on_change.is_valid():
 			_on_change.call()
 
+## The footer action: applies `word` (Keep) to every undecided timeline, marks each decided, flags the world dirty, calls
+## the change hook and rebuilds the lines with the count. It skips decided ones and never imports; there is no bulk
+## import by design.
 func _bulk(word: String) -> void:
 	var b := _bridge()
 	if b == null:

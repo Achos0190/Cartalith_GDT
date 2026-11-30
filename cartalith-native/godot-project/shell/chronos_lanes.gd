@@ -99,16 +99,22 @@ var _plot_x1 := 1.0
 var _press := Vector2.ZERO
 var _pressing := false
 
+## Names the canvas and makes it take the pointer (a press on it picks a mark, so it must not fall through to the map
+## beneath).
 func _init() -> void:
 	name = "ChronosLanes"
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
+## The mono font of the theme, the one the whole timeline strip is lettered in.
 func _font() -> Font:
 	return DccTheme.mono()
 
+## The font size for the lanes: the theme role `fs_timeline`, never below 9 px (a labelled floor; judgement, source not
+## recorded).
 func _fs() -> int:
 	return maxi(9, DccTheme.role_px("fs_timeline"))
 
+## The width in pixels of `s` in the lane font, used to decide whether a label fits before a mark.
 func _tw(s: String) -> float:
 	return _font().get_string_size(s, HORIZONTAL_ALIGNMENT_LEFT, -1, _fs()).x
 
@@ -124,13 +130,18 @@ func set_model(p_level: int, p_lo: int, p_hi: int, p_cursor: int, p_bands: Array
 	_layout()
 	queue_redraw()
 
+## Moves the cursor year and redraws; nothing else about the canvas changes, so a cursor drag costs only a redraw and no
+## re-layout.
 func set_cursor(y: int) -> void:
 	cursor_year = y
 	queue_redraw()
 
+## Maps a year to an x on the plot. Needs `hi > lo`, which `set_data` guarantees by widening a degenerate range.
 func _x(year: float) -> float:
 	return _plot_x0 + (year - float(lo)) / float(hi - lo) * (_plot_x1 - _plot_x0)
 
+## The year an item ends: its `end_year`; the track's end for an open-ended item (but never before its start); its start
+## for a point.
 func _end_of(it: Dictionary) -> float:
 	if it.has("end_year"):
 		return float(it["end_year"])
@@ -138,6 +149,7 @@ func _end_of(it: Dictionary) -> float:
 		return maxf(float(hi), float(it["start_year"]))
 	return float(it["start_year"])
 
+## True for an item that has an end or is open-ended; false for a point event. Decides bar versus dot.
 func _is_range(it: Dictionary) -> bool:
 	return it.has("end_year") or bool(it.get("open_end", false))
 
@@ -237,11 +249,14 @@ func _layout() -> void:
 		y += lh
 	custom_minimum_size.y = y + 2.0 + AXIS_ROOM
 
+## On a resize, re-lays the marks out and redraws, so labels are re-decided for the new width.
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
 		_layout()
 		queue_redraw()
 
+## The colour of an item: its own `color` (a Chronos colour name or a valid HTML colour), else `fallback`. An unknown or
+## invalid name falls back, it is never turned into a made-up colour.
 func _tint(it: Dictionary, fallback: Color) -> Color:
 	var c := String(it.get("color", ""))
 	if c == "":
@@ -261,6 +276,8 @@ static func origin_of(it: Dictionary) -> String:
 		return "note"
 	return "gen"
 
+## Draws the whole canvas: period bands behind everything, the axis with year ticks, the lanes with their marks and
+## labels, the cursor line and the count line. Pure drawing from state set by `set_data`; it changes nothing.
 func _draw() -> void:
 	var f := _font()
 	var fs := _fs()
@@ -363,6 +380,9 @@ func _pill(bar: Rect2, col: Color, filled: bool) -> void:
 		sb.border_color = col
 	draw_style_box(sb, bar)
 
+## Draws one mark: a bar (with an arrowhead when open-ended) for a range, otherwise a symbol that shows its origin: a
+## ring for a note event, a ring with a dot for a note that is also imported, a hollow diamond for an imported copy, a
+## filled dot for the world's own.
 func _draw_mark(m: Dictionary, f: Font, fs: int) -> void:
 	var it: Dictionary = m["item"]
 	var r: Rect2 = m["rect"]
@@ -453,6 +473,8 @@ func _nearest(hit: Array, p: Vector2) -> Dictionary:
 			best = m["item"]
 	return best
 
+## The tooltip for the point under the pointer: nothing over empty canvas, a count with "Press to list them" over several
+## marks, else the one item's description.
 func _get_tooltip(at_position: Vector2) -> String:
 	var hit := marks_at(at_position)
 	if hit.is_empty():
@@ -481,6 +503,9 @@ static func describe(it: Dictionary) -> String:
 		origin += " · " + String(it["rel"]).get_file().get_basename()
 	return "%s · %s (%s)%s" % [src if origin == "" else "Vault", String(it["title"]), when, origin]
 
+## Turns a left press and release into a click, or on the phone a vertical swipe (changes the level through `on_swipe`).
+## A movement beyond `DRAG_PX` is not a click, so a wobbling finger does not pick a mark. It consumes the press only,
+## never other buttons.
 func _gui_input(ev: InputEvent) -> void:
 	if ev is InputEventMouseButton and (ev as InputEventMouseButton).button_index == MOUSE_BUTTON_LEFT:
 		var mb := ev as InputEventMouseButton
@@ -502,6 +527,8 @@ func _gui_input(ev: InputEvent) -> void:
 			return
 		_click(mb.position)
 
+## A click or tap at `p`: on the phone, or at L0, one mark is picked as the nearest of those hit; a single hit goes to
+## `on_pick`; several (on a pointer) go to `on_cluster`; an empty click at L0 expands the strip through `on_expand`.
 func _click(p: Vector2) -> void:
 	var hit := marks_at(p)
 	# a finger on the phone takes the nearest mark (design: "a tap on a lane picks the nearest item within 22 px", "a tap

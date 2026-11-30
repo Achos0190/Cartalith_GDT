@@ -24,6 +24,8 @@ var _row: HBoxContainer
 var _title: Label
 
 
+## Builds the chip strip: hidden, marked as map chrome, taking the pointer, with a horizontal row of chips on a panel-
+## coloured rounded plate (6 px gaps, 10 px corners; judgement, source not recorded). It shows nothing until `show_for`.
 func _init() -> void:
 	name = "ElementChips"
 	set_meta("map_chrome", true)

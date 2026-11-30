@@ -874,6 +874,8 @@ func _update_builtin_label() -> void:
 	var kids := QuickBarRing.builtin_child_labels(app, parts[0], parts[1])
 	_builtin_lbl.text = "Built in, always first (%d): %s" % [kids.size(), ", ".join(PackedStringArray(kids))]
 
+## The set of command keys already pinned in the current target, as a Dictionary used as a set, for marking catalogue
+## rows pinned.
 func _pinned_keys() -> Dictionary:
 	var out := {}
 	for p in _pins_now():
@@ -966,12 +968,14 @@ func _on_catalogue_selected() -> void:
 		_detail.text = String(row.get("blurb", ""))
 	_sync_buttons()
 
+## The catalogue row now selected, or an empty Dictionary when none. Empty means no selection, never a default row.
 func _selected_row() -> Dictionary:
 	var sel := _catalogue.get_selected_items()
 	if sel.size() == 0 or sel[0] >= _cat_rows.size():
 		return {}
 	return _cat_rows[sel[0]]
 
+## The index of the selected pin in the pins list, or -1 when none. -1 is a real "none" and is never used as an index.
 func _selected_pin_index() -> int:
 	var sel := _pins_list.get_selected_items()
 	return -1 if sel.size() == 0 else int(sel[0])
@@ -1041,6 +1045,8 @@ func _move_in_target(key: String, delta: int) -> bool:
 		return DccSettings.quick_bar_share_move(_share_key, key, delta)
 	return DccSettings.quick_bar_move("dock" if _target == "dock" else "bar", key, delta)
 
+## Removes pin `key` from whichever list the window is editing: the replaced diagonal, a shared sub-ring, the dock or the
+## bar. Returns whether the setting changed.
 func _remove_in_target(key: String) -> bool:
 	if _target == "replace":
 		return DccSettings.quick_bar_replace_clear(_share_key)
@@ -1048,6 +1054,8 @@ func _remove_in_target(key: String) -> bool:
 		return DccSettings.quick_bar_share_remove(_share_key, key)
 	return DccSettings.quick_bar_remove("dock" if _target == "dock" else "bar", key)
 
+## Moves the selected pin up or down by `delta` in the current target and refreshes. Returns false when nothing is
+## selected or the move is refused, with no status line then.
 func _move(delta: int) -> bool:
 	var i := _selected_pin_index()
 	if i < 0:
@@ -1059,6 +1067,8 @@ func _move(delta: int) -> bool:
 	_changed(key)
 	return true
 
+## Removes the selected pin from the current target, says what was removed (or that the built-in slot is back for a
+## replace) and selects the neighbour that slid into the gap, so repeated Delete clears the list top to bottom.
 func _remove_selected() -> bool:
 	var i := _selected_pin_index()
 	if i < 0:
@@ -1082,6 +1092,9 @@ func _neighbour_after_remove(i: int) -> String:
 		return String(_pin_keys[i - 1])
 	return ""
 
+## Asks before clearing the current target: says so when it is already empty (replace targets say every diagonal already
+## shows its built-in slot), otherwise opens the confirmation with the count. It changes nothing itself; `_do_reset` does
+## after the confirmation.
 func _ask_reset() -> void:
 	var n := _pin_keys.size()
 	if _target == "replace":

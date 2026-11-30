@@ -2758,6 +2758,9 @@ static func is_generated_timeline(text: String) -> bool:
 	return false
 
 
+## Builds the note editor and its side panel in one host: side by side on a wide window, stacked on a narrow one or on
+## the phone. It first re-asks whether the open note is private (Ruling DP) and shows the notice, never assuming from an
+## earlier list. The editor is handed everything it needs from the vault as callables, since it holds no vault knowledge.
 func _build_editor_pane(parent: Control, docked: bool = false) -> void:
 	## Ruling DP (VE-9): the open note says so when it is private, whichever host it is in. Asked afresh (the
 	## text may have just been saved with or without a marker), never assumed from an earlier list.
@@ -2982,6 +2985,7 @@ func _side_wanted() -> bool:
 	return (not _phone) and size.x >= side_right_min_w()
 
 
+## Flips the side panel between shown and hidden.
 func _toggle_side_panel() -> void:
 	_set_side(not _side_wanted())
 

@@ -43,6 +43,7 @@ var _dim := Color.GRAY
 var _accent := Color.ORANGE
 var _panel := Color.BLACK
 
+## Names the tester, makes it full-rect and focusable, reads its colours from the theme tokens and builds its UI.
 func _ready() -> void:
 	name = "StylusTester"
 	mouse_filter = Control.MOUSE_FILTER_STOP
@@ -96,6 +97,8 @@ func bind_pen_link(link: PenLink) -> void:
 	link.pen_event.connect(func(_k, _d): _put("pen last", link.last_action() if link.last_action() != "" else _d))
 	_show_pen_link()
 
+## Puts the pen link's state, battery and firmware into the readout. A figure the link does not have is shown as a dash
+## with its reason, never as 0 or an empty string.
 func _show_pen_link() -> void:
 	var link := _pen_link
 	if link == null:

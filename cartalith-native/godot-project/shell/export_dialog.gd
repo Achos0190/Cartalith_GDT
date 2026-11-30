@@ -333,6 +333,7 @@ func _note(text: String) -> Label:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	return l
 
+## The index of the size tier named `tier_name` in `TIERS`, or 0 (the first tier) when the name is unknown.
 func _tier_index(tier_name: String) -> int:
 	for i in TIERS.size():
 		if TIERS[i][0] == tier_name:
@@ -493,6 +494,7 @@ func refresh() -> void:
 		_sizes.select(pick)
 	_redraw_state()
 
+## The pixel width of the selected size, or 0 when none is selected. 0 is the "no size" value and must never be exported.
 func _selected_width() -> int:
 	if _sizes == null or _sizes.selected < 0 or _sizes.selected >= _widths.size():
 		return 0
@@ -612,11 +614,14 @@ func start_export() -> void:
 		return
 	_begin_export()
 
+## The user agreed to replace the existing file: restores the dialog's exclusivity and starts the export.
 func _on_overwrite_yes() -> void:
 	_overwrite_dlg = null
 	_restore_exclusive()
 	_begin_export()
 
+## The user declined to replace the file: restores the dialog's exclusivity and says nothing was replaced. Nothing is
+## written.
 func _on_overwrite_no() -> void:
 	_overwrite_dlg = null
 	_restore_exclusive()

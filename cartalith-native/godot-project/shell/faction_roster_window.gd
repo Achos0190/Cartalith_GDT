@@ -980,6 +980,9 @@ func _sync_remove_button() -> void:
 		+ "+ Add faction makes one.") if none_left else "Removes the highest-numbered faction; its settlements and territory become Unclaimed."
 
 
+## Rebuilds the faction list: one row per faction with its banner, name, settlement count and population, the selected
+## one drawn as the selected-row shape. With no factions it says why (no world, or none). On a detached module host it
+## redraws that host's panel instead and returns.
 func _rebuild_list() -> void:
 	_sync_remove_button()
 	## PC-10: on a detached module host the panel redraws instead (`module_refresh`).

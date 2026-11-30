@@ -28,9 +28,11 @@ var _redo_sig := ""
 ## The most steps kept. A labelled judgement: a person records a handful of years; 50 bounds a long session.
 const MAX_STEPS := 50
 
+## True when there is a recorded year to take back.
 func can_undo() -> bool:
 	return cursor > 0
 
+## True when an undone year can be recorded again.
 func can_redo() -> bool:
 	return cursor < hist.size()
 
@@ -44,6 +46,8 @@ func _sig() -> String:
 	return "%s|%s|%s|%d|%d" % [str(st.get("depth", "")), str(st.get("way_depth", "")),
 		str(st.get("annotation_depth", "")), int(app.look_history.cursor), int(app.undo_groups.cursor)]
 
+## True when any other history (the look history, the engine's, or an undo group) has a step to undo. It decides whether
+## Edit > Undo belongs to this history or to one of those.
 func _others_can_undo() -> bool:
 	return app.look_history.can_undo() or app.bridge.can_undo() or app.undo_groups.wants_undo()
 
@@ -60,9 +64,11 @@ func wants_redo() -> bool:
 	return _redo_sig == _sig() or not (app.look_history.can_redo() or app.bridge.redo_available()
 		or app.undo_groups.wants_redo())
 
+## The label of the year the next Undo takes back, or "" when none.
 func undo_label() -> String:
 	return String((hist[cursor - 1] as Dictionary).get("label", "")) if can_undo() else ""
 
+## The label of the year the next Redo records again, or "" when none.
 func redo_label() -> String:
 	return String((hist[cursor] as Dictionary).get("label", "")) if can_redo() else ""
 

@@ -196,6 +196,8 @@ func write_param(key: String, value) -> bool:
 	_note_param(key, old, b.param_get(key))
 	return true
 
+## Records a parameter change in the open group: a key already recorded keeps its FIRST old value and takes the new
+## `new_value`, so a group that changes a key twice undoes to what it was before the group, not to the middle value.
 func _note_param(key: String, old, new_value) -> void:
 	for m in _open["params"]:
 		if String(m["key"]) == key:
@@ -348,6 +350,8 @@ func redo() -> Dictionary:
 		g["after_undo"] = _redo_tops()
 	return _result(g, r)
 
+## The summary a closed group reports: ok and the reason, its label, how many height, way, annotation, look, paint and
+## parameter members it holds, and whether it changed the world. Counts only; it holds no member data.
 func _result(g: Dictionary, r: Dictionary) -> Dictionary:
 	var kinds: Array = g["engine_kinds"]
 	return {
@@ -428,10 +432,14 @@ func label_of(id: int) -> String:
 			return _display_label(g)
 	return "a grouped change"
 
+## The refusal text when a single step belongs to a group: it names the group and says Edit > Undo or Redo takes it whole
+## once the later edits are undone or redone.
 func _split_reason(id: int, what: String) -> String:
 	return "Not done: that step is part of \"%s\", which is one step. Edit > %s takes it whole once the later edits are %s." % [
 		label_of(id), what, "undone" if what == "Undo" else "redone"]
 
+## The group's label, with " (settings only)" added when it changed the world, so the history says which groups cannot be
+## fully undone.
 func _display_label(g: Dictionary) -> String:
 	return String(g["label"]) + (" (settings only)" if bool(g["world_changed"]) else "")
 
@@ -500,6 +508,7 @@ func _world_marker() -> String:
 			floor_seq = int(r["seq"])
 	return "%d|%d" % [b.world_gen.get_instance_id() if b.world_gen != null else 0, floor_seq]
 
+## The engine bridge from the app, or null with no app.
 func _bridge():
 	return app.bridge if app != null else null
 
@@ -518,6 +527,7 @@ func _paint_tool():
 func paint_tool():
 	return _paint_tool()
 
+## How many member steps the group holds across the engine, the look history, the paint stack and the parameters.
 func _member_count(g: Dictionary) -> int:
 	return (g["engine"] as Array).size() + (g["look"] as Array).size() + (g["paint"] as Array).size() + (g["params"] as Array).size()
 
@@ -718,6 +728,9 @@ func _prune() -> void:
 	## Spent groups whose tagged entries are all gone guard nothing.
 	_spent = _spent.filter(func(s): return _has_tagged(s))
 
+## Whether group `g` can still be undone as one: every engine step is still a live reversible ledger row, every look and
+## paint step is still on its applied stack, and the group's floor steps are still there. Any missing member means the
+## group is no longer on top and Ctrl+Z must not take it.
 func _alive_applied(g: Dictionary) -> bool:
 	var live := {}
 	for r in _bridge().undo_ledger():
@@ -750,6 +763,8 @@ func _alive_applied(g: Dictionary) -> bool:
 	var fp := int(g["floor"]["paint"])
 	return fp == 0 or fp in applied_paint
 
+## Whether group `g` can still be redone as one: its look and paint steps are still on the redo side of their stacks and
+## its first engine step is still the first redo offer. False when it was never undone.
 func _alive_undone(g: Dictionary) -> bool:
 	var then: Dictionary = g.get("after_undo", {})
 	if then.is_empty():
@@ -778,6 +793,8 @@ func _alive_undone(g: Dictionary) -> bool:
 			return false
 	return true
 
+## Whether any look-history or paint entry is still tagged with this group's id, or its engine redo offer is still on
+## top. The spent-group list is filtered with it, so a spent group whose tagged entries are all gone guards nothing.
 func _has_tagged(g: Dictionary) -> bool:
 	var id := int(g["id"])
 	for e in app.look_history.entries:
@@ -812,6 +829,9 @@ func _run(g: Dictionary, undo_side: bool) -> Dictionary:
 	_busy = false
 	return r
 
+## Runs one direction (undo or redo) over every member of group `g`: engine steps, then look, paint and parameter writes,
+## each through the stack it came from. Each step done pushes its inverse on a list, so a failure part-way rolls the
+## whole group back and reports the reason. `_tick` lets a test make step `fail_at_step` fail.
 func _run_steps(g: Dictionary, undo_side: bool) -> Dictionary:
 	_step_count = 0
 	var b = _bridge()

@@ -825,6 +825,9 @@ func refresh_states() -> int:
 		_refresh_popup(popup as PopupMenu)
 	return seen.size()
 
+## Runs a menu popup's own `about_to_popup` handlers so its rows show live state (enabled, checked, readouts) before the
+## index reads them. It skips the handlers that would act (the unsafe-open list, the popup's own visibility handlers and
+## anonymous lambdas), so reading the menu never has a side effect.
 func _refresh_popup(popup: PopupMenu) -> void:
 	for c in popup.about_to_popup.get_connections():
 		var cb: Callable = c["callable"]

@@ -65,6 +65,9 @@ static func drop_focus(dlg: Window) -> void:
 	h.hide()
 	h.queue_free()
 
+## Relays a key pressed in an embedded context window to the main window's menu bar: when the key is a menu accelerator
+## (and not typing in a field), it activates the matching menu item and marks the key handled. Anything else, and any key
+## while typing, is left alone.
 func _unhandled_key_input(event: InputEvent) -> void:
 	var dlg := get_parent() as Window
 	if dlg == null or not dlg.is_embedded() or dlg.gui_disable_input or not (event is InputEventKey):

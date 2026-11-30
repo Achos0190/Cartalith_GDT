@@ -35,6 +35,8 @@ const FLAG_SUPPORTS_MOVE := 256
 var driver
 
 
+## Takes the driver (the Android one, or a probe's fake). With none, every op fails with a reason, so a build with no
+## driver is loud and not empty.
 func _init(p_driver = null) -> void:
 	driver = p_driver
 
@@ -193,6 +195,8 @@ func _op_list(limit: int, notes: bool = true) -> Dictionary:
 	return {"ok": true, "value": out}
 
 
+## Reads the note at `rel` as text. A missing or non-file path is `ok: false` (with `missing: true` for a deleted note,
+## which the Rust provider maps to NotFound, not to an I/O error); a driver failure is passed through unchanged.
 func _op_read(rel: String) -> Dictionary:
 	var r := _resolve(rel)
 	if not bool(r.get("ok", false)) or bool(r.get("is_dir", false)):
@@ -224,6 +228,8 @@ func _op_read_bytes(rel: String, max_len: int) -> Dictionary:
 	return {"ok": true, "value": b}
 
 
+## The modified time and length of `rel`, from the driver's stat. A value the provider does not know is 0 (unknown),
+## never a made-up time.
 func _op_meta(rel: String) -> Dictionary:
 	var r := _resolve(rel)
 	if not bool(r.get("ok", false)):
@@ -375,6 +381,9 @@ func _op_move(from: String, to: String) -> Dictionary:
 	return _copy_delete(from, to, to_name, id, String(dir["id"]))
 
 
+## The last rung of a move for a note: copies the text to a new document, reads it back and checks it equals the source,
+## and only then deletes the original. A copy that does not verify is deleted and the move fails with the original
+## untouched; an original that cannot be deleted is reported as a failure naming both places, never as a clean success.
 func _copy_delete(from: String, to: String, to_name: String, src_id: String, dst_dir_id: String) -> Dictionary:
 	var rd: Dictionary = driver.read_text(src_id)
 	if not bool(rd.get("ok", false)):
@@ -449,6 +458,9 @@ func _walk_dir(dir_id: String, rel: String, out: Array) -> Dictionary:
 	return {"ok": true}
 
 
+## The folder form of `_copy_delete`: lists the tree, refuses before copying a byte when it holds anything that is not a
+## `.md` note (this storage can only copy text), then copies every note into a new tree, verifies each and deletes the
+## originals.
 func _copy_delete_dir(from: String, to: String, src_id: String, dst_parent_id: String, to_name: String) -> Dictionary:
 	var entries: Array = []
 	var walked := _walk_dir(src_id, "", entries)

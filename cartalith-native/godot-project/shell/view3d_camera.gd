@@ -104,9 +104,12 @@ func set_world(gw: int, gh: int, cell_metres: float) -> void:
 	world_w_m = float(gw) * cell_m
 	world_h_m = float(gh) * cell_m
 
+## True once the world's width and height in metres are known. Before that the limits are meaningless and callers must
+## not use them.
 func has_world() -> bool:
 	return world_w_m > 0.0 and world_h_m > 0.0
 
+## The world's diagonal in metres, the unit the distance limits are written in.
 func world_diagonal() -> float:
 	return sqrt(world_w_m * world_w_m + world_h_m * world_h_m)
 
@@ -114,6 +117,7 @@ func world_diagonal() -> float:
 func min_dist() -> float:
 	return min_span_m * 0.5 / tan(deg_to_rad(FOV_DEG) * 0.5)
 
+## The perspective camera's farthest distance: `MAX_DIST_DIAGONALS` world diagonals, never below `min_dist()`.
 func max_dist() -> float:
 	return maxf(world_diagonal() * MAX_DIST_DIAGONALS, min_dist())
 
@@ -122,6 +126,8 @@ func max_dist() -> float:
 func min_ortho() -> float:
 	return min_span_m
 
+## The orthographic view's greatest height: the span the perspective camera sees at its farthest distance, never below
+## the minimum span, so the two cameras agree at the limit.
 func max_ortho() -> float:
 	return maxf(world_diagonal() * MAX_DIST_DIAGONALS * 2.0 * tan(deg_to_rad(FOV_DEG) * 0.5), min_span_m)
 
@@ -289,6 +295,7 @@ func clamp_to_ground(surface: Callable) -> int:
 			dist = minf(dist * CLAMP_DIST_STEP, max_dist())
 	return steps
 
+## Keeps the pivot point inside the world's extent, so the camera cannot be dragged off the map.
 func _clamp_pivot() -> void:
 	pivot_x = clampf(pivot_x, 0.0, world_w_m)
 	pivot_z = clampf(pivot_z, 0.0, world_h_m)

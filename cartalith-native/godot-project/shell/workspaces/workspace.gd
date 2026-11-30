@@ -376,6 +376,9 @@ func command_rows() -> Array:
 	_collect_commands(self, out, {})
 	return out
 
+## Walks the node tree under `n` and collects, once per slug, every live button that carries command metadata, as a row
+## with its button. A button queued for deletion is skipped, so the command index never offers a control that is about to
+## vanish.
 func _collect_commands(n: Node, out: Array, seen: Dictionary) -> void:
 	if n is BaseButton and n.has_meta(DccWidgets.COMMAND_META) and not n.is_queued_for_deletion():
 		var m: Dictionary = n.get_meta(DccWidgets.COMMAND_META)

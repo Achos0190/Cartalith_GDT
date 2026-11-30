@@ -46,6 +46,7 @@ var _btn_cancel: Button
 var _active := false
 
 
+## True while the crosshair mode is on.
 func is_active() -> bool:
 	return _active
 
@@ -55,10 +56,13 @@ func waypoints() -> PackedVector2Array:
 	return _pts.duplicate()
 
 
+## The bottom bar control, exposed so a probe can find its buttons.
 func bar() -> Control:
 	return _bar
 
 
+## Gives the overlay its app, bridge and planner, makes it full-rect, click-through and hidden, and builds the bar. Call
+## once.
 func setup(a: DccApp, b: EngineBridge, p: Node) -> void:
 	app = a
 	bridge = b
@@ -70,6 +74,9 @@ func setup(a: DccApp, b: EngineBridge, p: Node) -> void:
 	_build_bar()
 
 
+## Builds the bottom bar: a readout above two rows of buttons (Undo last and Add waypoint; Cancel and Commit journey),
+## bottom-anchored with a 12 px gutter (judgement, source not recorded), within thumb reach and clear of the map centre
+## where the crosshair is drawn. It takes the pointer (STOP) so a press on it never reaches the map.
 func _build_bar() -> void:
 	_bar = PanelContainer.new()
 	_bar.name = "CrosshairBar"
@@ -124,6 +131,8 @@ func _fit_bar() -> void:
 	_bar.offset_right = w * 0.5
 
 
+## Makes one bar button with the larger of `MIN_BTN` and the theme's button floor as its height, no focus, expanding
+## across its row, wired to `on_press`.
 func _mk(row: HBoxContainer, text: String, node_name: String, on_press: Callable) -> Button:
 	var b := Button.new()
 	b.text = text
@@ -159,12 +168,15 @@ func cancel() -> void:
 	app.open_journey_planner()
 
 
+## Leaves the mode without opening anything: inactive, hidden, no waypoints.
 func _end() -> void:
 	_active = false
 	visible = false
 	_pts = PackedVector2Array()
 
 
+## While active, redraws every frame so the crosshair follows the panning map. A regenerate takes the engine and voids
+## the stops, so it cancels the mode then (the same refusal the commit paths make).
 func _process(_dt: float) -> void:
 	if not _active:
 		return
@@ -175,10 +187,13 @@ func _process(_dt: float) -> void:
 	queue_redraw()
 
 
+## The grid cell under the centre of the map view, as the viewport reports it (`valid` false off the map).
 func _centre_point() -> Dictionary:
 	return app.viewport.grid_at_view_centre()
 
 
+## Adds the cell under the crosshair as the next waypoint. Off the map, or within `SAME_POINT_CELLS` of the last
+## waypoint, it adds nothing and says why in the readout.
 func _add() -> void:
 	var c := _centre_point()
 	if not bool(c.get("valid", false)):
@@ -192,6 +207,7 @@ func _add() -> void:
 	_refresh()
 
 
+## Removes the last waypoint. Nothing with no waypoints.
 func _undo() -> void:
 	if _pts.size() == 0:
 		return
@@ -216,11 +232,14 @@ func _commit() -> void:
 	app.open_journey_planner_with_route(idx)
 
 
+## Shows a line in the readout; skipped before the bar is built.
 func _set_hint(text: String) -> void:
 	if _readout != null:
 		_readout.text = text
 
 
+## Updates the bar from the waypoint count: Undo needs one, Commit needs two, the add button says "Add start" for the
+## first, and the readout tells the person what to do next.
 func _refresh() -> void:
 	var n := _pts.size()
 	_btn_undo.disabled = n == 0
@@ -236,6 +255,8 @@ func _refresh() -> void:
 	_readout.text = t
 
 
+## Draws the crosshair at the view centre and the waypoints so far, joined by straight legs (the engine's route is only
+## drawn after Commit), in the map's own frame. Does nothing when inactive or without a viewport.
 func _draw() -> void:
 	if not _active or app == null or app.viewport == null:
 		return

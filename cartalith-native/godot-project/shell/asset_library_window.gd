@@ -506,6 +506,8 @@ class PhoneDropStrip extends HFlowContainer:
 	var owner_window: AssetLibraryWindow
 	var _shown := false
 
+	## While a drag of asset ids is in flight, shows the strip (filling it once with one row per collection) and hides it
+	## again when the drag ends. It does nothing for any other drag, and the strip takes no layout space outside a drag.
 	func _process(_delta: float) -> void:
 		var vp := get_viewport()
 		var d: Variant = vp.gui_get_drag_data() if vp != null and vp.gui_is_dragging() else null

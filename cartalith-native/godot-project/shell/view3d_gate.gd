@@ -382,6 +382,7 @@ func _setup(sv: SubViewport) -> void:
 	_root.add_child(_cam)
 	_cam.current = true
 
+## Frees the measurement's scene root and its camera reference. A measurement must leave nothing in the tree.
 func _teardown() -> void:
 	if _root != null:
 		_root.queue_free()
@@ -630,6 +631,8 @@ func run(sv: SubViewport) -> Dictionary:
 	Engine.max_fps = max_fps
 	return _stamp(r)
 
+## Adds the tier and the cause from `classify` to a measurement result and returns it, so every result carries its
+## verdict.
 func _stamp(r: Dictionary) -> Dictionary:
 	var c := classify(r)
 	r["tier"] = c["tier"]

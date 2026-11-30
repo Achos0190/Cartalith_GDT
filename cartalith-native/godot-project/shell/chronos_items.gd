@@ -217,6 +217,9 @@ func _on_selection(_sel: Dictionary) -> void:
 		_last_sel = k
 		_refresh.call_deferred()
 
+## Lets go of everything outside this node that still points at it: releases the EVENTS tab it may hold in the right dock
+## and disconnects from the shell's signals. It must do this, because a rebuilt strip frees this ladder while the shell
+## lives on, and a dangling connection would call a freed node.
 func _exit_tree() -> void:
 	# a rebuilt strip frees this ladder while it holds the EVENTS tab; the dock frees the lent nodes and the new ladder
 	# (`_s_docked`) takes the tab again
@@ -233,6 +236,8 @@ func _exit_tree() -> void:
 		if _shell.has_signal("timeline_changed") and _shell.timeline_changed.is_connected(_on_cursor):
 			_shell.timeline_changed.disconnect(_on_cursor)
 
+## The engine bridge, or null when the shell has none or it has no world. Callers must treat null as "nothing to read",
+## never as an empty timeline.
 func _bridge() -> Object:
 	if _shell == null or not _shell.has_method("_find_engine_bridge"):
 		return null
@@ -249,6 +254,8 @@ func _on_records_changed() -> void:
 	if is_inside_tree():
 		_refresh_live.call_deferred()
 
+## Re-reads the records and restarts the vault scan, but only while this node is in the tree. It is the deferred target
+## of the records-changed handler, so it never runs inside the emit.
 func _refresh_live() -> void:
 	if is_inside_tree():
 		_refresh()
@@ -265,6 +272,8 @@ func _initial_level() -> int:
 	_s_level = clampi(DccSettings.timeline_level(0 if _compact else 1), 0, 1)
 	return _s_level
 
+## Persists the level through `DccSettings.set_timeline_level`, clamped to at most 1: L2 is a table opened on demand and
+## is never the level a device wakes up in. Skipped when unchanged, so no needless write.
 func _remember(l: int) -> void:
 	var rest := mini(l, 1)
 	if rest == _s_level:
@@ -272,6 +281,8 @@ func _remember(l: int) -> void:
 	_s_level = rest
 	DccSettings.set_timeline_level(rest)
 
+## Switches the ladder level (clamped to 0..2), remembers it, drops a cluster filter when leaving L2, moves the table
+## sheet to match and refreshes.
 func _set_level(l: int) -> void:
 	level = clampi(l, 0, 2)
 	_remember(level)
@@ -365,6 +376,8 @@ func go_down() -> bool:
 	_set_level(level - 1)
 	return true
 
+## Escape steps the ladder one level down while it is above L0 and visible, and marks the key handled only when it did.
+## It must not consume Escape otherwise, or it would eat the key from a dialog or the map.
 func _unhandled_key_input(ev: InputEvent) -> void:
 	if ev is InputEventKey and (ev as InputEventKey).pressed and not (ev as InputEventKey).echo \
 			and (ev as InputEventKey).keycode == KEY_ESCAPE and level > 0 and is_visible_in_tree():
@@ -582,6 +595,8 @@ func _pick_landmarks(b: Object, lo: int, hi: int) -> Array:
 	out.sort_custom(func(a, c): return int(a["start_year"]) < int(c["start_year"]))
 	return out
 
+## The Source column's word for an item: `Note (live)` for a vault note, `Imported`, or `Note + Imported` when a note is
+## also linked to an import, else `Cartalith` for the world's own events.
 func _source_word(it: Dictionary) -> String:
 	match String(it["source"]):
 		"Note":
@@ -590,6 +605,7 @@ func _source_word(it: Dictionary) -> String:
 			return "Note + Imported" if bool(it.get("also_linked", false)) else "Imported"
 	return "Cartalith"
 
+## The Kind column's word for an item: its lane name, with the `Notes` lane shown as `Note`.
 func _kind_word(it: Dictionary) -> String:
 	var lane := String(it.get("lane", ""))
 	return "Note" if lane == "Notes" else lane
@@ -613,6 +629,8 @@ func _filtered() -> Array:
 		out.append(d)
 	return out
 
+## How many of the four filter groups (kind, source, faction, search text) are restricting the table; the filter chip's
+## badge shows it.
 func _filter_count() -> int:
 	return (1 if not _s_kinds.is_empty() else 0) + (1 if not _s_sources.is_empty() else 0) + (1 if not _s_factions.is_empty() else 0) + (1 if _s_search.strip_edges() != "" else 0)
 
@@ -684,6 +702,9 @@ func _rebuild_menus(b: Object) -> void:
 		_s_factions = _s_factions.filter(func(f): return ids.has(int(f)))
 	_fill_menu("Faction", rows, _s_factions)
 
+## Rebuilds one filter menu (`Kind`, `Source` or `Faction`) as check items, ticking those in `active` and keeping the
+## popup open on a click so several values can be ticked. It first drops the old `id_pressed` connections, which would
+## otherwise stack up one per rebuild. The button text reads `which: all` or the count.
 func _fill_menu(which: String, rows: Array, active: Array) -> void:
 	var mb: MenuButton = _menus[which]
 	var pm := mb.get_popup()
@@ -722,6 +743,8 @@ static func _pill(mb: MenuButton, on: bool) -> void:
 		mb.add_theme_stylebox_override(st, sb)
 	mb.add_theme_color_override("font_color", DccTheme.c("text_bright" if on else "text_dim"))
 
+## A filter changed: re-derives the shown events, re-feeds the canvas with the current range and cursor year, and refills
+## the table.
 func _on_filters_changed() -> void:
 	_shown = _filtered()
 	var cur := int(_shell.tl_year()) if _shell != null else 0
@@ -749,6 +772,8 @@ static func mark_glyph(it: Dictionary) -> String:
 		return "▬" if o == "gen" else "▭"
 	return {"gen": "●", "note": "○", "imported": "◇", "both": "◉"}[o]
 
+## The When column text: the start year, `start-end` for a range, and `start-` (open dash) for an open-ended item. No end
+## is ever invented for a point event.
 func _when_text(it: Dictionary) -> String:
 	var s := str(int(it["start_year"]))
 	if it.has("end_year"):
@@ -757,6 +782,9 @@ func _when_text(it: Dictionary) -> String:
 		s += "–"
 	return s
 
+## Rebuilds the L2 table from `_shown`: titles, column widths (92 px for the first and 130 px for the third on,
+## judgement, source not recorded), one row per event with the item as metadata. It does nothing while the table is
+## hidden, so L0 and L1 pay nothing for it.
 func _fill_table() -> void:
 	if _table == null or not _table.visible:
 		return
@@ -841,12 +869,17 @@ func _tint_rows() -> void:
 				row.clear_custom_bg_color(c)
 		row = row.get_next()
 
+## The table's height: 200 px when it sits in a sheet or the docked tab; otherwise a share of the viewport height (a
+## different share on phone, tablet and desktop) clamped to 160..420 px. The shares and clamps are layout judgement,
+## source not recorded.
 func _table_height() -> float:
 	if _sheet != null or _docked != null:
 		return 200.0
 	var vh := float(get_viewport_rect().size.y) if is_inside_tree() else 800.0
 	return clampf(vh * (TABLE_SHARE_PHONE if _compact else (TABLE_SHARE_TABLET if DccTheme.is_tablet() else TABLE_SHARE)), 160.0, 420.0)
 
+## A click in the table: for the left button only, picks the selected row's item (moves the cursor to it). Other buttons
+## and an empty selection do nothing.
 func _on_table_clicked(_pos: Vector2, button: int) -> void:
 	if button != MOUSE_BUTTON_LEFT:
 		return
@@ -872,6 +905,8 @@ func _pick_item(it: Dictionary) -> void:
 	_picked.visible = level < 2
 	_canvas.queue_redraw()
 
+## A cluster of overlapping marks was pressed: remembers their keys as a filter, shows the `N events here` chip and opens
+## L2 so the table lists exactly those events.
 func _open_cluster(hit: Array) -> void:
 	_s_cluster = []
 	for it in hit:
@@ -956,9 +991,12 @@ func _start_scan() -> void:
 	if nxt >= 0:
 		get_tree().create_timer(SCAN_PAUSE_SEC).timeout.connect(_start_scan)
 
+## Redraws the ladder after a world generation (the signal's success flag is not needed: a failed generation just re-
+## reads what is there).
 func _refresh_after_generate(_ok: bool) -> void:
 	_refresh()
 
+## Restarts the vault scan after a world generation, since the candidates depend on the world's year range.
 func _scan_after_generate(_ok: bool) -> void:
 	_start_scan()
 
@@ -991,6 +1029,9 @@ func _update_badge() -> void:
 	var head := _badge.get_parent() as Control
 	head.visible = head.get_children().any(func(n): return n != _spacer and (n as Control).visible)
 
+## Opens the per-timeline prompt (`ChronosPrompt`) as a child of the shell, giving it the candidates, the change hook,
+## the events, the bands and the year range, centred at 760 x 560 px (420 x 760 on a phone; judgement, source not
+## recorded).
 func _open_prompt() -> void:
 	var d: AcceptDialog = ChronosPrompt.new()
 	_shell.add_child(d)

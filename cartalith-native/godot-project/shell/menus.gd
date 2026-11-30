@@ -1950,6 +1950,8 @@ const ID_EDIT_BOOKMARKS_MENU := 1301
 const BOOKMARK_NONE := "Select a settlement, faction, landmark, label, icon or pin to bookmark it."
 const ContextNoteScript := preload("res://shell/context_note.gd")
 
+## Adds the Bookmarks rows to the Edit menu: a "Bookmark the selection" toggle (Ctrl+B) and a Bookmarks submenu rebuilt
+## each time it is about to open from the saved list.
 func _build_bookmark_rows(p: PopupMenu) -> void:
 	p.add_separator()
 	_live(p, "Bookmark the selection", ID_EDIT_BOOKMARK, KEY_MASK_CTRL | KEY_B)
@@ -1989,6 +1991,8 @@ func _refresh_bookmarks_menu(bp: PopupMenu) -> void:
 			nm = String(_host.right_dock_ctrl.subject_name(m))
 		bp.add_item(nm if nm != "" else "%s %d" % [String(m["kind"]), int(m["id"])], ID_LIST_BOOKMARKS + 1 + i)
 
+## A bookmark row was chosen: selects that bookmark's subject (kind and id) in the host. An index outside the saved list
+## does nothing.
 func _on_bookmark_pick(id: int) -> void:
 	var i := id - ID_LIST_BOOKMARKS - 1
 	var marks: Array = _host.context_bookmarks
@@ -4412,6 +4416,8 @@ func _build_penlink_submenu(p: PopupMenu) -> void:
 	p.add_child(_penlink_popup)
 	p.add_submenu_item("Pen link (Stylo 2)", "PenLinkChoice")
 
+## Adds one submenu of the Pen link popup: the double-tap or slide action for one kind of tool (drawing, placing or
+## inspect), registered in `_pen_kind_popups` so the choice handler and probes can find it.
 func _add_pen_kind_submenu(what: String, kind: String) -> void:
 	var sm := PopupMenu.new()
 	sm.name = "Pen_%s_%s" % [what, kind]
@@ -7031,6 +7037,8 @@ func _on_map_view(id: int) -> void:
 		ID_WIN_ZOOM_OUT: vp.zoom_step(1.0 / ViewportHost.ZOOM_BUTTON_STEP)
 		ID_WIN_LAYERS: vp.layers_button_pressed.emit()
 
+## Adds the 3D view check row and the 3D capability submenu (a tier readout and "Re-test 3D") to the Window menu. The
+## rows only call the host; the 3D view itself lives in `view3d.gd`.
 func _build_view3d_rows(p: PopupMenu) -> void:
 	p.add_check_item("3D view", ID_WIN_VIEW_3D)
 	var row := p.item_count - 1
@@ -7099,6 +7107,9 @@ func _build_view3d_rows(p: PopupMenu) -> void:
 			vp0.set_3d(true)
 			vp0.view3d().request_force(-1 if id == ID_VIEW3D_FORCE_AUTO else id - ID_VIEW3D_FORCE_FIRST))
 
+## Builds the Window menu in three bands: MAP VIEW (fit, zoom, layers, 3D, diagnostics overlay), REGIONS (the five region
+## toggles with the Context panel submenu) and WORKSPACE (workspace, session mode, open windows, layouts, reset layout).
+## It keeps the popup for the layout capture, whose region flags live as this popup's check state.
 func _window(p: PopupMenu) -> void:
 	## Held for `_capture_layout()`/`_apply_layout()`: the five region flags a
 	## layout records live as this popup's own check state (kept honest by

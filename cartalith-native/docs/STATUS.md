@@ -1364,6 +1364,9 @@ most of the test drop is the uniform `Protects:` form on existing docs, not new 
 Batch 36 (same day, 169 files, same check): `cartalith-godot`, `-civ` (bar the town-freeze and urban-adapter paths and the generated
 goldens), `-llm`, `-llm-loopback`, `-spatial` and `-vault` now scan at or near 0; the Rust scan went to 108 items / 258 tests / 54
 consts. Left on purpose: `cartalith-urban`, the frozen-town files, `cartalith-engine`'s hypsometry lane, generated files.
+Batch 37 (same day, 63 files, comments only, no `.rs` touched so no `cargo test`): the GDScript shell's 388 undocumented `func`s are documented
+(scan: 388 to 0); checked by stripping `#` lines against `HEAD` in every touched `.gd` and by a Godot 4.7.2 `--check-only` parse of each plus `shell/app.gd`.
+The scan counts only a `func` with no comment above it, not shell constants or whether a comment is right; the Rust figures are as after batch 36.
 
 ## Milestone index (from the frozen ledger)
 

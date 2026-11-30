@@ -136,6 +136,9 @@ var reason := "no world yet"
 ## Nothing in the shell sets it; 0 is the shipped behaviour.
 var debug_level_offset := 0
 
+## Builds the one shared flat plane mesh (a patch of `PATCH_VERTS` vertices a side, in a unit square) and the window
+## material. The plane's box is made very tall because displacement moves vertices far outside it, and Godot would
+## otherwise cull the patch while it is on screen.
 func _ready() -> void:
 	_mesh = PlaneMesh.new()
 	_mesh.size = Vector2.ONE
@@ -154,6 +157,7 @@ func _ready() -> void:
 	_back_mi.visible = false
 	_win_mi.visible = false
 
+## Adds one mesh instance of the shared plane with `mat`, shadows off, and returns it.
 func _make_instance(mat: ShaderMaterial) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.mesh = _mesh
@@ -191,6 +195,7 @@ func set_exaggeration(x: float) -> void:
 	for m in [_win_mat, _back_mat]:
 		m.set_shader_parameter("exag", _exag)
 
+## The vertical exaggeration last set.
 func exaggeration() -> float:
 	return _exag
 
@@ -269,12 +274,15 @@ static func _tex_xform(nx: int, ny: int) -> Vector4:
 static func _texel_lod(n: int) -> float:
 	return maxf(0.0, log(float(n) / float(PATCH_VERTS - 1)) / log(2.0))
 
+## True once a world has been learnt (a grid and a metres-per-cell). Before that no window can be drawn or read.
 func world_known() -> bool:
 	return _gw > 0 and _cell_m > 0.0
 
+## The world grid size in cells as (width, height); (0, 0) until a world is known.
 func grid() -> Vector2i:
 	return Vector2i(_gw, _gh)
 
+## Metres per grid cell of the known world; 0.0 until known, never a default size.
 func cell_m() -> float:
 	return _cell_m
 
@@ -329,6 +337,8 @@ func _off_centre(w: Dictionary, pivot_cell: Vector2) -> float:
 	var cy := pivot_cell.y / span_y - (int(w["r0"]) + k * 0.5)
 	return maxf(absf(cx), absf(cy))
 
+## Starts a new mosaic build: lists the `k` by `k` tiles from (`c0`, `r0`) to build and resets the time spent. The build
+## itself runs a little each frame under a budget, so a window change never stalls a frame.
 func _start(t: Dictionary) -> void:
 	var todo: Array = []
 	for j in int(t["k"]):
@@ -459,6 +469,9 @@ func place(cam: Array, hag: float) -> void:
 	if not _win.is_empty():
 		_set_xf(_win_mi, _win, cam)
 
+## Places an instance over the window `f` (cells) in camera-relative metres: scales the unit plane to the window's size
+## and offsets it by the window's origin less the camera, so the camera stays at the origin and nothing loses precision
+## far from the world's origin.
 func _set_xf(mi: MeshInstance3D, f: Dictionary, cam: Array) -> void:
 	var ox: float = float(f["x0"]) * _cell_m - float(cam[0])
 	var oz: float = float(f["y0"]) * _cell_m - float(cam[2])

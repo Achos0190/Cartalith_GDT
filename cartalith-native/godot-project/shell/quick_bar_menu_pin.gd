@@ -53,12 +53,14 @@ func setup(app) -> void:
 	_hook_tree(app)
 	get_tree().node_added.connect(_on_node_added)
 
+## Hooks every PopupMenu already under `n`, recursively, so menus that exist before this helper starts are covered too.
 func _hook_tree(n: Node) -> void:
 	if n is PopupMenu:
 		hook(n as PopupMenu)
 	for c in n.get_children(true):
 		_hook_tree(c)
 
+## Hooks a PopupMenu that is added to the tree later (menus are built lazily), except the helper's own pin menu.
 func _on_node_added(n: Node) -> void:
 	if n is PopupMenu and n != _menu:
 		hook(n as PopupMenu)
@@ -70,6 +72,8 @@ func hook(p: PopupMenu) -> void:
 	p.set_meta(META_HOOKED, true)
 	p.window_input.connect(_on_popup_input.bind(p))
 
+## A right-click on a popup's focused row offers pin or unpin for that row's command. Any other input, and a click on no
+## row, is ignored. It never changes what the row itself does.
 func _on_popup_input(ev: InputEvent, p: PopupMenu) -> void:
 	if not (ev is InputEventMouseButton):
 		return
@@ -107,6 +111,8 @@ func offer(p: PopupMenu, id: int) -> bool:
 	_menu.popup(Rect2i(at, Vector2i.ZERO))
 	return true
 
+## The pin menu's choice: pins or unpins the row's command on the quick bar through the settings. A refusal is shown as a
+## warning with its reason (the bar is full, or it was not pinned), a success as a status line, and the bar is refreshed.
 func _on_choice(id: int) -> void:
 	if _row.is_empty():
 		return

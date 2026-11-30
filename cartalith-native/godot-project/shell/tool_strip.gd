@@ -430,6 +430,8 @@ func _add_param_chips(row: Dictionary) -> void:
 	_flow.add_child(plus)
 
 
+## Runs a stepper's callable in direction `dir` and redraws. Ignored while a generation runs, because the engine belongs
+## to the worker then.
 func _step(step: Callable, dir: int) -> void:
 	if app.bridge != null and app.bridge.generating:
 		return
@@ -444,11 +446,15 @@ func _run_verb(cb: Callable) -> void:
 	refresh()
 
 
+## The return arrow: disarms the tool by arming Inspect from the map, which drops the phone's sheet to its peek (Ruling
+## EJ item 2).
 func _on_disarm_pressed() -> void:
 	## Ruling EJ item 2: the return arrow arms a tool from the map, so it drops the sheet to peek.
 	app.call_arming_from_map(fan.toggle_inspect)
 
 
+## Polls about every `POLL_S` while visible: redraws when the strip's signature changed (so a value changed elsewhere
+## shows). Skipped while a generation runs.
 func _process(dt: float) -> void:
 	_acc += dt
 	if _acc < POLL_S or not is_visible_in_tree():
