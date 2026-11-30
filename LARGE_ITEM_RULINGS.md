@@ -2772,3 +2772,7 @@ The journey planner's river current comes only from a stretch's slope (`cartalit
 
 After IM-1..IM-6 (`972c73eb`): (1) **cap the channel current** at about 4 m/s (steep reaches read 4-8 m/s at p90; rapids are hazards, not speed), behind the same `civ.jp_river_current_im` switch; (2) **scope a hull-table rebalance** (the Longship is recommended on 47 of 47 offers): measure first, propose hull speeds, costs, cargo and draft limits per river size with sources, owner decides before any build; (3) **keep the planner reading around the carve-levelled beds** (56-62 % of navigable km level at 2048 from carving on the IH lowlands) -- no generation change; (4) **one river network**: River Transport routing and the river legs use the same drawn network, behind the same switch.
 
+## Ruling IP: the hull table (owner, 2026-11-30)
+
+`HULL_TABLE_SCOPE.md` (in `e3220679`) answered at its defaults **plus the Raft**: HQ1 the Longship rowed at 5.5 km/h on river stages, 11 at sea; HQ2 a draft per hull and a depth gate at 1.5 x draft; HQ3 add the Flatboat, the Dugout **and the Raft**; HQ4 the River Barge goes upstream only by towing, at 3 km/h everywhere until a towpath model exists (said in the trace); HQ5 price the party's own days into the hull cost; HQ6 the Keelboat's hold 12 t; HQ7 no sea hulls up rivers in this scope. Build HT-1 to HT-5 behind a hidden switch, new journeys only.
+
