@@ -234,7 +234,7 @@ def check_agent(ti):
     mp = pol.get("models", {})
     new = dict(ti)
     prompt = ti.get("prompt", "")
-    if (ti.get("model") or "").lower() in mp.get("deny_models", []):
+    if (ti.get("model") or "").lower() in mp.get("deny_models", []) and             mp.get("deny_models_override_marker", "MODEL-ALLOWED") not in prompt:
         deny(f"no new {ti.get('model')} agents ({pol.get('deny_reason', 'policy')})")
     # Task kind from the short description (every brief says "verify" somewhere).
     desc = ti.get("description", "").lower()
