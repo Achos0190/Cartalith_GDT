@@ -194,6 +194,19 @@ pub const REACH_KM: f64 = 20.0;
 /// whenever it binds, so the floor is never shown as a measured slope (scope §3.4).
 pub const SLOPE_MIN: f64 = 1e-5;
 
+/// **Ruling IO item 1**: the most a channel's current reads, m/s: `4.0`. A labelled
+/// judgement at the owner's "about 4 m/s" (Ruling IO, 2026-11-30): IM-6 read 4-8 m/s at
+/// p90 on steep reaches, where a real river's water is broken by rapids and pools rather
+/// than running that fast along a whole reach. Recalled, not re-checked in this pass:
+/// large rivers' mean channel velocities seldom pass 3-4 m/s even in flood (the lower
+/// Amazon and Mississippi run about 1.5-3 m/s), and Grant (1997, "Critical flow
+/// constrains flow hydraulics in mobile-bed streams", *Water Resources Research*
+/// 33(2)) finds steep mobile-bed channels self-limit near Froude 1, which for the 1-2 m
+/// depths of [`depth_m`]'s mid-size channels is about 3-4.5 m/s. Rapids stay a hazard
+/// (`River with Rapids`, a portage), never a speed. Must never raise a current: it only
+/// clamps [`current_ms`]'s answer from above.
+pub const CURRENT_CAP_MS: f64 = 4.0;
+
 /// The depth `d = c Q^f`, m, of a channel carrying `q_m3s` (clamped at 0).
 pub fn depth_m(q_m3s: f64) -> f64 {
     DEPTH_COEFF_C * q_m3s.max(0.0).powf(DEPTH_EXPONENT_F)
@@ -201,13 +214,15 @@ pub fn depth_m(q_m3s: f64) -> f64 {
 
 /// The current, m/s, of a wide channel carrying `q_m3s` on an energy slope `slope`
 /// (m/m): Manning's `v = R^(2/3) S^(1/2) / n` with the hydraulic radius taken as the
-/// depth ([`depth_m`]) and `S` floored at [`SLOPE_MIN`]. So `v ∝ Q^0.27 S^0.5`.
+/// depth ([`depth_m`]) and `S` floored at [`SLOPE_MIN`]. So `v ∝ Q^0.27 S^0.5`, capped at
+/// [`CURRENT_CAP_MS`] (Ruling IO item 1; read only under `civ.jp_river_current_im`, as
+/// every caller of this function is).
 /// `None` when either input is not finite (no measurement, never a still river).
 pub fn current_ms(q_m3s: f64, slope: f64) -> Option<f64> {
     if !q_m3s.is_finite() || !slope.is_finite() {
         return None;
     }
-    Some(depth_m(q_m3s).powf(2.0 / 3.0) * slope.max(SLOPE_MIN).sqrt() / MANNING_N)
+    Some((depth_m(q_m3s).powf(2.0 / 3.0) * slope.max(SLOPE_MIN).sqrt() / MANNING_N).min(CURRENT_CAP_MS))
 }
 
 /// The speed a crew still makes upstream by hauling from the bank (tracking, the
@@ -285,6 +300,13 @@ mod tests {
         assert_eq!(current_ms(f64::NAN, 1e-4), None);
         assert_eq!(current_ms(10.0, f64::INFINITY), None);
         assert!((depth_m(2200.0) - 5.865).abs() < 2e-3, "depth {}", depth_m(2200.0));
+        // Ruling IO item 1: a steep big river (Q 2 200, S 0.01: 9.29 m/s uncapped) and a
+        // 10 m3/s stream at S 0.05 (4.93 uncapped) read the 4 m/s cap; a stream just under
+        // it (S 0.032: 3.9453 uncapped) is untouched. MUTATION: the cap 4.0 -> 5.0 or
+        // dropping `.min` turns the first two red.
+        assert_eq!(current_ms(2200.0, 0.01), Some(4.0));
+        assert_eq!(current_ms(10.0, 0.05), Some(4.0));
+        assert!(near(current_ms(10.0, 0.032), 3.9453), "under the cap {:?}", current_ms(10.0, 0.032));
         assert_eq!((TRACKING_KMH, TRACKING_HOURS, REACH_KM, RUNOFF_M3S_PER_KM2), (1.5, 12.0, 20.0, 0.01));
     }
 

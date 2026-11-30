@@ -112,6 +112,7 @@ impl Fx {
             measure_slope: slope, dominant_stage_biome: false,
             drawn_rivers: None,
             carve_mask: None,
+            drawn_net: None,
         }
     }
 

@@ -60,6 +60,7 @@ fn world<'a>(f: &'a Flat, road: &'a HashMap<(i64, i64), cartalith_civ::JpRoadCel
         dominant_stage_biome: dominant,
         drawn_rivers: None,
         carve_mask: None,
+        drawn_net: None,
     }
 }
 

@@ -17028,7 +17028,9 @@ pub struct JpWorld<'a> {
     /// supplied -- means no route point is ever a channel river: the point
     /// classifies as land exactly as the reference does, never as a
     /// zero-flow river. Read only when the plan's transport is River
-    /// Transport (see [`jp_derive_stages`]).
+    /// Transport (see [`jp_derive_stages`]). A journey with Ruling IM's switch reads
+    /// [`Self::drawn_net`] here instead when there is one (Ruling IO item 4,
+    /// [`Self::for_journey`]).
     pub river_net: Option<JpRiverNet<'a>>,
     /// Ruling CD item 2: whether each land stage measures its along-track grade
     /// from `field` ([`JpSlope`]) for the planner's `slope` speed term. `false`
@@ -17056,6 +17058,15 @@ pub struct JpWorld<'a> {
     /// levelled ([`JpWorld::channel_slope`]). Read only with
     /// `JpPlan::river_current_im`; `None` (no carve, a test world) skips that rung.
     pub carve_mask: Option<&'a [u8]>,
+    /// **Ruling IO item 4: one river network.** The network the map draws (and
+    /// [`Self::drawn_rivers`] is traced from): `WorldState::stream_order` along
+    /// `WorldState::channels`' receivers, the same pair `map_river_network` hands the
+    /// civilisation pass. A journey planned with `JpPlan::river_current_im` reads it in
+    /// place of [`Self::river_net`] ([`Self::for_journey`]), so its River Transport
+    /// stages, the stretches it is offered, its legs and their current all ride the
+    /// rivers the map shows. `None` (a loaded save, which keeps no traced network; a
+    /// test world) keeps `river_net` for every journey. Never read with the switch off.
+    pub drawn_net: Option<JpRiverNet<'a>>,
 }
 
 /// The river network [`jp_derive_stages`] reads for River Transport (Ruling CD
@@ -17075,7 +17086,21 @@ pub struct JpRiverNet<'a> {
     pub recv: &'a [i32],
 }
 
-impl JpWorld<'_> {
+impl<'a> JpWorld<'a> {
+    /// **Ruling IO item 4**: the world a journey plans on. With `im` (the journey's own
+    /// `JpPlan::river_current_im`) and a [`Self::drawn_net`] sized to the grid, a copy
+    /// whose [`Self::river_net`] is that drawn network; otherwise an unchanged copy, so
+    /// a journey with the switch off reads the rebuilt network bit for bit. Idempotent:
+    /// every planner entry point that takes a plan calls it, and calling it twice is the
+    /// same world. Must never mix the two networks inside one plan.
+    pub fn for_journey(&self, im: bool) -> JpWorld<'a> {
+        let n = self.gw * self.gh;
+        match self.drawn_net {
+            Some(d) if im && d.order.len() == n && d.recv.len() == n => JpWorld { river_net: Some(d), ..*self },
+            _ => JpWorld { ..*self },
+        }
+    }
+
     /// `(state.mapWidthKm||12000)/GW` -- `_jpDeriveStages`' own fallback,
     /// which differs from `_jpInfraContext`'s `||800` (see there).
     fn cell_km(&self) -> f64 {
@@ -17569,6 +17594,8 @@ fn jp_derive_stages_core(
     if pts.len() < 2 {
         return Vec::new();
     }
+    // Ruling IO item 4: this journey's river network (the drawn one with its switch on).
+    let world = &world.for_journey(plan.river_current_im);
     // Ruling CF item 4: stage km and gain/loss are measured over the on-map
     // points (see `JpWorld::on_map_points`); every point classifies to the same
     // cell either way.
@@ -18693,6 +18720,9 @@ pub fn jp_plan_full(
     if pts.len() < 2 {
         return None;
     }
+    // Ruling IO item 4: one river network. A journey with Ruling IM's switch plans,
+    // splices its legs and measures its current on the drawn network.
+    let world = &world.for_journey(plan.river_current_im);
     // Ruling CF item 4: every measurement below (stages, the resupply walk and
     // reach) reads the on-map points, so km agrees across them.
     let pts_on_map = world.on_map_points(pts);
@@ -27710,6 +27740,7 @@ Isle {name},1
             measure_slope: false, dominant_stage_biome: false,
             drawn_rivers: None,
             carve_mask: None,
+            drawn_net: None,
         }
     }
 

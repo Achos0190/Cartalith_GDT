@@ -10604,6 +10604,7 @@ mod substrate_tests {
             dominant_stage_biome: p.civ.planner_dominant_biome,
             drawn_rivers: None,
             carve_mask: None,
+            drawn_net: None,
         };
         cartalith_civ::jp_plan_full(
             &jpw,

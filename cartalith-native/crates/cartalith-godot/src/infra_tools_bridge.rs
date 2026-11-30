@@ -1233,7 +1233,8 @@ pub struct RouteInputs {
     pub water_bodies: Vec<u8>,
     /// Biome raster; `Some` only for `RouteMode::Mixed`.
     pub biome: Option<Vec<u8>>,
-    /// Fresh river-order raster; `Some` only for `RouteMode::Mixed`.
+    /// River-order raster, `Some` only for `RouteMode::Mixed`: rebuilt fresh, or with
+    /// Ruling IO item 4's switch the map's own `stream_order` (see [`Self::build`]).
     pub river_order: Option<Vec<i16>>,
     /// `build_route_corridors`' field — `DECISIONS.md` §7i. Built for every
     /// land-capable mode (`Land` and `Mixed`; `Water` has no slope term for
@@ -1261,6 +1262,12 @@ impl RouteInputs {
         forced_lakes: Option<&[u8]>,
         // Ruling ET: `WorldParams::lake_balance`, so the route inputs see the drawn water.
         lake_balance: bool,
+        // Ruling IO item 4: `civ.jp_river_current_im`. With it, a `Mixed` route
+        // discounts the rivers the map draws (`WorldState::stream_order`, the order
+        // `crate::map_river_net` hands the planner) instead of the rebuilt network, so
+        // River Transport is routed, planned and drawn on one network. A world with no
+        // traced network (a loaded save) keeps the rebuild. Off: the rebuild, bit for bit.
+        map_rivers: bool,
     ) -> Self {
         let sea_level = ws.sea_level;
         // Ruling CC's floor, then the forced lakes: the drawn map's water
@@ -1270,7 +1277,11 @@ impl RouteInputs {
         let (biome, river_order) = if mode == RouteMode::Mixed {
             let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
             // Ruling ER: rebuilt along the tree the world was routed with.
-            let river_order = cartalith_civ::fresh_river_network_with(&ws.field, &ws.flow_discharge, gw, gh, sea_level, world, river_density, map_width_km, ws.integrated_drainage, cartalith_engine::routing_roughness_of(ws.routing_roughness, gw, gh, world).as_ref(), cartalith_engine::fill_tilt_of(ws.basin_routing)).0;
+            // Ruling IO item 4: or the map's own network, with the switch.
+            let river_order = match crate::map_river_net(ws) {
+                Some(net) if map_rivers => net.order.to_vec(),
+                _ => cartalith_civ::fresh_river_network_with(&ws.field, &ws.flow_discharge, gw, gh, sea_level, world, river_density, map_width_km, ws.integrated_drainage, cartalith_engine::routing_roughness_of(ws.routing_roughness, gw, gh, world).as_ref(), cartalith_engine::fill_tilt_of(ws.basin_routing)).0,
+            };
             (Some(biome), Some(river_order))
         } else {
             (None, None)
@@ -1869,17 +1880,41 @@ mod tests {
         p.tect.seed = 777;
         p.use_gpu = false;
         let ws = cartalith_engine::generate_terrain(&p);
-        let plain = RouteInputs::build(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance);
+        let plain = RouteInputs::build(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, false);
         let land_idx = plain.water_bodies.iter().position(|&c| c == 0).expect("premise: some land exists in the fixture world");
         let mut mask = vec![0u8; p.gw * p.gh];
         mask[land_idx] = 1;
-        let forced = RouteInputs::build(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, Some(&mask), p.lake_balance);
+        let forced = RouteInputs::build(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, Some(&mask), p.lake_balance, false);
         assert_eq!(forced.water_bodies[land_idx], 2, "the forced cell routes as lake");
         assert_eq!(
-            RouteInputs::build(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance).water_bodies,
+            RouteInputs::build(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, false).water_bodies,
             plain.water_bodies,
             "no mask, no change"
         );
+    }
+
+    /// Protects: Ruling IO item 4 at the router. With `map_rivers` a `Mixed` route
+    /// discounts the map's own network (`WorldState::stream_order`, which the drawn
+    /// rivers and `crate::map_river_net` read); without it, the rebuilt network
+    /// (`fresh_river_network_with`), bit for bit; a `Land` route builds neither. The
+    /// premise asserts the two networks differ on the fixture, so the check can fail.
+    /// MUTATION: `Some(net) if map_rivers` -> `Some(net) if false` turns the first
+    /// assertion red; `if true` the second.
+    #[test]
+    fn mixed_route_inputs_read_the_map_network_with_the_switch() {
+        let mut p = crate::params::defaults();
+        p.gw = 64;
+        p.gh = 64;
+        p.tect.seed = 777;
+        p.use_gpu = false;
+        let ws = cartalith_engine::generate_terrain(&p);
+        let map = ws.stream_order.clone().expect("premise: a generated world traces its network");
+        let fresh = cartalith_civ::fresh_river_network_with(&ws.field, &ws.flow_discharge, p.gw, p.gh, ws.sea_level, p.world, p.river_density, p.map_width_km, ws.integrated_drainage, cartalith_engine::routing_roughness_of(ws.routing_roughness, p.gw, p.gh, p.world).as_ref(), cartalith_engine::fill_tilt_of(ws.basin_routing)).0;
+        assert_ne!(map, fresh, "premise: the two networks differ on this fixture");
+        let build = |mode, on| RouteInputs::build(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, mode, None, p.lake_balance, on).river_order;
+        assert_eq!(build(RouteMode::Mixed, true), Some(map), "switch on: the map's network");
+        assert_eq!(build(RouteMode::Mixed, false), Some(fresh), "switch off: the rebuild");
+        assert_eq!(build(RouteMode::Land, true), None, "a land route builds no river order");
     }
 
     /// Protects: NOTHING MEANINGFUL: it builds `RouteInputs` literals and asserts the fields it just set, so it exercises no `RouteInputs::build` logic (the forced-lake test is the only real `build` test).

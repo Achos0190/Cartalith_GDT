@@ -238,7 +238,8 @@ A leg's km, its stage chunking and its drawn dash must come from **one line: the
 2. **km are arc length along the drawn curve** between the stretch's entry and exit, on the curve as drawn (smoothed and
    meandered; the meander is part of the drawn line, Ruling ER part B). §2.2's ratio says this moves a leg's km by
    about +2 to +6 %; the gain is that the dash on the map, the km in the card and the days agree.
-3. **The planner's routing network is unchanged.** The router's mixed-domain discount and `JpWorld::channel_at` for River
+3. **The planner's routing network is unchanged** (superseded by Ruling IO item 4, 2026-11-30: with the same switch,
+   River Transport routing and the planner read the map's network too; `JpWorld::for_journey`, `RouteInputs::build`). The router's mixed-domain discount and `JpWorld::channel_at` for River
    Transport keep reading `river_net` (Ruling CD item 1, F6's cache): this scope changes river **legs** (Ruling EU item 3)
    and the channel stage's current, not routing. Unifying the two networks is a separate question (owner question Q5).
 4. **A loaded save has no drawn network** (`river_draws` returns `None` for `WorldSource::Loaded`). There a leg keeps the
@@ -304,7 +305,7 @@ Measured by re-running `measure_river_leg_current` with the switch on, on the sa
   which is unmeasured; B4's grid-independence bar may fail until Q8 is answered.
 - **The reach can leave the river.** A 20 km walk down the receiver chain can run into a lake or the sea; the walk stops at
   the chain's end, which on a short coastal river is a short reach. Measured as part of IM-1.
-- **Two networks stay two.** IM-4 moves legs onto the drawn runs while River Transport routing keeps `river_net`, up to a
+- **Two networks stay two** (until Ruling IO item 4 made them one, 2026-11-30). IM-4 moves legs onto the drawn runs while River Transport routing keeps `river_net`, up to a
   cell to the side; a journey could show a leg on the drawn line and a River Transport stage a cell beside it. Q5 asks
   whether to unify.
 - **Longship dominance is partly the hull table**, not the current: 11 km/h on a river is the reference's figure. B5 may
@@ -321,7 +322,7 @@ Measured by re-running `measure_river_leg_current` with the switch on, on the sa
 - **Q4 — the meander counts.** Leg km along the drawn curve including the display meander (it is the line the map shows).
   *Default: yes.*
 - **Q5 — one river network.** Should River Transport routing also move onto the drawn runs (one network for routing,
-  legs and the map)? *Default: no, not in this scope; a later measured proposal.*
+  legs and the map)? *Default: no, not in this scope; a later measured proposal.* **Answered yes by Ruling IO item 4 (2026-11-30).**
 - **Q6 — labels.** Keep the five condition names as labels banded on `v_c cos θ / v_h`. *Default: yes.*
 - **Q7 — a loaded save.** Without a drawn network a leg keeps grid km and says so. *Default: yes.*
 - **Q8 — the level flats.** If IM-1 traces §2.1's exactly level channel flats to a generation step, fix it there (a

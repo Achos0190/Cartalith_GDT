@@ -1,0 +1,48 @@
+running 1 test
+test river_leg_current_census::measure_current_model_im6 ... IO network: the map's (stream_order along channels)
+
+=== IM-6 seed 483920 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 2194: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.01 p50 0.51 p90 3.61; slope at the floor on 677 km (30.9 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 600 km 0.89", "o3q2 288 km 0.95", "o3q3 735 km 0.97", "o4q0 289 km 0.77", "o4q3 157 km 0.98", "o4q4 96 km 0.99"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 600 km 0.79", "o3q2 288 km 0.93", "o3q3 735 km 0.70", "o4q0 289 km 0.67", "o4q3 157 km 0.80", "o4q4 96 km 0.84"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 814 km 0.96", "1e-4 118 km 0.82", "1e-3 688 km 0.67", "1e-2 573 km 0.89"]
+HULL Upstream order 4 Q 192 m3/s 41 km currents [Some(-0.3), Some(-0.2), Some(-0.2), Some(-0.3), Some(-0.0)] rec Longship | Keelboat 1.18 d 13.2 dw | River Barge 2.43 d 40.8 dw | River Galley 0.93 d 39.1 dw | Longship 0.41 d 23.1 dw
+HULL Downstream order 4 Q 132 m3/s 58 km currents [Some(0.3), Some(0.2), Some(0.2), Some(0.2), Some(0.1), Some(0.1), Some(0.1), Some(0.1), Some(0.2), Some(0.0), Some(0.2), Some(0.4), Some(0.1), Some(0.1)] rec Longship | Keelboat 2.15 d 24.1 dw | River Barge 4.04 d 67.9 dw | River Galley 1.75 d 73.3 dw | Longship 0.82 d 45.8 dw
+HULL Upstream order 4 Q 176 m3/s 66 km currents [Some(-0.2), Some(-0.3), Some(-0.1), Some(-0.1), Some(-0.0), Some(-0.3), Some(-0.1), Some(-0.1), Some(-0.1), Some(-0.1), Some(-0.1), Some(-0.1), Some(-0.2), Some(-0.1)] rec Longship | Keelboat 2.61 d 29.2 dw | River Barge 5.59 d 94.0 dw | River Galley 2.06 d 86.4 dw | Longship 0.91 d 51.0 dw
+HULL Upstream order 4 Q 192 m3/s 41 km currents [Some(-0.3), Some(-0.2), Some(-0.2), Some(-0.3), Some(-0.0)] rec Longship | Keelboat 1.18 d 13.2 dw | River Barge 2.43 d 40.8 dw | River Galley 0.93 d 39.1 dw | Longship 0.41 d 23.1 dw
+HULL Upstream order 4 Q 61 m3/s 6 km currents [Some(-0.1), Some(-0.3)] rec Longship | Keelboat 0.27 d 3.1 dw | River Barge 0.64 d 10.7 dw | River Galley 0.21 d 9.0 dw | Longship 0.09 d 5.2 dw
+HULL Upstream order 4 Q 132 m3/s 58 km currents [Some(-0.1), Some(-0.0), Some(-0.3), Some(-0.1), Some(-0.1), Some(-0.1), Some(-0.1), Some(-0.1), Some(-0.2), Some(-0.1), Some(-0.1), Some(-0.2), Some(-0.2), Some(-0.3)] rec Longship | Keelboat 2.44 d 27.3 dw | River Barge 5.27 d 88.5 dw | River Galley 1.92 d 80.8 dw | Longship 0.85 d 47.6 dw
+B5 offers by recommended hull [("Longship", 6)]; offer stage labels [("Downstream Neutral", 14), ("Upstream Neutral", 40)]
+B6 leg points on the drawn line 2699 of 2699 (100.0 %); max |leg km - its drawn arc| 7.11e-14 km
+B7 leg km / today's channel km: p10 1.04 p50 1.05 p90 1.06
+
+=== IM-6 seed 912345 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 2286: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.01 p50 0.35 p90 4.00; slope at the floor on 832 km (36.4 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 543 km 0.93", "o3q2 278 km 0.96", "o3q3 538 km 0.98", "o4q0 269 km 0.75", "o4q3 231 km 0.96", "o4q4 53 km 0.74", "o5q0 225 km 0.60", "o5q4 131 km 0.93"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 543 km 0.87", "o3q2 278 km 0.91", "o3q3 538 km 0.68", "o4q0 269 km 0.75", "o4q3 231 km 0.91", "o4q4 53 km 0.73", "o5q0 225 km 0.60", "o5q4 131 km 0.76"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 946 km 0.95", "1e-4 196 km 0.79", "1e-3 613 km 0.79", "1e-2 519 km 0.93"]
+HULL Downstream order 5 Q 307 m3/s 58 km currents [Some(0.1), Some(0.4), Some(0.0), Some(0.6), Some(0.2), Some(0.1), Some(0.0), Some(0.6), Some(0.0)] rec Longship | Keelboat 1.43 d 16.1 dw | River Barge 2.76 d 46.4 dw | River Galley 1.16 d 48.6 dw | Longship 0.54 d 30.1 dw
+HULL Downstream order 3 Q 129 m3/s 33 km currents [Some(0.1), Some(0.2), Some(0.3), Some(0.2), Some(0.2), Some(0.5), Some(0.1), Some(0.0)] rec Longship | Keelboat 1.07 d 12.0 dw | River Barge 2.03 d 34.2 dw | River Galley 0.87 d 36.5 dw | Longship 0.41 d 22.7 dw
+HULL Downstream order 4 Q 116 m3/s 39 km currents [Some(0.3), Some(0.0), Some(0.2), Some(0.4), Some(0.4), Some(0.2), Some(0.1), Some(0.4), Some(0.1), Some(0.0), Some(0.4), Some(0.5)] rec Longship | Keelboat 1.24 d 13.9 dw | River Barge 2.28 d 38.4 dw | River Galley 1.01 d 42.6 dw | Longship 0.48 d 27.0 dw
+HULL Downstream order 5 Q 331 m3/s 75 km currents [Some(4.1), Some(9.7), Some(6.9), Some(7.4), Some(2.9), Some(6.5), Some(7.7), Some(11.5), Some(10.8), Some(9.2), Some(7.2), Some(11.4), Some(9.8), Some(4.4)] rec Longship | Keelboat 0.65 d 7.3 dw | River Barge 0.76 d 12.8 dw | River Galley 0.61 d 25.5 dw | Longship 0.44 d 24.5 dw
+HULL Downstream order 3 Q 75 m3/s 44 km currents [Some(7.9), Some(9.1), Some(6.9), Some(3.9), Some(2.6), Some(3.8), Some(6.0), Some(3.0), Some(3.4), Some(1.2), Some(0.2), Some(0.1), Some(0.1), Some(0.1)] rec Longship | Keelboat 0.92 d 10.3 dw | River Barge 1.50 d 25.2 dw | River Galley 0.78 d 32.7 dw | Longship 0.43 d 24.0 dw
+HULL Downstream order 5 Q 307 m3/s 61 km currents [Some(0.1), Some(0.4), Some(0.0), Some(0.6), Some(0.2), Some(0.1), Some(0.0), Some(0.6), Some(0.0)] rec Longship | Keelboat 1.49 d 16.7 dw | River Barge 2.87 d 48.2 dw | River Galley 1.20 d 50.5 dw | Longship 0.56 d 31.3 dw
+HULL Downstream order 3 Q 129 m3/s 35 km currents [Some(0.2), Some(0.2), Some(0.3), Some(0.2), Some(0.2), Some(0.5), Some(0.1), Some(0.0)] rec Longship | Keelboat 1.15 d 12.9 dw | River Barge 2.17 d 36.4 dw | River Galley 0.93 d 39.1 dw | Longship 0.43 d 24.3 dw
+B5 offers by recommended hull [("Longship", 7)]; offer stage labels [("Downstream Mild Downstream", 9), ("Downstream Neutral", 52), ("Downstream Strong Downstream", 13)]
+B6 leg points on the drawn line 3495 of 3495 (100.0 %); max |leg km - its drawn arc| 9.95e-14 km
+B7 leg km / today's channel km: p10 1.02 p50 1.05 p90 1.07
+
+HULL recommended by (direction, discharge): {("Downstream", "Q100-1000"): {"Longship": 7}, ("Downstream", "Q<100"): {"Longship": 1}, ("Upstream", "Q100-1000"): {"Longship": 4}, ("Upstream", "Q<100"): {"Longship": 1}}
+HULL Keelboat leg days / Longship's: p10 2.14 p50 2.67 p90 2.87
+HULL Longship leg days / Longship's: p10 1.00 p50 1.00 p90 1.00
+HULL River Barge leg days / Longship's: p10 3.50 p50 5.14 p90 6.20
+HULL River Galley leg days / Longship's: p10 1.82 p50 2.16 p90 2.27
+HULL does not fit (offers): {}
+
+B5 total: offers 13, Longship 13 (100.0 %); upstream offers where a Keelboat is tracked 0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1554 filtered out; finished in 18.87s
+

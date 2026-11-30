@@ -91,6 +91,7 @@ fn jp_world<'a>(f: &'a Flat, road: &'a HashMap<(i64, i64), cartalith_civ::JpRoad
         measure_slope: false, dominant_stage_biome: false,
         drawn_rivers: None,
         carve_mask: None,
+        drawn_net: None,
     }
 }
 

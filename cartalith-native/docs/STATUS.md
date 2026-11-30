@@ -237,6 +237,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   "ET-D4 commit cost: one grid per commit, windowed legs".
 - **Ruling IM** (river legs' current and drawn-line km): **built** for new journeys (hidden `civ.jp_river_current_im`,
   copied into each journey as `river_current_im`); see "Ruling IM: river current as a speed, legs on the drawn river".
+  Ruling IO (same switch): the current capped at 4 m/s, and River Transport routing, stages, offers and legs all on the
+  map's river network; see "Ruling IO: current capped, one river network, hull table scoped".
 - History: `archive/STATUS_2026-11-29.md` ("Shared road trunks (Ruling EU item 1)", "The planner joins ways …",
   Journey Planner and Travel Library groups).
 
@@ -581,6 +583,46 @@ run): 10 of 10 literal mutants killed, one per fix (the step unit, the step glyp
 `phone_present` and its column, the preset wrap, refit and table scroll, the title ellipsis, and the row label in
 landscape). The tester's top buttons were checked by a headless size dump (on screen at both sizes, 44 units tall). Frames and run summaries: `docs/evidence/phone-scaling-2026-11-30/`. Left (older, not regressions):
 `OUTSTANDING_WORK.md`, "Phone scaling, left by the 2026-11-30 audit". Only `.gd`, `.tscn`, `.py`, `.md` and evidence files changed.
+
+### Ruling IO: current capped, one river network, hull table scoped (2026-11-30)
+
+Ruling IO items 1, 2 and 4 behind Ruling IM's own switch (`civ.jp_river_current_im`, read per journey from
+`JpPlan::river_current_im`); item 3 (the carve-levelled beds) needs no code: the planner keeps reading round them.
+
+- **Item 1, the cap** (`river_class::CURRENT_CAP_MS` = 4.0, applied in `current_ms`, a labelled judgement at the owner's
+  "about 4 m/s"; Grant 1997 and the recalled large-river velocities named at the constant).
+- **Item 4, one network.** `JpWorld::drawn_net` is the map's network (`WorldState::stream_order` along `channels`'
+  receivers, `cartalith_godot::map_river_net`, the pair the drawn rivers are traced from); `JpWorld::for_journey`
+  swaps it in for `river_net` when the journey's switch is on, at every planner entry point (`jp_plan_full`,
+  `jp_derive_stages_core`, `jp_river_offers_bounded`, `jp_apply_river_legs_with`), so River Transport stages, the
+  offered stretches, the legs and their current read one network. The `Mixed` router (`RouteInputs::build`'s new
+  `map_rivers`, passed `params.civ.jp_river_current_im` by `route_commit`, `way_commit`, the way drag, `jp_reroute` and
+  the journey re-snap) discounts the same `stream_order`. A loaded save (no traced network) keeps the rebuild.
+- **IO bars** (`measure_current_model_im6`, now walking the journey's own network and printing each offer's hull
+  choice; logs `docs/evidence/river-leg-current-2026-11-30/io_*.txt`): B1 met (0 km at or below 0). B2 met (0.56-0.99
+  per bin). **B3 met** in every bin at both widths (0.62-0.98 at 384, 0.67-0.96 at 2048; IM-6 had two negative bins).
+  **B4 p90 met** (2.74-4.00 at 384, 3.61-4.00 at 2048); p50 0.84-1.39 at 384 (246371's 2.75 is now 1.31), but **0.51
+  and 0.35 at 2048** (bar 0.5-2.5: seed 912345 fails, and the widths' p50 now differ 2.2-4x): the map's network is the
+  carved one, so 31-36 % of its navigable km at 2048 read the floor slope (25-29 % on the rebuilt network). B5 **not
+  met**: 64 of 64 offers recommend the Longship (the hull table, `HULL_TABLE_SCOPE.md`). B6 met (100 % of leg points
+  on the drawn line, arc within 1e-13 km). B7 p50 1.00-1.05. **B8 met**: the switch-off harness is identical to IM-0's
+  `run4_384_800km.txt` on all 553 lines. Attribution (`io_*_rebuilt_net.txt`, the cap alone on the rebuilt network):
+  p90 3.72-4.00 at 384 and 4.00 at 2048, B3 still negative in two 1e-5 bins, 2048 p50 2.04-2.11. So the cap meets the
+  p90 bar, the one network fixes B3 and moves 2048's p50 below its bar.
+- **Item 2, scope only:** `HULL_TABLE_SCOPE.md` (measured: the Keelboat is the cheapest hull on all 64 offers and the
+  Longship the only one within `RECOMMEND_MARGIN` of the fastest on all 64; the Longship's 11 km/h is a sailing speed;
+  no hull has a draft). Owner questions HQ1-HQ7.
+- Tests: `current_reads_discharge_and_slope_at_literals` (the cap rows), `ruling_im_river_current.rs::
+  a_journey_with_the_switch_rides_the_map_network`, `infra_tools_bridge::tests::
+  mixed_route_inputs_read_the_map_network_with_the_switch`. Mutants (exact literal, restored, all killed): the cap
+  4.0 -> 5.0, dropping the `.min`, `for_journey` always swapping and never swapping, the router's `map_rivers` gate
+  forced false and true.
+- Real input: `_imriver_probe.gd` on this tree's debug dll, desktop 1600 x 1000 and phone 450 x 975 (density 1.094):
+  IMRV PASS on both, frames opened (`frames/io_imrv_*.png`). The offered stretch is now an upstream lowland one on the
+  map's network (Calm River and River Delta stages, currents -0.0 to -0.7 km/h, its first stage 100 % on the floor
+  slope); its trace shows a -0.000000 d "does NOT close" residual (`OUTSTANDING_WORK.md`). No shell file changed, so
+  the probe's shell mutant was not re-run. Tablet not run.
+- `cargo test --workspace --no-fail-fast` on the tree of this entry, after the last rebase: 296 result lines, 9 371 passed, 0 failed, 213 ignored.
 
 ### Ruling IM: river current as a speed, legs on the drawn river (2026-11-30)
 

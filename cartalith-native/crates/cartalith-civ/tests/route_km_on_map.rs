@@ -262,6 +262,7 @@ fn jp_world<'a>(f: &'a Flat, p: &'a PlanInputs, world: bool) -> cartalith_civ::J
         measure_slope: false, dominant_stage_biome: false,
         drawn_rivers: None,
         carve_mask: None,
+        drawn_net: None,
     }
 }
 

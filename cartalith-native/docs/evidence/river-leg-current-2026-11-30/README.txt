@@ -28,3 +28,16 @@ Run with --exact (measure_river_leg_current is a prefix of nothing else, but the
 frames/imrv_{desktop,phone}_*.png  _imriver_probe.gd (IM-5), desktop 1600 x 1000 and phone 450 x 975 at density 1.094,
                              debug dll built after the last rebase: the offer note with the current in km/h, the
                              accepted leg on the drawn river, the leg stage's inspector footer and calculation trace.
+
+Ruling IO (2026-11-30; tree origin/main 10dc20dd plus the IO change): the current capped at 4 m/s
+(river_class::CURRENT_CAP_MS), and a journey with civ.jp_river_current_im planning on the map's network
+(JpWorld::drawn_net / for_journey; the Mixed router reads ws.stream_order the same way).
+io_384_800km.txt              measure_current_model_im6, IM_ROUTES=30, five seeds at 384: every bar, on the map's network,
+                              plus HULL lines (each offer's direction, order, discharge, currents and the four river
+                              hulls' days and cost) and their summary, for HULL_TABLE_SCOPE.md
+io_2048_800km.txt             the same at 2048, IM_SEEDS=483920,912345 IM_GW=2048 IM_ROUTES=12
+io_*_rebuilt_net.txt          the same two runs with IO_REBUILT_NET=1: the cap alone, on the rebuilt network (attribution)
+io_b8_switch_off_384_800km.txt  measure_river_leg_current (switch off) on the IO tree: identical to run4_384_800km.txt on
+                              every line but the timing (553 lines compared)
+frames/io_imrv_{desktop,phone}_*.png  _imriver_probe.gd on the IO tree's debug dll, desktop 1600 x 1000 and phone 450 x 975
+                              (density 1.094): IMRV PASS on both; the stretch offered is now on the map's network

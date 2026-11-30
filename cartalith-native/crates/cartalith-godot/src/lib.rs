@@ -5364,6 +5364,19 @@ pub(crate) fn map_river_network(ws: &cartalith_engine::WorldState, gw: usize, gh
     }
 }
 
+/// **Ruling IO item 4**: the map's river network as the planner's
+/// [`cartalith_civ::JpRiverNet`] -- `WorldState::stream_order` along `channels`'
+/// receivers, the pair [`map_river_network`] traces the drawn rivers from -- for
+/// `JpWorld::drawn_net` and the River Transport router. `None` for a world that keeps
+/// no traced network (a loaded save); callers then keep the rebuilt network. Must
+/// never return a rebuilt network in its place.
+pub(crate) fn map_river_net(ws: &cartalith_engine::WorldState) -> Option<cartalith_civ::JpRiverNet<'_>> {
+    match (ws.stream_order.as_deref(), ws.channels.as_ref()) {
+        (Some(order), Some(ch)) => Some(cartalith_civ::JpRiverNet { order, recv: &ch.recv }),
+        _ => None,
+    }
+}
+
 /// The river network the civilisation pass sites towns (Ruling N's river
 /// term) and prices road crossings on, as `(order, polylines)`.
 ///
@@ -19168,6 +19181,7 @@ impl WorldGen {
             ws, self.gw as usize, self.gh as usize, self.world, self.map_width_km, self.params.river_density, mode,
             self.forced_lakes.as_deref(),
             self.params.lake_balance,
+            self.params.civ.jp_river_current_im,
         );
         // An owned clone, not a borrow of `self.infra.ways` -- so that
         // borrow ends right here, before `way_commit` below needs
@@ -19328,6 +19342,7 @@ impl WorldGen {
             ws, self.gw as usize, self.gh as usize, self.world, self.map_width_km, self.params.river_density, route_mode,
             self.forced_lakes.as_deref(),
             self.params.lake_balance,
+            self.params.civ.jp_river_current_im,
         );
         let manual_ways = self.infra.as_ref().map(|i| i.ways.clone()).unwrap_or_default();
         // The Route/Way tools route over the same network the Journey Planner
@@ -19455,6 +19470,7 @@ impl WorldGen {
             ws, self.gw as usize, self.gh as usize, self.world, self.map_width_km, self.params.river_density, mode,
             self.forced_lakes.as_deref(),
             self.params.lake_balance,
+            self.params.civ.jp_river_current_im,
         );
         let manual_ways = self.infra.as_ref().map(|i| i.ways.clone()).unwrap_or_default();
         // The Route/Way tools route over the same network the Journey Planner
@@ -23711,6 +23727,7 @@ impl WorldGen {
             measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
             drawn_rivers: None,
             carve_mask: None,
+            drawn_net: None,
         };
         let mut plan = cartalith_civ::jp_ensure_plan(&world, &route.pts, sea_journey);
         // Ruling IM: a new journey takes the world's switch; the journey keeps it.
@@ -24101,6 +24118,7 @@ impl WorldGen {
             ws, self.gw as usize, self.gh as usize, self.world, self.map_width_km, self.params.river_density, mode,
             self.forced_lakes.as_deref(),
             self.params.lake_balance,
+            self.params.civ.jp_river_current_im,
         );
         let manual_ways = self.infra.as_ref().map(|t| t.ways.clone()).unwrap_or_default();
         // The Route/Way tools route over the same network the Journey Planner

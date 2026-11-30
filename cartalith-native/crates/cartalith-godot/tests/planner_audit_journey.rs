@@ -125,6 +125,7 @@ impl Fx {
             measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
             drawn_rivers: None,
             carve_mask: None,
+            drawn_net: None,
         }
     }
 
@@ -527,6 +528,7 @@ impl Lake {
             measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
             drawn_rivers: None,
             carve_mask: None,
+            drawn_net: None,
         }
     }
 }

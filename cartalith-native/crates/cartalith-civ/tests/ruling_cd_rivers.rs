@@ -100,6 +100,7 @@ impl Rv {
             measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
             drawn_rivers: None,
             carve_mask: None,
+            drawn_net: None,
         }
     }
 }
@@ -323,6 +324,7 @@ fn a_lake_margin_stage_is_unchanged() {
                 measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
                 drawn_rivers: None,
                 carve_mask: None,
+                drawn_net: None,
             };
             for (pts, want, cond) in [(&fwd, want_fwd, cf), (&rev, want_rev, cr)] {
                 let jp = cartalith_civ::jp_plan(&w, pts, &p, &HashMap::new(), &|_, _| 1.0).expect("plans");

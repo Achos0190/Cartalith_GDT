@@ -92,6 +92,7 @@ impl Rv {
             dominant_stage_biome: false,
             drawn_rivers: drawn,
             carve_mask: None,
+            drawn_net: None,
         }
     }
 }
@@ -312,4 +313,41 @@ fn a_leg_line_never_walks_back_along_the_curve() {
     let xs: Vec<f64> = pts.iter().map(|p| p.0).collect();
     assert_eq!(xs, vec![10.0, 11.0, 12.0, 13.0, 14.0]);
     assert_eq!(chan, vec![8 * W + 10, 8 * W + 11, 8 * W + 11, 8 * W + 13, 8 * W + 14]);
+}
+
+/// Protects: Ruling IO item 4, one river network. The fixture gains a second channel
+/// on row 11, three rows from the rebuilt network's (out of `channel_at`'s one-cell
+/// reach), given only as the map's network (`JpWorld::drawn_net`). A River Transport
+/// journey along row 11 with Ruling IM's switch rides it: one stage carrying the
+/// module doc's `+3.9766 km/h` (same discharge and fall as row 8). With the switch
+/// off, or with no map network, row 11 is no channel (no current), and the switch-off
+/// plan is the same plan whether a map network is supplied or not. MUTATION: make
+/// `JpWorld::for_journey` ignore `im` (always swap) and the last assertion goes red;
+/// make it never swap and the first goes red.
+#[test]
+fn a_journey_with_the_switch_rides_the_map_network() {
+    let mut r = river();
+    const ROW2: usize = 11;
+    let (mut order2, mut recv2) = (vec![0i16; W * H], vec![-1i32; W * H]);
+    for x in 2..=37 {
+        let i = ROW2 * W + x;
+        order2[i] = 4;
+        r.flow[i] = 30.0;
+        if x < 37 {
+            recv2[i] = (i + 1) as i32;
+        }
+    }
+    let road = HashMap::new();
+    let pts: Vec<(f64, f64)> = (4..=35).map(|x| (x as f64, ROW2 as f64)).collect();
+    let plan = |w: &JpWorld, im: bool| jp_plan(w, &pts, &boat("Longship", im), &HashMap::new(), &|_, _| 1.0).expect("plans");
+    let with_map = JpWorld { drawn_net: Some(JpRiverNet { order: &order2, recv: &recv2 }), ..r.world(&road, None) };
+    let without = r.world(&road, None);
+    let on = plan(&with_map, true);
+    assert_eq!(on.stages.len(), 1, "{:?}", on.stages);
+    let c = on.stages[0].current.expect("the map's channel carries a current");
+    assert!((c.kmh - V_KMH).abs() < 1e-3, "{c:?}");
+    assert!(plan(&without, true).stages.iter().all(|s| s.current.is_none()), "no map network: the rebuilt one, no channel on row 11");
+    let off = plan(&with_map, false);
+    assert!(off.stages.iter().all(|s| s.current.is_none()), "switch off: no current");
+    assert_eq!(format!("{off:?}"), format!("{:?}", plan(&without, false)), "switch off: the map network is never read");
 }

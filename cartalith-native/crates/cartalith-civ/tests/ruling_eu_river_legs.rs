@@ -94,6 +94,7 @@ impl Rv {
             measure_slope: false, dominant_stage_biome: false,
             drawn_rivers: None,
             carve_mask: None,
+            drawn_net: None,
         }
     }
 }

@@ -332,6 +332,8 @@ pub fn jp_apply_river_legs(world: &JpWorld, pts: &[(f64, f64)], legs: &[JpRiverL
 /// (the legs are still keyed and validated on their traced cells). With `drawn`
 /// false this is `jp_apply_river_legs` exactly, by control flow.
 pub fn jp_apply_river_legs_with(world: &JpWorld, pts: &[(f64, f64)], legs: &[JpRiverLeg], drawn: bool) -> JpLegSplice {
+    // Ruling IO item 4: a leg is checked against the network its journey plans on.
+    let world = &world.for_journey(drawn);
     let mut dropped = Vec::new();
     let mut placed: Vec<(usize, usize, JpRiverLeg)> = Vec::new();
     let net = world.river_inputs().map(|(n, _)| n);
@@ -797,6 +799,8 @@ pub fn jp_river_offers_bounded(
     if matches!(plan.transport.as_str(), "River Transport" | "Sea Faring") {
         return Err(NOTE_ALREADY_WATER);
     }
+    // Ruling IO item 4: stretches are found on the journey's own network.
+    let world = &world.for_journey(plan.river_current_im);
     if world.river_inputs().is_none() {
         return Err(NOTE_NO_NETWORK);
     }

@@ -76,7 +76,7 @@ fn windowed_router_matches_whole_map_on_generated_worlds() {
         let civ = civ_for(&ws, &p);
         let (gw, gh) = (p.gw, p.gh);
         let inputs = infra_tools_bridge::RouteInputs::build(
-            &ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance,
+            &ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, false,
         );
         let credited = tools::civ_credited_road_edges(&civ.ways, &civ.road_edges);
         let edge_polys = tools::civ_road_edge_polylines(&credited, gw);

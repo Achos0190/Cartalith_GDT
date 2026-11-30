@@ -361,7 +361,7 @@ fn measure_river_leg_current() {
         );
 
         // ---- 3. the offered stretches ----------------------------------------
-        let inputs = infra_tools_bridge::RouteInputs::build(&ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance);
+        let inputs = infra_tools_bridge::RouteInputs::build(&ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, false);
         let credited = tools::civ_credited_road_edges(&civ.ways, &civ.road_edges);
         let edge_polys = tools::civ_road_edge_polylines(&credited, gw);
         let way_refs = tools::civ_network_way_refs(&civ.ways, &[], &edge_polys);
@@ -406,6 +406,7 @@ fn measure_river_leg_current() {
             dominant_stage_biome: false,
             drawn_rivers: None,
             carve_mask: None,
+            drawn_net: None,
         };
         let places: Vec<(f64, f64)> = civ.settlements.iter().map(|t| (t.placement.x as f64, t.placement.y as f64)).collect();
         let mut big: Vec<usize> = (0..civ.settlements.len()).collect();
@@ -739,7 +740,10 @@ fn wspearman(v: &[(f64, f64, f64)]) -> Option<f64> {
 /// planner's own code: `JpWorld::cell_current` for every navigable cell (B1-B4),
 /// `river_stretch::jp_river_offers` with `JpPlan::river_current_im` for the offers
 /// (B5) and their exact plans for the legs on the drawn line (B6, B7). Pins nothing;
-/// asserts only that the fixture reached the code. Approximation, said: the drawn
+/// asserts only that the fixture reached the code. Ruling IO (2026-11-30): the current is capped
+/// (`river_class::CURRENT_CAP_MS`), the journeys plan on the map's network (`JpWorld::drawn_net`;
+/// `IO_REBUILT_NET=1` measures the rebuilt one), B1-B4 walk that same network, and each offer's
+/// hull choice is printed (`HULL` lines) for `HULL_TABLE_SCOPE.md`. Approximation, said: the drawn
 /// line is this harness's (`river_render_polyline` then `display_meander` with no
 /// widths, as IM-0 drew it), not `WorldGen::river_geometry_any`, which a lib test
 /// cannot build. Run alone, release:
@@ -753,6 +757,13 @@ fn measure_current_model_im6() {
     let km: f64 = std::env::var("IM_KM").ok().and_then(|v| v.parse().ok()).unwrap_or(800.0);
     let n_routes: usize = std::env::var("IM_ROUTES").ok().and_then(|v| v.parse().ok()).unwrap_or(10);
     let (mut all_offers, mut all_long, mut slow_up_tracked) = (0usize, 0usize, 0usize);
+    let rebuilt_net = std::env::var("IO_REBUILT_NET").is_ok_and(|v| v == "1");
+    println!("IO network: {}", if rebuilt_net { "rebuilt (fresh_river_channels_with)" } else { "the map's (stream_order along channels)" });
+    // Ruling IO item 3 (HULL_TABLE_SCOPE.md): (direction, discharge bin) -> recommended hull -> offers, and
+    // per river hull its leg days over the Longship's on the same offer.
+    let mut hull_by_bin: std::collections::BTreeMap<(String, &str), std::collections::BTreeMap<String, usize>> = Default::default();
+    let mut hull_ratio: std::collections::BTreeMap<String, Vec<(f64, f64)>> = Default::default();
+    let mut hull_fail: std::collections::BTreeMap<String, usize> = Default::default();
     for seed in seeds {
         let (ws, civ, gh, p) = super::fh_r2_baseline::generate_world(seed, km, 6, gw);
         let n = gw * gh;
@@ -791,7 +802,13 @@ fn measure_current_model_im6() {
             places: &jw.places, road_cells: &jw.road_cells, ocean_field: Some(&ocean), wind_field: Some(&wind),
             river_net: Some(JpRiverNet { order: &order, recv: &recv }), measure_slope: true, dominant_stage_biome: false,
             drawn_rivers: Some(&drawn), carve_mask: ws.river_mask.as_deref(),
+            // Ruling IO item 4: the map's network; `IO_REBUILT_NET=1` measures the rebuilt one instead.
+            drawn_net: if rebuilt_net { None } else { crate::map_river_net(&ws) },
         };
+        // The world the switch-on journeys plan on, and the network B1-B4 walk: the same one.
+        let world = world.for_journey(true);
+        let net = world.river_net.expect("a river network");
+        let (order, recv) = (net.order, net.recv);
         let wrap_dx = |dx: f64| if p.world { let w = gw as f64; let m = dx.rem_euclid(w); if m > w / 2.0 { m - w } else { m } } else { dx };
         let step_km = |a: usize, b: usize| wrap_dx((b % gw) as f64 - (a % gw) as f64).hypot((b / gw) as f64 - (a / gw) as f64) * cell_km;
         let nav = |c: usize| order[c] >= river_class::NAVIGABLE_ORDER && (1..=13).contains(&jw.cart_biome[c]) && recv[c] >= 0 && recv[c] as usize != c;
@@ -870,7 +887,7 @@ fn measure_current_model_im6() {
         );
 
         // ---- B5-B7: the offers, switch on ----
-        let inputs = infra_tools_bridge::RouteInputs::build(&ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance);
+        let inputs = infra_tools_bridge::RouteInputs::build(&ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, false);
         let credited = tools::civ_credited_road_edges(&civ.ways, &civ.road_edges);
         let edge_polys = tools::civ_road_edge_polylines(&credited, gw);
         let way_refs = tools::civ_network_way_refs(&civ.ways, &[], &edge_polys);
@@ -914,6 +931,37 @@ fn measure_current_model_im6() {
             };
             for x in &o.offers {
                 all_offers += 1;
+                // Ruling IO item 3: the river this offer sails, by the largest order and discharge on it.
+                let o_max = x.cand.cells.iter().map(|&c| order[c]).max().unwrap_or(0);
+                let q_max = x.cand.cells.iter().map(|&c| ws.flow_discharge[c] as f64).fold(0.0, f64::max) * cell_km * cell_km * river_class::RUNOFF_M3S_PER_KM2;
+                let qbin = if q_max < 100.0 { "Q<100" } else if q_max < 1000.0 { "Q100-1000" } else { "Q>=1000" };
+                *hull_by_bin.entry((format!("{:?}", x.cand.dir), qbin)).or_default().entry(x.recommended.clone()).or_default() += 1;
+                let long = x.ranks.iter().find(|r| r.name == "Longship").and_then(|r| r.fit.as_ref().ok().copied());
+                let fits: Vec<String> = x
+                    .ranks
+                    .iter()
+                    .filter(|r| matches!(r.name.as_str(), "Keelboat" | "River Barge" | "River Galley" | "Longship"))
+                    .map(|r| match &r.fit {
+                        Ok((d, c)) => {
+                            if let Some((ld, _)) = long {
+                                hull_ratio.entry(r.name.clone()).or_default().push((d / ld, 1.0));
+                            }
+                            format!("{} {d:.2} d {c:.1} dw", r.name)
+                        }
+                        Err(e) => {
+                            *hull_fail.entry(r.name.clone()).or_default() += 1;
+                            format!("{} -- {e}", r.name)
+                        }
+                    })
+                    .collect();
+                println!(
+                    "HULL {:?} order {o_max} Q {q_max:.0} m3/s {:.0} km currents {:?} rec {} | {}",
+                    x.cand.dir,
+                    x.cand.channel_km,
+                    x.currents.iter().map(|c| c.map(|v| (v * 10.0).round() / 10.0)).collect::<Vec<_>>(),
+                    x.recommended,
+                    fits.join(" | ")
+                );
                 *by_hull.entry(x.recommended.clone()).or_default() += 1;
                 for c in &x.conditions {
                     *conds.entry(format!("{:?} {c}", x.cand.dir)).or_default() += 1;
@@ -966,6 +1014,11 @@ fn measure_current_model_im6() {
         );
         println!("B7 leg km / today's channel km: {}", pct(&mut ratio));
     }
+    println!("\nHULL recommended by (direction, discharge): {hull_by_bin:?}");
+    for (h, v) in hull_ratio.iter_mut() {
+        println!("HULL {h} leg days / Longship's: {}", pct(v));
+    }
+    println!("HULL does not fit (offers): {hull_fail:?}");
     println!(
         "\nB5 total: offers {all_offers}, Longship {all_long} ({:.1} %); upstream offers where a Keelboat is tracked {slow_up_tracked}",
         100.0 * all_long as f64 / all_offers.max(1) as f64

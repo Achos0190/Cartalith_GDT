@@ -4081,6 +4081,7 @@ mod tests {
             measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
             drawn_rivers: None,
             carve_mask: None,
+            drawn_net: None,
         };
         let plan = cartalith_civ::JpPlan {
             foraging: "Active".to_string(),
@@ -4245,6 +4246,7 @@ mod tests {
                 ocean_field: None, wind_field: None, river_net: None, measure_slope: false, dominant_stage_biome: false,
                 drawn_rivers: None,
                 carve_mask: None,
+                drawn_net: None,
             };
             let pts: Vec<(f64, f64)> = (0..40).map(|i| {
                 let f = i as f64 / 39.0;

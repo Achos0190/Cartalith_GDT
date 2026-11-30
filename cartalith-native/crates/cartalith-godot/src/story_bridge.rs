@@ -411,6 +411,8 @@ impl WorldGen {
             // Ruling IM: read only by journeys planned with the switch on.
             drawn_rivers: parts.drawn.as_ref(),
             carve_mask: ws.river_mask.as_deref(),
+            // Ruling IO item 4: read only by journeys planned with Ruling IM's switch.
+            drawn_net: crate::map_river_net(ws),
         }
     }
 
@@ -620,7 +622,7 @@ impl WorldGen {
         // world (a fresh generate has no hand-drawn ways yet).
         let ctx_for = |mode: RouteMode, f: &mut dyn FnMut(&RouteContext)| {
             let inputs =
-                infra_tools_bridge::RouteInputs::build(ws, gw, gh, world, map_width_km, river_density, mode, self.forced_lakes.as_deref(), self.params.lake_balance);
+                infra_tools_bridge::RouteInputs::build(ws, gw, gh, world, map_width_km, river_density, mode, self.forced_lakes.as_deref(), self.params.lake_balance, self.params.civ.jp_river_current_im);
             f(&RouteContext {
                 field: &ws.field,
                 water_bodies: &inputs.water_bodies,
