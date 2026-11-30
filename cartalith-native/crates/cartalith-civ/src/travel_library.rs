@@ -1943,6 +1943,7 @@ mod tests {
             terrain: "Dirt Track".into(),
             route_cond: "Standard".into(),
             derived_cond: None,
+            current: None,
             infra: "Stable Settlements".into(),
             km: 12.3,
             i0,

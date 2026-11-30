@@ -182,6 +182,18 @@ prose with the actions that resolve it. Then collapsible groups:
 > were not measured. The main map keeps drawing the committed (walked) route;
 > the party's marker follows the river leg.
 
+> **Port addition — the river's current as a speed (Ruling IM, 2026-11-30,
+> `RIVER_LEG_CURRENT_SCOPE.md`).** A journey created with the world's hidden
+> `civ.jp_river_current_im` on (every new journey in the app) costs a river
+> stage at the hull's speed through the water plus the measured current along
+> its heading, so upstream always costs and costs a slow hull most; a hull the
+> current beats is tracked from the bank, or cannot make the stage. *River
+> stretches* prints each leg stage's current in km/h after its label and says
+> when the recommended hull is tracked; the leg stage's inspector footer shows
+> "current" and the trace's row reads "river current". An accepted leg is
+> measured along the drawn river; one no drawn river covers says it is measured
+> on the traced cells. A saved journey keeps the way it was made.
+
 > **Port note — the trace is inline.** Built as an inline collapsible group over
 > the selected stage, not a `⧉` window, as `archive/GUI_GAP_REGISTER.md` §7.12
 > recommended; it draws every land/water factor from the engine's structured

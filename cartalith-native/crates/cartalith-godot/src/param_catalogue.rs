@@ -54,7 +54,7 @@ use crate::params;
 /// a row so a save records which peak law and cone cap made its world. `hypsometry_earth` (Ruling IH,
 /// 2026-11-29) too: which height distribution made it; `hypsometry_ii` (Ruling II, 2026-11-29): which remap; and
 /// `hypsometry_climate` (Ruling IJ, 2026-11-29): which climate base; `hypsometry_il` (Ruling IL, 2026-11-29): how gentle
-/// the remap; `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies.
+/// the remap; `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies; `civ.jp_river_current_im` (Ruling IM, 2026-11-30): how new journeys read a river's current.
 pub const EXCLUDED: &[&str] = &[
     "use_gpu",
     "geology_model",
@@ -74,6 +74,7 @@ pub const EXCLUDED: &[&str] = &[
     "hypsometry_il",
     "urban_snap_inputs",
     "improved_agrarian_levy",
+    "civ.jp_river_current_im",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope

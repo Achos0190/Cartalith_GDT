@@ -110,6 +110,8 @@ impl Fx {
             wind_field: None,
             river_net: None,
             measure_slope: slope, dominant_stage_biome: false,
+            drawn_rivers: None,
+            carve_mask: None,
         }
     }
 

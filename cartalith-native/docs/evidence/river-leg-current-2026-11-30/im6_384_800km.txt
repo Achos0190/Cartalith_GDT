@@ -1,0 +1,58 @@
+
+running 1 test
+test river_leg_current_census::measure_current_model_im6 ... 
+=== IM-6 seed 483920 384x246 800 km (cell 2.08 km)
+B1 navigable km 1262: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.75 p50 2.05 p90 3.72; slope at the floor on 15 km (1.2 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q2 137 km 0.98", "o3q3 853 km 0.92", "o4q3 216 km 0.99"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q2 137 km 0.96", "o3q3 853 km 0.87", "o4q3 216 km 0.99"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 59 km -0.10", "1e-4 158 km 0.48", "1e-3 914 km 0.43", "1e-2 131 km 0.29"]
+B5 offers by recommended hull [("Longship", 7)]; offer stage labels [("Downstream Mild Downstream", 10), ("Downstream Neutral", 3), ("Downstream Strong Downstream", 23)]
+B6 leg points on the drawn line 913 of 913 (100.0 %); max |leg km - its drawn arc| 2.84e-14 km
+B7 leg km / today's channel km: p10 1.01 p50 1.05 p90 1.15
+
+=== IM-6 seed 912345 384x246 800 km (cell 2.08 km)
+B1 navigable km 1786: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 1.43 p50 2.38 p90 3.87; slope at the floor on 2 km (0.1 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q2 131 km 1.00", "o3q3 1116 km 0.92", "o4q3 152 km 0.95", "o4q4 372 km 0.83"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q2 131 km 1.00", "o3q3 1116 km 0.92", "o4q3 152 km 0.95", "o4q4 372 km 0.83"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-4 69 km 0.53", "1e-3 1516 km 0.56", "1e-2 191 km 0.71"]
+B5 offers by recommended hull [("Longship", 10)]; offer stage labels [("Downstream Mild Downstream", 11), ("Downstream Strong Downstream", 18)]
+B6 leg points on the drawn line 1414 of 1414 (100.0 %); max |leg km - its drawn arc| 5.68e-14 km
+B7 leg km / today's channel km: p10 0.97 p50 1.09 p90 1.11
+
+=== IM-6 seed 246371 384x246 800 km (cell 2.08 km)
+B1 navigable km 1787: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 1.30 p50 2.75 p90 4.93; slope at the floor on 12 km (0.7 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q2 234 km 1.00", "o3q3 1138 km 0.96", "o4q4 384 km 0.97"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q2 234 km 0.76", "o3q3 1138 km 0.95", "o4q4 384 km 0.64"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-4 102 km 0.67", "1e-3 1209 km 0.63", "1e-2 443 km 0.54"]
+B5 offers by recommended hull [("Longship", 9)]; offer stage labels [("Downstream Mild Downstream", 1), ("Downstream Strong Downstream", 47)]
+B6 leg points on the drawn line 1156 of 1156 (100.0 %); max |leg km - its drawn arc| 5.68e-14 km
+B7 leg km / today's channel km: p10 0.97 p50 1.10 p90 1.16
+
+=== IM-6 seed 83744 384x246 800 km (cell 2.08 km)
+B1 navigable km 1386: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.89 p50 2.11 p90 4.39; slope at the floor on 2 km (0.2 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q2 226 km 0.98", "o3q3 981 km 0.97", "o4q3 167 km 1.00"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q2 226 km 0.98", "o3q3 981 km 0.94", "o4q3 167 km 0.99"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 78 km -0.12", "1e-4 109 km 0.31", "1e-3 931 km 0.27", "1e-2 268 km 0.84"]
+B5 offers by recommended hull [("Longship", 5)]; offer stage labels [("Downstream Mild Downstream", 10), ("Downstream Neutral", 5), ("Downstream Strong Downstream", 5)]
+B6 leg points on the drawn line 572 of 572 (100.0 %); max |leg km - its drawn arc| 2.84e-14 km
+B7 leg km / today's channel km: p10 1.00 p50 1.13 p90 1.15
+
+=== IM-6 seed 51203 384x246 800 km (cell 2.08 km)
+B1 navigable km 1839: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.13 p50 1.62 p90 6.05; slope at the floor on 202 km (11.0 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q2 354 km 0.97", "o3q3 1337 km 0.99", "o4q3 105 km 0.99"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q2 354 km 0.86", "o3q3 1337 km 0.96", "o4q3 105 km 0.91"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 436 km 0.63", "1e-4 146 km 0.36", "1e-3 828 km 0.65", "1e-2 428 km 0.52"]
+B5 offers by recommended hull [("Longship", 7)]; offer stage labels [("Downstream Mild Downstream", 2), ("Downstream Neutral", 2), ("Downstream Strong Downstream", 8), ("Upstream Neutral", 1)]
+B6 leg points on the drawn line 786 of 786 (100.0 %); max |leg km - its drawn arc| 7.11e-15 km
+B7 leg km / today's channel km: p10 1.12 p50 1.14 p90 1.26
+
+B5 total: offers 38, Longship 38 (100.0 %); upstream offers where a Keelboat is tracked 0
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1550 filtered out; finished in 4.29s
+

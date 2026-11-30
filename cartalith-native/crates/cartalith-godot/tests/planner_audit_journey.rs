@@ -123,6 +123,8 @@ impl Fx {
             // network-on path).
             river_net: None,
             measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
+            drawn_rivers: None,
+            carve_mask: None,
         }
     }
 
@@ -523,6 +525,8 @@ impl Lake {
             wind_field: None,
             river_net: None,
             measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
+            drawn_rivers: None,
+            carve_mask: None,
         }
     }
 }

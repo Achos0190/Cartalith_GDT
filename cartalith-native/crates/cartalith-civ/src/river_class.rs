@@ -148,6 +148,79 @@ pub fn condition_from_score(score: f64) -> &'static str {
     }
 }
 
+// ---- Ruling IM: the current as a speed (`RIVER_LEG_CURRENT_SCOPE.md` §3) ----
+//
+// What this is for. The banded factor above multiplies a hull's own speed, so a
+// current is never a speed and upstream on a saturated river costs every hull the
+// same share (IM-0: 81-93 % of navigable km read Strong, slope plays no part). Under
+// Ruling IM (hidden switch `civ.jp_river_current_im`, read per journey from
+// `JpPlan::river_current_im`) the planner reads a current speed in m/s from
+// discharge and slope instead, and adds it to or takes it from the hull's speed
+// through the water. These functions are pure; they must never be read with the
+// switch off, and they never touch the router.
+
+/// Manning's roughness `n` for the planner's navigable channels: `0.035`, the
+/// "normal" value of Chow (1959, *Open-Channel Hydraulics*, Table 5-6) for natural
+/// main channels "clean, straight, full stage ... more stones and weeds" (minimum
+/// 0.030, maximum 0.040), checked 2026-11-30 against two reproductions of the table
+/// (UN-SPIDER's appendix and SDSU's open-channel hydraulics notes). Cited.
+pub const MANNING_N: f64 = 0.035;
+
+/// The downstream hydraulic-geometry depth exponent `f` in `d = c Q^f`: `0.4`, the
+/// average Leopold and Maddock (1953, USGS Professional Paper 252) report for
+/// discharge increasing downstream (`b = 0.5`, `f = 0.4`, `m = 0.1`), as quoted by
+/// Wohl (2004) and Dodov and Foufoula-Georgiou (2004); checked 2026-11-30. Cited.
+pub const DEPTH_EXPONENT_F: f64 = 0.4;
+
+/// The depth coefficient `c` in `d = c Q^f` (m, with `Q` in m3/s): `0.27`, so a
+/// 2 200 m3/s river (the Rhine's mean at the Dutch border, a recalled figure) gets
+/// about 5.9 m of depth. A labelled judgement: Leopold and Maddock's coefficients
+/// vary by river system and the scope picks one in their range.
+pub const DEPTH_COEFF_C: f64 = 0.27;
+
+/// Runoff per km2 of effective catchment, m3/s: `0.01` (10 L/s/km2, about 315 mm a
+/// year). Turns the engine's unit-free `flow_discharge` (a rainfall-weighted cell
+/// count) times the cell area into m3/s. A labelled judgement (scope §3.1, Q2).
+pub const RUNOFF_M3S_PER_KM2: f64 = 0.01;
+
+/// The reach the slope is read over, km: the drop from a channel cell to the first
+/// cell this far down its receiver chain (or the chain's end), over the distance
+/// walked. A labelled judgement (scope §3.4, Q2): long enough to span the level
+/// steps a single cell reads, short enough to stay inside one river's character.
+pub const REACH_KM: f64 = 20.0;
+
+/// The slope floor, m/m: `1e-5` (0.01 m/km, about the lower Amazon's gradient, a
+/// recalled figure). A flowing river never reads still; the trace says "floor slope"
+/// whenever it binds, so the floor is never shown as a measured slope (scope §3.4).
+pub const SLOPE_MIN: f64 = 1e-5;
+
+/// The depth `d = c Q^f`, m, of a channel carrying `q_m3s` (clamped at 0).
+pub fn depth_m(q_m3s: f64) -> f64 {
+    DEPTH_COEFF_C * q_m3s.max(0.0).powf(DEPTH_EXPONENT_F)
+}
+
+/// The current, m/s, of a wide channel carrying `q_m3s` on an energy slope `slope`
+/// (m/m): Manning's `v = R^(2/3) S^(1/2) / n` with the hydraulic radius taken as the
+/// depth ([`depth_m`]) and `S` floored at [`SLOPE_MIN`]. So `v ∝ Q^0.27 S^0.5`.
+/// `None` when either input is not finite (no measurement, never a still river).
+pub fn current_ms(q_m3s: f64, slope: f64) -> Option<f64> {
+    if !q_m3s.is_finite() || !slope.is_finite() {
+        return None;
+    }
+    Some(depth_m(q_m3s).powf(2.0 / 3.0) * slope.max(SLOPE_MIN).sqrt() / MANNING_N)
+}
+
+/// The speed a crew still makes upstream by hauling from the bank (tracking, the
+/// cordelle), km/h, when the current beats the hull: `1.5`. With [`TRACKING_HOURS`]
+/// that is 18 km a day, inside the Lewis and Clark keelboat's 1804 Missouri ascent
+/// (about 15 miles = 24 km a day on average, bad days 4-5 miles, good 14-20; NPS,
+/// "Corps of Discovery"; Reclamation's Lewis and Clark pages give 5-20 miles). A
+/// labelled judgement from that cited range (scope §3.3, Q3).
+pub const TRACKING_KMH: f64 = 1.5;
+
+/// The hauling crew's working day, h: `12` (scope §3.3, a labelled judgement).
+pub const TRACKING_HOURS: f64 = 12.0;
+
 /// Tests of the river classes at literals. Test code only.
 #[cfg(test)]
 mod tests {
@@ -192,6 +265,27 @@ mod tests {
         assert_eq!(channel_terrain(6, Some(1.0), true), "River Delta");
         assert_eq!(channel_terrain(3, Some(1.0), true), "River Delta");
         assert_eq!(channel_terrain(6, Some(40.0), true), "River with Rapids");
+    }
+
+    /// Protects: Ruling IM's current model (`current_ms`). Literals computed independently (a
+    /// Python one-liner, 2026-11-30) from Manning with `d = 0.27 Q^0.4`, `n = 0.035`: the lower Rhine (Q 2 200 m3/s,
+    /// S 1e-4) 0.929 m/s against an observed ~1-1.5 (recalled); the lower Mississippi
+    /// (Q 17 000, S 5e-5) 1.134 m/s against ~1-2; a 10 m3/s mountain stream at S 0.02
+    /// 3.12 m/s. The floor: a level reach reads `S = 1e-5`. MUTATION: change any of
+    /// `MANNING_N`, `DEPTH_EXPONENT_F`, `DEPTH_COEFF_C` or `SLOPE_MIN` and a row goes red.
+    #[test]
+    fn current_reads_discharge_and_slope_at_literals() {
+        let near = |a: Option<f64>, b: f64| (a.expect("finite inputs") - b).abs() < 5e-4;
+        assert!(near(current_ms(2200.0, 1e-4), 0.9292), "Rhine {:?}", current_ms(2200.0, 1e-4));
+        assert!(near(current_ms(17000.0, 5e-5), 1.1336), "Mississippi {:?}", current_ms(17000.0, 5e-5));
+        assert!(near(current_ms(10.0, 0.02), 3.1191), "mountain stream {:?}", current_ms(10.0, 0.02));
+        // Level and falling-uphill reaches read the floor slope, not zero.
+        assert!(near(current_ms(2200.0, 0.0), 0.2938), "floor {:?}", current_ms(2200.0, 0.0));
+        assert_eq!(current_ms(2200.0, -1.0), current_ms(2200.0, 0.0));
+        assert_eq!(current_ms(f64::NAN, 1e-4), None);
+        assert_eq!(current_ms(10.0, f64::INFINITY), None);
+        assert!((depth_m(2200.0) - 5.865).abs() < 2e-3, "depth {}", depth_m(2200.0));
+        assert_eq!((TRACKING_KMH, TRACKING_HOURS, REACH_KM, RUNOFF_M3S_PER_KM2), (1.5, 12.0, 20.0, 0.01));
     }
 
     /// Protects: the five-step band, both edges of each step as literals, and

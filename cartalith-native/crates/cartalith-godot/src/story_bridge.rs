@@ -209,6 +209,10 @@ pub(crate) struct JpWorldParts {
     /// the planner's navigable cells are the Route tool's.
     river_order: Vec<i16>,
     river_recv: Vec<i32>,
+    /// Ruling IM (IM-4): the drawn river (`WorldGen::river_geometry_any`'s pieces, in
+    /// the planner's coordinates) for legs measured along it; `None` when the world
+    /// has no drawn network (a loaded save never reaches here).
+    drawn: Option<cartalith_civ::river_stretch::JpDrawnRivers>,
     // No slope field: since 2026-10-12 the planner measures each land stage's
     // along-track grade from the height field itself (`JpWorld::measure_slope`,
     // `cartalith_civ::JpSlope`), so the router's gradient field it used to
@@ -352,7 +356,19 @@ impl WorldGen {
             }
             built
         });
-        JpWorldParts { jw, ocean, wind, river_order, river_recv }
+        // Ruling IM (IM-4): the drawn river, each drawn piece one line, moved from the
+        // renderer's cell-corner space (a centre at `x + 0.5`) to the planner's (a
+        // centre at the integer). Built per compute from the cached geometry.
+        let drawn = self.river_geometry_any().map(|g| {
+            let lines = g
+                .runs
+                .iter()
+                .flat_map(|r| r.pieces.iter().map(move |&(a, b)| r.pts[a..b.min(r.pts.len())].iter().map(|&(x, y)| (x as f64 - 0.5, y as f64 - 0.5)).collect::<Vec<_>>()))
+                .filter(|l| l.len() >= 2)
+                .collect();
+            cartalith_civ::river_stretch::JpDrawnRivers::new(lines, gw, gh)
+        });
+        JpWorldParts { jw, ocean, wind, river_order, river_recv, drawn }
     }
 
     /// Assembles the borrowed `JpWorld` the planner reads from the world's own
@@ -392,6 +408,9 @@ impl WorldGen {
             // from `field` (`cartalith_civ::JpSlope`).
             measure_slope: true,
             dominant_stage_biome: self.params.civ.planner_dominant_biome,
+            // Ruling IM: read only by journeys planned with the switch on.
+            drawn_rivers: parts.drawn.as_ref(),
+            carve_mask: ws.river_mask.as_deref(),
         }
     }
 

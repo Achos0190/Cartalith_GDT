@@ -1,0 +1,14 @@
+
+running 1 test
+test river_leg_current_census::measure_level_flats ... seed 483920 2048x1311 remap true: navigable 1829 km, 1540 cells at the land floor; flat steps 1142 km (62.4 %): at the land floor 708 (38.7 %), carved equal 344 (18.8 %), uncarved equal 0 (0.0 %), rising 89 (4.9 %)
+  slope <= 0 by reading: 20 km reach 51.4 %, to the chain's mouth (< S_MIN) 31.3 %, 20 km reach on the bank 48.1 %, reach then bank 42.6 %
+seed 483920 2048x1311 remap false: navigable 1370 km, 172 cells at the land floor; flat steps 378 km (27.6 %): at the land floor 78 (5.7 %), carved equal 218 (15.9 %), uncarved equal 0 (0.0 %), rising 82 (6.0 %)
+  slope <= 0 by reading: 20 km reach 12.9 %, to the chain's mouth (< S_MIN) 5.4 %, 20 km reach on the bank 16.5 %, reach then bank 11.8 %
+seed 912345 2048x1311 remap true: navigable 1968 km, 1917 cells at the land floor; flat steps 1105 km (56.1 %): at the land floor 873 (44.4 %), carved equal 44 (2.2 %), uncarved equal 0 (0.0 %), rising 187 (9.5 %)
+  slope <= 0 by reading: 20 km reach 46.7 %, to the chain's mouth (< S_MIN) 42.5 %, 20 km reach on the bank 35.7 %, reach then bank 32.6 %
+seed 912345 2048x1311 remap false: navigable 1785 km, 441 cells at the land floor; flat steps 449 km (25.2 %): at the land floor 201 (11.2 %), carved equal 106 (6.0 %), uncarved equal 0 (0.0 %), rising 142 (8.0 %)
+  slope <= 0 by reading: 20 km reach 14.7 %, to the chain's mouth (< S_MIN) 4.8 %, 20 km reach on the bank 17.0 %, reach then bank 12.8 %
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1549 filtered out; finished in 38.43s
+

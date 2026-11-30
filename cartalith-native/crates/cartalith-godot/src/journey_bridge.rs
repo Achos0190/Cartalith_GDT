@@ -235,6 +235,9 @@ pub fn plan_from_pairs(pairs: &[(String, JpValue)]) -> (JpPlan, Vec<String>) {
             "season_drift" => v.flag().map(|b| plan.season_drift = b).is_some(),
             "rest_cadence" => v.text().map(|s| plan.rest_cadence = opt_key(s)).is_some(),
             "auto_promote" => v.flag().map(|b| plan.auto_promote = b).is_some(),
+            // Ruling IM: the journey's own copy of the switch (absent = off, so a
+            // journey saved before it replays its figures).
+            "river_current_im" => v.flag().map(|b| plan.river_current_im = b).is_some(),
             // ---- party ----
             "group_size" => v.int().map(|n| plan.party.group_size = n).is_some(),
             "cargo_kg" => v.num().map(|n| plan.party.cargo_kg = n).is_some(),
@@ -256,7 +259,7 @@ pub fn plan_from_pairs(pairs: &[(String, JpValue)]) -> (JpPlan, Vec<String>) {
 }
 
 /// [`plan_from_pairs`]' inverse: every key it accepts, with this plan's
-/// current value. Used for two real things — `jp_default_plan()`, which
+/// current value (`river_current_im` only when on: absent reads as off, Ruling IM). Used for two real things — `jp_default_plan()`, which
 /// seeds a party form with the reference's own defaults, and flattening each
 /// `JpLegResult::eff` (a full `JpPlan` that season drift and the per-stage
 /// vessel fallback may both have altered from the one sent in).
@@ -265,7 +268,7 @@ pub fn plan_from_pairs(pairs: &[(String, JpValue)]) -> (JpPlan, Vec<String>) {
 /// *result* of applying an override, so re-reporting the sparse map on every
 /// leg would be noise, not information.
 pub fn plan_to_pairs(plan: &JpPlan) -> Vec<(&'static str, JpValue)> {
-    vec![
+    let mut pairs = vec![
         ("transport", JpValue::Str(plan.transport.clone())),
         ("mount_animal", opt_out(&plan.mount_animal)),
         ("vessel", JpValue::Str(plan.vessel.clone())),
@@ -294,7 +297,13 @@ pub fn plan_to_pairs(plan: &JpPlan) -> Vec<(&'static str, JpValue)> {
         ("wagons", JpValue::Int(plan.party.wagons)),
         ("sleds", JpValue::Int(plan.party.sleds)),
         ("travois", JpValue::Int(plan.party.travois)),
-    ]
+    ];
+    // Ruling IM: written only when on, so a journey saved before the switch (or with
+    // it off) re-saves byte-identically; absent reads back as off.
+    if plan.river_current_im {
+        pairs.push(("river_current_im", JpValue::Bool(true)));
+    }
+    pairs
 }
 
 /// One entry of `plan.stage_overrides`, from the same key vocabulary
@@ -772,6 +781,7 @@ mod tests {
             // round trip carries none by design.
             accepted_resupply: Vec::new(),
             river_legs: Vec::new(),
+            river_current_im: true,
             party: JpParty { group_size: 12, cargo_kg: 900.0, donkey: 3, mule: 4, camel: 0, horse: 1, carts: 2, wagons: 0, sleds: 1, travois: 5 },
         };
         let (round, rejected) = plan_from_pairs(&flattened(&original));
@@ -1202,6 +1212,8 @@ mod tests {
             wind_field: None,
             river_net: None,
             measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
+            drawn_rivers: None,
+            carve_mask: None,
         };
         let pts: Vec<(f64, f64)> = (4..=18).map(|x| (x as f64, 8.0)).collect();
         let (plan, rejected) = plan_from_pairs(&owned(&[

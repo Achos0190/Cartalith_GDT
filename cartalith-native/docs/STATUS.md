@@ -235,8 +235,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   where its figures came from.
 - **Open:** road crossings on low-flow cells (Ruling FF leftover). The guided way-drag commit cost is fixed: see
   "ET-D4 commit cost: one grid per commit, windowed legs".
-- **Ruling IM** (river legs' current and drawn-line km): measured and scoped, nothing built; see "Ruling IM: river-leg
-  current measured and scoped".
+- **Ruling IM** (river legs' current and drawn-line km): **built** for new journeys (hidden `civ.jp_river_current_im`,
+  copied into each journey as `river_current_im`); see "Ruling IM: river current as a speed, legs on the drawn river".
 - History: `archive/STATUS_2026-11-29.md` ("Shared road trunks (Ruling EU item 1)", "The planner joins ways …",
   Journey Planner and Travel Library groups).
 
@@ -581,6 +581,60 @@ run): 10 of 10 literal mutants killed, one per fix (the step unit, the step glyp
 `phone_present` and its column, the preset wrap, refit and table scroll, the title ellipsis, and the row label in
 landscape). The tester's top buttons were checked by a headless size dump (on screen at both sizes, 44 units tall). Frames and run summaries: `docs/evidence/phone-scaling-2026-11-30/`. Left (older, not regressions):
 `OUTSTANDING_WORK.md`, "Phone scaling, left by the 2026-11-30 audit". Only `.gd`, `.tscn`, `.py`, `.md` and evidence files changed.
+
+### Ruling IM: river current as a speed, legs on the drawn river (2026-11-30)
+
+IM-1 to IM-6 built at `RIVER_LEG_CURRENT_SCOPE.md`'s defaults (Ruling IN item 2). Behind the hidden
+`civ.jp_river_current_im` (on in `params::defaults`, off in `WorldParams::defaults` and on load without the key;
+`NOT_OFFERED`, `EXCLUDED`), which a **new** journey copies into its plan (`JpPlan::river_current_im`, written to the save
+only when on): a saved journey plans with its own value, so no saved journey's figures move.
+
+- **IM-1, the model** (`river_class::current_ms`, `JpWorld::cell_current` / `channel_slope`): Manning with downstream
+  hydraulic geometry, `v = (0.27 Q^0.4)^(2/3) S^0.5 / 0.035`; `n` and `f` checked against Chow (1959) Table 5-6 and
+  Leopold and Maddock (1953) as quoted by Wohl (2004), `c`, the 0.01 m3/s/km2 runoff, the 20 km reach and the 1e-5
+  floor labelled judgements. **Q8 answered** (`measure_level_flats`, 2048 x 1311, seeds 483920 and 912345): every exactly
+  level step of the navigable network is a **carved** cell, 39-44 % of navigable km at the carve's land floor
+  (`sea + CARVE_LAND_MARGIN`, where `carve_channel_network` holds a bed its per-point `drop` walked down) and 2-19 % at
+  another carved level, 0 % uncarved; with Ruling IH's remap off the same worlds read 25-28 % flat instead of 56-62 %. Read
+  round it (Q8's default): the slope ladder is the 20 km reach, then the reach on the bank beside the carved bed, then
+  the slope to the river's mouth, then the floor.
+- **IM-2, ground speed** (`jp_calc_water_ex`): `v_g = v_h + v_c cos θ` with every other term in `v_h`; against a current
+  that beats the hull it is tracked at 1.5 km/h on a 12 h day, but only where that day is shorter than the hull's own
+  still-water day; a hull too slow for that (the River Barge) cannot make the stage. The trace's `route` row reads
+  "river current" with the km/h; labels are the current over the sailing hull's speed, banded at 0.25 / 0.60 (re-banded
+  for a leg's own hull). A hand-set condition keeps the table's factor.
+- **IM-4, legs on the drawn river** (`river_stretch::JpDrawnRivers::leg_line`, `jp_apply_river_legs_with`): an accepted
+  leg's points are the drawn (smoothed, meandered) river's vertices, clamped into the grid box; its km are that arc.
+- **IM-5, the planner**: offers print each stage's current in km/h and "tracked from the bank"; the leg stage's
+  inspector footer shows "current"; a leg no drawn river covers says it is measured on the traced cells.
+- **IM-6, bars** (`measure_current_model_im6`, the IM-0 worlds; logs in `docs/evidence/river-leg-current-2026-11-30/`):
+  B1 met (0 navigable km with a current `<= 0`; every hull's upstream day under its still-water day on the fixture);
+  B2 met (Spearman of the current with the slope read 0.83-1.00 in every order x discharge bin of 50 km or more; 0.51-1.00
+  against the bare 20 km reach, one 2048 bin with no spread); **B3 not met** in 2 of 24 bins (the 1e-5 slope decade at
+  384 on seeds 483920 and 83744: -0.10, -0.12; the other 22 are 0.27-0.85); **B4 partly met**: p10 0.12-1.43 m/s and the
+  two widths' p50 within 3 % and 17 % of each other (IM-0's single-step reading differed 13-16x), but p50 2.75 on seed
+  246371 at 384 (bar 0.5-2.5) and **p90 3.7-6.1 at 384 and 5.7-7.6 at 2048 against the 4 m/s bar** (steep reaches;
+  the floor slope is read on 0.1-11 % of km at 384 and 25-29 % at 2048); **B5 not met**: 47 of 47 offers still
+  recommend the Longship (11 km/h downstream offers dominate; the scope's risk "Longship dominance is partly the hull
+  table"), though two upstream offers at 2048 have a Keelboat tracked; B6 met (100 % of leg points on the drawn line,
+  leg km equal to the drawn arc within 1e-13 km); B7 per-leg drawn / grid km p50 1.05-1.15 (p10 0.81, p90 1.31);
+  B8 met (`measure_river_leg_current` on this tree byte-identical to IM-0's `run4_384_800km.txt`); B9 met (a journeys
+  document in the prior shape plans with the switch off and saving it writes no key; one made with it on keeps it);
+  B10 met (the 12 ignored `fh_r2_baseline::` / `g1_baseline::` tests pass, release, 2026-11-30; JS goldens untouched).
+- Tests: `river_class::tests::current_reads_discharge_and_slope_at_literals`, `cartalith-civ/tests/
+  ruling_im_river_current.rs` (six), `a_journey_made_with_ruling_im_keeps_it_through_a_save` and the IM lines of
+  `a_pre_departure_pre_fingerprint_document_loads_unchanged_and_resaves_stably`. Mutants (exact literal, restored):
+  each of the eight new constants, the sign of `v_w + vc`, the tracking guard, the km/h conversion, the per-stage
+  override clearing the current, and `leg_line`'s in-between vertices and back-walk rule each turn a test red.
+- Real input: `_imriver_probe.gd` (seed 912345, 1 024 x 656, 1 200 km), desktop 1600 x 1000 and phone 450 x 975
+  (density 1.094, `is_phone` asserted): a new journey carries `river_current_im: true`, the offer note reads "River with
+  Shallows · Strong Downstream +10.9 km/h", "use river" pressed with a mouse click and a screen touch lays the leg on
+  the drawn river (`on_drawn`), the leg stage's footer reads "current +10.9 km/h" and the trace "river current" with a
+  closing reconciliation; frames opened (`docs/evidence/river-leg-current-2026-11-30/frames/`). The probe's shell mutant
+  (`currents_kmh` never read) fails it. The phone's inspector footer is on another sheet, so its stat is found, not
+  framed. Tablet not run.
+- `cargo test --workspace --no-fail-fast` on the tree of this entry, after the last rebase: 296 result lines, 9 369
+  passed, 0 failed, 213 ignored.
 
 ### Context panel drops every world-bound context on a new world (2026-11-30)
 

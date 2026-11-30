@@ -122,6 +122,8 @@ fn q3_real_river_with_the_river_network() {
         wind_field: None,
         river_net: net.then_some(JpRiverNet { order: &order, recv: &recv }),
         measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
+        drawn_rivers: None,
+        carve_mask: None,
     };
     let plan = JpPlan { transport: "River Transport".into(), vessel: "Keelboat".into(), ..JpPlan::default() };
     for net in [false, true] {

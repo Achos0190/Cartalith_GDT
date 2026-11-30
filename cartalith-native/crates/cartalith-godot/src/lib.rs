@@ -23049,6 +23049,15 @@ fn jp_river_offers_dicts(offers: Result<cartalith_civ::river_stretch::JpRiverOff
         d.set("recommended", o.recommended.as_str());
         d.set("terrains", &terrains);
         d.set("conditions", &conds);
+        // Ruling IM: each leg stage's current in km/h, present only when every
+        // stage has one (a journey planned with the switch off sends none, and the
+        // planner then prints the conditions alone); and whether the recommended
+        // hull is hauled from the bank somewhere on the leg.
+        if !o.currents.is_empty() && o.currents.iter().all(Option::is_some) {
+            let cur: PackedFloat64Array = o.currents.iter().map(|c| c.unwrap_or_default()).collect();
+            d.set("currents_kmh", &cur);
+        }
+        d.set("tracking", o.tracking);
         d.set("hulls", &jp_hull_rows(&o.ranks));
         out.push(&d.to_variant());
     }
@@ -23135,6 +23144,8 @@ fn jp_water_calc_dict(w: &cartalith_civ::JpWaterCalc) -> VarDictionary {
         "hold_kg" => w.hold_kg,
         "food_needed" => w.food_needed,
         "water_needed" => w.water_needed,
+        // Ruling IM: hauled from the bank against a current the hull could not stem.
+        "tracking" => w.tracking,
     }
 }
 
@@ -23175,6 +23186,13 @@ fn jp_stage_dict(s: &cartalith_civ::JpDerivedStage) -> VarDictionary {
         d.set("slope_rise", sl.rise);
         d.set("slope_fall", sl.fall);
         d.set("slope_on_way", sl.on_way);
+    }
+    // Ruling IM: the measured current along the travel, km/h, and the share of it
+    // read on the floor slope; both omitted when the stage has no measured current
+    // (the switch off for this journey, a hand-set condition, not a channel).
+    if let Some(c) = s.current {
+        d.set("current_kmh", c.kmh);
+        d.set("current_floor_share", c.floor_share);
     }
     // Ruling EU item 3: the accepted river leg this stage sails (an index into
     // the plan's `river_legs_applied`); omitted for every stage not on a leg.
@@ -23356,7 +23374,22 @@ fn jp_journey_plan_dict(p: &cartalith_civ::JpJourneyPlan) -> VarDictionary {
         d.set("route_points", &pts);
     }
     if !p.river_legs_applied.is_empty() {
-        let legs: Array<VarDictionary> = p.river_legs_applied.iter().map(jp_river_leg_dict).collect();
+        // Ruling IM: `on_drawn` per leg, only for a journey planned with the switch
+        // on (a leg it could not lay on the drawn river keeps its grid km, and the
+        // planner says so).
+        let im = p.results.first().is_some_and(|r| r.eff.river_current_im);
+        let legs: Array<VarDictionary> = p
+            .river_legs_applied
+            .iter()
+            .enumerate()
+            .map(|(i, l)| {
+                let mut d = jp_river_leg_dict(l);
+                if im {
+                    d.set("on_drawn", p.river_legs_on_drawn.get(i).copied().unwrap_or(false));
+                }
+                d
+            })
+            .collect();
         d.set("river_legs_applied", &legs);
     }
     if !p.river_legs_dropped.is_empty() {
@@ -23431,7 +23464,8 @@ impl WorldGen {
     /// before `generate()`.
     #[func]
     fn jp_default_plan(&self) -> VarDictionary {
-        let plan = cartalith_civ::JpPlan::default();
+        // Ruling IM: a new journey takes the world's switch; the journey keeps it.
+        let plan = cartalith_civ::JpPlan { river_current_im: self.params.civ.jp_river_current_im, ..Default::default() };
         let mut d = jp_pairs_dict(&journey_bridge::plan_to_pairs(&plan));
         let party: PackedStringArray =
             journey_bridge::party_count_pairs(&plan.party).iter().map(|(k, _)| GString::from(*k)).collect();
@@ -23675,8 +23709,12 @@ impl WorldGen {
             // If `jp_ensure_plan` ever guesses River Transport, supply it.
             river_net: None,
             measure_slope: false, dominant_stage_biome: false, // Ruling CD item 2: no slope data, so these plans keep the reference's (slope-free) land time
+            drawn_rivers: None,
+            carve_mask: None,
         };
-        let plan = cartalith_civ::jp_ensure_plan(&world, &route.pts, sea_journey);
+        let mut plan = cartalith_civ::jp_ensure_plan(&world, &route.pts, sea_journey);
+        // Ruling IM: a new journey takes the world's switch; the journey keeps it.
+        plan.river_current_im = self.params.civ.jp_river_current_im;
         let mut d = jp_pairs_dict(&journey_bridge::plan_to_pairs(&plan));
         let party: PackedStringArray =
             journey_bridge::party_count_pairs(&plan.party).iter().map(|(k, _)| GString::from(*k)).collect();
@@ -23981,6 +24019,10 @@ impl WorldGen {
                         .collect();
                     let ranks = cartalith_civ::river_stretch::jp_rank_river_vessels(&stages, &hulls, Some(&vessel_resolver));
                     let mut d = jp_river_leg_dict(leg);
+                    // Ruling IM: as `jp_journey_plan_dict` writes it.
+                    if journey.results.first().is_some_and(|r| r.eff.river_current_im) {
+                        d.set("on_drawn", journey.river_legs_on_drawn.get(l).copied().unwrap_or(false));
+                    }
                     if let Some(r) = cartalith_civ::river_stretch::jp_recommend(&ranks) {
                         d.set("recommended", r.name.as_str());
                     }

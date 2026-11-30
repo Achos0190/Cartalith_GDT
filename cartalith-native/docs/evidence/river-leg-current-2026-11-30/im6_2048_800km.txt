@@ -1,0 +1,28 @@
+
+running 1 test
+test river_leg_current_census::measure_current_model_im6 ... 
+=== IM-6 seed 483920 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 1829: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.12 p50 2.11 p90 5.73; slope at the floor on 456 km (24.9 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q2 299 km 0.98", "o3q3 963 km 0.97", "o4q3 370 km 0.98", "o4q4 175 km 0.98"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q2 299 km 0.91", "o3q3 963 km 0.51", "o4q3 370 km 0.53", "o4q4 175 km 0.65"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 547 km 0.85", "1e-4 133 km 0.46", "1e-3 610 km 0.29", "1e-2 527 km 0.83"]
+B5 offers by recommended hull [("Longship", 4)]; offer stage labels [("Downstream Mild Downstream", 1), ("Downstream Neutral", 2), ("Downstream Strong Downstream", 1), ("Upstream Mild Upstream", 4), ("Upstream Neutral", 19)]
+B6 leg points on the drawn line 1032 of 1032 (100.0 %); max |leg km - its drawn arc| 7.11e-15 km
+B7 leg km / today's channel km: p10 0.81 p50 1.15 p90 1.15
+
+=== IM-6 seed 912345 2048x1311 800 km (cell 0.39 km)
+B1 navigable km 1968: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.13 p50 2.04 p90 7.55; slope at the floor on 564 km (28.6 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q2 288 km 0.97", "o3q3 1008 km 0.98", "o4q3 237 km 0.87", "o4q4 313 km 0.99", "o5q4 104 km 0.84"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q2 288 km 0.95", "o3q3 1008 km 0.54", "o4q3 237 km 0.67", "o4q4 313 km 0.72", "o5q4 104 km -"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 618 km 0.84", "1e-4 217 km 0.56", "1e-3 446 km 0.47", "1e-2 652 km 0.64"]
+B5 offers by recommended hull [("Longship", 5)]; offer stage labels [("Downstream Mild Downstream", 3), ("Downstream Neutral", 17), ("Downstream Strong Downstream", 25)]
+B6 leg points on the drawn line 2535 of 2535 (100.0 %); max |leg km - its drawn arc| 9.95e-14 km
+B7 leg km / today's channel km: p10 1.06 p50 1.07 p90 1.31
+
+B5 total: offers 9, Longship 9 (100.0 %); upstream offers where a Keelboat is tracked 2
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1550 filtered out; finished in 23.88s
+

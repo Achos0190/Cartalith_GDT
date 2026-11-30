@@ -32,6 +32,10 @@
 //!   as walked: the leg's channel points are river stages of their own **whatever
 //!   the transport**, the hops to and from the river are walked, and no stage the
 //!   leg does not touch changes.
+//!   Under Ruling IM (a journey's `JpPlan::river_current_im`) the leg's points are the
+//!   drawn river's vertices instead of its cells' centres
+//!   ([`jp_apply_river_legs_with`], [`JpDrawnRivers`]), so its km are the drawn arc;
+//!   the leg is still keyed and checked on its cells.
 //! - [`jp_rank_river_vessels`] costs every hull on a leg's own stages through
 //!   `jp_calc_water_ex` (so the current, the rapids and the hold all count) and
 //!   recommends one ([`jp_recommend`]): the cheapest within [`RECOMMEND_MARGIN`]
@@ -158,6 +162,140 @@ pub struct JpLegSplice {
     /// leg replaces (`crate::jp_derive_stages_spliced`).
     pub spans: Vec<(usize, usize)>,
     pub dropped: Vec<JpLegDrop>,
+    /// Ruling IM (IM-4): applied leg `l`'s own points in `pts`, in travel order --
+    /// its channel cells' centres, or, when [`Self::on_drawn`]`[l]`, the drawn
+    /// river's vertices ([`JpDrawnRivers::leg_line`]).
+    pub leg_pts: Vec<Vec<(f64, f64)>>,
+    /// The channel cell each of `leg_pts[l]` sails (the cells themselves when the
+    /// leg is not on the drawn line).
+    pub leg_chan: Vec<Vec<usize>>,
+    /// Whether applied leg `l` was measured along the drawn river. `false` for
+    /// every leg of a journey planned with Ruling IM off, and for a leg the drawn
+    /// network does not cover (a loaded save has none): it keeps its traced cells'
+    /// grid km, and the planner says so (scope Q7), never an invented line.
+    pub on_drawn: Vec<bool>,
+}
+
+/// **Ruling IM (IM-4): the river the map draws**, for river legs measured along
+/// it. Each polyline is one drawn piece of a drawn run (the curve the map, tiles
+/// and exports rasterize: smoothed and meandered), in the **planner's** grid
+/// coordinates (a cell's centre at the integer, so `x - 0.5` of the renderer's
+/// `DrawnRun::pts`), plus an index from each grid cell to the drawn vertices in
+/// it (by the planner's own rounding, `js_round`).
+///
+/// Built once per planner compute by the bridge; read only by
+/// [`jp_apply_river_legs_with`] when a journey plans with Ruling IM on. Must never
+/// be built for a loaded save (it has no drawn network): its absence keeps every
+/// leg on its traced cells and says so ([`JpLegSplice::on_drawn`]).
+#[derive(Debug, Clone, Default)]
+pub struct JpDrawnRivers {
+    pub lines: Vec<Vec<(f64, f64)>>,
+    at: std::collections::HashMap<usize, Vec<(u32, u32)>>,
+}
+
+impl JpDrawnRivers {
+    /// Indexes `lines` (planner coordinates) on a `gw x gh` grid. Every vertex is
+    /// first clamped into the grid box `[0, gw - 1] x [0, gh - 1]`, the box the
+    /// planner measures every route point in (`JpWorld::on_map_points`): a drawn
+    /// vertex half a cell past the edge would otherwise be measured at a clamped
+    /// position while the leg's dash is drawn at its own (measured on the IM-6
+    /// harness's seed 483920: 0.71 km between a leg's km and its drawn arc).
+    pub fn new(lines: Vec<Vec<(f64, f64)>>, gw: usize, gh: usize) -> Self {
+        let (mx, my) = (gw as f64 - 1.0, gh as f64 - 1.0);
+        let lines: Vec<Vec<(f64, f64)>> =
+            lines.into_iter().map(|l| l.into_iter().map(|(x, y)| (x.clamp(0.0, mx), y.clamp(0.0, my))).collect()).collect();
+        let mut at: std::collections::HashMap<usize, Vec<(u32, u32)>> = std::collections::HashMap::new();
+        for (l, line) in lines.iter().enumerate() {
+            for (k, &(x, y)) in line.iter().enumerate() {
+                let (xi, yi) = (crate::js_round(x) as i64, crate::js_round(y) as i64);
+                at.entry(yi as usize * gw + xi as usize).or_default().push((l as u32, k as u32));
+            }
+        }
+        JpDrawnRivers { lines, at }
+    }
+
+    /// The drawn vertex nearest the centre of cell `c` within its 3x3
+    /// neighbourhood (the planner's one-cell tolerance, `JpWorld::channel_at`),
+    /// as `(line, vertex)`; ties to the lower line, then vertex. `None` when no
+    /// drawn line passes within a cell.
+    fn nearest(&self, c: usize, gw: usize, gh: usize, wrap: bool) -> Option<(usize, usize)> {
+        let (cx, cy) = ((c % gw) as i64, (c / gw) as i64);
+        let mut best: Option<(f64, usize, usize)> = None;
+        for dy in -1..=1i64 {
+            for dx in -1..=1i64 {
+                let (mut x, y) = (cx + dx, cy + dy);
+                if wrap {
+                    x = x.rem_euclid(gw as i64);
+                }
+                if x < 0 || y < 0 || x >= gw as i64 || y >= gh as i64 {
+                    continue;
+                }
+                for &(l, k) in self.at.get(&(y as usize * gw + x as usize)).map_or(&[][..], |v| &v[..]) {
+                    let (px, py) = self.lines[l as usize][k as usize];
+                    let mut ddx = (px - cx as f64).abs();
+                    if wrap {
+                        ddx = ddx.min(gw as f64 - ddx);
+                    }
+                    let d = ddx.hypot(py - cy as f64);
+                    let key = (d, l as usize, k as usize);
+                    if best.is_none_or(|b| key.0 < b.0 || (key.0 == b.0 && (key.1, key.2) < (b.1, b.2))) {
+                        best = Some(key);
+                    }
+                }
+            }
+        }
+        best.map(|b| (b.1, b.2))
+    }
+
+    /// The drawn line a leg sails (Ruling IM, IM-4): the leg's channel `cells`
+    /// (travel order) mapped onto the drawn vertices, as `(points, the channel cell
+    /// each point sails)`. Each cell maps to its nearest drawn vertex
+    /// ([`Self::nearest`]); between two consecutive mapped vertices on one line the
+    /// drawn vertices between them are taken in travel order, so the leg follows
+    /// the drawn curve; where consecutive cells map to two lines (a confluence) the
+    /// leg steps straight from one to the other. A cell that maps to no vertex, or
+    /// to a vertex behind the last one taken on the same line (the mapping's
+    /// noise; following it would walk the curve back and forth), adds no point:
+    /// its neighbours' points carry the leg past it. Each in-between vertex sails
+    /// the cell of the step it lies on (the earlier cell). `None` when fewer than
+    /// two points result: the caller then keeps the traced cells.
+    pub fn leg_line(&self, cells: &[usize], gw: usize, gh: usize, wrap: bool) -> Option<(Vec<(f64, f64)>, Vec<usize>)> {
+        let (mut pts, mut chan): (Vec<(f64, f64)>, Vec<usize>) = (Vec::new(), Vec::new());
+        let mut last: Option<(usize, usize)> = None;
+        // The direction a line is walked in, decided by the leg's first step along it.
+        let mut dir: Option<(usize, i64)> = None;
+        for &c in cells {
+            let Some((l, k)) = self.nearest(c, gw, gh, wrap) else { continue };
+            match last {
+                Some((pl, pk)) if pl == l => {
+                    if k == pk {
+                        continue;
+                    }
+                    let s: i64 = if k > pk { 1 } else { -1 };
+                    match dir {
+                        Some((dl, ds)) if dl == l && ds != s => continue,
+                        _ => dir = Some((l, s)),
+                    }
+                    let mut j = pk as i64 + s;
+                    let prev_cell = *chan.last().expect("a point was taken before");
+                    while j != k as i64 {
+                        pts.push(self.lines[l][j as usize]);
+                        chan.push(prev_cell);
+                        j += s;
+                    }
+                    pts.push(self.lines[l][k]);
+                    chan.push(c);
+                }
+                _ => {
+                    pts.push(self.lines[l][k]);
+                    chan.push(c);
+                    dir = None;
+                }
+            }
+            last = Some((l, k));
+        }
+        (pts.len() >= 2).then_some((pts, chan))
+    }
 }
 
 /// Whether grid cell `c` is a navigable channel cell by `JpWorld::channel_at`'s
@@ -183,6 +321,17 @@ fn find_point(pts: &[(f64, f64)], p: (f64, f64), from: usize) -> Option<usize> {
 /// it overlaps a leg applied before it. Never moves a leg onto another channel.
 /// With no legs this returns `pts` unchanged and no leg marks.
 pub fn jp_apply_river_legs(world: &JpWorld, pts: &[(f64, f64)], legs: &[JpRiverLeg]) -> JpLegSplice {
+    jp_apply_river_legs_with(world, pts, legs, false)
+}
+
+/// [`jp_apply_river_legs`], with Ruling IM's drawn line when `drawn` (the journey's
+/// own `JpPlan::river_current_im`): each applied leg's points are then the drawn
+/// river's vertices it sails ([`JpDrawnRivers::leg_line`], over
+/// `JpWorld::drawn_rivers`), so its km are the drawn arc and its dash lies on the
+/// drawn line. Which legs apply, and why one is dropped, is the same either way
+/// (the legs are still keyed and validated on their traced cells). With `drawn`
+/// false this is `jp_apply_river_legs` exactly, by control flow.
+pub fn jp_apply_river_legs_with(world: &JpWorld, pts: &[(f64, f64)], legs: &[JpRiverLeg], drawn: bool) -> JpLegSplice {
     let mut dropped = Vec::new();
     let mut placed: Vec<(usize, usize, JpRiverLeg)> = Vec::new();
     let net = world.river_inputs().map(|(n, _)| n);
@@ -222,7 +371,16 @@ pub fn jp_apply_river_legs(world: &JpWorld, pts: &[(f64, f64)], legs: &[JpRiverL
         placed.push((a, b, leg.clone()));
     }
     if placed.is_empty() {
-        return JpLegSplice { pts: pts.to_vec(), leg_of: vec![None; pts.len()], applied: Vec::new(), spans: Vec::new(), dropped };
+        return JpLegSplice {
+            pts: pts.to_vec(),
+            leg_of: vec![None; pts.len()],
+            applied: Vec::new(),
+            spans: Vec::new(),
+            dropped,
+            leg_pts: Vec::new(),
+            leg_chan: Vec::new(),
+            on_drawn: Vec::new(),
+        };
     }
     placed.sort_by_key(|p| p.0);
     let gw = world.gw;
@@ -231,20 +389,24 @@ pub fn jp_apply_river_legs(world: &JpWorld, pts: &[(f64, f64)], legs: &[JpRiverL
     let mut next = 0usize;
     let mut applied = Vec::new();
     let mut spans = Vec::new();
+    let (mut leg_pts, mut leg_chan, mut on_drawn) = (Vec::new(), Vec::new(), Vec::new());
     for (li, (a, b, leg)) in placed.into_iter().enumerate() {
         out.extend_from_slice(&pts[next..=a]);
         leg_of.extend(std::iter::repeat_n(None, a + 1 - next));
-        for &c in &leg.cells {
-            out.push(((c % gw) as f64, (c / gw) as f64));
-            leg_of.push(Some(li));
-        }
+        let line = if drawn { world.drawn_rivers.and_then(|d| d.leg_line(&leg.cells, gw, world.gh, world.world)) } else { None };
+        on_drawn.push(line.is_some());
+        let (lp, lc) = line.unwrap_or_else(|| (leg.cells.iter().map(|&c| ((c % gw) as f64, (c / gw) as f64)).collect(), leg.cells.clone()));
+        out.extend_from_slice(&lp);
+        leg_of.extend(std::iter::repeat_n(Some(li), lp.len()));
+        leg_pts.push(lp);
+        leg_chan.push(lc);
         next = b;
         applied.push(leg);
         spans.push((a, b));
     }
     out.extend_from_slice(&pts[next..]);
     leg_of.extend(std::iter::repeat_n(None, pts.len() - next));
-    JpLegSplice { pts: out, leg_of, applied, spans, dropped }
+    JpLegSplice { pts: out, leg_of, applied, spans, dropped, leg_pts, leg_chan, on_drawn }
 }
 
 /// The route points `(entry, exit)` an accepted leg leaves and rejoins route
@@ -543,6 +705,13 @@ pub struct JpRiverOffer {
     pub days_with: f64,
     pub terrains: Vec<String>,
     pub conditions: Vec<String>,
+    /// Ruling IM: each leg stage's measured current along the travel, km/h
+    /// (`JpStage::current_kmh`); `None` for a stage with none (the journey plans
+    /// with the switch off, or the stage's condition was set by hand).
+    pub currents: Vec<Option<f64>>,
+    /// Ruling IM: the recommended hull is hauled from the bank on at least one of
+    /// the leg's stages (`JpWaterCalc::tracking`) in the exact plan.
+    pub tracking: bool,
 }
 
 /// What [`jp_river_offers`] returns when it can offer something: the offers, and
@@ -683,7 +852,13 @@ pub fn jp_river_offers_bounded(
         if saving.is_nan() || saving < MIN_SAVING_DAYS {
             continue;
         }
+        let tracking = exact.stages.iter().zip(&exact.results).any(|(s, r)| {
+            s.river_leg.is_some_and(|l| exact.river_legs_applied.get(l).is_some_and(|a| a.key() == leg.key()))
+                && matches!(&r.calc, Ok(crate::JpLegCalc::Water(w)) if w.tracking)
+        });
         out.push(JpRiverOffer {
+            currents: leg_stages.iter().map(|(s, _)| s.current_kmh).collect(),
+            tracking,
             terrains: leg_stages.iter().map(|(s, _)| s.terrain.clone()).collect(),
             conditions: leg_stages.iter().map(|(s, _)| s.route_cond.clone()).collect(),
             cand: c,

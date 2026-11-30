@@ -1076,6 +1076,17 @@ pub struct CivParams {
     /// **`false` here, `true` in the shipped app** (`params::defaults`), the `DECISIONS.md` §7p split. A
     /// save without the key loads it off.
     pub planner_dominant_biome: bool,
+    /// **Ruling IM** (owner, 2026-11-29; built at `RIVER_LEG_CURRENT_SCOPE.md`'s defaults
+    /// by Ruling IN item 2): new journeys plan their river stages with the current as a
+    /// speed from discharge and slope (upstream always costs, a tracking floor) and
+    /// their river legs along the drawn river. Read only when a journey is **created**:
+    /// the value is copied into the journey (`cartalith_civ::JpPlan::river_current_im`)
+    /// and a saved journey keeps its own, so changing this never moves a saved
+    /// journey's figures. Changes no world output.
+    ///
+    /// **`false` here, `true` in the shipped app** (`params::defaults`), the `DECISIONS.md`
+    /// §7p split; a save without the key loads it off. Hidden (`params::NOT_OFFERED`).
+    pub jp_river_current_im: bool,
     /// Owner findings F16 and F39 (2026-11-21): sea lanes call at the ports they
     /// sail past, stop running side by side, and merge into
     /// shared trunks (`cartalith_civ::sea_lanes`), the treatment
@@ -2072,6 +2083,8 @@ impl WorldParams {
                 port_reach: false,
                 // F33: the reference names a merged stage for the survivor's biome.
                 planner_dominant_biome: false,
+                // Ruling IM: the reference's banded river factor and grid legs.
+                jp_river_current_im: false,
                 // Ruling FO item 1: the reference has no founding year.
                 founding_year: false,
                 // The reference's own default tech level for every faction (`traditionalAgrarian`, index 1).

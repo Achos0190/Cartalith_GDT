@@ -3741,7 +3741,23 @@ func _rebuild_inspector(plan: Dictionary) -> void:
 				updown = " (%.1f up / %.1f down)" % [float(s["slope_rise"]) * 100.0, float(s["slope_fall"]) * 100.0]
 			_footer_stat(footer, "slope", "%.1f %%%s%s" % [float(s["slope_grade"]) * 100.0, updown,
 				" · on a way" if bool(s.get("slope_on_way", false)) else ""])
+		## Ruling IM: a river stage's measured current along the travel (`jp_stage_dict`
+		## omits `current_kmh` when there is none: the switch off for this journey, a
+		## hand-set condition), signed (+ with the travel), and whether the hull was
+		## hauled from the bank. "on the floor slope" says the level-reach floor was
+		## read, never as a measured slope.
+		if s.has("current_kmh"):
+			var tracked: bool = r.has("water") and bool((r["water"] as Dictionary).get("tracking", false))
+			var floor_share := float(s.get("current_floor_share", 0.0))
+			_footer_stat(footer, "current", "%s km/h%s%s" % [_signed_kmh(float(s["current_kmh"])),
+				" · tracked from the bank" if tracked else "",
+				(" · %.0f%% on the floor slope" % (floor_share * 100.0)) if floor_share > 0.0 else ""],
+				"warn" if tracked else "text_bright")
 		_footer_stat(footer, "arrive", "~day %.0f (travel only)" % travel_days_so_far)
+
+## Ruling IM: a current in km/h with its sign (+ with the travel, - against it), one decimal.
+func _signed_kmh(v: float) -> String:
+	return ("+%.1f" % v) if v >= 0.0 else ("-%.1f" % -v)
 
 ## One label/value pair in the inspector footer.
 func _footer_stat(parent: Control, label_text: String, value_text: String, token: String = "text_bright") -> void:
@@ -5139,6 +5155,10 @@ func _build_river_group(body: Control, plan: Dictionary) -> void:
 		var key := String(a.get("key", ""))
 		var hull := String(a.get("vessel", ""))
 		_kv_row(g, "#%d · river leg" % (i + 1), "sailing · %s" % (hull if hull != "" else "recommended hull"), "accent")
+		## Ruling IM (scope Q7): a leg the drawn river does not cover keeps its traced
+		## cells' km, and says so. `on_drawn` is sent only for a journey with the switch on.
+		if a.has("on_drawn") and not bool(a["on_drawn"]):
+			DccWidgets.note(g, "Measured along the traced channel cells: no drawn river covers this leg.")
 		var stored: Dictionary = {}
 		for l in _river_legs:
 			if String((l as Dictionary).get("key", "")) == key:
@@ -5200,7 +5220,19 @@ func _build_river_group(body: Control, plan: Dictionary) -> void:
 		## cuts across bends the route makes, so it is said that way).
 		var eta := float(o.get("eta", 0.0))
 		var along := "cuts across the route's bends" if eta >= 1.0 else "%.0f%% as direct as the route" % (eta * 100.0)
-		DccWidgets.note(g, "%s · %s · %s" % [" → ".join(terrains), " → ".join(conds), along])
+		## Ruling IM: the current of each of the leg's stages in km/h beside its label
+		## (`currents_kmh` is sent only when every stage has one), and when the
+		## recommended hull is hauled from the bank against it.
+		var cur_text := " → ".join(conds)
+		if o.has("currents_kmh"):
+			var cs: PackedFloat64Array = o["currents_kmh"]
+			var parts: PackedStringArray = []
+			for k in conds.size():
+				parts.append("%s %s km/h" % [conds[k], _signed_kmh(cs[k])] if k < cs.size() else conds[k])
+			cur_text = " → ".join(parts)
+		if bool(o.get("tracking", false)):
+			cur_text += " · tracked from the bank"
+		DccWidgets.note(g, "%s · %s · %s" % [" → ".join(terrains), cur_text, along])
 		if declined:
 			continue
 		open.append(o)
@@ -5788,6 +5820,10 @@ func _build_trace_group(body: Control) -> void:
 		var detail := String(term.get("detail", ""))
 		var meta: Dictionary = _TRACE_TERMS.get(key, {})
 		var label_text := String(meta.get("label", key))
+		## Ruling IM: on a river stage with a measured current the `route` term is
+		## the current as a speed (its detail names it in km/h), not a road quality.
+		if key == "route" and r.has("water") and detail.contains(" km/h"):
+			label_text = "river current"
 		if detail != "":
 			label_text = "%s · %s" % [label_text, detail]
 		# The first term is the base speed, not a multiplier: printing it as

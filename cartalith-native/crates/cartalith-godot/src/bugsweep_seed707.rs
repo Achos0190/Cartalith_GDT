@@ -150,6 +150,8 @@ fn replay(seed: i32, villages: bool) {
         wind_field: Some(&w),
         river_net: Some(cartalith_civ::JpRiverNet { order: &river_order, recv: &river_recv }),
         measure_slope: true, dominant_stage_biome: false,
+        drawn_rivers: None,
+        carve_mask: None,
     };
     let plan = JpPlan { transport: "Sea Faring".into(), vessel: "Cog".into(), ..JpPlan::default() };
 

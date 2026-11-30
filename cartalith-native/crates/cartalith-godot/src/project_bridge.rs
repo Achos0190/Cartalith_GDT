@@ -6515,6 +6515,7 @@ mod tests {
             // Accepted stops live on `Journey::resupply_stops`, never here.
             accepted_resupply: Vec::new(),
             river_legs: Vec::new(),
+            river_current_im: false,
         };
         cartalith_civ::travel_library::Journey {
             id: 9,
@@ -6714,9 +6715,29 @@ mod tests {
         assert!(plan.plan.river_legs.is_empty());
         assert!(!once.contains("river_legs"), "no river leg is invented on save");
         assert!(once.contains(r#""stage_overrides":{"2":{"camel":3}}"#), "the override itself is kept");
+        // Ruling IM (B9): a journey saved before the switch plans with it off (its
+        // river stages keep the banded factor and grid legs, so its figures replay)
+        // and saving it does not switch it on (a default of `true`, or the key written
+        // when off, would turn one of these two lines red).
+        assert!(!plan.plan.river_current_im, "a journey saved before Ruling IM plans with it off");
+        assert!(!once.contains("river_current_im"), "the switch is not written for a journey that has it off");
         let reparsed: JourneysDoc = serde_json::from_str(&once).unwrap();
         let twice = JourneysDoc { next_id: reparsed.next_id, journeys: reparsed.journeys.iter().map(dto_to_journey).map(|j| journey_to_dto(&j)).collect() };
         assert_eq!(serde_json::to_string(&twice).unwrap(), once);
+    }
+
+    /// Protects: Ruling IM's per-journey switch survives a save: a journey made
+    /// with `river_current_im` on writes `"river_current_im":true` in its plan
+    /// fields and reads back on, so a reopened journey keeps planning the way it
+    /// was made whatever the world's switch says.
+    #[test]
+    fn a_journey_made_with_ruling_im_keeps_it_through_a_save() {
+        let old = r#"{"next_id":8,"journeys":[{"id":7,"name":"The salt road","party_preset":"merchant_caravan","route":{"points":[[10.0,4.0],[11.5,5.25],[13.0,6.0]],"breaks":[0],"length_km":120.5,"mode":"mixed"},"start_year":412,"plan":{"fields":{"hours":6.5,"river_current_im":true},"trim":[0.0,1.0],"auto_carriage":false,"auto_stage":false}}]}"#;
+        let doc: JourneysDoc = serde_json::from_str(old).expect("parses");
+        let journeys: Vec<_> = doc.journeys.iter().map(dto_to_journey).collect();
+        assert!(journeys[0].plan.as_ref().expect("plan").plan.river_current_im);
+        let again = serde_json::to_string(&JourneysDoc { next_id: doc.next_id, journeys: journeys.iter().map(journey_to_dto).collect() }).unwrap();
+        assert!(again.contains(r#""river_current_im":true"#), "{again}");
     }
 
     /// Protects: (Ruling AR, `SAVEFILE_COMPAT.md` 9.6 / 14.3) a reader
@@ -7974,7 +7995,7 @@ mod tests {
         let bytes: &[u8] = include_bytes!("../tests/fixtures/project_pre_substrate_2026-09-24.zip");
         let data = project::read_project(std::io::Cursor::new(bytes)).expect("the fixture reads");
         let native = data.save.state.get(crate::params::NATIVE_PARAMS_KEY).and_then(|v| v.as_object()).expect("a native block");
-        for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank", "urban_street_village", "urban_market_scale", "urban_harbour_front", "urban_river_stretch", "civ.map_rivers", "civ.harbour_box", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.loose_garrisons", "civ.city_states", "peak_auto", "civ.founding_year", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_snap_inputs", "improved_agrarian_levy", "urban_river_smooth", "name_unnamed_kinds"] {
+        for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank", "urban_street_village", "urban_market_scale", "urban_harbour_front", "urban_river_stretch", "civ.map_rivers", "civ.harbour_box", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.loose_garrisons", "civ.city_states", "peak_auto", "civ.founding_year", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_snap_inputs", "improved_agrarian_levy", "urban_river_smooth", "name_unnamed_kinds", "civ.jp_river_current_im"] {
             assert!(!native.contains_key(k), "premise: the archive predates {k}");
         }
         assert_eq!(native.get("passes.glacial"), Some(&serde_json::json!(false)), "premise: an explicit false");
@@ -8063,7 +8084,7 @@ mod tests {
             "volc.kind_supervolcano", "volc.kind_flood_basalt", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank",
             "urban_street_village", "urban_market_scale", "civ.map_rivers", "civ.harbour_box", "civ.port_shore", "civ.map_crossings",
             "urban_harbour_front", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.founding_year", "urban_river_stretch", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_river_smooth", "name_unnamed_kinds", "ws_tect_editable",
-            "urban_parallel_streets", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "civ.border_friction", "urban_snap_inputs", "improved_agrarian_levy",
+            "urban_parallel_streets", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "civ.border_friction", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im",
         ];
         want.sort_unstable();
         assert_eq!(changed, want, "the restore reports exactly the rules it put back");
@@ -10581,6 +10602,8 @@ mod substrate_tests {
             // Ruling CD item 2: slope measured, as `jp_world` sets it.
             measure_slope: true,
             dominant_stage_biome: p.civ.planner_dominant_biome,
+            drawn_rivers: None,
+            carve_mask: None,
         };
         cartalith_civ::jp_plan_full(
             &jpw,

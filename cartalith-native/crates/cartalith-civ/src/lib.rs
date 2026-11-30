@@ -13548,6 +13548,18 @@ pub struct JpPlan {
     /// Journey-wide, never per stage, and empty by default: an empty list plans
     /// exactly as before the ruling.
     pub river_legs: Vec<river_stretch::JpRiverLeg>,
+    /// **Ruling IM** (owner, 2026-11-29; built at `RIVER_LEG_CURRENT_SCOPE.md`'s
+    /// defaults by Ruling IN item 2): this journey plans its river stages with the
+    /// current as a speed from discharge and slope (`JpDerivedStage::current`,
+    /// [`jp_calc_water_ex`]'s ground speed and tracking floor) and its river legs
+    /// along the drawn river ([`river_stretch::jp_apply_river_legs_with`]).
+    /// **Per journey, not per world**: a new journey takes the world's hidden
+    /// `civ.jp_river_current_im` when it is created (the bridge's default plan),
+    /// and a saved journey keeps the value it was saved with -- a save without
+    /// the key plans with it off, so a journey made before the switch replays its
+    /// figures bit for bit. `false` (the default, the reference's) is today's
+    /// banded factor and grid legs, by control flow.
+    pub river_current_im: bool,
 }
 
 /// One entry of `plan.stageOverrides` (reference: a sparse
@@ -13618,6 +13630,7 @@ impl Default for JpPlan {
             auto_promote: false,
             accepted_resupply: Vec::new(),
             river_legs: Vec::new(),
+            river_current_im: false,
         }
     }
 }
@@ -14015,6 +14028,15 @@ pub struct JpStage {
     /// reference's behaviour. It is never a stand-in for flat ground: flat
     /// ground is `Some` with a grade of `0.0`.
     pub slope: Option<JpSlope>,
+    /// **Ruling IM**: this river stage's current along the direction of travel,
+    /// km/h (`+` with the travel, `-` against it), from discharge and slope
+    /// ([`JpDerivedStage::current`]). `Some` only on a channel stage of a journey
+    /// planned with `JpPlan::river_current_im` whose condition was not set by
+    /// hand; [`jp_calc_water_ex`] then adds it to the hull's speed through the
+    /// water instead of applying the banded route factor. `None` is "no current
+    /// measured", and the calculator keeps the reference's factor -- never a
+    /// still river (a still river is `Some(0.0)`).
+    pub current_kmh: Option<f64>,
 }
 
 impl Default for JpStage {
@@ -14032,6 +14054,7 @@ impl Default for JpStage {
             dry_km: 0.0,
             wildlife_forage_mod: 1.0,
             slope: None,
+            current_kmh: None,
         }
     }
 }
@@ -14068,6 +14091,20 @@ impl Default for JpStage {
 /// beside it. The time a party loses is to the grade it walks, so the router
 /// keeps its gradient for choosing a path and the planner measures the path.
 ///
+/// **Ruling IM** (`RIVER_LEG_CURRENT_SCOPE.md` §3): a channel stage's measured
+/// current. `kmh` is the step-weighted mean, over the stage's channel points, of
+/// `v_c cos(travel, flow)` in km/h, where `v_c` is the point's channel current
+/// ([`river_class::current_ms`] of its discharge in m3/s and its slope,
+/// [`JpWorld::channel_slope`]): `+` with the travel, `-` against it. `floor_share`
+/// is the share of those steps whose slope fell to [`river_class::SLOPE_MIN`] (a
+/// level reach), so the planner can say the floor was used rather than present it
+/// as a measured slope. Built only for a journey with `JpPlan::river_current_im`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct JpCurrent {
+    pub kmh: f64,
+    pub floor_share: f64,
+}
+
 /// What it must never be: a placeholder. A stage with no slope data carries
 /// `JpStage::slope == None`, not a `JpSlope` with a zero grade.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -14275,6 +14312,11 @@ pub struct JpWaterCalc {
     pub sailing_window_h: f64,
     /// The speed chain, term by term ([`JpTerm`]).
     pub trace: Vec<JpTerm>,
+    /// **Ruling IM**: the hull was hauled from the bank ([`river_class::TRACKING_KMH`]
+    /// on a [`river_class::TRACKING_HOURS`] day) because the current it sailed
+    /// against beat its speed through the water. `false` on every stage planned
+    /// without a measured current.
+    pub tracking: bool,
 }
 
 /// `jpCalcLand` (reference line 18912, a port of V1.915's `calcLand`): one
@@ -14927,7 +14969,59 @@ pub fn jp_calc_water_ex(
     let human_water_rate = jp_human_water_rate(biome_key);
     let human_food_daily = total_aboard * JP_HUMAN_FOOD;
     let human_water_daily = total_aboard * human_water_rate;
-    let base_daily0 = ship.speed_kmh * hours * t_mod * r_mod * p_mod * i_mod * w_w;
+    // Ruling IM (`RIVER_LEG_CURRENT_SCOPE.md` §3.2-3.3): on a channel stage with a
+    // measured current the boat moves at its speed through the water plus the
+    // current along its heading, `v_g = v_h + v_c cos θ`, so upstream on a flowing
+    // river always costs and costs the slowest hull most; where that falls below
+    // the tracking speed against the current, the crew hauls it from the bank.
+    // `v_h` is the hull's speed with every other term applied (terrain, pace,
+    // infrastructure, weather); the load penalty below then scales the ground
+    // speed as it scales every water stage's (a labelled simplification). Without
+    // a measured current this is the reference's product, untouched.
+    let current = if cat == "river" { st.current_kmh } else { None };
+    let mut tracking = false;
+    let (base_daily0, route_term) = match current {
+        None => (ship.speed_kmh * hours * t_mod * r_mod * p_mod * i_mod * w_w, (st.route_cond.clone(), r_mod)),
+        Some(vc) => {
+            let v_w = ship.speed_kmh * t_mod * p_mod * i_mod * w_w;
+            let v_g = v_w + vc;
+            // Tracking only where the hauled day is still shorter than the hull's
+            // own day in still water: a hull slower than its haulers (a River
+            // Barge's 2 km/h sailing window comes to about 14 km a day, under the
+            // haulers' 18) would otherwise go faster upstream than on still water.
+            // Such a hull, against a current it cannot stem, cannot make the stage.
+            let daily = if !(v_w > 0.0) {
+                0.0
+            } else if vc < 0.0
+                && v_g < river_class::TRACKING_KMH
+                && river_class::TRACKING_KMH * river_class::TRACKING_HOURS < v_w * hours
+            {
+                tracking = true;
+                river_class::TRACKING_KMH * river_class::TRACKING_HOURS
+            } else if v_g > 0.0 {
+                v_g * hours
+            } else {
+                return Err(blocked(format!(
+                    "The current here ({} km/h against the {}) is stronger than it can make headway against.",
+                    js_fixed(-vc, 1),
+                    plan.vessel
+                )));
+            };
+            let detail = if tracking {
+                format!(
+                    "{} · current {} km/h beats the hull: tracked from the bank at {} km/h, {} h a day",
+                    st.route_cond,
+                    js_fixed(vc, 1),
+                    js_fixed(river_class::TRACKING_KMH, 1),
+                    js_fixed(river_class::TRACKING_HOURS, 0)
+                )
+            } else {
+                format!("{} · current {}{} km/h", st.route_cond, if vc >= 0.0 { "+" } else { "" }, js_fixed(vc, 1))
+            };
+            let factor = if v_w > 0.0 && hours > 0.0 { daily / (v_w * hours) } else { 0.0 };
+            (daily, (detail, factor))
+        }
+    };
     #[allow(clippy::neg_cmp_op_on_partial_ord)]
     if !(base_daily0 > 0.0) {
         return Err(blocked("Effective speed is zero.".to_string()));
@@ -15022,7 +15116,7 @@ pub fn jp_calc_water_ex(
             hours,
         ),
         term("terrain", terrain.to_string(), t_mod),
-        term("route", st.route_cond.clone(), r_mod),
+        term("route", route_term.0, route_term.1),
         term("pace", plan.pace.clone(), p_mod),
         term("infra", st.infra.clone(), i_mod),
         term(
@@ -15056,6 +15150,7 @@ pub fn jp_calc_water_ex(
         water_needed,
         sailing_window_h: hours,
         trace,
+        tracking,
     })
 }
 
@@ -16828,6 +16923,12 @@ pub struct JpDerivedStage {
     /// can say why a stage reads favourable or adverse rather than presenting
     /// a bare multiplier. Water stages only.
     pub derived_cond: Option<String>,
+    /// **Ruling IM**: the current this channel stage was measured with
+    /// ([`JpCurrent`]), or `None` -- the switch is off for this journey, the
+    /// stage is not a channel stage (a lake margin, land, sea), its condition was
+    /// set by hand, or no channel point had a known flow direction. Never a
+    /// stand-in zero.
+    pub current: Option<JpCurrent>,
     pub infra: String,
     pub km: f64,
     /// First/last route-point index this stage covers. Merging can widen these
@@ -16882,6 +16983,7 @@ impl JpDerivedStage {
             dry_km: self.dry_km,
             wildlife_forage_mod,
             slope: self.slope,
+            current_kmh: self.current.map(|c| c.kmh),
         }
     }
 }
@@ -16943,6 +17045,17 @@ pub struct JpWorld<'a> {
     /// this set a land stage takes the biome that covers most of its km (the first of equals); the km, terrain
     /// and everything else are the survivor's as before. `false`: the reference's label, bit for bit.
     pub dominant_stage_biome: bool,
+    /// **Ruling IM (IM-4)**: the river the map draws, for legs measured along it
+    /// ([`river_stretch::JpDrawnRivers`]). Read only for a journey with
+    /// `JpPlan::river_current_im`; `None` (a loaded save, a test world) keeps every
+    /// leg on its traced cells and says so.
+    pub drawn_rivers: Option<&'a river_stretch::JpDrawnRivers>,
+    /// **Ruling IM (IM-1)**: the generation carve's lock mask (`WorldState::
+    /// river_mask`, nonzero where the carve or a sculpt lowered a cell), so the
+    /// channel's slope can be read on the bank beside a carved bed the carve
+    /// levelled ([`JpWorld::channel_slope`]). Read only with
+    /// `JpPlan::river_current_im`; `None` (no carve, a test world) skips that rung.
+    pub carve_mask: Option<&'a [u8]>,
 }
 
 /// The river network [`jp_derive_stages`] reads for River Transport (Ruling CD
@@ -17170,6 +17283,159 @@ impl JpWorld<'_> {
         }
         (wsum > 0.0).then(|| acc / wsum)
     }
+
+    /// **Ruling IM (IM-1, `RIVER_LEG_CURRENT_SCOPE.md` §3.4)**: the slope, m/m, the
+    /// current of channel cell `c` is read on, and whether it is the floor. A
+    /// ladder, each rung said in the stage's trace through [`JpCurrent::floor_share`]:
+    ///
+    /// 1. **The reach slope**: the drop, in the planner's metres
+    ///    ([`Self::height_m`]), from `c` to the first cell [`river_class::REACH_KM`]
+    ///    down its receiver chain (or the chain's end), over the km walked, where
+    ///    that is at least the floor.
+    /// 2. **The bank's reach slope**: the same drop read on the bank -- each end's
+    ///    lowest uncarved land neighbour ([`Self::carve_mask`]) -- where that is at
+    ///    least the floor.
+    /// 3. **The slope to the mouth**: the drop from `c` to the end of its receiver
+    ///    chain (the sea, a lake or a sink) over the whole chain's km, where that
+    ///    is at least the floor: a river that reaches the sea drops over its course
+    ///    even where its bed is level for tens of km.
+    /// 4. **The floor** [`river_class::SLOPE_MIN`], returned with `true`.
+    ///
+    /// Why the ladder (IM-1, owner question Q8, measured 2026-11-30 with
+    /// `river_leg_current_census::measure_level_flats`): every exactly level step
+    /// of the navigable network at 2048 x 1311 is a **carved** cell -- 39-44 % of
+    /// navigable km sit at the carve's land floor (`sea +
+    /// cartalith_hydrology::CARVE_LAND_MARGIN`, where `carve_channel_network`
+    /// holds a lowland bed its per-point `drop` walked down), 2-19 % at another
+    /// carved level, 0 % uncarved -- and Ruling IH's lowland remap (with II and IL)
+    /// is what puts so much of the network there: with it off the same worlds
+    /// read 25-28 % flat instead of 56-62 %. The bed slope is therefore a property
+    /// of the carve, not of the valley; the bank and the mouth read round it.
+    /// Fixing it at generation is the owner's call (Q8's default: read round it).
+    ///
+    /// Must never return zero or a negative slope (a flowing river never reads
+    /// still), and must never walk past `gw * gh` cells (a receiver cycle).
+    fn channel_slope(&self, net: &JpRiverNet, c: usize) -> (f64, bool) {
+        let n = self.gw * self.gh;
+        let cell_km = self.cell_km();
+        let xy = |i: usize| ((i % self.gw) as f64, (i / self.gw) as f64);
+        let (mut cur, mut walked) = (c, 0.0f64);
+        for _ in 0..n {
+            let r = net.recv[cur];
+            if r < 0 || r as usize >= n || r as usize == cur {
+                break;
+            }
+            let (a, b) = (xy(cur), xy(r as usize));
+            walked += self.wrap_dx(b.0 - a.0).hypot(b.1 - a.1) * cell_km;
+            cur = r as usize;
+            if walked >= river_class::REACH_KM {
+                break;
+            }
+        }
+        if walked > 0.0 {
+            let h = |i: usize| self.height_m(xy(i).0, xy(i).1);
+            let reach = (h(c) - h(cur)) / (walked * 1000.0);
+            if reach >= river_class::SLOPE_MIN {
+                return (reach, false);
+            }
+            if let Some(mask) = self.carve_mask.filter(|m| m.len() == n) {
+                let bank = |i: usize| -> f64 {
+                    let (x, y) = ((i % self.gw) as i64, (i / self.gw) as i64);
+                    let mut best = f64::INFINITY;
+                    for dy in -1..=1i64 {
+                        for dx in -1..=1i64 {
+                            let (mut xx, yy) = (x + dx, y + dy);
+                            if self.world {
+                                xx = xx.rem_euclid(self.gw as i64);
+                            }
+                            if (dx, dy) == (0, 0) || xx < 0 || yy < 0 || xx >= self.gw as i64 || yy >= self.gh as i64 {
+                                continue;
+                            }
+                            let j = yy as usize * self.gw + xx as usize;
+                            if mask[j] == 0 && (1..=13).contains(&self.cart_biome[j]) {
+                                best = best.min(h(j));
+                            }
+                        }
+                    }
+                    if best.is_finite() { best } else { h(i) }
+                };
+                let s = (bank(c) - bank(cur)) / (walked * 1000.0);
+                if s >= river_class::SLOPE_MIN {
+                    return (s, false);
+                }
+            }
+            // Rung 3: on to the chain's end.
+            let mut end_walked = walked;
+            for _ in 0..n {
+                let r = net.recv[cur];
+                if r < 0 || r as usize >= n || r as usize == cur {
+                    break;
+                }
+                let (a, b) = (xy(cur), xy(r as usize));
+                end_walked += self.wrap_dx(b.0 - a.0).hypot(b.1 - a.1) * cell_km;
+                cur = r as usize;
+            }
+            let mouth = (h(c) - h(cur)) / (end_walked * 1000.0);
+            if mouth >= river_class::SLOPE_MIN {
+                return (mouth, false);
+            }
+        }
+        (river_class::SLOPE_MIN, true)
+    }
+
+    /// **Ruling IM**: the current of channel cell `c` in km/h, whatever the
+    /// direction of travel, the slope it was read on (m/m), and whether that slope
+    /// is the floor:
+    /// [`river_class::current_ms`] (x 3.6) of its discharge in m3/s (`flow x cell
+    /// km^2 x` [`river_class::RUNOFF_M3S_PER_KM2`]) on its [`Self::channel_slope`].
+    /// `None` without a river network sized to the grid, for a cell out of range,
+    /// or a non-finite discharge. Public so the IM-6 harness
+    /// (`river_leg_current_census`) measures the planner's own figure.
+    pub fn cell_current(&self, c: usize) -> Option<(f64, f64, bool)> {
+        let (net, flow) = self.river_inputs()?;
+        if c >= flow.len() {
+            return None;
+        }
+        let (slope, floor) = self.channel_slope(&net, c);
+        let q = flow[c] as f64 * self.cell_km() * self.cell_km() * river_class::RUNOFF_M3S_PER_KM2;
+        river_class::current_ms(q, slope).map(|v| (v * 3.6, slope, floor))
+    }
+
+    /// **Ruling IM**: the current of the channel points `i0..=i1` along the travel
+    /// ([`JpCurrent`]), weighted by each point's travel step as
+    /// [`Self::channel_score`] weights it. Each channel point contributes `v_c
+    /// cos(travel, flow)`, with `v_c` the point's [`Self::cell_current`]. `None`
+    /// when no point has a channel with a known direction (the caller then keeps
+    /// the reference's condition and factor) -- never a still river.
+    fn channel_current(&self, pts: &[(f64, f64)], info: &[JpPointInfo], i0: usize, i1: usize) -> Option<JpCurrent> {
+        let (net, _) = self.river_inputs()?;
+        let n = pts.len();
+        let (mut acc, mut floored, mut wsum) = (0.0f64, 0.0f64, 0.0f64);
+        for k in i0..=i1.min(n - 1) {
+            let Some(c) = info[k].chan else { continue };
+            let Some((fx, fy)) = self.flow_vec(&net, c) else { continue };
+            let (a, b) = if k + 1 < n {
+                (k, k + 1)
+            } else if k > 0 {
+                (k - 1, k)
+            } else {
+                continue;
+            };
+            let tx = self.wrap_dx(pts[b].0 - pts[a].0);
+            let ty = pts[b].1 - pts[a].1;
+            let (tl, fl) = (tx.hypot(ty), fx.hypot(fy));
+            if tl <= 0.0 || fl <= 0.0 {
+                continue;
+            }
+            let Some((v_kmh, _, floor)) = self.cell_current(c) else { continue };
+            acc += (tx * fx + ty * fy) / (tl * fl) * v_kmh * tl;
+            if floor {
+                floored += tl;
+            }
+            wsum += tl;
+        }
+        (wsum > 0.0).then(|| JpCurrent { kmh: acc / wsum, floor_share: floored / wsum })
+    }
 }
 
 /// The per-point classification `_jpDeriveStages` chunks over.
@@ -17285,6 +17551,21 @@ pub fn jp_derive_stages(world: &JpWorld, pts: &[(f64, f64)], plan: &JpPlan) -> V
 /// of the route as walked instead, so a leg never re-partitions unrelated land.
 /// Stages derived with `leg_of` carry `base: None`.
 pub fn jp_derive_stages_legs(world: &JpWorld, pts: &[(f64, f64)], plan: &JpPlan, leg_of: Option<&[Option<usize>]>) -> Vec<JpDerivedStage> {
+    jp_derive_stages_core(world, pts, plan, leg_of, None)
+}
+
+/// [`jp_derive_stages_legs`] with, for a leg measured along the drawn river (Ruling
+/// IM, IM-4), the channel cell each leg point sails (`leg_chan[k]` for point `k`,
+/// [`river_stretch::JpLegSplice::leg_chan`]): a drawn vertex can sit a cell beside
+/// the traced cell it was mapped from, so its cell is handed in rather than found
+/// again. `None` is [`jp_derive_stages_legs`] exactly, by control flow.
+fn jp_derive_stages_core(
+    world: &JpWorld,
+    pts: &[(f64, f64)],
+    plan: &JpPlan,
+    leg_of: Option<&[Option<usize>]>,
+    leg_chan: Option<&[usize]>,
+) -> Vec<JpDerivedStage> {
     if pts.len() < 2 {
         return Vec::new();
     }
@@ -17322,7 +17603,11 @@ pub fn jp_derive_stages_legs(world: &JpWorld, pts: &[(f64, f64)], plan: &JpPlan,
         // is kept as the fallback for a point that sits off its cell.
         if let Some(l) = leg_of.and_then(|m| m.get(pk).copied().flatten())
             && let Some((net, flow)) = leg_inputs
-            && let Some(c) = (if river_stretch::navigable(world, i) { Some(i) } else { world.channel_at(x, y) })
+            && let Some(c) = (match leg_chan {
+                Some(lc) => lc.get(pk).copied(),
+                None if river_stretch::navigable(world, i) => Some(i),
+                None => world.channel_at(x, y),
+            })
         {
             let biome = jp_legacy_biome_of(world.cart_biome[c], world.temp[c] as f64, world.rain[c] as f64);
             last_land_biome = biome.to_string();
@@ -17662,6 +17947,7 @@ pub fn jp_derive_stages_legs(world: &JpWorld, pts: &[(f64, f64)], plan: &JpPlan,
             terrain: c.terrain.clone(),
             route_cond: String::new(),
             derived_cond: None,
+            current: None,
             infra: String::new(),
             km: c.km,
             i0: c.i0,
@@ -17708,7 +17994,22 @@ pub fn jp_derive_stages_legs(world: &JpWorld, pts: &[(f64, f64)], plan: &JpPlan,
                 .map(str::to_string)
                 .unwrap_or_else(|| c.cond.unwrap_or("None / Wild").to_string());
         } else {
-            let auto = if c.cat == "river" {
+            // Ruling IM: with the switch on for this journey and no hand-set
+            // river condition, a channel stage measures its current as a speed
+            // (`JpWorld::channel_current`); its label is that current over the
+            // shared hull's speed through the water, banded as the score is
+            // (scope Q6; `jp_plan_full` re-bands it for the hull that sails it).
+            let current = (c.cat == "river"
+                && plan.river_current_im
+                && manual.is_none_or(|m| !jp_route_cond_valid("river", m)))
+            .then(|| world.channel_current(pts, &info, c.i0, c.i1))
+            .flatten();
+            st.current = current;
+            let auto = if let Some(cur) = current
+                && let Some(label) = jp_current_label(cur.kmh, &plan.vessel, None)
+            {
+                label.to_string()
+            } else if c.cat == "river" {
                 // Ruling CD item 1: a stage with channel points takes its
                 // current from the flow (direction x discharge); a lake
                 // margin, or a channel stage with no known flow direction,
@@ -17740,6 +18041,17 @@ pub fn jp_derive_stages_legs(world: &JpWorld, pts: &[(f64, f64)], plan: &JpPlan,
         out.push(st);
     }
     out
+}
+
+/// Ruling IM (scope Q6): the five-step river label for a current of `kmh` (along
+/// the travel) sailed by `vessel`: `kmh / speed_kmh` banded at the score's edges
+/// ([`river_class::condition_from_score`]), so "Strong Upstream" means a current
+/// at least 0.60 of that hull's speed through the water whichever hull it is.
+/// A label only: the speed comes from the current itself. `None` when the hull
+/// is unknown or has no positive speed (no ratio to band, never a guessed one).
+fn jp_current_label(kmh: f64, vessel: &str, vessels: Option<&JpVesselResolver>) -> Option<&'static str> {
+    let v = resolve_ship_stats(vessel, vessels)?.speed_kmh;
+    (v > 0.0).then(|| river_class::condition_from_score(kmh / v))
 }
 
 /// `nb.km+=c.km; nb.rx+=c.rx; nb.gain+=c.gain; nb.loss+=c.loss;
@@ -17822,7 +18134,12 @@ pub fn jp_derive_stages_spliced(
     let pts = &pts_on_map[..];
     let walked = jp_derive_stages(world, pts, plan);
     let n = pts.len();
-    if splice.applied.is_empty() || walked.is_empty() || n < 2 || splice.spans.len() != splice.applied.len() {
+    if splice.applied.is_empty()
+        || walked.is_empty()
+        || n < 2
+        || splice.spans.len() != splice.applied.len()
+        || splice.leg_pts.len() != splice.applied.len()
+    {
         return (walked.clone(), walked);
     }
     let gw = world.gw;
@@ -17865,7 +18182,6 @@ pub fn jp_derive_stages_spliced(
         own_km[owner[k]] += sk[k];
         own_steps[owner[k]] += 1;
     }
-    let cell_pt = |c: usize| ((c % gw) as f64, (c / gw) as f64);
     let m = splice.applied.len();
     // The land segments of the given route `(lo, hi, where lo lands in
     // splice.pts)`, and where each leg's first cell lands.
@@ -17876,7 +18192,7 @@ pub fn jp_derive_stages_spliced(
         segs.push((lo, a, at));
         at += a - lo + 1;
         leg_at.push(at);
-        at += splice.applied[l].cells.len();
+        at += splice.leg_pts[l].len();
         lo = b;
     }
     segs.push((lo, n - 1, at));
@@ -17886,11 +18202,14 @@ pub fn jp_derive_stages_spliced(
         // The hop from the previous leg's last cell onto this segment, and from
         // this segment onto the next leg's first cell: `(from, to, the cell's
         // index in splice.pts)`.
+        // Ruling IM: a leg's points are `splice.leg_pts` (its cells' centres, or
+        // the drawn line); with the switch off they are exactly `cell_pt` of its
+        // cells, as before.
         let hop_from_leg = (j > 0).then(|| {
-            let c = *splice.applied[j - 1].cells.last().expect("an applied leg has cells");
-            (cell_pt(c), pts[lo], leg_at[j - 1] + splice.applied[j - 1].cells.len() - 1)
+            let lp = &splice.leg_pts[j - 1];
+            (*lp.last().expect("an applied leg has points"), pts[lo], leg_at[j - 1] + lp.len() - 1)
         });
-        let hop_to_leg = (j < m).then(|| (pts[hi], cell_pt(splice.applied[j].cells[0]), leg_at[j]));
+        let hop_to_leg = (j < m).then(|| (pts[hi], splice.leg_pts[j][0], leg_at[j]));
         // The walked stages this segment meets, in order: (stage, kept km, kept
         // steps, first point, last point). Owners rise along the route.
         let mut pieces: Vec<(usize, f64, usize, usize, usize)> = Vec::new();
@@ -17945,9 +18264,10 @@ pub fn jp_derive_stages_spliced(
         }
         if j < m {
             // The leg's own stages, from its channel points alone.
-            let cpts: Vec<(f64, f64)> = splice.applied[j].cells.iter().map(|&c| cell_pt(c)).collect();
+            let cpts = &splice.leg_pts[j];
             let marks = vec![Some(j); cpts.len()];
-            for mut st in jp_derive_stages_legs(world, &cpts, plan, Some(&marks)) {
+            let chan = splice.on_drawn[j].then_some(&splice.leg_chan[j][..]);
+            for mut st in jp_derive_stages_core(world, cpts, plan, Some(&marks), chan) {
                 st.i0 += leg_at[j];
                 st.i1 += leg_at[j];
                 out.push(st);
@@ -18211,6 +18531,10 @@ pub struct JpJourneyPlan {
     /// river_leg` indexes this), and the legs dropped, each with its reason.
     pub river_legs_applied: Vec<river_stretch::JpRiverLeg>,
     pub river_legs_dropped: Vec<river_stretch::JpLegDrop>,
+    /// Ruling IM: per applied leg, whether it was measured along the drawn river
+    /// ([`river_stretch::JpLegSplice::on_drawn`]); all `false` for a journey planned
+    /// with the switch off.
+    pub river_legs_on_drawn: Vec<bool>,
     /// Ruling EU item 3 (verifier findings, 2026-11-13): when a leg was applied,
     /// the stages of the route **as walked** -- the stages `stage_overrides` and
     /// their saved leg fingerprints (Ruling EA item 10) are keyed by
@@ -18376,7 +18700,9 @@ pub fn jp_plan_full(
     // planner plans (`river_stretch::jp_apply_river_legs`); every measurement
     // below then reads the spliced route. No legs: the route as given, and
     // `jp_derive_stages` exactly (by control flow).
-    let splice = (!plan.river_legs.is_empty()).then(|| river_stretch::jp_apply_river_legs(world, &pts_on_map, &plan.river_legs));
+    // Ruling IM: a journey with the switch on measures its legs along the drawn river.
+    let splice = (!plan.river_legs.is_empty())
+        .then(|| river_stretch::jp_apply_river_legs_with(world, &pts_on_map, &plan.river_legs, plan.river_current_im));
     let legs_applied = splice.as_ref().is_some_and(|s| !s.applied.is_empty());
     let pts: &[(f64, f64)] = match &splice {
         Some(s) if legs_applied => &s.pts,
@@ -18411,6 +18737,9 @@ pub fn jp_plan_full(
         };
         if let Some(rc) = &ov.route_cond {
             s.route_cond = rc.clone();
+            // Ruling IM: a condition set by hand is costed as the hand set it
+            // (the banded factor), never second-guessed by a measured current.
+            s.current = None;
         }
         if let Some(inf) = &ov.infra {
             s.infra = inf.clone();
@@ -18541,6 +18870,19 @@ pub fn jp_plan_full(
             }
         }
         let cat = stages[i].cat.clone();
+        // Ruling IM (scope Q6): a measured current's label is re-banded for the
+        // hull this stage is actually sailed by (a leg's own, a per-stage
+        // override); the speed itself never depends on the label.
+        let relabelled;
+        let st = match stages[i].current.and_then(|c| jp_current_label(c.kmh, &eff.vessel, vessels)) {
+            Some(l) if l != stages[i].route_cond => {
+                stages[i].route_cond = l.to_string();
+                stages[i].derived_cond = Some(l.to_string());
+                relabelled = JpStage { route_cond: l.to_string(), ..st.clone() };
+                &relabelled
+            }
+            _ => st,
+        };
         let mut r = calc(st, &cat, &eff);
         // Graceful per-stage vessel fallback: if the INHERITED shared vessel
         // cannot make this one water stage and the user has not explicitly
@@ -18822,14 +19164,15 @@ pub fn jp_plan_full(
         vec![plan.season.clone()]
     };
 
-    let (route_pts, river_legs_applied, river_legs_dropped) = match splice {
-        Some(s) => (legs_applied.then(|| s.pts.clone()), s.applied, s.dropped),
-        None => (None, Vec::new(), Vec::new()),
+    let (route_pts, river_legs_applied, river_legs_dropped, river_legs_on_drawn) = match splice {
+        Some(s) => (legs_applied.then(|| s.pts.clone()), s.applied, s.dropped, s.on_drawn),
+        None => (None, Vec::new(), Vec::new(), Vec::new()),
     };
     Some(JpJourneyPlan {
         route_pts,
         river_legs_applied,
         river_legs_dropped,
+        river_legs_on_drawn,
         walked_stages,
         has_desert: stages
             .iter()
@@ -27365,6 +27708,8 @@ Isle {name},1
             // when a world asks). `m5_slope_moves_only_the_land_legs` plans
             // this fixture with it and pins what it moves.
             measure_slope: false, dominant_stage_biome: false,
+            drawn_rivers: None,
+            carve_mask: None,
         }
     }
 
@@ -27683,6 +28028,7 @@ Isle {name},1
             terrain: "Dirt Track".to_string(),
             route_cond: String::new(),
             derived_cond: None,
+            current: None,
             infra: String::new(),
             km: 40.0,
             i0: 0,
@@ -28746,7 +29092,7 @@ Isle {name},1
         //   so Ruling CG's asymmetry moves none of them.
         let f = m5_fields();
         let pts = m5_pts();
-        let with = JpWorld { measure_slope: true, dominant_stage_biome: false, ..m5_world(&f) };
+        let with = JpWorld { measure_slope: true, drawn_rivers: None, carve_mask: None, dominant_stage_biome: false, ..m5_world(&f) };
         let q = jp_plan(&with, &pts, &m5_plan(), &JpLayovers::new(), &|_, _| 1.0).expect("plan");
         let base = jp_plan(&m5_world(&f), &pts, &m5_plan(), &JpLayovers::new(), &|_, _| 1.0).expect("plan");
         assert_eq!(q.stages.len(), 7, "premise: the golden seven stages");

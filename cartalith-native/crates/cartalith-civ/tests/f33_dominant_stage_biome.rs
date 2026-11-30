@@ -58,6 +58,8 @@ fn world<'a>(f: &'a Flat, road: &'a HashMap<(i64, i64), cartalith_civ::JpRoadCel
         river_net: None,
         measure_slope: false,
         dominant_stage_biome: dominant,
+        drawn_rivers: None,
+        carve_mask: None,
     }
 }
 

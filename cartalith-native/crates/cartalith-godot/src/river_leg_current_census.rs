@@ -404,6 +404,8 @@ fn measure_river_leg_current() {
             river_net: Some(JpRiverNet { order: &order, recv: &recv }),
             measure_slope: true,
             dominant_stage_biome: false,
+            drawn_rivers: None,
+            carve_mask: None,
         };
         let places: Vec<(f64, f64)> = civ.settlements.iter().map(|t| (t.placement.x as f64, t.placement.y as f64)).collect();
         let mut big: Vec<usize> = (0..civ.settlements.len()).collect();
@@ -555,4 +557,417 @@ fn measure_river_leg_current() {
         );
         println!("offers {n_offers} by dir {:?}", { let mut v: Vec<_> = offer_dir.iter().collect(); v.sort(); v });
     }
+}
+
+/// IM-1, owner question Q8 (Ruling IN item 2): **why the navigable channels read exactly level**
+/// at the app's resolution, and which slope the current model can read instead. A measurement that
+/// pins nothing. For each world (the app's, and the same seed with Ruling IH's remap off, which
+/// also turns off II and IL's land remap) every flat step of the planner's navigable network
+/// (`fresh_river_channels_with`'s tree, step drop `<= 0`) is put in one class:
+/// both ends exactly at the carve's land floor (`f32(sea + CARVE_LAND_MARGIN)`), both ends carved
+/// (`ws.river_mask != 0`) at another equal level, equal and not carved, or rising. Then the share
+/// of navigable km whose slope is still `<= 0` under three readings: the 20 km reach, the slope to
+/// the end of the receiver chain (the river's mouth at the sea or a lake), and the 20 km reach
+/// read on the bank (the lowest uncarved land neighbour of each end; the terrain the carve did not
+/// flatten). Run alone, release:
+/// `cargo test --release -p cartalith-godot --lib river_leg_current_census::measure_level_flats -- --ignored --nocapture`.
+/// Env `IM_SEEDS`, `IM_GW` (default 2048), `IM_KM` (800).
+#[test]
+#[ignore = "measurement for RIVER_LEG_CURRENT_SCOPE.md IM-1 (Q8); run alone in release"]
+fn measure_level_flats() {
+    let seeds: Vec<i32> = std::env::var("IM_SEEDS").ok().map_or(vec![483920, 912345], |v| v.split(',').filter_map(|s| s.parse().ok()).collect());
+    let gw: usize = std::env::var("IM_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(2048);
+    let km: f64 = std::env::var("IM_KM").ok().and_then(|v| v.parse().ok()).unwrap_or(800.0);
+    for seed in seeds {
+        for remap in [true, false] {
+            let (ws, civ, gh, p) = super::fh_r2_baseline::generate_world_hyps(seed, km, 6, gw, remap);
+            let n = gw * gh;
+            let cell_km = p.map_width_km / gw as f64;
+            let jw = journey_bridge::JourneyWorld::build(
+                &ws.field, &civ.water_bodies, &ws.temperature, &ws.rainfall, gw, gh, p.world, ws.sea_level, &civ.ways, &civ.settlements,
+            );
+            let (order, recv) = cartalith_civ::fresh_river_channels_with(
+                &ws.field, &ws.flow_discharge, gw, gh, ws.sea_level, p.world, p.river_density, p.map_width_km, ws.integrated_drainage,
+                cartalith_engine::routing_roughness_of(ws.routing_roughness, gw, gh, p.world).as_ref(),
+                cartalith_engine::fill_tilt_of(ws.basin_routing),
+            );
+            let mask = ws.river_mask.as_ref().expect("the app carves rivers");
+            let land_floor = (ws.sea_level + cartalith_hydrology::CARVE_LAND_MARGIN) as f32;
+            let hm = |v: f64| ((v - ws.sea_level) / (1.0 - ws.sea_level)).max(0.0) * p.peak_m;
+            let wrap_dx = |dx: f64| if p.world { let w = gw as f64; let m = dx.rem_euclid(w); if m > w / 2.0 { m - w } else { m } } else { dx };
+            let step_km = |a: usize, b: usize| wrap_dx((b % gw) as f64 - (a % gw) as f64).hypot((b / gw) as f64 - (a / gw) as f64) * cell_km;
+            let land = |c: usize| (1..=13).contains(&jw.cart_biome[c]);
+            let nav = |c: usize| order[c] >= river_class::NAVIGABLE_ORDER && land(c) && recv[c] >= 0 && recv[c] as usize != c;
+            // The bank: the lowest uncarved land 8-neighbour (the cell's own field when it has none).
+            let bank = |c: usize| -> f64 {
+                let (x, y) = ((c % gw) as i64, (c / gw) as i64);
+                let mut best = f64::INFINITY;
+                for dy in -1..=1i64 {
+                    for dx in -1..=1i64 {
+                        let (xx, yy) = (if p.world { (x + dx).rem_euclid(gw as i64) } else { x + dx }, y + dy);
+                        if (dx, dy) == (0, 0) || xx < 0 || yy < 0 || xx >= gw as i64 || yy >= gh as i64 {
+                            continue;
+                        }
+                        let j = yy as usize * gw + xx as usize;
+                        if mask[j] == 0 && land(j) {
+                            best = best.min(ws.field[j] as f64);
+                        }
+                    }
+                }
+                if best.is_finite() { best } else { ws.field[c] as f64 }
+            };
+            let (mut tot, mut flat, mut lf, mut carved_eq, mut plain_eq, mut rising) = (0.0f64, 0.0, 0.0, 0.0, 0.0, 0.0);
+            let (mut r_reach, mut r_mouth, mut r_bank, mut r_ladder) = (0.0f64, 0.0, 0.0, 0.0);
+            let mut at_floor_cells = 0usize;
+            for c in 0..n {
+                if !nav(c) {
+                    continue;
+                }
+                if ws.field[c] == land_floor {
+                    at_floor_cells += 1;
+                }
+                let r = recv[c] as usize;
+                let k = step_km(c, r);
+                if k <= 0.0 {
+                    continue;
+                }
+                tot += k;
+                let (fc, fr) = (ws.field[c], ws.field[r]);
+                if hm(fc as f64) - hm(fr as f64) <= 0.0 {
+                    flat += k;
+                    if fc == fr && fc == land_floor {
+                        lf += k;
+                    } else if fc == fr && mask[c] != 0 && mask[r] != 0 {
+                        carved_eq += k;
+                    } else if fc == fr {
+                        plain_eq += k;
+                    } else {
+                        rising += k;
+                    }
+                }
+                // Walk the chain: the cell 20 km down, and its end.
+                let (mut cur, mut walked, mut at20, mut w20) = (c, 0.0f64, None, 0.0);
+                for _ in 0..n {
+                    let nx = recv[cur];
+                    if nx < 0 || nx as usize == cur {
+                        break;
+                    }
+                    walked += step_km(cur, nx as usize);
+                    cur = nx as usize;
+                    if at20.is_none() && walked >= REACH_KM {
+                        at20 = Some(cur);
+                        w20 = walked;
+                    }
+                }
+                let (e20, l20) = at20.map_or((cur, walked), |e| (e, w20));
+                let reach = hm(fc as f64) - hm(ws.field[e20] as f64);
+                let mouth = hm(fc as f64) - hm(ws.field[cur] as f64);
+                let bank_reach = hm(bank(c)) - hm(bank(e20));
+                if reach <= 0.0 {
+                    r_reach += k;
+                }
+                if walked <= 0.0 || mouth / walked / 1000.0 < S_MIN {
+                    r_mouth += k;
+                }
+                if bank_reach <= 0.0 {
+                    r_bank += k;
+                }
+                // The ladder IM-1 picks: reach, else bank reach, else floor.
+                if reach <= 0.0 && bank_reach <= 0.0 {
+                    r_ladder += k;
+                }
+                let _ = l20;
+            }
+            assert!(tot > 0.0, "seed {seed}: no navigable channel");
+            let pc = |v: f64| 100.0 * v / tot;
+            println!(
+                "seed {seed} {gw}x{gh} remap {remap}: navigable {tot:.0} km, {at_floor_cells} cells at the land floor; flat steps {flat:.0} km ({:.1} %): at the land floor {lf:.0} ({:.1} %), carved equal {carved_eq:.0} ({:.1} %), uncarved equal {plain_eq:.0} ({:.1} %), rising {rising:.0} ({:.1} %)",
+                pc(flat), pc(lf), pc(carved_eq), pc(plain_eq), pc(rising)
+            );
+            println!(
+                "  slope <= 0 by reading: 20 km reach {:.1} %, to the chain's mouth (< S_MIN) {:.1} %, 20 km reach on the bank {:.1} %, reach then bank {:.1} %",
+                pc(r_reach), pc(r_mouth), pc(r_bank), pc(r_ladder)
+            );
+        }
+    }
+}
+
+/// Km-weighted Spearman correlation of `(x, y, w)` triples: each variable is ranked
+/// by its weighted mid-rank (the cumulative weight before it plus half its own,
+/// ties sharing one rank), then the weighted Pearson correlation of the ranks.
+/// `None` with under two points or no spread.
+fn wspearman(v: &[(f64, f64, f64)]) -> Option<f64> {
+    if v.len() < 2 {
+        return None;
+    }
+    let rank = |key: &dyn Fn(&(f64, f64, f64)) -> f64| -> Vec<f64> {
+        let mut idx: Vec<usize> = (0..v.len()).collect();
+        idx.sort_by(|&a, &b| key(&v[a]).total_cmp(&key(&v[b])));
+        let mut r = vec![0.0; v.len()];
+        let (mut acc, mut i) = (0.0, 0);
+        while i < idx.len() {
+            let mut j = i;
+            let mut w = 0.0;
+            while j < idx.len() && key(&v[idx[j]]) == key(&v[idx[i]]) {
+                w += v[idx[j]].2;
+                j += 1;
+            }
+            for &k in &idx[i..j] {
+                r[k] = acc + w / 2.0;
+            }
+            acc += w;
+            i = j;
+        }
+        r
+    };
+    let (rx, ry) = (rank(&|t| t.0), rank(&|t| t.1));
+    let tw: f64 = v.iter().map(|t| t.2).sum();
+    let mx = v.iter().zip(&rx).map(|(t, r)| t.2 * r).sum::<f64>() / tw;
+    let my = v.iter().zip(&ry).map(|(t, r)| t.2 * r).sum::<f64>() / tw;
+    let (mut sxy, mut sxx, mut syy) = (0.0, 0.0, 0.0);
+    for (k, t) in v.iter().enumerate() {
+        let (a, b) = (rx[k] - mx, ry[k] - my);
+        sxy += t.2 * a * b;
+        sxx += t.2 * a * a;
+        syy += t.2 * b * b;
+    }
+    (sxx > 0.0 && syy > 0.0).then(|| sxy / (sxx * syy).sqrt())
+}
+
+/// IM-6 (Ruling IM, Ruling IN item 2): **the bars of `RIVER_LEG_CURRENT_SCOPE.md` §6
+/// re-measured with the switch on**, on the same worlds as IM-0, through the
+/// planner's own code: `JpWorld::cell_current` for every navigable cell (B1-B4),
+/// `river_stretch::jp_river_offers` with `JpPlan::river_current_im` for the offers
+/// (B5) and their exact plans for the legs on the drawn line (B6, B7). Pins nothing;
+/// asserts only that the fixture reached the code. Approximation, said: the drawn
+/// line is this harness's (`river_render_polyline` then `display_meander` with no
+/// widths, as IM-0 drew it), not `WorldGen::river_geometry_any`, which a lib test
+/// cannot build. Run alone, release:
+/// `cargo test --release -p cartalith-godot --lib river_leg_current_census::measure_current_model_im6 -- --ignored --nocapture --exact`.
+/// Env as [`measure_river_leg_current`].
+#[test]
+#[ignore = "measurement for RIVER_LEG_CURRENT_SCOPE.md IM-6; run alone in release"]
+fn measure_current_model_im6() {
+    let seeds: Vec<i32> = std::env::var("IM_SEEDS").ok().map_or(SEEDS.to_vec(), |v| v.split(',').filter_map(|s| s.parse().ok()).collect());
+    let gw: usize = std::env::var("IM_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(384);
+    let km: f64 = std::env::var("IM_KM").ok().and_then(|v| v.parse().ok()).unwrap_or(800.0);
+    let n_routes: usize = std::env::var("IM_ROUTES").ok().and_then(|v| v.parse().ok()).unwrap_or(10);
+    let (mut all_offers, mut all_long, mut slow_up_tracked) = (0usize, 0usize, 0usize);
+    for seed in seeds {
+        let (ws, civ, gh, p) = super::fh_r2_baseline::generate_world(seed, km, 6, gw);
+        let n = gw * gh;
+        let cell_km = p.map_width_km / gw as f64;
+        let thresh = cartalith_hydrology::river_flow_thresh(gw, gh, gw, p.map_width_km);
+        let mut jw = journey_bridge::JourneyWorld::build(
+            &ws.field, &civ.water_bodies, &ws.temperature, &ws.rainfall, gw, gh, p.world, ws.sea_level, &civ.ways, &civ.settlements,
+        );
+        jw.road_cells = cartalith_civ::jp_road_cells(&civ.ways, &[], &civ.road_edges, gw);
+        let (ocean, wind) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+        let (order, recv) = cartalith_civ::fresh_river_channels_with(
+            &ws.field, &ws.flow_discharge, gw, gh, ws.sea_level, p.world, p.river_density, p.map_width_km, ws.integrated_drainage,
+            cartalith_engine::routing_roughness_of(ws.routing_roughness, gw, gh, p.world).as_ref(),
+            cartalith_engine::fill_tilt_of(ws.basin_routing),
+        );
+        // The drawn line, as IM-0 drew it, in the planner's coordinates.
+        let (Some(so), Some(ch)) = (ws.stream_order.as_ref(), ws.channels.as_ref()) else { panic!("seed {seed}: no drawn network") };
+        let rivers = cartalith_hydrology::river_entities(
+            so, &ch.recv, &ws.flow_discharge, &ws.field, gw, gh, 1, thresh, cartalith_hydrology::river_width_scale_k(p.map_width_km), p.world,
+        );
+        let ends: HashSet<(i64, i64)> = rivers.iter().filter_map(|r| r.pts.last()).map(|q| (q.0.floor() as i64, q.1.floor() as i64)).collect();
+        let lines: Vec<Vec<(f64, f64)>> = rivers
+            .iter()
+            .map(|r| {
+                let pin = |q: (f64, f64)| ends.contains(&(q.0.floor() as i64, q.1.floor() as i64));
+                let mut rm = river_render_polyline(&r.pts, pin);
+                river_meander::display_meander(&mut rm, &r.pts, &[], pin);
+                rm.iter().map(|&(x, y)| (x - 0.5, y - 0.5)).collect()
+            })
+            .collect();
+        let drawn = river_stretch::JpDrawnRivers::new(lines, gw, gh);
+        let world = JpWorld {
+            gw, gh, world: p.world, map_width_km: p.map_width_km, sea_level: ws.sea_level, peak_m: p.peak_m, field: &ws.field,
+            cart_biome: &jw.cart_biome, cart_terrain: &jw.cart_terrain, temp: &ws.temperature, rain: &ws.rainfall,
+            flow_field: Some(&ws.flow_discharge), flow_thresh: thresh, water_bodies: Some(&civ.water_bodies), territory: Some(&civ.territory),
+            places: &jw.places, road_cells: &jw.road_cells, ocean_field: Some(&ocean), wind_field: Some(&wind),
+            river_net: Some(JpRiverNet { order: &order, recv: &recv }), measure_slope: true, dominant_stage_biome: false,
+            drawn_rivers: Some(&drawn), carve_mask: ws.river_mask.as_deref(),
+        };
+        let wrap_dx = |dx: f64| if p.world { let w = gw as f64; let m = dx.rem_euclid(w); if m > w / 2.0 { m - w } else { m } } else { dx };
+        let step_km = |a: usize, b: usize| wrap_dx((b % gw) as f64 - (a % gw) as f64).hypot((b / gw) as f64 - (a / gw) as f64) * cell_km;
+        let nav = |c: usize| order[c] >= river_class::NAVIGABLE_ORDER && (1..=13).contains(&jw.cart_biome[c]) && recv[c] >= 0 && recv[c] as usize != c;
+
+        // ---- B1-B4: every navigable cell ----
+        let (mut tot, mut still_km, mut floor_km) = (0.0f64, 0.0f64, 0.0f64);
+        let mut v_all: Vec<(f64, f64)> = Vec::new();
+        // (order bin, Q/T bin) -> (v, model slope, km) and (v, reach slope, km); slope decade -> (v, Q, km).
+        let mut by_oq: HashMap<(usize, usize), Vec<(f64, f64, f64)>> = HashMap::new();
+        let mut by_oq_reach: HashMap<(usize, usize), Vec<(f64, f64, f64)>> = HashMap::new();
+        let mut by_s: HashMap<i32, Vec<(f64, f64, f64)>> = HashMap::new();
+        let hm = |i: usize| ((ws.field[i] as f64 - ws.sea_level) / (1.0 - ws.sea_level)).max(0.0) * p.peak_m;
+        for c in 0..n {
+            if !nav(c) {
+                continue;
+            }
+            let k = step_km(c, recv[c] as usize);
+            if k <= 0.0 {
+                continue;
+            }
+            let Some((kmh, slope, floored)) = world.cell_current(c) else { continue };
+            tot += k;
+            if kmh <= 0.0 {
+                still_km += k;
+            }
+            if floored {
+                floor_km += k;
+            }
+            let v = kmh / 3.6;
+            v_all.push((v, k));
+            let oi = ((order[c] - river_class::NAVIGABLE_ORDER) as usize).min(3);
+            let qt = ws.flow_discharge[c] as f64 / thresh;
+            let qi = QT_EDGES.iter().position(|&e| qt < e).unwrap_or(QT_EDGES.len() - 1);
+            by_oq.entry((oi, qi)).or_default().push((v, slope, k));
+            let (mut cur, mut walked) = (c, 0.0f64);
+            while walked < river_class::REACH_KM {
+                let nx = recv[cur];
+                if nx < 0 || nx as usize == cur {
+                    break;
+                }
+                walked += step_km(cur, nx as usize);
+                cur = nx as usize;
+            }
+            let rs = if walked > 0.0 { (hm(c) - hm(cur)) / walked / 1000.0 } else { 0.0 };
+            by_oq_reach.entry((oi, qi)).or_default().push((v, rs, k));
+            by_s.entry(slope.log10().floor() as i32).or_default().push((v, ws.flow_discharge[c] as f64, k));
+        }
+        assert!(tot > 0.0, "seed {seed}: no navigable channel");
+        println!("\n=== IM-6 seed {seed} {gw}x{gh} {:.0} km (cell {:.2} km)", p.map_width_km, cell_km);
+        println!("B1 navigable km {tot:.0}: km whose current is <= 0 (upstream would cost nothing) {still_km:.0}");
+        println!("B4 current m/s over navigable km: {}; slope at the floor on {floor_km:.0} km ({:.1} %)", pct(&mut v_all), 100.0 * floor_km / tot);
+        let corr = |m: &HashMap<(usize, usize), Vec<(f64, f64, f64)>>| {
+            let mut keys: Vec<_> = m.keys().copied().collect();
+            keys.sort();
+            keys.iter()
+                .filter_map(|key| {
+                    let v = &m[key];
+                    let km: f64 = v.iter().map(|t| t.2).sum();
+                    (km >= 50.0).then(|| format!("o{}q{} {:.0} km {}", key.0 as i16 + river_class::NAVIGABLE_ORDER, key.1, km, wspearman(v).map_or("-".into(), |r| format!("{r:.2}"))))
+                })
+                .collect::<Vec<_>>()
+        };
+        println!("B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: {:?}", corr(&by_oq));
+        println!("B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: {:?}", corr(&by_oq_reach));
+        let mut sk: Vec<_> = by_s.keys().copied().collect();
+        sk.sort();
+        println!(
+            "B3 Spearman(v, Q) by slope decade >= 50 km: {:?}",
+            sk.iter()
+                .filter_map(|d| {
+                    let v = &by_s[d];
+                    let km: f64 = v.iter().map(|t| t.2).sum();
+                    (km >= 50.0).then(|| format!("1e{d} {:.0} km {}", km, wspearman(v).map_or("-".into(), |r| format!("{r:.2}"))))
+                })
+                .collect::<Vec<_>>()
+        );
+
+        // ---- B5-B7: the offers, switch on ----
+        let inputs = infra_tools_bridge::RouteInputs::build(&ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance);
+        let credited = tools::civ_credited_road_edges(&civ.ways, &civ.road_edges);
+        let edge_polys = tools::civ_road_edge_polylines(&credited, gw);
+        let way_refs = tools::civ_network_way_refs(&civ.ways, &[], &edge_polys);
+        let ctx = RouteContext {
+            field: &ws.field, water_bodies: &inputs.water_bodies, biome: inputs.biome.as_deref(), river_order: inputs.river_order.as_deref(),
+            places: &civ.settlements, ways: &way_refs, gw, gh, sea: ws.sea_level, world: p.world, map_width_km: p.map_width_km,
+            corridors: inputs.corridors.as_deref(), flow: Some(&ws.flow_discharge), flow_thresh: thresh,
+        };
+        let places: Vec<(f64, f64)> = civ.settlements.iter().map(|t| (t.placement.x as f64, t.placement.y as f64)).collect();
+        let mut big: Vec<usize> = (0..civ.settlements.len()).collect();
+        big.sort_by(|&a, &b| civ.settlements[b].pop.cmp(&civ.settlements[a].pop).then(a.cmp(&b)));
+        big.truncate(16);
+        let mut pairs: Vec<(f64, usize, usize)> = Vec::new();
+        for (k, &a) in big.iter().enumerate() {
+            for &b in &big[k + 1..] {
+                let d = wrap_dx(places[a].0 - places[b].0).hypot(places[a].1 - places[b].1);
+                if d >= 0.03 * gw as f64 && d <= 0.25 * gw as f64 {
+                    pairs.push((d, a, b));
+                }
+            }
+        }
+        pairs.sort_by(|x, y| x.0.total_cmp(&y.0));
+        pairs.truncate(n_routes);
+        assert!(!pairs.is_empty(), "seed {seed}: no town pair in range");
+        let walk = JpPlan { transport: "Walking".into(), river_current_im: true, ..JpPlan::default() };
+        let hulls = river_stretch::jp_builtin_hulls();
+        let on_line: HashSet<(u64, u64)> = drawn.lines.iter().flatten().map(|q| (q.0.to_bits(), q.1.to_bits())).collect();
+        let (mut legs_pts, mut legs_on, mut ratio): (usize, usize, Vec<(f64, f64)>) = (0, 0, Vec::new());
+        let mut arc_err = 0.0f64;
+        let mut by_hull: HashMap<String, usize> = HashMap::new();
+        let mut conds: HashMap<String, usize> = HashMap::new();
+        for &(_, a, b) in &pairs {
+            let route = tools::civ_join_dijkstra_segs(&ctx, &[places[a], places[b]], RouteMode::Land);
+            if route.pts.len() < 2 {
+                continue;
+            }
+            let on_map = world.on_map_points(&route.pts);
+            let Some(base) = cartalith_civ::jp_plan(&world, &on_map, &walk, &HashMap::new(), &|_, _| 1.0) else { continue };
+            let Ok(o) = river_stretch::jp_river_offers(&world, &on_map, &walk, &HashMap::new(), &|_, _| 1.0, None, None, &base, &hulls, &[]) else {
+                continue;
+            };
+            for x in &o.offers {
+                all_offers += 1;
+                *by_hull.entry(x.recommended.clone()).or_default() += 1;
+                for c in &x.conditions {
+                    *conds.entry(format!("{:?} {c}", x.cand.dir)).or_default() += 1;
+                }
+                if x.recommended == "Longship" {
+                    all_long += 1;
+                }
+                // The exact plan with the leg, its leg points and km.
+                let with = JpPlan { river_legs: vec![x.leg.clone()], ..walk.clone() };
+                let Some(j) = cartalith_civ::jp_plan(&world, &on_map, &with, &HashMap::new(), &|_, _| 1.0) else { continue };
+                let rp = j.route_pts.clone().unwrap_or_default();
+                let (mut lo, mut hi) = (usize::MAX, 0usize);
+                let mut leg_km = 0.0;
+                for s in j.stages.iter().filter(|s| s.river_leg == Some(0)) {
+                    lo = lo.min(s.i0);
+                    hi = hi.max(s.i1);
+                    leg_km += s.km;
+                }
+                if lo <= hi && hi < rp.len() {
+                    let lp = &rp[lo..=hi];
+                    legs_pts += lp.len();
+                    legs_on += lp.iter().filter(|q| on_line.contains(&(q.0.to_bits(), q.1.to_bits()))).count();
+                    let arc: f64 = lp.windows(2).map(|w| wrap_dx(w[1].0 - w[0].0).hypot(w[1].1 - w[0].1) * cell_km).sum();
+                    arc_err = arc_err.max((arc - leg_km).abs());
+                    if x.cand.channel_km > 0.0 {
+                        ratio.push((leg_km / x.cand.channel_km, x.cand.channel_km));
+                    }
+                }
+                // B5: a slow hull on an upstream offer.
+                if matches!(x.cand.dir, river_stretch::JpRiverDir::Upstream) {
+                    let mut slow = x.leg.clone();
+                    slow.vessel = Some("Keelboat".into());
+                    let sw = JpPlan { river_legs: vec![slow], ..walk.clone() };
+                    if let Some(js) = cartalith_civ::jp_plan(&world, &on_map, &sw, &HashMap::new(), &|_, _| 1.0)
+                        && js.results.iter().any(|r| matches!(&r.calc, Ok(cartalith_civ::JpLegCalc::Water(w)) if w.tracking))
+                    {
+                        slow_up_tracked += 1;
+                    }
+                }
+            }
+        }
+        let mut bh: Vec<_> = by_hull.iter().collect();
+        bh.sort();
+        let mut cs: Vec<_> = conds.iter().collect();
+        cs.sort();
+        println!("B5 offers by recommended hull {bh:?}; offer stage labels {cs:?}");
+        println!(
+            "B6 leg points on the drawn line {legs_on} of {legs_pts} ({:.1} %); max |leg km - its drawn arc| {arc_err:.2e} km",
+            100.0 * legs_on as f64 / legs_pts.max(1) as f64
+        );
+        println!("B7 leg km / today's channel km: {}", pct(&mut ratio));
+    }
+    println!(
+        "\nB5 total: offers {all_offers}, Longship {all_long} ({:.1} %); upstream offers where a Keelboat is tracked {slow_up_tracked}",
+        100.0 * all_long as f64 / all_offers.max(1) as f64
+    );
 }

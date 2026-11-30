@@ -251,6 +251,8 @@ fn measure_planner_way_join_and_river_offers() {
             wind_field: Some(&wind),
             river_net: Some(cartalith_civ::JpRiverNet { order: &river_order, recv: &river_recv }),
             measure_slope: true, dominant_stage_biome: false,
+            drawn_rivers: None,
+            carve_mask: None,
         };
         let sources = cartalith_civ::jp_road_sources(&civ.ways, &[], &civ.road_edges, gw);
         // The drawn network, as the census audits it, plus room for the route.

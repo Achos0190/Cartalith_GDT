@@ -343,11 +343,12 @@ fn the_civ_group_defaults_are_the_references_own_constants() {
 /// and `civ.map_crossings` (Ruling FI, 2026-11-16), plus `civ.port_reach`
 /// (Ruling FK item 2, 2026-11-16), plus `civ.founding_year` (Ruling FO item 1, 2026-11-16), plus
 /// `civ.planner_dominant_biome` (owner finding F33, 2026-11-21), plus
-/// `civ.loose_garrisons` (Ruling GK item 1, 2026-11-22), plus `civ.city_states` (F26 / Ruling GL, 2026-11-22).
+/// `civ.loose_garrisons` (Ruling GK item 1, 2026-11-22), plus `civ.city_states` (F26 / Ruling GL, 2026-11-22),
+/// plus `civ.jp_river_current_im` (Ruling IM, 2026-11-30).
 #[test]
 fn the_civ_group_is_a_real_contiguous_group_of_twenty_five() {
     let rows: Vec<&params::ParamSpec> = params::PARAMS.iter().filter(|s| s.group == "civ").collect();
-    assert_eq!(rows.len(), 31, "the civ group is thirty-one rows"); // 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
+    assert_eq!(rows.len(), 32, "the civ group is thirty-two rows"); // 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
     assert!(params::groups().contains(&"civ"), "the GUI builds its sections from groups()");
     assert!(
         rows.iter().all(|s| s.key.starts_with("civ.")),
@@ -1400,6 +1401,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.urban_floodplain_setback = false;
     // And TL-5: a save without the key laid its towns out from unrounded inputs.
     expect.urban_snap_inputs = false;
+    // And Ruling IM: a save without the key made its journeys with the banded river factor.
+    expect.civ.jp_river_current_im = false;
     // And RR-T1's river curve: a save without the key drew the raw trace.
     expect.urban_river_smooth = false;
     // And Ruling FZ's names for the unnamed kinds: a save without the key named none.
@@ -1623,6 +1626,10 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
         "Ruling HS (2026-11-23): the coastal and floodplain setback are on in the app, off at the parity boundary"
     );
     assert!(app.improved_agrarian_levy && !parity.improved_agrarian_levy, "Ruling IN item 3 (2026-11-30): the bracket-3 levy bonus is on in the app, off at the parity boundary");
+    assert!(
+        app.civ.jp_river_current_im && !parity.civ.jp_river_current_im,
+        "Ruling IM (2026-11-30): new journeys read the river current as a speed in the app, the banded factor at the parity boundary"
+    );
     assert!(app.urban_snap_inputs && !parity.urban_snap_inputs, "TL-5 (2026-11-30): a town's inputs at its digest's precision in the app, unrounded at the parity boundary");
     assert!(app.urban_river_smooth && !parity.urban_river_smooth, "RR-T1 (Ruling FE item 4): the town's river follows the map's curve in the app, the raw trace at the parity boundary");
     assert!(app.name_unnamed_kinds && !parity.name_unnamed_kinds, "names for rivers and the other unnamed kinds, Ruling FZ item 5 (2026-11-17)");
@@ -1663,6 +1670,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.urban_coastal_setback = false;
     neutral.urban_floodplain_setback = false;
     neutral.urban_snap_inputs = false;
+    neutral.civ.jp_river_current_im = false;
     neutral.urban_river_smooth = false;
     neutral.name_unnamed_kinds = false;
     neutral.ws_tect_editable = false; // F28
