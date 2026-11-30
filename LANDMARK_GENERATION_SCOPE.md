@@ -512,11 +512,20 @@ input cannot back. How far each has got is `STATUS.md`'s.
 - **Phase** (`temporal_kinds::landmark_phase`): research section 25's lifecycle restricted to what the world
   holds evidence for (natural, utilised, developed, monumentalised, abandoned, ruined), derived on each call from
   the live settlements at the Timeline year, never stored. Absent, not "natural", when the world has no settlement.
-- **Still refused, with reasons rewritten:** Saddle and River crossing (declined duplicates of Mountain pass and
-  of Ford and Bridge site), Temple (a town's place of worship is already drawn from its faction's faith, so a
+- **Saddle and River crossing, built 2026-11-30** after the owner asked for them, each partitioned from the kind it
+  was declined as a duplicate of. **Saddle** (`pool_saddle`) is a col between two summits: a pinch point of the
+  golden-verified corridor field where, at the 25 km analysis reach, the ground rises at least 100 m both ways along
+  one axis and falls at least 100 m both ways along the perpendicular (the saddle-point test; 100 m is the Measure
+  tool's prominent-summit line), minus every cell Mountain pass accepts. **River crossing** (`pool_river_crossing`) is
+  the lowest place a routed way crosses each navigable river system (Strahler order at least 3, one per drainage
+  basin, the least distance to the outlet), saying whether it is a ford or a bridge by Ford's own flow line; declared
+  before Ford and Bridge site so cross-type competition keeps them off its spot.
+- **Still refused, with reasons rewritten:** Temple (a town's place of worship is already drawn from its faction's faith, so a
   landmark would record the same building twice), Pilgrimage site (needs one kind chosen from another's
   placements, which the pass does not do), Tomb (no historical figure) and Monument (a battle's outcome is free
-  text, so nothing says who would raise one).
+  text, so nothing says who would raise one). **These four need designs from the owner** (who raises a temple
+  away from a town, how one kind is chosen from another's placements, where a named figure comes from, how a
+  victory is recorded); no input the engine holds answers any of them.
 
 ## 4. The owner questions — posed here, all since ruled
 

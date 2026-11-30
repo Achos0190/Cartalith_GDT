@@ -169,7 +169,27 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `view3d_camera.gd`, `view3d_terrain.gd`); Standard and Full draw a quadtree streamed from the LOD worker while 2D parks
   (3D-3, `view3d_quadtree.gd`; its CDLOD position morph was removed, Ruling IC item 4). True scale by default, with a
   3D height control (Ruling CT). 3D-4 to 3D-8 (lit drape, sea, atmosphere) are open.
-- **Open:** the zoom frame-time bar (`OUTSTANDING_WORK.md` "Zoom regression"), the snow aspect bar, the deep-zoom
+- **Snow follows aspect (Ruling AP's term, LOD-D4 bar 1b; 2026-11-30).** `TerrainAppearance::snow_aspect_c` (2.0 °C)
+  shifts the snow temperature by the facing toward the equator times a slope strength whose knee is now a ground
+  gradient (`render.rs::SNOW_ASPECT_KNEE_GRADIENT`, 0.1766, the old 0.04-per-cell knee at the 512-wide grid it was
+  measured on; grid knee kept without a map scale). A deep-zoom tile takes facing and strength from its own drawn
+  gradient (`render_biome_tile_rgba`'s `land_color` call), no longer from the grid's, which barely varies across a
+  25 km view. **This reverses one clause of the Ruling CI follow-up (2026-10-18), which had put the snow facing among
+  the material decisions read from the grid** (pinned by `canopy_and_mottle.rs`, now
+  `km_tile_snow_facing_reads_the_tile_gradient`); the grid-facing variant was measured too and fails at 512 and on one
+  seed at 2048 and 1024 (+0.186, +0.065). Owner to confirm. Deep-zoom tile digests of the three shipped looks
+  re-baselined in `cel_toon.rs` (old values disclosed there). Bar 1b is read by `tests/lod_d4_ice_and_snow.rs::measure_the_aletsch_sheet` as the drawn snow
+  (`CryoSample::snow_drawn`, jitter included) against pole-facing shade (`CryoSample::facing`, hemisphere-aware), band
+  chosen by input temperature, within 0.5 °C strata, off the glacier (bar 2's population); the old reading was biased
+  (selected by the outcome, unflipped south of the equator, read the tile slope a km-law tile does not draw).
+  Measured 2026-11-30, seeds 1337 / 987654 / 24601, 800 km wide: 2048 x 1311 r = +0.257 / +0.704 / +0.285; 1024 x 768
+  +0.440 / +0.234 / +0.209; 512 x 384 +0.357 / +0.219 / +0.014 (seed 24601's band is 2 229 px off the glacier). Bar
+  `r >= 0.2`: met at the shipped grid. **Not met at 40 075 km** (2048 x 1024 wrapping world, deepest view 156 km of
+  19.6 km cells, ice preference off): -0.197 / +0.067 / +0.006, the term there being about 0.1-0.2 °C on gentle
+  ground, so the reading is at the chance floor. Before the fix the same sheet read r <= 0 on all three seeds at 512.
+  Tests `the_snow_aspect_knee_is_a_ground_gradient`, `a_km_law_tile_draws_snow_on_its_own_shaded_faces`; JS goldens
+  unmoved (`js_reference()` has the term off). Frames: `docs/evidence/snow-aspect-2026-11-30/`.
+- **Open:** the zoom frame-time bar (`OUTSTANDING_WORK.md` "Zoom regression"), snow aspect at planet width, the deep-zoom
   diamond lattice re-check, the render target gap list.
 - History: `archive/STATUS_2026-11-29.md` (Phase 3 and LOD ledger groups; "Terrain detail follows the viewed scale";
   3D-0 to 3D-3 entries).
@@ -293,7 +313,16 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (`landmark_filter_panel.gd`); Assets ▸ Landmark types is one window (Ruling EH). An unnamed landmark is linked by its
   type and nearest place; user-given names are saved (Rulings EI, EL). Generated landmarks and hand icons are one layer
   with two origins (ruling 14).
-- **Open:** six kinds still `buildable: false` (M8). M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
+- **Saddle and River crossing are generated (M8, 2026-11-30).** `landmark.rs::pool_saddle`: a col, Peucker-Douglas's
+  eight-neighbour pass cell confirmed at the 25 km reach (summits at least 100 m above both ways, valleys 100 m below
+  both ways), minus every cell Mountain pass accepts; the corridor field's pinch points were measured first and are
+  not cols (0 of 91 passed). `pool_river_crossing`: the lowest routed-way crossing of each navigable river system
+  (order >= 3, one per drainage basin), ford or bridge by `FORD_MAX_FLOW_MULT`, declared before Ford and Bridge site so
+  cross-type competition keeps them off its spot. On `real_world(256, 192, 24601)`: saddle 461 candidates, 1 placed;
+  river crossing 2, 1 placed. Tests `landmark/m8_geo_tests.rs`; shell probe `_lmgeo_probe.gd`. Saved landmark
+  settings keep their stored `armed` rows, so an existing world arms the two kinds only when its user does.
+- **Open:** four cultural kinds still `buildable: false` (Temple, Pilgrimage site, Tomb, Monument), each waiting on an
+  owner design (M8). M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
 - History: `archive/STATUS_2026-11-29.md` ("Landmarks: the 12 remaining M8 kinds …").
 
 ### Timeline and story

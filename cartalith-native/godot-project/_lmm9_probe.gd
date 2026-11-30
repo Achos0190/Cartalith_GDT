@@ -75,7 +75,8 @@ func _ready() -> void:
 		if not buildable.get(key, false):
 			unbuilt.append(key)
 	_check("the twelve new kinds are buildable", unbuilt.is_empty(), str(unbuilt))
-	for key in ["temple", "pilgrimage_site", "tomb", "monument", "saddle", "river_crossing"]:
+	# Saddle and River crossing are built since 2026-11-30 (`_lmgeo_probe.gd` checks them in the shell).
+	for key in ["temple", "pilgrimage_site", "tomb", "monument"]:
 		_check("%s stays refused, with a reason" % key, not buildable.get(key, true))
 
 	# -- 2. A run at the world's own year.

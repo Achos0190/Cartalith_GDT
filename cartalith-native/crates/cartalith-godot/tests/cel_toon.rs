@@ -242,11 +242,17 @@ fn default_js_reference_and_the_looks_are_bit_identical_to_the_pre_toon_tree() {
     // digests moved; `js_reference` (0.0) did not. Was (grid, bake, tile): default `0x8fe6_9f4f_0613_ad3b`,
     // `0x258d_1be0_7b54_9a31`, `0xd3e1_bc96_efd2_68ab`; Natural Vibrant `0x0b0f_d6e9_8463_cec0`, `0x2eb0_9069_ab0b_6106`,
     // `0x3e0f_aa70_2378_ef67`; Antique Parchment `0xf72a_9ae8_d198_ca95`, `0x427d_5433_786b_f3ef`, `0x988b_7122_3f7c_56a5`.
+    //
+    // RE-BASELINED 2026-11-30 (LOD-D4 bar 1b, Ruling AP's snow facing): a kilometre-law tile now takes the
+    // snow term's facing and strength from its own drawn gradient, not the grid's (`render_biome_tile_rgba`'s
+    // `land_color` call). Only the three shipped looks' TILE digests moved; every grid and bake digest and all
+    // three `js_reference` digests (`snow_aspect_c` 0.0) are unchanged. Was (tile): default
+    // `0x3098_9a76_6dac_3bf6`, Natural Vibrant `0x8c57_995d_77a5_1f65`, Antique Parchment `0x94e8_8340_3c50_eb89`.
     let pinned: [(&str, TerrainAppearance, u64, u64, u64); 4] = [
-        ("default", TerrainAppearance::ramp_off(), 0x3dad_6089_de57_84e8, 0xccd4_c7f5_7a7e_6804, 0x3098_9a76_6dac_3bf6),
+        ("default", TerrainAppearance::ramp_off(), 0x3dad_6089_de57_84e8, 0xccd4_c7f5_7a7e_6804, 0x1d03_a002_2730_504d),
         ("js_reference", TerrainAppearance::js_reference(), 0x5599_a657_c30e_4029, 0x6c8d_5b5b_8c05_f0ba, 0x730d_4ccc_05c5_da94),
-        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x70a7_800b_b56d_ef0c, 0xd4b0_b3a2_1a57_6df3, 0x8c57_995d_77a5_1f65),
-        ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE), 0xbf73_43b0_01ec_1bed, 0x4b2c_bc84_57fe_c99a, 0x94e8_8340_3c50_eb89),
+        ("Natural Vibrant", TerrainAppearance::ramp_off().with_look(render::LOOK_VIBRANT), 0x70a7_800b_b56d_ef0c, 0xd4b0_b3a2_1a57_6df3, 0xa419_cd5d_9c93_6eab),
+        ("Antique Parchment", TerrainAppearance::ramp_off().with_look(render::LOOK_ANTIQUE), 0xbf73_43b0_01ec_1bed, 0x4b2c_bc84_57fe_c99a, 0x589c_b8e3_93b4_0173),
     ];
     for (name, a, g, b, t) in pinned {
         assert_eq!(fnv1a(&grid(&s, &a)), g, "{name}: the screen (cell_color) render moved");

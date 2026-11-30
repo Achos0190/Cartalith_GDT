@@ -706,17 +706,20 @@ fn tile_micro_tone_cancels_the_coarse_curvature() {
 }
 
 /// Protects: under the kilometre law the snow line's facing (Ruling AP's
-/// `snow_aspect_c`) is a material decision read from the grid's gradient,
-/// not the tile's: sub-cell ripples must not flip snow on and off pixel by
-/// pixel. A -1 C world (mid snow ramp) on a plane rising 0.01 per cell to
-/// the south, an 8x tile carrying a ripple along y (`0.004·sin(j·π/2)`).
-/// Rows `j ≡ 0` and `j ≡ 2 (mod 4)` have the same height, zero curvature
-/// (so zero tone) and OPPOSITE tile gradients (+ and -), so with the facing
-/// taken from the grid they draw the same colour; with the tile's facing
-/// they would sit on opposite sides of the snow line. Light off (`exag 0`)
-/// and the LOD-D5 micro band off, so only the materials can differ.
+/// `snow_aspect_c`) follows the relief the TILE draws (2026-11-30, LOD-D4 bar
+/// 1b). This test pinned the opposite until then (the Ruling CI follow-up of
+/// 2026-10-18 read the facing from the grid, so sub-cell ripples could not
+/// move snow); that left snow unable to follow the slopes of a deep view
+/// (bar 1b r <= 0), and the facing now comes from the tile. A -1 C world
+/// (mid snow ramp) on a plane rising 0.01 per cell to the south, an 8x tile
+/// carrying a ripple along y (`0.004·sin(j·π/2)`). Rows `j ≡ 0` and `j ≡ 2
+/// (mod 4)` have the same height, zero curvature (so zero tone) and OPPOSITE
+/// tile gradients: rising rows face north (shaded at 55-5 N) and must draw
+/// more snow, so brighter, than falling rows. Light off (`exag 0`) and the
+/// LOD-D5 micro band off, so only the materials can differ. Mutant: the
+/// grid's facing for the tile makes the two equal.
 #[test]
-fn km_tile_snow_facing_reads_the_grid_gradient() {
+fn km_tile_snow_facing_reads_the_tile_gradient() {
     let n = GW * GH;
     let (mut field, temp, rain) = (vec![0f32; n], vec![-1f32; n], vec![0.5f32; n]);
     for y in 0..GH {
@@ -753,7 +756,7 @@ fn km_tile_snow_facing_reads_the_grid_gradient() {
     };
     let (rise, fall) = (row_luma(0), row_luma(2));
     println!("rows with a rising tile gradient {rise:.2}, falling {fall:.2}");
-    assert!((rise - fall).abs() < 1.0, "the snow facing followed the sub-cell ripple: {rise:.2} vs {fall:.2}");
+    assert!(rise > fall + 20.0, "north-facing rows {rise:.2} should out-snow south-facing rows {fall:.2}");
 }
 
 // ---- Ruling FG, F3: the land jitter keyed to kilometres -----------------

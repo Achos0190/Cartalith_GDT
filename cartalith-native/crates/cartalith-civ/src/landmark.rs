@@ -40,7 +40,10 @@
 //! historical four (`temporal_kinds`: Historic battlefield, Ruin, Destroyed fortress, Historic
 //! crossing, read from the recorded past) and the cultural four (`cultural_kinds`: Sacred mountain,
 //! Sacred grove, Shrine, Ceremonial site, each a faction's faith reading a physical kind's feature
-//! as sacred, §26). The six still refused say why in `not_built`. See
+//! as sacred, §26). **Forty-five since 2026-11-30:** Saddle (`pool_saddle`) and River crossing
+//! (`pool_river_crossing`), each partitioned from the kind it was once refused as a duplicate of.
+//! The four still refused (Temple, Pilgrimage site, Tomb, Monument) need owner designs and say why
+//! in `not_built`. See
 //! [`EXTRACTION_RESOURCES`] for why Resource extraction site
 //! is not the duplicate its name suggests, and `pool_trade_road` for why the
 //! last two of the way-graph five are one function.
@@ -351,8 +354,10 @@ pub fn kinds() -> &'static [LandmarkKindSpec] {
         // ---------------- Physical (15) ----------------
         LandmarkKindSpec { key: "peak", label: "Peak", family: F::Physical, class: C::Regional, default_cap: 24, needs_viewshed: true, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "ridge", label: "Ridge", family: F::Physical, class: C::Regional, default_cap: 20, needs_viewshed: false, buildable: true, not_built: "" },
-        LandmarkKindSpec { key: "saddle", label: "Saddle", family: F::Physical, class: C::Local, default_cap: 16, needs_viewshed: false, buildable: false,
-            not_built: "A saddle that links two valleys is a mountain pass, and Mountain pass already places those; a saddle that links nothing is a shape, not a landmark. Placing both would put two landmarks on one spot." },
+        // Built 2026-11-30 by `pool_saddle`: a col between two summits, from the corridor
+        // field's pinch points, minus every cell Mountain pass accepts (the partition that
+        // answers the 2026-11-12 refusal, "two landmarks on one spot").
+        LandmarkKindSpec { key: "saddle", label: "Saddle", family: F::Physical, class: C::Local, default_cap: 16, needs_viewshed: false, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "cliff", label: "Cliff", family: F::Physical, class: C::Local, default_cap: 30, needs_viewshed: false, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "gorge", label: "Gorge", family: F::Physical, class: C::Regional, default_cap: 8, needs_viewshed: false, buildable: true, not_built: "" },
         // GF-6 (`GEOLOGY_FIRST_SCOPE.md` §4.11): built on the soluble rock
@@ -394,13 +399,10 @@ pub fn kinds() -> &'static [LandmarkKindSpec] {
             not_built: "" },
         // ---------------- Transportation (8) ----------------
         LandmarkKindSpec { key: "mountain_pass", label: "Mountain pass", family: F::Transport, class: C::Regional, default_cap: 12, needs_viewshed: false, buildable: true, not_built: "" },
-        LandmarkKindSpec { key: "river_crossing", label: "River crossing", family: F::Transport, class: C::Local, default_cap: 20, needs_viewshed: false, buildable: false,
-            // `pool_bridge` takes every way-on-channel cell above the wading flow;
-            // `pool_ford` takes wadeable channel cells with low banks whether or not
-            // a way crosses them. So the two overlap most crossings but do not
-            // partition them exactly (a steep-banked or very small crossing is
-            // neither) — the old text claimed they were "exactly" the crossings.
-            not_built: "Bridge site already marks where a road meets a river too deep to wade, and Ford marks shallow river crossings with easy banks, so a separate River crossing would mostly duplicate those two." },
+        // Built 2026-11-30 by `pool_river_crossing`: the lowest crossing of each navigable
+        // river system (one per system). Declared before Ford and Bridge site so, under
+        // cross-type competition, those two cannot also place on its spot.
+        LandmarkKindSpec { key: "river_crossing", label: "River crossing", family: F::Transport, class: C::Local, default_cap: 20, needs_viewshed: false, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "ford", label: "Ford", family: F::Transport, class: C::Local, default_cap: 24, needs_viewshed: false, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "bridge_site", label: "Bridge site", family: F::Transport, class: C::Local, default_cap: 12, needs_viewshed: false, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "road_junction", label: "Road junction", family: F::Transport, class: C::Local, default_cap: 20, needs_viewshed: false, buildable: true, not_built: "" },
@@ -1877,6 +1879,12 @@ impl Needs {
             "river_confluence" => (false, false, false, true, false),
             "lake" => (false, false, false, true, false),
             "mountain_pass" => (true, false, false, true, false),
+            // Saddle reads the corridor field and Mountain pass's relief test
+            // (extrema, for `relief_m`); its rise and drop walk the height
+            // field itself.
+            "saddle" => (false, false, false, true, false),
+            // River crossing reads channel, flow, receivers, order and the way grid.
+            "river_crossing" => (false, false, false, false, true),
             // §18's model is visibility + commanding ground + route +
             // settlement + slope + water, so a fort reads every field a peak
             // does and the way graph besides. The other three military kinds
@@ -3072,6 +3080,30 @@ const PASS_TERMS: [(&str, f64); 4] = [
     ("settlement demand", 0.15),
 ];
 
+/// **Saddle (M8, 2026-11-30): the summits on either side of a col must each
+/// stand this far above it, and the valleys either way must fall this far
+/// below it.** Not a new number: it is [`PEAK_MIN_PROMINENCE_M`], the Measure
+/// tool's own "prominent summit" (100 m), so "a col between two summits" means
+/// between two summits the Peak detector and the Measure tool would both call
+/// prominent. The valley drop reuses the same 100 m as a labelled judgement:
+/// a dip with less than that either way is a notch in a ridge, not a col.
+const SADDLE_MIN_RELIEF_M: f64 = PEAK_MIN_PROMINENCE_M;
+/// Saddle scoring weights: summit rise 0.40, valley drop 0.40, corridor
+/// strength 0.20. Category C (see the block header above): a judgement. Rise
+/// and drop are the two halves of the saddle-point test and weigh equally; the
+/// corridor term, read from the golden-verified field, ranks a col that is
+/// also easy to stand in above one that is a knife-edge.
+const SADDLE_TERMS: [(&str, f64); 3] =
+    [("summit rise", 0.40), ("valley drop", 0.40), ("corridor strength", 0.20)];
+
+/// River crossing scoring weights: river size 0.45, way class 0.35, settlement
+/// demand 0.20 (absent from the sum without settlements). Category C: a
+/// judgement. The lowest crossing of a larger river carries more of the
+/// world's traffic, which is the whole reason the "lowest bridging point" is a
+/// landmark at all (see [`pool_river_crossing`]).
+const RIVER_CROSSING_TERMS: [(&str, f64); 3] =
+    [("river size", 0.45), ("way class", 0.35), ("settlement demand", 0.20)];
+
 /// **Not Category C.** `RIDGE_PROMINENCE_M` in
 /// `cartalith-godot/src/measure_bridge.rs` is 100.0, and that is what this
 /// project's shipped Measure tool already calls a prominent summit along a
@@ -4255,6 +4287,147 @@ fn pool_pass(c: &Ctx<'_>) -> Option<Pool> {
     Some(p)
 }
 
+/// **Saddle** (M8, built 2026-11-30): a col between two summits.
+///
+/// **Category A, the saddle-point test.** A col is the textbook saddle point
+/// of a surface: the lowest ground along the summit-to-summit line through it
+/// and the highest along the valley-to-valley line. **Domain:** Peucker &
+/// Douglas's (1975) "pass" cell, at the eight neighbours: along one of the four
+/// axes both neighbours are higher, along the perpendicular axis both are
+/// lower. That alone fires on every ripple of a noisy grid
+/// (`_civEnhancedTravelCost`'s one-cell test fired on 0 of 4 real long
+/// crossings, `DECISIONS.md` §7i), so **the constraint is made again at the
+/// broad analysis scale** ([`SCALE_BROAD_KM`], 25 km, in km so it means the
+/// same at every grid width): along the same axis the highest ground each way
+/// must stand [`SADDLE_MIN_RELIEF_M`] above the cell (two summits), and along
+/// the perpendicular the lowest ground each way must lie as far below it (two
+/// valleys).
+///
+/// **Why not the corridor field's pinch points as the domain**, which the
+/// brief first proposed: measured 2026-11-30 on `real_world(256, 192, 24601)`,
+/// none of its 91 pinch points passed the broad test (most read a rise and a
+/// drop within ±50 m of zero): `build_route_corridors` finds low-COST ground
+/// between steep flanks, a valley floor as often as a col, so it cannot be the
+/// definition of a col. It is still read, for the partition below and as a
+/// scoring term.
+///
+/// **The partition with Mountain pass:** a cell Mountain pass's own test
+/// accepts (corridor at least [`PASS_MIN_CORRIDOR`] and flanking relief at
+/// least [`PASS_MIN_FLANK_RELIEF_M`]) is a way through a range and belongs to
+/// that kind; it is counted here as a constraint reject. So the two kinds
+/// never claim one cell, which was the reason Saddle was declined on
+/// 2026-11-12.
+///
+/// Needs the corridor field (for that partition); without it returns `None`
+/// (`NoTerrain`). Must never place on a cell Mountain pass would accept.
+fn pool_saddle(c: &Ctx<'_>) -> Option<Pool> {
+    let cor = c.corridors?;
+    let (gw, gh) = (c.inp.gw, c.inp.gh);
+    let f = c.inp.field;
+    let reach = c.d.r_broad.max(1);
+    // The cell `r` steps along `(dx, dy)`, wrapping X on a world map; `None`
+    // off a non-wrapping edge.
+    let at = |x: usize, y: usize, dx: i64, dy: i64, r: i64| -> Option<usize> {
+        let mut xx = x as i64 + dx * r;
+        let yy = y as i64 + dy * r;
+        if yy < 0 || yy >= gh as i64 {
+            return None;
+        }
+        if c.inp.world {
+            xx = xx.rem_euclid(gw as i64);
+        } else if xx < 0 || xx >= gw as i64 {
+            return None;
+        }
+        Some(yy as usize * gw + xx as usize)
+    };
+    // The highest and lowest height along one direction, within `reach`.
+    // `None` when the direction leaves the map at once: a side with no ground
+    // is not a summit or a valley.
+    let side = |x: usize, y: usize, dx: i64, dy: i64| -> Option<(f32, f32)> {
+        let (mut hi, mut lo, mut any) = (f32::NEG_INFINITY, f32::INFINITY, false);
+        for r in 1..=reach {
+            let Some(j) = at(x, y, dx, dy, r) else { break };
+            any = true;
+            hi = hi.max(f[j]);
+            lo = lo.min(f[j]);
+        }
+        any.then_some((hi, lo))
+    };
+    // (summit axis, valley axis): the two perpendicular pairs of the four
+    // axes, each taken both ways round.
+    const PAIRS: [((i64, i64), (i64, i64)); 4] =
+        [((1, 0), (0, 1)), ((0, 1), (1, 0)), ((1, 1), (1, -1)), ((1, -1), (1, 1))];
+    let mut p = Pool::new();
+    let (mut t_r, mut t_d, mut t_c) = (vec![], vec![], vec![]);
+    for i in 0..c.n {
+        if !c.is_land(i) {
+            continue;
+        }
+        let (x, y) = (i % gw, i / gw);
+        let h = f[i];
+        let nb = |dx: i64, dy: i64, r: i64| at(x, y, dx, dy, r).map(|j| f[j]);
+        // Peucker-Douglas at the eight neighbours, for each pair.
+        let local: Vec<_> = PAIRS
+            .iter()
+            .filter(|((ax, ay), (px, py))| {
+                matches!((nb(*ax, *ay, 1), nb(-*ax, -*ay, 1), nb(*px, *py, 1), nb(-*px, -*py, 1)),
+                    (Some(a), Some(b), Some(pa), Some(pb)) if a > h && b > h && pa < h && pb < h)
+            })
+            .collect();
+        if local.is_empty() {
+            continue;
+        }
+        let v = cor[i] as f64;
+        // Mountain pass's own acceptance test, read from the other side.
+        if v >= PASS_MIN_CORRIDOR && c.relief_m(i) >= PASS_MIN_FLANK_RELIEF_M {
+            p.rejected_constraint += 1;
+            continue;
+        }
+        // Best (rise, drop) over the locally-saddle pairs, by the weaker half.
+        let mut best: Option<(f64, f64)> = None;
+        for ((ax, ay), (px, py)) in local {
+            let (Some(a), Some(b), Some(pa), Some(pb)) =
+                (side(x, y, *ax, *ay), side(x, y, -*ax, -*ay), side(x, y, *px, *py), side(x, y, -*px, -*py))
+            else {
+                continue;
+            };
+            let rise = c.inp.dh_m((a.0.min(b.0) - h) as f64);
+            let drop = c.inp.dh_m((h - pa.1.max(pb.1)) as f64);
+            if best.is_none_or(|(r0, d0)| rise.min(drop) > r0.min(d0)) {
+                best = Some((rise, drop));
+            }
+        }
+        let Some((rise, drop)) = best else {
+            p.rejected_constraint += 1;
+            continue;
+        };
+        if !(rise >= SADDLE_MIN_RELIEF_M) || !(drop >= SADDLE_MIN_RELIEF_M) {
+            p.rejected_constraint += 1;
+            continue;
+        }
+        p.cands.push(Cand {
+            i,
+            x,
+            y,
+            facts: vec![
+                "a col: lower than the summits on either side, higher than the valleys either way".to_string(),
+                format!("summits rise {} above it", fmt_m(rise)),
+                format!("valleys fall {} below it", fmt_m(drop)),
+                format!("at {}", fmt_m(c.elev_m(i))),
+            ],
+        });
+        t_r.push(rise as f32);
+        t_d.push(drop as f32);
+        t_c.push(v as f32);
+    }
+    p.terms = vec![
+        (SADDLE_TERMS[0].0, SADDLE_TERMS[0].1, t_r),
+        (SADDLE_TERMS[1].0, SADDLE_TERMS[1].1, t_d),
+        (SADDLE_TERMS[2].0, SADDLE_TERMS[2].1, t_c),
+    ];
+    Some(p)
+}
+
 /// Local maxima with a radius-bounded prominence, the 2D generalisation of the
 /// Measure tool's own 1D prominence walk.
 ///
@@ -5213,6 +5386,99 @@ fn pool_portage(c: &Ctx<'_>) -> Option<Pool> {
     Some(p)
 }
 
+/// **River crossing** (M8, built 2026-11-30): the lowest place a routed way
+/// crosses a navigable river system.
+///
+/// **Category B — the "lowest bridging point".** Settlement geography treats
+/// the most seaward place a river can be crossed as a site factor in its own
+/// right (London on the Thames is the stock example; recalled, not cited from
+/// a text here): every land route between the two banks below it must go round
+/// by the sea, so it gathers the traffic of the whole lower valley. That is
+/// what makes it a landmark when the other crossings of the same river are
+/// not.
+///
+/// **Domain: crossings of navigable water**, read from data the pass already
+/// holds: a channel cell at Strahler order
+/// [`crate::river_class::NAVIGABLE_ORDER`] or above (the barge gate the Route
+/// tool, the Journey planner and [`pool_portage`] read) on which the routed
+/// way graph ([`WayGrid`]) runs. Each crossing is labelled with its river
+/// system by [`drainage_basins`] and its distance down to the outlet; **one
+/// candidate per system, the crossing with the least distance to its outlet**,
+/// ties to the lower cell index. Every other crossing of the same system is
+/// counted as a constraint reject, so the funnel says how many crossings the
+/// river has and which one is the lowest.
+///
+/// **How it sits beside Ford and Bridge site.** Those two partition every
+/// crossed channel cell by [`FORD_MAX_FLOW_MULT`]; this kind picks one cell of
+/// that set per river system and says which of the two it is ("by a ford" or
+/// "by a bridge", from the same constant). It is declared before them in
+/// [`kinds`], so with cross-type competition on (the default) a Ford or Bridge
+/// site cannot also place within the Local class radius of it: one spot, one
+/// landmark, which was the reason this kind was declined on 2026-11-12.
+///
+/// Needs ways, channel, flow, receivers and Strahler order; without any of
+/// them returns `None` (`NoTerrain`) rather than guessing navigability or a
+/// crossing.
+fn pool_river_crossing(c: &Ctx<'_>) -> Option<Pool> {
+    let ways = c.ways.as_ref()?;
+    let chan = c.chan?;
+    let flow = c.flow?;
+    let recv = c.recv?;
+    let order = c.order?;
+    let gw = c.inp.gw;
+    let crossings: Vec<usize> = (0..c.n)
+        .filter(|&i| {
+            ways.ways_here[i] > 0
+                && chan[i] != 0
+                && order[i] >= crate::river_class::NAVIGABLE_ORDER
+                && c.is_land(i)
+        })
+        .collect();
+    let basins = drainage_basins(c, recv, crossings.iter().copied());
+    // outlet -> (down_km, cell) of the lowest crossing found so far.
+    let mut lowest: BTreeMap<usize, (f64, usize)> = BTreeMap::new();
+    for &i in &crossings {
+        let Some(b) = basins.get(&i) else { continue };
+        let e = lowest.entry(b.outlet).or_insert((b.down_km, i));
+        if b.down_km < e.0 || (b.down_km == e.0 && i < e.1) {
+            *e = (b.down_km, i);
+        }
+    }
+    let mut p = Pool::new();
+    p.rejected_constraint = crossings.len() - lowest.len();
+    let has_settle = !c.inp.settlements.is_empty();
+    let wade_max = c.flow_thresh * FORD_MAX_FLOW_MULT;
+    let (mut t_q, mut t_r, mut t_s) = (vec![], vec![], vec![]);
+    // BTreeMap order (by outlet cell), so the candidate order is reproducible.
+    for (_, (down_km, i)) in lowest {
+        let (x, y) = (i % gw, i / gw);
+        let q = flow[i] as f64;
+        let rank = ways.rank[i];
+        let by = if q > wade_max { "by a bridge" } else { "by a ford" };
+        let mut facts = vec![
+            "the lowest place a road crosses this navigable river".to_string(),
+            format!("a {} crosses {}", rank_label(rank), by),
+            format!("{} above the river's outlet", fmt_km(down_km)),
+            format!("flow {} cells", thousands(q)),
+        ];
+        if has_settle {
+            facts.push(format!("nearest settlement {}", fmt_km(c.nearest_settlement_km(x, y))));
+        }
+        p.cands.push(Cand { i, x, y, facts });
+        t_q.push(q as f32);
+        t_r.push(rank as f32);
+        t_s.push(c.influence(x, y) as f32);
+    }
+    p.terms = vec![
+        (RIVER_CROSSING_TERMS[0].0, RIVER_CROSSING_TERMS[0].1, t_q),
+        (RIVER_CROSSING_TERMS[1].0, RIVER_CROSSING_TERMS[1].1, t_r),
+    ];
+    if has_settle {
+        p.terms.push((RIVER_CROSSING_TERMS[2].0, RIVER_CROSSING_TERMS[2].1, t_s));
+    }
+    Some(p)
+}
+
 /// Which of the four things a fortified hilltop is. The roles **partition**
 /// one candidate set; see [`pool_military`].
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
@@ -5253,7 +5519,7 @@ enum Garrison {
 /// crossing is a fortified crossing; failing both, one inside
 /// [`FORT_SETTLEMENT_REACH_KM`] of a town is a fort and one outside it is a
 /// watchtower. No cell can satisfy two of those, which is the same
-/// double-count refusal `river_crossing`'s own `not_built` reason makes and
+/// one-spot-one-landmark rule [`pool_saddle`] and [`pool_river_crossing`] keep and
 /// the same one-number-read-from-both-sides shape Ford and Bridge site
 /// already use.
 ///
@@ -5300,7 +5566,7 @@ fn pool_military(c: &Ctx<'_>, role: Garrison) -> Option<Pool> {
         }
         // **Never the pass cell itself.** That record belongs to
         // `mountain_pass`, and a second one on the same cell would be the
-        // double-count `river_crossing`'s own `not_built` reason refuses. The
+        // double-count `pool_saddle` refuses the same way. The
         // fortification is on the shoulder; the gap is the pass.
         if let Some(cor) = c.corridors
             && (cor[i] as f64) >= PASS_MIN_CORRIDOR
@@ -5865,6 +6131,8 @@ fn detect(key: &str, c: &Ctx<'_>) -> Option<Pool> {
         "river_confluence" => pool_confluence(c),
         "lake" => pool_lake(c),
         "mountain_pass" => pool_pass(c),
+        "saddle" => pool_saddle(c),
+        "river_crossing" => pool_river_crossing(c),
         "peak" => pool_peak(c),
         "ridge" => pool_ridge(c),
         "cliff" => pool_cliff(c),
@@ -7144,11 +7412,13 @@ mod tests {
                 "resource_extraction_site",
                 "ridge",
                 "river_confluence",
+                "river_crossing",
                 "road_junction",
                 "rock_formation",
                 "ruin",
                 "sacred_grove",
                 "sacred_mountain",
+                "saddle",
                 "salt_works",
                 "shrine",
                 "spring",
@@ -7157,7 +7427,7 @@ mod tests {
                 "watchtower",
                 "waterfall",
             ],
-            "the forty-three kinds this engine actually generates"
+            "the forty-five kinds this engine actually generates"
         );
         // Every buildable key must have a detector, and no non-buildable key
         // may have one — otherwise the table and the pass disagree about what
@@ -7210,6 +7480,8 @@ mod tests {
                         | "sacred_grove"
                         | "sacred_mountain"
                         | "ceremonial_site"
+                        | "saddle"
+                        | "river_crossing"
                 ),
                 "{} disagrees with `detect`",
                 k.key
@@ -7387,10 +7659,10 @@ mod tests {
         assert!(r.seconds >= 0.0);
     }
 
-    /// The three kinds this file's hand-shaped fixture **cannot** reach, stated
-    /// as a constant so no fourth can join them silently.
+    /// The four kinds this file's hand-shaped fixture **cannot** reach, stated
+    /// as a constant so no fifth can join them silently.
     ///
-    /// All three want a trunk river, and `test_field` has none: measured on it,
+    /// All four want a trunk river, and `test_field` has none: measured on it,
     /// the largest channel anywhere carries 18.5x the channel-initiation
     /// threshold and the largest a routed way crosses carries 4.6x. Bridge
     /// site needs more than [`FORD_MAX_FLOW_MULT`] (8x) at a crossing and
@@ -7399,7 +7671,9 @@ mod tests {
     /// Strahler order `river_class::NAVIGABLE_ORDER` (3), and its funnel on
     /// this fixture reports 0 candidates — no head of navigation, so no
     /// navigable cell at all. Its own hand-built two-basin fixture
-    /// (`two_basins`) tests it instead.
+    /// (`two_basins`) tests it instead. River crossing (added 2026-11-30) reads
+    /// the same navigable gate, so it has nothing to cross here either; its own
+    /// hand-built river (`m8_geo_tests.rs::river_world`) tests it.
     ///
     /// **Bending the fixture or the constants until they did would be
     /// backwards.** Both are verified instead where the shell will really run
@@ -7407,7 +7681,7 @@ mod tests {
     /// `every_way_graph_kind_places_on_a_world_generate_terrain_really_made`,
     /// and that test asserts exactly this list — so a kind cannot be exempted
     /// here and left unverified there.
-    const FIXTURE_HAS_NO_TRUNK_RIVER: [&str; 3] = ["bridge_site", "trade_depot", "portage"];
+    const FIXTURE_HAS_NO_TRUNK_RIVER: [&str; 4] = ["bridge_site", "trade_depot", "portage", "river_crossing"];
     /// M8/M9 kinds the hand-shaped fixture cannot reach and a really generated world can, each
     /// asserted in `the_m8_and_m9_kinds_place_on_a_world_generate_terrain_really_made`: Delta (no
     /// low coastal plain at a large mouth), Ancient forest and Salt works (no biome raster), Glacial
@@ -8180,8 +8454,9 @@ mod tests {
 
     /// Protects: ford and Bridge site **partition** the channel cells a way crosses;
     /// they never both claim one. That is the whole content of
-    /// [`FORD_MAX_FLOW_MULT`] being read from both sides, and the reason
-    /// `river_crossing` stays unbuilt.
+    /// [`FORD_MAX_FLOW_MULT`] being read from both sides. (River crossing picks
+    /// one of these cells per river system and is kept off them by cross-type
+    /// competition, which this test turns off.)
     #[test]
     fn a_way_crossing_a_channel_is_a_ford_or_a_bridge_and_never_both() {
         // Protects: Ford and Bridge site partition the crossed channel cells by
@@ -10783,4 +11058,7 @@ mod tests {
 
     // M8 residual and M9 temporal kinds (2026-11-12): shares this module's fixtures.
     include!("landmark/m9_tests.rs");
+
+    // M8's two geographic kinds (2026-11-30): Saddle and River crossing.
+    include!("landmark/m8_geo_tests.rs");
 }

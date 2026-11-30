@@ -534,6 +534,26 @@ it to `material_weights` as a temperature shift, and LOD tiles supply their own
 facing through `tile_snow_facing`. That commit's own measurement left bar 1b
 unmet. Status is in `STATUS.md`.
 
+**How bar 1b is read, and what was biased (2026-11-30).** Four faults in the
+measure and two in the term, each found at its symbol. The measure: (1) it
+selected the band by snow, the outcome under test; (2) it scored the tile's
+`northness` without flipping it south of the equator; (3) its sampler
+(`tile_cryo_samples`) read the tile's own slope while a kilometre-law tile's
+renderer read the grid's, and it left out the biome jitter the picture draws, so
+it measured a snow that is not drawn; (4) inside a 25 km view temperature tracks
+height and height tracks aspect, so a raw r mixes the term with the mountain's
+layout. The term: (5) on a kilometre-law tile it read the grid's facing, which
+spans about a quarter of its range over a 25 km view, so snow could not follow
+the slopes on screen; (6) its strength knee was `0.04` of normalised height per
+cell, a grid unit, so the same mountain had a quarter of the effect at the
+shipped 2048-wide grid as at the 512-wide grid it was measured on. Bar 1b is now
+read as the correlation of the drawn snow (`CryoSample::snow_drawn`) with
+pole-facing shade (`-facing`, hemisphere-aware), over the band chosen by the
+input temperature, within 0.5 °C strata of it, off the glacier (bar 2's
+population); the bar stays `r ≥ 0.2`. The term takes its facing and strength
+from the tile's own gradient and states its knee as a ground gradient
+(`SNOW_ASPECT_KNEE_GRADIENT`, the old knee at the measured grid).
+
 Two further findings from building D4, both kept in `MISTAKES.md`: a fixture
 guarded by three separately-true conditions (flow, cold, height) never had all
 three on one cell, so the glacier potential it certified was empty; and a

@@ -843,13 +843,18 @@ fn measure_the_aletsch_sheet() {
         .ok()
         .map(|v| v.split(',').filter_map(|s| s.trim().parse().ok()).collect())
         .unwrap_or_else(|| vec![1337, 987_654, 24_601]);
-    // 25 km across at 800 km map width.
-    let map_km = 800.0f64;
+    // 25 km across at 800 km map width. `CARTALITH_D4_MAPKM` re-runs the
+    // sheet at another width (40 075 km is the whole-planet case), and
+    // `CARTALITH_D4_WORLD=1` makes it a wrapping pole-to-pole world, where
+    // views fall in both hemispheres.
+    let map_km: f64 = std::env::var("CARTALITH_D4_MAPKM").ok().and_then(|v| v.parse().ok()).unwrap_or(800.0);
+    let wrap = std::env::var("CARTALITH_D4_WORLD").is_ok_and(|v| v == "1");
 
     println!("\n=== LOD-D4 Aletsch comparison sheet, {gw}x{gh}, map {map_km} km ===");
     for seed in seeds {
         let mut p = cartalith_engine::WorldParams::defaults(gw, gh, seed);
         p.map_width_km = map_km;
+        p.world = wrap;
         // The glacial pass, on — `LOD_DETAIL_SCOPE.md`'s own confirmed note
         // is that a default world has no troughs to draw ice into, and the
         // sheet is a *glaciated* seed by definition. The cold-world settings
@@ -861,10 +866,14 @@ fn measure_the_aletsch_sheet() {
         if let Ok(v) = std::env::var("CARTALITH_D4_POLE") { p.climate.pole_temp = v.parse().unwrap(); }
         let ws = cartalith_engine::generate_terrain(&p);
         let sea = ws.sea_level as f64;
-        let a = appearance();
+        // `WorldGen` fills `npr.peak_m` from the world on every render
+        // (`appearance_rebased`), which is what gives the renderer its ground
+        // scale (`slope_rise_k`); the sheet does the same.
+        let mut a = appearance();
+        a.npr.peak_m = p.peak_m;
         let glacier = render::build_glacier_potential(&ws.field, &ws.temperature, Some(&ws.flow_discharge), gw, gh, sea, p.passes.glacial_snowline, map_km / gw as f64, p.world);
         let cryo = TileCryo { lapse_rate: p.climate.lapse_rate, g: p.planet.g, meters_per_unit: p.peak_m / (1.0 - sea).max(1e-6) };
-        let ctx = RenderCtx::with_appearance(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, p.climate.lat_n, p.climate.lat_s, a).with_map_scale(map_km);
+        let ctx = RenderCtx::with_appearance(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, p.climate.lat_n, p.climate.lat_s, a.clone()).with_map_scale(map_km);
         let tf = TileFields::new(&ctx, None).with_cryo(glacier.clone(), cryo);
 
         // --- the view --------------------------------------------------
@@ -893,7 +902,10 @@ fn measure_the_aletsch_sheet() {
         // available — and the print says which of the two happened.
         let km_per_cell = map_km / gw as f64;
         let mut z = 0i32;
-        while z < 8 && (gw as f64 / (1 << z) as f64) * km_per_cell > 25.0 {
+        // `CARTALITH_D4_ZMAX` lifts the depth cap, which at 40 075 km wide
+        // (20-80 km a cell) otherwise stops the sheet at a ~156 km view.
+        let zmax: i32 = std::env::var("CARTALITH_D4_ZMAX").ok().and_then(|v| v.parse().ok()).unwrap_or(8);
+        while z < zmax && (gw as f64 / (1 << z) as f64) * km_per_cell > 25.0 {
             z += 1;
         }
         let n = 1u32 << z;
@@ -933,7 +945,10 @@ fn measure_the_aletsch_sheet() {
                 if land * 2 < (b.w * b.h) as usize {
                     continue;
                 }
-                let has_ice = icy * 100 >= land;
+                // `CARTALITH_D4_NOICE=1` drops the ice preference, for bar 1b
+                // on a world whose deepest views are wholly glaciated (the
+                // 40 075 km case, 2026-11-30).
+                let has_ice = icy * 100 >= land && !std::env::var("CARTALITH_D4_NOICE").is_ok_and(|v| v == "1");
                 let score = -((snow_sum / land as f64) - 0.5).abs();
                 // Ordered on (carries ice, then straddles): a `true` beats
                 // every `false` whatever its score, which is what makes the
@@ -966,6 +981,45 @@ seed {seed}: sea {sea:.3}, snow_el {snow_el:.3}; {gated} of {} cells pass the gl
         let bounds = TileBounds { x: b.x, y: b.y, w: b.w, h: b.h };
         let s = render::tile_cryo_samples(&ctx, &t.data, t.w, t.h, bounds, &tf);
         let view_km = b.w * km_per_cell;
+        // Frames (2026-11-30): with `CARTALITH_D4_OUT` set, the tile holding
+        // the view's centre at three rungs (about x1, x4 and x16 of the app's
+        // whole-map fit on a 2048-wide, 800 km map: levels z-3, z-1, z+1),
+        // drawn with the shipped look on the left and the same look with
+        // `snow_aspect_c = 0` on the right, to be opened and looked at.
+        if let Ok(dir) = std::env::var("CARTALITH_D4_OUT") {
+            std::fs::create_dir_all(&dir).unwrap();
+            let mut a_off = a.clone();
+            a_off.snow_aspect_c = 0.0;
+            let ctx_off = RenderCtx::with_appearance(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), gw, gh, sea, p.world, p.climate.lat_n, p.climate.lat_s, a_off).with_map_scale(map_km);
+            let tf_off = TileFields::new(&ctx_off, None).with_cryo(glacier.clone(), cryo);
+            let (cx0, cy0) = (b.x + b.w * 0.5, b.y + b.h * 0.5);
+            for (rung, zz) in [("x1", z - 3), ("x4", z - 1), ("x16", z + 1)] {
+                let zz = zz.max(0);
+                let nn = 1u32 << zz;
+                let col = ((cx0 / ((gw - 1) as f64 / nn as f64)) as u32).min(nn - 1);
+                let row = ((cy0 / ((gh - 1) as f64 / nn as f64)) as u32).min(nn - 1);
+                let bb = pyramid_tile_bounds(gw, gh, zz, col, row);
+                let tt = pyramid_tile(&ws.field, gw, gh, ChunkId::new(zz as u32, col, row), 256, &opts);
+                let tb = TileBounds { x: bb.x, y: bb.y, w: bb.w, h: bb.h };
+                let on = render::render_biome_tile_rgba(&ctx, &tt.data, tt.w, tt.h, tb, &tf);
+                let off = render::render_biome_tile_rgba(&ctx_off, &tt.data, tt.w, tt.h, tb, &tf_off);
+                let (tw, th) = (tt.w, tt.h);
+                let mut rgb = vec![0u8; tw * 2 * th * 3];
+                for yy in 0..th {
+                    for xx in 0..tw {
+                        for c in 0..3 {
+                            rgb[(yy * tw * 2 + xx) * 3 + c] = on[(yy * tw + xx) * 4 + c];
+                            rgb[(yy * tw * 2 + tw + xx) * 3 + c] = off[(yy * tw + xx) * 4 + c];
+                        }
+                    }
+                }
+                assert!(rgb.iter().any(|&v| v != rgb[0]), "an empty frame");
+                let png = cartalith_assets::raster::encode_png_rgb8((tw * 2) as u32, th as u32, rgb, cartalith_assets::raster::PngColour::Data).unwrap();
+                let path = format!("{dir}/snow_aspect_{gw}w_{map_km:.0}km_s{seed}_{rung}_z{zz}_on_off.png");
+                std::fs::write(&path, png).unwrap();
+                println!("   frame {path} ({:.1} km across)", bb.w * km_per_cell);
+            }
+        }
         println!("\n-- seed {seed}: z{z} tile ({col},{row}), {:.1} km across, {} land px of {} (straddle score {score:.3})", view_km, s.len(), t.w * t.h);
         if s.len() < 4096 {
             println!("   fewer than 4096 land pixels; not measured");
@@ -1005,6 +1059,60 @@ seed {seed}: sea {sea:.3}, snow_el {snow_el:.3}; {gated} of {} cells pass the gl
         match pearson(&ts, &tn) {
             Some(r) => println!("   BAR 1b' snow vs northness, band chosen by temperature: r = {r:+.3} over {} px   (bar: r >= +0.2)", tband.len()),
             None => println!("   BAR 1b' snow vs northness: -- the temperature band holds {} px with no variance", tband.len()),
+        }
+        // Bar 1b as it is read since 2026-11-30, and why the two above are
+        // biased. Three faults, each at its cause:
+        //  1. Both select or score against `northness`, the TILE's own aspect,
+        //     while on a km-law tile the renderer's snow reads the grid-scale
+        //     facing (`tile_snow_facing_live`); the old sampler also read the
+        //     tile slope, so it measured a snow the picture does not draw.
+        //  2. `northness` is not flipped south of the equator, so a southern
+        //     view reads the right effect as a negative r.
+        //  3. Inside a 25 km view temperature is set by height, and height is
+        //     correlated with aspect by the terrain's own structure (a tile on
+        //     a north flank is cold AND north-facing), so a raw r mixes the
+        //     term with the layout of the mountain.
+        // So: shade = -facing (pole-facing positive, hemisphere-aware, from the
+        // gradient the term reads), snow = `snow_drawn` (the jittered snow the
+        // picture shows), band chosen by the input temperature (not by the
+        // outcome), and r taken WITHIN 0.5 C strata of that temperature
+        // (pooled residuals after removing each stratum's means), which is the
+        // correlation of snow with aspect at a fixed snowline level.
+        //  4. Pixels at glacier potential >= 0.5 are bar 2's population: LOD-D4
+        //     draws them as ice by design, whatever their aspect, so they are
+        //     left out here and the two bars partition the view rather than
+        //     one diluting the other (on seed 24601 every band pixel is one).
+        let sband: Vec<&render::CryoSample> = tband.iter().copied().filter(|c| c.glacier < 0.5).collect();
+        let strat = |c: &&render::CryoSample| (c.temperature_c * 2.0).floor() as i64;
+        let mut by: std::collections::BTreeMap<i64, (f64, f64, usize)> = std::collections::BTreeMap::new();
+        for c in &sband {
+            let e = by.entry(strat(c)).or_insert((0.0, 0.0, 0));
+            e.0 += c.snow_drawn;
+            e.1 += -c.facing;
+            e.2 += 1;
+        }
+        let (rs, rf): (Vec<f64>, Vec<f64>) = sband
+            .iter()
+            .map(|c| {
+                let (ss, sf, k) = by[&strat(c)];
+                (c.snow_drawn - ss / k as f64, -c.facing - sf / k as f64)
+            })
+            .unzip();
+        let shaded: Vec<f64> = sband.iter().filter(|c| c.facing < -0.5).map(|c| c.snow_drawn).collect();
+        let sunny: Vec<f64> = sband.iter().filter(|c| c.facing > 0.5).map(|c| c.snow_drawn).collect();
+        let mean = |v: &[f64]| if v.is_empty() { f64::NAN } else { v.iter().sum::<f64>() / v.len() as f64 };
+        // `RenderCtx::lat_at_f`'s rule, written out (it is private): the
+        // view's middle row, for saying which hemisphere it sits in.
+        let fy = (b.y + b.h * 0.5) / (gh.max(2) - 1) as f64;
+        let lat_mid = if wrap { 90.0 - fy * 180.0 } else { p.climate.lat_n + fy * (p.climate.lat_s - p.climate.lat_n) };
+        match pearson(&rs, &rf) {
+            Some(r) => println!(
+                "   BAR 1b (2026-11-30) drawn snow vs pole-facing shade, within 0.5 C strata of the band, off the glacier: r = {r:+.3} over {} px   (bar: r >= +0.2); shaded {:.3} vs sun-facing {:.3} mean snow; view lat {lat_mid:+.1}",
+                sband.len(),
+                mean(&shaded),
+                mean(&sunny)
+            ),
+            None => println!("   BAR 1b (2026-11-30): -- the band holds {} px off the glacier, with no variance", sband.len()),
         }
         let (all_s, all_n): (Vec<f64>, Vec<f64>) = (s.iter().map(|c| c.snow).collect(), s.iter().map(|c| c.northness).collect());
         let all_sl: Vec<f64> = s.iter().map(|c| c.slope).collect();
@@ -1268,7 +1376,7 @@ fn snow_holds_on_shaded_slopes_and_melts_off_sun_facing_ones() {
     let parity = TerrainAppearance::js_reference();
     let (t, m, slope, r) = (-1.0, 0.4, 0.05, 0.8);
     let snow = |a: &TerrainAppearance, facing: f64, s: f64| {
-        render::material_weights(t, m, s, r, 0.5, facing * s, 0.0, render::snow_aspect_shift(a, facing, s)).snow
+        render::material_weights(t, m, s, r, 0.5, facing * s, 0.0, render::snow_aspect_shift(a, facing, s, None)).snow
     };
     let (shaded, sunny) = (snow(&on, -1.0, slope), snow(&on, 1.0, slope));
     println!("snow at {t} C: shaded {shaded:.4}, sun-facing {sunny:.4}");
@@ -1276,4 +1384,71 @@ fn snow_holds_on_shaded_slopes_and_melts_off_sun_facing_ones() {
     assert_eq!(snow(&on, 0.0, 0.0), snow(&parity, 0.0, 0.0), "a flat cell has no facing, so the term must not touch it");
     assert_eq!(parity.snow_aspect_c, 0.0, "the parity path must keep temperature-only snow");
     assert_eq!(snow(&parity, -1.0, slope), snow(&parity, 1.0, slope), "with the term off, facing must change nothing");
+}
+
+/// Protects: the snow-aspect knee is a GROUND gradient when the map has a scale (2026-11-30): the
+/// same ground slope at two grid resolutions (half the per-cell slope, twice the rise-per-unit)
+/// gives the same shift; half the knee gives half of `snow_aspect_c` (2.0 C shipped, so 1.0 C);
+/// without a scale the old grid knee (0.04 per cell) still holds. The knee itself is pinned against
+/// the arithmetic it is defined by (the 0.04 grid knee on 512 cells over 800 km, a 4000 m peak at
+/// sea 0.42), not against itself. Mutant: the knee at 0.30 turns the half-knee check red.
+#[test]
+fn the_snow_aspect_knee_is_a_ground_gradient() {
+    let a = TerrainAppearance::default();
+    let derived = 0.04 * (4000.0 / (1.0 - 0.42)) / (800_000.0 / 512.0);
+    assert!((render::SNOW_ASPECT_KNEE_GRADIENT - derived).abs() < 1e-4, "{derived}");
+    let k = 10.0;
+    let s = derived / 2.0 / k;
+    let half = render::snow_aspect_shift(&a, 1.0, s, Some(k));
+    assert!((half - 1.0).abs() < 1e-3, "half the knee gives {half} C");
+    let finer = render::snow_aspect_shift(&a, 1.0, s / 2.0, Some(2.0 * k));
+    assert!((finer - half).abs() < 1e-12, "the same ground slope on a finer grid gives {finer} vs {half}");
+    assert!((render::snow_aspect_shift(&a, -1.0, 0.02, None) + 1.0).abs() < 1e-12, "the grid knee without a scale");
+}
+
+/// Protects: on a kilometre-law tile the snow follows the slopes the TILE draws (2026-11-30). The
+/// coarse field is flat, so the grid's facing and slope are zero; the tile carries east-west
+/// ridges one cell apart. Rendered with the term on and off (same light), the north-facing faces
+/// get brighter (more snow) and the south-facing faces darker. Mutant: taking the grid's facing or
+/// slope for the tile (the pre-fix behaviour) makes the two renders identical and turns this red.
+#[test]
+fn a_km_law_tile_draws_snow_on_its_own_shaded_faces() {
+    let n = GW * GH;
+    let field = vec![0.70f32; n];
+    let temp = vec![-1.0f32; n];
+    let rain = vec![0.4f32; n];
+    let px = 64usize;
+    let (x0, y0, span) = (40.0, 40.0, 4.0);
+    let step = span / (px - 1) as f64;
+    let bump = 0.01;
+    let tile: Vec<f32> = (0..px * px)
+        .map(|i| (0.70 + bump * ((y0 + (i / px) as f64 * step) * std::f64::consts::TAU).sin()) as f32)
+        .collect();
+    let bounds = TileBounds { x: x0, y: y0, w: span, h: span };
+    let render_with = |c: f64| {
+        let mut a = TerrainAppearance::default();
+        a.snow_aspect_c = c;
+        a.npr.peak_m = 4000.0;
+        let ctx = RenderCtx::with_appearance(&field, &temp, &rain, None, GW, GH, SEA, false, 55.0, 5.0, a).with_map_scale(GW as f64 * KM_PER_CELL);
+        let tf = TileFields::new(&ctx, None);
+        render::render_biome_tile_rgba(&ctx, &tile, px, px, bounds, &tf)
+    };
+    let (on, off) = (render_with(2.0), render_with(0.0));
+    let (mut north, mut south) = ((0.0, 0usize), (0.0, 0usize));
+    for y in 2..px - 2 {
+        // dh/dy > 0: height rises southward, the face looks north (shaded at 55-5 N).
+        let c = ((y0 + y as f64 * step) * std::f64::consts::TAU).cos();
+        for x in 2..px - 2 {
+            let o = (y * px + x) * 4;
+            let d = (0..3).map(|k| on[o + k] as f64 - off[o + k] as f64).sum::<f64>() / 3.0;
+            if c > 0.7 {
+                north = (north.0 + d, north.1 + 1);
+            } else if c < -0.7 {
+                south = (south.0 + d, south.1 + 1);
+            }
+        }
+    }
+    let (dn, ds) = (north.0 / north.1 as f64, south.0 / south.1 as f64);
+    println!("mean on-off luma: north-facing {dn:+.2}, south-facing {ds:+.2}");
+    assert!(dn > 2.0 && ds < -2.0, "north-facing {dn:+.2} should brighten and south-facing {ds:+.2} darken");
 }

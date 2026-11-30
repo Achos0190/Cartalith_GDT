@@ -6636,17 +6636,44 @@ pub(crate) fn tile_snow_facing(ctx: &RenderCtx, gy: f64, slope: f64, wy: f64) ->
 
 /// Ruling AP's snow-aspect shift, in degrees C: `a.snow_aspect_c` times the
 /// slope's `facing` toward the equator (-1 shaded .. +1 sun-facing), times
-/// slope strength (`slope / 0.04`, as `material_weights` uses). `facing` must
-/// come from the same gradient as `slope`: the LOD tile has its own
-/// sub-cell slope, and pairing that with the coarse grid's facing left snow
-/// uncorrelated with the tile's northness (LOD-D4 bar 1b, measured
-/// 2026-09-24). `0.0` whenever the appearance has the term off.
-pub(crate) fn snow_aspect_shift(a: &TerrainAppearance, facing: f64, slope: f64) -> f64 {
+/// slope strength. `facing` and `slope` come from one gradient, the one the
+/// pixel draws: the grid's on the map and the bake, the tile's own on a
+/// deep-zoom tile ([`tile_snow_facing`]), never the grid's under a tile (its
+/// facing spans about 0.25 of its -1..1 range across a 25 km view, measured
+/// 2026-11-30 by `measure_the_aletsch_sheet`, so snow could not follow the
+/// slopes the picture shows). `0.0` whenever the appearance has the term off.
+///
+/// **The strength's knee is a ground gradient when the map has a scale**
+/// (`slope_k`, [`RenderCtx::slope_rise_k`]: rise over run per unit of
+/// `slope`). Until 2026-11-30 it was `slope / 0.04` in normalised height per
+/// grid cell, the knee `material_weights` uses, and that is a grid unit: the
+/// same mountain has half the per-cell slope on a grid twice as fine, so the
+/// term was about a quarter as strong at the shipped 2048-wide default as at
+/// the 512-wide grid it was built and measured on, and bar 1b read weaker the
+/// finer the grid (`measure_the_aletsch_sheet`, 512 vs 1024 wide, 2026-11-30).
+/// [`SNOW_ASPECT_KNEE_GRADIENT`] is that same knee in metres per metre at the
+/// grid it was measured on. Without a scale (`None`, every golden fixture)
+/// it keeps the grid knee.
+pub(crate) fn snow_aspect_shift(a: &TerrainAppearance, facing: f64, slope: f64, slope_k: Option<f64>) -> f64 {
     if a.snow_aspect_c <= 0.0 || slope <= 1e-9 {
         return 0.0;
     }
-    a.snow_aspect_c * facing.clamp(-1.0, 1.0) * (slope / 0.04).min(1.0)
+    let strength = match slope_k {
+        Some(k) => (slope * k / SNOW_ASPECT_KNEE_GRADIENT).min(1.0),
+        None => (slope / 0.04).min(1.0),
+    };
+    a.snow_aspect_c * facing.clamp(-1.0, 1.0) * strength
 }
+
+/// The ground gradient (rise over run) at which Ruling AP's snow-aspect term
+/// reaches full strength: about 10 degrees. Not a new judgement: it is the old
+/// grid knee, `0.04` of normalised height per cell, expressed on the grid the
+/// term was built and measured on (`19c38d9`: 512 cells over 800 km, a
+/// 4000 m peak at sea level 0.42, so `0.04 * (4000 / 0.58) / 1562.5 =
+/// 0.1766`). Physically plausible for the purpose (labelled judgement, not a
+/// citation): with a low winter sun a pole-facing slope of about 10 degrees
+/// has already lost a large share of its direct beam, by the cosine law.
+pub(crate) const SNOW_ASPECT_KNEE_GRADIENT: f64 = 0.1766;
 
 /// The reference's `materialWeights` plus Ruling AP's `snow_shift_c` (snow holds on shaded
 /// slopes). Returns [`Weights`], summing to 1; `snow_shift_c = 0.0` is the reference's
@@ -7455,6 +7482,39 @@ pub(crate) fn flat_land_light(a: &TerrainAppearance, w_macro: f64, w_meso: f64, 
     a.relief_ambient + a.relief_gain * shade.powf(0.85)
 }
 
+/// The biome jitter `land_color` adds to temperature, moisture and TWI before
+/// [`material_weights`] reads them (`T + eK·(a + b)`, reference 7763-7765),
+/// with Cel / toon's fade. `grain` is [`land_grain_at`]'s `(n_low, n_hi,
+/// n_bio)`. Factored out of `land_color` unchanged (every arm is the
+/// expression it was, so no render moves) so that
+/// [`tile_cryo_samples`] can measure the snow the picture draws rather than a
+/// noise-free second opinion of it. Must never be re-associated: the three
+/// arms are separate because the reference groups the sum differently from
+/// this port's shipped default (see the comment at its call site).
+pub(crate) fn eco_jitter(appearance: &TerrainAppearance, t: f64, m: f64, twi: f64, eco_k: f64, grain: (f64, f64, f64)) -> (f64, f64, f64) {
+    let (n_low, n_hi, n_bio) = grain;
+    if appearance.toon_strength > 0.0 {
+        let j = eco_k * (1.0 - clamp01(appearance.toon_strength));
+        (
+            t + j * ((n_bio - 0.5) * 7.0 + (n_low - 0.5) * 2.5),
+            clamp01(m + j * ((n_bio - 0.5) * 0.15 + (n_hi - 0.5) * 0.05)),
+            twi + j * ((n_bio - 0.5) * 0.7),
+        )
+    } else if eco_k == 1.0 {
+        (
+            t + (n_bio - 0.5) * 7.0 + (n_low - 0.5) * 2.5,
+            clamp01(m + (n_bio - 0.5) * 0.15 + (n_hi - 0.5) * 0.05),
+            twi + (n_bio - 0.5) * 0.7,
+        )
+    } else {
+        (
+            t + eco_k * ((n_bio - 0.5) * 7.0 + (n_low - 0.5) * 2.5),
+            clamp01(m + eco_k * ((n_bio - 0.5) * 0.15 + (n_hi - 0.5) * 0.05)),
+            twi + eco_k * ((n_bio - 0.5) * 0.7),
+        )
+    }
+}
+
 /// `landColorCore`'s unconditional core (7720-7960): eco-jitter, the
 /// six-material blend with canopy understory shadow, the beach rim, fine
 /// noise grain, multi-scale hillshade, the `bioBlend` grey blend, the edge
@@ -7472,7 +7532,7 @@ pub(crate) fn flat_land_light(a: &TerrainAppearance, w_macro: f64, w_meso: f64, 
 /// `1.0` is what it is under `js_reference()` and at `default()`, which is a
 /// statement about those two appearance records rather than about this port.
 #[allow(clippy::too_many_arguments)]
-fn land_color(appearance: &TerrainAppearance, t: f64, m: f64, slope: f64, r: f64, twi: f64, asp: f64, curv: f64, sh: f64, sh_m: f64, vig: f64, ao: f64, eco_k: f64, hydro_wet: f64, lith: Option<LithoSample>, grad: (f64, f64), x: f64, y: f64, gw: usize, gh: usize, splat: Option<&SplatTextures>, paint: PaintOverride, ground: GroundTiles, glacier: f64, scale: Option<DetailScale>, snow_facing: f64, river: Option<[f32; 4]>, slope_k: Option<f64>, canopy: Option<CanopyScale>, cpaint: Option<(&cartalith_spatial::colour_paint::ColourPaint, cartalith_spatial::colour_paint::PaintQuery)>, volc: Option<volcano_look::VolcanoPx>, grain: Option<GrainScale>) -> Rgb {
+fn land_color(appearance: &TerrainAppearance, t: f64, m: f64, slope: f64, r: f64, twi: f64, asp: f64, curv: f64, sh: f64, sh_m: f64, vig: f64, ao: f64, eco_k: f64, hydro_wet: f64, lith: Option<LithoSample>, grad: (f64, f64), x: f64, y: f64, gw: usize, gh: usize, splat: Option<&SplatTextures>, paint: PaintOverride, ground: GroundTiles, glacier: f64, scale: Option<DetailScale>, snow_aspect: (f64, f64), river: Option<[f32; 4]>, slope_k: Option<f64>, canopy: Option<CanopyScale>, cpaint: Option<(&cartalith_spatial::colour_paint::ColourPaint, cartalith_spatial::colour_paint::PaintQuery)>, volc: Option<volcano_look::VolcanoPx>, grain: Option<GrainScale>) -> Rgb {
     // CA-03/CA-04's one per-pixel test. At the default it selects the original
     // expressions at both composite sites below, so no blend-mode arithmetic
     // exists on the shipped path — see the section above [`RasterLayer`] for
@@ -7514,29 +7574,10 @@ fn land_color(appearance: &TerrainAppearance, t: f64, m: f64, slope: f64, r: f64
     //
     // First arm, so the two below -- `default()`'s path among them -- are
     // exactly the expressions they were.
-    let (te, me, twi_e) = if appearance.toon_strength > 0.0 {
-        let j = eco_k * (1.0 - clamp01(appearance.toon_strength));
-        (
-            t + j * ((n_bio - 0.5) * 7.0 + (n_low - 0.5) * 2.5),
-            clamp01(m + j * ((n_bio - 0.5) * 0.15 + (n_hi - 0.5) * 0.05)),
-            twi + j * ((n_bio - 0.5) * 0.7),
-        )
-    } else if eco_k == 1.0 {
-        (
-            t + (n_bio - 0.5) * 7.0 + (n_low - 0.5) * 2.5,
-            clamp01(m + (n_bio - 0.5) * 0.15 + (n_hi - 0.5) * 0.05),
-            twi + (n_bio - 0.5) * 0.7,
-        )
-    } else {
-        (
-            t + eco_k * ((n_bio - 0.5) * 7.0 + (n_low - 0.5) * 2.5),
-            clamp01(m + eco_k * ((n_bio - 0.5) * 0.15 + (n_hi - 0.5) * 0.05)),
-            twi + eco_k * ((n_bio - 0.5) * 0.7),
-        )
-    };
+    let (te, me, twi_e) = eco_jitter(appearance, t, m, twi, eco_k, (n_low, n_hi, n_bio));
     let asp_e = asp * (1.0 + (n_low - 0.5) * 0.3);
 
-    let w = material_weights(te, me, slope, r, twi_e, asp_e, curv, snow_aspect_shift(appearance, snow_facing, slope));
+    let w = material_weights(te, me, slope, r, twi_e, asp_e, curv, snow_aspect_shift(appearance, snow_aspect.0, snow_aspect.1, slope_k));
     let tt = clamp01(0.5 + (n_low - 0.5) * 1.1 + (n_hi - 0.5) * 0.5);
     // Cel / toon: flat albedo. `tt` is where each material sits on its own
     // three-stop ramp, driven by two noise octaves -- the within-material
@@ -10450,7 +10491,7 @@ pub fn cell_color_river(ctx: &RenderCtx, x: usize, y: usize, river: Option<[f32;
             None,
             // Ruling AP's snow facing, at the grid's scale -- the same
             // gradient `slope` came from.
-            if slope > 1e-9 { asp / slope } else { 0.0 },
+            (if slope > 1e-9 { asp / slope } else { 0.0 }, slope),
             // The river symbol at this cell, when the screen texture attached
             // its layer (`RenderCtx::with_river_layer`); `None` everywhere else.
             river,
@@ -10982,7 +11023,7 @@ impl BakeFields {
                 // stage with no input.
                 None,
                 // Ruling AP's snow facing, at the grid's scale, as `cell_color`.
-                if slope > 1e-9 { asp / slope } else { 0.0 },
+                (if slope > 1e-9 { asp / slope } else { 0.0 }, slope),
                 // RV-5: the vector river at this export pixel
                 // ([`paint_vector_rivers`]), in the tile's slot; `None` for
                 // the terrain-only pass and every golden.
@@ -12945,9 +12986,10 @@ pub struct CryoSample {
     /// The tile's own amplified height at this pixel, normalised as the rest
     /// of the engine spells height.
     pub elevation: f64,
-    /// The coarse-unit slope the renderer classifies rock with — the tile's
-    /// central difference over the ground it spans, identical to the
-    /// expression in [`render_biome_tile_rgba`]'s land branch.
+    /// The coarse-unit slope the renderer classifies rock with: the grid-scale
+    /// gradient ([`coarse_grad_f`]) under the kilometre law, the tile's own
+    /// central difference otherwise, exactly as [`render_biome_tile_rgba`]'s
+    /// land branch picks `slope_m`.
     pub slope: f64,
     /// `cos(aspect)`, pole-ward positive — the same number the D0 probe takes
     /// as `cos(deg_to_rad(aspect_deg))`, from the same `(dx, dy)` convention
@@ -12955,12 +12997,21 @@ pub struct CryoSample {
     /// northward component is `+dy`). `0.0` on a pixel with no slope, where
     /// an aspect is undefined.
     pub northness: f64,
+    /// The snow facing the renderer's snow term read here
+    /// ([`tile_snow_facing`] on the tile's own gradient): toward the equator,
+    /// `-1` shaded .. `+1` sun-facing, flipped south of the equator. Unlike [`Self::northness`] it is hemisphere-
+    /// aware, so a southern view does not read as an inverted correlation.
+    pub facing: f64,
     /// The **tile's own** temperature — LOD-D4 stage 2 applied, or the
     /// grid's sampled value where no [`TileCryo`] is attached.
     pub temperature_c: f64,
     /// `material_weights`' own snow term at that temperature, then raised by
     /// the ice cover. This is the D0 sheet's `snow` with the milestone in it.
     pub snow: f64,
+    /// The snow fraction the picture draws: the same term on `land_color`'s
+    /// jittered climate ([`eco_jitter`]), then the same ice cover. Bar 1b
+    /// reads this one (2026-11-30); `snow` stays the D0-comparable value.
+    pub snow_drawn: f64,
     /// The ice cover itself — [`apply_ice_cover`]'s second return. The
     /// numerator of the sheet's **ice fraction**, which D0 could only report
     /// as absent.
@@ -12987,10 +13038,11 @@ pub struct CryoSample {
 /// function call inside the per-pixel loop of the hot path to buy a guarantee
 /// that `the_metrics_agree_with_the_picture` already gives by measurement.
 ///
-/// The eco-jitter is deliberately **not** applied here: the D0 sheet's own
-/// baseline is `smoothstep(3, -5, t)` on the plain temperature, and a metric
-/// that quietly added a noise term would not be comparable to the number it
-/// is supposed to be moving.
+/// The eco-jitter is applied to [`CryoSample::snow_drawn`] only. `snow` keeps
+/// the D0 sheet's own baseline, `smoothstep(3, -5, t)` on the plain
+/// temperature, so the older bars stay comparable with the numbers they were
+/// first read at; `snow_drawn` is what the picture shows, and bar 1b reads it
+/// (2026-11-30), since a bar about the look has to measure the look.
 #[allow(dead_code)]
 pub fn tile_cryo_samples(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, bounds: TileBounds, tf: &TileFields) -> Vec<CryoSample> {
     let (gw, gh) = (ctx.gw, ctx.gh);
@@ -13006,6 +13058,11 @@ pub fn tile_cryo_samples(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, boun
     let lake_fill_ok = tf.lake_fill.len() == gw * gh;
     let glacier_on = tf.glacier.len() == gw * gh && a.ice_strength > 0.0;
     let cryo = if a.ice_strength > 0.0 { tf.cryo } else { None };
+    // The renderer's own two per-tile switches (`render_biome_tile_rgba`):
+    // the land grain's footprint and whether the kilometre law is in force,
+    // which decides which gradient the materials read.
+    let grain_k = ctx.grain_scale(cx.max(cy), true);
+    let km_tile = zoom_detail_km_law(ctx.map_width_km, gw, a.zoom_detail_km, ctx.sea_level).is_some();
     let mut out = Vec::with_capacity(w * h);
     for y in 0..h {
         let wy = bounds.y + y as f64 * cy;
@@ -13022,8 +13079,18 @@ pub fn tile_cryo_samples(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, boun
             let u = cartalith_terrain::tile_render::edge_u(tile, w, h, x, y);
             let d = cartalith_terrain::tile_render::edge_d(tile, w, h, x, y);
             let (gx, gy) = ((r - l) / (2.0 * cx), (d - u) / (2.0 * cy));
-            let slope = cartalith_jsmath::js_hypot(gx, gy);
-            let northness = if slope > 0.0 { gy / slope } else { 0.0 };
+            let tile_slope = cartalith_jsmath::js_hypot(gx, gy);
+            let northness = if tile_slope > 0.0 { gy / tile_slope } else { 0.0 };
+            // The material slope exactly as the renderer takes it: the grid's
+            // under the kilometre law, the tile's otherwise. The snow facing
+            // and its strength are the tile's own at every zoom (below), as
+            // the renderer's are since 2026-11-30.
+            let coarse = if km_tile { Some(coarse_grad_f(ctx, wx, wy)) } else { None };
+            let slope = match coarse {
+                Some((cgx, cgy)) => cgx.hypot(cgy),
+                None => tile_slope,
+            };
+            let facing = tile_snow_facing(ctx, gy, tile_slope, wy);
 
             let t0 = sample_arr(ctx.temperature, wx, wy, gw, gh);
             // The same gate `render_biome_tile_rgba` applies, spelled the same
@@ -13042,10 +13109,22 @@ pub fn tile_cryo_samples(ctx: &RenderCtx, tile: &[f32], w: usize, h: usize, boun
             let asp = ctx.aspect_factor_f(wx, wy);
             let curv = ctx.curvature_at_f(wx, wy);
             let glacier = if glacier_on { sample_arr(&tf.glacier, wx, wy, gw, gh) } else { 0.0 };
-            let wts = material_weights(t, m, slope, r_frac, twi, asp, curv, snow_aspect_shift(a, tile_snow_facing(ctx, gy, slope, wy), slope));
+            let shift = snow_aspect_shift(a, facing, tile_slope, ctx.slope_rise_k());
+            let wts = material_weights(t, m, slope, r_frac, twi, asp, curv, shift);
+            // The snow the picture draws: `land_color` feeds `material_weights`
+            // the jittered climate ([`eco_jitter`] over [`land_grain_at`] at
+            // this tile's grain), so a bar about the picture has to read it.
+            // `eco_k` is the jitter's base `1.0`: B4's ecotone widener is off
+            // in every shipped look (`sdf_biomes` 0.0) and would need the
+            // tile's padded biome raster otherwise.
+            let grain = land_grain_at(a, wx, wy, gw, grain_k, slope);
+            let (te, me, twi_e) = eco_jitter(a, t, m, twi, 1.0, grain);
+            let asp_e = asp * (1.0 + (grain.0 - 0.5) * 0.3);
+            let drawn = material_weights(te, me, slope, r_frac, twi_e, asp_e, curv, shift);
             let scaled = glacier * a.ice_strength;
             let (wts, ice) = if scaled > 0.0 { apply_ice_cover(wts, scaled, slope) } else { (wts, 0.0) };
-            out.push(CryoSample { elevation: ht, slope, northness, temperature_c: t, snow: wts.snow, ice, rock: wts.rock, glacier });
+            let snow_drawn = if scaled > 0.0 { apply_ice_cover(drawn, scaled, slope).0.snow } else { drawn.snow };
+            out.push(CryoSample { elevation: ht, slope, northness, facing, temperature_c: t, snow: wts.snow, snow_drawn, ice, rock: wts.rock, glacier });
         }
     }
     out
@@ -13183,10 +13262,10 @@ pub fn tile_amplify_opts(ctx: &RenderCtx, seed: i32, z_base: i32) -> cartalith_t
 /// [`RenderCtx::slope_at`]'s non-wrapping value and a tile at one pixel per
 /// cell and the screen agree. For the deep-zoom tiles' materials under the
 /// kilometre law (see its call site): its magnitude is the slope the
-/// materials read and its `y` part the snow facing, so the facing and the
-/// slope that scales it come from one gradient (`snow_aspect_shift`'s own
-/// rule). Must never feed the light, which is what the tile's own finer
-/// gradient is for. (Was `coarse_slope_f`, the magnitude alone, `de1a07ff`.)
+/// materials read. Its `y` part was also the snow facing until 2026-11-30;
+/// the snow term now reads the tile's own gradient (`snow_aspect_shift`).
+/// Must never feed the light, which is what the tile's own finer gradient is
+/// for. (Was `coarse_slope_f`, the magnitude alone, `de1a07ff`.)
 pub(crate) fn coarse_grad_f(ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64) {
     let (gw, gh) = (ctx.gw, ctx.gh);
     let (mx, my) = ((gw - 1) as f64, (gh - 1) as f64);
@@ -14297,10 +14376,13 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
                     // reading it reads ever-steeper ground as the view zooms
                     // in: forest went patchy rock at x16 and bare rock at
                     // x64 on the 2026-10-18 ladders. Which material a piece of
-                    // ground IS -- rock, snow, wetland, forest, and Ruling
-                    // AP's snow facing -- is a property of the scale the
-                    // climate and the material model are defined at, so here
-                    // they read the grid-scale gradient ([`coarse_grad_f`]).
+                    // ground IS -- rock, snow, wetland, forest -- is a
+                    // property of the scale the climate and the material
+                    // model are defined at, so here they read the grid-scale
+                    // gradient ([`coarse_grad_f`]). Ruling AP's snow FACING
+                    // was in this list until 2026-11-30 and is not any more:
+                    // it reads the tile's own gradient (see its argument to
+                    // `land_color` below and `snow_aspect_shift`).
                     // What the octaves add is drawn as texture instead: the
                     // light keeps the tile's own normals (`sh`, `sh_m`
                     // above), and [`micro_relief_tone`] turns the sub-cell
@@ -14380,19 +14462,22 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
                         // nearly green. Asserted, not claimed, by
                         // `tests/lod_d5_scale_aware.rs`.
                         Some(DetailScale { weights: detail_w, micro_mix, micro_n: micro_n_from_residual(residual, micro_full_scale), micro_tone }),
-                        // Ruling AP's snow facing from the same gradient as
-                        // the slope `land_color` scales it by
-                        // (`snow_aspect_shift`'s rule): the tile's own off
-                        // the kilometre law -- the coarse `aspect_factor_f`
-                        // barely varies across a tile, so pairing it with the
-                        // tile slope left snow blind to the tile's northness
-                        // (LOD-D4 bar 1b, 2026-09-24) -- and the grid's under
-                        // it, where the snow line is a material decision like
-                        // any other (see `slope_m` above).
-                        match coarse {
-                            Some((_, gy)) => tile_snow_facing(ctx, gy, slope_m, wy),
-                            None => tile_snow_facing(ctx, (d - u) / (2.0 * cy), slope, wy),
-                        },
+                        // Ruling AP's snow facing and the slope that scales
+                        // it, both from the tile's OWN gradient, the relief
+                        // this pixel draws and lights, at every zoom -- not
+                        // `slope_m`. Until 2026-11-30 a km-law tile took the
+                        // grid's facing and slope here; the grid's facing
+                        // barely varies across a deep view (about 0.25 of its
+                        // range over 25 km) and its ground slope is a few
+                        // percent on a 20 km cell, so snow could not follow
+                        // the slopes on screen (LOD-D4 bar 1b read r <= 0 on
+                        // all three seeds). Unlike the material CATEGORY
+                        // (rock, forest), which Ruling CI's follow-up keeps at
+                        // the grid's scale, this term is bounded: it saturates
+                        // at `SNOW_ASPECT_KNEE_GRADIENT` and is zero-mean over
+                        // facings, so finer relief adds pattern, not a drift
+                        // of the snow line. See `snow_aspect_shift`.
+                        (tile_snow_facing(ctx, (d - u) / (2.0 * cy), slope, wy), slope),
                         // The river symbol at this tile pixel, rasterized at
                         // the tile's own resolution. Land only, as the
                         // `water` branch above already decided.
