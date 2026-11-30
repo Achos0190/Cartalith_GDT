@@ -1,0 +1,18 @@
+completed 
+IA3|FORM|asked=phone booted=phone dp=(384.0, 832.0) canvas=(450.0, 975.0)
+IA3|PASS|booted as phone (asked phone)
+IA3|PASS|a world is up
+IA3|PASS|the Pins tool is indexed as "Pins" (["Pins"])
+IA3|PASS|the old title 'Point of interest' is found once, as an alias that runs a row (1)
+IA3|PASS|the Point of interest alias arms the Pins tool (, armed poi)
+IA3|PASS|the old title 'POI' is found once, as an alias that runs a row (1)
+IA3|PASS|the old title 'Find on map' is found once, as an alias that runs a row (1)
+IA3|PASS|File opened by real input
+IA3|PASS|Edit opened by real input
+IA3|PASS|Assets opened by real input
+IA3|PASS|Records opened by real input
+IA3|PASS|Story opened by real input
+IA3|PASS|Preferences opened by real input
+IA3|PASS|Window opened by real input
+IA3|PASS|Help opened by real input
+IA3|DONE fails=0

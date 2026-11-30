@@ -6,7 +6,7 @@ Each directory holds dump_desktop.txt, dump_tablet_wide.txt, dump_tablet_short.t
 logs; `ia3_dump_diff.rows` reads them). BEFORE is IA-3's evidence (`docs/evidence/menu-reorg-ia3/`). Checks:
   1. every form: the same command ids before and after (0 id changes), each with the same text and path, except the
      short tablet bar's literal IA-7 moves below (New world… and New world from selection… File -> World, Fit world
-     ☰ ▸ Window -> ☰) and the IA-6 rename of the Pins icon family's row; the accelerator count is unchanged;
+     ☰ ▸ Window -> ☰) and the IA-6 rename of the Pins icon family's row; the accelerator count is unchanged; IA-5's Ctrl+B row (`IA5_ADDED`), landed in between, is the one allowed addition;
   2. the short bar's World menu lists, in order, exactly the desktop's File WORLD band (File's rows before "Open
      project…", Reset one stage's ten rows included) plus Generation pipeline, Sculpt and Seed & size…, and its File
      menu carries none of the band's ids;
@@ -26,6 +26,8 @@ FORMS = ["desktop", "tablet_wide", "tablet_short", "phone"]
 SHORT_MOVES = {10: ("File", "World"), 18: ("File", "World"), 67: ("☰" + ARROW + "Window", "☰")}
 # IA-6 (P-12): the asset family "Points of interest" is "Pins"; its Icon families row (a list row) carries a live count.
 RENAMED = {201003: ("Points of interest", "Pins")}
+# IA-5 (`052fba23`, landed between IA-3's dumps and these): Edit ▸ Bookmark the selection, Ctrl+B, the one new command row.
+IA5_ADDED = {1300: "Bookmark the selection"}
 WORLD_TAIL = ["Generation pipeline", "Sculpt", "Seed & size…"]
 # 4.3's absent rows, as (path, text) on the desktop.
 CTX = "Window" + ARROW + "Context panel"
@@ -59,8 +61,13 @@ def main(bdir, adir):
         dumps[form] = a
         bid = {r["id"]: r for r in b if is_command(r)}
         aid = {r["id"]: r for r in a if is_command(r)}
-        if set(bid) != set(aid):
-            fails.append("%s: command ids changed: lost %s, gained %s" % (form, sorted(set(bid) - set(aid)), sorted(set(aid) - set(bid))))
+        gained = set(aid) - set(bid)
+        for i in sorted(gained & set(IA5_ADDED)):
+            if aid[i]["text"] == IA5_ADDED[i]:
+                print("DIFF|IA5_ADDED|%s|%d|%s|%s" % (form, i, aid[i]["path"], aid[i]["acc"]))
+                gained.discard(i)
+        if set(bid) - set(aid) or gained:
+            fails.append("%s: command ids changed: lost %s, gained %s" % (form, sorted(set(bid) - set(aid)), sorted(gained)))
         moved = 0
         for i in sorted(set(bid) & set(aid)):
             o, n = bid[i], aid[i]
@@ -77,6 +84,7 @@ def main(bdir, adir):
         if form == "tablet_short" and moved != len(SHORT_MOVES):
             fails.append("tablet_short: %d of the %d IA-7 moves seen" % (moved, len(SHORT_MOVES)))
         ab, aa = sum(1 for r in b if r["acc"] != "-"), sum(1 for r in a if r["acc"] != "-")
+        ab += sum(1 for i in IA5_ADDED if i in aid and aid[i]["acc"] != "-")
         if ab != aa:
             fails.append("%s: accelerators %d -> %d" % (form, ab, aa))
         print("DIFF|FORM|%s|rows %d -> %d|command ids %d|accelerators %d" % (form, len(b), len(a), len(aid), aa))

@@ -564,10 +564,10 @@ disabled, but louder than the desktop's grey. `cargo test --workspace --no-fail-
 
 Ruling IK's seventh and eighth milestones (`MENU_REORGANISATION_PROPOSAL.md` sections 4, 6.7 and 8). Grouping, names and
 placement only; no graphics from the mockup. Every menu row keeps its id. Read at the symbols:
-- **IA-6, one name "Pins" (P-12).** The CARTO tool, its Context panel section and title fallback, the card's rename and
+- **IA-6, one name "Pins" (P-12).** The CARTO tool ("Pins (P)", IA-5's key kept), its Context panel section and title fallback, the card's rename and
   delete lines, the strip hint, the place-search and vault fallbacks, the right dock's icon-family label, the Asset
   library's family (`asset_library_window.gd`, "Points of interest" before) and the status line (`app.gd::tool_word`:
-  "Pins armed", never "Poi armed") all read Pins; the hand-placed icon rows of the landmark filter read "pin icons".
+  "Pins armed", never "Poi armed") and IA-5's two Bookmark tooltips all read Pins; the hand-placed icon rows of the landmark filter read "pin icons".
   "Point of interest" and "POI" are search aliases that arm the Pins tool (`command_index.gd::EXTRAS`); "Find on map"
   stays IA-3's alias of Search…. `actions.rs` already called the tool Pins, and no menu title changed, so the
   assistant's catalogue is unchanged.
@@ -622,6 +622,12 @@ placement only; no graphics from the mockup. Every menu row keeps its id. Read a
 - **Not done:** user-visible Rust strings still say "point of interest" (`poi_bridge.rs::NOUN` in error text,
   `pack_report.rs` family label "Points of interest", the vault template heading `template.rs`); the vault heading is a
   folder name in users' vaults, so renaming it needs a migration decision.
+- **Rebased onto IA-5** (`052fba23`; conflicts in CARTO's tool label, `STATUS.md` and row 5a, merged by hand). Re-run on
+  the rebased tree: the scan (0), the four dumps and `ia7_dump_diff.py` (which allows exactly IA-5's one new command
+  row, Bookmark the selection, id 1300, Ctrl+B), the drive on desktop, short tablet and phone, and IA-5's own drive on
+  the desktop (its P key arms the tool now labelled Pins): scan HITS 0; dump diff PASS, menu rows 344, 386, 395, 366 and
+  accelerators 39, 37, 37, 35 (IA-5's Bookmark rows and Ctrl+B); the three drives 0 failed each; IA-5's drive 0 failed;
+  results in `rebased_*.txt`. `cargo test --workspace --no-fail-fast` on the rebased tree: 293 suites, 9 348 passed, 0 failed.
 - Evidence: `cartalith-native/docs/evidence/menu-reorg-ia7/`.
 
 ### Menu reorganisation IA-5 (2026-11-30)
