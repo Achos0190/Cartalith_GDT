@@ -2775,3 +2775,8 @@ After IM-1..IM-6 (`972c73eb`): (1) **cap the channel current** at about 4 m/s (s
 ## Ruling IP: the hull table (owner, 2026-11-30)
 
 `HULL_TABLE_SCOPE.md` (in `e3220679`) answered at its defaults **plus the Raft**: HQ1 the Longship rowed at 5.5 km/h on river stages, 11 at sea; HQ2 a draft per hull and a depth gate at 1.5 x draft; HQ3 add the Flatboat, the Dugout **and the Raft**; HQ4 the River Barge goes upstream only by towing, at 3 km/h everywhere until a towpath model exists (said in the trace); HQ5 price the party's own days into the hull cost; HQ6 the Keelboat's hold 12 t; HQ7 no sea hulls up rivers in this scope. Build HT-1 to HT-5 behind a hidden switch, new journeys only. Owner, the same day: *"River depth doesn't have to be shown in the map. A numeric value for the planner is plenty"* -- depth is a planner number only (the draft gate and its readout), no map layer or overlay.
+
+## Ruling IQ: the planet look's generation options (owner, 2026-12-01)
+
+From `docs/evidence/planet-look-2026-11-30/README.md`: (1) **`glacial_snowline` in metres** (a real-world snow line, still cooled by latitude), not a share of normalised height, behind a hidden switch, new worlds only; (2) **irregular gully spacing** where the 6-cell `MIN_LATTICE_CELLS` clamp binds (deterministic per belt), hidden switch, new worlds only; (3) **`ramp_strength` applies to relief only** -- the height ramp stays visible on terrain shading (Ruling IC) but no longer tints biome colours (render-only); (4) **IL's keep share stays 0.25**.
+
