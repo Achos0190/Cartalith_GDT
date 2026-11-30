@@ -700,11 +700,17 @@ func _government_label(roster: Dictionary) -> String:
 	return "Unknown form (%s), from a newer build" % key
 
 
+## The contexts that point into one world (an index, id or grid cell) and so must not survive a regenerate:
+## `setup()`'s `generation_finished` handler drops any of them back to `CTX_SAMPLE`. Settlement is not listed because it
+## has its own drop (`on_settlement_selected(null, -1)`), which also clears the pinned town. Never add a context here
+## whose content is world-independent (a sample re-reads the new world on its own).
+const _WORLD_BOUND_CONTEXTS := [CTX_RIVER, CTX_LANDMARK, CTX_ICON, CTX_LABEL, CTX_POI, CTX_ROUTE, CTX_FACTION,
+	CTX_MEASURE, CTX_CONFLICT, CTX_REGION, CTX_WILDLIFE, CTX_HISTORY, CTX_CULTURE]
+
 ## Gives the dock its app and bridge and subscribes to the world signals: after a generation or when no world remains it
 ## drops everything that points into the old world (the picked river, saved measurements, the pinned subject, the
-## settlement and the way draft), because an index or grid cell from a world that is gone would draw a plausible reading
-## over ground it was never made on. Other contexts that hold such indexes (route, faction, measure, conflict, region,
-## wildlife, history) are a known gap named in the comments below, not fixed here. Call once.
+## settlement, the way draft, and every context in `_WORLD_BOUND_CONTEXTS`), because an index or grid cell from a world
+## that is gone would draw a plausible reading over ground it was never made on. Call once.
 func setup(a: DccApp, b: EngineBridge) -> void:
 	app = a
 	bridge = b
@@ -720,7 +726,11 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		## right -- an imported heightmap is a new world.
 		if ok:
 			clear_measurements()
-		if _context == CTX_RIVER or _context == CTX_LANDMARK or _context == CTX_ICON or _context == CTX_LABEL or _context == CTX_POI:
+		## Every context that holds an index, id or grid cell into the replaced
+		## world falls back to the plain sample reading (OUTSTANDING Discipline
+		## defects row, BK batch 37: route, faction, measure, conflict, region,
+		## wildlife and history used to survive here and show the old object).
+		if _context in _WORLD_BOUND_CONTEXTS:
 			_context = CTX_SAMPLE
 		## And the pinned settlement, which had no clause here at all until
 		## 2026-09-05 and kept drawing a town out of the world that was just
@@ -734,12 +744,6 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		## under the old one's identity. Dropped outright instead, the same
 		## way the river above is and for the same reason.
 		##
-		## River, Settlement (and Landmark/Icon, above) are reset on this path; the
-		## rest of the gap is named rather than quietly widened: `CTX_ROUTE`,
-		## `CTX_FACTION`, `CTX_MEASURE`, `CTX_CONFLICT`,
-		## `CTX_REGION`, `CTX_WILDLIFE` and `CTX_HISTORY` all still survive a
-		## world replacement holding an index into a world that is gone. Same
-		## defect, unmeasured, not fixed by this clause.
 		## PC-4: a pin holds a subject by its index in a world that no longer exists.
 		_release_pin()
 		if _context == CTX_SETTLEMENT:
@@ -760,7 +764,11 @@ func setup(a: DccApp, b: EngineBridge) -> void:
 		## `journey_planner_view.gd` already draws for its own list.
 		if not bridge.has_world:
 			clear_measurements()
-		if _context == CTX_RIVER or _context == CTX_LANDMARK or _context == CTX_ICON or _context == CTX_LABEL or _context == CTX_POI:
+		## A project open (`load_save`) replaces the world through this signal
+		## alone, so the world-bound contexts drop here too; after an in-place op
+		## that keeps the grid it costs a re-click, the same trade the settlement
+		## drop below makes.
+		if _context in _WORLD_BOUND_CONTEXTS:
 			_context = CTX_SAMPLE
 		## Unconditional, unlike the measurements two lines up, and that is a
 		## decision rather than an oversight: this signal's emitters split in

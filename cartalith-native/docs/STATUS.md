@@ -539,6 +539,16 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Context panel drops every world-bound context on a new world (2026-11-30)
+
+The BK batch 37 defect is fixed: route, faction, measure, conflict, region, wildlife, history and culture no longer survive
+a regenerate or a project open holding an index into the replaced world. `right_dock.gd` `_WORLD_BOUND_CONTEXTS` (with
+river, landmark, icon, label and pin) is read by both `setup()` handlers (`generation_finished`, `world_loaded`), which
+fall back to `CTX_SAMPLE`. Probe `tools/ctx_world_reset_drive.gd` (route, faction, measure, conflict, region; real-input
+File > New world, New seed, Generate world), desktop and tablet (2026-11-30, 30 checks each, frames opened); mutant (the list cut back to its old five) turns 14
+checks red. The selection is made through the dock's public `show_*` entry, not a row click, and the test world has no
+conflicts, so the conflict case shows the "no longer in this world" card for id 0. Only `.gd`/`.md` changed.
+
 ### Ruling IM: river-leg current measured and scoped (2026-11-30)
 
 IM-0 only; no product code changed. `RIVER_LEG_CURRENT_SCOPE.md` (milestones IM-1 to IM-6, bars B1-B10, owner questions
