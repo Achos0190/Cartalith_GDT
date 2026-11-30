@@ -180,5 +180,6 @@ GUI, then engine, then the LLM interface).
 
 ## Owner questions still owed
 
+- **Snow facing (2026-12-01, `615a593a`, STATUS "Owner to confirm"):** the snow-aspect fix makes a km-law tile take snow facing from its own drawn gradient, reversing the Ruling CI follow-up (2026-10-18) clause that made facing a grid-scale decision; the grid-facing alternative fails bar 1b at 512 and on one seed at 2048 and 1024. Keep the new per-tile facing? Default: yes. Frames `docs/evidence/snow-aspect-2026-11-30/` (judge whether x16 reads as speckle).
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling IC (2026-11-28); numbering kept from the rebuild, answered items removed.
 
