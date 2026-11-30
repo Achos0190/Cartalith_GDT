@@ -50,6 +50,15 @@ pub fn is_name(s: &str) -> bool {
     !s.is_empty() && s.len() <= 48 && s.bytes().all(|b| matches!(b, b'a'..=b'z' | b'0'..=b'9' | b'_' | b'.' | b':'))
 }
 
+/// Writes a float as a JSON value: the number if finite, else `null`. JSON has no NaN or infinity, and writing `0` instead would make a missing figure indistinguishable from a real zero (annotation-pass defect, fixed). `tools/trace_report.py` only prints or string-compares field values, so it reads `null` as `None` without failing.
+fn write_f64(out: &mut String, v: f64) {
+    if v.is_finite() {
+        let _ = write!(out, "{v}");
+    } else {
+        out.push_str("null");
+    }
+}
+
 /// JSON-escapes `s` into `out` (quotes included).
 fn esc(out: &mut String, s: &str) {
     out.push('"');
@@ -123,11 +132,9 @@ impl Visit for Fields {
             let _ = write!(o, "{v}");
         });
     }
-    /// Allowlisted float field. A NaN or infinity is written as 0 because JSON has no such number; that conflates "no value" with zero (listed in `OUTSTANDING_WORK.md` as an annotation-pass defect, not changed here).
+    /// Allowlisted float field. A NaN or infinity has no JSON number, so it is written as `null` (via [`write_f64`]), never as a plausible `0`: a reader sees "no finite value", not a measured zero.
     fn record_f64(&mut self, f: &Field, v: f64) {
-        self.num(f, |o| {
-            let _ = write!(o, "{}", if v.is_finite() { v } else { 0.0 });
-        });
+        self.num(f, |o| write_f64(o, v));
     }
     /// Allowlisted boolean field (`true`/`false`).
     fn record_bool(&mut self, f: &Field, v: bool) {
@@ -439,5 +446,20 @@ mod tests {
         let mut s = String::new();
         esc(&mut s, "a\"b\\c\n");
         assert_eq!(s, "\"a\\\"b\\\\c\\u000a\"");
+    }
+
+    /// Protects: a non-finite float is recorded as `null`, never as the plausible number `0`; a finite one (including a real 0) is unchanged.
+    #[test]
+    fn non_finite_float_is_null_not_zero() {
+        let w = |v: f64| {
+            let mut s = String::new();
+            write_f64(&mut s, v);
+            s
+        };
+        assert_eq!(w(f64::NAN), "null");
+        assert_eq!(w(f64::INFINITY), "null");
+        assert_eq!(w(f64::NEG_INFINITY), "null");
+        assert_eq!(w(0.0), "0");
+        assert_eq!(w(2.5), "2.5");
     }
 }

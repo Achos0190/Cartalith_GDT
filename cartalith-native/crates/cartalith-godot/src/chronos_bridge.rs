@@ -78,9 +78,14 @@ fn decision_of(s: &str) -> Option<Decision> {
     }
 }
 
-/// Unix seconds now; 0 if the clock is before 1970. That 0 is a plausible-looking value for "unknown" (listed as an annotation-pass defect in `OUTSTANDING_WORK.md`).
-fn now_secs() -> i64 {
-    std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs() as i64).unwrap_or(0)
+/// Unix seconds of `t`, or `None` when `t` is before 1970. Never `0` for that case: 0 is a real (1970) time, so it would read as a decision made then rather than "time unknown".
+fn epoch_secs(t: std::time::SystemTime) -> Option<i64> {
+    t.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs() as i64)
+}
+
+/// Unix seconds now, or `None` when the system clock is before 1970; stored as a decision's `decided`, which is then absent ("unknown").
+fn now_secs() -> Option<i64> {
+    epoch_secs(std::time::SystemTime::now())
 }
 
 /// The undo token of one decision: the rows an import added and the decision row it replaced.
@@ -623,5 +628,19 @@ mod tests {
         assert_eq!(super::civil_date(0), "1970-01-01");
         assert_eq!(super::civil_date(951_782_400), "2000-02-29");
         assert_eq!(super::civil_date(1_795_305_600 + 3600), "2026-11-22");
+    }
+}
+
+#[cfg(test)]
+mod epoch_tests {
+    use super::epoch_secs;
+    use std::time::{Duration, UNIX_EPOCH};
+
+    /// Protects: a clock before 1970 is "unknown" (`None`), never the plausible 1970 timestamp `0`; the epoch itself and later times are `Some`.
+    #[test]
+    fn pre_epoch_clock_is_unknown_not_zero() {
+        assert_eq!(epoch_secs(UNIX_EPOCH - Duration::from_secs(5)), None);
+        assert_eq!(epoch_secs(UNIX_EPOCH), Some(0));
+        assert_eq!(epoch_secs(UNIX_EPOCH + Duration::from_secs(1_700_000_000)), Some(1_700_000_000));
     }
 }

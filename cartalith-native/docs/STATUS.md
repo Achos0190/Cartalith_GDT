@@ -521,6 +521,11 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `tools/fennara_drive.py`, the `cartalith-playtest` skill and windowed `_*_probe.gd` / `tools/*_drive.gd` drives with
   literal mutants. Ruling BK's annotation pass over existing code is open; its known defects are listed in
   `OUTSTANDING_WORK.md` (see "Rust annotation pass").
+- Annotation-pass defects fixed 2026-11-30: `cartalith-trace`'s `write_f64` (used by `Fields::record_f64`) writes a NaN or infinity
+  as JSON `null`, not `0` (`tools/trace_report.py` only prints or string-compares values, so it tolerates it; test
+  `non_finite_float_is_null_not_zero`, mutant `null` back to `0`, red). `chronos_bridge::now_secs` returns `Option<i64>` (`epoch_secs`:
+  `None` before 1970), and `TimelineDecision::decided` is `Option<i64>`, absent when unknown (nothing reads it; old saves'
+  integers load as `Some`); tests `pre_epoch_clock_is_unknown_not_zero` and `decided_time_may_be_unknown_and_old_saves_load`.
 - History: `archive/STATUS_2026-11-29.md` ("Tooling M1, the `cartalith-trace` crate"; "Discipline row cleanup").
 
 ## Landings cited by title

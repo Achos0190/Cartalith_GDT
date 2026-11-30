@@ -731,8 +731,9 @@ pub struct TimelineDecision {
     pub entity_id: Option<i64>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub epoch_offset: Option<i64>,
-    /// Unix seconds, supplied by the caller (this crate reads no clock).
-    pub decided: i64,
+    /// Unix seconds, supplied by the caller (this crate reads no clock). `None` when the caller's clock was unavailable (before 1970): unknown, never `0`. Nothing reads it today; old saves hold an integer and load as `Some`.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub decided: Option<i64>,
 }
 
 /// Where a candidate stands against the saved decisions.

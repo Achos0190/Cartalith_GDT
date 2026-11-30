@@ -186,7 +186,7 @@ fn standing_and_badge() {
     assert_eq!(standing(&d, "v", "K.md", &c), Standing::Undecided);
     let mk = |dec, hash: &str| TimelineDecision {
         vault_id: "v".into(), relative_path: "K.md".into(), form: Form::Chronos, ordinal: 0,
-        block_hash: hash.into(), decision: dec, entity_kind: None, entity_id: None, epoch_offset: None, decided: 5,
+        block_hash: hash.into(), decision: dec, entity_kind: None, entity_id: None, epoch_offset: None, decided: Some(5),
     };
     record(&mut d, mk(Decision::Ignore, &c.block_hash));
     assert_eq!(standing(&d, "v", "K.md", &c), Standing::Decided(Decision::Ignore));
@@ -210,7 +210,7 @@ fn a_linked_table_shows_its_events_live_and_nothing_else_does() {
     let chron = all.iter().find(|c| c.form == Form::Chronos).unwrap().clone();
     let mk = |c: &Candidate, dec| TimelineDecision {
         vault_id: "v".into(), relative_path: "K.md".into(), form: c.form, ordinal: c.ordinal,
-        block_hash: c.block_hash.clone(), decision: dec, entity_kind: Some("settlement".into()), entity_id: Some(3), epoch_offset: None, decided: 5,
+        block_hash: c.block_hash.clone(), decision: dec, entity_kind: Some("settlement".into()), entity_id: Some(3), epoch_offset: None, decided: Some(5),
     };
     assert!(linked_extra_events(&[], "v", "K.md", t).is_empty(), "no decision: nothing new on the strip");
     assert!(linked_extra_events(&[mk(&table, Decision::Keep)], "v", "K.md", t).is_empty(), "Keep stays in the note");
@@ -227,7 +227,7 @@ fn a_linked_table_shows_its_events_live_and_nothing_else_does() {
 fn decision_json_omits_absent_members() {
     let d = TimelineDecision {
         vault_id: "v".into(), relative_path: "K.md".into(), form: Form::YearList, ordinal: 2,
-        block_hash: "h".into(), decision: Decision::Keep, entity_kind: None, entity_id: None, epoch_offset: None, decided: 9,
+        block_hash: "h".into(), decision: Decision::Keep, entity_kind: None, entity_id: None, epoch_offset: None, decided: Some(9),
     };
     let s = serde_json::to_string(&d).unwrap();
     assert_eq!(s, r#"{"vault_id":"v","relative_path":"K.md","form":"year_list","ordinal":2,"block_hash":"h","decision":"keep","decided":9}"#);
@@ -378,7 +378,7 @@ fn link_store_carries_decisions_and_old_documents_are_unchanged() {
     assert!(only.is_empty());
     record(&mut only.timelines, TimelineDecision {
         vault_id: "v".into(), relative_path: "K.md".into(), form: Form::Table, ordinal: 0,
-        block_hash: "h".into(), decision: Decision::Ignore, entity_kind: None, entity_id: None, epoch_offset: None, decided: 1,
+        block_hash: "h".into(), decision: Decision::Ignore, entity_kind: None, entity_id: None, epoch_offset: None, decided: Some(1),
     });
     assert!(!only.is_empty(), "a store holding only a decision must be written");
     let back = LinkStore::from_json(&only.to_json()).unwrap();
@@ -431,4 +431,18 @@ fn count_duplicates_previews_import_without_adding() {
     assert_eq!(doc.count_duplicates(&c, "settlement", 43, -1000), 0, "another entity");
     assert_eq!(doc.count_duplicates(&c, "settlement", 42, -999), 0, "another offset");
     assert_eq!(doc.events.len(), 2, "a preview adds nothing");
+}
+
+/// Protects: an unknown decision time round-trips as absent (never `0`), and a save written before the field was optional (a plain integer) still loads as `Some`.
+#[test]
+fn decided_time_may_be_unknown_and_old_saves_load() {
+    let json = |d: &str| format!(
+        r#"{{"vault_id":"v","relative_path":"a.md","form":"{}","ordinal":0,"block_hash":"h","decision":"keep"{}}}"#,
+        serde_json::to_string(&Form::Chronos).unwrap().trim_matches('"'), d
+    );
+    let old: TimelineDecision = serde_json::from_str(&json(r#","decided":42"#)).unwrap();
+    assert_eq!(old.decided, Some(42));
+    let unknown: TimelineDecision = serde_json::from_str(&json("")).unwrap();
+    assert_eq!(unknown.decided, None);
+    assert!(!serde_json::to_string(&unknown).unwrap().contains("decided"));
 }
