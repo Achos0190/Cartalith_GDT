@@ -130,6 +130,17 @@ const ID_DATA_MANAGER := 40  ## Records ▸ Data manager (the menu was "Data" un
 ## than left dangling: an unused id in a menu file is how a row ends up wired
 ## to the wrong thing later. 41 is left out for the same reason.
 const ID_TRAVEL_LIBRARY := 48
+## Travel library…'s shipped accelerator (Shift+L), the default `_bind_accelerator` falls back to; one constant so the
+## dock button's caption (`travel_library_key_suffix`) shows the same key the row is bound to (Ruling IK, D-6).
+const TRAVEL_LIBRARY_ACCEL := KEY_MASK_SHIFT | KEY_L
+
+## " (Shift+L)" -- the key Story ▸ Travel library… is bound to NOW, rebinds included -- or "" on touch, where
+## `DccTheme.key_hint` hides key hints. D-6 (Ruling IK): dock labels and footers read the live binding instead of
+## writing a literal "(⇧L)" that a rebind would make wrong. Never returns "()".
+static func travel_library_key_suffix() -> String:
+	var accel := DccSettings.shortcut_binding(DccSettings.SHORTCUT_CONTEXT_MENU, ID_TRAVEL_LIBRARY, TRAVEL_LIBRARY_ACCEL)
+	var hint := DccTheme.key_hint(OS.get_keycode_string(accel)) if accel != 0 else ""
+	return " (%s)" % hint if hint != "" else ""
 const ID_VAULT := 45  ## Records ▸ Markdown vault… (overview, no entity scope; Ctrl+Shift+V since PC-9).
 const ID_WORLD_DATA := 47  ## Records ▸ World data tables….
 const ID_NAME_STYLES := 736  ## Records ▸ Name styles… (Ruling FZ).
@@ -822,6 +833,32 @@ func _tablet_bar_whole() -> bool:
 	var dp: Vector2 = DccTheme.layout().get("dp", Vector2.ZERO)
 	return DccTheme.tablet_bar_whole(dp.x)
 
+## **The phone's written exceptions to "row for row"** (IA-7, Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` 4.3): the one
+## place a phone difference in the menus is coded. The phone's MENU sheet re-presents these same popups
+## (`phone_menu.gd::_fill_root`), so it equals the desktop's row set minus exactly the rows keyed here, plus the
+## `PHONE_ONLY` rows and the touch rows every touch form has (Handedness, UI scale, the pen link). Each value is the
+## reason, kept for a reader and for `tools/ia7_phone_rows.py`, which checks the dumped rows against this table's
+## titles. A builder asks `_phone_omits(key)`; it must never test `DccTheme.is_phone()` itself to drop a menu row.
+const PHONE_ABSENT := {
+	"context_card": "Edit ▸ Context card: Ruling DX PQ10 (the card opens by touch-hold)",
+	"cartwheel": "Edit ▸ Cartwheel at the pointer: Ruling DX PQ10 (no pointer)",
+	"context_trail": "Edit ▸ Previous / Next context window: no trail on touch (`ContextWindow.applies()`)",
+	"context_modules": "Window ▸ Context panel ▸ the modules and Reset panel: Ruling DY (no panel to add a tab to)",
+	"context_pin_follow": "Window ▸ Context panel ▸ Pin, Follow: X-16 (`pin_context_panel` answers false on the phone)",
+	"edge_sliders": "Preferences ▸ Brush edge sliders: X-9 (a tablet control)",
+	"popout": "Preferences ▸ Open panels in their own window: `PopoutHost.unsupported_reason`",
+}
+## Rows only the phone carries (4.3's last line): Help ▸ Gesture reference….
+const PHONE_ONLY := {
+	"gesture_reference": "Help ▸ Gesture reference…: the phone's gesture sheet (`phone_open_menu_screen`)",
+}
+
+## True when the phone leaves the row group `key` of `PHONE_ABSENT` out of its menus. False on every other form,
+## and for a key the table does not hold (a typo fails loud in the assert, never silently drops a row).
+static func _phone_omits(key: String) -> bool:
+	assert(PHONE_ABSENT.has(key), "PHONE_ABSENT has no key %s" % key)
+	return DccTheme.is_phone() and PHONE_ABSENT.has(key)
+
 ## Audit X-18 (2026-11-29): the first id handed to a row that runs nothing (`_todo`, `_readout`, `_signpost`).
 ## `PopupMenu.add_item(text)` with no id gives a row its INDEX as its id, so File's "asset packs" readout (index 17)
 ## shared `ID_STORAGE` 17 and `CommandIndex.find_pin("menu:17")` returned the readout, killing a pin of
@@ -1080,28 +1117,11 @@ const REGION_NEW_WORLD_BUSY := "A generation is running. The engine object belon
 ## `about_to_popup`, not fixed here; clicks go to `_on_file` (and `_on_world`, `_on_data`, the reset popups'
 ## own handlers for the rows those own). Must not assume a world or a saved path exists when it builds.
 func _file(p: PopupMenu) -> void:
-	p.add_separator("WORLD")
-	_live(p, "New world…", ID_NEW_WORLD, KEY_MASK_CTRL | KEY_N)
-	_session_gate_row(p, p.item_count - 1)
-	## Ruling DY (PQ6): Generate world, directly after New world…, unless this bar's World menu holds it.
-	_build_generate_world_row(p)
-	## IA-3 (Q4): the two reset rows moved here from Edit, beside Generate world, with their ids (600, 610-619).
-	## The short tablet bar's World menu already holds them (`_world()`), so this bar leaves them out, the rule
-	## Generate world follows: one row per command per bar.
+	## IA-7 (Ruling IK, proposal 4.1): on the short tablet bar the whole WORLD band is the World menu's
+	## (`_world()`), so File starts at PROJECT there: one row per command per bar.
 	if not _generate_in_world:
-		_build_reset_generation(p)
-
-	## `ID_NEW_WORLD_FROM_SELECTION`'s own const carries why this row is in
-	## File and in this position. The tooltip is set **here** as well as in
-	## `about_to_popup`, because `CommandIndex` reads the BUILT state (its own
-	## header says so) and a row whose only tooltip arrives on a popup is
-	## indexed silent -- the defect that dropped the lighting-rig readout out
-	## of the index entirely on 2026-09-05. `about_to_popup` overwrites it with
-	## the reason when the row is disabled.
-	_live(p, "New world from selection…", ID_NEW_WORLD_FROM_SELECTION)
-	var region_new_idx := p.item_count - 1
-	p.set_item_tooltip(region_new_idx, REGION_NEW_WORLD_TIP)
-	_session_gate_row(p, region_new_idx)
+		p.add_separator("WORLD")
+		_build_world_band(p)
 
 	p.add_separator("PROJECT")
 	_live(p, "Open project…", ID_OPEN_PROJECT, KEY_MASK_CTRL | KEY_O)
@@ -1230,32 +1250,7 @@ func _file(p: PopupMenu) -> void:
 		p.set_item_disabled(revert_idx, _host.current_project_path == "")
 		p.set_item_tooltip(revert_idx,
 			"" if _host.current_project_path != "" else "This world has never been saved.")
-		p.set_item_disabled(close_idx, not has_world)
-		## Four gates, reported in the order a user would clear them. The
-		## marquee one is the reference's own (`#regionNewWorldBtn` ships
-		## `disabled` and is enabled only once a region is selected) and the
-		## same one `data_manager_window.gd` already draws over the other
-		## consumer of this rect, Export ▸ Maps -- one marquee, two commands,
-		## one sentence about arming it.
-		##
-		## **The order is load-bearing: `generating` is asked BEFORE
-		## `region_get()`.** During a generation the engine object belongs to
-		## the worker thread -- `engine_bridge.gd`'s own rule, the reason
-		## `param_get` answers from `_params_cache` until `_finish` -- so
-		## reaching a `#[func]` on it from this handler is the defect, not the
-		## disabled row. Reordering these two branches reintroduces it silently.
-		var region_why := ""
-		if not _engine_has("region_new_world"):
-			region_why = REGION_NEW_WORLD_NO_API
-		elif not has_world:
-			region_why = REGION_NEW_WORLD_NO_WORLD
-		elif _bridge.generating:
-			region_why = REGION_NEW_WORLD_BUSY
-		elif _bridge.region_get().is_empty():
-			region_why = REGION_NEW_WORLD_NO_REGION
-		p.set_item_disabled(region_new_idx, region_why != "")
-		p.set_item_tooltip(region_new_idx,
-			region_why if region_why != "" else REGION_NEW_WORLD_TIP))
+		p.set_item_disabled(close_idx, not has_world))
 	p.id_pressed.connect(_on_file)
 
 ## What the `Autosave interval` row prints beside its own label -- the same
@@ -1645,7 +1640,7 @@ func _build_selection_rows(p: PopupMenu) -> void:
 	## "back / forward" pair and are bound nowhere else in this file (`grep BRACKET` was empty); Alt+←/→
 	## above are the map's selection history, so the two histories cannot share keys. Not on the phone and
 	## tablet, which register no trail (`ContextWindow.applies()`); a press with nothing to walk to says so.
-	if _host_has("context_window_back") and not DccTheme.is_phone() and not DccTheme.is_tablet():
+	if _host_has("context_window_back") and not _phone_omits("context_trail") and not DccTheme.is_tablet():
 		_live(p, "Previous context window", ID_EDIT_CTX_BACK, KEY_MASK_CTRL | KEY_BRACKETLEFT)
 		p.set_item_tooltip(p.item_count - 1, CTX_BACK_TIP)
 		_live(p, "Next context window", ID_EDIT_CTX_FORWARD, KEY_MASK_CTRL | KEY_BRACKETRIGHT)
@@ -1676,10 +1671,11 @@ func _build_selection_rows(p: PopupMenu) -> void:
 ## Behaviour change: Ctrl+Q and Shift+Q no longer open the cartwheel, which the old
 ## `event.keycode == KEY_Q` test let them do; a menu accelerator matches its modifiers exactly.
 func _build_map_surface_rows(p: PopupMenu) -> void:
-	if DccTheme.is_phone():
+	if not _phone_omits("context_card"):
+		_live(p, "Context card", ID_EDIT_CONTEXT_CARD, KEY_MASK_SHIFT | KEY_F10)
+		p.set_item_tooltip(p.item_count - 1, CONTEXT_CARD_TIP)
+	if _phone_omits("cartwheel"):
 		return
-	_live(p, "Context card", ID_EDIT_CONTEXT_CARD, KEY_MASK_SHIFT | KEY_F10)
-	p.set_item_tooltip(p.item_count - 1, CONTEXT_CARD_TIP)
 	_live(p, "Cartwheel at the pointer", ID_EDIT_CARTWHEEL, KEY_Q)
 	p.set_item_tooltip(p.item_count - 1, CARTWHEEL_TIP)
 
@@ -1844,6 +1840,59 @@ func _build_edit_actions(p: PopupMenu) -> void:
 	p.about_to_popup.connect(func():
 		_refresh_clipboard_rows(p, cut_idx, copy_idx, paste_idx, select_all_idx))
 
+## File's WORLD band, built by this one function (IA-7, Ruling IK, proposal 4.1): New world…, Generate world, Reset
+## generation parameters, Reset one stage ▸ and New world from selection… (ids 10, 710, 600, 610-619, 18). File calls
+## it on the PC, the phone and the wide tablet; the short tablet bar's World menu calls it instead, so the two can never
+## list different rows. It connects `_on_world` (for 710, in `_build_generate_world_row`) and the selection row's
+## refresher; the caller routes 10, 18 and 600 through `_on_file`. Must never run twice on one bar (each id once).
+func _build_world_band(p: PopupMenu) -> void:
+	_live(p, "New world…", ID_NEW_WORLD, KEY_MASK_CTRL | KEY_N)
+	_session_gate_row(p, p.item_count - 1)
+	## Ruling DY (PQ6): Generate world, directly after New world….
+	_build_generate_world_row(p)
+	## IA-3 (Q4): the two reset rows moved here from Edit, beside Generate world, with their ids (600, 610-619).
+	_build_reset_generation(p)
+
+	## `ID_NEW_WORLD_FROM_SELECTION`'s own const carries why this row is in
+	## File and in this position. The tooltip is set **here** as well as in
+	## `about_to_popup`, because `CommandIndex` reads the BUILT state (its own
+	## header says so) and a row whose only tooltip arrives on a popup is
+	## indexed silent -- the defect that dropped the lighting-rig readout out
+	## of the index entirely on 2026-09-05. `about_to_popup` overwrites it with
+	## the reason when the row is disabled.
+	_live(p, "New world from selection…", ID_NEW_WORLD_FROM_SELECTION)
+	var region_new_idx := p.item_count - 1
+	p.set_item_tooltip(region_new_idx, REGION_NEW_WORLD_TIP)
+	_session_gate_row(p, region_new_idx)
+	## The four gates of New world from selection…, moved here from File's own refresher with the row (IA-7).
+	p.about_to_popup.connect(func():
+		var has_world: bool = _bridge.has_world
+		## Four gates, reported in the order a user would clear them. The
+		## marquee one is the reference's own (`#regionNewWorldBtn` ships
+		## `disabled` and is enabled only once a region is selected) and the
+		## same one `data_manager_window.gd` already draws over the other
+		## consumer of this rect, Export ▸ Maps -- one marquee, two commands,
+		## one sentence about arming it.
+		##
+		## **The order is load-bearing: `generating` is asked BEFORE
+		## `region_get()`.** During a generation the engine object belongs to
+		## the worker thread -- `engine_bridge.gd`'s own rule, the reason
+		## `param_get` answers from `_params_cache` until `_finish` -- so
+		## reaching a `#[func]` on it from this handler is the defect, not the
+		## disabled row. Reordering these two branches reintroduces it silently.
+		var region_why := ""
+		if not _engine_has("region_new_world"):
+			region_why = REGION_NEW_WORLD_NO_API
+		elif not has_world:
+			region_why = REGION_NEW_WORLD_NO_WORLD
+		elif _bridge.generating:
+			region_why = REGION_NEW_WORLD_BUSY
+		elif _bridge.region_get().is_empty():
+			region_why = REGION_NEW_WORLD_NO_REGION
+		p.set_item_disabled(region_new_idx, region_why != "")
+		p.set_item_tooltip(region_new_idx,
+			region_why if region_why != "" else REGION_NEW_WORLD_TIP))
+
 ## Reset generation parameters + Reset one stage -- moved to the tablet's
 ## World menu (canvas "Reset to seed…", `TABLET_UI_SPEC.md` §2.1) 2026-09-12;
 ## built here for File's WORLD band on the PC, the phone and the wide tablet
@@ -1898,13 +1947,13 @@ func _edit(p: PopupMenu, full: bool = true) -> void:
 const ID_EDIT_BOOKMARK := 1300
 const ID_EDIT_BOOKMARKS_MENU := 1301
 ## Said when Bookmark the selection runs with nothing a bookmark can hold selected.
-const BOOKMARK_NONE := "Select a settlement, faction, landmark, label, icon or point of interest to bookmark it."
+const BOOKMARK_NONE := "Select a settlement, faction, landmark, label, icon or pin to bookmark it."
 const ContextNoteScript := preload("res://shell/context_note.gd")
 
 func _build_bookmark_rows(p: PopupMenu) -> void:
 	p.add_separator()
 	_live(p, "Bookmark the selection", ID_EDIT_BOOKMARK, KEY_MASK_CTRL | KEY_B)
-	p.set_item_tooltip(p.item_count - 1, "Bookmarks the selected place, faction, landmark, label, icon or point of interest, or removes its bookmark. Saved in the world file.")
+	p.set_item_tooltip(p.item_count - 1, "Bookmarks the selected place, faction, landmark, label, icon or pin, or removes its bookmark. Saved in the world file.")
 	var bp := PopupMenu.new()
 	bp.name = "Bookmarks"
 	_shell.style_popup(bp)
@@ -3410,11 +3459,9 @@ var _generate_in_world := false
 ##
 ## Why File: the owner's answer to where it goes once World became Records. File already holds the commands
 ## that decide which world is open (New world…, Open project…, Recent worlds, New world from selection…).
-## Builds nothing when `_generate_in_world` is set, because that bar's World menu carries the row. Must never
+## Called only by `_build_world_band` (File's WORLD band, or the short tablet bar's World menu: IA-7). Must never
 ## be added to `_data()` (Records): the owner moved it out of that menu.
 func _build_generate_world_row(p: PopupMenu) -> void:
-	if _generate_in_world:
-		return
 	_live(p, "Generate world", ID_WORLD_RUN_PIPELINE, KEY_MASK_CTRL | KEY_R)
 	_session_gate_row(p, p.item_count - 1)
 	p.set_item_tooltip(p.item_count - 1, RUN_PIPELINE_TIP)
@@ -3741,7 +3788,7 @@ func _story(p: PopupMenu) -> void:
 	_live(p, "Saved journeys…", ID_SAVED_JOURNEYS)
 	p.set_item_tooltip(p.item_count - 1,
 		"Lists every journey saved in this world (name, party, start year, length, mode); a row opens it in the Journey planner. Journeys are saved from the planner.")
-	_live(p, "Travel library…", ID_TRAVEL_LIBRARY, KEY_MASK_SHIFT | KEY_L)
+	_live(p, "Travel library…", ID_TRAVEL_LIBRARY, TRAVEL_LIBRARY_ACCEL)
 	p.set_item_tooltip(p.item_count - 1,
 		"Animals, vehicles, vessels and parties: the classifications and constraints the Journey planner reads.")
 
@@ -4949,7 +4996,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 		var why := PopoutHost.reason_text(PopoutHost.unsupported_reason(
 			DisplayServer.has_feature(DisplayServer.FEATURE_SUBWINDOWS),
 			OS.has_feature("mobile"), DccTheme.is_phone(), DccTheme.is_tablet()))
-		if why != "":
+		if why != "" and not _phone_omits("popout"):
 			_todo(p, "Open panels in their own window", why)
 
 	if full or include_theme:
@@ -4964,7 +5011,7 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## phone and the row's own tooltip says it has no effect there.
 	if DccTheme.is_touch():
 		_build_handedness_submenu(p)
-	if DccTheme.is_touch() and not DccTheme.is_phone():
+	if DccTheme.is_touch() and not _phone_omits("edge_sliders"):
 		p.add_check_item("Brush edge sliders (tablet)", ID_PREF_EDGE_SLIDERS)
 		p.set_item_checked(p.item_count - 1, DccSettings.edge_sliders_enabled())
 		p.set_item_tooltip(p.item_count - 1,
@@ -6950,9 +6997,11 @@ func _on_quality(id: int) -> void:
 ## navpad and the Layers button make. Each row is a presentation, never a second zoom: `_on_map_view()` calls the
 ## viewport's own `reset_view()` / `zoom_step()` and emits its own `layers_button_pressed`. Must never act on a
 ## key press typed into a text field (`_typed_into_field()`): Ctrl+- in a field is the field's.
-func _build_map_view_rows(p: PopupMenu) -> void:
-	_live(p, "Fit world", ID_WIN_FIT_WORLD, KEY_MASK_CTRL | KEY_0)
-	p.set_item_tooltip(p.item_count - 1, "Frames the whole world in the view, as the navpad's ⌖ does (in the 3D view it frames the world in 3D).")
+## `with_fit` false leaves Fit world out: the short tablet bar's ☰ carries it at its top level (IA-7), and one id is
+## one row per bar (a second row would share its `menu:67` pin key).
+func _build_map_view_rows(p: PopupMenu, with_fit: bool = true) -> void:
+	if with_fit:
+		_build_fit_world_row(p)
 	_live(p, "Zoom in", ID_WIN_ZOOM_IN, KEY_MASK_CTRL | KEY_EQUAL)
 	p.set_item_tooltip(p.item_count - 1, "One step closer about the view's centre, the navpad's + step.")
 	_live(p, "Zoom out", ID_WIN_ZOOM_OUT, KEY_MASK_CTRL | KEY_MINUS)
@@ -6960,6 +7009,13 @@ func _build_map_view_rows(p: PopupMenu) -> void:
 	_live(p, "Layers…", ID_WIN_LAYERS)
 	p.set_item_tooltip(p.item_count - 1, "Opens the Layers popover, the same one the map's Layers button opens.")
 	p.id_pressed.connect(_on_map_view)
+
+## Fit world (id 67, Ctrl+0): Window ▸ MAP VIEW's first row, or the short tablet bar's ☰ top-level row (IA-7, proposal
+## 4.1: the keyboard-less door beside the navpad's ⌖). One builder, so both doors carry the same text, key and tooltip.
+## Adds the row only; the caller's popup routes the press through `_on_map_view`.
+func _build_fit_world_row(p: PopupMenu) -> void:
+	_live(p, "Fit world", ID_WIN_FIT_WORLD, KEY_MASK_CTRL | KEY_0)
+	p.set_item_tooltip(p.item_count - 1, "Frames the whole world in the view, as the navpad's ⌖ does (in the 3D view it frames the world in 3D).")
 
 ## Serves Window ▸ MAP VIEW's four rows (`_build_map_view_rows()`); ignores every other id. Does nothing without a
 ## viewport (a probe building the menus bare) and nothing when the press is the row's key typed into a text field.
@@ -7053,7 +7109,8 @@ func _window(p: PopupMenu) -> void:
 	## REGIONS (the five region toggles and the Context panel's submenu); then WORKSPACE (Workspace, Session mode,
 	## Open windows, Layouts, Reset layout). Every row keeps its id; only the order and the band labels changed.
 	p.add_separator("MAP VIEW")
-	_build_map_view_rows(p)
+	## IA-7: under the short tablet bar's ☰, Fit world is ☰'s own top-level row, so this band leaves it out there.
+	_build_map_view_rows(p, not _generate_in_world)
 	## 3D-1's rows, then Diagnostics overlay: the 3D view is a way of showing the map, and the overlay draws on it.
 	_build_view3d_rows(p)
 	## `PARITY_AUDIT.md` §5 item 5: the reference's `#resOverlay` (Shift+D) --
@@ -7333,7 +7390,7 @@ const SESSION_LAYOUT := "Session"
 ## readouts; keep the map, notes, timeline bar and planner"), resolved to this
 ## shell's surfaces by `dcc_shell.gd`'s Session-mode block. `_sessionmode_probe`
 ## checks each named item against the live shell.
-const SESSION_MODE_TIP := "For running a game or a writing session at the table. Hides the WORLD domain -- its rail mark and the Generate and Sculpt nodes, its dock (Generate, Planet, Geology, Hydrology, Climate, Ecology, World data, Terrain, Biomes), its sculpt and paint tool palette and RUN bar, and the right dock's pipeline and sculpt-stack readouts -- and disables the rows that start or reshape a world: File ▸ New world…, Generate world, Reset generation parameters, Reset one stage and New world from selection…, Window ▸ Workspace ▸ World, and on a tablet whose bar has a World menu World ▸ Generate world, Generation pipeline, Sculpt and Seed & size…; on a phone the GENERATE tab goes. Keeps the map, CIVIL and CARTO, the timeline bar, notes and the vault, the Journey planner and the Story menu. Switches to the layout named Session (seeded the first time) and back to the previous one when turned off; arrangement changes made meanwhile are kept as Session. The world, its generation settings and the undo history are not touched. Not remembered across restarts."
+const SESSION_MODE_TIP := "For running a game or a writing session at the table. Hides the WORLD domain -- its rail mark and the Generate and Sculpt nodes, its dock (Generate, Planet, Geology, Hydrology, Climate, Ecology, World data, Terrain, Biomes), its sculpt and paint tool palette and RUN bar, and the right dock's pipeline and sculpt-stack readouts -- and disables the rows that start or reshape a world: File ▸ New world…, Generate world, Reset generation parameters, Reset one stage and New world from selection…, Window ▸ Workspace ▸ World, and on a tablet whose bar has a World menu the same rows there, with Generation pipeline, Sculpt and Seed & size…; on a phone the GENERATE tab goes. Keeps the map, CIVIL and CARTO, the timeline bar, notes and the vault, the Journey planner and the Story menu. Switches to the layout named Session (seeded the first time) and back to the previous one when turned off; arrangement changes made meanwhile are kept as Session. The world, its generation settings and the undo history are not touched. Not remembered across restarts."
 ## The reason every gated row carries while the mode is on.
 const SESSION_GATED_TIP := "Hidden by Session mode, which keeps generation out of reach at the table. Window ▸ Session mode, Ctrl+Shift+M, turns it off and brings this back."
 ## Refusal: a generation owns the engine. The draft check below reads the
@@ -8009,7 +8066,7 @@ func _build_context_panel_menu(p: PopupMenu) -> void:
 	## the phone. The phone has no pin (`app.gd::pin_context_panel` answers false there, `right_dock.gd::pin` needs
 	## the panel chrome) and Follow acts only while pinned, so the two rows did nothing; Ruling DX PQ13's "every row
 	## a meaning there" now drops them, leaving Inspect, Note and Ask.
-	if not DccTheme.is_phone():
+	if not _phone_omits("context_pin_follow"):
 		sub.add_separator()
 		if _context_tab_ready("inspect") and _host_has("pin_context_panel"):
 			_live(sub, "Pin to the current subject", ID_WIN_CTX_PIN)
@@ -8023,7 +8080,7 @@ func _build_context_panel_menu(p: PopupMenu) -> void:
 			_todo(sub, "Follow the selection", CTX_FOLLOW_TODO)
 	## Ruling DY: the modules, on the desktop and the tablet. Not on the phone, which has no panel to add a
 	## tab to (§3.11, "the model, not the panel"); its three rows above (X-16) are its whole submenu.
-	if not DccTheme.is_phone():
+	if not _phone_omits("context_modules"):
 		sub.add_separator("MODULES")
 		for m in CTX_MODULES:
 			_build_context_module_row(sub, m)
@@ -8231,7 +8288,7 @@ const HELP_GESTURES_TIP := "Every touch gesture the map and the sheets answer to
 ## gesture screen is `PhoneMenu`'s, and only the phone builds one). Must never be built where
 ## `phone_open_menu_screen()` does nothing, or the row would be a dead control.
 func _build_gesture_reference_row(p: PopupMenu) -> void:
-	if not DccTheme.is_phone():
+	if not (DccTheme.is_phone() and PHONE_ONLY.has("gesture_reference")):
 		return
 	_live(p, "Gesture reference…", ID_HELP_GESTURES)
 	p.set_item_tooltip(p.item_count - 1, HELP_GESTURES_TIP)
@@ -8698,6 +8755,9 @@ func _overflow(p: PopupMenu) -> void:
 	## for what it does and `_build_theme_submenu()`'s own header for where the
 	## full three-way choice still lives on tablet (☰ ▸ Preferences ▸ Theme,
 	## built below via `include_theme`).
+	## IA-7 (Ruling IK, proposal 4.1): Fit world at ☰'s top level, the keyboard-less door to Window ▸ MAP VIEW's row
+	## (`_window()` leaves it out on this bar). The press goes to `_on_map_view`, connected below.
+	_build_fit_world_row(p)
 	_live(p, "Toggle theme", ID_TABLET_TOGGLE_THEME)
 	_build_units_submenu(p, true)
 	p.add_separator()
@@ -8713,6 +8773,7 @@ func _overflow(p: PopupMenu) -> void:
 	p.id_pressed.connect(_on_assets)
 	p.id_pressed.connect(_on_help)
 	p.id_pressed.connect(_on_view)
+	p.id_pressed.connect(_on_map_view)
 	p.add_separator()
 	_add_submenu(p, "Edit", _edit.bind(false))
 	_add_submenu(p, "Assets", _assets.bind(false))
@@ -8767,11 +8828,9 @@ func _world(p: PopupMenu) -> void:
 	## already uses for File's `⌘S`. Missing entirely before 2026-09-13;
 	## `Ctrl+R` was free (grepped `KEY_R` across `shell/*.gd`, no hits) so
 	## this is a new binding, not a fix to an existing double one.
-	_live(p, "Generate world", ID_WORLD_RUN_PIPELINE, KEY_MASK_CTRL | KEY_R)
-	_session_gate_row(p, p.item_count - 1)
-	p.set_item_tooltip(p.item_count - 1, RUN_PIPELINE_TIP)
-	p.add_separator()
-	_build_reset_generation(p)
+	## IA-7 (Ruling IK, proposal 4.1): File's WORLD band, built by the same function as File's, then the two mode
+	## rows and Seed & size….
+	_build_world_band(p)
 	p.add_separator()
 	## Canvas: "Generation pipeline / Sculpt (radio)". `select_domain_mode()`
 	## is `dcc_shell.gd`'s, real since 2026-08-31 (the retired phone column's `_pg_set_mode()`
@@ -8796,13 +8855,15 @@ func _world(p: PopupMenu) -> void:
 	_live(p, "Seed & size…", ID_WORLD_SEED_SIZE)
 	_session_gate_row(p, p.item_count - 1)
 	p.set_item_tooltip(p.item_count - 1,
-		"Opens New world -- seed, extent, resolution and archetype. The same dialog File ▸ New world… opens; Generate reads its fields when it runs.")
+		"Opens New world -- seed, extent, resolution and archetype. The same dialog New world… opens; Generate reads its fields when it runs.")
 	p.about_to_popup.connect(func():
 		var m := _shell.active_mode("world")
 		p.set_item_checked(mode_pipe_idx, m != "b")
 		p.set_item_checked(mode_sculpt_idx, m == "b"))
-	p.id_pressed.connect(_on_edit)
-	p.id_pressed.connect(_on_world)
+	## `_on_file`, not `_on_edit`, for the band's 10, 18 and 600 (both answer 600: connecting both would reset twice).
+	## `_build_generate_world_row` already connected `_on_world` (710, the modes, Seed & size…); connecting the same
+	## callable twice is an error in Godot.
+	p.id_pressed.connect(_on_file)
 
 ## Dispatcher for the tablet World menu and File ▸ Generate world: Generate world calls the world workspace's guarded
 ## `_regenerate_live()` (asks before discarding authored work); the mode rows select the

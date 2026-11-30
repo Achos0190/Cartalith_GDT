@@ -1,0 +1,91 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+== A. the store ==
+  ok    nothing is replaced at launch
+  ok    a pin replaces World NW
+  ok    a second pin REPLACES the first (one per diagonal)
+  ok    an unknown domain is refused with the diagonal sentence, not a store failure
+  ok    an unknown domain, a cardinal and an empty key are refused
+  ok    the refusals stored nothing
+  ok    the replacement survives a reload of the settings file
+  ok    clearing puts the built-in back and clearing twice says false
+  ok    reset puts every one back
+  ok    a hand-edited file keeps only the one good replacement
+== A2. export text ==
+  ok    the exported file is exactly the literal layout ({ "assistant_button": false, "bar": [{ "d": ["world"], "k": "menu:1", "t": "One" }], "dock": [{ "k": "menu:2", "t": "Two" }], "format": "cartalith-quick-bar", "replace": { "cartography.SW": { "k": "menu:4", "t": "Four" } }, "share": { "civilization.NW": [{ "k": "menu:3", "t": "Three" }] }, "version": 1.0 })
+  ok    and carries no world data
+== A3. import: round trip and refusals ==
+  ok    a valid file installs the layout and exports back identically
+  ok    all five parts were installed
+  ok    not json is refused (That file is not valid JSON (line 0: Expected key).) and nothing is written
+  ok    a list is refused (That is not a Cartalith quick bar file.) and nothing is written
+  ok    another json file is refused (That is not a Cartalith quick bar file.) and nothing is written
+  ok    no version is refused (The file's version is missing or not a whole number.) and nothing is written
+  ok    newer version is refused (The file was made by a newer build (layout version 2); this build reads up to 1.) and nothing is written
+  ok    unknown key is refused (The file has an unknown entry "world".) and nothing is written
+  ok    25 bar pins is refused (The bar list is not a list of at most 24 pins, each with a command and a title.) and nothing is written
+  ok    pin without a key is refused (The bar list is not a list of at most 24 pins, each with a command and a title.) and nothing is written
+  ok    bad share key is refused (The shared pins for "nowhere" are not a diagonal's list of at most 9 pins.) and nothing is written
+  ok    replace in unknown domain is refused (The replaced diagonals entry does not name known diagonals with one pin each.) and nothing is written
+  ok    switch not a bool is refused (The Assistant chip switch is not true or false.) and nothing is written
+  ok    a half-valid file installs none of its parts
+  ok    an untouched store exports the empty layout
+Cartalith shell build a203b9e13c30
+ERROR: Couldn't open directory at path "C:/cw/ia67_scratch/root/probe_appdata/a/Godot/app_userdata/cartalith_drive_scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5372)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2842)
+== mode desktop, viewport (1600.0, 900.0) ==
+  ok    two pinnable commands found (menu:45, menu:726)
+== B. the ring ==
+  ok    built-in: World NW opens a sub-ring, Cartography NW is a single tool (NW:Uplift:6, NW:Label:-1)
+  ok    World NW is now a plain slot showing the pin (NW:Markdown vault:-1)
+  ok    ...it runs the pin, opens no sub-ring and remembers the built-in label
+  ok    the four cardinals and the other three diagonals are exactly the built-in ones
+  ok    a single-tool diagonal (Cartography NW, Label) can be replaced too
+  ok    the compass still has exactly eight slots
+  ok    Civilization is untouched
+  ok    putting the built-in slots back restores the exact original rings
+== C. the Customise window, real clicks ==
+  ok    the window has a fourth tab, Replace slot
+  ok    its tab shows the diagonal chooser
+  ok    twelve diagonals are listed and every one can be replaced (12 of 12)
+  ok    Cartography NW reads as a built-in single tool
+  ok    the planner is in the catalogue
+  ok    a real click on Replace the slot stores the pin
+  ok    the chooser and the list say it
+  ok    adding the same command again says so (That slot already shows this command.)
+  ok    the live ring shows it
+  ok    Remove puts the built-in slot back (the ring is the original again)
+  ok    Reset asks first and names the count (Put the built-in slot back in all 2 replaced diagonals? The commands themselves are not affected.)
+  ok    Cancel keeps both replacements
+  ok    OK puts every built-in slot back
+== C2. a domain's own tool ==
+  ok    Pins (IA-6 P-12, was Point of interest) is pinnable under the global tools' own key scheme (tool:poi)
+  ok    so is World's Sculpt (tool:sculpt)
+  ok    its detail line says it is a Cartography tool (Arms the Pins tool, exactly as its palette button does (a Cartography tool: pinned there until you widen it))
+  ok    the pin is stored limited to Cartography ([{ "k": "tool:poi", "t": "Pins", "d": ["cartography"] }])
+  ok    the chip is on the bar in Cartography
+  ok    a real click on it arms the Pins tool through arm_tool (armed poi)
+  ok    and it is not shown in World
+== C3. export and import ==
+  ok    desktop: the buttons raise the export and import pickers (["export", "import"])
+  ok    the layout writes to a chosen path
+  ok    importing a valid file asks before replacing
+  ok    ...and has changed nothing yet
+  ok    confirming installs the bar and the replacement
+  ok    an invalid file is refused with a message and the settings file is byte-identical (That is not a Cartalith quick bar file.)
+  ok    a missing file is refused
+RESULT: PASS (0 failed, 63 checks)
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

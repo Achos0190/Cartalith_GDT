@@ -1704,7 +1704,7 @@ func _subject_text(subj: Dictionary) -> Array:
 		"poi":
 			var pd: Dictionary = bridge.poi_get(id) if id >= 0 else {}
 			if not pd.is_empty():
-				return [_poi_title(pd), "%s · cell %d, %d" % [String(pd.get("kind_label", "Point of interest")),
+				return [_poi_title(pd), "%s · cell %d, %d" % [String(pd.get("kind_label", "Pin")),
 					floori(float(pd.get("x", 0.0))), floori(float(pd.get("y", 0.0)))]]
 		"icon":
 			var ic: Dictionary = bridge.icon_get(id) if id >= 0 else {}
@@ -2723,7 +2723,7 @@ const CTX_TITLES := {
 	CTX_SETTLEMENT: "Settlement", CTX_ROUTE: "Route", CTX_RIVER: "River",
 	CTX_FACTION: "Faction", CTX_MEASURE: "Measure", CTX_REGION: "Region select",
 	CTX_WILDLIFE: "Ecoregion", CTX_HISTORY: "History", CTX_LANDMARK: "Landmark", CTX_ICON: "Icon",
-	CTX_CONFLICT: "Conflict", CTX_CULTURE: "Culture", CTX_LABEL: "Label", CTX_POI: "Point of interest",
+	CTX_CONFLICT: "Conflict", CTX_CULTURE: "Culture", CTX_LABEL: "Label", CTX_POI: "Pin",
 }
 
 ## Tears the dock body down and redraws it: frees every child of `app.right_dock_body`,
@@ -2937,7 +2937,7 @@ func _dock_readout_text() -> String:
 			return _landmark_shown_label(_landmark) if not _landmark.is_empty() else "no landmark"
 		CTX_POI:
 			var pdr: Dictionary = bridge.poi_get(_poi_index) if _poi_index >= 0 else {}
-			return _poi_title(pdr) if not pdr.is_empty() else "no point of interest"
+			return _poi_title(pdr) if not pdr.is_empty() else "no pin"
 		CTX_ICON:
 			return _icon_title(_icon_data) if not _icon_data.is_empty() else "no icon"
 		CTX_LABEL:
@@ -5165,7 +5165,7 @@ func _build_landmark(body: Control) -> void:
 ## out; a family this build does not know is still named, from its own key.
 func _icon_family_label(key: String) -> String:
 	match key:
-		"poi": return "POI"
+		"poi": return "Pins"
 		"seamarks": return "Sea marks"
 	return key.capitalize()
 
@@ -5245,7 +5245,7 @@ func _build_icon(body: Control) -> void:
 					DccWidgets.action(src, "Show landmark", func(): app.select("landmark", li))
 					return
 			DccWidgets.note(src, "The landmark this was placed for is gone: a later landmark " +
-				"pass replaced the list. Re-run POI placement to match the current landmarks.")
+				"pass replaced the list. Re-run pin placement to match the current landmarks.")
 		_:
 			DccWidgets.note(src, "Scattered over the terrain by automatic placement; it " +
 				"stands for its kind, not for a single feature.")
@@ -5253,20 +5253,20 @@ func _build_icon(body: Control) -> void:
 ## A point of interest's name, or its kind when the user gave none (never an invented name).
 func _poi_title(pd: Dictionary) -> String:
 	var nm := String(pd.get("name", ""))
-	return nm if nm != "" else String(pd.get("kind_label", "Point of interest"))
+	return nm if nm != "" else String(pd.get("kind_label", "Pin"))
 
 ## The Context panel's page for a selected user-placed point of interest (Ruling EW item 4, CL-11): what the engine's
 ## store holds for it (`poi_get`: name, kind, cell) and the card's own verbs as buttons (`_element_actions`: Move, Rename,
 ## Delete, Note). Reads fresh from the bridge on every rebuild; an index the store no longer holds says so rather than
 ## showing a neighbour.
 func _build_poi(body: Control) -> void:
-	var sec := DccWidgets.section(body, "Point of interest")
+	var sec := DccWidgets.section(body, "Pin")
 	var pd: Dictionary = bridge.poi_get(_poi_index) if _poi_index >= 0 else {}
 	if pd.is_empty():
-		DccWidgets.note(sec, "That point of interest is no longer on the map -- it was deleted or the world was replaced " +
+		DccWidgets.note(sec, "That pin is no longer on the map -- it was deleted or the world was replaced " +
 			"since it was picked. Pick it again on the map.")
 		return
-	_accent_readout(sec, "Name", _poi_title(pd), "The name you gave it; a point of interest with none is shown by its kind.")
+	_accent_readout(sec, "Name", _poi_title(pd), "The name you gave it; a pin with none is shown by its kind.")
 	_field(sec, "Kind", String(pd.get("kind_label", "")), "What kind of place it is; it decides the pictogram on its pin.")
 	_field(sec, "Cell", "%d, %d" % [floori(float(pd.get("x", 0.0))), floori(float(pd.get("y", 0.0)))],
 		"Grid cell (x, y) the pin's tip stands in.", true, true)
@@ -6748,7 +6748,7 @@ func _build_region(body: Control) -> void:
 	## (`LOD_TILING_INTEGRATION_SCOPE.md`'s M2, "Z4 is done") but callerless
 	## until that pane was built.
 	var actions := DccWidgets.group(sec, "Actions")
-	DccWidgets.action(actions, "Send to Data ▸ Export", func():
+	DccWidgets.action(actions, "Export this region…", func():
 		app.data_manager_window.open_tile_export())
 	## §1.6's footnote, verbatim and lower-case as the prototype writes it. It is
 	## the one line that says why the button above is not a second, competing

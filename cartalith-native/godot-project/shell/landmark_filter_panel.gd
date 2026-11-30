@@ -102,7 +102,7 @@ func _rows(counts: Dictionary) -> Array:
 	extra.sort()
 	for key in extra:
 		out.append({"key": key, "label": String(key).capitalize()})
-	out.append({"key": OVERLAY.LANDMARK_MANUAL_POI, "label": "Hand-placed POI icons"})
+	out.append({"key": OVERLAY.LANDMARK_MANUAL_POI, "label": "Hand-placed pin icons"})
 	return out
 
 ## Floors one control on both axes when the session is touch (see the header).
@@ -134,7 +134,7 @@ func refresh() -> void:
 	var hide_all := DccWidgets.chip(acts, "Hide all", func():
 		host.set_landmark_kinds_visible(_keys, false))
 	hide_all.name = "LmHideAll"
-	hide_all.tooltip_text = "Turn every landmark type below off, including hand-placed POI icons."
+	hide_all.tooltip_text = "Turn every landmark type below off, including hand-placed pin icons."
 	for b in [show_all, hide_all]:
 		_floor(b)
 
@@ -142,7 +142,7 @@ func refresh() -> void:
 	for r in rows:
 		var key := String(r["key"])
 		var n := int(counts.get(key, 0))
-		var tip := ("Hand-placed POI-family icons (the Icon tool). Authored, so the Landmarks switch leaves them; this row hides them."
+		var tip := ("Hand-placed pin-family icons (the Icon tool). Authored, so the Landmarks switch leaves them; this row hides them."
 			if key == OVERLAY.LANDMARK_MANUAL_POI else
 			"Shows or hides every %s landmark on the map, its name and its click target. %d on this world." % [String(r["label"]).to_lower(), n])
 		var cb := DccWidgets.toggle(self, "%s  %d" % [String(r["label"]), n],

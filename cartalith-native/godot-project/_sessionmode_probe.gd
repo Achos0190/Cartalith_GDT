@@ -66,7 +66,9 @@ var _form := "desktop"
 const GATED_DESKTOP: Array = ["File > New world…", "File > New world from selection…",
 	"File > Reset generation parameters", "File > Reset one stage",
 	"Window > Workspace > World", "File > Generate world"]
-const GATED_TABLET: Array = ["File > New world…", "File > New world from selection…",
+## IA-7 (Ruling IK, proposal 4.1): the short bar's World is File's whole WORLD band, so New world… and New world from
+## selection… are World's there (File leaves the band out).
+const GATED_TABLET: Array = ["World > New world…", "World > New world from selection…",
 	"World > Generate world", "World > Reset generation parameters", "World > Reset one stage",
 	"World > Generation pipeline", "World > Sculpt", "World > Seed & size…",
 	"☰ > Window > Workspace > World"]

@@ -2758,8 +2758,8 @@ func confirm_delete(index: int) -> void:
 ## that builds or drops any item it names.
 func _build_footer(parent: Control) -> void:
 	_footer = DccWidgets.note(parent,
-		"Not built here, each for a stated reason: Category (settlement ↔ POI) -- POI is not a "
-		+ "ported concept; the inline town-layout thumbnail (UM-03) "
+		"Not built here, each for a stated reason: Category (settlement ↔ pin) -- no conversion "
+		+ "between a settlement and a pin exists; the inline town-layout thumbnail (UM-03) "
 		+ "-- no layout renders at icon size yet, though its City Viewer launcher above is live; "
 		+ "\"Connect to road network\" -- no civ_connect_place_to_network binding; Econ. "
 		+ "importance and Trade volume -- NamedSettlement carries neither field.")

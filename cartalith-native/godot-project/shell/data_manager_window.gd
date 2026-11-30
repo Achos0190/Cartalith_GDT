@@ -319,7 +319,7 @@ const PATTERN_RULE_BOTTOM := 12  ## Space below either `.rule`, 12 in both margi
 const PANE_PURPOSE := {
 	"import_maps": "read a tile set back into the world — no importer exists",
 	"import_heightmap": "a PNG becomes the elevation field, with a tectonic substrate inferred under it",
-	"import_gis": "read a FeatureCollection into the world — settlements and faction territory are placed; ways, rivers, POIs and provinces are counted but not yet placed",
+	"import_gis": "read a FeatureCollection into the world — settlements and faction territory are placed; ways, rivers, poi features and provinces are counted but not yet placed",
 	"import_world": "a .ctl project archive replaces the whole world — the same loader as File ▸ Open project…",
 	"import_assets": "routes to Assets ▸ Import asset pack .zip… or Assets ▸ Import folder of art…",
 	"export_maps": "the Region-select marquee as a zipped tile grid, or the whole world as an XYZ / TMS / WMTS tile pyramid",
@@ -498,7 +498,7 @@ const VAULT_NOTE := "The vault connection itself is live (Records ▸ Markdown v
 ## The disabled reason for the three checkboxes specifically, which is a
 ## narrower statement than `VAULT_NOTE`: these three are unbuilt, not the
 ## connection above them.
-const VAULT_EXPORT_NOTE := "Not available yet. Linking an entity to a note works today, in Data ▸ Markdown vault."
+const VAULT_EXPORT_NOTE := "Not available yet. Linking an entity to a note works today, in Records ▸ Markdown vault…."
 
 ## Disclosure under the Packaging row: both exports write one stored (uncompressed) .zip; loose-folder and MBTiles writers do not exist.
 const PACKAGING_NOTE := "Both exports produce one stored (uncompressed) .zip. A loose folder tree and MBTiles are both new writers; MBTiles would take the XYZ/TMS pyramid the scheme row above now writes as its input."
@@ -512,7 +512,7 @@ const PACKAGING_NOTE := "Both exports produce one stored (uncompressed) .zip. A 
 const GEOJSON_CRS_NOTE := "Coordinates are local planar kilometres (east, north) at this world's own scale, with north up -- not WGS84 longitude/latitude. RFC 7946 assumes WGS84, but a procedurally generated world has no true georeference; the reference makes the same call, and the document says so in its own note property."
 
 ## Disclosure under the GeoJSON INCLUDE chips: which layers come from the civilisation layer and which source (generated world, reopened project, legacy .zip) carries them. See the correction note after it.
-const GEOJSON_CIV_NOTE := "Settlements, ways, territory and provinces come from the civilisation layer. A generated world and a reopened project both carry it, and so does a legacy .zip save for its settlements and painted territory -- not its ways, which that import does not bring in yet. Rivers are traced from the drainage network, which a generated world holds and a project saved since 2026-09-24 keeps; a project saved before then, and a legacy .zip save, export their settlements, roads and borders without rivers. Landmarks (the map's points of interest) are not exported yet, so there is no poi layer: every exported place is a settlement."
+const GEOJSON_CIV_NOTE := "Settlements, ways, territory and provinces come from the civilisation layer. A generated world and a reopened project both carry it, and so does a legacy .zip save for its settlements and painted territory -- not its ways, which that import does not bring in yet. Rivers are traced from the drainage network, which a generated world holds and a project saved since 2026-09-24 keeps; a project saved before then, and a legacy .zip save, export their settlements, roads and borders without rivers. Landmarks and pins are not exported yet, so there is no poi layer: every exported place is a settlement."
 ## Civ/river sentences corrected 2026-09-24 (ALIGNMENT_AUDIT Part 1 A1):
 ## `geojson_bridge.rs::export_geojson` reads `self.civ` whatever the source
 ## (a reopened .ctl project restores it) and traces rivers only for
@@ -1905,7 +1905,7 @@ func _pattern_prose(col: Control, route: Dictionary) -> void:
 			DccWidgets.note(col,
 				"Imported territory is laid down as Territory paint: it survives Recompute civilisation, a later Territory stroke paints over it, and a subtract stroke over it shows the computed owner again. A territory polygon naming no faction is skipped, because paint cannot force a cell unclaimed.")
 			DccWidgets.note(col,
-				"poi, way, river and province features are read and counted but not placed: the import does not turn a point of interest into a landmark yet, a way needs real settlement endpoints an import doesn't carry, a river is generated hydrology rather than user data, and a province must stay inside its own faction's territory in a way an arbitrary polygon isn't checked against. The result after importing names each one.")
+				"poi, way, river and province features are read and counted but not placed: the import does not turn a poi feature into a pin or a landmark yet, a way needs real settlement endpoints an import doesn't carry, a river is generated hydrology rather than user data, and a province must stay inside its own faction's territory in a way an arbitrary polygon isn't checked against. The result after importing names each one.")
 			DccWidgets.note(col,
 				"Coordinates are read as this world's own planar kilometres regardless of what the document's own CRS property claims -- the only coordinate system a generated world has.")
 		"import_world":
@@ -2757,7 +2757,7 @@ func _build_wd_space_row(col: Control) -> void:
 	var engine_ok: bool = _bridge.export_raster_takes_color_space()
 	var names: Array = _bridge.export_color_spaces()
 	var row := _row(col, "Colour space")
-	row.tooltip_text = "The colour space the exported map PNG is written in. This is the FILE's tag, not your monitor setting (Render ▸ Display)."
+	row.tooltip_text = "The colour space the exported map PNG is written in. This is the FILE's tag, not your monitor setting (CARTO ▸ Colours ▸ Colour management)."
 	var spaces: Array = [WD_SPACE_SRGB, WD_SPACE_P3]
 	var items: Array = []
 	for n in spaces:

@@ -1,0 +1,23 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+  ok    no stored rebind of the cartwheel row (the user dir was wiped)
+Cartalith shell build a203b9e13c30
+== mode phone, viewport (393.0, 852.0) ==
+== L. phone ==
+  ok    the phone's menu model carries Records, not World (got ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"])
+  ok    the phone's File has Generate world after New world…
+  ok    the phone's Edit has neither map row (Ruling DX PQ10)
+  ok    the phone's Window ▸ Context panel has Inspect, Note and Ask and no MODULES band (got ["Inspect", "Note", "Ask (assistant)"])
+  ok    the phone has a PhoneMenu
+  info MORE root: QUICK | Nothing pinned yet. Customise… adds commands; a long-press on a MENU row pins it. | Customise… | Pin, unpin and reorder commands | › | MENUS | ⧉ | File | new · open · save · export · storage | 17 | › | ✎ | Edit | undo · clipboard · find · reset | 12 | › | ▦ | Assets | library · packs · families · landmark types | 13 | › | ◍ | Records | data manager · records · technical | 13 | › | ➔ | Story | time · journeys · conflicts · notes | 11 | › | ⚙ | Preferences | performance · graphics · LOD · memory · app | 31 | › | ▢ | Window | regions · session · 3D · workspace · layouts | 18 | › | ? | Hel
+  ok    the MORE root names no World ▸ path
+  info MORE data screen: ⧉ Data manager | RECORDS | Factions… | Open the Factions window on the current faction: the selected faction, or the one that holds the selected place in the year the timeline shows; the… | Places… | Opens the CIVIL dock's Settlements category: the place list, its filters and each place's editor. | Markdown vault… | Connect or re-link a vault folder (any folder of .md files -- Obsidian is one, and nothing here requires it), browse it, attach a settlement,… | Browse & edit a note… | Opens the vault panel with no entity scope: pick any note, see its frontmatter and filled-in fields, and preview/
+  ok    MENU's Records popup finds the Records menu (EDIT W8)
+  ok    the data screen draws Records' rows (Factions…)
+RESULT: PASS (0 failed, 9 checks)
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

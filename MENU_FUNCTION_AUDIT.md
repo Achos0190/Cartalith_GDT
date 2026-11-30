@@ -1,5 +1,8 @@
 # Menu and function placement audit
 
+**A dated cut (2026-11-29).** Ruling IK's IA-0 to IA-7 have since moved, renamed and dropped rows (proposal sections
+2, 4 and 6; `STATUS.md` "Menu reorganisation"). The paths below are the menus as they were; read `menus.gd` for today's.
+
 **What this is.** Queue item 5 of `OUTSTANDING_WORK.md` (owner, 2026-11-17): every user-facing function mapped to every
 place it can be reached on the desktop, the tablet and the phone, with the doubles, misplacements, dead entries and
 per-form gaps that fall out. It is the index Ruling IA's reorganisation (queue item 5a, `LARGE_ITEM_RULINGS.md`) is to be

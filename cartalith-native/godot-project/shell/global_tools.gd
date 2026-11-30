@@ -392,11 +392,11 @@ static func _poi_rows(app, idx: int, name: String) -> Array:
 	var pd: Dictionary = app.bridge.poi_get(idx)
 	if pd.is_empty():
 		return rows
-	var t := name if name != "" else String(pd.get("kind_label", "point of interest"))
+	var t := name if name != "" else String(pd.get("kind_label", "pin"))
 	var nm := String(pd.get("name", ""))
 	rows.append({"id": "el.poi_rename", "label": "Rename “%s”…" % t, "section": "object", "enabled": true,
 		"tap": "Rename", "callable": func() -> void:
-			rename_prompt(app, "Rename point of interest", nm, func(nt: String) -> void:
+			rename_prompt(app, "Rename pin", nm, func(nt: String) -> void:
 				if app.bridge.poi_rename(idx, nt):
 					_annotations_changed(app)
 					app.set_status("hint", "Renamed to %s" % nt, "text_ghost")
@@ -413,7 +413,7 @@ static func _poi_rows(app, idx: int, name: String) -> Array:
 		"danger": true, "tap": "Delete", "callable": func() -> void:
 			if app.bridge.poi_delete(idx):
 				_annotations_changed(app)
-				app.set_status("hint", "Point of interest deleted · Edit > Undo puts it back", "text_ghost")})
+				app.set_status("hint", "Pin deleted · Edit ▸ Undo puts it back", "text_ghost")})
 	return rows
 
 ## Redraws the annotation layers and tells every workspace that lists them (`on_annotations_changed`).

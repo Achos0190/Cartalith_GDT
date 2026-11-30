@@ -1,0 +1,138 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+  ok    no stored rebind of the cartwheel row (the user dir was wiped)
+Cartalith shell build a203b9e13c30
+ERROR: Couldn't open directory at path "C:/cw/ia67_scratch/root/probe_appdata/a/Godot/app_userdata/cartalith_drive_scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5372)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2842)
+== mode desktop, viewport (1600.0, 1000.0) ==
+== A. the bar ==
+  ok    the bar reads ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"] (got ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"])
+  ok    'File' is drawn inside the bar and the window (rect [P: (96.0, 0.0), S: (40.0, 35.0)], row [P: (96.0, 0.0), S: (438.0, 35.0)])
+  ok    'File' does not overlap the title before it
+  ok    'File' switches on hover only on the desktop (got true)
+  ok    'Edit' is drawn inside the bar and the window (rect [P: (136.0, 0.0), S: (42.0, 35.0)], row [P: (96.0, 0.0), S: (438.0, 35.0)])
+  ok    'Edit' does not overlap the title before it
+  ok    'Edit' switches on hover only on the desktop (got true)
+  ok    'Assets' is drawn inside the bar and the window (rect [P: (178.0, 0.0), S: (54.0, 35.0)], row [P: (96.0, 0.0), S: (438.0, 35.0)])
+  ok    'Assets' does not overlap the title before it
+  ok    'Assets' switches on hover only on the desktop (got true)
+  ok    'Records' is drawn inside the bar and the window (rect [P: (232.0, 0.0), S: (63.0, 35.0)], row [P: (96.0, 0.0), S: (438.0, 35.0)])
+  ok    'Records' does not overlap the title before it
+  ok    'Records' switches on hover only on the desktop (got true)
+  ok    'Story' is drawn inside the bar and the window (rect [P: (295.0, 0.0), S: (49.0, 35.0)], row [P: (96.0, 0.0), S: (438.0, 35.0)])
+  ok    'Story' does not overlap the title before it
+  ok    'Story' switches on hover only on the desktop (got true)
+  ok    'Preferences' is drawn inside the bar and the window (rect [P: (344.0, 0.0), S: (82.0, 35.0)], row [P: (96.0, 0.0), S: (438.0, 35.0)])
+  ok    'Preferences' does not overlap the title before it
+  ok    'Preferences' switches on hover only on the desktop (got true)
+  ok    'Window' is drawn inside the bar and the window (rect [P: (426.0, 0.0), S: (62.0, 35.0)], row [P: (96.0, 0.0), S: (438.0, 35.0)])
+  ok    'Window' does not overlap the title before it
+  ok    'Window' switches on hover only on the desktop (got true)
+  ok    'Help' is drawn inside the bar and the window (rect [P: (488.0, 0.0), S: (46.0, 35.0)], row [P: (96.0, 0.0), S: (438.0, 35.0)])
+  ok    'Help' does not overlap the title before it
+  ok    'Help' switches on hover only on the desktop (got true)
+== B. File ==
+  ok    a real click on File opens it
+  ok    File's row after New world… is Generate world (got ["New world…", "Generate world", "Reset generation parameters", "Reset one stage"])
+  ok    File ▸ Generate world is id 710 on Ctrl+R
+  ok    IA-3: File's WORLD band goes on Reset generation parameters, Reset one stage, New world from selection… (got ["New world…", "Generate world", "Reset generation parameters", "Reset one stage", "New world from selection…"])
+  ok    IA-3: File ▸ Import sits directly before Export (got ["Import", "Export"])
+  ok    IA-3: no Change locations… row and no signpost in File
+== C. Records ==
+  ok    a real click on Records opens it
+  ok    Records ▸ Factions… carries Ctrl+Shift+F
+  ok    Records ▸ Markdown vault… carries Ctrl+Shift+V
+  ok    IA-3: no Timeline row or signpost is left in Records
+  ok    IA-3: Records ▸ RULES is Settlement types… (739) then Generation rules… (740)
+  ok    IA-3: Import is no longer in Records
+  ok    Records holds no Generate world row (it is File's)
+== D. Edit ==
+  ok    a real click on Edit opens it
+  ok    the Edit rows exist (Edit)
+  ok    Previous / Next selection follow Deselect (got ["Deselect", "Previous selection", "Next selection"])
+  ok    Previous selection is live (PC-1 built) on Alt+Left, id 910
+  ok    Next selection is live (PC-1 built) on Alt+Right, id 911
+  ok    Previous context window is live on Ctrl+BracketLeft, id 935
+  ok    Next context window is live on Ctrl+BracketRight, id 936
+  ok    Context card and Cartwheel at the pointer follow Search… (got ["Search…", "Context card", "Cartwheel at the pointer"])
+  ok    IA-3: Edit ▸ Search… is id 23 on Ctrl+F
+  ok    IA-3: no reset row and no Find on map… row in Edit
+  ok    Edit ▸ Context card is id 912 on Shift+F10
+  ok    Edit ▸ Cartwheel at the pointer is id 913 on Q
+  ok    both rows' keys are rebindable (they went through _bind_accelerator)
+== E. Window ==
+  ok    a real click on Window opens it
+  ok    the Window rows exist
+  ok    the region row reads Show Context panel (IA-3) and the Context panel submenu sits directly under it (got ["Show Context panel", "Context panel"])
+  ok    IA-4: Window opens on Fit world, Zoom in, Zoom out, Layers… (got ["Fit world", "Zoom in", "Zoom out", "Layers…"])
+  ok    IA-4: Window ▸ Fit world is id 67 on Ctrl+0
+  ok    IA-4: Window ▸ Zoom in is id 68 on Ctrl+Equal
+  ok    IA-4: Window ▸ Zoom out is id 69 on Ctrl+Minus
+  ok    Window ▸ Context panel is a submenu
+  ok    Context panel's rows are the mockup's five, ten modules and Reset panel (got ["Inspect", "Note", "Ask (assistant)", "Pin to the current subject", "Follow the selection", "History", "Economy", "Military", "Faith, culture & relations", "Territory", "City layout", "Here", "Routes & journeys", "Links", "Recent & bookmarks", "Reset panel"])
+  ok    Context panel: the PC-4, PC-5, PC-6 and PC-10 rows are live and every other row is disabled with a reason (offenders [])
+  ok    the MODULES band is drawn
+== F. Story, Help, Assets ==
+  ok    a real click on Story opens it
+  ok    Story's NOTES band signposts Records' Places without notes…
+  ok    Story has no second Places without notes… row
+  ok    Help's read-only row reads Keyboard reference…
+  ok    Assets has no Import image… row (and still has its slicer)
+== G. search, by title ==
+  ok    "Import image" is found by title once (its alias)
+  ok    "Records (was World)" is found by title once
+  ok    "Run pipeline" is found by title once (its alias)
+  ok    "Right dock" is found once: its alias, since PC-4 renamed the live row Context panel
+  ok    "Notes for this place" is found once: its alias, since PC-5 renamed the live row Note for the selection
+  ok    IA-3: "Find on map" is found by title once (its alias)
+  ok    IA-3: "Change locations" is found by title once (its alias)
+  ok    IA-3: "Draw a conflict" is found by title once (its alias)
+  ok    IA-3: "Records ▸ Import" is found by title once (its alias)
+  ok    IA-3: "Zoom to fit" is found by title once (its alias)
+  ok    IA-3: "Find on map" runs (a menu row, nothing blocks it)
+  ok    IA-3: "Change locations" runs (a menu row, nothing blocks it)
+  ok    IA-3: "Zoom to fit" runs (a menu row, nothing blocks it)
+== H. accelerator collisions ==
+  info 38 accelerator rows, 38 distinct keys
+  ok    no key is carried by two different commands ([])
+  ok    no command id from 900 up names two different rows ([])
+  ok    Ctrl+R is bound on the bar
+  ok    Ctrl+Shift+F is bound on the bar
+  ok    Ctrl+Shift+V is bound on the bar
+  ok    Shift+F10 is bound on the bar
+  ok    Q is bound on the bar
+== K. PC-11: WORLD's idle tool-options row ==
+  ok    WORLD's idle row holds no Button (got 0)
+  ok    the row names its context (labels ["GENERATE · WORLD", "Click selects and opens a marker\'s card · right-click drops a pin and opens its card · Q opens the cartwheel"])
+  ok    the row carries the one hint for this form factor
+  ok    the quick bar is still mounted
+== I. keys ==
+  ok    Ctrl+R starts a generation (File ▸ Generate world's key)
+  ok    the generation finished with a world
+  ok    Q pressed over the map opens the cartwheel
+  ok    Q typed into a focused field opens no cartwheel
+  ok    the field kept the letter (text '')
+  ok    Shift+F10 over the map opens the context card
+  ok    Ctrl+Shift+F opens the Factions window
+  ok    Ctrl+Shift+V opens the Markdown vault
+== J. the keyboard reference ==
+  ok    Help's row opens the dialog titled Keyboard reference (got 'Keyboard reference')
+  ok    the reference lists Edit ▸ Context card
+  ok    the reference lists Edit ▸ Cartwheel at the pointer
+  ok    the not-on-a-menu table lists the Menu key
+  ok    the editor is titled Keyboard shortcuts (got 'Keyboard shortcuts')
+RESULT: PASS (0 failed, 105 checks)
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

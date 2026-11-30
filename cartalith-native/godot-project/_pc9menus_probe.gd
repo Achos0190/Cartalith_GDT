@@ -317,14 +317,15 @@ func _file() -> void:
 		return
 	var rows := _texts(p)
 	if _mode == "tablet":
-		_ok(not rows.has("Generate world"), "the tablet's File has no Generate world row (its World holds it)")
+		_ok(not rows.has("Generate world") and not rows.has("New world…"), "the tablet's File has no WORLD band (its World holds it, IA-7)")
 		await _close_menus()
 		var w := await _open_by_click("World")
 		_ok(w != null and w.visible, "a real click on World opens it (tablet)")
 		if w != null:
 			var wr := _texts(w)
-			_ok(wr == ["Generate world", "Reset generation parameters", "Reset one stage", "Generation pipeline", "Sculpt", "Seed & size…"],
-				"the tablet's World holds the WORLD domain's rows only, Generate world first (got %s)" % str(wr))
+			## IA-7 (Ruling IK, proposal 4.1): File's WORLD band, then the two mode rows and Seed & size….
+			_ok(wr == ["New world…", "Generate world", "Reset generation parameters", "Reset one stage", "New world from selection…", "Generation pipeline", "Sculpt", "Seed & size…"],
+				"the tablet's World is File's WORLD band plus its mode rows (got %s)" % str(wr))
 			var gi := _index_of(w, "Generate world")
 			_ok(gi >= 0 and w.get_item_accelerator(gi) == (KEY_MASK_CTRL | KEY_R) and w.get_item_id(gi) == 710,
 				"World ▸ Generate world is id 710 on Ctrl+R")
@@ -445,8 +446,18 @@ func _window() -> void:
 	_ok(ri >= 0 and ri + 1 < rows.size() and rows[ri + 1] == "Context panel" and not rows.has("Right dock"),
 		"the region row reads Show Context panel (IA-3) and the Context panel submenu sits directly under it (got %s)" % str(rows.slice(maxi(ri, 0), ri + 2)))
 	## IA-4: MAP VIEW leads the menu, its four new rows on their keys.
-	_ok(rows.slice(0, 4) == ["Fit world", "Zoom in", "Zoom out", "Layers…"], "IA-4: Window opens on Fit world, Zoom in, Zoom out, Layers… (got %s)" % str(rows.slice(0, 4)))
+	## IA-7 (Ruling IK, proposal 4.1): on the short tablet bar Fit world is ☰'s own top-level row, so ☰ ▸ Window starts
+	## at Zoom in there; elsewhere Window opens on all four.
+	var short := _mode == "tablet" and _menu_button("☰") != null
+	var want_top: Array = ["Zoom in", "Zoom out", "Layers…"] if short else ["Fit world", "Zoom in", "Zoom out", "Layers…"]
+	_ok(rows.slice(0, want_top.size()) == want_top, "IA-4/IA-7: Window opens on %s (got %s)" % [str(want_top), str(rows.slice(0, 4))])
+	if short:
+		var bp := _menu_button("☰").get_popup()
+		var fk := _index_of(bp, "Fit world")
+		_ok(fk >= 0 and bp.get_item_accelerator(fk) == (KEY_MASK_CTRL | KEY_0) and bp.get_item_id(fk) == 67, "IA-7: ☰ ▸ Fit world is id 67 on Ctrl+0")
 	for e in [["Fit world", KEY_MASK_CTRL | KEY_0, 67], ["Zoom in", KEY_MASK_CTRL | KEY_EQUAL, 68], ["Zoom out", KEY_MASK_CTRL | KEY_MINUS, 69]]:
+		if short and String(e[0]) == "Fit world":
+			continue
 		var k := _index_of(p, String(e[0]))
 		_ok(k >= 0 and p.get_item_accelerator(k) == int(e[1]) and p.get_item_id(k) == int(e[2]),
 			"IA-4: Window ▸ %s is id %d on %s" % [e[0], int(e[2]), OS.get_keycode_string(int(e[1]))])

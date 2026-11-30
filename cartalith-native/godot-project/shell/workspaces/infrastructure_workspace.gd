@@ -1057,7 +1057,8 @@ func build_travel_into(parent: Control) -> void:
 	_fill_logistics(_logistics_body)
 
 	var lib := DccWidgets.section(parent, "Travel library")
-	var b := DccWidgets.action(lib, "Travel library… (⇧L)", func(): app.open_travel_library())
+	## D-6 (Ruling IK): the caption reads the row's live key, never a literal "(⇧L)" a rebind would falsify.
+	var b := DccWidgets.action(lib, "Travel library…" + DccMenus.travel_library_key_suffix(), func(): app.open_travel_library())
 	DccWidgets.as_command(b, "travel_library", "Travel library…")
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.tooltip_text = "Animals, mounts, vehicles, vessels and saved party set-ups -- the reference tables the planner draws its speeds and loads from."
@@ -1455,7 +1456,7 @@ func _fill_roads(parent: Control) -> void:
 	_build_road_gaps(sec)
 	var roads := bridge.roads()
 	if roads.is_empty():
-		DccWidgets.note(sec, "No roads -- generate a world first (World ▸ Generate).")
+		DccWidgets.note(sec, "No roads -- generate a world first (WORLD dock ▸ Generate).")
 	else:
 		## `bridge.roads()` now carries hand-drawn ways alongside the
 		## generated tiers (`get_roads()`, IN-02), so the tier tally below

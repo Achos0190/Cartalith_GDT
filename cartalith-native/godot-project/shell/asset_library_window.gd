@@ -168,7 +168,7 @@ const FAMILIES: Array[Dictionary] = [
 		"anchor": "center", "texture": false, "size": 256,
 		"slots": ["fortified", "mining", "port", "administrative", "trade_hub",
 			"military", "religious"]},
-	{"key": "poi", "code": "PI", "title": "Points of interest", "group": "Structures",
+	{"key": "poi", "code": "PI", "title": "Pins", "group": "Structures",  ## P-12 (Ruling IK): "Points of interest" until IA-6
 		## The Library's own 10-slot `poi` vocabulary (`lake`/`bridge`
 		## included) -- not the narrower 8-slot `PACK_POI_SLOTS` a pack
 		## *imports* against. `library.rs`'s own doc comment: those two "can
@@ -4669,7 +4669,7 @@ func _export_pack_confirmed() -> void:
 	## root exists, both follow it.
 	DccBrowseDialog.choose_save_path(self, "Export pack .zip", "zip",
 		DccSettings.storage_root("asset_packs"),
-		"one .zip, %d bytes, importable by Assets ▸ Import pack…" % bytes.size(),
+		"one .zip, %d bytes, importable by Assets ▸ Import asset pack .zip…" % bytes.size(),
 		suggested, func(path: String): _overwrite_guard(path, func():
 			var f := FileAccess.open(path, FileAccess.WRITE)
 			if f == null:

@@ -266,7 +266,7 @@ func _build_mode_buttons(row: HBoxContainer) -> void:
 		b.custom_minimum_size.y = 22
 		if m != "measure" and not bridge.has_world:
 			b.disabled = true
-			b.tooltip_text = "Sculpt and Paint edit a generated world; generate one first (World ▸ Generate)."
+			b.tooltip_text = "Sculpt and Paint edit a generated world; generate one first (WORLD dock ▸ Generate)."
 
 ## Handler for a mode button: stores `mode`, arms the same tool id on the app, and redraws unconditionally. The unconditional `rebuild()` is deliberate because `arm_tool` does nothing when the id is already armed, so `_on_tool_armed` would not fire.
 func _select_mode(m: String) -> void:

@@ -53,7 +53,7 @@ map looks). The menus are File, Edit, Assets, Records, Story, Preferences, Windo
 - **Auto-populate**: a new world can come with settlements, routes, landmarks and names already placed. Each can be
   turned off. *All; on.*
 - **Generation pipeline** (WORLD ▸ Generate): every parameter is grouped by stage: Planet, Geology, Hydrology, Climate
-  and Ecology. Edit and re-run, or reset one stage (Edit ▸ Reset one stage). *All.*
+  and Ecology. Edit and re-run, or reset one stage (File ▸ Reset one stage). *All.*
 - **New world from selection**: make a new, more detailed world from a region of the current one. *All.*
 - **Import a heightmap** (PNG), as elevation with tectonics inferred from it. *All.*
 - **Centre the world**: rotates a whole-world map so its seam falls in open ocean. *All.*
@@ -124,7 +124,7 @@ map looks). The menus are File, Edit, Assets, Records, Story, Preferences, Windo
 - **River and harbour towns**: towns stand on the drawn river's bank and use its width, stretch along their river, reach
   across with bridges (ferries on wide water), and harbour towns face their sea. Villages grow as street villages and
   walls hug the built-up area. *On.*
-- **Frozen towns**: freeze a town from the City Viewer, or by placing a point of interest, label or measurement inside
+- **Frozen towns**: freeze a town from the City Viewer, or by placing a pin, label or measurement inside
   it. Its plan is then kept in the save. Records ▸ Check frozen towns… and Re-lay all frozen towns… manage them. *All.*
 - **Landmarks**: over 40 kinds placed where the terrain and history put them: peaks, gorges, waterfalls, mountain passes,
   fords, harbours, mines, forts, shrines, ruins and more. They have their own types window (Assets ▸ Landmark
@@ -146,7 +146,7 @@ map looks). The menus are File, Edit, Assets, Records, Story, Preferences, Windo
   over the years. *All.*
 - **Timeline and collapse/recovery**: record years, run a collapse-and-recovery simulation, and step the map through
   time. Political history of a place and faction history are in the Story menu. *All.*
-- **Conflicts and campaigns** (Story ▸ Conflicts…, Draw a conflict): drawn wars with sides and their manpower. *All.*
+- **Conflicts and campaigns** (Story ▸ Conflicts…, and the CIVIL palette's Conflict tool): drawn wars with sides and their manpower. *All.*
 - **Name styles from CSV** (Records ▸ Name styles…): your own naming lists for places. *All.*
 
 ---
@@ -169,8 +169,8 @@ map looks). The menus are File, Edit, Assets, Records, Story, Preferences, Windo
 - **Layers**: settlements, ways and routes, sea routes, town layouts at deep zoom, landmarks, conflicts, provinces and
   territory, each switchable. *All.*
 - **Labels** (L) and **icons** (I), placed by hand or generated with the world's names. *All.*
-- **Pin palette and points of interest**: place any pin kind by hand from a searchable palette, including custom pins
-  from your asset library. Marker style can be pins, circles, icon pins or painted pins. *All.*
+- **Pins**: place any pin kind by hand from a searchable palette, including custom pins
+  from your asset library. Marker style (CARTO ▸ Style) can be pins, circles, icon pins or painted pins. *All.*
 
 ### Assets
 - **Asset library** (Assets menu): import asset packs (.zip) or folders of art, slice sprite sheets, compare packs, manage
@@ -227,7 +227,7 @@ map looks). The menus are File, Edit, Assets, Records, Story, Preferences, Windo
 - **Cartwheel**: an 8-slot tool ring at the pointer (Q, or hold). *Desktop and tablet.*
 - **Context panel**: a right dock with Inspect, Note and Ask plus modules you arrange as tabs. *All; a sheet on the phone.*
 - **Quick bar**: pin any command to the top bar (Preferences ▸ Quick bar…). *All.*
-- **Find on map** (Edit ▸ Find on map…) finds places, and a `.` prefix searches commands. Keyboard shortcuts can be
+- **Search** (Edit ▸ Search…, Ctrl+F; "Find on map" until Ruling IK) finds places, and a `.` prefix searches commands. Keyboard shortcuts can be
   rebound, and Help has a gesture reference. *Shortcuts: desktop; the rest: all.*
 - **Panels in their own windows**, for a second monitor (Preferences ▸ Open panels in their own window). *Desktop only;
   off by default.*
@@ -297,7 +297,7 @@ notes, is `archive/PORT_ONLY_FEATURES.md`.
 | Desktop, tablet and phone layouts | Improved | `shell/dcc_theme.gd` (`is_touch`, `is_tablet`, `is_phone`, touch tokens); `phone_menu.gd` |
 | Command search | New | `shell/command_index.gd` |
 | Rebindable keyboard shortcuts | New | `shell/shortcuts_dialog.gd`; `menus.gd::_bind_accelerator` |
-| Find on map | New | `shell/place_search.gd`; Edit ▸ Find on map… |
+| Search (was Find on map) | New | `shell/place_search.gd`; Edit ▸ Search… |
 | Measure tools | New | `cartalith-spatial/src/measure.rs`; `measure_bridge.rs`; `shell/global_tools.gd::MEASURE_MODES`, `section_strip.gd` |
 | Undo history and redo | Improved | `app.gd::open_undo_history`, `right_dock.gd::show_history`; `EngineBridge.redo_available` |
 | Unified tool bar | Improved | `shell/tool_bar.gd` |

@@ -560,6 +560,70 @@ back in a sheet), no resume after a rebuild, Save left enabled with the Ctrl+B g
 `ConfigFile` write. The phone's disabled Save keeps the accent fill of `DccWidgets.action`'s primary style (dim text):
 disabled, but louder than the desktop's grey. `cargo test --workspace --no-fail-fast`: 292 suites, 9 346 passed, 0 failed.
 
+### Menu reorganisation IA-6 and IA-7 (2026-11-30)
+
+Ruling IK's seventh and eighth milestones (`MENU_REORGANISATION_PROPOSAL.md` sections 4, 6.7 and 8). Grouping, names and
+placement only; no graphics from the mockup. Every menu row keeps its id. Read at the symbols:
+- **IA-6, one name "Pins" (P-12).** The CARTO tool, its Context panel section and title fallback, the card's rename and
+  delete lines, the strip hint, the place-search and vault fallbacks, the right dock's icon-family label, the Asset
+  library's family (`asset_library_window.gd`, "Points of interest" before) and the status line (`app.gd::tool_word`:
+  "Pins armed", never "Poi armed") all read Pins; the hand-placed icon rows of the landmark filter read "pin icons".
+  "Point of interest" and "POI" are search aliases that arm the Pins tool (`command_index.gd::EXTRAS`); "Find on map"
+  stays IA-3's alias of Search…. `actions.rs` already called the tool Pins, and no menu title changed, so the
+  assistant's catalogue is unchanged.
+- **D-6.** The WORLD dock's Travel library button and the journey planner's two notes read the live key of Story ▸
+  Travel library… (`DccMenus.travel_library_key_suffix`, " (Shift+L)" or nothing on touch, rebinds followed) instead of
+  a literal "(⇧L)".
+- **T-1 to T-10.** Each stale path in a user-visible string is rewritten: Assets ▸ Import asset pack .zip… (CARTO's
+  three, the Asset library's export line), Story ▸ Travel library…, Records ▸ Markdown vault…, the vault window's Refresh
+  index button, "Export this region…" (the right dock's region action), CARTO ▸ Colours ▸ Colour management, and "WORLD
+  dock ▸ Generate" for every "World ▸ Generate" (seven strings). The Run pipeline alias's blurb names the short bar's
+  World menu.
+- **IA-7, the short tablet bar.** World is File's WORLD band built by the one function File uses
+  (`menus.gd::_build_world_band`: New world…, Generate world, Reset generation parameters, Reset one stage ▸, New world
+  from selection…) plus Generation pipeline, Sculpt and Seed & size…; File leaves the band out on that bar. ☰ has **Fit
+  world** (Ctrl+0) at its top level (`_build_fit_world_row`), and its Window submenu leaves Fit world out, so id 67 is one
+  row per bar. The World popup routes 10, 18 and 600 through `_on_file` (not `_on_edit` as well: both answer 600).
+- **IA-7, the phone.** The phone's menu exceptions are one table, `menus.gd::PHONE_ABSENT` (4.3's seven groups) and
+  `PHONE_ONLY` (Gesture reference…), asked through `_phone_omits(key)` by every builder that drops a row; no menu builder
+  tests `is_phone()` to drop a row any more.
+- **Documents (risk 8).** `FEATURES.md` (Search, Pins, File ▸ Reset one stage, the Conflict tool, CARTO ▸ Style),
+  `DESIGN_HANDOFF.md` and `TABLET_UI_SPEC.md` (the short bar as built), `ANDROID_UI_SPEC.md` (the exceptions table) and
+  a dated-cut note at the top of `MENU_FUNCTION_AUDIT.md`.
+- **Bars.** `tools/ia6_string_scan.py shell`: **0** user-visible literals naming an old path or name (the T table's
+  Today column, "Point of interest", "POI", "Find on map"; it found 61 on `2355d260`); its self-test sees a planted hit.
+  `tools/ia0_menu_dump.gd` on the four forms (desktop 1 600 x 900; wide tablet 1 700 x 1 000 and short tablet 1 100 x
+  950 at density 1.0; phone 450 x 975 at density 1.171875): menu rows 341, 383, 392, 363 (unchanged), IA-0's bars PASS
+  on each (0 shared `menu:` keys, every pinnable key resolves to its own row). `tools/ia7_dump_diff.py` against IA-3's
+  dumps: RESULT PASS: 0 command-id changes on every form; the only path changes are the short bar's literal three (New
+  world… and New world from selection… File -> World, Fit world ☰ ▸ Window -> ☰); the only text change the Pins family's
+  Icon families row; accelerators unchanged (38, 36, 36, 34); the short World equals File's 15-row band plus the three
+  rows; the phone equals the desktop minus exactly the 18 rows of 4.3, plus only Gesture reference… and the touch rows
+  (Handedness, UI scale, the pen link). `tools/ia3_dump_diff.py` against IA-2's: PASS on desktop, wide tablet and phone;
+  on the short tablet its two failures are exactly IA-7's moves of ids 10 and 18.
+- **Real input** (`tools/ia7_menu_drive.gd`, extending IA-3's drive): each form opens every menu of its bar by a real
+  click or finger, one frame each, opened and looked at (desktop 8, wide tablet 8, short tablet 5, phone 8 through
+  MENU); the index holds the tool as "Pins", and "Point of interest", "POI" and "Find on map" once each as running
+  aliases, the first arming the Pins tool; on the desktop the status line reads "Pins armed". Short tablet: File has no
+  New world… row, World ▸ Reset generation parameters put a moved parameter back, World ▸ New world… opened the dialog,
+  ☰ ▸ Fit world returned the zoom to `reset_view`'s (1.57913 vs 1.57913 after 2.87796). 0 failed on each form (the two
+  tablet runs were made before the status-line check and the Asset library family rename were added; the desktop and
+  phone runs are on the final tree).
+- **Mutants** (exact literal, restored in a `finally`), each KILLED: the "Point of interest" alias retitled (the drive:
+  found 0 times); `tool_word` returning `id.capitalize()` (the drive: the status line reads "Poi armed");
+  `_phone_omits` returning false (the dump diff: 18 phone ids gained, 5 failures); World's `_build_world_band(p)` call
+  deleted (the dump diff: 14 ids lost on the short bar); the right dock's "Export this region…" put back to "Send to
+  Data ▸ Export" (the scan: HITS 1).
+- **Probes updated and re-run:** `_pc9menus` (the short bar's World and File, ☰ ▸ Fit world): desktop 105/0, short
+  tablet (1 024 x 768) 93/0, phone 9/0; `_fl2` (the tool's index title is Pins) 63/0; `_sessionmode` (New world… and
+  New world from selection… are World's on the short bar) desktop 53 checks, 1 failed, the same "kept: the Journey
+  planner opens" failure IA-3 recorded on `origin/main` (not this change). Not re-run: the IA-3 set's other probes,
+  whose rows IA-6/IA-7 do not move.
+- **Not done:** user-visible Rust strings still say "point of interest" (`poi_bridge.rs::NOUN` in error text,
+  `pack_report.rs` family label "Points of interest", the vault template heading `template.rs`); the vault heading is a
+  folder name in users' vaults, so renaming it needs a migration decision.
+- Evidence: `cartalith-native/docs/evidence/menu-reorg-ia7/`.
+
 ### Menu reorganisation IA-5 (2026-11-30)
 
 Ruling IK's sixth milestone (`MENU_REORGANISATION_PROPOSAL.md` 3.1 to 3.3, section 8 row IA-5; Q6, Q7 and Q13 at their

@@ -1,0 +1,22 @@
+completed 
+IA3|FORM|asked=tablet booted=tablet dp=(1100.0, 950.0) canvas=(1100.0, 950.0)
+IA3|PASS|booted as tablet (asked tablet)
+IA3|PASS|a world is up
+IA3|PASS|the Pins tool is indexed as "Pins" (["Pins"])
+IA3|PASS|the old title 'Point of interest' is found once, as an alias that runs a row (1)
+IA3|PASS|the Point of interest alias arms the Pins tool (, armed poi)
+IA3|PASS|the old title 'POI' is found once, as an alias that runs a row (1)
+IA3|PASS|the old title 'Find on map' is found once, as an alias that runs a row (1)
+IA3|PASS|the short bar's File leaves the WORLD band out (["PROJECT", "Open projectâ€¦", "Recent worlds"])
+IA3|PASS|World opens with the band (["New worldâ€¦", "Generate world", "Reset generation parameters"])
+IA3|PASS|World â–¸ Reset generation parameters put sea_level back
+IA3|PASS|World â–¸ New worldâ€¦ opened the New world dialog
+IA3|ZOOM|fit=1.57913 off=2.87796 after=1.57913
+IA3|PASS|positive control: the set-up moved the zoom off the fit
+IA3|PASS|â˜° â–¸ Fit world returned the zoom to reset_view's (1.57913 vs 1.57913)
+IA3|PASS|â˜° opened by real input
+IA3|PASS|File opened by real input
+IA3|PASS|World opened by real input
+IA3|PASS|Records opened by real input
+IA3|PASS|Story opened by real input
+IA3|DONE fails=0

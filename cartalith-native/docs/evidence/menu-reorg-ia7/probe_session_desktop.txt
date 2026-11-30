@@ -1,0 +1,77 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build a203b9e13c30
+ERROR: Couldn't open directory at path "C:/cw/ia67_scratch/root/probe_appdata/a/Godot/app_userdata/cartalith_drive_scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5372)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2842)
+SESSION form=desktop_1366x768 touch=false
+SESSION ok    boots with Session mode off
+SESSION ok    Window ▸ Session mode is a check row
+SESSION ok    it sits directly after Workspace, below the region toggles (IA-3)
+SESSION ok    its accelerator is Ctrl+Shift+M and it is rebindable  -- Ctrl+Shift+M
+SESSION ok    the row's tooltip names 'New world'
+SESSION ok    the row's tooltip names 'Reset generation parameters'
+SESSION ok    the row's tooltip names 'Workspace ▸ World'
+SESSION ok    the row's tooltip names 'Generate'
+SESSION ok    the row's tooltip names 'Sculpt'
+SESSION ok    the row's tooltip names 'timeline bar'
+SESSION ok    the row's tooltip names 'Journey planner'
+SESSION ok    the row's tooltip names 'Story menu'
+SESSION ok    the row's tooltip names 'Not remembered across restarts'
+SESSION ok    the row's tooltip names 'undo history'
+SESSION ok    Ctrl+Shift+M is used by exactly one row on the whole bar  -- ["Window > Session mode"]
+SESSION ok    Help ▸ Keyboard shortcuts lists Session mode
+SESSION ok    generating: turning Session mode on is refused
+SESSION ok    generating: the refusal says a generation is running  -- A generation is running. Session mode waits for it: turn it on when the run finishes.
+SESSION ok    the probe world exists
+SESSION ok    open sculpt draft: turning Session mode on is refused
+SESSION ok    open sculpt draft: the refusal names the draft  -- A sculpt or paint draft is not committed yet, and its Commit and Discard are in WORLD, which Session mode hides. Commit or discard it first.
+SESSION prior layout {"detent":"peek","domain":"world","mode":"b","rail_expanded":true,"regions":{"60":true,"61":false,"62":true,"63":true,"64":true}} modes { "world": "b", "civilization": "landmarks", "cartography": "labels" }
+SESSION ok    control state: the WORLD mark is drawn with the gate down (positive control)  -- @VBoxContainer@/@HBoxContainer@/@HBoxContainer@/@PanelContainer@/@VBoxContainer@/@VBoxContainer@/@MarginContainer@/@VBoxContainer@/@Button@
+SESSION ok    control state undone: the arrangement is the prior one again  -- {"detent":"peek","domain":"world","mode":"b","rail_expanded":true,"regions":{"60":true,"61":false,"62":true,"63":true,"64":true}}
+SESSION ok    the toggle turned Session mode on  -- Session mode on: WORLD is hidden. Ctrl+Shift+M turns it off.
+SESSION ok    Window ▸ Session mode reads checked
+SESSION ok    the gate hides the WORLD mark  -- @VBoxContainer@/@HBoxContainer@/@HBoxContainer@/@PanelContainer@/@VBoxContainer@/@VBoxContainer@/@MarginContainer@/@VBoxContainer@/@Button@
+SESSION ok    the gate hides the hairline that would lead the rail  -- @VBoxContainer@/@HBoxContainer@/@HBoxContainer@/@PanelContainer@/@VBoxContainer@/@VBoxContainer@/@MarginContainer@/@VBoxContainer@/@ColorRect@
+SESSION ok    the gate hides nothing else (3 controls gone)  -- []
+SESSION ok    the gate shows nothing new  -- []
+SESSION ok    the menu rows the gate changed are exactly the listed ones  -- changed=["File > Generate world", "File > New world from selection…", "File > New world…", "File > Reset generation parameters", "File > Reset one stage", "Window > Workspace > World"]
+SESSION ok    each gated row is disabled with the Session reason
+SESSION ok    the shell left WORLD for CIVIL ▸ Journey planner  -- civilization
+SESSION ok    refused: selecting WORLD (rail mark, Window ▸ Workspace, any jump)  -- Session mode is on, so WORLD (generation and sculpt) is hidden. Window ▸ Session mode, Ctrl+Shift+M, turns it off.
+SESSION ok    refused: a WORLD rail node, and WORLD's mode is not rewritten  -- b
+SESSION ok    refused: a jump to a WORLD category
+SESSION ok    refused: New world from a non-menu route (open-project / phone picker tile)  -- Session mode is on, so New world is hidden. Window ▸ Session mode, Ctrl+Shift+M, turns it off.
+SESSION ok    no menu refresher re-enables a gated row  -- []
+SESSION ok    rail expansion: no WORLD header or node is drawn, CIVIL's are
+SESSION ok    kept: the timeline bar
+SESSION ok    kept: the Story menu
+SESSION ok    kept: the map
+SESSION FAIL  kept: the Journey planner opens  -- inspect
+SESSION ok    the toggle turned Session mode off  -- Session mode off.
+SESSION ok    off restores the prior layout byte for byte  -- before={"detent":"peek","domain":"world","mode":"b","rail_expanded":true,"regions":{"60":true,"61":false,"62":true,"63":true,"64":true}} after={"detent":"peek","domain":"world","mode":"b","rail_expanded":true,"regions":{"60":true,"61":false,"62":true,"63":true,"64":true}}
+SESSION ok    off restores every domain's mode  -- { "world": "b", "civilization": "landmarks", "cartography": "labels" }
+SESSION ok    off restores every menu row's disabled state and tooltip  -- []
+SESSION ok    the generation parameters are untouched
+SESSION ok    the undo ledger is untouched
+SESSION ok    off: the WORLD mark is drawn again
+SESSION ok    the table-side change persisted as the Session layout (status bar hidden)  -- {"detent":"peek","domain":"civilization","mode":"planner","rail_expanded":false,"regions":{"60":true,"61":true,"62":true,"63":false,"64":true}}
+SESSION ok    Session is listed in Window ▸ Layouts
+SESSION ok    on again: the stored Session layout is applied (status bar hidden)
+SESSION ok    off again: the prior layout byte for byte
+SESSION RESULT 53 checks, 1 failed (desktop_1366x768)
+WARNING: 1 RID of type "CanvasItem" was leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2733)
+WARNING: 12 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

@@ -3116,7 +3116,7 @@ func _build_sculpt(parent: Control) -> void:
 
 	if not bridge.has_world:
 		var sec := DccWidgets.section(parent, "Sculpt")
-		DccWidgets.note(sec, "Generate a world first -- the Sculpt editor is created fresh per generated world (World ▸ Generate).")
+		DccWidgets.note(sec, "Generate a world first -- the Sculpt editor is created fresh per generated world (WORLD dock ▸ Generate).")
 		return
 	var globals_now := bridge.sculpt_get_globals()
 	if globals_now.is_empty():

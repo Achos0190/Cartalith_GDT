@@ -1704,7 +1704,7 @@ func _rebuild_party_form() -> void:
 	_toggle_field(route_group, "Respect seasonal closures (winter passes)", "seasonal_closures", true)
 
 	var footer := DccTheme.mono_label(
-		"party set-ups live in Story ▸ Travel library… (⇧L); apply or capture one from the tool options bar above",
+		"party set-ups live in Story ▸ Travel library…%s; apply or capture one from the tool options bar above" % DccMenus.travel_library_key_suffix(),
 		"text_ghost", DccTheme.FS_TINY)
 	footer.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	var footer_pad := MarginContainer.new()
@@ -1967,7 +1967,7 @@ func _unslotted_note() -> String:
 		names.append(String(row.get("name", "")))
 	if names.is_empty():
 		return ""
-	return ("Not offerable: %s. JpParty has four fixed species slots (donkey/mule/camel/horse) and no generic animal-count map, so a wholly new species has nowhere to sit. Set \"Substitutes for\" on it (Data ▸ Travel library ⇧L) to the id of the built-in species it stands in for — it then occupies that slot with its own capacity, speed, fodder, water and terrain table. Seasonal physiology and desert food/water multipliers still come from the substituted species: TRAVEL_LIBRARY_SPEC.md §3.1 carries no fields for either." % ", ".join(names))
+	return ("Not offerable: %s. JpParty has four fixed species slots (donkey/mule/camel/horse) and no generic animal-count map, so a wholly new species has nowhere to sit. Set \"Substitutes for\" on it (Story ▸ Travel library…%s) to the id of the built-in species it stands in for — it then occupies that slot with its own capacity, speed, fodder, water and terrain table. Seasonal physiology and desert food/water multipliers still come from the substituted species: TRAVEL_LIBRARY_SPEC.md §3.1 carries no fields for either." % [", ".join(names), DccMenus.travel_library_key_suffix()])
 
 ## Mount picker, library-backed. Selecting a custom entry sets both the
 ## engine's `mount_animal` species key AND that species' definition slot --

@@ -2320,7 +2320,7 @@ func _build_civilizations() -> void:
 		"Settlement placement is not a separate pass in this port: "
 		+ "compute_civilisation runs inside generate(), reading the finished "
 		+ "terrain, climate and biome fields. So the act v3 draws here is "
-		+ "World ▸ Generate, and what is tunable is the placement model -- "
+		+ "the WORLD dock ▸ Generate, and what is tunable is the placement model -- "
 		+ "biome carrying-capacity, the imperial-seat tier, village seeding, "
 		+ "urban layouts and the recovery phase -- which lives in File ▸ New "
 		+ "world ▸ Generation because it is a creation-time choice.")
@@ -2674,7 +2674,7 @@ func _fill_settlements(parent: Control) -> void:
 	var sec := DccWidgets.section(parent, "Roster")
 	var settlements := bridge.settlements()
 	if settlements.is_empty():
-		DccWidgets.note(sec, "No settlements -- generate a world first (World ▸ Generate).")
+		DccWidgets.note(sec, "No settlements -- generate a world first (WORLD dock ▸ Generate).")
 		_build_settlement_diagnostics(parent)
 		return
 
@@ -3134,7 +3134,7 @@ func _build_settlement_gaps(parent: Control) -> void:
 		+ "civilisation, which measured about 1.0 s at 512², 1.6 s at 1024² and 4.2 s at 2048².")
 	_populate_note = DccWidgets.note(pop_sec,
 		"Keeps the terrain and re-derives the people on it. To re-roll the land as well, "
-		+ "use World ▸ Generate.")
+		+ "use the WORLD dock ▸ Generate.")
 	## F24 (owner finding 2026-11-21): village seeding after the first generation.
 	_seed_villages_btn = DccWidgets.action(pop_sec, "Seed villages", _seed_villages)
 	DccWidgets.as_command(_seed_villages_btn, "seed_villages", "Seed villages")

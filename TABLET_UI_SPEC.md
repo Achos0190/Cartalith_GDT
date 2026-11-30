@@ -295,6 +295,13 @@ Template lines 56–79. Row: `gap:4px`, `padding:0 10px 0 6px`,
 | separator | `height:1px`, `background:var(--div)`, `margin:5px 0` |
 | section head | `padding:7px 16px 3px`, `var(--m2)`, `letter-spacing:.2em`, `var(--dis)` |
 
+**Since Ruling IK (IA-7, 2026-11-30):** the short bar is `☰ · File · World · Records · Story` (Ruling DY); World is
+File's WORLD band (New world…, Generate world, Reset generation parameters, Reset one stage ▸, New world from
+selection…, built by `menus.gd::_build_world_band`, the function File uses elsewhere) plus Generation pipeline,
+Sculpt and Seed & size…; File leaves the band out on that bar; ☰ gains Fit world (Ctrl+0) at its top level and its
+Window submenu leaves Fit world out. A tablet 1 180 dp wide or more has the desktop's eight menus. The paragraph
+below is the earlier build.
+
 **How the shell builds it.** `menus.gd`'s tablet branch builds the canvas's
 three menus plus ☰ (its "Tablet only: the ☰ overflow and the World menu"
 block): File and Data are the shipped menus; World is built from canvas rows
@@ -318,7 +325,7 @@ command off the menu bar").
 | | `Save as…` | `Save as…` |
 | | `Revert to saved` | `Revert to last save` |
 | | `Export map…` `⇧⌘E` | the Data manager's Export routes (`data_manager_window.gd`: Export ▸ Maps / GIS / World data); no menu row of this name. The 16K/32K single-image export is `EXPORT_SCOPE.md`'s (un-shelved by ruling 15, resumed by Ruling AP) |
-| | `Export data…` | nearest is Data ▸ `World data tables…` |
+| | `Export data…` | nearest is Records ▸ `World data tables…` |
 | | `Close world` (danger) | `Close project` (Ctrl+W) |
 | World | `Run pipeline` `⌘R` | `Run pipeline` (Ctrl+R) — the WORLD dock's RUN button's action (`world_workspace.gd::_regenerate_live()`) |
 | | `Run from stale` | not a separate command — the RUN button relabels; omitted rather than fabricated |
@@ -622,7 +629,7 @@ a trace group, presets, saved journeys and stage overrides the canvas does not
 draw.
 
 **The delta is the framing.** The canvas makes the planner a third top-level
-screen reached from `Data ▸ Journey planner`; the shell arms it as a tool inside
+screen reached from `Data ▸ Journey planner` (today Story ▸ Journey planner…); the shell arms it as a tool inside
 CIVIL and swaps the domain region. Converting it means giving `DccShell` a
 screen-level state **above** the domain layer, which it does not have.
 

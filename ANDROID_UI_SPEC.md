@@ -1,5 +1,9 @@
 # ANDROID_UI_SPEC.md — the phone canvas, inventoried against the shell
 
+**Menus (Ruling IK, IA-7, 2026-11-30):** the MENU sheet re-presents the desktop's eight menus row for row; the
+rows it leaves out, and the one it adds, are coded in one table, `menus.gd::PHONE_ABSENT` / `PHONE_ONLY`
+(`MENU_REORGANISATION_PROPOSAL.md` 4.3), checked by `tools/ia7_dump_diff.py`. The CARTO tool is named Pins.
+
 **What this is:** the phone design canvas walked screen by screen, with the
 canvas's own figures, the engine or shell symbol each element maps onto, and
 every place this build deliberately departs from the canvas and why. It also

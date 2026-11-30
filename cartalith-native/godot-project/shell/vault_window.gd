@@ -1779,7 +1779,7 @@ func _resolve_entity(kind: String, id: int) -> Dictionary:
 				var pd: Dictionary = it
 				if int(pd.get("id", -1)) == id:
 					var pname := String(pd.get("name", ""))
-					return {"name": pname if pname != "" else String(pd.get("kind_label", "Point of interest")),
+					return {"name": pname if pname != "" else String(pd.get("kind_label", "Pin")),
 						"x": float(pd.get("x", 0.0)), "y": float(pd.get("y", 0.0))}
 		"culture":
 			## VE-9. A culture is addressed by its `CIV_CULTURES` index (`get_cultures`' `id`), has no map

@@ -226,6 +226,11 @@ func call_arming_from_map(cb: Callable) -> void:
 	cb.call()
 	_arm_from_map = false
 
+## The word a status line uses for tool `id`: "Pins" for `poi` (P-12, Ruling IK, IA-6: one name everywhere a user
+## reads it, as the palette and the tool fan already say), the id capitalised otherwise. Never returns the engine's "Poi".
+static func tool_word(id: String) -> String:
+	return "Pins" if id == "poi" else id.capitalize()
+
 ## Arms tool `id` globally -- the one entry every palette cell, key, menu row and
 ## workspace funnels through (`DccWidgets.tool_strip()`, `global_tools.gd`,
 ## `journey_planner_view.gd`). No-op when `id` is already armed, so callers that
@@ -273,7 +278,7 @@ func arm_tool(id: String) -> void:
 	if bridge != null and bridge.generating:
 		_arm_pending = true
 		_sync_tool_strip(id)
-		set_status("hint", "%s armed — its controls appear when the world finishes generating" % id.capitalize(), "text_ghost")
+		set_status("hint", "%s armed — its controls appear when the world finishes generating" % tool_word(id), "text_ghost")
 		return
 	_complete_arm(id)
 
@@ -302,7 +307,7 @@ func _complete_arm(id: String) -> void:
 	if id != "journey" and timeline_row != null and timeline_bar != null and timeline_bar.visible \
 			and timeline_row.get_child_count() == 0:
 		_fill_timeline_strip()
-	set_status("hint", "" if id == "inspect" else "%s armed — Esc to release" % id.capitalize(), "text_ghost")
+	set_status("hint", "" if id == "inspect" else "%s armed — Esc to release" % tool_word(id), "text_ghost")
 
 ## Replays the `tool_armed` emit that `arm_tool` deferred while the engine was busy.
 ## Connected (through `call_deferred`, so every synchronous `generation_finished` listener
@@ -533,7 +538,7 @@ func _on_map_clicked(gx: float, gy: float) -> void:
 func _map_input_busy() -> bool:
 	if bridge == null or not bridge.generating:
 		return false
-	set_status("hint", "Not done: %s on the map -- the world is generating. Try again when it finishes." % armed_tool.capitalize(), "warn")
+	set_status("hint", "Not done: %s on the map -- the world is generating. Try again when it finishes." % tool_word(armed_tool), "warn")
 	return true
 
 ## `viewport.map_dragged` sink: forwards to the armed tool's drag handler, if any (dropped
@@ -3806,7 +3811,7 @@ func _on_workspace_changed(id: String) -> void:
 			## with its own richer row the moment one of its tools arms.
 			"civilization": _tool_options_simple("CIVIL · INSPECT",
 				## POI is not offered: it has no engine call (`civ_tools_bridge.rs`).
-				"Settlement, Territory, Way and Route tools are armed from the tool bar above. Points of interest cannot be placed yet.")
+				"Settlement, Territory, Way and Route tools are armed from the tool bar above. Pins cannot be placed yet.")
 		_refresh_rail_foot()
 	## The collapsed left dock's line, from whichever dock is now in the frame.
 	## `WorldWorkspace` was the shell's only writer of it until 2026-09-05, so

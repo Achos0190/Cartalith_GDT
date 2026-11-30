@@ -301,7 +301,7 @@ func _add_pois(pois: Array) -> void:
 	for p in pois:
 		var d: Dictionary = p
 		var named := String(d.get("name", "")).strip_edges()
-		var kind_label := String(d.get("kind_label", "Point of interest"))
+		var kind_label := String(d.get("kind_label", "Pin"))
 		_rows.append({
 			"name": named if named != "" else kind_label,
 			"kind": "poi",

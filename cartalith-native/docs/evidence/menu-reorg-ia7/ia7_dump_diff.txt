@@ -1,0 +1,14 @@
+DIFF|RENAMED|desktop|201003|Points of interest   0/10 -> Pins   0/10
+DIFF|FORM|desktop|rows 341 -> 341|command ids 291|accelerators 38
+DIFF|RENAMED|tablet_wide|201003|Points of interest   0/10 -> Pins   0/10
+DIFF|FORM|tablet_wide|rows 383 -> 383|command ids 323|accelerators 36
+DIFF|MOVED|tablet_short|10|File -> World|New world…
+DIFF|MOVED|tablet_short|18|File -> World|New world from selection…
+DIFF|MOVED|tablet_short|67|☰ ▸ Window -> ☰|Fit world
+DIFF|RENAMED|tablet_short|201003|Points of interest   0/10 -> Pins   0/10
+DIFF|FORM|tablet_short|rows 392 -> 392|command ids 327|accelerators 36
+DIFF|RENAMED|phone|201003|Points of interest   0/10 -> Pins   0/10
+DIFF|FORM|phone|rows 363 -> 363|command ids 305|accelerators 34
+DIFF|BAND|15 rows: New world… / Generate world / Reset generation parameters / Reset one stage / 01 Planet / 02 Extent & scale / 03 World structure / 04 Tectonics / 05 Volcanism & impacts / 06 Erosion / 07 Hydrology / 08 Climate / 09 Ecology & biomes / 10 Resources & soils / New world from selection…
+DIFF|PHONE|absent 18 (table 18)|extra 40
+RESULT|PASS

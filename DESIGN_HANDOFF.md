@@ -166,6 +166,10 @@ time. Menus overlay the tool options bar — they never push layout.
   the tablet's World menu below its pipeline rows, so the bar is `☰ · File · World`. What is preserved is reach: `_tabletparity_probe.gd`
   asserts that every command title reachable on desktop is reachable on
   tablet, by title and occurrence count.
+  **Since Ruling DY and Ruling IK (2026-11-01, 2026-11-30)** the short bar is `☰ · File · World · Records · Story`; a
+  tablet 1 180 dp wide or more has the desktop's eight menus. The short bar's World menu is File's WORLD band (built
+  by the same `menus.gd::_build_world_band`) plus Generation pipeline, Sculpt and Seed & size…, File leaves that
+  band out there, and ☰ carries Fit world at its top level. `MENU_REORGANISATION_PROPOSAL.md` section 4 has the forms.
 - **Phone reorganises rather than truncates.** Docks become full-height sheets,
   tool options becomes a bottom sheet, and **all five disclosure levels survive
   inside them**. Bottom bar is four task tabs: `MAP · <domain> · STORY · MENU` (Ruling DT, 2026-10-31; built as
@@ -209,8 +213,8 @@ types. Reuse before drawing.
 
 ## 7 · The structure a design has to fit
 
-**Seven menus, program scope only**: File · Edit · Assets · World · Preferences ·
-Window · Help. (`World` was `Data` until Ruling CK's SM-1, 2026-10-18,
+**Eight menus, program scope only** (Rulings DY and IK): File · Edit · Assets · Records · Story · Preferences ·
+Window · Help; their rows are `MENU_REORGANISATION_PROPOSAL.md` section 2. The text below predates that: (`World` was `Data` until Ruling CK's SM-1, 2026-10-18,
 `STORY_MENUS_PROPOSAL.md` §3.2.) World generation, simulation, rendering and map styling are
 **workspaces reached through the domain rail, never menu items**.
 

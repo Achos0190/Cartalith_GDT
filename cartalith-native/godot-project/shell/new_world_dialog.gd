@@ -904,7 +904,7 @@ func _build(body: VBoxContainer, left: VBoxContainer) -> void:
 	archetype_input = DccWidgets.choice(struct_sec, "Archetype", archetype_labels, 0, _on_archetype_selected,
 		"Reference ARCHETYPES. Choosing one applies its continentality/fragmentation/tectonic-energy/ocean-depth/hotspot-density preset immediately and routes Create through generate_world_structure_sized instead of the plain path.")
 	DccWidgets.note(struct_sec,
-		"The five dials that preset sets -- continentality, fragmentation, tectonic energy, ocean depth, hotspot density -- live in World ▸ Generate ▸ 03 World structure, editable there after Create.")
+		"The five dials that preset sets -- continentality, fragmentation, tectonic energy, ocean depth, hotspot density -- live in the WORLD dock ▸ Generate ▸ 03 World structure, editable there after Create.")
 
 	_build_auto_populate(card)
 	## Owner report 2026-11-13: *"the option for the amount of plates or the world presets such as how much villages and how the
@@ -1032,7 +1032,7 @@ func _build_auto_populate(card: Control) -> void:
 			"CIVIL ▸ Populate ▸ Auto-populate world. Uses the placement settings in Settlements & people, above."],
 		[AutoPopulate.KEY_ROUTES, "Routes",
 			"CIVIL ▸ Routes & ways ▸ Generate roads. Needs settlements."],
-		[AutoPopulate.KEY_LANDMARKS, "Landmarks & points of interest",
+		[AutoPopulate.KEY_LANDMARKS, "Landmarks",
 			"CIVIL ▸ Landmarks ▸ Run landmark pass. 49 types in 6 families; caps as set in Landmarks. Runs before names so landmarks are named."],
 		[AutoPopulate.KEY_NAMES, "Names & labels",
 			"CARTO ▸ Labels ▸ Generate labels: place, region, water and landmark names."]]

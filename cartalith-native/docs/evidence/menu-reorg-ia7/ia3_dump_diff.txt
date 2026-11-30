@@ -1,0 +1,18 @@
+== desktop
+DIFF|COUNT|menu rows before=363 after=341
+DIFF|FAIL|id 201003 text 'Points of interest   0/10' -> 'Pins   0/10' (expected 'Points of interest   0/10')
+RESULT|FAIL|1
+== tablet_wide
+DIFF|COUNT|menu rows before=405 after=383
+DIFF|FAIL|id 201003 text 'Points of interest   0/10' -> 'Pins   0/10' (expected 'Points of interest   0/10')
+RESULT|FAIL|1
+== tablet_short
+DIFF|COUNT|menu rows before=414 after=392
+DIFF|FAIL|id 10 moved File -> World (expected File)
+DIFF|FAIL|id 18 moved File -> World (expected File)
+DIFF|FAIL|id 201003 text 'Points of interest   0/10' -> 'Pins   0/10' (expected 'Points of interest   0/10')
+RESULT|FAIL|3
+== phone
+DIFF|COUNT|menu rows before=385 after=363
+DIFF|FAIL|id 201003 text 'Points of interest   0/10' -> 'Pins   0/10' (expected 'Points of interest   0/10')
+RESULT|FAIL|1

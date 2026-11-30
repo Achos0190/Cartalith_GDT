@@ -173,15 +173,18 @@ const EXTRAS: Array = [
 	{"title": "Find on map", "blurb": "Now Edit ▸ Search… (Ctrl+F), the same dialog under the name it has on every form.", "group": "Edit", "alias": true, "runs": "menu:23"},
 	{"title": "Change locations", "blurb": "Now Preferences ▸ Storage locations… (File's storage band was removed: it opened the same dialog).", "group": "Preferences", "alias": true, "runs": "menu:56"},
 	{"title": "Draw a conflict", "blurb": "Now the CIVIL palette's Conflict tool; Story ▸ Draw a conflict was removed. This row arms the tool.", "group": "Story", "alias": true, "runs": "tool:conflict"},
+	## IA-6 (Ruling IK, P-12): the tool and its marks are "Pins" everywhere a user reads them; the old names stay findable.
+	{"title": "Point of interest", "blurb": "Now Pins: the CARTO palette's Pins tool places a pin of the chosen kind. This row arms the tool.", "group": "Tools", "alias": true, "runs": "tool:poi"},
+	{"title": "POI", "blurb": "Now Pins: the CARTO palette's Pins tool places a pin of the chosen kind. This row arms the tool.", "group": "Tools", "alias": true, "runs": "tool:poi"},
 	{"title": "Records ▸ Import", "blurb": "Moved: File ▸ Import ▸ (Maps, Heightmaps, GIS / GeoJSON, World Data, Assets), beside File ▸ Export.", "group": "File", "alias": true},
 	{"title": "Point sample", "blurb": "Read elevation, biome and climate under one cell", "group": "View"},
 	{"title": "Theme", "blurb": "Dark, Light or Follow system. Preferences ▸ Theme -- ☰ ▸ Preferences ▸ Theme on tablet, which also has a one-tap dark/light flip at ☰ ▸ Toggle theme", "group": "Preferences"},
 	{"title": "Import image", "blurb": "Moved: Assets ▸ ⧉ Asset library (Shift+A; ☰ on a tablet) opens the library, and its own Import image… in the rail foot imports into the focused slot.", "group": "Assets", "alias": true},
 	{"title": "Notes for this place", "blurb": "Now Story ▸ Note for the selection (Ctrl+Shift+N): the Context panel's Note tab, for the selected place or faction (any other subject says why it has no note).", "group": "Story", "alias": true},
 	{"title": "Right dock", "blurb": "Now the Context panel: Window ▸ Context panel (☰ ▸ Window on a tablet; on a phone, the selection sheet) shows or hides it, and the submenu under it opens Inspect, Note and Ask (Ctrl+1, Ctrl+2, Ctrl+3).", "group": "Window", "alias": true},
-	{"title": "Run pipeline", "blurb": "Now Generate world (Ctrl+R): File ▸ Generate world, or World ▸ Generate world on a tablet whose bar has a World menu. The same command under one label.", "group": "File", "alias": true},
+	{"title": "Run pipeline", "blurb": "Now Generate world (Ctrl+R): File ▸ Generate world, or the World menu's Generate world on a tablet whose bar has a World menu. The same command under one label.", "group": "File", "alias": true},
 	{"title": "Records (was World)", "blurb": "The menu called World is Records now: ⧉ Data manager, Factions… (Ctrl+Shift+F), Places…, Markdown vault… (Ctrl+Shift+V), Browse & edit a note…, Places without notes…, World data tables…, Name styles…, Settlement types…, Generation rules…, the frozen-town rows and Definitions. Generate world (Ctrl+R) and Import are in File. On a tablet whose bar has a World menu, that menu holds the WORLD domain's own rows.", "group": "Records"},
-	{"title": "Landmark icons", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens the Asset library on the points-of-interest family, whose slots landmark types draw with.", "group": "Assets"},
+	{"title": "Landmark icons", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens the Asset library on the Pins family, whose slots landmark types draw with.", "group": "Assets"},
 	{"title": "Landmark label style", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens Cartography ▸ Labels, where a landmark's label style lives.", "group": "Assets"},
 ]
 

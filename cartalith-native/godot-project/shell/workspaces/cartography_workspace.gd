@@ -152,7 +152,7 @@ const ICON_FAMILIES: Array = [
 	{"key": "feature", "label": "Feature", "slots": [
 		"mountain", "hill", "tree_conifer", "tree_broadleaf", "tree_rainforest",
 		"tree_savanna", "tree_wetland", "shrub", "cactus", "boulder"]},
-	{"key": "poi", "label": "POI", "slots": [
+	{"key": "poi", "label": "Pins", "slots": [
 		"ruin", "landmark", "mountain_peak", "named_forest",
 		"battlefield", "shrine", "cave", "other"]},
 ]
@@ -388,8 +388,9 @@ func _build() -> void:
 		{"id": "label", "glyph": "tool_label", "label": "Label (L)"},
 		## Ruling EW item 4 (CL-11): user-placed points of interest. CARTO beside Label and Icon, the other two hand-placed
 		## marks that share the annotation undo ledger and the Context card's Move / Rename / Delete / Note rows.
-		## IA-5 (Ruling IK): the P key, checked free on 2026-11-30 like CIVIL's C (the "Pins" rename is IA-6's).
-		{"id": "poi", "glyph": "tool_poi", "label": "Point of interest (P)"},
+		## IA-5 (Ruling IK): the P key, checked free on 2026-11-30 like CIVIL's C. IA-6 (P-12): named Pins, as everywhere a
+		## user reads it; "Point of interest" and "POI" stay search aliases (`command_index.gd::EXTRAS`).
+		{"id": "poi", "glyph": "tool_poi", "label": "Pins (P)"},
 	])
 
 	## Added and set up *before* the categories, because those categories are
@@ -1058,7 +1059,7 @@ func context_actions(req: Dictionary) -> Array:
 				app.viewport.refresh_annotations()
 				_rebuild_icon_panel()}
 	if not bridge.has_asset_pack():
-		stamp["reason"] = "no asset pack loaded — File ▸ Import asset pack"
+		stamp["reason"] = "no asset pack loaded — Assets ▸ Import asset pack .zip…"
 	elif bridge.icon_armed().is_empty():
 		stamp["reason"] = "no icon armed — arm Icon in TOOLS and pick one in its options bar"
 	else:
@@ -1553,7 +1554,7 @@ func _build_icon_tool_options_row(row: HBoxContainer) -> void:
 	row.add_child(DccTheme.mono_label("CARTO · ICON", "accent", DccTheme.FS_SMALL, 2, true))
 	if not bridge.has_asset_pack():
 		row.add_child(DccTheme.label(
-			"no asset pack loaded — File ▸ Import asset pack to place icons",
+			"no asset pack loaded — Assets ▸ Import asset pack .zip… to place icons",
 			"stale", DccTheme.FS_MICRO))
 		row.add_child(DccTheme.spacer())
 		return
@@ -1715,7 +1716,7 @@ func _on_icon_click(gx: float, gy: float) -> void:
 		return
 
 	if not bridge.has_asset_pack():
-		app.set_status("hint", "load an asset pack first — File ▸ Import asset pack", "accent")
+		app.set_status("hint", "load an asset pack first — Assets ▸ Import asset pack .zip…", "accent")
 		return
 	var idx := bridge.icon_place(gx, gy)
 	if idx < 0:
@@ -2732,7 +2733,7 @@ func _after_drop(idx: int) -> void:
 func place_poi(gx: float, gy: float, kind: String, nm: String) -> int:
 	var idx := bridge.poi_add(gx, gy, kind, nm)
 	if idx < 0:
-		app.set_status("hint", "Cannot place a point of interest there. Click a spot on the map.", "accent")
+		app.set_status("hint", "Cannot place a pin there. Click a spot on the map.", "accent")
 		return -1
 	app.viewport.refresh_annotations()
 	app.set_status("hint", "Placed %s · Edit > Undo takes it back" % nm, "text_ghost")
@@ -3940,7 +3941,7 @@ func _build_icon_placement(parent: Control) -> void:
 			+ "thins what it picked against the rules below. Each family draws "
 			+ "from its own source -- PLACES from the settlements, TREES from "
 			+ "the biome scatter rules, SEA MARKS from a sweep of the water, "
-			+ "POI from the landmarks -- so a family with no source in this "
+			+ "pin from the landmarks -- so a family with no source in this "
 			+ "world places nothing and says so. Generated icons join the same "
 			+ "list hand-placed ones are in: select, resize and delete them the "
 			+ "same way, and Clear all removes both. Running it twice over one "

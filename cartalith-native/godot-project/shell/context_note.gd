@@ -189,7 +189,7 @@ func resolve(subject: Dictionary) -> Dictionary:
 			return {"state": "none"}
 		var peid: Dictionary = bridge.vault_poi_entity_id(vid)
 		if not bool(peid.get("ok", false)) or not peid.has("entity_id"):
-			return {"state": "unsupported", "why": "This point of interest cannot be bound to a note now: %s" % String(
+			return {"state": "unsupported", "why": "This pin cannot be bound to a note now: %s" % String(
 				peid.get("error", "no vault id")), "name": nm}
 		vid = int(peid["entity_id"])
 		nm = String(peid.get("label", nm))

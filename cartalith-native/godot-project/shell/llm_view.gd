@@ -139,7 +139,7 @@ static func facts(app, bridge) -> Dictionary:
 				seen[key] = true
 				kinds.append({"id": key, "label": String(spec.get("label", key.capitalize())), "on": bool(vp.landmark_kind_visible(key))})
 		if int(counts.get("_manual_poi", 0)) > 0:
-			kinds.append({"id": "_manual_poi", "label": "Hand-placed POI icons", "on": bool(vp.landmark_kind_visible("_manual_poi"))})
+			kinds.append({"id": "_manual_poi", "label": "Hand-placed pin icons", "on": bool(vp.landmark_kind_visible("_manual_poi"))})
 		if kinds.is_empty():
 			withheld["set_landmark_filter"] = "This world carries no landmarks to filter."
 		else:
