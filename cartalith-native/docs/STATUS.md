@@ -1125,10 +1125,14 @@ keep 0.25 with no shift from the measured table. Five seeds at 800 / 1 200 / 2 4
 (`peak_refit_harness::measure_lowland_remap_il`): lowland 6.8 / 8.2 / 10.1 C above the remap-off world (II's 9.1-13.4; per
 world 15.3-19.1 C); desert and savanna 75-94 % of the way from IJ's world to II's; frozen at and above 3 km 69 / 72 / 76 %
 (II 70 / 73 / 78, IJ 99-100); all frozen land 19-33 % above II's; sea temperature as II's; plateau bar held; lake area not
-below II's; median land 0.9-1.1 km. On an Earth-width planet (2048 x 1024, five seeds) land below 500 m sits within 3 C of
-Earth's zonal annual means from 80 N to 50 S, global mean 14.2 C; the southern polar bands run 3-24 C warm in every arm but
-IJ because the climate model is hemispherically symmetric (Earth's are Antarctica's). The Earth values are recalled, to
-confirm against a cited climatology. Evidence `docs/evidence/lowland-remap-il-2026-11-29/`; frames
+below II's; median land 0.9-1.1 km. On an Earth-width planet (2048 x 1024, five seeds) the global mean is 14.2 C, the land mean 9.3 and the sea 19.5; the first
+reading of land below 500 m against Earth's zonal annual means (recalled values) was within 3 C from 80 N to 50 S. **Re-scored
+2026-11-30 against cited values** (NCEP/NCAR Reanalysis 1 2 m air temperature, 1991-2020, computed per band by
+`earth_reference.py`; NCEP-DOE Reanalysis 2 as a second reading; `earth_reference.md`): against Earth's land below 500 m IL is
+within 3 C in 11 of 18 bands and beyond at N0 +3.6, N40 +5.3, N50 +4.1, N60 +3.4, S0 +3.6, S60 +9.0 and S70 +6.7 (R2: the same
+but N60 +2.6). The remap-off world sits within 0.6 C of IL in every band, so the offsets are the climate model's, not the
+remap's; the planet's sea is 2.6-3.0 C warm; the southern polar bands are the hemispherically symmetric model (Earth's are
+Antarctica's). The earlier "within 3 C" sentence is withdrawn. Evidence `docs/evidence/lowland-remap-il-2026-11-29/`; frames
 `C:/cw/owner_visuals_2026-11-29/world_seed*_il.png`, `planet40k_seed*_il.png`; what is left is in `OUTSTANDING_WORK.md`.
 
 ### Ruling IJ (2026-11-29)
