@@ -180,5 +180,6 @@ GUI, then engine, then the LLM interface).
 
 ## Owner questions still owed
 
+- **Planet look, generation options (2026-12-01, `docs/evidence/planet-look-2026-11-30/README.md`):** the render-only richness fixes are being built tonight; these need you: (a) express `glacial_snowline` in metres instead of normalised height (it moves with `peak_m`, so 8.3 km peaks glaciate whole belts); (b) add irregularity to gully spacing where the 6-cell `MIN_LATTICE_CELLS` clamp binds (the regular ribs at 384 %); (c) raise IL's keep share (0.25, your choice) for more lowland relief; (d) `ramp_strength` 0.3 (Ruling IC) is the largest single hue loss on the planet: apply it to relief only, lower it, or keep it. Default: (a) yes, (b) yes, (c) keep, (d) relief only.
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling IC (2026-11-28); numbering kept from the rebuild, answered items removed.
 
