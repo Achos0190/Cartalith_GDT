@@ -1,0 +1,306 @@
+PHS|FORM|phone=true screen=(1080.0, 2340.0) canvas=(1080.0, 2340.0) unit=2.6214 density=2.8125 dp=(384.0, 832.0)
+PHS|BAD|base|SMALLFONT|Label '13.1 km  ·  1.56 km / cell' 11.0 px = 4.2 units at @Control@4/@PanelContainer@6/@Control@5/@Control@318/@Label@331
+PHS|BAD|base|SMALLFONT|Label 'equirect · zoom 338% · relief ' 11.0 px = 4.2 units at @Control@4/@PanelContainer@6/@Control@5/@Control@318/@Label@333
+PHS|BAD|base|SMALLFONT|Label 'WORLD · RESOLVED' 11.0 px = 4.2 units at @Control@4/@PanelContainer@6/@Control@5/@Control@318/@Label@336
+PHS|SURF|base|frame=phs_01_base texts=20 taps=11 font_units min=4.2 median=9.9 windows=0 bad=3
+PHS|SURF|MENU-root|frame=phs_02_MENU-root texts=73 taps=11 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|SURF|File|frame=phs_03_File texts=44 taps=13 font_units min=4.2 median=11.8 windows=0 bad=0
+PHS|SURF|File-end|frame=phs_04_File-end texts=44 taps=13 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|SURF|File>Recent worlds|frame=phs_05_File-Recent_worlds texts=24 taps=13 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|SURF|File>Autosave interval   every 5 min|frame=phs_06_File-Autosave_interval___every_5_min texts=30 taps=13 font_units min=4.2 median=13.0 windows=0 bad=0
+PHS|SURF|File>Export|frame=phs_07_File-Export texts=43 taps=13 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|WINDOW|File>Export>Player map…|AcceptDialog @AcceptDialog@14230 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Export map image · Player map min=(260.0, 150.0)
+PHS|SURF|File>Export>Player map…|frame=phs_08_File-Export-Player_map texts=40 taps=24 font_units min=4.2 median=11.8 windows=1 bad=0
+PHS|WINDOW|File>Export>DM / full map…|AcceptDialog @AcceptDialog@14230 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Export map image · DM / full map min=(260.0, 150.0)
+PHS|SURF|File>Export>DM / full map…|frame=phs_09_File-Export-DM___full_map texts=40 taps=24 font_units min=4.2 median=11.8 windows=1 bad=0
+PHS|WINDOW|File>Change locations…|AcceptDialog @AcceptDialog@14879 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Storage locations min=(262.0, 150.0)
+PHS|SURF|File>Change locations…|frame=phs_10_File-Change_locations texts=37 taps=16 font_units min=4.2 median=11.0 windows=1 bad=0
+PHS|WINDOW|File>Share project…|AcceptDialog @AcceptDialog@15202 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Save project as min=(411.0, 404.0)
+PHS|SURF|File>Share project…|frame=phs_11_File-Share_project texts=68 taps=26 font_units min=4.2 median=11.0 windows=1 bad=0
+PHS|SURF|Edit|frame=phs_12_Edit texts=42 taps=13 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|SURF|Edit-end|frame=phs_13_Edit-end texts=42 taps=13 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|BAD|Edit>Find on map…|SMALLFONT|Button '✕' 13.0 px = 5.0 units at @Control@4/@Control@145/@PanelContainer@144/@VBoxContainer@131/@MarginContainer@133/@HBoxContainer@13
+PHS|SURF|Edit>Find on map…|frame=phs_14_Edit-Find_on_map texts=44 taps=28 font_units min=4.2 median=9.5 windows=0 bad=1
+PHS|SURF|Edit>Reset one stage|frame=phs_15_Edit-Reset_one_stage texts=42 taps=13 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|SURF|Assets|frame=phs_16_Assets texts=48 taps=13 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|SURF|Assets-end|frame=phs_17_Assets-end texts=49 taps=13 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|WINDOW|Assets>Pack report…|AcceptDialog @AcceptDialog@1146 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=⧉ ASSET LIBRARY min=(197.0, 505.0)
+PHS|WINDOW|Assets>Pack report…|AcceptDialog @AcceptDialog@17017 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Pack report · 3 findings min=(342.0, 345.0)
+PHS|SURF|Assets>Pack report…|frame=phs_18_Assets-Pack_report texts=63 taps=25 font_units min=4.2 median=10.0 windows=2 bad=0
+PHS|WINDOW|Assets>Compare pack with library…|AcceptDialog @AcceptDialog@1146 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=⧉ ASSET LIBRARY min=(197.0, 505.0)
+PHS|WINDOW|Assets>Compare pack with library…|AcceptDialog @AcceptDialog@17290 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Compare pack with library min=(319.0, 348.0)
+PHS|SURF|Assets>Compare pack with library…|frame=phs_19_Assets-Compare_pack_with_library texts=99 taps=34 font_units min=4.2 median=11.0 windows=2 bad=0
+PHS|SURF|Assets>Asset pack|frame=phs_20_Assets-Asset_pack texts=38 taps=13 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|WINDOW|Assets>Asset pack>Pack metadata…|ConfirmationDialog @ConfirmationDialog@18075 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Pack metadata min=(190.0, 387.0)
+PHS|SURF|Assets>Asset pack>Pack metadata…|frame=phs_21_Assets-Asset_pack-Pack_metadata texts=26 taps=16 font_units min=4.2 median=11.0 windows=1 bad=0
+PHS|SURF|Assets>Icon families|frame=phs_22_Assets-Icon_families texts=36 taps=13 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|SURF|Assets>Texture sets|frame=phs_23_Assets-Texture_sets texts=28 taps=13 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|WINDOW|Assets>Landmark types…|AcceptDialog @AcceptDialog@18862 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Landmark types min=(329.0, 196.0)
+PHS|SURF|Assets>Landmark types…|frame=phs_24_Assets-Landmark_types texts=40 taps=27 font_units min=4.2 median=11.0 windows=1 bad=0
+PHS|SURF|Assets>Marker style|frame=phs_25_Assets-Marker_style texts=30 taps=13 font_units min=4.2 median=13.0 windows=0 bad=0
+PHS|SURF|Records|frame=phs_26_Records texts=41 taps=13 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|SURF|Records-end|frame=phs_27_Records-end texts=45 taps=13 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|WINDOW|Records>Factions…|AcceptDialog @AcceptDialog@749 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Factions min=(381.0, 71.0)
+PHS|SURF|Records>Factions…|frame=phs_28_Records-Factions texts=43 taps=30 font_units min=4.2 median=9.9 windows=1 bad=0
+PHS|BAD|Records>Places…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Records>Places…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Records>Places…|frame=phs_29_Records-Places texts=21 taps=12 font_units min=3.4 median=9.5 windows=0 bad=2
+PHS|BAD|Records>Markdown vault…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Records>Markdown vault…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Records>Markdown vault…|AcceptDialog @AcceptDialog@1865 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Markdown vault min=(334.0, 150.0)
+PHS|SURF|Records>Markdown vault…|frame=phs_30_Records-Markdown_vault texts=41 taps=20 font_units min=3.4 median=9.5 windows=1 bad=2
+PHS|BAD|Records>Browse & edit a note…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Records>Browse & edit a note…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Records>Browse & edit a note…|AcceptDialog @AcceptDialog@1865 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Markdown vault — Browse a note min=(260.0, 150.0)
+PHS|SURF|Records>Browse & edit a note…|frame=phs_31_Records-Browse_&_edit_a_note texts=27 taps=14 font_units min=3.4 median=9.5 windows=1 bad=2
+PHS|BAD|Records>Places without notes…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Records>Places without notes…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Records>Places without notes…|AcceptDialog @AcceptDialog@1865 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Markdown vault min=(334.0, 150.0)
+PHS|SURF|Records>Places without notes…|frame=phs_32_Records-Places_without_notes texts=41 taps=20 font_units min=3.4 median=9.5 windows=1 bad=2
+PHS|BAD|Records>World data tables…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Records>World data tables…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Records>World data tables…|AcceptDialog @AcceptDialog@649 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=World data min=(242.0, 263.0)
+PHS|SURF|Records>World data tables…|frame=phs_33_Records-World_data_tables texts=47 taps=14 font_units min=3.4 median=9.9 windows=1 bad=2
+PHS|BAD|Records>Name styles…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Records>Name styles…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Records>Name styles…|AcceptDialog @AcceptDialog@22312 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Name styles min=(298.0, 178.0)
+PHS|SURF|Records>Name styles…|frame=phs_34_Records-Name_styles texts=46 taps=25 font_units min=3.4 median=11.0 windows=1 bad=2
+PHS|BAD|Records>Check frozen towns…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Records>Check frozen towns…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Records>Check frozen towns…|AcceptDialog FrozenTownsReport csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Check frozen towns min=(300.0, 111.0)
+PHS|SURF|Records>Check frozen towns…|frame=phs_35_Records-Check_frozen_towns texts=23 taps=13 font_units min=3.4 median=9.9 windows=1 bad=2
+PHS|BAD|Records>Re-lay all frozen towns…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Records>Re-lay all frozen towns…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Records>Re-lay all frozen towns…|AcceptDialog FrozenTownsReport csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Check frozen towns min=(300.0, 111.0)
+PHS|SURF|Records>Re-lay all frozen towns…|frame=phs_36_Records-Re-lay_all_frozen_towns texts=23 taps=13 font_units min=3.4 median=9.9 windows=1 bad=2
+PHS|BAD|Records>Import|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Records>Import|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Records>Import|frame=phs_37_Records-Import texts=34 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Records>Sources & validation|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Records>Sources & validation|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Records>Sources & validation|frame=phs_38_Records-Sources_&_validation texts=38 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Story|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Story|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Story|frame=phs_39_Story texts=45 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Story-end|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Story-end|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Story-end|frame=phs_40_Story-end texts=45 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Story>Faction history…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Story>Faction history…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Story>Faction history…|AcceptDialog @AcceptDialog@749 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Factions min=(318.0, 71.0)
+PHS|SURF|Story>Faction history…|frame=phs_41_Story-Faction_history texts=46 taps=29 font_units min=3.4 median=9.5 windows=1 bad=2
+PHS|BAD|Story>Travel library…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Story>Travel library…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Story>Travel library…|AcceptDialog @AcceptDialog@1746 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=⧉ TRAVEL LIBRARY min=(259.0, 415.0)
+PHS|SURF|Story>Travel library…|frame=phs_42_Story-Travel_library texts=45 taps=30 font_units min=3.4 median=10.0 windows=1 bad=2
+PHS|BAD|Story>Conflicts…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Story>Conflicts…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Story>Conflicts…|AcceptDialog @AcceptDialog@24414 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Conflicts min=(239.0, 186.0)
+PHS|SURF|Story>Conflicts…|frame=phs_43_Story-Conflicts texts=27 taps=14 font_units min=3.4 median=9.9 windows=1 bad=2
+PHS|BAD|Preferences|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences|frame=phs_44_Preferences texts=62 taps=14 font_units min=3.4 median=11.1 windows=0 bad=2
+PHS|BAD|Preferences-end|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences-end|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences-end|frame=phs_45_Preferences-end texts=53 taps=14 font_units min=3.4 median=11.1 windows=0 bad=2
+PHS|BAD|Preferences>Devices   Automatic (highest-performance GPU)|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Devices   Automatic (highest-performance GPU)|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Devices   Automatic (highest-performance GPU)|frame=phs_46_Preferences-Devices___Automatic_(highest-performance_GPU) texts=34 taps=13 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Preferences>Devices   Automatic (highest-performance GPU)>Rescan devices…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Devices   Automatic (highest-performance GPU)>Rescan devices…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Devices   Automatic (highest-performance GPU)>Rescan devices…|frame=phs_47_Preferences-Devices___Automatic_(highest-performance_GPU)-Rescan_devices texts=21 taps=12 font_units min=3.4 median=9.5 windows=0 bad=2
+PHS|BAD|Preferences>Multi-GPU mode   Single device|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Multi-GPU mode   Single device|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Multi-GPU mode   Single device|frame=phs_48_Preferences-Multi-GPU_mode___Single_device texts=33 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Preferences>CPU worker threads   Automatic|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>CPU worker threads   Automatic|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>CPU worker threads   Automatic|frame=phs_49_Preferences-CPU_worker_threads___Automatic texts=39 taps=14 font_units min=3.4 median=13.0 windows=0 bad=2
+PHS|BAD|Preferences>VRAM budget   No cap|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>VRAM budget   No cap|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>VRAM budget   No cap|frame=phs_50_Preferences-VRAM_budget___No_cap texts=43 taps=14 font_units min=3.4 median=13.0 windows=0 bad=2
+PHS|BAD|Preferences>Fallback when VRAM full   CPU tile pass|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Fallback when VRAM full   CPU tile pass|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Fallback when VRAM full   CPU tile pass|OFFSCREEN|Button '✕' rect [P: (1021.0, 89.0), S: (115.0, 115.0)] at @Control@4/@Control@146/@PanelContainer@161/@VBoxContainer@147/@MarginContainer@155/@HBoxContainer@15
+PHS|SURF|Preferences>Fallback when VRAM full   CPU tile pass|frame=phs_51_Preferences-Fallback_when_VRAM_full___CPU_tile_pass texts=30 taps=14 font_units min=3.4 median=9.9 windows=0 bad=3
+PHS|BAD|Preferences>Render quality   quality|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Render quality   quality|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Render quality   quality|frame=phs_52_Preferences-Render_quality___quality texts=32 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Preferences>3D height   1.00x|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>3D height   1.00x|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>3D height   1.00x|frame=phs_53_Preferences-3D_height___1.00x texts=50 taps=14 font_units min=3.4 median=13.0 windows=0 bad=2
+PHS|BAD|Preferences>Lighting rig defaults|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Lighting rig defaults|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Lighting rig defaults|frame=phs_54_Preferences-Lighting_rig_defaults texts=61 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Preferences>Lighting rig defaults-end|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Lighting rig defaults-end|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Lighting rig defaults-end|frame=phs_55_Preferences-Lighting_rig_defaults-end texts=57 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Preferences>Relief exaggeration|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Relief exaggeration|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Relief exaggeration|frame=phs_56_Preferences-Relief_exaggeration texts=32 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Preferences>Tiled LOD   Auto on zoom|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Tiled LOD   Auto on zoom|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Tiled LOD   Auto on zoom|frame=phs_57_Preferences-Tiled_LOD___Auto_on_zoom texts=34 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Preferences>Tile size · LOD levels   1024 px|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Tile size · LOD levels   1024 px|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Tile size · LOD levels   1024 px|frame=phs_58_Preferences-Tile_size_·_LOD_levels___1024_px texts=52 taps=14 font_units min=3.4 median=13.0 windows=0 bad=2
+PHS|BAD|Preferences>Tile size · LOD levels   1024 px-end|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Tile size · LOD levels   1024 px-end|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Tile size · LOD levels   1024 px-end|frame=phs_59_Preferences-Tile_size_·_LOD_levels___1024_px-end texts=51 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Preferences>Atlas cache   No cap|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Atlas cache   No cap|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Atlas cache   No cap|frame=phs_60_Preferences-Atlas_cache___No_cap texts=53 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Preferences>Atlas cache   No cap-end|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Atlas cache   No cap-end|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Atlas cache   No cap-end|frame=phs_61_Preferences-Atlas_cache___No_cap-end texts=50 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Preferences>Chunk debug overlay|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Chunk debug overlay|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Chunk debug overlay|frame=phs_62_Preferences-Chunk_debug_overlay texts=32 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Preferences>Undo history   256 MB|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Undo history   256 MB|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Undo history   256 MB|frame=phs_63_Preferences-Undo_history___256_MB texts=36 taps=14 font_units min=3.4 median=13.0 windows=0 bad=2
+PHS|BAD|Preferences>Storage locations…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Storage locations…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Preferences>Storage locations…|AcceptDialog @AcceptDialog@32715 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Storage locations min=(262.0, 150.0)
+PHS|SURF|Preferences>Storage locations…|frame=phs_64_Preferences-Storage_locations texts=39 taps=17 font_units min=3.4 median=11.0 windows=1 bad=2
+PHS|BAD|Preferences>Assistant…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Assistant…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Preferences>Assistant…|AcceptDialog @AcceptDialog@909 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Assistant min=(425.0, 150.0)
+PHS|SURF|Preferences>Assistant…|frame=phs_65_Preferences-Assistant texts=46 taps=16 font_units min=3.4 median=11.0 windows=1 bad=2
+PHS|BAD|Preferences>Quick bar…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Quick bar…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Preferences>Quick bar…|AcceptDialog @AcceptDialog@928 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Quick bar min=(368.0, 86.0)
+PHS|SURF|Preferences>Quick bar…|frame=phs_66_Preferences-Quick_bar texts=32 taps=18 font_units min=3.4 median=9.9 windows=1 bad=2
+PHS|BAD|Preferences>Theme   Dark|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Theme   Dark|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Theme   Dark|frame=phs_67_Preferences-Theme___Dark texts=31 taps=14 font_units min=3.4 median=11.1 windows=0 bad=2
+PHS|BAD|Preferences>Units   Kilometres|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Units   Kilometres|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Units   Kilometres|frame=phs_68_Preferences-Units___Kilometres texts=30 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Preferences>Handedness   Right|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Handedness   Right|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Handedness   Right|frame=phs_69_Preferences-Handedness___Right texts=30 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Preferences>Stylus|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Stylus|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Stylus|frame=phs_70_Preferences-Stylus texts=53 taps=14 font_units min=3.4 median=11.1 windows=0 bad=2
+PHS|BAD|Preferences>Stylus-end|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Stylus-end|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Stylus-end|frame=phs_71_Preferences-Stylus-end texts=56 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Preferences>Stylus>Stylus tester…|Window @Window@36413 csf=1.000 rect=[P: (260.0, 870.0), S: (560.0, 600.0)] title=Stylus tester min=(0.0, 0.0)
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'STYLUS TESTER' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36415
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'Write and hover with the pen. ' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36416
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'event: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36417
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'source: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36418
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'device: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36419
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'pressure: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36420
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'pressure span: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36421
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'tilt: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36422
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'tilt angle: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36423
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'eraser flag: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36424
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'hover: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36425
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'contact: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36426
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'rate Hz: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36427
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'rate max: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36428
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'last key: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36429
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'gestures: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36430
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'pen link: absent (Needs a OneP' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36431
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'pen battery: — (Needs a OnePlu' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36432
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'pen firmware: — (Needs a OnePl' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36433
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'pen last: —' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36434
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'sculpt maps: no pen pressure: ' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36435
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'paint maps: pressure ignored' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36436
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Label 'colour maps: no pen pressure: ' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Label@36437
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLFONT|Button 'Reset observed span' 13.0 px = 5.0 units at @Window@36413/StylusTester/@VBoxContainer@36414/@Button@36438
+PHS|BAD|Preferences>Stylus>Stylus tester…|SMALLTAP|Button 'Reset observed span' 420x29 px (floor 115) at @Window@36413/StylusTester/@VBoxContainer@36414/@Button@36438
+PHS|SURF|Preferences>Stylus>Stylus tester…|frame=phs_72_Preferences-Stylus-Stylus_tester texts=45 taps=13 font_units min=3.4 median=5.0 windows=1 bad=27
+PHS|BAD|Preferences>Keyboard shortcuts…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Keyboard shortcuts…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Preferences>Keyboard shortcuts…|AcceptDialog @AcceptDialog@888 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Keyboard shortcuts min=(213.0, 330.0)
+PHS|SURF|Preferences>Keyboard shortcuts…|frame=phs_73_Preferences-Keyboard_shortcuts texts=50 taps=26 font_units min=3.4 median=11.0 windows=1 bad=2
+PHS|BAD|Preferences>Diagnostic trace   Off|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Preferences>Diagnostic trace   Off|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Preferences>Diagnostic trace   Off|frame=phs_74_Preferences-Diagnostic_trace___Off texts=33 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Window|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Window|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Window|frame=phs_75_Window texts=50 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Window-end|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Window-end|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Window-end|frame=phs_76_Window-end texts=52 taps=14 font_units min=3.4 median=11.1 windows=0 bad=2
+PHS|BAD|Window>Context panel|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Window>Context panel|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Window>Context panel|SMALLFONT|Button '✕' 13.0 px = 5.0 units at @Control@4/@PanelContainer@235/@VBoxContainer@222/@MarginContainer@227/@HBoxContainer@226/@Button@225
+PHS|SURF|Window>Context panel|frame=phs_77_Window-Context_panel texts=70 taps=13 font_units min=3.4 median=11.1 windows=0 bad=3
+PHS|BAD|Window>3D capability|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Window>3D capability|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Window>3D capability|frame=phs_78_Window-3D_capability texts=39 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Window>Workspace|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Window>Workspace|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Window>Workspace|frame=phs_79_Window-Workspace texts=30 taps=14 font_units min=3.4 median=11.8 windows=0 bad=2
+PHS|BAD|Window>Open windows|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Window>Open windows|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Window>Open windows|frame=phs_80_Window-Open_windows texts=26 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Window>Layouts|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Window>Layouts|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Window>Layouts|frame=phs_81_Window-Layouts texts=34 taps=14 font_units min=3.4 median=11.1 windows=0 bad=2
+PHS|BAD|Help|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Help|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Help|frame=phs_82_Help texts=35 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Help>Keyboard reference…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Help>Keyboard reference…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Help>Keyboard reference…|AcceptDialog @AcceptDialog@888 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Keyboard reference min=(213.0, 189.0)
+PHS|SURF|Help>Keyboard reference…|frame=phs_83_Help-Keyboard_reference texts=55 taps=13 font_units min=3.4 median=11.0 windows=1 bad=2
+PHS|BAD|Help>Gesture reference…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Help>Gesture reference…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|Help>Gesture reference…|frame=phs_84_Help-Gesture_reference texts=47 taps=14 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|Help>Generation info…|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|Help>Generation info…|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|WINDOW|Help>Generation info…|AcceptDialog @AcceptDialog@862 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Generation info min=(216.0, 306.0)
+PHS|SURF|Help>Generation info…|frame=phs_85_Help-Generation_info texts=27 taps=15 font_units min=3.4 median=9.5 windows=1 bad=2
+PHS|BAD|overflow-popover|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|overflow-popover|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|overflow-popover|frame=phs_86_overflow-popover texts=26 taps=15 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|MENU-root-with-pin|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|MENU-root-with-pin|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|MENU-root-with-pin|frame=phs_87_MENU-root-with-pin texts=74 taps=12 font_units min=3.4 median=11.1 windows=0 bad=2
+PHS|NOTE|no quick drawer grip mounted
+PHS|BAD|domain-fan-held|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|domain-fan-held|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|domain-fan-held|frame=phs_88_domain-fan-held texts=21 taps=12 font_units min=3.4 median=9.5 windows=0 bad=2
+PHS|TOOLFAN|pill [P: (47.0, 1663.0), S: (273.0, 115.0)]
+PHS|TOOLFAN|open=false bounds=[P: (0.0, 0.0), S: (0.0, 0.0)] state={ "open": false, "sticky": false, "hover": "", "sub_dir": "", "sub_hover": -1, "sub_count": 0 }
+PHS|BAD|tool-fan-held|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|tool-fan-held|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|tool-fan-held|frame=phs_89_tool-fan-held texts=21 taps=12 font_units min=3.4 median=9.5 windows=0 bad=2
+PHS|BAD|card-settlement-peek|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-settlement-peek|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|card-settlement-peek|frame=phs_90_card-settlement-peek texts=26 taps=16 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|card-settlement-half|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-settlement-half|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|card-settlement-half|frame=phs_91_card-settlement-half texts=32 taps=21 font_units min=3.4 median=11.1 windows=0 bad=2
+PHS|CARD|river rows=8 open=true
+PHS|SURF|card-river|frame=phs_92_card-river texts=24 taps=15 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|CARD|way rows=14 open=true
+PHS|BAD|card-way|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-way|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|card-way|frame=phs_93_card-way texts=26 taps=16 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|CARD|label rows=12 open=true
+PHS|SURF|card-label|frame=phs_94_card-label texts=24 taps=15 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|CARD|icon rows=10 open=true
+PHS|SURF|card-icon|frame=phs_95_card-icon texts=24 taps=15 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|CARD|pin rows=8 open=true
+PHS|SURF|card-pin|frame=phs_96_card-pin texts=24 taps=15 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|CARD|faction rows=13 open=true
+PHS|BAD|card-faction|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-faction|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|card-faction|frame=phs_97_card-faction texts=26 taps=16 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|CARD|conflict rows=12 open=true
+PHS|BAD|card-conflict|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-conflict|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|card-conflict|frame=phs_98_card-conflict texts=26 taps=16 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|CARD|region rows=5 open=true
+PHS|SURF|card-region|frame=phs_99_card-region texts=24 taps=15 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|SURF|reading-sheet-peek|frame=phs_100_reading-sheet-peek texts=20 taps=12 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|SURF|timeline-strip|frame=phs_101_timeline-strip texts=20 taps=12 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|NOTE|no ladder on screen
+PHS|DONE bad=163

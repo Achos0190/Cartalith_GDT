@@ -1,0 +1,30 @@
+# portrait 1080x2340 at 2.8125 (tools/phscale_mutants.py, graded by tools/phscale_mutant_delta.py; menu_title re-run in mut3 after the fix kept only the ellipsis line)
+control: 30 BAD lines, finished=True
+rules_flow: KILLED
+    Records>Generation rules… OFFSCREEN: 0 -> 1
+rules_refit: KILLED
+    Records>Generation rules… SMALLTAP: 0 -> 7
+rules_scroll: KILLED
+    Records>Generation rules… OFFSCREEN: 0 -> 2
+step_font: KILLED
+    dock-cartography-mid SMALLFONT: 0 -> 16
+step_unit: KILLED
+    Records>Generation rules… STEPSIZE: 0 -> 4
+    dock-cartography-mid STEPSIZE: 0 -> 12
+stylus_column: KILLED
+    Preferences>Stylus>Stylus tester… OFFSCREEN: 0 -> 2
+stylus_present: KILLED
+    Preferences>Stylus>Stylus tester… SMALLFONT: 0 -> 25
+    Preferences>Stylus>Stylus tester… SMALLTAP: 0 -> 2
+tl_font: KILLED
+    timeline-L1 SMALLFONT: 2 -> 3
+    timeline-L2 SMALLFONT: 7 -> 8
+    timeline-row-civil SMALLFONT: 0 -> 1
+    timeline-sim-strip SMALLFONT: 1 -> 2
+menu_title: KILLED
+    Preferences>Fallback when VRAM full OFFSCREEN: 0 -> 1
+# landscape 1600x960 at 2.8125 (PHS_VP=1600x960)
+control: 20 BAD lines, finished=True
+row_label: KILLED
+    dock-cartography-full OFFSCREEN: 0 -> 5
+    dock-cartography-mid OFFSCREEN: 0 -> 1

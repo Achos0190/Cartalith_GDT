@@ -55,7 +55,8 @@ func _ready() -> void:
 	_panel = DccTheme.c("panel")
 	_build_ui()
 
-## A column of labelled readouts and a Reset button; plain Controls, so the tester has no dependency on any panel.
+## A column of labelled readouts and a Reset button (on the phone, Reset and a Close under the title); plain Controls,
+## so the tester has no dependency on any panel.
 func _build_ui() -> void:
 	var root := VBoxContainer.new()
 	root.position = Vector2(16, 16)
@@ -65,11 +66,23 @@ func _build_ui() -> void:
 	title.text = "STYLUS TESTER"
 	title.add_theme_color_override("font_color", _accent)
 	root.add_child(title)
+	## The phone's buttons sit under the title, not at the foot: the window is the screen, and in landscape
+	## (341 units tall) the 24 rows run past its bottom edge, which put Reset and Close out of reach.
+	var buttons: Container = HBoxContainer.new() if DccTheme.is_phone() else root
+	if buttons != root:
+		buttons.add_theme_constant_override("separation", 8)
+		root.add_child(buttons)
 	var hint := Label.new()
 	hint.text = "Write and hover with the pen. A mouse reads a flat 1.0 held and no tilt; a finger is device -1."
 	hint.add_theme_color_override("font_color", _dim)
 	hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	hint.custom_minimum_size = Vector2(420, 0)
+	if DccTheme.is_phone():
+		## The phone's window is the screen (384-412 units wide), narrower than the 420 below plus the 16 margin, so the
+		## column fills the window instead and the hint wraps to it (measured 2026-11-30: Reset ran 1 101 px wide on a
+		## 1080 px handset). Desktop and tablet keep the fixed column.
+		root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT, Control.PRESET_MODE_MINSIZE, 16)
+	else:
+		hint.custom_minimum_size = Vector2(420, 0)
 	root.add_child(hint)
 	for f in FIELDS:
 		var line := Label.new()
@@ -82,7 +95,15 @@ func _build_ui() -> void:
 	var reset := Button.new()
 	reset.text = "Reset observed span"
 	reset.pressed.connect(reset_observed)
-	root.add_child(reset)
+	buttons.add_child(reset)
+	if DccTheme.is_phone():
+		## The phone shows the window full screen, where an embedded window's title bar (and its X) sits above the
+		## screen's top edge, so the tester carries its own Close; it asks the window to close, which frees it
+		## (`open_in_window`'s `close_requested` hook), exactly as the X does elsewhere.
+		var close := Button.new()
+		close.text = "Close"
+		close.pressed.connect(func(): get_window().close_requested.emit())
+		buttons.add_child(close)
 
 ## Ruling EK: shows the Stylo 2 Pen link in the four "pen ..." rows. A value the link does not have reads "—" followed
 ## by the reason (never `0 %`). Reads the facade only; it never starts the link or changes a setting.
@@ -278,6 +299,14 @@ static func open_in_window(parent: Node) -> StylusTester:
 	## Bound AFTER the window is in the tree: `_ready` builds the rows and writes their dashes, which would
 	## otherwise overwrite what the binding just showed.
 	t.bind_pen_link(parent.get("pen_link") as PenLink)
-	w.popup_centered()
+	## On a phone, the shell's own window path (as every other free-floating window): full screen, content-scaled
+	## by the phone unit, then the 44-unit tap floor. A bare `popup_centered()` drew it at the desktop's 560 x 600
+	## px with 13 px text on a 1080 px handset (`tools/phscale_audit_drive.gd`, 2026-11-30). Must never scale the
+	## tester twice: `phone_fit(w, 1.0)` adds only the floor, the content scale carries the unit.
+	if DccWidgets.phone_present(w, parent):
+		if parent.has_method("phone_fit"):
+			parent.phone_fit(w, 1.0)
+	else:
+		w.popup_centered()
 	t.grab_focus()
 	return t

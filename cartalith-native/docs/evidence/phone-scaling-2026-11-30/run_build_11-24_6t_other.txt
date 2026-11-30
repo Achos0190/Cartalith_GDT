@@ -1,0 +1,97 @@
+PHS|FORM|phone=true screen=(1080.0, 2340.0) canvas=(1080.0, 2340.0) unit=2.6214 density=2.8125 dp=(384.0, 832.0)
+PHS|BAD|base|SMALLFONT|Label '13.1 km  ·  1.56 km / cell' 11.0 px = 4.2 units at @Control@4/@PanelContainer@6/@Control@5/@Control@318/@Label@331
+PHS|BAD|base|SMALLFONT|Label 'equirect · zoom 338% · relief ' 11.0 px = 4.2 units at @Control@4/@PanelContainer@6/@Control@5/@Control@318/@Label@333
+PHS|BAD|base|SMALLFONT|Label 'WORLD · RESOLVED' 11.0 px = 4.2 units at @Control@4/@PanelContainer@6/@Control@5/@Control@318/@Label@336
+PHS|SURF|base|frame=phs_01_base texts=20 taps=11 font_units min=4.2 median=9.9 windows=0 bad=3
+PHS|SURF|dock-world-full|frame=phs_02_dock-world-full texts=61 taps=19 font_units min=4.2 median=9.2 windows=0 bad=0
+PHS|SURF|dock-world-mid|frame=phs_03_dock-world-mid texts=40 taps=19 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|BAD|dock-civilization-full|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|dock-civilization-full|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|dock-civilization-full|frame=phs_04_dock-civilization-full texts=47 taps=29 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|dock-civilization-mid|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|dock-civilization-mid|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|dock-civilization-mid|frame=phs_05_dock-civilization-mid texts=49 taps=30 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|SURF|dock-cartography-full|frame=phs_06_dock-cartography-full texts=87 taps=55 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|SURF|dock-cartography-mid|frame=phs_07_dock-cartography-mid texts=47 taps=27 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|SURF|layers-popover-from-button|frame=phs_08_layers-popover-from-button texts=47 taps=27 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|SURF|overflow-popover|frame=phs_09_overflow-popover texts=52 taps=30 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|SURF|MENU-root-with-pin|frame=phs_10_MENU-root-with-pin texts=74 taps=8 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|NOTE|no quick drawer grip mounted
+PHS|SURF|domain-fan-held|frame=phs_11_domain-fan-held texts=47 taps=27 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|TOOLFAN|pill [P: (47.0, 100.0), S: (273.0, 115.0)]
+PHS|TOOLFAN|open=false bounds=[P: (0.0, 0.0), S: (0.0, 0.0)] state={ "open": false, "sticky": false, "hover": "", "sub_dir": "", "sub_hover": -1, "sub_count": 0 }
+PHS|SURF|tool-fan-held|frame=phs_12_tool-fan-held texts=47 taps=27 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|BAD|card-settlement-peek|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-settlement-peek|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-settlement-peek|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-settlement-peek|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-settlement-peek|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-settlement-peek|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-settlement-peek|frame=phs_13_card-settlement-peek texts=41 taps=30 font_units min=3.4 median=9.5 windows=0 bad=6
+PHS|CARD|river rows=8 open=true
+PHS|SURF|card-river|frame=phs_14_card-river texts=80 taps=19 font_units min=4.2 median=9.2 windows=0 bad=0
+PHS|CARD|way rows=14 open=true
+PHS|BAD|card-way|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-way|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-way|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-way|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-way|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-way|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-way|frame=phs_15_card-way texts=47 taps=34 font_units min=3.4 median=9.9 windows=0 bad=6
+PHS|CARD|label rows=12 open=true
+PHS|SURF|card-label|frame=phs_16_card-label texts=102 taps=66 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|CARD|icon rows=10 open=true
+PHS|SURF|card-icon|frame=phs_17_card-icon texts=102 taps=66 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|CARD|pin rows=8 open=true
+PHS|SURF|card-pin|frame=phs_18_card-pin texts=102 taps=66 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|CARD|faction rows=13 open=true
+PHS|BAD|card-faction|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-faction|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-faction|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-faction|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-faction|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-faction|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-faction|frame=phs_19_card-faction texts=47 taps=34 font_units min=3.4 median=9.9 windows=0 bad=6
+PHS|CARD|conflict rows=12 open=true
+PHS|BAD|card-conflict|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-conflict|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-conflict|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-conflict|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-conflict|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-conflict|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-conflict|frame=phs_20_card-conflict texts=47 taps=34 font_units min=3.4 median=9.9 windows=0 bad=6
+PHS|CARD|region rows=5 open=true
+PHS|SURF|card-region|frame=phs_21_card-region texts=80 taps=19 font_units min=4.2 median=9.2 windows=0 bad=0
+PHS|SURF|reading-sheet-peek|frame=phs_22_reading-sheet-peek texts=74 taps=15 font_units min=4.2 median=9.2 windows=0 bad=0
+PHS|BAD|timeline-row-civil|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-row-civil|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|timeline-row-civil|frame=phs_23_timeline-row-civil texts=41 taps=30 font_units min=3.4 median=9.5 windows=0 bad=6
+PHS|BAD|timeline-sim-strip|SMALLFONT|Button '⌃' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-sim-strip|SMALLTAP|Button '⌃' 25x116 px (floor 115) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '⌃' rect [P: (57.0, -2.0), S: (25.0, 116.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-sim-strip|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-sim-strip|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|timeline-sim-strip|frame=phs_24_timeline-sim-strip texts=42 taps=31 font_units min=3.4 median=9.5 windows=0 bad=9
+PHS|LADDER|level 0
+PHS|LADDER|level 0
+PHS|LADDER|level 0
+PHS|BAD|timeline-L0|SMALLFONT|Button '⌃' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L0|SMALLTAP|Button '⌃' 25x116 px (floor 115) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L0|OFFSCREEN|Button '⌃' rect [P: (57.0, -2.0), S: (25.0, 116.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L0|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-L0|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-L0|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L0|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L0|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L0|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|timeline-L0|frame=phs_25_timeline-L0 texts=42 taps=31 font_units min=3.4 median=9.5 windows=0 bad=9
+PHS|STEPS|n=0 min=- max=-
+PHS|DONE bad=55

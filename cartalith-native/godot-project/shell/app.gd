@@ -4865,8 +4865,13 @@ func _fill_phone_timeline_row() -> void:
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.tooltip_text = "Close the year controls" if open else "Play, scrub and set the speed of the CIVIL year cursor."
+	## Phone type through `_pfont()`, as every phone font in the shell: the row is rebuilt on every timeline fill,
+	## after the phone's boot-time walk, so its button and chevron drew at the authored 9 px on a 1080 px handset
+	## (3.4 units, measured by `tools/phscale_audit_drive.gd`, 2026-11-30). Type only: `text_button()` already floors
+	## the button's box at 44 units, and a `phone_fit()` walk here scaled that floor a second time (301 px).
+	b.add_theme_font_size_override("font_size", _pfont(DccTheme.FS_MICRO))
 	timeline_row.add_child(DccTheme.mono_label(
-		DccIcons.SYMBOLS["chevron"] if open else "\u25b4", "text_faint", DccTheme.FS_MICRO, 0))
+		DccIcons.SYMBOLS["chevron"] if open else "\u25b4", "text_faint", _pfont(DccTheme.FS_MICRO), 0))
 
 ## `tlYearLabel` **is** in the prototype and this format is a deliberate
 ## divergence from it. Corrected 2026-09-05: this comment said the format was

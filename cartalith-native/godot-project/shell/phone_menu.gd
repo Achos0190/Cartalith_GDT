@@ -367,6 +367,12 @@ func _build_screen() -> PanelContainer:
 	titles.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	titles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_screen_head_title = DccTheme.mono_label("", "text_bright", _ps(12), 2, true)
+	## A long title ends in an ellipsis instead of widening the row: a radio submenu's title carries its value
+	## ("FALLBACK WHEN VRAM FULL   CPU TILE PASS", "LIGHTING RIG DEFAULTS FOR NEW WORLDS") and pushed the close
+	## button past the screen's right edge (measured 2026-11-30, `tools/phscale_audit_drive.gd`). The label still
+	## draws: its parent column is the row's expanding cell, so it gets the row's spare width. This one setting is enough
+	## (it takes the text's width out of the label's minimum; `clip_text` beside it measured no different).
+	_screen_head_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	_screen_head_trail = DccTheme.mono_label("", "text_faint", _ps(10), 0)
 	titles.add_child(_screen_head_title)
 	titles.add_child(_screen_head_trail)

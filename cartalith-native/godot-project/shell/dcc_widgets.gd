@@ -511,16 +511,23 @@ static func _row(parent: Control, label_text: String, tooltip: String) -> HBoxCo
 	parent.add_child(row)
 	return row
 
-## One fine-adjust button of a phone slider row (`slider()`): `dir` is -1 or +1
-## steps of the slider's own `step`, at the 44 dp touch floor in real pixels
-## (`PHONE_TAP_MIN` x `phone_scale()`). Must never move the value past min/max
-## (`Range` clamps) or skip `on_release`, which is where undo snapshots live.
-## `unit` < 0 (no unit given) means `phone_scale()`; see `phone_step_buttons`.
+## One fine-adjust button of a phone slider row: `dir` is -1 or +1 steps of the
+## slider's own `step`, `PHONE_TAP_MIN` (44) x `unit` square. Must never move the
+## value past min/max (`Range` clamps) or skip `on_release`, which is where undo
+## snapshots live. `unit` < 0 (no unit given) means `phone_scale()`, i.e. real
+## pixels, right only where nothing else scales the row; `slider()` passes 1.0
+## (see the note there). See `phone_step_buttons`.
 static func _step_button(glyph: String, s: HSlider, dir: float, on_release: Callable, unit: float = -1.0) -> Button:
 	var b := Button.new()
 	b.text = glyph
 	b.focus_mode = Control.FOCUS_NONE
-	b.custom_minimum_size = Vector2.ONE * float(DccTheme.PHONE_TAP_MIN) * (DccTheme.phone_scale() if unit < 0.0 else unit)
+	var k := DccTheme.phone_scale() if unit < 0.0 else unit
+	b.custom_minimum_size = Vector2.ONE * float(DccTheme.PHONE_TAP_MIN) * k
+	## An explicit size, so the glyph scales with the button: `phone_fit()`'s walk scales only a font OVERRIDE, and
+	## with none the `-` and `+` drew at the stock 13 px inside a 115 px button on a 1080 px handset (5 units,
+	## measured 2026-11-30). `FS_BODY`, the row label's own size (labelled judgement: the glyph reads as part of
+	## the row, not as a heading).
+	b.add_theme_font_size_override("font_size", maxi(1, roundi(DccTheme.FS_BODY * k)))
 	b.set_meta("slider_step_button", true)
 	b.pressed.connect(func():
 		var before := s.value
@@ -533,8 +540,9 @@ static func _step_button(glyph: String, s: HSlider, dir: float, on_release: Call
 ## `_step_button` before `s` and a `+` after it, as siblings in `s`'s parent, which must be a horizontal row
 ## (an `HBoxContainer`) that already holds `s`. Does nothing off the phone. Must never run twice on one slider
 ## (it would add a second pair) or be given a slider that is not yet parented (no row to put the buttons in).
-## `unit` is the buttons' scale: the shell's `phone_scale()` by default, `1.0` inside a window `phone_present()`
-## content-scales (that factor already carries the phone scale, and applying it twice squares it).
+## `unit` is the buttons' scale: the shell's `phone_scale()` by default (a row nothing else scales, such as the
+## phone sim strip's year scrub), `1.0` inside a window `phone_present()` content-scales or a subtree
+## `DccShell.phone_fit()` walks (either already carries the phone scale, and applying it twice squares it).
 static func phone_step_buttons(s: HSlider, on_release: Callable = Callable(), unit: float = -1.0) -> void:
 	if not DccTheme.is_phone():
 		return
@@ -585,7 +593,16 @@ static func slider(parent: Control, label_text: String, minimum: float, maximum:
 	s.custom_minimum_size = Vector2(track_w, 14)
 	s.focus_mode = Control.FOCUS_NONE
 	_style_slider(s)
-	row.add_child(DccTheme.spacer())
+	if DccTheme.is_phone():
+		## The phone's row gives the label the slack instead of a spacer, and lets it shrink (it already ellipsises):
+		## with the -/+ the fixed 132-unit label made the row 344 units, wider than the landscape phone's side sheet
+		## (315 units at 569 x 341 dp), so the readout and the sheet's close ran off its right edge (measured
+		## 2026-11-30, `tools/phscale_audit_drive.gd`). Portrait keeps the same look: label left, controls right.
+		var lbl := row.get_child(0) as Control
+		lbl.custom_minimum_size.x = 0.0
+		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		row.add_child(DccTheme.spacer())
 	## Ruling IC item 5 (2026-11-28): a finger cannot land on one step of a 3 px
 	## track, so the phone gets `-` and `+` either side of it. One press = one
 	## `step`, through the slider's own `value` (so `on_change` and the clamp to
@@ -597,7 +614,13 @@ static func slider(parent: Control, label_text: String, minimum: float, maximum:
 		row.add_theme_constant_override("separation", 4)
 		s.custom_minimum_size.x = minf(s.custom_minimum_size.x, 60.0)
 	row.add_child(s)
-	phone_step_buttons(s, on_release)
+	## `1.0`: the -/+ are authored at 44 units, like every other control in this row, and scaled ONCE by whatever
+	## scales the row: `DccShell.phone_fit()`'s walk in a dock or sheet (it multiplies `custom_minimum_size` by the
+	## phone unit) or a `phone_present()` window's content scale. The default (`phone_scale()`) was scaled a second
+	## time by either: 44 x 2.62^2 = 302 px buttons on a 1080 px handset, every slider row wider than the screen, so
+	## the Layers popover, Generation rules and the dock sheets ran off the right edge (owner, 2026-11-30: "some
+	## menus don't scale properly anymore"; regression from `0cac4b6c`, measured by `tools/phscale_audit_drive.gd`).
+	phone_step_buttons(s, on_release, 1.0)
 	var readout_fs := DccTheme.role_px("fs_readout") if DccTheme.is_tablet() else DccTheme.FS_SMALL
 	var readout := DccTheme.mono_label("", "text", readout_fs, 0)
 	readout.custom_minimum_size.x = ROW_VALUE_W

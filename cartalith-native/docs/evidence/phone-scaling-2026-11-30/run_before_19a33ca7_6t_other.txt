@@ -1,0 +1,269 @@
+PHS|FORM|phone=true screen=(1080.0, 2340.0) canvas=(1080.0, 2340.0) unit=2.6214 density=2.8125 dp=(384.0, 832.0)
+PHS|BAD|base|SMALLFONT|Label 'equirect · zoom 338% · relief ' 11.0 px = 4.2 units at @Control@4/@PanelContainer@6/@Control@5/@Control@322/@Label@337
+PHS|BAD|base|SMALLFONT|Label 'WORLD · RESOLVED' 11.0 px = 4.2 units at @Control@4/@PanelContainer@6/@Control@5/@Control@322/@Label@340
+PHS|SURF|base|frame=phs_01_base texts=20 taps=11 font_units min=4.2 median=9.9 windows=0 bad=2
+PHS|SURF|dock-world-full|frame=phs_02_dock-world-full texts=61 taps=19 font_units min=4.2 median=9.2 windows=0 bad=0
+PHS|SURF|dock-world-mid|frame=phs_03_dock-world-mid texts=40 taps=19 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|BAD|dock-civilization-full|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|dock-civilization-full|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|dock-civilization-full|frame=phs_04_dock-civilization-full texts=47 taps=29 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|dock-civilization-mid|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|dock-civilization-mid|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|SURF|dock-civilization-mid|frame=phs_05_dock-civilization-mid texts=49 taps=30 font_units min=3.4 median=9.9 windows=0 bad=2
+PHS|BAD|dock-cartography-full|OFFSCREEN|Button '' rect [P: (999.0, 89.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@64/@MarginContainer@56/@HBoxContaine
+PHS|BAD|dock-cartography-full|OFFSCREEN|Button '' rect [P: (844.0, 577.0), S: (411.0, 269.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|OFFSCREEN|Button 'Light' rect [P: (972.0, 725.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|OFFSCREEN|Button '' rect [P: (844.0, 850.0), S: (411.0, 304.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|OFFSCREEN|Button 'Light' rect [P: (972.0, 963.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|OFFSCREEN|OptionButton 'Natural Vibrant' rect [P: (368.0, 1156.0), S: (888.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|OFFSCREEN|Button '+' rect [P: (835.0, 1651.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|OFFSCREEN|Button '+' rect [P: (835.0, 1955.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-full|OFFSCREEN|Button '' rect [P: (957.0, 2120.0), S: (319.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|dock-cartography-full|frame=phs_06_dock-cartography-full texts=67 taps=41 font_units min=4.2 median=9.9 windows=0 bad=17
+PHS|BAD|dock-cartography-mid|OFFSCREEN|Button '' rect [P: (999.0, 89.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@64/@MarginContainer@56/@HBoxContaine
+PHS|BAD|dock-cartography-mid|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|OFFSCREEN|Button '+' rect [P: (835.0, 360.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|OFFSCREEN|Button '+' rect [P: (835.0, 664.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|OFFSCREEN|Button '+' rect [P: (835.0, 968.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|OFFSCREEN|Button '+' rect [P: (835.0, 1272.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|OFFSCREEN|Button '+' rect [P: (835.0, 1576.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|OFFSCREEN|Button '+ CONTOUR INTERVAL' rect [P: (14.0, 1880.0), S: (1242.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|dock-cartography-mid|OFFSCREEN|Button '' rect [P: (957.0, 2120.0), S: (319.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|dock-cartography-mid|frame=phs_07_dock-cartography-mid texts=38 taps=27 font_units min=4.2 median=9.2 windows=0 bad=28
+PHS|BAD|layers-popover-from-button|OFFSCREEN|Button '' rect [P: (999.0, 89.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@64/@MarginContainer@56/@HBoxContaine
+PHS|BAD|layers-popover-from-button|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|OFFSCREEN|Button '+' rect [P: (835.0, 360.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|OFFSCREEN|Button '+' rect [P: (835.0, 664.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|OFFSCREEN|Button '+' rect [P: (835.0, 968.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|OFFSCREEN|Button '+' rect [P: (835.0, 1272.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|OFFSCREEN|Button '+' rect [P: (835.0, 1576.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|OFFSCREEN|Button '+ CONTOUR INTERVAL' rect [P: (14.0, 1880.0), S: (1242.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|layers-popover-from-button|OFFSCREEN|Button '' rect [P: (957.0, 2120.0), S: (319.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|layers-popover-from-button|frame=phs_08_layers-popover-from-button texts=38 taps=27 font_units min=4.2 median=9.2 windows=0 bad=28
+PHS|SURF|MENU-root-with-pin|frame=phs_09_MENU-root-with-pin texts=75 taps=8 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|NOTE|no quick drawer grip mounted
+PHS|BAD|domain-fan-held|OFFSCREEN|Button '' rect [P: (999.0, 89.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@64/@MarginContainer@56/@HBoxContaine
+PHS|BAD|domain-fan-held|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|OFFSCREEN|Button '+' rect [P: (835.0, 360.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|OFFSCREEN|Button '+' rect [P: (835.0, 664.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|OFFSCREEN|Button '+' rect [P: (835.0, 968.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|OFFSCREEN|Button '+' rect [P: (835.0, 1272.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|OFFSCREEN|Button '+' rect [P: (835.0, 1576.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|OFFSCREEN|Button '+ CONTOUR INTERVAL' rect [P: (14.0, 1880.0), S: (1242.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|domain-fan-held|OFFSCREEN|Button '' rect [P: (957.0, 2120.0), S: (319.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|domain-fan-held|frame=phs_10_domain-fan-held texts=38 taps=27 font_units min=4.2 median=9.2 windows=0 bad=28
+PHS|TOOLFAN|pill [P: (47.0, 100.0), S: (273.0, 115.0)]
+PHS|TOOLFAN|open=false bounds=[P: (0.0, 0.0), S: (0.0, 0.0)] state={ "open": false, "sticky": false, "hover": "", "sub_dir": "", "sub_hover": -1, "sub_count": 0 }
+PHS|BAD|tool-fan-held|OFFSCREEN|Button '' rect [P: (999.0, 89.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@64/@MarginContainer@56/@HBoxContaine
+PHS|BAD|tool-fan-held|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|OFFSCREEN|Button '+' rect [P: (835.0, 360.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|OFFSCREEN|Button '+' rect [P: (835.0, 664.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|OFFSCREEN|Button '+' rect [P: (835.0, 968.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|OFFSCREEN|Button '+' rect [P: (835.0, 1272.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|OFFSCREEN|Button '+' rect [P: (835.0, 1576.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|OFFSCREEN|Button '+ CONTOUR INTERVAL' rect [P: (14.0, 1880.0), S: (1242.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|tool-fan-held|OFFSCREEN|Button '' rect [P: (957.0, 2120.0), S: (319.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|tool-fan-held|frame=phs_11_tool-fan-held texts=38 taps=27 font_units min=4.2 median=9.2 windows=0 bad=28
+PHS|BAD|card-settlement-peek|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-settlement-peek|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-settlement-peek|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-settlement-peek|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-settlement-peek|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-settlement-peek|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-settlement-peek|frame=phs_12_card-settlement-peek texts=36 taps=15 font_units min=3.4 median=11.1 windows=0 bad=6
+PHS|CARD|river rows=8 open=true
+PHS|SURF|card-river|frame=phs_13_card-river texts=79 taps=19 font_units min=4.2 median=9.2 windows=0 bad=0
+PHS|CARD|way rows=16 open=true
+PHS|BAD|card-way|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-way|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-way|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-way|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-way|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-way|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-way|frame=phs_14_card-way texts=55 taps=34 font_units min=3.4 median=9.9 windows=0 bad=6
+PHS|CARD|label rows=13 open=true
+PHS|BAD|card-label|OFFSCREEN|Button '' rect [P: (999.0, 89.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@64/@MarginContainer@56/@HBoxContaine
+PHS|BAD|card-label|OFFSCREEN|Button '' rect [P: (844.0, 390.0), S: (411.0, 269.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|OFFSCREEN|Button 'Light' rect [P: (972.0, 538.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|OFFSCREEN|Button '' rect [P: (844.0, 663.0), S: (411.0, 269.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|OFFSCREEN|Button 'Light' rect [P: (972.0, 811.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|OFFSCREEN|Button '' rect [P: (844.0, 936.0), S: (411.0, 269.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|OFFSCREEN|Button 'Light' rect [P: (972.0, 1084.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|OFFSCREEN|Button '' rect [P: (844.0, 1209.0), S: (411.0, 304.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|OFFSCREEN|Button 'Light' rect [P: (972.0, 1322.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|OFFSCREEN|OptionButton 'Natural Vibrant' rect [P: (368.0, 1515.0), S: (888.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|OFFSCREEN|Button '+' rect [P: (835.0, 2010.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-label|OFFSCREEN|Button '' rect [P: (957.0, 2120.0), S: (319.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-label|frame=phs_15_card-label texts=94 taps=64 font_units min=4.2 median=9.9 windows=0 bad=16
+PHS|CARD|icon rows=11 open=true
+PHS|BAD|card-icon|OFFSCREEN|Button '' rect [P: (999.0, 89.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@64/@MarginContainer@56/@HBoxContaine
+PHS|BAD|card-icon|OFFSCREEN|Button '' rect [P: (844.0, 390.0), S: (411.0, 269.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|OFFSCREEN|Button 'Light' rect [P: (972.0, 538.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|OFFSCREEN|Button '' rect [P: (844.0, 663.0), S: (411.0, 269.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|OFFSCREEN|Button 'Light' rect [P: (972.0, 811.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|OFFSCREEN|Button '' rect [P: (844.0, 936.0), S: (411.0, 269.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|OFFSCREEN|Button 'Light' rect [P: (972.0, 1084.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|OFFSCREEN|Button '' rect [P: (844.0, 1209.0), S: (411.0, 304.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|OFFSCREEN|Button 'Light' rect [P: (972.0, 1322.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|OFFSCREEN|OptionButton 'Natural Vibrant' rect [P: (368.0, 1515.0), S: (888.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|OFFSCREEN|Button '+' rect [P: (835.0, 2010.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-icon|OFFSCREEN|Button '' rect [P: (957.0, 2120.0), S: (319.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-icon|frame=phs_16_card-icon texts=94 taps=64 font_units min=4.2 median=9.9 windows=0 bad=16
+PHS|CARD|pin rows=8 open=true
+PHS|BAD|card-pin|OFFSCREEN|Button '' rect [P: (999.0, 89.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@64/@MarginContainer@56/@HBoxContaine
+PHS|BAD|card-pin|OFFSCREEN|Button '' rect [P: (844.0, 390.0), S: (411.0, 269.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|OFFSCREEN|Button 'Light' rect [P: (972.0, 538.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|OFFSCREEN|Button '' rect [P: (844.0, 663.0), S: (411.0, 269.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|OFFSCREEN|Button 'Light' rect [P: (972.0, 811.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|OFFSCREEN|Button '' rect [P: (844.0, 936.0), S: (411.0, 269.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|OFFSCREEN|Button 'Light' rect [P: (972.0, 1084.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|OFFSCREEN|Button '' rect [P: (844.0, 1209.0), S: (411.0, 304.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|OFFSCREEN|Button 'Light' rect [P: (972.0, 1322.0), S: (115.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|OFFSCREEN|OptionButton 'Natural Vibrant' rect [P: (368.0, 1515.0), S: (888.0, 115.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|SMALLFONT|Button '−' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|STEPSIZE|'−' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|SMALLFONT|Button '+' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|STEPSIZE|'+' 302x302 px = 115.2 units wide (44 wanted) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|OFFSCREEN|Button '+' rect [P: (835.0, 2010.0), S: (302.0, 302.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@83/@VBoxContainer@66/@VBoxContainer@
+PHS|BAD|card-pin|OFFSCREEN|Button '' rect [P: (957.0, 2120.0), S: (319.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-pin|frame=phs_17_card-pin texts=94 taps=64 font_units min=4.2 median=9.9 windows=0 bad=16
+PHS|CARD|faction rows=16 open=true
+PHS|BAD|card-faction|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-faction|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-faction|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-faction|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-faction|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-faction|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-faction|frame=phs_18_card-faction texts=55 taps=34 font_units min=3.4 median=9.9 windows=0 bad=6
+PHS|CARD|conflict rows=14 open=true
+PHS|BAD|card-conflict|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-conflict|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|card-conflict|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-conflict|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-conflict|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|card-conflict|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|card-conflict|frame=phs_19_card-conflict texts=55 taps=34 font_units min=3.4 median=9.9 windows=0 bad=6
+PHS|CARD|region rows=5 open=true
+PHS|SURF|card-region|frame=phs_20_card-region texts=79 taps=19 font_units min=4.2 median=9.2 windows=0 bad=0
+PHS|WINDOW|reading-sheet-peek|AcceptDialog @AcceptDialog@1017 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=⧉ DATA MANAGER min=(226.0, 339.0)
+PHS|SURF|reading-sheet-peek|frame=phs_21_reading-sheet-peek texts=87 taps=18 font_units min=4.2 median=9.2 windows=1 bad=0
+PHS|BAD|timeline-row-civil|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-row-civil|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|timeline-row-civil|frame=phs_22_timeline-row-civil texts=49 taps=30 font_units min=3.4 median=9.9 windows=0 bad=6
+PHS|BAD|timeline-sim-strip|SMALLFONT|Button 'tap to expand ⌃' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-sim-strip|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-sim-strip|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|timeline-sim-strip|frame=phs_23_timeline-sim-strip texts=50 taps=31 font_units min=3.4 median=9.9 windows=0 bad=7
+PHS|LADDER|level 0
+PHS|LADDER|level 0
+PHS|LADDER|level 0
+PHS|BAD|timeline-L0|SMALLFONT|Button 'tap to expand ⌃' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L0|SMALLFONT|Button 'TIMELINE · 0 AD' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-L0|SMALLFONT|Label '▴' 9.0 px = 3.4 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@86/@MarginContainer@85/@HBoxContaine
+PHS|BAD|timeline-L0|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L0|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L0|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L0|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|timeline-L0|frame=phs_24_timeline-L0 texts=50 taps=31 font_units min=3.4 median=9.9 windows=0 bad=7
+PHS|STEPS|n=50 min=115.207407407407 max=115.207407407407
+PHS|DONE bad=227

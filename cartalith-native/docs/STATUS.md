@@ -26,7 +26,7 @@
   to the stripped fresh build) and the self-signed installer `Cartalith-Setup-v.26.11.30-003.exe`, both in the drop
   folder (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Not installed on any device. Builds are made only
   when the owner asks.
-- **Tests.** `cargo test --workspace --no-fail-fast` on 2026-11-29 (the tree of this rewrite, after the 221 moves): 290 result lines, 9 122 passed, 0 failed, 208 ignored.
+- **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-11-30 (`19a33ca7`'s Rust, run with the phone scaling fix): 295 result lines, 9 355 passed, 0 failed, 211 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
   yet (held: no HTML work).
@@ -538,6 +538,41 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Phone menu scaling (2026-11-30)
+
+Owner report 2026-11-30: "some menus don't scale properly anymore". **Cause: `0cac4b6c` (Ruling IC item 5, 2026-11-29,
+after build v.26.11.24-003), not the menu restructure.** It sized a `DccWidgets.slider()` row's phone `-`/`+` at 44 x
+`phone_scale()` real pixels, and then `DccShell.phone_fit()` (docks, sheets) or a phone window's content scale scaled it
+again: 302 x 302 px buttons on a 1080 x 2340 handset at density 2.8125 (115 units), so every surface holding a slider row
+was laid out wider than the screen and the app bar's `⋮` and the MENU tab went off the right edge: the CARTO sheet, the
+Layers popover (its Opacity row; also opened by Window ▸ Layers… since IA-4) and Records ▸ Generation rules… (on the
+phone's MENU since IA-3, before that only behind the Place editor). A 450 px window at density ~1.1 hid it (44 x 1.09²
+is 52 px), which is why the 2026-11-29 probes passed. Fixed at the cause: `slider()` passes unit 1.0 (scaled once by
+whoever scales the row), `_step_button` gives the glyph `FS_BODY` so it scales with the button, and on the phone the
+row's label takes the slack instead of a spacer (the landscape side sheet is 315 units; the row was 344). Fixed while
+auditing (the timeline row, the tester and the long title measured the same on the v.26.11.24-003 tree, so they are
+older; Generation rules was not on that tree's MENU): the CIVIL timeline row's type (`app.gd::
+_fill_phone_timeline_row`, `_pfont`; 9 px before), the Stylus tester (`StylusTester.open_in_window` through
+`phone_present`, a column that fills the window, Reset and its own Close under the title so landscape reaches them; a
+560 x 600 px desktop window with 13 px text before), Generation rules on the phone (presets wrap in an `HFlowContainer` and are floored after each rebuild, the tables scroll
+sideways instead of widening the window, the status line wraps), and the MENU sheet's long screen titles end in an
+ellipsis (`phone_menu.gd`; "FALLBACK WHEN VRAM FULL   CPU TILE PASS" had pushed its ✕ off screen). Desktop and tablet
+unchanged: every changed line is behind `is_phone()` or a phone-only function, and `tools/own_slider_step_drive.gd` is
+green on all three forms (no step buttons off the phone; on the phone `+`/`-` move one step).
+
+Probe `godot-project/tools/phscale_audit_drive.gd` (finger taps through MENU, its eight menus, every submenu and "…"
+window, the docks, popovers, drawer, fans, the card per kind, the reading sheet and the timeline; SMALLFONT, SMALLTAP,
+OFFSCREEN, POPUP and STEPSIZE checks), at 1080 x 2340 density 2.8125 through the new SubViewport host
+`tools/phscale_vp_host.tscn`, and in real windows at 450 x 975 density 1.171875 (384 x 832 dp) and 1600 x 960 density
+2.8125 (landscape). Before (`19a33ca7`): the CARTO sheet 17 defects at its top and 28 scrolled, its steppers 302 px; the Layers popover's
+rows 1 347 px wide; Generation rules 9; the v.26.11.24-003 tree had none of these. After, on all three forms: 0 on the
+CARTO sheet, the Layers popover, Generation rules, the Stylus tester and the long-title screen, every stepper
+43.9-44.2 units wide (136, 128 and 102 measured). Mutants (`tools/phscale_mutants.py`, graded by `tools/phscale_mutant_delta.py` against a control
+run): 10 of 10 literal mutants killed, one per fix (the step unit, the step glyph, the timeline type, the tester's
+`phone_present` and its column, the preset wrap, refit and table scroll, the title ellipsis, and the row label in
+landscape). The tester's top buttons were checked by a headless size dump (on screen at both sizes, 44 units tall). Frames and run summaries: `docs/evidence/phone-scaling-2026-11-30/`. Left (older, not regressions):
+`OUTSTANDING_WORK.md`, "Phone scaling, left by the 2026-11-30 audit". Only `.gd`, `.tscn`, `.py`, `.md` and evidence files changed.
 
 ### Context panel drops every world-bound context on a new world (2026-11-30)
 

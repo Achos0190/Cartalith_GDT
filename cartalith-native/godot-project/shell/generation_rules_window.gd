@@ -83,7 +83,7 @@ var _active_preset := ""      ## "" once a slider/table diverges from every pres
 
 ## Containers refilled by the `_rebuild_*` functions: preset chips, the three
 ## read-only parameter tables (street / parcels / settlement).
-var _presets_row: HBoxContainer
+var _presets_row: Container   ## an `HBoxContainer`, or on the phone an `HFlowContainer` (see `_build`)
 ## Container for the street-rules table, created in `_build_tables_pane` and refilled by
 ## `_rebuild_tables`.
 var _street_body: VBoxContainer
@@ -270,8 +270,17 @@ func _build() -> void:
 		+ "through the real clamp formulas, so you can see which parameters a slider actually "
 		+ "owns and where each one pins.")
 
-	_presets_row = HBoxContainer.new()
-	_presets_row.add_theme_constant_override("separation", 4)
+	## The phone wraps the preset chips and Reset: in one row they ran past the right edge of a 384-412 unit phone from
+	## Medina on (measured 2026-11-30, `tools/phscale_audit_drive.gd`); IA-3 put this
+	## window on the phone's MENU (Records ▸ Generation rules…), where it had been reachable only from the Place editor.
+	if _phone:
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 4)
+		flow.add_theme_constant_override("v_separation", 4)
+		_presets_row = flow
+	else:
+		_presets_row = HBoxContainer.new()
+		_presets_row.add_theme_constant_override("separation", 4)
 	var presets_pad := MarginContainer.new()
 	presets_pad.add_theme_constant_override("margin_left", 12)
 	presets_pad.add_theme_constant_override("margin_right", 12)
@@ -291,6 +300,8 @@ func _build() -> void:
 
 	outer.add_child(DccTheme.rule())
 	_status_label = DccTheme.label("", "text_ghost", DccTheme.FS_MICRO)
+	if _phone:
+		_status_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART   ## one line of it is ~425 units, wider than a phone
 	var status_pad := MarginContainer.new()
 	status_pad.add_theme_constant_override("margin_left", 12)
 	status_pad.add_theme_constant_override("margin_top", 3)
@@ -345,6 +356,10 @@ func _rebuild_presets() -> void:
 			chip.tooltip_text = "wildness %.2f · plot chaos %.2f" % [float(p.w), float(p.c)]
 	var reset := DccWidgets.chip(_presets_row, "Reset", _do_reset)
 	reset.tooltip_text = "Back to DEFAULT_RULES -- the same set every existing golden-parity test is pinned against."
+	## The chips are rebuilt on every open, after `setup()`'s one phone walk, so they missed the 44-unit tap floor
+	## (63 px tall on a 1080 px handset). The walk marks what it fitted, so a rebuild fits only the new chips.
+	if _phone:
+		app.phone_fit(_presets_row, 1.0)
 
 
 # -- Left pane: the two convenience sliders ----------------------------------
@@ -417,7 +432,10 @@ func _build_tables_pane() -> Control:
 	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 	var scroll := ScrollContainer.new()
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	## The phone scrolls the tables sideways: a scroller with that axis DISABLED folds its content's minimum into its
+	## own (`MISTAKES.md`), and the three columns need about 460 units against a 384-412 unit phone, so the whole
+	## window was laid out wider than the screen and its Close ran off the right edge (measured 2026-11-30).
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO if _phone else ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	col.add_child(scroll)
 	var pad := MarginContainer.new()

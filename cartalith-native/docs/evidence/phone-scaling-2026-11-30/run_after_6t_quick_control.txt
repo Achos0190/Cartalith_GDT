@@ -1,0 +1,49 @@
+PHS|FORM|phone=true screen=(1080.0, 2340.0) canvas=(1080.0, 2340.0) unit=2.6214 density=2.8125 dp=(384.0, 832.0)
+PHS|BAD|base|SMALLFONT|Label 'equirect · zoom 338% · relief ' 11.0 px = 4.2 units at @Control@4/@PanelContainer@6/@Control@5/@Control@322/@Label@337
+PHS|BAD|base|SMALLFONT|Label 'WORLD · RESOLVED' 11.0 px = 4.2 units at @Control@4/@PanelContainer@6/@Control@5/@Control@322/@Label@340
+PHS|SURF|base|frame=phs_01_base texts=20 taps=11 font_units min=4.2 median=9.9 windows=0 bad=2
+PHS|SURF|dock-cartography-full|frame=phs_02_dock-cartography-full texts=91 taps=57 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|SURF|dock-cartography-mid|frame=phs_03_dock-cartography-mid texts=63 taps=43 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|SURF|layers-popover-from-button|frame=phs_04_layers-popover-from-button texts=43 taps=21 font_units min=4.2 median=9.9 windows=0 bad=0
+PHS|WINDOW|Records>Generation rules…|AcceptDialog @AcceptDialog@808 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=⌧ GENERATION RULES min=(242.0, 590.0)
+PHS|SURF|Records>Generation rules…|frame=phs_05_Records-Generation_rules texts=97 taps=35 font_units min=4.2 median=11.0 windows=1 bad=0
+PHS|WINDOW|Preferences>Stylus>Stylus tester…|Window @Window@15194 csf=2.621 rect=[P: (0.0, 0.0), S: (1080.0, 2288.0)] title=Stylus tester min=(0.0, 0.0)
+PHS|SURF|Preferences>Stylus>Stylus tester…|frame=phs_06_Preferences-Stylus-Stylus_tester texts=68 taps=23 font_units min=4.2 median=11.1 windows=1 bad=0
+PHS|SURF|Preferences>Fallback when VRAM full|frame=phs_07_Preferences-Fallback_when_VRAM_full texts=30 taps=10 font_units min=4.2 median=11.1 windows=0 bad=0
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|timeline-row-civil|frame=phs_08_timeline-row-civil texts=49 taps=30 font_units min=4.2 median=9.9 windows=0 bad=4
+PHS|BAD|timeline-sim-strip|SMALLFONT|Button 'tap to expand ⌃' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|timeline-sim-strip|frame=phs_09_timeline-sim-strip texts=50 taps=31 font_units min=4.2 median=9.9 windows=0 bad=5
+PHS|LADDER|level 1
+PHS|BAD|timeline-L1|SMALLFONT|Button 'All 215 events ›' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L1|SMALLFONT|Button '⌄' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L1|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L1|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L1|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L1|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|timeline-L1|frame=phs_10_timeline-L1 texts=51 taps=32 font_units min=4.2 median=9.9 windows=0 bad=6
+PHS|LADDER|level 2
+PHS|BAD|timeline-L2|SMALLFONT|Button '⌄' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|WINDOW|timeline-L2|AcceptDialog LadderSheet csf=1.000 rect=[P: (8.0, 257.0), S: (1064.0, 1002.0)] title=Timeline events min=(166.0, 348.0)
+PHS|BAD|timeline-L2|SMALLFONT|LineEdit 'Search events' 13.0 px = 5.0 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L2|SMALLFONT|MenuButton 'Kind: all ▾' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L2|SMALLTAP|MenuButton 'Kind: all ▾' 99x116 px (floor 115) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L2|SMALLFONT|MenuButton 'Source: all ▾' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L2|SMALLTAP|MenuButton 'Source: all ▾' 113x116 px (floor 115) at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L2|SMALLFONT|MenuButton 'Faction: all ▾' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L2|SMALLFONT|Label '215 of 215' 12.0 px = 4.6 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L2|SMALLFONT|Button 'Open as document' 11.0 px = 4.2 units at @Control@4/@MarginContainer@46/@VBoxContainer@47/@Control@65/PhoneSimStrip/@VBoxContainer@236/Chronos
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (0.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (270.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (540.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (810.0, 2221.0), S: (270.0, 168.0)] at @Control@4/@MarginContainer@46/@VBoxContainer@47/@PanelContainer@116/@BoxContainer@87/@BoxContainer@8
+PHS|SURF|timeline-L2|frame=phs_11_timeline-L2 texts=56 taps=36 font_units min=4.2 median=9.9 windows=1 bad=13
+PHS|STEPS|n=20 min=43.8703703703704 max=43.9999970047562
+PHS|DONE bad=30

@@ -1,0 +1,36 @@
+PHS|FORM|phone=true screen=(450.0, 975.0) canvas=(450.0, 975.0) unit=1.0922 density=1.1719 dp=(384.0, 832.0)
+PHS|SURF|base|frame=phs_01_base texts=19 taps=11 font_units min=9.2 median=10.1 windows=0 bad=0
+PHS|SURF|dock-cartography-full|frame=phs_02_dock-cartography-full texts=79 taps=49 font_units min=9.2 median=10.1 windows=0 bad=0
+PHS|SURF|dock-cartography-mid|frame=phs_03_dock-cartography-mid texts=62 taps=42 font_units min=9.2 median=11.0 windows=0 bad=0
+PHS|SURF|layers-popover-from-button|frame=phs_04_layers-popover-from-button texts=40 taps=21 font_units min=9.2 median=10.1 windows=0 bad=0
+PHS|WINDOW|Records>Generation rulesâ€¦|AcceptDialog @AcceptDialog@807 csf=1.092 rect=[P: (0.0, 0.0), S: (450.0, 953.0)] title=âŒ§ GENERATION RULES min=(242.0, 590.0)
+PHS|SURF|Records>Generation rulesâ€¦|frame=phs_05_Records-Generation_rules texts=94 taps=35 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|WINDOW|Preferences>Stylus>Stylus testerâ€¦|Window @Window@15044 csf=1.092 rect=[P: (0.0, 0.0), S: (450.0, 953.0)] title=Stylus tester min=(0.0, 0.0)
+PHS|SURF|Preferences>Stylus>Stylus testerâ€¦|frame=phs_06_Preferences-Stylus-Stylus_tester texts=65 taps=23 font_units min=9.2 median=11.0 windows=1 bad=0
+PHS|SURF|Preferences>Fallback when VRAM full|frame=phs_07_Preferences-Fallback_when_VRAM_full texts=30 taps=10 font_units min=9.2 median=11.0 windows=0 bad=0
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (0.0, 910.0), S: (112.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (112.0, 910.0), S: (112.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (224.0, 910.0), S: (113.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button '' rect [P: (337.0, 910.0), S: (113.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|SURF|timeline-row-civil|frame=phs_08_timeline-row-civil texts=49 taps=30 font_units min=9.2 median=10.1 windows=0 bad=4
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (0.0, 910.0), S: (112.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (112.0, 910.0), S: (112.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (224.0, 910.0), S: (113.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button '' rect [P: (337.0, 910.0), S: (113.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|SURF|timeline-sim-strip|frame=phs_09_timeline-sim-strip texts=51 taps=32 font_units min=9.2 median=10.1 windows=0 bad=4
+PHS|LADDER|level 2
+PHS|WINDOW|timeline-L2|AcceptDialog LadderSheet csf=1.000 rect=[P: (8.0, 107.0), S: (434.0, 760.0)] title=Timeline events min=(166.0, 334.0)
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (0.0, 910.0), S: (112.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (112.0, 910.0), S: (112.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (224.0, 910.0), S: (113.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (337.0, 910.0), S: (113.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|SURF|timeline-L2|frame=phs_10_timeline-L2 texts=56 taps=36 font_units min=9.2 median=10.1 windows=1 bad=4
+PHS|LADDER|level 2
+PHS|WINDOW|timeline-L2|AcceptDialog LadderSheet csf=1.000 rect=[P: (8.0, 107.0), S: (434.0, 760.0)] title=Timeline events min=(166.0, 334.0)
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (0.0, 910.0), S: (112.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (112.0, 910.0), S: (112.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (224.0, 910.0), S: (113.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|BAD|timeline-L2|OFFSCREEN|Button '' rect [P: (337.0, 910.0), S: (113.0, 70.0)] at @Control@3/@MarginContainer@45/@VBoxContainer@46/@PanelContainer@115/@BoxContainer@86/@BoxContainer@87/@VBoxContainer@88/@BoxConta
+PHS|SURF|timeline-L2|frame=phs_11_timeline-L2 texts=56 taps=36 font_units min=9.2 median=10.1 windows=1 bad=4
+PHS|STEPS|n=20 min=43.9466666666667 max=44.0000016615126
+PHS|DONE bad=16

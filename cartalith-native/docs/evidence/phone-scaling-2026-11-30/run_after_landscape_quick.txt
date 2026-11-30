@@ -1,0 +1,48 @@
+PHS|FORM|phone=true screen=(1600.0, 960.0) canvas=(1600.0, 960.0) unit=2.3301 density=2.8125 dp=(568.8889, 341.3333)
+PHS|BAD|base|SMALLFONT|Label 'equirect Â· zoom 107% Â· relief ' 11.0 px = 4.7 units at @Control@3/@PanelContainer@5/@Control@4/@Control@321/@Label@336
+PHS|BAD|base|SMALLFONT|Label 'WORLD Â· RESOLVED' 11.0 px = 4.7 units at @Control@3/@PanelContainer@5/@Control@4/@Control@321/@Label@339
+PHS|SURF|base|frame=phs_01_base texts=17 taps=11 font_units min=4.7 median=9.9 windows=0 bad=2
+PHS|SURF|dock-cartography-full|frame=phs_02_dock-cartography-full texts=38 taps=26 font_units min=4.7 median=9.9 windows=0 bad=0
+PHS|SURF|dock-cartography-mid|frame=phs_03_dock-cartography-mid texts=35 taps=23 font_units min=4.7 median=9.4 windows=0 bad=0
+PHS|WINDOW|layers-popover-from-button|PopupPanel @PopupPanel@1903 csf=2.330 rect=[P: (0.0, 0.0), S: (1600.0, 913.0)] title= min=(259.0, 168.0)
+PHS|SURF|layers-popover-from-button|frame=phs_04_layers-popover-from-button texts=39 taps=25 font_units min=4.7 median=9.9 windows=1 bad=0
+PHS|WINDOW|Records>Generation rulesâ€¦|AcceptDialog @AcceptDialog@807 csf=2.330 rect=[P: (0.0, 0.0), S: (1600.0, 913.0)] title=âŒ§ GENERATION RULES min=(242.0, 515.0)
+PHS|SURF|Records>Generation rulesâ€¦|frame=phs_05_Records-Generation_rules texts=50 taps=34 font_units min=4.7 median=11.0 windows=1 bad=0
+PHS|WINDOW|Preferences>Stylus>Stylus testerâ€¦|Window @Window@14574 csf=2.330 rect=[P: (0.0, 0.0), S: (1600.0, 913.0)] title=Stylus tester min=(0.0, 0.0)
+PHS|SURF|Preferences>Stylus>Stylus testerâ€¦|frame=phs_06_Preferences-Stylus-Stylus_tester texts=48 taps=20 font_units min=4.7 median=12.0 windows=1 bad=0
+PHS|SURF|Preferences>Fallback when VRAM full|frame=phs_07_Preferences-Fallback_when_VRAM_full texts=28 taps=13 font_units min=4.7 median=11.2 windows=0 bad=0
+PHS|BAD|timeline-row-civil|OFFSCREEN|Button 'JOURNEYS â–¸ PLANNER, SAVE' rect [P: (865.0, 539.0), S: (745.0, 112.0)] at @Control@3/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@81/DomJourneysRow
+PHS|SURF|timeline-row-civil|frame=phs_08_timeline-row-civil texts=34 taps=25 font_units min=4.7 median=9.4 windows=0 bad=1
+PHS|BAD|timeline-sim-strip|SMALLFONT|Button 'âœ•' 13.0 px = 5.6 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/@HBoxContainer@236/@Button@298
+PHS|BAD|timeline-sim-strip|SMALLFONT|Button 'All 215 events â€º' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderHead/AllEvents
+PHS|BAD|timeline-sim-strip|SMALLFONT|Button 'âŒ„' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderHead/LadderDown
+PHS|BAD|timeline-sim-strip|OFFSCREEN|Button 'JOURNEYS â–¸ PLANNER, SAVE' rect [P: (865.0, 539.0), S: (745.0, 112.0)] at @Control@3/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@81/DomJourneysRow
+PHS|SURF|timeline-sim-strip|frame=phs_09_timeline-sim-strip texts=44 taps=35 font_units min=4.7 median=9.9 windows=0 bad=4
+PHS|LADDER|level 2
+PHS|BAD|timeline-L2|SMALLFONT|Button 'âœ•' 13.0 px = 5.6 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/@HBoxContainer@236/@Button@298
+PHS|BAD|timeline-L2|SMALLFONT|Button 'âŒ„' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderHead/LadderDown
+PHS|WINDOW|timeline-L2|AcceptDialog LadderSheet csf=1.000 rect=[P: (8.0, 106.0), S: (1584.0, 748.0)] title=Timeline events min=(166.0, 335.0)
+PHS|BAD|timeline-L2|SMALLFONT|LineEdit 'Search events' 13.0 px = 5.6 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLFONT|MenuButton 'Kind: all â–¾' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLTAP|MenuButton 'Kind: all â–¾' 99x103 px (floor 103) at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLFONT|MenuButton 'Source: all â–¾' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLFONT|MenuButton 'Faction: all â–¾' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLFONT|Label '215 of 215' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLFONT|Button 'Open as document' 11.0 px = 4.7 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|OFFSCREEN|Button 'JOURNEYS â–¸ PLANNER, SAVE' rect [P: (865.0, 539.0), S: (745.0, 112.0)] at @Control@3/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@81/DomJourneysRow
+PHS|SURF|timeline-L2|frame=phs_10_timeline-L2 texts=49 taps=39 font_units min=4.7 median=9.4 windows=1 bad=10
+PHS|LADDER|level 2
+PHS|BAD|timeline-L2|SMALLFONT|Button 'âœ•' 13.0 px = 5.6 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/@HBoxContainer@236/@Button@298
+PHS|BAD|timeline-L2|SMALLFONT|Button 'âŒ„' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderHead/LadderDown
+PHS|WINDOW|timeline-L2|AcceptDialog LadderSheet csf=1.000 rect=[P: (8.0, 106.0), S: (1584.0, 748.0)] title=Timeline events min=(166.0, 335.0)
+PHS|BAD|timeline-L2|SMALLFONT|LineEdit 'Search events' 13.0 px = 5.6 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLFONT|MenuButton 'Kind: all â–¾' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLTAP|MenuButton 'Kind: all â–¾' 99x103 px (floor 103) at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLFONT|MenuButton 'Source: all â–¾' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLFONT|MenuButton 'Faction: all â–¾' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLFONT|Label '215 of 215' 12.0 px = 5.2 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|SMALLFONT|Button 'Open as document' 11.0 px = 4.7 units at @Control@3/@MarginContainer@45/@VBoxContainer@46/@Control@64/PhoneSimStrip/@VBoxContainer@235/ChronosItems/LadderSheet/@MarginCont
+PHS|BAD|timeline-L2|OFFSCREEN|Button 'JOURNEYS â–¸ PLANNER, SAVE' rect [P: (865.0, 539.0), S: (745.0, 112.0)] at @Control@3/@PanelContainer@82/@VBoxContainer@65/@VBoxContainer@81/DomJourneysRow
+PHS|SURF|timeline-L2|frame=phs_11_timeline-L2 texts=49 taps=39 font_units min=4.7 median=9.4 windows=1 bad=10
+PHS|STEPS|n=14 min=44.0000020980835 max=44.2041666666667
+PHS|DONE bad=27
