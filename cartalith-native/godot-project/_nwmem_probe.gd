@@ -50,7 +50,7 @@ class RecBridge extends EngineBridge:
 	## The real bridge, for the one read the import route needs answered by
 	## the engine rather than recorded: the working grid a picture resamples to.
 	var real: EngineBridge
-	func generate(request: Dictionary) -> void:
+	func generate(request: Dictionary, _new_world: bool = false) -> void:
 		calls.append(request)
 	func import_heightmap(path: String, request: Dictionary) -> void:
 		imports.append([path, request])

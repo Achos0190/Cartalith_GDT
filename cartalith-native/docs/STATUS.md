@@ -20,12 +20,12 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-3 of 3D-8;
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.11.30-001** (`cartalith-native/godot-project/version.txt`), built 2026-11-30
-  from `6ec629f4` (the menu restructure IA-0 to IA-7 included; **Ruling IL `c46c0348` is not in it**, it landed after
-  the build's cut): release APK (Gradle route, Godot debug keystore, `apksigner` v2 `CN=Godot`, its `.so` equal to the
-  stripped fresh build) and the self-signed installer `Cartalith-Setup-v.26.11.30-001.exe`, both in the drop folder
-  (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Not installed on any device. Builds are made only when the
-  owner asks.
+- **Build.** The latest build is **v.26.11.30-002** (`cartalith-native/godot-project/version.txt`), built 2026-11-30
+  from `c9c717ce`, which **includes Ruling IL** (`c46c0348`) and the menu restructure IA-0 to IA-7 (v.26.11.30-001,
+  built earlier the same day from `6ec629f4`, did not have IL): release APK (Gradle route, Godot debug keystore,
+  `apksigner` v2 `CN=Godot`, its `.so` equal to the stripped fresh build) and the self-signed installer
+  `Cartalith-Setup-v.26.11.30-002.exe`, both in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified
+  there. Not installed on any device. Builds are made only when the owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast` on 2026-11-29 (the tree of this rewrite, after the 221 moves): 290 result lines, 9 122 passed, 0 failed, 208 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
