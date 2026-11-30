@@ -635,6 +635,12 @@ class _Overlay:
 
 	var fan  ## ToolFan
 
+	## The fan's type size: the phone's own scale (`DccShell.phone_font`) on every label this overlay draws. It is a top-level control
+	## of the unscaled shell viewport, so the slot circles grow by `phone_scale()` and a raw 9 px caption stayed 3.4 units at a unit of
+	## 2.6 (phone audit 2026-11-30, the fan opened with a real press and slide for the first time: `tools/phone_nav_drive.gd`).
+	func _fs(px: int) -> int:
+		return fan.app.phone_font(px)
+
 	## Takes the owning `ToolFan`; top-level so it draws above the tree regardless
 	## of the parent's transform, hidden and click-through until the fan opens.
 	func _init(fan_ref) -> void:
@@ -724,7 +730,7 @@ class _Overlay:
 		draw_string(font, fan._fan_center - ts * 0.5 + Vector2(0.0, ts.y * 0.32 - r * 0.26), "‹",
 			HORIZONTAL_ALIGNMENT_LEFT, -1, gfs, DccTheme.c("accent_ink"))
 		var label := "BACK"
-		var lfs := DccTheme.FS_MICRO
+		var lfs := _fs(DccTheme.FS_MICRO)
 		var lts := font.get_string_size(label, HORIZONTAL_ALIGNMENT_LEFT, -1, lfs)
 		draw_string(font, fan._fan_center + Vector2(-lts.x * 0.5, r * 0.58), label,
 			HORIZONTAL_ALIGNMENT_LEFT, -1, lfs, DccTheme.c("accent_ink"))
@@ -815,7 +821,7 @@ class _Overlay:
 		var top_dy: float = (glyph_dy + glyph_px * 0.5 + slot_radius * 0.10) if glyph_present \
 			else -slot_radius * 0.30
 		var font := DccTheme.mono()
-		var fs := DccTheme.FS_MICRO
+		var fs := _fs(DccTheme.FS_MICRO)
 		var lines: Array = [label_text]
 		while true:
 			var lh := float(fs) * 1.15
@@ -831,7 +837,7 @@ class _Overlay:
 						w2 <= _chord_half_width(slot_radius, top_dy + lh * 1.5) * 2.0 - 6.0:
 					lines = parts
 					break
-			if fs <= MIN_LABEL_FS:
+			if fs <= _fs(MIN_LABEL_FS):
 				lines = parts if not parts.is_empty() else [label_text]
 				break
 			fs -= 1
@@ -881,7 +887,7 @@ class _Overlay:
 		elif fan._sticky:
 			text = "tap a slot · tap outside to close"
 		var font := DccTheme.mono()
-		var fs := DccTheme.FS_SMALL
+		var fs := _fs(DccTheme.FS_SMALL)
 		var ts := font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, fs)
 		var cap_centre: Vector2 = fan._fan_center + Vector2(0.0, -(fan.OUTER_R + 40.0) * fan.app.phone_scale())
 		var pad := Vector2(9.0, 5.0)

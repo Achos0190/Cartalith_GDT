@@ -250,6 +250,11 @@ fn label_for(rel: &str) -> String {
     }
 }
 
+/// The folder a user-placed pin's note goes to (Ruling IN item 4, 2026-11-30: owner, "Points of interest" -> "Pins").
+pub const POI_FOLDER: &str = "Pins";
+/// The folder name vaults carried before Ruling IN item 4; [`crate::VaultSession::migrate_pins_folder`] moves it.
+pub const POI_FOLDER_OLD: &str = "Points of interest";
+
 /// The vault-relative path a new note for `kind` named `name` goes to —
 /// v3's own `Settlements/{name}.md` convention, generalised to every entity
 /// kind this port can address.
@@ -272,7 +277,9 @@ pub fn suggested_path(kind: crate::EntityKind, name: &str) -> String {
         crate::EntityKind::Label => "Labels",
         crate::EntityKind::Icon => "Icons",
         // Ruling EW item 4 (CL-11), 2026-11-14: a user-placed point of interest.
-        crate::EntityKind::Poi => "Points of interest",
+        // Ruling IN item 4 (2026-11-30) renamed the folder from "Points of interest";
+        // `VaultSession::migrate_pins_folder` moves an existing vault's.
+        crate::EntityKind::Poi => POI_FOLDER,
     };
     format!("{folder}/{}.md", sanitise(name))
 }
@@ -1158,6 +1165,8 @@ mod tests {
         assert_eq!(suggested_path(EntityKind::Landmark, "Waterfall (120, 64)"), "Landmarks/Waterfall (120, 64).md");
         assert_eq!(suggested_path(EntityKind::Label, "Old Town"), "Labels/Old Town.md");
         assert_eq!(suggested_path(EntityKind::Icon, "Pine"), "Icons/Pine.md");
+        // Ruling IN item 4: the owner's literal folder name, not the constant read back.
+        assert_eq!(suggested_path(EntityKind::Poi, "Gilded Mug"), "Pins/Gilded Mug.md");
     }
 
     /// Protects: sanitise() replaces `/` and `:` with `-` (the reserved characters the

@@ -727,8 +727,11 @@ func _other_pass() -> void:
 			await _frames(4)
 			_l("TOOLFAN|open=%s bounds=%s state=%s" % [str(fan.is_open()), str(fan.fan_bounds_rect()), str(fan.debug_state())])
 			var fb: Rect2 = fan.fan_bounds_rect()
-			if fan.is_open() and (fb.position.x < -1 or fb.position.y < -1 or fb.end.x > _scr.x + 1 or fb.end.y > _scr.y + 1):
-				_bad_line("tool-fan", "OFFSCREEN", "fan bounds %s" % str(fb))
+			## The fan is a HALF fan (every slot is on or above the pill's row, `ToolFan.FAN`): the full circle `fan_bounds_rect()` answers
+			## is twice what is drawn, and its lower half reaches past the screen in landscape without drawing anything there.
+			var half := Rect2(fb.position, Vector2(fb.size.x, fb.size.y * 0.5 + fan.SLOT_D * 0.5 * float(_app.phone_scale())))
+			if fan.is_open() and (half.position.x < -1 or half.position.y < -1 or half.end.x > _scr.x + 1 or half.end.y > _scr.y + 1):
+				_bad_line("tool-fan", "OFFSCREEN", "fan bounds %s (half fan %s)" % [str(fb), str(half)])
 			await _audit("tool-fan-held")
 			_touch(pr.get_center(), false)
 			await _ctx.wait(0.5)
@@ -780,7 +783,7 @@ func _quick_pass() -> void:
 		await _ctx.wait(0.8)
 		await _audit("layers-popover-from-button")
 	for path in [["Records", "Generation rules…"], ["Preferences", "Stylus", "Stylus tester…"],
-			["Preferences", "Fallback when VRAM full"]]:
+			["Preferences", "Fallback when VRAM full"], ["Edit", "Search…"]]:
 		await _open_menu_sheet()
 		var ok := true
 		for step in path:
@@ -792,8 +795,22 @@ func _quick_pass() -> void:
 	_app.select_domain("civilization")
 	await _ctx.wait(0.6)
 	await _audit("timeline-row-civil")
+	_geom("timeline-row-civil")
 	await _ladder_levels()
 	await _close_all()
+
+
+## One `PHS|GEOM` line per shell column child: where the phone chrome's column puts the tool sheet, timeline bar, nav and gesture inset
+## (screen px, y range, height, minimum height), so an OFFSCREEN nav names the child that does not fit.
+func _geom(tag: String) -> void:
+	var nav: Control = _app.get("_phone_menu_bar")
+	if nav == null or not is_instance_valid(nav):
+		return
+	var col := nav.get_parent() as Control
+	for c in col.get_children():
+		if c is Control and (c as Control).visible:
+			var r := _phys(c as Control)
+			_l("GEOM|%s|%s y %.0f..%.0f h %.0f min_h %.0f" % [tag, str(c.name), r.position.y, r.end.y, r.size.y, (c as Control).get_combined_minimum_size().y])
 
 
 ## The phone's timeline row tapped with a finger (it opens the sim strip and the ladder in it), then the ladder taken
@@ -886,4 +903,5 @@ func _timeline() -> void:
 	_app.select_domain("civilization")
 	await _ctx.wait(0.6)
 	await _audit("timeline-row-civil")
+	_geom("timeline-row-civil")
 	await _ladder_levels()

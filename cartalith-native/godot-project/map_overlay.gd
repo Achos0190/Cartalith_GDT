@@ -2340,7 +2340,10 @@ func generated_label_key_at(gx: float, gy: float) -> String:
 	var i := _drawn_label_row_at(gx, gy)
 	if i >= 0:
 		return String(_labels[i]["key"]) if (_labels[i] as Dictionary).has("key") else ""
-	return pin_name_key_at(gx, gy)
+	## Ruling IN item 4: a town plan's title is the settlement's name drawn large where the plan replaced the pin, so it is
+	## the same row (`town_title_key_at`), above the pins' names.
+	var tk := town_title_key_at(gx, gy)
+	return tk if tk != "" else pin_name_key_at(gx, gy)
 
 ## Ruling IF: the `key` (`settlement_name_rows`) of the settlement name drawn under grid point `(gx, gy)`, or `""`. It
 ## tests the box each name was drawn in: the front set's placement plan (`_settlement_plan_step`'s entries, in this
@@ -10714,6 +10717,78 @@ func export_urban_needs() -> PackedInt32Array:
 	return out
 
 
+## `_umDrawLayout`'s own transform for settlement `s`'s `layout`: local model metres, measured from the layout's anchor
+## (`pin`, else the market), rotated by its terrain orientation, scaled into grid units and projected like any other map
+## point, so the market lands on the settlement's real position. One builder for the draw and for the title's pick.
+func _urban_to_screen(s: Dictionary, layout: Dictionary, rect: Rect2) -> Callable:
+	var anchor: Vector2 = layout.get("pin", layout.get("market", Vector2.ZERO))
+	var rot: float = float(layout.get("orient", 0.0))
+	var cth := cos(rot)
+	var sth := sin(rot)
+	var grid_per_meter := float(_gw) / (_map_width_km * 1000.0)
+	return func(mp: Vector2) -> Vector2:
+		var l := mp - anchor
+		return _point_to_screen(Vector2(
+			float(s["x"]) + 0.5 + (l.x * cth - l.y * sth) * grid_per_meter,
+			float(s["y"]) + 0.5 + (l.x * sth + l.y * cth) * grid_per_meter), rect)
+
+
+## Ruling IF + Ruling IN item 4: the layout the town's title is drawn from, and whether it is drawn, as `{layout, titled}`.
+## The title ("THE TOWN OF ...", CL-8) names the settlement on the map once its plan replaces the pin, so it follows the name
+## the Label tool left (`_pin_name_row`): a hidden name hides it, a renamed one renames it, a moved one is centred where it was
+## put (`title_center`), a resized one takes the user's screen px size (`title_px`; the title is drawn through a `1 / camera zoom`
+## transform, see `title_k` below). The returned layout is a shallow copy (`layout` is the served table's own row). Pure.
+func _town_title_layout(s: Dictionary, layout: Dictionary) -> Dictionary:
+	var nrow := _pin_name_row(s)
+	## The camera zoom the title's screen-px gate and size are judged at (`UrbanLayoutLook.map_title_place`): the town layer is
+	## drawn in this control's local space, which the camera scales. Without it the title never drew on the live map.
+	var out := layout.duplicate()
+	out["title_k"] = maxf(_camera_zoom, 0.001)
+	if nrow.is_empty():
+		return {"layout": out, "titled": true}
+	if String(nrow.get("text", "")).strip_edges() != "":
+		out["place_name"] = String(nrow["text"])
+	if bool(nrow.get("edited", false)) and String(nrow.get("size_mode", "")) == "fixed":
+		out["title_px"] = float(nrow.get("size", 0.0))
+	var moved := absf(float(nrow.get("x", 0.0)) - float(nrow.get("anchor_x", 0.0))) > 1e-6 \
+			or absf(float(nrow.get("y", 0.0)) - float(nrow.get("anchor_y", 0.0))) > 1e-6
+	if moved:
+		out["title_center"] = _point_to_screen(Vector2(float(nrow["x"]), float(nrow["y"])), _displayed_rect())
+	return {"layout": out, "titled": not bool(nrow.get("hidden", false))}
+
+
+## Ruling IN item 4: the `key` (`settlement_name_rows`) of the settlement whose town-plan title is drawn under grid point
+## `(gx, gy)`, or `""`. Tests the box the title is drawn in (`UrbanLayoutLook.map_title_place`, the draw's own function) for
+## the towns this frame draws (`_urban_draw_list`), topmost (last drawn) first, with the same 8 dp touch slack as
+## `pin_name_key_at`. Nothing while the town layer is off, faded out or in the ink look, which draws no title. Must never
+## draw or select.
+func town_title_key_at(gx: float, gy: float) -> String:
+	if not _show_urban_layouts or not URBAN_DRAW.look_is_map():
+		return ""
+	var rect := _displayed_rect()
+	if rect.size.x <= 0.0 or _urban_layout_alpha(rect) <= 0.0:
+		return ""
+	var p := _point_to_screen(Vector2(gx, gy), rect)
+	var pad := 8.0 * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0) if DccTheme.is_touch() else 0.0
+	var pad_local := pad / maxf(_camera_zoom, 0.0001)
+	for j in range(_urban_draw_list.size() - 1, -1, -1):
+		var i: int = _urban_draw_list[j]
+		var layout = _urban_layouts.get(i)
+		if layout == null or i >= _settlements.size():
+			continue
+		var s: Dictionary = _settlements[i]
+		var row := _pin_name_row(s)
+		if row.is_empty():
+			continue
+		var t := _town_title_layout(s, layout)
+		if not bool(t["titled"]):
+			continue
+		var place: Dictionary = URBAN_DRAW._look_script().map_title_place(t["layout"], _urban_to_screen(s, layout, rect))
+		if not place.is_empty() and (place["rect"] as Rect2).grow(pad_local).has_point(p):
+			return String(row.get("key", ""))
+	return ""
+
+
 ## Draws the towns `_urban_plan_update` chose, in its order, into the mid layer.
 func _draw_urban_layouts(rect: Rect2) -> void:
 	var alpha := _urban_layout_alpha(rect)
@@ -10735,16 +10810,7 @@ func _draw_urban_layouts(rect: Rect2) -> void:
 		## harbour front moved a harbour town's market toward its sea, when it
 		## is the box centre the town was sampled round; a layout from an older
 		## build without the key falls back to the market, the reference's anchor.
-		var anchor: Vector2 = layout.get("pin", layout.get("market", Vector2.ZERO))
-		var rot: float = float(layout.get("orient", 0.0))
-		var cth := cos(rot)
-		var sth := sin(rot)
-		var grid_per_meter := float(_gw) / (_map_width_km * 1000.0)
-		var to_screen := func(mp: Vector2) -> Vector2:
-			var l := mp - anchor
-			return _point_to_screen(Vector2(
-				float(s["x"]) + 0.5 + (l.x * cth - l.y * sth) * grid_per_meter,
-				float(s["y"]) + 0.5 + (l.x * sth + l.y * cth) * grid_per_meter), rect)
+		var to_screen := _urban_to_screen(s, layout, rect)
 		## `px_floor` = one screen pixel in this control's own space: the camera
 		## scales this whole control by `_camera_zoom`, so a stroke floored at
 		## a literal 1.0 here would land `_camera_zoom` px thick on screen.
@@ -10763,16 +10829,10 @@ func _draw_urban_layouts(rect: Rect2) -> void:
 		## Ruling IF: the town's title ("THE TOWN OF ...", CL-8) names the settlement on the map once its plan replaces the
 		## pin, so it follows the name the Label tool left: a hidden name hides it, a renamed one renames it (on a shallow
 		## copy: `layout` is the served table's own row). Its place and size stay the town box's (`_draw_map_title`).
-		var titled := true
-		var nrow := _pin_name_row(s)
-		if not nrow.is_empty():
-			titled = not bool(nrow.get("hidden", false))
-			if titled and String(nrow.get("text", "")) != String(layout.get("place_name", "")) and String(nrow.get("text", "")).strip_edges() != "":
-				layout = layout.duplicate()
-				layout["place_name"] = String(nrow["text"])
-		URBAN_DRAW.draw_layout(_cv, layout, to_screen, m_scale,
+		var t := _town_title_layout(s, layout)
+		URBAN_DRAW.draw_layout(_cv, t["layout"], to_screen, m_scale,
 			1.0 / maxf(0.001, _camera_zoom), alpha, false,
-			1.0 if box_px >= URBAN_FINE_BOX_PX else 0.0, false, titled)
+			1.0 if box_px >= URBAN_FINE_BOX_PX else 0.0, false, bool(t["titled"]))
 
 
 # ── Export copy (EXPORT_SCOPE.md §7, milestone E4 batch B) ────────────────────

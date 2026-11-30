@@ -203,7 +203,7 @@ pub fn family_title(family: Family) -> &'static str {
         Family::SeaMark => "Sea marks",
         Family::Settlement => "Settlement pins",
         Family::Trait => "Settlement traits",
-        Family::Poi => "Points of interest",
+        Family::Poi => "Pins",
         Family::Custom => "Custom icons",
     }
 }

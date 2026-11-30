@@ -317,13 +317,31 @@ func _sync_sheet() -> void:
 		_sheet.exclusive = false
 		_sheet.get_ok_button().hide()
 		var pad := MarginContainer.new()
+		var m := int(round(8.0 * (DccTheme.phone_scale() if _compact else 1.0)))
 		for side in ["left", "right", "top", "bottom"]:
-			pad.add_theme_constant_override("margin_" + side, 8)
+			pad.add_theme_constant_override("margin_" + side, m)
 		_sheet.add_child(pad)
 		var box := VBoxContainer.new()
 		box.name = "LadderSheetBody"
 		box.add_theme_constant_override("separation", 6)
 		pad.add_child(box)
+		if _compact:
+			## The phone's sheet is not a stock dialog: its title bar is drawn by the parent at 1x (a close box of about
+			## 5 units), so it is borderless with its own header in the phone's type and a 44-unit close, the shell's own
+			## window recipe (`DccWidgets.phone_window`). It is not content-scaled: everything in it is already in phone
+			## units (the strip's `_fs()`), so scaling the window too would scale it twice.
+			_sheet.borderless = true
+			var hdr := HBoxContainer.new()
+			hdr.name = "LadderSheetHeader"
+			box.add_child(hdr)
+			var ttl := DccTheme.mono_label("TIMELINE EVENTS", "text_dim", _fs(), 1)
+			ttl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			hdr.add_child(ttl)
+			var close := DccWidgets.text_button(hdr, DccIcons.SYMBOLS["cross"], func(): _set_level(1))
+			close.name = "LadderSheetClose"
+			close.accessibility_name = "Close"
+			close.add_theme_font_size_override("font_size", _fs())
+			close.custom_minimum_size = Vector2(float(ChronosPrompt.tap_h()), float(ChronosPrompt.tap_h()))
 		add_child(_sheet)
 		for n in [_note, _filters, _table]:
 			(n as Node).reparent(box, false)
@@ -649,6 +667,9 @@ func _build_filters() -> void:
 	_search.clear_button_enabled = true
 	_search.text = _s_search
 	_search.custom_minimum_size = Vector2(150, float(ChronosPrompt.tap_h()))
+	if _compact:
+		_search.add_theme_font_size_override("font_size", _fs())
+		_search.custom_minimum_size.x = 150.0 * DccTheme.phone_scale()
 	_search.text_changed.connect(func(t: String):
 		_s_search = t
 		_on_filters_changed())
@@ -676,11 +697,17 @@ func _build_filters() -> void:
 	_doc_btn.name = "OpenAsDocument"
 	_doc_btn.tooltip_text = "Write the whole timeline as a read-only Markdown document in Chronos syntax (_cartalith/Consolidated timeline.md in your vault) and open it. It is regenerated each time and never replaces a file of yours. Private notes' events are left out."
 	_doc_btn.custom_minimum_size.y = maxf(_doc_btn.custom_minimum_size.y, float(ChronosPrompt.tap_h()))
+	if _compact:
+		_doc_btn.add_theme_font_size_override("font_size", _fs())
 
 ## The ladder's text size: the strip's role size on desktop and tablet; the phone's body size on the phone, where the
 ## strip role (10) and `segment()`'s 10 were the finding "count, Back and Filter read about 10 px on the 6T" (2026-11-22).
 func _fs() -> int:
-	return DccTheme.FS_BODY if _compact else DccTheme.role_px("fs_timeline")
+	## The phone strip is built in the phone's own units, outside every `phone_fit()` walk and not content-scaled, so its type
+	## is the shell's `phone_font` (once): 12 px was 4.6 units at a unit of 2.62 (phone audit 2026-11-30).
+	if _compact:
+		return _shell.phone_font(DccTheme.FS_BODY) if _shell != null and _shell.has_method("phone_font") else DccTheme.FS_BODY
+	return DccTheme.role_px("fs_timeline")
 
 ## Fills the three menus from the current model (the faction list changes with the world). A checkable row toggles and
 ## the popup stays open.
@@ -710,6 +737,10 @@ func _fill_menu(which: String, rows: Array, active: Array) -> void:
 	var pm := mb.get_popup()
 	pm.clear()
 	pm.hide_on_checkable_item_selection = false
+	if _compact:
+		## The menu's rows are the strip's type and a 44-unit row (`phone_fit`'s rule: a row is its font plus `v_separation`).
+		pm.add_theme_font_size_override("font_size", _fs())
+		pm.add_theme_constant_override("v_separation", int(round(22.0 * DccTheme.phone_scale())))
 	for pc in pm.id_pressed.get_connections():
 		pm.id_pressed.disconnect(pc["callable"])
 	for i in rows.size():

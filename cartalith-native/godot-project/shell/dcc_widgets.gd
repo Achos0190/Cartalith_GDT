@@ -1982,8 +1982,15 @@ static func phone_pill(b: Button, unit: float) -> void:
 		lit.bg_color = DccTheme.c("accent_hover")
 	else:
 		lit.bg_color = DccTheme.c("line_soft")
-	for sb_name in ["normal", "disabled"]:
-		b.add_theme_stylebox_override(sb_name, rest)
+	b.add_theme_stylebox_override("normal", rest)
+	## Ruling IN item 4: a disabled primary is the desktop's grey (`button_box`'s "disabled": `sunken`, ghost ink), not
+	## the amber fill it shared with "normal" (a read-only note's Save looked pressable on the phone). A secondary stays
+	## outlined: it has no fill to give away.
+	var off := rest
+	if primary:
+		off = DccTheme.pill(true, r, pad_x, 0)
+		off.bg_color = DccTheme.c("sunken")
+	b.add_theme_stylebox_override("disabled", off)
 	for sb_name in ["hover", "pressed"]:
 		b.add_theme_stylebox_override(sb_name, lit)
 	b.add_theme_stylebox_override("focus", DccTheme.empty())

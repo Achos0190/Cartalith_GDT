@@ -1,0 +1,15 @@
+form tablet canvas (1684.0, 1000.0) touch=true phase=reopen
+ok    setup: the earlier phase left its state
+ok    boot: the welcome card shows Continue without a world
+ok    R1a the welcome card lists the saved world  -- world_483920
+ok    R0 the saved world is open again  -- C:/cw/in4_root/worlds/world_483920.ctl
+ok    R1a the name's row survived the save with its edits  -- { "x": 220.967745983936, "y": 86.4468420557229, "text": "Islaavenmirareach", "angle": 0.0, "arc": 0.0, "size": 42.0, "size_mode": "fixed", "font": "Georgia, serif", "color": "#a9adb0", "weight": 25904.0, "key": "settlement|Islaavenmirarea
+   zoom_to_town 4: layout true, in draw list true, alpha 1.0, town box width ~9 px (title needs 480), zoom 64.0
+ok    R1 zoomed in on the town, its plan draws a title
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+ok    R2 the title is drawn centred where it was dropped, after reopening  -- [P: (338.9688, 245.7617), S: (789.0, 67.0)], wanted centre (733.4688, 279.2617)
+ok    R2b ... with its lettering on screen  -- 4738 px
+ok    R3 a click on the reopened title selects the name  -- selected 'settlement|Islaavenmirareach|221.59|87.50'
+town title drive (tablet, reopen): 12 checks, 0 failure(s)

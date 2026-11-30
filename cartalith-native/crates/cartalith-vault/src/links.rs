@@ -1519,7 +1519,7 @@ mod tests {
         assert!(!before.contains("\"poi\""), "premise: no POI link in the old document");
 
         let mut s = old.clone();
-        s.attach(link_for(EntityKind::Poi, 4, &vid, "Points of interest/Gilded Mug.md"));
+        s.attach(link_for(EntityKind::Poi, 4, &vid, "Pins/Gilded Mug.md"));
         // The same number under another kind is a different entity.
         s.attach(link_for(EntityKind::Settlement, 4, &vid, "Settlements/x.md"));
         let json = s.to_json();
@@ -1527,7 +1527,7 @@ mod tests {
         assert_eq!(LinkStore::from_json(&json).unwrap().to_json(), json, "byte for byte");
         let found = s.links_for(EntityKind::Poi, 4);
         assert_eq!(found.len(), 1);
-        assert_eq!(found[0].relative_path, "Points of interest/Gilded Mug.md");
+        assert_eq!(found[0].relative_path, "Pins/Gilded Mug.md");
         assert!(s.links_for(EntityKind::Poi, 5).is_empty(), "another POI's id has no link");
         // A POI that was deleted: nothing here removes its link.
         assert_eq!(LinkStore::from_json(&json).unwrap().links_for(EntityKind::Poi, 4).len(), 1);

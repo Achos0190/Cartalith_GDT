@@ -1,0 +1,30 @@
+ok    boot: the worlds list shows + NEW WORLD
+ok    setup: a 100 km world exists  -- (256, 164)
+ok    setup: settlements with a name row exist
+   candidate 4 'Islaavenmirareach': title drawn true at zoom 64.0
+ok    setup: zoomed in on Islaavenmirareach until its town plan draws a title  -- zoom 64.0
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+   town 4 'Islaavenmirareach', key 'settlement|Islaavenmirareach|221.59|87.50', title box [P: (103.2852, 776.8125), S: (432.0, 38.0)], map area [P: (24.0, 24.0), S: (1032.0, 1758.0)]
+ok    T0 the title is drawn (cream lettering under its box)  -- 920 px
+ok    T0b ... its text is in the reachable map, clear of the controls  -- [P: (103.2852, 776.8125), S: (432.0, 38.0)] in [P: (24.0, 24.0), S: (1032.0, 1758.0)]
+ok    T1 a click on the title selects the settlement's name  -- selected 'settlement|Islaavenmirareach|221.59|87.50', wanted 'settlement|Islaavenmirareach|221.59|87.50'
+ok    T1b ... and starts no New label, and does not select the pin  --  {  }
+ok    T2 a drag on the title moves the name  -- 221.587040 -> 220.922540509259
+ok    T2b ... the map did not pan  -- (0.0, 0.0)
+ok    T2c ... and the title is drawn centred where it was dropped  -- [P: (168.0859, 860.4141), S: (432.0, 38.0)], dropped at (384.0851, 879.4125)
+ok    T2d ... with its lettering on screen there, and little left at the old place  -- 1055 at the new box, 0 at the old
+ok    T3a the form has a size slider
+ok    T3 dragging the size slider resizes the name  -- 13.000000 -> 48.000000
+ok    T3b ... and the title is drawn at that size (its height follows the slider, not the town's width)  -- 38.000000 -> 75.000000 px high; slider 13.000000 -> 48.000000
+ok    T4a the form's Hide button is on screen
+ok    T4 Hide hides the name, and the town draws no title
+ok    T4b ... no lettering where it stood  -- 0 px
+ok    T4c the form now offers Show  -- SHOW
+ok    T4d Show brings the title back, where it was  -- [P: (-65.91406, 841.9141), S: (900.0, 75.0)] vs [P: (-65.91406, 841.9141), S: (900.0, 75.0)]
+ok    save: File > Save project opens
+ok    save: the save dialog offers Save
+ok    save: the world is saved  -- C:/cw/in4_root/worlds/world_483920.ctl
+town title drive (phone, edit): 27 checks, 0 failure(s)

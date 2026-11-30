@@ -56,7 +56,7 @@ pub(crate) fn poi_dict(p: &Poi, custom: &[CustomPin]) -> VarDictionary {
 }
 
 /// The history row's noun, and the name a row shows for a POI with none (its kind).
-const NOUN: &str = "point of interest";
+const NOUN: &str = "pin";
 
 impl WorldGen {
     /// Whether a world exists and `(gx, gy)` is a finite point inside its grid. The one gate every placement and move

@@ -1,0 +1,16 @@
+form phone canvas (450.0, 975.0) touch=true phase=reopen
+ok    setup: the earlier phase left its state
+ok    boot: the worlds list shows + NEW WORLD
+ok    R1a the worlds list shows the saved world  -- world_483920
+ok    R0 the saved world is open again  -- C:/cw/in4_root/worlds/world_483920.ctl
+ok    R1a the name's row survived the save with its edits  -- { "x": 182.404010416667, "y": 111.032673611111, "text": "Fornbrakhaskridge", "angle": 0.0, "arc": 0.0, "size": 48.0, "size_mode": "fixed", "font": "Georgia, serif", "color": "#a9adb0", "weight": 0.0, "key": "settlement|Fornbrakhaskridge|1
+   zoom_to_town 4: layout true, in draw list true, alpha 1.0, town box width ~12 px (title needs 480), zoom 64.0
+ok    R1 zoomed in on the town, its plan draws a title
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+ok    R2 the title is drawn centred where it was dropped, after reopening  -- [P: (-137.7988, 397.4258), S: (929.0, 75.0)], wanted centre (326.7012, 434.9258)
+ok    R2b ... with its lettering on screen  -- 3945 px
+ok    R3 a click on the reopened title selects the name  -- selected 'settlement|Fornbrakhaskridge|180.78|112.08'
+town title drive (phone, reopen): 13 checks, 0 failure(s)

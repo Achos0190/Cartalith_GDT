@@ -7627,6 +7627,10 @@ func _build_phone_shell() -> void:
 
 	timeline_bar = _build_timeline()
 	chrome.add_child(timeline_bar)
+	## The sheet's detent height is read off the bottom chrome (`_phone_nav_reserve()`, the timeline bar included), so a timeline bar
+	## that appears or changes height after the sheet was last seated (CIVIL's, once its row is filled) must seat it again.
+	timeline_bar.resized.connect(func() -> void: _reseat_phone_sheet.call_deferred())
+	timeline_bar.visibility_changed.connect(func() -> void: _reseat_phone_sheet.call_deferred())
 
 	_phone_menu_bar = _build_phone_menu_bar()
 	chrome.add_child(_phone_menu_bar)
@@ -9150,6 +9154,12 @@ func _build_phone_tool_sheet() -> PanelContainer:
 	title_stack.add_child(_phone_sheet_title)
 	_phone_sheet_subtitle = DccTheme.mono_label("", "text_dim", _pfont(9.5))
 	_phone_sheet_subtitle.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	## CIVIL's "settlements · territory · ways · conflicts" is 553 px at a unit of 2.33: with the title and the close it made the
+	## header 745 px against a landscape side sheet of 735, and every row under it (the Journeys door) ran 10 px past the sheet's edge
+	## (phone audit 2026-11-30). The label sits alone in an expanding stack, so it can give up its text-width minimum and end in an
+	## ellipsis; it never collapses (the stack, not the text, fixes its width).
+	_phone_sheet_subtitle.clip_text = true
+	_phone_sheet_subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title_stack.add_child(_phone_sheet_subtitle)
 	title_row.add_child(title_stack)
 
@@ -9902,6 +9912,20 @@ func _snap_phone_sheet(animate: bool) -> void:
 	## chrome, and doing that on every tween frame would animate the scale bar
 	## and the coordinate readout along with the sheet for no stated reason.
 	_phone_sheet_tween.finished.connect(func() -> void: phone_insets_changed.emit())
+
+## Seats the portrait sheet at its detent's height again when the bottom chrome has moved since it was last seated: at the `full`
+## detent the height is the screen minus the nav, the gesture inset and the timeline bar, and the sheet is a child of a column that
+## does not shrink it, so a timeline bar that arrived after the snap pushed the nav 101 px below a 2 340 px screen in CIVIL (phone
+## audit 2026-11-30, `tools/phone_nav_drive.gd`). Does nothing in landscape (no detents) or when the sheet already is at the height
+## asked for, so it cannot chase its own layout. A snap still animating is cut short and finished at the new height: the tween's
+## target was read before the timeline bar was laid out, which is exactly the stale height this corrects (measured: left alone it
+## ended 32 px low at `full`).
+func _reseat_phone_sheet() -> void:
+	if not _phone or _landscape or _phone_tool_sheet == null or not is_instance_valid(_phone_tool_sheet):
+		return
+	var animating := _phone_sheet_tween != null and _phone_sheet_tween.is_valid()
+	if animating or absf(_phone_tool_sheet.custom_minimum_size.y - _phone_detent_height(_phone_detent)) > 0.5:
+		_snap_phone_sheet(false)
 
 ## Landscape only: the y of the docked sheet's top edge at `det`. Open is directly under the app bar (the header
 ## stays in the top-right corner); `peek` is `PHONE_DETENT_PEEK` above the gesture band, never above the open top.
@@ -11150,7 +11174,11 @@ func _build_phone_search_overlay() -> Control:
 	_phone_search_field.add_theme_font_size_override("font_size", _pfont(12))
 	_phone_search_field.text_changed.connect(func(_q: String): _refresh_phone_search())
 	head.add_child(_phone_search_field)
-	head.add_child(_sheet_close_button(func(): _set_search_open(false)))
+	var search_close := _sheet_close_button(func(): _set_search_open(false))
+	## This overlay is a direct child of the shell, outside every `phone_fit()` walk, so its close glyph takes the phone's
+	## type here (the stock 13 px was 5 units at 2.62; phone audit 2026-11-30), once.
+	search_close.add_theme_font_size_override("font_size", _pfont(13))
+	head.add_child(search_close)
 
 	## Chips and count, between the field and the list -- B2's own order.
 	## `HFlowContainer` because six chips do not fit one phone line and the
@@ -11987,10 +12015,14 @@ func _build_phone_sim_strip() -> Control:
 		_phone_sim_transport.append(b)
 		row.add_child(b)
 
-	row.add_child(_sheet_close_button(func():
+	var strip_close := _sheet_close_button(func():
 		if tl_playing:
 			tl_toggle_play()
-		_phone_sim_strip.visible = false))
+		_phone_sim_strip.visible = false)
+	## The strip is built in phone units outside every `phone_fit()` walk, so its close takes the phone's type here (13 px stock
+	## was 5.6 units in landscape; phone audit 2026-11-30), once.
+	strip_close.add_theme_font_size_override("font_size", _pfont(13))
+	row.add_child(strip_close)
 	return wrap
 
 ## Open or close the strip. Called by the phone's own timeline row; `✕` closes

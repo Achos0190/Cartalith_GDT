@@ -457,17 +457,25 @@ static func title_fit_size(text: String, want: float, max_w: float) -> float:
 
 ## Draws `text` with its top-left at `top_left`: the dark stroke first, then the cream fill. Returns the rectangle
 ## it covered (the stroke included), so a caller can place something beside it or assert on it.
-static func _draw_title_at(ci: CanvasItem, text: String, top_left: Vector2, size: float, alpha: float) -> Rect2:
+## `k` (default 1.0) is the scale of `ci`'s local space over screen px (the map's camera zoom, see `map_title_place`): `size` is
+## screen px, `top_left` and the returned rect are local, and the text is drawn through a `1 / k` transform about `top_left`.
+static func _draw_title_at(ci: CanvasItem, text: String, top_left: Vector2, size: float, alpha: float, k: float = 1.0) -> Rect2:
 	var f := title_font()
 	var stroke := title_stroke_px(size)
 	var isz := int(size)
-	var base := top_left + Vector2(stroke * 0.5, f.get_ascent(isz) + stroke * 0.5)
+	var origin := top_left
+	if not is_equal_approx(k, 1.0):
+		ci.draw_set_transform(top_left, 0.0, Vector2(1.0 / k, 1.0 / k))
+		origin = Vector2.ZERO
+	var base := origin + Vector2(stroke * 0.5, f.get_ascent(isz) + stroke * 0.5)
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz).x
 	ci.draw_string_outline(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz, int(stroke),
 		Color(TITLE_STROKE.r, TITLE_STROKE.g, TITLE_STROKE.b, alpha))
 	ci.draw_string(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz,
 		Color(TITLE_FILL.r, TITLE_FILL.g, TITLE_FILL.b, alpha))
-	return Rect2(top_left, Vector2(w + stroke, f.get_height(isz) + stroke))
+	if not is_equal_approx(k, 1.0):
+		ci.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
+	return Rect2(top_left, Vector2(w + stroke, f.get_height(isz) + stroke) / k)
 
 
 ## The City Viewer's title (CL-8): the layout's title at the top-left of `town_rect` (the town's box in canvas
@@ -501,9 +509,33 @@ static func draw_title(ci: CanvasItem, layout: Dictionary, town_rect: Rect2, can
 ## every town by its terrain orientation) still has its title upright at the screen-space top-left corner of the
 ## town. Never draws without a `place_name`.
 static func _draw_map_title(ci: CanvasItem, layout: Dictionary, to_screen: Callable, alpha: float) -> void:
+	var place := map_title_place(layout, to_screen)
+	if not place.is_empty():
+		_draw_title_at(ci, String(place["text"]), place["top_left"], float(place["size"]), alpha, float(place["k"]))
+
+
+## Where [method _draw_map_title] puts the title and how big, as `{text, size, top_left, rect}` (`rect` is the stroke-inclusive
+## box [method _draw_title_at] returns), or `{}` when no title is drawn (no name, a town narrower than `TITLE_MIN_BOX_PX` on
+## screen, or no size that fits). One function for the draw and for the Label tool's pick (`MapOverlay.town_title_key_at`), so what
+## is hit is exactly what is on screen. Pure.
+##
+## Ruling IN item 4 (owner, 2026-11-30: the Ruling IF leftover, the town plan's title "movable and resizable by the Label tool like
+## other names"): two optional keys of `layout`, set by `MapOverlay._town_title_layout` from the settlement's name row, in
+## `to_screen`'s own space. `title_center`: the user moved the name, so the title's box is centred there (a moved name is drawn
+## centred where it was put, the convention of a generated label's drag). `title_px`: the user set a size, used as given, with
+## none of the default's `TITLE_MIN_PX`/`TITLE_MAX_PX` clamps and no fit to the town's width (the user's size is theirs, as a
+## resized pin name is). Without them, the title sits at the town box's top-left at the width-derived size, as before.
+##
+## **Screen pixels under a scaled canvas (found 2026-11-30, Ruling IN item 4).** The map draws its town layer in its own local
+## space, which the camera scales by the zoom `k`; `to_screen` answers local units, so the gate, the size range and the offsets
+## here, all authored in screen px, were compared with LOCAL px and the title never drew on the live map (a town's box measured 5
+## local px against `TITLE_MIN_BOX_PX` 480 at x64 on a 100 km world). `layout["title_k"]` (default 1.0: the City Viewer, the
+## export copy and the ink look, where local is screen) is that zoom: the box width is judged `* k`, sizes are screen px, the text
+## is drawn through a `1 / k` transform and the returned `rect` is in local units like every other box the overlay hit-tests.
+static func map_title_place(layout: Dictionary, to_screen: Callable) -> Dictionary:
 	var text := title_text(layout)
 	if text == "":
-		return
+		return {}
 	var box := _town_box(layout)
 	var lo := Vector2(INF, INF)
 	var hi := Vector2(-INF, -INF)
@@ -511,13 +543,24 @@ static func _draw_map_title(ci: CanvasItem, layout: Dictionary, to_screen: Calla
 		var q: Vector2 = to_screen.call(corner)
 		lo = lo.min(q)
 		hi = hi.max(q)
-	if hi.x - lo.x < TITLE_MIN_BOX_PX:
-		return
-	var size := title_fit_size(text, clampf((hi.x - lo.x) * TITLE_BOX_SIZE_SHARE, TITLE_MIN_PX, TITLE_MAX_PX),
-		(hi.x - lo.x) * TITLE_FIT_SHARE)
-	if size <= 0.0:
-		return
-	_draw_title_at(ci, text, lo + Vector2(6.0, 6.0), size, alpha)
+	var k := maxf(float(layout.get("title_k", 1.0)), 0.001)
+	if (hi.x - lo.x) * k < TITLE_MIN_BOX_PX:
+		return {}
+	var size: float
+	if layout.has("title_px"):
+		size = maxf(1.0, float(layout["title_px"]))
+	else:
+		size = title_fit_size(text, clampf((hi.x - lo.x) * k * TITLE_BOX_SIZE_SHARE, TITLE_MIN_PX, TITLE_MAX_PX),
+			(hi.x - lo.x) * k * TITLE_FIT_SHARE)
+		if size <= 0.0:
+			return {}
+	var f := title_font()
+	var stroke := title_stroke_px(size)
+	var dims := Vector2(f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, int(size)).x + stroke, f.get_height(int(size)) + stroke) / k
+	var top_left := lo + Vector2(6.0, 6.0) / k
+	if layout.has("title_center"):
+		top_left = Vector2(layout["title_center"]) - dims / 2.0
+	return {"text": text, "size": size, "top_left": top_left, "rect": Rect2(top_left, dims), "k": k}
 
 
 ## The town's box in model metres: the wall ring's bounding box, else the buildings', else the whole site box.

@@ -374,6 +374,42 @@ pub struct RenamePreview {
     pub knowledge_links: usize,
 }
 
+/// What [`VaultSession::migrate_pins_folder`] did (Ruling IN item 4).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum PinsMigration {
+    /// No `Points of interest` folder holding notes, and no link naming one: nothing to do, nothing said.
+    NotNeeded,
+    /// The folder was renamed to `Pins`: how many notes moved, how many entity links followed, and how many notes' link
+    /// rewrites failed (each of those is left as it was, still naming the old path).
+    Moved { notes: usize, relinked: usize, failed: usize },
+    /// Both folders hold notes: left exactly as they are.
+    BothExist,
+    /// Only the links were stale (the folder was renamed elsewhere): this many were re-pointed. No file changed.
+    Relinked(usize),
+    /// The vault refused; the reason, for the status line.
+    Skipped(String),
+}
+
+impl PinsMigration {
+    /// The sentence the vault window shows; `""` for [`Self::NotNeeded`] (no "nothing happened" noise).
+    pub fn status_text(&self) -> String {
+        let (old, new) = (template::POI_FOLDER_OLD, template::POI_FOLDER);
+        match self {
+            Self::NotNeeded => String::new(),
+            Self::Moved { notes, relinked, failed } => {
+                let mut s = format!("The folder \"{old}\" was renamed to \"{new}\" ({notes} note(s), {relinked} link(s) followed).");
+                if *failed > 0 {
+                    s.push_str(&format!(" {failed} note(s) could not have their links rewritten and still name the old path."));
+                }
+                s
+            }
+            Self::BothExist => format!("This vault has both \"{old}\" and \"{new}\" folders, so both were left as they are. Merge them by hand to use one."),
+            Self::Relinked(n) => format!("{n} link(s) to \"{old}\" notes were re-pointed at \"{new}\" (the folder was already renamed)."),
+            Self::Skipped(why) => format!("The folder \"{old}\" was not renamed to \"{new}\": {why}"),
+        }
+    }
+}
+
 /// What [`VaultSession::rename`] did. The note itself has moved whenever
 /// this is returned.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
@@ -441,6 +477,9 @@ pub struct VaultSession {
     /// world is replaced -- and kept beside the link store because every row names a vault note.
     /// An import **never edits the note** it read.
     pub events: timelines::EventsDoc,
+    /// What the last [`Self::migrate_pins_folder`] has to say to the user (`""` when it had nothing to do). Device state like
+    /// the binding: never saved. [`Self::pins_status`] reads it for the vault window.
+    pins_status: String,
 }
 
 impl Default for VaultSession {
@@ -460,6 +499,7 @@ impl VaultSession {
             backlinks: BacklinkIndex::new(),
             prefs: WritePrefs::default(),
             events: timelines::EventsDoc::default(),
+            pins_status: String::new(),
         }
     }
 
@@ -474,6 +514,7 @@ impl VaultSession {
             backlinks: BacklinkIndex::new(),
             prefs: WritePrefs::default(),
             events: timelines::EventsDoc::default(),
+            pins_status: String::new(),
         })
     }
 
@@ -514,6 +555,7 @@ impl VaultSession {
             });
         let id = self.store.add_vault(&name);
         self.binding = Some(Box::new(vault));
+        self.migrate_pins_folder();
         Ok(id)
     }
 
@@ -547,7 +589,61 @@ impl VaultSession {
             .unwrap_or_else(|| provider.describe());
         let id = self.store.add_vault(&name);
         self.binding = Some(provider);
+        self.migrate_pins_folder();
         Ok(id)
+    }
+
+    /// Ruling IN item 4 (owner, 2026-11-30): the pins' folder is `Pins`, not `Points of interest`. Run by [`Self::connect`] and
+    /// [`Self::connect_provider`], so every way a vault is opened (picker, restore at launch, Android grant) passes through it.
+    ///
+    /// - The old folder holds notes and no `Pins` folder does: one [`Self::folder_rename`] (never a merge, never an overwrite; it
+    ///   moves the folder first, rewrites the links other notes hold to it, and re-points this store's links), under its own
+    ///   preview hash, so a note that changed in the instant between the plan and the write is left alone and listed.
+    /// - Both hold notes: **neither is touched**; [`Self::pins_status`] says so.
+    /// - Only `Pins` holds notes but this store's links still name the old paths (the vault was migrated on another device first):
+    ///   the links are re-pointed where the `Pins` note exists. Nothing on disk changes.
+    /// - A rename the vault refuses (a provider that cannot move folders, a name taken by an empty folder): left as it was, and
+    ///   [`Self::pins_status`] carries the reason. Never retried in a loop, never deletes anything.
+    ///
+    /// Reads the vault's note list once, so a vault with no old folder pays one listing.
+    pub fn migrate_pins_folder(&mut self) -> PinsMigration {
+        let got = self.migrate_pins_inner();
+        self.pins_status = got.status_text();
+        got
+    }
+
+    /// The user-facing sentence for the last migration, or `""` when there was nothing to say.
+    pub fn pins_status(&self) -> &str {
+        &self.pins_status
+    }
+
+    fn migrate_pins_inner(&mut self) -> PinsMigration {
+        let (old, new) = (template::POI_FOLDER_OLD, template::POI_FOLDER);
+        let Ok(paths) = self.bound().and_then(|v| Ok(v.list_markdown(LIST_CAP)?)) else {
+            return PinsMigration::NotNeeded;
+        };
+        // Case-insensitive on the folder only: Windows and macOS treat `pins` and `Pins` as one folder.
+        let under = |dir: &str, p: &str| p.get(..dir.len()).is_some_and(|h| h.eq_ignore_ascii_case(dir)) && p[dir.len()..].starts_with('/');
+        let (has_old, has_new) = (paths.iter().any(|p| under(old, p)), paths.iter().any(|p| under(new, p)));
+        match (has_old, has_new) {
+            (true, true) => PinsMigration::BothExist,
+            (true, false) => match self.folder_rename_preview(old, new).and_then(|p| self.folder_rename(old, new, &p.hash).map(|o| (p, o))) {
+                Ok((p, o)) => PinsMigration::Moved { notes: p.plan.moves.len(), relinked: o.relinked, failed: o.failed.len() },
+                Err(e) => PinsMigration::Skipped(e.to_string()),
+            },
+            (false, _) => {
+                let mut n = 0;
+                for l in self.store.links.iter_mut() {
+                    let Some(rest) = l.relative_path.strip_prefix(&format!("{old}/")) else { continue };
+                    let to = format!("{new}/{rest}");
+                    if paths.contains(&to) {
+                        l.relative_path = to;
+                        n += 1;
+                    }
+                }
+                if n > 0 { PinsMigration::Relinked(n) } else { PinsMigration::NotNeeded }
+            }
+        }
     }
 
     /// Unbinds this device's provider. The store and its links are
@@ -1579,6 +1675,83 @@ mod tests {
         std::fs::create_dir_all(p.join("Locations")).unwrap();
         std::fs::write(p.join("Locations/Nareth.md"), HAND).unwrap();
         p
+    }
+
+    /// Writes `text` at `rel` under `root`, creating folders (the migration tests' only fixture helper).
+    fn put_at(root: &std::path::Path, rel: &str, text: &str) {
+        let p = root.join(rel);
+        std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+        std::fs::write(p, text).unwrap();
+    }
+
+    /// Protects: Ruling IN item 4. Connecting a vault whose pins live in `Points of interest` renames the folder to `Pins`
+    /// with everything in it, rewrites the link another note holds to it, re-points the entity link, says so in
+    /// `pins_status`, and a second connect finds nothing to do and says nothing. The literal folder names are the owner's.
+    #[test]
+    fn connecting_a_vault_renames_the_old_pins_folder_and_everything_that_named_it() {
+        let root = scratch("pins-migrate");
+        put_at(&root, "Points of interest/Gilded Mug.md", "A tavern.
+");
+        put_at(&root, "Points of interest/img/mug.png", "png");
+        put_at(&root, "Journal/J.md", "See [[Points of interest/Gilded Mug]].
+");
+        let mut s = VaultSession::new();
+        s.connect(root.to_str().unwrap(), None).unwrap();
+        assert!(root.join("Pins/Gilded Mug.md").exists(), "the first connect already moved the folder");
+        assert!(!root.join("Points of interest").exists());
+        assert_eq!(std::fs::read_to_string(root.join("Pins/img/mug.png")).unwrap(), "png", "the attachment moved with the folder");
+        assert_eq!(std::fs::read_to_string(root.join("Journal/J.md")).unwrap(), "See [[Gilded Mug]].
+", "the rewrite keeps the shortest link that still resolves");
+        assert_eq!(
+            s.pins_status(),
+            "The folder \"Points of interest\" was renamed to \"Pins\" (1 note(s), 0 link(s) followed)."
+        );
+        let mut again = VaultSession::new();
+        again.connect(root.to_str().unwrap(), None).unwrap();
+        assert_eq!(again.pins_status(), "", "a vault already migrated says nothing");
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// Protects: Ruling IN item 4's "never overwrite, never merge": a vault holding BOTH folders is left byte for byte as it was
+    /// and the status says both were left.
+    #[test]
+    fn a_vault_with_both_pin_folders_is_left_alone_and_says_so() {
+        let root = scratch("pins-both");
+        put_at(&root, "Points of interest/Old.md", "old
+");
+        put_at(&root, "Pins/New.md", "new
+");
+        let mut s = VaultSession::new();
+        s.connect(root.to_str().unwrap(), None).unwrap();
+        assert_eq!(std::fs::read_to_string(root.join("Points of interest/Old.md")).unwrap(), "old
+");
+        assert_eq!(std::fs::read_to_string(root.join("Pins/New.md")).unwrap(), "new
+");
+        assert!(!root.join("Pins/Old.md").exists(), "no merge");
+        assert!(s.pins_status().contains("both \"Points of interest\" and \"Pins\" folders"), "{}", s.pins_status());
+        let _ = std::fs::remove_dir_all(&root);
+    }
+
+    /// Protects: the entity link follows the folder. A project's store naming `Points of interest/X.md` while the vault already
+    /// holds `Pins/X.md` (the folder was renamed on another device) is re-pointed on connect, and a link whose `Pins` note does
+    /// not exist is left naming the old path (it would otherwise point at nothing).
+    #[test]
+    fn a_stale_pin_link_is_repointed_only_where_the_new_note_exists() {
+        let root = scratch("pins-relink");
+        put_at(&root, "Pins/Here.md", "here
+");
+        let mut s = VaultSession::new();
+        s.connect(root.to_str().unwrap(), None).unwrap();
+        let a = s.attach(EntityKind::Poi, 1, "Here", "Pins/Here.md", Selection::WholeDocument).unwrap();
+        let b = s.attach(EntityKind::Poi, 2, "Gone", "Pins/Here.md", Selection::WholeDocument).unwrap();
+        for l in s.store.links.iter_mut() {
+            l.relative_path = if l.link_id == a { "Points of interest/Here.md".into() } else { "Points of interest/Gone.md".into() };
+        }
+        assert_eq!(s.migrate_pins_folder(), PinsMigration::Relinked(1));
+        let path_of = |id: &str| s.store.links.iter().find(|l| l.link_id == id).unwrap().relative_path.clone();
+        assert_eq!(path_of(&a), "Pins/Here.md");
+        assert_eq!(path_of(&b), "Points of interest/Gone.md");
+        let _ = std::fs::remove_dir_all(&root);
     }
 
     /// Protects: SP-3 / Ruling AM, end to end: a `chronos` block written anywhere in a

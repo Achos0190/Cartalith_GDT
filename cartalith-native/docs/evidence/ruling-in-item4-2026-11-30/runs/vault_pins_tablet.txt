@@ -1,0 +1,19 @@
+completed 
+ok    P1a the connect worked  -- { "ok": true, "error": "", "vault_id": "vault_6a897ea26cd8e72b" }
+ok    P1b the folder is `Pins` now, with its note  -- A tavern.
+
+ok    P1c ... and nothing is left under `Points of interest`
+ok    P1d ... the note that linked to it follows (shortest link that resolves)  -- See [[Gilded Mug]].
+
+ok    P1e the vault's status says so  -- The folder "Points of interest" was renamed to "Pins" (1 note(s), 0 link(s) followed).
+ok    P3 a new pin's note goes to Pins/  -- Pins/Gilded Mug.md
+ok    P1f the vault window shows that status  -- The folder "Points of interest" was renamed to "Pins" (1 note(s), 0 link(s) followed).
+ok    S1a the read-only note's Save is on screen
+ok    S1b ... and disabled
+ok    S1c control: the enabled Save's pad is the accent (measure sees gold)  -- (0.8784, 0.6392, 0.2902, 1.0) vs accent (0.8784, 0.6392, 0.2902, 1.0)
+ok    S1d the disabled Save's pad is not the accent  -- (0.098, 0.1098, 0.1176, 1.0) vs accent (0.8784, 0.6392, 0.2902, 1.0)
+ok    S1e ... and is the desktop's grey (the sunken ground, a few percent off its own)  -- (0.098, 0.1098, 0.1176, 1.0) vs sunken (0.098, 0.1098, 0.1176, 1.0)
+ok    P2a the connect worked  -- { "ok": true, "error": "", "vault_id": "vault_357dd1317dbe64fc" }
+ok    P2b both folders are untouched
+ok    P2c the status says both were left  -- This vault has both "Points of interest" and "Pins" folders, so both were left as they are. Merge them by hand to use one.
+VAULT PINS PASS

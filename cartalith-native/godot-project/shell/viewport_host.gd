@@ -2621,6 +2621,11 @@ func _apply_safe_insets() -> void:
 	## `_touch_scale` (the main viewport is not content-scaled: a raw 11 px label and an 80 px bar are 3 mm on a 1080 px
 	## handset). Label font, scrim padding and radius, bar height and bar length all take it; 1.0 elsewhere.
 	var k := maxf(1.0, _touch_scale) if phone else 1.0
+	if phone:
+		## The scale bar's two siblings grow with it (phone audit 2026-11-30: the zoom readout and the context chip were
+		## 11 px = 4.2 units at a unit of 2.62), through the one helper so the three cannot drift.
+		for hud in [_readout_label, _coords_label, _vp_context]:
+			_scale_hud_label(hud, k)
 	if phone and _scale_valid:
 		_scale_label.text = _scale_bar_text   ## Sized, and fitted below, as the stacked unit; the fallback re-texts it.
 		_scale_label.add_theme_font_size_override("font_size", int(round(DccTheme.FS_SMALL * k)))
@@ -3423,6 +3428,22 @@ static func _hud_scrim_box() -> StyleBoxFlat:
 	sb.content_margin_top = HUD_PAD_Y
 	sb.content_margin_bottom = HUD_PAD_Y
 	return sb
+
+## Phone only: `l`'s font, scrim padding and corner radius at the HD-03 device scale `k`, absolute and idempotent (set from the
+## authored `FS_SMALL`/`HUD_*` figures every call, never multiplied from what is there, so a re-inset cannot compound it).
+## The main viewport is not content-scaled, so a raw 11 px label on a 1080 px handset is 3 mm. Must never touch a label's text.
+func _scale_hud_label(l: Label, k: float) -> void:
+	if l == null:
+		return
+	l.add_theme_font_size_override("font_size", int(round(DccTheme.FS_SMALL * k)))
+	var sb := l.get_theme_stylebox("normal")
+	if sb is StyleBoxFlat:
+		var f := sb as StyleBoxFlat
+		f.content_margin_left = HUD_PAD_X * k
+		f.content_margin_right = HUD_PAD_X * k
+		f.content_margin_top = HUD_PAD_Y * k
+		f.content_margin_bottom = HUD_PAD_Y * k
+		f.set_corner_radius_all(int(round(HUD_RADIUS * k)))
 
 ## `scrim` follows §5.2/§5.3/§5.5; §5.4's scale bar passes `false`.
 ##

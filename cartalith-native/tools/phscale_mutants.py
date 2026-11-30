@@ -34,6 +34,23 @@ MUTANTS = {
                      "ScrollContainer.SCROLL_MODE_DISABLED", "Records>Generation rules…", "OFFSCREEN"),
     "menu_title": ("shell/phone_menu.gd", "\t_screen_head_title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS\n", "",
                    "Preferences>Fallback when VRAM full", "OFFSCREEN"),
+    # Ruling IN item 4's leftovers (2026-11-30), one per fix. Portrait, quick pass:
+    "hud_scale": ("shell/viewport_host.gd", "\t\t\t_scale_hud_label(hud, k)\n", "\t\t\tpass\n",
+                  "base", "SMALLFONT"),
+    "search_close_font": ("shell/dcc_shell.gd", "\tsearch_close.add_theme_font_size_override(\"font_size\", _pfont(13))\n", "",
+                          "Edit>Search…", "SMALLFONT"),
+    "ladder_font": ("shell/chronos_items.gd", "return _shell.phone_font(DccTheme.FS_BODY) if _shell != null and _shell.has_method(\"phone_font\") else DccTheme.FS_BODY",
+                    "return DccTheme.FS_BODY", "timeline-L1", "SMALLFONT"),
+    "ladder_search_font": ("shell/chronos_items.gd", "\t\t_search.add_theme_font_size_override(\"font_size\", _fs())\n", "",
+                           "timeline-L2", "SMALLFONT"),
+    "ladder_doc_font": ("shell/chronos_items.gd", "\t\t_doc_btn.add_theme_font_size_override(\"font_size\", _fs())\n", "\t\tpass\n",
+                        "timeline-L2", "SMALLFONT"),
+    # landscape only (run with PHS_VP=1600x960 and PHS_PASS=other):
+    "strip_close_font": ("shell/dcc_shell.gd", "\tstrip_close.add_theme_font_size_override(\"font_size\", _pfont(13))\n", "",
+                         "timeline-sim-strip", "SMALLFONT"),
+    # both lines: either alone keeps the label's minimum width at 1 (Godot's Label collapses it for a clip or an overrun mode)
+    "sheet_subtitle_clip": ("shell/dcc_shell.gd", "\t_phone_sheet_subtitle.clip_text = true\n\t_phone_sheet_subtitle.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS\n", "",
+                            "dock-civilization-full", "OFFSCREEN"),
     # landscape only (run with PHS_VP=1600x960): the row fits a portrait sheet either way
     "row_label": ("shell/dcc_widgets.gd", "\tif DccTheme.is_phone():\n\t\t## The phone's row gives the label the slack",
                   "\tif false:\n\t\t## The phone's row gives the label the slack", "dock-cartography-mid", "OFFSCREEN"),
@@ -45,7 +62,7 @@ def run_quick(godot, proj, out, tag):
     app = pathlib.Path(out) / f"appdata_{tag}"
     app.mkdir(parents=True, exist_ok=True)
     env = dict(os.environ, APPDATA=str(app), LOCALAPPDATA=str(app), CARTALITH_CONFIG_PATH=str(app / "c.cfg"),
-               PHS_PASS="quick")
+               PHS_PASS=os.environ.get("PHS_PASS", "quick"))
     shots = pathlib.Path(out) / tag
     shots.mkdir(parents=True, exist_ok=True)
     while True:

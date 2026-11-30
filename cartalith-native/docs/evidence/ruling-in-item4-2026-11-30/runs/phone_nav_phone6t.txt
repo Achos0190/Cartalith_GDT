@@ -1,0 +1,38 @@
+ok    setup: the phone nav and the timeline bar exist
+screen (1080.0, 2340.0), phone scale 2.621
+world/full: nav y 2119.0..2288.0, timeline bar y 0.0..17.0 (visible false), sheet full
+ok    world/full: the bottom nav ends on the screen  -- ends at 2288.0 of 2340.0
+ok    world/full: and so does the gesture inset under it (the column's last child)  -- ends at 2340.0 of 2340.0
+ok    world/full: the timeline row ends above the nav  -- 17.0 vs nav top 2119.0
+civilization/full: nav y 2119.0..2288.0, timeline bar y 1987.0..2119.0 (visible true), sheet full
+ok    civilization/full: the bottom nav ends on the screen  -- ends at 2288.0 of 2340.0
+ok    civilization/full: and so does the gesture inset under it (the column's last child)  -- ends at 2340.0 of 2340.0
+ok    civilization/full: the timeline row ends above the nav  -- 2119.0 vs nav top 2119.0
+civilization/half: nav y 2119.0..2288.0, timeline bar y 1987.0..2119.0 (visible true), sheet half
+ok    civilization/half: the bottom nav ends on the screen  -- ends at 2288.0 of 2340.0
+ok    civilization/half: and so does the gesture inset under it (the column's last child)  -- ends at 2340.0 of 2340.0
+ok    civilization/half: the timeline row ends above the nav  -- 2119.0 vs nav top 2119.0
+cartography/full: nav y 2119.0..2288.0, timeline bar y 1987.0..2119.0 (visible false), sheet full
+ok    cartography/full: the bottom nav ends on the screen  -- ends at 2288.0 of 2340.0
+ok    cartography/full: and so does the gesture inset under it (the column's last child)  -- ends at 2340.0 of 2340.0
+ok    cartography/full: the timeline row ends above the nav  -- 2119.0 vs nav top 2119.0
+civilization/peek: nav y 2119.0..2288.0, timeline bar y 1987.0..2119.0 (visible true), sheet peek
+ok    civilization/peek: the bottom nav ends on the screen  -- ends at 2288.0 of 2340.0
+ok    civilization/peek: and so does the gesture inset under it (the column's last child)  -- ends at 2340.0 of 2340.0
+ok    civilization/peek: the timeline row ends above the nav  -- 2119.0 vs nav top 2119.0
+world/half: nav y 2119.0..2288.0, timeline bar y 1987.0..2119.0 (visible false), sheet half
+ok    world/half: the bottom nav ends on the screen  -- ends at 2288.0 of 2340.0
+ok    world/half: and so does the gesture inset under it (the column's last child)  -- ends at 2340.0 of 2340.0
+ok    world/half: the timeline row ends above the nav  -- 2119.0 vs nav top 2119.0
+civilization/half: nav y 2119.0..2288.0, timeline bar y 1987.0..2119.0 (visible true), sheet half
+ok    civilization/half: the bottom nav ends on the screen  -- ends at 2288.0 of 2340.0
+ok    civilization/half: and so does the gesture inset under it (the column's last child)  -- ends at 2340.0 of 2340.0
+ok    civilization/half: the timeline row ends above the nav  -- 2119.0 vs nav top 2119.0
+ok    fan: the tool fan exists and the Label tool is armed  -- label
+   pill [P: (47.0, 993.0), S: (273.0, 115.0)]
+ok    fan: the chip is on screen and tap-sized  -- [P: (47.0, 993.0), S: (273.0, 115.0)]
+ok    fan: a press and slide up opens it  -- { "open": true, "sticky": false, "hover": "NW", "sub_dir": "", "sub_hover": -1, "sub_count": 0 }
+   fan centre (466.6019, 1050.5), scale 2.621, worst slot overshoot 0.0 px
+ok    fan: every slot circle is inside the screen  -- 0.0 px past an edge
+ok    fan: its slot labels are at least 8 units tall  -- 24 px at a unit of 2.62 = 9.2 units
+PHONE NAV PASS

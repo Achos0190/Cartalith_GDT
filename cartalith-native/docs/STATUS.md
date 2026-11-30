@@ -678,6 +678,91 @@ only when on): a saved journey plans with its own value, so no saved journey's f
 - `cargo test --workspace --no-fail-fast` on the tree of this entry, after the last rebase: 296 result lines, 9 369
   passed, 0 failed, 213 ignored.
 
+### Ruling IN item 4 and the phone-scaling leftovers (2026-11-30)
+
+**Pins folder (a).** The vault's folder for a placed pin's note is `Pins` (`cartalith_vault::template::POI_FOLDER`, `suggested_path`
+for `EntityKind::Poi`); it was `Points of interest`. Opening a vault migrates an existing one: `VaultSession::migrate_pins_folder`,
+run by `connect` and `connect_provider` (so the picker, the restore at launch and an Android grant all pass through it), renames
+the old folder to `Pins` with one `folder_rename` (the folder moves first, the links other notes held to it are rewritten, this
+project's entity links follow, all under the rename's own hash guard) when it holds notes and no `Pins` folder does. It never
+merges and never overwrites: a vault holding notes under both is left exactly as it is and says so; a vault the provider refuses
+to move in says why; a project whose links still name `Points of interest/` while the vault was already renamed (another device)
+has the links, and only the links, re-pointed where the `Pins` note exists. The sentence is `vault_info().pins_status` (the key
+is absent when there was nothing to say) and the vault window draws it at the top (`VaultPinsStatus`). The history rows' noun is
+"pin" (`poi_bridge.rs::NOUN`: "Place pin", "Move pin") and the pack report's family label "Pins" (`pack_report.rs`). Not touched:
+the `town_layout_bridge` noun "point of interest" and doc comments. Tests: `cartalith-vault` 3 new
+(`connecting_a_vault_renames_the_old_pins_folder_and_everything_that_named_it`, `a_vault_with_both_pin_folders_is_left_alone_and_says_so`,
+`a_stale_pin_link_is_repointed_only_where_the_new_note_exists`) and the literal `Pins/Gilded Mug.md` in
+`suggested_paths_follow_v3s_convention_for_every_kind`; four literal mutants (the call in `connect`, the both-folders arm, the
+re-point guard, the folder constant) each turn them red. Drive `godot-project/tools/vault_pins_drive.gd` on scratch vaults only
+(`user://`): P1 a vault with the old folder and a linking note (renamed on disk, the link rewritten to `[[Gilded Mug]]`, the status
+in `vault_info` and in the window), P2 both folders (byte for byte, status), P3 the suggested path; desktop, tablet, the real
+450 x 975 phone window and the 1080 x 2340 host, all green. Android: the connect now lists the vault once through the SAF
+handler (a connect on the Pad or 6T with a real vault is a device check, not done here).
+
+**Disabled Save grey on the phone (b).** Cause: `DccWidgets.phone_pill` gave the `disabled` state the same box as `normal`, so
+every disabled primary button on the phone kept the amber fill (the read-only generated timeline's Save, the one the owner saw);
+the desktop's `button_box` uses `sunken`. A disabled primary pill is now `sunken` with the ghost ink; a secondary keeps its
+outline. `vault_pins_drive.gd` S1: Save on a generated (read-only) timeline note is on screen and disabled, the pixels under its
+left pad are `sunken`-grey (distance under 0.12 of the palette's own) and not the accent (over 0.4), with a positive control
+(the same pixels with the button enabled are the accent). Reverting the line (mutant `pill_disabled`) paints the pad accent and
+turns S1d and S1e red on the phone. Frames in `docs/evidence/ruling-in-item4-2026-11-30/`.
+
+**The town plan's title on the Label tool (c), and the defect behind it.** The title ("THE CITY OF ...", CL-8) **never drew on the
+live map**: the town layer is drawn in the overlay's local space, which the camera scales, and `_draw_map_title` judged its screen-px
+gate (`TITLE_MIN_BOX_PX` 480), its size range and its offsets in local px (a town's box measured 8 local px at x64 on a 100 km
+world, 5 at x160 on the 2048-class default). `layout["title_k"]` (the camera zoom; absent means 1.0, the City Viewer, the ink look
+and the export copy, which keeps `_camera_zoom` at 1) now carries the scale: the width is judged `* k`, the size is screen px, the
+text is drawn through a `1 / k` transform and `urban_layout_look.gd::map_title_place` returns the box in local units. Titles are
+therefore visible on the map for the first time, once a town's box is 480 screen px wide (a narrow world's towns at the zoom
+ceiling; on the 2048-class default no town reaches it: the zoom ceiling is `width_km / 5`).
+The edit is the settlement's own name row (`settlement_name_rows`, Ruling IF; the title already followed its text and Hide):
+`MapOverlay._town_title_layout` turns the row into `title_center` (a name moved with the Label tool is drawn centred where it was
+dropped, the convention of a generated label's drag) and `title_px` (a size set with the slider, screen px, `fixed`), and
+`town_title_key_at` is the pick (the title's drawn box, `map_title_place`'s own, above the pins' names in
+`generated_label_key_at`). The edit lives in the label store (`auto_overrides`), so it survives save, reopen and regeneration like
+every name. Drive `tools/town_title_drive.gd` (a 100 km world through the engine's generate, 40 km on the 450 px phone window; the
+zoom to the town is setup, everything else is real input): T1 a click selects the name and not the pin (no New label), T2 a drag
+moves it centred where dropped without panning, T3 the size slider resizes it (its height follows), T4 Hide removes it and Show
+brings it back where it was, each with cream-lettering pixel counts and a frame, T5 File > Save project, then R1-R3 reopen: the
+title centred at the saved point, at its size, and picked again. Desktop 26 + 12 checks, tablet 26 + 12, phone 450 x 975 27 + 13,
+1080 x 2340 at 2.8125 27 + 13, all green; six literal mutants (`tools/town_title_mutants.py`: the pick, the move, the size, hide,
+the layout keys, the camera zoom) each turn their named check red. The City Viewer's own title (`draw_title`) is not on the Label
+tool. Leftover: touch resize for icons (Ruling IN) and the title's own rotation or arc (a name's arc and angle are not applied).
+
+**Phone scaling, the 2026-11-30 audit's left rows.** Each fixed at its cause through the phone helpers, once:
+- (a) the map's zoom readout, cursor readout and context chip were 11 px (4.2 units at a unit of 2.62): `ViewportHost._scale_hud_label`
+  gives all three the scale bar's font, scrim padding and radius at the HD-03 device scale (`_apply_safe_insets`, phone only).
+- (b) Edit > Search...'s close glyph (13 px) and the timeline strip's close: `_pfont(13)` where the control is built outside every
+  `phone_fit()` walk (the search overlay, the sim strip).
+- (c) **CIVIL's bottom nav 49 px below the screen** (101 px at the full detent, 32 after a first cut): the sheet's detent height is
+  read off the bottom chrome including the timeline bar (`_phone_nav_reserve`), the bar appears with CIVIL after the sheet was
+  seated, and the sheet kept the old height. `DccShell._reseat_phone_sheet` (on the bar's `resized` and `visibility_changed`)
+  seats it again, cutting a still-running snap short (its target had been read before the bar was laid out).
+- (d) the timeline ladder: `ChronosItems._fs()` is the phone's own type in the compact form, the search field, the menus' popup rows
+  and "Open as document" take it, and the L2 sheet is no longer a bare AcceptDialog on the phone: borderless, with a header in the
+  phone's type and a 44-unit close, not content-scaled (everything in it is already in phone units).
+- (e) **the tool fan**, opened with a real press and slide up on both hosts (`tools/phone_nav_drive.gd`): it opens, every slot circle
+  is inside the screen (computed from `ToolFan.FAN`, not from its bounds method; the audit's check used the full circle of a half
+  fan and now uses the half), and its drawn labels (slot names, "BACK", the caption) were unscaled `FS_MICRO`/`FS_SMALL`: 3.4 units
+  at 2.62. `_Overlay._fs` now scales them (`phone_font`).
+- (f) landscape (569 x 341 dp): the two rows 10 px past the sheet (the Journeys door, "› Coastal settlements") were only full-width
+  children of a column the sheet's own header had made 745 px wide against 735: its subtitle ("settlements · territory · ways ·
+  conflicts", 553 px) now ends in an ellipsis (`_phone_sheet_subtitle`). Found by dumping the minimum width of every ancestor, not
+  by clipping the rows (a first cut that clipped them did nothing and was reverted).
+Audit (`phscale_audit_drive.gd`, `PHS_PASS=other`, run in `tools/phscale_vp_host.tscn`): at 1080 x 2340 and 2.8125 **0 BAD**
+(on this tree before the nav fix: 32, the nav's four buttons on each of eight CIVIL surfaces; the earlier runs also had the
+readout and chip at the base, Search's close and the ladder's L1 and L2 on 8 controls); landscape 1600 x 960 at 2.8125 **0 BAD**
+(before: the Journeys row on every CIVIL surface and the strip's close at 5.6 units). The audit's fan check now judges the half fan
+it draws. New drives: `tools/phone_nav_drive.gd` (nav and gesture inset on screen for domain x detent in seven steps, then the fan
+with real touch events; the 6T host and the 450 x 975 window, both green), `tools/drive_vp_host.tscn` with
+`cartalith-native/tools/vp_drive.py` (any `run(ctx)` drive at 1080 x 2340). Mutants, each against a control of 0 BAD, by
+literal: `tools/phscale_mutants.py` `hud_scale`, `search_close_font`, `ladder_font`, `ladder_search_font`, `ladder_doc_font`
+(portrait) and `strip_close_font`, `sheet_subtitle_clip` (landscape, `PHS_VP=1600x960 PHS_PASS=other`) all KILLED; the nav drive's
+`_reseat_phone_sheet` unwired and its tween guard put back (the 32 px first cut) and the fan's type unscaled all turn it red.
+Frames and run summaries: `docs/evidence/ruling-in-item4-2026-11-30/`. Left: the landscape Stylus tester's readout rows
+(`OUTSTANDING_WORK.md`).
+
 ### Context panel drops every world-bound context on a new world (2026-11-30)
 
 The BK batch 37 defect is fixed: route, faction, measure, conflict, region, wildlife, history and culture no longer survive
@@ -818,9 +903,9 @@ placement only; no graphics from the mockup. Every menu row keeps its id. Read a
   New world from selection… are World's on the short bar) desktop 53 checks, 1 failed, the same "kept: the Journey
   planner opens" failure IA-3 recorded on `origin/main` (not this change). Not re-run: the IA-3 set's other probes,
   whose rows IA-6/IA-7 do not move.
-- **Not done:** user-visible Rust strings still say "point of interest" (`poi_bridge.rs::NOUN` in error text,
-  `pack_report.rs` family label "Points of interest", the vault template heading `template.rs`); the vault heading is a
-  folder name in users' vaults, so renaming it needs a migration decision.
+- **Not done, done by Ruling IN item 4 (2026-11-30):** user-visible Rust strings said "point of interest" (`poi_bridge.rs::NOUN`
+  in the history rows, `pack_report.rs` family label, the vault template folder `template.rs`); all three now say "pin"/"Pins",
+  and the vault folder has the migration the owner asked for (see "Ruling IN item 4 and the phone-scaling leftovers").
 - **Rebased onto IA-5** (`052fba23`; conflicts in CARTO's tool label, `STATUS.md` and row 5a, merged by hand). Re-run on
   the rebased tree: the scan (0), the four dumps and `ia7_dump_diff.py` (which allows exactly IA-5's one new command
   row, Bookmark the selection, id 1300, Ctrl+B), the drive on desktop, short tablet and phone, and IA-5's own drive on
@@ -1306,7 +1391,8 @@ the Settlement tool has its name row at once (`WorldGen::sync_pin_name`, `LabelB
 in `civilization_workspace.gd::_refresh_civ_data`, CARTO's label list on `place_changed`): pickable and editable by the Label tool, and a Label-tool edit made
 before the rename keeps its move, size and hide under the new key; edited text follows the new name unless it was retyped
 with the Label tool. A labelling pass re-files an edit whose key moved by `tid` (`LabelBridge::remember_pins`). Drive phase
-`placeedit`. Leftover (the town plan's title not movable by the Label tool) is in `OUTSTANDING_WORK.md`.
+`placeedit`. The town plan's title, the one leftover, is movable, resizable and hideable by the Label tool since Ruling IN item 4
+(see "Ruling IN item 4 and the phone-scaling leftovers").
 
 ### Ruling IL (2026-11-29)
 

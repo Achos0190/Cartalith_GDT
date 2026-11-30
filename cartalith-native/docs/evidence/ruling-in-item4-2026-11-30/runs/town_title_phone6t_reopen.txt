@@ -1,0 +1,14 @@
+ok    setup: the earlier phase left its state
+ok    boot: the worlds list shows + NEW WORLD
+ok    R1a the worlds list shows the saved world  -- world_483920
+ok    R0 the saved world is open again  -- C:/cw/in4_root/worlds/world_483920.ctl
+ok    R1a the name's row survived the save with its edits  -- { "x": 220.922540509259, "y": 86.4237557870371, "text": "Islaavenmirareach", "angle": 0.0, "arc": 0.0, "size": 48.0, "size_mode": "fixed", "font": "Georgia, serif", "color": "#a9adb0", "weight": 25904.0, "key": "settlement|Islaavenmirarea
+ok    R1 zoomed in on the town, its plan draws a title
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+ok    R2 the title is drawn centred where it was dropped, after reopening  -- [P: (-65.91406, 841.9141), S: (900.0, 75.0)], wanted centre (384.0859, 879.4141)
+ok    R2b ... with its lettering on screen  -- 6860 px
+ok    R3 a click on the reopened title selects the name  -- selected 'settlement|Islaavenmirareach|221.59|87.50'
+town title drive (phone, reopen): 13 checks, 0 failure(s)

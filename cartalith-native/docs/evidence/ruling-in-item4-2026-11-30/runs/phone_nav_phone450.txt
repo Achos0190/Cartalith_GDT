@@ -1,0 +1,37 @@
+ok    setup: the phone nav and the timeline bar exist
+world/full: nav y 856.0..927.0, timeline bar y 0.0..17.0 (visible false), sheet full
+ok    world/full: the bottom nav ends on the screen  -- ends at 927.0 of 975.0
+ok    world/full: and so does the gesture inset under it (the column's last child)  -- ends at 975.0 of 975.0
+ok    world/full: the timeline row ends above the nav  -- 17.0 vs nav top 856.0
+civilization/full: nav y 856.0..927.0, timeline bar y 791.0..856.0 (visible true), sheet full
+ok    civilization/full: the bottom nav ends on the screen  -- ends at 927.0 of 975.0
+ok    civilization/full: and so does the gesture inset under it (the column's last child)  -- ends at 975.0 of 975.0
+ok    civilization/full: the timeline row ends above the nav  -- 856.0 vs nav top 856.0
+civilization/half: nav y 856.0..927.0, timeline bar y 791.0..856.0 (visible true), sheet half
+ok    civilization/half: the bottom nav ends on the screen  -- ends at 927.0 of 975.0
+ok    civilization/half: and so does the gesture inset under it (the column's last child)  -- ends at 975.0 of 975.0
+ok    civilization/half: the timeline row ends above the nav  -- 856.0 vs nav top 856.0
+cartography/full: nav y 856.0..927.0, timeline bar y 791.0..856.0 (visible false), sheet full
+ok    cartography/full: the bottom nav ends on the screen  -- ends at 927.0 of 975.0
+ok    cartography/full: and so does the gesture inset under it (the column's last child)  -- ends at 975.0 of 975.0
+ok    cartography/full: the timeline row ends above the nav  -- 856.0 vs nav top 856.0
+civilization/peek: nav y 856.0..927.0, timeline bar y 791.0..856.0 (visible true), sheet peek
+ok    civilization/peek: the bottom nav ends on the screen  -- ends at 927.0 of 975.0
+ok    civilization/peek: and so does the gesture inset under it (the column's last child)  -- ends at 975.0 of 975.0
+ok    civilization/peek: the timeline row ends above the nav  -- 856.0 vs nav top 856.0
+world/half: nav y 856.0..927.0, timeline bar y 791.0..856.0 (visible false), sheet half
+ok    world/half: the bottom nav ends on the screen  -- ends at 927.0 of 975.0
+ok    world/half: and so does the gesture inset under it (the column's last child)  -- ends at 975.0 of 975.0
+ok    world/half: the timeline row ends above the nav  -- 856.0 vs nav top 856.0
+civilization/half: nav y 856.0..927.0, timeline bar y 791.0..856.0 (visible true), sheet half
+ok    civilization/half: the bottom nav ends on the screen  -- ends at 927.0 of 975.0
+ok    civilization/half: and so does the gesture inset under it (the column's last child)  -- ends at 975.0 of 975.0
+ok    civilization/half: the timeline row ends above the nav  -- 856.0 vs nav top 856.0
+ok    fan: the tool fan exists and the Label tool is armed  -- label
+   pill [P: (20.0, 399.0), S: (114.0, 48.0)]
+ok    fan: the chip is on screen and tap-sized  -- [P: (20.0, 399.0), S: (114.0, 48.0)]
+ok    fan: a press and slide up opens it  -- { "open": true, "sticky": false, "hover": "NW", "sub_dir": "", "sub_hover": -1, "sub_count": 0 }
+   fan centre (194.4175, 423.0), scale 1.092, worst slot overshoot 0.0 px
+ok    fan: every slot circle is inside the screen  -- 0.0 px past an edge
+ok    fan: its slot labels are at least 8 units tall  -- 10 px at a unit of 1.09 = 9.2 units
+PHONE NAV PASS

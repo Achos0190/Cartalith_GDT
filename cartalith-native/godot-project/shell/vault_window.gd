@@ -693,6 +693,10 @@ func _rebuild() -> void:
 func _build_connection(info: Dictionary) -> void:
 	var bound: bool = bool(info.get("bound", false))
 	_build_refusal()
+	## Ruling IN item 4: what the connect did to the pins' folder ("Points of interest" -> "Pins", or why not). The key is
+	## absent when there was nothing to say.
+	if String(info.get("pins_status", "")) != "":
+		DccWidgets.note(_body, String(info["pins_status"])).name = "VaultPinsStatus"
 	## The standalone browser, connected: the owner-approved 2026-09-21
 	## mockup draws a one-line connection header (`vault/ · 42 notes …
 	## read-only preview · open to edit`) in place of this section's full

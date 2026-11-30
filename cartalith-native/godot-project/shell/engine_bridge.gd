@@ -8918,7 +8918,8 @@ func vault_connect_saf(tree_uri: String, display_name: String, dispatch: Callabl
 	mark_world_dirty()
 	return world_gen.vault_connect_saf(tree_uri, display_name, dispatch)
 
-## `{bound, root, display_name, vault_id, link_count}` (`WorldGen.vault_info`). The
+## `{bound, root, display_name, vault_id, link_count}` plus `pins_status` when the last connect renamed (or declined to
+## rename) the pins' folder (Ruling IN item 4) (`WorldGen.vault_info`). The
 ## no-API fallback reports `bound: false` and `link_count: 0`.
 func vault_info() -> Dictionary:
 	if not _has("vault_info"):

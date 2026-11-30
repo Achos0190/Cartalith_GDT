@@ -176,7 +176,9 @@ impl WorldGen {
         self.vault.disconnect();
     }
 
-    /// `{bound, root, display_name, vault_id, link_count}`. `root` is
+    /// `{bound, root, display_name, vault_id, link_count}`, plus `pins_status` when the last connect had something to say about
+    /// the pins' folder (Ruling IN item 4: renamed, left because both exist, refused, links re-pointed); the key is absent
+    /// otherwise, never `""`. `root` is
     /// whatever [`VaultProvider::describe`] says — a filesystem path for a
     /// desktop vault, a tree URI for a Storage-Access-Framework one — and is
     /// for showing the user where they pointed Cartalith, never for storing
@@ -184,13 +186,17 @@ impl WorldGen {
     #[func]
     fn vault_info(&self) -> VarDictionary {
         let v = self.vault.store.vaults.first();
-        vdict! {
+        let mut d = vdict! {
             "bound" => self.vault.is_bound(),
             "root" => self.vault.vault().map(|v| v.describe()).unwrap_or_default(),
             "display_name" => v.map(|v| v.display_name.clone()).unwrap_or_default(),
             "vault_id" => v.map(|v| v.id.clone()).unwrap_or_default(),
             "link_count" => self.vault.store.links.len() as i64,
+        };
+        if !self.vault.pins_status().is_empty() {
+            d.set("pins_status", self.vault.pins_status());
         }
+        d
     }
 
     // -- browsing (§9) ------------------------------------------------------
