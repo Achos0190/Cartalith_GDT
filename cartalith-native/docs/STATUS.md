@@ -198,8 +198,14 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Religion.** Custom religions with attributes, belief coexistence, a diffusion model (`civ_add_religion`,
   `civ_belief_run`; FH-R2 R2-0 to R2-4), and places of worship drawn in every town and following the ruling faction's
   rite (Ruling CY).
-- **Open:** the two tests that pass only with `hypsometry_earth` forced off, DL Q2/Q8 measurements, the FH-R2 M2 cost
-  re-measure, the G1 draft's last check, context-card faction rows (`OUTSTANDING_WORK.md`).
+- **Re-measured 2026-11-30 on Ruling IL's default world** (`ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.15, `FH_R2_PLAN.md`
+  §9): Ruling DL Q2 **passes** and is closed. The industrial sweep reads 290 of 290 ordered and 250 / 1 / 39 standing
+  verdicts; the one above is the `Modern mechanized` band edge Ruling FU kept. The driver grid reads 0 unordered and
+  0 above. DL Q8 is **measured, nothing built**: the grid's 853 `improvedAgrarian` class still stands, the
+  sweep's levy reads 43 / 0 / 247 against its band, and no candidate is both sourced and clean (Q21-Q23). FH-R2
+  M2's cost bar is **re-set** to 2x 0.75 ms per 100-year run on the 1 024-wide world (Ruling EA item 4).
+- **Open:** the two tests that pass only with `hypsometry_earth` forced off, DL Q8's owner questions (Q21-Q23), the G1
+  draft's last check, context-card faction rows (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (Phase 2, economy, military and governments groups; "Ruling HR", "Ruling GI",
   "Zero factions, Ruling HK", "F26 under Ruling GL").
 

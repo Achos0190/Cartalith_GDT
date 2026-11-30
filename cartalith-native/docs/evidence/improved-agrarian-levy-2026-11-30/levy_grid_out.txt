@@ -1,0 +1,126 @@
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:373:9
+    |
+373 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:212:21
+    |
+212 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+279 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2454:4
+     |
+2454 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:217:5
+    |
+214 | struct TraceRun {
+    |        -------- field in this struct
+...
+217 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 2 warnings
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:344:9
+    |
+344 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8218:9
+     |
+8218 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:371:18
+    |
+371 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+   Compiling cartalith-civ v0.1.0 (C:\cw\wt_mil\cartalith-native\crates\cartalith-civ)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1.35s
+     Running tests\improved_agrarian_levy_ablation.rs (C:/cw/tgt_mil\debug\deps\improved_agrarian_levy_ablation-9aab167b7726687b.exe)
+
+running 1 test
+D: derived bracket-3 bonus 0.305267 (median monarchy, era Early gunpowder)
+DS baseline: unordered 853 (largest L 0.195); mobilization within / above / below 66044 / 0 / 218196; readings moved 0; at the 0.60 cap 0
+DS D  derived bonus (khanate rule), inside the 0.60 cap: unordered 0 (largest L 0.000); mobilization within / above / below 260300 / 23940 / 0; readings moved 284240; at the 0.60 cap 111872
+DS D2 half the derived bonus: unordered 0 (largest L 0.000); mobilization within / above / below 226632 / 152 / 57456; readings moved 284240; at the 0.60 cap 5244
+DS S  0.10 x D, the smallest scanned share that clears the class: unordered 0 (largest L 0.000); mobilization within / above / below 96824 / 0 / 187416; readings moved 284240; at the 0.60 cap 0
+DS F  floor at the band's lower edge (fitted to the bar): unordered 9 (largest L 0.195); mobilization within / above / below 284240 / 0 / 0; readings moved 218196; at the 0.60 cap 0
+SCAN bonus 0.05 x D (0.0153): unordered 178, mobilization above 0 below 202388
+SCAN bonus 0.10 x D (0.0305): unordered 0, mobilization above 0 below 187416
+SCAN bonus 0.15 x D (0.0458): unordered 0, mobilization above 0 below 169556
+SCAN bonus 0.20 x D (0.0611): unordered 0, mobilization above 0 below 152456
+SCAN bonus 0.25 x D (0.0763): unordered 0, mobilization above 0 below 135508
+SCAN bonus 0.30 x D (0.0916): unordered 0, mobilization above 0 below 118104
+SCAN bonus 0.35 x D (0.1068): unordered 0, mobilization above 0 below 102448
+SCAN bonus 0.40 x D (0.1221): unordered 0, mobilization above 0 below 85956
+SCAN bonus 0.45 x D (0.1374): unordered 0, mobilization above 0 below 71288
+SCAN bonus 0.50 x D (0.1526): unordered 0, mobilization above 152 below 57456
+Kingdom B baseline: levy 98889 (15.17 % of citizens, band 10-25 %, Military-fiscal state), field 48538 (stated 40 000-60 000), standing 24524
+Kingdom B D: levy 150000 (23.01 % of citizens, band 10-25 %, Military-fiscal state), field 73624 (stated 40 000-60 000), standing 24524
+Kingdom B D2: levy 137047 (21.02 % of citizens, band 10-25 %, Military-fiscal state), field 67267 (stated 40 000-60 000), standing 24524
+Kingdom B S: levy 106521 (16.34 % of citizens, band 10-25 %, Military-fiscal state), field 52283 (stated 40 000-60 000), standing 24524
+Kingdom B F: levy 98889 (15.17 % of citizens, band 10-25 %, Military-fiscal state), field 48538 (stated 40 000-60 000), standing 24524
+test improved_agrarian_levy_candidates ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
+

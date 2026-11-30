@@ -317,6 +317,15 @@ them.
   - It is acceptable because the run happens only on demand, never during generation.
   - That figure predates R2-3 and R2-6, so the cost is re-measured on today's tree. The result is recorded as the
     new bar, disclosed as set after the result. The precedent is Ruling CA's GF-11 cost bar.
+  - **Re-measured 2026-11-30 on `c9c717ce`** (Ruling IL's default world) by M2's own method,
+    `fh_r2_baseline::fh_r2_m2_belief_cost`, release build, five separate processes on a machine that was also running
+    a release build (so not run alone). The 1 024-wide world (seed 12345, 800 km, 24 factions) now has 45 settlements
+    and 1 954 flows (40 and 1 919 on 2026-10-18). Its per-process medians were bimodal: 0.748 ms (0.726..0.779) and
+    0.740 ms (0.725..0.773) in the two quiet processes, and 1.224, 0.893 and 1.204 ms in the three that overlapped the
+    other build. The 384-wide world read 0.444 to 0.467 ms in all five (30 settlements, 917 flows).
+  - **The new bar, set after the result:** a 100-year run on the 1 024-wide harness world costs no more than
+    **2x 0.75 ms**, the quiet-mode median, which matches the 2026-10-18 figure. Re-check it on an idle machine before
+    quoting it as a timing. Logs: `cartalith-native/docs/evidence/fh-r2-m2-cost-2026-11-30/`.
 
 The other questions were answered earlier: Q0 and Q2 by Ruling CG item 3; Q1 and Q4 by Ruling CJ; Q3 by Ruling CY
 item 1, for S3a only; Q6 and Q7 confirmed as built by Ruling CY item 2; Q9 kept outside FH-R2 by Ruling CJ, then

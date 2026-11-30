@@ -1,0 +1,354 @@
+
+running 1 test
+test g1_baseline::ea0_ecological_ordering_diagnostic ... EA row 12345 800 6 f1 Ordered E 0.2500 a 0.900 standing 361.9 field 4005.5 levy 9315.2 0x40769e5bd6898411 0x40af4b14b267c6b8
+EA row 12345 800 6 f2 Ordered E 4.0000 a 0.900 standing 261.6 field 1832.0 levy 2035.6 0x40705a294e6c08a1 0x409ca02575e1470a
+EA row 12345 800 6 f3 Ordered E 1.5314 a 0.900 standing 2871.4 field 13330.5 levy 21882.7 0x40a66edeb5485242 0x40ca093bb5062ecd
+EA row 12345 800 6 f4 Ordered E 0.2500 a 0.900 standing 633.5 field 11616.9 levy 21713.9 0x4083cc0c8b88eff7 0x40c6b0776d4801f7
+EA row 12345 800 6 f5 Ordered E 1.9233 a 0.900 standing 2630.9 field 12802.2 levy 18976.2 0x40a48dc0ff655584 0x40c9011d7972d1e7
+EA row 12345 800 6 f6 Ordered E 0.2500 a 0.900 standing 592.0 field 7402.7 levy 16056.3 0x40828054ab3bcf44 0x40bceaa9059a1b74
+EA world 12345 800 6: ordered 6 unordered 0 empty 0; f1 E 0.250
+EA forced 12345 800 6: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 12345 800 24 f1 Ordered E 0.2500 a 0.900 standing 359.3 field 3292.3 levy 8041.4 0x40767445c5c83eba 0x40a9b88f57db1f73
+EA row 12345 800 24 f2 Ordered E 2.5640 a 0.900 standing 180.3 field 784.6 levy 1139.5 0x406689018a61b9c9 0x408884f6e3da4ef9
+EA row 12345 800 24 f3 Ordered E 0.2890 a 0.900 standing 648.6 field 5736.3 levy 13340.3 0x408444a93aaba85e 0x40b6684f64388ebe
+EA row 12345 800 24 f4 Ordered E 0.2500 a 0.900 standing 693.6 field 7030.3 levy 16349.6 0x4085acdedc5c05d1 0x40bb7655f30e7ff6
+EA row 12345 800 24 f5 Ordered E 1.3267 a 0.900 standing 260.7 field 855.4 levy 1650.3 0x40704ad76b1c881b 0x408abb33e27e392f
+EA row 12345 800 24 f6 Ordered E 1.2587 a 0.900 standing 252.2 field 825.6 levy 1635.2 0x406f87ebf02bd15f 0x4089cc912a1eea5a
+EA row 12345 800 24 f7 Ordered E 0.8496 a 0.900 standing 225.6 field 654.8 levy 1522.7 0x406c349aa9cfea30 0x40847633a7b9170e
+EA row 12345 800 24 f8 Ordered E 0.2500 a 0.900 standing 690.5 field 7868.1 levy 17484.7 0x408593ae987ce57d 0x40bebc1ceb313be3
+EA row 12345 800 24 f9 Ordered E 0.2500 a 0.900 standing 347.1 field 3841.7 levy 8934.1 0x4075b17d30081b58 0x40ae035ddf505d10
+EA row 12345 800 24 f10 Ordered E 4.0000 a 0.900 standing 142.6 field 775.4 levy 901.6 0x4061d4975de4ed40 0x40883b3a0e842741
+EA row 12345 800 24 f11 Ordered E 4.0000 a 0.900 standing 924.7 field 5395.3 levy 5994.7 0x408ce5e65bba4bf0 0x40b513464c985f06
+EA row 12345 800 24 f12 Ordered E 4.0000 a 0.900 standing 913.1 field 5261.6 levy 5846.2 0x408c88b073a68aec 0x40b48d90d9e83e42
+EA row 12345 800 24 f13 Ordered E 0.2500 a 0.900 standing 564.5 field 7213.3 levy 15362.0 0x4081a3c24c0ae495 0x40bc2d447221ab2e
+EA row 12345 800 24 f14 Ordered E 0.2500 a 0.900 standing 50.9 field 520.2 levy 1209.8 0x40497117d1a5bd5b 0x408041cceffe2a3e
+EA row 12345 800 24 f15 Ordered E 0.8623 a 0.900 standing 2657.0 field 7596.6 levy 17666.6 0x40a4c1f1037ea55c 0x40bdac9ebd8be72a
+EA row 12345 800 24 f16 Ordered E 1.3142 a 0.900 standing 1102.1 field 3599.1 levy 6976.9 0x40913836bdd9e294 0x40ac1e476dc5e0f3
+EA row 12345 800 24 f17 Ordered E 0.2500 a 0.900 standing 377.2 field 4178.2 levy 9714.8 0x407793526c928dd1 0x40b0523af0f8f423
+EA row 12345 800 24 f18 Ordered E 1.6470 a 0.900 standing 1445.1 field 5040.7 levy 9134.3 0x4096946de0d7b401 0x40b3b0b389289741
+EA row 12345 800 24 f19 Ordered E 4.0000 a 0.900 standing 191.6 field 979.4 levy 1138.8 0x4067f2bd25ef1de2 0x408e9af5cd91eeab
+EA row 12345 800 24 f20 Ordered E 0.2500 a 0.900 standing 214.7 field 2175.9 levy 5060.3 0x406ad59e8000d227 0x40a0ffda297396d1
+EA row 12345 800 24 f21 Ordered E 4.0000 a 0.900 standing 205.0 field 1167.9 levy 1297.6 0x40699f1dd9ae0a9f 0x40923f82887a8d65
+EA row 12345 800 24 f22 Ordered E 4.0000 a 0.900 standing 229.1 field 1171.0 levy 1361.6 0x406ca216d3279567 0x40924bda503fb375
+EA row 12345 800 24 f23 Ordered E 4.0000 a 0.900 standing 248.2 field 1374.3 levy 1527.0 0x406f051156aec968 0x4095792a1f4b1ee1
+EA row 12345 800 24 f24 Ordered E 0.2500 a 0.900 standing 53.1 field 604.7 levy 1343.7 0x404a87f10c6da70b 0x4082e554e757928f
+EA world 12345 800 24: ordered 24 unordered 0 empty 0; f1 E 0.250
+EA forced 12345 800 24: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 12345 40075 6 f1 Ordered E 0.5001 a 0.900 standing 725.6 field 3034.0 levy 7579.5 0x4086ac71b2fea322 0x40a7b408bcde26ca
+EA row 12345 40075 6 f2 Ordered E 0.3505 a 0.900 standing 580.6 field 4892.7 levy 11112.2 0x408224a674caa66f 0x40b31cab4a8274e0
+EA row 12345 40075 6 f3 Ordered E 0.6421 a 0.900 standing 1666.8 field 7025.8 levy 16023.1 0x409a0b132f876602 0x40bb71c9dd3e79aa
+EA row 12345 40075 6 f4 Ordered E 2.6251 a 0.900 standing 4118.9 field 16942.0 levy 24301.8 0x40b016ec3d5706ca 0x40d08b7ded087ede
+EA row 12345 40075 6 f5 Ordered E 0.2500 a 0.900 standing 806.3 field 9079.2 levy 20264.6 0x4089326f437d991b 0x40c1bb9921742dac
+EA row 12345 40075 6 f6 Ordered E 0.9181 a 0.900 standing 3240.3 field 9020.5 levy 20978.0 0x40a950b18109b85f 0x40c19e4539d7fd83
+EA world 12345 40075 6: ordered 6 unordered 0 empty 0; f1 E 0.500
+EA forced 12345 40075 6: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 12345 40075 24 f1 Ordered E 0.6432 a 0.900 standing 933.3 field 4014.9 levy 9336.9 0x408d2a5bdaa5d43a 0x40af5dbe4e768599
+EA row 12345 40075 24 f2 Ordered E 0.5527 a 0.900 standing 90.1 field 443.7 levy 1031.3 0x4056836e74692499 0x407bbb0f55098d27
+EA row 12345 40075 24 f3 Ordered E 0.2500 a 0.900 standing 635.6 field 6498.3 levy 15112.2 0x4083dcc792a91378 0x40b96243eb25806f
+EA row 12345 40075 24 f4 Ordered E 2.2564 a 0.900 standing 1967.1 field 7487.4 levy 11592.0 0x409ebc619d8d00ec 0x40bd3f6a3df642bd
+EA row 12345 40075 24 f5 Ordered E 4.0000 a 0.900 standing 295.7 field 1584.5 levy 1800.5 0x40727b139d39987d 0x4098c1e378f40b36
+EA row 12345 40075 24 f6 Ordered E 0.4131 a 0.900 standing 390.6 field 2758.4 levy 6129.8 0x40786a1e157d1fe4 0x40a58cd31ef73c0c
+EA row 12345 40075 24 f7 Ordered E 1.1358 a 0.900 standing 3256.1 field 8555.2 levy 18668.7 0x40a970205276c08d 0x40c0b59beed7ce97
+EA row 12345 40075 24 f8 Ordered E 0.5898 a 0.900 standing 140.3 field 677.5 levy 1505.6 0x4061889e1fe8bc07 0x40852c4c7cd898b4
+EA row 12345 40075 24 f9 Ordered E 2.3432 a 0.900 standing 1296.1 field 5489.9 levy 8340.4 0x4094406cebdf6c83 0x40b571da1982dd70
+EA row 12345 40075 24 f10 Ordered E 0.3599 a 0.900 standing 54.2 field 479.6 levy 1065.7 0x404b1d94abb326a9 0x407df94b4e11dbcb
+EA row 12345 40075 24 f11 Ordered E 0.6255 a 0.900 standing 157.6 field 644.0 levy 1497.6 0x4063b333e7353be3 0x40841f9c9203a323
+EA row 12345 40075 24 f12 Ordered E 0.2500 a 0.900 standing 205.6 field 2224.8 levy 5056.0 0x4069b2b58b4f78a3 0x40a16186465bfb63
+EA row 12345 40075 24 f13 Ordered E 0.2500 a 0.900 standing 60.1 field 685.3 levy 1522.9 0x404e11c6bddf239c 0x40856a7b606b7aa3
+EA row 12345 40075 24 f14 Ordered E 0.5689 a 0.900 standing 116.3 field 596.4 levy 1325.4 0x405d1407406ae28a 0x4082a36fc99ae924
+EA row 12345 40075 24 f15 Ordered E 0.2500 a 0.900 standing 68.6 field 760.1 levy 1689.0 0x405127e7bb178b5e 0x4087c08c87fcb923
+EA row 12345 40075 24 f16 Ordered E 0.2500 a 0.900 standing 66.4 field 667.7 levy 1552.8 0x4050990e5e28e6a7 0x4084dd85f6ba0621
+EA row 12345 40075 24 f17 Ordered E 0.2570 a 0.900 standing 37.8 field 406.5 levy 945.3 0x4042e0a1a4995209 0x4079678564b662fe
+EA row 12345 40075 24 f18 Ordered E 2.0437 a 0.900 standing 1446.3 field 5622.1 levy 9144.7 0x4096991d9b49bec2 0x40b5f62630e18fc3
+EA row 12345 40075 24 f19 Ordered E 0.2500 a 0.900 standing 52.4 field 611.3 levy 1358.5 0x404a31e774d1b1e1 0x40831a9a79bbadc0
+EA row 12345 40075 24 f20 Ordered E 0.4061 a 0.900 standing 1063.3 field 6635.5 levy 15431.4 0x40909d4562d298f3 0x40b9eb821bb05fae
+EA row 12345 40075 24 f21 Ordered E 3.3258 a 0.900 standing 281.0 field 1288.5 levy 1643.2 0x4071906ec4147cd9 0x4094222e27ed7577
+EA row 12345 40075 24 f22 Ordered E 0.2500 a 0.900 standing 592.4 field 6478.1 levy 14722.7 0x408282fc68dedb0a 0x40b94e0d8567585c
+EA row 12345 40075 24 f23 Empty E 1.0000 a 0.900 standing 0.0 field 0.0 levy 0.0 0x0000000000000000 0x0000000000000000
+EA row 12345 40075 24 f24 Empty E 1.0000 a 0.900 standing 0.0 field 0.0 levy 0.0 0x0000000000000000 0x0000000000000000
+EA world 12345 40075 24: ordered 22 unordered 0 empty 2; f1 E 0.643
+EA forced 12345 40075 24: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 314159 800 6 f1 Ordered E 0.5727 a 0.900 standing 1580.3 field 14498.7 levy 27882.0 0x4098b14f1cb46a4f 0x40cc51548adeebb3
+EA row 314159 800 6 f2 Ordered E 0.7346 a 0.900 standing 2087.2 field 14056.4 levy 27205.9 0x40a04e662fb8999e 0x40cb7431bc303de6
+EA row 314159 800 6 f3 Ordered E 0.3968 a 0.900 standing 1391.3 field 10171.2 levy 22647.3 0x4095bd506de87bdb 0x40c3dd9be44ed0d7
+EA row 314159 800 6 f4 Ordered E 4.0000 a 0.900 standing 416.2 field 2887.5 levy 3208.3 0x407a02fd6d9a3dc8 0x40a68ef43a52bf55
+EA row 314159 800 6 f5 Ordered E 2.3977 a 0.900 standing 2382.1 field 9882.3 levy 14504.6 0x40a29c45b9f5ea4a 0x40c34d27eb528073
+EA row 314159 800 6 f6 Ordered E 0.4038 a 0.900 standing 981.2 field 6344.9 levy 14649.5 0x408ea9f6cfdfcc23 0x40b8c8eace9fa7f1
+EA world 314159 800 6: ordered 6 unordered 0 empty 0; f1 E 0.573
+EA forced 314159 800 6: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 314159 800 24 f1 Ordered E 2.7708 a 0.900 standing 144.9 field 667.6 levy 932.7 0x40621e1d439c7731 0x4084dcc22a00d2f8
+EA row 314159 800 24 f2 Ordered E 2.4764 a 0.900 standing 162.8 field 696.2 levy 1028.9 0x406458fa0225b455 0x4085c1ec3a18c68a
+EA row 314159 800 24 f3 Ordered E 4.0000 a 0.900 standing 253.1 field 1293.6 levy 1504.2 0x406fa210c5361deb 0x40943694f7878b7b
+EA row 314159 800 24 f4 Ordered E 0.6058 a 0.900 standing 1178.4 field 5604.2 levy 12453.7 0x40926972a6fa1299 0x40b5e42bb573eab3
+EA row 314159 800 24 f5 Ordered E 0.3432 a 0.900 standing 1008.4 field 8956.4 levy 19411.6 0x408f82e763531306 0x40c17e366631350b
+EA row 314159 800 24 f6 Ordered E 1.7944 a 0.900 standing 234.1 field 914.7 levy 1517.4 0x406d42386c06aa3d 0x408c955dbe49375a
+EA row 314159 800 24 f7 Ordered E 1.4365 a 0.900 standing 323.4 field 955.5 levy 1854.0 0x407435da5e0d5136 0x408ddc1e306df7a4
+EA row 314159 800 24 f8 Ordered E 0.2500 a 0.900 standing 590.2 field 6726.1 levy 14947.0 0x408271fb5d3e1c60 0x40ba462527e52158
+EA row 314159 800 24 f9 Ordered E 0.6067 a 0.900 standing 779.9 field 3556.9 levy 8271.8 0x40885f879a6b33f6 0x40abc9c93a322af6
+EA row 314159 800 24 f10 Ordered E 0.3602 a 0.900 standing 539.8 field 5339.0 levy 11470.3 0x4080deadca74cb7b 0x40b4db00ff15d567
+EA row 314159 800 24 f11 Ordered E 0.2500 a 0.900 standing 619.4 field 6332.8 levy 14727.3 0x40835b4923721055 0x40b8bcc13bcb1cca
+EA row 314159 800 24 f12 Ordered E 4.0000 a 0.900 standing 202.1 field 1027.9 levy 1193.7 0x4069435a179d6f71 0x40900f8fc242bd37
+EA row 314159 800 24 f13 Ordered E 0.2500 a 0.900 standing 588.7 field 5920.0 levy 13767.5 0x4082653fd077a1d3 0x40b720092f5dbb9d
+EA row 314159 800 24 f14 Ordered E 2.3293 a 0.900 standing 199.1 field 776.8 levy 1183.7 0x4068e491d88e61ed 0x408846c818e0a906
+EA row 314159 800 24 f15 Ordered E 1.0013 a 0.900 standing 2662.8 field 5474.7 levy 13645.0 0x40a4cd93ffe70b13 0x40b562be8b0758f7
+EA row 314159 800 24 f16 Ordered E 0.2500 a 0.900 standing 64.2 field 646.0 levy 1502.3 0x40500ed0f80721c7 0x40842fbda9003eea
+EA row 314159 800 24 f17 Ordered E 0.4148 a 0.900 standing 590.5 field 3938.7 levy 9159.8 0x408273e97ec64ac8 0x40aec575031ceaf2
+EA row 314159 800 24 f18 Ordered E 2.6970 a 0.900 standing 1400.1 field 6249.4 levy 8849.7 0x4095e04b52583689 0x40b86968b9c277d0
+EA row 314159 800 24 f19 Ordered E 3.0555 a 0.900 standing 2016.7 field 9010.1 levy 11987.2 0x409f829c74e5b9d4 0x40c1990d3ecf904c
+EA row 314159 800 24 f20 Ordered E 4.0000 a 0.900 standing 251.4 field 1274.2 levy 1481.6 0x406f6d5827c3b63b 0x4093e8aa5119ce08
+EA row 314159 800 24 f21 Ordered E 0.4521 a 0.900 standing 1223.0 field 6985.1 levy 16089.4 0x40931c20ab70c747 0x40bb4919b5889522
+EA row 314159 800 24 f22 Ordered E 0.9889 a 0.900 standing 2238.8 field 6280.3 levy 14201.9 0x40a17db277281b0b 0x40b88843da098eff
+EA row 314159 800 24 f23 Ordered E 4.0000 a 0.900 standing 275.7 field 1495.6 levy 1675.3 0x40713ac5c7428948 0x40975e354b41dc5d
+EA row 314159 800 24 f24 Ordered E 0.2500 a 0.900 standing 529.0 field 5320.1 levy 12372.3 0x40808800e6315df2 0x40b4c81618eda230
+EA world 314159 800 24: ordered 24 unordered 0 empty 0; f1 E 2.771
+EA forced 314159 800 24: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 314159 40075 6 f1 Ordered E 0.8954 a 0.900 standing 3542.1 field 12278.2 levy 27670.5 0x40abac205d656af5 0x40c7fb18500e0543
+EA row 314159 40075 6 f2 Ordered E 2.4945 a 0.900 standing 133.1 field 669.1 levy 941.5 0x4060a3f906f0320d 0x4084e8eb98bc7509
+EA row 314159 40075 6 f3 Ordered E 1.1273 a 0.900 standing 1096.2 field 3081.6 levy 6669.2 0x409120d172d75617 0x40a8133b5cf5f28c
+EA row 314159 40075 6 f4 Ordered E 0.2500 a 0.900 standing 675.4 field 6845.8 levy 15920.4 0x40851b3322c7f6cf 0x40babdc5e4b87bdd
+EA row 314159 40075 6 f5 Ordered E 1.8782 a 0.900 standing 4166.4 field 15156.2 levy 25219.5 0x40b0466865852200 0x40cd9a153265d0be
+EA row 314159 40075 6 f6 Ordered E 0.7080 a 0.900 standing 1787.5 field 6453.1 levy 15007.2 0x409bedd3b7f99d85 0x40b935167e23f24f
+EA world 314159 40075 6: ordered 6 unordered 0 empty 0; f1 E 0.895
+EA forced 314159 40075 6: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 314159 40075 24 f1 Ordered E 0.2935 a 0.900 standing 425.9 field 4734.3 levy 10520.6 0x407a9da57ff5f66a 0x40b27e46d6e04c05
+EA row 314159 40075 24 f2 Ordered E 2.1453 a 0.900 standing 1622.2 field 6458.2 levy 10254.0 0x409958aad16a4da5 0x40b93a2b2fdca8d0
+EA row 314159 40075 24 f3 Ordered E 0.2500 a 0.900 standing 253.8 field 2961.6 levy 6581.3 0x406fb9c226477349 0x40a7232eed527e52
+EA row 314159 40075 24 f4 Ordered E 0.2500 a 0.900 standing 49.0 field 565.2 levy 1256.0 0x40488570bb7bb31a 0x4081a9a381d7dbf4
+EA row 314159 40075 24 f5 Ordered E 0.2500 a 0.900 standing 73.7 field 741.1 levy 1723.6 0x40526c866a0d9eb6 0x4087292eacb85a50
+EA row 314159 40075 24 f6 Ordered E 0.2500 a 0.900 standing 59.0 field 680.5 levy 1518.0 0x404d79c6b0bc8ce6 0x408544550062212b
+EA row 314159 40075 24 f7 Ordered E 0.2500 a 0.900 standing 81.4 field 802.7 levy 1866.8 0x4054597dca5e8628 0x408915c594078962
+EA row 314159 40075 24 f8 Ordered E 1.4572 a 0.900 standing 2379.6 field 7222.3 levy 13913.8 0x40a29745305ecc6e 0x40bc3646096acef0
+EA row 314159 40075 24 f9 Ordered E 0.2500 a 0.900 standing 324.0 field 4229.0 levy 9397.8 0x407440b1fc63f1e2 0x40b085076ca03c4a
+EA row 314159 40075 24 f10 Ordered E 1.2958 a 0.900 standing 1507.3 field 4663.8 levy 9527.8 0x40978d6571c22f78 0x40b237c48ed90bd5
+EA row 314159 40075 24 f11 Ordered E 0.3635 a 0.900 standing 91.7 field 644.7 levy 1499.4 0x4056ecb59560fe9c 0x408425e0509bf9c7
+EA row 314159 40075 24 f12 Ordered E 3.0114 a 0.900 standing 2057.5 field 9050.9 levy 12127.8 0x40a01309cb2a1e48 0x40c1ad70e401d8db
+EA row 314159 40075 24 f13 Ordered E 4.0000 a 0.900 standing 240.9 field 1211.4 levy 1408.6 0x406e1cb0a4401ef2 0x4092ed871bc8bf2c
+EA row 314159 40075 24 f14 Ordered E 0.8827 a 0.900 standing 1809.3 field 5239.1 levy 12183.8 0x409c450afd2167ec 0x40b4770e2bbcb1ce
+EA row 314159 40075 24 f15 Ordered E 2.9081 a 0.900 standing 275.3 field 1227.7 levy 1636.1 0x4071347bc33434a4 0x40932e9a3773c7d0
+EA row 314159 40075 24 f16 Ordered E 0.3451 a 0.900 standing 91.8 field 758.2 levy 1684.8 0x4056f5328160e974 0x4087b172f5ec80c7
+EA row 314159 40075 24 f17 Ordered E 2.0711 a 0.900 standing 147.2 field 691.0 levy 1067.0 0x406265564c46003a 0x408598165d8bd174
+EA row 314159 40075 24 f18 Ordered E 0.7074 a 0.900 standing 1024.9 field 4611.0 levy 10246.7 0x409003a5a4e087e8 0x40b203039a95421c
+EA row 314159 40075 24 f19 Ordered E 0.2500 a 0.900 standing 525.3 field 6129.3 levy 13620.8 0x40806a3832e36778 0x40b7f1577f4dbdf8
+EA row 314159 40075 24 f20 Ordered E 4.0000 a 0.900 standing 261.6 field 1325.6 levy 1541.4 0x407058f5d2527767 0x4094b64826aa8eb5
+EA row 314159 40075 24 f21 Ordered E 0.2500 a 0.900 standing 702.6 field 7066.2 levy 16433.0 0x4085f4fedeb2fbdc 0x40bb9a331bc98a23
+EA row 314159 40075 24 f22 Ordered E 0.2500 a 0.900 standing 59.2 field 605.6 levy 1408.3 0x404d9db955aab626 0x4082eca516db0dd9
+EA row 314159 40075 24 f23 Empty E 1.0000 a 0.900 standing 0.0 field 0.0 levy 0.0 0x0000000000000000 0x0000000000000000
+EA row 314159 40075 24 f24 Empty E 1.0000 a 0.900 standing 0.0 field 0.0 levy 0.0 0x0000000000000000 0x0000000000000000
+EA world 314159 40075 24: ordered 22 unordered 0 empty 2; f1 E 0.293
+EA forced 314159 40075 24: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 404 800 6 f1 Ordered E 2.1331 a 0.900 standing 3029.2 field 18309.2 levy 25980.1 0x40a7aa6370d518be 0x40d1e149b9e4ae26
+EA row 404 800 6 f2 Ordered E 0.2500 a 0.900 standing 572.3 field 7048.7 levy 15816.1 0x4081e23613c05c83 0x40bb88b9433ac9f4
+EA row 404 800 6 f3 Ordered E 0.9240 a 0.900 standing 2592.1 field 8878.8 levy 19173.5 0x40a44019b718b4d2 0x40c1576c6405e85c
+EA row 404 800 6 f4 Ordered E 0.2500 a 0.900 standing 763.1 field 10652.3 levy 22074.9 0x4087d893e2ad488d 0x40c4ce235612528c
+EA row 404 800 6 f5 Ordered E 0.2500 a 0.900 standing 55.3 field 629.6 levy 1399.1 0x404ba00f257c2f3b 0x4083acd601797cc4
+EA row 404 800 6 f6 Ordered E 1.9030 a 0.900 standing 485.8 field 2413.2 levy 3607.0 0x407e5ce6ab8605e2 0x40a2da6a0a77610a
+EA world 404 800 6: ordered 6 unordered 0 empty 0; f1 E 2.133
+EA forced 404 800 6: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 404 800 24 f1 Ordered E 3.4259 a 0.900 standing 1439.2 field 7370.7 levy 9261.0 0x40967ca2c5d4651e 0x40bccab2b08f8d56
+EA row 404 800 24 f2 Ordered E 0.7172 a 0.900 standing 115.6 field 438.3 levy 1019.2 0x405ce94c4512fa0d 0x407b641100a393ee
+EA row 404 800 24 f3 Ordered E 0.3482 a 0.900 standing 875.8 field 7337.1 levy 16304.7 0x408b5e20576419b3 0x40bca918c7b890d5
+EA row 404 800 24 f4 Ordered E 0.2500 a 0.900 standing 484.3 field 4908.5 levy 11415.2 0x407e446448939db5 0x40b32c8c4c5974e7
+EA row 404 800 24 f5 Ordered E 1.2524 a 0.900 standing 290.2 field 816.6 levy 1697.0 0x407223c46a31bdd5 0x4089851da0c29f3d
+EA row 404 800 24 f6 Ordered E 1.9168 a 0.900 standing 2329.5 field 8243.2 levy 13846.5 0x40a232eb9c6f509e 0x40c0199a34bbf0a7
+EA row 404 800 24 f7 Ordered E 0.2500 a 0.900 standing 803.9 field 8903.5 levy 19785.6 0x40891ee448bda5ff 0x40c163c0b3721d53
+EA row 404 800 24 f8 Ordered E 0.2500 a 0.900 standing 586.6 field 5899.5 levy 13719.7 0x408254e0f6e628d4 0x40b70b74d551d68d
+EA row 404 800 24 f9 Ordered E 3.0029 a 0.900 standing 127.5 field 611.6 levy 820.7 0x405fe2902e526112 0x40831c6a57074e7f
+EA row 404 800 24 f10 Ordered E 3.7103 a 0.900 standing 158.9 field 974.1 levy 1123.7 0x4063dcc935579745 0x408e70708a43217e
+EA row 404 800 24 f11 Ordered E 0.6282 a 0.900 standing 1558.5 field 7236.7 levy 16081.6 0x409859d0b44cbf90 0x40bc44b2e540cc78
+EA row 404 800 24 f12 Ordered E 0.5537 a 0.900 standing 448.5 field 2333.6 levy 5185.7 0x407c076f785781b7 0x40a23b2310cb295e
+EA row 404 800 24 f13 Ordered E 0.4097 a 0.900 standing 96.0 field 589.1 levy 1370.0 0x4057ff1e5663320b 0x408268b48ca3e7d1
+EA row 404 800 24 f14 Ordered E 0.2500 a 0.900 standing 49.6 field 579.2 levy 1287.0 0x4048d0f638c6a885 0x408219340789613c
+EA row 404 800 24 f15 Ordered E 3.1817 a 0.900 standing 285.0 field 2008.8 levy 2232.0 0x4071cf9d7c95b1af 0x409f63577ced9168
+EA row 404 800 24 f16 Ordered E 2.4332 a 0.900 standing 256.6 field 1006.3 levy 1500.3 0x4070095c04d6a41c 0x408f7247d9d33efd
+EA row 404 800 24 f17 Ordered E 0.5594 a 0.900 standing 317.8 field 1572.1 levy 3656.1 0x4073dd90adfff7c8 0x4098908754b05b7d
+EA row 404 800 24 f18 Ordered E 0.7726 a 0.900 standing 108.1 field 445.1 levy 989.1 0x405b03624fcd076b 0x407bd17923a29c77
+EA row 404 800 24 f19 Ordered E 0.2500 a 0.900 standing 506.2 field 5907.1 levy 13126.9 0x407fa3b31286c2b4 0x40b71318862f5989
+EA row 404 800 24 f20 Ordered E 2.5576 a 0.900 standing 2547.4 field 11407.4 levy 16013.5 0x40a3e6cf2c4c8704 0x40c647b0f9ac06ac
+EA row 404 800 24 f21 Ordered E 3.6123 a 0.900 standing 271.5 field 1297.3 levy 1587.3 0x4070f7a42ac6be32 0x409445060db601e4
+EA row 404 800 24 f22 Ordered E 0.4526 a 0.900 standing 103.5 field 584.2 levy 1358.5 0x4059dced1a4b9a05 0x4082416967ec7864
+EA row 404 800 24 f23 Ordered E 0.3314 a 0.900 standing 857.0 field 5848.8 levy 14062.4 0x408ac811c7c83eeb 0x40b6d8c49b44f213
+EA row 404 800 24 f24 Ordered E 0.5220 a 0.900 standing 1120.2 field 5395.0 levy 12546.4 0x409180a5f3b27995 0x40b512f90b439581
+EA world 404 800 24: ordered 24 unordered 0 empty 0; f1 E 3.426
+EA forced 404 800 24: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 404 40075 6 f1 Ordered E 3.2039 a 0.900 standing 1857.4 field 9842.7 levy 12555.4 0x409d058fdfd6e965 0x40c3395352fa5db5
+EA row 404 40075 6 f2 Ordered E 0.2500 a 0.900 standing 867.3 field 10691.2 levy 23983.7 0x408b1ab63a01e6a5 0x40c4e193a8267c6b
+EA row 404 40075 6 f3 Ordered E 0.2500 a 0.900 standing 54.7 field 605.7 levy 1370.9 0x404b5b4a6c26d895 0x4082edf4c8e5a2be
+EA row 404 40075 6 f4 Ordered E 0.2500 a 0.900 standing 775.5 field 7766.8 levy 18137.7 0x40883ba242267179 0x40be56cd98c76064
+EA row 404 40075 6 f5 Ordered E 4.0000 a 0.900 standing 255.0 field 1284.2 levy 1492.5 0x406fdfc9d6935e01 0x409410fc1511d2e0
+EA row 404 40075 6 f6 Ordered E 0.2500 a 0.900 standing 609.0 field 6231.6 levy 14487.9 0x408307f3bc613c58 0x40b8579e03eb7de1
+EA world 404 40075 6: ordered 6 unordered 0 empty 0; f1 E 3.204
+EA forced 404 40075 6: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 404 40075 24 f1 Ordered E 3.0894 a 0.900 standing 1456.9 field 7085.8 levy 9375.3 0x4096c396bdf968ca 0x40bbadd93e2aa192
+EA row 404 40075 24 f2 Ordered E 0.2500 a 0.900 standing 408.6 field 4816.0 levy 10945.3 0x407989dff717be97 0x40b2cff665cf6dd0
+EA row 404 40075 24 f3 Ordered E 0.4306 a 0.900 standing 109.9 field 744.2 levy 1653.8 0x405b771ff39ba661 0x4087419221ea3593
+EA row 404 40075 24 f4 Ordered E 0.2500 a 0.900 standing 49.2 field 566.8 levy 1259.5 0x404896b47e0a6722 0x4081b6130f27bb30
+EA row 404 40075 24 f5 Ordered E 0.2500 a 0.900 standing 736.3 field 7905.0 levy 17953.7 0x40870233116088b9 0x40bee0fcf06c3c94
+EA row 404 40075 24 f6 Ordered E 4.0000 a 0.900 standing 236.0 field 1206.5 levy 1402.9 0x406d804fe5ff2009 0x4092d9d9db1209ee
+EA row 404 40075 24 f7 Ordered E 0.2500 a 0.900 standing 815.1 field 9027.9 levy 20062.1 0x408978c6180a74ed 0x40c1a1f92085b185
+EA row 404 40075 24 f8 Ordered E 0.2500 a 0.900 standing 593.3 field 5969.8 levy 13880.7 0x40828a4f6ecba1f9 0x40b751d721e2fce0
+EA row 404 40075 24 f9 Ordered E 4.0000 a 0.900 standing 1292.1 field 7150.7 levy 8314.8 0x409430821d54afd3 0x40bbeebce4f3343f
+EA row 404 40075 24 f10 Ordered E 4.0000 a 0.900 standing 149.8 field 814.4 levy 947.0 0x4062ba3a0db8fc57 0x4089734c7c0f4517
+EA row 404 40075 24 f11 Ordered E 0.2500 a 0.900 standing 626.6 field 7312.1 levy 16249.0 0x408395169276d592 0x40bc9012602c9081
+EA row 404 40075 24 f12 Ordered E 0.2500 a 0.900 standing 51.1 field 555.3 levy 1260.1 0x40498bdd158e6391 0x40815a86af02c8bb
+EA row 404 40075 24 f13 Ordered E 0.2596 a 0.900 standing 620.7 field 5260.0 levy 12827.8 0x408365ff1820786d 0x40b48bf4cf8574b1
+EA row 404 40075 24 f14 Ordered E 1.2637 a 0.900 standing 203.5 field 584.8 levy 1209.8 0x40697117d1a5bd5b 0x4082468a220d6924
+EA row 404 40075 24 f15 Ordered E 0.2500 a 0.900 standing 683.5 field 6740.6 levy 15675.8 0x40855c21b12bded7 0x40ba549964a9cdc5
+EA row 404 40075 24 f16 Ordered E 0.2500 a 0.900 standing 660.4 field 6641.5 levy 15445.3 0x4084a320628dec60 0x40b9f1762ea960b7
+EA row 404 40075 24 f17 Ordered E 0.2500 a 0.900 standing 366.0 field 4776.5 levy 10614.5 0x4076dfea84541c62 0x40b2a8870370cdc8
+EA row 404 40075 24 f18 Ordered E 0.2500 a 0.900 standing 36.0 field 458.6 levy 1019.1 0x40420374a65958d2 0x407ca9ba3443d46b
+EA row 404 40075 24 f19 Ordered E 0.3064 a 0.900 standing 640.3 field 5341.4 levy 12421.8 0x40840299d52e56e7 0x40b4dd63929dd708
+EA row 404 40075 24 f20 Ordered E 0.2500 a 0.900 standing 65.2 field 747.0 levy 1663.2 0x40504b260379e761 0x408757b489750f00
+EA row 404 40075 24 f21 Ordered E 4.0000 a 0.900 standing 280.0 field 1408.0 levy 1637.2 0x4071800fea8303d9 0x4095ffec42b734b5
+EA row 404 40075 24 f22 Ordered E 0.2500 a 0.900 standing 590.3 field 6034.7 levy 14034.1 0x4082720886ba2d67 0x40b792a9b94face7
+EA row 404 40075 24 f23 Empty E 1.0000 a 0.900 standing 0.0 field 0.0 levy 0.0 0x0000000000000000 0x0000000000000000
+EA row 404 40075 24 f24 Empty E 1.0000 a 0.900 standing 0.0 field 0.0 levy 0.0 0x0000000000000000 0x0000000000000000
+EA world 404 40075 24: ordered 22 unordered 0 empty 2; f1 E 3.089
+EA forced 404 40075 24: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 707 800 6 f1 Ordered E 0.8183 a 0.900 standing 1182.2 field 4256.9 levy 9732.4 0x409278ee1baa2562 0x40b0a0dbc736cbba
+EA row 707 800 6 f2 Ordered E 4.0000 a 0.900 standing 226.0 field 2065.2 levy 2294.7 0x406c4184a297db52 0x40a0227fa4e7ab76
+EA row 707 800 6 f3 Ordered E 1.2284 a 0.900 standing 4804.8 field 18040.5 levy 34308.7 0x40b2c4c110ccc399 0x40d19e218ee1fdaf
+EA row 707 800 6 f4 Ordered E 0.2500 a 0.900 standing 620.0 field 9386.4 levy 18872.7 0x4083605c4ac86d07 0x40c2552ce0ac22fe
+EA row 707 800 6 f5 Ordered E 0.2500 a 0.900 standing 1439.8 field 25637.4 levy 48070.2 0x40967f3c44d4c0bd 0x40d9095ccb57f914
+EA row 707 800 6 f6 Ordered E 0.2500 a 0.900 standing 519.1 field 4606.8 levy 11232.1 0x408038ca901beec0 0x40b1fece17846913
+EA world 707 800 6: ordered 6 unordered 0 empty 0; f1 E 0.818
+EA forced 707 800 6: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 707 800 24 f1 Ordered E 4.0000 a 0.900 standing 143.3 field 793.2 levy 922.3 0x4061ea50e038709f 0x4088c94343958107
+EA row 707 800 24 f2 Ordered E 4.0000 a 0.900 standing 180.0 field 978.4 levy 1137.7 0x40667fa2157da445 0x408e93465d7cb2d9
+EA row 707 800 24 f3 Ordered E 1.4717 a 0.900 standing 2241.9 field 6951.7 levy 13326.3 0x40a183e102105c20 0x40bb27a8614a3837
+EA row 707 800 24 f4 Ordered E 0.2500 a 0.900 standing 488.5 field 6063.7 levy 13118.7 0x407e87b958f35bd4 0x40b7afa68b8760f8
+EA row 707 800 24 f5 Ordered E 0.9536 a 0.900 standing 277.4 field 731.4 levy 1701.0 0x407156adee71eef2 0x4086db7003361566
+EA row 707 800 24 f6 Ordered E 0.7873 a 0.900 standing 183.9 field 597.0 levy 1388.3 0x4066fc046d95a38a 0x4082a7bbe64f54d2
+EA row 707 800 24 f7 Ordered E 0.2500 a 0.900 standing 806.6 field 8944.8 levy 19868.1 0x4089352a6c706715 0x40c1786026734d8c
+EA row 707 800 24 f8 Ordered E 1.6976 a 0.900 standing 2147.5 field 7034.7 levy 12556.4 0x40a0c6fc07abb302 0x40bb7abb9e0a0c87
+EA row 707 800 24 f9 Ordered E 1.4053 a 0.900 standing 136.0 field 446.2 levy 875.4 0x4061013920f6530b 0x407be3a12ca76d18
+EA row 707 800 24 f10 Ordered E 0.2500 a 0.900 standing 442.3 field 4808.3 levy 11182.0 0x407ba43ac104524c 0x40b2c841ce52deca
+EA row 707 800 24 f11 Ordered E 0.2500 a 0.900 standing 47.6 field 555.0 levy 1233.4 0x4047c8414bbe617f 0x4081582731e3a7da
+EA row 707 800 24 f12 Ordered E 3.8686 a 0.900 standing 223.4 field 1113.2 levy 1316.3 0x406beb94a2c724a5 0x409164f6181390e2
+EA row 707 800 24 f13 Ordered E 0.2500 a 0.900 standing 552.0 field 6290.9 levy 13979.7 0x408140662aa29f14 0x40b892dceee0f3cc
+EA row 707 800 24 f14 Ordered E 1.3478 a 0.900 standing 2074.5 field 6155.6 levy 12330.8 0x40a034e9187c6763 0x40b80b9ad7aeab56
+EA row 707 800 24 f15 Ordered E 1.6495 a 0.900 standing 270.3 field 688.6 levy 1355.0 0x4070e4d23a7eaf3e 0x408584c80d83bb36
+EA row 707 800 24 f16 Ordered E 0.2500 a 0.900 standing 530.3 field 6042.8 levy 13428.4 0x4080923c2e2c4991 0x40b79ac732f44913
+EA row 707 800 24 f17 Ordered E 0.2500 a 0.900 standing 329.8 field 6803.4 levy 13162.0 0x40749c6bec6512db 0x40ba9363a73fce47
+EA row 707 800 24 f18 Ordered E 0.2500 a 0.900 standing 418.5 field 5327.4 levy 11838.6 0x407a280acba0a9a4 0x40b4cf5b21ab4b73
+EA row 707 800 24 f19 Ordered E 0.2500 a 0.900 standing 59.3 field 606.1 levy 1409.5 0x404da4428aed4949 0x4082f0d24095f246
+EA row 707 800 24 f20 Ordered E 0.2500 a 0.900 standing 585.2 field 6744.5 levy 14987.8 0x408249c06a4ff3c9 0x40ba58876d5cfaad
+EA row 707 800 24 f21 Ordered E 0.2500 a 0.900 standing 548.1 field 6246.2 levy 13880.4 0x40812105b44bcc7f 0x40b8662b3b4f6167
+EA row 707 800 24 f22 Ordered E 1.4093 a 0.900 standing 210.3 field 728.2 levy 1363.1 0x406a48c7af3ab4db 0x4086c1a53d927b82
+EA row 707 800 24 f23 Ordered E 4.0000 a 0.900 standing 291.3 field 1436.2 levy 1670.0 0x4072343dbd7afbe0 0x409670b52d44dca9
+EA row 707 800 24 f24 Ordered E 4.0000 a 0.900 standing 222.1 field 1618.8 levy 1798.7 0x406bc470256a1fad 0x40994b422876511b
+EA world 707 800 24: ordered 24 unordered 0 empty 0; f1 E 4.000
+EA forced 707 800 24: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 707 40075 6 f1 Ordered E 0.5652 a 0.900 standing 838.0 field 4684.9 levy 10505.2 0x408a2ffe0bba5d72 0x40b24cdefe87d9b4
+EA row 707 40075 6 f2 Ordered E 0.3003 a 0.900 standing 943.9 field 9575.4 levy 21552.7 0x408d7f75c3dc470e 0x40c2b3af8eaa1a4d
+EA row 707 40075 6 f3 Ordered E 0.2500 a 0.900 standing 901.4 field 10035.0 levy 22666.4 0x408c2acec7289829 0x40c39985b54b1200
+EA row 707 40075 6 f4 Ordered E 1.2989 a 0.900 standing 2856.3 field 8805.8 levy 17560.2 0x40a650ab556c51db 0x40c132e509cbfaf4
+EA row 707 40075 6 f5 Ordered E 3.0561 a 0.900 standing 2885.3 field 12698.2 levy 16884.5 0x40a68a9a94cf1be0 0x40c8cd1e02505737
+EA row 707 40075 6 f6 Ordered E 1.3278 a 0.900 standing 2147.6 field 7060.8 levy 13722.1 0x40a0c727202e0390 0x40bb94d483785141
+EA world 707 40075 6: ordered 6 unordered 0 empty 0; f1 E 0.565
+EA forced 707 40075 6: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 707 40075 24 f1 Ordered E 4.0000 a 0.900 standing 145.8 field 951.5 levy 1057.2 0x40623a2bf972a56b 0x408dbc2a07b352a8
+EA row 707 40075 24 f2 Ordered E 0.2500 a 0.900 standing 408.9 field 5205.0 levy 11566.7 0x40798e44b5e2a8ae 0x40b455039042d8c3
+EA row 707 40075 24 f3 Ordered E 0.2500 a 0.900 standing 640.0 field 7001.6 levy 15910.4 0x4083ffe910eeea53 0x40bb599350f5ba97
+EA row 707 40075 24 f4 Ordered E 0.2500 a 0.900 standing 494.0 field 5344.7 levy 12147.1 0x407edf57a1212d7b 0x40b4e0b4cbd12449
+EA row 707 40075 24 f5 Ordered E 4.0000 a 0.900 standing 296.9 field 1691.9 levy 1879.9 0x40728f15c3960fee 0x409a6f99bf9c62a2
+EA row 707 40075 24 f6 Ordered E 1.6364 a 0.900 standing 237.3 field 830.0 levy 1474.7 0x406daacbc02fdc6c 0x4089f03d95069400
+EA row 707 40075 24 f7 Ordered E 3.1254 a 0.900 standing 3279.4 field 14293.3 levy 18802.4 0x40a99ec545e1099c 0x40cbeaa9011ea033
+EA row 707 40075 24 f8 Ordered E 1.2834 a 0.900 standing 957.9 field 2728.4 levy 5600.9 0x408def376456b264 0x40a550ca6684b496
+EA row 707 40075 24 f9 Ordered E 0.2500 a 0.900 standing 326.0 field 4254.6 levy 9454.6 0x40745ffd78706085 0x40b09e8e32378ab0
+EA row 707 40075 24 f10 Ordered E 1.2218 a 0.900 standing 151.5 field 532.9 levy 1071.4 0x4062f01eedd8780c 0x4080a789a1402212
+EA row 707 40075 24 f11 Ordered E 4.0000 a 0.900 standing 253.3 field 1294.7 levy 1505.5 0x406fa899fa78b10e 0x40943ac221426fe8
+EA row 707 40075 24 f12 Ordered E 4.0000 a 0.900 standing 206.3 field 1045.6 levy 1215.8 0x4069ca04385cebae 0x40905653f290abb4
+EA row 707 40075 24 f13 Ordered E 0.2500 a 0.900 standing 60.3 field 686.6 levy 1525.8 0x404e2053f10b1d62 0x408574d886594af5
+EA row 707 40075 24 f14 Ordered E 0.3367 a 0.900 standing 276.1 field 2392.6 levy 5316.8 0x407141fec5b7aaee 0x40a2b1240e7ff583
+EA row 707 40075 24 f15 Ordered E 0.6685 a 0.900 standing 183.9 field 761.9 levy 1693.1 0x4066fd9b61da1e4c 0x4087cf0f9db22d0e
+EA row 707 40075 24 f16 Ordered E 0.3791 a 0.900 standing 1007.8 field 6684.3 levy 15545.0 0x408f7eab5846378c 0x40ba1c55ea42289a
+EA row 707 40075 24 f17 Ordered E 0.2500 a 0.900 standing 36.8 field 480.2 levy 1067.0 0x404265564c46003a 0x407e0294fca42aed
+EA row 707 40075 24 f18 Ordered E 0.2500 a 0.900 standing 361.7 field 4604.5 levy 10232.2 0x40769b757882c424 0x40b1fc7d3a14cec4
+EA row 707 40075 24 f19 Ordered E 4.0000 a 0.900 standing 838.9 field 4288.1 levy 4986.2 0x408a36ce5cc3a03b 0x40b0c0231e53a81f
+EA row 707 40075 24 f20 Ordered E 0.8615 a 0.900 standing 2257.5 field 7550.1 levy 16777.9 0x40a1a2eb6d038332 0x40bd7e0e020c49bb
+EA row 707 40075 24 f21 Ordered E 0.2500 a 0.900 standing 70.4 field 801.9 levy 1782.0 0x405197b55daa79bc 0x40890f3ab606b7ab
+EA row 707 40075 24 f22 Ordered E 0.5853 a 0.900 standing 1388.6 field 6064.2 levy 14102.7 0x4095b242f92c81a4 0x40b7b02faff56898
+EA row 707 40075 24 f23 Empty E 1.0000 a 0.900 standing 0.0 field 0.0 levy 0.0 0x0000000000000000 0x0000000000000000
+EA row 707 40075 24 f24 Empty E 1.0000 a 0.900 standing 0.0 field 0.0 levy 0.0 0x0000000000000000 0x0000000000000000
+EA world 707 40075 24: ordered 22 unordered 0 empty 2; f1 E 4.000
+EA forced 707 40075 24: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 24601 800 6 f1 Ordered E 0.4952 a 0.900 standing 1985.6 field 16824.9 levy 34723.0 0x409f068cbeab775c 0x40d06e38ddf6168f
+EA row 24601 800 6 f2 Ordered E 4.0000 a 0.900 standing 235.6 field 1873.2 levy 2081.3 0x406d7222f98c9685 0x409d44c5adcc3942
+EA row 24601 800 6 f3 Ordered E 1.1926 a 0.900 standing 2435.0 field 7536.9 levy 15491.3 0x40a305e8dbbc6e5d 0x40bd70eb8acaa8e5
+EA row 24601 800 6 f4 Ordered E 1.4751 a 0.900 standing 2686.2 field 8267.1 levy 15829.5 0x40a4fc56d09c1501 0x40c0258c06a2bc2b
+EA row 24601 800 6 f5 Ordered E 0.6502 a 0.900 standing 1534.2 field 6094.7 levy 14036.6 0x4097f89e0e922290 0x40b7ceb57f36e2bb
+EA row 24601 800 6 f6 Ordered E 0.6263 a 0.900 standing 1581.8 field 7508.2 levy 16575.5 0x4098b73bb65b076e 0x40bd542fc234f733
+EA world 24601 800 6: ordered 6 unordered 0 empty 0; f1 E 0.495
+EA forced 24601 800 6: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 24601 800 24 f1 Ordered E 0.7036 a 0.900 standing 1024.0 field 5711.7 levy 12027.8 0x4090001003882c10 0x40b64fb2ae139c36
+EA row 24601 800 24 f2 Ordered E 2.1859 a 0.900 standing 162.1 field 762.8 levy 1146.5 0x406443e33b2483ed 0x4087d65bf3abebea
+EA row 24601 800 24 f3 Ordered E 0.2500 a 0.900 standing 629.9 field 6451.8 levy 14994.7 0x4083af071dd70d84 0x40b933ccf4386419
+EA row 24601 800 24 f4 Ordered E 1.5804 a 0.900 standing 2496.8 field 7953.6 levy 14713.5 0x40a3819854818796 0x40bf11958588cd98
+EA row 24601 800 24 f5 Ordered E 4.0000 a 0.900 standing 281.0 field 1413.1 levy 1643.2 0x4071906ec4147cd9 0x409614809cc319c6
+EA row 24601 800 24 f6 Ordered E 0.2500 a 0.900 standing 531.4 field 5433.0 levy 12634.9 0x40809b3d4256b6fd 0x40b538ff6d938152
+EA row 24601 800 24 f7 Ordered E 0.9821 a 0.900 standing 2626.4 field 5555.2 levy 13797.0 0x40a484df685551e2 0x40b5b33e200b6070
+EA row 24601 800 24 f8 Ordered E 4.0000 a 0.900 standing 277.5 field 1395.4 levy 1622.6 0x4071580b9dca14f7 0x4095cd9e1144cbe2
+EA row 24601 800 24 f9 Ordered E 0.2500 a 0.900 standing 127.1 field 1415.1 levy 3285.7 0x405fc56d366a1d60 0x40961c87f8ef11de
+EA row 24601 800 24 f10 Ordered E 0.2808 a 0.900 standing 430.2 field 4876.2 levy 10836.0 0x407ae3abc2ad12eb 0x40b30c347ef9db23
+EA row 24601 800 24 f11 Ordered E 0.2500 a 0.900 standing 506.0 field 5173.5 levy 12031.5 0x407fa06e77e57922 0x40b43589ad18d25f
+EA row 24601 800 24 f12 Ordered E 4.0000 a 0.900 standing 223.3 field 1131.4 levy 1315.6 0x406be820af1100a3 0x4091adc0548a9bd0
+EA row 24601 800 24 f13 Ordered E 0.2500 a 0.900 standing 65.4 field 658.0 levy 1530.2 0x40505b3644ae011a 0x40848fc74d37c137
+EA row 24601 800 24 f14 Ordered E 4.0000 a 0.900 standing 219.2 field 1120.3 levy 1302.7 0x406b65183c0ab549 0x4091814be8576ccf
+EA row 24601 800 24 f15 Ordered E 0.2500 a 0.900 standing 636.7 field 6364.1 levy 14723.0 0x4083e5aaaa569a18 0x40b8dc1c45a2b8e9
+EA row 24601 800 24 f16 Ordered E 0.2500 a 0.900 standing 572.5 field 5757.7 levy 13390.0 0x4081e41aaa51590f 0x40b67dafbe553ac5
+EA row 24601 800 24 f17 Ordered E 1.4383 a 0.900 standing 641.0 field 2127.2 levy 4124.9 0x4084080a6fae8ab1 0x40a09e582b06888a
+EA row 24601 800 24 f18 Ordered E 2.1061 a 0.900 standing 188.4 field 1379.3 levy 1827.7 0x40678d1a761b0ecc 0x40958d35aecffa12
+EA row 24601 800 24 f19 Ordered E 0.7382 a 0.900 standing 171.4 field 593.3 levy 1379.8 0x40656bb244b78c02 0x40828a7fc23315d7
+EA row 24601 800 24 f20 Ordered E 0.9466 a 0.900 standing 820.2 field 2195.6 levy 5106.1 0x4089a1f17a45fbc1 0x40a12739bf487fcb
+EA row 24601 800 24 f21 Ordered E 0.2500 a 0.900 standing 54.3 field 546.2 levy 1270.3 0x404b28023f516295 0x408111b6afdda8bd
+EA row 24601 800 24 f22 Ordered E 4.0000 a 0.900 standing 184.2 field 1074.9 levy 1194.3 0x40670771a8926cf9 0x4090cb894d940789
+EA row 24601 800 24 f23 Ordered E 3.9714 a 0.900 standing 337.3 field 1861.0 levy 2075.2 0x407514119807aa61 0x409d140f00b7dc60
+EA row 24601 800 24 f24 Ordered E 4.0000 a 0.900 standing 235.9 field 1683.0 levy 1870.0 0x406d7c9f715c6368 0x409a4be4d65e2ca8
+EA world 24601 800 24: ordered 24 unordered 0 empty 0; f1 E 0.704
+EA forced 24601 800 24: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 24601 40075 6 f1 Ordered E 1.8738 a 0.900 standing 1701.9 field 6973.5 levy 11596.6 0x409a9771161d8fc9 0x40bb3d7b1691abe8
+EA row 24601 40075 6 f2 Ordered E 0.4617 a 0.900 standing 864.6 field 5959.3 levy 13243.0 0x408b04d04c3544f1 0x40b747571244a622
+EA row 24601 40075 6 f3 Ordered E 1.1967 a 0.900 standing 3170.6 field 8893.5 levy 18886.1 0x40a8c51d883dfdd5 0x40c15ebabfb3463a
+EA row 24601 40075 6 f4 Ordered E 0.3419 a 0.900 standing 1186.8 field 9207.0 levy 21071.1 0x40928b1dc0cec071 0x40c1fb85ffe4a9da
+EA row 24601 40075 6 f5 Ordered E 1.0436 a 0.900 standing 2768.5 field 7127.9 levy 16212.7 0x40a5a118c3a96fc0 0x40bbd7edaae74eec
+EA row 24601 40075 6 f6 Ordered E 1.2751 a 0.900 standing 2124.1 field 6558.6 levy 13199.5 0x40a0982cf15f8205 0x40b99e92bf5e9bd3
+EA world 24601 40075 6: ordered 6 unordered 0 empty 0; f1 E 1.874
+EA forced 24601 40075 6: G1 ordered 8 of 8, reference ordered 8 of 8
+EA row 24601 40075 24 f1 Ordered E 4.0000 a 0.900 standing 145.8 field 951.5 levy 1057.2 0x40623a2bf972a56b 0x408dbc2a07b352a8
+EA row 24601 40075 24 f2 Ordered E 1.1325 a 0.900 standing 1636.2 field 5541.2 levy 11570.8 0x4099909c931bae0f 0x40b5a52cfe6a266a
+EA row 24601 40075 24 f3 Ordered E 0.5992 a 0.900 standing 1533.4 field 7465.5 levy 16590.0 0x4097f56ced0e7e3a 0x40bd297fbc89f409
+EA row 24601 40075 24 f4 Ordered E 4.0000 a 0.900 standing 198.0 field 1080.4 levy 1224.0 0x4068c023ea941735 0x4090e1bc56a7df3a
+EA row 24601 40075 24 f5 Ordered E 0.2500 a 0.900 standing 741.6 field 7457.8 levy 17343.7 0x40872c7d6e1856a2 0x40bd21c822813449
+EA row 24601 40075 24 f6 Ordered E 0.8894 a 0.900 standing 2117.8 field 6945.9 levy 15435.4 0x40a08b94228b1e12 0x40bb21ee93a92a30
+EA row 24601 40075 24 f7 Ordered E 0.3605 a 0.900 standing 1185.7 field 8108.6 levy 18857.2 0x409286c6429cf5e5 0x40bfac9e13122b7c
+EA row 24601 40075 24 f8 Ordered E 1.9685 a 0.900 standing 2403.4 field 8478.0 levy 14052.7 0x40a2c6ca4b7a681b 0x40c08f0377ac4a98
+EA row 24601 40075 24 f9 Ordered E 1.0597 a 0.900 standing 1309.9 field 3731.2 levy 8429.0 0x409477761579b37f 0x40ad264cf11a8637
+EA row 24601 40075 24 f10 Ordered E 3.9319 a 0.900 standing 1523.0 field 8902.5 levy 10202.3 0x4097cc13cf777f57 0x40c1633dc148aa44
+EA row 24601 40075 24 f11 Ordered E 0.4104 a 0.900 standing 1045.7 field 6513.8 levy 15148.1 0x409056cdf297be85 0x40b971d49bb6fbb4
+EA row 24601 40075 24 f12 Ordered E 1.3088 a 0.900 standing 2080.0 field 6855.9 levy 13317.3 0x40a03fed2b69f25c 0x40bac7ddf76b91e7
+EA row 24601 40075 24 f13 Ordered E 0.2500 a 0.900 standing 608.5 field 6934.1 levy 15409.0 0x408303f3c68f3df2 0x40bb1611f0d844d0
+EA row 24601 40075 24 f14 Ordered E 0.2996 a 0.900 standing 620.3 field 5291.3 levy 12305.3 0x408362275aea0a8c 0x40b4ab42b55cd920
+EA row 24601 40075 24 f15 Ordered E 0.2833 a 0.900 standing 787.0 field 6864.2 levy 15950.8 0x4088986636344765 0x40bad02b90ee27f2
+EA row 24601 40075 24 f16 Ordered E 0.3257 a 0.900 standing 875.0 field 6754.1 levy 15707.2 0x408b585de13f2c93 0x40ba6213c61522a7
+EA row 24601 40075 24 f17 Ordered E 2.6712 a 0.900 standing 1489.1 field 6734.1 levy 9582.1 0x4097444684e5e91f 0x40ba4e22fcdc72f4
+EA row 24601 40075 24 f18 Ordered E 1.8252 a 0.900 standing 1466.9 field 5386.2 levy 9271.8 0x4096eb6bd5bc9bae 0x40b50a3faa120b2f
+EA row 24601 40075 24 f19 Ordered E 1.9541 a 0.900 standing 212.6 field 662.8 levy 1154.2 0x406a93f193b850ed 0x4084b6b8751c2082
+EA row 24601 40075 24 f20 Ordered E 0.2500 a 0.900 standing 664.3 field 5450.7 levy 13626.9 0x4084c2495f35d7a7 0x40b54abe66666667
+EA row 24601 40075 24 f21 Ordered E 0.2500 a 0.900 standing 712.9 field 5849.1 levy 14616.3 0x4086474d8823b8a9 0x40b6d90d3028a7ab
+EA row 24601 40075 24 f22 Ordered E 0.2764 a 0.900 standing 664.7 field 6151.8 levy 14302.4 0x4084c538e423ba3f 0x40b807c1f41cc0ee
+EA row 24601 40075 24 f23 Empty E 1.0000 a 0.900 standing 0.0 field 0.0 levy 0.0 0x0000000000000000 0x0000000000000000
+EA row 24601 40075 24 f24 Empty E 1.0000 a 0.900 standing 0.0 field 0.0 levy 0.0 0x0000000000000000 0x0000000000000000
+EA world 24601 40075 24: ordered 22 unordered 0 empty 2; f1 E 4.000
+EA forced 24601 40075 24: G1 ordered 8 of 8, reference ordered 8 of 8
+EA default governments: ordered 290 unordered 0 empty 10 (non-empty 290); standing verdicts within 139 above 12 below 139; E > 1 on 119; field capped 15; unordered on 0 worlds []
+EA forced: G1 ordered 160 of 160 (empty 0); reference ordered 160 of 160 (empty 0)
+EA sweep subsistence: ordered 290 of 290 (empty 10), standing within 276 above 14 below 0, mobilization within 207 above 43 below 40, field capped 15, hash 0x3b0438f19289250a
+EA sweep traditionalAgrarian: ordered 290 of 290 (empty 10), standing within 139 above 12 below 139, mobilization within 198 above 1 below 91, field capped 15, hash 0x99da8d20a5274c7a
+EA sweep advancedAgrarian: ordered 290 of 290 (empty 10), standing within 174 above 0 below 116, mobilization within 243 above 4 below 43, field capped 15, hash 0x301fe5f5fba8f4c9
+EA sweep improvedAgrarian: ordered 290 of 290 (empty 10), standing within 156 above 12 below 122, mobilization within 43 above 0 below 247, field capped 15, hash 0x7319bf32bab6252c
+EA sweep earlyIndustrial: ordered 290 of 290 (empty 10), standing within 137 above 14 below 139, mobilization within 26 above 0 below 264, field capped 46, hash 0x677d0139ddba5d57
+EA sweep industrial: ordered 290 of 290 (empty 10), standing within 250 above 1 below 39, mobilization within 289 above 1 below 0, field capped 56, hash 0x86a0e8f727bdf2f8
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1546 filtered out; finished in 26.29s
+

@@ -1,0 +1,10 @@
+lines 300
+non-empty 290; control held on all
+eras {'Early_gunpowder': 160, 'Military-fiscal_state': 130}
+SWEEP baseline: mobilization within / above / below 43 / 0 / 247; unordered 0; median levy 8.03 % of citizens
+SWEEP D  derived bonus: mobilization within / above / below 290 / 0 / 0; unordered 0; median levy 15.94 % of citizens
+SWEEP D2 half the bonus: mobilization within / above / below 220 / 0 / 70; unordered 0; median levy 12.08 % of citizens
+SWEEP S  0.10 x D: mobilization within / above / below 105 / 0 / 185; unordered 0; median levy 8.84 % of citizens
+SWEEP F  floor at the band's lower edge: mobilization within / above / below 266 / 0 / 24; unordered 0; median levy 10.00 % of citizens
+baseline median levy 7.40 % of total population; median citizen fraction 0.941
+below the band's lower edge if read as a share of total population: 285 of 290

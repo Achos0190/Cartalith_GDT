@@ -78,9 +78,7 @@ GUI, then engine, then the LLM interface).
 - 3D viewport defaults (§2.5: detail, light, flatten oceans; relief exaggeration is Preferences ▸ 3D height): detail and light are not wired. Was a disabled Preferences row until IA-3 (Q5). `view3d.gd`.
 
 ### Civilisation, routes, planner and military
-- Military: on industrial rows a high-state-capacity standing army above its band (Ruling DL Q2, measure first). `manpower.rs`; `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.7.
-- Military: DL Q8, the `improvedAgrarian` levy below its band (measure first). `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.8.
-- FH-R2: re-measure M2's cost bar on today's tree by M2's own method (Ruling EA item 4). `FH_R2_PLAN.md` §6.
+- Military: DL Q8, measured 2026-11-30 and nothing built. The owner owes questions Q21-Q23 (below). `manpower.rs` `manpower_with_levy_bonus`; `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.15-§10.16.
 
 ### Desktop, tablet and phone shell
 - Ruling IF leftover (`STATUS.md`, "Ruling IF"): the town plan's title follows a settlement name's rename and hide but is not movable or resizable by the Label tool (owner's call whether it should, `urban_layout_look.gd::_draw_map_title`).
@@ -188,4 +186,16 @@ GUI, then engine, then the LLM interface).
 
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling IC (2026-11-28); numbering kept from the rebuild, answered items removed.
 
-(none open: Ruling ID answered the small-LLM set, 2026-11-28)
+- **DL Q8, the `improvedAgrarian` levy** (`ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.15-§10.16, measured 2026-11-30). The driver
+  grid still has 853 readings where the standing army is at or above the field army, all at logistics below 0.20. No
+  generated world has one: the 20-world sweep reads 290 of 290 ordered. The sweep's levy reads 43 within, 0 above and
+  247 below its band. Options:
+  - **D**, a bonus derived by the khanate's rule (+0.305): clears the class and reaches the band, but puts Kingdom B's
+    field army at 73 624 against the stated 40 000-60 000.
+  - **S**, +0.0305, fitted: clears the class and keeps B at a field army of 52 283, but leaves 185 of 290 below the
+    band.
+  - **F**, a floor at the band edge, fitted: leaves 9 of the class.
+  - Or keep the class named and pinned.
+  - **Q21:** prevent the class at all? Default: no.
+  - **Q22:** should the levy reach its band, by D with B's pin re-based? Default: ask before building.
+  - **Q23:** S, only if Q21 is yes.

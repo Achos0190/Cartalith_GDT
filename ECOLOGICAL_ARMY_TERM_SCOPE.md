@@ -870,3 +870,56 @@ The ordering holds on all candidates because the floor is at most 1 and the `E =
 Not done (of §10.9 only; §10.11 ran the workspace): no `cargo test --workspace` (no product code changed; the two scratch tests are `#[ignore]`d); no probe; no mutation test (nothing is pinned).
 
 **Evidence for §10.12** (`evidence/industrial-army-2026-11-17/`): `ia6_dump_run.log` (1 800 `IA row tech` lines, six rows, 20 worlds, the model with C3), `below_band.py` and `below_band_out.txt` (the sweep attribution and candidates, with its control), `below_band_grid_out.txt` (the grid, from `industrial_below_band_ablation.rs`). Commands, each run alone: `cargo test -p cartalith-godot --lib ia_dump -j 4 -- --ignored --nocapture --test-threads 1`; `cargo test -p cartalith-civ --test industrial_below_band_ablation -- --ignored --nocapture`; `python -I below_band.py ia6_dump_run.log`. Not done: no product code changed (nothing to mutation-test or probe); the unordered column on `improvedAgrarian`'s grid was not run for the ungated variants.
+
+### 10.15 Ruling DL Q2 and Q8 re-measured on today's default world (2026-11-30)
+
+**Task and rule.** The two measure-first rows of `OUTSTANDING_WORK.md` (Civilisation, routes, planner and military): Ruling DL Q2 (the industrial standing army above its band) and Ruling DL's note on Q8 (*measure whether a bracket-3 levy term would remove the class and what it would move, Kingdom B among them, before any build; no code is to change under this answer*). Tree `c46c0348` (`origin/main`, Ruling IL's lowland remap on, Ruling IJ's climate shift off), worktree `C:/cw/wt_mil`, its own target dir. **No product code changed.** Opened at the symbols first: `manpower.rs` `manpower_with_levy_bonus` (chain 2: `levy_reach = clamp(LEVY_BASE + LEVY_STATE s + LEVY_LOGISTICS L (+ khanate bonus), 0, 0.60)`, `field = emergency * field_share`), `soldier_upkeep` (C3, §10.11), `INDUSTRIAL_BUDGET_ECOLOGY_FLOOR` (§10.14), `era_for`, `ERA_BANDS`, `the_ordering_holds_across_the_driver_space_but_one_class`, `the_khanate_levy_bonus_is_derived_from_its_era_band`, `kingdom_b`; `g1_baseline.rs` `ea0_ecological_ordering_diagnostic`, `ia_dump_industrial_rows`. Every number below was produced this session by the commands under "Evidence".
+
+#### 10.15.1 Q2: the industrial standing army, after C3 and FV, on today's worlds — passes
+
+The row predates Ruling FU's C3 (§10.11), which is the fix §10.9 scored; it was never closed. Today:
+
+| | §10.9 (`7d7cead5`, before C3) | today (`c46c0348`) |
+|---|---|---|
+| `industrial` sweep ordered, of 290 | 288 | **290** (`ea0_`, asserted) |
+| `industrial` standing verdicts within / above / below | 98 / 28 / 164 | **250 / 1 / 39** |
+| driver grid, `industrial` unordered (model only, world-independent) | 1 003 | **0** (pinned in the driver-space test, which passes) |
+| driver grid, era-13 standing above the 5-10 % band | 20 720 | **0** (262 740 / 0 / 20 284, pinned) |
+
+The one "above" on the sweep is 404/800/24 f15, an empire at `E` 3.18, state capacity 0.910 and logistics 0.950: `era_for` puts it in `Modern mechanized` (`s >= 0.80` and `L >= 0.80`), whose 0.5-3 % band sits below the 5-10 % one, so its 9.63 % of citizens reads "above". That is the band-edge discontinuity of Q15, which Ruling FU item 1 kept as written. No reading in `Total industrial mobilization` stands above its band, on the sweep or on the grid. **The row passes and is closed.**
+
+#### 10.15.2 Q8: the `improvedAgrarian` levy and the logistics-floor class — measured, nothing built
+
+**Today's reading.** The class is a property of the model, not of the worlds: the driver grid still reads **853** unordered `improvedAgrarian` readings, every one with standing ≥ field, at logistics below 0.20 (largest 0.195), as §10.7 measured. On the 20 harness worlds the `improvedAgrarian` sweep is **290 of 290 ordered**, and its levy reads **43 within / 0 above / 247 below** its mobilization band (the bracket-3 eras are `Early gunpowder`, 10-20 % of citizens, on 160 factions and `Military-fiscal state`, 10-25 %, on 130). The median levy is **8.03 %** of citizens. It is not the denominator: read as a share of the whole population the median is 7.40 % and 285 of 290 would still be below 10 % (median citizen fraction 0.941).
+
+**Two findings that the row's wording runs together.**
+1. **The levy shortfall and the class are different readings.** Candidate F below lifts every levy exactly to its band's lower edge, and **9** of the 853 class readings stay unordered (the field share at logistics 0.15-0.195 is 0.37-0.38 of the levy, so a levy at 10 % of citizens can still put the field army under a standing army priced at bracket 3's upkeep). A levy term fixes the class only by raising the levy past the band edge where the class sits.
+2. **A small levy term removes the class; a band-reaching one breaks Kingdom B.** Re-priced analytically (exact: the reach is read only by the levy, and the field army is the levy times a share that does not read the reach; control held on all 284 240 grid readings and all 290 sweep readings):
+
+| candidate (bracket 3 only) | grid unordered (853) | grid mobilization within / above / below (66 044 / 0 / 218 196) | sweep within / above / below (43 / 0 / 247) | Kingdom B levy / field (98 889 / 48 538; stated 100 000+ and 40 000-60 000) |
+|---|---|---|---|---|
+| **D** a levy bonus derived by the khanate's rule (a median monarchy, capital reach 0.5, logistics 0.5, `E` 1, lands at its band centre): **+0.3053** inside the 0.60 cap | 0 | 260 300 / 23 940 / 0 (111 872 at the cap) | 290 / 0 / 0 | 150 000 / **73 624** (outside the stated field range) |
+| **D2** half of D, +0.1526 | 0 | 226 632 / 152 / 57 456 | 220 / 0 / 70 | 137 047 / **67 267** (outside) |
+| **F** reach floored at the band's lower edge (fitted to the bar, asserts it against itself) | **9** | 284 240 / 0 / 0 | 266 / 0 / 24 (the 24 sit on the edge by rounding) | unchanged (B is within) |
+| **S** the smallest bonus that clears the class, scanned by 0.05 of D: **+0.0305** (0.10 x D; 0.05 x D leaves 178) | 0 | 96 824 / 0 / 187 416 | 105 / 0 / 185 | 106 521 / 52 283 (inside both stated ranges) |
+
+What each moves: every `improvedAgrarian` (bracket 3) reading's levy and field army, so the `ea0_` `improvedAgrarian` hash and mobilization triple, the 853 pin in the driver-space test, Kingdom B's worked-example levy and field (both are asserted against the specification's stated ranges, `worked_example_kingdom_b`), and `b_outclasses_a_on_every_output_at_equal_population`'s ratios. **Not** the standing army, `G1_0` or `fh_r2`: all 300 generated factions are on bracket 1 at the default `civ.base_ag_tech`. No §7p switch would be needed (port-only model; Ruling DE Q5 and DL precedent).
+
+**Verdict.** No candidate is both sourced and clean. D is the only rule-derived value (the khanate's own derivation) and it reaches the band, but it puts Kingdom B's field army at 73 624 against the specification's 40 000-60 000 and pushes 23 940 grid readings above their band. S removes the class with Kingdom B inside both stated ranges, but +0.0305 is fitted to the class (the smallest scanned value that clears it) and leaves the levy below its band almost everywhere. F is fitted to the band and does not remove the class. These are owner questions (§10.16); nothing was built, as the ruling's note requires.
+
+### 10.16 Owner questions from §10.15, each with a recommended default
+
+| # | Question | Recommended default |
+|---|---|---|
+| **Q21** | Prevent the 853-reading logistics-floor class at all? It occurs on no generated world (0 of 290 on the sweep) and is already named by `Manpower::ordering` and pinned by the driver-space test | **No, keep it named and pinned.** The only clean remover (S) is a number fitted to the class |
+| **Q22** | Should the bracket-3 levy reach its own mobilization band (247 of 290 below today)? If yes, by D (derived, but Kingdom B's field army leaves its stated range), or with Kingdom B's stated field range restated? | **Ask before building.** If yes: D, with Kingdom B's field pin re-baselined old value beside new, since D is the one value derived by a rule the model already uses |
+| **Q23** | If only the class is to go: S (+0.0305, fitted) on bracket 3 only? | Only if Q21 is answered yes; label the value as fitted to the bar |
+
+#### Evidence
+
+`cartalith-native/docs/evidence/improved-agrarian-levy-2026-11-30/`: `ea0_run.log` (the shipped `ea0_` diagnostic, passing on `c46c0348`), `ia_dump_run.log` (1 800 `IA row tech` lines, six rows, 20 worlds), `levy_sweep.py` and `levy_sweep_out.txt` (the sweep re-price, with its control), `levy_grid_out.txt` (the grid, from `cartalith-civ/tests/improved_agrarian_levy_ablation.rs`, `#[ignore]`d, pins nothing). Commands, each run alone on a machine also running a release build:
+
+- `cargo test -p cartalith-godot --lib ea0_ -j 4 -- --ignored --nocapture --test-threads 1`
+- `cargo test -p cartalith-godot --lib ia_dump -j 4 -- --ignored --nocapture --test-threads 1`
+- `cargo test -p cartalith-civ --test improved_agrarian_levy_ablation -- --ignored --nocapture`
+- `python -I levy_sweep.py ia_dump_run.log 0.305267`
