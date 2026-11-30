@@ -55,7 +55,7 @@ use godot::prelude::*;
 use cartalith_civ::military::{
     WallPlace, civ_place_defensibility, civ_relative_elevation, um_infer_walls, um_wall_spec,
 };
-use cartalith_civ::manpower::{ManpowerInput, civ_military_manpower_world, world_land_reference};
+use cartalith_civ::manpower::{ManpowerInput, civ_military_manpower_world_with, world_land_reference};
 use cartalith_civ::relations::{FactionRelationsInput, civ_faction_relations};
 use cartalith_civ::roster::civ_ag_tech_by_key;
 use cartalith_civ::trade::{NavKind, RoadComponents, place_navigability};
@@ -281,6 +281,7 @@ impl WorldGen {
             map_width_km: self.map_width_km,
             seed: self.seed,
             river_kind_map: self.params.urban_river_kind_map,
+            improved_agrarian_levy: self.params.improved_agrarian_levy,
         })
     }
 }
@@ -310,6 +311,9 @@ pub(crate) struct MilWorld<'a> {
     /// `WorldParams::urban_river_kind_map`, read only as
     /// `UrbanWorld::river_kind_from_map` (the water-access row's river test).
     pub(crate) river_kind_map: bool,
+    /// `WorldParams::improved_agrarian_levy` (Ruling IN item 3), read only as the flag of
+    /// `civ_military_manpower_world_with`, so the knowledge base and CIVIL ▸ Military read the same bracket-3 levy.
+    pub(crate) improved_agrarian_levy: bool,
 }
 
 /// The military chain's bodies, moved here from `impl WorldGen` (see
@@ -583,7 +587,8 @@ impl MilWorld<'_> {
         // physical km² while the settlement populations it is divided by do
         // not, so the raw ratio is map scale. `civ_military_manpower_world`
         // divides it out (owner ruling AI, option (b)).
-        let rows = civ_military_manpower_world(&inputs);
+        // Ruling IN item 3: the bracket-3 levy bonus follows the world's switch, read fresh here.
+        let rows = civ_military_manpower_world_with(&inputs, self.improved_agrarian_levy);
         let reference = world_land_reference(&inputs);
         inputs
             .iter()

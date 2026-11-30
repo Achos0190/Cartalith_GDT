@@ -430,6 +430,42 @@ pub fn government_levy_bonus(key: &str) -> Option<f64> {
     GOVERNMENT_LEVY_BONUS.iter().find(|&&(k, _)| k == key).map(|&(_, v)| v)
 }
 
+/// The [`alpha_bracket`] the improved-agrarian levy bonus applies to: `3`
+/// (`alpha` 0.45-0.70), the bracket the `improvedAgrarian` roster row lands in
+/// and whose eras are `Early gunpowder` and `Military-fiscal state`
+/// ([`SOLDIER_UPKEEP_BY_BRACKET`] `[3]`). Every other bracket is untouched by
+/// control flow.
+pub const IMPROVED_AGRARIAN_BRACKET: usize = 3;
+
+/// **Ruling IN item 3 (owner, 2026-11-30), option D of
+/// `ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.16:** an extra share of the
+/// military-age pool a bracket-3 faction's levy reaches, added inside the
+/// levy's `0.60` cap, **only when the caller's switch is on**
+/// ([`civ_military_manpower_with`], `WorldParams::improved_agrarian_levy`).
+///
+/// **Why.** On bracket 3 the levy read below its own mobilization band on 247
+/// of 290 harness readings (median 8.03 % of citizens against bands of 10-20 %
+/// and 10-25 %), and 853 driver-grid readings at logistics below 0.20 had a
+/// standing army not below the field army (section 10.15.2).
+///
+/// **The value is derived, not fitted**, by the rule [`GOVERNMENT_LEVY_BONUS`]
+/// uses for the khanate: a median polity (monarchy, capital reach 0.5,
+/// logistics exactly 0.5, ecological factor 1, the `improvedAgrarian` row)
+/// lands at the **centre** of its own era's mobilization band, as a share of
+/// its citizen body. `the_improved_agrarian_levy_bonus_is_derived_from_its_era_band`
+/// re-derives it independently and fails if any input moves without this
+/// moving too (the rule gives 0.305267; four decimals, as the khanate's).
+/// The government is a labelled choice (the monarchy is the reference
+/// vocabulary's first real form).
+///
+/// **What it moves:** a bracket-3 faction's levy and field army (the field
+/// army is the levy times a share that does not read the reach), never its
+/// standing army, professional core, era row or upkeep. Kingdom B's field
+/// army goes from 48 538 to about 73 600, outside the specification's stated
+/// 40 000-60 000 (owner-accepted, disclosed). No generated faction is on
+/// bracket 3 at the default `civ.base_ag_tech`, so no world digest moves.
+pub const IMPROVED_AGRARIAN_LEVY_BONUS: f64 = 0.3053;
+
 /// [`Manpower::field_army`] as a share of the emergency mobilization: what
 /// can be concentrated in one place and fed there rather than defending its
 /// own valley.
@@ -1150,6 +1186,12 @@ pub struct Manpower {
 /// instead, the test pins where it can occur, and the harness asserts it
 /// never occurs on the 20 generated worlds.
 ///
+/// **Ruling IN item 3 (2026-11-30) built that cause's fix** behind
+/// `WorldParams::improved_agrarian_levy`: with it on, [`IMPROVED_AGRARIAN_LEVY_BONUS`]
+/// lifts the bracket-3 levy and the class is 0 of 284 240 readings
+/// (`the_improved_agrarian_levy_clears_the_logistics_floor_class_on_the_grid`); with it
+/// off the 853 above are still what the model reads.
+///
 /// **What it must never do.** Read an empty faction (`0 / 0 / 0`) as either
 /// ordered or unordered: it is [`ManpowerOrder::Empty`] (`MISTAKES.md`, never
 /// encode "no value" as a plausible value).
@@ -1460,7 +1502,17 @@ pub fn military_drivers(input: &ManpowerInput) -> MilitaryDrivers {
 /// `js_num_or_zero` performs for the reference's `p.pop||0` — because the
 /// alternative is a `NaN` reaching a headcount, and a headcount is a claim.
 pub fn civ_military_manpower(input: &ManpowerInput) -> Manpower {
-    manpower_with_levy_bonus(input, government_levy_bonus(input.government))
+    civ_military_manpower_with(input, false)
+}
+
+/// [`civ_military_manpower`] with Ruling IN item 3's switch passed in:
+/// `improved_agrarian_levy` adds [`IMPROVED_AGRARIAN_LEVY_BONUS`] to a
+/// bracket-3 faction's levy reach (see that constant). `false` is the model
+/// every earlier reading used, bit for bit, by control flow. The app passes
+/// `WorldParams::improved_agrarian_levy`; a caller that passes a literal `true`
+/// outside a test has decided the rule for the user.
+pub fn civ_military_manpower_with(input: &ManpowerInput, improved_agrarian_levy: bool) -> Manpower {
+    manpower_with_levy_bonus(input, government_levy_bonus(input.government), improved_agrarian_levy)
 }
 
 /// [`civ_military_manpower`] with the levy bonus passed in rather than looked
@@ -1468,7 +1520,10 @@ pub fn civ_military_manpower(input: &ManpowerInput) -> Manpower {
 /// [`GOVERNMENT_LEVY_BONUS`] (G1-5's bar 4: the bonus never touches the
 /// standing army). Must not be called with a bonus the table does not hold
 /// outside a test.
-fn manpower_with_levy_bonus(input: &ManpowerInput, levy_bonus: Option<f64>) -> Manpower {
+/// `improved_agrarian_levy` is Ruling IN item 3's switch
+/// ([`IMPROVED_AGRARIAN_LEVY_BONUS`] on bracket 3); the khanate's bonus and it
+/// add, inside the one `0.60` cap.
+fn manpower_with_levy_bonus(input: &ManpowerInput, levy_bonus: Option<f64>, improved_agrarian_levy: bool) -> Manpower {
     let nucleated = if input.nucleated_pop.is_finite() {
         js_max(0.0, input.nucleated_pop)
     } else {
@@ -1518,6 +1573,13 @@ fn manpower_with_levy_bonus(input: &ManpowerInput, levy_bonus: Option<f64>) -> M
     let levy_raw = match levy_bonus {
         Some(b) => levy_raw + b,
         None => levy_raw,
+    };
+    // Ruling IN item 3: with the switch on, bracket 3 (`improvedAgrarian`) also adds its derived bonus inside the
+    // cap; every other bracket, and the switch off, take the expression above untouched.
+    let levy_raw = if improved_agrarian_levy && alpha_bracket(d.agricultural_labour_ratio) == IMPROVED_AGRARIAN_BRACKET {
+        levy_raw + IMPROVED_AGRARIAN_LEVY_BONUS
+    } else {
+        levy_raw
     };
     let levy_reach = js_max(0.0, js_min(0.60, levy_raw));
     // Owner Ruling DL Q1 (K2 at R = 0.80): on the two industrial brackets,
@@ -1659,12 +1721,18 @@ pub fn world_land_reference(inputs: &[ManpowerInput]) -> Option<f64> {
 /// relative measure means; the single-faction [`civ_military_manpower`]
 /// is unchanged and still takes land in absolute terms.
 pub fn civ_military_manpower_world(inputs: &[ManpowerInput]) -> Vec<Manpower> {
+    civ_military_manpower_world_with(inputs, false)
+}
+
+/// [`civ_military_manpower_world`] with Ruling IN item 3's switch passed in
+/// (see [`civ_military_manpower_with`]); `false` is the same call exactly.
+pub fn civ_military_manpower_world_with(inputs: &[ManpowerInput], improved_agrarian_levy: bool) -> Vec<Manpower> {
     let reference = world_land_reference(inputs);
     inputs
         .iter()
         .map(|i| {
             let land_capacity = reference.map_or(i.land_capacity, |r| i.land_capacity / r);
-            civ_military_manpower(&ManpowerInput { land_capacity, ..*i })
+            civ_military_manpower_with(&ManpowerInput { land_capacity, ..*i }, improved_agrarian_levy)
         })
         .collect()
 }
@@ -1782,6 +1850,8 @@ mod tests {
     /// Protects: Kingdom B's own worked-example figures, the mirror of
     /// [`worked_example_kingdom_a`] against the scope document's stated
     /// ranges for the strong state.
+    /// **Switch off** (the model every earlier reading used); the app's figures
+    /// with Ruling IN item 3's levy on are `kingdom_b_with_the_improved_agrarian_levy`.
     #[test]
     fn worked_example_kingdom_b() {
         let m = civ_military_manpower(&kingdom_b());
@@ -2454,8 +2524,8 @@ mod tests {
         assert!(base + derived < 0.60, "the cap must not bind at the median");
         let pinned = government_levy_bonus("nomad_khanate").expect("the khanate row");
         assert!((pinned - derived).abs() < 5e-5, "pinned {pinned}, derived {derived} ({})", era.name);
-        let with = manpower_with_levy_bonus(&input, Some(pinned));
-        let without = manpower_with_levy_bonus(&input, None);
+        let with = manpower_with_levy_bonus(&input, Some(pinned), false);
+        let without = manpower_with_levy_bonus(&input, None, false);
         assert_eq!(civ_military_manpower(&input).emergency_mobilization.to_bits(), with.emergency_mobilization.to_bits());
         assert!((100.0 * (with.emergency_citizen_share - centre)).abs() < 0.5, "{} vs {centre}", with.emergency_citizen_share);
         println!(
@@ -2475,6 +2545,153 @@ mod tests {
         }
         assert_eq!(none, 16);
         assert_eq!(government_levy_bonus("not-a-government"), None);
+    }
+
+    /// Protects: Ruling IN item 3's bonus is re-derived by the khanate's rule,
+    /// independently of [`IMPROVED_AGRARIAN_LEVY_BONUS`]: a median monarchy
+    /// (reach 0.5, logistics exactly 0.5, ecological 1, the `improvedAgrarian`
+    /// row) needs this much extra levy reach to land at the centre of its own
+    /// era's mobilization band. The pinned value matches to 5e-5; with the
+    /// switch on that polity's mobilization is within 0.5 percentage points of
+    /// the centre; the standing army, professional core and era row are
+    /// bit-identical on and off.
+    #[test]
+    fn the_improved_agrarian_levy_bonus_is_derived_from_its_era_band() {
+        let f = crate::roster::civ_ag_tech_by_key("improvedAgrarian").farmers_per_urbanite;
+        let input = ManpowerInput {
+            nucleated_pop: 100_000.0,
+            farmers_per_urbanite: f,
+            land_capacity: 100_000.0 * (1.0 + f),
+            government: "monarchy",
+            capital_road_reach: 0.5,
+            road_density: 7.0 / 9.0, // logistics exactly 0.5
+            navigable_share: 0.0,
+            sea_share: 0.0,
+        };
+        let d = military_drivers(&input);
+        assert!((d.logistics_capacity - 0.5).abs() < 1e-12);
+        assert_eq!(d.ecological_factor, 1.0);
+        assert_eq!(alpha_bracket(d.agricultural_labour_ratio), 3);
+        let era = era_for(&d);
+        let centre = (era.mobilization.0 + era.mobilization.1) / 2.0;
+        let base = 0.04 + 0.30 * d.state_capacity + 0.22 * d.logistics_capacity;
+        let derived = centre * d.citizen_fraction / 0.25 - base;
+        assert!(base + derived < 0.60, "the cap must not bind at the median");
+        assert!(
+            (IMPROVED_AGRARIAN_LEVY_BONUS - derived).abs() < 5e-5,
+            "pinned {IMPROVED_AGRARIAN_LEVY_BONUS}, derived {derived} ({})",
+            era.name
+        );
+        let (on, off) = (civ_military_manpower_with(&input, true), civ_military_manpower_with(&input, false));
+        assert!((100.0 * (on.emergency_citizen_share - centre)).abs() < 0.5, "{} vs {centre}", on.emergency_citizen_share);
+        assert!(on.emergency_mobilization > off.emergency_mobilization);
+        assert_eq!(on.standing_army.to_bits(), off.standing_army.to_bits());
+        assert_eq!(on.professional_core.to_bits(), off.professional_core.to_bits());
+        assert_eq!(on.era_band.name, off.era_band.name);
+    }
+
+    /// Protects: Ruling IN item 3's two gates. Switch off is the model as
+    /// before, bit for bit, on every ag-tech row; switch on moves the levy of
+    /// bracket 3 (`improvedAgrarian`) only, and every other row, bracket and
+    /// government reads identically on and off. The levy is capped at 0.60 of
+    /// the pool with the bonus stacked on the khanate's.
+    #[test]
+    fn the_improved_agrarian_levy_switch_moves_bracket_3_only() {
+        use crate::roster::{AG_TECH_LEVELS, CIV_GOVERNMENTS};
+        for row in AG_TECH_LEVELS {
+            let f = row.farmers_per_urbanite;
+            for &(gov, _) in CIV_GOVERNMENTS.iter() {
+                let input = ManpowerInput {
+                    nucleated_pop: 100_000.0,
+                    farmers_per_urbanite: f,
+                    land_capacity: 100_000.0 * (1.0 + f),
+                    government: gov,
+                    capital_road_reach: 0.5,
+                    road_density: 0.4,
+                    navigable_share: 0.0,
+                    sea_share: 0.0,
+                };
+                let (on, off) = (civ_military_manpower_with(&input, true), civ_military_manpower_with(&input, false));
+                assert_eq!(off, civ_military_manpower(&input), "{} {gov}: off is the old call", row.key);
+                if row.key == "improvedAgrarian" {
+                    assert!(on.emergency_mobilization > off.emergency_mobilization, "{gov}");
+                    assert!(on.field_army > off.field_army, "{gov}");
+                    assert!(on.emergency_mobilization <= on.mobilization_pool * 0.60 + 1e-6, "{gov}: capped");
+                    assert_eq!(on.standing_army.to_bits(), off.standing_army.to_bits(), "{gov}");
+                } else {
+                    assert_eq!(on, off, "{} {gov}: only bracket 3 may move", row.key);
+                }
+            }
+        }
+    }
+
+    /// Protects: Kingdom B with Ruling IN item 3's switch on, the figures the
+    /// app now shows. RE-BASED 2026-11-30 (owner Ruling IN item 3, option D):
+    /// the levy reaches the 0.60 cap (150 000, from 98 889) and the field army
+    /// goes 48 538 -> 73 624, **outside the specification's stated
+    /// 40 000-60 000** -- owner-accepted and disclosed
+    /// (`ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.15.2). The standing army
+    /// (24 524) and era row do not move; [`worked_example_kingdom_b`] keeps the
+    /// switch-off pins.
+    #[test]
+    fn kingdom_b_with_the_improved_agrarian_levy() {
+        let m = civ_military_manpower_with(&kingdom_b(), true);
+        assert!((m.standing_army - 24_524.0).abs() < 1.0, "standing {}", m.standing_army);
+        assert!((m.emergency_mobilization - 150_000.0).abs() < 1.0, "levy {}", m.emergency_mobilization);
+        assert!((m.field_army - 73_624.0).abs() < 2.0, "field {}", m.field_army);
+        assert_eq!(m.era_band.name, "Military-fiscal state");
+    }
+
+    /// Protects: Ruling IN item 3's bars on the model's own driver grid
+    /// (`improvedAgrarian`, 284 240 readings, the grid of
+    /// `the_ordering_holds_across_the_driver_space_but_one_class`): with the
+    /// switch off the logistics-floor class is the 853 readings that test
+    /// pins; with it on it is 0, and the levy's verdicts against its
+    /// mobilization band are the literals measured 2026-11-30
+    /// (`ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.15.2, candidate D:
+    /// 260 300 within / 23 940 above / 0 below, from 66 044 / 0 / 218 196).
+    #[test]
+    fn the_improved_agrarian_levy_clears_the_logistics_floor_class_on_the_grid() {
+        use crate::roster::CIV_GOVERNMENTS;
+        let f = crate::roster::civ_ag_tech_by_key("improvedAgrarian").farmers_per_urbanite;
+        let count = |on: bool| {
+            let (mut bad, mut verdicts) = (0usize, (0usize, 0usize, 0usize));
+            for &(gov, _) in CIV_GOVERNMENTS.iter() {
+                for ri in 0..=4 {
+                    for road_i in 0..=10 {
+                        for nav in [0.0, 1.0] {
+                            for sea in [0.0, 1.0] {
+                                for ei in 0..=75 {
+                                    let e = 0.25 + 0.05 * f64::from(ei);
+                                    let m = civ_military_manpower_with(
+                                        &ManpowerInput {
+                                            nucleated_pop: 100_000.0,
+                                            farmers_per_urbanite: f,
+                                            land_capacity: e * 100_000.0 * (1.0 + f),
+                                            government: gov,
+                                            capital_road_reach: f64::from(ri) * 0.25,
+                                            road_density: f64::from(road_i) * 0.1,
+                                            navigable_share: nav,
+                                            sea_share: sea,
+                                        },
+                                        on,
+                                    );
+                                    bad += usize::from(m.ordering == ManpowerOrder::StandingNotBelowField);
+                                    match m.era_mobilization_verdict {
+                                        "within" => verdicts.0 += 1,
+                                        "above" => verdicts.1 += 1,
+                                        _ => verdicts.2 += 1,
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            (bad, verdicts)
+        };
+        assert_eq!(count(false), (853, (66_044, 0, 218_196)));
+        assert_eq!(count(true), (0, (260_300, 23_940, 0)));
     }
 
     /// Protects: `GOVERNMENT_EXTRACTION` covers every roster government

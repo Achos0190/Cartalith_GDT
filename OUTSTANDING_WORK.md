@@ -73,7 +73,6 @@ GUI, then engine, then the LLM interface).
 - 3D viewport defaults (§2.5: detail, light, flatten oceans; relief exaggeration is Preferences ▸ 3D height): detail and light are not wired. Was a disabled Preferences row until IA-3 (Q5). `view3d.gd`.
 
 ### Civilisation, routes, planner and military
-- Military: DL Q8, **owner chose option D (Ruling IN item 3)**: build the derived +0.305 levy bonus for bracket 3 behind §7p, re-base Kingdom B's field-army pin (73 624, disclosed). `manpower.rs`; `ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.16.
 
 ### Desktop, tablet and phone shell
 - **Ruling IN item 4** (owner, 2026-11-30): rename the vault template's "Points of interest" folder to "Pins" with a migration for existing vaults (`cartalith-vault` `template.rs`, `poi_bridge.rs::NOUN`, `pack_report.rs`); the phone's disabled Save grey like the desktop's; the town plan's title movable and resizable by the Label tool (`urban_layout_look.gd::_draw_map_title`).

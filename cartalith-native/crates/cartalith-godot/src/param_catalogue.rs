@@ -54,7 +54,7 @@ use crate::params;
 /// a row so a save records which peak law and cone cap made its world. `hypsometry_earth` (Ruling IH,
 /// 2026-11-29) too: which height distribution made it; `hypsometry_ii` (Ruling II, 2026-11-29): which remap; and
 /// `hypsometry_climate` (Ruling IJ, 2026-11-29): which climate base; `hypsometry_il` (Ruling IL, 2026-11-29): how gentle
-/// the remap.
+/// the remap; `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies.
 pub const EXCLUDED: &[&str] = &[
     "use_gpu",
     "geology_model",
@@ -73,6 +73,7 @@ pub const EXCLUDED: &[&str] = &[
     "hypsometry_climate",
     "hypsometry_il",
     "urban_snap_inputs",
+    "improved_agrarian_levy",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope
@@ -337,7 +338,7 @@ pub fn regen(key: &str) -> Regen {
         Some(PipelineStage::Hydrology) => Regen::RefreshClimate,
         Some(PipelineStage::Climate) => Regen::RefreshSettlements,
         Some(_) => Regen::FullGenerate,
-        None if key == "civ.garrison_exposure_scale" || key == "civ.loose_garrisons" || key == "civ.city_states" || key == "urban_wall_hug" || key == "urban_river_kind_map" || key == "urban_riverbank" || key == "urban_street_village" || key == "urban_market_scale" || key == "urban_harbour_front" || key == "urban_river_stretch" || key == "urban_burgage" || key == "urban_market_road_bank" || key == "urban_growth_water_widen" || key == "urban_town_bridge_search" || key == "urban_coastal_setback" || key == "urban_floodplain_setback" || key == "urban_river_smooth" || key == "urban_parallel_streets" || key == "urban_snap_inputs" || key == "name_unnamed_kinds" => Regen::Live,
+        None if key == "civ.garrison_exposure_scale" || key == "civ.loose_garrisons" || key == "civ.city_states" || key == "urban_wall_hug" || key == "urban_river_kind_map" || key == "urban_riverbank" || key == "urban_street_village" || key == "urban_market_scale" || key == "urban_harbour_front" || key == "urban_river_stretch" || key == "urban_burgage" || key == "urban_market_road_bank" || key == "urban_growth_water_widen" || key == "urban_town_bridge_search" || key == "urban_coastal_setback" || key == "urban_floodplain_setback" || key == "urban_river_smooth" || key == "urban_parallel_streets" || key == "urban_snap_inputs" || key == "improved_agrarian_levy" || key == "name_unnamed_kinds" => Regen::Live,
         None => Regen::FullGenerate,
     }
 }

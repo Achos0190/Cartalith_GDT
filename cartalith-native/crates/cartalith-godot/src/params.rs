@@ -259,6 +259,10 @@ pub fn defaults() -> WorldParams {
     p.urban_floodplain_setback = true;
     // TL-5 (2026-11-30): a town's world-derived inputs at its digest's precision. Off in `WorldParams::defaults`.
     p.urban_snap_inputs = true;
+    // Ruling IN item 3 (2026-11-30): the `improvedAgrarian` levy reaches its own band
+    // (`WorldParams::improved_agrarian_levy`, `cartalith_civ::manpower::IMPROVED_AGRARIAN_LEVY_BONUS`). Off in
+    // `WorldParams::defaults`; off when a save lacks the key. Not offered (`NOT_OFFERED`).
+    p.improved_agrarian_levy = true;
     // RR-T1 (Ruling FE item 4): the town's river is the map's drawn curve. Off in `WorldParams::defaults`.
     p.urban_river_smooth = true;
     // Ruling FZ item 5 (2026-11-17): rivers and the landmark kinds that were unnamed get names from the
@@ -479,9 +483,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5) are on at the app boundary, `urban_burgage` and `hypsometry_climate` (Ruling IJ, off since Ruling IL) off. Must never hold a key a
+/// (TL-5) and `improved_agrarian_levy` (Ruling IN item 3) are on at the app boundary, `urban_burgage` and `hypsometry_climate` (Ruling IJ, off since Ruling IL) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -676,6 +680,13 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "urban_snap_inputs", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Town inputs at stored precision", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.urban_snap_inputs), set_fn: |p, v| p.urban_snap_inputs = v != 0.0 },
+    // Ruling IN item 3 (2026-11-30): the `improvedAgrarian` (bracket 3) levy gains its derived bonus, which clears the
+    // logistics-floor class and lifts the levy to its band. ON at the app boundary, OFF in `WorldParams::defaults` and
+    // on load without the key; not offered (`NOT_OFFERED`): a row so a save records which levy rule read its armies.
+    // Read fresh at every military read (`MilWorld::improved_agrarian_levy`), so it regenerates nothing.
+    ParamSpec { key: "improved_agrarian_levy", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Improved-agrarian levy reaches its band", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.improved_agrarian_levy), set_fn: |p, v| p.improved_agrarian_levy = v != 0.0 },
     // RR-T1 (Ruling FE item 4): a riverbank town's river is the curve the map draws. Same defaults, load
     // rule (`LOADS_WHEN_ABSENT`: off) and live regen as the rows above.
     ParamSpec { key: "urban_river_smooth", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
@@ -1494,6 +1505,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("urban_floodplain_setback", ""),
     // Port-only (TL-5); the reference reads its context unrounded.
     ("urban_snap_inputs", ""),
+    // Port-only (Ruling IN item 3); the reference has no manpower model.
+    ("improved_agrarian_levy", ""),
     // Port-only (RR-T1); the reference's river through a town is the raw trace.
     ("urban_river_smooth", ""),
     // Port-only (PARALLEL_STREETS_SCOPE.md PS-1); the reference has no town types or field.
@@ -1887,6 +1900,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("urban_floodplain_setback", Value::Bool(false)),
     // TL-5 (2026-11-30): every save without the key laid its towns out from unrounded inputs.
     ("urban_snap_inputs", Value::Bool(false)),
+    // Ruling IN item 3 (2026-11-30): every save without the key read its armies with the levy as it was.
+    ("improved_agrarian_levy", Value::Bool(false)),
     // RR-T1 (2026-11-22): every save without the key drew the raw trace.
     ("urban_river_smooth", Value::Bool(false)),
     // Parallel streets, PS-1 (2026-11-18): every save without the key had no town types or field.

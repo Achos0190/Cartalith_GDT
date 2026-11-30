@@ -54,7 +54,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 - **Towns:** `urban_wall_hug`, `urban_river_kind_map`, `urban_riverbank`, `urban_street_village`, `urban_market_scale`,
   `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
-  `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
+  `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Also set there:** `streak` (the spike's parameters at their defaults, every variant off).
 
@@ -201,11 +201,19 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Re-measured 2026-11-30 on Ruling IL's default world** (`ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.15, `FH_R2_PLAN.md`
   §9): Ruling DL Q2 **passes** and is closed. The industrial sweep reads 290 of 290 ordered and 250 / 1 / 39 standing
   verdicts; the one above is the `Modern mechanized` band edge Ruling FU kept. The driver grid reads 0 unordered and
-  0 above. DL Q8 is **measured, nothing built**: the grid's 853 `improvedAgrarian` class still stands, the
-  sweep's levy reads 43 / 0 / 247 against its band, and no candidate is both sourced and clean (Q21-Q23). FH-R2
-  M2's cost bar is **re-set** to 2x 0.75 ms per 100-year run on the 1 024-wide world (Ruling EA item 4).
-- **Open:** the two tests that pass only with `hypsometry_earth` forced off, DL Q8's owner questions (Q21-Q23), the G1
-  draft's last check, context-card faction rows (`OUTSTANDING_WORK.md`).
+  0 above. FH-R2 M2's cost bar is **re-set** to 2x 0.75 ms per 100-year run on the 1 024-wide world (Ruling EA item 4).
+- **DL Q8 built, 2026-11-30 (owner Ruling IN item 3, option D).** The `improvedAgrarian` (bracket 3) levy gains the
+  derived `manpower::IMPROVED_AGRARIAN_LEVY_BONUS` (+0.3053, the khanate's rule: a median monarchy lands at its era
+  band's centre) inside the 0.60 cap, behind the hidden `improved_agrarian_levy` (on in `params::defaults`, off in
+  `WorldParams::defaults` and for a save without the key; read fresh by `MilWorld`/`KnowledgeWorld`, so CIVIL ▸ Military
+  and the knowledge base agree; `civ_military_manpower_with`, `civ_military_manpower_world_with`). Measured: the 20-world
+  sweep's `improvedAgrarian` levy reads 290 / 0 / 0 (was 43 / 0 / 247); the 284 240-reading grid's logistics-floor class
+  is 0 (was 853) with levy verdicts 260 300 / 23 940 / 0; Kingdom B's field army 73 624 (48 538 off), levy 150 000,
+  outside the stated 40 000-60 000 (owner-accepted; `kingdom_b_with_the_improved_agrarian_levy`, the switch-off pins stay
+  in `worked_example_kingdom_b`). Standing armies, `G1_0` and `fh_r2` do not move (all generated factions are bracket 1);
+  the one pin that moved is the `improvedAgrarian` hash in `ea0_`.
+- **Open:** the two tests that pass only with `hypsometry_earth` forced off, the G1 draft's last check, context-card
+  faction rows (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (Phase 2, economy, military and governments groups; "Ruling HR", "Ruling GI",
   "Zero factions, Ruling HK", "F26 under Ruling GL").
 

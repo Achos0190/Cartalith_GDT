@@ -73,6 +73,9 @@ pub(crate) struct KnowledgeWorld<'a> {
     /// switch the `WorldGen` path reads, so the knowledge base and the trade
     /// window agree.
     pub(crate) river_kind_map: bool,
+    /// `WorldParams::improved_agrarian_levy` (Ruling IN item 3), read only as the flag of
+    /// `civ_military_manpower_world_with`, so the knowledge base and CIVIL ▸ Military read the same bracket-3 levy.
+    pub(crate) improved_agrarian_levy: bool,
 }
 
 /// The Story layer's and the planner's stores, borrowed; empty slices when there are none.
@@ -361,7 +364,7 @@ impl KnowledgeWorld<'_> {
     /// no-claim-grid case reported as absent figures and not as zeros.
     fn relations(&self) -> Vec<RelationIn> {
         let civ = self.civ;
-        let mw = MilWorld { civ, ws: self.ws, gw: self.gw, gh: self.gh, sea: self.sea, map_width_km: self.map_width_km, seed: self.seed, river_kind_map: self.river_kind_map };
+        let mw = MilWorld { civ, ws: self.ws, gw: self.gw, gh: self.gh, sea: self.sea, map_width_km: self.map_width_km, seed: self.seed, river_kind_map: self.river_kind_map, improved_agrarian_levy: self.improved_agrarian_levy };
         let view = CivView::live(civ);
         let defences = mw.defences_of(&civ.settlements, None);
         let agg = mw.aggregates_of(&view, &defences, true);
@@ -684,6 +687,7 @@ impl WorldGen {
             world: self.world,
             peak_m: self.params.peak_m,
             river_kind_map: self.params.urban_river_kind_map,
+            improved_agrarian_levy: self.params.improved_agrarian_levy,
         };
         let landmarks: &[cartalith_civ::landmark::Landmark] = self.landmark_store.last.as_ref().map_or(&[], |r| r.landmarks.as_slice());
         let journeys: &[cartalith_civ::travel_library::Journey] = self.infra.as_ref().map_or(&[], |i| i.journeys.as_slice());
@@ -714,7 +718,7 @@ mod tests {
     /// Generates the world for `seed` and collects its knowledge input, as the app does, with no landmarks, conflicts or journeys.
     fn collect(seed: i32) -> (WorldInput, CivData, cartalith_engine::WorldState, usize) {
         let (ws, civ, gh, p) = world(seed);
-        let kw = KnowledgeWorld { civ: &civ, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: p.map_width_km, seed, world: p.world, peak_m: p.peak_m, river_kind_map: p.urban_river_kind_map };
+        let kw = KnowledgeWorld { civ: &civ, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: p.map_width_km, seed, world: p.world, peak_m: p.peak_m, river_kind_map: p.urban_river_kind_map, improved_agrarian_levy: p.improved_agrarian_levy };
         let input = kw.input(&StoryParts { landmarks: &[], conflicts: &[], journeys: &[] });
         (input, civ, ws, gh)
     }
@@ -960,7 +964,7 @@ mod tests {
     fn relation_documents_equal_civ_faction_relations_and_absent_without_a_claim_grid() {
         let (input, civ, ws, gh) = collect(SEEDS[1]);
         let docs = render_documents(&input);
-        let mw = MilWorld { civ: &civ, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[1], river_kind_map: crate::params::defaults().urban_river_kind_map };
+        let mw = MilWorld { civ: &civ, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[1], river_kind_map: crate::params::defaults().urban_river_kind_map, improved_agrarian_levy: crate::params::defaults().improved_agrarian_levy };
         let agg = mw.aggregates_of(&CivView::live(&civ), &mw.defences_of(&civ.settlements, None), true);
         let cultures: Vec<&str> = civ.faction_roster.0.iter().map(|e| e.culture.as_str()).collect();
         let religions: Vec<&str> = civ.faction_roster.engine_religions(&civ.religions);
@@ -976,7 +980,7 @@ mod tests {
         // Without a claim grid the figures are absent, not zero.
         let mut civ2 = civ;
         civ2.territory = Vec::new();
-        let kw = KnowledgeWorld { civ: &civ2, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[1], world: false, peak_m: 1000.0, river_kind_map: crate::params::defaults().urban_river_kind_map };
+        let kw = KnowledgeWorld { civ: &civ2, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[1], world: false, peak_m: 1000.0, river_kind_map: crate::params::defaults().urban_river_kind_map, improved_agrarian_levy: crate::params::defaults().improved_agrarian_levy };
         let docs2 = render_documents(&kw.input(&StoryParts { landmarks: &[], conflicts: &[], journeys: &[] }));
         let r0 = docs2.iter().find(|d| d.kind == "relation").unwrap();
         assert!(r0.body.contains("stance: not available (the territory grid is not known"), "{}", r0.body);
@@ -997,7 +1001,7 @@ mod tests {
         civ.provinces[cell] = 0;
         /// The knowledge input for the (edited) civ data with fixed 800 km, peak 1 000 m and a non-wrapping world.
         fn input_of(civ: &CivData, ws: &cartalith_engine::WorldState, gh: usize) -> WorldInput {
-            KnowledgeWorld { civ, ws, gw: GW, gh, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[0], world: false, peak_m: 1000.0, river_kind_map: crate::params::defaults().urban_river_kind_map }.input(&StoryParts { landmarks: &[], conflicts: &[], journeys: &[] })
+            KnowledgeWorld { civ, ws, gw: GW, gh, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[0], world: false, peak_m: 1000.0, river_kind_map: crate::params::defaults().urban_river_kind_map, improved_agrarian_levy: crate::params::defaults().improved_agrarian_levy }.input(&StoryParts { landmarks: &[], conflicts: &[], journeys: &[] })
         }
         let docs = render_documents(&input_of(&civ, &ws, gh));
         let body = &docs.iter().find(|d| d.id == format!("W:settlement:{}", s.tid)).unwrap().body;
@@ -1014,7 +1018,7 @@ mod tests {
     #[test]
     fn story_rows_convert_with_absent_notes_and_a_nearest_settlement() {
         let (_, civ, ws, gh) = collect(SEEDS[2]);
-        let kw = KnowledgeWorld { civ: &civ, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[2], world: false, peak_m: 1000.0, river_kind_map: crate::params::defaults().urban_river_kind_map };
+        let kw = KnowledgeWorld { civ: &civ, ws: &ws, gw: GW, gh, sea: ws.sea_level, map_width_km: 800.0, seed: SEEDS[2], world: false, peak_m: 1000.0, river_kind_map: crate::params::defaults().urban_river_kind_map, improved_agrarian_levy: crate::params::defaults().improved_agrarian_levy };
         let s0 = &civ.settlements[0];
         let lm = cartalith_civ::landmark::Landmark {
             id: 7,
@@ -1066,7 +1070,7 @@ mod tests {
         let mut all: Vec<(f64, f64, f64)> = Vec::new();
         for seed in SEEDS {
             let (ws, civ, gh, p) = crate::fh_r2_baseline::generate_world(seed, 800.0, 8, 2048);
-            let kw = KnowledgeWorld { civ: &civ, ws: &ws, gw: 2048, gh, sea: ws.sea_level, map_width_km: p.map_width_km, seed, world: p.world, peak_m: p.peak_m, river_kind_map: p.urban_river_kind_map };
+            let kw = KnowledgeWorld { civ: &civ, ws: &ws, gw: 2048, gh, sea: ws.sea_level, map_width_km: p.map_width_km, seed, world: p.world, peak_m: p.peak_m, river_kind_map: p.urban_river_kind_map, improved_agrarian_levy: p.improved_agrarian_levy };
             let story = StoryParts { landmarks: &[], conflicts: &[], journeys: &[] };
             let (mut tc, mut tr, mut tb) = (Vec::new(), Vec::new(), Vec::new());
             let mut docs = 0;

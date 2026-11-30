@@ -915,6 +915,8 @@ What each moves: every `improvedAgrarian` (bracket 3) reading's levy and field a
 | **Q22** | Should the bracket-3 levy reach its own mobilization band (247 of 290 below today)? If yes, by D (derived, but Kingdom B's field army leaves its stated range), or with Kingdom B's stated field range restated? | **Ask before building.** If yes: D, with Kingdom B's field pin re-baselined old value beside new, since D is the one value derived by a rule the model already uses |
 | **Q23** | If only the class is to go: S (+0.0305, fitted) on bracket 3 only? | Only if Q21 is answered yes; label the value as fitted to the bar |
 
+**Answered (Ruling IN item 3, 2026-11-30): Q22 yes, by D, with Kingdom B's field pin re-based; the owner asked for it behind a §7p switch, so §10.15's "no switch needed" no longer holds.**
+
 #### Evidence
 
 `cartalith-native/docs/evidence/improved-agrarian-levy-2026-11-30/`: `ea0_run.log` (the shipped `ea0_` diagnostic, passing on `c46c0348`), `ia_dump_run.log` (1 800 `IA row tech` lines, six rows, 20 worlds), `levy_sweep.py` and `levy_sweep_out.txt` (the sweep re-price, with its control), `levy_grid_out.txt` (the grid, from `cartalith-civ/tests/improved_agrarian_levy_ablation.rs`, `#[ignore]`d, pins nothing). Commands, each run alone on a machine also running a release build:

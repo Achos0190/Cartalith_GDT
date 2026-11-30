@@ -218,7 +218,7 @@ fn read(
     seed: i32,
     with_resources: bool,
 ) -> Reading {
-    let mw = MilWorld { civ, ws, gw: GW, gh, sea: ws.sea_level, map_width_km, seed, river_kind_map: crate::params::defaults().urban_river_kind_map };
+    let mw = MilWorld { civ, ws, gw: GW, gh, sea: ws.sea_level, map_width_km, seed, river_kind_map: crate::params::defaults().urban_river_kind_map, improved_agrarian_levy: crate::params::defaults().improved_agrarian_levy };
     let view = CivView::live(civ);
     let defences = mw.defences_of(&civ.settlements, None);
     let agg = mw.aggregates_of(&view, &defences, with_resources);
@@ -985,7 +985,7 @@ fn ea0_ecological_ordering_diagnostic() {
             0x3b0438f19289250a,
             0x99da8d20a5274c7a,
             0x301fe5f5fba8f4c9,
-            0x7319bf32bab6252c,
+            0xa278a87bff1cc57c, // 0x7319bf32bab6252c before Ruling IN item 3 (2026-11-30; with `improved_agrarian_levy` off it holds)
             0x677d0139ddba5d57,
             0x86a0e8f727bdf2f8,
         ],
@@ -1004,6 +1004,11 @@ fn ea0_ecological_ordering_diagnostic() {
         "industrial standing verdicts"
     );
     let mob = |t: &Tally| (t.mob_within, t.mob_above, t.mob_below);
+    // Ruling IN item 3 (2026-11-30): with the bracket-3 levy bonus on (the app), the `improvedAgrarian` row's levy reads
+    // inside its mobilization band on every non-empty reading (43 / 0 / 247 before; the sweep column of
+    // `ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.15.2, candidate D, 290 / 0 / 0). The only other pin that moved is the
+    // fourth hash above; no generated faction is on bracket 3 at the default tech, so `G1_0` and `fh_r2` hold.
+    assert_eq!(mob(&sweep[3]), (290, 0, 0), "improvedAgrarian mobilization verdicts (43 / 0 / 247 with the switch off)");
     // (26, 0, 264) and (290, 0, 0) before Ruling EV's basin routing (2026-11-13).
     // (25, 0, 265) and (289, 1, 0) before Ruling EX's river_front (2026-11-15).
     // (27, 0, 263) and (290, 0, 0) before Ruling FF items 5 and 6 (2026-11-16).
@@ -1184,4 +1189,51 @@ fn ia_dump_industrial_rows() {
         }
     }
     assert!(printed >= 290, "silently empty dump: {printed}");
+}
+
+/// Protects: Ruling IN item 3's switch reaching the app's own chain. On a real generated world (seed 12345, 800 km,
+/// six factions) with every faction on `improvedAgrarian`, [`MilWorld`] with `improved_agrarian_levy` on reads a
+/// larger levy and field army than with it off on every armed faction while standing armies and eras are
+/// bit-identical; on the world's own `traditionalAgrarian` roster (bracket 1, the default tech) the two readings are
+/// bit-identical, which is why `G1_0` and `fh_r2` do not move. MUTATION: pass a literal `false` to
+/// `civ_military_manpower_world_with` in `MilWorld::manpower_rows_of` and the first half fails; drop the bracket gate in
+/// `manpower_with_levy_bonus` and the second half fails.
+#[test]
+fn the_improved_agrarian_levy_switch_reaches_the_app_chain() {
+    let (ws, mut civ, gh, p) = generate_world(12345, 800.0, 6, GW);
+    let rows = |civ: &crate::CivData, on: bool| -> Vec<Manpower> {
+        let mw = MilWorld {
+            civ,
+            ws: &ws,
+            gw: GW,
+            gh,
+            sea: ws.sea_level,
+            map_width_km: p.map_width_km,
+            seed: 12345,
+            river_kind_map: p.urban_river_kind_map,
+            improved_agrarian_levy: on,
+        };
+        let view = CivView::live(civ);
+        let defences = mw.defences_of(&civ.settlements, None);
+        let agg = mw.aggregates_of(&view, &defences, false);
+        mw.manpower_rows_of(&view, &agg).into_iter().map(|r| r.manpower).collect()
+    };
+    // The default roster is bracket 1: identical on and off.
+    assert_eq!(rows(&civ, true), rows(&civ, false), "bracket 1 does not read the switch");
+    for e in civ.faction_roster.0.iter_mut().skip(1) {
+        e.ag_tech = "improvedAgrarian".to_string();
+    }
+    let (on, off) = (rows(&civ, true), rows(&civ, false));
+    let mut armed = 0;
+    for (a, b) in on.iter().zip(&off) {
+        if a.total_population <= 0.0 {
+            assert_eq!(a, b, "an empty faction reads zero either way");
+            continue;
+        }
+        armed += 1;
+        assert!(a.emergency_mobilization > b.emergency_mobilization && a.field_army > b.field_army);
+        assert_eq!(a.standing_army.to_bits(), b.standing_army.to_bits());
+        assert_eq!(a.era_band.name, b.era_band.name);
+    }
+    assert!(armed >= 3, "the fixture must arm several factions, got {armed}");
 }

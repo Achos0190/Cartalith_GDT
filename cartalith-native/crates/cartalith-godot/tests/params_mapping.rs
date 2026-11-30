@@ -1442,6 +1442,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.hypsometry_climate = false;
     // And Ruling IL: a save without the key had Ruling IH's full remap.
     expect.hypsometry_il = false;
+    // And Ruling IN item 3: a save without the key read its armies with the levy as it was.
+    expect.improved_agrarian_levy = false;
     // Ruling GO: a save without the key swept its territory over the road cost.
     expect.civ.border_friction = 0.0;
     // And Ruling FN: a save without the key laid its river towns out in the
@@ -1620,6 +1622,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
         app.urban_coastal_setback && !parity.urban_coastal_setback && app.urban_floodplain_setback && !parity.urban_floodplain_setback,
         "Ruling HS (2026-11-23): the coastal and floodplain setback are on in the app, off at the parity boundary"
     );
+    assert!(app.improved_agrarian_levy && !parity.improved_agrarian_levy, "Ruling IN item 3 (2026-11-30): the bracket-3 levy bonus is on in the app, off at the parity boundary");
     assert!(app.urban_snap_inputs && !parity.urban_snap_inputs, "TL-5 (2026-11-30): a town's inputs at its digest's precision in the app, unrounded at the parity boundary");
     assert!(app.urban_river_smooth && !parity.urban_river_smooth, "RR-T1 (Ruling FE item 4): the town's river follows the map's curve in the app, the raw trace at the parity boundary");
     assert!(app.name_unnamed_kinds && !parity.name_unnamed_kinds, "names for rivers and the other unnamed kinds, Ruling FZ item 5 (2026-11-17)");
@@ -1683,6 +1686,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.hypsometry_ii = false; // Ruling II (2026-11-29)
     neutral.hypsometry_climate = false; // Ruling IJ (2026-11-29)
     neutral.hypsometry_il = false; // Ruling IL (2026-11-29)
+    neutral.improved_agrarian_levy = false; // Ruling IN item 3 (2026-11-30)
     neutral.civ.border_friction = 0.0; // Ruling GO (2026-11-22)
     neutral.urban_river_stretch = false;
     neutral.urban_parallel_streets = false; // Ruling IB (2026-11-28)

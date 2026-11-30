@@ -1586,6 +1586,18 @@ pub struct WorldParams {
     /// without the key (`DECISIONS.md` section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a
     /// layout is asked for, so it needs no regeneration.
     pub urban_snap_inputs: bool,
+    /// **Ruling IN item 3 (owner, 2026-11-30; `ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.16, option D): the
+    /// `improvedAgrarian` levy reaches its own mobilization band.** On, a faction on bracket 3
+    /// (`alpha_bracket == 3`, the `improvedAgrarian` row) adds
+    /// `cartalith_civ::manpower::IMPROVED_AGRARIAN_LEVY_BONUS` to its levy reach inside the 0.60 cap, the
+    /// value the khanate's own rule derives for that bracket; that removes the logistics-floor class
+    /// (standing army not below the field army) and moves Kingdom B's field army to about 73 600. It changes
+    /// the levy and field army of bracket-3 factions only, never the standing army, and no generated faction
+    /// is on bracket 3 at the default `civ.base_ag_tech` (so no world's digest moves). Off here (the model as
+    /// every earlier reading had it), **on in the app** (`params::defaults`), off on load for a save without
+    /// the key (`DECISIONS.md` section 7p), not offered (`params::NOT_OFFERED`). Read fresh at every military
+    /// read, so it needs no regeneration.
+    pub improved_agrarian_levy: bool,
     /// **One river curve for town and map** (RR-T1, Ruling FE item 4,
     /// `RIVER_REALISM_SCOPE.md`): a riverbank town's river centreline is the
     /// curve the map draws (`river_render_polyline`: RDP at 0.5 cells then
@@ -1876,6 +1888,8 @@ impl WorldParams {
             urban_floodplain_setback: false,
             // TL-5: the unrounded context, as every golden had it.
             urban_snap_inputs: false,
+            // Ruling IN item 3: the bracket-3 levy as every earlier reading had it.
+            improved_agrarian_levy: false,
             // RR-T1: the raw trace, as every golden had it.
             urban_river_smooth: false,
             // PS-1 of the parallel streets: no plan, as every golden had.
