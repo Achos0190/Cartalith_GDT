@@ -2768,3 +2768,7 @@ The journey planner's river current comes only from a stretch's slope (`cartalit
 3. **DL Q8, the `improvedAgrarian` levy: option D** (`ECOLOGICAL_ARMY_TERM_SCOPE.md` §10.16): the levy reaches its band by the derived +0.305 bonus (the khanate's rule), Kingdom B's field-army pin re-based (73 624 against its stated 40 000-60 000, disclosed). Behind §7p.
 4. **Small shell calls:** rename the vault template's "Points of interest" folder to "Pins" with a migration for existing vaults; the phone's disabled Save goes grey like the desktop's; the town plan's title becomes movable and resizable by the Label tool like other names (Ruling IF leftover). Touch resize for icons: left as is.
 
+## Ruling IO: Ruling IM's follow-ups (owner, 2026-11-30)
+
+After IM-1..IM-6 (`972c73eb`): (1) **cap the channel current** at about 4 m/s (steep reaches read 4-8 m/s at p90; rapids are hazards, not speed), behind the same `civ.jp_river_current_im` switch; (2) **scope a hull-table rebalance** (the Longship is recommended on 47 of 47 offers): measure first, propose hull speeds, costs, cargo and draft limits per river size with sources, owner decides before any build; (3) **keep the planner reading around the carve-levelled beds** (56-62 % of navigable km level at 2048 from carving on the IH lowlands) -- no generation change; (4) **one river network**: River Transport routing and the river legs use the same drawn network, behind the same switch.
+
