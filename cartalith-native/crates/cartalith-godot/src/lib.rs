@@ -14600,13 +14600,43 @@ impl WorldGen {
     ///
     /// `brks` is remapped onto the re-sampled list, so a break still lands
     /// between the two runs it separates.
+    ///
+    /// Exact: with `civ.bank_sites` on it reads the markers' table for the world
+    /// as it stands and builds it here if need be (every caller but the live
+    /// map, which calls [`Self::get_roads_live`]).
     #[func]
     fn get_roads(&self) -> Array<VarDictionary> {
+        self.roads_array(true)
+    }
+
+    /// **Queue item 2a (2026-11-30): `get_roads` for the live map, never building the markers' table on the calling
+    /// thread.** Opening a world used to build it here (0.8 s at 384 cells, 3.6 to 7.7 s at 2 048, the freeze
+    /// `tools/marker_async_drive.gd`'s OPEN case measured). With the table not yet built for the world as it stands,
+    /// the markers' job is started (`bank_site::WorldGen::market_points_ready`) and each generated way that ends at a
+    /// town is answered carried onto that town but not yet finished at its market, with `pending` set `true` (the key
+    /// is omitted on every other entry); `EngineBridge._market_poll` asks again when the job lands, and the answer is
+    /// then `get_roads`' own, entry for entry. Must never finish a road from a table other than the exact one.
+    #[func]
+    fn get_roads_live(&self) -> Array<VarDictionary> {
+        self.roads_array(false)
+    }
+
+    /// [`Self::get_roads`] (`exact`) and [`Self::get_roads_live`] (not): one body, so a landed live answer is the
+    /// exact one.
+    fn roads_array(&self, exact: bool) -> Array<VarDictionary> {
         let Some(civ) = self.civ.as_ref() else { return Array::new() };
         // Owner report 2026-11-23: with `civ.bank_sites` on, a way is drawn in the frame its towns and rivers stand in
         // and each end a town reads as its own meets that town (`bank_site::WorldGen::route_drawn`); off, `anchors` is
         // empty and the points are drawn as before.
         let anchors = self.town_anchors();
+        // The markers' table each end is finished at (only with the switch on; built here only when `exact`).
+        let markets = if anchors.is_empty() {
+            None
+        } else if exact {
+            Some(self.market_points())
+        } else {
+            self.market_points_ready()
+        };
         // `brks` on every entry below: indices into `points` where that
         // way's own path has a real gap (two disjoint consolidated runs
         // sharing one `Way`, not a continuous curve) -- drawing straight
@@ -14618,12 +14648,12 @@ impl WorldGen {
             .iter()
             .filter(|w| !w.hidden)
             .map(|w| {
-                let (points, brks, towns) = if anchors.is_empty() {
+                let (points, brks, towns, pending) = if anchors.is_empty() {
                     let (p, b) = way_render_geometry(&w.pts, &w.brks);
-                    (p, b, [None, None])
+                    (p, b, [None, None], false)
                 } else {
-                    let (p, b, t) = self.route_drawn(&w.pts, &w.brks, &anchors);
-                    (p.iter().map(|&(x, y)| Vector2::new(x as f32, y as f32)).collect::<PackedVector2Array>(), b.iter().map(|&i| i as i32).collect::<PackedInt32Array>(), t)
+                    let (p, b, t, pending) = self.route_drawn(&w.pts, &w.brks, &anchors, markets.as_deref());
+                    (p.iter().map(|&(x, y)| Vector2::new(x as f32, y as f32)).collect::<PackedVector2Array>(), b.iter().map(|&i| i as i32).collect::<PackedInt32Array>(), t, pending)
                 };
                 let way_type = match w.way_type {
                     cartalith_civ::WayType::Highway => "highway",
@@ -14653,6 +14683,10 @@ impl WorldGen {
                     if let Some(s) = t.and_then(|i| civ.settlements.get(i)) {
                         d.set(*k, s.tid as i64);
                     }
+                }
+                // Queue item 2a: an end still to be finished at its market (`get_roads_live` before the table lands).
+                if pending {
+                    d.set("pending", true);
                 }
                 d
             })

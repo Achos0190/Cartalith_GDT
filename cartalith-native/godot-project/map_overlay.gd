@@ -4712,6 +4712,22 @@ func set_bank_resolver(cb: Callable) -> void:
 	_bank_cb = cb
 	bank_stale()
 
+## Queue item 2a (2026-11-30): where the exact roads are read (`EngineBridge.roads`, `wait` true), for an export copy
+## made while the live roads still wait on the markers' table (an entry carrying `pending`, `WorldGen.get_roads_live`):
+## the copy bakes the exact roads, never the waiting ones. Set by `ViewportHost.setup`; empty, the copy keeps what it has.
+var _roads_exact_cb: Callable = Callable()
+
+## Sets `_roads_exact_cb`. Holds nothing else.
+func set_roads_source(cb: Callable) -> void:
+	_roads_exact_cb = cb
+
+## Queue item 2a: replaces the drawn land ways alone (`get_roads()`' shape), when the live map's roads that waited on
+## the markers' table are answered again after it landed (`ViewportHost._on_roads_landed`). Unlike `set_civ_data` it keeps
+## the roster, its bank offsets and the town layouts: only the ends at the towns moved. Redraws like any content change.
+func set_roads(roads: Array) -> void:
+	_roads = roads
+	queue_redraw()
+
 ## The answer changed for the same roster and zoom: the switch flipped, or the river the map draws changed (a repaint
 ## after a sculpt or an erode, a look with another river width, the window the zoom law reads). The offsets are asked
 ## for again, the pins are redrawn in this frame like any content change, and the declutter and fan layouts built
@@ -4826,7 +4842,9 @@ func _cut_to(line: PackedVector2Array, m: Vector2) -> PackedVector2Array:
 ##   street village's landing, a harbour front: the table reads the layout's market code without laying the town out,
 ##   `bank_site::market_points`). Where the plan is in hand (`_urban_layouts`), the end is drawn at the plan's market,
 ##   unless the straight leg there crosses the plan's own river, where it stays the engine's.
-## A way without the keys (switch off, a hand-drawn way, an end left at its own bank) is drawn as it is.
+## A way without the keys (switch off, a hand-drawn way, an end left at its own bank) is drawn as it is. So is a live
+## way carrying `pending` (queue item 2a: the markers' table is still being built on its thread, `get_roads_live`):
+## its ends are carried onto their towns but not yet finished, and the roads are read again when the table lands.
 ## Must never move any point but a named end, and never draw the end at a settlement not in `_settlements`.
 func _road_points_drawn(way: Dictionary, town_shown: bool) -> PackedVector2Array:
 	var points: PackedVector2Array = way["points"]
@@ -10870,6 +10888,9 @@ func prepare_export(gain: float, content: Dictionary) -> void:
 	_camera_zoom = 1.0
 	_bank_ppc = -1.0   ## Ruling HG: the copy asks for its markers' bank points at its own density
 	_bank_dirty = true
+	## Queue item 2a: roads still waiting on the markers' table are read again, exact, so the export never bakes them.
+	if _roads_exact_cb.is_valid() and _roads.any(func(w): return (w as Dictionary).has("pending")):
+		_roads = _roads_exact_cb.call()
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_hover_index = -1
 	_lm_hover_index = -1

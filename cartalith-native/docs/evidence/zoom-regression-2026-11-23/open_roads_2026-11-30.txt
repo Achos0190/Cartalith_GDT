@@ -1,0 +1,134 @@
+Queue item 2a (Ruling HU's leftovers), the OPEN case: opening a world built the markers' table on the main thread.
+2026-11-30, worktree on origin/main 19a33ca7, debug DLL (before = 19a33ca7's engine with this change's GDScript, which falls back to
+get_roads / no label wait against it; after = this change). Desktop 1600x900, real shell, tools/marker_async_drive.gd (seed 483920,
+HU_GW x HU_GH), driven by docs/evidence/town-on-bank-hu-2026-11-23/run_drive.py pointed at a scratch copy. One Godot run at a time;
+cargo/rustc processes of other lanes were running beside every run (counts per run below).
+
+Two main-thread builders found on the open path: get_roads (viewport_host refresh and infrastructure_workspace's readouts,
+rebuild_readouts after load_save) and the generated labels (cartography_workspace _on_world_changed -> labels_generate ->
+settlement_points), traced with a temporary backtrace in market_landed (not committed).
+
+--- 384 x 288, after (two runs) ---
+OPEN the save made before the sea-level move: the change itself took 651 ms
+OPEN the save made before the sea-level move: main-thread builds 0 -> 0, job tables 3 -> 4 (last 1046 ms); the shell's marker call 26.6 ms (map first false: colour texture 0.0 ms; the job's snapshot on the main thread 0.3 ms); longest frame in 4 s 132 ms
+ok    OPEN the save made before the sea-level move: no table built on the main thread  -- { "main": 0, "worker": 4, "last_ms": 1046.3539, "jobs": 3, "snap_ms": 0.2946 }
+ok    OPEN the save made before the sea-level move: a table landed from the job  -- { "main": 0, "worker": 4, "last_ms": 1046.3539, "jobs": 3, "snap_ms": 0.2946 }
+ok    OPEN the save made before the sea-level move: the markers are the exact ones once landed  -- 237 markers
+ok    OPEN the save made before the sea-level move: the change moved the table (the control)  -- { "main": 0, "worker": 4, "last_ms": 1046.3539, "jobs": 3, "snap_ms": 0.2946 }
+ok    OPEN the save made before the sea-level move: the map's markers stand where the landed table puts them  -- 0 of 237 markers elsewhere at ppc 2.378
+OPEN ROADS: 237 drawn, 0 still pending; a separate WorldGen's exact roads 237 (1080 ms in place), 286 ends at a market, 0 differ from the map's
+ok    OPEN ROADS: no road on the map still waits on the table  -- 0 pending
+ok    OPEN ROADS: the map's roads are a separate in-place build's, entry for entry (ends at a market: the control)  -- 0 of 237 differ
+RESULT PASS
+OPEN the save made before the sea-level move: the change itself took 602 ms
+OPEN the save made before the sea-level move: main-thread builds 0 -> 0, job tables 3 -> 4 (last 1081 ms); the shell's marker call 24.5 ms (map first false: colour texture 0.0 ms; the job's snapshot on the main thread 0.3 ms); longest frame in 4 s 183 ms
+ok    OPEN the save made before the sea-level move: no table built on the main thread  -- { "main": 0, "worker": 4, "last_ms": 1081.2442, "jobs": 3, "snap_ms": 0.3162 }
+ok    OPEN the save made before the sea-level move: a table landed from the job  -- { "main": 0, "worker": 4, "last_ms": 1081.2442, "jobs": 3, "snap_ms": 0.3162 }
+ok    OPEN the save made before the sea-level move: the markers are the exact ones once landed  -- 237 markers
+ok    OPEN the save made before the sea-level move: the change moved the table (the control)  -- { "main": 0, "worker": 4, "last_ms": 1081.2442, "jobs": 3, "snap_ms": 0.3162 }
+ok    OPEN the save made before the sea-level move: the map's markers stand where the landed table puts them  -- 0 of 237 markers elsewhere at ppc 2.378
+OPEN ROADS: 237 drawn, 0 still pending; a separate WorldGen's exact roads 237 (1193 ms in place), 286 ends at a market, 0 differ from the map's
+ok    OPEN ROADS: no road on the map still waits on the table  -- 0 pending
+ok    OPEN ROADS: the map's roads are a separate in-place build's, entry for entry (ends at a market: the control)  -- 0 of 237 differ
+RESULT PASS
+
+== before 384 run 1 (cargo/rustc before: 3, after: 7)
+OPEN the save made before the sea-level move: the change itself took 1832 ms; 0 drawn roads wait on the table right after it
+OPEN the save made before the sea-level move: main-thread builds 0 -> 1, job tables 3 -> 3 (last 961 ms); the shell's marker call 17.9 ms (map first false: colour texture 0.0 ms; the job's snapshot on the main thread 0.3 ms); longest frame in 4 s 155 ms
+FAIL  OPEN the save made before the sea-level move: no table built on the main thread  -- { "main": 1, "worker": 3, "last_ms": 961.4261, "jobs": 2, "snap_ms": 0.2673 }
+FAIL  OPEN the save made before the sea-level move: a table landed from the job  -- { "main": 1, "worker": 3, "last_ms": 961.4261, "jobs": 2, "snap_ms": 0.2673 }
+ok    OPEN the save made before the sea-level move: the markers are the exact ones once landed  -- 237 markers
+ok    OPEN the save made before the sea-level move: the change moved the table (the control)  -- { "main": 1, "worker": 3, "last_ms": 961.4261, "jobs": 2, "snap_ms": 0.2673 }
+ok    OPEN the save made before the sea-level move: the map's markers stand where the landed table puts them  -- 0 of 237 markers elsewhere at ppc 2.378
+FAIL  OPEN ROADS: right after the open some drawn road waited on the table (the control)  -- 0
+OPEN ROADS: 237 drawn, 0 still pending; a separate WorldGen's exact roads 237 (1059 ms in place), 286 ends at a market, 0 differ from the map's
+ok    OPEN ROADS: no road on the map still waits on the table  -- 0 pending
+ok    OPEN ROADS: the map's roads are a separate in-place build's, entry for entry (ends at a market: the control)  -- 0 of 237 differ
+RESULT FAIL (3)
+== before 384 run 2 (cargo/rustc before: 7, after: 3)
+OPEN the save made before the sea-level move: the change itself took 1657 ms; 0 drawn roads wait on the table right after it
+OPEN the save made before the sea-level move: main-thread builds 0 -> 1, job tables 3 -> 3 (last 908 ms); the shell's marker call 17.7 ms (map first false: colour texture 0.0 ms; the job's snapshot on the main thread 0.2 ms); longest frame in 4 s 127 ms
+FAIL  OPEN the save made before the sea-level move: no table built on the main thread  -- { "main": 1, "worker": 3, "last_ms": 908.2972, "jobs": 2, "snap_ms": 0.1537 }
+FAIL  OPEN the save made before the sea-level move: a table landed from the job  -- { "main": 1, "worker": 3, "last_ms": 908.2972, "jobs": 2, "snap_ms": 0.1537 }
+ok    OPEN the save made before the sea-level move: the markers are the exact ones once landed  -- 237 markers
+ok    OPEN the save made before the sea-level move: the change moved the table (the control)  -- { "main": 1, "worker": 3, "last_ms": 908.2972, "jobs": 2, "snap_ms": 0.1537 }
+ok    OPEN the save made before the sea-level move: the map's markers stand where the landed table puts them  -- 0 of 237 markers elsewhere at ppc 2.378
+FAIL  OPEN ROADS: right after the open some drawn road waited on the table (the control)  -- 0
+OPEN ROADS: 237 drawn, 0 still pending; a separate WorldGen's exact roads 237 (1061 ms in place), 286 ends at a market, 0 differ from the map's
+ok    OPEN ROADS: no road on the map still waits on the table  -- 0 pending
+ok    OPEN ROADS: the map's roads are a separate in-place build's, entry for entry (ends at a market: the control)  -- 0 of 237 differ
+RESULT FAIL (3)
+== before 2048 run 1 (cargo/rustc before: 3, after: 9)
+OPEN the save made before the sea-level move: the change itself took 7142 ms; 0 drawn roads wait on the table right after it
+OPEN the save made before the sea-level move: main-thread builds 0 -> 1, job tables 3 -> 3 (last 2503 ms); the shell's marker call 19.3 ms (map first false: colour texture 0.0 ms; the job's snapshot on the main thread 1.8 ms); longest frame in 4 s 181 ms
+FAIL  OPEN the save made before the sea-level move: no table built on the main thread  -- { "main": 1, "worker": 3, "last_ms": 2502.5464, "jobs": 2, "snap_ms": 1.8498 }
+FAIL  OPEN the save made before the sea-level move: a table landed from the job  -- { "main": 1, "worker": 3, "last_ms": 2502.5464, "jobs": 2, "snap_ms": 1.8498 }
+ok    OPEN the save made before the sea-level move: the markers are the exact ones once landed  -- 242 markers
+ok    OPEN the save made before the sea-level move: the change moved the table (the control)  -- { "main": 1, "worker": 3, "last_ms": 2502.5464, "jobs": 2, "snap_ms": 1.8498 }
+ok    OPEN the save made before the sea-level move: the map's markers stand where the landed table puts them  -- 0 of 242 markers elsewhere at ppc 0.545
+FAIL  OPEN ROADS: right after the open some drawn road waited on the table (the control)  -- 0
+OPEN ROADS: 243 drawn, 0 still pending; a separate WorldGen's exact roads 243 (4079 ms in place), 350 ends at a market, 0 differ from the map's
+ok    OPEN ROADS: no road on the map still waits on the table  -- 0 pending
+ok    OPEN ROADS: the map's roads are a separate in-place build's, entry for entry (ends at a market: the control)  -- 0 of 243 differ
+RESULT FAIL (3)
+== after 2048 run 1 (cargo/rustc before: 9, after: 8)
+OPEN the save made before the sea-level move: the change itself took 4358 ms; 243 drawn roads wait on the table right after it
+OPEN the save made before the sea-level move: main-thread builds 0 -> 0, job tables 3 -> 4 (last 2996 ms); the shell's marker call 19.3 ms (map first false: colour texture 0.0 ms; the job's snapshot on the main thread 2.5 ms); longest frame in 4 s 213 ms
+ok    OPEN the save made before the sea-level move: no table built on the main thread  -- { "main": 0, "worker": 4, "last_ms": 2996.0772, "jobs": 3, "snap_ms": 2.4913 }
+ok    OPEN the save made before the sea-level move: a table landed from the job  -- { "main": 0, "worker": 4, "last_ms": 2996.0772, "jobs": 3, "snap_ms": 2.4913 }
+ok    OPEN the save made before the sea-level move: the markers are the exact ones once landed  -- 242 markers
+ok    OPEN the save made before the sea-level move: the change moved the table (the control)  -- { "main": 0, "worker": 4, "last_ms": 2996.0772, "jobs": 3, "snap_ms": 2.4913 }
+ok    OPEN the save made before the sea-level move: the map's markers stand where the landed table puts them  -- 0 of 242 markers elsewhere at ppc 0.545
+ok    OPEN ROADS: right after the open some drawn road waited on the table (the control)  -- 243
+OPEN ROADS: 243 drawn, 0 still pending; a separate WorldGen's exact roads 243 (4929 ms in place), 350 ends at a market, 0 differ from the map's
+ok    OPEN ROADS: no road on the map still waits on the table  -- 0 pending
+ok    OPEN ROADS: the map's roads are a separate in-place build's, entry for entry (ends at a market: the control)  -- 0 of 243 differ
+RESULT PASS
+== before 2048 run 2 (cargo/rustc before: 8, after: 6)
+OPEN the save made before the sea-level move: the change itself took 10601 ms; 0 drawn roads wait on the table right after it
+OPEN the save made before the sea-level move: main-thread builds 0 -> 1, job tables 3 -> 3 (last 4618 ms); the shell's marker call 25.8 ms (map first false: colour texture 0.0 ms; the job's snapshot on the main thread 2.1 ms); longest frame in 4 s 212 ms
+FAIL  OPEN the save made before the sea-level move: no table built on the main thread  -- { "main": 1, "worker": 3, "last_ms": 4618.4191, "jobs": 2, "snap_ms": 2.0513 }
+FAIL  OPEN the save made before the sea-level move: a table landed from the job  -- { "main": 1, "worker": 3, "last_ms": 4618.4191, "jobs": 2, "snap_ms": 2.0513 }
+ok    OPEN the save made before the sea-level move: the markers are the exact ones once landed  -- 242 markers
+ok    OPEN the save made before the sea-level move: the change moved the table (the control)  -- { "main": 1, "worker": 3, "last_ms": 4618.4191, "jobs": 2, "snap_ms": 2.0513 }
+ok    OPEN the save made before the sea-level move: the map's markers stand where the landed table puts them  -- 0 of 242 markers elsewhere at ppc 0.545
+FAIL  OPEN ROADS: right after the open some drawn road waited on the table (the control)  -- 0
+OPEN ROADS: 243 drawn, 0 still pending; a separate WorldGen's exact roads 243 (4774 ms in place), 350 ends at a market, 0 differ from the map's
+ok    OPEN ROADS: no road on the map still waits on the table  -- 0 pending
+ok    OPEN ROADS: the map's roads are a separate in-place build's, entry for entry (ends at a market: the control)  -- 0 of 243 differ
+RESULT FAIL (3)
+== after 2048 run 2 (cargo/rustc before: 6, after: 3)
+OPEN the save made before the sea-level move: the change itself took 4004 ms; 243 drawn roads wait on the table right after it
+OPEN the save made before the sea-level move: main-thread builds 0 -> 0, job tables 3 -> 4 (last 2546 ms); the shell's marker call 19.2 ms (map first false: colour texture 0.0 ms; the job's snapshot on the main thread 3.0 ms); longest frame in 4 s 201 ms
+ok    OPEN the save made before the sea-level move: no table built on the main thread  -- { "main": 0, "worker": 4, "last_ms": 2546.2214, "jobs": 3, "snap_ms": 3.0076 }
+ok    OPEN the save made before the sea-level move: a table landed from the job  -- { "main": 0, "worker": 4, "last_ms": 2546.2214, "jobs": 3, "snap_ms": 3.0076 }
+ok    OPEN the save made before the sea-level move: the markers are the exact ones once landed  -- 242 markers
+ok    OPEN the save made before the sea-level move: the change moved the table (the control)  -- { "main": 0, "worker": 4, "last_ms": 2546.2214, "jobs": 3, "snap_ms": 3.0076 }
+ok    OPEN the save made before the sea-level move: the map's markers stand where the landed table puts them  -- 0 of 242 markers elsewhere at ppc 0.545
+ok    OPEN ROADS: right after the open some drawn road waited on the table (the control)  -- 243
+OPEN ROADS: 243 drawn, 0 still pending; a separate WorldGen's exact roads 243 (3947 ms in place), 350 ends at a market, 0 differ from the map's
+ok    OPEN ROADS: no road on the map still waits on the table  -- 0 pending
+ok    OPEN ROADS: the map's roads are a separate in-place build's, entry for entry (ends at a market: the control)  -- 0 of 243 differ
+RESULT PASS
+
+--- Real input, open by the start screen's row (tools/open_roads_drive.gd), 384 x 288 save ---
+[desktop]
+form desktop, window (1600.0, 900.0)
+ok    the start screen lists the scratch world
+opened C:/cw/mkt_dev/appdata_desktop/Godot/app_userdata/Cartalith mkt scratch/Worlds/opentest.zip; 236 drawn roads wait on the table right after; longest frame from the press 7 ms
+ok    1. right after the open some drawn road waits on the table (the control)  -- 236
+ok    2. the open built no markers' table on the main thread  -- { "main": 0, "worker": 0, "last_ms": 0.0, "jobs": 0, "snap_ms": 0.0 } -> { "main": 0, "worker": 1, "last_ms": 915.7904, "jobs": 1, "snap_ms": 0.2604 }
+landed: 237 drawn, 0 pending; a separate WorldGen's exact roads 237, 286 ends at a market, 0 differ
+ok    3. once landed no road waits and the map's roads are a separate in-place build's (ends at a market: the control)  -- 0 of 237 differ, 0 pending
+x16 frame on Zafashkadrest (146, 250)
+RESULT PASS
+[phone]
+form phone, window (450.0, 975.0)
+ok    the start screen lists the scratch world
+opened C:/cw/mkt_dev/appdata_phone/Godot/app_userdata/Cartalith mkt scratch/Worlds/opentest.zip; 236 drawn roads wait on the table right after; longest frame from the press 17 ms
+ok    1. right after the open some drawn road waits on the table (the control)  -- 236
+ok    2. the open built no markers' table on the main thread  -- { "main": 0, "worker": 0, "last_ms": 0.0, "jobs": 0, "snap_ms": 0.0 } -> { "main": 0, "worker": 1, "last_ms": 973.7228, "jobs": 1, "snap_ms": 0.2587 }
+landed: 237 drawn, 0 pending; a separate WorldGen's exact roads 237, 286 ends at a market, 0 differ
+ok    3. once landed no road waits and the map's roads are a separate in-place build's (ends at a market: the control)  -- 0 of 237 differ, 0 pending
+x16 frame on Zafashkadrest (146, 250)
+RESULT PASS

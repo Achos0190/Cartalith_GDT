@@ -1469,6 +1469,23 @@ func _on_world_changed() -> void:
 	## run describes a world that no longer exists. Re-running is also what
 	## restores the class typography table, which `WorldGen::absorb` resets with
 	## the rest of the label bridge (see `LabelBridge::typography`).
+	_regenerate_labels_when_ready()
+
+## Queue item 2a (2026-11-30): bumped by every `_regenerate_labels_when_ready`, so a wait a newer world change
+## superseded ends without running.
+var _label_wait_token := 0
+
+## `_regenerate_labels()` once the markers' table is built for the world as it stands (`EngineBridge.market_table_ready`).
+## A generated settlement label is placed once at its town's market, so it reads the exact table; opening a save built it
+## here, on the main thread (0.9 s at 384 cells, 3.6 to 7.7 s at 2 048). Now its job builds it and the labels follow it
+## a moment later. Must never run for a world a later change replaced.
+func _regenerate_labels_when_ready() -> void:
+	_label_wait_token += 1
+	var token := _label_wait_token
+	while not bridge.market_table_ready():
+		await get_tree().create_timer(0.05).timeout
+		if token != _label_wait_token or not is_inside_tree():
+			return
 	_regenerate_labels()
 
 ## Re-read every layer checkbox from `app.viewport.layer_visible()` -- the

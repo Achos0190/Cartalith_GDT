@@ -1454,7 +1454,10 @@ func _fill_roads(parent: Control) -> void:
 	## pass and its clear lead, in the tree's order, and the network they act on
 	## follows.
 	_build_road_gaps(sec)
-	var roads := bridge.roads()
+	## `roads(false)` (queue item 2a, 2026-11-30): this tally runs on every world change (`rebuild_readouts`), an
+	## open included, and reads names, kinds, lengths and point counts, which a road waiting on the markers' table
+	## already has; the exact read built that table here on the main thread (0.9 s at 384 cells).
+	var roads := bridge.roads(false)
 	if roads.is_empty():
 		DccWidgets.note(sec, "No roads -- generate a world first (WORLD dock ▸ Generate).")
 	else:
@@ -1647,7 +1650,8 @@ func _refresh_manual_ways() -> void:
 	for c in _manual_list.get_children():
 		c.queue_free()
 	var rows := 0
-	for r in bridge.roads():
+	## `roads(false)`: only the hand-drawn ways are listed, which never wait on the markers' table (queue item 2a).
+	for r in bridge.roads(false):
 		if (r as Dictionary).get("manual", false):
 			_route_row(_manual_list, r, "road")
 			rows += 1

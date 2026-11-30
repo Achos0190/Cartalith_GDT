@@ -1087,13 +1087,18 @@ impl WorldGen {
     ///   ([`attach_ends`]; the shift is [`Self::town_anchors`]' point less the cell centre, zero for a town round its
     ///   cell) and finished ([`finish_end`]).
     ///
-    /// `anchors` are [`Self::town_anchors`] (non-empty: the caller tests the switch).
-    pub(crate) fn route_drawn(&self, pts: &[(f64, f64)], brks: &[usize], anchors: &[(f64, f64)]) -> (Vec<(f64, f64)>, Vec<usize>, [Option<usize>; 2]) {
+    /// `anchors` are [`Self::town_anchors`] (non-empty: the caller tests the switch). `markets` is the markers' table
+    /// for the world as it stands ([`Self::market_points`], or the landed one [`Self::market_points_ready`] answers);
+    /// `None` while the live map's table is still being built on its thread (queue item 2a, 2026-11-30): each end is then
+    /// carried onto its town and left there, unfinished, and the last answer says so (`true`: an end awaits the table,
+    /// and the caller asks again when it lands). Must never finish an end from any table but the exact one, or the road
+    /// would differ from the one the exact table draws.
+    pub(crate) fn route_drawn(&self, pts: &[(f64, f64)], brks: &[usize], anchors: &[(f64, f64)], markets: Option<&[Option<(f64, f64)>]>) -> (Vec<(f64, f64)>, Vec<usize>, [Option<usize>; 2], bool) {
         let (line, out_brks) = crate::way_render_polyline(pts, brks);
         let line: Vec<(f64, f64)> = line.iter().map(|p| (p.0 + 0.5, p.1 + 0.5)).collect();
-        let (Some(civ), Some(&a), Some(&b)) = (self.civ.as_ref(), pts.first(), pts.last()) else { return (line, out_brks, [None, None]) };
+        let (Some(civ), Some(&a), Some(&b)) = (self.civ.as_ref(), pts.first(), pts.last()) else { return (line, out_brks, [None, None], false) };
         if anchors.len() != civ.settlements.len() || line.len() < 2 {
-            return (line, out_brks, [None, None]);
+            return (line, out_brks, [None, None], false);
         }
         let gw = self.gw.max(1) as f64;
         let full = attach_full_cells(self.map_width_km * 1000.0 / gw);
@@ -1109,11 +1114,11 @@ impl WorldGen {
         };
         let mut ends = [town(a), town(b)];
         if ends == [None, None] {
-            return (line, out_brks, ends);
+            return (line, out_brks, ends, false);
         }
         let shift = |i: Option<usize>| i.map(|i| (anchors[i].0 - civ.settlements[i].placement.x as f64 - 0.5, anchors[i].1 - civ.settlements[i].placement.y as f64 - 0.5));
         let mut out = attach_ends(&line, [shift(ends[0]), shift(ends[1])], full);
-        let markets = self.market_points();
+        let Some(markets) = markets else { return (out, out_brks, [None, None], true) };
         let (crosses, wet) = self.drawn_river_tests();
         for (k, e) in ends.iter_mut().enumerate() {
             let Some(i) = *e else { continue };
@@ -1136,7 +1141,7 @@ impl WorldGen {
                 *e = None;
             }
         }
-        (out, out_brks, ends)
+        (out, out_brks, ends, false)
     }
 
     /// The two tests [`finish_end`] reads, on the drawn river at its width on the ground (the town's own water since
@@ -1447,7 +1452,7 @@ impl WorldGen {
     ///
     /// Cached under [`Self::market_key`]: it builds every settlement's layout
     /// context, and the marker asks on each zoom step.
-    fn market_points(&self) -> Vec<Option<(f64, f64)>> {
+    pub(crate) fn market_points(&self) -> Vec<Option<(f64, f64)>> {
         let key = self.market_key();
         if let Some((k, v)) = self.market_cache.borrow().as_ref()
             && *k == key
@@ -1496,6 +1501,37 @@ impl WorldGen {
             Some((_, v)) if v.len() == n => v.clone(),
             _ => vec![None; n],
         }
+    }
+
+    /// **Queue item 2a (2026-11-30): the markers' table for the live map's roads, never built on the calling thread.**
+    /// The exact table for the world as it stands when it is cached ([`Self::market_points`]' cache, which a landed job
+    /// fills); else the markers' job is started if none runs ([`Self::market_job_start`], the job
+    /// [`Self::market_points_marker`] starts, so the two never stack) and `None` is answered. Unlike the markers it never
+    /// answers the last table: a road's end is finished at its market ([`Self::route_drawn`]) only from the exact one, so
+    /// a landed road is the one `get_roads` draws. Before this, opening a world built the table here through `get_roads`
+    /// on the main thread (0.8 s at 384 cells, 3.6 to 7.7 s at 2 048: `tools/marker_async_drive.gd`'s OPEN case).
+    pub(crate) fn market_points_ready(&self) -> Option<Vec<Option<(f64, f64)>>> {
+        let key = self.market_key();
+        let cached = |c: &Option<(u64, Vec<Option<(f64, f64)>>)>| c.as_ref().filter(|(k, _)| *k == key).map(|(_, v)| v.clone());
+        if let Some(v) = cached(&self.market_cache.borrow()) {
+            return Some(v);
+        }
+        if self.market_job.borrow().is_none() {
+            self.market_job_start(key);
+        }
+        // `market_job_start` answers in place, at once, for a world without its substrate.
+        cached(&self.market_cache.borrow())
+    }
+
+    /// **Queue item 2a (2026-11-30): whether the markers' table the exact readers need is built for the world as it
+    /// stands**, starting its job if none runs ([`Self::market_points_ready`]); `true` too where nothing reads it (no
+    /// world, or `civ.bank_sites` off: [`Self::settlement_points`] is then empty). The shell waits on it before it
+    /// regenerates the labels after a world change (`CartographyWorkspace._regenerate_labels_when_ready`): a label is
+    /// placed once at its town's market, so it reads the exact table, which opening a save built on the main thread
+    /// (0.9 s at 384 cells).
+    #[func]
+    fn market_table_ready(&self) -> bool {
+        !self.params.civ.bank_sites || self.civ.is_none() || self.market_points_ready().is_some()
     }
 
     /// **Ruling HU: the map's markers read their table without building it on the calling thread**
@@ -2922,5 +2958,62 @@ mod tests {
         let (out, at) = finish_end(&orig, &moved, (2.0, 0.0), 1.0, &crosses, &|p| (p.0 - 5.0).abs() < 0.5);
         assert!(!at, "the straddling segment's crossing ends it at its own bank");
         assert!(out[0].0 >= 5.4, "on its own bank: {:?}", out[0]);
+    }
+
+    /// Protects queue item 2a (2026-11-30): the live map's roads are finished at their towns' markets from the table the
+    /// markers' job builds on its own thread (`WorldGen::market_points_ready`, `market_job_start`), where until then
+    /// opening a world built it on the main thread through `get_roads`. That is only right if the table a thread builds
+    /// is the one the calling thread builds: [`market_table`] over one snapshot of a generated world (seed 483920 at
+    /// 128 cells, every settlement laid out from its cell: no drawn river in the snapshot), on this thread and on a
+    /// spawned one, entry for entry. Controls: the world has settlements and the table moves some market off its cell
+    /// centre (so an empty or all-centre table is seen). The whole path through the shell (a fresh `WorldGen`'s exact
+    /// roads against the app's landed live ones) is `tools/marker_async_drive.gd`'s OPEN case.
+    #[test]
+    fn the_markers_table_a_thread_builds_is_the_one_built_in_place() {
+        let (gw, seed, width) = (128usize, 483920, 800.0);
+        let gh = crate::reference_grid_h(gw, false);
+        let mut p = crate::with_call_args(crate::params::defaults(), seed, width, gw, gh);
+        p.use_gpu = false;
+        p.civ.bank_sites = true;
+        let ws = cartalith_engine::generate_terrain(&p);
+        let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance);
+        let n = civ.settlements.len();
+        let snap = || MarketSnap {
+            field: ws.field.clone(),
+            flow: ws.flow_discharge.clone(),
+            order: ws.stream_order.clone(),
+            recv: ws.channels.as_ref().map(|c| c.recv.clone()),
+            water_bodies: civ.water_bodies.clone(),
+            settlements: civ.settlements.clone(),
+            ways: civ.ways.clone(),
+            gw,
+            gh,
+            sea_level: ws.sea_level,
+            map_width_km: width,
+            seed,
+            params: p.clone(),
+            map_water: None,
+            town_water: None,
+            resources: None,
+            drawn: Vec::new(),
+            setback: None,
+            extras: HashMap::new(),
+            faith: HashMap::new(),
+            urban_rules: None,
+            bank: None,
+            stretch: HashMap::new(),
+            frozen: vec![None; n],
+            cold: None,
+        };
+        let in_place = market_table(&snap());
+        let threaded = {
+            let s = snap();
+            std::thread::spawn(move || market_table(&s)).join().expect("the job's thread")
+        };
+        assert!(n > 0 && in_place.len() == n, "control: the world has settlements ({n})");
+        let moved = in_place.iter().zip(&civ.settlements).filter(|(m, s)| m.is_some_and(|m| m != (s.placement.x as f64 + 0.5, s.placement.y as f64 + 0.5))).count();
+        assert!(moved > 0, "control: some market stands off its cell centre");
+        assert_eq!(threaded, in_place, "the table built on a thread is the one built in place");
     }
 }

@@ -14,7 +14,10 @@ extends RefCounted
 ##   4. the change moved the table's key at all (the control: the job ran because the world changed);
 ##   5. the map's markers stand where the landed table puts them (the overlay re-asked when it landed);
 ## then 6. a ten-step sea-level drag runs one job at a time and settles on the exact markers, and 7. an export copy made
-## right after a change, before the job lands, bakes the exact markers (the last table differing is its control).
+## right after a change, before the job lands, bakes the exact markers (the last table differing is its control);
+## after the OPEN case, 8. the map's roads (drawn while the table was built, read again when it landed: queue item 2a,
+## 2026-11-30) are a separate `WorldGen`'s exact `get_roads()` for the same save (`_open_roads`). Each case also logs
+## what the change itself held the main thread for. Mutant for 8: `tools/roads_landed_mutant.py`.
 ## Env `HU_MAPFIRST=1` runs the map's own rebuild before the marker call (the app's order, queue item 2a (a)); `HU_GW`, `HU_GH`, `HU_SEED` size the world;
 ## the line printed per case then also carries the map's colour texture ms and the job's snapshot ms on the main thread (`snap_ms`).
 ## Against a build without the job (no `market_points_poll`: the state before this ruling) checks 1 to 3 FAIL, which
@@ -27,6 +30,8 @@ var _fails := 0
 ## was in this drive before, and pays for the geometry the map would have built.
 var _map_first := OS.get_environment("HU_MAPFIRST") == "1"
 var _map_ms := 0.0
+## Queue item 2a: how many of the map's roads carried `pending` right after the last case's change (`_case`).
+var _pending_after := 0
 
 
 func _check(ctx, what: String, cond: bool, detail: String = "") -> void:
@@ -86,7 +91,14 @@ func _case(ctx, app, bridge, name: String, change: Callable) -> void:
 	var wg = bridge.world_gen
 	var has_job: bool = wg.has_method("market_points_poll")
 	var s0: Dictionary = wg.market_points_stats()
+	## Queue item 2a (2026-11-30): what the change itself held the main thread for (an open's `refresh` read the roads,
+	## and through them built the markers' table, here).
+	var tc := Time.get_ticks_usec()
 	await change.call()
+	_pending_after = 0
+	for w in app.viewport.overlay._roads:
+		_pending_after += int((w as Dictionary).has("pending"))
+	ctx.log("%s: the change itself took %.0f ms; %d drawn roads wait on the table right after it" % [name, (Time.get_ticks_usec() - tc) / 1000.0, _pending_after])
 	_map_ms = 0.0
 	if _map_first:
 		var tm := Time.get_ticks_usec()
@@ -128,6 +140,42 @@ func _case(ctx, app, bridge, name: String, change: Callable) -> void:
 		if not (b is Vector2) or (b as Vector2).distance_to(at_ppc[i]) > 1e-4:
 			off += 1
 	_check(ctx, name + ": the map's markers stand where the landed table puts them", ppc > 0.0 and at_ppc.size() > 0 and off == 0, "%d of %d markers elsewhere at ppc %.3f" % [off, at_ppc.size(), ppc])
+
+
+## 8. Queue item 2a (2026-11-30): after an open the live map drew its roads without the markers' table
+## (`WorldGen.get_roads_live`: ends that wait on it carry `pending`) and read them again when the job landed
+## (`EngineBridge.roads_landed`). Once settled, the map's roads are the exact ones: entry for entry what a SEPARATE
+## `WorldGen` that opened the same save answers from `get_roads()`, whose table is built in place on this thread
+## (an independent build, not the cache the job filled). Controls: some road ends at a town's market (`town_a`/`town_b`,
+## so the table was read at all) and the save's roads are not empty. Mutant: `EngineBridge._market_poll` never emitting
+## `roads_landed` (`tools/roads_landed_mutant.py`) leaves the map's roads pending and turns both checks red.
+func _open_roads(ctx, app, bridge, path: String) -> void:
+	## The control: right after the open the map drew roads that waited on the table (the path under test ran).
+	_check(ctx, "OPEN ROADS: right after the open some drawn road waited on the table (the control)", _pending_after > 0, "%d" % _pending_after)
+	var ov = app.viewport.overlay
+	for _g in 200:
+		if not bridge._market_polling:
+			break
+		await ctx.wait(0.1)
+	var drawn: Array = ov._roads
+	var pending := 0
+	for w in drawn:
+		pending += int((w as Dictionary).has("pending"))
+	var fresh = ClassDB.instantiate("WorldGen")
+	var r: Dictionary = fresh.project_open(path)
+	var tq := Time.get_ticks_usec()
+	var exact: Array = fresh.get_roads() if bool(r.get("ok", false)) else []
+	var exact_ms := (Time.get_ticks_usec() - tq) / 1000.0
+	var at_market := 0
+	var off := 0
+	for i in exact.size():
+		var e: Dictionary = exact[i]
+		at_market += int(e.has("town_a")) + int(e.has("town_b"))
+		if i >= drawn.size() or (drawn[i] as Dictionary) != e:
+			off += 1
+	ctx.log("OPEN ROADS: %d drawn, %d still pending; a separate WorldGen's exact roads %d (%.0f ms in place), %d ends at a market, %d differ from the map's" % [drawn.size(), pending, exact.size(), exact_ms, at_market, off])
+	_check(ctx, "OPEN ROADS: no road on the map still waits on the table", drawn.size() > 0 and pending == 0, "%d pending" % pending)
+	_check(ctx, "OPEN ROADS: the map's roads are a separate in-place build's, entry for entry (ends at a market: the control)", exact.size() > 0 and at_market > 0 and drawn.size() == exact.size() and off == 0, "%d of %d differ" % [off, exact.size()])
 
 
 ## 6. A sea-level drag (ten steps 100 ms apart, the map asking after each) starts one job at a time, not one per step,
@@ -229,6 +277,7 @@ func run(ctx) -> void:
 		bridge.sculpt_commit("Ruling HU drive"))
 	await _case(ctx, app, bridge, "OPEN the save made before the sea-level move", func() -> void:
 		bridge.load_save(path))
+	await _open_roads(ctx, app, bridge, path)
 	var hug: bool = bool(bridge.world_gen.get_params().get("urban_wall_hug", false))
 	await _case(ctx, app, bridge, "PARAMETER WRITE urban_wall_hug", func() -> void:
 		bridge.param_write("urban_wall_hug", not hug))

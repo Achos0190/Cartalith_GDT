@@ -754,6 +754,10 @@ func setup(bridge: EngineBridge) -> void:
 	## again when the world's `civ.bank_sites` switch is flipped (no regenerate: the switch moves no settlement).
 	overlay.set_bank_resolver(_bridge.settlement_bank_offsets)
 	_bridge.bank_params_changed.connect(overlay.bank_stale)
+	## Queue item 2a (2026-11-30): the live map's roads never build the markers' table here (`refresh`, `roads(false)`);
+	## an export copy reads the exact ones, and the drawn ones are read again when the table lands.
+	overlay.set_roads_source(_bridge.roads)
+	_bridge.roads_landed.connect(_on_roads_landed)
 	## AP-5 (Ruling CQ Q3): the engine's feature-icon switch, before any
 	## texture is built (the bridge applies it at every build).
 	bridge.feature_icon_overlay = PACK_FEATURE_ICONS
@@ -3461,6 +3465,12 @@ func _chrome(preset: int, align: int, scrim: bool = true) -> Label:
 
 # -- Refresh ------------------------------------------------------------------
 
+## Queue item 2a (2026-11-30): the markers' table the live roads waited on has landed (`EngineBridge.roads_landed`):
+## the drawn roads are read again, now finished at their towns' markets, the answer `get_roads` gives. Only the roads.
+func _on_roads_landed() -> void:
+	if _engine_readable():
+		overlay.set_roads(_bridge.roads(false))
+
 ## Repaints the whole view from the engine after a world change: base, territory and province
 ## textures, debug layer, overlay data (settlements, roads, sea routes, rivers, faction colours, traits,
 ## manual routes, journey markers), map width and zoom limit, then resets the camera to fit. Does nothing
@@ -3479,7 +3489,10 @@ func refresh() -> void:
 	## `set_debug_layer` clears itself if the new world cannot answer it.
 	set_debug_layer(_debug_view)
 	var g := _bridge.grid_size()
-	overlay.set_civ_data(_bridge.settlements(), _bridge.roads(),
+	## `roads(false)`: queue item 2a (2026-11-30). Opening a world used to build the markers' table here, on the main
+	## thread, to finish each road at its town's market (3.6 to 7.7 s at 2 048 cells); now the table is built on its
+	## thread and the roads are read again when it lands (`_on_roads_landed`).
+	overlay.set_civ_data(_bridge.settlements(), _bridge.roads(false),
 		_bridge.sea_routes(), g.x, g.y, _bridge.border_inset_frac())
 	## Ruling GO's O4: the drawn border line rides with the territory wash.
 	if overlay.has_method("set_border_lines"):

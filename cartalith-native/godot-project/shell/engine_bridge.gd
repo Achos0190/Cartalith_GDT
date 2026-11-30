@@ -43,7 +43,10 @@ signal urban_params_changed()
 ## `viewport_host.gd::setup` has the overlay ask for its markers' bank points again. Ruling HU: also emitted when the
 ## markers' table lands from its thread (`_market_poll`), for the same re-ask.
 signal bank_params_changed()
-signal world_loaded()              ## A save or asset pack changed the world.
+## Queue item 2a (2026-11-30): the markers' table that the live map's roads (`roads(false)`) waited on has landed
+## (`_market_poll`); `ViewportHost._on_roads_landed` reads the roads again, now exact.
+signal roads_landed()
+signal world_loaded()             ## A save or asset pack changed the world.
 ## Counts the changes that hand the engine a DIFFERENT world (and so a fresh `InfraTools`): a generate, a save opened, a world
 ## closed, an import, a region resampled. Bumped before the signals fire. `world_loaded` alone cannot tell these from an applied
 ## asset pack, a fjord carve or a centring, which keep the world and its open Way/Route draft: a handler that must discard
@@ -1522,12 +1525,42 @@ func settlements() -> Array:
 ## `WorldGen.get_roads`: the generated (and committed manual) ways, one dictionary
 ## each with smoothed `points`; sea lanes are in `sea_routes()`.
 ##
+## Queue item 2a (2026-11-30): with `wait` false (the live map, `ViewportHost.refresh`) it is
+## `WorldGen.get_roads_live`, which never builds the markers' table on this thread (opening a world
+## did, 3.6 to 7.7 s at 2 048 cells): a way whose end waits on it carries `pending`, the table is built
+## on its thread, and `_market_poll` emits `roads_landed` when it lands. `wait` true (every other
+## caller, an export) is the exact answer, built here if need be.
+##
 ## Answers its empty default while `generating`: the worker holds `WorldGen`, and any
 ## `#[func]` call then is the `bind() failed` panic (see `param_get`).
-func roads() -> Array:
+func roads(wait := true) -> Array:
 	if generating:
 		return []
-	return world_gen.get_roads()
+	if wait or not _has("get_roads_live"):
+		return world_gen.get_roads()
+	var r: Array = world_gen.get_roads_live()
+	if r.any(func(w): return (w as Dictionary).has("pending")):
+		_roads_pending = true
+		_market_poll()
+	return r
+
+## Queue item 2a (2026-11-30): whether the markers' table the exact readers need (the generated labels) is built for
+## the world as it stands (`WorldGen.market_table_ready`, which starts its job if none runs; `_market_poll` lands it).
+## False while generating (the worker holds `WorldGen`); true against a binary without it, which builds the table in
+## place as before.
+func market_table_ready() -> bool:
+	if generating:
+		return false
+	if not _has("market_table_ready"):
+		return true
+	var ok: bool = world_gen.market_table_ready()
+	if not ok:
+		_market_poll()
+	return ok
+
+## Queue item 2a: the live roads were answered with ends waiting on the markers' table (`roads(false)`);
+## `_market_poll` clears it and emits `roads_landed` once the table's job has landed or none runs.
+var _roads_pending := false
 
 ## `WorldGen.get_sea_routes`: sea-lane routes, same shape as `roads()` minus the way
 ## type.
@@ -1744,7 +1777,8 @@ var _market_polling := false
 ## report 2026-11-23 (b)), the bank points for one zoom step (`WorldGen.bank_points_poll`); each answers 0 running,
 ## 1 landed, 2 none. Each landing emits `bank_params_changed`, which makes the map ask for its markers again
 ## (`MapOverlay.bank_stale`), and that ask finds the landed table or starts the next job; the wait ends when
-## neither job runs.
+## neither job runs and no roads wait on the table (queue item 2a: `roads_landed`, emitted once the table's job has
+## landed or none runs).
 func _market_poll() -> void:
 	if _market_polling or not is_inside_tree():
 		return
@@ -1758,7 +1792,12 @@ func _market_poll() -> void:
 			b = world_gen.bank_points_poll() if bank else 2
 		if m == 1 or b == 1:
 			bank_params_changed.emit()
-		if m == 2 and b == 2:
+		## Queue item 2a: the roads that waited on the table are read again (a re-read may wait on a new job and set
+		## `_roads_pending` again, which keeps this loop running).
+		if _roads_pending and m != 0:
+			_roads_pending = false
+			roads_landed.emit()
+		if m == 2 and b == 2 and not _roads_pending:
 			break
 		await get_tree().create_timer(0.05).timeout
 	_market_polling = false

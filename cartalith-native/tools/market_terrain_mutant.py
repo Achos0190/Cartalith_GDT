@@ -4,7 +4,7 @@
 
 `<scratch root>` is a root `fennara_drive.scratch_shell` made (its `godot-project` copy is mutated, never the repository's).
 The one exact literal of `EngineBridge._market_poll` that ends the wait only when neither job runs
-(`if m == 2 and b == 2:`) is replaced by one that ends it at once, so `market_points_poll` / `bank_points_poll` are asked
+(`if m == 2 and b == 2 and not _roads_pending:` since queue item 2a's roads wait, 2026-11-30) is replaced by one that ends it at once, so `market_points_poll` / `bank_points_poll` are asked
 once, find the job still running and are never asked again: a table never lands. The drive must then FAIL ("a table
 landed from the job" and "the settled markers are the exact ones"). The literal must occur exactly once (BUILD_ERROR is
 reported apart from SURVIVED); the file is restored in a `finally`, and its hash is checked against the one taken before.
@@ -17,7 +17,7 @@ spec = importlib.util.spec_from_file_location("fd", str(pathlib.Path(__file__).r
 fd = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(fd)
 target = root / "godot-project" / "shell" / "engine_bridge.gd"
-OLD = "\t\tif m == 2 and b == 2:\n\t\t\tbreak\n"
+OLD = "\t\tif m == 2 and b == 2 and not _roads_pending:\n\t\t\tbreak\n"
 NEW = "\t\tif true:\n\t\t\tbreak\n"
 orig = target.read_text(encoding="utf-8")
 h = hashlib.sha256(orig.encode()).hexdigest()

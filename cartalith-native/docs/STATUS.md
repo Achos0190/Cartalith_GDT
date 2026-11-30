@@ -1078,8 +1078,34 @@ terrain changes by real input on desktop (mouse), tablet and phone (touch): the 
 and a sculpt stroke drawn and committed by its button; after each, no table on the main thread, the settled markers are the exact
 ones and the rivers are drawn (PASS on all three; frames opened). Its mutant (`tools/market_terrain_mutant.py`, `_market_poll`
 never landing a job) fails four checks. Not moved, and why: the river geometry and the stroke index (the map's own cache, built
-first by its colour texture), and the drive's OPEN case (`get_roads` -> `route_drawn`, an exact table by design). Evidence:
+first by its colour texture), and the drive's OPEN case (built since: the next entry). Evidence:
 `docs/evidence/zoom-regression-2026-11-23/market_terrain_2026-11-29.txt`.
+
+### Zoom regression: the open's markers' table (2026-11-30)
+
+Opening a saved world no longer builds the markers' table (`market_points`) on the main thread (queue item 2a, the drive's
+OPEN case). Two readers built it there, found with a temporary backtrace in `market_landed`: the roads (`get_roads` ->
+`route_drawn` finishes each end at its town's market, read by `ViewportHost.refresh` and by `InfrastructureWorkspace`'s
+readouts) and the generated labels (`labels_generate` -> `settlement_points`, from `CartographyWorkspace._on_world_changed`).
+Now the live map reads `WorldGen.get_roads_live`: with the table not built it starts the markers' job
+(`bank_site::WorldGen::market_points_ready`, the same `market_job_start`) and answers each way that ends at a town carried
+onto it but not finished, marked `pending`; `EngineBridge._market_poll` emits `roads_landed` when the job lands and
+`ViewportHost._on_roads_landed` reads them again (`MapOverlay.set_roads`), then `get_roads`' own answer, which is never
+finished from any table but the exact one. The infrastructure readouts read the live roads (names, kinds, lengths, point
+counts); the labels wait for the table (`WorldGen.market_table_ready`, `CartographyWorkspace._regenerate_labels_when_ready`;
+at once when it is warm, as after a generate); an export copy made while roads wait reads the exact ones
+(`MapOverlay.set_roads_source`). `get_roads` stays exact for every other caller. A landed table is the in-place one:
+`the_markers_table_a_thread_builds_is_the_one_built_in_place` (seed 483920 at 128 cells), and through the shell the map's
+landed roads equal, entry for entry, a separate `WorldGen`'s `get_roads()` for the same save (built in place): 237 of 237
+at 384 cells, 243 of 243 at 2 048. `tools/marker_async_drive.gd` (desktop, seed 483920; cargo/rustc of other lanes beside
+every run): the OPEN case passes (no table on the main thread, the job's table landed; every road pending right after the
+open, none after); the open itself held the main thread 1 657 and 1 832 ms before and 602 and 651 after at 384 x 288,
+7 142 and 10 601 before and 4 004 and 4 358 after at 2 048 x 1 311 (the job's table 2.5 to 3.0 s off the thread there; the
+4 s left is the open's other work, not traced). Real input (`tools/open_roads_drive.gd`, the start screen's row clicked on
+desktop and tapped on the phone): PASS on both, 236 roads pending right after the open, 0 after, the landed roads the
+separate build's; frames at the fit and at x16 on Zafashkadrest opened (roads meet the markers). Mutant
+(`tools/roads_landed_mutant.py`, no `roads_landed`): KILLED, 236 roads left pending. `tools/market_terrain_mutant.py`'s
+literal follows the poll's new end test. Evidence: `docs/evidence/zoom-regression-2026-11-23/open_roads_2026-11-30.txt`.
 
 ### Documentation restructure, Ruling IG (2026-11-29)
 
