@@ -105,5 +105,5 @@
     "deny_models_override_marker": "FABLE-ALLOWED"
   },
   "stale_agent_hours": 8,
-  "deny_reason": "owner: Fable only where the owner allows it (complex terrain, rivers, settlement placement, world-scale terrain); put FABLE-ALLOWED in the brief"
+  "deny_reason": "owner 2026-11-30: Fable only for world-scale terrain (after the refactor) and part of the refactor on Ultracode; put FABLE-ALLOWED in those briefs"
 }

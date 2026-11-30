@@ -17,9 +17,9 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
 3. **Builds only when the owner asks.** Built 2026-11-30: v.26.11.30-003 from `8dd62d13` (Ruling IL, IA-0 to IA-7, TL-5's `urban_snap_inputs`, the civ rows, the Context panel fix) -- APK and signed installer in the D: folder (STATUS "Build"), not installed on any device. Device checks due: install it on the 6T and the Pad; vault connect on the Pad and 6T (`908b2fd1`'s four steps; delete the 6T's empty `CartalithScratchVault` after), routes at zoom, the TL-5 arm64 town.  **Asked 2026-11-30 22:05: v.26.11.30-004 (APK + signed installer) once the phone batch (Ruling IN item 4 and the phone-scaling leftovers) has landed.**
 4. **The small open rows** (each under its area below): Ruling GB's leftover towns (re-measured 2026-11-30; the row under Towns has today's figures).
 5a. **Ruling IA: done** (IA-0 to IA-7, 2026-11-30; STATUS "Menu reorganisation IA-…"). Leftovers: Shift+J as a row accelerator, the icon card's Show settlement / Show landmark rows, a ☆ on the phone's selection sheet, three Rust "point of interest" strings (the vault folder per Ruling IN).
-6. **The codebase refactor** (`CODEBASE_REFACTOR_PROPOSAL.md`; inventory `CODEBASE_INVENTORY.md`). It absorbs the
+6. **The codebase refactor** (`CODEBASE_REFACTOR_PROPOSAL.md`; inventory `CODEBASE_INVENTORY.md`). It absorbs the **Owner 2026-11-30: part of it is run by Fable on Ultracode (a multi-agent Workflow) when the time comes.**
    serial generation floor (Ruling FL item 3, see Performance).
-7. **World-scale terrain** (`WORLD_SCALE_TERRAIN_PLAN.md`; parked until the refactor). It absorbs ZR's no-go decision
+7. **World-scale terrain** (`WORLD_SCALE_TERRAIN_PLAN.md`; parked until the refactor). It absorbs ZR's no-go decision **Owner 2026-11-30: built with Fable, after the refactor.**
    and FG's open bars (see Terrain).
    - Ruling FH: the save prompt for refined levels and the disk-cap setting (parked here, since ZR is a no-go).
    - Ruling GV (cut-out modes and provenance; folded into the plan, parked with it): a `region_source` manifest, a generation-rules version and field digest in every save, cell units in ground units, a warning on Generate over a region world, Regenerate region from source (plan §9). Free B (Re-simulate region) dropped by the owner.
