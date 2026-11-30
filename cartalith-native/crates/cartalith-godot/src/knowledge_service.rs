@@ -228,6 +228,8 @@ pub fn execute(idx: &KnowledgeIndex, call: &KnowledgeCall) -> Value {
     }
 }
 
+/// Tests of the knowledge service over a scratch Vault and a small invented world: the three tools end to end through the
+/// real index. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -238,6 +240,8 @@ mod tests {
 
     const BOTH: KnowledgeSources = KnowledgeSources { world: true, vault: true };
 
+    /// Test helper: a fresh, empty scratch directory under the system temp dir, named by `tag` and the process id so parallel
+    /// tests never share one.
     fn scratch(tag: &str) -> PathBuf {
         let p = std::env::temp_dir().join(format!("cartalith-knowledge-service-{tag}-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&p);
@@ -245,12 +249,15 @@ mod tests {
         p
     }
 
+    /// Test helper: writes `text` at `rel` under `root`, creating the parent directories.
     fn put(root: &Path, rel: &str, text: &str) {
         let p = root.join(rel);
         std::fs::create_dir_all(p.parent().unwrap()).unwrap();
         std::fs::write(p, text).unwrap();
     }
 
+    /// Test helper: a three-settlement world (Kelvhold, whose population is `pop`, Rhenmark and Dunmere), one faction and one
+    /// grain flow from Kelvhold to Rhenmark. The names are invented fixtures, not generator output.
     fn world(pop: u32) -> WorldInput {
         let st = |id: i64, name: &str, p: u32| SettlementIn { id, name: name.into(), kind: "town".into(), population: p, faction: 1, ..Default::default() };
         WorldInput {
@@ -262,12 +269,16 @@ mod tests {
         }
     }
 
+    /// Test helper: three notes under `root`, two places that link each other and a `DM/` note holding a spoiler line, which
+    /// the exclusion tests look for.
     fn vault(root: &Path) {
         put(root, "Places/Kelvhold.md", "# Kelvhold\nThe harbour was walled in 1204. See [[Rhenmark]].\n");
         put(root, "Places/Rhenmark.md", "# Rhenmark\nA market town.\n");
         put(root, "DM/Plot.md", "# Plot\nthe secret ending involves Kelvhold treachery\n");
     }
 
+    /// Test helper: a [`KnowledgeState`] built over the scratch Vault and the optional world with sources `s`, plus the scratch
+    /// root.
     fn state(tag: &str, w: Option<&WorldInput>, s: KnowledgeSources) -> (KnowledgeState, PathBuf) {
         let root = scratch(tag);
         vault(&root);
@@ -277,6 +288,8 @@ mod tests {
         (k, root)
     }
 
+    /// Test helper: executes `call` against the index and passes the answer through `sanitize`, as the live path does, so the
+    /// result is what the model would see.
     fn run(k: &KnowledgeState, call: &KnowledgeCall, s: KnowledgeSources) -> Value {
         sanitize(call, &execute(k.index().unwrap(), call).to_string(), s).body
     }

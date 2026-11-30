@@ -825,15 +825,18 @@ pub mod fuzz {
     /// on every run and a failure names a reproducible case.
     struct Rng(u64);
     impl Rng {
+        /// The next value of a xorshift64* generator (shifts 12, 25, 27, multiplier 0x2545F4914F6CDD1D) [recalled]: a fixed, seedable stream so the fuzz corpus is the same on every run.
         fn next(&mut self) -> u64 {
             self.0 ^= self.0 >> 12;
             self.0 ^= self.0 << 25;
             self.0 ^= self.0 >> 27;
             self.0.wrapping_mul(0x2545_F491_4F6C_DD1D)
         }
+        /// A uniformly chosen element of `xs`; `xs` must not be empty.
         fn pick<'a, T>(&mut self, xs: &'a [T]) -> &'a T {
             &xs[(self.next() % xs.len() as u64) as usize]
         }
+        /// A float in `[0, 1)` from the top 53 bits of the next value.
         fn unit(&mut self) -> f64 {
             (self.next() >> 11) as f64 / (1u64 << 53) as f64
         }
@@ -944,11 +947,13 @@ pub mod fuzz {
 
 }
 
+/// Tests of the settings catalogue, plus the fixture the other modules' tests share (`fixture`, `WORKED`). Test code only.
 #[cfg(test)]
 pub(crate) mod tests {
     use super::*;
     use super::fuzz::{applies_nothing, hostile_corpus, valid_corpus};
 
+    /// Test helper: a catalogue row with the given key, group, kind, range, current value and regeneration class, a step of 1 for integers and 0.01 otherwise, and placeholder label and description.
     fn row(key: &str, group: &str, kind: Kind, min: f64, max: f64, cur: PValue, regen: Regen) -> Row {
         Row {
             key: key.into(),
@@ -995,6 +1000,7 @@ pub(crate) mod tests {
         Catalogue { rows, excluded: vec!["use_gpu".into(), "geology_model".into()], groups }
     }
 
+    /// Test helper: the three groups the worked example opens (weather, world, tectonics).
     fn opened() -> Vec<String> {
         vec!["weather".into(), "world".into(), "tectonics".into()]
     }
@@ -1007,7 +1013,7 @@ pub(crate) mod tests {
     {"key":"peak_m","value":2800,"reason":"Lower the vertical scale by 30 percent."},
     {"key":"tect.alpha","value":0.65,"reason":"Weight the tectonic signal less."}]}"#;
 
-    /// Protects the worked example (scope LLM-6b bar): step 4 round-trips to
+    /// Protects: the worked example (scope LLM-6b bar): step 4 round-trips to
     /// exactly the five changes with the shown old and new values, none rejected,
     /// and the cost note splits 4 climate refreshes from 1 full Generate.
     #[test]
@@ -1039,7 +1045,7 @@ pub(crate) mod tests {
         );
     }
 
-    /// Protects the failing variant (scope s.5b.3 step 6): an unknown key, an
+    /// Protects: the failing variant (scope s.5b.3 step 6): an unknown key, an
     /// out-of-range number, a string for an int, an excluded key and a duplicate
     /// give five verdicts with the right rules and ZERO valid changes, and the
     /// outcome rule asks for the one retry.
@@ -1068,7 +1074,7 @@ pub(crate) mod tests {
         assert_eq!(v.feedback()["errors"].as_array().unwrap().len(), 6);
     }
 
-    /// Protects V3 and V10's boundaries as literals: 12 changes pass and 13 are
+    /// Protects: V3 and V10's boundaries as literals: 12 changes pass and 13 are
     /// refused WHOLE (not truncated); `max` itself passes and the next float above
     /// it fails; `min` passes and just below fails. MUTATION: 12 -> 13, `>` -> `>=`.
     #[test]
@@ -1096,7 +1102,7 @@ pub(crate) mod tests {
         assert_eq!(one("0.1200000000001").noop.len(), 1, "within 1e-9");
     }
 
-    /// Protects V8 for ints and bools: `3` and `3.0` pass, `3.5` fails, never
+    /// Protects: V8 for ints and bools: `3` and `3.0` pass, `3.5` fails, never
     /// rounded; a bool takes only JSON true/false, not 0/1/"true".
     #[test]
     fn types_are_never_coerced() {
@@ -1114,7 +1120,7 @@ pub(crate) mod tests {
         assert!(one("tect.orogen_relief", "false").valid[0].advanced, "advanced tag carried");
     }
 
-    /// Protects V1 and V2: not JSON, NaN/Infinity tokens, an overflowing 1e999,
+    /// Protects: V1 and V2: not JSON, NaN/Infinity tokens, an overflowing 1e999,
     /// a non-object, too deep, too large; changes missing/not array/empty.
     #[test]
     fn structural_failures() {
@@ -1140,7 +1146,7 @@ pub(crate) mod tests {
         }
     }
 
-    /// Protects V12: a reason is cut at 240 characters, control characters are
+    /// Protects: V12: a reason is cut at 240 characters, control characters are
     /// blanked, and a URL or markup stays plain text (never removed, never a link).
     #[test]
     fn reasons_are_inert() {
@@ -1154,7 +1160,7 @@ pub(crate) mod tests {
         assert_eq!(c.validate_text(t, &opened()).valid[0].reason.as_deref(), Some("see [url]http://x.test[/url] <b>now</b>"));
     }
 
-    /// Protects V6's per-turn rule: a real, offered key in a group the model did
+    /// Protects: V6's per-turn rule: a real, offered key in a group the model did
     /// not open is refused, and the same key passes once its group is open.
     #[test]
     fn a_key_outside_the_opened_groups_is_refused() {
@@ -1164,7 +1170,7 @@ pub(crate) mod tests {
         assert_eq!(c.validate_text(t, &["civ".to_owned()]).valid.len(), 1);
     }
 
-    /// Protects the schema: at most three known groups, an unknown group names
+    /// Protects: the schema: at most three known groups, an unknown group names
     /// every valid one, entries carry desc/current/default, ints are written as
     /// ints, an absent current is OMITTED (never 0), excluded keys never appear,
     /// and the set tool's enum is exactly the shown keys.
@@ -1191,7 +1197,7 @@ pub(crate) mod tests {
         assert!(c.system_prompt().contains("  weather         weather things"));
     }
 
-    /// Protects V13's wording and order as literals.
+    /// Protects: V13's wording and order as literals.
     #[test]
     fn availability() {
         assert_eq!(apply_blocked(false, false), None);
@@ -1200,7 +1206,7 @@ pub(crate) mod tests {
         assert!(apply_blocked(true, true).unwrap().contains("generating"));
     }
 
-    /// Protects `problems()`: a missing desc, a missing blurb, a widened max that
+    /// Protects: `problems()`: a missing desc, a missing blurb, a widened max that
     /// puts the default outside, and an excluded key that is offered are each
     /// reported, and the sound fixture reports nothing.
     #[test]
@@ -1215,7 +1221,7 @@ pub(crate) mod tests {
         assert_eq!(d.problems().len(), 6, "{:?}", d.problems()); // desc, blurb, excluded, and the bad range plus the default and current it strands
     }
 
-    /// Protects the LLM-6b fuzz bar on the fixture: at least 500 hostile
+    /// Protects: the LLM-6b fuzz bar on the fixture: at least 500 hostile
     /// proposals, every family of the table present, 100% applying nothing; and
     /// a generated valid set 100% accepted with no rejection (so a validator that
     /// rejects everything fails). The real-row run is in `cartalith-godot`'s

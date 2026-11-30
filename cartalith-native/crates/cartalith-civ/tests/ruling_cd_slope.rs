@@ -31,11 +31,17 @@ use std::collections::HashMap;
 
 use cartalith_civ::{JpLegCalc, JpPlan, JpRoadCell, JpWorld};
 
+// Grid width of the fixture world: 30 cells (the module doc's 30 x 12). A fixture size, source not recorded.
 const W: usize = 30;
+// Grid height: 12 cells.
 const H: usize = 12;
+// The row the route runs along, the middle of the 12.
 const ROW: usize = 6;
+// Sea level, below every fixture height so all of it is land (the module doc).
 const SEA: f64 = 0.40;
+// The world's peak, metres: the module doc's 8000 m, chosen so `STEP` gives an exact 0.1 grade.
 const PEAK_M: f64 = 8000.0;
+// Cell size, kilometres: the module doc's 2 km cells.
 const CELL_KM: f64 = 2.0;
 /// Height step per cell for a grade of 0.1: `0.1 x 0.60 x 2000 / 8000`.
 const STEP: f32 = 0.015;
@@ -108,10 +114,12 @@ impl Sl {
     }
 }
 
+/// The eastbound route: one point per cell along `ROW` from x = 3 to 26, climbing when the fixture rises west to east.
 fn east() -> Vec<(f64, f64)> {
     (3..=26).map(|x| (x as f64, ROW as f64)).collect()
 }
 
+/// The same route reversed, westbound, so a Tobler-asymmetric term must plan it differently.
 fn west() -> Vec<(f64, f64)> {
     east().into_iter().rev().collect()
 }
@@ -143,6 +151,7 @@ struct Planned {
     days: f64,
 }
 
+/// Test helper: plans `pts` on the fixture with or without the slope term, asserting the premise that it derives exactly one uniform land stage, and returns that stage's figures.
 fn plan_on(s: &Sl, road: &HashMap<(i64, i64), JpRoadCell>, slope: bool, pts: &[(f64, f64)]) -> Planned {
     let w = s.world(road, slope);
     let jp = cartalith_civ::jp_plan(&w, pts, &JpPlan::default(), &HashMap::new(), &|_, _| 1.0).expect("the fixture route plans");

@@ -214,11 +214,12 @@ pub fn plan_phone(local_selected: bool, class: Option<HostClass>) -> GpuPlan {
     GpuPlan { warn: true, headline, detected, effect, switch: false, target: None }
 }
 
+/// Tests of the GPU advice at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects the LLM-10 phone form: it never switches, always names the
+    /// Protects: the LLM-10 phone form: it never switches, always names the
     /// class, and never carries desktop advice. MUTATION: return `switch:
     /// true` for SameMachine, or reuse the desktop headline or display note,
     /// and a row goes red.
@@ -246,6 +247,7 @@ mod tests {
         assert!(!off.warn && off.headline.is_empty() && off.detected.is_empty() && off.effect.is_empty());
     }
 
+    /// Test helper: a three-adapter machine, a discrete NVIDIA card, an integrated AMD part and a software adapter.
     fn rig() -> Vec<Adapter> {
         vec![
             Adapter { key: "10de:2684:RTX".into(), kind: "discrete".into() },

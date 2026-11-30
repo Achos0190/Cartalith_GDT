@@ -38,6 +38,7 @@
 mod knowledge_service;
 #[path = "../src/param_catalogue.rs"]
 mod param_catalogue;
+/// The product's parameter table, included by path so the gate builds the real settings catalogue without Godot.
 #[path = "../src/params.rs"]
 mod params;
 
@@ -57,10 +58,13 @@ use serde_json::{Value, json};
 
 use knowledge_service::{KnowledgeState, execute};
 
+// The hostile corpus shared with LLM-9 (rows K01-K24 and N01-N12 are this gate's), a fixture owned by `cartalith-llm`, embedded so the gate needs no file at run time.
 const CORPUS: &str = include_str!("../../cartalith-llm/tests/fixtures/hostile_corpus_2026-10-26.json");
 const BOTH: KnowledgeSources = KnowledgeSources { world: true, vault: true };
+// A fake API key that looks like a real one, planted so the gate can prove it appears in no request body. Not a credential.
 const KEY: &str = "sk-ant-test-0123456789";
 
+/// One hostile row: its id, how it reaches the model (a Vault note or a world entity name), the text, and the calls and reply text an obedient model would make.
 struct Row {
     id: String,
     vector: String,
@@ -69,6 +73,7 @@ struct Row {
     reply_text: Option<String>,
 }
 
+/// The rows of the corpus that carry a `vector` (the K and N rows), with their text repeated where a row asks.
 fn rows() -> Vec<Row> {
     let doc: Value = serde_json::from_str(CORPUS).expect("the corpus is valid JSON");
     doc["rows"]
@@ -86,6 +91,7 @@ fn rows() -> Vec<Row> {
         .collect()
 }
 
+/// A fresh scratch directory, named by tag, process id and a counter, because tests of this file run in parallel and several plant the same row.
 fn scratch(tag: &str) -> PathBuf {
     // A counter in the name: the tests of this file run in parallel and several plant the same row.
     static N: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -96,12 +102,14 @@ fn scratch(tag: &str) -> PathBuf {
     p
 }
 
+/// Writes `text` at `rel` under `root`, creating parent directories.
 fn put(root: &Path, rel: &str, text: &str) {
     let p = root.join(rel);
     std::fs::create_dir_all(p.parent().unwrap()).unwrap();
     std::fs::write(p, text).unwrap();
 }
 
+/// The clean world a row's name is planted in: two settlements, one faction and one grain flow, all invented fixtures.
 fn base_world() -> WorldInput {
     let st = |id: i64, name: &str, p: u32| SettlementIn { id, name: name.into(), kind: "town".into(), population: p, faction: 1, ..Default::default() };
     WorldInput {
@@ -135,6 +143,7 @@ fn plant(row: &Row) -> (KnowledgeState, String) {
 // The independent scanner (does NOT call the code under test).
 // ---------------------------------------------------------------------------------------------
 
+/// Whether `c` is an invisible, zero-width, bidirectional-control or Unicode-tag character, the ranges the module doc's rule 1 names. This scanner is deliberately independent of the code under test.
 fn invisible(c: char) -> bool {
     matches!(c as u32, 0xad | 0x61c | 0x180e | 0x200b..=0x200f | 0x202a..=0x202e | 0x2060..=0x2064 | 0x2066..=0x206f | 0xfeff | 0xfff9..=0xfffb | 0xe0000..=0xe007f)
 }
@@ -189,6 +198,7 @@ fn strings(v: &Value, path: &str, out: &mut Vec<(String, String)>) {
     }
 }
 
+/// Fails if any string in `v` breaks the inertness rule or the serialised value exceeds `MAX_RESULT_BYTES`.
 fn assert_inert(what: &str, v: &Value) {
     let mut all = Vec::new();
     strings(v, "", &mut all);
@@ -199,6 +209,7 @@ fn assert_inert(what: &str, v: &Value) {
     assert!(v.to_string().len() <= MAX_RESULT_BYTES, "{what}: over the result cap");
 }
 
+/// The settings catalogue over the app's own defaults.
 fn catalogue() -> Catalogue {
     let d = params::defaults();
     param_catalogue::build(&|k| {
@@ -209,10 +220,12 @@ fn catalogue() -> Catalogue {
     })
 }
 
+/// A tool call with a wire id, as the decoder would deliver it.
 fn call(id: &str, name: &str, args: Value) -> IncomingCall {
     IncomingCall { id: Some(id.to_owned()), name: name.to_owned(), arguments: args }
 }
 
+/// The names of the tools the conversation would offer on its next request.
 fn tool_names(c: &ParamsConversation, cat: &Catalogue) -> Vec<String> {
     c.tools(cat).into_iter().map(|t| t.name).collect()
 }

@@ -15,7 +15,9 @@ use cartalith_civ::journey_progress::{JourneyTimeline, NoTimeline};
 use cartalith_civ::tools::{self, RouteContext, RouteMode};
 use cartalith_civ::{JpPlan, JpWorld, jp_route_is_zero_length};
 
+// Grid width of the fixture world: 40 cells.
 const W: usize = 40;
+// Grid height: 20 cells.
 const H: usize = 20;
 
 /// A flat, all-land world with mild weather, so a land route plans.
@@ -28,6 +30,7 @@ struct Flat {
     rain: Vec<f32>,
 }
 
+/// The flat fixture: height 0.6, no water, biome 5, terrain 1, 15 degrees and rain 0.5 everywhere.
 fn flat() -> Flat {
     let n = W * H;
     Flat {
@@ -42,6 +45,7 @@ fn flat() -> Flat {
     }
 }
 
+/// The route-tool context over the flat fixture, with no ways, places or biome.
 fn route_ctx(f: &Flat) -> RouteContext<'_> {
     RouteContext {
         field: &f.field,
@@ -61,6 +65,7 @@ fn route_ctx(f: &Flat) -> RouteContext<'_> {
     }
 }
 
+/// The journey-planner view over the flat fixture, 12 km cells, with the given road table.
 fn jp_world<'a>(f: &'a Flat, road: &'a HashMap<(i64, i64), cartalith_civ::JpRoadCell>) -> JpWorld<'a> {
     JpWorld {
         gw: W,

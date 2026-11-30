@@ -65,6 +65,7 @@ fn world(gw: usize, gh: usize, seed: u64, lakes: &[(f64, f64, f64)]) -> World {
     World { field, wb, gw, gh }
 }
 
+/// The route-tool context over a generated world, with the given ways and x-wrap switch and nothing else set.
 fn ctx<'a>(w: &'a World, ways: &'a [WayRef<'a>], world: bool) -> RouteContext<'a> {
     RouteContext {
         field: &w.field,
@@ -91,6 +92,7 @@ fn same(a: &DijkstraPath, b: &DijkstraPath) -> bool {
     bits(a) == bits(b) && a.brks == b.brks && a.km.to_bits() == b.km.to_bits() && a.reachable == b.reachable
 }
 
+/// Counts of each class of leg the census reached (all, guided and reachable, guided and blocked, bulging out of the guide box, on a map edge, full-width wrapped, half-scale grid, unguided), so a fixture that stops reaching a class fails instead of passing vacuously.
 #[derive(Default, Debug)]
 struct Tally {
     legs: usize,

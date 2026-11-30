@@ -200,6 +200,7 @@ pub fn router_discount(class: WayClass) -> f32 {
     }
 }
 
+/// Tests of the way classes at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -28,8 +28,11 @@ mod params;
 use cartalith_civ::landmark::{self, LandmarkInputs, LandmarkSettings};
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};
 
+// The Earth archetype's five world-structure sliders: `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]` of the named archetype (`WorldStructureParams`, in that field order, as `world_params` applies them). The investigation's own values, from `MOUNTAIN_RELIEF_INVESTIGATION_2026-10-17.md`.
 const EARTH: [f64; 5] = [0.30, 0.50, 0.60, 0.60, 0.20];
+// The Archipelago archetype's five sliders, in the same order.
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
+// The Supercontinent archetype's five sliders, in the same order.
 const SUPERCONTINENT: [f64; 5] = [0.60, 0.10, 0.50, 0.70, 0.10];
 
 /// The investigation's nine worlds: (tag, seed, archetype, width km).
@@ -45,6 +48,7 @@ const WORLDS: [(&str, i32, Option<[f64; 5]>, f64); 9] = [
     ("s483920_supercontinent_3000", 483920, Some(SUPERCONTINENT), 3000.0),
 ];
 
+/// The app's default parameters at 2048 x 1311 for one investigation world: the seed, the width `km`, sea level 0.42, the orogen relief switch `on`, and the archetype's sliders when one is given (`None` is the Classic world).
 fn world_params(seed: i32, arche: Option<[f64; 5]>, km: f64, on: bool) -> WorldParams {
     let mut p = params::defaults();
     p.gw = 2048;
@@ -195,6 +199,8 @@ fn landmarks(ws: &WorldState, p: &WorldParams, wb: &cartalith_civ::WaterBodies) 
     r.funnels.iter().filter(|f| f.placed > 0).map(|f| (f.kind.to_string(), f.placed)).collect()
 }
 
+/// Protects: nothing. An `#[ignore]`d measurement with no assertion: it prints one `CIV` line per world and arm (rivers,
+/// settlements, landmarks, lakes) with orogen relief off and on. The record is the investigation's section 7.
 #[test]
 #[ignore = "generates eighteen 2048x1311 worlds and runs the civ chain; run explicitly"]
 fn mountain_relief_civ_regression() {

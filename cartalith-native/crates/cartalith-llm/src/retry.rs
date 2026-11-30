@@ -65,11 +65,13 @@ impl RetryBudget {
     }
 }
 
+/// Tests of the retry rule. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::secret::Redactor;
 
+    /// Test helper: a provider error with the given HTTP status and a scrubbed message.
     fn provider(status: u16) -> LlmError {
         LlmError::Provider { status: Some(status), message: Redactor::new(None).scrub("x") }
     }

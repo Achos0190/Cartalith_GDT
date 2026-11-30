@@ -313,6 +313,7 @@ pub fn blurb(group: &str) -> Option<&'static str> {
     BLURBS.iter().find(|(g, _)| *g == group).map(|(_, b)| *b)
 }
 
+/// The catalogue's [`PValue`] for a parameter value of the engine table: a bool stays a bool and every number is an `f64`.
 fn to_pvalue(v: params::Value) -> PValue {
     match v {
         params::Value::Bool(b) => PValue::Bool(b),

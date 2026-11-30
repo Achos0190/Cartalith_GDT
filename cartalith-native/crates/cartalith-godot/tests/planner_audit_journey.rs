@@ -33,8 +33,11 @@ use cartalith_civ::{JpCoarseField, JpLegCalc, JpPlan, JpWorld};
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};
 use cartalith_jsmath::js_round;
 
+// The audit world's seed, 24601, the seed the project's census worlds use (judgement, source not recorded).
 const SEED: i32 = 24_601;
+// The audit world's grid width, 256 cells: small enough to generate in seconds (a judgement, source not recorded).
 const GW: usize = 256;
+// The audit world's grid height, 192 cells (a 4:3 grid with the width).
 const GH: usize = 192;
 
 /// A generated world plus the derived rasters the router and the planner read.
@@ -197,6 +200,7 @@ struct Overlap {
     backsteps: usize,
 }
 
+/// How the route lies against the way: both are rasterised and dilated by one cell; the figures returned are those of [`Overlap`].
 fn overlap(route: &[(f64, f64)], way: &[(f64, f64)]) -> Overlap {
     let r = raster(route);
     let w = raster(way);
@@ -464,9 +468,12 @@ struct Lake {
     wb: Vec<u8>,
 }
 
+// Width of the hand-built lake fixture: 64 cells.
 const LW: usize = 64;
+// Height of the lake fixture: 16 cells.
 const LH: usize = 16;
 
+/// A hand-built lake world of `LW` by `LH` cells: high land with the bed profile `bed(x)` cut along a strip and `flow_on_strip` of flow on it, where a real world cannot isolate the effect.
 fn lake(bed: impl Fn(usize) -> f32, flow_on_strip: f32) -> Lake {
     let n = LW * LH;
     let mut l = Lake {
@@ -491,6 +498,7 @@ fn lake(bed: impl Fn(usize) -> f32, flow_on_strip: f32) -> Lake {
 }
 
 impl Lake {
+    /// The journey-planner world view over the lake fixture, with the given road table.
     fn world<'a>(&'a self, road: &'a HashMap<(i64, i64), cartalith_civ::JpRoadCell>) -> JpWorld<'a> {
         JpWorld {
             gw: LW,

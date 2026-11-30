@@ -398,6 +398,7 @@ const ROCK_DETAIL_TAG: u64 = 0x004b_434f_5236_4647;
 /// [`SnapshotInputs::fingerprint`]'s separator before the volcano table
 /// (Ruling CW): "VOLCANO" in ASCII, a format word like the two tags here.
 const VOLCANO_TAG: u64 = 0x004f_4e41_434c_4f56;
+// The separator before the colour-paint table, like [`VOLCANO_TAG`] a format word; its bytes, little-endian, read `NPAINT ` in ASCII. Judgement, source not recorded for the exact word.
 const COLOUR_PAINT_TAG: u64 = 0x0020_544e_4941_504e;
 
 /// A word-at-a-time FNV-1a-style digest, for [`SnapshotInputs::fingerprint`].

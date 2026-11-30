@@ -26,6 +26,7 @@ struct Tree {
 }
 
 impl Tree {
+    /// Test helper: a fresh scratch tree, `<temp>/cartalith_ap89_<tag>_<pid>/<name>`, removed first if it exists; `name` is the folder an import is pointed at.
     fn new(tag: &str, name: &str) -> Tree {
         let base = std::env::temp_dir().join(format!("cartalith_ap89_{tag}_{}", std::process::id()));
         let _ = fs::remove_dir_all(&base);
@@ -33,17 +34,20 @@ impl Tree {
         fs::create_dir_all(&root).unwrap();
         Tree { base, root }
     }
+    /// Test helper: writes `bytes` at `rel` under the tree's root, creating parent folders.
     fn file(&self, rel: &str, bytes: &[u8]) {
         let p = self.root.join(rel);
         fs::create_dir_all(p.parent().unwrap()).unwrap();
         fs::write(p, bytes).unwrap();
     }
+    /// Test helper: the root folder as a string, the form the import API takes.
     fn path(&self) -> String {
         self.root.to_string_lossy().into_owned()
     }
 }
 
 impl Drop for Tree {
+    /// Removes the whole scratch tree, whether the test passed or failed; an error is ignored.
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.base);
     }

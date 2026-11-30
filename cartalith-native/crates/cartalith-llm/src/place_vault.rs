@@ -376,17 +376,19 @@ pub fn plan_json(cands: &[Candidate]) -> Value {
     Value::Array(cands.iter().map(|c| json!({"rel": c.rel, "why": c.why.label(), "detail": c.detail})).collect())
 }
 
+/// Tests of the Vault note matching for a place. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: a Vault's file list: notes for people, places, factions and lore, a similarly named note (`Veldmark Notes`) and unrelated notes.
     fn files() -> Vec<String> {
         ["People/Mara.md", "People/Old-Tom.md", "Places/Veldmark.md", "Places/Oakhurst.md", "Random/Unrelated Cove.md",
          "Factions/Kingdom of Vael.md", "Lore/Sunfaith.md", "Random/Grocery list.md", "Places/Veldmark Notes.md"]
             .iter().map(|s| s.to_string()).collect()
     }
 
-    /// Protects the owner's bar: a LINKED note is included, an UNRELATED note is not.
+    /// Protects: the owner's bar: a LINKED note is included, an UNRELATED note is not.
     /// MUTATION: add every file as a candidate, or drop the wikilink branch.
     #[test]
     fn linked_is_included_unrelated_is_not() {
@@ -457,7 +459,7 @@ open text"},
         assert_eq!(v.withheld_markers, ["frontmatter ai: false", "a folder named secrets"]);
     }
 
-    /// Protects the owner's bar: a private-marked note is excluded and counted; the rest are kept
+    /// Protects: the owner's bar: a private-marked note is excluded and counted; the rest are kept
     /// in plan order.
     /// MUTATION: skip the shared `private_marker` call and the literal count goes red.
     #[test]
@@ -474,7 +476,7 @@ open text"},
         assert!(v.truncated.iter().any(|t| t.contains("1 Vault note(s) withheld")));
     }
 
-    /// Protects (Ruling DY): the place planner still considers a note listed past the 2 000th.
+    /// Protects: (Ruling DY): the place planner still considers a note listed past the 2 000th.
     /// MUTATION: put MAX_FILES back to 2_000 and the late note drops out.
     #[test]
     fn a_note_past_the_two_thousandth_is_still_a_candidate() {

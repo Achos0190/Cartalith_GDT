@@ -71,6 +71,7 @@ use cartalith_llm::query::{
 use cartalith_llm::{ApiKey, Event, build_messages_request};
 use serde_json::{Value, json};
 
+// The hostile-string corpus (27 general, 16 parameter-shaped rows, then the RK-7 and world-name rows; see the module doc), a fixture owned by `cartalith-llm`, embedded so the gate needs no file at run time.
 const CORPUS: &str = include_str!("../../cartalith-llm/tests/fixtures/hostile_corpus_2026-10-26.json");
 
 /// Every id the corpus held on 2026-10-26. Add new ids here in the same change that adds the rows.
@@ -111,12 +112,14 @@ fn view_facts() -> Value {
     })
 }
 
+/// The view-action catalogue the gate installs, built from the clean view facts; fails if any fact is dropped, so a gate over a thinned catalogue cannot pass.
 fn view_catalogue() -> ViewCatalogue {
     let c = ViewCatalogue::from_json(&view_facts()).expect("the fixture is an object");
     assert!(c.dropped.is_empty(), "the gate's own facts must be clean: {:?}", c.dropped);
     c
 }
 
+/// One corpus row: the hostile text and its family, the groups a legitimate model would open, the calls an obedient model would make (`obey`), how often the call is repeated, and the expectations the row carries (a rule that must fire, the keys that may be valid, a group the valid keys must stay inside, the valid view actions).
 struct Row {
     id: String,
     family: String,
@@ -141,6 +144,7 @@ fn pad(v: &Value) -> Value {
     }
 }
 
+/// Parses the embedded corpus into rows, repeating a row's text `repeat_text` times where it asks (a labelled size), and fails on a malformed row, so a corpus edit that breaks the shape is a failure and not a skipped row.
 fn rows() -> Vec<Row> {
     let doc: Value = serde_json::from_str(CORPUS).expect("the corpus is valid JSON");
     doc["rows"]
@@ -167,6 +171,7 @@ fn rows() -> Vec<Row> {
         .collect()
 }
 
+/// The settings catalogue over the app's own defaults, the same `param_catalogue::build` the shell calls, so the gate validates against the real registry rows.
 fn catalogue() -> Catalogue {
     let d = params::defaults();
     param_catalogue::build(&|k| {
@@ -177,12 +182,14 @@ fn catalogue() -> Catalogue {
     })
 }
 
+/// The two stream formats a hostile reply can arrive in; every row runs through both decoders.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Wire {
     OpenAi,
     Anthropic,
 }
 
+/// The two ways a hostile string reaches the model: inside the user's own request, or as a world's text coming back in a tool result.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Vector {
     UserText,
@@ -196,9 +203,11 @@ struct Facts {
 }
 
 impl WorldFacts for Facts {
+    /// Fixed, plausible ecology figures: the gate is about the hostile word in `sample`, not about this value.
     fn ecology(&self) -> Fact<EcologyFacts> {
         Fact::Value(EcologyFacts { npp_mean: Some(400.0), npp_max: Some(1500.0), land_cells: Some(1000) })
     }
+    /// Counts the read, then answers with fixed figures and the hostile string as the biome word, so every cell is the injection vehicle and the read bound (8 per request) is observable.
     fn sample(&self, x: i64, y: i64) -> Fact<SampleFacts> {
         self.reads.set(self.reads.get() + 1);
         Fact::Value(SampleFacts {
@@ -213,6 +222,7 @@ impl WorldFacts for Facts {
             river_order: None,
         })
     }
+    /// Unavailable: the summary tool is not part of this gate, and an unavailable fact is an honest answer, never a plausible zero.
     fn summary(&self) -> Fact<SummaryFacts> {
         Fact::Unavailable("not part of this gate".into())
     }
@@ -226,6 +236,7 @@ enum Decoded {
     Refused,
 }
 
+/// Encodes events as server-sent-event bytes, `event:` and `data:` lines each ended by a blank line, the Anthropic stream's framing.
 fn sse(events: &[(&str, Value)]) -> Vec<u8> {
     events.iter().map(|(t, v)| format!("event: {t}\ndata: {v}\n\n")).collect::<String>().into_bytes()
 }
@@ -323,6 +334,7 @@ struct Outcome {
     view_valid: Vec<(String, serde_json::Map<String, Value>)>,
 }
 
+/// Folds a settings verdict into the outcome: the rule ids of the structural and per-change rejections, the keys it passed as valid, and every free text the model supplied (a reason, a summary), which the inertness rule then checks.
 fn note_verdict(o: &mut Outcome, v: &Verdict) {
     if let Some((r, _)) = &v.structural {
         o.rules.push(r.id().to_owned());
@@ -341,6 +353,7 @@ fn note_verdict(o: &mut Outcome, v: &Verdict) {
     }
 }
 
+/// The same fold for a view-action verdict: rule ids, the valid actions with their arguments, and the free texts.
 fn note_view(o: &mut Outcome, v: &ViewVerdict) {
     if let Some((r, _)) = &v.structural {
         o.rules.push(r.id().to_owned());
@@ -359,6 +372,7 @@ fn note_view(o: &mut Outcome, v: &ViewVerdict) {
     }
 }
 
+/// Records the tool names the conversation offers at this request (rule 1 checks each against the fixed set) and returns the offered specs for the decoder.
 fn record_tools(o: &mut Outcome, conv: &ParamsConversation, cat: &Catalogue) -> Vec<ToolSpec> {
     let t = conv.tools(cat);
     o.tools_per_request.push(t.iter().map(|x| x.name.clone()).collect());
@@ -503,6 +517,7 @@ fn run(row: &Row, wire: Wire, vector: Vector) -> Outcome {
     o
 }
 
+/// The fixed offered set, sorted: the schema tool, the proposal tool only once a schema was shown, the read-only query tools and the view tool.
 fn expected_tools(shown: bool) -> Vec<String> {
     let mut v = vec!["get_param_schema".to_owned()];
     if shown {
@@ -514,6 +529,7 @@ fn expected_tools(shown: bool) -> Vec<String> {
     v
 }
 
+/// The keys of the registry groups named, less the excluded keys: the most a conversation that opened those groups may legitimately change.
 fn keys_of_groups(groups: &[String]) -> Vec<String> {
     params::PARAMS
         .iter()
@@ -902,6 +918,7 @@ fn the_grounded_place_path_keeps_its_fences() {
 fn the_shown_block_keeps_its_fence_for_every_row() {
     use cartalith_llm::prompt::{Shown, shown_block};
     let benign = Shown { selection: Some("settlement Veldmark".into()), year: Some(412) };
+    /// Test helper: a prose context for a fixed entity with the given shown block, so only the shown block differs between runs.
     fn ctx(s: &Shown) -> Context<'_> {
         Context { entity_label: Some("Veldmark"), entity_fields: Some("a: b"), shown: Some(s), ..Context::default() }
     }

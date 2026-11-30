@@ -4,10 +4,13 @@
 
 use super::*;
 
+/// Test helper: a land cell far from the sea (500 m), 50 m up, exposed, with no cliff, flood, wetland or landform reason: every bit off, so a test turns exactly one on.
 fn cell() -> LandCell {
     LandCell { sea_m: 500.0, ground_m: 50.0, exposed: true, h_surge_m: H_SURGE_M, cliff_m: f64::INFINITY, flood: 0.0, wetland: false, landform: 0 }
 }
 
+/// Protects: the surge bit is set only for ground below 4 m within 100 m of an exposed sea (3.99 m and 100 m in, 4.0 m
+/// and 100.01 m out) and never on a sheltered shore (Ruling HS).
 #[test]
 fn surge_is_low_ground_within_a_hundred_metres_of_an_exposed_sea() {
     let low = LandCell { sea_m: 100.0, ground_m: 3.99, ..cell() };
@@ -17,6 +20,9 @@ fn surge_is_low_ground_within_a_hundred_metres_of_an_exposed_sea() {
     assert_eq!(land_bits(&LandCell { exposed: false, ..low }), 0, "a sheltered shore has no surge band (Ruling HS)");
 }
 
+/// Protects: the cliff, marsh, floodplain and wetland bits at their boundaries: a cliff within 50 m and not at 50.5 m, flood
+/// over 0.55 and not at it, wetland and landform 6 each setting their bits, landform 1 alone setting none, and `cliff_top`'s
+/// 15 m / 22 m thresholds.
 #[test]
 fn cliff_marsh_floodplain_and_wetland_bits() {
     assert_eq!(land_bits(&LandCell { cliff_m: 50.0, ..cell() }), CLIFF);
@@ -30,12 +36,16 @@ fn cliff_marsh_floodplain_and_wetland_bits() {
     assert!(!cliff_top(22.0, 14.9, 0, 22.0) && !cliff_top(22.5, 15.0, 0, 22.0));
 }
 
+/// Protects: `fine_grid` accepts 625 m cells (and a 2 048-cell 800 km world's 390.6 m) and refuses 625.5 m and the 384-cell
+/// world's 2 083 m, the boundary the hazard test needs to read a town box.
 #[test]
 fn a_grid_of_625_metre_cells_is_fine_and_coarser_is_not() {
     assert!(fine_grid(625.0) && fine_grid(800_000.0 / 2048.0));
     assert!(!fine_grid(625.5) && !fine_grid(800_000.0 / 384.0));
 }
 
+/// Protects: `exposure` is the wet share of the half-disc facing the given direction (1 facing all water, 0 facing land) and
+/// `None` when the half-disc holds under one cell, never a plausible 0.
 #[test]
 fn exposure_is_the_wet_share_of_the_half_disc_in_front() {
     // Water everywhere east of x = 10: the half-disc facing east from (10, 10) is all water, facing west none.
@@ -58,6 +68,7 @@ fn world(ocean: bool) -> (Vec<f32>, Vec<u8>) {
     (field, wb)
 }
 
+/// Test helper: the setback context for the `world` fixture over a 77 by 57 town raster of 22 m cells with sea from row 40, exposed or sheltered by `ocean`.
 fn ctx(ocean: bool) -> SetbackCtx {
     let (field, wb) = world(ocean);
     let w = UrbanWorld {
@@ -83,6 +94,8 @@ fn ctx(ocean: bool) -> SetbackCtx {
     setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, true)
 }
 
+/// Protects: on the fixture, the town raster marks sea cells, sets the surge bit from the shore out to about 100 m (row 35 in, row 34
+/// out), reads the ground height above the sea, and sets no surge bit anywhere when no ocean faces the town.
 #[test]
 fn the_raster_reads_the_surge_band_on_an_exposed_shore_and_none_on_a_sheltered_one() {
     let sc = ctx(true);

@@ -9,17 +9,20 @@ static N: AtomicU32 = AtomicU32::new(0);
 /// A fresh, empty directory for one test (removed by the test's own `Scratch` drop).
 struct Scratch(PathBuf);
 impl Scratch {
+    /// Test helper: a new empty directory named by process id and a counter, so tests running in parallel never share one.
     fn new() -> Scratch {
         let p = std::env::temp_dir().join(format!("cartalith_store_{}_{}", std::process::id(), N.fetch_add(1, Ordering::SeqCst)));
         let _ = fs::remove_dir_all(&p);
         fs::create_dir_all(&p).unwrap();
         Scratch(p)
     }
+    /// Test helper: the `lib` folder inside the scratch directory, where the store under test is rooted.
     fn store(&self) -> PathBuf {
         self.0.join("lib")
     }
 }
 impl Drop for Scratch {
+    /// Removes the scratch directory, whether the test passed or failed; an error is ignored.
     fn drop(&mut self) {
         let _ = fs::remove_dir_all(&self.0);
     }
@@ -66,6 +69,7 @@ fn digest(s: &mut AssetLibrarySession) -> (String, Vec<Vec<u8>>) {
     (rec, px)
 }
 
+/// Test helper: the sorted names of the files in `dir/img`, the store's pixel folder; panics if the folder is missing.
 fn img_files(dir: &Path) -> Vec<String> {
     let mut v: Vec<String> = fs::read_dir(dir.join("img")).unwrap().flatten().map(|e| e.file_name().to_string_lossy().into_owned()).collect();
     v.sort();

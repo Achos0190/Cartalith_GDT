@@ -103,6 +103,7 @@ const ARCHETYPES: [(&str, [f64; 5]); 5] = [
     ("rift", [0.40, 0.35, 0.75, 0.55, 0.30]),
 ];
 
+/// The enabled world-structure parameters for an archetype row `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`.
 fn ws_params(k: [f64; 5]) -> WorldStructureParams {
     WorldStructureParams {
         enabled: true,
@@ -172,6 +173,7 @@ fn compare(lo: &[u8], lw: usize, lh: usize, hi: &[u8], hw: usize, hh: usize) -> 
     (100.0 * agree as f64 / n, 100.0 * chance, 100.0 * pl, 100.0 * ph, 100.0 * iou)
 }
 
+/// One report row of a mask comparison: agreement, the agreement chance would give, the two land fractions and the land IoU, in percent.
 fn fmt_cmp(name: &str, c: (f64, f64, f64, f64, f64)) -> String {
     format!(
         "{name:<34} agree {:5.1}%  chance {:5.1}%  land {:4.1}% vs {:4.1}%  landIoU {:5.1}%",
@@ -207,6 +209,7 @@ fn cases() -> Vec<Case> {
     v
 }
 
+/// The app's parameters for case `c` at `seed` and grid width `gw`, with the case's world-structure override when it has one.
 fn case_params(c: &Case, seed: i32, gw: usize) -> WorldParams {
     let mut p = app_params(seed, c.1, c.2, c.3, gw);
     if let Some(ws) = &c.4 {
@@ -248,9 +251,11 @@ fn nwprev_cost() {
 struct Fnv(u64);
 
 impl Fnv {
+    /// A fresh hash at the FNV-1a 64-bit offset basis.
     fn new() -> Self {
         Fnv(0xcbf2_9ce4_8422_2325) // FNV-1a 64 offset basis (the published constant)
     }
+    /// Hashes `b` after its length, so two fields cannot trade bytes across their boundary.
     fn bytes(&mut self, b: &[u8]) {
         // Length first, so two fields cannot trade bytes across their boundary.
         for &x in (b.len() as u64).to_le_bytes().iter().chain(b) {
@@ -258,6 +263,7 @@ impl Fnv {
             self.0 = self.0.wrapping_mul(0x0000_0100_0000_01b3); // FNV-1a 64 prime
         }
     }
+    /// Hashes the little-endian bit patterns of `v`, so equal bits and only equal bits hash equal.
     fn f32s(&mut self, v: &[f32]) {
         let b: Vec<u8> = v.iter().flat_map(|x| x.to_bits().to_le_bytes()).collect();
         self.bytes(&b);

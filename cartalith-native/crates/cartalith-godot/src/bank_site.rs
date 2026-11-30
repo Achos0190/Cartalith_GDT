@@ -2239,6 +2239,7 @@ impl WorldGen {
     }
 }
 
+/// Tests of the bank-site builds against the in-place path, on a synthetic 96 x 72 world. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

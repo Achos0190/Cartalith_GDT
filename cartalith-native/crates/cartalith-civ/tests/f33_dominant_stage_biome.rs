@@ -9,7 +9,9 @@ use std::collections::HashMap;
 
 use cartalith_civ::{JpPlan, JpWorld};
 
+// Grid width of the fixture world: 40 cells (0.5 km each, see `Flat`).
 const W: usize = 40;
+// Grid height: 20 cells.
 const H: usize = 20;
 
 /// A flat all-land world, 0.5 km a cell (`map_width_km` 20 over 40 cells), so the sliver floor is its 2.0 km
@@ -23,6 +25,7 @@ struct Flat {
     rain: Vec<f32>,
 }
 
+/// The fixture: grassland (biome 5) everywhere but one Hot Desert cell (biome 10) at row 9, x 20.
 fn flat() -> Flat {
     let n = W * H;
     let mut biome = vec![5u8; n];
@@ -30,6 +33,7 @@ fn flat() -> Flat {
     Flat { field: vec![0.6; n], wb: vec![0; n], biome, terrain: vec![1; n], temp: vec![15.0; n], rain: vec![0.5; n] }
 }
 
+/// The journey-planner view over the fixture, 20 km wide, with `dominant_stage_biome` on or off per `dominant`: the one switch the tests compare.
 fn world<'a>(f: &'a Flat, road: &'a HashMap<(i64, i64), cartalith_civ::JpRoadCell>, dominant: bool) -> JpWorld<'a> {
     JpWorld {
         gw: W,

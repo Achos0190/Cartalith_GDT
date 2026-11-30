@@ -2865,6 +2865,8 @@ mod tests {
     #[test]
     #[ignore = "a measurement for PERFORMANCE_BENCHMARKS.md 12.7; run alone, in release"]
     fn deep_tile_cost_by_level() {
+        /// The process's peak resident set as `<n> MB`: `VmHWM` from `/proc/self/status` where it exists, else Windows' peak
+        /// working set through PowerShell, else `n/a` (a label in a printed measurement, never a number).
         fn peak_rss_mb() -> String {
             if let Ok(s) = std::fs::read_to_string("/proc/self/status") {
                 if let Some(l) = s.lines().find(|l| l.starts_with("VmHWM:")) {

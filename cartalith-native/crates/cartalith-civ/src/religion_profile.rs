@@ -452,9 +452,11 @@ macro_rules! axis_value {
     ($t:ty { $($v:ident => $k:literal, $l:literal;)+ }) => {
         impl AxisValue for $t {
             const ALL: &'static [Self] = &[$(<$t>::$v),+];
+            /// The saved key of the variant, as given in the macro's table.
             fn key(self) -> &'static str {
                 match self { $(<$t>::$v => $k),+ }
             }
+            /// The editor label of the variant, as given in the macro's table.
             fn label(self) -> &'static str {
                 match self { $(<$t>::$v => $l),+ }
             }
@@ -668,6 +670,7 @@ mod tests {
     /// pinned as literals for the two belief-read axes, since saves store them.
     #[test]
     fn axis_keys_round_trip_and_are_unique() {
+        /// Test helper: for axis `T`, every key is unique and non-empty-labelled, round-trips through `from_key`, and an unknown key is `None`.
         fn check<T: AxisValue + PartialEq + std::fmt::Debug>() {
             let mut seen = std::collections::BTreeSet::new();
             for &v in T::ALL {

@@ -17,11 +17,16 @@ use serde_json::json;
 const KEY: &str = "sk-test-KEY-9f8e7d6c5b4a";
 const BASE: &str = "http://localhost:11434/v1";
 
+// A hand-written, synthetic OpenAI-compatible text stream (2026-10-25), embedded so the test needs no network.
 const TEXT_STREAM: &[u8] = include_bytes!("fixtures/openai_text_stream_2026-10-25.sse");
+// A hand-written, synthetic OpenAI-compatible tool-call stream.
 const TOOL_STREAM: &[u8] = include_bytes!("fixtures/openai_toolcall_stream_2026-10-25.sse");
+// A hand-written, synthetic tool-call stream whose arguments are malformed.
 const TOOL_MALFORMED: &[u8] = include_bytes!("fixtures/openai_toolcall_malformed_2026-10-25.sse");
+// A hand-written, synthetic 401 body that echoes the request's key, to prove the redactor removes it.
 const E401: &[u8] = include_bytes!("fixtures/openai_401_echoes_key_2026-10-25.json");
 
+/// A one-tool spec, `set_layer` with a layer name and a visible flag.
 fn tool() -> ToolSpec {
     ToolSpec {
         name: "set_layer".into(),
@@ -30,6 +35,7 @@ fn tool() -> ToolSpec {
     }
 }
 
+/// A one-message chat request ("describe the river") offering `tools`.
 fn request(tools: Vec<ToolSpec>) -> ChatRequest {
     ChatRequest {
         model: "any-free-text-model".into(),
@@ -42,10 +48,12 @@ fn request(tools: Vec<ToolSpec>) -> ChatRequest {
     }
 }
 
+/// `data` cut into pieces of `size` bytes, the transport chunking the tests vary.
 fn chunked(data: &[u8], size: usize) -> Vec<Vec<u8>> {
     data.chunks(size).map(<[u8]>::to_vec).collect()
 }
 
+/// The text deltas of `events`, concatenated.
 fn text_of(events: &[Event]) -> String {
     events
         .iter()
@@ -419,7 +427,7 @@ fn the_mock_records_requests() {
     }
 }
 
-/// Protects the length-cut report (live comparison 2026-10-26, B1): a tool call
+/// Protects: the length-cut report (live comparison 2026-10-26, B1): a tool call
 /// whose arguments end mid-JSON under `finish_reason: "length"` is reported as
 /// "the reply was cut at the length cap (max_tokens 1024)" with the request's
 /// real cap, NOT "malformed tool call"; the same truncated arguments under

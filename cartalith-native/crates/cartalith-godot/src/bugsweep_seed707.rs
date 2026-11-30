@@ -33,7 +33,9 @@ use crate::journey_bridge::JourneyWorld;
 /// line, "800 km, 192x128"). A judgement that seed 707 ran at the same size,
 /// since the probe ran one script over several seeds.
 const GW: usize = 192;
+// The grid height of the probe's 192 x 128 setting (see the judgement above).
 const GH: usize = 128;
+// The probe's stated map width, 800 km (see above).
 const WIDTH_KM: f64 = 800.0;
 
 /// The longest horizontal run of ocean cells (`water_bodies == 1`) on any row:

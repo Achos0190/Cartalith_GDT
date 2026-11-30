@@ -28,11 +28,16 @@ use cartalith_llm::{
 };
 use serde_json::Value;
 
+// A made-up key that looks like an Anthropic one, so redaction and header tests have something to find. Not a credential.
 const FAKE_KEY: &str = "sk-ant-loopback-NOTREAL-0123456789";
 
+// A synthetic Anthropic text stream (2026-10-26), a fixture owned by `cartalith-llm`.
 const TEXT: &[u8] = include_bytes!("../../cartalith-llm/tests/fixtures/anthropic_text_stream_2026-10-26.sse");
+// A synthetic Anthropic stream that reports no usage block, to test that no count is invented.
 const NO_USAGE: &[u8] = include_bytes!("../../cartalith-llm/tests/fixtures/anthropic_no_usage_stream_2026-10-26.sse");
+// A synthetic Anthropic 529 (overloaded) error body.
 const E529: &[u8] = include_bytes!("../../cartalith-llm/tests/fixtures/anthropic_529_body_2026-10-26.json");
+// A synthetic OpenAI-compatible text stream (2026-10-25).
 const OPENAI_TEXT: &[u8] = include_bytes!("../../cartalith-llm/tests/fixtures/openai_text_stream_2026-10-25.sse");
 
 // ---------------------------------------------------------------------------
@@ -49,6 +54,7 @@ struct Reply {
     abrupt: bool,
 }
 
+/// A scripted reply with the given status and body, cut into `piece`-byte chunks, ending with the closing zero chunk.
 fn reply(status: u16, body: &[u8], piece: usize) -> Reply {
     Reply { status, body: body.to_vec(), piece, abrupt: false }
 }
@@ -63,17 +69,20 @@ struct Received {
 }
 
 impl Received {
+    /// The value of the first received header named `name` (case-insensitive), trimmed, or `None`.
     fn header(&self, name: &str) -> Option<&str> {
         self.headers.iter().find_map(|h| {
             let (n, v) = h.split_once(':')?;
             n.trim().eq_ignore_ascii_case(name).then(|| v.trim())
         })
     }
+    /// The received body parsed as JSON; a non-JSON body fails the test.
     fn json(&self) -> Value {
         serde_json::from_slice(&self.body).expect("the body the server received is JSON")
     }
 }
 
+/// The in-test HTTP/1.1 server: its loopback port, every request it has seen, a stop flag and its thread. Stopped and joined on drop, so no thread outlives its test.
 struct Server {
     port: u16,
     seen: Arc<Mutex<Vec<Received>>>,
@@ -111,20 +120,24 @@ impl Server {
         Server { port, seen, stop, handle: Some(handle) }
     }
 
+    /// The `/v1` base URL of the server, `http://127.0.0.1:<port>/v1`.
     fn base(&self) -> String {
         format!("http://127.0.0.1:{}/v1", self.port)
     }
 
+    /// The server's origin, `http://127.0.0.1:<port>`, the form the gate's origin check takes.
     fn origin(&self) -> String {
         format!("http://127.0.0.1:{}", self.port)
     }
 
+    /// A copy of every request the server has received, in order.
     fn requests(&self) -> Vec<Received> {
         self.seen.lock().unwrap().clone()
     }
 }
 
 impl Drop for Server {
+    /// Stops the server thread and waits for it.
     fn drop(&mut self) {
         self.stop.store(true, Ordering::SeqCst);
         if let Some(h) = self.handle.take() {
@@ -200,6 +213,7 @@ fn write_reply(conn: &mut TcpStream, r: &Reply) {
 struct TcpTransport;
 
 impl Transport for TcpTransport {
+    /// Writes the request to its socket, reads the status line and the chunked body, and returns one item per chunk; a body cut short, or a failed connect, is a scrubbed `LlmError::Transport`.
     fn send(&mut self, request: &HttpRequest) -> Result<HttpResponse, LlmError> {
         let scrub = |t: &str| Redactor::new(None).scrub(t);
         let target = request.wire_target()?;
@@ -250,6 +264,7 @@ impl Transport for TcpTransport {
 // Helpers
 // ---------------------------------------------------------------------------
 
+/// Settings that enable prose over the given preset and base URL, with local hosts allowed (127.0.0.1 is the same machine), remote hosts refused, the key from an environment variable and no token cap.
 fn settings(preset: &str, base: String) -> LlmSettings {
     LlmSettings {
         enabled: true,
@@ -267,6 +282,7 @@ fn settings(preset: &str, base: String) -> LlmSettings {
     }
 }
 
+/// A two-message chat request (a short system line and "describe the river") using the given max-tokens field name.
 fn req(field: MaxTokensField) -> ChatRequest {
     ChatRequest {
         model: "any-free-text-model".into(),
@@ -282,6 +298,7 @@ fn req(field: MaxTokensField) -> ChatRequest {
     }
 }
 
+/// Runs one chat through the real gate (`run_authorized_chat`) with the fake key and the given counter, returning the events or the gate's refusal.
 fn send(s: &LlmSettings, origin: &str, counter: &mut TokenCounter, field: MaxTokensField) -> Result<Vec<Event>, Refusal> {
     let key = ApiKey::new(FAKE_KEY).unwrap();
     run_authorized_chat(
@@ -296,6 +313,7 @@ fn send(s: &LlmSettings, origin: &str, counter: &mut TokenCounter, field: MaxTok
     )
 }
 
+/// The text deltas of `events`, concatenated.
 fn text_of(events: &[Event]) -> String {
     events.iter().filter_map(|e| if let Event::TextDelta(t) = e { Some(t.as_str()) } else { None }).collect()
 }
@@ -432,7 +450,7 @@ fn at_most_one_retry_over_a_socket() {
     assert!(matches!(ev.as_slice(), [Event::Error(LlmError::Provider { status: Some(401), .. })]));
 }
 
-/// Protects the bar "NO enforced cap exists by default: 10 sequential calls past
+/// Protects: the bar "NO enforced cap exists by default: 10 sequential calls past
 /// any counter value all go out", over a real socket: the counter is pre-loaded
 /// with `u64::MAX` tokens, ten calls are made, and the SERVER counts ten
 /// requests. The positive control: the same counter with an opt-in cap set is

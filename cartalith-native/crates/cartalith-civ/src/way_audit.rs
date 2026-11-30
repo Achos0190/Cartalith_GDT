@@ -482,6 +482,7 @@ pub fn steep_share(ways: &[AuditWay], height_m: &dyn Fn(f64, f64) -> f64, cell_m
     (total > 0.0).then(|| steep / total)
 }
 
+/// Tests of the way audit's bundle and overlap measures on hand-built lines. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -493,6 +494,7 @@ mod tests {
         (0..=n).map(|i| (a.0 + (b.0 - a.0) * i as f64 / n as f64, a.1 + (b.1 - a.1) * i as f64 / n as f64)).collect()
     }
 
+    /// Test helper: an audited way over `pts` with no pen lifts, a 2 px stroke and the given end settlements.
     fn way<'a>(pts: &'a [(f64, f64)], ends: (usize, usize)) -> AuditWay<'a> {
         AuditWay { pts, brks: &[], under_px: 2.0, ends }
     }

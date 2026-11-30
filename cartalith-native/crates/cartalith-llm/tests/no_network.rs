@@ -24,6 +24,7 @@ fn forbidden() -> Vec<String> {
     ]
 }
 
+/// Collects every `.rs` file under `dir`, recursively.
 fn rs_files(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
     for e in fs::read_dir(dir).unwrap() {
         let p = e.unwrap().path();

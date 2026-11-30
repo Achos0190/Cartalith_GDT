@@ -415,13 +415,16 @@ impl AnthropicDecoder {
     }
 }
 
+/// Tests of the Anthropic request builder and stream decoder at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::openai::{MaxTokensField, Message, ToolSpec};
 
+    // A made-up key that looks like an Anthropic one, so redaction has something to find. Not a credential.
     const KEY: &str = "sk-ant-test-0123456789abcdef";
 
+    /// Test helper: a chat request for `claude-test` with a system line and user text.
     fn req() -> ChatRequest {
         ChatRequest {
             model: "claude-test".into(),
@@ -437,10 +440,12 @@ mod tests {
         }
     }
 
+    /// Test helper: events as server-sent-event bytes, `event:` and `data:` lines each ended by a blank line.
     fn sse(events: &[(&str, &str)]) -> Vec<u8> {
         events.iter().map(|(e, d)| format!("event: {e}\ndata: {d}\n\n")).collect::<String>().into_bytes()
     }
 
+    /// Test helper: feeds `bytes` to a fresh decoder in pieces of `split` bytes and returns every event, so a result that depends on where the stream is cut shows up.
     fn run(bytes: &[u8], tools: &[ToolSpec], split: usize) -> Vec<Event> {
         let mut d = AnthropicDecoder::new(tools, None);
         let mut out = Vec::new();
@@ -536,7 +541,7 @@ mod tests {
         }
     }
 
-    /// Protects the "stream that ends without usage" bar: counts absent from
+    /// Protects: the "stream that ends without usage" bar: counts absent from
     /// every event give NO usage event (never a zero), and the reply still ends
     /// in `Done`. Also the case where only message_start carried counts.
     #[test]

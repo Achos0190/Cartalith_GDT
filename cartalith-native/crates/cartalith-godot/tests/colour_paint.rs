@@ -65,10 +65,12 @@ fn fixture(gw: usize, gh: usize) -> (Vec<f32>, Vec<f32>, Vec<f32>, Vec<f32>) {
 /// The map width every fixture is drawn at: 10 km a cell at 61 wide.
 const KM: f64 = 610.0;
 
+/// A visible colour-paint document of the current version holding `marks`.
 fn doc(marks: Vec<ColourMark>) -> ColourPaintDoc {
     ColourPaintDoc { version: DOC_VERSION, visible: true, marks }
 }
 
+/// A fully opaque, land-only line mark through `pts` (map kilometres) with the given radius, colour, blend and hardness.
 fn line(pts: &[[f64; 2]], radius_km: f64, rgb: [u8; 3], blend: ColourBlend, hardness: f64) -> ColourMark {
     ColourMark { shape: MarkShape::Line { points_km: pts.to_vec(), radius_km }, rgb, opacity: 1.0, hardness, blend, land_only: true, emissive: None, strength: None }
 }
@@ -80,6 +82,7 @@ fn band_stroke(blend: ColourBlend) -> ColourMark {
     line(&[[100.0, 215.0], [520.0, 215.0]], 40.0, [255, 0, 255], blend, 1.0)
 }
 
+/// The default look, with no paint.
 fn appearance() -> TerrainAppearance {
     TerrainAppearance::default()
 }
@@ -118,6 +121,7 @@ fn tile(ctx: &RenderCtx, tf: &TileFields, bounds: TileBounds, w: usize, h: usize
     rgba
 }
 
+/// Bilinear sample of grid `f` at `(x, y)`, clamped to the grid.
 fn bilinear(f: &[f32], gw: usize, gh: usize, x: f64, y: f64) -> f64 {
     let x = x.clamp(0.0, (gw - 1) as f64);
     let y = y.clamp(0.0, (gh - 1) as f64);
@@ -128,6 +132,7 @@ fn bilinear(f: &[f32], gw: usize, gh: usize, x: f64, y: f64) -> f64 {
     (p(x0, y0) * (1.0 - tx) + p(x1, y0) * tx) * (1.0 - ty) + (p(x0, y1) * (1.0 - tx) + p(x1, y1) * tx) * ty
 }
 
+/// The export bake at width `w` through the shipped path (`bake_and_finish` over the grade influence, sRGB), so a test can compare the export with the screen.
 fn export(ctx: &RenderCtx, w: usize) -> Vec<u8> {
     let (w, h) = render::bake_dims(w, ctx.gw, ctx.gh);
     let bf = BakeFields::new(ctx);

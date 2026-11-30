@@ -526,6 +526,7 @@ impl LibraryStore {
     }
 }
 
+/// Tests of the asset store, in `asset_store_tests.rs`.
 #[cfg(test)]
 #[path = "asset_store_tests.rs"]
 mod tests;

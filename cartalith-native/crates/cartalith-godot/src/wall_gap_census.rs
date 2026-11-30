@@ -38,6 +38,9 @@ struct Row {
     free_share: f64,
 }
 
+/// One walled town's wall-gap figures: building count, the layout's population, the walled area, the median and 90th
+/// percentile wall-to-nearest-building distance and the free share. `None` for a town with no wall ring or one the gap
+/// cannot be measured on, which the caller skips, never counts as a zero gap.
 fn measure(l: &cartalith_civ::urban_adapter::UrbanLayout) -> Option<Row> {
     let ring = l.wall.ring.as_deref()?;
     let polys: Vec<&[Vec2]> = l.buildings.iter().map(|b| b.poly.as_slice()).collect();
@@ -73,6 +76,9 @@ fn dump(dir: &str, name: &str, l: &cartalith_civ::urban_adapter::UrbanLayout) {
     std::fs::write(format!("{dir}/{name}.json"), json).expect("dump");
 }
 
+/// Protects: nothing. An `#[ignore]`d measurement with no assertion: for every walled town of the three seeds it prints the
+/// wall gap with `wall_hug` off then on (the module doc lists the columns). The gate is `wall_hug_tests` in
+/// `cartalith-urban`.
 #[test]
 #[ignore = "measurement; see the module doc"]
 fn wall_gap_before_and_after() {

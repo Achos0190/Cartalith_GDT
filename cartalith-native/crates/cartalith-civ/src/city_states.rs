@@ -114,11 +114,13 @@ impl Spheres {
 struct Front(f64, usize, usize);
 impl Eq for Front {}
 impl Ord for Front {
+    /// Reversed on cost, so `BinaryHeap` (a max-heap) pops the cheapest front first; ties go to the lower sphere index, then the lower cell, so the sweep is deterministic.
     fn cmp(&self, o: &Self) -> Ordering {
         o.0.total_cmp(&self.0).then(o.1.cmp(&self.1)).then(o.2.cmp(&self.2))
     }
 }
 impl PartialOrd for Front {
+    /// Equal to [`Ord::cmp`]: the ordering is total because costs compare with `total_cmp`.
     fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
         Some(self.cmp(o))
     }
@@ -247,11 +249,13 @@ pub fn spheres(
     Spheres { seats, cell: label, aligned }
 }
 
+/// Tests of the city-state spheres and the founding threshold. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{SettlementKind, SettlementPlacement};
 
+    /// Test helper: an unnamed town of `faction` at `(x, y)` with `pop` people.
     fn place(x: usize, y: usize, pop: u32, faction: i32) -> NamedSettlement {
         NamedSettlement {
             tid: 0,

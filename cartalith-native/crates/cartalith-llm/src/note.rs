@@ -115,6 +115,7 @@ pub fn has_model_block(text: &str) -> bool {
     text.find(BEGIN_PREFIX).is_some_and(|i| text[i..].contains(END_MARKER))
 }
 
+/// Tests of the model-generated marker block (both markers, model and date, append-only). Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

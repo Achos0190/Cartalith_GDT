@@ -240,6 +240,7 @@ fn river_cache_key(field: &[f32], flow: &[f32], scalars: [u64; 9]) -> u64 {
     crate::sample_bridge::hash_bytes(key, &scalar_bytes)
 }
 
+/// Tests of `river_cache_key`, the planner's river-channel cache key. Test code only.
 #[cfg(test)]
 mod river_cache_tests {
     use super::river_cache_key;

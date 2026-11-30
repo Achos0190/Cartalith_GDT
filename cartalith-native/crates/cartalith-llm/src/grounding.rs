@@ -388,13 +388,15 @@ fn trim_num(v: f64) -> String {
     if v.fract() == 0.0 { format!("{}", v as i64) } else { format!("{v}") }
 }
 
+/// Tests of the grounding check (invented numbers and names). Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    // The fact block of a place the checks run against: Veldmark, a city of 4 213 with named neighbours and a faith (invented fixtures).
     const FACTS: &str = "[The place]\nname: Veldmark\npopulation: 4213\nsize class: city\n- Oakhurst (village; pop 612; 12.3 km E; faith Sunfaith)\nfaction: Kingdom of Vael\nwalls: stone\nGarrison 180";
 
-    /// Protects the owner's bar: an INVENTED number is flagged, the engine's number is matched.
+    /// Protects: the owner's bar: an INVENTED number is flagged, the engine's number is matched.
     /// MUTATION: make `check` treat every number as matched and the first assert goes red.
     #[test]
     fn invented_number_is_flagged_and_real_is_matched() {
@@ -426,7 +428,7 @@ mod tests {
         assert_eq!(check("about 5400 m", "elevation: 5380.4 m").numbers_approx, [("5400".into(), "5380.4".into())]);
     }
 
-    /// Protects the owner's bar: a MADE-UP town name is flagged; the real neighbour is matched;
+    /// Protects: the owner's bar: a MADE-UP town name is flagged; the real neighbour is matched;
     /// ordinary sentence openers and generic nouns are not flagged.
     /// MUTATION: drop the corpus lookup, or flag sentence openers, and a literal changes.
     #[test]
@@ -461,7 +463,7 @@ mod tests {
         assert!(g.names_unverified.contains(&"Mara".to_owned()), "bold is not flavour: {g:?}");
     }
 
-    /// Protects (first live run): section headings and bold lead-ins are topics, not names, but a
+    /// Protects: (first live run): section headings and bold lead-ins are topics, not names, but a
     /// capitalised name inside a normal sentence is still checked, and a made-up one in a bold lead-in
     /// sentence that ends with a full stop is still flagged.
     /// MUTATION: drop the heading rule and "Daily" and "Zorrunhold" appear as claims.

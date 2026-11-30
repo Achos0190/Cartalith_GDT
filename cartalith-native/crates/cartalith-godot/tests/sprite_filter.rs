@@ -87,6 +87,7 @@ fn castle() -> Sample {
 /// Painted art: a light disc whose rim fades out over 12 px at 1024 (3 px
 /// of the 256² bake), over transparent black (the dark-fringe case).
 fn painted() -> Sample {
+    /// The painted disc's alpha at unit-square point `(u, v)`: 1 up to radius 0.42 less 12/1024, falling linearly to 0 at radius 0.42 (the 12 px rim at 1024).
     fn alpha(u: f64, v: f64) -> f64 {
         let r = (u - 0.5).hypot(v - 0.5);
         ((0.42 - r) / (12.0 / 1024.0)).clamp(0.0, 1.0)

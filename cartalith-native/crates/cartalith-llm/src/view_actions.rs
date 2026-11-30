@@ -717,10 +717,12 @@ enum Checked {
     Change(ViewChange, String),
 }
 
+/// Tests of the view-action catalogue, validator and prompt at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: view facts of three layers, two presets, two landmark kinds, two windows and a 2048 x 1311 camera at zoom 1, with nothing withheld.
     fn facts() -> Value {
         json!({
             "layers": [{"id": "roads", "label": "Ways & routes", "on": true}, {"id": "rivers", "label": "Rivers", "on": false},
@@ -734,14 +736,17 @@ mod tests {
         })
     }
 
+    /// Test helper: the catalogue built from `facts`.
     fn cat() -> ViewCatalogue {
         ViewCatalogue::from_json(&facts()).unwrap()
     }
 
+    /// Test helper: a proposal object with the summary `s` and the given actions.
     fn call(actions: Value) -> Value {
         json!({"summary": "s", "actions": actions})
     }
 
+    /// Protects: a healthy build offers all five actions and drops nothing: the tool spec is `propose_view_actions` with at most 8 actions, the description carries each layer's, preset's and landmark kind's current state and each window's name, the camera ranges are stated, and no state word leaks into an enum value.
     #[test]
     fn a_healthy_build_offers_all_five_actions_and_drops_nothing() {
         let c = cat();
@@ -760,7 +765,7 @@ mod tests {
         assert!(spec.description.contains("x: 0..2047, y: 0..1310"));
     }
 
-    /// Protects "absent, never a default": a layer whose state the shell could not read is listed by
+    /// Protects: "absent, never a default": a layer whose state the shell could not read is listed by
     /// its bare id (no "now ..." word), and a validated change to it has no `from`. MUTATION: write a
     /// state word for an unknown state and the first assertion goes red.
     #[test]
@@ -771,6 +776,7 @@ mod tests {
         assert_eq!((v.valid.len(), v.valid[0].from.clone()), (1, None), "no state read: not a no-op, and no invented before-value");
     }
 
+    /// Protects: a valid five-action proposal yields five changes, each with its old and new value (a shown layer hidden, and so on) and the model's reason where it gave one.
     #[test]
     fn a_valid_mixed_proposal_yields_its_changes_with_old_and_new_values() {
         let c = cat();
@@ -798,6 +804,7 @@ mod tests {
         assert!(v.undo_note()[1].starts_with("4 view changes take effect at once and are not on the undo stack"));
     }
 
+    /// Protects: an action that changes nothing (a layer already shown) is dropped with a note, is not a rejection and does not ask for a retry.
     #[test]
     fn a_noop_is_dropped_not_an_error() {
         let v = cat().validate(&call(json!([{"action": "set_layer_visible", "args": {"layer": "roads", "visible": true}}])));
@@ -806,6 +813,7 @@ mod tests {
         assert!(!v.wants_retry());
     }
 
+    /// Test helper: validates `args` and returns the first rule that fired (the structural one if any, else the first rejected action's) with its explanation.
     fn rule_of(args: Value) -> (ViewRule, String) {
         let v = cat().validate(&args);
         if let Some(s) = v.structural {
@@ -815,6 +823,7 @@ mod tests {
         (r.rule, r.why.clone())
     }
 
+    /// Protects: each validator rule A1 onward has a literal input that fires it (a non-object, an empty or non-array actions list, nine actions, a malformed action, an unknown action, an extra argument and the rest), so a rule cannot be dropped unseen.
     #[test]
     fn every_rule_has_a_literal_trigger() {
         assert_eq!(rule_of(json!([1])).0, ViewRule::A1);
@@ -843,6 +852,7 @@ mod tests {
         assert_eq!((dup.valid.len(), dup.rejected[0].rule), (1, ViewRule::A9));
     }
 
+    /// Protects: the zoom_to edges are literals and never clamped: (0, 0, 0.4) and (2047, 1310, 64) pass, half a cell beyond either axis fails, and a refusal quotes the number as the model wrote it.
     #[test]
     fn range_edges_are_literal_and_never_clamped() {
         let c = cat();
@@ -856,6 +866,7 @@ mod tests {
         assert!(why.contains("99999") && why.contains("0..2047"), "{why}");
     }
 
+    /// Protects: an unknown action is refused naming the offered ones; a withheld action says why it is not available; and a withheld entry that is not a vocabulary id is not kept.
     #[test]
     fn an_unknown_action_names_the_offered_ones_and_a_withheld_one_names_why() {
         let (_, why) = rule_of(call(json!([{"action": "regenerate", "args": {}}])));
@@ -871,6 +882,7 @@ mod tests {
         assert!(!c.facts().withheld.contains_key("bogus"));
     }
 
+    /// Protects: window facts with a forbidden word (save, export, regenerate, close, open_project, http), a malformed or duplicate id are dropped with a reason, leaving only the one good row.
     #[test]
     fn forbidden_words_and_bad_ids_are_dropped_from_the_facts() {
         let f = json!({
@@ -899,6 +911,7 @@ mod tests {
         assert_eq!(c2.facts().windows.len(), 1);
     }
 
+    /// Protects: a fact list of 70 rows is cut to 64 and says so in `dropped`.
     #[test]
     fn a_fact_list_over_the_cap_is_cut_and_says_so() {
         let rows: Vec<Value> = (0..70).map(|i| json!({"id": format!("w{i}")})).collect();
@@ -907,6 +920,7 @@ mod tests {
         assert!(c.dropped[0].contains("more than 64 rows"));
     }
 
+    /// Protects: a camera with a zero size, reversed or zero zoom bounds, missing bounds or a non-object is dropped (not defaulted) and zoom_to is then not offered; a camera with no current zoom has no `from` in the row, omitted and never 0.
     #[test]
     fn a_bad_camera_is_dropped_not_defaulted() {
         for cam in [json!({"w": 0, "h": 5, "zoom_min": 0.4, "zoom_max": 64.0}), json!({"w": 5, "h": 5, "zoom_min": 64.0, "zoom_max": 0.4}),
@@ -921,6 +935,7 @@ mod tests {
         assert_eq!(v.valid[0].from, None);
     }
 
+    /// Protects: model text is inert and bounded: control characters in the summary and reason become spaces, a reason is cut at 240 characters with an ellipsis, and a 9 000-character or too-deep proposal is refused as A1.
     #[test]
     fn model_text_is_inert_and_size_and_depth_are_bounded() {
         let v = cat().validate(&json!({"summary": "a\u{0}b\n[c](http://x)", "actions": [
@@ -934,6 +949,7 @@ mod tests {
         assert_eq!(cat().validate(&deep).structural.unwrap().0, ViewRule::A1);
     }
 
+    /// Protects: the retry rule is the settings flow's: an empty or wholly refused proposal asks for a retry, a mixed one with a valid action does not, and the feedback names the rule and the nearest valid word.
     #[test]
     fn the_retry_rule_matches_the_parameter_flow() {
         let c = cat();
@@ -946,6 +962,7 @@ mod tests {
         assert!(fb["errors"][0]["error"].as_str().unwrap().contains("nearest: vault"));
     }
 
+    /// Protects: the prompt paragraph names `propose_view_actions` and says the model cannot generate, save or close.
     #[test]
     fn the_prompt_paragraph_names_the_tool_and_forbids_the_dangerous_verbs() {
         let p = ViewCatalogue::prompt_paragraph();

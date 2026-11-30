@@ -46,7 +46,9 @@
 
 use serde::{Deserialize, Serialize};
 
+/// The click-seeded fill helper (CP-5), in `colour_paint/fill.rs`.
 pub mod fill;
+/// Emissive paint materials (lava and its relatives), in `colour_paint/material.rs`.
 pub mod material;
 pub use material::{EmissiveMaterial, GlowRamp, ProceduralLava};
 

@@ -86,6 +86,7 @@ const C1_FLOORS: [usize; 3] = [4, 10, 25];
 const C2_MULTS: [f64; 3] = [3.0, 10.0, 30.0];
 /// Which floor / multiple the pictures show: the middle of each triple.
 const PIC_C1: usize = 1;
+// Index into `C2_MULTS` of the multiple the pictures show: the middle one, 10 (a judgement, as the line above says).
 const PIC_C2: usize = 1;
 /// "Dry country" for reporting only: mean rainfall over a lake's own cells
 /// below this. A judgement, set a little above `LAKE_RAIN` (0.22, the
@@ -96,7 +97,9 @@ const DRY_RAIN: f64 = 0.30;
 /// Judgements: about the 400x300 the owner asked for; 20 cells is fine enough
 /// for a density maximum.
 const CROP_W: usize = 400;
+// Crop height in cells, the 300 of the owner's 400 x 300 picture (the judgement above).
 const CROP_H: usize = 300;
+// The scan stride, in cells, when choosing the crop (the judgement above).
 const CROP_STRIDE: usize = 20;
 /// Each cell drawn as a `PIX` x `PIX` block so 1-3-cell lakes are visible.
 const PIX: usize = 2;
@@ -213,6 +216,7 @@ struct Shape {
     river_pct: f64,
 }
 
+/// The shape figures of a lake set: its cell count, the number of separate lakes and how many fall in each size band (1-3, 4-9, 10-49, 50 and over cells), and the share of the river path's cells that are lake.
 fn shape(lake: &dyn Fn(usize) -> bool, gw: usize, gh: usize, wrap: bool, river_walk: &[usize]) -> Shape {
     let (_, parts) = label(lake, gw, gh, wrap);
     let mut bands = [0usize; 4];
@@ -228,6 +232,7 @@ fn shape(lake: &dyn Fn(usize) -> bool, gw: usize, gh: usize, wrap: bool, river_w
     }
 }
 
+/// One report line for a [`Shape`].
 fn fmt_shape(s: &Shape) -> String {
     format!(
         "{} cells, {} lakes [1-3: {}, 4-9: {}, 10-49: {}, 50+: {}], river-path lake share {:.2} %",
@@ -268,6 +273,7 @@ struct Ctx<'a> {
 }
 
 impl Ctx<'_> {
+    /// The world's sea level.
     fn sea(&self) -> f64 {
         self.ws.sea_level
     }
@@ -389,6 +395,7 @@ struct Effect {
     dry_shrunk: usize,
 }
 
+/// What a candidate's lake mask did to today's lakes: how many bodies it removed or shrank, the cells lost, and how many of those were exempt, on a river or in dry country (`DRY_RAIN`).
 fn effect(c: &Ctx, lake: &[bool]) -> Effect {
     let mut e = Effect { removed: 0, shrunk: 0, cells_lost: 0, exempt_lost: 0, river_lost: 0, river_shrunk: 0, dry_lost: 0, dry_shrunk: 0 };
     for (b, cells) in c.bodies.iter().enumerate() {
@@ -410,6 +417,7 @@ fn effect(c: &Ctx, lake: &[bool]) -> Effect {
     e
 }
 
+/// One report line for an [`Effect`].
 fn fmt_effect(e: &Effect) -> String {
     format!(
         "removed {} lakes ({} cells lost in all), shrunk {}; of the removed: {} BY-exempt, {} on a river, {} in dry country; of the shrunk: {} on a river, {} in dry country",
@@ -463,6 +471,7 @@ fn draw(path: &std::path::Path, c: &Ctx, (x0, y0, cw, ch): (usize, usize, usize,
 
 /// Kept lake: strong teal. Lake cell a candidate removed: red-orange.
 const LAKE: [u8; 3] = [0, 235, 200];
+// Red-orange, the colour of a lake cell a candidate removed (the doc above).
 const REMOVED: [u8; 3] = [255, 70, 0];
 
 /// The `cw x ch` crop (stride `stride`) holding the most of `points`; `None`

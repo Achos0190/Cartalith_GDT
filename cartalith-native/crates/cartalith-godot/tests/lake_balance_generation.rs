@@ -17,6 +17,7 @@
 #[path = "../src/render.rs"]
 #[allow(dead_code)]
 mod render;
+/// The product's parameter table, included by path so the test generates the app's own default world without a crate dependency.
 #[path = "../src/params.rs"]
 #[allow(dead_code)]
 mod params;
@@ -25,6 +26,7 @@ use cartalith_civ::lake_balance::lake_pools;
 use cartalith_engine::generate_terrain;
 use render::LakeBalanceInputs;
 
+/// Protects: Ruling ET's generation path on seed 483920 at 512 x 328: `balance: None` is exactly the plain funnel, every lake cell the production funnel returns lies in a pool the shared `lake_pools` holds and every cell it holds is lake there, the switch changes the classification, and no cell outside a pool or below sea is changed. Mutant: a funnel that balances differently from `lake_pools` turns the pool-cell assertion red.
 #[test]
 fn production_funnel_equals_the_shared_balance() {
     let (gw, gh) = (512usize, 328usize);

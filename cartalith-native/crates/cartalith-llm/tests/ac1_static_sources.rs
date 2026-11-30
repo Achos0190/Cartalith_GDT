@@ -32,6 +32,7 @@ fn shell_dir() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../godot-project/shell")
 }
 
+/// The committed data file the scan is compared with, `data/action_static_sources.json` in this crate.
 fn data_file() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("data/action_static_sources.json")
 }
@@ -52,6 +53,7 @@ fn context_files() -> Vec<PathBuf> {
 
 /// Every `.gd` file under the shell directory, sorted (so the scan is deterministic).
 fn all_gd() -> Vec<PathBuf> {
+    /// Collects every `.gd` file under `d`, depth first, in sorted order so the scan is deterministic.
     fn walk(d: &Path, out: &mut Vec<PathBuf>) {
         let mut es: Vec<PathBuf> = fs::read_dir(d).expect("dir").filter_map(|e| e.ok().map(|e| e.path())).collect();
         es.sort();
@@ -143,6 +145,7 @@ fn scan() -> Value {
     })
 }
 
+/// Protects: nothing. An `#[ignore]`d generator, not a check: it rewrites `data/action_static_sources.json` from the shell source, to be run after a shell change; the next test is the drift check.
 #[test]
 #[ignore = "rewrites data/action_static_sources.json; run it after a shell change"]
 fn regenerate_static_sources() {
@@ -151,7 +154,7 @@ fn regenerate_static_sources() {
     fs::write(data_file(), text).unwrap();
 }
 
-/// Protects the drift rule: the committed data file IS what the shell source scans to. MUTATION:
+/// Protects: the drift rule: the committed data file IS what the shell source scans to. MUTATION:
 /// rename `civ.start_way` in `civilization_workspace.gd` and this goes red naming it.
 #[test]
 fn committed_static_sources_match_the_shell_source() {
@@ -169,7 +172,7 @@ fn committed_static_sources_match_the_shell_source() {
     assert_eq!(now["context"], committed["context"], "a context action's label changed; regenerate the data file");
 }
 
-/// Protects against a silently empty scan (MISTAKES.md: four subsystems were bitten): the scan must
+/// Protects: against a silently empty scan (MISTAKES.md: four subsystems were bitten): the scan must
 /// find a plausible number of each, with the AC-0 counts as the floor (30 context actions, 13 tools).
 #[test]
 fn the_scan_is_not_silently_empty() {

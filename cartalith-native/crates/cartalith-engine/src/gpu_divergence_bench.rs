@@ -100,6 +100,8 @@ fn report(name: &str, gpu: Option<&[f32]>, cpu: &[f32], t_gpu: f64, t_cpu: f64) 
 }
 
 /// See the module comment. Protects nothing.
+///
+/// Protects: nothing, as above; its one assertion is that the two compared fields are the same size. An `#[ignore]`d device benchmark: it prints, per GPU kernel, the output hash, the CPU stage's hash, the cells that differ and the median times, to be compared between machines (the module doc's method).
 #[test]
 #[ignore = "a measurement for PERFORMANCE_BENCHMARKS.md §12.6; needs a GPU"]
 fn gpu_divergence_bench() {

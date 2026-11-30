@@ -113,7 +113,9 @@ const ANDOSOL: Rgb = (55.0, 48.0, 42.0);
 /// Acid-sulfate alteration: kaolinite / alunite white, jarosite ochre,
 /// hematite red (research §3.3; minerals cited, colours judgement).
 const BLEACH: Rgb = (214.0, 208.0, 192.0);
+// Jarosite ochre (research §3.3: the mineral is cited, the colour is judgement).
 const OCHRE: Rgb = (176.0, 138.0, 62.0);
+// Hematite red alteration (research §3.3: the mineral is cited, the colour is judgement).
 const ALTER_RED: Rgb = (140.0, 62.0, 44.0);
 /// Native sulphur at an active vent (research §6.2; popular sources).
 const SULPHUR: Rgb = (222.0, 204.0, 70.0);
@@ -366,6 +368,7 @@ fn zoom_fbm(p: [f64; 2], wl0: f64, px_km: f64, seed: i32) -> f64 {
 /// points are the research's labelled judgement fitted by eye to cited data
 /// (Wood 1980; Kinney et al. 2015).
 pub fn half_cover_log_years(rain_mm: f64) -> f64 {
+    // `(annual rain mm, log10 years to half cover)`: the labelled judgement fitted by eye to Wood 1980 and Kinney et al. 2015, as the doc above says. 4.699 is log10(50 000) and 1.699 is log10(50).
     const PTS: [(f64, f64); 4] = [(400.0, 4.699), (500.0, 3.699), (1500.0, 2.176), (2000.0, 1.699)];
     if rain_mm <= PTS[0].0 {
         return PTS[0].1 + (PTS[0].0 - rain_mm.max(0.0)) / 100.0 * 0.5;
@@ -1137,6 +1140,7 @@ pub fn crater_lake(index: &VolcanoIndex, x: f64, y: f64, km_per_cell: f64, px_km
     mix(base, acid, ACID_STRENGTH * w * strength.min(1.0))
 }
 
+/// Tests of the volcano look's colour rules (lake tint at craters, scarring, ageing). Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

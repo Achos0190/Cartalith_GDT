@@ -148,6 +148,7 @@ pub fn restore_art(session: &mut AssetLibrarySession, record_text: &str, art: &B
     report
 }
 
+/// Tests of the world-art picture store (import, dedupe and normalisation). Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

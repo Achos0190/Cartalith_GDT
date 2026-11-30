@@ -65,6 +65,7 @@ const WORLDS: [(i32, usize, usize, f64, f64, &str); 3] = [
     (912_345, 1024, 656, 1_200.0, 1.0, "912345"),
 ];
 
+/// How a lake pool changed under the balance: unchanged, gone, newly appearing, smaller or larger.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 enum Change {
     Same,
@@ -74,6 +75,7 @@ enum Change {
     Grow,
 }
 
+/// One pool of today's lakes and what the balance did to it: its cells, today's lake cell count, the balanced count, the inflow and the change class.
 struct Pool {
     cells: Vec<usize>,
     today: usize,
@@ -110,11 +112,13 @@ fn pools(field: &[f32], flow: &[f32], temp: &[f32], class: &[u8], fill: &[f32], 
         .collect()
 }
 
+/// The mean cell position of a pool, as integer `(x, y)`; `(0, 0)` only for an empty pool, which the callers never pass.
 fn centre(cells: &[usize], gw: usize) -> (usize, usize) {
     let (sx, sy) = cells.iter().fold((0usize, 0usize), |(a, b), &i| (a + i % gw, b + i / gw));
     (sx / cells.len().max(1), sy / cells.len().max(1))
 }
 
+/// Protects: only the harness's own validity: lakes exist today on every world, and with no evaporation every pool spills (the do-nothing control). The figures and pictures are printed and written to `LAKEBAL_DIR`, not asserted: an `#[ignore]`d measurement of RR-6.
 #[test]
 #[ignore]
 fn lake_balance_measurement() {

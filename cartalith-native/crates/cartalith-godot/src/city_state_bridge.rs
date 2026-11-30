@@ -506,6 +506,9 @@ impl WorldGen {
         }
     }
 
+    /// After a redo of this module's own has recorded its ledger row, moves the redo entries of the way and annotation
+    /// histories that were stamped `before` onto the ledger's current sequence, so the rest of the redo chain stays live;
+    /// entries stamped earlier stay dead (`restamp_redo` on each stack).
     fn restamp_redo_stacks(&mut self, before: u64) {
         let now = self.ledger.last_seq();
         self.way_undo.restamp_redo(before, now);
@@ -626,5 +629,6 @@ impl WorldGen {
     }
 }
 
+/// Tests of the city-state view and promotion on real generated worlds, in `city_state_bridge/tests.rs`.
 #[cfg(test)]
 mod tests;

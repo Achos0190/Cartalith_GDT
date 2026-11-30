@@ -114,6 +114,7 @@ pub fn landmark_names(
     let named: Vec<&NamedPlace<'_>> = places.iter().filter(|p| !p.name.trim().is_empty()).collect();
 
     // Pass 1: the base name, and (for a near-place name) the facts the tie rule needs.
+    /// Pass 1's per-landmark record: its key, base name, where the name came from, the compass bearing from the nearest place and its cell, which pass 2's tie rule reads.
     struct Base {
         key: String,
         base: String,
@@ -162,6 +163,7 @@ pub fn landmark_names(
 
     // Pass 2: who shares a name. A user-given name counts as occupying its text so a
     // generated one that equals it is the one that moves.
+    /// How many times each name occurs, case-insensitively, keyed by the lower-cased name.
     fn count(names: impl Iterator<Item = String>) -> BTreeMap<String, usize> {
         let mut m: BTreeMap<String, usize> = BTreeMap::new();
         for n in names {
@@ -190,12 +192,14 @@ pub fn landmark_names(
         .collect()
 }
 
+/// Tests of landmark naming at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::landmark::LandmarkClass;
     use std::collections::BTreeSet;
 
+    /// Test helper: a local-class landmark of `kind` at `(x, y)` with mid scores and no elevation.
     fn lm(kind: &str, x: usize, y: usize) -> Landmark {
         Landmark {
             id: 1,
@@ -211,10 +215,12 @@ mod tests {
         }
     }
 
+    /// Test helper: a named place at `(x, y)`.
     fn place(name: &str, x: f64, y: f64) -> NamedPlace<'_> {
         NamedPlace { name, x, y }
     }
 
+    /// Test helper: the generated names of `ls` beside `ps` on a 1 000 by 500 map with no user names, keyed by landmark key.
     fn names_of(ls: &[Landmark], ps: &[NamedPlace<'_>]) -> BTreeMap<String, LandmarkName> {
         landmark_names(ls, ps, 1000, 500, &BTreeMap::new()).into_iter().map(|n| (n.key.clone(), n)).collect()
     }

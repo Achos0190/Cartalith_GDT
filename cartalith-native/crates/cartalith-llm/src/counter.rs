@@ -103,10 +103,12 @@ pub fn check_cap(cap: Option<u64>, counter: &TokenCounter) -> Result<(), (u64, u
     }
 }
 
+/// Tests of the token counter. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: a usage report with the given prompt and completion counts and no total.
     fn u(p: Option<u64>, c: Option<u64>) -> Usage {
         Usage { prompt_tokens: p, completion_tokens: c, total_tokens: None }
     }
@@ -141,7 +143,7 @@ mod tests {
         assert_eq!(c.total_reported(), u64::MAX);
     }
 
-    /// Protects the "no cap by default" rule at its source: with no cap every
+    /// Protects: the "no cap by default" rule at its source: with no cap every
     /// counter value passes, including the maximum; with a cap the boundary is
     /// exactly `used >= cap` (literals 99 / 100 / 101).
     /// MUTATION: change `>=` to `>` and the boundary row goes red; make the

@@ -240,6 +240,7 @@ pub fn find(id: &str) -> Option<&'static Preset> {
     PRESETS.iter().find(|p| p.id == id)
 }
 
+/// Tests of the provider presets at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -260,7 +261,7 @@ mod tests {
         }
     }
 
-    /// Protects (LLM-6a): the thinking switch is sent only to the presets whose
+    /// Protects: (LLM-6a): the thinking switch is sent only to the presets whose
     /// field is known, as literals per id. MUTATION: remove `lm_studio`'s switch, or give a hosted
     /// id a switch, or swap Ollama's for the chat-template one, and this goes red.
     #[test]
@@ -274,7 +275,7 @@ mod tests {
         }
     }
 
-    /// Protects the LM Studio switch end to end: the hints for `lm_studio` put the
+    /// Protects: the LM Studio switch end to end: the hints for `lm_studio` put the
     /// literal `"reasoning_effort": "none"` in the request body, and the same body
     /// built with the prose default carries no such field (so prose is untouched).
     /// [verified by measurement 2026-10-26 on LM Studio 0.4.26]. MUTATION: change

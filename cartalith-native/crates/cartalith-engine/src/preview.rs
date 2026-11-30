@@ -244,6 +244,7 @@ pub fn height_bytes(p: &WorldParams, preview_w: usize) -> Vec<u8> {
     }
 }
 
+/// Tests of the land-mask encoding and the preview against the engine, at literal values. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

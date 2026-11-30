@@ -1268,11 +1268,12 @@ fn capitalise(s: &str) -> String {
     c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
 }
 
+/// Tests of the action catalogue's guard words and argument checks at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// MS-5 (8fcab5fc) added the context row `world.sculpt_here`. Its handler only calls `app.arm_tool("sculpt")` (arms a
+    /// Protects: MS-5 (8fcab5fc) added the context row `world.sculpt_here`. Its handler only calls `app.arm_tool("sculpt")` (arms a
     /// tool, draws and deletes nothing), so the destructive guard must NOT drop it and the allow-list must NOT list it:
     /// it passes on its own words. Literal ids, so a loosened guard or a stem added for `sculpt` fails here.
     #[test]
@@ -1282,6 +1283,7 @@ mod tests {
         assert!(refusal("world.sculpt_discard", "Discard sculpt draft").is_some());
     }
 
+    /// Protects: the refusal guard catches the destructive words (save, close, new, export, import, delete, clear, run, cut, paste, generate, discard) and spares harmless look-alikes (`Style preset`, `Open Markdown vault`, `Execute summary`, `Way tool`).
     #[test]
     fn refusal_catches_the_destructive_words_and_spares_harmless_ones() {
         for (id, t) in [
@@ -1305,6 +1307,7 @@ mod tests {
         }
     }
 
+    /// Protects: an argument is never clamped or coerced: an integer spec takes 3 and 3.0 and refuses 3.5, "3", 6, 0, true and null; a bool spec refuses 1 and "true".
     #[test]
     fn an_arg_is_never_clamped_or_coerced() {
         let a = ArgSpec::new("n", ArgType::Int { min: 1, max: 5 }, true);

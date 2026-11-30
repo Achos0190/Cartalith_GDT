@@ -201,14 +201,17 @@ pub fn civ_junction_settlements(
     added
 }
 
+/// Tests of junction detection on hand-drawn ways. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{SettlementPlacement, WayType};
 
+    /// Test helper: a visible road through the given points, with no length, name or end settlements.
     fn way(pts: Vec<(f64, f64)>) -> Way {
         Way { tid: 0, pts, brks: vec![], km: 0.0, name: String::new(), way_type: WayType::Road, a_idx: 0, b_idx: 0, hidden: false }
     }
+    /// Test helper: a one-person settlement of the given tier at `(x, y)`.
     fn town(x: usize, y: usize, kind: SettlementKind) -> NamedSettlement {
         NamedSettlement { tid: 0, placement: SettlementPlacement { x, y, suit: 0.0, faction: 1, capital: false, kind, coastal: false }, name: "T".into(), pop: 1 }
     }

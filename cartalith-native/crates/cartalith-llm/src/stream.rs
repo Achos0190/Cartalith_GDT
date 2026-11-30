@@ -252,16 +252,20 @@ impl StreamSession {
     }
 }
 
+/// Tests of the streaming session at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    // A made-up key that looks like a live one, so redaction has something to find. Not a credential.
     const KEY: &str = "sk-live-0123456789abcdef";
 
+    /// Test helper: the made-up key as an `ApiKey`.
     fn key() -> ApiKey {
         ApiKey::new(KEY).unwrap()
     }
 
+    /// Test helper: an OpenAI-style stream with one content delta per string, ending with the done marker.
     fn sse(deltas: &[&str]) -> Vec<u8> {
         let mut s = String::new();
         for d in deltas {
@@ -273,6 +277,7 @@ mod tests {
         s.into_bytes()
     }
 
+    /// Test helper: the text deltas of `events`, concatenated.
     fn text_of(events: &[Event]) -> String {
         events
             .iter()

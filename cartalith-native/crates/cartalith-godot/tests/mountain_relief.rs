@@ -61,7 +61,9 @@ struct WorldSpec {
 
 /// `lib.rs`'s `ARCHETYPES` rows, quoted (the table is private to the cdylib).
 const EARTH: [f64; 5] = [0.30, 0.50, 0.60, 0.60, 0.20];
+// The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, quoted from the shell's table (private to the cdylib).
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
+// The Supercontinent archetype's five sliders, in the same order.
 const SUPERCONTINENT: [f64; 5] = [0.60, 0.10, 0.50, 0.70, 0.10];
 
 /// The investigation's nine worlds, in its §2.1 table order.
@@ -390,6 +392,7 @@ fn terminals(ws: &cartalith_engine::WorldState) -> Option<Vec<u32>> {
     Some(out)
 }
 
+/// Protects: only that each world has land and a non-empty top decile (the module doc). The height statistics with orogen relief off and on are printed, not asserted: an `#[ignore]`d measurement.
 #[test]
 #[ignore = "generates up to nine 2048x1311 worlds; run explicitly"]
 fn mountain_relief_hstats() {

@@ -174,6 +174,7 @@ pub const RAIN_DRY: f64 = 0.15;
 /// See [`RAIN_DRY`]. **Labelled judgement**: twice the wet/dry line.
 pub const RAIN_HUMID: f64 = 0.45;
 
+/// The cubic smoothstep of `x` between edges `e0` and `e1` (the GLSL `smoothstep`), clamped to `0..=1`. Needs `e0 != e1`: equal edges divide by zero.
 fn smooth(e0: f64, e1: f64, x: f64) -> f64 {
     let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
@@ -230,6 +231,7 @@ pub const REACH_GATE_LO_Z: f32 = 8.0;
 /// ES item 3, "drawn from x16").
 pub const REACH_GATE_HI_Z: f32 = 16.0;
 
+/// [`smooth`] in `f32`, kept separate so [`gate`] matches the shader's single-precision arithmetic.
 fn smooth32(e0: f32, e1: f32, x: f32) -> f32 {
     let t = ((x - e0) / (e1 - e0)).clamp(0.0, 1.0);
     t * t * (3.0 - 2.0 * t)
@@ -556,6 +558,7 @@ impl<'a> NetworkInputs<'a> {
         self.grad[i]
     }
 
+    /// The row-major index of the grid cell holding point `p` (cell units), clamped onto the grid so a point on or beyond the edge reads the nearest cell, never out of range.
     fn cell(&self, p: (f64, f64)) -> usize {
         (p.1.max(0.0) as usize).min(self.gh - 1) * self.gw + (p.0.max(0.0) as usize).min(self.gw - 1)
     }
@@ -638,6 +641,7 @@ impl<'a> NetworkInputs<'a> {
     }
 }
 
+/// Tests of the river-realism reach counting and gates at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

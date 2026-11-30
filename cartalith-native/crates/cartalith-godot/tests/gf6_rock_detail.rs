@@ -21,8 +21,11 @@ mod render;
 use cartalith_terrain::geology::{Construction, GeologyColumn, Rock, NO_LAYER};
 use render::{RenderCtx, RockDetail, RockStyle, TerrainAppearance, TileBounds, TileFields, ROCK_CAP_EDGE_BIT};
 
+// Grid width of the fixture block: 64 cells.
 const GW: usize = 64;
+// Grid height of the fixture block: 48 cells.
 const GH: usize = 48;
+// Sea level 0.42, the value the app's default worlds use.
 const SEA: f64 = 0.42;
 /// 25 km over 64 cells: the app's 0.39 km a cell (800 km / 2048).
 const MAP_KM: f64 = 25.0;
@@ -94,6 +97,7 @@ fn the_terrace_is_benches_and_risers() {
     assert_eq!(render::ROCK_TERRACE_MIX, 0.85);
 }
 
+// The style with every weight off and `alpha` 1: the control the unstyled height must equal bit for bit.
 const NEUTRAL: RockStyle = RockStyle { alpha: 1.0, ridge: 0.0, terrace: 0.0, step_k: 1.0 };
 
 /// Protects: with every weight off and `α = 1` the styled height IS the
@@ -182,6 +186,7 @@ fn cap_edges_are_where_cap_meets_substrate() {
     assert!(render::build_rock_detail(&col, &field, SEA, 0.0, gw, gh).is_none());
 }
 
+/// The fixture's three rasters: heights, temperature and rainfall.
 struct World {
     field: Vec<f32>,
     temp: Vec<f32>,
@@ -227,6 +232,7 @@ fn rock_detail(w: &World) -> RockDetail {
     rd
 }
 
+/// The default look with borders, paper and haze off, so only the rock styling moves pixels.
 fn plain() -> TerrainAppearance {
     TerrainAppearance { border_width_frac: 0.0, paper_strength: 0.0, haze_strength: 0.0, ..TerrainAppearance::default() }
 }
@@ -268,6 +274,7 @@ fn render_tile(w: &World, rd: Option<&RockDetail>, a: TerrainAppearance, scale: 
     (px, t)
 }
 
+/// Whether pixel `k` of the RGBA images `a` and `b` differs in any colour channel (alpha ignored).
 fn changed(a: &[u8], b: &[u8], k: usize) -> bool {
     (0..3).any(|ch| a[k * 4 + ch] != b[k * 4 + ch])
 }

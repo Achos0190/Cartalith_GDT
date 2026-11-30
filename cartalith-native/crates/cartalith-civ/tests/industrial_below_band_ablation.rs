@@ -35,6 +35,9 @@ struct R {
     era13: bool,
 }
 
+/// Protects: that chain 1 rebuilt from the drivers equals the model's standing army to 1e-9 relative on every reading (the
+/// control, so the candidates are priced from the right base), and that the grid is the shipped test's 284 240 readings.
+/// The candidate figures are printed, never asserted.
 #[test]
 #[ignore = "scratch measurement; pins nothing; run alone"]
 fn industrial_below_band_candidates() {

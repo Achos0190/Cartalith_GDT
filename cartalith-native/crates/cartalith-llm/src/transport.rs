@@ -219,10 +219,12 @@ impl Transport for MockTransport {
     }
 }
 
+/// Tests of the transport trait and its mock. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: a request to `url` with no headers and no body.
     fn req(url: &str) -> HttpRequest {
         HttpRequest { url: url.to_owned(), headers: vec![], body: vec![] }
     }

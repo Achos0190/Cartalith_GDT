@@ -427,12 +427,14 @@ pub fn run_authorized_chat(
     Ok(events)
 }
 
+/// Tests of the settings gate and the authorised chat at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::openai::{MaxTokensField, Message, Role};
     use crate::transport::MockTransport;
 
+    /// Test helper: settings that pass the gate for a local server: everything on, local hosts allowed, remote refused.
     fn ok_local() -> LlmSettings {
         LlmSettings {
             enabled: true,
@@ -450,6 +452,7 @@ mod tests {
         }
     }
 
+    /// Test helper: `ok_local` turned into hosted settings: remote hosts allowed, local refused, the OpenAI base URL.
     fn ok_remote() -> LlmSettings {
         LlmSettings {
             remote_allowed: true,
@@ -462,6 +465,7 @@ mod tests {
     }
 
     const KEY_OK: KeyState = KeyState::Present;
+    /// Test helper: a consent list holding exactly the origin `o`.
     fn consent(o: &str) -> Vec<String> {
         vec![o.to_owned()]
     }
@@ -676,6 +680,7 @@ mod tests {
         assert!(Refusal::KeyStoreUnavailable.reason().contains("never saves a key to a file"));
     }
 
+    /// Test helper: a one-message chat request for `llama3` with a 64-token cap and no tools.
     fn req() -> ChatRequest {
         ChatRequest {
             model: "llama3".into(),
@@ -688,7 +693,7 @@ mod tests {
         }
     }
 
-    /// Protects the LLM-2 bar "with the feature off, zero outbound
+    /// Protects: the LLM-2 bar "with the feature off, zero outbound
     /// connections": ten attempts per capability with the master switch off,
     /// and with each other piece missing, never reach the transport. The mock
     /// PANICS on an unscripted send, so a single leak fails loudly, and `sent`
@@ -734,6 +739,7 @@ mod tests {
         assert!(!ev.is_empty());
     }
 
+    /// Test helper: an OpenAI-style stream carrying `text` as one delta, then `usage` (a data line or nothing), then the done marker.
     fn ok_stream(text: &str, usage: &str) -> Vec<u8> {
         format!(
             "data: {{\"choices\":[{{\"delta\":{{\"content\":\"{text}\"}}}}]}}
@@ -745,7 +751,7 @@ mod tests {
         .into_bytes()
     }
 
-    /// Protects the LLM-4 bar "no enforced cap exists by default": a counter that
+    /// Protects: the LLM-4 bar "no enforced cap exists by default": a counter that
     /// already holds `u64::MAX` tokens, and TEN sequential calls after it, all go
     /// out (the mock records ten requests and each returns `Done`). The positive
     /// control below proves the same harness DOES refuse once a cap is set, so

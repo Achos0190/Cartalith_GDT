@@ -252,6 +252,8 @@ fn river_kind_map(p: &cartalith_engine::WorldParams) -> bool {
 /// two the wall-hug census used beside it, the second being the owner's world.
 const SEEDS: [i32; 3] = [483920, 912345, 246371];
 
+/// The middle element of `v` after sorting it in place (the upper one for an even count), or `None` when `v` is empty:
+/// a census figure, so the empty answer is "no value", never `0.0`. Must not be given a NaN, which `partial_cmp` would panic on.
 fn median(v: &mut [f64]) -> Option<f64> {
     if v.is_empty() {
         return None;
@@ -280,6 +282,10 @@ fn bound_river(polys: &[Vec<(f64, f64)>], px: f64, py: f64) -> Option<&Vec<(f64,
     best
 }
 
+/// Protects: nothing. An `#[ignore]`d measurement with no assertion: it prints, per seed and settlement, how far the town
+/// sits from its river and how far the drawn layout is from the map's river (the module doc names the columns). Its value
+/// is the printed table, kept in `docs/evidence/town-river-2026-11-14/census.txt`; a regression shows only as a changed
+/// table.
 #[test]
 #[ignore = "measurement; see the module doc"]
 fn town_river_census() {
@@ -3238,6 +3244,7 @@ fn cs0_dt1(f: &[f64]) -> Vec<f64> {
 /// `seed` is true; `INFINITY` everywhere when no sample is a seed (a town box with none of that water: "no value",
 /// never a plausible distance). [`cs0_dt1`] over rows then columns.
 fn cs0_edt(seed: &[bool], w: usize, h: usize) -> Vec<f64> {
+    // The "no seed yet" start of the squared-distance transform. Any value beyond the largest possible squared distance in a town box works; 1e20 is such a value, a judgement, source not recorded.
     const INF: f64 = 1e20;
     if !seed.iter().any(|&s| s) || w == 0 || h == 0 {
         return vec![f64::INFINITY; w * h];
@@ -3293,17 +3300,21 @@ mod cs0 {
     /// standing 15 m or more above the sea (or a landform class 1 cell there), and a point within 50 m of one has the
     /// cliff reason.
     pub const D_CLIFF_M: f64 = 50.0;
+    // Cliff height, metres above the sea (`H_CLIFF`, research 3.2, as the doc above states).
     pub const H_CLIFF_M: f64 = 15.0;
+    // The terrain raster's cell size, metres, the "one 22 m raster cell" of the cliff rule above; this census's own reading of the research, labelled judgement (the true cell size changes with the world's width).
     pub const RASTER_M: f64 = 22.0;
     /// `SETTLE_FLOOD_SAFE` (0.55), the reference's flood line (research 2.1).
     pub const FLOOD_SAFE: f32 = 0.55;
     /// Landform classes (`cartalith_terrain::landform`): 1 cliff, 6 floodplain.
     pub const LF_CLIFF: u8 = 1;
+    // Landform class 6 is the floodplain (`cartalith_terrain::landform`, as the doc above states).
     pub const LF_FLOODPLAIN: u8 = 6;
     /// `H_FLOOD` sweep: the research's floor (2 m) and two larger values.
     pub const H_FLOOD_SWEEP: [f64; 3] = [2.0, 4.0, 8.0];
     /// The caps: `D_CAP_BOX` (600 m, coast) and `D_CAP_RIVER` (500 m, river), research 3.2 and 3.4.
     pub const CAP_COAST_M: f64 = 600.0;
+    // `D_CAP_RIVER`, 500 m for a river (research 3.2 and 3.4, as the doc above states).
     pub const CAP_RIVER_M: f64 = 500.0;
     /// `HARBOUR_REACH_M` (23 m): FK's one-street bar (research 2.3).
     pub const REACH_M: f64 = 23.0;

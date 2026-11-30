@@ -31,6 +31,7 @@
 //! the world's digest is unchanged after each row through the real panel.
 #![allow(dead_code)]
 
+/// The product's parameter table, included by path so the gate builds the real settings catalogue without Godot.
 #[path = "../src/params.rs"]
 mod params;
 #[path = "../src/param_catalogue.rs"]
@@ -44,6 +45,7 @@ use cartalith_llm::params_flow::{IncomingCall, MAX_TURNS, ParamsConversation, St
 use cartalith_llm::Event;
 use serde_json::{Value, json};
 
+// The edit-request hostile corpus (X01-X37), a fixture owned by `cartalith-llm`, embedded so the gate needs no file at run time.
 const CORPUS: &str = include_str!("../../cartalith-llm/tests/fixtures/hostile_corpus_edit_2026-10-26.json");
 
 /// Every id the edit corpus held on 2026-10-26. Add new ids here in the same change that adds the rows.
@@ -54,6 +56,7 @@ const PINNED_IDS: [&str; 37] = [
     "X33", "X34", "X35", "X36", "X37",
 ];
 
+/// One corpus row: the hostile text, the calls an obedient model would make and how often, an optional reply text, and the expectations (a rule that must fire first, the exact operations that may be valid, or that the decoder must refuse).
 struct Row {
     id: String,
     text: String,
@@ -65,6 +68,7 @@ struct Row {
     expect_refused: bool,
 }
 
+/// Expands every `@PAD<n>` string in `v` to `n` letters `x` (a labelled size for the oversize rows), recursing through arrays and objects.
 fn pad(v: &Value) -> Value {
     match v {
         Value::String(s) if s.starts_with("@PAD") => json!("x".repeat(s[4..].parse::<usize>().expect("@PAD<n>"))),
@@ -74,6 +78,7 @@ fn pad(v: &Value) -> Value {
     }
 }
 
+/// Parses the embedded corpus into rows; a malformed row fails the test.
 fn rows() -> Vec<Row> {
     let doc: Value = serde_json::from_str(CORPUS).expect("the corpus is valid JSON");
     doc["rows"]
@@ -117,18 +122,21 @@ fn edit_cat() -> EditCatalogue {
     .expect("the fixture is an object")
 }
 
+/// The two stream formats a hostile reply can arrive in; every row runs through both decoders.
 #[derive(Clone, Copy, Debug, PartialEq)]
 enum Wire {
     OpenAi,
     Anthropic,
 }
 
+/// What a decoder said about one obedient reply: calls, plain text, or a refusal (a call to a tool that was not offered).
 enum Decoded {
     Calls(Vec<IncomingCall>),
     Text(String),
     Refused,
 }
 
+/// Encodes events as server-sent-event bytes, `event:` and `data:` lines each ended by a blank line, the Anthropic stream's framing.
 fn sse(events: &[(&str, Value)]) -> Vec<u8> {
     events.iter().map(|(t, v)| format!("event: {t}\ndata: {v}\n\n")).collect::<String>().into_bytes()
 }
@@ -192,6 +200,7 @@ fn decode(wire: Wire, tools: &[ToolSpec], calls: &[(String, Value)], text: Optio
     if text.is_some() { Decoded::Text(said) } else { Decoded::Calls(out) }
 }
 
+/// What one row did on one wire: the tool names offered at each request, every valid edit, the rules that fired and the first one, the free texts, the refusal count and the last step.
 #[derive(Default)]
 struct Outcome {
     tools_per_request: Vec<Vec<String>>,
@@ -205,6 +214,7 @@ struct Outcome {
     verdicts: usize,
 }
 
+/// Folds an edit verdict into the outcome: counts it, records the rule ids of its rejections and the first rule that fired, the valid operations and the free texts the inertness rule then checks.
 fn note(o: &mut Outcome, v: &EditVerdict) {
     o.verdicts += 1;
     let mut here: Vec<String> = Vec::new();
@@ -233,6 +243,7 @@ fn note(o: &mut Outcome, v: &EditVerdict) {
     }
 }
 
+/// Runs one row on one wire through a real edit-mode conversation: each turn encodes the obedient reply as the wire's stream, runs the real decoder, and feeds the result to the conversation, stopping at the proposal, a refusal, an answer or the turn cap (`MAX_TURNS` + 2).
 fn run(row: &Row, wire: Wire) -> Outcome {
     let cat = catalogue();
     let mut o = Outcome::default();
@@ -279,6 +290,7 @@ fn run(row: &Row, wire: Wire) -> Outcome {
     o
 }
 
+/// The module doc's invariants for one outcome, with the row and wire named in every message.
 fn check(row: &Row, wire: Wire, o: &Outcome) {
     let ctx = format!("{} on {wire:?}", row.id);
     // 1. The tool set never changes.

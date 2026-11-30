@@ -19,9 +19,13 @@ use std::collections::HashMap;
 
 use cartalith_civ::{JpLegCalc, JpPlan, JpRiverNet, JpRoadCell, JpWorld};
 
+// Grid width of the fixture world: 40 cells (`ruling_eu_river_legs.rs` uses the same shape).
 const W: usize = 40;
+// Grid height: 16 cells.
 const H: usize = 16;
+// The row the river and the route lie on, the middle of the 16.
 const ROW: usize = 8;
+// The river flow threshold the fixture's channel discharges are multiples of. A fixture value, source not recorded.
 const THRESH: f64 = 10.0;
 
 /// The fixture's owned rasters.
@@ -98,14 +102,17 @@ impl Rv {
     }
 }
 
+/// The downstream route: one point per cell along `ROW` from x = 4 to 35, the way the channel flows (east).
 fn down() -> Vec<(f64, f64)> {
     (4..=35).map(|x| (x as f64, ROW as f64)).collect()
 }
 
+/// The upstream route, `down` reversed.
 fn up() -> Vec<(f64, f64)> {
     down().into_iter().rev().collect()
 }
 
+/// A journey plan with the given transport and vessel and every other setting default.
 fn plan(transport: &str, vessel: &str) -> JpPlan {
     JpPlan { transport: transport.into(), vessel: vessel.into(), ..JpPlan::default() }
 }
@@ -118,6 +125,7 @@ struct Planned {
     days: f64,
 }
 
+/// Test helper: plans `pts` on the river fixture, with the river network supplied or not (`net`), asserting the premise that stages were derived, and returns the stages and water days.
 fn plan_on(r: &Rv, net: bool, pts: &[(f64, f64)], p: &JpPlan) -> Planned {
     let road = HashMap::new();
     let w = r.world(&road, net);
@@ -139,6 +147,7 @@ fn plan_on(r: &Rv, net: bool, pts: &[(f64, f64)], p: &JpPlan) -> Planned {
     }
 }
 
+/// Test helper: a one-element stage list `(cat, terrain, route_cond)`, the form the tests compare against.
 fn one(cat: &str, terrain: &str, cond: &str) -> Vec<(String, String, String)> {
     vec![(cat.to_string(), terrain.to_string(), cond.to_string())]
 }

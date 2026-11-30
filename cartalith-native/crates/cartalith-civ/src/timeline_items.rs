@@ -170,6 +170,7 @@ pub struct ItemSources {
     pub imported: Vec<ImportedEvent>,
 }
 
+/// The precision of an item: a range if it has an end or is open-ended, a date if its start carries a month and day, else a year.
 fn precision(start: When, end: Option<When>, open_end: bool) -> Precision {
     if end.is_some() || open_end {
         Precision::Range
@@ -180,6 +181,7 @@ fn precision(start: When, end: Option<When>, open_end: bool) -> Precision {
     }
 }
 
+/// An item with the given key, source, dates and title, and nothing else set; the callers add the entity, factions and colour they have.
 fn item(key: String, source: ItemSource, start: When, end: Option<When>, open_end: bool, title: String) -> TimelineItem {
     TimelineItem {
         key,
@@ -199,6 +201,7 @@ fn item(key: String, source: ItemSource, start: When, end: Option<When>, open_en
     }
 }
 
+/// An item for a recorded event, taking its kind and colour; an event is never open-ended.
 fn event_item(key: String, source: ItemSource, e: &Event, title: String) -> TimelineItem {
     let mut it = item(key, source, (e.start, e.start_md), e.end.map(|y| (y, e.end_md)), false, title);
     it.ev_kind = Some(e.kind);
@@ -512,5 +515,6 @@ pub fn consolidated_document(items: &[&TimelineItem], world: &str, date: &str, v
     ChronosExport { text, written, skipped }
 }
 
+/// Tests of the consolidated timeline, in `timeline_items/tests.rs`.
 #[cfg(test)]
 mod tests;

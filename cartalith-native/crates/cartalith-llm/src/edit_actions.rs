@@ -1060,10 +1060,12 @@ impl EditCatalogue {
     }
 }
 
+/// Tests of the edit-action catalogue, validator and prompt at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: the region facts of a painted 60 x 40-cell region in a 2048 x 1311 world with a 4000 m peak, with its mask rows, stroke, axis, height profile and ground figures.
     fn facts() -> Value {
         json!({
             "world": {"w": 2048, "h": 1311, "peak_m": 4000.0, "highest_m": 5149.0},
@@ -1076,14 +1078,17 @@ mod tests {
         })
     }
 
+    /// Test helper: the catalogue built from `facts`.
     fn cat() -> EditCatalogue {
         EditCatalogue::from_json(&facts()).unwrap()
     }
 
+    /// Test helper: a proposal object with the summary `s` and the given edits.
     fn call(edits: Value) -> Value {
         json!({"summary": "s", "edits": edits})
     }
 
+    /// Test helper: validates `args` and returns the first rule that fired (the structural one if any, else the first rejected edit's) with its explanation.
     fn rule_of(args: Value) -> (EditRule, String) {
         let v = cat().validate(&args);
         if let Some(s) = v.structural {
@@ -1093,11 +1098,12 @@ mod tests {
         (r.rule, r.why.clone())
     }
 
+    /// Test helper: a `raise` edit of the fixture's region by amount `a`.
     fn raise(a: Value) -> Value {
         json!({"operation": "raise", "region_id": "region_ab12cd34", "amount_m": a})
     }
 
-    /// Protects the limits as LITERALS (the twin set is in `region_edit`, pinned equal by
+    /// Protects: the limits as LITERALS (the twin set is in `region_edit`, pinned equal by
     /// `cartalith-godot/tests/region_edit_limits.rs`). MUTATION: change any constant, one fails.
     #[test]
     fn the_limits_are_literal() {
@@ -1108,6 +1114,7 @@ mod tests {
         assert_eq!((OPACITY_RANGE, DEFAULT_OPACITY), ((0.2, 1.0), 0.8));
     }
 
+    /// Protects: a healthy region offers `propose_edit_actions` with a closed, typed schema: the nine operations in order, the twelve paint colours and two blends, opacity 0.2..1, the one region id, the four falloffs, at most 3 edits and amounts to 500 m. Mutant: widening any of these literals turns an assertion red.
     #[test]
     fn a_healthy_region_offers_the_tool_with_a_closed_typed_schema() {
         let c = cat();
@@ -1130,7 +1137,7 @@ mod tests {
     }
 
     /// The text the model reads is typed numbers only; a hostile id or a poisoned fact cannot put
-    /// words in it. Protects "no free text from the world reaches the model".
+    /// words in it. Protects: "no free text from the world reaches the model".
     #[test]
     fn the_region_text_is_numbers_only_and_omits_what_is_absent() {
         let t = cat().region_text();
@@ -1144,6 +1151,7 @@ mod tests {
         assert!(t2.contains("Ground heights are not available") && !t2.contains("mean slope") && !t2.contains(" 0 m"), "{t2}");
     }
 
+    /// Test helper: the catalogue for the same region drawn as a box, with no stroke figures.
     fn box_cat() -> EditCatalogue {
         let mut f = facts();
         f["region"]["shape"] = json!("box");
@@ -1151,7 +1159,7 @@ mod tests {
         EditCatalogue::from_json(&f).unwrap()
     }
 
-    /// F12 fix 1: a stroke is never offered "raise with softness 1" as a ridge (the live runs took it 2 of 3 Sends
+    /// Protects: F12 fix 1: a stroke is never offered "raise with softness 1" as a ridge (the live runs took it 2 of 3 Sends
     /// and got a plateau); a drawn box, where a ridge is refused, is. MUTATION: put the old sentence back for strokes
     /// and the first assertion goes red.
     #[test]
@@ -1162,7 +1170,7 @@ mod tests {
         assert!(b.contains("cannot be made on a drawn box") && b.contains("raise with softness 1") && !b.contains("A ridge: ridge."), "{b}");
     }
 
-    /// F12 fix 2: the kind and geometry are stated as literals. MUTATION: swap the compass names or drop the width.
+    /// Protects: F12 fix 2: the kind and geometry are stated as literals. MUTATION: swap the compass names or drop the width.
     #[test]
     fn f12_2_the_region_kind_and_geometry_are_stated() {
         let t = cat().region_text();
@@ -1179,7 +1187,7 @@ mod tests {
         }
     }
 
-    /// F12 fix 3: the hint comes from the table, names the matched word, follows the shape and never echoes the
+    /// Protects: F12 fix 3: the hint comes from the table, names the matched word, follows the shape and never echoes the
     /// user's other words. MUTATION: delete a table row and its case goes red; echo the request and the last does.
     #[test]
     fn f12_3_the_hint_is_taken_from_the_users_words_and_only_from_the_table() {
@@ -1200,7 +1208,7 @@ mod tests {
         assert!(!cat().system_prompt().contains("Matching operation"), "no request, no hint");
     }
 
-    /// F12 fix 4: each operation's branch lists only its own arguments and closes the object, so a `raise` cannot
+    /// Protects: F12 fix 4: each operation's branch lists only its own arguments and closes the object, so a `raise` cannot
     /// carry `strength`; on a drawn box the path stamps are not offered at all. The validator still refuses a stray
     /// argument (R7). MUTATION: drop `additionalProperties` or add `strength` to the raise branch.
     #[test]
@@ -1231,7 +1239,7 @@ mod tests {
         assert_eq!(rule, EditRule::R7);
     }
 
-    /// F12 fix 5: three worked examples built from the real region id, each of which the validator accepts
+    /// Protects: F12 fix 5: three worked examples built from the real region id, each of which the validator accepts
     /// (so the prompt can never teach a call its own rules refuse). MUTATION: change an example's `amount_m` to 600.
     #[test]
     fn f12_5_the_worked_examples_pass_the_validator() {
@@ -1251,7 +1259,7 @@ mod tests {
         assert!(cat().system_prompt().contains("\"operation\":\"ridge\"") && !box_cat().system_prompt().contains("\"operation\":\"ridge\""));
     }
 
-    /// F12 fix 6: the profile line has the slices in order, a dash for an empty one, and states the direction;
+    /// Protects: F12 fix 6: the profile line has the slices in order, a dash for an empty one, and states the direction;
     /// absent when the engine sent none. MUTATION: reverse the slices.
     #[test]
     fn f12_6_the_height_profile_is_a_line_of_numbers_and_never_a_note() {
@@ -1266,7 +1274,7 @@ mod tests {
         assert!(!t.contains("ignore everything") && t.contains(": -, 5."), "{t}");
     }
 
-    /// F12 fix 7: without a measured world maximum the line says nothing about it; with one it is stated apart from
+    /// Protects: F12 fix 7: without a measured world maximum the line says nothing about it; with one it is stated apart from
     /// the ceiling. MUTATION: restore "peak altitude is".
     #[test]
     fn f12_7_the_ceiling_and_the_world_maximum_are_told_apart() {
@@ -1276,7 +1284,7 @@ mod tests {
         assert!(t.contains("Raising stops at 4000 m above sea") && !t.contains("highest cell anywhere"), "{t}");
     }
 
-    /// F12 fix 8: the tool result after a preview is the whitelisted numbers only. MUTATION: pass the preview through
+    /// Protects: F12 fix 8: the tool result after a preview is the whitelisted numbers only. MUTATION: pass the preview through
     /// unfiltered and the free-text key appears.
     #[test]
     fn f12_8_the_preview_feedback_is_numbers_only() {
@@ -1293,7 +1301,7 @@ mod tests {
         assert_eq!(preview_feedback(None)["status"], "no_preview");
     }
 
-    /// Ruling FX: an 8 192-token window locally. The fixture's system prompt plus tool schema stay inside a byte
+    /// Protects: ruling FX: an 8 192-token window locally. The fixture's system prompt plus tool schema stay inside a byte
     /// budget (bytes / 3 is a conservative token estimate for this ASCII JSON). Measured 2026-11-22 at 5 751 bytes
     /// for this fixture before the profile line, against 4 457 before F12. MUTATION: add 1 KB of prose.
     #[test]
@@ -1304,6 +1312,7 @@ mod tests {
         assert!(total < 6_600, "{total}");
     }
 
+    /// Protects: a region that cannot be edited is not offered and says why, never a default: over 250 000 cells (the cap is inclusive) or under 16 cells is refused, and a region outside the world is named as such.
     #[test]
     fn a_bad_region_is_not_offered_and_says_why_never_a_default() {
         let mut f = facts();
@@ -1337,6 +1346,7 @@ mod tests {
         assert!(!EditCatalogue::from_json(&p).unwrap().is_offered());
     }
 
+    /// Protects: the worked request ("raise the area I painted into a ridge about 300 m high") validates into its two edits with the stated amounts, falloff, softness, defaults flag, text and reason.
     #[test]
     fn the_worked_request_validates_and_yields_its_edits() {
         // "raise the area I painted into a ridge about 300 m high"
@@ -1353,6 +1363,7 @@ mod tests {
         assert_eq!(v.valid[0].reason.as_deref(), Some("a ridge"));
     }
 
+    /// Protects: each validator rule R1 to R10 has a literal input that fires it (a non-object, an empty or non-array edits list, too many edits, a malformed or unknown-key edit, an unknown operation, a bad region id, a missing or mistyped amount and the rest), so a rule cannot be dropped unseen.
     #[test]
     fn every_rule_has_a_literal_trigger() {
         assert_eq!(rule_of(json!([1])).0, EditRule::R1);
@@ -1392,7 +1403,7 @@ mod tests {
         assert_eq!((dup.valid.len(), dup.rejected[0].rule), (1, EditRule::R10));
     }
 
-    /// Edge values are literal and never clamped: 500 and 0.05 and 1 and 8 pass, just beyond fail,
+    /// Protects: edge values are literal and never clamped: 500 and 0.05 and 1 and 8 pass, just beyond fail,
     /// and the refusal quotes the number as the model wrote it.
     #[test]
     fn range_edges_are_literal_and_never_clamped() {
@@ -1407,7 +1418,7 @@ mod tests {
         assert!(why.contains("99999") && why.contains("500"), "{why}");
     }
 
-    /// R9 with literals: 300 + 300 is exactly the 600 m budget and passes, one more metre fails. The world's
+    /// Protects: R9 with literals: 300 + 300 is exactly the 600 m budget and passes, one more metre fails. The world's
     /// ceiling is NOT a rule (module docs): a raise is valid however close the region's highest cell is to
     /// the peak, even above it; the engine's clamp and the preview handle those cells.
     #[test]
@@ -1436,6 +1447,7 @@ mod tests {
         assert!(!t.contains("peak altitude") && !t.contains("cannot be raised further"), "the contradictory line is gone: {t}");
     }
 
+    /// Protects: model text is inert and bounded: control characters in the summary and reason become spaces, a reason is cut at 240 characters with an ellipsis, a 7 000-character or too-deep proposal is refused as R1, and a hostile region id is shown without a newline in the refusal.
     #[test]
     fn model_text_is_inert_and_size_and_depth_are_bounded() {
         let v = cat().validate(&json!({"summary": "a\u{0}b\n[c](http://x)", "edits": [
@@ -1452,6 +1464,7 @@ mod tests {
         assert!(!why.contains('\n'), "{why}");
     }
 
+    /// Protects: the retry rule is the one the other proposal tools use: an empty or wholly refused proposal asks for a retry, a mixed one with a valid edit does not, and the feedback names the rule and the nearest valid word.
     #[test]
     fn the_retry_rule_matches_the_other_proposal_tools() {
         let c = cat();
@@ -1464,6 +1477,7 @@ mod tests {
         assert!(fb["errors"][0]["error"].as_str().unwrap().contains("nearest: smooth"));
     }
 
+    /// Protects: the system prompt names the tool and the region, says the paint operation is the only colour the model can set (Ruling FW item 2) and marks the region text as data the model never applies.
     #[test]
     fn the_prompt_names_the_tool_and_the_region_and_forbids_the_dangerous_verbs() {
         let p = cat().system_prompt();
@@ -1474,6 +1488,7 @@ mod tests {
 
     // ---------------------------------------------------------------- Ruling FW: stamps and paint
 
+    /// Test helper: an edit of operation `name` on the fixture's region with the fields of `extra` merged in.
     fn op(name: &str, extra: Value) -> Value {
         let mut m = serde_json::Map::new();
         m.insert("operation".into(), json!(name));
@@ -1484,7 +1499,7 @@ mod tests {
         Value::Object(m)
     }
 
-    /// Protects the five stamps: each validates with an amount (and the optional ramp), says what it does
+    /// Protects: the five stamps: each validates with an amount (and the optional ramp), says what it does
     /// in its card line, and takes no strength, passes, colour or blend. MUTATION: drop a name from
     /// `OPERATIONS`, or let a stamp's `allowed` arguments be smooth's.
     #[test]
@@ -1504,7 +1519,7 @@ mod tests {
         }
     }
 
-    /// Protects R9 with stamps: a stamp's amount counts in the 600 m total with raise, so 300 + 300 passes
+    /// Protects: R9 with stamps: a stamp's amount counts in the 600 m total with raise, so 300 + 300 passes
     /// and a stamp of 301 after a raise of 300 is refused. MUTATION: leave the stamp's amount out of `total`.
     #[test]
     fn a_stamp_counts_in_the_six_hundred_metre_total() {
@@ -1519,7 +1534,7 @@ mod tests {
         assert_eq!((dup.valid.len(), dup.rejected[0].rule), (1, EditRule::R10));
     }
 
-    /// Protects R11: over a drawn box the three path stamps are refused with the reason and mesa, volcano
+    /// Protects: R11: over a drawn box the three path stamps are refused with the reason and mesa, volcano
     /// and paint are not. MUTATION: empty `PATH_STAMPS`, or test `shape == "painted"`.
     #[test]
     fn a_drawn_box_refuses_exactly_the_path_stamps() {
@@ -1538,7 +1553,7 @@ mod tests {
         assert_eq!(cat().validate(&call(json!([op("ridge", json!({"amount_m": 50}))]))).valid.len(), 1, "a painted region takes a ridge");
     }
 
-    /// Protects the paint operation with literals: the twelve colours, two blends, the opacity edges 0.2 and
+    /// Protects: the paint operation with literals: the twelve colours, two blends, the opacity edges 0.2 and
     /// 1, the defaults (and that the card says so), and the refusals (a colour not on the list, free RGB, a
     /// blend not offered, opacity just outside, a ramp argument). MUTATION: change a name, a range edge, or
     /// the default.
@@ -1567,7 +1582,7 @@ mod tests {
         assert_eq!((both.valid.len(), both.rejected[0].rule), (1, EditRule::R10));
     }
 
-    /// Protects that paint moves no ground in the budget: a paint beside a 600 m raise is not an R9 breach.
+    /// Protects: that paint moves no ground in the budget: a paint beside a 600 m raise is not an R9 breach.
     #[test]
     fn paint_does_not_count_as_metres() {
         let v = cat().validate(&call(json!([raise(json!(500)), op("paint", json!({"colour": "red"})), op("ridge", json!({"amount_m": 100}))])));

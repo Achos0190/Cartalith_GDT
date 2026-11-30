@@ -79,6 +79,7 @@ fn route_stretches(ways: &[AuditWay], places: &[(f64, f64)], view: AuditView, ri
 /// offset inside such a run, the share of samples on a way)`. A measurement, not
 /// a gate: the thresholds are the verifier's own (0.4, 3 and 4 cells).
 fn beside_runs(pts: &[(f64, f64)], brks: &[usize], ways: &[(&[(f64, f64)], &[usize])], gw: usize) -> (f64, f64, f64) {
+    // The spatial-hash cell size, in grid cells: a lookup bucket only, matching the verifier's far threshold of 4 cells so a sample need only look in its own bucket; it changes speed, not the answer. Judgement, source not recorded.
     const B: f64 = 4.0;
     let mut grid: HashMap<(i64, i64), Vec<[f64; 4]>> = HashMap::new();
     for (wp, wb) in ways {

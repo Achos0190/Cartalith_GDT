@@ -298,10 +298,12 @@ fn classify_v6(a: Ipv6Addr) -> HostClass {
     HostClass::Remote
 }
 
+/// Tests of the host classifier at the LLM-2 table. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: the class of host `s`; an unclassifiable host fails the test naming it.
     fn class(s: &str) -> HostClass {
         classify_host(s).unwrap_or_else(|e| panic!("{s:?}: {e}")).class
     }

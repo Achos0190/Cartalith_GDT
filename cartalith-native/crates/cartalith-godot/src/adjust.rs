@@ -661,6 +661,7 @@ fn grey_from_oklab_l(l: f64) -> Rgb {
     (v, v, v)
 }
 
+/// Tests of the adjustment stack against literals from an independent Python reference (see the module's own note). Test code only.
 #[cfg(test)]
 mod tests {
     //! Expected values are literals produced by an independent Python reference
@@ -682,21 +683,26 @@ mod tests {
         a.0.to_bits() == b.0.to_bits() && a.1.to_bits() == b.1.to_bits() && a.2.to_bits() == b.2.to_bits()
     }
 
+    /// Test helper: a Levels adjustment from input black/white, gamma and output black/white.
     fn levels(ib: f64, iw: f64, g: f64, ob: f64, ow: f64) -> Adjustment {
         Adjustment::new(AdjustKind::Levels { in_black: ib, in_white: iw, gamma: g, out_black: ob, out_white: ow })
     }
+    /// Test helper: an HSL adjustment from a hue shift in degrees and saturation and lightness amounts.
     fn hsl(h: f64, s: f64, l: f64) -> Adjustment {
         Adjustment::new(AdjustKind::Hsl { hue_deg: h, saturation: s, lightness: l })
     }
+    /// Test helper: a Curves adjustment through the given control points.
     fn curve(pts: &[(f64, f64)]) -> Adjustment {
         Adjustment::new(AdjustKind::Curves { points: pts.to_vec() })
     }
+    /// Test helper: a gradient-map adjustment over a three-stop ramp (navy to yellow to half-transparent red).
     fn gmap() -> Adjustment {
         let stops = [(0.0, (0.0, 0.0, 128.0), 1.0), (0.5, (255.0, 255.0, 0.0), 1.0), (1.0, (255.0, 0.0, 0.0), 0.5)];
         Adjustment::new(AdjustKind::GradientMap {
             ramp: ElevationRamp::normalized(stops.iter().map(|&(at, col, a)| RampStop { at, col, a })),
         })
     }
+    /// Test helper: a stack holding exactly the given entries, in the order they are applied.
     fn stack(e: Vec<Adjustment>) -> AdjustStack {
         AdjustStack { entries: e }
     }

@@ -42,6 +42,7 @@ fn the_model_facing_limits_equal_the_engine_limits() {
     assert!(ea::PAINT_COLOURS.iter().all(|(n, _)| ea::paint_rgb(n).is_some()));
 }
 
+/// A 128 x 80 default world on the CPU for `seed`: its height field, grid, sea level and peak height.
 fn world(seed: i32) -> (Vec<f32>, usize, usize, f64, f64) {
     let (gw, gh) = (128usize, 80usize);
     let mut p = WorldParams::defaults(gw, gh, seed);

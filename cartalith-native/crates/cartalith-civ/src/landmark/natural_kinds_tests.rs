@@ -28,6 +28,7 @@ struct Strip {
     flow: Vec<f32>,
 }
 
+/// Test helper: a 60 by 9 strip with land of height `land_h` for `x < coast` and sea beyond, and one channel of flow `flow_q` along the middle row running east into the sea.
 fn strip(coast: usize, land_h: f32, flow_q: f32) -> Strip {
     let (gw, gh) = (60usize, 9usize);
     let row = gh / 2;
@@ -55,6 +56,7 @@ fn strip(coast: usize, land_h: f32, flow_q: f32) -> Strip {
     s
 }
 
+/// Test helper: runs the delta detector, alone armed, over a strip.
 fn run_delta(s: &Strip) -> LandmarkResult {
     let mut inp = LandmarkInputs::new(&s.field, s.gw, s.gh, SEA, false, s.gw as f64 * 4.0);
     inp.channel = Some(&s.chan);
@@ -107,6 +109,7 @@ fn a_delta_without_a_receiver_tree_is_no_terrain() {
     assert_eq!(r.funnel("delta").unwrap().candidates, 0);
 }
 
+/// Test helper: runs the salt-works detector over a strip with the given biome raster, after giving the sea a shallow shelf (0.4198, just under the sea level) so the shore-gradient test sees a shore.
 fn run_salt(s: &Strip, biome: &[u8]) -> LandmarkResult {
     // A real coast has a shallow shelf, not a drop to 0.10: the gradient test reads the field
     // across the shoreline, so the sea here sits a hair under the sea level (1.5 m deep).
@@ -167,6 +170,7 @@ fn forest_world(side: usize) -> (Vec<f32>, Vec<u8>, Vec<u8>) {
     (field, water, biome)
 }
 
+/// Test helper: runs the forest detector over a 60 by 60 world with the given heights, water, biome and sites.
 fn run_forest(field: &[f32], water: &[u8], biome: &[u8], sites: &[LandmarkSite]) -> LandmarkResult {
     let mut inp = LandmarkInputs::new(field, 60, 60, SEA, false, 240.0);
     inp.water = Some(water);
@@ -234,6 +238,7 @@ fn the_chamfer_distance_is_exact_along_axes_and_diagonals() {
     assert!(none.iter().all(|v| v.is_infinite()));
 }
 
+/// Test helper: runs the glacial detector over a 40 by 40 plateau of height `h` and temperature `temp_c` with a circular pit, and the given snow cover (`None` for no snow field).
 fn run_glacial(snow: Option<f64>, temp_c: f32, h: f32) -> LandmarkResult {
     let (gw, gh) = (40usize, 40usize);
     let mut field = vec![h; gw * gh];

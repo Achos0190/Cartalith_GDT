@@ -5,6 +5,7 @@ use super::*;
 use crate::conflict::ConflictKind;
 use cartalith_vault::timelines::{detect_forms, EventsDoc, Form};
 
+/// Test helper: a siege `War <id>` between sides 1 and 2 from `start` to `end`, with a two-point track.
 fn conflict(id: u64, start: i64, end: Option<i64>, anchor: Option<ConflictAnchor>) -> Conflict {
     Conflict {
         id, name: format!("War {id}"), kind: ConflictKind::Siege, start_year: start, end_year: end,
@@ -12,6 +13,7 @@ fn conflict(id: u64, start: i64, end: Option<i64>, anchor: Option<ConflictAnchor
     }
 }
 
+/// Test helper: the item with `key`, or a failure that lists the keys present.
 fn find<'a>(v: &'a [TimelineItem], key: &str) -> &'a TimelineItem {
     v.iter().find(|i| i.key == key).unwrap_or_else(|| panic!("no item {key}: {:?}", v.iter().map(|i| &i.key).collect::<Vec<_>>()))
 }

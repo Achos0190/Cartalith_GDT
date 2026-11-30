@@ -224,6 +224,7 @@ pub const CUSTOM_PNG_MAX: usize = 256 * 1024;
 /// Standard base64 (RFC 4648, padded). The world saves a custom pin's icon in `annotations/pois.json`, a JSON document, and
 /// no base64 crate is in this workspace's tree; this is the 30 lines it would have cost to add one, tested both ways.
 pub fn b64_encode(bytes: &[u8]) -> String {
+    // The standard base64 alphabet (RFC 4648 section 4).
     const T: &[u8; 64] = b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
     let mut out = String::with_capacity(bytes.len().div_ceil(3) * 4);
     for c in bytes.chunks(3) {
@@ -332,10 +333,12 @@ pub fn issue_id(pois: &[Poi], next_id: u32) -> Option<u32> {
     Some(next_id.max(past_max).max(1))
 }
 
+/// Tests of the point-of-interest kinds, labels, ids and the base64 helper. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: a `well` point with id `id` at (1, 2) with no label or name.
     fn p(id: u32) -> Poi {
         Poi { id, x: 1.0, y: 2.0, kind: "well".into(), free_label: String::new(), name: String::new() }
     }
@@ -423,6 +426,9 @@ mod tests {
         }
     }
 
+    /// Protects: the kind-name rule (lower-case snake keys; `inn`, `notice` and `mountain_pass` valid, `Tavern`, spaces,
+    /// `brothel` and a path rejected), a legacy key keeping its label, free labels trimmed, a blank one refused and a long one cut
+    /// to `FREE_LABEL_MAX`.
     #[test]
     fn kind_names_labels_and_free_labels() {
         assert!(is_valid_kind_name("mountain_pass") && is_valid_kind_name("inn") && is_valid_kind_name("notice"));

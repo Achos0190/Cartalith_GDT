@@ -147,6 +147,9 @@ fn the_cost_key_moves_with_its_inputs() {
     assert_ne!(base, k(&ws, &p.civ));
 }
 
+/// The grid widths measured (the brief's 384 and 2048).
+const MEASURE_WIDTHS: [usize; 2] = [384, 2048];
+
 /// The measurement behind `CITY_STATE_MIN_POP` and `SPHERE_REACH_FRAC`
 /// (`cartalith-native/docs/evidence/city-states-2026-11-22/measure.txt`): per
 /// seed (483920, 912345, 246371), width (384, 2048) and world (zero factions;
@@ -154,9 +157,9 @@ fn the_cost_key_moves_with_its_inputs() {
 /// the city-state count, sphere sizes, aligned places, spheres taking faction
 /// land (must be 0) and a promotion round trip. Ignored: the 2048 worlds take
 /// minutes. `cargo test -p cartalith-godot --lib city_states_measure -- --ignored --nocapture`.
-/// The grid widths measured (the brief's 384 and 2048).
-const MEASURE_WIDTHS: [usize; 2] = [384, 2048];
-
+///
+/// Protects: at every measured world no city-state sphere takes faction land (`violations` is 0), and promoting the largest
+/// seat then undoing it restores the settlements, territory and faction count exactly. The rest is printed, not asserted.
 #[test]
 #[ignore]
 fn city_states_measure() {

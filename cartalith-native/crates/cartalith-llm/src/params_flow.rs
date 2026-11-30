@@ -1005,20 +1005,23 @@ When one fits, propose it directly with propose_actions. When none fits, browse 
     }
 }
 
+/// Tests of the settings conversation at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::catalogue::tests::{WORKED, fixture};
 
+    /// Test helper: an incoming tool call with an optional wire id.
     fn call(id: Option<&str>, name: &str, args: Value) -> IncomingCall {
         IncomingCall { id: id.map(str::to_owned), name: name.into(), arguments: args }
     }
 
+    /// Test helper: the next chat request of conversation `c`, for model `m` with a 512-token cap and default thinking.
     fn req(c: &ParamsConversation, cat: &Catalogue) -> ChatRequest {
         c.request(cat, "m", 512, MaxTokensField::MaxTokens, false, Thinking::Default)
     }
 
-    /// Protects the two-step flow end to end on the worked example: the first
+    /// Protects: the two-step flow end to end on the worked example: the first
     /// request offers only the schema tool; the schema call opens three groups;
     /// the second request offers both tools with the key enum of exactly the
     /// shown keys; the proposal yields the five changes. MUTATION: offer
@@ -1045,7 +1048,7 @@ mod tests {
         assert!(c.is_done() && c.turns() == 2);
     }
 
-    /// Protects the one retry: a refused proposal goes back once with its errors
+    /// Protects: the one retry: a refused proposal goes back once with its errors
     /// and every call of the turn is answered; a second refused proposal is the
     /// final card (no third request). MUTATION: MAX_PROPOSAL_RETRIES 1 -> 2.
     #[test]
@@ -1064,7 +1067,7 @@ mod tests {
         assert!(v2.valid.is_empty() && c.is_done());
     }
 
-    /// Protects V6 through the flow: a key from a group the model never opened
+    /// Protects: V6 through the flow: a key from a group the model never opened
     /// is refused even if its text asked for it; bad groups get the error naming
     /// the valid ones and open nothing; text without a call is an answer.
     #[test]
@@ -1081,7 +1084,7 @@ mod tests {
         assert_eq!(d.on_reply(&cat, "I cannot delete a named ocean.", vec![]), Step::Answer("I cannot delete a named ocean.".into()));
     }
 
-    /// Protects the replay on BOTH wires: after a schema turn, the OpenAI body has
+    /// Protects: the replay on BOTH wires: after a schema turn, the OpenAI body has
     /// an assistant message with `tool_calls` (arguments re-encoded as a string)
     /// and a `role: tool` message carrying `tool_call_id`; the Anthropic body has
     /// an assistant `tool_use` block (input an object) and a user `tool_result`
@@ -1136,7 +1139,7 @@ mod tests {
         assert!(b["tools"][1]["input_schema"]["properties"]["changes"].is_object());
     }
 
-    /// Protects the turn cap as a literal: a model that only ever asks for the
+    /// Protects: the turn cap as a literal: a model that only ever asks for the
     /// schema is stopped after 5 replies. MUTATION: 5 -> 6.
     #[test]
     fn the_turn_cap_stops_a_looping_model() {
@@ -1151,7 +1154,7 @@ mod tests {
         assert!(ParamsConversation::new(&cat, &"a".repeat(MAX_REQUEST_CHARS + 1)).is_err());
     }
 
-    /// Protects the union: schema(climate) then schema(tectonics) keeps both, so
+    /// Protects: the union: schema(climate) then schema(tectonics) keeps both, so
     /// a climate key and a tectonics key are both accepted; a volcanism key never
     /// shown is refused V6. MUTATION: restore `shown_groups = groups` (replace) and
     /// the climate key becomes V6; or make V6 accept every group and the
@@ -1176,7 +1179,7 @@ mod tests {
         assert_eq!(v.rejected[0].rule, crate::catalogue::Rule::V6);
     }
 
-    /// Protects Ruling FX: a repeated schema round re-sends nothing (an empty `settings` and a note),
+    /// Protects: Ruling FX: a repeated schema round re-sends nothing (an empty `settings` and a note),
     /// an overlapping one sends only the groups' new keys, and either way the offered key enum is
     /// unchanged by the repeat. MUTATION: drop the `fresh` filter and the repeat carries 4 settings.
     #[test]
@@ -1198,7 +1201,7 @@ mod tests {
         assert_eq!(en, 8);
     }
 
-    /// Protects the budget: a call that would push the union over
+    /// Protects: the budget: a call that would push the union over
     /// [`MAX_SHOWN_KEYS`] opens nothing and the error names the groups still
     /// open; the cap is a literal. MUTATION: 80 -> 81, or drop the check.
     #[test]
@@ -1219,11 +1222,12 @@ mod tests {
 
     use crate::query::{GET_CHANGED_TOOL, GET_PARAMETERS_TOOL, NoWorld, QUERY_TOOLS, SAMPLE_POINT_TOOL};
 
+    /// Test helper: a conversation for `req_text` with the query tools switched on.
     fn with_q(cat: &Catalogue, req_text: &str) -> ParamsConversation {
         ParamsConversation::new(cat, req_text).unwrap().with_queries(cat, true)
     }
 
-    /// Protects Ruling DI P3 at the request: with the query switch off the six tools are NOT in the
+    /// Protects: Ruling DI P3 at the request: with the query switch off the six tools are NOT in the
     /// request (turn 1 offers the schema tool alone) and the system prompt does not name them; with
     /// it on they are offered from turn 1 and the prompt names them. MUTATION: offer the tools
     /// regardless of `queries`, or name them in the prompt regardless, and this goes red.
@@ -1250,7 +1254,7 @@ mod tests {
         assert!(!again.messages()[0].content.contains("get_world_summary"));
     }
 
-    /// Protects the question flow end to end: a query call is recorded, its answer is NOT in the
+    /// Protects: the question flow end to end: a query call is recorded, its answer is NOT in the
     /// conversation until `answer_pending`, then it is, paired to the call id, and equals the
     /// catalogue's own value. `has_pending` is the guard a request must check first.
     #[test]
@@ -1277,7 +1281,7 @@ mod tests {
         assert_eq!(v, json!({"available": false, "reason": "No world is open."}));
     }
 
-    /// Protects V6 against the read tools: reading the `tectonics` group (a query) does not make a
+    /// Protects: V6 against the read tools: reading the `tectonics` group (a query) does not make a
     /// tectonics key proposable; only get_param_schema opens a group. MUTATION: make a query call
     /// extend `shown_keys` and the proposal becomes valid, so this goes red.
     #[test]
@@ -1296,7 +1300,7 @@ mod tests {
         assert_eq!(v.rejected[0].rule, crate::catalogue::Rule::V6);
     }
 
-    /// Protects the per-reply cap: of seven query calls in one reply the first six are answered and
+    /// Protects: the per-reply cap: of seven query calls in one reply the first six are answered and
     /// the seventh is told why not; every call still gets exactly one result (providers refuse a
     /// call without one). MUTATION: 6 -> 7.
     #[test]
@@ -1313,7 +1317,7 @@ mod tests {
         assert!(results[6].content.contains("at most 6 lookups"), "{}", results[6].content);
     }
 
-    /// Protects the closed set when the switch is off: a model that calls a query tool anyway (a
+    /// Protects: the closed set when the switch is off: a model that calls a query tool anyway (a
     /// server ignoring the tool list) gets "unknown tool" and nothing is pending. MUTATION: handle
     /// query calls regardless of `queries`.
     #[test]
@@ -1325,7 +1329,7 @@ mod tests {
         assert!(c.messages().last().unwrap().content.contains("unknown tool"));
     }
 
-    /// Protects the argument errors: a refused argument is a result the model reads, not a panic and
+    /// Protects: the argument errors: a refused argument is a result the model reads, not a panic and
     /// not a guess; the request continues.
     #[test]
     fn a_bad_query_argument_is_told_to_the_model() {
@@ -1336,7 +1340,7 @@ mod tests {
         let v: Value = serde_json::from_str(&c.messages().last().unwrap().content).unwrap();
         assert!(v["error"].as_str().unwrap().contains("whole number"), "{v}");
     }
-    /// Protects what the shell is told to read: `pending_needs` names the world tools asked for and
+    /// Protects: what the shell is told to read: `pending_needs` names the world tools asked for and
     /// only as many `sample_point` cells as the request still has room for (8 in all), never a cell
     /// whose arguments were refused. MUTATION: ignore the remaining allowance and the second batch
     /// asks for 6 cells instead of 2.
@@ -1359,6 +1363,7 @@ mod tests {
         assert!(n.ecology && !n.summary);
     }
 
+    /// Test helper: view facts of two layers (roads shown, rivers hidden) and one window.
     fn view_cat() -> ViewCatalogue {
         ViewCatalogue::from_json(&json!({
             "layers": [{"id": "roads", "label": "Roads", "on": true}, {"id": "rivers", "label": "Rivers", "on": false}],
@@ -1367,11 +1372,12 @@ mod tests {
         .unwrap()
     }
 
+    /// Test helper: a `propose_view_actions` call with the given id and arguments.
     fn view_call(id: &str, args: Value) -> IncomingCall {
         call(Some(id), VIEW_TOOL, args)
     }
 
-    /// Protects the closed tool set for LLM-6d: `propose_view_actions` is in the request (and the
+    /// Protects: the closed tool set for LLM-6d: `propose_view_actions` is in the request (and the
     /// prompt names it) exactly when the shell handed over facts that offer an action, from the
     /// FIRST turn (it needs no schema step), and not otherwise. MUTATION: always push the tool, or
     /// always add the prompt paragraph, and the "none" half fails.
@@ -1393,7 +1399,7 @@ mod tests {
         assert_eq!(names(&c), vec![GET_SCHEMA_TOOL]);
     }
 
-    /// Protects the view-only path: one valid call ends the request with the view card, no schema
+    /// Protects: the view-only path: one valid call ends the request with the view card, no schema
     /// step needed; a refused one is retried ONCE and the second answer is final. MUTATION:
     /// MAX_PROPOSAL_RETRIES 1 -> 2 and the second block goes red.
     #[test]
@@ -1417,7 +1423,7 @@ mod tests {
         assert_eq!(c.turns(), 2);
     }
 
-    /// Protects the mixed reply: `set_generation_params` and `propose_view_actions` in one reply
+    /// Protects: the mixed reply: `set_generation_params` and `propose_view_actions` in one reply
     /// are validated separately and both reach the shell; a bad half does not discard a good half
     /// (no retry unless EVERY verdict wants one). MUTATION: retry when either wants it, and the
     /// second block returns Retry instead of Proposal.
@@ -1445,7 +1451,7 @@ mod tests {
         assert_eq!(c.take_view_verdict().unwrap().valid.len(), 1);
     }
 
-    /// Protects the closed tool set the other way: with no facts, OR facts that offer nothing, a
+    /// Protects: the closed tool set the other way: with no facts, OR facts that offer nothing, a
     /// call to `propose_view_actions` is an unknown tool (answered with an error, never validated,
     /// never a card). MUTATION: admit the call whenever a catalogue exists (`self.view.is_some()`)
     /// and the empty-facts half goes red (it would end the request with a refusal card).
@@ -1462,7 +1468,7 @@ mod tests {
         assert!(!e.is_done());
     }
 
-    /// Protects the "Choose groups" fallback: the user's groups are opened by the app, so the FIRST
+    /// Protects: the "Choose groups" fallback: the user's groups are opened by the app, so the FIRST
     /// request already offers the proposal tool with the key enum of exactly those groups, the
     /// replayed history holds a synthetic schema call and its result on both wires, and the same
     /// limits as a model's call apply (1 to 3 real groups; nothing after a model reply).
@@ -1521,11 +1527,12 @@ mod tests {
     const KBOTH: KnowledgeSources = KnowledgeSources { world: true, vault: true };
     const KWORLD: KnowledgeSources = KnowledgeSources { world: true, vault: false };
 
+    /// Test helper: the names of the tools the conversation offers on its next request.
     fn names(c: &ParamsConversation, cat: &Catalogue) -> Vec<String> {
         c.tools(cat).into_iter().map(|t| t.name).collect()
     }
 
-    /// Protects RK-5's offering rule at the request (the `query_tools_are_offered_only_when_the_source_is_ticked`
+    /// Protects: RK-5's offering rule at the request (the `query_tools_are_offered_only_when_the_source_is_ticked`
     /// pattern): with no source ticked the three tools are absent from the request and the prompt does
     /// not name them or the source paragraph; ticked, they ride beside the settings tools; with the
     /// tools toggled off the sources paragraph stays and the tools go. MUTATION: offer the tools
@@ -1549,7 +1556,7 @@ mod tests {
         assert!(both.messages()[0].content.contains("search_knowledge") && both.messages()[0].content.contains("get_world_summary"));
     }
 
-    /// Protects the questions-only conversation (a knowledge source on, the parameter source off):
+    /// Protects: the questions-only conversation (a knowledge source on, the parameter source off):
     /// exactly the three tools, no settings tool, no query tool, no schema text in the prompt; a
     /// forged `set_generation_params` or `get_param_schema` call yields no card and no group.
     /// MUTATION: keep the schema tool in a knowledge-only request, or honour a forged proposal.
@@ -1570,6 +1577,7 @@ mod tests {
         assert!(results.iter().all(|r| r.contains("unknown tool")), "{results:?}");
     }
 
+    /// Test helper: a raw search result the shell would hand back, one settlement hit per `(id, title)` with a fixed excerpt.
     fn raw_search(ids: &[(&str, &str)]) -> String {
         let hits: Vec<Value> = ids
             .iter()
@@ -1578,7 +1586,7 @@ mod tests {
         json!({"available": true, "hits": hits}).to_string()
     }
 
-    /// Protects the flow end to end: a call is held pending with its validated arguments in
+    /// Protects: the flow end to end: a call is held pending with its validated arguments in
     /// `pending_needs` (the shell executes exactly that), its result is sanitised at the next
     /// request and paired to the call id, the ledger gains the retrieved ids, a vault hit from an
     /// unticked source never enters the conversation, and a call the shell did not execute is
@@ -1619,7 +1627,7 @@ mod tests {
         assert!(!c.has_pending());
     }
 
-    /// Protects the shared budget: the 13th lookup of a request is answered with the cap message,
+    /// Protects: the shared budget: the 13th lookup of a request is answered with the cap message,
     /// not executed, and `pending_needs` stops naming calls beyond the allowance. MUTATION: drop the check.
     #[test]
     fn knowledge_calls_share_the_twelve_call_budget() {
@@ -1640,7 +1648,7 @@ mod tests {
         }
     }
 
-    /// Protects the pre-retrieval pack (RK-6): the fenced block precedes the request in the user's
+    /// Protects: the pre-retrieval pack (RK-6): the fenced block precedes the request in the user's
     /// message, the ledger holds its ids, the prompt gains the one sentence, and a pack in a request
     /// whose tools are off still works. MUTATION: put the request first, or skip the ledger.
     #[test]
@@ -1657,7 +1665,7 @@ mod tests {
         assert!(names(&c, &cat).is_empty(), "no tool at all: this is the pre-retrieval-only mode and the model still gets its sources");
     }
 
-    /// Protects the known-id rule (live observation, 2026-10-26: a 14B model called `related_sources` with a
+    /// Protects: the known-id rule (live observation, 2026-10-26: a 14B model called `related_sources` with a
     /// settlement id it had made up and answered about the wrong place): `read_source` and
     /// `related_sources` run only for an id this request already returned (a retrieved unit, the NOTE of a
     /// retrieved Vault chunk, or a world id a retrieved source names); a guessed id is refused, not
@@ -1698,6 +1706,7 @@ mod tests {
         assert_eq!(c.pending_needs().knowledge.iter().map(|k| k.id.as_str()).collect::<Vec<_>>(), ["g4", "g5", "g6"], "g7 is a note nothing returned");
     }
 
+    /// Test helper: an edit catalogue for a painted region in a 2048 x 1311 world with a 4000 m peak.
     fn edit_cat() -> EditCatalogue {
         EditCatalogue::from_json(&json!({
             "world": {"w": 2048, "h": 1311, "peak_m": 4000.0},
@@ -1707,11 +1716,12 @@ mod tests {
         .unwrap()
     }
 
+    /// Test helper: a `propose_edit_actions` call with the given id and arguments.
     fn edit_call(id: &str, args: Value) -> IncomingCall {
         call(Some(id), EDIT_TOOL, args)
     }
 
-    /// Protects the closed tool set of an EDIT request (LLM-7): the one tool is
+    /// Protects: the closed tool set of an EDIT request (LLM-7): the one tool is
     /// `propose_edit_actions`, no schema, setting, query, view or knowledge tool rides along, and the
     /// system prompt names the region and the tool and none of the others. MUTATION: let `tools()` fall
     /// through to the schema tool in edit mode and the first assertion goes red.
@@ -1735,7 +1745,7 @@ mod tests {
         assert!(names(&empty, &cat).is_empty());
     }
 
-    /// Protects the edit outcome: a valid call ends the request with the card; a bad one gets exactly
+    /// Protects: the edit outcome: a valid call ends the request with the card; a bad one gets exactly
     /// one retry (the errors go back as the tool result), then the card whatever it holds; and the
     /// conversation never consumes more than the one retry.
     #[test]
@@ -1757,7 +1767,7 @@ mod tests {
         assert!(c.is_done());
     }
 
-    /// F12 fix 8: one revise turn. After a terminal edit proposal the app can hand the model its own preview as the
+    /// Protects: F12 fix 8: one revise turn. After a terminal edit proposal the app can hand the model its own preview as the
     /// tool result and get one more reply; a second revise, a revise before any proposal, and a revise on a
     /// different kind of request are all refused; a proposal with nothing valid is revised from the validator's
     /// refusal. MUTATION: drop the `revised` check and the second assertion goes red.
@@ -1789,7 +1799,7 @@ mod tests {
         assert!(plain.revise_after_edit(None).is_err());
     }
 
-    /// Protects the closed set at the decoder's edge: in an edit request a call to any other tool is an
+    /// Protects: the closed set at the decoder's edge: in an edit request a call to any other tool is an
     /// unknown tool (answered in words, never validated), words alone are an answer, and the turn cap
     /// still ends a model that loops.
     #[test]
@@ -1812,7 +1822,7 @@ mod tests {
         assert!(matches!(last, Step::Failed(_)));
     }
 
-    /// Protects PC-6 on the Commands path: `with_shown` puts the selection and year block ahead of the
+    /// Protects: PC-6 on the Commands path: `with_shown` puts the selection and year block ahead of the
     /// user's words in the first user message (literal text), adds `SHOWN_PARAGRAPH` to the system prompt
     /// and changes no tool; `None`, an empty `Shown`, and an edit request each leave the conversation
     /// byte-identical. MUTATION: skip the prepend, or the prompt sentence, or apply it on an edit request,

@@ -47,6 +47,7 @@ fn delta_rows(bits: &[u32], gw: usize) -> Vec<u32> {
     }
     out
 }
+/// Inverts `delta_rows` in place: a running wrapping sum along each row, restoring the original bit patterns exactly.
 fn undelta_rows(d: &mut [u32], gw: usize) {
     for row in d.chunks_mut(gw) {
         for x in 1..row.len() {
@@ -54,6 +55,7 @@ fn undelta_rows(d: &mut [u32], gw: usize) {
         }
     }
 }
+/// Byte-shuffles `bits`: all the first (least significant) bytes, then all the second, and so on, so similar bytes sit together for the compressor; the inverse is `unshuffle`.
 fn shuffle(bits: &[u32]) -> Vec<u8> {
     let n = bits.len();
     let mut o = vec![0u8; n * 4];
@@ -65,6 +67,7 @@ fn shuffle(bits: &[u32]) -> Vec<u8> {
     }
     o
 }
+/// Inverts `shuffle`: rebuilds each `u32` from its four byte planes.
 fn unshuffle(bytes: &[u8]) -> Vec<u32> {
     let n = bytes.len() / 4;
     (0..n).map(|i| u32::from_le_bytes([bytes[i], bytes[n + i], bytes[2 * n + i], bytes[3 * n + i]])).collect()
@@ -83,6 +86,7 @@ fn med3(mut f: impl FnMut()) -> f64 {
     t[1]
 }
 
+/// Encodes the float fields (and the Strahler bytes) into one zip archive with candidate `c`'s method, level, delta and shuffle choices; one entry per field.
 fn encode(c: Cand, fields: &[&[f32]], strahler: &[u8], gw: usize) -> Vec<u8> {
     let mut buf = Vec::new();
     let method = if c.zstd { zip::CompressionMethod::Zstd } else { zip::CompressionMethod::Deflated };
@@ -104,6 +108,7 @@ fn encode(c: Cand, fields: &[&[f32]], strahler: &[u8], gw: usize) -> Vec<u8> {
     buf
 }
 
+/// Decodes an archive `encode` wrote, undoing the shuffle and the delta as `c` says, and returns each field's bit patterns.
 fn decode(c: Cand, zipped: &[u8], n_fields: usize, gw: usize) -> Vec<Vec<u32>> {
     let mut a = zip::ZipArchive::new(Cursor::new(zipped)).unwrap();
     let mut out = Vec::new();
@@ -125,6 +130,7 @@ fn decode(c: Cand, zipped: &[u8], n_fields: usize, gw: usize) -> Vec<Vec<u32>> {
     out
 }
 
+/// Protects: that every candidate round-trips the fields bit for bit (decode of encode equals the input), so a smaller size is never bought with a lossy codec. Sizes and times are printed, not asserted: it is an `#[ignore]`d measurement (`CARTALITH_SAVE_SIZES`, `CARTALITH_SAVE_SEEDS`).
 #[test]
 #[ignore]
 fn measure_raster_codecs() {

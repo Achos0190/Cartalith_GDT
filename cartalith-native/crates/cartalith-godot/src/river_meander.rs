@@ -165,6 +165,7 @@ pub fn display_meander(rp: &mut [(f64, f64)], traced: &[(f64, f64)], widths: &[f
     }
 }
 
+/// Tests of the river meander offsets at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

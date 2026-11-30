@@ -157,6 +157,8 @@ fn score(name: &str, rs: &[R], ceiling: f64, up: &dyn Fn(f64, f64) -> f64) {
     }
 }
 
+/// Protects: only that the driver grid is the shipped test's 284 240 readings (a changed grid would make the printed
+/// figures about a different space). Everything else is printed, never asserted.
 #[test]
 #[ignore = "scratch measurement for the industrial standing-army row; pins nothing; run alone"]
 fn industrial_army_driver_space_candidates() {

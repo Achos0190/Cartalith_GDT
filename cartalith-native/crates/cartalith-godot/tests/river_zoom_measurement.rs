@@ -46,6 +46,7 @@ const SHAPES: [(usize, usize, f64); 3] = [(512, 328, 40_075.0), (384, 246, 800.0
 const FS: [f64; 8] = [0.055, 0.075, 0.1, 0.24, 0.5, 0.531, 0.96, 1.0];
 const KEYS: [&str; 4] = ["discharge", "order", "width", "disch-net"];
 
+/// A comma-separated list of `T` from environment variable `key`, or `default` when unset. Panics on an entry that does not parse, so a mistyped sweep stops instead of silently using the default.
 fn env_list<T: std::str::FromStr + Copy>(key: &str, default: &[T]) -> Vec<T> {
     match std::env::var(key) {
         Ok(v) => v.split(',').map(|s| s.trim().parse::<T>().unwrap_or_else(|_| panic!("{key}: cannot parse {s:?}"))).collect(),
@@ -65,6 +66,7 @@ struct Seg {
     run: usize,
 }
 
+/// The drawn network of one world: its segments, the runs they form (each with its running-maximum discharge, whether its mouth is on a shore and its last segment) and the total drawn length.
 struct Net {
     segs: Vec<Seg>,
     /// Per drawn run: its running-max discharge, whether its mouth is on a shore, its last segment index.
@@ -72,6 +74,7 @@ struct Net {
     total: f64,
 }
 
+/// Whether cell `c` has a sea-level or water neighbour in its 3 x 3 window: a shore, where a river mouth ends.
 fn shore(c: usize, gw: usize, gh: usize, fld: &[f32], sea: f64, water: &[u8]) -> bool {
     let (x, y) = ((c % gw) as i64, (c / gw) as i64);
     (-1..=1).any(|dy| {
@@ -85,6 +88,7 @@ fn shore(c: usize, gw: usize, gh: usize, fld: &[f32], sea: f64, water: &[u8]) ->
     })
 }
 
+/// Builds the drawn network for a world the way the app draws rivers: the channel tree, with the D8 receiver where a cell has no channel receiver, the flow threshold and width scale for the world's width. Needs river extraction and the channel tree to have run, and fails with that message otherwise.
 fn build(ws: &WorldState, wrap: bool, gw: usize, gh: usize, km: f64) -> Net {
     let n = gw * gh;
     let order = ws.stream_order.as_ref().expect("river extraction ran");
@@ -187,6 +191,7 @@ fn ranks(net: &Net, k: usize) -> Vec<f64> {
     u
 }
 
+/// Union-find root of `x` with path halving.
 fn root(p: &mut [usize], mut x: usize) -> usize {
     while p[x] != x {
         p[x] = p[p[x]];
@@ -216,11 +221,13 @@ fn components(net: &Net, vis: &[bool]) -> usize {
     (0..parent.len()).filter(|&i| root(&mut parent, i) == i).count()
 }
 
+/// Sorts `v` and returns `(median, min, max)`, the median being the upper middle of an even count; panics on an empty slice.
 fn med(v: &mut [f64]) -> (f64, f64, f64) {
     v.sort_by(|a, b| a.total_cmp(b));
     (v[v.len() / 2], v[0], v[v.len() - 1])
 }
 
+/// The per-key figures pooled over the worlds measured, one entry per world (counts, totals, the order-1 share and its top-1 and top-10 shares, sort time, monotonic breaks and the component counts by share and key).
 #[derive(Default)]
 struct Pool {
     n: Vec<f64>,
@@ -235,6 +242,7 @@ struct Pool {
     lost: Vec<Vec<Vec<f64>>>,
 }
 
+/// Protects: nothing by assertion. An `#[ignore]`d measurement: over generated worlds it ranks the drawn network by discharge, Strahler order and width at equal visible length and prints the three keys' figures (the module doc names them) for RZ-0's go/no-go.
 #[test]
 #[ignore = "RZ-0 measurement: dozens of generated worlds; run alone in release (see the module doc)"]
 fn river_zoom_measurement() {

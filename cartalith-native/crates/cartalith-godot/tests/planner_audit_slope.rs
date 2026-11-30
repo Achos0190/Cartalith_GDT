@@ -33,8 +33,11 @@ use cartalith_civ::tools::{self, ManualWayType, RouteContext, RouteMode, WayRef}
 use cartalith_civ::{JpPlan, JpWorld};
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};
 
+// The audit world's seed, 24601, the seed the project's census worlds use (judgement, source not recorded).
 const SEED: i32 = 24_601;
+// The audit world's grid width, 256 cells: small enough to generate in seconds (a judgement, source not recorded).
 const GW: usize = 256;
+// The audit world's grid height, 192 cells (a 4:3 grid with the width).
 const GH: usize = 192;
 
 /// The audit's world plus the rasters the router and planner read, and the

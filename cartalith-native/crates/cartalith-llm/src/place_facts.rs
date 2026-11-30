@@ -1202,15 +1202,18 @@ pub fn bundle(facts: &PlaceFacts, vault: &crate::place_vault::VaultNotes, own_no
     })
 }
 
+/// Tests of the place-fact digest at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: a 2000 by 1500 grid 800 km wide (0.4 km a cell, so 62 cells are 24.8 km and 63 are 25.2 km, straddling the 25 km radius).
     fn world() -> Value {
         // 800 km over 2000 cells = 0.4 km per cell: 62 cells = 24.8 km, 63 cells = 25.2 km.
         json!({"map_width_km": 800.0, "gw": 2000, "gh": 1500})
     }
 
+    /// Test helper: a raw settlement row for the town at `(x, y)` with population `pop`, faction 1.
     fn st_row(i: usize, name: &str, x: f64, y: f64, pop: i64) -> Value {
         json!({"i": i, "tid": (i as i64) + 1, "name": name, "x": x, "y": y, "pop": pop, "kind": "town", "faction": 1})
     }
@@ -1256,7 +1259,7 @@ mod tests {
         assert_eq!(bearing(0.0, 0.0), "");
     }
 
-    /// Protects the radius, owner's bar: a settlement 24.8 km away is IN and one 25.2 km away is
+    /// Protects: the radius, owner's bar: a settlement 24.8 km away is IN and one 25.2 km away is
     /// OUT; exactly 25.0 km is IN (inclusive); the place itself is never its own neighbour.
     /// MUTATION: change RADIUS_KM, use `<` instead of `<=`, or drop the self-exclusion.
     #[test]
@@ -1325,6 +1328,7 @@ mod tests {
         assert!(wrapped.len() > sample_points(2, 700, 0.4, 2000, 1500, false).len());
     }
 
+    /// Test helper: a raw place document for Veldmark, a capital city of 4 213 with neighbours, from which each test deletes or changes one thing.
     fn base_raw() -> Value {
         json!({
             "world": world(), "place_index": 0,

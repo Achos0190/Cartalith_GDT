@@ -48,6 +48,7 @@ fn deleted_world(seed: i32, width_km: f64) -> (cartalith_engine::WorldState, Civ
     (ws, civ, gh, p)
 }
 
+/// Test helper: the military view of a world at this file's grid width, the effective sea level and the world's own width and river-kind switch, as the app builds it.
 fn mil<'a>(civ: &'a CivData, ws: &'a cartalith_engine::WorldState, gh: usize, p: &cartalith_engine::WorldParams, seed: i32) -> MilWorld<'a> {
     MilWorld { civ, ws, gw: GW, gh, sea: ws.sea_level, map_width_km: p.map_width_km, seed, river_kind_map: p.urban_river_kind_map }
 }

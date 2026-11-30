@@ -28,6 +28,7 @@
 #[path = "../src/render.rs"]
 #[allow(dead_code)]
 mod render;
+/// The product's parameter table, included by path so the harness generates the app's own default worlds without a crate dependency.
 #[path = "../src/params.rs"]
 #[allow(dead_code)]
 mod params;
@@ -48,11 +49,14 @@ use render::{BakeFields, GridPrecompute, QualityTier, RenderCtx, TerrainAppearan
 // ===========================================================================
 
 const GW: usize = 160;
+// Grid height of the synthetic world: 96 cells (width `GW` is 160).
 const GH: usize = 96;
+// Sea level 0.42, the value the app's own default worlds use.
 const SEA: f64 = 0.42;
 /// Half a km per cell (a judgement for the fixture: an 80 km map, so a
 /// shield's 8-50 km flows can run to the sea inside it).
 const MAP_KM: f64 = 80.0;
+// The fixture's peak height, metres: a round figure for a synthetic world; judgement, source not recorded.
 const PEAK_M: f64 = 4000.0;
 
 /// A basalt shield at (75, 40), radius 14 cells (7 km), of `years`: 35 km
@@ -61,6 +65,7 @@ fn shield(years: f64) -> PlacedEdifice {
     PlacedEdifice { rift_bearing: None, setting: VolcanicSetting::Hotspot, cx: 75.0, cy: 40.0, r: 14.0, h: 0.12, kind: Some(EdificeKind::Shield), age: 0.0, years: Some(years), crater: None }
 }
 
+/// The synthetic world's three rasters: heights, temperature and rainfall.
 struct World {
     field: Vec<f32>,
     temp: Vec<f32>,
@@ -86,6 +91,7 @@ fn world(rain: f32) -> World {
     World { field, temp: vec![20.0; n], rain: vec![rain; n] }
 }
 
+/// The Satellite-relief look with the ramp off and the fixture's peak height, the look these tests render.
 fn sat() -> TerrainAppearance {
     let mut a = TerrainAppearance::ramp_off().with_look(LOOK_SATELLITE);
     a.npr.peak_m = PEAK_M;
@@ -97,6 +103,7 @@ fn index_for(w: &World, years: f64, a: &TerrainAppearance) -> VolcanoIndex {
     render::volcano_index_for(&[shield(years)], &w.field, GW, GH, SEA, Some(MAP_KM), a)
 }
 
+/// The render context over the synthetic world with look `a` and the fixture's map scale, and the volcano index attached when one is given.
 fn ctx<'a>(w: &'a World, a: TerrainAppearance, index: Option<&'a VolcanoIndex>) -> RenderCtx<'a> {
     let c = RenderCtx::with_appearance(&w.field, &w.temp, &w.rain, None, GW, GH, SEA, false, 55.0, 5.0, a).with_map_scale(MAP_KM);
     match index {
@@ -431,10 +438,12 @@ const TILE_PX: usize = 256;
 const MAX_LEVEL: i32 = 10;
 /// The assessment's capture size (`RENDER_TARGET_GAP_ASSESSMENT_2026-10-17.md` §1).
 const SCREEN_W: usize = 950;
+// The capture height, 858 px: the second half of the assessment's 950 x 858 capture size (`SCREEN_W` is its width).
 const SCREEN_H: usize = 858;
 /// Screen pixels per coarse cell at each rung (the assessment's).
 const RUNGS: [(&str, f64); 3] = [("x4", 1.86), ("x16", 7.42), ("x64", 29.7)];
 
+/// One census world: a tag for file names, the seed and an optional world-structure archetype (`None` is the Classic world).
 struct WorldSpec {
     tag: &'static str,
     seed: i32,
@@ -460,6 +469,7 @@ const WORLDS: [WorldSpec; 4] = [
     WorldSpec { tag: "s8_hawaii", seed: 8, archetype: Some(HAWAII_LIKE) },
 ];
 
+/// The app's default parameters at the given grid for a census world: its seed, 800 km, sea level 0.42 and its archetype's five sliders when it has one.
 fn world_params(w: &WorldSpec, gw: usize, gh: usize) -> cartalith_engine::WorldParams {
     let mut p = params::defaults();
     p.gw = gw;
@@ -474,6 +484,7 @@ fn world_params(w: &WorldSpec, gw: usize, gh: usize) -> cartalith_engine::WorldP
     p
 }
 
+/// One deep-zoom tile through the shipped path (`pyramid_tile_padded` then the water-aware colouriser), returned with its pixel size and bounds; fails if the colouriser returns the wrong length.
 fn tile(ctx: &RenderCtx, tf: &TileFields, z: i32, col: u32, row: u32, seed: i32) -> (Vec<u8>, usize, usize, TileBounds) {
     let (gw, gh) = (ctx.gw, ctx.gh);
     let b = pyramid_tile_bounds(gw, gh, z, col, row);
@@ -503,6 +514,7 @@ fn frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, seed: i32
     child.iter().zip(&parent).map(|(&c, &p)| (p as f64 + (c as f64 - p as f64) * morph).round() as u8).collect()
 }
 
+/// A 950 x 858 RGB frame at pyramid level `z`, centred on `(gx, gy)` at `ppc` screen pixels per base cell, composed from the level's tiles (cached per frame).
 fn level_frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, seed: i32, z: i32) -> Vec<u8> {
     let (gw, gh) = (ctx.gw, ctx.gh);
     let n = pyramid_dims(z).cols;
@@ -564,6 +576,7 @@ fn base_frame(ctx: &RenderCtx, gx: f64, gy: f64, ppc: f64) -> Vec<u8> {
     out
 }
 
+/// Writes an RGB frame as a lossless PNG; refuses a single-colour frame, so a vacuously empty render fails instead of being saved.
 fn write_png(path: &str, w: usize, h: usize, rgb: Vec<u8>) {
     assert!(rgb.iter().any(|&v| v != rgb[0]), "an empty frame: {path}");
     let png = cartalith_assets::raster::encode_png_rgb8(w as u32, h as u32, rgb, cartalith_assets::raster::PngColour::Data).unwrap();

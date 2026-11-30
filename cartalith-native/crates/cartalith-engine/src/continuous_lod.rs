@@ -331,6 +331,7 @@ impl BoostField {
         self.values.iter().any(|&v| v > 0.0)
     }
 
+    /// The texel value at index `(i, j)` as `f64`, with both indices clamped onto the grid (an index beyond an edge reads the edge texel, the clamp the bilinear lookup below relies on).
     fn at(&self, i: i64, j: i64) -> f64 {
         let m = self.n as i64 - 1;
         f64::from(self.values[(j.clamp(0, m) * self.n as i64 + i.clamp(0, m)) as usize])

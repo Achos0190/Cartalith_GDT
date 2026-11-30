@@ -10433,6 +10433,7 @@ fn join_cut_end(cut: (f64, f64), from: &[Way]) -> Option<(f64, f64)> {
     best.map(|(r, _)| r)
 }
 
+/// Tests of `join_cut_end`, on the geometry that found the bug it fixes. Test code only.
 #[cfg(test)]
 mod join_cut_end_tests {
     use super::*;
@@ -24569,7 +24570,7 @@ Isle {name},1
 
     #[test]
     fn a_port_candidate_is_nudged_onto_the_shore_only_when_asked() {
-        // Protects Ruling FI items 1 and 3 (owner 2026-11-16) in placement: sea
+        // Protects: Ruling FI items 1 and 3 (owner 2026-11-16) in placement: sea
         // west of x = 10 on a 64-cell grid of 0.8 km cells (51.2 km), so only a
         // town at x = 10 has sea in its 1.7 km box (the shore crosses at
         // x = 9.55). A town at x = 15 is a port candidate (ocean within the
@@ -24626,7 +24627,7 @@ Isle {name},1
 
     #[test]
     fn port_reach_badges_only_towns_within_about_4_km_of_the_ocean() {
-        // Protects Ruling FK item 2 (owner 2026-11-16, `civ.port_reach`) in
+        // Protects: Ruling FK item 2 (owner 2026-11-16, `civ.port_reach`) in
         // placement, on the shore-nudge fixture above: ocean west of x = 10 on
         // 0.8 km cells, sea in the town box only at x = 10. A town at x = 13 is
         // 4 cells (3.2 km) from the ocean, one at x = 15 is 6 cells (4.8 km).
@@ -24658,7 +24659,7 @@ Isle {name},1
 
     #[test]
     fn port_radius_cells_is_about_4_km_on_and_the_reference_off() {
-        // Protects `civ_port_radius_cells` (Ruling FK item 2): literals at the
+        // Protects: `civ_port_radius_cells` (Ruling FK item 2): literals at the
         // census grids (800 km over 384 and 2 048 cells), the reference's
         // `max(6, floor(gw / 60))` with the switch off, and the one-cell floor
         // on a coarse grid. MUTATION: `floor` for `round` gives 1 at 384;
@@ -24672,7 +24673,7 @@ Isle {name},1
 
     #[test]
     fn civ_settle_on_shore_takes_the_nearest_sea_box_and_keeps_to_the_river() {
-        // Protects Ruling FI's ranking (`civ_settle_on_shore`): a town whose box
+        // Protects: Ruling FI's ranking (`civ_settle_on_shore`): a town whose box
         // already holds sea stays; otherwise the nearest accepted cell with sea
         // within `reach` (Euclidean); a town on its river prefers a river cell
         // even when a dry one is nearer; `ok` refusing every candidate, or a

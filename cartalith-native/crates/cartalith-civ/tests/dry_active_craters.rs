@@ -15,8 +15,11 @@ fn the_dry_crater_threshold_is_the_classifiers_lake_depth() {
     assert_eq!(CLASSIFIER_LAKE_DEPTH, cartalith_civ::LAKE_DEPTH);
 }
 
+// Grid width of the fixture plain: 64 cells.
 const GW: usize = 64;
+// Grid height: 48 cells.
 const GH: usize = 48;
+// Sea level of the fixture, below the 0.5 plain, so the whole plain is land and only the pit depth decides lake or dry.
 const SEA: f64 = 0.3;
 
 /// A flat plain at 0.5 with two identical cones, each with a closed summit

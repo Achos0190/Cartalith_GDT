@@ -54,6 +54,7 @@ fn num(v: &Variant) -> Option<f64> {
     }
 }
 
+/// The refusal dictionary every call here returns on failure: `ok` false and the `reason` in words, never a half-filled success.
 fn fail(reason: impl Into<String>) -> VarDictionary {
     let r: String = reason.into();
     vdict! { "ok" => false, "reason" => r.as_str() }
@@ -88,6 +89,7 @@ fn spec_from(d: &VarDictionary) -> Result<RegionSpec, String> {
     Ok(spec)
 }
 
+/// The falloff whose key is `key`, or `None` for an unknown key, which the caller refuses rather than defaulting.
 fn falloff_from(key: &str) -> Option<Falloff> {
     Falloff::ALL.iter().copied().find(|f| f.key() == key)
 }
@@ -164,6 +166,7 @@ fn paint_from(d: &VarDictionary) -> Result<([u8; 3], ColourBlend, f64), String> 
     Ok((rgb, blend, opacity))
 }
 
+/// The region's statistics as a dictionary: min, mean and max height in metres and the land fraction, plus the mean slope only when one was measured (the key is omitted otherwise).
 fn stats_dict(s: &re::RegionStats) -> VarDictionary {
     let mut g = vdict! { "min_m" => s.min_m, "mean_m" => s.mean_m, "max_m" => s.max_m, "land_fraction" => s.land_fraction };
     if let Some(sl) = s.mean_slope_m_per_km {

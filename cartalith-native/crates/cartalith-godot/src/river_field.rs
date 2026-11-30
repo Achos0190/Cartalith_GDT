@@ -536,6 +536,7 @@ impl PixRr {
     /// [`coverage`] evaluate, so a caller that passes nothing draws the
     /// pre-RR law exactly.
     #[cfg_attr(not(test), allow(dead_code))] // RR (Ruling ES): the pre-RR identity form, kept for the mirror and law tests; production calls the `_rr`/`_arid` form.
+    // See the doc above: `translucency` 0 and `head` 1 are the pre-RR identity values, not a missing reading.
     pub const NONE: PixRr = PixRr { translucency: 0.0, head: 1.0 };
 }
 

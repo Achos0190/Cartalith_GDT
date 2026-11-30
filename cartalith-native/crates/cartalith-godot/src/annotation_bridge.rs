@@ -419,6 +419,7 @@ impl WorldGen {
     }
 }
 
+/// Tests of the annotation bridge's redo ordering across its stacks. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

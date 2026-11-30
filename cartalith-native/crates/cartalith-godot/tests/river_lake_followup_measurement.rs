@@ -26,6 +26,7 @@
 
 #[path = "../src/params.rs"]
 mod params;
+/// The renderer, included by path so the harness builds the lake classification the map draws.
 #[path = "../src/render.rs"]
 mod render;
 
@@ -86,6 +87,7 @@ fn central(cells: &[usize], gw: usize) -> usize {
     *cells.iter().min_by(|&&a, &&b| ((a % gw) as f64 - cx).hypot((a / gw) as f64 - cy).total_cmp(&((b % gw) as f64 - cx).hypot((b / gw) as f64 - cy))).unwrap()
 }
 
+/// Sorts `v` and returns its `q` quantile by nearest rank (rounding the rank); NaN for an empty slice, never a plausible 0.
 fn pct(v: &mut [f64], q: f64) -> f64 {
     if v.is_empty() {
         return f64::NAN;
@@ -94,6 +96,7 @@ fn pct(v: &mut [f64], q: f64) -> f64 {
     v[((v.len() - 1) as f64 * q).round() as usize]
 }
 
+/// Protects: only that the fixture reached the code (the app default has the lake balance on, the balanced classification carries a playa mask and the unbalanced one none, a playa and a lake exist on each world). The figures are printed, not asserted, and frames go to `FU_DIR`: an `#[ignore]`d measurement of Ruling ES's follow-ups.
 #[test]
 #[ignore]
 fn river_lake_followup_measurement() {

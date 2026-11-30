@@ -20,6 +20,7 @@ use cartalith_civ::{JpCoarseField, JpLegCalc, JpPlan, JpRoadCell, JpStageOverrid
 // ---------------------------------------------------------------- (A) sea ----
 
 const SW: usize = 40;
+// Height of the all-ocean world: 20 cells (width `SW` is 40).
 const SH: usize = 20;
 
 /// An all-ocean world, so every route point is more than 8 cells from land and
@@ -37,6 +38,7 @@ struct Sea {
     wind: JpCoarseField,
 }
 
+/// The all-ocean fixture: height 0.2 everywhere, water-body class 1, no current and a uniform westward wind.
 fn sea() -> Sea {
     let n = SW * SH;
     Sea {
@@ -52,6 +54,7 @@ fn sea() -> Sea {
 }
 
 impl Sea {
+    /// The journey-planner world view over the ocean fixture, with the given road table.
     fn world<'a>(&'a self, road: &'a HashMap<(i64, i64), JpRoadCell>) -> JpWorld<'a> {
         JpWorld {
             gw: SW,
@@ -84,6 +87,7 @@ fn eastbound() -> Vec<(f64, f64)> {
     (5..=35).map(|x| (x as f64, 10.0)).collect()
 }
 
+/// A Sea Faring plan with the given vessel and every other setting default.
 fn sea_plan(vessel: &str) -> JpPlan {
     JpPlan { transport: "Sea Faring".into(), vessel: vessel.into(), ..JpPlan::default() }
 }
@@ -157,6 +161,7 @@ fn a_manual_sea_condition_is_never_re_derived() {
 // ------------------------------------------------- (B)+(C)+(D) ways ----------
 
 const LW: usize = 40;
+// Height of the land fixture: 20 cells (width `LW` is 40).
 const LH: usize = 20;
 
 /// A flat land world: every cell costs the same, so only way discounts bend a
@@ -166,10 +171,12 @@ struct Land {
     wb: Vec<u8>,
 }
 
+/// The flat land fixture: height 0.6 everywhere and no water.
 fn land() -> Land {
     Land { field: vec![0.6; LW * LH], wb: vec![0; LW * LH] }
 }
 
+/// The route-tool context over the land fixture with the given ways and nothing else set.
 fn ctx<'a>(l: &'a Land, ways: &'a [WayRef<'a>]) -> RouteContext<'a> {
     RouteContext {
         field: &l.field,

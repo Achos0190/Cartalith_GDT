@@ -46,6 +46,9 @@ fn lake_components(wb: &[u8], gw: usize, gh: usize, world: bool) -> usize {
     n
 }
 
+/// Protects: nothing. An `#[ignore]`d measurement with no assertion: for each seed and width it generates the world with
+/// the peak law before and after Ruling IE and prints what the peak moves downstream (the module doc lists the columns).
+/// A regression shows only as a changed table.
 #[test]
 #[ignore]
 fn measure_peak_refit() {
@@ -555,6 +558,9 @@ fn measure_lowland_climate() {
 /// and the cos-latitude-weighted means of all cells, land and sea, for the Earth comparison. Run: `cargo test --release
 /// -p cartalith-godot --lib -- --ignored measure_lowland_remap_il --nocapture --test-threads=1`. Asserts nothing: the
 /// input of `docs/evidence/lowland-remap-il-2026-11-29/` (whose candidate sweep ran on a temporary hook, `sweep_hook.txt`).
+///
+/// Protects: nothing: an `#[ignore]`d measurement that asserts nothing, as the paragraph above says. A regression shows
+/// only as a changed table.
 #[test]
 #[ignore]
 fn measure_lowland_remap_il() {

@@ -256,5 +256,6 @@ pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64,
     }
 }
 
+/// Tests of the setback hazard test, in `setback/tests.rs`.
 #[cfg(test)]
 mod tests;

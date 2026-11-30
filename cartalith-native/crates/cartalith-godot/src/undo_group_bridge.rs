@@ -207,11 +207,13 @@ impl WorldGen {
     }
 }
 
+/// Tests of the undo-group bridge over manual ways. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use cartalith_civ::tools::ManualWayType;
 
+    /// Test helper: a manual road of the given points, 1.5 km long, named `Road`, visible and not a sea lane.
     fn way(pts: &[(f64, f64)]) -> ManualWay {
         ManualWay {
             pts: pts.to_vec(),

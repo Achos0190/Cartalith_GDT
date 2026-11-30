@@ -32,10 +32,12 @@ struct Flat {
     gh: usize,
 }
 
+/// A flat all-land fixture of the given size: height 0.6, no water.
 fn flat(gw: usize, gh: usize) -> Flat {
     Flat { field: vec![0.6; gw * gh], wb: vec![0; gw * gh], gw, gh }
 }
 
+/// The route-tool context over the flat fixture with the x-wrap switch `world` and nothing else set.
 fn ctx(f: &Flat, world: bool) -> RouteContext<'_> {
     RouteContext {
         field: &f.field,

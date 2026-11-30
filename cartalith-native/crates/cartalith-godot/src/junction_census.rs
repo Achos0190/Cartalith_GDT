@@ -11,6 +11,7 @@
 use cartalith_civ::junction::{civ_junctions, midness};
 use cartalith_civ::{NamedSettlement, SettlementKind};
 
+/// Parameters for a 800 km world of the given seed and grid, on the CPU, with villages on.
 fn world(seed: i32, gw: usize, gh: usize) -> cartalith_engine::WorldParams {
     let mut p = crate::params::defaults();
     p.gw = gw;
@@ -22,10 +23,14 @@ fn world(seed: i32, gw: usize, gh: usize) -> cartalith_engine::WorldParams {
     p
 }
 
+/// Whether `s` is a town or larger (metropolis, capital, city or town), the tiers the census counts.
 fn larger(s: &NamedSettlement) -> bool {
     matches!(s.placement.kind, SettlementKind::Metropolis | SettlementKind::Capital | SettlementKind::City | SettlementKind::Town)
 }
 
+/// Protects: nothing. An `#[ignore]`d measurement with no assertion: for three seeds at 384 and at 2 048 cells it places
+/// settlements with `civ.junction_settlements` off and on and prints how the junction rule changed them. A regression shows
+/// only as a changed table.
 #[test]
 #[ignore = "measurement: generates 2048-cell worlds"]
 fn junction_census() {

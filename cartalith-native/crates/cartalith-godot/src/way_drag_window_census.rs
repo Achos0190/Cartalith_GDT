@@ -58,6 +58,10 @@ fn controls(a: (f64, f64), b: (f64, f64), wob: f64, gw: usize, gh: usize, wrap: 
     out
 }
 
+/// Protects: the windowed guided router returns, for every leg of every simulated drag on three generated worlds and the
+/// owner's world again with the x-wrap on, a path equal bit for bit to the whole-map oracle's, so a window never changes a
+/// route. It also asserts the census reached enough legs (over 100, over 50 reachable), a leg crossing the seam on the
+/// wrapped run and at least one leg that had to relax, so a vacuous pass is a failure. Timings are printed, not asserted.
 #[test]
 #[ignore = "measurement; run alone in release"]
 fn windowed_router_matches_whole_map_on_generated_worlds() {

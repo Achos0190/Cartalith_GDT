@@ -19,11 +19,16 @@ mod render;
 
 use render::{RenderCtx, RiverLayer, TerrainAppearance, TileBounds, TileFields};
 
+// Grid width of the 64 x 64 fixture (the module doc).
 const GW: usize = 64;
+// Grid height of the fixture.
 const GH: usize = 64;
+// Sea level 0.42, the value the app's default worlds use.
 const SEA: f64 = 0.42;
+// The fixture's map width, 25 km: a judgement that keeps the tile at a deep-zoom scale; source not recorded.
 const MAP_KM: f64 = 25.0;
 
+/// The look under test: borders, paper and haze off, and the shipped `local_contrast` (3.0) and `crest_strength` (0.12) on, the two terms that mottled a river.
 fn appearance() -> TerrainAppearance {
     TerrainAppearance { border_width_frac: 0.0, paper_strength: 0.0, haze_strength: 0.0, local_contrast: 3.0, crest_strength: 0.12, ..TerrainAppearance::default() }
 }
@@ -39,6 +44,7 @@ fn field() -> Vec<f32> {
     }).collect()
 }
 
+/// A river layer whose block column 1 is fully opaque water (60, 90, 140) on every row: the wide river of the module doc.
 fn river_layer() -> RiverLayer {
     let mut l = RiverLayer::new(GW, GH);
     let b = render::RIVER_BLOCK;
@@ -49,6 +55,7 @@ fn river_layer() -> RiverLayer {
     l
 }
 
+/// Renders the fixture as a tile through the shipped colouriser, with the river layer when given, and returns the RGBA bytes.
 fn tile(river: Option<&RiverLayer>) -> Vec<u8> {
     let (f, t, r) = (field(), vec![14.0f32; GW * GH], vec![0.7f32; GW * GH]);
     let c = RenderCtx::with_appearance(&f, &t, &r, None, GW, GH, SEA, false, 55.0, 5.0, appearance()).with_map_scale(MAP_KM);
@@ -70,6 +77,7 @@ fn tile(river: Option<&RiverLayer>) -> Vec<u8> {
     out
 }
 
+/// The Rec. 601 luma (0.299, 0.587, 0.114) of the RGBA tile pixel at `(x, y)`.
 fn luma(t: &[u8], x: usize, y: usize) -> f64 {
     let o = (y * GW + x) * 4;
     0.299 * t[o] as f64 + 0.587 * t[o + 1] as f64 + 0.114 * t[o + 2] as f64
@@ -88,6 +96,9 @@ fn variance(t: &[u8], xs: std::ops::Range<usize>, ys: std::ops::Range<usize>) ->
     v.iter().map(|&(l, x, y)| { let r = l - (ml + bx * (x - mx) + by * (y - my)); r * r }).sum::<f64>() / n
 }
 
+/// Protects: F23: on the fixture, a wide river's pixels are one colour (plane-removed luma variance under 0.5) with the shipped
+/// `local_contrast` and `crest_strength` on, the land 20 columns clear of it keeps its texture (variance over 40, a positive
+/// control) and is byte-identical with and without the river layer, and the sea at a river mouth is byte-identical too.
 #[test]
 fn a_wide_river_is_solid_and_the_land_beside_it_is_untouched() {
     let layer = river_layer();

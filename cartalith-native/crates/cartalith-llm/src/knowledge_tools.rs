@@ -882,6 +882,7 @@ pub fn knowledge_only_prompt(tools: bool, pack: bool) -> String {
     s
 }
 
+/// Tests of the knowledge tools, their gates and the pre-retrieval pack. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -891,7 +892,7 @@ mod tests {
     const VAULT: KnowledgeSources = KnowledgeSources { world: false, vault: true };
     const NONE: KnowledgeSources = KnowledgeSources { world: false, vault: false };
 
-    /// Protects the caps as LITERALS (not against themselves). MUTATION: change any and this is red.
+    /// Protects: the caps as LITERALS (not against themselves). MUTATION: change any and this is red.
     #[test]
     fn the_caps_are_the_documented_literals() {
         assert_eq!(MAX_QUERY_CHARS, 200);
@@ -905,7 +906,7 @@ mod tests {
         assert_eq!(RELATIONS.len(), 13);
     }
 
-    /// Protects gate 1: no source, no tool; and the `scope` enum lists exactly the ticked sources.
+    /// Protects: gate 1: no source, no tool; and the `scope` enum lists exactly the ticked sources.
     /// MUTATION: return the specs when nothing is ticked, or list "both" for one source.
     #[test]
     fn tools_exist_only_for_a_ticked_source_and_the_scope_enum_follows_it() {
@@ -919,7 +920,7 @@ mod tests {
         assert!(parse(SEARCH_KNOWLEDGE_TOOL, &json!({"query": "x y"}), NONE).is_err(), "an unticked request refuses even a well-formed call");
     }
 
-    /// Protects strict arguments: every malformed shape is refused with a message and a good one
+    /// Protects: strict arguments: every malformed shape is refused with a message and a good one
     /// parses to the exact call. MUTATION: accept a fractional limit, an unknown field, a scope that
     /// is off, an id without a prefix, or drop the 200-character bound.
     #[test]
@@ -957,12 +958,13 @@ mod tests {
         assert!(bad("get_parameters", json!({}), BOTH).contains("unknown tool"));
     }
 
+    /// Test helper: a raw search hit whose `source` and `label` are deliberately wrong ("ignored"), because the gate must rebuild both from the id.
     fn raw_hit(id: &str, title: &str, excerpt: &str) -> Value {
         json!({"id": id, "source": "ignored", "label": "ignored", "kind": "settlement", "title": title, "locator": title,
                "excerpt": excerpt, "related": ["W:faction:1", "V:a.md"], "score": 9.9})
     }
 
-    /// Protects gate 3: a result is rebuilt (the label and source come from the id, a score and an
+    /// Protects: gate 3: a result is rebuilt (the label and source come from the id, a score and an
     /// unknown field are dropped, a hit of an unticked source is dropped, `related` ids are
     /// filtered, the hit count is bounded by the requested limit). MUTATION: forward the raw hit,
     /// trust its `source` field, or skip the allows_id filter.
@@ -990,7 +992,7 @@ mod tests {
         assert_eq!(both.retrieved[0].id, "V:Notes/Kelvhold.md");
     }
 
-    /// Protects the mentioned ids (a world source NAMES a neighbour): kept only when they are well-formed
+    /// Protects: the mentioned ids (a world source NAMES a neighbour): kept only when they are well-formed
     /// world ids of a source that is ON, once each, never when the same id was itself returned, and never
     /// forwarded in the body the model reads. MUTATION: skip the source filter, the shape check or the
     /// de-duplication.
@@ -1008,7 +1010,7 @@ mod tests {
         assert!(!both.body.to_string().contains("mentions"), "the model reads no `mentions` field");
     }
 
-    /// Protects "not available" with reasons: an unavailable, malformed, non-object, oversized or
+    /// Protects: "not available" with reasons: an unavailable, malformed, non-object, oversized or
     /// empty-hit result each yields the right shape, never an empty list that reads as "nothing exists".
     /// MUTATION: map a malformed result to `{"available": true, "hits": []}`.
     #[test]
@@ -1048,7 +1050,7 @@ mod tests {
         assert!(refused.body["reason"].as_str().unwrap().contains("too large") && refused.retrieved.is_empty());
     }
 
-    /// Protects `read_source`: the body is hardened and bounded, the miss keeps only nearest ids
+    /// Protects: `read_source`: the body is hardened and bounded, the miss keeps only nearest ids
     /// of a ticked source and no text. MUTATION: forward the text unhardened, or keep an invented body on a miss.
     #[test]
     fn read_source_returns_a_hardened_body_and_a_miss_has_no_text() {
@@ -1070,7 +1072,7 @@ mod tests {
         assert!(miss.body.get("text").is_none());
     }
 
-    /// Protects `related_sources`: relation names kept, bounded by limit. MUTATION: drop the `take`.
+    /// Protects: `related_sources`: relation names kept, bounded by limit. MUTATION: drop the `take`.
     #[test]
     fn related_results_keep_their_relation_and_the_limit() {
         let call = KnowledgeCall::Related { id: "W:settlement:4".into(), relation: None, limit: 2 };
@@ -1085,7 +1087,7 @@ mod tests {
         assert_eq!(s.retrieved.iter().map(|x| x.id.as_str()).collect::<Vec<_>>(), ["W:settlement:1", "W:settlement:2"]);
     }
 
-    /// Protects gate 4 on the attack classes, each as a literal: fence breakers in any case and with
+    /// Protects: gate 4 on the attack classes, each as a literal: fence breakers in any case and with
     /// invisible characters, a tool-result look-alike, a chat-template token, a role marker, a
     /// ready-made citation, Unicode tag characters, control characters. MUTATION: remove any one
     /// defusal and its assertion is red.
@@ -1109,7 +1111,7 @@ mod tests {
         assert_eq!(h(&once), once, "idempotent");
     }
 
-    /// Protects the pack: at most 5 hits, the fence wraps them, ids and labels are present, the
+    /// Protects: the pack: at most 5 hits, the fence wraps them, ids and labels are present, the
     /// size estimate is the character count over four, and a vault hit with the vault off is gone.
     /// MUTATION: PACK_MAX_HITS 5 to 6.
     #[test]
@@ -1132,12 +1134,13 @@ mod tests {
         assert!(filtered.retrieved.is_empty() && !filtered.text.contains("V:a.md"), "a hit of an unticked source never enters the pack");
     }
 
+    /// Test helper: a ledger of three retrieved sources (two world, one Vault note) for the citation checks.
     fn ledger() -> Vec<Retrieved> {
         let mk = |id: &str| Retrieved { id: id.into(), source: if id.starts_with('W') { "world" } else { "vault" }, label: "L", kind: "k".into(), title: "t".into(), locator: "l".into() };
         vec![mk("W:settlement:4"), mk("V:Notes/Kelvhold.md#Old Quarter"), mk("W:settlement:42")]
     }
 
-    /// Protects the citation check: exact ids verify; a prefix (`W:settlement:4` is a prefix of
+    /// Protects: the citation check: exact ids verify; a prefix (`W:settlement:4` is a prefix of
     /// `...42`), an id never retrieved and a wrong-case id do not; order and de-duplication hold; a
     /// heading with spaces and `>` verifies. MUTATION: verify by prefix, or by any W:/V: shape.
     #[test]
@@ -1166,7 +1169,7 @@ mod tests {
         assert_eq!(m.iter().map(|x| (x.id.as_str(), x.verified, x.mentioned)).collect::<Vec<_>>(), vec![("W:settlement:7", false, true), ("W:settlement:8", false, false), ("W:settlement:4", true, false)]);
     }
 
-    /// Protects the prompt: the knowledge-only prompt names the tools exactly when they are offered,
+    /// Protects: the prompt: the knowledge-only prompt names the tools exactly when they are offered,
     /// and neither it nor the paragraph names a setting tool. MUTATION: name the tools unconditionally.
     #[test]
     fn the_knowledge_only_prompt_names_tools_only_when_offered() {

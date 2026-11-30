@@ -20,6 +20,7 @@ use cartalith_engine::{generate_terrain, WorldParams};
 /// A cell is "high" above this height-field value (sea level is 0.42; the streaks sit near the top of the range).
 const HIGH: f32 = 0.62;
 
+/// The app's default parameters at 256 x 192, 2 400 km and sea level 0.42 for `seed`, with the peak resolved as the app does.
 fn app(seed: i32) -> WorldParams {
     let mut p = params::defaults();
     p.gw = 256;
@@ -65,6 +66,7 @@ const ARMS: [(&str, Edit); 9] = [
     ("no_volc_edifice", |p| p.volc.edifice_model = false),
 ];
 
+/// Protects: nothing. An `#[ignore]`d ablation with no assertion: it prints the column alternation of the high plateau under each arm of `ARMS` (`RIPPLE_ARMS` filters). The literal regression bar is in `cartalith-terrain`, as the module doc says.
 #[test]
 #[ignore = "measurement: generates a world per arm"]
 fn ripple_ablation() {

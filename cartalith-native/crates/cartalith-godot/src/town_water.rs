@@ -29,7 +29,9 @@ use crate::{WorldGen, WorldSource, render};
 
 /// [`DrawnWater::class_at`]'s answers, `build_water_bodies`' own classes.
 pub(crate) const LAND: u8 = 0;
+// Ocean: `build_water_bodies`' class 1.
 pub(crate) const SEA: u8 = 1;
+// Lake: `build_water_bodies`' class 2.
 pub(crate) const LAKE: u8 = 2;
 
 /// The map's drawn lake and sea for one world state (module doc). `PartialEq` for the tests that hold the markers' job's
@@ -191,6 +193,7 @@ impl WorldGen {
     }
 }
 
+/// Tests of the drawn-water point test against the deep-zoom tiles' own water mask. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

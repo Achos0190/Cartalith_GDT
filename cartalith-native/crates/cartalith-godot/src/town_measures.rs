@@ -433,6 +433,7 @@ pub(crate) fn streets_near(l: &cartalith_civ::urban_adapter::UrbanLayout, p: car
     l.edges.iter().filter(|e| seg_dist((p.x, p.y), (e.a.x, e.a.y), (e.b.x, e.b.y)) <= r).count()
 }
 
+/// Tests of the town footprint measures (`footprint_over_parts` and its parts) at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

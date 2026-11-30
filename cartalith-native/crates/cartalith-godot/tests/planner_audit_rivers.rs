@@ -25,8 +25,11 @@ use std::collections::HashMap;
 use cartalith_civ::{JpLegCalc, JpPlan, JpRiverNet, JpRoadCell, JpWorld};
 use cartalith_engine::{generate_terrain, WorldParams};
 
+// The audit world's seed, 24601, the seed the project's census worlds use (judgement, source not recorded).
 const SEED: i32 = 24_601;
+// The audit world's grid width, 256 cells: small enough to generate in seconds (a judgement, source not recorded).
 const GW: usize = 256;
+// The audit world's grid height, 192 cells (a 4:3 grid with the width).
 const GH: usize = 192;
 
 /// Protects: (measurement only): Ruling CD item 1 on the audit's real river.

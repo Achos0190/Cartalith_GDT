@@ -146,11 +146,13 @@ pub struct WayMergeReport {
 pub(crate) struct Key(pub(crate) f64, pub(crate) usize);
 impl Eq for Key {}
 impl Ord for Key {
+    /// Reversed on cost, so `BinaryHeap` (a max-heap) pops the cheapest key first; ties go to the lower cell index, which keeps a search deterministic.
     fn cmp(&self, o: &Self) -> Ordering {
         o.0.total_cmp(&self.0).then_with(|| o.1.cmp(&self.1))
     }
 }
 impl PartialOrd for Key {
+    /// Equal to [`Ord::cmp`]: the ordering is total because costs compare with `total_cmp`.
     fn partial_cmp(&self, o: &Self) -> Option<Ordering> {
         Some(self.cmp(o))
     }
@@ -892,6 +894,7 @@ pub fn civ_direct_edge_cost(cost: &[f32], edge: &RoadEdge, rw: usize, rh: usize,
     search(cost, &none, 1.0, rw, win, edge.path[0], edge.path[n - 1]).map(|p| path_cost(cost, &p, rw, world))
 }
 
+/// Tests of the way merge, its junction snapping and the routing windows. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -1421,6 +1424,7 @@ mod tests {
         assert_eq!(WayMergeOpts::default().reuse_factor, 0.25);
     }
 
+    /// Test helper: a visible way of the given points and type between settlements `a` and `b`, 10 km long.
     fn gap_way(pts: Vec<(f64, f64)>, t: crate::WayType, a: usize, b: usize) -> Way {
         Way { tid: 0, pts, brks: Vec::new(), km: 10.0, name: String::new(), way_type: t, a_idx: a, b_idx: b, hidden: false }
     }

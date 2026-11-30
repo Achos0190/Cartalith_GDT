@@ -55,6 +55,7 @@
 
 #[path = "../src/params.rs"]
 mod params;
+/// The river-straightness measures, included by path from the product source, so the harness scores the app's own definition.
 #[path = "../src/river_straight.rs"]
 mod river_straight;
 
@@ -84,6 +85,7 @@ enum Cand {
 }
 
 impl Cand {
+    /// The candidate's short name for report lines (`d8`, `tie`, `d16`, `d32`, `ltd`, or the roughness pair).
     fn name(self) -> String {
         match self {
             Cand::D8 => "d8".into(),
@@ -284,6 +286,7 @@ struct Row {
     ms: f64,
 }
 
+/// Protects: only that each candidate's routed step goes strictly downhill and that rivers were traced on every world (a fixture that measured nothing fails). The straightness, cost and quality figures are printed, not asserted: an `#[ignore]`d measurement over `RR_WORLDS`.
 #[test]
 #[ignore = "Ruling ER measurement: generates large worlds; run alone in release (see the module doc)"]
 fn river_routing_measurement() {

@@ -646,6 +646,7 @@ fn grid_world(seed: i32, gw: usize, km: f64) -> GridWorld {
 }
 
 impl GridWorld {
+    /// The river draw plan for this world with the given comb setting, or the unthinned plan for `None`: the two arms the harness compares.
     fn plan(&self, comb: Option<(f64, f64)>) -> RiverDrawPlan {
         let (ws, g) = (&self.ws, self);
         match comb {

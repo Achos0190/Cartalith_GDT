@@ -37,6 +37,7 @@
 
 #[path = "../src/params.rs"]
 mod params;
+/// The river-realism terms, included by path from the product source, so the harness measures the app's own formulas.
 #[path = "../src/river_realism.rs"]
 mod river_realism;
 
@@ -50,6 +51,7 @@ const VIEW: (f64, f64) = (950.0, 608.0);
 /// A width class must hold at least this share of drawn length to count, so a
 /// handful of cells at an odd width is not a "class". **Labelled judgement.**
 const CLASS_MIN_SHARE: f64 = 0.005;
+// The zoom levels measured: x1, x4, x16 and x64, the project's standard ladder.
 const ZOOMS: [f64; 4] = [1.0, 4.0, 16.0, 64.0];
 
 /// `(seed, gw, gh, km, density, label)`: the owner world and the two probe
@@ -60,6 +62,7 @@ const WORLDS: [(i32, usize, usize, f64, f64, &str); 3] = [
     (912_345, 1024, 656, 1_200.0, 1.0, "912345"),
 ];
 
+/// Sorts `v` and returns its `q` quantile; NaN for an empty slice, never a plausible 0.
 fn pct(v: &mut [f64], q: f64) -> f64 {
     if v.is_empty() {
         return f64::NAN;
@@ -82,6 +85,7 @@ fn classes(w_px: &[(f64, f64)]) -> (usize, f64) {
     (by.values().filter(|&&l| l >= CLASS_MIN_SHARE * total).count(), widest)
 }
 
+/// Protects: only that the fixture reached the code (a drawn network exists, every waterfall candidate on a drawn run is a drawn fall under one predicate, and the gradient tables are non-empty). Every figure is printed, not asserted: an `#[ignore]`d measurement of RR-2 to RR-4 (`RR_FAST` skips the owner world).
 #[test]
 #[ignore]
 fn river_realism_measurement() {

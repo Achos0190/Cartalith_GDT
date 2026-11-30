@@ -45,6 +45,7 @@ use crate::llm_keystore::OsKeyStore;
 /// set on a phone), so the text names the Keystore's requirement instead
 /// (LLM-10). Never suggests a file: there is no file route (Ruling DD Q5).
 #[cfg(target_os = "android")]
+// The save-refusal text on Android; see the doc above.
 const NO_STORE_SAVE: &str = "The Android Keystore cannot be reached on this device (it needs Android 12 or later), so no key can be saved. Cartalith never saves a key to a file.";
 #[cfg(not(target_os = "android"))]
 const NO_STORE_SAVE: &str =

@@ -147,6 +147,7 @@ fn finish(g: &mut Option<ModelListJob>, step: Step) -> VarDictionary {
 
 #[godot_api]
 impl LlmModels {
+    /// The in-flight listing job, locked. A poisoned lock is read through, not panicked on: a panic crossing the gdext boundary takes the Godot process down, and the job holds no invariant a panic could break.
     fn lock(&self) -> std::sync::MutexGuard<'_, Option<ModelListJob>> {
         self.job.lock().unwrap_or_else(|p| p.into_inner())
     }

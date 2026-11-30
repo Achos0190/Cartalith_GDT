@@ -14,14 +14,21 @@ use cartalith_llm::models::{
 use cartalith_llm::settings::authorize;
 use cartalith_llm::{ApiKey, ApiStyle, KeyState, LlmSettings, Refusal};
 
+// A recorded LM Studio native model list (2026-10-26), a live capture, embedded so the test needs no server.
 const LMS_V0: &[u8] = include_bytes!("fixtures/models_lmstudio_v0_live_2026-10-26.json");
+// A recorded LM Studio OpenAI-compatible model list (2026-10-26).
 const LMS_V1: &[u8] = include_bytes!("fixtures/models_lmstudio_v1_live_2026-10-26.json");
+// A recorded Ollama `/api/tags` reply (2026-10-26).
 const OLLAMA_TAGS: &[u8] = include_bytes!("fixtures/models_ollama_tags_live_2026-10-26.json");
+// A recorded Ollama OpenAI-compatible model list (2026-10-26).
 const OLLAMA_V1: &[u8] = include_bytes!("fixtures/models_ollama_v1_live_2026-10-26.json");
+// A recorded Anthropic model list (2026-10-26).
 const ANTHROPIC: &[u8] = include_bytes!("fixtures/models_anthropic_live_2026-10-26.json");
 
+// A made-up key, with a recognisable word in it so a leak into a message or Debug output is found. Not a credential.
 const KEY: &str = "sk-test-SECRETKEY-0123456789";
 
+/// The ids of a model list's entries, in order.
 fn ids(l: &cartalith_llm::models::ModelList) -> Vec<&str> {
     l.entries.iter().map(|e| e.id.as_str()).collect()
 }
@@ -145,7 +152,7 @@ fn plans() {
     assert_eq!(plan_sources("anthropic", ApiStyle::AnthropicMessages), [AnthropicModels]);
 }
 
-/// Protects (hostile, synthetic): a server that lists 5 000 models yields exactly 500, says
+/// Protects: (hostile, synthetic): a server that lists 5 000 models yields exactly 500, says
 /// it was cut, and counts the rest as skipped.
 #[test]
 fn huge_list_is_capped() {
@@ -157,7 +164,7 @@ fn huge_list_is_capped() {
     assert!(l.skipped >= 1);
 }
 
-/// Protects (hostile, synthetic): ids are never repaired. Control characters (newline, NUL,
+/// Protects: (hostile, synthetic): ids are never repaired. Control characters (newline, NUL,
 /// escape), bidi override, zero-width, a 201-character id, an empty id, padded ids, numbers,
 /// null, arrays and a duplicate are all dropped; the one honest entry survives, and a
 /// control-laden display name is stripped, not the id.
@@ -180,7 +187,7 @@ fn hostile_ids_are_dropped_not_repaired() {
     assert_eq!(l.skipped, 16);
 }
 
-/// Protects (hostile, synthetic): an HTML error page, an empty body, a JSON string and a
+/// Protects: (hostile, synthetic): an HTML error page, an empty body, a JSON string and a
 /// wrong-shaped object are failures with a code, never a panic and never an empty "success".
 #[test]
 fn not_a_model_list() {
@@ -209,10 +216,12 @@ fn statuses() {
     assert!(c(401).reason().contains("401"));
 }
 
+/// A model-list job for the preset's sources against `base`, with the key wrapped when given.
 fn job(preset: &str, style: ApiStyle, base: &str, key: Option<&str>) -> ModelListJob {
     ModelListJob::new(plan_sources(preset, style), base, key.map(|k| ApiKey::new(k).unwrap())).unwrap()
 }
 
+/// The request of a `Send` step; any other step fails the test.
 fn sent(s: Step) -> cartalith_llm::models::ListRequest {
     match s {
         Step::Send(r) => r,
@@ -279,6 +288,7 @@ fn fault_text_is_scrubbed() {
     assert!(!format!("{j:?}").contains("openai.com"), "the job's Debug names no URL");
 }
 
+/// A recorded-shaped Anthropic page of models for `ids`, with `has_more` set and `last_id` given when `more` names the next cursor.
 fn page(ids: &[&str], more: Option<&str>) -> Vec<u8> {
     let data: Vec<_> = ids.iter().map(|i| serde_json::json!({"id": i, "display_name": i})).collect();
     let mut v = serde_json::json!({"data": data, "has_more": more.is_some(), "first_id": ids[0]});
@@ -326,6 +336,7 @@ fn a_hostile_cursor_is_not_followed() {
     }
 }
 
+/// Settings for a local LM Studio server with the master switch on and every capability off, the state in which listing models is allowed.
 fn settings() -> LlmSettings {
     LlmSettings {
         enabled: true,

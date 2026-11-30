@@ -10587,6 +10587,7 @@ mod tests {
         }
     }
 
+    /// Test helper: a karst view of all-limestone ground with no spring lines and no buried layer, whose per-cell dissolution depth is `diss(cell index)`, metres.
     fn karst_fixture(gw: usize, gh: usize, diss: impl Fn(usize) -> f32) -> KarstView {
         let n = gw * gh;
         KarstView {

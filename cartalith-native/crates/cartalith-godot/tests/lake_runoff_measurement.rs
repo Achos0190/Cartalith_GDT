@@ -100,6 +100,7 @@ fn figure(ws: &WorldState, p: &WorldParams, share: f64) -> (usize, usize, usize)
     (cells, lakes, rep.pools)
 }
 
+/// The app's parameters for a named census world (246371, 483920 or 912345), on the GPU when `BR_GPU` is 1; an unknown name panics, as the module doc says.
 fn world(name: &str) -> WorldParams {
     let mut p = params::defaults();
     match name {
@@ -111,6 +112,7 @@ fn world(name: &str) -> WorldParams {
     p
 }
 
+/// Protects: nothing. An `#[ignore]`d measurement with no assertion: for each world it prints the lake cells, lakes and pools before and after the runoff share and basin routing (the module doc lists the columns).
 #[test]
 #[ignore = "measurement: generates six large worlds; run in release, alone"]
 fn lake_area_before_and_after_the_runoff_share() {

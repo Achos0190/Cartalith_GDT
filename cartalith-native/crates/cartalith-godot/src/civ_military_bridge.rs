@@ -315,6 +315,10 @@ pub(crate) struct MilWorld<'a> {
 /// The military chain's bodies, moved here from `impl WorldGen` (see
 /// [`MilWorld`]).
 impl MilWorld<'_> {
+    /// Per-faction aggregates (land, population, places, fortification and, when `with_resources`, the resource stock) for the
+    /// live or recorded year in `view`, using `defences` for which places are walled. With `with_resources` it rebuilds the
+    /// biome, lithology and resource potentials from the world, which is the expensive part; without it the resource column is
+    /// left out. Must never report a faction's figures from a different year than `view`.
     pub(crate) fn aggregates_of(
         &self,
         view: &CivView,
@@ -360,6 +364,9 @@ impl MilWorld<'_> {
         self.aggregate_call(view, defences, Some(&resources))
     }
 
+    /// One [`Defence`] per settlement in `settlements`: its wall specification, whether it is walled, and its defensibility,
+    /// from its tier, population, relative elevation and any wall, age or specialisation override in force for the year
+    /// (`overrides`). The order matches `settlements`, which [`Self::aggregate_call`] relies on when it zips the two.
     pub(crate) fn defences_of(
         &self,
         settlements: &[NamedSettlement],
@@ -447,6 +454,10 @@ impl MilWorld<'_> {
         cartalith_civ::civ_faction_aggregates(&input, &places)
     }
 
+    /// The military manpower rows, one per faction from 1, for `view` and its already-computed aggregates `agg`: the people the
+    /// faction's land sustains, its settlements' water access, its road kilometres (a way between two factions counts for
+    /// neither) and its road components, as the inputs of the manpower model. Reads only; a faction with no territory yields
+    /// a row of zero capacity, which is a real zero, not a missing one.
     pub(crate) fn manpower_rows_of(&self, view: &CivView, agg: &FactionAggregates) -> Vec<ManpowerRow> {
         let (civ, ws) = (self.civ, self.ws);
         let n_f = civ.faction_roster.0.len();

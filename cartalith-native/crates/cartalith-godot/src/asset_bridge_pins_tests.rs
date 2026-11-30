@@ -16,6 +16,7 @@ fn art(w: u32, h: u32, bx: u32, by: u32, bw: u32, bh: u32, rgba: [u8; 4]) -> Vec
     encode_png(&DecodedImage::new(w, h, v).unwrap()).unwrap()
 }
 
+/// Test helper: a small red icon picture, drawn by `art` with fixed geometry.
 fn red() -> Vec<u8> {
     art(40, 60, 5, 8, 20, 40, [200, 30, 30, 255])
 }

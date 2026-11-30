@@ -468,14 +468,17 @@ pub(crate) fn pois_from_doc(doc: &PoisDoc, gw: i32, gh: i32) -> PoisRestored {
     PoisRestored { pois, next_id, dropped, custom_pins, dropped_pins }
 }
 
+/// Tests of the points-of-interest save document and custom-pin store. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: a point with id `id`, kind `kind` and name `name`, at a fixed position offset by the id.
     fn poi(id: u32, kind: &str, name: &str) -> Poi {
         Poi { id, x: 10.5 + f64::from(id), y: 20.25, kind: kind.to_string(), free_label: String::new(), name: name.to_string() }
     }
 
+    /// Test helper: the saved row for a point at `(x, y)`, with no kind name, free label or name.
     fn row(id: u32, x: f64, y: f64, kind: &str) -> PoiDto {
         PoiDto { id, x, y, kind: kind.into(), kind_name: String::new(), free_label: String::new(), name: String::new() }
     }
@@ -641,6 +644,7 @@ mod tests {
         cartalith_assets::encode_png(&cartalith_assets::DecodedImage::new(w, h, [200u8, 30, 30, 255].repeat((w * h) as usize)).unwrap()).unwrap()
     }
 
+    /// Test helper: a custom pin with a fixed colour and an 8 by 8 red icon.
     fn pin(id: &str, name: &str) -> CustomPin {
         CustomPin { id: id.into(), name: name.into(), color: "#c0a040".into(), png: png(8, 8) }
     }

@@ -73,11 +73,14 @@ const KM: f64 = 800.0;
 const MIN_POP: usize = 100;
 /// B6's weak and strong groups (§5.2: γ ≥ 1.5 and γ ≤ 0.6).
 const B6_WEAK_GAMMA: f32 = 1.5;
+// B6's strong group, gamma at most 0.6 (the doc above, section 5.2).
 const B6_STRONG_GAMMA: f32 = 0.6;
 /// B7's weak and strong groups (§5.2: ρ ≥ 1.5 and ρ ≤ 0.3).
 const B7_WEAK_RHO: f32 = 1.5;
+// B7's strong group, rho at most 0.3 (the doc above, section 5.2).
 const B7_STRONG_RHO: f32 = 0.3;
 
+/// A comma-separated list of `T` from environment variable `key`, or `default` when unset. Panics on an entry that does not parse, so a mistyped sweep stops instead of silently using the default.
 fn env_list<T: std::str::FromStr>(key: &str, default: &[T]) -> Vec<T>
 where
     T: Clone,
@@ -104,6 +107,7 @@ fn app_params(seed: i32, gw: usize, gh: usize) -> WorldParams {
     p
 }
 
+/// The `q` quantile of `v` (linear interpolation between the two nearest ranks of the sorted copy), or `None` for an empty slice, never a plausible 0.
 fn quantile(v: &[f64], q: f64) -> Option<f64> {
     if v.is_empty() {
         return None;
@@ -115,6 +119,7 @@ fn quantile(v: &[f64], q: f64) -> Option<f64> {
     Some(s[lo] + (s[hi] - s[lo]) * (pos - lo as f64))
 }
 
+/// The median of `v`: the 0.5 quantile; `None` when empty.
 fn median(v: &[f64]) -> Option<f64> {
     quantile(v, 0.5)
 }
@@ -247,6 +252,7 @@ fn clamp01(f: &mut [f32]) {
     }
 }
 
+/// A measured value to four decimals, or `--` with the reason when it could not be measured.
 fn show(r: &Result<f64, String>) -> String {
     match r {
         Ok(v) => format!("{v:.4}"),

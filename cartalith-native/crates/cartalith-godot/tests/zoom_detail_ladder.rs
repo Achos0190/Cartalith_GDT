@@ -47,6 +47,7 @@
 #[path = "../src/render.rs"]
 #[allow(dead_code)]
 mod render;
+/// The product's parameter table, included by path so the harness generates the app's own default worlds without a crate dependency.
 #[path = "../src/params.rs"]
 #[allow(dead_code)]
 mod params;
@@ -68,6 +69,7 @@ const TILE_PX: usize = 256;
 const MAX_LEVEL: i32 = 10;
 /// The assessment's own capture size: the map viewport at its window (§1).
 const SCREEN_W: usize = 950;
+// The capture height, 858 px: the second half of the assessment's 950 x 858 viewport (`SCREEN_W` is its width).
 const SCREEN_H: usize = 858;
 
 /// One world of the assessment's three (§1, "Worlds").
@@ -83,6 +85,7 @@ struct WorldSpec {
 /// `lib.rs`'s `ARCHETYPES` rows for the two archetypes the assessment used,
 /// quoted (the table is private to the cdylib).
 const EARTH: [f64; 5] = [0.30, 0.50, 0.60, 0.60, 0.20];
+// The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, quoted from the shell's table (private to the cdylib).
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
 
 /// The assessment's zoom rungs as screen pixels per coarse cell (§1: x4 is
@@ -123,6 +126,7 @@ fn fit_frame(ctx: &RenderCtx) -> Vec<u8> {
     rgb
 }
 
+/// The app's default parameters at the given grid for one assessment world: its seed, width and archetype's sliders.
 fn world_params(w: &WorldSpec, gw: usize, gh: usize) -> cartalith_engine::WorldParams {
     let mut p = params::defaults();
     p.gw = gw;
@@ -534,6 +538,7 @@ fn level_frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, see
     out
 }
 
+/// Protects: nothing by assertion. An `#[ignore]`d harness that writes the zoom-ladder frames (x4, x16 and x64 rungs) for each assessment world into `ZD_OUT` (`ZD_GW` and `ZD_GH` set the grid, default 2048 x 1311), to be opened and judged by eye against the render-target assessment.
 #[test]
 #[ignore = "generates three 2048x1311 worlds and renders a zoom ladder; run explicitly"]
 fn zoom_detail_ladder() {

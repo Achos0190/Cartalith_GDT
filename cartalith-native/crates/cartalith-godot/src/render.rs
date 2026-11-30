@@ -608,6 +608,12 @@ pub struct Npr {
     pub tanaka: f64,
 }
 
+/// `TerrainAppearance::rock_tephra`'s serde skip: `true` at
+/// [`volcano_look::TEPHRA_DEFAULT`], the value every look carries.
+fn is_tephra_default(v: &[Rgb; 3]) -> bool {
+    *v == volcano_look::TEPHRA_DEFAULT
+}
+
 /// `serde`'s `skip_serializing_if` predicate for [`Npr::tanaka`]: a bare `0.0`
 /// is the field's "off" state, and `-0.0` compares equal to it, which is the
 /// intended reading. Also used by the five Satellite relief fields of
@@ -616,12 +622,6 @@ pub struct Npr {
 /// (`lod_bridge::appearance_fingerprint`, which keys the tile cache) -- exactly
 /// as it did before they existed. Lossless only on a field whose `default()`
 /// is `0.0`, which `#[serde(default)]` reads a missing key back as.
-/// `TerrainAppearance::rock_tephra`'s serde skip: `true` at
-/// [`volcano_look::TEPHRA_DEFAULT`], the value every look carries.
-fn is_tephra_default(v: &[Rgb; 3]) -> bool {
-    *v == volcano_look::TEPHRA_DEFAULT
-}
-
 fn is_zero_f64(v: &f64) -> bool {
     *v == 0.0
 }
@@ -11657,8 +11657,8 @@ fn bake_steps(gw: usize, gh: usize, out_w: usize, out_h: usize) -> (f64, f64) {
 /// floodplain tint and bank line the caller applies with [`RiverPost::apply`]
 /// AFTER its finishing pass, where the screen's shader draws them. A stroked
 /// layer has no plane; it is dropped here as before and `apply` does nothing.
-// `allow(dead_code)`: since ET-C2 the shipped callers take
-// `paint_vector_rivers_weighted`; this is kept for the tests that call it.
+/// Kept for the tests that call it: since ET-C2 the shipped callers take [`paint_vector_rivers_weighted`], which is why it
+/// carries `allow(dead_code)`.
 #[allow(dead_code)]
 #[allow(clippy::too_many_arguments)]
 pub fn paint_vector_rivers(ctx: &RenderCtx, bf: &BakeFields, vector: VectorRivers<'_>, px: &mut [u8], out_w: usize, out_h: usize, x0: usize, y0: usize, w: usize, h: usize) -> RiverPost {
@@ -16013,10 +16013,12 @@ mod valley_split_tests {
 mod climate_ecotone_tests {
     use super::*;
 
+    /// Test helper: the default look with the ecotone blend switched off (`climate_ecotone_c` 0), the reference's hard chains.
     fn off() -> TerrainAppearance {
         TerrainAppearance { climate_ecotone_c: 0.0, ..TerrainAppearance::default() }
     }
 
+    /// Test helper: Euclidean distance between two colours in raw RGB units (0-255), not a perceptual metric.
     fn dist(a: Rgb, b: Rgb) -> f64 {
         ((a.0 - b.0).powi(2) + (a.1 - b.1).powi(2) + (a.2 - b.2).powi(2)).sqrt()
     }

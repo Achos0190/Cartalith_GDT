@@ -50,6 +50,7 @@ const MIN_POP: usize = 100;
 /// §5.2 B5: the lake classifier's depression threshold, normalised units.
 const LAKE_DEPTH: f64 = 0.004;
 
+/// A comma-separated list of `T` from environment variable `key`, or `default` when unset. Panics on an entry that does not parse, so a mistyped sweep stops instead of silently using the default.
 fn env_list<T: std::str::FromStr + Clone>(key: &str, default: &[T]) -> Vec<T> {
     match std::env::var(key) {
         Ok(v) => v.split(',').map(|s| s.trim().parse::<T>().unwrap_or_else(|_| panic!("{key}: cannot parse `{s}`"))).collect(),
@@ -75,6 +76,7 @@ fn processes_on(seed: i32, gw: usize, gh: usize) -> WorldParams {
     p
 }
 
+/// The exposed rock of every cell at height `field[i]` and exposure depth `r_expose`; fails if any cell holds no rock, so a hole in the column is a failure and not a default rock.
 fn exposed(col: &GeologyColumn, field: &[f32], r_expose: f32) -> Vec<Rock> {
     (0..field.len()).map(|i| col.exposed(i, field[i], r_expose).expect("every column cell holds a rock")).collect()
 }
@@ -258,6 +260,7 @@ fn gf5_bars() {
 #[test]
 #[ignore = "GF-5 identity hashes: compare the printout across two builds"]
 fn gf5_identity_hashes() {
+    /// FNV-1a, 64-bit (offset basis 0xcbf29ce484222325, prime 0x100000001b3) [recalled], a dependency-free byte hash so a digest printed by one build can be compared with another's.
     fn fnv(bytes: impl Iterator<Item = u8>) -> u64 {
         let mut h: u64 = 0xcbf29ce484222325;
         for b in bytes {
@@ -266,6 +269,7 @@ fn gf5_identity_hashes() {
         }
         h
     }
+    /// The digest of the little-endian bit patterns of `v`, so equal bits and only equal bits hash equal.
     fn f32s(v: &[f32]) -> u64 {
         fnv(v.iter().flat_map(|x| x.to_bits().to_le_bytes()))
     }

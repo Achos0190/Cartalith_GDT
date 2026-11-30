@@ -977,11 +977,13 @@ fn chaikin(p: &[(f32, f32)], closed: bool) -> Vec<(f32, f32)> {
     out
 }
 
+/// Tests of the border terrain cost over small flat worlds. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::{NamedSettlement, SettlementKind, SettlementPlacement};
 
+    /// Test helper: a capital of `faction` at `(x, y)` with `pop` people.
     fn capital(x: usize, y: usize, faction: i32, pop: u32) -> NamedSettlement {
         NamedSettlement {
             tid: 0,
@@ -1003,6 +1005,7 @@ mod tests {
         gh: usize,
     }
     impl Flat {
+        /// The flat world of the struct's doc, `gw` by `gh`.
         fn new(gw: usize, gh: usize) -> Self {
             let n = gw * gh;
             Flat {
@@ -1015,6 +1018,7 @@ mod tests {
                 gh,
             }
         }
+        /// The borrowed terrain view over this flat world, at sea level 0.3 and a flow threshold of 1.
         fn t(&self) -> BorderTerrain<'_> {
             BorderTerrain {
                 field: &self.field,

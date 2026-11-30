@@ -121,6 +121,7 @@ fn delta(a: usize, b: usize, rw: usize, world: bool) -> (isize, isize) {
     (dx, (b / rw) as isize - (a / rw) as isize)
 }
 
+/// The sailing-time cost of `p`, a routing-cell path: the sum of `inp.base` over its steps, with wrap-aware steps. Infinite if any step is land, so a path is never costed through land.
 fn path_base_cost(p: &[usize], inp: &LaneIn) -> f64 {
     p.windows(2)
         .map(|w| {
@@ -382,6 +383,7 @@ pub fn lane_paths(edges: &[(usize, usize)], inp: &LaneIn) -> Vec<(usize, usize, 
     lanes
 }
 
+/// Tests of the sea-lane layout on small hand-built seas. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

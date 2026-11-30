@@ -1111,6 +1111,7 @@ fn fh_r2_m3_rite_only() {
     // Area centroid and even-odd point-in-polygon: the two tests
     // `build_faith_sites` clears houses by (`poly_centroid`, `point_in_poly`
     // in `cartalith-urban`'s `geom`, which this crate does not depend on).
+    /// The area centroid of polygon `p` (shoelace form); a polygon of near-zero area has no centroid of its own, see the fallback below.
     fn centroid(p: &[Vec2]) -> Vec2 {
         let (mut a, mut cx, mut cy) = (0.0f64, 0.0f64, 0.0f64);
         for i in 0..p.len() {
@@ -1126,6 +1127,7 @@ fn fh_r2_m3_rite_only() {
         }
         Vec2::new(cx / (3.0 * a), cy / (3.0 * a))
     }
+    /// Whether point `c` is inside polygon `p`, by the even-odd (crossing-number) rule.
     fn inside(c: Vec2, p: &[Vec2]) -> bool {
         let mut hit = false;
         let mut j = p.len().wrapping_sub(1);

@@ -1380,6 +1380,7 @@ impl ScaleGuard {
 }
 
 impl Drop for ScaleGuard {
+    /// Restores the scale override this guard replaced, so a nested hold unwinds in order and a panicking test cannot leak its law into the next.
     fn drop(&mut self) {
         SCALE_OVERRIDE.with(|c| c.set(self.0));
     }

@@ -261,10 +261,12 @@ pub fn resolve_key(
     }
 }
 
+/// Tests of the key store and its sources. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: an environment with no variables set.
     fn no_env(_: &str) -> Option<String> {
         None
     }

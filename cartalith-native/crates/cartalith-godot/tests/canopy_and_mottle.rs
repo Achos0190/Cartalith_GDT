@@ -35,6 +35,7 @@ use render::{BakeFields, CanopyScale, RenderCtx, TerrainAppearance, TileBounds, 
 /// The app's default scale: 800 km over a 2048-cell grid.
 const KM_PER_CELL: f64 = 800.0 / 2048.0;
 
+/// A full-strength canopy scale at the app's default kilometres per cell with output pixels `cells_per_px` cells apart and the light from the north-west.
 fn scale(cells_per_px: f64) -> CanopyScale {
     CanopyScale { strength: 1.0, km_per_cell: KM_PER_CELL, px_km: cells_per_px * KM_PER_CELL, light: (-std::f64::consts::FRAC_1_SQRT_2, -std::f64::consts::FRAC_1_SQRT_2), coarse_km: render::CANOPY_BASE_KM }
 }
@@ -310,8 +311,11 @@ fn the_coarse_cut_is_a_high_pass_of_one_texture() {
     assert!(one_km_drawn > 290, "a 1 km cut left out the 1 km octave at {} of 300 points", 300 - one_km_drawn);
 }
 
+// Grid width of the fixture block: 64 cells.
 const GW: usize = 64;
+// Grid height of the fixture block: 48 cells.
 const GH: usize = 48;
+// Sea level 0.42, the value the app's default worlds use; the fixture's land sits above it.
 const SEA: f64 = 0.42;
 /// 25 km over 64 cells: the app's default 0.39 km per cell.
 const MAP_KM: f64 = 25.0;
@@ -326,6 +330,7 @@ struct World {
     rain: Vec<f32>,
 }
 
+/// The fixture of the doc above: heights tilting gently from 0.50, temperate (14 C, rain 0.85) for x < 32 and a -20 C snowfield (rain 0.5) beyond.
 fn world() -> World {
     let n = GW * GH;
     let (mut field, mut temp, mut rain) = (vec![0f32; n], vec![0f32; n], vec![0f32; n]);
@@ -341,11 +346,13 @@ fn world() -> World {
     World { field, temp, rain }
 }
 
+/// The render context over the fixture with look `a`, with the map scale attached when `scale` (the canopy needs it to know its pixel size).
 fn ctx<'a>(w: &'a World, a: TerrainAppearance, scale: bool) -> RenderCtx<'a> {
     let c = RenderCtx::with_appearance(&w.field, &w.temp, &w.rain, None, GW, GH, SEA, false, 55.0, 5.0, a);
     if scale { c.with_map_scale(MAP_KM) } else { c }
 }
 
+/// The whole grid as `cell_color` draws it, quantised to bytes the way `build_color_texture` does.
 fn screen(c: &RenderCtx) -> Vec<u8> {
     let mut out = vec![0u8; GW * GH * 3];
     for y in 0..GH {
@@ -368,6 +375,7 @@ fn plain() -> TerrainAppearance {
     TerrainAppearance { border_width_frac: 0.0, paper_strength: 0.0, haze_strength: 0.0, ..TerrainAppearance::ramp_off() }
 }
 
+/// The plain look with `canopy_texture` at 1.0.
 fn canopy_on() -> TerrainAppearance {
     TerrainAppearance { canopy_texture: 1.0, ..plain() }
 }

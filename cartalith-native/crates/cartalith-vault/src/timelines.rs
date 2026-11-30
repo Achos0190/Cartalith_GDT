@@ -1140,5 +1140,6 @@ pub fn founding_check(founded: Option<i64>, ev: &Event) -> FoundingCheck {
     }
 }
 
+/// Tests of timeline form detection and the CT-0 sample, in `timelines/tests.rs`.
 #[cfg(test)]
 mod tests;

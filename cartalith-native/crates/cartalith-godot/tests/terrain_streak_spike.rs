@@ -72,6 +72,7 @@
 #[path = "../src/render.rs"]
 #[allow(dead_code)]
 mod render;
+/// The product's parameter table, included by path so the spike generates the app's own default world without a crate dependency.
 #[path = "../src/params.rs"]
 #[allow(dead_code)]
 mod params;
@@ -377,6 +378,7 @@ fn every_streak_switch_is_off_at_both_boundaries() {
 
 // ---------------------------------------------------------------- the worlds
 
+/// One measured world: a tag for report lines, the seed, an optional world-structure archetype (`None` is Classic) and the map width in kilometres.
 struct Spec {
     tag: &'static str,
     seed: i32,
@@ -387,6 +389,7 @@ struct Spec {
 /// `lib.rs`'s `ARCHETYPES` rows, quoted (the table is private to the cdylib),
 /// as `zoom_detail_ladder.rs` quotes them.
 const EARTH: [f64; 5] = [0.30, 0.50, 0.60, 0.60, 0.20];
+// The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, quoted as the doc above says.
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
 
 /// The zoom-forest report's three worlds (the shell's own archetype choices)
@@ -405,6 +408,7 @@ const WORLDS: [Spec; 7] = [
     Spec { tag: "w71077345_classic_40075km", seed: 71_077_345, archetype: None, km: 40_075.0 },
 ];
 
+/// The app's default parameters for world `s` at the given grid: its seed, width and archetype's sliders, as the shell sets them.
 fn app_params(s: &Spec, gw: usize, gh: usize) -> WorldParams {
     let mut p = params::defaults();
     p.gw = gw;
@@ -509,6 +513,7 @@ struct Rivers {
     small_lakes: usize,
 }
 
+/// The river figures of a generated world: traced channel cells, carved cells, the stream-order statistics and the ocean cells on river paths, read from the world's channel tree, river mask and stream order; a part that was not built counts as zero.
 fn rivers(ws: &WorldState, p: &WorldParams) -> Rivers {
     let (gw, gh) = (p.gw, p.gh);
     let ch = ws.channels.as_ref();
@@ -815,6 +820,7 @@ fn quantile(v: &mut [f64], q: f64) -> Option<f64> {
     Some(v[((v.len() - 1) as f64 * q).round() as usize])
 }
 
+/// A figure to three decimals, or `-` when it was not measured, never a plausible 0.
 fn fmt(v: Option<f64>) -> String {
     v.map_or("-".to_string(), |x| format!("{x:.3}"))
 }

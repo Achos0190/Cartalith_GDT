@@ -92,6 +92,7 @@ pub struct SectionDef {
     pub decorate_kind: Option<FeatureKind>,
 }
 
+// The identity template list: the bare name at weight 1, for sections that add nothing around it.
 const BARE: &[(&str, f64)] = &[("{name}", 1.0)];
 
 /// Every section a style may carry, in file order. Settlements first (the fragment fallback), then
@@ -196,6 +197,7 @@ pub struct Fragments {
 }
 
 impl Fragments {
+    /// Whether no fragment of any kind is held: a section with nothing in it falls back to `[Settlements]`.
     fn is_empty(&self) -> bool {
         self.start.is_empty() && self.middle.is_empty() && self.end.is_empty() && self.suffix.is_empty()
     }
@@ -281,6 +283,8 @@ fn csv_cell(s: &str) -> String {
     }
 }
 
+/// A weight cell: blank is 1; otherwise a finite number above 0 and no more than `WEIGHT_MAX`. Anything else is an error
+/// for the caller to report by line, never clamped, because a silent clamp would change what the user's file says.
 fn parse_weight(cell: &str) -> Result<f64, String> {
     let t = cell.trim();
     if t.is_empty() {
@@ -296,6 +300,8 @@ fn parse_weight(cell: &str) -> Result<f64, String> {
     Ok(w)
 }
 
+/// A fragment cell, trimmed. The `(none)` marker is the empty suffix and is valid only in a suffix column. Empty,
+/// over-long or brace/control-character text is an error, so a fragment can never smuggle a template brace into a name.
 fn check_fragment(text: &str, is_suffix: bool) -> Result<String, String> {
     let t = text.trim();
     if is_suffix && t == NO_SUFFIX {
@@ -313,6 +319,8 @@ fn check_fragment(text: &str, is_suffix: bool) -> Result<String, String> {
     Ok(t.to_string())
 }
 
+/// A template cell, trimmed. It must hold `{name}` exactly once, no other brace, no control character and at most 80
+/// characters; the 80 is a labelled judgement, source not recorded.
 fn check_template(text: &str) -> Result<String, String> {
     let t = text.trim();
     if t.matches("{name}").count() != 1 {
@@ -327,6 +335,7 @@ fn check_template(text: &str) -> Result<String, String> {
     Ok(t.to_string())
 }
 
+/// Which table the CSV reader is inside: none yet, the fragment table (holding the column of each field, if present), or the template table.
 #[derive(Clone, Copy, PartialEq)]
 enum Block {
     None,
@@ -573,6 +582,7 @@ fn pick<'a>(list: &'a [(String, f64)], r: f64) -> &'a str {
     &list[list.len() - 1].0
 }
 
+/// The weighted mean character count of a fragment list, `0.0` for an empty or zero-weight list; it feeds `len_limit`, the length above which a name is redrawn, and picks nothing.
 fn weighted_mean_len(list: &[(String, f64)]) -> f64 {
     let total: f64 = list.iter().map(|(_, w)| *w).sum();
     if total <= 0.0 {
@@ -832,6 +842,7 @@ pub fn builtin_culture(key: &str) -> Option<&'static Culture> {
     CIV_CULTURES.iter().find(|c| c.key == key)
 }
 
+/// The process-wide table of registered user styles, keyed by culture key. Created on first use; entries are only added, never replaced or removed.
 fn registry() -> &'static RwLock<BTreeMap<String, Arc<NameStyle>>> {
     static R: OnceLock<RwLock<BTreeMap<String, Arc<NameStyle>>>> = OnceLock::new();
     R.get_or_init(|| RwLock::new(BTreeMap::new()))
@@ -880,12 +891,14 @@ pub fn settle_name_for_key(rng: &mut cartalith_rng::Mulberry32, cultures: &[&str
     crate::civ_settle_name(rng, crate::civ_faction_culture(cultures, faction))
 }
 
+/// Tests of the name-style CSV parser and the naming it drives, at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::naming::{civ_settle_name_bounded_in, decorate};
     use cartalith_rng::Mulberry32;
 
+    /// Test helper: parses `t` and fails the test on any error issue, returning the style.
     fn parse_ok(t: &str) -> NameStyle {
         let r = parse_style_csv(t);
         assert!(r.issues.iter().all(|i| !i.error), "{:?}", r.issues);

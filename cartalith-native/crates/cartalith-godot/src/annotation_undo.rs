@@ -468,14 +468,17 @@ pub const COMPOUND_KEY: &str = "compound";
 pub const STALE_REASON: &str =
     "the labels, icons or landmark names were changed outside this history since (a regenerate, a load or a placement pass), so this edit would not fit back";
 
+/// Tests of the annotation undo history: liveness chain, grouping and the conflict messages. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: a name-table snapshot holding exactly `pairs`.
     fn names(pairs: &[(&str, &str)]) -> AnnoSnap {
         AnnoSnap::Names(pairs.iter().map(|(k, v)| (k.to_string(), v.to_string())).collect())
     }
 
+    /// Test helper: a history entry numbered `seq` that moves `store` from `before` to `after`, labelled `e<seq>`, with no repoint, extra stores or towns.
     fn entry(seq: u64, store: AnnoStore, before: AnnoSnap, after: AnnoSnap, stream: Option<&str>) -> AnnoEntry {
         AnnoEntry { seq, label: format!("e{seq}"), store, before: Arc::new(before), after: Arc::new(after), stream: stream.map(str::to_string), repoint: None, also: Vec::new(), towns: None }
     }

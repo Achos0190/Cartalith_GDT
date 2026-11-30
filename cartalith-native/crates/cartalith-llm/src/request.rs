@@ -29,6 +29,7 @@ pub fn build_request(
     }
 }
 
+/// Tests of the one request builder: the API style, not the URL, picks the body shape. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

@@ -1967,6 +1967,8 @@ mod rules_staleness_tests {
         g
     }
 
+    /// Test helper: the staleness the graph reports for every pipeline stage, as `(stale tile ids, per-tile versions)` in
+    /// `STAGES` order. Comparing two readings is how the revert test sees both a stale flag and a version that moved.
     fn reading(g: &cartalith_spatial::StageGraph) -> Vec<(Vec<usize>, Vec<u64>)> {
         STAGES.iter().map(|st| (g.stale_tiles(st.id()), (0..g.tile_count()).map(|t| g.version(st.id(), t)).collect())).collect()
     }
@@ -2004,6 +2006,7 @@ mod rules_staleness_tests {
     }
 }
 
+/// Tests of `province_cell_counts`, the per-province tally behind the Territory tab's "cells" column. Test code only.
 #[cfg(test)]
 mod province_cell_count_tests {
     use super::province_cell_counts;
@@ -3848,6 +3851,19 @@ impl CivData {
         cartalith_civ::timeline::civ_snapshot_set_record(&mut self.timeline, year, rec);
     }
 
+    /// Takes every place out of the recorded years that precede its founding (Ruling FO's stamp): a hamlet a
+    /// recovery run founded in year 200 is not standing in the year-0 or year-100 frame, however the live list
+    /// reached that frame (a re-snapshot after moving the cursor back, or a second run anchoring year 0).
+    /// Only post-generation foundings count (`founded > 0`: generation stamps are `-1000..=-60`, year 0 being
+    /// the generated world), so a world's own places are never pruned from an early frame. No stamp, no change.
+    fn prune_unfounded(&mut self) {
+        let extras = &self.place_extras;
+        for snap in &mut self.timeline {
+            let y = snap.year;
+            snap.settlements.retain(|s| !matches!(extras.get(s.tid).founded, Some(f) if f > 0 && f > y));
+        }
+    }
+
     /// `civAddYear` (reference lines 20618-20634): if the timeline is empty,
     /// seeds the requested `year` with the LIVE state and jumps to it
     /// (reference's own v0.62 fix, its comment lines 20619-20622 -- avoids
@@ -3868,19 +3884,6 @@ impl CivData {
     /// Returns `true` when it moved the cursor onto a recorded year and loaded
     /// it -- the same answer [`CivData::civ_goto_year`] gives, for the same
     /// caller duty ([`civ_year_loaded`]). The early returns move nothing.
-    /// Takes every place out of the recorded years that precede its founding (Ruling FO's stamp): a hamlet a
-    /// recovery run founded in year 200 is not standing in the year-0 or year-100 frame, however the live list
-    /// reached that frame (a re-snapshot after moving the cursor back, or a second run anchoring year 0).
-    /// Only post-generation foundings count (`founded > 0`: generation stamps are `-1000..=-60`, year 0 being
-    /// the generated world), so a world's own places are never pruned from an early frame. No stamp, no change.
-    fn prune_unfounded(&mut self) {
-        let extras = &self.place_extras;
-        for snap in &mut self.timeline {
-            let y = snap.year;
-            snap.settlements.retain(|s| !matches!(extras.get(s.tid).founded, Some(f) if f > 0 && f > y));
-        }
-    }
-
     fn civ_add_year(&mut self, year: i64) -> bool {
         if self.timeline.is_empty() {
             cartalith_civ::timeline::civ_snapshot_save(
@@ -5412,6 +5415,17 @@ pub(crate) fn harbour_badge(
     radius_badge && cartalith_civ::urban_adapter::um_box_has_sea(field, water_bodies, gw, gh, sea_level, map_width_km, x as f64, y as f64)
 }
 
+/// The civilisation pass over a finished world: biome, soil, water access, carrying capacity, resource potentials,
+/// settlement suitability, placement, roads, provinces and naming, in the order the body below runs them, returned as one [`CivData`].
+///
+/// Why a free function: it reads only the world state and the arguments, so generation, a re-run after an edit and the
+/// tests all call the same body. `keep` set means the SG-02 keep path (existing places are re-used and nothing is placed);
+/// `None` is auto-populate. `ocean_wind` and `faction_cultures` are passed in rather than re-derived, for the reasons at
+/// each parameter.
+///
+/// Must never read `self` or any state outside `ws` and its arguments (two calls with equal arguments must give equal
+/// civilisations), and runs on the CPU whatever `use_gpu` says (Ruling EZ item 3, noted at the resource potentials). The
+/// early `drop`s below are memory only: a release must follow the value's last reader, never precede it.
 fn compute_civilisation(
     ws: &cartalith_engine::WorldState,
     gw: usize,
@@ -9287,6 +9301,7 @@ const PREVIEW_CALL_KEYS: [&str; 4] = ["seed", "width_km", "grid_h", "archetype"]
 /// (`NEW_WORLD_PREVIEW_PROPOSAL.md` §6, early stages at 1024), past any
 /// "redraw on every seed" use.
 const PREVIEW_W_MIN: i64 = 16;
+// The ceiling of that range: 1 024 cells, a labelled judgement (the substrate cost is measured in the comment above).
 const PREVIEW_W_MAX: i64 = 1024;
 
 /// Ceiling on the preview's cell count (`preview_w * preview_h`). A labelled
@@ -9428,6 +9443,9 @@ fn preview_arg(v: &Variant) -> PreviewArg {
     }
 }
 
+/// Tests of the `preview_land_mask` binding's plain-Rust body (`preview_land_mask_inner`): argument checking and the
+/// byte-for-byte match with the engine's preview. Test code only; the `Dictionary` marshalling itself needs a running
+/// engine and is not reachable from `cargo test`.
 #[cfg(test)]
 mod preview_binding_tests {
     use super::*;
@@ -9454,6 +9472,7 @@ mod preview_binding_tests {
         m
     }
 
+    /// Test helper: calls `preview_land_mask_inner` with `m` standing in for the GDScript dictionary.
     fn run(m: &HashMap<String, PreviewArg>, preview_w: i64, target_w: i64) -> Result<Vec<u8>, String> {
         preview_land_mask_inner(&|k| m.get(k).cloned(), preview_w, target_w)
     }
@@ -15936,6 +15955,11 @@ impl WorldGen {
         self.province_boundary_texture_impl(true)
     }
 
+    /// The body of both province-boundary texture builders: a `gw * gh` RGBA raster with a three-cell-wide ink line on every
+    /// province edge, or `None` where no line is wanted (no civilisation, a province raster of the wrong size, or provinces
+    /// that follow the terrain, which the overlay draws as a smoothed line). `skip_coast` leaves out an edge whose far side is
+    /// unowned water, because the Coastline layer draws that edge. Must never index `civ.provinces` before its length is
+    /// checked against the grid.
     fn province_boundary_texture_impl(&self, skip_coast: bool) -> Option<Gd<ImageTexture>> {
         let civ = self.civ.as_ref()?;
         let gw = self.gw as usize;
@@ -22092,6 +22116,8 @@ impl WorldGen {
         lod_bridge::tier_max_for_map(tier_max, self.lod_map_max_level())
     }
 
+    /// The key a built tile is stored and matched under: [`Self::lod_key_with`] at the live Rivers-in-map and delta-off
+    /// switches. It must carry every input a tile's bytes read; the grid raster uses [`Self::lod_grid_key`] instead, which holds those two switches fixed.
     fn lod_cache_key(&self) -> String {
         self.lod_key_with(self.rivers_in_map, self.river_delta_off.get())
     }
@@ -30193,6 +30219,8 @@ mod landmark_dict_tests {
         keys
     }
 
+    /// Test helper: fails unless the keys `dict_keys` reads from builder `name` are exactly `contract`, compared as sets so a
+    /// reordering in the builder is not a failure but a rename or an extra key is.
     fn assert_keys(name: &str, contract: &[&str]) {
         let mut got = dict_keys(name);
         let mut want: Vec<String> = contract.iter().map(|k| k.to_string()).collect();
@@ -30767,7 +30795,9 @@ fn process_resident_bytes_impl() -> i64 {
     }
     #[link(name = "kernel32")]
     unsafe extern "system" {
+        /// `GetCurrentProcess` (processthreadsapi.h): the calling process's pseudo-handle, which needs no closing.
         fn GetCurrentProcess() -> isize;
+        /// `K32GetProcessMemoryInfo` (psapi.h): fills `counters` (`cb` bytes) for `process`; non-zero on success.
         fn K32GetProcessMemoryInfo(process: isize, counters: *mut ProcessMemoryCounters, cb: u32) -> i32;
     }
     let cb = std::mem::size_of::<ProcessMemoryCounters>() as u32;
@@ -30797,6 +30827,8 @@ fn parse_vm_rss_kb(status: &str) -> Option<i64> {
         .and_then(|n| n.parse::<i64>().ok())
 }
 
+/// Tests of the Android resident-set parser (`parse_vm_rss_kb`). Test code only: the live readouts need an OS source and are
+/// not asserted here.
 #[cfg(test)]
 mod process_resident_tests {
     use super::*;

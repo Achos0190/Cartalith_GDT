@@ -159,23 +159,27 @@ pub fn check_card(items: &[ExecItem], ctx: &ExecContext) -> Vec<ExecRefusal> {
     out
 }
 
+/// Tests of the card-level execution rules at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: a card item with the given id, route and Session-mode gate.
     fn item(id: &str, route: Route, gated: bool) -> ExecItem {
         ExecItem { id: id.into(), route, session_gated: gated }
     }
 
+    /// Test helper: a context with Session mode off, nothing generating and the world not finalised.
     fn idle() -> ExecContext {
         ExecContext { session_mode: false, generating: false, finalized: false }
     }
 
+    /// Test helper: the rule ids of the refusals, in order.
     fn rules(v: &[ExecRefusal]) -> Vec<&'static str> {
         v.iter().map(|r| r.rule.id()).collect()
     }
 
-    /// Protects "a runnable card is not refused": a mixed card of one setting, one view verb, one window
+    /// Protects: "a runnable card is not refused": a mixed card of one setting, one view verb, one window
     /// and one selection passes in an idle app. MUTATION: make `check_card` return a C5 for
     /// `Route::Window` and this goes red.
     #[test]
@@ -184,7 +188,7 @@ mod tests {
         assert_eq!(check_card(&card, &idle()), vec![]);
     }
 
-    /// Protects the card-level rules with literals: empty is C1, six is C2 (five is not), generating is C3.
+    /// Protects: the card-level rules with literals: empty is C1, six is C2 (five is not), generating is C3.
     /// MUTATION: change `>` to `>=` in the C2 test and the five-action card goes red.
     #[test]
     fn card_level_refusals_use_the_bar_of_five() {
@@ -197,7 +201,7 @@ mod tests {
         assert_eq!(rules(&check_card(&five, &gen_ctx)), ["C3"], "generating refuses the whole card, once");
     }
 
-    /// Protects Session mode on the card: a gated action is refused with its id and the reason, an ungated
+    /// Protects: Session mode on the card: a gated action is refused with its id and the reason, an ungated
     /// one on the same card is not, and with the mode off nothing is. MUTATION: ignore `session_gated` and
     /// the first assertion goes red; ignore `session_mode` and the last does.
     #[test]
@@ -210,7 +214,7 @@ mod tests {
         assert_eq!(check_card(&card, &idle()), vec![]);
     }
 
-    /// Protects "no value is not permission": an action whose route is `None` is C5 whatever else is true,
+    /// Protects: "no value is not permission": an action whose route is `None` is C5 whatever else is true,
     /// a duplicate is C6, and a setting on a finalized world is C7 but a view verb is not.
     #[test]
     fn a_missing_route_a_duplicate_and_a_locked_world_are_refused() {
@@ -220,7 +224,7 @@ mod tests {
         assert_eq!(got.iter().map(|r| (r.id.as_deref().unwrap(), r.rule.id())).collect::<Vec<_>>(), [("civ.start_way", "C5"), ("view.layer.rivers", "C6"), ("param:a", "C7")]);
     }
 
-    /// Protects `from_wire`: every absent field takes the refusing value. MUTATION: default `session_gated`
+    /// Protects: `from_wire`: every absent field takes the refusing value. MUTATION: default `session_gated`
     /// to `false` and the second assertion goes red.
     #[test]
     fn an_absent_field_is_never_permission() {
@@ -231,7 +235,7 @@ mod tests {
         assert_eq!(rules(&check_card(&[ExecItem::from_wire(Some("window.vault"), None, Some(false))], &idle())), ["C5"]);
     }
 
-    /// Protects rule C8: Undo alone passes (idle and in Session mode, where it is not gated), Undo beside
+    /// Protects: rule C8: Undo alone passes (idle and in Session mode, where it is not gated), Undo beside
     /// anything is refused on the Undo action only, and a card of other actions is untouched. Literals.
     /// MUTATION: drop the `items.len() > 1` clause and the second assertion goes red.
     #[test]
@@ -244,7 +248,7 @@ mod tests {
         assert!(check_card(&[item("view.layer.rivers", Route::View, false), item("window.factions", Route::Window, false)], &idle()).is_empty());
     }
 
-    /// Protects the wire names of the routes the shell switches on: a rename here without the shell goes
+    /// Protects: the wire names of the routes the shell switches on: a rename here without the shell goes
     /// red. Literals on purpose.
     #[test]
     fn route_names_are_the_shells_words() {

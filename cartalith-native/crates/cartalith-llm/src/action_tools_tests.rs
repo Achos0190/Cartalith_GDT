@@ -10,6 +10,7 @@ use crate::catalogue::{Catalogue, Group, Kind, PValue, Regen, Row};
 use crate::openai::ChatRequest;
 use crate::view_actions::ViewCatalogue;
 
+/// Test helper: a settings row with the given key, group, kind, range, label and description, a step of 1 and a placeholder current value.
 fn row(key: &str, group: &str, kind: Kind, min: f64, max: f64, label: &str, desc: &str) -> Row {
     Row {
         key: key.into(),
@@ -30,6 +31,7 @@ fn row(key: &str, group: &str, kind: Kind, min: f64, max: f64, label: &str, desc
     }
 }
 
+/// Test helper: a three-row settings catalogue (sea level, peak height, faction count) with nothing excluded.
 fn params() -> Catalogue {
     Catalogue {
         rows: vec![
@@ -46,6 +48,7 @@ fn params() -> Catalogue {
     }
 }
 
+/// Test helper: view facts of two layers, two presets, two windows and a 256 x 164 camera, with the landmark filter withheld.
 fn view() -> ViewCatalogue {
     ViewCatalogue::from_json(&json!({
         "layers": [{"id": "roads", "label": "Ways & routes", "on": true}, {"id": "rivers", "label": "Rivers", "on": false}],
@@ -57,6 +60,7 @@ fn view() -> ViewCatalogue {
     .unwrap()
 }
 
+/// Test helper: shell facts of an open world with a timeline and a few menu rows (a slicer, a window row, Save and Export, which the guard must refuse).
 fn shell() -> ShellFacts {
     ShellFacts::from_json_text(
         &json!({"has_world": true, "timeline": {"min": -400, "max": 1200}, "menu_rows": [
@@ -72,11 +76,12 @@ fn shell() -> ShellFacts {
     .unwrap()
 }
 
+/// Test helper: the action catalogue built from `params`, `view` and `shell`.
 fn cat() -> ActionCatalogue {
     ActionCatalogue::build(Some(&params()), Some(&view()), &shell())
 }
 
-/// Protects AC-1's "ids identical across two builds": the same facts in a different row order give
+/// Protects: AC-1's "ids identical across two builds": the same facts in a different row order give
 /// byte-identical entries. MUTATION: drop the `sort_by` in `build` and the reversed build differs.
 #[test]
 fn the_catalogue_is_deterministic_under_input_order() {
@@ -92,7 +97,7 @@ fn the_catalogue_is_deterministic_under_input_order() {
     assert_eq!(sorted.len(), ids.len(), "ids are unique");
 }
 
-/// Protects the AC-1 bar on every entry: a description of 1..=120 characters, a path of at most
+/// Protects: the AC-1 bar on every entry: a description of 1..=120 characters, a path of at most
 /// three levels, an id of at most 64 characters.
 #[test]
 fn every_entry_meets_the_bar() {
@@ -103,7 +108,7 @@ fn every_entry_meets_the_bar() {
     }
 }
 
-/// Protects "destructive refused by construction": Save and Export (both pinnable in the real index)
+/// Protects: "destructive refused by construction": Save and Export (both pinnable in the real index)
 /// are dropped and recorded; an unreviewed row is listed but cannot be proposed; a window row is
 /// merged. MUTATION: remove "save" from the stems and `menu:save` becomes an entry.
 #[test]
@@ -126,7 +131,7 @@ fn destructive_rows_never_become_entries_and_unreviewed_ones_cannot_be_proposed(
     assert_eq!(v.rejected[0].rule, ActionRule::B7, "{v:?}");
 }
 
-/// Protects the tree bar: categories with counts at the top, an unknown or too-deep path answers
+/// Protects: the tree bar: categories with counts at the top, an unknown or too-deep path answers
 /// with an error, the leaf lists actions one line each and joins the ledger.
 #[test]
 fn list_browses_the_tree_and_notes_what_it_returned() {
@@ -147,7 +152,7 @@ fn list_browses_the_tree_and_notes_what_it_returned() {
     assert!(only_view["entries"].as_array().unwrap().is_empty(), "no window-kind action under map: {only_view}");
 }
 
-/// Protects the page caps with a leaf larger than one page (30 parameters under one group): at most 25
+/// Protects: the page caps with a leaf larger than one page (30 parameters under one group): at most 25
 /// rows AND at most 1 400 characters of rows a page, so these 30 split 24 + 6 (the character cap binds
 /// first), nothing is lost across pages, every page's id joins the ledger, and a page past the end is an
 /// error naming the page count. MUTATION: remove the character cap and the first page has 25 rows.
@@ -178,7 +183,7 @@ fn a_leaf_of_30_pages_by_rows_and_by_characters() {
     assert_eq!(r["entries"].as_array().unwrap().len(), 25, "{r}");
 }
 
-/// Protects search: the AC-0 misses are fixed by aliases ("road" finds the Way tool, "mountains"
+/// Protects: search: the AC-0 misses are fixed by aliases ("road" finds the Way tool, "mountains"
 /// finds Peak height), at most 8 matches, deterministic, a group filter narrows it.
 #[test]
 fn search_finds_by_alias_and_caps_at_eight() {
@@ -196,7 +201,7 @@ fn search_finds_by_alias_and_caps_at_eight() {
     assert!(c.search("rivers", Some("civil"), None, &mut ActionLedger::default())["matches"].as_array().unwrap().is_empty(), "the group filter narrows");
 }
 
-/// Protects the known-id rule on `describe_action`: an id never returned gets the rule, not a schema.
+/// Protects: the known-id rule on `describe_action`: an id never returned gets the rule, not a schema.
 #[test]
 fn describe_refuses_an_id_that_was_not_returned_and_caps_at_three() {
     let c = cat();
@@ -215,7 +220,7 @@ fn describe_refuses_an_id_that_was_not_returned_and_caps_at_three() {
     assert!(r["note"].as_str().unwrap().contains("first 3"));
 }
 
-/// Protects every proposal rule B1..B9 with literals; nothing is clamped.
+/// Protects: every proposal rule B1..B9 with literals; nothing is clamped.
 #[test]
 fn propose_rules_b1_to_b9() {
     let c = cat();
@@ -268,6 +273,7 @@ fn propose_rules_b1_to_b9() {
     assert!(c.validate(&json!({"actions": [{"id": "menu:save"}]}), &l).wants_retry());
 }
 
+/// Test helper: a chat request with system prompt `sys`, the user message "hi" and the catalogue's tool specs, for the byte-budget tests.
 fn request(sys: String, cat: &ActionCatalogue) -> ChatRequest {
     use crate::openai::{MaxTokensField, Message, Role, Thinking};
     ChatRequest {
@@ -281,7 +287,7 @@ fn request(sys: String, cat: &ActionCatalogue) -> ChatRequest {
     }
 }
 
-/// Protects the guard with literals: a request over the window is refused with the numbers; one that
+/// Protects: the guard with literals: a request over the window is refused with the numbers; one that
 /// fits passes; a window below the 12 288 design passes with a warning; window 0 is refused; the
 /// answer reserve counts. MUTATION: drop the reserve from the sum and the 1100-token case passes.
 #[test]

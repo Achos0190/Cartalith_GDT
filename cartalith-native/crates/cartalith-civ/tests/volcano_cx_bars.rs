@@ -42,6 +42,7 @@ use cartalith_civ::landmark::{self, LandmarkInputs, LandmarkSettings};
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};
 use cartalith_terrain::volcano_attr;
 
+// The Archipelago archetype's five sliders `[continentality, fragmentation, tectonic energy, ocean depth, hotspot density]`, the same values as `mountain_relief_civ.rs`.
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
 
 /// The VA-0 census worlds (`cartalith-godot/tests/volcano_appearance.rs`'
@@ -548,6 +549,7 @@ fn moved(ws0: &WorldState, ws: &WorldState, class0: &[u8], class: &[u8], peak_m:
     format!("moved>1m {mv} cells, land->sea {l2s} sea->land {s2l}, lake cells +{lk_gain} -{lk_loss}, sea {:.5} vs {:.5}", ws.sea_level, ws0.sea_level)
 }
 
+/// The 64-bit FNV-1a digest of the little-endian bytes of `v`'s floats (offset basis 0xcbf29ce484222325, prime 0x100000001b3), the field fingerprint the `CX` line prints [recalled].
 fn fnv(v: &[f32]) -> u64 {
     let mut h: u64 = 0xcbf2_9ce4_8422_2325;
     for x in v {
@@ -559,6 +561,8 @@ fn fnv(v: &[f32]) -> u64 {
     h
 }
 
+/// Protects: nothing. An `#[ignore]`d measurement with no assertion: for the VA-0 census worlds and each arm named by `CX_ARMS`
+/// (default `no_morph,app`) it prints the `CX` lines of the module doc, to be read against the bars there.
 #[test]
 #[ignore = "generates ten 2048x1311 worlds and runs the civ chain; run explicitly with --release"]
 fn volcano_cx_bars() {

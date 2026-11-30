@@ -19,6 +19,7 @@
 #[path = "../src/render.rs"]
 #[allow(dead_code)]
 mod render;
+/// The product's parameter table, included by path so the harness generates the app's own default worlds without a crate dependency.
 #[path = "../src/params.rs"]
 #[allow(dead_code)]
 mod params;
@@ -37,11 +38,13 @@ const TILE_PX: usize = 256;
 const MAX_LEVEL: i32 = 10;
 /// The assessment's capture size (`RENDER_TARGET_GAP_ASSESSMENT_2026-10-17.md` §1).
 const SCREEN_W: usize = 950;
+// The capture height, 858 px: the second half of the assessment's 950 x 858 capture size (`SCREEN_W` is its width).
 const SCREEN_H: usize = 858;
 /// The assessment's rungs, screen pixels per coarse cell. x1 is the base map
 /// at fit (the whole map across `SCREEN_W`), drawn by [`base_frame`].
 const RUNGS: [(&str, f64); 3] = [("x4", 1.86), ("x16", 7.42), ("x64", 29.7)];
 
+/// One census world: a tag for file names, the seed and an optional world-structure archetype (`None` is the Classic world).
 struct WorldSpec {
     tag: &'static str,
     seed: i32,
@@ -59,6 +62,7 @@ const WORLDS: [WorldSpec; 2] = [
     WorldSpec { tag: "s24601_archipelago_800km", seed: 24601, archetype: Some(ARCHIPELAGO), width_km: 800.0 },
 ];
 
+/// The app's default parameters at the given grid for a census world: its seed, 800 km, sea level 0.42 and its archetype's five sliders when it has one.
 fn world_params(w: &WorldSpec, gw: usize, gh: usize) -> cartalith_engine::WorldParams {
     let mut p = params::defaults();
     p.gw = gw;
@@ -73,6 +77,7 @@ fn world_params(w: &WorldSpec, gw: usize, gh: usize) -> cartalith_engine::WorldP
     p
 }
 
+/// One deep-zoom tile through the shipped path (`pyramid_tile_padded` then the water-aware colouriser), returned with its pixel size and bounds; fails if the colouriser returns the wrong length.
 fn tile(ctx: &RenderCtx, tf: &TileFields, z: i32, col: u32, row: u32, seed: i32) -> (Vec<u8>, usize, usize, TileBounds) {
     let (gw, gh) = (ctx.gw, ctx.gh);
     let b = pyramid_tile_bounds(gw, gh, z, col, row);
@@ -87,6 +92,7 @@ fn tile(ctx: &RenderCtx, tf: &TileFields, z: i32, col: u32, row: u32, seed: i32)
     (rgba, w, h, tb)
 }
 
+/// A frame at `ppc`: the tiles of the level the zoom selects, cross-faded with the level above by the shell's smoothstep morph, as the app does.
 fn frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, seed: i32) -> Vec<u8> {
     let z = pyramid_level_for_zoom(ppc, ctx.gw as f64, TILE_PX as f64, Some(MAX_LEVEL));
     let want = f64::max(1.0, ctx.gw as f64 * ppc / TILE_PX as f64);
@@ -100,6 +106,7 @@ fn frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, seed: i32
     child.iter().zip(&parent).map(|(&c, &p)| (p as f64 + (c as f64 - p as f64) * morph).round() as u8).collect()
 }
 
+/// A 950 x 858 RGB frame at pyramid level `z` centred on `(gx, gy)` at `ppc` screen pixels per base cell, composed from the level's tiles.
 fn level_frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, seed: i32, z: i32) -> Vec<u8> {
     let (gw, gh) = (ctx.gw, ctx.gh);
     let n = pyramid_dims(z).cols;
@@ -293,16 +300,19 @@ fn crater_fill(field: &[f32], gw: usize, gh: usize, cx: usize, cy: usize, seek: 
             }
         }
     }
+    /// A flood-fill queue entry: height and cell index.
     #[derive(PartialEq)]
     struct C(f32, usize);
     impl Eq for C {}
     impl PartialOrd for C {
+        /// Equal to [`Ord::cmp`]; heights compare with `total_cmp`, so the order is total.
         fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> {
             Some(self.cmp(o))
         }
     }
     impl Ord for C {
         // A min-heap on height, ties by index for determinism.
+        /// Reversed on height so `BinaryHeap` pops the lowest cell first; ties go to the lower index.
         fn cmp(&self, o: &Self) -> std::cmp::Ordering {
             o.0.total_cmp(&self.0).then(o.1.cmp(&self.1))
         }
@@ -404,14 +414,17 @@ fn shoelace(r: &[[f64; 2]]) -> f64 {
     (0..n).map(|i| r[i][0] * r[(i + 1) % n][1] - r[(i + 1) % n][0] * r[i][1]).sum::<f64>() / 2.0
 }
 
+/// A land-only colour mark of the given shape, colour, opacity, hardness and blend, with no emission and no strength override.
 fn mark(shape: MarkShape, rgb: [u8; 3], opacity: f64, hardness: f64, blend: ColourBlend) -> ColourMark {
     ColourMark { shape, rgb, opacity, hardness, blend, land_only: true, emissive: None, strength: None }
 }
 
+/// The app's default look: the Quality tier with the Vibrant natural look.
 fn appearance() -> TerrainAppearance {
     TerrainAppearance::for_tier(QualityTier::Quality).with_look(render::LOOK_VIBRANT)
 }
 
+/// Writes a 950 x 858 RGB frame as a lossless PNG; refuses a single-colour frame, so an empty render fails instead of being saved.
 fn write_png(path: &str, rgb: Vec<u8>) {
     assert!(rgb.iter().any(|&v| v != rgb[0]), "an empty frame: {path}");
     let png = cartalith_assets::raster::encode_png_rgb8(SCREEN_W as u32, SCREEN_H as u32, rgb, cartalith_assets::raster::PngColour::Data).unwrap();

@@ -148,6 +148,7 @@ pub fn condition_from_score(score: f64) -> &'static str {
     }
 }
 
+/// Tests of the river classes at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

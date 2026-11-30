@@ -43,10 +43,12 @@ use cartalith_llm::view_actions::ViewCatalogue;
 use cartalith_llm::{Event, Usage};
 use serde_json::{Value, json};
 
+/// The path of `rel` under `cartalith-native`, found from this crate's manifest directory.
 fn repo(rel: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../").join(rel)
 }
 
+/// The settings catalogue over the app's own defaults, as the shell builds it.
 fn params_catalogue() -> Catalogue {
     let d = params::defaults();
     param_catalogue::build(&|k| {
@@ -60,12 +62,15 @@ fn params_catalogue() -> Catalogue {
 /// No world is open in this harness: every world lookup says so (never a guess).
 struct NoWorld;
 impl WorldFacts for NoWorld {
+    /// Unavailable, with a reason: a missing fact is never a plausible figure.
     fn ecology(&self) -> Fact<EcologyFacts> {
         Fact::Unavailable("no world is open in this check".into())
     }
+    /// Unavailable, with a reason (see `ecology`).
     fn sample(&self, _x: i64, _y: i64) -> Fact<SampleFacts> {
         Fact::Unavailable("no world is open in this check".into())
     }
+    /// Unavailable, with a reason (see `ecology`).
     fn summary(&self) -> Fact<SummaryFacts> {
         Fact::Unavailable("no world is open in this check".into())
     }
@@ -87,6 +92,7 @@ fn view() -> ViewCatalogue {
     .unwrap()
 }
 
+/// Decodes an HTTP/1.1 chunked body: each chunk is a hex length, CRLF, that many bytes, CRLF, ending at a zero-length chunk. A malformed length reads as zero and ends the body, never a panic.
 fn dechunk(mut b: &[u8]) -> Vec<u8> {
     let mut out = Vec::new();
     loop {
@@ -117,6 +123,7 @@ fn post(addr: &str, path: &str, body: &[u8]) -> (u16, Vec<u8>) {
     (status, if head.contains("transfer-encoding: chunked") { dechunk(body) } else { body.to_vec() })
 }
 
+/// One conversation's record: the request, a log of each step, the number of requests, the peak prompt tokens the server reported and the peak the app's own estimate gave, and the outcome in words.
 struct Run {
     request: String,
     log: Vec<String>,
@@ -126,6 +133,7 @@ struct Run {
     outcome: String,
 }
 
+/// Runs one task under condition `cond` against the loaded model: builds the real conversation (queries, view and actions), lets the condition decide what rides in the user message as `llm_stream.rs` does, and posts each turn until the card proposes or the turn cap ends it. Applies nothing.
 fn run_one(addr: &str, model: &str, request: &str, cat_actions: &ActionCatalogue, cat: &Catalogue, cond: &str) -> Run {
     let mut conv = ParamsConversation::new(cat, request)
         .unwrap()
@@ -217,6 +225,7 @@ fn run_one(addr: &str, model: &str, request: &str, cat_actions: &ActionCatalogue
     r
 }
 
+/// The card's verdict as one line: the valid ids with their arguments, the rejections with their rule and the first 80 characters of why, and the structural refusal if any.
 fn verdict_text(v: &ActionVerdict) -> String {
     let valid: Vec<String> = v.valid.iter().map(|c| format!("{} {}", c.id, serde_json::Value::Object(c.args.clone()))).collect();
     let rej: Vec<String> = v.rejected.iter().map(|r| format!("{:?} {}: {}", r.id, r.rule.id(), r.why.chars().take(80).collect::<String>())).collect();
@@ -244,6 +253,7 @@ fn map_id(id: &str) -> String {
     .to_owned()
 }
 
+/// Protects: nothing by assertion. An `#[ignore]`d live run that needs LM Studio with a model loaded: it scores each of AC-0's 30 tasks under the four conditions and writes the markdown table the module doc describes; the score is read, not asserted.
 #[test]
 #[ignore = "needs LM Studio with a model already loaded on 127.0.0.1:1234 (ROCm only)"]
 fn live_score_on_ac0s_thirty_tasks() {

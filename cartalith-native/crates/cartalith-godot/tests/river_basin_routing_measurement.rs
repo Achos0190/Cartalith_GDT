@@ -45,6 +45,7 @@
 
 #[path = "../src/params.rs"]
 mod params;
+/// The river-straightness measures, included by path from the product source, so the harness scores the app's own definition.
 #[path = "../src/river_straight.rs"]
 mod river_straight;
 
@@ -179,6 +180,7 @@ fn keep_where(lines: &[Vec<(f64, f64)>], keep: impl Fn((f64, f64)) -> bool) -> V
     out
 }
 
+/// `a` as a percentage of `b`; NaN when `b` is not positive, never a plausible 0 or 100.
 fn pct(a: f64, b: f64) -> f64 {
     if b > 0.0 { 100.0 * a / b } else { f64::NAN }
 }
@@ -398,6 +400,7 @@ fn floor_against_breadth(world: &str, field: &[f32], sea: f64, p: &WorldParams) 
     );
 }
 
+/// Protects: that the fixture reaches the code (the owner's 123-row dump applies cleanly, the world records the tilt it was routed with, and a river is traced). The comparison itself is printed, not asserted: an `#[ignore]`d measurement over `BR_WORLDS`.
 #[test]
 #[ignore = "measurement: generates four large worlds; run in release, alone"]
 fn floor_tilt_against_breadth_on_the_final_field() {
@@ -429,6 +432,7 @@ fn floor_tilt_against_breadth_on_the_final_field() {
     }
 }
 
+/// Protects: that the fixture reaches the code (the owner's dump applies cleanly with its three switches off, the world records the tilt it was routed with, and a river is traced). The before and after figures are printed, not asserted: an `#[ignore]`d measurement over `BR_WORLDS`.
 #[test]
 #[ignore = "measurement: generates eleven large worlds; run in release, alone"]
 fn basin_routing_before_and_after() {

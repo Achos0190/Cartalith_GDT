@@ -58,6 +58,7 @@
 #[path = "../src/render.rs"]
 #[allow(dead_code)]
 mod render;
+/// The product's parameter table, included by path so the harness generates the app's own default world without a crate dependency.
 #[path = "../src/params.rs"]
 #[allow(dead_code)]
 mod params;
@@ -121,6 +122,7 @@ const FILL_EPS: f32 = 1e-6;
 const FRAME: usize = 768;
 /// The two km-per-pixel the bar names (scope §5 ZR-0; FG findings §4 B4).
 const KMPX_1200: f64 = 0.471;
+// The 200 km native map's kilometres per pixel the bar names (scope section 5 ZR-0; FG findings section 4 B4, as the comment above says).
 const KMPX_200: f64 = 0.078;
 
 // ---------------------------------------------------------------------------
@@ -138,6 +140,7 @@ struct World {
 }
 
 impl World {
+    /// Generates one world with the app's default parameters at the given seed, grid and width, with sea level 0.42, and its render context data; fails if the terrain is nearly flat (a height range under 0.2), since a flat world would make every measure vacuous.
     fn generate(seed: i32, gw: usize, gh: usize, width_km: f64, world: bool) -> World {
         let mut p = params::defaults();
         p.gw = gw;
@@ -155,10 +158,12 @@ impl World {
         let flow = cartalith_hydrology::compute_flow(gw, gh, &ws.field, Some(&ws.rainfall), true, world);
         World { ws, p, pre, a, flow }
     }
+    /// The render context over this world's rasters, for the shipped tile colouriser.
     fn ctx(&self) -> RenderCtx<'_> {
         let ws = &self.ws;
         RenderCtx::from_precomputed(&ws.field, &ws.temperature, &ws.rainfall, Some(&ws.flow_discharge), self.p.gw, self.p.gh, ws.sea_level as f64, self.p.world, 55.0, 5.0, self.a.clone(), &self.pre).unwrap()
     }
+    /// The world's kilometres per base cell, `L` of the module doc.
     fn l_km(&self) -> f64 {
         cartalith_spatial::cell_km(self.p.map_width_km, self.p.gw)
     }
@@ -218,6 +223,7 @@ struct Coarse<'a> {
 }
 
 impl<'a> Coarse<'a> {
+    /// Collects what a refined tile reads from the base world (heights, flow, stress, resistance, climate, the kilometre law and the stream-power settings), with uplift off in the settings (see the comment inside).
     fn new(w: &'a World, ctx: &RenderCtx) -> Coarse<'a> {
         let opts = render::tile_amplify_opts(ctx, w.p.tect.seed, cartalith_terrain::amplify::z_base_for_tile_size(TILE));
         let km = opts.km.expect("the shipped kilometre law is on for this world");
@@ -276,6 +282,7 @@ struct Mosaic {
 }
 
 impl Mosaic {
+    /// The level-0 mosaic: the world grid itself, which a level-1 tile takes as its parent.
     fn base(c: &Coarse) -> Mosaic {
         Mosaic { k: 0, x0: 0, y0: 0, w: c.gw, h: c.gh, hgt: c.field.to_vec(), flow: c.flow.to_vec() }
     }
@@ -304,13 +311,16 @@ struct TileRect {
 }
 
 impl TileRect {
+    /// The smallest rectangle of tiles covering the texel box `x0..x1`, `y0..y1` (end-exclusive), using Euclidean division so negative texels round outward.
     fn covering(x0: i64, y0: i64, x1: i64, y1: i64) -> TileRect {
         let t = TILE as i64;
         TileRect { c0: x0.div_euclid(t), r0: y0.div_euclid(t), c1: (x1 - 1).div_euclid(t) + 1, r1: (y1 - 1).div_euclid(t) + 1 }
     }
+    /// The smallest tile rectangle holding both.
     fn union(self, o: TileRect) -> TileRect {
         TileRect { c0: self.c0.min(o.c0), r0: self.r0.min(o.r0), c1: self.c1.max(o.c1), r1: self.r1.max(o.r1) }
     }
+    /// The number of tiles in the rectangle.
     fn count(&self) -> usize {
         ((self.c1 - self.c0) * (self.r1 - self.r0)) as usize
     }
@@ -333,6 +343,7 @@ impl TileRect {
 /// fractions computed by hand from `((-t^3+2t^2-t), (3t^3-5t^2+2),
 /// (-3t^3+4t^2+t), (t^3-t^2)) / 2`.
 const CR75: [f64; 4] = [-0.0234375, 0.2265625, 0.8671875, -0.0703125];
+// Catmull-Rom weights at the child offset 1/4 of a parent step (the mirror of `CR75`), exact binary fractions, so no rounding enters the cubic; derived by hand as the comment above states.
 const CR25: [f64; 4] = [-0.0703125, 0.8671875, 0.2265625, -0.0234375];
 
 /// One child sample along an axis from four parent taps, clamped to the
@@ -452,6 +463,7 @@ fn top_fade(lam: f64, l: f64) -> f64 {
     t * t * (3.0 - 2.0 * t)
 }
 
+/// Snaps height `h` to the global quantisation step `Q_STEP`, so two tiles that compute the same value store the same bits.
 #[inline]
 fn quant(h: f64) -> f32 {
     ((h / Q_STEP).round() * Q_STEP) as f32
@@ -505,6 +517,7 @@ fn d8(f: &[f32], w: usize, h: usize, i: usize) -> (i64, f64) {
     (best, dist)
 }
 
+/// Whether cell `i` of a `w` by `h` grid lies on the outermost ring, where the priority flood is seeded.
 #[inline]
 fn on_ring(i: usize, w: usize, h: usize) -> bool {
     let (x, y) = (i % w, i / w);
@@ -693,6 +706,7 @@ enum Kernel {
 }
 
 impl Kernel {
+    /// The kernel's short tag, used in output file names and report lines.
     fn tag(self) -> &'static str {
         match self {
             Kernel::Base => "zrbase",
@@ -729,6 +743,7 @@ struct TileOut {
     talus: usize,
 }
 
+/// Milliseconds elapsed since `t`.
 fn ms(t: Instant) -> f64 {
     t.elapsed().as_secs_f64() * 1e3
 }
@@ -907,6 +922,7 @@ struct LevelOut {
     talus: usize,
 }
 
+/// Refines every tile of `rect` at level `k` from `parent` (in parallel when `par`), assembles them into one mosaic and totals the per-step costs and the edge check (a refined tile edge must equal the base bit for bit).
 fn refine_level(c: &Coarse, parent: &Mosaic, k: u32, rect: TileRect, kern: Kernel, par: bool) -> LevelOut {
     let tiles: Vec<(i64, i64)> = (rect.r0..rect.r1).flat_map(|r| (rect.c0..rect.c1).map(move |cc| (cc, r))).collect();
     let run = |&(tc, tr): &(i64, i64)| refine_tile(c, parent, k, tc, tr, kern);
@@ -1095,6 +1111,7 @@ fn zr_frame(ctx: &RenderCtx, tf: &TileFields, m: &Mosaic, gx: f64, gy: f64, ppc:
     out
 }
 
+/// Bilinear sample of the RGB image `img` at `(fx, fy)` (clamped to the image), written into the three bytes of `o`.
 fn bilerp_into(img: &[u8], w: usize, h: usize, fx: f64, fy: f64, o: &mut [u8]) {
     let fx = fx.clamp(0.0, (w - 1) as f64);
     let fy = fy.clamp(0.0, (h - 1) as f64);
@@ -1145,6 +1162,7 @@ fn fg_frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, seed: 
     child.iter().zip(&parent).map(|(&c, &p)| (p as f64 + (c as f64 - p as f64) * morph).round() as u8).collect()
 }
 
+/// A `fw` by `fh` RGB frame of the shipped FG noise tile at level `z`, centred on `(gx, gy)` at `ppc` pixels per base cell: the comparison arm that has no refinement. Renders the tiles the frame touches in parallel first.
 #[allow(clippy::too_many_arguments)]
 fn fg_level_frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, seed: i32, z: i32, fw: usize, fh: usize) -> Vec<u8> {
     let (gw, gh) = (ctx.gw, ctx.gh);
@@ -1205,6 +1223,7 @@ fn land_mask(ctx: &RenderCtx, gx: f64, gy: f64, ppc: f64, fw: usize, fh: usize) 
 // ---------------------------------------------------------------------------
 // Metrics
 
+/// Rec. 709 luma (0.2126, 0.7152, 0.0722) of each RGB pixel, 0-255.
 fn luma(rgb: &[u8]) -> Vec<f64> {
     rgb.chunks(3).map(|p| 0.2126 * p[0] as f64 + 0.7152 * p[1] as f64 + 0.0722 * p[2] as f64).collect()
 }
@@ -1247,6 +1266,7 @@ struct Stats {
     land: f64,
 }
 
+/// The two figures the bar reads over land (`mask`): the mean luma gradient and `bind_r` (see the doc above), with the number of 32 px blocks that qualified and the land share. NaN, not 0, when no land pixel qualifies.
 fn stats(rgb: &[u8], mask: &[bool], w: usize, h: usize) -> Stats {
     let l = luma(rgb);
     let mut s = 0.0;
@@ -1262,6 +1282,7 @@ fn stats(rgb: &[u8], mask: &[bool], w: usize, h: usize) -> Stats {
     }
     let lp = blur(&l, w, h, 16);
     let (mut sa, mut sr) = (Vec::new(), Vec::new());
+    // The block size of `bind_r`, 32 px, as the doc above defines it; a judgement carried from the FG harness, source not recorded.
     const B: usize = 32;
     for by in (0..h - B).step_by(B) {
         for bx in (0..w - B).step_by(B) {
@@ -1290,6 +1311,7 @@ fn stats(rgb: &[u8], mask: &[bool], w: usize, h: usize) -> Stats {
     Stats { grad: if n > 0 { s / n as f64 } else { f64::NAN }, bind, blocks: sa.len(), land: n as f64 / ((w - 1) * (h - 1)) as f64 }
 }
 
+/// Pearson's r of two equal-length series; NaN for fewer than 8 points or a zero-variance series, never a plausible 0.
 fn pearson(a: &[f64], b: &[f64]) -> f64 {
     if a.len() < 8 {
         return f64::NAN;
@@ -1370,6 +1392,7 @@ fn places(w: &World, r: usize) -> Vec<(&'static str, f64, f64, f64)> {
     panic!("no land window of radius {r} on this world");
 }
 
+/// Writes an RGB frame as a quality-88 JPEG (a judgement: small enough to open, good enough to judge).
 fn write_jpg(path: &str, rgb: &[u8], w: usize, h: usize) {
     let mut buf = Vec::new();
     let enc = jpeg_encoder::Encoder::new(&mut buf, 88);
@@ -1377,6 +1400,7 @@ fn write_jpg(path: &str, rgb: &[u8], w: usize, h: usize) {
     std::fs::write(path, buf).unwrap();
 }
 
+/// Writes an RGB frame as a lossless PNG.
 fn write_png(path: &str, rgb: &[u8], w: usize, h: usize) {
     let png = cartalith_assets::raster::encode_png_rgb8(w as u32, h as u32, rgb.to_vec(), cartalith_assets::raster::PngColour::Data).unwrap();
     std::fs::write(path, png).unwrap();
@@ -1421,6 +1445,7 @@ fn frame_want(k: u32, gx: f64, gy: f64, ppc: f64, margin: i64) -> (i64, i64, i64
     (rect.c0 * TILE as i64 - margin, rect.r0 * TILE as i64 - margin, rect.c1 * TILE as i64 + margin, rect.r1 * TILE as i64 + margin)
 }
 
+/// Sorts `v` and returns `(median, min, max)`, the median being the upper middle of an even count; panics on an empty slice.
 fn median(v: &mut [f64]) -> (f64, f64, f64) {
     v.sort_by(|a, b| a.partial_cmp(b).unwrap());
     (v[v.len() / 2], v[0], v[v.len() - 1])

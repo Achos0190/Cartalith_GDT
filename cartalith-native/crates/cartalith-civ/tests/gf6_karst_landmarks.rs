@@ -53,11 +53,13 @@ struct Hydro {
     water: Vec<u8>,
 }
 
+/// The water classification the landmark pass reads, built the way the app builds it (`build_water_bodies` with the world's rainfall).
 fn hydro(ws: &WorldState, p: &WorldParams) -> Hydro {
     let wb = cartalith_civ::build_water_bodies(&ws.field, p.gw, p.gh, ws.sea_level, p.world, Some(&ws.rainfall));
     Hydro { water: wb.classification }
 }
 
+/// Runs the landmark pass over a world with the given karst view (`None` for the control): the app's inputs, hydrology and water, and nothing a karst term does not read.
 fn run(ws: &WorldState, p: &WorldParams, h: &Hydro, karst: Option<&KarstView>) -> LandmarkResult {
     let mut inp = LandmarkInputs::new(&ws.field, p.gw, p.gh, ws.sea_level, p.world, p.map_width_km);
     inp.peak_m = p.peak_m;

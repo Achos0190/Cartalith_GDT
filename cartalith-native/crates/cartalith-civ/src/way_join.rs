@@ -857,6 +857,7 @@ pub fn spliced_share(pts_len: usize, spans: &[WayRideSpan]) -> Option<f64> {
     Some(on.len() as f64 / pts_len as f64)
 }
 
+/// Tests of the way-join routing helpers. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;

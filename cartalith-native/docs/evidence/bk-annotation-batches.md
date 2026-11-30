@@ -82,3 +82,71 @@ Next, in this order: `cartalith-godot` (346 items, 99 consts; the non-test `src`
 consts, 56 tests; `town_freeze.rs`, `way_join.rs`, `lake_balance.rs`, `sea_lanes.rs`, `lib.rs`), `cartalith-llm`
 test code and `cartalith-llm-loopback` once that lane is done, `cartalith-urban` and `cartalith-engine` after the
 lanes there close, then the shell's 383 `func`s.
+
+## Batch 36 (2026-11-30)
+
+Scope: `cartalith-godot` (every source and test file except the town-layout bridges, below), `cartalith-civ` (every source
+and test file except the town-freeze and urban-adapter paths and the generated goldens, below), `cartalith-llm` (all of its
+source and test code, which batch 35 had left), `cartalith-llm-loopback`, and the small leftovers of `cartalith-spatial`,
+`cartalith-vault` and `cartalith-engine`. Left alone on purpose: `cartalith-urban`; `cartalith-civ`'s `urban_adapter*` and
+`town_freeze*` and `cartalith-godot`'s `town_layout_bridge*` and `urban_bridge.rs` (an agent was reading the frozen-town,
+recipe and `site_hash` path, an arm64 town difference); `cartalith-engine`'s hypsometry, climate and peak files
+(`peak_f29.rs`, `volcano_record.rs`, `hypsometry_*.rs`, `lib.rs`, `elevation.rs`, `import.rs`: the Ruling IL lane);
+`cartalith-civ/tests/improved_agrarian_levy_ablation.rs` (the military lane's file of the same day); and the GENERATED
+files below.
+
+What was done:
+
+1. **Documented by reading** each flagged `fn`, `struct`, `enum`, `trait`, `mod` and numeric `const` in those files:
+   the body or the fixture it sets up was opened before the line was written. A constant cites its source (the doc
+   above it, a ruling, a recording, a standard such as FNV-1a or the Catmull-Rom weights, labelled `[recalled]` where it
+   is from memory) or says "judgement, source not recorded". About 130 `Protects:` lines were written for tests that
+   had none; the others got the colon the scan needs by prefixing an existing doc (about 190), or by writing the
+   sentence the module doc already made.
+2. **Three docs found stranded and moved** (each sat above the wrong item, so the item it described read as
+   undocumented and the item below carried two docs): `WorldGen::civ_add_year`'s above `prune_unfounded`;
+   `render::is_zero_f64`'s above `is_tephra_default`; `city_states_measure`'s above `MEASURE_WIDTHS`. A `//` pair between
+   a doc and its function in `render.rs` (`paint_vector_rivers`) became `///`, so the scan and rustdoc see it.
+3. **Comment-only, checked**: for all 169 changed `.rs` files, the file with every line that starts with `//` removed is
+   identical to `HEAD`'s (a script on `git diff --name-only`, both sides stripped of `\r`). `cargo check --tests` on
+   `cartalith-civ` and `-godot`. Line endings preserved.
+4. **Generated files are not annotated.** `cartalith-civ/tests/golden_parity_urban_adapter.rs`,
+   `golden_parity_centrality_feedback.rs`, `golden_parity_want_counts.rs` and `cartalith-godot/tests/fixtures/
+   tile_biome_fixture.rs` and `golden_parity_tile_biome.rs` say `GENERATED ... do not hand-edit`; a comment added there
+   is erased by the next capture. Their gaps belong in the capture scripts (`tools/um_block2_capture.js` and the
+   others), which is its own line in `OUTSTANDING_WORK.md`. I annotated the first two and reverted them for that reason.
+
+Corrections made while reading (comments that were wrong, or my own first drafts that overstated):
+`lod_bridge`'s `peak_rss_mb` test helper falls back to PowerShell and then `n/a`, not `0 MB` (my first draft said 0);
+the fixtures of `llm1_bars.rs`, `llm4_bars.rs` and `loopback.rs` are hand-written and synthetic, not captured (my first
+draft said captured; the module docs say so); `sprite_filter`'s painted disc is solid to 0.42 less 12/1024, not to 0.30;
+`gf4_glacial_coastal`'s `quantile` interpolates, it is not nearest-rank.
+
+Defects noticed and not fixed (see `OUTSTANDING_WORK.md`, Discipline):
+
+- `cartalith-godot/tests/ac4_live.rs` and `ac2_live.rs` `dechunk` read an unparsable chunk length as `0`, which ends the
+  body there: a truncated or garbled reply looks like a short complete one (test harness only).
+- The scan counts a bare `mod tests;` whose file lives in a sibling directory or under `#[path]` as undocumented
+  (`print_gamut`, `city_state_bridge`, `timeline_items`, `setback`, `asset_store`, `natural_kinds`): a false positive,
+  now silenced by a `///` line above each, but the script should resolve `#[path]` and the sibling directory.
+
+Counts (`find_gaps.py`, items undocumented / tests without `Protects:` / numeric consts without a source comment):
+
+| Crate | Before | After |
+|---|---|---|
+| cartalith-godot | 346 / 28 / 99 | 11 / 1 / 21 (the town-layout bridges and one generated fixture) |
+| cartalith-civ | 156 / 56 / 35 | 49 / 43 / 3 (`town_freeze*`, `urban_adapter*`, two generated goldens, one military file) |
+| cartalith-llm | 145 / 153 / 19 | 0 / 0 / 0 |
+| cartalith-llm-loopback | 13 / 1 / 5 | 0 / 0 / 0 |
+| cartalith-spatial | 2 / 0 / 1 | 0 / 0 / 0 |
+| cartalith-vault | 1 / 0 / 0 | 0 / 0 / 0 |
+| cartalith-engine | 23 / 18 / 6 | 21 / 17 / 6 (two small files; the Ruling IL lane's are left) |
+| **Rust total** | **710 / 451 / 189** | **108 / 258 / 54** |
+
+Shell (`godot-project/shell`, GDScript `func` scan): 388 undocumented; not touched this batch (other lanes added five
+since batch 35).
+
+Next, in this order: `cartalith-urban` (26 / 192 / 24) and `cartalith-civ`'s `town_freeze*` and `urban_adapter*`,
+`cartalith-godot`'s `town_layout_bridge*` once the arm64 town investigation closes (the same files hold the frozen-town
+recipe, so annotate only after it lands); `cartalith-engine` and `cartalith-terrain/src/hypsometry.rs` once the
+hypsometry lane closes; the generated files, at their capture scripts; then the shell's 388 `func`s.

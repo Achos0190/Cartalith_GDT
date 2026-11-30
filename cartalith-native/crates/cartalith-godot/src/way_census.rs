@@ -758,11 +758,13 @@ pub(crate) fn drawn_way_distance(
     struct K(f64, usize);
     impl Eq for K {}
     impl Ord for K {
+        /// Reversed on distance, so `BinaryHeap` (a max-heap) pops the nearest cell first; ties go to the lower cell index, which keeps the walk deterministic.
         fn cmp(&self, o: &Self) -> std::cmp::Ordering {
             o.0.total_cmp(&self.0).then_with(|| o.1.cmp(&self.1))
         }
     }
     impl PartialOrd for K {
+        /// Total, equal to [`Ord::cmp`]: distances are compared with `total_cmp`, so a NaN does not break the ordering.
         fn partial_cmp(&self, o: &Self) -> Option<std::cmp::Ordering> {
             Some(self.cmp(o))
         }

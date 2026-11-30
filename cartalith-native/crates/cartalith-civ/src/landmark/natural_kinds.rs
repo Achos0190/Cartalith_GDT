@@ -369,6 +369,7 @@ pub(super) fn pool_ancient_forest(c: &Ctx<'_>) -> Option<Pool> {
 /// low shore (salinas, sabkhas, lagoon pans). Biomes whose climate has that balance, with a rank
 /// for how dry: desert, tropical dry, shrub. A labelled judgement on the engine's biome classes.
 pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+// The same three biomes with their dryness rank (desert 1.0, tropical dry 0.7, shrub 0.6): a labelled judgement, ordered by how far evaporation outruns rain, source not recorded.
 const SALT_BIOME_DRYNESS: [(u8, f64); 3] =
     [(crate::BIOME_DESERT, 1.0), (crate::BIOME_TROP_DRY, 0.7), (crate::BIOME_SHRUB, 0.6)];
 /// **Category C, and measured.** A pan needs a shore you can level, so the harbour's own limit
@@ -583,6 +584,7 @@ pub(super) fn pool_glacial(c: &Ctx<'_>) -> Option<Pool> {
     Some(p)
 }
 
+/// Tests of the natural landmark kinds, in `natural_kinds_tests.rs`.
 #[cfg(test)]
 #[path = "natural_kinds_tests.rs"]
 mod tests;

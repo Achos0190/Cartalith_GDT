@@ -136,10 +136,12 @@ impl SseParser {
     }
 }
 
+/// Tests of the server-sent-event parser at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: feeds the chunks to one parser in order and returns every message, so a message cut across chunks must still arrive whole.
     fn all(chunks: &[&[u8]]) -> Vec<SseMessage> {
         let mut p = SseParser::new();
         let mut v = Vec::new();

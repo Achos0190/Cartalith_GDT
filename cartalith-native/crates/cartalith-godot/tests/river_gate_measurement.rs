@@ -81,6 +81,7 @@ use cartalith_hydrology::{River, river_draw_plan, river_entities, river_flow_thr
 /// `river_delta.rs` (whose constants are private to the cdylib in any case).
 /// Source: `river_delta::MIN_ORDER`, `river_delta::MIN_DISCHARGE_FRAC`.
 const DELTA_MIN_ORDER: i16 = 3;
+// The delta gate's discharge fraction, 0.0002 of the world's flow threshold, restated as a literal on purpose (the doc above): source `river_delta::MIN_DISCHARGE_FRAC`.
 const DELTA_MIN_DISCHARGE_FRAC: f32 = 2.0e-4;
 
 /// The fixed seed matrix: the seeds this project's harnesses and audits
@@ -186,6 +187,7 @@ struct SetStats {
 }
 
 impl SetStats {
+    /// Adds one river mouth to the pooled figures: its discharge over the threshold, its length, its order, and whether it has no tributary or is order 1.
     fn add(&mut self, m: &Mouth) {
         self.n += 1;
         self.q_thr.push(m.q_thr);
@@ -194,6 +196,7 @@ impl SetStats {
         self.no_trib += (m.tributaries == 0) as usize;
         self.order1 += (m.order <= 1) as usize;
     }
+    /// Adds another set's pooled figures to this one.
     fn merge(&mut self, o: &SetStats) {
         self.n += o.n;
         self.q_thr.extend_from_slice(&o.q_thr);
@@ -202,6 +205,7 @@ impl SetStats {
         self.no_trib += o.no_trib;
         self.order1 += o.order1;
     }
+    /// One report line for the set: its mouth count and the medians of discharge over threshold, length and order, with the no-tributary and order-1 shares.
     fn line(&self, name: &str) -> String {
         let (mut q, mut l, mut o) = (self.q_thr.clone(), self.len.clone(), self.order.clone());
         let pct = |k: usize| if self.n == 0 { "-".to_string() } else { format!("{:.0}%", 100.0 * k as f64 / self.n as f64) };

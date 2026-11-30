@@ -30,8 +30,11 @@ mod render;
 
 use render::{BakeFields, RenderCtx, TerrainAppearance, TileBounds, TileFields, LOOK_SATELLITE};
 
+// Grid width of the fixture: 64 cells.
 const GW: usize = 64;
+// Grid height of the fixture: 48 cells.
 const GH: usize = 48;
+// Sea level 0.42, the value the app's default worlds use.
 const SEA: f64 = 0.42;
 /// One km per cell, so a modest per-cell slope is a real 10-20 degrees (see
 /// [`world`]). A judgement for the fixture, not the app's scale.
@@ -52,6 +55,7 @@ struct World {
     rain: Vec<f32>,
 }
 
+/// The fixture of the doc above: sea in the west, a flat cold plateau, a steep cold ridge and a flat summit, every land cell -12 C.
 fn world() -> World {
     let n = GW * GH;
     let (mut field, mut temp) = (vec![0f32; n], vec![0f32; n]);
@@ -118,6 +122,7 @@ fn terms_off(mut a: TerrainAppearance) -> TerrainAppearance {
     a
 }
 
+// The tolerance for 'is zero' on the new fields: far below any visible effect, so a field that is not exactly zero but is in the noise still fails. Judgement, source not recorded.
 const EPS: f64 = 1e-12;
 
 /// Protects: every new field is `0.0` everywhere but the new look -- the

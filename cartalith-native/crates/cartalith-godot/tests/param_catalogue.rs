@@ -28,6 +28,7 @@ fn fresh() -> Catalogue {
     })
 }
 
+/// The catalogue's group names, in its own order.
 fn all_groups(c: &Catalogue) -> Vec<String> {
     c.group_names()
 }
@@ -368,6 +369,7 @@ fn moved() -> (cartalith_engine::WorldParams, Vec<&'static str>) {
     (p, keys.to_vec())
 }
 
+/// A registry value as the JSON a tool call would carry: a bool as a bool, an integer-kind number as an integer, any other number as a float.
 fn json_of(v: params::Value, kind: params::Kind) -> Value {
     match (v, kind) {
         (params::Value::Bool(b), _) => json!(b),
@@ -514,6 +516,7 @@ fn query_results_contain_only_registry_vocabulary() {
     for w in ["float", "int", "bool", "live", "climate_refresh", "settlements_refresh", "full_generate"] {
         allowed.insert(w.into());
     }
+    /// Collects every string anywhere in `v`, recursing through arrays and objects.
     fn strings(v: &Value, out: &mut Vec<String>) {
         match v {
             Value::String(s) => out.push(s.clone()),

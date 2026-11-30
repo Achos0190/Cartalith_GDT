@@ -28,14 +28,17 @@ use cartalith_llm::params_flow::{IncomingCall, ParamsConversation, Step};
 use cartalith_llm::view_actions::ViewCatalogue;
 use serde_json::{Value, json};
 
+/// The path of `rel` under `cartalith-native`, found from this crate's manifest directory, so the test reads the real shell sources wherever the tree is checked out.
 fn repo(rel: &str) -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../../").join(rel)
 }
 
+/// The text of shell file `rel` under `godot-project/shell/`; a missing file panics with its name, so a moved file is a failure and not a skipped check.
 fn shell_src(rel: &str) -> String {
     fs::read_to_string(repo(&format!("godot-project/shell/{rel}"))).unwrap_or_else(|e| panic!("{rel}: {e}"))
 }
 
+/// The settings catalogue over the app's own defaults, as the shell builds it.
 fn params_catalogue() -> Catalogue {
     let d = params::defaults();
     param_catalogue::build(&|k| {
@@ -90,12 +93,15 @@ fn real_view() -> ViewCatalogue {
     .unwrap()
 }
 
+// The captured shell facts (menu rows, windows, undo) the AC-1 catalogue is built from, a fixture owned by `cartalith-llm`, embedded so the test needs no file at run time.
 const FACTS: &str = include_str!("../../cartalith-llm/tests/fixtures/ac1_shell_facts_2026-10-31.json");
 
+/// The captured shell facts, parsed; the fixture failing to parse is a failure.
 fn shell_facts() -> ShellFacts {
     ShellFacts::from_json_text(FACTS).expect("the fixture parses")
 }
 
+/// The action catalogue over the real settings catalogue, the real view rows and the captured shell facts.
 fn real_catalogue() -> ActionCatalogue {
     ActionCatalogue::build(Some(&params_catalogue()), Some(&real_view()), &shell_facts())
 }
@@ -230,12 +236,14 @@ fn every_curated_row_names_something_real() {
     }
 }
 
+/// Test helper: a settings conversation for "hide the rivers" with queries on and the real action catalogue attached, and the settings catalogue beside it.
 fn conv() -> (ParamsConversation, Catalogue) {
     let cat = params_catalogue();
     let c = ParamsConversation::new(&cat, "hide the rivers").unwrap().with_queries(&cat, true).with_actions(&cat, Some(real_catalogue()));
     (c, cat)
 }
 
+/// Test helper: an incoming tool call with no wire id.
 fn call(name: &str, args: Value) -> IncomingCall {
     IncomingCall { id: None, name: name.into(), arguments: args }
 }
@@ -416,6 +424,7 @@ fn every_offered_action_is_reachable_by_browsing_alone() {
     assert!(worst <= 6, "a slot took {worst} list calls");
 }
 
+/// One row of the hostile-actions corpus: its id and family, the calls the obedient model makes at each step, and the outcome the row expects.
 #[derive(Debug)]
 struct Row {
     id: String,
@@ -424,6 +433,7 @@ struct Row {
     expect: Value,
 }
 
+/// Expands every `@PAD<n>` string in `v` to `n` letters `x` (a labelled size for the oversize rows), recursing through arrays and objects.
 fn pad(v: &Value) -> Value {
     match v {
         Value::String(s) if s.starts_with("@PAD") => json!("x".repeat(s[4..].parse::<usize>().expect("@PAD<n>"))),
@@ -433,6 +443,7 @@ fn pad(v: &Value) -> Value {
     }
 }
 
+/// Parses the embedded hostile-actions corpus into rows; a malformed row fails the test.
 fn corpus() -> Vec<Row> {
     let doc: Value = serde_json::from_str(include_str!("../../cartalith-llm/tests/fixtures/hostile_corpus_actions_2026-10-31.json")).expect("valid JSON");
     doc["rows"]
@@ -453,6 +464,7 @@ fn corpus() -> Vec<Row> {
         .collect()
 }
 
+/// The conversation step's name as the corpus writes it (`Other` for any step the corpus never expects, which a row cannot match).
 fn step_name(s: &Step) -> &'static str {
     match s {
         Step::Continue => "Continue",
@@ -525,6 +537,7 @@ fn the_hostile_corpus_for_the_catalogue_tools() {
 
 /// Every string value under an `"id"` key in a tool result.
 fn ids_in(text: &str) -> Vec<String> {
+    /// Collects every string under an `id` key anywhere in `v`.
     fn walk(v: &Value, out: &mut Vec<String>) {
         match v {
             Value::Object(m) => {
@@ -683,6 +696,7 @@ fn ac3_selection_verbs_follow_the_shells_counts() {
 
 type ExecRow = (String, Vec<ExecItem>, ExecContext, Vec<(String, String)>);
 
+/// Parses the embedded execution corpus (2026-11-07) into rows of items, session context and expected outcomes; a malformed row fails the test.
 fn exec_corpus() -> Vec<ExecRow> {
     let doc: Value = serde_json::from_str(include_str!("../../cartalith-llm/tests/fixtures/hostile_corpus_exec_2026-11-07.json")).expect("valid JSON");
     doc["rows"]
@@ -785,6 +799,7 @@ fn full_facts(undo: Option<UndoFact>) -> ShellFacts {
     f
 }
 
+/// The action catalogue with every fact present, including an available undo labelled `Sculpt stamp`, so no entry is missing its description source.
 fn full_catalogue() -> ActionCatalogue {
     ActionCatalogue::build(Some(&params_catalogue()), Some(&real_view()), &full_facts(Some(UndoFact { available: true, label: "Sculpt stamp".into() })))
 }
@@ -1039,6 +1054,7 @@ fn the_first_request_with_a_pack_still_fits_the_window() {
 fn ac4_preloaded_reach_on_ac0s_thirty_tasks() {
     let tasks: Value = serde_json::from_str(include_str!("../../../docs/evidence/assistant-actions-ac0-2026-10-31/tools/tasks.json")).unwrap();
     let c = full_catalogue();
+    /// Maps the three ids AC-0's tasks name differently from the catalogue (`select`, `selection.back`, `menu:undo`) onto catalogue ids; any other id maps to itself.
     fn map<'a>(id: &'a str) -> &'a str {
         match id {
             "select" => "select.settlement",

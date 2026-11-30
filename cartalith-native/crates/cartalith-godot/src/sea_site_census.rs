@@ -260,6 +260,7 @@ fn params_of(w: &World) -> cartalith_engine::WorldParams {
 /// Distance in cells to the nearest cell of the ocean class's complement
 /// (land or lake), a two-pass chamfer transform (1, sqrt 2), per cell.
 fn land_distance(wb: &[u8], gw: usize, gh: usize) -> Vec<f32> {
+    // The diagonal step of a chamfer transform: the Euclidean length of a one-cell diagonal.
     const D: f32 = std::f32::consts::SQRT_2;
     let mut d: Vec<f32> = wb.iter().map(|&c| if c == 1 { f32::INFINITY } else { 0.0 }).collect();
     let at = |d: &Vec<f32>, x: isize, y: isize| -> f32 {
@@ -282,6 +283,8 @@ fn land_distance(wb: &[u8], gw: usize, gh: usize) -> Vec<f32> {
     d
 }
 
+/// Distance from point `p` to the segment `a`-`b`, in the units of the arguments (grid cells here): the foot of the
+/// perpendicular, clamped to the segment, and the distance to `a` for a zero-length segment.
 fn seg_dist(p: (f64, f64), a: (f64, f64), b: (f64, f64)) -> f64 {
     let (vx, vy) = (b.0 - a.0, b.1 - a.1);
     let l2 = vx * vx + vy * vy;
@@ -306,6 +309,9 @@ struct SeaRow {
     thread_km: f64,
 }
 
+/// Measures one civilisation's sea lanes into a [`SeaRow`]: lane count and length, bundle and shared stretches, ports no
+/// lane ends at, ports a lane passes without calling, distance off the coast and lane threading. Reads only; the figures
+/// are defined in the module doc.
 fn sea_row(c: &crate::CivData, p: &cartalith_engine::WorldParams) -> SeaRow {
     let (gw, gh) = (p.gw, p.gh);
     let km_cell = p.map_width_km / gw as f64;
@@ -444,6 +450,9 @@ fn sea_row(c: &crate::CivData, p: &cartalith_engine::WorldParams) -> SeaRow {
     r
 }
 
+/// Writes the lanes, ports, towns, rivers and water classification of one measured world to
+/// `<SEA_CENSUS_DUMP>/<tag>_<mode>.json` for the frame script; does nothing when the variable is unset. Never changes the
+/// world.
 fn dump(tag: &str, mode: &str, c: &crate::CivData, p: &cartalith_engine::WorldParams, rivers: &[Vec<(f64, f64)>]) {
     let Ok(dir) = std::env::var("SEA_CENSUS_DUMP") else { return };
     let _ = std::fs::create_dir_all(&dir);
@@ -458,6 +467,9 @@ fn dump(tag: &str, mode: &str, c: &crate::CivData, p: &cartalith_engine::WorldPa
     std::fs::write(format!("{dir}/{tag}_{mode}.json"), j.to_string()).unwrap();
 }
 
+/// Protects: nothing. An `#[ignore]`d measurement with no assertion: for each world it prints the sea-lane row with
+/// `civ.sea_lanes` off and on (the module doc defines the columns), for the owner findings F16 and F39. A regression shows
+/// only as a changed table.
 #[test]
 #[ignore = "measurement: generates 2048-cell worlds"]
 fn sea_lane_census() {
@@ -484,6 +496,9 @@ fn sea_lane_census() {
     }
 }
 
+/// Protects: nothing. An `#[ignore]`d measurement with no assertion: for each world it prints how many settlements sit near
+/// river confluences and near the ocean with `civ.site_map_terms` off and on (finding F36 and the harbour badge). A
+/// regression shows only as a changed table.
 #[test]
 #[ignore = "measurement: generates 2048-cell worlds"]
 fn site_census() {

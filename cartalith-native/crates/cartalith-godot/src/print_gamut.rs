@@ -545,6 +545,7 @@ pub fn check(rgb: [f64; 3]) -> Option<Gamut> {
 // Colour maths
 // ---------------------------------------------------------------------------
 
+/// The 3 by 3 matrix `m` times the column vector `v`.
 fn mul3(m: &[[f64; 3]; 3], v: [f64; 3]) -> [f64; 3] {
     [
         m[0][0] * v[0] + m[0][1] * v[1] + m[0][2] * v[2],
@@ -655,6 +656,7 @@ pub fn ciede2000(lab1: [f64; 3], lab2: [f64; 3]) -> f64 {
     (tl * tl + tc * tc + th * th + rt * tc * th).sqrt()
 }
 
+/// Tests of the print gamut model, in their own file (`print_gamut_tests.rs`).
 #[cfg(test)]
 #[path = "print_gamut_tests.rs"]
 mod tests;

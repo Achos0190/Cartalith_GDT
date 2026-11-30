@@ -3141,6 +3141,8 @@ mod tests {
         assert_eq!(icon_cell(&stacked, cartalith_vault::links::icon_entity_id(5.0, 5.0)), None, "two icons in one cell: refused");
     }
 
+    /// Protects: a landmark's entity id resolves to its `(x, y)` cell, x first (a swapped pair would read (50, 40)), by the
+    /// kind and cell in the id and not by the landmark's own id; an absent landmark has no cell rather than the origin.
     #[test]
     fn a_landmarks_cell_is_x_then_y() {
         let run = [lm(1, "peak", 40, 50), lm(2, "cliff", 7, 3)];

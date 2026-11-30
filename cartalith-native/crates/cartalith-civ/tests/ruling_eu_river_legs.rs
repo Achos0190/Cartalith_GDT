@@ -20,10 +20,14 @@ use cartalith_civ::river_stretch::{
 };
 use cartalith_civ::{JpPlan, JpRiverNet, JpRoadCell, JpWorld};
 
+// Grid width of the fixture world: 40 cells (the module doc).
 const W: usize = 40;
+// Grid height: 16 cells.
 const H: usize = 16;
+// The row of the river channel.
 const ROW: usize = 8;
 
+/// The fixture's owned rasters: an all-land world with one straight east-flowing channel along `ROW` (the module doc).
 struct Rv {
     field: Vec<f32>,
     biome: Vec<u8>,
@@ -64,6 +68,7 @@ fn river(ord: i16) -> Rv {
 }
 
 impl Rv {
+    /// The journey-planner world view over the river fixture, with the given road table.
     fn world<'a>(&'a self, road: &'a HashMap<(i64, i64), JpRoadCell>) -> JpWorld<'a> {
         JpWorld {
             gw: W,
@@ -96,6 +101,7 @@ fn east() -> Vec<(f64, f64)> {
     (4..=35).map(|x| (x as f64, 5.0)).collect()
 }
 
+/// A Walking plan with every other setting default.
 fn walking() -> JpPlan {
     JpPlan { transport: "Walking".into(), ..JpPlan::default() }
 }

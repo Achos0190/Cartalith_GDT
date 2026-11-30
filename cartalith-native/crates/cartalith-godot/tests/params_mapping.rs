@@ -788,9 +788,11 @@ fn a_save_without_the_lava_bench_key_reloads_without_benches() {
 #[test]
 fn a_save_without_the_va6_kind_keys_reloads_without_domes_or_maars() {
     const KEYS: [&str; 5] = ["volc.kind_dome", "volc.kind_maar", "volc.kind_caldera", "volc.kind_supervolcano", "volc.kind_flood_basalt"];
+    /// The five VA-6 volcano-kind switches of `p`, in the order of `KEYS`.
     fn get(p: &cartalith_engine::WorldParams) -> [bool; 5] {
         [p.volc.kind_dome, p.volc.kind_maar, p.volc.kind_caldera, p.volc.kind_supervolcano, p.volc.kind_flood_basalt]
     }
+    /// Sets the five VA-6 volcano-kind switches of `p` from `v`, in the order of `KEYS`.
     fn set(p: &mut cartalith_engine::WorldParams, v: [bool; 5]) {
         p.volc.kind_dome = v[0];
         p.volc.kind_maar = v[1];

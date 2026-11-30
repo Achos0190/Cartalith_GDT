@@ -824,6 +824,9 @@ fn axes_from_json(v: Option<&serde_json::Value>, bad: &mut Vec<String>) -> carta
         bad.push("axes".to_string());
         return o;
     };
+    /// Reads axis `k` from the saved religion object as a `T`: a string key, or a one-element list (`locus` is saved as a list).
+    /// An absent key is `None` without a complaint; a present key that is not a known `T` is `None` and is pushed on `bad`, so
+    /// the caller can report it rather than quietly take a default.
     fn one<T: AxisValue>(m: &serde_json::Map<String, serde_json::Value>, k: &str, bad: &mut Vec<String>) -> Option<T> {
         let v = m.get(k)?;
         let key = match v {
@@ -1291,6 +1294,8 @@ struct AutoOverrideDto {
     label: LabelDto,
 }
 
+/// The saved form of a hand-placed or overridden map label. Must carry every field [`label_from_dto`] reads back, apart
+/// from the candidate weight, which is never saved.
 fn label_to_dto(l: &cartalith_civ::labels::MapLabel) -> LabelDto {
     LabelDto {
         x: l.x,
@@ -1306,6 +1311,8 @@ fn label_to_dto(l: &cartalith_civ::labels::MapLabel) -> LabelDto {
     }
 }
 
+/// The label a saved [`LabelDto`] describes. An unknown class key reads as the default class (never an error), and the
+/// weight is `0.0` because a restored label has no candidate ranking (see the comment at the field).
 fn label_from_dto(d: &LabelDto) -> cartalith_civ::labels::MapLabel {
     cartalith_civ::labels::MapLabel {
         x: d.x,
@@ -2946,6 +2953,8 @@ pub(crate) fn colour_paint_from_data(data: &project::ProjectData, warnings: &mut
     }
 }
 
+/// Serialises `value` as pretty JSON into the save's `slot`. Writes nothing on a serialisation failure, so a slot is
+/// absent rather than empty or wrong; absence is the reader's "none saved".
 fn insert_doc<T: Serialize>(out: &mut BTreeMap<String, String>, slot: &str, value: &T) {
     // `to_string_pretty` cannot fail for these shapes (no non-string map
     // keys, no non-finite floats reachable from them), and a failure here
@@ -7956,6 +7965,10 @@ mod tests {
         assert!(crate::params::saved_without(&serde_json::json!({}), "civ.bank_sites"), "no native block at all");
     }
 
+    /// Protects: the pre-substrate archive fixture opens with every switch it predates off (the world it describes keeps its
+    /// old rules), and a new world made after it gets the app's rules from `restore_new_world_rules` rather than the older
+    /// save's values, with the settings the archive carried (river density, age, peak and the rest) left untouched. Mutant:
+    /// dropping a switch from `restore_new_world_rules` turns the matching `a new world ...` assertion red.
     #[test]
     fn a_new_world_after_opening_a_pre_ruling_er_archive_is_made_by_the_app_rules() {
         let bytes: &[u8] = include_bytes!("../tests/fixtures/project_pre_substrate_2026-09-24.zip");

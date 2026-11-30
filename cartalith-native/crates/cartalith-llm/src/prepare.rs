@@ -94,12 +94,14 @@ pub fn prepare_authorized_chat(
     Ok(PreparedChat { authorized, http, target })
 }
 
+/// Tests of the authorised-chat preparation (the gate plus the connect target). Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::keystore::KeySource;
     use crate::openai::{MaxTokensField, Message, Role};
 
+    /// Test helper: settings that pass the gate for a local Ollama-style server on prose.
     fn settings() -> LlmSettings {
         LlmSettings {
             enabled: true,
@@ -117,6 +119,7 @@ mod tests {
         }
     }
 
+    /// Test helper: a one-message chat request for `llama3` with a 64-token cap and no tools.
     fn req() -> ChatRequest {
         ChatRequest {
             model: "llama3".into(),
@@ -129,10 +132,12 @@ mod tests {
         }
     }
 
+    /// Test helper: a consent list holding the local origin `http://localhost:11434`.
     fn consent() -> Vec<String> {
         vec!["http://localhost:11434".to_owned()]
     }
 
+    /// Test helper: prepares a chat with a present key state, a fresh token counter and `req`, returning what the gate decides.
     fn prep(s: &LlmSettings, cap: Capability, c: &[String], key: Option<&ApiKey>) -> Result<PreparedChat, PrepareError> {
         prepare_authorized_chat(s, cap, &KeyState::Present, c, &TokenCounter::new(), key, &req())
     }
@@ -177,6 +182,7 @@ mod tests {
         assert_eq!(e.code(), "capability_off");
     }
 
+    /// Test helper: `settings` turned into hosted settings for the given preset and base URL: remote allowed, local refused.
     fn hosted(preset: &str, base: &str) -> LlmSettings {
         LlmSettings {
             remote_allowed: true,
@@ -187,7 +193,7 @@ mod tests {
         }
     }
 
-    /// Protects the LLM-4 change: a hosted OpenAI endpoint now prepares when the
+    /// Protects: the LLM-4 change: a hosted OpenAI endpoint now prepares when the
     /// gate passes -- remote switch on, https, a key, consent -- with a TLS
     /// target on port 443 and a Bearer header. (LLM-3 refused this row.)
     #[test]

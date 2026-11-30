@@ -13,13 +13,20 @@ use serde_json::Value;
 const KEY: &str = "sk-ant-test-KEY-9f8e7d6c5b4a";
 const BASE: &str = "https://api.anthropic.com/v1";
 
+// A synthetic Anthropic text stream (2026-10-26; no key existed to record a live one, see the module doc), embedded so the test needs no network.
 const TEXT: &[u8] = include_bytes!("fixtures/anthropic_text_stream_2026-10-26.sse");
+// A synthetic Anthropic stream that reports no usage block.
 const NO_USAGE: &[u8] = include_bytes!("fixtures/anthropic_no_usage_stream_2026-10-26.sse");
+// A synthetic Anthropic stream that turns into an overloaded (529) error part-way.
 const MIDSTREAM_529: &[u8] = include_bytes!("fixtures/anthropic_overloaded_midstream_2026-10-26.sse");
+// A synthetic Anthropic 529 (overloaded) error body.
 const E529: &[u8] = include_bytes!("fixtures/anthropic_529_body_2026-10-26.json");
+// A synthetic Anthropic 401 body that echoes the request's key, to prove the redactor removes it.
 const E401: &[u8] = include_bytes!("fixtures/anthropic_401_echoes_key_2026-10-26.json");
+// A synthetic OpenAI-compatible text stream (2026-10-25).
 const OPENAI_TEXT: &[u8] = include_bytes!("fixtures/openai_text_stream_2026-10-25.sse");
 
+/// A chat request for the fixtures.
 fn req() -> ChatRequest {
     ChatRequest {
         model: "any-free-text-model".into(),
@@ -35,14 +42,17 @@ fn req() -> ChatRequest {
     }
 }
 
+/// `data` cut into pieces of `size` bytes, the transport chunking the tests vary.
 fn chunked(data: &[u8], size: usize) -> Vec<Vec<u8>> {
     data.chunks(size).map(<[u8]>::to_vec).collect()
 }
 
+/// The text deltas of `events`, concatenated.
 fn text_of(events: &[Event]) -> String {
     events.iter().filter_map(|e| if let Event::TextDelta(t) = e { Some(t.as_str()) } else { None }).collect()
 }
 
+/// A made-up key for the redaction checks. Not a credential.
 fn key() -> ApiKey {
     ApiKey::new(KEY).unwrap()
 }

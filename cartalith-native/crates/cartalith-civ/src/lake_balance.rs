@@ -101,6 +101,7 @@ pub struct LakePool {
     pub level: f32,
 }
 
+/// The 4-neighbours of cell `i` on a `gw` by `gh` grid, in the order left, right, up, down; left and right wrap across the seam when `wrap` is set, up and down never do.
 fn nb4(i: usize, gw: usize, gh: usize, wrap: bool) -> impl Iterator<Item = usize> {
     let (x, y) = (i % gw, i / gw);
     let l = if x > 0 { Some(i - 1) } else if wrap { Some(i + gw - 1) } else { None };
@@ -213,13 +214,17 @@ pub fn apply_lake_balance(wb: &mut WaterBodies, field: &[f32], flow: &[f32], tem
     rep
 }
 
+/// Tests of the lake balance on a 9 by 5 plateau with a three-cell bowl. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::build_water_bodies;
 
+    // Width of the test plateau (see the doc on `bowl`).
     const GW: usize = 9;
+    // Height of the test plateau.
     const GH: usize = 5;
+    // The sea level of the test world, below every plateau and bowl height, so no cell is ocean.
     const SEA: f64 = 0.1;
 
     /// A 9x5 plateau at 0.6 with a three-cell bowl (heights 0.50, 0.52, 0.54)
@@ -234,6 +239,7 @@ mod tests {
         (f, [at(3), at(4), at(5)])
     }
 
+    /// Test helper: classifies the bowl world with `rain` everywhere, puts `inflow` on the first bowl cell and `temp` everywhere, runs the balance at full share and returns the water bodies, the report and the bowl's cell indices.
     fn run(inflow: f32, temp: f32, rain: f32) -> (WaterBodies, LakeBalanceReport, [usize; 3]) {
         let (field, cells) = bowl();
         let rainfall = vec![rain; GW * GH];
@@ -244,6 +250,7 @@ mod tests {
         (wb, rep, cells)
     }
 
+    /// Test helper: for each bowl cell, whether the classification calls it a lake (class 2).
     fn lakes(wb: &WaterBodies, cells: [usize; 3]) -> [bool; 3] {
         [wb.classification[cells[0]] == 2, wb.classification[cells[1]] == 2, wb.classification[cells[2]] == 2]
     }

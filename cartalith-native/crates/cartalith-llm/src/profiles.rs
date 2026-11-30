@@ -720,10 +720,12 @@ impl ProfileSet {
     }
 }
 
+/// Tests of the settings profiles at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: a fresh profile set for the desktop (`ProfileSet::fresh(false)`, not the phone form).
     fn set() -> ProfileSet {
         ProfileSet::fresh(false)
     }

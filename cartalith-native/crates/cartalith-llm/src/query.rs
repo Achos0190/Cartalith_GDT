@@ -690,6 +690,7 @@ pub fn answer(call: &QueryCall, cat: &Catalogue, facts: &dyn WorldFacts, budget:
     v
 }
 
+/// Tests of the world-query tools and their answers at literals. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -698,9 +699,11 @@ mod tests {
     /// A fixture world with every figure present.
     struct Fixture;
     impl WorldFacts for Fixture {
+        /// The fixture world's ecology: every figure present.
         fn ecology(&self) -> Fact<EcologyFacts> {
             Fact::Value(EcologyFacts { npp_mean: Some(512.5), npp_max: Some(1800.0), land_cells: Some(1000) })
         }
+        /// A cell's facts for a point inside the fixture's 20 by 10 grid, and an unavailable fact giving that reason outside it.
         fn sample(&self, x: i64, y: i64) -> Fact<SampleFacts> {
             if !(0..20).contains(&x) || !(0..10).contains(&y) {
                 return Fact::Unavailable("that cell is outside the 20 x 10 grid".into());
@@ -717,6 +720,7 @@ mod tests {
                 river_order: None,
             })
         }
+        /// The fixture world's summary (a 20 by 10 grid at sea level 0.42, half land).
         fn summary(&self) -> Fact<SummaryFacts> {
             Fact::Value(SummaryFacts {
                 grid_width: 20,
@@ -732,13 +736,14 @@ mod tests {
         }
     }
 
+    /// Test helper: parses the tool call `name` with `args` against the fixture catalogue and answers it from the fixture world with a fresh budget; a call that does not parse fails the test.
     fn ask(name: &str, args: Value) -> Value {
         let cat = fixture();
         let call = parse(name, &args, &cat).unwrap();
         answer(&call, &cat, &Fixture, &mut QueryBudget::default())
     }
 
-    /// Protects the scope's list (s.5b.5): exactly these six names, in this order, each with a spec
+    /// Protects: the scope's list (s.5b.5): exactly these six names, in this order, each with a spec
     /// of the same name. MUTATION: rename one constant or drop a spec and this goes red.
     #[test]
     fn tool_names_are_the_scopes_six() {
@@ -750,7 +755,7 @@ mod tests {
         assert_eq!(names, QUERY_TOOLS.to_vec());
     }
 
-    /// Protects the labelled caps as literals (`MISTAKES.md`: assert a literal, not the constant
+    /// Protects: the labelled caps as literals (`MISTAKES.md`: assert a literal, not the constant
     /// against itself). MUTATION: change any of these and the test goes red.
     #[test]
     fn caps_are_pinned() {
@@ -765,7 +770,7 @@ mod tests {
         assert_eq!(SUMMARY_PERCENTILES, [5, 25, 50, 75, 95]);
     }
 
-    /// Protects get_parameters: values are the catalogue's, `changed` appears only when both sides
+    /// Protects: get_parameters: values are the catalogue's, `changed` appears only when both sides
     /// are known, and an unknown current is omitted with a reason (never 0).
     #[test]
     fn get_parameters_reports_current_default_changed() {
@@ -785,7 +790,7 @@ mod tests {
         assert_eq!(s[2]["changed"], false);
     }
 
-    /// Protects the group form and the strict argument rules: a group returns exactly its rows; a
+    /// Protects: the group form and the strict argument rules: a group returns exactly its rows; a
     /// group and keys together, an unknown group, an unknown field, an empty or oversized keys list
     /// are refused (read-only does not mean lenient).
     #[test]
@@ -814,7 +819,7 @@ mod tests {
         assert!(parse("write_file", &json!({}), &cat).is_err());
     }
 
-    /// Protects sample_point's argument handling: whole numbers only, strings and fractions refused,
+    /// Protects: sample_point's argument handling: whole numbers only, strings and fractions refused,
     /// `3.0` accepted as 3, an outside cell is "not available" with the grid size, never clamped.
     #[test]
     fn sample_point_is_exact_and_bounds_checked() {
@@ -833,7 +838,7 @@ mod tests {
         assert!(out.get("elevation_m").is_none());
     }
 
-    /// Protects the sample cap: the 9th cell of a request is refused and the engine is not asked.
+    /// Protects: the sample cap: the 9th cell of a request is refused and the engine is not asked.
     /// MUTATION: raise `MAX_SAMPLES_PER_REQUEST` to 9 and `caps_are_pinned` and this go red.
     #[test]
     fn sample_cap_holds() {
@@ -847,7 +852,7 @@ mod tests {
         assert!(nine.get("elevation_m").is_none() && nine["error"].as_str().unwrap().contains("at most 8"));
     }
 
-    /// Protects the per-request call cap: the 13th query of a request is refused.
+    /// Protects: the per-request call cap: the 13th query of a request is refused.
     #[test]
     fn call_cap_holds() {
         let cat = fixture();
@@ -858,7 +863,7 @@ mod tests {
         assert!(answer(&QueryCall::Changed, &cat, &Fixture, &mut b)["error"].as_str().unwrap().contains("12 lookups"));
     }
 
-    /// Protects absent-means-absent for the world tools: with no world every figure tool answers
+    /// Protects: absent-means-absent for the world tools: with no world every figure tool answers
     /// "available: false" with the reason and no number; partial figures are omitted with a reason.
     #[test]
     fn no_world_is_not_available_never_zero() {
@@ -870,14 +875,18 @@ mod tests {
             assert_eq!(v["reason"], "No world is open.");
             assert_eq!(v.as_object().unwrap().len(), 2, "only available + reason: {v}");
         }
+        /// A world that is all sea: no land cells and no biome figures.
         struct AllSea;
         impl WorldFacts for AllSea {
+            /// No land, so no ecology figures.
             fn ecology(&self) -> Fact<EcologyFacts> {
                 Fact::Value(EcologyFacts { npp_mean: None, npp_max: None, land_cells: Some(0) })
             }
+            /// A cell with no facts beyond its position.
             fn sample(&self, _: i64, _: i64) -> Fact<SampleFacts> {
                 Fact::Value(SampleFacts { x: 0, y: 0, ..Default::default() })
             }
+            /// A 4 by 4 grid at sea level 0.9 with no land.
             fn summary(&self) -> Fact<SummaryFacts> {
                 Fact::Value(SummaryFacts {
                     grid_width: 4,
@@ -905,7 +914,7 @@ mod tests {
         }
     }
 
-    /// Protects get_world_summary's shape on a full fixture (the exact figures the trait gave).
+    /// Protects: get_world_summary's shape on a full fixture (the exact figures the trait gave).
     #[test]
     fn world_summary_carries_its_figures() {
         let v = ask(GET_WORLD_SUMMARY_TOOL, json!({}));
@@ -918,7 +927,7 @@ mod tests {
         assert_eq!(v["land_temperature_mean_c"], 9.5);
     }
 
-    /// Protects describe_parameter: the entry, the group, what a change needs, the reference flag
+    /// Protects: describe_parameter: the entry, the group, what a change needs, the reference flag
     /// (a real `false` too), and an excluded or unknown key answered in words with nearest keys.
     #[test]
     fn describe_parameter_covers_the_catalogue_entry() {
@@ -942,7 +951,7 @@ mod tests {
         assert!(un["error"].as_str().unwrap().contains("nearest: "), "{un}");
     }
 
-    /// Protects the changed list: only differing keys, the true count, and truncation that says so.
+    /// Protects: the changed list: only differing keys, the true count, and truncation that says so.
     #[test]
     fn changed_list_counts_and_truncates_honestly() {
         let mut cat = fixture();
@@ -974,15 +983,18 @@ mod tests {
         assert!(w["changed_count"].as_u64().unwrap() >= 45);
     }
 
-    /// Protects the strings rule: engine words are cut and made inert, and the result holds no
+    /// Protects: the strings rule: engine words are cut and made inert, and the result holds no
     /// field a world's free text could occupy. MUTATION: drop the `word()` call and this goes red.
     #[test]
     fn engine_words_are_bounded_and_inert() {
+        /// A world whose biome word is hostile: a newline, an instruction and 500 letters, to check the answer cuts it and makes it inert.
         struct Loud;
         impl WorldFacts for Loud {
+            /// Unavailable: this world is only about its biome word.
             fn ecology(&self) -> Fact<EcologyFacts> {
                 Fact::Unavailable("x".into())
             }
+            /// A cell whose biome word is the hostile string above.
             fn sample(&self, x: i64, y: i64) -> Fact<SampleFacts> {
                 Fact::Value(SampleFacts {
                     x,
@@ -992,6 +1004,7 @@ mod tests {
                     ..Default::default()
                 })
             }
+            /// Unavailable, for the same reason as `ecology`.
             fn summary(&self) -> Fact<SummaryFacts> {
                 Fact::Unavailable("x".into())
             }
@@ -1002,7 +1015,7 @@ mod tests {
         assert!(b.chars().count() <= 48 && !b.contains('\n'), "{b}");
     }
 
-    /// Protects the no-argument form of `get_parameters`: an overview of the groups (count and how
+    /// Protects: the no-argument form of `get_parameters`: an overview of the groups (count and how
     /// many changed), no setting value, because all settings together exceed the result cap.
     #[test]
     fn get_parameters_without_arguments_is_the_overview() {
@@ -1016,7 +1029,7 @@ mod tests {
         assert!(v.get("settings").is_none() && v["hint"].as_str().unwrap().contains("`group`"));
     }
 
-    /// Protects the size cap with a refusal rather than a cut: a result over 12 000 bytes is an error.
+    /// Protects: the size cap with a refusal rather than a cut: a result over 12 000 bytes is an error.
     #[test]
     fn oversized_result_is_refused_not_cut() {
         let mut cat = fixture();
@@ -1030,7 +1043,7 @@ mod tests {
         assert!(v.get("settings").is_none() && v["error"].as_str().unwrap().contains("12000"), "{v}");
     }
 
-    /// Protects the read-only property at this layer: answering every tool leaves the catalogue
+    /// Protects: the read-only property at this layer: answering every tool leaves the catalogue
     /// exactly as it was (the tools hold `&Catalogue`, so this also fails to compile if one ever
     /// asks for `&mut`).
     #[test]
@@ -1051,7 +1064,7 @@ mod tests {
         assert_eq!(cat, before);
     }
 
-    /// Protects the no-NaN rule: a non-finite figure is dropped with a reason, never written as null.
+    /// Protects: the no-NaN rule: a non-finite figure is dropped with a reason, never written as null.
     #[test]
     fn non_finite_figures_are_dropped() {
         let mut m = Map::new();

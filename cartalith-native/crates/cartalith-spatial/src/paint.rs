@@ -866,6 +866,7 @@ mod tests {
     /// a wide band. Counts are over one 48 x 48 disc, radius 20, hardness 0.4.
     #[test]
     fn edge_shapes_order_the_band_density_and_constant_is_the_hard_disc() {
+        // Side of the test grid, 48 cells: the doc above says one 48 x 48 disc of radius 20.
         const G: usize = 48;
         let count = |shape: EdgeShape| {
             let mut v = vec![0u8; G * G];

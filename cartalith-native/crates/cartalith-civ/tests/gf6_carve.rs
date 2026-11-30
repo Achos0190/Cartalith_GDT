@@ -88,6 +88,7 @@ fn gf6_carve_identity_hashes() {
     }
 }
 
+/// A comma-separated list of `T` from environment variable `key`, or `default` when unset. Panics on an entry that does not parse, so a mistyped sweep stops instead of silently using the default.
 fn env_list<T: std::str::FromStr + Clone>(key: &str, default: &[T]) -> Vec<T> {
     match std::env::var(key) {
         Ok(v) => v.split(',').map(|s| s.trim().parse::<T>().unwrap_or_else(|_| panic!("{key}: cannot parse `{s}`"))).collect(),

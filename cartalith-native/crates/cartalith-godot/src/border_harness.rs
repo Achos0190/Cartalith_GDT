@@ -38,6 +38,9 @@ const SEEDS: [i32; 3] = [483920, 912345, 246371];
 /// The research's map width.
 const WIDTH_KM: f64 = 4000.0;
 
+/// Generates the world for `seed` at grid width `gw` with `civ.border_friction` set to `strength`, on the CPU, and
+/// returns the terrain, the civilisation, the grid height and the seconds the civilisation pass took (the figure the
+/// `secs` column reports).
 fn generate(seed: i32, gw: usize, strength: f64) -> (cartalith_engine::WorldState, crate::CivData, usize, f64) {
     let gh = crate::reference_grid_h(gw, false);
     let mut p = crate::with_call_args(crate::params::defaults(), seed, WIDTH_KM, gw, gh);
@@ -156,6 +159,9 @@ struct Row {
     secs: f64,
 }
 
+/// Measures one world's borders into a [`Row`]: the linear share, how much of the border lies on high ground, ridges and
+/// rivers, the share of land left unowned, road count and province areas. Writes a frame to `out` when it is given.
+/// Asserts only that the territory grid has one entry per cell.
 fn measure(seed: i32, gw: usize, strength: f64, out: Option<&str>) -> Row {
     let (ws, civ, gh, secs) = generate(seed, gw, strength);
     let n = gw * gh;
@@ -285,6 +291,7 @@ fn measure(seed: i32, gw: usize, strength: f64, out: Option<&str>) -> Row {
 /// cell tinted by faction, order >= 3 rivers blue, border cells black.
 #[allow(clippy::too_many_arguments)]
 fn write_png(dir: &str, seed: i32, gw: usize, gh: usize, s: f64, ws: &cartalith_engine::WorldState, owner: &[i32], order: &[i16], land: &[bool]) {
+    // Faction tints for the frame, cycled by faction id: eight arbitrary distinguishable colours, judgement, source not recorded; the frame is for looking, no test reads it.
     const TINT: [[u8; 3]; 8] = [[200, 60, 60], [60, 140, 200], [220, 180, 40], [80, 170, 90], [160, 90, 190], [230, 120, 40], [90, 190, 190], [200, 110, 150]];
     let b = border_mask(owner, gw, gh);
     let mut px = vec![0u8; gw * gh * 3];
@@ -319,6 +326,8 @@ fn write_png(dir: &str, seed: i32, gw: usize, gh: usize, s: f64, ws: &cartalith_
     enc.write_header().unwrap().write_image_data(&px).unwrap();
 }
 
+/// Reads a comma-separated list of numbers from environment variable `var`, or `default` when it is unset. Panics on
+/// an entry that does not parse: a mistyped sweep must stop the run, not fall back to the default quietly.
 fn list<T: std::str::FromStr>(var: &str, default: &[T]) -> Vec<T>
 where
     T: Clone,

@@ -17,6 +17,7 @@ use std::path::Path;
 
 use cartalith_llm::{Event, LlmError, StreamSession};
 
+/// The recorded fixture `name` from `tests/fixtures`; one of 50 bytes or fewer fails the test (a silently empty fixture would make every comparison pass vacuously).
 fn fixture(name: &str) -> Vec<u8> {
     let p = Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/fixtures").join(name);
     let b = fs::read(&p).unwrap_or_else(|e| panic!("{}: {e}", p.display()));
@@ -41,6 +42,7 @@ fn oracle_text(sse: &[u8]) -> String {
     out
 }
 
+/// Runs a recorded stream through the real stream session in pieces of `chunk` bytes and returns every event.
 fn decode(sse: &[u8], chunk: usize) -> Vec<Event> {
     let mut s = StreamSession::new(&[], None);
     s.on_head(200);
@@ -52,6 +54,7 @@ fn decode(sse: &[u8], chunk: usize) -> Vec<Event> {
     ev
 }
 
+/// The text deltas of `events`, concatenated.
 fn text(events: &[Event]) -> String {
     events
         .iter()

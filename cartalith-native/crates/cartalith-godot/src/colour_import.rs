@@ -450,6 +450,7 @@ fn cicp_source(c: [u8; 4]) -> Result<Option<(ColorProfile, String)>, String> {
 /// meant. Tolerance: gAMA within 10 units (1e-4) and each cHRM value within
 /// 100 units (1e-3) -- a labelled judgement covering writers that rounded.
 pub fn gama_chrm_is_srgb(gama: u32, chrm: [u32; 8]) -> bool {
+    // The sRGB primaries and white point as PNG `cHRM` values (x 100 000): white 0.3127, 0.3290; red 0.64, 0.33; green 0.30, 0.60; blue 0.15, 0.06 (IEC 61966-2-1).
     const SRGB_CHRM: [u32; 8] = [31270, 32900, 64000, 33000, 30000, 60000, 15000, 6000];
     gama.abs_diff(45455) <= 10 && chrm.iter().zip(SRGB_CHRM).all(|(&a, b)| a.abs_diff(b) <= 100)
 }

@@ -530,10 +530,12 @@ impl WorldGen {
     }
 }
 
+/// Tests of the name-style save document and the Rename all pass. Test code only.
 #[cfg(test)]
 mod tests {
     use super::*;
 
+    /// Test helper: parses `csv` as a name style and fails the test if the parse reports any error.
     fn style(csv: &str) -> NameStyle {
         let r = name_style::parse_style_csv(csv);
         assert!(r.issues.iter().all(|i| !i.error), "{:?}", r.issues);
@@ -592,6 +594,7 @@ mod tests {
         assert_eq!(s.world_default.as_deref(), Some("highland"), "a refused change leaves the old default");
     }
 
+    /// Test helper: a civilisation of four places, the first hand-named and the other three generated, with names tracked.
     fn four_places() -> CivData {
         let mk = |tid: u64, name: &str| cartalith_civ::NamedSettlement {
             tid,
@@ -606,6 +609,7 @@ mod tests {
         civ
     }
 
+    /// Test helper: a style whose every settlement name is one of five two-letter `Z_` syllables and whose continents read `Land of ...`, so a renamed place is recognisable by its first letter.
     fn zo_style() -> NameStyle {
         style("Name style,Zo
 Syllables,1,1

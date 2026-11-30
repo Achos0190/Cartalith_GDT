@@ -34,6 +34,7 @@
 #[path = "../src/render.rs"]
 #[allow(dead_code)]
 mod render;
+/// The product's parameter table, included by path so the harness generates the app's own default worlds without a crate dependency.
 #[path = "../src/params.rs"]
 #[allow(dead_code)]
 mod params;
@@ -53,11 +54,15 @@ const TILE_PX: usize = 256;
 const MAX_LEVEL: i32 = 10;
 /// The zoom ladder's capture size and rungs (`zoom_detail_ladder.rs`).
 const SCREEN_W: usize = 950;
+// The capture height, 858 px: the second half of the assessment's 950 x 858 viewport.
 const SCREEN_H: usize = 858;
+// The assessment's zoom rungs as screen pixels per coarse cell (x4 1.86, x16 7.42, x64 29.7), as `zoom_detail_ladder.rs` has them.
 const RUNGS: [(&str, f64); 3] = [("x4", 1.86), ("x16", 7.42), ("x64", 29.7)];
 
 /// The steepest land cell satisfying `keep`, 140 cells from every edge and
 /// (`inland`) at least 20 cells from the sea, on a 4-cell stride; or `None`.
+///
+/// Picks the target by inputs only, never by the value under test: the steepest land cell satisfying `keep` on the rock detail, 140 cells from every edge and, when `inland`, 20 from the sea, on a 4-cell stride; `None` when no cell qualifies.
 fn pick(ws: &cartalith_engine::WorldState, gw: usize, gh: usize, rd: &RockDetail, inland: bool, keep: impl Fn(u8) -> bool) -> Option<(f64, f64)> {
     let sea = ws.sea_level as f32;
     let f = &ws.field;
@@ -153,10 +158,12 @@ fn level_frame(ctx: &RenderCtx, tf: &TileFields, gx: f64, gy: f64, ppc: f64, see
     out
 }
 
+/// The jointing class of a rock-detail cell (the cap-edge flag masked off), or `None` for an unknown rock code.
 fn jointing(cell: u8) -> Option<Jointing> {
     Rock::from_u8(cell & !ROCK_CAP_EDGE_BIT).map(|r| r.props().jointing)
 }
 
+/// Protects: only that each world has a rock detail and each frame is non-empty (the module doc); the frames are opened and judged by eye. An `#[ignore]`d harness that writes the ladder to `GF6L_OUT`.
 #[test]
 #[ignore = "generates three 2048x1311 processes-on worlds and renders a zoom ladder; run explicitly"]
 fn gf6_rock_ladder() {

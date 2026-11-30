@@ -3,11 +3,13 @@
 
 #[path = "../src/params.rs"]
 mod params;
+/// The renderer, included by path so the diagnostic draws with the app's own colouriser.
 #[path = "../src/render.rs"]
 mod render;
 
 use cartalith_engine::{generate_terrain, WorldParams, WorldState};
 
+/// Generates the app's default world at the given seed, grid and width with sea level 0.42, after applying `edit` to the parameters, and returns the parameters and the terrain.
 fn app_world(seed: i32, gw: usize, gh: usize, km: f64, edit: impl Fn(&mut WorldParams)) -> (WorldParams, WorldState) {
     let mut p = params::defaults();
     p.gw = gw;
@@ -53,6 +55,7 @@ fn nyq(f: &[f64], gw: usize, x0: usize, y0: usize, w: usize, h: usize) -> (f64, 
     (best, sum / n.max(1) as f64, (rms_all / cnt.max(1) as f64).sqrt())
 }
 
+/// The Rec. 709 luma of every cell as `cell_color` draws it, on a 0-1 scale.
 fn lum(ctx: &render::RenderCtx, gw: usize, gh: usize) -> Vec<f64> {
     let mut v = vec![0.0; gw * gh];
     for y in 0..gh {

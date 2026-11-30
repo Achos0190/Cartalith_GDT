@@ -1345,6 +1345,9 @@ Batch 35 (2026-11-30, comments only, checked by stripping `//` lines against `HE
 `-terrain` at false positives and `hypsometry.rs` only; `cartalith-godot`, `-civ` and `-llm` are part-way. The Rust scan
 (`cartalith-native/tools/find_gaps.py`, a line heuristic) went from 1083 items / 1259 tests / 225 consts to 710 / 451 / 189;
 most of the test drop is the uniform `Protects:` form on existing docs, not new reading (the log says so).
+Batch 36 (same day, 169 files, same check): `cartalith-godot`, `-civ` (bar the town-freeze and urban-adapter paths and the generated
+goldens), `-llm`, `-llm-loopback`, `-spatial` and `-vault` now scan at or near 0; the Rust scan went to 108 items / 258 tests / 54
+consts. Left on purpose: `cartalith-urban`, the frozen-town files, `cartalith-engine`'s hypsometry lane, generated files.
 
 ## Milestone index (from the frozen ledger)
 
