@@ -388,7 +388,8 @@ func _build() -> void:
 		{"id": "label", "glyph": "tool_label", "label": "Label (L)"},
 		## Ruling EW item 4 (CL-11): user-placed points of interest. CARTO beside Label and Icon, the other two hand-placed
 		## marks that share the annotation undo ledger and the Context card's Move / Rename / Delete / Note rows.
-		{"id": "poi", "glyph": "tool_poi", "label": "Point of interest"},
+		## IA-5 (Ruling IK): the P key, checked free on 2026-11-30 like CIVIL's C (the "Pins" rename is IA-6's).
+		{"id": "poi", "glyph": "tool_poi", "label": "Point of interest (P)"},
 	])
 
 	## Added and set up *before* the categories, because those categories are

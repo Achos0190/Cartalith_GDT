@@ -239,6 +239,7 @@ func collect(req: Dictionary) -> Array:
 			rows.append_array(ws.context_actions(req))
 	rows.append_array(note_rows(req))
 	rows.append_array(ask_rows(req))
+	rows.append_array(bookmark_rows(req))
 	return merge(rows)
 
 
@@ -293,6 +294,25 @@ func ask_rows(req: Dictionary) -> Array:
 	## `_pc10modules_probe`'s Recent tab, 2026-11-16). The label says what the row does; Send is the only thing that sends.
 	return [{"id": "ask.about", "label": "Ask about this", "section": "info", "enabled": true,
 		"callable": func() -> void: app.ask_about(subject)}]
+
+
+## IA-5 (G-13, proposal 3.2): the Info section's Bookmark row, one of the four doors to `DccApp.toggle_bookmark`. Same
+## one-subject rule as `note_rows`, over every `ContextNote.BINDABLE` kind (the bookmarks hold what the vault binds). Two
+## bindable hits, or none: no row. The label says which way it toggles; the state is re-read on every card open.
+func bookmark_rows(req: Dictionary) -> Array:
+	var subject: Dictionary = {}
+	for h in req.get("hits", []):
+		var kind := String((h as Dictionary).get("kind", ""))
+		if not ContextNoteScript.BINDABLE.has(kind) or int((h as Dictionary).get("id", -1)) < 0:
+			continue
+		if not subject.is_empty():
+			return []
+		subject = {"kind": kind, "id": int((h as Dictionary)["id"])}
+	if subject.is_empty():
+		return []
+	var marked: bool = app.is_bookmarked(subject)
+	return [{"id": "app.toggle_bookmark", "label": "★ Remove bookmark" if marked else "☆ Bookmark", "section": "info",
+		"enabled": true, "callable": func() -> void: app.toggle_bookmark(subject)}]
 
 
 ## Stable sort by §4.1 section; provider order kept within a section. An

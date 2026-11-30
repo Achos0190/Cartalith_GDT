@@ -825,6 +825,12 @@ func context_actions(req: Dictionary) -> Array:
 		rows.append({"id": "civ.open_city_layout", "label": "Open in city viewer…", "section": "object",
 			"enabled": true, "header": head, "callable": _run_ctx.bind(5, hit, gx, gy),
 			"chip": STORY_CHIP_CITY, "chip_label": "City viewer"})
+		## IA-5 (2.17): a city-state seat's "Make this sphere a faction", the right dock's own action
+		## (`RightDock._settlement_sphere_rows`) presented again: the same `DccApp.promote_sphere` call, the same gate.
+		var sph: Dictionary = bridge.civ_settlement_sphere(hit)
+		if String(sph.get("role", "")) == "seat":
+			rows.append({"id": "civ.promote_sphere", "label": "Make this sphere a faction", "section": "object",
+				"enabled": true, "header": head, "callable": func() -> void: app.promote_sphere(hit)})
 		rows.append({"id": "civ.delete", "label": "Delete %s" % nm, "section": "object",
 			"enabled": true, "danger": true, "header": head, "callable": _run_ctx.bind(2, hit, gx, gy),
 			"tap": "Delete"})
@@ -849,7 +855,8 @@ func context_actions(req: Dictionary) -> Array:
 		var cul_idx: int = app.culture_index(holder_culture) if int(s.get("faction", 0)) > 0 else -1
 		if cul_idx >= 0:
 			var cul_name := String((bridge.get_cultures()[cul_idx] as Dictionary).get("name", holder_culture))
-			rows.append({"id": "civ.select_culture", "label": "Select culture: %s" % cul_name, "section": "info",
+			## IA-5 (P-8): an Object row, not Info -- it selects a subject, as the other Object rows act on one.
+			rows.append({"id": "civ.select_culture", "label": "Select culture: %s" % cul_name, "section": "object",
 				"enabled": true, "header": head,
 				"callable": func() -> void: app.select("culture", cul_idx)})
 		## Ruling FJ: no note row here. The card's one `note.open` row (`ContextNote.card_rows`, from `ContextBroker.note_rows`)
@@ -996,6 +1003,12 @@ func context_actions(req: Dictionary) -> Array:
 		rows.append({"id": "civ.faction_claim", "label": "Claim for %s" % cf_name,
 			"section": "object", "enabled": true,
 			"callable": claim_for_faction.bind(cf_id)})
+		## IA-5 (proposal 3.2): the faction's political history, the Inspect section `RightDock.focus_section("history")`
+		## scrolls to, reached through the one selection path first so Inspect shows this faction.
+		rows.append({"id": "civ.faction_history", "label": "Political history of %s" % cf_name,
+			"section": "object", "enabled": true, "callable": func() -> void:
+				app.select("faction", cf_id)
+				app.open_context_tab("inspect", "history")})
 	## MS-5 (`MOBILE_SHELL_PROPOSAL.md` section 2.1): CIVIL's lead verbs on empty ground are Drop settlement, Start way,
 	## Start route and Info here (`GlobalTools.lead_chip`, ranks -4 to -1, ahead of the SM-4 story chips (ranks 1 to 4), which Add event and Journey from here still reach through the half-detent list).
 	rows.append(GlobalTools.lead_chip({"id": "civ.drop_settlement", "label": "Drop settlement here", "section": "place",
@@ -1013,6 +1026,21 @@ func context_actions(req: Dictionary) -> Array:
 		"enabled": true, "callable": func() -> void:
 			app.arm_tool("route")
 			_infra._route_click(gx, gy)}, -2, req))
+	## IA-5 (Ruling IK, Q6): "Start conflict here" -- arm the Conflict tool and place its first point at this cell, the same
+	## two-step shape as Start way / Start route above, over the tool's own click handler (never a second conflict writer).
+	if bridge._has("conflict_add"):
+		rows.append({"id": "civ.start_conflict", "label": "Start conflict here", "section": "place",
+			"enabled": true, "callable": func() -> void:
+				app.arm_tool("conflict")
+				_conflict_click(gx, gy)})
+	## IA-5 (G-14): the selected conflict's Delete, the card's door to the one `RightDock.delete_conflict` (the Conflict
+	## context's button and the Conflicts window's row are the other two). Offered only while a conflict IS the selection.
+	var sel: Dictionary = app.selection
+	if String(sel.get("kind", "")) == "conflict" and app.right_dock_ctrl != null:
+		var cid := int(sel.get("id", -1))
+		rows.append({"id": "civ.conflict_delete", "label": "Delete conflict", "section": "object",
+			"enabled": true, "danger": true,
+			"callable": func() -> void: app.right_dock_ctrl.delete_conflict(cid)})
 	rows.append_array(_story_ctx_rows(req, gx, gy))
 	rows.append(GlobalTools.lead_chip({"id": "civ.info_here", "label": "Info here (settlement & ecology)", "section": "info",
 		"enabled": true, "callable": _run_ctx.bind(4, hit, gx, gy)}, -1, req))
@@ -1419,9 +1447,12 @@ func ring_slots(req: Dictionary) -> Dictionary:
 	var territory_children := [
 		{"label": "Add", "callable": _arm_ring_territory.bind(false)},
 		{"label": "Subtract", "callable": _arm_ring_territory.bind(true)},
+		## IA-5 (Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` 3.1, Q7 default): the lasso joins Territory's sub-ring, so it
+		## costs no ring slot. It arms the same tool the palette's "Territory lasso (⇧T)" button arms; it draws nothing itself.
+		{"label": "Lasso", "callable": func() -> void: app.arm_tool("territory_lasso")},
 	]
 	out["NE"] = {"label": "Territory", "glyph": "tool_territory", "shortcut": "T",
-		"children": territory_children, "armed": armed == "territory", "enabled": not finalized}
+		"children": territory_children, "armed": armed in ["territory", "territory_lasso"], "enabled": not finalized}
 	if finalized:
 		out["NE"]["reason"] = "world finalized"
 
@@ -1512,9 +1543,10 @@ func _build_tools() -> void:
 		{"id": "territory_lasso", "glyph": "tool_lasso", "label": "Territory lasso (⇧T)"},
 		{"id": "way", "glyph": "tool_way", "label": "Way (W)"},
 		{"id": "route", "glyph": "tool_route", "label": "Route (⇧R)"},
-		## SP-4. No letter in the label: `_tool_entry()` binds whatever letter a
-		## label advertises, and every free one is a guess nobody asked for.
-		{"id": "conflict", "glyph": "tool_conflict", "label": "Conflict"},
+		## SP-4 left the letter off as a guess nobody asked for; IA-5 (Ruling IK, Q6) asked for C. `_tool_entry()` binds the
+		## letter the label advertises; C was checked free against every TOOLS block and `GLOBAL_TOOL_ENTRIES` (V M R B S T
+		## ⇧T W ⇧R I L) and every bare-letter key handler in `shell/` on 2026-11-30.
+		{"id": "conflict", "glyph": "tool_conflict", "label": "Conflict (C)"},
 	])
 	app.register_tool_click_handler("conflict", func(gx, gy): _conflict_click(gx, gy))
 	## Escape commits and leaves the tool armed -- Way/Route's own rule

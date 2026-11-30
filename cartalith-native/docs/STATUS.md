@@ -560,6 +560,53 @@ back in a sheet), no resume after a rebuild, Save left enabled with the Ctrl+B g
 `ConfigFile` write. The phone's disabled Save keeps the accent fill of `DccWidgets.action`'s primary style (dim text):
 disabled, but louder than the desktop's grey. `cargo test --workspace --no-fail-fast`: 292 suites, 9 346 passed, 0 failed.
 
+### Menu reorganisation IA-5 (2026-11-30)
+
+Ruling IK's sixth milestone (`MENU_REORGANISATION_PROPOSAL.md` 3.1 to 3.3, section 8 row IA-5; Q6, Q7 and Q13 at their
+defaults). Grouping and placement only; no mockup graphics.
+- **Ring.** Lasso joins CIVIL's Territory sub-ring (`CivilizationWorkspace.ring_slots`: Add · Subtract · Lasso, arming
+  `territory_lasso`). Ring slot ids per domain, dumped from `ContextBroker.ring_collect` on origin/main and on this tree:
+  WORLD 37 = 37 and CARTO 33 = 33 identical; CIVIL 25 -> 26, the one added id `NE/Lasso`. No slot moved (Q7). (The IA-0
+  dump carried no ring ids, so the before-picture is this tree's own origin/main run.)
+- **Keys.** C arms Conflict (CIVIL) and P arms Point of interest (CARTO), bound through their TOOLS labels
+  (`DccWidgets._tool_entry`). Checked free first against `GLOBAL_TOOL_ENTRIES`, every workspace `tools_block` (V M R B
+  S T ⇧T W ⇧R I L) and every bare-letter key handler in `shell/`; in WORLD both keys arm nothing. Tools reachable from a
+  ring slot or a key: **14 of 14** (Conflict and Pins by key, Lasso by the ring and ⇧T).
+- **Card (3.2).** Select culture moved to OBJECT; "Start conflict here" in CIVIL's PLACE HERE (arms Conflict and places
+  its first point through the tool's own click handler; Q6); "Delete conflict" while a conflict is the selection;
+  "Make this sphere a faction" on a city-state seat (the right dock's `promote_sphere` call); "Political history of
+  <faction>" on a claimed cell; the INFO section's ☆ Bookmark / ★ Remove bookmark (`ContextBroker.bookmark_rows`, one
+  bindable hit, every `ContextNote.BINDABLE` kind). Not built: the icon card's Show settlement / Show landmark, and
+  Region's renamed Export row (left for IA-6/IA-7).
+- **Province pick: dropped.** No per-cell province answer reaches the shell: `sample_cell` (`sample_bridge.rs`) carries
+  no province key and no `#[func]` returns a cell's province (`provinces()`, `province_cell_counts()` and the boundary
+  texture are whole-world). Per section 3.2's rule, only engine-backed rows ship, so the Province row is not offered.
+- **Delete conflict: 3 doors** (today 1), one implementation, `RightDock.delete_conflict`: the Conflict context's
+  button, the card row and a Delete on each Conflicts window row. Deleting the selected conflict clears the selection
+  (found by the drive: the card kept offering Delete for a conflict already gone).
+- **Bookmarks: four doors** to `DccApp.toggle_bookmark`: the Recent & bookmarks module (as built), the card row, a ☆ / ★
+  in the Context panel header (desktop and tablet; `RightDock.refresh_bookmark_star` re-reads it after any door), and
+  Edit ▸ Bookmark the selection (Ctrl+B, checked free; typed into a field it stays the field's) with Edit ▸ Bookmarks ▸
+  listing them (`DccMenus._build_bookmark_rows`, ids 1300 / 1301 and list block `ID_LIST_BOOKMARKS`, so its rows are
+  unpinnable like every data list). The phone has no panel header (`RightDock._panel_chrome`), so its selection sheet
+  has no ☆; the phone reaches bookmarks by the card row and MENU ▸ Edit.
+- **Phone peek card, settlement with every row** (Sevjuniana, seed 24601, 450 x 975 at density 1.171875): the sheet at
+  its half detent is 466 px against a 585 px cap (0.60 of 975), so it stays within the detent; its row list does not fit
+  without scrolling, before or after: 19 rows, 1 013 px of content in 415 visible on origin/main; 22 rows, 1 163 px
+  after (Political history, Start conflict here, Bookmark).
+- **Assistant catalogue.** `cartalith-llm/data/action_static_sources.json` regenerated: three new card ids and the
+  `territory_lasso` tool (the ring's `arm_tool` literal). `actions.rs` describes each: the lasso in `TOOL_REVIEW`,
+  `civ.start_conflict` in `CONTEXT_REVIEW` (a draft point only, like `civ.start_way`), `civ.promote_sphere` in
+  `DESC_ONLY` (an engine write, listed but not proposable); `civ.conflict_delete` is refused by the guard's "delete"
+  word. `tests/ac2_actions.rs` pins move with them: tools 14 -> 15, context entries 26 -> 28 (34 scanned, 6 refused).
+Checked with real input: `tools/ia5_ring_card_drive.gd` (right-click on desktop, a finger hold on tablet 1700 x 1000 at
+density 1.0 and phone 450 x 975 at density 1.171875; real key events for C, P, ⇧T and the rest, Ctrl+B and the Edit bar
+menu on desktop) green on all three forms. Six mutants (`tools/ia5_mut.py`, desktop, applied to a scratch copy) each
+turn their named check red: no Lasso child, no "(C)", no Bookmark row, no Conflicts window Delete, no card Delete
+conflict, no Ctrl+B. Re-run on the tree rebased onto IA-3 (`2355d260`): green on all three forms; `cargo test
+--workspace --no-fail-fast` 293 suites, 9 348 passed, 0 failed. Evidence `cartalith-native/docs/evidence/menu-reorg-ia5/`. Left: the Journey planner's Shift+J as
+a row accelerator (D-5, from IA-3's note) was not taken up.
+
 ### Menu reorganisation IA-3 and IA-4 (2026-11-29)
 
 Ruling IK's fourth and fifth milestones (`MENU_REORGANISATION_PROPOSAL.md` section 2, section 8 rows IA-3 and IA-4; owner

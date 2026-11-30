@@ -33,6 +33,11 @@
     },
     {
       "file": "civilization_workspace.gd",
+      "id": "civ.conflict_delete",
+      "label": "Delete conflict"
+    },
+    {
+      "file": "civilization_workspace.gd",
       "id": "civ.drop_settlement",
       "label": "Drop settlement here"
     },
@@ -63,8 +68,18 @@
     },
     {
       "file": "civilization_workspace.gd",
+      "id": "civ.promote_sphere",
+      "label": "Make this sphere a faction"
+    },
+    {
+      "file": "civilization_workspace.gd",
       "id": "civ.settlement_class",
       "label": "Class"
+    },
+    {
+      "file": "civilization_workspace.gd",
+      "id": "civ.start_conflict",
+      "label": "Start conflict here"
     },
     {
       "file": "civilization_workspace.gd",
@@ -171,6 +186,7 @@
     "sculpt",
     "settlement",
     "territory",
+    "territory_lasso",
     "way"
   ]
 }

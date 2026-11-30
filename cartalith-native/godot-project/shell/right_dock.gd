@@ -1717,6 +1717,18 @@ func _subject_text(subj: Dictionary) -> Array:
 ## PC-4. The header button factory: a `DccWidgets.chip()`, floored to the touch row on the tablet on
 ## both axes (`MISTAKES.md`, "Floor a control that a rebuild creates": this is built on every rebuild,
 ## after any fitter has run). Named, so a probe finds it by name rather than by text.
+## IA-5. The ☆ / ★ header buttons drawn so far (one per header: Inspect, Note, Ask and Events each draw one). Held here
+## because the headers are built into bodies the shell owns, not under this node, so `find_children` cannot reach them.
+var _stars: Array = []
+
+## IA-5. Re-reads every live ☆ / ★ header button against `DccApp.is_bookmarked`, so a toggle through any of the four
+## doors shows in the header without a rebuild (the panel does not rebuild its Inspect, Note or Ask tab on a bookmark
+## change). Freed buttons are dropped from `_stars`.
+func refresh_bookmark_star() -> void:
+	_stars = _stars.filter(func(b): return is_instance_valid(b) and not (b as Node).is_queued_for_deletion())
+	for b in _stars:
+		(b as Button).text = "★" if app.is_bookmarked(b.get_meta("subject", {})) else "☆"
+
 func _header_button(parent: Control, node_name: String, text: String, on_press: Callable,
 		tip: String, accent := false) -> Button:
 	var b := DccWidgets.chip(parent, text, on_press, accent, 7, 2)
@@ -1765,6 +1777,16 @@ func _build_context_header(body: Control) -> void:
 	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	row.add_child(nm)
+	## IA-5 (G-13, proposal 3.3): ☆ Bookmark, one of the four doors to `DccApp.toggle_bookmark` (the Recent & bookmarks
+	## module, the card's Bookmark row, Edit ▸ Bookmark the selection). Only for a subject the bookmarks can hold (a
+	## `ContextNote.BINDABLE` kind); `refresh_bookmark_star()` re-reads the state after any door toggles it.
+	if not subj.is_empty() and ContextNote.BINDABLE.has(String(subj.get("kind", ""))):
+		var star_subj: Dictionary = subj.duplicate()
+		var star := _header_button(row, "CtxBookmark", "★" if app.is_bookmarked(star_subj) else "☆",
+			func() -> void: app.toggle_bookmark(star_subj), "Bookmark %s, or remove its bookmark. Saved in the world file." % String(txt[0]))
+		star.set_meta("subject", star_subj)
+		_stars = _stars.filter(func(b): return is_instance_valid(b) and not (b as Node).is_queued_for_deletion())
+		_stars.append(star)
 	var pin_btn: Button
 	if _pinned:
 		pin_btn = _header_button(row, "CtxPin", "PINNED", follow,
@@ -4773,11 +4795,7 @@ func _build_conflict(body: Control) -> void:
 	_build_conflict_manpower(body, id, sides.is_empty())
 	_build_siege_garrison(body, id)
 
-	var del := DccWidgets.action(sec, "Delete conflict", func():
-		bridge.conflict_delete(id)
-		_conflict_id = -1
-		_conflicts_changed()
-		_rebuild())
+	var del := DccWidgets.action(sec, "Delete conflict", delete_conflict.bind(id))
 	del.tooltip_text = "Removes it from the map, the Military list and the next save."
 
 ## SP-4's "reads the numbers": each side's real manpower, from the same
@@ -4853,6 +4871,25 @@ func _conflict_set(id: int, fields: Dictionary) -> void:
 	_rebuild.call_deferred()
 
 ## The map layer and the Military list follow every edit.
+## IA-5 (G-14): deletes conflict `id` through `EngineBridge.conflict_delete` and redraws what showed it. The ONE delete every
+## door calls -- this panel's Conflict button, the context card's "Delete conflict" row and the Conflicts window's row -- so
+## the three can never disagree about what a delete clears. Leaves the panel's conflict context only when it showed `id`.
+func delete_conflict(id: int) -> void:
+	if not bridge.conflict_delete(id):
+		app.set_status("hint", "That conflict is not in this world any more.", "text_ghost")
+		return
+	if _conflict_id == id:
+		_conflict_id = -1
+	## A deleted conflict must not stay the selection: the card would offer Delete for a conflict that is gone.
+	if String(app.selection.get("kind", "")) == "conflict" and int(app.selection.get("id", -1)) == id:
+		app.clear_selection()
+	_conflicts_changed()
+	_rebuild()
+	## The Conflicts window lists it too; redraw it when it is open (it is built lazily, so it may not exist).
+	var cw = app.get("conflicts_window")
+	if cw != null and is_instance_valid(cw) and cw.visible:
+		cw._refresh()
+
 func _conflicts_changed() -> void:
 	var civ = app.workspace_panel("civilization") if app.has_method("workspace_panel") else null
 	if civ != null and civ.has_method("refresh_conflicts"):

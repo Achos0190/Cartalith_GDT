@@ -855,8 +855,9 @@ const ID_LIST_GPU_VRAM := ID_LIST_FIRST + 8 * ID_LIST_SPAN       ## Preferences 
 const ID_LIST_GPU_FALLBACK := ID_LIST_FIRST + 9 * ID_LIST_SPAN   ## Preferences ▸ Fallback when VRAM full, index into its names
 const ID_LIST_WORKSPACE := ID_LIST_FIRST + 10 * ID_LIST_SPAN     ## Window ▸ Workspace, index into `DccShell.DOMAINS`
 const ID_LIST_OPEN_WINDOWS := ID_LIST_FIRST + 11 * ID_LIST_SPAN  ## Window ▸ Open windows, index into `_open_windows`
+const ID_LIST_BOOKMARKS := ID_LIST_FIRST + 12 * ID_LIST_SPAN     ## Edit ▸ Bookmarks (IA-5), index into `DccApp.context_bookmarks`
 ## One past the last block. A new list popup takes the next block and moves this up.
-const ID_LIST_END := ID_LIST_FIRST + 12 * ID_LIST_SPAN
+const ID_LIST_END := ID_LIST_FIRST + 13 * ID_LIST_SPAN
 
 ## A fresh id for a row that runs nothing (see `ID_NO_COMMAND_FIRST`). Not stable across rebuilds, and need not
 ## be: such a row is never pinnable (`CommandIndex._why_not_pinnable`: disabled or a readout) and nothing
@@ -1877,7 +1878,7 @@ func _build_reset_generation(p: PopupMenu) -> void:
 		p.set_item_disabled(reset_idx, params_busy)
 		p.set_item_tooltip(reset_idx, RESET_BUSY_TIP if params_busy else RESET_ALL_TIP))
 
-## `full=false` on the tablet builds only the middle part (Cut…Cartwheel at the pointer): Undo/Redo/Undo history
+## `full=false` on the tablet builds only the middle part (Cut…Cartwheel at the pointer, then IA-5's bookmark rows): Undo/Redo/Undo history
 ## promote to ☰'s own top level -- see `_overflow()`. `full=true` (the default, and PC/phone's only call) adds
 ## them on top. Reset generation parameters and Reset one stage left Edit in IA-3 (Q4): they are File's WORLD band
 ## now, or the short tablet bar's World menu.
@@ -1886,8 +1887,65 @@ func _edit(p: PopupMenu, full: bool = true) -> void:
 		_build_undo_redo(p)
 		p.add_separator()
 	_build_edit_actions(p)
+	_build_bookmark_rows(p)
 	p.id_pressed.connect(_on_edit)
 	p.id_pressed.connect(_on_edit_selection)
+
+## IA-5 (Ruling IK, Q13, G-13): Edit ▸ Bookmark the selection (Ctrl+B, checked free against every `_bind_accelerator` and
+## key handler in `shell/` on 2026-11-30) and Edit ▸ Bookmarks ▸. Built in its own function so the IA-3 menu moves do not
+## touch it. Both run `DccApp.toggle_bookmark` / `DccApp.select`, the same calls the Recent & bookmarks module, the card's
+## Bookmark row and the Context panel's ☆ make; nothing here keeps a copy of the bookmarks.
+const ID_EDIT_BOOKMARK := 1300
+const ID_EDIT_BOOKMARKS_MENU := 1301
+## Said when Bookmark the selection runs with nothing a bookmark can hold selected.
+const BOOKMARK_NONE := "Select a settlement, faction, landmark, label, icon or point of interest to bookmark it."
+const ContextNoteScript := preload("res://shell/context_note.gd")
+
+func _build_bookmark_rows(p: PopupMenu) -> void:
+	p.add_separator()
+	_live(p, "Bookmark the selection", ID_EDIT_BOOKMARK, KEY_MASK_CTRL | KEY_B)
+	p.set_item_tooltip(p.item_count - 1, "Bookmarks the selected place, faction, landmark, label, icon or point of interest, or removes its bookmark. Saved in the world file.")
+	var bp := PopupMenu.new()
+	bp.name = "Bookmarks"
+	_shell.style_popup(bp)
+	bp.about_to_popup.connect(_refresh_bookmarks_menu.bind(bp))
+	bp.id_pressed.connect(_on_bookmark_pick)
+	p.add_child(bp)
+	p.add_submenu_item("Bookmarks", "Bookmarks", ID_EDIT_BOOKMARKS_MENU)
+	_refresh_bookmarks_menu(bp)
+	p.id_pressed.connect(_on_bookmark_row)
+
+## Edit ▸ Bookmark the selection. Ctrl+B typed into a text field (the note editor's bold) stays the field's.
+func _on_bookmark_row(id: int) -> void:
+	if id != ID_EDIT_BOOKMARK or _typed_into_field(id):
+		return
+	var sel: Dictionary = _host.selection
+	if sel.is_empty() or not ContextNoteScript.BINDABLE.has(String(sel.get("kind", ""))):
+		_host.set_status("hint", BOOKMARK_NONE, "text_ghost")
+		return
+	_host.toggle_bookmark(sel)
+
+## Edit ▸ Bookmarks ▸ rows, re-read on every open: one per bookmark, named as now, selecting it.
+func _refresh_bookmarks_menu(bp: PopupMenu) -> void:
+	bp.clear()
+	var marks: Array = _host.context_bookmarks
+	if marks.is_empty():
+		bp.add_item("No bookmark in this world", ID_LIST_BOOKMARKS)
+		bp.set_item_disabled(0, true)
+		return
+	for i in marks.size():
+		var m: Dictionary = marks[i]
+		var nm := String(m.get("name", ""))
+		if _host.right_dock_ctrl != null:
+			nm = String(_host.right_dock_ctrl.subject_name(m))
+		bp.add_item(nm if nm != "" else "%s %d" % [String(m["kind"]), int(m["id"])], ID_LIST_BOOKMARKS + 1 + i)
+
+func _on_bookmark_pick(id: int) -> void:
+	var i := id - ID_LIST_BOOKMARKS - 1
+	var marks: Array = _host.context_bookmarks
+	if i < 0 or i >= marks.size():
+		return
+	_host.select(String(marks[i]["kind"]), int(marks[i]["id"]))
 
 ## `WorldGen.reset_params`.
 const RESET_ALL_TIP := "Puts every generation parameter back to the app's own default. It does not regenerate: the settings are read once at the start of a run, so this changes what the next Generate builds and leaves the world on screen alone."

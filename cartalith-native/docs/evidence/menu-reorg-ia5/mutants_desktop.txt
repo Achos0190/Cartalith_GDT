@@ -1,0 +1,42 @@
+completed 
+IA5|FORM|asked=desktop booted=desktop dp=(1600.0, 900.0) canvas=(1600.0, 900.0)
+IA5|PASS|booted as desktop (asked desktop)
+IA5|PASS|a world is up (244 settlements)
+IA5|RING|world|37|N:Inspect,NE:Carve,NE/Canyon,NE/Valley,NE/River,NE/Lake,NE/Basin,NE/Coastline,E:Measure,E/Distance,E/Bearing,E/Area,E/Radius,E/Cross-section,E/Î” vertical,SE:Freehand,SE/Raise,SE/Lower,SE/Smooth,SE/Cliff,SE/Ridge,SE/Canyon,SE/Mesa,SE/Volcano,S:Undo,SW:Paint,SW/Biome,SW/Terrain,SW/Splat,W:Region,NW:Uplift,NW/Mountains,NW/Hills,NW/Ridge,NW/Plateau,NW/Cliff / Escarpment,NW/Volcano
+IA5|RING|civilization|25|N:Inspect,NE:Territory,NE/Add,NE/Subtract,E:Measure,E/Distance,E/Bearing,E/Area,E/Radius,E/Cross-section,E/Î” vertical,SE:Way,SE/Road,SE/Track,SE/Sea lane,SE/Ancient,S:Undo,SW:Route,W:Region,NW:Settle,NW/Metropolis,NW/City,NW/Town,NW/Village,NW/Hamlet
+IA5|RING|cartography|33|N:Inspect,NE:Icon,NE/Settlement,NE/Feature,NE/POI,NE/Custom,E:Measure,E/Distance,E/Bearing,E/Area,E/Radius,E/Cross-section,E/Î” vertical,SE:View,SE/No overlay (base map),SE/Elevation,SE/Temperature,SE/KÃ¶ppen climate,SE/Rainfall,SE/Wind,SE/Ocean currents,SE/Plates,S:Undo,SW:Style,SW/Natural Vibrant,SW/Default,SW/Antique,SW/Ink,SW/Watercolor,SW/Print,SW/All styles...,W:Region,NW:Label
+IA5|FAIL|CIVIL's Territory sub-ring holds Add, Subtract and Lasso
+IA5|FAIL|the ring's Territory â–¸ Lasso arms the lasso (armed inspect)
+IA5|KEYS|{ "B": "paint", "S": "settlement", "T": "territory", "â‡§T": "territory_lasso", "W": "way", "â‡§R": "route", "C": "pan", "I": "icon", "L": "label", "P": "poi", "V": "inspect", "M": "measure", "R": "region" }
+IA5|FAIL|C arms Conflict in CIVIL (armed pan)
+IA5|PASS|P arms Point of interest in CARTO (armed poi)
+IA5|REACH|{ "inspect": "ring Inspect", "measure": "ring Measure", "region": "ring Region", "sculpt": "ring Freehand", "paint": "ring Paint", "settlement": "ring Settle", "territory": "ring Territory", "way": "ring Way", "route": "ring Route", "label": "ring Label", "icon": "ring Icon", "territory_lasso": "key", "poi": "key" }
+IA5|FAIL|tools reachable from the ring or a key: 13 of 14 (missing ["conflict"])
+IA5|PASS|in WORLD, C and P arm nothing (armed pan)
+IA5|PASS|a settlement whose card offers Select culture exists (0)
+IA5|PASS|Select culture is an Object row (section object)
+IA5|FAIL|the Bookmark row is in Info (section absent)
+IA5|NOTE|this world has no city-state seat; Make this sphere a faction not exercised
+IA5|HOLD|cell 293.5,212.5 at (845.0, 592.6525)
+IA5|CARD|settlement 0|["Sevjuniana Â· capital", "", "Select â€” 2 objects here", "OBJECT", "Rename Sevjunianaâ€¦", "Edit Sevjuniana", "Move viewer to Sevjuniana", "Open in city viewerâ€¦", "Select culture: Imperial", "Open Aureliaâ€¦", "Claim for Aurelia", "Political history of Aurelia", "Delete Sevjuniana", "NOTE", "Noteâ€¦", "PLACE HERE", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event to timeline here", "GO / MEASURE", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "INFO", "Copy coordinate", "Info here (settlement & ecology)", "Ask about this"]
+IA5|FAIL|the drawn card offers â˜† Bookmark
+IA5|PASS|the drawn card offers Select culture
+IA5|HOLD|cell 300.5,219.5 at (847.8232, 608.3171)
+IA5|PASS|the card on bare ground offers Start conflict here (rows ["Here", "", "OBJECT", "Open Aureliaâ€¦", "Claim for Aurelia", "Political history of Aurelia", "PLACE HERE", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event to timeline here", "GO / MEASURE", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "INFO", "Copy coordinate", "Info here (settlement & ecology)"])
+IA5|PASS|Start conflict here arms Conflict with one draft point (armed conflict, 1 points)
+IA5|PASS|three conflicts recorded ([1, 2, 3])
+IA5|PASS|the Conflict context shows its Delete conflict button
+IA5|PASS|door 1 (the Conflict context's button) deleted exactly #1 (left [2, 3])
+IA5|PASS|the conflict is the selection ({ "kind": "conflict", "id": 2 })
+IA5|HOLD|cell 302.5,221.5 at (852.2988, 612.7927)
+IA5|FAIL|the card offers Delete conflict while a conflict is selected
+IA5|FAIL|door 2 (the card row) deleted exactly #2 (left [2, 3])
+IA5|FAIL|the deleted conflict is no longer the selection ({ "kind": "conflict", "id": 2 })
+IA5|FAIL|the Conflicts window's row for #3 has Delete
+IA5|FAIL|door 3 (the Conflicts window row) deleted #3 (left [2, 3])
+IA5|FAIL|the Conflicts window lists exactly what remains ([2, 3])
+IA5|FAIL|Ctrl+B toggles the selection's bookmark (false -> false)
+IA5|FAIL|Edit â–¸ Bookmarks â–¸ lists Arcjunjunlucforum (["No bookmark in this world"])
+FAIL ctx.error: click_popup_item: no enabled row 'Arcjunjunlucforum' in Bookmarks (rows: No bookmark in this world)
+IA5|FAIL|picking it selects the bookmarked settlement ({ "kind": "settlement", "id": 2 })
+IA5|DONE fails=15

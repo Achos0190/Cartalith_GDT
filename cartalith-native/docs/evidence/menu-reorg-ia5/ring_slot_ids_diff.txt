@@ -1,0 +1,4 @@
+Ring slot ids per domain (ContextBroker.ring_collect), origin/main d1b23630 vs IA-5; phone run and desktop run agree: True
+cartography: before 33, after 33; added []; removed []
+civilization: before 25, after 26; added ['NE/Lasso']; removed []
+world: before 37, after 37; added []; removed []

@@ -1,0 +1,8 @@
+#!/bin/sh
+# usage: run.sh <src cartalith-native> <root> <outdir> <tag> <form>
+G="C:/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+SRC=$1; ROOT=$2; OUT=$3; TAG=$4; FORM=$5
+rm -rf "$ROOT/appdata" "$ROOT/localappdata"
+env IA5_SRC=$SRC/godot-project/.. IA5_FORM=$FORM python -I C:/cw/ia5_scratch/fd.py "$G" --shell $FORM res://tools/ia5_ring_card_drive.gd \
+  --dll C:/cw/ia5_scratch/dll/cartalith_godot.dll --out "$OUT/$TAG" --root "$ROOT" --timeout 420 > "$OUT/$TAG.txt" 2>&1
+echo "$TAG exit $?"

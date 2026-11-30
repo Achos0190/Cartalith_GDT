@@ -327,6 +327,20 @@ func _add_row(c: Dictionary, names: Dictionary, year: int) -> void:
 			l.tooltip_text = String(spec[0])
 			l.mouse_filter = Control.MOUSE_FILTER_PASS
 			row.add_child(l)
+	## IA-5 (G-14): the row's Delete, the third door to `RightDock.delete_conflict` (the Conflict context's button and the
+	## context card's row are the others), so all three clear the same state. It redraws this list itself when open.
+	var del := Button.new()
+	del.name = "CfDelete"
+	del.text = "Delete"
+	del.flat = true
+	del.focus_mode = Control.FOCUS_NONE
+	del.add_theme_color_override("font_color", DccTheme.c("warn"))
+	del.add_theme_font_size_override("font_size", DccTheme.FS_TINY)
+	if DccTheme.is_tablet():
+		del.custom_minimum_size.y = DccTheme.role_px("row_min_h")
+	del.tooltip_text = "Removes %s from the map, the Military list and the next save." % nm
+	del.pressed.connect(func() -> void: _host.right_dock_ctrl.delete_conflict(id))
+	row.add_child(del)
 	_body.add_child(DccTheme.rule())
 
 ## Selects conflict `id` (`app.open_conflict`: the right dock's Conflict

@@ -1,0 +1,16 @@
+25c25
+< ADDON = pathlib.Path(__file__).resolve().parents[1] / "godot-project" / "addons" / "fennara"
+---
+> ADDON = pathlib.Path(os.environ["IA5_SRC"]) / "godot-project" / "addons" / "fennara"
+31c31
+<          "phone": ["--resolution", "450x975", "--", "--force-touch", "--density", "1.094"]}
+---
+>          "phone": ["--resolution", "450x975", "--", "--force-touch", "--density", "1.171875"]}
+79c79
+<         src = pathlib.Path(__file__).resolve().parents[1] / "godot-project"
+---
+>         src = pathlib.Path(os.environ["IA5_SRC"]) / "godot-project"
+88c88
+<     shutil.copytree(pathlib.Path(__file__).resolve().parents[1] / "godot-project" / "tools", proj / "tools", dirs_exist_ok=True,
+---
+>     shutil.copytree(pathlib.Path(os.environ["IA5_SRC"]) / "godot-project" / "tools", proj / "tools", dirs_exist_ok=True,

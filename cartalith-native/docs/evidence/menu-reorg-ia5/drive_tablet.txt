@@ -1,0 +1,36 @@
+completed 
+IA5|FORM|asked=tablet booted=tablet dp=(1684.0, 1000.0) canvas=(1684.0, 1000.0)
+IA5|PASS|booted as tablet (asked tablet)
+IA5|PASS|a world is up (244 settlements)
+IA5|RING|world|37|N:Inspect,NE:Carve,NE/Canyon,NE/Valley,NE/River,NE/Lake,NE/Basin,NE/Coastline,E:Measure,E/Distance,E/Bearing,E/Area,E/Radius,E/Cross-section,E/Î” vertical,SE:Freehand,SE/Raise,SE/Lower,SE/Smooth,SE/Cliff,SE/Ridge,SE/Canyon,SE/Mesa,SE/Volcano,S:Undo,SW:Paint,SW/Biome,SW/Terrain,SW/Splat,W:Region,NW:Uplift,NW/Mountains,NW/Hills,NW/Ridge,NW/Plateau,NW/Cliff / Escarpment,NW/Volcano
+IA5|RING|civilization|26|N:Inspect,NE:Territory,NE/Add,NE/Subtract,NE/Lasso,E:Measure,E/Distance,E/Bearing,E/Area,E/Radius,E/Cross-section,E/Î” vertical,SE:Way,SE/Road,SE/Track,SE/Sea lane,SE/Ancient,S:Undo,SW:Route,W:Region,NW:Settle,NW/Metropolis,NW/City,NW/Town,NW/Village,NW/Hamlet
+IA5|RING|cartography|33|N:Inspect,NE:Icon,NE/Settlement,NE/Feature,NE/POI,NE/Custom,E:Measure,E/Distance,E/Bearing,E/Area,E/Radius,E/Cross-section,E/Î” vertical,SE:View,SE/No overlay (base map),SE/Elevation,SE/Temperature,SE/KÃ¶ppen climate,SE/Rainfall,SE/Wind,SE/Ocean currents,SE/Plates,S:Undo,SW:Style,SW/Natural Vibrant,SW/Default,SW/Antique,SW/Ink,SW/Watercolor,SW/Print,SW/All styles...,W:Region,NW:Label
+IA5|PASS|CIVIL's Territory sub-ring holds Add, Subtract and Lasso
+IA5|PASS|the ring's Territory â–¸ Lasso arms the lasso (armed territory_lasso)
+IA5|PASS|a settlement whose card offers Select culture exists (0)
+IA5|PASS|Select culture is an Object row (section object)
+IA5|PASS|the Bookmark row is in Info (section info)
+IA5|NOTE|this world has no city-state seat; Make this sphere a faction not exercised
+IA5|HOLD|cell 293.5,212.5 at (866.0, 654.2897)
+IA5|CARD|settlement 0|["Sevjuniana Â· capital", "", "Select â€” 2 objects here", "OBJECT", "Rename Sevjunianaâ€¦", "Edit Sevjuniana", "Move viewer to Sevjuniana", "Open in city viewerâ€¦", "Select culture: Imperial", "Open Aureliaâ€¦", "Claim for Aurelia", "Political history of Aurelia", "Delete Sevjuniana", "NOTE", "Noteâ€¦", "PLACE HERE", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event to timeline here", "GO / MEASURE", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "INFO", "Copy coordinate", "Info here (settlement & ecology)", "Ask about this", "â˜† Bookmark"]
+IA5|PASS|the drawn card offers â˜† Bookmark
+IA5|PASS|the drawn card offers Select culture
+IA5|PASS|pressing the card's Bookmark bookmarks the settlement
+IA5|PASS|the Context panel's header reads â˜… after the card's door (â˜…)
+IA5|PASS|the header â˜† removes it again and reads â˜†
+IA5|HOLD|cell 293.5,212.5 at (866.0, 654.2897)
+IA5|PASS|the card on bare ground offers Start conflict here (rows ["Sevjuniana Â· capital", "", "Select â€” 2 objects here", "OBJECT", "Rename Sevjunianaâ€¦", "Edit Sevjuniana", "Move viewer to Sevjuniana", "Open in city viewerâ€¦", "Select culture: Imperial", "Open Aureliaâ€¦", "Claim for Aurelia", "Political history of Aurelia", "Delete Sevjuniana", "NOTE", "Noteâ€¦", "PLACE HERE", "Drop settlement here", "Start way here", "Start route here", "Start conflict here", "Add event to timeline here", "GO / MEASURE", "Centre view here", "Measure from here", "Plan journey from here", "Journey to here", "INFO", "Copy coordinate", "Info here (settlement & ecology)", "Ask about this", "â˜† Bookmark"])
+IA5|PASS|Start conflict here arms Conflict with one draft point (armed conflict, 1 points)
+IA5|PASS|three conflicts recorded ([1, 2, 3])
+IA5|PASS|the Conflict context shows its Delete conflict button
+IA5|PASS|door 1 (the Conflict context's button) deleted exactly #1 (left [2, 3])
+IA5|PASS|the conflict is the selection ({ "kind": "conflict", "id": 2 })
+IA5|HOLD|cell 293.5,212.5 at (866.0, 654.2897)
+IA5|NOTE|no card after the first hold at (866.0, 654.2897); holding again
+IA5|PASS|the card offers Delete conflict while a conflict is selected
+IA5|PASS|door 2 (the card row) deleted exactly #2 (left [3])
+IA5|PASS|the deleted conflict is no longer the selection ({  })
+IA5|PASS|the Conflicts window's row for #3 has Delete
+IA5|PASS|door 3 (the Conflicts window row) deleted #3 (left [])
+IA5|PASS|the Conflicts window lists exactly what remains ([])
+IA5|DONE fails=0

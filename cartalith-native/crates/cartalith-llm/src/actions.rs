@@ -646,6 +646,9 @@ pub const CONTEXT_REVIEW: &[(&str, ActionKind, Effect, bool, &str)] = &[
     // 8fcab5fc (MS-5): the lead verb on empty ground. Handler read 2026-11-11: `app.arm_tool("sculpt")` only; it arms the tool and
     // draws nothing (a stamp needs a drag), like `carto.region_start`. No map point is taken.
     ("world.sculpt_here", ActionKind::Edit, Effect::View, false, "Arm the Sculpt tool; nothing changes until a drag stamps the terrain."),
+    // IA-5 (Ruling IK, Q6). Handler read 2026-11-30: `app.arm_tool("conflict")` then the tool's own `_conflict_click` at the
+    // point, a draft point only; nothing is recorded until Commit or Escape, like `civ.start_way`.
+    ("civ.start_conflict", ActionKind::Edit, Effect::View, true, "Start drawing a conflict at a point; nothing is recorded until it is committed."),
 ];
 
 /// AC-5: the descriptions of rows and context actions that are LISTED but not reviewed to run
@@ -656,6 +659,9 @@ pub const CONTEXT_REVIEW: &[(&str, ActionKind, Effect, bool, &str)] = &[
 /// `ac5_no_entry_has_a_derived_description_on_the_real_rows` fails when a real row is missing here, and
 /// `ac5_descriptions_are_real_sentences` fails on a placeholder shape.
 pub const DESC_ONLY: &[(&str, &str)] = &[
+    // IA-5: civilization_workspace.gd context row -> `DccApp.promote_sphere` (makes a city-state and its aligned places a
+    // new faction; an engine write, undoable, so listed and not reviewed to run).
+    ("civ.promote_sphere", "Make a city-state and the places aligned to it a new faction, with the sphere's land."),
     // menus.gd: ID_AP_PACK_META -> _open_pack_metadata (name, author, licence fields; written to pack.json on export).
     ("menu:ap_pack_meta", "Edit the asset pack's name, author and licence; they are written into pack.json on the next pack export."),
     // asset_library_window.gd::_on_validate (AssetValidator's ordered warning list).
@@ -723,6 +729,9 @@ pub const TOOL_REVIEW: &[(&str, &str)] = &[
     ("way", "Arm Way: click points to draw a road or path."),
     ("route", "Arm Route: click points to draw a travel route."),
     ("territory", "Arm Territory: draw a faction's territory outline."),
+    // IA-5 (Ruling IK): the lasso entered the static scan through the ring's `app.arm_tool("territory_lasso")`. Read at
+    // `civilization_workspace.gd` (`_lasso_click` adds a corner, `_lasso_commit` claims the ring for the chosen faction).
+    ("territory_lasso", "Arm Territory lasso: click corners round an area, then commit to claim it for a faction."),
     ("journey", "Arm Journey: click stops to plan a journey."),
     ("conflict", "Arm Conflict: draw a conflict on the map."),
     ("label", "Arm Label: click the map to place a text label."),
@@ -1144,7 +1153,7 @@ impl Builder {
             let home = match t {
                 "sculpt" | "paint" | "region" => "world/tools",
                 "measure" | "inspect" => "map/tools",
-                "settlement" | "way" | "route" | "territory" | "journey" => "civil/tools",
+                "settlement" | "way" | "route" | "territory" | "territory_lasso" | "journey" => "civil/tools",
                 "conflict" => "story/tools",
                 "label" | "icon" | "poi" => "carto/tools",
                 _ => "map/tools",

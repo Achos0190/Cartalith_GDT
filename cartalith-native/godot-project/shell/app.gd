@@ -1598,6 +1598,9 @@ func toggle_bookmark(subject: Dictionary) -> void:
 			"name": String(right_dock_ctrl.subject_name(subject)) if right_dock_ctrl != null else ""})
 	bridge.mark_world_dirty()
 	refresh_context_modules()
+	## IA-5: the panel header's ☆ re-reads the state after any door (card row, Edit ▸ Bookmark the selection, module).
+	if right_dock_ctrl != null:
+		right_dock_ctrl.refresh_bookmark_star()
 
 ## PC-10. The `BOOKMARKS_SLOT` document, or "" when there is no bookmark (so no member is written).
 func bookmarks_document() -> String:
