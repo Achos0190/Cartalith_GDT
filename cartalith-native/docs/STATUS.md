@@ -20,12 +20,13 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-3 of 3D-8;
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.11.30-003** (`cartalith-native/godot-project/version.txt`), built 2026-11-30
-  from `8dd62d13` (Ruling IL, IA-0 to IA-7, TL-5's `urban_snap_inputs`, the civ rows, BK batches to 37 and the Context
-  panel's new-world fix): release APK (Gradle route, Godot debug keystore, `apksigner` v2 `CN=Godot`, its `.so` equal
-  to the stripped fresh build) and the self-signed installer `Cartalith-Setup-v.26.11.30-003.exe`, both in the drop
-  folder (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Not installed on any device. Builds are made only
-  when the owner asks.
+- **Build.** The latest build is **v.26.11.30-004** (`cartalith-native/godot-project/version.txt`), built 2026-11-30
+  from `8fbda457`: since -003 it adds the phone menu scaling fix (`9a897f03`), opening a world without building the
+  markers' table on the main thread (`5ba227bc`), the improvedAgrarian levy (`f2790b06`), Ruling IM (`972c73eb`),
+  Ruling IO (`e3220679`) and Ruling IN item 4 (`a879e3cc`); the hull table build was not in yet. Release APK (Gradle
+  route, Godot debug keystore, `apksigner` v2 `CN=Godot`, its `.so` equal to the stripped fresh build) and the
+  self-signed installer `Cartalith-Setup-v.26.11.30-004.exe`, both in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15)
+  and md5-verified there. Not installed on any device. Builds are made only when the owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-11-30 (`19a33ca7`'s Rust, run with the phone scaling fix): 295 result lines, 9 355 passed, 0 failed, 211 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
