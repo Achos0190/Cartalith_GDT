@@ -85,6 +85,10 @@ mod way_join_census;
 // search on the generated worlds; an ignored measurement.
 #[cfg(test)]
 mod way_drag_window_census;
+// Ruling IM (2026-11-29), IM-0: river legs' current and drawn-line km measured on
+// the default worlds; an ignored measurement that pins nothing.
+#[cfg(test)]
+mod river_leg_current_census;
 mod campaign_bridge;
 mod civ_military_bridge;
 mod civ_roster_bridge;

@@ -227,6 +227,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   where its figures came from.
 - **Open:** road crossings on low-flow cells (Ruling FF leftover). The guided way-drag commit cost is fixed: see
   "ET-D4 commit cost: one grid per commit, windowed legs".
+- **Ruling IM** (river legs' current and drawn-line km): measured and scoped, nothing built; see "Ruling IM: river-leg
+  current measured and scoped".
 - History: `archive/STATUS_2026-11-29.md` ("Shared road trunks (Ruling EU item 1)", "The planner joins ways …",
   Journey Planner and Travel Library groups).
 
@@ -533,6 +535,20 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling IM: river-leg current measured and scoped (2026-11-30)
+
+IM-0 only; no product code changed. `RIVER_LEG_CURRENT_SCOPE.md` (milestones IM-1 to IM-6, bars B1-B10, owner questions
+Q1-Q8 with defaults); harness `cartalith-godot/src/river_leg_current_census.rs` (`measure_river_leg_current`,
+`#[ignore]`, pins nothing); logs `docs/evidence/river-leg-current-2026-11-30/`. On the default worlds (seeds 483920,
+912345, 246371, 83744, 51203 at 384 x 246, and 483920, 912345 at 2048 x 1311, 800 km): a channel stage's current
+comes from discharge (`JpWorld::channel_score`), not slope, and reads Strong on 81-93 % of navigable km and Neutral on
+0 km; slope plays no part; 51 of 51 offers recommend the Longship. The drawn curve is 0.98-1.00 of the grid length
+smoothed and 1.02-1.06 with the meander, and the planner walks the drawn rivers a cell to the side: 55-66 % of its
+navigable cells are a drawn river's cell, 95-100 % within one cell of one. At 2048 wide 56-62 % of navigable km steps
+onto a cell no lower (mostly exactly equal field values, none from the sea-level clamp) and 31-43 % is still level over
+a 100 km reach, so the scope's slope is a ladder (reach, then to the run's mouth, then a labelled floor) and the flats'
+cause is IM-1's first question.
 
 ### TL-5's arm64 town: inputs at stored precision (2026-11-30)
 

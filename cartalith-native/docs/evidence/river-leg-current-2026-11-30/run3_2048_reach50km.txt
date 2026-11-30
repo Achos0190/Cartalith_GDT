@@ -1,0 +1,133 @@
+
+running 1 test
+test river_leg_current_census::measure_river_leg_current ... 
+=== seed 483920 2048x1311 800 km (cell 0.39 km), peak 5407 m, river threshold 1073.97
+navigable channel km 1829; bed gradient <= 0 (flat) on 1142 km (62.4 %); over a 50 km reach <= 0 on 717 km (39.2 %)
+today, straight downstream (upstream mirrors it), km [Strong | Mild | Neutral] by order:
+  order 3: 1262 km  [963 | 299 | 0]  neutral 0.0 %  Q/T p10 14.48 p50 26.40 p90 54.13  grad m/km p10 0.00 p50 0.00 p90 14.32  Manning v m/s p10 0.10 p50 0.13 p90 3.98
+  order 4: 545 km  [545 | 0 | 0]  neutral 0.0 %  Q/T p10 79.60 p50 134.63 p90 182.43  grad m/km p10 -0.17 p50 0.00 p90 10.89  Manning v m/s p10 0.14 p50 0.16 p90 4.90
+  order 5: 22 km  [22 | 0 | 0]  neutral 0.0 %  Q/T p10 375.00 p50 375.62 p90 378.62  grad m/km p10 0.00 p50 0.00 p90 0.00  Manning v m/s p10 0.21 p50 0.21 p90 0.21
+  order 6+: 0 km  [0 | 0 | 0]  neutral 0.0 %  Q/T -  grad m/km -  Manning v m/s -
+  order 3 over a 50 km reach: grad m/km p10 0.00 p50 0.84 p90 12.74  Manning v m/s p10 0.10 p50 1.03 p90 3.58
+  order 4 over a 50 km reach: grad m/km p10 0.00 p50 0.04 p90 10.51  Manning v m/s p10 0.15 p50 0.32 p90 5.16
+  order 5 over a 50 km reach: grad m/km p10 0.00 p50 0.00 p90 0.00  Manning v m/s p10 0.21 p50 0.21 p90 0.21
+  order 6+ over a 50 km reach: grad m/km -  Manning v m/s -
+by Q/T bin (upper edges [2.49, 5.0, 19.1, 147.0, inf]), km [Strong | Mild | Neutral]:
+  Q/T <   2.49: [0 | 0 | 0]
+  Q/T <      5: [0 | 0 | 0]
+  Q/T <   19.1: [0 | 299 | 0]
+  Q/T <    147: [1333 | 0 | 0]
+  Q/T <    inf: [197 | 0 | 0]
+slope-only condition (jp_river_condition, the fallback), downstream km: ["Strong Downstream 30", "Mild Downstream 524", "Neutral 1251", "Mild Upstream 23", "Strong Upstream 1"]
+bed gradient km by bin (upper edges m/km [0.0, 0.1, 0.5, 2.0, 8.0, 35.0, inf]): ["1142", "4", "12", "33", "84", "524", "30"]
+drawn runs 580: drawn length / grid length by run order [<3 | 3 | 4 | 5+] (smooth, meandered):
+  bin 0: grid 7098 km  smooth 0.996  meander 1.060
+  bin 1: grid 5029 km  smooth 0.995  meander 1.060
+  bin 2: grid 3055 km  smooth 0.995  meander 1.061
+  bin 3: grid 218 km  smooth 0.993  meander 1.048
+planner navigable cells 3956: on a drawn run's traced cell 2408 (60.9 %), within one cell of one 3876 (98.0 %)
+routes 12: per route, candidates (dir, channel km, today's condition, drawn km) then offers
+  #0 Sevjuniana->Ulpaurluciana cand Upstream 38.8 km (route 35.7, eta 0.92) today Strong Upstream (score -0.95) | drawn smooth 15.6 meander 17.2 over grid 16.0 (6/85 cells on one run)
+  #0 Sevjuniana->Ulpaurluciana cand Upstream 5.9 km (route 8.9, eta 1.52) today Strong Upstream (score -0.94) | drawn smooth 1.2 meander 1.3 over grid 1.2 (4/14 cells on one run)
+  #0 Sevjuniana->Ulpaurluciana OFFER Upstream ["River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta"] ["Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream"] | 38.8 km | total by Longship, saves 1.00 d
+  #1 Arcnovimpica->Ulpaurluciana cand Downstream 55.6 km (route 41.1, eta 0.74) today Strong Downstream (score 0.73) | drawn smooth 38.8 meander 41.5 over grid 39.0 (30/121 cells on one run)
+  #1 Arcnovimpica->Ulpaurluciana OFFER Downstream ["River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta"] ["Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream"] | 55.6 km | total by Longship, saves 2.27 d
+  #2 Arcnovimpica->Tibvaloctflavica: no offer (No navigable river along this route saves time for this party.)
+  #3 Ovaanwemill->Ulabrynvesmill cand Downstream 19.0 km (route 14.5, eta 0.77) today Strong Downstream (score 1.00) | drawn smooth 18.5 meander 20.2 over grid 18.6 (34/40 cells on one run)
+  #3 Ovaanwemill->Ulabrynvesmill: no offer (No navigable river along this route saves time for this party.)
+  #4 Kadzafirskadir->Wahhardahnomarwell cand Upstream 56.6 km (route 48.2, eta 0.85) today Strong Upstream (score -0.69) | drawn smooth 58.1 meander 61.8 over grid 58.8 (102/123 cells on one run)
+  #4 Kadzafirskadir->Wahhardahnomarwell cand Downstream 10.2 km (route 7.7, eta 0.76) today Strong Downstream (score 0.98) | drawn smooth 10.7 meander 11.4 over grid 11.0 (18/23 cells on one run)
+  #4 Kadzafirskadir->Wahhardahnomarwell OFFER Upstream ["River with Shallows", "River with Shallows", "River with Shallows", "River with Shallows"] ["Mild Upstream", "Mild Upstream", "Mild Upstream", "Mild Upstream"] | 56.6 km | total by Longship, saves 0.63 d
+  #5 Sevjuniana->Arcnovimpica cand Upstream 62.5 km (route 46.7, eta 0.75) today Strong Upstream (score -0.78) | drawn smooth 33.0 meander 35.0 over grid 33.2 (21/137 cells on one run)
+  #5 Sevjuniana->Arcnovimpica cand Upstream 38.8 km (route 35.7, eta 0.92) today Strong Upstream (score -0.95) | drawn smooth 15.6 meander 17.2 over grid 16.0 (6/85 cells on one run)
+  #5 Sevjuniana->Arcnovimpica cand Upstream 3.1 km (route 7.8, eta 2.56) today Strong Upstream (score -0.62) | drawn smooth 1.6 meander 1.7 over grid 1.7 (5/8 cells on one run)
+  #5 Sevjuniana->Arcnovimpica OFFER Upstream ["River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta"] ["Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Mild Upstream", "Strong Upstream", "Mild Upstream", "Strong Upstream", "Strong Upstream", "Mild Upstream", "Mild Upstream", "Mild Upstream"] | 62.5 km | total by Longship, saves 0.72 d
+  #5 Sevjuniana->Arcnovimpica OFFER Upstream ["River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta"] ["Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream"] | 38.8 km | total by Longship, saves 1.00 d
+  #6 Thorngrimstokpeak->Gormhurnandbrukward cand Upstream 10.2 km (route 7.6, eta 0.74) today Strong Upstream (score -0.63) | drawn smooth 10.3 meander 10.8 over grid 10.4 (20/23 cells on one run)
+  #6 Thorngrimstokpeak->Gormhurnandbrukward: no offer (No navigable river along this route saves time for this party.)
+  #7 Thorndunthornbaldstone->Thorngrimstokpeak cand Upstream 4.5 km (route 3.7, eta 0.82) today Strong Upstream (score -0.73) | drawn smooth 2.1 meander 2.2 over grid 2.0 (5/10 cells on one run)
+  #7 Thorndunthornbaldstone->Thorngrimstokpeak OFFER Upstream ["River Delta"] ["Strong Upstream"] | 4.5 km | total by Longship, saves 0.08 d
+  #8 Ulpaurluciana->Tibvaloctflavica cand Upstream 56.0 km (route 40.8, eta 0.73) today Strong Upstream (score -0.73) | drawn smooth 38.8 meander 41.5 over grid 39.0 (30/122 cells on one run)
+  #8 Ulpaurluciana->Tibvaloctflavica OFFER Upstream ["River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta"] ["Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Mild Upstream", "Strong Upstream", "Mild Upstream", "Strong Upstream", "Strong Upstream", "Mild Upstream", "Mild Upstream", "Mild Upstream", "Mild Upstream", "Mild Upstream"] | 56.0 km | total by Longship, saves 0.24 d
+  #9 Ovaanwemill->Elymiramiramill cand Upstream 41.6 km (route 32.1, eta 0.77) today Strong Upstream (score -0.78) | drawn smooth 41.7 meander 43.6 over grid 42.5 (70/91 cells on one run)
+  #9 Ovaanwemill->Elymiramiramill cand Upstream 27.8 km (route 26.2, eta 0.94) today Strong Upstream (score -0.84) | drawn smooth 23.3 meander 25.2 over grid 23.3 (37/58 cells on one run)
+  #9 Ovaanwemill->Elymiramiramill cand Upstream 25.7 km (route 21.7, eta 0.84) today Strong Upstream (score -0.93) | drawn smooth 23.4 meander 25.2 over grid 23.6 (45/56 cells on one run)
+  #9 Ovaanwemill->Elymiramiramill OFFER Upstream ["Moderate River", "Moderate River"] ["Strong Upstream", "Mild Upstream"] | 27.8 km | total by Longship, saves 0.18 d
+  #10 Hurngarngarnhaskcairn->Gormhurnandbrukward cand Upstream 140.1 km (route 103.3, eta 0.74) today Strong Upstream (score -0.74) | drawn smooth 69.1 meander 73.6 over grid 69.4 (65/300 cells on one run)
+  #10 Hurngarngarnhaskcairn->Gormhurnandbrukward cand Upstream 25.5 km (route 18.8, eta 0.74) today Strong Upstream (score -0.68) | drawn smooth 17.4 meander 18.6 over grid 17.5 (31/56 cells on one run)
+  #10 Hurngarngarnhaskcairn->Gormhurnandbrukward cand Upstream 9.4 km (route 6.9, eta 0.73) today Strong Upstream (score -1.00) | drawn smooth 1.2 meander 1.2 over grid 1.1 (3/21 cells on one run)
+  #10 Hurngarngarnhaskcairn->Gormhurnandbrukward: no offer (No navigable river along this route saves time for this party.)
+  #11 Elymiramiramill->Thorngrimstokpeak cand Upstream 12.3 km (route 9.1, eta 0.74) today Strong Upstream (score -0.75) | drawn smooth 11.3 meander 12.4 over grid 11.3 (20/27 cells on one run)
+  #11 Elymiramiramill->Thorngrimstokpeak: no offer (No navigable river along this route saves time for this party.)
+candidates by dir (n, channel km): ["Downstream 3 85", "Upstream 16 559"]
+candidate km by dir and today's condition: ["Downstream Strong Downstream 85", "Upstream Strong Upstream 559"]
+candidates: channel km 643; on a drawn run 552/1400 cells (39.4 %); matched span grid 436 km, drawn smooth 432 km (0.990), meander 462 km (1.059); per-stretch meander/grid p10 1.03 p50 1.06 p90 1.08
+offers 8 by dir [("Downstream", 1), ("Upstream", 7)]
+
+=== seed 912345 2048x1311 800 km (cell 0.39 km), peak 4772 m, river threshold 1073.97
+navigable channel km 1968; bed gradient <= 0 (flat) on 1105 km (56.1 %); over a 50 km reach <= 0 on 829 km (42.1 %)
+today, straight downstream (upstream mirrors it), km [Strong | Mild | Neutral] by order:
+  order 3: 1315 km  [1028 | 287 | 0]  neutral 0.0 %  Q/T p10 14.04 p50 29.83 p90 103.21  grad m/km p10 -0.00 p50 0.00 p90 12.64  Manning v m/s p10 0.10 p50 0.16 p90 3.85
+  order 4: 550 km  [550 | 0 | 0]  neutral 0.0 %  Q/T p10 69.51 p50 174.06 p90 203.80  grad m/km p10 -0.10 p50 0.00 p90 12.64  Manning v m/s p10 0.13 p50 0.17 p90 6.14
+  order 5: 104 km  [104 | 0 | 0]  neutral 0.0 %  Q/T p10 488.38 p50 573.42 p90 627.55  grad m/km p10 0.00 p50 0.00 p90 0.00  Manning v m/s p10 0.22 p50 0.23 p90 0.24
+  order 6+: 0 km  [0 | 0 | 0]  neutral 0.0 %  Q/T -  grad m/km -  Manning v m/s -
+  order 3 over a 50 km reach: grad m/km p10 0.00 p50 0.92 p90 22.18  Manning v m/s p10 0.11 p50 1.04 p90 4.85
+  order 4 over a 50 km reach: grad m/km p10 0.00 p50 0.00 p90 12.21  Manning v m/s p10 0.13 p50 0.18 p90 6.03
+  order 5 over a 50 km reach: grad m/km p10 0.00 p50 0.00 p90 0.00  Manning v m/s p10 0.22 p50 0.23 p90 0.24
+  order 6+ over a 50 km reach: grad m/km -  Manning v m/s -
+by Q/T bin (upper edges [2.49, 5.0, 19.1, 147.0, inf]), km [Strong | Mild | Neutral]:
+  Q/T <   2.49: [0 | 0 | 0]
+  Q/T <      5: [0 | 0 | 0]
+  Q/T <   19.1: [1 | 287 | 0]
+  Q/T <    147: [1245 | 0 | 0]
+  Q/T <    inf: [436 | 0 | 0]
+slope-only condition (jp_river_condition, the fallback), downstream km: ["Strong Downstream 42", "Mild Downstream 580", "Neutral 1324", "Mild Upstream 21", "Strong Upstream 0"]
+bed gradient km by bin (upper edges m/km [0.0, 0.1, 0.5, 2.0, 8.0, 35.0, inf]): ["1105", "16", "26", "57", "142", "580", "42"]
+drawn runs 651: drawn length / grid length by run order [<3 | 3 | 4 | 5+] (smooth, meandered):
+  bin 0: grid 7277 km  smooth 0.996  meander 1.061
+  bin 1: grid 4254 km  smooth 0.995  meander 1.059
+  bin 2: grid 2470 km  smooth 0.995  meander 1.059
+  bin 3: grid 1700 km  smooth 0.994  meander 1.059
+planner navigable cells 4265: on a drawn run's traced cell 2357 (55.3 %), within one cell of one 4063 (95.3 %)
+routes 12: per route, candidates (dir, channel km, today's condition, drawn km) then offers
+  #0 Abedomarmarch->Zafashkadrest cand Downstream 51.4 km (route 41.7, eta 0.81) today Strong Downstream (score 1.00) | drawn smooth 38.8 meander 42.1 over grid 38.8 (18/118 cells on one run)
+  #0 Abedomarmarch->Zafashkadrest OFFER Downstream ["River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta"] ["Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream"] | 51.4 km | total by Longship, saves 2.06 d
+  #1 Hurngarngarnhaskcairn->Dagrdagrkrunstokward cand Upstream 23.7 km (route 18.7, eta 0.79) today Strong Upstream (score -1.00) | drawn smooth 19.4 meander 21.0 over grid 19.3 (10/53 cells on one run)
+  #1 Hurngarngarnhaskcairn->Dagrdagrkrunstokward cand Upstream 4.6 km (route 3.1, eta 0.67) today Strong Upstream (score -0.77) | drawn smooth 6.7 meander 7.1 over grid 6.8 (2/10 cells on one run)
+  #1 Hurngarngarnhaskcairn->Dagrdagrkrunstokward: no offer (No navigable river along this route saves time for this party.)
+  #2 Welaorenreveshmill->Elymiramiramill: no offer (No navigable river along this route saves time for this party.)
+  #3 Ghalbahrghaltazdune->Abedomarmarch cand Downstream 11.2 km (route 12.5, eta 1.12) today Strong Downstream (score 0.91) | drawn smooth 5.6 meander 5.8 over grid 5.7 (3/24 cells on one run)
+  #3 Ghalbahrghaltazdune->Abedomarmarch cand Downstream 7.2 km (route 8.2, eta 1.12) today Strong Downstream (score 0.89) | drawn smooth 3.8 meander 4.0 over grid 3.7 (4/15 cells on one run)
+  #3 Ghalbahrghaltazdune->Abedomarmarch cand Downstream 10.3 km (route 6.9, eta 0.67) today Strong Downstream (score 0.85) | drawn smooth 2.6 meander 2.6 over grid 2.7 (6/25 cells on one run)
+  #3 Ghalbahrghaltazdune->Abedomarmarch: no offer (No navigable river along this route saves time for this party.)
+  #4 Sevjuniana->Ghalbahrghaltazdune cand Downstream 37.8 km (route 30.5, eta 0.81) today Strong Downstream (score 0.85) | drawn smooth 37.7 meander 39.8 over grid 38.9 (40/85 cells on one run)
+  #4 Sevjuniana->Ghalbahrghaltazdune cand Downstream 4.4 km (route 3.4, eta 0.77) today Strong Downstream (score 0.87) | drawn smooth 2.4 meander 2.6 over grid 2.4 (5/11 cells on one run)
+  #4 Sevjuniana->Ghalbahrghaltazdune OFFER Downstream ["River Delta", "River Delta", "River Delta", "River Delta", "River Delta"] ["Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream"] | 37.8 km | total by Longship, saves 0.31 d
+  #5 Velielshade->Wyntaelwood cand Downstream 9.4 km (route 6.5, eta 0.70) today Strong Downstream (score 0.89) | drawn smooth 9.4 meander 9.6 over grid 9.4 (23/23 cells on one run)
+  #5 Velielshade->Wyntaelwood: no offer (No navigable river along this route saves time for this party.)
+  #6 Brynilawash->Welaorenreveshmill: no offer (No navigable river along this route saves time for this party.)
+  #7 Hurngarngarnhaskcairn->Haskforngarnhaskhold cand Upstream 108.3 km (route 95.9, eta 0.89) today Strong Upstream (score -0.99) | drawn smooth 78.2 meander 83.5 over grid 78.9 (110/231 cells on one run)
+  #7 Hurngarngarnhaskcairn->Haskforngarnhaskhold OFFER Upstream ["River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "Moderate River", "Moderate River", "Moderate River", "Moderate River", "River with Shallows", "River with Shallows", "River with Shallows", "River with Shallows"] ["Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream", "Strong Upstream"] | 108.3 km | total by Longship, saves 1.81 d
+  #8 Velielshade->Dagrdagrkrunstokward cand Downstream 73.6 km (route 63.5, eta 0.86) today Strong Downstream (score 1.00) | drawn smooth 71.9 meander 76.4 over grid 73.1 (101/157 cells on one run)
+  #8 Velielshade->Dagrdagrkrunstokward cand Downstream 4.7 km (route 4.0, eta 0.84) today Strong Downstream (score 0.63) | drawn smooth 4.9 meander 5.4 over grid 4.9 (8/11 cells on one run)
+  #8 Velielshade->Dagrdagrkrunstokward OFFER Downstream ["Moderate River", "Moderate River", "Moderate River", "Moderate River", "Moderate River", "Moderate River", "Moderate River", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta"] ["Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream"] | 73.6 km | total by Longship, saves 0.98 d
+  #9 Ghalbahrghaltazdune->Zafashkadrest cand Downstream 61.7 km (route 42.9, eta 0.69) today Strong Downstream (score 1.00) | drawn smooth 56.2 meander 60.3 over grid 56.2 (21/140 cells on one run)
+  #9 Ghalbahrghaltazdune->Zafashkadrest cand Downstream 11.2 km (route 12.5, eta 1.12) today Strong Downstream (score 0.91) | drawn smooth 5.6 meander 5.8 over grid 5.7 (3/24 cells on one run)
+  #9 Ghalbahrghaltazdune->Zafashkadrest cand Downstream 15.7 km (route 10.7, eta 0.68) today Strong Downstream (score 0.85) | drawn smooth 5.9 meander 6.4 over grid 6.0 (8/38 cells on one run)
+  #9 Ghalbahrghaltazdune->Zafashkadrest cand Downstream 7.2 km (route 8.2, eta 1.12) today Strong Downstream (score 0.89) | drawn smooth 3.8 meander 4.0 over grid 3.7 (4/15 cells on one run)
+  #9 Ghalbahrghaltazdune->Zafashkadrest OFFER Downstream ["River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta", "River Delta"] ["Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream", "Strong Downstream"] | 61.7 km | total by Longship, saves 1.28 d
+  #9 Ghalbahrghaltazdune->Zafashkadrest OFFER Downstream ["River Delta", "River Delta"] ["Strong Downstream", "Strong Downstream"] | 7.2 km | total by Longship, saves 0.08 d
+  #10 Sevjuniana->Lucimparcnoviana cand Upstream 12.6 km (route 10.5, eta 0.83) today Strong Upstream (score -0.74) | drawn smooth 8.1 meander 8.7 over grid 7.9 (7/30 cells on one run)
+  #10 Sevjuniana->Lucimparcnoviana: no offer (No navigable river along this route saves time for this party.)
+  #11 Hurngarngarnhaskcairn->Velielshade cand Upstream 73.6 km (route 63.5, eta 0.86) today Strong Upstream (score -1.00) | drawn smooth 71.9 meander 76.4 over grid 73.1 (101/157 cells on one run)
+  #11 Hurngarngarnhaskcairn->Velielshade cand Upstream 23.7 km (route 18.4, eta 0.78) today Strong Upstream (score -1.00) | drawn smooth 19.4 meander 21.0 over grid 19.3 (10/53 cells on one run)
+  #11 Hurngarngarnhaskcairn->Velielshade cand Upstream 8.0 km (route 5.9, eta 0.74) today Strong Upstream (score -0.70) | drawn smooth 3.2 meander 3.5 over grid 3.2 (6/17 cells on one run)
+  #11 Hurngarngarnhaskcairn->Velielshade: no offer (No navigable river along this route saves time for this party.)
+candidates by dir (n, channel km): ["Downstream 13 306", "Upstream 7 255"]
+candidate km by dir and today's condition: ["Downstream Strong Downstream 306", "Upstream Strong Upstream 255"]
+candidates: channel km 561; on a drawn run 490/1237 cells (39.6 %); matched span grid 460 km, drawn smooth 455 km (0.990), meander 486 km (1.057); per-stretch meander/grid p10 1.02 p50 1.06 p90 1.09
+offers 6 by dir [("Downstream", 5), ("Upstream", 1)]
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1547 filtered out; finished in 24.35s
+
