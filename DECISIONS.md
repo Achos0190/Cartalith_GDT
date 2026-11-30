@@ -1045,6 +1045,7 @@ entry (measurements, mutants, frames) is in `archive/DECISIONS_2026-11-29.md` §
 - 2026-11-22 - the orogen gullies' first lattice cell is at least 6 grid cells wide (`cartalith_terrain::orogen::MIN_LATTICE_CELLS`; the ice-area vertical streaks; `OUTSTANDING_WORK.md` "ice/white map streaks"). Keys named: `tect.orogen_relief`.
 - 2026-11-22 - frozen towns are outside the switch story (owner Rulings GZ and HA, `TOWN_LAYOUT_SAVE_SCOPE.md`).
 - 2026-11-28 - `ramp_strength` ships at 0.3 (owner Ruling IC item 6).
+- 2026-11-30 - GF-9 (Ruling EA item 5): the geology processes were re-measured on today's app worlds and **none was switched on**, so no app world moved and Ruling CP's route A deletes nothing (`GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 re-measured on today's app worlds"). Keys named: `geology_processes`, `relief_model`, `geology_karst`, `geology_carve` (all still off at both boundaries).
 
 ## 7q. Landmark generation has no parity contract (owner ruling 12, 2026-09-06; recorded here 2026-09-24)
 

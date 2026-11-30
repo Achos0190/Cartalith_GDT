@@ -45,8 +45,8 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `tect.orogen_relief`, `tect.high_ceiling`, `passes.glacial`, `geology_model`, `climate.rain_bspline`,
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
-  **Built but off in the app too:** `geology_processes`, `relief_model`, `geology_karst`, `geology_carve` (GF-9's
-  switch-on is open).
+  **Built but off in the app too:** `geology_processes`, `relief_model`, `geology_karst`, `geology_carve` (GF-9
+  re-measured them on today's worlds on 2026-11-30 and none passed; see Terrain, geology and volcanoes).
 - **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `name_unnamed_kinds`.
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
   (0.6 in the app, 0 in the baseline), `civ.city_states`, `civ.map_rivers`, `civ.harbour_box`, `civ.port_shore`,
@@ -105,8 +105,13 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   Ruling IJ's lowered sea-level base (`hypsometry_climate`) is off for new worlds and kept for saves made with it.
 - **Geology.** A lithology model gives every cell a rock type (`geology_model`), viewable as a map layer. The rock-aware
   processes of `GEOLOGY_FIRST_SCOPE.md` (rock-aware stream power, threshold hillslope, karst, rock-dependent carving) are
-  built but **off in the app** (`geology_processes`, `relief_model`, `geology_karst`, `geology_carve`; GF-9 waits,
-  Ruling CP).
+  built but **off in the app** (`geology_processes`, `relief_model`, `geology_karst`, `geology_carve`). **GF-9's
+  re-measurement (Ruling EA item 5, 2026-11-30, on today's `params::defaults()` worlds with the orogen relief and the
+  height remap, `GF0_TODAY=1`) switched none on:** the processes alone fail B1, B2 and B4 on 5 of 5 seeds at 800 km
+  (B8, B10 and B9 pass); processes plus construction fail G1 on 0 of 5 and G2 on 2 of 5; karst (B5, B8) and carve
+  (B8) pass their own bars but act only with the processes on; glacial rock B6 4 of 5; the coastal flip fails B7 and
+  B8. GF-8's Rock drafts stay unsaved (tied to the switch-on, Ruling EA item 6). Numbers and frames:
+  `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 re-measured on today's app worlds"; harness `gf0_geology_harness.rs`.
 - **Volcanoes.** A per-volcano table (`WorldState::volcanoes`) with type, age and activity: stratocones, scoria cones
   sized for the grid, lava domes, calderas by age, maars, a possible supervolcano and drawn flood basalts
   (`volc.kind_*`); summit craters from real proportions (`volc.morphometry`), dry active craters, acid crater lakes in

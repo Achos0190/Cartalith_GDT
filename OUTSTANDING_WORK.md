@@ -49,7 +49,7 @@ GUI, then engine, then the LLM interface).
 - River realism RR milestones not yet built (verify against `STATUS.md`). `RIVER_REALISM_SCOPE.md`.
 - Lake balance: the owner's 51203 window not re-measured; removed share 93/65/65 % vs harness 74-90 % unexplained; never looked at windowed. `apply_lake_balance`. **Fable (owner, 2026-11-30).**
 - Multi-ridge orogenic belts (v2.36 multi-sheet belt, v2.35 junction fix): scheduled (Ruling AP), not built; scope into batches first. `RC_ENGINE_CHANGES.md` §6b.1-2; `cartalith-terrain` (no multi-sheet field exists). Fit-scale mountain breadth waits on it. **Fable (owner, 2026-11-30).**
-- GF-9 switch-on: re-measure every switch-on bar on today's app worlds, switch on what passes (Ruling EA item 5); GF-8's Rock drafts saved with it. `GEOLOGY_FIRST_SCOPE.md` §5.2, §7; `geology_processes`.
+- GF-9: re-measured 2026-11-30 on today's worlds, **nothing switched on** (processes fail B1, B2, B4 on 5 of 5; construction G1 0 of 5, G2 2 of 5; karst and carve pass but sit behind the processes gate). **Owner:** the two questions in `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 re-measured on today's app worlds" (decouple karst/carve; keep B1/B2 as the processes' bar). `geology_processes`.
 - Landslip and pinnacle landforms (Ruling BG): write the scope first. No scope document exists.
 - Volcano gully spacing by type, depth capped by the cone (Ruling CO item 2; measure first). `EDIFICE_GULLY_SPACING_CELLS` (still 4 cells).
 - Edifice radius floor at Earth width (Ruling CO item 4; measure first, then options to the owner). `stamp_one_volcano` `rad_cells.max(2.0)`.

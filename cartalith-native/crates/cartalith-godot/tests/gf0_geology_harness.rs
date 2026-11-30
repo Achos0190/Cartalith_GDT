@@ -888,6 +888,12 @@ fn grid() -> (usize, usize) {
 /// `params::defaults()` (the app's own world, arm 1) at the given seed, extent and grid.
 /// It never sets a geology switch; callers assert the ones they depend on.
 fn app_params(seed: i32, km: f64, gw: usize, gh: usize) -> WorldParams {
+    app_params_world(seed, km, gw, gh, today_world())
+}
+
+/// [`app_params`] with the world chosen by the caller: `today` keeps the orogen relief and the height
+/// remap as `params::defaults()` sets them (GF-9), otherwise both are off (every GF table before GF-9).
+fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> WorldParams {
     let mut p = params::defaults();
     p.gw = gw;
     p.gh = gh;
@@ -899,13 +905,31 @@ fn app_params(seed: i32, km: f64, gw: usize, gh: usize) -> WorldParams {
     // ([`pre_erosion`], [`light_pass`], [`tail`]) does not replay the orogen
     // pass or its late belt breach (a fill until the 2026-10-19 follow-up). A GF re-measurement on the ranged world is
     // its own row, not a side effect of the ruling.
-    p.tect.orogen_relief = false;
+    //
     // Ruling IH's height remap (`hypsometry_earth`, 2026-11-29) stays OFF for the same reason: every GF bar was
-    // measured on the linear land heights, and the replay's [`tail`] does not replay the remap's end-of-run coast
-    // guard (`generate_terrain_inner`), so with it on the replay diverges from `generate_terrain` on the cells the
-    // guard lifts. A GF re-measurement on the remapped world is its own row.
-    p.hypsometry_earth = false;
+    // measured on the linear land heights.
+    //
+    // **GF-9 (Ruling EA item 5, 2026-11-30): `GF0_TODAY=1` keeps both as `params::defaults()` sets them**, so
+    // the bars are re-measured on the world the app makes today. [`tail`] replays the world-top clamp and the
+    // remap's end-of-run coast guard for that, and `replica_reproduces_generate_terrain_today` checks the
+    // replay against `generate_terrain` on that world. Unset, the arms are the ones every earlier table in
+    // `GEOLOGY_FIRST_SCOPE.md` was measured on, so those tables stay comparable.
+    if !today {
+        p.tect.orogen_relief = false;
+        p.hypsometry_earth = false;
+    }
     p
+}
+
+/// `GF0_TODAY=1`: measure on today's `params::defaults()` world (orogen relief and the height remap as the
+/// app ships them) rather than the smooth-belt, linear-height world the GF tables up to 2026-10 used. Any
+/// other value panics, so a typo cannot silently measure the old world.
+fn today_world() -> bool {
+    match std::env::var("GF0_TODAY").as_deref() {
+        Err(_) | Ok("0") => false,
+        Ok("1") => true,
+        Ok(v) => panic!("GF0_TODAY={v}: expected 0 or 1"),
+    }
 }
 
 /// A metric to three places, or `--` when it is not measurable.
@@ -1629,15 +1653,24 @@ fn gf2_b9_cost() {
     let (gw, gh) = grid();
     let seed = env_list("GF0_SEEDS", &SEEDS)[0];
     let p = app_params(seed, 800.0, gw, gh);
+    // GF-9: `GF0_B9_RELIEF=1` times the production world with rock-aware construction on too (G5 / B9 for
+    // `relief_model`), directly: `gf11_b9_cost`'s projection sums replay stages, and on a `GF0_TODAY` world its
+    // pre-erosion stage pays a second generation to read the structural surface, so it over-counts there.
+    let relief = match std::env::var("GF0_B9_RELIEF").as_deref() {
+        Err(_) | Ok("0") => false,
+        Ok("1") => true,
+        Ok(v) => panic!("GF0_B9_RELIEF={v}: expected 0 or 1"),
+    };
+    let tp = WorldParams { geology_processes: true, relief_model: relief, ..p.clone() };
     let _ = generate_terrain(&p);
-    let _ = treated(&p);
+    let _ = generate_terrain(&tp);
     let (mut tc, mut tt) = (Vec::new(), Vec::new());
     for _ in 0..7 {
         let t0 = std::time::Instant::now();
         let _ = generate_terrain(&p);
         tc.push(t0.elapsed().as_secs_f64());
         let t0 = std::time::Instant::now();
-        let _ = treated(&p);
+        let _ = generate_terrain(&tp);
         tt.push(t0.elapsed().as_secs_f64());
     }
     let stat = |v: &[f64]| {
@@ -1647,7 +1680,7 @@ fn gf2_b9_cost() {
     };
     let (mc, lc, hc) = stat(&tc);
     let (mt, lt, ht) = stat(&tt);
-    println!("B9 seed {seed} 800 km {gw}x{gh}, 7 alternating runs each");
+    println!("B9 seed {seed} 800 km {gw}x{gh}, 7 alternating runs each; treatment = processes on, relief_model {relief}");
     println!("  control   median {mc:.3} s ({lc:.3} .. {hc:.3})");
     println!("  treatment median {mt:.3} s ({lt:.3} .. {ht:.3})");
     println!("  ratio of medians {:.3} (bar <= 1.20)", mt / mc);
@@ -2493,6 +2526,14 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     let sea = pre.sea_level;
     let q = &p.passes;
     assert!(p.carve_rivers && !p.tect.dynamic_lithology, "the replica covers the app's path");
+    // `generate_terrain_inner`'s `world_top`: 1, or Ruling DB's higher ceiling when the orogen relief and
+    // `high_ceiling` are on (only on a `GF0_TODAY` world here). The passes' clamps and the late kinds read it.
+    let world_top = if p.tect.orogen_relief && p.tect.high_ceiling {
+        let headroom = if p.peak_earth { cartalith_terrain::orogen::EARTH_CONE_HEADROOM } else { cartalith_terrain::orogen::HIGH_CEILING_HEADROOM };
+        cartalith_terrain::orogen::high_ceiling_top_with(sea, headroom) as f32
+    } else {
+        1.0
+    };
     let mut others = q.clone();
     others.glacial = false;
     assert!(!others.any(), "the replica covers the glacial pass only");
@@ -2502,7 +2543,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     if let (true, Some(c)) = (q.glacial, col.as_mut()) {
         let before = field.clone();
         let r_expose = cartalith_terrain::geology::m_to_norm(cartalith_terrain::geology::R_EXPOSE_M, sea, p.peak_m) as f32;
-        cartalith_erosion::glacial_kernel_rock(
+        cartalith_erosion::glacial_kernel_to(
             &mut field,
             temp,
             gw,
@@ -2517,7 +2558,8 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
                 sea,
                 world,
             },
-            &cartalith_erosion::PassRock { column: &*c, contrast: p.tect.resist, r_expose },
+            Some(&cartalith_erosion::PassRock { column: &*c, contrast: p.tect.resist, r_expose }),
+            world_top,
         );
         cartalith_erosion::account_regolith(c, &before, &field, false);
         let before_rb = field.clone();
@@ -2591,7 +2633,7 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     // The processes-off path: glacial after the trace, rock-blind, as before GF-4.
     if q.glacial && col.is_none() {
         let before = field.clone();
-        cartalith_erosion::glacial_kernel(
+        cartalith_erosion::glacial_kernel_to(
             &mut field,
             &temperature,
             gw,
@@ -2606,6 +2648,8 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
                 sea,
                 world,
             },
+            None,
+            world_top,
         );
         if let Some(c) = col.as_mut() {
             cartalith_erosion::account_regolith(c, &before, &field, false);
@@ -2617,13 +2661,13 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
         }
     }
     if q.any() {
-        // `generate_terrain_inner`'s own two-statement clamp, transcribed.
+        // `generate_terrain_inner`'s own two-statement clamp, transcribed, with its top (`world_top` above).
         #[allow(clippy::manual_clamp)]
         for v in field.iter_mut() {
             if *v < 0.0 {
                 *v = 0.0;
-            } else if *v > 1.0 {
-                *v = 1.0;
+            } else if *v > world_top {
+                *v = world_top;
             }
         }
         cartalith_engine::refresh_climate(p, sea, &field, &cp, &wp, &mut temperature, &mut rainfall, &mut flow);
@@ -2634,16 +2678,22 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     if p.volc.fill_edifice_pits && p.volc.edifice_model {
         cartalith_terrain::edifice_pits::fill_edifice_pits(gw, gh, &mut field, &pre.volcanic_field);
     }
+    // Ruling CU item 1's late belt breach, transcribed from `generate_terrain_inner` (only with the orogen
+    // relief on, so only on a `GF0_TODAY` world here). The belt is `orogen_belt_weight`, which the engine
+    // documents as the same belt generation uses.
+    if p.tect.orogen_relief {
+        late_belt_breach(p, sea, &mut field, &pre.volcanic_field);
+    }
     // VA-6's late kinds (`VolcanismParams::kind_dome`, on in the app), before
     // the dry craters as `generate_terrain_inner` runs them: domes stamped on
-    // the finished field and appended to the table. The top is 1, this
-    // replica's own clamp above.
+    // the finished field and appended to the table. The top is `world_top`,
+    // this replica's own clamp above.
     let mut volcanoes = pre.volcanoes.clone();
     if (p.volc.kind_dome || p.volc.kind_maar)
         && let Some(v) = volcanoes.as_mut()
     {
         let which = cartalith_terrain::volcano_kinds::LateKinds { dome: p.volc.kind_dome, maar: p.volc.kind_maar };
-        cartalith_terrain::volcano_kinds::late_kinds(which, std::sync::Arc::make_mut(v), &mut field, gw, gh, sea, &rainfall, Some(&ch.chan), p.map_width_km / gw as f64, p.peak_m / (1.0 - sea).max(1e-6), 1.0);
+        cartalith_terrain::volcano_kinds::late_kinds(which, std::sync::Arc::make_mut(v), &mut field, gw, gh, sea, &rainfall, Some(&ch.chan), p.map_width_km / gw as f64, p.peak_m / (1.0 - sea).max(1e-6), world_top);
     }
     // Owner Ruling DJ item 4's render-only flood-basalt row, appended last
     // on the finished field, as `generate_terrain_inner` appends it. (The
@@ -2662,6 +2712,19 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
         && let Some(v) = volcanoes.as_deref()
     {
         cartalith_terrain::edifice_pits::dry_active_craters(gw, gh, p.world, &mut field, sea, v);
+    }
+    // Ruling IH's end-of-run coast guard (`generate_terrain_inner`, `land_at_remap`), only with the remap on.
+    // The land the remap kept is read from the pre-erosion world's final field, which went through the same
+    // remap and the same guard: every remap-land cell is above sea there. A cell raised from the sea after the
+    // remap (a dome, the belt breach's below-sea fill) would also count; `replica_reproduces_generate_terrain_today`
+    // is what says the reading reproduces `generate_terrain` on the arms measured.
+    if p.hypsometry_earth {
+        let lift = (sea + cartalith_terrain::geology::m_to_norm(1.0, sea, p.peak_m)) as f32;
+        for (h, &h0) in field.iter_mut().zip(pre.field.iter()) {
+            if h0 as f64 > sea && *h as f64 <= sea {
+                *h = lift;
+            }
+        }
     }
     let column = match col {
         Some(c) => c,
@@ -2696,6 +2759,50 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     }
 }
 
+/// `generate_terrain_inner`'s late drain over the orogen belt (Ruling CU item 1), transcribed for [`tail`]:
+/// the dissected belt's closed hollows and its enclosed below-sea floors are breached; the open sea and a
+/// volcano's caldera never are. Must stay the engine's statement for statement; the replica test is its check.
+fn late_belt_breach(p: &WorldParams, sea: f64, field: &mut [f32], volcanic_field: &[f32]) {
+    use cartalith_terrain::edifice_pits::{flank_mask_from_volcanic_field, FLANK_CALDERA, FLANK_FLANK, FLANK_NONE};
+    let (gw, gh) = (p.gw, p.gh);
+    let tune = cartalith_terrain::orogen::OrogenTuning::default();
+    let belt: Vec<u8> = cartalith_engine::orogen_belt_weight(p).iter().map(|&b| u8::from(b >= tune.dissect_pin_below)).collect();
+    let flank = flank_mask_from_volcanic_field(volcanic_field, gw, gh);
+    let n = gw * gh;
+    let mut open_sea = vec![false; n];
+    let mut stack: Vec<usize> = (0..n)
+        .filter(|&i| {
+            let (x, y) = (i % gw, i / gw);
+            (x == 0 || y == 0 || x + 1 == gw || y + 1 == gh) && (field[i] as f64) < sea
+        })
+        .collect();
+    for &i in &stack {
+        open_sea[i] = true;
+    }
+    while let Some(i) = stack.pop() {
+        let (x, y) = (i % gw, i / gw);
+        for j in [(x > 0).then(|| i - 1), (x + 1 < gw).then(|| i + 1), (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)].into_iter().flatten() {
+            if !open_sea[j] && (field[j] as f64) < sea {
+                open_sea[j] = true;
+                stack.push(j);
+            }
+        }
+    }
+    let mask: Vec<u8> = (0..n)
+        .map(|i| {
+            if flank[i] == FLANK_CALDERA {
+                FLANK_CALDERA
+            } else if belt[i] != 0 && !open_sea[i] {
+                FLANK_FLANK
+            } else {
+                FLANK_NONE
+            }
+        })
+        .collect();
+    let max_depth = cartalith_terrain::geology::m_to_norm(tune.breach_max_depth_m, sea, p.peak_m);
+    cartalith_terrain::orogen::breach_belt_pits(gw, gh, field, &mask, sea, max_depth);
+}
+
 /// The pre-erosion world: carve off, every pass off. `generate_terrain_inner`
 /// writes nothing to `field` after the volcanism clamp on that path (this
 /// file's module doc), so its field is the structural surface, its column is
@@ -2718,7 +2825,23 @@ fn pre_erosion(p: &WorldParams) -> WorldState {
     // And Ruling DJ's flood-basalt row (appended after them; [`tail`]
     // appends it).
     pp.volc.kind_flood_basalt = false;
-    generate_terrain(&pp)
+    let mut pre = generate_terrain(&pp);
+    // GF-9, today's world (`GF0_TODAY=1`): the orogen relief's late belt breach and the height remap's coast
+    // guard write `field` at the end of generation and have no switch of their own, so this world's final field
+    // is not the structural surface there. The engine records the surface it constructs on (`Construction::Built`,
+    // the field the column was derived on), so it is read from a relief-on run of the same parameters. The
+    // priming climate this world carries was computed on that surface (no pass refreshes it on this path).
+    if pp.tect.orogen_relief || pp.hypsometry_earth {
+        let built = generate_terrain(&WorldParams { geology_processes: true, relief_model: true, ..pp.clone() });
+        match &built.geology.column().expect("column").construction {
+            cartalith_terrain::geology::Construction::Built { structural_surface } => {
+                assert_eq!(*built.age_field, *pre.age_field, "the relief-on run diverged before erosion");
+                pre.field = std::sync::Arc::new(structural_surface.to_vec());
+            }
+            other => panic!("today's world: expected a constructed column to read the structural surface from, got {other:?}"),
+        }
+    }
+    pre
 }
 
 /// The light pass as `generate_terrain_inner` runs it on `pre` at age `tau`:
@@ -2823,6 +2946,33 @@ fn replica_reproduces_generate_terrain() {
             let t = tail(&p, &pre, f, pre.rainfall.to_vec(), &pre.temperature, col, &clock);
             assert!(same_world(&t, &treated_at(&p, tau)), "processes-on replay diverged on seed {seed} at tau {tau}");
         }
+    }
+}
+
+/// Protects: GF-9's measurement on today's world (`GF0_TODAY=1`): the test-side replay of the pipeline's
+/// tail ([`tail`], with the world-top clamp, the late belt breach and the remap's coast guard) reproduces
+/// `generate_terrain` bit for bit on `params::defaults()` with the orogen relief and the height remap on, for
+/// the app world and the processes-on world. If it drifts, every construction arm measured on today's world
+/// is a replay of a different pipeline. **Exact on this fixture only:** at 2048 x 1311 (seed 483920, measured
+/// 2026-11-30) the replay differs from `generate_terrain` on 66 (app), 61 (processes on) and 50 (arm C) of
+/// 2 684 928 cells, all at the coast: the coast guard's land is read from the structural surface, and the
+/// old-volcano kinds move a few coastal cells between the remap and the geology stage. `gf4_b6_moved`, which
+/// asserts the identity at full size, therefore does not run on a `GF0_TODAY` world
+/// (`GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 re-measured on today's app worlds").
+#[test]
+fn replica_reproduces_generate_terrain_today() {
+    for &seed in &[483_920, 314_159] {
+        let p = app_params_world(seed, 800.0, 192, 123, true);
+        assert!(p.tect.orogen_relief && p.hypsometry_earth, "premise: today's world has both on");
+        let pre = pre_erosion(&p);
+        let off = cartalith_engine::geo_clock::GeoClock::new(false, 1.0);
+        let (f, _, _, _) = light_pass(&p, &pre, false, 1.0, false, true);
+        let a = tail(&p, &pre, f, pre.rainfall.to_vec(), &pre.temperature, None, &off);
+        assert!(same_world(&a, &generate_terrain(&p)), "today's app-path replay diverged on seed {seed}");
+        let clock = cartalith_engine::geo_clock::GeoClock::new(true, 1.0);
+        let (f, col, _, _) = light_pass(&p, &pre, true, 1.0, false, true);
+        let t = tail(&p, &pre, f, pre.rainfall.to_vec(), &pre.temperature, col, &clock);
+        assert!(same_world(&t, &treated_at(&p, 1.0)), "today's processes-on replay diverged on seed {seed}");
     }
 }
 
@@ -3452,7 +3602,17 @@ fn build_ctx(seed: i32, km: f64, gw: usize, gh: usize) -> SeedCtx {
 /// `solve_u0 = false`: the solve runs the stage several times, and
 /// construction never reads `U₀` (it cancels from §4.14's budget).
 fn build_ctx_opts(seed: i32, km: f64, gw: usize, gh: usize, solve_u0_now: bool) -> SeedCtx {
-    let p = app_params(seed, km, gw, gh);
+    build_ctx_full(app_params(seed, km, gw, gh), solve_u0_now)
+}
+
+/// [`build_ctx_opts`] on the world the caller names (`today`: see [`app_params_world`]), without `U₀`.
+fn build_ctx_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> SeedCtx {
+    build_ctx_full(app_params_world(seed, km, gw, gh, today), false)
+}
+
+/// The shared body of [`build_ctx_opts`] and [`build_ctx_world`].
+fn build_ctx_full(p: WorldParams, solve_u0_now: bool) -> SeedCtx {
+    let (km, gw, gh) = (p.map_width_km, p.gw, p.gh);
     assert!(p.geology_model && !p.geology_processes, "arm A is the app's world");
     let a = generate_terrain(&p);
     let pre = pre_erosion(&p);
@@ -4739,7 +4899,8 @@ fn assert_built_is_measured(ctx: &SeedCtx, c: f64, tau: f64) {
     let (p, seed) = (&ctx.p, ctx.p.tect.seed);
     // The built stage's rule since Ruling CG item 2 (2026-10-12).
     let measured = run_arm(ctx, ArmCfg { construct: true, stage: false, c, d_mult: 1.0, t_mult: 1.0, tau, rule: Breach::StepSubCell });
-    let built = generate_terrain(&relief_params(seed, p.map_width_km, p.gw, p.gh, c, tau));
+    // From the context's own parameters, so a today's-world context (GF-9) is compared with today's world.
+    let built = generate_terrain(&WorldParams { geology_processes: true, relief_model: true, geo_age: tau, tect: cartalith_engine::TectonicParams { resist: c, ..p.tect.clone() }, ..p.clone() });
     assert!(same_world(&measured.ws, &built), "seed {seed} c {c} tau {tau}: the built stage diverged from the measured arm");
     match &built.geology.column().expect("column").construction {
         cartalith_terrain::geology::Construction::Built { structural_surface } => {
@@ -4756,6 +4917,19 @@ fn assert_built_is_measured(ctx: &SeedCtx, c: f64, tau: f64) {
 /// construction-alone world bit for bit. A drift in any transcribed
 /// expression (shape, budget, `D₁`, breach rule, fill, the skipped light
 /// pass, the clock's reach) turns it red.
+#[test]
+fn gf11_built_stage_reproduces_the_measured_arm_today() {
+    // Protects: GF-9's construction readings on today's world (`GF0_TODAY=1`): the same bit-for-bit
+    // identity as the test below, with the orogen relief and the height remap on, so arm C measured on
+    // today's world is the world the switch would ship.
+    for &seed in &[483_920, 314_159] {
+        let ctx = build_ctx_world(seed, 800.0, 192, 123, true);
+        assert_built_is_measured(&ctx, C_TREAT, 1.0);
+        assert_built_is_measured(&ctx, 0.0, 1.0);
+    }
+}
+
+/// Protects: GF-11's "built stage matches the measured arm" (see the doc above `assert_built_is_measured`).
 #[test]
 fn gf11_built_stage_reproduces_the_measured_arm() {
     for &seed in &[483_920, 314_159] {
@@ -5326,3 +5500,5 @@ fn gf4_b6_moved() {
         println!("seed {seed}: B6 at the moved position  control {}  treatment {}  => {v}", rc.show(), rt.show());
     }
 }
+
+

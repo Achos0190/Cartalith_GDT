@@ -2064,6 +2064,103 @@ GF-8's shell half: three Rock layers in `PaintEditor` (`rock_top`, `rock_sub`, `
 
 GF-8's save slice: `cartalith-io` registers the geology rasters and a `geology` manifest member; the normative layout is `SAVEFILE_COMPAT.md` §8.4. Archived original: `archive/GEOLOGY_FIRST_SCOPE_2026-11-29.md`, same heading.
 
+### GF-9 re-measured on today's app worlds (2026-11-30, Ruling EA item 5): nothing switches on
+
+*Design and evidence, not status.* Ruling EA item 5 asked for every switch-on bar re-measured on today's app worlds,
+twice (the processes alone; the processes plus rock-aware construction), and for what passes to be switched on under
+Ruling BO. **Nothing passes the gate every other switch sits behind, so nothing was switched on**; `params::defaults()`
+is unchanged and no app world moves.
+
+**Today's world.** Every GF table before this one was measured with `tect.orogen_relief` and `hypsometry_earth` forced
+off (`gf0_geology_harness.rs` `app_params`). `GF0_TODAY=1` now keeps both as `params::defaults()` ships them (with
+`peak_earth`, `hypsometry_ii` and `hypsometry_il`). The harness's replay of the pipeline gained what that world needs:
+the world-top clamp and the `_to` glacial kernels (Ruling DB's higher ceiling), the late belt breach, the remap's coast
+guard, and a structural surface read from the engine's own `Construction::Built` record (the breach and the guard
+write `field` at the end of generation, so the pre-erosion run's final field is not that surface).
+`replica_reproduces_generate_terrain_today` and `gf11_built_stage_reproduces_the_measured_arm_today` hold it bit for
+bit at 192 x 123. **At 2048 x 1311 it is not exact:** on 483920 the replay differs from `generate_terrain` on 66
+(app), 61 (processes on) and 50 (arm C) of 2 684 928 cells, all at the coast, because the land the remap kept is read
+from the structural surface, and the old-volcano kinds move a few coastal cells between the remap and the geology
+stage. Every verdict below is far from its threshold, but `gf4_b6_moved` (which asserts that identity) does not run on
+this world, so B6 is read on the kernels alone (`gf4_bars`).
+
+Setting: 2048 x 1311, the five seeds, 800 km unless stated, τ = 1, release, run alone (other agents' processes were on
+the machine; B9's brackets carry that).
+
+**1. The processes alone** (`geology_processes`; `gf2_arms`, control = today's app world). The bars of §5.6, which
+says no one switches it on until B1, B2 and B8 pass.
+
+| Seed | B1 ρ c → t | B2 c → t | B3 full c → t | B4 t (ratio; top-decile share) | B8 small lakes c → t | Verdict |
+|---|---|---|---|---|---|---|
+| 483920 | −0.326 → −0.326 | 0.039 → 0.039 | 0.47 → 1.20 | 1.39; 0.33 | 17 → 15 | B1 B2 B3 B4 fail |
+| 24601 | −0.252 → −0.252 | 0.033 → 0.033 | 1.22 → 2.12 | 0.80; 0.38 | 30 → 29 | B1 B2 B4 fail |
+| 71077345 | −0.382 → −0.381 | 0.045 → 0.045 | 0.58 → 1.01 | 2.09; 0.30 | 37 → 40 | B1 B2 B3 B4 fail |
+| 12345 | −0.268 → −0.266 | 0.060 → 0.060 | 0.90 → 1.37 | 2.26; 0.25 | 28 → 21 | B1 B2 B3 B4 fail |
+| 314159 | −0.281 → −0.274 | 0.040 → 0.040 | 1.02 → 2.07 | 1.14; 0.31 | 25 → 22 | B1 B2 B4 fail |
+
+B8 passes on all five (ocean on paths 0; lake share within +0.07 pp), B3 on the stream-power call alone passes on all
+five (8.2 to 19.4, each about 2 × its control), and B10 passes (deterministic; 10-11 rock types; two-layer share
+0.17-0.33). At 80 km and 8 000 km B1, B2 and B4 fail on every seed and B8 passes on every seed. This is §5.6's finding
+again on today's world: the rock contrast moves channels by metres and no relief or slope statistic sees it. **B9**
+(483920, 7 alternating runs each, two processes): control 5.669 s (5.610..6.844), processes on 6.299 s (6.122..7.096),
+ratio 1.111; again 5.958 s (5.764..6.306) against 6.758 s (5.768..7.194), ratio 1.134: passes the 1.20 bar.
+
+**2. The processes plus construction** (`relief_model`; `gf11_construction_alone` under `GF11_RULE` v3 with the
+built stage's sub-cell breach rule, `GF11_BREACH=subcell`; G1 needs 3 of 5 under the rule, 5 of 5 for GF-13's
+switch-on).
+
+| Seed | G1: B4 ratio; share (≥ 2.0; ≥ 0.40) | G2: C/B (≥ 1.2) | G3 at τ 0.5/1/2/4 | G4 |
+|---|---|---|---|---|
+| 483920 | 2.18; 0.35 FAIL | 1.23 pass | pass | pass |
+| 24601 | 1.96; 0.52 FAIL | 1.63 pass | pass | pass |
+| 71077345 | 1.40; 0.32 FAIL | 0.87 FAIL | pass | pass |
+| 12345 | 1.77; 0.18 FAIL | 1.06 FAIL | pass | pass |
+| 314159 | 1.65; 0.26 FAIL | 0.97 FAIL | pass | pass |
+
+Verdict: G1 on 0 of 5, G2 on 2 of 5, **NO-GO** (it was 2 of 5 and 5 of 5 on the 2026-10-12 worlds). G5 (B9) is
+timed directly, production against production (`gf2_b9_cost` with `GF0_B9_RELIEF=1`): app 6.950 s (6.642..7.312) against 8.354 s (8.040..8.659), ratio 1.202; again 5.972 s (5.705..7.478) against 7.847 s (6.506..10.547), ratio 1.314. Over 1.20 in both runs, and over Ruling CA item 1's relaxed 1.25 in the second: fails. (`gf11_b9_cost`'s
+projection read 2.43 and 2.45, invalid on this world: its pre-erosion stage now pays a second generation.)
+
+**3. The other switches, each on the processes-on world.** Each passes or fails its own bars, but each acts only
+inside the rock gate (`RockContext::on` = `geology_processes` with a column), so none can be switched on while the
+processes stay off.
+- **Karst** (`geology_karst`, `gf5_bars`): B5's exact half on 5 of 5 (0 lowered cells on insoluble rock); B5's
+  depressions 100 % soluble on the 4 measurable seeds (314159 has 47 new pits, under 100); B8 passes on 5 of 5.
+  **Passes.**
+- **Carve** (`geology_carve`, `gf6_carve_bars`): B8 passes on 5 of 5 (small lakes 15 → 18, 29 → 27, 40 → 39, 21 → 25,
+  22 → 22). **Passes.**
+- **Glacial rock** (wired with the processes, Ruling CH; `gf4_bars`, kernels alone): B6 passes on 4 of 5 (treatment
+  over control 3.07 / 1.78, 2.13 / 1.31, 1.95 / 1.20, 1.96 / 1.24); 314159 fails the relative half (1 136.6 / 849.6 =
+  1.34 x against 1.5 x; a near-zero strong median makes both readings huge).
+- **The coastal flip** (`passes.coastal`, Ruling BJ, `gf4_bars`): B7 passes on 1 of 3 measurable seeds (483920: 3.71
+  against a control of 1.00; 71077345 2.92 and 12345 1.47 are under 3); B8 fails on 2 of 5 with the processes off and
+  on (1-3-cell lakes 37 → 60 and 40 → 54 on 71077345; 28 → 45 and 21 → 46 on 12345). Stays off.
+
+**What was not done, and why.**
+- **GF-8's Rock drafts** are not saved: Ruling EA item 6 ties them to this switch-on, and `WorldGen::rock_paint_gate`
+  still refuses Rock while `geology_processes` is off, so no user can make one.
+- **Route A** (Ruling CP) applies to what is switched on: nothing, so no switch is deleted and no golden moves.
+
+**Frames** (`_gf2relief_shot.tscn`, windowed, seed 483920, fit and a deep-zoom crop; today's app world against the
+processes-on and the processes-plus-construction arms; measured arms, not shipped):
+`cartalith-native/docs/evidence/gf9-2026-11-30/`. Built from the worktree's own DLL (debug, `C:/cw` scratch copy, scratch APPDATA), opened and
+looked at. `gf9_483920_fit.jpg` (A, P, C at 0.4 x), `gf9_483920_zoom_384_64.jpg` (65 cells across 512 px at the
+northern upland GF-13 cropped) and `gf9_483920_zoom_1024_400.jpg` (open sea: 0 pixels moved in either arm, the
+control). Pixels moved against A (summed RGB difference over 8): fit, P 104 478 and C 692 985 of 2 684 928; the upland
+crop, P 7 030 and C 101 903 of 262 144. **Seen:** P is today's map with a small new lake on the west coast and faint
+channel changes; nothing reads as relief tracking rock, which is B1/B2's finding. C cuts new stream lines across the
+orange lowland and reshapes the southern lakes; at the crop the lowered ground stands beside a paler block with a
+crisp edge, the intended cap-and-scarp form, but as a flat tone step rather than a face, as GF-13 found.
+
+**Owner questions, each with a default.**
+1. **Karst and carve pass their own bars but sit behind the processes gate.** Decouple them (each on with the
+   processes off, behind its own switch)? Default: **no** — both were designed and measured on processes-on worlds
+   (§4.6, §4.7), and decoupling them is a new design with its own measurement.
+2. **B1 and B2 under the processes alone.** They have failed on every measurement since GF-2 (§5.6), on old and today's
+   worlds, for the reason §5.6 gives (metres of channel change against hundreds of metres of relief, with no uplift).
+   Keep them as the processes' switch-on bar? Default: **yes**; the alternative (re-reading them as not applicable
+   without uplift, as GF-13 did for construction alone) would lower a bar after seeing the result.
+
 ## 8. Constraints any lane on this scope must carry
 
 These are from `MISTAKES.md`'s preflight table, matched to this work:
