@@ -1,0 +1,315 @@
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:373:9
+    |
+373 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:212:21
+    |
+212 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+279 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2504:4
+     |
+2504 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:217:5
+    |
+214 | struct TraceRun {
+    |        -------- field in this struct
+...
+217 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 2 warnings
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+   Compiling cartalith-civ v0.1.0 (C:\cw\ht_wt\cartalith-native\crates\cartalith-civ)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:353:9
+    |
+353 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8218:9
+     |
+8218 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:371:18
+    |
+371 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+   Compiling cartalith-godot v0.1.0 (C:\cw\ht_wt\cartalith-native\crates\cartalith-godot)
+warning: trailing semicolon in macro used in expression position
+    --> crates\cartalith-godot\src\project_bridge.rs:4646:27
+     |
+4646 |                   Err(e) => godot_warn!(
+     |  ___________________________^
+4647 | |                     "cartalith-godot: this project's vault.json could not be read ({e}); \
+4648 | |                      its links were left out of the opened project rather than merged. \
+4649 | |                      The links already in memory are untouched."
+4650 | |                 ),
+     | |_________________^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `godot_warn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-godot\src\town_river_census.rs:302:17
+    |
+302 |             let mut moved: Vec<f64> = civ
+    |                 ----^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-godot\src\town_river_census.rs:2752:9
+     |
+2752 |     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:201:12
+    |
+184 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+201 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `preview_patch` is never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1225:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- method in this implementation
+...
+1225 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2066:8
+     |
+2066 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:6773:15
+     |
+6773 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:6900:15
+     |
+6900 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: function `lake_color` is never used
+    --> crates\cartalith-godot\src\render.rs:8892:4
+     |
+8892 | fn lake_color(a: &TerrainAppearance, t: f64, n_low: f64, vig: f64) -> Rgb {
+     |    ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:10731:12
+      |
+10656 | impl BakeFields {
+      | --------------- method in this implementation
+...
+10731 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:11754:9
+      |
+11753 | pub struct RiverPost {
+      |            --------- field in this struct
+11754 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13122:8
+      |
+13122 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15100:8
+      |
+15100 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: function `visible_share` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1419:8
+     |
+1419 | pub fn visible_share(ppc: f32) -> f32 {
+     |        ^^^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: `cartalith-godot` (lib test) generated 16 warnings (run `cargo fix --lib -p cartalith-godot --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 6m 47s
+     Running unittests src\lib.rs (C:/cw/ht_target\release\deps\cartalith_godot-b23e1d50349921aa.exe)
+
+running 1 test
+HT hull table: Ruling IP's (hull_table_io on)
+IO network: the map's (stream_order along channels)
+
+=== IM-6 seed 483920 384x246 800 km (cell 2.08 km)
+B1 navigable km 1485: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.33 p50 1.11 p90 3.13; slope at the floor on 11 km (0.8 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 467 km 0.87", "o3q2 138 km 0.99", "o3q3 585 km 0.94", "o4q0 73 km 0.66", "o4q3 191 km 0.99"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 467 km 0.87", "o3q2 138 km 0.98", "o3q3 585 km 0.94", "o4q0 73 km 0.66", "o4q3 191 km 0.20"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 85 km 0.62", "1e-4 215 km 0.75", "1e-3 984 km 0.84", "1e-2 201 km 0.93"]
+HULL Downstream order 3 Q 185 m3/s 56 km currents [Some(4.2)] rec Dugout | Keelboat 0.70 d 10.7 dw | River Barge 0.79 d 9.8 dw | River Galley 0.63 d 29.1 dw | Longship 0.60 d 36.2 dw | Flatboat 0.72 d 6.9 dw | Dugout 0.63 d 5.2 dw | Raft 0.78 d 6.4 dw
+B5 offers by recommended hull [("Dugout", 1)]; offer stage labels [("Downstream Strong Downstream", 1)]
+B6 leg points on the drawn line 108 of 108 (100.0 %); max |leg km - its drawn arc| 0.00e0 km
+B7 leg km / today's channel km: p10 1.01 p50 1.01 p90 1.01
+
+=== IM-6 seed 912345 384x246 800 km (cell 2.08 km)
+B1 navigable km 1930: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.37 p50 1.39 p90 3.11; slope at the floor on 2 km (0.1 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 525 km 0.79", "o3q2 150 km 0.92", "o3q3 623 km 0.92", "o4q0 242 km 0.57", "o4q3 81 km 0.95", "o4q4 194 km 0.56"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 525 km 0.79", "o3q2 150 km 0.84", "o3q3 623 km 0.92", "o4q0 242 km 0.60", "o4q3 81 km 0.95", "o4q4 194 km 0.56"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-4 60 km 0.98", "1e-3 1663 km 0.92", "1e-2 202 km 0.93"]
+HULL Downstream order 3 Q 22 m3/s 9 km currents [Some(4.4)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 0.9 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 0.9 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 0.9 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- Too shallow for the Longship: about 0.9 m deep here, and it draws 0.8 m (it needs 1.20 m). | Flatboat -- Too shallow for the Flatboat: about 0.9 m deep here, and it draws 0.7 m (it needs 1.05 m). | Dugout 0.12 d 1.0 dw | Raft 0.13 d 1.0 dw
+HULL Downstream order 3 Q 70 m3/s 48 km currents [Some(3.9), Some(7.2), Some(6.6)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 0.5 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 0.5 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 0.5 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- Too shallow for the Longship: about 0.5 m deep here, and it draws 0.8 m (it needs 1.20 m). | Flatboat -- Too shallow for the Flatboat: about 0.5 m deep here, and it draws 0.7 m (it needs 1.05 m). | Dugout 0.43 d 3.5 dw | Raft 0.47 d 3.8 dw
+HULL Downstream order 3 Q 70 m3/s 48 km currents [Some(3.9), Some(7.2), Some(6.6)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 0.5 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 0.5 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 0.5 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- Too shallow for the Longship: about 0.5 m deep here, and it draws 0.8 m (it needs 1.20 m). | Flatboat -- Too shallow for the Flatboat: about 0.5 m deep here, and it draws 0.7 m (it needs 1.05 m). | Dugout 0.43 d 3.5 dw | Raft 0.47 d 3.8 dw
+HULL Downstream order 3 Q 70 m3/s 48 km currents [Some(3.9), Some(7.2), Some(6.6)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 0.5 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 0.5 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 0.5 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- Too shallow for the Longship: about 0.5 m deep here, and it draws 0.8 m (it needs 1.20 m). | Flatboat -- Too shallow for the Flatboat: about 0.5 m deep here, and it draws 0.7 m (it needs 1.05 m). | Dugout 0.43 d 3.5 dw | Raft 0.47 d 3.8 dw
+HULL Downstream order 3 Q 70 m3/s 48 km currents [Some(3.9), Some(7.2), Some(6.6)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 0.5 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 0.5 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 0.5 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- Too shallow for the Longship: about 0.5 m deep here, and it draws 0.8 m (it needs 1.20 m). | Flatboat -- Too shallow for the Flatboat: about 0.5 m deep here, and it draws 0.7 m (it needs 1.05 m). | Dugout 0.43 d 3.5 dw | Raft 0.47 d 3.8 dw
+B5 offers by recommended hull [("Dugout", 5)]; offer stage labels [("Downstream Strong Downstream", 13)]
+B6 leg points on the drawn line 383 of 383 (100.0 %); max |leg km - its drawn arc| 1.42e-14 km
+B7 leg km / today's channel km: p10 1.01 p50 1.01 p90 1.01
+
+=== IM-6 seed 246371 384x246 800 km (cell 2.08 km)
+B1 navigable km 1839: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.29 p50 1.31 p90 4.00; slope at the floor on 2 km (0.1 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 608 km 0.86", "o3q2 249 km 0.89", "o3q3 566 km 0.95", "o4q0 141 km 0.62", "o4q4 195 km 0.94"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 608 km 0.87", "o3q2 249 km 0.66", "o3q3 566 km 0.95", "o4q0 141 km 0.45", "o4q4 195 km 0.47"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-4 100 km 0.91", "1e-3 1350 km 0.94", "1e-2 369 km 0.95"]
+HULL Downstream order 3 Q 107 m3/s 54 km currents [Some(4.3), Some(6.9), Some(3.7)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 1.1 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 1.1 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 1.1 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- Too shallow for the Longship: about 1.1 m deep here, and it draws 0.8 m (it needs 1.20 m). | Flatboat 0.75 d 7.2 dw | Dugout 0.66 d 5.4 dw | Raft 0.82 d 6.7 dw
+B5 offers by recommended hull [("Dugout", 1)]; offer stage labels [("Downstream Strong Downstream", 3)]
+B6 leg points on the drawn line 103 of 103 (100.0 %); max |leg km - its drawn arc| 2.13e-14 km
+B7 leg km / today's channel km: p10 1.04 p50 1.04 p90 1.04
+
+=== IM-6 seed 83744 384x246 800 km (cell 2.08 km)
+B1 navigable km 1586: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.14 p50 0.99 p90 2.74; slope at the floor on 99 km (6.2 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 715 km 0.87", "o3q2 140 km 0.97", "o3q3 552 km 0.97", "o4q0 62 km 0.92", "o4q3 85 km 0.97"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 715 km 0.87", "o3q2 140 km 0.92", "o3q3 552 km 0.94", "o4q0 62 km 0.91", "o4q3 85 km 0.94"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 174 km 0.92", "1e-4 138 km 0.88", "1e-3 1045 km 0.88", "1e-2 229 km 0.98"]
+HULL Downstream order 3 Q 133 m3/s 107 km currents [Some(2.4)] rec Dugout | Keelboat 1.77 d 26.8 dw | River Barge 2.06 d 25.6 dw | River Galley 1.54 d 71.0 dw | Longship 1.45 d 87.1 dw | Flatboat 2.14 d 20.5 dw | Dugout 1.54 d 12.7 dw | Raft 2.45 d 20.1 dw
+HULL Downstream order 3 Q 84 m3/s 42 km currents [Some(7.4), Some(5.4)] rec Dugout | Keelboat -- Too shallow for the Keelboat: about 1.2 m deep here, and it draws 0.9 m (it needs 1.35 m). | River Barge -- Too shallow for the River Barge: about 1.2 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley -- Too shallow for the River Galley: about 1.2 m deep here, and it draws 0.8 m (it needs 1.20 m). | Longship -- Too shallow for the Longship: about 1.2 m deep here, and it draws 0.8 m (it needs 1.20 m). | Flatboat 0.41 d 3.9 dw | Dugout 0.42 d 3.5 dw | Raft 0.43 d 3.5 dw
+HULL Downstream order 3 Q 133 m3/s 107 km currents [Some(2.4)] rec Dugout | Keelboat 1.77 d 26.8 dw | River Barge 2.06 d 25.6 dw | River Galley 1.54 d 71.0 dw | Longship 1.45 d 87.1 dw | Flatboat 2.14 d 20.5 dw | Dugout 1.54 d 12.7 dw | Raft 2.45 d 20.1 dw
+B5 offers by recommended hull [("Dugout", 3)]; offer stage labels [("Downstream Mild Downstream", 2), ("Downstream Strong Downstream", 2)]
+B6 leg points on the drawn line 442 of 442 (100.0 %); max |leg km - its drawn arc| 1.42e-14 km
+B7 leg km / today's channel km: p10 1.00 p50 1.00 p90 1.04
+
+=== IM-6 seed 51203 384x246 800 km (cell 2.08 km)
+B1 navigable km 2043: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.03 p50 0.84 p90 3.96; slope at the floor on 445 km (21.8 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 834 km 0.95", "o3q2 241 km 0.99", "o3q3 678 km 0.98", "o4q0 125 km 0.89", "o4q3 77 km 0.97"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 834 km 0.95", "o3q2 241 km 0.99", "o3q3 678 km 0.98", "o4q0 125 km 0.81", "o4q3 77 km 0.97"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 692 km 0.87", "1e-4 103 km 0.83", "1e-3 779 km 0.89", "1e-2 468 km 0.92"]
+HULL Downstream order 3 Q 116 m3/s 50 km currents [Some(6.6), Some(10.6)] rec Dugout | Keelboat 0.48 d 7.2 dw | River Barge -- Too shallow for the River Barge: about 1.6 m deep here, and it draws 1.2 m (it needs 1.80 m). | River Galley 0.44 d 20.2 dw | Longship 0.42 d 25.4 dw | Flatboat 0.43 d 4.1 dw | Dugout 0.44 d 3.6 dw | Raft 0.46 d 3.7 dw
+HULL Downstream order 3 Q 172 m3/s 43 km currents [Some(7.7)] rec Raft | Keelboat 0.39 d 5.9 dw | River Barge 0.42 d 5.2 dw | River Galley 0.36 d 16.8 dw | Longship 0.35 d 21.2 dw | Flatboat 0.34 d 3.3 dw | Dugout 0.36 d 3.0 dw | Raft 0.36 d 3.0 dw
+HULL Downstream order 3 Q 172 m3/s 43 km currents [Some(7.7)] rec Raft | Keelboat 0.39 d 5.9 dw | River Barge 0.42 d 5.2 dw | River Galley 0.36 d 16.8 dw | Longship 0.35 d 21.2 dw | Flatboat 0.34 d 3.3 dw | Dugout 0.36 d 3.0 dw | Raft 0.36 d 3.0 dw
+HULL Downstream order 3 Q 172 m3/s 43 km currents [Some(7.7)] rec Raft | Keelboat 0.39 d 5.9 dw | River Barge 0.42 d 5.2 dw | River Galley 0.36 d 16.8 dw | Longship 0.35 d 21.2 dw | Flatboat 0.34 d 3.3 dw | Dugout 0.36 d 3.0 dw | Raft 0.36 d 3.0 dw
+B5 offers by recommended hull [("Dugout", 1), ("Raft", 3)]; offer stage labels [("Downstream Strong Downstream", 5)]
+B6 leg points on the drawn line 347 of 347 (100.0 %); max |leg km - its drawn arc| 0.00e0 km
+B7 leg km / today's channel km: p10 1.06 p50 1.08 p90 1.08
+
+HULL recommended by (direction, discharge): {("Downstream", "Q100-1000"): {"Dugout": 5, "Raft": 3}, ("Downstream", "Q<100"): {"Dugout": 6}}
+HULL Dugout leg days / Longship's: p10 1.03 p50 1.04 p90 1.06
+HULL Flatboat leg days / Longship's: p10 0.98 p50 1.02 p90 1.47
+HULL Keelboat leg days / Longship's: p10 1.11 p50 1.12 p90 1.22
+HULL Longship leg days / Longship's: p10 1.00 p50 1.00 p90 1.00
+HULL Raft leg days / Longship's: p10 1.03 p50 1.07 p90 1.68
+HULL River Barge leg days / Longship's: p10 1.20 p50 1.20 p90 1.42
+HULL River Galley leg days / Longship's: p10 1.03 p50 1.04 p90 1.06
+HULL does not fit (offers): {"Flatboat": 5, "Keelboat": 7, "Longship": 7, "River Barge": 8, "River Galley": 7}
+HT H3 recommended-hull leg stages with a depth 26, shallower than draft x 1.5 0; a depth refusal: Some("Too shallow for the Keelboat: about 0.9 m deep here, and it draws 0.9 m (it needs 1.35 m).")
+HT H4 Flatboat or Raft recommended upstream: 0
+
+B5 total: offers 14, Longship 0 (0.0 %); upstream offers where a Keelboat is tracked 0
+test river_leg_current_census::measure_current_model_im6 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1554 filtered out; finished in 3.23s
+

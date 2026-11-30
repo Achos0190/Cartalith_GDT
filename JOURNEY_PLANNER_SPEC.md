@@ -194,6 +194,22 @@ prose with the actions that resolve it. Then collapsible groups:
 > measured along the drawn river; one no drawn river covers says it is measured
 > on the traced cells. A saved journey keeps the way it was made.
 
+> **Port addition — the rebalanced river hulls (Ruling IP, 2026-11-30,
+> `HULL_TABLE_SCOPE.md`).** A journey created with the world's hidden
+> `civ.jp_hull_table_io` on (every new journey in the app) ranks river legs over
+> the Flatboat, Dugout and Raft too; the Longship is rowed at 5.5 km/h on a
+> river; a hull is refused where the stage's depth is under 1.5 x its draft
+> ("Too shallow for the Keelboat: about 1.3 m deep here, and it draws 0.9 m");
+> the Flatboat and Raft only go with the current; the River Barge goes upstream
+> on the tow line at 3 km/h, which the trace says (no towpath model). The
+> recommended hull is the cheapest within 10 % of the fastest, its cost now
+> including the party's own days. *River stretches* prints the stretch's depth
+> as a number ("depth ~1.9 m"; owner: depth is a number for the planner, never
+> drawn on the map), the hull menu names each hull's draft and "downstream
+> only", and a leg stage's trace carries a factor-1 "depth vs draft" row. The
+> trace's reconciliation closes within 1e-9 relative (float order), no longer
+> exactly.
+
 > **Port note — the trace is inline.** Built as an inline collapsible group over
 > the selected stage, not a `⧉` window, as `archive/GUI_GAP_REGISTER.md` §7.12
 > recommended; it draws every land/water factor from the engine's structured

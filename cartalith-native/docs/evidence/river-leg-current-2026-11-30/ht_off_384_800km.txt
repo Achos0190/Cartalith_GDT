@@ -1,0 +1,345 @@
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:373:9
+    |
+373 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:212:21
+    |
+212 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+279 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2504:4
+     |
+2504 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:217:5
+    |
+214 | struct TraceRun {
+    |        -------- field in this struct
+...
+217 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: `cartalith-engine` (lib) generated 2 warnings
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:353:9
+    |
+353 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8218:9
+     |
+8218 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:371:18
+    |
+371 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+warning: trailing semicolon in macro used in expression position
+    --> crates\cartalith-godot\src\project_bridge.rs:4646:27
+     |
+4646 |                   Err(e) => godot_warn!(
+     |  ___________________________^
+4647 | |                     "cartalith-godot: this project's vault.json could not be read ({e}); \
+4648 | |                      its links were left out of the opened project rather than merged. \
+4649 | |                      The links already in memory are untouched."
+4650 | |                 ),
+     | |_________________^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `godot_warn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-godot\src\town_river_census.rs:302:17
+    |
+302 |             let mut moved: Vec<f64> = civ
+    |                 ----^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-godot\src\town_river_census.rs:2752:9
+     |
+2752 |     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:201:12
+    |
+184 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+201 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `preview_patch` is never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1225:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- method in this implementation
+...
+1225 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2066:8
+     |
+2066 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:6773:15
+     |
+6773 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:6900:15
+     |
+6900 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: function `lake_color` is never used
+    --> crates\cartalith-godot\src\render.rs:8892:4
+     |
+8892 | fn lake_color(a: &TerrainAppearance, t: f64, n_low: f64, vig: f64) -> Rgb {
+     |    ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:10731:12
+      |
+10656 | impl BakeFields {
+      | --------------- method in this implementation
+...
+10731 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:11754:9
+      |
+11753 | pub struct RiverPost {
+      |            --------- field in this struct
+11754 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13122:8
+      |
+13122 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15100:8
+      |
+15100 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: function `visible_share` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1419:8
+     |
+1419 | pub fn visible_share(ppc: f32) -> f32 {
+     |        ^^^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: `cartalith-godot` (lib test) generated 16 warnings (run `cargo fix --lib -p cartalith-godot --tests` to apply 2 suggestions)
+    Finished `release` profile [optimized] target(s) in 0.14s
+     Running unittests src\lib.rs (C:/cw/ht_target\release\deps\cartalith_godot-b23e1d50349921aa.exe)
+
+running 1 test
+HT hull table: the reference's JP_SHIPS
+IO network: the map's (stream_order along channels)
+
+=== IM-6 seed 483920 384x246 800 km (cell 2.08 km)
+B1 navigable km 1485: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.33 p50 1.11 p90 3.13; slope at the floor on 11 km (0.8 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 467 km 0.87", "o3q2 138 km 0.99", "o3q3 585 km 0.94", "o4q0 73 km 0.66", "o4q3 191 km 0.99"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 467 km 0.87", "o3q2 138 km 0.98", "o3q3 585 km 0.94", "o4q0 73 km 0.66", "o4q3 191 km 0.20"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 85 km 0.62", "1e-4 215 km 0.75", "1e-3 984 km 0.84", "1e-2 201 km 0.93"]
+HULL Downstream order 3 Q 60 m3/s 52 km currents [Some(7.6), Some(3.4)] rec Longship | Keelboat 0.58 d 6.4 dw | River Barge 0.71 d 11.9 dw | River Galley 0.53 d 22.1 dw | Longship 0.35 d 19.5 dw
+HULL Upstream order 5 Q 143 m3/s 95 km currents [Some(0.3), Some(-1.2), Some(-2.7)] rec Longship | Keelboat 5.33 d 59.7 dw | River Barge -- The current here (2.7 km/h against the River Barge) is stronger than it can make headway against. | River Galley 5.27 d 221.5 dw | Longship 1.44 d 80.8 dw
+HULL Downstream order 5 Q 143 m3/s 95 km currents [Some(3.5), Some(1.3)] rec Longship | Keelboat 1.36 d 15.3 dw | River Barge 1.82 d 30.5 dw | River Galley 1.21 d 51.0 dw | Longship 0.73 d 41.1 dw
+HULL Downstream order 3 Q 54 m3/s 48 km currents [Some(13.1), Some(9.2), Some(1.7), Some(6.8), Some(5.6), Some(4.0), Some(0.9), Some(1.2), Some(0.4)] rec Longship | Keelboat 0.73 d 8.2 dw | River Barge 1.04 d 17.4 dw | River Galley 0.64 d 27.1 dw | Longship 0.40 d 22.2 dw
+HULL Downstream order 5 Q 610 m3/s 58 km currents [Some(4.7), Some(6.6), Some(1.5), Some(1.1)] rec Longship | Keelboat 0.74 d 8.2 dw | River Barge 0.97 d 16.3 dw | River Galley 0.66 d 27.7 dw | Longship 0.41 d 23.2 dw
+HULL Downstream order 3 Q 185 m3/s 56 km currents [Some(4.2)] rec Longship | Keelboat 0.70 d 7.9 dw | River Barge 0.90 d 15.1 dw | River Galley 0.63 d 26.6 dw | Longship 0.40 d 22.3 dw
+HULL Downstream order 5 Q 143 m3/s 95 km currents [Some(3.5), Some(1.3)] rec Longship | Keelboat 1.36 d 15.3 dw | River Barge 1.82 d 30.5 dw | River Galley 1.21 d 51.0 dw | Longship 0.73 d 41.1 dw
+HULL Downstream order 5 Q 610 m3/s 111 km currents [Some(7.6), Some(4.3), Some(6.6), Some(1.5), Some(1.9)] rec Longship | Keelboat 1.30 d 14.6 dw | River Barge 1.65 d 27.8 dw | River Galley 1.18 d 49.4 dw | Longship 0.76 d 42.4 dw
+B5 offers by recommended hull [("Longship", 8)]; offer stage labels [("Downstream Mild Downstream", 8), ("Downstream Neutral", 10), ("Downstream Strong Downstream", 7), ("Upstream Neutral", 3)]
+B6 leg points on the drawn line 1127 of 1127 (100.0 %); max |leg km - its drawn arc| 4.26e-14 km
+B7 leg km / today's channel km: p10 1.01 p50 1.04 p90 1.05
+
+=== IM-6 seed 912345 384x246 800 km (cell 2.08 km)
+B1 navigable km 1930: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.37 p50 1.39 p90 3.11; slope at the floor on 2 km (0.1 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 525 km 0.79", "o3q2 150 km 0.92", "o3q3 623 km 0.92", "o4q0 242 km 0.57", "o4q3 81 km 0.95", "o4q4 194 km 0.56"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 525 km 0.79", "o3q2 150 km 0.84", "o3q3 623 km 0.92", "o4q0 242 km 0.60", "o4q3 81 km 0.95", "o4q4 194 km 0.56"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-4 60 km 0.98", "1e-3 1663 km 0.92", "1e-2 202 km 0.93"]
+HULL Upstream order 4 Q 157 m3/s 17 km currents [Some(-1.8)] rec Longship | Keelboat 0.69 d 7.8 dw | River Barge 0.94 d 15.8 dw | River Galley 0.47 d 19.8 dw | Longship 0.16 d 9.1 dw
+HULL Downstream order 4 Q 425 m3/s 54 km currents [Some(6.7), Some(0.7), Some(7.1), Some(1.0), Some(5.1)] rec Longship | Keelboat 0.94 d 10.6 dw | River Barge 1.46 d 24.5 dw | River Galley 0.81 d 33.9 dw | Longship 0.44 d 24.8 dw
+HULL Upstream order 5 Q 429 m3/s 47 km currents [Some(-3.0), Some(-1.8), Some(-7.2), Some(-3.2), Some(-4.6)] rec Longship | Keelboat 2.67 d 29.9 dw | River Barge -- The current here (7.2 km/h against the River Barge) is stronger than it can make headway against. | River Galley 2.57 d 107.8 dw | Longship 1.07 d 59.9 dw
+HULL Downstream order 4 Q 210 m3/s 88 km currents [Some(3.9), Some(1.3), Some(7.2), Some(2.0)] rec Longship | Keelboat 1.06 d 11.8 dw | River Barge 1.42 d 23.9 dw | River Galley 0.94 d 39.4 dw | Longship 0.56 d 31.4 dw
+HULL Downstream order 3 Q 22 m3/s 9 km currents [Some(4.4)] rec Longship | Keelboat 0.13 d 1.5 dw | River Barge 0.16 d 2.6 dw | River Galley 0.12 d 5.1 dw | Longship 0.08 d 4.7 dw
+HULL Downstream order 3 Q 70 m3/s 48 km currents [Some(3.9), Some(7.2), Some(6.6)] rec Longship | Keelboat 0.47 d 5.3 dw | River Barge 0.57 d 9.6 dw | River Galley 0.43 d 18.1 dw | Longship 0.29 d 16.3 dw
+HULL Upstream order 4 Q 210 m3/s 106 km currents [Some(-0.1), Some(-5.3), Some(-6.8), Some(-2.0)] rec Longship | Keelboat 4.78 d 53.5 dw | River Barge -- The current here (5.3 km/h against the River Barge) is stronger than it can make headway against. | River Galley 3.34 d 140.4 dw | Longship 1.42 d 79.3 dw
+HULL Downstream order 4 Q 73 m3/s 15 km currents [Some(5.9), Some(1.8), Some(5.5)] rec Longship | Keelboat 0.22 d 2.5 dw | River Barge 0.30 d 5.0 dw | River Galley 0.20 d 8.5 dw | Longship 0.13 d 7.1 dw
+HULL Downstream order 3 Q 70 m3/s 48 km currents [Some(3.9), Some(7.2), Some(6.6)] rec Longship | Keelboat 0.47 d 5.3 dw | River Barge 0.57 d 9.6 dw | River Galley 0.43 d 18.1 dw | Longship 0.29 d 16.3 dw
+HULL Downstream order 3 Q 70 m3/s 48 km currents [Some(3.9), Some(7.2), Some(6.6)] rec Longship | Keelboat 0.47 d 5.3 dw | River Barge 0.57 d 9.6 dw | River Galley 0.43 d 18.1 dw | Longship 0.29 d 16.3 dw
+HULL Downstream order 4 Q 322 m3/s 180 km currents [Some(3.9), Some(7.2), Some(5.7), Some(7.8), Some(1.2), Some(8.2), Some(1.4), Some(8.0), Some(1.8), Some(2.9), Some(7.0), Some(5.2), Some(8.8), Some(2.9)] rec Longship | Keelboat 1.99 d 22.3 dw | River Barge 2.47 d 41.5 dw | River Galley 1.82 d 76.5 dw | Longship 1.23 d 68.7 dw
+HULL Downstream order 3 Q 169 m3/s 55 km currents [Some(7.6), Some(10.1), Some(5.4), Some(5.8), Some(10.4)] rec Longship | Keelboat 0.48 d 5.4 dw | River Barge 0.55 d 9.2 dw | River Galley 0.46 d 19.1 dw | Longship 0.34 d 19.2 dw
+HULL Downstream order 3 Q 70 m3/s 48 km currents [Some(3.9), Some(7.2), Some(6.6)] rec Longship | Keelboat 0.47 d 5.3 dw | River Barge 0.57 d 9.6 dw | River Galley 0.43 d 18.1 dw | Longship 0.29 d 16.3 dw
+HULL Downstream order 3 Q 193 m3/s 104 km currents [Some(4.6), Some(7.3), Some(12.6), Some(3.9), Some(4.8), Some(9.8), Some(14.3), Some(12.8), Some(4.6)] rec Longship | Keelboat 0.99 d 11.1 dw | River Barge 1.18 d 19.8 dw | River Galley 0.92 d 38.8 dw | Longship 0.65 d 36.2 dw
+B5 offers by recommended hull [("Longship", 14)]; offer stage labels [("Downstream Mild Downstream", 20), ("Downstream Neutral", 8), ("Downstream Strong Downstream", 25), ("Upstream Mild Upstream", 4), ("Upstream Neutral", 4), ("Upstream Strong Upstream", 2)]
+B6 leg points on the drawn line 1644 of 1644 (100.0 %); max |leg km - its drawn arc| 5.68e-14 km
+B7 leg km / today's channel km: p10 1.01 p50 1.03 p90 1.05
+
+=== IM-6 seed 246371 384x246 800 km (cell 2.08 km)
+B1 navigable km 1839: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.29 p50 1.31 p90 4.00; slope at the floor on 2 km (0.1 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 608 km 0.86", "o3q2 249 km 0.89", "o3q3 566 km 0.95", "o4q0 141 km 0.62", "o4q4 195 km 0.94"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 608 km 0.87", "o3q2 249 km 0.66", "o3q3 566 km 0.95", "o4q0 141 km 0.45", "o4q4 195 km 0.47"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-4 100 km 0.91", "1e-3 1350 km 0.94", "1e-2 369 km 0.95"]
+HULL Downstream order 3 Q 107 m3/s 54 km currents [Some(4.3), Some(6.9), Some(3.7)] rec Longship | Keelboat 0.74 d 8.2 dw | River Barge 0.94 d 15.8 dw | River Galley 0.66 d 27.8 dw | Longship 0.42 d 23.4 dw
+HULL Downstream order 3 Q 95 m3/s 58 km currents [Some(6.0), Some(6.0), Some(3.3), Some(2.3), Some(13.3), Some(3.2), Some(13.8), Some(4.2), Some(11.2), Some(3.2), Some(3.9), Some(12.6)] rec Longship | Keelboat 0.61 d 6.8 dw | River Barge 0.73 d 12.3 dw | River Galley 0.56 d 23.5 dw | Longship 0.39 d 21.8 dw
+HULL Downstream order 4 Q 316 m3/s 93 km currents [Some(2.7), Some(5.6), Some(12.9), Some(13.6), Some(13.8), Some(3.5), Some(13.7), Some(13.2), Some(2.1), Some(1.3), Some(11.2)] rec Longship | Keelboat 0.93 d 10.4 dw | River Barge -- River Barge cannot navigate River with Rapids. | River Galley -- River Galley cannot navigate River with Rapids. | Longship 0.56 d 31.6 dw
+HULL Downstream order 3 Q 102 m3/s 90 km currents [Some(7.1), Some(2.3), Some(1.8), Some(6.6), Some(2.4), Some(12.9), Some(14.1), Some(14.3), Some(13.9), Some(14.4)] rec Longship | Keelboat 0.86 d 9.7 dw | River Barge -- River Barge cannot navigate River with Rapids. | River Galley -- River Galley cannot navigate River with Rapids. | Longship 0.59 d 33.0 dw
+HULL Upstream order 3 Q 48 m3/s 62 km currents [Some(-1.1), Some(-1.1), Some(-0.5)] rec Longship | Keelboat 2.93 d 32.8 dw | River Barge 12.92 d 217.0 dw | River Galley 2.15 d 90.4 dw | Longship 0.83 d 46.7 dw
+HULL Downstream order 3 Q 106 m3/s 42 km currents [Some(2.9), Some(4.2), Some(3.9), Some(3.8), Some(8.8), Some(3.2), Some(2.2)] rec Longship | Keelboat 0.63 d 7.1 dw | River Barge 0.82 d 13.7 dw | River Galley 0.57 d 23.8 dw | Longship 0.35 d 19.8 dw
+HULL Downstream order 3 Q 106 m3/s 42 km currents [Some(2.9), Some(4.2), Some(3.9), Some(3.8), Some(8.8), Some(3.2), Some(2.2)] rec Longship | Keelboat 0.63 d 7.1 dw | River Barge 0.82 d 13.7 dw | River Galley 0.57 d 23.8 dw | Longship 0.35 d 19.8 dw
+HULL Upstream order 3 Q 49 m3/s 65 km currents [Some(-1.9), Some(-1.1), Some(-0.5)] rec Longship | Keelboat 3.10 d 34.8 dw | River Barge -- The current here (1.9 km/h against the River Barge) is stronger than it can make headway against. | River Galley 2.52 d 105.8 dw | Longship 0.90 d 50.5 dw
+HULL Upstream order 3 Q 48 m3/s 62 km currents [Some(-1.1), Some(-1.1), Some(-0.5)] rec Longship | Keelboat 2.93 d 32.8 dw | River Barge 12.92 d 217.0 dw | River Galley 2.15 d 90.4 dw | Longship 0.83 d 46.7 dw
+HULL Upstream order 3 Q 49 m3/s 69 km currents [Some(-2.5), Some(-1.1), Some(-0.5)] rec Longship | Keelboat 3.33 d 37.3 dw | River Barge -- The current here (2.5 km/h against the River Barge) is stronger than it can make headway against. | River Galley 2.71 d 113.6 dw | Longship 1.00 d 55.9 dw
+HULL Downstream order 3 Q 95 m3/s 65 km currents [Some(6.4), Some(6.0), Some(3.3), Some(2.3), Some(13.3), Some(3.2), Some(13.8), Some(4.2), Some(11.2), Some(3.2), Some(3.9), Some(12.6)] rec Longship | Keelboat 0.67 d 7.5 dw | River Barge 0.81 d 13.6 dw | River Galley 0.62 d 25.9 dw | Longship 0.43 d 24.0 dw
+HULL Upstream order 3 Q 49 m3/s 65 km currents [Some(-1.9), Some(-1.1), Some(-0.5)] rec Longship | Keelboat 3.10 d 34.8 dw | River Barge -- The current here (1.9 km/h against the River Barge) is stronger than it can make headway against. | River Galley 2.52 d 105.8 dw | Longship 0.90 d 50.5 dw
+HULL Downstream order 3 Q 56 m3/s 56 km currents [Some(7.1), Some(2.3), Some(1.8), Some(6.6), Some(2.4), Some(12.0)] rec Longship | Keelboat 0.66 d 7.4 dw | River Barge -- River Barge cannot navigate River with Rapids. | River Galley -- River Galley cannot navigate River with Rapids. | Longship 0.42 d 23.8 dw
+HULL Downstream order 3 Q 95 m3/s 56 km currents [Some(6.0), Some(6.0), Some(3.3), Some(2.3), Some(13.3), Some(3.2), Some(13.8), Some(4.2), Some(11.2), Some(3.2), Some(3.9), Some(13.6)] rec Longship | Keelboat 0.59 d 6.6 dw | River Barge 0.72 d 12.0 dw | River Galley 0.54 d 22.8 dw | Longship 0.38 d 21.1 dw
+B5 offers by recommended hull [("Longship", 14)]; offer stage labels [("Downstream Mild Downstream", 35), ("Downstream Neutral", 14), ("Downstream Strong Downstream", 31), ("Upstream Neutral", 15)]
+B6 leg points on the drawn line 1618 of 1618 (100.0 %); max |leg km - its drawn arc| 4.26e-14 km
+B7 leg km / today's channel km: p10 1.01 p50 1.02 p90 1.04
+
+=== IM-6 seed 83744 384x246 800 km (cell 2.08 km)
+B1 navigable km 1586: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.14 p50 0.99 p90 2.74; slope at the floor on 99 km (6.2 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 715 km 0.87", "o3q2 140 km 0.97", "o3q3 552 km 0.97", "o4q0 62 km 0.92", "o4q3 85 km 0.97"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 715 km 0.87", "o3q2 140 km 0.92", "o3q3 552 km 0.94", "o4q0 62 km 0.91", "o4q3 85 km 0.94"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 174 km 0.92", "1e-4 138 km 0.88", "1e-3 1045 km 0.88", "1e-2 229 km 0.98"]
+HULL Downstream order 4 Q 159 m3/s 44 km currents [Some(0.4), Some(0.1), Some(0.5), Some(0.1), Some(0.5), Some(0.1), Some(0.5), Some(0.1)] rec Longship | Keelboat 1.35 d 15.1 dw | River Barge 2.42 d 40.6 dw | River Galley 1.10 d 46.3 dw | Longship 0.53 d 29.6 dw
+HULL Downstream order 4 Q 174 m3/s 56 km currents [Some(5.7), Some(6.8), Some(7.1), Some(2.1), Some(6.7)] rec Longship | Keelboat 0.55 d 6.2 dw | River Barge 0.67 d 11.3 dw | River Galley 0.51 d 21.4 dw | Longship 0.35 d 19.6 dw
+HULL Upstream order 3 Q 133 m3/s 119 km currents [Some(-1.8)] rec Longship | Keelboat 6.66 d 74.6 dw | River Barge -- The current here (1.8 km/h against the River Barge) is stronger than it can make headway against. | River Galley 4.95 d 207.8 dw | Longship 1.56 d 87.4 dw
+HULL Upstream order 3 Q 133 m3/s 107 km currents [Some(-1.8)] rec Longship | Keelboat 5.98 d 67.0 dw | River Barge -- The current here (1.8 km/h against the River Barge) is stronger than it can make headway against. | River Galley 4.39 d 184.4 dw | Longship 1.40 d 78.2 dw
+HULL Downstream order 4 Q 136 m3/s 41 km currents [Some(3.4), Some(6.9), Some(4.8), Some(-0.2)] rec Longship | Keelboat 0.63 d 7.0 dw | River Barge 0.87 d 14.5 dw | River Galley 0.56 d 23.3 dw | Longship 0.34 d 18.9 dw
+HULL Downstream order 3 Q 133 m3/s 107 km currents [Some(2.4)] rec Longship | Keelboat 1.77 d 19.8 dw | River Barge 2.48 d 41.7 dw | River Galley 1.54 d 64.8 dw | Longship 0.88 d 49.3 dw
+HULL Downstream order 3 Q 84 m3/s 42 km currents [Some(7.4), Some(5.4)] rec Longship | Keelboat 0.46 d 5.1 dw | River Barge 0.54 d 9.1 dw | River Galley 0.42 d 17.8 dw | Longship 0.30 d 16.7 dw
+HULL Downstream order 3 Q 133 m3/s 107 km currents [Some(2.4)] rec Longship | Keelboat 1.77 d 19.8 dw | River Barge 2.48 d 41.7 dw | River Galley 1.54 d 64.8 dw | Longship 0.88 d 49.3 dw
+B5 offers by recommended hull [("Longship", 8)]; offer stage labels [("Downstream Mild Downstream", 4), ("Downstream Neutral", 12), ("Downstream Strong Downstream", 5), ("Upstream Neutral", 2)]
+B6 leg points on the drawn line 1084 of 1084 (100.0 %); max |leg km - its drawn arc| 1.42e-14 km
+B7 leg km / today's channel km: p10 1.00 p50 1.00 p90 1.04
+
+=== IM-6 seed 51203 384x246 800 km (cell 2.08 km)
+B1 navigable km 2043: km whose current is <= 0 (upstream would cost nothing) 0
+B4 current m/s over navigable km: p10 0.03 p50 0.84 p90 3.96; slope at the floor on 445 km (21.8 %)
+B2 Spearman(v, slope the model read) by (order, Q/T bin) >= 50 km: ["o3q0 834 km 0.95", "o3q2 241 km 0.99", "o3q3 678 km 0.98", "o4q0 125 km 0.89", "o4q3 77 km 0.97"]
+B2 Spearman(v, 20 km reach slope) by (order, Q/T bin) >= 50 km: ["o3q0 834 km 0.95", "o3q2 241 km 0.99", "o3q3 678 km 0.98", "o4q0 125 km 0.81", "o4q3 77 km 0.97"]
+B3 Spearman(v, Q) by slope decade >= 50 km: ["1e-5 692 km 0.87", "1e-4 103 km 0.83", "1e-3 779 km 0.89", "1e-2 468 km 0.92"]
+HULL Downstream order 3 Q 116 m3/s 50 km currents [Some(6.6), Some(10.6)] rec Longship | Keelboat 0.48 d 5.3 dw | River Barge 0.57 d 9.5 dw | River Galley 0.44 d 18.5 dw | Longship 0.30 d 17.1 dw
+HULL Downstream order 3 Q 172 m3/s 43 km currents [Some(7.7)] rec Longship | Keelboat 0.39 d 4.4 dw | River Barge 0.46 d 7.7 dw | River Galley 0.36 d 15.3 dw | Longship 0.26 d 14.5 dw
+HULL Downstream order 3 Q 172 m3/s 43 km currents [Some(7.7)] rec Longship | Keelboat 0.39 d 4.4 dw | River Barge 0.46 d 7.7 dw | River Galley 0.36 d 15.3 dw | Longship 0.26 d 14.5 dw
+HULL Downstream order 3 Q 140 m3/s 96 km currents [Some(0.4), Some(0.2), Some(0.2), Some(0.4), Some(0.2), Some(0.1), Some(0.5), Some(0.1), Some(0.3), Some(0.3), Some(0.5), Some(0.1), Some(0.5), Some(0.1)] rec Longship | Keelboat 3.41 d 38.1 dw | River Barge 6.31 d 105.9 dw | River Galley 2.77 d 116.4 dw | Longship 1.31 d 73.4 dw
+HULL Upstream order 4 Q 90 m3/s 64 km currents [Some(-0.1), Some(0.1), Some(-0.0), Some(-0.1), Some(0.3), Some(-0.1)] rec Longship | Keelboat 2.01 d 22.6 dw | River Barge 4.10 d 68.8 dw | River Galley 1.61 d 67.5 dw | Longship 0.73 d 40.7 dw
+HULL Downstream order 4 Q 90 m3/s 64 km currents [Some(0.1), Some(0.2), Some(0.4), Some(0.1)] rec Longship | Keelboat 1.86 d 20.8 dw | River Barge 3.57 d 59.9 dw | River Galley 1.50 d 62.9 dw | Longship 0.69 d 38.8 dw
+HULL Downstream order 3 Q 172 m3/s 43 km currents [Some(7.7)] rec Longship | Keelboat 0.39 d 4.4 dw | River Barge 0.46 d 7.7 dw | River Galley 0.36 d 15.3 dw | Longship 0.26 d 14.5 dw
+B5 offers by recommended hull [("Longship", 7)]; offer stage labels [("Downstream Mild Downstream", 1), ("Downstream Neutral", 18), ("Downstream Strong Downstream", 4), ("Upstream Neutral", 6)]
+B6 leg points on the drawn line 759 of 759 (100.0 %); max |leg km - its drawn arc| 2.84e-14 km
+B7 leg km / today's channel km: p10 1.05 p50 1.05 p90 1.08
+
+HULL recommended by (direction, discharge): {("Downstream", "Q100-1000"): {"Longship": 25}, ("Downstream", "Q<100"): {"Longship": 14}, ("Upstream", "Q100-1000"): {"Longship": 6}, ("Upstream", "Q<100"): {"Longship": 6}}
+HULL Keelboat leg days / Longship's: p10 1.53 p50 1.78 p90 3.51
+HULL Longship leg days / Longship's: p10 1.00 p50 1.00 p90 1.00
+HULL River Barge leg days / Longship's: p10 1.77 p50 2.25 p90 5.15
+HULL River Galley leg days / Longship's: p10 1.42 p50 1.60 p90 2.79
+HULL does not fit (offers): {"River Barge": 11, "River Galley": 3}
+
+B5 total: offers 51, Longship 51 (100.0 %); upstream offers where a Keelboat is tracked 8
+test river_leg_current_census::measure_current_model_im6 ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1554 filtered out; finished in 3.29s
+

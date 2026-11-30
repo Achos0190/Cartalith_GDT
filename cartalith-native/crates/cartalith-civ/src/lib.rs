@@ -12169,6 +12169,106 @@ pub const JP_WATER_TERRAINS: [(&str, &str); 9] = [
     ("sea", "Rough Open Sea"),
 ];
 
+/// **Ruling IP** (HT-3): the hulls the rebalanced table adds, offered on river
+/// legs only for a journey with `JpPlan::hull_table_io` ([`jp_ship_stats_io`]).
+/// Never in [`JP_VESSEL_PREFERENCE`], so the reference's roster, its vessel matrix
+/// and every journey with the switch off never see them.
+pub const JP_IO_NEW_HULLS: [&str; 3] = ["Flatboat", "Dugout", "Raft"];
+
+/// **Ruling IP** (HQ2): a hull works a channel stage only where the stage's depth
+/// is at least its draft times this: `1.5`. A labelled judgement
+/// (`HULL_TABLE_SCOPE.md` §4): [`river_class::depth_m`] is a mean-flow depth, and
+/// low water and the keel's clearance need more than the bare draft.
+pub const DRAFT_MARGIN: f64 = 1.5;
+
+/// **Ruling IP** (HQ4): the River Barge's ground speed upstream, km/h, towed from
+/// the bank: `3.0`, the scope's horse-towing figure (§3, about 3-4 km/h and
+/// 20-30 km a day; recalled, labelled). There is no towpath model, so the barge
+/// is towed everywhere at this speed and the trace says so.
+pub const TOW_KMH: f64 = 3.0;
+
+/// **Ruling IP** (HT-3, bar H5): hours a day a downstream-only hull (Flatboat,
+/// Raft) is under way: `16`. A labelled judgement from the cited flatboat day
+/// (Encyclopedia.com "Flatboats and Keelboats": 40-52 miles, 64-84 km, a day at
+/// 3-5 mph with the current, so 13-17 h afloat; the boats drifted by night where
+/// the river allowed). At a 1 m/s current plus the Flatboat's 1 km/h of steering
+/// that is 73.6 km a day.
+pub const DRIFT_HOURS: f64 = 16.0;
+
+/// **Ruling IP**: how a hull goes upstream on a river with the rebalanced table.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum JpUpstream {
+    /// Under its own power (rowed, poled, paddled), tracked from the bank where
+    /// the current beats it (Ruling IM).
+    Own,
+    /// Only by towing from the bank at [`TOW_KMH`] (the River Barge, HQ4).
+    Towed,
+    /// Never: downstream only (the Flatboat and the Raft, HQ3).
+    Never,
+}
+
+/// **Ruling IP**: what the rebalanced table adds to a river hull's `ShipStats`.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct JpHullIo {
+    /// The hull's speed through the water on a river stage, km/h, where it differs
+    /// from its table speed (the Longship rowed, HQ1); `None` for a hull whose one
+    /// speed is a river speed.
+    pub river_kmh: Option<f64>,
+    /// Draft, m, gated at [`DRAFT_MARGIN`] on the stage's depth (HQ2).
+    pub draft_m: f64,
+    pub upstream: JpUpstream,
+}
+
+/// **Ruling IP**: the draft, river speed and upstream rule of a river hull with the
+/// rebalanced table, or `None` for a hull it does not model (a sea hull, which
+/// never works a river; a Travel Library custom hull). Figures are
+/// `HULL_TABLE_SCOPE.md` §4's, each with its source there: the Longship rowed at
+/// about 3 kn (Viking Ship Museum Roskilde, Skuldelev 3 and 5) with a 0.8 m draft
+/// between Skuldelev 5 (0.6) and 2 (1.0); the Keelboat's 0.9 m (Lewis and
+/// Clark's keelboat, about 3 ft); the Flatboat's 0.7 m (2-3 ft, cited); the River
+/// Galley's, Barge's, Raft's and Dugout's labelled or recalled.
+pub fn jp_hull_io(name: &str) -> Option<JpHullIo> {
+    let (river_kmh, draft_m, upstream) = match name {
+        "Longship" => (Some(5.5), 0.8, JpUpstream::Own),
+        "River Galley" => (None, 0.8, JpUpstream::Own),
+        "Keelboat" => (None, 0.9, JpUpstream::Own),
+        "River Barge" => (None, 1.2, JpUpstream::Towed),
+        "Flatboat" => (None, 0.7, JpUpstream::Never),
+        "Raft" => (None, 0.3, JpUpstream::Never),
+        "Dugout" => (None, 0.3, JpUpstream::Own),
+        _ => return None,
+    };
+    Some(JpHullIo { river_kmh, draft_m, upstream })
+}
+
+/// **Ruling IP**: the roster row of `name` with the rebalanced table
+/// (`HULL_TABLE_SCOPE.md` §4): the Keelboat's hold 12 t (HQ6, the cited Lewis and
+/// Clark boat), the River Barge at its towed 3 km/h with 6 crew, and the three new
+/// hulls; every other row is [`jp_ship_stats`]'. The Flatboat's 40 t hold and 4
+/// crew are cited (Encyclopedia.com, 30-50 t, 4-5 crew); its 1 km/h is steering
+/// way, a labelled judgement. The Raft (0.5 km/h, 3 t, 3 crew) and the Dugout
+/// (5 km/h paddled, 600 kg, 3 crew) are recalled, labelled. None of them goes to
+/// sea. Must never be read for a journey with the switch off.
+pub fn jp_ship_stats_io(name: &str) -> Option<ShipStats> {
+    let river = |speed_kmh: f64, cargo_kg: f64, crew: u32, invalid_water: &'static [&'static str]| ShipStats {
+        speed_kmh,
+        cargo_kg,
+        crew,
+        river: true,
+        sea: false,
+        open_sea: false,
+        invalid_water,
+    };
+    match name {
+        "Keelboat" => jp_ship_stats(name).map(|s| ShipStats { cargo_kg: 12000.0, ..s }),
+        "River Barge" => Some(river(3.0, 30000.0, 6, &["River with Rapids"])),
+        "Flatboat" => Some(river(1.0, 40000.0, 4, &["River with Rapids"])),
+        "Raft" => Some(river(0.5, 3000.0, 3, &["River with Rapids"])),
+        "Dugout" => Some(river(5.0, 600.0, 3, &[])),
+        _ => jp_ship_stats(name),
+    }
+}
+
 /// `jpVesselMatrix` (reference line 17984): every vessel × every water type,
 /// plus which vessel is fastest on each one -- "what is actually fast HERE",
 /// not the same vessel everywhere.
@@ -13560,6 +13660,19 @@ pub struct JpPlan {
     /// figures bit for bit. `false` (the default, the reference's) is today's
     /// banded factor and grid legs, by control flow.
     pub river_current_im: bool,
+    /// **Ruling IP** (owner, 2026-11-30; `HULL_TABLE_SCOPE.md` at its defaults plus
+    /// the Raft): this journey's river stages use the rebalanced hull table
+    /// ([`jp_ship_stats_io`], [`jp_hull_io`]): the Longship rowed on a river, a
+    /// draft per hull gated on the stage's depth ([`DRAFT_MARGIN`]), the River
+    /// Barge towed upstream, the downstream-only Flatboat and Raft and the paddled
+    /// Dugout, and the party's own days priced into a hull's cost when a leg's hull
+    /// is recommended. Per journey, exactly as [`Self::river_current_im`]: a new
+    /// journey takes the world's hidden `civ.jp_hull_table_io`, a saved one keeps
+    /// its own value, absent on load reads as off. The depth gate and the
+    /// one-way rule read the stage's measured current and depth, which only a
+    /// journey with `river_current_im` measures; without them neither gate fires
+    /// (no depth is ever guessed). `false` is the reference's `JP_SHIPS`.
+    pub hull_table_io: bool,
 }
 
 /// One entry of `plan.stageOverrides` (reference: a sparse
@@ -13631,6 +13744,7 @@ impl Default for JpPlan {
             accepted_resupply: Vec::new(),
             river_legs: Vec::new(),
             river_current_im: false,
+            hull_table_io: false,
         }
     }
 }
@@ -13720,6 +13834,15 @@ fn resolve_ship_stats(name: &str, vessels: Option<&JpVesselResolver>) -> Option<
     vessels
         .and_then(|v| (v.stats)(name))
         .or_else(|| jp_ship_stats(name))
+}
+
+/// [`resolve_ship_stats`] with the journey's `JpPlan::hull_table_io`: the caller's
+/// resolver first, then [`jp_ship_stats_io`] when `io`, else [`jp_ship_stats`].
+fn resolve_ship_stats_for(name: &str, vessels: Option<&JpVesselResolver>, io: bool) -> Option<ShipStats> {
+    if !io {
+        return resolve_ship_stats(name, vessels);
+    }
+    vessels.and_then(|v| (v.stats)(name)).or_else(|| jp_ship_stats_io(name))
 }
 
 /// The roster entry for an animal: the caller's resolver first, the built-in
@@ -14037,6 +14160,11 @@ pub struct JpStage {
     /// measured", and the calculator keeps the reference's factor -- never a
     /// still river (a still river is `Some(0.0)`).
     pub current_kmh: Option<f64>,
+    /// **Ruling IP** (HT-1): this river stage's channel depth in metres
+    /// ([`JpCurrent::depth_m`]), read by the draft gate of a journey with
+    /// `JpPlan::hull_table_io`. `None` is "no depth measured" (no current was
+    /// measured, or no discharge): the gate then refuses nothing.
+    pub depth_m: Option<f64>,
 }
 
 impl Default for JpStage {
@@ -14055,6 +14183,7 @@ impl Default for JpStage {
             wildlife_forage_mod: 1.0,
             slope: None,
             current_kmh: None,
+            depth_m: None,
         }
     }
 }
@@ -14103,6 +14232,11 @@ impl Default for JpStage {
 pub struct JpCurrent {
     pub kmh: f64,
     pub floor_share: f64,
+    /// **Ruling IP** (HT-1): the stage's channel depth in metres for the draft gate,
+    /// [`river_class::depth_m`] of the largest discharge among the points that gave
+    /// the current (why the largest: `JpWorld::channel_current`). `None` when no such
+    /// point had a finite discharge -- never a guessed depth.
+    pub depth_m: Option<f64>,
 }
 
 /// What it must never be: a placeholder. A stage with no slope data carries
@@ -14941,14 +15075,52 @@ pub fn jp_calc_water_ex(
     let season = plan.season.as_str();
     let passengers = plan.party.group_size.max(0) as f64;
     let cargo = plan.party.cargo_kg.max(0.0);
-    let hours = jp_water_window(cat, terrain);
-    let Some(ship) = resolve_ship_stats(&plan.vessel, vessels) else {
+    let mut hours = jp_water_window(cat, terrain);
+    let Some(ship) = resolve_ship_stats_for(&plan.vessel, vessels, plan.hull_table_io) else {
         return Err(blocked("No vessel selected for the water leg.".to_string()));
     };
     let is_haste = plan.pace == "Haste";
     if let Some(b) = jp_vessel_water_block(&ship, cat, terrain, &plan.vessel) {
         return Err(blocked(b));
     }
+    // Ruling IP (`HULL_TABLE_SCOPE.md` §4): on a river stage of a journey with the
+    // rebalanced table, the hull's river speed, its draft against the stage's
+    // depth, and its upstream rule. `None` (switch off, a sea stage, a hull the
+    // table does not model) is the reference's hull, untouched.
+    let hull_io = (plan.hull_table_io && cat == "river").then(|| jp_hull_io(&plan.vessel)).flatten();
+    let speed_kmh = hull_io.and_then(|h| h.river_kmh).unwrap_or(ship.speed_kmh);
+    if let Some(h) = hull_io {
+        if let Some(d) = st.depth_m
+            && d < h.draft_m * DRAFT_MARGIN
+        {
+            return Err(blocked(format!(
+                "Too shallow for the {}: about {} m deep here, and it draws {} m (it needs {} m).",
+                plan.vessel,
+                js_fixed(d, 1),
+                js_fixed(h.draft_m, 1),
+                js_fixed(h.draft_m * DRAFT_MARGIN, 2)
+            )));
+        }
+        if h.upstream == JpUpstream::Never {
+            match st.current_kmh {
+                Some(vc) if vc > 0.0 => hours = DRIFT_HOURS,
+                Some(vc) => {
+                    return Err(blocked(format!(
+                        "A {} only goes downstream, and this stage runs against the current ({} km/h).",
+                        plan.vessel,
+                        js_fixed(vc, 1)
+                    )));
+                }
+                None => {
+                    return Err(blocked(format!(
+                        "A {} only goes downstream, and this stage has no measured current to say which way the river runs.",
+                        plan.vessel
+                    )));
+                }
+            }
+        }
+    }
+    let towed = hull_io.is_some_and(|h| h.upstream == JpUpstream::Towed);
     // v1.52: the sailing season, checked AFTER the vessel rating so a hull
     // that could never be here at all still reports that first.
     if cat == "sea"
@@ -14981,9 +15153,9 @@ pub fn jp_calc_water_ex(
     let current = if cat == "river" { st.current_kmh } else { None };
     let mut tracking = false;
     let (base_daily0, route_term) = match current {
-        None => (ship.speed_kmh * hours * t_mod * r_mod * p_mod * i_mod * w_w, (st.route_cond.clone(), r_mod)),
+        None => (speed_kmh * hours * t_mod * r_mod * p_mod * i_mod * w_w, (st.route_cond.clone(), r_mod)),
         Some(vc) => {
-            let v_w = ship.speed_kmh * t_mod * p_mod * i_mod * w_w;
+            let v_w = speed_kmh * t_mod * p_mod * i_mod * w_w;
             let v_g = v_w + vc;
             // Tracking only where the hauled day is still shorter than the hull's
             // own day in still water: a hull slower than its haulers (a River
@@ -14992,6 +15164,11 @@ pub fn jp_calc_water_ex(
             // Such a hull, against a current it cannot stem, cannot make the stage.
             let daily = if !(v_w > 0.0) {
                 0.0
+            } else if towed && vc < 0.0 {
+                // Ruling IP (HQ4): the barge goes upstream only on the tow line, at
+                // the team's pace whatever the current, over the sailing window.
+                tracking = true;
+                TOW_KMH * hours
             } else if vc < 0.0
                 && v_g < river_class::TRACKING_KMH
                 && river_class::TRACKING_KMH * river_class::TRACKING_HOURS < v_w * hours
@@ -15007,7 +15184,14 @@ pub fn jp_calc_water_ex(
                     plan.vessel
                 )));
             };
-            let detail = if tracking {
+            let detail = if tracking && towed {
+                format!(
+                    "{} · current {} km/h: towed from the bank at {} km/h (no towpath model: towing assumed everywhere)",
+                    st.route_cond,
+                    js_fixed(vc, 1),
+                    js_fixed(TOW_KMH, 1)
+                )
+            } else if tracking {
                 format!(
                     "{} · current {} km/h beats the hull: tracked from the bank at {} km/h, {} h a day",
                     st.route_cond,
@@ -15108,13 +15292,23 @@ pub fn jp_calc_water_ex(
         )
     };
     let term = |key: &'static str, detail: String, factor: f64| JpTerm { key, detail, factor };
-    let trace = vec![
-        term("base", plan.vessel.clone(), ship.speed_kmh),
-        term(
-            "sailing window",
-            format!("{terrain} · {} h/day", js_fixed(hours, 0)),
-            hours,
-        ),
+    // Ruling IP: the base names a river speed that is not the table's (the
+    // Longship rowed) and the sailing window names a drift day; neither changes
+    // the chain's product.
+    let base_detail = match hull_io {
+        Some(h) if h.river_kmh.is_some() => {
+            format!("{} · rowed on a river ({} km/h at sea)", plan.vessel, js_fixed(ship.speed_kmh, 1))
+        }
+        _ => plan.vessel.clone(),
+    };
+    let window_detail = if hull_io.is_some_and(|h| h.upstream == JpUpstream::Never) {
+        format!("{terrain} · {} h/day drifting with the current", js_fixed(hours, 0))
+    } else {
+        format!("{terrain} · {} h/day", js_fixed(hours, 0))
+    };
+    let mut trace = vec![
+        term("base", base_detail, speed_kmh),
+        term("sailing window", window_detail, hours),
         term("terrain", terrain.to_string(), t_mod),
         term("route", route_term.0, route_term.1),
         term("pace", plan.pace.clone(), p_mod),
@@ -15130,6 +15324,15 @@ pub fn jp_calc_water_ex(
             load_mod_final,
         ),
     ];
+    // Ruling IP (HT-4): the draft gate the stage passed, as a factor-1 row so the
+    // trace names the depth and the draft without changing its product.
+    if let (Some(h), Some(d)) = (hull_io, st.depth_m) {
+        trace.push(term(
+            "depth",
+            format!("about {} m deep · draws {} m (needs {} m)", js_fixed(d, 1), js_fixed(h.draft_m, 1), js_fixed(h.draft_m * DRAFT_MARGIN, 2)),
+            1.0,
+        ));
+    }
     Ok(JpWaterCalc {
         daily_km,
         days: trip_days,
@@ -16984,6 +17187,7 @@ impl JpDerivedStage {
             wildlife_forage_mod,
             slope: self.slope,
             current_kmh: self.current.map(|c| c.kmh),
+            depth_m: self.current.and_then(|c| c.depth_m),
         }
     }
 }
@@ -17433,9 +17637,19 @@ impl<'a> JpWorld<'a> {
     /// when no point has a channel with a known direction (the caller then keeps
     /// the reference's condition and factor) -- never a still river.
     fn channel_current(&self, pts: &[(f64, f64)], info: &[JpPointInfo], i0: usize, i1: usize) -> Option<JpCurrent> {
-        let (net, _) = self.river_inputs()?;
+        let (net, flow) = self.river_inputs()?;
         let n = pts.len();
         let (mut acc, mut floored, mut wsum) = (0.0f64, 0.0f64, 0.0f64);
+        // Ruling IP (HT-1): the largest discharge among the points that give the
+        // current, m3/s, for the stage's depth. The largest, not the smallest: on
+        // the map's network (Ruling IO item 4) a channel cell's own discharge is not
+        // monotone along the river -- measured 2026-11-30 on seed 246371 at 384, the
+        // offered stages' channel points read 0.03-253 m3/s, p10 0.04 and p50 4.5,
+        // so a smallest-discharge gate refused every hull on every offer (0 of 0
+        // offers, "about 0.1 m deep"). The stage's largest discharge is the river's
+        // own size there, as `HULL_TABLE_SCOPE.md` §2 read each offer. A labelled
+        // judgement; it gates less strictly than a true shallowest point would.
+        let mut q_max = f64::NEG_INFINITY;
         for k in i0..=i1.min(n - 1) {
             let Some(c) = info[k].chan else { continue };
             let Some((fx, fy)) = self.flow_vec(&net, c) else { continue };
@@ -17458,8 +17672,10 @@ impl<'a> JpWorld<'a> {
                 floored += tl;
             }
             wsum += tl;
+            q_max = q_max.max(flow[c] as f64 * self.cell_km() * self.cell_km() * river_class::RUNOFF_M3S_PER_KM2);
         }
-        (wsum > 0.0).then(|| JpCurrent { kmh: acc / wsum, floor_share: floored / wsum })
+        let depth_m = q_max.is_finite().then(|| river_class::depth_m(q_max));
+        (wsum > 0.0).then(|| JpCurrent { kmh: acc / wsum, floor_share: floored / wsum, depth_m })
     }
 }
 
@@ -18033,7 +18249,7 @@ fn jp_derive_stages_core(
             .flatten();
             st.current = current;
             let auto = if let Some(cur) = current
-                && let Some(label) = jp_current_label(cur.kmh, &plan.vessel, None)
+                && let Some(label) = jp_current_label(cur.kmh, &plan.vessel, None, plan.hull_table_io)
             {
                 label.to_string()
             } else if c.cat == "river" {
@@ -18076,8 +18292,10 @@ fn jp_derive_stages_core(
 /// at least 0.60 of that hull's speed through the water whichever hull it is.
 /// A label only: the speed comes from the current itself. `None` when the hull
 /// is unknown or has no positive speed (no ratio to band, never a guessed one).
-fn jp_current_label(kmh: f64, vessel: &str, vessels: Option<&JpVesselResolver>) -> Option<&'static str> {
-    let v = resolve_ship_stats(vessel, vessels)?.speed_kmh;
+/// With `io` (Ruling IP) the hull's river speed ([`jp_hull_io`]) is the one banded.
+fn jp_current_label(kmh: f64, vessel: &str, vessels: Option<&JpVesselResolver>, io: bool) -> Option<&'static str> {
+    let ship = resolve_ship_stats_for(vessel, vessels, io)?;
+    let v = io.then(|| jp_hull_io(vessel).and_then(|h| h.river_kmh)).flatten().unwrap_or(ship.speed_kmh);
     (v > 0.0).then(|| river_class::condition_from_score(kmh / v))
 }
 
@@ -18836,7 +19054,7 @@ pub fn jp_plan_full(
                         .filter(|(_, s)| s.river_leg == Some(l))
                         .map(|(i, _)| (jp_stages[i].clone(), jp_effective_stage_plan(plan, ov_at(i))))
                         .collect();
-                    let ranks = river_stretch::jp_rank_river_vessels(&legs, &river_stretch::jp_builtin_hulls(), vessels);
+                    let ranks = river_stretch::jp_rank_river_vessels(&legs, &river_stretch::jp_hulls_for(plan.hull_table_io), vessels);
                     river_stretch::jp_recommend(&ranks).map(|r| r.name.clone())
                 })
             })
@@ -18904,7 +19122,7 @@ pub fn jp_plan_full(
         // hull this stage is actually sailed by (a leg's own, a per-stage
         // override); the speed itself never depends on the label.
         let relabelled;
-        let st = match stages[i].current.and_then(|c| jp_current_label(c.kmh, &eff.vessel, vessels)) {
+        let st = match stages[i].current.and_then(|c| jp_current_label(c.kmh, &eff.vessel, vessels, eff.hull_table_io)) {
             Some(l) if l != stages[i].route_cond => {
                 stages[i].route_cond = l.to_string();
                 stages[i].derived_cond = Some(l.to_string());

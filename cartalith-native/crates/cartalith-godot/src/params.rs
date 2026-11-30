@@ -475,6 +475,9 @@ pub fn defaults() -> WorldParams {
     // speed and measure legs along the drawn river. Off in `WorldParams::defaults` (section 7p). See
     // `CivParams::jp_river_current_im`.
     p.civ.jp_river_current_im = true;
+    // Ruling IP (owner 2026-11-30): new journeys use the rebalanced river hull table. Off in
+    // `WorldParams::defaults` (section 7p). See `CivParams::jp_hull_table_io`.
+    p.civ.jp_hull_table_io = true;
     // Ruling FO item 1 (owner 2026-11-16): settlements carry a founding year. Off in
     // `WorldParams::defaults` (section 7p). See `CivParams::founding_year`.
     p.civ.founding_year = true;
@@ -487,9 +490,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3) and `civ.jp_river_current_im` (Ruling IM) are on at the app boundary, `urban_burgage` and `hypsometry_climate` (Ruling IJ, off since Ruling IL) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP) are on at the app boundary, `urban_burgage` and `hypsometry_climate` (Ruling IJ, off since Ruling IL) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -1367,6 +1370,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "civ.jp_river_current_im", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Journeys read the river current as a speed", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.civ.jp_river_current_im), set_fn: |p, v| p.civ.jp_river_current_im = v != 0.0 },
+    // Ruling IP (owner 2026-11-30): new journeys use the rebalanced river hull table. ON at the app boundary,
+    // OFF in `WorldParams::defaults`; no reference control; not offered (`NOT_OFFERED`). A save without the key
+    // loads OFF. Read only when a journey is created (the journey keeps its own copy), so it invalidates nothing.
+    ParamSpec { key: "civ.jp_hull_table_io", group: "civ", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Journeys use the rebalanced river hull table", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.civ.jp_hull_table_io), set_fn: |p, v| p.civ.jp_hull_table_io = v != 0.0 },
     // Ruling FO item 1 (owner 2026-11-16): every generated settlement gets a founding year. ON at the app
     // boundary, OFF in `WorldParams::defaults`; no reference control. A save without the key loads OFF.
     // Read by `compute_civilisation`, which stamps `PlaceExtras::founded`.
@@ -1731,6 +1740,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("civ.planner_dominant_biome", ""),
     // Port-only (Ruling IM); the reference bands the river current as a factor.
     ("civ.jp_river_current_im", ""),
+    // Port-only (Ruling IP); the reference's `JP_SHIPS` has no draft or new hulls.
+    ("civ.jp_hull_table_io", ""),
     // Ruling FO item 1: no reference control; the reference has no founding year.
     ("civ.founding_year", ""),
     ("civ.base_ag_tech", ""),
@@ -2043,6 +2054,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("civ.planner_dominant_biome", Value::Bool(false)),
     // Ruling IM (2026-11-30): every save without the key made its journeys with the banded river factor.
     ("civ.jp_river_current_im", Value::Bool(false)),
+    // Ruling IP (2026-11-30): every save without the key made its journeys with the reference's hull table.
+    ("civ.jp_hull_table_io", Value::Bool(false)),
     // Ruling FO item 1 (2026-11-16): every save without the key has no founding years, and stays so.
     ("civ.founding_year", Value::Bool(false)),
 ];

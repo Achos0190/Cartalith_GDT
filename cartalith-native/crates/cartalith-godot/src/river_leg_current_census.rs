@@ -758,6 +758,14 @@ fn measure_current_model_im6() {
     let n_routes: usize = std::env::var("IM_ROUTES").ok().and_then(|v| v.parse().ok()).unwrap_or(10);
     let (mut all_offers, mut all_long, mut slow_up_tracked) = (0usize, 0usize, 0usize);
     let rebuilt_net = std::env::var("IO_REBUILT_NET").is_ok_and(|v| v == "1");
+    // Ruling IP (HT-5): `HT_HULLS=1` plans with the rebalanced hull table (`JpPlan::hull_table_io`) and
+    // ranks the new hulls too; bars H1-H4 are printed (`HT` lines). Without it, the IO run as before.
+    let ht = std::env::var("HT_HULLS").is_ok_and(|v| v == "1");
+    println!("HT hull table: {}", if ht { "Ruling IP's (hull_table_io on)" } else { "the reference's JP_SHIPS" });
+    // H3: recommended-hull leg stages shallower than draft x DRAFT_MARGIN (must be 0), and leg stages
+    // with a depth read; H4: Flatboat or Raft recommended on an upstream offer (must be 0).
+    let (mut h3_shallow, mut h3_read, mut h4_up) = (0usize, 0usize, 0usize);
+    let mut depth_refusal: Option<String> = None;
     println!("IO network: {}", if rebuilt_net { "rebuilt (fresh_river_channels_with)" } else { "the map's (stream_order along channels)" });
     // Ruling IO item 3 (HULL_TABLE_SCOPE.md): (direction, discharge bin) -> recommended hull -> offers, and
     // per river hull its leg days over the Longship's on the same offer.
@@ -912,8 +920,8 @@ fn measure_current_model_im6() {
         pairs.sort_by(|x, y| x.0.total_cmp(&y.0));
         pairs.truncate(n_routes);
         assert!(!pairs.is_empty(), "seed {seed}: no town pair in range");
-        let walk = JpPlan { transport: "Walking".into(), river_current_im: true, ..JpPlan::default() };
-        let hulls = river_stretch::jp_builtin_hulls();
+        let walk = JpPlan { transport: "Walking".into(), river_current_im: true, hull_table_io: ht, ..JpPlan::default() };
+        let hulls = river_stretch::jp_hulls_for(ht);
         let on_line: HashSet<(u64, u64)> = drawn.lines.iter().flatten().map(|q| (q.0.to_bits(), q.1.to_bits())).collect();
         let (mut legs_pts, mut legs_on, mut ratio): (usize, usize, Vec<(f64, f64)>) = (0, 0, Vec::new());
         let mut arc_err = 0.0f64;
@@ -940,7 +948,7 @@ fn measure_current_model_im6() {
                 let fits: Vec<String> = x
                     .ranks
                     .iter()
-                    .filter(|r| matches!(r.name.as_str(), "Keelboat" | "River Barge" | "River Galley" | "Longship"))
+                    .filter(|r| matches!(r.name.as_str(), "Keelboat" | "River Barge" | "River Galley" | "Longship" | "Flatboat" | "Dugout" | "Raft"))
                     .map(|r| match &r.fit {
                         Ok((d, c)) => {
                             if let Some((ld, _)) = long {
@@ -950,6 +958,9 @@ fn measure_current_model_im6() {
                         }
                         Err(e) => {
                             *hull_fail.entry(r.name.clone()).or_default() += 1;
+                            if e.starts_with("Too shallow") && depth_refusal.is_none() {
+                                depth_refusal = Some(e.clone());
+                            }
                             format!("{} -- {e}", r.name)
                         }
                     })
@@ -969,13 +980,26 @@ fn measure_current_model_im6() {
                 if x.recommended == "Longship" {
                     all_long += 1;
                 }
+                if matches!(x.cand.dir, river_stretch::JpRiverDir::Upstream) && matches!(x.recommended.as_str(), "Flatboat" | "Raft") {
+                    h4_up += 1;
+                }
                 // The exact plan with the leg, its leg points and km.
                 let with = JpPlan { river_legs: vec![x.leg.clone()], ..walk.clone() };
                 let Some(j) = cartalith_civ::jp_plan(&world, &on_map, &with, &HashMap::new(), &|_, _| 1.0) else { continue };
                 let rp = j.route_pts.clone().unwrap_or_default();
                 let (mut lo, mut hi) = (usize::MAX, 0usize);
                 let mut leg_km = 0.0;
-                for s in j.stages.iter().filter(|s| s.river_leg == Some(0)) {
+                for (si, s) in j.stages.iter().enumerate().filter(|(_, s)| s.river_leg == Some(0)) {
+                    // H3: the stage's depth against the hull that sails it (sailed = planned, not blocked).
+                    if let (Some(h), Some(d)) = (cartalith_civ::jp_hull_io(&x.recommended), s.current.and_then(|c| c.depth_m))
+                        && ht
+                        && j.results[si].calc.is_ok()
+                    {
+                        h3_read += 1;
+                        if d < h.draft_m * cartalith_civ::DRAFT_MARGIN {
+                            h3_shallow += 1;
+                        }
+                    }
                     lo = lo.min(s.i0);
                     hi = hi.max(s.i1);
                     leg_km += s.km;
@@ -1019,6 +1043,10 @@ fn measure_current_model_im6() {
         println!("HULL {h} leg days / Longship's: {}", pct(v));
     }
     println!("HULL does not fit (offers): {hull_fail:?}");
+    if ht {
+        println!("HT H3 recommended-hull leg stages with a depth {h3_read}, shallower than draft x {} {h3_shallow}; a depth refusal: {depth_refusal:?}", cartalith_civ::DRAFT_MARGIN);
+        println!("HT H4 Flatboat or Raft recommended upstream: {h4_up}");
+    }
     println!(
         "\nB5 total: offers {all_offers}, Longship {all_long} ({:.1} %); upstream offers where a Keelboat is tracked {slow_up_tracked}",
         100.0 * all_long as f64 / all_offers.max(1) as f64

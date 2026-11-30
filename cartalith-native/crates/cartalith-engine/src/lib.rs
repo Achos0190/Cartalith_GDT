@@ -1087,6 +1087,16 @@ pub struct CivParams {
     /// **`false` here, `true` in the shipped app** (`params::defaults`), the `DECISIONS.md`
     /// §7p split; a save without the key loads it off. Hidden (`params::NOT_OFFERED`).
     pub jp_river_current_im: bool,
+    /// **Ruling IP** (owner, 2026-11-30; `HULL_TABLE_SCOPE.md` at its defaults plus the
+    /// Raft): new journeys use the rebalanced river hull table (the Longship rowed on a
+    /// river, a draft per hull gated on depth, the River Barge towed upstream, the
+    /// Flatboat, Dugout and Raft, the party's days in a hull's cost). Read only when a
+    /// journey is **created** (copied into `cartalith_civ::JpPlan::hull_table_io`); a
+    /// saved journey keeps its own. Changes no world output.
+    ///
+    /// **`false` here, `true` in the shipped app** (`params::defaults`), the `DECISIONS.md`
+    /// §7p split; a save without the key loads it off. Hidden (`params::NOT_OFFERED`).
+    pub jp_hull_table_io: bool,
     /// Owner findings F16 and F39 (2026-11-21): sea lanes call at the ports they
     /// sail past, stop running side by side, and merge into
     /// shared trunks (`cartalith_civ::sea_lanes`), the treatment
@@ -2085,6 +2095,8 @@ impl WorldParams {
                 planner_dominant_biome: false,
                 // Ruling IM: the reference's banded river factor and grid legs.
                 jp_river_current_im: false,
+                // Ruling IP: the reference's `JP_SHIPS`.
+                jp_hull_table_io: false,
                 // Ruling FO item 1: the reference has no founding year.
                 founding_year: false,
                 // The reference's own default tech level for every faction (`traditionalAgrarian`, index 1).

@@ -239,7 +239,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Ruling IM** (river legs' current and drawn-line km): **built** for new journeys (hidden `civ.jp_river_current_im`,
   copied into each journey as `river_current_im`); see "Ruling IM: river current as a speed, legs on the drawn river".
   Ruling IO (same switch): the current capped at 4 m/s, and River Transport routing, stages, offers and legs all on the
-  map's river network; see "Ruling IO: current capped, one river network, hull table scoped".
+  map's river network; see "Ruling IO: current capped, one river network, hull table scoped". Ruling IP (hidden
+  `civ.jp_hull_table_io`, per journey): the rebalanced river hulls, drafts and a depth gate, the Flatboat, Dugout and
+  Raft; see "Ruling IP: the river hull table rebalanced".
 - History: `archive/STATUS_2026-11-29.md` ("Shared road trunks (Ruling EU item 1)", "The planner joins ways …",
   Journey Planner and Travel Library groups).
 
@@ -549,6 +551,56 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling IP: the river hull table rebalanced (2026-11-30)
+
+`HULL_TABLE_SCOPE.md` HT-1 to HT-5 at its defaults plus the Raft, behind the hidden `civ.jp_hull_table_io` (on in
+`params::defaults`, off in `WorldParams::defaults` and absent on load; `NOT_OFFERED`, `EXCLUDED`), copied into each new
+journey as `JpPlan::hull_table_io` (written to the save only when on), so no saved journey moves.
+
+- **The table** (`cartalith_civ::jp_ship_stats_io`, `jp_hull_io`): the Longship rowed at 5.5 km/h on river stages (11 at
+  sea, said in the trace's base row); drafts Longship and River Galley 0.8 m, Keelboat 0.9, River Barge 1.2, Flatboat
+  0.7, Raft and Dugout 0.3; the Keelboat's hold 12 t; the River Barge 3 km/h with 6 crew, upstream only on the tow line
+  at `TOW_KMH` 3 km/h over its sailing window, the trace saying there is no towpath model; the new Flatboat (1 km/h
+  steering, 40 t, 4 crew), Raft (0.5, 3 t, 3) and Dugout (5 paddled, 600 kg, 3), listed only for a journey with the
+  switch (`river_stretch::jp_hulls_for`). Sea hulls still never work a river (HQ7).
+- **Depth gate** (`DRAFT_MARGIN` 1.5): a river stage carries `JpStage::depth_m`, `river_class::depth_m` of the
+  **largest** discharge among the channel points that gave its current (`JpWorld::channel_current`). Not the smallest:
+  on the map's network a channel cell's own discharge is not monotone along the river (seed 246371 at 384: the offered
+  stages' points read 0.03-253 m3/s, p10 0.04, p50 4.5), and a smallest-discharge gate refused every hull on every
+  offer ("about 0.1 m deep"). A labelled judgement, gentler than a true shallowest point. Refusal: "Too shallow for the
+  Keelboat: about 0.9 m deep here, and it draws 0.9 m (it needs 1.35 m)." Depth exists only where Ruling IM measured a
+  current; it is a planner number, never drawn on the map (owner).
+- **One way**: the Flatboat and Raft sail only a stage whose measured current runs with them, drifting
+  `DRIFT_HOURS` 16 h a day (73.6 km on a 1 m/s river); upstream, on still water or with no measured current they are
+  refused with the reason.
+- **HQ5**: `jp_rank_river_vessels` adds group size x days x `JP_COST_WAGE_DAY` to a hull's cost with the switch.
+- **Shell** (`journey_planner_view.gd`): the offer note prints "depth ~1.5 m", the hull menu "draft 0.9 m" and
+  "downstream only" (sent only for the table's river hulls with the switch, `jp_hull_rows`), the trace a factor-1 "depth
+  vs draft" row. **Trace fix**: the reconciliation closes within 1e-9 relative (the current factor is `daily / (v_w x
+  hours)`, so the chain's product was a few ulps off and printed "-0.000000 d ... does NOT close").
+- **Bars** (`measure_current_model_im6` with `HT_HULLS=1`, the census's 4-person Walking party with no cargo; logs
+  `docs/evidence/river-leg-current-2026-11-30/ht_384_800km.txt`, `ht_2048_800km.txt`): offers fall from 51 to 14 at 384
+  and 13 to 3 at 2048 (the rowed Longship saves less than walking on most stretches; no upstream offer is left at 384).
+  Hull mix by (direction, discharge): 384 Downstream Q<100 Dugout 6; Downstream Q100-1000 Dugout 5, Raft 3; 2048
+  Downstream Q100-1000 Dugout 1, Upstream Q100-1000 Longship 2. **H1 not met**: the Dugout is recommended on 11 of 14
+  at 384 (79 %), the Longship on 2 of 3 at 2048 (one sample). **H2 partly**: Dugout, Raft and Longship recommended;
+  Keelboat, River Galley and Flatboat on none: for a party this small the Dugout has the Galley's speed with a tenth of
+  the crew, and the Flatboat is often fastest but not cheapest. **H3 met**: 0 of 26 (384) and 0 of 24 (2048)
+  recommended-hull leg stages under draft x 1.5; refusals name depth and draft. **H4 met**: no Flatboat or Raft upstream;
+  the Raft recommended on 3 downstream offers. **H5 met** (unit test: 73.6 km a Flatboat day at 1 m/s; the Keelboat's
+  tracked day 18 km). **H6 met**: switch off, `measure_current_model_im6` identical to `io_384_800km.txt` on all 103
+  measurement lines (`ht_off_384_800km.txt`) and `measure_river_leg_current` to `run4_384_800km.txt` on all 560; JS
+  goldens untouched; a saved journey keeps `hull_table_io` absent (off).
+- Tests: `cartalith-civ/tests/ruling_ip_hull_table.rs` (six tests at the scope's literals). Mutants (exact literal,
+  restored, 15 of 15 killed): the Longship's 5.5, `DRAFT_MARGIN`, the gate's `<`, the one-way `vc > 0.0`,
+  `DRIFT_HOURS`, `TOW_KMH`, the towed branch, the Keelboat's hold and draft, the river speed read, the Flatboat's speed,
+  the Raft's and Barge's upstream rules, the party-days cost, the new hulls listed.
+- Real input: `_htriver_probe.gd` (new) on this tree's debug dll: desktop 1600 x 1000 HTRV PASS (offer "depth ~1.5 m",
+  the hull menu with drafts, the Dugout starred, opened with a real click; "use river"; the trace's depth row and "The
+  chain closes"), phone 450 x 975 (density 1.094, real touches) HTRV PASS; frames `frames/htrv_{desktop,phone}_*.png` opened. Shell
+  mutant (`if o.has("depth_m"):` made false): HTRV FAIL "no offer note prints the depth", restored. Tablet not run.
+- `cargo test --workspace --no-fail-fast` on the tree of this entry, after the last rebase: 297 result lines, 9 380 passed, 0 failed, 213 ignored.
 
 ### Phone menu scaling (2026-11-30)
 

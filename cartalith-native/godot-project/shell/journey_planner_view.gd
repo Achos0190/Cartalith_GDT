@@ -5117,8 +5117,15 @@ func _hull_menu(parent: Control, hulls: Array, recommended: String, current: Str
 		var d: Dictionary = h
 		var hull_name := String(d.get("name", ""))
 		var star := "★ " if hull_name == recommended else ""
-		labels.append("%s%s · %.1f d" % [star, hull_name, float(d.get("days", 0.0))] if bool(d.get("fits", false))
-			else "%s · cannot" % hull_name)
+		## Ruling IP (HT-4): a hull of the rebalanced table names its draft (sent only
+		## for those, never a 0) and whether it goes downstream only.
+		var extra := ""
+		if d.has("draft_m"):
+			extra = " · draft %.1f m" % float(d["draft_m"])
+			if bool(d.get("downstream_only", false)):
+				extra += " · downstream only"
+		labels.append("%s%s · %.1f d%s" % [star, hull_name, float(d.get("days", 0.0)), extra] if bool(d.get("fits", false))
+			else "%s · cannot%s" % [hull_name, extra])
 		names.append(hull_name)
 	## `DccWidgets.choice`: the shell's own dropdown, so it takes the form's
 	## type size and touch height (the phone fit walk scales it like every other).
@@ -5232,6 +5239,10 @@ func _build_river_group(body: Control, plan: Dictionary) -> void:
 			cur_text = " → ".join(parts)
 		if bool(o.get("tracking", false)):
 			cur_text += " · tracked from the bank"
+		## Ruling IP (HT-4; owner 2026-11-30: depth is a number for the planner, never
+		## drawn on the map): the stretch's shallowest depth, which the draft gate reads.
+		if o.has("depth_m"):
+			cur_text += " · depth ~%.1f m" % float(o["depth_m"])
 		DccWidgets.note(g, "%s · %s · %s" % [" → ".join(terrains), cur_text, along])
 		if declined:
 			continue
@@ -5717,6 +5728,11 @@ const _TRACE_TERMS := {
 	"column": {"label": "column length", "field": "", "party": "", "stage": ""},
 	"load": {"label": "load penalty", "field": "",
 		"party": "Load · % of capacity", "stage": ""},
+	## Ruling IP (HT-4): the draft gate the river stage passed, a factor-1 row the
+	## engine adds (`jp_calc_water_ex`, `term("depth", ...)`) so the trace names the
+	## depth and the hull's draft. Measured off the river, chosen on no form.
+	"depth": {"label": "depth vs draft", "field": "",
+		"party": "Vessels · water legs · hull menu", "stage": ""},
 }
 
 ## Which panel this stage read one term's input off, as a string for the
@@ -5854,11 +5870,16 @@ func _build_trace_group(body: Control) -> void:
 	var chain_days := (km / running) if running > 0.0 else 0.0
 	var headline_days := float(r.get("days", 0.0))
 	var resid := chain_days - headline_days
-	var closes := resid == 0.0
+	## Closes within floating-point rounding: a river stage's current term is the
+	## engine's `daily / (v_w x hours)`, so re-multiplying the chain lands a few ulps
+	## off the headline (it printed "-0.000000 d ... does NOT close", filed
+	## 2026-11-30). 1e-9 relative is six orders under the 0.001 d the rows print, so
+	## a real unrecorded term still opens it.
+	var closes := absf(resid) <= 1e-9 * maxf(1.0, absf(headline_days))
 	_trace_cell(grid, "reconciliation", "accent" if closes else "block", false, true)
 	_trace_cell(grid, "chain − Stage matrix · days", "text_ghost")
 	_trace_cell(grid, "%.6f d" % headline_days, "text_dim", true)
-	_trace_cell(grid, "%+.6f d" % resid, "accent" if closes else "block", true, true)
+	_trace_cell(grid, "%+.6f d" % (0.0 if closes else resid), "accent" if closes else "block", true, true)
 
 	## Horizontally scrolled rather than widened, which is this file's own
 	## established answer for a table with more columns than the dock has room

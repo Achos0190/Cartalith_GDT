@@ -55,7 +55,7 @@
 //! theirs is dropped); or touch generated output.
 
 use crate::{
-    JP_COST_CREW_DAY, JP_COST_PER_TKM_RIVER, JP_STAGE_PICK_MARGIN, JP_VESSEL_PREFERENCE, JpAnimalResolver, JpJourneyPlan, JpLayovers,
+    JP_COST_CREW_DAY, JP_COST_PER_TKM_RIVER, JP_COST_WAGE_DAY, JP_STAGE_PICK_MARGIN, JP_VESSEL_PREFERENCE, JpAnimalResolver, JpJourneyPlan, JpLayovers,
     JpPlan, JpStage, JpVesselResolver, JpWorld, jp_calc_water_ex, jp_plan_full, river_class,
 };
 
@@ -656,6 +656,11 @@ pub fn jp_rank_river_vessels(
                         days += w.days;
                         cost += w.crew as f64 * w.days * JP_COST_CREW_DAY
                             + eff.party.cargo_kg.max(0.0) / 1000.0 * st.km * JP_COST_PER_TKM_RIVER;
+                        // Ruling IP (HQ5): the party's own days priced in, so a
+                        // slow hull pays for the days it adds.
+                        if eff.hull_table_io {
+                            cost += eff.party.group_size.max(1) as f64 * w.days * JP_COST_WAGE_DAY;
+                        }
                     }
                     Err(b) => return JpVesselRank { name: name.clone(), fit: Err(b.reason) },
                 }
@@ -689,6 +694,17 @@ pub fn jp_builtin_hulls() -> Vec<String> {
     JP_VESSEL_PREFERENCE.iter().map(|s| s.to_string()).collect()
 }
 
+/// **Ruling IP**: the built-in hulls a journey's legs are ranked over: with its
+/// `JpPlan::hull_table_io`, [`jp_builtin_hulls`] plus [`crate::JP_IO_NEW_HULLS`];
+/// without, exactly [`jp_builtin_hulls`].
+pub fn jp_hulls_for(io: bool) -> Vec<String> {
+    let mut v = jp_builtin_hulls();
+    if io {
+        v.extend(crate::JP_IO_NEW_HULLS.iter().map(|s| s.to_string()));
+    }
+    v
+}
+
 /// One river stretch offered to the user (Ruling EU item 3): the candidate it
 /// came from, the leg it would add (with the recommended hull set), every hull
 /// ranked on the leg's own stages, the exact days saved and the plan's days
@@ -711,6 +727,9 @@ pub struct JpRiverOffer {
     /// (`JpStage::current_kmh`); `None` for a stage with none (the journey plans
     /// with the switch off, or the stage's condition was set by hand).
     pub currents: Vec<Option<f64>>,
+    /// Ruling IP (HT-4): each leg stage's depth, m (`JpStage::depth_m`);
+    /// `None` for a stage with none measured.
+    pub depths: Vec<Option<f64>>,
     /// Ruling IM: the recommended hull is hauled from the bank on at least one of
     /// the leg's stages (`JpWaterCalc::tracking`) in the exact plan.
     pub tracking: bool,
@@ -862,6 +881,7 @@ pub fn jp_river_offers_bounded(
         });
         out.push(JpRiverOffer {
             currents: leg_stages.iter().map(|(s, _)| s.current_kmh).collect(),
+            depths: leg_stages.iter().map(|(s, _)| s.depth_m).collect(),
             tracking,
             terrains: leg_stages.iter().map(|(s, _)| s.terrain.clone()).collect(),
             conditions: leg_stages.iter().map(|(s, _)| s.route_cond.clone()).collect(),

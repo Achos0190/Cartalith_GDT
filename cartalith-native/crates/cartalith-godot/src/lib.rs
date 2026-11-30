@@ -23040,7 +23040,7 @@ fn jp_way_spans_array(
 /// `fits`, and `days`/`cost` when it fits or `reason` when it does not. The
 /// third value is how many candidates were left unmeasured
 /// (`JpRiverOffers::unmeasured`; `0` when the engine offered nothing).
-fn jp_river_offers_dicts(offers: Result<cartalith_civ::river_stretch::JpRiverOffers, &'static str>) -> (VarArray, Option<&'static str>, usize) {
+fn jp_river_offers_dicts(offers: Result<cartalith_civ::river_stretch::JpRiverOffers, &'static str>, io: bool) -> (VarArray, Option<&'static str>, usize) {
     let mut out = VarArray::new();
     let offers = match offers {
         Ok(o) => o,
@@ -23074,7 +23074,12 @@ fn jp_river_offers_dicts(offers: Result<cartalith_civ::river_stretch::JpRiverOff
             d.set("currents_kmh", &cur);
         }
         d.set("tracking", o.tracking);
-        d.set("hulls", &jp_hull_rows(&o.ranks));
+        // Ruling IP (HT-4): the shallowest depth on the stretch, m, sent only when
+        // a stage measured one (a number for the planner; never drawn on the map).
+        if let Some(dmin) = o.depths.iter().flatten().copied().reduce(f64::min) {
+            d.set("depth_m", dmin);
+        }
+        d.set("hulls", &jp_hull_rows(&o.ranks, io));
         out.push(&d.to_variant());
     }
     (out, None, offers.unmeasured)
@@ -23083,12 +23088,22 @@ fn jp_river_offers_dicts(offers: Result<cartalith_civ::river_stretch::JpRiverOff
 /// Ruling EU item 3: one row per ranked hull (`name`, `fits`, and `days`/`cost`
 /// when it fits or the planner's `reason` when it does not), the form the
 /// planner's hull menu reads for an offer and for an accepted leg alike.
-fn jp_hull_rows(ranks: &[cartalith_civ::river_stretch::JpVesselRank]) -> Array<VarDictionary> {
+fn jp_hull_rows(ranks: &[cartalith_civ::river_stretch::JpVesselRank], io: bool) -> Array<VarDictionary> {
     ranks
         .iter()
         .map(|r| match &r.fit {
             Ok((days, cost)) => vdict! { "name" => r.name.as_str(), "fits" => true, "days" => *days, "cost" => *cost },
             Err(why) => vdict! { "name" => r.name.as_str(), "fits" => false, "reason" => why.as_str() },
+        })
+        .map(|mut d| {
+            // Ruling IP (HT-4): with the journey's `hull_table_io` (`io`), the hull's
+            // draft and whether it goes downstream only; absent for every other hull
+            // and every journey without the switch (no draft modelled, never a 0).
+            if let Some(h) = io.then(|| d.get("name")).flatten().and_then(|v| cartalith_civ::jp_hull_io(&v.to::<GString>().to_string())) {
+                d.set("draft_m", h.draft_m);
+                d.set("downstream_only", h.upstream == cartalith_civ::JpUpstream::Never);
+            }
+            d
         })
         .collect()
 }
@@ -23481,7 +23496,11 @@ impl WorldGen {
     #[func]
     fn jp_default_plan(&self) -> VarDictionary {
         // Ruling IM: a new journey takes the world's switch; the journey keeps it.
-        let plan = cartalith_civ::JpPlan { river_current_im: self.params.civ.jp_river_current_im, ..Default::default() };
+        let plan = cartalith_civ::JpPlan {
+            river_current_im: self.params.civ.jp_river_current_im,
+            hull_table_io: self.params.civ.jp_hull_table_io,
+            ..Default::default()
+        };
         let mut d = jp_pairs_dict(&journey_bridge::plan_to_pairs(&plan));
         let party: PackedStringArray =
             journey_bridge::party_count_pairs(&plan.party).iter().map(|(k, _)| GString::from(*k)).collect();
@@ -23732,6 +23751,8 @@ impl WorldGen {
         let mut plan = cartalith_civ::jp_ensure_plan(&world, &route.pts, sea_journey);
         // Ruling IM: a new journey takes the world's switch; the journey keeps it.
         plan.river_current_im = self.params.civ.jp_river_current_im;
+        // Ruling IP: likewise the hull table.
+        plan.hull_table_io = self.params.civ.jp_hull_table_io;
         let mut d = jp_pairs_dict(&journey_bridge::plan_to_pairs(&plan));
         let party: PackedStringArray =
             journey_bridge::party_count_pairs(&plan.party).iter().map(|(k, _)| GString::from(*k)).collect();
@@ -23985,7 +24006,8 @@ impl WorldGen {
         // Only when the request asks (`river_offers: true`): each offer costs
         // exact re-plans. The library's own hulls are ranked beside the built-in
         // roster.
-        let mut hulls = cartalith_civ::river_stretch::jp_builtin_hulls();
+        // Ruling IP: the new hulls only for a journey with the rebalanced table.
+        let mut hulls = cartalith_civ::river_stretch::jp_hulls_for(plan.hull_table_io);
         let mut custom: Vec<String> = vessel_overrides.keys().filter(|k| !hulls.contains(k)).cloned().collect();
         custom.sort();
         hulls.extend(custom);
@@ -24001,7 +24023,7 @@ impl WorldGen {
                 &journey,
                 &hulls,
                 &river_declined,
-            ))
+            ), plan.hull_table_io)
         });
 
         let v = cartalith_civ::jp_verdict(&journey);
@@ -24043,7 +24065,7 @@ impl WorldGen {
                     if let Some(r) = cartalith_civ::river_stretch::jp_recommend(&ranks) {
                         d.set("recommended", r.name.as_str());
                     }
-                    d.set("hulls", &jp_hull_rows(&ranks));
+                    d.set("hulls", &jp_hull_rows(&ranks, plan.hull_table_io));
                     d
                 })
                 .collect();

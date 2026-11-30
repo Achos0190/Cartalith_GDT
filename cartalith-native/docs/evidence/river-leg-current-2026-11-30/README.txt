@@ -41,3 +41,14 @@ io_b8_switch_off_384_800km.txt  measure_river_leg_current (switch off) on the IO
                               every line but the timing (553 lines compared)
 frames/io_imrv_{desktop,phone}_*.png  _imriver_probe.gd on the IO tree's debug dll, desktop 1600 x 1000 and phone 450 x 975
                               (density 1.094): IMRV PASS on both; the stretch offered is now on the map's network
+
+Ruling IP (2026-11-30; the hull table, HULL_TABLE_SCOPE.md HT-1..HT-5, hidden civ.jp_hull_table_io):
+ht_384_800km.txt              measure_current_model_im6 with HT_HULLS=1, IM_ROUTES=30, five seeds at 384: HULL lines
+                              with all seven river hulls, the hull mix by (direction, discharge), HT H3 and H4 lines
+ht_2048_800km.txt             the same at 2048, IM_SEEDS=483920,912345 IM_GW=2048 IM_ROUTES=12
+ht_off_384_800km.txt          the same harness with the switch off: identical to io_384_800km.txt on all 103
+                              measurement lines (H6); measure_river_leg_current (switch off) also identical to
+                              run4_384_800km.txt on all 560 lines (not kept: same as run4)
+frames/htrv_{desktop,phone}_*.png  _htriver_probe.gd (HT-4) on the IP tree's debug dll, desktop 1600 x 1000 and phone
+                              450 x 975 (density 1.094): the offer note with the depth, the hull menu with drafts (desktop
+                              hullmenu frame: the menu open), the accepted leg, the trace's depth row and closing note
