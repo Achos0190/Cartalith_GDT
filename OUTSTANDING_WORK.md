@@ -182,6 +182,7 @@ GUI, then engine, then the LLM interface).
 - River stretch variants beyond Ruling FS's shipped setting. `urban_river_stretch`.
 
 ## Owner questions still owed
+- **Climate vs cited Earth (2026-11-30, `docs/evidence/lowland-remap-il-2026-11-29/earth_reference.md`):** against NCEP/NCAR R1 1991-2020 land below 500 m, the IL planet's lowlands run warm at N40 (+5.3 C), N50 (+4.1), N0/S0 (+3.6) and the southern polar bands; the offsets are the climate model's own (IL, II and remap-off agree within 0.6 C), and its sea is 2.6-3.0 C warm. Owner (Ruling IL: "respect its own climate model"): leave the model as is, or scope a model-input calibration (`equator_temp`/`pole_temp`, a hemispheric pole term, ocean heat transport) against the cited bands? Default: scope it, build nothing until answered.
 
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling IC (2026-11-28); numbering kept from the rebuild, answered items removed.
 
