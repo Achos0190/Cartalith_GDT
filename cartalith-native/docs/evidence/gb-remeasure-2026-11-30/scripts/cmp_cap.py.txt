@@ -1,0 +1,11 @@
+"""cmp_cap.py <rows_cap16.txt> <rows_cap30.txt>: towns (target >= 1500) whose housed share moves when
+generate::WATER_WIDEN_CAP is raised from 1.6 to 3.0 (a scratch build); a move means the 1.6 cap binds there."""
+import sys
+def load(p):
+    return {(r[0], r[1], r[4]): r for r in (l.split() for l in open(p)) }
+a, b = load(sys.argv[1]), load(sys.argv[2])
+n = 0
+for k in sorted(a):
+    if k in b and a[k][5] != b[k][5]:
+        n += 1; print(*k, a[k][2], a[k][3], 'target', a[k][6], 'housed', a[k][5], '->', b[k][5], 'box', a[k][7], '->', b[k][7])
+print('towns moved:', n, 'of', len(a))

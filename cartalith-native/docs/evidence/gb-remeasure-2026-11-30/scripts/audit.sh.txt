@@ -1,0 +1,13 @@
+#!/bin/bash
+# audit.sh <exe> <outdir> : both_banks_audit and town_housing_audit on seeds 483920 912345 246371, 800 km,
+# villages on, params::defaults() (fh_r2_baseline::generate_world), at 2048x1311 and 384x288, run in parallel.
+EXE=$1; OUT=$2; mkdir -p $OUT
+cd /c/cw/gbre/cartalith-native/crates/cartalith-godot
+for sz in 2048:1311 384:288; do
+  gw=${sz%%:*}; gh=${sz##*:}
+  for a in both_banks_audit town_housing_audit; do
+    env TOWN_RIVER_GW=$gw TOWN_RIVER_GH=$gh TOWN_RIVER_VILLAGES=1 TOWN_RIVER_LIST=1 $EXE $a --ignored --nocapture --test-threads 1 > $OUT/${a}_$gw.txt 2>&1 &
+  done
+done
+wait
+echo ALLDONE $(date +%T)

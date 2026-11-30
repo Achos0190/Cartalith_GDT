@@ -264,6 +264,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   walls over the sea set on the shore); map pin declutter (CL-12) and declutter in exports and the Circles style; owner
   icon sets as teardrop options; the City Viewer's opening frame takes in the nearest water; a popped-out City Viewer
   opens its marker card inside the pop-out; the town layer's first-zoom smudge fixed.
+- **Ruling GB leftovers re-measured 2026-11-30** (measure only; `docs/evidence/gb-remeasure-2026-11-30/`): on today's
+  default worlds at 2 048 one app town of 38 houses under 70 % (483920 #0, 63 %), the census world none; wall/hull max
+  1.33; the 1.6 widen cap binds on one town and raising it gains nothing; a walled town with an empty ring (912345 #2).
 - **Open:** the markers' table versus the laid-out market, the bank-offset zoom cost, the Ruling GB, HU and HS leftovers,
   the TL-5 arm64 town's device re-check (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (Phase 5 group; "Towns sit on their river", "River towns build to their bank",

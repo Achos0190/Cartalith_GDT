@@ -1,0 +1,7 @@
+"""parse_app.py <probe_seed_gw.txt> <seed>: every settlement row of the all-rows copy of _towncensus_probe.gd,
+both states, for targets >= 1500: seed, index, kind, cell, state, housed %, target, box."""
+import re, sys
+for l in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    m = re.match(r'TOWN\s+(on |off) #(\d+) (\S+) \((\d+),(\d+)\).*\| box (\S+) .*housed (\d+)% of (\d+)', l)
+    if m and int(m.group(8)) >= 1500:
+        print(sys.argv[2], m.group(2), m.group(3), f"({m.group(4)},{m.group(5)})", m.group(1).strip(), m.group(7), m.group(8), m.group(6))

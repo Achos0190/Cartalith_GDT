@@ -1,0 +1,16 @@
+"""parse_census.py <both_banks_audit_N.txt>: per-town rows of towns (target >= 1500) with seed, from the census's
+'#  i kind target T housed H %' lines; the seed is taken from the 'seed S at' marker that follows each seed's rows,
+or from the world order 483920, 912345, 246371 when an index restarts at 0."""
+import re, sys
+seeds = [483920, 912345, 246371]; si = -1; last = None; rows = []
+for l in open(sys.argv[1], encoding='utf-8', errors='replace'):
+    m = re.match(r'\s+#\s*(\d+)\s+(\S+) target\s+(\d+) housed\s+([\d.]+) % bld\s+(\d+)', l)
+    if not m: continue
+    i = int(m.group(1))
+    if last is None or i <= last: si += 1
+    last = i
+    t = int(m.group(3))
+    wh = re.search(r'wall/hull ([\d.]+)', l); up = re.search(r'unbuilt patch ([\d.]+) ha', l); at = re.search(r'@\((\d+),(\d+)\)', l)
+    rows.append((seeds[si], i, m.group(2), t, float(m.group(4)), int(m.group(5)), wh and float(wh.group(1)), up and float(up.group(1)), at and at.group(0)))
+for r in rows:
+    if r[3] >= 1500: print(*r)

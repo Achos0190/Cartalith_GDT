@@ -1,0 +1,4 @@
+483920 0 off capital (1368,323) target 20000 housed 59 -> 68 box 1700x1250 -> 1700x1250
+483920 0 on capital (1368,323) target 20000 housed 63 -> 61 box 1977x1527 -> 1977x1527
+483920 22 off capital (557,99) target 19669 housed 62 -> 80 box 1700x1250 -> 1700x1250
+towns moved: 3 of 76

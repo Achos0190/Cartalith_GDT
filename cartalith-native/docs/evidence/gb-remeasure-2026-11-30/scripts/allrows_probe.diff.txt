@@ -1,0 +1,11 @@
+--- _towncensus_probe.gd	2026-11-30 06:05:36.632582400 +0100
++++ _gbre_allrows_probe.gd	2026-11-30 06:16:22.434676000 +0100
+@@ -373,7 +373,7 @@
+ 				if on and cell_min >= 0.0 and Vector2i(p["x"], p["y"]) == cell and r.get("laid", false) and 100.0 * float(r["pop"]) / maxf(1.0, float(r["pop_target"])) < cell_min:
+ 					print("TOWN FAIL: the town at %s houses %.0f %% with the switch on, under %.0f %%" % [str(cell), 100.0 * float(r["pop"]) / maxf(1.0, float(r["pop_target"])), cell_min])
+ 					bad = true
+-				if (show_rows and note != "") or Vector2i(p["x"], p["y"]) == cell:
++				if show_rows or Vector2i(p["x"], p["y"]) == cell:
+ 					print("TOWN     %s #%d %s (%d,%d) pop %d:%s | box %.0fx%.0f river_w %.0f market-river %s market %s at (%.2f, %.2f) cells origin %s river_m %s over b %s/%s w %s s %s gated %s bridge %s wet %s fronted %s/%s housed %.0f%% of %.0f" % ["on " if on else "off", k, p["kind"], p["x"], p["y"], int(p.get("pop", 0)), note,
+ 						r.get("wm", 0.0), r.get("hm", 0.0), r.get("river_w", 0.0), ("%.0f" % r["market_river_m"]) if r.has("market_river_m") else "-",
+ 						String(r.get("market_prov", "-")).left(24), r.get("mx", 0.0), r.get("my", 0.0),

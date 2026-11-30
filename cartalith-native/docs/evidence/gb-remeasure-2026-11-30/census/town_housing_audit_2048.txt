@@ -1,0 +1,740 @@
+
+running 1 test
+test town_river_census::town_housing_audit ...   #  0 off:        river bld  3630 housed  17134/ 20000 ( 85.7 %) wet 0 | on:        river bld  4142 housed  20171/ 20000 (100.9 %) wet 0
+  #  1 off:        river bld  3854 housed  18465/ 20000 ( 92.3 %) wet 0 | on:        river bld  4916 housed  22854/ 20000 (114.3 %) wet 0
+  #  2 off:        river bld   205 housed    484/   665 ( 72.8 %) wet 0 | on:        river bld   261 housed    655/   665 ( 98.5 %) wet 0
+  #  3 off: riverthrough bld   176 housed    411/   487 ( 84.4 %) wet 0 | on: riverthrough bld   199 housed    489/   487 (100.4 %) wet 0
+  #  4 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   148 housed    400/   400 (100.0 %) wet 0
+  #  5 off:        river bld  3248 housed  15205/ 20000 ( 76.0 %) wet 0 | on:        river bld  4325 housed  20405/ 20000 (102.0 %) wet 0
+  #  6 off:        river bld   139 housed    400/   400 (100.0 %) wet 0 | on:        river bld   149 housed    400/   400 (100.0 %) wet 0
+  #  7 off:        river bld  3568 housed  16500/ 20000 ( 82.5 %) wet 0 | on:        river bld  5206 housed  24154/ 20000 (120.8 %) wet 0
+  #  8 off:        river bld   123 housed    499/   400 (124.8 %) wet 0 | on:        river bld   124 housed    499/   400 (124.8 %) wet 0
+  #  9 off:        river bld   158 housed    400/   400 (100.0 %) wet 0 | on:        river bld   138 housed    400/   400 (100.0 %) wet 0
+  # 10 off:        river bld   119 housed    302/   400 ( 75.5 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  # 11 off:        river bld   341 housed   1742/  1871 ( 93.1 %) wet 0 | on:        river bld   684 housed   3073/  1871 (164.2 %) wet 0
+  # 12 off:        river bld  2543 housed  12230/ 20000 ( 61.1 %) wet 0 | on:        river bld  5089 housed  23577/ 20000 (117.9 %) wet 0
+  # 13 off: riverthrough bld   148 housed    380/   400 ( 95.0 %) wet 0 | on: riverthrough bld   130 housed    400/   400 (100.0 %) wet 0
+  # 14 off:        river bld   154 housed    400/   400 (100.0 %) wet 0 | on:        river bld   177 housed    400/   400 (100.0 %) wet 0
+  # 15 off:        river bld   181 housed    400/   400 (100.0 %) wet 0 | on:        river bld   135 housed    400/   400 (100.0 %) wet 0
+  # 16 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   164 housed    400/   400 (100.0 %) wet 0
+  # 17 off:        river bld   199 housed    515/   512 (100.6 %) wet 0 | on:        river bld   198 housed    515/   512 (100.6 %) wet 0
+  # 18 off:        river bld   234 housed    536/   532 (100.8 %) wet 0 | on:        river bld   221 housed    536/   532 (100.8 %) wet 0
+  # 19 off:        river bld   263 housed    624/   629 ( 99.2 %) wet 0 | on:        river bld   250 housed    624/   629 ( 99.2 %) wet 0
+  # 20 off:        river bld  2453 housed  12085/  9545 (126.6 %) wet 0 | on:        river bld  3414 housed  15293/  9545 (160.2 %) wet 0
+  # 21 off: riverthrough bld  4011 housed  18652/ 20000 ( 93.3 %) wet 0 | on: riverthrough bld  3699 housed  17368/ 20000 ( 86.8 %) wet 0
+  # 22 off:        river bld   225 housed    520/   520 (100.0 %) wet 0 | on:        river bld   222 housed    520/   520 (100.0 %) wet 0
+  # 23 off:        river bld   197 housed    499/   495 (100.8 %) wet 0 | on:        river bld   166 housed    499/   495 (100.8 %) wet 0
+  # 24 off:        river bld   415 housed   1940/  1992 ( 97.4 %) wet 0 | on:        river bld   857 housed   3630/  1992 (182.2 %) wet 0
+  # 25 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   170 housed    400/   400 (100.0 %) wet 0
+  # 26 off: riverthrough bld    82 housed    426/   400 (106.5 %) wet 0 | on: riverthrough bld   153 housed    400/   400 (100.0 %) wet 0
+  # 27 off:          bay bld   157 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   157 housed    400/   400 (100.0 %) wet 0
+  # 28 off:        river bld   663 housed   2954/  2158 (136.9 %) wet 0 | on:        river bld   601 housed   2465/  2158 (114.2 %) wet 0
+  # 29 off:        river bld    86 housed    447/   400 (111.8 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  # 30 off:          bay bld   171 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   171 housed    400/   400 (100.0 %) wet 0
+  # 31 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+  # 32 off: riverthrough bld   137 housed    385/   400 ( 96.2 %) wet 0 | on: riverthrough bld   159 housed    400/   400 (100.0 %) wet 0
+  # 33 off:          bay bld    92 housed    400/   400 (100.0 %) wet 0 | on:          bay bld    92 housed    400/   400 (100.0 %) wet 0
+  # 34 off:          bay bld   166 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   166 housed    400/   400 (100.0 %) wet 0
+  # 35 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   184 housed    400/   400 (100.0 %) wet 0
+  # 36 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  # 37 off:        river bld   177 housed    400/   400 (100.0 %) wet 0 | on:        river bld   175 housed    400/   400 (100.0 %) wet 0
+  # 38 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   143 housed    400/   400 (100.0 %) wet 0
+  # 39 off:          bay bld   170 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   170 housed    400/   400 (100.0 %) wet 0
+  # 40 off:   landlocked bld   168 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   168 housed    400/   400 (100.0 %) wet 0
+  # 41 off:   landlocked bld   164 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   164 housed    400/   400 (100.0 %) wet 0
+  # 42 off:        river bld   113 housed    302/   400 ( 75.5 %) wet 0 | on:        river bld   152 housed    369/   400 ( 92.2 %) wet 0
+  # 43 off:        river bld   164 housed    400/   400 (100.0 %) wet 0 | on:        river bld   141 housed    400/   400 (100.0 %) wet 0
+  # 44 off:        river bld   167 housed    400/   400 (100.0 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+  # 45 off:        river bld   102 housed    400/   400 (100.0 %) wet 0 | on:        river bld   129 housed    328/   400 ( 82.0 %) wet 0
+  # 46 off:        river bld   145 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   124 housed    400/   400 (100.0 %) wet 0
+  # 47 off:        river bld   157 housed    400/   400 (100.0 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  # 48 off:        river bld   169 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  # 49 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   122 housed    338/   400 ( 84.5 %) wet 0
+  # 50 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+  # 51 off:        river bld   157 housed    400/   400 (100.0 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  # 52 off:        river bld   167 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  # 53 off:        river bld   156 housed    364/   400 ( 91.0 %) wet 0 | on:        river bld    35 housed    140/   400 ( 35.0 %) wet 0
+  # 54 off:        river bld    49 housed    125/   400 ( 31.2 %) wet 0 | on:        river bld   156 housed    400/   400 (100.0 %) wet 0
+  # 55 off:        river bld   123 housed    317/   400 ( 79.2 %) wet 0 | on:        river bld   117 housed    400/   400 (100.0 %) wet 0
+  # 56 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  # 57 off:        river bld   133 housed    359/   400 ( 89.8 %) wet 0 | on:        river bld   145 housed    400/   400 (100.0 %) wet 0
+  # 58 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  # 59 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  # 60 off:        river bld   149 housed    348/   400 ( 87.0 %) wet 0 | on:        river bld   162 housed    395/   400 ( 98.8 %) wet 0
+  # 61 off:        river bld   155 housed    400/   400 (100.0 %) wet 0 | on:        river bld   127 housed    400/   400 (100.0 %) wet 0
+  # 62 off:        river bld   130 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   134 housed    400/   400 (100.0 %) wet 0
+  # 63 off:        river bld   153 housed    400/   400 (100.0 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+  # 64 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   148 housed    400/   400 (100.0 %) wet 0
+  # 65 off:        river bld   148 housed    374/   400 ( 93.5 %) wet 0 | on:        river bld   143 housed    400/   400 (100.0 %) wet 0
+  # 66 off:        river bld   165 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   151 housed    400/   400 (100.0 %) wet 0
+  # 67 off:        river bld   152 housed    348/   400 ( 87.0 %) wet 0 | on:        river bld   163 housed    369/   400 ( 92.2 %) wet 0
+  # 68 off:        river bld   158 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   128 housed    400/   400 (100.0 %) wet 0
+  # 69 off:        river bld   116 housed    260/   400 ( 65.0 %) wet 0 | on:        river bld   160 housed    338/   400 ( 84.5 %) wet 0
+  # 70 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   131 housed    400/   400 (100.0 %) wet 0
+  # 71 off:        river bld    20 housed     42/   400 ( 10.5 %) wet 0 | on:        river bld   139 housed    333/   400 ( 83.2 %) wet 0
+  # 72 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   142 housed    400/   400 (100.0 %) wet 0
+  # 73 off:        river bld    14 housed     36/   400 (  9.0 %) wet 0 | on:        river bld   162 housed    364/   400 ( 91.0 %) wet 0
+  # 74 off:        river bld   154 housed    359/   400 ( 89.8 %) wet 0 | on:        river bld   154 housed    395/   400 ( 98.8 %) wet 0
+  # 75 off:        river bld    49 housed    120/   400 ( 30.0 %) wet 0 | on:        river bld   108 housed    400/   400 (100.0 %) wet 0
+  # 76 off:        river bld   150 housed    374/   400 ( 93.5 %) wet 0 | on:        river bld    80 housed    416/   400 (104.0 %) wet 0
+  # 77 off:        river bld   160 housed    400/   400 (100.0 %) wet 0 | on:        river bld   146 housed    400/   400 (100.0 %) wet 0
+  # 78 off:        river bld   124 housed    400/   400 (100.0 %) wet 0 | on:        river bld   134 housed    385/   400 ( 96.2 %) wet 0
+  # 79 off:        river bld   120 housed    296/   400 ( 74.0 %) wet 0 | on:        river bld    80 housed    400/   400 (100.0 %) wet 0
+  # 80 off:        river bld   148 housed    400/   400 (100.0 %) wet 0 | on:        river bld   146 housed    400/   400 (100.0 %) wet 0
+  # 81 off:        river bld    24 housed     52/   400 ( 13.0 %) wet 0 | on:        river bld   139 housed    343/   400 ( 85.8 %) wet 0
+  # 82 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   125 housed    400/   400 (100.0 %) wet 0
+  # 83 off:        river bld   140 housed    364/   400 ( 91.0 %) wet 0 | on:        river bld   129 housed    400/   400 (100.0 %) wet 0
+  # 84 off: riverthrough bld   169 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   155 housed    400/   400 (100.0 %) wet 0
+  # 85 off:        river bld   147 housed    400/   400 (100.0 %) wet 0 | on:        river bld   155 housed    400/   400 (100.0 %) wet 0
+  # 86 off:        river bld   130 housed    359/   400 ( 89.8 %) wet 0 | on:        river bld   123 housed    390/   400 ( 97.5 %) wet 0
+  # 87 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  # 88 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   175 housed    400/   400 (100.0 %) wet 0
+  # 89 off:        river bld   166 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   135 housed    400/   400 (100.0 %) wet 0
+  # 90 off:        river bld   146 housed    364/   400 ( 91.0 %) wet 0 | on:        river bld   141 housed    400/   400 (100.0 %) wet 0
+  # 91 off:        river bld   159 housed    385/   400 ( 96.2 %) wet 0 | on:        river bld   176 housed    400/   400 (100.0 %) wet 0
+  # 92 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   157 housed    400/   400 (100.0 %) wet 0
+  # 93 off:        river bld    50 housed    120/   400 ( 30.0 %) wet 0 | on:        river bld   136 housed    400/   400 (100.0 %) wet 0
+  # 94 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  # 95 off:        river bld    17 housed     47/   400 ( 11.8 %) wet 0 | on:        river bld   121 housed    400/   400 (100.0 %) wet 0
+  # 96 off:        river bld   145 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  # 97 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  # 98 off:        river bld   151 housed    374/   400 ( 93.5 %) wet 0 | on:        river bld   121 housed    400/   400 (100.0 %) wet 0
+  # 99 off:          bay bld   119 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   119 housed    400/   400 (100.0 %) wet 0
+  #100 off: riverthrough bld   160 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   153 housed    400/   400 (100.0 %) wet 0
+  #101 off:        river bld   152 housed    369/   400 ( 92.2 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  #102 off: riverthrough bld    96 housed    499/   400 (124.8 %) wet 0 | on: riverthrough bld   117 housed    400/   400 (100.0 %) wet 0
+  #103 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   164 housed    400/   400 (100.0 %) wet 0
+  #104 off:        river bld   167 housed    400/   400 (100.0 %) wet 0 | on:        river bld   136 housed    400/   400 (100.0 %) wet 0
+  #105 off:        river bld   172 housed    400/   400 (100.0 %) wet 0 | on:        river bld   138 housed    400/   400 (100.0 %) wet 0
+  #106 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   159 housed    400/   400 (100.0 %) wet 0
+  #107 off:        river bld   157 housed    400/   400 (100.0 %) wet 0 | on:        river bld   132 housed    400/   400 (100.0 %) wet 0
+  #108 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   160 housed    400/   400 (100.0 %) wet 0
+  #109 off:        river bld   157 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  #110 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   175 housed    400/   400 (100.0 %) wet 0
+  #111 off: riverthrough bld     8 housed     31/   400 (  7.8 %) wet 0 | on: riverthrough bld   170 housed    395/   400 ( 98.8 %) wet 0
+  #112 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   160 housed    400/   400 (100.0 %) wet 0
+  #113 off:        river bld   178 housed    400/   400 (100.0 %) wet 0 | on:        river bld   124 housed    400/   400 (100.0 %) wet 0
+  #114 off:        river bld   143 housed    322/   400 ( 80.5 %) wet 0 | on:        river bld   143 housed    338/   400 ( 84.5 %) wet 0
+  #115 off:        river bld   160 housed    400/   400 (100.0 %) wet 0 | on:        river bld   147 housed    400/   400 (100.0 %) wet 0
+  #116 off:          bay bld   169 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   169 housed    400/   400 (100.0 %) wet 0
+  #117 off:        river bld    91 housed    244/   400 ( 61.0 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  #118 off:        river bld   172 housed    400/   400 (100.0 %) wet 0 | on:        river bld   151 housed    400/   400 (100.0 %) wet 0
+  #119 off:        river bld   112 housed    328/   400 ( 82.0 %) wet 2 | on:        river bld   123 housed    400/   400 (100.0 %) wet 0
+  #120 off: riverthrough bld   122 housed    634/   400 (158.5 %) wet 0 | on: riverthrough bld   132 housed    400/   400 (100.0 %) wet 0
+  #121 off: riverthrough bld   182 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   153 housed    385/   400 ( 96.2 %) wet 0
+  #122 off:        river bld   172 housed    400/   400 (100.0 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  #123 off:          bay bld   140 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   140 housed    400/   400 (100.0 %) wet 0
+  #124 off:          bay bld   170 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   170 housed    400/   400 (100.0 %) wet 0
+  #125 off:          bay bld   133 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   133 housed    400/   400 (100.0 %) wet 0
+  #126 off:          bay bld   147 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   147 housed    400/   400 (100.0 %) wet 0
+  #127 off:        river bld    15 housed     42/   400 ( 10.5 %) wet 0 | on:        river bld   156 housed    364/   400 ( 91.0 %) wet 0
+  #128 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  #129 off:          bay bld   174 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   174 housed    400/   400 (100.0 %) wet 0
+  #130 off:        river bld   161 housed    359/   400 ( 89.8 %) wet 0 | on:        river bld   145 housed    400/   400 (100.0 %) wet 0
+  #131 off: riverthrough bld   177 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   135 housed    400/   400 (100.0 %) wet 0
+  #132 off:        river bld   172 housed    400/   400 (100.0 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  #133 off:          bay bld    90 housed    400/   400 (100.0 %) wet 0 | on:          bay bld    90 housed    400/   400 (100.0 %) wet 0
+  #134 off:        river bld   143 housed    369/   400 ( 92.2 %) wet 0 | on:        river bld   149 housed    400/   400 (100.0 %) wet 0
+  #135 off:          bay bld   180 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   180 housed    400/   400 (100.0 %) wet 0
+  #136 off:        river bld   153 housed    400/   400 (100.0 %) wet 0 | on:        river bld   137 housed    400/   400 (100.0 %) wet 0
+  #137 off:        river bld   155 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  #138 off:          bay bld   158 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   158 housed    400/   400 (100.0 %) wet 0
+  #139 off:        river bld   167 housed    400/   400 (100.0 %) wet 0 | on:        river bld   163 housed    400/   400 (100.0 %) wet 0
+  #140 off:   landlocked bld   114 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   114 housed    400/   400 (100.0 %) wet 0
+  #141 off:        river bld   164 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   143 housed    400/   400 (100.0 %) wet 0
+  #142 off:          bay bld   107 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   107 housed    400/   400 (100.0 %) wet 0
+  #143 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  #144 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   160 housed    400/   400 (100.0 %) wet 0
+  #145 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   160 housed    400/   400 (100.0 %) wet 0
+  #146 off:          bay bld   135 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   135 housed    400/   400 (100.0 %) wet 0
+  #147 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  #148 off:          bay bld   164 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   164 housed    400/   400 (100.0 %) wet 0
+  #149 off:          bay bld   180 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   180 housed    400/   400 (100.0 %) wet 0
+  #150 off:        river bld    43 housed    104/   400 ( 26.0 %) wet 0 | on:        river bld   151 housed    400/   400 (100.0 %) wet 0
+  #151 off:   landlocked bld   165 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   165 housed    400/   400 (100.0 %) wet 0
+  #152 off:        river bld   155 housed    400/   400 (100.0 %) wet 0 | on:        river bld   148 housed    400/   400 (100.0 %) wet 0
+  #153 off:          bay bld   161 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   161 housed    400/   400 (100.0 %) wet 0
+  #154 off:        river bld   147 housed    359/   400 ( 89.8 %) wet 0 | on:        river bld   150 housed    374/   400 ( 93.5 %) wet 0
+  #155 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  #156 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   159 housed    400/   400 (100.0 %) wet 0
+  #157 off:        river bld   163 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   167 housed    400/   400 (100.0 %) wet 0
+  #158 off:          bay bld   167 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   167 housed    400/   400 (100.0 %) wet 0
+  #159 off:        river bld   123 housed    322/   400 ( 80.5 %) wet 0 | on:        river bld   135 housed    328/   400 ( 82.0 %) wet 0
+  #160 off:        river bld    27 housed     78/   400 ( 19.5 %) wet 0 | on:        river bld   140 housed    348/   400 ( 87.0 %) wet 0
+  #161 off:        river bld   102 housed    499/   400 (124.8 %) wet 0 | on:        river bld   176 housed    400/   400 (100.0 %) wet 0
+  #162 off:          bay bld   158 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   158 housed    400/   400 (100.0 %) wet 0
+  #163 off:          bay bld   163 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   163 housed    400/   400 (100.0 %) wet 0
+  #164 off:          bay bld    92 housed    338/   400 ( 84.5 %) wet 0 | on:          bay bld    92 housed    338/   400 ( 84.5 %) wet 0
+  #165 off:   landlocked bld   184 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   184 housed    400/   400 (100.0 %) wet 0
+  #166 off:        river bld    91 housed    208/   400 ( 52.0 %) wet 0 | on:        river bld   137 housed    343/   400 ( 85.8 %) wet 0
+  #167 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   138 housed    400/   400 (100.0 %) wet 0
+  #168 off:   landlocked bld   178 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   178 housed    400/   400 (100.0 %) wet 0
+  #169 off:        river bld   150 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  #170 off:          bay bld   131 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   131 housed    400/   400 (100.0 %) wet 0
+  #171 off: riverthrough bld   118 housed    614/   400 (153.5 %) wet 0 | on: riverthrough bld   154 housed    499/   400 (124.8 %) wet 0
+  #172 off:        river bld   152 housed    369/   400 ( 92.2 %) wet 0 | on:        river bld   166 housed    400/   400 (100.0 %) wet 0
+  #173 off:        river bld   158 housed    400/   400 (100.0 %) wet 0 | on:        river bld   166 housed    400/   400 (100.0 %) wet 0
+  #174 off:   landlocked bld   176 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   176 housed    400/   400 (100.0 %) wet 0
+  #175 off:        river bld   156 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  #176 off:   landlocked bld   137 housed    328/   400 ( 82.0 %) wet 0 | on:   landlocked bld   137 housed    328/   400 ( 82.0 %) wet 0
+  #177 off:          bay bld    98 housed    400/   400 (100.0 %) wet 0 | on:          bay bld    98 housed    400/   400 (100.0 %) wet 0
+  #178 off:        river bld    28 housed     83/   400 ( 20.8 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  #179 off:          bay bld   138 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   138 housed    400/   400 (100.0 %) wet 0
+  #180 off: riverthrough bld    96 housed    499/   400 (124.8 %) wet 0 | on: riverthrough bld   135 housed    499/   400 (124.8 %) wet 0
+  #181 off:        river bld   164 housed    400/   400 (100.0 %) wet 0 | on:        river bld   156 housed    400/   400 (100.0 %) wet 0
+  #182 off:          bay bld   148 housed    395/   400 ( 98.8 %) wet 0 | on:          bay bld   148 housed    395/   400 ( 98.8 %) wet 0
+  #183 off:          bay bld   131 housed    302/   400 ( 75.5 %) wet 0 | on:          bay bld   131 housed    302/   400 ( 75.5 %) wet 0
+  #184 off:        river bld   156 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   133 housed    400/   400 (100.0 %) wet 0
+  #185 off:          bay bld   112 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   112 housed    400/   400 (100.0 %) wet 0
+  #186 off:        river bld   157 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   164 housed    395/   400 ( 98.8 %) wet 0
+  #187 off:        river bld   164 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  #188 off:   landlocked bld   168 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   168 housed    400/   400 (100.0 %) wet 0
+  #189 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   159 housed    400/   400 (100.0 %) wet 0
+  #190 off:        river bld   144 housed    348/   400 ( 87.0 %) wet 0 | on:        river bld   164 housed    395/   400 ( 98.8 %) wet 0
+  #191 off:          bay bld   176 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   176 housed    400/   400 (100.0 %) wet 0
+  #192 off:        river bld   140 housed    333/   400 ( 83.2 %) wet 0 | on:        river bld   171 housed    395/   400 ( 98.8 %) wet 0
+  #193 off:   landlocked bld   162 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   162 housed    400/   400 (100.0 %) wet 0
+  #194 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   177 housed    395/   400 ( 98.8 %) wet 0
+  #195 off:          bay bld   181 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   181 housed    400/   400 (100.0 %) wet 0
+  #196 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   100 housed    354/   400 ( 88.5 %) wet 0
+  #197 off: riverthrough bld    96 housed    499/   400 (124.8 %) wet 0 | on: riverthrough bld   155 housed    400/   400 (100.0 %) wet 0
+  #198 off: riverthrough bld   165 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   132 housed    400/   400 (100.0 %) wet 0
+  #199 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  #200 off:        river bld   149 housed    343/   400 ( 85.8 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  #201 off:        river bld   193 housed    400/   400 (100.0 %) wet 0 | on:        river bld   167 housed    400/   400 (100.0 %) wet 0
+  #202 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+  #203 off:        river bld   129 housed    317/   400 ( 79.2 %) wet 0 | on:        river bld   149 housed    400/   400 (100.0 %) wet 0
+  #204 off:        river bld    86 housed    203/   400 ( 50.8 %) wet 0 | on:        river bld   153 housed    374/   400 ( 93.5 %) wet 0
+  #205 off:        river bld   153 housed    374/   400 ( 93.5 %) wet 0 | on:        river bld   129 housed    400/   400 (100.0 %) wet 0
+  #206 off:   landlocked bld   174 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   174 housed    400/   400 (100.0 %) wet 0
+  #207 off:        river bld   143 housed    348/   400 ( 87.0 %) wet 0 | on:        river bld   143 housed    359/   400 ( 89.8 %) wet 0
+  #208 off:          bay bld   119 housed    499/   400 (124.8 %) wet 0 | on:          bay bld   119 housed    499/   400 (124.8 %) wet 0
+  #209 off:        river bld   156 housed    400/   400 (100.0 %) wet 0 | on:        river bld   149 housed    338/   400 ( 84.5 %) wet 0
+  #210 off:          bay bld   176 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   176 housed    400/   400 (100.0 %) wet 0
+  #211 off:        river bld   174 housed    400/   400 (100.0 %) wet 0 | on:        river bld   170 housed    400/   400 (100.0 %) wet 0
+  #212 off:        river bld   157 housed    400/   400 (100.0 %) wet 0 | on:        river bld   157 housed    400/   400 (100.0 %) wet 0
+  #213 off:        river bld   176 housed    400/   400 (100.0 %) wet 0 | on:        river bld   170 housed    400/   400 (100.0 %) wet 0
+  #214 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  #215 off:        river bld   160 housed    400/   400 (100.0 %) wet 0 | on:        river bld   140 housed    400/   400 (100.0 %) wet 0
+  #216 off:          bay bld   167 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   167 housed    400/   400 (100.0 %) wet 0
+  #217 off:   landlocked bld   164 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   164 housed    400/   400 (100.0 %) wet 0
+  #218 off:          bay bld   143 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   143 housed    400/   400 (100.0 %) wet 0
+  #219 off:   landlocked bld   157 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   157 housed    400/   400 (100.0 %) wet 0
+  #220 off:          bay bld   151 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   151 housed    400/   400 (100.0 %) wet 0
+  #221 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   156 housed    400/   400 (100.0 %) wet 0
+  #222 off:          bay bld   136 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   136 housed    400/   400 (100.0 %) wet 0
+  #223 off: riverthrough bld   191 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   169 housed    400/   400 (100.0 %) wet 0
+  #224 off:   landlocked bld   182 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   182 housed    400/   400 (100.0 %) wet 0
+  #225 off:        river bld   155 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   155 housed    380/   400 ( 95.0 %) wet 0
+  #226 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  #227 off:        river bld   143 housed    348/   400 ( 87.0 %) wet 0 | on:        river bld   138 housed    338/   400 ( 84.5 %) wet 0
+  #228 off: riverthrough bld   164 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   152 housed    400/   400 (100.0 %) wet 0
+  #229 off:        river bld   169 housed    390/   400 ( 97.5 %) wet 0 | on:        river bld   142 housed    400/   400 (100.0 %) wet 0
+  #230 off:        river bld   174 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  #231 off:        river bld   176 housed    400/   400 (100.0 %) wet 0 | on:        river bld   157 housed    400/   400 (100.0 %) wet 0
+  #232 off:        river bld   171 housed    374/   400 ( 93.5 %) wet 0 | on:        river bld   159 housed    364/   400 ( 91.0 %) wet 0
+  #233 off:        river bld   150 housed    364/   400 ( 91.0 %) wet 0 | on:        river bld   127 housed    328/   400 ( 82.0 %) wet 0
+  #234 off:        river bld   149 housed    343/   400 ( 85.8 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  #235 off:        river bld   162 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   160 housed    400/   400 (100.0 %) wet 0
+  #236 off: riverthrough bld   186 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   142 housed    400/   400 (100.0 %) wet 0
+  #237 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   170 housed    400/   400 (100.0 %) wet 0
+  #238 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   172 housed    400/   400 (100.0 %) wet 0
+  #239 off: riverthrough bld   153 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   121 housed    400/   400 (100.0 %) wet 0
+  #240 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   166 housed    400/   400 (100.0 %) wet 0
+  #241 off:   landlocked bld   110 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   110 housed    400/   400 (100.0 %) wet 0
+seed 483920 at 2048x1311: buildings off 59152 on 68100
+  #  0 off: riverthrough bld  4566 housed  20582/ 20000 (102.9 %) wet 0 | on: riverthrough bld  4736 housed  21876/ 20000 (109.4 %) wet 0
+  #  1 off:        river bld   636 housed   2688/  2221 (121.0 %) wet 0 | on:        river bld   784 housed   3219/  2221 (144.9 %) wet 0
+  #  2 off:        river bld  3148 housed  14924/ 20000 ( 74.6 %) wet 0 | on:        river bld  4965 housed  23078/ 20000 (115.4 %) wet 0
+  #  3 off:        river bld   189 housed    463/   486 ( 95.3 %) wet 0 | on:        river bld   186 housed    489/   486 (100.6 %) wet 0
+  #  4 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  #  5 off:        river bld  3603 housed  16271/ 20000 ( 81.4 %) wet 0 | on:        river bld  5032 housed  22781/ 20000 (113.9 %) wet 0
+  #  6 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   171 housed    400/   400 (100.0 %) wet 0
+  #  7 off:        river bld   145 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  #  8 off: riverthrough bld  2368 housed  10816/ 19158 ( 56.5 %) wet 0 | on: riverthrough bld  4210 housed  20067/ 19158 (104.7 %) wet 0
+  #  9 off:        river bld  1797 housed   7946/  8205 ( 96.8 %) wet 0 | on:        river bld  2589 housed  12043/  8205 (146.8 %) wet 0
+  # 10 off:        river bld   473 housed   2267/  2458 ( 92.2 %) wet 0 | on:        river bld   676 housed   3078/  2458 (125.2 %) wet 0
+  # 11 off: riverthrough bld   124 housed    281/   400 ( 70.2 %) wet 0 | on: riverthrough bld   144 housed    400/   400 (100.0 %) wet 0
+  # 12 off:        river bld   237 housed    567/   562 (100.9 %) wet 0 | on:        river bld   211 housed    567/   562 (100.9 %) wet 0
+  # 13 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   120 housed    400/   400 (100.0 %) wet 0
+  # 14 off: riverthrough bld   103 housed    536/   400 (134.0 %) wet 0 | on: riverthrough bld   149 housed    499/   400 (124.8 %) wet 0
+  # 15 off:        river bld  2061 housed   9859/  9310 (105.9 %) wet 0 | on:        river bld  2287 housed  10904/  9310 (117.1 %) wet 0
+  # 16 off:        river bld   176 housed    400/   400 (100.0 %) wet 0 | on:        river bld   140 housed    400/   400 (100.0 %) wet 0
+  # 17 off:        river bld   172 housed    400/   400 (100.0 %) wet 0 | on:        river bld   137 housed    400/   400 (100.0 %) wet 0
+  # 18 off: riverthrough bld   545 housed   2444/  2046 (119.5 %) wet 0 | on: riverthrough bld   682 housed   2912/  2046 (142.3 %) wet 0
+  # 19 off:        river bld   266 housed    640/   640 (100.0 %) wet 0 | on:        river bld   255 housed    640/   640 (100.0 %) wet 0
+  # 20 off:          bay bld   249 housed    650/   651 ( 99.8 %) wet 0 | on:          bay bld   249 housed    650/   651 ( 99.8 %) wet 0
+  # 21 off:        river bld   146 housed    499/   400 (124.8 %) wet 0 | on:        river bld   128 housed    400/   400 (100.0 %) wet 0
+  # 22 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  # 23 off:        river bld   212 housed    515/   510 (101.0 %) wet 0 | on:        river bld   213 housed    515/   510 (101.0 %) wet 0
+  # 24 off:        river bld   162 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   156 housed    400/   400 (100.0 %) wet 0
+  # 25 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   147 housed    400/   400 (100.0 %) wet 0
+  # 26 off:        river bld   176 housed    400/   400 (100.0 %) wet 0 | on:        river bld   166 housed    400/   400 (100.0 %) wet 0
+  # 27 off:        river bld   146 housed    400/   400 (100.0 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  # 28 off:          bay bld   823 housed   3708/  2269 (163.4 %) wet 0 | on:          bay bld   823 housed   3708/  2269 (163.4 %) wet 0
+  # 29 off:        river bld   147 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   130 housed    400/   400 (100.0 %) wet 0
+  # 30 off:        river bld   491 housed   2512/  1779 (141.2 %) wet 0 | on:        river bld   626 housed   2844/  1779 (159.9 %) wet 0
+  # 32 off: riverthrough bld   151 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   132 housed    400/   400 (100.0 %) wet 0
+  # 33 off: riverthrough bld   139 housed    390/   400 ( 97.5 %) wet 0 | on: riverthrough bld   146 housed    400/   400 (100.0 %) wet 0
+  # 34 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   171 housed    400/   400 (100.0 %) wet 0
+  # 35 off:        river bld   131 housed    385/   400 ( 96.2 %) wet 0 | on:        river bld   178 housed    400/   400 (100.0 %) wet 0
+  # 36 off:        river bld   474 housed   1976/  1789 (110.5 %) wet 0 | on:        river bld   613 housed   2787/  1789 (155.8 %) wet 0
+  # 37 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   159 housed    400/   400 (100.0 %) wet 0
+  # 38 off:          bay bld   162 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   162 housed    400/   400 (100.0 %) wet 0
+  # 39 off:        river bld   190 housed    400/   400 (100.0 %) wet 0 | on:        river bld   156 housed    380/   400 ( 95.0 %) wet 0
+  # 40 off:        river bld   167 housed    400/   400 (100.0 %) wet 0 | on:        river bld   164 housed    400/   400 (100.0 %) wet 0
+  # 41 off:          bay bld   118 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   118 housed    400/   400 (100.0 %) wet 0
+  # 42 off:   landlocked bld   165 housed    364/   400 ( 91.0 %) wet 0 | on:   landlocked bld   165 housed    364/   400 ( 91.0 %) wet 0
+  # 43 off:        river bld   122 housed    348/   400 ( 87.0 %) wet 0 | on:        river bld   108 housed    400/   400 (100.0 %) wet 0
+  # 44 off:        river bld   158 housed    400/   400 (100.0 %) wet 0 | on:        river bld   170 housed    400/   400 (100.0 %) wet 0
+  # 45 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  # 46 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   167 housed    400/   400 (100.0 %) wet 0
+  # 47 off:        river bld    31 housed     94/   400 ( 23.5 %) wet 0 | on:        river bld   115 housed    400/   400 (100.0 %) wet 0
+  # 48 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   141 housed    400/   400 (100.0 %) wet 0
+  # 49 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   123 housed    400/   400 (100.0 %) wet 0
+  # 50 off:        river bld    16 housed     36/   400 (  9.0 %) wet 0 | on:        river bld   133 housed    400/   400 (100.0 %) wet 0
+  # 51 off:        river bld    21 housed     52/   400 ( 13.0 %) wet 0 | on:        river bld    23 housed     52/   400 ( 13.0 %) wet 0
+  # 52 off:        river bld   117 housed    296/   400 ( 74.0 %) wet 0 | on:        river bld   136 housed    400/   400 (100.0 %) wet 0
+  # 53 off:        river bld   159 housed    385/   400 ( 96.2 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  # 54 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   160 housed    400/   400 (100.0 %) wet 0
+  # 55 off:        river bld   164 housed    390/   400 ( 97.5 %) wet 0 | on:        river bld   170 housed    400/   400 (100.0 %) wet 0
+  # 56 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   138 housed    400/   400 (100.0 %) wet 0
+  # 57 off:        river bld   164 housed    499/   400 (124.8 %) wet 0 | on:        river bld   122 housed    499/   400 (124.8 %) wet 0
+  # 58 off:        river bld    67 housed    156/   400 ( 39.0 %) wet 0 | on:        river bld   120 housed    400/   400 (100.0 %) wet 0
+  # 59 off:        river bld   175 housed    400/   400 (100.0 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  # 60 off:        river bld   159 housed    369/   400 ( 92.2 %) wet 0 | on:        river bld   121 housed    400/   400 (100.0 %) wet 0
+  # 61 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  # 62 off:        river bld   139 housed    400/   400 (100.0 %) wet 0 | on:        river bld   139 housed    302/   400 ( 75.5 %) wet 0
+  # 63 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   151 housed    400/   400 (100.0 %) wet 0
+  # 64 off:        river bld   148 housed    400/   400 (100.0 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  # 65 off:        river bld   146 housed    343/   400 ( 85.8 %) wet 0 | on:        river bld   139 housed    354/   400 ( 88.5 %) wet 0
+  # 66 off:        river bld    94 housed    213/   400 ( 53.2 %) wet 0 | on:        river bld   142 housed    322/   400 ( 80.5 %) wet 0
+  # 67 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   170 housed    400/   400 (100.0 %) wet 0
+  # 68 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   135 housed    400/   400 (100.0 %) wet 0
+  # 69 off:        river bld   147 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   114 housed    400/   400 (100.0 %) wet 0
+  # 70 off:        river bld   122 housed    276/   400 ( 69.0 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  # 71 off: riverthrough bld   163 housed    395/   400 ( 98.8 %) wet 0 | on: riverthrough bld   145 housed    400/   400 (100.0 %) wet 0
+  # 72 off:        river bld   167 housed    400/   400 (100.0 %) wet 0 | on:        river bld   114 housed    400/   400 (100.0 %) wet 0
+  # 73 off:        river bld    12 housed     26/   400 (  6.5 %) wet 0 | on:        river bld   117 housed    343/   400 ( 85.8 %) wet 0
+  # 74 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   146 housed    400/   400 (100.0 %) wet 0
+  # 75 off:        river bld   150 housed    400/   400 (100.0 %) wet 0 | on:        river bld   106 housed    400/   400 (100.0 %) wet 0
+  # 76 off:        river bld    45 housed    125/   400 ( 31.2 %) wet 0 | on:        river bld   142 housed    400/   400 (100.0 %) wet 0
+  # 77 off:        river bld   145 housed    390/   400 ( 97.5 %) wet 0 | on:        river bld   157 housed    400/   400 (100.0 %) wet 0
+  # 78 off:        river bld   156 housed    400/   400 (100.0 %) wet 0 | on:        river bld   148 housed    400/   400 (100.0 %) wet 0
+  # 79 off:        river bld   138 housed    385/   400 ( 96.2 %) wet 0 | on:        river bld   132 housed    395/   400 ( 98.8 %) wet 0
+  # 80 off:        river bld   147 housed    400/   400 (100.0 %) wet 0 | on:        river bld   155 housed    374/   400 ( 93.5 %) wet 0
+  # 81 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   131 housed    400/   400 (100.0 %) wet 0
+  # 82 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   158 housed    380/   400 ( 95.0 %) wet 0
+  # 83 off:        river bld   150 housed    359/   400 ( 89.8 %) wet 0 | on:        river bld   119 housed    400/   400 (100.0 %) wet 0
+  # 84 off: riverthrough bld   171 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   169 housed    400/   400 (100.0 %) wet 0
+  # 85 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   136 housed    400/   400 (100.0 %) wet 0
+  # 86 off:        river bld   141 housed    354/   400 ( 88.5 %) wet 0 | on:        river bld    50 housed    114/   400 ( 28.5 %) wet 0
+  # 87 off:        river bld    30 housed     73/   400 ( 18.2 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  # 88 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   141 housed    400/   400 (100.0 %) wet 0
+  # 89 off:        river bld   131 housed    322/   400 ( 80.5 %) wet 0 | on:        river bld   137 housed    400/   400 (100.0 %) wet 0
+  # 90 off:        river bld   135 housed    369/   400 ( 92.2 %) wet 0 | on:        river bld   122 housed    400/   400 (100.0 %) wet 0
+  # 91 off:        river bld    72 housed    156/   400 ( 39.0 %) wet 0 | on:        river bld   148 housed    385/   400 ( 96.2 %) wet 0
+  # 92 off:        river bld    86 housed    234/   400 ( 58.5 %) wet 0 | on:        river bld   146 housed    359/   400 ( 89.8 %) wet 0
+  # 93 off:        river bld   143 housed    400/   400 (100.0 %) wet 0 | on:        river bld   141 housed    400/   400 (100.0 %) wet 0
+  # 94 off:        river bld   109 housed    296/   400 ( 74.0 %) wet 0 | on:        river bld   123 housed    400/   400 (100.0 %) wet 0
+  # 95 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   177 housed    400/   400 (100.0 %) wet 0
+  # 96 off:        river bld   155 housed    354/   400 ( 88.5 %) wet 0 | on:        river bld   147 housed    343/   400 ( 85.8 %) wet 0
+  # 97 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   139 housed    400/   400 (100.0 %) wet 0
+  # 98 off:        river bld     1 housed      5/   400 (  1.2 %) wet 0 | on:        river bld   130 housed    400/   400 (100.0 %) wet 0
+  # 99 off:        river bld    31 housed     73/   400 ( 18.2 %) wet 0 | on:        river bld   135 housed    400/   400 (100.0 %) wet 0
+  #100 off:        river bld   161 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   129 housed    400/   400 (100.0 %) wet 0
+  #101 off:        river bld   130 housed    291/   400 ( 72.8 %) wet 0 | on:        river bld   141 housed    400/   400 (100.0 %) wet 0
+  #102 off:        river bld    15 housed     42/   400 ( 10.5 %) wet 0 | on:        river bld   112 housed    400/   400 (100.0 %) wet 0
+  #103 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   148 housed    400/   400 (100.0 %) wet 0
+  #104 off:        river bld   177 housed    400/   400 (100.0 %) wet 0 | on:        river bld   176 housed    400/   400 (100.0 %) wet 0
+  #105 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   143 housed    400/   400 (100.0 %) wet 0
+  #106 off:        river bld   167 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  #107 off:        river bld   164 housed    400/   400 (100.0 %) wet 0 | on:        river bld   173 housed    400/   400 (100.0 %) wet 0
+  #108 off:        river bld   120 housed    281/   400 ( 70.2 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  #109 off:        river bld   175 housed    400/   400 (100.0 %) wet 0 | on:        river bld   171 housed    400/   400 (100.0 %) wet 0
+  #110 off: riverthrough bld   168 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   170 housed    400/   400 (100.0 %) wet 0
+  #111 off:        river bld   176 housed    400/   400 (100.0 %) wet 0 | on:        river bld   102 housed    494/   400 (123.5 %) wet 0
+  #112 off:        river bld   160 housed    400/   400 (100.0 %) wet 0 | on:        river bld   144 housed    400/   400 (100.0 %) wet 0
+  #113 off:          bay bld   178 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   178 housed    400/   400 (100.0 %) wet 0
+  #114 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   148 housed    400/   400 (100.0 %) wet 0
+  #115 off: riverthrough bld    18 housed     36/   400 (  9.0 %) wet 0 | on: riverthrough bld   156 housed    400/   400 (100.0 %) wet 0
+  #116 off:        river bld   156 housed    400/   400 (100.0 %) wet 0 | on:        river bld   135 housed    400/   400 (100.0 %) wet 0
+  #117 off: riverthrough bld   173 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   169 housed    400/   400 (100.0 %) wet 0
+  #118 off:        river bld   172 housed    400/   400 (100.0 %) wet 0 | on:        river bld    83 housed    400/   400 (100.0 %) wet 0
+  #119 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   159 housed    400/   400 (100.0 %) wet 0
+  #120 off: riverthrough bld   109 housed    255/   400 ( 63.8 %) wet 0 | on: riverthrough bld   150 housed    400/   400 (100.0 %) wet 0
+  #121 off:          bay bld   136 housed    385/   400 ( 96.2 %) wet 0 | on:          bay bld   136 housed    385/   400 ( 96.2 %) wet 0
+  #122 off:          bay bld    29 housed    130/   400 ( 32.5 %) wet 0 | on:          bay bld    29 housed    130/   400 ( 32.5 %) wet 0
+  #123 off:        river bld   164 housed    400/   400 (100.0 %) wet 0 | on:        river bld   123 housed    286/   400 ( 71.5 %) wet 0
+  #124 off:        river bld    68 housed    177/   400 ( 44.2 %) wet 0 | on:        river bld   136 housed    400/   400 (100.0 %) wet 0
+  #125 off:        river bld   153 housed    400/   400 (100.0 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  #126 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   164 housed    400/   400 (100.0 %) wet 0
+  #127 off:        river bld   127 housed    400/   400 (100.0 %) wet 0 | on:        river bld   156 housed    400/   400 (100.0 %) wet 0
+  #128 off: riverthrough bld   175 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   172 housed    400/   400 (100.0 %) wet 0
+  #129 off:        river bld   140 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  #130 off:          bay bld    96 housed    400/   400 (100.0 %) wet 0 | on:          bay bld    96 housed    400/   400 (100.0 %) wet 0
+  #131 off:        river bld    48 housed    146/   400 ( 36.5 %) wet 0 | on:        river bld    31 housed    114/   400 ( 28.5 %) wet 0
+  #132 off:          bay bld   114 housed    307/   400 ( 76.8 %) wet 0 | on:          bay bld   114 housed    307/   400 ( 76.8 %) wet 0
+  #133 off:          bay bld   145 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   145 housed    400/   400 (100.0 %) wet 0
+  #134 off:        river bld   121 housed    302/   400 ( 75.5 %) wet 0 | on:        river bld   159 housed    400/   400 (100.0 %) wet 0
+  #135 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   159 housed    400/   400 (100.0 %) wet 0
+  #136 off:        river bld    88 housed    400/   400 (100.0 %) wet 0 | on:        river bld   135 housed    400/   400 (100.0 %) wet 0
+  #137 off:        river bld     9 housed     36/   400 (  9.0 %) wet 0 | on:        river bld   108 housed    338/   400 ( 84.5 %) wet 0
+  #138 off:          bay bld   112 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   112 housed    400/   400 (100.0 %) wet 0
+  #139 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  #140 off:          bay bld   151 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   151 housed    400/   400 (100.0 %) wet 0
+  #141 off:        river bld   167 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   152 housed    380/   400 ( 95.0 %) wet 0
+  #142 off:        river bld   159 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   149 housed    400/   400 (100.0 %) wet 0
+  #143 off:        river bld   135 housed    400/   400 (100.0 %) wet 0 | on:        river bld   139 housed    400/   400 (100.0 %) wet 0
+  #144 off: riverthrough bld   107 housed    556/   400 (139.0 %) wet 0 | on: riverthrough bld    83 housed    400/   400 (100.0 %) wet 0
+  #145 off:          bay bld   150 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   150 housed    400/   400 (100.0 %) wet 0
+  #146 off:        river bld   134 housed    333/   400 ( 83.2 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  #147 off:        river bld   145 housed    385/   400 ( 96.2 %) wet 0 | on:        river bld   152 housed    374/   400 ( 93.5 %) wet 0
+  #148 off:        river bld   184 housed    400/   400 (100.0 %) wet 0 | on:        river bld   139 housed    400/   400 (100.0 %) wet 0
+  #149 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  #150 off:        river bld    23 housed     57/   400 ( 14.2 %) wet 0 | on:        river bld   126 housed    359/   400 ( 89.8 %) wet 0
+  #151 off: riverthrough bld   159 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   153 housed    400/   400 (100.0 %) wet 0
+  #152 off:          bay bld   172 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   172 housed    400/   400 (100.0 %) wet 0
+  #153 off:          bay bld   149 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   149 housed    400/   400 (100.0 %) wet 0
+  #154 off:        river bld   155 housed    400/   400 (100.0 %) wet 0 | on:        river bld   147 housed    400/   400 (100.0 %) wet 0
+  #155 off:        river bld   156 housed    400/   400 (100.0 %) wet 0 | on:        river bld   143 housed    400/   400 (100.0 %) wet 0
+  #156 off:        river bld    63 housed    130/   400 ( 32.5 %) wet 0 | on:        river bld   149 housed    390/   400 ( 97.5 %) wet 0
+  #157 off:        river bld    17 housed     47/   400 ( 11.8 %) wet 0 | on:        river bld   131 housed    395/   400 ( 98.8 %) wet 0
+  #158 off:        river bld   183 housed    400/   400 (100.0 %) wet 0 | on:        river bld   157 housed    400/   400 (100.0 %) wet 0
+  #159 off:        river bld   175 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  #160 off:        river bld   159 housed    400/   400 (100.0 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  #161 off: riverthrough bld   126 housed    281/   400 ( 70.2 %) wet 0 | on: riverthrough bld   134 housed    400/   400 (100.0 %) wet 0
+  #162 off:        river bld    22 housed     52/   400 ( 13.0 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  #163 off:        river bld   137 housed    400/   400 (100.0 %) wet 0 | on:        river bld   117 housed    400/   400 (100.0 %) wet 0
+  #164 off:        river bld   160 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  #165 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  #166 off:        river bld   168 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   149 housed    400/   400 (100.0 %) wet 0
+  #167 off:          bay bld    91 housed    400/   400 (100.0 %) wet 0 | on:          bay bld    91 housed    400/   400 (100.0 %) wet 0
+  #168 off:          bay bld   130 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   130 housed    400/   400 (100.0 %) wet 0
+  #169 off:        river bld   178 housed    400/   400 (100.0 %) wet 0 | on:        river bld   171 housed    400/   400 (100.0 %) wet 0
+  #170 off:        river bld   154 housed    400/   400 (100.0 %) wet 0 | on:        river bld   166 housed    400/   400 (100.0 %) wet 0
+  #171 off: riverthrough bld   183 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   168 housed    400/   400 (100.0 %) wet 0
+  #172 off:          bay bld   123 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   123 housed    400/   400 (100.0 %) wet 0
+  #173 off: riverthrough bld   137 housed    302/   400 ( 75.5 %) wet 0 | on: riverthrough bld   143 housed    400/   400 (100.0 %) wet 0
+  #174 off:        river bld    55 housed    114/   400 ( 28.5 %) wet 0 | on:        river bld   163 housed    374/   400 ( 93.5 %) wet 0
+  #175 off: riverthrough bld    96 housed    499/   400 (124.8 %) wet 0 | on: riverthrough bld   163 housed    400/   400 (100.0 %) wet 0
+  #176 off: riverthrough bld   153 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   122 housed    400/   400 (100.0 %) wet 0
+  #177 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  #178 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   166 housed    400/   400 (100.0 %) wet 0
+  #179 off:          bay bld   162 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   162 housed    400/   400 (100.0 %) wet 0
+  #180 off:        river bld   181 housed    400/   400 (100.0 %) wet 0 | on:        river bld    37 housed     78/   400 ( 19.5 %) wet 0
+  #181 off: riverthrough bld   141 housed    499/   400 (124.8 %) wet 0 | on: riverthrough bld   130 housed    400/   400 (100.0 %) wet 0
+  #182 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   163 housed    400/   400 (100.0 %) wet 0
+  #183 off:        coast bld   181 housed    400/   400 (100.0 %) wet 0 | on:        coast bld   181 housed    400/   400 (100.0 %) wet 0
+  #184 off: riverthrough bld   162 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   153 housed    400/   400 (100.0 %) wet 0
+  #185 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   162 housed    395/   400 ( 98.8 %) wet 0
+  #186 off:        river bld   133 housed    354/   400 ( 88.5 %) wet 0 | on:        river bld   127 housed    348/   400 ( 87.0 %) wet 0
+  #187 off: riverthrough bld   166 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   134 housed    400/   400 (100.0 %) wet 0
+  #188 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   146 housed    400/   400 (100.0 %) wet 0
+  #189 off:          bay bld   152 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   152 housed    400/   400 (100.0 %) wet 0
+  #190 off:        river bld   110 housed    296/   400 ( 74.0 %) wet 0 | on:        river bld   126 housed    400/   400 (100.0 %) wet 0
+  #191 off:          bay bld   112 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   112 housed    400/   400 (100.0 %) wet 0
+  #192 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   167 housed    400/   400 (100.0 %) wet 0
+  #193 off:        river bld   149 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   147 housed    400/   400 (100.0 %) wet 0
+  #194 off:        river bld   163 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   160 housed    400/   400 (100.0 %) wet 0
+  #195 off:        river bld   163 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+  #196 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   144 housed    400/   400 (100.0 %) wet 0
+  #197 off:          bay bld   192 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   192 housed    400/   400 (100.0 %) wet 0
+  #198 off:        river bld   148 housed    400/   400 (100.0 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  #199 off:        river bld   176 housed    400/   400 (100.0 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  #200 off:        river bld   140 housed    400/   400 (100.0 %) wet 0 | on:        river bld   146 housed    343/   400 ( 85.8 %) wet 0
+  #201 off:          bay bld   175 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   175 housed    400/   400 (100.0 %) wet 0
+  #202 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   172 housed    400/   400 (100.0 %) wet 0
+  #203 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   166 housed    400/   400 (100.0 %) wet 0
+  #204 off:        river bld   168 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  #205 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   142 housed    400/   400 (100.0 %) wet 0
+  #206 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  #207 off:          bay bld    98 housed    250/   400 ( 62.5 %) wet 0 | on:          bay bld    98 housed    250/   400 ( 62.5 %) wet 0
+  #208 off:        river bld   102 housed    234/   400 ( 58.5 %) wet 0 | on:        river bld   136 housed    400/   400 (100.0 %) wet 0
+  #209 off:        river bld    96 housed    218/   400 ( 54.5 %) wet 0 | on:        river bld   138 housed    343/   400 ( 85.8 %) wet 0
+  #210 off:        river bld    83 housed    182/   400 ( 45.5 %) wet 0 | on:        river bld   153 housed    374/   400 ( 93.5 %) wet 0
+  #211 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  #212 off:        river bld   166 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   129 housed    400/   400 (100.0 %) wet 0
+  #213 off:          bay bld   127 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   127 housed    400/   400 (100.0 %) wet 0
+  #214 off:   landlocked bld    95 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld    95 housed    400/   400 (100.0 %) wet 0
+  #215 off:        river bld   152 housed    390/   400 ( 97.5 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  #216 off:          bay bld   160 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   160 housed    400/   400 (100.0 %) wet 0
+  #217 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   146 housed    400/   400 (100.0 %) wet 0
+  #218 off:          bay bld   148 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   148 housed    400/   400 (100.0 %) wet 0
+  #219 off:          bay bld    52 housed    187/   400 ( 46.8 %) wet 1 | on:          bay bld    52 housed    187/   400 ( 46.8 %) wet 1
+  #220 off:        river bld    18 housed     31/   400 (  7.8 %) wet 0 | on:        river bld   149 housed    400/   400 (100.0 %) wet 0
+  #221 off:        river bld    43 housed     88/   400 ( 22.0 %) wet 0 | on:        river bld   162 housed    369/   400 ( 92.2 %) wet 0
+  #222 off:          bay bld   178 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   178 housed    400/   400 (100.0 %) wet 0
+  #223 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   144 housed    400/   400 (100.0 %) wet 0
+  #224 off:        river bld   154 housed    374/   400 ( 93.5 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  #225 off:   landlocked bld   177 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   177 housed    400/   400 (100.0 %) wet 0
+  #226 off:        river bld   150 housed    400/   400 (100.0 %) wet 0 | on:        river bld   142 housed    400/   400 (100.0 %) wet 0
+  #227 off:        river bld    97 housed    213/   400 ( 53.2 %) wet 0 | on:        river bld   137 housed    354/   400 ( 88.5 %) wet 0
+  #228 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   167 housed    400/   400 (100.0 %) wet 0
+  #229 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  #230 off:        river bld   133 housed    343/   400 ( 85.8 %) wet 0 | on:        river bld   108 housed    400/   400 (100.0 %) wet 0
+  #231 off: riverthrough bld   170 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   155 housed    348/   400 ( 87.0 %) wet 0
+  #232 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   170 housed    400/   400 (100.0 %) wet 0
+  #233 off:        river bld   146 housed    354/   400 ( 88.5 %) wet 0 | on:        river bld   155 housed    400/   400 (100.0 %) wet 0
+  #234 off:   landlocked bld   171 housed    395/   400 ( 98.8 %) wet 0 | on:   landlocked bld   171 housed    395/   400 ( 98.8 %) wet 0
+  #235 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   177 housed    400/   400 (100.0 %) wet 0
+  #236 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  #237 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   184 housed    400/   400 (100.0 %) wet 0
+  #238 off:        river bld   184 housed    400/   400 (100.0 %) wet 0 | on:        river bld   174 housed    400/   400 (100.0 %) wet 0
+  #239 off:          bay bld   130 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   130 housed    400/   400 (100.0 %) wet 0
+  #240 off:        river bld   141 housed    338/   400 ( 84.5 %) wet 0 | on:        river bld   137 housed    312/   400 ( 78.0 %) wet 0
+  #241 off:          bay bld   158 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   158 housed    400/   400 (100.0 %) wet 0
+  #242 off: riverthrough bld   180 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   176 housed    400/   400 (100.0 %) wet 0
+seed 912345 at 2048x1311: buildings off 53607 on 61504
+  #  0 off:        river bld  2278 housed  10977/  8616 (127.4 %) wet 0 | on:        river bld  1968 housed   9890/  8616 (114.8 %) wet 0
+  #  1 off: riverthrough bld   218 housed    598/   593 (100.8 %) wet 0 | on: riverthrough bld   245 housed    598/   593 (100.8 %) wet 0
+  #  2 off:        river bld   179 housed    988/ 20000 (  4.9 %) wet 0 | on:        river bld  5103 housed  24112/ 20000 (120.6 %) wet 0
+  #  3 off:        river bld  1655 housed   7675/  7294 (105.2 %) wet 0 | on:        river bld  2774 housed  12844/  7294 (176.1 %) wet 0
+  #  4 off: riverthrough bld  3138 housed  14061/ 20000 ( 70.3 %) wet 0 | on: riverthrough bld  3923 housed  17987/ 20000 ( 89.9 %) wet 0
+  #  5 off:        river bld   157 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   169 housed    390/   400 ( 97.5 %) wet 0
+  #  6 off:        river bld   141 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  #  7 off: riverthrough bld   137 housed    354/   400 ( 88.5 %) wet 0 | on: riverthrough bld    88 housed    400/   400 (100.0 %) wet 0
+  #  8 off:        river bld   145 housed    744/  1909 ( 39.0 %) wet 0 | on:        river bld   690 housed   2995/  1909 (156.9 %) wet 0
+  #  9 off:        river bld   939 housed   4087/  2037 (200.6 %) wet 0 | on:        river bld   535 housed   2803/  2037 (137.6 %) wet 0
+  # 10 off:        river bld  3271 housed  15278/ 20000 ( 76.4 %) wet 0 | on:        river bld  4640 housed  22225/ 20000 (111.1 %) wet 0
+  # 11 off:        river bld   228 housed   1139/  1871 ( 60.9 %) wet 0 | on:        river bld   349 housed   1752/  1871 ( 93.6 %) wet 0
+  # 12 off:        river bld  2919 housed  13603/ 20000 ( 68.0 %) wet 0 | on:        river bld  4838 housed  22677/ 20000 (113.4 %) wet 0
+  # 13 off:        river bld   185 housed    400/   400 (100.0 %) wet 0 | on:        river bld   147 housed    400/   400 (100.0 %) wet 0
+  # 14 off: riverthrough bld   157 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   140 housed    400/   400 (100.0 %) wet 0
+  # 15 off:        river bld   233 housed    603/   609 ( 99.0 %) wet 0 | on:        river bld   245 housed    551/   609 ( 90.5 %) wet 0
+  # 16 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   178 housed    400/   400 (100.0 %) wet 0
+  # 17 off: riverthrough bld   186 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   148 housed    400/   400 (100.0 %) wet 0
+  # 18 off:        river bld   122 housed    333/   400 ( 83.2 %) wet 0 | on:        river bld   116 housed    369/   400 ( 92.2 %) wet 0
+  # 19 off:        river bld  2542 housed  11768/  9493 (124.0 %) wet 0 | on:        river bld  2375 housed  11237/  9493 (118.4 %) wet 0
+  # 20 off: riverthrough bld   177 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   131 housed    400/   400 (100.0 %) wet 0
+  # 21 off:        river bld  3223 housed  14430/ 20000 ( 72.2 %) wet 0 | on:        river bld  4785 housed  22402/ 20000 (112.0 %) wet 0
+  # 22 off:        river bld   200 housed    499/   531 ( 94.0 %) wet 0 | on:        river bld   187 housed    536/   531 (100.9 %) wet 0
+  # 23 off:        river bld   161 housed    374/   400 ( 93.5 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  # 24 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   141 housed    400/   400 (100.0 %) wet 0
+  # 25 off:        river bld   178 housed    400/   400 (100.0 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  # 26 off:        river bld   148 housed    400/   400 (100.0 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  # 27 off:        river bld   493 housed   2070/  1833 (112.9 %) wet 0 | on:        river bld   783 housed   3666/  1833 (200.0 %) wet 0
+  # 28 off:        river bld    81 housed    400/   400 (100.0 %) wet 0 | on:        river bld   163 housed    400/   400 (100.0 %) wet 0
+  # 29 off:        river bld   155 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   138 housed    400/   400 (100.0 %) wet 0
+  # 30 off:        river bld   180 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  # 31 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   177 housed    400/   400 (100.0 %) wet 0
+  # 32 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   121 housed    400/   400 (100.0 %) wet 0
+  # 33 off:        river bld   293 housed   1305/  1743 ( 74.9 %) wet 0 | on:        river bld   501 housed   2454/  1743 (140.8 %) wet 0
+  # 34 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   163 housed    400/   400 (100.0 %) wet 0
+  # 35 off:        river bld   157 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   134 housed    400/   400 (100.0 %) wet 0
+  # 36 off:        river bld    33 housed     88/   400 ( 22.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  # 37 off:        river bld   175 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  # 38 off:        river bld   157 housed    400/   400 (100.0 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  # 39 off:        river bld   164 housed    400/   400 (100.0 %) wet 0 | on:        river bld   155 housed    400/   400 (100.0 %) wet 0
+  # 40 off:   landlocked bld   161 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   161 housed    400/   400 (100.0 %) wet 0
+  # 41 off:   landlocked bld   161 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   161 housed    400/   400 (100.0 %) wet 0
+  # 42 off:   landlocked bld   177 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   177 housed    400/   400 (100.0 %) wet 0
+  # 43 off:   landlocked bld   194 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   194 housed    400/   400 (100.0 %) wet 0
+  # 44 off:   landlocked bld   164 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   164 housed    400/   400 (100.0 %) wet 0
+  # 45 off:        river bld   110 housed    385/   400 ( 96.2 %) wet 0 | on:        river bld   123 housed    400/   400 (100.0 %) wet 0
+  # 46 off:        river bld   155 housed    400/   400 (100.0 %) wet 0 | on:        river bld   126 housed    400/   400 (100.0 %) wet 0
+  # 47 off:        river bld     0 housed      0/   400 (  0.0 %) wet 0 | on:        river bld   151 housed    348/   400 ( 87.0 %) wet 0
+  # 48 off:        river bld    20 housed     47/   400 ( 11.8 %) wet 0 | on:        river bld   146 housed    374/   400 ( 93.5 %) wet 0
+  # 49 off:        river bld   147 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  # 50 off:        river bld   149 housed    400/   400 (100.0 %) wet 0 | on:        river bld   123 housed    400/   400 (100.0 %) wet 0
+  # 51 off: riverthrough bld   169 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   168 housed    400/   400 (100.0 %) wet 0
+  # 52 off:        river bld   151 housed    400/   400 (100.0 %) wet 0 | on:        river bld   148 housed    400/   400 (100.0 %) wet 0
+  # 53 off:        river bld   153 housed    400/   400 (100.0 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  # 54 off:        river bld   141 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  # 55 off:        river bld    63 housed    166/   400 ( 41.5 %) wet 0 | on:        river bld   140 housed    400/   400 (100.0 %) wet 0
+  # 56 off:        river bld   155 housed    400/   400 (100.0 %) wet 0 | on:        river bld   139 housed    400/   400 (100.0 %) wet 0
+  # 57 off:        river bld   106 housed    286/   400 ( 71.5 %) wet 0 | on:        river bld   120 housed    400/   400 (100.0 %) wet 0
+  # 58 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   127 housed    400/   400 (100.0 %) wet 0
+  # 59 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    395/   400 ( 98.8 %) wet 0
+  # 60 off:        river bld   167 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   172 housed    395/   400 ( 98.8 %) wet 0
+  # 61 off:        river bld    98 housed    499/   400 (124.8 %) wet 0 | on:        river bld   140 housed    374/   400 ( 93.5 %) wet 0
+  # 62 off:        river bld   161 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   124 housed    400/   400 (100.0 %) wet 0
+  # 63 off:        river bld   174 housed    400/   400 (100.0 %) wet 0 | on:        river bld   163 housed    400/   400 (100.0 %) wet 0
+  # 64 off:        river bld    31 housed     83/   400 ( 20.8 %) wet 0 | on:        river bld   131 housed    291/   400 ( 72.8 %) wet 0
+  # 65 off:        river bld   160 housed    400/   400 (100.0 %) wet 0 | on:        river bld   132 housed    400/   400 (100.0 %) wet 0
+  # 66 off:        river bld   172 housed    400/   400 (100.0 %) wet 0 | on:        river bld   145 housed    400/   400 (100.0 %) wet 0
+  # 67 off:        river bld   164 housed    400/   400 (100.0 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  # 68 off:        river bld   172 housed    400/   400 (100.0 %) wet 0 | on:        river bld   159 housed    400/   400 (100.0 %) wet 0
+  # 69 off:        river bld   160 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  # 70 off:        river bld    63 housed    187/   400 ( 46.8 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  # 71 off: riverthrough bld    45 housed    125/   400 ( 31.2 %) wet 0 | on: riverthrough bld   156 housed    400/   400 (100.0 %) wet 0
+  # 72 off: riverthrough bld   123 housed    343/   400 ( 85.8 %) wet 0 | on: riverthrough bld   150 housed    400/   400 (100.0 %) wet 0
+  # 73 off:        river bld   145 housed    354/   400 ( 88.5 %) wet 0 | on:        river bld   140 housed    400/   400 (100.0 %) wet 0
+  # 74 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   149 housed    400/   400 (100.0 %) wet 0
+  # 75 off:        river bld   164 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   155 housed    400/   400 (100.0 %) wet 0
+  # 76 off:        river bld     9 housed     26/   400 (  6.5 %) wet 0 | on:        river bld   142 housed    400/   400 (100.0 %) wet 0
+  # 77 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   122 housed    400/   400 (100.0 %) wet 0
+  # 78 off:        river bld   117 housed    369/   400 ( 92.2 %) wet 0 | on:        river bld   134 housed    322/   400 ( 80.5 %) wet 0
+  # 79 off:        river bld   118 housed    400/   400 (100.0 %) wet 0 | on:        river bld   174 housed    400/   400 (100.0 %) wet 0
+  # 80 off:        river bld   164 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    395/   400 ( 98.8 %) wet 0
+  # 81 off:        river bld   177 housed    400/   400 (100.0 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  # 82 off:        river bld    84 housed    213/   400 ( 53.2 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  # 83 off:        river bld   152 housed    400/   400 (100.0 %) wet 0 | on:        river bld   140 housed    400/   400 (100.0 %) wet 0
+  # 84 off:        river bld   155 housed    400/   400 (100.0 %) wet 0 | on:        river bld   164 housed    400/   400 (100.0 %) wet 0
+  # 85 off:        river bld   146 housed    354/   400 ( 88.5 %) wet 0 | on:        river bld   145 housed    348/   400 ( 87.0 %) wet 0
+  # 86 off:        river bld   160 housed    400/   400 (100.0 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+  # 87 off:        river bld    65 housed    140/   400 ( 35.0 %) wet 0 | on:        river bld   130 housed    400/   400 (100.0 %) wet 0
+  # 88 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   164 housed    395/   400 ( 98.8 %) wet 0
+  # 89 off:        river bld   148 housed    369/   400 ( 92.2 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+  # 90 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   135 housed    400/   400 (100.0 %) wet 0
+  # 91 off:        river bld   169 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  # 92 off:        river bld   154 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  # 93 off:        river bld    22 housed     47/   400 ( 11.8 %) wet 0 | on:        river bld   141 housed    400/   400 (100.0 %) wet 0
+  # 94 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  # 95 off:        river bld   166 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   175 housed    400/   400 (100.0 %) wet 0
+  # 96 off:        river bld   150 housed    400/   400 (100.0 %) wet 0 | on:        river bld   160 housed    400/   400 (100.0 %) wet 0
+  # 97 off: riverthrough bld   178 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   151 housed    400/   400 (100.0 %) wet 0
+  # 98 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   149 housed    400/   400 (100.0 %) wet 0
+  # 99 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   155 housed    400/   400 (100.0 %) wet 0
+  #100 off:        river bld   164 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   155 housed    395/   400 ( 98.8 %) wet 0
+  #101 off:        river bld   150 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  #102 off:        river bld    12 housed     52/   400 ( 13.0 %) wet 0 | on:        river bld   133 housed    328/   400 ( 82.0 %) wet 0
+  #103 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   166 housed    400/   400 (100.0 %) wet 0
+  #104 off:        river bld   178 housed    400/   400 (100.0 %) wet 0 | on:        river bld   131 housed    499/   400 (124.8 %) wet 0
+  #105 off:        river bld    21 housed     57/   400 ( 14.2 %) wet 0 | on:        river bld   100 housed    291/   400 ( 72.8 %) wet 0
+  #106 off:        river bld   160 housed    400/   400 (100.0 %) wet 0 | on:        river bld   137 housed    400/   400 (100.0 %) wet 0
+  #107 off: riverthrough bld   164 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   167 housed    400/   400 (100.0 %) wet 0
+  #108 off:        river bld   133 housed    499/   400 (124.8 %) wet 0 | on:        river bld   137 housed    364/   400 ( 91.0 %) wet 0
+  #109 off:        river bld    30 housed     88/   400 ( 22.0 %) wet 0 | on:        river bld   136 housed    400/   400 (100.0 %) wet 0
+  #110 off:        river bld   146 housed    400/   400 (100.0 %) wet 0 | on:        river bld   163 housed    400/   400 (100.0 %) wet 0
+  #111 off:        river bld   159 housed    400/   400 (100.0 %) wet 0 | on:        river bld   109 housed    400/   400 (100.0 %) wet 0
+  #112 off:        river bld    22 housed     68/   400 ( 17.0 %) wet 0 | on:        river bld   141 housed    338/   400 ( 84.5 %) wet 0
+  #113 off:        river bld   144 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    395/   400 ( 98.8 %) wet 0
+  #114 off:        river bld   117 housed    499/   400 (124.8 %) wet 0 | on:        river bld   114 housed    400/   400 (100.0 %) wet 0
+  #115 off:        river bld   131 housed    328/   400 ( 82.0 %) wet 0 | on:        river bld   142 housed    400/   400 (100.0 %) wet 0
+  #116 off:        river bld   115 housed    255/   400 ( 63.8 %) wet 0 | on:        river bld   156 housed    364/   400 ( 91.0 %) wet 0
+  #117 off:        river bld   164 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld    27 housed     68/   400 ( 17.0 %) wet 0
+  #118 off:        river bld   153 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   151 housed    400/   400 (100.0 %) wet 0
+  #119 off:        river bld   140 housed    312/   400 ( 78.0 %) wet 0 | on:        river bld   162 housed    390/   400 ( 97.5 %) wet 0
+  #120 off: riverthrough bld   140 housed    328/   400 ( 82.0 %) wet 0 | on: riverthrough bld   100 housed    265/   400 ( 66.2 %) wet 0
+  #121 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   154 housed    400/   400 (100.0 %) wet 0
+  #122 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   176 housed    400/   400 (100.0 %) wet 0
+  #123 off:        river bld   158 housed    380/   400 ( 95.0 %) wet 0 | on:        river bld   135 housed    400/   400 (100.0 %) wet 0
+  #124 off:        river bld   153 housed    400/   400 (100.0 %) wet 0 | on:        river bld   131 housed    400/   400 (100.0 %) wet 0
+  #125 off:        river bld   154 housed    400/   400 (100.0 %) wet 0 | on:        river bld   167 housed    400/   400 (100.0 %) wet 0
+  #126 off:        river bld   158 housed    400/   400 (100.0 %) wet 0 | on:        river bld   156 housed    400/   400 (100.0 %) wet 0
+  #127 off:        river bld    90 housed    400/   400 (100.0 %) wet 0 | on:        river bld   118 housed    400/   400 (100.0 %) wet 0
+  #128 off:        river bld   116 housed    400/   400 (100.0 %) wet 0 | on:        river bld   150 housed    343/   400 ( 85.8 %) wet 0
+  #129 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  #130 off:        river bld   127 housed    400/   400 (100.0 %) wet 0 | on:        river bld   131 housed    400/   400 (100.0 %) wet 0
+  #131 off: riverthrough bld   175 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   171 housed    400/   400 (100.0 %) wet 0
+  #132 off:          bay bld   171 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   171 housed    400/   400 (100.0 %) wet 0
+  #133 off:        river bld   116 housed    343/   400 ( 85.8 %) wet 0 | on:        river bld   140 housed    400/   400 (100.0 %) wet 0
+  #134 off: riverthrough bld   180 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   172 housed    400/   400 (100.0 %) wet 0
+  #135 off:        river bld   149 housed    400/   400 (100.0 %) wet 0 | on:        river bld   147 housed    400/   400 (100.0 %) wet 0
+  #136 off:        river bld   146 housed    343/   400 ( 85.8 %) wet 0 | on:        river bld   139 housed    322/   400 ( 80.5 %) wet 0
+  #137 off:        river bld   120 housed    400/   400 (100.0 %) wet 0 | on:        river bld   135 housed    400/   400 (100.0 %) wet 0
+  #138 off:        river bld   162 housed    369/   400 ( 92.2 %) wet 0 | on:        river bld   130 housed    302/   400 ( 75.5 %) wet 0
+  #139 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  #140 off:        river bld   127 housed    364/   400 ( 91.0 %) wet 0 | on:        river bld   157 housed    380/   400 ( 95.0 %) wet 0
+  #141 off:        river bld   155 housed    400/   400 (100.0 %) wet 0 | on:        river bld   116 housed    400/   400 (100.0 %) wet 0
+  #142 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  #143 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   164 housed    400/   400 (100.0 %) wet 0
+  #144 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  #145 off:        river bld   149 housed    354/   400 ( 88.5 %) wet 0 | on:        river bld   153 housed    364/   400 ( 91.0 %) wet 0
+  #146 off:        river bld   115 housed    400/   400 (100.0 %) wet 0 | on:        river bld   128 housed    374/   400 ( 93.5 %) wet 0
+  #147 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  #148 off:        river bld   175 housed    400/   400 (100.0 %) wet 0 | on:        river bld   131 housed    400/   400 (100.0 %) wet 0
+  #149 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   149 housed    400/   400 (100.0 %) wet 0
+  #150 off:        river bld   144 housed    400/   400 (100.0 %) wet 0 | on:        river bld   120 housed    400/   400 (100.0 %) wet 0
+  #151 off:        river bld   185 housed    400/   400 (100.0 %) wet 0 | on:        river bld   173 housed    400/   400 (100.0 %) wet 0
+  #152 off:        river bld   168 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+  #153 off:   landlocked bld   173 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   173 housed    400/   400 (100.0 %) wet 0
+  #154 off:        river bld   150 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  #155 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   171 housed    400/   400 (100.0 %) wet 0
+  #156 off:        river bld   157 housed    385/   400 ( 96.2 %) wet 0 | on:        river bld   145 housed    343/   400 ( 85.8 %) wet 0
+  #157 off:        river bld   164 housed    400/   400 (100.0 %) wet 0 | on:        river bld   150 housed    400/   400 (100.0 %) wet 0
+  #158 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   157 housed    400/   400 (100.0 %) wet 0
+  #159 off:        river bld   162 housed    390/   400 ( 97.5 %) wet 0 | on:        river bld   130 housed    348/   400 ( 87.0 %) wet 0
+  #160 off:        river bld   157 housed    390/   400 ( 97.5 %) wet 0 | on:        river bld   160 housed    400/   400 (100.0 %) wet 0
+  #161 off:        river bld    24 housed     62/   400 ( 15.5 %) wet 0 | on:        river bld   141 housed    400/   400 (100.0 %) wet 0
+  #162 off:        river bld   104 housed    234/   400 ( 58.5 %) wet 0 | on:        river bld   118 housed    250/   400 ( 62.5 %) wet 0
+  #163 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   156 housed    400/   400 (100.0 %) wet 0
+  #164 off:        river bld    18 housed     42/   400 ( 10.5 %) wet 0 | on:        river bld   135 housed    307/   400 ( 76.8 %) wet 0
+  #165 off:          bay bld   181 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   181 housed    400/   400 (100.0 %) wet 0
+  #166 off:        river bld   173 housed    400/   400 (100.0 %) wet 0 | on:        river bld   171 housed    400/   400 (100.0 %) wet 0
+  #167 off:        river bld   117 housed    281/   400 ( 70.2 %) wet 0 | on:        river bld   105 housed    265/   400 ( 66.2 %) wet 0
+  #168 off:        river bld   139 housed    499/   400 (124.8 %) wet 0 | on:        river bld   164 housed    400/   400 (100.0 %) wet 0
+  #169 off: riverthrough bld   172 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   155 housed    400/   400 (100.0 %) wet 0
+  #170 off:        river bld   137 housed    343/   400 ( 85.8 %) wet 0 | on:        river bld   136 housed    400/   400 (100.0 %) wet 0
+  #171 off:          bay bld   156 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   156 housed    400/   400 (100.0 %) wet 0
+  #172 off:        river bld   130 housed    328/   400 ( 82.0 %) wet 0 | on:        river bld   137 housed    369/   400 ( 92.2 %) wet 0
+  #173 off:        river bld   148 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  #174 off:        river bld   149 housed    390/   400 ( 97.5 %) wet 2 | on:        river bld   126 housed    400/   400 (100.0 %) wet 0
+  #175 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   143 housed    400/   400 (100.0 %) wet 0
+  #176 off:        river bld   175 housed    400/   400 (100.0 %) wet 0 | on:        river bld   175 housed    400/   400 (100.0 %) wet 0
+  #177 off:        river bld   163 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  #178 off: riverthrough bld   157 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   140 housed    400/   400 (100.0 %) wet 0
+  #179 off:        river bld   144 housed    400/   400 (100.0 %) wet 0 | on:        river bld   152 housed    400/   400 (100.0 %) wet 0
+  #180 off:   landlocked bld   177 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   177 housed    400/   400 (100.0 %) wet 0
+  #181 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   147 housed    400/   400 (100.0 %) wet 0
+  #182 off:        river bld    97 housed    229/   400 ( 57.2 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  #183 off:        river bld   127 housed    291/   400 ( 72.8 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+  #184 off:        river bld   158 housed    400/   400 (100.0 %) wet 0 | on:        river bld   130 housed    400/   400 (100.0 %) wet 0
+  #185 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  #186 off:        river bld   167 housed    400/   400 (100.0 %) wet 0 | on:        river bld   143 housed    400/   400 (100.0 %) wet 0
+  #187 off:        river bld   162 housed    369/   400 ( 92.2 %) wet 0 | on:        river bld   158 housed    374/   400 ( 93.5 %) wet 0
+  #188 off:        river bld    92 housed    302/   400 ( 75.5 %) wet 0 | on:        river bld   140 housed    400/   400 (100.0 %) wet 0
+  #189 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  #190 off:        river bld   133 housed    322/   400 ( 80.5 %) wet 0 | on:        river bld   156 housed    400/   400 (100.0 %) wet 0
+  #191 off:        river bld   145 housed    400/   400 (100.0 %) wet 0 | on:        river bld   148 housed    400/   400 (100.0 %) wet 0
+  #192 off:          bay bld   171 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   171 housed    400/   400 (100.0 %) wet 0
+  #193 off:          bay bld   129 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   129 housed    400/   400 (100.0 %) wet 0
+  #194 off:        river bld   191 housed    400/   400 (100.0 %) wet 0 | on:        river bld   189 housed    400/   400 (100.0 %) wet 0
+  #195 off:        river bld   161 housed    400/   400 (100.0 %) wet 0 | on:        river bld   141 housed    400/   400 (100.0 %) wet 0
+  #196 off:        river bld   159 housed    400/   400 (100.0 %) wet 0 | on:        river bld   157 housed    400/   400 (100.0 %) wet 0
+  #197 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld    35 housed     83/   400 ( 20.8 %) wet 0
+  #198 off:        river bld   187 housed    400/   400 (100.0 %) wet 0 | on:        river bld   142 housed    400/   400 (100.0 %) wet 0
+  #199 off:        river bld   163 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   166 housed    400/   400 (100.0 %) wet 0
+  #200 off:        river bld   140 housed    359/   400 ( 89.8 %) wet 0 | on:        river bld   124 housed    400/   400 (100.0 %) wet 0
+  #201 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   136 housed    354/   400 ( 88.5 %) wet 0
+  #202 off:        river bld   175 housed    400/   400 (100.0 %) wet 0 | on:        river bld   173 housed    400/   400 (100.0 %) wet 0
+  #203 off:        river bld   165 housed    374/   400 ( 93.5 %) wet 0 | on:        river bld   171 housed    395/   400 ( 98.8 %) wet 0
+  #204 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   166 housed    400/   400 (100.0 %) wet 0
+  #205 off:        river bld   175 housed    400/   400 (100.0 %) wet 0 | on:        river bld   171 housed    400/   400 (100.0 %) wet 0
+  #206 off:        river bld   157 housed    400/   400 (100.0 %) wet 0 | on:        river bld   144 housed    364/   400 ( 91.0 %) wet 0
+  #207 off: riverthrough bld   171 housed    380/   400 ( 95.0 %) wet 0 | on: riverthrough bld   153 housed    400/   400 (100.0 %) wet 0
+  #208 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   145 housed    390/   400 ( 97.5 %) wet 0
+  #209 off:        river bld   183 housed    400/   400 (100.0 %) wet 0 | on:        river bld   142 housed    400/   400 (100.0 %) wet 0
+  #210 off:        river bld   178 housed    400/   400 (100.0 %) wet 0 | on:        river bld   171 housed    400/   400 (100.0 %) wet 0
+  #211 off:          bay bld   148 housed    400/   400 (100.0 %) wet 0 | on:          bay bld   148 housed    400/   400 (100.0 %) wet 0
+  #212 off:        river bld    25 housed     62/   400 ( 15.5 %) wet 0 | on:        river bld   153 housed    400/   400 (100.0 %) wet 0
+  #213 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  #214 off:   landlocked bld   191 housed    400/   400 (100.0 %) wet 0 | on:   landlocked bld   191 housed    400/   400 (100.0 %) wet 0
+  #215 off:        river bld   162 housed    400/   400 (100.0 %) wet 0 | on:        river bld   147 housed    400/   400 (100.0 %) wet 0
+  #216 off:        river bld    16 housed     47/   400 ( 11.8 %) wet 0 | on:        river bld   156 housed    374/   400 ( 93.5 %) wet 0
+  #217 off:        river bld   138 housed    364/   400 ( 91.0 %) wet 0 | on:        river bld   111 housed    400/   400 (100.0 %) wet 0
+  #218 off:        river bld   177 housed    400/   400 (100.0 %) wet 0 | on:        river bld   173 housed    400/   400 (100.0 %) wet 0
+  #219 off:        river bld   153 housed    400/   400 (100.0 %) wet 0 | on:        river bld   155 housed    400/   400 (100.0 %) wet 0
+  #220 off:        river bld   153 housed    385/   400 ( 96.2 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  #221 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   149 housed    390/   400 ( 97.5 %) wet 0
+  #222 off:        river bld   159 housed    374/   400 ( 93.5 %) wet 0 | on:        river bld   162 housed    400/   400 (100.0 %) wet 0
+  #223 off:        river bld   154 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  #224 off:        river bld    64 housed    120/   400 ( 30.0 %) wet 0 | on:        river bld   135 housed    312/   400 ( 78.0 %) wet 0
+  #225 off:        river bld   166 housed    400/   400 (100.0 %) wet 0 | on:        river bld   160 housed    400/   400 (100.0 %) wet 0
+  #226 off:        river bld   159 housed    400/   400 (100.0 %) wet 0 | on:        river bld   161 housed    400/   400 (100.0 %) wet 0
+  #227 off:        river bld   168 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   158 housed    400/   400 (100.0 %) wet 0
+  #228 off:        river bld   137 housed    400/   400 (100.0 %) wet 0 | on:        river bld   164 housed    400/   400 (100.0 %) wet 0
+  #229 off:        river bld   167 housed    400/   400 (100.0 %) wet 0 | on:        river bld   109 housed    400/   400 (100.0 %) wet 0
+  #230 off:        river bld   167 housed    400/   400 (100.0 %) wet 0 | on:        river bld   155 housed    400/   400 (100.0 %) wet 0
+  #231 off:        river bld   170 housed    400/   400 (100.0 %) wet 0 | on:        river bld   179 housed    400/   400 (100.0 %) wet 0
+  #232 off:        river bld   157 housed    400/   400 (100.0 %) wet 0 | on:        river bld   157 housed    400/   400 (100.0 %) wet 0
+  #233 off:   landlocked bld   155 housed    359/   400 ( 89.8 %) wet 0 | on:   landlocked bld   155 housed    359/   400 ( 89.8 %) wet 0
+  #234 off:        river bld   115 housed    333/   400 ( 83.2 %) wet 0 | on:        river bld   123 housed    400/   400 (100.0 %) wet 0
+  #235 off:        river bld   167 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  #236 off:        river bld   168 housed    400/   400 (100.0 %) wet 0 | on:        river bld   159 housed    400/   400 (100.0 %) wet 0
+  #237 off:        river bld   171 housed    400/   400 (100.0 %) wet 0 | on:        river bld   173 housed    400/   400 (100.0 %) wet 0
+  #238 off:        river bld   165 housed    374/   400 ( 93.5 %) wet 0 | on:        river bld   157 housed    380/   400 ( 95.0 %) wet 0
+  #239 off: riverthrough bld   167 housed    400/   400 (100.0 %) wet 0 | on: riverthrough bld   139 housed    400/   400 (100.0 %) wet 0
+  #240 off:        river bld   165 housed    400/   400 (100.0 %) wet 0 | on:        river bld   165 housed    400/   400 (100.0 %) wet 0
+  #241 off:        river bld   169 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  #242 off:        river bld   175 housed    400/   400 (100.0 %) wet 0 | on:        river bld   169 housed    400/   400 (100.0 %) wet 0
+  #243 off:        river bld   130 housed    322/   400 ( 80.5 %) wet 0 | on:        river bld   136 housed    395/   400 ( 98.8 %) wet 0
+  #244 off:        river bld   160 housed    395/   400 ( 98.8 %) wet 0 | on:        river bld   168 housed    400/   400 (100.0 %) wet 0
+seed 246371 at 2048x1311: buildings off 55261 on 68232
+all seeds at 2048, civ.river_front true, urban_riverbank off: 729 towns, buildings 168020, in water 5; housed % of pop_target n 729 min 0 p10 64 median 100 p90 100 max 201; under 80 %: 106; river-kind n 625 min 0 p10 56 median 100 p90 100 max 201
+all seeds at 2048, civ.river_front true, urban_riverbank on: 729 towns, buildings 197836, in water 1; housed % of pop_target n 729 min 13 p10 92 median 100 p90 100 max 200; under 80 %: 23; river-kind n 625 min 13 p10 91 median 100 p90 100 max 200
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1548 filtered out; finished in 249.60s
+
