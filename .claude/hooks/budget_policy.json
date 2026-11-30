@@ -30,10 +30,10 @@
     "max_opus": 0
   },
   "week": {
-    "tight_from_pct": 90,
+    "tight_from_pct": 95,
     "tight_max_total": 2,
     "tight_max_opus": 1,
-    "stop_from_pct": 97
+    "stop_from_pct": 98
   },
   "no_usage_data": {
     "name": "no usage data",
