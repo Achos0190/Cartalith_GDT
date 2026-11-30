@@ -1,0 +1,13 @@
+change | view: % px moved (>8 any channel), mean |dRGB| on moved px, white share (all ch >225) before->after
+ramp_strength 0.3 -> 0 (Ruling IC, render) fit:  39.8%  16.5 white  0.8-> 8.5 | k3p3:  31.8%  11.3 white  1.6-> 3.6 | k7p4:  54.8%  14.3 white  4.1-> 5.6
+climate_ecotone_c 8 -> 0 (Ruling IJ, render) fit:   2.7%   7.3 white  0.8-> 0.8 | k3p3:   2.5%   6.0 white  1.6-> 1.6 | k7p4:   7.7%   5.9 white  4.1-> 4.1
+peak_earth off (Ruling IE: 8327 -> 7059 m) fit:  13.3%  32.4 white  0.8-> 0.8 | k3p3:   5.3%  29.2 white  1.6-> 1.1 | k7p4:   7.4%  23.9 white  4.1-> 3.5
+peak_auto off (IC item 8 law: 8327 -> 7059 m param) fit:  15.0%  36.7 white  0.8-> 0.8 | k3p3:   5.5%  28.7 white  1.6-> 1.1 | k7p4:   7.7%  23.8 white  4.1-> 3.5
+both peak laws back (8327 -> 5599 m) fit:  21.1%  34.8 white  0.8-> 0.6 | k3p3:  14.3%  27.9 white  1.6-> 0.6 | k7p4:  21.1%  27.7 white  4.1-> 2.1
+hypsometry_earth off (IH, and II/IL with it) fit:  44.9%  42.4 white  0.8-> 1.4 | k3p3:  32.1%  37.6 white  1.6-> 2.4 | k7p4:  41.1%  33.2 white  4.1-> 4.8
+hypsometry_il off fit:  32.6%  31.8 white  0.8-> 0.8 | k3p3:  21.1%  15.4 white  1.6-> 1.6 | k7p4:  28.8%  15.1 white  4.1-> 4.1
+hypsometry_ii off fit:  10.6%  46.1 white  0.8-> 0.8 | k3p3:   1.3%  15.4 white  1.6-> 1.6 | k7p4:   2.2%  17.6 white  4.1-> 4.1
+land_grain_warp 0 (Ruling FG grain, older than 11-24) fit:  23.3%  13.7 white  0.8-> 0.9 | k3p3:  23.3%  12.3 white  1.6-> 1.6 | k7p4:  33.1%  11.5 white  4.1-> 4.1
+zoom_detail_km 0 (Ruling CI/FG law, older than 11-24) fit:   0.0%   0.0 white  0.8-> 0.8 | k3p3:   5.4%  15.4 white  1.6-> 1.7 | k7p4:  30.6%  29.9 white  4.1-> 4.8
+tect.orogen_relief off (Ruling CU, older than 11-24) fit:  23.8%  39.3 white  0.8-> 0.2 | k3p3:  24.7%  31.3 white  1.6-> 0.3 | k7p4:  45.1%  27.9 white  4.1-> 1.3
+v.26.11.24-003 tree fit:  52.6%  37.5 white  0.8->10.8 | k3p3:  47.0%  24.2 white  1.6-> 0.9 | k7p4:  65.1%  26.5 white  4.1-> 2.3

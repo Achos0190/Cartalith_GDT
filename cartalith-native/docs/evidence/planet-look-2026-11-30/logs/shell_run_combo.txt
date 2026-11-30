@@ -1,0 +1,43 @@
+completed 
+ok  shell up, welcome passed: true
+JOB seed 810621 km 40075 grid 2048x1024
+  generated in 30.0 s
+WORLD 810621_40075_base: world=true sea_level=0.42 peak_m=8327.03868543756 peak_auto=true peak_earth=true hypsometry_earth=true hypsometry_ii=true hypsometry_il=true hypsometry_climate=false tect.orogen_relief=true tect.plates=36 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=8.0 zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (616,552) water land elev_m 8289.5965633314 T -24.3064231872559 biome ice slope 0.74901454657141
+  low  cell (1768,184) water land elev_m 919.894321842399 T -1.5284970998764 biome tundra slope 0.0
+  frame 810621_40075_base_fit zoom 1.545 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  frame 810621_40075_base_k3p3 zoom 5.099 lod pending 0 backlog 0 tiles 72 after 3.0 s
+  frame 810621_40075_base_k7p4 zoom 11.435 lod pending 0 backlog 0 tiles 71 after 3.0 s
+  frame 810621_40075_base_low_k7p4 zoom 11.435 lod pending 0 backlog 0 tiles 73 after 3.0 s
+  frame 810621_40075_base_eq2400_k16p7 zoom 25.803 lod pending 0 backlog 0 tiles 224 after 3.5 s
+ARM m:peak_auto=0,peak_earth=0,peak_m=5598.7: params { "peak_auto": true, "peak_earth": true, "peak_m": 8327.03868543756 } appearance {  } (were)
+  generated in 31.5 s
+WORLD 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7: world=true sea_level=0.42 peak_m=5598.7 peak_auto=false peak_earth=false hypsometry_earth=true hypsometry_ii=true hypsometry_il=true hypsometry_climate=false tect.orogen_relief=true tect.plates=36 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=8.0 zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (616,552) water land elev_m 5733.45150227547 T -7.69151210784912 biome ice slope 0.59089053884186
+  low  cell (1768,184) water land elev_m 611.752327149901 T 0.47442522644997 biome boreal slope 0.11454032639337
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7_fit zoom 1.545 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7_k3p3 zoom 5.099 lod pending 0 backlog 0 tiles 72 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7_k7p4 zoom 11.435 lod pending 0 backlog 0 tiles 71 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7_low_k7p4 zoom 11.435 lod pending 0 backlog 0 tiles 80 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7_eq2400_k16p7 zoom 25.803 lod pending 0 backlog 0 tiles 224 after 3.5 s
+ARM m:peak_auto=0,peak_earth=0,peak_m=5598.7,hypsometry_earth=0: params { "peak_auto": false, "peak_earth": true, "peak_m": 8327.03868543756, "hypsometry_earth": true } appearance {  } (were)
+  generated in 29.6 s
+WORLD 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0: world=true sea_level=0.42 peak_m=5598.7 peak_auto=false peak_earth=false hypsometry_earth=false hypsometry_ii=true hypsometry_il=true hypsometry_climate=false tect.orogen_relief=true tect.plates=36 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=8.0 zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (616,552) water land elev_m 5731.58043309902 T -7.67928504943848 biome ice slope 0.59451638479391
+  low  cell (1768,184) water land elev_m 1894.55148585254 T -7.86377668380737 biome ice slope 0.05478924260088
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0_fit zoom 1.545 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0_k3p3 zoom 5.099 lod pending 0 backlog 0 tiles 72 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0_k7p4 zoom 11.435 lod pending 0 backlog 0 tiles 71 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0_low_k7p4 zoom 11.435 lod pending 0 backlog 0 tiles 80 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0_eq2400_k16p7 zoom 25.803 lod pending 0 backlog 0 tiles 222 after 3.5 s
+ARM m:peak_auto=0,peak_earth=0,peak_m=5598.7,hypsometry_earth=0,a.ramp_strength=0,a.climate_ecotone_c=0: params { "peak_auto": false, "peak_earth": true, "peak_m": 8327.03868543756, "hypsometry_earth": true } appearance { "ramp_strength": 0.3, "climate_ecotone_c": 8.0 } (were)
+  generated in 27.5 s
+WORLD 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0+a_ramp_strength0+a_climate_ecotone_c0: world=true sea_level=0.42 peak_m=5598.7 peak_auto=false peak_earth=false hypsometry_earth=false hypsometry_ii=true hypsometry_il=true hypsometry_climate=false tect.orogen_relief=true tect.plates=36 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=0.0 zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (616,552) water land elev_m 5731.58043309902 T -7.67928504943848 biome ice slope 0.59451638479391
+  low  cell (1768,184) water land elev_m 1894.55148585254 T -7.86377668380737 biome ice slope 0.05478924260088
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0+a_ramp_strength0+a_climate_ecotone_c0_fit zoom 1.545 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0+a_ramp_strength0+a_climate_ecotone_c0_k3p3 zoom 5.099 lod pending 0 backlog 0 tiles 72 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0+a_ramp_strength0+a_climate_ecotone_c0_k7p4 zoom 11.435 lod pending 0 backlog 0 tiles 71 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0+a_ramp_strength0+a_climate_ecotone_c0_low_k7p4 zoom 11.435 lod pending 0 backlog 0 tiles 80 after 3.0 s
+  frame 810621_40075_m-peak_auto0+peak_earth0+peak_m5598_7+hypsometry_earth0+a_ramp_strength0+a_climate_ecotone_c0_eq2400_k16p7 zoom 25.803 lod pending 0 backlog 0 tiles 222 after 3.5 s
+ok  done

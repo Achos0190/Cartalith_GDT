@@ -1,0 +1,22 @@
+completed 
+ok  shell up, welcome passed: true
+JOB seed 810621 km 40075 grid 2048x1024
+  generated in 30.2 s
+WORLD 810621_40075_base: world=true sea_level=0.42 peak_m=5598.71676745518 peak_auto=true peak_earth=<null> hypsometry_earth=<null> hypsometry_ii=<null> hypsometry_il=<null> hypsometry_climate=<null> tect.orogen_relief=true tect.plates=36 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=absent zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (616,552) water land elev_m 5731.59644779314 T -7.67938899993896 biome ice slope 0.59451816517352
+  low  cell (1752,168) water land elev_m 1372.07793903695 T -6.78483819961548 biome tundra slope 0.01696508523169
+  frame 810621_40075_base_fit zoom 1.545 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  frame 810621_40075_base_k3p3 zoom 5.099 lod pending 0 backlog 0 tiles 72 after 3.0 s
+  frame 810621_40075_base_k7p4 zoom 11.435 lod pending 0 backlog 0 tiles 71 after 3.0 s
+  frame 810621_40075_base_low_k7p4 zoom 11.435 lod pending 0 backlog 0 tiles 80 after 3.0 s
+  frame 810621_40075_base_eq2400_k16p7 zoom 25.803 lod pending 0 backlog 0 tiles 222 after 3.5 s
+JOB seed 810621 km 800 grid 2048x1311
+  generated in 17.7 s
+WORLD 810621_800_base: world=false sea_level=0.42 peak_m=5366.68462332146 peak_auto=true peak_earth=<null> hypsometry_earth=<null> hypsometry_ii=<null> hypsometry_il=<null> hypsometry_climate=<null> tect.orogen_relief=true tect.plates=14 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=absent zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (856,776) water land elev_m 10315.9337355016 T -42.3625869750977 biome ice slope 31.4997920135691
+  low  cell (248,1032) water land elev_m 1358.73779908912 T 19.3175525665283 biome shrub slope 0.00008089483298
+  frame 810621_800_base_fit zoom 1.207 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  frame 810621_800_base_k3p3 zoom 3.983 lod pending 0 backlog 0 tiles 112 after 3.5 s
+  frame 810621_800_base_k7p4 zoom 8.932 lod pending 0 backlog 0 tiles 110 after 3.5 s
+  frame 810621_800_base_low_k7p4 zoom 8.932 lod pending 0 backlog 0 tiles 73 after 3.0 s
+ok  done

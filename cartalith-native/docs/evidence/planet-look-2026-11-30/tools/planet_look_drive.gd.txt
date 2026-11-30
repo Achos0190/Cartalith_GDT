@@ -1,0 +1,255 @@
+extends RefCounted
+## Planet look (owner report 2026-11-30, build v.26.11.30-004): "the standard landscape/climate on world size of 40k km
+## almost look cel shaded and the mountains like straight bands", then "Far cry from the graphics we had before".
+## Findings only: drives the REAL shell (desktop 1600x900, scratch APPDATA), generates each job's world by the app's own
+## New World path (`bridge.generate(request, true)`, the app's rules restored), and saves frames at fit, at x3.3 and x7.4
+## of fit about the highest sampled land cell (the owner's 384 % and 866 % over 117 %), x7.4 over a flat lowland cell, and
+## on a 40 075 km world also x16.7 (the ground scale of a 2 400 km map's fit). Per arm (`PL_ARMS`), one change is
+## switched off on the same seed: `p:<param>:<0|1>` regenerates at the same seed (no rule restore: same seed), and
+## `a:<appearance key>:<value>` re-renders only. Logs the switches, the cell at each centre and the LOD queue after each
+## settle. Env: PL_OUT (frames), PL_JOBS (`seed:km,...`), PL_ARMS (`;`-separated, `base` first), PL_GRID (2048).
+## Never writes the owner's data; nothing here is a check of the product (it prints `ok` lines only for the run itself).
+
+var app: Node
+var bridge
+var host
+var out_dir := ""
+var _fails := 0
+
+const SWITCHES := ["world", "sea_level", "peak_m", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii",
+	"hypsometry_il", "hypsometry_climate", "tect.orogen_relief", "tect.plates", "passes.glacial", "passes.glacial_snowline",
+	"geology_model", "geology_processes", "use_gpu", "climate.equator_temp", "climate.pole_temp", "climate.lapse_rate"]
+
+
+func _log(ctx, s: String) -> void:
+	ctx.log(s)
+
+
+func _find(ctx, t: String) -> Dictionary:
+	for e in DriveCtx.dump_ui(ctx, t):
+		return e
+	return {}
+
+
+func _wait_for(ctx, t: String, secs: float = 30.0) -> Dictionary:
+	var end := Time.get_ticks_msec() + int(secs * 1000)
+	while Time.get_ticks_msec() < end:
+		var e := _find(ctx, t)
+		if not e.is_empty():
+			return e
+		await ctx.wait(0.25)
+	return {}
+
+
+func _wait_gen(ctx) -> void:
+	var t0 := Time.get_ticks_msec()
+	await ctx.wait(0.3)
+	while bool(bridge.generating) and Time.get_ticks_msec() - t0 < 1500000:
+		await ctx.wait(0.5)
+	await ctx.wait(3.0)
+	_log(ctx, "  generated in %.1f s" % ((Time.get_ticks_msec() - t0) / 1000.0))
+
+
+func _settle(ctx) -> String:
+	## Waits for the LOD queue to drain (60 s cap) and says what was left.
+	var t0 := Time.get_ticks_msec()
+	await ctx.wait(1.5)
+	while Time.get_ticks_msec() - t0 < 60000:
+		var p = host.get("_lod_pending")
+		var b = host.get("_lod_backlog")
+		if (p == null or (p as Dictionary).is_empty()) and (b == null or (b as Dictionary).is_empty()):
+			break
+		await ctx.wait(0.5)
+	await ctx.wait(1.5)
+	var p2 = host.get("_lod_pending")
+	var b2 = host.get("_lod_backlog")
+	var t = host.get("_lod_tiles")
+	return "lod pending %s backlog %s tiles %s after %.1f s" % [
+		str((p2 as Dictionary).size()) if p2 != null else "-", str((b2 as Dictionary).size()) if b2 != null else "-",
+		str((t as Dictionary).size()) if t != null else "-", (Time.get_ticks_msec() - t0) / 1000.0]
+
+
+func _view_on(ctx, gpt: Vector2, k: float) -> String:
+	host.reset_view()
+	await ctx.wait(0.6)
+	if k > 1.0:
+		var ov = host.overlay
+		var rect: Rect2 = ov._displayed_rect()
+		var local: Vector2 = rect.position + Vector2(gpt.x / ov._gw, gpt.y / ov._gh) * rect.size
+		host._zoom = clampf(host._zoom * k, host.ZOOM_MIN, host._zoom_max)
+		host._camera.scale = Vector2(host._zoom, host._zoom)
+		host._camera.position = host.size * 0.5 - local * host._zoom
+		host._update_zoom_readout()
+		host.overlay.set_camera_zoom(host._zoom)
+		host._update_lod()
+	return await _settle(ctx)
+
+
+func _save(name: String) -> void:
+	var img: Image = app.get_viewport().get_texture().get_image()
+	img.save_png(out_dir.path_join(name + ".png"))
+
+
+func _switches() -> String:
+	var parts := []
+	for k in SWITCHES:
+		parts.append("%s=%s" % [k, str(bridge.param_get(k))])
+	var ap = bridge.appearance() if bridge.has_method("appearance") else {}
+	parts.append("climate_ecotone_c=%s" % str((ap as Dictionary).get("climate_ecotone_c", "absent")))
+	for k in ["zoom_detail_km", "toon_strength", "exag", "land_grain_warp", "local_contrast"]:
+		parts.append("%s=%s" % [k, str((ap as Dictionary).get(k, "absent"))])
+	return " ".join(parts)
+
+
+func _cell(gx: int, gy: int) -> Dictionary:
+	return bridge.world_gen.sample_cell(gx, gy)
+
+
+func _cell_line(gx: int, gy: int) -> String:
+	var d := _cell(gx, gy)
+	return "cell (%d,%d) water %s elev_m %s T %s biome %s slope %s" % [gx, gy, str(d.get("water", "-")),
+		str(d.get("elevation_m", "-")), str(d.get("temperature_c", "-")), str(d.get("biome", "-")), str(d.get("slope_deg", "-"))]
+
+
+## The highest sampled land cell, and a flat inland lowland cell (land 48 cells out in four directions, 100-1 500 m,
+## least slope), on a 16-cell lattice.
+func _points(gw: int, gh: int) -> Array:
+	var best_h := -1e9
+	var peak := Vector2i(gw / 2, gh / 2)
+	var low := Vector2i(-1, -1)
+	var low_s := 1e9
+	for y in range(8, gh - 8, 16):
+		for x in range(8, gw - 8, 16):
+			var d := _cell(x, y)
+			if String(d.get("water", "")) != "land":
+				continue
+			var h := float(d.get("elevation_m", -1e9))
+			if h > best_h:
+				best_h = h
+				peak = Vector2i(x, y)
+			var s := float(d.get("slope_deg", 1e9))
+			if h > 100.0 and h < 1500.0 and s < low_s and x >= 48 and y >= 48 and x < gw - 48 and y < gh - 48:
+				var inland := true
+				for o in [Vector2i(48, 0), Vector2i(-48, 0), Vector2i(0, 48), Vector2i(0, -48)]:
+					if String(_cell(x + o.x, y + o.y).get("water", "")) != "land":
+						inland = false
+						break
+				if inland:
+					low_s = s
+					low = Vector2i(x, y)
+	if low.x < 0:
+		low = peak
+	return [peak, low]
+
+
+func _frames(ctx, tag: String, km: float, peak: Vector2i, low: Vector2i) -> void:
+	var views := [["fit", peak, 1.0], ["k3p3", peak, 3.3], ["k7p4", peak, 7.4], ["low_k7p4", low, 7.4]]
+	if km >= 40075.0:
+		views.append(["eq2400_k16p7", peak, 40075.0 / 2400.0])
+	## `PL_VIEWS` (`name:peak|low:k;...`) replaces the list, e.g. the lowland at a 2 400 km map's fit ground scale.
+	if OS.get_environment("PL_VIEWS") != "":
+		views = []
+		for v in OS.get_environment("PL_VIEWS").split(";", false):
+			var f := v.split(":")
+			if km >= 40075.0 or not f[0].begins_with("w_"):
+				views.append([f[0], peak if f[1] == "peak" else low, float(f[2])])
+	for v in views:
+		var st: String = await _view_on(ctx, Vector2(v[1]) + Vector2(0.5, 0.5), float(v[2]))
+		_save("%s_%s" % [tag, v[0]])
+		_log(ctx, "  frame %s_%s zoom %.3f %s" % [tag, v[0], float(host._zoom), st])
+
+
+func run(ctx) -> void:
+	app = ctx.get_scene_root()
+	if not app.has_method("select_domain"):
+		app = ctx.get_scene_root().find_child("App", true, false)
+	bridge = app.bridge
+	host = app.viewport
+	out_dir = OS.get_environment("PL_OUT")
+	DirAccess.make_dir_recursive_absolute(out_dir)
+	var g := int(OS.get_environment("PL_GRID")) if OS.get_environment("PL_GRID") != "" else 2048
+	var cont := await _wait_for(ctx, "Continue without a world")
+	if not cont.is_empty():
+		var r: Array = cont["rect"]
+		await DriveCtx.click(ctx, Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0))
+		await ctx.wait(0.5)
+	_log(ctx, "ok  shell up, welcome passed: %s" % str(not cont.is_empty()))
+	var arms := OS.get_environment("PL_ARMS").split(";", false) if OS.get_environment("PL_ARMS") != "" else PackedStringArray(["base"])
+	for job in OS.get_environment("PL_JOBS").split(",", false):
+		var jp := job.split(":")
+		var seed_v := int(jp[0])
+		var km := float(jp[1])
+		var world := km >= 40075.0
+		bridge.param_set("world", world)
+		## New World's Classic plate count for this width (`new_world_dialog.gd` `plates_for_km`, written on Create), and
+		## the GPU on as on the owner's phone (its parameter list: `use_gpu` true).
+		bridge.param_set("tect.plates", clampi(int(round(6.0 + 30.0 * log(maxf(km, 1.0) / 200.0) / log(40075.0 / 200.0))), 4, 40))
+		bridge.param_set("use_gpu", true)
+		var gh := int(bridge.world_gen.reference_grid_height(g, world))
+		var req := {"seed": seed_v, "width_km": km, "grid_w": g, "grid_h": gh, "archetype": "", "villages": false,
+			"sea_level": bridge.param_get("sea_level"), "dynamic_lithology": bridge.param_get("tect.dynamic_lithology"),
+			"volcanic_provinces": bridge.param_get("volc.provinces"),
+			"wind_deflection": bridge.param_get("climate.terrain_wind_deflection"),
+			"ocean_currents": bridge.param_get("climate.currents")}
+		_log(ctx, "JOB seed %d km %.0f grid %dx%d" % [seed_v, km, g, gh])
+		bridge.generate(req, true)
+		await _wait_gen(ctx)
+		var pts := _points(g, gh)
+		var peak: Vector2i = pts[0]
+		var low: Vector2i = pts[1]
+		for arm in arms:
+			var tag := "%d_%d_%s" % [seed_v, int(km), arm.replace(":", "-").replace(".", "_").replace(",", "+").replace("=", "")]
+			var undo := Callable()
+			if arm != "base":
+				var a := arm.split(":")
+				if a[0] == "p":
+					var before = bridge.param_get(a[1])
+					var val = (a[2] == "1") if (before is bool) else float(a[2])
+					var ok: bool = bridge.param_set(a[1], val)
+					_log(ctx, "ARM %s: param %s %s -> %s (set %s)" % [arm, a[1], str(before), str(val), str(ok)])
+					bridge.generate(req, false)
+					await _wait_gen(ctx)
+					undo = func(): bridge.param_set(a[1], before)
+				elif a[0] == "m":
+					## Several at once: `m:key=val,key=val`; a key `a.<name>` is an appearance value, the rest parameters.
+					var saved := {}
+					var saved_a := {}
+					for kv in arm.substr(2).split(","):
+						var pair := kv.split("=")
+						if pair[0].begins_with("a."):
+							var ak := pair[0].substr(2)
+							saved_a[ak] = (bridge.appearance() as Dictionary).get(ak, null)
+							bridge.set_appearance({ak: float(pair[1])})
+						else:
+							var b0 = bridge.param_get(pair[0])
+							saved[pair[0]] = b0
+							bridge.param_set(pair[0], (pair[1] == "1") if (b0 is bool) else float(pair[1]))
+					_log(ctx, "ARM %s: params %s appearance %s (were)" % [arm, str(saved), str(saved_a)])
+					bridge.generate(req, false)
+					await _wait_gen(ctx)
+					host.refresh()
+					await ctx.wait(3.0)
+					undo = func():
+						for k in saved:
+							bridge.param_set(k, saved[k])
+						for k in saved_a:
+							bridge.set_appearance({k: saved_a[k]})
+				elif a[0] == "a":
+					var before_a = (bridge.appearance() as Dictionary).get(a[1], null)
+					var n: int = bridge.set_appearance({a[1]: float(a[2])})
+					host.refresh()
+					await ctx.wait(3.0)
+					_log(ctx, "ARM %s: appearance %s %s -> %s (recognised %d)" % [arm, a[1], str(before_a), a[2], n])
+					undo = func():
+						bridge.set_appearance({a[1]: before_a})
+						host.refresh()
+			_log(ctx, "WORLD %s: %s" % [tag, _switches()])
+			_log(ctx, "  peak %s" % _cell_line(peak.x, peak.y))
+			_log(ctx, "  low  %s" % _cell_line(low.x, low.y))
+			await _frames(ctx, tag, km, peak, low)
+			if undo.is_valid():
+				## A `p:` arm's param goes back here and the NEXT arm's own generate (or none, after the last) applies it,
+				## so `PL_ARMS` lists the render-only `a:` arms straight after `base`, while the base world is loaded.
+				undo.call()
+				await ctx.wait(3.0)
+	_log(ctx, "ok  done")

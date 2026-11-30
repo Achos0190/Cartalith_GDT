@@ -552,6 +552,17 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Planet look findings (2026-11-30)
+
+Findings only, no code changed (`docs/evidence/planet-look-2026-11-30/README.md`). The owner's 40 075 km world (seed 810621, 36 plates, `peak_m` 8 327 m) was reproduced in the desktop shell. The climate rulings are on at that width. The regression against v.26.11.24-003 (`4bf29521`) is four changes, verified complete: with all four off, today's tree draws the old tree's frame (0.00-0.01 % of pixels differ). The four are:
+
+1. the peak laws (Ruling IC item 8 and Ruling IE);
+2. `ramp_strength` 0.3;
+3. the IH/II/IL remap;
+4. the ecotone blend.
+
+The flat look of a planet against a region is older than 11-24. At the same km per pixel, a planet's lowland has 4-9x fewer colour levels and 7-13x less texture than a region's fit. What is left is in `OUTSTANDING_WORK.md` ("Planet look").
+
 ### Ruling IP: the river hull table rebalanced (2026-11-30)
 
 `HULL_TABLE_SCOPE.md` HT-1 to HT-5 at its defaults plus the Raft, behind the hidden `civ.jp_hull_table_io` (on in

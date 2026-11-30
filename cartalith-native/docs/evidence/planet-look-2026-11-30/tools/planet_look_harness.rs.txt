@@ -1,0 +1,221 @@
+//! Owner report 2026-11-30 (build v.26.11.30-004): "the standard landscape/climate on world size of 40k km almost look
+//! cel shaded and the mountains like straight bands". An ignored measurement that pins nothing: for seeds 912345,
+//! 483920 and 51203 at 800, 2 400 and 40 075 km on a 2048-wide grid (`params::defaults()`, the app's own rules, CPU
+//! path, the app's reference grid height; 40 075 km is a whole world) it prints, per world, the climate switches, the
+//! per-cell relief the base hillshade reads (`RenderCtx::shade` is a per-cell normalised difference times `exag`), the
+//! temperature and rain gradients per cell and the ecotone widths they give, the flat-land share, and the orogen
+//! belt's geometry. `PL_ARMS=app;off` adds an arm with Ruling IH's remap off (`hypsometry_earth` false).
+//! Run: `cargo test --release -p cartalith-godot --lib -- --ignored planet_look_harness --nocapture --test-threads=1`.
+//! The input of `docs/evidence/planet-look-2026-11-30/`. Must never assert a number.
+
+/// Protects: nothing (an `#[ignore]`d measurement, see the module doc).
+#[test]
+#[ignore]
+fn measure_planet_look() {
+    let seeds: Vec<i32> = std::env::var("PL_SEEDS").ok().map_or(vec![912345, 483920, 51203, 810621], |v| v.split(',').filter_map(|s| s.parse().ok()).collect());
+    let widths: Vec<f64> = std::env::var("PL_WIDTHS").ok().map_or(vec![800.0, 2400.0, 40075.0], |v| v.split(',').filter_map(|s| s.parse().ok()).collect());
+    let gw: usize = std::env::var("PL_GW").ok().and_then(|v| v.parse().ok()).unwrap_or(2048);
+    let arms: Vec<String> = std::env::var("PL_ARMS").unwrap_or_else(|_| "app".into()).split(';').map(str::to_string).collect();
+    for &seed in &seeds {
+        for &width in &widths {
+            for arm in &arms {
+                let world = width >= 40_075.0;
+                let gh = crate::reference_grid_h(gw, world);
+                let mut p = crate::with_call_args(crate::params::defaults(), seed, width, gw, gh);
+                p.world = world;
+                p.use_gpu = false;
+                // New World's Classic plate count (`new_world_dialog.gd` `plates_for_km`): 14 / 20 / 36 at 800 / 2 400 /
+                // 40 075 km. The engine default (14) is NOT what the app writes on Create.
+                p.tect.plates = (6.0 + 30.0 * (width.max(1.0) / 200.0).ln() / (40075.0f64 / 200.0).ln()).round().clamp(4.0, 40.0) as _;
+                match arm.as_str() {
+                    "off" => p.hypsometry_earth = false,
+                    "nopeak" => p.peak_earth = false,
+                    "noil" => p.hypsometry_il = false,
+                    "noii" => p.hypsometry_ii = false,
+                    "shift" => p.hypsometry_climate = true,
+                    "norelief" => p.tect.orogen_relief = false,
+                    _ => {}
+                }
+                cartalith_engine::resolve_peak(&mut p);
+                let ws = cartalith_engine::generate_terrain(&p);
+                let belt = cartalith_engine::orogen_belt_weight(&p);
+                report(seed, width, arm, &p, &ws, &belt, gw, gh);
+            }
+        }
+    }
+}
+
+fn pct(v: &mut [f64], q: f64) -> f64 {
+    if v.is_empty() {
+        return f64::NAN;
+    }
+    v.sort_by(f64::total_cmp);
+    v[((v.len() - 1) as f64 * q).round() as usize]
+}
+
+#[allow(clippy::too_many_arguments)]
+fn report(seed: i32, width: f64, arm: &str, p: &cartalith_engine::WorldParams, ws: &cartalith_engine::WorldState, belt: &[f32], gw: usize, gh: usize) {
+    let km = width / gw as f64;
+    let sea = ws.sea_level as f64;
+    let mpu = p.peak_m / (1.0 - sea);
+    let f = &ws.field;
+    let idx = |x: i64, y: i64| -> Option<usize> {
+        let x = if p.world { x.rem_euclid(gw as i64) } else { x };
+        (x >= 0 && y >= 0 && (x as usize) < gw && (y as usize) < gh).then(|| y as usize * gw + x as usize)
+    };
+    // Central differences per cell (half the two-cell step), land cells with all four neighbours on land.
+    let (mut gh_m, mut gt, mut gr, mut shade) = (Vec::new(), Vec::new(), Vec::new(), Vec::new());
+    let mut land = 0usize;
+    let mut flat = 0usize;
+    let exag = 3.4; // `TerrainAppearance::default().exag`, the shipped base hillshade's exaggeration
+    for y in 1..gh as i64 - 1 {
+        for x in 0..gw as i64 {
+            let Some(i) = idx(x, y) else { continue };
+            if (f[i] as f64) <= sea {
+                continue;
+            }
+            land += 1;
+            let (Some(l), Some(r), Some(u), Some(d)) = (idx(x - 1, y), idx(x + 1, y), idx(x, y - 1), idx(x, y + 1)) else { continue };
+            if [l, r, u, d].iter().any(|&j| (f[j] as f64) <= sea) {
+                continue;
+            }
+            let dx = (f[r] - f[l]) as f64 * 0.5;
+            let dy = (f[d] - f[u]) as f64 * 0.5;
+            let g = dx.hypot(dy);
+            gh_m.push(g * mpu);
+            if g * mpu < 2.0 {
+                flat += 1;
+            }
+            // Lambert against a sun at 45 deg altitude from the north-west, the shade's own form (normal from the
+            // per-cell difference times exag): the base hillshade's amplitude without the look's ramp.
+            let (nx, ny, nz) = (-(f[r] - f[l]) as f64 * exag, -(f[d] - f[u]) as f64 * exag, 1.0f64);
+            let il = 1.0 / (nx * nx + ny * ny + nz * nz).sqrt();
+            let s = 0.5f64.sqrt();
+            shade.push(((nx * -s * s + ny * -s * s + nz * s) * il).max(0.0));
+            let t = &ws.temperature;
+            gt.push((((t[r] - t[l]) as f64).hypot((t[d] - t[u]) as f64)) * 0.5);
+            let rf = &ws.rainfall;
+            gr.push((((rf[r] - rf[l]) as f64).hypot((rf[d] - rf[u]) as f64)) * 0.5);
+        }
+    }
+    let n = shade.len().max(1) as f64;
+    let mean_s = shade.iter().sum::<f64>() / n;
+    let sd_s = (shade.iter().map(|s| (s - mean_s).powi(2)).sum::<f64>() / n).sqrt();
+    let flat_pct = 100.0 * flat as f64 / gh_m.len().max(1) as f64;
+    let (g50, g90) = (pct(&mut gh_m, 0.5), pct(&mut gh_m, 0.9));
+    let (t50, t90) = (pct(&mut gt, 0.5), pct(&mut gt, 0.9));
+    let (r50, r90) = (pct(&mut gr, 0.5), pct(&mut gr, 0.9));
+    let (s10, s90) = (pct(&mut shade, 0.1), pct(&mut shade, 0.9));
+    // Ecotone: the renderer hands over across +-4 C (`climate_ecotone_c` 8) and +-0.1 moisture
+    // (`ECOTONE_MOIST_HALF`); at the median gradient that is this many cells wide.
+    let eco_t = 8.0 / t50.max(1e-9);
+    let eco_m = 0.2 / r50.max(1e-9);
+    println!(
+        "PL seed {seed} km {width} arm {arm}: km/cell {km:.3} | switches world {} peak_earth {} hyps_earth {} ii {} il {} climate_shift {} orogen {} peak_m {:.0} ecotone_c n/a(render) | land {land} | relief m/cell p50 {g50:.1} p90 {g90:.1} (deg p50 {:.3} p90 {:.3}) flat<2m {flat_pct:.1}% | shade mean {mean_s:.3} sd {sd_s:.4} p10 {s10:.3} p90 {s90:.3} | dT/cell p50 {t50:.4} p90 {t90:.4} C -> 8C ecotone {eco_t:.0} cells {:.0} km | dRain/cell p50 {r50:.5} p90 {r90:.5} -> 0.2 ecotone {eco_m:.0} cells {:.0} km",
+        p.world, p.peak_earth, p.hypsometry_earth, p.hypsometry_ii, p.hypsometry_il, p.hypsometry_climate, p.tect.orogen_relief, p.peak_m,
+        (g50 / (km * 1000.0)).atan().to_degrees(), (g90 / (km * 1000.0)).atan().to_degrees(),
+        eco_t * km, eco_m * km,
+    );
+    // Snow and ice: the renderer's snow weight is `smoothstep(3, -5, T)` (`material_weights`), and the glacier
+    // potential gates on the normalised `glacial_snowline` AND T < 0 (`build_glacier_potential`). Land share with
+    // T < -1 C (snow weight >= 0.69) and with glacier potential > 0.5, by height band, and on belt cells by latitude.
+    let glacier = crate::render::build_glacier_potential(f, &ws.temperature, Some(&ws.flow_discharge), gw, gh, ws.sea_level, p.passes.glacial_snowline, km, p.world);
+    let bands = [0.0, 1000.0, 2000.0, 3000.0, 4000.0, 5000.0, 6000.0, 1e9];
+    let mut bc = [(0usize, 0usize, 0usize); 7];
+    let mut lat_b = [(0usize, 0usize); 3]; // belt cells: |lat| < 20, 20-45, > 45 (world only): (cells, snowy)
+    let mut top = 0f64;
+    for i in 0..gw * gh {
+        let h = f[i] as f64;
+        if h <= sea {
+            continue;
+        }
+        let m = (h - sea) * mpu;
+        top = top.max(m);
+        let k = bands.windows(2).position(|w| m >= w[0] && m < w[1]).unwrap_or(6);
+        let snowy = ws.temperature[i] < -1.0;
+        bc[k].0 += 1;
+        bc[k].1 += snowy as usize;
+        bc[k].2 += glacier.get(i).is_some_and(|&g| g > 0.5) as usize;
+        if p.world && belt.len() == gw * gh && belt[i] >= 0.5 {
+            let lat = (90.0 - (i / gw) as f64 / (gh - 1) as f64 * 180.0).abs();
+            let j = if lat < 20.0 { 0 } else if lat < 45.0 { 1 } else { 2 };
+            lat_b[j].0 += 1;
+            lat_b[j].1 += snowy as usize;
+        }
+    }
+    let line: Vec<String> = bc.iter().enumerate().map(|(k, c)| format!("{}-{}km n{} snow{:.0}% ice{:.0}%", bands[k] / 1000.0, if k == 6 { "+".into() } else { format!("{}", bands[k + 1] / 1000.0) }, c.0, 100.0 * c.1 as f64 / c.0.max(1) as f64, 100.0 * c.2 as f64 / c.0.max(1) as f64)).collect();
+    let lb: Vec<String> = lat_b.iter().zip(["<20", "20-45", ">45"]).map(|(c, n)| format!("lat{n} n{} snow{:.0}%", c.0, 100.0 * c.1 as f64 / c.0.max(1) as f64)).collect();
+    println!("PLS seed {seed} km {width} arm {arm}: top {top:.0} m snowline_norm {} = {:.0} m | {} | belt {}", p.passes.glacial_snowline, p.passes.glacial_snowline * p.peak_m, line.join(" | "), lb.join(" "));
+    // Belt geometry: cells with weight >= 0.5 as 4-connected components; mean width 2A/P, straightness
+    // sqrt(12 lambda1) (a straight segment's length from its major-axis variance) over A/width (its length from area).
+    if belt.len() == gw * gh {
+        let tune = cartalith_terrain::orogen::OrogenTuning::default();
+        let r_cells = (tune.belt_km / km).round();
+        let lattice_km = tune.wavelength_km.max(cartalith_terrain::orogen::MIN_LATTICE_CELLS * km);
+        let on = |i: usize| belt[i] >= 0.5;
+        let mut seen = vec![false; belt.len()];
+        let mut comps: Vec<(f64, f64, f64)> = Vec::new(); // (area, width cells, straightness)
+        for s in 0..belt.len() {
+            if !on(s) || seen[s] {
+                continue;
+            }
+            let mut st = vec![s];
+            seen[s] = true;
+            let (mut a, mut per, mut sx, mut sy, mut sxx, mut syy, mut sxy) = (0f64, 0f64, 0f64, 0f64, 0f64, 0f64, 0f64);
+            while let Some(i) = st.pop() {
+                let (x, y) = ((i % gw) as i64, (i / gw) as i64);
+                a += 1.0;
+                let (fx, fy) = (x as f64, y as f64);
+                sx += fx;
+                sy += fy;
+                sxx += fx * fx;
+                syy += fy * fy;
+                sxy += fx * fy;
+                for (dx, dy) in [(1, 0), (-1, 0), (0, 1), (0, -1)] {
+                    // No wrap for the component walk: a belt crossing the seam counts as two (stated in the README).
+                    let (xx, yy) = (x + dx, y + dy);
+                    if xx < 0 || yy < 0 || xx >= gw as i64 || yy >= gh as i64 {
+                        per += 1.0;
+                        continue;
+                    }
+                    let j = yy as usize * gw + xx as usize;
+                    if !on(j) {
+                        per += 1.0;
+                    } else if !seen[j] {
+                        seen[j] = true;
+                        st.push(j);
+                    }
+                }
+            }
+            if a < 50.0 {
+                continue;
+            }
+            let (mx, my) = (sx / a, sy / a);
+            let (cxx, cyy, cxy) = (sxx / a - mx * mx, syy / a - my * my, sxy / a - mx * my);
+            let l1 = 0.5 * (cxx + cyy) + (0.25 * (cxx - cyy).powi(2) + cxy * cxy).sqrt();
+            let w = 2.0 * a / per;
+            let len_area = a / w.max(1e-9);
+            comps.push((a, w, (12.0 * l1).sqrt() / len_area.max(1e-9)));
+        }
+        let tot: f64 = comps.iter().map(|c| c.0).sum();
+        let ww = comps.iter().map(|c| c.0 * c.1).sum::<f64>() / tot.max(1.0);
+        let sw = comps.iter().map(|c| c.0 * c.2).sum::<f64>() / tot.max(1.0);
+        // Relief inside the belt: per-cell relief in metres (p50) on belt cells only.
+        let mut bg = Vec::new();
+        for y in 1..gh - 1 {
+            for x in 1..gw - 1 {
+                let i = y * gw + x;
+                if belt[i] >= 0.5 && (f[i] as f64) > sea {
+                    let dx = (f[i + 1] - f[i - 1]) as f64 * 0.5;
+                    let dy = (f[i + gw] - f[i - gw]) as f64 * 0.5;
+                    bg.push(dx.hypot(dy) * mpu);
+                }
+            }
+        }
+        let bg50 = pct(&mut bg, 0.5);
+        println!(
+            "PLB seed {seed} km {width} arm {arm}: belt blur r {r_cells} cells ({} km) | gully first lattice {lattice_km:.1} km = {:.1} cells | belt comps {} area {:.1}% of grid | width (area-weighted) {ww:.1} cells = {:.0} km | straightness {sw:.2} | belt relief m/cell p50 {bg50:.1}",
+            tune.belt_km, lattice_km / km, comps.len(), 100.0 * tot / belt.len() as f64, ww * km,
+        );
+    }
+}
