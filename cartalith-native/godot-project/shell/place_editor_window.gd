@@ -1915,7 +1915,7 @@ func _build_layout(parent: Control, s: Dictionary) -> void:
 			"No layout for this settlement right now. Two real reasons, and this bridge call "
 			+ "cannot tell which applies: the world was opened from a save without its hydrology and tectonic rasters (a legacy .zip, or a project saved before 2026-09-24), which carries "
 			+ "no flow rasters to build streets from; or this settlement's site sits in "
-			+ "open water, which urban_layouts() skips rather than errors on (_umModelFor's "
+			+ "open water, which the town generator skips rather than errors on (its "
 			+ "own refusal -- there is no shore to build). For the first: Regenerating gives it those rasters but builds a new world: a legacy .zip's imported settlements, labels and icons, and a project's labels and icons, are not kept. "
 			+ "For the second, open a settlement with dry ground under it.")
 		return
@@ -2579,11 +2579,11 @@ func _build_urban(parent: Control, details: Dictionary) -> void:
 	## So the note below no longer disclaims anything: the row is live, and it
 	## says what the two controls now do rather than why they do nothing.
 	DccWidgets.note(sec,
-		"Both overrides reach the drawn town. um_wall_spec branches on "
-		+ "walls_override and age_override before anything else, the adapter's "
-		+ "WallPlace reads them off a PlaceOverrides struct, and urban_bridge.rs "
-		+ "builds that struct from this settlement's own stored fields and hands "
-		+ "it to settlement_layout_with() -- so marking a settlement Fortified "
+		"Both overrides reach the drawn town. The wall rules check "
+		+ "the walls and age overrides before anything else, the wall "
+		+ "placement reads them from this settlement's overrides, which "
+		+ "come from its own stored fields and are handed "
+		+ "to the town layout -- so marking a settlement Fortified "
 		+ "gives it a circuit in the City Viewer, and an explicit age displaces "
 		+ "_umInferAge's guess. Leaving both on Auto is every field absent, which "
 		+ "is the default, so an unedited settlement draws exactly as before.")
@@ -2760,10 +2760,10 @@ func confirm_delete(index: int) -> void:
 ## that builds or drops any item it names.
 func _build_footer(parent: Control) -> void:
 	_footer = DccWidgets.note(parent,
-		"Not built here, each for a stated reason: Category (settlement ↔ pin) -- no conversion "
-		+ "between a settlement and a pin exists; the inline town-layout thumbnail (UM-03) "
+		"Not available here, each for a stated reason: Category (settlement ↔ pin) -- no conversion "
+		+ "between a settlement and a pin exists; the inline town-layout thumbnail "
 		+ "-- no layout renders at icon size yet, though its City Viewer launcher above is live; "
-		+ "\"Connect to road network\" -- no civ_connect_place_to_network binding; Econ. "
+		+ "\"Connect to road network\" -- not available in this version of Cartalith; Econ. "
 		+ "importance and Trade volume -- NamedSettlement carries neither field.")
 
 
@@ -2863,7 +2863,7 @@ func transfer_settlement(index: int, to: int, on_done: Callable = Callable(),
 	var pv := bridge.civ_polity_reassign_preview(index, to)
 	if pv.is_empty():
 		_label_only_faction(index, to)
-		app.set_status("hint", "Polity changed; borders not moved -- this engine build predates the polity move.", "accent")
+		app.set_status("hint", "Polity changed; borders not moved -- moving borders is not available in this version of Cartalith.", "accent")
 		_polity_done(on_done)
 		return
 	if not bool(pv.get("ok", false)):

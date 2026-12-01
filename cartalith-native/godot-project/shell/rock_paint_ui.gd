@@ -81,7 +81,7 @@ static func cap_value(st: Dictionary, metres: float) -> int:
 ## The tooltip a Rock target carries when it is enabled: what painting does, and
 ## the save caveat.
 static func enabled_tip(st: Dictionary) -> String:
-	return ("Paint rock into the geology column (GF-8). Commit bakes it and re-erodes the "
+	return ("Paint rock into the geology column. Commit bakes it and re-erodes the "
 		+ "painted cells' box plus %d cells each side, so softer rock wears lower and harder "
 		+ "rock stands up; Undo reverts both the rock and the erosion. %s") % [
 			int(st.get("pad_cells", 16)), String(st.get("save_note", ""))]

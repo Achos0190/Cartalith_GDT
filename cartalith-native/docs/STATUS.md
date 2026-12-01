@@ -586,6 +586,24 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### UI copy pass, fourth, and `DCC_SHELL_SPEC.md` §11.1 (2026-12-01)
+
+Two OUTSTANDING rows closed, documentation and user-visible text only (no logic).
+- **UI copy, fourth pass.** 174 string edits in 23 shell `.gd` files (plus two pinned literals in
+  `_newworld_rules_probe.gd`) made plain: no section signs, ruling or backlog ids, document or crate names, "this build" or
+  "binding" talk; a missing feature reads "not available in this version of Cartalith". Surfaces: the landmark context card
+  (`right_dock.gd`), Data manager notes, Journey planner and Travel library tips, CIVIL, CARTO and WORLD workspace notes, New
+  World, Place editor, menu tips, Name styles. Checked by a script that each changed `.gd` equals `HEAD` outside string
+  literals (24 of 24) and that every old text occurs once, and by `godot --headless --check-only` on all 24 (clean). Not run:
+  the windowed probes (strings only; one probe pin re-pointed). Left, with reasons: `engine_bridge.gd` and `viewport_host.gd`
+  (held by another lane), the diagnostic report, the `view3d_*` and undo-group reasons, two whole-paragraph gap notes.
+  Before and after: `cartalith-native/docs/evidence/ui-copy-2026-10-26/COPY_CHANGES.md`, "Fourth pass".
+- **`DCC_SHELL_SPEC.md` §11.1.** The 50 code comments (21 files, method stated) that still cite a replaced canvas, each
+  with a verdict: 18 parity rows (screens only `Cartalith DCC Shell.dc.html` draws: Open project, Select folder, the Asset
+  library and Data manager windows), 15 history, 7 dead paths (`archive/design/`), 7 superseded by the mobile shell or the
+  radius ruling, 3 already agreeing with the current canvas. A supersession note follows the spec's Reference mockup table.
+  No code comment was edited.
+
 ### Ruling IQ items 1 and 2: the glacial snowline in metres, irregular gullies (2026-12-01)
 
 Two hidden §7p generation switches, on for new worlds (`docs/evidence/gully-snowline-iq-2026-12-01/README.md`).

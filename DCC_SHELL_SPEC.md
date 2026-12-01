@@ -163,6 +163,13 @@ Reference mockup: `Cartalith DCC Shell.dc.html` in the Omelette project
 | `DCC shell android phone` | Phone layout with cutout insets |
 | `Phone inset rules` | The cutout/inset rule card that travels with the phone screen |
 
+> **Superseded canvas (2026-12-01).** `Cartalith DCC Shell.dc.html` is the mockup this spec was written against, and the
+> 2026-09-07 canvases (`design/mcp-2026-09-07/`) replace it for the frame, the tokens and the radius; the phone is
+> `design/mcp-2026-09-07/Cartalith Android.dc.html` and then `design/mobile-shell-2026-10-31/`. It is still the only canvas
+> that draws the Open project gallery, the Select folder browser and the Asset library and Data manager windows, so those
+> screens remain the reference for them. §11.1 lists every code comment that still cites a replaced canvas, with a verdict
+> for each.
+
 ---
 
 ## 1 · Frame geometry
@@ -976,6 +983,101 @@ No fills **on panels**: regions are separated by hairlines only.
 > The canvases are newer and an owner decision outranks a spec — the owner
 > named the mechanism directly: outdated documents prevented the new style
 > taking hold. **Radius follows `design/mcp-2026-09-07/`**, not this document.
+
+
+### 11.1 · Citations of superseded canvases in the shell's code
+
+*Added 2026-12-01 to close the open row "the 51 stale citations (as parity rows)". The numbering of §1–§13 is unchanged.*
+
+**What is being counted.** Doc comments in the shell that cite one of the four canvases the 2026-09-07 set replaced:
+`design/Cartalith DCC Shell.dc.html` (this spec's own mockup), `Cartalith Android Phone.dc.html`, `Cartalith Menu Structure
+v2.dc.html` / `v3.dc.html` and `Journey Planner DCC.dc.html`. Method, so the count can be reproduced:
+`git grep -nE "DCC Shell\.dc|Android Phone\.dc|Menu Structure v[23]|Journey Planner DCC" -- '*.gd'` at `91776eb3`, dropping
+the probes (`_*.gd`) and `tools/`. That gives **50 lines in 21 files** (the 2026-09-12 count was 51 lines in 20 files under a slightly
+different pattern, and the method was never stated then). Every row below was re-opened at its symbol on 2026-12-01 and checked against
+the current canvases by `grep` (the PC canvas is `design/mcp-2026-09-07/Cartalith DCC Environment.dc.html`).
+
+**Where the authority is now.**
+
+| Surface | Current authority |
+|---|---|
+| Desktop frame, tokens, windows' chrome | `design/mcp-2026-09-07/Cartalith DCC Environment.dc.html` (with `design/dcc-environment-2026-08-31/`) |
+| Tablet | `design/mcp-2026-09-07/Cartalith Tablet.dc.html`; below 900 dp the phone GUI (Ruling EG) |
+| Phone | `design/mcp-2026-09-07/Cartalith Android.dc.html` (also `design/Cartalith-Android-2026-09-07.dc.html`), then `design/mobile-shell-2026-10-31/` and `MOBILE_SHELL_PROPOSAL.md`: STORY and MENU tabs (Ruling DT), the remaining defaults (DU), the dp classifier (DV, EG), the menu mirror and Records (DX, DY); the GENERATE column retired by Ruling EH |
+| Menus (placement, grouping) | `design/menu-reorg-2026-11-29/index.html`, Rulings IA and IK. Dock category structure is still Menu Structure v3 (top notice D) |
+
+**The four verdicts.**
+
+- **PATH.** The cited file moved to `archive/design/` on 2026-11-29 (Ruling IG; `archive/README.md` lists each move), so
+  `design/Cartalith Android Phone.dc.html` and `design/Cartalith Menu Structure v2/v3.dc.html` are dead paths in code
+  written before then. The claim in the comment is judged separately in the same row. Fix by reading the path with the
+  `archive/` prefix; the comment is not a defect.
+- **HIST.** The comment exists to record why a superseded canvas was dropped or what it once said. It is already
+  worded as history. Leave it.
+- **RESOLVED.** The current canvas says the same thing, so the citation could be re-pointed; no behaviour is affected.
+- **PARITY.** The shell implements a screen or vocabulary that **only** the superseded canvas draws, and the 2026-09-07
+  canvases do not redraw it (checked by `grep`: the PC canvas has 0 hits for "Asset library", "Data manager", "Select
+  folder", "All worlds"; the phone canvas has no "02 Domain" or "PHONE RULES"). The citation stays, as the last canvas that
+  drew it. These are the parity rows the open row asked for; a redraw would have to come from the owner's design project.
+- **SUPERSEDED.** A later ruling or canvas changes what the comment describes; the ruling is named.
+
+| # | Code (file, symbol) | Canvas cited | Verdict | Now |
+|---|---|---|---|---|
+| 1 | `map_overlay.gd`, `_hidden_settlement_kinds` | Menu Structure v2 | PATH | The filters are the reference's `#explSettlementFilterList`; their menu home follows Ruling IK |
+| 2 | `app.gd`, `open_project_picker` | DCC Shell, "Open project dialog 1920" | PARITY | World gallery with recents and a `CURRENT` badge; no current canvas draws it (PC canvas: 0 hits for "All worlds") |
+| 3 | `asset_library_window.gd`, file header | DCC Shell, "Asset library window 1920" | PARITY | Whole window is laid out from this screen; Tablet and Android canvases name the menu item only |
+| 4 | `asset_library_window.gd`, `_slot_matches` search placeholder note | DCC Shell | HIST | Records that the old canvas's placeholder named fields the filter did not read; fixed |
+| 5 | `browse_dialog.gd`, `PickKind` header | DCC Shell, "Select folder dialog 1920" | PARITY | In-shell folder browser; 0 hits in the PC and Android canvases |
+| 6 | `data_manager_window.gd`, file header | DCC Shell, "Data manager window 1920" | PARITY | Window layout; window internals were not changed by IA-3 (Ruling IK) |
+| 7 | `data_manager_window.gd`, `_pick_raster_destination` | DCC Shell, "Select folder dialog 1920" | PARITY | Same screen as row 5 |
+| 8 | `dcc_icons.gd`, `PATHS` (phone nav marks) | Android Phone | HIST, PATH | Comment already says it is stale; the phone bottom nav is the function-keyed tabs of Rulings DT and EH |
+| 9 | `dcc_shell.gd`, `_phone_search_overlay` | Android Phone, TARGETS and chip vocabulary | SUPERSEDED, PATH | Search, Undo chip and coach marks are all in the 2026-09-07 phone canvas (18 "coach" hits); mobile shell Rulings DT/DU |
+| 10 | `dcc_shell.gd`, `_mount_composition` back gesture | Android Phone, PHONE RULES / BACK | PARITY, PATH | The back-gesture levels are quoted from the early phone canvas; the 2026-09-07 canvas has no "PHONE RULES" |
+| 11 | `dcc_shell.gd`, `_build_rail` | DCC Shell | RESOLVED | The 40 px rail (`width:40px;flex:none`) is also in the PC canvas; the comment records the deleted drawer |
+| 12 | `dcc_shell.gd`, `vlabel` (rail is text only) | DCC Shell | RESOLVED | The PC canvas also uses `writing-mode` labels; the owner confirmed "those icons don't exist" |
+| 13 | `dcc_shell.gd`, `_dock_head_h` | DCC Shell (menu bar at 34 px) | HIST | Comment already calls the canvas superseded |
+| 14 | `dcc_shell.gd`, `_build_phone_shell` | Android Phone (bottom bar source) | SUPERSEDED, PATH | The bottom bar is now the domain tab plus STORY and MENU (Rulings DT, DU, DX, DY; GENERATE column retired by EH) |
+| 15 | `dcc_shell.gd`, `_build_phone_menu_bar`, L1 bar | Android Phone, "01 · VIEWPORT" | SUPERSEDED, PATH | Same as row 14; the five-cell WORLD / GENERATE / SIMULATE / MAP / MORE set is gone |
+| 16 | `dcc_shell.gd`, `_build_phone_menu_bar`, domain note | Menu Structure v3 | HIST, PATH | Records that v3's WORLD / CIVIL / CARTO beat the pre-v3 set (owner, 2026-08-20) |
+| 17 | `dcc_shell.gd`, detent constants | Android Phone | HIST, PATH | Comment states the newer canvas won |
+| 18 | `dcc_shell.gd`, `_close_all_phone_overlays` drawer note | Android Phone | HIST, PATH | Records the phone drawer's removal in the 412 dp migration |
+| 19 | `dcc_theme.gd`, file header | DCC Shell | HIST | Says the new prototype supersedes it |
+| 20 | `dcc_theme.gd`, `FS_MODAL_TITLE` | DCC Shell, both file-dialog screens | PARITY | The 16 px modal title is read from screens only the old canvas draws |
+| 21 | `dcc_theme.gd`, `PHONE_REF_SHORT` (first block) | Android Phone, 412 dp | SUPERSEDED, PATH | Ruling of 2026-08-25 was overtaken on 2026-09-07 by `mcp-2026-09-07/Cartalith Android.dc.html`, and the dp classifier by Rulings DV and EG |
+| 22 | `dcc_theme.gd`, `PHONE_REF_SHORT` (second block) | Android Phone | HIST, PATH | The comment already names the 2026-09-07 canvas as the newer one |
+| 23 | `dcc_theme.gd`, `role_px` | Android Phone | HIST, PATH | States that the phone never consumes `ROLE`; unaffected |
+| 24 | `dcc_theme.gd`, `pill` | Android Phone (radius override) | SUPERSEDED, PATH | §11's "radius 0" is itself superseded (owner, 2026-09-07; §11 correction above) |
+| 25 | `dcc_widgets.gd`, `category` row count | Android Phone, "02 Domain" | PARITY, PATH | Phone-only control count at the end of a category row; the 2026-09-07 phone canvas has no "02 Domain" screen |
+| 26 | `dcc_widgets.gd`, `ACTION_META` | DCC Shell (a search for `background:#e0a34a`) | HIST | A dated measurement behind the outline-action chip; the conclusion stands |
+| 27 | `dcc_widgets.gd`, `modal_button` | DCC Shell, the two file-dialog screens | PARITY | Cancel / Open selected / Use this folder |
+| 28 | `dcc_widgets.gd`, the window vocabulary block above `box` | DCC Shell, Asset library and Data manager screens | PARITY | The five window controls (outline chips, bar, well) exist only in those screens |
+| 29 | `dcc_widgets.gd`, `phone_pill` | Android Phone | RESOLVED, PATH | `height:48px;border-radius:24px` is also in `mcp-2026-09-07/Cartalith Android.dc.html` |
+| 30 | `faction_roster_window.gd`, `_build` roster note | Menu Structure v2/v3 | HIST, PATH | Records that no roster artboard exists |
+| 31 | `layers_popover.gd`, `_add_hotkey_badge` | DCC Shell, Layers popover | PARITY | The badge markup (`font:9px 'IBM Plex Mono'`, opacity .75 / .55) has 0 hits in the PC canvas |
+| 32 | `menus.gd`, export-label census note | DCC Shell, Menu Structure v2/v3 | HIST, PATH | A dated `grep -c` (2026-09-07) behind two labels that are this port's own |
+| 33 | `menus.gd`, `_build_vault_rows` | Menu Structure v3, top-bar Vault | SUPERSEDED, PATH | Owner, 2026-08-24: the vault goes in Data; since Ruling DY the menu is Records ▸ Markdown vault |
+| 34 | `open_project_dialog.gd`, file header | DCC Shell | PARITY | The comment itself says nothing in the current set redraws the gallery |
+| 35 | `open_project_dialog.gd`, same header, second paragraph | DCC Shell | PARITY | Kept as the honest source of the table's figures (dated grep, 2026-09-07) |
+| 36 | `phone_menu.gd`, class header | Android Phone, then the mobile shell mockup | SUPERSEDED, PATH | MENU mirrors the desktop menus row for row (Rulings DX, DY, IK); `design/mobile-shell-2026-10-31/` |
+| 37 | `travel_library_window.gd`, header | Journey Planner DCC, `2a` and `2b` | PARITY | The Travel library window is an addition; the planner itself is in all three 2026-09-07 canvases |
+| 38 | `viewport_host.gd`, vp-field readout (near `_generating`) | DCC Shell | HIST | Both canvases put the layer name in the corner |
+| 39 | `viewport_host.gd`, `NAVPAD_RULE_INSET` | Android Phone (the old 14) | HIST, PATH | Comment states the newer canvas won |
+| 40 | `viewport_host.gd`, `set_settlement_kind_visible` | Menu Structure v2, MAP ▸ LAYERS | PATH | Same filters as row 1 |
+| 41 | `viewport_host.gd`, `_refresh_vp_field` | DCC Shell | HIST | `relief` is the prototype's own string too |
+| 42 | `workspaces/cartography_workspace.gd`, header | Menu Structure v3 | PATH | v3 is still the dock-category source (top notice D) |
+| 43 | `workspaces/civilization_workspace.gd`, `_religion_build_head_count` | Android Phone, "02 Domain" | PARITY, PATH | The same missing screen as row 25 |
+| 44 | `workspaces/infrastructure_workspace.gd`, attach note | Menu Structure v3 | PATH | v3 still places these under CIVIL |
+| 45 | `workspaces/render_workspace.gd`, attach note | Menu Structure v3 | PATH | v3 still splits CARTO into ten categories |
+| 46 | `workspaces/render_workspace.gd`, `APPEARANCE_GROUPS` | Menu Structure v2, "+ Field influence weights" | PATH | The nesting v2 draws is not built; the note says so |
+| 47 | `workspaces/render_workspace.gd`, `_build_owed_inventory` | Menu Structure v2, MAP STYLE / TERRAIN APPEARANCE | PATH | v2 stays the content list of ~60 controls |
+| 48 | `world_data_window.gd`, file header | DCC Shell, `DCC shell 1920` data listings | PARITY | The window's presentation is derived from those listings |
+| 49 | `world_data_window.gd`, the `text_faint` / `text_dim` note | DCC Shell, lines 1042-1043 | PARITY | A line-number citation into the old file; the canvas is split and the shell broke the tie |
+| 50 | `world_data_window.gd`, `_cells` | Android Phone, "03 Category" | PARITY, PATH | There is no canvas for this window; its phone row is derived from `03 Category` |
+
+**Tally.** Counting each row once, under its first verdict: PARITY 18, HIST 15, PATH 7, SUPERSEDED 7, RESOLVED 3 (50).
+Counting every verdict a row carries, 28 rows have a dead `design/` path. Nothing here changes behaviour. **Out of scope of this section** (doc and copy changes only, no code
+edits): rewriting the 50 comments. The two cheap follow-ups are to prefix `archive/` on the PATH citations when a file is
+next touched, and to keep the PARITY rows until the owner's design project redraws the window screens.
 
 ---
 

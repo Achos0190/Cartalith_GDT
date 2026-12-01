@@ -264,7 +264,7 @@ const SZ_SWATCH := 20
 ## now on the FAMILIES band's tooltip so the rail can look like the canvas.
 ## Backed by `cartalith-assets::slots`/`library` and `AssetDB::slots_in_family`;
 ## the eight-vs-24 count is recorded in `ASSET_LIBRARY_SCOPE.md` §1.
-const FAMILIES_NOTE := "Nine families, including Sea marks, and the Pins category (the Custom set Pins, Ruling FP). Capacity and fill counts shown here are both real."
+const FAMILIES_NOTE := "Nine families, including Sea marks, and the Pins category (the Custom set Pins). Capacity and fill counts shown here are live."
 
 ## **One string for both compositions, and it lists exactly what
 ## `_slot_matches()` looks at.** The two wells carried different placeholders
@@ -3627,7 +3627,7 @@ func _build_inspector() -> Control:
 	_insp_variant_btn = _chip(btn_row, "%s Variant" % DccIcons.SYMBOLS["add"],
 		func(): _on_import_image(false), true)
 	_insp_variant_btn.add_theme_font_size_override("font_size", DccTheme.FS_TINY)
-	_insp_variant_btn.tooltip_text = "Import another image into this slot. Variants are chosen by weight at render time (AS-14) -- there is no \"active\" one."
+	_insp_variant_btn.tooltip_text = "Import another image into this slot. Variants are chosen by weight when the map is drawn -- there is no \"active\" one."
 
 	var bg_row := _insp_row(rows, "Preview bg")
 	var sw_box := HBoxContainer.new()
@@ -3741,7 +3741,7 @@ func _build_inspector() -> Control:
 	var_col.add_theme_constant_override("separation", 8)
 	var_pad.add_child(var_col)
 	_insp_variants_head = DccTheme.mono_label("VARIANTS", "text_ghost", DccTheme.FS_MICRO, 1)
-	_insp_variants_head.tooltip_text = "AS-14: the renderer picks a variant by weight, so this strip selects which one the preview above shows -- not which one the map draws."
+	_insp_variants_head.tooltip_text = "The map picks a variant by weight, so this strip selects which one the preview above shows -- not which one the map draws."
 	_insp_variants_head.mouse_filter = Control.MOUSE_FILTER_STOP
 	var_col.add_child(_insp_variants_head)
 	_insp_variants = HBoxContainer.new()
@@ -3957,7 +3957,7 @@ func _refresh_inspector() -> void:
 	if item_count == 0:
 		_insp_note.text = "No art stored yet — + Variant, or Import image… in the rail foot, lands one here."
 	elif item_count > 1:
-		_insp_note.text = "%d variants stored; the renderer picks one by weight (AS-14). The preview shows variant %d." % [
+		_insp_note.text = "%d variants stored; the map picks one by weight. The preview shows variant %d." % [
 			item_count, _preview_index + 1]
 	else:
 		_insp_note.text = ""

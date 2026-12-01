@@ -644,8 +644,8 @@ func _build_way_type_filter(parent: Control) -> void:
 		DccWidgets.toggle(types, String(t["label"]), true,
 			func(on: bool): app.viewport.set_way_type_visible(String(t["key"]), on))
 	DccWidgets.note(types,
-		"Every land way type get_roads() can emit: the generated network's four "
-		+ "usage tiers (cartalith_civ::WayType) plus hand-drawn ancient routes. "
+		"Every land way type the map can draw: the generated network's four "
+		+ "usage tiers plus hand-drawn ancient routes. "
 		+ "Sea lanes are a whole-layer switch above rather than a sixth row here.")
 
 
@@ -735,7 +735,7 @@ func _build_feature_style(parent: Control) -> void:
 	DccWidgets.toggle(style, "Drop minor ways when zoomed out",
 		app.viewport.overlay.way_lod(),
 		func(on: bool): app.viewport.overlay.set_way_lod(on),
-		"CIV_LOD_ROAD, the reference's own per-type zoom ladder (GUI_GAP_REGISTER.md CA-18): tracks and ancient routes stop drawing below 0.7× zoom, where they are a 1 px scratch. Roads sit at 0.35× and this camera's floor is 0.4×, so they never drop; the two trunk tiers are always drawn.")
+		"The original's per-type zoom ladder: tracks and ancient routes stop drawing below 0.7× zoom, where they are a 1 px scratch. Roads sit at 0.35× and this camera's floor is 0.4×, so they never drop; the two trunk tiers are always drawn.")
 
 	## `GUI_GAP_REGISTER.md` **IN-13**'s map surface. Here and not in the
 	## Layers popover: that popover is the one picker for *field rasters*
@@ -828,8 +828,8 @@ func _build_feature_style(parent: Control) -> void:
 	## per capital) and held nowhere.
 	contested.tooltip_text = "How evenly a faction and its nearest rival reach each cell. Secure interiors keep a dimmed owner tint, frontiers hatch into the rival's colour, and the popover carries the ramp's own legend. Recomputed each time you open this, not stored."
 	DccWidgets.note(gaps,
-		"Border line width and style (GUI_GAP_REGISTER.md CA-17). The faction "
-		+ "wash has no outline at all -- build_territory_texture() is a per-cell "
+		"Border line width and style. The faction "
+		+ "wash has no outline at all -- it is a per-cell "
 		+ "fill and nothing traces its edge -- and the province line that does "
 		+ "exist (build_province_boundary_texture) is one cell wide in one "
 		+ "hard-coded ink tone, with no argument for either. Claim hatching and "
@@ -840,9 +840,9 @@ func _build_feature_style(parent: Control) -> void:
 		+ "identity colour, above, are the two that already have one.")
 	DccWidgets.note(gaps,
 		"Per-class colour, casing, dash pattern and route glow "
-		+ "(GUI_GAP_REGISTER.md CA-16). Width and opacity under Ways are the two "
+		+ "Width and opacity under Ways are the two "
 		+ "controls the reference ships and they act on the whole layer; the "
-		+ "five per-type styles under them are ported literals (§36), and making "
+		+ "five per-type styles under them are fixed, and making "
 		+ "one editable means a style record keyed by way type for the overlay "
 		+ "to read instead of its own WAY_STYLE constant.")
 
@@ -869,7 +869,7 @@ func _build_layer_gaps(parent: Control) -> void:
 	## says three because three is what the *stack* carries; the sentence added
 	## to it is what the reader sees when they look.
 	DccWidgets.note(sec,
-		"Per-layer opacity, blend mode and order (GUI_GAP_REGISTER.md CA-04) are "
+		"Per-layer opacity, blend mode and order are "
 		+ "live for the terrain raster's three categories -- the stack above. "
 		+ "Colour relief's row is folded to a name and a state until its ramp has "
 		+ "a strength, because the renderer skips that layer while it contributes "
@@ -912,21 +912,21 @@ func _build_layer_gaps(parent: Control) -> void:
 		+ "ways drop by type below their CIV_LOD_ROAD threshold (Feature "
 		+ "style ▸ Ways), and a town's drawn layout crossfades in over a 24-10 km "
 		+ "span. Neither is a *user* range, and the other fourteen layers v3 "
-		+ "lists have none at all (GUI_GAP_REGISTER.md CA-18) -- a per-layer "
+		+ "lists have none at all -- a per-layer "
 		+ "zoom range needs each of those layers to be a stack row, which the "
-		+ "overlay passes are not. CA-04 landed for the terrain raster's three "
+		+ "overlay passes are not. Per-layer ordering exists for the terrain raster's three "
 		+ "categories (Layers - Terrain raster) and does not reach them.")
 	DccWidgets.note(gaps,
 		"Declutter budget  ·  still not built\n"
 		+ "Collision itself IS resolved -- this note claimed otherwise until "
 		+ "2026-09-03, on the day the culler landed. Labels are culled against each "
-		+ "other by cartalith-civ's labels.rs label_cull_rect, the labelling pass "
+		+ "other, and the labelling pass "
 		+ "reports its own drawn/culled counts above, and the icon placement pass's "
 		+ "'avoid label boxes' rule suppresses a glyph that lands on a label's box "
 		+ "using that same culler. What is not built is a BUDGET: a cap on how much "
 		+ "annotation a given zoom may spend. That needs a per-layer zoom range to "
 		+ "spend it over, and that needs the annotation overlays to be stack rows -- "
-		+ "which is the half of CA-04 the 2026-09-03 raster stack did not do.\n"
+		+ "which the raster stack does not do.\n"
 		+ "Two ladders do exist, both ported: way types by CIV_LOD_ROAD, and the "
 		+ "24-10 km urban-layout crossfade.")
 	## Population-density clause corrected 2026-09-24 (ALIGNMENT_AUDIT Part 2
@@ -1186,7 +1186,7 @@ func ring_slots(req: Dictionary) -> Dictionary:
 	out["NE"] = {"label": "Icon", "glyph": "tool_icon", "shortcut": "I", "children": icon_children,
 		"armed": armed == "icon", "enabled": not icon_children.is_empty()}
 	if icon_children.is_empty():
-		out["NE"]["reason"] = "no icon families in this build"
+		out["NE"]["reason"] = "no icon families available"
 
 	var view_children: Array = []
 	for v in _view_field_rows():
@@ -1231,7 +1231,7 @@ func ring_slots(req: Dictionary) -> Dictionary:
 	out["SW"] = {"label": "Style", "glyph": "domain_render", "children": style_children,
 		"enabled": not style_children.is_empty()}
 	if style_children.is_empty():
-		out["SW"]["reason"] = "no style presets in this build"
+		out["SW"]["reason"] = "no style presets available"
 	elif finalized:
 		out["SW"]["enabled"] = false
 		out["SW"]["reason"] = "world finalized"
@@ -3692,7 +3692,7 @@ func _refresh_label_role_controls() -> void:
 	_label_role_apply.text = "Apply base to %s (%d)" % [name_s, changeable]
 	_label_role_apply.disabled = changeable <= 0 or not _label_role_binding
 	if not _label_role_binding:
-		_label_role_apply.tooltip_text = "This build's engine cannot say which role a placed label is in, so there is nothing to apply to."
+		_label_role_apply.tooltip_text = "This version of Cartalith cannot say which role a placed label is in, so there is nothing to apply to."
 	elif placed == 0:
 		_label_role_apply.tooltip_text = "No labels are in this role yet. New ones take the base as they are created."
 	elif changeable <= 0:
@@ -3960,8 +3960,8 @@ func _build_icon_placement(parent: Control) -> void:
 		## to the design figures this block used to print: a number nobody can
 		## check is worse than no number.
 		DccWidgets.note(sec,
-			"This build's engine has no generated placement pass "
-			+ "(icon_placement_families is absent), so the controls below are "
+			"Generated icon placement is not available in this version of Cartalith, "
+			+ "so the controls below are "
 			+ "drawn inert. Rebuild the extension to use it.")
 	else:
 		DccWidgets.note(sec,
@@ -4544,7 +4544,7 @@ func _rebuild_label_edit_form() -> void:
 						## `_label_font_for()` actually draws it as.
 	DccWidgets.choice(_label_edit_body, "Font", LABEL_FONT_CHOICE_LABELS, font_idx,
 		func(i: int): _apply_label_field(idx, "font", LABEL_FONT_CHOICE_VALUES[i]),
-		"Real, bundled faces this build can render a label in. Default is the shell's own theme face (Fira Sans).")
+		"The bundled faces a label can be drawn in. Default is the shell's own theme face (Fira Sans).")
 
 	var color_row := HBoxContainer.new()
 	color_row.add_theme_constant_override("separation", 8)
@@ -4574,8 +4574,8 @@ func _rebuild_label_edit_form() -> void:
 		+ "string this picker writes, and map_overlay.gd draws it in that real "
 		+ "face. Letter-spacing is not per label: it belongs to the class, in "
 		+ "the section above, and this label takes its class's value. Anchor "
-		+ "still has no backing field on MapLabel (label_bridge.rs's own \"Not "
-		+ "modelled\" note) and is not exposed here.")
+		+ "is still not stored on a label (it is listed as \"Not "
+		+ "modelled\") and is not exposed here.")
 
 	var actions := HBoxContainer.new()
 	actions.add_theme_constant_override("separation", 6)

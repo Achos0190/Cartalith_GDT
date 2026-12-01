@@ -418,7 +418,7 @@ func _add_dock_commands() -> void:
 				elif not (b as Control).visible:
 					why = "The %s dock does not offer this right now." % rail
 			elif not (call is Callable and (call as Callable).is_valid()):
-				why = "Not available in this build."
+				why = "Not available in this version of Cartalith."
 			var is_choice: bool = b is OptionButton
 			var is_toggle: bool = b is BaseButton and not is_choice and (b as BaseButton).toggle_mode
 			var why_not := String(c.get("why_not", ""))

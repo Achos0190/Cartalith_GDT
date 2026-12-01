@@ -471,7 +471,7 @@ func _assert_stage_groups() -> void:
 			if known.has(group_name):
 				continue
 			push_error(
-				"Cartalith: stage \"%s\" filters params on group \"%s\", which params.rs no longer defines. "
+				"Cartalith: stage \"%s\" filters params on group \"%s\", which no longer exists. "
 				% [String(stage["name"]), group_name]
 				+ "That section would have rendered EMPTY with no other symptom. "
 				+ "The engine's own groups are: %s." % ", ".join(known))
@@ -3045,7 +3045,7 @@ func _assert_stage_names(index: int, stage_name: String, total: int) -> void:
 		push_error(
 			"Cartalith: this dock draws %d generation stages; the engine reports %d "
 			% [STAGES.size(), total]
-			+ "(cartalith-engine/src/progress.rs STAGE_NAMES/STAGE_COUNT). Every row "
+			+ "(the stage list). Every row "
 			+ "below the first difference is labelled with the wrong stage.")
 	var mine := String(STAGES[index]["name"])
 	if mine == stage_name:
@@ -3121,7 +3121,7 @@ func _build_sculpt(parent: Control) -> void:
 	var globals_now := bridge.sculpt_get_globals()
 	if globals_now.is_empty():
 		var sec2 := DccWidgets.section(parent, "Sculpt")
-		DccWidgets.note(sec2, "No sculpt editor for this world -- a loaded save has no draft session, only a freshly generated world does (sculpt_bridge.rs's own field doc).")
+		DccWidgets.note(sec2, "No sculpt editor for this world -- a loaded save has no draft session, only a freshly generated world does.")
 		return
 
 	_build_feature_picker(parent)

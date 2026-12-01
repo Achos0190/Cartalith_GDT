@@ -409,7 +409,7 @@ const ROUTES: Array[Dictionary] = [
 		"sub": "no warning store",
 		## The warning list is EngineBridge.last_open_warnings, shown by app.gd;
 		## "the project-open code" below is that same open path.
-		"reason": "There is a warning collection, but it is about opening a file, not about checking a world: opening a project returns a list of warnings, which the app keeps and shows the first of after an open. Nothing anywhere walks a loaded WORLD looking for contradictions in its own data, which is what this route means -- and what would be checked, against which invariant, is itself undefined. The five validators that do exist check DEFINITIONS rather than world state and have their own route, Validation > Definitions, next door; this row is what is still missing after it. The canvas's `8` badge on this row is mockup data, so no badge is drawn. (Re-checked 2026-09-05; this row previously said no warning collection existed anywhere, which the project-open code had already falsified. Re-checked 2026-09-06 when Definitions landed: the DM-10 register row moved there, so it no longer reads (C) here.)"},
+		"reason": "There is a warning collection, but it is about opening a file, not about checking a world: opening a project returns a list of warnings, which the app keeps and shows the first of after an open. Nothing anywhere walks a loaded WORLD looking for contradictions in its own data, which is what this route means -- and what would be checked, against which invariant, is itself undefined. The five validators that do exist check DEFINITIONS rather than world state and have their own route, Validation > Definitions, next door; this row is what is still missing after it. The canvas's `8` badge on this row is mockup data, so no badge is drawn. (Re-checked 2026-09-05; this row previously said no warning collection existed anywhere, which the project-open code had already falsified. Re-checked 2026-09-06 when Definitions landed: that check moved there.)"},
 	{"group": "Validation", "id": "val_repair", "label": "Repair / Normalize", "badge": "", "kind": "gap",
 		## Corrected 2026-09-24 (ALIGNMENT_AUDIT Part 2 B12): "No validation
 		## pass exists" contradicted `val_defs` two rows up, which is live.
@@ -464,7 +464,7 @@ const CRS_NOTE := "The export is in the world's own cell grid. Cartalith does no
 ## the one place a river tint does survive -- `render.rs::channel_tint`
 ## transcribes it -- which is why the sentence has to name the path, not just
 ## the feature.)
-const LAYER_NOTE := "region_export_tiles bakes elevation (RG16) and, with visual tiles on, a hillshade computed from the tile's own heights (render_height_tile_rgba) -- nothing else. The political tint is lib.rs's territory_texture() on its own layer, labels, icons and rivers are map_overlay.gd Control draws; none of them is a raster stage the tile writer could switch on. Compositing them into a tile means rasterising overlay geometry, which is CA-04's separable-layer work and not a switch here."
+const LAYER_NOTE := "Tiles carry elevation (RG16) and, with visual tiles on, a hillshade computed from the tile's own heights -- nothing else. The political tint, labels, icons and rivers are drawn by the map view, and none of them is a raster stage a tile could switch on. Adding them to a tile means rasterising that geometry, which is separate work and not a switch here."
 
 ## The enumeration this used to carry -- "DccSettings persists storage roots
 ## and window state only" -- was two of the ten sections `dcc_settings.gd`
@@ -532,7 +532,7 @@ const GEOJSON_CIV_NOTE := "Settlements, ways, territory and provinces come from 
 ## inside them it is `parse_pack_csv`/`MANIFEST_CSV` (an asset-pack manifest
 ## *reader*) and `as_batch_tag`'s comma-separated tag argument. Neither is an
 ## entity writer.
-const GIS_FORMAT_NOTE := "GeoJSON is the only entity document this engine writes: cartalith_engine::geojson is the whole of it, and it emits a FeatureCollection or nothing. Nothing in the workspace writes settlements, ways or factions as a plain JSON document or as CSV -- the only CSV anywhere is cartalith-assets' pack.csv manifest reader (parse_pack_csv), which is an asset-pack input rather than an export. Either format would be a new writer, not a switch on this row."
+const GIS_FORMAT_NOTE := "GeoJSON is the only entity document Cartalith writes, and it emits a FeatureCollection or nothing. Settlements, ways and factions are not written as plain JSON or as CSV -- the only CSV the app handles is an asset pack's pack.csv manifest, which is an import rather than an export. Either format would be a new writer, not a switch on this row."
 
 ## Import ▸ Heightmaps' FORMAT row. The reasoning is `import_maps`' own, which
 ## has carried it since this window was rebuilt: parity, not a shortfall.
@@ -694,7 +694,7 @@ const WD_SPACE_P3 := "Display P3"  ## Value of `_wd_space` that embeds a Display
 const WD_P3_HINT := "Embeds a Display P3 profile. Colours match a P3 screen; some viewers ignore the tag."
 const WD_SRGB_HINT := "Labels the PNG sRGB. The heightmap and the channel atlas carry no profile: they are data."  ## Hint shown while sRGB is chosen; ET-E1's own wording per the block above.
 const WD_BIGTIFF_P3 := "BigTIFF cannot carry a P3 profile: use PNG"  ## Problem text `wd_space_problem()` gives for BigTIFF with P3 (rule from `export_options.rs`).
-const WD_NO_P3_BINDING := "This build's engine predates the export colour-space option: rebuild cartalith-godot to embed a Display P3 profile."  ## Shown when the engine build lacks the colour-space export option.
+const WD_NO_P3_BINDING := "A Display P3 profile cannot be embedded: that option is not available in this version of Cartalith."  ## Shown when the engine build lacks the colour-space export option.
 
 ## Export ▸ GIS / GeoJSON's destination, held the way `_tx_dest` is held for
 ## Export ▸ Maps.
@@ -736,7 +736,7 @@ var _gis_doc_layers: Dictionary = {}
 ## `BakeFields::with_shore_field`). The re-render claim is `render::bake_rect`'s.
 const WD_RASTER_NOTE := "The export re-renders the map at each output pixel's own position -- materials, hillshade, shading, the paper ground and the plate frame -- so an 8K export carries four times the material detail of a 2K one rather than the same picture resampled. Rivers are drawn from the same smooth vector lines the screen draws, in the style's own river treatment, at the export's own resolution, and water uses the screen's smooth shoreline, so coasts and lake shores do not step."
 ## Disclosure for the tiles option (World Data): says the raster is rendered once either way and only the file layout differs.
-const WD_TILES_NOTE := "Writes tile_{row}_{col}.png plus index.json (cartalith_io::build_tile_manifest) instead of one file. The raster is rendered ONCE either way and only the file layout differs, so this cannot change what the map looks like -- unlike the reference, which re-renders per tile because a browser canvas has a hard area cap no native build has."
+const WD_TILES_NOTE := "Writes tile_{row}_{col}.png plus index.json instead of one file. The raster is rendered ONCE either way and only the file layout differs, so this cannot change what the map looks like -- unlike the original, which re-renders per tile because a browser canvas has a hard area cap that the desktop and Android apps do not have."
 ## Disclosure for the channel-atlas option (`chanAtlasChk`): lists the files it writes.
 const WD_ATLAS_NOTE := "chanAtlasChk: soil fertility, water access and carrying capacity in one RGB8 PNG; settlement suitability in another; the fifteen resource potentials three to a file; biome and lithology indices in a third -- plus atlas/index.json documenting which channel of which file holds which field. Data at grid resolution, not a picture. The Köppen channel is documented and left at zero: this port retains no Köppen raster, exactly as the reference leaves it null when state.climate.seasons never built one."
 ## Disclosure for the layer-previews option (`layersPreviewChk`, `_wd_layers`): the four previews written into a `layers/` folder.
@@ -1828,8 +1828,8 @@ func _gis_count(key: String) -> Dictionary:
 					if String(k) != "none" and int(ad[k]) > 0:
 						seen[String(k)] = true
 			if not carried_any:
-				return {"why": "The belief layer has not run. settlements() carries no adherents dictionary until civ_belief_run does (Civilisation ▸ Religion), and 0 faiths is a different answer from 'not run' -- the same distinction civilization_workspace.gd's own faith count makes."}
-			return {"count": seen.size(), "how": "Distinct adherents keys with a non-zero count, the unaffiliated slot excluded -- civilization_workspace.gd::_religion_head_refresh()'s own measure."}
+				return {"why": "The belief layer has not run. No faith figures exist until it does (Civilisation ▸ Religion), and 0 faiths is a different answer from 'not run' -- the same distinction the Civilisation faith count makes."}
+			return {"count": seen.size(), "how": "Faiths with at least one adherent, the unaffiliated group excluded -- the same measure as the Civilisation faith count."}
 	return {"why": "No source in this shell reports this group."}
 
 ## The form region. A `match` that falls through to nothing for every route
@@ -1893,7 +1893,7 @@ func _pattern_prose(col: Control, route: Dictionary) -> void:
 					"Reads a PNG heightmap (white = high), resamples it to the working grid at the image's own aspect ratio, and infers a tectonic substrate from its morphology so lithology, resources and settlement have something to read -- the reference's Import ▸ Load heightmap… followed by Infer tectonics from heightmap. Scale (width, peak) comes from New world…, exactly as the reference's own calibrate step reuses its generate form.")
 			else:
 				DccWidgets.note(col,
-					"This build's GDExtension predates the heightmap-import binding (WorldGen::import_heightmap). Rebuild cartalith-godot to enable it.")
+					"Heightmap import is not available in this version of Cartalith.")
 		"import_gis":
 			## DM-03's other half, Ruling V (LARGE_ITEM_RULINGS.md, 2026-09-21):
 			## `geojson_apply.rs` over `cartalith_io::parse_geojson`. The poi
@@ -1910,10 +1910,10 @@ func _pattern_prose(col: Control, route: Dictionary) -> void:
 				"Coordinates are read as this world's own planar kilometres regardless of what the document's own CRS property claims -- the only coordinate system a generated world has.")
 		"import_world":
 			DccWidgets.note(col,
-				"Opens the same .ctl project picker as File ▸ Open project… -- routed here per §9, not reimplemented.")
+				"Opens the same .ctl project picker as File ▸ Open project… -- a shortcut to the same dialog.")
 		"import_assets":
 			DccWidgets.note(col,
-				"Routes to Assets ▸ Import asset pack .zip… -- §2.4's own table calls this item a shortcut, not a second implementation.")
+				"A shortcut to Assets ▸ Import asset pack .zip….")
 			## AP-8 (`ASSET_PACK_TOOLS_PROPOSAL.md` §4: "World ▸ Import ▸ gains
 			## Assets from a folder…, routed into the Library"). A second chip on
 			## this route rather than a new route, so the route list stays settled.
@@ -1932,7 +1932,7 @@ func _pattern_prose(col: Control, route: Dictionary) -> void:
 			## .zip… (AS-04, `as_export_pack_bytes` → `archive::write_pack`) --
 			## §2.4's table calls this a shortcut, same as `import_assets`.
 			DccWidgets.note(col,
-				"Routes to the Asset library window's own Export pack .zip… (Assets ▸ ⧉ Asset library, §8's window bar) -- real (as_export_pack_bytes -> archive::write_pack).")
+				"A shortcut to the Asset library window's Export pack .zip… (Assets ▸ ⧉ Asset library).")
 		_:
 			DccWidgets.note(col, String(route.get("reason", "Not implemented.")))
 
@@ -2044,7 +2044,7 @@ func _receipt_absent_reason(route: Dictionary) -> String:
 		return "— this route hands off to another window, which reports its own result on the app status line. Nothing runs here to receipt."
 	if String(route["id"]).begins_with("import_"):
 		return "— this route hands the file to the shell's own importer; the result lands on the app status line and in the world itself, not in a receipt here."
-	return "— no export has run on this route in this session. Nothing persists a run history (DM-12), so this starts empty at every launch rather than showing a remembered figure."
+	return "— no export has run on this route in this session. Run history is not kept, so this starts empty at every launch rather than showing a remembered figure."
 
 ## The newest run recorded for one route, or `{}`. `_runs` is session-scoped and
 ## shared across routes, so entries carry the route they belong to.
@@ -2410,7 +2410,7 @@ func _build_checks_pane() -> void:
 		_checks_last = {}
 		_col_header(col, "FINDINGS")
 		DccWidgets.note(col,
-			"This build's GDExtension predates the validator bindings (WorldGen::tl_list and WorldGen::as_validate). Nothing is reported below -- deliberately, rather than an all-clear, which a build that cannot ask would be unable to tell apart from a healthy library.")
+			"Validators are not available in this version of Cartalith. Nothing is reported below, on purpose: an all-clear could not be told apart from a healthy library.")
 		_col_header(col, "COVERAGE")
 		_checks_geometry_group(col)
 		return
@@ -2442,7 +2442,7 @@ func _checks_summary(col: Control, run: Dictionary) -> void:
 	l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.add_child(l)
 	DccWidgets.note(col,
-		"Nothing on this route needs a generated world: the travel library is stock-seeded from init() and the asset library is a session. All five validators are pure -- they read, and nothing here writes.")
+		"Nothing on this route needs a generated world: the travel library starts with its stock entries and the asset library belongs to the session. All five validators only read; nothing here writes.")
 
 ## The all-clear, with the counts. **Not an empty pane**: a blank body and a
 ## build that cannot ask look identical, and the difference between "nothing
@@ -2462,7 +2462,7 @@ func _checks_all_clear(col: Control, run: Dictionary) -> void:
 	body.add_child(DccTheme.mono_label("✓  every validator returned ok",
 		"good", DccTheme.FS_SMALL))
 	var detail := DccTheme.mono_label(
-		"%d travel definitions across four types, and the asset library's own AssetValidator.run() — 0 warnings."
+		"%d travel definitions across four types, and the asset library's own check — 0 warnings."
 			% int(run["defs"]), "text_faint", DccTheme.FS_MICRO)
 	detail.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -2661,7 +2661,7 @@ func _checks_actions() -> void:
 	## WorldGen::tl_list and WorldGen::as_validate.
 	run.tooltip_text = ("Re-checks all five travel and asset validators. Each is a pure check over state already in memory, so re-running them costs nothing and cannot fail differently."
 		if not run.disabled
-		else "This build's engine does not include the checks needed to run validators.")
+		else "Validators are not available in this version of Cartalith.")
 
 # ---------------------------------------------------------------------------
 # Export ▸ World Data -- the export raster and the channel atlas
@@ -2790,7 +2790,7 @@ func _build_wd_raster_column(col: Control, api: bool) -> void:
 
 	if not api:
 		DccWidgets.note(col,
-			"This build's GDExtension predates the export-raster binding (WorldGen::export_raster_png). Rebuild cartalith-godot to enable it.")
+			"Raster export is not available in this version of Cartalith.")
 		return
 
 	## `bakeRes` -- 2K / 4K / 8K, labelled the way the reference labels them.
@@ -2829,7 +2829,7 @@ func _build_wd_raster_column(col: Control, api: bool) -> void:
 	## own `layerBytes(mode, debug)` branches would have taken.
 	if not _bridge.world_gen.has_method("export_layer_previews"):
 		DccWidgets.note(col,
-			"This build's GDExtension predates the layer-preview binding (WorldGen::export_layer_previews). Rebuild cartalith-godot to enable it.")
+			"Layer previews are not available in this version of Cartalith.")
 		return
 	var gen := _bridge != null and _bridge.has_world
 	var layers_note := ""
@@ -2884,7 +2884,7 @@ func _build_wd_output_column(col: Control, api: bool) -> void:
 	if api and not est.is_empty():
 		var peak_row := _row(col, "Peak memory")
 		_well_label(peak_row, _fmt_bytes(int(est.get("peak_bytes", 0))),
-			"3 bytes per output pixel for the raster, 4 for the local-contrast pass' luma and 16 for its blur buffers -- 23 B/px, measured at 21.7. Reported by the binding, not modelled here -- at 16K and 32K the export is refused outright if the device cannot hold it.")
+			"3 bytes per output pixel for the raster, 4 for the local-contrast pass' luma and 16 for its blur buffers -- 23 B/px, measured at 21.7. Reported by the engine, not modelled here -- at 16K and 32K the export is refused outright if the device cannot hold it.")
 		var px_row := _row(col, "Pixels")
 		_well_label(px_row, "%.1f MP" % (float(est.get("pixels", 0)) / 1_000_000.0))
 
@@ -3327,13 +3327,13 @@ func _build_tiles_column(col: Control) -> void:
 
 	var fmt_row := _row(col, "Format")
 	_well_label(fmt_row, "RG16 .bin" + (" + PNG" if _tx_visual else ""),
-		"Every tile is written as a 16-bit RG height raster (tiles/refined_{row}_{col}_rg16.bin). With visual tiles on, a colour PNG is written alongside it. Both names, and tiles/index.json, come from cartalith_engine::region_export.")
+		"Every tile is written as a 16-bit RG height raster (tiles/refined_{row}_{col}_rg16.bin). With visual tiles on, a colour PNG is written alongside it. The tile list is tiles/index.json.")
 
 	_check(col, "Visual colour + hillshade tiles", _tx_visual, func():
 		_tx_visual = not _tx_visual
 		_rebuild_tile_export(),
 		"×2 files" if _tx_visual else "", true,
-		"region_export_tiles' own `visual` option -- the shaded colour raster render.rs draws, baked per tile at the world's real sea level. Off, only the RG16 height data is written.")
+		"The shaded colour raster the map draws, baked per tile at the world's real sea level. Off, only the RG16 height data is written.")
 
 	_check(col, "Gzip the height tiles", _tx_gzip, func():
 		_tx_gzip = not _tx_gzip
@@ -3345,7 +3345,7 @@ func _build_tiles_column(col: Control) -> void:
 		_tx_ridged = not _tx_ridged
 		_rebuild_tile_export(),
 		"", true,
-		"cartalith_terrain::amplify's `ridged` flag, the same detail pass the deep-zoom LOD tiles use. Off is the binding's own default.")
+		"Adds ridged detail, the same pass the deep-zoom tiles use. Off by default.")
 
 	_check(col, "Skip all-ocean tiles", false, func(): pass, "", false,
 		"No tile is skipped: export_region_tiles writes every cell of the cols × rows grid unconditionally. Detecting an all-ocean tile would need a per-tile sea test before the amplify pass, which the export path does not do.")
@@ -3388,7 +3388,7 @@ func _build_pyramid_rows(col: Control) -> void:
 
 	var fmt_row := _row(col, "Format")
 	_well_label(fmt_row, "PNG · tiles.json",
-		"Every tile is a colour + hillshade PNG of the bake's own pyramid tile at that address (cartalith_engine::slippy_export). tiles.json is a TileJSON 3.0.0 manifest for XYZ/TMS, with the zoom ladder under a cartalith key; WMTS gets the same manifest without the TileJSON claim, since TileJSON has no WMTS scheme.")
+		"Every tile is a colour + hillshade PNG of the bake's own pyramid tile at that address. tiles.json is a TileJSON 3.0.0 manifest for XYZ/TMS, with the zoom ladder under a cartalith key; WMTS gets the same manifest without the TileJSON claim, since TileJSON has no WMTS scheme.")
 
 	_check(col, "Retina @2x variants", _tx_retina, func():
 		_tx_retina = not _tx_retina
@@ -3424,7 +3424,7 @@ func _build_projection_column(col: Control, region: Dictionary) -> void:
 		_well_label(bounds_row, "%d %d · %d × %d cells" % [
 			int(region.get("x", 0)), int(region.get("y", 0)),
 			int(region.get("w", 0)), int(region.get("h", 0))],
-			"The live Region-select marquee (WorldGen::region_get). §4.5.1: the marquee and this route's bounds are two views of one rect, not two states.")
+			"The live Region-select marquee. The marquee and this route's bounds are two views of one rectangle.")
 		var km_row := _row(col, "Extent")
 		_well_label(km_row, "%.0f × %.0f km" % [
 			float(region.get("w_km", 0.0)), float(region.get("h_km", 0.0))])
@@ -3584,7 +3584,7 @@ func _build_vault_block(col: Control) -> void:
 	block.add_child(head)
 
 	var prose := DccTheme.label(
-		("Settlements, provinces and continents link to notes in this folder; the panel that owns those links is Records ▸ Markdown vault. What is missing HERE is the export half -- exported tiles carry no obsidian:// link and exported GeoJSON carries no note property (DM-14)."
+		("Settlements, provinces and continents link to notes in this folder; the panel that owns those links is Records ▸ Markdown vault. What is missing HERE is the export half -- exported tiles carry no obsidian:// link and exported GeoJSON carries no note property."
 			if bound else
 			"Connect any folder of Markdown (.md) notes -- Obsidian is one such folder, and nothing requires it -- and settlements, provinces and continents can be linked to notes in it. Cartalith reads only the folder you choose, and writes only where you tell it to."),
 		"text_ghost", DccTheme.FS_MICRO)
@@ -3674,7 +3674,7 @@ func _build_recent_runs(col: Control) -> void:
 	col.add_child(body)
 	if _runs.is_empty():
 		DccWidgets.note(body,
-			"No export has run in this session. Nothing persists a run history (DM-12), so this list starts empty every launch rather than showing the canvas's invented 14:02 · 62 MB.")
+			"No export has run in this session. Run history is not kept, so this list starts empty every launch rather than showing an invented figure.")
 		return
 	for r in _runs:
 		var run: Dictionary = r

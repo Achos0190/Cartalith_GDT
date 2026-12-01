@@ -1084,7 +1084,7 @@ const STORY_CHIP_CITY := 4  ## Open in city viewer….
 ## names the gap").
 const ADD_EVENT_TIP := "Records a conflict at the Timeline cursor's year: a battle or a siege here, or a front or an arrow starting here. Only these four kinds can be recorded -- free timeline events (a founding, a coronation) have no store yet."
 ## Reason Add event is unavailable on a build without the conflict store.
-const ADD_EVENT_NO_API := "This build of the engine has no conflict store (conflict_add)."
+const ADD_EVENT_NO_API := "Recording conflicts is not available in this version of Cartalith."
 ## Reason "Journey to here" is unavailable: no origin pending.
 const JOURNEY_TO_NO_ORIGIN := "Pick a start first: right-click it ▸ Plan journey from here (or arm the Route tool and click a first stop)."
 
@@ -2317,8 +2317,8 @@ func _lasso_discard() -> void:
 func _build_civilizations() -> void:
 	var cat := DccWidgets.category(self, "Populate", categories, true)
 	DccWidgets.note(DccWidgets.section(cat, "How people get placed"),
-		"Settlement placement is not a separate pass in this port: "
-		+ "compute_civilisation runs inside generate(), reading the finished "
+		"Settlement placement is not a separate pass: "
+		+ "civilisation is worked out while the world generates, reading the finished "
 		+ "terrain, climate and biome fields. So the act v3 draws here is "
 		+ "the WORLD dock ▸ Generate, and what is tunable is the placement model -- "
 		+ "biome carrying-capacity, the imperial-seat tier, village seeding, "
@@ -2501,7 +2501,7 @@ func _fill_territories(parent: Control) -> void:
 	var gen_prov := DccWidgets.action(pol, "Generate provinces", _recompute_civ)
 	DccWidgets.as_command(gen_prov, "generate_provinces")
 	gen_prov.disabled = not bridge.has_world
-	gen_prov.tooltip_text = ("The reference's province generator. Same one call: Recompute "
+	gen_prov.tooltip_text = ("The original's province generator. Same one call: Recompute "
 		+ "civilisation rebuilds the province partition and reports how many it produced. "
 		+ "Their map tint is a separate switch — Cartography ▸ Political display.")
 	DccWidgets.note(pol,
@@ -3083,8 +3083,8 @@ func _on_compute_regional_population() -> void:
 		## Two different causes, and the old text asserted the wrong one
 		## whenever the binding was the missing half rather than the world.
 		_regional_pop_note.text = ("No world yet." if not bridge.has_world
-			else "This build's engine has no civ_regional_population binding -- the "
-				+ "native library is older than this shell.")
+			else "Regional population is not available in this version of Cartalith. "
+				+ "Update Cartalith to use it.")
 		return
 	var total := int(r.get("total", 0))
 	var land := int(r.get("land_km2", 0))
@@ -3190,8 +3190,8 @@ func _build_settlement_diagnostics(parent: Control) -> void:
 	var cards := bridge.settlement_diagnostics(indices)
 	if cards.is_empty():
 		DccWidgets.note(sec,
-			"This build's engine has no settlement_diagnostics binding -- the native "
-			+ "library is older than this shell.")
+			"Settlement diagnostics are not available in this version of Cartalith. "
+			+ "Update Cartalith to use them.")
 		return
 
 	DccWidgets.note(sec,
@@ -3443,7 +3443,7 @@ func _build_settlement_vault(parent: Control) -> void:
 	else:
 		DccWidgets.note(sec,
 			"Backlinks and unlinked mentions are not indexed for this vault yet "
-			+ "(GUI_GAP_REGISTER.md VA-01). Build the index once from the vault "
+			+ "Build the index once from the vault "
 			+ "panel above and a settlement's place editor shows what points at it; "
 			+ "after that a refresh only re-opens the notes that changed.")
 
@@ -3773,8 +3773,8 @@ func _fill_culture(parent: Control) -> void:
 	var cultures := _cultures()
 	if cultures.is_empty():
 		DccWidgets.note(sec,
-			"This build's engine has no get_cultures() binding -- the native library "
-			+ "is older than this shell. Rebuild and re-export before treating the "
+			"Cultures are not available in this version of Cartalith. "
+			+ "Update Cartalith before treating the "
 			+ "empty list as a missing feature.")
 		return
 
@@ -3813,7 +3813,7 @@ func _fill_culture(parent: Control) -> void:
 		+ "Three things read it: the settlement name pool (_civSettleName), the "
 		+ "roster's Territory fit verdict, and faction relations -- two factions "
 		+ "sharing a culture score one point of affinity toward each other "
-		+ "(relations.rs), which is what puts a culture in Relationships above.")
+		+ "(the relations code), which is what puts a culture in Relationships above.")
 	## Inside Profiles, where it was before Ruling L: the tree's L222 lists it
 	## beside `Profiles → per-culture`, but `X → Y` there means "X holds Y" and
 	## cannot show a second child, no `◄` marks a move, and "What changed" does
@@ -3978,8 +3978,8 @@ func _religion_head_refresh(places: Array, state: String) -> void:
 func _religion_state(places: Array) -> Dictionary:
 	if not bridge.has_belief_api():
 		return {"state": "no_binding", "reason":
-			"This build's engine has no civ_belief_run() binding -- the native library is "
-			+ "older than this shell. Rebuild and re-export before treating the missing "
+			"Faith runs are not available in this version of Cartalith. "
+			+ "Update Cartalith before treating the missing "
 			+ "readout as a missing feature."}
 	if places.is_empty():
 		return {"state": "no_world", "reason": "No settlements -- generate a world first."}
@@ -4582,7 +4582,7 @@ func _religion_table(parent: Control, rows: Array, total: int) -> void:
 		+ "table; it is dashed for the unaffiliated row and for a faith whose profile names "
 		+ "no category (The Covenant: its source names no institution). TREND is dashed "
 		+ "because the belief layer keeps no history to compare a share against — "
-		+ "civ_belief_run() reports the run it just made and a Timeline snapshot restores "
+		+ "a faith run reports only the run it just made and a Timeline snapshot restores "
 		+ "territory only. Neither dash is a zero and neither is guessed.")
 
 ## Key -> the engine's TYPE word, for every built-in religion whose profile has
@@ -4826,7 +4826,7 @@ func _religion_diverged_rows(parent: Control, places: Array, faiths: PackedStrin
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.tooltip_text = ("Pin this settlement in the right dock (same as clicking it on the "
 			+ "map). Which of the two a faction's religion IS has not been decided -- "
-			+ "RELIGION_DIFFUSION_SCOPE.md section 4 -- so neither is called the wrong one.")
+			+ "so neither is called the wrong one.")
 
 ## Pin a settlement in the right dock, exactly as `_settlement_row` does.
 ##
@@ -5053,7 +5053,7 @@ func _religion_faction_row(parent: Control, row: Dictionary, people: Dictionary,
 				% [_faction_religion_label(row), _religion_label(plurality)]
 				+ "two a faction's religion IS has not been decided -- the dropdown stays "
 				+ "authoritative for diplomacy (relations.rs' religion term reads the flag, "
-				+ "not this) and RELIGION_DIFFUSION_SCOPE.md section 4 is where the choice "
+				+ "not this), and this is not where the choice "
 				+ "is made.")
 	parent.add_child(box)
 
@@ -5682,7 +5682,7 @@ static func _lm_limit_why(raw: String) -> String:
 		return String(LM_LIMIT_WHY[k])
 	if raw.strip_edges().is_empty():
 		return "The engine gave no limiting reason for this type."
-	return ("This build's engine gave \"%s\" as the limiting reason and this "
+	return ("The engine gave \"%s\" as the limiting reason and this "
 		+ "panel has no wording for it; the funnel is the arithmetic it came "
 		+ "from.") % raw.strip_edges()
 
@@ -5806,14 +5806,14 @@ func _lm_not_built(parent: Control) -> void:
 	if has_api:
 		DccWidgets.note(sec,
 			"The landmark bridge is here and it reports no types at all. That is "
-			+ "an empty vocabulary, not an empty world: landmark_kinds() is the "
+			+ "an empty vocabulary, not an empty world: the landmark type list is the "
 			+ "type table and it does not depend on a world existing, so an empty "
-			+ "one means the engine side is not finished rather than that there is "
+			+ "one means landmarks are not available in this version of Cartalith rather than that there is "
 			+ "nothing to place.")
 	else:
 		DccWidgets.note(sec,
-			"The panel is built; the engine binding is not. EngineBridge carries no "
-			+ "landmark_kinds(), so there is no type vocabulary to draw rows from, "
+			"The panel is built; landmarks are not available in this version of Cartalith. There is no "
+			+ "landmark type list, so there is no vocabulary to draw rows from, "
 			+ "no caps to write and no pass to run. Every control this category "
 			+ "would hold is withheld rather than drawn inert.")
 	DccWidgets.note(sec,
@@ -6344,8 +6344,8 @@ func _lm_run() -> void:
 		b.text = "Run landmark pass"
 	if _lm_run_note != null and is_instance_valid(_lm_run_note):
 		if r.is_empty():
-			_lm_run_note.text = ("No pass ran: this build's EngineBridge has no "
-				+ "landmark_run(). Nothing was changed.")
+			_lm_run_note.text = ("No pass ran: landmark runs are not available in this version of Cartalith. "
+				+ "Nothing was changed.")
 		elif not bool(r.get("ok", false)):
 			_lm_run_note.text = "Not run. %s" % String(r.get("error", "Unknown reason."))
 		else:
@@ -6593,7 +6593,7 @@ func _lm_show_chip(row: Control, n: int) -> void:
 		var off := DccWidgets.chip(row, "No rejects to show", Callable())
 		off.disabled = true
 		off.tooltip_text = ("This type produced no rejected candidate with a "
-			+ "position in the last pass. landmark_rejects() lists the score, "
+			+ "position in the last pass. The rejection list covers the score, "
 			+ "spacing and cap rejections; it deliberately does not list the "
 			+ "constraint bucket -- \"this cell is not a waterfall\", counted per "
 			+ "scanned cell, millions of them at this grid size -- and the funnel "
@@ -6685,7 +6685,7 @@ func _lm_refresh_headroom() -> void:
 	var h := _lm_headroom()
 	if h.is_empty():
 		_lm_head_note.text = ("Caps total %d. The packing estimate and the last " % _lm_caps_total()
-			+ "run's total are not reported by this build's bridge, so this line "
+			+ "run's total are not reported by this version of Cartalith, so this line "
 			+ "carries the one figure it can stand behind.")
 		return
 	_lm_head_note.text = ("caps total %d · room for about %d at this spacing · "
@@ -7409,7 +7409,7 @@ static func _military_basis_text(data: Dictionary) -> String:
 			+ "government are today's (this year did not record them). ")
 	else:
 		text += ("Ag-tech, government and the place editor's overrides are today's: "
-			+ "this year was recorded before they were kept with it (MILITARY_MANPOWER_SCOPE.md §5.7). ")
+			+ "this year was recorded before they were kept with it. ")
 	return text + "Edits made since a year was recorded are not in its reading until you record it again."
 
 ## The one line that says what year the headcounts below are, per
@@ -7429,7 +7429,7 @@ static func _military_reading_text(data: Dictionary, cursor: int) -> String:
 				+ "rebuilt on this map's grid.") % [cursor, int(data.get("year_in_force", cursor))]
 		"live":
 			return "Reading: the world as it stands -- no year is recorded yet."
-	return "Reading: unknown (this build's engine has no year-aware military summary)."
+	return "Reading: unknown (a year-aware military summary is not available in this version of Cartalith)."
 
 ## One settlement's MM-6 garrison as a row: `{value, why, ok}`, from
 ## `civ_settlement_garrison(tid, year)`. Shared by the right dock and the place
@@ -7441,18 +7441,18 @@ static func garrison_row(g: Dictionary, cursor: int) -> Dictionary:
 		when = "year %d, the record in force at the cursor's %d" % [int(g.get("year_in_force", cursor)), cursor]
 	if g.is_empty():
 		return {"value": "—", "ok": false,
-			"why": "No garrison figure: no world yet, or this build's engine has no civ_settlement_garrison()."}
+			"why": "No garrison figure: no world yet, or garrisons are not available in this version of Cartalith."}
 	## Ruling GI: in a world with no faction the figure is the settlement's own (`loose`), not a share.
 	if g.has("garrison") and bool(g.get("loose", false)):
 		return {"value": _head(float(g["garrison"])), "ok": true,
 			"why": ("Read at %s. Its own garrison: there are no factions, so no faction army is split; "
 				+ "this is the standing army the manpower model gives a polity of this one settlement "
-				+ "(Ruling GI). Where it is quartered, not a deployment.") % when}
+				+ "Where it is quartered, not a deployment.") % when}
 	if g.has("garrison"):
 		return {"value": _head(float(g["garrison"])), "ok": true,
 			"why": ("Read at %s. %.1f%% of its faction's standing army of %s, by population, "
 				+ "walls and capital (×%.2f) and border exposure %.2f -- "
-				+ "MILITARY_MANPOWER_SCOPE.md §5.6. Where the army is quartered, not a deployment.") % [
+				+ "Where the army is quartered, not a deployment.") % [
 				when, 100.0 * float(g.get("garrison_share", 0.0)),
 				_head(float(g.get("faction_garrison", 0))),
 				float(g.get("garrison_multiplier", 1.0)), float(g.get("border_exposure", 0.0))]}
@@ -7921,8 +7921,8 @@ func _fill_relationships(parent: Control) -> void:
 	DccWidgets.note(gaps,
 		"Treaties · vassalage · diplomacy actions · change over time  ·  needs a decision\n"
 		+ "Three unanswered questions rather than one gap: who acts, on what clock, "
-		+ "and what a treaty does to the map (GUI_GAP_REGISTER.md CV-26, narrowed "
-		+ "to exactly these). Vassalage and alliances under v3's Politics are the "
+		+ "and what a treaty does to the map. "
+		+ "Vassalage and alliances under v3's Politics are the "
 		+ "same open question.\n"
 		+ "The standing between every pair is derived and live above -- a reading "
 		+ "of the world as it is, which stops short of anything anyone did.")
@@ -8363,11 +8363,11 @@ func _build_timeline_filters(body: Control) -> void:
 func _build_politics_gaps(body: Control) -> void:
 	var sec := DccWidgets.section(body, "Not built")
 	DccWidgets.note(sec,
-		"Vassalage, alliances and rivalries over time (GUI_GAP_REGISTER.md "
-		+ "CV-26). The standing between two factions is derived and live -- "
-		+ "cartalith-civ's relations.rs builds exactly that edge, and "
+		"Vassalage, alliances and rivalries over time. "
+		+ "The standing between two factions is derived and live -- "
+		+ "the relations code builds exactly that edge, and "
 		+ "Relationships above draws it for every pair. What no recorded year "
-		+ "carries is a snapshot of it: civ_year_diff() records which settlements "
+		+ "carries is a snapshot of it: the year record keeps which settlements "
 		+ "exist and who holds which cell, while a relation is recomputed from the "
 		+ "world as it stands, stored nowhere, with no transition over time to "
 		+ "record. The whole finding is under Relationships above.")

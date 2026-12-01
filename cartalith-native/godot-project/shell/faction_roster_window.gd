@@ -1486,8 +1486,8 @@ func _build_faith_group(pane: VBoxContainer) -> void:
 
 	if not bridge.has_belief_api():
 		DccWidgets.note(sec,
-			"This build's engine has no belief-model binding, so there is no per-faith readout. "
-			+ "Rebuild the native library before treating it as a missing feature.")
+			"Faith readouts are not available in this version of Cartalith. "
+			+ "Update Cartalith to see them.")
 		return
 	if places.is_empty():
 		DccWidgets.note(sec, "No settlements -- generate a world first.")
@@ -3076,7 +3076,7 @@ func _fill_culture_card(key: String) -> void:
 	## 2026-10-05 against `cartalith-urban/src/rules.rs`: it resolves exactly two
 	## named profiles, "medieval" and "venus".
 	DccWidgets.note(host,
-		"Settlement Style is not part of culture: a settlement's built form (streets, parcels, walls) is a separate axis from naming, and is not assignable per faction. cartalith-urban resolves two named profiles, \"medieval\" and \"venus\", chosen per generation call and stored on no faction or settlement.")
+		"Settlement Style is not part of culture: a settlement's built form (streets, parcels, walls) is a separate axis from naming, and is not assignable per faction. Cartalith has two named profiles, \"medieval\" and \"venus\", chosen each time a town is generated and stored on no faction or settlement.")
 
 
 ## Reroll settlement `idx`'s name from its faction's culture pool, then bring

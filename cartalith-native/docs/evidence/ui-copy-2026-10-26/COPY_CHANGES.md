@@ -332,3 +332,208 @@ Verification:
 Screenshots (`docs/evidence/ui-copy-2026-11-12/before` and `after`, files `third_*`): Assistant sheet, Assistant settings, New World, search at 393x852; vault Properties at 1080x2340 touch (about 384x832 dp; the vault side panel text was already plain, so before and after are byte-identical, as are the search shots, which have no changed string). The quick drawer's before/after are `cq6_393x852_03_drawer_open.png` from `_quickbar_phone_probe` (`qbp_drawer_open.png` and `qbp_customise_pinned.png`, before and after). The Assistant settings page shows no clipping at 393x852 after the change.
 
 Left: `_deadwire_teeth.gd`'s fixture tooltip still says `Not in this build.` (a test double, never shown); the landmark context card's section-sign references (another lane's surface); the unread third field of the phone gesture rows; the long safety previews in the Assistant window, left whole on purpose; ordinary developer-facing code comments are unchanged.
+
+---
+
+# Fourth pass, 2026-12-01
+
+Same rules as the third pass (plain, short, user-facing; no ruling, milestone, document, section-sign or symbol names; no
+build or binary talk; a feature the running app cannot offer says "not available in this version of Cartalith"). This pass
+took the surfaces the third pass left, found by scanning every string literal in `shell/**/*.gd` (comments excluded) for
+section signs, ruling and backlog ids, document names, `cartalith-*` / `cartalith_*` crate names, "this build", "binding",
+"rebuild" and `foo()` call syntax: the landmark context card's section references in `right_dock.gd`, the Data manager's
+route notes, the Journey planner and Travel library tips, the CIVIL, CARTO and WORLD workspace notes, the New World and
+Place editor tooltips, the menu tips and the "this build's engine has no X" family outside `engine_bridge.gd`.
+
+**Method, so it can be repeated.** Every edit is a literal-for-literal replacement in a script that (1) asserts the old text
+occurs exactly once in its file, (2) strips every string literal from the old and the new file with a GDScript-aware
+tokenizer and requires the remainder to be identical, so a changed `.gd` equals `HEAD` outside string literals (24 of 24
+files), and (3) greps the probes, tools and `.py` files for the old text. Nothing was pinned except
+`_newworld_rules_probe.gd`, which asserts `made by this build's generation rules` twice; its two literals were re-pointed
+with the same script. Every touched `.gd` parses clean under `godot --headless --check-only` (4.7.2; the class cache and the
+debug DLL were copied into the worktree).
+
+Not changed on purpose, and not touched because another lane holds them: `engine_bridge.gd` and `viewport_host.gd`;
+`diagnostic_report.gd` (a developer report, its symbol names are its content); the `view3d_*` and `undo_group.gd` reason
+strings (developer-facing, probe-read); `menus.gd`'s `PHONE_ABSENT` table (a reader's table, not on-screen text); the
+unread third field of the phone gesture rows; the long safety previews in the Assistant window; the Data manager's long
+"gap" reason on the validation row and `world_workspace.gd`'s long Koppen gap note (whole paragraphs, to be rewritten with
+their rows rather than trimmed); and ordinary developer-facing code comments. Probes were not run for this pass: only
+strings changed, no logic, and no probe pins any of them but the one re-pointed above.
+
+| Surface | Before | After |
+|---|---|---|
+| Shell status | made by this build's generation rules (%s%s differed | made with the current generation rules (%s%s differed |
+| Shell status | String(r.get("message", "this build has no city-states.")) | String(r.get("message", "city-states are not available in this version of Cartalith.")) |
+| Shell status | "this build cannot open the share sheet; the project is saved at %s" | "sharing is not available here; the project is saved at %s" |
+| Shell status | return "this build cannot open the share sheet" | return "sharing is not available here" |
+| Shell status | "Defaults derive from OS.get_user_data_dir() -- §2.1's own \"~/Cartalith/...\" paths are macOS-flavored prose that does not hold on every platform this shell runs on." | "Defaults follow this device's own user-data folder, so the paths differ by platform." |
+| Asset library | (the Custom set Pins, Ruling FP). Capacity and fill counts shown here are both real. | (the Custom set Pins). Capacity and fill counts shown here are live. |
+| Asset library | Variants are chosen by weight at render time (AS-14) -- there is no \"active\" one. | Variants are chosen by weight when the map is drawn -- there is no \"active\" one. |
+| Asset library | "AS-14: the renderer picks a variant by weight, so this strip | "The map picks a variant by weight, so this strip |
+| Asset library | %d variants stored; the renderer picks one by weight (AS-14). The preview | %d variants stored; the map picks one by weight. The preview |
+| Command index | why = "Not available in this build." | why = "Not available in this version of Cartalith." |
+| Quick bar file | The file was made by a newer build (layout version %d); this build reads up to %d. | The file was made by a newer version of Cartalith (layout version %d); this version reads up to %d. |
+| Data manager | "This build's engine predates the export colour-space option: rebuild cartalith-godot to embed a Display P3 profile."  ## Shown when the engine build lacks the colour-space export option. | "A Display P3 profile cannot be embedded: that option is not available in this version of Cartalith."  ## Shown when the engine build lacks the colour-space export option. |
+| Data manager | "This build's GDExtension predates the heightmap-import binding (WorldGen::import_heightmap). Rebuild cartalith-godot to enable it." | "Heightmap import is not available in this version of Cartalith." |
+| Data manager | "This build's GDExtension predates the validator bindings (WorldGen::tl_list and WorldGen::as_validate). Nothing is reported below -- deliberately, rather than an all-clear, which a build that cannot ask would be unable to tell apart from a healthy library." | "Validators are not available in this version of Cartalith. Nothing is reported below, on purpose: an all-clear could not be told apart from a healthy library." |
+| Data manager | "This build's engine does not include the checks needed to run validators." | "Validators are not available in this version of Cartalith." |
+| Data manager | "This build's GDExtension predates the export-raster binding (WorldGen::export_raster_png). Rebuild cartalith-godot to enable it." | "Raster export is not available in this version of Cartalith." |
+| Data manager | "This build's GDExtension predates the layer-preview binding (WorldGen::export_layer_previews). Rebuild cartalith-godot to enable it." | "Layer previews are not available in this version of Cartalith." |
+| Data manager | -- routed here per §9, not reimplemented." | -- a shortcut to the same dialog." |
+| Data manager | Routes to Assets ▸ Import asset pack .zip… -- §2.4's own table calls this item a shortcut, not a second implementation." | A shortcut to Assets ▸ Import asset pack .zip…." |
+| Data manager | Routes to the Asset library window's own Export pack .zip… (Assets ▸ ⧉ Asset library, §8's window bar) -- real (as_export_pack_bytes -> archive::write_pack)." | A shortcut to the Asset library window's Export pack .zip… (Assets ▸ ⧉ Asset library)." |
+| Data manager | Nothing persists a run history (DM-12), so this starts empty at every launch rather than showing a remembered figure." | Run history is not kept, so this starts empty at every launch rather than showing a remembered figure." |
+| Data manager | Nothing persists a run history (DM-12), so this list starts empty every launch rather than showing the canvas's invented 14:02 · 62 MB." | Run history is not kept, so this list starts empty every launch rather than showing an invented figure." |
+| Data manager | Both names, and tiles/index.json, come from cartalith_engine::region_export." | The tile list is tiles/index.json." |
+| Data manager | "cartalith_terrain::amplify's `ridged` flag, the same detail pass the deep-zoom LOD tiles use. Off is the binding's own default." | "Adds ridged detail, the same pass the deep-zoom tiles use. Off by default." |
+| Data manager | at that address (cartalith_engine::slippy_export). tiles.json | at that address. tiles.json |
+| Data manager | "The live Region-select marquee (WorldGen::region_get). §4.5.1: the marquee and this route's bounds are two views of one rect, not two states." | "The live Region-select marquee. The marquee and this route's bounds are two views of one rectangle." |
+| Data manager | exported GeoJSON carries no note property (DM-14)." | exported GeoJSON carries no note property." |
+| Data manager | const LAYER_NOTE := "region_export_tiles bakes elevation (RG16) and, with visual tiles on, a hillshade computed from the tile's own heights (render_height_tile_rgba) -- nothing else. The political tint is lib.rs's territory_texture() on its own layer, labels, icons and rivers are map_overlay.gd Control draws; none of them is a raster stage the tile writer could switch on. Compositing them into a tile means rasterising overlay geometry, which is CA-04's separable-layer work and not a switch here." | const LAYER_NOTE := "Tiles carry elevation (RG16) and, with visual tiles on, a hillshade computed from the tile's own heights -- nothing else. The political tint, labels, icons and rivers are drawn by the map view, and none of them is a raster stage a tile could switch on. Adding them to a tile means rasterising that geometry, which is separate work and not a switch here." |
+| Data manager | const GIS_FORMAT_NOTE := "GeoJSON is the only entity document this engine writes: cartalith_engine::geojson is the whole of it, and it emits a FeatureCollection or nothing. Nothing in the workspace writes settlements, ways or factions as a plain JSON document or as CSV -- the only CSV anywhere is cartalith-assets' pack.csv manifest reader (parse_pack_csv), which is an asset-pack input rather than an export. Either format would be a new writer, not a switch on this row." | const GIS_FORMAT_NOTE := "GeoJSON is the only entity document Cartalith writes, and it emits a FeatureCollection or nothing. Settlements, ways and factions are not written as plain JSON or as CSV -- the only CSV the app handles is an asset pack's pack.csv manifest, which is an import rather than an export. Either format would be a new writer, not a switch on this row." |
+| Data manager | index.json (cartalith_io::build_tile_manifest) instead of one file. | index.json instead of one file. |
+| Data manager | unlike the reference, which re-renders per tile because a browser canvas has a hard area cap no native build has." | unlike the original, which re-renders per tile because a browser canvas has a hard area cap that the desktop and Android apps do not have." |
+| Data manager | the DM-10 register row moved there, so it no longer reads (C) here.)"} | that check moved there.)"} |
+| Faction roster | "This build's engine has no belief-model binding, so there is no per-faith readout. " | "Faith readouts are not available in this version of Cartalith. " |
+| Faction roster | "Rebuild the native library before treating it as a missing feature.") | "Update Cartalith to see them.") |
+| Faction roster | cartalith-urban resolves two named profiles, \"medieval\" and \"venus\", chosen per generation call and stored on no faction or settlement. | Cartalith has two named profiles, \"medieval\" and \"venus\", chosen each time a town is generated and stored on no faction or settlement. |
+| Generation info | "(get_params() unavailable -- built against an older binary.)" | "(settings not available in this version of Cartalith.)" |
+| Journey planner | "This build's engine has no journey planner bindings." | "The journey planner is not available in this version of Cartalith." |
+| Journey planner | JpParty has four fixed species slots (donkey/mule/camel/horse) and no generic animal-count map, so a wholly new species has nowhere to sit. | A party has four fixed species slots (donkey, mule, camel, horse), so a wholly new species has nowhere to sit. |
+| Journey planner | TRAVEL_LIBRARY_SPEC.md §3.1 carries no fields for either. | the Travel library has no fields for either. |
+| Journey planner | (§3.1 'usable as a mount'). | (those marked usable as a mount). |
+| Journey planner | One limit worth knowing: §3.3 has no per-water-type blacklist field | One limit worth knowing: the Travel library has no per-water-type blacklist field |
+| Journey planner | (§3.4: party-form values only | (party-form values only |
+| Menus | "This build of the engine has no save writer." | "Saving is not available in this version of Cartalith." |
+| Menus | "domain (§2.2), and WORLD's selectable set | "domain, and WORLD's selectable set |
+| Menus | Scoped to the active domain (§2.2) -- in WORLD it takes | Scoped to the active domain -- in WORLD it takes |
+| Menus | Scoped to the active domain (§2.2) -- in CARTO it takes | Scoped to the active domain -- in CARTO it takes |
+| Menus | "This build's engine has no undo bindings." | "Undo is not available in this version of Cartalith." |
+| Name styles | "This build of the engine has no name styles." | "Name styles are not available in this version of Cartalith." |
+| Name styles | "No sample: this build of the engine does not know that style." | "No sample: this version of Cartalith does not know that style." |
+| New World | A new world is made by this build's generation rules. Opening a world made by an older build, or saved | A new world is made by the current generation rules. Opening a world made by an older version, or saved |
+| New World | and Create puts them back to this build's. A rule you set | and Create puts them back to the current ones. A rule you set |
+| New World | The reference's own CIV_FACTIONS carries six. | The original carries six. |
+| New World | the city-state spheres cover them (Ruling HK). | the city-state spheres cover them. |
+| New World | "Create uses this build's generation rules, not the open world's: %s." | "Create uses the current generation rules, not the open world's: %s." |
+| Place editor | "Not built here, each for a stated reason: Category | "Not available here, each for a stated reason: Category |
+| Place editor | the inline town-layout thumbnail (UM-03) " | the inline town-layout thumbnail " |
+| Place editor | "Polity changed; borders not moved -- this engine build predates the polity move." | "Polity changed; borders not moved -- moving borders is not available in this version of Cartalith." |
+| Place editor | -- no civ_connect_place_to_network binding; | -- not available in this version of Cartalith; |
+| Right dock | "tip": "The LEGACY label: buildLithology() evaluated at this one cell, from the finished (eroded) terrain and present rainfall. The civilisation layer still reads it until the geology build's final milestone. It is not the rock model -- see Rock (surface) below. Strictly per-cell, so it is called on one-element slices rather than restating any of its golden-tested branches here."} | "tip": "The older rock label, worked out at this one cell from the finished (eroded) terrain and present rainfall. The civilisation layer still reads it. It is not the rock model -- see Rock (surface) below."} |
+| Right dock | which this build cannot do " + | which cannot be done " + |
+| Right dock | format does not store them (SAVEFILE_COMPAT.md §16.2), so an opened " | format does not store them, so an opened " |
+| Right dock | "This build's engine is older than this shell and cannot report religion " + | "This version of Cartalith cannot report religion " + |
+| Right dock | "yet. That is a build state, not a world with no faiths in it -- rebuild " + | "yet. That does not mean the world has no faiths -- update " + |
+| Right dock | "and re-export the native library.") | "Cartalith to see them.") |
+| Right dock | it is not an unbuilt milestone. (An engine older than this shell exports no " | it is not a missing feature. (An older version of Cartalith exports no " |
+| Right dock | (SAVEFILE_COMPAT.md section 16.2). They are omitted rather than " | They are omitted rather than " |
+| Right dock | year %d's reading (§5.6): the defenders at the start. The siege ring does not scale with it -- nothing in the scope relates a siege line's length to the number inside." | year %d's reading: the defenders at the start. The siege ring does not scale with it -- a siege line's length is not related to the number inside." |
+| Right dock | "LANDMARK_GENERATION_RESEARCH.md §23's hierarchy. On the map | "The landmark class hierarchy. On the map |
+| Right dock | "§24's emergent importance, 0..1 | "Emergent importance, 0..1 |
+| Right dock | "§17's suitability score, 0..1 | "Suitability score, 0..1 |
+| Right dock | "Research §25's lifecycle as the world stands | "The lifecycle as the world stands |
+| Right dock | "cartalith_civ::relations::stance_for() and are not restated here -- this " | "the relations code and are not restated here -- this " |
+| Right dock | "No flora roster: cartalith-civ's wildlife model assigns | "No flora roster: Cartalith's wildlife model assigns |
+| Right dock | "Would hold the previous ramp for an A/B toggle -- §1.9's own \"(mock)\" caption in the design file. No such store exists here." | "Would hold the previous ramp for an A/B toggle. Not available yet." |
+| Right dock | "A ramp needs at least two stops (§1.9's own refusal toast)." | "A ramp needs at least two stops." |
+| Rock paint | "Paint rock into the geology column (GF-8). Commit | "Paint rock into the geology column. Commit |
+| Tool bar | "The canvas's Water is not a paintable layer -- it has no override array for a dab to write into -- and Mask has no engine channel. These three are `PaintTarget`'s own list, read live; Rock (GF-8) bakes | "Water is not a paintable layer -- there is nothing for a dab to write into -- and Mask has no channel. These three are the paint targets the app actually offers; Rock bakes |
+| Tool bar | "This build's engine has no measure_section/area/radius/vertical binding." | "Measuring is not available in this version of Cartalith." |
+| Tool bar | "This build of the app is missing the cross-section feature -- rebuild it to enable this." | "Cross-sections are not available in this version of Cartalith." |
+| Travel library | jp_compute resolves a vessel by NAME through vessel_overrides -> vessel_resolver_fn, so speed, hold, crew and water rating drive the water legs. | The planner looks a vessel up by name, so its speed, hold, crew and water rating drive the water legs. |
+| Travel library | One limit worth knowing: §3.3 has no per-water-type blacklist field | One limit worth knowing: the Travel library has no per-water-type blacklist field |
+| CARTO workspace | "usage tiers (cartalith_civ::WayType) plus hand-drawn ancient routes. " | "usage tiers plus hand-drawn ancient routes. " |
+| CARTO workspace | "CIV_LOD_ROAD, the reference's own per-type zoom ladder (GUI_GAP_REGISTER.md CA-18): tracks and ancient routes | "The original's per-type zoom ladder: tracks and ancient routes |
+| CARTO workspace | "Border line width and style (GUI_GAP_REGISTER.md CA-17). The faction " | "Border line width and style. The faction " |
+| CARTO workspace | "(GUI_GAP_REGISTER.md CA-16). Width and opacity under Ways | "Width and opacity under Ways |
+| CARTO workspace | five per-type styles under them are ported literals (§36), and making " | five per-type styles under them are fixed, and making " |
+| CARTO workspace | "Per-layer opacity, blend mode and order (GUI_GAP_REGISTER.md CA-04) are " | "Per-layer opacity, blend mode and order are " |
+| CARTO workspace | lists have none at all (GUI_GAP_REGISTER.md CA-18) -- a per-layer " | lists have none at all -- a per-layer " |
+| CARTO workspace | overlay passes are not. CA-04 landed for the terrain raster's three " | overlay passes are not. Per-layer ordering exists for the terrain raster's three " |
+| CARTO workspace | "other by cartalith-civ's labels.rs label_cull_rect, the labelling pass " | "other, and the labelling pass " |
+| CARTO workspace | "which is the half of CA-04 the 2026-09-03 raster stack did not do.\n" | "which the raster stack does not do.\n" |
+| CARTO workspace | "no icon families in this build" | "no icon families available" |
+| CARTO workspace | "no style presets in this build" | "no style presets available" |
+| CARTO workspace | "This build's engine cannot say which role a placed label is in, so there is nothing to apply to." | "This version of Cartalith cannot say which role a placed label is in, so there is nothing to apply to." |
+| CARTO workspace | "This build's engine has no generated placement pass " | "Generated icon placement is not available in this version of Cartalith, " |
+| CARTO workspace | + "(icon_placement_families is absent), so the controls below are " | + "so the controls below are " |
+| CARTO workspace | "Real, bundled faces this build can render a label in. | "The bundled faces a label can be drawn in. |
+| CIVIL workspace | "This build of the engine has no conflict store (conflict_add)." | "Recording conflicts is not available in this version of Cartalith." |
+| CIVIL workspace | "The reference's province generator. Same one call: | "The original's province generator. Same one call: |
+| CIVIL workspace | else "This build's engine has no civ_regional_population binding -- the " | else "Regional population is not available in this version of Cartalith. " |
+| CIVIL workspace | + "native library is older than this shell.") | + "Update Cartalith to use it.") |
+| CIVIL workspace | "This build's engine has no settlement_diagnostics binding -- the native " | "Settlement diagnostics are not available in this version of Cartalith. " |
+| CIVIL workspace | + "library is older than this shell.") | + "Update Cartalith to use them.") |
+| CIVIL workspace | "(GUI_GAP_REGISTER.md VA-01). Build the index once | "Build the index once |
+| CIVIL workspace | "This build's engine has no get_cultures() binding -- the native library " | "Cultures are not available in this version of Cartalith. " |
+| CIVIL workspace | + "is older than this shell. Rebuild and re-export before treating the " | + "Update Cartalith before treating the " |
+| CIVIL workspace | "This build's engine has no civ_belief_run() binding -- the native library is " | "Faith runs are not available in this version of Cartalith. " |
+| CIVIL workspace | + "older than this shell. Rebuild and re-export before treating the missing " | + "Update Cartalith before treating the missing " |
+| CIVIL workspace | "RELIGION_DIFFUSION_SCOPE.md section 4 -- so neither is called the wrong one.") | "so neither is called the wrong one.") |
+| CIVIL workspace | not this) and RELIGION_DIFFUSION_SCOPE.md section 4 is where the choice " | not this), and this is not where the choice " |
+| CIVIL workspace | "This build's engine gave \"%s\" as the limiting reason and this " | "The engine gave \"%s\" as the limiting reason and this " |
+| CIVIL workspace | ("No pass ran: this build's EngineBridge has no " | ("No pass ran: landmark runs are not available in this version of Cartalith. " |
+| CIVIL workspace | + "landmark_run(). Nothing was changed.") | + "Nothing was changed.") |
+| CIVIL workspace | run's total are not reported by this build's bridge, so this line " | run's total are not reported by this version of Cartalith, so this line " |
+| CIVIL workspace | before they were kept with it (MILITARY_MANPOWER_SCOPE.md §5.7). ") | before they were kept with it. ") |
+| CIVIL workspace | "Reading: unknown (this build's engine has no year-aware military summary)." | "Reading: unknown (a year-aware military summary is not available in this version of Cartalith)." |
+| CIVIL workspace | "No garrison figure: no world yet, or this build's engine has no civ_settlement_garrison()." | "No garrison figure: no world yet, or garrisons are not available in this version of Cartalith." |
+| CIVIL workspace | + "(Ruling GI). Where it is quartered, not a deployment.") % when} | + "Where it is quartered, not a deployment.") % when} |
+| CIVIL workspace | + "MILITARY_MANPOWER_SCOPE.md §5.6. Where the army is quartered, not a deployment.") % [ | + "Where the army is quartered, not a deployment.") % [ |
+| CIVIL workspace | "and what a treaty does to the map (GUI_GAP_REGISTER.md CV-26, narrowed " | "and what a treaty does to the map. " |
+| CIVIL workspace | + "to exactly these). Vassalage | + "Vassalage |
+| CIVIL workspace | "Vassalage, alliances and rivalries over time (GUI_GAP_REGISTER.md " | "Vassalage, alliances and rivalries over time. " |
+| CIVIL workspace | + "CV-26). The standing | + "The standing |
+| CIVIL workspace | "cartalith-civ's relations.rs builds exactly that edge, and " | "the relations code builds exactly that edge, and " |
+| CIVIL workspace (rivers) | "has no NAME -- cartalith-civ's naming::FeatureKind offers Continent, Province, " | "has no NAME -- Cartalith names Continents, Provinces, " |
+| CIVIL workspace (rivers) | "Bay, MountainRange and Lake and no river form -- and a world opened from a " | "Bays, Mountain ranges and Lakes but not rivers -- and a world opened from a " |
+| CIVIL workspace (rivers) | "project archive has no rivers to select at all, because SAVEFILE_COMPAT.md " | "project file has no rivers to select at all, because the file " |
+| CIVIL workspace (rivers) | "stores no channel topology, so its rivers exist only in the baked raster.") | "keeps no river channels, so its rivers exist only in the map image.") |
+| CARTO workspace (render) | "This build's engine has no biome colour binding (set_biome_color), " | "Changing biome colours is not available in this version of Cartalith, " |
+| CARTO workspace (render) | "the map style named in this file (%s) is not one this build has, so its variant was not shown" | "the map style named in this file (%s) is not one this version of Cartalith has, so its variant was not shown" |
+| CARTO workspace (render) | "Of the ramp editor (CA-02, now live above): stop duplicate | "Of the ramp editor: stop duplicate |
+| CARTO workspace (render) | "Of saving a look (CA-08, now live above): rename and delete | "Of saving a look: rename and delete |
+| CARTO workspace (render) | whatever the map's resolution (GUI_GAP_REGISTER.md CA-11 -- it used to fade out as the grid got finer, and at 2048 wide it moved nothing at all).", | whatever the map's resolution.", |
+| WORLD workspace | "(cartalith-engine/src/progress.rs STAGE_NAMES/STAGE_COUNT). Every row " | "(the stage list). Every row " |
+| Context note | "A culture has no note binding on this screen yet." | "A culture cannot have a note on this screen yet." |
+| Context note | "This kind of subject has no note binding." | "This kind of subject cannot have a note." |
+| Data manager | settlements() carries no adherents dictionary until civ_belief_run does (Civilisation ▸ Religion), and 0 faiths is a different answer from 'not run' -- the same distinction civilization_workspace.gd's own faith count makes." | No faith figures exist until it does (Civilisation ▸ Religion), and 0 faiths is a different answer from 'not run' -- the same distinction the Civilisation faith count makes." |
+| Data manager | "Distinct adherents keys with a non-zero count, the unaffiliated slot excluded -- civilization_workspace.gd::_religion_head_refresh()'s own measure." | "Faiths with at least one adherent, the unaffiliated group excluded -- the same measure as the Civilisation faith count." |
+| Data manager | the travel library is stock-seeded from init() and the asset library is a session. All five validators are pure -- they read, and nothing here writes." | the travel library starts with its stock entries and the asset library belongs to the session. All five validators only read; nothing here writes." |
+| Data manager | and the asset library's own AssetValidator.run() — 0 warnings." | and the asset library's own check — 0 warnings." |
+| Data manager | 23 B/px, measured at 21.7. Reported by the binding, not modelled here -- at 16K and 32K | 23 B/px, measured at 21.7. Reported by the engine, not modelled here -- at 16K and 32K |
+| Data manager | "region_export_tiles' own `visual` option -- the shaded colour raster render.rs draws, baked per tile | "The shaded colour raster the map draws, baked per tile |
+| Generation info | "unknown (binding absent)" | "unknown (not available in this version of Cartalith)" |
+| Generation rules | "reads (cartalith_urban::apply_wildness/apply_plot_chaos, called through the " | "reads (through the town generator, " |
+| Generation rules | "Active rules %s DEFAULT_RULES -- urban_layouts() reads this set for every settlement on World rules." | "Active rules %s the defaults -- every settlement on World rules is laid out with this set." |
+| Journey planner | "route_get()'s own points/km/mode. \"save journey\" in | "The route's own points, distance and mode. \"save journey\" in |
+| Place editor | open water, which urban_layouts() skips rather than errors on (_umModelFor's " | open water, which the town generator skips rather than errors on (its " |
+| Place editor | "Both overrides reach the drawn town. um_wall_spec branches on " | "Both overrides reach the drawn town. The wall rules check " |
+| Place editor | + "walls_override and age_override before anything else, the adapter's " | + "the walls and age overrides before anything else, the wall " |
+| Place editor | + "WallPlace reads them off a PlaceOverrides struct, and urban_bridge.rs " | + "placement reads them from this settlement's overrides, which " |
+| Place editor | + "builds that struct from this settlement's own stored fields and hands " | + "come from its own stored fields and are handed " |
+| Place editor | + "it to settlement_layout_with() -- so marking a settlement Fortified " | + "to the town layout -- so marking a settlement Fortified " |
+| Right dock | "urban_layouts() at all, and reads the same way here.)") | "town layouts at all, and reads the same way here.)") |
+| Right dock | "(paint_bridge.rs's own PaintEditor::commit_all).") | "(one Commit for all layers).") |
+| Right dock | "stages that marks stale depends on the layer (paint_bridge.rs's own reason string per target); the " + | "stages that marks stale depends on the layer; the " + |
+| CARTO workspace | "Every land way type get_roads() can emit: the generated network's four " | "Every land way type the map can draw: the generated network's four " |
+| CARTO workspace | "wash has no outline at all -- build_territory_texture() is a per-cell " | "wash has no outline at all -- it is a per-cell " |
+| CARTO workspace | + "still has no backing field on MapLabel (label_bridge.rs's own \"Not " | + "is still not stored on a label (it is listed as \"Not " |
+| CARTO workspace | + "modelled\" note) and is not exposed here.") | + "modelled\") and is not exposed here.") |
+| CIVIL workspace | "Settlement placement is not a separate pass in this port: " | "Settlement placement is not a separate pass: " |
+| CIVIL workspace | "compute_civilisation runs inside generate(), reading the finished " | "civilisation is worked out while the world generates, reading the finished " |
+| CIVIL workspace | + "(relations.rs), which is what puts a culture in Relationships above.") | + "(the relations code), which is what puts a culture in Relationships above.") |
+| CIVIL workspace | + "civ_belief_run() reports the run it just made and a Timeline snapshot restores " | + "a faith run reports only the run it just made and a Timeline snapshot restores " |
+| CIVIL workspace | + "an empty vocabulary, not an empty world: landmark_kinds() is the " | + "an empty vocabulary, not an empty world: the landmark type list is the " |
+| CIVIL workspace | + "one means the engine side is not finished rather than that there is " | + "one means landmarks are not available in this version of Cartalith rather than that there is " |
+| CIVIL workspace | "The panel is built; the engine binding is not. EngineBridge carries no " | "The panel is built; landmarks are not available in this version of Cartalith. There is no " |
+| CIVIL workspace | + "landmark_kinds(), so there is no type vocabulary to draw rows from, " | + "landmark type list, so there is no vocabulary to draw rows from, " |
+| CIVIL workspace | + "position in the last pass. landmark_rejects() lists the score, " | + "position in the last pass. The rejection list covers the score, " |
+| CIVIL workspace | + "carries is a snapshot of it: civ_year_diff() records which settlements " | + "carries is a snapshot of it: the year record keeps which settlements " |
+| CIVIL workspace (rivers) | + "and mouth elevation, drop, and drawn channel width -- and river_at() picks one " | + "and mouth elevation, drop, and drawn channel width -- and a map click picks one " |
+| CIVIL workspace (rivers) | + "navigability is not: the only navigability test in the engine is landmark.rs's " | + "navigability is not: the only navigability test in the engine is the landmark " |
+| CIVIL workspace (rivers) | are coastal (get_settlements()'s own field) -- the " | are coastal -- the " |
+| WORLD workspace | which params.rs no longer defines. " | which no longer exists. " |
+| WORLD workspace | only a freshly generated world does (sculpt_bridge.rs's own field doc)." | only a freshly generated world does." |

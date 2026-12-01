@@ -85,10 +85,9 @@ GUI, then engine, then the LLM interface).
 - Phone 2026-10-26 finding, device only: SwiftKey IME duplication when editing the Save-as name with `adb` key events (unverified with a human typist). `dcc_shell.gd`.
 - BUILD_ANSWERS §3: Data manager screenshots for the owner's approval. `data_manager_window.gd`.
 - BUILD_ANSWERS §4: content descriptions, dynamic type, the 48 dp sweep, screenshots.
-- `DCC_SHELL_SPEC.md` §11: the 51 stale citations (as parity rows).
 - Map context: F5 ring slot replacement (later). `MAP_CONTEXT_SCOPE.md`.
 - Point Godot's remote debugger at the Android build to read the node tree off the device (owner suggestion). `ANDROID_BUILD_SCOPE.md`.
-- UI copy pass, remaining surfaces: listed at the end of `cartalith-native/docs/evidence/ui-copy-2026-10-26/COPY_CHANGES.md`.
+- UI copy pass, what the fourth pass left (its "Fourth pass" block in `cartalith-native/docs/evidence/ui-copy-2026-10-26/COPY_CHANGES.md`): user-visible developer wording in `engine_bridge.gd` and `viewport_host.gd` (held by the main-thread lane), and two whole-paragraph gap notes (`data_manager_window.gd` validation-row reason, `world_workspace.gd` Koppen gap).
 - Data manager routes with no engine (`DataManagerWindow.ROUTES` kind "gap"), each out of `Records ▸ Sources & validation` since IA-3 (Ruling IK Q5) and still listed, with its reason, inside the Data manager window: External Sources, Connected Sources, Source Registry, Check Data, Repair / Normalize. Also `File ▸ Import ▸ Maps (tiles)`, a gap the move table kept in the menu. `data_manager_window.gd::ROUTES`.
 - The Data manager's always-disabled "Locate" button on every validation row (audit X-5; Q5 lists it): left by IA-3, which changed menus only (window internals unchanged, audit §2.18). `data_manager_window.gd::_checks_locate`.
 - Phone scaling, left by the 2026-11-30 audit (`STATUS.md`, "Ruling IN item 4 and the phone-scaling leftovers"; audit `godot-project/tools/phscale_audit_drive.gd`, drives `tools/phone_nav_drive.gd`, host `tools/drive_vp_host.tscn` through `cartalith-native/tools/vp_drive.py`): Device check owed for the rest: the tool fan's labels, the HUD readouts and the CIVIL nav on the 6T.

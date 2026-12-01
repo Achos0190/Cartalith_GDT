@@ -332,7 +332,7 @@ var lake_balance_check: CheckBox
 ## `_refresh_rules_notice`); hidden when it changes none. Built in `_build()` on every form.
 var rules_notice_label: Label
 ## The notice's hover text: why Create changes them, and what survives (a rule set this session).
-const RULES_NOTICE_TOOLTIP := "A new world is made by this build's generation rules. Opening a world made by an older build, or saved with a rule switched off, loads its own rules so it regenerates exactly as it was saved, and Create puts them back to this build's. A rule you set yourself this session (in the WORLD dock's generation stages, or this window's Lake water balance box) is kept. Regenerating the open world at its own seed keeps its rules."
+const RULES_NOTICE_TOOLTIP := "A new world is made by the current generation rules. Opening a world made by an older version, or saved with a rule switched off, loads its own rules so it regenerates exactly as it was saved, and Create puts them back to the current ones. A rule you set yourself this session (in the WORLD dock's generation stages, or this window's Lake water balance box) is kept. Regenerating the open world at its own seed keeps its rules."
 ## The Recovery phase picker (names from `get_recovery_phase_names()`); its handler writes `_recovery_phase`.
 var recovery_input: OptionButton
 ## The Base technology dropdown (`civ.base_ag_tech`), built in `_build_tech_row`; null when the extension lacks the parameter.
@@ -2329,7 +2329,7 @@ func _build_placement_dials(parent: Control) -> void:
 	_factions_spin = DccWidgets.number(parent, "Factions", float(fac.get("min", 0.0)), float(fac.get("max", 24.0)),
 		1.0, _param_or_default("civ.factions", fac),
 		func(v: float): bridge.param_set("civ.factions", int(v)),
-		"How many rival polities settlement placement distributes into. The reference's own CIV_FACTIONS carries six. Faction 0 is \"Unclaimed\" and is not counted. 0 is allowed: every settlement then stays loose and, with City-states on, the city-state spheres cover them (Ruling HK). Renaming, recolouring and adding factions by hand stays in CIVIL ▸ Factions -- this is only what a fresh placement pass seeds into.")
+		"How many rival polities settlement placement distributes into. The original carries six. Faction 0 is \"Unclaimed\" and is not counted. 0 is allowed: every settlement then stays loose and, with City-states on, the city-state spheres cover them. Renaming, recolouring and adding factions by hand stays in CIVIL ▸ Factions -- this is only what a fresh placement pass seeds into.")
 	var thr: Dictionary = bridge.param_info("civ.seed_thresh")
 	var thr_row: Dictionary = DccWidgets.slider(parent, "Suitability floor", float(thr.get("min", 0.1)), float(thr.get("max", 0.8)),
 		float(thr.get("step", 0.01)), _param_or_default("civ.seed_thresh", thr), "",
@@ -3001,7 +3001,7 @@ func _refresh_rules_notice() -> void:
 	var parts := PackedStringArray()
 	for k in keys:
 		parts.append("%s %s" % [bridge.rule_label(k), "on" if bool(nw.get(k, false)) else "off"])
-	rules_notice_label.text = "Create uses this build's generation rules, not the open world's: %s." % ", ".join(parts)
+	rules_notice_label.text = "Create uses the current generation rules, not the open world's: %s." % ", ".join(parts)
 	rules_notice_label.visible = true
 
 ## The request a GENERATE sends: `request()`, with the archetype folded into the stored parameters instead of re-applied on top

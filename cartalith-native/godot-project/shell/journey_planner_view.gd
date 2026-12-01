@@ -639,7 +639,7 @@ func _selected_stop() -> Dictionary:
 ## tooltip and the status line, never silent.
 func _start_reason(stop: Dictionary) -> String:
 	if not _bound:
-		return "This build's engine has no journey planner bindings."
+		return "The journey planner is not available in this version of Cartalith."
 	if bridge.generating:
 		return "The world is generating; try again when it finishes."
 	if not bool(bridge.has_world):
@@ -1461,7 +1461,7 @@ func _refresh_route_choice() -> void:
 			_isolated_stage = -1
 			_trim = Vector2(0.0, 1.0)
 			_compute(),
-		"route_get()'s own points/km/mode. \"save journey\" in the tool options bar names the route + party form together and adds it to the list above; that list travels in the project archive and comes back when the project is reopened.")
+		"The route's own points, distance and mode. \"save journey\" in the tool options bar names the route + party form together and adds it to the list above; that list travels in the project archive and comes back when the project is reopened.")
 
 # -- Party form fields (shared field-binding vocabulary, matching journey_planner_window.gd's own convention) --
 
@@ -1972,7 +1972,7 @@ func _unslotted_note() -> String:
 		names.append(String(row.get("name", "")))
 	if names.is_empty():
 		return ""
-	return ("Not offerable: %s. JpParty has four fixed species slots (donkey/mule/camel/horse) and no generic animal-count map, so a wholly new species has nowhere to sit. Set \"Substitutes for\" on it (Story ▸ Travel library…%s) to the id of the built-in species it stands in for — it then occupies that slot with its own capacity, speed, fodder, water and terrain table. Seasonal physiology and desert food/water multipliers still come from the substituted species: TRAVEL_LIBRARY_SPEC.md §3.1 carries no fields for either." % [", ".join(names), DccMenus.travel_library_key_suffix()])
+	return ("Not offerable: %s. A party has four fixed species slots (donkey, mule, camel, horse), so a wholly new species has nowhere to sit. Set \"Substitutes for\" on it (Story ▸ Travel library…%s) to the id of the built-in species it stands in for — it then occupies that slot with its own capacity, speed, fodder, water and terrain table. Seasonal physiology and desert food/water multipliers still come from the substituted species: the Travel library has no fields for either." % [", ".join(names), DccMenus.travel_library_key_suffix()])
 
 ## Mount picker, library-backed. Selecting a custom entry sets both the
 ## engine's `mount_animal` species key AND that species' definition slot --
@@ -2002,7 +2002,7 @@ func _mount_field(parent: Control) -> void:
 			if String(species_of[i]) != "":
 				_animal_entries[species_of[i]] = ids[i]
 			_plan_value_changed(true),
-		"Only consulted when the party carries no donkeys/mules/camels/horses of its own. Entries are the Travel Library's own mount-capable definitions (§3.1 'usable as a mount').")
+		"Only consulted when the party carries no donkeys/mules/camels/horses of its own. Entries are the Travel Library's own mount-capable definitions (those marked usable as a mount).")
 	_auto_obs["mount_animal"] = ob
 
 ## Every vessel `jp_compute` will accept for `plan.vessel`: the built-in
@@ -2058,7 +2058,7 @@ func _vessel_field(parent: Control) -> void:
 				return
 			_plan_values["vessel"] = String(names[i])
 			_plan_value_changed(false),
-		"Every vessel here drives the real water calculation: the eleven built-in hulls, and any Travel Library definition through the vessel resolver (its speed, hold, crew and water rating). An entry still missing one of those four fields is disabled — the resolver declines an incomplete definition rather than sailing a hull with a zero hold. One limit worth knowing: §3.3 has no per-water-type blacklist field, so a custom vessel is constrained by its mode and water rating only, never by a named water type the way \"River Barge cannot navigate River with Rapids\" is.")
+		"Every vessel here drives the real water calculation: the eleven built-in hulls, and any Travel Library definition through the vessel resolver (its speed, hold, crew and water rating). An entry still missing one of those four fields is disabled — the resolver declines an incomplete definition rather than sailing a hull with a zero hold. One limit worth knowing: the Travel library has no per-water-type blacklist field, so a custom vessel is constrained by its mode and water rating only, never by a named water type the way \"River Barge cannot navigate River with Rapids\" is.")
 	for i in live.size():
 		if not bool(live[i]):
 			ob.set_item_disabled(i, true)
@@ -4484,7 +4484,7 @@ func _preset_controls(row: HBoxContainer) -> void:
 		func(i: int):
 			if i > 0:
 				_apply_preset(String(ids[i])),
-		"Applies a Travel Library party set-up to the form below (§3.4: party-form values only — no route, and per-stage overrides are left untouched).")
+		"Applies a Travel Library party set-up to the form below (party-form values only — no route, and per-stage overrides are left untouched).")
 	DccWidgets.action(row, "capture party…", _capture_preset).tooltip_text = \
 		"Writes the current party form into a new Travel Library party set-up."
 

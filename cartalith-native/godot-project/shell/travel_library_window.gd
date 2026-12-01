@@ -917,7 +917,7 @@ func _refresh_inspector() -> void:
 			"No effect on journeys yet: vehicles are saved and checked, but the journey planner does not use them.")
 	elif _current_kind == "vessel":
 		DccWidgets.note(_inspector_body,
-			"Live: this definition reaches the Journey planner. jp_compute resolves a vessel by NAME through vessel_overrides -> vessel_resolver_fn, so speed, hold, crew and water rating drive the water legs. An entry still missing one of those four numbers is declined by the resolver -- it falls back to the built-in table rather than sailing a hull with a zero hold, and the planner's Vessel field draws it disabled. One limit worth knowing: §3.3 has no per-water-type blacklist field, so a custom vessel is constrained by its mode and water rating only.")
+			"Live: this definition reaches the Journey planner. The planner looks a vessel up by name, so its speed, hold, crew and water rating drive the water legs. An entry still missing one of those four numbers is declined by the resolver -- it falls back to the built-in table rather than sailing a hull with a zero hold, and the planner's Vessel field draws it disabled. One limit worth knowing: the Travel library has no per-water-type blacklist field, so a custom vessel is constrained by its mode and water rating only.")
 
 	for group in GROUPS_BY_KIND.get(_current_kind, []):
 		var g: Dictionary = group

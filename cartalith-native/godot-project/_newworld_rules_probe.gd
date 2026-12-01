@@ -277,7 +277,7 @@ func _ready() -> void:
 	for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways"]:
 		_check(k in bridge.last_new_world_restored, "the bridge reports %s put back (%s)" % [k, str(bridge.last_new_world_restored)])
 	var hint := _hint()
-	_check(hint.contains("made by this build's generation rules") and hint.contains("Rough routing") and hint.contains("Lake water balance"),
+	_check(hint.contains("made with the current generation rules") and hint.contains("Rough routing") and hint.contains("Lake water balance"),
 		"the status hint names the rules it put back: '%s'" % hint)
 
 	_log("-- L2c a heightmap import that fails, over the opened world")
@@ -329,7 +329,7 @@ func _ready() -> void:
 	for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways"]:
 		_check(k in bridge.last_new_world_restored, "the bridge reports %s put back (%s)" % [k, str(bridge.last_new_world_restored)])
 	hint = _hint()
-	_check(hint.contains("made by this build's generation rules") and hint.contains("Basin routing"), "the status hint names them: '%s'" % hint)
+	_check(hint.contains("made with the current generation rules") and hint.contains("Basin routing"), "the status hint names them: '%s'" % hint)
 
 	_log("-- L5 open it again, untick Lake water balance, Create")
 	_check(await _open_fixture(fixture), "the archive opens again")

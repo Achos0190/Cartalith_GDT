@@ -2955,7 +2955,7 @@ func _wire_status() -> void:
 			for i in mini(3, keys.size()):
 				names.append(bridge.rule_label(keys[i]))
 			var more := (" and %d more" % (keys.size() - 3)) if keys.size() > 3 else ""
-			set_status("hint", "%s · made by this build's generation rules (%s%s differed in the world open before)"
+			set_status("hint", "%s · made with the current generation rules (%s%s differed in the world open before)"
 				% [bridge.last_summary, ", ".join(names), more], "text_ghost")
 		## The labels/overlays adjustment stack SURVIVES a generate, as the engine's Terrain and
 		## Water stacks do (they reset only on a project open or close, `load_save` /
@@ -7062,7 +7062,7 @@ func transfer_settlement(index: int, to: int, on_done: Callable = Callable()) ->
 func promote_sphere(index: int) -> void:
 	var r: Dictionary = bridge.civ_promote_sphere(index)
 	if not bool(r.get("ok", false)):
-		set_status("hint", "Not made a faction -- %s" % String(r.get("message", "this build has no city-states.")), "accent")
+		set_status("hint", "Not made a faction -- %s" % String(r.get("message", "city-states are not available in this version of Cartalith.")), "accent")
 		return
 	## The new faction carries the sphere's colour as its identity colour: the pins take it too.
 	if viewport != null:
@@ -7518,7 +7518,7 @@ func open_storage_locations() -> void:
 			body.add_child(cache_note)
 
 	var footnote := DccTheme.label(
-		"Defaults derive from OS.get_user_data_dir() -- §2.1's own \"~/Cartalith/...\" paths are macOS-flavored prose that does not hold on every platform this shell runs on.",
+		"Defaults follow this device's own user-data folder, so the paths differ by platform.",
 		"text_ghost", DccTheme.FS_MICRO)
 	footnote.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	if not phone:   ## See `cache_note` above for why a hard measure cannot go here.
@@ -7957,7 +7957,7 @@ func _share_saved_file(path: String) -> void:
 				set_status("hint", "sharing %s" % path.get_file() if ok == true
 					else "could not share %s; the project is saved at %s" % [path.get_file(), path], "accent")
 				return
-		set_status("hint", "this build cannot open the share sheet; the project is saved at %s" % path, "accent")
+		set_status("hint", "sharing is not available here; the project is saved at %s" % path, "accent")
 		return
 	if reveal_on_disk(path):
 		set_status("hint", "saved %s and showed it in the file manager" % path.get_file(), "text_ghost")
@@ -7978,7 +7978,7 @@ func share_user_file(path: String, mime: String, share_title: String) -> String:
 			if plugin.has_method("share_file"):
 				var ok: Variant = plugin.call("share_file", ProjectSettings.globalize_path(path), mime, share_title)
 				return "sharing %s" % path.get_file() if ok == true else "could not share %s" % path.get_file()
-		return "this build cannot open the share sheet"
+		return "sharing is not available here"
 	return "saved %s" % ProjectSettings.globalize_path(path)
 
 ## Show `path` in the desktop file manager. Extracted from

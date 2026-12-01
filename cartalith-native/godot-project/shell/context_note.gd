@@ -152,9 +152,9 @@ func resolve(subject: Dictionary) -> Dictionary:
 	var nm := String(app.right_dock_ctrl.subject_name(subject)) if app.right_dock_ctrl != null else ""
 	if not BINDABLE.has(kind):
 		var why: String = {
-			"culture": "A culture has no note binding on this screen yet.",
+			"culture": "A culture cannot have a note on this screen yet.",
 			"conflict": "A conflict has no note: a vault note binds to a place or a faction.",
-		}.get(kind, "This kind of subject has no note binding.")
+		}.get(kind, "This kind of subject cannot have a note.")
 		return {"state": "unsupported", "why": why, "name": nm}
 	var bridge = app.bridge
 	var vid := int(subject.get("id", -1))

@@ -317,7 +317,7 @@ const SAMPLE_FIELDS := [
 	{"label": "Resistance", "key": "resistance",
 		"tip": "How resistant the ground here is to erosion, kept from the older lithology model."},
 	{"label": "Lithology", "key": "lithology",
-		"tip": "The LEGACY label: buildLithology() evaluated at this one cell, from the finished (eroded) terrain and present rainfall. The civilisation layer still reads it until the geology build's final milestone. It is not the rock model -- see Rock (surface) below. Strictly per-cell, so it is called on one-element slices rather than restating any of its golden-tested branches here."},
+		"tip": "The older rock label, worked out at this one cell from the finished (eroded) terrain and present rainfall. The civilisation layer still reads it. It is not the rock model -- see Rock (surface) below."},
 	## GF-1 (`GEOLOGY_FIRST_SCOPE.md` §9 Q3): the rock model's rows. Each key is
 	## omitted when there is no value, and the row then shows a dash with the
 	## engine's own reason (`rock_reason`, `rock_beneath_reason`) -- never a
@@ -3598,7 +3598,7 @@ func _build_sample(body: Control) -> void:
 	## slow to draw live. A real gap in the native binding, not in the data.
 	_field(sec, "E–W profile", "—",
 		"Not available -- drawing an elevation profile across the row would need " +
-		"reading every cell in it on every mouse move, which this build cannot do " +
+		"reading every cell in it on every mouse move, which cannot be done " +
 		"fast enough to keep live.", false)
 
 	if not valid:
@@ -3771,7 +3771,7 @@ func _build_settlement(body: Control) -> void:
 	_field(sec, "Water access", water if water != "" else "—",
 		"" if water != "" else
 			("Suitability diagnostics are computed at generate time and the project "
-				+ "format does not store them (SAVEFILE_COMPAT.md §16.2), so an opened "
+				+ "format does not store them, so an opened "
 				+ "project has none. Regenerate this world to get them back."
 				if why.is_empty() else
 			"This settlement's suitability terms carry no water_access entry for this cell."),
@@ -4213,9 +4213,9 @@ func _build_settlement_faith(body: Control, snapshot: Dictionary) -> void:
 	if not bridge.has_belief_api():
 		## No `civ_belief_run()` binding in this build's native library.
 		_faith_absent(body,
-			"This build's engine is older than this shell and cannot report religion " +
-			"yet. That is a build state, not a world with no faiths in it -- rebuild " +
-			"and re-export the native library.")
+			"This version of Cartalith cannot report religion " +
+			"yet. That does not mean the world has no faiths -- update " +
+			"Cartalith to see them.")
 		return
 	var live := _live_settlement(snapshot)
 	if live.is_empty():
@@ -4386,8 +4386,8 @@ func _build_settlement_layout(body: Control) -> void:
 			"The engine refuses a layout when the settlement's own 1.7 x 1.25 km box is "
 			+ "open water -- a mid-lake or mid-sea pin has no shore to build on. That is "
 			+ "the reference's own _umModelFor refusal, which leaves the bare pin standing; "
-			+ "it is not an unbuilt milestone. (An engine older than this shell exports no "
-			+ "urban_layouts() at all, and reads the same way here.)")
+			+ "it is not a missing feature. (An older version of Cartalith exports no "
+			+ "town layouts at all, and reads the same way here.)")
 		return
 	var l: Dictionary = got[0]
 	var sec := _ext_section(body, "City layout", String(l.get("site_kind", "—")),
@@ -4506,7 +4506,7 @@ func _build_settlement_why(body: Control, why: Dictionary) -> void:
 			"The suitability diagnostics behind this list -- and the river, "
 			+ "water-distance, elevation and travel-cost readings that went with it -- are "
 			+ "computed at generate time, and the project format does not store them "
-			+ "(SAVEFILE_COMPAT.md section 16.2). They are omitted rather than "
+			+ "They are omitted rather than "
 			+ "reconstructed from what was saved. Regenerating this world from its "
 			+ "parameters brings them back.")
 		return
@@ -4880,7 +4880,7 @@ func _build_siege_garrison(body: Control, id: int) -> void:
 			_link_field(sec, "Place", name, "settlement", bi, "Select the besieged place.")
 		if sg.has("garrison"):
 			_field(sec, "Garrison of %s" % name, _thousands(float(sg["garrison"])),
-				"Its share of its faction's standing army in year %d's reading (§5.6): the defenders at the start. The siege ring does not scale with it -- nothing in the scope relates a siege line's length to the number inside." % cursor,
+				"Its share of its faction's standing army in year %d's reading: the defenders at the start. The siege ring does not scale with it -- a siege line's length is not related to the number inside." % cursor,
 				true, true)
 		else:
 			_field(sec, "Garrison of %s" % name, "—",
@@ -5163,16 +5163,16 @@ func _build_landmark(body: Control) -> void:
 		else ("Shown as %s: your choice from Change kind. Generated as %s ('%s'); Restore generated kind brings it back."
 			% [_landmark_shown_label(lm), _landmark_label(key), key]))
 	_field(sec, "Class", String(lm.get("class", "")).capitalize(),
-		"LANDMARK_GENERATION_RESEARCH.md §23's hierarchy. On the map the ring's " +
+		"The landmark class hierarchy. On the map the ring's " +
 		"radius is the class: continental largest, local smallest.")
 	_field(sec, "Elevation", _m_text(float(lm.get("elevation", 0.0))),
 		"Metres above sea level at the landmark's cell, with the same metersPerUnit " +
 		"anchoring the Sample panel uses.", true, true)
 	_field(sec, "Importance", "%d%%" % roundi(100.0 * float(lm.get("importance", 0.0))),
-		"§24's emergent importance, 0..1 -- computed from the world, never a rarity " +
+		"Emergent importance, 0..1 -- computed from the world, never a rarity " +
 		"roll. On the map it sizes the ring within its class (±25%).", true, true)
 	_field(sec, "Suitability", "%d%%" % roundi(100.0 * float(lm.get("score", 0.0))),
-		"§17's suitability score, 0..1: the weighted sum of the normalised terms " +
+		"Suitability score, 0..1: the weighted sum of the normalised terms " +
 		"that could be measured here, divided by their total weight.", true, true)
 	_field(sec, "Cell", "%d, %d" % [int(lm.get("x", 0)), int(lm.get("y", 0))],
 		"Grid cell indices (x, y) the landmark was placed on.", true, true)
@@ -5182,7 +5182,7 @@ func _build_landmark(body: Control) -> void:
 	var phase: Dictionary = bridge.landmark_phase("%s@%d,%d" % [key, int(lm.get("x", 0)), int(lm.get("y", 0))])
 	if phase.has("phase"):
 		_field(sec, "Phase", String(phase["phase"]).capitalize(),
-			"Research §25's lifecycle as the world stands at the current year: %s. It changes as the Timeline year moves." % String(phase.get("because", "")))
+			"The lifecycle as the world stands at the current year: %s. It changes as the Timeline year moves." % String(phase.get("because", "")))
 	var why := DccWidgets.group(sec, "Why it is here")
 	var chain: Array = Array(lm.get("causal", []))
 	if chain.is_empty():
@@ -5742,7 +5742,7 @@ func _build_relation_balance(parent: Control, counts: Dictionary, total: int) ->
 	DccWidgets.note(parent,
 		"Stance is a band over the standing score, not a stored field: a score that "
 		+ "crosses a band edge renames the chip and nothing else. The edges live in "
-		+ "cartalith_civ::relations::stance_for() and are not restated here -- this "
+		+ "the relations code and are not restated here -- this "
 		+ "shell reads the word the engine ships beside the number. Relations carry no "
 		+ "year: they are recomputed from territory, culture, faith and trade on every "
 		+ "call and nothing about them is saved.")
@@ -7549,7 +7549,7 @@ func _build_wildlife(body: Control) -> void:
 	## is a user-painted cover class, not the region's flora.
 	_caption_row(sec, "flora", "")
 	DccWidgets.note(sec,
-		"No flora roster: cartalith-civ's wildlife model assigns animal guilds and "
+		"No flora roster: Cartalith's wildlife model assigns animal guilds and "
 		+ "species only. Productivity above is the plant term it does carry, as an "
 		+ "energy figure rather than a species list.")
 
@@ -7987,7 +7987,7 @@ func _build_paint(body: Control) -> void:
 	var pending := bridge.paint_draft_count()
 	DccWidgets.note(sec, "Nothing pending across any layer." if pending == 0 else
 		("%d dab%s pending across every layer, not just %s -- Commit/Discard below act on all three at once " +
-			"(paint_bridge.rs's own PaintEditor::commit_all).") % [pending, "" if pending == 1 else "s", layer])
+			"(one Commit for all layers).") % [pending, "" if pending == 1 else "s", layer])
 
 	var palette := bridge.get_paint_palette(layer)
 	var by_index: Dictionary = counts.get("counts", {})
@@ -8014,7 +8014,7 @@ func _build_paint(body: Control) -> void:
 		discard_btn.tooltip_text = why
 	DccWidgets.note(sec,
 		"Commit writes every layer's pending dabs into their own override arrays and refreshes the map -- which " +
-		"stages that marks stale depends on the layer (paint_bridge.rs's own reason string per target); the " +
+		"stages that marks stale depends on the layer; the " +
 		"status bar names them once you press it.")
 
 ## GF-8 (`GEOLOGY_FIRST_SCOPE.md` §4.13): the right dock for the **Rock** target --
@@ -8248,7 +8248,7 @@ func _build_stops(body: Control) -> void:
 	var actions := DccWidgets.group(body, "Actions")
 	var compare_btn := DccWidgets.action(actions, "Compare", func(): pass)
 	compare_btn.disabled = true
-	compare_btn.tooltip_text = "Would hold the previous ramp for an A/B toggle -- §1.9's own \"(mock)\" caption in the design file. No such store exists here."
+	compare_btn.tooltip_text = "Would hold the previous ramp for an A/B toggle. Not available yet."
 	## `render_workspace.gd`'s ramp editor, this dock and the map all read the one
 	## engine ramp; §1.9's Apply is a mock in the delivered prototype.
 	DccWidgets.note(actions,
@@ -8443,7 +8443,7 @@ func _build_selected_stop(body: Control, idx: int, stops: Array) -> void:
 	var del := DccWidgets.action(sec, "Delete", _on_stop_delete.bind(idx))
 	del.disabled = stops.size() <= 1
 	if stops.size() <= 1:
-		del.tooltip_text = "A ramp needs at least two stops (§1.9's own refusal toast)."
+		del.tooltip_text = "A ramp needs at least two stops."
 
 ## Metres above sea level a relative ramp position stands for on THIS world --
 ## the same formula `render_workspace.gd::_ramp_metres` uses, duplicated for

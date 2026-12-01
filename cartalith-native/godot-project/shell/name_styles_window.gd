@@ -148,7 +148,7 @@ func _refresh() -> void:
 	if _sections.is_empty():
 		_sections = _bridge.ns_sections()
 	if _sections.is_empty():
-		_say("This build of the engine has no name styles.")
+		_say("Name styles are not available in this version of Cartalith.")
 		return
 	var builtins: PackedStringArray = _bridge.civ_culture_vocabulary()
 	if _selected == "" and builtins.size() > 0:
@@ -434,7 +434,7 @@ func _build_preview(parent: Control) -> void:
 	for n in names:
 		flow.add_child(DccTheme.label(String(n), "text", DccTheme.FS_SMALL))
 	if names.is_empty():
-		DccWidgets.note(box, "No sample: this build of the engine does not know that style.")
+		DccWidgets.note(box, "No sample: this version of Cartalith does not know that style.")
 	var re := DccWidgets.action(box, "Reseed", func():
 		_seed += 1
 		_refresh())

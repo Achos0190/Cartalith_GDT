@@ -514,7 +514,7 @@ func _build_paint_tools(row: HBoxContainer) -> void:
 			RockPaintUI.enabled_tip(rock_st))
 		return
 	_note(row, "painting a classification never changes elevation",
-		"The canvas's Water is not a paintable layer -- it has no override array for a dab to write into -- and Mask has no engine channel. These three are `PaintTarget`'s own list, read live; Rock (GF-8) bakes into the geology column instead, and is drawn beside them.")
+		"Water is not a paintable layer -- there is nothing for a dab to write into -- and Mask has no channel. These three are the paint targets the app actually offers; Rock bakes into the geology column instead, and is drawn beside them.")
 
 ## The bar's own copy of the brush, mirrored for the same reason
 ## `world_workspace.gd` mirrors it: `paint_set_brush` applies and echoes back,
@@ -1441,7 +1441,7 @@ func _measure_button(row: HBoxContainer, id: String, current: String) -> void:
 	if bool(d.get("needs_world", false)) and not (bridge.has_world and bridge.measure_api):
 		b.disabled = true
 		b.tooltip_text = "Reads the height field: generate a world first." if not bridge.has_world \
-			else "This build's engine has no measure_section/area/radius/vertical binding."
+			else "Measuring is not available in this version of Cartalith."
 
 ## Builds the Measure tool row in the canvas's group order: the point-style modes, the CROSS-SECTION channel buttons (picking a channel also arms the section mode, and they are disabled with a reason when there is no world or no `measure_section` binding), the vertical group, and a note stating what Measure is for versus the Sample dock.
 func _build_measure_tools(row: HBoxContainer) -> void:
@@ -1477,7 +1477,7 @@ func _build_measure_tools(row: HBoxContainer) -> void:
 			b.disabled = true
 			## Names the missing `measure_section` binding.
 			b.tooltip_text = "Reads the height field: generate a world first." if not bridge.has_world \
-				else "This build of the app is missing the cross-section feature -- rebuild it to enable this."
+				else "Cross-sections are not available in this version of Cartalith."
 
 	row.add_child(DccTheme.rule(true))
 	for id in MEASURE_GROUP_VERTICAL:

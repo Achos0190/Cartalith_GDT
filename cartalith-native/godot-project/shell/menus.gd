@@ -1230,7 +1230,7 @@ func _file(p: PopupMenu) -> void:
 		for idx in [save_idx, save_as_idx]:
 			p.set_item_disabled(idx, not (can_write and has_world))
 			if not can_write:
-				p.set_item_tooltip(idx, "This build of the engine has no save writer.")
+				p.set_item_tooltip(idx, "Saving is not available in this version of Cartalith.")
 			elif not has_world:
 				p.set_item_tooltip(idx, "No world to save yet.")
 			else:
@@ -2600,7 +2600,7 @@ func _refresh_clipboard_rows(p: PopupMenu, cut_idx: int, copy_idx: int, paste_id
 	elif domain == "world":
 		can_select_all = _bridge.sculpt_stamp_count() > 0
 		select_why = ("The open Sculpt draft has no stamps. Select all is scoped to the active "
-			+ "domain (§2.2), and WORLD's selectable set is that draft's stamp stack.")
+			+ "domain, and WORLD's selectable set is that draft's stamp stack.")
 	else:
 		## `selection.rs` covers icons, labels and sculpt stamps, not settlements.
 		select_why = ("Nothing in Civilization holds a selection set. A settlement is "
@@ -2623,9 +2623,9 @@ const PASTE_TIP := "Adds the clipboard's entities back, offset a few cells from 
 ## Tooltip of `Edit ▸ Paste` while the clipboard is empty.
 const PASTE_EMPTY_TIP := "Nothing on the clipboard. Copy or Cut an icon or a label first; the clipboard is in-process and starts empty every time the app opens."
 ## Tooltip of `Edit ▸ Select all` in the cartography domain.
-const SELECT_ALL_CARTO_TIP := "Selects every placed icon and every hand-placed label. Scoped to the active domain (§2.2) -- in WORLD it takes the Sculpt draft's stamps instead."
+const SELECT_ALL_CARTO_TIP := "Selects every placed icon and every hand-placed label. Scoped to the active domain -- in WORLD it takes the Sculpt draft's stamps instead."
 ## Tooltip of `Edit ▸ Select all` in the world (Sculpt) domain.
-const SELECT_ALL_WORLD_TIP := "Selects every stamp in the open Sculpt draft. Scoped to the active domain (§2.2) -- in CARTO it takes the icons and labels instead."
+const SELECT_ALL_WORLD_TIP := "Selects every stamp in the open Sculpt draft. Scoped to the active domain -- in CARTO it takes the icons and labels instead."
 
 # -- §2.3 Assets --------------------------------------------------------------
 
@@ -6762,7 +6762,7 @@ func _on_preferences(id: int, p: PopupMenu) -> void:
 func _undo_pref_tip() -> String:
 	var s: Dictionary = _bridge.undo_stats()
 	if s.is_empty():
-		return "This build's engine has no undo bindings."
+		return "Undo is not available in this version of Cartalith."
 	var step := int(s.get("step_bytes", 0))
 	var head := "%s · %s of a %s budget." % [
 		_undo_depth_text(s), _mb(int(s.get("bytes", 0))), _mb(int(s.get("budget_bytes", 0)))]

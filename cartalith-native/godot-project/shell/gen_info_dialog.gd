@@ -234,7 +234,7 @@ static func quality_text(bridge: EngineBridge) -> String:
 ## is absent, which is not a version -- say so rather than print "0".
 static func format_version_text(bridge: EngineBridge) -> String:
 	var fmt := bridge.project_format_version()
-	return "Project format version: %s" % (str(fmt) if fmt > 0 else "unknown (binding absent)")
+	return "Project format version: %s" % (str(fmt) if fmt > 0 else "unknown (not available in this version of Cartalith)")
 
 ## The staleness fingerprint. `EngineBridge._has()` already warns once per
 ## missing method and accumulates the names; printing them here means a
@@ -248,7 +248,7 @@ static func bindings_text(bridge: EngineBridge) -> String:
 ## line when the binary has no `get_params()`. Sorted so two reports diff cleanly.
 static func params_text(bridge: EngineBridge) -> String:
 	if bridge == null or bridge.world_gen == null or not bridge.world_gen.has_method("get_params"):
-		return "(get_params() unavailable -- built against an older binary.)"
+		return "(settings not available in this version of Cartalith.)"
 	var params: Dictionary = bridge.world_gen.get_params()
 	var keys := params.keys()
 	keys.sort()

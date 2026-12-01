@@ -1431,18 +1431,18 @@ static func rivers_note() -> String:
 	return ("Rivers cross as ENTITIES. WorldGen.get_rivers(min_order) returns one record "
 		+ "per traced channel run -- its polyline, Strahler order, routed length in km, "
 		+ "discharge at the head and at the mouth, catchment_km2, tributary count, source "
-		+ "and mouth elevation, drop, and drawn channel width -- and river_at() picks one "
+		+ "and mouth elevation, drop, and drawn channel width -- and a map click picks one "
 		+ "from a map click, which is what the right dock's River context is wired to "
 		+ "(arm Inspect, click a river). Per-cell readings cross as well: Strahler order "
 		+ "as an analysis field and on a settlement's own explanation, discharge and "
 		+ "drainage in Sample, and a labelled crossing on every measured section. Of v3's "
 		+ "four per-reach rows, discharge, catchment and tributaries are real readings and "
-		+ "navigability is not: the only navigability test in the engine is landmark.rs's "
+		+ "navigability is not: the only navigability test in the engine is the landmark "
 		+ "trade-depot flow threshold, which rates a bank rather than a run. A river also "
-		+ "has no NAME -- cartalith-civ's naming::FeatureKind offers Continent, Province, "
-		+ "Bay, MountainRange and Lake and no river form -- and a world opened from a "
-		+ "project archive has no rivers to select at all, because SAVEFILE_COMPAT.md "
-		+ "stores no channel topology, so its rivers exist only in the baked raster.")
+		+ "has no NAME -- Cartalith names Continents, Provinces, "
+		+ "Bays, Mountain ranges and Lakes but not rivers -- and a world opened from a "
+		+ "project file has no rivers to select at all, because the file "
+		+ "keeps no river channels, so its rivers exist only in the map image.")
 
 ## Fill the Routes & ways ▸ Network section: the whole-network actions, a tally
 ## of ways by tier (hand-drawn counted separately so the sentence adds up), the six
@@ -1917,7 +1917,7 @@ func _fill_ports(parent: Control) -> void:
 	elif coastal.is_empty():
 		DccWidgets.note(sec, "No coastal settlements in this world.")
 	else:
-		var msg := "%d of %d settlements are coastal (get_settlements()'s own field) -- the " + \
+		var msg := "%d of %d settlements are coastal -- the " + \
 			"engine has no separate \"port\" concept beyond that flag."
 		DccWidgets.note(sec, msg % [coastal.size(), settlements.size()])
 		var list := DccWidgets.group(sec, "Coastal settlements")

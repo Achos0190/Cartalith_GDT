@@ -1240,7 +1240,7 @@ const APPEARANCE_HELP := {
 	"litho_strength": "Geology tint: how far exposed rock moves from the climate heuristic toward the palette of the rock actually underneath. The reference's Geology materials slider. Inert on a loaded save, which stores no lithology.",
 	"litho_exposure": "How strongly bedrock shows through the soil cover, from slope, vegetation and moisture.",
 	"geo_micro": "Rock microtexture: per-rock-type surface detail over the geology tint above -- granite mineral speckle and fracture creases, basalt lava-field patchiness, andesite ash and cinder, limestone karst pitting, sandstone and shale strata banded by elevation, metamorphic folded gneiss -- plus the wind-ripple banding the same slider gives gentle sandy ground. The reference's Geology materials slider drives its texture and its colour from one number; the colour half already arrives here from Geology tint and Bedrock exposure above, over an editable palette the reference does not have, so this row is the texture only rather than a second geology colour disagreeing with the first. Inert on a loaded save, which stores no lithology, and on ground the soil still covers.",
-	"hydro_wet_strength": "Darkens and cools ground near real channels -- a soft halo around the drainage network, applied to the finished pixel. Not the reference's Wetness slider, which this row was mislabelled as until 2026-09-03 and which is the separate Wet ground (TWI) row below. Gated on real upstream drainage area, so it marks the same rivers whatever the map's resolution (GUI_GAP_REGISTER.md CA-11 -- it used to fade out as the grid got finer, and at 2048 wide it moved nothing at all).",
+	"hydro_wet_strength": "Darkens and cools ground near real channels -- a soft halo around the drainage network, applied to the finished pixel. Not the reference's Wetness slider, which this row was mislabelled as until 2026-09-03 and which is the separate Wet ground (TWI) row below. Gated on real upstream drainage area, so it marks the same rivers whatever the map's resolution.",
 	"ramp_strength": "How far the colour relief ramp takes over from the material colour. 0 is the material model alone (climate, slope, relief); 1 is a full hypsometric tint. The ramp is applied before the light, so the hillshade, occlusion and paper still read through it at any strength.",
 	"local_contrast": "Adds band-limited detail back after the paper wash. The gain falls to zero on strong edges, so coastlines and snowlines cannot halo.",
 	## Checked 2026-09-24 (ALIGNMENT_AUDIT Part 2 B4) at `render.rs::
@@ -1500,7 +1500,7 @@ func _build_biome_colours() -> void:
 	_biome_swatches = []
 	if not bridge.biome_colors_api:
 		DccWidgets.note(body,
-			"This build's engine has no biome colour binding (set_biome_color), "
+			"Changing biome colours is not available in this version of Cartalith, "
 			+ "so the table is shown read-only, as the Biomes field's legend.")
 		return
 	var tablet := DccTheme.is_tablet()
@@ -2140,7 +2140,7 @@ func apply_style_record(rec: Dictionary) -> String:
 	var idx := preset_index(String(rec.get("preset", "")))
 	if idx < 0:
 		apply_style_record({})
-		return "the map style named in this file (%s) is not one this build has, so its variant was not shown" % String(rec.get("preset", ""))
+		return "the map style named in this file (%s) is not one this version of Cartalith has, so its variant was not shown" % String(rec.get("preset", ""))
 	_show_preset_state(idx, String(rec.get("variant", "")))
 	return ""
 
@@ -3943,7 +3943,7 @@ func _push_display_space() -> void:
 func _build_owed_inventory() -> void:
 	var sec := DccWidgets.section(_h(), "Still owed")
 	DccWidgets.note(sec,
-		"Of the ramp editor (CA-02, now live above): stop duplicate, an absolute "
+		"Of the ramp editor: stop duplicate, an absolute "
 		+ "elevation domain, and Auto Fit / Auto Breakpoints. Per-stop alpha and "
 		+ "the Linear / Ease / Step modes landed 2026-08-24 and are above; the "
 		+ "mode is the ramp's rather than a stop's, which is how the design draws "
@@ -3961,7 +3961,7 @@ func _build_owed_inventory() -> void:
 		+ "haze -- only distance haze is live) · Preview (on-off, Compare "
 		+ "current / previous / split).")
 	DccWidgets.note(sec,
-		"Of saving a look (CA-08, now live above): rename and delete a saved look, "
+		"Of saving a look: rename and delete a saved look, "
 		+ "a thumbnail per look, and sharing one between machines. A look is a "
 		+ "named JSON file under user://appearance_presets and nothing collects "
 		+ "them into a theme.")

@@ -415,7 +415,7 @@ func _build_sliders_pane() -> Control:
 	var why := DccWidgets.section(body, "Why two layers")
 	DccWidgets.note(why, "The sliders are a convenience that computes values for the "
 		+ "individual fields; the fields stay the single source of truth the generator "
-		+ "reads (cartalith_urban::apply_wildness/apply_plot_chaos, called through the "
+		+ "reads (through the town generator, "
 		+ "bridge -- not reimplemented here).")
 	return col
 
@@ -563,6 +563,6 @@ func _rebuild_sliders() -> void:
 func _rebuild_status() -> void:
 	var edited := not _rules.is_empty() and _rules != _defaults
 	_status_label.text = (
-		"Active rules %s DEFAULT_RULES -- urban_layouts() reads this set for every settlement on World rules."
+		"Active rules %s the defaults -- every settlement on World rules is laid out with this set."
 		% ("differ from" if edited else "match")
 	)

@@ -2393,7 +2393,7 @@ static func quick_bar_parse_layout(text: String) -> Dictionary:
 	if typeof(ver) not in [TYPE_INT, TYPE_FLOAT] or float(ver) != floorf(float(ver)) or float(ver) < 1.0:
 		return {"ok": false, "why": "The file's version is missing or not a whole number."}
 	if int(ver) > QUICK_BAR_VERSION:
-		return {"ok": false, "why": "The file was made by a newer build (layout version %d); this build reads up to %d." % [int(ver), QUICK_BAR_VERSION]}
+		return {"ok": false, "why": "The file was made by a newer version of Cartalith (layout version %d); this version reads up to %d." % [int(ver), QUICK_BAR_VERSION]}
 	for k in d:
 		if not _QUICK_BAR_FILE_KEYS.has(String(k)):
 			return {"ok": false, "why": "The file has an unknown entry \"%s\"." % String(k)}
