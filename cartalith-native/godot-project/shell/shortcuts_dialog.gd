@@ -149,7 +149,6 @@ const UNLISTED: Array = [
 	["Map view", "Esc", "Cancel the active tool or close the top sheet; with nothing open, clear the selection", "the main window"],
 	["Map view", "Delete / Backspace", "Remove the selected item", "the main window"],
 	["Map view", "Menu", "Open the context card: the same as Edit ▸ Context card, whose key can be rebound", "the main window"],
-	["Civilization", "Shift+J", "Open the Journey planner", "the main window"],
 	["Edit", "Ctrl+Y", "Redo (second accelerator beside Ctrl+Shift+Z)", "the main window"],
 ]
 

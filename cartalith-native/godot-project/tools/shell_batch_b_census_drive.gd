@@ -11,9 +11,14 @@ extends RefCounted
 ## Run: `python C:/cw/shellB_run.py phone|tablet res://tools/shell_batch_b_census_drive.gd <out>`.
 ## Every line `CENSUS group ...` is a measurement; a line starting `FAIL` fails the run (the controls this batch fixed).
 
+const ContextModules := preload("res://shell/context_modules.gd")
+
 var _fails := 0
 var _app: Node
 var _groups := {}   ## key -> {count, tested, moved, blocked, example}
+var _st_tested := {}   ## state -> controls measured in it (the 2026-12-01 states' positive control: a state that measured nothing is a FAIL)
+var _census_states := []   ## every state name `_census()` was called with, in order
+var _st_blocked := {}   ## state -> measured controls that blocked the drag (each of the 2026-12-01 states must hold 0)
 var _win_states := {}   ## control class -> {state name -> true}: the WINDOWS (not the docks) a control of that class was measured in
 
 
@@ -140,6 +145,7 @@ func _active_window() -> Window:
 
 
 func _census(ctx, state: String) -> void:
+	_census_states.append(state)
 	await ctx.wait(0.6)
 	var all := []
 	_walk(_app.get_tree().root, all)
@@ -200,6 +206,12 @@ func _census(ctx, state: String) -> void:
 			DriveCtx._motion(ctx, r.get_center())
 			await DriveCtx._frames(ctx, 2)
 			var hov: Control = ctl.get_viewport().gui_get_hovered_control()
+			## A control the press cannot reach (another control is on top of it at its centre: a sheet's stale row, a popup's
+			## edge) is not a blocker of anything a finger can do there; it is skipped and named, never counted. The control
+			## actually under the finger is measured on its own turn when it is a member of its own group (2026-12-01).
+			if hov != null and not (hov == ctl or ctl.is_ancestor_of(hov)):
+				ctx.log("CENSUS skip %s state %s: covered at its centre by %s" % [ctl.get_class(), state, hov.get_class()])
+				continue
 			var hov_s := "null" if hov == null else ("ctl" if (hov == ctl or ctl.is_ancestor_of(hov)) else hov.get_class() + ":" + str(hov.get_path()).get_slice("/", 3) + "/.../" + hov.name)
 			var moved := await _drag(ctx, ctl, sc, dir)
 			var edited: bool = ctl is Range and not is_equal_approx(float((ctl as Range).value), v0)
@@ -223,6 +235,7 @@ func _census(ctx, state: String) -> void:
 				g["edited"] = int(g.get("edited", 0)) + 1
 			tested += 1
 			g["tested"] = int(g["tested"]) + 1
+			_st_tested[state] = int(_st_tested.get(state, 0)) + 1
 			if ctl.get_window() != _app.get_tree().root:
 				var wk := ctl.get_class()
 				if not _win_states.has(wk):
@@ -233,6 +246,7 @@ func _census(ctx, state: String) -> void:
 				g["moved"] = int(g["moved"]) + 1
 			else:
 				g["blocked"] = int(g["blocked"]) + 1
+				_st_blocked[state] = int(_st_blocked.get(state, 0)) + 1
 				ctx.log("CENSUS block %s state %s dir %d scroll %d room up %d down %d rect %s scroller %s script %s" % [ctl.get_class(), state, int(dir), sc.scroll_vertical, int(room_up), int(room_down), str(r), str(vis), str((ctl.get_script() as Script).get_instance_base_type() if ctl.get_script() != null else "-")])
 				g["example"] = "%s (%s) in %s" % [ctl.get_path(), str(ctl.mouse_filter), state]
 		_groups[k] = g
@@ -374,7 +388,7 @@ func _bed(ctx, label: String) -> void:
 			vb.add_child(sb)
 	dlg.add_child(sc)
 	_app.add_child(dlg)
-	if _app.get_viewport().get_visible_rect().size.x < 700.0:
+	if DccTheme.is_phone():
 		_app.phone_fit(dlg, 1.0)
 	dlg.popup_centered(Vector2i(420, 340))
 	await ctx.wait(0.4)
@@ -415,6 +429,160 @@ func _guard_row(ctx) -> void:
 		var n: int = (_win_states.get(cls, {}) as Dictionary).size()
 		_check(ctx, "control: %s measured in at least two windows" % cls, n >= 2, "%d: %s" % [n, str((_win_states.get(cls, {}) as Dictionary).keys())])
 
+## 2026-12-01 (row "Touch scroll census coverage"): the states the first three censuses never reached. Each state name starts with
+## `X:` so `_guard_states()` can demand two things of every one of them: it measured at least one control (an empty state is a
+## FAIL, never a pass), and no measured control blocked the drag.
+const _X := "X: "
+
+## The Journey planner, on the touch forms the view SWAP (the tablet's `civilization/planner` mode, the phone's STORY tab): two
+## settlements committed as a real route through the planner's own `commit_waypoints()`, opened with
+## `open_journey_planner_with_route()`, so the stage list, the inspector and the matrix are built over a real plan. The desktop
+## window is NOT driven: `planner_in_window()` is true only on the pointer form, which has no finger to block.
+func _planner_state(ctx) -> void:
+	var sets: Array = _app.bridge.settlements()
+	var pair := []
+	for i in sets.size():
+		for j in range(i + 1, sets.size()):
+			var a: Dictionary = sets[i]
+			var b: Dictionary = sets[j]
+			var d := Vector2(float(a["x"]), float(a["y"])).distance_to(Vector2(float(b["x"]), float(b["y"])))
+			if d > 12.0 and d < 120.0:
+				var idx: int = _app.journey_planner_view.commit_waypoints([{"x": float(a["x"]) + 0.5, "y": float(a["y"]) + 0.5}, {"x": float(b["x"]) + 0.5, "y": float(b["y"]) + 0.5}])
+				if idx >= 0:
+					pair = [i, j, idx]
+					break
+		if not pair.is_empty():
+			break
+	_check(ctx, "control: a route was committed for the planner", not pair.is_empty(), "settlements %d" % sets.size())
+	if pair.is_empty():
+		return
+	_app.open_journey_planner_with_route(int(pair[2]))
+	await ctx.wait(2.0)
+	await ctx.capture("planner")
+	await _census(ctx, _X + "journey planner")
+	## The phone raises the planner's party form as the left sheet over the centre panel (route map, stages, inspector), whose
+	## controls were all "covered" until the sheet is closed: close it and measure what was underneath.
+	if DccTheme.is_phone():
+		_app._set_sheet_open("left", false)
+		await ctx.wait(0.6)
+		await ctx.capture("planner_centre")
+		await _census(ctx, _X + "journey planner centre")
+	_app.arm_tool("inspect")
+	await ctx.wait(0.5)
+
+
+## The Context panel's tabs, on the selection of a settlement: the three core tabs and every module tab the subject fits, each
+## shown through `open_context_tab()` (the call the dock's tab strip and Window menu make). On the phone the panel is the right
+## sheet, closed again after each so the next tab opens fresh.
+func _context_states(ctx, phone: bool) -> void:
+	_app.select("settlement", 0)
+	await ctx.wait(0.6)
+	var keys: Array = ["inspect", "note", "ask"]
+	for sp in ContextModules.SPECS:
+		if ContextModules.fits(String(sp["key"]), {"kind": "settlement", "id": 0}):
+			keys.append(String(sp["key"]))
+	for k in keys:
+		if not _app.open_context_tab(String(k)):
+			ctx.log("CENSUS state context tab %s: SKIPPED, open_context_tab refused" % k)
+			continue
+		await ctx.wait(0.6)
+		await _census(ctx, _X + "context tab " + String(k))
+		_close_extra_windows([])
+		if phone:
+			_app.phone_hide_right_sheet()
+		await ctx.wait(0.3)
+
+
+## Every tab of the windows that keep several pages, past the one a plain open shows (World data, the Faction roster, the Place
+## editor), each opened on that tab through the window's own entry.
+func _tab_states(ctx) -> void:
+	_app.open_world_data()
+	var titles := []
+	var tc: TabContainer = _app.world_data_window._tabs
+	for i in tc.get_tab_count():
+		titles.append(tc.get_tab_title(i))
+	_app.world_data_window.hide()
+	for t in titles:
+		_app.open_world_data(String(t))
+		await _census(ctx, _X + "world data " + String(t))
+		_app.world_data_window.hide()
+		await ctx.wait(0.3)
+	for t in _app.faction_roster_window.TAB_IDS:
+		_app.open_faction_roster(0, String(t))
+		await _census(ctx, _X + "faction roster " + String(t))
+		_app.faction_roster_window.hide()
+		await ctx.wait(0.3)
+	for t in _app.place_editor_window.TAB_ORDER:
+		_app.place_editor_window.open_for_tab(0, String(t))
+		await _census(ctx, _X + "place editor " + String(t))
+		_app.place_editor_window.hide()
+		await ctx.wait(0.3)
+
+
+## Hides every visible Window that is not in `keep` (and not the root), so the next state measures its own window.
+func _close_extra_windows(keep: Array) -> void:
+	for w in _visible_windows():
+		if not keep.has(w):
+			(w as Window).hide()
+
+
+## The demanded result of the 2026-12-01 states: each measured something, none blocked.
+func _guard_states(ctx) -> void:
+	var n := 0
+	var seen := {}
+	for st in _census_states:
+		seen[st] = true
+	for st in seen:
+		if not String(st).begins_with(_X):
+			continue
+		n += 1
+		_check(ctx, "%s: no measured control blocks a touch drag" % st, int(_st_blocked.get(st, 0)) == 0, "measured %d blocked %d" % [int(_st_tested.get(st, 0)), int(_st_blocked.get(st, 0))])
+	_check(ctx, "control: the 2026-12-01 states were visited", n >= 8, str(n))
+	var total := 0
+	for st in seen:
+		if String(st).begins_with(_X):
+			total += int(_st_tested.get(st, 0))
+	_check(ctx, "control: the 2026-12-01 states measured controls", total >= 6, str(total))
+	## The planner's own measurement is the fix's positive control: it is the state whose controls blocked before the hook
+	## (tablet: 10 of 12), so a census that measured none of them proves nothing about it.
+	_check(ctx, "control: the journey planner state measured controls", int(_st_tested.get(_X + "journey planner", 0)) >= 1, str(_st_tested.get(_X + "journey planner", 0)))
+
+
+## Windows whose content only exists in a world state the first censuses never built, each made here through the engine's own
+## calls and then opened through the shell's own `open_*` entry: two conflicts and a saved journey (their lists are empty without
+## them), and an undo history (the right dock's History context holds nothing without an edit). Each needs its positive control: the
+## state really exists (`_check`), or the census of it would be a census of an empty window.
+func _world_states(ctx) -> void:
+	var facs: Array = _app.bridge.get_factions()
+	if facs.size() >= 2:
+		var fa := int((facs[0] as Dictionary)["id"])
+		var fb := int((facs[1] as Dictionary)["id"])
+		var made := 0
+		for k in ["battle", "siege"]:
+			var r: Dictionary = _app.bridge.conflict_add({"name": "Census %s" % k, "kind": k, "start_year": 910 + made * 50,
+				"sides": PackedInt32Array([fa, fb]), "points": PackedVector2Array([Vector2(60.0 + 20.0 * made, 60.0)])})
+			if bool(r.get("ok", false)):
+				made += 1
+		_check(ctx, "control: two conflicts were authored for the conflicts list", made == 2, str(made))
+		_app.open_conflicts_list()
+		await _census(ctx, _X + "conflicts list with conflicts")
+		_app.conflicts_window.hide()
+		await ctx.wait(0.3)
+	var jp = _app.journey_planner_view
+	if jp._route_index >= 0:
+		jp._commit_saved_journey("Census journey")
+		_check(ctx, "control: a journey was saved", _app.bridge.journey_list().size() >= 1, str(_app.bridge.journey_list().size()))
+		_app.open_saved_journeys()
+		await _census(ctx, _X + "saved journeys with a journey")
+		_app.saved_journeys_window.hide()
+		await ctx.wait(0.3)
+	_app.bridge.label_create(120.0, 80.0, "Census label")
+	_app.open_undo_history()
+	await ctx.wait(0.6)
+	await _census(ctx, _X + "undo history with an edit")
+	_app.select_domain("world")
+	await ctx.wait(0.3)
+
 
 func _png() -> PackedByteArray:
 	var img := Image.create(40, 40, false, Image.FORMAT_RGBA8)
@@ -425,7 +593,8 @@ func _png() -> PackedByteArray:
 func run(ctx) -> void:
 	_app = ctx.get_scene_root()
 	var size: Vector2 = _app.get_viewport().get_visible_rect().size
-	var phone := size.x < 700.0
+	## By the form, not the pixel width: the 1080 x 2340 host (`vp_drive.py`, density 2.8125) is a phone at 1080 px wide.
+	var phone := DccTheme.is_phone()
 	if phone:
 		await _click_entry(ctx, await _wait_for(ctx, "+ NEW WORLD"))
 		await _click_entry(ctx, await _wait_for(ctx, "CANCEL"))
@@ -466,9 +635,14 @@ func run(ctx) -> void:
 	await _more_windows(ctx)
 	await _bed(ctx, "bed window A")
 	await _bed(ctx, "bed window B")
+	await _planner_state(ctx)
+	await _world_states(ctx)
+	await _context_states(ctx, phone)
+	await _tab_states(ctx)
 	_report(ctx)
 	await _progress_state(ctx)
 	_guard_row(ctx)
+	_guard_states(ctx)
 	if not phone:
 		_guard_spinbox(ctx)
 	ctx.log("shell batch B census drive: %d failure(s)" % _fails)

@@ -519,7 +519,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   stage 5's desktop toast, BUILD_ANSWERS §3/§4, `DCC_SHELL_SPEC.md` §11, F5 ring slots (`OUTSTANDING_WORK.md`).
 - History: `archive/STATUS_2026-11-29.md` (DCC shell, GUI replacement and Map context groups; MS-1 to MS-11 and PC
   entries; shell batches A and B).
-- **Touch scroll in windows** (2026-11-29, closes OUTSTANDING's "Touch scroll, still blocking after shell batch B"): the
+- **Touch scroll in windows** (2026-11-29, closes OUTSTANDING's "Touch scroll, still blocking after shell batch B"; extended 2026-12-01 to the planner, the Context and window tabs and four world-state windows, see "Queue 5a leftovers, touch census coverage and the landscape Stylus tester"): the
   census (`tools/shell_batch_b_census_drive.gd`, tablet 1700x1000 and phone 450x975, real touch drags) now brings each
   control into its scroller before measuring, measures only the Window that takes input (an open embedded dialog is
   modal, so every dock control measured behind it read "blocks" before), reports `ramp_bar.gd` as owning its drag on
@@ -599,6 +599,46 @@ crest-spacing CV goes 0.508 to 0.529, and on the gully term alone 0.313 to 0.411
 256 cells. Re-baselined (with both switches forced off every old pin held): `fh_r2_baseline` 17 of 20 rows, `G1_0` 20 of 20, the
 EA-0 diagnostic and the knowledge fixtures. Left: the drawn glacier layer and the glacial-feature landmark still read
 the share (`OUTSTANDING_WORK.md`).
+
+### Queue 5a leftovers, touch census coverage and the landscape Stylus tester (2026-12-01)
+
+Three OUTSTANDING rows closed, each with real input on the real shell and a named literal mutant (`tools/ia_leftovers_mutants.py`).
+- **Shift+J is the Journey planner row's accelerator** (D-5, Ruling IK). `menus.gd::STORY_PLANNER_ACCEL` on Story > Journey planner,
+  so it is rebindable and the Keyboard reference lists it; `shortcuts_dialog.gd::UNLISTED` lost its row, and `_on_story` keeps the old
+  text-field guard. `app.gd::_unhandled_key_input` answers Shift+J on the PHONE only (its menu bar is a hidden model node where no
+  accelerator fires; a second answer on the other forms would keep the old key alive after a rebind). Drive `tools/ia_leftovers_drive.gd`
+  (L1), a real Shift+J press: desktop 1600x900 opens the planner window, tablet 1700x1000 swaps the view, a bare J opens nothing, and on
+  those two forms the `app.gd` handler called directly does not answer; the phone (450x975 and the 1080x2340 host) answers through it.
+  `_structmove_probe.gd` and `_vfy_batch0905_probe.gd` called that handler on the desktop; they were already red there since PC-8 (the
+  desktop planner is a window), and their Shift+J step now goes through the viewport.
+- **The icon card's Show settlement / Show landmark** (`global_tools.gd::_icon_source_rows`, found by the icon's `floori` cell as the dock's
+  `_build_icon` finds it): only a GENERATED icon of the settlement or poi family whose source still stands has one; a hand-placed icon
+  (stub bridge, since arming one needs an asset pack), a scatter icon or a vanished source has none. L2 selects the right settlement
+  (31 at 197,133) and landmark (67) on seed 4242.
+- **A bookmark star on the phone's selection sheet header** (`DccShell.right_dock_star`, `RightDock._refresh_sheet_star`): shown for a
+  `ContextNote.BINDABLE` subject, hidden for a culture, 44 dp or more, a real tap bookmarks and a second removes it, the glyph follows
+  (L3, both phone forms; the card's, the panel's and Edit's doors refresh it through `refresh_bookmark_star`).
+- **Touch scroll census coverage.** `tools/shell_batch_b_census_drive.gd` now drives, with real touch drags: the Journey planner (a route
+  committed through `commit_waypoints`, opened with `open_journey_planner_with_route`; the tablet's view swap and the phone's sheet and
+  centre panel), every Context panel tab for a settlement (the three core tabs and each module that fits), World data, the Faction
+  roster (faction 0) and the Place editor tab by tab, and four windows that need a world state it never built (two authored conflicts, a
+  saved journey, a label for the undo history). Each such state starts `X:` and must measure something and hold 0 blocked. **Found and fixed:**
+  on the tablet the planner's centre panel (stage list, inspector, matrix) was never arbitrated, because it is parented under the map's
+  region and not a dock: 10 of 12 measured controls blocked (Button, CheckBox, OptionButton, SpinBox, plain rows). `DccShell._on_tablet_node_added`
+  and `_run_tablet_dock_arbitrate` now include `JourneyPlannerView.center_panel()`; 2 of 2 pass after it. Tablet 0 failures (53 ok), phone
+  450x975 0 failures, the 1080x2340 host 0 failures (the census read the form from the pixel width, so the host ran as a tablet; it now uses
+  `DccTheme.is_phone()`). A control covered at its centre by another is named and skipped, not counted: the phone planner's centre panel and five of its
+  SpinBoxes sit under the sheet, so the phone's planner centre measured 0. **Out of reach, not driven:** the native file pickers, the desktop
+  planner window and the Context module windows (desktop-only, a pointer form), a window that needs a connected vault or a live assistant reply. The
+  City Viewer has no tabs (one side column), covered by its existing state.
+- **The landscape Stylus tester** (569 x 341 dp, `tools/stylus_landscape_drive.gd` through `vp_drive.py` at 1600x960 and 2.8125): the rows ran
+  to 1568 of 960 px. Two causes: the readout rows are now a grid, two columns when the window is wider than 1.3 times its height (live, on
+  `resized`), and the tester was left 127 x 0 dp after the full-screen window popped (`_ready` anchored it against the 560 x 600 default), which wrapped
+  the column narrow and made the pen canvas a zero-height strip; `open_in_window` anchors it again after `phone_fit`. Now the worst row ends at 776 of 960 px, Reset and Close
+  are at least 44 dp and a real tap on each works; the portrait host (1080x2340) is green.
+- **Mutants, each KILLED against a green control:** the accelerator off, the handler on every form and on none, no icon rows, the wrong settlement, a
+  hand icon given a row, the star hidden, shown for every kind, not toggling; the planner not arbitrated (tablet census: 12 measured, 10 blocked);
+  one column; no re-anchor. Evidence: frames under `C:/cw/census_out` (planner, star on the sheet, landscape tester) were opened and read.
 
 ### Planet look, render-only fixes (2026-12-01)
 

@@ -21,6 +21,10 @@ const FIELDS := ["event", "source", "device", "pressure", "pressure span", "tilt
 	"hover", "contact", "rate Hz", "rate max", "last key", "gestures", "pen link", "pen battery", "pen firmware",
 	"pen last", "sculpt maps", "paint maps", "colour maps"]
 
+## Width over height above which the phone's tester is "landscape" and lays its rows in two columns. 1.3 is a judgement: the
+## 6T's 569 x 341 dp landscape is 1.67 and its portrait 0.46, so anything between would do; a near-square window stays one column.
+const LANDSCAPE_RATIO := 1.3
+
 var _rows: Dictionary = {}
 var _values: Dictionary = {}          ## field -> its current text; what `snapshot()` returns
 var _event_times: Array[int] = []     ## ms timestamps within the last second: the rate is the count
@@ -84,11 +88,28 @@ func _build_ui() -> void:
 	else:
 		hint.custom_minimum_size = Vector2(420, 0)
 	root.add_child(hint)
+	## The phone's readout rows go in a grid: one column in portrait, TWO in landscape (569 x 341 dp, where the 21 single-column
+	## rows ran 130 px past the bottom edge, measured 2026-12-01 by `tools/stylus_landscape_drive.gd`). The grid follows the
+	## window's shape live (`resized`), so a rotation re-flows it. Long values (a pen link's reason) wrap inside their column
+	## rather than widening it past the window. Desktop and tablet keep their single column in the 560 x 600 window.
+	var rows_parent: Container = root
+	if DccTheme.is_phone():
+		var grid := GridContainer.new()
+		grid.columns = 1
+		grid.add_theme_constant_override("h_separation", 12)
+		grid.add_theme_constant_override("v_separation", 4)
+		grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		root.add_child(grid)
+		rows_parent = grid
+		resized.connect(func() -> void: grid.columns = 2 if size.x > size.y * LANDSCAPE_RATIO else 1)
 	for f in FIELDS:
 		var line := Label.new()
 		line.add_theme_color_override("font_color", _ink)
+		if DccTheme.is_phone():
+			line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+			line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		_rows[f] = line
-		root.add_child(line)
+		rows_parent.add_child(line)
 		_put(f, "—")
 	for k in ["sculpt", "paint", "colour"]:
 		_put(k + " maps", DccSettings.pressure_effect_text(k, -1.0))
@@ -306,6 +327,11 @@ static func open_in_window(parent: Node) -> StylusTester:
 	if DccWidgets.phone_present(w, parent):
 		if parent.has_method("phone_fit"):
 			parent.phone_fit(w, 1.0)
+		## `_ready()` anchored the tester full-rect while the window was still its 560 x 600 default, and a window popped up
+		## at the screen's size afterwards left it 127 x 0 dp (measured 2026-12-01, landscape 1600 x 960 at density 2.8125):
+		## the column inside took its own minimum size, wrapped narrow, and the canvas the pen draws on was a zero-height strip.
+		## Anchoring again now that the window has its size makes the tester the whole screen.
+		t.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	else:
 		w.popup_centered()
 	t.grab_focus()

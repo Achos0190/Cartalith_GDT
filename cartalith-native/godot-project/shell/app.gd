@@ -989,23 +989,13 @@ func _unhandled_key_input(event: InputEvent) -> void:
 			return
 		open_context_card()
 		get_viewport().set_input_as_handled()
-	elif event.keycode == KEY_J and event.shift_pressed \
+	elif event.keycode == KEY_J and event.shift_pressed and DccTheme.is_phone() \
 			and not (event.ctrl_pressed or event.alt_pressed or event.meta_pressed):
-		## **⇧J, which used to be a menu accelerator.** `Data ▸ Journey
-		## planner… ⇧J` was retired on 2026-09-05 (owner ruling,
-		## `LARGE_ITEM_RULINGS.md` item 4) and the planner moved to the CIVIL
-		## rail node. A rail node has no accelerator column, so the key lands
-		## here or nowhere -- and dropping a working shortcut to a layout change
-		## is the same capability-loss-as-conformance the ruling forbids for
-		## `Clear library…`.
-		##
-		## **Two consequences, stated because they are real costs, not nits.**
-		## The key is no longer rebindable: `menus.gd::_shortcut_defaults` is
-		## filled only by `_bind_accelerator()`, which only menu rows reach. And
-		## the walk of the live menus that Help ▸ Keyboard reference does cannot
-		## see it, so `shortcuts_dialog.gd::UNLISTED` lists it beside Esc, Delete
-		## and Space (its "Shift+J" row; this said "Reported, not made" until PC-9
-		## re-read the table, by which time the row had been installed).
+		## **⇧J on the PHONE only.** Story ▸ Journey planner carries Shift+J as its accelerator
+		## since IA's leftover (D-5, Ruling IK): rebindable and listed by the live-menu walk, so
+		## the forms with a real menu bar must not also answer the old key here (a rebind would
+		## leave both alive). The phone's menu bar is a hidden model node where no accelerator
+		## fires, so a phone with a hardware keyboard keeps its key through this branch.
 		##
 		## The text-field guard is Delete's and Backspace's, for the same reason:
 		## `_unhandled_key_input` still fires for a focused `LineEdit` on some

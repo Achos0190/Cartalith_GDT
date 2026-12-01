@@ -552,6 +552,11 @@ func start_crosshair() -> void:
 func commit_waypoints(stops: Array) -> int:
 	return _commit_stops(stops)
 
+## The centre panel (route map, stage list, inspector, matrix), which lives under `app.viewport_content` and not in a dock, so
+## `DccShell._on_tablet_node_added()` needs it by name to arbitrate its controls for touch scroll.
+func center_panel() -> Control:
+	return _center_panel
+
 ## PC-8: builds the planner's window and moves both panels into it. Called once, from `setup()`, only where
 ## `DccApp.planner_in_window()` is true. The panels were built into the left dock and the map's place by
 ## their builders (which the tablet and the phone still use), and are reparented here, so neither builder

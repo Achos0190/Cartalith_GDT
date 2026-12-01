@@ -1742,6 +1742,20 @@ func refresh_bookmark_star() -> void:
 	_stars = _stars.filter(func(b): return is_instance_valid(b) and not (b as Node).is_queued_for_deletion())
 	for b in _stars:
 		(b as Button).text = "★" if app.is_bookmarked(b.get_meta("subject", {})) else "☆"
+	_refresh_sheet_star()
+
+## IA leftover (X-16): the phone selection sheet's header ☆ (`DccShell.right_dock_star`, built only for the sheet). Visible
+## only for a subject the bookmarks can hold (a `ContextNote.BINDABLE` kind), glyphed from `DccApp.is_bookmarked`, and
+## given the subject as meta so its press toggles exactly what the sheet shows. A no-op off the phone (no such button).
+func _refresh_sheet_star() -> void:
+	var star: Button = app.right_dock_star if app != null else null
+	if star == null or not is_instance_valid(star):
+		return
+	var subj := shown_subject()
+	var ok := not subj.is_empty() and ContextNote.BINDABLE.has(String(subj.get("kind", "")))
+	star.visible = ok
+	star.set_meta("subject", subj.duplicate() if ok else {})
+	star.text = "★" if ok and app.is_bookmarked(subj) else "☆"
 
 ## A small chip button for the Context header, named, with a tooltip; on the tablet it is at least the row height square
 ## so a finger can press it.
@@ -2800,6 +2814,7 @@ func _rebuild() -> void:
 	## **After** the dispatch, deliberately -- see `_append_layers()`.
 	_append_layers(body)
 	app.set_right_dock_title(_current_title())
+	_refresh_sheet_star()
 	_push_dock_readout()
 	## The draft size this body was built for -- `_sculpt_draft_backstop()`'s
 	## whole state. Recorded here rather than in `_build_sculpt`, because the

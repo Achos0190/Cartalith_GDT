@@ -379,6 +379,38 @@ static func _icon_rows(app, domain: String, idx: int, name: String) -> Array:
 				if app.bridge.icon_delete(idx):
 					_annotations_changed(app)
 					app.set_status("hint", "Icon deleted · Edit > Undo puts it back", "text_ghost")})
+	rows.append_array(_icon_source_rows(app, idx))
+	return rows
+
+## IA leftover (Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` 2.16/2.17): the Icon page's "Show settlement" / "Show landmark"
+## (`right_dock.gd::_build_icon`) as a card row, so the card reaches what the dock does. Only a GENERATED icon of the two
+## families whose placement copies a source's own cell (PLACES = a settlement, POI = a landmark,
+## `icon_bridge/generate.rs::icon_candidates`) can be traced back, by the `floori` cell it stands on, exactly as the dock
+## finds it; a hand-placed icon, a scatter icon, or a source that is gone gives NO row (never a row that selects a guess).
+## Runs the one selection path (`app.select`), like the dock's button. The row is in the INFO section beside the other
+## "Select" rows.
+static func _icon_source_rows(app, idx: int) -> Array:
+	var rows: Array = []
+	var ic: Dictionary = app.bridge.icon_get(idx)
+	if ic.is_empty() or String(ic.get("origin", "")) != "generated":
+		return rows
+	var gx := floori(float(ic.get("x", 0.0)))
+	var gy := floori(float(ic.get("y", 0.0)))
+	match String(ic.get("family", "")):
+		"settlement":
+			var sets: Array = app.bridge.settlements()
+			for i in sets.size():
+				if int((sets[i] as Dictionary).get("x", -1)) == gx and int((sets[i] as Dictionary).get("y", -1)) == gy:
+					rows.append({"id": "el.icon_show_settlement", "label": "Show settlement", "section": "info",
+						"enabled": true, "callable": func() -> void: app.select("settlement", i)})
+					break
+		"poi":
+			var lms: Array = app.bridge.landmarks()
+			for i in lms.size():
+				if int((lms[i] as Dictionary).get("x", -1)) == gx and int((lms[i] as Dictionary).get("y", -1)) == gy:
+					rows.append({"id": "el.icon_show_landmark", "label": "Show landmark", "section": "info",
+						"enabled": true, "callable": func() -> void: app.select("landmark", i)})
+					break
 	return rows
 
 ## Point-of-interest rows (Ruling EW item 4, CL-11), the same in every domain: **Rename** (`poi_rename`), **Move**

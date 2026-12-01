@@ -204,7 +204,9 @@ func _ready() -> void:
 	ev.keycode = KEY_J
 	ev.shift_pressed = true
 	ev.pressed = true
-	app._unhandled_key_input(ev)
+	## Since IA's leftover Shift+J is Story > Journey planner's accelerator, so the key goes through the viewport (the menu bar), not
+	## `app._unhandled_key_input`, which answers it on the phone only.
+	app.get_viewport().push_input(ev)
 	await _frames(12)
 	_check("1f: Shift+J still opens the planner with no menu row behind it",
 		app.armed_tool == "journey" and app.active_domain() == "civilization",

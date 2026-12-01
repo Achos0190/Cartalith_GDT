@@ -279,6 +279,9 @@ var right_dock: PanelContainer
 var right_dock_title: Label          ## §6: contents follow the selection, not a fixed
 	## "Layers" chrome label -- kept live by `right_dock.gd`'s own `set_right_dock_title()` call at the end of every `_rebuild()`.
 var right_dock_body: VBoxContainer
+## IA leftover (Ruling IK, G-13, X-16): the phone's selection sheet header's ☆ / ★ bookmark button, or null off the phone.
+## Shown, glyphed and given its `subject` meta by `right_dock.gd::_refresh_sheet_star()`; a press is `toggle_bookmark`.
+var right_dock_star: Button
 ## The timeline region built by `_build_timeline()`; callers null-check it.
 var timeline_bar: Control
 ## The HBox inside the timeline region that holds its controls; callers null-check it.
@@ -1075,6 +1078,7 @@ func _unmount_composition() -> void:
 	viewport_content = null
 	right_dock = null
 	right_dock_title = null
+	right_dock_star = null
 	right_dock_body = null
 	timeline_bar = null
 	timeline_row = null
@@ -4159,12 +4163,23 @@ var _tablet_arb_pending := false
 ## `node_added` hook (tablet only): when a `Control` arrives anywhere inside either dock,
 ## schedules ONE deferred arbitration pass (`_tablet_arb_pending` coalesces a burst of
 ## additions). Ignores nodes outside the docks.
+## The Journey planner's centre panel, or null (a bare `DccShell` has no planner; the planner may not be built yet).
+func _planner_centre() -> Node:
+	var jp = get("journey_planner_view")
+	if jp == null or not is_instance_valid(jp):
+		return null
+	return jp.center_panel()
+
 func _on_tablet_node_added(node: Node) -> void:
 	if _tablet_arb_pending or not (node is Control):
 		return
 	var p: Node = node.get_parent()
+	var planner: Node = _planner_centre()
 	while p != null:
-		if p == left_dock or p == right_dock:
+		## The Journey planner's centre panel is not in a dock: on the tablet it is a view swap over the map's region, so
+		## its controls were never arbitrated and a drag that began on a Button, CheckBox, OptionButton, SpinBox or a plain
+		## row scrolled nothing (measured 2026-12-01, `shell_batch_b_census_drive.gd`: 10 of 12 controls blocked).
+		if p == left_dock or p == right_dock or (planner != null and p == planner):
 			_tablet_arb_pending = true
 			_run_tablet_dock_arbitrate.call_deferred()
 			return
@@ -4200,6 +4215,10 @@ func _run_tablet_dock_arbitrate() -> void:
 			## overflow `tablet_fit()`'s own header says to report rather than
 			## cause -- so the `x` at 27 px WIDE stays a per-site fix.
 			tablet_fit(dock)
+	## The planner's view (see `_on_tablet_node_added()`): arbitrated, not fitted -- its layout is its own.
+	var planner: Node = _planner_centre()
+	if planner != null:
+		tablet_arbitrate(planner)
 
 ## Walks `node`'s descendants and floors whatever a `DccWidgets`/`right_dock.gd`
 ## /`layers_popover.gd` factory did not already size: any `BaseButton`,
@@ -5707,6 +5726,18 @@ func _build_right_dock(as_sheet: bool = false) -> Control:
 	if as_sheet:
 		head.add_child(right_dock_title)
 		head.add_child(DccTheme.spacer())
+		## The selection sheet's ☆ (MENU_REORGANISATION_PROPOSAL.md 3.3: "header with ◀ ▶ ☆, no Pin or Follow"). Same size,
+		## flatness and focus rules as the close button beside it; hidden until a bookmarkable subject is shown.
+		right_dock_star = _sheet_close_button(func() -> void:
+			var subj: Dictionary = right_dock_star.get_meta("subject", {})
+			if not subj.is_empty():
+				call("toggle_bookmark", subj))
+		right_dock_star.name = "SheetBookmark"
+		right_dock_star.text = "☆"
+		right_dock_star.tooltip_text = "Bookmark the selection, or remove its bookmark"
+		right_dock_star.accessibility_name = "Bookmark"
+		right_dock_star.visible = false
+		head.add_child(right_dock_star)
 		head.add_child(_sheet_close_button(func(): _set_sheet_open("right", false)))
 	else:
 		head.add_child(_collapse_button(false))

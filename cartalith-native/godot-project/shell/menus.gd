@@ -3258,12 +3258,9 @@ func _on_assets(id: int) -> void:
 ## node `planner`, which `DccShell.RAIL_NODES` has carried since stage 2.
 ##
 ## What moved with it, row by row, so nothing is assumed:
-##   - the **accelerator ⇧J** is now `app.gd::_unhandled_key_input()`, since a
-##     rail node has no accelerator column. It is no longer rebindable through
-##     `Preferences ▸ Keyboard shortcuts…` (that table is `_shortcut_defaults`,
-##     which only `_bind_accelerator()` fills) and it therefore belongs in
-##     `shortcuts_dialog.gd::UNLISTED` beside Esc/Delete/Space -- reported, not
-##     installed here, because that file is another lane's this batch.
+##   - the **accelerator ⇧J** moved to `app.gd::_unhandled_key_input()` (a rail node has
+##     no accelerator column) and came back as the accelerator of Story ▸ Journey
+##     planner (D-5, Ruling IK), so it is rebindable again; `app.gd` answers it on the phone only.
 ##   - the **command index** entry went with the row: `command_index.gd` walks
 ##     the live `MenuBar` and knows nothing about the rail, so `EXTRAS` needs a
 ##     `Journey planner` row. Also reported rather than installed.
@@ -3723,14 +3720,12 @@ var _story_campaigns_idx := -1
 ##              Assistant panel… (LLM-3), or Ask the assistant about the
 ##              selection (Ctrl+J, PC-6: the Ask tab)
 ##
-## **Journey planner carries no accelerator column, on purpose.** ⇧J is an
-## `app.gd::_unhandled_key_input` key (it outlived the row Ruling 4 retired on
-## 2026-09-05) and is listed in `shortcuts_dialog.gd::UNLISTED`; drawing it here
-## through `_bind_accelerator` would make it look rebindable while `app.gd`
-## kept answering the old key, and a bare `set_item_accelerator` is what this
-## file's rule forbids. The tooltip names the key instead. This row reverses
-## nothing in Ruling 4: the rail node stays; this is an additional entry point
-## (§7 risk 4).
+## **Journey planner carries Shift+J as its accelerator** (D-5, Ruling IK, `MENU_REORGANISATION_PROPOSAL.md`
+## section 2: the key moved from `app.gd::_unhandled_key_input` to the row, so it is rebindable and the Keyboard
+## reference lists it with no table written anywhere). `app.gd` keeps answering Shift+J ONLY on the phone, whose menu
+## bar is a hidden model node where no accelerator fires; on every other form a second answer there would keep the
+## OLD key alive after a rebind. This row reverses nothing in Ruling 4: the rail node stays; this is an additional
+## entry point (§7 risk 4).
 ##
 ## **Campaigns this year has no world-wide readout anywhere else** --
 ## `conflict_campaigns` is read per selected siege in the right dock
@@ -3784,7 +3779,7 @@ func _story(p: PopupMenu) -> void:
 		FACTION_HISTORY_CURRENT_TIP if _host_has("current_faction") else FACTION_HISTORY_TIP)
 
 	p.add_separator("JOURNEYS")
-	_live(p, "Journey planner", ID_STORY_JOURNEY_PLANNER)
+	_live(p, "Journey planner", ID_STORY_JOURNEY_PLANNER, STORY_PLANNER_ACCEL)
 	## Ruling DY, PQ4: the window form's tooltip only where the host opens one (PC-8, the desktop).
 	var planner_window := _host_has("planner_in_window") and bool(_host.planner_in_window())
 	p.set_item_tooltip(p.item_count - 1,
@@ -3873,6 +3868,8 @@ const PLACES_WITHOUT_NOTES_SIGNPOST := "Places without notes is in Records"
 
 ## Journey planner's tooltip while the planner replaces the view (shipped behaviour; the tablet and the phone
 ## keep it after PC-8). The shipped string, moved here unchanged.
+## Journey planner's shipped accelerator (Shift+J, D-5): the row's default, which `_bind_accelerator` falls back to.
+const STORY_PLANNER_ACCEL := KEY_MASK_SHIFT | KEY_J
 const STORY_PLANNER_TIP := "Opens the Journey planner (also the CIVIL rail's Journey planner node, or Shift+J anywhere on the map): party, season, carriage, stages and cost over a drawn route."
 ## Journey planner's tooltip once the host opens it in its own window (`planner_in_window()`, PC-8; Ruling DY,
 ## PQ4: "a separate window that doesn't block the map"). Says only what `90_pc_milestone_stubs.gd`'s PC-8
@@ -3991,7 +3988,10 @@ func _on_story(id: int) -> void:
 	match id:
 		ID_STORY_TIMELINE: _open_timeline()
 		ID_STORY_FACTION_HISTORY: _open_factions("history")
-		ID_STORY_JOURNEY_PLANNER: _host.open_journey_planner()
+		ID_STORY_JOURNEY_PLANNER:
+			## The text-field guard the old `app.gd` branch had: Shift+J while naming a settlement is the letter J.
+			if not _typed_into_field(id):
+				_host.open_journey_planner()
 		ID_TRAVEL_LIBRARY: _host.open_travel_library()
 		## No `ID_PLACES_WITHOUT_NOTES` arm since PC-9: Story's row is a signpost,
 		## and Records' row is dispatched by `_on_data()`.
