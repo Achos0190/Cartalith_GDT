@@ -4086,6 +4086,10 @@ impl WorldGen {
     ///   `"complete"` substrate can carry it.
     #[func]
     fn project_open(&mut self, path: GString) -> VarDictionary {
+        // 004 hang report ("loading saves also seems to hang"): the steps are named in logcat under `cartalith-gen`
+        // and a watchdog speaks while one holds on (`gen_watch`).
+        let _run = crate::gen_watch::begin("open");
+        crate::gen_watch::mark("open: read the archive (first read)");
         let file = match std::fs::File::open(path.to_string()) {
             Ok(f) => f,
             Err(e) => return err(format!("could not open {path}: {e}")),
@@ -4108,9 +4112,11 @@ impl WorldGen {
         // is to split `load_save`'s body into a function taking an
         // already-read `SaveData` -- a change in `lib.rs`, which two other
         // agents are editing today.
+        crate::gen_watch::mark("open: load_save (second read, the world's rasters)");
         if !self.load_save(path.clone()) {
             return err("the world in this archive could not be loaded");
         }
+        crate::gen_watch::mark("open: documents");
 
         let n = (self.gw.max(0) as usize) * (self.gh.max(0) as usize);
         let mut restored: Vec<&str> = Vec::new();
@@ -4168,6 +4174,7 @@ impl WorldGen {
         // `geology_save.rs`) goes onto the rebuilt world before it is
         // installed, so every reader sees the column from the first frame.
         // `"absent"` unless the substrate rebuilt a world to carry it.
+        crate::gen_watch::mark("open: world substrate (world_from_project, geology)");
         let mut geology = "absent";
         let substrate = match self.source.take() {
             Some(WorldSource::Loaded(save)) => match crate::substrate::world_from_project(&mut data, &save) {
@@ -4211,6 +4218,7 @@ impl WorldGen {
             );
         }
 
+        crate::gen_watch::mark("open: civilisation layer, landmarks, labels, icons, towns");
         if let Some(mut civ) = civ_from_project(&data, n, &mut restore_warnings) {
             // Ruling HR: the stored provinces of a world made with the border
             // friction on are its grown ones; an edit carries them over.

@@ -3199,3 +3199,84 @@ fn the_drawn_shore_follows_a_notch_between_lattice_corners() {
         }
     }
 }
+
+// ---------------------------------------------------------------------------
+// The river-band stamp's window (the 004 hang report, 2026-11-30)
+// ---------------------------------------------------------------------------
+
+/// The stamp as it was written before the window was clipped: every `(di, dj)` in `-rr..=rr`, tested against the
+/// raster inside the loop. The oracle the clipped [`stamp_band`] must equal cell for cell. Test code only.
+fn stamp_band_unclipped(mask: &mut [u8], water_cells: &mut u64, mw: usize, mh: usize, cell_m: f64, rp: &[Vec2], width_m: f64) {
+    let rw = width_m / 2.0 + cell_m * 0.5;
+    let rr = (rw / cell_m).ceil() as i64;
+    for k in 0..rp.len().saturating_sub(1) {
+        let (a, b) = (rp[k], rp[k + 1]);
+        let steps = js_max(1.0, (js_hypot(b.x - a.x, b.y - a.y) / cell_m).ceil()) as i64;
+        for s in 0..=steps {
+            let t = s as f64 / steps as f64;
+            let ci = ((a.x + (b.x - a.x) * t) / cell_m).floor() as i64;
+            let cj = ((a.y + (b.y - a.y) * t) / cell_m).floor() as i64;
+            for dj in -rr..=rr {
+                for di in -rr..=rr {
+                    let (ii, jj) = (ci + di, cj + dj);
+                    if ii >= 0 && ii < mw as i64 && jj >= 0 && jj < mh as i64 && ((di * di + dj * dj) as f64) * cell_m * cell_m <= rw * rw && mask[jj as usize * mw + ii as usize] == 0 {
+                        mask[jj as usize * mw + ii as usize] = 1;
+                        *water_cells += 1;
+                    }
+                }
+            }
+        }
+    }
+}
+
+/// Protects the clip in [`stamp_band`]: it marks exactly the cells (and counts exactly the water cells) the unclipped
+/// walk marks, for strokes that cross the raster, lie wholly off it, run along an edge or start outside it, at widths
+/// from one cell to about two kilometres (the unclipped walk is affordable there). Output must not move: the fix
+/// for the 004 hang report is a §7p-free speed-up, so it has to be bit-identical. Controls: the cases mark something,
+/// and at least one is off the raster (its mask stays empty), so neither an all-empty nor an all-full answer passes.
+#[test]
+fn the_clipped_river_band_marks_the_cells_the_unclipped_walk_marks() {
+    let (mw, mh, cell) = (40usize, 30usize, 22.0f64);
+    let v = Vec2::new;
+    let strokes: Vec<(&str, Vec<Vec2>)> = vec![
+        ("across", vec![v(-100.0, 300.0), v(500.0, 320.0), v(1200.0, 200.0)]),
+        ("wholly off the raster", vec![v(5000.0, 5000.0), v(6000.0, 5200.0)]),
+        ("along the top edge", vec![v(0.0, 2.0), v(880.0, 2.0)]),
+        ("starting outside", vec![v(-3000.0, -3000.0), v(400.0, 300.0)]),
+        ("one point", vec![v(100.0, 100.0)]),
+    ];
+    let mut marked_somewhere = false;
+    let mut left_empty = false;
+    for (name, path) in &strokes {
+        for width in [22.0, 100.0, 400.0, 2000.0] {
+            let (mut a, mut b) = (vec![0u8; mw * mh], vec![0u8; mw * mh]);
+            let (mut na, mut nb) = (0u64, 0u64);
+            stamp_band(&mut a, &mut na, mw, mh, cell, path, width);
+            stamp_band_unclipped(&mut b, &mut nb, mw, mh, cell, path, width);
+            assert_eq!(a, b, "{name} at width {width}: the clipped walk marked other cells");
+            assert_eq!(na, nb, "{name} at width {width}: the water-cell count moved");
+            marked_somewhere |= na > 0;
+            left_empty |= na == 0;
+        }
+    }
+    assert!(marked_somewhere, "control: some case marks cells");
+    assert!(left_empty, "control: some case leaves the raster empty");
+}
+
+/// Protects the cost bound of [`stamp_band`], the cause of the 004 hang report's "stage 10": at 40 075 km a cell is
+/// 19.5 km, so a drawn river a few kilometres wide is hundreds of 22 m raster cells wide, and a window walked without
+/// being clipped cost (width / 22 m)^2 a step: one town's context took 28 to 40 s on seed 123 (town 26). Here a band
+/// 35 km wide (a window of about 1 600 cells a side) is stamped along 100 steps over a 40 x 30 raster, and the cells
+/// visited must stay inside `steps x raster`. Controls: the whole raster ends up water (the band covers it), so a
+/// stamp that skipped the work would fail. A literal mutant that restores `-rr..=rr` visits about 250 million cells.
+#[test]
+fn a_river_band_wider_than_the_raster_costs_no_more_than_the_raster_a_step() {
+    let (mw, mh, cell) = (40usize, 30usize, 22.0f64);
+    let path = vec![Vec2::new(0.0, 300.0), Vec2::new(2200.0, 300.0)];
+    let steps = 100u64;
+    let mut mask = vec![0u8; mw * mh];
+    let mut water = 0u64;
+    let visited = stamp_band(&mut mask, &mut water, mw, mh, cell, &path, 35_000.0);
+    assert_eq!(water, (mw * mh) as u64, "control: a band 35 km wide covers the whole raster");
+    assert!(visited <= (steps + 1) * (mw * mh) as u64, "{visited} window cells visited for {steps} steps over {} raster cells", mw * mh);
+}

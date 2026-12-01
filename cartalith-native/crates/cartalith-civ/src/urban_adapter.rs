@@ -1705,6 +1705,52 @@ fn box_water_kind(w: &UrbanWorld, kind: &'static str, water: Option<&UmWater>) -
 /// own sample).
 pub const MAP_WATER_TAPS: [(f64, f64); 5] = [(0.5, 0.5), (0.0, 0.0), (1.0, 0.0), (0.0, 1.0), (1.0, 1.0)];
 
+/// **The reference's river-band stamp**: marks in `mask` (`mw` x `mh` cells of `cell_m` metres, row-major) every cell
+/// whose centre lies within half `width_m` plus half a cell of a cell walked along the polyline `rp` (local metres),
+/// adding each newly marked cell to `water_cells`, and returns how many window cells it visited (a cost measure for
+/// the test, not a result). Must never walk a window cell outside the raster: the window is clipped before it is
+/// walked, which changes no mask cell (an outside cell was always skipped) and bounds a step's cost by `mw * mh`
+/// however wide the band is (the 004 hang report, 2026-11-30: at 40 075 km a drawn river is kilometres wide and an
+/// unclipped window cost (width / cell)^2 a step, 28 to 40 s for one town on seed 123).
+fn stamp_band(mask: &mut [u8], water_cells: &mut u64, mw: usize, mh: usize, cell_m: f64, rp: &[Vec2], width_m: f64) -> u64 {
+    let mut visited = 0u64;
+    let rw = width_m / 2.0 + cell_m * 0.5;
+    let rr = (rw / cell_m).ceil() as i64;
+    for k in 0..rp.len().saturating_sub(1) {
+        let a = rp[k];
+        let b = rp[k + 1];
+        let steps = js_max(1.0, (js_hypot(b.x - a.x, b.y - a.y) / cell_m).ceil()) as i64;
+        for s in 0..=steps {
+            let t = s as f64 / steps as f64;
+            let ci = ((a.x + (b.x - a.x) * t) / cell_m).floor() as i64;
+            let cj = ((a.y + (b.y - a.y) * t) / cell_m).floor() as i64;
+            // The window is clipped to the raster before it is walked (the 004 hang report, 2026-11-30): a cell
+            // outside `0..mw` x `0..mh` is skipped by the test below, so clipping drops only iterations that
+            // changed nothing. Unclipped, a stroke of width W metres cost (W / 22 m)^2 a step wherever the box
+            // is a few dozen cells wide: at 40 075 km a drawn river is kilometres wide, and one town's context
+            // took 28 to 40 s (seed 123, town 26).
+            for dj in (-rr).max(-cj)..=rr.min(mh as i64 - 1 - cj) {
+                for di in (-rr).max(-ci)..=rr.min(mw as i64 - 1 - ci) {
+                    visited += 1;
+                    let ii = ci + di;
+                    let jj = cj + dj;
+                    if ii >= 0
+                        && ii < mw as i64
+                        && jj >= 0
+                        && jj < mh as i64
+                        && ((di * di + dj * dj) as f64) * cell_m * cell_m <= rw * rw
+                        && mask[jj as usize * mw + ii as usize] == 0
+                    {
+                        mask[jj as usize * mw + ii as usize] = 1;
+                        *water_cells += 1;
+                    }
+                }
+            }
+        }
+    }
+    visited
+}
+
 /// Part (b) of `_umWaterCtx`: the local sea/lake mask, the river-band stamp,
 /// the chamfer distance transform, and the open-water verdict. Split out only
 /// so the river-stem search above can return through one path.
@@ -1766,38 +1812,11 @@ fn finish_water_ctx(
             }
         }
     }
-    // The reference's river-band stamp, as a closure since Ruling HM stamps
+    // The reference's river-band stamp ([`stamp_band`]), as a closure since Ruling HM stamps
     // more than one band: every mask cell whose centre offset from a walked
     // centreline cell is within half `width_m` plus half a cell.
     let stamp = |mask: &mut [u8], water_cells: &mut u64, rp: &[Vec2], width_m: f64| {
-        let rw = width_m / 2.0 + cell_m * 0.5;
-        let rr = (rw / cell_m).ceil() as i64;
-        for k in 0..rp.len().saturating_sub(1) {
-            let a = rp[k];
-            let b = rp[k + 1];
-            let steps = js_max(1.0, (js_hypot(b.x - a.x, b.y - a.y) / cell_m).ceil()) as i64;
-            for s in 0..=steps {
-                let t = s as f64 / steps as f64;
-                let ci = ((a.x + (b.x - a.x) * t) / cell_m).floor() as i64;
-                let cj = ((a.y + (b.y - a.y) * t) / cell_m).floor() as i64;
-                for dj in -rr..=rr {
-                    for di in -rr..=rr {
-                        let ii = ci + di;
-                        let jj = cj + dj;
-                        if ii >= 0
-                            && ii < mw as i64
-                            && jj >= 0
-                            && jj < mh as i64
-                            && ((di * di + dj * dj) as f64) * cell_m * cell_m <= rw * rw
-                            && mask[jj as usize * mw + ii as usize] == 0
-                        {
-                            mask[jj as usize * mw + ii as usize] = 1;
-                            *water_cells += 1;
-                        }
-                    }
-                }
-            }
-        }
+        stamp_band(mask, water_cells, mw, mh, cell_m, rp, width_m);
     };
     // Ruling HM (the width half): the other rivers the map draws through the
     // box are open water to the town, like a lake: stamped before the copy

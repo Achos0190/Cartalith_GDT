@@ -1482,10 +1482,15 @@ var _label_wait_token := 0
 func _regenerate_labels_when_ready() -> void:
 	_label_wait_token += 1
 	var token := _label_wait_token
+	var waits := 0
 	while not bridge.market_table_ready():
 		await get_tree().create_timer(0.05).timeout
 		if token != _label_wait_token or not is_inside_tree():
 			return
+		## 004 hang report: labels that wait for ever on the markers' table show in logcat (`cartalith-gen`).
+		waits += 1
+		if waits >= 100 and waits % 20 == 0:
+			bridge.gen_log("labels still waiting for the markers' table after %d s" % [waits / 20])
 	_regenerate_labels()
 
 ## Re-read every layer checkbox from `app.viewport.layer_visible()` -- the

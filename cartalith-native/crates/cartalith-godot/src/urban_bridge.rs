@@ -248,6 +248,15 @@ pub(crate) struct TownInputs<'a> {
     pub origin: &'a dyn Fn(&cartalith_civ::NamedSettlement) -> Option<urban_adapter::BankOrigin>,
 }
 
+/// A town that takes this long in [`town_batch_in`] is named in the log. A labelled judgement: the median town at
+/// 40 075 km x 2 048 x 1 024 took about 0.15 s on the PC (2026-11-30), so a second is a town to look at.
+const SLOW_TOWN: std::time::Duration = std::time::Duration::from_secs(1);
+
+/// [`SLOW_TOWN`], or `CARTALITH_SLOW_TOWN_MS` (milliseconds) when set, so a measurement run can ask for every town.
+fn slow_town() -> std::time::Duration {
+    std::env::var("CARTALITH_SLOW_TOWN_MS").ok().and_then(|v| v.parse().ok()).map_or(SLOW_TOWN, std::time::Duration::from_millis)
+}
+
 /// [`WorldGen::town_batch`]'s body over [`TownInputs`]: one river trace for
 /// the batch, then each settlement's overrides ([`place_overrides_in`]) and
 /// context, handed to `f`. Must stay the only builder of a town's context.
@@ -292,13 +301,31 @@ pub(crate) fn town_batch_in<R>(
     // Ruling FN: every settlement as `(x, y, pop)` in grid cells, once per
     // call, so a stretched river town stops short of the others.
     let stretch_others: Vec<(f64, f64, f64)> = b.settlements.iter().map(|o| (o.placement.x as f64, o.placement.y as f64, o.pop as f64)).collect();
+    let slow = slow_town();
     for &idx in indices {
         let Some(s) = b.settlements.get(idx) else { continue };
+        // 004 hang report: a town whose context and callback take over a second is named in logcat (`cartalith-gen`),
+        // so a phone's slow batch says which town. The settlement's `tid` is a number, never a name.
+        let t_town = std::time::Instant::now();
         let e = (b.extras)(s);
         let o = place_overrides_in(b.params, (b.faith)(s), (b.origin)(s), &e, b.resources, &stretch_others, b.drawn, b.setback);
+        let t_overrides = t_town.elapsed();
         let ctx = urban_adapter::um_place_context_with(&world, s, b.ways, &o);
+        let t_context = t_town.elapsed();
         let rules = (b.rules)(&e);
         res.push((idx, f(idx, s, &ctx, rules.as_ref(), &o, world.river_kind_from_map)));
+        if t_town.elapsed() >= slow {
+            log::warn!(
+                target: crate::gen_watch::TARGET,
+                "town tid {} took {:.2} s in a batch of {} (overrides {:.2} s, context {:.2} s, callback {:.2} s)",
+                s.tid,
+                t_town.elapsed().as_secs_f64(),
+                indices.len(),
+                t_overrides.as_secs_f64(),
+                (t_context - t_overrides).as_secs_f64(),
+                (t_town.elapsed() - t_context).as_secs_f64()
+            );
+        }
     }
     res
 }

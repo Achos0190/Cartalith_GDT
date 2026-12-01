@@ -439,6 +439,13 @@ func _exit_tree() -> void:
 	if _thread != null and _thread.is_started():
 		_thread.wait_to_finish()
 
+## One line into logcat under the tag `cartalith-gen` (`adb logcat -s cartalith-gen`), beside the engine's own step
+## lines (`gen_watch.rs`; 004 hang report, 2026-11-30). Safe while the worker holds `world_gen`: it goes through the
+## stateless `GenerationProgress`. A no-op on a binary without it. Step names only; never a user's text.
+func gen_log(msg: String) -> void:
+	if progress_api and _progress.has_method("gen_log"):
+		_progress.gen_log(msg)
+
 ## Polls `GenerationProgress.snapshot()` while a generate is in flight and
 ## turns a change into `generation_stage`. This is the ONLY thing in this
 ## file that touches `_progress` (a plain, separately-instantiated
@@ -1195,6 +1202,7 @@ func _worker(seed_value: int, width_km: float, grid_w: int, grid_h: int, archety
 ## reads the real extent back from the engine and emits `generation_finished`
 ## (`false` with `last_summary` as the reason on failure). Never run off-thread.
 func _finish(seed_value: int, width_km: float, ok: bool) -> void:
+	gen_log("generate: the worker returned (ok=%s); the main thread's handlers start" % ok)
 	_thread.wait_to_finish()
 	_thread = null
 	generating = false
@@ -1220,7 +1228,9 @@ func _finish(seed_value: int, width_km: float, ok: bool) -> void:
 		world_gen.get_width(), world_gen.get_height(),
 		last_width_km, last_height_km, seed_value]
 	world_epoch += 1
+	var _t_done := Time.get_ticks_msec()
 	generation_finished.emit(true)
+	gen_log("generate: generation_finished handlers done after %d ms on the main thread" % (Time.get_ticks_msec() - _t_done))
 	params_applied.emit()
 
 ## The third way into a world, alongside `generate()` and `load_save()`:
@@ -1784,6 +1794,7 @@ func _market_poll() -> void:
 		return
 	_market_polling = true
 	var bank := _has("bank_points_poll")
+	var _waits := 0
 	while is_inside_tree():
 		var m := 0
 		var b := 2
@@ -1799,7 +1810,14 @@ func _market_poll() -> void:
 			roads_landed.emit()
 		if m == 2 and b == 2 and not _roads_pending:
 			break
+		## 004 hang report: a wait that never resolves (a job that never lands, one that is restarted for ever) shows
+		## in logcat once a second after the first five.
+		_waits += 1
+		if _waits >= 100 and _waits % 20 == 0:
+			gen_log("markers poll still waiting after %d s (markers job %d, bank job %d, roads pending %s)" % [_waits / 20, m, b, _roads_pending])
 		await get_tree().create_timer(0.05).timeout
+	if _waits >= 100:
+		gen_log("markers poll ended after %d s" % [_waits / 20])
 	_market_polling = false
 
 ## Ruling EQ item 4 (owner, 2026-11-11): the map view's live size, the window the river opening share is taken
@@ -3360,7 +3378,10 @@ func load_save(path: String) -> bool:
 		## disk. The clear comes *after* the emit because Godot delivers
 		## signals synchronously, and the handler above sets the flag.
 		world_epoch += 1
+		gen_log("open: the engine's open returned; the main thread's world_loaded handlers start")
+		var _t_loaded := Time.get_ticks_msec()
 		world_loaded.emit()
+		gen_log("open: world_loaded handlers done after %d ms on the main thread" % (Time.get_ticks_msec() - _t_loaded))
 		_set_dirty(false)
 		## The dials moved to whatever the save carried, so anything reading
 		## `param_get` has to re-read them.

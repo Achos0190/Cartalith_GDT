@@ -183,6 +183,17 @@ fn device_stage_bench() {
     if whole_world {
         p.world = true;
     }
+    // `SNAP_PLATES` / `SNAP_VILLAGES=0` / `SNAP_APP_PEAK=1` (2026-11-30, the 004 generation-hang report): the owner's
+    // phone world had 36 plates, no villages and the plate-derived peak (`resolve_peak`, as `generate_sized` runs it).
+    if let Ok(v) = std::env::var("SNAP_PLATES") {
+        p.tect.plates = v.parse().expect("SNAP_PLATES is an integer");
+    }
+    if env_usize("SNAP_VILLAGES", 1) == 0 {
+        p.civ.villages = false;
+    }
+    if env_usize("SNAP_APP_PEAK", 0) == 1 {
+        cartalith_engine::resolve_peak(&mut p);
+    }
     let do_civ = env_usize("SNAP_CIV", 1) == 1;
     // `SNAP_GPU_KEYS` (comma-separated substrings of a device key, in dispatch
     // order) and `SNAP_GPU_MODE` (`single_device` | `split_tiles`) set

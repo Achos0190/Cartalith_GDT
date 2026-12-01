@@ -1461,6 +1461,7 @@ impl WorldGen {
         }
         let Some(snap) = self.market_snap() else { return self.market_frozen_or_cell() };
         let t0 = std::time::Instant::now();
+        crate::gen_watch::mark("markers: table (every town's layout context)");
         let out = market_table(&snap);
         self.market_landed(key, out.clone(), t0.elapsed().as_secs_f64() * 1000.0, godot::sys::is_main_thread());
         out
@@ -1558,8 +1559,11 @@ impl WorldGen {
         let handle = std::thread::spawn(move || {
             let t0 = std::time::Instant::now();
             // The drawn water and the setback's fields are built here, from the snapshot, not on the main thread.
+            crate::gen_watch::mark("markers job: drawn water and setback fields");
             let warmed = snap.warm();
+            crate::gen_watch::mark("markers job: table");
             let table = market_table(&snap);
+            crate::gen_watch::mark("markers job: done");
             (table, t0.elapsed().as_secs_f64() * 1000.0, warmed)
         });
         *self.market_job.borrow_mut() = Some(MarketJob { key, water_key, setback_key, handle });
@@ -1630,6 +1634,9 @@ impl WorldGen {
         let (Some(civ), Some(crate::WorldSource::Generated(ws))) = (self.civ.as_ref(), self.source.as_ref()) else { return None };
         let frozen = self.market_frozen();
         let setback_key = self.setback_key();
+        // 004 hang report: each part of the snapshot is named (`gen_watch`), because on the generation worker this is
+        // where the markers' table spent 8.9 of its 10.5 s at 40 075 km x 2 048 x 1 024.
+        crate::gen_watch::mark("markers: drawn water and setback fields");
         let (town_water, setback, cold) = if defer {
             let town_water = self.town_water_cached();
             let setback = setback_key.as_deref().and_then(|k| self.setback_cached(k));
@@ -1640,6 +1647,7 @@ impl WorldGen {
             (self.town_water(), self.setback_fields(), None)
         };
         let map_water = if self.params.civ.bank_sites { town_water.clone() } else { None };
+        crate::gen_watch::mark("markers: ore potentials, drawn river runs, bank index");
         let wants_ore = civ.settlements.iter().zip(&frozen).any(|(s, f)| f.is_none() && civ.place_extras.get(s.tid).specialisation == "mining");
         Some(MarketSnap {
             field: ws.field.clone(),
@@ -1658,12 +1666,18 @@ impl WorldGen {
             map_water,
             town_water,
             resources: self.ore_potentials(ws, civ, wants_ore),
-            drawn: self.drawn_river_runs(),
+            drawn: {
+                crate::gen_watch::mark("markers: drawn river runs");
+                self.drawn_river_runs()
+            },
             setback,
             extras: civ.settlements.iter().map(|s| (s.tid, civ.place_extras.get(s.tid))).collect(),
             faith: civ.settlements.iter().map(|s| (s.tid, civ.town_faith(s))).collect(),
             urban_rules: self.urban_rules,
-            bank: self.bank_index(),
+            bank: {
+                crate::gen_watch::mark("markers: bank index");
+                self.bank_index()
+            },
             stretch: self.stretch_choices.borrow().clone(),
             frozen,
             cold,
@@ -2958,6 +2972,58 @@ mod tests {
         let (out, at) = finish_end(&orig, &moved, (2.0, 0.0), 1.0, &crosses, &|p| (p.0 - 5.0).abs() < 0.5);
         assert!(!at, "the straddling segment's crossing ends it at its own bank");
         assert!(out[0].0 >= 5.4, "on its own bank: {:?}", out[0]);
+    }
+
+    /// A measurement, not a gate (2026-11-30, the 004 generation-hang report): what `warm_render_caches`' last step
+    /// (`settlement_points`, i.e. [`market_table`] over every settlement) costs on a whole-planet world at the app's
+    /// own parameters, and how many settlements there are. `SNAP_GW` (default 2048), `SNAP_SEED`, `SNAP_PLATES`.
+    /// Protects nothing. Run alone, release: `cargo test --release -p cartalith-godot --lib market_table_cost -- --ignored --nocapture`.
+    #[test]
+    #[ignore = "a measurement, minutes long"]
+    fn market_table_cost_at_world_scale() {
+        let env = |k: &str, d: usize| std::env::var(k).ok().and_then(|v| v.parse().ok()).unwrap_or(d);
+        let (gw, seed) = (env("SNAP_GW", 2048), env("SNAP_SEED", 810621) as i32);
+        let gh = crate::reference_grid_h(gw, true);
+        let mut p = crate::with_call_args(crate::params::defaults(), seed, 40_075.0, gw, gh);
+        p.world = true;
+        p.use_gpu = false;
+        p.civ.villages = false;
+        p.tect.plates = env("SNAP_PLATES", 36);
+        cartalith_engine::resolve_peak(&mut p);
+        let ws = cartalith_engine::generate_terrain(&p);
+        let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance);
+        let n = civ.settlements.len();
+        let snap = MarketSnap {
+            field: ws.field.clone(),
+            flow: ws.flow_discharge.clone(),
+            order: ws.stream_order.clone(),
+            recv: ws.channels.as_ref().map(|c| c.recv.clone()),
+            water_bodies: civ.water_bodies.clone(),
+            settlements: civ.settlements.clone(),
+            ways: civ.ways.clone(),
+            gw,
+            gh,
+            sea_level: ws.sea_level,
+            map_width_km: p.map_width_km,
+            seed,
+            params: p.clone(),
+            map_water: None,
+            town_water: None,
+            resources: None,
+            drawn: Vec::new(),
+            setback: None,
+            extras: HashMap::new(),
+            faith: HashMap::new(),
+            urban_rules: None,
+            bank: None,
+            stretch: HashMap::new(),
+            frozen: vec![None; n],
+            cold: None,
+        };
+        let t0 = std::time::Instant::now();
+        let out = market_table(&snap);
+        println!("MARKET_TABLE seed={seed} gw={gw} settlements={n} entries={} ms={:.0}", out.len(), t0.elapsed().as_secs_f64() * 1e3);
     }
 
     /// Protects queue item 2a (2026-11-30): the live map's roads are finished at their towns' markets from the table the
