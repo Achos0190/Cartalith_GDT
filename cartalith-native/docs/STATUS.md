@@ -27,7 +27,7 @@
   route, Godot debug keystore, `apksigner` v2 `CN=Godot`, its `.so` equal to the stripped fresh build) and the
   self-signed installer `Cartalith-Setup-v.26.11.30-004.exe`, both in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15)
   and md5-verified there. Not installed on any device. Builds are made only when the owner asks.
-- **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-11-30 (`19a33ca7`'s Rust, run with the phone scaling fix): 295 result lines, 9 355 passed, 0 failed, 211 ignored.
+- **Tests.** `cargo test --workspace --no-fail-fast -j 6` on 2026-12-01 (the hang fix rebased onto `783b0fea`): 297 result lines, 9 965 passed, 0 failed, 214 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
   yet (held: no HTML work).
