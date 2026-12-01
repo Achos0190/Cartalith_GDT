@@ -54,7 +54,7 @@ use crate::params;
 /// a row so a save records which peak law and cone cap made its world. `hypsometry_earth` (Ruling IH,
 /// 2026-11-29) too: which height distribution made it; `hypsometry_ii` (Ruling II, 2026-11-29): which remap; and
 /// `hypsometry_climate` (Ruling IJ, 2026-11-29): which climate base; `hypsometry_il` (Ruling IL, 2026-11-29): how gentle
-/// the remap; `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies; `civ.jp_river_current_im` (Ruling IM, 2026-11-30): how new journeys read a river's current; `civ.jp_hull_table_io` (Ruling IP, 2026-11-30): which hull table new journeys use.
+/// the remap; `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies; `civ.jp_river_current_im` (Ruling IM, 2026-11-30): how new journeys read a river's current; `civ.jp_hull_table_io` (Ruling IP, 2026-11-30): which hull table new journeys use; `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ, 2026-12-01): which snowline and gully lattice made the world.
 pub const EXCLUDED: &[&str] = &[
     "use_gpu",
     "geology_model",
@@ -76,6 +76,8 @@ pub const EXCLUDED: &[&str] = &[
     "improved_agrarian_levy",
     "civ.jp_river_current_im",
     "civ.jp_hull_table_io",
+    "passes.glacial_ela",
+    "tect.orogen_gully_irregular",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope
@@ -231,7 +233,7 @@ pub const DESCS: &[(&str, &str)] = &[
     ("passes.velo_strength", "Raise: the velocity pass erodes and carries more. Lower: gentler. Velocity erosion only."),
     ("passes.velo_meander", "Raise: more strongly meandering channels. Lower: straighter channels; 0 keeps them straight. Velocity erosion only."),
     ("passes.glacial", "On: glaciers carve U-shaped valleys and cirques where it is high and freezing (current). Off: no glacial carving."),
-    ("passes.glacial_snowline", "Raise: a higher snowline, so less ground is glaciated. Lower: ice reaches lower ground. Glacial erosion only."),
+    ("passes.glacial_snowline", "Raise: a higher snowline, less ground glaciated. Lower: ice reaches lower ground. New worlds (Ruling IQ) read it only for the drawn glacier layer."),
     ("passes.glacial_kg", "Raise: glaciers carve deeper. Lower: lighter glacial carving. Glacial erosion only."),
     ("passes.glacial_mg", "Raise: big glaciers carve far more than small ones. Lower: carving is more even across sizes. Glacial erosion only."),
     ("passes.glacial_u_factor", "Raise: wider U-shaped glacial valleys. Lower: narrower, more V-shaped valleys. Glacial erosion only."),

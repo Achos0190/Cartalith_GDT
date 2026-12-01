@@ -1295,12 +1295,19 @@ fn a_save_without_the_geo_age_key_reloads_at_age_one() {
 /// The glacial default is not a dead flag: at the shipped defaults it carves
 /// the world. Same guard as the volcanism test below, for the one divergence
 /// that test leaves on in both worlds.
+///
+/// Since Ruling IQ item 1 (`passes.glacial_ela`, 2026-12-01) the snowline is the latitude's equilibrium-line altitude
+/// in metres, so the default 55-5° band of this 4 000 m world (whose cold summits sit under the 3-5 km tropical and
+/// mid-latitude ELA) forms no ice at all, which is the point of the ruling. The probe therefore sits the region at
+/// 75-45° (ELA 0-2 900 m), where the pass must still carve.
 #[test]
 fn the_glacial_default_carves_a_default_world() {
     let mut app = params::defaults();
     app.gw = 128;
     app.gh = 82;
     app.tect.seed = 2026;
+    app.climate.lat_n = 75.0;
+    app.climate.lat_s = 45.0;
     let mut off = app.clone();
     off.passes.glacial = false;
 
@@ -1458,6 +1465,9 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.ws_tect_editable = false;
     // And Ruling IB: a save without the key laid its towns without parallel streets.
     expect.urban_parallel_streets = false;
+    // And Ruling IQ: a save without the keys had the snowline as a share of the peak and the regular gully lattice.
+    expect.passes.glacial_ela = false;
+    expect.tect.orogen_gully_irregular = false;
     assert_eq!(p, expect, "a reference export must leave the table at its defaults");
 
     // Unknown keys, wrong types, and out-of-range values side by side.
@@ -1711,6 +1721,8 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.climate.rain_bspline = false;
     neutral.volc.fill_edifice_pits = false;
     neutral.tect.orogen_relief = false;
+    neutral.tect.orogen_gully_irregular = false; // Ruling IQ item 2 (2026-12-01)
+    neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.volc.morphometry = false;
     neutral.volc.cinder_grid_law = false;
     neutral.volc.dry_active_craters = false;

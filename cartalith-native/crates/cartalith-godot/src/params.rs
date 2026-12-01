@@ -306,6 +306,10 @@ pub fn defaults() -> WorldParams {
     // golden. Generation takes longer by the measured cost disclosed in
     // `GENERATION_PARAMETERS.md` ("The six deliberate divergences").
     p.passes.glacial = true;
+    // Owner Ruling IQ item 1 (2026-12-01): the glacial pass's snowline is the real-world equilibrium-line altitude
+    // for the row's latitude, in metres, not a share of the peak (`ErosionPassParams::glacial_ela`). Off in
+    // `WorldParams::defaults`; off when a save lacks the key. Not a user control (`NOT_OFFERED`).
+    p.passes.glacial_ela = true;
     // Owner Ruling BH (2026-09-27; `GEOLOGY_FIRST_SCOPE.md` §6.1): the
     // geology-first lithology model runs in the app and stays off in
     // `WorldParams::defaults`, the goldens' baseline. The column is built and
@@ -358,6 +362,10 @@ pub fn defaults() -> WorldParams {
     // being clipped flat. Off in `WorldParams::defaults`, the goldens'
     // baseline. See `TectonicParams::orogen_relief`.
     p.tect.orogen_relief = true;
+    // Owner Ruling IQ item 2 (2026-12-01): irregular gully spacing where the `MIN_LATTICE_CELLS` clamp binds
+    // (`TectonicParams::orogen_gully_irregular`). Off in `WorldParams::defaults`; off when a save lacks the key.
+    // Not a user control (`NOT_OFFERED`).
+    p.tect.orogen_gully_irregular = true;
     // Owner Ruling DB item 3 (2026-10-25): the higher world ceiling -- H2's
     // smooth top saturates toward `orogen::high_ceiling_top` (twice `peak_m`) instead
     // of 1, so a tall volcano on high ground keeps its summit instead of a
@@ -490,9 +498,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP) are on at the app boundary, `urban_burgage` and `hypsometry_climate` (Ruling IJ, off since Ruling IL) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) are on at the app boundary, `urban_burgage` and `hypsometry_climate` (Ruling IJ, off since Ruling IL) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -848,6 +856,11 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "tect.high_ceiling", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Higher world ceiling (tall volcanoes keep their summits)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.tect.high_ceiling), set_fn: |p, v| p.tect.high_ceiling = v != 0.0 },
+    // Ruling IQ item 2 (2026-12-01): irregular gully spacing where the lattice clamp binds. ON at the app boundary,
+    // OFF in `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
+    ParamSpec { key: "tect.orogen_gully_irregular", group: "tectonics", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Irregular gully spacing on coarse worlds", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.tect.orogen_gully_irregular), set_fn: |p, v| p.tect.orogen_gully_irregular = v != 0.0 },
 
     // ---- volcanism & impacts --------------------------------------------
     ParamSpec { key: "volc.count", group: "volcanism", kind: Kind::Int, min: 0.0, max: 100.0, step: 1.0,
@@ -1011,6 +1024,11 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "passes.glacial_snowline", group: "erosion", kind: Kind::Float, min: 0.0, max: 1.0, step: 0.01,
         label: "Snowline", unit: "", reference_control: "gSnow",
         get_fn: |p| Value::Num(p.passes.glacial_snowline), set_fn: |p, v| p.passes.glacial_snowline = v },
+    // Ruling IQ item 1 (2026-12-01): the snowline in metres by latitude. ON at the app boundary, OFF in
+    // `WorldParams::defaults` and for a save without the key. Not offered (`NOT_OFFERED`).
+    ParamSpec { key: "passes.glacial_ela", group: "erosion", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Glacial snowline in metres by latitude", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.passes.glacial_ela), set_fn: |p, v| p.passes.glacial_ela = v != 0.0 },
     ParamSpec { key: "passes.glacial_kg", group: "erosion", kind: Kind::Float, min: 0.01, max: 1.0, step: 0.01,
         label: "Glacial intensity", unit: "", reference_control: "gKg",
         get_fn: |p| Value::Num(p.passes.glacial_kg), set_fn: |p, v| p.passes.glacial_kg = v },
@@ -1583,6 +1601,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     // Port-only (Ruling DB item 3): the reference clips at 1 and has no
     // ceiling key.
     ("tect.high_ceiling", ""),
+    // Port-only (Ruling IQ item 2); the reference has no gully term.
+    ("tect.orogen_gully_irregular", ""),
 
     ("volc.count", "volc.count"),
     ("volc.age", "volc.age"),
@@ -1630,6 +1650,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("passes.velo_meander", "velo.meander"),
     ("passes.glacial", ""),
     ("passes.glacial_snowline", "glacial.snowline"),
+    // Port-only (Ruling IQ item 1); the reference's snowline is the share.
+    ("passes.glacial_ela", ""),
     ("passes.glacial_kg", "glacial.kg"),
     ("passes.glacial_mg", "glacial.mg"),
     ("passes.glacial_u_factor", "glacial.uFactor"),
@@ -1942,6 +1964,10 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // The higher world ceiling (Ruling DB item 3, 2026-10-25): every save
     // without the key was generated with the top at 1.
     ("tect.high_ceiling", Value::Bool(false)),
+    // Ruling IQ item 2 (2026-12-01): a save without the key had the regular gully lattice.
+    ("tect.orogen_gully_irregular", Value::Bool(false)),
+    // Ruling IQ item 1 (2026-12-01): a save without the key had the snowline as a share of the peak.
+    ("passes.glacial_ela", Value::Bool(false)),
     // The glacial pass (Ruling AU). Every save this port has written since
     // `1f7c295` (2026-08-23) carries `passes.glacial`, so the key is missing
     // only from a reference-app export -- whose world was generated without

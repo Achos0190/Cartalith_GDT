@@ -635,7 +635,7 @@ pub struct GlacialParams {
 /// port — one seam column of a wrapped world gets trunk incision without
 /// flank widening.
 pub fn glacial_kernel(fld: &mut [f32], temp: &[f32], w: usize, h: usize, p: &GlacialParams) {
-    glacial_core(fld, temp, w, h, p, None, 1.0);
+    glacial_core(fld, temp, w, h, p, None, 1.0, None);
 }
 
 /// GF-4's rock input to the glacial and coastal passes
@@ -711,7 +711,7 @@ pub fn rho_multiplier(rock: cartalith_terrain::geology::Rock, contrast: f64) -> 
 /// must never be called with a column shorter than the grid (it asserts).
 pub fn glacial_kernel_rock(fld: &mut [f32], temp: &[f32], w: usize, h: usize, p: &GlacialParams, rock: &PassRock) {
     assert!(rock.column.len() == w * h, "rock column is {} cells, needs exactly {} ({w}x{h})", rock.column.len(), w * h);
-    glacial_core(fld, temp, w, h, p, Some(rock), 1.0);
+    glacial_core(fld, temp, w, h, p, Some(rock), 1.0, None);
 }
 
 /// [`glacial_kernel`] (`rock` `None`) or [`glacial_kernel_rock`] (`Some`)
@@ -723,12 +723,76 @@ pub fn glacial_kernel_to(fld: &mut [f32], temp: &[f32], w: usize, h: usize, p: &
     if let Some(r) = rock {
         assert!(r.column.len() == w * h, "rock column is {} cells, needs exactly {} ({w}x{h})", r.column.len(), w * h);
     }
-    glacial_core(fld, temp, w, h, p, rock, top);
+    glacial_core(fld, temp, w, h, p, rock, top, None);
 }
 
+/// [`glacial_kernel_to`] with the snowline given **per grid row** as an
+/// absolute normalised height (`snow_rows[y]`, the field's own units) instead
+/// of [`GlacialParams::snowline`]'s one share of the above-sea range. Owner
+/// Ruling IQ item 1 (2026-12-01): the engine builds the rows from
+/// [`ela_m_at_latitude`] in metres, so the ice line no longer rises with
+/// `peak_m`. Every other statement is the kernel's.
+///
+/// Must never be called with fewer rows than `h` (it asserts); the parity
+/// path never reaches it (`WorldParams::passes.glacial_ela` is off there).
+#[allow(clippy::too_many_arguments)]
+pub fn glacial_kernel_rows(fld: &mut [f32], temp: &[f32], w: usize, h: usize, p: &GlacialParams, rock: Option<&PassRock>, top: f32, snow_rows: &[f64]) {
+    assert!(snow_rows.len() >= h, "snowline rows are {}, needs {h}", snow_rows.len());
+    if let Some(r) = rock {
+        assert!(r.column.len() == w * h, "rock column is {} cells, needs exactly {} ({w}x{h})", r.column.len(), w * h);
+    }
+    glacial_core(fld, temp, w, h, p, rock, top, Some(snow_rows));
+}
+
+/// The glacier **equilibrium-line altitude** (the real-world snowline of the
+/// glaciers) at absolute latitude `lat_deg`, in metres above the sea, linear
+/// between [`ELA_BY_LATITUDE`]'s control points and 0 poleward of the last.
+/// Ruling IQ item 1. Pure; never negative; NaN reads as the equator.
+pub fn ela_m_at_latitude(lat_deg: f64) -> f64 {
+    let a = if lat_deg.is_finite() { lat_deg.abs().min(90.0) } else { 0.0 };
+    for k in 1..ELA_BY_LATITUDE.len() {
+        let (l0, e0) = ELA_BY_LATITUDE[k - 1];
+        let (l1, e1) = ELA_BY_LATITUDE[k];
+        if a <= l1 {
+            return e0 + (e1 - e0) * (a - l0) / (l1 - l0);
+        }
+    }
+    ELA_BY_LATITUDE[ELA_BY_LATITUDE.len() - 1].1
+}
+
+/// `(|latitude| in degrees, equilibrium-line altitude in metres)` control
+/// points of the present-day snowline's latitude curve, Ruling IQ item 1.
+/// Evidence, point by point:
+/// - **0° 4 500 m** \[cited, secondary\]: "at or near the equator ...
+///   approximately 4 500 metres" (Wikipedia, *Snow line*, read 2026-12-01).
+/// - **20° 5 000 m** \[cited trend, value a labelled judgement\]: the ELA rises
+///   from the equator toward the dry subtropics, "the ELA increases from the
+///   Equator towards 25° S" in the Andes (Ohmura, Kasser & Funk 1992, *Climate
+///   at the equilibrium line of glaciers*, J. Glaciology 38(130), as quoted in
+///   the 2026-12-01 search; the paper itself was not opened). 5 000 m is the
+///   judgement of how far.
+/// - **30° 4 500 m** \[labelled judgement\]: the start of the steep fall the same
+///   source reports between 30° and 40° S.
+/// - **46° 2 900 m** \[cited, secondary\]: "just below 3 000 m in the Alps"
+///   (Wikipedia, *Snow line*), the Alps at about 46° N.
+/// - **60° 1 500 m** \[recalled, labelled\]: southern Norway's and Alaska's
+///   coastal glaciers' ELAs of about 1 000-2 000 m.
+/// - **72° 0 m** \[recalled, labelled\]: the snowline reaches the sea at the
+///   polar ice caps ("falls toward sea level", Wikipedia, *Snow line*); the
+///   latitude where it does (Svalbard, north Greenland) is recalled.
+///
+/// A global mean through a curve that also depends on rain (a wet coast's ELA
+/// is far below a dry interior's at the same latitude, Ohmura 1992); the
+/// kernel's own `temp < 0` gate still applies on top, so a warm world still
+/// carves nothing. Must stay sorted by latitude, start at 0° and end at 0 m.
+pub const ELA_BY_LATITUDE: [(f64, f64); 6] = [(0.0, 4500.0), (20.0, 5000.0), (30.0, 4500.0), (46.0, 2900.0), (60.0, 1500.0), (72.0, 0.0)];
+
 /// The body of [`glacial_kernel`] and [`glacial_kernel_rock`]. With `rock`
-/// `None` every statement is the reference port's, unchanged.
-fn glacial_core(fld: &mut [f32], temp: &[f32], w: usize, h: usize, p: &GlacialParams, rock: Option<&PassRock>, top: f32) {
+/// `None` every statement is the reference port's, unchanged. `snow_rows`
+/// `Some` replaces the one snowline height by a per-row one
+/// ([`glacial_kernel_rows`]); `None` keeps the reference's.
+#[allow(clippy::too_many_arguments)]
+fn glacial_core(fld: &mut [f32], temp: &[f32], w: usize, h: usize, p: &GlacialParams, rock: Option<&PassRock>, top: f32, snow_rows: Option<&[f64]>) {
     // GF-4: `γ^c` per rock, built once per call; `None` without rock.
     let gamma_c = rock.map(|r| r.table(|props| props.gamma));
     let n = w * h;
@@ -845,7 +909,8 @@ fn glacial_core(fld: &mut [f32], temp: &[f32], w: usize, h: usize, p: &GlacialPa
             .par_iter()
             .filter_map(|&oi| {
                 let i = oi as usize;
-                if (fld[i] as f64) < snow_el || temp[i] as f64 >= 0.0 {
+                let se = snow_rows.map_or(snow_el, |r| r[i / w]);
+                if (fld[i] as f64) < se || temp[i] as f64 >= 0.0 {
                     return None;
                 }
                 let r = receiver[i];
@@ -1633,6 +1698,47 @@ mod gf4_rock_tests {
         let temp = vec![-5.0f32; w * h];
         let p = GlacialParams { kg: 5.0, mg: 0.4, snowline: 0.0, u_factor: 0.6, passes: 1, g: 1.0, sea: 0.1, world: false };
         (fld, temp, w, h, p)
+    }
+
+    /// Protects: Ruling IQ item 1's equilibrium-line curve at its cited control points (Wikipedia's 4 500 m at the
+    /// equator and just under 3 000 m at the Alps' 46°, the ice caps' 0 m), its symmetry about the equator, its
+    /// linear interpolation (10° is halfway to 20°'s 5 000 m judgement), and NaN reading as the equator, never as
+    /// sea level. MUTATION: change any control point and one assertion goes red.
+    #[test]
+    fn ela_curve_holds_its_cited_points_and_falls_to_the_sea_at_the_ice_caps() {
+        assert_eq!(ela_m_at_latitude(0.0), 4500.0);
+        assert_eq!(ela_m_at_latitude(10.0), 4750.0);
+        assert_eq!(ela_m_at_latitude(20.0), 5000.0);
+        assert_eq!(ela_m_at_latitude(46.0), 2900.0);
+        assert_eq!(ela_m_at_latitude(-46.0), 2900.0);
+        assert_eq!(ela_m_at_latitude(60.0), 1500.0);
+        assert_eq!(ela_m_at_latitude(72.0), 0.0);
+        assert_eq!(ela_m_at_latitude(-89.0), 0.0);
+        assert_eq!(ela_m_at_latitude(f64::NAN), 4500.0);
+    }
+
+    /// Protects: [`glacial_kernel_rows`] is the kernel with only the snowline replaced. Rows all equal to the share's
+    /// own height (`sea + (1 − sea)·snowline`) reproduce [`glacial_kernel_to`] bit for bit; a row raised above every
+    /// cell of it erodes nothing on that row while the others still erode. MUTATION: make `glacial_core` ignore
+    /// `snow_rows` and the second assertion goes red.
+    #[test]
+    fn glacial_rows_replace_only_the_snowline() {
+        let (fld0, temp, w, h, p) = glacial_fixture();
+        let mut a = fld0.clone();
+        glacial_kernel_to(&mut a, &temp, w, h, &p, None, 1.0);
+        let mut b = fld0.clone();
+        let same = vec![p.sea + (1.0 - p.sea) * p.snowline; h];
+        glacial_kernel_rows(&mut b, &temp, w, h, &p, None, 1.0, &same);
+        assert!(a.iter().zip(&b).all(|(x, y)| x.to_bits() == y.to_bits()), "equal rows must be the kernel");
+        let mut rows = same.clone();
+        rows[6] = 2.0;
+        let mut c = fld0.clone();
+        glacial_kernel_rows(&mut c, &temp, w, h, &p, None, 1.0, &rows);
+        // Row 6's own cells may still be widened by a neighbour's trough wall (`u_factor`), so compare the trunk
+        // incision: the row-6 cells lower less than in the shared-snowline run.
+        let low = |f: &[f32], y: usize| (0..w).map(|x| fld0[y * w + x] as f64 - f[y * w + x] as f64).sum::<f64>();
+        assert!(low(&c, 6) < low(&a, 6) - 1e-4, "a raised row still eroded: {} vs {}", low(&c, 6), low(&a, 6));
+        assert!(low(&c, 3) > 1e-4, "the other rows stopped eroding");
     }
 
     /// Per-cell lowering of one glacial run with `rock`, or the legacy run.

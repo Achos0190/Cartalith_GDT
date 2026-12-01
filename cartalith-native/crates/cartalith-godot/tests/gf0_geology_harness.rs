@@ -2543,7 +2543,8 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     if let (true, Some(c)) = (q.glacial, col.as_mut()) {
         let before = field.clone();
         let r_expose = cartalith_terrain::geology::m_to_norm(cartalith_terrain::geology::R_EXPOSE_M, sea, p.peak_m) as f32;
-        cartalith_erosion::glacial_kernel_to(
+        glacial_replay(
+            p,
             &mut field,
             temp,
             gw,
@@ -2633,7 +2634,8 @@ fn tail(p: &WorldParams, pre: &WorldState, mut field: Vec<f32>, rain: Vec<f32>, 
     // The processes-off path: glacial after the trace, rock-blind, as before GF-4.
     if q.glacial && col.is_none() {
         let before = field.clone();
-        cartalith_erosion::glacial_kernel_to(
+        glacial_replay(
+            p,
             &mut field,
             &temperature,
             gw,
@@ -2921,6 +2923,29 @@ fn same_world(a: &WorldState, b: &WorldState) -> bool {
         && bits(a.river_floor.as_deref().unwrap_or(&[]), b.river_floor.as_deref().unwrap_or(&[]))
         && bits(&ca.regolith, &cb.regolith)
         && bits(&ca.contact, &cb.contact)
+}
+
+
+/// The replica's glacial kernel, as `generate_terrain`'s `glacial` calls it: with Ruling IQ item 1's
+/// `passes.glacial_ela` on, the per-row snowline of `cartalith_engine::glacial_ela_rows`; off, the share.
+/// Must stay the engine's own branch, or the replay diverges on every app world (2026-12-01).
+#[allow(clippy::too_many_arguments)]
+fn glacial_replay(
+    p: &WorldParams,
+    field: &mut [f32],
+    temp: &[f32],
+    gw: usize,
+    gh: usize,
+    gp: &cartalith_erosion::GlacialParams,
+    rock: Option<&cartalith_erosion::PassRock>,
+    top: f32,
+) {
+    if p.passes.glacial_ela {
+        let rows = cartalith_engine::glacial_ela_rows(gh, gp.world, gp.sea, p);
+        cartalith_erosion::glacial_kernel_rows(field, temp, gw, gh, gp, rock, top, &rows);
+    } else {
+        cartalith_erosion::glacial_kernel_to(field, temp, gw, gh, gp, rock, top);
+    }
 }
 
 /// Protects: every GF-10 number: **the test-side replay of the pipeline

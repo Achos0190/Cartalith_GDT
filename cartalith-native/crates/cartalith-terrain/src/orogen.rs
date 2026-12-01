@@ -262,6 +262,31 @@ const GULLY_TURN: f64 = 0.06;
 // The spread of the points' strengths, 1 - 0.5 .. 1; a labelled judgement read in the frames (see above).
 const GULLY_VARY: f64 = 0.5;
 
+/// Ruling IQ item 2 (owner, 2026-12-01): the gully lattice's per-point
+/// variation where [`MIN_LATTICE_CELLS`] clamps the first lattice and
+/// [`OrogenInputs::irregular`] is on, as `(jitter span, turn, strength spread,
+/// spacing spread)`. Today's `(0.5, GULLY_TURN, GULLY_VARY, 0)` drew a regular
+/// 117 km comb on a 40 075 km world (`docs/evidence/planet-look-2026-11-30/`
+/// C2). Irregular: each point is jittered over its whole lattice cell (1.0, so
+/// neighbouring points sit 0-2 units apart instead of 0.5-1.5), turned up to
+/// 0.15 turns (54°) off the slope, given a strength of `1 - 0.8 .. 1`, and its
+/// stripe's spacing scaled by `1 ± 0.4`. All four are labelled judgements read
+/// on the owner's world (seed 810621) in `docs/evidence/gully-snowline-iq-2026-12-01/`;
+/// the spacing CV they give is measured there. The 5 x 5 block still covers
+/// the kernel: a point three cells out is more than 2 units away, and the
+/// kernel's reach is exactly 2 (`GULLY_STRETCH`).
+const GULLY_IRREGULAR: (f64, f64, f64, f64) = (1.0, 0.15, 0.8, 0.4);
+
+/// Ruling IQ item 2's coarser variation: every block of `GULLY_PATCH.0` x
+/// `GULLY_PATCH.0` lattice cells (3 x 3: about 350 km on a 40 075 km world, a
+/// belt's width) scales its points' stripe spacing by one more factor of
+/// `1 ± GULLY_PATCH.1`, so neighbouring stretches of a range carry visibly
+/// different rib spacings, not one jittered comb. The per-point spread alone
+/// is averaged away by the kernel's overlap (measured: CV 0.463 → 0.484 on
+/// 810621). Labelled judgements read in the frames of
+/// `docs/evidence/gully-snowline-iq-2026-12-01/`.
+const GULLY_PATCH: (i64, f64) = (3, 0.45);
+
 /// One octave of **gully noise** at lattice coordinate `(x, y)`: ridges and
 /// valleys whose crest lines run along the unit direction `along` (the local
 /// downslope direction), spaced about one lattice unit apart across it.
@@ -278,7 +303,12 @@ const GULLY_VARY: f64 = 0.5;
 /// ridged term it replaced did (see the module doc).
 ///
 /// `px` is the lattice's x period under world wrap.
-fn gully_noise(x: f64, y: f64, along: (f64, f64), seed: i32, px: Option<i32>) -> (f64, f64, f64) {
+///
+/// `irregular` (Ruling IQ item 2) takes [`GULLY_IRREGULAR`]'s per-point
+/// variation instead of today's; off, every statement is today's.
+fn gully_noise(x: f64, y: f64, along: (f64, f64), seed: i32, px: Option<i32>, irregular: bool) -> (f64, f64, f64) {
+    let (span, max_turn, vary, spread) = if irregular { GULLY_IRREGULAR } else { (0.5, GULLY_TURN, GULLY_VARY, 0.0) };
+    let lo = 0.5 - span / 2.0;
     let (xi, yi) = (x.floor() as i64, y.floor() as i64);
     let (mut v, mut gx, mut gy, mut wt) = (0.0f64, 0.0f64, 0.0f64, 0.0f64);
     for dy in -2..=2i64 {
@@ -292,14 +322,23 @@ fn gully_noise(x: f64, y: f64, along: (f64, f64), seed: i32, px: Option<i32>) ->
             // cell's middle half, `[0.25, 0.75)` on each axis (two streams of
             // one hash), so the own cell's point is never more than 1.07
             // units away and the weight sum is never zero.
-            let jx = 0.25 + 0.5 * (gpu_hash(hx as i32, cy as i32, seed) as f64 / 4_294_967_296.0);
-            let jy = 0.25 + 0.5 * (gpu_hash(hx as i32, cy as i32, seed.wrapping_add(101)) as f64 / 4_294_967_296.0);
+            let jx = lo + span * (gpu_hash(hx as i32, cy as i32, seed) as f64 / 4_294_967_296.0);
+            let jy = lo + span * (gpu_hash(hx as i32, cy as i32, seed.wrapping_add(101)) as f64 / 4_294_967_296.0);
             let (ddx, ddy) = (x - (cx as f64 + jx), y - (cy as f64 + jy));
             // The point's own turn off the slope and its own strength (see
             // `GULLY_TURN`), from a third stream of the hash.
             let hr = gpu_hash(hx as i32, cy as i32, seed.wrapping_add(211));
-            let turn = GULLY_TURN * (2.0 * ((hr & 0xffff) as f64 / 65_536.0) - 1.0);
-            let strength = 1.0 - GULLY_VARY * ((hr >> 16) as f64 / 65_536.0);
+            let turn = max_turn * (2.0 * ((hr & 0xffff) as f64 / 65_536.0) - 1.0);
+            let strength = 1.0 - vary * ((hr >> 16) as f64 / 65_536.0);
+            // Ruling IQ item 2: the stripe's own spacing, from a fourth stream
+            // (exactly 1 when `spread` is 0, so today's arithmetic is kept).
+            let k = if spread > 0.0 {
+                let u = |a: i64, b: i64, s: i32| 2.0 * (gpu_hash(a as i32, b as i32, seed.wrapping_add(s)) as f64 / 4_294_967_296.0) - 1.0;
+                let (pc, pk) = GULLY_PATCH;
+                (1.0 + spread * u(hx, cy, 307)) * (1.0 + pk * u(hx.div_euclid(pc), cy.div_euclid(pc), 401))
+            } else {
+                1.0
+            };
             let (ct, st) = cos_sin_turns(turn);
             let al = (along.0 * ct - along.1 * st, along.0 * st + along.1 * ct);
             let across = (-al.1, al.0);
@@ -311,15 +350,15 @@ fn gully_noise(x: f64, y: f64, along: (f64, f64), seed: i32, px: Option<i32>) ->
             if d2 >= GULLY_R2 {
                 continue;
             }
-            let k = 1.0 - d2 / GULLY_R2;
-            let w = k * k * k;
-            let (c, s) = cos_sin_turns(ux);
+            let kw = 1.0 - d2 / GULLY_R2;
+            let w = kw * kw * kw;
+            let (c, s) = if spread > 0.0 { cos_sin_turns(ux * k) } else { cos_sin_turns(ux) };
             v += w * strength * c;
             // d/dp cos(2π·ux) = -2π·sin(2π·ux)·across (the weight's own
             // derivative left out, as the literature does: it only rounds the
             // stripes' ends).
-            gx -= w * strength * s * std::f64::consts::TAU * across.0;
-            gy -= w * strength * s * std::f64::consts::TAU * across.1;
+            gx -= w * strength * s * std::f64::consts::TAU * k * across.0;
+            gy -= w * strength * s * std::f64::consts::TAU * k * across.1;
             wt += w;
         }
     }
@@ -342,6 +381,10 @@ pub struct OrogenInputs<'a> {
     pub sea: f64,
     /// `compute_height`'s uplift term `t`, per cell.
     pub t: &'a [f32],
+    /// Ruling IQ item 2 (`WorldParams::tect.orogen_gully_irregular`): vary each
+    /// gully point's spacing, turn and strength ([`GULLY_IRREGULAR`]) where
+    /// [`MIN_LATTICE_CELLS`] clamps the first lattice. Inert where it does not.
+    pub irregular: bool,
 }
 
 /// Adds the belt-localised gully relief to `field` (see the module doc).
@@ -373,7 +416,10 @@ pub fn apply_orogen_relief(field: &mut [f32], inp: &OrogenInputs, tn: &OrogenTun
     // cells that is the grid's own Nyquist limit (alternate columns, the
     // vertical streaks on a coarse world's snow; 2026-11-22). A no-op wherever
     // the grid already resolves the wavelength (cells under 5 km at 20 km).
-    let f0 = (inp.map_width_km / tn.wavelength_km).round().max(1.0).min((gw as f64 / MIN_LATTICE_CELLS).floor().max(1.0));
+    let f0_km = (inp.map_width_km / tn.wavelength_km).round().max(1.0);
+    let f0 = f0_km.min((gw as f64 / MIN_LATTICE_CELLS).floor().max(1.0));
+    // Ruling IQ item 2: only where the clamp binds.
+    let irregular = inp.irregular && f0 < f0_km;
     let cells_per_lattice = gw as f64 / f0;
     // Counted, not `log2`'d, for the cross-platform reason in the module doc.
     let mut octaves = 1u32;
@@ -439,7 +485,7 @@ pub fn apply_orogen_relief(field: &mut [f32], inp: &OrogenInputs, tn: &OrogenTun
             // Flat ground (`s` far under `slope_ref`) gets almost none.
             let s = (gx * gx + gy * gy).sqrt();
             let along = if s > 0.0 { (gx / s, gy / s) } else { (1.0, 0.0) };
-            let (v, dvx, dvy) = gully_noise(lx * f, ly * f, along, seed.wrapping_add(1000 + o as i32 * 7919), pf);
+            let (v, dvx, dvy) = gully_noise(lx * f, ly * f, along, seed.wrapping_add(1000 + o as i32 * 7919), pf, irregular);
             let a = w * s / (s + slope_ref);
             total += a * v;
             gx += a * dvx * f;
@@ -805,8 +851,8 @@ mod tests {
     #[test]
     fn gully_noise_wraps_and_runs_along_the_slope() {
         for &(x, y) in &[(0.3, 0.7), (5.25, 2.5), (11.9, 0.01), (-3.4, 8.8)] {
-            let a = gully_noise(x, y, (0.6, 0.8), 17, Some(7));
-            let b = gully_noise(x + 7.0, y, (0.6, 0.8), 17, Some(7));
+            let a = gully_noise(x, y, (0.6, 0.8), 17, Some(7), false);
+            let b = gully_noise(x + 7.0, y, (0.6, 0.8), 17, Some(7), false);
             assert!((a.0 - b.0).abs() < 1e-9, "({x}, {y}): {} vs {}", a.0, b.0);
             assert!(a.0.abs() <= 1.0, "{}", a.0);
         }
@@ -816,9 +862,9 @@ mod tests {
         let (mut d_along, mut d_across) = (0.0, 0.0);
         for k in 0..2000 {
             let (x, y) = (k as f64 * 0.137, (k * 7 % 101) as f64 * 0.093);
-            let v = gully_noise(x, y, along, 5, None).0;
-            d_along += (gully_noise(x + 0.05, y, along, 5, None).0 - v).powi(2);
-            d_across += (gully_noise(x, y + 0.05, along, 5, None).0 - v).powi(2);
+            let v = gully_noise(x, y, along, 5, None, false).0;
+            d_along += (gully_noise(x + 0.05, y, along, 5, None, false).0 - v).powi(2);
+            d_across += (gully_noise(x, y + 0.05, along, 5, None, false).0 - v).powi(2);
         }
         // The ratio's band, measured 2026-10-19 (0.041): a round kernel
         // (no `GULLY_STRETCH`) reads 0.063 -- shorter gullies -- and stripes
@@ -833,7 +879,7 @@ mod tests {
         let mut hi = 0;
         for k in 0..4000 {
             let (x, y) = (k as f64 * 0.0937, (k * 13 % 211) as f64 * 0.0711);
-            if gully_noise(x, y, along, 5, None).0.abs() > 0.7 {
+            if gully_noise(x, y, along, 5, None, false).0.abs() > 0.7 {
                 hi += 1;
             }
         }
@@ -854,7 +900,7 @@ mod tests {
     fn inputs(gw: usize, gh: usize, t: &[f32]) -> OrogenInputs<'_> {
         // 720 km over 96 cells: 7.5 km cells, so the 30 km belt blur is a
         // radius of 4 cells and the belt ends well inside the land.
-        OrogenInputs { gw, gh, world: false, seed: 5, map_width_km: 720.0, peak_m: 4000.0, sea: 0.42, t }
+        OrogenInputs { gw, gh, world: false, seed: 5, map_width_km: 720.0, peak_m: 4000.0, sea: 0.42, t, irregular: false }
     }
 
     /// Protects: the belt is where `t` is, spread by the blur radius and no
@@ -923,7 +969,7 @@ mod tests {
         // design, across the regional slope, so only the first is aligned
         // with it.
         let tn = OrogenTuning { gully_h: 8.0, ..OrogenTuning::default() };
-        let inp = OrogenInputs { gw, gh, world: false, seed: 9, map_width_km: 192.0, peak_m: 4000.0, sea: 0.42, t: &t };
+        let inp = OrogenInputs { gw, gh, world: false, seed: 9, map_width_km: 192.0, peak_m: 4000.0, sea: 0.42, t: &t, irregular: false };
         let mut on = field0.clone();
         apply_orogen_relief(&mut on, &inp, &tn);
         // The control: the same belt and lift, no gullies; the difference is
@@ -965,7 +1011,7 @@ mod tests {
     fn gully_alternation(gw: usize, km: f64) -> f64 {
         let field0 = vec![0.45f32; gw * gw];
         let t: Vec<f32> = (0..gw * gw).map(|i| if i / gw == gw / 2 { 1.0 } else { 0.0 }).collect();
-        let inp = OrogenInputs { gw, gh: gw, world: false, seed: 9, map_width_km: km, peak_m: 4000.0, sea: 0.42, t: &t };
+        let inp = OrogenInputs { gw, gh: gw, world: false, seed: 9, map_width_km: km, peak_m: 4000.0, sea: 0.42, t: &t, irregular: false };
         let tn = OrogenTuning { gully_h: 8.0, ..OrogenTuning::default() };
         let (mut on, mut off) = (field0.clone(), field0);
         let m = apply_orogen_relief(&mut on, &inp, &tn);
@@ -1001,6 +1047,60 @@ mod tests {
         // so this literal (measured 0.649) must hold under any floor up to 9.6.
         let fine = gully_alternation(96, 192.0);
         assert!((fine - 0.649).abs() < 0.01, "{fine}");
+    }
+
+    /// The crest spacing of the gully term along x on the belt rows of a horizontal uplift line, `(mean in cells,
+    /// coefficient of variation)`, for a `gw x gw` grid of `km` kilometres with Ruling IQ item 2's `irregular` as
+    /// given, all octaves on (the shipped `gully_h`). A crest is a cell above both x neighbours. Also returns the
+    /// gully term itself, so a caller can compare two arms byte for byte.
+    fn gully_spacing(gw: usize, km: f64, irregular: bool) -> (f64, f64, Vec<f32>) {
+        let field0 = vec![0.45f32; gw * gw];
+        let t: Vec<f32> = (0..gw * gw).map(|i| if i / gw == gw / 2 { 1.0 } else { 0.0 }).collect();
+        let inp = OrogenInputs { gw, gh: gw, world: false, seed: 9, map_width_km: km, peak_m: 4000.0, sea: 0.42, t: &t, irregular };
+        let tn = OrogenTuning::default();
+        let mut on = field0;
+        let m = apply_orogen_relief(&mut on, &inp, &tn);
+        let mut gaps: Vec<f64> = Vec::new();
+        for y in 0..gw {
+            let mut last: Option<usize> = None;
+            for x in 1..gw - 1 {
+                let i = y * gw + x;
+                if m[i] < 0.3 {
+                    last = None;
+                    continue;
+                }
+                if on[i] > on[i - 1] && on[i] > on[i + 1] {
+                    if let Some(l) = last {
+                        gaps.push((x - l) as f64);
+                    }
+                    last = Some(x);
+                }
+            }
+        }
+        assert!(gaps.len() > 50, "too few crests to measure: {}", gaps.len());
+        let n = gaps.len() as f64;
+        let mean = gaps.iter().sum::<f64>() / n;
+        let sd = (gaps.iter().map(|g| (g - mean).powi(2)).sum::<f64>() / n).sqrt();
+        (mean, sd / mean, on)
+    }
+
+    /// Protects: Ruling IQ item 2. Where [`MIN_LATTICE_CELLS`] clamps the first lattice (128 cells over 1 200 km:
+    /// the 20 km wavelength would be 2 cells, clamped to 6), `irregular` makes the crest spacing less regular (its
+    /// CV rises above the regular lattice's by the measured margin below); where the clamp does not bind (96 cells
+    /// over 192 km, a 9.6-cell lattice) `irregular` changes no byte. MUTATION: set `GULLY_IRREGULAR` to today's
+    /// `(0.5, GULLY_TURN, GULLY_VARY, 0.0)` and the first assertion goes red; drop the `f0 < f0_km` guard and the
+    /// second does.
+    #[test]
+    fn irregular_gullies_break_the_comb_only_where_the_lattice_is_clamped() {
+        let (m_reg, cv_reg, _) = gully_spacing(128, 1200.0, false);
+        let (m_irr, cv_irr, _) = gully_spacing(128, 1200.0, true);
+        // Measured 2026-12-01: regular CV 0.313 (mean 5.14 cells), irregular 0.411 (mean 4.37); the per-point spread
+        // alone (no `GULLY_PATCH`) read 0.371, so a margin of 0.07 also turns red if the patch factor is dropped.
+        const CV_MARGIN: f64 = 0.07;
+        assert!(cv_irr > cv_reg + CV_MARGIN, "irregular CV {cv_irr:.3} (mean {m_irr:.2}) vs regular {cv_reg:.3} (mean {m_reg:.2})");
+        let (_, _, fine_reg) = gully_spacing(96, 192.0, false);
+        let (_, _, fine_irr) = gully_spacing(96, 192.0, true);
+        assert_eq!(fine_reg, fine_irr, "the switch moved a grid the clamp does not bind");
     }
 
     /// A 3-row strip around a profile: high fixed walls (0.95, `FLANK_NONE`)

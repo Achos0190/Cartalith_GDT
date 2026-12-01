@@ -32,7 +32,7 @@ pub mod carve_width;
 pub use construction::{construct_relief, ConstructionInputs, ConstructionReport};
 pub use passes::{
     apply_tidal_sedimentation, centrifugal_shear, coastal_process, coastal_process_rock, coastal_process_to,
-    gamma_multiplier, glacial_kernel, glacial_kernel_rock, glacial_kernel_to, hillslope_diffuse, hillslope_diffuse_to,
+    gamma_multiplier, glacial_kernel, glacial_kernel_rock, glacial_kernel_rows, glacial_kernel_to, ela_m_at_latitude, ELA_BY_LATITUDE, hillslope_diffuse, hillslope_diffuse_to,
     hillslope_extent_scale, rho_multiplier, route_sediment, velocity_erode_kernel,
     CoastalParams, GlacialParams, PassRock, VelocityField, VelocityParams, HILLSLOPE_REF_CELL_KM,
     HILLSLOPE_STABLE_D,

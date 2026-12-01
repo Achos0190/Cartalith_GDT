@@ -57,7 +57,7 @@ GUI, then engine, then the LLM interface).
 - Ruling FF leftover: road crossings on low-flow map river cells cost nothing (gate on order instead moves every road; owner call). `civ_river_crossing_cost`.
 
 ### Rendering, 3D and export
-- **Ruling IQ** (owner, 2026-12-01): `glacial_snowline` in metres; irregular gully spacing where the 6-cell clamp binds; IL keep stays 0.25 (`ramp_strength` on relief only is built: STATUS "Planet look, render-only fixes").
+- Ruling IQ item 1 leftovers: the drawn glacier layer (`render::build_glacier_potential`, its `lod_worker` and export callers) and the glacial-feature landmark (`WorldGen`'s `inputs.glacial_snow_el`) still gate on `passes.glacial_snowline`'s share, not the pass's metres snowline (`cartalith_engine::glacial_ela_rows`); both take one scalar today. Render-lane files; `docs/evidence/gully-snowline-iq-2026-12-01/`.
 - 3D-4 to 3D-8 (lit drape, sea and atmosphere first). `3D_VIEWPORT_SCOPE.md`; `shell/view3d*.gd`.
 - Render target gap list: the open gaps. `RENDER_TARGET_GAP_ASSESSMENT_2026-10-17.md`.
 - Ruling FG bars B1, B4, B5 (x4-x32) need real sub-cell landforms; goes with world-scale terrain.

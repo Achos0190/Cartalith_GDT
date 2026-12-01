@@ -297,6 +297,17 @@ pub struct TectonicParams {
     /// regenerates as it was saved. It never changes the land mask (see the
     /// orogen module's doc).
     pub orogen_relief: bool,
+    /// **Irregular gully spacing** (owner Ruling IQ item 2, 2026-12-01;
+    /// `docs/evidence/planet-look-2026-11-30/README.md` C2(b)): where
+    /// [`cartalith_terrain::orogen::MIN_LATTICE_CELLS`] clamps the first gully
+    /// lattice (a 40 075 km world on 2 048 cells: 117 km), each lattice point's
+    /// stripe takes its own spacing, turn and strength from the seed
+    /// ([`cartalith_terrain::orogen::OrogenInputs::irregular`]), so the ribs stop
+    /// drawing a regular comb. Reads only with [`Self::orogen_relief`] on; a no-op
+    /// wherever the clamp does not bind. A hidden key: **`false` here**, `true`
+    /// in `cartalith-godot`'s `params::defaults`, `false` when a save lacks it.
+    /// `DECISIONS.md` §7p.
+    pub orogen_gully_irregular: bool,
     /// **Higher world ceiling** (owner Ruling DB item 3, 2026-10-25, chosen
     /// from the options Ruling DA's summit census put to the owner): with
     /// `orogen_relief` on, H2's smooth top saturates toward
@@ -748,6 +759,17 @@ pub struct ErosionPassParams {
     pub glacial_mg: f64,
     /// `state.glacial.snowline`, fraction of the above-sea range. Default `0.65`.
     pub glacial_snowline: f64,
+    /// **Snowline in metres** (owner Ruling IQ item 1, 2026-12-01;
+    /// `docs/evidence/planet-look-2026-11-30/README.md` C3(b)). Off, the glacial
+    /// pass forms ice above [`Self::glacial_snowline`]'s share of the above-sea
+    /// range, which rises with `peak_m` (5.4 km at 8.3 km peaks). On, it forms
+    /// ice above the real-world equilibrium-line altitude for each row's
+    /// latitude, [`cartalith_erosion::ela_m_at_latitude`], in metres, so the
+    /// ice line falls toward the poles and no longer follows the peak;
+    /// `glacial_snowline` is then not read. The kernel's own `temp < 0` gate
+    /// stays. A hidden key: **`false` here**, `true` in `cartalith-godot`'s
+    /// `params::defaults`, `false` when a save lacks it. `DECISIONS.md` §7p.
+    pub glacial_ela: bool,
     /// `state.glacial.uFactor`, trough-wall share. Default `0.6`.
     pub glacial_u_factor: f64,
     /// `state.glacial.passes`. Default `8`.
@@ -830,6 +852,8 @@ impl ErosionPassParams {
             glacial_kg: 0.15,
             glacial_mg: 0.4,
             glacial_snowline: 0.65,
+            // Ruling IQ item 1; on at the app boundary.
+            glacial_ela: false,
             glacial_u_factor: 0.6,
             glacial_passes: 8,
             coastal: false,
@@ -1953,6 +1977,8 @@ impl WorldParams {
                 // app boundary -- see the field's own doc comment.
                 narrow_plate_base_blur: false,
                 orogen_relief: false,
+                // Ruling IQ item 2; on at the app boundary.
+                orogen_gully_irregular: false,
                 // The reference's clip at 1; on at the app boundary (Ruling DB).
                 high_ceiling: false,
             },
@@ -2898,17 +2924,19 @@ impl RockContext {
             world,
         };
         let pre = field.clone();
-        match geology.column().filter(|_| self.on) {
-            Some(column) => cartalith_erosion::glacial_kernel_to(
-                field,
-                temperature,
-                gw,
-                gh,
-                &gp,
-                Some(&cartalith_erosion::PassRock { column, contrast: self.contrast, r_expose: self.r_expose }),
-                self.top,
-            ),
-            None => cartalith_erosion::glacial_kernel_to(field, temperature, gw, gh, &gp, None, self.top),
+        let rock_of = |column| cartalith_erosion::PassRock { column, contrast: self.contrast, r_expose: self.r_expose };
+        if q.glacial_ela {
+            // Ruling IQ item 1: one snowline height per row, the latitude's
+            // equilibrium-line altitude in metres taken into field units at
+            // this world's own `peak_m` (the climate's `metersPerUnit`).
+            let rows = glacial_ela_rows(gh, world, sea_level, p);
+            let rock = geology.column().filter(|_| self.on).map(rock_of);
+            cartalith_erosion::glacial_kernel_rows(field, temperature, gw, gh, &gp, rock.as_ref(), self.top, &rows);
+        } else {
+            match geology.column().filter(|_| self.on) {
+                Some(column) => cartalith_erosion::glacial_kernel_to(field, temperature, gw, gh, &gp, Some(&rock_of(column)), self.top),
+                None => cartalith_erosion::glacial_kernel_to(field, temperature, gw, gh, &gp, None, self.top),
+            }
         }
         // GF-2 (§4.9): glacial lowering strips regolith first.
         self.strip(geology, Some(&pre), field);
@@ -3174,6 +3202,22 @@ fn peak_law(energy_cm_yr: f64, map_width_km: f64, scale_cm: f64, size_km: f64) -
 pub fn derived_peak_m(p: &WorldParams) -> f64 {
     let e = collision_energy_cm_yr(p);
     if p.peak_earth { peak_from_energy_earth(e, p.map_width_km) } else { peak_from_energy(e, p.map_width_km) }
+}
+
+/// Ruling IQ item 1: the glacial pass's snowline per grid row, as an absolute
+/// normalised height: `sea + ela_m(lat) · (1 − sea) / peak_m`, the latitude
+/// the climate reads ([`cartalith_climate::lat_at`]) and the metres-to-field
+/// anchoring the climate uses. Read only with `passes.glacial_ela` on. Must
+/// never be read where `peak_m` is not positive (it then answers the sea, so
+/// all cold land is above it, the same degenerate case the share form has at
+/// snowline 0).
+pub fn glacial_ela_rows(gh: usize, world: bool, sea: f64, p: &WorldParams) -> Vec<f64> {
+    (0..gh)
+        .map(|y| {
+            let lat = cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s);
+            sea + cartalith_terrain::geology::m_to_norm(cartalith_erosion::ela_m_at_latitude(lat), sea, p.peak_m)
+        })
+        .collect()
 }
 
 /// The app boundary's one call: with `peak_auto` on, write [`derived_peak_m`] into `peak_m`.
@@ -3700,6 +3744,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
                 peak_m: p.peak_m,
                 sea: sea0,
                 t: &t,
+                irregular: p.tect.orogen_gully_irregular,
             },
             &tune,
         );
@@ -6044,6 +6089,24 @@ mod tests {
                 ws.field.iter().all(|&v| (0.0..=1.0).contains(&v)),
                 "{name}: left the field outside 0..1"
             );
+        }
+    }
+
+    /// Protects: Ruling IQ item 1's point -- the glacial snowline is metres, not a share of the peak. On a world
+    /// grid whose middle row is the equator, that row's snowline reads 4 500 m above the sea (the cited equatorial
+    /// ELA) at a 4 000 m peak and at an 8 300 m peak alike, and the polar rows sit at the sea. The share form it
+    /// replaces would read 0.65 of each peak (2 600 m and 5 395 m). MUTATION: build the rows from `glacial_snowline`
+    /// instead and the first assertion goes red.
+    #[test]
+    fn glacial_ela_rows_are_metres_whatever_the_peak() {
+        let sea = 0.42;
+        for peak in [4000.0, 8300.0] {
+            let mut p = WorldParams::defaults(16, 181, 1);
+            p.peak_m = peak;
+            let rows = glacial_ela_rows(181, true, sea, &p);
+            let metres = |y: usize| (rows[y] - sea) * peak / (1.0 - sea);
+            assert!((metres(90) - 4500.0).abs() < 1e-6, "equator at peak {peak}: {}", metres(90));
+            assert!(metres(0).abs() < 1e-9 && metres(180).abs() < 1e-9, "poles at peak {peak}");
         }
     }
 

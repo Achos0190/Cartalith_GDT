@@ -42,7 +42,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
   `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
-  `tect.orogen_relief`, `tect.high_ceiling`, `passes.glacial`, `geology_model`, `climate.rain_bspline`,
+  `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `climate.rain_bspline`,
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
   **Built but off in the app too:** `geology_processes`, `relief_model`, `geology_karst`, `geology_carve` (GF-9
@@ -585,6 +585,20 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling IQ items 1 and 2: the glacial snowline in metres, irregular gullies (2026-12-01)
+
+Two hidden §7p generation switches, on for new worlds (`docs/evidence/gully-snowline-iq-2026-12-01/README.md`).
+`passes.glacial_ela`: the glacial pass forms ice above the real-world equilibrium-line altitude for each row's
+latitude, in metres (`cartalith_erosion::ela_m_at_latitude`: 4 500 m at the equator, 2 900 m at 46°, 0 m from 72°),
+not 0.65 of the peak. On the owner's 40 075 km world the line falls from 5 413 m to 4.5-5 km in the tropics, so the
+glaciated share of land grows from 2.4 % to 15 % by area (the belts are 5-8 km high across their width). The drawn
+snow is by temperature and barely moves. `tect.orogen_gully_irregular`: where the 6-cell lattice clamp binds, each
+gully point and each 3 x 3 block of points take their own spacing, turn and strength from the seed. The final-field
+crest-spacing CV goes 0.508 to 0.529, and on the gully term alone 0.313 to 0.411. No byte moves on an 800 km world from
+256 cells. Re-baselined (with both switches forced off every old pin held): `fh_r2_baseline` 17 of 20 rows, `G1_0` 20 of 20, the
+EA-0 diagnostic and the knowledge fixtures. Left: the drawn glacier layer and the glacial-feature landmark still read
+the share (`OUTSTANDING_WORK.md`).
 
 ### Planet look, render-only fixes (2026-12-01)
 
