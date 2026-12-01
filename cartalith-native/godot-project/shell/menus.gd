@@ -3432,11 +3432,11 @@ func _data(p: PopupMenu) -> void:
 	_live(p, "Re-lay all frozen towns…", ID_RELAY_FROZEN_TOWNS)
 	p.set_item_tooltip(p.item_count - 1, "Re-lays every frozen town with the current rules, after asking. Pins, labels and icons follow their places; one that finds no match stays where it is and is listed. One undo step.")
 	## IA-3: Import moved to File ▸ FILES IN AND OUT (Q2), and the five Sources & validation routes that have no
-	## engine behind them (`DataManagerWindow.ROUTES` kind "gap": External, Connected, Source Registry, Check Data,
-	## Repair / Normalize) left the menu (Q5; each is an `OUTSTANDING_WORK.md` row). Definitions is what is left,
+	## engine behind them (External, Connected, Source Registry, Check Data, Repair / Normalize) left the menu (Q5);
+	## they and Import ▸ Maps were then deleted from `DataManagerWindow.ROUTES` itself (2026-12-01). Definitions is what is left,
 	## a row of its own under the band rather than a submenu of one. The "Export is in File ▸ Export" signpost went.
 	p.add_separator("SOURCES & VALIDATION")
-	_add_route_rows(p, "Validation", true)
+	_add_route_rows(p, "Validation")
 	p.id_pressed.connect(_on_data)
 
 ## True while `build()` builds a bar whose World menu is `_world()` (the WORLD domain's own rows, Generate
@@ -3522,8 +3522,7 @@ func _route_submenu(p: PopupMenu, title: String, node: String, groups: Array) ->
 	return sub
 
 ## Adds every `DataManagerWindow.ROUTES` row of `group` to `sub`, row i of the
-## table taking id `ID_DATA_ROUTE_FIRST + i`. With `skip_gaps`, a route of kind "gap" (no engine behind it) is
-## left out: Records ▸ SOURCES & VALIDATION builds that way since IA-3 (Q5). Its id stays reserved, never reissued.
+## table taking id `ID_DATA_ROUTE_FIRST + i`.
 ##
 ## **The id is the route's index in `ROUTES`, not its build order** (SM-3,
 ## 2026-10-18). Until then each row took the next free slot of
@@ -3532,14 +3531,14 @@ func _route_submenu(p: PopupMenu, title: String, node: String, groups: Array) ->
 ## builds the Export routes from File (which `build()` adds before World), and
 ## a build-order id would have renumbered all fifteen. Since `ROUTES` lists its
 ## groups in `GROUP_ORDER` anyway, the ids are the same 400-414 as before.
-func _add_route_rows(sub: PopupMenu, group: String, skip_gaps: bool = false) -> void:
+func _add_route_rows(sub: PopupMenu, group: String) -> void:
 	if _data_route_ids.size() != DataManagerWindow.ROUTES.size():
 		_data_route_ids.clear()
 		for r in DataManagerWindow.ROUTES:
 			_data_route_ids.append(String((r as Dictionary)["id"]))
 	for i in DataManagerWindow.ROUTES.size():
 		var route: Dictionary = DataManagerWindow.ROUTES[i]
-		if String(route["group"]) != group or (skip_gaps and String(route.get("kind", "")) == "gap"):
+		if String(route["group"]) != group:
 			continue
 		var badge := String(route.get("badge", ""))
 		sub.add_item("%s%s" % [String(route["label"]),

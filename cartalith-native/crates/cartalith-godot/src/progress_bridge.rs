@@ -71,7 +71,7 @@ impl GenerationProgress {
         }
     }
 
-    /// One line into logcat under the tag `cartalith-gen` (`adb logcat -s cartalith-gen`), for the shell's own waits
+    /// One line into logcat (read with `adb logcat -v time | grep cartalith_godot`; the target is `cartalith-gen`, but the device tags lines with the module path), for the shell's own waits
     /// (the markers' poll, the labels' wait) that `gen_watch` cannot see from inside the engine (004 hang report,
     /// 2026-11-30). Like `snapshot` it never touches `WorldGen`, so it is callable while the worker holds it. Only
     /// step names the shell wrote; never a user's text.

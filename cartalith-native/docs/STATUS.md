@@ -590,6 +590,24 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Data manager: engine-less routes and the inert Locate button deleted (2026-12-01)
+
+Three OUTSTANDING rows closed. Opened at their symbols first: `DataManagerWindow.ROUTES`, `_checks_locate`, `gen_watch.rs`.
+- **The six `kind "gap"` routes are gone from `DataManagerWindow.ROUTES`** (Import ▸ Maps, External Sources, Connected Sources, Source
+  Registry, Check Data, Repair / Normalize), with their `PANE_PURPOSE` rows, the Sources group (`GROUP_ORDER` is Import, Export,
+  Validation; the bar subtitle says three) and the gap branches (disabled Run chip, gap receipt text, dimmed rail row). `File ▸ Import`
+  lost its Maps row with them; `menus.gd::_add_route_rows` lost its `skip_gaps` argument. Route ids are `ROUTES` indices and are not
+  pinnable (`command_index.gd::_is_dynamic_id`), so renumbering to 400-408 moves no pin. A `gap` kind can come back only with a new row.
+- **The always-disabled Locate button is gone** (header cell, desktop/tablet cell and phone cell): every validation row is a
+  definition with no coordinates, so there was nothing to centre on. `CHECKS_COLS` is six columns.
+- **The logcat doc comments** in `gen_watch.rs` and `progress_bridge.rs` now say `adb logcat -v time | grep cartalith_godot`.
+- Checked with `_dm10_probe.gd` windowed on desktop 1600x900, tablet 1280x800 (`--force-touch`) and phone 393x852 (`--force-touch`):
+  OK on all three, frames opened (no Locate, no Sources group). Two literal mutants go red: a Locate chip put back in the desktop row
+  (3 buttons found) and in the phone row, and a `val_check` gap row put back (`_dm10_probe` and `_storymenus_probe`). The probe had six
+  stale checks from the copy pass (pure-check tooltip, asset-dash and coverage wording) and no phone handling; both fixed.
+  `_datapane_probe.gd` desktop OK (pattern routes 12 -> 6). Already red before this change and still: `_storymenus_probe`'s Journey
+  planner accelerator check, and `_datapane_probe`'s `Browse…` size on touch forms (44 against 24).
+
 ### New World's Settlements and Routes reuse Generate's civ layer (2026-12-01)
 
 - **Why.** Measured on the OnePlus 6T (build v.26.12.01-001, a default New World region, auto-populate at its

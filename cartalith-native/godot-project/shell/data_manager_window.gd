@@ -88,11 +88,11 @@ const REPRESENT_FIELDS := ["_tx_cols", "_tx_rows", "_tx_scheme", "_tx_zmax", "_t
 ## - **`FIELDS` is empty for asset rows.** `AssetLibrarySession::validate()`
 ##   returns `Vec<String>`; the subject is inside the sentence, not a payload.
 ##   Dashed with that reason rather than filled with a guess.
-## - **`LOCATE` is present and disabled on every row.** No row here is a placed
-##   thing -- a definition has no coordinates -- and
-##   `viewport_host.gd::move_view_to()` takes grid cells.
-##   The column stays so the table already has the right shape the day a
-##   positional validator exists. Not omitted, and not wired.
+## - **There is no LOCATE.** It was drawn disabled on every row until 2026-12-01
+##   and is gone: no row here is a placed thing -- a definition has no
+##   coordinates -- and `viewport_host.gd::move_view_to()` takes grid cells.
+##   The day a positional validator exists, its rows carry the cell and the
+##   column returns with a real handler; an inert button is not kept for it.
 ## - **There is no FIX SELECTED.** The engine has validators only; nothing here
 ##   changes state. `RESOLUTION` therefore names the window that edits the
 ##   definition, which is a navigation, not a repair.
@@ -107,8 +107,8 @@ const REPRESENT_FIELDS := ["_tx_cols", "_tx_rows", "_tx_scheme", "_tx_zmax", "_t
 ## Conversion / Data Transformation) in its rail and in its subtitle. It
 ## predates the owner's 2026-08-20 decision to delete that group outright
 ## (`17ccc18`, `GUI_GAP_REGISTER.md` §7.4, DM-07/08/09 "resolved by deletion").
-## It is **not** restored here. `GROUP_ORDER` is four, and the subtitle says
-## four. This is the one place the shipped window intentionally does not follow
+## It is **not** restored here. `GROUP_ORDER` is three (Sources left with its
+## engine-less rows, 2026-12-01), and the subtitle says three. This is the one place the shipped window intentionally does not follow
 ## the mockup.
 ##
 ## ## What is real vs. disclosed gap, route by route
@@ -165,12 +165,12 @@ const REPRESENT_FIELDS := ["_tx_cols", "_tx_rows", "_tx_scheme", "_tx_zmax", "_t
 ##   since 2026-08-24. Corrected 2026-09-05, having survived two passes that
 ##   edited the constants three hundred lines below it.
 ## - **Validation ▸ Definitions** is real as of 2026-09-06 (DM-10) -- see the
-##   next header section. **Validation ▸ Check Data** and **Repair / Normalize**
-##   stay disclosed gaps beside it, and the distinction is the whole point:
-##   what exists validates *definitions*, not world state.
-## - **Import ▸ Maps**, **Import ▸ GIS / GeoJSON** and **Sources** are disclosed
-##   gaps: no tile-map import and no source registry exist anywhere in the
-##   workspace. *This bullet used to say the same of the whole Validation group,
+##   next header section. **Check Data** and **Repair / Normalize** (no world
+##   check exists) were listed as disclosed gaps and are gone from the list
+##   (2026-12-01); what exists validates *definitions*, not world state.
+## - **Import ▸ Maps** and **Sources** were disclosed gaps (no tile-map import
+##   and no source registry exist anywhere in the workspace) and were removed
+##   from `ROUTES` on 2026-12-01. *This bullet used to say the same of the whole Validation group,
 ##   on the ground that "no validation pass exists anywhere in the workspace".
 ##   Measured 2026-09-06, that is false: `validate_animal`, `validate_vehicle`,
 ##   `validate_vessel`, `validate_party_preset` and
@@ -309,7 +309,7 @@ const PATTERN_RULE_BOTTOM := 12  ## Space below either `.rule`, 12 in both margi
 ## landmarks`, written per route.
 ##
 ## Keyed by `ROUTES.id`, and kept beside `ROUTES` rather than inside it because
-## the route list itself is settled (`GROUP_ORDER` is four; see the header's
+## the route list itself is settled (`GROUP_ORDER` is three; see the header's
 ## divergence note) and this pass draws the pane rather than re-deciding the
 ## routes. `_datapane_probe.gd` asserts every `ROUTES` id has an entry, so a
 ## route added later cannot ship without one.
@@ -317,7 +317,6 @@ const PATTERN_RULE_BOTTOM := 12  ## Space below either `.rule`, 12 in both margi
 ## Prose, not data: each line describes what the route actually does today, and
 ## every one was checked against the code it names in this pass.
 const PANE_PURPOSE := {
-	"import_maps": "read a tile set back into the world — no importer exists",
 	"import_heightmap": "a PNG becomes the elevation field, with a tectonic substrate inferred under it",
 	"import_gis": "read a FeatureCollection into the world — settlements and faction territory are placed; ways, rivers, poi features and provinces are counted but not yet placed",
 	"import_world": "a .ctl project archive replaces the whole world — the same loader as File ▸ Open project…",
@@ -326,12 +325,7 @@ const PANE_PURPOSE := {
 	"export_gis": "every generated entity as one document — settlements, ways, rivers, territory, provinces",
 	"export_world": "the whole world as a colour raster, a heightmap and a channel atlas",
 	"export_assets": "routes to the Asset library's own Export pack .zip…",
-	"sources_external": "point the project at data held outside it — no source registry exists",
-	"sources_connected": "what this project is currently reading from — no source registry exists",
-	"sources_registry": "the list of every known source — no source registry exists",
 	"val_defs": "run every validator the engine has over the definitions it has — nothing is written back",
-	"val_check": "look for contradictions in the world's own data — nothing collects warnings",
-	"val_repair": "fix what a check found — no world check exists yet to repair against",
 }
 
 ## Export ▸ GIS / GeoJSON's INCLUDE row: the entity groups this window can name,
@@ -368,19 +362,17 @@ const GIS_GROUPS: Array[Dictionary] = [
 # `label` is the canvas's own short name; the qualifier it used to be
 # concatenated with now lives in `badge`, the quiet right-hand column the canvas
 # draws (`→ Assets`, `tiles`, `1`, `8`). `kind` is "live" (real control),
-# "route" (a real shortcut into another menu) or "gap" (disclosed, no engine
-# support -- `reason` is shown verbatim). `sub` is the header band's right-hand
-# descriptor, the canvas's `web-map ready · XYZ scheme`.
+# "route" (a real shortcut into another menu). A "gap" kind (disclosed, no engine
+# support) existed until 2026-12-01; its six rows were deleted, so none is listed.
+# `sub` is the header band's right-hand descriptor, the canvas's
+# `web-map ready · XYZ scheme`.
 #
-# Import Maps and Import GIS / GeoJSON are two rows here, as on the canvas; they
-# used to be one concatenated `Maps (tiles) · GIS / GeoJSON` row.
+# Import Maps (a gap) is gone; Import GIS / GeoJSON is its own row, as on the
+# canvas (it was once one concatenated `Maps (tiles) · GIS / GeoJSON` row).
 # ---------------------------------------------------------------------------
 
-## The data manager's routes, in rail order: `group`, `id`, `label`, `badge` and `kind` ("live", "route" or "gap") as described in the header block above, plus `sub` (the band's right-hand descriptor) and, for a gap, the `reason` shown verbatim. `GROUP_ORDER` fixes the group order.
+## The data manager's routes, in rail order: `group`, `id`, `label`, `badge` and `kind` ("live" or "route") as described in the header block above, plus `sub` (the band's right-hand descriptor). `GROUP_ORDER` fixes the group order.
 const ROUTES: Array[Dictionary] = [
-	{"group": "Import", "id": "import_maps", "label": "Maps", "badge": "tiles", "kind": "gap",
-		"sub": "no importer",
-		"reason": "No tile-map import path exists. Nothing in the workspace reads a tile set back in. TIFF is also absent, and deliberately: the reference's own file input is accept=\"image/*\" and decodes through the browser, which does not decode TIFF either -- so PNG is parity, not a shortfall. Heightmap import itself is live; see the Heightmaps row."},
 	{"group": "Import", "id": "import_heightmap", "label": "Heightmaps", "badge": "PNG", "kind": "live",
 		"sub": "elevation + inferred tectonics"},
 	{"group": "Import", "id": "import_gis", "label": "GIS / GeoJSON", "badge": "", "kind": "live",
@@ -397,27 +389,13 @@ const ROUTES: Array[Dictionary] = [
 		"sub": "whole world · 2K-32K raster · channel atlas"},
 	{"group": "Export", "id": "export_assets", "label": "Assets", "badge": ".zip", "kind": "route",
 		"sub": "routes to the Asset library"},
-	{"group": "Sources", "id": "sources_external", "label": "External Sources", "badge": "", "kind": "gap",
-		"sub": "no registry", "reason": "There is no source registry yet, so this route has nothing to show."},
-	{"group": "Sources", "id": "sources_connected", "label": "Connected Sources", "badge": "", "kind": "gap",
-		"sub": "no registry", "reason": "There is no source registry yet, so no count is shown."},
-	{"group": "Sources", "id": "sources_registry", "label": "Source Registry", "badge": "", "kind": "gap",
-		"sub": "no registry", "reason": "Same -- no source registry exists."},
 	{"group": "Validation", "id": "val_defs", "label": "Definitions", "badge": "", "kind": "live",
 		"sub": "five validators · definitions, not geometry"},
-	{"group": "Validation", "id": "val_check", "label": "Check Data", "badge": "", "kind": "gap",
-		"sub": "no warning store",
-		## The warning list is EngineBridge.last_open_warnings, shown by app.gd;
-		## "the project-open code" below is that same open path.
-		"reason": "There is a warning collection, but it is about opening a file, not about checking a world: opening a project returns a list of warnings, which the app keeps and shows the first of after an open. Nothing anywhere walks a loaded WORLD looking for contradictions in its own data, which is what this route means -- and what would be checked, against which invariant, is itself undefined. The five validators that do exist check DEFINITIONS rather than world state and have their own route, Validation > Definitions, next door; this row is what is still missing after it. The canvas's `8` badge on this row is mockup data, so no badge is drawn. (Re-checked 2026-09-05; this row previously said no warning collection existed anywhere, which the project-open code had already falsified. Re-checked 2026-09-06 when Definitions landed: that check moved there.)"},
-	{"group": "Validation", "id": "val_repair", "label": "Repair / Normalize", "badge": "", "kind": "gap",
-		## Corrected 2026-09-24 (ALIGNMENT_AUDIT Part 2 B12): "No validation
-		## pass exists" contradicted `val_defs` two rows up, which is live.
-		"sub": "nothing to repair against", "reason": "Validation > Definitions does check definitions, but it only reports -- nothing is written back -- and there is no world check (Check Data, above) whose findings a repair could act on."},
 ]
 
-## **Four groups, not five.** See the header's divergence note.
-const GROUP_ORDER: Array[String] = ["Import", "Export", "Sources", "Validation"]
+## **Three groups.** The canvas draws five; the Conversion group was deleted by the owner (2026-08-20) and the Sources group went with its
+## three engine-less rows (`OUTSTANDING_WORK.md`, 2026-12-01). See the header's divergence note.
+const GROUP_ORDER: Array[String] = ["Import", "Export", "Validation"]
 
 # ---------------------------------------------------------------------------
 # Export ▸ Maps -- the disclosures the canvas's pyramid controls need
@@ -832,7 +810,7 @@ func open(group: String = "") -> void:
 			if String(r["group"]) == group:
 				target = String(r["id"])
 				break
-	## `ROUTES` is a 15-entry `const`, so the `is_empty()` test could never be
+	## `ROUTES` is a non-empty `const`, so the `is_empty()` test could never be
 	## false and the `target != ""` test after it could never fail either -- the
 	## line above assigns one. Both are gone; the fallback is unconditional.
 	if target == "":
@@ -888,7 +866,7 @@ func _build() -> void:
 	outer.add_child(_build_status_line())
 	if _phone:
 		_phone_title = DccWidgets.phone_head(outer, "Data manager",
-			"import · export · sources · validation")
+			"import · export · validation")
 		_show_phone_pane("routes")
 
 ## PH-12, `asset_library_window.gd`'s switcher with two segments instead of
@@ -958,8 +936,8 @@ func _do_phone_refit() -> void:
 	if _phone and _host != null and is_instance_valid(self):
 		_host.phone_fit(self, 1.0)
 
-## `⧉ DATA MANAGER · import · export · sources · validation … Close ✕` -- the
-## canvas's own 34 px bar. Four areas, not the canvas's five: see the header.
+## `⧉ DATA MANAGER · import · export · validation … Close ✕` -- the
+## canvas's own 34 px bar. Three areas, not the canvas's five: see the header.
 func _build_window_bar() -> Control:
 	var wrap := PanelContainer.new()
 	wrap.add_theme_stylebox_override("panel", DccTheme.panel("bg", {"bottom": 1}))
@@ -981,10 +959,10 @@ func _build_window_bar() -> Control:
 		title_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		row.add_child(title_label)
 
-		var sub := DccTheme.mono_label("import · export · sources · validation",
+		var sub := DccTheme.mono_label("import · export · validation",
 			"text_ghost", DccTheme.FS_SMALL)
 		sub.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		sub.tooltip_text = "Four areas: Import, Export, Sources and Vault. Reprojection belongs to the import or export step that reads the file."
+		sub.tooltip_text = "Three areas: Import, Export and Validation. Reprojection belongs to the import or export step that reads the file."
 		sub.mouse_filter = Control.MOUSE_FILTER_STOP
 		row.add_child(sub)
 
@@ -1101,8 +1079,6 @@ func _rail_row(parent: Control, route: Dictionary) -> void:
 	btn.add_theme_stylebox_override("hover", DccTheme.flat(DccTheme.c("line_soft")))
 	btn.add_theme_stylebox_override("pressed", DccTheme.flat(DccTheme.c("accent_wash")))
 	btn.pressed.connect(_select_route.bind(id))
-	if String(route.get("kind", "gap")) == "gap":
-		btn.tooltip_text = String(route.get("reason", ""))
 
 	var row := HBoxContainer.new()
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -1461,9 +1437,7 @@ func _select_route(id: String) -> void:
 			DccTheme.flat(DccTheme.c("accent_wash")) if on else DccTheme.empty())
 		var lbl: Label = parts["label"]
 		lbl.add_theme_color_override("font_color",
-			DccTheme.c("text_bright") if on else
-			(DccTheme.c("text_dim") if String(_route_by_id(rid).get("kind", "gap")) == "gap"
-				else DccTheme.c("text")))
+			DccTheme.c("text_bright") if on else DccTheme.c("text"))
 		(parts["caret"] as Label).visible = on
 
 	_pane_title.text = "%s ▸ %s" % [String(route["group"]).to_upper(),
@@ -1883,8 +1857,7 @@ func _pattern_form(col: Control, id: String) -> void:
 			ext.add_child(hint)
 
 ## The route's own paragraph(s): what it really is -- the live description, the
-## routing shortcut, or the disclosed reason, which for a gap route is the whole
-## content of the pane.
+## routing shortcut.
 func _pattern_prose(col: Control, route: Dictionary) -> void:
 	match String(route["id"]):
 		"import_heightmap":
@@ -2032,15 +2005,12 @@ func _pattern_receipt(col: Control, route: Dictionary) -> void:
 		body.add_child(n)
 
 ## The reason line a route's receipt block shows when it has no run to report,
-## chosen by what the route is: a gap, a hand-off route, an `import_*` route
+## chosen by what the route is: a hand-off route, an `import_*` route
 ## (result goes to the app status line) or an export that has not run yet this
 ## session. Always returns text, never an empty string: the receipt must say
 ## **why** it is empty rather than draw a bare blank.
 func _receipt_absent_reason(route: Dictionary) -> String:
-	var kind := String(route.get("kind", "gap"))
-	if kind == "gap":
-		return "— nothing has run here, and nothing can: this route is disclosed above as having no engine behind it."
-	if kind == "route":
+	if String(route.get("kind", "")) == "route":
 		return "— this route hands off to another window, which reports its own result on the app status line. Nothing runs here to receipt."
 	if String(route["id"]).begins_with("import_"):
 		return "— this route hands the file to the shell's own importer; the result lands on the app status line and in the world itself, not in a receipt here."
@@ -2085,7 +2055,6 @@ func _and_list(items: PackedStringArray) -> String:
 ## enforces for the modal one.
 func _pattern_actions(route: Dictionary) -> void:
 	var id := String(route["id"])
-	var kind := String(route.get("kind", "gap"))
 	match id:
 		"import_heightmap":
 			if _bridge != null and _bridge.import_api:
@@ -2145,10 +2114,6 @@ func _pattern_actions(route: Dictionary) -> void:
 				_host.asset_library_window.export_pack_now(), true, 16, 6)
 		_:
 			_footer_note("nothing to run on this route")
-	if kind == "gap":
-		var disabled := DccWidgets.chip(_pane_footer, "Run", func(): pass, false, 16, 6)
-		disabled.disabled = true
-		disabled.tooltip_text = String(route.get("reason", ""))
 
 ## **The footer note is the widest thing in this window, and it decided the
 ## window's width until 2026-09-07.**
@@ -2244,17 +2209,16 @@ func _footer_note(text: String) -> void:
 # the engine rather than from a preference. Everything below is the drawing.
 # ---------------------------------------------------------------------------
 
-## The table's seven columns, in order.
+## The table's six columns, in order.
 ##
 ## `world_data_window.gd::_cells()` is the shape being followed rather than
 ## re-invented: a mono/`FS_MICRO`/tracked header band over mono rows, the
-## identity column brightest and every other cell at `text`. The one departure
-## is `LOCATE`, which is a `Button` and not a `Label`, so this file lays its own
+## identity column brightest and every other cell at `text`. This file lays its own
 ## row out instead of reaching into that window's private helper.
 const CHECKS_COLS: Array[String] = ["STATE", "KIND", "NAME", "FIELDS",
-	"MESSAGE", "RESOLUTION", "LOCATE"]
+	"MESSAGE", "RESOLUTION"]
 
-## Stretch for the first six columns; `LOCATE` is `CHECKS_LOCATE_W` and fixed.
+## Stretch for the six columns.
 ##
 ## MESSAGE is the widest because it is the only cell whose text the *engine*
 ## writes -- a conflict sentence out of `validate_animal` is a whole clause
@@ -2267,21 +2231,6 @@ const CHECKS_COLS: Array[String] = ["STATE", "KIND", "NAME", "FIELDS",
 ## the wider the screen, the more of each cell survives. Every cell carries its
 ## own full text as a tooltip, so clipping loses nothing.
 const CHECKS_STRETCH: Array[float] = [0.8, 0.9, 1.3, 1.8, 3.9, 2.3]
-
-## Fixed pixel width of the LOCATE column (header and button), the one column
-## that is not stretch-ratio sized. A labelled judgement, sized so the disabled
-## `Locate` button does not clip; it is not read off a canvas.
-const CHECKS_LOCATE_W := 74
-
-## Why `LOCATE` is drawn and disabled on every row, shown as its tooltip.
-##
-## Not "not implemented": the column is disabled because **nothing in this
-## table is a placed thing**. A definition has no coordinates, and the
-## `viewport_host.gd::move_view_to(gx, gy)` takes grid cells -- it divides by
-## `grid_size()`, checked this pass. Keeping the column means
-## the table has the right shape the day a positional validator exists.
-## The move-to-view function this refers to is viewport_host.gd's move_view_to(gx, gy).
-const CHECKS_LOCATE_NOTE := "Nothing in this table is a placed thing: these are definitions, and a definition has no coordinates. Jumping the view to a row's position takes grid cells, and there is nothing to hand it. The column is kept, disabled, so the table already has the right shape the day a positional validator exists."
 
 ## `FIELDS`' dash reason on an asset row. The engine call behind it is
 ## AssetLibrarySession::validate(), which returns Vec<String>.
@@ -2477,19 +2426,15 @@ func _checks_table(col: Control, rows: Array) -> void:
 		_checks_row(col, r as Dictionary)
 
 ## The table's tracked mono header band: `CHECKS_COLS` labels sized by
-## `CHECKS_STRETCH`, with the last (LOCATE) pinned to `CHECKS_LOCATE_W` to match
-## the data rows. Not used on a phone, where rows stack.
+## `CHECKS_STRETCH`. Not used on a phone, where rows stack.
 func _checks_header_row() -> HBoxContainer:
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 10)
 	for i in CHECKS_COLS.size():
 		var l := DccTheme.mono_label(CHECKS_COLS[i], "text_faint",
 			DccTheme.FS_MICRO, 1, true)
-		if i == CHECKS_COLS.size() - 1:
-			l.custom_minimum_size.x = CHECKS_LOCATE_W
-		else:
-			l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			l.size_flags_stretch_ratio = CHECKS_STRETCH[i]
+		l.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		l.size_flags_stretch_ratio = CHECKS_STRETCH[i]
 		row.add_child(l)
 	return row
 
@@ -2519,7 +2464,7 @@ func _checks_cell(row: Control, text: String, i: int, token: String,
 func _checks_state_token(state: String) -> String:
 	return "block" if state == "conflicting" else "warn"
 
-## One finding as a six-cell row plus the disabled LOCATE button (a phone gets
+## One finding as a six-cell row (a phone gets
 ## the stacked `_checks_phone_row()` instead). A cell whose value is absent
 ## becomes a dash carrying its `*_reason` key from `r` as the tooltip; it must
 ## never be filled with a guess.
@@ -2539,15 +2484,13 @@ func _checks_row(col: Control, r: Dictionary) -> void:
 		String(r.get("fields_reason", "")))
 	_checks_cell(row, String(r["message"]), 4, "text")
 	_checks_cell(row, String(r["resolution"]), 5, "text_dim")
-	_checks_locate(row)
 	col.add_child(row)
 
 ## PH-12: seven `clip_text` columns across 393 dp is ~50 dp each, which is not a
 ## table. Same answer `world_data_window.gd` reached for its six -- the row
 ## becomes a stack, identity over the rest as prose -- and the header band is
 ## dropped with the columns rather than left labelling a table that is not on
-## screen. `LOCATE` stays: "present and disabled on every row" is a statement
-## about rows, not about a density.
+## screen.
 func _checks_phone_row(col: Control, r: Dictionary) -> void:
 	var rule := ColorRect.new()
 	rule.color = DccTheme.c("line_soft")
@@ -2578,17 +2521,6 @@ func _checks_phone_row(col: Control, r: Dictionary) -> void:
 	res.clip_text = true
 	res.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stack.add_child(res)
-	_checks_locate(line)
-
-## Present and disabled, on every row and at every density. `CHECKS_LOCATE_NOTE`
-## is why it is drawn at all, and it is the button's tooltip so a reader gets
-## the reason rather than an inert control with nothing to say.
-func _checks_locate(row: Control) -> Button:
-	var b := DccWidgets.chip(row, "Locate", func(): pass, false, 8, 2)
-	b.disabled = true
-	b.tooltip_text = CHECKS_LOCATE_NOTE
-	b.custom_minimum_size.x = CHECKS_LOCATE_W
-	return b
 
 ## What ran, by validator, with what it can return and how much it saw. This is
 ## the block that makes a short -- or empty -- FINDINGS table readable: five

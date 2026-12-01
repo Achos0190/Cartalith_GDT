@@ -227,12 +227,12 @@ func _coverage() -> void:
 			bespoke.append(String(r["id"]))
 	print("DP      pattern (%d): %s" % [pattern.size(), ", ".join(pattern)])
 	print("DP      bespoke (%d): %s" % [bespoke.size(), ", ".join(bespoke)])
-	_eq("12 routes render through the pattern", pattern.size(), 12)
+	_eq("6 routes render through the pattern (12 until the six gap routes went, 2026-12-01)", pattern.size(), 6)
 	## **Three, since 2026-09-06.** `val_defs` (Validation ▸ Definitions, DM-10)
 	## is the third bespoke body, for the same reason the other two are: a
-	## seven-column table does not fit the pattern's single 620 px prose column.
-	## The pattern's own count is unchanged at 12 -- the route was added, not
-	## converted. `_dm10_probe.gd` owns that route's own assertions.
+	## six-column table does not fit the pattern's single 620 px prose column.
+	## The pattern's own count is 6 since the six gap routes were deleted
+	## (2026-12-01). `_dm10_probe.gd` owns that route's own assertions.
 	_eq("3 routes keep a bespoke body", Array(bespoke),
 		["export_maps", "export_world", "val_defs"])
 
@@ -513,18 +513,18 @@ func _no_invented_counts() -> void:
 	## Removed rather than reworded: the `pairs` cross-check now covers rivers in
 	## both directions, which is strictly more than this ever asserted.
 
+## The absent receipt on a hand-off route (the gap routes this once covered were
+## deleted 2026-12-01): a dash carrying its reason, no Run chip and no form.
 func _gap_receipt() -> void:
-	print("[5] the absent state on a gap route")
-	dm.open_route("val_check")
+	print("[5] the absent state on a hand-off route")
+	dm.open_route("import_assets")
 	await _frames(3)
 	var body: Control = dm._pane_body
 	var texts := _texts(body)
-	_check("no form region on a gap route",
+	_check("no form region on a hand-off route",
 		not texts.has("FORMAT") and not texts.has("INCLUDE")
 			and not texts.has("TO"))
-	var dash := _label_starting(body, "— nothing has run here")
+	var dash := _label_starting(body, "— this route hands off")
 	_check("receipt is a dash carrying its reason", dash != null,
 		", ".join(texts.slice(maxi(0, texts.size() - 3))))
-	var run := _button_named(dm._pane_footer, "Run")
-	_check("the action row's Run is disabled and says why",
-		run != null and run.disabled and run.tooltip_text != "")
+	_check("no disabled Run on a route nothing can run", _button_named(dm._pane_footer, "Run") == null)

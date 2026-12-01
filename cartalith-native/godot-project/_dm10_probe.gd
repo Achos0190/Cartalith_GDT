@@ -7,11 +7,12 @@ extends Node
 ##
 ##   1. **The route exists, is live, and is bespoke** -- measured by opening it
 ##      and reading the drawn tree, not by reading `ROUTES`.
-##   2. **The seven columns, as literals.** `CHECKS_COLS` is never compared to
+##   2. **The six columns, as literals.** `CHECKS_COLS` is never compared to
 ##      itself: the header band's texts are read off the drawn `Label`s and
-##      matched against seven strings typed here.
-##   3. **`LOCATE` is present and disabled on EVERY row**, and carries a
-##      non-empty reason. Not omitted, and not wired.
+##      matched against six strings typed here.
+##   3. **There is no `LOCATE` anywhere** (no button, no header cell), on rows
+##      that exist: no row here is a placed thing, so an inert button was
+##      deleted 2026-12-01. The count of finding rows is the positive control.
 ##   4. **No repair affordance.** No button anywhere in the pane or its footer
 ##      matches `fix`/`repair`/`normalize`/`apply`, at either state.
 ##   5. **Both states, on the same run.** A deliberate defect (a blank animal,
@@ -153,9 +154,9 @@ func _route_is_live_and_bespoke() -> void:
 	_check("val_defs is a ROUTES row", not row.is_empty())
 	_eq("it is in the Validation group", String(row.get("group", "")), "Validation")
 	_eq("it is live, not a disclosed gap", String(row.get("kind", "")), "live")
-	_check("Check Data stays a gap beside it",
-		String(_route_kind("val_check")) == "gap",
-		"world-state contradictions still have no validator")
+	_eq("no engine-less route is listed any more (2026-12-01)",
+		DataManagerWindow.ROUTES.filter(func(r): return String(r["kind"]) == "gap").size(), 0)
+	_eq("Check Data is not a route", _route_kind("val_check"), "")
 	## The pattern's tell, the same one `_datapane_probe.gd` uses: a `Label`
 	## whose text is the route label at `PATTERN_TITLE_FS`. A bespoke pane
 	## draws no such label.
@@ -190,14 +191,15 @@ func _defect_state() -> void:
 	await _frames(4)
 	var body: Control = dm._pane_body
 
-	# --- the seven columns, as literals typed here --------------------------
-	var want := ["STATE", "KIND", "NAME", "FIELDS", "MESSAGE", "RESOLUTION", "LOCATE"]
+	# --- the six columns, as literals typed here ----------------------------
+	var want := ["STATE", "KIND", "NAME", "FIELDS", "MESSAGE", "RESOLUTION"]
 	var head: Array = []
 	for l in _labels(body):
 		var lb := l as Label
 		if want.has(lb.text) and lb.get_theme_font_size("font_size") == DccTheme.FS_MICRO:
 			head.append(lb.text)
-	_eq("the header band is the seven columns, in order", head, want)
+	## A phone drops the header band with the columns (`_checks_phone_row`).
+	_eq("the header band is the six columns, in order (none on a phone)", head, [] if DccTheme.is_phone() else want)
 
 	# --- the defect's own row -----------------------------------------------
 	var name_cell := _label_containing(body, "Probe Defect")
@@ -208,9 +210,11 @@ func _defect_state() -> void:
 	if state_cell != null:
 		_eq("incomplete is drawn in the theme's warn ink",
 			state_cell.get_theme_color("font_color"), DccTheme.c("warn"))
-	var fields := _label_containing(body, "load capacity kg")
-	_check("FIELDS lists the unset constraint fields by name", fields != null,
-		"" if fields == null else fields.text)
+	## A phone's stacked row has no FIELDS cell (it shows the message and resolution only).
+	if not DccTheme.is_phone():
+		var fields := _label_containing(body, "load capacity kg")
+		_check("FIELDS lists the unset constraint fields by name", fields != null,
+			"" if fields == null else fields.text)
 	_check("MESSAGE says how many are unset",
 		_label_containing(body, "constraint fields unset") != null)
 	_check("RESOLUTION names the window that edits it",
@@ -230,29 +234,17 @@ func _defect_state() -> void:
 		dm._status_mid.text.find("findings across") >= 0, dm._status_mid.text)
 	await _shot("defect")
 
-## Present and disabled on every row -- counted against the number of rows, so
-## a row that skipped it fails rather than passing on its neighbours.
+## No Locate control anywhere in the pane, on a pane that has finding rows (an
+## empty table would pass vacuously, so the row count is asserted first).
 func _locate_column(body: Control) -> void:
-	print("[3] LOCATE: present, disabled, reasoned")
+	print("[3] LOCATE: gone")
+	_check("there are finding rows to look at", _finding_row_count(body) > 0)
 	var locates: Array = []
 	for b in _buttons(body):
-		if (b as Button).text == "Locate":
+		if (b as Button).text.to_lower().find("locate") >= 0:
 			locates.append(b)
-	var states := _finding_row_count(body)
-	_eq("one Locate per finding row", locates.size(), states)
-	var enabled := 0
-	var mute := 0
-	for b in locates:
-		if not (b as Button).disabled:
-			enabled += 1
-		if (b as Button).tooltip_text == "":
-			mute += 1
-	_eq("none of them is enabled", enabled, 0)
-	_eq("all of them carry a reason", mute, 0)
-	if locates.size() > 0:
-		_check("the reason is why, not \"not implemented\"",
-			(locates[0] as Button).tooltip_text.find("is a placed thing") >= 0,
-			(locates[0] as Button).tooltip_text.substr(0, 60))
+	_eq("no Locate button", locates.size(), 0)
+	_eq("no LOCATE header cell", _texts(body).has("LOCATE"), false)
 
 ## Counted from the STATE column's own vocabulary rather than from a variable
 ## the pane kept, so the two can disagree and be caught.
@@ -261,6 +253,9 @@ func _finding_row_count(body: Control) -> int:
 	for l in _labels(body):
 		var t := (l as Label).text
 		if t == "incomplete" or t == "conflicting" or t == "warning":
+			n += 1
+		## A phone stacks a row into one head line, "<state> · <kind> · <name>".
+		elif DccTheme.is_phone() and (t.begins_with("incomplete · ") or t.begins_with("conflicting · ") or t.begins_with("warning · ")):
 			n += 1
 	return n
 
@@ -278,7 +273,7 @@ func _no_repair_affordance(body: Control) -> void:
 			run = b
 	_check("the one action re-runs the validators", run != null and not run.disabled)
 	if run != null:
-		_check("and says they are pure", run.tooltip_text.find("pure functions") >= 0)
+		_check("and says they are pure", run.tooltip_text.find("pure check") >= 0)
 
 func _every_dash_has_a_reason(body: Control, expect_asset_dash: bool) -> void:
 	print("[6] every dash carries a reason")
@@ -297,12 +292,12 @@ func _every_dash_has_a_reason(body: Control, expect_asset_dash: bool) -> void:
 	## one the design calls out, and a wrong reason here is worse than none.
 	## Only in the defect state: an all-clear library draws no asset row at all,
 	## so requiring it there would be asserting against a row that cannot exist.
-	if not expect_asset_dash:
+	if not expect_asset_dash or DccTheme.is_phone():  # a phone's stacked row draws no FIELDS cell
 		return
 	var found := false
 	for l in _labels(body):
 		var lb := l as Label
-		if lb.text == "—" and lb.tooltip_text.find("returns Vec<String>") >= 0:
+		if lb.text == "—" and lb.tooltip_text.find("one ordered sentence per warning") >= 0:
 			found = true
 	_check("the asset FIELDS dash says validate() returns strings, not a payload",
 		found)
@@ -311,7 +306,7 @@ func _map_geometry_group(body: Control) -> void:
 	print("[5] the Map geometry group, dashed")
 	var row := _label_containing(body, "Map geometry")
 	_check("the group is drawn", row != null)
-	var why := _label_containing(body, "poly_self_intersects")
+	var why := _label_containing(body, "self-intersection check")
 	_check("it carries the code's own reason", why != null)
 	if why != null:
 		_check("the unclosed ring is named as NORMAL output, not an error",
@@ -322,7 +317,7 @@ func _map_geometry_group(body: Control) -> void:
 	## group reads as one row of a coverage list rather than as a failure.
 	var texts := _texts(body)
 	for fn in ["validate_animal", "validate_vehicle", "validate_vessel",
-			"validate_party_preset", "AssetLibrarySession::validate()"]:
+			"validate_party_preset", "Checks the loaded asset library"]:
 		_check("COVERAGE names %s" % fn, texts.has(fn))
 	_check("party presets are listed with two states, not three",
 		texts.has("ok · incomplete") and texts.has("ok · incomplete · conflicting"))

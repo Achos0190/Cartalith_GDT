@@ -288,12 +288,12 @@ func _ready() -> void:
 	var fexp: PopupMenu = _sub(file_mb.get_popup(), "Export") if file_mb != null else null
 	_check("File ▸ Export is a submenu (SM-3)", fexp != null)
 	## IA-3: Import is File's (Q2), and Definitions sits in Records itself; the five Sources & validation gap
-	## routes are in no menu (Q5), so "every route once" means every route but those five.
+	## routes were deleted from `ROUTES` (2026-12-01, with Import ▸ Maps), so "every route once" means every route.
 	var fimp: PopupMenu = _sub(file_mb.get_popup(), "Import") if file_mb != null else null
 	_check("File ▸ Import is a submenu (IA-3)", fimp != null)
 	_check("Records has no Import ▸ or Sources & validation ▸ submenu (IA-3)", _sub(world, "Import") == null and _sub(world, "Sources & validation") == null)
 	var route_pops: Array = [fexp, fimp, world]
-	var dropped_gaps := ["sources_external", "sources_connected", "sources_registry", "val_check", "val_repair"]
+	var no_engine := ["import_maps", "sources_external", "sources_connected", "sources_registry", "val_check", "val_repair"]
 	var mislabelled: Array = []
 	for sp in route_pops:
 		if sp == null:
@@ -307,12 +307,12 @@ func _ready() -> void:
 				if not (sp as PopupMenu).get_item_text(i).begins_with(want_label):
 					mislabelled.append("%d=%s" % [id, (sp as PopupMenu).get_item_text(i)])
 	var leaked: Array = []
-	for id in seen:
-		if dropped_gaps.has(String(DataManagerWindow.ROUTES[int(id) - DccMenus.ID_DATA_ROUTE_FIRST]["id"])):
-			leaked.append(id)
-	var once := seen.size() == DataManagerWindow.ROUTES.size() - dropped_gaps.size() and leaked.is_empty() 		and seen.values().all(func(v): return v == 1)
-	_check("every DataManagerWindow route row but the five dropped gaps appears exactly once (%d routes)" % (DataManagerWindow.ROUTES.size() - dropped_gaps.size()),
-		once, str(seen))
+	for r in DataManagerWindow.ROUTES:
+		if no_engine.has(String(r["id"])) or String(r["kind"]) == "gap":
+			leaked.append(r["id"])
+	var once := seen.size() == DataManagerWindow.ROUTES.size() and leaked.is_empty() 		and seen.values().all(func(v): return v == 1)
+	_check("every DataManagerWindow route row appears exactly once, and no engine-less route is listed (%d routes)" % DataManagerWindow.ROUTES.size(),
+		once, str([seen, leaked]))
 	_check("route id 400+i carries ROUTES[i]'s label", mislabelled.is_empty(), str(mislabelled))
 	_check("World has no Export ▸ submenu any more (SM-3)", _sub(world, "Export") == null)
 	if fexp != null:

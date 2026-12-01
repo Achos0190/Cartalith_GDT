@@ -349,7 +349,7 @@ func _more_windows(ctx) -> void:
 				(w as Window).hide()
 		await ctx.wait(0.3)
 	# the Data manager has one page per route; the first census saw only the default page
-	for rid in ["import_maps", "import_heightmap", "import_gis", "export_maps", "export_gis", "export_world", "sources_external", "val_check", "val_repair"]:
+	for rid in ["import_heightmap", "import_gis", "export_maps", "export_gis", "export_world"]:
 		_app.open_data_manager_route(rid)
 		await _census(ctx, "data manager " + rid)
 		_app.data_manager_window.hide()

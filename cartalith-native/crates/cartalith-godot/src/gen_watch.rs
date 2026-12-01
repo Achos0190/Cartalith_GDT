@@ -18,16 +18,17 @@
 //!
 //! **What it must never do.** Change a result, block the thread that calls [`mark`] for more than one uncontended
 //! mutex lock, call into Godot, or log a user's text (only step names this crate wrote). The target is
-//! [`TARGET`]: `android_logger` takes a record's target as its logcat tag, so the owner reads it with
-//! `adb logcat -s cartalith-gen`.
+//! [`TARGET`]. On the 6T (build v.26.12.01-001) the Android logger tags each line with the Rust module path, not
+//! with that target, so `adb logcat -s cartalith-gen` prints nothing; the owner reads it with
+//! `adb logcat -v time | grep cartalith_godot` (`MISTAKES.md`, 2026-12-01).
 
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering};
 use std::sync::mpsc::{channel, RecvTimeoutError, Sender};
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-/// The `log` target, which `android_logger` uses as the logcat tag (`install_logger` in `lib.rs` sets no tag of its
-/// own). 13 characters, inside logcat's 23-character tag limit.
+/// The `log` target. It is NOT the logcat tag on a device (the tag is the module path; see the module doc), so filter
+/// with `grep cartalith_godot`, not `-s`. 13 characters.
 pub const TARGET: &str = "cartalith-gen";
 
 /// How often the watchdog speaks while a run is open. A labelled judgement: short enough that an owner reading a
