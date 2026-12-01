@@ -86,6 +86,7 @@ GUI, then engine, then the LLM interface).
 - BUILD_ANSWERS §3: Data manager screenshots for the owner's approval. `data_manager_window.gd`.
 - BUILD_ANSWERS §4: content descriptions, dynamic type, the 48 dp sweep, screenshots.
 - Map context: F5 ring slot replacement (later). `MAP_CONTEXT_SCOPE.md`.
+- Two small shell defects found 2026-12-01 (`3d275425`, not changed): after a failed bake `world_workspace.gd::_on_bake_all` rewrites the pill caption mixed-case and the phone's `phone_pill` never re-uppercases it; the vault window's `Map snapshot` group closes on every `_rebuild`, so it folds away right after Generate local is pressed (every form). `vault_window.gd::_build_snapshots`.
 - Point Godot's remote debugger at the Android build to read the node tree off the device (owner suggestion). `ANDROID_BUILD_SCOPE.md`.
 - UI copy pass, what the fourth pass left (its "Fourth pass" block in `cartalith-native/docs/evidence/ui-copy-2026-10-26/COPY_CHANGES.md`): user-visible developer wording in `engine_bridge.gd` and `viewport_host.gd` (held by the main-thread lane), and two whole-paragraph gap notes (`data_manager_window.gd` validation-row reason, `world_workspace.gd` Koppen gap).
 - Phone scaling, left by the 2026-11-30 audit (`STATUS.md`, "Ruling IN item 4 and the phone-scaling leftovers"; audit `godot-project/tools/phscale_audit_drive.gd`, drives `tools/phone_nav_drive.gd`, host `tools/drive_vp_host.tscn` through `cartalith-native/tools/vp_drive.py`): Device check owed for the rest: the tool fan's labels, the HUD readouts and the CIVIL nav on the 6T.
