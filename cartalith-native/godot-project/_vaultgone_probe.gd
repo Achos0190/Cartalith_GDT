@@ -112,10 +112,15 @@ func _texts(n: Node, out: Array) -> Array:
 ## Counted, not `has()`: `has` would pass just as happily if a rebuild
 ## appended a second copy of a row instead of replacing it, and `_clear()`
 ## failing that way is a real shape in this shell.
+##
+## Every caller passes a button caption, and on the phone `DccShell.phone_fit()` hands each `DccWidgets.action()` to
+## `DccWidgets.phone_pill()`, which draws it upper case (the phone canvas's rule). So the phone expects the upper-case
+## literal and desktop and tablet keep the exact mixed-case one (a lost or renamed action still fails there).
 func _exact(texts: Array, s: String) -> int:
+	var want := s.to_upper() if DccTheme.is_phone() else s
 	var n := 0
 	for t in texts:
-		if String(t) == s:
+		if String(t) == want:
 			n += 1
 	return n
 

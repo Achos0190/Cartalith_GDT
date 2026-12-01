@@ -64,6 +64,14 @@ func _rows_deep(p: PopupMenu, out: Array) -> Array:
 			_rows_deep(_popup_named(sub), out)
 	return out
 
+## The drawn caption of a `DccWidgets.action()` button. `DccShell.phone_fit()` hands every such button to
+## `DccWidgets.phone_pill()`, which sets `b.text = b.text.to_upper()` (the phone canvas's pills are upper case:
+## `design/Cartalith Android Phone.dc.html`, `font:500 11px 'IBM Plex Mono';letter-spacing:.16em`). So on the
+## phone the actions exist under their upper-case text; a mixed-case search read them as missing. Desktop and
+## tablet keep the exact mixed-case literal, so a lost action or a changed caption still fails there.
+func _form(t: String) -> String:
+	return t.to_upper() if DccTheme.is_phone() else t
+
 func _count_containing(rows: Array, needle: String) -> int:
 	var k := 0
 	for r in rows:
@@ -305,7 +313,7 @@ func _ready() -> void:
 	var bake := _button_named(app.tool_options_row, "Bake ALL & finalize")
 	_ok("A2 DZ: no Bake ALL & finalize button on the WORLD tool-options bar", bake == null)
 	_ok("A2 DZ: the WORLD dock still holds Bake ALL levels & finalize",
-		_button_named(app, "Bake ALL levels & finalize") != null)
+		_button_named(app, _form("Bake ALL levels & finalize")) != null)
 
 	if atlas != null and refine_id >= 0:
 		app.set_status("hint", "", "text_dim")
@@ -600,7 +608,7 @@ func _ready() -> void:
 		c2_none == 2 and c2_tick == 1 and c2_gone == 0,
 		"○%d ✓%d ✕%d" % [c2_none, c2_tick, c2_gone])
 	_ok("C state 2: its button says Regenerate local",
-		_count_containing(t2, "Regenerate local") == 1, str(t2))
+		_count_containing(t2, _form("Regenerate local")) == 1, str(t2))
 
 	## MY OWN deletion, through DirAccess, behind the panel's back.
 	var rc := DirAccess.remove_absolute(ProjectSettings.globalize_path(abs_png))
@@ -615,10 +623,10 @@ func _ready() -> void:
 		c3_none == 2 and c3_tick == 0 and c3_gone == 1,
 		"○%d ✓%d ✕%d" % [c3_none, c3_tick, c3_gone])
 	_ok("C state 3: the button is no longer Regenerate",
-		_count_containing(t3, "Regenerate local") == 0, str(t3))
+		_count_containing(t3, _form("Regenerate local")) == 0, str(t3))
 	_ok("C state 3: it offers `Generate local again`, exactly once",
-		_count_containing(t3, "Generate local again") == 1,
-		"%d" % _count_containing(t3, "Generate local again"))
+		_count_containing(t3, _form("Generate local again")) == 1,
+		"%d" % _count_containing(t3, _form("Generate local again")))
 	_ok("C: three states are three DISTINGUISHABLE renderings",
 		("%d%d%d" % [c1_none, c1_tick, c1_gone]) != ("%d%d%d" % [c2_none, c2_tick, c2_gone])
 			and ("%d%d%d" % [c2_none, c2_tick, c2_gone]) != ("%d%d%d" % [c3_none, c3_tick, c3_gone])

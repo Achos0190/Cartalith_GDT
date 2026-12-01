@@ -100,6 +100,14 @@ func _row_index(p: PopupMenu, needle: String) -> int:
 	return -1
 
 ## Every `Button` under `n` whose text is exactly `text`.
+## The drawn caption of a `DccWidgets.action()` button. `DccShell.phone_fit()` hands every such button to
+## `DccWidgets.phone_pill()`, which sets `b.text = b.text.to_upper()` (the phone canvas's pills are upper case:
+## `design/Cartalith Android Phone.dc.html`, `font:500 11px 'IBM Plex Mono';letter-spacing:.16em`). So on the
+## phone the actions exist under their upper-case text; a mixed-case search read them as missing. Desktop and
+## tablet keep the exact mixed-case literal, so a lost action or a changed caption still fails there.
+func _form(t: String) -> String:
+	return t.to_upper() if DccTheme.is_phone() else t
+
 func _button(n: Node, text: String) -> Button:
 	if n is Button and String((n as Button).text) == text:
 		return n as Button
@@ -279,7 +287,7 @@ func _ready() -> void:
 	var bake := _button(app.tool_options_row, "Bake ALL & finalize")
 	_check("2b DZ: the WORLD bar holds no Bake ALL & finalize button", bake == null)
 	_check("2b DZ: the WORLD dock's Finalize foot holds Bake ALL levels & finalize",
-		_button(app, "Bake ALL levels & finalize") != null)
+		_button(app, _form("Bake ALL levels & finalize")) != null)
 
 	## SAME THING. At a fitted view the pyramid is not up, so the honest answer
 	## is the "nothing to refine at this zoom" refusal -- which is still proof
