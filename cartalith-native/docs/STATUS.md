@@ -27,7 +27,7 @@
   census (`91776eb3`); main-thread work after a generate or open (`d0faa8e1`, `801e29c9`, `809a30ee`); the fourth UI
   copy pass (`3a41256a`). Release APK (Gradle route, Godot debug keystore, `apksigner` v2 `CN=Godot`, its `.so` equal
   to the stripped fresh build) and the self-signed installer `Cartalith-Setup-v.26.12.01-001.exe`, both in the drop
-  folder (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Not installed on any device. Builds are made only
+  folder (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Installed on the OnePlus 6T 2026-12-01 at the owner's request (adb install -r) and measured there (STATUS: the 6T generate timeline). Builds are made only
   when the owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
