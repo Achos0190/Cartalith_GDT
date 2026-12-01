@@ -1033,15 +1033,42 @@ impl WorldGen {
     /// call reports its drawn box. A context with no verdict (not stretched)
     /// answers the reference's box.
     fn drawn_box(&self, ctx: &urban_adapter::UrbanContext, rules: Option<&urban_adapter::Rules>) -> (f64, f64) {
-        let reference = (urban_adapter::SITE_WM, urban_adapter::SITE_HM);
-        let Some(key) = urban_adapter::stretch_choice_key(ctx, rules) else {
-            return reference;
-        };
-        let planned = ctx.site_box.unwrap_or(reference);
-        match self.stretch_choices.borrow().get(&key) {
-            Some(urban_adapter::StretchChoice::Plain) => reference,
-            Some(_) | None => planned,
-        }
+        drawn_box_in(&self.stretch_choices.borrow(), ctx, rules)
+    }
+}
+
+/// **The boxes [`WorldGen::urban_layout_boxes`] reports, one per job, in the jobs' order** (2026-12-01): each job's
+/// layout context ([`urban_adapter::um_place_context_with`] on the shared `world` and `ways`, with the job's own
+/// overrides) judged against `choices` ([`drawn_box_in`]), the jobs spread over rayon's threads. Each entry is a pure
+/// function of its job and the shared, read-only inputs, so the answer is the serial loop's entry for entry
+/// (`tests::the_boxes_judged_on_threads_are_the_ones_judged_in_place`). Reads `choices` and never writes it.
+pub(crate) fn judged_boxes(
+    world: &UrbanWorld,
+    ways: &[cartalith_civ::Way],
+    choices: &std::collections::HashMap<u64, urban_adapter::StretchChoice>,
+    jobs: &[(&cartalith_civ::NamedSettlement, urban_adapter::PlaceOverrides, Option<urban_adapter::Rules>)],
+) -> Vec<(f64, f64)> {
+    use rayon::prelude::*;
+    jobs.par_iter().map(|(s, o, rules)| drawn_box_in(choices, &urban_adapter::um_place_context_with(world, s, ways, o), rules.as_ref())).collect()
+}
+
+/// [`WorldGen::drawn_box`] against a given verdict table (`stretch_choices`), so
+/// [`WorldGen::urban_layout_boxes`] can judge its candidates on several threads
+/// (2026-12-01) with one borrow taken on the calling thread. Reads the table and
+/// never writes it.
+pub(crate) fn drawn_box_in(
+    choices: &std::collections::HashMap<u64, urban_adapter::StretchChoice>,
+    ctx: &urban_adapter::UrbanContext,
+    rules: Option<&urban_adapter::Rules>,
+) -> (f64, f64) {
+    let reference = (urban_adapter::SITE_WM, urban_adapter::SITE_HM);
+    let Some(key) = urban_adapter::stretch_choice_key(ctx, rules) else {
+        return reference;
+    };
+    let planned = ctx.site_box.unwrap_or(reference);
+    match choices.get(&key) {
+        Some(urban_adapter::StretchChoice::Plain) => reference,
+        Some(_) | None => planned,
     }
 }
 
@@ -1286,11 +1313,21 @@ impl WorldGen {
         let wants_ore = candidates.iter().any(|s| civ.place_extras.get(s.tid).specialisation == "mining");
         let resources = self.ore_potentials(ws, civ, wants_ore);
         let setback = self.setback_fields();
-        for s in candidates {
-            let e = civ.place_extras.get(s.tid);
-            let o = self.place_overrides(civ, s, &e, resources.as_ref(), &others, &drawn, setback.as_deref());
-            let ctx = urban_adapter::um_place_context_with(&world, s, &civ.ways, &o);
-            let (bw, bh) = self.drawn_box(&ctx, self.own_rules(&e).as_ref());
+        // 2026-12-01 (the slow first frame after a generate or an open at 40 075 km: 0.6 to 0.9 s here on the PC, all
+        // of it in the candidates' layout contexts, about 60 ms each): the contexts are built in parallel. Each one is
+        // a pure function of the shared, read-only world and its own overrides (`um_place_context_with`, the same
+        // call the serial loop made), and each box is read from the verdicts as they stood at the call
+        // ([`drawn_box_in`]), so the answer is the serial loop's, town for town; it is written into the dictionary in
+        // candidate order. Everything that reads `self` (the extras, the overrides, the rules) is gathered first, on
+        // this thread: `WorldGen` is not `Sync`. Must never write a verdict from inside the parallel part.
+        let extras: Vec<crate::civ_roster_bridge::PlaceExtras> = candidates.iter().map(|s| civ.place_extras.get(s.tid)).collect();
+        let jobs: Vec<(&cartalith_civ::NamedSettlement, urban_adapter::PlaceOverrides, Option<urban_adapter::Rules>)> = candidates
+            .iter()
+            .zip(&extras)
+            .map(|(s, e)| (*s, self.place_overrides(civ, s, e, resources.as_ref(), &others, &drawn, setback.as_deref()), self.own_rules(e)))
+            .collect();
+        let boxes = judged_boxes(&world, &civ.ways, &self.stretch_choices.borrow(), &jobs);
+        for ((s, _, _), (bw, bh)) in jobs.iter().zip(boxes) {
             if (bw - urban_adapter::SITE_WM).abs() > 0.5 || (bh - urban_adapter::SITE_HM).abs() > 0.5 {
                 out.set(s.tid as i64, Vector2::new(bw as f32, bh as f32));
             }
@@ -1715,5 +1752,57 @@ impl crate::CivData {
     pub(crate) fn town_faith(&self, s: &cartalith_civ::NamedSettlement) -> Option<&'static str> {
         let e = usize::try_from(s.placement.faction).ok().and_then(|f| self.faction_roster.0.get(f))?;
         cartalith_civ::religion_profile::religion_rite(self.religions.engine_key(&e.religion))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    /// Protects the 2026-12-01 move of `urban_layout_boxes`' contexts onto rayon's threads ([`judged_boxes`]): the
+    /// boxes judged in parallel are the serial loop's, town for town and in order. A generated world (seed 483920 at
+    /// 128 cells, 800 km, the app's parameters: `urban_river_stretch` on), every settlement a job with its default
+    /// overrides, judged against a verdict table that keeps the plain layout for every second stretched town, so the
+    /// answers mix the reference box and planned boxes. Controls: some town is stretched (a verdict key exists) and
+    /// the answers are not all one box, so an empty or uniform answer cannot pass.
+    #[test]
+    fn the_boxes_judged_on_threads_are_the_ones_judged_in_place() {
+        let (gw, seed, width) = (128usize, 483920, 800.0);
+        let gh = crate::reference_grid_h(gw, false);
+        let mut p = crate::with_call_args(crate::params::defaults(), seed, width, gw, gh);
+        p.use_gpu = false;
+        let ws = cartalith_engine::generate_terrain(&p);
+        let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
+        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance);
+        let polys = trace_polys(ws.stream_order.as_deref(), ws.channels.as_ref().map(|c| c.recv.as_slice()), gw, gh);
+        let world = UrbanWorld {
+            field: &ws.field,
+            flow: &ws.flow_discharge,
+            water_bodies: &civ.water_bodies,
+            order: ws.stream_order.as_deref(),
+            river_polys: &polys,
+            gw,
+            gh,
+            sea_level: ws.sea_level,
+            map_width_km: width,
+            flow_thresh: cartalith_hydrology::river_flow_thresh(gw, gh, gw, width),
+            world_seed: seed,
+            river_kind_from_map: p.urban_river_kind_map,
+            map_water: None,
+        };
+        let others: Vec<(f64, f64, f64)> = civ.settlements.iter().map(|o| (o.placement.x as f64, o.placement.y as f64, o.pop as f64)).collect();
+        let extras = crate::civ_roster_bridge::PlaceExtras::default();
+        let jobs: Vec<_> = civ.settlements.iter().map(|s| (s, place_overrides_in(&p, None, None, &extras, None, &others, &[], None), None)).collect();
+        // Every second stretched town keeps the plain layout; the rest have no verdict yet (their planned box).
+        let mut choices = std::collections::HashMap::new();
+        let keys: Vec<u64> = jobs.iter().filter_map(|(s, o, _)| urban_adapter::stretch_choice_key(&urban_adapter::um_place_context_with(&world, s, &civ.ways, o), None)).collect();
+        for k in keys.iter().step_by(2) {
+            choices.insert(*k, urban_adapter::StretchChoice::Plain);
+        }
+        let in_place: Vec<(f64, f64)> = jobs.iter().map(|(s, o, r)| drawn_box_in(&choices, &urban_adapter::um_place_context_with(&world, s, &civ.ways, o), r.as_ref())).collect();
+        let threaded = judged_boxes(&world, &civ.ways, &choices, &jobs);
+        assert!(!keys.is_empty(), "control: some town is stretched ({} settlements)", civ.settlements.len());
+        assert!(in_place.iter().any(|b| *b != in_place[0]), "control: the boxes are not all one box: {in_place:?}");
+        assert_eq!(threaded, in_place, "the boxes judged on threads are the ones judged in place");
     }
 }

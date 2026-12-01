@@ -39,13 +39,15 @@ func _initialize() -> void:
 	tb = Time.get_ticks_msec()
 	var tex = wg.build_color_texture()
 	print("MAIN build_color_texture ms=", Time.get_ticks_msec() - tb, " tex=", tex != null)
+	print("DIGEST boxes ", _digest_boxes(boxes), " colour ", _digest_tex(tex), " detail ", _digest_tex(wg.river_detail_texture()))
+	var tR := Time.get_ticks_msec()
 	var roads: Array = wg.get_roads_live()
 	var t3 := Time.get_ticks_msec()
 	var pend := 0
 	for w in roads:
 		if (w as Dictionary).has("pending"):
 			pend += 1
-	print("OPEN get_roads_live ms=", t3 - t2, " roads=", roads.size(), " pending=", pend)
+	print("MAIN get_roads_live ms=", t3 - tR, " (all main-thread reads ms=", t3 - t2, ") roads=", roads.size(), " pending=", pend)
 	var ready: bool = wg.market_table_ready()
 	var t4 := Time.get_ticks_msec()
 	print("OPEN market_table_ready=", ready, " ms=", t4 - t3)
@@ -54,6 +56,7 @@ func _initialize() -> void:
 		OS.delay_msec(20)
 		polls += 1
 	print("OPEN market job landed polls=", polls, " ms=", Time.get_ticks_msec() - t4)
+	print("DIGEST roads ", str(wg.get_roads_live()).md5_text())
 	if save_path != "":
 		var tS := Time.get_ticks_msec()
 		var sr: Dictionary = wg.project_save(save_path)
@@ -74,4 +77,27 @@ func _initialize() -> void:
 			pl += 1
 		print("OPEN job landed polls=", pl, " total ms=", Time.get_ticks_msec() - tO)
 		print("OPEN market_table_ready after=", w2.market_table_ready())
+		print("DIGEST open roads ", str(w2.get_roads_live()).md5_text(), " colour ", _digest_tex(w2.build_color_texture()), " boxes ", _digest_boxes(w2.urban_layout_boxes()))
 	quit(0)
+
+## 2026-12-01: an MD5 of what a main-thread read answers, so two builds of the extension (one with a read moved onto
+## threads or warmed on the worker, one without) can be compared on the same world: equal digests, equal answers.
+func _digest_boxes(b: Dictionary) -> String:
+	var keys := b.keys()
+	keys.sort()
+	var parts := PackedStringArray()
+	for k in keys:
+		parts.append("%d:%s" % [k, var_to_str(b[k])])
+	return "|".join(parts).md5_text() + " n=%d" % keys.size()
+
+## The texture's bytes, or `null-image` where the headless renderer keeps none (then compare windowed).
+func _digest_tex(t) -> String:
+	if t == null:
+		return "null-texture"
+	var img: Image = t.get_image()
+	if img == null:
+		return "null-image"
+	var h := HashingContext.new()
+	h.start(HashingContext.HASH_MD5)
+	h.update(img.get_data())
+	return h.finish().hex_encode()

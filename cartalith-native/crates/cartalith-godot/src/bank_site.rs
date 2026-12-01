@@ -1059,6 +1059,7 @@ impl WorldGen {
             return Vec::new();
         }
         let Some(civ) = self.civ.as_ref() else { return Vec::new() };
+        self.warm_town_origins(civ);
         civ.settlements
             .iter()
             .map(|s| self.town_origin(s).map_or((s.placement.x as f64 + 0.5, s.placement.y as f64 + 0.5), |b| (b.at.0 + 0.5, b.at.1 + 0.5)))
@@ -1416,6 +1417,59 @@ impl WorldGen {
             for p in &w.pts {
                 (p.0.to_bits(), p.1.to_bits()).hash(h);
             }
+        }
+    }
+
+    /// **Every settlement's [`Self::town_origin`] at once** (2026-12-01): fills `origin_cache` for each settlement
+    /// not in it yet, the origins built on several threads. Opening a 40 075 km world spent about 1 s of the first
+    /// live road read here, one settlement after another (`hang_repro.gd`'s OPEN `get_roads_live`). [`origin_in`] is a
+    /// pure function of the shared world and the one settlement, so each entry is the one [`Self::town_origin_now`]
+    /// would store, whatever the order; the cache's key is taken first, exactly as [`Self::town_origin`] takes it.
+    /// With the switch off, no world, or no drawn network it stores nothing and [`Self::town_origin`] answers as
+    /// before. Must never store an origin under a key it was not built for.
+    fn warm_town_origins(&self, civ: &crate::CivData) {
+        if !self.params.civ.bank_sites {
+            return;
+        }
+        let key = self.origin_key();
+        let missing: Vec<&cartalith_civ::NamedSettlement> = {
+            let mut c = self.origin_cache.borrow_mut();
+            if c.0 != key {
+                *c = (key, std::collections::HashMap::new());
+            }
+            civ.settlements.iter().filter(|s| !c.1.contains_key(&(s.tid, s.placement.x, s.placement.y))).collect()
+        };
+        if missing.is_empty() {
+            return;
+        }
+        let Some(crate::WorldSource::Generated(ws)) = self.source.as_ref() else { return };
+        let t0 = std::time::Instant::now();
+        crate::gen_watch::mark("town origins: drawn river index");
+        let Some((geom, index)) = self.bank_index() else { return };
+        let t_bank = t0.elapsed();
+        crate::gen_watch::mark("town origins: town water");
+        let drawn = self.town_water();
+        let t_water = t0.elapsed();
+        crate::gen_watch::mark("town origins: origins");
+        let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
+        let w = OriginIn { field: &ws.field, water_bodies: &civ.water_bodies, ways: &civ.ways, drawn: drawn.as_deref(), geom: &geom, index: &index, gw, gh, sea_level: self.sea_level, map_width_km: self.map_width_km };
+        let got: Vec<Option<cartalith_civ::urban_adapter::BankOrigin>> = {
+            use rayon::prelude::*;
+            missing.par_iter().map(|s| origin_in(&w, s)).collect()
+        };
+        // 2026-12-01: what an open's first road read spends here, on the main thread, named in logcat (`cartalith-gen`).
+        log::info!(
+            target: crate::gen_watch::TARGET,
+            "town origins: {} built in {:.2} s (drawn river index {:.2} s, town water {:.2} s, origins {:.2} s)",
+            missing.len(),
+            t0.elapsed().as_secs_f64(),
+            t_bank.as_secs_f64(),
+            (t_water - t_bank).as_secs_f64(),
+            (t0.elapsed() - t_water).as_secs_f64()
+        );
+        let mut c = self.origin_cache.borrow_mut();
+        for (s, o) in missing.iter().zip(got) {
+            c.1.insert((s.tid, s.placement.x, s.placement.y), o);
         }
     }
 

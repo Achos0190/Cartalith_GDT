@@ -13872,13 +13872,15 @@ impl WorldGen {
         *self.river_detail_tex.borrow_mut() = if want_river_field {
             self.river_geometry_any().and_then(|g| self.river_detail_field(&g, delta_fans.as_deref())).and_then(|layer| {
                 let q = |v: f32| (v.clamp(0.0, 1.0) * 255.0).round() as u8;
-                let mut bytes = Vec::with_capacity(gw * gh * 4);
-                for y in 0..gh {
+                // Row-parallel (2026-12-01): each texel is a pure read of the layer at its own cell, written into its
+                // own four bytes, so the bytes are the serial loop's whatever the schedule.
+                let mut bytes = vec![0u8; gw * gh * 4];
+                bytes.par_chunks_mut(gw * 4).enumerate().for_each(|(y, row)| {
                     for x in 0..gw {
                         let d = river_stroke::detail_px(&layer, x, y);
-                        bytes.extend_from_slice(&[q(d[0]), q(d[1]), q(d[2]), 255]);
+                        row[x * 4..x * 4 + 4].copy_from_slice(&[q(d[0]), q(d[1]), q(d[2]), 255]);
                     }
-                }
+                });
                 Image::create_from_data(gw as i32, gh as i32, false, Format::RGBA8, &PackedByteArray::from(bytes)).and_then(|i| ImageTexture::create_from_image(&i))
             })
         } else {
@@ -15638,6 +15640,14 @@ impl WorldGen {
             let fans = if a.smooth_shores && a.rivers_as_water { self.delta_fans_for(&a) } else { None };
             gen_watch::mark("warm: river colour field");
             let _ = self.river_colour_field(&a, &geom, fans.as_deref());
+            // 2026-12-01: RR-3/RR-4's detail field (`river_detail_field`, cached on its own key), which the first
+            // `build_color_texture` built on the main thread for a look that paints its rivers. The same gate as
+            // there, less the shore-texture test (a Godot texture): a world where that test differs only leaves the
+            // cache unread.
+            if a.smooth_shores && a.rivers_as_water {
+                gen_watch::mark("warm: river detail field");
+                let _ = self.river_detail_field(&geom, fans.as_deref());
+            }
         }
         // Ruling HQ: every settlement's town origin and market (`bank_site::market_points`, which builds each one's
         // layout context; 0.75 s at 234 settlements, Ruling HN's leftover (f)), here on the generation worker rather
