@@ -547,6 +547,18 @@ var _lod_backlog_size := Vector2.ZERO   ## `_process()` reuses it rather than
 ## `_drain_lod_tiles()` is the only thing that removes an entry.
 var _lod_pending: Dictionary = {}
 
+## **How many times one chunk may be re-requested after the engine dropped it**
+## (`_reconcile_lod_pending()`), per world. A bound, not a tuning: it exists so a chunk the
+## coloriser refuses for good (an index outside its level) costs two retries and then stops,
+## instead of `_update_lod()` -> request -> drop -> `_update_lod()` for ever. Two covers a
+## drop caused by a re-render landing mid-request (the second ask is against the new
+## generation); a chunk that fails twice is not coming. Planet-look item 5, 2026-12-01.
+const LOD_REDROP_MAX := 2
+
+## `"%d,%d,%d"` -> how many times `_reconcile_lod_pending()` has re-requested that chunk after
+## a drop. Erased when the chunk lands, cleared with the world (`_clear_lod_tiles()`).
+var _lod_redrops: Dictionary = {}
+
 ## **LOD-D6's tile cache** -- `"%d,%d,%d"` -> a detached `Sprite2D`, kept alive
 ## after its chunk left the view so that panning back or re-entering a level
 ## costs no synthesis at all. `_lod_cache_order` is the LRU order, oldest
@@ -5554,6 +5566,7 @@ func _drain_lod_tiles() -> bool:
 		## continuous model (EF-9.4, 2026-10-18), so a ready entry's `conform` is 0.
 		var key := "%d,%d,%d" % [idx.x, idx.y, idx.z]
 		_lod_pending.erase(key)
+		_lod_redrops.erase(key)
 		if _lod_tiles.has(key):
 			continue
 		## EF-9.4's `z + 1` tiles sit one level below the drawn one and are
@@ -5592,7 +5605,25 @@ func _reconcile_lod_pending() -> void:
 	if st.is_empty():
 		return
 	if int(st.get("in_flight", 1)) == 0 and int(st.get("waiting", 1)) == 0:
+		## **A dropped chunk is re-requested, not forgotten** (planet-look item 5, 2026-12-01).
+		## This used to clear the set and rely on "the next `_update_lod()`", which runs only on
+		## camera motion -- so a chunk the engine dropped (a re-render superseding its
+		## generation mid-request, a coloriser refusal) left the base raster's NEAREST-filtered
+		## cells showing at that spot until the user panned: on a 19.6 km-per-cell world, the
+		## ~5 px blocks of the owner's 866 % frame. A chunk that is not live is counted, and while
+		## it is under `LOD_REDROP_MAX` one `_update_lod()` is run, which rebuilds exactly the
+		## chunks still wanted. Must never loop: the count is what ends it.
+		var again := false
+		for key in _lod_pending.keys():
+			if _lod_tiles.has(key):
+				continue
+			var n := int(_lod_redrops.get(key, 0))
+			if n < LOD_REDROP_MAX:
+				_lod_redrops[key] = n + 1
+				again = true
 		_lod_pending.clear()
+		if again:
+			_update_lod()
 
 ## **LOD-D6's tile cache, the taking side.** Re-attaches a parked `Sprite2D`
 ## for `key` and returns whether it did.
@@ -5711,6 +5742,7 @@ func _clear_lod_tiles() -> void:
 	## never installed.
 	_drop_lod_cache()
 	_lod_pending.clear()
+	_lod_redrops.clear()
 	## LOD-D7: the info tiles and their parked cache belong to the same world
 	## and snapshot as the terrain tiles just freed, so they go with them.
 	if _info != null:

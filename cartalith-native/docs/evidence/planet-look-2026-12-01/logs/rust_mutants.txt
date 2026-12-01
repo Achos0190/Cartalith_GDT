@@ -1,0 +1,11 @@
+KILLED anchor <= -> < by the_anchor_and_finer_maps_are_untouched
+KILLED anchor km/cell 800/2048 -> 1.0 by the_planet_draws_the_anchors_wavelengths
+KILLED nyq 2.5 -> 0 by the_blotch_fades_at_the_fit_and_arrives_with_zoom
+KILLED km_keyed gate inverted by the_stage_gives_flat_ground_a_mottle
+KILLED km floor max -> min by the_km_floor_lifts_only_coarse_maps
+KILLED default snow spread off by the_defaults_and_the_reference
+KILLED spread K 4 -> 0 by the_spread_follows_the_cells_relief
+KILLED gh weight 2/3 -> 1 by a_cell_over_the_snowline_is_partly_snow
+KILLED data weight not inverted by the_data_tint_fills_what_the_noise_cannot
+KILLED ramp default-only ==->!= by only_the_default_ramp_is_reduced_to_brightness
+KILLED ramp luma clamp 1.8 -> 3.0 by the_ramp_tints_brightness_not_hue

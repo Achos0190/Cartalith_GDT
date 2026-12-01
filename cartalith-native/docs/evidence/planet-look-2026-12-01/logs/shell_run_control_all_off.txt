@@ -1,0 +1,23 @@
+completed 
+ok  shell up, welcome passed: true
+JOB seed 810621 km 800 grid 2048x1311
+  generated in 19.6 s
+ARM m:a.land_grain_km=0,a.zoom_detail_floor_km=0,a.snow_cell_spread=0,a.land_data_tint=0,a.ramp_relief_only=0: params {  } appearance { "land_grain_km": 1.0, "zoom_detail_floor_km": 0.002, "snow_cell_spread": 1.0, "land_data_tint": 1.0, "ramp_relief_only": 1.0 } (were)
+  generated in 19.4 s
+WORLD 810621_800_m-a_land_grain_km0+a_zoom_detail_floor_km0+a_snow_cell_spread0+a_land_data_tint0+a_ramp_relief_only0: world=false sea_level=0.42 peak_m=5912.33517489686 peak_auto=true peak_earth=true hypsometry_earth=true hypsometry_ii=true hypsometry_il=true hypsometry_climate=false tect.orogen_relief=true tect.plates=14 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=8.0 zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (840,776) water land elev_m 7686.03598012367 T -25.2682514190674 biome ice slope 0.0
+  low  cell (1032,1064) water land elev_m 1297.24653301364 T 20.1800956726074 biome desert slope 0.00008911970799
+  frame 810621_800_m-a_land_grain_km0+a_zoom_detail_floor_km0+a_snow_cell_spread0+a_land_data_tint0+a_ramp_relief_only0_fit zoom 1.207 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  frame 810621_800_m-a_land_grain_km0+a_zoom_detail_floor_km0+a_snow_cell_spread0+a_land_data_tint0+a_ramp_relief_only0_k7p4 zoom 8.932 lod pending 0 backlog 0 tiles 104 after 4.5 s
+  frame 810621_800_m-a_land_grain_km0+a_zoom_detail_floor_km0+a_snow_cell_spread0+a_land_data_tint0+a_ramp_relief_only0_low_k7p4 zoom 8.932 lod pending 0 backlog 0 tiles 91 after 3.0 s
+JOB seed 810621 km 2400 grid 2048x1311
+  generated in 21.5 s
+ARM m:a.land_grain_km=0,a.zoom_detail_floor_km=0,a.snow_cell_spread=0,a.land_data_tint=0,a.ramp_relief_only=0: params {  } appearance { "land_grain_km": 1.0, "zoom_detail_floor_km": 0.002, "snow_cell_spread": 1.0, "land_data_tint": 1.0, "ramp_relief_only": 1.0 } (were)
+  generated in 22.3 s
+WORLD 810621_2400_m-a_land_grain_km0+a_zoom_detail_floor_km0+a_snow_cell_spread0+a_land_data_tint0+a_ramp_relief_only0: world=false sea_level=0.42 peak_m=7822.57893786618 peak_auto=true peak_earth=true hypsometry_earth=true hypsometry_ii=true hypsometry_il=true hypsometry_climate=false tect.orogen_relief=true tect.plates=20 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=8.0 zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (1000,568) water land elev_m 8889.77557031636 T -36.8154716491699 biome ice slope 7.87240128101641
+  low  cell (1240,1064) water land elev_m 722.723669112855 T 23.5769195556641 biome savanna slope 0.00140486465273
+  frame 810621_2400_m-a_land_grain_km0+a_zoom_detail_floor_km0+a_snow_cell_spread0+a_land_data_tint0+a_ramp_relief_only0_fit zoom 1.207 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  frame 810621_2400_m-a_land_grain_km0+a_zoom_detail_floor_km0+a_snow_cell_spread0+a_land_data_tint0+a_ramp_relief_only0_k7p4 zoom 8.932 lod pending 0 backlog 0 tiles 100 after 3.5 s
+  frame 810621_2400_m-a_land_grain_km0+a_zoom_detail_floor_km0+a_snow_cell_spread0+a_land_data_tint0+a_ramp_relief_only0_low_k7p4 zoom 8.932 lod pending 0 backlog 0 tiles 72 after 3.0 s
+ok  done

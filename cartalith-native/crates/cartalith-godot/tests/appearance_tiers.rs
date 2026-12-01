@@ -584,7 +584,17 @@ fn every_tunable_is_load_bearing() {
     // `river_wet_bank`, `playa_tint` and `lake_depth_tone` (Ruling ES/ET follow-ups, 2026-11-12) are the thirty-second to
     // thirty-fourth: `render_serial` has no river layer, lake classification or playa mask. Their proofs are
     // `tests/playa_and_lake_depth.rs` and `river_field::tests::the_wet_bank_*`.
-    const EXEMPT: [&str; 34] = [
+    // `zoom_detail_floor_km`, `snow_cell_spread` and `land_data_tint` (planet look, 2026-12-01) are the thirty-fifth
+    // to thirty-seventh. `zoom_detail_floor_km` is a tile-law term (`zoom_detail_km`'s reason: the screen raster
+    // never runs the law). `snow_cell_spread` needs the real-slope factor, which needs the peak altitude this fixture's
+    // context does not carry (`slope_k` is `None`: off by control flow). `land_data_tint` is weighted by how invisible
+    // the km-keyed grain is, and this fixture runs `land_grain_km` at 0 (see the base below), so it is `0` here. Their
+    // proofs are `render::planet_look_tests` (`the_spread_follows_the_cells_relief`,
+    // `a_cell_over_the_snowline_is_partly_snow`, `the_data_tint_fills_what_the_noise_cannot`, `the_km_floor_lifts_only_coarse_maps`).
+    const EXEMPT: [&str; 37] = [
+        "zoom_detail_floor_km",
+        "snow_cell_spread",
+        "land_data_tint",
         "splat_strength",
         "border_width_frac",
         "ice_strength",
@@ -621,12 +631,18 @@ fn every_tunable_is_load_bearing() {
         "lake_depth_tone",
     ];
     let s = synth();
-    let base = render_serial(&s, &TerrainAppearance::default());
+    // `land_grain_km` 0 in the base (planet look item 1, 2026-12-01): this fixture attaches an 800 km scale to a grid
+    // of a few dozen cells, so the km-keyed grain's lattices are about one cell wide and Nyquist-fade to their mean
+    // on the screen raster, which leaves `stipple_strength`'s forest edges 0.07% of the pixels (under the 0.1% bar)
+    // where Ruling FG's capped lattices gave them more. The stage is still proved here as a tunable: the loop
+    // sets it to 1 from this 0.
+    let base_a = TerrainAppearance { land_grain_km: 0.0, ..TerrainAppearance::default() };
+    let base = render_serial(&s, &base_a);
     for (key, lo, hi, label) in TerrainAppearance::TUNABLE {
         if EXEMPT.contains(key) {
             continue;
         }
-        let mut a = TerrainAppearance::default();
+        let mut a = base_a.clone();
         let cur = a.tunable(key).unwrap();
         let target = if (hi - cur).abs() > (cur - lo).abs() { *hi } else { *lo };
         a.set_tunable(key, target);

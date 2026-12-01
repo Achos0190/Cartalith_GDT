@@ -1,0 +1,15 @@
+python -I tools/run_probe.py C:/cw/pl_scr _lodredrop_probe  (final DLL, 2026-12-01; windowed, desktop 1600x900)
+  ok   the pyramid settled  [pending=0]
+  ok   with real tiles on screen  [59 tiles]
+=== 1: a dropped chunk comes back with the camera held still ===
+  ok   a live tile of the drawn level was dropped  [5,17,17]
+  ok   it is gone from the live set
+  ok   it is live again without any camera move
+  ok   the camera did not move
+  ok   the queue drains (nothing left pending or in the backlog)  [pending=0]
+=== 2: the retry is bounded ===
+  ok   an unanswerable chunk is re-asked exactly LOD_REDROP_MAX times  [asked=2 max=2]
+  ok   and the queue is quiet afterwards  [pending=0]
+RESULT 9 checks, 0 failed
+rc 0
+final-DLL frames equal the evidence frames: planet fit, x7.4 and the 2.1 km/px lowland differ on 0.06 % of the frame (the HUD text) from frames/ run 'after3'

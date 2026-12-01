@@ -542,10 +542,15 @@ fn attaching_a_map_scale_changes_nothing_at_the_default() {
 #[test]
 fn both_sdf_legs_move_both_consumer_paths() {
     let s = synth();
-    let base_screen = screen(&s, &TerrainAppearance::default(), Some(800.0));
-    let base_bake = bake(&s, &TerrainAppearance::default(), Some(800.0));
+    // `land_grain_km` 0 (planet look item 1, 2026-12-01): on this 128-cell, 800 km fixture the km-keyed grain's
+    // lattices are one grid cell wide at one pixel per cell, so they Nyquist-fade to their mean on the screen
+    // raster; the biome leg widens that jitter (`sdf_eco_k`), so with no jitter it has nothing to widen. The leg is
+    // proved here on Ruling FG's capped lattices, which draw at this scale.
+    let plain = TerrainAppearance { land_grain_km: 0.0, ..TerrainAppearance::default() };
+    let base_screen = screen(&s, &plain, Some(800.0));
+    let base_bake = bake(&s, &plain, Some(800.0));
     for key in ["sdf_rivers", "sdf_biomes"] {
-        let mut a = TerrainAppearance::default();
+        let mut a = plain.clone();
         assert!(a.set_tunable(key, 1.0), "{key} is not a tunable");
         let ms = moved(&base_screen, &screen(&s, &a, Some(800.0)), 2);
         let mb = moved(&base_bake, &bake(&s, &a, Some(800.0)), 2);

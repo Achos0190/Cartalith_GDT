@@ -22157,7 +22157,7 @@ impl WorldGen {
             return lod_bridge::BASE_MAX_LEVEL;
         }
         let a = self.appearance();
-        let km = render::zoom_detail_km_law(Some(self.map_width_km), gw, a.zoom_detail_km, 0.0).map(|k| k.km_per_cell);
+        let km = render::zoom_detail_km_law(Some(self.map_width_km), gw, a.zoom_detail_km, 0.0, 0.0).map(|k| k.km_per_cell);
         lod_bridge::max_level_for_map(km)
     }
 

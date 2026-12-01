@@ -586,6 +586,12 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Planet look, render-only fixes (2026-12-01)
+
+Built behind five appearance fields, all `0.0` in `js_reference()` (no golden moves) and no-ops by control flow on a map whose cells are no coarser than the 800 km / 2 048 anchor's, except `ramp_relief_only`: `land_grain_km` (the grain's lattices at the anchor's kilometre wavelengths, `grain_lattice_km`), `zoom_detail_floor_km` (the km law's lowland floor per kilometre, 0.002, `zoom_detail_km_law`), `snow_cell_spread` (snow averaged over the cell's height spread, `material_weights_spread`), `land_data_tint` (ramp position from moisture and drainage where the grain is sub-pixel) and Ruling IQ item 3's `ramp_relief_only` (the default colour-relief ramp contributes brightness, not colour; presets keep theirs). Item 5, the dropped LOD tile: `_reconcile_lod_pending` now re-requests a dropped chunk (bounded by `LOD_REDROP_MAX` 2); probe `_lodredrop_probe.tscn`.
+
+Measured on the owner's world and three more seeds (`docs/evidence/planet-look-2026-12-01/README.md`): the planet's lowland at a region's ground scale has 0.27 % flat fill at 2.1 km/px and 2.73 % at 0.70 km/px (was 19.5 % and 67.8 %; bar 5 %, met); texture is within 2x of the region's fit at 2.1 km/px (12.2 against 23.5) and not at 0.70 km/px (4.6 against 22.1, was 13x); colour levels 2.4x and 8x short (was 3.9x and 9.4x). What is left is in `OUTSTANDING_WORK.md` ("Planet look"). `ramp_off()` zeroes the new fields, so pinned hashes keep their meaning; the one re-baseline is the fingerprint column of `adjust_census_tests`. Mutants all killed (ten Rust, three shell).
+
 ### Planet look findings (2026-11-30)
 
 Findings only, no code changed (`docs/evidence/planet-look-2026-11-30/README.md`). The owner's 40 075 km world (seed 810621, 36 plates, `peak_m` 8 327 m) was reproduced in the desktop shell. The climate rulings are on at that width. The regression against v.26.11.24-003 (`4bf29521`) is four changes, verified complete: with all four off, today's tree draws the old tree's frame (0.00-0.01 % of pixels differ). The four are:

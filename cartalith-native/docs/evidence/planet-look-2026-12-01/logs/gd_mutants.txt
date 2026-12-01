@@ -1,0 +1,4 @@
+python -I tools/mut_gd.py  (2026-12-01; each mutant run against _lodredrop_probe.tscn, windowed, 9 checks)
+KILLED LOD_REDROP_MAX 2 -> 0 ['RESULT 9 checks, 1 failed', '  FAIL it is live again without any camera move']
+KILLED no _update_lod after drop ['RESULT 9 checks, 1 failed', '  FAIL it is live again without any camera move']
+KILLED redrop count never increments ['RESULT 9 checks, 1 failed', '  FAIL an unanswerable chunk is re-asked exactly LOD_REDROP_MAX times  [asked=0 max=2]']

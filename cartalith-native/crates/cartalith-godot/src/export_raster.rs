@@ -3554,22 +3554,26 @@ mod adjust_census_tests {
     /// across their climate thresholds instead of switching, so every pixel column of default, graded, antique and
     /// satellite moved, and their fingerprint (the field serializes when non-zero). `js_reference` did not move in any
     /// column. Old rows: default `[0x009bb5c7847620b7, 0x9ff7704f8c2792a5, 0xbbfaaaeaa7624b60, 0x2068415b341540cc, 0x4def868d09349a96, 0x4def868d09349a96, 0x30b34efdb56d3e74, 0x1d96c060a1724a0c, 0xc5590351215fe296]`; graded `[0xb8f16f53779f81cf, 0xae19e7cae54b4d07, 0x55bcaa2455414613, 0x9a7b45075c2d5160, 0x3ded135755f23af3, 0x3ded135755f23af3, 0xf851537558febba1, 0xe4989a4f1c058e48, 0xfba8a8db18c5affa]`; antique `[0x5f05026b3901c83e, 0x2e9f436d82a51911, 0x3aac1679f075bb1f, 0x6dd863d89db62f09, 0x85c78c158b762a2c, 0x85c78c158b762a2c, 0xfa99eb2662562443, 0xc242464118818f14, 0xfe7083b9d6bc3e13]`; satellite `[0x9a73323870452c50, 0xa33b0831066d545f, 0x463f5a0be5f900d4, 0x4c7f851cc4fdab98, 0xdd5a82ba9953187e, 0xdd5a82ba9953187e, 0x2e17edcacce82036, 0x56e748849326a7d0, 0x3ee37200d307e9eb]`.
+    /// **RE-BASELINED 2026-12-01 under the planet look** (`land_grain_km`, `zoom_detail_floor_km`, `snow_cell_spread`,
+    /// `land_data_tint` and Ruling IQ's `ramp_relief_only`, all serialized): the FINGERPRINT column of all five rows only. The
+    /// eight pixel columns are unmoved (this fixture's cells are no coarser than the stages' anchor, so every stage is off by
+    /// control flow). Old -> new: default `d061e2f8a33f17b9` -> `57af872be1a119c7`, graded `90d7cbf7c03c1a2d` -> `7f399783d2778b97`, antique `fcc093db985c202a` -> `2b296252cbfbddb0`, js_reference `138e164241a2280f` -> `c95a72760f4a02dd`, satellite `4f2e8dd5f9044bba` -> `2a02ab7c768193ac`.
     const HEAD: [(&str, [u64; 9]); 5] = [
         (
             "default",
-            [0xcbdb4315ea27cedd, 0x4e71285ece7af4b0, 0x91f4d19d17ceeecc, 0xfb2052ac27f27bf8, 0x882b4dc4cf2ee332, 0x882b4dc4cf2ee332, 0xe91b9d7cfaa54ae2, 0x94095e7ed0f65479, 0xd061e2f8a33f17b9],
+            [0xcbdb4315ea27cedd, 0x4e71285ece7af4b0, 0x91f4d19d17ceeecc, 0xfb2052ac27f27bf8, 0x882b4dc4cf2ee332, 0x882b4dc4cf2ee332, 0xe91b9d7cfaa54ae2, 0x94095e7ed0f65479, 0x57af872be1a119c7],
         ),
         (
             "graded",
-            [0xf43d141c2abd323b, 0x7b9627006a618b94, 0x6e5d16a5bb8e5028, 0xa33c600323061e38, 0x30b84e11ee89a119, 0x30b84e11ee89a119, 0x5ecbe78ce8f865f8, 0xe9851207cb1a7d2b, 0x90d7cbf7c03c1a2d],
+            [0xf43d141c2abd323b, 0x7b9627006a618b94, 0x6e5d16a5bb8e5028, 0xa33c600323061e38, 0x30b84e11ee89a119, 0x30b84e11ee89a119, 0x5ecbe78ce8f865f8, 0xe9851207cb1a7d2b, 0x7f399783d2778b97],
         ),
         (
             "antique",
-            [0xf10ebd9ab138f768, 0x018fcb695a98f3a7, 0xad7f24a87f768e57, 0xcde162940ecd1a96, 0x713bc93d2d17de7b, 0x713bc93d2d17de7b, 0xd9df9403bd1c04b8, 0x65f34e581cecc440, 0xfcc093db985c202a],
+            [0xf10ebd9ab138f768, 0x018fcb695a98f3a7, 0xad7f24a87f768e57, 0xcde162940ecd1a96, 0x713bc93d2d17de7b, 0x713bc93d2d17de7b, 0xd9df9403bd1c04b8, 0x65f34e581cecc440, 0x2b296252cbfbddb0],
         ),
         (
             "js_reference",
-            [0xbe78b292ee1c914e, 0x434e89a3c34878f8, 0x3378a07304dc895d, 0xad519d7cdd82285c, 0x3640905f92e03300, 0x3640905f92e03300, 0x640d38b111d38781, 0xd86f0117aa492764, 0x138e164241a2280f],
+            [0xbe78b292ee1c914e, 0x434e89a3c34878f8, 0x3378a07304dc895d, 0xad519d7cdd82285c, 0x3640905f92e03300, 0x3640905f92e03300, 0x640d38b111d38781, 0xd86f0117aa492764, 0xc95a72760f4a02dd],
         ),
         (
             "satellite",
@@ -3599,7 +3603,7 @@ mod adjust_census_tests {
             // field serializes at 1.0). Every pixel column is unmoved -- this
             // fixture attaches no volcano table, so no flow is traced -- and
             // the four rows above did not move at all.
-            [0x87e81bb4c553298c, 0x42953586547819bb, 0x35a7ae22146b6c03, 0x57dbf98253e2b66f, 0x5a59d63ca7f0cc31, 0x5a59d63ca7f0cc31, 0x0f084c7c6a70a619, 0x8d3dd0cbaace51b6, 0x4f2e8dd5f9044bba],
+            [0x87e81bb4c553298c, 0x42953586547819bb, 0x35a7ae22146b6c03, 0x57dbf98253e2b66f, 0x5a59d63ca7f0cc31, 0x5a59d63ca7f0cc31, 0x0f084c7c6a70a619, 0x8d3dd0cbaace51b6, 0x2a02ab7c768193ac],
         ),
     ];
 

@@ -1212,6 +1212,7 @@ impl LodSnapshot {
             resistance: self.resistance.as_ref().map(|v| v.as_slice()),
             flow_log_max: self.flow_log_max,
             zoom_detail_km: self.appearance.zoom_detail_km,
+            zoom_detail_floor_km: self.appearance.zoom_detail_floor_km,
         }
     }
 
