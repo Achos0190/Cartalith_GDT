@@ -6,7 +6,8 @@ extends RefCounted
 ## 40 075 km is generated through `EngineBridge.generate` (what the New world dialog calls), saved, and opened again
 ## through `DccApp.open_project_busy` (what the pickers, Recent worlds and Revert call; since 2026-12-01 it warms the
 ## opened world on `EngineBridge.load_save_warmed`'s worker, and the drive checks every town origin was built there and
-## logs the longest frame while the open ran). After each, the shell's own state is checked against the
+## logs the longest frame while the open ran; since the colour texture's inputs are warmed there too, it checks the
+## valley shading was built off the main thread). After each, the shell's own state is checked against the
 ## engine read afresh, and a frame is taken at the fit (none at other zooms: the change moves no pixel, which
 ## `hang_repro.gd`'s texture digests show):
 ##   1. the map texture is up (`ViewportHost.map_view.texture`);
@@ -106,6 +107,11 @@ func run(ctx) -> void:
 	ctx.log("open returned %s after %d ms; longest frame during it %d ms" % [opened, Time.get_ticks_msec() - tO, _longest_frame])
 	var n_set: int = bridge.settlements().size()
 	_check(ctx, "OPEN: the opened world was warmed on the worker (every town origin built there)", opened and n_set > 0 and int(bridge.last_open_warmed) == n_set, "opened %s, %d origins warmed, %d settlements" % [opened, int(bridge.last_open_warmed), n_set])
+	## 2026-12-01, the colour texture's inputs warmed there too (`WorldGen.warm_open_caches`): the last uncached valley
+	## shading build (`valley_shade_stats`, which the map's first `build_color_texture` would otherwise have run in
+	## `world_loaded`) ran off the main thread. Read before `_settle`, while nothing else has rebuilt it.
+	var vs: Dictionary = bridge.world_gen.valley_shade_stats() if bridge.world_gen.has_method("valley_shade_stats") else {}
+	_check(ctx, "OPEN: the colour texture's inputs were warmed on the worker (valley shading built off the main thread)", bool(vs.get("built", false)) and not bool(vs.get("main_thread", true)), "valley_shade_stats %s" % str(vs))
 	await _settle(ctx, bridge)
 	await _checks(ctx, app, bridge, "OPEN")
 	ctx.log("RESULT %s" % ("PASS" if _fails == 0 else "FAIL (%d)" % _fails))

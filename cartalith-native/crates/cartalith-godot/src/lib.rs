@@ -15625,6 +15625,16 @@ impl WorldGen {
     fn warm_render_caches(&self) -> bool {
         // 004 hang report: named in logcat under `cartalith-gen`, with a watchdog (`gen_watch`).
         let _run = gen_watch::begin("warm");
+        self.warm_render_inputs(true)
+    }
+
+    /// [`Self::warm_render_caches`]' body, shared with an open's worker ([`Self::warm_open_caches`], 2026-12-01).
+    /// `markers`: also build the markers' table (`settlement_points`) as a generate does. An open passes `false`: the
+    /// table never ran on its main thread there (`market_points_poll`'s own job builds it after `world_loaded`), and
+    /// building it on the open's worker kept the busy overlay up about 2.3 s longer at 40 075 km for no main-thread
+    /// gain (`hang_repro.gd`, seed 123). Same contract as the caller: pure Rust, never while another thread may hold
+    /// this object; answers whether a world existed to warm.
+    fn warm_render_inputs(&self, markers: bool) -> bool {
         gen_watch::mark("warm: drawn water bodies");
         let Some(bodies) = self.drawn_water_bodies() else { return false };
         let key = self.drawn_water_key();
@@ -15653,7 +15663,7 @@ impl WorldGen {
         // layout context; 0.75 s at 234 settlements, Ruling HN's leftover (f)), here on the generation worker rather
         // than at the first marker draw on the main thread. Only with `civ.bank_sites` on: off, the markers never
         // read it. Pure Rust (no Godot value), like every warm above.
-        if self.params.civ.bank_sites {
+        if markers && self.params.civ.bank_sites {
             gen_watch::mark("warm: markers' table (settlement_points)");
             let _ = self.settlement_points();
         }

@@ -586,6 +586,38 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### The colour texture's inputs warmed on an open's worker (2026-12-01)
+
+- **The 2.1 s split by cause** (temporary timers, removed: each `world_loaded` handler timed in turn, and steps inside
+  `build_color_texture`; seed 123, 40 075 km at 2048 x 1024, release extension, single runs with nothing else running).
+  In the real shell `ViewportHost.refresh` took 1 850 of the handlers' 2 039 ms on the desktop (1 846 of 2 029 on the
+  phone); `CivilizationWorkspace._on_world_changed` about 100 ms, `CartographyWorkspace` about 45 ms, the rest under
+  25 ms each. Inside it the open's first `build_color_texture` (`tools/hang_repro.gd`, 1 669 ms): the drawn water 253,
+  the valley shading 34, delta fans 24, the river network and its colour field (with the river field texture) 521, the
+  RR-3/RR-4 detail field 430, the volcano index 201, the render and upload 206. After a generate the same call took
+  502 ms, because `warm_render_caches` had built the first five on the generation worker; an open warmed none of them.
+- **What moved.** `WorldGen.warm_open_caches` (`bank_site.rs`), on `EngineBridge.load_save_warmed`'s worker, now runs a
+  generate's warm after the town origins: `warm_render_caches`' body is `warm_render_inputs(markers)`, and an open
+  passes `false`, leaving out the markers' table (an open builds it on its own job after `world_loaded`, never on the
+  main thread; with it the warm took 3.3-4.4 s and the open 5.3 s). Logged under `cartalith-gen` in the "open warm"
+  run, as the `warm:` steps. No shell change.
+- **Same answers.** `hang_repro.gd` (now also timing the open's `build_color_texture` and digesting its detail
+  texture): every DIGEST line equal, base `801e29c9` against new, on seeds 123, 810621 and 4242 (boxes, colour and
+  detail textures, roads; after the open the roads, colour and detail textures and boxes).
+- **Main thread, before and after** (single runs). Headless, the open's first `build_color_texture` 1 669 / 1 965 /
+  1 887 ms to 506 / 560 / 554 ms (seeds 123, 810621, 4242); the worker's warm 0.87-0.91 s to 2.0-2.3 s. In the real
+  shell (seed 123, through `DccApp.open_project_busy`): the `world_loaded` handlers 2 039 to 853 ms on the desktop and
+  2 029 to 879 ms on the phone (`ViewportHost.refresh` 1 850 to 694 ms); the longest frame while the open ran 2 154 to
+  967 ms (desktop) and 2 359 to 1 217 ms (phone); the open itself 3 396 to 3 399 ms and 3 517 to 3 550 ms. What is left
+  is OUTSTANDING's Performance row.
+- **In the real shell** (`tools/main_thread_drive.gd`, desktop 1600 x 900 and phone): `RESULT PASS`, with a new check
+  that the open's valley shading was built off the main thread (`valley_shade_stats().main_thread` false). Frames
+  opened after the open: map, rivers, roads, markers and labels on the phone, and on the desktop from the first build
+  of the change (the same warm plus the markers' table; the drive's desktop capture after the open did not save in
+  three later runs, its checks all passing). Mutant: the warm line in `warm_open_caches` commented
+  out, KILLED by that check (`main_thread: true`).
+- **Tests.** `cargo test --workspace --no-fail-fast`: 298 result lines, 10 029 passed, 0 failed.
+
 ### An opened world warmed on a worker, as a generate is (2026-12-01)
 
 - **What moved.** The shell's opens (`DccApp.open_project_busy`: both pickers, Recent worlds, Revert) go through `EngineBridge.load_save_warmed`: after `project_open` decoded the world, a worker runs `WorldGen.warm_open_caches` (`bank_site.rs`: the drawn river index, the town water and every settlement's town origin, i.e. `warm_town_origins`, into the caches the first live road read uses) while `generating` holds every caller off the engine and the busy overlay stays up; `world_loaded` waits on `open_warmed`. `load_save` itself is unchanged and synchronous (`_open_decode` + `_open_publish`, the probes' path); `busy_run` now awaits its work. Logged under `cartalith-gen` as the run `open warm`. No output moves, no section 7p switch, no golden touched.

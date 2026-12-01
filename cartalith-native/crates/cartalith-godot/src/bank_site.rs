@@ -1070,7 +1070,10 @@ impl WorldGen {
     /// drawn river index ([`Self::bank_index`]), the town water ([`Self::town_water`]) and every settlement's town
     /// origin ([`Self::warm_town_origins`]) into the caches the first live road read ([`Self::town_anchors`]) reads,
     /// so that read stops spending about 1 s of the main thread on them after an open of a 40 075 km world
-    /// (`hang_repro.gd`, STATUS "The main thread after a generate or an open"). Called by `EngineBridge.load_save`
+    /// (`hang_repro.gd`, STATUS "The main thread after a generate or an open"); then the colour texture's inputs, as a
+    /// generate's [`Self::warm_render_caches`] builds them less its markers' table ([`Self::warm_render_inputs`]), so
+    /// the first `build_color_texture` in `world_loaded` stops building them (STATUS "The colour texture's inputs
+    /// warmed on an open's worker"). Called by `EngineBridge.load_save`
     /// on its own worker thread after `project_open`, while the bridge's `generating` gate keeps every other caller
     /// off this object.
     ///
@@ -1082,8 +1085,15 @@ impl WorldGen {
     #[func]
     fn warm_open_caches(&self) -> i64 {
         let _run = crate::gen_watch::begin("open warm");
-        let Some(civ) = self.civ.as_ref() else { return 0 };
-        self.warm_town_origins(civ) as i64
+        // The origins first, as before 2026-12-01's texture warm: this answers how many this call built.
+        let n = self.civ.as_ref().map_or(0, |civ| self.warm_town_origins(civ) as i64);
+        // 2026-12-01, the open's `world_loaded` stall split by cause (STATUS "The colour texture's inputs warmed on an
+        // open's worker"): `build_color_texture` on the main thread built the drawn water, the valley shading, the river
+        // network and its colour and detail fields cold after an open (about 1.2 s of its 1.7 s at 40 075 km). These
+        // are a generate's own warms, into the same keyed caches, so the texture is the unwarmed one byte for byte
+        // (`hang_repro.gd` DIGEST lines). Not the markers' table: an open builds it on its own job, off the main thread.
+        self.warm_render_inputs(false);
+        n
     }
 
     /// **A generated way as the map draws it with `civ.bank_sites` on** (the owner's 2026-11-23 report): its

@@ -83,7 +83,10 @@ func _initialize() -> void:
 			pl += 1
 		print("OPEN job landed polls=", pl, " total ms=", Time.get_ticks_msec() - tO)
 		print("OPEN market_table_ready after=", w2.market_table_ready())
-		print("DIGEST open roads ", str(w2.get_roads_live()).md5_text(), " colour ", _digest_tex(w2.build_color_texture()), " boxes ", _digest_boxes(w2.urban_layout_boxes()))
+		var tC := Time.get_ticks_msec()
+		var ctex = w2.build_color_texture()
+		print("OPEN build_color_texture ms=", Time.get_ticks_msec() - tC)
+		print("DIGEST open roads ", str(w2.get_roads_live()).md5_text(), " colour ", _digest_tex(ctex), " detail ", _digest_tex(w2.river_detail_texture()), " boxes ", _digest_boxes(w2.urban_layout_boxes()))
 	quit(0)
 
 ## 2026-12-01: an MD5 of what a main-thread read answers, so two builds of the extension (one with a read moved onto
