@@ -552,6 +552,14 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   rest of the run; the status bar and the overlay both held the trace. `_ctxpicks_probe.gd` closes the window after RT
   and asserts it opened and closed (145 of 145; without the close, 142 of 145 with those two RV checks red).
 
+- **Two small shell defects closed** (2026-12-01, from the phone bake pass): after a failed bake the phone's Finalize pill
+  keeps its upper-case caption (`world_workspace.gd::_on_bake_all` restores the caption it was drawn with, and writes the
+  in-progress one through `_bake_caption`), and the vault window's `Map snapshot` group stays open across `_rebuild`
+  (`vault_window.gd` `_snap_open`, as `_more_open`), so Regenerate local is on screen right after Generate local.
+  `_shelldef_probe.gd`, real input, 26 of 26 on desktop 1600x900, tablet 1280x800, phone 393x852 and the 1080x2340 host;
+  four literal mutants each red (caption literal on the phone only, group built closed on two forms, header press not
+  recorded, in-progress caption not upper-cased).
+
 ### Android and devices
 
 - The APK (Gradle route with the Stylo 2 plugin, `ANDROID_BUILD_SCOPE.md` §1, §3.14) runs on the OnePlus 6T (Android 15)

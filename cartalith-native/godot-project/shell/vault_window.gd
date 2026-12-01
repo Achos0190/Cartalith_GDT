@@ -259,6 +259,11 @@ var _attach_list: VBoxContainer
 ## press inside it would be unusable.
 var _more_open := false
 
+## Whether the **Map snapshot** group inside More is open. Same reason as `_more_open`: pressing Generate local
+## rebuilds the window, and a group that snapped shut right after the press hid the result of the press (the new
+## REGENERATE LOCAL pill and its tooltip). Reset where `_more_open` is, when the window is pointed at another entity.
+var _snap_open := false
+
 ## The entity the More section's writes act on: the active link's entity when
 ## a note with links is picked, otherwise the window's own scope. The five
 ## guarded writes and the snapshot read these, never `_kind` directly, because
@@ -516,6 +521,7 @@ func _reset_note_state() -> void:
 	_attach_open = false
 	_attach_query = ""
 	_more_open = false
+	_snap_open = false
 
 
 ## The approved mockup's frame (1280x800), never larger than 90% of the screen
@@ -4995,7 +5001,12 @@ func _build_snapshots(parent: Control) -> void:
 	var radii := bridge.vault_snapshot_radii(_lk, _lid)
 	if radii.is_empty():
 		return
-	var sec := DccWidgets.group(parent, "Map snapshot", false)
+	var sec := DccWidgets.group(parent, "Map snapshot", _snap_open)
+	## Same wiring as `_build_more`'s header: connected after `group()`'s own toggle, so it reads the new state.
+	var snap_hdr := parent.get_child(parent.get_child_count() - 2) as Button
+	if snap_hdr != null:
+		snap_hdr.name = "VaultSnapshotHeader"
+		snap_hdr.pressed.connect(func(): _snap_open = sec.visible)
 	## `cells` is 0 when the world does not say how wide it is in km, which is
 	## the one case a radius cannot be scaled honestly. Said out loud rather
 	## than silently falling back to a cell count that would mean a different

@@ -1491,6 +1491,11 @@ func _build_finalize(parent: Control) -> void:
 
 	_refresh_finalize()
 
+## A caption written onto the Finalize pill after the phone fit: upper case on the phone (the Android canvas's pill
+## rule, `DccWidgets.phone_pill()`), as typed elsewhere.
+func _bake_caption(text: String) -> String:
+	return text.to_upper() if DccTheme.is_phone() else text
+
 ## Bake ALL levels & finalize button: bakes the LOD pyramid to `_bake_depth`
 ## via `bridge.bake_estimate` / `bridge.bake_all`, then
 ## `bridge.set_finalized(true)`. Returns early (nothing) when already
@@ -1508,7 +1513,11 @@ func _on_bake_all() -> void:
 	var est: Dictionary = bridge.bake_estimate(_bake_depth)
 	var remaining := int(est.get("remaining", 0))
 	_bake_button.disabled = true
-	_bake_button.text = "Baking %d tile%s…" % [remaining, "" if remaining == 1 else "s"]
+	## The caption this button was drawn with, put back afterwards: `DccWidgets.phone_pill()` upper-cased it once at
+	## phone-fit time and nothing re-runs that, so a hand-typed mixed-case literal lost the phone's rule after a
+	## failed bake. Rewrites below go through `_bake_caption` for the same reason.
+	var idle_caption := _bake_button.text
+	_bake_button.text = _bake_caption("Baking %d tile%s…" % [remaining, "" if remaining == 1 else "s"])
 	## The bake is not threaded (see `bake_all`'s own doc comment in lib.rs), so
 	## it runs under the busy overlay (`DccApp.busy_run`, 2026-10-12): the card
 	## paints before the main thread blocks and stays on screen through it. A
@@ -1521,7 +1530,7 @@ func _on_bake_all() -> void:
 		await get_tree().process_frame
 		rv = bridge.bake_all(_bake_depth)
 	var r: Dictionary = rv if rv is Dictionary else {"ok": false, "error": "the bake call did not return"}
-	_bake_button.text = "Bake ALL levels & finalize"
+	_bake_button.text = idle_caption
 	if not bool(r.get("ok", false)):
 		_bake_status.text = "Bake failed: %s" % String(r.get("error", "unknown"))
 		_refresh_finalize()

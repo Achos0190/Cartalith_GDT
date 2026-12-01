@@ -289,7 +289,7 @@ func _run(vw: int, vh: int) -> void:
 	if gen == null:
 		return
 	## The pill sits two folds down: the window's `More` group (Ruling BE, every form) and, inside it, the
-	## `Map snapshot` group (closed on each rebuild). A person opens both with taps, so the probe does too; the
+	## `Map snapshot` group (it stays open across rebuilds since 2026-12-01, `_shelldef_probe.gd`). A person opens both with taps, so the probe does too; the
 	## pill is hidden until they are open, which is the positive control.
 	_ok(not gen.is_visible_in_tree(), "control: GENERATE LOCAL is folded away until MORE and MAP SNAPSHOT are opened")
 	gen = await _show_pill(vwin, "GENERATE LOCAL")
@@ -337,7 +337,7 @@ func _show_pill(vwin: Node, text: String) -> Button:
 		b = _find_button(vwin, text)
 		if b == null or b.is_visible_in_tree():
 			break
-		## Never tap an open fold: that would close it. MORE stays open across rebuilds, the snapshot group does not.
+		## Never tap an open fold: that would close it. MORE and the snapshot group both stay open across rebuilds.
 		var more := vwin.find_child("VaultMore", true, false) as Control
 		if h != null and h.name == "VaultMoreHeader" and more != null and more.visible:
 			continue
