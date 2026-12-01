@@ -20,13 +20,15 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-3 of 3D-8;
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.11.30-004** (`cartalith-native/godot-project/version.txt`), built 2026-11-30
-  from `8fbda457`: since -003 it adds the phone menu scaling fix (`9a897f03`), opening a world without building the
-  markers' table on the main thread (`5ba227bc`), the improvedAgrarian levy (`f2790b06`), Ruling IM (`972c73eb`),
-  Ruling IO (`e3220679`) and Ruling IN item 4 (`a879e3cc`); the hull table build was not in yet. Release APK (Gradle
-  route, Godot debug keystore, `apksigner` v2 `CN=Godot`, its `.so` equal to the stripped fresh build) and the
-  self-signed installer `Cartalith-Setup-v.26.11.30-004.exe`, both in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15)
-  and md5-verified there. Not installed on any device. Builds are made only when the owner asks.
+- **Build.** The latest build is **v.26.12.01-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-01
+  from `809a30ee`. Code since v.26.11.30-004: the hull table, Ruling IP (`6ebbfb33`); snow aspect and landmark M8's
+  Saddle and River crossing (`615a593a`); GF-9's re-measure (`2e4e6bb6`); planet-look richness (`783b0fea`); the 004
+  hang fix and the `cartalith-gen` log (`b0e82fa5`); Ruling IQ items 1 and 2 (`25193c6b`); queue 5a leftovers and touch
+  census (`91776eb3`); main-thread work after a generate or open (`d0faa8e1`, `801e29c9`, `809a30ee`); the fourth UI
+  copy pass (`3a41256a`). Release APK (Gradle route, Godot debug keystore, `apksigner` v2 `CN=Godot`, its `.so` equal
+  to the stripped fresh build) and the self-signed installer `Cartalith-Setup-v.26.12.01-001.exe`, both in the drop
+  folder (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Not installed on any device. Builds are made only
+  when the owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
