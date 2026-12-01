@@ -110,8 +110,10 @@ const STORY_LLM3_ID := 901
 ## top and unchanged (Q2: "nothing already in the tablet World menu moves").
 ## PC-9 (Ruling DY): the tablet's World menu is these rows and nothing else; "Run pipeline" is
 ## "Generate world" since Ruling DX PQ11.
-const TABLET_WORLD_HEAD: Array = ["Generate world", "|", "Reset generation parameters",
-	"Reset one stage", "|", "Generation pipeline", "Sculpt", "|", "Seed & size…"]
+## IA-7 (Ruling IK, `menus.gd::_world`): the short bar's World menu opens with File's WORLD band
+## (`_build_world_band`), so New world… and New world from selection… lead it; red on the old list until 2026-12-01.
+const TABLET_WORLD_HEAD: Array = ["New world…", "Generate world", "Reset generation parameters",
+	"Reset one stage", "New world from selection…", "|", "Generation pipeline", "Sculpt", "|", "Seed & size…"]
 
 const DESKTOP_TITLES: Array = ["File", "Edit", "Assets", "Records", "Story", "Preferences", "Window", "Help"]
 const TABLET_TITLES: Array = ["☰", "File", "World", "Records", "Story"]
@@ -227,7 +229,11 @@ func _ready() -> void:
 	for ch in app.menu_bar_row.get_children():
 		if ch is MenuButton:
 			titles.append((ch as MenuButton).text)
-	var tablet := DccTheme.is_tablet()
+	## `tablet` here is the tablet's SHORT bar (☰ · File · World · Records · Story). MS-7 (Ruling DY PQ6):
+	## a tablet from 1 180 dp of width (`DccTheme.TABLET_WHOLE_BAR_DP`, a literal here) gets the PC's eight
+	## menus whole, so at 1280 or 2560 wide it is checked as the desktop bar. This probe's host viewport is
+	## 1 dp per px, so `vw` is the width in dp. It was red there until 2026-12-01.
+	var tablet := DccTheme.is_tablet() and vw < 1180
 	var want_titles: Array = TABLET_TITLES if tablet else DESKTOP_TITLES
 	_check("menu bar titles are %s" % str(want_titles), titles == want_titles, str(titles))
 	_check("no menu is titled Data any more", not titles.has("Data"), str(titles))
@@ -686,16 +692,18 @@ func _sm2() -> void:
 
 	## Accelerators: the two new ones are Ctrl+Shift+T / Ctrl+Shift+N, through
 	## `_bind_accelerator` (so rebindable); Travel library keeps Shift+L; Journey
-	## planner draws none (Shift+J is `app.gd`'s, listed in UNLISTED).
+	## planner draws Shift+J (D-5, Ruling IK: the key moved from `app.gd` to the row, which is how it
+	## is rebindable and listed; `app.gd` answers it on the phone only). The probe expected 0 until
+	## 2026-12-01, a leftover of the row before `91776eb3`.
 	var want_acc := {"Timeline": KEY_MASK_CTRL | KEY_MASK_SHIFT | KEY_T,
 		"Note for the selection": KEY_MASK_CTRL | KEY_MASK_SHIFT | KEY_N,
-		"Travel library…": KEY_MASK_SHIFT | KEY_L, "Journey planner": 0}
+		"Travel library…": KEY_MASK_SHIFT | KEY_L, "Journey planner": KEY_MASK_SHIFT | KEY_J}
 	for t in want_acc:
 		var i := _index_of(story, String(t))
 		_check("Story ▸ %s accelerator is %s" % [t, OS.get_keycode_string(int(want_acc[t]))],
 			i >= 0 and story.get_item_accelerator(i) == int(want_acc[t]),
 			OS.get_keycode_string(story.get_item_accelerator(i)) if i >= 0 else "missing")
-	for id in [DccMenus.ID_STORY_TIMELINE, DccMenus.ID_STORY_NOTES_HERE]:
+	for id in [DccMenus.ID_STORY_TIMELINE, DccMenus.ID_STORY_NOTES_HERE, DccMenus.ID_STORY_JOURNEY_PLANNER]:
 		_check("id %d is rebindable (went through _bind_accelerator)" % id,
 			app.menus.is_rebindable_shortcut(id))
 	var accs: Array = []
@@ -715,7 +723,7 @@ func _sm2() -> void:
 			and app.menus.is_rebindable_shortcut(DccMenus.ID_WIN_SESSION_MODE), str(sess_users))
 	## The shortcuts dialog reads the live menus: both new keys must be listed.
 	var listed: Array = app.shortcuts_dialog._collect_from_menus()
-	for t in ["Timeline", "Note for the selection"]:
+	for t in ["Timeline", "Note for the selection", "Journey planner"]:
 		_check("Help ▸ Keyboard shortcuts lists Story ▸ %s" % t,
 			listed.any(func(e): return String(e[0]) == "Story" and String(e[2]) == t), str(listed.size()))
 
@@ -786,17 +794,24 @@ func _sm2() -> void:
 		await _frames(4)
 		## PC-4: the row opens the Context panel's Inspect page at its history section, whose last
 		## row opens the Place editor's Political tab (the row's shipped destination, one click on).
+		## The phone has no docked Context panel: `app.open_context_tab` shows the right SHEET
+		## (`phone_show_right_sheet`) and the history section lives behind it, so there the check is
+		## that the sheet opened. The phone legs were red on this probe until 2026-12-01.
+		var phone := DccTheme.is_phone()
 		var hist: Node = app.right_dock_body.find_child("InspectHistory", true, false)
-		_check("Political history of the selection opens Inspect at its history section",
-			hist != null and (app._region_nodes[DccMenus.ID_WIN_RIGHT] as CanvasItem).visible,
+		_check("Political history of the selection opens Inspect at its history section (phone: the right sheet)",
+			(phone and app.right_dock.visible)
+				or (not phone and hist != null and (app._region_nodes[DccMenus.ID_WIN_RIGHT] as CanvasItem).visible),
 			"history=%s" % str(hist))
 		story.id_pressed.emit(DccMenus.ID_STORY_NOTES_HERE)
 		await _frames(4)
 		## PC-5 (Ruling DY): the row is "Note for the selection" and opens the Context panel's Note
 		## tab, not the vault window (the whole vault is Records ▸ Markdown vault…). Re-pointed
 		## from the pre-PC-5 vault-window assertion, which tested a form the shell no longer builds.
-		_check("Note for the selection opens the Context panel's Note tab",
-			app.right_dock_ctrl.current_tab() == "note", str(app.right_dock_ctrl.current_tab()))
+		## Phone, PC-5 section 3.11: the Note tab IS the vault window at the note (`app._phone_open_note`).
+		_check("Note for the selection opens the Context panel's Note tab (phone: the vault window)",
+			(phone and app.vault_window.visible) or (not phone and app.right_dock_ctrl.current_tab() == "note"),
+			str(app.right_dock_ctrl.current_tab()))
 		## Owner, 2026-11-13: a place's note IS its vault note (the entity binding), never a separate
 		## store. So bind a real file in a throw-away vault to settlement 0 and assert the row reaches
 		## that file; then, for a settlement with no note, assert the row's tab offers Create and that
@@ -822,11 +837,16 @@ Bound text.
 		var got := false
 		for _f in 120:
 			await _frames(1)
-			if app.vault_window.is_docked() and app.vault_window.docked_path() == "SmNoteA.md":
+			if phone:
+				## Phone: the window opens on the first linked note (`open_for` preselects `_pick_file`).
+				if app.vault_window.visible and String(app.vault_window._pick_file) == "SmNoteA.md":
+					got = true
+					break
+			elif app.vault_window.is_docked() and app.vault_window.docked_path() == "SmNoteA.md":
 				got = true
 				break
 		_check("Note for the selection reaches the place's bound vault note (SmNoteA.md)", got,
-			str(app.vault_window.docked_path()))
+			str(app.vault_window.docked_path()) + " pick=" + str(app.vault_window._pick_file))
 		_check("... and the binding is the vault's own link, not a second store",
 			not bridge.vault_links_for("settlement", t0).is_empty())
 		if setts.size() > 1:
@@ -839,8 +859,11 @@ Bound text.
 			story.id_pressed.emit(DccMenus.ID_STORY_NOTES_HERE)
 			await _frames(6)
 			var cb := app.find_child("NoteCreate", true, false) as Button
-			_check("a place with no note: the row's Note tab offers Create (nothing created by looking)",
-				cb != null and cb.is_visible_in_tree() and bridge.vault_links_for("settlement", t1).is_empty())
+			## Phone: no Note tab, so no Create button; the vault window opens on the unbound place
+			## (its attach flow) and nothing is created by looking.
+			_check("a place with no note: the row's Note tab offers Create (nothing created by looking; phone: the vault window opens, nothing bound)",
+				((cb != null and cb.is_visible_in_tree()) or (phone and app.vault_window.visible))
+					and bridge.vault_links_for("settlement", t1).is_empty())
 			var cpath := app.find_child("NotePath", true, false) as LineEdit
 			if cb != null and cpath != null:
 				var crel := cpath.text

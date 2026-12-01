@@ -231,11 +231,20 @@ func _ready() -> void:
 	## `app._unhandled_key_input`, which answers it on the phone only.
 	app.get_viewport().push_input(ev)
 	await _frames(3)
-	_ok("A1 accelerator: Shift+J arms the journey tool",
-		String(app.armed_tool) == "journey", "armed_tool=%s" % String(app.armed_tool))
-	_ok("A1 accelerator: and it lit the CIVIL rail node it now lives on",
-		String(app._domain_mode.get("civilization", "")) == "planner",
+	## PC-8 (Ruling DY, PQ4): on the DESKTOP the planner opens in its own window, the map stays live and
+	## nothing is armed or swapped; the tablet and the phone keep the swap. This probe predates PC-8 and
+	## was red on the desktop until 2026-12-01, so each swap check carries its window-form equivalent.
+	var in_win: bool = app.planner_in_window()
+	var jwin = app.journey_planner_view.window()
+	_ok("A1 accelerator: Shift+J arms the journey tool (desktop: opens the planner window, tool not armed)",
+		(in_win and jwin != null and jwin.visible and String(app.armed_tool) != "journey")
+			or (not in_win and String(app.armed_tool) == "journey"), "armed_tool=%s" % String(app.armed_tool))
+	_ok("A1 accelerator: and it lit the CIVIL rail node it now lives on (swap form only)",
+		in_win or String(app._domain_mode.get("civilization", "")) == "planner",
 		str(app._domain_mode))
+	if in_win:
+		jwin.hide()
+		await _frames(2)
 
 	## negative control -- bare J must arm nothing
 	app.arm_tool("inspect")
@@ -252,8 +261,9 @@ func _ready() -> void:
 	await _frames(2)
 	app._on_rail_node_pressed("civilization", "planner")
 	await _frames(3)
-	_ok("A1 new home: the CIVIL `planner` rail node opens the planner",
-		String(app.armed_tool) == "journey" and String(app._active_domain) == "civilization",
+	_ok("A1 new home: the CIVIL `planner` rail node opens the planner (desktop: its window)",
+		(in_win and jwin.visible and String(app._active_domain) == "civilization")
+			or (not in_win and String(app.armed_tool) == "journey" and String(app._active_domain) == "civilization"),
 		"tool=%s domain=%s" % [String(app.armed_tool), String(app._active_domain)])
 
 	## --- the sibling-node release Lane A claims to have fixed --------------

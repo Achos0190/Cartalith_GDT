@@ -150,8 +150,12 @@ func _ready() -> void:
 				and not _has_row(data, "Travel library"))
 
 	var node_rows: Dictionary = app.get("_rail_node_rows")
-	_check("1b NEW HOME: a civilization/planner rail row exists",
-		node_rows.has("civilization/planner"), "keys=%s" % [node_rows.keys()])
+	## The phone has no rail (its `_rail_node_rows` is empty by design); there the node is pressed through the
+	## shell's own handler, `_on_rail_node_pressed`, which every rail button calls. The probe read a Nil
+	## button there and never quit (a hang) until 2026-12-01.
+	var phone := DccTheme.is_phone()
+	_check("1b NEW HOME: a civilization/planner rail row exists (phone: no rail, the shell handler is used)",
+		node_rows.has("civilization/planner") or phone, "keys=%s" % [node_rows.keys()])
 
 	## Start from WORLD, so the press has to do the domain switch too.
 	app.select_domain("world")
@@ -161,10 +165,20 @@ func _ready() -> void:
 		"domain=%s tool=%s" % [app.active_domain(), app.armed_tool])
 
 	var planner_row: Button = node_rows.get("civilization/planner")
-	planner_row.pressed.emit()
+	## PC-8 (Ruling DY, PQ4): on the DESKTOP the planner opens in its own window and the map stays live,
+	## so no swap, no armed Journey tool and no takeover to release; the tablet and the phone keep the swap.
+	## This probe predates PC-8 and was red on the desktop until 2026-12-01; each swap check below carries
+	## its window-form equivalent.
+	var in_win: bool = app.planner_in_window()
+	var jwin = app.journey_planner_view.window()
+	if phone:
+		app._on_rail_node_pressed("civilization", "planner")
+	else:
+		planner_row.pressed.emit()
 	await _frames(12)
-	_check("1c SAME THING: pressing the planner node arms the Journey tool",
-		app.armed_tool == "journey", "tool=%s" % app.armed_tool)
+	_check("1c SAME THING: pressing the planner node arms the Journey tool (desktop: opens the planner window, tool not armed)",
+		(in_win and jwin != null and jwin.visible and app.viewport.visible and app.armed_tool != "journey")
+			or (not in_win and app.armed_tool == "journey"), "tool=%s" % app.armed_tool)
 	_check("1c: it selected CIVIL on the way",
 		app.active_domain() == "civilization", "domain=%s" % app.active_domain())
 	_check("1c: the planner's centre panel is on screen",
@@ -176,25 +190,38 @@ func _ready() -> void:
 	## The sibling-node release. Without it the civ dock comes back *underneath*
 	## a still-visible planner panel -- two left docks at once.
 	var landmarks_row: Button = node_rows.get("civilization/landmarks")
-	landmarks_row.pressed.emit()
+	if phone:
+		app._on_rail_node_pressed("civilization", "landmarks")
+	else:
+		landmarks_row.pressed.emit()
 	await _frames(12)
 	_check("1d: a sibling CIVIL node releases the Journey takeover",
 		app.armed_tool != "journey", "tool=%s" % app.armed_tool)
-	_check("1d: the planner panel is down",
-		not app.journey_planner_view._center_panel.visible)
+	## Window form: the window is its own and a sibling node leaves it open (the map stays live), so the
+	## swap's "panel is down" has no meaning; the dock is simply the civilization one.
+	_check("1d: the planner panel is down (desktop: the window stays up, nothing was swapped)",
+		(in_win and jwin.visible) or (not in_win and not app.journey_planner_view._center_panel.visible))
 	_check("1d: the civilization dock is back and alone",
 		(app._workspace_panels["civilization"] as Control).visible
-			and not app.journey_planner_view._left_panel.visible)
+			and (in_win or not app.journey_planner_view._left_panel.visible))
+	if in_win:
+		jwin.hide()
+		await _frames(2)
 
 	## Every other route into the planner still lands, and now lights the node.
 	app.select_domain("world")
 	await _frames(4)
 	app.open_journey_planner()
 	await _frames(12)
-	_check("1e: open_journey_planner() still arms it from WORLD",
-		app.armed_tool == "journey" and app.active_domain() == "civilization")
-	_check("1e: and lights the planner node it now lives on",
-		String(app.active_mode("civilization")) == "planner")
+	_check("1e: open_journey_planner() still arms it from WORLD (desktop: opens the window, stays on WORLD)",
+		(in_win and jwin.visible and app.armed_tool != "journey" and app.active_domain() == "world")
+			or (not in_win and app.armed_tool == "journey" and app.active_domain() == "civilization"),
+		"tool=%s domain=%s" % [app.armed_tool, app.active_domain()])
+	_check("1e: and lights the planner node it now lives on (swap form only)",
+		in_win or String(app.active_mode("civilization")) == "planner")
+	if in_win:
+		jwin.hide()
+		await _frames(2)
 
 	## The accelerator, driven through the same handler the OS reaches.
 	app.arm_tool("inspect")
@@ -208,9 +235,12 @@ func _ready() -> void:
 	## `app._unhandled_key_input`, which answers it on the phone only.
 	app.get_viewport().push_input(ev)
 	await _frames(12)
-	_check("1f: Shift+J still opens the planner with no menu row behind it",
-		app.armed_tool == "journey" and app.active_domain() == "civilization",
+	_check("1f: Shift+J still opens the planner with no menu row behind it (desktop: its window)",
+		(in_win and jwin.visible) or (not in_win and app.armed_tool == "journey" and app.active_domain() == "civilization"),
 		"tool=%s domain=%s" % [app.armed_tool, app.active_domain()])
+	if in_win:
+		jwin.hide()
+		await _frames(2)
 	## A control that must NOT fire: bare J is the letter, not the command.
 	app.arm_tool("inspect")
 	await _frames(4)
@@ -219,7 +249,7 @@ func _ready() -> void:
 	plain.pressed = true
 	app._unhandled_key_input(plain)
 	await _frames(6)
-	_check("1f control: bare J does nothing", app.armed_tool != "journey",
+	_check("1f control: bare J does nothing", app.armed_tool != "journey" and not (in_win and jwin.visible),
 		"tool=%s" % app.armed_tool)
 
 	# =====================================================================

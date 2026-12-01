@@ -311,8 +311,14 @@ func _anatomy() -> void:
 	var browse := _button_named(body, "Browse…")
 	_check("Browse… sits in the destination row", browse != null)
 	if browse != null:
-		_eq("Browse… is shrunk to --ctl", int(browse.custom_minimum_size.y),
-			DccWidgets.MODAL_CTL)
+		## Desktop: the artboard's own `--ctl` override, 24 (the artboard's literal, not
+		## `MODAL_CTL` read back). Touch (tablet or phone): the override is withheld, the
+		## factory's tap floor stands, 44 (the canvas's TARGETS card, `PHONE_TAP_MIN`;
+		## the tablet's `btn_min_h` role is the same 44). `data_manager_window.gd::_pattern_destination`
+		## guards it; the probe expected 24 on every form until 2026-12-01 and was red on touch.
+		var touch := DccTheme.is_tablet() or DccTheme.is_phone()
+		_eq("Browse… is shrunk to --ctl (24) on desktop, kept at the 44 tap floor on touch",
+			int(browse.custom_minimum_size.y), 44 if touch else 24)
 
 	## The action row is the pinned footer: quiet action first, primary last.
 	var acts := _buttons(dm._pane_footer)
