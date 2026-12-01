@@ -1468,6 +1468,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     // And Ruling IQ: a save without the keys had the snowline as a share of the peak and the regular gully lattice.
     expect.passes.glacial_ela = false;
     expect.tect.orogen_gully_irregular = false;
+    // And Ruling CO item 2: a save without the key had the 4-cell gully law.
+    expect.volc.gully_by_kind = false;
     assert_eq!(p, expect, "a reference export must leave the table at its defaults");
 
     // Unknown keys, wrong types, and out-of-range values side by side.
@@ -1722,6 +1724,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.volc.fill_edifice_pits = false;
     neutral.tect.orogen_relief = false;
     neutral.tect.orogen_gully_irregular = false; // Ruling IQ item 2 (2026-12-01)
+    neutral.volc.gully_by_kind = false; // Ruling CO item 2 (2026-12-01)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.volc.morphometry = false;
     neutral.volc.cinder_grid_law = false;

@@ -48,7 +48,8 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
   **Built but off in the app too:** `geology_processes`, `relief_model`, `geology_karst`, `geology_carve` (GF-9
-  re-measured them on today's worlds on 2026-11-30 and none passed; see Terrain, geology and volcanoes).
+  re-measured them on today's worlds on 2026-11-30 and none passed; see Terrain, geology and volcanoes), and
+  `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below).
 - **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `name_unnamed_kinds`.
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
   (0.6 in the app, 0 in the baseline), `civ.city_states`, `civ.map_rivers`, `civ.harbour_box`, `civ.port_shore`,
@@ -713,6 +714,21 @@ crest-spacing CV goes 0.508 to 0.529, and on the gully term alone 0.313 to 0.411
 256 cells. Re-baselined (with both switches forced off every old pin held): `fh_r2_baseline` 17 of 20 rows, `G1_0` 20 of 20, the
 EA-0 diagnostic and the knowledge fixtures. Left: the drawn glacier layer and the glacial-feature landmark still read
 the share (`OUTSTANDING_WORK.md`).
+
+### Ruling CO items 2 and 4: volcano gullies by kind built and left off; the radius floor measured (2026-12-01)
+
+`docs/evidence/volcano-gullies-co2-2026-12-01/README.md`. **Item 2** is built behind the hidden `volc.gully_by_kind`
+(off at both boundaries and for a save without the key; inert without `volc.morphometry`): `cartalith_terrain::Edifice::by_kind`
+spaces flank gullies in km by kind (`gully_spacing_km`: strato 1.5, shield 6, cinder 0.3, labelled judgements),
+fades them below 4 cells at mid-flank and by their converging spacing toward the summit, and cuts them only downward,
+capped at 0.5 of the cone's height (`EDIFICE_GULLY_CONE_CAP`), from a bearing profile with a monotone meander, so on a
+flat plane the gully term leaves 0 hollows (shipped law 529). On today's worlds (`tests/co2_volcano_gullies.rs`) the
+hollows on edifices went 90/2328/556/92 -> 236/2325/261/72 on four 800 km seeds, and 71077345's big stratocone draws
+straighter spokes at x4/x16, so it is **not switched on**; no app world and no pin moves (the switch is off). Twelve
+literal mutants red (`gully_spacing_km` x3, the fade, the cap x3, the ramp, the meander, the 1.3 relief, the summit
+fade, the engine wiring). **Item 4** (measure only, behaviour unchanged): at 40 075 km every scoria cone stands at the
+2.5-cell cinder floor (48.9 km, H/W 0.009) and every stratocone and shield at the 2-cell floor (39.1 km, H/W 0.045).
+Both owner questions with numbers are in `OUTSTANDING_WORK.md`.
 
 ### Queue 5a leftovers, touch census coverage and the landscape Stylus tester (2026-12-01)
 

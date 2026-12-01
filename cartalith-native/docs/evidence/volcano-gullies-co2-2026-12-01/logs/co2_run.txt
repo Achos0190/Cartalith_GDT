@@ -1,0 +1,109 @@
+CO2 s71077345_800 gully_off: cell 0.391 km, peak 6080 m, 23 edifices, hollows on edifices 90
+FLOOR s71077345_800 gully_off: edifice footprint 4.46% of land
+FLOOR s71077345_800 gully_off Cinder: 14 stamped, 0 at the 2-cell floor, 5 at 2.5 cells | radius km p10 0.977 p50 1.071 p90 1.692 | summit m p50 759.123 | H/W p50 0.330
+FLOOR s71077345_800 gully_off Strato: 4 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 14.834 p50 17.879 p90 61.453 | summit m p50 4006.347 | H/W p50 0.097
+FLOOR s71077345_800 gully_off Shield: 1 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 19.526 p50 19.526 p90 19.526 | summit m p50 1972.903 | H/W p50 0.051
+CO2 s71077345_800 gully_off Cinder: 14 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_800 gully_off Strato: 4 stamped, 4 measured (r >= 6 cells, summit on land), radius km p50 17.879 | gullies on the ring p50 29.000 | spacing km p10 2.324 p50 2.431 p90 3.347 | smooth 0 | depth m p50 31.351 p90 140.466 (n 167)
+CO2 s71077345_800 gully_off Shield: 1 stamped, 1 measured (r >= 6 cells, summit on land), radius km p50 19.526 | gullies on the ring p50 15.000 | spacing km p10 4.907 p50 4.907 p90 4.907 | smooth 0 | depth m p50 9.848 p90 202.393 (n 15)
+CO2 s71077345_800 frames centred on cell (1375, 649), radius 157.3 cells
+CO2 s71077345_800 app: cell 0.391 km, peak 6080 m, 23 edifices, hollows on edifices 236
+FLOOR s71077345_800 app: edifice footprint 4.37% of land
+FLOOR s71077345_800 app Cinder: 14 stamped, 0 at the 2-cell floor, 5 at 2.5 cells | radius km p10 0.977 p50 1.071 p90 1.692 | summit m p50 759.123 | H/W p50 0.330
+FLOOR s71077345_800 app Strato: 4 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 14.834 p50 17.879 p90 61.453 | summit m p50 4006.347 | H/W p50 0.097
+FLOOR s71077345_800 app Shield: 1 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 19.526 p50 19.526 p90 19.526 | summit m p50 1972.903 | H/W p50 0.051
+CO2 s71077345_800 app Cinder: 14 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_800 app Strato: 4 stamped, 4 measured (r >= 6 cells, summit on land), radius km p50 17.879 | gullies on the ring p50 19.000 | spacing km p10 3.089 p50 3.547 p90 5.781 | smooth 0 | depth m p50 17.306 p90 136.808 (n 121)
+CO2 s71077345_800 app Shield: 1 stamped, 1 measured (r >= 6 cells, summit on land), radius km p50 19.526 | gullies on the ring p50 9.000 | spacing km p10 8.179 p50 8.179 p90 8.179 | smooth 0 | depth m p50 6.685 p90 589.292 (n 9)
+CO2 s71077345_800 frames centred on cell (1375, 649), radius 157.3 cells
+CO2 s314159_800 gully_off: cell 0.391 km, peak 5537 m, 19 edifices, hollows on edifices 2328
+FLOOR s314159_800 gully_off: edifice footprint 2.67% of land
+FLOOR s314159_800 gully_off Cinder: 11 stamped, 0 at the 2-cell floor, 6 at 2.5 cells | radius km p10 0.977 p50 0.977 p90 1.860 | summit m p50 642.091 | H/W p50 0.329
+FLOOR s314159_800 gully_off Strato: 1 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 21.104 p50 21.104 p90 21.104 | summit m p50 1414.551 | H/W p50 0.034
+FLOOR s314159_800 gully_off Shield: 5 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 2.022 p50 9.012 p90 25.696 | summit m p50 805.439 | H/W p50 0.072
+CO2 s314159_800 gully_off Cinder: 11 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s314159_800 gully_off Strato: 1 stamped, 1 measured (r >= 6 cells, summit on land), radius km p50 21.104 | gullies on the ring p50 19.000 | spacing km p10 4.187 p50 4.187 p90 4.187 | smooth 0 | depth m p50 76.654 p90 250.709 (n 19)
+CO2 s314159_800 gully_off Shield: 5 stamped, 2 measured (r >= 6 cells, summit on land), radius km p50 25.696 | gullies on the ring p50 36.000 | spacing km p10 0.595 p50 2.691 p90 2.691 | smooth 0 | depth m p50 6.957 p90 70.391 (n 52)
+CO2 s314159_800 frames centred on cell (963, 849), radius 65.8 cells
+CO2 s314159_800 app: cell 0.391 km, peak 5537 m, 19 edifices, hollows on edifices 2325
+FLOOR s314159_800 app: edifice footprint 2.67% of land
+FLOOR s314159_800 app Cinder: 11 stamped, 0 at the 2-cell floor, 6 at 2.5 cells | radius km p10 0.977 p50 0.977 p90 1.860 | summit m p50 642.091 | H/W p50 0.329
+FLOOR s314159_800 app Strato: 1 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 21.104 p50 21.104 p90 21.104 | summit m p50 1414.551 | H/W p50 0.034
+FLOOR s314159_800 app Shield: 5 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 2.022 p50 9.012 p90 25.696 | summit m p50 805.439 | H/W p50 0.072
+CO2 s314159_800 app Cinder: 11 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s314159_800 app Strato: 1 stamped, 1 measured (r >= 6 cells, summit on land), radius km p50 21.104 | gullies on the ring p50 21.000 | spacing km p10 3.789 p50 3.789 p90 3.789 | smooth 0 | depth m p50 72.829 p90 302.295 (n 21)
+CO2 s314159_800 app Shield: 5 stamped, 2 measured (r >= 6 cells, summit on land), radius km p50 25.696 | gullies on the ring p50 23.000 | spacing km p10 0.680 p50 4.212 p90 4.212 | smooth 0 | depth m p50 16.129 p90 44.072 (n 37)
+CO2 s314159_800 frames centred on cell (963, 849), radius 65.8 cells
+CO2 s24601_arch_800 gully_off: cell 0.391 km, peak 6148 m, 36 edifices, hollows on edifices 556
+FLOOR s24601_arch_800 gully_off: edifice footprint 18.60% of land
+FLOOR s24601_arch_800 gully_off Cinder: 21 stamped, 0 at the 2-cell floor, 2 at 2.5 cells | radius km p10 1.162 p50 1.929 p90 2.839 | summit m p50 1407.148 | H/W p50 0.381
+FLOOR s24601_arch_800 gully_off Strato: 9 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 15.641 p50 20.741 p90 61.145 | summit m p50 6588.578 | H/W p50 0.130
+FLOOR s24601_arch_800 gully_off Shield: 0 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 - p50 - p90 - | summit m p50 - | H/W p50 -
+CO2 s24601_arch_800 gully_off Cinder: 21 stamped, 3 measured (r >= 6 cells, summit on land), radius km p50 3.028 | gullies on the ring p50 3.000 | spacing km p10 3.568 p50 3.805 p90 3.935 | smooth 0 | depth m p50 23.023 p90 84.427 (n 9)
+CO2 s24601_arch_800 gully_off Strato: 9 stamped, 9 measured (r >= 6 cells, summit on land), radius km p50 20.741 | gullies on the ring p50 28.000 | spacing km p10 2.237 p50 2.793 p90 3.995 | smooth 0 | depth m p50 59.724 p90 300.621 (n 366)
+CO2 s24601_arch_800 gully_off Shield: 0 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s24601_arch_800 frames centred on cell (1293, 1090), radius 156.5 cells
+CO2 s24601_arch_800 app: cell 0.391 km, peak 6148 m, 36 edifices, hollows on edifices 261
+FLOOR s24601_arch_800 app: edifice footprint 16.52% of land
+FLOOR s24601_arch_800 app Cinder: 21 stamped, 0 at the 2-cell floor, 2 at 2.5 cells | radius km p10 1.162 p50 1.929 p90 2.839 | summit m p50 1394.120 | H/W p50 0.378
+FLOOR s24601_arch_800 app Strato: 9 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 15.641 p50 20.741 p90 61.145 | summit m p50 6527.579 | H/W p50 0.129
+FLOOR s24601_arch_800 app Shield: 0 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 - p50 - p90 - | summit m p50 - | H/W p50 -
+CO2 s24601_arch_800 app Cinder: 21 stamped, 3 measured (r >= 6 cells, summit on land), radius km p50 3.028 | gullies on the ring p50 2.000 | spacing km p10 3.805 p50 5.351 p90 11.804 | smooth 0 | depth m p50 96.495 p90 854.307 (n 6)
+CO2 s24601_arch_800 app Strato: 9 stamped, 9 measured (r >= 6 cells, summit on land), radius km p50 20.741 | gullies on the ring p50 29.000 | spacing km p10 2.564 p50 2.758 p90 5.326 | smooth 0 | depth m p50 28.103 p90 144.827 (n 322)
+CO2 s24601_arch_800 app Shield: 0 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s24601_arch_800 frames centred on cell (1293, 1090), radius 156.5 cells
+CO2 s483920_800 gully_off: cell 0.391 km, peak 5407 m, 20 edifices, hollows on edifices 92
+FLOOR s483920_800 gully_off: edifice footprint 1.22% of land
+FLOOR s483920_800 gully_off Cinder: 14 stamped, 0 at the 2-cell floor, 6 at 2.5 cells | radius km p10 0.977 p50 1.259 p90 1.864 | summit m p50 953.382 | H/W p50 0.346
+FLOOR s483920_800 gully_off Strato: 4 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 10.146 p50 19.850 p90 27.719 | summit m p50 2587.041 | H/W p50 0.101
+FLOOR s483920_800 gully_off Shield: 0 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 - p50 - p90 - | summit m p50 - | H/W p50 -
+CO2 s483920_800 gully_off Cinder: 14 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s483920_800 gully_off Strato: 4 stamped, 4 measured (r >= 6 cells, summit on land), radius km p50 19.850 | gullies on the ring p50 25.000 | spacing km p10 2.732 p50 2.993 p90 3.010 | smooth 0 | depth m p50 48.343 p90 145.646 (n 91)
+CO2 s483920_800 gully_off Shield: 0 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s483920_800 frames centred on cell (1414, 875), radius 71.0 cells
+CO2 s483920_800 app: cell 0.391 km, peak 5407 m, 20 edifices, hollows on edifices 72
+FLOOR s483920_800 app: edifice footprint 1.21% of land
+FLOOR s483920_800 app Cinder: 14 stamped, 0 at the 2-cell floor, 6 at 2.5 cells | radius km p10 0.977 p50 1.259 p90 1.864 | summit m p50 953.382 | H/W p50 0.346
+FLOOR s483920_800 app Strato: 4 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 10.146 p50 19.850 p90 27.719 | summit m p50 2587.041 | H/W p50 0.101
+FLOOR s483920_800 app Shield: 0 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 - p50 - p90 - | summit m p50 - | H/W p50 -
+CO2 s483920_800 app Cinder: 14 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s483920_800 app Strato: 4 stamped, 4 measured (r >= 6 cells, summit on land), radius km p50 19.850 | gullies on the ring p50 25.000 | spacing km p10 2.993 p50 3.187 p90 3.371 | smooth 0 | depth m p50 31.712 p90 160.226 (n 84)
+CO2 s483920_800 app Shield: 0 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s483920_800 frames centred on cell (1414, 875), radius 71.0 cells
+CO2 s71077345_3000 gully_off: cell 1.465 km, peak 8588 m, 22 edifices, hollows on edifices 20
+FLOOR s71077345_3000 gully_off: edifice footprint 0.49% of land
+FLOOR s71077345_3000 gully_off Cinder: 13 stamped, 0 at the 2-cell floor, 13 at 2.5 cells | radius km p10 3.662 p50 3.662 p90 3.662 | summit m p50 892.778 | H/W p50 0.122
+FLOOR s71077345_3000 gully_off Strato: 4 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 16.405 p50 29.578 p90 63.116 | summit m p50 3123.466 | H/W p50 0.068
+FLOOR s71077345_3000 gully_off Shield: 2 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 17.228 p50 24.735 p90 24.735 | summit m p50 3538.800 | H/W p50 0.103
+CO2 s71077345_3000 gully_off Cinder: 13 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_3000 gully_off Strato: 4 stamped, 4 measured (r >= 6 cells, summit on land), radius km p50 29.578 | gullies on the ring p50 9.000 | spacing km p10 7.731 p50 12.390 p90 14.850 | smooth 0 | depth m p50 141.557 p90 733.231 (n 44)
+CO2 s71077345_3000 gully_off Shield: 2 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_3000 frames centred on cell (1820, 561), radius 43.1 cells
+CO2 s71077345_3000 app: cell 1.465 km, peak 8588 m, 22 edifices, hollows on edifices 14
+FLOOR s71077345_3000 app: edifice footprint 0.49% of land
+FLOOR s71077345_3000 app Cinder: 13 stamped, 0 at the 2-cell floor, 13 at 2.5 cells | radius km p10 3.662 p50 3.662 p90 3.662 | summit m p50 892.778 | H/W p50 0.122
+FLOOR s71077345_3000 app Strato: 4 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 16.405 p50 29.578 p90 63.116 | summit m p50 3123.466 | H/W p50 0.068
+FLOOR s71077345_3000 app Shield: 2 stamped, 0 at the 2-cell floor, 0 at 2.5 cells | radius km p10 17.228 p50 24.735 p90 24.735 | summit m p50 3538.800 | H/W p50 0.103
+CO2 s71077345_3000 app Cinder: 13 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_3000 app Strato: 4 stamped, 4 measured (r >= 6 cells, summit on land), radius km p50 29.578 | gullies on the ring p50 11.000 | spacing km p10 6.185 p50 12.523 p90 18.563 | smooth 0 | depth m p50 135.949 p90 655.932 (n 44)
+CO2 s71077345_3000 app Shield: 2 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_3000 frames centred on cell (1820, 561), radius 43.1 cells
+CO2 s71077345_40075 gully_off: cell 19.568 km, peak 8451 m, 22 edifices, hollows on edifices 1
+FLOOR s71077345_40075 gully_off: edifice footprint 0.02% of land
+FLOOR s71077345_40075 gully_off Cinder: 15 stamped, 0 at the 2-cell floor, 15 at 2.5 cells | radius km p10 48.920 p50 48.920 p90 48.920 | summit m p50 919.948 | H/W p50 0.009
+FLOOR s71077345_40075 gully_off Strato: 4 stamped, 4 at the 2-cell floor, 0 at 2.5 cells | radius km p10 39.136 p50 39.136 p90 39.136 | summit m p50 3502.811 | H/W p50 0.045
+FLOOR s71077345_40075 gully_off Shield: 1 stamped, 1 at the 2-cell floor, 0 at 2.5 cells | radius km p10 39.136 p50 39.136 p90 39.136 | summit m p50 3541.468 | H/W p50 0.045
+CO2 s71077345_40075 gully_off Cinder: 15 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_40075 gully_off Strato: 4 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_40075 gully_off Shield: 1 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_40075 frames centred on cell (1024, 512), radius 10.0 cells
+CO2 s71077345_40075 app: cell 19.568 km, peak 8451 m, 22 edifices, hollows on edifices 1
+FLOOR s71077345_40075 app: edifice footprint 0.02% of land
+FLOOR s71077345_40075 app Cinder: 15 stamped, 0 at the 2-cell floor, 15 at 2.5 cells | radius km p10 48.920 p50 48.920 p90 48.920 | summit m p50 919.948 | H/W p50 0.009
+FLOOR s71077345_40075 app Strato: 4 stamped, 4 at the 2-cell floor, 0 at 2.5 cells | radius km p10 39.136 p50 39.136 p90 39.136 | summit m p50 3502.811 | H/W p50 0.045
+FLOOR s71077345_40075 app Shield: 1 stamped, 1 at the 2-cell floor, 0 at 2.5 cells | radius km p10 39.136 p50 39.136 p90 39.136 | summit m p50 3541.468 | H/W p50 0.045
+CO2 s71077345_40075 app Cinder: 15 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_40075 app Strato: 4 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_40075 app Shield: 1 stamped, 0 measured (r >= 6 cells, summit on land), radius km p50 - | gullies on the ring p50 - | spacing km p10 - p50 - p90 - | smooth 0 | depth m p50 - p90 - (n 0)
+CO2 s71077345_40075 frames centred on cell (1024, 512), radius 10.0 cells
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 119.51s

@@ -190,7 +190,7 @@ fn provinces_traced(model: EdificeModel) -> (Vec<f32>, cartalith_terrain::Volcan
 fn morphometric_resizes_cinders_and_splits_strato_craters_without_moving_the_stream() {
     let m_per_unit = 4000.0 / (1.0 - 0.42);
     let (f_morph, t_morph) = provinces_traced(EdificeModel::Morphological);
-    let (f_va5, t_va5) = provinces_traced(EdificeModel::Morphometric { m_per_unit, cinder_grid_law: false });
+    let (f_va5, t_va5) = provinces_traced(EdificeModel::Morphometric { m_per_unit, cinder_grid_law: false, gully_by_kind: false });
     assert_eq!(t_morph.edifices.len(), t_va5.edifices.len());
     assert!(t_va5.edifices.len() >= 10, "the fixture places too few edifices");
     let cell_km = 800.0 / GW as f64;
@@ -243,7 +243,7 @@ fn morphometric_cinder_radius_is_the_cited_aspect_ratio() {
     let mut trace = cartalith_terrain::VolcanoTrace::new(n);
     cartalith_terrain::stamp_volcanoes_simple_traced(
         gw, gh, 4242, 40.0, 4000.0, &boundary_mask, 40, 0.4, &mut field, &mut volcanic_field,
-        EdificeModel::Morphometric { m_per_unit, cinder_grid_law: false }, Some(&mut trace), false,
+        EdificeModel::Morphometric { m_per_unit, cinder_grid_law: false, gully_by_kind: false }, Some(&mut trace), false,
     );
     let cell_km = 40.0 / gw as f64;
     let mut exact = 0;
@@ -282,7 +282,7 @@ fn the_grid_aware_cinder_law_sizes_to_the_kept_height_with_a_floor() {
         let mut trace = cartalith_terrain::VolcanoTrace::new(n);
         cartalith_terrain::stamp_volcanoes_simple_traced(
             gw, gh, 4242, 40.0, 4000.0, &boundary_mask, 40, 0.4, &mut field, &mut volcanic_field,
-            EdificeModel::Morphometric { m_per_unit, cinder_grid_law: law }, Some(&mut trace), false,
+            EdificeModel::Morphometric { m_per_unit, cinder_grid_law: law, gully_by_kind: false }, Some(&mut trace), false,
         );
         trace.edifices
     };

@@ -473,6 +473,21 @@ pub struct VolcanismParams {
     /// ships at the app boundary as a disclosed re-baseline (`DECISIONS.md`
     /// §7p). A save without the key reloads `false`.
     pub cinder_grid_law: bool,
+    /// Owner Ruling CO item 2 (built 2026-12-01): with [`Self::morphometry`]
+    /// on, space each edifice's flank gullies in kilometres by kind
+    /// (`cartalith_terrain::EdificeModel::Morphometric`'s `gully_by_kind`:
+    /// stratocones 1.5 km, shields 6 km, scoria cones 0.3 km), fade them out
+    /// where the grid cannot hold that spacing, and cap their depth by the
+    /// cone so a gully floor falls to the toe instead of pinching into a
+    /// closed hollow. No RNG draw moves. Measured in `STATUS.md` (2026-12-01,
+    /// Ruling CO item 2).
+    ///
+    /// **`false` here and, for now, in `cartalith_godot::params::defaults`
+    /// too**: measured, it doubled the closed hollows on one of four census
+    /// seeds' edifices, so switching it on (a disclosed re-baseline of every
+    /// app world's volcano flanks, `DECISIONS.md` §7p) waits for the owner.
+    /// A save without the key reloads `false`.
+    pub gully_by_kind: bool,
     /// Owner Ruling CX item 6 (2026-10-24): an **active** volcano keeps a
     /// dry crater ("a young volcano that has magma or lava in its crater must
     /// not be filled with a lake"): after every stage that shapes the field,
@@ -2016,6 +2031,8 @@ impl WorldParams {
                 morphometry: false,
                 // Ruling CX item 4: off on the parity path (see the field).
                 cinder_grid_law: false,
+                // Ruling CO item 2: off on the parity path (see the field).
+                gully_by_kind: false,
                 // Ruling CX item 6: off on the parity path (see the field).
                 dry_active_craters: false,
                 lava_bench: false,
@@ -3809,7 +3826,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             } else {
                 p.sea_level
             };
-            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law }
+            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law, gully_by_kind: p.volc.gully_by_kind }
         } else if p.volc.edifice_model {
             cartalith_terrain::EdificeModel::Morphological
         } else {
@@ -5316,6 +5333,40 @@ mod tests {
     /// flow, channels, climate) bit-identical, because it runs after them. With
     /// `edifice_model` off it is inert (the gate the doc states). And it is off
     /// in `WorldParams::defaults`, a literal.
+    /// Protects: owner Ruling CO item 2's switch reaches generation -- off in
+    /// `WorldParams::defaults` (a literal); on, under the morphometry, it
+    /// moves the field and redraws no volcano (positions, kinds, radii and ages equal); and it is
+    /// inert without the morphometry, the gate its doc states.
+    /// MUTATION: pass `gully_by_kind: false` into `EdificeModel::Morphometric`
+    /// and the field no longer moves.
+    #[test]
+    fn gully_by_kind_reaches_generation_only_on_edifices() {
+        assert!(!WorldParams::defaults(0, 0, 0).volc.gully_by_kind, "the parity baseline must not carry the law");
+        let mut base = WorldParams::defaults(256, 164, 71_077_345);
+        base.geology_model = true;
+        base.volc.edifice_model = true;
+        base.volc.morphometry = true;
+        base.volc.count = 30;
+        base.map_width_km = 200.0;
+        let off = generate_terrain(&base);
+        let mut p = base.clone();
+        p.volc.gully_by_kind = true;
+        let on = generate_terrain(&p);
+        let (a, b) = (off.volcanoes.as_ref().expect("a table"), on.volcanoes.as_ref().expect("a table"));
+        assert_eq!(a.len(), b.len());
+        for (x, y) in a.iter().zip(b.iter()) {
+            assert_eq!((x.cx, x.cy, x.kind, x.r, x.age), (y.cx, y.cy, y.kind, y.r, y.age), "the law moved a draw");
+        }
+        assert_eq!(off.volcanic_field, on.volcanic_field, "the volcanic-field mark is placement only");
+        let moved = off.field.iter().zip(on.field.iter()).filter(|(x, y)| x != y).count();
+        assert!(moved > 0, "the law moved nothing");
+        let mut q = base.clone();
+        q.volc.morphometry = false;
+        let q_off = generate_terrain(&q);
+        q.volc.gully_by_kind = true;
+        assert_eq!(q_off.field, generate_terrain(&q).field, "without the morphometry the switch is inert");
+    }
+
     #[test]
     fn cinder_grid_law_reaches_generation_and_reads_the_final_sea() {
         // Protects: owner Ruling CX item 4's switch -- off in

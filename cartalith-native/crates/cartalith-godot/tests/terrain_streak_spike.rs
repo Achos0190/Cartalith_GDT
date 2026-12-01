@@ -23,7 +23,9 @@
 //!
 //! **The edifice follow-up (`EDIFICE_AND_STREAKS_2026-10-18.md`).** Since
 //! Ruling CO (2026-10-18) one arm, `pits_unfilled` (the app before the
-//! shipped flank-pit fill, `volc.fill_edifice_pits`); the follow-up's
+//! shipped flank-pit fill, `volc.fill_edifice_pits`), and since Ruling CO
+//! item 2 (2026-12-01) `gully_by_kind` (the by-kind gully law, built and
+//! off in the app, forced on); the follow-up's
 //! variant and ablation arms (`gully_off`, `lumps_off`, `a_km`, `c_fill`,
 //! `c_late`, `a_full`, `a_late`, `a_c`) were retired with their code, and
 //! their numbers live only in that document. Two more worlds (71077345 at
@@ -436,7 +438,7 @@ type Edit = fn(&mut WorldParams);
 /// `head` is the app as shipped (since Ruling CM, with the B-spline rain
 /// up-sample); the rest are ablations of it, and `rain_bilinear` is the app as
 /// it was before the ruling.
-const ARMS: [(&str, Edit); 8] = [
+const ARMS: [(&str, Edit); 9] = [
     ("head", |_| {}),
     ("carve_off", |p| p.carve_rivers = false),
     ("no_light", |p| p.streak.skip_light_pass = true),
@@ -451,6 +453,9 @@ const ARMS: [(&str, Edit); 8] = [
     // Ruling CO's before: the app as it was before the flank-pit fill
     // (variant (c-late)) shipped as `volc.fill_edifice_pits`.
     ("pits_unfilled", |p| p.volc.fill_edifice_pits = false),
+    // Ruling CO item 2's candidate: the by-kind gully law, built and off
+    // in the app (`volc.gully_by_kind` forced on).
+    ("gully_by_kind", |p| p.volc.gully_by_kind = true),
 ];
 
 /// Every land cell's drainage outlet on the routing surface the app routes

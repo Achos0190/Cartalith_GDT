@@ -366,6 +366,10 @@ pub fn defaults() -> WorldParams {
     // (`TectonicParams::orogen_gully_irregular`). Off in `WorldParams::defaults`; off when a save lacks the key.
     // Not a user control (`NOT_OFFERED`).
     p.tect.orogen_gully_irregular = true;
+    // Owner Ruling CO item 2 (built 2026-12-01): `volc.gully_by_kind` (flank gullies spaced in km by kind, depth
+    // capped by the cone) is built but deliberately NOT switched on here: measured on four 800 km seeds it doubled
+    // the closed hollows on 71077345's edifices (90 -> 236) and drew straighter spokes at x16, so switching it on
+    // is the owner's call (`OUTSTANDING_WORK.md`). Off at both boundaries and for a save without the key.
     // Owner Ruling DB item 3 (2026-10-25): the higher world ceiling -- H2's
     // smooth top saturates toward `orogen::high_ceiling_top` (twice `peak_m`) instead
     // of 1, so a tall volcano on high ground keeps its summit instead of a
@@ -498,9 +502,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) are on at the app boundary, `urban_burgage` and `hypsometry_climate` (Ruling IJ, off since Ruling IL) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -909,6 +913,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "volc.cinder_grid_law", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Scoria cones sized for the grid (Ruling CX)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.volc.cinder_grid_law), set_fn: |p, v| p.volc.cinder_grid_law = v != 0.0 },
+    // Ruling CO item 2 (2026-12-01): flank gullies by kind, capped by the cone. Built and OFF at both boundaries
+    // until the owner switches it on (see `defaults`); OFF for a save without the key. Not offered (`NOT_OFFERED`).
+    // Inert unless `volc.morphometry` is on.
+    ParamSpec { key: "volc.gully_by_kind", group: "volcanism", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Volcano gullies spaced by kind", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.volc.gully_by_kind), set_fn: |p, v| p.volc.gully_by_kind = v != 0.0 },
     // Owner Ruling CX item 6 (2026-10-24): active craters stay dry. ON at the
     // app boundary, OFF in `WorldParams::defaults`; a row so a save records
     // it; a save without the key reloads OFF (`apply_saved_state`). No GUI row.
@@ -1618,6 +1628,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     // split; there is no `state.volc` key to write it to.
     ("volc.morphometry", ""),
     ("volc.cinder_grid_law", ""),
+    // Port-only (Ruling CO item 2): the reference's cone has no gullies.
+    ("volc.gully_by_kind", ""),
     ("volc.dry_active_craters", ""),
     // Port-only (Ruling DB item 2): the reference builds no new land.
     ("volc.lava_bench", ""),
@@ -2018,6 +2030,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("volc.morphometry", Value::Bool(false)),
     // Ruling CX item 4's cinder law (2026-10-24).
     ("volc.cinder_grid_law", Value::Bool(false)),
+    // Ruling CO item 2's gullies by kind (2026-12-01).
+    ("volc.gully_by_kind", Value::Bool(false)),
     // Ruling CX item 6's dry active craters (2026-10-24).
     ("volc.dry_active_craters", Value::Bool(false)),
     // Ruling DB item 2's lava benches (2026-10-25).
