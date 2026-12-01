@@ -24,6 +24,19 @@ extends RefCounted
 ## equals "Generate, then Clear ways" by construction. Settlements off clears them BEFORE the later passes, so
 ## landmarks and names are made over a world with none rather than over a roster the user declined.
 ##
+## **Settlements and Routes reuse what Generate made instead of re-running it (2026-12-01).** `WorldGen::absorb` already ran
+## the whole civ pipeline (`compute_civilisation`) on this very generate, with the same world, parameters, roster cultures
+## and no forced lakes; `civ_populate` (the Settlements handler's engine call) re-derives exactly that, and `civ_auto_routes`
+## (the Routes handler's) rebuilds the same network over the same places. Measured on the 6T (build v.26.12.01-001, default
+## region): the two re-runs cost about 18 s and 11 s after a 17.6 s absorb, so a phone user waited three times the civ cost
+## for an unchanged result. Measured identical on desktop before this change (settlements, ways, sea lanes and provinces
+## digests equal after Generate, after `civ_populate` and after `civ_auto_routes`; seeds 4242 at 192 and 1024 cells, 1 and 77
+## at 512), and `_autopopulate_probe.gd`'s `full` leg compares this path with the by-hand re-run on every form. So `run`
+## keeps Generate's civ layer and only does what the handlers do around their engine call: mark the world unsaved and
+## refresh the views. `run` is only ever called straight after a successful Create (`NewWorldDialog._on_created_world`), so
+## nothing can have edited the civ layer in between. The row says `"reused": true` so a probe and a reader can tell.
+## Never extend this to a pass that runs after anything other than a fresh Generate: there the re-run is the point.
+
 ## **Order, and one deliberate departure from the proposal's table.** The table lists Names before
 ## Landmarks. The labelling pass reads the landmark store (`WorldGen::label_world` passes
 ## `landmark_store.last` as `LabelWorld.landmarks`), so names run first would name no landmark and the row's
@@ -41,6 +54,11 @@ const ORDER: Array[String] = [KEY_SETTLEMENTS, KEY_ROUTES, KEY_LANDMARKS, KEY_NA
 
 ## Ruling DT, question Q4: auto-populate is on by default, all four.
 const DEFAULT_ON := true
+
+## Whether Settlements and Routes keep the civ layer Generate's `absorb` just computed rather than re-running it (see the class
+## doc, 2026-12-01). A literal so the mutant is one word: `false` restores the re-run, and `_autopopulate_probe.gd`'s `full` leg
+## then fails its "reused" check while every digest stays equal (the re-run is identical, which is why it can be skipped).
+const REUSE_GENERATED_CIV := true
 
 ## The caption shown on the greyed Routes switch while Settlements is off.
 const REASON_ROUTES_NEED_SETTLEMENTS := "needs settlements to connect"
@@ -87,7 +105,17 @@ static func run(app: Node, passes: Array) -> Array:
 		var row := {"pass": String(key), "ran": false}
 		match String(key):
 			KEY_SETTLEMENTS:
-				if civ != null and civ.has_method("_populate_world_now"):
+				if civ != null and REUSE_GENERATED_CIV and civ.has_method("_after_civ_layer_replaced"):
+					## Generate's own civ layer is the product (class doc): what `_populate_world_now` does around its
+					## engine call, without the call.
+					civ.bridge.mark_world_dirty()
+					civ._after_civ_layer_replaced()
+					row["ran"] = true
+					row["reused"] = true
+					if KEY_ROUTES not in passes and infra != null and infra.has_method("_clear_ways_now"):
+						infra._clear_ways_now()
+						row["ways_dropped"] = true
+				elif civ != null and civ.has_method("_populate_world_now"):
 					await civ._populate_world_now()
 					row["ran"] = true
 					## The settlements pass builds the road network too (`civ_populate` reports "N ways"), so with
@@ -98,7 +126,13 @@ static func run(app: Node, passes: Array) -> Array:
 				else:
 					row["reason"] = "the CIVIL workspace is not mounted"
 			KEY_ROUTES:
-				if infra != null and infra.has_method("_generate_roads"):
+				if infra != null and REUSE_GENERATED_CIV and infra.has_method("_refresh_map_ways"):
+					## Generate's ways are the network `civ_auto_routes` would rebuild over the same places (class doc).
+					civ.bridge.mark_world_dirty()
+					infra._refresh_map_ways()
+					row["ran"] = true
+					row["reused"] = true
+				elif infra != null and infra.has_method("_generate_roads"):
 					await infra._generate_roads()
 					row["ran"] = true
 				else:

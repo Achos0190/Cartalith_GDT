@@ -80,7 +80,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **New world** (File ▸ New world…, `new_world_dialog.gd`): seed, archetype (Earth-like, Supercontinent, Archipelago,
   Volcanic, Rift), size 200 km to 40 075 km (`SIZE_PRESETS`), aspect (`ASPECT_PRESETS`), resolution 512 to 8K
   (`RESOLUTION_PRESETS`), a crude land-and-sea preview with its disclaimer (Ruling CE), a base technology level, and
-  auto-populate (`auto_populate.gd` `ORDER`, `DEFAULT_ON`). A New World is made by the current rules and resets numeric
+  auto-populate (`auto_populate.gd` `ORDER`, `DEFAULT_ON`; Settlements and Routes keep the civ layer Generate made rather than re-running it, `REUSE_GENERATED_CIV`, 2026-12-01). A New World is made by the current rules and resets numeric
   rules to the app defaults (Rulings EV, HY; `restore_new_world_rules`). An opened world regenerates with its own seed
   and size.
 - **Same world on every form.** Same seed and settings give the same world on desktop, tablet and phone on the default
@@ -590,6 +590,30 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### New World's Settlements and Routes reuse Generate's civ layer (2026-12-01)
+
+- **Why.** Measured on the OnePlus 6T (build v.26.12.01-001, a default New World region, auto-populate at its
+  defaults, logcat): terrain stages 1-10 31.1 s, `absorb: compute_civilisation` 17.6 s, warm 6.7 s, main-thread
+  `generation_finished` handlers 6.4 s, then the "generating roads…" busy step ran the whole civ pipeline twice more,
+  about 18 s (`CivilizationWorkspace._populate_world_now`, `bridge.civ_populate`) and 11 s
+  (`InfrastructureWorkspace._generate_roads`, `bridge.civ_auto_routes`), over a civ layer `WorldGen::absorb` had
+  already computed on the same generate.
+- **Identical first, then skipped.** Before any change, an engine-level measurement (`WorldGen` alone: generate, then
+  `civ_populate`, then `civ_auto_routes`, hashing `get_settlements`, `get_roads`, `get_sea_routes`, `get_provinces`)
+  gave equal digests at every step: seed 4242 at 192 and 1 024 cells, seeds 1 and 77 at 512. Desktop cost of the
+  re-run that is now skipped: 0.82 s + 0.56 s at 512 (generate 3.3 s), 3.68 s + 1.94 s at 1 024 (generate 6.2 s).
+- **What changed.** `auto_populate.gd`: with `REUSE_GENERATED_CIV` (true), the Settlements and Routes passes keep the
+  layer Generate made and do only what their handlers do around the engine call (mark the world unsaved, refresh the
+  civ views and the ways); their rows carry `"reused": true`. `run` is called only straight after a successful Create
+  (`NewWorldDialog._on_created_world`), so nothing can have edited the civ layer in between. Landmarks and Names still
+  run. No engine change, no switch: the product is byte-identical, only the wait goes.
+- **Proof.** `_autopopulate_probe.gd` `full` leg compares Create with all four on against a terrain-only Create plus
+  `civ_populate`, `civ_auto_routes`, `landmark_run` and the labels pass by hand (digests of settlements, ways, provinces,
+  landmarks, labels and `edit_state_digest`), and now checks both rows say reused: desktop 1280x900 and phone 1080x2340 (touch) `--legs plan,full` 22 / 0 each, and every leg (plan, form, full, off, master) on desktop 82 / 0; in the log the all-on Create runs the civ pipeline once (absorb) where the by-hand sequence runs it three times. Mutant `REUSE_GENERATED_CIV := false`: every digest still equal (the re-run is identical), the reused check fails, 21 / 1. The probe's Create also now marks the throwaway world saved first: since the unsaved-work question on Create (`confirm_unsaved_world`) its second Create waited forever. Run on the release DLL built from `809a30ee` (no crate changed since). `cargo test --workspace --no-fail-fast -j 4` after rebasing onto GF-9 `85e480fe` (this change touches no Rust): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
+- **Logcat command corrected.** STATUS, OUTSTANDING and MISTAKES said `adb logcat -s cartalith-gen`; on a device the
+  tags are module paths (`cartalith_godot::gen_watch`, `cartalith_godot::progress_bridge`, `cartalith_godot::bank_site`).
+  Read with `adb logcat -v time | grep cartalith_godot` (`MISTAKES.md` preflight row). The Rust doc comments are routed.
+
 ### GF-9: karst and carve decoupled from the processes, B1/B2 restated (2026-12-01, Ruling IR items 3-4)
 
 - `geology_karst` and `geology_carve` act whenever the world has a rock column, no longer only with
@@ -614,7 +638,7 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
 - **What moved.** `WorldGen.warm_open_caches` (`bank_site.rs`), on `EngineBridge.load_save_warmed`'s worker, now runs a
   generate's warm after the town origins: `warm_render_caches`' body is `warm_render_inputs(markers)`, and an open
   passes `false`, leaving out the markers' table (an open builds it on its own job after `world_loaded`, never on the
-  main thread; with it the warm took 3.3-4.4 s and the open 5.3 s). Logged under `cartalith-gen` in the "open warm"
+  main thread; with it the warm took 3.3-4.4 s and the open 5.3 s). Logged (logcat: `adb logcat -v time | grep cartalith_godot`) in the "open warm"
   run, as the `warm:` steps. No shell change.
 - **Same answers.** `hang_repro.gd` (now also timing the open's `build_color_texture` and digesting its detail
   texture): every DIGEST line equal, base `801e29c9` against new, on seeds 123, 810621 and 4242 (boxes, colour and
@@ -746,7 +770,7 @@ The flat look of a planet against a region is older than 11-24. At the same km p
 - **Cause (symbol: `cartalith_civ::urban_adapter::stamp_band`, was a closure in `finish_water_ctx`).** The stamp walks a `(2r + 1)^2` window of 22 m raster cells at every step along each drawn river stroke and tested each cell against the raster *inside* the loop. A town's raster is about 77 x 57 cells; a river the map draws at 40 075 km is kilometres wide (a cell is 19.5 km), so the window was thousands of cells a side: tens of billions of tests for one wide stroke. At 800 km the width is metres and nobody saw it. A phone core is several times slower, so a 30 to 40 s town is minutes: the "hang", intermittent because it needs a wide river through a town's box (a seed property).
 - **Fix.** The window is clipped to the raster before it is walked (`dj`/`di` ranges); a cell outside was always skipped, so no mask cell, water count or layout moves (no section 7p switch, no golden touched). After, 15 seeds: warm-up 3.2 to 7.0 s (seed 123: 50 s to 5.5 s, seed 810621: 10.5 s to 5.2 s), slowest single town 1.4 s (was 28.7 s); the open's markers job 10.2 s to 5.1 s. Not re-run on a handset.
 - **Tests.** `urban_adapter::tests::the_clipped_river_band_marks_the_cells_the_unclipped_walk_marks` (the clipped walk equals an unclipped oracle, cell for cell and in water count, on five strokes at four widths) and `a_river_band_wider_than_the_raster_costs_no_more_than_the_raster_a_step` (a 35 km band over a 40 x 30 raster visits at most `steps x raster` cells). Mutant: restoring `-rr..=rr` is KILLED (256 302 549 cells visited for 100 steps over 1 200).
-- **Diagnostics for the device** (`cartalith-godot/src/gen_watch.rs`, `progress_bridge.rs::gen_log`, `engine_bridge.gd::gen_log`). Every step of generation (`generate`: terrain, `absorb` and 14 steps of `compute_civilisation`), the warm-up (`warm`, with the markers' snapshot split into water, ore, drawn runs, bank index and table) and an open (`open`) is logged under the logcat tag `cartalith-gen`, and a watchdog thread writes `STILL IN '<step>' for N s (... engine stage N name ...)` every 5 s while one step holds on. A town whose context takes a second or more is named (`urban_bridge::town_batch_in`, `CARTALITH_SLOW_TOWN_MS` overrides). The shell logs when the worker returned, how long the `generation_finished` and `world_loaded` handlers took, and a markers poll or labels wait still going after 5 s. Read it with `adb logcat -s cartalith-gen`. Tests: `gen_watch::tests::a_held_step_is_reported_and_a_finished_run_is_cleared`; mutants (the watchdog never reports; an inner guard takes the outer run's place) both KILLED.
+- **Diagnostics for the device** (`cartalith-godot/src/gen_watch.rs`, `progress_bridge.rs::gen_log`, `engine_bridge.gd::gen_log`). Every step of generation (`generate`: terrain, `absorb` and 14 steps of `compute_civilisation`), the warm-up (`warm`, with the markers' snapshot split into water, ore, drawn runs, bank index and table) and an open (`open`) is logged under the tracing target `cartalith-gen` (on Android the logcat tag is the module path, `cartalith_godot::gen_watch`, `cartalith_godot::progress_bridge` or `cartalith_godot::bank_site`, measured on the 6T 2026-12-01), and a watchdog thread writes `STILL IN '<step>' for N s (... engine stage N name ...)` every 5 s while one step holds on. A town whose context takes a second or more is named (`urban_bridge::town_batch_in`, `CARTALITH_SLOW_TOWN_MS` overrides). The shell logs when the worker returned, how long the `generation_finished` and `world_loaded` handlers took, and a markers poll or labels wait still going after 5 s. Read it with `adb logcat -v time | grep cartalith_godot` (`-s cartalith-gen` matches nothing: corrected 2026-12-01, `MISTAKES.md`). Tests: `gen_watch::tests::a_held_step_is_reported_and_a_finished_run_is_cleared`; mutants (the watchdog never reports; an inner guard takes the outer run's place) both KILLED.
 - **Still slow, and measured.** After the fix the main thread still spends, on this PC, about 0.7 to 0.9 s in `urban_layout_boxes`, 1.3 to 1.7 s in `build_color_texture` and 1.3 to 2.7 s in the first `get_roads_live` after a generate or an open (about 1.3 s on a reopened world); a phone is several times that. Not a hang; left. (Corrected and taken up 2026-12-01, the entry above: after a generate that `get_roads_live` figure was the repro timing three calls.) The reopened world's markers job still runs about 5 s in the background and the labels wait for it. The headline owner report is **not** device-verified: `OUTSTANDING_WORK.md`, Device passes.
 - **Not found, and checked.** An unbounded retry (`RC_ENGINE_CHANGES.md` 6r.5: `PARCEL_GRANT_MAX_SPIN` bounds it), a deadlock or a swallowed worker panic (no join waits on a lock the worker holds; `market_points_poll` restarts a job for a moved key and answers 2 for a panicked one), a GPU readback after stage 10 (the civilisation layer is CPU, Ruling EZ item 3), and a slow path in `hypsometry_il`, `civ.jp_river_current_im` or `improved_agrarian_levy` (none is read in generation or in an open).
 

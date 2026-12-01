@@ -442,7 +442,7 @@ func _exit_tree() -> void:
 	if _thread != null and _thread.is_started():
 		_thread.wait_to_finish()
 
-## One line into logcat under the tag `cartalith-gen` (`adb logcat -s cartalith-gen`), beside the engine's own step
+## One line into logcat under the tracing target `cartalith-gen`, whose logcat tag is the module path `cartalith_godot::progress_bridge` (read with `adb logcat -v time | grep cartalith_godot`), beside the engine's own step
 ## lines (`gen_watch.rs`; 004 hang report, 2026-11-30). Safe while the worker holds `world_gen`: it goes through the
 ## stateless `GenerationProgress`. A no-op on a binary without it. Step names only; never a user's text.
 func gen_log(msg: String) -> void:

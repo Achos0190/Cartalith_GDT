@@ -257,6 +257,10 @@ func _create(master: bool, off: Array) -> void:
 	var finished := {"v": false}
 	if not planned.is_empty():
 		dlg.auto_populate_finished.connect(func(_r): finished["v"] = true, CONNECT_ONE_SHOT)
+	## Create asks about unsaved work first (`NewWorldDialog._on_create`, `confirm_unsaved_world`), and every world here is
+	## dirty after the previous one's passes, so the question would hold the run forever (2026-12-01: the master leg's second
+	## Create waited on it). The probe's worlds are throwaway: mark the open one saved so Create goes straight through.
+	bridge._set_dirty(false)
 	dlg.get_ok_button().pressed.emit()
 	await bridge.generation_finished
 	var guard := 0
@@ -370,6 +374,10 @@ func _leg_worlds(legs: PackedStringArray) -> void:
 		_same(full, hand_all, "all four on equals Generate plus the four passes by hand")
 		_check(dlg.last_populate_rows.size() == 4 and dlg.last_populate_rows.all(func(r): return bool(r["ran"])),
 			"all four rows report ran")
+		## 2026-12-01: Settlements and Routes keep the civ layer Generate's absorb computed instead of re-running it
+		## (`AutoPopulate.REUSE_GENERATED_CIV`); the digest comparison just above is what proves that equals the re-run.
+		var reused: Array = dlg.last_populate_rows.filter(func(r): return bool(r.get("reused", false))).map(func(r): return r["pass"])
+		_check(_eq(reused, ["settlements", "routes"]), "settlements and routes reused Generate's civ layer, no re-run: %s" % str(reused))
 		var order: Array = dlg.last_populate_rows.map(func(r): return r["pass"])
 		_check(_eq(order, ["settlements", "routes", "landmarks", "names"]), "the rows are in run order: %s" % str(order))
 	if "off" in legs:
