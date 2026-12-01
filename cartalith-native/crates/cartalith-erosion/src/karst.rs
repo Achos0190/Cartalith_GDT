@@ -15,9 +15,10 @@
 //!   impermeable substrate has its contact at the surface (§4.6's spring
 //!   line; §4.11's *spring* landmark reads it at GF-6).
 //!
-//! The engine runs the first two only with `WorldParams::geology_karst` on (and
-//! the rock gate, `geology_processes` with a column); off, no statement here is
-//! reached, so every other world is unchanged by control flow.
+//! The engine runs the first two only with `WorldParams::geology_karst` on and
+//! a rock column present (since Ruling IR item 3, 2026-12-01, no longer also
+//! `geology_processes`); off, no statement here is reached, so every other
+//! world is unchanged by control flow.
 //!
 //! Must never read rock the column does not hold (a cell holding no valid rock
 //! panics, as every GF kernel does: a mismatched column describes a different

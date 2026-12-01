@@ -100,11 +100,15 @@ fn the_view_refuses_every_world_the_karst_model_did_not_run_on() {
     let p = world_params(483_920, gw, false);
     let ws = generate_terrain(&p);
     assert_eq!(KarstView::for_world(&ws, &p).unwrap_err(), KarstAbsent::KarstOff);
-    // Karst on but processes off: the pass shares the rock gate, so it did not run.
+    // Karst on but processes off: since Ruling IR item 3 (2026-12-01) karst
+    // runs on its own, so the view exists. Re-adding the processes gate to
+    // `KarstView::for_world` turns this red. (Whether it dissolves anything
+    // depends on exposed limestone, which this small grid may lack; the
+    // engine-side effect is `geology_gf5.rs`'s processes-off test.)
     let mut q = world_params(483_920, gw, true);
     q.geology_processes = false;
     let ws = generate_terrain(&q);
-    assert_eq!(KarstView::for_world(&ws, &q).unwrap_err(), KarstAbsent::ProcessesOff);
+    assert!(KarstView::for_world(&ws, &q).is_ok(), "karst on, processes off: the view must exist (Ruling IR item 3)");
     // No column at all.
     let mut r = world_params(483_920, gw, true);
     r.geology_model = false;
@@ -112,7 +116,6 @@ fn the_view_refuses_every_world_the_karst_model_did_not_run_on() {
     assert!(matches!(KarstView::for_world(&ws, &r).unwrap_err(), KarstAbsent::NoColumn(_)));
     // Each reason is a sentence, not a value.
     assert!(KarstAbsent::KarstOff.reason().contains("karst model off"));
-    assert!(KarstAbsent::ProcessesOff.reason().contains("did not run"));
     // A view for a different grid is a mismatch, not a view.
     let t = world_params(483_920, gw, true);
     let ws = generate_terrain(&t);

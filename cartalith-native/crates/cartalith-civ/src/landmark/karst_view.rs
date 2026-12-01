@@ -26,8 +26,9 @@
 //!
 //! **Only for a world the karst model ran on.** [`KarstView::for_world`]
 //! refuses, with the reason, unless the world has a rock column and was
-//! generated with `geology_processes` and `geology_karst` both on, the exact
-//! gate `generate_terrain` runs GF-5 under (`RockContext::karst`). On any
+//! generated with `geology_karst` on, the exact gate `generate_terrain` runs
+//! GF-5 under (`RockContext::karst`; since Ruling IR item 3, 2026-12-01, no
+//! longer also `geology_processes`). On any
 //! other world (the app today: `geology_karst` ships off) there is no karst
 //! fact to read, and the cave detector reports that instead of placing caves
 //! at random on limestone, which is what its old `not_built` reason refused.
@@ -46,9 +47,6 @@ pub enum KarstAbsent {
     /// The world has no rock column; carries the column's own reason
     /// (`Geology::absent_reason`).
     NoColumn(&'static str),
-    /// `geology_processes` was off, so no process read rock and the karst
-    /// pass, which shares that gate, did not run.
-    ProcessesOff,
     /// `geology_karst` was off (the app's default), so the karst pass did
     /// not run.
     KarstOff,
@@ -63,9 +61,6 @@ impl KarstAbsent {
     pub fn reason(self) -> &'static str {
         match self {
             KarstAbsent::NoColumn(why) => why,
-            KarstAbsent::ProcessesOff => {
-                "This world was generated with the landform processes not reading rock, so the karst model did not run and nothing records where rock dissolves."
-            }
             KarstAbsent::KarstOff => {
                 "This world was generated with the karst model off, so nothing records where rock dissolves underground or where water meets an impermeable layer."
             }
@@ -101,11 +96,9 @@ impl KarstView {
         let column = ws.geology.column().ok_or_else(|| {
             KarstAbsent::NoColumn(ws.geology.absent_reason().unwrap_or("This world has no rock column."))
         })?;
-        // The engine's gate, in its order: the column, then the rock gate
-        // (`rock_on = geology_processes && column`), then GF-5's switch.
-        if !p.geology_processes {
-            return Err(KarstAbsent::ProcessesOff);
-        }
+        // The engine's gate, in its order: the column, then GF-5's switch.
+        // Since Ruling IR item 3 (2026-12-01) karst no longer shares the
+        // processes' rock gate, so `geology_processes` is not checked here.
         if !p.geology_karst {
             return Err(KarstAbsent::KarstOff);
         }
@@ -117,10 +110,11 @@ impl KarstView {
         let sea = ws.sea_level;
         // The engine's own conversions (`generate_terrain`'s `RockContext`
         // and `RockContext::karst`): R_EXPOSE and k_k in normalised units, k_k
-        // scaled by the clock under the same rock gate.
+        // scaled by the clock, which is on only with `geology_processes`
+        // (the engine's `RockContext::clock`; off, the factor is exactly 1).
         let r_expose = m_to_norm(R_EXPOSE_M, sea, p.peak_m) as f32;
         let depth = m_to_norm(KARST_DEPTH_M, sea, p.peak_m)
-            * cartalith_engine::geo_clock::GeoClock::new(true, p.geo_age).karst_budget_factor();
+            * cartalith_engine::geo_clock::GeoClock::new(p.geology_processes, p.geo_age).karst_budget_factor();
         let rock = KarstRock { column, r_expose, sea };
         let mut lowered = ws.field.as_ref().clone();
         karst_dissolution(&mut lowered, &ws.rainfall, depth, &rock);

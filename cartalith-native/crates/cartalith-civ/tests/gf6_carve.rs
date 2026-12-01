@@ -11,7 +11,8 @@
 //! (`ω < 1`) rock; and `knickpoints` cells on both worlds (§4.7's waterfall
 //! candidates).
 //! `cargo test -j 2 --release -p cartalith-civ --test gf6_carve gf6_carve_bars -- --ignored --nocapture --test-threads 1`
-//! (`GF6_GW` overrides the grid width, default 2048; `GF6_SEEDS` the seeds).
+//! (`GF6_GW` overrides the grid width, default 2048; `GF6_SEEDS` the seeds;
+//! `GF6_PROCESSES=0` keeps `geology_processes` off, Ruling IR item 3).
 //!
 //! `gf6_carve_identity_hashes` uses only API that predates the switch, so the
 //! same file builds against the commit before it: run it on both builds and
@@ -178,7 +179,9 @@ fn gf6_carve_bars() {
         p.gh = gh;
         p.tect.seed = seed;
         p.map_width_km = KM;
-        p.geology_processes = true;
+        // `GF6_PROCESSES=0` keeps the processes off (the app's setting):
+        // Ruling IR item 3's decoupled carve, measured on its own.
+        p.geology_processes = std::env::var("GF6_PROCESSES").map_or(true, |v| v != "0");
         let world = p.world;
         let ctrl = generate_terrain(&p);
         let treat = generate_terrain(&WorldParams { geology_carve: true, ..p.clone() });

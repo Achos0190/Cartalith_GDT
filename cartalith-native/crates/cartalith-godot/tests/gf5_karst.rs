@@ -29,6 +29,9 @@
 //!   cells per exposed rock on each world, control -> treatment.
 //! - **Spring line**: `spring_line_potential` cells on the treatment world.
 //!
+//! `GF5_PROCESSES=0` measures with `geology_processes` off instead (Ruling
+//! IR item 3: karst no longer needs the processes).
+//!
 //! Run (release, alone; minutes at 2048 x 1311):
 //! `cargo test -j 2 --release -p cartalith-godot --test gf5_karst -- --ignored --nocapture --test-threads 1`
 //! `GF5_GW` overrides the grid width, `GF5_SEEDS` the seeds (comma-separated).
@@ -72,7 +75,9 @@ fn processes_on(seed: i32, gw: usize, gh: usize) -> WorldParams {
     p.gh = gh;
     p.tect.seed = seed;
     p.map_width_km = KM;
-    p.geology_processes = true;
+    // `GF5_PROCESSES=0` keeps the processes off (the app's setting): Ruling
+    // IR item 3's decoupled karst, measured on its own.
+    p.geology_processes = std::env::var("GF5_PROCESSES").map_or(true, |v| v != "0");
     p
 }
 

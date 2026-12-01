@@ -3,8 +3,9 @@
 //! on whole generated worlds.
 //!
 //! **What these tests protect.**
-//! - The gate: with the processes off (the app today) or the model off (the
-//!   parity baseline) the switch changes nothing, bit for bit.
+//! - The gate: with the model off (the parity baseline) the switch changes
+//!   nothing, bit for bit. Since Ruling IR item 3 (2026-12-01) it no longer
+//!   needs the processes: with them off it still moves the world.
 //! - The switch is alive and points the right way: with the processes on,
 //!   carved cells on weak rock (`ω > 1`) grow and on strong rock (`ω < 1`)
 //!   shrink, and a carve-on world is deterministic.
@@ -63,18 +64,25 @@ fn assert_same(a: &WorldState, b: &WorldState, what: &str) {
     }
 }
 
-/// Processes off, or the model off: the carve switch is inert, bit for bit.
+/// Ruling IR item 3 (2026-12-01): the carve switch acts on its own. With
+/// the processes off it moves the world (the field or the stream order) on
+/// at least one of two seeds; with the model off (no column, the parity
+/// path) it is still inert, bit for bit.
 #[test]
-fn with_the_processes_off_the_carve_switch_changes_nothing() {
-    // Protects: the gate -- geology_carve must not move a world whose
-    // processes are off (the app) or that has no column (the parity path).
+fn with_the_processes_off_the_carve_switch_still_acts_and_without_a_column_changes_nothing() {
+    // Protects: the decoupling -- re-gating `RockContext::carve_widths` on
+    // `geology_processes` (the pre-IR `self.on && carve`) leaves every
+    // processes-off pair identical and turns this red. 512 x 328 as well as
+    // the fixture grid: at 256 x 164 no land exposes limestone.
+    let mut moved_any = false;
     for (gw, gh) in [(GW, GH), (512, 328)] {
         for seed in [12345, 483920] {
             let off = generate_terrain(&WorldParams { gw, gh, ..app_params(seed, false, false) });
             let on = generate_terrain(&WorldParams { gw, gh, ..app_params(seed, false, true) });
-            assert_same(&off, &on, &format!("seed {seed} at {gw}x{gh}, processes off"));
+            moved_any |= bits(&off.field) != bits(&on.field) || off.stream_order != on.stream_order;
         }
     }
+    assert!(moved_any, "geology_carve on with the processes off moved no world (re-gated on the processes?)");
     let parity = WorldParams::defaults(GW, GH, 7);
     let with = generate_terrain(&WorldParams { geology_carve: true, ..parity.clone() });
     assert_same(&generate_terrain(&parity), &with, "parity baseline");

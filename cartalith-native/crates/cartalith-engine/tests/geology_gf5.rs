@@ -3,9 +3,9 @@
 //! `WorldParams::geology_karst`, on whole generated worlds.
 //!
 //! **What these tests protect.**
-//! - The gate: with the processes off (the app today) or the model off (the
-//!   parity baseline) the switch changes nothing, bit for bit; it is part of
-//!   the gated processes, not a parameter of its own.
+//! - The gate: with the model off (the parity baseline) the switch changes
+//!   nothing, bit for bit. Since Ruling IR item 3 (2026-12-01) it no longer
+//!   needs the processes: with them off it still moves the world.
 //! - The switch is alive: with the processes on it moves the world (the
 //!   field or the stream order), and a karst world is deterministic. The
 //!   pass's own input surface is not observable from a `WorldState`, so
@@ -65,21 +65,25 @@ fn assert_same(a: &WorldState, b: &WorldState, what: &str) {
     }
 }
 
-/// Processes off, or the model off: the karst switch is inert, bit for bit.
+/// Ruling IR item 3 (2026-12-01): the karst switch acts on its own. With
+/// the processes off it moves the world (the field or the stream order) on
+/// at least one of two seeds; with the model off (no column, the parity
+/// path) it is still inert, bit for bit.
 #[test]
-fn with_the_processes_off_the_karst_switch_changes_nothing() {
-    // Protects: the gate -- geology_karst must not move a world whose
-    // processes are off (the app) or that has no column (the parity path).
-    // 512 x 328 as well as the fixture grid: at 256 x 164 no land exposes
-    // limestone, so a dissolution gate that leaked would have nothing to
-    // dissolve there and this test could not see it (a mutant survived).
+fn with_the_processes_off_the_karst_switch_still_acts_and_without_a_column_changes_nothing() {
+    // Protects: the decoupling -- re-gating `RockContext::karst` on
+    // `geology_processes` (the pre-IR `self.on && karst`) leaves every
+    // processes-off pair identical and turns this red. 512 x 328 as well as
+    // the fixture grid: at 256 x 164 no land exposes limestone.
+    let mut moved_any = false;
     for (gw, gh) in [(GW, GH), (512, 328)] {
         for seed in [12345, 483920] {
             let off = generate_terrain(&WorldParams { gw, gh, ..app_params(seed, false, false) });
             let on = generate_terrain(&WorldParams { gw, gh, ..app_params(seed, false, true) });
-            assert_same(&off, &on, &format!("seed {seed} at {gw}x{gh}, processes off"));
+            moved_any |= bits(&off.field) != bits(&on.field) || off.stream_order != on.stream_order;
         }
     }
+    assert!(moved_any, "geology_karst on with the processes off moved no world (re-gated on the processes?)");
     let parity = WorldParams::defaults(GW, GH, 7);
     let with = generate_terrain(&WorldParams { geology_karst: true, ..parity.clone() });
     assert_same(&generate_terrain(&parity), &with, "parity baseline");

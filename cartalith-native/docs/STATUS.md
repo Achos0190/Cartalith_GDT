@@ -111,8 +111,10 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   re-measurement (Ruling EA item 5, 2026-11-30, on today's `params::defaults()` worlds with the orogen relief and the
   height remap, `GF0_TODAY=1`) switched none on:** the processes alone fail B1, B2 and B4 on 5 of 5 seeds at 800 km
   (B8, B10 and B9 pass); processes plus construction fail G1 on 0 of 5 and G2 on 2 of 5; karst (B5, B8) and carve
-  (B8) pass their own bars but act only with the processes on; glacial rock B6 4 of 5; the coastal flip fails B7 and
-  B8. GF-8's Rock drafts stay unsaved (tied to the switch-on, Ruling EA item 6). Numbers and frames:
+  (B8) pass their own bars; glacial rock B6 4 of 5; the coastal flip fails B7 and B8. **Since Ruling IR item 3
+  (2026-12-01) karst and carve act on their own switch without the processes** (`RockContext::karst`,
+  `RockContext::carve_widths`; still off by default, so default worlds are unchanged), and B1/B2 have a proposed
+  restatement (B1′, B2′) awaiting the owner. GF-8's Rock drafts stay unsaved (tied to the switch-on, Ruling EA item 6). Numbers and frames:
   `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 re-measured on today's app worlds"; harness `gf0_geology_harness.rs`.
 - **Volcanoes.** A per-volcano table (`WorldState::volcanoes`) with type, age and activity: stratocones, scoria cones
   sized for the grid, lava domes, calderas by age, maars, a possible supervolcano and drawn flood basalts
@@ -587,6 +589,17 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### GF-9: karst and carve decoupled from the processes, B1/B2 restated (2026-12-01, Ruling IR items 3-4)
+
+- `geology_karst` and `geology_carve` act whenever the world has a rock column, no longer only with
+  `geology_processes` (`RockContext::karst`, `RockContext::runoff`, `RockContext::carve_widths`; `KarstView::for_world`
+  follows). Both stay off in `params::defaults()`: default worlds byte-identical (workspace pins and goldens green).
+  Tests `geology_gf5.rs` / `geology_gf6.rs` `with_the_processes_off_the_*_switch_still_acts_*`; mutant restoring the
+  gate turns each red. **Measured processes-off on the five seeds (2048 x 1311, 800 km): karst passes B5 and B8 on 5
+  of 5, carve passes B8 on 5 of 5** (weak-rock carved cells grow on 1 of 5; they shrink less than strong rock on all
+  five). Not switched on: the owner's call. The restated B1′/B2′ (B2′ fails 5 of 5 on the 2026-11-30 readings, B1′
+  unmeasured): `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 after Ruling IR".
 
 ### The colour texture's inputs warmed on an open's worker (2026-12-01)
 

@@ -1762,15 +1762,18 @@ pub struct WorldParams {
     /// GF-5's karst switch (`GEOLOGY_FIRST_SCOPE.md` §4.6, §7 GF-5; owner
     /// Rulings BH and BJ): karst dissolution on exposed soluble rock after
     /// the threshold hillslope, and permeability-reduced runoff seeding the
-    /// channel network's flow (`cartalith_erosion::karst`). Acts only with
-    /// [`Self::geology_model`] and [`Self::geology_processes`] on as well,
-    /// and only on the light pass's path (`carve_rivers`), where §3.1 places
-    /// both; otherwise every statement is today's, by control flow.
+    /// channel network's flow (`cartalith_erosion::karst`). Acts whenever
+    /// [`Self::geology_model`] gives the world a rock column, on the light
+    /// pass's path (`carve_rivers`), where §3.1 places both; otherwise every
+    /// statement is today's, by control flow. Since Ruling IR item 3
+    /// (2026-12-01) it no longer needs [`Self::geology_processes`]: karst
+    /// passed its own bars on the 2026-11-30 re-measure while the processes
+    /// failed theirs.
     ///
-    /// **`false` here and `false` in the shipped app**: the app's processes
-    /// are off, so it would be inert there anyway. Its own switch so that a
-    /// processes-on world without it stays the pre-GF-5 world, and GF-5's
-    /// bars compare the two on one binary. A save without the key reloads
+    /// **`false` here and `false` in the shipped app** (Ruling IR: on only
+    /// once its bars hold processes-off). Its own switch so that a world
+    /// without it stays the pre-GF-5 world, and GF-5's bars compare the two
+    /// on one binary. A save without the key reloads
     /// with it off (`params::apply_saved_state`). No GUI control.
     pub geology_karst: bool,
     /// GF-6's carve switch (`GEOLOGY_FIRST_SCOPE.md` §4.7, §7 GF-6; owner
@@ -1778,15 +1781,16 @@ pub struct WorldParams {
     /// median over its land points of a per-rock valley-width factor
     /// (`cartalith_erosion::carve_width`), so valleys are narrower in strong
     /// rock and wider in weak. The carve's `drop`, `CARVE_LAND_MARGIN` and
-    /// `CARVE_KEEP_LAKE_DEPTH` do not change. Acts only with
-    /// [`Self::geology_model`] and [`Self::geology_processes`] on as well, and
-    /// only on the `carve_rivers` path; otherwise every statement is today's,
-    /// by control flow.
+    /// `CARVE_KEEP_LAKE_DEPTH` do not change. Acts whenever
+    /// [`Self::geology_model`] gives the world a rock column, on the
+    /// `carve_rivers` path; otherwise every statement is today's, by control
+    /// flow. Since Ruling IR item 3 (2026-12-01) it no longer needs
+    /// [`Self::geology_processes`].
     ///
-    /// **`false` here and `false` in the shipped app**: the app's processes
-    /// are off, so it would be inert there anyway. Its own switch so that a
-    /// processes-on world without it stays the pre-GF-6 world, and GF-6's
-    /// bars compare the two on one binary. A save without the key reloads
+    /// **`false` here and `false` in the shipped app** (Ruling IR: on only
+    /// once its bars hold processes-off). Its own switch so that a world
+    /// without it stays the pre-GF-6 world, and GF-6's bars compare the two
+    /// on one binary. A save without the key reloads
     /// with it off (`params::apply_saved_state`). No GUI control.
     pub geology_carve: bool,
     pub tect: TectonicParams,
@@ -2952,10 +2956,14 @@ impl RockContext {
     /// τ (`GeoClock::karst_budget_factor`, exactly 1 at τ = 1), then §4.9's
     /// caller-side rule (the lowering strips regolith before bedrock).
     ///
-    /// `karst` is GF-5's switch, [`WorldParams::geology_karst`], and it acts
-    /// only with this context `on` as well. Off it returns without touching
-    /// `field`, so every world without the switch is the pre-GF-5 world by
-    /// control flow. `sea` is the world's sea level (land is `field > sea`).
+    /// `karst` is GF-5's switch, [`WorldParams::geology_karst`]. Since Ruling
+    /// IR item 3 (2026-12-01) it acts on its own whenever the world has a rock
+    /// column, NOT only with this context `on` (`geology_processes`): the
+    /// 2026-11-30 re-measure found karst passing its own bars while the
+    /// processes fail theirs. It must never be re-gated on `on`. With the
+    /// processes off the clock is off too, so τ scales nothing (factor 1).
+    /// Off it returns without touching `field`, so every world without the
+    /// switch is the pre-GF-5 world by control flow. `sea` is the world's sea level (land is `field > sea`).
     ///
     /// Must never be followed by `isostatic_rebound`: no source here says
     /// solution loss should rebound, and the reference's `eroFinish` rebound
@@ -2963,7 +2971,7 @@ impl RockContext {
     /// threshold hillslope).
     #[allow(clippy::too_many_arguments)]
     fn karst(&self, karst: bool, geology: &mut Geology, field: &mut [f32], rain: &[f32], sea: f64, peak_m: f64) {
-        let Some(column) = geology.column_mut().filter(|_| self.on && karst) else {
+        let Some(column) = geology.column_mut().filter(|_| karst) else {
             return;
         };
         let before = field.to_vec();
@@ -2979,13 +2987,14 @@ impl RockContext {
     }
 
     /// GF-5 (§4.6): the rain the channel network's flow accumulation seeds
-    /// with. With `karst` (GF-5's switch) and this context on,
+    /// with. With `karst` (GF-5's switch) on and a rock column present
+    /// (Ruling IR item 3: not gated on this context's `on`),
     /// `rain·(1 − φ·P(exposed))` (`cartalith_erosion::karst::effective_runoff`,
     /// φ = `PERMEABLE_RUNOFF_LOSS`) on this surface; otherwise `rain`
     /// itself, borrowed, so the off path costs nothing and seeds exactly as
     /// before.
     fn runoff<'a>(&self, karst: bool, geology: &Geology, field: &[f32], rain: &'a [f32], sea: f64) -> std::borrow::Cow<'a, [f32]> {
-        match geology.column().filter(|_| self.on && karst) {
+        match geology.column().filter(|_| karst) {
             Some(column) => std::borrow::Cow::Owned(cartalith_erosion::karst::effective_runoff(
                 field,
                 rain,
@@ -2999,12 +3008,14 @@ impl RockContext {
     /// GF-6 (§4.7): multiplies each run's carve half-width by `ω(run)`
     /// (`cartalith_erosion::carve_width::scale_half_widths`), reading the
     /// exposed rock on `field`, the surface the carve is handed. `carve` is
-    /// GF-6's switch, [`WorldParams::geology_carve`], and it acts only with
-    /// this context `on` as well. Off it returns without touching `half_ws`,
+    /// GF-6's switch, [`WorldParams::geology_carve`]; since Ruling IR item 3
+    /// (2026-12-01) it acts on its own whenever the world has a rock column,
+    /// not only with this context `on`, and must never be re-gated on it. Off
+    /// it returns without touching `half_ws`,
     /// so every world without the switch is the pre-GF-6 world by control flow.
     #[allow(clippy::too_many_arguments)]
     fn carve_widths(&self, carve: bool, geology: &Geology, field: &[f32], gw: usize, gh: usize, sea: f64, polys: &[Vec<(f64, f64)>], half_ws: &mut [f64]) {
-        let Some(column) = geology.column().filter(|_| self.on && carve) else {
+        let Some(column) = geology.column().filter(|_| carve) else {
             return;
         };
         cartalith_erosion::carve_width::scale_half_widths(polys, half_ws, column, field, gw, gh, sea, self.r_expose);

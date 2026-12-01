@@ -2161,6 +2161,76 @@ crisp edge, the intended cap-and-scarp form, but as a flat tone step rather than
    Keep them as the processes' switch-on bar? Default: **yes**; the alternative (re-reading them as not applicable
    without uplift, as GF-13 did for construction alone) would lower a bar after seeing the result.
 
+### GF-9 after Ruling IR (2026-12-01): karst and carve decoupled, B1 and B2 restated
+
+*Design and evidence, not status.* Ruling IR answered the two owner questions above against their defaults: item 3
+decouples karst and carve from the processes gate, item 4 restates B1 and B2 against today's worlds before the rock
+processes are judged again.
+
+**Item 3, built.** `RockContext::karst`, `RockContext::runoff` and `RockContext::carve_widths` (`cartalith-engine`) now
+act on `geology_karst` / `geology_carve` whenever the world has a rock column (`geology_model`), no longer also on
+`RockContext::on` (= `geology_processes` with a column). Both still run only where §3.1 places them (the light pass on
+the `carve_rivers` path). With the processes off GF-7's clock is off too, so τ does not scale the karst depth (factor
+exactly 1); `KarstView::for_world` (`cartalith-civ`) follows the same gate and clock, and its `ProcessesOff` refusal is
+gone. Rock paint's re-erode (`rock_paint::ReerodeSkip::ProcessesOff`) still needs the processes: it re-runs them.
+**Both stay off** in `params::defaults()` and `WorldParams::defaults`, so every world generated with today's defaults
+is byte-identical (the workspace's pins and goldens). Tests: `geology_gf5.rs` and `geology_gf6.rs`
+`with_the_processes_off_the_*_switch_still_acts_and_without_a_column_changes_nothing` (processes off, switch on moves
+the world; model off stays bit-identical); a mutant restoring `self.on &&` in either method turns its test red
+(run 2026-12-01). `gf6_karst_landmarks.rs` now asserts a karst-on, processes-off world yields a view with dissolution.
+The harnesses take `GF5_PROCESSES=0` / `GF6_PROCESSES=0` to measure the switches processes-off.
+
+**Item 3, measured processes-off (2026-12-01).** Same five seeds, 2048 x 1311, 800 km, `params::defaults()` with
+`geology_processes` **off** (the app's world; the controls' B8 readings equal the app world's, 17/30/37/28/25 small
+lakes, not 2026-11-30's processes-on controls, which confirms the arm), release, `GF5_PROCESSES=0` (`gf5_bars`, whose
+header line still prints "processes on") and `GF6_PROCESSES=0` (`gf6_carve_bars`). Another agent's build ran on the
+machine; no timings are read.
+
+| Seed | Karst B5 exact (lowered on insoluble) | Karst B5 depressions (new; % soluble) | Karst B8: ocean; lake % c → t; 1-3-cell lakes c → t | Carve B8: ocean; lake % c → t; 1-3-cell lakes c → t | Carve carved cells, weak / strong rock |
+|---|---|---|---|---|---|
+| 483920 | 0 of 33 381 | 1 371; 100 % | 0; 1.134 → 1.245; 17 → 20 | 0; 1.134 → 1.134; 17 → 18 | −10.1 % / −31.2 % |
+| 24601 | 0 of 88 177 | 203; 100 % | 0; 4.844 → 5.179; 30 → 31 | 0; 4.844 → 4.871; 30 → 30 | −10.7 % / −23.7 % |
+| 71077345 | 0 of 58 105 | 3 604; 100 % | 0; 3.180 → 3.867; 37 → 39 | 0; 3.180 → 3.204; 37 → 39 | −6.7 % / −25.9 % |
+| 12345 | 0 of 105 923 | 1 552; 100 % | 0; 4.307 → 4.189; 28 → 30 | 0; 4.307 → 4.211; 28 → 33 | +7.2 % / −25.7 % |
+| 314159 | 0 of 104 104 | 187; 100 % | 0; 8.052 → 6.954; 25 → 27 | 0; 8.052 → 8.052; 25 → 26 | −5.5 % / −21.9 % |
+
+- **Karst passes its bars processes-off on 5 of 5**: B5's exact half (0 lowered cells on insoluble rock), B5's
+  depressions (100 % soluble, ≥ 95 %; all five measurable, ≥ 100 new cells), B8 (ocean on paths 0; lake share at most
+  +0.69 pp against + 2 pp; small lakes at most 1.18 × against 1.25 ×). The spring line is non-empty on every seed
+  (6 947-8 697 cells).
+- **Carve passes B8 processes-off on 5 of 5** (ocean 0; lake share at most +0.03 pp; small lakes at most 1.18 ×, on
+  12345). Its direction check (§4.7: valleys wider in weak rock, narrower in strong) holds in the relative sense on
+  every seed (strong rock loses 22-31 % of carved cells, weak rock 5-11 % or gains 7 %), but weak-rock carved cells
+  **grow on only 1 of 5** (12345); on the other four they shrink less than strong rock does. `geology_gf6.rs`'s
+  processes-on test asserts weak grows; that half is not a §5.2 bar, and is left for the owner to read.
+- **Neither is switched on tonight** (brief and Ruling IR: on once the owner has seen the bars hold).
+
+**Item 4: B1 and B2 restated.** Why the written bars cannot judge the processes alone on today's worlds, from the
+2026-11-30 table above (§5.2's legacy form, which is the only form the processes-alone arm can be read in: the
+BM-revised form of 2026-09-27 needs the rock-blind constructed surface, which exists only with `relief_model` on):
+
+- The control already sits far from both absolute halves, for a reason that is not rock: B1's control ρ is −0.25 to
+  −0.38 and B2's control ratio 0.033 to 0.060 on all five seeds. §5.9 found the cause (relief and slope track uplift
+  and margin distance first; the "weak" class is mostly stamped volcano flank), and today's world adds the orogen belt
+  relief and the hypsometric remap, both of which set relief before any rock process runs.
+- The processes move what they can move by metres: B1's ρ changes by 0.000 to 0.007, B2's ratio by 0.000. An absolute
+  half (ρ ≥ 0.25; ratio ≥ 1.5) asks the processes to overturn the tectonic signal with no uplift term, which §5.6
+  already showed they are not built to do.
+
+So each bar is restated as the processes' own effect, read as a difference between the two arms on the same world, so
+the shared tectonic and remap terms cancel by construction:
+
+| Bar | What it measures (restated) | Old figure | Proposed figure | Source of the figure |
+|---|---|---|---|---|
+| **B1′ relief tracks strength** | Spearman ρ between the input `s` (exposed rock on the control world) and Δrelief = treatment − control local relief (max − min, metres, 9 × 9), interior land ≥ 5 cells from the coast, edifices (`volcanic_field > V_TH`) excluded; plus the negative control (rock map permuted), whose \|ρ\| must stay < 0.05 | treatment ρ ≥ 0.25 **and** ρ_t − ρ_c ≥ 0.15 (§5.2) | ρ(s, Δrelief) ≥ **0.15** on 5 of 5 seeds at 800 km | labelled judgement: keeps §5.2's own relative margin (0.15) as the threshold and drops the absolute half, which measured tectonic setting (§5.9; control −0.25 to −0.38 on 2026-11-30). Not yet measured: the harness does not compute Δrelief |
+| **B2′ slope tracks strength** | (median slope on strong rock s ≥ 0.7 ÷ median on weak s ≤ 0.4) in the treatment, divided by the same ratio in the control, edifices excluded, selected by the input `s` | ratio ≥ 1.5 **and** ≥ 1.25 × control (§5.2) | treatment ratio ÷ control ratio ≥ **1.25** on 5 of 5 seeds at 800 km | §5.2's own pre-registered relative half (1.25), kept unchanged; the absolute 1.5 is dropped because §5.2's derivation of it (`(κ_weak/κ_strong)^c` at matched `U` and `A`) assumes steady state under uplift, which the processes-alone arm does not have. Measured on 2026-11-30's legacy readings: 1.00 on all five (0.039 → 0.039, 0.033 → 0.033, 0.045 → 0.045, 0.060 → 0.060, 0.040 → 0.040), so it **fails 5 of 5** as written there (with edifices still included) |
+
+Disclosure, as §5.2 requires: this restatement was written after the results. It does not make the processes pass:
+B2′ fails on the readings already in hand, and B1′ is unmeasured. It changes the question from "does the world's
+relief track rock" (which uplift answers) to "does switching the processes on move relief and slope toward rock",
+which is the only thing that switch controls. B3, B4 and B8 are unchanged. The owner decides whether to adopt B1′ and
+B2′; nothing is switched on.
+
 ## 8. Constraints any lane on this scope must carry
 
 These are from `MISTAKES.md`'s preflight table, matched to this work:
