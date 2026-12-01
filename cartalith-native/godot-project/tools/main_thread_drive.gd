@@ -4,7 +4,9 @@ extends RefCounted
 ## generation worker, and every settlement's town origin built at once on threads. Driven through the REAL shell on one
 ## form (`fennara_drive.py ... --shell desktop|phone res://tools/main_thread_drive.gd`): a 2048 x 1024 world of
 ## 40 075 km is generated through `EngineBridge.generate` (what the New world dialog calls), saved, and opened again
-## through `EngineBridge.load_save` (what File > Open calls). After each, the shell's own state is checked against the
+## through `DccApp.open_project_busy` (what the pickers, Recent worlds and Revert call; since 2026-12-01 it warms the
+## opened world on `EngineBridge.load_save_warmed`'s worker, and the drive checks every town origin was built there and
+## logs the longest frame while the open ran). After each, the shell's own state is checked against the
 ## engine read afresh, and a frame is taken at the fit (none at other zooms: the change moves no pixel, which
 ## `hang_repro.gd`'s texture digests show):
 ##   1. the map texture is up (`ViewportHost.map_view.texture`);
@@ -15,6 +17,9 @@ extends RefCounted
 ## `tools/hang_repro.gd`'s; this drive checks that what the map draws is still right.
 
 var _fails := 0
+## The longest gap between two frames while the open ran (ms): the main thread's longest stall.
+var _longest_frame := 0
+var _last_frame := 0
 
 
 func _check(ctx, what: String, cond: bool, detail: String = "") -> void:
@@ -86,9 +91,21 @@ func run(ctx) -> void:
 	await _checks(ctx, app, bridge, "GENERATE")
 	var path := OS.get_environment("APPDATA").path_join("mt_drive.zip")
 	bridge.save_project(path)
+	## 2026-12-01: opened the way every picker and Recent worlds open (`DccApp.open_project_busy`): under the busy
+	## overlay, the opened world warmed on `EngineBridge.load_save`'s worker before `world_loaded`.
 	var tO := Time.get_ticks_msec()
-	bridge.load_save(path)
-	ctx.log("open returned after %d ms" % (Time.get_ticks_msec() - tO))
+	_longest_frame = 0
+	_last_frame = Time.get_ticks_msec()
+	var tick := func():
+		var now := Time.get_ticks_msec()
+		_longest_frame = maxi(_longest_frame, now - _last_frame)
+		_last_frame = now
+	app.get_tree().process_frame.connect(tick)
+	var opened: bool = await app.open_project_busy(path)
+	app.get_tree().process_frame.disconnect(tick)
+	ctx.log("open returned %s after %d ms; longest frame during it %d ms" % [opened, Time.get_ticks_msec() - tO, _longest_frame])
+	var n_set: int = bridge.settlements().size()
+	_check(ctx, "OPEN: the opened world was warmed on the worker (every town origin built there)", opened and n_set > 0 and int(bridge.last_open_warmed) == n_set, "opened %s, %d origins warmed, %d settlements" % [opened, int(bridge.last_open_warmed), n_set])
 	await _settle(ctx, bridge)
 	await _checks(ctx, app, bridge, "OPEN")
 	ctx.log("RESULT %s" % ("PASS" if _fails == 0 else "FAIL (%d)" % _fails))

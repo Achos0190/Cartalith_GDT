@@ -586,6 +586,13 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### An opened world warmed on a worker, as a generate is (2026-12-01)
+
+- **What moved.** The shell's opens (`DccApp.open_project_busy`: both pickers, Recent worlds, Revert) go through `EngineBridge.load_save_warmed`: after `project_open` decoded the world, a worker runs `WorldGen.warm_open_caches` (`bank_site.rs`: the drawn river index, the town water and every settlement's town origin, i.e. `warm_town_origins`, into the caches the first live road read uses) while `generating` holds every caller off the engine and the busy overlay stays up; `world_loaded` waits on `open_warmed`. `load_save` itself is unchanged and synchronous (`_open_decode` + `_open_publish`, the probes' path); `busy_run` now awaits its work. Logged under `cartalith-gen` as the run `open warm`. No output moves, no section 7p switch, no golden touched.
+- **Same answers.** `tools/hang_repro.gd` (release extension, 40 075 km at 2048 x 1024, GPU on), base `1fcaa9ec` against new: every DIGEST line equal on seeds 123, 810621 and 4242 (boxes, colour and detail textures, roads, and after the open the roads, texture and boxes).
+- **Main thread, before and after** (this PC, single runs, a workspace `cargo test` compiling alongside). Headless, the open's first `get_roads_live`: 995 / 1 066 / 1 261 ms to 7 / 8 / 8 ms (seeds 123, 810621, 4242); the worker's warm takes 1.06 to 1.17 s instead. In the real shell (seed 123, desktop), the open's `world_loaded` handlers 2 758 ms to 2 124 ms and the longest frame while the open ran 3 304 ms to 2 247 ms; the colour texture in those handlers had been tracing the river network, which the warm now builds first. The rest of that frame (the colour texture and the handlers) is left: `OUTSTANDING_WORK.md`, Performance. Not measured on a handset.
+- **In the real shell** (`tools/main_thread_drive.gd`, now opening through `open_project_busy`): desktop 1600 x 900 and phone 450 x 975 (touch), `RESULT PASS`: the warm built all 57 origins on the worker, and after the open the map's roads are the engine's exact ones (59, none pending), its town boxes are `urban_layout_boxes()` (26), every settlement is on the map with labels. Frames opened on both forms: map, roads, markers and labels. Mutant: the warm skipped in `load_save_warmed` (`if false and ...`) KILLED (`-1 origins warmed`).
+
 ### UI copy pass, fourth, and `DCC_SHELL_SPEC.md` §11.1 (2026-12-01)
 
 Two OUTSTANDING rows closed, documentation and user-visible text only (no logic).

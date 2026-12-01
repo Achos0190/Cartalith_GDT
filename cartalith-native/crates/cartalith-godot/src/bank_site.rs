@@ -1059,11 +1059,31 @@ impl WorldGen {
             return Vec::new();
         }
         let Some(civ) = self.civ.as_ref() else { return Vec::new() };
-        self.warm_town_origins(civ);
+        let _ = self.warm_town_origins(civ);
         civ.settlements
             .iter()
             .map(|s| self.town_origin(s).map_or((s.placement.x as f64 + 0.5, s.placement.y as f64 + 0.5), |b| (b.at.0 + 0.5, b.at.1 + 0.5)))
             .collect()
+    }
+
+    /// **An opened world warmed the way a generate is** (2026-12-01; `warm_render_caches` is a generate's): builds the
+    /// drawn river index ([`Self::bank_index`]), the town water ([`Self::town_water`]) and every settlement's town
+    /// origin ([`Self::warm_town_origins`]) into the caches the first live road read ([`Self::town_anchors`]) reads,
+    /// so that read stops spending about 1 s of the main thread on them after an open of a 40 075 km world
+    /// (`hang_repro.gd`, STATUS "The main thread after a generate or an open"). Called by `EngineBridge.load_save`
+    /// on its own worker thread after `project_open`, while the bridge's `generating` gate keeps every other caller
+    /// off this object.
+    ///
+    /// Each cache is keyed on the live state and re-checked at read time, so a change between this call and the read
+    /// misses and rebuilds exactly as before: it can never publish a stale origin, and the answers are the ones the
+    /// unwarmed read computes (`hang_repro.gd` DIGEST lines). Pure Rust, no Godot object made, so it is safe on the
+    /// worker that holds this object; it must never run while another thread may use it. Answers how many origins it
+    /// built: 0 with `civ.bank_sites` off, no world or no drawn network (nothing to warm), or all already cached.
+    #[func]
+    fn warm_open_caches(&self) -> i64 {
+        let _run = crate::gen_watch::begin("open warm");
+        let Some(civ) = self.civ.as_ref() else { return 0 };
+        self.warm_town_origins(civ) as i64
     }
 
     /// **A generated way as the map draws it with `civ.bank_sites` on** (the owner's 2026-11-23 report): its
@@ -1426,10 +1446,11 @@ impl WorldGen {
     /// pure function of the shared world and the one settlement, so each entry is the one [`Self::town_origin_now`]
     /// would store, whatever the order; the cache's key is taken first, exactly as [`Self::town_origin`] takes it.
     /// With the switch off, no world, or no drawn network it stores nothing and [`Self::town_origin`] answers as
-    /// before. Must never store an origin under a key it was not built for.
-    fn warm_town_origins(&self, civ: &crate::CivData) {
+    /// before. Must never store an origin under a key it was not built for. Answers how many origins it built (0 when
+    /// every one was cached or nothing could be built), which [`Self::warm_open_caches`] reports.
+    fn warm_town_origins(&self, civ: &crate::CivData) -> usize {
         if !self.params.civ.bank_sites {
-            return;
+            return 0;
         }
         let key = self.origin_key();
         let missing: Vec<&cartalith_civ::NamedSettlement> = {
@@ -1440,12 +1461,12 @@ impl WorldGen {
             civ.settlements.iter().filter(|s| !c.1.contains_key(&(s.tid, s.placement.x, s.placement.y))).collect()
         };
         if missing.is_empty() {
-            return;
+            return 0;
         }
-        let Some(crate::WorldSource::Generated(ws)) = self.source.as_ref() else { return };
+        let Some(crate::WorldSource::Generated(ws)) = self.source.as_ref() else { return 0 };
         let t0 = std::time::Instant::now();
         crate::gen_watch::mark("town origins: drawn river index");
-        let Some((geom, index)) = self.bank_index() else { return };
+        let Some((geom, index)) = self.bank_index() else { return 0 };
         let t_bank = t0.elapsed();
         crate::gen_watch::mark("town origins: town water");
         let drawn = self.town_water();
@@ -1471,6 +1492,7 @@ impl WorldGen {
         for (s, o) in missing.iter().zip(got) {
             c.1.insert((s.tid, s.placement.x, s.placement.y), o);
         }
+        missing.len()
     }
 
     /// [`Self::town_origin`] computed afresh (no cache; the switch is the caller's test): [`origin_in`] on the live

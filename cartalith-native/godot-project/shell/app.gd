@@ -2802,7 +2802,10 @@ func _mount_busy_overlay() -> void:
 func busy_run(label: String, work: Callable) -> Variant:
 	if busy_overlay != null and is_instance_valid(busy_overlay) and busy_overlay.is_inside_tree():
 		return await busy_overlay.busy_run(label, work)
-	return work.call() if work.is_valid() else null
+	if not work.is_valid():
+		return null
+	## Awaited (2026-12-01): `work` may wait on a worker (`_load_project`'s open warm); a plain function returns at once.
+	return await work.call()
 
 ## `call_deferred` was not enough, and the difference is a hard crash rather
 ## than a cosmetic one. It runs at the end of the *current* idle frame, which
@@ -5605,9 +5608,14 @@ func _restore_project_documents() -> PackedStringArray:
 ## which never hid anything and are unaffected either way) can hide only once
 ## they know which surface -- the loaded world, or the one they were already
 ## showing -- the user should be looking at next.
-func _load_project(path: String) -> bool:
+##
+## `warm_on_worker` (2026-12-01): open through `EngineBridge.load_save_warmed` (the opened world warmed on a worker),
+## which `open_project_busy` asks for; this function then awaits it, and its own caller must too. `false` (the probes'
+## direct calls) opens through the synchronous `load_save` and never waits.
+func _load_project(path: String, warm_on_worker: bool = false) -> bool:
 	last_open_refusal = ""
-	if bridge.load_save(path):
+	var opened: bool = (await bridge.load_save_warmed(path)) if warm_on_worker else bridge.load_save(path)
+	if opened:
 		current_project_path = path
 		DccSettings.remember_project(path)
 		var notes := _restore_project_documents()
@@ -5684,7 +5692,7 @@ func _load_project(path: String) -> bool:
 ## `_load_project()`'s own success bool -- see that function's header for why
 ## it has one now, since the picker/welcome-screen callers are the reason.
 func open_recent_project(path: String) -> bool:
-	return _load_project(path)
+	return await _load_project(path)
 
 # -- §2.1 Project lifecycle ----------------------------------------------------
 #
@@ -6365,7 +6373,8 @@ func _write_project_busy(path: String, then: Callable = Callable(), include_lod_
 ## saw on the Pad 3 as a frozen welcome screen (about 10 s with no frame change; measured in
 ## `_pick_path()`'s comment). They now await this and still hide only on success.
 func open_project_busy(path: String) -> bool:
-	var ok: Variant = await busy_run("opening project…", _load_project.bind(path))
+	## 2026-12-01: the opened world is warmed on a worker under the overlay (`EngineBridge.load_save`'s `warm_on_worker`).
+	var ok: Variant = await busy_run("opening project…", _load_project.bind(path, true))
 	return ok is bool and ok
 
 ## ── Ruling HN (owner, 2026-11-23): an older world is offered towns on the bank, once ──

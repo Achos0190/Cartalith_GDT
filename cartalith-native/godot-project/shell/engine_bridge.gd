@@ -47,6 +47,9 @@ signal bank_params_changed()
 ## (`_market_poll`); `ViewportHost._on_roads_landed` reads the roads again, now exact.
 signal roads_landed()
 signal world_loaded()             ## A save or asset pack changed the world.
+## `load_save_warmed`'s worker finished warming the opened world (`WorldGen.warm_open_caches`); emitted on the main
+## thread (deferred from the worker) and awaited by `load_save_warmed` itself, never a caller's business.
+signal open_warmed()
 ## Counts the changes that hand the engine a DIFFERENT world (and so a fresh `InfraTools`): a generate, a save opened, a world
 ## closed, an import, a region resampled. Bumped before the signals fire. `world_loaded` alone cannot tell these from an applied
 ## asset pack, a fjord carve or a centring, which keep the world and its open Way/Route draft: a handler that must discard
@@ -3297,7 +3300,40 @@ func memory_bytes() -> int:
 ## save's terrain. `load_save` reads the save's own stored fields directly --
 ## no `generate` call is involved, so nothing here goes through the worker.
 ## Refused while `generating` (the worker holds `WorldGen`; see `settlements()`): answers false.
+## Synchronous (every probe calls it so); the shell's own opens use `load_save_warmed` below.
 func load_save(path: String) -> bool:
+	var ok := _open_decode(path)
+	if ok:
+		_open_publish()
+	return ok
+
+## **`load_save` with the opened world warmed on a worker** (2026-12-01, the open's slow first road read): after the
+## engine decoded the world, the drawn river index, the town water and every town origin are built on a worker
+## (`WorldGen.warm_open_caches`, as a generate's worker runs `warm_render_caches`), and `world_loaded` waits for
+## `open_warmed`, so the first live road read finds them cached instead of spending about 1 s of the main thread on a
+## 40 075 km world. While it runs `generating` is true (busy_kind "open"), so every wrapper and the map keep off the
+## engine and nothing drawn reads the new world early. **Every caller must `await` it** (the shell's
+## `DccApp.open_project_busy`, under the busy overlay). An extension without the binding opens as `load_save` does.
+func load_save_warmed(path: String) -> bool:
+	var ok := _open_decode(path)
+	if not ok:
+		return false
+	if _has("warm_open_caches"):
+		gen_log("open: the engine's open returned; warming the opened world on a worker")
+		busy_kind = "open"
+		generating = true
+		_thread = Thread.new()
+		_thread.start(_open_warm_worker)
+		await open_warmed
+		_thread.wait_to_finish()
+		_thread = null
+		generating = false
+	_open_publish()
+	return true
+
+## The engine half of an open (`project_open`, or the flat reader as its fallback) and the bridge's bookkeeping, up to
+## but not including `world_loaded`, which `_open_publish` emits. Answers whether a world was read.
+func _open_decode(path: String) -> bool:
 	# Mid-generation gate (caller-gate audit 2026-10-12): the worker holds `WorldGen`.
 	if generating:
 		return false
@@ -3374,19 +3410,33 @@ func load_save(path: String) -> bool:
 		## generated" although nothing was sculpted.
 		if last_open_restored.has("sculpt draft"):
 			sculpt_draft_changed.emit()
-		## A freshly opened world is by definition identical to what is on
-		## disk. The clear comes *after* the emit because Godot delivers
-		## signals synchronously, and the handler above sets the flag.
 		world_epoch += 1
-		gen_log("open: the engine's open returned; the main thread's world_loaded handlers start")
-		var _t_loaded := Time.get_ticks_msec()
-		world_loaded.emit()
-		gen_log("open: world_loaded handlers done after %d ms on the main thread" % (Time.get_ticks_msec() - _t_loaded))
-		_set_dirty(false)
-		## The dials moved to whatever the save carried, so anything reading
-		## `param_get` has to re-read them.
-		_read_param_table()
 	return ok
+
+## The shell half of a successful open: `world_loaded`, then the dirty flag cleared and the parameter table re-read.
+func _open_publish() -> void:
+	gen_log("open: the engine's open returned; the main thread's world_loaded handlers start")
+	var _t_loaded := Time.get_ticks_msec()
+	world_loaded.emit()
+	gen_log("open: world_loaded handlers done after %d ms on the main thread" % (Time.get_ticks_msec() - _t_loaded))
+	## A freshly opened world is by definition identical to what is on
+	## disk. The clear comes *after* the emit because Godot delivers
+	## signals synchronously, and the sculpt-draft handler sets the flag.
+	_set_dirty(false)
+	## The dials moved to whatever the save carried, so anything reading
+	## `param_get` has to re-read them.
+	_read_param_table()
+
+## Runs off the main thread for `load_save_warmed`: warms the opened world (`WorldGen.warm_open_caches`, pure
+## Rust, no node touched) and hands back to the main thread with `open_warmed`. Never call it on the main thread.
+func _open_warm_worker() -> void:
+	var n: int = world_gen.warm_open_caches()
+	last_open_warmed = n
+	open_warmed.emit.call_deferred()
+
+## How many town origins the last `load_save_warmed` built on its worker (`WorldGen.warm_open_caches`); -1 before
+## any such open. Read by `tools/main_thread_drive.gd` to see the warm ran.
+var last_open_warmed := -1
 
 ## `File ▸ Save project` / `Save as…` (`GUI_GAP_REGISTER.md` FI-01) — writes
 ## the current world to `path` as a `.zip` in the format

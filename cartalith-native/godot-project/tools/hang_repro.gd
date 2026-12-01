@@ -67,6 +67,12 @@ func _initialize() -> void:
 		var orr: Dictionary = w2.project_open(save_path)
 		var tO2 := Time.get_ticks_msec()
 		print("OPEN project_open ok=", orr.get("ok"), " ms=", tO2 - tO, " warnings=", orr.get("warnings"))
+		## 2026-12-01: what `EngineBridge.load_save(path, true)` runs on its worker before the map reads (absent on an
+		## older extension, whose open then pays it in the read below).
+		if w2.has_method("warm_open_caches"):
+			var nW: int = w2.warm_open_caches()
+			print("OPEN warm_open_caches (worker in the shell) ms=", Time.get_ticks_msec() - tO2, " origins=", nW)
+			tO2 = Time.get_ticks_msec()
 		var rr: Array = w2.get_roads_live()
 		var tO3 := Time.get_ticks_msec()
 		print("OPEN get_roads_live ms=", tO3 - tO2, " roads=", rr.size())

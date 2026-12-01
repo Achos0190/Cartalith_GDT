@@ -275,7 +275,11 @@ func busy_run(label: String, work: Callable) -> Variant:
 	for i in PAINT_FRAMES:
 		await get_tree().process_frame
 	work_started.emit(label)
-	var result: Variant = work.call() if work.is_valid() else null
+	## Awaited (2026-12-01): `work` may wait on an engine worker (an open's warm, `EngineBridge.load_save`) while the
+	## card keeps drawing; a plain function's value comes straight back.
+	var result: Variant = null
+	if work.is_valid():
+		result = await work.call()
 	work_finished.emit(label)
 	for i in SETTLE_FRAMES:
 		await get_tree().process_frame
