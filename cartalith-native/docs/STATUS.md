@@ -182,7 +182,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   25 km view. **This reverses one clause of the Ruling CI follow-up (2026-10-18), which had put the snow facing among
   the material decisions read from the grid** (pinned by `canopy_and_mottle.rs`, now
   `km_tile_snow_facing_reads_the_tile_gradient`); the grid-facing variant was measured too and fails at 512 and on one
-  seed at 2048 and 1024 (+0.186, +0.065). Owner to confirm. Deep-zoom tile digests of the three shipped looks
+  seed at 2048 and 1024 (+0.186, +0.065). Kept by the owner (Ruling IR, 2026-12-01). Deep-zoom tile digests of the three shipped looks
   re-baselined in `cel_toon.rs` (old values disclosed there). Bar 1b is read by `tests/lod_d4_ice_and_snow.rs::measure_the_aletsch_sheet` as the drawn snow
   (`CryoSample::snow_drawn`, jitter included) against pole-facing shade (`CryoSample::facing`, hemisphere-aware), band
   chosen by input temperature, within 0.5 °C strata, off the glacier (bar 2's population); the old reading was biased

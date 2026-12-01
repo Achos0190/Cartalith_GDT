@@ -48,7 +48,7 @@ GUI, then engine, then the LLM interface).
 - River realism RR milestones not yet built (verify against `STATUS.md`). `RIVER_REALISM_SCOPE.md`.
 - Lake balance: the owner's 51203 window not re-measured; removed share 93/65/65 % vs harness 74-90 % unexplained; never looked at windowed. `apply_lake_balance`. **Fable (owner, 2026-11-30).**
 - Multi-ridge orogenic belts (v2.36 multi-sheet belt, v2.35 junction fix): scheduled (Ruling AP), not built; scope into batches first. `RC_ENGINE_CHANGES.md` §6b.1-2; `cartalith-terrain` (no multi-sheet field exists). Fit-scale mountain breadth waits on it. **Fable (owner, 2026-11-30).**
-- GF-9: re-measured 2026-11-30 on today's worlds, **nothing switched on** (processes fail B1, B2, B4 on 5 of 5; construction G1 0 of 5, G2 2 of 5; karst and carve pass but sit behind the processes gate). **Owner:** the two questions in `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 re-measured on today's app worlds" (decouple karst/carve; keep B1/B2 as the processes' bar). `geology_processes`.
+- GF-9 (Ruling IR, 2026-12-01): **decouple karst and carve** from the processes gate (own switch; on once their bars hold), and **restate B1/B2** against today's worlds before re-judging the processes (re-measured 2026-11-30: processes fail B1, B2, B4 on 5 of 5; construction G1 0 of 5, G2 2 of 5; karst and carve pass). `geology_processes`, `GEOLOGY_FIRST_SCOPE.md` §7.
 - Landslip and pinnacle landforms (Ruling BG): write the scope first. No scope document exists.
 - Volcano gully spacing by type, depth capped by the cone (Ruling CO item 2; measure first). `EDIFICE_GULLY_SPACING_CELLS` (still 4 cells).
 - Edifice radius floor at Earth width (Ruling CO item 4; measure first, then options to the owner). `stamp_one_volcano` `rad_cells.max(2.0)`.
@@ -180,7 +180,5 @@ GUI, then engine, then the LLM interface).
 
 ## Owner questions still owed
 
-- **Glacier line in metres (Ruling IQ item 1, built `25193c6b`) glaciates MORE of a planet, not less:** on seed 810621 at 40 075 km the glacial pass's gate covers belt cells 23→39 % (0-20°), 24→49 % (20-45°), 35→71 % (45-90°), land 2.4→15 %, because planet belts stand 5-8 km high across their width (on an 800 km region it covers less: 9.7→6.6 %). The drawn snow follows temperature, so the white belts barely change; what moves is where glaciers carve. The drawn glacier layer and the glacial landmark still use the old share of the peak. Keep `passes.glacial_ela` on, and move the drawn glacier layer to the metres line too (it would draw more glacier on planets)? Default: keep it on, leave the drawn layer as is until you've seen frames (`docs/evidence/gully-snowline-iq-2026-12-01/`).
-- **Snow facing (2026-12-01, `615a593a`, STATUS "Owner to confirm"):** the snow-aspect fix makes a km-law tile take snow facing from its own drawn gradient, reversing the Ruling CI follow-up (2026-10-18) clause that made facing a grid-scale decision; the grid-facing alternative fails bar 1b at 512 and on one seed at 2048 and 1024. Keep the new per-tile facing? Default: yes. Frames `docs/evidence/snow-aspect-2026-11-30/` (judge whether x16 reads as speckle).
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling IC (2026-11-28); numbering kept from the rebuild, answered items removed.
 
