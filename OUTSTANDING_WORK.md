@@ -181,6 +181,7 @@ GUI, then engine, then the LLM interface).
 
 ## Owner questions still owed
 
+- **Glacier line in metres (Ruling IQ item 1, built `25193c6b`) glaciates MORE of a planet, not less:** on seed 810621 at 40 075 km the glacial pass's gate covers belt cells 23→39 % (0-20°), 24→49 % (20-45°), 35→71 % (45-90°), land 2.4→15 %, because planet belts stand 5-8 km high across their width (on an 800 km region it covers less: 9.7→6.6 %). The drawn snow follows temperature, so the white belts barely change; what moves is where glaciers carve. The drawn glacier layer and the glacial landmark still use the old share of the peak. Keep `passes.glacial_ela` on, and move the drawn glacier layer to the metres line too (it would draw more glacier on planets)? Default: keep it on, leave the drawn layer as is until you've seen frames (`docs/evidence/gully-snowline-iq-2026-12-01/`).
 - **Snow facing (2026-12-01, `615a593a`, STATUS "Owner to confirm"):** the snow-aspect fix makes a km-law tile take snow facing from its own drawn gradient, reversing the Ruling CI follow-up (2026-10-18) clause that made facing a grid-scale decision; the grid-facing alternative fails bar 1b at 512 and on one seed at 2048 and 1024. Keep the new per-tile facing? Default: yes. Frames `docs/evidence/snow-aspect-2026-11-30/` (judge whether x16 reads as speckle).
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling IC (2026-11-28); numbering kept from the rebuild, answered items removed.
 
