@@ -39,7 +39,7 @@ GUI, then engine, then the LLM interface).
 - City Viewer: a bay town's smoothed shore has no shallow band of its own. `urban_shore.gd`.
 - Ruling EX: `um_site_profile`'s half-cell river distance (golden-pinned; needs a re-baseline ruling); the Map view's suitability layer shows the frontage term off. `sample_bridge.rs`.
 - Town pins: a landmark hidden by Ruling FC still suppresses its generated icon at its cell. `PinMarker.KIND_ICON`.
-- Landmark M8, the four cultural kinds (temple, pilgrimage site, tomb, monument): **design drafted, awaiting the owner's approval** (Ruling IU item 10). `CULTURAL_LANDMARKS_DESIGN.md`: rules, build order CL-0..CL-5 and owner questions Q1-Q11 with defaults; nothing is built until Q1 is answered. `landmark.rs` `kinds()`.
+- Landmark M8, cultural kinds (Ruling IW, approved 2026-12-05): build CL-0 to CL-5 of `CULTURAL_LANDMARKS_DESIGN.md` with the owner's answers (separate Temple/Abbey/Monastery labels per Q11; an agent started 2026-12-05); then pilgrimage-site icon options for the owner to choose. `cartalith-civ/src/landmark.rs`.
 - Alignment-audit gaps (D29/H, history in `archive/ALIGNMENT_AUDIT.md`): economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
 
 ### Rivers, water and terrain generation
