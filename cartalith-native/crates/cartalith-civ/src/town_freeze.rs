@@ -104,7 +104,10 @@ use crate::urban_adapter::{
 /// `13` (2026-12-05, `OUTSTANDING_WORK.md` 2, with `urban_river_smooth` on): where the drawn curve runs on past the raw
 /// trace's end by less than the splice's gap, the river carried on to its sea joins where it first runs forward from
 /// the curve's end instead of doubling back to the raw end; with the switch off nothing moves.
-pub const URBAN_RULES_VERSION: u32 = 13;
+/// `14` (2026-12-06, Ruling IX point 2, with `urban_sheltered_surge` on beside `urban_coastal_setback`): a sheltered
+/// shore has a storm band of half `H_SURGE` (`cartalith_civ::setback::SHELTERED_SURGE_SHARE`), so a coastal market on
+/// low sheltered ground stands back as one on an exposed shore does; with the switch off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 14;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -205,6 +208,8 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         // Ruling HS: the two setback switches, as in effect (`PlaceOverrides::setback`).
         ("urban_coastal_setback", setback.is_some_and(|f| f.coast)),
         ("urban_floodplain_setback", setback.is_some_and(|f| f.river)),
+        // Ruling IX point 2: a sheltered shore's half surge band, as in effect (it rides the setback's fields).
+        ("urban_sheltered_surge", setback.is_some_and(|f| f.sheltered_surge)),
         // TL-5: the context's reals snapped to the digest's precision (`snap_world_inputs`).
         ("urban_snap_inputs", snap_inputs),
     ]

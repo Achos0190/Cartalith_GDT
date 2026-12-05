@@ -197,7 +197,7 @@ fn the_parallel_fixture_has_a_grain() {
 
 /// The hand-set fields of the setback fixture (see `fixtures`).
 fn setback_fields() -> crate::setback::SetbackFields {
-    crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M }
+    crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M, sheltered_surge: false }
 }
 
 /// Protects: TL-0's bar: [`URBAN_RULES_VERSION`] and the twelve fixture towns' canonical hashes are committed literals
@@ -221,6 +221,8 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// thirteenth, the bank river town with its inputs snapped to the digest's precision.
 /// v13 (2026-12-05, the sea reach's join) moves none of the thirteen: it acts only with `urban_river_smooth` on, where a
 /// drawn curve runs past a sea-carried river's raw end, which no fixture does.
+/// v14 (2026-12-06, Ruling IX point 2) moves none of the thirteen: it acts only with `urban_sheltered_surge` on, which
+/// no fixture's fields carry (`setback_fields`).
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
@@ -228,7 +230,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
     let want: (u32, [(&str, &str); 13]) = (
-        13,
+        14,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -379,14 +381,14 @@ fn site_hash_moves_on_each_world_input() {
     assert_ne!(site_hash(&c), h2, "a primary-path point");
 }
 
-/// Protects: the switch record: seventeen names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
-/// TL-5 `urban_snap_inputs`), read from the overrides as in effect, and a switch absent from an
+/// Protects: the switch record: eighteen names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
+/// TL-5 `urban_snap_inputs`, Ruling IX point 2 `urban_sheltered_surge`), read from the overrides as in effect, and a switch absent from an
 /// older recipe reads as off (scope §4.1, §7 MUST).
 #[test]
 fn switch_record_and_absent_as_off() {
     let o = app_switches();
     let r = switch_record(&o, true);
-    assert_eq!(r.len(), 17);
+    assert_eq!(r.len(), 18);
     assert_eq!(r.get("urban_snap_inputs"), Some(&false), "TL-5: off unless the overrides say so");
     assert_eq!(switch_record(&PlaceOverrides { snap_inputs: true, ..o }, true).get("urban_snap_inputs"), Some(&true));
     assert_eq!(r.get("civ_bank_origin"), Some(&false), "Ruling HM: no origin, not laid round the drawn edge");
@@ -394,6 +396,10 @@ fn switch_record_and_absent_as_off() {
     let fields = crate::setback::SetbackFields { coast: true, river: false, ..Default::default() };
     let sb = switch_record(&PlaceOverrides { setback: Some(&fields), ..o }, true);
     assert_eq!((sb.get("urban_coastal_setback"), sb.get("urban_floodplain_setback")), (Some(&true), Some(&false)));
+    // Ruling IX point 2: off with no fields and with fields that do not carry it; on only where the fields do.
+    assert_eq!((r.get("urban_sheltered_surge"), sb.get("urban_sheltered_surge")), (Some(&false), Some(&false)));
+    let half = crate::setback::SetbackFields { sheltered_surge: true, ..fields.clone() };
+    assert_eq!(switch_record(&PlaceOverrides { setback: Some(&half), ..o }, true).get("urban_sheltered_surge"), Some(&true));
     let moved = PlaceOverrides { origin: Some(crate::urban_adapter::BankOrigin { at: (1.0, 1.0), river_m: 90.0 }), ..o };
     assert_eq!(switch_record(&moved, true).get("civ_bank_origin"), Some(&true));
     assert_eq!(r.get("urban_wall_hug"), Some(&true));

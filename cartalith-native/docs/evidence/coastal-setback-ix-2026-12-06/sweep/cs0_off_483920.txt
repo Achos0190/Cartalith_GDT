@@ -1,0 +1,264 @@
+warning: variable does not need to be mutable
+   --> crates\cartalith-terrain\src\edifice_pits.rs:373:9
+    |
+373 |     let mut seed = |i: usize, closed: &mut [bool], heap: &mut BinaryHeap<Reverse<(u32, usize)>>| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-terrain` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-terrain` to apply 1 suggestion)
+warning: value assigned to `ord` is never read
+   --> crates\cartalith-vault\src\timelines.rs:212:21
+    |
+212 |                     ord[3] += 1;
+    |                     ^^^^^^^^^^^
+...
+279 |     flush_table!();
+    |     -------------- in this macro invocation
+    |
+    = help: maybe it is overwritten before being read?
+    = note: `#[warn(unused_assignments)]` (part of `#[warn(unused)]`) on by default
+    = note: this warning originates in the macro `flush_table` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: `cartalith-vault` (lib) generated 1 warning
+warning: function `dispatch_gpu_height` is never used
+    --> crates\cartalith-gpu\src\lib.rs:1941:4
+     |
+1941 | fn dispatch_gpu_height(
+     |    ^^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: function `dispatch_gpu_resistance` is never used
+    --> crates\cartalith-gpu\src\lib.rs:2040:4
+     |
+2040 | fn dispatch_gpu_resistance(
+     |    ^^^^^^^^^^^^^^^^^^^^^^^
+
+warning: `cartalith-gpu` (lib) generated 2 warnings
+   Compiling cartalith-engine v0.1.0 (C:\cw\cs_wt\cartalith-native\crates\cartalith-engine)
+   Compiling cartalith-urban v0.1.0 (C:\cw\cs_wt\cartalith-native\crates\cartalith-urban)
+warning: function `cpus_allowed_count` is never used
+    --> crates\cartalith-engine\src\lib.rs:2589:4
+     |
+2589 | fn cpus_allowed_count(status: &str) -> Option<usize> {
+     |    ^^^^^^^^^^^^^^^^^^
+     |
+     = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: field `run` is never read
+   --> crates\cartalith-engine\src\progress.rs:217:5
+    |
+214 | struct TraceRun {
+    |        -------- field in this struct
+...
+217 |     run: tracing::span::EnteredSpan,
+    |     ^^^
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-urban\src\riverbank.rs:161:9
+    |
+161 |     let mut push = |out: &mut Vec<Vec2>, p: Vec2| {
+    |         ----^^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+   Compiling cartalith-civ v0.1.0 (C:\cw\cs_wt\cartalith-native\crates\cartalith-civ)
+warning: `cartalith-engine` (lib) generated 2 warnings
+warning: variable does not need to be mutable
+   --> crates\cartalith-civ\src\name_style.rs:353:9
+    |
+353 |     let mut err = |line: usize, m: String, issues: &mut Vec<StyleIssue>| issues.push(StyleIssue { line, error: true, message: m });
+    |         ----^^^
+    |         |
+    |         help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-civ\src\lib.rs:8218:9
+     |
+8218 |     let mut push = |c: (usize, usize), out: &mut Vec<usize>| {
+     |         ----^^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: constant `SALT_BIOMES_FOR_TEST` is never used
+   --> crates\cartalith-civ\src\landmark\natural_kinds.rs:371:18
+    |
+371 | pub(super) const SALT_BIOMES_FOR_TEST: [u8; 3] = [crate::BIOME_DESERT, crate::BIOME_TROP_DRY, crate::BIOME_SHRUB];
+    |                  ^^^^^^^^^^^^^^^^^^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: `cartalith-urban` (lib) generated 1 warning (run `cargo fix --lib -p cartalith-urban` to apply 1 suggestion)
+warning: `cartalith-civ` (lib) generated 3 warnings (run `cargo fix --lib -p cartalith-civ` to apply 2 suggestions)
+   Compiling cartalith-godot v0.1.0 (C:\cw\cs_wt\cartalith-native\crates\cartalith-godot)
+warning: trailing semicolon in macro used in expression position
+    --> crates\cartalith-godot\src\project_bridge.rs:4666:27
+     |
+4666 |                   Err(e) => godot_warn!(
+     |  ___________________________^
+4667 | |                     "cartalith-godot: this project's vault.json could not be read ({e}); \
+4668 | |                      its links were left out of the opened project rather than merged. \
+4669 | |                      The links already in memory are untouched."
+4670 | |                 ),
+     | |_________________^
+     |
+     = warning: this was previously accepted by the compiler but is being phased out; it will become a hard error in a future release!
+     = note: for more information, see issue #79813 <https://github.com/rust-lang/rust/issues/79813>
+     = note: `#[warn(semicolon_in_expressions_from_non_local_macros)]` (part of `#[warn(future_incompatible)]`) on by default
+     = note: this warning originates in the macro `godot_warn` (in Nightly builds, run with -Z macro-backtrace for more info)
+
+warning: variable does not need to be mutable
+   --> crates\cartalith-godot\src\town_river_census.rs:302:17
+    |
+302 |             let mut moved: Vec<f64> = civ
+    |                 ----^^^^^
+    |                 |
+    |                 help: remove this `mut`
+    |
+    = note: `#[warn(unused_mut)]` (part of `#[warn(unused)]`) on by default
+
+warning: variable does not need to be mutable
+    --> crates\cartalith-godot\src\town_river_census.rs:2752:9
+     |
+2752 |     let mut pts = |eat: &mut dyn FnMut(u64), v: &[Vec2]| {
+     |         ----^^^
+     |         |
+     |         help: remove this `mut`
+
+warning: method `dir` is never used
+   --> crates\cartalith-godot\src\asset_store.rs:201:12
+    |
+184 | impl LibraryStore {
+    | ----------------- method in this implementation
+...
+201 |     pub fn dir(&self) -> &Path {
+    |            ^^^
+    |
+    = note: `#[warn(dead_code)]` (part of `#[warn(unused)]`) on by default
+
+warning: method `preview_patch` is never used
+    --> crates\cartalith-godot\src\paint_bridge.rs:1225:12
+     |
+ 482 | impl PaintEditor {
+     | ---------------- method in this implementation
+...
+1225 |     pub fn preview_patch(&self, gw: usize, gh: usize) -> Option<PreviewPatch> {
+     |            ^^^^^^^^^^^^^
+
+warning: function `is_new_world_rule` is never used
+    --> crates\cartalith-godot\src\params.rs:2154:8
+     |
+2154 | pub fn is_new_world_rule(key: &str) -> bool {
+     |        ^^^^^^^^^^^^^^^^^
+
+warning: function `grain_lattice` is never used
+    --> crates\cartalith-godot\src\render.rs:7009:15
+     |
+7009 | pub(crate) fn grain_lattice(f: f64, gs: GrainScale) -> (f64, f64) {
+     |               ^^^^^^^^^^^^^
+
+warning: function `land_grain` is never used
+    --> crates\cartalith-godot\src\render.rs:7156:15
+     |
+7156 | pub(crate) fn land_grain(a: &TerrainAppearance, x: f64, y: f64, gw: usize, grain: Option<GrainScale>) -> (f64, f64, f64) {
+     |               ^^^^^^^^^^
+
+warning: function `lake_color` is never used
+    --> crates\cartalith-godot\src\render.rs:9179:4
+     |
+9179 | fn lake_color(a: &TerrainAppearance, t: f64, n_low: f64, vig: f64) -> Rgb {
+     |    ^^^^^^^^^^
+
+warning: method `pixel` is never used
+     --> crates\cartalith-godot\src\render.rs:11018:12
+      |
+10943 | impl BakeFields {
+      | --------------- method in this implementation
+...
+11018 |     pub fn pixel(&self, ctx: &RenderCtx, gx: f64, gy: f64) -> (f64, f64, f64) {
+      |            ^^^^^
+
+warning: field `repainted` is never read
+     --> crates\cartalith-godot\src\render.rs:12041:9
+      |
+12040 | pub struct RiverPost {
+      |            --------- field in this struct
+12041 |     pub repainted: usize,
+      |         ^^^^^^^^^
+
+warning: function `add_tile_furrows` is never used
+     --> crates\cartalith-godot\src\render.rs:13447:8
+      |
+13447 | pub fn add_tile_furrows(ctx: &RenderCtx, data: &mut [f32], w: usize, h: usize, pad: usize, bounds: TileBounds) {
+      |        ^^^^^^^^^^^^^^^^
+
+warning: function `shore_depth_forced` is never used
+     --> crates\cartalith-godot\src\render.rs:15433:8
+      |
+15433 | pub fn shore_depth_forced(field: &[f32], class: &[u8], fill: &[f32], rain: &[f32], forced: Option<&[u8]>, gw: usize, gh: usize, s...
+      |        ^^^^^^^^^^^^^^^^^^
+
+warning: function `ref_fit_ppc` is never used
+    --> crates\cartalith-godot\src\river_stroke.rs:1339:8
+     |
+1339 | pub fn ref_fit_ppc(gw: usize, gh: usize) -> f32 {
+     |        ^^^^^^^^^^^
+
+warning: method `is_empty` is never used
+   --> crates\cartalith-godot\src\undo.rs:150:12
+    |
+132 | impl ColumnSnapshot {
+    | ------------------- method in this implementation
+...
+150 |     pub fn is_empty(&self) -> bool {
+    |            ^^^^^^^^
+
+warning: method `drawn_box` is never used
+    --> crates\cartalith-godot\src\urban_bridge.rs:1044:8
+     |
+ 908 | impl WorldGen {
+     | ------------- method in this implementation
+...
+1044 |     fn drawn_box(&self, ctx: &urban_adapter::UrbanContext, rules: Option<&urban_adapter::Rules>) -> (f64, f64) {
+     |        ^^^^^^^^^
+
+warning: `cartalith-godot` (lib test) generated 16 warnings (run `cargo fix --lib -p cartalith-godot --tests` to apply 2 suggestions)
+    Finished `test` profile [optimized + debuginfo] target(s) in 1m 53s
+     Running unittests src\lib.rs (C:/cw/cs_target\debug\deps\cartalith_godot-4fde65f2a2f07d2d.exe)
+
+running 1 test
+test town_river_census::cs0_hazard_census ... CS0 params from C:/cw/cs_runs/off_sheltered.txt: 1 set, refused []
+CS0 params from the dump's header: 173 of 173 set
+CS0 seed 483920 at 2048x1311: 245 settlements; cell heights differing from the probe's: 0; sea 0.4200, peak 5407 m, 390.6 m a cell, lattice 8 m
+CS0 checks: box-to-grid transform vs the census's market offset, worst 0.00 m; lattice sea vs DrawnWater here: 0 of 1317715 samples differ
+CS0 coast seed 483920 at 2048: towns 72; classes a 16 b 42 c 2 d 12 (c with safe ground in the cap: 2); with a reason (the rule moves the core, or holds it back) 19, of them the rule moves the core 9; reasons [surge, cliff, marsh/flood] [6, 1, 7]; height reason splits the land within the cap 62; cell fields vary within the cap 34
+CS0 coast sweep H 4 m: a 16 b 42 c 2 d 12
+CS0 coast sweep H 6 m: a 17 b 29 c 15 d 11
+CS0 coast sweep H 8 m: a 20 b 16 c 28 d 8
+CS0 coast sweep H 4 m, input 1 (no surge band on a sheltered shore): a 16 b 42 c 2 d 12
+CS0 coast sweep H 6 m, input 1 (no surge band on a sheltered shore): a 17 b 29 c 15 d 11
+CS0 coast sweep H 8 m, input 1 (no surge band on a sheltered shore): a 20 b 16 c 28 d 8
+HS coast seed 483920 at 2048: recorded set-back towns 20; set back without a reason 12 ["#5 633 m", "#101 540 m", "#137 1128 m", "#141 898 m", "#146 815 m", "#157 761 m", "#184 930 m", "#186 1038 m", "#201 1208 m", "#216 955 m", "#222 891 m", "#240 783 m"]; body past its setback + 23 m 0 []; housing guard refusals 2
+CS0 coast market to the water, m: n 72 min 20 p10 87 median 94 p90 815 max 1208; in-box relief, m: n 72 min 7 p10 27 median 80 p90 174 max 500
+CS0 coast, section 3.2 input 1 (no surge band on a sheltered shore): a 16 b 42 c 2 d 12
+CS0 river seed 483920 at 2048: towns 188; classes a 19 b 60 c 52 d 57 (c with safe ground in the cap: 37); with a reason (the rule moves the core, or holds it back) 78, of them the rule moves the core 61; reasons [floodplain, -, wetland] [65, 0, 48]; height reason splits the land within the cap 163; cell fields vary within the cap 151
+CS0 river sweep H 2 m: a 19 b 60 c 52 d 57
+CS0 river sweep H 4 m: a 19 b 56 c 56 d 57
+CS0 river sweep H 8 m: a 19 b 53 c 59 d 57
+HS river seed 483920 at 2048: recorded set-back towns 62; set back without a reason 17 ["#10 211 m", "#19 198 m", "#22 545 m", "#27 140 m", "#30 353 m", "#33 788 m", "#132 315 m", "#147 823 m", "#155 138 m", "#158 443 m", "#162 898 m", "#164 228 m", "#178 324 m", "#179 194 m", "#185 126 m", "#210 177 m", "#221 138 m"]; body past its setback + 23 m 0 []; housing guard refusals 0
+CS0 river market to the water, m: n 188 min 19 p10 32 median 43 p90 416 max 898; in-box relief, m: n 188 min 0 p10 18 median 122 p90 647 max 787
+CS0 river, section 3.4's terrace walk at H_FLOOD 2 m: applies to 52, a terrace found 17; distance from the market, m: n 17 min 4 p10 8 median 24 p90 436 max 480
+CS0 river, section 3.4's terrace walk at H_FLOOD 4 m: applies to 52, a terrace found 14; distance from the market, m: n 14 min 8 p10 12 median 84 p90 392 max 452
+CS0 river, section 3.4's terrace walk at H_FLOOD 8 m: applies to 52, a terrace found 13; distance from the market, m: n 13 min 12 p10 12 median 184 p90 424 max 492
+CS0 quays: 40, over 23 m from the drawn sea 14; quay gap, m: n 40 min 7 p10 14 median 20 p90 499 max 1269; badged harbours with sea in the box: 15, nearest street or building over 23 m 5
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1569 filtered out; finished in 7.71s
+

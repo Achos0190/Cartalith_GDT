@@ -806,7 +806,7 @@ impl MarketSnap {
         }
         if c.setback {
             let p = &self.params;
-            let f = std::sync::Arc::new(cartalith_civ::setback::SetbackFields::build(&self.field, &self.flow, &c.w.temperature, &c.w.rainfall, &self.water_bodies, self.gw, self.gh, self.sea_level, c.w.world, self.map_width_km, p.peak_m, p.urban_coastal_setback, p.urban_floodplain_setback));
+            let f = std::sync::Arc::new(cartalith_civ::setback::SetbackFields::build(&self.field, &self.flow, &c.w.temperature, &c.w.rainfall, &self.water_bodies, self.gw, self.gh, self.sea_level, c.w.world, self.map_width_km, p.peak_m, crate::town_water::setback_switches(p)));
             self.setback = Some(f.clone());
             out.setback = Some(f);
         }
@@ -2464,7 +2464,7 @@ mod tests {
     fn warm_builds_what_the_in_place_path_builds() {
         let (mut snap, w_in, water_bodies) = warm_world();
         let expected_water = crate::town_water::build_town_water(&w_in).expect("the in-place drawn water");
-        let sb = |p: &cartalith_engine::WorldParams| cartalith_civ::setback::SetbackFields::build(&snap.field, &snap.flow, w_in.temperature, w_in.rainfall, &water_bodies, snap.gw, snap.gh, snap.sea_level, false, snap.map_width_km, p.peak_m, p.urban_coastal_setback, p.urban_floodplain_setback);
+        let sb = |p: &cartalith_engine::WorldParams| cartalith_civ::setback::SetbackFields::build(&snap.field, &snap.flow, w_in.temperature, w_in.rainfall, &water_bodies, snap.gw, snap.gh, snap.sea_level, false, snap.map_width_km, p.peak_m, crate::town_water::setback_switches(p));
         let expected_setback = sb(&snap.params);
         // The controls: each input the job carries is one the answer depends on.
         let no_forced = crate::town_water::build_town_water(&crate::town_water::WaterIn { forced: None, ..w_in }).expect("water");

@@ -6,7 +6,7 @@ use super::*;
 
 /// Test helper: a land cell far from the sea (500 m), 50 m up, exposed, with no cliff, flood, wetland or landform reason: every bit off, so a test turns exactly one on.
 fn cell() -> LandCell {
-    LandCell { sea_m: 500.0, ground_m: 50.0, exposed: true, h_surge_m: H_SURGE_M, cliff_m: f64::INFINITY, flood: 0.0, wetland: false, landform: 0 }
+    LandCell { sea_m: 500.0, ground_m: 50.0, exposed: true, h_surge_m: H_SURGE_M, sheltered_surge_m: None, cliff_m: f64::INFINITY, flood: 0.0, wetland: false, landform: 0 }
 }
 
 /// Protects: the surge bit is set only for ground below 4 m within 100 m of an exposed sea (3.99 m and 100 m in, 4.0 m
@@ -18,6 +18,18 @@ fn surge_is_low_ground_within_a_hundred_metres_of_an_exposed_sea() {
     assert_eq!(land_bits(&LandCell { sea_m: 100.01, ..low }), 0, "past 100 m");
     assert_eq!(land_bits(&LandCell { ground_m: 4.0, ..low }), 0, "4 m is above the band");
     assert_eq!(land_bits(&LandCell { exposed: false, ..low }), 0, "a sheltered shore has no surge band (Ruling HS)");
+}
+
+/// Protects: Ruling IX point 2: with a sheltered band given, ground under it within 100 m of a sheltered sea has the
+/// surge bit (1.99 m under a 2 m band in; 2.0 m out; 100.01 m out), and an exposed shore still reads the full height
+/// (3.99 m in), never the sheltered one.
+#[test]
+fn a_sheltered_shore_reads_its_own_surge_band() {
+    let sheltered = LandCell { sea_m: 100.0, ground_m: 1.99, exposed: false, sheltered_surge_m: Some(2.0), ..cell() };
+    assert_eq!(land_bits(&sheltered), SURGE);
+    assert_eq!(land_bits(&LandCell { ground_m: 2.0, ..sheltered }), 0, "2 m is above a 2 m band");
+    assert_eq!(land_bits(&LandCell { sea_m: 100.01, ..sheltered }), 0, "past 100 m");
+    assert_eq!(land_bits(&LandCell { exposed: true, ground_m: 3.99, ..sheltered }), SURGE, "exposed: the full 4 m");
 }
 
 /// Protects: the cliff, marsh, floodplain and wetland bits at their boundaries: a cliff within 50 m and not at 50.5 m, flood
@@ -70,7 +82,13 @@ fn world(ocean: bool) -> (Vec<f32>, Vec<u8>) {
 
 /// Test helper: the setback context for the `world` fixture over a 77 by 57 town raster of 22 m cells with sea from row 40, exposed or sheltered by `ocean`.
 fn ctx(ocean: bool) -> SetbackCtx {
-    let (field, wb) = world(ocean);
+    ctx_with(ocean, false, 0.4205)
+}
+
+/// [`ctx`] with `urban_sheltered_surge` as given and the land at field height `land` (0.4205: 0.5 m above the sea).
+fn ctx_with(ocean: bool, sheltered_surge: bool, land: f32) -> SetbackCtx {
+    let (mut field, wb) = world(ocean);
+    field.iter_mut().filter(|v| **v > 0.42).for_each(|v| *v = land);
     let w = UrbanWorld {
         field: &field,
         flow: &[],
@@ -86,7 +104,7 @@ fn ctx(ocean: bool) -> SetbackCtx {
         river_kind_from_map: false,
         map_water: None,
     };
-    let f = SetbackFields { coast: true, river: true, flood: vec![0.0; 64 * 64], wetland: vec![0; 64 * 64], landform: vec![0; 64 * 64], metres_per_unit: 1000.0, h_surge_m: H_SURGE_M };
+    let f = SetbackFields { coast: true, river: true, flood: vec![0.0; 64 * 64], wetland: vec![0; 64 * 64], landform: vec![0; 64 * 64], metres_per_unit: 1000.0, h_surge_m: H_SURGE_M, sheltered_surge };
     // The town's own raster: 77 x 57 cells of 22 m, sea from row 40 (as the host's water context would say).
     let mut open = vec![0u8; 77 * 57];
     open[40 * 77..].iter_mut().for_each(|v| *v = 1);
@@ -109,4 +127,19 @@ fn the_raster_reads_the_surge_band_on_an_exposed_shore_and_none_on_a_sheltered_o
     assert!((sc.ground_m[30 * 77 + 38] - 0.5).abs() < 1e-3, "flat land 0.5 m up: {}", sc.ground_m[30 * 77 + 38]);
     let sheltered = ctx(false);
     assert!(sheltered.bits.iter().all(|&b| b & SURGE == 0), "no ocean in front: no surge band");
+}
+
+/// Protects: Ruling IX point 2 through `setback_ctx` (`urban_sheltered_surge`): on a sheltered shore land 1.9 m up
+/// (under half of 4 m) has the surge band out to 100 m with the switch on and none with it off; land 2.1 m up has
+/// none either way there, though an exposed shore still bands it (under the full 4 m); and the switch moves nothing
+/// on an exposed shore. The 2 m line between 1.9 and 2.1 is the literal half of the literal 4.
+#[test]
+fn a_sheltered_shore_takes_half_the_surge_height_with_its_switch() {
+    let at = |sc: &SetbackCtx, j: usize| sc.bits[j * 77 + 38];
+    let low = ctx_with(false, true, 0.4219);
+    assert_eq!((at(&low, 35), at(&low, 34)), (SURGE, 0), "1.9 m up, sheltered, switch on: banded to 100 m");
+    assert!(ctx_with(false, false, 0.4219).bits.iter().all(|&b| b & SURGE == 0), "switch off: Ruling HS, no band");
+    assert!(ctx_with(false, true, 0.4221).bits.iter().all(|&b| b & SURGE == 0), "2.1 m up is above half of 4 m");
+    assert_eq!(at(&ctx_with(true, true, 0.4221), 35), SURGE, "exposed: 2.1 m is under the full 4 m");
+    assert_eq!(ctx_with(true, true, 0.4205).bits, ctx(true).bits, "the switch moves nothing on an exposed shore");
 }

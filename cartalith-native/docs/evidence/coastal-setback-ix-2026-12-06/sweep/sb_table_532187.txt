@@ -1,0 +1,6 @@
+23 village 495 | set back 77 m (cliff edge) | set back 77 m (cliff edge) | set back 77 m (storm surge, cliff edge) | set back 77 m (storm surge, cliff edge) | housed 499/495 499/495 499/495 499/495
+towns that differ: 1 of 43
+off/w532187_2048.jsonl coast records 3 refused 0
+h4/w532187_2048.jsonl coast records 3 refused 0
+h6/w532187_2048.jsonl coast records 3 refused 0
+h8/w532187_2048.jsonl coast records 3 refused 0

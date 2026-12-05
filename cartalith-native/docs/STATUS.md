@@ -57,6 +57,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 - **Towns:** `urban_wall_hug`, `urban_river_kind_map`, `urban_riverbank`, `urban_street_village`, `urban_market_scale`,
   `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
+  `urban_sheltered_surge` (hidden, Ruling IX),
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
@@ -293,7 +294,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   street villages (`urban_street_village`), markets sit on their roads' bank and scale with the town
   (`urban_market_road_bank`, `urban_market_scale`), walls are taut and hug the built-up area (`urban_wall_hug`, Ruling
   FE), and a shore wall follows the drawn shore with no staircase. Coastal and floodplain towns keep a setback when the
-  ground gives a reason (`urban_coastal_setback`, `urban_floodplain_setback`, Ruling HS, with HZ's crossing guard).
+  ground gives a reason (`urban_coastal_setback`, `urban_floodplain_setback`, Ruling HS, with HZ's crossing guard;
+  Ruling IX's changes are under "Ruling IX" below).
   Towns of a grain lay out with parallel streets (`urban_parallel_streets`, hidden; Ruling IB, PS-1, PS-2, PS-7).
   Deep burgage plots stay a prototype (`urban_burgage`, off).
 - **The town look.** Teardrop pins at every zoom (Ruling FF), shown inside a town only when the town itself can be seen
@@ -707,6 +709,27 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Ruling IX: the coastal setback's three points (2026-12-06)
+
+Evidence for all of it: `docs/evidence/coastal-setback-ix-2026-12-06/` (its `README.md` says how each piece was run).
+`COASTAL_SETBACK_RESEARCH.md` section 9 has the tables.
+
+- **Point 1 (a reason-free coastal market comes to the water): already built** as Ruling HS's `coast_market`
+  (`cartalith_urban::setback`), which acts for every town whose box holds sea by the badge's 2 % test, badged or not.
+  Re-measured on today's seed 483920 at 2 048 x 1 311: 42 of 72 coastal towns have their market at the water with no
+  reason, 20 carry a recorded reason, and the census still lists 12 as "set back without a reason": 5 laid round
+  their river's bank (one of them, #5, a badged hamlet whose coastal layout the housing guard refused) and 7 unbadged
+  hamlets whose box holds under 2 % sea. Their markets stand 540 to 1 208 m from that sea, past the rule's 600 m cap
+  for all but #101 (540 m). Nothing was built for it; whether a box under 2 % sea should count as coastal is
+  `OUTSTANDING_WORK.md` 2b (c).
+- **Point 2 (a sheltered shore takes half `H_SURGE`): built**, behind the hidden `urban_sheltered_surge`
+  (`cartalith_civ::setback::SHELTERED_SURGE_SHARE` 0.5, `land_bits`; rules version 14). `H_SURGE` was swept at 4, 6
+  and 8 m (`CS_H_SURGE`, a sweep-only override, removed): coastal records 20, 31 and 43 of 72 on seed 483920 and 3, 3
+  and 3 of 5 on the owner's 532187; surge alone sets back 11, 22 and 34 of the 72 (15, 31 and 47 %), each to 82-121 m
+  from its sea. The frames (`sweep_frames.png`, opened) show the same low shore for towns that flip and towns that do
+  not, and at 8 m a bare strip between #27 and its sea; 4 m gives the share the research's text expects (5-6 of 36),
+  so the value stays **4 m**. The half band itself, at 4 m: one town's record gains the surge reason (#27, already
+  set back 77 m for its cliff) and no market moves in either world. 14 named mutants killed.
 ### Ruling IU item 4: scoria cones whose floor exceeds 5 km are not stamped (2026-12-05)
 
 `volc.cinder_floor_cull` (hidden; on in `params::defaults`, off in `WorldParams::defaults` and for a save without the key; inert

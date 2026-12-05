@@ -1,0 +1,31 @@
+27 hamlet 144 | set back 77 m (cliff edge) | set back 77 m (storm surge, cliff edge) | set back 99 m (storm surge, cliff edge) | set back 121 m (storm surge, cliff edge) | housed 400/400 400/400 395/400 395/400
+28 hamlet 176 | - | - | set back 104 m (storm surge) | set back 104 m (storm surge) | housed 400/400 400/400 400/400 400/400
+38 hamlet 129 | - | - | set back 104 m (storm surge) | set back 104 m (storm surge) | housed 400/400 400/400 400/400 400/400
+110 hamlet 0 | - | - | set back 104 m (storm surge) | set back 104 m (storm surge) | housed 400/400 400/400 400/400 400/400
+114 hamlet 0 | set back 167 m (marsh or flood) | set back 167 m (marsh or flood) | set back 167 m (marsh or flood) | set back 167 m (storm surge, marsh or flood) | housed 400/400 400/400 400/400 400/400
+117 hamlet 0 | - | - | - | set back 95 m (storm surge) | housed 400/400 400/400 400/400 400/400
+118 hamlet 0 | - | - | - | set back 104 m (storm surge) | housed 400/400 400/400 400/400 400/400
+126 hamlet 0 | - | - | - | set back 108 m (storm surge) | housed 400/400 400/400 400/400 400/400
+128 hamlet 0 | - | - | - | set back 104 m (storm surge) | housed 400/400 400/400 400/400 400/400
+136 hamlet 0 | - | - | set back 95 m (storm surge) | set back 108 m (storm surge) | housed 395/400 395/400 400/400 400/400
+139 hamlet 0 | - | - | set back 104 m (storm surge) | set back 104 m (storm surge) | housed 400/400 400/400 432/400 432/400
+155 hamlet 0 | - | - | - | set back 104 m (storm surge) | housed 473/400 473/400 473/400 400/400
+161 hamlet 0 | - | - | set back 104 m (storm surge) | set back 104 m (storm surge) | housed 400/400 400/400 400/400 400/400
+162 hamlet 0 | - | - | - | set back 82 m (storm surge) | housed 400/400 400/400 400/400 400/400
+169 hamlet 0 | - | - | set back 104 m (storm surge) | set back 104 m (storm surge) | housed 400/400 400/400 400/400 400/400
+179 hamlet 0 | set back 55 m (marsh or flood) | set back 55 m (marsh or flood) | set back 99 m (storm surge, marsh or flood) | set back 214 m (storm surge, marsh or flood) | housed 395/400 395/400 395/400 400/400
+181 hamlet 0 | - | - | set back 99 m (storm surge) | set back 121 m (storm surge) | housed 400/400 400/400 400/400 400/400
+185 hamlet 0 | - | - | set back 108 m (storm surge) | set back 108 m (storm surge) | housed 390/400 390/400 400/400 400/400
+196 hamlet 0 | - | - | set back 95 m (storm surge) | set back 108 m (storm surge) | housed 400/400 400/400 400/400 400/400
+198 hamlet 0 | - | - | - | set back 104 m (storm surge) | housed 400/400 400/400 400/400 400/400
+202 hamlet 0 | - | - | - | set back 108 m (storm surge) | housed 400/400 400/400 400/400 400/400
+210 hamlet 0 | - | - | - | set back 95 m (storm surge) | housed 400/400 400/400 400/400 400/400
+213 hamlet 0 | - | - | set back 82 m (storm surge) | set back 104 m (storm surge) | housed 499/400 499/400 499/400 499/400
+229 hamlet 0 | - | - | - | set back 95 m (storm surge) | housed 400/400 400/400 400/400 400/400
+239 hamlet 0 | - | - | - | set back 104 m (storm surge) | housed 400/400 400/400 400/400 400/400
+244 hamlet 0 | - | - | - | set back 104 m (storm surge) | housed 400/400 400/400 400/400 400/400
+towns that differ: 26 of 245
+off/w483920_2048.jsonl coast records 20 refused 2
+h4/w483920_2048.jsonl coast records 20 refused 2
+h6/w483920_2048.jsonl coast records 31 refused 2
+h8/w483920_2048.jsonl coast records 43 refused 2

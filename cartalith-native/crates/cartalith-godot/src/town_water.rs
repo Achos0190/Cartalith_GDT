@@ -117,6 +117,13 @@ pub(crate) fn build_town_water(i: &WaterIn) -> Option<std::sync::Arc<DrawnWater>
     DrawnWater::new(std::sync::Arc::from(b.classification), shore, gw, gh, i.sea_level).map(std::sync::Arc::new)
 }
 
+/// **The setback's switches as the parameters hold them** (`cartalith_civ::setback::SetbackSwitches`): the one place
+/// a `WorldParams` field becomes a setback switch, read by [`WorldGen::setback_fields`], its cache key and the
+/// markers' job (`bank_site::BankSnap::warm`), so the three cannot disagree. Must never read a switch from anywhere else.
+pub(crate) fn setback_switches(p: &cartalith_engine::WorldParams) -> cartalith_civ::setback::SetbackSwitches {
+    cartalith_civ::setback::SetbackSwitches { coast: p.urban_coastal_setback, river: p.urban_floodplain_setback, sheltered_surge: p.urban_sheltered_surge }
+}
+
 impl WorldGen {
     /// The map's drawn lake and sea for the world as it stands ([`DrawnWater`]), cached under `drawn_water_key` (one
     /// priority flood and one shore pass per world state). `None` before a world and for a loaded save, which lays
@@ -169,16 +176,16 @@ impl WorldGen {
         let (Some(WorldSource::Generated(ws)), Some(civ)) = (self.source.as_ref(), self.civ.as_ref()) else { return None };
         let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
         let f = std::sync::Arc::new(cartalith_civ::setback::SetbackFields::build(
-            &ws.field, &ws.flow_discharge, &ws.temperature, &ws.rainfall, &civ.water_bodies, gw, gh, self.sea_level, self.world, self.map_width_km, self.params.peak_m, self.params.urban_coastal_setback, self.params.urban_floodplain_setback,
+            &ws.field, &ws.flow_discharge, &ws.temperature, &ws.rainfall, &civ.water_bodies, gw, gh, self.sea_level, self.world, self.map_width_km, self.params.peak_m, setback_switches(&self.params),
         ));
         *self.setback_cache.borrow_mut() = Some((key, f.clone()));
         Some(f)
     }
 
-    /// [`Self::setback_fields`]' cache key, `None` with both switches off (every town is laid out as before).
+    /// [`Self::setback_fields`]' cache key (every switch of [`setback_switches`] is in it), `None` with both switches off (every town is laid out as before).
     pub(crate) fn setback_key(&self) -> Option<String> {
-        let (coast, river) = (self.params.urban_coastal_setback, self.params.urban_floodplain_setback);
-        (coast || river).then(|| format!("{};p{};{coast}{river}", self.drawn_water_key(), self.params.peak_m.to_bits()))
+        let sw = setback_switches(&self.params);
+        (sw.coast || sw.river).then(|| format!("{};p{};{sw:?}", self.drawn_water_key(), self.params.peak_m.to_bits()))
     }
 
     /// [`Self::setback_fields`]' cache for `key` ([`Self::setback_key`]), read and never built.
@@ -196,6 +203,24 @@ impl WorldGen {
 /// Tests of the drawn-water point test against the deep-zoom tiles' own water mask. Test code only.
 #[cfg(test)]
 mod tests {
+    /// Protects: [`super::setback_switches`] hands each parameter to its own switch: with exactly one parameter on,
+    /// exactly that switch is on (a swapped or dropped field turns one row red), and `WorldParams::defaults` has
+    /// every one off.
+    #[test]
+    fn each_setback_parameter_reaches_its_own_switch() {
+        use cartalith_civ::setback::SetbackSwitches as S;
+        let base = cartalith_engine::WorldParams::defaults(8, 8, 1);
+        assert_eq!(super::setback_switches(&base), S::default(), "the parity boundary: all off");
+        let on = |f: fn(&mut cartalith_engine::WorldParams)| {
+            let mut p = base.clone();
+            f(&mut p);
+            super::setback_switches(&p)
+        };
+        assert_eq!(on(|p| p.urban_coastal_setback = true), S { coast: true, ..S::default() });
+        assert_eq!(on(|p| p.urban_floodplain_setback = true), S { river: true, ..S::default() });
+        assert_eq!(on(|p| p.urban_sheltered_surge = true), S { sheltered_surge: true, ..S::default() });
+    }
+
     use super::*;
     use crate::{lod_bridge, sea_live_bridge};
 

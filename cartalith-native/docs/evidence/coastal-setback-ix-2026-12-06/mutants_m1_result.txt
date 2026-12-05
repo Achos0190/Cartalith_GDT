@@ -1,0 +1,19 @@
+CONTROL cartalith-civ --lib -- setback town_freeze -> GREEN
+CONTROL cartalith-godot --lib -- the_setback_riders each_setback_parameter -> GREEN
+CONTROL cartalith-godot --test params_mapping -> GREEN
+CONTROL cartalith-godot --test params_mapping --test param_catalogue -> GREEN
+share_0.6 -> KILLED
+share_0.4 -> KILLED
+band_swapped -> KILLED
+band_always_full -> KILLED
+band_inclusive -> KILLED
+switch_ignored_on -> KILLED
+switch_ignored_off -> KILLED
+record_reads_coast -> KILLED
+rules_version_13 -> KILLED
+reader_reads_coast -> KILLED
+in_effect_plain -> KILLED
+app_default_off -> KILLED
+loads_on_when_absent -> KILLED
+engine_default_on -> KILLED
+TOTAL 14 killed 14 not killed []

@@ -276,3 +276,21 @@ fn a_town_is_found_round_the_point_it_is_laid_round() {
     assert_eq!(super::town_centre((10, 5), Some(o)), ((10.7, 5.6), 2500.0));
     assert_eq!(super::town_centre((10, 5), None), ((10.5, 5.5), 1700.0));
 }
+
+/// Protects: [`param_switches`] reads the Ruling IX switch as in effect, the way `town_freeze::switch_record` reads
+/// it from the setback's fields: `urban_sheltered_surge` is on only with the parameter on **and** a setback switch on
+/// (alone it builds no fields, so a record reads it off and a plain `p.urban_sheltered_surge` here would report
+/// every frozen town as drawn with other switches). The two setback switches read their own parameters.
+#[test]
+fn the_setback_riders_read_as_in_effect() {
+    let base = cartalith_engine::WorldParams::defaults(8, 8, 1);
+    let get = |p: &cartalith_engine::WorldParams, k: &str| param_switches(p)[k];
+    let mut p = base.clone();
+    p.urban_sheltered_surge = true;
+    assert!(!get(&p, "urban_sheltered_surge"), "no setback switch on: no fields, not in effect");
+    p.urban_coastal_setback = true;
+    assert!(get(&p, "urban_sheltered_surge") && get(&p, "urban_coastal_setback") && !get(&p, "urban_floodplain_setback"));
+    p.urban_sheltered_surge = false;
+    assert!(!get(&p, "urban_sheltered_surge"), "the parameter off");
+    assert!(!get(&base, "urban_sheltered_surge") && !get(&base, "urban_coastal_setback"));
+}

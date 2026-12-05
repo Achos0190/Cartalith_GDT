@@ -1661,6 +1661,13 @@ pub struct WorldParams {
     /// without the key (`DECISIONS.md` section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a
     /// layout is asked for, so it needs no regeneration.
     pub urban_snap_inputs: bool,
+    /// **Ruling IX point 2 (owner, 2026-12-06; `COASTAL_SETBACK_RESEARCH.md` sections 3.2 and 7.7): a sheltered shore
+    /// takes half `H_SURGE`.** With [`WorldParams::urban_coastal_setback`] on, a coastal town whose shore is sheltered
+    /// (under `cartalith_civ::setback::E_EXPOSED` open sea in front of it) reads a storm band of
+    /// `cartalith_civ::setback::SHELTERED_SURGE_SHARE` (0.5) of `H_SURGE`; off, such a shore has no band (Ruling HS).
+    /// Off here, **on in the app** (`params::defaults`), off on load for a save without the key (`DECISIONS.md`
+    /// section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
+    pub urban_sheltered_surge: bool,
     /// **Ruling IN item 3 (owner, 2026-11-30; `ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.16, option D): the
     /// `improvedAgrarian` levy reaches its own mobilization band.** On, a faction on bracket 3
     /// (`alpha_bracket == 3`, the `improvedAgrarian` row) adds
@@ -1989,6 +1996,7 @@ impl WorldParams {
             urban_floodplain_setback: false,
             // TL-5: the unrounded context, as every golden had it.
             urban_snap_inputs: false,
+            urban_sheltered_surge: false,
             // Ruling IN item 3: the bracket-3 levy as every earlier reading had it.
             improved_agrarian_levy: false,
             // RR-T1: the raw trace, as every golden had it.

@@ -798,30 +798,9 @@ impl WorldGen {
         (n > 0).then(|| format!("{n} frozen town{} {} drawn by older rules or other town switches (open the town in the City Viewer to re-lay)", if n == 1 { "" } else { "s" }, if n == 1 { "was" } else { "were" }))
     }
 
-    /// Today's switch set from the parameters (the open report's cheap check; a layout records what was in effect).
+    /// Today's switch set from the parameters ([`param_switches`]).
     fn town_param_switches(&self) -> BTreeMap<String, bool> {
-        let p = &self.params;
-        [
-            ("urban_wall_hug", p.urban_wall_hug),
-            ("urban_riverbank", p.urban_riverbank),
-            ("urban_street_village", p.urban_street_village),
-            ("urban_market_scale", p.urban_market_scale),
-            ("urban_harbour_front", p.urban_harbour_front),
-            ("urban_river_stretch", p.urban_river_stretch),
-            ("urban_burgage", p.urban_burgage),
-            ("urban_market_road_bank", p.urban_market_road_bank),
-            ("urban_growth_water_widen", p.urban_growth_water_widen),
-            ("urban_town_bridge_search", p.urban_town_bridge_search),
-            ("urban_coastal_setback", p.urban_coastal_setback),
-            ("urban_floodplain_setback", p.urban_floodplain_setback),
-            ("urban_snap_inputs", p.urban_snap_inputs),
-            ("urban_parallel_streets", p.urban_parallel_streets),
-            ("urban_river_smooth", p.urban_river_smooth),
-            ("urban_river_kind_map", p.urban_river_kind_map),
-        ]
-        .into_iter()
-        .map(|(k, v)| (k.to_string(), v))
-        .collect()
+        param_switches(&self.params)
     }
 
     /// The drift check of one town (scope §4.2, TL-5): the cheap tier's reasons, then a fresh layout's stored form
@@ -1167,3 +1146,36 @@ pub(crate) fn pop_chip(frozen: i64, now: i64) -> bool {
 
 #[cfg(test)]
 mod tests;
+
+/// **Today's town switch set from the parameters** (the open report's cheap check, [`WorldGen::town_open_report`]; a
+/// layout records what was in effect, `town_freeze::switch_record`). A pure function of `p`, so it is tested without
+/// a world. Must name a switch exactly as the record does and read it as in effect, or every frozen town reads as
+/// "drawn with other switches".
+pub(crate) fn param_switches(p: &cartalith_engine::WorldParams) -> BTreeMap<String, bool> {
+    let sb = crate::town_water::setback_switches(p);
+    let sb_on = sb.coast || sb.river;
+    [
+        ("urban_wall_hug", p.urban_wall_hug),
+        ("urban_riverbank", p.urban_riverbank),
+        ("urban_street_village", p.urban_street_village),
+        ("urban_market_scale", p.urban_market_scale),
+        ("urban_harbour_front", p.urban_harbour_front),
+        ("urban_river_stretch", p.urban_river_stretch),
+        ("urban_burgage", p.urban_burgage),
+        ("urban_market_road_bank", p.urban_market_road_bank),
+        ("urban_growth_water_widen", p.urban_growth_water_widen),
+        ("urban_town_bridge_search", p.urban_town_bridge_search),
+        ("urban_coastal_setback", p.urban_coastal_setback),
+        ("urban_floodplain_setback", p.urban_floodplain_setback),
+        ("urban_snap_inputs", p.urban_snap_inputs),
+        // Ruling IX: in effect only where the setback's fields are built (either setback switch on), which is
+        // how `town_freeze::switch_record` reads it from those fields; else every town would read as changed.
+        ("urban_sheltered_surge", sb_on && sb.sheltered_surge),
+        ("urban_parallel_streets", p.urban_parallel_streets),
+        ("urban_river_smooth", p.urban_river_smooth),
+        ("urban_river_kind_map", p.urban_river_kind_map),
+    ]
+    .into_iter()
+    .map(|(k, v)| (k.to_string(), v))
+    .collect()
+}

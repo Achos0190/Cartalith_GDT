@@ -603,3 +603,57 @@ As-built narration of CS-1 onward and the `H_SURGE` sweep at 4, 6 and 8 m (seed 
 B-FK1's 23 m, because the harbour street stops 5 m short of the 22 m raster's sea, which stands up to a cell's diagonal
 landward of the drawn shore (CS-3's landing hard would close it); (3) boxes with under 2 % sea are not coastal to the rule
 (the badge's own test), so two hamlets keep markets 838 and 1 030 m from a sliver of sea at the box's edge.
+
+## 9. Ruling IX built (2026-12-06)
+
+**Owner, Ruling IX:** (1) yes, a reason-free town's market point comes to the water; (2) a sheltered shore takes half
+`H_SURGE`, the value fixed after a sweep against frames; (3) at 384 the river rule acts only where section 3.4's walk
+finds a terrace and otherwise reports "no terrace in reach"; each behind a hidden switch, new worlds only. Evidence:
+`cartalith-native/docs/evidence/coastal-setback-ix-2026-12-06/`. Status lives in `cartalith-native/docs/STATUS.md`
+("Ruling IX"). The worlds are today's (the hypsometry and peak rulings of 2026-11-29 changed every world since
+section 8's tables: seed 483920 at 2 048 x 1 311 now has 72 coastal towns by the census's test, where it had 33).
+
+### 9.1 Point 1: already the rule
+
+Section 8's `coast_market` acts for every town whose box holds sea by the badge's own 2 % test
+(`urban_adapter::BOX_SEA_FRAC`), badged or not, so nothing was built. Re-measured (`sweep/cs0_h4_483920.txt`):
+
+| Seed 483920 at 2 048 x 1 311, 72 coastal towns | Count |
+|---|---|
+| Market at the water, no reason (class b) | 42 |
+| A recorded reason (surge, cliff, marsh), set back or held | 20 |
+| Listed "set back without a reason" | 12 |
+| of them: laid round their river's bank (the river rule's towns) | 5 (#5, a badged hamlet, is one: the guard refused its coastal layout) |
+| of them: unbadged hamlets whose box holds under 2 % sea | 7, markets 540 to 955 m from that sea; 6 past the 600 m cap, #101 at 540 m |
+
+Whether a box under 2 % sea counts as coastal stays open (`OUTSTANDING_WORK.md` 2b (c)).
+
+### 9.2 Point 2: the sheltered shore and the `H_SURGE` sweep
+
+`urban_sheltered_surge` (hidden): a town on a sheltered shore (exposure under `E_EXPOSED`) reads a band of
+`SHELTERED_SURGE_SHARE` (0.5) of `H_SURGE`. The sweep ran the product at 4, 6 and 8 m with the switch on, and at 4 m
+with it off (`sweep.sh`, `sb_table.py`; headless dumps of every town through `cs0_probe.gd`):
+
+| | switch off, 4 m | 4 m | 6 m | 8 m |
+|---|---|---|---|---|
+| 483920: coastal towns with a record (of 72) | 20 | 20 | 31 | 43 |
+| 483920: set back for surge alone | 11 | 11 | 22 | 34 |
+| 483920: surge beside a cliff or marsh reason | 4 | 5 | 6 | 7 |
+| 483920: guard refusals | 2 | 2 | 2 | 2 |
+| 483920: towns whose record differs from the 4 m column (markets that move) | 1 (#27 loses the surge reason) (0) | — | 13 (13) | 26 (25) |
+| Owner's 532187: coastal towns with a record (of 5) | 3 | 3 | 3 | 3 |
+| Owner's 532187: set back for surge alone | 1 | 1 | 1 | 1 |
+| Owner's 532187: markets that move against the 4 m column | 0 | — | 0 | 0 |
+
+Every surge-only set-back is a market standing 82-121 m from its sea instead of 70 m (most to 104 m, the first raster cell
+past the 100 m band). **Frames** (`sweep_frames.png`: three towns, the map at x4 and the City Viewer at each height,
+desktop 1600 x 900 through `tools/town_bank_drive.gd`, opened and looked at): the map draws the same low shore for #28
+(flips at 6 m) and #117 (flips at 8 m) as for towns that never flip; at 6 and 8 m #28's market square stands one block
+further inland with its harbour quarter still at the water; at 8 m #27 leaves a bare strip between its houses and the
+sea. Nothing in the frames tells a 4 m shore from a 6 or 8 m one, because the in-box heights are the bilinear of 391 m
+cells and read low within 100 m of any shore; a higher value only moves more towns. What separates the values is the
+share: surge alone sets back 15 % of coastal towns at 4 m, 31 % at 6 m and 47 % at 8 m, and CS-0 read the text as
+expecting the core back for 5 or 6 towns in 36 (14-17 %, section 7.7). **`H_SURGE` stays 4 m** (the research's start,
+and section 3.2's own "start 4 m exposed, 2 m sheltered"). **A finding for the owner:** the half band on sheltered
+shores changes one record and no layout on these two worlds: the sheltered shores measured here stand over 2 m at
+their market point, or already had a cliff or marsh reason.

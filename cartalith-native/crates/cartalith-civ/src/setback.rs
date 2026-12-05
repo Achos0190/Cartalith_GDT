@@ -5,8 +5,9 @@
 //! landform classes), built once per world state by the host as the civ pass and the Sample panel build them, plus
 //! the two switches. [`setback_ctx`] reads them over one town's box onto its 22 m water raster:
 //!
-//! - **surge**: within [`D_SURGE_M`] of the sea and under [`H_SURGE_M`] above it, on an **exposed** shore only
-//!   (Ruling HS: *"a sheltered shore (bay, lagoon) has no surge band"*, the research's input-1 reading);
+//! - **surge**: within [`D_SURGE_M`] of the sea and under [`H_SURGE_M`] above it on an **exposed** shore. On a
+//!   sheltered one (bay, lagoon): under half of it ([`SHELTERED_SURGE_SHARE`], owner Ruling IX, 2026-12-06,
+//!   with `urban_sheltered_surge` on); with that switch off, no band at all (Ruling HS's first reading);
 //! - **cliff**: within [`D_CLIFF_M`] of a cliff top (land within one raster cell of the sea standing [`H_CLIFF_M`]
 //!   or more above it, or a landform class 1 cell there);
 //! - **marsh or flood**: the cell's wetland mask, or its flood field over [`FLOOD_SAFE`];
@@ -33,6 +34,10 @@ pub const FINE_MAX_CELL_M: f64 = 625.0;
 /// **A labelled judgement** (research 3.2: no historical figure is cited), swept 4, 6 and 8 m against the census
 /// and frames (Ruling HS); the sweep and the reason for this value are in `COASTAL_SETBACK_RESEARCH.md` section 8.
 pub const H_SURGE_M: f64 = 4.0;
+/// **Ruling IX point 2 (owner, 2026-12-06): "a sheltered shore takes half `H_SURGE`".** The share of
+/// [`SetbackFields::h_surge_m`] that is the storm band's height on a shore whose exposure is under [`E_EXPOSED`].
+/// The owner's figure (research 3.2's constants row), not a measurement.
+pub const SHELTERED_SURGE_SHARE: f64 = 0.5;
 /// `D_SURGE`, metres from the sea: the ICZM Protocol's Article 8 setback, 100 m (research 3.2), as a floor.
 pub const D_SURGE_M: f64 = 100.0;
 /// `E_EXPOSED`: a shore is exposed at this share of open sea in the half-disc in front of it, and up.
@@ -70,6 +75,21 @@ pub struct SetbackFields {
     pub metres_per_unit: f64,
     /// `H_SURGE` in effect, metres ([`H_SURGE_M`] from [`Self::build`]; a field so the sweep and the tests can set it).
     pub h_surge_m: f64,
+    /// `urban_sheltered_surge` (Ruling IX point 2): a sheltered shore has a surge band of
+    /// [`SHELTERED_SURGE_SHARE`] of [`Self::h_surge_m`]. Off: it has none (Ruling HS).
+    pub sheltered_surge: bool,
+}
+
+/// The setback's switches as the host hands them to [`SetbackFields::build`], named so no two can be swapped in a
+/// call. `Debug` is the host's cache key for them.
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq)]
+pub struct SetbackSwitches {
+    /// `urban_coastal_setback` (Ruling HS).
+    pub coast: bool,
+    /// `urban_floodplain_setback` (Ruling HS).
+    pub river: bool,
+    /// `urban_sheltered_surge` (Ruling IX point 2).
+    pub sheltered_surge: bool,
 }
 
 impl SetbackFields {
@@ -90,8 +110,7 @@ impl SetbackFields {
         world: bool,
         map_width_km: f64,
         peak_m: f64,
-        coast: bool,
-        river: bool,
+        sw: SetbackSwitches,
     ) -> SetbackFields {
         let raw_slope = crate::build_raw_slope_field(field, gw, gh, world);
         let flood = crate::build_flood_field(field, flow, &raw_slope, gw, gh, sea);
@@ -99,7 +118,7 @@ impl SetbackFields {
         let wetland = crate::build_wetland_mask(classification, field, rainfall, &soil_slope, sea);
         let flow_hi = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
         let landform = cartalith_terrain::landform::build_landform_field(field, Some(temperature), Some(rainfall), Some(flow), gw, gh, sea, flow_hi);
-        SetbackFields { coast, river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M }
+        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge }
     }
 }
 
@@ -141,6 +160,9 @@ pub struct LandCell {
     pub exposed: bool,
     /// `H_SURGE` in effect, metres ([`SetbackFields::h_surge_m`]).
     pub h_surge_m: f64,
+    /// The surge band's height on a sheltered shore, metres: [`SHELTERED_SURGE_SHARE`] of `h_surge_m` with
+    /// `urban_sheltered_surge` on; `None` with it off (no band there: Ruling HS), never a band of 0 m.
+    pub sheltered_surge_m: Option<f64>,
     /// Distance to the nearest cliff top, metres (`INFINITY` with none).
     pub cliff_m: f64,
     /// The grid cell's flood field.
@@ -155,7 +177,9 @@ pub struct LandCell {
 /// [`WETLAND`] bits.
 pub fn land_bits(l: &LandCell) -> u8 {
     let mut b = 0;
-    if l.exposed && l.sea_m <= D_SURGE_M && l.ground_m < l.h_surge_m {
+    // The band's height where this town's shore stands: the full `H_SURGE` exposed, the sheltered share or none.
+    let band = if l.exposed { Some(l.h_surge_m) } else { l.sheltered_surge_m };
+    if band.is_some_and(|h| l.sea_m <= D_SURGE_M && l.ground_m < h) {
         b |= SURGE;
     }
     if l.cliff_m <= D_CLIFF_M {
@@ -241,7 +265,7 @@ pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64,
         let g = cells[k];
         let flood = g.filter(|_| size_ok(f.flood.len())).map_or(0.0, |g| f.flood[g]);
         let wet = g.filter(|_| size_ok(f.wetland.len())).is_some_and(|g| f.wetland[g] != 0);
-        bits[k] |= land_bits(&LandCell { sea_m: f64::from(sea_m[k]), ground_m: f64::from(ground_m[k]), exposed, h_surge_m: f.h_surge_m, cliff_m: cliff_dt[k] * c, flood, wetland: wet, landform: landform_at(k) });
+        bits[k] |= land_bits(&LandCell { sea_m: f64::from(sea_m[k]), ground_m: f64::from(ground_m[k]), exposed, h_surge_m: f.h_surge_m, sheltered_surge_m: f.sheltered_surge.then(|| f.h_surge_m * SHELTERED_SURGE_SHARE), cliff_m: cliff_dt[k] * c, flood, wetland: wet, landform: landform_at(k) });
     }
     SetbackCtx {
         coast: f.coast && coast_box,
