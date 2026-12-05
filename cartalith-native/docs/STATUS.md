@@ -341,7 +341,11 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (`raised_kinds_tests.rs`). CL-1 Temple built 2026-12-06 (`raised_kinds::pool_temple`): one extra-urban sanctuary per
   patron city (City and above) of a temple-raising faith, 5-30 km out, labelled Temple, Abbey or Monastery by siting mode
   (`TempleMode`, Q11; the first reader of a custom religion's `institution` axis; `revealed_law`/`flame_creed` excluded,
-  Q6); 7-8 placed on each M8 seed. **Open:** Pilgrimage site, Tomb and Monument (CL-2..CL-5). M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
+  Q6); 7-8 placed on each M8 seed. CL-2 Tomb built 2026-12-06 (`raised_kinds::pool_tomb`): one per Metropolis, Capital
+  and City (Towns too under a faith holding its dead sacred, Q3), 2-8 km out beside a way; the founder's name is
+  generated from the city's `tid` in its faction's culture (`founder_name`) and flagged as generated (Q2), named
+  `Tomb of {founder}` (`NameSource::Commemorated`) and from the new `Tombs` name-style section (Q8); 7-8 placed on each
+  M8 seed. **Open:** Pilgrimage site and Monument (CL-3..CL-5). M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
 - History: `archive/STATUS_2026-11-29.md` ("Landmarks: the 12 remaining M8 kinds …").
 
 ### Timeline and story

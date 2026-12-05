@@ -385,3 +385,163 @@ pub(super) fn pool_temple(c: &Ctx<'_>) -> Option<Pool> {
     p.scores = Some(kept_scores);
     Some(p)
 }
+
+// ===========================================================================
+// Tomb (design section 4)
+// ===========================================================================
+
+/// **Category C [judgement].** A tomb stands at least this far from its city: beyond the town, outside
+/// the walls (the Twelve Tables' *hominem mortuum in urbe ne sepelito*, Cicero *De Legibus* II.58,
+/// [recalled]).
+pub(super) const TOMB_NEAR_KM: f64 = 2.0;
+/// **Category C [judgement].** And at most this far: within sight of the road leaving it.
+pub(super) const TOMB_FAR_KM: f64 = 8.0;
+/// **Category C [judgement].** Beside a way: a road cell this near (tombs lined the roads leaving a
+/// city, the Appian Way [recalled]).
+pub(super) const TOMB_ROAD_KM: f64 = 1.0;
+/// Tomb weights, Category C (design section 4).
+pub(super) const TOMB_TERMS: [(&str, f64); 5] = [
+    ("beside the road", 0.30),
+    ("above its surroundings", 0.25),
+    ("seen from the city and its roads", 0.25),
+    ("clear of a floodable channel", 0.10),
+    ("a faith that holds its dead sacred", 0.10),
+];
+/// Salt for the founder-name stream, so a Tomb's name stream is not any other stream seeded by a
+/// `tid`. An arbitrary constant (FNV-1a of `"tomb founder"`, computed once); changing it renames
+/// every generated founder and nothing else.
+pub(super) const TOMB_NAME_SALT: u64 = 0x5f0b_7c3d_9e21_4a86;
+
+/// Whether `faith` holds its dead sacred (Ruling IW Q3): its **effective** object of worship (a custom
+/// religion's override, else its base's) is ancestor veneration or a ruler cult (`ancestor_rites`,
+/// `god_king`). Then its Towns get tombs too, and every tomb of it gains the term.
+pub(super) fn holds_dead_sacred(faith: &FactionFaith) -> bool {
+    use crate::religion_profile::{religion_profile, WorshipObject as W};
+    let obj = faith.axes.object.or_else(|| religion_profile(&faith.religion).and_then(|p| p.object));
+    matches!(obj, Some(W::AncestorVeneration | W::RulerCult))
+}
+
+/// The generated founder of the city with stable id `tid`, named from `faction`'s culture
+/// (`name_style::settle_name_for_key`, the same namer a settlement of that faction takes). **A pure
+/// function of `tid` and the culture**, not of the tomb's cell, so a kept city keeps its founder
+/// across a regenerate (Ruling IW Q2). The world records no persons; the chain says so.
+pub fn founder_name(tid: u64, cultures: &[&str], faction: i32) -> String {
+    let h = (tid ^ TOMB_NAME_SALT).wrapping_mul(0x9E37_79B9_7F4A_7C15) ^ GENERATOR_VERSION;
+    let mut rng = cartalith_rng::Mulberry32::new((h >> 32) as u32 ^ h as u32);
+    crate::name_style::settle_name_for_key(&mut rng, cultures, faction)
+}
+
+/// §29's **Tomb** (`CULTURAL_LANDMARKS_DESIGN.md` section 4): the burial of **the founder of a city**,
+/// raised by its heirs (the faction holding it now) outside the city, beside a road leaving it, on a
+/// rise where it can be seen.
+///
+/// Which cities: every Metropolis, Capital and City, and a Town when its faction's faith holds its
+/// dead sacred ([`holds_dead_sacred`]); **one tomb per city** (`Pool::group`). Domain: land in the
+/// city's own faction's territory, [`TOMB_NEAR_KM`] to [`TOMB_FAR_KM`] from the city, with a way
+/// within [`TOMB_ROAD_KM`]. `None` (`NoTerrain`) without territory, faiths, settlements or ways.
+///
+/// The founder's name is generated ([`founder_name`]) and **flagged as generated in the chain**; the
+/// founding year is the world's (`CivSite::founded`) or the chain says it is not recorded. No death
+/// year is invented. Must never place inside the city's own cell ring or with no road beside it.
+pub(super) fn pool_tomb(c: &Ctx<'_>) -> Option<Pool> {
+    let territory = c.territory?;
+    let ways = c.ways.as_ref()?;
+    let sites = c.inp.civ_sites;
+    if c.inp.faiths.is_empty() || sites.is_empty() {
+        return None;
+    }
+    let (gw, gh, n) = (c.inp.gw, c.inp.gh, c.n);
+    let cell = if c.cell_km > 0.0 { c.cell_km } else { 1.0 };
+    let cultures: Vec<&str> = c.inp.faiths.iter().map(|f| f.culture.as_str()).collect();
+    let (way_d, _) = chamfer(gw, gh, (0..n).filter(|&i| ways.ways_here[i] > 0).map(|i| (i, 0)));
+    let chan_d = c.chan.map(|ch| chamfer(gw, gh, (0..n).filter(|&i| ch[i] > 0).map(|i| (i, 0))).0);
+    let has_vis = !c.d.vis.is_empty();
+    // In cells, floored at one: at a coarse grid the 2-8 km band is the ring of neighbours
+    // (design risk 1), which the funnel then reflects honestly.
+    let near_c = c.cells(TOMB_NEAR_KM, i64::MAX);
+    let far_c = c.cells(TOMB_FAR_KM, i64::MAX).max(near_c);
+    let mut p = Pool::new();
+    let (mut cells, mut groups, mut owners, mut dists): (Vec<usize>, Vec<u64>, Vec<usize>, Vec<f64>) = Default::default();
+    let (mut t_road, mut t_rise, mut t_vis, mut t_dry, mut t_regard) = (vec![], vec![], vec![], vec![], vec![]);
+    for (k, s) in sites.iter().enumerate() {
+        if s.x >= gw || s.y >= gh {
+            continue;
+        }
+        let Some(faith) = faith_of(c, s.faction) else { continue };
+        let sacred = holds_dead_sacred(faith);
+        if !(city_or_above(s.kind) || (s.kind == crate::SettlementKind::Town && sacred)) {
+            continue;
+        }
+        for dy in -far_c..=far_c {
+            for dx in -far_c..=far_c {
+                let d2 = dx * dx + dy * dy;
+                if d2 < near_c * near_c || d2 > far_c * far_c {
+                    continue;
+                }
+                let Some(i) = c.nb(s.x, s.y, dx, dy) else { continue };
+                if !c.is_land(i) || territory[i] != s.faction || (way_d[i] as f64) * cell > TOMB_ROAD_KM.max(cell) {
+                    p.rejected_constraint += 1;
+                    continue;
+                }
+                cells.push(i);
+                groups.push(s.tid);
+                owners.push(k);
+                dists.push((d2 as f64).sqrt() * cell);
+                t_road.push(-way_d[i]);
+                t_rise.push(c.d.tpi_fine(i));
+                t_vis.push(c.d.vis(i) as f32);
+                t_dry.push(chan_d.as_ref().map_or(0.0, |d| ((d[i] as f64) * cell > TOMB_ROAD_KM) as u8 as f32));
+                t_regard.push(sacred as u8 as f32);
+            }
+        }
+    }
+    let mut terms = vec![(TOMB_TERMS[0].0, TOMB_TERMS[0].1, t_road), (TOMB_TERMS[1].0, TOMB_TERMS[1].1, t_rise)];
+    if has_vis {
+        terms.push((TOMB_TERMS[2].0, TOMB_TERMS[2].1, t_vis));
+    }
+    if chan_d.is_some() {
+        terms.push((TOMB_TERMS[3].0, TOMB_TERMS[3].1, t_dry));
+    }
+    terms.push((TOMB_TERMS[4].0, TOMB_TERMS[4].1, t_regard));
+    let scores = weighted_sum(&terms, cells.len());
+    // A cell two cities share stays one candidate per city: the group, not the cell, is the unit
+    // here, and `generate`'s spacing ring keeps two tombs apart.
+    let kept = keep_best_per_group(&cells, &groups, &scores);
+    p.rejected_constraint += cells.len() - kept.len();
+    let mut kept_scores = Vec::with_capacity(kept.len());
+    let mut seen_cell = std::collections::BTreeSet::new();
+    for &k in &kept {
+        let i = cells[k];
+        // Two cities' rings may offer one cell; the first kept wins it (deterministic: `kept` is
+        // in candidate order), so a cell never carries two tombs.
+        if !seen_cell.insert(i) {
+            p.rejected_constraint += 1;
+            continue;
+        }
+        let s = &sites[owners[k]];
+        let Some(faith) = faith_of(c, s.faction) else { continue };
+        let figure = founder_name(s.tid, &cultures, s.faction);
+        let mut facts = vec![
+            format!(
+                "{} founded {} (a generated name, drawn from {}'s names; the world records no persons)",
+                figure, s.name, faith.faction_name
+            ),
+            match s.founded {
+                Some(y) => format!("{} was founded in year {}", s.name, y),
+                None => format!("{}'s founding year is not recorded", s.name),
+            },
+            format!("raised by {}, which holds {} ({} of {} people)", faith.faction_name, s.name, tier_word(s.kind), thousands(s.population)),
+            format!("{} from {}, {} from a way leaving it", fmt_km(dists[k]), s.name, fmt_km((way_d[i] as f64) * cell)),
+        ];
+        if holds_dead_sacred(faith) {
+            facts.push(format!("{} holds its dead sacred", faith.religion_label));
+        }
+        p.cands.push(Cand { i, x: i % gw, y: i / gw, facts });
+        p.group.push(groups[k]);
+        p.label.push(None);
+        p.figure.push(Some(figure));
+        kept_scores.push(scores[k]);
+    }
+    p.scores = Some(kept_scores);
+    Some(p)
+}

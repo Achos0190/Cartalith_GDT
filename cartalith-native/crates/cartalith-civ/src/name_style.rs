@@ -126,7 +126,10 @@ pub const SECTIONS: &[SectionDef] = &[
     SectionDef { key: "Passes", label: "Passes and ridges", templates: &[("{name} Pass", 60.0), ("The {name} Gap", 20.0), ("{name} Ridge", 20.0)], decorate_kind: None },
     SectionDef { key: "Crossings", label: "Bridges, fords and crossings", templates: &[("{name} Bridge", 40.0), ("{name} Ford", 40.0), ("{name} Crossing", 20.0)], decorate_kind: None },
     SectionDef { key: "Castles", label: "Castles, forts and watchtowers", templates: &[("{name} Castle", 40.0), ("Fort {name}", 30.0), ("{name} Keep", 30.0)], decorate_kind: None },
-    SectionDef { key: "Ruins", label: "Ruins and tombs", templates: &[("The Ruins of {name}", 50.0), ("{name} Barrow", 30.0), ("Old {name}", 20.0)], decorate_kind: None },
+    SectionDef { key: "Ruins", label: "Ruins", templates: &[("The Ruins of {name}", 50.0), ("{name} Barrow", 30.0), ("Old {name}", 20.0)], decorate_kind: None },
+    // Ruling IW Q8 (2026-12-05): a tomb's name reads as a person's, so its own section; the weights are a labelled
+    // judgement (`CULTURAL_LANDMARKS_DESIGN.md` section 4).
+    SectionDef { key: "Tombs", label: "Tombs", templates: &[("Tomb of {name}", 50.0), ("{name} Barrow", 30.0), ("The {name} Mound", 20.0)], decorate_kind: None },
     SectionDef { key: "Monuments", label: "Monuments and rock formations", templates: &[("The {name} Stone", 40.0), ("{name} Monument", 30.0), ("The {name} Spire", 30.0)], decorate_kind: None },
     SectionDef { key: "Harbours", label: "Harbours and portages", templates: &[("{name} Harbour", 60.0), ("{name} Landing", 40.0)], decorate_kind: None },
     SectionDef { key: "Inns", label: "Inns, taverns and camps", templates: &[("The {name} Arms", 40.0), ("The {name} Inn", 40.0), ("The Sleeping {name}", 20.0)], decorate_kind: None },
@@ -159,7 +162,8 @@ pub fn section_for_kind(kind: &str) -> &'static str {
         "mountain_pass" | "fortified_pass" | "ridge" | "saddle" | "ancient_road" | "road_junction" => "Passes",
         "bridge" | "bridge_site" | "river_crossing" | "ford" | "fortified_crossing" | "historic_crossing" | "gate" | "border_marker" => "Crossings",
         "castle" | "fort" | "watchtower" | "destroyed_fortress" => "Castles",
-        "ruin" | "tomb" | "abandoned_settlement" => "Ruins",
+        "ruin" | "abandoned_settlement" => "Ruins",
+        "tomb" => "Tombs",
         "monument" | "rock_formation" => "Monuments",
         "harbour" | "portage" | "caravan_station" => "Harbours",
         "inn" | "tavern" | "camp" => "Inns",

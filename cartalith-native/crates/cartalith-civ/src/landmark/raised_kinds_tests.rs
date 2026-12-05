@@ -89,7 +89,7 @@ fn the_new_inputs_move_no_existing_placement() {
     }
     // On a world nobody shaped for them, the built raised kinds do place (fixture faiths include
     // Sky Pantheon and Sun Cult, both temple raisers).
-    for k in ["temple"] {
+    for k in ["temple", "tomb"] {
         assert!(raised.iter().any(|&(q, n)| q == k && n > 0), "{k} never placed on the three seeds");
     }
 }
@@ -275,4 +275,81 @@ fn the_raised_kind_constants_are_the_designs() {
     assert_eq!(ABBEY_TERMS.map(|t| t.1), [0.30, 0.25, 0.20, 0.15, 0.10]);
     assert_eq!(MONASTERY_TERMS.map(|t| t.1), [0.30, 0.20, 0.20, 0.15, 0.15]);
     assert_eq!(TEMPLE_EXCLUDED, ["revealed_law", "flame_creed"]);
+    assert_eq!((TOMB_NEAR_KM, TOMB_FAR_KM, TOMB_ROAD_KM), (2.0, 8.0, 1.0));
+    assert_eq!(TOMB_TERMS.map(|t| t.1), [0.30, 0.25, 0.25, 0.10, 0.10]);
+}
+
+// -- CL-2: Tomb ------------------------------------------------------------------------------
+
+/// Test helper: runs Tomb alone on an 80 x 80 plain at 1 km a cell (faction 1's), with a road east
+/// from the city at (20, 40) and the given rises `(x, y, height)`.
+fn run_tomb(rises: &[(usize, usize, f32)], sites: &[CivSite], faith: FactionFaith) -> LandmarkResult {
+    let (gw, gh) = (80usize, 80usize);
+    let mut field = flat(gw, gh);
+    for &(hx, hy, h) in rises {
+        field[hy * gw + hx] += h;
+    }
+    let territory = vec![1; gw * gh];
+    let ways = [straight((20, 40), (79, 40), crate::WayType::Road)];
+    let faiths = vec![faith_row("none", None), faith];
+    let mut inp = LandmarkInputs::new(&field, gw, gh, SEA, false, 80.0);
+    inp.territory = Some(&territory);
+    inp.faiths = &faiths;
+    inp.civ_sites = sites;
+    inp.ways = &ways;
+    inp.cultural_kinds = true;
+    generate(&inp, &only_kinds(&["tomb"]), 5)
+}
+
+/// Protects CL-2's placement bar: a founder city with a road places its tomb 2-8 km out, beside the
+/// road (on a flat plain, some road cell in that band; `TOMB_NEAR_KM` is pinned at its literal in
+/// `the_raised_kind_constants_are_the_designs`); with rises the one 7 km out on the road wins over a taller one 10 km out (mutant
+/// `TOMB_FAR_KM` 8.0 -> 12.0) and the tallest, 4 km off the road (mutant `TOMB_ROAD_KM` 1.0 -> 5.0).
+#[test]
+fn a_founders_tomb_stands_beside_the_road_two_to_eight_km_out() {
+    let city = [civ_at(20, 40, crate::SettlementKind::City, 1, 7)];
+    let r = run_tomb(&[], &city, faith_row("sky_pantheon", None));
+    let t: Vec<(usize, usize)> = r.landmarks.iter().map(|l| (l.x, l.y)).collect();
+    assert_eq!(t.len(), 1, "{:?}", r.funnel("tomb"));
+    assert!(t[0].1 == 40 && (22..=28).contains(&t[0].0), "on the road 2-8 km out: {t:?}");
+    let r = run_tomb(&[(27, 40, 0.01), (30, 40, 0.03), (25, 44, 0.05)], &city, faith_row("sky_pantheon", None));
+    let t: Vec<(usize, usize)> = r.landmarks.iter().map(|l| (l.x, l.y)).collect();
+    assert_eq!(t, vec![(27, 40)]);
+    let l = &r.landmarks[0];
+    assert!(l.figure.as_deref().is_some_and(|f| !f.is_empty()));
+    assert!(l.causal[0].contains("a generated name") && l.causal[0].contains("the world records no persons"), "{:?}", l.causal);
+}
+
+/// Protects Q2's two determinism promises and the year rule: the founder's name is a pure function of
+/// the city's `tid` (the same `tid` on another cell names the same figure; another `tid` another), a
+/// city with no recorded founding year says so and invents none, and a recorded year is quoted.
+#[test]
+fn the_founder_is_named_by_the_city_and_the_year_is_never_invented() {
+    let a = run_tomb(&[], &[civ_at(20, 40, crate::SettlementKind::City, 1, 7)], faith_row("sky_pantheon", None));
+    let mut moved = civ_at(30, 40, crate::SettlementKind::City, 1, 7);
+    moved.founded = Some(-320);
+    let b = run_tomb(&[], &[moved], faith_row("sky_pantheon", None));
+    assert_eq!(a.landmarks[0].figure, b.landmarks[0].figure, "same tid, same founder");
+    assert_ne!((a.landmarks[0].x), (b.landmarks[0].x), "the tomb did move");
+    assert!(a.landmarks[0].causal[1].ends_with("founding year is not recorded"), "{:?}", a.landmarks[0].causal);
+    assert!(b.landmarks[0].causal[1].ends_with("founded in year -320"), "{:?}", b.landmarks[0].causal);
+    assert_ne!(raised_kinds::founder_name(7, &[], 1), raised_kinds::founder_name(8, &[], 1), "another city, another founder");
+    let names = landmark_names(&a.landmarks, &[], 80, 80, &Default::default());
+    assert_eq!(names[0].name, format!("Tomb of {}", a.landmarks[0].figure.as_deref().unwrap_or("")));
+    assert_eq!(names[0].source, NameSource::Commemorated);
+}
+
+/// Protects Q3: a Town gets a tomb only under a faith that holds its dead sacred (Ancestor Rites, God
+/// King, or a custom religion whose object override is ancestor veneration), never under Sun Cult.
+#[test]
+fn a_town_has_a_tomb_only_where_the_dead_are_sacred() {
+    use crate::religion_profile::WorshipObject as W;
+    let town = [civ_at(20, 40, crate::SettlementKind::Town, 1, 7)];
+    assert_eq!(run_tomb(&[], &town, faith_row("sun_cult", None)).placed("tomb"), 0);
+    assert_eq!(run_tomb(&[], &town, faith_row("ancestor_rites", None)).placed("tomb"), 1);
+    assert_eq!(run_tomb(&[], &town, faith_row("god_king", None)).placed("tomb"), 1);
+    let mut custom = faith_row("sun_cult", None);
+    custom.axes.object = Some(W::AncestorVeneration);
+    assert_eq!(run_tomb(&[], &town, custom).placed("tomb"), 1, "the object override is read");
+    assert_eq!(run_tomb(&[], &[civ_at(20, 40, crate::SettlementKind::Village, 1, 7)], faith_row("ancestor_rites", None)).placed("tomb"), 0);
 }

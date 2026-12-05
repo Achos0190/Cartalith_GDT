@@ -458,8 +458,9 @@ pub fn kinds() -> &'static [LandmarkKindSpec] {
         // placed in the same pass would need the pass to feed one kind's placements to another.
         LandmarkKindSpec { key: "pilgrimage_site", label: "Pilgrimage site", family: F::Cultural, class: C::Cultural, default_cap: 8, needs_viewshed: false, buildable: false,
             not_built: "A pilgrimage leads to a shrine or a sacred mountain, and the generator places each landmark kind independently, so it cannot yet choose the ones people travel to. Shrines and sacred mountains are placed." },
-        LandmarkKindSpec { key: "tomb", label: "Tomb", family: F::Cultural, class: C::Cultural, default_cap: 12, needs_viewshed: false, buildable: false,
-            not_built: "A tomb needs a named historical figure to belong to, and the world does not record any." },
+        // Built 2026-12-06 (Ruling IW CL-2, `raised_kinds::pool_tomb`): the founder of a city, the name
+        // generated from the city's `tid` in its faction's culture and flagged as generated (Q2).
+        LandmarkKindSpec { key: "tomb", label: "Tomb", family: F::Cultural, class: C::Cultural, default_cap: 12, needs_viewshed: true, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "monument", label: "Monument", family: F::Cultural, class: C::Cultural, default_cap: 12, needs_viewshed: false, buildable: false,
             // Research §24. Battles drawn as conflicts reach this pass (Battlefield and Historic
             // battlefield read them); a battle's outcome is free text by design (SP-4 §5), so there
@@ -1995,6 +1996,8 @@ impl Needs {
             // Temple (Ruling IW): broad and fine TPI, the gradient, the way grid; and (below) the
             // viewshed for Precinct and the commanding shoulder for Monastery.
             "temple" => (true, false, true, false, true),
+            // Tomb (Ruling IW): fine TPI, the way grid, the viewshed (below).
+            "tomb" => (false, false, true, false, true),
             "sacred_grove" => (false, false, false, false, true),
             "shrine" => (false, false, false, true, false),
             "ceremonial_site" => (false, false, true, true, false),
@@ -2027,6 +2030,7 @@ impl Needs {
                 | "peak"
                 | "sacred_mountain"
                 | "temple"
+                | "tomb"
         );
         let commanding =
             matches!(key, "fort" | "watchtower" | "fortified_pass" | "fortified_crossing" | "temple");
@@ -6280,6 +6284,7 @@ fn detect(key: &str, c: &Ctx<'_>, _placed: &[Landmark]) -> Option<Pool> {
         "destroyed_fortress" => temporal_kinds::pool_ruin(c, true),
         "historic_crossing" => temporal_kinds::pool_historic_crossing(c),
         "temple" => raised_kinds::pool_temple(c),
+        "tomb" => raised_kinds::pool_tomb(c),
         _ => None,
     }
 }
@@ -7506,10 +7511,11 @@ mod tests {
                 "peak",
                 "sacred_mountain",
                 "temple",
+                "tomb",
                 "volcanic_feature",
                 "watchtower",
             ],
-            "the nine kinds whose scorer reads the viewshed (Temple's Precinct mode since Ruling IW)"
+            "the ten kinds whose scorer reads the viewshed (Temple's Precinct mode and Tomb since Ruling IW)"
         );
         // And the flag is the same answer `Needs::of` gives when it decides
         // whether to build the viewshed at all — a flag that drifts from the
@@ -7569,12 +7575,13 @@ mod tests {
                 "shrine",
                 "spring",
                 "temple",
+                "tomb",
                 "trade_depot",
                 "volcanic_feature",
                 "watchtower",
                 "waterfall",
             ],
-            "the forty-six kinds this engine actually generates (Temple since Ruling IW CL-1)"
+            "the forty-seven kinds this engine actually generates (Temple and Tomb since Ruling IW)"
         );
         // Every buildable key must have a detector, and no non-buildable key
         // may have one — otherwise the table and the pass disagree about what
@@ -7630,6 +7637,7 @@ mod tests {
                         | "saddle"
                         | "river_crossing"
                         | "temple"
+                        | "tomb"
                 ),
                 "{} disagrees with `detect`",
                 k.key

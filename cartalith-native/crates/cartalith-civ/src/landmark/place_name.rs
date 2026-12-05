@@ -56,6 +56,10 @@ pub enum NameSource {
     NearPlace,
     /// No named place was near enough, or the world has none: type plus cell.
     Fallback,
+    /// The landmark commemorates a named figure (`Landmark::figure`, Ruling IW): a Tomb is
+    /// `Tomb of {figure}`, a Monument `{figure} Monument`. A Tomb's figure is generated, which its
+    /// causal chain says.
+    Commemorated,
 }
 
 /// One landmark's name. `key` is `Landmark::key()`.
@@ -133,6 +137,14 @@ pub fn landmark_names(
             if let Some(n) = user_names.get(&key).map(|n| n.trim()).filter(|n| !n.is_empty()) {
                 return Base { key, base: n.to_string(), source: NameSource::UserGiven, bearing: "", cell: (lm.x, lm.y) };
             }
+            if let Some(f) = lm.figure.as_deref().map(str::trim).filter(|f| !f.is_empty()) {
+                let base = match lm.kind.as_str() {
+                    "tomb" => format!("Tomb of {f}"),
+                    "monument" => format!("{f} Monument"),
+                    _ => format!("{label} of {f}"),
+                };
+                return Base { key, base, source: NameSource::Commemorated, bearing: "", cell: (lm.x, lm.y) };
+            }
             let (x, y) = (lm.x as f64, lm.y as f64);
             let nearest = named
                 .iter()
@@ -176,6 +188,10 @@ pub fn landmark_names(
     let with_bearing = |b: &Base| {
         if b.source == NameSource::NearPlace && first[&b.base.to_lowercase()] > 1 {
             format!("{} ({})", b.base, b.bearing)
+        } else if b.source == NameSource::Commemorated && first[&b.base.to_lowercase()] > 1 {
+            // Two tombs of one generated name (a collision the design names as risk 2): the cell
+            // tells them apart, as it ends every other tie.
+            format!("{} ({}, {})", b.base, b.cell.0, b.cell.1)
         } else {
             b.base.clone()
         }

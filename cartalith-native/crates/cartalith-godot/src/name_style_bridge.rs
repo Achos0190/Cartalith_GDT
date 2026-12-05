@@ -519,6 +519,16 @@ impl WorldGen {
         let st = self.name_styles.feature_style();
         let items: Vec<(u32, &str)> = run.landmarks.iter().map(|l| (feature_seed(self.seed, l.x as usize, l.y as usize), name_style::section_for_kind(&l.kind))).collect();
         for (l, n) in run.landmarks.iter().zip(names_for(&st, &items)) {
+            // Ruling IW: a landmark that commemorates a figure (a Tomb's founder, Q8's `Tombs` section;
+            // a Monument's battle) takes that figure as its stem, decorated by its section from its own
+            // stream; every other landmark keeps the name `names_for` drew, unchanged.
+            let n = match l.figure.as_deref().map(str::trim).filter(|f| !f.is_empty()) {
+                Some(f) => {
+                    let mut rng = cartalith_rng::Mulberry32::new(feature_seed(self.seed, l.x, l.y));
+                    st.decorate(f, name_style::section_for_kind(&l.kind), &mut rng)
+                }
+                None => n,
+            };
             out.insert(l.key(), n);
         }
         out

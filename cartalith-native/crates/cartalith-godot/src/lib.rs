@@ -30103,6 +30103,7 @@ impl WorldGen {
                         cartalith_civ::landmark::NameSource::UserGiven => "user",
                         cartalith_civ::landmark::NameSource::NearPlace => "near_place",
                         cartalith_civ::landmark::NameSource::Fallback => "fallback",
+                        cartalith_civ::landmark::NameSource::Commemorated => "commemorated",
                     },
                 };
                 if let Some(sn) = style_name {
