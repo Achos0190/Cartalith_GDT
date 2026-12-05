@@ -509,8 +509,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (`CartographyWorkspace._touch_grab`): Label as before, Icon on the selected icon's box or handle (`_icon_touch_grab`;
   selected only, so a brushed stand still pans), Pins on any placed pin (`_poi_touch_grab`); a drag on bare map still
   pans. The Icon tool gained a move: a plain press on an icon selects it and a drag carries it through `icon_move`, one
-  undo step (`IconDragMode.MOVE`); on touch the icon's box wins over its finger-sized handle circle, the mouse keeps the
-  reference's handle-first order. A moved icon is re-selected so the Context panel does not call it deleted
+  undo step (`IconDragMode.MOVE`); on touch the icon's box and its finger-sized handle circle split their overlap at the midline between the icon's
+  centre and the handle point (2026-12-05; the box used to win outright, so a finger could resize only from the circle's
+  rim), the mouse keeps the reference's handle-first order. A moved icon is re-selected so the Context panel does not call it deleted
   (`RightDock._live_icon` keys by position), and on the phone the right sheet the press opened is closed again. Godot
   4.7.2's double delivery of a `parse_input_event` gesture is now dropped for the map's pan gesture
   (`ViewportHost._last_pan_sig`) and the City Viewer's pinch (`CityViewerWindow._last_magnify_sig`), as the map's
@@ -558,6 +559,18 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `_shelldef_probe.gd`, real input, 26 of 26 on desktop 1600x900, tablet 1280x800, phone 393x852 and the 1080x2340 host;
   four literal mutants each red (caption literal on the phone only, group built closed on two forms, header press not
   recorded, in-progress caption not upper-cased).
+
+- **Two more shell defects closed** (2026-12-05, the rows the phone bake pass left): after a failed bake the Finalize status
+  line keeps `Bake failed: <reason>` (`world_workspace.gd::_on_bake_all` refreshes the section first and writes the failure
+  after, where `_refresh_finalize` used to overwrite it with the atlas estimate), and on touch a finger drag that starts on
+  the selected icon's resize handle now resizes it (`cartography_workspace.gd::_on_icon_click` splits the box/handle overlap
+  at the midline between the icon's centre and the handle point; the handle point itself lies inside the icon's pick box,
+  so the box-always-wins rule meant the handle could be grabbed only at its circle's rim). The mouse order is unchanged.
+  Probes with real input, desktop 1600x900, tablet 1280x800, phone 393x852 and the 1080x2340 host at 2.8125 (`--force-touch`
+  off the desktop), frames opened: `_shelldef_probe.gd` 28 of 28 on all four (new check 3, the literal status line);
+  new `_icontouchresize_probe.gd` 21 of 21 desktop, 23 of 23 on the three touch forms (H1 handle drag scales, moves and pans
+  nothing; H2 centre drag still moves). Literal mutants each red: status refresh put back after the write (check 3, desktop
+  and phone), box-always-wins (H1 on tablet and phone). Not yet device-checked; no Rust change (the library is unchanged).
 
 ### Android and devices
 

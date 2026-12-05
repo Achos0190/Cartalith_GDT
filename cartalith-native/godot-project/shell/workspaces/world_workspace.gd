@@ -1532,8 +1532,11 @@ func _on_bake_all() -> void:
 	var r: Dictionary = rv if rv is Dictionary else {"ok": false, "error": "the bake call did not return"}
 	_bake_button.text = idle_caption
 	if not bool(r.get("ok", false)):
-		_bake_status.text = "Bake failed: %s" % String(r.get("error", "unknown"))
+		## Refresh first, then write: `_refresh_finalize` rewrites `_bake_status` with the atlas estimate and, run
+		## after the failure text, hid the reason (found 2026-12-01, `_shelldef_probe.gd`). The text now stays until
+		## the next action that refreshes the section.
 		_refresh_finalize()
+		_bake_status.text = "Bake failed: %s" % String(r.get("error", "unknown"))
 		return
 	## Finalize only after a bake that actually put something in the atlas --
 	## `set_finalized(true)` refuses on an empty one anyway, and letting the

@@ -1,5 +1,5 @@
 extends Node
-## Proof for two small shell defects found 2026-12-01 (`OUTSTANDING_WORK.md`, the phone-bake pass `3d275425`), on all
+## Proof for three small shell defects found 2026-12-01 (`OUTSTANDING_WORK.md`, the phone-bake pass `3d275425`), on all
 ## four forms, with real pointer input (a mouse press on the desktop; a `ScreenTouch` plus the emulated mouse on the
 ## tablet and phone, as the device delivers them; a drag or a wheel to scroll):
 ##
@@ -10,6 +10,8 @@ extends Node
 ##    asserts the caption literal of the form: `BAKE ALL LEVELS & FINALIZE` on the phone, `Bake ALL levels & finalize`
 ##    on the desktop and tablet. A caption seen DURING the bake (`Baking N tile(s)...`) is sampled every frame and
 ##    held to the same case rule when it is seen at all.
+## 3. Same press as 1: the Finalize STATUS line after the failed bake reads `Bake failed: no atlas cache directory`
+##    (`_on_bake_all` wrote it and `_refresh_finalize`, called after, replaced it with the atlas estimate).
 ## 2. `vault_window.gd::_build_snapshots`. The `Map snapshot` group closed on every `_rebuild`, so it folded away right
 ##    after Generate local was pressed and hid the result. The probe unfolds MORE and MAP SNAPSHOT with taps, presses
 ##    Generate local, asserts the PNG exists (the press did its work) and that the Regenerate local pill is STILL
@@ -306,9 +308,7 @@ func _bake_defect() -> void:
 		_sample_caption(bake, stop)
 		await _tap(_rect(bake).get_center())
 		var ws = _app._workspace_panels.get("world")
-		## `_on_bake_all` writes "Bake failed: ..." into the status line and `_refresh_finalize` overwrites it a line
-		## later (a separate defect, reported in OUTSTANDING_WORK.md), so the end of the bake is read from the pill:
-		## it was seen reading "Baking N tiles" and has stopped doing so.
+		## The end of the bake is read from the pill: it was seen reading "Baking N tiles" and has stopped doing so.
 		var w := 0
 		while w < 900 and not (_seen_captions.size() >= 2 and String(bake.text).findn("baking") != 0):
 			await get_tree().process_frame
@@ -322,6 +322,12 @@ func _bake_defect() -> void:
 			"1. control: it failed for the real reason, the atlas folder cannot be created")
 		_ok(not String(ws._bake_status.text).begins_with("Baked "), "1. control: no success line ('%s')" % ws._bake_status.text)
 		_ok(not _app.bridge.is_finalized(), "1. and the world is still not finalized")
+		## 3. The status line keeps the reason (`_refresh_finalize` used to overwrite it with the atlas estimate). The
+		## literal is the error `EngineBridge.bake_all` answers for the unwritable cache folder this probe forces.
+		_ok(String(ws._bake_status.text) == "Bake failed: no atlas cache directory",
+			"3. after the failed bake the status line still says why: 'Bake failed: no atlas cache directory' (it reads '%s')" % ws._bake_status.text)
+		_ok(bake.visible and not bake.disabled and String(ws._bake_status.text).findn("Baking LOD") < 0,
+			"3. control: the estimate line is not what the status shows")
 		_ok(bake.text == _cap("Bake ALL levels & finalize"),
 			"1. after the failed bake the pill reads '%s' (it reads '%s')" % [_cap("Bake ALL levels & finalize"), bake.text])
 		_ok(not bake.disabled, "1. and it is enabled again")

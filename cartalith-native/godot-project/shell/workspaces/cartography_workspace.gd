@@ -1695,10 +1695,21 @@ func _on_icon_click(gx: float, gy: float) -> void:
 	## (measured 2026-11-29, `tools/touch_grab_drive.gd`: r 6.4 cells around a point 1.3 cells off a ~2-cell icon on the
 	## phone), so the reference's handle-first order left a finger no way to move it. There a press on the icon's own box
 	## moves it and the rest of the circle still resizes; the mouse keeps the reference's order.
+	##
+	## The handle point itself lies INSIDE the box (0.91 of the box's half-side out along each axis, `icon_handle`), so a
+	## box-always-wins rule left a finger no way to start a resize from the handle (2026-12-01 row). On touch the box
+	## and the handle therefore split the overlap at the midline between the icon's centre and the handle point: nearer
+	## the handle resizes, nearer the centre moves. The mouse is unchanged.
+	var h: Dictionary = {}
+	if sel >= 0 and mode == EngineBridge.SEL_REPLACE and bridge.icon_get_selection().size() == 1:
+		h = bridge.icon_handles(sel, app.viewport.zoom()).get("resize", {})
 	var on_body := DccTheme.is_touch() and sel >= 0 and bridge.icon_pick_all(gx, gy).has(sel)
-	if sel >= 0 and not on_body and mode == EngineBridge.SEL_REPLACE and bridge.icon_get_selection().size() == 1:
-		var h: Dictionary = bridge.icon_handles(sel, app.viewport.zoom()).get("resize", {})
-		if not h.is_empty() and Vector2(gx, gy).distance_to(Vector2(h["x"], h["y"])) <= float(h["r"]):
+	if on_body and not h.is_empty():
+		var ic0 := bridge.icon_get(sel)
+		var press := Vector2(gx, gy)
+		on_body = press.distance_to(Vector2(float(ic0["x"]) + 0.5, float(ic0["y"]) + 0.5)) < press.distance_to(Vector2(h["x"], h["y"]))
+	if not h.is_empty() and not on_body:
+		if Vector2(gx, gy).distance_to(Vector2(h["x"], h["y"])) <= float(h["r"]):
 			_begin_icon_handle_drag(sel, gx, gy)
 			return
 
@@ -2115,7 +2126,8 @@ func _touch_grab(at: Vector2) -> bool:
 
 ## The Icon tool's grab test: true on the single selected icon's resize handle (the radius `_on_icon_click` tests, so the
 ## press it hands over resizes) or on that icon's own box (`icon_pick_all`, which selects nothing, so the press moves it;
-## where the two overlap the box wins on touch, see `_on_icon_click`).
+## where the two overlap, `_on_icon_click` splits them at the midline between the icon's centre and the handle point on
+## touch). Either way the finger is the tool's, so this test needs no split of its own.
 ## Selected-only, like the Label tool: an icon brush lays dense stands, and a grab on ANY icon would leave no ground to pan
 ## from. A press on an unselected icon still pans; a tap on it selects it. With the density brush on a press paints, so
 ## nothing is grabbed (a brush stroke on touch is not this row). Must never select or place anything.
