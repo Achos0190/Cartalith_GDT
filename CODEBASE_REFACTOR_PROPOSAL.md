@@ -165,6 +165,8 @@ generation floor (the priority floods, the in-place jump floods `assign_plates` 
 parallel fill is a candidate (`TERRAIN_COMPUTE_METHODS_RESEARCH.md`). A change that moves generated output still needs
 its own `DECISIONS.md` section 7p ruling and re-baseline; R3 does not grant one.
 
+**Input from `RUSTGIS_STUDY.md` (2026-12-05):** the slope/gradient family needs a per-row ground cell size on the equirect world (section 4 there), the depression-fill family a fill-to-flow precision test (section 6), and R1's `CRATE_GRAPH_TARGET.md` a layering check in CI (section 8); richdem-rs is a GPL oracle for the fill, never a dependency.
+
 ## 9. Cost and pacing
 
 R0 about a day of agent time (parallel Sonnet census + one Fable pass); R1 a Fable pass plus owner review; R2 one family
