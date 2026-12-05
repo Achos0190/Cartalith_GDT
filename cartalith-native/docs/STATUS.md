@@ -572,6 +572,31 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   nothing; H2 centre drag still moves). Literal mutants each red: status refresh put back after the write (check 3, desktop
   and phone), box-always-wins (H1 on tablet and phone). Not yet device-checked; no Rust change (the library is unchanged).
 
+- **Menu visual check, and two visual regressions fixed** (2026-12-05; owner: "do another check of the menus that there were
+  no visual bugs introduced" and "on tablet or the Pad 3 I find the texts and symbols quickly unsharp"). `tools/menu_visual_drive.gd`
+  opened every bar menu and every submenu one level down, the quick bar's `…` menu and a chip's menu, the context card and the
+  ring with a sub-ring in each domain, by real input, on desktop 1600x900 and 1280x720 and the tablet at 1280x800 (whole bar) and
+  1100x800 (short bar); `tools/phscale_audit_drive.gd` (`PHS_PASS=menus`) walked the phone's MENU sheet, its eight menus and every
+  submenu at 393x852 and on the 1080x2340 host at 2.8125 (0 scaling defects there). Every frame was opened; contact sheets, crops
+  and drive logs in `cartalith-native/docs/evidence/menu-visual-check-2026-12-05/`. No menu row clipped, overlapped or lost its
+  accelerator; touch popup rows are 44 dp. Fixed:
+  1. **The phone's context chip ran into the zoom readout.** `a879e3cc` grew both by the unit, and at 384 and 393 dp
+     "WORLD · RESOLVED" beside the Layers button covered "equirect · zoom …" in the corner (`hud_before_after.png`).
+     `ViewportHost._apply_safe_insets` now drops the readout below the Layers row when the two would meet, and the phone's
+     scale pill under it follows. `menu_visual_drive.gd::_hud_overlap` reads the four corner rects: 0 overlaps on the 393
+     phone and the 6T host; the literal mutant that keeps the readout up turns it red.
+  2. **Tablet glyphs drew soft** (the Pad report). The tablet's unit is the root window's content scale (2.225 on the Pad 3 at
+     356 dpi), which `get_screen_transform()` does not carry (it read 1.000 under a root factor of 1.1 in the real shell), so
+     `DccIcons` glyphs, the popups' ● ○ marks, slider dots, switches and the window ✕ were rasterised at layout size and
+     magnified. `DccIcons.canvas_unit`, set by `DccShell._apply_unit`, now multiplies their raster (`DccIcons.get_icon`,
+     `DccWidgets._raster_px`, `_style_window_chrome`); it is 1 on desktop and phone, so nothing there changes. On the Pad host a
+     15 px tool glyph is 33 texels (was 15; `pad_icons_before_after.png`). `tools/tabsharp_probe.gd` at 2.225: the glyph steps
+     0.59 against an independent 33-texel reference's 0.54 (before: 15 texels, 0.31), exit 1 on the mutant that drops the
+     factor. Text was already sharp: the root, popups and dialogs all oversample at 2.225 (root label 0.68 against 0.70 at 1.0).
+  Left (`OUTSTANDING_WORK.md`, shell and device passes): two "Pins" icon families (IA-6 against Ruling FP), long menus that
+  scroll at common sizes (pre-existing), Godot's own theme icons still soft on the tablet, eight minor findings, and the Pad
+  device check. Not covered: the icon card's Show rows and the Data manager window (opened by other probes on 2026-12-01).
+
 ### Android and devices
 
 - The APK (Gradle route with the Stylo 2 plugin, `ANDROID_BUILD_SCOPE.md` §1, §3.14) runs on the OnePlus 6T (Android 15)

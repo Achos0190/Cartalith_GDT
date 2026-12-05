@@ -1,0 +1,13 @@
+MV|FORM|tag=phone6t booted=phone touch=true canvas=(1080.0, 2340.0) dp=(384.0, 832.0) unit=2.6214
+MV|WORLD|up=true settlements=242
+MV|PINS|16
+MV|ICON|base|button @Button@339 texels=39 drawn=39 screen_scale=1.000
+MV|ICON|base|button @Button@342 texels=45 drawn=45 screen_scale=1.000
+MV|ICON|base|button @Button@344 texels=45 drawn=45 screen_scale=1.000
+MV|ICON|base|button @Button@347 texels=45 drawn=45 screen_scale=1.000
+MV|ICON|base|rect @TextureRect@61 meta_mag=1.000 screen_scale=1.000 texels=42 drawn=42
+MV|ICON|base|rect @TextureRect@73 meta_mag=1.000 screen_scale=1.000 texels=34 drawn=34
+MV|HUD|base|_vp_context=[P: (135.0, 247.0146), S: (356.1845, 60.97086)], _readout_label=[P: (353.8156, 345.0), S: (726.1844, 60.97089)], _layers_btn=[P: (12.0, 220.0), S: (115.0, 115.0)], _scale_label=[P: (933.8156, 415.9709), S: (134.1844, 60.97089)]
+MV|NOTE|no desktop/tablet quick bar on this form
+MV|NOTE|no ring on this form (the phone's tools are its tool sheet)
+MV|DONE bad=0 frames=4

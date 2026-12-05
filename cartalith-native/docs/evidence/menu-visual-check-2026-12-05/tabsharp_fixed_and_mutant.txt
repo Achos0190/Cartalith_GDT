@@ -1,0 +1,24 @@
+TABSHARP|factor=2.225 root_ovs=2.225 popup_ovs=2.225 dialog_ovs=2.225
+TABSHARP|root_label rect=[P: (44.5, 44.5), S: (393.825, 35.6)] max_dlum=0.6796 hard=220
+TABSHARP|popup_rows rect=[P: (44.5, 267.0), S: (320.4, 151.3)] max_dlum=0.4980 hard=0
+TABSHARP|dialog_label rect=[P: (685.3, 284.8), S: (676.4, 144.625)] max_dlum=0.3790 hard=0
+TABSHARP|icon_1x rect=[P: (44.5, 133.5), S: (77.875, 60.075)] max_dlum=0.5866 hard=34
+TABSHARP|icon_ref rect=[P: (178.0, 133.5), S: (77.875, 60.075)] max_dlum=0.5434 hard=4
+TABSHARP|icon texels=33 drawn=15
+TABSHARP|PASS|glyph raster follows the canvas unit (texels 33, max_dlum 0.587 vs reference 0.543)
+TABSHARP|factor=1.000 root_ovs=1.000 popup_ovs=1.000 dialog_ovs=1.000
+TABSHARP|root_label rect=[P: (20.0, 20.0), S: (177.0, 16.0)] max_dlum=0.6953 hard=464
+TABSHARP|popup_rows rect=[P: (20.0, 120.0), S: (144.0, 68.0)] max_dlum=0.6235 hard=466
+TABSHARP|dialog_label rect=[P: (308.0, 128.0), S: (304.0, 65.0)] max_dlum=0.5432 hard=140
+TABSHARP|icon_1x rect=[P: (20.0, 60.0), S: (35.0, 27.0)] max_dlum=0.6297 hard=21
+TABSHARP|icon_ref rect=[P: (80.0, 60.0), S: (35.0, 27.0)] max_dlum=0.6297 hard=21
+TABSHARP|icon texels=15 drawn=15
+TABSHARP|factor=2.225 root_ovs=2.225 popup_ovs=2.225 dialog_ovs=2.225
+TABSHARP|root_label rect=[P: (44.5, 44.5), S: (393.825, 35.6)] max_dlum=0.6796 hard=220
+TABSHARP|popup_rows rect=[P: (44.5, 267.0), S: (320.4, 151.3)] max_dlum=0.4980 hard=0
+TABSHARP|dialog_label rect=[P: (685.3, 284.8), S: (676.4, 144.625)] max_dlum=0.3790 hard=0
+TABSHARP|icon_1x rect=[P: (44.5, 133.5), S: (77.875, 60.075)] max_dlum=0.3059 hard=0
+TABSHARP|icon_ref rect=[P: (178.0, 133.5), S: (77.875, 60.075)] max_dlum=0.5434 hard=4
+TABSHARP|icon texels=15 drawn=15
+TABSHARP|FAIL|glyph raster follows the canvas unit (texels 15, max_dlum 0.306 vs reference 0.543)
+MUTANT KILLED

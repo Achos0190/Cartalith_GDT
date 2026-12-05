@@ -1,0 +1,16 @@
+completed 
+MV|FORM|tag=phone393 booted=phone touch=true canvas=(393.0, 852.0) dp=(393.0, 852.0) unit=1.0000
+MV|WORLD|up=true settlements=242
+MV|PINS|8
+MV|ICON|base|button @Button@338 texels=15 drawn=15 screen_scale=1.000
+MV|ICON|base|button @Button@341 texels=17 drawn=17 screen_scale=1.000
+MV|ICON|base|button @Button@343 texels=17 drawn=17 screen_scale=1.000
+MV|ICON|base|button @Button@346 texels=17 drawn=17 screen_scale=1.000
+MV|ICON|base|rect @TextureRect@60 meta_mag=1.000 screen_scale=1.000 texels=16 drawn=16
+MV|ICON|base|rect @TextureRect@72 meta_mag=1.000 screen_scale=1.000 texels=13 drawn=13
+MV|HUD|base|_vp_context=[P: (50.0, 87.0), S: (154.0, 24.0)], _readout_label=[P: (117.0, 124.0), S: (276.0, 24.0)], _layers_btn=[P: (12.0, 84.0), S: (30.0, 30.0)], _scale_label=[P: (330.0, 158.0), S: (51.0, 24.0)]
+MV|NOTE|no desktop/tablet quick bar on this form
+MV|BAD|card_land|TRUNC|Button 'Inspect sea lane â€œNashbahrdune â†’ Farsahspanâ€�' needs 317 has 159 at [P: (16.0, 792.0), S: (177.0, 44.0)] (/root/App/@Control@3/@Control@145/@PanelContainer@191/@VBoxContainer@177/@MarginContainer@186/@GridContainer@185/@Button@13144)
+MV|BAD|card_land|TRUNC|Button 'Delete sea lane â€œNashbahrdune â†’ Farsahspanâ€� â€” generated; Gen' needs 620 has 158 at [P: (201.0, 792.0), S: (176.0, 44.0)] (/root/App/@Control@3/@Control@145/@PanelContainer@191/@VBoxContainer@177/@MarginContainer@186/@GridContainer@185/@Button@13145)
+MV|NOTE|no ring on this form (the phone's tools are its tool sheet)
+MV|DONE bad=2 frames=4

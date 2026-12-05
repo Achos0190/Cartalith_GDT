@@ -1,0 +1,125 @@
+completed 
+PHS|FORM|phone=true screen=(393.0, 852.0) canvas=(393.0, 852.0) unit=1.0000 density=1.0000 dp=(393.0, 852.0)
+PHS|WORLD|true
+PHS|BAD|base|SMALLTAP|Button '' 30x30 px (floor 44) at /root/App/@Control@3/@PanelContainer@5/@Control@4/@Control@321/@Button@338
+PHS|SURF|base|frame=phs_01_base texts=19 taps=11 font_units min=9.0 median=11.0 windows=0 bad=1
+PHS|SURF|MENU-root|frame=phs_02_MENU-root texts=36 taps=11 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|File|frame=phs_03_File texts=43 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|File-end|frame=phs_04_File-end texts=46 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|File>Reset one stage|frame=phs_05_File-Reset_one_stage texts=42 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|File>Reset one stage-end|frame=phs_06_File-Reset_one_stage-end texts=41 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|File>Recent worlds|frame=phs_07_File-Recent_worlds texts=24 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|File>Autosave interval   every 5 min|frame=phs_08_File-Autosave_interval___every_5_min texts=30 taps=13 font_units min=10.0 median=13.0 windows=0 bad=0
+PHS|WINDOW|File>Share projectâ€¦|AcceptDialog @AcceptDialog@15056 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Save project as min=(398.0, 400.0)
+PHS|SURF|File>Share projectâ€¦|frame=phs_09_File-Share_project texts=65 taps=26 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|SURF|File>Import|frame=phs_10_File-Import texts=30 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|File>Export|frame=phs_11_File-Export texts=39 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|WINDOW|File>Export>Player mapâ€¦|AcceptDialog @AcceptDialog@16735 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Export map image Â· Player map min=(260.0, 150.0)
+PHS|SURF|File>Export>Player mapâ€¦|frame=phs_12_File-Export-Player_map texts=40 taps=24 font_units min=9.0 median=12.0 windows=1 bad=0
+PHS|WINDOW|File>Export>DM / full mapâ€¦|AcceptDialog @AcceptDialog@16735 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Export map image Â· DM / full map min=(260.0, 150.0)
+PHS|SURF|File>Export>DM / full mapâ€¦|frame=phs_13_File-Export-DM___full_map texts=40 taps=24 font_units min=9.0 median=12.0 windows=1 bad=0
+PHS|SURF|Edit|frame=phs_14_Edit texts=39 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|Edit-end|frame=phs_15_Edit-end texts=38 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|Edit>Searchâ€¦|frame=phs_16_Edit-Search texts=44 taps=28 font_units min=9.0 median=10.0 windows=0 bad=0
+PHS|SURF|Edit>Bookmarks|frame=phs_17_Edit-Bookmarks texts=23 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|Assets|frame=phs_18_Assets texts=42 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|Assets-end|frame=phs_19_Assets-end texts=43 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|WINDOW|Assets>Pack reportâ€¦|AcceptDialog @AcceptDialog@1121 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=â§‰ ASSET LIBRARY min=(329.0, 505.0)
+PHS|WINDOW|Assets>Pack reportâ€¦|AcceptDialog @AcceptDialog@19523 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Pack report Â· 3 findings min=(342.0, 345.0)
+PHS|SURF|Assets>Pack reportâ€¦|frame=phs_20_Assets-Pack_report texts=61 taps=27 font_units min=9.0 median=10.0 windows=2 bad=0
+PHS|WINDOW|Assets>Compare pack with libraryâ€¦|AcceptDialog @AcceptDialog@1121 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=â§‰ ASSET LIBRARY min=(329.0, 505.0)
+PHS|WINDOW|Assets>Compare pack with libraryâ€¦|AcceptDialog @AcceptDialog@19939 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Compare pack with library min=(319.0, 348.0)
+PHS|SURF|Assets>Compare pack with libraryâ€¦|frame=phs_21_Assets-Compare_pack_with_library texts=94 taps=36 font_units min=9.0 median=11.0 windows=2 bad=0
+PHS|SURF|Assets>Asset pack|frame=phs_22_Assets-Asset_pack texts=38 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|WINDOW|Assets>Asset pack>Pack metadataâ€¦|ConfirmationDialog @ConfirmationDialog@21010 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Pack metadata min=(190.0, 387.0)
+PHS|SURF|Assets>Asset pack>Pack metadataâ€¦|frame=phs_23_Assets-Asset_pack-Pack_metadata texts=26 taps=16 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|SURF|Assets>Icon families|frame=phs_24_Assets-Icon_families texts=36 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|Assets>Texture sets|frame=phs_25_Assets-Texture_sets texts=28 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|WINDOW|Assets>Landmark typesâ€¦|AcceptDialog @AcceptDialog@22226 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Landmark types min=(329.0, 196.0)
+PHS|SURF|Assets>Landmark typesâ€¦|frame=phs_26_Assets-Landmark_types texts=39 taps=26 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|SURF|Records|frame=phs_27_Records texts=37 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|SURF|Records-end|frame=phs_28_Records-end texts=39 taps=13 font_units min=10.0 median=11.0 windows=0 bad=0
+PHS|WINDOW|Records>Factionsâ€¦|AcceptDialog @AcceptDialog@754 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Factions min=(318.0, 71.0)
+PHS|SURF|Records>Factionsâ€¦|frame=phs_29_Records-Factions texts=44 taps=30 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|SURF|Records>Placesâ€¦|frame=phs_30_Records-Places texts=21 taps=12 font_units min=9.0 median=10.0 windows=0 bad=0
+PHS|WINDOW|Records>Markdown vaultâ€¦|AcceptDialog @AcceptDialog@1858 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Markdown vault min=(334.0, 150.0)
+PHS|SURF|Records>Markdown vaultâ€¦|frame=phs_31_Records-Markdown_vault texts=41 taps=20 font_units min=9.0 median=10.0 windows=1 bad=0
+PHS|WINDOW|Records>Browse & edit a noteâ€¦|AcceptDialog @AcceptDialog@1858 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Markdown vault â€” Browse a note min=(260.0, 150.0)
+PHS|SURF|Records>Browse & edit a noteâ€¦|frame=phs_32_Records-Browse_&_edit_a_note texts=27 taps=14 font_units min=9.0 median=10.0 windows=1 bad=0
+PHS|WINDOW|Records>Places without notesâ€¦|AcceptDialog @AcceptDialog@1858 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Markdown vault min=(334.0, 150.0)
+PHS|SURF|Records>Places without notesâ€¦|frame=phs_33_Records-Places_without_notes texts=41 taps=20 font_units min=9.0 median=10.0 windows=1 bad=0
+PHS|WINDOW|Records>World data tablesâ€¦|AcceptDialog @AcceptDialog@654 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=World data min=(242.0, 263.0)
+PHS|SURF|Records>World data tablesâ€¦|frame=phs_34_Records-World_data_tables texts=46 taps=14 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|WINDOW|Records>Name stylesâ€¦|AcceptDialog @AcceptDialog@26588 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Name styles min=(298.0, 178.0)
+PHS|SURF|Records>Name stylesâ€¦|frame=phs_35_Records-Name_styles texts=45 taps=25 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|WINDOW|Records>Settlement typesâ€¦|AcceptDialog @AcceptDialog@789 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Settlement types min=(260.0, 150.0)
+PHS|SURF|Records>Settlement typesâ€¦|frame=phs_36_Records-Settlement_types texts=30 taps=15 font_units min=9.0 median=10.0 windows=1 bad=0
+PHS|WINDOW|Records>Generation rulesâ€¦|AcceptDialog @AcceptDialog@807 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=âŒ§ GENERATION RULES min=(242.0, 575.0)
+PHS|SURF|Records>Generation rulesâ€¦|frame=phs_37_Records-Generation_rules texts=72 taps=26 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|WINDOW|Records>Check frozen townsâ€¦|AcceptDialog FrozenTownsReport csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Check frozen towns min=(300.0, 111.0)
+PHS|SURF|Records>Check frozen townsâ€¦|frame=phs_38_Records-Check_frozen_towns texts=23 taps=13 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|WINDOW|Records>Re-lay all frozen townsâ€¦|AcceptDialog FrozenTownsReport csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Check frozen towns min=(300.0, 111.0)
+PHS|SURF|Records>Re-lay all frozen townsâ€¦|frame=phs_39_Records-Re-lay_all_frozen_towns texts=23 taps=13 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|SURF|Story|frame=phs_40_Story texts=41 taps=14 font_units min=9.0 median=10.0 windows=0 bad=0
+PHS|SURF|Story-end|frame=phs_41_Story-end texts=41 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|WINDOW|Story>Faction historyâ€¦|AcceptDialog @AcceptDialog@754 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Factions min=(318.0, 71.0)
+PHS|SURF|Story>Faction historyâ€¦|frame=phs_42_Story-Faction_history texts=46 taps=29 font_units min=9.0 median=10.0 windows=1 bad=0
+PHS|WINDOW|Story>Travel libraryâ€¦|AcceptDialog @AcceptDialog@1725 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=â§‰ TRAVEL LIBRARY min=(259.0, 415.0)
+PHS|SURF|Story>Travel libraryâ€¦|frame=phs_43_Story-Travel_library texts=45 taps=30 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|WINDOW|Story>Conflictsâ€¦|AcceptDialog @AcceptDialog@29894 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Conflicts min=(239.0, 186.0)
+PHS|SURF|Story>Conflictsâ€¦|frame=phs_44_Story-Conflicts texts=27 taps=14 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|SURF|Preferences|frame=phs_45_Preferences texts=57 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences-end|frame=phs_46_Preferences-end texts=50 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>Devices   Automatic (highest-performance GPU)|frame=phs_47_Preferences-Devices___Automatic_(highest-performance_GPU) texts=35 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>Devices   Automatic (highest-performance GPU)>Rescan devicesâ€¦|frame=phs_48_Preferences-Devices___Automatic_(highest-performance_GPU)-Rescan_devices texts=21 taps=12 font_units min=9.0 median=10.0 windows=0 bad=0
+PHS|SURF|Preferences>Multi-GPU mode   Single device|frame=phs_49_Preferences-Multi-GPU_mode___Single_device texts=27 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>CPU worker threads   Automatic|frame=phs_50_Preferences-CPU_worker_threads___Automatic texts=39 taps=14 font_units min=9.0 median=13.0 windows=0 bad=0
+PHS|SURF|Preferences>VRAM budget   No cap|frame=phs_51_Preferences-VRAM_budget___No_cap texts=43 taps=14 font_units min=9.0 median=13.0 windows=0 bad=0
+PHS|SURF|Preferences>Fallback when VRAM full   CPU tile pass|frame=phs_52_Preferences-Fallback_when_VRAM_full___CPU_tile_pass texts=30 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>Render quality   quality|frame=phs_53_Preferences-Render_quality___quality texts=32 taps=14 font_units min=9.0 median=12.0 windows=0 bad=0
+PHS|SURF|Preferences>3D height   1.00x|frame=phs_54_Preferences-3D_height___1.00x texts=50 taps=14 font_units min=9.0 median=13.0 windows=0 bad=0
+PHS|SURF|Preferences>3D height   1.00x-end|frame=phs_55_Preferences-3D_height___1.00x-end texts=48 taps=14 font_units min=9.0 median=13.0 windows=0 bad=0
+PHS|SURF|Preferences>Lighting rig defaults for new worlds|frame=phs_56_Preferences-Lighting_rig_defaults_for_new_worlds texts=57 taps=14 font_units min=9.0 median=12.0 windows=0 bad=0
+PHS|SURF|Preferences>Lighting rig defaults for new worlds-end|frame=phs_57_Preferences-Lighting_rig_defaults_for_new_worlds-end texts=47 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>Relief exaggeration for new worlds|frame=phs_58_Preferences-Relief_exaggeration_for_new_worlds texts=32 taps=14 font_units min=9.0 median=12.0 windows=0 bad=0
+PHS|SURF|Preferences>Tiled LOD   Auto on zoom|frame=phs_59_Preferences-Tiled_LOD___Auto_on_zoom texts=34 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>Tile size Â· LOD levels   1024 px|frame=phs_60_Preferences-Tile_size_Â·_LOD_levels___1024_px texts=47 taps=14 font_units min=9.0 median=13.0 windows=0 bad=0
+PHS|SURF|Preferences>Tile size Â· LOD levels   1024 px-end|frame=phs_61_Preferences-Tile_size_Â·_LOD_levels___1024_px-end texts=46 taps=14 font_units min=9.0 median=12.0 windows=0 bad=0
+PHS|SURF|Preferences>Atlas cache   No cap|frame=phs_62_Preferences-Atlas_cache___No_cap texts=52 taps=14 font_units min=9.0 median=12.0 windows=0 bad=0
+PHS|SURF|Preferences>Atlas cache   No cap-end|frame=phs_63_Preferences-Atlas_cache___No_cap-end texts=43 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>Chunk debug overlay|frame=phs_64_Preferences-Chunk_debug_overlay texts=32 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>Undo history   256 MB|frame=phs_65_Preferences-Undo_history___256_MB texts=36 taps=14 font_units min=9.0 median=13.0 windows=0 bad=0
+PHS|WINDOW|Preferences>Storage locationsâ€¦|AcceptDialog @AcceptDialog@40313 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Storage locations min=(262.0, 150.0)
+PHS|SURF|Preferences>Storage locationsâ€¦|frame=phs_66_Preferences-Storage_locations texts=39 taps=17 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|WINDOW|Preferences>Assistantâ€¦|AcceptDialog @AcceptDialog@916 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Assistant min=(425.0, 150.0)
+PHS|SURF|Preferences>Assistantâ€¦|frame=phs_67_Preferences-Assistant texts=46 taps=16 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|WINDOW|Preferences>Quick barâ€¦|AcceptDialog @AcceptDialog@935 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Quick bar min=(368.0, 86.0)
+PHS|SURF|Preferences>Quick barâ€¦|frame=phs_68_Preferences-Quick_bar texts=32 taps=18 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|SURF|Preferences>Theme   Dark|frame=phs_69_Preferences-Theme___Dark texts=31 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>Units   Kilometres|frame=phs_70_Preferences-Units___Kilometres texts=30 taps=14 font_units min=9.0 median=12.0 windows=0 bad=0
+PHS|SURF|Preferences>Handedness   Right|frame=phs_71_Preferences-Handedness___Right texts=30 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>Stylus|frame=phs_72_Preferences-Stylus texts=47 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Preferences>Stylus-end|frame=phs_73_Preferences-Stylus-end texts=47 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|WINDOW|Preferences>Stylus>Stylus testerâ€¦|Window @Window@44893 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Stylus tester min=(0.0, 0.0)
+PHS|SURF|Preferences>Stylus>Stylus testerâ€¦|frame=phs_74_Preferences-Stylus-Stylus_tester texts=46 taps=14 font_units min=9.0 median=13.0 windows=1 bad=0
+PHS|WINDOW|Preferences>Keyboard shortcutsâ€¦|AcceptDialog @AcceptDialog@895 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Keyboard shortcuts min=(213.0, 259.0)
+PHS|SURF|Preferences>Keyboard shortcutsâ€¦|frame=phs_75_Preferences-Keyboard_shortcuts texts=51 taps=27 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|SURF|Preferences>Diagnostic trace   Off|frame=phs_76_Preferences-Diagnostic_trace___Off texts=33 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Window|frame=phs_77_Window texts=44 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Window-end|frame=phs_78_Window-end texts=49 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|WINDOW|Window>Layersâ€¦|PopupPanel @PopupPanel@1871 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title= min=(259.0, 168.0)
+PHS|SURF|Window>Layersâ€¦|frame=phs_79_Window-Layers texts=43 taps=26 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|SURF|Window>3D capability|frame=phs_80_Window-3D_capability texts=39 taps=14 font_units min=9.0 median=12.0 windows=0 bad=0
+PHS|SURF|Window>Context panel|frame=phs_81_Window-Context_panel texts=30 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Window>Workspace|frame=phs_82_Window-Workspace texts=49 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Window>Workspace-end|frame=phs_83_Window-Workspace-end texts=49 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Window>Open windows|frame=phs_84_Window-Open_windows texts=26 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Window>Layouts|frame=phs_85_Window-Layouts texts=34 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|SURF|Help|frame=phs_86_Help texts=35 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|WINDOW|Help>Keyboard referenceâ€¦|AcceptDialog @AcceptDialog@895 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Keyboard reference min=(213.0, 189.0)
+PHS|SURF|Help>Keyboard referenceâ€¦|frame=phs_87_Help-Keyboard_reference texts=53 taps=13 font_units min=9.0 median=11.0 windows=1 bad=0
+PHS|SURF|Help>Gesture referenceâ€¦|frame=phs_88_Help-Gesture_reference texts=43 taps=14 font_units min=9.0 median=11.0 windows=0 bad=0
+PHS|WINDOW|Help>Generation infoâ€¦|AcceptDialog @AcceptDialog@869 csf=1.000 rect=[P: (0.0, 0.0), S: (393.0, 832.0)] title=Generation info min=(216.0, 306.0)
+PHS|SURF|Help>Generation infoâ€¦|frame=phs_89_Help-Generation_info texts=27 taps=15 font_units min=9.0 median=10.0 windows=1 bad=0
+PHS|STEPS|n=8 min=44.0 max=44.0
+PHS|DONE bad=1

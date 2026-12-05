@@ -1761,6 +1761,8 @@ func _phone_scale_for(px: Vector2, density: float) -> float:
 ## (0, 0)**, not set to the full size as draft 02 wrote it: that is the host's own default, so a legacy run
 ## is the pre-MS-1 viewport by construction rather than by arithmetic (B9, B10).
 func _apply_unit(factor: float) -> void:
+	## The glyph raster follows the same factor (`DccIcons.canvas_unit`: no transform a glyph reads carries it).
+	DccIcons.canvas_unit = factor
 	var vp := get_viewport()
 	if vp is Window:
 		(vp as Window).content_scale_factor = factor
@@ -3081,12 +3083,18 @@ func _style_window_chrome() -> void:
 	## The stock ✕ is a near-white bitmap with no modulate constant, so on the
 	## light palette it vanished into the strip above. Rasterised in the
 	## palette's own ink instead -- re-run by `rebuild_theme()` on a switch.
+	## Rasterised at the canvas unit and presented at 16 (as `DccIcons.get_icon` does): on a tablet the
+	## root's content scale magnifies a 16-texel bitmap 2.225x on the Pad 3 (`DccIcons.canvas_unit`).
+	var unit := maxf(1.0, DccIcons.canvas_unit)
 	for pair in [["close", "text_dim"], ["close_pressed", "accent"]]:
 		var img := Image.new()
 		img.load_svg_from_string(('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" ' +
 			'width="16" height="16"><path d="M4 4 L12 12 M12 4 L4 12" fill="none" stroke="#%s" ' +
-			'stroke-width="1.4" stroke-linecap="round"/></svg>') % DccTheme.c(pair[1]).to_html(false))
-		th.set_icon(pair[0], "Window", ImageTexture.create_from_image(img))
+			'stroke-width="1.4" stroke-linecap="round"/></svg>') % DccTheme.c(pair[1]).to_html(false), unit)
+		var tex := ImageTexture.create_from_image(img)
+		if unit > 1.0:
+			tex.set_size_override(Vector2i(16, 16))
+		th.set_icon(pair[0], "Window", tex)
 	## `AcceptDialog` draws its *own* `panel` on top of the Window border, and
 	## nothing here had ever set it -- so Performance, Gen info, World data and
 	## the footer band of every modal came up on Godot's stock `#404040` grey,

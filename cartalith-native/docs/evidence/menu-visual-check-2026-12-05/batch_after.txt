@@ -1,0 +1,12 @@
+check shell/dcc_icons.gd: 0
+check shell/dcc_shell.gd: 0
+check shell/dcc_widgets.gd: 0
+check shell/viewport_host.gd: 0
+check shell/app.gd: 0
+check tools/menu_visual_drive.gd: 0
+vppad_after rc=1 0 bad
+vp6t_after rc=0 MV|HUD|base|_vp_context=[P: (135.0, 247.0146), S: (356.1845, 60.97086)], _readout_label=[P: (353.8156, 345.0), S: (726.1844, 60.97089)], _layers_btn=[P: (12.0, 220.0), S: (115.0, 115.0)], _scale_label=[P: (933.8156, 415.9709), S: (134.1844, 60.97089)]
+phone393_after: completed 
+MV|HUD|base|_vp_context=[P: (50.0, 87.0), S: (154.0, 24.0)], _readout_label=[P: (117.0, 124.0), S: (276.0, 24.0)], _layers_btn=[P: (12.0, 84.0), S: (30.0, 30.0)], _scale_label=[P: (330.0, 158.0), S: (51.0, 24.0)]
+tablet1100: 29 bad MV|DONE bad=29 frames=27
+HUD MUTANT KILLED ['MV|HUD|base|_vp_context=[P: (50.0, 87.0), S: (154.0, 24.0)], _readout_label=[P: (117.0, 84.0), S: (276.0, 24.0)], _layers_btn=[P: (12.0, 84.0), S: (30.0, 30.0)], _scale_label=[P: (330.0, 118.0), S: (51.0, 24.0)]', 'FAIL ctx.error: MV base: HUD _vp_context [P: (50.0, 87.0), S: (154.0, 24.0)] overlaps _readout_label [P: (117.0, 84.0), S: (276.0, 24.0)]']

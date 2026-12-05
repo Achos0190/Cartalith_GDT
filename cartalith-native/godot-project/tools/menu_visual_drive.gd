@@ -1,0 +1,565 @@
+extends RefCounted
+## Menu visual check (owner request 2026-12-05: "do another check of the menus that there were no visual bugs
+## introduced", after IA-0..IA-7, `9a897f03`, Ruling IN item 4, Queue 5a's leftovers, the copy pass `3a41256a`, `e81da68d`
+## and `818e158f`). Drives the REAL shell with real input on one form per launch and captures a frame of every menu
+## surface for a reader to open: each bar menu (the eight desktop menus, or the short tablet bar's five), every submenu one
+## level down, the quick bar (seeded with sixteen pins so its chips and its "…" overflow show) and its "…" menu, the
+## right-click / hold context card on a settlement and on bare land, and the cartwheel ring in each domain. The phone's
+## MENU sheet and its rows are walked by `phscale_audit_drive.gd` (`PHS_PASS=menus`); this script adds the phone's card,
+## ring and quick bar.
+## Run: `fennara_drive.py GODOT --shell <form> res://tools/menu_visual_drive.gd --dll … --out …` (a private copy of the
+## launcher may add forms), or hosted at a handset's pixels through `vp_drive.py … res://tools/menu_visual_drive.gd OUT edit
+## VPxVP DENSITY`.
+## Measured on every captured surface, one "MV|BAD|<tag>|<kind>|…" line per finding (a reader still opens every frame):
+##   TRUNC     a Label or Button that clips or ellipsises (`clip_text` / `text_overrun_behavior`) and whose text is wider
+##             than the room it has: the copy pass's longer strings show here;
+##   OFFSCREEN a visible popup's drawn panel, or an embedded window, reaching past the screen;
+##   POPCLIP   a PopupMenu narrower than its own contents' minimum (a row cut at the right);
+##   SEP       a popup that starts or ends with a separator, or holds two unlabelled separators in a row;
+##   EMPTYROW  a non-separator popup row with no text;
+##   TAP       on a touch form, a popup row under 44 units tall (font height + the theme's v_separation, in canvas units,
+##             which are dp on the tablet).
+## Also printed (for the tablet sharpness question, owner 2026-12-05): "MV|OVS|…" with each viewport's oversampling and
+## content scale while a popup is open, and "MV|ICON|…" with each glyph's raster against its drawn size. Never asserts a
+## constant against itself. One check fails the run (`_hud_overlap`, a "FAIL" line): the map's corner chrome overlapping.
+## Protects `ViewportHost._apply_safe_insets`'s phone readout drop; the rest is the walk the 2026-12-05 check ran, kept
+## so the next check is one command.
+
+const TAP_UNITS := 44.0   ## the 44 dp touch floor (canvas TARGETS card), written as a literal
+
+var _ctx
+var _app: Node
+var _vp: Viewport
+var _form := ""
+var _touch := false
+var _n := 0
+var _bad := 0
+var _scr := Vector2.ZERO
+
+
+func _l(s: String) -> void:
+	_ctx.log("MV|%s" % s)
+
+
+func _frames(n: int) -> void:
+	for _i in n:
+		await _app.get_tree().process_frame
+
+
+func _find(t: String) -> Dictionary:
+	for e in DriveCtx.dump_ui(_ctx, t):
+		if str(e["text"]).strip_edges() == t:
+			return e
+	return {}
+
+
+func _c(e: Dictionary) -> Vector2:
+	var r: Array = e["rect"]
+	return Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
+
+
+## A finger down for `secs` then up (touch event plus Godot's emulated mouse), pushed into the shell's viewport.
+func _touch_at(p: Vector2, secs: float) -> void:
+	for down in [true, false]:
+		var t := InputEventScreenTouch.new()
+		t.index = 0
+		t.pressed = down
+		t.position = p
+		_vp.push_input(t)
+		var m := InputEventMouseButton.new()
+		m.device = InputEvent.DEVICE_ID_EMULATION
+		m.button_index = MOUSE_BUTTON_LEFT
+		m.pressed = down
+		m.position = p
+		m.global_position = p
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+		_vp.push_input(m)
+		if down:
+			await _app.get_tree().create_timer(secs).timeout
+		await _frames(3)
+
+
+func _press(p: Vector2) -> void:
+	if _touch:
+		await _touch_at(p, 0.08)
+	else:
+		await DriveCtx.click(_ctx, p)
+	await _ctx.wait(0.4)
+
+
+func _bad_line(tag: String, kind: String, what: String) -> void:
+	_bad += 1
+	_l("BAD|%s|%s|%s" % [tag, kind, what])
+
+
+## The width `s` takes in `c`'s own font at its own size.
+func _text_w(c: Control, s: String) -> float:
+	var f: Font = c.get_theme_font("font")
+	var fs: int = c.get_theme_font_size("font_size")
+	var w := 0.0
+	for line in s.split("\n"):
+		w = maxf(w, f.get_string_size(line, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x)
+	return w
+
+
+## TRUNC scan over every visible Label and Button in the tree (embedded windows included).
+func _trunc_scan(tag: String) -> void:
+	for n in _app.get_tree().root.find_children("*", "", true, false):
+		if not (n is Label or n is Button) or not (n as Control).is_visible_in_tree():
+			continue
+		var c := n as Control
+		var w := c.get_window()
+		if w == null or not w.visible:
+			continue
+		var s: String = c.text
+		if s.strip_edges() == "":
+			continue
+		var clips := false
+		var room := c.size.x
+		if c is Label:
+			var lb := c as Label
+			if lb.autowrap_mode != TextServer.AUTOWRAP_OFF:
+				continue   ## a wrapping label grows down; its last line is what a clip would cut, read from the frame
+			clips = lb.clip_text or lb.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING
+			var sb: StyleBox = lb.get_theme_stylebox("normal")
+			if sb != null:
+				room -= sb.get_minimum_size().x
+		else:
+			var b := c as Button
+			clips = b.clip_text or b.text_overrun_behavior != TextServer.OVERRUN_NO_TRIMMING
+			var sb: StyleBox = b.get_theme_stylebox("normal")
+			if sb != null:
+				room -= sb.get_minimum_size().x
+			if b.icon != null and not b.expand_icon and b.icon_alignment != HORIZONTAL_ALIGNMENT_CENTER:
+				room -= float(b.icon.get_width()) + float(b.get_theme_constant("h_separation"))
+		if not clips:
+			continue
+		var r := DriveCtx.rect_of(c)
+		if not Rect2(Vector2.ZERO, _scr).intersects(r):
+			continue   ## scrolled away or parked: not on this frame
+		var need := _text_w(c, s)
+		if need > room + 1.0:
+			_bad_line(tag, "TRUNC", "%s '%s' needs %.0f has %.0f at %s (%s)" % [c.get_class(), s.replace("\n", "/").substr(0, 60), need, room, str(r), str(c.get_path()).substr(0, 140)])
+
+
+## Checks every visible PopupMenu: on screen, not narrower than its contents, separators, empty rows, touch height.
+func _popup_scan(tag: String) -> void:
+	for n in _app.get_tree().root.find_children("*", "PopupMenu", true, false):
+		var p := n as PopupMenu
+		if not p.visible:
+			continue
+		var r := Rect2(Vector2(p.position), Vector2(p.size))
+		var rows: Array = []
+		for i in p.item_count:
+			var t := p.get_item_text(i)
+			var acc := p.get_item_accelerator(i)
+			var sub := p.get_item_submenu_node(i)
+			rows.append("%s%s%s%s" % ["---" if p.is_item_separator(i) else "", t,
+				(" [%s]" % OS.get_keycode_string(acc)) if acc != 0 else "", " >" if sub != null else ""])
+		var fs := p.get_theme_font_size("font_size")
+		var f: Font = p.get_theme_font("font")
+		var row_h := f.get_height(fs) + float(p.get_theme_constant("v_separation"))
+		_l("POPUP|%s|%s rect=%s csf=%.3f fs=%d row_h=%.1f min=%s rows=%s" % [tag, p.name, str(r), p.content_scale_factor, fs, row_h,
+			str(p.get_contents_minimum_size()), " | ".join(rows)])
+		## The drawn panel, not the Window: a popup's Window rect carries its shadow margin (measured 2026-12-05: Theme's
+		## Window ended 43 px past a 900 px screen while its panel and last row sat on screen, `bottom_crop.png`).
+		var inner := r
+		for ch in p.get_children(true):
+			if ch is Control:
+				inner = DriveCtx.rect_of(ch as Control)
+				break
+		if inner.position.x < -1.0 or inner.position.y < -1.0 or inner.end.x > _scr.x + 1.0 or inner.end.y > _scr.y + 1.0:
+			_bad_line(tag, "OFFSCREEN", "popup %s panel %s screen %s" % [p.name, str(inner), str(_scr)])
+		if float(p.size.x) + 1.0 < p.get_contents_minimum_size().x:
+			_bad_line(tag, "POPCLIP", "popup %s width %d < contents %.0f" % [p.name, p.size.x, p.get_contents_minimum_size().x])
+		var last_sep := true
+		for i in p.item_count:
+			var sep := p.is_item_separator(i)
+			var labelled := sep and p.get_item_text(i).strip_edges() != ""
+			if sep and not labelled and last_sep:
+				_bad_line(tag, "SEP", "popup %s row %d: separator at the top or after another" % [p.name, i])
+			if not sep and p.get_item_text(i).strip_edges() == "":
+				_bad_line(tag, "EMPTYROW", "popup %s row %d has no text" % [p.name, i])
+			last_sep = sep and not labelled
+		if p.item_count > 0 and p.is_item_separator(p.item_count - 1) and p.get_item_text(p.item_count - 1).strip_edges() == "":
+			_bad_line(tag, "SEP", "popup %s ends with a separator" % p.name)
+		if _touch and row_h + 0.5 < TAP_UNITS:
+			_bad_line(tag, "TAP", "popup %s row %.1f units tall" % [p.name, row_h])
+
+
+## Windows (other than popups) that are open: on screen?
+func _window_scan(tag: String) -> void:
+	for n in _app.get_tree().root.find_children("*", "Window", true, false):
+		var w := n as Window
+		if w == _app.get_window() or not w.visible or w is PopupMenu:
+			continue
+		var r := Rect2(Vector2(w.position), Vector2(w.size))
+		_l("WIN|%s|%s %s rect=%s" % [tag, w.get_class(), w.name, str(r)])
+		if r.position.x < -1.0 or r.position.y < -1.0 or r.end.x > _scr.x + 1.0 or r.end.y > _scr.y + 1.0:
+			_bad_line(tag, "OFFSCREEN", "window %s rect %s screen %s" % [w.name, str(r), str(_scr)])
+
+
+## One surface: settle, frame, scans.
+func _shot(tag: String) -> void:
+	await _frames(4)
+	await _ctx.wait(0.25)
+	_n += 1
+	var name := "mv_%s_%02d_%s" % [_form, _n, tag.replace("/", "_").replace(" ", "_").replace("…", "").replace(">", "-").replace(":", "").replace("☰", "burger")]
+	await _ctx.capture(name, 4000)   ## full resolution: Fennara downscales to 1280 px by default
+	_popup_scan(tag)
+	_window_scan(tag)
+	_trunc_scan(tag)
+
+
+func _close_all() -> void:
+	for _i in 3:
+		await DriveCtx.tap_key(_ctx, KEY_ESCAPE)
+		await _ctx.wait(0.12)
+	for n in _app.get_tree().root.find_children("*", "PopupMenu", true, false):
+		if (n as PopupMenu).visible:
+			(n as PopupMenu).hide()   ## teardown between surfaces only; each was captured first
+	var pm = _app.get("_phone_menu")
+	if pm != null and pm.is_open():
+		pm.close()
+	if _app.context_broker != null:
+		if _app.context_broker.card != null and _app.context_broker.card.visible:
+			_app.context_broker.card.hide()
+		if _app.context_broker.ring_is_open():
+			_app.context_broker.ring_close()
+	await _ctx.wait(0.3)
+
+
+func _hide_windows() -> void:
+	for w in _app.get_tree().root.find_children("*", "Window", true, false):
+		if (w as Window).visible and not (w is PopupMenu) and w != _app.get_window():
+			(w as Window).hide()   ## teardown only
+	await _ctx.wait(0.3)
+
+
+func run(ctx) -> void:
+	_ctx = ctx
+	_app = ctx.get_scene_root()
+	_vp = _app.get_viewport()
+	_scr = _vp.get_visible_rect().size
+	_touch = DccTheme.is_touch()
+	var booted := "phone" if DccTheme.is_phone() else ("tablet" if DccTheme.is_tablet() else "desktop")
+	_form = OS.get_environment("MV_FORM")
+	if _form == "":
+		_form = booted
+	_l("FORM|tag=%s booted=%s touch=%s canvas=%s dp=%s unit=%.4f" % [_form, booted, str(_touch), str(_scr),
+		str(DccTheme.layout().get("dp", Vector2.ZERO)), DccTheme.phone_scale()])
+	await _start_world()
+	await _close_all()
+	await _seed_pins()
+	await _shot("base")
+	_icon_dump("base")
+	_hud_overlap("base")
+	if booted != "phone":
+		await _bar_menus()
+	await _quick_bar()
+	await _card()
+	await _ring()
+	_l("DONE bad=%d frames=%d" % [_bad, _n])
+
+
+## Set-up only: past the boot screen, then a small world through the bridge (seed 24601).
+func _start_world() -> void:
+	for _i in 80:
+		if not _find("Continue without a world").is_empty() or not _find("+ NEW WORLD").is_empty():
+			break
+		await _ctx.wait(0.25)
+	var e := _find("Continue without a world")
+	if e.is_empty():
+		e = _find("+ NEW WORLD")
+	if not e.is_empty():
+		for _try in 4:
+			await _press(_c(e))
+			await _ctx.wait(0.8)
+			if _find(String(e["text"]).strip_edges()).is_empty():
+				break
+		if DccTheme.is_phone():
+			var c := _find("CANCEL")
+			if not c.is_empty():
+				await _press(_c(c))
+	await _ctx.wait(1.0)
+	var bridge = _app.bridge
+	bridge.generate({"seed": 24601, "width_km": 800.0, "grid_w": 512, "grid_h": 328, "archetype": "", "villages": true, "sea_level": 0.45})
+	var t0 := Time.get_ticks_msec()
+	await _ctx.wait(0.5)
+	while (bool(bridge.generating) or bridge.settlements().size() == 0) and Time.get_ticks_msec() - t0 < 300000:
+		await _ctx.wait(0.5)
+	await _ctx.wait(3.0)
+	_l("WORLD|up=%s settlements=%d" % [str(bridge.has_world), bridge.settlements().size()])
+
+
+## Set-up only: sixteen command pins on the quick bar (scratch config), so chips and the "…" overflow are drawn.
+func _seed_pins() -> void:
+	var idx := CommandIndex.new()
+	idx.build(_app, _app.bridge)
+	var added := 0
+	for r in idx.all():
+		if added >= 16:
+			break
+		var k := String(r.get("pin_key", ""))
+		if k == "" or String(r.get("alias_of", "")) != "":
+			continue
+		if DccSettings.quick_bar_add("bar", k, String(r.get("title", ""))) == "":
+			added += 1
+	if _app.get("_quick_bar") != null:
+		_app._quick_bar.refresh()
+	if _app.get("phone_quick") != null:
+		_app.phone_quick.refresh()
+	await _ctx.wait(0.5)
+	_l("PINS|%d" % added)
+
+
+## The check this drive carries (the one regression it found that a frame shows and a measurement can name): the map's
+## corner chrome must not overlap. `ViewportHost`'s context chip ("WORLD · RESOLVED"), zoom readout, Layers button and
+## scale pill, each rect read where it is drawn. On a 384-393 dp phone the chip ran into the readout after a879e3cc
+## scaled both (2026-12-05). Reports each overlapping pair through `ctx.error` (a "FAIL" line), so the launcher exits 1.
+func _hud_overlap(tag: String) -> void:
+	var vh = _app.viewport
+	var parts := {}
+	for k in ["_vp_context", "_readout_label", "_layers_btn", "_scale_label"]:
+		var c = vh.get(k)
+		if c is Control and (c as Control).is_visible_in_tree():
+			parts[k] = DriveCtx.rect_of(c)
+	var keys := parts.keys()
+	_l("HUD|%s|%s" % [tag, ", ".join(keys.map(func(k): return "%s=%s" % [k, str(parts[k])]))])
+	for i in keys.size():
+		for j in range(i + 1, keys.size()):
+			var a: Rect2 = parts[keys[i]]
+			var b: Rect2 = parts[keys[j]]
+			if a.grow(-0.5).intersects(b.grow(-0.5)):
+				_bad += 1
+				_ctx.error("MV %s: HUD %s %s overlaps %s %s" % [tag, keys[i], str(a), keys[j], str(b)])
+
+
+## Every bar menu, then every submenu one level down (Down + Enter on its row opens it).
+func _bar_menus() -> void:
+	var bar: Array = []
+	for n in _app.find_children("*", "MenuButton", true, false):
+		var mb := n as MenuButton
+		if mb.is_visible_in_tree() and DriveCtx.rect_of(mb).position.y < 80.0:
+			bar.append(mb)
+	bar.sort_custom(func(a, b): return DriveCtx.rect_of(a).position.x < DriveCtx.rect_of(b).position.x)
+	_l("BAR|%s" % ", ".join(bar.map(func(m): return "%s@%s" % [m.text, str(DriveCtx.rect_of(m))])))
+	for mb in bar:
+		var name := String(mb.text)
+		await _close_all()
+		if not await DriveCtx.menu_open(_ctx, name):
+			if not (_vp is SubViewport):
+				_bad_line(name, "NAV", "bar menu did not open")
+				continue
+			## The `--vp` host stretches the shell's canvas (`size_2d_override`), so a click in canvas units misses; the
+			## frame is what this run is for (tablet sharpness), so the popup is shown directly and said so.
+			(mb as MenuButton).show_popup()
+			await _frames(3)
+			_l("NOTE|%s opened by show_popup (hosted)" % name)
+		await _ctx.wait(0.3)
+		var p: PopupMenu = (mb as MenuButton).get_popup()
+		_ovs_dump(name, p)
+		await _shot("menu_" + name)
+		var subs: Array = []
+		for i in p.item_count:
+			if p.get_item_submenu_node(i) != null and not p.is_item_disabled(i):
+				subs.append(i)
+		for si in subs:
+			var s := p.get_item_text(si)
+			await _close_all()
+			if not await DriveCtx.menu_open(_ctx, name):
+				if not (_vp is SubViewport):
+					continue
+				(mb as MenuButton).show_popup()   ## hosted: see above
+				await _frames(3)
+			## Pointer onto the popup's first row, as `ia3_menu_drive.gd::_mouse_row` does (Down needs it there).
+			if not _touch:
+				DriveCtx._motion(_ctx, Vector2(p.position) + Vector2(float(p.size.x) * 0.5, 22.0))
+				await _frames(2)
+			if not await _row_by_index(p, si):
+				_bad_line(name, "NAV", "submenu row '%s' not reached" % s)
+				continue
+			await _ctx.wait(0.4)
+			await _shot("menu_%s_%s" % [name, String(s)])
+	await _close_all()
+
+
+## Row `i` of open popup `p` taken with Down until it is focused, then Enter (`DriveCtx.click_popup_item` by label
+## stops on a band heading of the same name: Window's WORKSPACE separator above its Workspace row).
+func _row_by_index(p: PopupMenu, i: int) -> bool:
+	var guard := p.item_count + 2
+	while p.get_focused_item() != i and guard > 0:
+		await DriveCtx.tap_key(_ctx, KEY_DOWN)
+		guard -= 1
+	if p.get_focused_item() != i:
+		return false
+	await DriveCtx.tap_key(_ctx, KEY_ENTER)
+	await _frames(3)
+	return true
+
+
+## Viewport oversampling and content scale of the shell, the open popup and each open window (tablet sharpness).
+func _ovs_dump(tag: String, p: Window) -> void:
+	var root: Viewport = _app.get_viewport()
+	var rs := root.get_final_transform().get_scale().x if root is Window else 1.0
+	_l("OVS|%s|shell %s ovs=%.3f override=%.3f final_scale=%.3f csf=%.3f | popup %s ovs=%.3f override=%.3f csf=%.3f screen_scale=%.3f" % [
+		tag, root.get_class(), root.get_oversampling(), root.oversampling_override, rs,
+		(root as Window).content_scale_factor if root is Window else 0.0,
+		p.name, p.get_oversampling(), p.oversampling_override, p.content_scale_factor,
+		_popup_screen_scale(p)])
+
+
+## The drawn glyphs' raster against their drawn size (tablet sharpness): each `DccIcons` TextureRect's applied
+## magnification (`DccIcons.ICON_META`) and screen scale, and each Button icon's texels against its layout width.
+func _icon_dump(tag: String) -> void:
+	var seen := 0
+	for n in _app.get_tree().root.find_children("*", "", true, false):
+		if seen >= 12:
+			break
+		if n is TextureRect and (n as Control).is_visible_in_tree() and n.has_meta(DccIcons.ICON_META):
+			var t := n as TextureRect
+			_l("ICON|%s|rect %s meta_mag=%.3f screen_scale=%.3f texels=%d drawn=%d" % [tag, t.name, float(t.get_meta(DccIcons.ICON_META)),
+				t.get_screen_transform().get_scale().x, t.texture.get_image().get_width() if t.texture != null else -1,
+				t.texture.get_width() if t.texture != null else -1])
+			seen += 1
+		elif n is Button and (n as Control).is_visible_in_tree() and (n as Button).icon != null and (n as Button).icon is ImageTexture:
+			var b := n as Button
+			_l("ICON|%s|button %s texels=%d drawn=%d screen_scale=%.3f" % [tag, str(b.get_path()).get_file(), b.icon.get_image().get_width(),
+				b.icon.get_width(), b.get_screen_transform().get_scale().x])
+			seen += 1
+
+
+func _popup_screen_scale(p: Window) -> float:
+	for ch in p.get_children(true):
+		if ch is Control:
+			return (ch as Control).get_screen_transform().get_scale().x
+	return 0.0
+
+
+## The quick bar: its chips in the base frame, its "…" overflow menu and a chip's right-click menu.
+func _quick_bar() -> void:
+	var qb = _app.get("_quick_bar")
+	if qb == null or not (qb as Control).is_visible_in_tree():
+		_l("NOTE|no desktop/tablet quick bar on this form")
+		return
+	var chips: Array = []
+	for b in (qb as Node).find_children("*", "Button", true, false):
+		if (b as Button).is_visible_in_tree():
+			var r := DriveCtx.rect_of(b)
+			chips.append("'%s' %dx%d" % [(b as Button).text, int(r.size.x), int(r.size.y)])
+			if _touch and (r.size.x + 0.5 < TAP_UNITS or r.size.y + 0.5 < TAP_UNITS):
+				_bad_line("quickbar", "TAP", "chip '%s' %s" % [(b as Button).text, str(r.size)])
+	_l("QUICK|%s" % ", ".join(chips))
+	var more: Button = qb.get("_more")
+	if more != null and more.is_visible_in_tree():
+		await _press(DriveCtx.rect_of(more).get_center())
+		await _shot("quick_more")
+		await _close_all()
+	else:
+		_l("NOTE|no … chip shown (all pins fit)")
+	## A chip's own menu, by a right-click (desktop) or a hold (tablet), as a hand opens it.
+	var chip: Button = null
+	for b in (qb as Node).get("_chips"):
+		if (b as Button).is_visible_in_tree():
+			chip = b
+			break
+	if chip != null:
+		var at := DriveCtx.rect_of(chip).get_center()
+		if _touch:
+			await _touch_at(at, 0.9)
+		else:
+			DriveCtx._motion(_ctx, at)
+			DriveCtx._button(_ctx, at, true, MOUSE_BUTTON_RIGHT)
+			await _frames(2)
+			DriveCtx._button(_ctx, at, false, MOUSE_BUTTON_RIGHT)
+		await _ctx.wait(0.5)
+		await _shot("quick_chip_menu")
+		await _close_all()
+
+
+func _cell_screen(x: float, y: float) -> Vector2:
+	var ov = _app.viewport.overlay
+	return (ov as Control).get_global_transform() * ov._cell_to_screen(Vector2(x, y), ov._displayed_rect())
+
+
+## The card on the settlement with the most rows (`ia5_ring_card_drive.gd::_best_settlement`), then on bare land.
+func _card() -> void:
+	var broker = _app.context_broker
+	_app.select_domain("civilization")
+	await _ctx.wait(0.5)
+	var best := -1
+	var best_n := -1
+	var sets: Array = _app.bridge.settlements()
+	for i in mini(sets.size(), 300):
+		var s: Dictionary = sets[i]
+		var req: Dictionary = broker.build_request({"gx": float(s["x"]) + 0.5, "gy": float(s["y"]) + 0.5,
+			"hits": [{"kind": "settlement", "id": i, "label": String(s.get("name", ""))}]})
+		var n: int = broker.collect(req).size()
+		if n > best_n:
+			best_n = n
+			best = i
+	if best >= 0:
+		var s: Dictionary = sets[best]
+		await _open_card_at(float(s["x"]) + 0.5, float(s["y"]) + 0.5)
+		await _shot("card_settlement")
+		if DccTheme.is_phone():
+			var pm = _app._phone_menu
+			if pm.has_method("_set_peek_detent"):
+				pm._set_peek_detent("half", false)   ## the detent named, then re-captured (MISTAKES: capture at the detent)
+				await _ctx.wait(0.6)
+				await _shot("card_settlement_half")
+		await _close_all()
+	## bare land: the world's centre (a land cell nearest it).
+	var g: Vector2 = Vector2(_app.bridge.grid_size()) if _app.bridge.has_method("grid_size") else Vector2(512, 328)
+	await _open_card_at(g.x * 0.5, g.y * 0.5)
+	await _shot("card_land")
+	await _close_all()
+
+
+func _open_card_at(x: float, y: float) -> void:
+	if DccTheme.is_phone():
+		_app.phone_hide_right_sheet()
+		await _ctx.wait(0.5)
+	_app.viewport.move_view_to(x, y)
+	await _ctx.wait(0.8)
+	var at := _cell_screen(x, y)
+	if _touch:
+		await _touch_at(at, 0.85)
+	else:
+		DriveCtx._motion(_ctx, at)
+		await _ctx.wait(0.1)
+		DriveCtx._button(_ctx, at, true, MOUSE_BUTTON_RIGHT)
+		await _ctx.wait(0.1)
+		DriveCtx._button(_ctx, at, false, MOUSE_BUTTON_RIGHT)
+	await _ctx.wait(1.0)
+
+
+## The ring, opened as a hand does (Q over the map on a keyboard form; the tablet's hold opens it beside the card and is
+## already in the card frame), in each domain.
+func _ring() -> void:
+	if DriveCtx._find_ring(_ctx) == null:
+		_l("NOTE|no ring on this form (the phone's tools are its tool sheet)")
+		return
+	for d in DccShell.DOMAINS:
+		var dom := String(d["id"])
+		_app.select_domain(dom)
+		await _ctx.wait(0.5)
+		await _close_all()
+		var ok: bool = await DriveCtx.menu_open(_ctx, "ring")
+		await _ctx.wait(0.4)
+		if not ok:
+			_l("NOTE|ring did not open by Q in %s" % dom)
+			continue
+		await _shot("ring_" + dom)
+		## the first slot with children: its sub-ring
+		var ring := DriveCtx._find_ring(_ctx)
+		if ring != null:
+			for dir in ring.DIRS:
+				var slot: Variant = ring._slots.get(dir)
+				if slot is Dictionary and not (slot.get("children", []) as Array).is_empty():
+					var st: Dictionary = ring.debug_state()
+					await DriveCtx.click(_ctx, Vector2(st["centre"]) + Vector2.from_angle(deg_to_rad(float(ring.ANGLES[dir]))) * float(st["radius"]))
+					await _ctx.wait(0.4)
+					await _shot("ring_%s_%s" % [dom, String(slot.get("label", dir))])
+					break
+		await _close_all()

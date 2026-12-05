@@ -1,0 +1,17 @@
+MV|FORM|tag=phone6t booted=phone touch=true canvas=(1080.0, 2340.0) dp=(384.0, 832.0) unit=2.6214
+MV|WORLD|up=true settlements=242
+MV|PINS|16
+MV|ICON|base|button @Button@339 texels=39 drawn=39 screen_scale=1.000
+MV|ICON|base|button @Button@342 texels=45 drawn=45 screen_scale=1.000
+MV|ICON|base|button @Button@344 texels=45 drawn=45 screen_scale=1.000
+MV|ICON|base|button @Button@347 texels=45 drawn=45 screen_scale=1.000
+MV|ICON|base|rect @TextureRect@61 meta_mag=1.000 screen_scale=1.000 texels=42 drawn=42
+MV|ICON|base|rect @TextureRect@73 meta_mag=1.000 screen_scale=1.000 texels=34 drawn=34
+MV|NOTE|no desktop/tablet quick bar on this form
+FAIL ctx.error: menu_open ring: no radial_ring.gd node in the tree
+MV|NOTE|ring did not open by Q in world
+FAIL ctx.error: menu_open ring: no radial_ring.gd node in the tree
+MV|NOTE|ring did not open by Q in civilization
+FAIL ctx.error: menu_open ring: no radial_ring.gd node in the tree
+MV|NOTE|ring did not open by Q in cartography
+MV|DONE bad=0 frames=4

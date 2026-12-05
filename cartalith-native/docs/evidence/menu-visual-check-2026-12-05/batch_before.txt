@@ -1,0 +1,9 @@
+desktop1600 done: 9 bad, MV|DONE bad=9 frames=51
+desktop1280 done: 14 bad, MV|DONE bad=14 frames=51
+tablet1280 done: 26 bad, MV|DONE bad=26 frames=53
+phone393 done: 2 bad, MV|DONE bad=2 frames=4
+tablet1600d done: 10 bad, MV|DONE bad=10 frames=45
+phs393 done: 1 bad
+vp6t done: 0 bad
+vppad done: 8 bad
+phs6t done: 0 bad

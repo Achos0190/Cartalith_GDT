@@ -1125,19 +1125,20 @@ static func _style_popup_marks(popup: PopupMenu, fs: int) -> void:
 
 ## `○` -- a hairline ring, the outlined twin of `_round_dot()`.
 static func _round_ring(px: int, color: Color) -> ImageTexture:
-	var img := Image.create(px, px, false, Image.FORMAT_RGBA8)
+	var n := _raster_px(px)
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	img.fill(Color(color.r, color.g, color.b, 0.0))
-	var c := (px - 1) * 0.5
-	var w: float = maxf(1.0, px / 9.0)  ## The stroke, ~1.2 px at 11 px type.
-	for y in px:
-		for x in px:
+	var c := (n - 1) * 0.5
+	var w: float = maxf(1.0, px / 9.0) * float(n) / float(px)  ## The stroke, ~1.2 px at 11 px type, in raster texels.
+	for y in n:
+		for x in n:
 			var d := Vector2(x - c, y - c).length()
 			## Coverage of a `w`-wide annulus whose outer edge is the disc rim.
 			var a: float = minf(clampf(c - d + 0.5, 0.0, 1.0),
 				clampf(d - (c - w) + 0.5, 0.0, 1.0))
 			if a > 0.0:
 				img.set_pixel(x, y, Color(color.r, color.g, color.b, a * color.a))
-	return ImageTexture.create_from_image(img)
+	return _presented(img, Vector2i(px, px))
 
 ## A labelled numeric row: a `SpinBox` over `[minimum, maximum]` with `step`,
 ## whose `value_changed` calls `on_change(v)`. Returns the `SpinBox`. Arrow ink
@@ -3657,6 +3658,12 @@ static func _switch(w: int, h: int, knob: int, on: bool,
 	if not enabled:
 		track = DccTheme.c("sunken")
 		pin = DccTheme.c("text_ghost")
+	## Drawn at the canvas unit and presented at w x h (`_raster_px`); every figure below is in raster texels.
+	var size := Vector2i(w, h)
+	var k := float(_raster_px(h)) / float(h)
+	w = _raster_px(w)
+	h = _raster_px(h)
+	knob = roundi(knob * k)
 	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
 	img.fill(Color(0, 0, 0, 0))
 	var r := h * 0.5
@@ -3680,23 +3687,38 @@ static func _switch(w: int, h: int, knob: int, on: bool,
 			var kcov: float = clampf(knob * 0.5 - (p - kc).length() + 0.5, 0.0, 1.0)
 			var rgb := track.lerp(pin, kcov)
 			img.set_pixel(x, y, Color(rgb.r, rgb.g, rgb.b, cover))
-	return ImageTexture.create_from_image(img)
+	return _presented(img, size)
 
 ## A filled circle as an `ImageTexture`, drawn rather than loaded because this
 ## shell ships no bitmaps and a theme switch has to be able to redraw it.
 ## Antialiased by a one-pixel coverage ramp at the rim; anything cheaper reads
 ## as a polygon at 22 dp on a 510 ppi panel.
 static func _round_dot(px: int, color: Color) -> ImageTexture:
-	var img := Image.create(px, px, false, Image.FORMAT_RGBA8)
+	var n := _raster_px(px)
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
 	img.fill(Color(color.r, color.g, color.b, 0.0))
-	var c := (px - 1) * 0.5
-	for y in px:
-		for x in px:
+	var c := (n - 1) * 0.5
+	for y in n:
+		for x in n:
 			var d := Vector2(x - c, y - c).length()
 			var a: float = clampf(c - d + 0.5, 0.0, 1.0)
 			if a > 0.0:
 				img.set_pixel(x, y, Color(color.r, color.g, color.b, a * color.a))
-	return ImageTexture.create_from_image(img)
+	return _presented(img, Vector2i(px, px))
+
+## The texels a drawn mark of `px` layout pixels is rasterised at: `px` times the tablet's canvas unit
+## (`DccIcons.canvas_unit`, 2.225 on the Pad 3; 1 on the desktop and the phone). A mark rasterised at `px` was
+## magnified by the root's content scale and drew soft (owner, 2026-12-05: "symbols quickly unsharp").
+static func _raster_px(px: int) -> int:
+	return maxi(1, roundi(float(px) * maxf(1.0, DccIcons.canvas_unit)))
+
+## `img` as a texture that reports `size` (what every consumer lays out against) whatever its raster, the same
+## presentation `DccIcons.get_icon` uses (`ImageTexture.set_size_override`). Never changes a layout size.
+static func _presented(img: Image, size: Vector2i) -> ImageTexture:
+	var tex := ImageTexture.create_from_image(img)
+	if img.get_size() != size:
+		tex.set_size_override(size)
+	return tex
 
 ## A text field -- the canvas's Tile size / World bounds / Destination wells
 ## and the Asset library's search.

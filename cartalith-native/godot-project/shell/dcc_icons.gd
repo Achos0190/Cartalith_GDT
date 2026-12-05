@@ -244,6 +244,20 @@ const PATHS := {
 }
 
 static var _cache: Dictionary = {}  ## "name@drawn@raster" -> ImageTexture
+
+## **The scale the whole shell canvas is drawn at, which no transform a glyph can read carries.** The tablet's dp
+## unit (MS-1 S2) is the root window's `content_scale_factor` in mode DISABLED (`DccShell._apply_unit`, which sets
+## this too): density x UI scale, 2.225 on the OnePlus Pad 3 (356 dpi, `docs/evidence/ms1-2026-11-07/MEASUREMENTS.md`).
+## Measured 2026-12-05 (`tools/tabsharp_probe.gd`, a 1600 x 1000 window at 2.225): `get_screen_transform()` reads a
+## scale of 1 there while the frame is drawn 2.225x, so `_refit_glyph()` never saw the factor and every glyph was
+## rasterised at its layout size and magnified 2.225x: a 15 px mountain glyph stepped at most 0.31 in luminance
+## against 0.54 rasterised at the drawn size (owner, 2026-12-05: "texts and symbols quickly unsharp" on the Pad).
+## Text was not affected (the root's font oversampling follows the factor: 0.68 against 0.70 native).
+## 1 on the desktop and the phone (whose unit lives in each window's own content scale, which `magnify` carries).
+## Must never be read as a layout size: it only refines the raster behind a glyph that still reports `px`.
+## ponytail: a glyph built before a later factor change (a UI-scale step that stays a tablet) keeps its old raster
+## until its surface is rebuilt; re-rasterise on `_apply_unit` if that is ever seen soft.
+static var canvas_unit := 1.0
 	## Keyed on the *rasterisation* size as well as the drawn one, because the
 	## same 12 px glyph is a 12-texel bitmap in a dock and a 44-texel one in a
 	## content-scaled window, and the two must not share a cache entry.
@@ -277,12 +291,12 @@ static var _cache: Dictionary = {}  ## "name@drawn@raster" -> ImageTexture
 ## the light theme needs a second copy of every glyph.
 ##
 ## `magnify` is what the drawing surface will scale this glyph by before it
-## reaches a physical pixel: 1 in the main viewport (which has no content
-## scale), the handset scale inside a `phone_present()`ed window. See the file
+## reaches a physical pixel, on top of `canvas_unit` below: 1 in the main
+## viewport, the handset scale inside a `phone_present()`ed window. See the file
 ## header. It never changes the size the glyph *reports*, so it can be raised
 ## on an existing call site without moving any layout.
 static func get_icon(name: String, px: int = 12, magnify: float = 1.0) -> Texture2D:
-	var raster := maxi(1, int(round(float(px) * maxf(1.0, magnify))))
+	var raster := maxi(1, int(round(float(px) * maxf(1.0, magnify) * maxf(1.0, canvas_unit))))
 	var key := "%s@%d@%d" % [name, px, raster]
 	if _cache.has(key):
 		return _cache[key]

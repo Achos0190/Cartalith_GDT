@@ -1,0 +1,36 @@
+MV|FORM|tag=pad3 booted=tablet touch=true canvas=(1524.0, 1079.0) dp=(1524.495, 1078.652) unit=1.0000
+MV|WORLD|up=true settlements=242
+MV|PINS|16
+MV|ICON|base|button @Button@2047 texels=15 drawn=15 screen_scale=1.000
+MV|ICON|base|button @Button@2048 texels=15 drawn=15 screen_scale=1.000
+MV|ICON|base|button @Button@2049 texels=15 drawn=15 screen_scale=1.000
+MV|ICON|base|button @Button@2050 texels=15 drawn=15 screen_scale=1.000
+MV|ICON|base|button @Button@167 texels=15 drawn=15 screen_scale=1.000
+MV|ICON|base|button @Button@170 texels=17 drawn=17 screen_scale=1.000
+MV|ICON|base|button @Button@172 texels=17 drawn=17 screen_scale=1.000
+MV|ICON|base|button @Button@175 texels=17 drawn=17 screen_scale=1.000
+MV|BAR|File@[P: (107.0, 0.0), S: (53.0, 51.0)], Edit@[P: (160.0, 0.0), S: (55.0, 51.0)], Assets@[P: (215.0, 0.0), S: (71.0, 51.0)], Records@[P: (286.0, 0.0), S: (81.0, 51.0)], Story@[P: (367.0, 0.0), S: (64.0, 51.0)], Preferences@[P: (431.0, 0.0), S: (106.0, 51.0)], Window@[P: (537.0, 0.0), S: (81.0, 51.0)], Help@[P: (618.0, 0.0), S: (60.0, 51.0)]
+FAIL ctx.error: menu_open: clicking the 'File' bar entry did not open its popup
+MV|BAD|File|NAV|bar menu did not open
+FAIL ctx.error: menu_open: clicking the 'Edit' bar entry did not open its popup
+MV|BAD|Edit|NAV|bar menu did not open
+FAIL ctx.error: menu_open: clicking the 'Assets' bar entry did not open its popup
+MV|BAD|Assets|NAV|bar menu did not open
+FAIL ctx.error: menu_open: clicking the 'Records' bar entry did not open its popup
+MV|BAD|Records|NAV|bar menu did not open
+FAIL ctx.error: menu_open: clicking the 'Story' bar entry did not open its popup
+MV|BAD|Story|NAV|bar menu did not open
+FAIL ctx.error: menu_open: clicking the 'Preferences' bar entry did not open its popup
+MV|BAD|Preferences|NAV|bar menu did not open
+FAIL ctx.error: menu_open: clicking the 'Window' bar entry did not open its popup
+MV|BAD|Window|NAV|bar menu did not open
+FAIL ctx.error: menu_open: clicking the 'Help' bar entry did not open its popup
+MV|BAD|Help|NAV|bar menu did not open
+MV|QUICK|'Whole world (wr…' 138x44, 'Sea level' 92x44, 'Peak override (…' 138x44, 'Peak altitude f…' 138x44, 'Carve river val…' 138x44, 'River density' 118x44, 'Integrated drai…' 138x44, 'Plates and drif…' 138x44, '+' 44x44, '…' 44x44
+FAIL ctx.error: menu_open ring: no radial_ring.gd node in the tree
+MV|NOTE|ring did not open by Q in world
+FAIL ctx.error: menu_open ring: no radial_ring.gd node in the tree
+MV|NOTE|ring did not open by Q in civilization
+FAIL ctx.error: menu_open ring: no radial_ring.gd node in the tree
+MV|NOTE|ring did not open by Q in cartography
+MV|DONE bad=8 frames=5
