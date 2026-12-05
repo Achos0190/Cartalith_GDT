@@ -124,6 +124,13 @@ One caveat carried from `SAVEFILE_COMPAT.md`: the app's GeoJSON export uses
 **local planar kilometres, not WGS84**, and says so — a generated world has no
 true georeference. Keep that disclosure if the port keeps the export.
 
+## 4. Code and rules learned from other projects
+
+| What | Source and licence | What was taken | Where |
+|---|---|---|---|
+| Line-following labels: the 25 degree turn limit between neighbouring glyphs (`MAX_TURN` 0.436 rad, which RustGIS names as QGIS's default), the 0.8 glyph-spacing floor (`MIN_SPREAD`), the upright flip, and the straightest-window choice of where along the line a name goes | [opengeos/RustGIS](https://github.com/opengeos/RustGIS) `crates/render/src/line_labels.rs`, `main` at `9d25bd8a`, read 2026-12-05; Apache License 2.0 (`Copyright 2026 the RustGIS contributors`) | **Rules and constants only; no code copied** (`RUSTGIS_STUDY.md` section 3 row 1 rated its code too welded to its own types to reuse). The placement code is this project's own | `cartalith-civ/src/labels.rs` (`line_label_layout`, `LINE_LABEL_MAX_TURN`, `LINE_LABEL_MIN_SPREAD`), Ruling IT item 2 |
+| The order point labels try places around their point (top right, top left, bottom right, bottom left, right, left, above, below) | QGIS's cartographic "around point" placement, recalled, not re-read (a labelled judgement in the code) | the order only | `map_overlay.gd` `POINT_LABEL_CANDIDATES`, Ruling IT item 2 |
+
 ## Licence position
 
 The HTML app is original code throughout, implementing published methods. The
@@ -152,3 +159,5 @@ source (richdem-rs, GPL-3.0-only) is an oracle only: never linked, copied or ada
 | File or symbol here | Upstream project, file and commit | Upstream licence | What was changed |
 |---|---|---|---|
 | *none yet* | RustGIS is the candidate source (Apache-2.0, reusable with attribution; `RUSTGIS_STUDY.md`) | | |
+
+Rules and constants learned from a source without copying its code are in section 4 above (RustGIS `line_labels.rs`, Ruling IT item 2: no code copied, so no row here).

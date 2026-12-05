@@ -54,7 +54,7 @@ use crate::params;
 /// a row so a save records which peak law and cone cap made its world. `hypsometry_earth` (Ruling IH,
 /// 2026-11-29) too: which height distribution made it; `hypsometry_ii` (Ruling II, 2026-11-29): which remap; and
 /// `hypsometry_climate` (Ruling IJ, 2026-11-29): which climate base; `hypsometry_il` (Ruling IL, 2026-11-29): how gentle
-/// the remap; `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies; `civ.jp_river_current_im` (Ruling IM, 2026-11-30): how new journeys read a river's current; `civ.jp_hull_table_io` (Ruling IP, 2026-11-30): which hull table new journeys use; `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ, 2026-12-01): which snowline and gully lattice made the world. `volc.gully_by_kind` (Ruling CO item 2, 2026-12-01): which volcano gully law made it.
+/// the remap; `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies; `civ.jp_river_current_im` (Ruling IM, 2026-11-30): how new journeys read a river's current; `civ.jp_hull_table_io` (Ruling IP, 2026-11-30): which hull table new journeys use; `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ, 2026-12-01): which snowline and gully lattice made the world. `volc.gully_by_kind` (Ruling CO item 2, 2026-12-01): which volcano gully law made it. `labels_follow_lines` (Ruling IT item 2, 2026-12-05): whether its map lays river names along their rivers.
 pub const EXCLUDED: &[&str] = &[
     "use_gpu",
     "geology_model",
@@ -79,6 +79,7 @@ pub const EXCLUDED: &[&str] = &[
     "passes.glacial_ela",
     "tect.orogen_gully_irregular",
     "volc.gully_by_kind",
+    "labels_follow_lines",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope
@@ -343,7 +344,7 @@ pub fn regen(key: &str) -> Regen {
         Some(PipelineStage::Hydrology) => Regen::RefreshClimate,
         Some(PipelineStage::Climate) => Regen::RefreshSettlements,
         Some(_) => Regen::FullGenerate,
-        None if key == "civ.garrison_exposure_scale" || key == "civ.loose_garrisons" || key == "civ.city_states" || key == "urban_wall_hug" || key == "urban_river_kind_map" || key == "urban_riverbank" || key == "urban_street_village" || key == "urban_market_scale" || key == "urban_harbour_front" || key == "urban_river_stretch" || key == "urban_burgage" || key == "urban_market_road_bank" || key == "urban_growth_water_widen" || key == "urban_town_bridge_search" || key == "urban_coastal_setback" || key == "urban_floodplain_setback" || key == "urban_river_smooth" || key == "urban_parallel_streets" || key == "urban_snap_inputs" || key == "improved_agrarian_levy" || key == "name_unnamed_kinds" => Regen::Live,
+        None if key == "civ.garrison_exposure_scale" || key == "labels_follow_lines" || key == "civ.loose_garrisons" || key == "civ.city_states" || key == "urban_wall_hug" || key == "urban_river_kind_map" || key == "urban_riverbank" || key == "urban_street_village" || key == "urban_market_scale" || key == "urban_harbour_front" || key == "urban_river_stretch" || key == "urban_burgage" || key == "urban_market_road_bank" || key == "urban_growth_water_widen" || key == "urban_town_bridge_search" || key == "urban_coastal_setback" || key == "urban_floodplain_setback" || key == "urban_river_smooth" || key == "urban_parallel_streets" || key == "urban_snap_inputs" || key == "improved_agrarian_levy" || key == "name_unnamed_kinds" => Regen::Live,
         None => Regen::FullGenerate,
     }
 }

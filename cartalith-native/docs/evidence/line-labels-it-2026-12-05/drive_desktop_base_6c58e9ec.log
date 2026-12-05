@@ -1,0 +1,16 @@
+completed 
+landmark run ok true placed 506
+markers ready true, landmarks 506
+LABELS by class { "continental/gen": 1, "region/gen": 10, "settlement/gen": 95, "water/gen": 7, "landmark/gen": 107 }
+form canvas (1600.0, 900.0) seed 4242 grid ["1024", "640"] km 1200 labels 220 named major rivers 0
+pivot on the largest river (River Domgalopolis) at (658.0915, 392.282)
+TIMING desktop BASE x1 live pass median 0.5 ms (0.5..0.6)
+CENSUS desktop BASE x1 zoom=1.236 gen=48 hidden=6 point=34 point_hidden=4 shifted=0 rivers=0
+DIGEST desktop BASE x1 be51f808e76e52f9
+TIMING desktop BASE x4 live pass median 1.0 ms (1.0..1.1)
+CENSUS desktop BASE x4 zoom=4.945 gen=125 hidden=0 point=107 point_hidden=0 shifted=0 rivers=0
+DIGEST desktop BASE x4 521c4f665919def7
+TIMING desktop BASE x16 live pass median 1.0 ms (0.9..1.0)
+CENSUS desktop BASE x16 zoom=19.779 gen=125 hidden=11 point=107 point_hidden=0 shifted=0 rivers=0
+DIGEST desktop BASE x16 e380c8135e70e4d6
+line labels drive desktop: 0 failing check(s)

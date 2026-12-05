@@ -3553,6 +3553,11 @@ func refresh() -> void:
 	## deep-zoom switch, and rasterized into every tile above it.
 	overlay.clear_river_highlight()
 	overlay.set_river_source(_bridge)
+	## Ruling IT item 2: river names along their runs and point-label candidates, behind `labels_follow_lines` (off for a
+	## save without the key, so its map is drawn as before). Once per world: the rows cost one network trace.
+	if overlay.has_method("set_line_labels"):
+		var ll_on := _bridge.has_method("line_labels_on") and bool(_bridge.line_labels_on())
+		overlay.set_line_labels(ll_on, _bridge.river_label_lines() if ll_on else [])
 	refresh_faction_colors()
 	refresh_settlement_traits()
 	## A regenerate empties `InfraTools::routes`, so this also *clears* the

@@ -1692,6 +1692,16 @@ pub struct WorldParams {
     /// **`false` here** (no such key is written, nothing is named); **`true` in the shipped app**
     /// (`params::defaults`), and off on load for a save without the key (`DECISIONS.md` section 7p).
     pub name_unnamed_kinds: bool,
+    /// **Labels that follow a line, and point labels that try other places before hiding** (Ruling IT item 2,
+    /// owner 2026-12-05): a drawn river's name (one `name_unnamed_kinds` already made; Ruling IU item 9's major
+    /// rivers) is laid glyph by glyph along its run (`cartalith_civ::labels::line_label_layout`), and a generated
+    /// point label (a landmark's) tries up to eight offsets around its point, with pins and icons as obstacles,
+    /// before the map hides it. Read only by the shell's label pass (`label_bridge/line.rs`), so it moves no
+    /// generated field and needs no regeneration.
+    ///
+    /// **`false` here** (every golden); **`true` in the app** (`params::defaults`), and off on load for a save
+    /// without the key (`DECISIONS.md` section 7p). Not a user control (`params::NOT_OFFERED`).
+    pub labels_follow_lines: bool,
     /// **The per-basin lake water balance** (`RIVER_REALISM_SCOPE.md` RR-6,
     /// owner Ruling ET, 2026-11-12: *"In regards to the lakes, make it the new
     /// default on setting"*): a lake holds water only where its inflow covers
@@ -1960,6 +1970,7 @@ impl WorldParams {
             urban_parallel_streets: false,
             // Ruling FZ: no names for the unnamed kinds, as every golden and every old save had.
             name_unnamed_kinds: false,
+            labels_follow_lines: false,
             // Off: the reference's per-cell rain test. On at the app boundary
             // (Ruling ET) -- see the field's own doc comment.
             lake_balance: false,

@@ -103,6 +103,9 @@ mod pick;
 /// F3/F4: editing generated labels through overrides — `label_bridge/auto.rs`, a child module for the same reason.
 mod auto;
 
+/// Ruling IT item 2: river names laid along their drawn runs -- `label_bridge/line.rs`, a child module for the same reason.
+mod line;
+
 // Re-exported so `lib.rs` can build a drag loop (`label_resize_size`/
 // `label_rotate_deg`/`label_arc_value` are pure per-call math, no session to
 // hold on this side — the caller keeps `cx`/`cy`/`start_size`/`start_dist`/

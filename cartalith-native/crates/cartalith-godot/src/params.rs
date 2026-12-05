@@ -269,6 +269,8 @@ pub fn defaults() -> WorldParams {
     // world's name style. Off in `WorldParams::defaults` (nothing named, as every golden had it).
     // See `WorldParams::name_unnamed_kinds`.
     p.name_unnamed_kinds = true;
+    // See `WorldParams::labels_follow_lines` (Ruling IT item 2, 2026-12-05).
+    p.labels_follow_lines = true;
     // Ruling FN (owner 2026-11-16): river towns stretch along their river.
     // On since Ruling FS (owner 2026-11-17), which accepted the riverside
     // share Ruling FQ's fix reached (4.1 % at 384, 3.7 % at 2 048, against
@@ -502,9 +504,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) and `labels_follow_lines` (Ruling IT item 2) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -727,6 +729,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "name_unnamed_kinds", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Name rivers, mounts, cliffs and holy sites", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.name_unnamed_kinds), set_fn: |p, v| p.name_unnamed_kinds = v != 0.0 },
+    // Ruling IT item 2 (2026-12-05): river names along their runs and point-label candidates. ON at the app
+    // boundary, OFF in `WorldParams::defaults`; internal (`NOT_OFFERED`). A save without the key loads OFF
+    // (`LOADS_WHEN_ABSENT`). Read by the shell's label pass only.
+    ParamSpec { key: "labels_follow_lines", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "River names along their rivers; labels try other places", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.labels_follow_lines), set_fn: |p, v| p.labels_follow_lines = v != 0.0 },
     // Ruling ET (2026-11-12): the lake water balance. ON at the app boundary,
     // OFF in `WorldParams::defaults`; no reference control (the reference
     // classifies lakes by per-cell rain). A save without the key loads OFF
@@ -1561,6 +1569,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("urban_parallel_streets", ""),
     // Port-only (Ruling FZ item 5); the reference names none of these kinds.
     ("name_unnamed_kinds", ""),
+    // Port-only (Ruling IT item 2); the reference arches a label on one circle at most.
+    ("labels_follow_lines", ""),
     // Port-only (Ruling ET); the reference classifies lakes by per-cell rain.
     ("lake_balance", ""),
     // Port-only (Ruling BH); the reference has no lithology model.
@@ -1967,6 +1977,9 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // Names for rivers and the other unnamed kinds (Ruling FZ, 2026-11-17): every save without the key
     // had none.
     ("name_unnamed_kinds", Value::Bool(false)),
+    // Line labels and point-label candidates (Ruling IT item 2, 2026-12-05): every save without the key drew
+    // neither.
+    ("labels_follow_lines", Value::Bool(false)),
     // The lake water balance (Ruling ET, 2026-11-12): every save without the
     // key kept the per-cell rain-test lakes.
     ("lake_balance", Value::Bool(false)),

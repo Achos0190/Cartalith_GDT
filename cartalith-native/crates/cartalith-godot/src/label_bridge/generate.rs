@@ -95,7 +95,7 @@ fn class_dict(class: LabelClass, t: &LabelTypography) -> VarDictionary {
 ///
 /// Its own function so it is testable without a Godot runtime — the reason
 /// every other bridge in this crate keeps its logic off the `Dictionary`.
-fn class_multipliers(t: &LabelTypography) -> (f64, f64) {
+pub(super) fn class_multipliers(t: &LabelTypography) -> (f64, f64) {
     let halo_em = if t.size > 0.0 && t.halo > 0.0 { t.halo / t.size } else { 0.0 };
     (halo_em, t.tracking)
 }

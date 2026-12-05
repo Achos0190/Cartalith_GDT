@@ -1644,6 +1644,34 @@ func rivers(min_order: int) -> Array:
 		return []
 	return world_gen.get_rivers(min_order)
 
+## Ruling IT item 2: the named major rivers the map lays names along (`WorldGen::river_label_lines`, `label_bridge/line.rs`),
+## empty with `labels_follow_lines` off, mid-generation, or against an older binary. One network trace per call.
+func river_label_lines() -> Array:
+	if generating or not _has("river_label_lines"):
+		return []
+	return world_gen.river_label_lines()
+
+## Whether `labels_follow_lines` (Ruling IT item 2, an internal switch) is on for this world: `false` mid-generation, on an
+## older binary, or for a save without the key (it loads off). Read by `map_overlay.gd`'s label pass through
+## `viewport_host.gd::refresh`.
+func line_labels_on() -> bool:
+	if generating or not _has("river_label_lines"):
+		return false
+	return param_get("labels_follow_lines") == true
+
+## `river_stroke::visible_share` at `ppc` screen px a cell; `1.0` (everything shown) against an older binary.
+func river_label_visible_share(ppc: float) -> float:
+	if not _has("river_label_visible_share"):
+		return 1.0
+	return world_gen.river_label_visible_share(ppc)
+
+## `cartalith_civ::labels::line_label_layout` (`[x, y, angle, ...]` per glyph, empty when nothing fits). Pure; allowed
+## mid-generation since it reads no world.
+func line_label_layout(points: PackedVector2Array, advances: PackedFloat64Array, offset: float) -> PackedFloat64Array:
+	if not _has("line_label_layout"):
+		return PackedFloat64Array()
+	return world_gen.line_label_layout(points, advances, offset)
+
 ## The Layers panel's Rivers switch: whether the base view draws its river
 ## stroke and the deep-zoom tiles rasterize theirs (`river_stroke.rs`). The
 ## caller redraws and rebuilds the tiles (`viewport_host.gd::set_layer_visible`). Refused mid-generation

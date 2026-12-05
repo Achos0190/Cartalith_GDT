@@ -1,0 +1,78 @@
+completed 
+landmark run ok true placed 506
+markers ready true, landmarks 506
+LABELS by class { "continental/gen": 1, "region/gen": 10, "settlement/gen": 95, "water/gen": 7, "landmark/gen": 107 }
+form canvas (1600.0, 900.0) seed 4242 grid ["1024", "640"] km 1200 labels 220 named major rivers 395
+pivot on the largest river (River Domgalopolis) at (658.0915, 392.282)
+TIMING desktop ON x1 live pass median 4.0 ms (4.0..4.5)
+CENSUS desktop ON x1 zoom=1.236 gen=48 hidden=11 point=34 point_hidden=9 shifted=25 rivers=0
+DIGEST desktop ON x1 8f6d01791df1d9cf
+ok    ON x1: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x1: no drawn point label covers a pin or icon  -- 0
+ok    ON x1: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x1: no river glyph lands on a drawn label  -- 0
+   arm OFF: switch reads false, zoom 1.236 -> 1.236
+TIMING desktop OFF x1 live pass median 0.8 ms (0.8..1.0)
+CENSUS desktop OFF x1 zoom=1.236 gen=48 hidden=6 point=34 point_hidden=4 shifted=0 rivers=0
+DIGEST desktop OFF x1 be51f808e76e52f9
+ok    OFF x1: no row moved and no river named  -- shifted 0 rivers 0
+OFF x1: 29 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 1.236 -> 1.236
+TIMING desktop ON x4 live pass median 7.3 ms (6.8..8.4)
+CENSUS desktop ON x4 zoom=4.945 gen=125 hidden=1 point=107 point_hidden=1 shifted=106 rivers=0
+DIGEST desktop ON x4 9ce6502a431d420b
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+   arm OFF: switch reads false, zoom 4.945 -> 4.945
+TIMING desktop OFF x4 live pass median 1.0 ms (1.0..1.2)
+CENSUS desktop OFF x4 zoom=4.945 gen=125 hidden=0 point=107 point_hidden=0 shifted=0 rivers=0
+DIGEST desktop OFF x4 521c4f665919def7
+ok    OFF x4: no row moved and no river named  -- shifted 0 rivers 0
+OFF x4: 107 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 4.945 -> 4.945
+TIMING desktop ON x16 live pass median 11.2 ms (8.4..11.4)
+CENSUS desktop ON x16 zoom=19.779 gen=125 hidden=11 point=107 point_hidden=0 shifted=107 rivers=3
+DIGEST desktop ON x16 330ac67034b795d1
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+   river River Aurulpcasportus: 21 glyphs, first at (595.9, 458.0)
+   river River Arcsevnovcastra: 21 glyphs, first at (624.6, 447.0)
+   river The Prisnovora: 14 glyphs, first at (679.0, 379.3)
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 20.40 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+   arm OFF: switch reads false, zoom 19.779 -> 19.779
+TIMING desktop OFF x16 live pass median 1.0 ms (0.9..1.0)
+CENSUS desktop OFF x16 zoom=19.779 gen=125 hidden=11 point=107 point_hidden=0 shifted=0 rivers=0
+DIGEST desktop OFF x16 e380c8135e70e4d6
+ok    OFF x16: no row moved and no river named  -- shifted 0 rivers 0
+OFF x16: 107 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 19.779 -> 19.779
+VIEW x4 on River Casvalopolis at cell (858.5871, 106.9425)
+TIMING desktop_view ON x4 live pass median 8.5 ms (7.9..9.5)
+CENSUS desktop_view ON x4 zoom=4.945 gen=125 hidden=1 point=107 point_hidden=1 shifted=106 rivers=1
+DIGEST desktop_view ON x4 217ccabdfe8c070a
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+   river River Casvalopolis: 18 glyphs, first at (796.3, 186.8)
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 22.42 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+   arm OFF: switch reads false, zoom 4.945 -> 4.945
+   arm ON: switch reads true, zoom 4.945 -> 4.945
+VIEW x16 on River Aurulpcasportus at cell (643.5474, 412.7139)
+TIMING desktop_view ON x16 live pass median 10.5 ms (7.9..12.3)
+CENSUS desktop_view ON x16 zoom=19.779 gen=125 hidden=11 point=107 point_hidden=0 shifted=107 rivers=3
+DIGEST desktop_view ON x16 ffaa42de879a8155
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+   river River Aurulpcasportus: 21 glyphs, first at (595.9, 458.0)
+   river River Juntibara: 15 glyphs, first at (650.2, 511.6)
+   river River Arcsevnovcastra: 21 glyphs, first at (624.6, 447.0)
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 20.40 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+   arm OFF: switch reads false, zoom 19.779 -> 19.779
+   arm ON: switch reads true, zoom 19.779 -> 19.779
+ok    ON named at least one river at some zoom  -- 7
+ok    ON moved at least one point label to a candidate place  -- 451
+line labels drive desktop: 0 failing check(s)

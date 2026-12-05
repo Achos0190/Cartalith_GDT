@@ -1,0 +1,105 @@
+//! Labels that follow a line (Ruling IT item 2, owner 2026-12-05) across the
+//! gdext boundary: the drawn rivers that carry a name, and the per-glyph layout
+//! `cartalith_civ::labels::line_label_layout` makes along one of them.
+//!
+//! A child module for `generate.rs`'s own reason: `label_bridge.rs` stays free
+//! of any `godot` dependency, and `lib.rs` is shared with other lanes.
+//!
+//! Behind `WorldParams::labels_follow_lines` (`DECISIONS.md` section 7p): with
+//! it off [`WorldGen::river_label_lines`] answers empty and the shell places
+//! no river name and no point-label candidate, so nothing drawn moves.
+
+use godot::prelude::*;
+
+use cartalith_civ::labels::LabelClass;
+
+use crate::WorldGen;
+
+/// The rank `u` (0 the largest river, 1 the least: `river_stroke::visibility_ranks`)
+/// a run's mouth must reach for its name to be drawn: rivers whose trunk ranks in
+/// the top half of the drawn network's length by discharge. Not a new number: it is
+/// the line the network already draws headwaters below
+/// (`river_stroke::headwater_weight`'s `HEADWATER_U_LO`, 0.5, Ruling EN item 4),
+/// so a river drawn as a headwater is never named on the map. Ruling IU item 9
+/// ("river names are generated for major rivers, above a size threshold").
+pub const RIVER_LABEL_MAJOR_U: f32 = 0.5;
+
+#[godot_api(secondary)]
+impl WorldGen {
+    /// Every drawn river that has a name and is major enough to carry it on the
+    /// map, for `map_overlay.gd`'s line labels: one dictionary per run,
+    /// `{name, points, ranks, pieces, discharge}` plus the water class's type spec
+    /// (`size`, `color`, `italic`, `halo_em`, `tracking_em`, as `labels_render_list` stamps it) -- `points` the drawn stroke
+    /// in grid cells (`get_rivers()`' `render_points`), `ranks` the discharge
+    /// rank `u` at each (what the zoom's visibility law reads), `pieces` the
+    /// drawn index ranges as flat `[a, b, ...]` pairs (a stroke is cut where it
+    /// crosses a lake), `discharge` the run's peak (the order names compete in).
+    ///
+    /// Empty when `labels_follow_lines` is off, when rivers carry no names
+    /// (`name_unnamed_kinds` off: only names that already exist are placed), and
+    /// under `get_rivers()`' own empty conditions. Leaves out a run the map does
+    /// not draw (`parallel_of`, no `widths`) and one whose least rank is above
+    /// [`RIVER_LABEL_MAJOR_U`]. Read-only; one network trace per call, so the
+    /// shell asks once per world (`viewport_host.gd::refresh`).
+    #[func]
+    fn river_label_lines(&self) -> Array<VarDictionary> {
+        if !self.params.labels_follow_lines {
+            return Array::new();
+        }
+        let Some((rivers, draws)) = self.river_draws(1) else { return Array::new() };
+        let Some(names) = self.river_style_names(&rivers) else { return Array::new() };
+        // The water class's type spec (the CARTO label panel's, else the shipped defaults): a river's name is set
+        // like a lake's, in the same keys `labels_render_list` stamps, so the shell draws both one way.
+        let t = self.labels.as_ref().map_or(cartalith_civ::labels::LABEL_TYPOGRAPHY_DEFAULTS[LabelClass::Water.index()], |b| b.typography[LabelClass::Water.index()]);
+        let (halo_em, tracking_em) = super::generate::class_multipliers(&t);
+        let mut out = Array::new();
+        for ((r, dr), name) in rivers.iter().zip(draws.iter()).zip(names.iter()) {
+            if name.is_empty() || dr.parallel_of.is_some() || dr.widths.is_none() || dr.rp.len() < 2 {
+                continue;
+            }
+            // `ranks` is one per render point; a run with none is unranked, which the map draws at every zoom.
+            let least = dr.ranks.iter().copied().fold(f32::INFINITY, f32::min);
+            if dr.ranks.len() == dr.rp.len() && least > RIVER_LABEL_MAJOR_U {
+                continue;
+            }
+            let mut d = VarDictionary::new();
+            d.set("name", name.as_str());
+            d.set("points", &dr.rp.iter().map(|&(x, y)| Vector2::new(x as f32, y as f32)).collect::<PackedVector2Array>());
+            if dr.ranks.len() == dr.rp.len() {
+                d.set("ranks", &dr.ranks.iter().copied().collect::<PackedFloat32Array>());
+            }
+            d.set("pieces", &dr.pieces.iter().flat_map(|&(a, b)| [a as i32, b as i32]).collect::<PackedInt32Array>());
+            d.set("discharge", r.discharge);
+            d.set("size", t.size);
+            d.set("color", t.ink);
+            d.set("italic", t.italic);
+            d.set("halo_em", halo_em);
+            d.set("tracking_em", tracking_em);
+            out.push(&d);
+        }
+        out
+    }
+
+    /// The share `f` of the drawn river network the zoom shows at `ppc` screen
+    /// pixels per grid cell (`river_stroke::visible_share`, the same law the map
+    /// shader fades rivers by): a point whose rank `u` is at most `f` is drawn at
+    /// full strength, so the shell names a river only along such points.
+    #[func]
+    fn river_label_visible_share(&self, ppc: f64) -> f64 {
+        crate::river_stroke::visible_share(ppc as f32) as f64
+    }
+
+    /// `cartalith_civ::labels::line_label_layout` for one stretch: `points` and
+    /// `advances` in the same units (the shell passes local pixels), `offset`
+    /// the distance off the line to the left of the reading direction.
+    /// Answers `[x, y, angle, ...]` per glyph, or an empty array when no stretch
+    /// carries the name (never a partial label). Pure.
+    #[func]
+    fn line_label_layout(&self, points: PackedVector2Array, advances: PackedFloat64Array, offset: f64) -> PackedFloat64Array {
+        let line: Vec<(f64, f64)> = points.as_slice().iter().map(|p| (p.x as f64, p.y as f64)).collect();
+        match cartalith_civ::labels::line_label_layout(&line, advances.as_slice(), offset) {
+            Some(g) => g.iter().flat_map(|c| [c.x, c.y, c.angle]).collect(),
+            None => PackedFloat64Array::new(),
+        }
+    }
+}

@@ -243,6 +243,253 @@ pub fn arc_label_line_width(size_px: f64) -> f64 {
 }
 
 // ---------------------------------------------------------------------------
+// Labels that follow a line (Ruling IT item 2, owner 2026-12-05)
+// ---------------------------------------------------------------------------
+//
+// A river's name laid glyph by glyph along its drawn run. Not a port of the
+// reference (which arches a label on one circle at most, `drawArcLabel`
+// above). The three placement rules and their constants are LEARNED from
+// opengeos/RustGIS `crates/render/src/line_labels.rs` (Apache-2.0, `main` at
+// 9d25bd8a, read 2026-12-05; `RUSTGIS_STUDY.md` section 3 row 1): a turn limit
+// between neighbouring glyphs, a floor on how far glyphs may close up when the
+// label sits off its line, and an upright flip. No code was copied: the code
+// below is this project's own, written against `PROVENANCE.md`'s entry.
+
+/// The largest turn allowed between two neighbouring glyphs, in radians:
+/// 0.436 rad = 25 degrees, RustGIS's `MAX_TURN`, which its doc names as QGIS's
+/// default for curved labels [RustGIS `line_labels.rs`, read 2026-12-05]. A
+/// placement that turns more at a sharp bend is refused, not drawn kinked.
+pub const LINE_LABEL_MAX_TURN: f64 = 0.436;
+
+/// The floor on glyph spacing: two neighbours' drawn centres must stay at least
+/// this share of their spacing measured along the line. RustGIS's
+/// `MIN_SPREAD` (0.8, same file): inside a bend a label set off its line closes
+/// up, and below this its glyphs run into each other.
+pub const LINE_LABEL_MIN_SPREAD: f64 = 0.8;
+
+/// One glyph of a line-following label: its centre and its baseline's angle,
+/// in the units of the polyline handed to [`line_label_layout`] (the shell
+/// passes local pixels). `angle` is radians, `atan2(dy, dx)` with `y` growing
+/// downward as on screen, so `0` reads left to right.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct LineGlyph {
+    pub x: f64,
+    pub y: f64,
+    pub angle: f64,
+}
+
+/// Lays a name along `line` glyph by glyph, or answers `None` when no stretch
+/// of the line can carry it under the rules below.
+///
+/// * `line`: the drawn run, in any planar units; consecutive duplicates are
+///   ignored. `advances`: each glyph's advance in the same units (from the
+///   shell's `Font`: Rust has no font, see this module's header).
+///   `offset`: how far each glyph's centre sits off the line, along the
+///   normal to the LEFT of the reading direction (on a y-down screen, above
+///   the line for text read left to right); `0` puts it on the line.
+/// * **Where:** every centre from `L/2` to `T - L/2` in steps of `L/4` (and the
+///   middle) is a candidate (`L` the text's length, `T` the line's); they are
+///   tried straightest first, straightness being the chord over the text's
+///   window divided by `L`, ties going to the one nearer the middle (RustGIS's
+///   `straightest` rule). The first that passes is returned. The step is a
+///   labelled judgement: fine enough that a straight stretch half a name long
+///   is not stepped over, coarse enough that a long river costs few tries.
+/// * **The course:** everything below is measured on the run smoothed over
+///   [`LINE_LABEL_SMOOTH_ADV`] glyph advances either side (`smooth_course`),
+///   not on the raw line, so a river's cell-scale wiggle does not refuse its
+///   name; `T` is the smoothed course's length.
+/// * **Each glyph** is centred at its arc position (plus `offset`) and turned
+///   to the chord across its own advance, not to the tangent at one point, so
+///   a vertex inside a glyph does not snap it.
+/// * **Refused** when two neighbours' angles differ by more than
+///   [`LINE_LABEL_MAX_TURN`], when a glyph would stand more than a right angle
+///   plus that turn from upright, when two neighbours' centres close below
+///   [`LINE_LABEL_MIN_SPREAD`] of their spacing along the line, or when a
+///   glyph's point on the course is more than [`LINE_LABEL_SMOOTH_ADV`]
+///   advances from the raw run.
+/// * **Upright:** if the window's chord points leftward (or straight up), the
+///   window is laid along the reversed line instead, so a name never reads
+///   upside down; a vertical run reads downward.
+///
+/// Pure and deterministic. Must never return glyphs off the line's own extent
+/// (no extrapolation past an end) and never a partial label.
+pub fn line_label_layout(line: &[(f64, f64)], advances: &[f64], offset: f64) -> Option<Vec<LineGlyph>> {
+    let mut pts: Vec<(f64, f64)> = Vec::with_capacity(line.len());
+    for &p in line {
+        if !(p.0.is_finite() && p.1.is_finite()) {
+            return None;
+        }
+        if pts.last() != Some(&p) {
+            pts.push(p);
+        }
+    }
+    if pts.len() < 2 || advances.is_empty() || advances.iter().any(|a| !a.is_finite() || *a < 0.0) {
+        return None;
+    }
+    let len: f64 = advances.iter().sum();
+    // Glyphs are laid on a smoothed course of the run, not on the raw line (RustGIS's rule: a drawn river's
+    // cell-scale wiggles would otherwise refuse every placement at the turn limit), and a course that strays too far
+    // from the run is refused in `place_along`.
+    let raw = pts;
+    let mean = len / advances.len() as f64;
+    let pts = smooth_course(&raw, mean);
+    let cum = cumulative(&pts);
+    let total = *cum.last()?;
+    // A relative slack so a line exactly one name long is not refused by a rounding.
+    if len <= 0.0 || len > total * (1.0 + 1e-9) {
+        return None;
+    }
+    let step = len / 4.0;
+    let mut centres: Vec<f64> = Vec::new();
+    let mut c = len / 2.0;
+    while c <= total - len / 2.0 + 1e-9 {
+        centres.push(c.min(total - len / 2.0));
+        c += step;
+    }
+    centres.push(total / 2.0);
+    let straight = |c: f64| {
+        let (a, b) = (point_at(&pts, &cum, c - len / 2.0), point_at(&pts, &cum, c + len / 2.0));
+        (b.0 - a.0).hypot(b.1 - a.1) / len
+    };
+    let mut ranked: Vec<(f64, f64, f64)> = centres.iter().map(|&c| (straight(c), (c - total / 2.0).abs(), c)).collect();
+    // NaN cannot occur: every term is a finite length (checked above). `total_cmp` keeps the sort total anyway.
+    ranked.sort_by(|a, b| b.0.total_cmp(&a.0).then(a.1.total_cmp(&b.1)));
+    let rev: Vec<(f64, f64)> = pts.iter().rev().copied().collect();
+    let rcum = cumulative(&rev);
+    for &(_, _, c) in &ranked {
+        let (a, b) = (point_at(&pts, &cum, c - len / 2.0), point_at(&pts, &cum, c + len / 2.0));
+        let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+        // Reads leftward, or straight up: lay it along the reversed line, where it reads rightward or down.
+        let flip = dx < -1e-9 * len || (dx.abs() <= 1e-9 * len && dy < 0.0);
+        let placed = if flip {
+            place_along(&rev, &rcum, total - c, advances, len, offset, &raw, mean)
+        } else {
+            place_along(&pts, &cum, c, advances, len, offset, &raw, mean)
+        };
+        if placed.is_some() {
+            return placed;
+        }
+    }
+    None
+}
+
+/// How far either side of a point the course is averaged, and how far the course may stray from the raw run, both in
+/// the name's mean glyph advances (about half an em each, so two is about one letter height). A labelled judgement:
+/// RustGIS smooths and bounds the stray too, but its window was not read; two advances smooth a drawn river's
+/// cell-scale wiggle at the zooms where its name fits, and keep the name within a letter of its river.
+pub const LINE_LABEL_SMOOTH_ADV: f64 = 2.0;
+
+/// `pts` resampled every quarter of `mean` along its length and box-averaged over `LINE_LABEL_SMOOTH_ADV` advances
+/// either side, the window shrinking symmetrically at the two ends so they stay put. `pts` itself when `mean` is not
+/// positive. Pure.
+fn smooth_course(pts: &[(f64, f64)], mean: f64) -> Vec<(f64, f64)> {
+    if mean <= 0.0 {
+        return pts.to_vec();
+    }
+    let cum = cumulative(pts);
+    let total = cum[cum.len() - 1];
+    let step = mean / 4.0;
+    let n = (total / step).ceil() as usize;
+    let samples: Vec<(f64, f64)> = (0..=n).map(|k| point_at(pts, &cum, (k as f64 * step).min(total))).collect();
+    let half = (LINE_LABEL_SMOOTH_ADV * 4.0) as usize;
+    let last = samples.len() - 1;
+    (0..=last)
+        .map(|i| {
+            let w = half.min(i).min(last - i);
+            let (mut x, mut y) = (0.0, 0.0);
+            for p in &samples[i - w..=i + w] {
+                x += p.0;
+                y += p.1;
+            }
+            let k = (2 * w + 1) as f64;
+            (x / k, y / k)
+        })
+        .collect()
+}
+
+/// The distance from `p` to the nearest point of the polyline `pts`. Pure.
+fn distance_to_line(p: (f64, f64), pts: &[(f64, f64)]) -> f64 {
+    pts.windows(2)
+        .map(|w| {
+            let (a, b) = (w[0], w[1]);
+            let (dx, dy) = (b.0 - a.0, b.1 - a.1);
+            let l2 = dx * dx + dy * dy;
+            let t = if l2 > 0.0 { (((p.0 - a.0) * dx + (p.1 - a.1) * dy) / l2).clamp(0.0, 1.0) } else { 0.0 };
+            (p.0 - a.0 - t * dx).hypot(p.1 - a.1 - t * dy)
+        })
+        .fold(f64::INFINITY, f64::min)
+}
+
+/// Running arc length at each vertex of `pts` (first `0`). Pure.
+fn cumulative(pts: &[(f64, f64)]) -> Vec<f64> {
+    let mut cum = Vec::with_capacity(pts.len());
+    let mut acc = 0.0;
+    cum.push(0.0);
+    for w in pts.windows(2) {
+        acc += (w[1].0 - w[0].0).hypot(w[1].1 - w[0].1);
+        cum.push(acc);
+    }
+    cum
+}
+
+/// The point at arc length `s` along `pts`, clamped to its two ends. Pure.
+fn point_at(pts: &[(f64, f64)], cum: &[f64], s: f64) -> (f64, f64) {
+    let s = s.clamp(0.0, cum[cum.len() - 1]);
+    let i = cum.partition_point(|&c| c <= s).clamp(1, pts.len() - 1);
+    let seg = cum[i] - cum[i - 1];
+    let t = if seg > 0.0 { (s - cum[i - 1]) / seg } else { 0.0 };
+    (pts[i - 1].0 + (pts[i].0 - pts[i - 1].0) * t, pts[i - 1].1 + (pts[i].1 - pts[i - 1].1) * t)
+}
+
+/// One candidate: the text centred at arc length `c` of the smoothed course `pts`, laid in its own direction under
+/// [`line_label_layout`]'s refusals, plus one: a glyph whose point on the course is more than
+/// [`LINE_LABEL_SMOOTH_ADV`] advances from the raw run `raw` (the course cut a bend). Pure.
+#[allow(clippy::too_many_arguments)]
+fn place_along(pts: &[(f64, f64)], cum: &[f64], c: f64, advances: &[f64], len: f64, offset: f64, raw: &[(f64, f64)], mean: f64) -> Option<Vec<LineGlyph>> {
+    let start = c - len / 2.0;
+    // A glyph narrower than a quarter of the mean advance (a thin `i`) still gets that much chord, so its angle
+    // is a direction and not the noise of one vertex. A labelled judgement.
+    let min_half = 0.125 * len / advances.len() as f64;
+    let mut out: Vec<LineGlyph> = Vec::with_capacity(advances.len());
+    let mut acc = start;
+    let mut prev_mid = 0.0;
+    for &adv in advances {
+        let mid = acc + adv / 2.0;
+        let half = (adv / 2.0).max(min_half);
+        let (a, b) = (point_at(pts, cum, mid - half), point_at(pts, cum, mid + half));
+        let angle = (b.1 - a.1).atan2(b.0 - a.0);
+        if angle.abs() > std::f64::consts::FRAC_PI_2 + LINE_LABEL_MAX_TURN {
+            return None;
+        }
+        let m = point_at(pts, cum, mid);
+        if distance_to_line(m, raw) > LINE_LABEL_SMOOTH_ADV * mean {
+            return None;
+        }
+        // The left normal of the direction `(cos, sin)` on a y-down plane is `(sin, -cos)`.
+        let g = LineGlyph { x: m.0 + offset * angle.sin(), y: m.1 - offset * angle.cos(), angle };
+        if let Some(p) = out.last() {
+            let mut turn = angle - p.angle;
+            if turn > std::f64::consts::PI {
+                turn -= std::f64::consts::TAU;
+            } else if turn < -std::f64::consts::PI {
+                turn += std::f64::consts::TAU;
+            }
+            if turn.abs() > LINE_LABEL_MAX_TURN {
+                return None;
+            }
+            let along = mid - prev_mid;
+            if (g.x - p.x).hypot(g.y - p.y) < LINE_LABEL_MIN_SPREAD * along {
+                return None;
+            }
+        }
+        out.push(g);
+        prev_mid = mid;
+        acc += adv;
+    }
+    Some(out)
+}
+
+// ---------------------------------------------------------------------------
 // Box geometry
 // ---------------------------------------------------------------------------
 
@@ -2985,4 +3232,97 @@ mod tests {
         assert_eq!(at(&LabelWorld { settlements: &settlements, settlement_at: &[(4.9, 7.25)], ..Default::default() }), Some((4.9, 7.25)));
     }
 
+    // --- line_label_layout (Ruling IT item 2) ---
+
+    /// A dome: an arc of radius `r` over `deg` degrees, centre below it, read left to right, sampled every degree.
+    fn dome(r: f64, deg: f64) -> Vec<(f64, f64)> {
+        let n = deg as i32;
+        (0..=n).map(|k| (-deg / 2.0 + k as f64).to_radians()).map(|t| (r * t.sin(), -r * t.cos())).collect()
+    }
+
+    /// Protects the source of the turn limit: RustGIS's `MAX_TURN`, which it cites as QGIS's 25 degree default.
+    /// Pinned to the cited degrees, not to the constant.
+    #[test]
+    fn the_turn_limit_is_the_cited_25_degrees_and_the_spread_floor_0_8() {
+        assert!((LINE_LABEL_MAX_TURN.to_degrees() - 25.0).abs() < 0.02, "{}", LINE_LABEL_MAX_TURN.to_degrees());
+        assert_eq!(LINE_LABEL_MIN_SPREAD, 0.8);
+    }
+
+    /// Protects the turn limit. Five 10-unit glyphs on a dome: the smoothed course of a radius-30 arc (about 27.8
+    /// after the two-advance box average) turns them about 0.36 rad a pair and is laid; a radius-20 arc (about 16.8
+    /// smoothed, 0.6 rad a pair) is refused at every window. Arcs, not corners, so the course's stray limit cannot be
+    /// what refuses. MUTATION: `LINE_LABEL_MAX_TURN` 0.436 -> 0.65 lays the radius-20 arc and this goes red.
+    #[test]
+    fn a_bend_sharper_than_the_turn_limit_is_refused() {
+        let adv = [10.0; 5];
+        let ok = line_label_layout(&dome(30.0, 120.0), &adv, 0.0).expect("a radius-30 dome is laid");
+        assert_eq!(ok.len(), 5);
+        assert!(ok.windows(2).all(|w| (w[1].angle - w[0].angle).abs() <= LINE_LABEL_MAX_TURN), "{ok:?}");
+        assert!(ok.windows(2).all(|w| (w[1].angle - w[0].angle) > 0.25), "it does bend: {ok:?}");
+        assert_eq!(line_label_layout(&dome(20.0, 180.0), &adv, 0.0), None);
+    }
+
+    /// Protects the smoothing: a straight run with a one-unit zigzag every 4 units (a drawn river's cell-scale wiggle
+    /// under 8-unit glyphs) turns the raw line 26 degrees at every vertex, and is laid flat on its smoothed course.
+    /// MUTATION: `LINE_LABEL_SMOOTH_ADV` 2.0 -> 0.0 (no smoothing) refuses it and this goes red.
+    #[test]
+    fn a_wiggle_finer_than_a_glyph_is_smoothed_away() {
+        let run: Vec<(f64, f64)> = (0..=40).map(|k| (k as f64 * 4.0, if k % 2 == 0 { 0.0 } else { 1.0 })).collect();
+        let g = line_label_layout(&run, &[8.0; 6], 0.0).expect("laid on the smoothed course");
+        assert!(g.iter().all(|c| c.angle.abs() < 0.1), "{g:?}");
+    }
+
+    /// Protects the upright flip. A run traced right to left still reads left to right (glyph x rising, angle 0),
+    /// and a run traced upward reads downward (angle +90 degrees, glyph y rising).
+    /// MUTATION: `let flip = dx < -1e-9 * len || ...` -> `let flip = false && ...` and this goes red.
+    #[test]
+    fn a_run_traced_backwards_reads_upright() {
+        let adv = [8.0, 8.0, 8.0];
+        let g = line_label_layout(&[(100.0, 50.0), (0.0, 50.0)], &adv, 0.0).expect("laid");
+        assert!(g.windows(2).all(|w| w[1].x > w[0].x), "{g:?}");
+        assert!(g.iter().all(|c| c.angle.abs() < 1e-9), "{g:?}");
+        let up = line_label_layout(&[(5.0, 100.0), (5.0, 0.0)], &adv, 0.0).expect("laid");
+        assert!(up.windows(2).all(|w| w[1].y > w[0].y), "{up:?}");
+        assert!(up.iter().all(|c| (c.angle - std::f64::consts::FRAC_PI_2).abs() < 1e-9), "{up:?}");
+    }
+
+    /// Protects the spacing floor. A dome of radius 30 (centre below the run, the run read left to right) carries
+    /// five 10-unit glyphs within the turn limit (10/30 rad a pair). Set 10 units above it (outside the bend)
+    /// the glyphs spread to 4/3 of their spacing along the line and are laid; set 10 below (inside), they close
+    /// to 2/3, under the 0.8 floor, and every window is refused.
+    /// MUTATION: `LINE_LABEL_MIN_SPREAD` 0.8 -> 0.6 lays the inside label and this goes red.
+    #[test]
+    fn glyphs_set_inside_a_bend_may_not_close_below_the_spacing_floor() {
+        let dome: Vec<(f64, f64)> = (0..=120)
+            .map(|k| (-60.0 + k as f64).to_radians())
+            .map(|t| (30.0 * t.sin(), 30.0 - 30.0 * t.cos()))
+            .map(|(x, y)| (x, y - 30.0))
+            .collect();
+        let adv = [10.0; 5];
+        let out = line_label_layout(&dome, &adv, 10.0).expect("outside the bend is laid");
+        let gap = (out[1].x - out[0].x).hypot(out[1].y - out[0].y);
+        assert!(gap > 12.5 && gap < 14.0, "spread to ~4/3 of 10: {gap}");
+        assert_eq!(line_label_layout(&dome, &adv, -10.0), None);
+    }
+
+    /// Protects the choice of stretch: a run that bends gently (a quarter circle of radius 40, layable: 6/40 rad a
+    /// glyph pair) and then runs straight puts the name on the straight reach, not on the bend. MUTATION: sort
+    /// ascending by straightness (`a.0` and `b.0` swapped) and the label lands on the bend.
+    #[test]
+    fn the_straightest_stretch_carries_the_name() {
+        let mut run: Vec<(f64, f64)> = (0..=90).map(|k| (-90.0 + k as f64).to_radians()).map(|t| (40.0 * t.sin(), -40.0 * t.cos())).collect();
+        run.push((100.0, -40.0));
+        let g = line_label_layout(&run, &[6.0; 6], 0.0).expect("laid");
+        assert!(g.iter().all(|c| c.x > 0.0 && (c.y + 40.0).abs() < 1e-9), "{g:?}");
+    }
+
+    /// Protects the refusals that are not rules: a run shorter than the name, a single point, a non-finite
+    /// vertex. Each answers `None`, never a partial label.
+    #[test]
+    fn a_run_too_short_or_degenerate_carries_no_name() {
+        assert_eq!(line_label_layout(&[(0.0, 0.0), (20.0, 0.0)], &[8.0, 8.0, 8.0], 0.0), None);
+        assert_eq!(line_label_layout(&[(0.0, 0.0), (0.0, 0.0)], &[1.0], 0.0), None);
+        assert_eq!(line_label_layout(&[(0.0, 0.0), (f64::NAN, 0.0)], &[1.0], 0.0), None);
+        assert_eq!(line_label_layout(&[(0.0, 0.0), (24.0, 0.0)], &[8.0, 8.0, 8.0], 0.0).map(|g| g.len()), Some(3));
+    }
 }

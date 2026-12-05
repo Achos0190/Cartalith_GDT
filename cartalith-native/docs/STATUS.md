@@ -59,6 +59,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
+- **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
 - **Also set there:** `streak` (the spike's parameters at their defaults, every variant off).
 
 ## What the app does, by area
@@ -412,6 +413,23 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   settlement names drawn by their pins, are selected, moved, renamed, resized, hidden and kept through the same label
   store on every form, and survive save, reopen and regeneration (Rulings IF; see "Ruling IF" below); live label
   collision culling at every zoom (see "Label collision culling, the live half"); labels and icons carry notes.
+- **River names along their rivers, and landmark names beside their pins (Ruling IT item 2, 2026-12-05; switch
+  `labels_follow_lines`, hidden, on for new worlds, off for a save without the key).** A major river's existing name
+  (`name_unnamed_kinds`; major = its mouth ranks in the top half of the drawn network, `label_bridge/line.rs`
+  `RIVER_LABEL_MAJOR_U` 0.5, Ruling IU item 9's threshold) is laid glyph by glyph along the straightest stretch of its
+  run that the zoom shows (`cartalith_civ::labels::line_label_layout`: a smoothed course, 25 degree turn limit, 0.8
+  spacing floor, upright; rules learned from RustGIS, `PROVENANCE.md` section 4), above the river, giving way to every
+  other label (`map_overlay.gd` `_ensure_river_labels`, `_draw_river_labels`). A generated landmark name tries eight
+  places around its point in QGIS's order before the map hides it, with pins and icons as obstacles
+  (`_place_with_candidates`). Measured on seed 4242 at 1024 x 640, desktop (`docs/evidence/line-labels-it-2026-12-05/`):
+  with the switch off 29 of 30 drawn landmark names at x1 (107 of 107 at x4 and x16) sat on a pin or icon; on, none
+  does, 25 / 106 / 107 of them stand at a candidate place, and 9 of 34 are hidden at x1 against 4 off (a name that only
+  fitted on top of a pin); 3 river names near the view at x16 (2 on the phone), none at x1, where no name fits a run the
+  zoom shows. River names also give way to pins, icons and the pins' settlement names. The live label pass costs a
+  median of 6.8 / 6.9 / 9.8 ms at x1 / x4 / x16 on the desktop with the switch on, against 0.9 / 1.7 / 1.7 ms off (five
+  forced passes each, ranges in the evidence, other lanes running). With the switch off every label row's text, class,
+  hidden flag and box digests equal to the tree before the change (`6c58e9ec`) on desktop and phone at x1, x4 and x16,
+  and the map area of the frames is pixel-identical. Left (`OUTSTANDING_WORK.md`): names from the owning culture's style, renaming and hiding river names, ridges.
 - **Pins.** A CARTO pin palette places any pin kind by hand (Ruling FD, PP-1 to PP-7), including custom pins from the
   asset library (Ruling FP); marker style pins, circles, icon pins or painted pins; landmark, POI, sample and icon pins
   size by the same law as settlement pins (see "Pin size law").
