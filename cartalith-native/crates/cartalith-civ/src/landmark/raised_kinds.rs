@@ -545,3 +545,96 @@ pub(super) fn pool_tomb(c: &Ctx<'_>) -> Option<Pool> {
     p.scores = Some(kept_scores);
     Some(p)
 }
+
+// ===========================================================================
+// Monument (design section 5)
+// ===========================================================================
+
+/// Monument's one term, Category C: the **holder's** settled weight near the field (research section
+/// 13's gravity, Category B form), the same "remembered by the people near it" reading Battlefield's
+/// `BATTLEFIELD_TERMS` makes, restricted to the faction that held the field.
+pub(super) const MONUMENT_TERMS: [(&str, f64); 1] = [("the holder's settled weight", 1.0)];
+
+/// §29's **Monument** (`CULTURAL_LANDMARKS_DESIGN.md` section 5): the memorial of the faction that
+/// **held the field** of a drawn battle (`BattleMark::held_by`, Ruling IW Q4), on the battle's own cell
+/// (Q5), once the battle has ended before the present year.
+///
+/// An **overlay** (it shares the Historic battlefield's cell, research section 26) and **authored**
+/// (the battle is the owner's, Ruling CF item 7), so no spacing ring moves it. `authored` alone already
+/// places it; `overlay` keeps it out of the shared field, so it can never crowd a non-overlay kind
+/// placed after it. No such kind follows it in the table today, so dropping `overlay` changes no
+/// placement now (a mutant of it survives, 2026-12-06); it is kept for the design's reading. At most one per battle;
+/// two battles on one cell are one candidate naming both. A battle with no recorded holder, still
+/// being fought, off the grid or on water is a constraint reject. `None` (`NoTerrain`) with no battle
+/// or no present year. **Never reads `Conflict::outcome`**, and the chain says *held the field*, never
+/// *won*.
+pub(super) fn pool_monument(c: &Ctx<'_>) -> Option<Pool> {
+    if c.inp.battles.is_empty() {
+        return None;
+    }
+    let now = c.inp.history?.now_year;
+    let (gw, gh) = (c.inp.gw as f64, c.inp.gh as f64);
+    let cell = if c.cell_km > 0.0 { c.cell_km } else { 1.0 };
+    let mut p = Pool::new();
+    p.overlay = true;
+    p.authored = true;
+    let mut t: Vec<f32> = Vec::new();
+    let name_of = |f: i32| -> String {
+        faith_of(c, f).map_or_else(|| format!("faction {f}"), |x| x.faction_name.clone())
+    };
+    for b in c.inp.battles {
+        let (Some(holder), Some(end)) = (b.held_by, b.end_year) else {
+            p.rejected_constraint += 1;
+            continue;
+        };
+        if temporal_kinds::era_of(b, Some(now)) != temporal_kinds::BattleEra::Past {
+            p.rejected_constraint += 1;
+            continue;
+        }
+        let mut fx = b.x.round();
+        let fy = b.y.round();
+        if c.inp.world && fx.is_finite() {
+            fx = fx.rem_euclid(gw);
+        }
+        if !(fx >= 0.0 && fx < gw && fy >= 0.0 && fy < gh) {
+            p.rejected_constraint += 1;
+            continue;
+        }
+        let (x, y) = (fx as usize, fy as usize);
+        let i = y * c.inp.gw + x;
+        if !c.is_land(i) {
+            p.rejected_constraint += 1;
+            continue;
+        }
+        let battle = if b.name.trim().is_empty() { "an unnamed battle".to_string() } else { b.name.trim().to_string() };
+        let fact = format!("raised by {}, which held the field of {} in year {}", name_of(holder), battle, end);
+        if let Some(k) = p.cands.iter().position(|q| q.i == i) {
+            p.cands[k].facts.insert(0, fact);
+            continue;
+        }
+        let others: Vec<String> = b.sides.iter().filter(|&&s| s != holder).map(|&s| name_of(s)).collect();
+        let mut facts = vec![fact];
+        if !others.is_empty() {
+            facts.push(format!("against {}", others.join(", ")));
+        }
+        facts.push(format!("the territory recorded in force at the battle's end, year {}, places the field in its land", end));
+        let mut weight = 0f64;
+        for s in c.inp.civ_sites.iter().filter(|s| s.faction == holder) {
+            let (dx, dy) = (s.x as f64 - x as f64, s.y as f64 - y as f64);
+            let d = ((dx * dx + dy * dy).sqrt() * cell).max(cell);
+            if s.population.is_finite() && s.population > 0.0 {
+                weight += s.population / d.powf(GRAVITY_BETA);
+            }
+        }
+        if !c.inp.settlements.is_empty() {
+            facts.push(format!("nearest settlement {}", fmt_km(c.nearest_settlement_km(x, y))));
+        }
+        p.cands.push(Cand { i, x, y, facts });
+        p.group.push(i as u64);
+        p.label.push(None);
+        p.figure.push((!b.name.trim().is_empty()).then(|| b.name.trim().to_string()));
+        t.push(weight as f32);
+    }
+    p.terms.push((MONUMENT_TERMS[0].0, MONUMENT_TERMS[0].1, t));
+    Some(p)
+}

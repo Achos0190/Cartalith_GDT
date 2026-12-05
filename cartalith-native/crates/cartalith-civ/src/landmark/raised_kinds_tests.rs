@@ -353,3 +353,72 @@ fn a_town_has_a_tomb_only_where_the_dead_are_sacred() {
     assert_eq!(run_tomb(&[], &town, custom).placed("tomb"), 1, "the object override is read");
     assert_eq!(run_tomb(&[], &[civ_at(20, 40, crate::SettlementKind::Village, 1, 7)], faith_row("ancestor_rites", None)).placed("tomb"), 0);
 }
+
+// -- CL-3: Monument --------------------------------------------------------------------------
+
+/// Test helper: runs Monument and Historic battlefield on a 64 x 32 plain at year 100 with `battles`.
+fn run_monument(battles: &[BattleMark]) -> LandmarkResult {
+    let (gw, gh) = (64usize, 32usize);
+    let field = flat(gw, gh);
+    let hist = LandmarkHistory { now_year: 100, ..Default::default() };
+    let faiths = vec![faith_row("none", None), faith_row("sky_pantheon", None), faith_row("one_god", None)];
+    let sites = [civ_at(10, 10, crate::SettlementKind::City, 1, 3)];
+    let mut inp = LandmarkInputs::new(&field, gw, gh, SEA, false, 256.0);
+    inp.battles = battles;
+    inp.history = Some(&hist);
+    inp.faiths = &faiths;
+    inp.civ_sites = &sites;
+    inp.cultural_kinds = true;
+    generate(&inp, &only_kinds(&["battlefield_historic", "monument"]), 5)
+}
+
+/// Test helper: a battle at `(x, 10)` between factions 1 and 2, ended in `end`, held by `held_by`.
+fn fought(x: f64, end: Option<i64>, held_by: Option<i32>) -> BattleMark {
+    BattleMark { x, y: 10.0, name: format!("Battle {x}"), start_year: 40, end_year: end, sides: vec![1, 2], held_by }
+}
+
+/// Protects CL-3's bar: a past battle with a recorded holder places its monument on its own cell (the
+/// Historic battlefield's), its chain saying *held the field*, never *won*, and naming the other side;
+/// the same battle with no recorded holder, a battle still being fought, and one ending after the
+/// present year (held or not), place none, and with
+/// nothing placeable the funnel says `no_terrain` with the battles counted as refused.
+#[test]
+fn a_monument_stands_on_a_field_its_holder_kept() {
+    let r = run_monument(&[fought(30.0, Some(50), Some(1)), fought(50.0, Some(60), None), fought(20.0, None, None), fought(45.0, Some(120), Some(1))]);
+    let m: Vec<&Landmark> = r.landmarks.iter().filter(|l| l.kind == "monument").collect();
+    assert_eq!(m.len(), 1);
+    assert_eq!((m[0].x, m[0].y), (30, 10));
+    assert!(r.landmarks.iter().any(|l| l.kind == "battlefield_historic" && (l.x, l.y) == (30, 10)), "shares the field's cell");
+    assert!(m[0].causal[0].contains("which held the field of Battle 30 in year 50"), "{:?}", m[0].causal);
+    assert!(m[0].causal.iter().all(|f| !f.contains(" won")), "never 'won'");
+    assert!(m[0].causal[1].contains("against"), "{:?}", m[0].causal);
+    assert_eq!(m[0].figure.as_deref(), Some("Battle 30"));
+    let names = landmark_names(&[m[0].clone()], &[], 64, 32, &Default::default());
+    assert_eq!(names[0].name, "Battle 30 Monument");
+    let none = run_monument(&[fought(50.0, Some(60), None)]);
+    let f = none.funnel("monument").unwrap();
+    assert_eq!((f.placed, f.limit, f.rejected_constraint), (0, LandmarkLimit::NoTerrain, 1));
+}
+
+/// Protects "the outcome text never changes a placement": `BattleMark::from_conflict` copies no part
+/// of `Conflict::outcome`, so two conflicts differing only in it give equal marks.
+#[test]
+fn the_outcome_text_never_reaches_the_monument() {
+    use crate::conflict::{Conflict, ConflictKind};
+    let mut c = Conflict {
+        id: 1,
+        name: "Ford".into(),
+        kind: ConflictKind::Battle,
+        start_year: 7,
+        end_year: Some(9),
+        sides: vec![1, 2],
+        outcome: "a rout; faction 2 won".into(),
+        points: vec![(10.0, 10.0)],
+        anchor: None,
+        anchor_at: (0.0, 0.0),
+    };
+    let a = BattleMark::from_conflict(&c, None);
+    c.outcome = "faction 1 won everything".into();
+    assert_eq!(a, BattleMark::from_conflict(&c, None));
+}
+

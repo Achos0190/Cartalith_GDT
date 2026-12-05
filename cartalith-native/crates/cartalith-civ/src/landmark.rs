@@ -461,11 +461,10 @@ pub fn kinds() -> &'static [LandmarkKindSpec] {
         // Built 2026-12-06 (Ruling IW CL-2, `raised_kinds::pool_tomb`): the founder of a city, the name
         // generated from the city's `tid` in its faction's culture and flagged as generated (Q2).
         LandmarkKindSpec { key: "tomb", label: "Tomb", family: F::Cultural, class: C::Cultural, default_cap: 12, needs_viewshed: true, buildable: true, not_built: "" },
-        LandmarkKindSpec { key: "monument", label: "Monument", family: F::Cultural, class: C::Cultural, default_cap: 12, needs_viewshed: false, buildable: false,
-            // Research §24. Battles drawn as conflicts reach this pass (Battlefield and Historic
-            // battlefield read them); a battle's outcome is free text by design (SP-4 §5), so there
-            // is no victory the generator could read to say who would raise a monument.
-            not_built: "A monument commemorates a victory, a founding or a death. Battles you draw already place Battlefields and Historic battlefields, but a battle's outcome is written as free text, deliberately, so nothing says who won or who would raise a monument." },
+        // Built 2026-12-06 (Ruling IW CL-3, `raised_kinds::pool_monument`): on a past drawn battle's cell,
+        // raised by the side that held the field in the territory recorded at its end (Q4, Q5). The
+        // outcome stays free text (SP-4 section 5) and is never read.
+        LandmarkKindSpec { key: "monument", label: "Monument", family: F::Cultural, class: C::Cultural, default_cap: 12, needs_viewshed: false, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "ceremonial_site", label: "Ceremonial site", family: F::Cultural, class: C::Cultural, default_cap: 10, needs_viewshed: false, buildable: true, not_built: "" },
         // ---------------- Historical (6) ----------------
         // Built 2026-11-12 by `temporal_kinds::pool_ruin`, reading the collapse flags
@@ -1998,6 +1997,8 @@ impl Needs {
             "temple" => (true, false, true, false, true),
             // Tomb (Ruling IW): fine TPI, the way grid, the viewshed (below).
             "tomb" => (false, false, true, false, true),
+            // Monument reads the battles, the history and the settlements: no raster.
+            "monument" => (false, false, false, false, false),
             "sacred_grove" => (false, false, false, false, true),
             "shrine" => (false, false, false, true, false),
             "ceremonial_site" => (false, false, true, true, false),
@@ -6285,6 +6286,7 @@ fn detect(key: &str, c: &Ctx<'_>, _placed: &[Landmark]) -> Option<Pool> {
         "historic_crossing" => temporal_kinds::pool_historic_crossing(c),
         "temple" => raised_kinds::pool_temple(c),
         "tomb" => raised_kinds::pool_tomb(c),
+        "monument" => raised_kinds::pool_monument(c),
         _ => None,
     }
 }
@@ -7557,6 +7559,7 @@ mod tests {
                 "lake",
                 "market_site",
                 "mine",
+                "monument",
                 "mountain_pass",
                 "peak",
                 "portage",
@@ -7581,7 +7584,7 @@ mod tests {
                 "watchtower",
                 "waterfall",
             ],
-            "the forty-seven kinds this engine actually generates (Temple and Tomb since Ruling IW)"
+            "the forty-eight kinds this engine actually generates (Temple, Tomb and Monument since Ruling IW)"
         );
         // Every buildable key must have a detector, and no non-buildable key
         // may have one — otherwise the table and the pass disagree about what
@@ -7638,6 +7641,7 @@ mod tests {
                         | "river_crossing"
                         | "temple"
                         | "tomb"
+                        | "monument"
                 ),
                 "{} disagrees with `detect`",
                 k.key
@@ -7867,7 +7871,17 @@ mod tests {
         // Historic battlefield (M9's present-year split).
         let battles = [
             battle_at(w.gw / 4, w.gh / 3, "Fixture Field"),
-            BattleMark { x: (w.gw / 4 + 2) as f64, y: (w.gh / 3 + 2) as f64, name: "Old Field".into(), start_year: 40, end_year: Some(50), sides: vec![], held_by: None },
+            // Held by the owner of its cell (Monument's input since Ruling IW, as `with_holder`
+            // would read it from a recorded territory).
+            BattleMark {
+                x: (w.gw / 4 + 2) as f64,
+                y: (w.gh / 3 + 2) as f64,
+                name: "Old Field".into(),
+                start_year: 40,
+                end_year: Some(50),
+                sides: vec![w.territory[(w.gh / 3 + 2) * w.gw + w.gw / 4 + 2], 99],
+                held_by: Some(w.territory[(w.gh / 3 + 2) * w.gw + w.gw / 4 + 2]),
+            },
         ];
         // Abandoned settlement's and Ancient road's only input, which the
         // fixture has no Timeline to derive: one former site three cells
