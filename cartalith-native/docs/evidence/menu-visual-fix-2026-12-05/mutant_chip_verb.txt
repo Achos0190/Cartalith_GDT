@@ -1,0 +1,5 @@
+cardbtn
+  rc
+  1
+  FAIL  L2 sea-lane chips read 'Inspect sea lane' and 'Delete sea lane'  got=false want=true
+  ### CARDBTN RED  39/40 checks passed ###

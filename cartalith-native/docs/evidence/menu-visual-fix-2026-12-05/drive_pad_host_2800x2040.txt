@@ -1,0 +1,7 @@
+MV|FORM|tag=tablet booted=tablet touch=true canvas=(1258.0, 917.0) dp=(1258.427, 916.8539) unit=1.0000
+MV|FIX|content popups=163 window_band=true
+MV|FIX|arrow unit=2.225 texels=22 drawn=10 tablet=true
+MV|FIX|water cell (258.0, 162.0) land cell (6.0, 6.0)
+MV|FIX|drop_settlement on water enabled=false reason='Open water: a settlement needs land. Turn on Snap to water to drop it on the nearest shore.'
+MV|FIX|drop_settlement on land enabled=true reason='Open water: a settlement needs land. Turn on Snap to water to drop it on the nearest shore.'
+MV|DONE bad=0 frames=2

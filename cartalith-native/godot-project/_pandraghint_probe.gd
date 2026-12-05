@@ -67,7 +67,7 @@ func _check(ok: bool, what: String) -> void:
 		_fail += 1
 	_log("  %-4s %s" % ["OK" if ok else "FAIL", what])
 
-const HINT_TEXT := "A one-finger drag only moves the map while Pan (✋) is armed."
+const HINT_TEXT := "A one-finger drag only moves the map while the Pan button is armed."
 const BOTTOMBAR_TEXT := "MAP · domain · STORY switch tasks here — hold the domain tab to change domain, MENU reaches everything else."
 const SHEETHANDLE_TEXT := "Drag this handle to expand tool options."
 

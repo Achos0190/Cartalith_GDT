@@ -321,7 +321,7 @@ func _gather_menu_buttons(n: Node, out: Array) -> void:
 
 ## Human text for a Godot accelerator code; `"—"` for `0` (no shortcut).
 func _accel_text(accel: int) -> String:
-	return OS.get_keycode_string(accel) if accel != 0 else "—"
+	return DccTheme.key_name(accel) if accel != 0 else "—"
 
 ## A small upper-cased section heading row (menu-less group titles).
 func _group(text: String) -> void:

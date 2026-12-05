@@ -1011,8 +1011,13 @@ func context_actions(req: Dictionary) -> Array:
 				app.open_context_tab("inspect", "history")})
 	## MS-5 (`MOBILE_SHELL_PROPOSAL.md` section 2.1): CIVIL's lead verbs on empty ground are Drop settlement, Start way,
 	## Start route and Info here (`GlobalTools.lead_chip`, ranks -4 to -1, ahead of the SM-4 story chips (ranks 1 to 4), which Add event and Journey from here still reach through the half-detent list).
+	## Over open water (ocean or lake, `sample_cell`'s `water` word; absent when the world has no sample fields, which keeps
+	## the row on) the drop is refused by `civ_drop_settlement` unless Snap to water is on, so the row is drawn disabled
+	## with that reason instead of offering a drop the engine will refuse (menu visual check 2026-12-05, finding h).
+	var on_water: bool = cf.has("water") and String(cf["water"]) != "land" and not _settlement_snap_water
 	rows.append(GlobalTools.lead_chip({"id": "civ.drop_settlement", "label": "Drop settlement here", "section": "place",
-		"enabled": true, "callable": _run_ctx.bind(3, hit, gx, gy)}, -4, req))
+		"enabled": not on_water, "callable": _run_ctx.bind(3, hit, gx, gy),
+		"reason": "Open water: a settlement needs land. Turn on Snap to water to drop it on the nearest shore."}, -4, req))
 	## CM-2 residual (§4.3 CIVIL row 12): `way_begin`/`route_begin` fire the
 	## moment the tool arms (`_on_infra_tool_armed`), so "start … here" is arm
 	## then place the first point at this cell -- exactly `_settlement_click`'s

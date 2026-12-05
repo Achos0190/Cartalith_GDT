@@ -144,6 +144,13 @@ func _run() -> void:
 			var lr := (c as Button).get_global_rect()
 			_ok("L '%s' is %d px tall (>= %d) and inside the panel" % [(c as Button).text.left(24), int(lr.size.y), floor_px],
 				lr.size.y >= floor_px and lp.grow(1.0).encloses(lr), true)
+	## L2 (menu visual check 2026-12-05): the long sea-lane labels read as their verb and kind, not as three letters of a name;
+	## the full label stays on the tooltip. Literals, not read back from the code under test.
+	var l2: PackedStringArray = _menu().peek_chip_labels()
+	_ok("L2 sea-lane chips read 'Inspect sea lane' and 'Delete sea lane'", l2.has("Inspect sea lane") and l2.has("Delete sea lane"), true)
+	for c in row.get_children():
+		if c is Button and (c as Button).text == "Delete sea lane":
+			_ok("L2 the full label is the tooltip", (c as Button).tooltip_text.ends_with("Generate roads brings it back"), true)
 	_menu().go_back()
 	await _frames(4)
 

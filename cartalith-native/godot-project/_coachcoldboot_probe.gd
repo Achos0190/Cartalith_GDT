@@ -53,7 +53,7 @@ extends Node
 
 const BOTTOMBAR_TEXT := "MAP · domain · STORY switch tasks here — hold the domain tab to change domain, MENU reaches everything else."
 const SHEETHANDLE_TEXT := "Drag this handle to expand tool options."
-const HINT_TEXT := "A one-finger drag only moves the map while Pan (✋) is armed."
+const HINT_TEXT := "A one-finger drag only moves the map while the Pan button is armed."
 const COACH_TEXTS := [BOTTOMBAR_TEXT, SHEETHANDLE_TEXT, HINT_TEXT]
 
 var _fail := 0

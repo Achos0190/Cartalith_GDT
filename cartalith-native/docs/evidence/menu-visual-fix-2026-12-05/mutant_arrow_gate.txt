@@ -1,0 +1,2 @@
+MV|FIX|arrow unit=2.225 texels=-1 drawn=8 tablet=true
+FAIL ctx.error: MV FIX: tablet submenu arrow is -1 texels drawn at 8, want 10 x 2.225

@@ -594,8 +594,34 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
      0.59 against an independent 33-texel reference's 0.54 (before: 15 texels, 0.31), exit 1 on the mutant that drops the
      factor. Text was already sharp: the root, popups and dialogs all oversample at 2.225 (root label 0.68 against 0.70 at 1.0).
   Left (`OUTSTANDING_WORK.md`, shell and device passes): two "Pins" icon families (IA-6 against Ruling FP), long menus that
-  scroll at common sizes (pre-existing), Godot's own theme icons still soft on the tablet, eight minor findings, and the Pad
+  scroll at common sizes (pre-existing), what the next entry leaves of Godot's own theme icons and of the minor findings, and the Pad
   device check. Not covered: the icon card's Show rows and the Data manager window (opened by other probes on 2026-12-01).
+
+- **Menu findings fixed: the eight minor ones and the tablet's built-in arrows** (2026-12-05, from the rows the check above left).
+  Each is a literal check in `tools/menu_visual_drive.gd` (`FIX|` lines; `MV_ONLY=fix` runs only them, `MV_MENU=<name>` one bar
+  menu) and each has a literal mutant that turns it red (below). (a) The pan coach tip no longer stays over the phone's MENU or
+  STORY sheet: `DccShell._pick_phone_tab` dismisses live tips, `_coach_blocked` waits while `PhoneMenu.is_open()`; the tip's
+  emoji is gone ("while the Pan button is armed"; `_coachcoldboot_probe.gd`, `_pandraghint_probe.gd` carry the new text).
+  (b) An empty Recent worlds reads "0" and "No recent projects", not "1 item" (`PhoneMenu._popup_row` skips `readout` rows
+  when it counts). (c) `DccTheme.key_name` prints "Ctrl+[", "Ctrl+=", "Ctrl+-" on the shell's own surfaces (quick-bar hint,
+  Keyboard shortcuts dialog, Travel-library suffix); **the engine's own popup rows still print "Ctrl+BracketLeft"**, because a
+  `PopupMenu` draws its accelerator itself (row left in `OUTSTANDING_WORK.md`). (d) "Sprite sheet slicer" no longer carries
+  "(▦)" (keyed by id, so pins and the command index are unmoved). (e) Window's band is "SESSION AND LAYOUT", no longer the
+  name of its first row. (f) Layouts' tooltips say "this device's settings file", and the CPU thread rungs read "all but four
+  cores (default)", "half the cores". (g) A long peek chip reads its verb and kind ("Inspect sea lane", "Delete sea lane";
+  `PhoneMenu._chip_verb`) with the full label as its tooltip; `_cardbtn_probe.gd` 41 of 41 (new leg L2). (h) The context
+  card's Drop settlement here is disabled with a reason over ocean or lake unless Snap to water is on (`civilization_workspace.gd`
+  `context_actions`; `sample_cell`'s `water` word). Separately, `DccShell._BUILTIN_ARROWS` redraws the PopupMenu submenu,
+  OptionButton and Tree arrows at `DccIcons.canvas_unit` on a tablet: on the Pad host (2800 x 2040, 2.225) the submenu arrow
+  is 22 texels at 10 drawn (was Godot's 8-pixel bitmap; `menu-visual-fix-2026-12-05/arrow_before_after.png`). Proved on
+  desktop 1600x900, tablet 1280x800 and the Pad host (2800 x 2040 at 2.225), phone 393x852 and the 1080x2340 host (0 BAD on
+  both phones, frames opened); `tabsharp_probe.gd --factor 2.225` passes (33 texels). Not device-checked. **Known and not
+  from this change:** `_coachtip_probe.gd` leg L1 "and it dismissed the tip" fails identically on origin/main
+  (`coachtip_L1_on_origin_main.txt`); `_pc9menus_probe.gd` run headless fails 13 window-geometry and real-click checks, none
+  on a row this change touched (its slicer check passes).
+  Mutants, each a literal in one file, all red: `_chip_verb` returning the label whole (`_cardbtn_probe.gd` L2), key_name's `[` mapping, `phone_menu` readout skip, the tab-press dismissal,
+  the `_coach_blocked` clause, `"enabled": not on_water`, "(▦)" back, the band back to "WORKSPACE", "DccSettings" back in a
+  Layouts tooltip, and the arrows' `if unit > 1.0` gate (tablet check). Evidence: `cartalith-native/docs/evidence/menu-visual-fix-2026-12-05/`.
 
 ### Android and devices
 

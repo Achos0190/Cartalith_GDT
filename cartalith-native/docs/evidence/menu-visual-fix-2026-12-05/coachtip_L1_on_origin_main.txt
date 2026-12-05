@@ -1,0 +1,3 @@
+1
+FAIL L1: and it dismissed the tip  
+RESULT FAIL fails=1

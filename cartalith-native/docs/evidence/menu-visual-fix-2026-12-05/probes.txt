@@ -1,0 +1,18 @@
+cardbtn
+  rc
+  0
+  ### CARDBTN GREEN  41/41 checks passed ###
+coachtip_phone
+  rc
+  1
+  FAIL L1: and it dismissed the tip  
+  RESULT FAIL fails=1
+pandrag
+  rc
+  0
+  [pandraghint] RESULT PASS failures=0
+coachcold
+  rc
+  0
+  [coachcoldboot] RESULT PASS failures=0
+done

@@ -1,0 +1,6 @@
+keyname KILLED | key_name(
+water KILLED | Drop settlement here on water is enabled=true
+slicer KILLED | carries a glyph in its label
+band KILLED | 'SESSION AND LAYOUT' band is missing
+jargon KILLED | names DccSettings in user copy
+rc 1 | parse/other errors: []

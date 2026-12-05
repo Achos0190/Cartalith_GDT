@@ -24,6 +24,12 @@ extends RefCounted
 ## constant against itself. One check fails the run (`_hud_overlap`, a "FAIL" line): the map's corner chrome overlapping.
 ## Protects `ViewportHost._apply_safe_insets`'s phone readout drop; the rest is the walk the 2026-12-05 check ran, kept
 ## so the next check is one command.
+## The eight minor findings of that check each leave a literal check here ("FIX|..." lines, failures through `ctx.error`):
+## `_content_check` (no "(▦)" glyph label, no "DccSettings" jargon, no band heading repeating the row under it, "SESSION AND
+## LAYOUT" present), `_keyname_check` (accelerators print "Ctrl+[" through `DccTheme.key_name`), `_phone_checks` (a coach tip does
+## not stay over the MENU sheet; an empty Recent worlds reads "No recent projects", not "1 item"), `_water_card_check` (the
+## card's Drop settlement row is disabled with a reason on open water and live on land) and `_arrow_check` (a tablet's
+## submenu arrow is rasterised at the canvas unit).
 
 const TAP_UNITS := 44.0   ## the 44 dp touch floor (canvas TARGETS card), written as a literal
 
@@ -250,15 +256,23 @@ func run(ctx) -> void:
 		str(DccTheme.layout().get("dp", Vector2.ZERO)), DccTheme.phone_scale()])
 	await _start_world()
 	await _close_all()
+	if booted == "phone":
+		await _phone_checks()   ## before the pins are seeded: sixteen QUICK rows push File and Window below the MENU root's fold
 	await _seed_pins()
+	_content_check()
+	_keyname_check()
+	_arrow_check()
 	await _shot("base")
 	_icon_dump("base")
 	_hud_overlap("base")
-	if booted != "phone":
+	var fix_only := OS.get_environment("MV_ONLY") == "fix"   ## a mutant run: only the "FIX|" checks, not the whole walk
+	if booted != "phone" and (not fix_only or OS.get_environment("MV_MENU") != ""):
 		await _bar_menus()
-	await _quick_bar()
-	await _card()
-	await _ring()
+	await _water_card_check()
+	if not fix_only:
+		await _quick_bar()
+		await _card()
+		await _ring()
 	_l("DONE bad=%d frames=%d" % [_bad, _n])
 
 
@@ -335,6 +349,155 @@ func _hud_overlap(tag: String) -> void:
 				_ctx.error("MV %s: HUD %s %s overlaps %s %s" % [tag, keys[i], str(a), keys[j], str(b)])
 
 
+## The menu text itself, read from every popup the shell built (visible or not, submenus included): a failure is a
+## `ctx.error` line. Vacuous when fewer than ten popups are found, which is itself a failure.
+func _content_check() -> void:
+	var n := 0
+	var window_band := false
+	for node in _app.get_tree().root.find_children("*", "PopupMenu", true, false):
+		var p := node as PopupMenu
+		n += 1
+		for i in p.item_count:
+			var t := p.get_item_text(i)
+			var tip := p.get_item_tooltip(i)
+			if t.contains("(▦)"):
+				_fix_fail("popup %s row '%s' carries a glyph in its label" % [p.name, t])
+			if t.contains("DccSettings") or tip.contains("DccSettings"):
+				_fix_fail("popup %s row '%s' names DccSettings in user copy" % [p.name, t])
+			if p.is_item_separator(i):
+				if t == "SESSION AND LAYOUT":
+					window_band = true
+				if t != "" and i + 1 < p.item_count and p.get_item_text(i + 1).to_lower() == t.to_lower():
+					_fix_fail("popup %s band '%s' is repeated by the row under it" % [p.name, t])
+	_l("FIX|content popups=%d window_band=%s" % [n, str(window_band)])
+	if n < 10:
+		_fix_fail("content check saw %d popups: vacuous" % n)
+	elif not window_band:
+		_fix_fail("Window's 'SESSION AND LAYOUT' band is missing")
+
+
+func _fix_fail(what: String) -> void:
+	_bad += 1
+	_ctx.error("MV FIX: " + what)
+
+
+## Accelerators as a keyboard prints them. The literals are the expected output, not a read-back of the helper's table;
+## the quick bar's hint is read through a real command row (desktop only: `DccTheme.key_hint` blanks it on touch).
+func _keyname_check() -> void:
+	var want := {KEY_MASK_CTRL | KEY_BRACKETLEFT: "Ctrl+[", KEY_MASK_CTRL | KEY_BRACKETRIGHT: "Ctrl+]",
+		KEY_MASK_CTRL | KEY_EQUAL: "Ctrl+=", KEY_MASK_CTRL | KEY_MINUS: "Ctrl+-", KEY_MASK_CTRL | KEY_Z: "Ctrl+Z",
+		KEY_MASK_SHIFT | KEY_F10: "Shift+F10"}
+	for k in want:
+		if DccTheme.key_name(int(k)) != String(want[k]):
+			_fix_fail("key_name(%d) is '%s', want '%s'" % [int(k), DccTheme.key_name(int(k)), String(want[k])])
+	if _touch:
+		return
+	var idx := CommandIndex.new()
+	idx.build(_app, _app.bridge)
+	var seen := ""
+	for r in idx.all():
+		if String(r.get("title", "")) == "Previous context window" and String(r.get("alias_of", "")) == "":
+			seen = DccQuickBar.accelerator_text(r)
+			break
+	_l("FIX|quickbar accel for Previous context window = '%s'" % seen)
+	if seen != "Ctrl+[":
+		_fix_fail("the quick bar's hint for Previous context window is '%s', want 'Ctrl+['" % seen)
+
+
+## Tablet only: the popup's submenu arrow is a stroke raster at the canvas unit, presented at its 10 px layout size.
+func _arrow_check() -> void:
+	var unit := DccIcons.canvas_unit
+	var pop: PopupMenu = null
+	for node in _app.get_tree().root.find_children("*", "PopupMenu", true, false):
+		pop = node as PopupMenu
+		break
+	if pop == null:
+		return
+	var ic := pop.get_theme_icon("submenu", "PopupMenu")
+	var texels := ic.get_image().get_width() if ic is ImageTexture else -1
+	_l("FIX|arrow unit=%.3f texels=%d drawn=%d tablet=%s" % [unit, texels, ic.get_width(), str(DccTheme.is_tablet() and not DccTheme.is_phone())])
+	if DccTheme.is_tablet() and not DccTheme.is_phone() and unit > 1.0:
+		if ic.get_width() != 10 or absi(texels - int(round(10.0 * unit))) > 1:
+			_fix_fail("tablet submenu arrow is %d texels drawn at %d, want 10 x %.3f" % [texels, ic.get_width(), unit])
+
+
+## Phone only. A coach tip on screen is dismissed when the MENU sheet opens and never starts under it; an empty
+## Recent worlds submenu reads "No recent projects" and not "1 item"; Window's band reads SESSION AND LAYOUT.
+func _phone_checks() -> void:
+	await _close_all()
+	var live0 := int(_app._coach_live_count())
+	var tip = _app._show_phone_toast("menu visual check tip", null, 30.0)
+	_app._coach_live.append(tip)
+	await _ctx.wait(0.4)
+	_l("FIX|coach live before MENU=%d" % int(_app._coach_live_count()))
+	if int(_app._coach_live_count()) != live0 + 1:
+		_fix_fail("could not stage a coach tip")
+	await DriveCtx.menu_open(_ctx, "File")
+	await _ctx.wait(0.5)
+	var after := int(_app._coach_live_count())
+	var blocked: bool = bool(_app._coach_blocked())
+	_l("FIX|coach live with MENU open=%d blocked=%s" % [after, str(blocked)])
+	if after != 0:
+		_fix_fail("a coach tip stayed over the MENU sheet")
+	if not blocked:
+		_fix_fail("_coach_blocked() is false while the MENU sheet is open")
+	var texts: Array = DriveCtx.dump_ui(_ctx).map(func(e): return str(e["text"]).strip_edges())
+	if texts.has("1 item"):
+		_fix_fail("a phone row still reads '1 item' (Recent worlds holds only its placeholder)")
+	if not texts.has("No recent projects"):
+		_fix_fail("File's Recent worlds row does not read 'No recent projects'")
+	await _shot("phone_file_menu")
+	await _close_all()
+	await DriveCtx.menu_open(_ctx, "Window")
+	await _ctx.wait(0.5)
+	texts = DriveCtx.dump_ui(_ctx).map(func(e): return str(e["text"]).strip_edges())
+	if texts.has("WORKSPACE"):
+		_fix_fail("Window still has a band named WORKSPACE")
+	await _shot("phone_window_menu")
+	await _close_all()
+
+
+## The context card over open water and over land: Drop settlement here is disabled, with a reason, on water (unless
+## Snap to water is on) and live on land. Cells are chosen by `sample_cell`'s `water` word, never by position.
+func _water_card_check() -> void:
+	_app.select_domain("civilization")
+	await _ctx.wait(0.5)
+	var broker = _app.context_broker
+	var g: Vector2 = Vector2(_app.bridge.grid_size()) if _app.bridge.has_method("grid_size") else Vector2(512, 328)
+	var water := Vector2(-1, -1)
+	var land := Vector2(-1, -1)
+	var step := 6
+	for y in range(step, int(g.y) - step, step):
+		for x in range(step, int(g.x) - step, step):
+			var w := String(_app.bridge.sample_cell(x, y).get("water", ""))
+			if w == "ocean" and _app.bridge.sample_cell(x + 2, y).get("water", "") == "ocean" 					and (water.x < 0 or Vector2(x, y).distance_to(g * 0.5) < water.distance_to(g * 0.5)):
+				water = Vector2(x, y)   ## the ocean cell nearest the centre: on screen, clear of the corner chrome
+			elif w == "land" and land.x < 0:
+				land = Vector2(x, y)
+	_l("FIX|water cell %s land cell %s" % [str(water), str(land)])
+	if water.x < 0 or land.x < 0:
+		_fix_fail("no ocean or no land cell found for the water-card check")
+		return
+	for pair in [["water", water, false], ["land", land, true]]:
+		var c: Vector2 = pair[1]
+		var req: Dictionary = broker.build_request({"gx": c.x + 0.5, "gy": c.y + 0.5, "hits": []})
+		var found := false
+		for r in broker.collect(req):
+			if String((r as Dictionary).get("id", "")) == "civ.drop_settlement":
+				found = true
+				var en := bool(r.get("enabled", true))
+				_l("FIX|drop_settlement on %s enabled=%s reason='%s'" % [pair[0], str(en), String(r.get("reason", ""))])
+				if en != bool(pair[2]):
+					_fix_fail("Drop settlement here on %s is enabled=%s, want %s" % [pair[0], str(en), str(pair[2])])
+				if not en and String(r.get("reason", "")) == "":
+					_fix_fail("disabled Drop settlement here carries no reason")
+		if not found:
+			_fix_fail("no Drop settlement here row on %s" % pair[0])
+	await _open_card_at(water.x + 0.5, water.y + 0.5)
+	await _shot("card_water")
+	await _close_all()
+
+
 ## Every bar menu, then every submenu one level down (Down + Enter on its row opens it).
 func _bar_menus() -> void:
 	var bar: Array = []
@@ -346,6 +509,8 @@ func _bar_menus() -> void:
 	_l("BAR|%s" % ", ".join(bar.map(func(m): return "%s@%s" % [m.text, str(DriveCtx.rect_of(m))])))
 	for mb in bar:
 		var name := String(mb.text)
+		if OS.get_environment("MV_MENU") != "" and OS.get_environment("MV_MENU") != name:
+			continue   ## one menu only (a frame for the reader without the whole walk)
 		await _close_all()
 		if not await DriveCtx.menu_open(_ctx, name):
 			if not (_vp is SubViewport):
@@ -385,7 +550,7 @@ func _bar_menus() -> void:
 
 
 ## Row `i` of open popup `p` taken with Down until it is focused, then Enter (`DriveCtx.click_popup_item` by label
-## stops on a band heading of the same name: Window's WORKSPACE separator above its Workspace row).
+## stops on a band heading of the same name; Window's band was named after its first row until 2026-12-05).
 func _row_by_index(p: PopupMenu, i: int) -> bool:
 	var guard := p.item_count + 2
 	while p.get_focused_item() != i and guard > 0:

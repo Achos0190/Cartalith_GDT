@@ -139,7 +139,7 @@ const TRAVEL_LIBRARY_ACCEL := KEY_MASK_SHIFT | KEY_L
 ## writing a literal "(⇧L)" that a rebind would make wrong. Never returns "()".
 static func travel_library_key_suffix() -> String:
 	var accel := DccSettings.shortcut_binding(DccSettings.SHORTCUT_CONTEXT_MENU, ID_TRAVEL_LIBRARY, TRAVEL_LIBRARY_ACCEL)
-	var hint := DccTheme.key_hint(OS.get_keycode_string(accel)) if accel != 0 else ""
+	var hint := DccTheme.key_hint(DccTheme.key_name(accel)) if accel != 0 else ""
 	return " (%s)" % hint if hint != "" else ""
 const ID_VAULT := 45  ## Records ▸ Markdown vault… (overview, no entity scope; Ctrl+Shift+V since PC-9).
 const ID_WORLD_DATA := 47  ## Records ▸ World data tables….
@@ -2659,7 +2659,7 @@ func _assets(p: PopupMenu, full: bool = true) -> void:
 	## library…, where the canvas has it directly above Icon families.
 	if full:
 		_build_asset_library_row(p)
-	_live(p, "⧉ Sprite sheet slicer (▦)", ID_SLICER)
+	_live(p, "⧉ Sprite sheet slicer", ID_SLICER)   ## no "(▦)": a glyph in a label is not a key hint (menu visual check 2026-12-05); keyed by id, so pins and the index are unmoved
 	## PC-9 (`PC_SHELL_PROPOSAL.md` §3.8, finding M2): "Import image…" left
 	## this menu. It opened the Asset library under a second name (the same
 	## `open_asset_library()` as ⧉ Asset library); the import itself is the
@@ -5481,8 +5481,8 @@ func _build_cpu_threads_menu(p: PopupMenu) -> void:
 	## and the only rung that needs no core count to be meaningful.
 	_cpu_thread_choices = [0]
 	var labels := ["Automatic"]
-	for rung in [[1, "1 thread"], [cores / 4, "quarter"], [cores / 2, "half"],
-			[cores - 4, "cores - 4 (the spec's default)"], [cores, "all cores"]]:
+	for rung in [[1, "1 thread"], [cores / 4, "a quarter of the cores"], [cores / 2, "half the cores"],
+			[cores - 4, "all but four cores (default)"], [cores, "all cores"]]:
 		var n: int = int(rung[0])
 		if n >= 1 and n <= cores and not _cpu_thread_choices.has(n):
 			_cpu_thread_choices.append(n)
@@ -7107,7 +7107,7 @@ func _build_view3d_rows(p: PopupMenu) -> void:
 			vp0.view3d().request_force(-1 if id == ID_VIEW3D_FORCE_AUTO else id - ID_VIEW3D_FORCE_FIRST))
 
 ## Builds the Window menu in three bands: MAP VIEW (fit, zoom, layers, 3D, diagnostics overlay), REGIONS (the five region
-## toggles with the Context panel submenu) and WORKSPACE (workspace, session mode, open windows, layouts, reset layout).
+## toggles with the Context panel submenu) and SESSION AND LAYOUT (workspace, session mode, open windows, layouts, reset layout).
 ## It keeps the popup for the layout capture, whose region flags live as this popup's check state.
 func _window(p: PopupMenu) -> void:
 	## Held for `_capture_layout()`/`_apply_layout()`: the five region flags a
@@ -7116,7 +7116,7 @@ func _window(p: PopupMenu) -> void:
 	_window_popup = p
 	## IA-3 / IA-4 (Ruling IK, proposal section 2, P-7, G-1): three bands. MAP VIEW first: what the map shows and
 	## how it is framed (Fit world, Zoom in and out, Layers…, 3D view, 3D capability, Diagnostics overlay); then
-	## REGIONS (the five region toggles and the Context panel's submenu); then WORKSPACE (Workspace, Session mode,
+	## REGIONS (the five region toggles and the Context panel's submenu); then SESSION AND LAYOUT (Workspace, Session mode,
 	## Open windows, Layouts, Reset layout). Every row keeps its id; only the order and the band labels changed.
 	p.add_separator("MAP VIEW")
 	## IA-7: under the short tablet bar's ☰, Fit world is ☰'s own top-level row, so this band leaves it out there.
@@ -7169,7 +7169,7 @@ func _window(p: PopupMenu) -> void:
 			var wi := p.get_item_index(wid)
 			if wi >= 0:
 				p.set_item_checked(wi, _host.is_region_shown(wid)))
-	p.add_separator("WORKSPACE")
+	p.add_separator("SESSION AND LAYOUT")   ## was "WORKSPACE", the name of its first row (menu visual check 2026-12-05)
 	## WI-02: a real submenu over `DccShell.DOMAINS` -- the list itself is
 	## fixed so it's built once, like `_quality_popup`'s own tier list;
 	## `about_to_popup` only refreshes which row shows as the active domain,
@@ -7192,7 +7192,7 @@ func _window(p: PopupMenu) -> void:
 	_workspace_popup.id_pressed.connect(func(i: int):
 		_shell.select_domain(String(DccShell.DOMAINS[i - ID_LIST_WORKSPACE].id)))
 	## SM-7: Session mode. It sat between the region toggles and Diagnostics overlay (the mockup's A2 Window list,
-	## `design/story-menus-2026-10-17/mockup.html` `P_WIN`) until IA-3 put it in the WORKSPACE band, after
+	## `design/story-menus-2026-10-17/mockup.html` `P_WIN`) until IA-3 put it in the SESSION AND LAYOUT band, after
 	## Workspace, as Ruling IK's proposal section 2 orders it (a session is a way of working). A check row like the region toggles,
 	## because it is an on/off state the user reads back, and through
 	## `_bind_accelerator` so Ctrl+Shift+M is rebindable and listed by Help ▸
@@ -7271,7 +7271,7 @@ func _refresh_layouts_menu() -> void:
 	_layouts_popup.add_separator()
 	_layouts_popup.add_item("Save layout as…", ID_WIN_SAVE_LAYOUT)
 	_layouts_popup.set_item_tooltip(_layouts_popup.item_count - 1,
-		"Stores what is on screen now under a name, in DccSettings beside the storage roots and the GPU selection. Machine state, not world state: a layout is which docks this screen has room for, which says nothing about the world and does not belong in its .zip.")
+		"Stores what is on screen now under a name, in this device's settings file beside the storage locations and the GPU selection. Machine state, not world state: a layout is which docks this screen has room for, which says nothing about the world and does not belong in its .zip.")
 	## The prune half. `DccSettings.forget_layout()` has existed alongside
 	## `save_layout`/`layout` since layouts did and had no caller, so a
 	## mistyped or obsolete name stayed in the config file forever and the
@@ -7284,7 +7284,7 @@ func _refresh_layouts_menu() -> void:
 	else:
 		_layouts_popup.add_item("Forget layout…", ID_WIN_FORGET_LAYOUT)
 		_layouts_popup.set_item_tooltip(_layouts_popup.item_count - 1,
-			"Deletes one saved layout from DccSettings. It does not change what is on screen -- a layout is a stored snapshot, not the live arrangement -- and Default cannot be forgotten because it is built in rather than stored.")
+			"Deletes one saved layout from this device's settings file. It does not change what is on screen -- a layout is a stored snapshot, not the live arrangement -- and Default cannot be forgotten because it is built in rather than stored.")
 
 ## WI-01's four task layouts, seeded on first run because `Window ▸ Layouts`
 ## is otherwise **empty but for `Default`**, and a user who has never arranged

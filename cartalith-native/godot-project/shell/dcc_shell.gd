@@ -3042,6 +3042,28 @@ func _bulk_theme_edit(th: Theme) -> void:
 func was_dark_to_light(old_pal: Dictionary) -> bool:
 	return old_pal == DccTheme.DARK
 
+## Godot's built-in arrow icons `_style_window_chrome` redraws on a tablet: [theme type, icon name, stroke path in a
+## `size` x `size` box, size in layout px]. The sizes are labelled judgements near the engine's own bitmaps (a submenu
+## arrow is about 8 px, a dropdown arrow about 12); the chevron strokes are the same 1.4 as the window close mark.
+const _BUILTIN_ARROWS := [
+	["PopupMenu", "submenu", "M3 1.5 L7 5 L3 8.5", 10],
+	["PopupMenu", "submenu_mirrored", "M7 1.5 L3 5 L7 8.5", 10],
+	["OptionButton", "arrow", "M2 4 L6 8 L10 4", 12],
+	["Tree", "arrow", "M2 4 L6 8 L10 4", 12],
+	["Tree", "arrow_collapsed", "M4 2 L8 6 L4 10", 12],
+	["Tree", "arrow_collapsed_mirrored", "M8 2 L4 6 L8 10", 12],
+]
+
+## One chevron icon rasterised at `unit` x its layout size and presented at the layout size, so a tablet's content
+## scale magnifies it back to exactly one texel per screen pixel (as `DccIcons.get_icon` does).
+static func _arrow_icon(path: String, size: int, unit: float, ink: Color) -> ImageTexture:
+	var img := Image.new()
+	img.load_svg_from_string(('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 %d %d" width="%d" height="%d">' +
+		'<path d="%s" fill="none" stroke="#%s" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>') 		% [size, size, size, size, path, ink.to_html(false)], unit)
+	var tex := ImageTexture.create_from_image(img)
+	tex.set_size_override(Vector2i(size, size))
+	return tex
+
 ## Embedded `Window` chrome -- the title bar and its close button that every
 ## `AcceptDialog` in this shell draws above its own branded header. The project
 ## theme resource defines no `Window` entries at all, so that chrome came from
@@ -3095,6 +3117,14 @@ func _style_window_chrome() -> void:
 		if unit > 1.0:
 			tex.set_size_override(Vector2i(16, 16))
 		th.set_icon(pair[0], "Window", tex)
+	## The same for Godot's own arrows (menu visual check 2026-12-05, "Godot's own theme icons still soft on the tablet"):
+	## the PopupMenu submenu arrows, the OptionButton's dropdown arrow and the Tree's fold arrows are bitmaps made once at
+	## the engine's theme scale 1 (`gui/theme/default_theme_scale` is read at startup and cannot follow the tablet's
+	## unit), so they were magnified 2.225x on the Pad 3. Drawn here as strokes at the canvas unit, and only on a tablet
+	## (unit above 1): the desktop and the phone keep Godot's own, so nothing changes there.
+	if unit > 1.0:
+		for a in _BUILTIN_ARROWS:
+			th.set_icon(a[1], a[0], _arrow_icon(String(a[2]), int(a[3]), unit, DccTheme.c("text_dim")))
 	## `AcceptDialog` draws its *own* `panel` on top of the Window border, and
 	## nothing here had ever set it -- so Performance, Gen info, World data and
 	## the footer band of every modal came up on Godot's stock `#404040` grey,
@@ -8446,6 +8476,8 @@ func _pick_phone_tab(id: String, toggle: bool = true) -> void:
 	if (id == "menu" or id == "story") and was_tab != "menu" and was_tab != "story":
 		_phone_tab_under_overlay = was_tab
 	_phone_tab = id
+	if id == "menu" or id == "story":
+		_dismiss_coach_tips()   ## a live tip must not stay over the sheet this tab opens
 	match id:
 		"menu":
 			_toggle_overflow()
@@ -12258,7 +12290,7 @@ const _COACH_MARKS := [
 	## it in the same first-run session without competing with them for the
 	## very first thing painted.
 	{"id": "pan_drag_hint",
-		"text": "A one-finger drag only moves the map while Pan (✋) is armed."},
+		"text": "A one-finger drag only moves the map while the Pan button is armed."},
 ]
 
 ## Probe seam: a GDScript `const` is not an instance property, so
@@ -12351,6 +12383,10 @@ var _coach_live: Array = []
 ## strip is visible with a tool other than Inspect armed (its hint, pin recents and verbs sit directly above the peeking sheet).
 func _coach_blocked() -> bool:
 	if _phone_detent != "peek":
+		return true
+	## The MENU / STORY sheet (`PhoneMenu`) is a full overlay over the map: a tip drawn at z 50 sat over its first rows
+	## (menu visual check 2026-12-05, `phone6t_phs_01.jpg`), so it waits like the other blocked cases.
+	if _phone_menu != null and _phone_menu.is_open():
 		return true
 	## Inspect shows the strip as just the tool chip (no hint, recents or verbs), which is also the state at first boot, so the
 	## first-run tips would never start; only an armed tool puts content above the sheet.

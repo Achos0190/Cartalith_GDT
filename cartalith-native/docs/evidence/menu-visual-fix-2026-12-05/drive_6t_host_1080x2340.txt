@@ -1,0 +1,9 @@
+MV|FORM|tag=phone booted=phone touch=true canvas=(1080.0, 2340.0) dp=(384.0, 832.0) unit=2.6214
+MV|FIX|coach live before MENU=2
+MV|FIX|coach live with MENU open=0 blocked=true
+MV|FIX|content popups=169 window_band=true
+MV|FIX|arrow unit=1.000 texels=-1 drawn=8 tablet=false
+MV|FIX|water cell (258.0, 162.0) land cell (6.0, 6.0)
+MV|FIX|drop_settlement on water enabled=false reason='Open water: a settlement needs land. Turn on Snap to water to drop it on the nearest shore.'
+MV|FIX|drop_settlement on land enabled=true reason='Open water: a settlement needs land. Turn on Snap to water to drop it on the nearest shore.'
+MV|DONE bad=0 frames=7

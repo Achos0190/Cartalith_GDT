@@ -750,9 +750,14 @@ func _rebuild_peek_chip_row(actions: Array) -> void:
 	for a in enabled.slice(0, take):
 		var row: Dictionary = a
 		var cb: Callable = row.get("callable", Callable())
-		DccWidgets.chip(_peek_chip_row, String(row.get("chip_label", row.get("label", ""))), func() -> void:
+		var full := String(row.get("label", ""))
+		var shown := String(row.get("chip_label", full))
+		if shown.length() > _PEEK_CHIP_WRAP_MAX and not row.has("chip_label"):
+			shown = _chip_verb(shown)
+		var chip := DccWidgets.chip(_peek_chip_row, shown, func() -> void:
 			_dismiss_peek_card()
 			_shell.call_arming_from_map(cb))
+		chip.set_meta("full_label", full)
 	## Four chips share the row's width, eliding their text, rather than
 	## running off the right edge: before this, four full-width labels at
 	## 393 dp pushed the fourth chip off screen (seen on SM-4's own capture,
@@ -779,7 +784,19 @@ func _rebuild_peek_chip_row(actions: Array) -> void:
 		else:
 			b.clip_text = true
 			b.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		b.tooltip_text = b.text
+		b.tooltip_text = String(b.get_meta("full_label", b.text))
+
+## A peek chip's label cut before the quoted name or dash clause that makes it long: "Inspect sea lane “A → B”" and
+## "Delete sea lane “A → B” — generated; …" both read "…sea lane", because the card's own header already names the subject
+## in full (menu visual check 2026-12-05: "Inspect sea lane “Nas…" was a verb and three letters of a name). A label with
+## no such marker is returned whole, so the chip's ellipsis still applies to it. The full text is the chip's tooltip.
+static func _chip_verb(label: String) -> String:
+	var cut := label.length()
+	for mark in [" “", " \"", " —"]:
+		var at := label.find(mark)
+		if at > 0:
+			cut = mini(cut, at)
+	return label.substr(0, cut)
 
 ## Rebuilds the `half` detent's list. In select mode: a Back row, up to
 ## `_ContextCard.SELECT_CAP` nearest hits and a disabled "... and N more" row. Otherwise
@@ -2134,15 +2151,19 @@ func _popup_row(p: PopupMenu, i: int) -> Control:
 			## No `about_to_popup` here either -- see `_menu_root_row()`.
 			var names := PackedStringArray()
 			var count := 0
+			var readout := ""   ## a placeholder row ("No recent projects") is not an item: it names the empty state
 			for j in sub.item_count:
 				if sub.is_item_separator(j):
+					continue
+				if sub.get_item_metadata(j) == "readout":   ## `menus.gd::META_READOUT`
+					readout = _clean(sub.get_item_text(j))
 					continue
 				count += 1
 				if names.size() < 3 and not sub.is_item_disabled(j):
 					names.append(_clean(sub.get_item_text(j)))
 			var subtitle := " · ".join(names)
 			if subtitle == "":
-				subtitle = _count_label(count)
+				subtitle = readout if count == 0 and readout != "" else _count_label(count)
 			return _row(text, subtitle, _trail_label("%d" % count), _chevron(),
 				func(): _push(sub, text, SCREEN_LEVEL), false)
 

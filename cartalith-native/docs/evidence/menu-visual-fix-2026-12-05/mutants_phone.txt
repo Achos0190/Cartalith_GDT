@@ -1,0 +1,4 @@
+recent KILLED | still reads '1 item'
+coach_dismiss KILLED | a coach tip stayed over the MENU sheet
+coach_blocked KILLED | _coach_blocked() is false
+rc 1 | parse/other errors: []

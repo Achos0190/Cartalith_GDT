@@ -1361,6 +1361,18 @@ static func is_touch() -> bool:
 static func key_hint(chord: String) -> String:
 	return "" if _touch else chord
 
+## The text of a Godot accelerator (`KEY_MASK_CTRL | KEY_BRACKETLEFT`) as a keyboard prints it: "Ctrl+[", "Ctrl+=",
+## "Ctrl+-" where `OS.get_keycode_string` answers Godot's key NAMES ("Ctrl+BracketLeft", "Ctrl+Equal", "Ctrl+Minus";
+## menu visual check 2026-12-05). Only the last chord segment is renamed, so "Kp Minus" and the modifiers are untouched.
+## Used by every surface the shell draws itself (quick-bar hints, the Keyboard shortcuts dialog, the Travel-library
+## suffix); the engine's own popup rows print the key name and cannot be changed from here.
+const _KEY_GLYPHS := {"BracketLeft": "[", "BracketRight": "]", "Equal": "=", "Minus": "-"}
+static func key_name(accel: int) -> String:
+	var s := OS.get_keycode_string(accel)
+	var cut := s.rfind("+")
+	var last := s.substr(cut + 1)
+	return s.substr(0, cut + 1) + String(_KEY_GLYPHS.get(last, last))
+
 ## The narrower question: is this the **phone** composition, not merely a touch
 ## one? Published the same way and for the same reason as `_touch` -- the widget
 ## factories are static and cannot reach the shell -- and needed separately

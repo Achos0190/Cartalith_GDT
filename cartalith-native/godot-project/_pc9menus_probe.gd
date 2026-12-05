@@ -523,7 +523,7 @@ func _story_help_assets() -> void:
 		assets = (await _open_by_click("Assets"))
 	_ok(help != null and _index_of(help, "Keyboard reference…") >= 0 and _index_of(help, "Keyboard shortcuts…") < 0,
 		"Help's read-only row reads Keyboard reference…")
-	_ok(assets != null and _index_of(assets, "Import image…") < 0 and _index_of(assets, "⧉ Sprite sheet slicer (▦)") >= 0,
+	_ok(assets != null and _index_of(assets, "Import image…") < 0 and _index_of(assets, "⧉ Sprite sheet slicer") >= 0,
 		"Assets has no Import image… row (and still has its slicer)")
 	await _close_menus()
 
