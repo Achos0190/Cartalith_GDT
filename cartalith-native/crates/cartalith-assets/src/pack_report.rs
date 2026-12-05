@@ -203,7 +203,7 @@ pub fn family_title(family: Family) -> &'static str {
         Family::SeaMark => "Sea marks",
         Family::Settlement => "Settlement pins",
         Family::Trait => "Settlement traits",
-        Family::Poi => "Pins",
+        Family::Poi => "Pin icons", // Ruling IU item 7: not "Pins", which is the Custom set of user pins (`pins::PINS_SET`)
         Family::Custom => "Custom icons",
     }
 }

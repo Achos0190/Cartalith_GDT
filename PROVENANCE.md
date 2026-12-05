@@ -137,5 +137,18 @@ before release rather than assuming. That check belongs in Phase 1's definition
 of done alongside the credits screen, since both are release-blocking and neither
 is visible until someone looks.
 
+The port itself is **MIT OR Apache-2.0** (Ruling IU item 8, 2026-12-05): `LICENSE`, `LICENSE-APACHE`, and `license` in `cartalith-native/Cargo.toml`.
+
 Skills vendored into this folder carry their own licences — see `SKILLS.md` and
 each skill's own `ATTRIBUTION.md`.
+
+## Third-party code
+
+Source copied or adapted into this tree (not a crate dependency: those are covered under "Licence position" above). One row per
+file or function, added in the same commit as the code. Apache-2.0 requires that each file derived from Apache-2.0 code keeps the
+upstream copyright and licence notice, states that it was changed, and carries over any upstream `NOTICE` text. A GPL-licensed
+source (richdem-rs, GPL-3.0-only) is an oracle only: never linked, copied or adapted (`RUSTGIS_STUDY.md`).
+
+| File or symbol here | Upstream project, file and commit | Upstream licence | What was changed |
+|---|---|---|---|
+| *none yet* | RustGIS is the candidate source (Apache-2.0, reusable with attribution; `RUSTGIS_STUDY.md`) | | |

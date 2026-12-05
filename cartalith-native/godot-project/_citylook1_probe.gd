@@ -317,7 +317,7 @@ func _export_check(bridge) -> void:
 	var gh := int(ov.get("_gh"))
 	var W := 4096
 	var H := int(round(float(W) * gh / gw))
-	## 60 km at 4096 px puts a 1.7 km town box at ~116 px, above `EXPORT_URBAN_MIN_BOX_PX` (75); 120 km gave 58 and no plan.
+	## 60 km at 4096 px puts a 1.7 km town box at ~116 px, above `EXPORT_URBAN_MIN_BOX_PX` (32 since Ruling IU item 6; 75 before, when 120 km gave 58 and no plan).
 	var km: float = ov.get("_map_width_km")
 	ov.set("_map_width_km", 60.0)
 	var eu := EXPORT_OVERLAY.new()

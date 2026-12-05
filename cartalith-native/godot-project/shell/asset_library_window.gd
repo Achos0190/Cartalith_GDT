@@ -168,7 +168,7 @@ const FAMILIES: Array[Dictionary] = [
 		"anchor": "center", "texture": false, "size": 256,
 		"slots": ["fortified", "mining", "port", "administrative", "trade_hub",
 			"military", "religious"]},
-	{"key": "poi", "code": "PI", "title": "Pins", "group": "Structures",  ## P-12 (Ruling IK): "Points of interest" until IA-6
+	{"key": "poi", "code": "PI", "title": "Pin icons", "group": "Structures",  ## Ruling IU item 7: "Pin icons" (was "Pins" from P-12/IA-6, "Points of interest" before), so it is not the `pins` category below; the key stays `poi`
 		## The Library's own 10-slot `poi` vocabulary (`lake`/`bridge`
 		## included) -- not the narrower 8-slot `PACK_POI_SLOTS` a pack
 		## *imports* against. `library.rs`'s own doc comment: those two "can

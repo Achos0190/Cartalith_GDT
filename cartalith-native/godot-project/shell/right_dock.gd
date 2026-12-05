@@ -5200,7 +5200,7 @@ func _build_landmark(body: Control) -> void:
 ## out; a family this build does not know is still named, from its own key.
 func _icon_family_label(key: String) -> String:
 	match key:
-		"poi": return "Pins"
+		"poi": return "Pin icons"   ## Ruling IU item 7: the family; "Pins" is the tool and the user-pin set
 		"seamarks": return "Sea marks"
 	return key.capitalize()
 

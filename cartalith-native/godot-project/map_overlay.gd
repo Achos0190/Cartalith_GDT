@@ -10356,8 +10356,9 @@ const URBAN_MIN_BOX_PX := 16.0
 ## completes at a 75 px box on its measured case (`_umreveal_shot.gd`, 800 km
 ## world, 440 px map area: 31 px -> 75 px). An export has no crossfade, so it
 ## takes the handover's END: below 75 px the export keeps the pin and its name.
-## A labelled judgement resting on that one measurement.
-const EXPORT_URBAN_MIN_BOX_PX := 75.0
+## **Ruling IU item 6 (owner, 2026-12-05): lowered from 75 to 32**, so a town plan appears in an export of a typical width. The
+## 75 above is the reference crossfade's end, kept as history; 32 is the owner's chosen floor ("about 32 px"), a labelled judgement.
+const EXPORT_URBAN_MIN_BOX_PX := 32.0
 ## Above this on-screen box width, a town is drawn with its per-roof ink
 ## outline, ridge and drop shadow; below it the roofs are flat fills. 620 px
 ## across the 1.7 km box puts a ~11 m lot at ~4 px, which is about where an

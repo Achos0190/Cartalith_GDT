@@ -152,7 +152,7 @@ const ICON_FAMILIES: Array = [
 	{"key": "feature", "label": "Feature", "slots": [
 		"mountain", "hill", "tree_conifer", "tree_broadleaf", "tree_rainforest",
 		"tree_savanna", "tree_wetland", "shrub", "cactus", "boulder"]},
-	{"key": "poi", "label": "Pins", "slots": [
+	{"key": "poi", "label": "Pin icons", "slots": [   ## Ruling IU item 7: not "Pins", the tool and the Custom pin set
 		"ruin", "landmark", "mountain_peak", "named_forest",
 		"battlefield", "shrine", "cave", "other"]},
 ]

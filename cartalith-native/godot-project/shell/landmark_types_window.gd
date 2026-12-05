@@ -268,7 +268,7 @@ func _add_foot() -> void:
 	_body.add_child(b)
 	var ic := _row_button("Landmark icons…", true)
 	ic.name = "LtIcons"
-	ic.tooltip_text = ("Opens the Asset library on the Pins family. Landmarks draw "
+	ic.tooltip_text = ("Opens the Asset library on the Pin icons family. Landmarks draw "
 		+ "from eight of its slots (Lake and Bridge are never used on the map): a "
 		+ "type uses the slot of the same name, peaks use Mountain peak, ancient "
 		+ "forests Named forest, ruins Ruin, and every other type uses Other.")

@@ -184,7 +184,7 @@ const EXTRAS: Array = [
 	{"title": "Right dock", "blurb": "Now the Context panel: Window ▸ Context panel (☰ ▸ Window on a tablet; on a phone, the selection sheet) shows or hides it, and the submenu under it opens Inspect, Note and Ask (Ctrl+1, Ctrl+2, Ctrl+3).", "group": "Window", "alias": true},
 	{"title": "Run pipeline", "blurb": "Now Generate world (Ctrl+R): File ▸ Generate world, or the World menu's Generate world on a tablet whose bar has a World menu. The same command under one label.", "group": "File", "alias": true},
 	{"title": "Records (was World)", "blurb": "The menu called World is Records now: ⧉ Data manager, Factions… (Ctrl+Shift+F), Places…, Markdown vault… (Ctrl+Shift+V), Browse & edit a note…, Places without notes…, World data tables…, Name styles…, Settlement types…, Generation rules…, the frozen-town rows and Definitions. Generate world (Ctrl+R) and Import are in File. On a tablet whose bar has a World menu, that menu holds the WORLD domain's own rows.", "group": "Records"},
-	{"title": "Landmark icons", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens the Asset library on the Pins family, whose slots landmark types draw with.", "group": "Assets"},
+	{"title": "Landmark icons", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens the Asset library on the Pin icons family, whose slots landmark types draw with.", "group": "Assets"},
 	{"title": "Landmark label style", "blurb": "Moved into Assets ▸ Landmark types…: its foot button opens Cartography ▸ Labels, where a landmark's label style lives.", "group": "Assets"},
 ]
 

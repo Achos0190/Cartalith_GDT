@@ -109,6 +109,12 @@ the owner-supplied input to `LOD_DETAIL_SCOPE.md`. Everything the old reading or
 | `design/` | owner-supplied UI mockups and handoff specs, imported verbatim |
 | `skills/` | the vendored Claude Code skills this project uses |
 
+## Licence
+
+**MIT OR Apache-2.0** (owner, Ruling IU item 8, 2026-12-05), at your option: `LICENSE` (MIT) and `LICENSE-APACHE` (Apache License 2.0),
+the same expression as `license` in `cartalith-native/Cargo.toml`, which every crate inherits. Third-party code taken into the tree is
+recorded in `PROVENANCE.md` under "Third-party code".
+
 ## Working discipline
 
 The HTML project's discipline — measure before fixing, test everything, finish

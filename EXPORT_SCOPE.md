@@ -634,6 +634,7 @@ gl_compatibility, windowed) unless a count is given.
   it -- the box is 46 px at 32K on 1 200 km -- so every town stays a pin and a
   name. A smaller world, or a lower threshold, would show plans; the probe
   checks the plan path by narrowing the copy's map width.
+  **Ruling IU item 6 (2026-12-05) lowered the floor to 32 px**: on a 1 200 km world the 32K export (46 px box) now draws plans and 16K (23 px) keeps pins; the 75 above is the measurement it replaced.
 
 **Still not built** *(as of batch D; see "E5 first slice" below for what has
 since landed)*: the E5 dialog and its menu entry; the Rust parser's

@@ -451,7 +451,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   483920, 512x328, `civ.border_friction` 0, 2 048 px exports): province-line pixels on coast cells 0 of about 76 200 with
   coast on and the layer off (before: 76 896 of 153 151), 77 116 with coast off (control) and with coast off while the layer
   is on (before: 0). Three literal mutants killed. Evidence `docs/evidence/coast-export-raster-2026-11-29/`.
-- **Open:** `EXPORT_URBAN_MIN_BOX_PX`, Android tile measurement.
+- **Open:** Android tile measurement. (`EXPORT_URBAN_MIN_BOX_PX` is 32, Ruling IU item 6: "Ruling IU items 6 to 8" below.)
 - History: `archive/STATUS_2026-11-29.md` (Save file and Export groups; "Ruling GX and Ruling GW").
 
 ### Desktop, tablet and phone shells
@@ -593,7 +593,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
      15 px tool glyph is 33 texels (was 15; `pad_icons_before_after.png`). `tools/tabsharp_probe.gd` at 2.225: the glyph steps
      0.59 against an independent 33-texel reference's 0.54 (before: 15 texels, 0.31), exit 1 on the mutant that drops the
      factor. Text was already sharp: the root, popups and dialogs all oversample at 2.225 (root label 0.68 against 0.70 at 1.0).
-  Left (`OUTSTANDING_WORK.md`, shell and device passes): two "Pins" icon families (IA-6 against Ruling FP), long menus that
+  Left (`OUTSTANDING_WORK.md`, shell and device passes): long menus that
   scroll at common sizes (pre-existing), what the next entry leaves of Godot's own theme icons and of the minor findings, and the Pad
   device check. Not covered: the icon card's Show rows and the Data manager window (opened by other probes on 2026-12-01).
 
@@ -661,6 +661,30 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling IU items 6 to 8: export floor 32 px, "Pin icons", MIT OR Apache-2.0 (2026-12-05)
+
+- **Export floor (item 6).** `map_overlay.gd::EXPORT_URBAN_MIN_BOX_PX` is 32.0 (was 75.0), read by `_urban_plan_update`, `_town_layer_zoom_reached`
+  (the Ruling FC pin gate) and `export_urban_needs`; the comment cites the ruling and keeps the 75 as the reference crossfade's end. Measured through
+  the real `ExportOverlay` copy on a generated 1 200 km world (seed 9137, 384x288, desktop 1600x900, `tools/iu3_export_urban_drive.gd`): the 1.7 km
+  site box is 5.8, 11.6, 23.2, 34.8 and 46.4 px at 4096, 8192, 16384, 24576 and 32768 px wide, and the engine is asked for plans for 0, 0, 0, 9
+  and 9 towns. So a 1 200 km world gets plans from about 22 600 px wide (the 32K export; 16K stays pins and names), where 75 gave none at any
+  width. The 32768 frame draws the picked town as a plan (walls, plaza, field, road: `plan_32768_view.png`) and the 16384 frame of the same ground
+  keeps its pin and name (`pin_16384.png`). Mutants: 75.0 asks for no plan at 24576 or 32768 (red), 16.0 asks for plans at 16384 (red), each by the
+  drive's own literal checks (they ran on the drive's first version, whose only other failure was a too-high ink floor, since set to 500). Evidence
+  `docs/evidence/ruling-iu-items-6-8-2026-12-05/`. `_citylook1_probe.gd`'s comment updated; no probe pinned the 75 as a value, and the older export probes
+  were not re-run. At 16K (23 px) a town stays a pin, by the owner's 32.
+- **"Pin icons" (item 7).** The `poi` family reads "Pin icons" in `asset_library_window.gd::FAMILIES` (so the Assets ▸ Icon families rows and the
+  library rail follow), `pack_report.rs::family_title`, CARTO's Icon tool family list (`cartography_workspace.gd::ICON_FAMILIES`), the right dock's
+  `_icon_family_label`, and the two sentences naming it (`command_index.gd`, `landmark_types_window.gd`). Keys, ids and saved names are unchanged
+  (`poi`, `PI`); "Pins" is the tool and the Custom pin set `Pins`. Real input on the real shell (`tools/iu3_pin_icons_drive.gd`, scratch APPDATA):
+  desktop 1600x900 and phone 393x852 each read exactly one rail row "Pins" and one "Pin icons", and the Icon families list (popup on the desktop,
+  MENU rows on the phone) reads "Pin icons"; on the phone both rows are in the scrolled list's view in the frame. Mutant: the title put back to "Pins"
+  fails four checks. `tools/ia7_dump_diff.py`'s `RENAMED` row is the older IA-6 dump comparison and is left as history. Not driven: CARTO's Icon tool
+  family list and the right dock's icon card line (a one-word label each).
+- **Licence (item 8).** `LICENSE-APACHE` (the Apache License 2.0 text) beside `LICENSE` (MIT); `license = "MIT OR Apache-2.0"` was already the workspace
+  value every crate inherits; `README.md` gained a Licence section saying so; `PROVENANCE.md` gained "Third-party code", a table ready for
+  RustGIS-derived files (none yet), and the Apache-2.0 notice rule.
 
 ### Ruling IT item 1: latitude-aware slope cell size measured, no-go (2026-12-05)
 
@@ -1099,7 +1123,7 @@ merges and never overwrites: a vault holding notes under both is left exactly as
 to move in says why; a project whose links still name `Points of interest/` while the vault was already renamed (another device)
 has the links, and only the links, re-pointed where the `Pins` note exists. The sentence is `vault_info().pins_status` (the key
 is absent when there was nothing to say) and the vault window draws it at the top (`VaultPinsStatus`). The history rows' noun is
-"pin" (`poi_bridge.rs::NOUN`: "Place pin", "Move pin") and the pack report's family label "Pins" (`pack_report.rs`). Not touched:
+"pin" (`poi_bridge.rs::NOUN`: "Place pin", "Move pin") and the pack report's family label "Pins" (`pack_report.rs`; "Pin icons" since Ruling IU item 7). Not touched:
 the `town_layout_bridge` noun "point of interest" and doc comments. Tests: `cartalith-vault` 3 new
 (`connecting_a_vault_renames_the_old_pins_folder_and_everything_that_named_it`, `a_vault_with_both_pin_folders_is_left_alone_and_says_so`,
 `a_stale_pin_link_is_repointed_only_where_the_new_note_exists`) and the literal `Pins/Gilded Mug.md` in
