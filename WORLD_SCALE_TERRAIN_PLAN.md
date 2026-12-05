@@ -533,3 +533,407 @@ against a **native 200 km map at 2k** of the same character. Score each on: terr
 spectrum, drainage density and Strahler order, the geomorphon class mix, seams between two adjacent blocks, river
 drift across levels, and frames at x1-x64; time each block on the PC and the Pad; also time a sea block on the light
 path. A no-go on blandness triggers H2's design, not an abandonment.
+
+---
+
+## 15. Review of §14 and the plan that follows (Fable, 2026-12-05, Ruling IS item 5)
+
+**A review and a plan. It defines; it does not track.** Nothing was built or run for it; every figure is read or
+derived, none is measured. Tags: `[source]` = read this session at the named symbol or file; `[repo-doc]` = taken from
+a named project document, not re-checked; `[inference]` = my reasoning or arithmetic on read constants; `[judgement]`
+= a design choice or a recommended default. Papers are cited through `TERRAIN_COMPUTE_METHODS_RESEARCH.md` and §14.2;
+I did not open them, so what I say about their content is `[inference]` (recalled).
+
+### 15.1 Verdict in short
+
+1. **H1 as written will most likely fail, for the reason ZR-0 failed.** Block size is not what ZR-0's verdict points
+   to. The two things it points to are a smooth input and an erosion step too weak to organise drainage; §14's
+   "inherited substrate plus the app's own erosion" has both. `[inference]`, evidence in §15.2.
+2. **H2 is not the fallback; it is the design.** But not as "the block runs its own tectonics": mini-plates inside a
+   block would contradict the parent. The missing relief is two **named terms the code already keys to the world
+   frame**, cut off by the parent's cell size, plus a stream-power solve of the strength the code already uses
+   inside mountain belts. §15.3.
+3. **Keep the fixed-level, parent-only, global-grid blocks.** That part of §14 is right. Changes: levels every **4x**
+   (not 8x), the parent's rivers pinned **inside** the block (not only at its edge), the block's low-pass held equal
+   to the parent, block edges solved first so seams are exact, and the all-sea path reduced to "no block at all".
+   §15.5-§15.6.
+4. **The first view of a fresh 200 km area at native-2k detail is tens of seconds on the PC and minutes on a phone**,
+   then cached. A coarser real level (306 m cells) arrives in seconds. §15.8. `[inference]`
+
+### 15.2 Question 1: is H1 plausible, and what differs from ZR-0?
+
+**What ZR-0 ran**, per tile (`cartalith-godot/tests/zr0_refine.rs`, module doc and constants) `[source]`:
+
+- 2x per level; a 256-texel tile plus a 16-texel halo (`TILE`, `HALO`);
+- upsample, then **one** noise octave per level (`band_delta`, the FG law);
+- D8 drainage over the 288-texel window with the parent's flow as inflow (`tile_flow`);
+- a burn 2-4 texels wide (`burn`);
+- **three** implicit stream-power passes over that one frozen routing (`BW_PASSES` = 3, `bw_erode`);
+- every non-local change faded to **exactly zero at the tile edge** (`refine_tile` step 7). That fade, not a shared
+  halo, is where the bit-identical seams came from. §14.6 has this wrong.
+
+**What its verdict blames** (`VERDICT.md`, "Why it fails") `[repo-doc]`: noise dominates; drainage, burn and erosion
+add 4-12 %; *"nothing in the per-tile chain builds structure at that scale from a smooth 19.6 km cell"*; *"stream
+power over 3 passes barely moves a field this smooth"*.
+
+**Was the tile too small?** Not at the levels that matter. The native maps' valleys are 10-30 km long (same file). At
+ZR levels 1-3 a texel is 9.8-2.45 km and a tile spans 2 500-630 km, so a 10-30 km valley fits inside one tile many
+times over. The domain was big enough; the erosion was too weak and its input too smooth. `[inference]`
+
+**What H1 changes against ZR-0, and whether it is the right change:**
+
+| Difference | H1 (§14.3-14.4) | Is it what ZR-0's failure points to? |
+|---|---|---|
+| Domain | 1024² block, not 288² | Partly. It lets a valley run through, but see above `[inference]` |
+| Step | 8x per hop, not 2x | No. It makes the unconstrained band three octaves wide instead of one |
+| Erosion | "the app's own pipeline" | **Only if that pipeline is strong, and outside belts it is not.** The default light pass is `max(4, round(15 x 0.6))` = 9 iterations on one frozen routing (`generate_terrain_inner`, `light_iters`; `stream_power_kernel` builds its routing once per call) `[source]`. `orogen_dissect`'s own doc says this pass *"frozen-routed and 9 iterations long, cannot organise a drainage on its own"*, which is why belts got a separate pass with the routing rebuilt (24 iterations, 6 routings, `OrogenTuning::dissect_*`) `[source]` |
+| Input | parent substrate, upsampled | **No. This is the main cause, unchanged.** §15.3 |
+
+So the one difference H1 names (block size) is the weakest of the four. **H1 literal is kept as a control arm in
+WS-M1 (arm A1), not as the design.** `[judgement]`
+
+**A flaw in the old bar worth fixing now.** `bind_r` does not separate landforms from noise: at 0.078 km/px on the
+mountain, plain FG noise scored 0.48 against the native 0.50, and at 0.471 the ZR chain "passed" with 4.4x the
+native gradient (`VERDICT.md` table) `[repo-doc]`. WS-M1 needs metrics taken on the height field that noise cannot
+pass (§15.9).
+
+### 15.3 Question 2: where a native 200 km map's relief comes from, and what the block needs
+
+**"Native 200 km map" needs one clarification first.** A native map is a complete miniature world: its own plates,
+its own sea, and its whole height range stretched to its own minimum and maximum (`normalize_field`) `[source]`. A
+200 km view of a planet is one place: part of one plain or one range. So the bar is read as **"each kind of terrain
+looks as it does on a native map of that cell size"** (ZR-0's same-terrain windows), not "every 200 km view holds a
+small continent". Owner question Q2. `[judgement]`
+
+**The stages that put sub-20 km relief on a native 200 km map** `[source]` for the symbols, `[inference]` for the
+arithmetic:
+
+| Term (symbol) | Unit it is keyed to | Native 200 km map at 1024 (195 m cells) | 40 075 km world at 2048 (19.6 km cells) |
+|---|---|---|---|
+| Relief noise: `compute_height`'s `b · noise · (0.25 + 0.75 · rug)`, frequency `5 · terrain_detail_k` cycles per map width; `fbm` 6 octaves (region), `pfbm`/`pridged` 5 (world) | map fraction | wavelengths **20 km down to 0.6 km** (10 km to 0.3 km at 2048) | wavelengths **8 000 km down to 500 km** |
+| Tectonic terms: stress and flexure through `gauss_blur(blur_r)`, support ±33 and ±102 cells (review §2.4 `[repo-doc]`) | cells | belts a few km wide: real structure inside a 200 km view | smooth over ±650 to ±2 000 km |
+| Orogen gullies: `apply_orogen_relief`, first lattice `OrogenTuning::wavelength_km` = 20 km, octaves down to two cells, 3 000 m at full belt weight | **kilometres** | 6 octaves, 20 km to 0.6 km | clamped by `MIN_LATTICE_CELLS` to a 117 km first lattice; **2 octaves** (117 and 59 km) |
+| Belt dissection: `orogen_dissect` (24 iterations, routing rebuilt every 4) | cells, in the belt | valleys cut at 195 m cells | valleys cut at 19.6 km cells |
+| Light pass, channel carve, glacial pass (`passes.glacial` is on in `params::defaults`) | iterations per cell | sharpen what is there | same, at 19.6 km |
+
+**What this shows** `[inference]`:
+
+- Between 500 km and about 40 km (two cells) the world's substrate holds **nothing except** the two clamped gully
+  octaves in belts, volcano and crater stamps, and what erosion cut at 19.6 km cells. Below two cells it holds
+  nothing at all.
+- Every smooth term (stress, flexure, plate base, age, heterogeneity, the 500 km noise) is band-limited far above
+  the parent's cell size. Upsampling them loses nothing, and **re-running them on the block would add nothing**.
+  So "inherit the substrate, upsampled" is correct, and it is also exactly why the block comes out bland.
+- The native map's look is mostly its **two rough terms** (noise and gullies) at 20 km to 0.6 km, organised by
+  erosion. `orogen.rs`' module doc records the same finding for whole ranges: the reference formula gives smooth
+  swells, the uniform noise is the only rough term, and *"nothing downstream ... can show a range that is not in the
+  height field"* `[source]`. WS-M0 confirms the shares by ablation before any block code exists (§15.9).
+
+**What the local-structure stage therefore is** `[judgement]`, built from parts that exist:
+
+1. **Base.** A non-overshooting cubic upsample of the parent block's height (ZR-0's `up2_at` rule: invent no pit and
+   no spur) `[source]`.
+2. **A structure band in the world frame**, covering only the wavelengths between about two parent cells and two
+   block cells:
+   - **in belts:** the next octaves of the *same* gully series (`gully_noise`: same lattice family, same
+     `2^(-1.5·o)` weights, direction from the base's regional slope). They are the octaves the parent's cell size
+     cut off. The term is already a pure function of world position, slope, belt weight and one global mean, built
+     on integer hashing with no `libm` call `[source]`;
+   - **elsewhere:** the continuation of `compute_height`'s own law (`b · noise · (0.25 + 0.75 · rug)`, where `rug`
+     falls with crust age), in metres, with an amplitude per tectonic setting and rock taken from a table WS-M0
+     measures on native maps;
+   - the band is made **zero-mean per parent cell**, so it cannot move a parent height;
+   - integer-hash noise only (as `gully_noise` and ZR-0's `vnoise_int` do), so it is the same on every device.
+3. **Erosion that can organise drainage:** the belt pass generalised to all land in the block:
+   `stream_power_kernel_pinned_refreshed` (or its rock form `stream_power_kernel_rock_refreshed`) with the routing
+   rebuilt between iterations, `pinned` and `area_seed` carrying the boundary conditions. **Both kernels and both
+   boundary inputs already exist** (`stream_power_kernel_bounded`'s doc; `tile_erode`, `tile_flow`) `[source]`.
+4. **Conditioning on the parent:** amplitude and erodibility come from the parent's belt weight, age, crust and rock
+   column. Categorical parent fields (rock type, plate id, boundary type) are looked up through a small world-frame
+   warp of about half a parent cell; otherwise their 19.6 km staircase is read by erosion and becomes square
+   landforms. `[inference]`
+
+**Not in the first version** `[judgement]`: new fault blocks, folds, volcanic fields or basins inside a block
+(§14.3's list). They are new geology with no parent record, each needs its own rule for staying consistent across
+blocks, and nothing yet shows they are needed. WS-M1's frames decide which settings still look empty; those get a
+feature later. Existing volcanoes are different: `WorldState::volcanoes` keeps each edifice, so a later milestone can
+re-stamp them at block resolution.
+
+**Is there a better option?**
+
+- **The drainage network as a resolution-independent graph** (Génévaux 2013, Cordonnier 2016, via §14.2
+  `[repo-doc]`). **Adopt its core idea, not its generator.** The parent's network already is that graph at trunk
+  level. Pin it inside the block as base level and let the solve grow tributaries toward it (§15.5). A pure
+  graph-first generator would replace the erosion engine the app has and lose its rock and ice processes.
+  `[judgement]`
+- **Tzathas 2024** (analytic stream power, multigrid, time as a parameter; `TERRAIN_COMPUTE_METHODS_RESEARCH.md` §1
+  `[repo-doc]`). The steady-state height along a fixed drainage tree is a single upstream sum, so
+  "route, set heights, route again" a few times could replace many implicit iterations `[inference]`. It is the
+  optional arm A4 of WS-M1, to be taken only if the solve is the cost that hurts.
+
+### 15.4 Question 3: every stage, on a block
+
+Read at `generate_terrain_inner` and `tectonic_substrate` `[source]`; halos and cell-unit terms from review §2.2 and
+§2.4 `[repo-doc]`. "Carry" means a constant handed down from L0 and never recomputed (§6).
+
+| Stage (symbol) | Why it assumes a whole world | On a block |
+|---|---|---|
+| Continentality, plates (`generate_continentality_field`, `build_plates`) | global Lloyd relaxation; the plate frame | **Never re-run.** Inherit |
+| Warp, plate assignment (`compute_warp`, `assign_plates`) | none (point terms), but the GPU path makes its own world | Inherit `plate_id` upsampled through the warped lookup |
+| Stress, flexure, plate-base blur, orogeny (`compute_stress`, `compute_flexure`, `gauss_blur`, `smooth_orogeny`) | ±33 / ±102 / ±6 cell support; global maxima | Inherit, upsampled. Carry the maxima |
+| Age (`build_age_field`) | unbounded distance; global maximum | Inherit, upsampled |
+| Heterogeneity, height, normalise (`compute_heterogeneity`, `compute_height`, `normalize_field`) | global max; global min and max | Inherit the result. Carry min, range, `peak_m`, sea level. Its rough term continues in the structure band |
+| Orogen relief (`belt_weight`, `apply_orogen_relief`) | belt's global 99.5th percentile; the term's global mean; x-wrap of the lattice | Inherit the belt weight. Carry the percentile and the mean. Evaluate the further octaves in the world frame |
+| Belt dissection (`orogen_dissect`) | routing over the whole map | Replaced by the block solve |
+| Volcanoes, craters (`stamp_volcanoes_provinces_traced`, `stamp_craters`) | sites drawn from global cell lists; radius capped at 12 % of the map | Inherit the stamped heights. Later: re-stamp recorded edifices finer. **No new sites** |
+| Ceiling, sea anchor, height remap (`soft_ceiling_to`, `apply_world_structure_sea_level`, `remap_land_heights`) | world histogram | Already in the parent's heights. Carry sea level and top. Not re-run |
+| Rock column (`build_geology`) | reads `blur_r` | Inherit, warped lookup for the categorical layers |
+| Depression fill and flow (`routing_view_with`, `compute_flow_with`) | spill path to the sea or map edge; whole basin upstream | Run on block plus margin. Edge cells are outlets at the heights fixed by the edge solve (§15.5). Inflow as `area_seed` in the world's units. Parent lake levels are pinned water levels |
+| Temperature (`compute_temperature`) | none: latitude and height | **Recompute per cell** from block heights with world-frame latitude. Cheap, and gives real snowlines on new summits |
+| Weather, moisture, currents (`simulate_weather_with` and the correctors) | whole-map sweeps; a non-wrapping map resets its upwind edge to ocean air | **Interpolate from L0.** They already run on a grid at most 240 cells wide (`gw.min(240)`), 167 km a cell on a planet, so interpolation loses nothing the parent had |
+| Light pass, rebound (`rock.stream_power`, `rock.rebound`) | global routing; `blur_r` | Block solve replaces the pass. Rebound is not run: the low-pass rule (§15.5) holds the parent-scale mass in place |
+| Threshold hillslope, karst, hillslope diffusion (`threshold_hillslope`, `karst`, `hillslope_extent_scale`) | none; already read `map_width_km` | Run in the block; one-cell halo |
+| Glacial, coastal, velocity passes (`passes.*`) | counts in iterations per cell; snowline by row latitude | Run in the block with counts restated in ground units; latitude from the world frame |
+| Channel network and carve (`build_channels`, the carve block) | thresholds mix cells and km | Trunks are the parent's, pinned. New tributaries by a threshold in km² of drained area |
+| Late volcano kinds, lava, pit breach (`late_kinds`, `breach_belt_pits`) | reads the edifice table | Breach, not fill, on every pit the solve leaves, so no flat patches appear |
+| Biomes, soils, colour | none | Per cell on view from block height and interpolated climate. Not stored |
+| Civilisation | everything | Stays on L0 (§14.4 item 3) |
+
+**Cell-unit terms.** The stream-power coefficient is `K·dt·A^m/L` with `m` = 0.5 (`stream_power_routing` in `cartalith-erosion`) `[source]`.
+For one physical basin on cells `f` times smaller, `A` in cells grows by `f²` and `L` by `f`, so `A^0.5/L` is
+unchanged: with drained area carried in the world's units the solve has the same strength at every level
+`[inference]`. The other cell-unit rows (roughness wavelength, pass counts, fill tilt) are restated in ground units
+for blocks only; L0 is not touched, so no world and no golden moves.
+
+### 15.5 Question 4: levels, block size, margin, seams, drift
+
+**One hop is ruled out by arithmetic.** A 1024-cell block made in one 64x hop covers 16 parent cells a side. The
+parent then says almost nothing about the block, a parent river is one cell (64 block cells) wide with no say on
+where in it the river runs, and two neighbouring blocks share no information finer than that cell. §14.7's
+"L0 -> L2 in one hop" arm should be dropped. `[inference]`
+
+**4x per level instead of 8x** `[judgement]`, to be confirmed by one arm of WS-M1:
+
+| Level | km per cell | 1024² block covers | Blocks on the planet | Equal to a native 200 km map at |
+|---|---|---|---|---|
+| L0 | 19.6 | -- | -- | -- |
+| L1 | 4.89 | 5 009 km | 32 | -- |
+| L2 | 1.22 | 1 252 km | 512 | -- |
+| L3 | 0.306 | 313 km | 8 192 | 654 px wide |
+| L4 | 0.076 | 78 km | 131 072 | 2.6k (the owner's 2k bar) |
+| L5 | 0.019 | 19.6 km (one L0 cell) | 2.1 M | 10k (past the 8k bar) |
+
+Reasons `[inference]`:
+
+- **Cost at the bar.** A view needs the first level at least as fine as its km per pixel. With 8x steps that level
+  can be up to 8x finer than needed (64x the cells); with 4x, up to 4x (16x the cells). For 200 km on a 2k screen
+  (98 m per pixel) the 8x chain must use 38 m cells, about 18-24 blocks; the 4x chain uses 76 m, about 6-12.
+- **Less to invent per hop**: two octaves, not three.
+- **More context**: a block spans 256 parent cells, not 128.
+- **Display**: block levels sit two LOD levels apart, so the FG noise that fills between them never covers more
+  than one octave beyond real terrain.
+- The 306 m level exists in both chains. The cost of 4x is one more hop and about 1/16 more storage.
+
+**Block size 1024², margin 8 parent cells (32 block cells)** `[judgement]`. Larger rivers are pinned from the parent,
+so only basins smaller than the parent's channel threshold can reach across an edge; the margin has to cover those.
+WS-M1 measures it by solving one block with the margin doubled.
+
+**Seams: solve the edges first** `[judgement]`. ZR-0's fade-to-zero cannot be reused with strong erosion: the edge
+would stay un-eroded and stand as a wall (ZR-0 already saw a seam step of 1.06-1.21 with light erosion) `[repo-doc]`
+`[inference]`. Blending two blocks across an overlap would need every neighbour generated before a block can be
+shown. Instead, on the fixed block grid of a level:
+
+1. a small patch around each grid corner is solved from the parent only;
+2. a strip along each block edge is solved from the parent, pinned to the corner patches;
+3. each block interior is solved with the strips' centre lines as fixed edge heights, and the strips' edge discharge
+   as inflow.
+
+Every piece depends on the parent only, so the result does not depend on order, two blocks agree bit for bit on
+their shared edge, and the edge itself is eroded terrain. Fallback if the pinned lines show: the overlap blend.
+
+**Drift: two rules that hold by construction** `[judgement]`:
+
+1. **Trunk rivers are pinned inside the block**, on the curve the map already draws for the parent's river
+   (`river_stroke`), with the parent's long profile as base level. Hillslopes and tributaries grade to them. A river
+   therefore cannot leave its drawn line at any level, and towns bound to rivers (Ruling N) stay bound. Tributaries
+   born at one level are stored with the block and become pinned trunks for the next.
+2. **The block's mean over each parent cell equals the parent's height.** The structure band is zero-mean, and after
+   the solve a smooth correction restores the means. The block changes how height is arranged inside a parent cell,
+   never how much there is. Inspect values, climate and civ read on L0 stay true at every zoom.
+
+**Coasts.** A block may move the shoreline only inside parent cells that touch the parent's coast. It creates no new
+island and drowns no land elsewhere. Owner question Q3. `[judgement]`
+
+### 15.6 Question 5: the all-sea path
+
+**Definition** `[judgement]`. A block is all-sea when every parent cell under the block, its margin and one further
+parent cell is below sea level by more than a guard depth. The guard is the largest height the seabed detail can add,
+so nothing in the block can surface. A lake is not sea: a block with open water of a large lake and no dry land in
+that window takes the same path with the lake's level.
+
+**What it computes: nothing new.** Its heights are the base function of §15.3 (upsampled parent plus a seabed band
+keyed to the world frame). That is a pure function of position and the parent, so an all-sea block needs **no
+generation, no cache entry and no storage**; the tile path evaluates it as it evaluates FG tiles today
+(`pyramid_tile_padded_rough`, `ZOOM_REFINEMENT_SCOPE.md` §1.2) `[repo-doc]`. Seabed features at parent scale (ridges, trenches, seamounts) are already
+in the parent's heights.
+
+**Why its edges agree with a coast block** `[inference]`: one rule on the full path. **No land process may change a
+sea cell farther than the margin from land**; beyond that, a coast block's sea cells are the same base function. An
+all-sea block has no land within its margin, so the edge it shares with a coast block lies wholly in that zone, and
+both sides evaluate the same function. Coastal erosion, deltas and offshore deposition need a stated reach inside
+the margin; that is a check in WS-2.
+
+**Corrections to §14.4 item 4** `[inference]`: climate is not re-run in *any* block (§15.4), so the sea path saves
+nothing there; and at L1 a block is 5 000 km wide, so few are all-sea. The saving is real from L3 down, where blocks
+are small against oceans. The share per level is counted in WS-M0.
+
+### 15.7 Question 6: cache, storage, save, determinism
+
+- **What a block stores**: height as a 16-bit residual against its upsampled parent with a per-block range (§7 items
+  2 and 5), plus discharge and receiver on its channel cells. Rock, climate, temperature, biome and colour are
+  rebuilt on view. About 2 MB per land block at ZR-0's 1.97 B per texel (§7) `[repo-doc]` `[inference]`.
+- **Key by content.** rules version + level + block position + a digest of the parent window and pinned rivers it
+  was made from. A sculpt or a new world then misses the cache by itself, only where the parent changed. This closes
+  the two gaps ZR's inventory found in `cartalith_io::atlas::AtlasStore` (no rules version, no edit invalidation)
+  `[repo-doc]`. The third gap, that nothing reads the store at draw time, is WS-3's work. The fixture-hash guard is
+  §13.1 item 1's pattern.
+- **Save (Ruling FH).** Blocks can always be regenerated, so the default save holds none. The prompt offers
+  "include detail down to level N" with a size estimate from the cached blocks; the disk cap evicts deepest and
+  coldest first, as `AtlasStore::evict_to` does `[repo-doc]`. A save without blocks regenerates them under the rules
+  of the app that opens it; anything the user pinned to block-level detail is the reason to include them. `[judgement]`
+- **On view.** Jobs run on the existing worker pattern (`lod_worker::LodWorker`, its `generation` counter) `[repo-doc]`.
+  Ancestors first, then the view's blocks from the centre out; FG tiles show until a block lands, then morph.
+- **Determinism (§10a).** Blocks run on the CPU. The ZR-0 chain and whole CPU worlds gave identical digests on the
+  PC, 6T and Pad (§4; review §2.1) `[repo-doc]`. The stream-power routine calls `powf` (`area.powf(m)`,
+  `sl.powf(1.1)`) `[source]`, which is the platform's library; it has matched so far, but a per-block digest check
+  on all three devices is a gate, not an assumption. GPU kernels may be added later only under §10a's rule.
+
+### 15.8 Cost, stated plainly `[inference]`, to be replaced by WS-M1's timings
+
+- One land block with its margin is about 1.3 M cells. The belt pass costs about half a second per routing at
+  2.7 M cells (`OrogenTuning`'s doc) `[source]`; 6-10 routings plus base, carve and passes gives **2-4 s on the PC,
+  10-20 s on the 6T** (5x, §14.5's ratio). §14.5's 1-2 s is low.
+- **200 km view, 306 m cells (L3):** 3-12 blocks with ancestors: about 5-15 s on the PC, about a minute on a phone.
+- **200 km view, 76 m cells (L4, the 2k bar):** 6-12 blocks plus ancestors: about 15-40 s on the PC with blocks in
+  parallel, 2-4 minutes on a phone. Then cached.
+- Memory: about 170 MB per block being solved at 127 B per cell (§11) `[repo-doc]`: two at a time on a phone.
+- A native 2k map of 200 km costs 4.8 s of terrain stages on the same PC (`PERFORMANCE_BENCHMARKS.md` §13.3)
+  `[repo-doc]`. Real terrain at that density cannot cost less than that per view; the hierarchy adds the ancestors.
+
+### 15.9 Question 7: the measurements
+
+Both are harness-only, after the refactor (Ruling IS item 4), three seeds, places chosen by rule (ZR-0's mountain,
+plain, plus a coast).
+
+**WS-M0: what makes a native map look native (no block code).**
+
+1. **Ablations** of a native 200 km map at 1024 and 2048: default; relief noise off (`tect.beta` 0); orogen relief
+   off; light pass off (`streak.skip_light_pass`); carve off. Each scored with the metrics below. This turns §15.3's
+   table into shares.
+2. **Metric validation.** Each candidate metric must separate native maps from FG noise on the world at equal km per
+   pixel, by more than the spread between two native seeds. A metric that does not is dropped; `bind_r` is expected
+   to be. Candidates, all on the height field: the slope-area relation along drainage (its exponent and fit),
+   drainage density at a fixed threshold in km², the geomorphon class mix (§14.2), relief per octave band.
+3. **The amplitude table**: relief per octave band by tectonic setting and rock, from native maps at 3 200, 800 and
+   200 km, whose bands overlap. It is the structure band's amplitude law.
+4. **Counts**: the all-sea share of blocks per level on three planets.
+
+No go/no-go: M0 sets M1's "native range" (the minimum to maximum over seeds and places).
+
+**WS-M1: the go/no-go.** One 4x chain L0 to L3 and on to L4, and one 8x chain to the same 306 m level, per arm:
+
+| Arm | What it is |
+|---|---|
+| A0 | today's FG tiles (control) |
+| A1 | §14 literal: upsampled substrate, the app's erosion chain, rivers pinned at the edge (H1) |
+| A2 | A1 plus the structure band |
+| A3 | A2 plus the refreshed solve, trunks pinned inside, the low-pass rule, edges first (**the proposed design**) |
+| A4 | optional: A3 with the analytic steady-state solve |
+
+Bars for a **go** on an arm (all must hold on at least two of three places, on every seed, **the plain included**):
+
+| Bar | Number |
+|---|---|
+| Slope-area exponent and fit | inside the native range, ±0.1 |
+| Drainage density | 0.7-1.4x native |
+| Geomorphon class mix | distance to native at most 1.5x the native-to-native spread |
+| Relief per octave band | 0.5-2x the M0 table, every band down to two cells |
+| Luma gradient against the same-terrain native window | 0.7-1.5 (an upper bound too: ZR-0 passed at 4.4) |
+| Parent means | each parent cell's block mean within 1 % of the block's relief |
+| Land and sea | no parent cell flips except cells on the parent's coast |
+| Trunk rivers | 100 % of parent channel cells have the block's channel within half a parent cell; discharge at crossings within 5 % |
+| Seams | 0 differing edge cells between neighbours; seam step ratio at most 1.05; channel continuity at least 98 % |
+| Margin | doubling the margin changes the kept interior by under 1 % of relief (RMS) |
+| Drift over two hops | the L1 tributaries are within one L1 cell at L2: 100 % |
+| Determinism | block digests equal at 1, 4 and 16 threads and on PC, 6T and Pad |
+| Cost | land block median at most 4 s PC, 20 s 6T; peak memory at most 300 MB; all-sea block: no generation |
+| Frames | sheets at x1-x64 beside native windows, looked at by the owner |
+
+**Outcomes.** A3 passes: build, with the level factor the two chains favour. A2 passes without A3: build the simpler
+arm. Only mountains pass: a second design round for plains (the graph-first idea of §15.3), no build yet. Nothing
+passes: stop; blocks are not built, FG stays, and §9's regenerate-a-region remains the explicit, slower route.
+
+### 15.10 Milestones after a go
+
+| | Milestone | Bar |
+|---|---|---|
+| WS-1 | `generate_block` in the engine: a pure function of the parent window and the carried constants; behind a switch, off at both boundaries; rules version with fixture hash | M1's landform and parent bars re-met by the product code; version mutant red; L0 digests and JS goldens unmoved |
+| WS-2 | Edges-first seams, the all-sea path, the offshore-reach check | M1's seam bars over a 3 x 3 block field including a coast and a wrap seam; zero generation for all-sea blocks |
+| WS-3 | Store: block record, content key, a reader, eviction | a revisit loads with no solve; a sculpt invalidates only blocks over the edit; cap honoured |
+| WS-4 | On-view pipeline on the PC: jobs, ancestors, centre-out, morph swap | 306 m view of a fresh 200 km area within 15 s; no frame over 50 ms caused by a swap; no popping at x1-x64 |
+| WS-5 | Rivers and readouts: tributary lines per block, Inspect and the 3D view read block heights | tributaries join trunks with no gap at seams; Inspect height equals the drawn height |
+| WS-6 | Phone and tablet: job count, memory, heat, deepest level per device | 6T and Pad: M1's cost bar; no kill by the system in a 10-minute pan-and-zoom |
+| WS-7 | Save prompt and disk cap (Ruling FH); export reads blocks; "Regenerate region from source" (§9) becomes "new world from this area's blocks" with the 1-to-1 copy | size estimate within 10 % of the written size; a save with blocks reopens with no solve |
+| WS-8 | Close FG's B1, B4, B5; remove what blocks supersede (§7p's scrub rule) | the three bars measured on three widths; no uncalled refinement path left |
+
+**How it fits the refactor.** Nothing here is built or measured before it. Four requests to the refactor's R1
+design, all of them moves that change no output `[judgement]`:
+
+1. The unified fill, routing and stream-power cores take a **window with boundary conditions** (`pinned`,
+   `area_seed`, outlet heights) as their one signature, the whole world being the unbounded case.
+   `stream_power_kernel` already delegates to `stream_power_kernel_bounded` this way `[source]`.
+2. Every noise and lattice sampler takes a **world-frame origin and a cell size in km** explicitly.
+3. `generate_terrain_inner` is split into named stage functions with explicit inputs, as `tectonic_substrate` was,
+   so a block can call a stage without copying it.
+4. **One tile and block store** with a rules version, a content key and a reader (the refactor's "tile caches and
+   stores" family, `CODEBASE_REFACTOR_PROPOSAL.md` §8) `[repo-doc]`.
+
+Order: refactor, WS-M0, WS-M1, owner go/no-go, WS-1 to WS-8.
+
+### 15.11 Risks
+
+| Risk | What limits it |
+|---|---|
+| Plains stay bland: stream power has little to cut on flat ground | the go bar includes the plain; the graph-first round is the stated next step |
+| Pinned trunks read as drawn-in trenches | the trunk takes the parent's long profile, not a burn depth; frames at x16-x64 |
+| The low-pass correction bends a valley floor into a pit | the correction is near zero along pinned rivers; breach after it; pit share is measured |
+| Edge lines visible although exact | seam step bar; overlap blend as fallback |
+| Parent staircase (rock, plate id) printed into landforms | warped lookup; looked for in frames |
+| Three or four hops compound small errors | parent-mean and trunk rules hold per hop; the two-hop drift bar |
+| `powf` differs on some device | per-block digest gate on PC, 6T, Pad before any shared cache or save |
+| Phone wait on first view | 306 m level first; deepest level per device; a "prepare this area" command |
+| Rules change after blocks were saved | version in the key; saved blocks keep their look; unsaved ones regenerate |
+| Towns sit badly on refined ground | §9 step 4's report; owner question Q5 |
+
+### 15.12 Owner questions, each with the default this plan assumes
+
+- **Q1. Level step.** 4x per level (five levels to 19 m) instead of §14's 8x? *Default: 4x, confirmed or overturned
+  by WS-M1's two chains.*
+- **Q2. What "native" means.** Each kind of terrain looks as on a native map of that cell size; a plain stays a
+  plain. *Default: yes.*
+- **Q3. Coasts.** A block may refine the shoreline inside coastal parent cells, and makes no new islands. *Default:
+  yes.*
+- **Q4. Rivers.** World rivers stay exactly on their drawn line at every zoom; new small tributaries appear as you
+  zoom in. *Default: yes.*
+- **Q5. Towns on refined ground.** Report conflicts only (§9 step 4), or also hold a small level pad under each
+  town? *Default: report only in the first version.*
+- **Q6. Deepest level per device.** *Default: 76 m on the PC and the Pad, 306 m on 6T-class phones, a Preferences
+  setting.*
+- **Q7. New local features** (fault blocks, volcanic fields, dunes, karst) inside blocks. *Default: none in the
+  first version; decided per terrain kind from WS-M1's frames.*
+- **Q8. Sculpting.** Edits apply to L0 and the blocks under them regenerate; no sculpting at block level. *Default:
+  yes.*
+- **Q9. First-view wait.** Coarser real terrain in seconds, the finest filling in from the centre, plus a "prepare
+  this area" command for use before a session. *Default: yes.*
+- **Q10. Saves.** No blocks in a save unless the owner picks a depth in Ruling FH's prompt. *Default: yes.*
+- **Q11. Snowlines.** Temperature recomputed from block heights (rain interpolated). *Default: yes.*
