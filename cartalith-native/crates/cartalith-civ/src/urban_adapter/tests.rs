@@ -2579,6 +2579,74 @@ fn a_drawn_run_past_the_raw_end_is_not_spliced_to_the_raw_sea_reach() {
     assert_eq!(on.to_sea.as_ref().and_then(|c| c.river_path.clone()), raw.to_sea.as_ref().and_then(|c| c.river_path.clone()), "the raw sea reach is kept as it was, not spliced onto the longer drawn run");
 }
 
+/// Protects the splice of OUTSTANDING 2 (2026-12-05): a drawn run that runs on past the raw end by LESS than the
+/// splice's gap (0.4 cell, 80 m here; the gap is `DRAWN_BIND_CELLS`, 150 m) is spliced, and the raw reach to the sea
+/// joins where it first runs on forward from the drawn curve's end, so the river never doubles back on itself (the
+/// probe measured 180 degree turns at seed 483920 towns #61 and #223 at 384 cells, where the map draws the mouth on
+/// past the raw end). The sea path still ends where the raw reach ends. MUTATION: dropping the `tail.drain(..lead)`
+/// in `um_water_ctx_box_smooth` leaves a 180 degree turn and fails the first assertion.
+#[test]
+fn a_drawn_run_a_little_past_the_raw_end_joins_the_sea_reach_without_doubling_back() {
+    let f = Fixture::new();
+    let order = vec![4i16; GW * GH];
+    let polys = vec![mouth_stem()];
+    let w = mouth_world(&f, &order, &polys);
+    let longer: Vec<(f64, f64)> = (0..=(15 * 10 + 4)).map(|k| (20.5, 30.5 + k as f64 / 10.0)).collect();
+    let runs = [DrawnRiver { pts: longer, ranks: vec![], widths: vec![] }];
+    let on = um_water_ctx_box_smooth(&w, 20.0, 45.0, true, SITE_WM, SITE_HM, Some(&runs)).expect("water");
+    let raw = um_water_ctx_box_smooth(&w, 20.0, 45.0, true, SITE_WM, SITE_HM, None).expect("water");
+    let sea = on.to_sea.as_ref().and_then(|c| c.river_path.clone()).expect("the drawn curve carried to the sea");
+    let raw_sea = raw.to_sea.as_ref().and_then(|c| c.river_path.clone()).expect("premise: the raw trace is carried to the sea");
+    let worst = sea
+        .windows(3)
+        .map(|v| {
+            let (a, b) = ((v[1].x - v[0].x, v[1].y - v[0].y), (v[2].x - v[1].x, v[2].y - v[1].y));
+            (a.0 * b.1 - a.1 * b.0).atan2(a.0 * b.0 + a.1 * b.1).to_degrees().abs()
+        })
+        .fold(0.0f64, f64::max);
+    // 30 degrees, the probe's corner bar: the reach bends 5.4 degrees toward the nearest sea cell's centre (x = 847, the
+    // stem at 850); the defect is a 180 degree turn.
+    assert!(worst < 30.0, "the river to the sea runs on, no doubling back: sharpest turn {worst:.1} deg");
+    assert_eq!(sea.last(), raw_sea.last(), "the reach still ends where the raw reach ends, in the sea");
+    let plain = on.ctx.river_path.as_ref().expect("path");
+    assert_eq!(&sea[..plain.len()], &plain[..], "the sea reach starts on the drawn curve");
+}
+
+/// Protects the same join's raster-cell clause (OUTSTANDING 2, 2026-12-05): a drawn curve that ends a few metres
+/// short of a point of the raw reach to the sea, and a few metres beside it, joins the reach a raster cell on, not at
+/// that point, so the river has no metre-scale jog (seed 483920 town #223 at 384 cells read a 2 m jog as two 40 degree
+/// corners). The run here stands 4 m east of the stem and stops about 2 m short of the reach's fourth point.
+/// MUTATION: dropping `|| t.dist(*q) < CTX_CELL_M` from the join turns the jog into two corners over 30 degrees.
+#[test]
+fn a_drawn_run_ending_beside_a_sea_reach_point_joins_without_a_jog() {
+    let f = Fixture::new();
+    let order = vec![4i16; GW * GH];
+    let polys = vec![mouth_stem()];
+    let w = mouth_world(&f, &order, &polys);
+    let mut run: Vec<(f64, f64)> = (0..=150).map(|k| (20.52, 30.5 + k as f64 / 10.0)).collect();
+    let raw = um_water_ctx_box_smooth(&w, 20.0, 45.0, true, SITE_WM, SITE_HM, None).expect("water");
+    let raw_sea = raw.to_sea.as_ref().and_then(|c| c.river_path.clone()).expect("premise: the raw trace is carried to the sea");
+    let raw_len = raw.ctx.river_path.as_ref().unwrap().len();
+    // The reach's fourth point, 2 m short of it along the stem, in the traced frame (200 m a cell, local 625 m = 45.5).
+    let fourth = raw_sea[raw_len + 3];
+    run.push((20.52, 45.5 + (fourth.y - 2.0 - 625.0) / 200.0));
+    let runs = [DrawnRiver { pts: run, ranks: vec![], widths: vec![] }];
+    let on = um_water_ctx_box_smooth(&w, 20.0, 45.0, true, SITE_WM, SITE_HM, Some(&runs)).expect("water");
+    let sea = on.to_sea.as_ref().and_then(|c| c.river_path.clone()).expect("the drawn curve carried to the sea");
+    let plain = on.ctx.river_path.as_ref().expect("path");
+    let q = plain[plain.len() - 1];
+    assert!(q.dist(fourth) < 6.0, "premise: the curve ends within metres of the reach's fourth point: {q:?} {fourth:?}");
+    let worst = sea
+        .windows(3)
+        .map(|v| {
+            let (a, b) = ((v[1].x - v[0].x, v[1].y - v[0].y), (v[2].x - v[1].x, v[2].y - v[1].y));
+            (a.0 * b.1 - a.1 * b.0).atan2(a.0 * b.0 + a.1 * b.1).to_degrees().abs()
+        })
+        .fold(0.0f64, f64::max);
+    assert!(worst < 30.0, "no jog where the reach joins: sharpest turn {worst:.1} deg");
+    assert_eq!(sea.last(), raw_sea.last(), "the reach still ends where the raw reach ends");
+}
+
 /// Protects the sea guard of OUTSTANDING 2(c): a town whose box holds map sea keeps the raw path even where a parent
 /// drawn run could be bound (seed 83744's capital #6 got an ungated wall over the sea otherwise). The fixture's sea
 /// starts at row 48; a town at (20, 46.6) has it in its box. MUTATION: dropping the `sea_frac > 0.0` retry in

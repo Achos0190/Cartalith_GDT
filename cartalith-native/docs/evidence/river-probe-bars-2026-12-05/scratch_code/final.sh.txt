@@ -1,0 +1,19 @@
+#!/bin/bash
+# Final runs: bars at 2048 and 384 on the fixed dll, then the probe's mutants, then a stream-town seed search.
+S=C:/cw/rivprobe_scratch
+bash $S/sync.sh
+bash $S/rt.sh final2048 --gw 2048 --gh 1536 --quick
+bash $S/rt.sh final384 
+bash $S/rt.sh mut_off --mutate off --quick
+# The pre-fix dll: the hairpins must turn SMOOTH red.
+cp $S/dll_before.dll $S/target/debug/cartalith_godot.dll
+bash $S/rt.sh mut_prefix --quick
+cp C:/cw/rivprobe_target/debug/cartalith_godot.dll $S/target/debug/cartalith_godot.dll
+# No fonts/*.import: the City Viewer's look script fails; the CV drew checks must go red.
+mkdir -p $S/fonts_hold && mv $S/godot-project/fonts/*.ttf.import $S/fonts_hold/ && rm -rf $S/godot-project/.godot/imported/*.ttf-* 
+bash $S/rt.sh mut_noimport
+mv $S/fonts_hold/*.ttf.import $S/godot-project/fonts/
+rm -rf $S/godot-project/.godot && bash $S/sync.sh
+for sd in 1234 77017 300125 640402 909090; do bash $S/rt.sh seed_$sd --seed $sd --quick; done
+bash $S/rt.sh seed_912345_1024 --seed 912345 --gw 1024 --gh 768 --quick
+echo ALLDONE > $S/out/final_done

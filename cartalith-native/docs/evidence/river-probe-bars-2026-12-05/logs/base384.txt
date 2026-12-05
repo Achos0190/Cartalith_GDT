@@ -1,0 +1,2256 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:282)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 153a7449deec
+ERROR: Couldn't open directory at path "C:/cw/rivprobe_scratch/app_base384/Godot/app_userdata/Cartalith rivprobe scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5385)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2844)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.9 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table (settlement_points) (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' table (settlement_points)' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: table (every town's layout context) (previous step 'markers: bank index' took 0.0 s)
+[INFO cartalith-gen] warm finished in 1.0 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 237 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 366 ms on the main thread
+
+== 1. the switch is live ==
+  PASS  urban_river_smooth is a registered parameter
+  PASS  urban_river_smooth is ON in the app's parameters (a new world)
+  PASS  the world has drawn rivers (593)
+  drawn strokes (widths, not parallel_of): off 470, on 470 (new 0); runs with parallel_of AND widths: off 0, on 0
+  PASS  NO PARALLEL DOUBLES: no parallel_of run carries a width, on or off (0, 0)
+  PASS  the switch only adds strokes (470 -> 470)
+
+== 2-4. one curve, smooth, nothing lost (every river town) ==
+[WARN cartalith-gen] town tid 1 took 6.20 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 6.18 s)
+[WARN cartalith-gen] town tid 1 took 1.25 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.24 s)
+  town #0 (14,57) nearest run drawn=true at 0.00 cells: offset off 383.0 on 0.1 m | turn off 45.0 on 6.1 | river vertices in box off 272 on 202 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 6.1 | river[0] off (3942.4, 674.8) on (4137.8, 3689.0)
+[WARN cartalith-gen] town tid 3 took 5.21 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.20 s)
+[WARN cartalith-gen] town tid 3 took 1.86 s in a batch of 1 (overrides 0.00 s, context 0.02 s, callback 1.85 s)
+  town #2 (157,286) nearest run drawn=true at 0.00 cells: offset off 169.2 on 0.1 m | turn off 0.0 on 18.5 | river vertices in box off 275 on 282 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 18.5 | river[0] off (497.3, -1835.1) on (19.0, -2328.0)
+[WARN cartalith-gen] town tid 4 took 4.47 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.46 s)
+[WARN cartalith-gen] town tid 4 took 4.62 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.61 s)
+  town #3 (361,258) nearest run drawn=true at 0.09 cells: offset off 585.2 on 0.1 m | turn off 0.0 on 29.9 | river vertices in box off 308 on 300 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 29.9 | river[0] off (3391.1, 997.3) on (4761.2, 1300.2)
+[WARN cartalith-gen] town tid 5 took 1.13 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.13 s)
+  town #4 (146,250) nearest run drawn=true at 0.00 cells: offset off 269.9 on 0.1 m | turn off 90.0 on 32.4 | river vertices in box off 499 on 498 | corners off 1 on 1, not the map's on 0; map corners 1, map turn 32.4 | river[0] off (2838.2, -673.5) on (3664.3, -1309.9)
+  town #5 (45,102) nearest run drawn=true at 0.00 cells: offset off 539.2 on 0.1 m | turn off 45.0 on 2.7 | river vertices in box off 292 on 132 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 10.1 | river[0] off (1687.0, -1116.3) on (3746.7, 3173.0)
+  town #6 (211,237) nearest run drawn=true at 0.00 cells: offset off 359.7 on 0.1 m | turn off 135.0 on 78.1 | river vertices in box off 284 on 277 | corners off 1 on 1, not the map's on 0; map corners 1, map turn 78.1 | river[0] off (1232.0, -844.5) on (1081.9, -2421.2)
+  town #7 (23,117) nearest run drawn=true at 0.00 cells: offset off 332.2 on 0.0 m | turn off 45.0 on 10.7 | river vertices in box off 318 on 293 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 10.7 | river[0] off (2973.9, 3370.2) on (2921.5, 4402.8)
+  town #8 (57,46) nearest run drawn=true at 0.30 cells: offset off 601.1 on 0.0 m | turn off 90.0 on 116.0 | river vertices in box off 185 on 169 | corners off 1 on 2, not the map's on 0; map corners 2, map turn 116.2 | river[0] off (2933.3, 625.0) on (4776.3, 942.4)
+[WARN cartalith-gen] town tid 10 took 5.06 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.05 s)
+[WARN cartalith-gen] town tid 10 took 5.18 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.16 s)
+  town #9 (137,235) nearest run drawn=true at 0.15 cells: offset off 334.4 on 0.1 m | turn off 0.0 on 19.5 | river vertices in box off 308 on 388 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 19.5 | river[0] off (596.7, 310.7) on (-905.1, -832.1)
+  town #10 (52,67) nearest run drawn=true at 0.00 cells: offset off 144.3 on 0.0 m | turn off 45.0 on 0.0 | river vertices in box off 224 on 0 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 15.9 | river[0] off (2958.4, 3355.6) on (875.0, 3355.6)
+  town #11 (154,269) nearest run drawn=true at 0.26 cells: offset off 839.4 on 0.1 m | turn off 0.0 on 2.0 | river vertices in box off 373 on 384 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 14.6 | river[0] off (2042.1, -596.2) on (3016.9, -1621.5)
+  town #12 (27,99) nearest run drawn=true at 0.00 cells: offset off 318.7 on 0.0 m | turn off 45.0 on 1.8 | river vertices in box off 348 on 160 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 10.4 | river[0] off (4912.7, 767.0) on (746.0, 2850.3)
+[WARN cartalith-gen] town tid 18 took 1.99 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.99 s)
+  UNDRAWN town #18 (239,266): run order 3 own_order 1 discharge 74.76 (Q/Q_max 0.00531) cells 4 keys widths=false parallel_of=501
+[WARN cartalith-gen] town tid 20 took 2.55 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.55 s)
+[WARN cartalith-gen] town tid 20 took 2.40 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.40 s)
+[WARN cartalith-gen] town tid 21 took 5.53 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.52 s)
+[WARN cartalith-gen] town tid 21 took 2.08 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.07 s)
+  UNDRAWN town #26 (35,47): run order 3 own_order 1 discharge 30.17 (Q/Q_max 0.00214) cells 4 keys widths=false parallel_of=72
+  UNDRAWN town #40 (6,68): run order 3 own_order 3 discharge 98.77 (Q/Q_max 0.00701) cells 8 keys widths=false parallel_of=167
+  UNDRAWN town #51 (2,64): run order 4 own_order 3 discharge 14091.31 (Q/Q_max 1.00000) cells 8 keys widths=false parallel_of=26
+[WARN cartalith-gen] town tid 65 took 1.95 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.95 s)
+  UNDRAWN town #70 (264,254): run order 3 own_order 3 discharge 4088.45 (Q/Q_max 0.29014) cells 14 keys widths=false parallel_of=509
+  UNDRAWN town #83 (349,204): run order 2 own_order 1 discharge 112.39 (Q/Q_max 0.00798) cells 5 keys widths=false parallel_of=409
+  UNDRAWN town #89 (172,281): run order 3 own_order 2 discharge 75.80 (Q/Q_max 0.00538) cells 10 keys widths=false parallel_of=528
+  UNDRAWN town #109 (42,121): run order 2 own_order 1 discharge 377.74 (Q/Q_max 0.02681) cells 8 keys widths=false parallel_of=259
+  UNDRAWN town #110 (237,50): run order 3 own_order 2 discharge 1472.60 (Q/Q_max 0.10450) cells 6 keys widths=false parallel_of=53
+  UNDRAWN town #121 (215,242): run order 2 own_order 1 discharge 92.72 (Q/Q_max 0.00658) cells 5 keys widths=false parallel_of=481
+  UNDRAWN town #151 (4,23): run order 2 own_order 1 discharge 252.02 (Q/Q_max 0.01788) cells 4 keys widths=false parallel_of=26
+  UNDRAWN town #153 (183,188): run order 2 own_order 1 discharge 154.88 (Q/Q_max 0.01099) cells 6 keys widths=false parallel_of=375
+  UNDRAWN town #158 (168,88): run order 2 own_order 1 discharge 105.46 (Q/Q_max 0.00748) cells 4 keys widths=false parallel_of=180
+  UNDRAWN town #163 (68,38): run order 2 own_order 1 discharge 81.81 (Q/Q_max 0.00581) cells 4 keys widths=false parallel_of=72
+  UNDRAWN town #173 (267,111): run order 2 own_order 2 discharge 172.10 (Q/Q_max 0.01221) cells 6 keys widths=false parallel_of=246
+  UNDRAWN town #191 (326,155): run order 1 own_order 1 discharge 54.49 (Q/Q_max 0.00387) cells 7 keys widths=false parallel_of=328
+  UNDRAWN town #195 (6,7): run order 2 own_order 1 discharge 306.22 (Q/Q_max 0.02173) cells 12 keys widths=false parallel_of=26
+  UNDRAWN town #200 (35,107): run order 2 own_order 1 discharge 138.78 (Q/Q_max 0.00985) cells 5 keys widths=false parallel_of=245
+  UNDRAWN town #204 (94,78): run order 1 own_order 1 discharge 68.74 (Q/Q_max 0.00488) cells 9 keys widths=false parallel_of=170
+  UNDRAWN town #206 (225,221): run order 2 own_order 1 discharge 622.57 (Q/Q_max 0.04418) cells 7 keys widths=false parallel_of=394
+  UNDRAWN town #208 (40,56): run order 2 own_order 1 discharge 117.48 (Q/Q_max 0.00834) cells 12 keys widths=false parallel_of=125
+  UNDRAWN town #211 (204,239): run order 2 own_order 1 discharge 94.12 (Q/Q_max 0.00668) cells 12 keys widths=false parallel_of=488
+  UNDRAWN town #218 (244,233): run order 2 own_order 2 discharge 762.47 (Q/Q_max 0.05411) cells 8 keys widths=false parallel_of=441
+  UNDRAWN town #233 (240,245): run order 2 own_order 2 discharge 126.58 (Q/Q_max 0.00898) cells 7 keys widths=false parallel_of=479
+  UNDRAWN town #236 (239,272): run order 2 own_order 2 discharge 448.94 (Q/Q_max 0.03186) cells 9 keys widths=false parallel_of=550
+  STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 218; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m
+  NOTE: 0 stream towns in this world: the in-app stream measurements need a world with at least two
+  218 river towns measured, 25 of them beside a river the map does not draw (no channel width, or a parallel run)
+  PASS  at least ten river towns measured (silently empty is a failure)
+  offset to the drawn river, per-town max (m): median off 371.4, on 0.1; towns on the curve (<= 30 m): 177 of 218
+  sharpest turn: median off 45.0, on 12.2 deg; staircase vertices over 30 deg: off 123, on 77
+  the MAP curve's own: sharpest turn median 12.5 deg, corners over 30 deg in the boxes 69; layout corners not on a map corner: off 110, on 13
+  buildings moved by (median share): 0.118
+  PASS  ONE CURVE: at least 90% of the towns beside a DRAWN river have it within 30 m of the drawn river with the switch on (177 of 193; the others sit on a run the map merged into a heavier one)
+  ALL river towns within 30 m of a DRAWN run with the switch on: 196 of 218
+  PASS  ONE CURVE (all towns): at least 85% of ALL river towns, merged-run towns included, have the river within 30 m of a drawn run with the switch on (196 of 218)
+  PASS  control: with it off the median town's river is over 50 m from the drawn river (371.4 m)
+  PASS  SMOOTH: the median town's sharpest turn is under 30 deg with it on (12.2)
+  FAIL  SMOOTH: the staircase is at least halved (123 -> 77 vertices over 30 deg)
+  PASS  nothing collapses: buildings move by under 25% in the median (0.118)
+
+== 5. the frames ==
+  PASS  at least 4 river towns with a visibly bent raw river to frame (59)
+  NOTE: 0 stream towns framed
+  town #20 (247, 240), 5906 buildings
+[WARN cartalith-gen] town tid 21 took 1.97 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.96 s)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[WARN cartalith-gen] town tid 21 took 1.99 s in a batch of 2 (overrides 0.00 s, context 0.02 s, callback 1.97 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+  PASS  town #20 deep map (off) drew (189 colours, 15 zoom steps)
+[WARN cartalith-gen] town tid 21 took 2.01 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.00 s)
+[WARN cartalith-gen] town tid 21 took 2.01 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.00 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers job: done
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+  PASS  town #20 deep map (on) drew (193 colours, 15 zoom steps)
+  PASS  town #20: the City Viewer frames differ off to on (49821 sampled pixels; control)
+  town #0 (14, 57), 5267 buildings
+[WARN cartalith-gen] town tid 1 took 2.11 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.10 s)
+[WARN cartalith-gen] town tid 21 took 1.98 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.97 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+[WARN cartalith-gen] town tid 1 took 2.11 s in a batch of 1 (overrides 0.00 s, context 0.02 s, callback 2.09 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+  PASS  town #0 deep map (off) drew (123 colours, 15 zoom steps)
+[WARN cartalith-gen] town tid 1 took 1.25 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.24 s)
+[WARN cartalith-gen] town tid 1 took 1.26 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.24 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers job: done
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+  PASS  town #0 deep map (on) drew (125 colours, 15 zoom steps)
+  PASS  town #0: the City Viewer frames differ off to on (52327 sampled pixels; control)
+  town #17 (220, 263), 3115 buildings
+[WARN cartalith-gen] town tid 1 took 2.10 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.09 s)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+  PASS  town #17 deep map (off) drew (220 colours, 15 zoom steps)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers job: done
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+  PASS  town #17 deep map (on) drew (219 colours, 15 zoom steps)
+  PASS  town #17: the City Viewer frames differ off to on (43513 sampled pixels; control)
+  town #5 (45, 102), 993 buildings
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+[INFO cartalith-gen] markers job: done
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+  PASS  town #5 deep map (off) drew (130 colours, 15 zoom steps)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers: drawn water and setback fields
+[INFO cartalith-gen] markers: ore potentials, drawn river runs, bank index
+[INFO cartalith-gen] markers: drawn river runs
+[INFO cartalith-gen] markers: bank index
+[INFO cartalith-gen] markers job: drawn water and setback fields
+[INFO cartalith-gen] markers job: table
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+[INFO cartalith-gen] markers job: done
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+  PASS  town #5 deep map (on) drew (126 colours, 15 zoom steps)
+  PASS  town #5: the City Viewer frames differ off to on (43634 sampled pixels; control)
+RESULT: FAIL (1 failed) checks=25
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+ERROR: Invalid polygon data, triangulation failed.
+   at: canvas_item_add_polygon (servers/rendering/renderer_canvas_cull.cpp:1770)
+   GDScript backtrace (most recent call first):
+       [0] draw (res://shell/pin_marker.gd:366)
+       [1] _draw_settlement_pin_marker (res://map_overlay.gd:5067)
+       [2] _draw_settlement_pin (res://map_overlay.gd:6670)
+       [3] _draw_settlements_chunk (res://map_overlay.gd:6636)
+       [4] _draw_chunk (res://map_overlay.gd:6037)
+       [5] _draw (res://map_overlay.gd:5496)
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+rc 1

@@ -1776,8 +1776,17 @@ page's Move row (`GlobalTools._icon_rows`, the callable the card carries) with a
 The harbour-front sea reach starts on the map's drawn river curve, and a town on a merged `parallel_of` run binds to
 the nearest drawn run within `PARENT_BIND_CELLS` / `PARENT_BIND_M` (`urban_adapter` `um_water_ctx_box_smooth`,
 `drawn_stretch`; `URBAN_RULES_VERSION` 11, with `urban_river_smooth` on). RR-T2 has no world with stream towns to run
-on; the probe's staircase and smoothness bars fail on origin/main as before. Evidence
-`docs/evidence/river-followups-2026-11-29/`.
+on. Evidence `docs/evidence/river-followups-2026-11-29/`.
+
+**2026-12-05, the probe's three failures decided** (`docs/evidence/river-probe-bars-2026-12-05/`). The near-empty City
+Viewer frames were the scratch copy missing `fonts/*.ttf.import` (the viewer's look script did not compile); seeded, the
+frames draw, and `_rivertown_probe.gd` now fails a frame under 80 colours and stops when the viewer is missing. The two
+SMOOTH bars compared the map's drawn curve with the raw trace (64 of 77 corners at 384 are the map's own; at 2 048 the
+map's median sharpest turn in the boxes is 54.2 deg); they now read the town against the curve it follows. They also
+found a product defect, fixed: where the drawn curve ran past the raw end by less than the splice gap, the reach to the
+sea started behind it and the river doubled back (180 deg at seed 483920 #61 and #223); it now joins a raster cell past
+the curve's end, forward (`um_water_ctx_box_smooth`; `URBAN_RULES_VERSION` 13, `urban_river_smooth` on only, fixtures
+unmoved). Probe PASS at 384 and 2 048 (483920) and on six more worlds.
 
 ### Town boxes after a single regenerate; rules revert keeps the stage status (2026-11-29)
 

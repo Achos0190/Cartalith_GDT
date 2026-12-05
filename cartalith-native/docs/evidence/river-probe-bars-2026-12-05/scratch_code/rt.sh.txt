@@ -1,0 +1,12 @@
+#!/bin/bash
+# rt.sh <out tag> [extra probe args...]: one windowed _rivertown_probe run in the rivprobe scratch, under C:/cw/.win_lock.
+G="/c/Users/Vincent/AppData/Local/Microsoft/WinGet/Packages/GodotEngine.GodotEngine_Microsoft.Winget.Source_8wekyb3d8bbwe/Godot_v4.7.2-stable_win64_console.exe"
+TAG=$1; shift
+S=C:/cw/rivprobe_scratch
+A=$S/app_$TAG; rm -rf $A; mkdir -p $A $S/out/$TAG
+until mkdir C:/cw/.win_lock 2>/dev/null; do sleep 10; done
+echo rivprobe > C:/cw/.win_lock/owner_rivprobe
+cd $S/godot-project
+RTOWN_DUMP=${RTOWN_DUMP} APPDATA=$A LOCALAPPDATA=$A CARTALITH_CONFIG_PATH=$A/c.cfg "$G" --path . --resolution 1600x1000 _rivertown_probe.tscn -- --out $S/out/$TAG "$@" > $S/out/$TAG/log.txt 2>&1
+echo "rc $?" >> $S/out/$TAG/log.txt
+[ -f C:/cw/.win_lock/owner_rivprobe ] && rm -f C:/cw/.win_lock/owner_rivprobe && rmdir C:/cw/.win_lock

@@ -1,0 +1,151 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:282)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 153a7449deec
+ERROR: Couldn't open directory at path "C:/cw/rivprobe_scratch/app_dump640402/Godot/app_userdata/Cartalith rivprobe scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5385)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2844)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.2 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.9 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table (settlement_points) (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' table (settlement_points)' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: table (every town's layout context) (previous step 'markers: bank index' took 0.0 s)
+[WARN cartalith-gen] town tid 50 took 2.91 s in a batch of 236 (overrides 0.00 s, context 0.00 s, callback 2.90 s)
+[INFO cartalith-gen] warm finished in 4.2 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 236 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 392 ms on the main thread
+
+== 1. the switch is live ==
+  PASS  urban_river_smooth is a registered parameter
+  PASS  urban_river_smooth is ON in the app's parameters (a new world)
+  PASS  the world has drawn rivers (490)
+  drawn strokes (widths, not parallel_of): off 386, on 386 (new 0); runs with parallel_of AND widths: off 0, on 0
+  PASS  NO PARALLEL DOUBLES: no parallel_of run carries a width, on or off (0, 0)
+  PASS  the switch only adds strokes (386 -> 386)
+
+== 2-4. one curve, smooth, nothing lost (every river town) ==
+[WARN cartalith-gen] town tid 1 took 5.78 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.77 s)
+[WARN cartalith-gen] town tid 1 took 3.52 s in a batch of 1 (overrides 0.00 s, context 0.03 s, callback 3.49 s)
+  town #0 (267,236) nearest run drawn=true at 0.39 cells: offset off 802.1 on 0.1 m | turn off 45.0 on 7.0 | river vertices in box off 379 on 362 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 29.1 | river[0] off (3336.4, -830.2) on (4095.0, -1019.2)
+[WARN cartalith-gen] town tid 2 took 4.73 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.72 s)
+[WARN cartalith-gen] town tid 2 took 5.04 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.03 s)
+  town #1 (270,118) nearest run drawn=false at 0.00 cells: offset off 289.6 on 0.1 m | turn off 0.0 on 8.3 | river vertices in box off 337 on 344 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 8.3 | river[0] off (3514.4, 1380.0) on (4644.0, 530.8)
+  UNDRAWN town #1 (270,118): run order 3 own_order 2 discharge 658.43 (Q/Q_max 0.17716) cells 4 keys widths=false parallel_of=241
+[WARN cartalith-gen] town tid 4 took 7.79 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 7.78 s)
+  town #3 (94,72) nearest run drawn=true at 0.00 cells: offset off 207.9 on 0.1 m | turn off 45.0 on 1.2 | river vertices in box off 486 on 110 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 12.1 | river[0] off (3693.9, -23.3) on (3636.9, 3615.5)
+[WARN cartalith-gen] town tid 5 took 1.12 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.12 s)
+[WARN cartalith-gen] town tid 5 took 2.36 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.35 s)
+  town #4 (313,219) nearest run drawn=true at 0.00 cells: offset off 149.6 on 149.6 m | turn off 30.0 on 30.0 | river vertices in box off 237 on 237 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 4.1 | river[0] off (-311.6, 620.5) on (-311.6, 620.5)
+  town #5 (357,148) nearest run drawn=true at 0.00 cells: offset off 391.3 on 0.1 m | turn off 45.0 on 6.5 | river vertices in box off 256 on 279 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 6.8 | river[0] off (-1217.2, -201.8) on (-1382.3, -126.1)
+[WARN cartalith-gen] town tid 9 took 4.65 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.64 s)
+[WARN cartalith-gen] town tid 9 took 2.38 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.37 s)
+  town #8 (249,168) nearest run drawn=true at 0.00 cells: offset off 626.6 on 0.0 m | turn off 45.0 on 6.4 | river vertices in box off 394 on 387 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 6.4 | river[0] off (3067.4, 1536.8) on (4418.3, 2523.1)
+  town #9 (302,200) nearest run drawn=true at 0.00 cells: offset off 1111.1 on 0.1 m | turn off 0.0 on 1.8 | river vertices in box off 254 on 338 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 3.1 | river[0] off (-60.9, 1502.2) on (-1703.9, 3079.7)
+  town #10 (11,122) nearest run drawn=false at 0.00 cells: offset off 691.8 on 0.0 m | turn off 45.0 on 12.0 | river vertices in box off 345 on 363 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 12.0 | river[0] off (1685.7, -2369.0) on (2028.9, -1996.9)
+  UNDRAWN town #10 (11,122): run order 3 own_order 2 discharge 324.00 (Q/Q_max 0.08718) cells 10 keys widths=false parallel_of=220
+  town #11 (175,55) nearest run drawn=true at 0.00 cells: offset off 266.2 on 0.1 m | turn off 45.0 on 16.5 | river vertices in box off 284 on 300 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 16.5 | river[0] off (-658.2, 595.1) on (-2218.7, 705.2)
+  town #12 (118,3) nearest run drawn=true at 0.00 cells: offset off 183.5 on 183.3 m | turn off 21.9 on 86.9 | river vertices in box off 321 on 332 | corners off 0 on 3, not the map's on 2; map corners 1, map turn 46.2 | river[0] off (5030.2, 638.6) on (4781.3, 423.7)
+  OWN CORNERS town #12 (118,3): 2 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 183.3 m, max turn on 86.9, map turn 46.2
+  town #13 (292,29) nearest run drawn=true at 0.00 cells: offset off 165.6 on 0.1 m | turn off 45.0 on 1.1 | river vertices in box off 418 on 99 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 22.8 | river[0] off (3137.5, 1753.2) on (-405.7, 4108.3)
+  town #14 (126,47) nearest run drawn=true at 0.00 cells: offset off 270.4 on 0.1 m | turn off 45.0 on 8.5 | river vertices in box off 276 on 315 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 8.5 | river[0] off (4012.8, 686.8) on (5181.2, 646.3)
+[WARN cartalith-gen] town tid 16 took 1.14 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.13 s)
+[WARN cartalith-gen] town tid 17 took 1.24 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.24 s)
+[WARN cartalith-gen] town tid 19 took 1.06 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.05 s)
+  UNDRAWN town #25 (88,91): run order 2 own_order 2 discharge 496.36 (Q/Q_max 0.13355) cells 16 keys widths=false parallel_of=189
+  UNDRAWN town #29 (375,90): run order 3 own_order 1 discharge 46.25 (Q/Q_max 0.01244) cells 8 keys widths=false parallel_of=51
+  UNDRAWN town #31 (255,87): run order 2 own_order 2 discharge 66.58 (Q/Q_max 0.01791) cells 8 keys widths=false parallel_of=171
+  UNDRAWN town #43 (118,43): run order 3 own_order 1 discharge 146.62 (Q/Q_max 0.03945) cells 13 keys widths=false parallel_of=119
+[WARN cartalith-gen] town tid 50 took 1.98 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.97 s)
+[WARN cartalith-gen] town tid 50 took 2.98 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.98 s)
+  OWN CORNERS town #50 (315,229): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 578.0 m, max turn on 45.2, map turn 17.1
+  OWN CORNERS town #61 (126,12): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 356.5 m, max turn on 135.0, map turn 0.0
+  UNDRAWN town #61 (126,12): run order 3 own_order 3 discharge 1436.20 (Q/Q_max 0.38643) cells 17 keys widths=false parallel_of=18
+DUMP #81 wm 2191.9 hm 1741.9 pin (849.9825, 993.9337) keys ["index", "wm", "hm", "market", "pin", "market_prov", "site_kind", "orient", "streets", "edge_count", "water_poly", "river", "river_w", "route_ends", "street_len_m", "target_len_m", "max_rf_m", "pop_target", "pop", "settlement_age_years", "uses_real_water", "uses_real_terrain", "blocks", "block_plaza", "water_mask_runs", "plaza", "plaza_center", "parcels", "parcel_tone", "parcel_cls", "parcel_district", "buildings", "building_ridge", "building_district", "building_courtyard", "building_tone", "worship_sites", "walls", "wall_spec", "markets", "market_centers", "market_names", "farmland", "farmland_pasture", "detail_kind", "detail_geom", "detail_r", "detail_flags", "bridge_pt", "bridges", "bridge_dirs", "ford", "ford_dir", "harbour_pt", "harbour", "stages", "ground_color", "place_name", "place_kind"]
+DUMP river_on [(850.0, -1089.4), (867.6, -568.5), (858.5262, -300.0), (858.2598, -292.1156), (857.9933, -284.2313), (857.7269, -276.3469), (857.4605, -268.4625), (857.194, -260.5781), (856.9276, -252.6938), (856.6611, -244.8094), (856.3947, -236.925), (856.1282, -229.0406), (855.8618, -221.1563), (855.5953, -213.2719), (855.3289, -205.3875), (855.0625, -197.5031), (854.796, -189.6187), (854.5296, -181.7344), (854.2631, -173.85), (853.9967, -165.9656), (853.7302, -158.0813), (853.4638, -150.1969), (853.1973, -142.3125), (852.9309, -134.4281), (852.6644, -126.5437), (852.398, -118.6594), (852.1316, -110.775), (851.8651, -102.8906), (851.5987, -95.00625), (851.3322, -87.12187), (851.0658, -79.2375), (850.7993, -71.35313), (850.5329, -63.46875), (850.2664, -55.58437), (850.0, -47.7), (850.0, -39.80909), (850.0, -31.91818), (850.0, -24.02727), (850.0, -16.13636), (850.0, -8.245455), (850.0, -0.354545), (850.0, 7.536364), (850.0, 15.42727), (850.0, 23.31818), (850.0, 31.20909), (850.0, 39.1), (850.0, 46.99091), (850.0, 54.88182), (850.0, 62.77273), (850.0, 70.66364), (850.0, 78.55454), (850.0, 86.44546), (850.0, 94.33636), (850.0, 102.2273), (850.0, 110.1182), (850.0, 118.0091), (850.0, 125.9), (850.0, 133.7909), (850.0, 141.6818), (850.0, 149.5727), (850.0, 157.4636), (850.0, 165.3545), (850.0, 173.2455), (850.0, 181.1364), (850.0, 189.0273), (850.0, 196.9182), (850.0, 204.8091), (850.0, 212.7), (850.0, 220.5909), (850.0, 228.4818), (850.0, 236.3727), (850.0, 244.2636), (850.0, 252.1545), (850.0, 260.0454), (850.0, 267.9364), (850.0, 275.8273), (850.0, 283.7182), (850.0, 291.6091), (850.0, 299.5), (850.0, 307.3909), (850.0, 315.2818), (850.0, 323.1727), (850.0, 331.0636), (850.0, 338.9546), (850.0, 346.8455), (850.0, 354.7364), (850.0, 362.6273), (850.0, 370.5182), (850.0, 378.4091), (850.0, 386.3), (850.0, 394.1909), (850.0, 402.0818), (850.0, 409.9727), (850.0, 417.8636), (850.0, 425.7545), (850.0, 433.6454), (850.0, 441.5364), (850.0, 449.4273), (850.0, 457.3182), (850.0, 465.2091), (850.0, 473.1), (850.0, 480.9924), (850.0, 488.8849), (850.0, 496.7773), (850.0, 504.6697), (850.0, 512.5621), (850.0, 520.4545), (850.0, 528.347), (850.0, 536.2394), (850.0, 544.1318), (850.0, 552.0242), (850.0, 559.9167), (850.0, 567.8091), (850.0, 575.7015), (850.0, 583.5939), (850.0, 591.4864), (850.0, 599.3788), (850.0, 607.2712), (850.0, 615.1636), (850.0, 623.056), (850.0, 630.9485), (850.0, 638.8409), (850.0, 646.7333), (850.0, 654.6257), (850.0, 662.5182), (850.0, 670.4106), (850.0, 678.303), (850.0, 686.1954), (850.0, 694.0879), (850.0, 701.9803), (850.0, 709.8727), (850.0, 717.7651), (850.0, 725.6576), (850.0, 733.55), (850.0, 741.4424), (850.0, 749.3348), (850.0, 757.2273), (850.0, 765.1197), (850.0, 773.0121), (850.0, 780.9045), (850.0, 788.797), (850.0, 796.6894), (850.0, 804.5818), (850.0, 812.4742), (850.0, 820.3666), (850.0, 828.2591), (850.0, 836.1515), (850.0, 844.0439), (850.0, 851.9363), (850.0, 859.8288), (850.0, 867.7212), (850.0, 875.6136), (850.0, 883.506), (850.0, 891.3985), (850.0, 899.2909), (850.0, 907.1833), (850.0, 915.0757), (850.0, 922.9682), (850.0, 930.8606), (850.0, 938.7531), (850.0, 946.6454), (850.0, 954.5379), (850.0, 962.4303), (850.0, 970.3228), (850.0, 978.2151), (850.0, 986.1076), (850.0, 994.0), (855.2333, 999.1), (860.4667, 1004.2), (865.7, 1009.3), (870.9333, 1014.4), (876.1667, 1019.5), (881.4, 1024.6), (886.6667, 1029.733), (891.9333, 1034.867), (897.2, 1040.0), (902.4333, 1045.1), (907.6667, 1050.2), (912.9, 1055.3), (918.1334, 1060.433), (923.3666, 1065.567), (928.6, 1070.7), (933.8333, 1075.8), (939.0667, 1080.9), (944.3, 1086.0), (949.5333, 1091.133), (954.7667, 1096.267), (960.0, 1101.4), (965.2667, 1106.5), (970.5333, 1111.6), (975.8, 1116.7), (981.0333, 1121.833), (986.2667, 1126.967), (991.5, 1132.1), (996.7333, 1137.2), (1001.967, 1142.3), (1007.2, 1147.4), (1012.433, 1152.5), (1017.667, 1157.6), (1022.9, 1162.7), (1028.133, 1167.833), (1033.367, 1172.967), (1038.6, 1178.1), (1043.833, 1183.2), (1049.067, 1188.3), (1054.3, 1193.4), (1059.567, 1198.533), (1064.833, 1203.667), (1070.1, 1208.8), (1075.333, 1213.9), (1080.567, 1219.0), (1085.8, 1224.1), (1091.033, 1229.233), (1096.267, 1234.367), (1101.5, 1239.5), (1106.733, 1244.6), (1111.967, 1249.7), (1117.2, 1254.8), (1122.433, 1259.933), (1127.667, 1265.067), (1132.9, 1270.2), (1138.167, 1275.3), (1143.433, 1280.4), (1148.7, 1285.5), (1153.933, 1290.633), (1159.167, 1295.767), (1164.4, 1300.9), (1169.633, 1306.0), (1174.867, 1311.1), (1180.1, 1316.2), (1185.333, 1321.3), (1190.567, 1326.4), (1195.8, 1331.5), (1201.033, 1336.633), (1206.267, 1341.767), (1211.5, 1346.9), (1216.767, 1352.0), (1222.033, 1357.1), (1227.3, 1362.2), (1232.533, 1367.333), (1237.767, 1372.467), (1243.0, 1377.6), (1248.233, 1382.7), (1253.467, 1387.8), (1258.7, 1392.9), (1263.933, 1398.033), (1269.167, 1403.167), (1274.4, 1408.3), (1279.633, 1413.4), (1284.867, 1418.5), (1290.1, 1423.6), (1295.333, 1428.733), (1300.567, 1433.867), (1305.8, 1439.0), (1311.067, 1444.1), (1316.333, 1449.2), (1321.6, 1454.3), (1326.833, 1459.433), (1332.067, 1464.567), (1337.3, 1469.7), (1342.533, 1474.8), (1347.767, 1479.9), (1353.0, 1485.0), (1358.233, 1490.133), (1363.467, 1495.267), (1368.7, 1500.4)]
+DUMP river_off [(-1233.3, -1089.4), (-300.0, -156.0552), (-294.3627, -150.4177), (-288.7255, -144.7802), (-283.0882, -139.1426), (-277.451, -133.5051), (-271.8137, -127.8676), (-266.1765, -122.23), (-260.5392, -116.5925), (-254.902, -110.955), (-249.2647, -105.3175), (-243.6275, -99.67995), (-237.9902, -94.04242), (-232.3529, -88.40489), (-226.7157, -82.76737), (-221.0784, -77.12984), (-215.4412, -71.49232), (-209.8039, -65.85479), (-204.1667, -60.21727), (-198.5294, -54.57974), (-192.8922, -48.94221), (-187.2549, -43.30469), (-181.6176, -37.66716), (-175.9804, -32.02964), (-170.3431, -26.39211), (-164.7059, -20.75459), (-159.0686, -15.11706), (-153.4314, -9.479538), (-147.7941, -3.842013), (-142.1569, 1.795513), (-136.5196, 7.433038), (-130.8824, 13.07056), (-125.2451, 18.70809), (-119.6078, 24.34562), (-113.9706, 29.98314), (-108.3333, 35.62067), (-102.6961, 41.25819), (-97.05882, 46.89572), (-91.42157, 52.53324), (-85.78432, 58.17077), (-80.14706, 63.80829), (-74.5098, 69.44582), (-68.87255, 75.08334), (-63.23529, 80.72087), (-57.59804, 86.3584), (-51.96078, 91.99592), (-46.32353, 97.63345), (-40.68628, 103.271), (-35.04902, 108.9085), (-29.41176, 114.546), (-23.77451, 120.1835), (-18.13725, 125.8211), (-12.5, 131.4586), (-6.862745, 137.0961), (-1.22549, 142.7337), (4.411765, 148.3712), (10.04902, 154.0087), (15.68627, 159.6462), (21.32353, 165.2838), (26.96078, 170.9213), (32.59804, 176.5588), (38.23529, 182.1963), (43.87255, 187.8338), (49.5098, 193.4714), (55.14706, 199.1089), (60.78431, 204.7464), (66.42157, 210.384), (72.05882, 216.0215), (77.69608, 221.659), (83.33334, 227.2965), (88.97059, 232.9341), (94.60784, 238.5716), (100.2451, 244.2091), (105.8824, 249.8466), (111.5196, 255.4842), (117.1569, 261.1217), (122.7941, 266.7592), (128.4314, 272.3967), (134.0686, 278.0343), (139.7059, 283.6718), (145.3431, 289.3093), (150.9804, 294.9468), (156.6176, 300.5844), (162.2549, 306.2219), (167.8922, 311.8594), (173.5294, 317.4969), (179.1667, 323.1345), (184.8039, 328.772), (190.4412, 334.4095), (196.0784, 340.047), (201.7157, 345.6846), (207.3529, 351.3221), (212.9902, 356.9596), (218.6275, 362.5971), (224.2647, 368.2347), (229.902, 373.8722), (235.5392, 379.5097), (241.1765, 385.1472), (246.8137, 390.7848), (252.451, 396.4223), (258.0882, 402.0598), (263.7255, 407.6974), (269.3627, 413.3349), (275.0, 418.9724), (280.6373, 424.6099), (286.2745, 430.2474), (291.9118, 435.885), (297.549, 441.5225), (303.1863, 447.16), (308.8235, 452.7975), (314.4608, 458.4351), (320.0981, 464.0726), (325.7353, 469.7101), (331.3726, 475.3477), (337.0098, 480.9852), (342.6471, 486.6227), (348.2843, 492.2602), (353.9216, 497.8978), (359.5588, 503.5353), (365.1961, 509.1728), (370.8333, 514.8103), (376.4706, 520.4479), (382.1078, 526.0854), (387.7451, 531.7229), (393.3824, 537.3604), (399.0196, 542.998), (404.6569, 548.6355), (410.2941, 554.273), (415.9314, 559.9105), (421.5686, 565.548), (427.2059, 571.1856), (432.8431, 576.8231), (438.4804, 582.4606), (444.1176, 588.0981), (449.7549, 593.7357), (455.3922, 599.3732), (461.0294, 605.0107), (466.6667, 610.6483), (472.3039, 616.2858), (477.9412, 621.9233), (483.5784, 627.5609), (489.2157, 633.1984), (494.8529, 638.8359), (500.4902, 644.4734), (506.1274, 650.111), (511.7647, 655.7485), (517.402, 661.386), (523.0392, 667.0235), (528.6765, 672.6611), (534.3137, 678.2986), (539.951, 683.9361), (545.5883, 689.5736), (551.2255, 695.2111), (556.8627, 700.8487), (562.5, 706.4862), (568.1373, 712.1237), (573.7745, 717.7612), (579.4117, 723.3988), (585.049, 729.0363), (590.6863, 734.6738), (596.3235, 740.3113), (601.9608, 745.9489), (607.598, 751.5864), (613.2353, 757.2239), (618.8726, 762.8615), (624.5098, 768.499), (630.147, 774.1365), (635.7843, 779.774), (641.4216, 785.4116), (647.0588, 791.0491), (652.6961, 796.6866), (658.3333, 802.3242), (663.9706, 807.9617), (669.6078, 813.5992), (675.2451, 819.2367), (680.8823, 824.8742), (686.5196, 830.5118), (692.1569, 836.1493), (697.7941, 841.7868), (703.4314, 847.4243), (709.0686, 853.0619), (714.7059, 858.6994), (720.3431, 864.3369), (725.9804, 869.9744), (731.6177, 875.6119), (737.2549, 881.2495), (742.8922, 886.887), (748.5294, 892.5245), (754.1667, 898.162), (759.8039, 903.7996), (765.4412, 909.4371), (771.0784, 915.0746), (776.7157, 920.7122), (782.353, 926.3497), (787.9902, 931.9872), (793.6274, 937.6248), (799.2647, 943.2623), (804.902, 948.8998), (810.5392, 954.5373), (816.1765, 960.1749), (821.8137, 965.8124), (827.451, 971.4499), (833.0883, 977.0874), (838.7255, 982.725), (844.3627, 988.3625), (850.0, 994.0), (855.2333, 999.1), (860.4667, 1004.2), (865.7, 1009.3), (870.9333, 1014.4), (876.1667, 1019.5), (881.4, 1024.6), (886.6667, 1029.733), (891.9333, 1034.867), (897.2, 1040.0), (902.4333, 1045.1), (907.6667, 1050.2), (912.9, 1055.3), (918.1334, 1060.433), (923.3666, 1065.567), (928.6, 1070.7), (933.8333, 1075.8), (939.0667, 1080.9), (944.3, 1086.0), (949.5333, 1091.133), (954.7667, 1096.267), (960.0, 1101.4), (965.2667, 1106.5), (970.5333, 1111.6), (975.8, 1116.7), (981.0333, 1121.833), (986.2667, 1126.967), (991.5, 1132.1), (996.7333, 1137.2), (1001.967, 1142.3), (1007.2, 1147.4), (1012.433, 1152.5), (1017.667, 1157.6), (1022.9, 1162.7), (1028.133, 1167.833), (1033.367, 1172.967), (1038.6, 1178.1), (1043.833, 1183.2), (1049.067, 1188.3), (1054.3, 1193.4), (1059.567, 1198.533), (1064.833, 1203.667), (1070.1, 1208.8), (1075.333, 1213.9), (1080.567, 1219.0), (1085.8, 1224.1), (1091.033, 1229.233), (1096.267, 1234.367), (1101.5, 1239.5), (1106.733, 1244.6), (1111.967, 1249.7), (1117.2, 1254.8), (1122.433, 1259.933), (1127.667, 1265.067), (1132.9, 1270.2), (1138.167, 1275.3), (1143.433, 1280.4), (1148.7, 1285.5), (1153.933, 1290.633), (1159.167, 1295.767), (1164.4, 1300.9), (1169.633, 1306.0), (1174.867, 1311.1), (1180.1, 1316.2), (1185.333, 1321.3), (1190.567, 1326.4), (1195.8, 1331.5), (1201.033, 1336.633), (1206.267, 1341.767), (1211.5, 1346.9), (1216.767, 1352.0), (1222.033, 1357.1), (1227.3, 1362.2), (1232.533, 1367.333), (1237.767, 1372.467), (1243.0, 1377.6), (1248.233, 1382.7), (1253.467, 1387.8), (1258.7, 1392.9), (1263.933, 1398.033), (1269.167, 1403.167), (1274.4, 1408.3), (1279.633, 1413.4), (1284.867, 1418.5), (1290.1, 1423.6), (1295.333, 1428.733), (1300.567, 1433.867), (1305.8, 1439.0), (1311.067, 1444.1), (1316.333, 1449.2), (1321.6, 1454.3), (1326.833, 1459.433), (1332.067, 1464.567), (1337.3, 1469.7), (1342.533, 1474.8), (1347.767, 1479.9), (1353.0, 1485.0), (1358.233, 1490.133), (1363.467, 1495.267), (1368.7, 1500.4)]
+DUMP map bends over 20 deg (local m, deg) []
+  OWN CORNERS town #81 (180,169): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 8.7 m, max turn on 45.7, map turn 3.4
+  UNDRAWN town #95 (313,241): run order 3 own_order 2 discharge 852.16 (Q/Q_max 0.22929) cells 6 keys widths=false parallel_of=418
+[WARN cartalith-gen] town tid 123 took 1.45 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.45 s)
+[WARN cartalith-gen] town tid 125 took 1.07 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.06 s)
+  UNDRAWN town #126 (5,109): run order 2 own_order 1 discharge 341.75 (Q/Q_max 0.09195) cells 5 keys widths=false parallel_of=220
+  OWN CORNERS town #132 (329,261): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 238.2 m, max turn on 45.0, map turn 2.0
+  UNDRAWN town #139 (125,38): run order 2 own_order 1 discharge 10.16 (Q/Q_max 0.00273) cells 7 keys widths=false parallel_of=74
+  UNDRAWN town #150 (115,74): run order 2 own_order 2 discharge 446.90 (Q/Q_max 0.12024) cells 5 keys widths=false parallel_of=150
+  UNDRAWN town #153 (129,30): run order 2 own_order 2 discharge 265.70 (Q/Q_max 0.07149) cells 9 keys widths=false parallel_of=67
+  UNDRAWN town #158 (114,51): run order 2 own_order 1 discharge 17.60 (Q/Q_max 0.00474) cells 5 keys widths=false parallel_of=99
+  UNDRAWN town #179 (103,64): run order 2 own_order 1 discharge 35.51 (Q/Q_max 0.00955) cells 9 keys widths=false parallel_of=136
+  UNDRAWN town #200 (106,51): run order 2 own_order 2 discharge 17.75 (Q/Q_max 0.00478) cells 6 keys widths=false parallel_of=112
+  UNDRAWN town #203 (99,79): run order 2 own_order 1 discharge 190.85 (Q/Q_max 0.05135) cells 5 keys widths=false parallel_of=162
+  UNDRAWN town #213 (275,107): run order 3 own_order 2 discharge 483.78 (Q/Q_max 0.13017) cells 6 keys widths=false parallel_of=207
+  UNDRAWN town #217 (94,94): run order 2 own_order 1 discharge 254.82 (Q/Q_max 0.06856) cells 7 keys widths=false parallel_of=189
+  OWN CORNERS town #220 (255,172): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1655.7 m, max turn on 45.0, map turn 0.0
+  STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 218; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m
+  NOTE: 0 stream towns in this world: the in-app stream measurements need a world with at least two
+  218 river towns measured, 18 of them beside a river the map does not draw (no channel width, or a parallel run)
+  PASS  at least ten river towns measured (silently empty is a failure)
+  offset to the drawn river, per-town max (m): median off 427.4, on 0.1; towns on the curve (<= 30 m): 181 of 218
+  sharpest turn: median off 45.0, on 15.0 deg; staircase vertices over 30 deg: off 117, on 109
+  the MAP curve's own: sharpest turn median 16.5 deg, corners over 30 deg in the boxes 107; layout corners not on a map corner: off 102, on 7 (1 of them in towns on the curve)
+  buildings moved by (median share): 0.123
+  PASS  ONE CURVE: at least 90% of the towns beside a DRAWN river have it within 30 m of the drawn river with the switch on (181 of 200; the others sit on a run the map merged into a heavier one)
+  ALL river towns within 30 m of a DRAWN run with the switch on: 197 of 218
+  PASS  ONE CURVE (all towns): at least 85% of ALL river towns, merged-run towns included, have the river within 30 m of a drawn run with the switch on (197 of 218)
+  PASS  control: with it off the median town's river is over 50 m from the drawn river (427.4 m)
+  FAIL  SMOOTH: no town on the drawn curve has a corner over 30 deg that is not the map curve's own (1; all towns 7)
+  PASS  SMOOTH: the median town's sharpest turn is no sharper than the map curve's own (15.0, map 16.5 deg)
+  PASS  control: with it off the raw trace has corners the map curve does not (102)
+  PASS  nothing collapses: buildings move by under 25% in the median (0.123)
+RESULT: FAIL (1 failed) checks=13
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+rc 1

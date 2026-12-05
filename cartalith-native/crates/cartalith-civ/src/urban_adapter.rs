@@ -1286,7 +1286,20 @@ fn um_water_ctx_box_smooth_in(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, wm
                                         let gap = l.last().zip(e.get(raw_len - 1)).map_or(f64::INFINITY, |(a, b)| a.dist(*b));
                                         if gap <= DRAWN_BIND_CELLS / gpm {
                                             let mut e = e;
-                                            let tail = e.split_off(raw_len);
+                                            let mut tail = e.split_off(raw_len);
+                                            // OUTSTANDING 2 (2026-12-05): the drawn curve can run on past the raw
+                                            // end by less than the gap (the map draws the mouth into the sea), and
+                                            // the tail starts at the raw end, so its first points lie behind the
+                                            // curve's end and the river doubled back on itself (measured: 180 degree
+                                            // turns at seed 483920 towns #61 and #223 at 384 cells). The tail joins
+                                            // at its first point that runs on forward from the curve's last step and
+                                            // at least a raster cell past its end (the reach's own step,
+                                            // `river_to_sea`): a point 2 m ahead left a 2 m jog read as two 40 degree
+                                            // corners at #223.
+                                            if let [.., p, q] = l.as_slice() {
+                                                let lead = tail.iter().take_while(|t| (t.x - q.x) * (q.x - p.x) + (t.y - q.y) * (q.y - p.y) <= 0.0 || t.dist(*q) < CTX_CELL_M).count();
+                                                tail.drain(..lead);
+                                            }
                                             river_ext = Some(l.iter().copied().chain(tail).collect());
                                         } else if !used_parent {
                                             // As before this change: the raw reach to the sea beside the drawn curve (a

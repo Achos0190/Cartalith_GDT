@@ -1,0 +1,22 @@
+import sys
+import subprocess, sys, hashlib, os
+p = 'crates/cartalith-civ/src/urban_adapter.rs'
+old = sys.argv[1]
+new = sys.argv[2]
+src = open(p, encoding='utf-8', newline='').read()
+h = hashlib.sha256(src.encode()).hexdigest()
+assert src.count(old) == 1, 'literal not found exactly once'
+try:
+    open(p, 'w', encoding='utf-8', newline='').write(src.replace(old, new))
+    env = dict(os.environ, CARGO_TARGET_DIR='C:/cw/rivprobe_target')
+    r = subprocess.run(['cargo', 'test', '-j', '4', '-p', 'cartalith-civ', '--lib', '--', 'a_drawn_run', 'the_river_carried', 'a_river_ending'], capture_output=True, text=True, env=env)
+    out = r.stdout + r.stderr
+    if 'error[' in out or 'could not compile' in out:
+        print('BUILD_ERROR'); print(out[-2000:])
+    else:
+        print('KILLED' if 'FAILED' in out else 'SURVIVED')
+        print('\n'.join(l for l in out.splitlines() if l.startswith('test ') or 'sharpest' in l))
+finally:
+    open(p, 'w', encoding='utf-8', newline='').write(src)
+    assert hashlib.sha256(open(p, encoding='utf-8', newline='').read().encode()).hexdigest() == h
+    print('restored')

@@ -4,15 +4,28 @@ extends Node
 ##
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --resolution 1600x1000 _rivertown_probe.tscn -- --out <dir> [--seed N] [--gw N --gh N: grid, default 384 x 288; the merged-run bind of OUTSTANDING 2(c) acts from about 1 100 cells across] [--mutate off] [--quick: measure only, no frames]
 ##
-## **Windowed, never `--headless`**, from a project copy with its own `config/name` and a wiped user dir.
+## **Windowed, never `--headless`**, from a project copy with its own `config/name` and a wiped user dir. **Copy the main
+## tree's untracked `*.import` files (and its `.godot`) into the copy**: without `fonts/*.ttf.import` the City Viewer's
+## look script does not compile and its frames come out near-empty (dark, pins only) while the other checks still pass;
+## check 5's "City Viewer frame drew" fails that run. `RTOWN_DUMP=k1,k2` (environment) prints those towns' river
+## polylines, off and on, for tracing a corner.
 ##
 ## What it protects (each check names itself, each pixel claim has a positive control):
 ##   1. THE SWITCH IS LIVE and ON in the app: `urban_river_smooth` changes the very next `urban_layouts()`.
 ##   2. ONE CURVE: over every river town, the layout river's vertices inside the box lie within `ON_OFFSET_BAR_M` (30 m) of the
 ##      drawn river for at least 90 % of towns with the switch on, and the same measure with it off is far above that
 ##      (the control: the OFF layouts are the raw trace, hundreds of metres from the drawn curve).
-##   3. SMOOTH: with it on, the median town's sharpest turn is under `TURN_BAR_DEG` and the staircase (turns over it) is
-##      cut by at least half against off.
+##   3. SMOOTH: with it on, a town on the drawn curve is as smooth as the curve it follows: every corner of its river
+##      sharper than `TURN_BAR_DEG` is the map curve's own corner (within `ON_OFFSET_BAR_M` of one), and the median
+##      town's sharpest turn is no sharper than the map curve's own in the same boxes. A corner within `ON_OFFSET_BAR_M`
+##      of where a drawn run ends is a join (past it the river is the town's own by design: the reach to its sea, Ruling
+##      FK item 1, aimed at the nearest sea cell) and is counted apart. Control: with it off, the raw trace's corners are
+##      not the map's. Until 2026-12-05 this bar read "the staircase is at least halved against off" and "the median
+##      turn is under 30 deg": both compare the MAP curve with the raw trace, not the town with what it follows; the
+##      map's quarter-cell spline has more corners over 30 deg than the D8 trace at 2 048 cells and its median sharpest
+##      turn there is over 30 deg, so they failed on the map's own corners (at 384 cells 64 of the 77 on-state corners
+##      were the map's; 4 more were two hairpins in the sea-reach splice, fixed the same day; the rest are towns that keep
+##      the raw trace by design). Measured in `docs/evidence/river-probe-bars-2026-12-05/`.
 ##   4. NO WATER BUILDINGS and no collapse: buildings per town move by under 25 % in the median.
 ##   5. THE FRAMES: City Viewer and map frames for four river towns, off and on, at the opening frame and at x4, and a deep
 ##      map frame where the town plan is drawn over the map; the combined PNG is `<out>/combined.png`.
@@ -110,18 +123,81 @@ func _measure(layout: Dictionary, s: Dictionary, runs: Array, gpm: float) -> Dic
 			worst = maxf(worst, best / gpm)
 		## OUTSTANDING 2(c): against the runs the map really draws only (a merged `parallel_of` run is not drawn).
 		worst_drawn = maxf(worst_drawn, (best_drawn if best_drawn < INF else 1.0e6) / gpm)
+	## The map curve's own corners inside the box (local metres): every drawn run's vertex near the settlement whose turn is
+	## over `TURN_BAR_DEG`. The town's river follows this curve (RR-T1), so it cannot be smoother than it; a layout corner
+	## within `ON_OFFSET_BAR_M` of one of these is the map's corner, not the layout's.
+	var map_corners: Array = []
+	var map_turn := 0.0
+	var map_bends: Array = []
+	var map_count := 0
+	## Where a drawn run ends near the town (local metres): past it the town's river is its own by design (Ruling FK
+	## item 1's reach to its sea, `river_to_sea`, aimed at the nearest sea cell; or the trunk it joins).
+	var map_ends: Array = []
+	for r in runs:
+		if not (r.has("widths") and not r.has("parallel_of")):
+			continue
+		var rp: PackedVector2Array = r["render_points"]
+		## A drawn run can carry no points (measured at 2 048 cells, seed 483920).
+		if rp.size() < 2:
+			continue
+		for e in [rp[0], rp[rp.size() - 1]]:
+			if e.distance_to(centre) < 6.0:
+				map_ends.append(pin + (e - centre) / gpm)
+		for i in range(1, rp.size() - 1):
+			if rp[i].distance_to(centre) >= 6.0:
+				continue
+			var lv := pin + (rp[i] - centre) / gpm
+			if lv.x < 0.0 or lv.y < 0.0 or lv.x > wm or lv.y > hm:
+				continue
+			var ma: Vector2 = rp[i] - rp[i - 1]
+			var mb: Vector2 = rp[i + 1] - rp[i]
+			if ma.length() / gpm < 0.5 or mb.length() / gpm < 0.5:
+				continue
+			var mt := rad_to_deg(absf(ma.angle_to(mb)))
+			map_turn = maxf(map_turn, mt)
+			if mt > 20.0:
+				map_bends.append([lv, mt])
+			## 1 degree under the bar for the match: the map's points are 32-bit and the layout's 64-bit metres, so the
+			## same corner reads 29.97 on the map and 30.0x in the town (seed 483920 #97 at 2 048 cells, measured).
+			if mt > TURN_BAR_DEG - 1.0:
+				map_corners.append(lv)
+			if mt > TURN_BAR_DEG:
+				map_count += 1
+	## The layout's turns, over the WHOLE polyline (a vertex counts where it stands inside the box): the river leaving the
+	## box and coming back is not a corner (reading only the in-box vertices joined the exit to the re-entry).
 	var turn := 0.0
 	var stairs := 0
-	for i in range(1, inside.size() - 1):
-		var a: Vector2 = inside[i] - inside[i - 1]
-		var b: Vector2 = inside[i + 1] - inside[i]
+	var own_stairs := 0
+	var joins := 0
+	for i in range(1, river.size() - 1):
+		var v: Vector2 = river[i]
+		if v.x < 0.0 or v.y < 0.0 or v.x > wm or v.y > hm:
+			continue
+		var a: Vector2 = river[i] - river[i - 1]
+		var b: Vector2 = river[i + 1] - river[i]
 		if a.length() < 0.5 or b.length() < 0.5:
 			continue
 		var t := rad_to_deg(absf(a.angle_to(b)))
 		turn = maxf(turn, t)
 		if t > TURN_BAR_DEG:
 			stairs += 1
-	return {"near_run": near_run, "near_drawn": near_drawn, "near_d": near_d, "offset": worst, "offset_drawn": worst_drawn, "turn": turn, "stairs": stairs, "n": inside.size(), "segs": segs.size()}
+			var mapped := false
+			for c in map_corners:
+				if v.distance_to(c) <= ON_OFFSET_BAR_M:
+					mapped = true
+					break
+			var at_end := false
+			for e in map_ends:
+				if v.distance_to(e) <= ON_OFFSET_BAR_M:
+					at_end = true
+					break
+			## Measured 2026-12-05: seed 640402 #81 at 384 cells turns 45.7 deg where the drawn run ends at the
+			## town and the reach to its sea starts; a join, not a staircase.
+			if not mapped and at_end:
+				joins += 1
+			elif not mapped:
+				own_stairs += 1
+	return {"near_run": near_run, "near_drawn": near_drawn, "near_d": near_d, "offset": worst, "offset_drawn": worst_drawn, "turn": turn, "stairs": stairs, "own_stairs": own_stairs, "joins": joins, "map_turn": map_turn, "map_stairs": map_count, "map_bends": map_bends, "n": inside.size(), "segs": segs.size()}
 
 func _drawn_count(rs: Array) -> Array:
 	var d := 0
@@ -232,7 +308,15 @@ func _ready() -> void:
 		if int(ma["segs"]) == 0:
 			continue
 		if rows.size() < 12 or OS.get_environment("RTOWN_LIST") != "":
-			print("  town #%d (%d,%d) nearest run drawn=%s at %.2f cells: offset off %.1f on %.1f m | turn off %.1f on %.1f | river vertices in box off %d on %d | river[0] off %s on %s" % [k, int(places[k]["x"]), int(places[k]["y"]), ma["near_drawn"], float(ma["near_d"]), float(ma["offset"]), float(mb["offset"]), float(ma["turn"]), float(mb["turn"]), int(ma["n"]), int(mb["n"]), (a["river"] as PackedVector2Array)[0], (b["river"] as PackedVector2Array)[0]])
+			print("  town #%d (%d,%d) nearest run drawn=%s at %.2f cells: offset off %.1f on %.1f m | turn off %.1f on %.1f | river vertices in box off %d on %d | corners off %d on %d, not the map's on %d; map corners %d, map turn %.1f | river[0] off %s on %s" % [k, int(places[k]["x"]), int(places[k]["y"]), ma["near_drawn"], float(ma["near_d"]), float(ma["offset"]), float(mb["offset"]), float(ma["turn"]), float(mb["turn"]), int(ma["n"]), int(mb["n"]), int(ma["stairs"]), int(mb["stairs"]), int(mb["own_stairs"]), int(mb["map_stairs"]), float(mb["map_turn"]), (a["river"] as PackedVector2Array)[0], (b["river"] as PackedVector2Array)[0]])
+		## A diagnostic, not a check: the raw polylines behind a corner the summary counts.
+		if str(k) in OS.get_environment("RTOWN_DUMP").split(","):
+			print("DUMP #%d wm %.1f hm %.1f pin %s keys %s" % [k, float(b["wm"]), float(b["hm"]), b.get("pin"), b.keys()])
+			print("DUMP river_on %s" % [b["river"]])
+			print("DUMP river_off %s" % [a["river"]])
+			print("DUMP map bends over 20 deg (local m, deg) %s" % [mb["map_bends"]])
+		if int(mb["own_stairs"]) > 0:
+			print("  OWN CORNERS town #%d (%d,%d): %d layout corners over %.0f deg not on a map corner (switch on); nearest run drawn=%s, offset on %.1f m, max turn on %.1f, map turn %.1f" % [k, int(places[k]["x"]), int(places[k]["y"]), int(mb["own_stairs"]), TURN_BAR_DEG, mb["near_drawn"], float(mb["offset"]), float(mb["turn"]), float(mb["map_turn"])])
 		if not bool(ma["near_drawn"]):
 			## The owner's question (2026-11-22): why does the map not draw this town's river? Order, discharge against
 			## the largest river's, and which gate dropped it (`widths` absent = no discharge reading on its own cells;
@@ -276,6 +360,12 @@ func _ready() -> void:
 	var on_turn: Array = []
 	var stairs_off := 0
 	var stairs_on := 0
+	var own_off := 0
+	var own_on := 0
+	var own_on_curve := 0
+	var joins_on := 0
+	var map_stairs := 0
+	var map_turn: Array = []
 	var kept: Array = []
 	var near := 0
 	var drawn_rows := 0
@@ -288,12 +378,22 @@ func _ready() -> void:
 		on_turn.append(float(r["on"]["turn"]))
 		stairs_off += int(r["off"]["stairs"])
 		stairs_on += int(r["on"]["stairs"])
+		own_off += int(r["off"]["own_stairs"])
+		own_on += int(r["on"]["own_stairs"])
+		joins_on += int(r["on"]["joins"])
+		## Only towns on the drawn curve: a town the map draws no water for, or one that keeps the raw path beside the sea or
+		## a drawn lake (`um_water_ctx_box_smooth`), follows the raw trace by design and is check 2's (ONE CURVE all towns).
+		if float(r["on"]["offset"]) <= ON_OFFSET_BAR_M:
+			own_on_curve += int(r["on"]["own_stairs"])
+		map_stairs += int(r["on"]["map_stairs"])
+		map_turn.append(float(r["on"]["map_turn"]))
 		if bool(r["off"]["near_drawn"]):
 			drawn_rows += 1
 			near += 1 if float(r["on"]["offset"]) <= ON_OFFSET_BAR_M else 0
 		kept.append(absf(float(r["bn"]) - float(r["bo"])) / maxf(1.0, float(r["bo"])))
 	print("  offset to the drawn river, per-town max (m): median off %.1f, on %.1f; towns on the curve (<= %.0f m): %d of %d" % [_median(off_off), _median(on_off), ON_OFFSET_BAR_M, near, rows.size()])
 	print("  sharpest turn: median off %.1f, on %.1f deg; staircase vertices over %.0f deg: off %d, on %d" % [_median(off_turn), _median(on_turn), TURN_BAR_DEG, stairs_off, stairs_on])
+	print("  the MAP curve's own: sharpest turn median %.1f deg, corners over %.0f deg in the boxes %d; layout corners not on a map corner: off %d, on %d (%d of them in towns on the curve); corners where a drawn run ends (a reach to the sea, a trunk joined), on %d" % [_median(map_turn), TURN_BAR_DEG, map_stairs, own_off, own_on, own_on_curve, joins_on])
 	print("  buildings moved by (median share): %.3f" % _median(kept))
 	_ok(float(near) >= 0.9 * float(drawn_rows), "ONE CURVE: at least 90%% of the towns beside a DRAWN river have it within %.0f m of the drawn river with the switch on (%d of %d; the others sit on a run the map merged into a heavier one)" % [ON_OFFSET_BAR_M, near, drawn_rows])
 	## OUTSTANDING 2(c), the edited bar: the towns on a merged `parallel_of` run now bind to the parent's drawn run, so the
@@ -301,8 +401,10 @@ func _ready() -> void:
 	print("  ALL river towns within %.0f m of a DRAWN run with the switch on: %d of %d" % [ON_OFFSET_BAR_M, near_all, rows.size()])
 	_ok(float(near_all) >= ALL_TOWNS_BAR * float(rows.size()), "ONE CURVE (all towns): at least %.0f%% of ALL river towns, merged-run towns included, have the river within %.0f m of a drawn run with the switch on (%d of %d)" % [ALL_TOWNS_BAR * 100.0, ON_OFFSET_BAR_M, near_all, rows.size()])
 	_ok(_median(off_off) > 50.0, "control: with it off the median town's river is over 50 m from the drawn river (%.1f m)" % _median(off_off))
-	_ok(_median(on_turn) < TURN_BAR_DEG, "SMOOTH: the median town's sharpest turn is under %.0f deg with it on (%.1f)" % [TURN_BAR_DEG, _median(on_turn)])
-	_ok(stairs_on * 2 <= stairs_off, "SMOOTH: the staircase is at least halved (%d -> %d vertices over %.0f deg)" % [stairs_off, stairs_on, TURN_BAR_DEG])
+	_ok(own_on_curve == 0, "SMOOTH: no town on the drawn curve has a corner over %.0f deg that is not the map curve's own (%d; all towns %d)" % [TURN_BAR_DEG, own_on_curve, own_on])
+	## 1 degree: a labelled judgement, the per-town maxima are read over the same boxes, so equal curves read equal.
+	_ok(_median(on_turn) <= _median(map_turn) + 1.0, "SMOOTH: the median town's sharpest turn is no sharper than the map curve's own (%.1f, map %.1f deg)" % [_median(on_turn), _median(map_turn)])
+	_ok(own_off > 0, "control: with it off the raw trace has corners the map curve does not (%d)" % own_off)
 	_ok(_median(kept) < 0.25, "nothing collapses: buildings move by under 25%% in the median (%.3f)" % _median(kept))
 
 	if _quick:
@@ -342,6 +444,11 @@ func _ready() -> void:
 			_app.open_city_viewer(k)
 			await _frames(12)
 			var cv = _app.city_viewer_window
+			## A shell whose scripts failed to load has no viewer: fail now, not at the watchdog 25 minutes on.
+			if cv == null:
+				_ok(false, "the City Viewer window exists (a shell script failed to load: see SCRIPT ERROR above)")
+				_finish()
+				return
 			cv.size = Vector2i(1560, 960)
 			cv.position = Vector2i(20, 20)
 			await _frames(8)
@@ -366,6 +473,10 @@ func _ready() -> void:
 				var rect := Rect2(cv._canvas.get_global_transform_with_canvas().origin + Vector2(cv.position), cv._canvas.size)
 				var im := await _shot(rect)
 				im.save_png(_out.path_join("town%d_cv_%s_z%d.png" % [k, state, int(z)]))
+				## 2026-12-05, measured on this count (15 levels a channel, every third pixel): the 2026-11-29 frames of a
+				## viewer whose look script failed to load (a dark plate with its pins) read 13 to 39 colours; drawn town
+				## plans read 107 to 187. 80 sits between them.
+				_ok(_distinct(im) > 80, "town #%d City Viewer frame (%s, x%d) drew a town plan (%d colours)" % [k, state, int(z), _distinct(im)])
 				cvs["%s_z%d" % [state, int(z)]] = im
 			cv.hide()
 			await _frames(4)

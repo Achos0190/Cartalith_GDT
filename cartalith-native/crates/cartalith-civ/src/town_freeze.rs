@@ -101,7 +101,10 @@ use crate::urban_adapter::{
 /// cell edges; with the
 /// switch off nothing moves (the eight fixtures laid out without it did not; the three bank towns' walls along their
 /// river moved), and a twelfth, the map-shore town walled, pins the sea path.
-pub const URBAN_RULES_VERSION: u32 = 12;
+/// `13` (2026-12-05, `OUTSTANDING_WORK.md` 2, with `urban_river_smooth` on): where the drawn curve runs on past the raw
+/// trace's end by less than the splice's gap, the river carried on to its sea joins where it first runs forward from
+/// the curve's end instead of doubling back to the raw end; with the switch off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 13;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).

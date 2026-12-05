@@ -219,6 +219,8 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// with `urban_river_smooth` on, where a sea-carried river or a merged `parallel_of` run is met, which no fixture does.
 /// v12 (TL-5, `urban_snap_inputs`) moves none of the twelve (each is laid out with the switch off) and adds the
 /// thirteenth, the bank river town with its inputs snapped to the digest's precision.
+/// v13 (2026-12-05, the sea reach's join) moves none of the thirteen: it acts only with `urban_river_smooth` on, where a
+/// drawn curve runs past a sea-carried river's raw end, which no fixture does.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
@@ -226,7 +228,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
     let want: (u32, [(&str, &str); 13]) = (
-        12,
+        13,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),

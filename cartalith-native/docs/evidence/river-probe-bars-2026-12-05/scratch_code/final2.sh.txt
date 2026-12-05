@@ -1,0 +1,13 @@
+#!/bin/bash
+S=C:/cw/rivprobe_scratch
+rm -f $S/out/final2_done
+bash $S/rt.sh f2_640402 --seed 640402 --quick
+bash $S/rt.sh f2_2048 --gw 2048 --gh 1536 --quick
+bash $S/rt.sh f2_384
+cp $S/dll_before.dll $S/target/debug/cartalith_godot.dll
+bash $S/rt.sh f2_mut_prefix --quick
+cp C:/cw/rivprobe_target/debug/cartalith_godot.dll $S/target/debug/cartalith_godot.dll
+mkdir -p $S/fonts_hold && mv $S/godot-project/fonts/Cinzel-Variable.ttf.import $S/fonts_hold/ && rm -rf $S/godot-project/.godot/imported/Cinzel-Variable.ttf-*
+bash $S/rt.sh f2_mut_cinzel
+rm -rf $S/godot-project/.godot && bash $S/sync.sh
+echo done > $S/out/final2_done

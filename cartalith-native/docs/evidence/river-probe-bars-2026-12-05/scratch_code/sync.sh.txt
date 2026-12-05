@@ -1,0 +1,13 @@
+#!/bin/bash
+# Sync the worktree's godot-project into the scratch root, seeded with the main tree's .godot and *.import files.
+set -e
+S=C:/cw/rivprobe_scratch
+M=C:/Users/Vincent/Cartalith_GDT/cartalith-native/godot-project
+W=C:/cw/wt_rivprobe/cartalith-native/godot-project
+mkdir -p $S/godot-project $S/target/debug
+if [ ! -d $S/godot-project/.godot ]; then cp -r $M/.godot $S/godot-project/.godot; fi
+(cd $W && tar cf - --exclude=.godot .) | (cd $S/godot-project && tar xf -)
+(cd $M && find . -name "*.import" -not -path "./.godot/*" | tar cf - -T -) | (cd $S/godot-project && tar xf -)
+sed -i 's/^config\/name=.*/config\/name="Cartalith rivprobe scratch"/' $S/godot-project/project.godot
+cp C:/cw/rivprobe_target/debug/cartalith_godot.dll $S/target/debug/cartalith_godot.dll
+mkdir -p $S/appdata $S/out

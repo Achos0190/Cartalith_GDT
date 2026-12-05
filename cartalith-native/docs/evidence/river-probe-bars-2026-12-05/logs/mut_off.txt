@@ -1,0 +1,254 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:282)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 153a7449deec
+ERROR: Couldn't open directory at path "C:/cw/rivprobe_scratch/app_mut_off/Godot/app_userdata/Cartalith rivprobe scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5385)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2844)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.9 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table (settlement_points) (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' table (settlement_points)' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: table (every town's layout context) (previous step 'markers: bank index' took 0.0 s)
+[INFO cartalith-gen] warm finished in 1.0 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 237 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 365 ms on the main thread
+
+== 1. the switch is live ==
+  PASS  urban_river_smooth is a registered parameter
+  PASS  urban_river_smooth is ON in the app's parameters (a new world)
+  PASS  the world has drawn rivers (593)
+  drawn strokes (widths, not parallel_of): off 470, on 470 (new 0); runs with parallel_of AND widths: off 0, on 0
+  PASS  NO PARALLEL DOUBLES: no parallel_of run carries a width, on or off (0, 0)
+  PASS  the switch only adds strokes (470 -> 470)
+
+== 2-4. one curve, smooth, nothing lost (every river town) ==
+[WARN cartalith-gen] town tid 1 took 6.17 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 6.16 s)
+[WARN cartalith-gen] town tid 1 took 2.10 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.09 s)
+  town #0 (14,57) nearest run drawn=true at 0.00 cells: offset off 383.0 on 383.0 m | turn off 45.0 on 45.0 | river vertices in box off 272 on 272 | corners off 1 on 1, not the map's on 1; map corners 0, map turn 6.1 | river[0] off (3942.4, 674.8) on (3942.4, 674.8)
+  OWN CORNERS town #0 (14,57): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 383.0 m, max turn on 45.0, map turn 6.1
+[WARN cartalith-gen] town tid 3 took 5.18 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.17 s)
+[WARN cartalith-gen] town tid 3 took 1.63 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.62 s)
+  town #2 (157,286) nearest run drawn=true at 0.00 cells: offset off 169.2 on 169.2 m | turn off 0.0 on 0.0 | river vertices in box off 275 on 275 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 18.5 | river[0] off (497.3, -1835.1) on (497.3, -1835.1)
+[WARN cartalith-gen] town tid 4 took 4.47 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.46 s)
+[WARN cartalith-gen] town tid 4 took 2.01 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 2.00 s)
+  town #3 (361,258) nearest run drawn=true at 0.09 cells: offset off 585.2 on 585.2 m | turn off 0.0 on 0.0 | river vertices in box off 308 on 308 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 29.9 | river[0] off (3391.1, 997.3) on (3391.1, 997.3)
+[WARN cartalith-gen] town tid 5 took 1.12 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.12 s)
+[WARN cartalith-gen] town tid 5 took 1.12 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.12 s)
+  town #4 (146,250) nearest run drawn=true at 0.00 cells: offset off 269.9 on 269.9 m | turn off 90.0 on 90.0 | river vertices in box off 499 on 499 | corners off 1 on 1, not the map's on 0; map corners 1, map turn 32.4 | river[0] off (2838.2, -673.5) on (2838.2, -673.5)
+  town #5 (45,102) nearest run drawn=true at 0.00 cells: offset off 539.2 on 539.2 m | turn off 45.0 on 45.0 | river vertices in box off 292 on 292 | corners off 1 on 1, not the map's on 1; map corners 0, map turn 10.1 | river[0] off (1687.0, -1116.3) on (1687.0, -1116.3)
+  OWN CORNERS town #5 (45,102): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 539.2 m, max turn on 45.0, map turn 10.1
+  town #6 (211,237) nearest run drawn=true at 0.00 cells: offset off 359.7 on 359.7 m | turn off 135.0 on 135.0 | river vertices in box off 284 on 284 | corners off 1 on 1, not the map's on 0; map corners 1, map turn 78.1 | river[0] off (1232.0, -844.5) on (1232.0, -844.5)
+  town #7 (23,117) nearest run drawn=true at 0.00 cells: offset off 332.2 on 332.2 m | turn off 45.0 on 45.0 | river vertices in box off 318 on 318 | corners off 1 on 1, not the map's on 1; map corners 0, map turn 10.7 | river[0] off (2973.9, 3370.2) on (2973.9, 3370.2)
+  OWN CORNERS town #7 (23,117): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 332.2 m, max turn on 45.0, map turn 10.7
+  town #8 (57,46) nearest run drawn=true at 0.30 cells: offset off 601.1 on 601.1 m | turn off 90.0 on 90.0 | river vertices in box off 185 on 185 | corners off 1 on 1, not the map's on 1; map corners 2, map turn 116.2 | river[0] off (2933.3, 625.0) on (2933.3, 625.0)
+  OWN CORNERS town #8 (57,46): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 601.1 m, max turn on 90.0, map turn 116.2
+[WARN cartalith-gen] town tid 10 took 5.03 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.02 s)
+[WARN cartalith-gen] town tid 10 took 1.78 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.77 s)
+  town #9 (137,235) nearest run drawn=true at 0.15 cells: offset off 334.4 on 334.4 m | turn off 0.0 on 0.0 | river vertices in box off 308 on 308 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 19.5 | river[0] off (596.7, 310.7) on (596.7, 310.7)
+  town #10 (52,67) nearest run drawn=true at 0.00 cells: offset off 144.3 on 144.3 m | turn off 45.0 on 45.0 | river vertices in box off 224 on 224 | corners off 1 on 1, not the map's on 1; map corners 0, map turn 15.9 | river[0] off (2958.4, 3355.6) on (2958.4, 3355.6)
+  OWN CORNERS town #10 (52,67): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 144.3 m, max turn on 45.0, map turn 15.9
+  town #11 (154,269) nearest run drawn=true at 0.26 cells: offset off 839.4 on 839.4 m | turn off 0.0 on 0.0 | river vertices in box off 373 on 373 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 14.6 | river[0] off (2042.1, -596.2) on (2042.1, -596.2)
+  town #12 (27,99) nearest run drawn=true at 0.00 cells: offset off 318.7 on 318.7 m | turn off 45.0 on 45.0 | river vertices in box off 348 on 348 | corners off 1 on 1, not the map's on 1; map corners 0, map turn 10.4 | river[0] off (4912.7, 767.0) on (4912.7, 767.0)
+  OWN CORNERS town #12 (27,99): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 318.7 m, max turn on 45.0, map turn 10.4
+  OWN CORNERS town #13 (5,97): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 309.4 m, max turn on 90.0, map turn 28.7
+  OWN CORNERS town #14 (15,35): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 125.6 m, max turn on 45.0, map turn 18.9
+[WARN cartalith-gen] town tid 18 took 1.99 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.98 s)
+  OWN CORNERS town #17 (220,263): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 142.0 m, max turn on 45.0, map turn 17.8
+  OWN CORNERS town #18 (239,266): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 527.7 m, max turn on 45.0, map turn 56.5
+  UNDRAWN town #18 (239,266): run order 3 own_order 1 discharge 74.76 (Q/Q_max 0.00531) cells 4 keys widths=false parallel_of=501
+[WARN cartalith-gen] town tid 20 took 2.53 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.53 s)
+[WARN cartalith-gen] town tid 20 took 2.55 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 2.55 s)
+[WARN cartalith-gen] town tid 21 took 5.52 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.51 s)
+[WARN cartalith-gen] town tid 21 took 1.99 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.98 s)
+  OWN CORNERS town #23 (284,111): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 242.6 m, max turn on 45.0, map turn 14.2
+  OWN CORNERS town #25 (344,190): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 85.6 m, max turn on 56.0, map turn 4.3
+  OWN CORNERS town #26 (35,47): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 444.1 m, max turn on 90.0, map turn 28.0
+  UNDRAWN town #26 (35,47): run order 3 own_order 1 discharge 30.17 (Q/Q_max 0.00214) cells 4 keys widths=false parallel_of=72
+  OWN CORNERS town #28 (255,91): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 397.6 m, max turn on 90.0, map turn 26.4
+  OWN CORNERS town #29 (15,4): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 857.3 m, max turn on 45.0, map turn 5.4
+  OWN CORNERS town #38 (9,55): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1521.2 m, max turn on 135.0, map turn 0.0
+  UNDRAWN town #40 (6,68): run order 3 own_order 3 discharge 98.77 (Q/Q_max 0.00701) cells 8 keys widths=false parallel_of=167
+  OWN CORNERS town #41 (7,42): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 571.1 m, max turn on 45.0, map turn 11.9
+  OWN CORNERS town #43 (15,112): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 396.1 m, max turn on 45.0, map turn 29.6
+  OWN CORNERS town #44 (148,256): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1135.6 m, max turn on 45.0, map turn 0.0
+  OWN CORNERS town #45 (153,263): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1413.1 m, max turn on 45.0, map turn 0.0
+  OWN CORNERS town #46 (20,33): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 957.6 m, max turn on 45.0, map turn 0.0
+  OWN CORNERS town #47 (224,242): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 312.1 m, max turn on 45.0, map turn 7.9
+  OWN CORNERS town #48 (18,100): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 123.9 m, max turn on 45.0, map turn 21.0
+  OWN CORNERS town #49 (21,67): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 625.2 m, max turn on 45.0, map turn 8.9
+  OWN CORNERS town #51 (2,64): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 352.4 m, max turn on 45.0, map turn 0.0
+  UNDRAWN town #51 (2,64): run order 4 own_order 3 discharge 14091.31 (Q/Q_max 1.00000) cells 8 keys widths=false parallel_of=26
+  OWN CORNERS town #52 (7,48): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 437.2 m, max turn on 45.0, map turn 10.5
+  OWN CORNERS town #53 (145,72): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 225.4 m, max turn on 45.0, map turn 9.3
+  OWN CORNERS town #55 (30,32): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 337.3 m, max turn on 45.0, map turn 9.0
+  OWN CORNERS town #59 (228,265): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 792.4 m, max turn on 45.0, map turn 44.5
+  OWN CORNERS town #60 (46,69): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 318.8 m, max turn on 90.0, map turn 42.5
+  OWN CORNERS town #62 (208,270): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 166.0 m, max turn on 45.0, map turn 16.3
+  OWN CORNERS town #63 (22,51): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 631.4 m, max turn on 45.0, map turn 61.1
+  OWN CORNERS town #64 (313,190): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 366.9 m, max turn on 49.9, map turn 17.9
+  OWN CORNERS town #65 (247,258): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 317.7 m, max turn on 45.0, map turn 22.0
+  OWN CORNERS town #67 (233,237): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1156.5 m, max turn on 45.0, map turn 0.0
+  OWN CORNERS town #69 (299,183): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 291.0 m, max turn on 45.0, map turn 10.0
+  OWN CORNERS town #70 (264,254): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 176.6 m, max turn on 45.0, map turn 0.0
+  UNDRAWN town #70 (264,254): run order 3 own_order 3 discharge 4088.45 (Q/Q_max 0.29014) cells 14 keys widths=false parallel_of=509
+  OWN CORNERS town #72 (150,245): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 504.7 m, max turn on 45.0, map turn 35.6
+  OWN CORNERS town #74 (362,269): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 358.6 m, max turn on 45.0, map turn 11.3
+  OWN CORNERS town #75 (244,263): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 702.1 m, max turn on 45.0, map turn 3.2
+  OWN CORNERS town #77 (255,253): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 445.2 m, max turn on 45.0, map turn 5.1
+  OWN CORNERS town #79 (175,152): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 142.7 m, max turn on 45.0, map turn 25.3
+  OWN CORNERS town #81 (326,197): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 108.5 m, max turn on 48.4, map turn 0.0
+  OWN CORNERS town #82 (226,236): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 475.2 m, max turn on 45.0, map turn 9.0
+  UNDRAWN town #83 (349,204): run order 2 own_order 1 discharge 112.39 (Q/Q_max 0.00798) cells 5 keys widths=false parallel_of=409
+  OWN CORNERS town #84 (254,266): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 561.6 m, max turn on 45.0, map turn 1.1
+  OWN CORNERS town #86 (140,240): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1178.7 m, max turn on 45.0, map turn 3.3
+  OWN CORNERS town #89 (172,281): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 564.6 m, max turn on 45.0, map turn 15.5
+  UNDRAWN town #89 (172,281): run order 3 own_order 2 discharge 75.80 (Q/Q_max 0.00538) cells 10 keys widths=false parallel_of=528
+  OWN CORNERS town #91 (58,83): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 482.4 m, max turn on 45.0, map turn 45.7
+  OWN CORNERS town #92 (11,238): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 229.9 m, max turn on 45.0, map turn 11.5
+  OWN CORNERS town #94 (85,201): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 225.4 m, max turn on 45.0, map turn 20.8
+  OWN CORNERS town #95 (251,107): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 368.9 m, max turn on 45.0, map turn 6.9
+  OWN CORNERS town #96 (274,89): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 796.1 m, max turn on 45.0, map turn 12.2
+  OWN CORNERS town #97 (56,88): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 716.2 m, max turn on 45.0, map turn 16.6
+  OWN CORNERS town #102 (45,49): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 504.3 m, max turn on 45.0, map turn 4.5
+  OWN CORNERS town #106 (251,237): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 811.3 m, max turn on 45.0, map turn 9.4
+  OWN CORNERS town #107 (11,121): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 334.1 m, max turn on 45.0, map turn 12.1
+  OWN CORNERS town #108 (277,99): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 461.0 m, max turn on 45.0, map turn 18.2
+  OWN CORNERS town #109 (42,121): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 580.0 m, max turn on 45.0, map turn 0.0
+  UNDRAWN town #109 (42,121): run order 2 own_order 1 discharge 377.74 (Q/Q_max 0.02681) cells 8 keys widths=false parallel_of=259
+  UNDRAWN town #110 (237,50): run order 3 own_order 2 discharge 1472.60 (Q/Q_max 0.10450) cells 6 keys widths=false parallel_of=53
+  OWN CORNERS town #114 (18,243): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 151.9 m, max turn on 45.0, map turn 20.2
+  OWN CORNERS town #116 (26,72): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 345.6 m, max turn on 90.0, map turn 58.1
+  OWN CORNERS town #118 (82,196): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 808.3 m, max turn on 45.0, map turn 29.6
+  UNDRAWN town #121 (215,242): run order 2 own_order 1 discharge 92.72 (Q/Q_max 0.00658) cells 5 keys widths=false parallel_of=481
+  OWN CORNERS town #122 (37,122): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 366.1 m, max turn on 135.0, map turn 152.6
+  OWN CORNERS town #123 (154,127): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 249.3 m, max turn on 45.0, map turn 20.5
+  OWN CORNERS town #125 (161,274): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 363.3 m, max turn on 45.0, map turn 16.2
+  OWN CORNERS town #126 (63,96): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 406.6 m, max turn on 45.0, map turn 10.3
+  OWN CORNERS town #127 (157,144): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 240.2 m, max turn on 45.0, map turn 8.8
+  OWN CORNERS town #133 (263,87): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 530.4 m, max turn on 45.0, map turn 7.1
+  OWN CORNERS town #134 (7,241): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 466.1 m, max turn on 45.0, map turn 5.2
+  OWN CORNERS town #138 (238,238): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 279.6 m, max turn on 45.0, map turn 80.6
+  OWN CORNERS town #139 (14,128): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 753.6 m, max turn on 45.0, map turn 2.9
+  OWN CORNERS town #141 (306,185): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 840.0 m, max turn on 45.0, map turn 8.3
+  OWN CORNERS town #143 (95,158): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1031.5 m, max turn on 45.0, map turn 0.0
+  OWN CORNERS town #146 (52,22): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1348.1 m, max turn on 45.0, map turn 0.0
+  OWN CORNERS town #147 (92,210): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 533.7 m, max turn on 135.0, map turn 91.1
+  UNDRAWN town #151 (4,23): run order 2 own_order 1 discharge 252.02 (Q/Q_max 0.01788) cells 4 keys widths=false parallel_of=26
+  UNDRAWN town #153 (183,188): run order 2 own_order 1 discharge 154.88 (Q/Q_max 0.01099) cells 6 keys widths=false parallel_of=375
+  OWN CORNERS town #154 (31,90): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 123.2 m, max turn on 45.0, map turn 21.6
+  OWN CORNERS town #156 (18,91): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 512.4 m, max turn on 135.0, map turn 154.6
+  OWN CORNERS town #157 (12,29): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 249.0 m, max turn on 45.0, map turn 29.4
+  UNDRAWN town #158 (168,88): run order 2 own_order 1 discharge 105.46 (Q/Q_max 0.00748) cells 4 keys widths=false parallel_of=180
+  OWN CORNERS town #159 (45,33): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1031.9 m, max turn on 45.0, map turn 0.0
+  OWN CORNERS town #161 (24,10): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 264.6 m, max turn on 45.0, map turn 11.4
+  UNDRAWN town #163 (68,38): run order 2 own_order 1 discharge 81.81 (Q/Q_max 0.00581) cells 4 keys widths=false parallel_of=72
+  OWN CORNERS town #168 (25,25): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 677.1 m, max turn on 45.0, map turn 1.7
+  OWN CORNERS town #169 (195,166): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 336.2 m, max turn on 45.0, map turn 5.7
+  OWN CORNERS town #170 (263,246): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 353.4 m, max turn on 45.0, map turn 25.8
+  OWN CORNERS town #171 (21,42): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 468.7 m, max turn on 135.0, map turn 143.3
+  OWN CORNERS town #172 (11,92): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 337.0 m, max turn on 90.0, map turn 26.5
+  UNDRAWN town #173 (267,111): run order 2 own_order 2 discharge 172.10 (Q/Q_max 0.01221) cells 6 keys widths=false parallel_of=246
+  OWN CORNERS town #175 (33,39): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1185.4 m, max turn on 45.0, map turn 0.0
+  OWN CORNERS town #179 (152,18): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 317.1 m, max turn on 44.7, map turn 4.3
+  OWN CORNERS town #180 (2,52): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 383.8 m, max turn on 45.0, map turn 8.2
+  OWN CORNERS town #186 (207,282): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 439.8 m, max turn on 45.0, map turn 6.8
+  OWN CORNERS town #188 (53,177): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 802.8 m, max turn on 45.0, map turn 0.0
+  OWN CORNERS town #189 (96,219): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 690.4 m, max turn on 90.0, map turn 26.3
+  OWN CORNERS town #191 (326,155): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 327.7 m, max turn on 45.0, map turn 0.0
+  UNDRAWN town #191 (326,155): run order 1 own_order 1 discharge 54.49 (Q/Q_max 0.00387) cells 7 keys widths=false parallel_of=328
+  OWN CORNERS town #192 (157,150): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 221.0 m, max turn on 45.0, map turn 19.8
+  OWN CORNERS town #195 (6,7): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 660.9 m, max turn on 45.0, map turn 0.0
+  UNDRAWN town #195 (6,7): run order 2 own_order 1 discharge 306.22 (Q/Q_max 0.02173) cells 12 keys widths=false parallel_of=26
+  OWN CORNERS town #199 (110,172): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 1191.4 m, max turn on 45.0, map turn 0.0
+  UNDRAWN town #200 (35,107): run order 2 own_order 1 discharge 138.78 (Q/Q_max 0.00985) cells 5 keys widths=false parallel_of=245
+  OWN CORNERS town #201 (316,173): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 383.5 m, max turn on 45.0, map turn 10.9
+  OWN CORNERS town #204 (94,78): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 134.4 m, max turn on 37.9, map turn 0.0
+  UNDRAWN town #204 (94,78): run order 1 own_order 1 discharge 68.74 (Q/Q_max 0.00488) cells 9 keys widths=false parallel_of=170
+  UNDRAWN town #206 (225,221): run order 2 own_order 1 discharge 622.57 (Q/Q_max 0.04418) cells 7 keys widths=false parallel_of=394
+  OWN CORNERS town #208 (40,56): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 442.1 m, max turn on 45.0, map turn 0.4
+  UNDRAWN town #208 (40,56): run order 2 own_order 1 discharge 117.48 (Q/Q_max 0.00834) cells 12 keys widths=false parallel_of=125
+  OWN CORNERS town #209 (27,39): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 424.0 m, max turn on 90.0, map turn 65.0
+  UNDRAWN town #211 (204,239): run order 2 own_order 1 discharge 94.12 (Q/Q_max 0.00668) cells 12 keys widths=false parallel_of=488
+  OWN CORNERS town #213 (374,245): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 774.5 m, max turn on 45.0, map turn 16.2
+  OWN CORNERS town #215 (249,232): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 426.4 m, max turn on 45.0, map turn 39.6
+  OWN CORNERS town #216 (87,115): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 633.7 m, max turn on 45.0, map turn 8.5
+  OWN CORNERS town #217 (31,22): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 870.8 m, max turn on 45.0, map turn 12.0
+  OWN CORNERS town #218 (244,233): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 411.2 m, max turn on 45.0, map turn 6.6
+  UNDRAWN town #218 (244,233): run order 2 own_order 2 discharge 762.47 (Q/Q_max 0.05411) cells 8 keys widths=false parallel_of=441
+  OWN CORNERS town #221 (253,220): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 637.1 m, max turn on 135.0, map turn 78.6
+  OWN CORNERS town #229 (26,56): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 700.8 m, max turn on 45.0, map turn 58.0
+  OWN CORNERS town #230 (216,228): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 237.7 m, max turn on 45.0, map turn 7.7
+  UNDRAWN town #233 (240,245): run order 2 own_order 2 discharge 126.58 (Q/Q_max 0.00898) cells 7 keys widths=false parallel_of=479
+  OWN CORNERS town #235 (39,28): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 649.0 m, max turn on 45.0, map turn 17.7
+  OWN CORNERS town #236 (239,272): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 671.1 m, max turn on 45.0, map turn 0.0
+  UNDRAWN town #236 (239,272): run order 2 own_order 2 discharge 448.94 (Q/Q_max 0.03186) cells 9 keys widths=false parallel_of=550
+  STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 218; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m
+  NOTE: 0 stream towns in this world: the in-app stream measurements need a world with at least two
+  218 river towns measured, 25 of them beside a river the map does not draw (no channel width, or a parallel run)
+  PASS  at least ten river towns measured (silently empty is a failure)
+  offset to the drawn river, per-town max (m): median off 371.4, on 371.4; towns on the curve (<= 30 m): 2 of 218
+  sharpest turn: median off 45.0, on 45.0 deg; staircase vertices over 30 deg: off 123, on 123
+  the MAP curve's own: sharpest turn median 10.7 deg, corners over 30 deg in the boxes 57; layout corners not on a map corner: off 108, on 108 (0 of them in towns on the curve)
+  buildings moved by (median share): 0.000
+  FAIL  ONE CURVE: at least 90% of the towns beside a DRAWN river have it within 30 m of the drawn river with the switch on (2 of 193; the others sit on a run the map merged into a heavier one)
+  ALL river towns within 30 m of a DRAWN run with the switch on: 2 of 218
+  FAIL  ONE CURVE (all towns): at least 85% of ALL river towns, merged-run towns included, have the river within 30 m of a drawn run with the switch on (2 of 218)
+  PASS  control: with it off the median town's river is over 50 m from the drawn river (371.4 m)
+  PASS  SMOOTH: no town on the drawn curve has a corner over 30 deg that is not the map curve's own (0; all towns 108)
+  FAIL  SMOOTH: the median town's sharpest turn is no sharper than the map curve's own (45.0, map 10.7 deg)
+  PASS  control: with it off the raw trace has corners the map curve does not (108)
+  PASS  nothing collapses: buildings move by under 25% in the median (0.000)
+RESULT: FAIL (3 failed) checks=13
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+rc 1

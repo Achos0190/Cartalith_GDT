@@ -1,0 +1,163 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:282)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 153a7449deec
+ERROR: Couldn't open directory at path "C:/cw/rivprobe_scratch/app_seed_300125/Godot/app_userdata/Cartalith rivprobe scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5385)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2844)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.4 s)
+[INFO cartalith-gen] [generate +0.4 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.2 s)
+[INFO cartalith-gen] [generate +0.8 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.9 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table (settlement_points) (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' table (settlement_points)' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: table (every town's layout context) (previous step 'markers: bank index' took 0.0 s)
+[INFO cartalith-gen] warm finished in 1.4 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 237 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 452 ms on the main thread
+
+== 1. the switch is live ==
+  PASS  urban_river_smooth is a registered parameter
+  PASS  urban_river_smooth is ON in the app's parameters (a new world)
+  PASS  the world has drawn rivers (555)
+  drawn strokes (widths, not parallel_of): off 415, on 415 (new 0); runs with parallel_of AND widths: off 0, on 0
+  PASS  NO PARALLEL DOUBLES: no parallel_of run carries a width, on or off (0, 0)
+  PASS  the switch only adds strokes (415 -> 415)
+
+== 2-4. one curve, smooth, nothing lost (every river town) ==
+[WARN cartalith-gen] town tid 1 took 8.40 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 8.39 s)
+[WARN cartalith-gen] town tid 1 took 3.91 s in a batch of 1 (overrides 0.00 s, context 0.03 s, callback 3.88 s)
+  town #0 (9,7) nearest run drawn=true at 0.00 cells: offset off 175.6 on 0.0 m | turn off 45.0 on 30.9 | river vertices in box off 343 on 400 | corners off 1 on 1, not the map's on 0; map corners 1, map turn 30.9 | river[0] off (2494.8, 2544.8) on (4278.1, 3487.6)
+[WARN cartalith-gen] town tid 2 took 4.25 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.24 s)
+[WARN cartalith-gen] town tid 2 took 5.55 s in a batch of 1 (overrides 0.00 s, context 0.02 s, callback 5.53 s)
+  town #1 (40,104) nearest run drawn=true at 0.00 cells: offset off 801.0 on 801.0 m | turn off 0.8 on 0.8 | river vertices in box off 226 on 226 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 28.8 | river[0] off (850.0, -523.3) on (850.0, -523.3)
+[WARN cartalith-gen] town tid 3 took 4.71 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 4.71 s)
+[WARN cartalith-gen] town tid 3 took 5.16 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 5.16 s)
+  town #2 (120,209) nearest run drawn=false at 0.00 cells: offset off 266.0 on 294.9 m | turn off 45.3 on 45.3 | river vertices in box off 168 on 168 | corners off 1 on 1, not the map's on 1; map corners 0, map turn 0.0 | river[0] off (-1233.3, 2708.3) on (-1233.3, 2708.3)
+  OWN CORNERS town #2 (120,209): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 294.9 m, max turn on 45.3, map turn 0.0
+  UNDRAWN town #2 (120,209): run order 1 own_order 1 discharge 29.54 (Q/Q_max 0.00387) cells 4 keys widths=false parallel_of=330
+[WARN cartalith-gen] town tid 4 took 1.42 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.41 s)
+[WARN cartalith-gen] town tid 4 took 1.42 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.42 s)
+  town #3 (119,248) nearest run drawn=true at 0.00 cells: offset off 26.3 on 0.1 m | turn off 45.0 on 46.1 | river vertices in box off 136 on 294 | corners off 1 on 1, not the map's on 0; map corners 1, map turn 46.1 | river[0] off (-915.3, 3722.0) on (-975.0, 4041.8)
+[WARN cartalith-gen] town tid 5 took 3.87 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 3.86 s)
+[WARN cartalith-gen] town tid 5 took 6.03 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 6.02 s)
+  town #4 (102,134) nearest run drawn=true at 0.04 cells: offset off 606.9 on 0.1 m | turn off 0.0 on 78.3 | river vertices in box off 309 on 413 | corners off 0 on 2, not the map's on 0; map corners 2, map turn 78.4 | river[0] off (1279.7, -620.0) on (3787.0, -677.7)
+[WARN cartalith-gen] town tid 6 took 1.00 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.00 s)
+  town #5 (304,180) nearest run drawn=true at 0.00 cells: offset off 136.1 on 0.1 m | turn off 0.0 on 38.0 | river vertices in box off 242 on 497 | corners off 0 on 1, not the map's on 0; map corners 1, map turn 38.0 | river[0] off (3446.7, -394.9) on (4614.3, -358.1)
+  town #6 (367,149) nearest run drawn=true at 0.41 cells: offset off 855.0 on 0.1 m | turn off 45.0 on 3.4 | river vertices in box off 354 on 364 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 3.4 | river[0] off (5250.8, 2381.2) on (5250.8, 2381.2)
+  town #7 (366,286) nearest run drawn=true at 0.47 cells: offset off 977.8 on 0.1 m | turn off 45.0 on 6.6 | river vertices in box off 518 on 506 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 6.6 | river[0] off (-203.3, 1710.0) on (-1204.9, 437.9)
+  town #8 (12,110) nearest run drawn=true at 0.00 cells: offset off 271.0 on 0.0 m | turn off 0.0 on 9.5 | river vertices in box off 141 on 274 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 9.5 | river[0] off (-1288.8, 2849.7) on (-1643.3, 3303.0)
+[WARN cartalith-gen] town tid 10 took 1.14 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.14 s)
+[WARN cartalith-gen] town tid 10 took 1.18 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.18 s)
+  town #9 (57,66) nearest run drawn=false at 0.00 cells: offset off 557.7 on 0.1 m | turn off 0.0 on 4.9 | river vertices in box off 378 on 387 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 4.9 | river[0] off (2432.5, -1275.9) on (2540.6, -1772.4)
+  UNDRAWN town #9 (57,66): run order 4 own_order 1 discharge 4.05 (Q/Q_max 0.00053) cells 5 keys widths=false parallel_of=12
+  town #10 (90,167) nearest run drawn=true at 0.00 cells: offset off 0.0 on 0.0 m | turn off 0.0 on 0.0 | river vertices in box off 132 on 313 | corners off 0 on 0, not the map's on 0; map corners 0, map turn 0.0 | river[0] off (-1036.6, 625.0) on (-1977.7, 625.0)
+  town #11 (23,93) nearest run drawn=true at 0.00 cells: offset off 456.6 on 0.0 m | turn off 45.0 on 2.8 | river vertices in box off 278 on 97 | corners off 1 on 0, not the map's on 0; map corners 0, map turn 2.8 | river[0] off (1724.0, -944.5) on (4456.0, 1665.4)
+[WARN cartalith-gen] town tid 13 took 1.34 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.33 s)
+[WARN cartalith-gen] town tid 13 took 5.76 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 5.74 s)
+[WARN cartalith-gen] town tid 15 took 4.94 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 4.93 s)
+[WARN cartalith-gen] town tid 15 took 4.86 s in a batch of 1 (overrides 0.00 s, context 0.02 s, callback 4.84 s)
+  UNDRAWN town #14 (18,272): run order 3 own_order 1 discharge 913.69 (Q/Q_max 0.11965) cells 5 keys widths=false parallel_of=399
+  OWN CORNERS town #15 (335,143): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 43.6 m, max turn on 67.2, map turn 2.6
+  UNDRAWN town #21 (44,281): run order 3 own_order 1 discharge 1970.92 (Q/Q_max 0.25811) cells 13 keys widths=false parallel_of=399
+  UNDRAWN town #25 (355,171): run order 3 own_order 3 discharge 1457.27 (Q/Q_max 0.19084) cells 17 keys widths=false parallel_of=242
+  UNDRAWN town #44 (375,151): run order 3 own_order 1 discharge 475.86 (Q/Q_max 0.06232) cells 14 keys widths=false parallel_of=226
+  UNDRAWN town #49 (16,11): run order 3 own_order 1 discharge 110.88 (Q/Q_max 0.01452) cells 4 keys widths=false parallel_of=7
+[WARN cartalith-gen] town tid 53 took 1.13 s in a batch of 1 (overrides 0.00 s, context 0.00 s, callback 1.12 s)
+  UNDRAWN town #65 (197,173): run order 2 own_order 1 discharge 417.26 (Q/Q_max 0.05464) cells 4 keys widths=false parallel_of=214
+  UNDRAWN town #68 (376,264): run order 3 own_order 1 discharge 134.55 (Q/Q_max 0.01762) cells 4 keys widths=false parallel_of=376
+  UNDRAWN town #78 (116,264): run order 2 own_order 1 discharge 183.78 (Q/Q_max 0.02407) cells 6 keys widths=false parallel_of=489
+  UNDRAWN town #79 (47,104): run order 2 own_order 1 discharge 115.81 (Q/Q_max 0.01517) cells 12 keys widths=false parallel_of=12
+[WARN cartalith-gen] town tid 85 took 1.99 s in a batch of 1 (overrides 0.00 s, context 0.01 s, callback 1.98 s)
+  OWN CORNERS town #90 (11,93): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 177.4 m, max turn on 37.5, map turn 4.0
+  UNDRAWN town #91 (355,157): run order 3 own_order 3 discharge 1457.27 (Q/Q_max 0.19084) cells 17 keys widths=false parallel_of=242
+  UNDRAWN town #98 (66,104): run order 3 own_order 1 discharge 43.38 (Q/Q_max 0.00568) cells 8 keys widths=false parallel_of=91
+  OWN CORNERS town #99 (71,147): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 287.7 m, max turn on 75.3, map turn 4.3
+  UNDRAWN town #102 (128,144): run order 3 own_order 1 discharge 92.32 (Q/Q_max 0.01209) cells 12 keys widths=false parallel_of=166
+  UNDRAWN town #110 (356,273): run order 3 own_order 1 discharge 1974.37 (Q/Q_max 0.25856) cells 11 keys widths=false parallel_of=375
+  UNDRAWN town #115 (184,20): run order 3 own_order 1 discharge 27.57 (Q/Q_max 0.00361) cells 9 keys widths=false parallel_of=44
+  UNDRAWN town #117 (380,281): run order 3 own_order 1 discharge 3699.13 (Q/Q_max 0.48443) cells 5 keys widths=false parallel_of=376
+  UNDRAWN town #119 (359,163): run order 3 own_order 3 discharge 1457.27 (Q/Q_max 0.19084) cells 17 keys widths=false parallel_of=242
+  UNDRAWN town #130 (346,240): run order 2 own_order 1 discharge 73.60 (Q/Q_max 0.00964) cells 4 keys widths=false parallel_of=397
+  UNDRAWN town #144 (220,236): run order 2 own_order 2 discharge 268.72 (Q/Q_max 0.03519) cells 8 keys widths=false parallel_of=405
+  UNDRAWN town #149 (355,254): run order 2 own_order 1 discharge 441.81 (Q/Q_max 0.05786) cells 6 keys widths=false parallel_of=379
+  UNDRAWN town #168 (329,251): run order 2 own_order 1 discharge 228.26 (Q/Q_max 0.02989) cells 5 keys widths=false parallel_of=436
+  UNDRAWN town #173 (4,8): run order 2 own_order 1 discharge 62.35 (Q/Q_max 0.00817) cells 8 keys widths=false parallel_of=30
+  UNDRAWN town #192 (27,269): run order 2 own_order 1 discharge 226.31 (Q/Q_max 0.02964) cells 6 keys widths=false parallel_of=449
+  UNDRAWN town #199 (104,124): run order 2 own_order 1 discharge 81.53 (Q/Q_max 0.01068) cells 4 keys widths=false parallel_of=160
+  UNDRAWN town #200 (86,285): run order 2 own_order 2 discharge 186.75 (Q/Q_max 0.02446) cells 4 keys widths=false parallel_of=526
+  OWN CORNERS town #215 (17,91): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 347.5 m, max turn on 45.0, map turn 0.0
+  UNDRAWN town #215 (17,91): run order 1 own_order 1 discharge 196.91 (Q/Q_max 0.02579) cells 11 keys widths=false parallel_of=96
+  OWN CORNERS town #216 (299,245): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=false, offset on 304.2 m, max turn on 44.7, map turn 0.0
+  UNDRAWN town #216 (299,245): run order 1 own_order 1 discharge 20.41 (Q/Q_max 0.00267) cells 5 keys widths=false parallel_of=406
+  OWN CORNERS town #219 (27,113): 1 layout corners over 30 deg not on a map corner (switch on); nearest run drawn=true, offset on 163.7 m, max turn on 44.2, map turn 1.9
+  UNDRAWN town #223 (330,198): run order 2 own_order 2 discharge 322.09 (Q/Q_max 0.04218) cells 7 keys widths=false parallel_of=303
+  UNDRAWN town #226 (363,167): run order 2 own_order 1 discharge 163.91 (Q/Q_max 0.02146) cells 4 keys widths=false parallel_of=242
+  UNDRAWN town #229 (44,264): run order 2 own_order 1 discharge 174.41 (Q/Q_max 0.02284) cells 4 keys widths=false parallel_of=467
+  STREAM TOWNS (river_w <= 5.5 m with the switch on): 0 of 218; with a quay street off 0, on 0; with a harbour off 0, on 0; river width median off nan m, on nan m
+  NOTE: 0 stream towns in this world: the in-app stream measurements need a world with at least two
+  218 river towns measured, 31 of them beside a river the map does not draw (no channel width, or a parallel run)
+  PASS  at least ten river towns measured (silently empty is a failure)
+  offset to the drawn river, per-town max (m): median off 431.2, on 0.1; towns on the curve (<= 30 m): 177 of 218
+  sharpest turn: median off 45.0, on 15.3 deg; staircase vertices over 30 deg: off 126, on 98
+  the MAP curve's own: sharpest turn median 16.5 deg, corners over 30 deg in the boxes 95; layout corners not on a map corner: off 119, on 7 (0 of them in towns on the curve)
+  buildings moved by (median share): 0.118
+  PASS  ONE CURVE: at least 90% of the towns beside a DRAWN river have it within 30 m of the drawn river with the switch on (177 of 187; the others sit on a run the map merged into a heavier one)
+  ALL river towns within 30 m of a DRAWN run with the switch on: 203 of 218
+  PASS  ONE CURVE (all towns): at least 85% of ALL river towns, merged-run towns included, have the river within 30 m of a drawn run with the switch on (203 of 218)
+  PASS  control: with it off the median town's river is over 50 m from the drawn river (431.2 m)
+  PASS  SMOOTH: no town on the drawn curve has a corner over 30 deg that is not the map curve's own (0; all towns 7)
+  PASS  SMOOTH: the median town's sharpest turn is no sharper than the map curve's own (15.3, map 16.5 deg)
+  PASS  control: with it off the raw trace has corners the map curve does not (119)
+  PASS  nothing collapses: buildings move by under 25% in the median (0.118)
+RESULT: PASS (0 failed) checks=13
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+rc 0
