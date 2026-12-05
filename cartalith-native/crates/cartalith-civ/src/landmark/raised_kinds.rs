@@ -638,3 +638,103 @@ pub(super) fn pool_monument(c: &Ctx<'_>) -> Option<Pool> {
     p.terms.push((MONUMENT_TERMS[0].0, MONUMENT_TERMS[0].1, t));
     Some(p)
 }
+
+// ===========================================================================
+// Pilgrimage site (design section 6)
+// ===========================================================================
+
+/// **Category C [judgement].** A faith draws pilgrims to a place only if at least this many of its
+/// towns lie within reach.
+pub(super) const PILGRIM_MIN_TOWNS: usize = 3;
+/// **Category C [judgement].** Ten days' walk at a pilgrim's 20-30 km a day (the Camino de Santiago's
+/// stages, [recalled]).
+pub(super) const PILGRIM_REACH_KM: f64 = 250.0;
+/// **Category C [judgement].** At least one adherent town farther than a day's walk: a journey, not an
+/// errand.
+pub(super) const PILGRIM_JOURNEY_KM: f64 = 25.0;
+/// **Category C [judgement].** Pilgrims need a road: a way cell within this.
+pub(super) const PILGRIM_ROAD_KM: f64 = 5.0;
+/// Pilgrimage's one term: research section 13's gravity over the faith's own towns (Category B form,
+/// `GRAVITY_BETA`).
+pub(super) const PILGRIM_TERMS: [(&str, f64); 1] = [("pilgrim gravity", 1.0)];
+/// The sacred kinds a pilgrimage may promote: every kind that is a faith's sacred place. All are
+/// placed before Pilgrimage site in `generate`'s order (Cultural class, table order; the row sits
+/// after Ceremonial site), which `the_kind_table_matches_the_research_and_the_design` relies on.
+pub(super) const PILGRIM_BASES: [&str; 5] = ["shrine", "sacred_mountain", "sacred_grove", "ceremonial_site", "temple"];
+
+/// §29's **Pilgrimage site** (`CULTURAL_LANDMARKS_DESIGN.md` section 6): not a new place but a role a
+/// sacred place takes on. Of the sacred landmarks already placed this run (`placed`, N4), each faith
+/// promotes the one its towns travel to, as an **overlay** on that cell.
+///
+/// A placed sacred landmark S in faction F's land (faith R, by `religion_label`) is eligible when R
+/// has at least [`PILGRIM_MIN_TOWNS`] towns (rank Town or above) within [`PILGRIM_REACH_KM`], one of
+/// them farther than [`PILGRIM_JOURNEY_KM`], and a way passes within [`PILGRIM_ROAD_KM`]. The choice
+/// is by pilgrim gravity, **one per faith** (`Pool::group`). Adherent towns are read from territory
+/// and faith now; the saved belief shares are the later upgrade (Ruling IW Q7). `None` without
+/// territory, faiths or settlements. Never places off a placed base's cell.
+pub(super) fn pool_pilgrimage(c: &Ctx<'_>, placed: &[Landmark]) -> Option<Pool> {
+    let territory = c.territory?;
+    let sites = c.inp.civ_sites;
+    if c.inp.faiths.is_empty() || sites.is_empty() {
+        return None;
+    }
+    let (gw, gh, n) = (c.inp.gw, c.inp.gh, c.n);
+    let cell = if c.cell_km > 0.0 { c.cell_km } else { 1.0 };
+    let way_d = c.ways.as_ref().map(|g| chamfer(gw, gh, (0..n).filter(|&i| g.ways_here[i] > 0).map(|i| (i, 0))).0);
+    let towns: Vec<(&CivSite, &str)> = sites
+        .iter()
+        .filter(|s| s.x < gw && s.y < gh && (city_or_above(s.kind) || s.kind == crate::SettlementKind::Town))
+        .filter_map(|s| faith_of(c, s.faction).filter(|f| !matches!(f.religion.as_str(), "" | "none")).map(|f| (s, f.religion_label.as_str())))
+        .collect();
+    let mut p = Pool::new();
+    p.overlay = true;
+    let mut t: Vec<f32> = Vec::new();
+    for lm in placed.iter().filter(|l| PILGRIM_BASES.contains(&l.kind.as_str())) {
+        let i = lm.y * gw + lm.x;
+        if i >= n {
+            continue;
+        }
+        let Some(faith) = faith_of(c, territory[i]).filter(|f| !matches!(f.religion.as_str(), "" | "none")) else {
+            p.rejected_constraint += 1;
+            continue;
+        };
+        let mut reach: Vec<(f64, &CivSite)> = towns
+            .iter()
+            .filter(|(_, r)| *r == faith.religion_label)
+            .map(|(s, _)| {
+                let (dx, dy) = (s.x as f64 - lm.x as f64, s.y as f64 - lm.y as f64);
+                ((dx * dx + dy * dy).sqrt() * cell, *s)
+            })
+            .filter(|(d, _)| *d <= PILGRIM_REACH_KM)
+            .collect();
+        reach.sort_by(|a, b| a.0.total_cmp(&b.0).then(a.1.tid.cmp(&b.1.tid)));
+        let road = way_d.as_ref().map(|w| (w[i] as f64) * cell);
+        let far = reach.last().copied();
+        let ok = reach.len() >= PILGRIM_MIN_TOWNS
+            && far.is_some_and(|(d, _)| d > PILGRIM_JOURNEY_KM)
+            && road.is_some_and(|d| d <= PILGRIM_ROAD_KM.max(cell));
+        let Some((far_d, far_s)) = far.filter(|_| ok) else {
+            p.rejected_constraint += 1;
+            continue;
+        };
+        let gravity: f64 = reach
+            .iter()
+            .map(|(d, s)| if s.population.is_finite() && s.population > 0.0 { s.population / d.max(cell).powf(GRAVITY_BETA) } else { 0.0 })
+            .sum();
+        let base = lm.label.as_deref().or_else(|| kind_spec(&lm.kind).map(|k| k.label)).unwrap_or(lm.kind.as_str());
+        let facts = vec![
+            format!("the place {} towns of {} travel to", reach.len(), faith.religion_label),
+            format!("a {} in the land of {}", base, faith.faction_name),
+            format!("the farthest, {}, is {} away", far_s.name, fmt_km(far_d)),
+            format!("a way {} away", fmt_km(road.unwrap_or(0.0))),
+        ];
+        p.cands.push(Cand { i, x: lm.x, y: lm.y, facts });
+        // One per faith: the group is the faith's label, hashed (FNV-1a) to the walk's u64.
+        p.group.push(faith.religion_label.bytes().fold(0xcbf2_9ce4_8422_2325u64, |h, b| (h ^ b as u64).wrapping_mul(0x100_0000_01b3)));
+        p.label.push(None);
+        p.figure.push(None);
+        t.push(gravity as f32);
+    }
+    p.terms.push((PILGRIM_TERMS[0].0, PILGRIM_TERMS[0].1, t));
+    Some(p)
+}

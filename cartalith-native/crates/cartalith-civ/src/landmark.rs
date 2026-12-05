@@ -454,10 +454,6 @@ pub fn kinds() -> &'static [LandmarkKindSpec] {
         LandmarkKindSpec { key: "temple", label: "Temple", family: F::Cultural, class: C::Cultural, default_cap: 16, needs_viewshed: true, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "sacred_grove", label: "Sacred grove", family: F::Cultural, class: C::Cultural, default_cap: 12, needs_viewshed: false, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "sacred_mountain", label: "Sacred mountain", family: F::Cultural, class: C::Cultural, default_cap: 6, needs_viewshed: true, buildable: true, not_built: "" },
-        // Not built: a pilgrimage is a journey to a shrine, and a landmark chosen from landmarks
-        // placed in the same pass would need the pass to feed one kind's placements to another.
-        LandmarkKindSpec { key: "pilgrimage_site", label: "Pilgrimage site", family: F::Cultural, class: C::Cultural, default_cap: 8, needs_viewshed: false, buildable: false,
-            not_built: "A pilgrimage leads to a shrine or a sacred mountain, and the generator places each landmark kind independently, so it cannot yet choose the ones people travel to. Shrines and sacred mountains are placed." },
         // Built 2026-12-06 (Ruling IW CL-2, `raised_kinds::pool_tomb`): the founder of a city, the name
         // generated from the city's `tid` in its faction's culture and flagged as generated (Q2).
         LandmarkKindSpec { key: "tomb", label: "Tomb", family: F::Cultural, class: C::Cultural, default_cap: 12, needs_viewshed: true, buildable: true, not_built: "" },
@@ -466,6 +462,10 @@ pub fn kinds() -> &'static [LandmarkKindSpec] {
         // outcome stays free text (SP-4 section 5) and is never read.
         LandmarkKindSpec { key: "monument", label: "Monument", family: F::Cultural, class: C::Cultural, default_cap: 12, needs_viewshed: false, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "ceremonial_site", label: "Ceremonial site", family: F::Cultural, class: C::Cultural, default_cap: 10, needs_viewshed: false, buildable: true, not_built: "" },
+        // Built 2026-12-06 (Ruling IW CL-4, `raised_kinds::pool_pilgrimage`): each faith promotes one
+        // sacred place already placed this run to the one its towns travel to. **Declared after
+        // Ceremonial site on purpose** (design N4): every sacred kind it may promote is placed before it.
+        LandmarkKindSpec { key: "pilgrimage_site", label: "Pilgrimage site", family: F::Cultural, class: C::Cultural, default_cap: 8, needs_viewshed: false, buildable: true, not_built: "" },
         // ---------------- Historical (6) ----------------
         // Built 2026-11-12 by `temporal_kinds::pool_ruin`, reading the collapse flags
         // `project_bridge` now persists (`TimelineYearDto::collapse_flags`), which was the missing
@@ -1999,6 +1999,8 @@ impl Needs {
             "tomb" => (false, false, true, false, true),
             // Monument reads the battles, the history and the settlements: no raster.
             "monument" => (false, false, false, false, false),
+            // Pilgrimage site reads the placed landmarks, the settlements and the way grid.
+            "pilgrimage_site" => (false, false, false, false, true),
             "sacred_grove" => (false, false, false, false, true),
             "shrine" => (false, false, false, true, false),
             "ceremonial_site" => (false, false, true, true, false),
@@ -6225,7 +6227,7 @@ fn pool_ancient_road(c: &Ctx<'_>) -> Option<Pool> {
 
 /// The one place a key becomes a detector. A key with no arm here is not
 /// buildable, and [`kinds`] must say so.
-fn detect(key: &str, c: &Ctx<'_>, _placed: &[Landmark]) -> Option<Pool> {
+fn detect(key: &str, c: &Ctx<'_>, placed: &[Landmark]) -> Option<Pool> {
     match key {
         "waterfall" => pool_waterfall(c),
         "spring" => pool_spring(c),
@@ -6287,6 +6289,7 @@ fn detect(key: &str, c: &Ctx<'_>, _placed: &[Landmark]) -> Option<Pool> {
         "temple" => raised_kinds::pool_temple(c),
         "tomb" => raised_kinds::pool_tomb(c),
         "monument" => raised_kinds::pool_monument(c),
+        "pilgrimage_site" => raised_kinds::pool_pilgrimage(c, placed),
         _ => None,
     }
 }
@@ -7562,6 +7565,7 @@ mod tests {
                 "monument",
                 "mountain_pass",
                 "peak",
+                "pilgrimage_site",
                 "portage",
                 "quarry",
                 "resource_extraction_site",
@@ -7584,7 +7588,7 @@ mod tests {
                 "watchtower",
                 "waterfall",
             ],
-            "the forty-eight kinds this engine actually generates (Temple, Tomb and Monument since Ruling IW)"
+            "the forty-nine kinds, all of them, since Ruling IW built Temple, Tomb, Monument and Pilgrimage site"
         );
         // Every buildable key must have a detector, and no non-buildable key
         // may have one — otherwise the table and the pass disagree about what
@@ -7642,6 +7646,7 @@ mod tests {
                         | "temple"
                         | "tomb"
                         | "monument"
+                        | "pilgrimage_site"
                 ),
                 "{} disagrees with `detect`",
                 k.key
@@ -7846,9 +7851,11 @@ mod tests {
     /// asserted in `the_m8_and_m9_kinds_place_on_a_world_generate_terrain_really_made`: Delta (no
     /// low coastal plain at a large mouth), Ancient forest and Salt works (no biome raster), Glacial
     /// feature (needs the generated temperature and snowline), Historic crossing (a former way over a
-    /// channel), and the Sacred grove that reads the forest.
-    const FIXTURE_CANNOT_SHAPE: [&str; 6] =
-        ["delta", "ancient_forest", "salt_works", "glacial_feature", "historic_crossing", "sacred_grove"];
+    /// channel), and the Sacred grove that reads the forest; and Pilgrimage site (three towns of one
+    /// faith within reach of a sacred place: the fixture's few settlements are spread over eight
+    /// factions; covered by its own fixture and on the three real-world seeds in `raised_kinds_tests.rs`).
+    const FIXTURE_CANNOT_SHAPE: [&str; 7] =
+        ["delta", "ancient_forest", "salt_works", "glacial_feature", "historic_crossing", "sacred_grove", "pilgrimage_site"];
 
     /// Protects: **Every detector must be able to place something.** Run with cross-type
     /// competition off, because with it on a gorge and a waterfall at the same

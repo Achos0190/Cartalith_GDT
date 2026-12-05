@@ -348,7 +348,11 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   M8 seed. CL-3 Monument built 2026-12-06 (`raised_kinds::pool_monument`): on the cell of a drawn battle that ended
   before the present year, raised by the side that held the field in the territory recorded at its end
   (`BattleMark::held_by`, Q4, Q5); the chain says *held the field*, never *won*; `Conflict::outcome` is never read; named
-  `{battle} Monument`. **Open:** Pilgrimage site (CL-4) and the shell pass (CL-5). M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
+  `{battle} Monument`. CL-4 Pilgrimage site built 2026-12-06 (`raised_kinds::pool_pilgrimage`): of the sacred landmarks
+  already placed (Shrine, Sacred mountain, Sacred grove, Ceremonial site, Temple; `detect` is handed the placements, and
+  the row now sits after Ceremonial site), each faith promotes one, as an overlay on its cell, when 3 of its towns lie
+  within 250 km (one beyond 25 km) and a way within 5 km, ranked by pilgrim gravity (Q7: faith by territory now); 1-2
+  placed on each M8 seed. **Open:** the shell pass (CL-5). M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
 - History: `archive/STATUS_2026-11-29.md` ("Landmarks: the 12 remaining M8 kinds …").
 
 ### Timeline and story

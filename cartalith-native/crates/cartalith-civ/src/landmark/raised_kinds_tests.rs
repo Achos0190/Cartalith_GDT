@@ -88,8 +88,9 @@ fn the_new_inputs_move_no_existing_placement() {
         }
     }
     // On a world nobody shaped for them, the built raised kinds do place (fixture faiths include
-    // Sky Pantheon and Sun Cult, both temple raisers).
-    for k in ["temple", "tomb"] {
+    // Sky Pantheon and Sun Cult, both temple raisers). Monument needs a drawn battle, which no seed has.
+    // Measured 2026-12-06: temple 8/7/7, tomb 8/7/7, pilgrimage site 2/1/2 placed.
+    for k in ["temple", "tomb", "pilgrimage_site"] {
         assert!(raised.iter().any(|&(q, n)| q == k && n > 0), "{k} never placed on the three seeds");
     }
 }
@@ -277,6 +278,8 @@ fn the_raised_kind_constants_are_the_designs() {
     assert_eq!(TEMPLE_EXCLUDED, ["revealed_law", "flame_creed"]);
     assert_eq!((TOMB_NEAR_KM, TOMB_FAR_KM, TOMB_ROAD_KM), (2.0, 8.0, 1.0));
     assert_eq!(TOMB_TERMS.map(|t| t.1), [0.30, 0.25, 0.25, 0.10, 0.10]);
+    assert_eq!((PILGRIM_MIN_TOWNS, PILGRIM_REACH_KM, PILGRIM_JOURNEY_KM, PILGRIM_ROAD_KM), (3, 250.0, 25.0, 5.0));
+    assert_eq!(PILGRIM_BASES, ["shrine", "sacred_mountain", "sacred_grove", "ceremonial_site", "temple"]);
 }
 
 // -- CL-2: Tomb ------------------------------------------------------------------------------
@@ -422,3 +425,94 @@ fn the_outcome_text_never_reaches_the_monument() {
     assert_eq!(a, BattleMark::from_conflict(&c, None));
 }
 
+
+// -- CL-4: Pilgrimage site -------------------------------------------------------------------
+
+/// Test helper: runs Temple (and Pilgrimage site when `pilgrim`) on [`temple_world`] with faction 1
+/// Sky Pantheon, its city at (20, 40), a road along y = 40 and `towns` besides.
+fn run_pilgrim(towns: &[CivSite], pilgrim: bool) -> LandmarkResult {
+    run_pilgrim_road(towns, pilgrim, 40)
+}
+
+/// [`run_pilgrim`] with the road along `y = road_y` instead of 40.
+fn run_pilgrim_road(towns: &[CivSite], pilgrim: bool, road_y: usize) -> LandmarkResult {
+    let w = temple_world();
+    let mut sites = vec![civ_at(20, 40, crate::SettlementKind::City, 1, 7)];
+    sites.extend_from_slice(towns);
+    let ways = [straight((0, road_y), (79, road_y), crate::WayType::Road)];
+    let faiths = vec![faith_row("none", None), faith_row("sky_pantheon", None)];
+    let mut inp = LandmarkInputs::new(&w.field, 80, 80, SEA, false, 80.0);
+    inp.territory = Some(&w.territory);
+    inp.faiths = &faiths;
+    inp.civ_sites = &sites;
+    inp.ways = &ways;
+    inp.cultural_kinds = true;
+    let kinds: &[&str] = if pilgrim { &["temple", "pilgrimage_site"] } else { &["temple"] };
+    generate(&inp, &only_kinds(kinds), 5)
+}
+
+/// Protects CL-4's bar: with three adherent towns in reach (one farther than a day) and a road, the
+/// faith promotes exactly one sacred place, on the temple's own cell; with two towns (below
+/// `PILGRIM_MIN_TOWNS`) it promotes none; and arming Pilgrimage site moves no base placement.
+#[test]
+fn a_faith_promotes_one_sacred_place_its_towns_travel_to() {
+    let towns = [civ_at(70, 70, crate::SettlementKind::Town, 1, 8), civ_at(75, 5, crate::SettlementKind::Town, 1, 9)];
+    let r = run_pilgrim(&towns, true);
+    let p: Vec<&Landmark> = r.landmarks.iter().filter(|l| l.kind == "pilgrimage_site").collect();
+    let t: Vec<&Landmark> = r.landmarks.iter().filter(|l| l.kind == "temple").collect();
+    assert_eq!(p.len(), 1, "{:?}", r.funnel("pilgrimage_site"));
+    assert_eq!((p[0].x, p[0].y), (t[0].x, t[0].y), "on the base's cell");
+    assert!(p[0].causal[0].starts_with("the place 3 towns of sky_pantheon travel to"), "{:?}", p[0].causal);
+    let before: Vec<(usize, usize)> = run_pilgrim(&towns, false).landmarks.iter().map(|l| (l.x, l.y)).collect();
+    assert_eq!(before, t.iter().map(|l| (l.x, l.y)).collect::<Vec<_>>(), "the base kinds are unmoved");
+    assert_eq!(run_pilgrim(&towns[..1], true).placed("pilgrimage_site"), 0, "two towns are not a pilgrimage");
+    let far_road = run_pilgrim_road(&towns, true, 70);
+    assert_eq!(far_road.placed("temple"), 1);
+    assert_eq!(far_road.placed("pilgrimage_site"), 0, "no road within 5 km, no pilgrims");
+}
+
+
+/// Protects "one per faith" and "a second faith gets its own": with two temple-raising cities of one
+/// faith (two temples) Sky Pantheon still promotes one place; with the map split between Sky Pantheon
+/// (west) and One God (east), each with three towns, each faith promotes its own. Mutant: removing
+/// the group check in `generate` makes the first case two.
+#[test]
+fn each_faith_promotes_its_own_and_only_one() {
+    let towns = [
+        civ_at(60, 20, crate::SettlementKind::Capital, 1, 10),
+        civ_at(70, 70, crate::SettlementKind::Town, 1, 8),
+        civ_at(75, 5, crate::SettlementKind::Town, 1, 9),
+    ];
+    let r = run_pilgrim(&towns, true);
+    assert_eq!(r.placed("temple"), 2, "two patrons, two temples");
+    assert_eq!(r.placed("pilgrimage_site"), 1, "one faith, one pilgrimage: {:?}", r.funnel("pilgrimage_site"));
+
+    let w = temple_world();
+    let territory: Vec<i32> = (0..80 * 80).map(|i| if i % 80 < 40 { 1 } else { 2 }).collect();
+    let sites = [
+        civ_at(10, 40, crate::SettlementKind::City, 1, 1),
+        civ_at(5, 5, crate::SettlementKind::Town, 1, 2),
+        civ_at(5, 75, crate::SettlementKind::Town, 1, 3),
+        civ_at(70, 40, crate::SettlementKind::City, 2, 4),
+        civ_at(75, 5, crate::SettlementKind::Town, 2, 5),
+        civ_at(75, 75, crate::SettlementKind::Town, 2, 6),
+    ];
+    let ways = [straight((0, 40), (79, 40), crate::WayType::Road)];
+    let mut faiths = vec![faith_row("none", None), faith_row("sky_pantheon", None), faith_row("one_god", None)];
+    faiths[2].religion_label = "One God".into();
+    let mut inp = LandmarkInputs::new(&w.field, 80, 80, SEA, false, 80.0);
+    inp.territory = Some(&territory);
+    inp.faiths = &faiths;
+    inp.civ_sites = &sites;
+    inp.ways = &ways;
+    inp.cultural_kinds = true;
+    let r = generate(&inp, &only_kinds(&["temple", "pilgrimage_site"]), 5);
+    assert_eq!(r.placed("temple"), 2, "{:?}", r.funnel("temple"));
+    let faiths_of: std::collections::BTreeSet<String> = r
+        .landmarks
+        .iter()
+        .filter(|l| l.kind == "pilgrimage_site")
+        .map(|l| l.causal[0].clone())
+        .collect();
+    assert_eq!(faiths_of.len(), 2, "each faith its own: {faiths_of:?}");
+}
