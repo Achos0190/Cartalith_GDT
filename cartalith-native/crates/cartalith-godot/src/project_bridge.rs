@@ -1922,6 +1922,14 @@ struct LandmarkDto {
     importance: f64,
     #[serde(default)]
     causal: Vec<String>,
+    /// `Landmark::label` (Ruling IW Q11: a Temple's siting-mode label). Absent for every
+    /// other row, so a document without raised kinds is byte-identical to before.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    label: Option<String>,
+    /// `Landmark::figure` (a Tomb's generated founder, a Monument's battle). Absent the
+    /// same way.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    figure: Option<String>,
 }
 
 /// One kind's funnel -- §5's "why fewer than I asked for" counters.
@@ -2047,6 +2055,8 @@ impl From<&cartalith_civ::landmark::LandmarkResult> for LandmarkRunDto {
                     score: l.score,
                     importance: l.importance,
                     causal: l.causal.clone(),
+                    label: l.label.clone(),
+                    figure: l.figure.clone(),
                 })
                 .collect(),
             funnels: r
@@ -2126,6 +2136,8 @@ impl LandmarkRunDto {
                     score: d.score,
                     importance: d.importance,
                     causal: d.causal,
+                    label: d.label,
+                    figure: d.figure,
                 })
             })
             .collect();
@@ -8004,7 +8016,7 @@ mod tests {
         let bytes: &[u8] = include_bytes!("../tests/fixtures/project_pre_substrate_2026-09-24.zip");
         let data = project::read_project(std::io::Cursor::new(bytes)).expect("the fixture reads");
         let native = data.save.state.get(crate::params::NATIVE_PARAMS_KEY).and_then(|v| v.as_object()).expect("a native block");
-        for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank", "urban_street_village", "urban_market_scale", "urban_harbour_front", "urban_river_stretch", "civ.map_rivers", "civ.harbour_box", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.loose_garrisons", "civ.city_states", "peak_auto", "civ.founding_year", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_snap_inputs", "improved_agrarian_levy", "urban_river_smooth", "name_unnamed_kinds", "labels_follow_lines", "civ.jp_river_current_im"] {
+        for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank", "urban_street_village", "urban_market_scale", "urban_harbour_front", "urban_river_stretch", "civ.map_rivers", "civ.harbour_box", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.loose_garrisons", "civ.city_states", "peak_auto", "civ.founding_year", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_snap_inputs", "improved_agrarian_levy", "urban_river_smooth", "name_unnamed_kinds", "labels_follow_lines", "landmark_cultural_kinds", "civ.jp_river_current_im"] {
             assert!(!native.contains_key(k), "premise: the archive predates {k}");
         }
         assert_eq!(native.get("passes.glacial"), Some(&serde_json::json!(false)), "premise: an explicit false");
@@ -8093,7 +8105,7 @@ mod tests {
             "volc.kind_supervolcano", "volc.kind_flood_basalt", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank",
             "urban_street_village", "urban_market_scale", "civ.map_rivers", "civ.harbour_box", "civ.port_shore", "civ.map_crossings",
             "urban_harbour_front", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.founding_year", "urban_river_stretch", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_river_smooth", "name_unnamed_kinds", "ws_tect_editable",
-            "urban_parallel_streets", "labels_follow_lines", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "civ.border_friction", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular",
+            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "civ.border_friction", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular",
         ];
         want.sort_unstable();
         assert_eq!(changed, want, "the restore reports exactly the rules it put back");

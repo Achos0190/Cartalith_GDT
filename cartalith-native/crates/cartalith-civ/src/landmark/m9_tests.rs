@@ -21,9 +21,9 @@ fn a_battle_that_ended_before_the_present_year_is_a_historic_battlefield() {
     let (gw, gh, width_km) = (128usize, 64usize, 512.0f64);
     let field = flat(gw, gh);
     let battles = [
-        BattleMark { x: 20.0, y: 10.0, name: "Old Ford".into(), start_year: 100, end_year: Some(104) },
-        BattleMark { x: 60.0, y: 10.0, name: "Open War".into(), start_year: 190, end_year: None },
-        BattleMark { x: 100.0, y: 10.0, name: "Coming War".into(), start_year: 180, end_year: Some(220) },
+        BattleMark { x: 20.0, y: 10.0, name: "Old Ford".into(), start_year: 100, end_year: Some(104), sides: vec![], held_by: None },
+        BattleMark { x: 60.0, y: 10.0, name: "Open War".into(), start_year: 190, end_year: None, sides: vec![], held_by: None },
+        BattleMark { x: 100.0, y: 10.0, name: "Coming War".into(), start_year: 180, end_year: Some(220), sides: vec![], held_by: None },
     ];
     let hist = LandmarkHistory { now_year: 200, ..Default::default() };
     let mut inp = LandmarkInputs::new(&field, gw, gh, SEA, false, width_km);
@@ -121,8 +121,8 @@ fn ruins_and_destroyed_fortresses_partition_the_ruined_sites() {
         ..Default::default()
     };
     let battles = [
-        BattleMark { x: 35.0, y: 20.0, name: "Siege Field".into(), start_year: 55, end_year: Some(58) },
-        BattleMark { x: 95.0, y: 20.0, name: "Far Field".into(), start_year: 55, end_year: Some(58) },
+        BattleMark { x: 35.0, y: 20.0, name: "Siege Field".into(), start_year: 55, end_year: Some(58), sides: vec![], held_by: None },
+        BattleMark { x: 95.0, y: 20.0, name: "Far Field".into(), start_year: 55, end_year: Some(58), sides: vec![], held_by: None },
     ];
     let mut inp = LandmarkInputs::new(&field, gw, gh, SEA, false, width_km);
     inp.history = Some(&hist);
@@ -209,6 +209,8 @@ fn phase_lm(kind: &str, x: usize, y: usize) -> Landmark {
         importance: 0.0,
         causal: vec![],
         seed: 0,
+        label: None,
+        figure: None,
     }
 }
 
@@ -448,7 +450,7 @@ fn fixture_faiths(n: usize) -> Vec<FactionFaith> {
             FactionFaith {
                 faction_name: format!("Faction {i}"),
                 religion: key.to_string(),
-                religion_label: label.to_string(),
+                religion_label: label.to_string(), culture: String::new(), axes: Default::default(),
             }
         })
         .collect()
@@ -465,7 +467,7 @@ fn each_reading_follows_the_approved_religion_tables() {
     let faith = |key: &str| FactionFaith {
         faction_name: "F".into(),
         religion: key.into(),
-        religion_label: key.into(),
+        religion_label: key.into(), culture: String::new(), axes: Default::default(),
     };
     let reads = |r: cultural_kinds::Reading, key: &str| r.reads(&faith(key)).is_some();
     // (faith, [high places, grove, shrine, ceremonial])
@@ -506,7 +508,7 @@ fn a_sacred_mountain_is_a_peak_a_faith_reads_and_shares_its_cell() {
         .map(|i| FactionFaith {
             faction_name: format!("F{i}"),
             religion: if i == 0 { "none".into() } else { "sky_pantheon".into() },
-            religion_label: "Sky Pantheon".into(),
+            religion_label: "Sky Pantheon".into(), culture: String::new(), axes: Default::default(),
         })
         .collect();
     let r = run(&sky);
@@ -517,7 +519,7 @@ fn a_sacred_mountain_is_a_peak_a_faith_reads_and_shares_its_cell() {
     assert!(sacred.iter().any(|l| peaks.contains(&(l.x, l.y))), "no sacred mountain shares a peak's cell");
     assert!(sacred[0].causal[0].contains("holds high places sacred"), "{:?}", sacred[0].causal);
     let none: Vec<FactionFaith> = (0..=8)
-        .map(|i| FactionFaith { faction_name: format!("F{i}"), religion: "none".into(), religion_label: "no religion".into() })
+        .map(|i| FactionFaith { faction_name: format!("F{i}"), religion: "none".into(), religion_label: "no religion".into(), culture: String::new(), axes: Default::default() })
         .collect();
     let r = run(&none);
     assert_eq!(r.placed("sacred_mountain"), 0, "a peak in a land with no faith is simply a peak");
@@ -536,8 +538,8 @@ fn a_battle_ending_in_the_present_year_is_still_a_battlefield() {
     let (gw, gh, width_km) = (128usize, 64usize, 512.0f64);
     let field = flat(gw, gh);
     let battles = [
-        BattleMark { x: 20.0, y: 10.0, name: "Ends Today".into(), start_year: 190, end_year: Some(200) },
-        BattleMark { x: 90.0, y: 10.0, name: "Ended Yesterday".into(), start_year: 190, end_year: Some(199) },
+        BattleMark { x: 20.0, y: 10.0, name: "Ends Today".into(), start_year: 190, end_year: Some(200), sides: vec![], held_by: None },
+        BattleMark { x: 90.0, y: 10.0, name: "Ended Yesterday".into(), start_year: 190, end_year: Some(199), sides: vec![], held_by: None },
     ];
     let hist = LandmarkHistory { now_year: 200, ..Default::default() };
     let mut inp = LandmarkInputs::new(&field, gw, gh, SEA, false, width_km);
@@ -565,7 +567,7 @@ fn unowned_ground_is_not_sacred_even_if_the_unclaimed_entry_has_a_faith() {
         .map(|i| FactionFaith {
             faction_name: format!("F{i}"),
             religion: if i == 0 { "sky_pantheon".into() } else { "none".into() },
-            religion_label: "x".into(),
+            religion_label: "x".into(), culture: String::new(), axes: Default::default(),
         })
         .collect();
     let mut inp = inputs(&w, &res);

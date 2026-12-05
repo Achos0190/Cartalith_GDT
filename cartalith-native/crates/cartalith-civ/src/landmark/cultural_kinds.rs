@@ -49,6 +49,15 @@ pub struct FactionFaith {
     pub religion: String,
     /// The religion's display name (a custom religion's own), for the causal chain.
     pub religion_label: String,
+    /// The faction's culture key (the roster's culture column, possibly a `style:` key):
+    /// whose names a Tomb's generated founder takes (`CULTURAL_LANDMARKS_DESIGN.md` N2).
+    /// Empty = the roster records none; the namer then uses the built-in default culture,
+    /// the same fallback `name_style::settle_name_for_key` gives a settlement.
+    pub culture: String,
+    /// A custom religion's own axis overrides (`ReligionLibrary::overrides_for`); default
+    /// (all `None`) for a built-in. Temple reads `institution` (Ruling IW Q6: the first
+    /// reader of that axis), Tomb reads `object`.
+    pub axes: crate::religion_profile::AxisOverrides,
 }
 
 /// The physical feature a cultural kind reinterprets, and the reading a faith must hold.

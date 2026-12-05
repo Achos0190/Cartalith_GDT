@@ -60,6 +60,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
+- **Landmarks:** `landmark_cultural_kinds` (hidden, Ruling IW, 2026-12-06).
 - **Also set there:** `streak` (the spike's parameters at their defaults, every variant off).
 
 ## What the app does, by area
@@ -331,8 +332,11 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   cross-type competition keeps them off its spot. On `real_world(256, 192, 24601)`: saddle 461 candidates, 1 placed;
   river crossing 2, 1 placed. Tests `landmark/m8_geo_tests.rs`; shell probe `_lmgeo_probe.gd`. Saved landmark
   settings keep their stored `armed` rows, so an existing world arms the two kinds only when its user does.
-- **Open:** four cultural kinds still `buildable: false` (Temple, Pilgrimage site, Tomb, Monument); their design is drafted
-  (`CULTURAL_LANDMARKS_DESIGN.md`, 2026-12-05) and awaits the owner's approval (Ruling IU item 10, M8). M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
+- **Cultural kinds (Ruling IW, `CULTURAL_LANDMARKS_DESIGN.md`):** CL-0 built 2026-12-06: the pass's new inputs
+  (`landmark::CivSite` via `landmark_bridge::civ_site`, `FactionFaith::culture`/`axes`, `BattleMark::sides` and
+  `held_by` via `BattleMark::with_holder`, `Landmark::label`/`figure` saved in `entities/landmarks.json`, `Pool::group`)
+  and the hidden switch `landmark_cultural_kinds`; existing kinds' placements unchanged on the three M8 seeds
+  (`raised_kinds_tests.rs`). **Open:** Temple, Pilgrimage site, Tomb and Monument themselves (CL-1..CL-5). M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
 - History: `archive/STATUS_2026-11-29.md` ("Landmarks: the 12 remaining M8 kinds …").
 
 ### Timeline and story

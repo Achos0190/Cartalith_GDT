@@ -271,6 +271,8 @@ pub fn defaults() -> WorldParams {
     p.name_unnamed_kinds = true;
     // See `WorldParams::labels_follow_lines` (Ruling IT item 2, 2026-12-05).
     p.labels_follow_lines = true;
+    // See `WorldParams::landmark_cultural_kinds` (Ruling IW, 2026-12-05).
+    p.landmark_cultural_kinds = true;
     // Ruling FN (owner 2026-11-16): river towns stretch along their river.
     // On since Ruling FS (owner 2026-11-17), which accepted the riverside
     // share Ruling FQ's fix reached (4.1 % at 384, 3.7 % at 2 048, against
@@ -504,9 +506,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) and `labels_follow_lines` (Ruling IT item 2) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) and `labels_follow_lines` (Ruling IT item 2) and `landmark_cultural_kinds` (Ruling IW) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -735,6 +737,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "labels_follow_lines", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "River names along their rivers; labels try other places", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.labels_follow_lines), set_fn: |p, v| p.labels_follow_lines = v != 0.0 },
+    // Ruling IW (2026-12-05): Temple, Tomb, Monument and Pilgrimage site in the landmark pass. ON at the app
+    // boundary, OFF in `WorldParams::defaults`; internal (`NOT_OFFERED`). A save without the key loads OFF
+    // (`LOADS_WHEN_ABSENT`). Read when the user runs the landmark pass, so it moves no generated field.
+    ParamSpec { key: "landmark_cultural_kinds", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Temples, tombs, monuments and pilgrimage sites", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.landmark_cultural_kinds), set_fn: |p, v| p.landmark_cultural_kinds = v != 0.0 },
     // Ruling ET (2026-11-12): the lake water balance. ON at the app boundary,
     // OFF in `WorldParams::defaults`; no reference control (the reference
     // classifies lakes by per-cell rain). A save without the key loads OFF
@@ -1571,6 +1579,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("name_unnamed_kinds", ""),
     // Port-only (Ruling IT item 2); the reference arches a label on one circle at most.
     ("labels_follow_lines", ""),
+    // Port-only (Ruling IW); the reference generates no landmarks.
+    ("landmark_cultural_kinds", ""),
     // Port-only (Ruling ET); the reference classifies lakes by per-cell rain.
     ("lake_balance", ""),
     // Port-only (Ruling BH); the reference has no lithology model.
@@ -1980,6 +1990,9 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // Line labels and point-label candidates (Ruling IT item 2, 2026-12-05): every save without the key drew
     // neither.
     ("labels_follow_lines", Value::Bool(false)),
+    // The raised cultural landmark kinds (Ruling IW, 2026-12-05): every save without the key had them
+    // not generated.
+    ("landmark_cultural_kinds", Value::Bool(false)),
     // The lake water balance (Ruling ET, 2026-11-12): every save without the
     // key kept the per-cell rain-test lakes.
     ("lake_balance", Value::Bool(false)),

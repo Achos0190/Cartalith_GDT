@@ -137,6 +137,13 @@ pub mod temporal_kinds;
 /// sacred itself: it reads the owner-approved religion tables.
 pub mod cultural_kinds;
 pub use cultural_kinds::FactionFaith;
+
+/// `CULTURAL_LANDMARKS_DESIGN.md` (Ruling IW, 2026-12-05): Temple, Tomb, Monument and Pilgrimage site,
+/// the four kinds a people *raises* rather than reads into a feature. Each names the faction, the
+/// patron, the founder or the battle that caused it; none places for want of data, and none runs
+/// unless [`LandmarkInputs::cultural_kinds`] (the hidden section 7p switch) is on.
+pub mod raised_kinds;
+pub use raised_kinds::{CivSite, CULTURAL_RAISED_KINDS};
 pub use temporal_kinds::{era_alias_key, landmark_phase, LandmarkPhase, PhaseInputs, PHASE_USE_KM};
 
 /// Ruling EI: the generated name a placed landmark is linked by (type plus nearest named place).
@@ -525,6 +532,18 @@ pub struct Landmark {
     /// across cap changes; it is what a later cultural or naming pass should
     /// derive from, never the [`id`](Self::id).
     pub seed: u64,
+    /// The label this one placement is shown under when it is not its kind's
+    /// [`LandmarkKindSpec::label`]: a Temple's siting mode, `Abbey` or
+    /// `Monastery` (Ruling IW, Q11: separate labels by siting mode). `None` for
+    /// every other kind and for a Precinct temple, which is the kind's own label.
+    /// Never a stand-in: absent means "the kind's label", nothing else.
+    pub label: Option<String>,
+    /// The proper name this landmark commemorates, when it commemorates one: a
+    /// Tomb's **generated** founder (Ruling IW, Q2; the chain says it was
+    /// generated) or a Monument's battle. `None` for every other kind, and for a
+    /// Monument whose battle is unnamed (the name then falls back to Ruling EI's
+    /// type-and-place rule rather than inventing one).
+    pub figure: Option<String>,
 }
 
 impl Landmark {
@@ -1235,9 +1254,38 @@ pub struct BattleMark {
     pub start_year: i64,
     /// `None` = still going, as [`crate::conflict::Conflict::end_year`].
     pub end_year: Option<i64>,
+    /// The conflict's sides, faction ids (`Conflict::sides`), for Monument's chain
+    /// (`CULTURAL_LANDMARKS_DESIGN.md` N3). Empty = none recorded.
+    pub sides: Vec<i32>,
+    /// **Who held the field** (N3, Ruling IW Q4): the side owning the battle's cell
+    /// in the territory recorded in force at `end_year`, read as
+    /// `campaign::SiegeRing::defender` reads a siege's ([`BattleMark::with_holder`]).
+    /// `None` when the battle has not ended, no territory was recorded that early,
+    /// the cell is off the grid, or its owner is not one of the sides. Never a
+    /// winner: `Conflict::outcome` stays free text and is never read.
+    pub held_by: Option<i32>,
 }
 
 impl BattleMark {
+    /// This battle with [`held_by`](Self::held_by) read from `timeline` on a `gw x gh`
+    /// grid: the territory in force at `end_year` (`campaign::year_in_force`, then
+    /// `timeline::civ_territory_at`), the owner of the cell under the battle's point,
+    /// kept only when that owner is one of [`sides`](Self::sides). Derived on every
+    /// run and never stored, so it cannot drift from the recorded territory.
+    pub fn with_holder(mut self, timeline: &[crate::timeline::TimelineSnapshot], gw: usize, gh: usize) -> BattleMark {
+        self.held_by = self.end_year.and_then(|end| {
+            let year = crate::campaign::year_in_force(timeline, end)?;
+            let t = crate::timeline::civ_territory_at(timeline, year).filter(|t| t.len() == gw * gh && gw > 0)?;
+            let (x, y) = (self.x.floor(), self.y.floor());
+            // `!(a >= 0)` also rejects NaN.
+            if !(x >= 0.0 && y >= 0.0 && (x as usize) < gw && (y as usize) < gh) {
+                return None;
+            }
+            Some(t[y as usize * gw + x as usize]).filter(|o| self.sides.contains(o))
+        });
+        self
+    }
+
     /// `Some` only for a [`ConflictKind::Battle`](crate::conflict::ConflictKind::Battle):
     /// a front or an arrow is a line through country, not a place a battle was
     /// fought, and a siege is the settlement's own story (Ruin, Destroyed
@@ -1259,6 +1307,8 @@ impl BattleMark {
             name: c.name.clone(),
             start_year: c.start_year,
             end_year: c.end_year,
+            sides: c.sides.clone(),
+            held_by: None,
         })
     }
 }
@@ -1669,6 +1719,20 @@ pub struct LandmarkInputs<'a> {
     /// `NoTerrain`: with no faith there is no interpretation, and a physical feature must not be
     /// relabelled sacred for want of data.
     pub faiths: &'a [FactionFaith],
+    /// **The settlements with who holds them and what they are**
+    /// (`CULTURAL_LANDMARKS_DESIGN.md` N1): faction, tier, stable `tid`, name and
+    /// founding year. Read by Temple (patron cities), Tomb (founder cities) and
+    /// Pilgrimage site (adherent towns) and by nothing else. A slice of its own
+    /// rather than five more fields on [`LandmarkSite`], so no existing kind's
+    /// input changes shape (the design's N1 named `LandmarkSite`; this keeps its
+    /// three numbers and thirty-odd literals untouched). Empty leaves the three
+    /// kinds `NoTerrain`.
+    pub civ_sites: &'a [CivSite],
+    /// **The hidden section 7p switch for the raised kinds** (`WorldParams::
+    /// landmark_cultural_kinds`, Ruling IW): `true` lets Temple, Tomb, Monument and
+    /// Pilgrimage site run; `false` reports them `NotBuildable`, exactly as every
+    /// world before Ruling IW had them. `false` here, like every input predating it.
+    pub cultural_kinds: bool,
 }
 
 /// `RESOURCE_KEYS` entries a Mine is generated from — the metallic and
@@ -1743,6 +1807,8 @@ impl<'a> LandmarkInputs<'a> {
             temperature: None,
             glacial_snow_el: None,
             faiths: &[],
+            civ_sites: &[],
+            cultural_kinds: false,
         }
     }
 
@@ -2772,12 +2838,39 @@ struct Pool {
     /// `cultural_kinds::pool_interpreted`; must never be set by a detector that chooses its own
     /// cells, which would let two unrelated kinds share a spot.
     overlay: bool,
+    /// **Scores the pool already computed**, one per candidate, used instead of
+    /// [`weighted_sum`] over `terms`. Set only by a raised kind (`raised_kinds`) that
+    /// scores its whole domain, then keeps the best few per group and builds facts for
+    /// those alone, so the score of a kept candidate is the one it had among all of
+    /// them. `None` is every other kind: `generate` sums `terms` as it always has.
+    scores: Option<Vec<f64>>,
+    /// **One placement per group** (Ruling IW: a patron raises one temple, a city one
+    /// tomb, a faith one pilgrimage site): when non-empty, `group[k]` is candidate
+    /// `k`'s group and the walk places at most one candidate per group, counting the
+    /// rest as constraint rejects. Empty is every other kind, which the walk treats
+    /// exactly as before.
+    group: Vec<u64>,
+    /// Per-candidate [`Landmark::label`] (Q11's siting-mode label), empty or one per
+    /// candidate; `None` = the kind's own label.
+    label: Vec<Option<&'static str>>,
+    /// Per-candidate [`Landmark::figure`], empty or one per candidate.
+    figure: Vec<Option<String>>,
 }
 
 impl Pool {
     /// An empty candidate pool, generated (not authored).
     fn new() -> Pool {
-        Pool { cands: Vec::new(), rejected_constraint: 0, terms: Vec::new(), authored: false, overlay: false }
+        Pool {
+            cands: Vec::new(),
+            rejected_constraint: 0,
+            terms: Vec::new(),
+            authored: false,
+            overlay: false,
+            scores: None,
+            group: Vec::new(),
+            label: Vec::new(),
+            figure: Vec::new(),
+        }
     }
     /// How many cells entered the funnel.
     fn candidates(&self) -> usize {
@@ -6123,7 +6216,7 @@ fn pool_ancient_road(c: &Ctx<'_>) -> Option<Pool> {
 
 /// The one place a key becomes a detector. A key with no arm here is not
 /// buildable, and [`kinds`] must say so.
-fn detect(key: &str, c: &Ctx<'_>) -> Option<Pool> {
+fn detect(key: &str, c: &Ctx<'_>, _placed: &[Landmark]) -> Option<Pool> {
     match key {
         "waterfall" => pool_waterfall(c),
         "spring" => pool_spring(c),
@@ -6212,9 +6305,16 @@ fn weighted_sum(terms: &[(&'static str, f64, Vec<f32>)], n: usize) -> Vec<f64> {
     acc.iter().map(|a| (a / wsum).clamp(0.0, 1.0)).collect()
 }
 
+/// Whether `spec` is generated for these inputs: buildable, and, for the four raised kinds
+/// ([`CULTURAL_RAISED_KINDS`]), only with [`LandmarkInputs::cultural_kinds`] on. With the switch
+/// off those four are `NotBuildable`, as every world before Ruling IW had them.
+fn built_for(spec: &LandmarkKindSpec, inputs: &LandmarkInputs<'_>) -> bool {
+    spec.buildable && (inputs.cultural_kinds || !CULTURAL_RAISED_KINDS.contains(&spec.key))
+}
+
 /// What a kind's funnel says when the pass never ran it.
-fn skipped_limit(spec: &LandmarkKindSpec, settings: &LandmarkSettings) -> LandmarkLimit {
-    if !spec.buildable {
+fn skipped_limit(spec: &LandmarkKindSpec, settings: &LandmarkSettings, inputs: &LandmarkInputs<'_>) -> LandmarkLimit {
+    if !built_for(spec, inputs) {
         LandmarkLimit::NotBuildable
     } else if !settings.is_armed(spec.key) || settings.cap(spec.key) == 0 {
         LandmarkLimit::Disarmed
@@ -6227,7 +6327,7 @@ fn skipped_limit(spec: &LandmarkKindSpec, settings: &LandmarkSettings) -> Landma
 /// kind both buildable, armed and capped above 0. Every kind still gets a funnel
 /// row whose limit comes from `skipped_limit` (NotBuildable, then Disarmed, else
 /// NoTerrain), so the shell's table is never short a row.
-fn all_skipped(settings: &LandmarkSettings, t0: std::time::Instant) -> LandmarkResult {
+fn all_skipped(settings: &LandmarkSettings, inputs: &LandmarkInputs<'_>, t0: std::time::Instant) -> LandmarkResult {
     LandmarkResult {
         landmarks: Vec::new(),
         // Nothing was walked, so nothing was rejected on the walk. A kind
@@ -6241,7 +6341,7 @@ fn all_skipped(settings: &LandmarkSettings, t0: std::time::Instant) -> LandmarkR
                 LandmarkFunnel::empty(
                     k.key,
                     settings.cap(k.key) as usize,
-                    skipped_limit(k, settings),
+                    skipped_limit(k, settings, inputs),
                 )
             })
             .collect(),
@@ -6285,15 +6385,15 @@ pub fn generate(
     if n == 0 || inputs.field.len() != n {
         // A caller bug or an empty world. Neither is a reason to panic across
         // the gdext boundary, and neither is a reason to invent a landmark.
-        return all_skipped(settings, t0);
+        return all_skipped(settings, inputs, t0);
     }
 
     let active: Vec<&'static LandmarkKindSpec> = kinds()
         .iter()
-        .filter(|k| k.buildable && settings.is_armed(k.key) && settings.cap(k.key) > 0)
+        .filter(|k| built_for(k, inputs) && settings.is_armed(k.key) && settings.cap(k.key) > 0)
         .collect();
     if active.is_empty() {
-        return all_skipped(settings, t0);
+        return all_skipped(settings, inputs, t0);
     }
 
     let need = active.iter().fold(Needs::default(), |acc, k| acc.merge(Needs::of(k.key)));
@@ -6373,7 +6473,7 @@ pub fn generate(
 
     for spec in order {
         let cap = settings.cap(spec.key) as usize;
-        let pool = match detect(spec.key, &ctx) {
+        let pool = match detect(spec.key, &ctx, &out) {
             Some(p) => p,
             None => {
                 // The input this kind needs is absent. Zero candidates, zero
@@ -6386,7 +6486,15 @@ pub fn generate(
             }
         };
         let candidates = pool.candidates();
-        let scores = weighted_sum(&pool.terms, pool.cands.len());
+        let scores = match &pool.scores {
+            Some(s) if s.len() == pool.cands.len() => s.clone(),
+            _ => weighted_sum(&pool.terms, pool.cands.len()),
+        };
+        // Groups already given their one placement (`Pool::group`); empty for every kind
+        // that does not group, so the test below never fires for them.
+        let mut groups_done: std::collections::BTreeSet<u64> = std::collections::BTreeSet::new();
+        let grouped = pool.group.len() == pool.cands.len() && !pool.group.is_empty();
+        let mut rejected_group = 0usize;
 
         // §30 step 8. Sorted by suitability, ties broken by cell index so the
         // order is total and therefore reproducible.
@@ -6434,6 +6542,12 @@ pub fn generate(
                         needs_crowding: None,
                     });
                 }
+                continue;
+            }
+            if grouped && groups_done.contains(&pool.group[ci]) {
+                // The group's one placement is made (a patron raised its temple): a
+                // constraint, not a quality judgement, so it is counted with them.
+                rejected_group += 1;
                 continue;
             }
             let cand = &pool.cands[ci];
@@ -6507,8 +6621,12 @@ pub fn generate(
                 None => shared.take(fx, fy),
             }
             placed += 1;
+            if grouped {
+                groups_done.insert(pool.group[ci]);
+            }
+            let label = pool.label.get(ci).copied().flatten();
             let mut causal = cand.facts.clone();
-            causal.push(spec.label.to_string());
+            causal.push(label.unwrap_or(spec.label).to_string());
             out.push(Landmark {
                 id: 0,
                 kind: spec.key.to_string(),
@@ -6525,6 +6643,8 @@ pub fn generate(
                     spec.class,
                     GENERATOR_VERSION,
                 ),
+                label: label.map(str::to_string),
+                figure: pool.figure.get(ci).cloned().flatten(),
             });
         }
         // Everything the walk never reached, because the cap ran out. Its own
@@ -6532,6 +6652,7 @@ pub fn generate(
         // candidates passed every test the generator applies; the only thing
         // that stopped them is the number the user set.
         let rejected_cap = ord.len() - walked;
+        let rejected_constraint = pool.rejected_constraint + rejected_group;
         // The best-scoring of them, and only the best-scoring: `ord` is
         // score-sorted, so this is the head of the queue the cap cut off. The
         // tail is unbounded (a cap of 1 on a 40 000-candidate kind rejects
@@ -6566,7 +6687,7 @@ pub fn generate(
             // what is binding: dragging the slider right would place more if
             // more existed. Both are `at cap` to a reader.
             LandmarkLimit::AtCap
-        } else if placed == 0 && pool.rejected_constraint + rejected_score == candidates {
+        } else if placed == 0 && rejected_constraint + rejected_score == candidates {
             LandmarkLimit::NoTerrain
         } else if rejected_spacing > 0 {
             LandmarkLimit::Spacing
@@ -6579,7 +6700,7 @@ pub fn generate(
             LandmarkFunnel {
                 kind: spec.key.to_string(),
                 candidates,
-                rejected_constraint: pool.rejected_constraint,
+                rejected_constraint,
                 rejected_score,
                 rejected_spacing,
                 rejected_cap,
@@ -6605,7 +6726,7 @@ pub fn generate(
                     LandmarkFunnel::empty(
                         k.key,
                         settings.cap(k.key) as usize,
-                        skipped_limit(k, settings),
+                        skipped_limit(k, settings, inputs),
                     )
                 })
             })
@@ -7047,6 +7168,10 @@ mod tests {
         faiths: Vec<FactionFaith>,
         /// [`RockView::for_world`] on `ws`, `None` when it refuses.
         rock: Option<RockView>,
+        /// The same settlements as [`CivSite`]s (Ruling IW, N1), `tid` = position + 1 (the
+        /// shell assigns real ones; `0` is the unassigned sentinel, so it is not used), no
+        /// founding year (a test sets one where it needs it).
+        civ: Vec<CivSite>,
     }
 
     /// Runs `generate_terrain` (bounded map, `WorldParams::defaults`) and the civ
@@ -7217,6 +7342,20 @@ mod tests {
             gh,
             width_km,
         );
+        let civ: Vec<CivSite> = settlements
+            .iter()
+            .enumerate()
+            .map(|(k, s)| CivSite {
+                x: s.placement.x,
+                y: s.placement.y,
+                population: s.pop as f64,
+                faction: s.placement.faction,
+                kind: s.placement.kind,
+                tid: k as u64 + 1,
+                name: s.name.clone(),
+                founded: None,
+            })
+            .collect();
         let sites = settlements
             .iter()
             .map(|s| LandmarkSite {
@@ -7253,6 +7392,7 @@ mod tests {
             resources,
             biome,
             faiths: fixture_faiths(8),
+            civ,
             ws,
         }
     }
@@ -7711,7 +7851,7 @@ mod tests {
         // Historic battlefield (M9's present-year split).
         let battles = [
             battle_at(w.gw / 4, w.gh / 3, "Fixture Field"),
-            BattleMark { x: (w.gw / 4 + 2) as f64, y: (w.gh / 3 + 2) as f64, name: "Old Field".into(), start_year: 40, end_year: Some(50) },
+            BattleMark { x: (w.gw / 4 + 2) as f64, y: (w.gh / 3 + 2) as f64, name: "Old Field".into(), start_year: 40, end_year: Some(50), sides: vec![], held_by: None },
         ];
         // Abandoned settlement's and Ancient road's only input, which the
         // fixture has no Timeline to derive: one former site three cells
@@ -9213,7 +9353,7 @@ mod tests {
 
     /// Test fixture: a drawn battle at cell (x, y) named `name`, years 100-104.
     fn battle_at(x: usize, y: usize, name: &str) -> BattleMark {
-        BattleMark { x: x as f64, y: y as f64, name: name.into(), start_year: 100, end_year: Some(104) }
+        BattleMark { x: x as f64, y: y as f64, name: name.into(), start_year: 100, end_year: Some(104), sides: vec![], held_by: None }
     }
 
     /// Every placement other than Battlefield's, in emission order.
@@ -11061,4 +11201,7 @@ mod tests {
 
     // M8's two geographic kinds (2026-11-30): Saddle and River crossing.
     include!("landmark/m8_geo_tests.rs");
+
+    // The raised cultural kinds (Ruling IW, 2026-12-05): Temple, Tomb, Monument, Pilgrimage site.
+    include!("landmark/raised_kinds_tests.rs");
 }

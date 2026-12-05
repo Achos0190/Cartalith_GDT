@@ -3042,6 +3042,8 @@ mod tests {
             importance: 0.5,
             causal: vec!["a".into(), "b".into()],
             seed: id,
+            label: None,
+            figure: None,
         }
     }
 

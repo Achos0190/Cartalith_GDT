@@ -212,6 +212,8 @@ mod tests {
             importance: 0.5,
             causal: Vec::new(),
             seed: 7,
+            label: None,
+            figure: None,
         }
     }
 

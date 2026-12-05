@@ -128,6 +128,26 @@ pub fn settlement_to_site(s: &cartalith_civ::NamedSettlement) -> cartalith_civ::
     }
 }
 
+/// [`cartalith_civ::landmark::LandmarkInputs::civ_sites`]' own element (Ruling IW, N1): the
+/// settlement's cell, people, faction, tier, `tid`, name and founding year. `founded` is the
+/// place-extras table's own `Option` (Ruling FO item 1), passed through: `None` stays `None`,
+/// never a year 0.
+pub fn civ_site(
+    s: &cartalith_civ::NamedSettlement,
+    extras: &crate::civ_roster_bridge::PlaceExtrasTable,
+) -> cartalith_civ::landmark::CivSite {
+    cartalith_civ::landmark::CivSite {
+        x: s.placement.x,
+        y: s.placement.y,
+        population: s.pop as f64,
+        faction: s.placement.faction,
+        kind: s.placement.kind,
+        tid: s.tid,
+        name: s.name.clone(),
+        founded: extras.0.get(&s.tid).and_then(|e| e.founded),
+    }
+}
+
 /// [`cartalith_civ::landmark::LandmarkInputs::manual_icons`]'s own element,
 /// and the origin filter that field's doc requires — owner ruling 14's
 /// spacing half, the reason the ruling chose one collection over two.

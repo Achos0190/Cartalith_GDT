@@ -29568,9 +29568,14 @@ impl WorldGen {
     /// moment this build's GDExtension has the binding.
     #[func]
     fn landmark_kinds(&self) -> Array<VarDictionary> {
+        // Ruling IW: with this world's hidden switch off (a save from before it), the four raised
+        // kinds are reported unbuilt with the reason in the user's words, which is what the run
+        // reports for them too. `engine_bridge.gd` re-reads this list on every world load.
+        let raised_on = self.params.landmark_cultural_kinds;
         cartalith_civ::landmark::kinds()
             .iter()
             .map(|k| {
+                let off = !raised_on && cartalith_civ::landmark::CULTURAL_RAISED_KINDS.contains(&k.key);
                 dict! {
                     "key" => k.key,
                     "label" => k.label,
@@ -29578,8 +29583,8 @@ impl WorldGen {
                     "class" => k.class.as_str(),
                     "default_cap" => k.default_cap as i64,
                     "needs_viewshed" => k.needs_viewshed,
-                    "buildable" => k.buildable,
-                    "not_built" => k.not_built,
+                    "buildable" => k.buildable && !off,
+                    "not_built" => if off { cartalith_civ::landmark::raised_kinds::RAISED_KINDS_OFF_REASON } else { k.not_built },
                 }
             })
             .collect()
@@ -29773,6 +29778,11 @@ impl WorldGen {
         // above, and an empty `manual_icons` slice leaves placement
         // bit-identical (`an_empty_icon_slice_changes_nothing` in
         // `cartalith-civ`).
+        let civ_sites: Vec<cartalith_civ::landmark::CivSite> = self
+            .civ
+            .as_ref()
+            .map(|civ| civ.settlements.iter().map(|s| landmark_bridge::civ_site(s, &civ.place_extras)).collect())
+            .unwrap_or_default();
         let icon_marks: Vec<cartalith_civ::landmark::ManualIconMark> = self
             .icons
             .as_ref()
@@ -29791,6 +29801,13 @@ impl WorldGen {
                     self.civ.as_ref().and_then(|civ| conflict_bridge::anchor_pos(civ, a))
                 });
                 cartalith_civ::landmark::BattleMark::from_conflict(c, now)
+            })
+            // Monument's input (Ruling IW Q4, N3): who held the field, read from the territory
+            // the Timeline recorded in force at the battle's end, as a siege's defender is.
+            // Without a civ layer there is no timeline, and `held_by` stays `None`.
+            .map(|b| match self.civ.as_ref() {
+                Some(civ) => b.with_holder(&civ.timeline, gwu, ghu),
+                None => b,
             })
             .collect();
         // Abandoned settlement's and Ancient road's input (2026-10-17): what
@@ -29821,6 +29838,10 @@ impl WorldGen {
                         faction_name: e.name.clone(),
                         religion: civ.religions.engine_key(&e.religion).to_string(),
                         religion_label: civ.religions.display_name(&e.religion),
+                        // Ruling IW (N2): the culture a Tomb's founder is named from, and a custom
+                        // religion's own axes, which Temple's institution test reads.
+                        culture: e.culture.clone(),
+                        axes: civ.religions.overrides_for(&e.religion).cloned().unwrap_or_default(),
                     })
                     .collect()
             })
@@ -29859,6 +29880,11 @@ impl WorldGen {
         inputs.volcanoes = ws.volcanoes.as_deref().map(|v| v.as_slice());
         inputs.biome = biome.as_deref();
         inputs.faiths = &faiths;
+        // Ruling IW (N1): the settlements with faction, tier, tid, name and founding year, which
+        // Temple, Tomb and Pilgrimage site read; and the hidden switch that lets the four raised
+        // kinds run at all (off for a save without the key, `DECISIONS.md` section 7p).
+        inputs.civ_sites = &civ_sites;
+        inputs.cultural_kinds = self.params.landmark_cultural_kinds;
         // Glacial feature (2026-11-12): the snowline of the pass that ran, and only if it ran. The
         // app generates with `passes.glacial` on, so app worlds read it; `WorldParams::defaults`
         // (JS parity) has it off and the kind reports `no_terrain` there. Same `recompute_params()`

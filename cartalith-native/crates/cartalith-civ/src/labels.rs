@@ -3041,6 +3041,8 @@ mod tests {
             importance: 0.6,
             causal: Vec::new(),
             seed: 1,
+            label: None,
+            figure: None,
         }];
         let water = water_grid(16, 16, &(0..5).flat_map(|y| (0..5).map(move |x| (x + 1, y + 1))).collect::<Vec<_>>());
 
@@ -3120,6 +3122,8 @@ mod tests {
             importance: 0.6,
             causal: Vec::new(),
             seed: 1,
+            label: None,
+            figure: None,
         }];
         let water = water_grid(16, 16, &(0..5).flat_map(|y| (0..5).map(move |x| (x + 1, y + 1))).collect::<Vec<_>>());
         let world = LabelWorld {
@@ -3212,6 +3216,8 @@ mod tests {
             importance: 0.0,
             causal: Vec::new(),
             seed: 0,
+            label: None,
+            figure: None,
         }];
         let world = LabelWorld { landmarks: &landmarks, ..Default::default() };
         assert!(label_candidates(&world).is_empty());

@@ -1031,6 +1031,8 @@ mod tests {
             importance: 0.5,
             causal: vec!["a river drops".into(), "a waterfall".into()],
             seed: 1,
+            label: None,
+            figure: None,
         };
         let conflict = cartalith_civ::conflict::Conflict {
             id: 3,
