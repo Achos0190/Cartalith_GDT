@@ -21,6 +21,7 @@ done on the list"*). "(verify)" marks a line that is probably done but not prove
 7. **World-scale terrain** (`WORLD_SCALE_TERRAIN_PLAN.md`; parked until the refactor). It absorbs ZR's no-go decision **Owner 2026-11-30: built with Fable, after the refactor.**
    and FG's open bars (see Terrain).
    - Ruling IS (2026-12-05): the design is now fixed-level blocks regenerated from their parent, all-sea blocks on a light path (plan §14, Fable's review §15); its first step is the measurement in §14.7, after the refactor.
+   - Ruling IV (2026-12-05): **spherical tectonics as a New World option** for world maps (great-circle plate assignment and relaxation, Euler-pole motion, rasterised to the equirect grid; its own switch, re-baselined; regions stay flat); feeds a future 3D sphere view. Proof of concept: https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ. `cartalith-terrain::assign_plates`, `build_plates`, `cartalith-gpu` plate kernel.
    - Ruling FH: the save prompt for refined levels and the disk-cap setting (parked here, since ZR is a no-go).
    - Ruling GV (cut-out modes and provenance; folded into the plan, parked with it): a `region_source` manifest, a generation-rules version and field digest in every save, cell units in ground units, a warning on Generate over a region world, Regenerate region from source (plan §9). Free B (Re-simulate region) dropped by the owner.
 

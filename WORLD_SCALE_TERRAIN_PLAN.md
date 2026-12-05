@@ -937,3 +937,7 @@ Order: refactor, WS-M0, WS-M1, owner go/no-go, WS-1 to WS-8.
   this area" command for use before a session. *Default: yes.*
 - **Q10. Saves.** No blocks in a save unless the owner picks a depth in Ruling FH's prompt. *Default: yes.*
 - **Q11. Snowlines.** Temperature recomputed from block heights (rain interpolated). *Default: yes.*
+
+## 16. Spherical tectonics as a generation option (owner, 2026-12-05, Ruling IV)
+
+For world-extent maps, a New World option computes plates on the sphere: seeds as unit vectors, great-circle Voronoi in `assign_plates` (and `build_plates`' Lloyd step), plate velocities as rotations about per-plate Euler poles, then rasterised to the equirect grid so every later stage reads the same layout. Motivation: on today's grid-space Voronoi, polar plates pinch into wedges on the globe and seeds stick at the top and bottom rows; a torus wrap is rejected (it joins the poles). Proof of concept: https://claude.ai/artifact/JWw4vjzq1Vuarh7ERyWSoZ. It is a §7p change (new worlds, its own switch, re-baseline); the GPU plate kernel needs the same metric. Related: the slope measurement of 2026-12-05 (`docs/evidence/slope-cellsize-it-2026-12-05/`) found terrain even per grid cell, not on the globe; if this option ever makes terrain even on the globe, the display slope and the measure tools take the cos(latitude) factor together. A future 3D sphere view reads the same plates.
