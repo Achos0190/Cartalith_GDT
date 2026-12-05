@@ -1477,6 +1477,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     // And Ruling IU item 1: a save without the keys had no karst and rock-blind valley widths.
     expect.geology_karst = false;
     expect.geology_carve = false;
+    // And Ruling IU item 4: a save without the key stamped every scoria cone.
+    expect.volc.cinder_floor_cull = false;
     assert_eq!(p, expect, "a reference export must leave the table at its defaults");
 
     // Unknown keys, wrong types, and out-of-range values side by side.
@@ -1736,6 +1738,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.tect.orogen_relief = false;
     neutral.tect.orogen_gully_irregular = false; // Ruling IQ item 2 (2026-12-01)
     neutral.volc.gully_by_kind = false; // Ruling CO item 2 (2026-12-01)
+    neutral.volc.cinder_floor_cull = false; // Ruling IU item 4 (2026-12-05)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
     neutral.geology_karst = false; // Ruling IU item 1 (2026-12-05)
     neutral.geology_carve = false; // Ruling IU item 1 (2026-12-05)

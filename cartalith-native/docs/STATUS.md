@@ -44,7 +44,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
   `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
   `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `geology_karst` and `geology_carve` (hidden, Ruling IU item 1), `climate.rain_bspline`,
-  `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.dry_active_craters`, `volc.lava_bench`,
+  `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.cinder_floor_cull` (hidden, Ruling IU item 4), `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
   **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′ and B2′, 2026-12-05; see
   Terrain, geology and volcanoes), and
@@ -706,6 +706,18 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling IU item 4: scoria cones whose floor exceeds 5 km are not stamped (2026-12-05)
+
+`volc.cinder_floor_cull` (hidden; on in `params::defaults`, off in `WorldParams::defaults` and for a save without the key; inert
+without `volc.morphometry` and `volc.cinder_grid_law`). `cartalith_terrain::cinder_floor_culled(cell_km)` is `2.5 x cell_km > 5`
+(`CINDER_CULL_FLOOR_KM`); `place_sized_volcano` sets `bare` for a scoria cone under the grid law and `stamp_one_volcano` then records the
+table row and returns: no height, no `volcanic_field` claim, no trace winner. The row (so the pin, mark and `VolcanoIndex` colour) and every RNG
+draw are as before. Measured on 71077345 (`docs/evidence/cinder-cull-iu4-2026-12-05/`): 800 km and 3 000 km are byte-identical between arms
+(floors 0.98 and 3.66 km); at 40 075 km (19.6 km a cell, floor 48.9 km) all 15 scoria cones are culled, every cinder, strato and shield row is
+equal, `volcanic_field` differs only inside scoria discs, and the one maar moved 7.9 cells (its site test read the changed field). Frames at fit and
+x4 opened: no visible change at fit, a few pixels at the vent at x4. Mutants red: the `cinder_floor_cull &&` gate, the 5.0 constant (to 12.0),
+`>` to `>=`. Pins: see the commit's re-record lines in `g1_baseline.rs` and `fh_r2_baseline.rs`. JS goldens untouched.
 
 ### GF-9: karst and carve on for new worlds; B1′ and B2′ measured (2026-12-05, Ruling IU items 1 and 2)
 

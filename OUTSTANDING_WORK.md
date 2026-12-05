@@ -54,7 +54,6 @@ GUI, then engine, then the LLM interface).
 - GF-9 / B2′ (2026-12-05; STATUS "GF-9: karst and carve on for new worlds"): karst and carve are on; the processes fail B1′ on 5 of 5 and **B2′ cannot be measured** (9-76 weak-rock cells off the edifices). Owner question: restate B2′'s weak class or judge by B1′ alone. `gf0_geology_harness.rs` `gf2_arms`, `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 after Ruling IU".
 - Landslip and pinnacle landforms (Ruling BG): write the scope first. No scope document exists.
 - Volcano gullies by kind (Ruling IU item 3): stays off; iterate (the lump term) until 71077345 no longer worsens (90→236 hollows). `volc.gully_by_kind`, `cartalith_terrain::Edifice::by_kind`.
-- Edifice radius floor (Ruling IU item 4, option E): cull scoria cones whose floor exceeds 5 km on the ground, behind a switch for new worlds. `stamp_one_volcano`, `CINDER_MIN_RADIUS_CELLS`.
 - Volcano leftovers: supervolcano caldera lake an exact ellipse at x4; maars rare from site refusals. `VOLCANO_APPEARANCE_RESEARCH.md`.
 
 ### Rendering, 3D and export

@@ -488,6 +488,21 @@ pub struct VolcanismParams {
     /// app world's volcano flanks, `DECISIONS.md` §7p) waits for the owner.
     /// A save without the key reloads `false`.
     pub gully_by_kind: bool,
+    /// Owner Ruling IU item 4, option E (2026-12-05): with
+    /// [`Self::cinder_grid_law`] on, a scoria cone whose grid floor
+    /// (`CINDER_MIN_RADIUS_CELLS` x the cell's km) is over 5 km on the ground
+    /// is not stamped into the world
+    /// (`cartalith_terrain::cinder_floor_culled`): at 40 075 km across 2048
+    /// cells every scoria cone, at 3 000 km and 800 km none, so only
+    /// world-extent maps change. The cone keeps its table row (pin,
+    /// mark, colour) and every RNG draw; it adds no height and no
+    /// `volcanic_field` claim.
+    ///
+    /// **`false` here and `true` in `cartalith_godot::params::defaults`**: it
+    /// moves the height field of world-extent app worlds (a disclosed
+    /// re-baseline, `DECISIONS.md` §7p). A save without the key reloads
+    /// `false`. Hidden (`params::NOT_OFFERED`).
+    pub cinder_floor_cull: bool,
     /// Owner Ruling CX item 6 (2026-10-24): an **active** volcano keeps a
     /// dry crater ("a young volcano that has magma or lava in its crater must
     /// not be filled with a lake"): after every stage that shapes the field,
@@ -2057,6 +2072,8 @@ impl WorldParams {
                 cinder_grid_law: false,
                 // Ruling CO item 2: off on the parity path (see the field).
                 gully_by_kind: false,
+                // Ruling IU item 4: off on the parity path (see the field).
+                cinder_floor_cull: false,
                 // Ruling CX item 6: off on the parity path (see the field).
                 dry_active_craters: false,
                 lava_bench: false,
@@ -3850,7 +3867,7 @@ fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldSt
             } else {
                 p.sea_level
             };
-            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law, gully_by_kind: p.volc.gully_by_kind }
+            cartalith_terrain::EdificeModel::Morphometric { m_per_unit: p.peak_m / (1.0 - sea_for_scale).max(1e-6), cinder_grid_law: p.volc.cinder_grid_law, gully_by_kind: p.volc.gully_by_kind, cinder_floor_cull: p.volc.cinder_floor_cull }
         } else if p.volc.edifice_model {
             cartalith_terrain::EdificeModel::Morphological
         } else {
@@ -5439,6 +5456,52 @@ mod tests {
         }
         assert!(changed > 0, "the law changed no cone");
         assert!(sized >= 2, "only {sized} cones above the floor; the test reaches too little");
+    }
+
+    /// Protects: owner Ruling IU item 4's cull reaching generation. Off in
+    /// `WorldParams::defaults` (a literal). On a grid whose 2.5-cell floor is
+    /// over 5 km on the ground (1 000 km across 256 cells: 9.8 km) it moves
+    /// the height field and leaves the volcano table exactly equal (the
+    /// row is the pin, mark and colour) while every scoria cone loses its
+    /// `volcanic_field` claim; on a grid under the line (400 km: 3.9 km) and
+    /// without `cinder_grid_law` (no floor to exceed) it is byte-inert.
+    /// MUTATIONS: drop `cinder_floor_cull &&` from `place_sized_volcano` and
+    /// the 400 km arm moves; change `CINDER_CULL_FLOOR_KM` to 12.0 and the
+    /// 1 000 km arm stops moving.
+    #[test]
+    fn cinder_floor_cull_reaches_generation_only_where_the_floor_binds() {
+        assert!(!WorldParams::defaults(0, 0, 0).volc.cinder_floor_cull, "the parity baseline must not cull");
+        let mk = |width_km: f64| {
+            let mut b = WorldParams::defaults(256, 164, 24_601);
+            b.geology_model = true;
+            b.volc.edifice_model = true;
+            b.volc.morphometry = true;
+            b.volc.cinder_grid_law = true;
+            b.volc.count = 40;
+            b.map_width_km = width_km;
+            b
+        };
+        let run = |b: &WorldParams, cull: bool| {
+            let mut p = b.clone();
+            p.volc.cinder_floor_cull = cull;
+            generate_terrain(&p)
+        };
+        let wide = mk(1000.0);
+        let (off, on) = (run(&wide, false), run(&wide, true));
+        assert_eq!(off.volcanoes, on.volcanoes, "the cull must keep every table row");
+        let rows = off.volcanoes.as_ref().expect("a table");
+        assert!(rows.iter().any(|e| e.kind == Some(cartalith_terrain::EdificeKind::Cinder)), "premise: the fixture has scoria cones");
+        assert_ne!(off.field, on.field, "the cull moved no height");
+        assert_ne!(off.volcanic_field, on.volcanic_field, "a culled cone must not claim volcanic_field");
+        // A culled world still raises its stratocones and shields.
+        assert!(on.volcanic_field.iter().any(|&v| v > 0.0), "strato and shield must still be stamped");
+        let narrow = mk(400.0);
+        let (n_off, n_on) = (run(&narrow, false), run(&narrow, true));
+        assert_eq!(n_off.field, n_on.field, "under 5 km the cull must be byte-inert");
+        assert_eq!(n_off.volcanic_field, n_on.volcanic_field);
+        let mut no_law = mk(1000.0);
+        no_law.volc.cinder_grid_law = false;
+        assert_eq!(run(&no_law, false).field, run(&no_law, true).field, "without the grid law there is no floor to cull");
     }
 
     #[test]

@@ -1308,7 +1308,16 @@ pub enum EdificeModel {
     /// [`EDIFICE_GULLY_CONE_CAP`] of the cone's own height above its toe, so a
     /// gully floor falls all the way to the toe ([`Edifice::by_kind`]).
     /// `false` is the shipped 4-cell law exactly, by control flow.
-    Morphometric { m_per_unit: f64, cinder_grid_law: bool, gully_by_kind: bool },
+    ///
+    /// `cinder_floor_cull` (owner Ruling IU item 4, option E, 2026-12-05):
+    /// a scoria cone whose grid floor ([`CINDER_MIN_RADIUS_CELLS`] x the cell's
+    /// km) exceeds [`CINDER_CULL_FLOOR_KM`] on the ground is **not stamped**
+    /// into the world (see [`cinder_floor_culled`]): no height and no
+    /// `volcanic_field` claim; its table row (pin, mark, colour) is recorded
+    /// exactly as before.
+    /// Needs `cinder_grid_law` (the floor only exists under it). `false`
+    /// stamps every cone, by control flow.
+    Morphometric { m_per_unit: f64, cinder_grid_law: bool, gully_by_kind: bool, cinder_floor_cull: bool },
 }
 
 /// **Ruling CX item 4**: the share of its stamped height a scoria cone keeps
@@ -1329,6 +1338,24 @@ pub const CINDER_KEPT_SHARE: f64 = 0.45;
 /// (the honest limit of a 0.39 km cell). Floors of 2.0 and 2.5 measured
 /// alike on four of the five worlds.
 pub const CINDER_MIN_RADIUS_CELLS: f64 = 2.5;
+
+/// **Ruling IU item 4 (option E)**: the widest a scoria cone's grid floor may
+/// be on the ground before the cone is left out of the height field, km. The
+/// owner's number (2026-12-05): a real cone is under a few km across, so a
+/// floor that forces one past 5 km of radius (a cell wider than 2 km, i.e.
+/// every world-scale map: 19.6 km at 40 075 km across 2048 cells) draws a
+/// blob that is not a cone; 800 km (0.39 km a cell) and 3 000 km (1.46 km) sit
+/// under it, so those worlds are untouched.
+pub const CINDER_CULL_FLOOR_KM: f64 = 5.0;
+
+/// Whether Ruling IU item 4's cull applies to a cone drawn at `cell_km` per
+/// cell: the grid floor on the ground is strictly over [`CINDER_CULL_FLOOR_KM`].
+/// Must never: depend on the cone's height or position (the cull is a
+/// property of the grid's resolution, so a world is culled whole or not at
+/// all), or fire for a cell at or under 2 km.
+pub fn cinder_floor_culled(cell_km: f64) -> bool {
+    CINDER_MIN_RADIUS_CELLS * cell_km > CINDER_CULL_FLOOR_KM
+}
 
 /// A fresh scoria cone's height over its basal width: `Hco = 0.179 Wco`
 /// (Wood 1980, N = 9, r = 0.98, matching Porter 1972's Mauna Kea cones;
@@ -2486,6 +2513,8 @@ fn stamp_one_volcano(
     mut trace: Option<&mut VolcanoTrace>,
     soft_top: bool,
     gully_cell_km: Option<f64>,
+    // Ruling IU item 4: record the row and stamp nothing (the scoria-cone cull).
+    bare: bool,
 ) {
     // `kind` is `None` for the reference model, whose stamp has no shape; the
     // morphological model's shape is a pure function of the kind, with VA-5's
@@ -2523,6 +2552,17 @@ fn stamp_one_volcano(
         });
         (t.edifices.len() - 1) as u32
     });
+    // Ruling IU item 4 (`bare`, the scoria-cone cull): the row is recorded
+    // above and nothing else is done. No height, and no `volcanic_field` or
+    // trace-winner claim either: the cone is not on the ground, so the
+    // geology column (lithology), `fill_edifice_pits` (which acts on
+    // `volcanic_field > 0` ground) and the lake classifier must not treat the
+    // disc as edifice. The row still places the pin, the mark and the
+    // renderer's colour, which read the table's geometry
+    // (`volcano_attr::VolcanoIndex`), not these rasters.
+    if bare {
+        return;
+    }
     let caldera = height_m > 1000.0;
     // The morphological model gives *every* edifice a summit depression, so it
     // does not consult `caldera`. That is not a loosened threshold, it is the
@@ -2650,7 +2690,8 @@ fn place_sized_volcano(
     let mut rad_km = rad_km;
     let mut crater = None;
     let gully_cell_km = matches!(model, EdificeModel::Morphometric { gully_by_kind: true, .. }).then_some(cell_km);
-    if let EdificeModel::Morphometric { m_per_unit, cinder_grid_law, .. } = model {
+    let mut bare = false;
+    if let EdificeModel::Morphometric { m_per_unit, cinder_grid_law, cinder_floor_cull, .. } = model {
         // The metres the cone will stand before age damping: the stamp's own
         // normalised height (`stamp_one_volcano`'s `h` at age 0) times the
         // engine's metres per unit.
@@ -2661,6 +2702,9 @@ fn place_sized_volcano(
                     // Ruling CX item 4: size to the height the cone keeps,
                     // never below the grid's floor (`CINDER_KEPT_SHARE`,
                     // `CINDER_MIN_RADIUS_CELLS`).
+                    // Ruling IU item 4: where the floor itself is over 5 km the
+                    // cone is recorded but not stamped.
+                    bare = cinder_floor_cull && cinder_floor_culled(cell_km);
                     (CINDER_KEPT_SHARE * stand_m / 1000.0 / (2.0 * CINDER_FRESH_HW)).max(CINDER_MIN_RADIUS_CELLS * cell_km)
                 } else {
                     stand_m / 1000.0 / (2.0 * CINDER_FRESH_HW)
@@ -2693,6 +2737,7 @@ fn place_sized_volcano(
         trace,
         soft_top,
         gully_cell_km,
+        bare,
     );
     Some((x, y))
 }
@@ -5274,9 +5319,9 @@ mod volcano_trace_tests {
             let mut t = traced.then_some(&mut trace);
             // A big young edifice, then a small old one overlapping its flank.
             stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 32.0, 32.0, 10.0, 2000.0, 0.0, None, None,
-                VolcanicSetting::Arc, t.as_deref_mut(), false, None);
+                VolcanicSetting::Arc, t.as_deref_mut(), false, None, false);
             stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 38.0, 32.0, 4.0, 500.0, 0.9, None, None,
-                VolcanicSetting::Hotspot, t.as_deref_mut(), false, None);
+                VolcanicSetting::Hotspot, t.as_deref_mut(), false, None, false);
             (field, volc, trace)
         };
         let (f0, v0, _) = run(false);
@@ -5301,8 +5346,28 @@ mod volcano_trace_tests {
         let mut volc = vec![0f32; gw * gh];
         let mut t2 = VolcanoTrace::new(gw * gh);
         stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 10.0, 10.0, 4.0, 500.0, 0.5, None, None,
-            VolcanicSetting::Rift, Some(&mut t2), false, None);
+            VolcanicSetting::Rift, Some(&mut t2), false, None, false);
         assert_eq!(t2.winner_at(10 * gw + 10).map(|e| e.setting), Some(VolcanicSetting::Rift));
+    }
+
+    /// Protects: Ruling IU item 4's `bare` stamp records the row and touches
+    /// nothing else (no height, no `volcanic_field`, no trace winner), and
+    /// `cinder_floor_culled`'s line is exactly a 2 km cell (a 5 km floor is
+    /// kept, strictly over it culled) -- literals, not the constant.
+    /// MUTATION: `>` to `>=` in `cinder_floor_culled` turns the 2.0 case red.
+    #[test]
+    fn a_bare_stamp_records_the_row_only() {
+        let (gw, gh) = (64usize, 64usize);
+        let (mut field, mut volc) = (vec![0.5f32; gw * gh], vec![0f32; gw * gh]);
+        let mut t = VolcanoTrace::new(gw * gh);
+        stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 32.0, 32.0, 6.0, 500.0, 0.1,
+            Some(EdificeKind::Cinder), None, VolcanicSetting::Arc, Some(&mut t), false, None, true);
+        assert_eq!(t.edifices.len(), 1, "the row is kept");
+        assert_eq!((t.edifices[0].cx, t.edifices[0].r, t.edifices[0].kind), (32.0, 6.0, Some(EdificeKind::Cinder)));
+        assert!(field.iter().all(|&v| v == 0.5), "no height");
+        assert!(volc.iter().all(|&v| v == 0.0), "no volcanic_field claim");
+        assert!(t.winner.iter().all(|&w| w == VolcanoTrace::NONE), "no winner");
+        assert!(!cinder_floor_culled(2.0) && cinder_floor_culled(2.001) && !cinder_floor_culled(1.46) && cinder_floor_culled(19.6));
     }
 }
 
@@ -5322,7 +5387,7 @@ mod orogen_soft_top_tests {
         let run = |soft: bool| {
             let mut field = vec![0.95f32; gw * gh];
             let mut volc = vec![0f32; gw * gh];
-            stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 24.0, 24.0, 10.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, soft, None);
+            stamp_one_volcano(gw, gh, &mut field, &mut volc, 4000.0, 24.0, 24.0, 10.0, 3000.0, 0.0, None, None, VolcanicSetting::Arc, None, soft, None, false);
             field
         };
         let (clip, soft) = (run(false), run(true));

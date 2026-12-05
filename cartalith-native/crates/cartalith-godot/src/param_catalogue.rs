@@ -81,6 +81,7 @@ pub const EXCLUDED: &[&str] = &[
     "volc.gully_by_kind",
     "labels_follow_lines",
     "landmark_cultural_kinds",
+    "volc.cinder_floor_cull",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope
