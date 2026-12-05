@@ -190,5 +190,9 @@ GUI, then engine, then the LLM interface).
 
 ## Owner questions still owed
 
-Checked against `LARGE_ITEM_RULINGS.md` through Ruling IC (2026-11-28); numbering kept from the rebuild, answered items removed.
+- **Menu accelerators in Godot's own popups** print "Ctrl+BracketLeft"/"Ctrl+Equal": draw the accelerator column ourselves, or drop it from those rows? (row under Shell). Default: draw it ourselves.
+- **"Start way here" on open water** is not greyed out (the settlement drop now is): grey it out too? Default: yes, unless Snap to water is on.
+- **Phone Splat/Biomes probes** (Ruling EH item 1 follow-up): keep or retire them? Default: keep.
+
+Checked against `LARGE_ITEM_RULINGS.md` through Ruling IW (2026-12-05); numbering kept from the rebuild, answered items removed. Running 2026-12-05/06: karst and carve on (Ruling IU 1), the cone floor option E (IU 4), cultural landmarks CL-0..CL-5 (IW).
 
