@@ -1803,11 +1803,13 @@ pub struct WorldParams {
     /// passed its own bars on the 2026-11-30 re-measure while the processes
     /// failed theirs.
     ///
-    /// **`false` here and `false` in the shipped app** (Ruling IR: on only
-    /// once its bars hold processes-off). Its own switch so that a world
-    /// without it stays the pre-GF-5 world, and GF-5's bars compare the two
-    /// on one binary. A save without the key reloads
-    /// with it off (`params::apply_saved_state`). No GUI control.
+    /// **`false` here** (the goldens' baseline), **`true` in the shipped app**
+    /// (`cartalith-godot`'s `params::defaults`, owner Ruling IU item 1,
+    /// 2026-12-05, after its bars held processes-off; `DECISIONS.md` §7p). Its
+    /// own switch so that a world without it stays the pre-GF-5 world, and
+    /// GF-5's bars compare the two on one binary. A save without the key
+    /// reloads with it off (`params::apply_saved_state`). Hidden
+    /// (`params::NOT_OFFERED`).
     pub geology_karst: bool,
     /// GF-6's carve switch (`GEOLOGY_FIRST_SCOPE.md` §4.7, §7 GF-6; owner
     /// Ruling BH): each run's carve half-width is multiplied by `ω(run)`, the
@@ -1820,11 +1822,13 @@ pub struct WorldParams {
     /// flow. Since Ruling IR item 3 (2026-12-01) it no longer needs
     /// [`Self::geology_processes`].
     ///
-    /// **`false` here and `false` in the shipped app** (Ruling IR: on only
-    /// once its bars hold processes-off). Its own switch so that a world
-    /// without it stays the pre-GF-6 world, and GF-6's bars compare the two
-    /// on one binary. A save without the key reloads
-    /// with it off (`params::apply_saved_state`). No GUI control.
+    /// **`false` here** (the goldens' baseline), **`true` in the shipped app**
+    /// (`cartalith-godot`'s `params::defaults`, owner Ruling IU item 1,
+    /// 2026-12-05, after its bars held processes-off; `DECISIONS.md` §7p). Its
+    /// own switch so that a world without it stays the pre-GF-6 world, and
+    /// GF-6's bars compare the two on one binary. A save without the key
+    /// reloads with it off (`params::apply_saved_state`). Hidden
+    /// (`params::NOT_OFFERED`).
     pub geology_carve: bool,
     pub tect: TectonicParams,
     pub volc: VolcanismParams,

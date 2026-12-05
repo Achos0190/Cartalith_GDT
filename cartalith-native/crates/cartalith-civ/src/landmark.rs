@@ -1689,7 +1689,7 @@ pub struct LandmarkInputs<'a> {
     /// generated with the karst model on ([`KarstView::for_world`] refuses
     /// otherwise, with the reason). *Cave*'s whole domain, and *spring*'s
     /// second one (the spring line). `None` is every caller and test
-    /// predating GF-6 and every app world today (`geology_karst` ships off):
+    /// predating GF-6 and every world generated with `geology_karst` off (saves before Ruling IU item 1, 2026-12-05):
     /// cave then reports `NoTerrain` and spring is exactly its hydrology-only
     /// self, by control flow. A view whose grid is not `gw * gh` reads as
     /// `None`, like every raster here.

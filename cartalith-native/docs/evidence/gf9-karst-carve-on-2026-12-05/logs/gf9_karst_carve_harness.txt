@@ -1,0 +1,18 @@
+
+running 1 test
+GF9 world40k arm app  : peak_m 8327 | B8 ocean on paths 0; lake 0.984 % of 115501 path cells; 1-3-cell lakes 53 | lakes 82 bodies, 542567 cells | vs off: 68934 cells lowered > 1 m, 7586 river path cells moved
+GF9 world40k arm karst: peak_m 8327 | B8 ocean on paths 0; lake 0.984 % of 115501 path cells; 1-3-cell lakes 53 | lakes 82 bodies, 542567 cells | vs off: 68934 cells lowered > 1 m, 7586 river path cells moved
+GF9 world40k arm carve: peak_m 8327 | B8 ocean on paths 0; lake 1.015 % of 116045 path cells; 1-3-cell lakes 52 | lakes 81 bodies, 542494 cells | vs off: 0 cells lowered > 1 m, 0 river path cells moved
+GF9 world40k arm off  : peak_m 8327 | B8 ocean on paths 0; lake 1.015 % of 116045 path cells; 1-3-cell lakes 52 | lakes 81 bodies, 542494 cells | vs off: 0 cells lowered > 1 m, 0 river path cells moved
+GF9 world40k centres (changed cells in the block, centre): [("karst", (1563, (1664.0, 384.0))), ("carve", (0, (1024.0, 512.0)))]
+GF9 region800 arm app  : peak_m 6080 | B8 ocean on paths 0; lake 4.502 % of 30163 path cells; 1-3-cell lakes 15 | lakes 55 bodies, 19475 cells | vs off: 76324 cells lowered > 1 m, 2998 river path cells moved
+GF9 region800 arm karst: peak_m 6080 | B8 ocean on paths 0; lake 4.462 % of 30163 path cells; 1-3-cell lakes 14 | lakes 53 bodies, 19552 cells | vs off: 86007 cells lowered > 1 m, 2998 river path cells moved
+GF9 region800 arm carve: peak_m 6080 | B8 ocean on paths 0; lake 4.072 % of 29959 path cells; 1-3-cell lakes 14 | lakes 52 bodies, 16438 cells | vs off: 737 cells lowered > 1 m, 0 river path cells moved
+GF9 region800 arm off  : peak_m 6080 | B8 ocean on paths 0; lake 4.076 % of 29959 path cells; 1-3-cell lakes 14 | lakes 51 bodies, 16578 cells | vs off: 0 cells lowered > 1 m, 0 river path cells moved
+GF9 region800 centres (changed cells in the block, centre): [("karst", (3427, (1856.0, 736.0))), ("carve", (226, (1472.0, 608.0)))]
+test measure_gf9_karst_and_carve_on has been running for over 60 seconds
+test measure_gf9_karst_and_carve_on ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 64.72s
+
+RUN_EXIT 0

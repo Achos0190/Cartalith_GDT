@@ -475,6 +475,16 @@ fn b2_model(s: &[f32], slope: &[f32], pop: &[usize]) -> Reading {
     ratio_reading(&strong, &weak, pops, "median slope deg strong/weak", false)
 }
 
+/// B1′ (Ruling IU item 2, adopted 2026-12-05; `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 after Ruling IR"): Spearman ρ
+/// between the input strength `s` and Δrelief = treatment − control local relief, over `pop`. Why a
+/// difference: both arms share the tectonic and height-remap relief, which B1 alone measured (control ρ −0.25
+/// to −0.38 on 2026-11-30); the difference cancels it, so ρ reads only what the switch under test moved. It
+/// must never be read on two different worlds (different seed or extent): the cancellation is the point.
+fn b1_prime(s: &[f32], relief_c: &[f32], relief_t: &[f32], pop: &[usize]) -> Reading {
+    let d: Vec<f32> = relief_t.iter().zip(relief_c).map(|(t, c)| t - c).collect();
+    b1(s, &d, pop)
+}
+
 /// B3 on the model's `s`, §5.2's split.
 fn b3_model(s: &[f32], pre: &[f32], post: &[f32], pop: &[usize], m_per_unit: f64) -> Reading {
     let depth = |i: usize| (pre[i] as f64 - post[i] as f64) * m_per_unit;
@@ -816,6 +826,28 @@ fn negative_control_a_permuted_rock_map_reads_no_effect() {
     assert!((r3 - 1.0).abs() < 0.1, "a permuted rock map must read B3 near 1; got {r3}");
 }
 
+/// Protects: B1′'s difference metric ([`b1_prime`]). On the fixture the control already has relief tracking
+/// strength (B1 alone reads > 0.5 there); the treatment amplifies the strong rock's roughness, so Δrelief grows
+/// with `s` and B1′ must read > 0.5; the identity arm (treatment = control) must read "not measurable" (no
+/// variance in Δrelief), never a number; a permuted rock map must read |ρ| < 0.05. A mutant that reads the
+/// treatment's relief alone passes the first clause but reads the control's ρ on the identity arm.
+#[test]
+fn b1_prime_reads_only_what_the_treatment_moved() {
+    let (gw, gh) = (256, 192);
+    let (s, pre, _, class) = fixture(gw, gh);
+    let mpu = 4000.0 / (1.0 - 0.42);
+    let pop = pop_of(&interior_land(&class, gw, gh, false, COAST_MARGIN));
+    let rel_c = relief_m(&pre, gw, gh, false, RELIEF_HALF, mpu);
+    let treat: Vec<f32> = pre.iter().zip(&s).map(|(&z, &si)| 0.7 + (z - 0.7) * (1.0 + 2.0 * si)).collect();
+    let rel_t = relief_m(&treat, gw, gh, false, RELIEF_HALF, mpu);
+    let r = b1_prime(&s, &rel_c, &rel_t, &pop).value.expect("B1′ measurable on the fixture");
+    assert!(r > 0.5, "amplified strong-rock relief must read B1′ > 0.5; got {r}");
+    let same = b1_prime(&s, &rel_c, &rel_c, &pop);
+    assert!(same.value.is_none(), "no change between the arms must be 'not measurable', got {:?}", same.value);
+    let rp = b1_prime(&permuted(&s, &pop, 31), &rel_c, &rel_t, &pop).value.unwrap();
+    assert!(rp.abs() < 0.05, "a permuted rock map must read |B1′| < 0.05; got {rp}");
+}
+
 /// Protects: the metric helpers on inputs checked by hand: Spearman (monotone 1, reversed -1,
 /// ties averaged, no variance undefined), `relief_m` on a single spike, `interior_land` against
 /// an ocean column, `quantile` interpolation, and the population floor turning a value into
@@ -918,6 +950,14 @@ fn app_params_world(seed: i32, km: f64, gw: usize, gh: usize, today: bool) -> Wo
         p.tect.orogen_relief = false;
         p.hypsometry_earth = false;
     }
+    // GF-5's karst and GF-6's rock-dependent carve width are on in `params::defaults()` since Ruling IU item 1
+    // (2026-12-05), but OFF here on every world: the test-side replay ([`light_pass`], [`tail`]) models neither,
+    // so `replica_reproduces_generate_terrain*` and every arm built on the replay would measure a pipeline the
+    // engine does not run, and every GF table before 2026-12-05 was measured without them. A measurement that runs
+    // only `generate_terrain` and wants the app's world turns them back on explicitly ([`gf2_arms`] with
+    // `GF0_TODAY=1`).
+    p.geology_karst = false;
+    p.geology_carve = false;
     p
 }
 
@@ -1389,10 +1429,16 @@ fn gf2_arms() {
     let seeds = env_list("GF0_SEEDS", &SEEDS);
     let extents = env_list("GF0_EXTENTS", &EXTENTS_KM);
     println!("GF-2 arms, grid {gw}x{gh}: control = params::defaults() (geology_processes off), treatment = the same with geology_processes on");
+    println!("karst and carve in both arms: {} (on exactly on the GF0_TODAY world, as the app ships them)", today_world());
     println!("strength map for BOTH arms: s of the rock exposed on the PRE-EROSION surface (§5.1); population = control's interior land");
     for &km in &extents {
         for &seed in &seeds {
-            let p = app_params(seed, km, gw, gh);
+            let mut p = app_params(seed, km, gw, gh);
+            // Both arms run `generate_terrain` only, so on today's world they take the app's karst and carve
+            // (Ruling IU item 1); see [`app_params_world`] for why the replay-based arms cannot.
+            if today_world() {
+                (p.geology_karst, p.geology_carve) = (params::defaults().geology_karst, params::defaults().geology_carve);
+            }
             assert!(p.geology_model, "params::defaults() must run the geology model");
             assert!(!p.geology_processes, "the control arm is the app's world: processes off (§5.6)");
             let world = p.world;
@@ -1439,6 +1485,28 @@ fn gf2_arms() {
                 verdict(both(t2, c2).map(|(t, c)| t >= 1.5 && t >= 1.25 * c)),
                 verdict(both(t3, c3).map(|(t, c)| t >= 2.0 && t >= 1.6 * c)),
                 verdict(both(b3sp_t.value, b3sp_c.value).map(|(t, c)| t >= 2.0 && t >= 1.6 * c)),
+            );
+
+            // B1′ and B2′ (Ruling IU item 2, adopted 2026-12-05; `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 after
+            // Ruling IR"): the processes' own effect, read as treatment against control on this one world, with
+            // edifices (`volcanic_field > V_TH` on the pre-erosion input) left out of the population. The
+            // negative control is the same ρ on the rock map permuted among the population's cells.
+            let vth = cartalith_terrain::geology::V_TH as f32;
+            let pop_ne: Vec<usize> = pop.iter().copied().filter(|&i| pre.volcanic_field[i] <= vth).collect();
+            let rel_c = relief_m(&ctrl.field, gw, gh, world, RELIEF_HALF, mpu);
+            let rel_t = relief_m(&treat.field, gw, gh, world, RELIEF_HALF, mpu);
+            let r1p = b1_prime(&s_in, &rel_c, &rel_t, &pop_ne);
+            let r1n = b1_prime(&permuted(&s_in, &pop_ne, 31), &rel_c, &rel_t, &pop_ne);
+            let b2c = b2_model(&s_in, &slope_deg(&ctrl.field, gw, gh, world, mpu, cell_m), &pop_ne);
+            let b2t = b2_model(&s_in, &slope_deg(&treat.field, gw, gh, world, mpu, cell_m), &pop_ne);
+            let b2p = both(b2t.value, b2c.value).map(|(t, c)| t / c);
+            println!("  B1′ rho(s, Δrelief), edifices out {}", r1p.show());
+            println!("  B1′ negative control (rock map permuted) {}", r1n.show());
+            println!("  B2′ edifices out: control {}  treatment {}  t/c {}", b2c.show(), b2t.show(), fmt_opt(b2p));
+            println!(
+                "  BAR B1′ (rho >= 0.15 and |permuted| < 0.05): {}   B2′ (t/c >= 1.25): {}",
+                verdict(both(r1p.value, r1n.value).map(|(r, n)| r >= 0.15 && n.abs() < 0.05)),
+                verdict(b2p.map(|q| q >= 1.25)),
             );
 
             // B4 (GF-3's bar, §5.2): each arm on its own final column and

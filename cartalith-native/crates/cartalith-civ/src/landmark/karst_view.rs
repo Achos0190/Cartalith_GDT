@@ -29,7 +29,7 @@
 //! generated with `geology_karst` on, the exact gate `generate_terrain` runs
 //! GF-5 under (`RockContext::karst`; since Ruling IR item 3, 2026-12-01, no
 //! longer also `geology_processes`). On any
-//! other world (the app today: `geology_karst` ships off) there is no karst
+//! other world (an older save, or `WorldParams::defaults`: `geology_karst` on in the app since Ruling IU item 1, 2026-12-05) there is no karst
 //! fact to read, and the cave detector reports that instead of placing caves
 //! at random on limestone, which is what its old `not_built` reason refused.
 //! Must never produce a view for a world GF-5 did not run on, and never fill
@@ -47,7 +47,7 @@ pub enum KarstAbsent {
     /// The world has no rock column; carries the column's own reason
     /// (`Geology::absent_reason`).
     NoColumn(&'static str),
-    /// `geology_karst` was off (the app's default), so the karst pass did
+    /// `geology_karst` was off (an older save; on in the app since Ruling IU item 1), so the karst pass did
     /// not run.
     KarstOff,
     /// The world's grid does not match its parameters, so the view would

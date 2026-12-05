@@ -334,16 +334,16 @@ pub fn defaults() -> WorldParams {
     // on. It also acts only with `geology_processes` on, which is off above.
     // Written out, though it equals `WorldParams::defaults`.
     p.relief_model = false;
-    // GF-5's karst switch (`GEOLOGY_FIRST_SCOPE.md` §4.6) stays OFF in the
-    // app: it acts only with `geology_processes` on, which is off above, and
-    // GF-5's bars were measured on processes-on worlds only. Written out,
-    // though it equals `WorldParams::defaults`.
-    p.geology_karst = false;
-    // GF-6's carve switch (rock-dependent valley width, `GEOLOGY_FIRST_SCOPE.md`
-    // §4.7) stays OFF in the app for the same reason: it acts only with
-    // `geology_processes` on, and GF-6's bars were measured on processes-on
-    // worlds only. Written out, though it equals `WorldParams::defaults`.
-    p.geology_carve = false;
+    // Owner Ruling IU item 1 (2026-12-05): GF-5's karst (`GEOLOGY_FIRST_SCOPE.md`
+    // §4.6) and GF-6's rock-dependent valley width (§4.7) run in new worlds with
+    // the processes off. Since `85e480fe` (Ruling IR item 3) both act whenever the
+    // world has a rock column (`geology_model`, on above), not only with
+    // `geology_processes`; measured processes-off on five seeds, karst passed B5
+    // and B8 and carve B8 on 5 of 5 (§7 "GF-9 after Ruling IR"). Off in
+    // `WorldParams::defaults` (the goldens' baseline); off when a save lacks the
+    // key (`LOADS_WHEN_ABSENT`). Not user controls (`NOT_OFFERED`).
+    p.geology_karst = true;
+    p.geology_carve = true;
     // Owner Ruling CM (2026-10-18, `TERRAIN_STREAK_SPIKE_2026-10-18.md`
     // variant (a)): the rain field is brought up from the coarse weather grid
     // by a C2 cubic B-spline instead of the reference's bilinear, which creased
@@ -506,9 +506,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) and `labels_follow_lines` (Ruling IT item 2) and `landmark_cultural_kinds` (Ruling IW) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `geology_karst` and `geology_carve` (Ruling IU item 1) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "geology_karst", "geology_carve"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -770,15 +770,15 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "relief_model", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Rock-aware relief construction", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.relief_model), set_fn: |p, v| p.relief_model = v != 0.0 },
-    // GF-5's karst switch (`GEOLOGY_FIRST_SCOPE.md` §4.6): OFF at both
-    // boundaries. A row so a save records whether its world dissolved
+    // GF-5's karst switch (`GEOLOGY_FIRST_SCOPE.md` §4.6): on in `defaults()`
+    // since Ruling IU item 1 (2026-12-05), off in `WorldParams::defaults`. A row so a save records whether its world dissolved
     // limestone and seeded its rivers with permeability-reduced runoff; no
     // GUI control, like `relief_model`.
     ParamSpec { key: "geology_karst", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Karst dissolution and permeable runoff", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.geology_karst), set_fn: |p, v| p.geology_karst = v != 0.0 },
-    // GF-6's carve switch (`GEOLOGY_FIRST_SCOPE.md` §4.7): OFF at both
-    // boundaries. A row so a save records whether its valleys were cut to a
+    // GF-6's carve switch (`GEOLOGY_FIRST_SCOPE.md` §4.7): on in `defaults()`
+    // since Ruling IU item 1 (2026-12-05), off in `WorldParams::defaults`. A row so a save records whether its valleys were cut to a
     // rock-dependent width; no GUI control, like `geology_karst`.
     ParamSpec { key: "geology_carve", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Valley width reads rock", unit: "", reference_control: "",

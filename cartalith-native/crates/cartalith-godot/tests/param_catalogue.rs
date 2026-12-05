@@ -569,7 +569,7 @@ fn the_schema_result_is_trimmed() {
 /// new worlds, `urban_burgage` off. MUTATION: drop either key from `EXCLUDED` and this goes red.
 #[test]
 fn internal_switches_keep_their_rows_and_are_offered_nowhere() {
-    assert_eq!(params::NOT_OFFERED, &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds"]);
+    assert_eq!(params::NOT_OFFERED, &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "geology_karst", "geology_carve"]);
     for k in params::NOT_OFFERED {
         assert!(params::spec(k).is_some(), "{k} keeps its registry row");
         assert!(param_catalogue::EXCLUDED.contains(k), "{k} is withheld from the assistant");

@@ -1,0 +1,131 @@
+
+running 1 test
+GF-2 arms, grid 2048x1311: control = params::defaults() (geology_processes off), treatment = the same with geology_processes on
+karst and carve in both arms: true (on exactly on the GF0_TODAY world, as the app ships them)
+strength map for BOTH arms: s of the rock exposed on the PRE-EROSION surface (§5.1); population = control's interior land
+
+==== GF-2 seed 483920  extent 800 km  (cell 390.6 m) ====
+  control   B1 -0.3318  [land>=5 from coast=1549423]
+  control   B2 0.0382  (median slope deg strong/weak 0.383 / 10.034)  [strong s>=0.7=1231439 weak s<=0.4=7508]
+  control   B3 0.6021  (mean depth m weak/strong 4.345 / 7.217)  [weak s<=0.4=7508 strong s>=0.7=1231439]
+  treatment B1 -0.3324  [land>=5 from coast=1549423]
+  treatment B2 0.0380  (median slope deg strong/weak 0.382 / 10.038)  [strong s>=0.7=1231439 weak s<=0.4=7508]
+  treatment B3 1.5484  (mean depth m weak/strong 10.524 / 6.796)  [weak s<=0.4=7508 strong s>=0.7=1231439]
+  control   B3 stream power alone 5.8668  (mean depth m weak/strong 13.167 / 2.244)  [weak s<=0.4=7508 strong s>=0.7=1231439]
+  treatment B3 stream power alone 12.7604  (mean depth m weak/strong 20.537 / 1.609)  [weak s<=0.4=7508 strong s>=0.7=1231439]
+  BAR B1 (t >= 0.25 and t - c >= 0.15): FAIL   B2 (t >= 1.5 and t >= 1.25 c): FAIL   B3 full (t >= 2.0 and t >= 1.6 c): FAIL   B3 stream power alone: PASS
+  B1′ rho(s, Δrelief), edifices out 0.0408  [land>=5 from coast=1538223]
+  B1′ negative control (rock map permuted) 0.0007  [land>=5 from coast=1538223]
+  B2′ edifices out: control --  (not measurable on this seed: population `weak s<=0.4` = 32 < 100)  [strong s>=0.7=1227715 weak s<=0.4=32]  treatment --  (not measurable on this seed: population `weak s<=0.4` = 32 < 100)  [strong s>=0.7=1227715 weak s<=0.4=32]  t/c --
+  BAR B1′ (rho >= 0.15 and |permuted| < 0.05): FAIL   B2′ (t/c >= 1.25): not measurable
+  control   B4 cap-edge/substrate 1.5452  (median slope deg edge/substrate 4.870 / 3.152)  [cap-edge cells=30441 substrate cells within 5=2143]; cap-edge share in land top slope decile 0.358; twin --  (no top rock has >= 100 two-layer and >= 100 single-layer land cells)  [rocks=0]
+  treatment B4 cap-edge/substrate 1.1962  (median slope deg edge/substrate 4.116 / 3.441)  [cap-edge cells=37130 substrate cells within 5=1960]; cap-edge share in land top slope decile 0.336; twin --  (no top rock has >= 100 two-layer and >= 100 single-layer land cells)  [rocks=0]
+  BAR B4 (t >= 2.0 and >= 40 % of cap-edge cells in the top decile): FAIL
+  control   B8 ocean on paths 0; lake 1.266 % of 32931; 1-3-cell lakes 21
+  treatment B8 ocean on paths 0; lake 1.291 % of 33068; 1-3-cell lakes 17
+  BAR B8 (ocean 0; lake% <= c + 2 pp; small lakes <= 1.25 c): PASS
+  B10 deterministic: true; rock types exposed on land 10 (PASS); two-layer share 0.2014 (PASS)
+  column: land with regolith in (0, R_EXPOSE] 0.0421; > R_EXPOSE (reads unconsolidated) 0.0076; substrate exposed 0.0052 (pre-erosion 0.0000)
+  exposed-rock land shares: Granite / granitoid 0.7038, Gneiss 0.0000, Schist / slate 0.0515, Plateau (flood) basalt 0.0000, Oceanic basalt 0.0400, Andesite 0.0023, Tuff / volcaniclastic 0.0050, Limestone 0.0418, Sandstone 0.1428, Shale / mudstone 0.0052, Unconsolidated 0.0076
+test gf2_arms has been running for over 60 seconds
+
+==== GF-2 seed 24601  extent 800 km  (cell 390.6 m) ====
+  control   B1 -0.2479  [land>=5 from coast=2201929]
+  control   B2 0.0322  (median slope deg strong/weak 0.330 / 10.260)  [strong s>=0.7=1810818 weak s<=0.4=15630]
+  control   B3 1.2566  (mean depth m weak/strong 5.845 / 4.651)  [weak s<=0.4=15630 strong s>=0.7=1810818]
+  treatment B1 -0.2476  [land>=5 from coast=2201929]
+  treatment B2 0.0325  (median slope deg strong/weak 0.330 / 10.146)  [strong s>=0.7=1810818 weak s<=0.4=15630]
+  treatment B3 2.4454  (mean depth m weak/strong 11.216 / 4.586)  [weak s<=0.4=15630 strong s>=0.7=1810818]
+  control   B3 stream power alone 9.4490  (mean depth m weak/strong 14.821 / 1.569)  [weak s<=0.4=15630 strong s>=0.7=1810818]
+  treatment B3 stream power alone 19.3832  (mean depth m weak/strong 21.743 / 1.122)  [weak s<=0.4=15630 strong s>=0.7=1810818]
+  BAR B1 (t >= 0.25 and t - c >= 0.15): FAIL   B2 (t >= 1.5 and t >= 1.25 c): FAIL   B3 full (t >= 2.0 and t >= 1.6 c): PASS   B3 stream power alone: PASS
+  B1′ rho(s, Δrelief), edifices out 0.0233  [land>=5 from coast=2179904]
+  B1′ negative control (rock map permuted) -0.0008  [land>=5 from coast=2179904]
+  B2′ edifices out: control --  (not measurable on this seed: population `weak s<=0.4` = 9 < 100)  [strong s>=0.7=1804414 weak s<=0.4=9]  treatment --  (not measurable on this seed: population `weak s<=0.4` = 9 < 100)  [strong s>=0.7=1804414 weak s<=0.4=9]  t/c --
+  BAR B1′ (rho >= 0.15 and |permuted| < 0.05): FAIL   B2′ (t/c >= 1.25): not measurable
+  control   B4 cap-edge/substrate 0.8875  (median slope deg edge/substrate 3.657 / 4.121)  [cap-edge cells=36620 substrate cells within 5=2838]; cap-edge share in land top slope decile 0.414; twin --  (no top rock has >= 100 two-layer and >= 100 single-layer land cells)  [rocks=0]
+  treatment B4 cap-edge/substrate 0.7168  (median slope deg edge/substrate 2.879 / 4.017)  [cap-edge cells=45696 substrate cells within 5=2916]; cap-edge share in land top slope decile 0.381; twin --  (no top rock has >= 100 two-layer and >= 100 single-layer land cells)  [rocks=0]
+  BAR B4 (t >= 2.0 and >= 40 % of cap-edge cells in the top decile): FAIL
+  control   B8 ocean on paths 0; lake 5.194 % of 40801; 1-3-cell lakes 31
+  treatment B8 ocean on paths 0; lake 4.990 % of 40999; 1-3-cell lakes 30
+  BAR B8 (ocean 0; lake% <= c + 2 pp; small lakes <= 1.25 c): PASS
+  B10 deterministic: true; rock types exposed on land 10 (PASS); two-layer share 0.1681 (PASS)
+  column: land with regolith in (0, R_EXPOSE] 0.0713; > R_EXPOSE (reads unconsolidated) 0.0063; substrate exposed 0.0044 (pre-erosion 0.0000)
+  exposed-rock land shares: Granite / granitoid 0.5322, Gneiss 0.0118, Schist / slate 0.0538, Plateau (flood) basalt 0.0000, Oceanic basalt 0.2307, Andesite 0.0028, Tuff / volcaniclastic 0.0068, Limestone 0.0402, Sandstone 0.1110, Shale / mudstone 0.0044, Unconsolidated 0.0063
+
+==== GF-2 seed 71077345  extent 800 km  (cell 390.6 m) ====
+  control   B1 -0.3884  [land>=5 from coast=1519457]
+  control   B2 0.0443  (median slope deg strong/weak 0.348 / 7.872)  [strong s>=0.7=1122525 weak s<=0.4=23209]
+  control   B3 0.7068  (mean depth m weak/strong 3.743 / 5.296)  [weak s<=0.4=23209 strong s>=0.7=1122525]
+  treatment B1 -0.3899  [land>=5 from coast=1519457]
+  treatment B2 0.0442  (median slope deg strong/weak 0.348 / 7.890)  [strong s>=0.7=1122525 weak s<=0.4=23209]
+  treatment B3 1.2626  (mean depth m weak/strong 6.532 / 5.174)  [weak s<=0.4=23209 strong s>=0.7=1122525]
+  control   B3 stream power alone 8.1527  (mean depth m weak/strong 9.017 / 1.106)  [weak s<=0.4=23209 strong s>=0.7=1122525]
+  treatment B3 stream power alone 16.6256  (mean depth m weak/strong 13.997 / 0.842)  [weak s<=0.4=23209 strong s>=0.7=1122525]
+  BAR B1 (t >= 0.25 and t - c >= 0.15): FAIL   B2 (t >= 1.5 and t >= 1.25 c): FAIL   B3 full (t >= 2.0 and t >= 1.6 c): FAIL   B3 stream power alone: PASS
+  B1′ rho(s, Δrelief), edifices out 0.0628  [land>=5 from coast=1479199]
+  B1′ negative control (rock map permuted) 0.0007  [land>=5 from coast=1479199]
+  B2′ edifices out: control --  (not measurable on this seed: population `weak s<=0.4` = 76 < 100)  [strong s>=0.7=1105400 weak s<=0.4=76]  treatment --  (not measurable on this seed: population `weak s<=0.4` = 76 < 100)  [strong s>=0.7=1105400 weak s<=0.4=76]  t/c --
+  BAR B1′ (rho >= 0.15 and |permuted| < 0.05): FAIL   B2′ (t/c >= 1.25): not measurable
+  control   B4 cap-edge/substrate 1.8469  (median slope deg edge/substrate 4.556 / 2.467)  [cap-edge cells=39068 substrate cells within 5=3095]; cap-edge share in land top slope decile 0.315; twin --  (no top rock has >= 100 two-layer and >= 100 single-layer land cells)  [rocks=0]
+  treatment B4 cap-edge/substrate 1.6237  (median slope deg edge/substrate 3.814 / 2.349)  [cap-edge cells=47358 substrate cells within 5=3249]; cap-edge share in land top slope decile 0.293; twin --  (no top rock has >= 100 two-layer and >= 100 single-layer land cells)  [rocks=0]
+  BAR B4 (t >= 2.0 and >= 40 % of cap-edge cells in the top decile): FAIL
+  control   B8 ocean on paths 0; lake 3.877 % of 29716; 1-3-cell lakes 43
+  treatment B8 ocean on paths 0; lake 3.911 % of 29816; 1-3-cell lakes 40
+  BAR B8 (ocean 0; lake% <= c + 2 pp; small lakes <= 1.25 c): PASS
+  B10 deterministic: true; rock types exposed on land 11 (PASS); two-layer share 0.2515 (PASS)
+  column: land with regolith in (0, R_EXPOSE] 0.0819; > R_EXPOSE (reads unconsolidated) 0.0074; substrate exposed 0.0062 (pre-erosion 0.0000)
+  exposed-rock land shares: Granite / granitoid 0.6389, Gneiss 0.0199, Schist / slate 0.0837, Plateau (flood) basalt 0.0028, Oceanic basalt 0.0036, Andesite 0.0087, Tuff / volcaniclastic 0.0155, Limestone 0.0518, Sandstone 0.1616, Shale / mudstone 0.0062, Unconsolidated 0.0074
+
+==== GF-2 seed 12345  extent 800 km  (cell 390.6 m) ====
+  control   B1 -0.2709  [land>=5 from coast=1273015]
+  control   B2 0.0582  (median slope deg strong/weak 0.599 / 10.292)  [strong s>=0.7=921920 weak s<=0.4=24586]
+  control   B3 1.0669  (mean depth m weak/strong 7.222 / 6.770)  [weak s<=0.4=24586 strong s>=0.7=921920]
+  treatment B1 -0.2697  [land>=5 from coast=1273015]
+  treatment B2 0.0578  (median slope deg strong/weak 0.598 / 10.334)  [strong s>=0.7=921920 weak s<=0.4=24586]
+  treatment B3 1.6268  (mean depth m weak/strong 10.779 / 6.626)  [weak s<=0.4=24586 strong s>=0.7=921920]
+  control   B3 stream power alone 4.3694  (mean depth m weak/strong 15.969 / 3.655)  [weak s<=0.4=24586 strong s>=0.7=921920]
+  treatment B3 stream power alone 8.1726  (mean depth m weak/strong 22.262 / 2.724)  [weak s<=0.4=24586 strong s>=0.7=921920]
+  BAR B1 (t >= 0.25 and t - c >= 0.15): FAIL   B2 (t >= 1.5 and t >= 1.25 c): FAIL   B3 full (t >= 2.0 and t >= 1.6 c): FAIL   B3 stream power alone: PASS
+  B1′ rho(s, Δrelief), edifices out 0.1142  [land>=5 from coast=1233158]
+  B1′ negative control (rock map permuted) -0.0007  [land>=5 from coast=1233158]
+  B2′ edifices out: control --  (not measurable on this seed: population `weak s<=0.4` = 52 < 100)  [strong s>=0.7=906597 weak s<=0.4=52]  treatment --  (not measurable on this seed: population `weak s<=0.4` = 52 < 100)  [strong s>=0.7=906597 weak s<=0.4=52]  t/c --
+  BAR B1′ (rho >= 0.15 and |permuted| < 0.05): FAIL   B2′ (t/c >= 1.25): not measurable
+  control   B4 cap-edge/substrate 3.2365  (median slope deg edge/substrate 6.831 / 2.111)  [cap-edge cells=31878 substrate cells within 5=2967]; cap-edge share in land top slope decile 0.282; twin --  (no top rock has >= 100 two-layer and >= 100 single-layer land cells)  [rocks=0]
+  treatment B4 cap-edge/substrate 2.2556  (median slope deg edge/substrate 5.501 / 2.439)  [cap-edge cells=41521 substrate cells within 5=3591]; cap-edge share in land top slope decile 0.249; twin --  (no top rock has >= 100 two-layer and >= 100 single-layer land cells)  [rocks=0]
+  BAR B4 (t >= 2.0 and >= 40 % of cap-edge cells in the top decile): FAIL
+  control   B8 ocean on paths 0; lake 4.215 % of 30272; 1-3-cell lakes 32
+  treatment B8 ocean on paths 0; lake 4.237 % of 30472; 1-3-cell lakes 27
+  BAR B8 (ocean 0; lake% <= c + 2 pp; small lakes <= 1.25 c): PASS
+  B10 deterministic: true; rock types exposed on land 11 (PASS); two-layer share 0.3307 (PASS)
+  column: land with regolith in (0, R_EXPOSE] 0.0477; > R_EXPOSE (reads unconsolidated) 0.0096; substrate exposed 0.0078 (pre-erosion 0.0000)
+  exposed-rock land shares: Granite / granitoid 0.5438, Gneiss 0.0204, Schist / slate 0.0669, Plateau (flood) basalt 0.0004, Oceanic basalt 0.0371, Andesite 0.0113, Tuff / volcaniclastic 0.0220, Limestone 0.1025, Sandstone 0.1782, Shale / mudstone 0.0078, Unconsolidated 0.0096
+
+==== GF-2 seed 314159  extent 800 km  (cell 390.6 m) ====
+  control   B1 -0.2833  [land>=5 from coast=1882934]
+  control   B2 0.0394  (median slope deg strong/weak 0.479 / 12.160)  [strong s>=0.7=1446582 weak s<=0.4=3398]
+  control   B3 1.1562  (mean depth m weak/strong 7.308 / 6.321)  [weak s<=0.4=3398 strong s>=0.7=1446582]
+  treatment B1 -0.2770  [land>=5 from coast=1882934]
+  treatment B2 0.0397  (median slope deg strong/weak 0.480 / 12.087)  [strong s>=0.7=1446582 weak s<=0.4=3398]
+  treatment B3 2.4618  (mean depth m weak/strong 15.576 / 6.327)  [weak s<=0.4=3398 strong s>=0.7=1446582]
+  control   B3 stream power alone 6.8761  (mean depth m weak/strong 19.293 / 2.806)  [weak s<=0.4=3398 strong s>=0.7=1446582]
+  treatment B3 stream power alone 13.8183  (mean depth m weak/strong 28.243 / 2.044)  [weak s<=0.4=3398 strong s>=0.7=1446582]
+  BAR B1 (t >= 0.25 and t - c >= 0.15): FAIL   B2 (t >= 1.5 and t >= 1.25 c): FAIL   B3 full (t >= 2.0 and t >= 1.6 c): PASS   B3 stream power alone: PASS
+  B1′ rho(s, Δrelief), edifices out 0.0987  [land>=5 from coast=1850512]
+  B1′ negative control (rock map permuted) 0.0007  [land>=5 from coast=1850512]
+  B2′ edifices out: control --  (not measurable on this seed: population `weak s<=0.4` = 59 < 100)  [strong s>=0.7=1420809 weak s<=0.4=59]  treatment --  (not measurable on this seed: population `weak s<=0.4` = 59 < 100)  [strong s>=0.7=1420809 weak s<=0.4=59]  t/c --
+  BAR B1′ (rho >= 0.15 and |permuted| < 0.05): FAIL   B2′ (t/c >= 1.25): not measurable
+  control   B4 cap-edge/substrate 1.7501  (median slope deg edge/substrate 5.351 / 3.058)  [cap-edge cells=37345 substrate cells within 5=3675]; cap-edge share in land top slope decile 0.333; twin --  (no top rock has >= 100 two-layer and >= 100 single-layer land cells)  [rocks=0]
+  treatment B4 cap-edge/substrate 1.2573  (median slope deg edge/substrate 4.215 / 3.352)  [cap-edge cells=46719 substrate cells within 5=3877]; cap-edge share in land top slope decile 0.301; twin --  (no top rock has >= 100 two-layer and >= 100 single-layer land cells)  [rocks=0]
+  BAR B4 (t >= 2.0 and >= 40 % of cap-edge cells in the top decile): FAIL
+  control   B8 ocean on paths 0; lake 6.935 % of 37045; 1-3-cell lakes 26
+  treatment B8 ocean on paths 0; lake 6.974 % of 36952; 1-3-cell lakes 21
+  BAR B8 (ocean 0; lake% <= c + 2 pp; small lakes <= 1.25 c): PASS
+  B10 deterministic: true; rock types exposed on land 11 (PASS); two-layer share 0.2416 (PASS)
+  column: land with regolith in (0, R_EXPOSE] 0.0466; > R_EXPOSE (reads unconsolidated) 0.0076; substrate exposed 0.0064 (pre-erosion 0.0000)
+  exposed-rock land shares: Granite / granitoid 0.5711, Gneiss 0.0097, Schist / slate 0.0596, Plateau (flood) basalt 0.0055, Oceanic basalt 0.1152, Andesite 0.0008, Tuff / volcaniclastic 0.0017, Limestone 0.0560, Sandstone 0.1665, Shale / mudstone 0.0064, Unconsolidated 0.0076
+test gf2_arms ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 31 filtered out; finished in 161.28s
+
+RUN_EXIT 0

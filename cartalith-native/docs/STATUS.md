@@ -43,11 +43,11 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 
 - **Terrain and geology:** `crater.physical_model`, `volc.exclude_transform`, `volc.edifice_model`, `peak_auto`,
   `peak_earth` (hidden), `hypsometry_earth` (hidden), `hypsometry_ii` (hidden), `ws_tect_editable`, `tect.narrow_plate_base_blur`,
-  `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `climate.rain_bspline`,
+  `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `geology_karst` and `geology_carve` (hidden, Ruling IU item 1), `climate.rain_bspline`,
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
-  **Built but off in the app too:** `geology_processes`, `relief_model`, `geology_karst`, `geology_carve` (GF-9
-  re-measured them on today's worlds on 2026-11-30 and none passed; see Terrain, geology and volcanoes), and
+  **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′ and B2′, 2026-12-05; see
+  Terrain, geology and volcanoes), and
   `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below).
 - **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `name_unnamed_kinds`.
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
@@ -109,14 +109,16 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   Ruling IJ's lowered sea-level base (`hypsometry_climate`) is off for new worlds and kept for saves made with it.
 - **Geology.** A lithology model gives every cell a rock type (`geology_model`), viewable as a map layer. The rock-aware
   processes of `GEOLOGY_FIRST_SCOPE.md` (rock-aware stream power, threshold hillslope, karst, rock-dependent carving) are
-  built but **off in the app** (`geology_processes`, `relief_model`, `geology_karst`, `geology_carve`). **GF-9's
+  built; **karst and rock-dependent carving run in new worlds without the processes** (`geology_karst`,
+  `geology_carve`, Ruling IU item 1, 2026-12-05; landing "GF-9: karst and carve on for new worlds"), the processes are
+  **off in the app** (`geology_processes`, `relief_model`). **GF-9's
   re-measurement (Ruling EA item 5, 2026-11-30, on today's `params::defaults()` worlds with the orogen relief and the
   height remap, `GF0_TODAY=1`) switched none on:** the processes alone fail B1, B2 and B4 on 5 of 5 seeds at 800 km
   (B8, B10 and B9 pass); processes plus construction fail G1 on 0 of 5 and G2 on 2 of 5; karst (B5, B8) and carve
   (B8) pass their own bars; glacial rock B6 4 of 5; the coastal flip fails B7 and B8. **Since Ruling IR item 3
   (2026-12-01) karst and carve act on their own switch without the processes** (`RockContext::karst`,
-  `RockContext::carve_widths`; still off by default, so default worlds are unchanged), and B1/B2 have a proposed
-  restatement (B1′, B2′) awaiting the owner. GF-8's Rock drafts stay unsaved (tied to the switch-on, Ruling EA item 6). Numbers and frames:
+  `RockContext::carve_widths`), and B1/B2 are restated as B1′/B2′ (adopted by Ruling IU item 2): on 2026-12-05 the
+  processes fail B1′ on 5 of 5 and B2′ is not measurable (no weak rock off the edifices). GF-8's Rock drafts stay unsaved (tied to the switch-on, Ruling EA item 6). Numbers and frames:
   `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 re-measured on today's app worlds"; harness `gf0_geology_harness.rs`.
 - **Volcanoes.** A per-volcano table (`WorldState::volcanoes`) with type, age and activity: stratocones, scoria cones
   sized for the grid, lava domes, calderas by age, maars, a possible supervolcano and drawn flood basalts
@@ -683,6 +685,31 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### GF-9: karst and carve on for new worlds; B1′ and B2′ measured (2026-12-05, Ruling IU items 1 and 2)
+
+- `params::defaults()` sets `geology_karst` and `geology_carve` on (processes off); `WorldParams::defaults` and saves
+  without the key keep them off; both added to `params::NOT_OFFERED`. A New World on an older save restores them
+  (`restore_new_world_rules`). Engine, civ and erosion comments that said "the app ships karst off" corrected.
+- **Attribution:** on `565b83b4` (both off) every pin held (`fh_r2_baseline`, `g1_baseline`, knowledge fixtures). With
+  both on, re-recorded with old values beside: `AT_CURRENT` 20 of 20 rows (relations, belief, urban; roster none),
+  `G1_0` manpower 20 of 20 (governments none), EA-0 (standing 135/15/140 → 142/12/136, E > 1 115 → 114, six sweep
+  hashes, industrial standing 246/1/43 → 252/0/38, industrial mobilization 289/1/0 → 290/0/0, capped 15 → 12), the
+  three knowledge fixtures. JS goldens untouched.
+- **Effect** (`tests/gf9_karst_carve.rs`, seed 810621 at 40 075 km and 71077345 at 800 km): B8 holds on both (ocean
+  on paths 0; lake share +0.43 pp at most; 1-3-cell lakes 1.07 x at most); karst moves 7 586 and 2 998 river path
+  cells; the 800 km world goes from 51 to 55 lake bodies (16 578 → 19 475 lake cells); the carve changes no cell at
+  40 075 km and 737 at 800 km. Frames at x1, x4, x16 opened: lakes merge or shift and rivers re-route; the karst
+  depressions themselves are not legible as pits in the render, and the carve shows no visible change at x16.
+- **B1′/B2′** (the relief-change term is now in `gf0_geology_harness.rs`: `b1_prime`, printed by `gf2_arms`; test
+  `b1_prime_reads_only_what_the_treatment_moved`, mutant reading the treatment alone red): five seeds at 800 km on
+  today's world, B1′ ρ 0.023-0.114 (bar 0.15; fails 5 of 5; permuted |ρ| ≤ 0.0008); B2′ not measurable on 5 of 5
+  (9-76 weak cells off the edifices; with them in, t ÷ c 0.993-1.009). Processes stay off. B8 passes.
+- Harness replay arms (`app_params_world`) hold karst and carve off (the replay models neither); `gf2_arms` takes the
+  app's values on `GF0_TODAY=1`. Numbers, tables and frames: `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 after Ruling IU";
+  `docs/evidence/gf9-karst-carve-on-2026-12-05/`.
+- Verified on the rebased tree (`c2579124` + this change): `cargo test --workspace --no-fail-fast -j 4`, 300 result
+  lines, 10 166 passed, 0 failed, 217 ignored; the 12 ignored `fh_r2_baseline`/`g1_baseline` pins pass in release.
 
 ### Ruling IU items 6 to 8: export floor 32 px, "Pin icons", MIT OR Apache-2.0 (2026-12-05)
 

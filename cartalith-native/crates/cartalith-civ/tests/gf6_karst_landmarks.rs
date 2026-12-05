@@ -34,10 +34,10 @@ const SEEDS: [i32; 5] = [483_920, 24_601, 71_077_345, 12_345, 314_159];
 const KM: f64 = 800.0;
 
 /// The app's world at a seed and grid, 800 km, processes on, relief off,
-/// karst as given.
+/// karst as given (on in the app since Ruling IU item 1, 2026-12-05; set here either way).
 fn world_params(seed: i32, gw: usize, karst: bool) -> WorldParams {
     let mut p = params::defaults();
-    assert!(p.geology_model && !p.geology_processes && !p.relief_model && !p.geology_karst, "the app ships the model on, the rest off");
+    assert!(p.geology_model && !p.geology_processes && !p.relief_model && p.geology_karst, "the app ships the model and karst on, the processes and relief off");
     p.gw = gw;
     p.gh = ((gw as f64 * 0.64).round() as usize).max(4);
     p.tect.seed = seed;

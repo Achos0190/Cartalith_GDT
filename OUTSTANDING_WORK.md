@@ -50,7 +50,7 @@ GUI, then engine, then the LLM interface).
 - River realism RR milestones not yet built (verify against `STATUS.md`). `RIVER_REALISM_SCOPE.md`.
 - Lake balance: the owner's 51203 window not re-measured; removed share 93/65/65 % vs harness 74-90 % unexplained; never looked at windowed. `apply_lake_balance`. **Fable (owner, 2026-11-30).**
 - Multi-ridge orogenic belts (v2.36 multi-sheet belt, v2.35 junction fix): scheduled (Ruling AP), not built; scope into batches first. `RC_ENGINE_CHANGES.md` §6b.1-2; `cartalith-terrain` (no multi-sheet field exists). Fit-scale mountain breadth waits on it. **Fable (owner, 2026-11-30).**
-- GF-9 (Ruling IU, 2026-12-05): **switch karst and carve on for new worlds** (processes off; re-baseline what they move); add the relief-change term to `gf0_geology_harness.rs` and judge the processes by B1′/B2′ (adopted). `geology_karst`, carve switch, `GEOLOGY_FIRST_SCOPE.md` §7.
+- GF-9 / B2′ (2026-12-05; STATUS "GF-9: karst and carve on for new worlds"): karst and carve are on; the processes fail B1′ on 5 of 5 and **B2′ cannot be measured** (9-76 weak-rock cells off the edifices). Owner question: restate B2′'s weak class or judge by B1′ alone. `gf0_geology_harness.rs` `gf2_arms`, `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 after Ruling IU".
 - Landslip and pinnacle landforms (Ruling BG): write the scope first. No scope document exists.
 - Volcano gullies by kind (Ruling IU item 3): stays off; iterate (the lump term) until 71077345 no longer worsens (90→236 hollows). `volc.gully_by_kind`, `cartalith_terrain::Edifice::by_kind`.
 - Edifice radius floor (Ruling IU item 4, option E): cull scoria cones whose floor exceeds 5 km on the ground, behind a switch for new worlds. `stamp_one_volcano`, `CINDER_MIN_RADIUS_CELLS`.
@@ -164,7 +164,7 @@ GUI, then engine, then the LLM interface).
 | Zoom refinement ZR-1 on; Ruling FH's save prompt and disk cap | owner decision after ZR-0's no-go (close ZR, or scope a coarse-level landform process); folded into world-scale terrain |
 | World-scale terrain, FG's B1/B4/B5 | the refactor (owner order) |
 | Serial generation floor | the refactor (Ruling FL item 3) |
-| GF-8's Rock drafts in `drafts/paint.json` | the GF-9 switch-on (Ruling EA item 6) |
+| GF-8's Rock drafts in `drafts/paint.json` | the processes' switch-on (Ruling EA item 6; `rock_paint_gate` needs `geology_processes`, still off after Ruling IU item 1) |
 | Fit-scale mountain breadth | multi-ridge orogenic belts |
 | `cartalith-gpu` device throughput tests; one `cargo test --workspace` run without the low-memory guard | the owner enlarging the page file |
 | Press `.icc` loader | a real press profile (Ruling CF item 3) |
@@ -193,6 +193,7 @@ GUI, then engine, then the LLM interface).
 - **Menu accelerators in Godot's own popups** print "Ctrl+BracketLeft"/"Ctrl+Equal": draw the accelerator column ourselves, or drop it from those rows? (row under Shell). Default: draw it ourselves.
 - **"Start way here" on open water** is not greyed out (the settlement drop now is): grey it out too? Default: yes, unless Snap to water is on.
 - **Phone Splat/Biomes probes** (Ruling EH item 1 follow-up): keep or retire them? Default: keep.
+- **B2′ has no weak rock to read** (GF-9, 2026-12-05): off the edifices, weak rock (`s ≤ 0.4`) is 9-76 cells on every seed, so B2′ cannot judge the processes. Restate its weak class (for example `s ≤ 0.55`), or judge the processes by B1′ alone (they fail it, 5 of 5)? Default: judge by B1′ alone; the processes stay off either way.
 
-Checked against `LARGE_ITEM_RULINGS.md` through Ruling IW (2026-12-05); numbering kept from the rebuild, answered items removed. Running 2026-12-05/06: karst and carve on (Ruling IU 1), the cone floor option E (IU 4), cultural landmarks CL-0..CL-5 (IW).
+Checked against `LARGE_ITEM_RULINGS.md` through Ruling IW (2026-12-05); numbering kept from the rebuild, answered items removed. Running 2026-12-05/06: the cone floor option E (IU 4), cultural landmarks CL-0..CL-5 (IW).
 

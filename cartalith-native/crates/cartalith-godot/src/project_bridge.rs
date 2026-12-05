@@ -8093,8 +8093,9 @@ mod tests {
             (true, true, true, true, true)
         );
         assert!(p.integrate_drainage && p.tect.narrow_plate_base_blur);
-        // ... the geology processes and their dependants stay off, as the app ships them ...
-        assert_eq!((p.geology_processes, p.relief_model, p.geology_karst, p.geology_carve), (false, false, false, false));
+        // ... the geology processes stay off, as the app ships them, while karst and the rock-dependent valley
+        // width run without them (Ruling IU item 1, 2026-12-05) ...
+        assert_eq!((p.geology_processes, p.relief_model, p.geology_karst, p.geology_carve), (false, false, true, true));
         // ... and the settings the open world carried are untouched.
         assert_eq!(settings(&p), carried, "a New World carries the world on screen's settings");
         changed.sort_unstable();
@@ -8105,7 +8106,7 @@ mod tests {
             "volc.kind_supervolcano", "volc.kind_flood_basalt", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank",
             "urban_street_village", "urban_market_scale", "civ.map_rivers", "civ.harbour_box", "civ.port_shore", "civ.map_crossings",
             "urban_harbour_front", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.founding_year", "urban_river_stretch", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_river_smooth", "name_unnamed_kinds", "ws_tect_editable",
-            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "civ.border_friction", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular",
+            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "civ.border_friction", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "geology_karst", "geology_carve",
         ];
         want.sort_unstable();
         assert_eq!(changed, want, "the restore reports exactly the rules it put back");

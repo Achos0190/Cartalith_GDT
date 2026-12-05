@@ -29938,7 +29938,7 @@ impl WorldGen {
         // GF-6 (`GEOLOGY_FIRST_SCOPE.md` §4.11): cave's whole input and
         // spring's second (GF-5's dissolution and spring line). `for_world`
         // refuses, before computing anything, unless the world was generated
-        // with the karst model on (the app ships `geology_karst` off). A
+        // with the karst model on (on for new worlds since Ruling IU item 1, 2026-12-05). A
         // refusal leaves `karst` absent: cave reports `no_terrain` with no
         // candidates and spring is its hydrology-only self. It reads
         // `recompute_params()` (the dial state with this world's grid, seed

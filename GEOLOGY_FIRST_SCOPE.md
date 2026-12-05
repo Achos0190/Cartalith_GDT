@@ -2231,6 +2231,69 @@ relief track rock" (which uplift answers) to "does switching the processes on mo
 which is the only thing that switch controls. B3, B4 and B8 are unchanged. The owner decides whether to adopt B1′ and
 B2′; nothing is switched on.
 
+### GF-9 after Ruling IU (2026-12-05): karst and carve on for new worlds; B1′ and B2′ measured
+
+*Design and evidence, not status.* Ruling IU item 1 switched `geology_karst` and `geology_carve` on in
+`params::defaults()` with `geology_processes` off (still off in `WorldParams::defaults` and for a save without the
+key; hidden, `params::NOT_OFFERED`). Item 2 adopted B1′ and B2′ (the table above) as the processes' bar; the
+processes stay off until they pass.
+
+**Attribution and re-baseline.** On `565b83b4` (both off in `params::defaults()`) every pin held: the 12 ignored tests
+of `fh_r2_baseline` and `g1_baseline` and the knowledge fixture provenance test. With both on: `fh_r2_baseline::AT_CURRENT`
+moved on 20 of 20 rows (relations, belief and urban; the roster on none), `G1_0` manpower on 20 of 20 (governments on
+none), and EA-0's pins: the standing triple 135/15/140 → 142/12/136, E > 1 115 → 114, the six sweep hashes, the
+industrial standing triple 246/1/43 → 252/0/38, the industrial mobilization triple 289/1/0 → 290/0/0, `capped` 15 → 12;
+the three knowledge fixtures were regenerated. Each re-recorded row names its old value. No manpower formula moved.
+JS goldens untouched. Logs: `cartalith-native/docs/evidence/gf9-karst-carve-on-2026-12-05/logs/`.
+
+**What the switch-on moves** (`tests/gf9_karst_carve.rs`, two app worlds, `params::defaults()` against both off;
+B8 as §5.2 defines it):
+
+| World | Arm | Ocean on river paths | Lake % of path cells | 1-3-cell lakes | Lake bodies (cells) | Cells lowered > 1 m | River path cells moved |
+|---|---|---|---|---|---|---|---|
+| 40 075 km, seed 810621, 2048 x 1024 | off | 0 | 1.015 | 52 | 81 (542 494) | -- | -- |
+| | karst + carve | 0 | 0.984 | 53 | 82 (542 567) | 68 934 | 7 586 |
+| | carve alone | 0 | 1.015 | 52 | 81 (542 494) | 0 | 0 |
+| 800 km, seed 71077345, 2048 x 1311 | off | 0 | 4.076 | 14 | 51 (16 578) | -- | -- |
+| | karst + carve | 0 | 4.502 | 15 | 55 (19 475) | 76 324 | 2 998 |
+| | karst alone | 0 | 4.462 | 14 | 53 (19 552) | 86 007 | 2 998 |
+| | carve alone | 0 | 4.072 | 14 | 52 (16 438) | 737 | 0 |
+
+- **B8 holds on both worlds**: no ocean on a river path, lake share +0.43 pp at most (bar + 2 pp), 1-3-cell lakes at
+  most 1.07 x (bar 1.25 x).
+- **The carve changes nothing at 40 075 km**: every cell and every river path is bit-identical with it on (a 19.6 km
+  cell is wider than any rock-scaled half-width change). At 800 km it lowers 737 cells and moves no river path.
+- **Karst moves the rivers**: about 3 000 (800 km) and 7 600 (40 075 km) river path cells move, from the runoff the
+  permeable rock takes (`RockContext::runoff`), and the 800 km world gains four lake bodies and 17 % more lake cells.
+- **Frames** (shipped tile path, Quality under Satellite, off | on at x1, x4 and x16 of fit about the 64-cell block
+  the switch alone changed most; `frames/`): what reads is the water: on the 800 km world two lakes merge into one
+  larger lake and two river courses shift (x1, x4); on the 40 075 km world a lake's west shore moves (x4, x16). **The
+  karst depressions are not legible as pits in the rendered frames at x16**, and the carved valleys show no visible
+  change at x16 (the depressions are at most `KARST_DEPTH_M` deep, under the render's amplified relief). Opened and
+  looked at 2026-12-05.
+
+**B1′ and B2′ measured** (`gf2_arms`, `GF0_TODAY=1`, `GF0_EXTENTS=800`, the five seeds at 2048 x 1311; control = today's
+app world with karst and carve on, treatment = the same with `geology_processes` on; edifices `volcanic_field > V_TH`
+out of the population; release; `logs/gf2_arms_today_800km.txt`):
+
+| Seed | B1′ ρ(s, Δrelief) | Negative control (permuted) | B2′ (edifices out) | B2 with edifices, t ÷ c | B8 small lakes c → t |
+|---|---|---|---|---|---|
+| 483920 | 0.041 | 0.0007 | not measurable: 32 weak cells | 0.0380 / 0.0382 = 0.995 | 21 → 17 |
+| 24601 | 0.023 | −0.0008 | not measurable: 9 weak cells | 0.0325 / 0.0322 = 1.009 | 31 → 30 |
+| 71077345 | 0.063 | 0.0007 | not measurable: 76 weak cells | 0.0442 / 0.0443 = 0.998 | 43 → 40 |
+| 12345 | 0.114 | −0.0007 | not measurable: 52 weak cells | 0.0578 / 0.0582 = 0.993 | 32 → 27 |
+| 314159 | 0.099 | 0.0007 | not measurable: 59 weak cells | 0.0397 / 0.0394 = 1.008 | 26 → 21 |
+
+- **B1′ fails on 5 of 5** (ρ 0.023 to 0.114 against ≥ 0.15). The metric is sound on these worlds: the permuted rock
+  map reads |ρ| ≤ 0.0008 on every seed, and `b1_prime_reads_only_what_the_treatment_moved` holds its positive and
+  identity arms (a mutant reading the treatment's relief alone turns it red, run 2026-12-05). The sign is right on
+  every seed: the processes do raise relief where rock is strong, by too little.
+- **B2′ is not measurable on 5 of 5**: with the edifices out, weak rock (`s ≤ 0.4`) holds 9 to 76 interior cells
+  against the 100-cell floor (§5.9's finding: the weak class is mostly stamped volcano flank). With the edifices in,
+  the ratio's t ÷ c is 0.993 to 1.009 (bar 1.25). **B2′ as adopted cannot judge the processes on today's worlds**; it
+  needs a weak class that exists off the edifices (an owner question, not answered here).
+- B8 passes on 5 of 5 with the processes on. **The processes stay off** (Ruling IU item 2).
+
 ## 8. Constraints any lane on this scope must carry
 
 These are from `MISTAKES.md`'s preflight table, matched to this work:

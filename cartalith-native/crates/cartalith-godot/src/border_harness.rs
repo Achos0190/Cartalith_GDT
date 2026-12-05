@@ -531,17 +531,27 @@ fn provinces_follow_terrain_through_reprovince_and_polity_move() {
     assert_eq!(mv.cells, run, "the move takes the province as drawn");
     // A town made a City without a reprovince (a kind edit), then moved: its
     // stored province is the real seat's, so the move must not take the
-    // whole of it, the real seat's own cell included.
-    let seat_cell = seat.y * 384 + seat.x;
-    let town = b
-        .settlements
+    // whole of it, the real seat's own cell included. Any province holding a
+    // town of its own faction serves (the rule does not depend on the growth):
+    // since Ruling IU item 1 (karst and carve on, 2026-12-05) no reshaped
+    // province of 12345 at 384 holds one, so `q2` need not be `q`.
+    let (q2, town) = b
+        .province_list
         .iter()
-        .position(|s| {
-            s.placement.faction == q.faction
-                && !matches!(s.placement.kind, cartalith_civ::SettlementKind::City | cartalith_civ::SettlementKind::Capital | cartalith_civ::SettlementKind::Metropolis)
-                && grown[s.placement.y * 384 + s.placement.x] == q.id
+        .find_map(|p| {
+            b.settlements
+                .iter()
+                .position(|s| {
+                    s.placement.faction == p.faction
+                        && !matches!(s.placement.kind, cartalith_civ::SettlementKind::City | cartalith_civ::SettlementKind::Capital | cartalith_civ::SettlementKind::Metropolis)
+                        && grown[s.placement.y * 384 + s.placement.x] == p.id
+                })
+                .map(|t| (p.clone(), t))
         })
-        .expect("a town inside the province");
+        .expect("a province holding a town of its own faction");
+    let seat2 = &b.settlements[q2.capital_settlement_index].placement;
+    let seat_cell = seat2.y * 384 + seat2.x;
+    let to = b.province_list.iter().map(|p| p.faction).find(|&f| f != q2.faction).expect("two factions");
     b.settlements[town].placement.kind = cartalith_civ::SettlementKind::City;
     let mv = crate::civ_polity_move_plan(&b, Some(&tools), 384, gh, town, to).expect("a plan");
     assert!(mv.seed_province.is_some() && !mv.cells.is_empty(), "the promoted town seeds a province");

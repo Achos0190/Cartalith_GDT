@@ -1215,11 +1215,11 @@ fn a_save_without_the_relief_model_key_reloads_with_it_off() {
 
 /// Protects: a save lacking `geology_karst` reloading with it OFF even when the session had it
 /// on, while a saved true/false round-trips (GF-5, `GEOLOGY_FIRST_SCOPE.md` §4.6; the same rule
-/// as `relief_model`), and the switch shipping off in the app. The session is forced on first,
-/// because the shipped default is already off and a test starting there could not fail.
+/// as `relief_model`), and the switch shipping ON in the app since Ruling IU item 1 (2026-12-05). The
+/// session is forced on (the shipped default) before the keyless load, so the load alone must turn it off.
 #[test]
 fn a_save_without_the_geology_karst_key_reloads_with_it_off() {
-    assert!(!params::defaults().geology_karst, "GF-5's karst switch ships off in the app");
+    assert!(params::defaults().geology_karst, "GF-5's karst switch ships on in the app (Ruling IU item 1)");
     let mut p = params::defaults();
     p.geology_karst = true;
     params::apply_saved_state(&mut p, &serde_json::json!({params::NATIVE_PARAMS_KEY: {"tect.plates": 20.0}}));
@@ -1238,11 +1238,11 @@ fn a_save_without_the_geology_karst_key_reloads_with_it_off() {
 
 /// Protects: a save lacking `geology_carve` reloading with it OFF even when the session had it
 /// on, while a saved true/false round-trips (GF-6, `GEOLOGY_FIRST_SCOPE.md` §4.7; the same rule
-/// as `geology_karst`), and the switch shipping off in the app. The session is forced on first,
-/// because the shipped default is already off and a test starting there could not fail.
+/// as `geology_karst`), and the switch shipping ON in the app since Ruling IU item 1 (2026-12-05). The
+/// session is forced on (the shipped default) before the keyless load, so the load alone must turn it off.
 #[test]
 fn a_save_without_the_geology_carve_key_reloads_with_it_off() {
-    assert!(!params::defaults().geology_carve, "GF-6's carve switch ships off in the app");
+    assert!(params::defaults().geology_carve, "GF-6's carve switch ships on in the app (Ruling IU item 1)");
     let mut p = params::defaults();
     p.geology_carve = true;
     params::apply_saved_state(&mut p, &serde_json::json!({params::NATIVE_PARAMS_KEY: {"tect.plates": 20.0}}));
@@ -1474,6 +1474,9 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.tect.orogen_gully_irregular = false;
     // And Ruling CO item 2: a save without the key had the 4-cell gully law.
     expect.volc.gully_by_kind = false;
+    // And Ruling IU item 1: a save without the keys had no karst and rock-blind valley widths.
+    expect.geology_karst = false;
+    expect.geology_carve = false;
     assert_eq!(p, expect, "a reference export must leave the table at its defaults");
 
     // Unknown keys, wrong types, and out-of-range values side by side.
@@ -1734,6 +1737,8 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.tect.orogen_gully_irregular = false; // Ruling IQ item 2 (2026-12-01)
     neutral.volc.gully_by_kind = false; // Ruling CO item 2 (2026-12-01)
     neutral.passes.glacial_ela = false; // Ruling IQ item 1 (2026-12-01)
+    neutral.geology_karst = false; // Ruling IU item 1 (2026-12-05)
+    neutral.geology_carve = false; // Ruling IU item 1 (2026-12-05)
     neutral.volc.morphometry = false;
     neutral.volc.cinder_grid_law = false;
     neutral.volc.dry_active_craters = false;
