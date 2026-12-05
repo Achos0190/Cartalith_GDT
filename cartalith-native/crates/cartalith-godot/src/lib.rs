@@ -29317,7 +29317,7 @@ impl WorldGen {
 /// `landmarks()` row has no `seed` key.
 fn landmark_dict(lm: &cartalith_civ::landmark::Landmark) -> VarDictionary {
     let causal: PackedStringArray = lm.causal.iter().map(|s| GString::from(s.as_str())).collect();
-    dict! {
+    let mut d = dict! {
         "id" => lm.id as i64,
         "kind" => lm.kind.as_str(),
         "class" => lm.class.as_str(),
@@ -29327,7 +29327,16 @@ fn landmark_dict(lm: &cartalith_civ::landmark::Landmark) -> VarDictionary {
         "score" => lm.score,
         "importance" => lm.importance,
         "causal" => &causal,
+    };
+    // Ruling IW: a placement's own label (Q11's Abbey, Monastery) and the figure it commemorates (a
+    // Tomb's generated founder, a Monument's battle). Omitted when absent; callers use `has()`.
+    if let Some(l) = &lm.label {
+        d.set("label", l.as_str());
     }
+    if let Some(f) = &lm.figure {
+        d.set("figure", f.as_str());
+    }
+    d
 }
 
 /// `landmark_funnels()`'s (and `landmark_run()`'s own `funnels` entries')

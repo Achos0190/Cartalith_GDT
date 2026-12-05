@@ -33,6 +33,7 @@ fn faiths_with_n2() -> Vec<FactionFaith> {
 /// `built_for` ignore the switch (`inputs.cultural_kinds || true`) turns the switch-off half red.
 #[test]
 fn the_new_inputs_move_no_existing_placement() {
+    let mut raised: Vec<(&str, usize)> = Vec::new();
     for seed in RAISED_SEEDS {
         let r = real_world(256, 192, seed);
         let res = real_resource_pairs(&r.resources);
@@ -81,6 +82,15 @@ fn the_new_inputs_move_no_existing_placement() {
             res.funnels.iter().filter(|f| !CULTURAL_RAISED_KINDS.contains(&f.kind.as_str())).cloned().collect()
         };
         assert_eq!(old_f(&on), old_f(&base), "seed {seed}: switch on, every existing kind's funnel");
+        for k in CULTURAL_RAISED_KINDS {
+            eprintln!("seed {seed}: {k} {:?}", on.funnel(k).map(|f| (f.candidates, f.placed, f.limit)));
+            raised.push((k, on.placed(k)));
+        }
+    }
+    // On a world nobody shaped for them, the built raised kinds do place (fixture faiths include
+    // Sky Pantheon and Sun Cult, both temple raisers).
+    for k in ["temple"] {
+        assert!(raised.iter().any(|&(q, n)| q == k && n > 0), "{k} never placed on the three seeds");
     }
 }
 
@@ -103,4 +113,166 @@ fn the_field_is_held_by_the_side_owning_it_in_the_recorded_year() {
     assert_eq!(b(3.5, Some(15)).with_holder(&tl, gw, gh).held_by, None, "faction 3 owns it and is not a side");
     assert_eq!(b(9.0, Some(15)).with_holder(&tl, gw, gh).held_by, None, "off the grid");
     assert_eq!(b(f64::NAN, Some(15)).with_holder(&tl, gw, gh).held_by, None, "a NaN point");
+}
+
+// -- CL-1: Temple ----------------------------------------------------------------------------
+
+/// Test helper: a faith row with the given engine key and, optionally, an institution override.
+fn faith_row(key: &str, inst: Option<crate::religion_profile::Institution>) -> FactionFaith {
+    let mut f = FactionFaith {
+        faction_name: "Hallmark".into(),
+        religion: key.into(),
+        religion_label: key.into(),
+        culture: String::new(),
+        axes: Default::default(),
+    };
+    f.axes.institution = inst;
+    f
+}
+
+/// Test helper: a CivSite literal.
+fn civ_at(x: usize, y: usize, kind: crate::SettlementKind, faction: i32, tid: u64) -> CivSite {
+    CivSite { x, y, population: 6_000.0, faction, kind, tid, name: format!("City{tid}"), founded: None }
+}
+
+/// The temple fixture: an 80 x 80 flat plain at 1 km a cell, all of it faction 1's, with three
+/// hills east of a city at (20, 40): a tall one 2 km out (inside the clear ring), the tallest 35 km
+/// out (beyond a day's walk) and a modest one 12 km out, the only one a temple may stand on.
+struct TempleWorld {
+    field: Vec<f32>,
+    territory: Vec<i32>,
+}
+
+/// Builds [`TempleWorld`] (see its doc).
+fn temple_world() -> TempleWorld {
+    let (gw, gh) = (80usize, 80usize);
+    let mut field = flat(gw, gh);
+    for &(hx, h) in &[(22usize, 0.20f32), (55, 0.30), (32, 0.08)] {
+        for y in 0..gh {
+            for x in 0..gw {
+                let d2 = (x as f32 - hx as f32).powi(2) + (y as f32 - 40.0).powi(2);
+                field[y * gw + x] += h * (-d2 / 4.0).exp();
+            }
+        }
+    }
+    TempleWorld { field, territory: vec![1; gw * gh] }
+}
+
+/// Test helper: runs Temple alone on [`temple_world`] with `faith` for faction 1 and `sites`.
+fn run_temple(w: &TempleWorld, faith: FactionFaith, sites: &[CivSite]) -> LandmarkResult {
+    let faiths = vec![faith_row("none", None), faith];
+    let mut inp = LandmarkInputs::new(&w.field, 80, 80, SEA, false, 80.0);
+    inp.territory = Some(&w.territory);
+    inp.faiths = &faiths;
+    inp.civ_sites = sites;
+    inp.cultural_kinds = true;
+    generate(&inp, &only_kinds(&["temple"]), 5)
+}
+
+/// Protects CL-1's bar for the Precinct mode: a Sky Pantheon city raises one temple, on the hill 12 km
+/// out, and not on the taller hill 2 km out (inside the 5 km clear ring) nor the tallest beyond a day's walk;
+/// its chain begins with the cause (faction, faith, patron, distance). Mutants: `TEMPLE_CLEAR_KM`
+/// 5.0 -> 2.0 moves it to the 2 km hill, `TEMPLE_PATRON_KM` 30.0 -> 40.0 to the 35 km one.
+#[test]
+fn a_precinct_temple_stands_on_the_hill_a_day_from_its_patron() {
+    let w = temple_world();
+    let city = [civ_at(20, 40, crate::SettlementKind::City, 1, 7)];
+    let r = run_temple(&w, faith_row("sky_pantheon", None), &city);
+    let t: Vec<&Landmark> = r.landmarks.iter().filter(|l| l.kind == "temple").collect();
+    assert_eq!(t.len(), 1, "one patron, one temple: {:?}", r.funnel("temple"));
+    assert!((t[0].x as i64 - 32).abs() <= 1 && (t[0].y as i64 - 40).abs() <= 1, "on the 12 km hill: {:?}", (t[0].x, t[0].y));
+    assert_eq!(t[0].label, None, "a precinct is labelled Temple");
+    assert_eq!(t[0].causal.last().map(String::as_str), Some("Temple"));
+    assert!(t[0].causal[0].starts_with("raised by Hallmark (sky_pantheon) for City7, 12 km away"), "{:?}", t[0].causal);
+}
+
+/// Protects CL-1's "nowhere with the cause removed": the same world places no temple when the patron
+/// is a Town (rank below City), when the faith raises none (Earth Mother's small shrines), when the
+/// ground is nobody's, and when the switch is off (`NotBuildable`, as before Ruling IW).
+#[test]
+fn no_temple_without_its_cause() {
+    let w = temple_world();
+    let town = [civ_at(20, 40, crate::SettlementKind::Town, 1, 7)];
+    assert_eq!(run_temple(&w, faith_row("sky_pantheon", None), &town).placed("temple"), 0, "a town is no patron");
+    let city = [civ_at(20, 40, crate::SettlementKind::City, 1, 7)];
+    assert_eq!(run_temple(&w, faith_row("earth_mother", None), &city).placed("temple"), 0, "a folk faith raises shrines");
+    assert_eq!(run_temple(&w, faith_row("revealed_law", Some(crate::religion_profile::Institution::Monastic)), &city).placed("temple"), 0, "Q6: revealed_law is excluded even with an override");
+    let nobody = TempleWorld { territory: vec![0; 80 * 80], ..temple_world() };
+    assert_eq!(run_temple(&nobody, faith_row("sky_pantheon", None), &city).placed("temple"), 0, "unowned ground");
+    let faiths = vec![faith_row("none", None), faith_row("sky_pantheon", None)];
+    let mut inp = LandmarkInputs::new(&w.field, 80, 80, SEA, false, 80.0);
+    inp.territory = Some(&w.territory);
+    inp.faiths = &faiths;
+    inp.civ_sites = &city;
+    let off = generate(&inp, &only_kinds(&["temple"]), 5);
+    assert_eq!(off.funnel("temple").unwrap().limit, LandmarkLimit::NotBuildable, "switch off");
+}
+
+/// Protects Q11 and the mode table: One God raises an Abbey, The Path a Monastery, each labelled so
+/// and so in the chain's last element; and a custom religion whose base raises nothing (Earth Mother)
+/// raises a temple when its institution override is a temple priesthood (the first reader of that
+/// axis, Q6). Mutant: dropping the `axes.institution` read (`or_else` only) turns the custom row red.
+#[test]
+fn the_siting_mode_names_the_label_and_a_custom_institution_is_read() {
+    use crate::religion_profile::Institution as I;
+    let w = temple_world();
+    let city = [civ_at(20, 40, crate::SettlementKind::City, 1, 7)];
+    let one = run_temple(&w, faith_row("one_god", None), &city);
+    let l = one.landmarks.iter().find(|l| l.kind == "temple").expect("an abbey");
+    assert_eq!((l.label.as_deref(), l.causal.last().map(String::as_str)), (Some("Abbey"), Some("Abbey")));
+    let place = [NamedPlace { name: "City7", x: 20.0, y: 40.0 }];
+    let names = landmark_names(std::slice::from_ref(l), &place, 80, 80, &Default::default());
+    assert_eq!(names[0].name, "Abbey near City7", "the link name uses the placement's label");
+    let path = run_temple(&w, faith_row("the_path", None), &city);
+    let l = path.landmarks.iter().find(|l| l.kind == "temple").expect("a monastery");
+    assert_eq!(l.label.as_deref(), Some("Monastery"));
+    let custom = run_temple(&w, faith_row("earth_mother", Some(I::TemplePriesthood)), &city);
+    assert_eq!(custom.placed("temple"), 1, "the override makes a raiser where the base is not");
+    assert_eq!(raised_kinds::TempleMode::of(&faith_row("god_king", None)), Some(raised_kinds::TempleMode::Precinct));
+    assert_eq!(raised_kinds::TempleMode::of(&faith_row("sun_cult", Some(I::Monastic))), Some(raised_kinds::TempleMode::Monastery));
+    assert_eq!(raised_kinds::TempleMode::of(&faith_row("flame_creed", Some(I::TemplePriesthood))), None);
+    assert_eq!(raised_kinds::TempleMode::of(&faith_row("none", None)), None);
+}
+
+/// Protects "a patron raises at most one" and that two patrons raise two: two cities 40 km apart each
+/// raise one temple (cap 16 is not the limit), and the group rule's turned-away cells are counted as
+/// constraint rejects so the funnel still closes. Mutant: removing the group check in `generate`
+/// places more than one per patron.
+#[test]
+fn each_patron_raises_one_temple() {
+    let w = temple_world();
+    let cities = [civ_at(20, 40, crate::SettlementKind::City, 1, 7), civ_at(60, 20, crate::SettlementKind::Capital, 1, 8)];
+    let r = run_temple(&w, faith_row("sky_pantheon", None), &cities);
+    assert_eq!(r.placed("temple"), 2, "{:?}", r.funnel("temple"));
+    let f = r.funnel("temple").unwrap();
+    assert_eq!(f.candidates, f.rejected_constraint + f.rejected_score + f.rejected_spacing + f.rejected_cap + f.placed);
+    let patrons: std::collections::BTreeSet<String> =
+        r.landmarks.iter().map(|l| l.causal[0].split(" for ").nth(1).unwrap_or("").split(',').next().unwrap_or("").to_string()).collect();
+    assert_eq!(patrons.len(), 2, "one each: {patrons:?}");
+}
+
+/// Protects the chamfer helper the raised kinds measure with: exact on the axes, sqrt 2 on a diagonal,
+/// the nearest seed's label, infinity with no seed. Literal values.
+#[test]
+fn the_chamfer_distance_is_exact_on_axes_and_diagonals() {
+    let (d, l) = raised_kinds::chamfer(5, 5, [(0usize, 3u32), (24, 9)].into_iter());
+    assert_eq!(d[4], 4.0);
+    assert!((d[6] - std::f32::consts::SQRT_2).abs() < 1e-6);
+    assert_eq!((l[1], l[23]), (3, 9));
+    let (d, l) = raised_kinds::chamfer(3, 3, std::iter::empty());
+    assert!(d.iter().all(|v| v.is_infinite()) && l.iter().all(|&v| v == u32::MAX));
+}
+
+/// Protects the Category C constants of the four raised kinds at their literals
+/// (`CULTURAL_LANDMARKS_DESIGN.md` sections 3-6); each is a labelled judgement, and a change must be
+/// a decision. Mutant: any literal changed turns this red.
+#[test]
+fn the_raised_kind_constants_are_the_designs() {
+    use raised_kinds::*;
+    assert_eq!((TEMPLE_CLEAR_KM, TEMPLE_PATRON_KM, TEMPLE_WAY_KM, TEMPLE_WATER_KM), (5.0, 30.0, 3.0, 2.0));
+    assert_eq!((MONASTERY_REMOTE_KM, MONASTERY_WAY_KM, KEEP_PER_GROUP), (8.0, 6.0, 8));
+    assert_eq!(PRECINCT_TERMS.map(|t| t.1), [0.30, 0.25, 0.20, 0.15, 0.10]);
+    assert_eq!(ABBEY_TERMS.map(|t| t.1), [0.30, 0.25, 0.20, 0.15, 0.10]);
+    assert_eq!(MONASTERY_TERMS.map(|t| t.1), [0.30, 0.20, 0.20, 0.15, 0.15]);
+    assert_eq!(TEMPLE_EXCLUDED, ["revealed_law", "flame_creed"]);
 }

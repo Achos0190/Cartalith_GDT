@@ -447,11 +447,11 @@ pub fn kinds() -> &'static [LandmarkKindSpec] {
         // `cultural_kinds::pool_interpreted`. Each needs `LandmarkInputs::faiths` and the territory
         // raster, and reports `NoTerrain` without them.
         LandmarkKindSpec { key: "shrine", label: "Shrine", family: F::Cultural, class: C::Local, default_cap: 30, needs_viewshed: false, buildable: true, not_built: "" },
-        // Not built: the towns' own places of worship are already drawn from each faction's faith
-        // (Ruling CY item 1, `urban_layouts`), so a map landmark at a town would be a second record
-        // of the same building. A temple away from any town has no input that says who raised it.
-        LandmarkKindSpec { key: "temple", label: "Temple", family: F::Cultural, class: C::Cultural, default_cap: 16, needs_viewshed: false, buildable: false,
-            not_built: "A town's place of worship is already drawn from its faction's faith in the City Viewer and on the map's town layer, so a Temple landmark at a town would record the same building twice, and the world holds nothing that says who would raise a temple away from any town." },
+        // Built 2026-12-06 (Ruling IW CL-1, `raised_kinds::pool_temple`): the extra-urban sanctuary a
+        // monument-building faith raises for a patron city, clear of every town (the in-town building
+        // stays the City Viewer's, Ruling CY item 1). Labelled Temple, Abbey or Monastery by siting
+        // mode (Q11, `Landmark::label`). Runs only with `LandmarkInputs::cultural_kinds`.
+        LandmarkKindSpec { key: "temple", label: "Temple", family: F::Cultural, class: C::Cultural, default_cap: 16, needs_viewshed: true, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "sacred_grove", label: "Sacred grove", family: F::Cultural, class: C::Cultural, default_cap: 12, needs_viewshed: false, buildable: true, not_built: "" },
         LandmarkKindSpec { key: "sacred_mountain", label: "Sacred mountain", family: F::Cultural, class: C::Cultural, default_cap: 6, needs_viewshed: true, buildable: true, not_built: "" },
         // Not built: a pilgrimage is a journey to a shrine, and a landmark chosen from landmarks
@@ -1992,6 +1992,9 @@ impl Needs {
             // Peak (TPI, extrema, viewshed), Ancient forest (the way grid), Spring (extrema), Rock
             // formation (TPI, extrema).
             "sacred_mountain" => (false, false, true, true, false),
+            // Temple (Ruling IW): broad and fine TPI, the gradient, the way grid; and (below) the
+            // viewshed for Precinct and the commanding shoulder for Monastery.
+            "temple" => (true, false, true, false, true),
             "sacred_grove" => (false, false, false, false, true),
             "shrine" => (false, false, false, true, false),
             "ceremonial_site" => (false, false, true, true, false),
@@ -2023,9 +2026,10 @@ impl Needs {
                 | "border_marker"
                 | "peak"
                 | "sacred_mountain"
+                | "temple"
         );
         let commanding =
-            matches!(key, "fort" | "watchtower" | "fortified_pass" | "fortified_crossing");
+            matches!(key, "fort" | "watchtower" | "fortified_pass" | "fortified_crossing" | "temple");
         Needs { slope, curv, tpi, extrema, ways, viewshed, commanding }
     }
 
@@ -6275,6 +6279,7 @@ fn detect(key: &str, c: &Ctx<'_>, _placed: &[Landmark]) -> Option<Pool> {
         "ruin" => temporal_kinds::pool_ruin(c, false),
         "destroyed_fortress" => temporal_kinds::pool_ruin(c, true),
         "historic_crossing" => temporal_kinds::pool_historic_crossing(c),
+        "temple" => raised_kinds::pool_temple(c),
         _ => None,
     }
 }
@@ -7500,10 +7505,11 @@ mod tests {
                 "fortified_pass",
                 "peak",
                 "sacred_mountain",
+                "temple",
                 "volcanic_feature",
                 "watchtower",
             ],
-            "the eight kinds whose scorer reads the viewshed"
+            "the nine kinds whose scorer reads the viewshed (Temple's Precinct mode since Ruling IW)"
         );
         // And the flag is the same answer `Needs::of` gives when it decides
         // whether to build the viewshed at all — a flag that drifts from the
@@ -7562,12 +7568,13 @@ mod tests {
                 "salt_works",
                 "shrine",
                 "spring",
+                "temple",
                 "trade_depot",
                 "volcanic_feature",
                 "watchtower",
                 "waterfall",
             ],
-            "the forty-five kinds this engine actually generates"
+            "the forty-six kinds this engine actually generates (Temple since Ruling IW CL-1)"
         );
         // Every buildable key must have a detector, and no non-buildable key
         // may have one — otherwise the table and the pass disagree about what
@@ -7622,6 +7629,7 @@ mod tests {
                         | "ceremonial_site"
                         | "saddle"
                         | "river_crossing"
+                        | "temple"
                 ),
                 "{} disagrees with `detect`",
                 k.key
@@ -7897,6 +7905,25 @@ mod tests {
         // The cultural kinds read each faction's faith over the fixture's territory raster.
         let faiths = fixture_faiths(8);
         inp.faiths = &faiths;
+        // The raised kinds (Ruling IW) read the settlements as CivSites: each fixture settlement a
+        // City of the faction whose territory it stands in, with the switch on.
+        let civ: Vec<CivSite> = w
+            .settlements
+            .iter()
+            .enumerate()
+            .map(|(k, st)| CivSite {
+                x: st.x,
+                y: st.y,
+                population: st.population,
+                faction: w.territory[st.y * w.gw + st.x],
+                kind: crate::SettlementKind::City,
+                tid: k as u64 + 1,
+                name: format!("Fixture {k}"),
+                founded: None,
+            })
+            .collect();
+        inp.civ_sites = &civ;
+        inp.cultural_kinds = true;
         let s = LandmarkSettings { cross_type_competition: false, ..Default::default() };
         let r = generate(&inp, &s, 7);
         for k in kinds().iter().filter(|k| k.buildable) {

@@ -5137,9 +5137,12 @@ func _m_text(m: float) -> String:
 ## bridge, so this is a dictionary scan, never a `Gd<T>` crossing.
 ## Ruling FD item 3: the words for the kind a landmark is SHOWN as: the user's chosen pin kind when it has one
 ## (`PinPalette.label_for`, the palette's own words), else the engine's label for the generated kind.
+## Ruling IW Q11: a placement's own label (a Temple raised as an Abbey or a Monastery) wins over its kind's.
 func _landmark_shown_label(lm: Dictionary) -> String:
 	if lm.has("kind_override"):
 		return String(PinPaletteScript.label_for(String(lm["kind_override"])))
+	if lm.has("label"):
+		return String(lm["label"])
 	return _landmark_label(String(lm.get("kind", "")))
 
 ## The display label of a landmark kind key from the engine's kind list, or the key capitalised when the engine does not

@@ -127,8 +127,9 @@ pub fn landmark_names(
         .map(|lm| {
             let key = lm.key();
             // A kind the registry does not know keeps its key as written: a machine token is
-            // honest where a guessed label is not.
-            let label = kind_spec(&lm.kind).map_or(lm.kind.as_str(), |s| s.label);
+            // honest where a guessed label is not. A placement's own label wins over its kind's
+            // (Ruling IW Q11: an Abbey or a Monastery is named as one, not as a Temple).
+            let label = lm.label.as_deref().unwrap_or_else(|| kind_spec(&lm.kind).map_or(lm.kind.as_str(), |s| s.label));
             if let Some(n) = user_names.get(&key).map(|n| n.trim()).filter(|n| !n.is_empty()) {
                 return Base { key, base: n.to_string(), source: NameSource::UserGiven, bearing: "", cell: (lm.x, lm.y) };
             }
