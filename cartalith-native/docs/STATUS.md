@@ -636,6 +636,19 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Ruling IT item 1: latitude-aware slope cell size measured, no-go (2026-12-05)
+
+Measured before building, as the ruling asked; nothing built, no switch. On seed 810621 (2048 x 1024, 40 075 km) the raw
+grid gradient anisotropy `mean|dz/dx| / mean|dz/dy|` on land is 1.04, 0.99, 0.97 and 1.43 at |latitude| 0-10, 40-50,
+55-65 and 70-80: the generated terrain is isotropic in **grid cells**, not on the sphere (where it would read `cos(lat)`,
+0.50 at 60 degrees). A temporary `1/cos(lat)` on the east-west step in `RenderCtx::shade` and the tile colouriser's
+normals therefore manufactured an anisotropy (ratio 1.93 at 60 degrees, 5.6 at 75): frames at x4 and x16 near 48 and 63
+degrees darken only north-south ranges' east flanks and streak the amplifier's grain north-south (frame texture ratio
+1.08 -> 1.27 at 63 degrees, x16), and the polar rows hit the 0.01 floor. The app's geometry is planar
+(`cartalith_spatial::measure`, the measure bar's "flat projection"), so the display slope stays on the isotropic
+`sample_bridge::cell_m`. The 800 km region is exempt by construction (frames byte-identical). Harness, patch, log,
+frames and the conclusion: `cartalith-native/docs/evidence/slope-cellsize-it-2026-12-05/`.
+
 ### Data manager: engine-less routes and the inert Locate button deleted (2026-12-01)
 
 Three OUTSTANDING rows closed. Opened at their symbols first: `DataManagerWindow.ROUTES`, `_checks_locate`, `gen_watch.rs`.

@@ -1,0 +1,18 @@
+IT world40k: km/cell 19.568, rows lat 90.00..-90.00, climate lat_n 55 lat_s 5
+IT world40k: exag 3.4 sun az 315 alt 40 relief_lights 6 multi_sun false
+IT world40k |lat| 0-10: land 129668 mean cos 0.995 | raw mean|dx|/mean|dy| 1.036 | after 1/cos 1.041 | shade flat: mean 0.641 sd 0.036 p5 0.588 p50 0.643 p95 0.685 | shade latkx: mean 0.641 sd 0.036 p5 0.588 p50 0.643 p95 0.685
+IT world40k |lat| 20-30: land 137454 mean cos 0.905 | raw mean|dx|/mean|dy| 1.228 | after 1/cos 1.356 | shade flat: mean 0.642 sd 0.032 p5 0.606 p50 0.643 p95 0.678 | shade latkx: mean 0.642 sd 0.034 p5 0.603 p50 0.643 p95 0.680
+IT world40k |lat| 40-50: land 140376 mean cos 0.706 | raw mean|dx|/mean|dy| 0.985 | after 1/cos 1.395 | shade flat: mean 0.639 sd 0.038 p5 0.586 p50 0.643 p95 0.685 | shade latkx: mean 0.639 sd 0.046 p5 0.572 p50 0.643 p95 0.694
+IT world40k |lat| 55-65: land 137438 mean cos 0.500 | raw mean|dx|/mean|dy| 0.965 | after 1/cos 1.931 | shade flat: mean 0.641 sd 0.036 p5 0.590 p50 0.643 p95 0.684 | shade latkx: mean 0.639 sd 0.056 p5 0.557 p50 0.642 p95 0.707
+IT world40k |lat| 70-80: land 129920 mean cos 0.257 | raw mean|dx|/mean|dy| 1.433 | after 1/cos 5.568 | shade flat: mean 0.642 sd 0.030 p5 0.604 p50 0.643 p95 0.679 | shade latkx: mean 0.635 sd 0.087 p5 0.506 p50 0.643 p95 0.746
+IT world40k: centre near 0 deg: cell (1625, 495) lat 2.90
+IT world40k: centre near 45 deg: cell (2033, 239) lat 47.95
+IT world40k: centre near 60 deg: cell (86, 156) lat 62.55
+IT region800: km/cell 0.391, rows lat 55.00..5.00, climate lat_n 55 lat_s 5
+IT region800: exag 3.4 sun az 315 alt 40 relief_lights 6 multi_sun false
+IT region800 |lat| 0-10: land 232531 mean cos 0.991 | raw mean|dx|/mean|dy| 1.051 | after 1/cos 1.060 | shade flat: mean 0.642 sd 0.019 p5 0.622 p50 0.643 p95 0.663 | shade latkx: mean 0.642 sd 0.019 p5 0.622 p50 0.643 p95 0.663
+IT region800 |lat| 20-30: land 529893 mean cos 0.905 | raw mean|dx|/mean|dy| 0.981 | after 1/cos 1.084 | shade flat: mean 0.642 sd 0.028 p5 0.603 p50 0.643 p95 0.678 | shade latkx: mean 0.642 sd 0.028 p5 0.603 p50 0.643 p95 0.678
+IT region800 |lat| 40-50: land 276692 mean cos 0.708 | raw mean|dx|/mean|dy| 1.387 | after 1/cos 1.961 | shade flat: mean 0.643 sd 0.019 p5 0.629 p50 0.642 p95 0.648 | shade latkx: mean 0.643 sd 0.019 p5 0.629 p50 0.642 p95 0.648
+IT region800 |lat| 55-65: no land
+IT region800 |lat| 70-80: no land
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 18.14s

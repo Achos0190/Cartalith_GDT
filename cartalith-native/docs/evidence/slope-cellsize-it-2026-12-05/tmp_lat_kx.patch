@@ -1,0 +1,53 @@
+diff --git a/cartalith-native/crates/cartalith-godot/src/render.rs b/cartalith-native/crates/cartalith-godot/src/render.rs
+index 4056489c..f723646c 100644
+--- a/cartalith-native/crates/cartalith-godot/src/render.rs
++++ b/cartalith-native/crates/cartalith-godot/src/render.rs
+@@ -211,6 +211,8 @@
+ //!   the later one and names the number explicitly.
+ 
+ use std::borrow::Cow;
++/// TEMP measurement switch (slope-cellsize-it).
++pub static TMP_LAT_KX: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+ 
+ use cartalith_noise::{fbm, vnoise};
+ // Milestone 6 (§21/§23): the per-pixel appearance pass and the
+@@ -6058,7 +6060,7 @@ impl<'a> RenderCtx<'a> {
+         let u = self.h(x, yu);
+         let d = self.h(x, yd);
+         let ex = self.appearance.exag / step as f64;
+-        let dzdx = (r - l) * ex;
++        let dzdx = (r - l) * ex * self.tmp_kx(self.lat_at(y));
+         let dzdy = (d - u) * ex;
+         let (nx, ny, nz) = (-dzdx, -dzdy, 1.0_f64);
+         let il = 1.0 / nx.hypot(ny).hypot(nz);
+@@ -6126,6 +6128,11 @@ impl<'a> RenderCtx<'a> {
+         Some(lith[(sy * gw + sx) as usize])
+     }
+ 
++    /// TEMP measurement patch (slope-cellsize-it): 1/cos(lat) on a world when TMP_LAT_KX is set.
++    pub fn tmp_kx(&self, lat: f64) -> f64 {
++        if self.world && TMP_LAT_KX.load(std::sync::atomic::Ordering::Relaxed) { 1.0 / lat.to_radians().cos().max(0.01) } else { 1.0 }
++    }
++
+     /// Single-sun hillshade over a one-cell step (`shadeFactor`); the only shade the multi-sun rig replaces.
+     fn macro_shade(&self, x: usize, y: usize) -> f64 {
+         self.shade(x, y, 1)
+@@ -14521,7 +14528,8 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
+             let r = cartalith_terrain::tile_render::edge_r(tile, pw, xp, ro);
+             let u = cartalith_terrain::tile_render::edge_u(tile, pw, ph, xp, yp);
+             let d = cartalith_terrain::tile_render::edge_d(tile, pw, ph, xp, yp);
+-            let (mut nx, mut ny, mut nz) = (-(r - l) * ex, -(d - u) * ex, 1.0f64);
++            let kx = ctx.tmp_kx(ctx.lat_at_f(wy));
++            let (mut nx, mut ny, mut nz) = (-(r - l) * ex * kx, -(d - u) * ex, 1.0f64);
+             let il = 1.0 / cartalith_jsmath::js_hypot3(nx, ny, nz);
+             nx *= il;
+             ny *= il;
+@@ -14603,7 +14611,7 @@ pub fn render_biome_tile_rgba_water(ctx: &RenderCtx, tile: &[f32], water: Option
+                     let r2 = tile[ro + if xp + ms < pw { xp + ms } else { xp }] as f64;
+                     let u2 = tile[(if yp >= ms { yp - ms } else { yp }) * pw + xp] as f64;
+                     let d2 = tile[(if yp + ms < ph { yp + ms } else { yp }) * pw + xp] as f64;
+-                    let (mut mx, mut my, mut mz) = (-(r2 - l2) * ex, -(d2 - u2) * ex, 1.0f64);
++                    let (mut mx, mut my, mut mz) = (-(r2 - l2) * ex * kx, -(d2 - u2) * ex, 1.0f64);
+                     let iml = 1.0 / cartalith_jsmath::js_hypot3(mx, my, mz);
+                     mx *= iml;
+                     my *= iml;

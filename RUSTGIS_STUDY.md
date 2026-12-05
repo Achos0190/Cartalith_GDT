@@ -105,7 +105,10 @@ one run, kernel only) [src: PR body]. Note the design flaw RustGIS accepts: **on
 - `render.rs` `lat_at` maps rows to latitude 90 to -90 in world mode, so the grid is equirectangular (2:1) [ours]. In world mode a cell's east-west ground size is
   `cell_m * cos(lat)` and its north-south size is about `cell_m` (2:1 on a 40 075 km world). So the slope view understates
   the east-west gradient by `1/cos(lat)`: a factor of 2 at 60 degrees, and without bound toward the poles. Shaded relief at high latitudes is correspondingly
-  too flat east-west. [inf: computed from the two code facts above; not measured on a render.]
+  too flat east-west. [inf: computed from the two code facts above; not measured on a render.] **Measured 2026-12-05
+  (Ruling IT item 1): false for this engine.** The generator works in grid cells, so its terrain is isotropic on the grid
+  (raw east-west/north-south gradient ratio 0.97 at 55-65 degrees, not `cos(lat)`'s 0.50), and the factor manufactured an
+  anisotropy and streaked the grain; no-go, nothing built (`cartalith-native/docs/evidence/slope-cellsize-it-2026-12-05/`).
 - About a dozen functions are named `slope_at`/`gradient`-like across civ, climate, erosion, godot and terrain in the similarity table
   (`CODEBASE_INVENTORY.md` section 5, "slope / gradient"); none takes a cell size or a latitude [ours: table, and the three bodies I opened in civ, godot `render.rs` and `sample_bridge.rs`].
 
