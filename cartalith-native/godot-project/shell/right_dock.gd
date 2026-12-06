@@ -4466,6 +4466,32 @@ func _build_settlement_layout(body: Control) -> void:
 	link.add_theme_stylebox_override("pressed", DccTheme.empty())
 	link.pressed.connect(func(): app.open_city_viewer(_settlement_index))
 	col.add_child(link)
+	_build_setback_rows(sec, l)
+
+
+## Rulings HS and IX (`COASTAL_SETBACK_RESEARCH.md` 3.2 to 3.4): the rows saying where this town's market stands
+## for its water, under the plan and at the section's full width (the phrases are longer than the column beside
+## the thumbnail). `l` is the town's `urban_layouts` dictionary. A row is drawn only for a town that has something
+## to say: `setback` is absent where no hazard reason was found (and for a frozen town, whose row does not carry
+## the record), and `coast_unread` is set only for a coast the world's grid is too coarse to read. Must never
+## draw a dash for a town with no record: no record means the rule had nothing to report.
+func _build_setback_rows(sec: Control, l: Dictionary) -> void:
+	var unread := bool(l.get("coast_unread", false))
+	if l.has("setback"):
+		## The engine's phrase is "<outcome> (<reasons>)": two short rows, since the whole phrase is wider than the
+		## dock's value column (measured 2026-12-06: "no terrace in reach (floodplain)" was cut at "(floo"). The
+		## tooltip carries the phrase whole.
+		var phrase := String(l["setback"])
+		var tip := ("%s. Where the market stands for its water: a coastal market comes to the sea unless storm surge, "
+			+ "a cliff edge or marsh is there; a river town on floodplain stands on the first ground above flood "
+			+ "level, where a terrace is in reach.") % phrase
+		_field(sec, "Setback", phrase.get_slice(" (", 0), tip)
+		if phrase.contains(" ("):
+			_field(sec, "Reason", phrase.get_slice(" (", 1).trim_suffix(")"), tip)
+	if unread:
+		_field(sec, "Coast", "no reading",
+			"This map's cells are too coarse to read storm surge, cliffs or marsh inside a town's own ground, "
+			+ "so the coastal setback did not act here. A map of 2 048 cells or more across is read.")
 
 ## -- Why here -----------------------------------------------------------------
 ##

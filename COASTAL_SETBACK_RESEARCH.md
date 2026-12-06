@@ -657,3 +657,32 @@ expecting the core back for 5 or 6 towns in 36 (14-17 %, section 7.7). **`H_SURG
 and section 3.2's own "start 4 m exposed, 2 m sheltered"). **A finding for the owner:** the half band on sheltered
 shores changes one record and no layout on these two worlds: the sheltered shores measured here stand over 2 m at
 their market point, or already had a cliff or marsh reason.
+
+### 9.3 Point 3: the river rule on a coarse grid, and the coast's "no reading"
+
+`urban_coarse_terrace` (hidden): on a coarse grid (a world cell over 625 m) section 3.4's walk runs on the in-box
+heights, which there are the bilinear of 2 km cells: a "terrace" is ground 2 m above the channel within 500 m, the
+valley's own slope. Where the walk finds none the town stays and records "no terrace in reach", as before. The coastal
+rule does not act on a coarse grid; `Town::coast_unread` says so and Inspect shows "Coast: no reading".
+
+Seeds at 384 x 288, the switch off against on (`m2/`, `m2_table.py` over `cs0_probe.gd` dumps; `m2/census_*.txt`):
+
+| | 483920 | 912345 | 246371 | 83744 |
+|---|---|---|---|---|
+| River towns recording floodplain | 161 | 141 | 154 | 165 |
+| Walk to a terrace (off -> on) | 0 -> 21 | 0 -> 9 | 0 -> 22 | 0 -> 12 |
+| Recorded setback from the centreline, m (min / median / max) | 250 / 545 / 910 | 197 / 393 / 800 | 197 / 542 / 1 100 | 201 / 436 / 764 |
+| Guard refusals (on) | 1 | 2 | 1 | 1 |
+| Housed p10, % (off -> on) | 93.5 -> 95.0 | 92.3 -> 93.5 | 92.3 -> 93.5 | 93.5 -> 93.5 |
+| Towns losing their river (off -> on) | 0 -> 0 | 1 -> 1 | 0 -> 0 | 0 -> 0 |
+| Markers across from their market, x1 / x4 / x16 / x64 | 0 | 0 | 0 | 0 |
+| Buildings / wall runs / streets over drawn river, lake or sea (off -> on) | 0 -> 0 | 1 wall run -> 1 | 0 -> 0 | 1 wall run -> 1 |
+| Ferries; bridge towns (off -> on) | 14 -> 14; 0 -> 0 | 11 -> 11; 1 -> 1 | 11 -> 11; 1 -> 1 | 8 -> 8; 7 -> 7 |
+
+Every town that walks is a hamlet, and every market that moves is one of them (asserted by `m2_table.py`). The
+recorded distance is market to centreline, so it holds the market's starting offset and half the drawn river (several
+hundred metres wide at 384); the walk itself is capped at 500 m. The census's reds (912345: #107 lays out no town, #7
+a wall run over the drawn sea; 83744: a wall run over the drawn river) are the same with the switch off, so they are
+`main`'s, not this rule's. **Frames** (`m2/coarse_walk_frames.png`, three walked hamlets, the map at x1, x4 and x16 and
+the City Viewer, off and on, opened): off, each hamlet is strung along its river's bank; on, it stands back from the
+river on its road with a lane down to the water; the census counts no marker across from its market at any zoom.

@@ -28,7 +28,8 @@ use crate::urban_adapter::UrbanWorld;
 /// cells each way. CS-0 measured the cell fields varying inside the box in 27 of 36 coastal boxes at 2 048 cells
 /// over 800 km (391 m a cell) and in 1 of 54 at 384 (2 083 m), and the in-box heights reading the surge band as
 /// "everywhere" at 384 (`COASTAL_SETBACK_RESEARCH.md` section 7.3). Owner Ruling HS: coarse grids report and do
-/// not guess.
+/// not guess. Owner Ruling IX (2026-12-06): a coarse coast is "no reading"; a coarse river town still moves where
+/// section 3.4's walk finds a terrace on the in-box heights ([`SetbackFields::coarse_terrace`]).
 pub const FINE_MAX_CELL_M: f64 = 625.0;
 /// `H_SURGE`, metres above sea: under it, ground within [`D_SURGE_M`] of an exposed sea is in the storm band.
 /// **A labelled judgement** (research 3.2: no historical figure is cited), swept 4, 6 and 8 m against the census
@@ -78,6 +79,9 @@ pub struct SetbackFields {
     /// `urban_sheltered_surge` (Ruling IX point 2): a sheltered shore has a surge band of
     /// [`SHELTERED_SURGE_SHARE`] of [`Self::h_surge_m`]. Off: it has none (Ruling HS).
     pub sheltered_surge: bool,
+    /// `urban_coarse_terrace` (Ruling IX point 3): on a coarse grid ([`fine_grid`] false) the river rule walks to a
+    /// terrace on the in-box heights (`SetbackCtx::coarse_walk`). Off: a coarse grid never walks (Ruling HS).
+    pub coarse_terrace: bool,
 }
 
 /// The setback's switches as the host hands them to [`SetbackFields::build`], named so no two can be swapped in a
@@ -90,6 +94,8 @@ pub struct SetbackSwitches {
     pub river: bool,
     /// `urban_sheltered_surge` (Ruling IX point 2).
     pub sheltered_surge: bool,
+    /// `urban_coarse_terrace` (Ruling IX point 3).
+    pub coarse_terrace: bool,
 }
 
 impl SetbackFields {
@@ -118,7 +124,7 @@ impl SetbackFields {
         let wetland = crate::build_wetland_mask(classification, field, rainfall, &soil_slope, sea);
         let flow_hi = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
         let landform = cartalith_terrain::landform::build_landform_field(field, Some(temperature), Some(rainfall), Some(flow), gw, gh, sea, flow_hi);
-        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge }
+        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge, coarse_terrace: sw.coarse_terrace }
     }
 }
 
@@ -271,6 +277,7 @@ pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64,
         coast: f.coast && coast_box,
         river: f.river,
         fine: fine_grid(cell_world_m),
+        coarse_walk: f.coarse_terrace,
         mw,
         mh,
         cell_m: c,

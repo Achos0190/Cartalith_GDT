@@ -710,6 +710,10 @@ pub struct Town {
     /// without a reason. Read by [`generate_front`], which then tries no
     /// harbour-front market of its own.
     pub coast_front: bool,
+    /// **Not the reference** -- Ruling IX (2026-12-06): the coastal switch is on and this town's box holds sea, but
+    /// the world's grid is too coarse to read its coast ([`crate::setback::coast_no_reading`]), so the coastal rule
+    /// did not act. For Inspect, which says so; not a record. `false` with [`GenOpts::setback`] `None`.
+    pub coast_unread: bool,
     /// **Not the reference** -- Ruling HS: whether [`generate`] laid the town
     /// out with the setback rule and kept the layout without it, because the
     /// rule's layout housed under [`HARBOUR_HOUSING_KEEP`] of it or had fewer
@@ -2149,6 +2153,7 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         road_bank_moved,
         setback,
         coast_front,
+        coast_unread: opts.setback.as_ref().is_some_and(crate::setback::coast_no_reading),
         setback_refused: false,
         burgage,
         parallel,

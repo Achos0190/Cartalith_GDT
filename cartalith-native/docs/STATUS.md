@@ -57,7 +57,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 - **Towns:** `urban_wall_hug`, `urban_river_kind_map`, `urban_riverbank`, `urban_street_village`, `urban_market_scale`,
   `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
-  `urban_sheltered_surge` (hidden, Ruling IX),
+  `urban_sheltered_surge` and `urban_coarse_terrace` (hidden, Ruling IX),
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
@@ -730,6 +730,22 @@ Evidence for all of it: `docs/evidence/coastal-setback-ix-2026-12-06/` (its `REA
   not, and at 8 m a bare strip between #27 and its sea; 4 m gives the share the research's text expects (5-6 of 36),
   so the value stays **4 m**. The half band itself, at 4 m: one town's record gains the surge reason (#27, already
   set back 77 m for its cliff) and no market moves in either world. 14 named mutants killed.
+- **Point 3 (at 384 the river rule acts only where the walk finds a terrace): built**, behind the hidden
+  `urban_coarse_terrace` (`cartalith_urban::setback::river_market`, `SetbackCtx::coarse_walk`; rules version 15). On
+  seeds 483920, 912345, 246371 and 83744 at 384 x 288: 621 river towns record floodplain, 64 walk to a terrace (21, 9,
+  22 and 12; all hamlets; 197 to 1 100 m from the river's centreline as recorded, the walk itself capped at 500 m), the
+  guard refuses 5, and the other 552 still read "no terrace in reach". Town census (`_towncensus_probe.gd`, switch off
+  against on): housed p10 93.5 to 95.0, 92.3 to 93.5, 92.3 to 93.5 and 93.5 to 93.5; towns losing their river,
+  markers across from their market, and buildings, streets or walls over drawn water are each the same count in both
+  arms. **The census exits 1 in both arms** for reds that are on `main` already: on 912345 hamlet #107 (181,34) lays
+  out no town and capital #7 (228,124) has one wall run over the drawn sea; on 83744 one wall run stands over the drawn
+  river (`OUTSTANDING_WORK.md`, Towns). 16 named mutants killed.
+- **A coarse coast is "no reading" and Inspect says so.** `Town::coast_unread` (`setback::coast_no_reading`) and the
+  record's phrase reach the layout dictionary (`urban_bridge::layout_dict`: `setback`, `coast_unread`), and the City
+  layout section of Inspect shows them under the plan (`right_dock.gd::_build_setback_rows`: "Setback", "Reason",
+  "Coast"). `tools/setback_inspect_drive.gd` reads the rows back from the live tree on desktop, tablet and phone
+  (22 checks each; the mutant that skips the rows turns it red). A frozen town shows none (its row carries no record).
+
 ### Ruling IU item 4: scoria cones whose floor exceeds 5 km are not stamped (2026-12-05)
 
 `volc.cinder_floor_cull` (hidden; on in `params::defaults`, off in `WorldParams::defaults` and for a save without the key; inert

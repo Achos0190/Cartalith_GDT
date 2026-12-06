@@ -197,7 +197,7 @@ fn the_parallel_fixture_has_a_grain() {
 
 /// The hand-set fields of the setback fixture (see `fixtures`).
 fn setback_fields() -> crate::setback::SetbackFields {
-    crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M, sheltered_surge: false }
+    crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M, sheltered_surge: false, coarse_terrace: false }
 }
 
 /// Protects: TL-0's bar: [`URBAN_RULES_VERSION`] and the twelve fixture towns' canonical hashes are committed literals
@@ -223,6 +223,8 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// drawn curve runs past a sea-carried river's raw end, which no fixture does.
 /// v14 (2026-12-06, Ruling IX point 2) moves none of the thirteen: it acts only with `urban_sheltered_surge` on, which
 /// no fixture's fields carry (`setback_fields`).
+/// v15 (2026-12-06, Ruling IX point 3) moves none of the thirteen: it acts only with `urban_coarse_terrace` on, on a
+/// coarse grid, which no fixture's fields carry.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
@@ -230,7 +232,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
     let want: (u32, [(&str, &str); 13]) = (
-        14,
+        15,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -381,14 +383,14 @@ fn site_hash_moves_on_each_world_input() {
     assert_ne!(site_hash(&c), h2, "a primary-path point");
 }
 
-/// Protects: the switch record: eighteen names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
-/// TL-5 `urban_snap_inputs`, Ruling IX point 2 `urban_sheltered_surge`), read from the overrides as in effect, and a switch absent from an
+/// Protects: the switch record: nineteen names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
+/// TL-5 `urban_snap_inputs`, Ruling IX `urban_sheltered_surge` and `urban_coarse_terrace`), read from the overrides as in effect, and a switch absent from an
 /// older recipe reads as off (scope §4.1, §7 MUST).
 #[test]
 fn switch_record_and_absent_as_off() {
     let o = app_switches();
     let r = switch_record(&o, true);
-    assert_eq!(r.len(), 18);
+    assert_eq!(r.len(), 19);
     assert_eq!(r.get("urban_snap_inputs"), Some(&false), "TL-5: off unless the overrides say so");
     assert_eq!(switch_record(&PlaceOverrides { snap_inputs: true, ..o }, true).get("urban_snap_inputs"), Some(&true));
     assert_eq!(r.get("civ_bank_origin"), Some(&false), "Ruling HM: no origin, not laid round the drawn edge");
@@ -400,6 +402,10 @@ fn switch_record_and_absent_as_off() {
     assert_eq!((r.get("urban_sheltered_surge"), sb.get("urban_sheltered_surge")), (Some(&false), Some(&false)));
     let half = crate::setback::SetbackFields { sheltered_surge: true, ..fields.clone() };
     assert_eq!(switch_record(&PlaceOverrides { setback: Some(&half), ..o }, true).get("urban_sheltered_surge"), Some(&true));
+    // Ruling IX point 3: likewise, and each of the two reads its own field.
+    assert_eq!((r.get("urban_coarse_terrace"), sb.get("urban_coarse_terrace")), (Some(&false), Some(&false)));
+    let walk = switch_record(&PlaceOverrides { setback: Some(&crate::setback::SetbackFields { coarse_terrace: true, ..fields.clone() }), ..o }, true);
+    assert_eq!((walk.get("urban_coarse_terrace"), walk.get("urban_sheltered_surge")), (Some(&true), Some(&false)));
     let moved = PlaceOverrides { origin: Some(crate::urban_adapter::BankOrigin { at: (1.0, 1.0), river_m: 90.0 }), ..o };
     assert_eq!(switch_record(&moved, true).get("civ_bank_origin"), Some(&true));
     assert_eq!(r.get("urban_wall_hug"), Some(&true));
@@ -518,6 +524,44 @@ fn the_setback_fixture_keeps_the_reference_where_the_rule_houses_too_few() {
     let l = run_layout(&ctx, None).expect("lays out");
     assert!(l.setback_refused && l.setback.is_none());
     assert_eq!((l.market.x, l.market.y), (850.0, 625.0), "the box centre, the layout without the rule");
+}
+
+/// Protects: Ruling IX point 3 through the adapter (`urban_coarse_terrace`): the plain river town on a coarse grid whose
+/// cells are floodplain, on ground rising 20 m a cell (625 m) from the cell east of it, so 2 m above the channel
+/// stands 143 m east of its market. Without the walk the town records "no terrace in reach" and its market stays; with it the
+/// market stands on the terrace, recorded with its distance, and [`um_market_offsets`] offers the host both markets
+/// (the layout's and the one the housing guard would fall back to), where without the walk it offers the one.
+#[test]
+fn a_coarse_grid_river_town_walks_to_its_terrace_only_with_the_switch() {
+    let mut w = World::new();
+    for y in 0..GH {
+        for x in 22..GW {
+            if y < 48 {
+                w.field[y * GW + x] += 0.02 * (x - 21) as f32;
+            }
+        }
+    }
+    let uw = w.world();
+    let fields = crate::setback::SetbackFields { coast: false, landform: vec![crate::setback::LF_FLOODPLAIN; GW * GH], ..setback_fields() };
+    let sb = PlaceOverrides { setback: Some(&fields), ..app_switches() };
+    let lay = |coarse_walk: bool| {
+        let mut ctx = um_place_context_with(&uw, &settlement(5, 21, 30, 5_000), &[], &sb);
+        let sc = ctx.setback.as_mut().expect("a hazard raster");
+        // The fixture's cells are 625 m, a fine grid: say it is coarse, as a 384-cell world is.
+        sc.fine = false;
+        sc.coarse_walk = coarse_walk;
+        (run_layout(&ctx, None).expect("lays out"), crate::urban_adapter::um_market_offsets(&ctx, None).len())
+    };
+    let (stay, n_stay) = lay(false);
+    let (walk, n_walk) = lay(true);
+    use cartalith_urban::setback::{FLOODPLAIN, Setback, SetbackWater};
+    assert_eq!(((stay.market.x, stay.market.y), stay.setback), ((850.0, 625.0), Some(Setback { water: SetbackWater::River, reasons: FLOODPLAIN, to: None })), "no walk: it stays and says so");
+    assert_eq!(stay.setback.unwrap().describe(), "no terrace in reach (floodplain)");
+    // Thirteen 11 m steps east of the box centre (measured 2026-12-06), 768 m from the centreline the adapter hands over.
+    let on = Vec2::new(993.0, 625.0);
+    assert_eq!(((walk.market.x, walk.market.y), walk.setback), ((993.0, 625.0), Some(Setback { water: SetbackWater::River, reasons: FLOODPLAIN, to: Some((on, 768.0)) })));
+    assert!(!stay.setback_refused && !walk.setback_refused, "the guard kept both");
+    assert_eq!((n_stay, n_walk), (1, 2), "the host is offered the walked market and the one without the rule");
 }
 
 // ------------------------------------------------------------------------- TL-5: inputs at stored precision ---

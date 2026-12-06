@@ -1661,6 +1661,15 @@ pub struct WorldParams {
     /// without the key (`DECISIONS.md` section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a
     /// layout is asked for, so it needs no regeneration.
     pub urban_snap_inputs: bool,
+    /// **Ruling IX point 3 (owner, 2026-12-06; `COASTAL_SETBACK_RESEARCH.md` sections 3.4 and 7.7): on a coarse grid
+    /// (a world cell over 625 m, a 384-class map) the floodplain rule acts where its walk finds a terrace.** With
+    /// [`WorldParams::urban_floodplain_setback`] on, a river town on floodplain there walks to the first ground above
+    /// flood level by the in-box heights (`cartalith_urban::setback::river_market`) and records "no terrace in reach"
+    /// where there is none; off, a coarse grid records that without walking (Ruling HS). The coastal rule never acts
+    /// on a coarse grid ("no reading"). Off here, **on in the app** (`params::defaults`), off on load for a save
+    /// without the key (`DECISIONS.md` section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a
+    /// layout is asked for.
+    pub urban_coarse_terrace: bool,
     /// **Ruling IX point 2 (owner, 2026-12-06; `COASTAL_SETBACK_RESEARCH.md` sections 3.2 and 7.7): a sheltered shore
     /// takes half `H_SURGE`.** With [`WorldParams::urban_coastal_setback`] on, a coastal town whose shore is sheltered
     /// (under `cartalith_civ::setback::E_EXPOSED` open sea in front of it) reads a storm band of
@@ -1996,6 +2005,7 @@ impl WorldParams {
             urban_floodplain_setback: false,
             // TL-5: the unrounded context, as every golden had it.
             urban_snap_inputs: false,
+            urban_coarse_terrace: false,
             urban_sheltered_surge: false,
             // Ruling IN item 3: the bracket-3 levy as every earlier reading had it.
             improved_agrarian_levy: false,

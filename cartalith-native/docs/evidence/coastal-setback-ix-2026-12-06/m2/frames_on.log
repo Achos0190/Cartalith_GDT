@@ -1,0 +1,23 @@
+ok    a world exists
+ok    the towns to frame exist  -- [70, 90, 41]
+ok    a press at #70's drawn point finds it (at one of the zooms framed)
+ok    a press at #90's drawn point finds it (at one of the zooms framed)
+ok    a press at #41's drawn point finds it (at one of the zooms framed)
+ok    each write of civ.bank_sites made the shell forget the towns it drew (urban_params_changed)  -- 2
+ok    with the switch off no framed town is laid off its cell  -- 0
+ok    with the switch on at least one framed town is laid round the drawn edge or has its river at the map's width (the positive control)  -- 3 of 3 reached, 3 moved
+ok    #70: the marker and the market are on one bank at x1 and x4
+ok    #70: no building over a river the map draws  -- 0 of 136
+ok    #70: the town has its river and its market is out of it
+ok    #90: the marker and the market are on one bank at x1 and x4
+ok    #90: no building over a river the map draws  -- 0 of 141
+ok    #90: the town has its river and its market is out of it
+ok    #41: the marker and the market are on one bank at x1 and x4
+ok    #41: no building over a river the map draws  -- 0 of 167
+ok    #41: the town has its river and its market is out of it
+ok    the export copy builds
+ok    the export copy asks at its own density (10.37 px per cell against the screen's 2.38)
+ok    the export copy's markers stand at the engine's bank points for that density  -- 167 of 236 moved
+ok    #41 froze with the switch off
+ok    #41 is served unchanged with the switch on (pin, market and every building)
+ok    #41's check says what changed ("civ bank origin is now on", or for a town not moved that the ground under it changed)  -- ["civ bank origin is now on", "the ground or roads under this town changed since it was drawn"]

@@ -293,4 +293,10 @@ fn the_setback_riders_read_as_in_effect() {
     p.urban_sheltered_surge = false;
     assert!(!get(&p, "urban_sheltered_surge"), "the parameter off");
     assert!(!get(&base, "urban_sheltered_surge") && !get(&base, "urban_coastal_setback"));
+    // Ruling IX point 3 rides the same fields: its own parameter, and a setback switch (here the river's).
+    let mut p = base.clone();
+    p.urban_coarse_terrace = true;
+    assert!(!get(&p, "urban_coarse_terrace"));
+    p.urban_floodplain_setback = true;
+    assert!(get(&p, "urban_coarse_terrace") && !get(&p, "urban_sheltered_surge"), "each rider reads its own parameter");
 }

@@ -107,7 +107,10 @@ use crate::urban_adapter::{
 /// `14` (2026-12-06, Ruling IX point 2, with `urban_sheltered_surge` on beside `urban_coastal_setback`): a sheltered
 /// shore has a storm band of half `H_SURGE` (`cartalith_civ::setback::SHELTERED_SURGE_SHARE`), so a coastal market on
 /// low sheltered ground stands back as one on an exposed shore does; with the switch off nothing moves.
-pub const URBAN_RULES_VERSION: u32 = 14;
+/// `15` (2026-12-06, Ruling IX point 3, with `urban_coarse_terrace` on beside `urban_floodplain_setback`): on a coarse
+/// grid (a world cell over 625 m) a river town on floodplain walks to the first ground above flood level by the in-box
+/// heights, where Ruling HS recorded "no terrace in reach" unwalked; with the switch off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 15;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -210,6 +213,8 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         ("urban_floodplain_setback", setback.is_some_and(|f| f.river)),
         // Ruling IX point 2: a sheltered shore's half surge band, as in effect (it rides the setback's fields).
         ("urban_sheltered_surge", setback.is_some_and(|f| f.sheltered_surge)),
+        // Ruling IX point 3: the terrace walk on a coarse grid, as in effect.
+        ("urban_coarse_terrace", setback.is_some_and(|f| f.coarse_terrace)),
         // TL-5: the context's reals snapped to the digest's precision (`snap_world_inputs`).
         ("urban_snap_inputs", snap_inputs),
     ]
@@ -645,6 +650,8 @@ pub fn encode(l: &UrbanLayout) -> Value {
         // frozen row does not carry it (a decoded town reads "no record"); the town's market and streets do.
         setback: _,
         setback_refused: _,
+        // Ruling IX: likewise a report (the coast's "no reading"), not part of the town drawn.
+        coast_unread: _,
         wm,
         hm,
         market,
@@ -1318,6 +1325,7 @@ pub fn decode(geom: &Value) -> Result<UrbanLayout, DecodeError> {
     Ok(UrbanLayout {
         setback: None,
         setback_refused: false,
+        coast_unread: false,
         wm: m(int(&bx[0], "box")?),
         hm: m(int(&bx[1], "box")?),
         market: dpt(r.get("market")?, "market")?,

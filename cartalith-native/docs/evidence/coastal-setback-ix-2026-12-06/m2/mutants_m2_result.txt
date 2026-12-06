@@ -1,0 +1,32 @@
+CONTROL cartalith-civ --lib -- setback town_freeze -> GREEN
+CONTROL cartalith-godot --lib -- the_setback_riders each_setback_parameter -> GREEN
+CONTROL cartalith-godot --test params_mapping -> GREEN
+CONTROL cartalith-godot --test params_mapping --test param_catalogue -> GREEN
+CONTROL cartalith-urban --lib -- setback -> GREEN
+walk_needs_fine -> KILLED
+walk_always -> KILLED
+walk_needs_both -> KILLED
+SKIP no_reading_on_fine old occurs 0
+SKIP no_reading_without_coast old occurs 0
+ctx_reads_river -> KILLED
+build_reads_sheltered -> KILLED
+build_sheltered_reads_coarse -> KILLED
+record_reads_sheltered -> KILLED
+offsets_need_fine -> KILLED
+rules_version_14 -> KILLED
+reader_reads_sheltered -> KILLED
+in_effect_plain -> KILLED
+app_default_off -> KILLED
+loads_on_when_absent -> KILLED
+engine_default_on -> KILLED
+TOTAL 16 killed 14 not killed ['no_reading_on_fine', 'no_reading_without_coast']
+
+Re-run of the two mutants the first run skipped (their strings carried a line ending the CRLF file does not have):
+CONTROL cartalith-civ --lib -- setback town_freeze -> GREEN
+CONTROL cartalith-godot --lib -- the_setback_riders each_setback_parameter -> GREEN
+CONTROL cartalith-godot --test params_mapping -> GREEN
+CONTROL cartalith-godot --test params_mapping --test param_catalogue -> GREEN
+CONTROL cartalith-urban --lib -- setback -> GREEN
+no_reading_on_fine -> KILLED
+no_reading_without_coast -> KILLED
+TOTAL 2 killed 2 not killed []

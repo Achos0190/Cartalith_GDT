@@ -429,6 +429,15 @@ pub(crate) fn layout_dict(index: i64, l: &UrbanLayout) -> VarDictionary {
         "uses_real_water" => l.uses_real_water,
         "uses_real_terrain" => l.uses_real_terrain,
     };
+    // Ruling HS and IX: the market's setback record as Inspect's phrase ("set back 121 m (storm surge)", "no terrace
+    // in reach (floodplain)"). Absent with no record (no reason found, a frozen town, the switches off): never an
+    // empty string. `coast_unread`: a coast the world's grid is too coarse to read, said as "no reading".
+    if let Some(sb) = l.setback {
+        d.set("setback", sb.describe().as_str());
+    }
+    if l.coast_unread {
+        d.set("coast_unread", true);
+    }
 
     // Blocks are the opaque urban ground between the streets; parcels are the
     // lots the buildings sit inside.

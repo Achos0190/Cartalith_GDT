@@ -167,6 +167,28 @@ fn the_river_rule_needs_floodplain_low_ground_and_the_switch_and_never_walks_on_
     assert_eq!(((m.x, m.y), rec.to), ((220.0, 150.0), None), "a coarse grid reports no terrace in reach");
 }
 
+/// Protects: Ruling IX point 3 (`urban_coarse_terrace`, [`SetbackCtx::coarse_walk`]): on a coarse grid the walk runs
+/// and moves the market to the same terrace a fine grid finds (y 315, 215 m from the centreline at y 100); where the
+/// ground never rises 2 m it still stays and records "no terrace in reach"; and the flag is read only on a coarse
+/// grid's river rule (the coastal rule stays off there, and reports "no reading").
+#[test]
+fn a_coarse_grid_walks_to_a_terrace_only_with_its_switch() {
+    let mc = Vec2::new(220.0, 150.0);
+    let (sc, rv) = river(2.0);
+    let coarse = SetbackCtx { fine: false, coarse_walk: true, ..sc };
+    let (m, rec) = river_market(&coarse, &rv, mc, &dry).expect("on floodplain");
+    assert_eq!(((m.x, m.y), rec.to), ((220.0, 315.0), Some((Vec2::new(220.0, 315.0), 215.0))));
+    let (flat, rv) = river(1.9);
+    let (m, rec) = river_market(&SetbackCtx { fine: false, coarse_walk: true, ..flat }, &rv, mc, &dry).unwrap();
+    assert_eq!(((m.x, m.y), rec.to, rec.describe().as_str()), ((220.0, 150.0), None, "no terrace in reach (floodplain)"));
+    // The coast: a coarse grid has no reading with or without the walk, and a fine one has a reading.
+    let shore = coast(20, 40);
+    let coarse_shore = SetbackCtx { fine: false, coarse_walk: true, ..shore.clone() };
+    assert!(coast_market(&coarse_shore, Vec2::new(220.0, 440.0), &dry).is_none(), "no coastal market moves on a coarse grid");
+    assert!(coast_no_reading(&coarse_shore) && !coast_no_reading(&shore), "coarse coast: no reading; fine coast: read");
+    assert!(!coast_no_reading(&SetbackCtx { coast: false, ..coarse_shore }), "not coastal (or the switch off): nothing to say");
+}
+
 /// The Ruling HZ fixture site: a 150 m channel (y 550 to 700, centreline y = 625) through a 1 700 x 1 250 m box on a
 /// real mask, as `cleanup`'s own real-map fixture lays it.
 fn river_site() -> crate::site::Site {

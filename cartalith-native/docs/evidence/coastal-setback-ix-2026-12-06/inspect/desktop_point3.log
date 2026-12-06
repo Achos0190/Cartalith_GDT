@@ -1,0 +1,25 @@
+form desktop, window (1600.0, 900.0)
+ok    a world exists
+cases: { "record": 0, "walked": 29, "unread": 3, "landing": -1, "none": 6 }
+ok    #0 (record): a row of the settlement page was found to turn the wheel over
+ok    #0 (record): the City layout section was reached by scrolling
+ok    #0 (record): the Setback row reads the engine's phrase  -- row 'no terrace in reach (floodplain)', engine 'no terrace in reach (floodplain)'
+ok    #0 (record): the Coast row is 'no reading' exactly where the coast was not read  -- row ''
+ok    #0 (record): the Landing row reads the engine's walk  -- row '', engine ''
+ok    #29 (walked): a row of the settlement page was found to turn the wheel over
+ok    #29 (walked): the City layout section was reached by scrolling
+ok    #29 (walked): the Setback row reads the engine's phrase  -- row 'set back 495 m (floodplain)', engine 'set back 495 m (floodplain)'
+ok    #29 (walked): the Coast row is 'no reading' exactly where the coast was not read  -- row ''
+ok    #29 (walked): the Landing row reads the engine's walk  -- row '', engine ''
+ok    #3 (unread): a row of the settlement page was found to turn the wheel over
+ok    #3 (unread): the City layout section was reached by scrolling
+ok    #3 (unread): the Setback row reads the engine's phrase  -- row 'no terrace in reach (floodplain)', engine 'no terrace in reach (floodplain)'
+ok    #3 (unread): the Coast row is 'no reading' exactly where the coast was not read  -- row 'no reading'
+ok    #3 (unread): the Landing row reads the engine's walk  -- row '', engine ''
+skip  no town of case 'landing' among the first 120
+ok    #6 (none): a row of the settlement page was found to turn the wheel over
+ok    #6 (none): the City layout section was reached by scrolling
+ok    #6 (none): the Setback row reads the engine's phrase  -- row '', engine ''
+ok    #6 (none): the Coast row is 'no reading' exactly where the coast was not read  -- row ''
+ok    #6 (none): the Landing row reads the engine's walk  -- row '', engine ''
+ok    at least one town showed a setback, no-reading or landing row (the positive control)  -- 3

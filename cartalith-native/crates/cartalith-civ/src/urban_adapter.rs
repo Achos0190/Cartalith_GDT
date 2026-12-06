@@ -3444,6 +3444,8 @@ pub struct UrbanLayout {
     /// Ruling HS: `cartalith_urban::Town::setback_refused`, the set-back
     /// layout housed too few and the layout without the rule was kept.
     pub setback_refused: bool,
+    /// Ruling IX: `cartalith_urban::Town::coast_unread`, a coast the grid is too coarse to read ("no reading").
+    pub coast_unread: bool,
     /// `anchors.prov` — the reference's own derivation string for the market
     /// placement, one of three fixed values.
     pub market_prov: &'static str,
@@ -3818,7 +3820,7 @@ pub fn um_market_offsets(ctx: &UrbanContext, rules: Option<&Rules>) -> Vec<Vec2>
         // The waters `generate_front` lays out from, and whether its harbour front may move the market.
         let seas: Vec<GenOpts> = opts.water_to_sea.clone().map(|ws| GenOpts { water: Some(ws), water_to_sea: None, ..opts.clone() }).into_iter().collect();
         // Ruling HS: `generate` keeps the layout without the setback where the rule's houses too few.
-        let unset: Vec<GenOpts> = if opts.setback.as_ref().is_some_and(|s| s.fine) { std::iter::once(&opts).chain(&seas).map(|o| GenOpts { setback: None, ..o.clone() }).collect() } else { Vec::new() };
+        let unset: Vec<GenOpts> = if opts.setback.as_ref().is_some_and(|s| s.fine || s.coarse_walk) { std::iter::once(&opts).chain(&seas).map(|o| GenOpts { setback: None, ..o.clone() }).collect() } else { Vec::new() };
         for o in std::iter::once(&opts).chain(&seas).chain(&unset) {
             for front in [false, true] {
                 if front && !o.harbour_front {
@@ -4059,6 +4061,7 @@ fn layout_from_town(ctx: &UrbanContext, mut t: cartalith_urban::generate::Town) 
         },
         setback: t.setback,
         setback_refused: t.setback_refused,
+        coast_unread: t.coast_unread,
         market_prov: t.anchors.prov,
         site_kind: t.site.kind,
         orient: ctx.orient,

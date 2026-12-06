@@ -1,0 +1,11 @@
+off probe 483920 0
+on probe 483920 0
+off probe 912345 0
+on probe 912345 0
+off probe 246371 0
+on probe 246371 0
+off probe 83744 0
+on probe 83744 0
+off census 1
+on census 1
+ALLDONE

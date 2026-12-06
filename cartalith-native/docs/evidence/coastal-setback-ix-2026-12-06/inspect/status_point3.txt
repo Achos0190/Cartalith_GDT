@@ -1,0 +1,5 @@
+desktop exit 0 ok 22 FAIL 0
+tablet exit 0 ok 22 FAIL 0
+phone exit 0 ok 22 FAIL 0
+mutant(desktop, rows not built) exit 0 ok 17 FAIL 5
+ALLDONE

@@ -13,7 +13,11 @@
 //!   [`H_FLOOD_M`] above the channel and not wetland, within [`RIVER_CAP_M`] (section 3.4's terrace walk). With
 //!   none in reach the market stays and the town records "no terrace in reach".
 //! - **Coarse grids** ([`SetbackCtx::fine`] false): the per-cell fields are one value over the whole box, so they
-//!   cannot say where to move; nothing moves, and a floodplain river town records "no terrace in reach".
+//!   cannot say where to move. The coast has **no reading** there ([`coast_no_reading`]; Inspect says so) and no
+//!   coastal market moves. A floodplain river town records "no terrace in reach" without a walk, unless
+//!   [`SetbackCtx::coarse_walk`] (`urban_coarse_terrace`, owner Ruling IX point 3, 2026-12-06) lets the terrace
+//!   walk run on the in-box heights: then it moves where the walk finds a terrace and records "no terrace in
+//!   reach" where it does not.
 //!
 //! The host (`cartalith_civ::setback`) reads the world's fields and hands the hazard reasons over as a raster on
 //! the town's own 22 m water raster ([`SetbackCtx`]). This module only chooses points. **No reason means no
@@ -68,8 +72,12 @@ pub struct SetbackCtx {
     pub coast: bool,
     /// `urban_floodplain_setback`: the river rule may act.
     pub river: bool,
-    /// Whether the world's grid resolves a hazard inside the box (a 2 048-class grid). `false`: nothing moves.
+    /// Whether the world's grid resolves a hazard inside the box (a 2 048-class grid). `false`: no coastal market
+    /// moves, and a river market moves only with [`Self::coarse_walk`].
     pub fine: bool,
+    /// `urban_coarse_terrace` (Ruling IX point 3): on a coarse grid the river rule's terrace walk runs on the
+    /// in-box heights instead of answering "no terrace in reach" unwalked. Read only where [`Self::fine`] is false.
+    pub coarse_walk: bool,
     pub mw: usize,
     pub mh: usize,
     pub cell_m: f64,
@@ -133,6 +141,14 @@ impl SetbackCtx {
     fn centre(&self, k: usize) -> Vec2 {
         Vec2::new(((k % self.mw) as f64 + 0.5) * self.cell_m, ((k / self.mw) as f64 + 0.5) * self.cell_m)
     }
+}
+
+/// **A coast this grid cannot read** (Ruling IX, 2026-12-06: *"treats a 384 coast as 'no reading', saying so"*):
+/// the coastal switch is on and the town's box holds sea ([`SetbackCtx::coast`]), but the grid is coarse, so
+/// [`coast_market`] does not act. The host shows it in Inspect; it is not a [`Setback`] record (nothing was found,
+/// nothing moved).
+pub fn coast_no_reading(sc: &SetbackCtx) -> bool {
+    sc.coast && !sc.fine
 }
 
 /// **The coastal rule**: the market for a town whose box centre is `mc`, and its record. `None` where the rule
@@ -209,7 +225,8 @@ pub fn coast_market(sc: &SetbackCtx, mc: Vec2, wet: &dyn Fn(Vec2) -> bool) -> Op
 /// The channel's height is the ground at the centreline point nearest `mc`. The walk goes from `mc` straight
 /// away from that point (so on the market's own bank) in [`WALK_STEP_M`] steps up to [`RIVER_CAP_M`], and stops at
 /// the first point at least [`H_FLOOD_M`] above the channel whose cell is not [`WETLAND`]; water or the box's edge
-/// first ends it with "no terrace in reach", as does a coarse grid ([`SetbackCtx::fine`] false) without a walk.
+/// first ends it with "no terrace in reach", as does a coarse grid ([`SetbackCtx::fine`] false) without a walk
+/// unless [`SetbackCtx::coarse_walk`] is set (Ruling IX point 3: the same walk, on the coarse grid's in-box heights).
 pub fn river_market(sc: &SetbackCtx, river: &[Vec2], mc: Vec2, wet: &dyn Fn(Vec2) -> bool) -> Option<(Vec2, Setback)> {
     if !sc.river || river.len() < 2 {
         return None;
@@ -238,7 +255,7 @@ pub fn river_market(sc: &SetbackCtx, river: &[Vec2], mc: Vec2, wet: &dyn Fn(Vec2
         return None;
     }
     let stay = Setback { water: SetbackWater::River, reasons: FLOODPLAIN, to: None };
-    if !sc.fine || mc.dist(f) < 1e-9 {
+    if !(sc.fine || sc.coarse_walk) || mc.dist(f) < 1e-9 {
         return Some((mc, stay));
     }
     let dir = (mc - f).norm();

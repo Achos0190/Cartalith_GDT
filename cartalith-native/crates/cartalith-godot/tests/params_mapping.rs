@@ -1408,6 +1408,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.urban_floodplain_setback = false;
     // And TL-5: a save without the key laid its towns out from unrounded inputs.
     expect.urban_snap_inputs = false;
+    // And Ruling IX point 3: a save without the key placed its towns without this rule.
+    expect.urban_coarse_terrace = false;
     // And Ruling IX point 2: a save without the key placed its towns without this rule.
     expect.urban_sheltered_surge = false;
     // And Ruling IM: a save without the key made its journeys with the banded river factor.
@@ -1660,6 +1662,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
         "Ruling IP (2026-11-30): new journeys use the rebalanced hull table in the app, the reference's JP_SHIPS at the parity boundary"
     );
     assert!(app.urban_sheltered_surge && !parity.urban_sheltered_surge, "Ruling IX point 2 (owner, 2026-12-06): a sheltered shore's storm band is half `H_SURGE`, on in the app, off at the parity boundary");
+    assert!(app.urban_coarse_terrace && !parity.urban_coarse_terrace, "Ruling IX point 3 (owner, 2026-12-06): on a coarse map a floodplain river town walks to a terrace where one is in reach, on in the app, off at the parity boundary");
     assert!(app.urban_snap_inputs && !parity.urban_snap_inputs, "TL-5 (2026-11-30): a town's inputs at its digest's precision in the app, unrounded at the parity boundary");
     assert!(app.urban_river_smooth && !parity.urban_river_smooth, "RR-T1 (Ruling FE item 4): the town's river follows the map's curve in the app, the raw trace at the parity boundary");
     assert!(app.name_unnamed_kinds && !parity.name_unnamed_kinds, "names for rivers and the other unnamed kinds, Ruling FZ item 5 (2026-11-17)");
@@ -1702,6 +1705,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.urban_coastal_setback = false;
     neutral.urban_floodplain_setback = false;
     neutral.urban_snap_inputs = false;
+    neutral.urban_coarse_terrace = false;
     neutral.urban_sheltered_surge = false;
     neutral.civ.jp_river_current_im = false;
     neutral.civ.jp_hull_table_io = false;
