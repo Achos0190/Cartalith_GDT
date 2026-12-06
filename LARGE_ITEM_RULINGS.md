@@ -2827,3 +2827,7 @@ After `dc1da055` (`urban_water_cuts`), all four Opus proposals approved: Q1 the 
 ## Ruling JC: Ruling JB's two leftovers (owner, 2026-12-06)
 
 (1) The islet hamlet's housing drop is **accepted** (912345 #200 houses 14 % on its islet; that world's housed p10 100.0 -> 99.8). (2) `_rivertown_probe.gd`'s ONE CURVE bar is **restated from 90 % to 85 %**, like the all-towns bar: GF-9 (`7b091d22`) changed the terrain and the reading to 173 of 194; no town rule moved it.
+
+## Ruling JD: Ruling JA's two leftovers (owner, 2026-12-06)
+
+(1) JA-1: for a river-through town whose sea lies across its river or under it (483920 #29; the owner's 532187 #5, #21), **B-FK1 counts the river port as its works** (a census bar change, no layout change). (2) JA-2: a river port moved to the market's bank is placed at **the map's drawn river edge** where the drawn river is wider than the town's own river line (483920 #4), so its quay street is laid.
