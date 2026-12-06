@@ -1487,6 +1487,8 @@ fn gf2_arms() {
                 verdict(both(b3sp_t.value, b3sp_c.value).map(|(t, c)| t >= 2.0 && t >= 1.6 * c)),
             );
 
+            // Ruling IY item 5 (2026-12-06): the rock processes are judged by B1′ ALONE; B2′ is printed for
+            // information (its weak class is mostly volcano flank, so it reads "not measurable"), never as a bar.
             // B1′ and B2′ (Ruling IU item 2, adopted 2026-12-05; `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 after
             // Ruling IR"): the processes' own effect, read as treatment against control on this one world, with
             // edifices (`volcanic_field > V_TH` on the pre-erosion input) left out of the population. The
@@ -1504,7 +1506,7 @@ fn gf2_arms() {
             println!("  B1′ negative control (rock map permuted) {}", r1n.show());
             println!("  B2′ edifices out: control {}  treatment {}  t/c {}", b2c.show(), b2t.show(), fmt_opt(b2p));
             println!(
-                "  BAR B1′ (rho >= 0.15 and |permuted| < 0.05): {}   B2′ (t/c >= 1.25): {}",
+                "  BAR B1′ (rho >= 0.15 and |permuted| < 0.05; the processes' ONLY bar, Ruling IY item 5): {}   B2′ (t/c >= 1.25; informational, not a bar: weak rock off the edifices is unreadable): {}",
                 verdict(both(r1p.value, r1n.value).map(|(r, n)| r >= 0.15 && n.abs() < 0.05)),
                 verdict(b2p.map(|q| q >= 1.25)),
             );

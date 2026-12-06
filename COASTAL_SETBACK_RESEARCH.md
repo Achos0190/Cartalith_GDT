@@ -362,7 +362,8 @@ The bar was "every harbour's body within `HARBOUR_REACH_M` (23 m) of its
 water". It becomes [design; the new wording needs Q1]:
 
 - **B-FK1:** every harbour's **quay or landing** has a building or street
-  within 23 m of open water. **0 over.**
+  within 23 m of open water. **0 over.** (Restated by Ruling IY item 1, 2026-12-06, to **54 m**: 23 m plus the
+  22 m water raster's cell diagonal; section 9.8.)
 - **B-FK2:** every harbour's **body** is within `setback + 23 m` of its water,
   where `setback` is the distance the rule recorded with a reason. **0 over.**
 - **B-FK3:** towns with a body gap over 23 m and **no recorded reason**: **0**.
@@ -741,7 +742,7 @@ build and its summary and gate lines are the same, byte for byte (`final/census_
 
 ### 9.6 For the owner
 
-1. **B-FK1 stays open (2b (b)).** The hard closes nothing here, because every one of these hamlets has harbour works;
+1. **B-FK1 stays open (2b (b)). Answered by Ruling IY item 1: restated to 54 m, section 9.8.** The hard closes nothing here, because every one of these hamlets has harbour works;
    the works themselves stand over 23 m from the drawn sea in 10 of 15 (the hamlets' nearest street or building at 20
    to 36 m), since the town's water is a 22 m raster that reaches up to a cell's diagonal landward of the drawn shore. Either B-FK1 is restated to 23 m plus that diagonal (54 m), or
    harbour works are carried on to the drawn shore (a change to `build_harbour`'s placement). Default: restate.
@@ -774,3 +775,26 @@ a fine one; rules version 17): 14 walk, 4 are refused, no town houses less than 
 Hazard census, 483920 at 2 048 x 1 311 on the new world (`post2/cs0_483920.txt`): 66 coastal towns, 17 with a record,
 B-FK1 restated 2 of 10, B-FK2 0, unreasoned 11 (9 with the sea past the cap), 53 coastal and 50 river landings, 0
 hards, longest walk 6.0 minutes. The two drives pass on the rebased build (Inspect 27 checks, the plate 6; desktop).
+
+### 9.8 Ruling IY item 1: B-FK1 restated to 54 m (2026-12-06)
+
+Owner answer to 9.6 point 1: **B-FK1 is restated to 54 m**, the 23 m reach plus the 22 m water raster's cell diagonal
+(22 x sqrt 2 = 31.1 m, so 54.1, written 54); harbour placement is unchanged and no layout moved. The census bar is
+`town_river_census::cs0::FK1_REACH_M` (the literal 54.0, pinned by `b_fk1_is_restated_to_54_m`) and the line that
+counts it is the last of `cs0_hazard_census`'s `CS0 quays` summary, printed beside the old 23 m reading.
+
+Re-run on `main` at `412a3c37` (karst and carve on for new worlds), fresh `cs0_probe.gd` dumps at 2 048 x 1 311, the
+census built in the same tree (`docs/evidence/coastal-setback-iy-2026-12-06/`):
+
+| World | Badged harbours with sea in the box | Over 23 m (the old reading) | **B-FK1 over 54 m** |
+|---|---|---|---|
+| seed 483920 | 10 | 2 | **2 (8 of 10 pass)** |
+| the owner's 532187 | 5 | 2 | **2 (3 of 5 pass)** |
+
+The restatement moves **nothing on these worlds** (2 and 2 before and after). The hamlets at 28 to 30 m in these dumps
+(seed 483920 towns 17 and 37) are river rows, outside the coast bar, so the 29-to-36 m hamlets of 9.5 are not in this
+world's coast count. The four that are still over are all coastal towns whose sea is far (`surge+cliff`, their quay
+508 to 1 244 m from the drawn sea, the nearest street or building 145 to 743 m): seed 483920 towns 7 (145 m) and 29 (364 m), the owner's city 5 (743 m) and village 21
+(420 m). They are the cases Ruling IY item 2 (a box with any sea is coastal to the rule) and the 600 m cap measurement
+address, not a raster-diagonal effect, so B-FK1 does **not** read 0 and is not closed by this restatement.
+

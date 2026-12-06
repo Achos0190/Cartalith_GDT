@@ -2231,11 +2231,16 @@ relief track rock" (which uplift answers) to "does switching the processes on mo
 which is the only thing that switch controls. B3, B4 and B8 are unchanged. The owner decides whether to adopt B1′ and
 B2′; nothing is switched on.
 
+**Ruling IY item 5 (owner, 2026-12-06): the processes are judged by B1′ alone.** B2′ stays in the table above as the
+record of what was proposed and is printed by `gf2_arms` as **informational, not a bar**, until a weak rock class exists
+off the edifices (9 to 76 interior cells on today's worlds, against the 100-cell floor). The processes stay off until B1′
+passes. B3, B4 and B8 are unchanged. No behaviour changed.
+
 ### GF-9 after Ruling IU (2026-12-05): karst and carve on for new worlds; B1′ and B2′ measured
 
 *Design and evidence, not status.* Ruling IU item 1 switched `geology_karst` and `geology_carve` on in
 `params::defaults()` with `geology_processes` off (still off in `WorldParams::defaults` and for a save without the
-key; hidden, `params::NOT_OFFERED`). Item 2 adopted B1′ and B2′ (the table above) as the processes' bar; the
+key; hidden, `params::NOT_OFFERED`). Item 2 adopted B1′ and B2′ (the table above) as the processes' bar (**superseded by Ruling IY item 5: B1′ alone**); the
 processes stay off until they pass.
 
 **Attribution and re-baseline.** On `565b83b4` (both off in `params::defaults()`) every pin held: the 12 ignored tests
@@ -2290,8 +2295,8 @@ out of the population; release; `logs/gf2_arms_today_800km.txt`):
   every seed: the processes do raise relief where rock is strong, by too little.
 - **B2′ is not measurable on 5 of 5**: with the edifices out, weak rock (`s ≤ 0.4`) holds 9 to 76 interior cells
   against the 100-cell floor (§5.9's finding: the weak class is mostly stamped volcano flank). With the edifices in,
-  the ratio's t ÷ c is 0.993 to 1.009 (bar 1.25). **B2′ as adopted cannot judge the processes on today's worlds**; it
-  needs a weak class that exists off the edifices (an owner question, not answered here).
+  the ratio's t ÷ c is 0.993 to 1.009 (bar 1.25). **B2′ as adopted cannot judge the processes on today's worlds**; Ruling IY item 5
+  (2026-12-06) answered the owner question: B1′ alone is the bar and B2′ is informational.
 - B8 passes on 5 of 5 with the processes on. **The processes stay off** (Ruling IU item 2).
 
 ## 8. Constraints any lane on this scope must carry

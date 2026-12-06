@@ -162,6 +162,7 @@ func _popup_scan(tag: String) -> void:
 			var sub := p.get_item_submenu_node(i)
 			rows.append("%s%s%s%s" % ["---" if p.is_item_separator(i) else "", t,
 				(" [%s]" % OS.get_keycode_string(acc)) if acc != 0 else "", " >" if sub != null else ""])
+		_accel_check(tag, p)
 		var fs := p.get_theme_font_size("font_size")
 		var f: Font = p.get_theme_font("font")
 		var row_h := f.get_height(fs) + float(p.get_theme_constant("v_separation"))
@@ -191,6 +192,149 @@ func _popup_scan(tag: String) -> void:
 			_bad_line(tag, "SEP", "popup %s ends with a separator" % p.name)
 		if _touch and row_h + 0.5 < TAP_UNITS:
 			_bad_line(tag, "TAP", "popup %s row %.1f units tall" % [p.name, row_h])
+
+
+## Ruling IY item 6, read from the FRAMEBUFFER: every accelerator row of the visible popup `p` shows ink in the accelerator
+## column, its right edge sits at the engine's own edge (the items control's right less `item_end_padding`), its width is
+## the width of `DccTheme.key_name`'s text ("Ctrl+[" is far narrower than the engine's "Ctrl+BracketLeft"), and its vertical
+## centre is the row's label's. A positive control is inside it: the label ink must be found too, or the row is a failure,
+## never a pass. A popup with accelerators whose draw never ran fails (a draw hook that is gone leaves the engine text
+## hidden and nothing in its place).
+func _accel_check(tag: String, p: PopupMenu) -> void:
+	var want := 0
+	for i in p.item_count:
+		if p.get_item_accelerator(i) != 0 and not p.is_item_separator(i):
+			want += 1
+	if want == 0:
+		return
+	var items := DccWidgets._popup_items_control(p)
+	var rows: Array = items.get_meta("_accel_rows", []) if items != null else []
+	if rows.size() != want:
+		_accel_fail(tag, "popup %s has %d accelerator rows, %d were drawn" % [p.name, want, rows.size()])
+		return
+	for i in p.item_count:
+		var sn := p.get_item_submenu_node(i)
+		if sn != null and sn.visible:
+			return   ## an open submenu covers part of this popup's column; the popup is measured on its own frame
+	var img := _vp.get_texture().get_image()
+	var k := float(img.get_width()) / _scr.x
+	var box := DriveCtx.rect_of(items)
+	var view := DriveCtx.rect_of(items.get_parent() as Control)   ## the scroll container: a tall popup (the tablet's Edit) clips its rows
+	var measured := 0
+	var right := (box.end.x) * k
+	var end_pad := float(p.get_theme_constant("item_end_padding"))
+	var f: Font = p.get_theme_font("font")
+	var fs := p.get_theme_font_size("font_size")
+	for r in rows:
+		var rr: Rect2 = r["rect"]
+		if box.position.y + rr.position.y < view.position.y - 0.5 or box.position.y + rr.end.y > view.end.y + 0.5:
+			continue   ## scrolled or clipped out of view: not drawn, so not measurable
+		measured += 1
+		var y0 := int(round((box.position.y + rr.position.y) * k))
+		var y1 := int(round((box.position.y + rr.end.y) * k))
+		var bg := img.get_pixel(int(right) - 2, (y0 + y1) / 2)
+		var w := float(r["w"])
+		for engine_name in ["Bracket", "Equal", "Minus"]:   ## Godot's key names: the literal bad outputs, not a read-back of the table
+			if String(r["text"]).contains(engine_name):
+				_accel_fail(tag, "row %d %s prints the engine's key name" % [int(r["i"]), String(r["text"])])
+		var acc := _ink_box(img, int(right - (end_pad + w + 14.0) * k), int(right - 3.0 * k), y0, y1, bg)
+		var row := "%s '%s'" % [tag, String(r["text"])]
+		if acc.size == Vector2.ZERO:
+			_accel_fail(tag, "row %d %s: no ink in the accelerator column" % [int(r["i"]), row])
+			continue
+		var lab_w := f.get_string_size(p.get_item_text(int(r["i"])), HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+		var lab := _ink_box(img, int(round(box.position.x * k)), int(round((box.position.x + minf(lab_w * 0.6, 40.0)) * k)) + int(10.0 * k), y0, y1, bg)
+		if lab.size == Vector2.ZERO:
+			_accel_fail(tag, "row %d %s: no label ink found (control missing)" % [int(r["i"]), row])
+			continue
+		var edge := right - end_pad * k
+		var d_right := absf(acc.end.x - edge)
+		var d_w := acc.size.x - w * k
+		var d_y := absf((acc.position.y + acc.size.y / 2.0) - (lab.position.y + lab.size.y / 2.0))
+		_l("ACCEL|%s|row %d '%s' ink x %.0f..%.0f (edge %.0f) w %.1f vs %.1f px, centre dy %.1f px (k %.3f)" % [tag, int(r["i"]), String(r["text"]), acc.position.x, acc.end.x, edge, acc.size.x, w * k, d_y, k])
+		if d_right > 3.0 * k or d_w > 2.0 * k or d_w < -6.0 * k or d_y > 4.0 * k:
+			_accel_fail(tag, "row %d %s: right edge off by %.1f px, width off by %.1f px, centre off by %.1f px" % [int(r["i"]), row, d_right, d_w, d_y])
+	if measured == 0:
+		_accel_fail(tag, "popup %s: no accelerator row was in view to measure" % p.name)
+
+
+## Ruling IY item 6: the focus on the first enabled accelerator row. The engine draws a hovered row's accelerator in its hover
+## colour, not the accelerator colour, so a leak of its own key name ("Ctrl+BracketLeft") would show only here: the
+## frame is measured again with the same bars.
+func _accel_hover(tag: String, p: PopupMenu) -> void:
+	var items := DccWidgets._popup_items_control(p)
+	var rows: Array = items.get_meta("_accel_rows", []) if items != null else []
+	var want := -1
+	for r in rows:
+		if not p.is_item_disabled(int(r["i"])):
+			want = int(r["i"])   ## a disabled row cannot take the focus: the first ENABLED accelerator row
+			break
+	if want < 0:
+		return
+	var guard := p.item_count + 2
+	while p.get_focused_item() != want and guard > 0:
+		await DriveCtx.tap_key(_ctx, KEY_DOWN)   ## the menu's own keyboard path, as `_row_by_index` takes it
+		guard -= 1
+	await _frames(3)
+	if p.get_focused_item() != want:
+		_accel_fail(tag + "_hover", "Down never focused row %d (focused %d)" % [want, p.get_focused_item()])
+		return
+	_accel_check(tag + "_hover", p)
+
+
+## Ruling IY item 6: the shortcuts still fire. Real key events with the modifier (a pushed `InputEventKey`) for the three
+## chords whose text the overlay renames; each must emit `id_pressed` for the row that carries that accelerator, so the
+## row's own accelerator was never cleared or rebound by the redraw.
+func _accel_fire_check() -> void:
+	var cases := [["Zoom in", KEY_EQUAL], ["Zoom out", KEY_MINUS], ["Previous context window", KEY_BRACKETLEFT]]
+	var found := 0
+	for n in _app.find_children("*", "MenuButton", true, false):
+		var p: PopupMenu = (n as MenuButton).get_popup()
+		for c in cases:
+			for i in p.item_count:
+				if p.get_item_text(i) != String(c[0]):
+					continue
+				found += 1
+				if p.get_item_accelerator(i) & KEY_CODE_MASK != int(c[1]):
+					_fix_fail("%s's accelerator is not the expected key" % String(c[0]))
+				var hit: Array = []
+				var id := p.get_item_id(i)
+				var cb := func(pressed: int) -> void: hit.append(pressed)
+				p.id_pressed.connect(cb)
+				for down in [true, false]:
+					var k := InputEventKey.new()
+					k.pressed = down
+					k.keycode = c[1]
+					k.physical_keycode = c[1]
+					k.ctrl_pressed = true
+					_vp.push_input(k)
+					await _frames(1)
+				await _frames(2)
+				p.id_pressed.disconnect(cb)
+				_l("FIX|accelerator fires %s -> ids %s (row id %d)" % [String(c[0]), str(hit), id])
+				if not hit.has(id):
+					_fix_fail("Ctrl+%s did not fire '%s'" % [OS.get_keycode_string(c[1]), String(c[0])])
+				await _close_all()
+	if found == 0:
+		_fix_fail("no Zoom in / Zoom out / Previous context window row found to fire")
+
+
+## The ink's bounding box in `img` over x `x0..x1`, y `y0..y1`: pixels whose colour differs from `bg` by a visible margin.
+func _ink_box(img: Image, x0: int, x1: int, y0: int, y1: int, bg: Color) -> Rect2:
+	var lo := Vector2(1e9, 1e9)
+	var hi := Vector2(-1e9, -1e9)
+	for y in range(maxi(y0, 0), mini(y1, img.get_height())):
+		for x in range(maxi(x0, 0), mini(x1, img.get_width())):
+			var c := img.get_pixel(x, y)
+			if absf(c.r - bg.r) + absf(c.g - bg.g) + absf(c.b - bg.b) > 0.30:
+				lo = Vector2(minf(lo.x, x), minf(lo.y, y))
+				hi = Vector2(maxf(hi.x, x + 1), maxf(hi.y, y + 1))
+	return Rect2() if hi.x < 0.0 else Rect2(lo, hi - lo)
+
+
+func _accel_fail(tag: String, what: String) -> void:
+	_l("BAD|%s|ACCEL|%s" % [tag, what])
+	_fix_fail("accelerator column: " + what)
 
 
 ## Windows (other than popups) that are open: on screen?
@@ -261,6 +405,7 @@ func run(ctx) -> void:
 	await _seed_pins()
 	_content_check()
 	_keyname_check()
+	await _accel_fire_check()
 	_arrow_check()
 	await _shot("base")
 	_icon_dump("base")
@@ -525,6 +670,7 @@ func _bar_menus() -> void:
 		var p: PopupMenu = (mb as MenuButton).get_popup()
 		_ovs_dump(name, p)
 		await _shot("menu_" + name)
+		await _accel_hover(name, p)
 		var subs: Array = []
 		for i in p.item_count:
 			if p.get_item_submenu_node(i) != null and not p.is_item_disabled(i):

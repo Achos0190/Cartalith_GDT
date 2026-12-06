@@ -1,0 +1,7 @@
+CONTROL rc 0 ACCEL rows 13 FAIL lines 0
+M1 engine accelerator colour left visible -> KILLED | FAIL ctx.error: MV FIX: accelerator column: row 2 menu_Window 'Ctrl+=': right edge off by 1.0 px, width off by 13.0 px, centre off by 0.5 px
+M2 draw hook never installed -> KILLED | FAIL ctx.error: MV FIX: accelerator column: popup @PopupMenu@1914 has 5 accelerator rows, 0 were drawn
+M3 engine key name printed -> KILLED | FAIL ctx.error: MV FIX: accelerator column: row 2 Ctrl+Equal prints the engine's key name
+M4 first row not half a separation down -> KILLED | FAIL ctx.error: MV FIX: accelerator column: row 1 menu_Window 'Ctrl+0': right edge off by 1.0 px, width off by -1.0 px, centre off by 5.0 px
+M5 end padding dropped -> KILLED | FAIL ctx.error: MV FIX: accelerator column: row 1 menu_Window 'Ctrl+0': right edge off by 1.0 px, width off by 13.0 px, centre off by 0.0 px
+restored True

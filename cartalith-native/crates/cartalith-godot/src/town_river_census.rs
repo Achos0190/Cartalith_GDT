@@ -3318,6 +3318,23 @@ mod cs0 {
     pub const CAP_RIVER_M: f64 = 500.0;
     /// `HARBOUR_REACH_M` (23 m): FK's one-street bar (research 2.3).
     pub const REACH_M: f64 = 23.0;
+    /// B-FK1 as restated by Ruling IY item 1 (2026-12-06): 54 m, which is `REACH_M` plus the 22 m water raster's cell
+    /// diagonal (22 x sqrt 2 = 31.1 m; the ruling rounds the sum 54.1 to 54), because the town's water is a raster that
+    /// reaches up to one cell's diagonal landward of the drawn shore, so a harbour street that stops 5 m short of that
+    /// raster's sea can stand up to 54 m from the drawn one (`COASTAL_SETBACK_RESEARCH.md` section 9.6). A literal, not
+    /// `REACH_M + RASTER_M * sqrt 2`, so the bar is the owner's number; the other `REACH_M` readings stay at 23 m.
+    pub const FK1_REACH_M: f64 = 54.0;
+}
+
+/// Protects: Ruling IY item 1's B-FK1 bar. It must read 54 m, the 23 m harbour reach plus one 22 m raster cell's
+/// diagonal (31.1 m) rounded as the owner's ruling rounds it, and it must stay above the old 23 m reading: a bar still
+/// at 23 m counts every hamlet whose street stops a cell short of the raster's sea. Two independent readings: the
+/// literal 54, and the arithmetic of the two inputs.
+#[test]
+fn b_fk1_is_restated_to_54_m() {
+    assert_eq!(cs0::FK1_REACH_M, 54.0);
+    let diag = (cs0::REACH_M + cs0::RASTER_M * 2f64.sqrt()).round();
+    assert!((cs0::FK1_REACH_M - diag).abs() <= 1.0, "54 m is 23 m plus the cell diagonal to the metre");
 }
 
 /// Protects: **CS-0, the terrain side** (`COASTAL_SETBACK_RESEARCH.md` section 4, owner Ruling HQ 2026-11-23: *"Check the
@@ -3497,7 +3514,7 @@ fn cs0_hazard_census() {
     // CS-5 (Ruling IX): the layout's own landing (`town_debug_json`'s `landing`, absent before CS-3): how many, how
     // many are hards, the hards whose water end stands over `REACH_M` from the drawn sea, B-FK1 counted with the
     // hard's end, the longest walk, and the unreasoned set-backs whose sea is past the coastal rule's cap.
-    let (mut ix_landings, mut ix_hards, mut ix_landing_over) = ([0usize; 2], 0usize, 0usize);
+    let (mut ix_landings, mut ix_hards, mut ix_landing_over, mut ix_landing_over23) = ([0usize; 2], 0usize, 0usize, 0usize);
     // Badged harbours with harbour works (a quay line or a pier), and those whose works stand over `REACH_M` from the drawn sea.
     let (mut ix_works, mut ix_works_over) = (0usize, 0usize);
     let mut ix_hard_over: Vec<String> = Vec::new();
@@ -3776,8 +3793,11 @@ fn cs0_hazard_census() {
                     ix_works += 1;
                     ix_works_over += usize::from(works_gap > cs0::REACH_M);
                 }
-                // B-FK1 restated (research 3.6): the quay or landing, so the harbour works and a hard's water end count.
-                ix_landing_over += usize::from(landing.min(hard_gap.unwrap_or(f64::INFINITY)).min(works_gap) > cs0::REACH_M);
+                // B-FK1 restated (research 3.6): the quay or landing, so the harbour works and a hard's water end count; the bar is
+                // `FK1_REACH_M` (54 m, Ruling IY item 1), and the old 23 m reading is kept beside it for the comparison.
+                let fk1_gap = landing.min(hard_gap.unwrap_or(f64::INFINITY)).min(works_gap);
+                ix_landing_over += usize::from(fk1_gap > cs0::FK1_REACH_M);
+                ix_landing_over23 += usize::from(fk1_gap > cs0::REACH_M);
             }
             let word = |v: [bool; 3]| -> String {
                 let names = if wk == 0 { ["surge", "cliff", "marsh"] } else { ["floodplain", "-", "wetland"] };
@@ -3841,7 +3861,7 @@ fn cs0_hazard_census() {
             }
         }
     }
-    println!("CS0 quays: {quay_n}, over {} m from the drawn sea {quay_over}; quay gap, m: {}; badged harbours with sea in the box: {landing_n}, nearest street or building over {} m {landing_over}, with harbour works {ix_works} (works over it {ix_works_over}), nearest street, building, harbour works or hard's end over it (B-FK1 restated) {ix_landing_over}", cs0::REACH_M, cs0_spread(&mut quay_m), cs0::REACH_M);
+    println!("CS0 quays: {quay_n}, over {} m from the drawn sea {quay_over}; quay gap, m: {}; badged harbours with sea in the box: {landing_n}, nearest street or building over {} m {landing_over}, with harbour works {ix_works} (works over it {ix_works_over}), nearest street, building, harbour works or hard's end over it (the 23 m reading before Ruling IY) {ix_landing_over23}; B-FK1 restated, over {} m: {ix_landing_over}", cs0::REACH_M, cs0_spread(&mut quay_m), cs0::REACH_M, cs0::FK1_REACH_M);
     if let Some(dir) = out_dir {
         let _ = std::fs::write(format!("{dir}/rows_{seed}_{gw}.tsv"), tsv);
     }

@@ -46,7 +46,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `tect.orogen_relief`, `tect.orogen_gully_irregular` (hidden, Ruling IQ), `tect.high_ceiling`, `passes.glacial`, `passes.glacial_ela` (hidden, Ruling IQ), `geology_model`, `geology_karst` and `geology_carve` (hidden, Ruling IU item 1), `climate.rain_bspline`,
   `volc.fill_edifice_pits`, `volc.morphometry`, `volc.cinder_grid_law`, `volc.cinder_floor_cull` (hidden, Ruling IU item 4), `volc.dry_active_craters`, `volc.lava_bench`,
   `volc.kind_dome`, `volc.kind_caldera`, `volc.kind_maar`, `volc.kind_supervolcano`, `volc.kind_flood_basalt`.
-  **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′ and B2′, 2026-12-05; see
+  **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′, the only bar since Ruling IY item 5, 2026-12-06; see
   Terrain, geology and volcanoes), and
   `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below).
 - **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `name_unnamed_kinds`.
@@ -119,7 +119,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (B8) pass their own bars; glacial rock B6 4 of 5; the coastal flip fails B7 and B8. **Since Ruling IR item 3
   (2026-12-01) karst and carve act on their own switch without the processes** (`RockContext::karst`,
   `RockContext::carve_widths`), and B1/B2 are restated as B1′/B2′ (adopted by Ruling IU item 2): on 2026-12-05 the
-  processes fail B1′ on 5 of 5 and B2′ is not measurable (no weak rock off the edifices). GF-8's Rock drafts stay unsaved (tied to the switch-on, Ruling EA item 6). Numbers and frames:
+  processes fail B1′ on 5 of 5; **since Ruling IY item 5 (2026-12-06) B1′ is the only bar** and B2′ is printed as information (no weak rock off the edifices to read). GF-8's Rock drafts stay unsaved (tied to the switch-on, Ruling EA item 6). Numbers and frames:
   `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 re-measured on today's app worlds"; harness `gf0_geology_harness.rs`.
 - **Volcanoes.** A per-volcano table (`WorldState::volcanoes`) with type, age and activity: stratocones, scoria cones
   sized for the grid, lava domes, calderas by age, maars, a possible supervolcano and drawn flood basalts
@@ -673,8 +673,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   emoji is gone ("while the Pan button is armed"; `_coachcoldboot_probe.gd`, `_pandraghint_probe.gd` carry the new text).
   (b) An empty Recent worlds reads "0" and "No recent projects", not "1 item" (`PhoneMenu._popup_row` skips `readout` rows
   when it counts). (c) `DccTheme.key_name` prints "Ctrl+[", "Ctrl+=", "Ctrl+-" on the shell's own surfaces (quick-bar hint,
-  Keyboard shortcuts dialog, Travel-library suffix); **the engine's own popup rows still print "Ctrl+BracketLeft"**, because a
-  `PopupMenu` draws its accelerator itself (row left in `OUTSTANDING_WORK.md`). (d) "Sprite sheet slicer" no longer carries
+  Keyboard shortcuts dialog, Travel-library suffix); **the engine's own popup rows printed "Ctrl+BracketLeft" until Ruling IY item 6
+  (2026-12-06)**, which redraws every popup's accelerator column through `DccTheme.key_name` (`DccWidgets._hook_accel_draw`). (d) "Sprite sheet slicer" no longer carries
   "(▦)" (keyed by id, so pins and the command index are unmoved). (e) Window's band is "SESSION AND LAYOUT", no longer the
   name of its first row. (f) Layouts' tooltips say "this device's settings file", and the CPU thread rungs read "all but four
   cores (default)", "half the cores". (g) A long peek chip reads its verb and kind ("Inspect sea lane", "Delete sea lane";
@@ -730,6 +730,30 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling IY items 1, 5 and 6: B-FK1 at 54 m, B1′ alone, the accelerator column (2026-12-06)
+
+- **Item 1, B-FK1 restated to 54 m** (`town_river_census::cs0::FK1_REACH_M`, the literal 54.0 pinned by the unit test
+  `b_fk1_is_restated_to_54_m`; `cs0_hazard_census` prints the old 23 m reading beside it). Re-run on fresh `cs0_probe.gd`
+  dumps of the current tree at 2 048 x 1 311: seed 483920 **2 of 10 over 54 m** (2 over 23 m), the owner's 532187 **2 of 5**
+  (2 over 23 m). The restatement moves nothing on these worlds; the four still over are coastal towns whose sea is far
+  (`COASTAL_SETBACK_RESEARCH.md` 9.8), so B-FK1 does not read 0. No layout moved. Mutants: the bar back to 23 m turns the
+  unit test red; the census compared against 0 m prints 8 where 2 stood. Evidence:
+  `docs/evidence/coastal-setback-iy-2026-12-06/`.
+- **Item 5, the rock processes are judged by B1′ alone.** `gf2_arms`' verdict line labels B2′ "informational, not a bar";
+  `GEOLOGY_FIRST_SCOPE.md` §7 records it. No behaviour changed; the processes stay off (B1′ fails 5 of 5).
+- **Item 6, the popup accelerator column reads "Ctrl+[", "Ctrl+=" and "Ctrl+-".** `DccWidgets.style_popup` hides the
+  engine's accelerator text (transparent `font_accelerator_color`) and `_hook_accel_draw` redraws it through
+  `DccTheme.key_name` over the popup's `PopupMenuItems` control, right-aligned at `item_end_padding`; no item's accelerator
+  is touched, so keys fire and rebinds hold. `tools/menu_visual_drive.gd` reads the framebuffer: every accelerator row of
+  every bar menu and submenu, plus the first enabled row under the keyboard focus (the engine draws a focused row's
+  accelerator in another colour), has ink at the engine's right edge, a width equal to the key name's, and the label's
+  vertical centre (desktop 1600 x 900, 75 rows, 0 findings; tablet 1280 x 800, 65 rows, 0 accelerator findings, the three
+  `OFFSCREEN` lines are the context card's 820 px height on an 800 px canvas, which this change does not touch); the real key
+  events Ctrl+=, Ctrl+- and Ctrl+[ each emit `id_pressed` for their row. Frames opened. The phone has no menu bar.
+  Five literal mutants of `dcc_widgets.gd` (engine colour left visible, hook never installed, engine key name printed, first-row offset dropped, end padding dropped) are each killed by the drive against a green control (`docs/evidence/menu-accel-iy-2026-12-06/`). Known limit: the engine still reserves the width of its own
+  longer key name ("Ctrl+BracketLeft"), so those rows are a little wider than the text needs; and the row heights are
+  re-derived from the theme (font, icon, separator, `v_separation`), checked against the frame, not read from the engine.
 
 ### Landmark pins on one cell, the phone's chain, the card's name (2026-12-06)
 
@@ -863,7 +887,7 @@ is a new `OUTSTANDING_WORK.md` row. JS goldens untouched.
 - **B1′/B2′** (the relief-change term is now in `gf0_geology_harness.rs`: `b1_prime`, printed by `gf2_arms`; test
   `b1_prime_reads_only_what_the_treatment_moved`, mutant reading the treatment alone red): five seeds at 800 km on
   today's world, B1′ ρ 0.023-0.114 (bar 0.15; fails 5 of 5; permuted |ρ| ≤ 0.0008); B2′ not measurable on 5 of 5
-  (9-76 weak cells off the edifices; with them in, t ÷ c 0.993-1.009). Processes stay off. B8 passes.
+  (9-76 weak cells off the edifices; with them in, t ÷ c 0.993-1.009). **Ruling IY item 5 (2026-12-06): the processes are judged by B1′ alone; B2′ is informational, not a bar** (the `gf2_arms` verdict line says so; no behaviour change). Processes stay off. B8 passes.
 - Harness replay arms (`app_params_world`) hold karst and carve off (the replay models neither); `gf2_arms` takes the
   app's values on `GF0_TODAY=1`. Numbers, tables and frames: `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 after Ruling IU";
   `docs/evidence/gf9-karst-carve-on-2026-12-05/`.
@@ -957,8 +981,7 @@ Three OUTSTANDING rows closed. Opened at their symbols first: `DataManagerWindow
   Tests `geology_gf5.rs` / `geology_gf6.rs` `with_the_processes_off_the_*_switch_still_acts_*`; mutant restoring the
   gate turns each red. **Measured processes-off on the five seeds (2048 x 1311, 800 km): karst passes B5 and B8 on 5
   of 5, carve passes B8 on 5 of 5** (weak-rock carved cells grow on 1 of 5; they shrink less than strong rock on all
-  five). Not switched on: the owner's call. The restated B1′/B2′ (B2′ fails 5 of 5 on the 2026-11-30 readings, B1′
-  unmeasured): `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 after Ruling IR".
+  five). Not switched on: the owner's call. The restated B1′ (the only bar since Ruling IY item 5; B1′ fails 5 of 5 on the 2026-12-05 readings, B2′ informational): `GEOLOGY_FIRST_SCOPE.md` §7 "GF-9 after Ruling IR".
 
 ### The colour texture's inputs warmed on an open's worker (2026-12-01)
 

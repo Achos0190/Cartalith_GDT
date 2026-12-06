@@ -1365,7 +1365,8 @@ static func key_hint(chord: String) -> String:
 ## "Ctrl+-" where `OS.get_keycode_string` answers Godot's key NAMES ("Ctrl+BracketLeft", "Ctrl+Equal", "Ctrl+Minus";
 ## menu visual check 2026-12-05). Only the last chord segment is renamed, so "Kp Minus" and the modifiers are untouched.
 ## Used by every surface the shell draws itself (quick-bar hints, the Keyboard shortcuts dialog, the Travel-library
-## suffix); the engine's own popup rows print the key name and cannot be changed from here.
+## suffix) and, since Ruling IY item 6 (2026-12-06), every popup's accelerator column, which the engine prints with its key
+## names and `DccWidgets._hook_accel_draw` redraws through this function.
 const _KEY_GLYPHS := {"BracketLeft": "[", "BracketRight": "]", "Equal": "=", "Minus": "-"}
 static func key_name(accel: int) -> String:
 	var s := OS.get_keycode_string(accel)

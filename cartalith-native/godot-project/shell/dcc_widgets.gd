@@ -1019,7 +1019,8 @@ static func style_popup(popup: PopupMenu) -> void:
 	popup.add_theme_stylebox_override("panel", panel)
 	popup.add_theme_color_override("font_color", DccTheme.c("text"))
 	popup.add_theme_color_override("font_disabled_color", DccTheme.c("text_ghost"))
-	popup.add_theme_color_override("font_accelerator_color", DccTheme.c("text_faint"))
+	## The engine's own accelerator text is hidden and redrawn by `_hook_accel_draw` (Ruling IY item 6).
+	popup.add_theme_color_override("font_accelerator_color", Color(0, 0, 0, 0))
 	## Item labels are prose (`font-size:11.5px`); only the shortcut column is
 	## Plex, and `PopupMenu` draws that column from the same font, so this
 	## follows the label rather than the shortcut.
@@ -1078,6 +1079,7 @@ static func style_popup(popup: PopupMenu) -> void:
 	sep.thickness = 1
 	popup.add_theme_stylebox_override("separator", sep)
 	_style_popup_marks(popup, fs)
+	_hook_accel_draw(popup)
 	## Re-applied on every open (2026-09-24). Every value above is a colour
 	## BAKED from the palette active when this ran, and the top menus are built
 	## before the saved theme is applied -- so on the light palette all seven
@@ -1089,6 +1091,67 @@ static func style_popup(popup: PopupMenu) -> void:
 	if not popup.has_meta("_dcc_restyle_on_open"):
 		popup.set_meta("_dcc_restyle_on_open", true)
 		popup.about_to_popup.connect(func() -> void: style_popup(popup))
+
+## Ruling IY item 6 (owner, 2026-12-06): every popup's accelerator column reads "Ctrl+[", "Ctrl+=" and "Ctrl+-" as a
+## keyboard prints them, where Godot prints its key names ("Ctrl+BracketLeft", "Ctrl+Equal", "Ctrl+Minus"). The engine has
+## no hook for that text (`PopupMenu` draws `OS.get_keycode_string(accel)` itself), so `style_popup` makes its accelerator
+## colour transparent and this draws `DccTheme.key_name(accel)` over the popup's own items control, right-aligned at the
+## engine's own edge (the control's width less the `item_end_padding` constant). The item's accelerator is never touched,
+## so the key still fires, a rebind still works (`Menus._bind_accelerator`) and the Keyboard reference still lists it.
+## Must never: change or clear an item's accelerator; draw on a row that has none; run for a popup whose control is
+## missing (a future Godot that renames `PopupMenuItems` leaves the engine text hidden and nothing drawn, which the
+## `menu_visual_drive.gd` accelerator check reports as a failure).
+static func _hook_accel_draw(popup: PopupMenu) -> void:
+	var items := _popup_items_control(popup)
+	if items == null or items.has_meta("_dcc_accel_draw"):
+		return
+	items.set_meta("_dcc_accel_draw", true)
+	items.draw.connect(func() -> void: _draw_accels(popup, items))
+
+## The `PopupMenuItems` control that draws a popup's rows (a child of its internal scroll container).
+static func _popup_items_control(node: Node) -> Control:
+	for c in node.get_children(true):
+		if c is Control and c.get_class() == "PopupMenuItems":
+			return c
+		var found := _popup_items_control(c)
+		if found != null:
+			return found
+	return null
+
+## One accelerator per row that has one, in the row's own colour state. Row y follows the engine's own layout: each row is
+## its content height (the font's, an icon's if taller, the separator style's for an unlabelled rule) plus `v_separation`.
+static func _draw_accels(popup: PopupMenu, items: Control) -> void:
+	var f: Font = popup.get_theme_font("font")
+	var fs: int = popup.get_theme_font_size("font_size")
+	var sep_f: Font = popup.get_theme_font("font_separator")
+	var sep_fs: int = popup.get_theme_font_size("font_separator_size")
+	var gap: float = popup.get_theme_constant("v_separation")
+	var end_pad: float = popup.get_theme_constant("item_end_padding")
+	var sep_h: float = popup.get_theme_stylebox("separator").get_minimum_size().y
+	var y := gap / 2.0   ## the first row starts half a separation down (measured: all rows sat 7 px high at gap 13)
+	var drawn: Array = []
+	for i in popup.item_count:
+		var h: float
+		if popup.is_item_separator(i):
+			h = sep_f.get_height(sep_fs) if popup.get_item_text(i) != "" else maxf(sep_h, 0.0)
+		else:
+			h = f.get_height(fs)
+			var ic := popup.get_item_icon(i)
+			if ic != null:
+				h = maxf(h, float(ic.get_height()))
+			if popup.is_item_checkable(i):
+				h = maxf(h, float(popup.get_theme_icon("checked").get_height()))
+		var accel := popup.get_item_accelerator(i)
+		if accel != 0 and not popup.is_item_separator(i):
+			var t := DccTheme.key_name(accel)
+			var w := f.get_string_size(t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs).x
+			var col := popup.get_theme_color("font_disabled_color") if popup.is_item_disabled(i) 				else (popup.get_theme_color("font_hover_color") if popup.get_focused_item() == i 				else DccTheme.c("text_faint"))
+			items.draw_string(f, Vector2(items.size.x - end_pad - w, y + (h - f.get_height(fs)) / 2.0 + f.get_ascent(fs)),
+				t, HORIZONTAL_ALIGNMENT_LEFT, -1, fs, col)
+			drawn.append({"i": i, "text": t, "w": w, "rect": Rect2(0.0, y, items.size.x, h)})
+		y += h + gap
+	## What was drawn and where, for `tools/menu_visual_drive.gd`'s frame check (it reads the pixels, not this).
+	items.set_meta("_accel_rows", drawn)
 
 ## **The check column.** `GUI_GAP_REGISTER.md` §51 row 70: the canvas marks a
 ## chosen row with a typographic `●` and an unchosen one with `○`
