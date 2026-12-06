@@ -2811,3 +2811,7 @@ From the proof of concept (artifact "Plates on a Sphere", https://claude.ai/arti
 ## Ruling IY: coastal setback follow-ups and small calls (owner, 2026-12-06)
 
 `COASTAL_SETBACK_RESEARCH.md` §9.6: (1) **B-FK1 restated to 54 m** (23 m plus the 22 m water raster's cell diagonal); harbour placement unchanged. (2) **Boxes under 2 % sea are treated as coastal** -- any sea in the box makes a town coastal to the rule (departing from the default; the 600 m cap's interaction to be measured). (3) **The landing hard is kept as is**, not widened to towns with a pier. (4) **The 384 terrace bar stays at 0.4 %.** Also: (5) the rock processes are **judged by B1′ alone** (B2′ dropped until weak rock is readable); (6) **draw the accelerator column ourselves** in Godot's own popups so they read "Ctrl+[" / "Ctrl+="; (7) **"Start way here" on open water stays allowed**; (8) **the phone Splat/Biomes probes are kept**.
+
+## Ruling IZ: sea slivers within the cap, harbours within reach (owner, 2026-12-06)
+
+After `53bd119d`: (1) Ruling IY item 2 is narrowed to **coastal only where the box's sea lies within the 600 m cap of the box centre** (variant B, as shipped; one layout moves on 483920, #89), not every sliver; (2) **harbour works are laid only within walking reach of the town** (a scoped change to `build_harbour`, behind a switch), for hamlets such as 483920 #136 and #149 whose harbour quarter stands 760-850 m from their houses.
