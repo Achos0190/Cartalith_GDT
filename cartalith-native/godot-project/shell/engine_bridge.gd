@@ -1651,6 +1651,15 @@ func river_label_lines() -> Array:
 		return []
 	return world_gen.river_label_lines()
 
+## The rest of Ruling IT item 2: the line each generated lake and ridge name may follow (`WorldGen::follow_label_lines`,
+## `label_bridge/line.rs`: `{key, kind, points, ax, ay, width?}`), empty with `labels_follow_lines` off, before a labelling
+## pass, mid-generation, or against an older binary. One flood fill per named lake, so `MapOverlay._sync_follow_lines` asks
+## only when the generated rows change.
+func follow_label_lines() -> Array:
+	if generating or not _has("follow_label_lines"):
+		return []
+	return world_gen.follow_label_lines()
+
 ## Ruling IT item 2 (rest): each river name `river_label_lines` filed, as the Label tool left it (`{key, text, size, hidden,
 ## edited}`, `WorldGen::river_name_rows`); no trace, so it is re-read after every label edit. Empty mid-generation or
 ## against an older binary.

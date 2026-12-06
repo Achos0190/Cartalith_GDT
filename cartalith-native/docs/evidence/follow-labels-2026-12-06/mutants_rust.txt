@@ -1,0 +1,7 @@
+KILLED       round lakes take their principal axis
+KILLED       narrow stretches carry the name
+KILLED       no centre-line smoothing
+KILLED       slices centred on land kept
+KILLED       crest walk never stops on low ground
+KILLED       crest walk takes the lowest cell ahead
+KILLED       lake flood crosses a diagonal

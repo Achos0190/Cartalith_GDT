@@ -91,6 +91,10 @@ func _census(ctx, tag: String, arm: String, z: int) -> void:
 			if is_point:
 				point_hidden += 1
 			continue
+		## A lake or ridge name laid along its line (the rest of Ruling IT item 2) is drawn as glyphs, not in its box:
+		## `follow_labels_drive.gd` checks those.
+		if lb.has("live_line"):
+			continue
 		if lb.has(shift_key):
 			shifted += 1
 		drawn_gen.append([box, is_point])

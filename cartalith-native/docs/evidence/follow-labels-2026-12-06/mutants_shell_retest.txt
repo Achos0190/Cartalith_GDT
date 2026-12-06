@@ -1,0 +1,3 @@
+KILLED       no lake width rule  ['FAIL  W1 a lake name taller than its lake is wide is not laid']
+KILLED       a ridge's own mark blocks its name  ["FAIL  O1 a ridge's own mark, over its whole crest, does not block its name", 'FAIL  F4 renamed again', 'FAIL  F5 Hide hides it']
+exit 0

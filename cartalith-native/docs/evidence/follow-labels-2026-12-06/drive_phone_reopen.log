@@ -1,0 +1,14 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true phase=reopen
+ok    setup: the edit phase left its state
+ok    boot: the worlds list shows + NEW WORLD
+ok    R1a the worlds list shows the saved world  -- world_919962
+ok    R1 the saved world is open again  -- C:/cw/axl_drive/home/world_919962.ctl
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+ok    G1 the renamed lake's row has the new name  -- { "x": 1728.722015648, "y": 679.739174219537, "text": "Mirrowmere", "angle": 0.0, "arc": 0.0, "size": 15.0, "size_mode": "zoom", "font": "Georgia, serif", "color": "#6f9fb5", "weight": 25818.0, "key": "water|Lake Valarccastra|1728.72|679.74", "class": "water", "hidden": false, "edited": true }
+ok    G2 ... and it is laid along its line with it  -- ["Mirrowmere"]
+follow labels drive (phone, reopen): 10 checks, 0 failure(s)
+exit 0

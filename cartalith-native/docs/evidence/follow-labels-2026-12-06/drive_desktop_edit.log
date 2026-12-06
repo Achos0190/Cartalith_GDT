@@ -1,0 +1,14 @@
+exit 0
+LINES desktop: { "lake": 15, "ridge": 16 } for generated rows { "continental": 3, "region": 9, "settlement": 27, "water": 15, "landmark": 162 }
+CENSUS desktop x1 lines=31 lakes_laid=0 ridges_laid=0 worst_turn=0.00 deg live pass median 6.2 ms (5.1..7.6)
+CENSUS desktop x4 lines=31 lakes_laid=0 ridges_laid=0 worst_turn=0.00 deg live pass median 12.0 ms (9.8..12.1)
+CENSUS desktop x16 lines=31 lakes_laid=1 ridges_laid=0 worst_turn=2.45 deg live pass median 7.8 ms (7.2..9.0)
+CENSUS desktop x4 lines=31 lakes_laid=0 ridges_laid=3 worst_turn=14.48 deg live pass median 8.1 ms (8.1..8.3)
+CENSUS desktop x16 lines=31 lakes_laid=0 ridges_laid=1 worst_turn=0.00 deg live pass median 7.8 ms (7.1..10.0)
+   after undo: row text 'Lake Domdomiana' edited false x 580.484411535464 y 568.479734996103 (line ax 580.484411535464 ay 568.479734996103) size 15.0 mode zoom live_line true culled false hidden false
+ok    save: the world is saved  -- C:/cw/axl_drive/home/world_78735.ctl
+follow labels drive (desktop, edit): 49 checks, 0 failure(s)
+C:/Users/Vincent/world_165639.autosave.ctl
+C:/Users/Vincent/world_165639.ctl
+
+[exited with code 0]

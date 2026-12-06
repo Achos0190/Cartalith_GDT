@@ -128,6 +128,64 @@ impl WorldGen {
         crate::river_stroke::visible_share(ppc as f32) as f64
     }
 
+    /// The rest of Ruling IT item 2 (Ruling IU item 9): the line each generated lake and ridge name may follow, for
+    /// `map_overlay.gd`'s live label pass. One dictionary per name: `{key, kind, points, ax, ay}` plus `width` for a
+    /// lake -- `key` the generated row's [`crate::label_bridge::auto_key`] (what `labels_render_list` stamps on it, so
+    /// the Label tool's rename, size and hide reach the same row), `kind` `"lake"` or `"ridge"`, `points` the line in
+    /// grid cells, `ax`/`ay` the generated anchor (a row the user moved off it is drawn at its point), `width` the
+    /// lake's narrowest width across the line in cells (a name taller than that is not laid along it).
+    ///
+    /// A lake's line is `cartalith_civ::labels::lake_axis_line` over the drawn lake under the generated label's anchor
+    /// (`lake_label_anchors` guarantees the anchor is on its lake); a ridge's is `crest_line` from its landmark's
+    /// cell over the height field. Empty when `labels_follow_lines` is off, before a labelling pass, or with no
+    /// generated world. Read-only: one flood fill per named lake and one short walk per named ridge, so the shell asks
+    /// only when the generated rows change (`map_overlay.gd::_sync_follow_lines`). Must never change a label.
+    #[func]
+    fn follow_label_lines(&self) -> Array<VarDictionary> {
+        let mut out = Array::new();
+        if !self.params.labels_follow_lines {
+            return out;
+        }
+        let Some(generated) = self.labels.as_ref().and_then(|b| b.generated.as_ref()) else { return out };
+        let Some(f) = self.sample_refs() else { return out };
+        let (gw, gh) = (f.gw, f.gh);
+        let cell = |x: f64, y: f64| -> Option<usize> {
+            let (cx, cy) = ((x - cartalith_civ::labels::CELL_CENTRE).round(), (y - cartalith_civ::labels::CELL_CENTRE).round());
+            (cx >= 0.0 && cy >= 0.0 && (cx as usize) < gw && (cy as usize) < gh).then(|| cy as usize * gw + cx as usize)
+        };
+        let water = if generated.labels.iter().any(|l| l.class == LabelClass::Water) { self.drawn_water_classification() } else { None };
+        let ridges: Vec<(usize, usize)> = self
+            .landmark_store
+            .last
+            .as_ref()
+            .map_or_else(Vec::new, |r| r.landmarks.iter().filter(|l| l.kind == "ridge").map(|l| (l.x, l.y)).collect());
+        for lb in &generated.labels {
+            let Some(i) = cell(lb.x, lb.y) else { continue };
+            let (kind, line) = match lb.class {
+                LabelClass::Water => {
+                    let Some(w) = water.as_deref().filter(|w| w.len() >= gw * gh && w[i] == 2) else { continue };
+                    ("lake", cartalith_civ::labels::lake_axis_line(&lake_cells(w, gw, gh, i), gw))
+                }
+                LabelClass::Landmark if ridges.contains(&(i % gw, i / gw)) => {
+                    ("ridge", cartalith_civ::labels::crest_line(f.field, gw, gh, f.sea_level, i % gw, i / gw))
+                }
+                _ => continue,
+            };
+            let Some(line) = line else { continue };
+            let mut d = VarDictionary::new();
+            d.set("key", crate::label_bridge::auto_key(lb).as_str());
+            d.set("kind", kind);
+            d.set("points", &line.points.iter().map(|&(x, y)| Vector2::new(x as f32, y as f32)).collect::<PackedVector2Array>());
+            d.set("ax", lb.x);
+            d.set("ay", lb.y);
+            if let Some(w) = line.width {
+                d.set("width", w);
+            }
+            out.push(&d);
+        }
+        out
+    }
+
     /// `cartalith_civ::labels::line_label_layout` for one stretch: `points` and
     /// `advances` in the same units (the shell passes local pixels), `offset`
     /// the distance off the line to the left of the reading direction.
@@ -140,5 +198,43 @@ impl WorldGen {
             Some(g) => g.iter().flat_map(|c| [c.x, c.y, c.angle]).collect(),
             None => PackedFloat64Array::new(),
         }
+    }
+}
+
+/// Every cell of the drawn lake (`water` value `2`) holding cell `start`, 4-connected and not wrapping: the same
+/// component rule `cartalith_civ::labels::lake_features` names lakes by, so the line is over the lake that was named.
+/// Ascending order. Pure.
+fn lake_cells(water: &[u8], gw: usize, gh: usize, start: usize) -> Vec<usize> {
+    let mut seen = std::collections::BTreeSet::from([start]);
+    let mut stack = vec![start];
+    while let Some(i) = stack.pop() {
+        let (x, y) = (i % gw, i / gw);
+        let nbs = [(x > 0).then(|| i - 1), (x + 1 < gw).then(|| i + 1), (y > 0).then(|| i - gw), (y + 1 < gh).then(|| i + gw)];
+        for j in nbs.into_iter().flatten() {
+            if water[j] == 2 && seen.insert(j) {
+                stack.push(j);
+            }
+        }
+    }
+    seen.into_iter().collect()
+}
+
+#[cfg(test)]
+mod tests {
+    /// Protects: a named lake's line is drawn over that lake only: the flood stops at land and does not cross to a
+    /// lake touching it diagonally (`lake_features`' 4-connected rule). MUTATION: adding the diagonal neighbours joins
+    /// the two lakes.
+    #[test]
+    fn lake_cells_takes_one_four_connected_lake() {
+        // 0 land, 2 lake: a 2x2 lake and a lake touching it only at a corner.
+        #[rustfmt::skip]
+        let w = [
+            2, 2, 0, 0,
+            2, 2, 0, 0,
+            0, 0, 2, 2,
+            0, 0, 1, 2,
+        ];
+        assert_eq!(super::lake_cells(&w, 4, 4, 5), vec![0, 1, 4, 5]);
+        assert_eq!(super::lake_cells(&w, 4, 4, 15), vec![10, 11, 15]);
     }
 }

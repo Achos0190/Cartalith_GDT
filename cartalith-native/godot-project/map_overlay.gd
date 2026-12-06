@@ -2126,6 +2126,8 @@ func set_labels(labels: Array) -> void:
 	_labels = labels
 	_labels_rev += 1
 	_label_weight_log_range = _compute_label_weight_log_range(labels)
+	## The rest of Ruling IT item 2: the lake and ridge lines, re-read only when the generated rows changed.
+	_sync_follow_lines()
 	queue_redraw()
 
 ## Ruling IF (owner, 2026-11-29: *"I want the auto placed ones to follow the same editable logic"*): each settlement's
@@ -2286,7 +2288,9 @@ func _ensure_live_label_cull() -> void:
 	## Ruling IT item 2: with `labels_follow_lines` on, the pins and icons are obstacles, so any content change (a pin
 	## moved, a layer toggled: `_content_gen`) re-runs the pass; off, the key is the one it always was.
 	var key := [_label_live_cull, _labels_rev, _camera_zoom, rect.size, _sym_gain, _lm_hidden_cells.size(), size,
-		_line_labels_on, _content_gen if _line_labels_on else 0]
+		_line_labels_on, _content_gen if _line_labels_on else 0,
+		## The rest of Ruling IT item 2: lake and ridge names are laid only near the drawn region, so a new region re-lays them.
+		_visible_local if not _follow_lines.is_empty() else 0]
 	if key == _live_cull_key:
 		return
 	_live_cull_key = key
@@ -2294,14 +2298,20 @@ func _ensure_live_label_cull() -> void:
 	_live_obstacles = []
 	var gen: Array = []
 	var kept: Array[Rect2] = []
+	## The edited lake and ridge names still on their own anchor (`_follow_line_for`): laid along their line first.
+	var edited_lines: Array = []
 	for lb: Dictionary in _labels:
 		lb.erase(LIVE_CULL_KEY)
 		lb.erase(LIVE_SHIFT_KEY)
+		lb.erase(LIVE_LINE_KEY)
 		if String(lb.get("text", "")).is_empty() or _label_hidden(lb):
 			continue
 		## A generated row the user edited (`edited`, `labels_render_list`) is placed like a hand-placed one: moved or resized
-		## on purpose, it must not vanish under a heavier name (owner report 2026-11-28, "changes don't stick").
-		if not bool(lb.get("generated", false)) or bool(lb.get("edited", false)):
+		## on purpose, it must not vanish under a heavier name (owner report 2026-11-28, "changes don't stick"). A renamed or
+		## resized lake or ridge name that was not moved keeps following its line (the rest of Ruling IT item 2).
+		if bool(lb.get("generated", false)) and bool(lb.get("edited", false)) and not _follow_line_for(lb).is_empty():
+			edited_lines.append(lb)
+		elif not bool(lb.get("generated", false)) or bool(lb.get("edited", false)):
 			kept.append(_label_local_box(lb, rect))
 		elif String(lb.get("class", "")) != "settlement":
 			gen.append(lb)
@@ -2314,9 +2324,11 @@ func _ensure_live_label_cull() -> void:
 			return ra < rb
 		return float(a.get("weight", 0.0)) > float(b.get("weight", 0.0)))
 	if _line_labels_on:
-		_place_with_candidates(gen, kept, rect)
+		_place_with_candidates(gen, kept, rect, edited_lines)
 		_live_kept = kept
 		return
+	for lb: Dictionary in edited_lines:
+		kept.append(_label_local_box(lb, rect))
 	for lb: Dictionary in gen:
 		var box := _label_local_box(lb, rect)
 		var hit := false
@@ -2435,6 +2447,9 @@ func set_line_labels(on: bool, rows: Array) -> void:
 		row["len_cells"] = length
 	_river_label_rows.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		return float(a.get("discharge", 0.0)) > float(b.get("discharge", 0.0)))
+	## Once per world: the lake and ridge lines are fetched again for its labels (a crest moves with a new field).
+	_follow_sig = ""
+	_sync_follow_lines()
 	_live_cull_key = []
 	queue_redraw()
 
@@ -2499,11 +2514,19 @@ static func _box_hits_any(box: Rect2, kept: Array[Rect2]) -> bool:
 ## The live pass with candidates (switch on): each row of `gen`, in rank order, keeps the first place that overlaps no
 ## kept box (and, for a point label, no mark): its own, then for a point label `POINT_LABEL_CANDIDATES`; the place it
 ## takes is reserved, and a row with no free place is hidden (`LIVE_CULL_KEY`) as before. Writes only the two live keys.
-func _place_with_candidates(gen: Array, kept: Array[Rect2], rect: Rect2) -> void:
+## The rest of Ruling IT item 2: `edited_lines` (edited lake and ridge names on their own anchor) are laid along their
+## line first and otherwise kept at their point, never hidden; then a row of `gen` with a line (`_follow_lines`) is laid
+## along it when it fits (`_lay_follow_line`) before it tries its point places.
+func _place_with_candidates(gen: Array, kept: Array[Rect2], rect: Rect2, edited_lines: Array = []) -> void:
 	var cs := maxf(rect.size.x / 64.0, 1.0)   ## 64 buckets across the map: a labelled judgement, near a pin's size at fit
 	var grid := _label_obstacle_grid(rect, cs)
 	_live_obstacles = [grid, cs]
+	for lb: Dictionary in edited_lines:
+		if not _lay_follow_line(lb, kept, rect, grid, cs):
+			kept.append(_label_local_box(lb, rect))
 	for lb: Dictionary in gen:
+		if _lay_follow_line(lb, kept, rect, grid, cs):
+			continue
 		var box := _label_local_box(lb, rect)
 		var point := POINT_LABEL_CLASSES.has(String(lb.get("class", "")))
 		var tries: Array = [Vector2.ZERO]
@@ -2524,6 +2547,117 @@ func _place_with_candidates(gen: Array, kept: Array[Rect2], rect: Rect2) -> void
 			break
 		if not placed:
 			lb[LIVE_CULL_KEY] = true
+
+## ── Lake and ridge names along their long axis and crest (the rest of Ruling IT item 2 and Ruling IU item 9) ──────────
+##
+## Same switch. `WorldGen.follow_label_lines` gives each generated lake name the centre line of its lake's long axis and
+## each generated ridge name its crest (`cartalith_civ::labels::lake_axis_line`, `crest_line`); the live pass lays the
+## name along it glyph by glyph (`line_label_layout`, as the rivers) when it fits, else the row is placed at its point as
+## before. The row, its key, its text and its size are the Label tool's, so rename, resize, hide and undo reach it.
+
+## Row key the live pass sets on a lake or ridge name it laid along its line: `{glyphs: PackedFloat64Array [x, y, angle]
+## in local px, boxes: Array[Rect2], font_px, lu}`. Erased at the top of every pass; never sent back to the engine.
+const LIVE_LINE_KEY := "live_line"
+
+## `WorldGen.follow_label_lines()` by `key`, each with `bbox` (cells) added; empty with the switch off.
+var _follow_lines: Dictionary = {}
+## The generated lake and landmark keys `_follow_lines` was fetched for (`_sync_follow_lines`).
+var _follow_sig := ""
+
+## Re-fetches `_follow_lines` when the generated rows' keys changed (a labelling run, a new world), not on every
+## `set_labels` (the drag path calls it per motion). Clears it with the switch off. Never edits a row.
+func _sync_follow_lines() -> void:
+	if not _line_labels_on or _river_source == null or not _river_source.has_method("follow_label_lines"):
+		_follow_lines = {}
+		_follow_sig = ""
+		return
+	var keys := PackedStringArray()
+	for lb: Dictionary in _labels:
+		var c := String(lb.get("class", ""))
+		if bool(lb.get("generated", false)) and (c == "water" or c == "landmark"):
+			keys.append(String(lb.get("key", "")))
+	var sig := ",".join(keys)
+	if sig == _follow_sig:
+		return
+	_follow_sig = sig
+	_follow_lines = {}
+	for r: Dictionary in _river_source.follow_label_lines():
+		var pts: PackedVector2Array = r["points"]
+		var bb := Rect2(pts[0], Vector2.ZERO)
+		for p in pts:
+			bb = bb.expand(p)
+		r["bbox"] = bb
+		_follow_lines[String(r["key"])] = r
+	_live_cull_key = []
+
+## The line row `lb` follows, or `{}`: none, the switch off, or a row the user moved off its generated anchor (drawn at
+## its point, where it was put). Pure.
+func _follow_line_for(lb: Dictionary) -> Dictionary:
+	if _follow_lines.is_empty() or not lb.has("key"):
+		return {}
+	var fl: Dictionary = _follow_lines.get(String(lb["key"]), {})
+	if fl.is_empty() or not is_equal_approx(float(lb.get("x", 0.0)), float(fl["ax"])) or not is_equal_approx(float(lb.get("y", 0.0)), float(fl["ay"])):
+		return {}
+	return fl
+
+## Lays `lb` along its line (`_follow_line_for`) and reserves its glyphs in `kept`, answering true, when: the line meets
+## the drawn region (`_visible_local`, the river pass's rule, so the cost stays with what is drawn); for a lake, the
+## name's em height fits the lake's narrowest width across the line; `line_label_layout` finds a stretch; and no glyph
+## lands on a kept box or a mark of `grid` (a ridge's own landmark mark excepted: its name runs along the crest through
+## it). Otherwise touches nothing and answers false. Writes only `LIVE_LINE_KEY`.
+func _lay_follow_line(lb: Dictionary, kept: Array[Rect2], rect: Rect2, grid: Dictionary, cs: float) -> bool:
+	var fl := _follow_line_for(lb)
+	if fl.is_empty() or _gw <= 0 or _gh <= 0 or not _river_source.has_method("line_label_layout"):
+		return false
+	var cell_px := Vector2(rect.size.x / float(_gw), rect.size.y / float(_gh))
+	var bb: Rect2 = fl["bbox"]
+	if not Rect2(_point_to_screen(bb.position, rect), bb.size * cell_px).grow(cell_px.x).intersects(_visible_local):
+		return false
+	var text := String(lb.get("text", ""))
+	var font := _label_font_for(lb)
+	## A lake's name laid along its axis is set `fixed`, as a river's is (`_place_river_labels`): a `zoom` name grows with
+	## the lake it names, so one too tall for its lake at the fit is too tall at every zoom (measured 2026-12-06 on a
+	## New World at 2048 x 1311: 0 of 11 named lakes laid at x1, x4 or x16). Measured only here; the row keeps its mode.
+	var ml := lb
+	if String(lb.get("size_mode", "")) != "fixed":
+		ml = lb.duplicate()
+		ml["size_mode"] = "fixed"
+	var font_px := _label_font_px(ml, rect)
+	var lu := _label_unit(ml)
+	if fl.has("width") and lu * float(font_px) > float(fl["width"]) * minf(cell_px.x, cell_px.y):
+		return false
+	var widths := _glyph_advances(font, text, font_px, font_px * float(lb.get("tracking_em", 0.0)))
+	var adv := PackedFloat64Array()
+	for i in text.length():
+		adv.append(lu * (widths[i + 1] - widths[i]))
+	var pts := PackedVector2Array()
+	for p: Vector2 in fl["points"]:
+		pts.append(_point_to_screen(p, rect))
+	var g: PackedFloat64Array = _river_source.line_label_layout(pts, adv, 0.0)
+	if g.is_empty():
+		return false
+	var own := Vector2(INF, INF)
+	if String(fl.get("kind", "")) == "ridge":
+		own = _cell_to_screen(Vector2(floorf(float(fl["ax"])), floorf(float(fl["ay"]))), rect)
+	var boxes: Array[Rect2] = []
+	var half := lu * font_px * 0.65   ## the glyph's square, `LABEL_BOX_LINE_HEIGHT` 1.3 em tall, as the river names
+	for k in range(0, g.size(), 3):
+		var b := Rect2(g[k] - half, g[k + 1] - half, 2.0 * half, 2.0 * half)
+		if _box_hits_any(b, kept) or _box_hits_grid_except(b, grid, cs, own):
+			return false
+		boxes.append(b)
+	kept.append_array(boxes)
+	lb[LIVE_LINE_KEY] = {"glyphs": g, "boxes": boxes, "font_px": font_px, "lu": lu}
+	return true
+
+## `_box_hits_grid`, skipping the marks whose box holds `own` (a ridge's own landmark mark). Pure.
+func _box_hits_grid_except(box: Rect2, grid: Dictionary, cs: float, own: Vector2) -> bool:
+	for gx in range(floori(box.position.x / cs), floori(box.end.x / cs) + 1):
+		for gy in range(floori(box.position.y / cs), floori(box.end.y / cs) + 1):
+			for b in grid.get(Vector2i(gx, gy), []):
+				if (b as Rect2).intersects(box) and not (b as Rect2).grow(0.5).has_point(own):
+					return true
+	return false
 
 ## Lays each named river (`_river_label_rows`, largest first) whose run meets `_visible_local` along the longest
 ## stretch of its drawn run that this zoom shows at full strength (rank `u` at most `river_label_visible_share`, the
@@ -2635,28 +2769,34 @@ func _draw_river_labels(rect: Rect2) -> void:
 	_ensure_river_labels(rect)
 	for e: Dictionary in _river_glyphs:
 		var row: Dictionary = e["row"]
-		var text := String(e["text"])   ## as laid: the generated name, or the Label tool's rename
-		var font := _label_font_for(row)
-		var font_px: int = e["font_px"]
-		var lu: float = e["lu"]
-		var raster_px := _label_raster_px(font_px, lu)
-		var sk := float(font_px) / float(raster_px) * lu
-		var kk := float(raster_px) / float(font_px)
-		var shrink := Transform2D(Vector2(sk, 0.0), Vector2(0.0, sk), Vector2.ZERO)
-		var inks := label_inks({"color": String(row.get("color", "#6f9fb5")), "generated": true})
-		var halo_em := float(row.get("halo_em", LABEL_HALO_EM_FALLBACK))
-		var outline_w: int = 0 if halo_em <= 0.0 else int(round(maxf(1.0, font_px * halo_em * _label_halo_k()) * kk))
-		var italic := bool(row.get("italic", false))
-		var v_center: float = (font.get_ascent(font_px) - font.get_descent(font_px)) / 2.0
-		var g: PackedFloat64Array = e["glyphs"]
-		for i in text.length():
-			var ch := text[i]
-			var w := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
-			var local_pos := Vector2(-w / 2.0, v_center) * kk
-			_cv.draw_set_transform_matrix(_label_xform(Vector2(g[3 * i], g[3 * i + 1]), g[3 * i + 2], italic) * shrink)
-			if outline_w > 0:
-				_cv.draw_string_outline(font, local_pos, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, raster_px, outline_w, inks[1])
-			_cv.draw_string(font, local_pos, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, raster_px, inks[0])
+		## As laid: the generated name, or the Label tool's rename.
+		_draw_glyph_run(row, String(e["text"]), e, label_inks({"color": String(row.get("color", "#6f9fb5")), "generated": true}))
+
+## Draws one name laid glyph by glyph (`e`: `glyphs` [x, y, angle] in local px, `font_px`, `lu`), each glyph turned to its
+## own angle and rasterised at its on-screen size like every other label (`_draw_labels`' `raster_px`/`sk`/`kk`
+## discipline), with `style`'s font, halo and italic and the `inks` pair [fill, halo]. Used by the river names and by the
+## lake and ridge names (`LIVE_LINE_KEY`). Resets the transform. Must never place or move anything.
+func _draw_glyph_run(style: Dictionary, text: String, e: Dictionary, inks: Array) -> void:
+	var font := _label_font_for(style)
+	var font_px: int = e["font_px"]
+	var lu: float = e["lu"]
+	var raster_px := _label_raster_px(font_px, lu)
+	var sk := float(font_px) / float(raster_px) * lu
+	var kk := float(raster_px) / float(font_px)
+	var shrink := Transform2D(Vector2(sk, 0.0), Vector2(0.0, sk), Vector2.ZERO)
+	var halo_em := float(style.get("halo_em", LABEL_HALO_EM_FALLBACK))
+	var outline_w: int = 0 if halo_em <= 0.0 else int(round(maxf(1.0, font_px * halo_em * _label_halo_k()) * kk))
+	var italic := bool(style.get("italic", false))
+	var v_center: float = (font.get_ascent(font_px) - font.get_descent(font_px)) / 2.0
+	var g: PackedFloat64Array = e["glyphs"]
+	for i in mini(text.length(), g.size() / 3):
+		var ch := text[i]
+		var w := font.get_string_size(ch, HORIZONTAL_ALIGNMENT_LEFT, -1, font_px).x
+		var local_pos := Vector2(-w / 2.0, v_center) * kk
+		_cv.draw_set_transform_matrix(_label_xform(Vector2(g[3 * i], g[3 * i + 1]), g[3 * i + 2], italic) * shrink)
+		if outline_w > 0:
+			_cv.draw_string_outline(font, local_pos, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, raster_px, outline_w, inks[1])
+		_cv.draw_string(font, local_pos, ch, HORIZONTAL_ALIGNMENT_LEFT, -1, raster_px, inks[0])
 	_cv.draw_set_transform(Vector2.ZERO, 0.0, Vector2.ONE)
 
 ## Set by `CartographyWorkspace._on_any_tool_armed`: the Label tool is armed, so `_pick_mark` gives a press on a drawn
@@ -2788,6 +2928,15 @@ func _drawn_label_rows_at(gx: float, gy: float, first_only: bool = false) -> Arr
 	for i in range(_labels.size() - 1, -1, -1):   # drawn in list order, so the last one drawn is on top
 		var lb: Dictionary = _labels[i]
 		if String(lb["text"]).is_empty() or _label_hidden(lb):
+			continue
+		## The rest of Ruling IT item 2: a name laid along its line answers by its glyphs' boxes, as a river's.
+		if lb.has(LIVE_LINE_KEY):
+			for b: Rect2 in lb[LIVE_LINE_KEY]["boxes"]:
+				if b.grow(pad_local).has_point(p):
+					hits.append(i)
+					break
+			if first_only and not hits.is_empty():
+				break
 			continue
 		if not interior.has_point(_point_to_screen(Vector2(lb["x"], lb["y"]), rect)):
 			continue
@@ -5589,6 +5738,10 @@ func _seed_label_boxes(rect: Rect2) -> Array[Rect2]:
 		## occupancy either -- `_draw_labels()`'s own copy of this same test,
 		## and `_settlement_hidden()`'s identical reasoning above.
 		if _label_hidden(lb):
+			continue
+		## The rest of Ruling IT item 2: a name laid along its line reserves its glyphs, not its point box.
+		if lb.has(LIVE_LINE_KEY):
+			boxes.append_array(lb[LIVE_LINE_KEY]["boxes"])
 			continue
 		boxes.append(_label_local_box(lb, rect))
 	for ic: Dictionary in _manual_icons:
@@ -8530,6 +8683,17 @@ func _draw_labels(rect: Rect2, interior: Rect2, from: int = 0, to: int = -1) -> 
 		## visible one would then be pushed out of (`_seed_label_occupancy`
 		## applies the identical gate for the same reason).
 		if _label_hidden(lb):
+			continue
+		## The rest of Ruling IT item 2: a lake or ridge name the live pass laid along its line, glyph by glyph.
+		if lb.has(LIVE_LINE_KEY):
+			var inks_l := label_inks(lb)
+			var fade_l := _label_fade_alpha(lb)
+			var fill_l: Color = inks_l[0]
+			var halo_l: Color = inks_l[1]
+			fill_l.a *= fade_l
+			halo_l.a *= fade_l
+			inks_l = [fill_l, halo_l]
+			_draw_glyph_run(lb, text, lb[LIVE_LINE_KEY], inks_l)
 			continue
 		var pos := _point_to_screen(Vector2(lb["x"], lb["y"]), rect)
 		if not interior.has_point(pos):

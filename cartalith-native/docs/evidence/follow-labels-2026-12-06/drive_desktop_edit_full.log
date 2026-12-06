@@ -1,0 +1,65 @@
+completed 
+form desktop canvas (1600.0, 900.0) touch=false phase=
+ok    boot: the welcome card shows Continue without a world
+ok    File > New world opens
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+landmark run ok true placed 487
+LINES desktop: { "lake": 15, "ridge": 16 } for generated rows { "continental": 3, "region": 9, "settlement": 27, "water": 15, "landmark": 162 }
+ok    setup: some lake has a line
+ok    setup: some ridge has a crest line
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+CENSUS desktop x1 lines=31 lakes_laid=0 ridges_laid=0 worst_turn=0.00 deg live pass median 6.2 ms (5.1..7.6)
+ok    x1: laid names turn at most 25 degrees between glyphs  -- 0.00
+ok    x1: no laid lake name is taller than its lake is wide  -- 0
+ok    x1: no laid glyph lands on another drawn label  -- 0
+ok    x1: no laid glyph lands on a pin or icon (a ridge's own mark excepted)  -- 0
+CENSUS desktop x4 lines=31 lakes_laid=0 ridges_laid=0 worst_turn=0.00 deg live pass median 12.0 ms (9.8..12.1)
+ok    x4: laid names turn at most 25 degrees between glyphs  -- 0.00
+ok    x4: no laid lake name is taller than its lake is wide  -- 0
+ok    x4: no laid glyph lands on another drawn label  -- 0
+ok    x4: no laid glyph lands on a pin or icon (a ridge's own mark excepted)  -- 0
+   lake 'Lake Domdomiana': 15 glyphs at (266, 328)
+CENSUS desktop x16 lines=31 lakes_laid=1 ridges_laid=0 worst_turn=2.45 deg live pass median 7.8 ms (7.2..9.0)
+ok    x16: laid names turn at most 25 degrees between glyphs  -- 2.45
+ok    x16: no laid lake name is taller than its lake is wide  -- 0
+ok    x16: no laid glyph lands on another drawn label  -- 0
+ok    x16: no laid glyph lands on a pin or icon (a ridge's own mark excepted)  -- 0
+   ridge 'Ridge': 5 glyphs at (632, 428)
+   ridge 'Ridge': 5 glyphs at (627, 382)
+   ridge 'Ridge': 5 glyphs at (455, 435)
+CENSUS desktop x4 lines=31 lakes_laid=0 ridges_laid=3 worst_turn=14.48 deg live pass median 8.1 ms (8.1..8.3)
+ok    x4: laid names turn at most 25 degrees between glyphs  -- 14.48
+ok    x4: no laid lake name is taller than its lake is wide  -- 0
+ok    x4: no laid glyph lands on another drawn label  -- 0
+ok    x4: no laid glyph lands on a pin or icon (a ridge's own mark excepted)  -- 0
+   ridge 'Ridge': 5 glyphs at (625, 384)
+CENSUS desktop x16 lines=31 lakes_laid=0 ridges_laid=1 worst_turn=0.00 deg live pass median 7.8 ms (7.1..10.0)
+ok    x16: laid names turn at most 25 degrees between glyphs  -- 0.00
+ok    x16: no laid lake name is taller than its lake is wide  -- 0
+ok    x16: no laid glyph lands on another drawn label  -- 0
+ok    x16: no laid glyph lands on a pin or icon (a ridge's own mark excepted)  -- 0
+ok    a lake name is laid along its long axis at some zoom  -- 1
+ok    a ridge name is laid along its crest at some zoom  -- 4
+ok    setup: a lake name laid along its line is drawn in the reachable map
+ok    F1 a click on a laid lake name's glyph selects it  -- selected 'water|Lake Domdomiana|580.48|568.48', wanted 'water|Lake Domdomiana|580.48|568.48'
+ok    F1b ... and no New label was started
+ok    the form's text field is on screen
+ok    F2 typing renames it  -- Mirrowmere
+ok    F2b ... still laid along its line with the new name  -- Mirrowmere
+ok    F3: Edit > Undo is offered
+   after undo: row text 'Lake Domdomiana' edited false x 580.484411535464 y 568.479734996103 (line ax 580.484411535464 ay 568.479734996103) size 15.0 mode zoom live_line true culled false hidden false
+ok    F3 undo puts the generated name back, laid along its line  -- Lake Domdomiana
+ok    the form's text field is on screen
+ok    F4 renamed again
+ok    F5a the form's Hide button is on screen
+ok    F5 Hide hides it
+ok    F5b ... and it is not drawn
+ok    F6: Edit > Undo is offered
+ok    F6 undo shows it again, laid along its line, renamed  -- Mirrowmere
+ok    save: File > Save project opens
+ok    save: the save dialog offers Save
+ok    save: the world is saved  -- C:/cw/axl_drive/home/world_78735.ctl
+follow labels drive (desktop, edit): 49 checks, 0 failure(s)

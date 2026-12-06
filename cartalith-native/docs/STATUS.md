@@ -483,7 +483,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   median of 6.8 / 6.9 / 9.8 ms at x1 / x4 / x16 on the desktop with the switch on, against 0.9 / 1.7 / 1.7 ms off (five
   forced passes each, ranges in the evidence, other lanes running). With the switch off every label row's text, class,
   hidden flag and box digests equal to the tree before the change (`6c58e9ec`) on desktop and phone at x1, x4 and x16,
-  and the map area of the frames is pixel-identical. Left (`OUTSTANDING_WORK.md`): ridges, lakes' long-axis labels.
+  and the map area of the frames is pixel-identical. Lakes' long-axis and ridges' crest labels were built after ("Lake names along their long axis" below).
 - **River names in their culture's style, and renamed or hidden with the Label tool (the rest of Ruling IT item 2 and
   Ruling IU item 9, 2026-12-06; same switch, `labels_follow_lines`).** With the switch on a river is named in the name
   style of the faction holding the most of its course, the lowest id on a tie, a river no faction holds keeping the
@@ -499,6 +499,28 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   off the label digests equal `origin/main` (`60788c1d`) at x1, x4 and x16 on desktop and phone
   (`tools/line_labels_drive.gd`). Seven Rust and five shell mutants killed (`tools/river_names_mutants.py`). Evidence
   `docs/evidence/river-names-2026-12-06/`.
+- **Lake names along their long axis, ridge names along their crest (the rest of Ruling IT item 2 and Ruling IU item 9,
+  2026-12-06; same switch, `labels_follow_lines`).** A generated lake name is laid glyph by glyph along its lake's
+  centre line: one-cell slices across the principal axis of the drawn lake's cells (the horizontal for a lake rounder
+  than 3:2), each slice's mean averaged over five, kept over the longest run of slices at least half the widest whose
+  centre is on the water (`cartalith_civ::labels::lake_axis_line`, `labels/follow.rs`), so a long curving lake's name
+  bends with it. A generated ridge name is laid along its crest, walked both ways from its landmark's cell to the
+  highest cell ahead, stopping at 60 % of its height above sea or 32 steps (`crest_line`). Both go through
+  `line_label_layout` (25 degree turn limit, upright) in the live label pass (`map_overlay.gd` `_lay_follow_line`),
+  only near the drawn region, giving way to kept labels, pins and icons (a ridge's own mark excepted); a lake name is
+  set `fixed` like a river's and laid only where its em height fits the lake's width, so at the fit view lakes keep
+  their point labels and a large lake takes its line at x4/x16. A name that cannot be laid is placed at its point as
+  before. The row is the Label tool's: a click on its glyphs selects it, rename, resize, hide and undo act on it, a
+  renamed or resized name that was not moved stays on its line, and the edit is saved and survives a reopen
+  (`WorldGen::follow_label_lines`, `label_bridge/line.rs`). **Ranges have no proper names:** the only generated spine
+  labels are the Ridge landmark's, which read "Ridge"; those are what follow their crests. Real input on desktop and
+  phone, New World defaults (2048 x 1311; `tools/follow_labels_drive.gd`, edit and reopen, 49 + 9 / 49 + 10 checks
+  green): 6-15 lake lines and 11-17 ridge lines per world; at the fit no lake name fits its lake, one large lake per
+  world laid at x4 or x16, 1-4 ridge names laid at x4. With the switch off every label digest equals `69b112cc`'s at
+  x1, x4 and x16 on desktop and phone (`tools/line_labels_drive.gd`); on, the live pass costs about 0.5 ms more at x1
+  (desktop 3.8 -> 4.4 ms, phone 3.9 -> 4.2, medians of five on a loaded machine) and x4/x16 move within their noise.
+  Ten Rust tests; seven Rust and five shell mutants killed (`tools/follow_labels_mutants.py`). Evidence
+  `docs/evidence/follow-labels-2026-12-06/`.
 - **Name-style sections for the new generated names (owner, 2026-12-06).** `name_style::SECTIONS` gains `Temples`,
   `Abbeys`, `Monasteries`, `Pilgrimage sites` (Ruling IW Q11: each label its own kind) and `Memorials` (a battle monument,
   which shared `Monuments` with the rock formations; that key is kept, relabelled "Rock formations and standing

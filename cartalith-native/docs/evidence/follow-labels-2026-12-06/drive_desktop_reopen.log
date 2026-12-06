@@ -1,0 +1,13 @@
+exit 0
+ok    setup: the edit phase left its state
+ok    boot: the welcome card shows Continue without a world
+ok    R1a the welcome card lists the saved world  -- world_78735
+ok    R1 the saved world is open again  -- C:/cw/axl_drive/home/world_78735.ctl
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+ok    G1 the renamed lake's row has the new name  -- { "x": 580.484411535464, "y": 568.479734996103, "text": "Mirrowmere", "angle": 0.0, "arc": 0.0, "size": 15.0, "size_mode": "zoom", "font": "Georgia, serif", "color": "#6f9fb5", "weight": 1283.0, "key": "water|Lake Domdomiana|580.48|568.48", "class": "water", "hidden": false, "edited": true }
+ok    G2 ... and it is laid along its line with it  -- ["Mirrowmere"]
+follow labels drive (desktop, reopen): 9 checks, 0 failure(s)
+
+[exited with code 0]

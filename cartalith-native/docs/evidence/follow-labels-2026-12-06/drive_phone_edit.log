@@ -1,0 +1,66 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true phase=
+ok    boot: the worlds list shows + NEW WORLD
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+landmark run ok true placed 469
+LINES phone: { "lake": 11, "ridge": 17 } for generated rows { "continental": 2, "region": 8, "settlement": 25, "water": 11, "landmark": 165 }
+ok    setup: some lake has a line
+ok    setup: some ridge has a crest line
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+CENSUS phone x1 lines=28 lakes_laid=0 ridges_laid=0 worst_turn=0.00 deg live pass median 4.3 ms (4.3..4.4)
+ok    x1: laid names turn at most 25 degrees between glyphs  -- 0.00
+ok    x1: no laid lake name is taller than its lake is wide  -- 0
+ok    x1: no laid glyph lands on another drawn label  -- 0
+ok    x1: no laid glyph lands on a pin or icon (a ridge's own mark excepted)  -- 0
+   lake 'Lake Valarccastra': 17 glyphs at (383, 499)
+CENSUS phone x4 lines=28 lakes_laid=1 ridges_laid=0 worst_turn=21.73 deg live pass median 6.9 ms (6.8..6.9)
+ok    x4: laid names turn at most 25 degrees between glyphs  -- 21.73
+ok    x4: no laid lake name is taller than its lake is wide  -- 0
+ok    x4: no laid glyph lands on another drawn label  -- 0
+ok    x4: no laid glyph lands on a pin or icon (a ridge's own mark excepted)  -- 0
+   lake 'Lake Valarccastra': 17 glyphs at (377, 494)
+CENSUS phone x16 lines=28 lakes_laid=1 ridges_laid=0 worst_turn=1.95 deg live pass median 6.8 ms (6.8..8.0)
+ok    x16: laid names turn at most 25 degrees between glyphs  -- 1.95
+ok    x16: no laid lake name is taller than its lake is wide  -- 0
+ok    x16: no laid glyph lands on another drawn label  -- 0
+ok    x16: no laid glyph lands on a pin or icon (a ridge's own mark excepted)  -- 0
+   ridge 'Ridge': 5 glyphs at (224, 521)
+   ridge 'Ridge': 5 glyphs at (240, 557)
+CENSUS phone x4 lines=28 lakes_laid=0 ridges_laid=2 worst_turn=3.34 deg live pass median 6.4 ms (6.3..6.5)
+ok    x4: laid names turn at most 25 degrees between glyphs  -- 3.34
+ok    x4: no laid lake name is taller than its lake is wide  -- 0
+ok    x4: no laid glyph lands on another drawn label  -- 0
+ok    x4: no laid glyph lands on a pin or icon (a ridge's own mark excepted)  -- 0
+   ridge 'Ridge': 5 glyphs at (225, 520)
+CENSUS phone x16 lines=28 lakes_laid=0 ridges_laid=1 worst_turn=0.00 deg live pass median 6.3 ms (6.3..6.3)
+ok    x16: laid names turn at most 25 degrees between glyphs  -- 0.00
+ok    x16: no laid lake name is taller than its lake is wide  -- 0
+ok    x16: no laid glyph lands on another drawn label  -- 0
+ok    x16: no laid glyph lands on a pin or icon (a ridge's own mark excepted)  -- 0
+ok    a lake name is laid along its long axis at some zoom  -- 2
+ok    a ridge name is laid along its crest at some zoom  -- 3
+ok    setup: a lake name laid along its line is drawn in the reachable map
+ok    F1 a click on a laid lake name's glyph selects it  -- selected 'water|Lake Valarccastra|1728.72|679.74', wanted 'water|Lake Valarccastra|1728.72|679.74'
+ok    F1b ... and no New label was started
+ok    the form's text field is on screen
+ok    F2 typing renames it  -- Mirrowmere
+ok    F2b ... still laid along its line with the new name  -- Mirrowmere
+ok    F3: Edit > Undo is offered
+   after undo: row text 'Lake Valarccastra' edited false x 1728.722015648 y 679.739174219537 (line ax 1728.722015648 ay 679.739174219537) size 15.0 mode zoom live_line true culled false hidden false
+ok    F3 undo puts the generated name back, laid along its line  -- Lake Valarccastra
+ok    the form's text field is on screen
+ok    F4 renamed again
+ok    F5a the form's Hide button is on screen
+ok    F5 Hide hides it
+ok    F5b ... and it is not drawn
+ok    F6: Edit > Undo is offered
+ok    F6 undo shows it again, laid along its line, renamed  -- Mirrowmere
+ok    save: File > Save project opens
+ok    save: the save dialog offers Save
+ok    save: the world is saved  -- C:/cw/axl_drive/home/world_919962.ctl
+follow labels drive (phone, edit): 49 checks, 0 failure(s)
+exit 0

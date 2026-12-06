@@ -1,0 +1,82 @@
+completed 
+landmark run ok true placed 529
+markers ready true, landmarks 529
+LABELS by class { "continental/gen": 1, "region/gen": 8, "settlement/gen": 103, "water/gen": 7, "landmark/gen": 112 }
+form canvas (450.0, 975.0) seed 4242 grid ["1024", "640"] km 1200 labels 231 named major rivers 400
+pivot on the largest river (River Dahnghaldune) at (658.0915, 392.282)
+TIMING phone_change ON x1 live pass median 4.2 ms (4.2..4.4)
+CENSUS phone_change ON x1 zoom=3.467 gen=42 hidden=5 point=30 point_hidden=4 shifted=22 rivers=0
+DIGEST phone_change ON x1 cbd604f9937918ad
+ok    ON x1: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x1: no drawn point label covers a pin or icon  -- 0
+ok    ON x1: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x1: no river glyph lands on a drawn label  -- 0
+ok    ON x1: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 3.467 -> 3.467
+TIMING phone_change OFF x1 live pass median 0.5 ms (0.5..0.6)
+CENSUS phone_change OFF x1 zoom=3.467 gen=42 hidden=2 point=30 point_hidden=1 shifted=0 rivers=0
+DIGEST phone_change OFF x1 39d2911578f412ec
+ok    OFF x1: no row moved and no river named  -- shifted 0 rivers 0
+OFF x1: 28 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 3.467 -> 3.467
+TIMING phone_change ON x4 live pass median 7.0 ms (6.9..7.1)
+CENSUS phone_change ON x4 zoom=13.867 gen=128 hidden=3 point=112 point_hidden=2 shifted=110 rivers=0
+DIGEST phone_change ON x4 5cb873ff1ef828ba
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 13.867 -> 13.867
+TIMING phone_change OFF x4 live pass median 1.1 ms (1.1..1.2)
+CENSUS phone_change OFF x4 zoom=13.867 gen=128 hidden=6 point=112 point_hidden=5 shifted=0 rivers=0
+DIGEST phone_change OFF x4 f03c98d173fbb2d7
+ok    OFF x4: no row moved and no river named  -- shifted 0 rivers 0
+OFF x4: 107 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 13.867 -> 13.867
+TIMING phone_change ON x16 live pass median 7.2 ms (7.1..7.3)
+CENSUS phone_change ON x16 zoom=55.467 gen=128 hidden=10 point=112 point_hidden=1 shifted=111 rivers=2
+DIGEST phone_change ON x16 97b2e5543c64ce36
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+   river River Ashzafbahrgate: 20 glyphs, first at (286.4, 521.0)
+   river Wahtazomardahnrest River: 24 glyphs, first at (348.9, 524.2)
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 17.55 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 55.467 -> 55.467
+TIMING phone_change OFF x16 live pass median 1.0 ms (1.0..1.0)
+CENSUS phone_change OFF x16 zoom=55.467 gen=128 hidden=11 point=112 point_hidden=2 shifted=0 rivers=0
+DIGEST phone_change OFF x16 e5ad5710ab74f097
+ok    OFF x16: no row moved and no river named  -- shifted 0 rivers 0
+OFF x16: 110 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 55.467 -> 55.467
+VIEW x4 on The Mornbjorfjord at cell (265.2303, 37.01618)
+TIMING phone_change_view ON x4 live pass median 6.7 ms (6.7..6.9)
+CENSUS phone_change_view ON x4 zoom=13.867 gen=128 hidden=3 point=112 point_hidden=2 shifted=110 rivers=1
+DIGEST phone_change_view ON x4 19aef7d1353e846c
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+   river The Mornbjorfjord: 17 glyphs, first at (110.7, 364.1)
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 23.63 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 13.867 -> 13.867
+   arm ON: switch reads true, zoom 13.867 -> 13.867
+VIEW x16 on River Ashzafbahrgate at cell (654.0651, 392.8012)
+TIMING phone_change_view ON x16 live pass median 7.0 ms (7.0..7.1)
+CENSUS phone_change_view ON x16 zoom=55.467 gen=128 hidden=10 point=112 point_hidden=1 shifted=111 rivers=2
+DIGEST phone_change_view ON x16 97b2e5543c64ce36
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+   river River Ashzafbahrgate: 20 glyphs, first at (286.4, 521.0)
+   river Wahtazomardahnrest River: 24 glyphs, first at (348.9, 524.2)
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 17.55 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 55.467 -> 55.467
+   arm ON: switch reads true, zoom 55.467 -> 55.467
+ok    ON named at least one river at some zoom  -- 5
+ok    ON moved at least one point label to a candidate place  -- 464
+line labels drive phone_change: 0 failing check(s)
+exit 0

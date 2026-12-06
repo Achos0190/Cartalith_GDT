@@ -489,6 +489,11 @@ fn place_along(pts: &[(f64, f64)], cum: &[f64], c: f64, advances: &[f64], len: f
     Some(out)
 }
 
+// The lines a lake's and a ridge's name follow (the rest of Ruling IT item 2): `labels/follow.rs`, a child module so
+// this file's tests stay where they are.
+mod follow;
+pub use follow::{crest_line, lake_axis_line, FollowLine, CREST_KEEP_FRAC, CREST_MAX_STEPS, LAKE_AXIS_MIN_ELONGATION, LAKE_AXIS_SMOOTH_BINS, LAKE_AXIS_WIDE_FRAC};
+
 // ---------------------------------------------------------------------------
 // Box geometry
 // ---------------------------------------------------------------------------

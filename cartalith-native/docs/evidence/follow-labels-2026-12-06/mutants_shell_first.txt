@@ -1,0 +1,6 @@
+KILLED       lake names measured at their zoom size  ['FAIL  a lake name is laid along its long axis at some zoom  -- 0', 'FAIL  setup: a lake name laid along its line is drawn in the reachable map']
+SURVIVED     no lake width rule  
+SURVIVED     a ridge's own mark blocks its name  
+KILLED       laid names hit-tested at their point  ["FAIL  F1 a click on a laid lake name's glyph selects it  -- selected '', wanted 'water|Lake Impvalcastra|1110.13|872.54'", 'FAIL  F1b ... and no New label was started  -- New settlement label', "FAIL  the form's text field is on screen"]
+KILLED       an edited name leaves its line  ['FAIL  F2b ... still laid along its line with the new name  -- -', 'FAIL  F4 renamed again', 'FAIL  F6 undo shows it again, laid along its line, renamed  -- -']
+exit 1
