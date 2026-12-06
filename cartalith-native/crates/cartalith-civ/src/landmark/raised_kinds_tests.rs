@@ -89,7 +89,7 @@ fn the_new_inputs_move_no_existing_placement() {
     }
     // On a world nobody shaped for them, the built raised kinds do place (fixture faiths include
     // Sky Pantheon and Sun Cult, both temple raisers). Monument needs a drawn battle, which no seed has.
-    // Measured 2026-12-06: temple 8/7/7, tomb 8/7/7, pilgrimage site 2/1/2 placed.
+    // Measured 2026-12-06 (KEEP_PER_GROUP 256): temple 8/7/7, tomb 8/8/8, pilgrimage site 2/1/2 placed.
     for k in ["temple", "tomb", "pilgrimage_site"] {
         assert!(raised.iter().any(|&(q, n)| q == k && n > 0), "{k} never placed on the three seeds");
     }
@@ -188,7 +188,8 @@ fn a_precinct_temple_stands_on_the_hill_a_day_from_its_patron() {
 }
 
 /// Protects CL-1's "nowhere with the cause removed": the same world places no temple when the patron
-/// is a Town (rank below City), when the faith raises none (Earth Mother's small shrines), when the
+/// is a Town (rank below City), when the faith raises none (Earth Mother's small shrines), when a
+/// Precinct faith finds no ground standing above its surroundings (an Abbey's faith still does), when the
 /// ground is nobody's, and when the switch is off (`NotBuildable`, as before Ruling IW).
 #[test]
 fn no_temple_without_its_cause() {
@@ -198,6 +199,9 @@ fn no_temple_without_its_cause() {
     let city = [civ_at(20, 40, crate::SettlementKind::City, 1, 7)];
     assert_eq!(run_temple(&w, faith_row("earth_mother", None), &city).placed("temple"), 0, "a folk faith raises shrines");
     assert_eq!(run_temple(&w, faith_row("revealed_law", Some(crate::religion_profile::Institution::Monastic)), &city).placed("temple"), 0, "Q6: revealed_law is excluded even with an override");
+    let plain = TempleWorld { field: flat(80, 80), territory: vec![1; 80 * 80] };
+    assert_eq!(run_temple(&plain, faith_row("sky_pantheon", None), &city).placed("temple"), 0, "a hill sanctuary needs a hill");
+    assert_eq!(run_temple(&plain, faith_row("one_god", None), &city).placed("temple"), 1, "an abbey does not");
     let nobody = TempleWorld { territory: vec![0; 80 * 80], ..temple_world() };
     assert_eq!(run_temple(&nobody, faith_row("sky_pantheon", None), &city).placed("temple"), 0, "unowned ground");
     let faiths = vec![faith_row("none", None), faith_row("sky_pantheon", None)];
@@ -271,7 +275,7 @@ fn the_chamfer_distance_is_exact_on_axes_and_diagonals() {
 fn the_raised_kind_constants_are_the_designs() {
     use raised_kinds::*;
     assert_eq!((TEMPLE_CLEAR_KM, TEMPLE_PATRON_KM, TEMPLE_WAY_KM, TEMPLE_WATER_KM), (5.0, 30.0, 3.0, 2.0));
-    assert_eq!((MONASTERY_REMOTE_KM, MONASTERY_WAY_KM, KEEP_PER_GROUP), (8.0, 6.0, 8));
+    assert_eq!((MONASTERY_REMOTE_KM, MONASTERY_WAY_KM, KEEP_PER_GROUP), (8.0, 6.0, 256));
     assert_eq!(PRECINCT_TERMS.map(|t| t.1), [0.30, 0.25, 0.20, 0.15, 0.10]);
     assert_eq!(ABBEY_TERMS.map(|t| t.1), [0.30, 0.25, 0.20, 0.15, 0.10]);
     assert_eq!(MONASTERY_TERMS.map(|t| t.1), [0.30, 0.20, 0.20, 0.15, 0.15]);
@@ -515,4 +519,58 @@ fn each_faith_promotes_its_own_and_only_one() {
         .map(|l| l.causal[0].clone())
         .collect();
     assert_eq!(faiths_of.len(), 2, "each faith its own: {faiths_of:?}");
+}
+
+
+// -- CL-5: edge worlds -----------------------------------------------------------------------
+
+/// Protects CL-5's edge-world bar: on an all-ocean world, a one-cell world, a world with no civ layer
+/// (no settlements, faiths or territory) and one with settlements but no territory, none of the four
+/// raised kinds places, each funnel closes, and each says `no_terrain` (the absent input), never a
+/// guess; no case panics (the pass runs on the gdext boundary's worker).
+#[test]
+fn the_raised_kinds_place_nothing_on_edge_worlds_and_say_why() {
+    let all = only_kinds(&CULTURAL_RAISED_KINDS);
+    let check = |r: &LandmarkResult, what: &str| {
+        for k in CULTURAL_RAISED_KINDS {
+            let f = r.funnel(k).unwrap();
+            assert_eq!(f.placed, 0, "{what}: {k}");
+            assert_eq!(f.limit, LandmarkLimit::NoTerrain, "{what}: {k} {f:?}");
+            assert_eq!(f.candidates, f.rejected_constraint + f.rejected_score + f.rejected_spacing + f.rejected_cap + f.placed);
+        }
+    };
+    let faiths = vec![faith_row("none", None), faith_row("sky_pantheon", None)];
+    let sites = [civ_at(5, 5, crate::SettlementKind::City, 1, 1)];
+    let battles = [BattleMark { x: 5.0, y: 5.0, name: "Wet".into(), start_year: 1, end_year: Some(2), sides: vec![1], held_by: Some(1) }];
+    let hist = LandmarkHistory { now_year: 10, ..Default::default() };
+    // All ocean, with every civ input present.
+    let sea = vec![0.0f32; 16 * 16];
+    let terr = vec![1i32; 16 * 16];
+    let mut inp = LandmarkInputs::new(&sea, 16, 16, SEA, false, 64.0);
+    inp.territory = Some(&terr);
+    inp.faiths = &faiths;
+    inp.civ_sites = &sites;
+    inp.battles = &battles;
+    inp.history = Some(&hist);
+    inp.cultural_kinds = true;
+    check(&generate(&inp, &all, 1), "all ocean");
+    // One land cell.
+    let one = vec![0.9f32];
+    let terr1 = vec![1i32];
+    let site1 = [civ_at(0, 0, crate::SettlementKind::City, 1, 1)];
+    let mut inp = LandmarkInputs::new(&one, 1, 1, SEA, false, 4.0);
+    inp.territory = Some(&terr1);
+    inp.faiths = &faiths;
+    inp.civ_sites = &site1;
+    inp.cultural_kinds = true;
+    check(&generate(&inp, &all, 1), "one cell");
+    // No civ layer.
+    let land = flat(16, 16);
+    let mut inp = LandmarkInputs::new(&land, 16, 16, SEA, false, 64.0);
+    inp.cultural_kinds = true;
+    check(&generate(&inp, &all, 1), "no civ layer");
+    // Settlements and faiths, no territory.
+    inp.faiths = &faiths;
+    inp.civ_sites = &sites;
+    check(&generate(&inp, &all, 1), "no territory");
 }

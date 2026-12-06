@@ -1,0 +1,47 @@
+completed 
+form desktop_483920 canvas (1600.0, 900.0) touch=false
+ok    setup: a world generated
+ok    R1 temple is listed buildable
+ok    R1 tomb is listed buildable
+ok    R1 monument is listed buildable
+ok    R1 pilgrimage_site is listed buildable
+ok    setup: the battle was drawn  -- { "ok": true, "id": 1 }
+   timeline years [0, 30], cursor 30; battle at 225,324 sides [1, 2, 5, 3, 4, 6]
+   funnel temple: candidates 1004 placed 1 limit spacing
+   funnel tomb: candidates 392 placed 4 limit spacing
+   funnel monument: candidates 1 placed 1 limit candidates
+   funnel pilgrimage_site: candidates 58 placed 1 limit candidates
+ok    R2 temple placed at least once  -- placed 1
+ok    R2 tomb placed at least once  -- placed 4
+ok    R2 monument placed at least once  -- placed 1
+   pilgrimage sites placed: 1
+   temple @376,65 label=- figure=- :: raised by Korrath (Sun Cult) for Sahmirashrest, 14 km away | Sahmirashrest is a capital of 18 642 people | a hill sanctuary, 190 m above its surroundings | 14 km from the nearest settlement | nearest way 2 km | running water 8 km | Temple
+   tomb @225,324 label=- figure=Valarcica :: Valarcica founded Sevjuniana (a generated name, drawn from Aurelia's names; the world records no persons) | Sevjuniana was founded in year -619 | raised by Aurelia, which holds Sevjuniana (capital of 21 261 people) | 6 km from Sevjuniana, 0 km from a way leaving it | Tomb
+   tomb @444,183 label=- figure=Tambrynbryneshreach :: Tambrynbryneshreach founded Anwesilaeshwash (a generated name, drawn from Sythe Dominion's names; the world records no persons) | Anwesilaeshwash was founded in year -612 | raised by Sythe Dominion, which holds Anwesilaeshwash (capital of 19 997 people) | 7 km from Anwesilaeshwash, 0 km from a way leaving it | Tomb
+   tomb @339,281 label=- figure=Lethlethfaea'eldell :: Lethlethfaea'eldell founded Faeenneaelmirarest (a generated name, drawn from Mirelle's names; the world records no persons) | Faeenneaelmirarest was founded in year -615 | raised by Mirelle, which holds Faeenneaelmirarest (capital of 20 482 people) | 8 km from Faeenneaelmirarest, 0 km from a way leaving it | Tomb
+   tomb @367,61 label=- figure=Tazrahmirmirir :: Tazrahmirmirir founded Sahmirashrest (a generated name, drawn from Korrath's names; the world records no persons) | Sahmirashrest was founded in year -605 | raised by Korrath, which holds Sahmirashrest (capital of 18 642 people) | 8 km from Sahmirashrest, 0 km from a way leaving it | Tomb
+   monument @225,324 label=- figure=Field of Drive :: raised by Aurelia, which held the field of Field of Drive in year 20 | against Veldmark, Mirelle, Korrath, Sythe Dominion, Draumr League | the territory recorded in force at the battle's end, year 20, places the field in its land | nearest settlement 6 km | Monument
+   pilgrimage_site @349,286 label=- figure=- :: the place 4 towns of Old Gods travel to | a Shrine in the land of Mirelle | the farthest, Thalel'abough, is 124 km away | a way 3 km away | Pilgrimage site
+ok    R3 temple: an uncontested one to tap
+   temple: press 1 selected [423] (want 423)
+ok    R3 temple: a press selected it  -- [423]
+ok    R3 temple: the card shows the chain's first line  -- want '1. raised by Korrath (Sun Cult) for Sahmirashrest, 14 km awa' got ["1. raised by Korrath (Sun Cult) for Sahmirashrest, 14 km away"]; card lines ["1. raised by Korrath (Sun Cult) for Sahmirashrest, 14 km away"]
+ok    R3 temple: the card shows its label 'Temple'
+ok    R3 tomb: an uncontested one to tap
+   tomb: press 1 selected [] (want 444)
+   tomb: press 2 selected [444] (want 444)
+ok    R3 tomb: a press selected it  -- [444]
+ok    R3 tomb: the card shows the chain's first line  -- want '1. Tazrahmirmirir founded Sahmirashrest (a generated name, d' got ["1. Tazrahmirmirir founded Sahmirashrest (a generated name, drawn from Korrath\'s names; the world records no persons)"]; card lines ["1. Tazrahmirmirir founded Sahmirashrest (a generated name, drawn from Korrath\'s names; the world records no persons)"]
+ok    R3 tomb: the card shows its label 'Tomb'
+   monument #445 at x4: pick { "s": -1, "l": -1, "i": -1, "p": -1 } hidden true
+   monument #445 at x16: pick { "s": -1, "l": -1, "i": -1, "p": -1 } hidden true
+   monument #445 at x64: pick { "s": -1, "l": -1, "i": -1, "p": -1 } hidden true
+NOTE  R3 monument: decluttered behind the record sharing its cell at x4, x16 and x64 (finding, not a pass)
+ok    R3 pilgrimage_site: an uncontested one to tap
+   pilgrimage_site: press 1 selected [] (want 456)
+   pilgrimage_site: press 2 selected [456] (want 456)
+ok    R3 pilgrimage_site: a press selected it  -- [456]
+ok    R3 pilgrimage_site: the card shows the chain's first line  -- want '1. the place 4 towns of Old Gods travel to' got ["1. the place 4 towns of Old Gods travel to"]; card lines ["1. the place 4 towns of Old Gods travel to"]
+ok    R3 pilgrimage_site: the card shows its label 'Pilgrimage site'
+raised landmarks drive (desktop_483920): 0 failure(s)
+EXIT 0

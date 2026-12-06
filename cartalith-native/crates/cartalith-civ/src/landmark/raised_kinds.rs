@@ -69,7 +69,9 @@ pub const RAISED_KINDS_OFF_REASON: &str = "This world was made before temples, t
 /// spacing ring turns away still leaves alternates while facts are written for a few cells, not
 /// for every cell of a 30 km disc. The rest are counted as constraint rejects (the one-per-group
 /// rule). Changing it changes only which alternates survive behind a group's best candidate.
-pub(super) const KEEP_PER_GROUP: usize = 8;
+/// Measured on an app world (seed 483920, 512 x 328 at 800 km, 2026-12-06): at 8 every kept temple
+/// cell of every patron lay inside a 6 km ring already taken and none placed; at 256 one did.
+pub(super) const KEEP_PER_GROUP: usize = 256;
 
 /// A two-pass 8-neighbour chamfer distance transform from `seeds` (cell index, label): for every
 /// cell, the distance in cells to the nearest seed (weights 1 and sqrt 2) and that seed's label.
@@ -292,7 +294,10 @@ pub(super) fn pool_temple(c: &Ctx<'_>) -> Option<Pool> {
         if (pd[i] as f64) * cell > TEMPLE_PATRON_KM {
             continue;
         }
-        if territory[i] != s.faction || (sd[i] as f64) * cell < TEMPLE_CLEAR_KM {
+        // A Precinct is a hill sanctuary: ground that does not stand above its surroundings is not one
+        // (found on an app world, 2026-12-06: the patron-demand term alone put one 239 m below them).
+        let low = patrons[k as usize].1 == TempleMode::Precinct && c.d.tpi_broad(i) <= 0.0;
+        if territory[i] != s.faction || (sd[i] as f64) * cell < TEMPLE_CLEAR_KM || low {
             p.rejected_constraint += 1;
             continue;
         }

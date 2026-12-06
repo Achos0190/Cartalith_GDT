@@ -1,0 +1,55 @@
+completed 
+form desktop_234476 canvas (1600.0, 900.0) touch=false
+ok    setup: a world generated
+ok    R1 temple is listed buildable
+ok    R1 tomb is listed buildable
+ok    R1 monument is listed buildable
+ok    R1 pilgrimage_site is listed buildable
+ok    setup: the battle was drawn  -- { "ok": true, "id": 1 }
+   timeline years [0, 30], cursor 30; battle at 500,302 sides [1, 2, 3, 4, 5, 6]
+   funnel temple: candidates 3733 placed 3 limit spacing
+   funnel tomb: candidates 720 placed 9 limit spacing
+   funnel monument: candidates 1 placed 1 limit candidates
+   funnel pilgrimage_site: candidates 58 placed 2 limit candidates
+ok    R2 temple placed at least once  -- placed 3
+ok    R2 tomb placed at least once  -- placed 9
+ok    R2 monument placed at least once  -- placed 1
+   pilgrimage sites placed: 2
+   temple @489,220 label=- figure=- :: raised by Korrath (Sun Cult) for Zafashkadrest, 14 km away | Zafashkadrest is a capital of 25 739 people | a hill sanctuary, 19 m above its surroundings | 8 km from the nearest settlement | nearest way 0 km | running water 2 km | Temple
+   temple @412,129 label=- figure=- :: raised by Veldmark (Sky Pantheon) for Hurngarngarnhaskcairn, 7 km away | Hurngarngarnhaskcairn is a capital of 22 121 people | a hill sanctuary, 370 m above its surroundings | 7 km from the nearest settlement | nearest way 0 km | running water 2 km | Temple
+   temple @447,189 label=- figure=- :: raised by Veldmark (Sky Pantheon) for Haskforngarnhaskhold, 21 km away | Haskforngarnhaskhold is a city of 8 009 people | a hill sanctuary, 19 m above its surroundings | 10 km from the nearest settlement | nearest way 2 km | running water 7 km | Temple
+   tomb @500,302 label=- figure=Ashghalrest :: Ashghalrest founded Abedomarmarch (a generated name, drawn from Korrath's names; the world records no persons) | Abedomarmarch was founded in year -602 | raised by Korrath, which holds Abedomarmarch (capital of 18 050 people) | 4 km from Abedomarmarch, 0 km from a way leaving it | Tomb
+   tomb @332,59 label=- figure=Faewynhollow :: Faewynhollow founded Taeltaelielhollow (a generated name, drawn from Mirelle's names; the world records no persons) | Taeltaelielhollow was founded in year -528 | raised by Mirelle, which holds Taeltaelielhollow (city of 8 943 people) | 7 km from Taeltaelielhollow, 0 km from a way leaving it | Tomb
+   tomb @405,125 label=- figure=Dunthornhaskstone :: Dunthornhaskstone founded Hurngarngarnhaskcairn (a generated name, drawn from Veldmark's names; the world records no persons) | Hurngarngarnhaskcairn was founded in year -623 | raised by Veldmark, which holds Hurngarngarnhaskcairn (capital of 22 121 people) | 7 km from Hurngarngarnhaskcairn, 0 km from a way leaving it | Tomb
+   tomb @161,131 label=- figure=Brynorenmill :: Brynorenmill founded Ovaanwemill (a generated name, drawn from Sythe Dominion's names; the world records no persons) | Ovaanwemill was founded in year -614 | raised by Sythe Dominion, which holds Ovaanwemill (capital of 20 338 people) | 6 km from Ovaanwemill, 0 km from a way leaving it | Tomb
+   tomb @486,228 label=- figure=Farqirmarch :: Farqirmarch founded Zafashkadrest (a generated name, drawn from Korrath's names; the world records no persons) | Zafashkadrest was founded in year -639 | raised by Korrath, which holds Zafashkadrest (capital of 25 739 people) | 5 km from Zafashkadrest, 0 km from a way leaving it | Tomb
+   tomb @325,39 label=- figure=Aelel'ael'ailyshade :: Aelel'ael'ailyshade founded Ennewynilybloom (a generated name, drawn from Mirelle's names; the world records no persons) | Ennewynilybloom was founded in year -613 | raised by Mirelle, which holds Ennewynilybloom (capital of 20 086 people) | 7 km from Ennewynilybloom, 0 km from a way leaving it | Tomb
+   tomb @435,179 label=- figure=Crunkrunfell :: Crunkrunfell founded Haskforngarnhaskhold (a generated name, drawn from Veldmark's names; the world records no persons) | Haskforngarnhaskhold was founded in year -517 | raised by Veldmark, which holds Haskforngarnhaskhold (city of 8 009 people) | 6 km from Haskforngarnhaskhold, 0 km from a way leaving it | Tomb
+   tomb @245,64 label=- figure=Lethlethfaea'eldell :: Lethlethfaea'eldell founded Faeenneaelmirarest (a generated name, drawn from Mirelle's names; the world records no persons) | Faeenneaelmirarest was founded in year -520 | raised by Mirelle, which holds Faeenneaelmirarest (city of 8 253 people) | 8 km from Faeenneaelmirarest, 0 km from a way leaving it | Tomb
+   tomb @193,259 label=- figure=Bjormornhaven :: Bjormornhaven founded Skalbrenulvetorgfjord (a generated name, drawn from Draumr League's names; the world records no persons) | Skalbrenulvetorgfjord was founded in year -609 | raised by Draumr League, which holds Skalbrenulvetorgfjord (capital of 19 328 people) | 2 km from Skalbrenulvetorgfjord, 0 km from a way leaving it | Tomb
+   monument @500,302 label=- figure=Field of Drive :: raised by Korrath, which held the field of Field of Drive in year 20 | against Aurelia, Veldmark, Sythe Dominion, Mirelle, Draumr League | the territory recorded in force at the battle's end, year 20, places the field in its land | nearest settlement 4 km | Monument
+   pilgrimage_site @489,220 label=- figure=- :: the place 3 towns of Sun Cult travel to | a Temple in the land of Korrath | the farthest, Abedomarmarch, is 127 km away | a way 0 km away | Pilgrimage site
+   pilgrimage_site @265,12 label=- figure=- :: the place 3 towns of Old Gods travel to | a Shrine in the land of Mirelle | the farthest, Taeltaelielhollow, is 134 km away | a way 2 km away | Pilgrimage site
+ok    R3 temple: an uncontested one to tap
+   temple: press 1 selected [433] (want 433)
+ok    R3 temple: a press selected it  -- [433]
+ok    R3 temple: the card shows the chain's first line  -- want '1. raised by Veldmark (Sky Pantheon) for Haskforngarnhaskhol' got ["1. raised by Veldmark (Sky Pantheon) for Haskforngarnhaskhold, 21 km away"]; card lines ["1. raised by Veldmark (Sky Pantheon) for Haskforngarnhaskhold, 21 km away"]
+ok    R3 temple: the card shows its label 'Temple'
+ok    R3 tomb: an uncontested one to tap
+   tomb: press 1 selected [] (want 449)
+   tomb: press 2 selected [449] (want 449)
+ok    R3 tomb: a press selected it  -- [449]
+ok    R3 tomb: the card shows the chain's first line  -- want '1. Ashghalrest founded Abedomarmarch (a generated name, draw' got ["1. Ashghalrest founded Abedomarmarch (a generated name, drawn from Korrath\'s names; the world records no persons)"]; card lines ["1. Ashghalrest founded Abedomarmarch (a generated name, drawn from Korrath\'s names; the world records no persons)"]
+ok    R3 tomb: the card shows its label 'Tomb'
+   monument #458 at x4: pick { "s": -1, "l": 449, "i": -1, "p": -1 } hidden true
+   monument #458 at x16: pick { "s": -1, "l": 449, "i": -1, "p": -1 } hidden true
+   monument #458 at x64: pick { "s": -1, "l": 449, "i": -1, "p": -1 } hidden true
+NOTE  R3 monument: decluttered behind the record sharing its cell at x4, x16 and x64 (finding, not a pass)
+ok    R3 pilgrimage_site: an uncontested one to tap
+   pilgrimage_site: press 1 selected [] (want 469)
+   pilgrimage_site: press 2 selected [469] (want 469)
+ok    R3 pilgrimage_site: a press selected it  -- [469]
+FAIL  R3 pilgrimage_site: the card shows the chain's first line  -- want '1. the place 3 towns of Sun Cult travel to' got []; card lines []
+ok    R3 pilgrimage_site: the card shows its label 'Pilgrimage site'
+raised landmarks drive (desktop_234476): 1 failure(s)
+EXIT 1
