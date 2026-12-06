@@ -70,7 +70,10 @@ const SEED := 552017
 ## seed 2 leaves 206 of 12288 sampled cells unclaimed land. A labelled
 ## judgement; `_leg_faction` asserts the fixture exists so a generator change
 ## fails loudly.
-const ISLAND_SEED := 2
+## Re-measured 2026-12-06 (every second cell of the land at 256x192, sea level 0.42, villages on): seed 2 now leaves ONE unclaimed land
+## sample (territory assignment changed since the 206 above: Ruling HR's border logic), seed 99 leaves 52, seed 1200 leaves 19. Seed 99
+## is the fixture; `_run()` still asserts the world has some, so a later change fails loudly.
+const ISLAND_SEED := 99
 
 var app: Node
 var _vp: SubViewport
@@ -205,7 +208,10 @@ func _run() -> void:
 	var spos := Vector2.ZERO
 	for i in sets.size():
 		var s: Dictionary = sets[i]
-		var p: Vector2 = ov._cell_to_screen(Vector2(s["x"], s["y"]), rect)
+		## The town's MARKER (`_settle_pos`: its cell centre moved to the river bank, Ruling HG, 4e273cb2), the point a tap or a hold
+		## resolves to; the bare cell centre read here until 2026-12-06 sat nearer the fixture icon than the town, so STL's tap
+		## picked the icon.
+		var p: Vector2 = ov._settle_pos(s, rect)
 		if not inter.grow(-60.0).has_point(p):
 			continue
 		if ov._hit_test_settlement(p, inter, rect) == i:
@@ -336,7 +342,8 @@ func _run() -> void:
 	await _frames(2)
 	var bridge = app.bridge
 	var s_k: Dictionary = bridge.settlements()[sk]
-	var lbl_id: int = bridge.label_create(float(s_k["x"]) + 0.5, float(s_k["y"]) + 0.5, "CTXPHONE FIXTURE")
+	var s_grid: Vector2 = ov._settle_grid((ov.get("_settlements") as Array)[sk])   ## the marker's grid point (bank offset included)
+	var lbl_id: int = bridge.label_create(s_grid.x, s_grid.y, "CTXPHONE FIXTURE")
 	var pack_path: String = ProjectSettings.globalize_path("res://") \
 		+ "../crates/cartalith-assets/tests/fixtures/reference_pack.zip"
 	## FIXTURE, not a shell fact: `reference_pack.zip` is tracked under the
@@ -350,7 +357,7 @@ func _run() -> void:
 	var pack_ok: bool = bridge.world_gen.load_asset_pack(pack_path)
 	var icon_id := -1
 	if pack_ok and bridge.icon_arm("feature", 0, 1.0, 0.0, 0.0):
-		icon_id = bridge.icon_place(float(s_k["x"]) + 0.5, float(s_k["y"]) + 0.5)
+		icon_id = bridge.icon_place(s_grid.x, s_grid.y)
 	bridge.icon_disarm()
 	_ok("SEL fixture: a label and an icon land on the settlement", lbl_id >= 0 and icon_id >= 0, true)
 	app.viewport.refresh_annotations()
@@ -788,6 +795,12 @@ func _find_cell(ov: Control, water: String, claimed: bool, inset: float = 60.0, 
 		while x < core.end.x:
 			var c := Vector2(x, y)
 			x += step
+			## The data test first (cheap): `hits_at` and `request_at` walk every pin, way and label, and with 547 landmarks the scan
+			## for the island's UNCLAIMED land ran for tens of minutes. Pick tests only on a cell that passes it.
+			var g0: Dictionary = ov._grid_point(c, rect, inter)
+			var cell0: Dictionary = app.bridge.sample_cell(int(g0["gx"]), int(g0["gy"]))
+			if not (String(cell0.get("water", "")) == water and cell0.has("controlling_faction") == claimed):
+				continue
 			if ov._hit_test_settlement(c, inter, rect) != -1 or not ov.hits_at(c).is_empty():
 				continue
 			## A TOUCH press picks with a wider reach than `hits_at`'s pointer test, so a cell with a road a few px

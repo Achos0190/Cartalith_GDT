@@ -38,8 +38,13 @@ extends Node
 ##   X2  no two shown export pins overlap (heads, and no tip on a head); X3 the set does not move under a pan of the rect
 ##   X4  the export's settlement plan draws every hidden settlement as a dot; X5 the Circles export obeys the same bars
 
-const SHOWN_MAX := {"phone": 160, "tablet": 160, "desktop": 160}
-const VIEW_MAX := {"phone": 60, "tablet": 150, "desktop": 150}
+## B1's caps, re-measured 2026-12-06 on seed 1200 at the fit zoom (places / in-window): desktop 154 / 145, tablet 165 / 160,
+## phone 200 / 71. The 2026-11-15 caps (160 everywhere; window 60 on the phone) were set on 484 landmarks (c8f141c2: phone 155,
+## tablet 138, desktop 131); the world now carries 547 (the cultural and raised landmark kinds), so the same distance rule
+## keeps more. Red on tablet and phone with the overlay from before rule 3 as well (`bc427eea`), so not rule 3's doing; the rule
+## itself is unchanged, and B2/B7/C1/X1 pin it, not these counts. Headroom is about 3 %, so a spacing constant halved still trips them.
+const SHOWN_MAX := {"phone": 205, "tablet": 170, "desktop": 160}
+const VIEW_MAX := {"phone": 75, "tablet": 165, "desktop": 150}
 
 var app: Node
 var _vp: SubViewport
@@ -155,7 +160,7 @@ func _settlement_displaces(ov, i: int, rect: Rect2) -> bool:
 		if hidden.has(k) or ov._hidden_settlement_kinds.has(st["kind"]) or ov._settlement_hidden(st):
 			continue
 		var rb: float = ov._settlement_head_r(String(st["kind"]), canon)
-		var tb: Vector2 = ov._cell_to_screen(Vector2(float(st["x"]), float(st["y"])), canon)
+		var tb: Vector2 = ov._settle_pos(st, canon)
 		var hb := tb + Vector2(0.0, -ov.PinMarker.STEM_RATIO * rb)
 		if (ha.distance_to(hb) < 1.5 * (ra + rb) or ta.distance_to(hb) < 1.2 * rb or tb.distance_to(ha) < 1.2 * ra) 				and float(ov.DECLUTTER_SETTLE_RANK.get(ov._settle_display_kind(st), 3.0)) >= cr:
 			return true
@@ -185,6 +190,8 @@ func _clashers(ov, i: int, pool: Array, rect: Rect2) -> Array:
 ## Everything the walk draws as a mark at `rect`: `[{"kind": "lm"|"st", "i": index, "tip": Vector2, "head": Vector2, "r": float,
 ## "forced": bool}]` for each generated landmark and each settlement NOT thinned by the rule (`hidden_lm`, `hidden_st` are the sets to
 ## skip). `circles` picks the disc footprint (head = tip) or the pin's (head above the tip). Geometry only, on the canonical rect.
+## A settlement stands at `_settle_pos` (its cell centre moved to the river bank, Ruling HG, 4e273cb2), the point the walk reads;
+## this read the bare cell centre until 2026-12-06, so a bank-moved town was in a different place here and C1, X1, B7 and X2 went red.
 func _marks(ov, rect: Rect2, circles: bool, hidden_lm: Dictionary, hidden_st: Dictionary) -> Array:
 	var canon := Rect2(Vector2.ZERO, rect.size)
 	var town_shown: bool = ov._town_layer_zoom_reached(rect)
@@ -209,7 +216,7 @@ func _marks(ov, rect: Rect2, circles: bool, hidden_lm: Dictionary, hidden_st: Di
 			if circles and ov._settlement_below_lod(String(st["kind"])):
 				continue
 			var r2: float = ov._settlement_pin_radius(String(st["kind"]), canon) if circles else ov._settlement_head_r(String(st["kind"]), canon)
-			var tip2: Vector2 = ov._cell_to_screen(Vector2(float(st["x"]), float(st["y"])), canon)
+			var tip2: Vector2 = ov._settle_pos(st, canon)
 			var dk: String = ov._settle_display_kind(st)
 			out.append({"kind": "st", "i": i, "tip": tip2, "head": tip2 if circles else tip2 + Vector2(0.0, -ov.PinMarker.STEM_RATIO * r2),
 				"r": r2, "forced": i == ov._settle_pinned or dk == "capital" or dk == "metropolis"})
@@ -355,7 +362,8 @@ func _circles_leg(ov, host, before: bool) -> void:
 		_ok("C4 and hidden again once the note is gone", ov._lm_hidden(noted, rect))
 		## C5: a hidden landmark is not picked at its ring centre; a shown one is (positive control)
 		var interior := Rect2(Vector2(-1e6, -1e6), Vector2(2e6, 2e6))
-		var tip: Vector2 = ov._cell_to_screen(Vector2(float(ov._landmarks[sel]["x"]), float(ov._landmarks[sel]["y"])), rect)
+		var tip_true: Vector2 = ov._cell_to_screen(Vector2(float(ov._landmarks[sel]["x"]), float(ov._landmarks[sel]["y"])), rect)
+		var tip: Vector2 = tip_true
 		var got: Array = ov._hit_test_landmark(tip, interior, rect)
 		_ok("C5 hidden Circles landmark %d is not picked at its centre (got %d)" % [sel, int(got[0])], int(got[0]) != sel)
 		var leak := false
@@ -364,7 +372,10 @@ func _circles_leg(ov, host, before: bool) -> void:
 				leak = true
 		_ok("C5 hits_at does not list the hidden Circles landmark", not leak)
 		ov.set_selected_landmark(sel)
-		var got2: Array = ov._hit_test_landmark(tip, interior, rect)
+		## Circles nudge overlapping rings apart (`_nudged_lm`, 5bb5b273) and the pick reads the DRAWN centre; a selected (forced) ring beside a
+		## kept one is nudged (here 30 px on the phone), so the control presses its drawn centre, not its true cell. Red on the phone
+		## until 2026-12-06 (landmark 55 pressed at its cell picked its neighbour 525).
+		var got2: Array = ov._hit_test_landmark(ov._nudged_lm(sel, tip_true, rect), interior, rect)
 		_ok("C5 control: once selected the same point picks it (got %d)" % int(got2[0]), int(got2[0]) == sel)
 		ov.set_selected_landmark(-1)
 	## C4 capital, C5 settlements

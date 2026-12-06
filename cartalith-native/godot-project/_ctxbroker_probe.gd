@@ -285,16 +285,18 @@ func _run() -> void:
 	## timeline here (place), Plan journey from here and Journey to here (go;
 	## the second disabled with its reason while no route draft is open), so a
 	## third separator opens the go band. Fourteen rows, three separators.
-	_ok("A fourteen rows plus three separators (SM-4 + the culture row; Ruling FJ removed the attach row)", rows_a.size(), 17)
+	## Ruling IK IA-5 (052fba23, 2026-11-30, "card rows of 3.2") moved "Select culture" into the OBJECT group, right after the viewer
+	## row, and added "Political history of X" (a faction row) and "Start conflict here" (Q6, a place row): sixteen rows and three
+	## separators. Red on main until 2026-12-06 (the old list had the culture row last and neither new row).
+	_ok("A sixteen rows plus three separators (SM-4, IA-5 and the culture row; Ruling FJ removed the attach row)", rows_a.size(), 19)
 	_ok("A row order", rows_a, [
 		"Edit %s" % sname, "Move viewer to %s" % sname,
-		"Open in city viewer…",
-		"Open %s…" % a_fname, "Claim for %s" % a_fname,
+		"Open in city viewer…", "Select culture: %s" % a_cul,
+		"Open %s…" % a_fname, "Claim for %s" % a_fname, "Political history of %s" % a_fname,
 		"Delete %s" % sname, "----",
-		"Drop settlement here", "Start way here", "Start route here",
+		"Drop settlement here", "Start way here", "Start route here", "Start conflict here",
 		"Add event to timeline here", "----",
 		"Plan journey from here", "Journey to here {disabled}", "----",
-		"Select culture: %s" % a_cul,
 		"Info here (settlement & ecology)"])
 	## Ruling FJ: the old second note row ("Attach note to X…", `civ.vault_note`) is gone from CM-1's list; the card's ONE note
 	## row (`note.open`, the NOTE band, drawn between Delete and Drop settlement here) is outside CM-1's whitelist, so it is
@@ -318,9 +320,10 @@ func _run() -> void:
 	await _rmb(ov, b_pos)
 	var rows_b := _dump("B_civ_empty")
 	## SM-4 adds Add event (place) and the two journey verbs (go) here too.
-	_ok("B row order", rows_b, ["Open %s…" % b_name, "Claim for %s" % b_name,
+	## IA-5 (052fba23) added "Political history of X" and "Start conflict here".
+	_ok("B row order", rows_b, ["Open %s…" % b_name, "Claim for %s" % b_name, "Political history of %s" % b_name,
 		"----", "Drop settlement here", "Start way here",
-		"Start route here", "Add event to timeline here", "----",
+		"Start route here", "Start conflict here", "Add event to timeline here", "----",
 		"Plan journey from here", "Journey to here {disabled}", "----",
 		"Info here (settlement & ecology)"])
 
@@ -409,6 +412,9 @@ func _run() -> void:
 	## put the fixture label and icon into them.
 	bridge.label_select_set(PackedInt64Array())
 	bridge.icon_select_set(PackedInt64Array())
+	## The map picks a hand label by the box it DRAWS (Ruling IF part 2, `hand_label_indices_at`), so the overlay must hold the fixture label
+	## and icon first; without a refresh `_labels` lacked it and no press could hit it (red on main until 2026-12-06).
+	app.viewport.refresh_annotations()
 	await _frames(6)
 	var lsel0: PackedInt64Array = bridge.label_get_selection()
 	var isel0: PackedInt64Array = bridge.icon_get_selection()
@@ -422,14 +428,32 @@ func _run() -> void:
 		kinds.append("%s:%d" % [h["kind"], h["id"]])
 		print("HIT %s" % str(h))
 	_ok("G hits holds the settlement", kinds.has("settlement:%d" % k), true)
-	_ok("G hits holds the label", kinds.has("label:%d" % li), true)
+	## Ruling IT item 2 (391d27f8): the live label pass moves a point label to one of eight places beside its anchor
+	## (`LIVE_SHIFT_KEY`), so the fixture label's drawn box need not hold the settlement's point, and the pick reads the box
+	## the map draws (`hand_label_indices_at`). The label is pressed at the centre of its own drawn box. Red on main until 2026-12-06.
+	var lbl_hit := false
+	for lb in ov._labels:
+		if String((lb as Dictionary)["text"]) == "CTX FIXTURE":
+			var lbox: Rect2 = ov._label_local_box(lb, rect)
+			for h in ov.request_at(lbox.get_center(), "mouse").get("hits", []):
+				if h["kind"] == "label" and int(h["id"]) == li:
+					lbl_hit = true
+					_ok("G the label hit carries its text", h.get("label"), "CTX FIXTURE")
+	_ok("G hits holds the label (pressed at its drawn box's centre)", lbl_hit, true)
 	_ok("G hits holds the icon", kinds.has("icon:%d" % ii), true)
+	## 60788c1d (2026-12-06): a LINE pick (river, way) comes after every marker, label and icon whatever the distances, and each
+	## tier is nearest first. The road at the settlement (dist 0.26) is listed after the icon (1.31): that is the rule, not a defect.
 	var sorted_ok := true
 	var hits: Array = req.get("hits", [])
-	for j in range(1, hits.size()):
-		if float(hits[j - 1]["dist"]) > float(hits[j]["dist"]):
+	var line_seen := false
+	for j in hits.size():
+		var is_line := ["river", "way"].has(String(hits[j]["kind"]))
+		if not is_line and line_seen:
+			sorted_ok = false   ## a marker listed after a line
+		line_seen = line_seen or is_line
+		if j > 0 and ["river", "way"].has(String(hits[j - 1]["kind"])) == is_line and float(hits[j - 1]["dist"]) > float(hits[j]["dist"]):
 			sorted_ok = false
-	_ok("G hits are nearest first", sorted_ok, true)
+	_ok("G hits are markers nearest first, then lines nearest first", sorted_ok, true)
 	for h in hits:
 		_ok("G hit %s:%d has kind/id/dist, and no blank label" % [h["kind"], h["id"]],
 			h.has("kind") and h.has("id") and h.has("dist")
@@ -437,8 +461,6 @@ func _run() -> void:
 	for h in hits:
 		if h["kind"] == "settlement" and int(h["id"]) == k:
 			_ok("G the settlement hit carries its name", h.get("label"), sname)
-		if h["kind"] == "label" and int(h["id"]) == li:
-			_ok("G the label hit carries its text", h.get("label"), "CTX FIXTURE")
 	_ok("G the first settlement hit is _hit_test_settlement's",
 		_first_settlement(hits), ov._hit_test_settlement(spos, inter, rect))
 

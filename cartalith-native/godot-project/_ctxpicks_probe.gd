@@ -1057,6 +1057,15 @@ func _run_rivers(ov: Control) -> void:
 			var q: Vector2 = xf * ov._cell_to_screen(Vector2(x, y), rect)
 			if q.x < 0 or q.y < 0 or q.x >= img2.get_width() or q.y >= img2.get_height():
 				continue
+			## A cell under a drawn pin, label or icon samples that mark, not the shading beneath it (the world now carries 547 landmark
+			## pins, and 3 of the 28 masked samples stood under one: 25 of 28 = 89 % against the bar's 90 %, red on main until
+			## 2026-12-06). Rivers and ways are lines under the shading's own ink, so they do not count.
+			var covered := false
+			for h in ov.hits_at(ov._cell_to_screen(Vector2(x, y), rect)):
+				if not ["river", "way"].has(String((h as Dictionary).get("kind", ""))):
+					covered = true
+			if covered:
+				continue
 			var c0 := img_pre.get_pixelv(Vector2i(q))
 			var c2 := img2.get_pixelv(Vector2i(q))
 			var moved := (c2.r - c0.r) > 0.02 or (c0.g - c2.g) > 0.02

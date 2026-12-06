@@ -1113,8 +1113,15 @@ fn to_v2(p: (f64, f64)) -> Vector2 {
 #[godot_api(secondary)]
 impl WorldGen {
     /// The way under `(gx, gy)` (grid coordinates), within `radius_cells` of
-    /// its **drawn** curve -- the same `way_render_polyline` resample
-    /// `get_roads()`/`get_sea_routes()` hand the overlay, breaks honoured.
+    /// its **drawn** curve -- the same curve `get_roads()`/`get_sea_routes()` hand the
+    /// overlay, breaks honoured. With `civ.bank_sites` on a generated way is drawn in the
+    /// frame its towns stand in (half a cell south-east of its stored points, its ends
+    /// carried onto their towns: `WorldGen::route_drawn`), so it is picked against that
+    /// curve, not the stored one; measured 2026-12-06: a press exactly on a drawn road's
+    /// vertex read `dist` 0.25 cell off, which at x16 is wider than the pick's 6 px reach.
+    /// The ends use the markers' table only when it has landed (`market_points_ready`,
+    /// never built on this thread, queue item 2a), so an end a few cells from its town may
+    /// read as carried but not yet finished, as `get_roads_live` answers it.
     /// Hidden (consolidated-away) ways are not drawn and are not hit.
     ///
     /// `{store, index, way_type, km, manual, x, y, dist}` plus `name` --
@@ -1124,9 +1131,28 @@ impl WorldGen {
     #[func]
     fn way_pick(&self, gx: f64, gy: f64, radius_cells: f64) -> VarDictionary {
         let mut geo: Vec<(WayStore, usize, Vec<(f64, f64)>, Vec<usize>)> = Vec::new();
+        let anchors = self.town_anchors();
+        let markets = if anchors.is_empty() { None } else { self.market_points_ready() };
+        // How far the drawn curve can lie from the stored one: the half-cell frame shift (0.5), plus an end carried onto its
+        // town and finished at its market (`route_drawn`: within `attach_full_cells` of the end, and the market inside that
+        // town's box), bounded here by three times that reach. **A labelled judgement**, only a pre-filter: a way whose stored
+        // bounding box, grown by this and the radius, misses the point cannot be the nearest within `radius_cells`, so its drawn
+        // curve (`route_drawn` costs ~0.2 ms a way: all 238 ways of a 512-cell world made a pick 9x slower, 5 to 45 ms, which
+        // the hover path pays) is not built. Measured 2026-12-06 on seed 1200.
+        let reach = radius_cells + 1.0 + 3.0 * crate::bank_site::attach_full_cells(self.map_width_km * 1000.0 / self.gw.max(1) as f64);
         if let Some(civ) = self.civ.as_ref() {
             for (i, w) in civ.ways.iter().enumerate().filter(|(_, w)| !w.hidden) {
-                let (p, b) = crate::way_render_polyline(&w.pts, &w.brks);
+                let (p, b) = if anchors.is_empty() {
+                    crate::way_render_polyline(&w.pts, &w.brks)
+                } else {
+                    let (rp, _) = crate::way_render_polyline(&w.pts, &w.brks);
+                    let (lo, hi) = rp.iter().fold(((f64::MAX, f64::MAX), (f64::MIN, f64::MIN)), |(lo, hi), q| ((lo.0.min(q.0), lo.1.min(q.1)), (hi.0.max(q.0), hi.1.max(q.1))));
+                    if gx < lo.0 - reach || gx > hi.0 + reach || gy < lo.1 - reach || gy > hi.1 + reach {
+                        continue;
+                    }
+                    let (p, b, _, _) = self.route_drawn(&w.pts, &w.brks, &anchors, markets.as_deref());
+                    (p, b)
+                };
                 geo.push((WayStore::Generated, i, p, b));
             }
             for (i, w) in civ.sea_routes.iter().enumerate() {

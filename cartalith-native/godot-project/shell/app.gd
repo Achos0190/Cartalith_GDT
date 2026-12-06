@@ -869,6 +869,10 @@ func set_tool_options(build: Callable) -> void:
 ## fixed", `CUSTOM_QUICK_BAR_SCOPE.md` s.14). `_input` runs before the GUI routes the event; only a press the
 ## ring says is on one of its parts is taken, so a tap beside the ring still reaches what is under it.
 func _input(event: InputEvent) -> void:
+	## `super` first (2026-12-06): this override, added 2026-11-17, silently replaced `DccShell._input`, which closes a
+	## floating dock on a map press (Ruling DU Q8) and dismisses the first-run coach tips on any tap
+	## (`_coachtip_probe.gd` L1 "and it dismissed the tip" was red on main from that day). Never drop the call.
+	super._input(event)
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
 		if context_broker != null and context_broker.ring_click_over_part(event.position):
 			get_viewport().set_input_as_handled()

@@ -223,6 +223,12 @@ func _window_popup() -> PopupMenu:
 
 
 func _ready() -> void:
+	## The header says "never --headless": a headless run has no real window, so 13 geometry and real-click checks fail for that
+	## alone (`OUTSTANDING_WORK.md`, 2026-12-05). Refuse it, as the other windowed probes do, instead of reporting red.
+	if DisplayServer.get_name() == "headless":
+		print("ABORT: run windowed (a headless run has no window geometry or real clicks)")
+		get_tree().quit(2)
+		return
 	var args := OS.get_cmdline_user_args()
 	var i := 0
 	while i < args.size():
@@ -404,11 +410,14 @@ func _edit() -> void:
 	## desktop only (the tablet and the phone register no trail). Written as literals, so a rename or a clash fails.
 	for e in [["Previous context window", KEY_MASK_CTRL | KEY_BRACKETLEFT, 935], ["Next context window", KEY_MASK_CTRL | KEY_BRACKETRIGHT, 936]]:
 		var ti := _index_of(p, String(e[0]))
-		if _mode == "desktop":
+		## `_mode == "desktop"` also covers the tablet at 1 280 dp (the whole bar, read as desktop), which registers no trail
+		## either (`menus.gd::_build_selection_rows` `not DccTheme.is_tablet()`, `ContextWindow.applies`, PC_SHELL_PROPOSAL §3.11,
+		## fc0e5819): the check keys on the form, not on the bar's width. Red on main at 1280x800 until 2026-12-06.
+		if _mode == "desktop" and not DccTheme.is_tablet():
 			_ok(ti >= 0 and p.get_item_accelerator(ti) == int(e[1]) and p.get_item_id(ti) == int(e[2]) and not p.is_item_disabled(ti),
 				"%s is live on %s, id %d" % [e[0], OS.get_keycode_string(int(e[1])), int(e[2])])
 		else:
-			_ok(ti < 0, "%s is not built on the %s (no trail there)" % [e[0], _mode])
+			_ok(ti < 0, "%s is not built on the %s (no trail there)" % [e[0], "tablet" if DccTheme.is_tablet() else _mode])
 	## IA-3 (P-6): the row reads Search… (id 23, Ctrl+F kept); the two reset rows left Edit for File.
 	var fi := rows.find("Search…")
 	_ok(fi >= 0 and fi + 2 < rows.size() and rows[fi + 1] == "Context card" and rows[fi + 2] == "Cartwheel at the pointer",

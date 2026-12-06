@@ -76,7 +76,10 @@ const SEED := 483920
 ## recommendation -- any seed with unclaimed land would do; `_run()` asserts
 ## the world still has some, so a generator change fails loudly instead of
 ## silently skipping the leg.
-const ISLAND_SEED := 2
+## Re-measured 2026-12-06 (every second cell of the land at 256x192, sea level 0.42, villages on): seed 2 now leaves ONE unclaimed land
+## sample (territory assignment changed since the 206 above: Ruling HR's border logic), seed 99 leaves 52, seed 1200 leaves 19. Seed 99
+## is the fixture; `_run()` still asserts the world has some, so a later change fails loudly.
+const ISLAND_SEED := 99
 
 var app: Node
 var _vp: SubViewport
@@ -265,11 +268,11 @@ func _find_cell(ov: Control, water: String, claimed: bool, inset: float = 60.0, 
 		while x < core.end.x:
 			var c := Vector2(x, y)
 			x += step
-			if ov._hit_test_settlement(c, inter, rect) != -1 or not ov.hits_at(c).is_empty():
-				continue
+			## The data test first and the pick tests only on a cell that passes it: `hits_at` walks every pin, way and label, and
+			## with 547 landmarks the scan for an UNCLAIMED cell (almost none) ran minutes at 1600x900 and tens at 2560x1600.
 			var g: Dictionary = ov._grid_point(c, rect, inter)
 			var cell: Dictionary = app.bridge.sample_cell(int(g["gx"]), int(g["gy"]))
-			if String(cell.get("water", "")) == water and cell.has("controlling_faction") == claimed:
+			if String(cell.get("water", "")) == water and cell.has("controlling_faction") == claimed 					and ov._hit_test_settlement(c, inter, rect) == -1 and ov.hits_at(c).is_empty():
 				return {"pos": c, "cell": cell}
 		y += step
 	return {}
@@ -398,18 +401,19 @@ func _run() -> void:
 				if String((cr as Dictionary).get("key", "")) == String((fr as Dictionary).get("culture", "")):
 					a_cul = String((cr as Dictionary).get("name", ""))
 	_ok("A the settlement's holder has a culture the engine lists (PC-4 follow-up's INFO row)", a_cul != "", true)
+	## Ruling IK IA-5 (052fba23, 2026-11-30, "card rows of 3.2"): "Select culture" moved from INFO into OBJECT after the viewer row,
+	## "Political history of X" joined the faction rows and "Start conflict here" (Q6) the PLACE HERE band. Red on main until 2026-12-06.
 	var want_a := [
 		"Edit %s [OBJECT]" % _sname, "Move viewer to %s [OBJECT]" % _sname,
-		"Open in city viewer… [OBJECT]",
-		"Open %s… [OBJECT]" % a_fname, "Claim for %s [OBJECT]" % a_fname,
+		"Open in city viewer… [OBJECT]", "Select culture: %s [OBJECT]" % a_cul,
+		"Open %s… [OBJECT]" % a_fname, "Claim for %s [OBJECT]" % a_fname, "Political history of %s [OBJECT]" % a_fname,
 		"Delete %s [OBJECT]" % _sname,
 		## Ruling FJ: the old "Attach note to X… [INFO]" row is gone. The card's one note row (`note.open`) is not in this
 		## list (it filters to CM-1's ids), and `_ctxbroker_probe` counts it.
 		"Drop settlement here [PLACE HERE]",
-		"Start way here [PLACE HERE]", "Start route here [PLACE HERE]",
+		"Start way here [PLACE HERE]", "Start route here [PLACE HERE]", "Start conflict here [PLACE HERE]",
 		"Add event to timeline here [PLACE HERE]",
 		"Plan journey from here [GO / MEASURE]", "Journey to here [GO / MEASURE] {disabled}",
-		"Select culture: %s [INFO]" % a_cul,
 		"Info here (settlement & ecology) [INFO]"]
 	var rows_a := _civ_rows()
 	_ok("A CX-01's five rows + CM-7's three + the vault note row: text, order, section, enabled", rows_a, want_a)
@@ -428,7 +432,11 @@ func _run() -> void:
 		edit_row.size if edit_row else Vector2.ZERO, _card().panel_rect()])
 	_ok("A a row is %d px tall (%s)" % [int(want_h), "tablet" if tablet else "desktop"],
 		edit_row != null and edit_row.size.y >= want_h and edit_row.size.y <= want_h + 1.0, true)
-	_ok("A a row spans the card's width", edit_row != null and edit_row.size.x >= _card().panel_rect().size.x - 3.0, true)
+	## The settlement card has 38 rows and outgrows the 900 px window, so the body scrolls and its vertical bar takes its width off
+	## every row (284 of a 294 px panel, 2026-12-06): a row spans what the bar leaves, not the whole panel.
+	var sbar: VScrollBar = _card()._scroll.get_v_scroll_bar()
+	var bar_w := sbar.size.x if sbar.visible else 0.0
+	_ok("A a row spans the card's width (less its scroll bar, %.0f px)" % bar_w, edit_row != null and edit_row.size.x >= _card().panel_rect().size.x - 3.0 - bar_w, true)
 	var danger_after_rule := false
 	var prev := {}
 	for r in _card().drawn_rows():
@@ -456,9 +464,9 @@ func _run() -> void:
 	await _rmb(ov, epos)
 	_dump("B_civ_empty")
 	_ok("B CIVIL on an empty cell", _civ_rows(),
-		["Open %s… [OBJECT]" % b_name, "Claim for %s [OBJECT]" % b_name,
+		["Open %s… [OBJECT]" % b_name, "Claim for %s [OBJECT]" % b_name, "Political history of %s [OBJECT]" % b_name,   ## IA-5, 052fba23
 			"Drop settlement here [PLACE HERE]", "Start way here [PLACE HERE]",
-			"Start route here [PLACE HERE]", "Add event to timeline here [PLACE HERE]",
+			"Start route here [PLACE HERE]", "Start conflict here [PLACE HERE]", "Add event to timeline here [PLACE HERE]",
 			"Plan journey from here [GO / MEASURE]", "Journey to here [GO / MEASURE] {disabled}",
 			"Info here (settlement & ecology) [INFO]"])
 	var hb: Array = _card().drawn_rows().filter(func(r): return r["kind"] == "header")

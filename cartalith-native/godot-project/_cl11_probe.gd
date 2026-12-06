@@ -327,10 +327,12 @@ func _free_spots(n: int) -> Array:
 	var others: Array = []
 	for s in _bridge.settlements():
 		others.append(_ov._cell_to_screen(Vector2(float((s as Dictionary)["x"]), float((s as Dictionary)["y"])), rect))
-	for lm in _bridge.landmarks():
-		others.append(_ov._cell_to_screen(Vector2(float((lm as Dictionary)["x"]), float((lm as Dictionary)["y"])), rect))
+	## Landmarks are not in `others`: the world carries 547 of them now, and 5 radii round every landmark tip left exactly TWO
+	## clear spots at 1600x900 (the list padded itself with copies of the last, so A3's second pin sat on A2's and A4's click
+	## opened the card on that pin instead of asking for a name; red on main until 2026-12-06). A landmark is avoided by what it
+	## really covers: `hits_at` is empty at the tip and at the head, so a spot is free of every drawn, pickable mark.
 	var out: Array = []
-	var step := r * 9.0
+	var step := r * 4.5
 	var y := interior.position.y + step
 	while y < interior.end.y - step and out.size() < n * 12:
 		var x := interior.position.x + step
@@ -342,7 +344,7 @@ func _free_spots(n: int) -> Array:
 				if (o as Vector2).distance_to(tip) < clear_px or (o as Vector2).distance_to(head) < clear_px:
 					near = true
 					break
-			if not near and interior.has_point(tip) and interior.has_point(head) and band.has_point(_host(tip)) and band.has_point(_host(head)):
+			if not near and interior.has_point(tip) and interior.has_point(head) and band.has_point(_host(tip)) and band.has_point(_host(head)) 					and _ov.hits_at(tip).is_empty() and _ov.hits_at(head).is_empty():
 				out.append(tip)
 			x += step
 		y += step
@@ -351,7 +353,9 @@ func _free_spots(n: int) -> Array:
 		return picked
 	var stride := maxi(1, out.size() / n)
 	for k in n:
-		picked.append(out[mini(k * stride, out.size() - 1)])
+		var sp: Vector2 = out[mini(k * stride, out.size() - 1)]
+		if not picked.has(sp):   ## distinct only: a padded list let two pins share a spot (see the landmark note above)
+			picked.append(sp)
 	return picked
 
 

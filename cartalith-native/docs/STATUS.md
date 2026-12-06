@@ -756,6 +756,30 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   re-derived from the theme (font, icon, separator, `v_separation`), checked against the frame, not read from the engine.
   Verified on the rebased tree: `cargo test --workspace --no-fail-fast -j 4`, 301 result lines, 10 259 passed, 0 failed, 218 ignored; the `.gd` files touched parse clean (`--check-only`, `shell/app.gd` included).
 
+### Probes red on main, diagnosed (2026-12-06)
+
+The two `OUTSTANDING_WORK.md` rows ("Probes red before `c2728c07`", the `_declutter_probe` row) and the list `60788c1d` called
+already red, each run windowed on the forms it targets and decided at the symbols (`_coachtip`, `_pc9menus`, `_declutter`,
+`_fanring`, `_townpins`, `_ctxpicks`, `_ctxbroker`, `_ctxcard`, `_ctxphone`, `_cl11`, `_edfc`; all green after, on desktop,
+tablet and phone where each applies, except `_edfc` NTI on the phone: one check of 174, left as an `OUTSTANDING_WORK.md` row).
+**Two product faults, the rest stale probes.** (1) `shell/app.gd::_input` (the sticky
+ring's press guard, 2026-11-17) replaced `DccShell._input` without `super._input(event)`: for 19 days a map press no longer
+closed a floating dock (Ruling DU Q8) and a tap no longer dismissed the first-run coach tips (`_coachtip` L1); the call is back,
+and the mutant "super becomes pass" turns L1 red. (2) `WorldGen::way_pick` measured a generated way's stored polyline, but with
+`civ.bank_sites` on the map draws it half a cell south-east with its ends carried onto towns (`route_drawn`), so a press exactly
+on a drawn road's vertex read 0.25 cell off (`_ctxpicks` WY), past the pick's 6 px reach from x16; it now picks the drawn curve,
+behind a bounding-box pre-filter (a pick took 5.1 ms, 45 ms with every way's curve built, 5 to 7 ms now at 238 ways: one debug
+run on seed 1200); the mutant keeping the stored polyline turns WY red. **Stale probes**, each with its cause cited in the file: the
+settlement marker stands at `_settle_pos` (Ruling HG), not the cell centre (`_declutter` B7, C1, C6, X1, X2; `_townpins` P1, P4;
+`_ctxphone` STL); the card rows of Ruling IK IA-5 (`052fba23`: Select culture, Political history, Start conflict) and the
+settlement card's scroll bar (`_ctxbroker` A and B, `_ctxcard` A, B and C); line picks list after every marker (`60788c1d`,
+`_ctxbroker` G); a hand label is pressed at the box it draws, Ruling IT item 2 (`_ctxbroker` G); the trail rows exist on no tablet
+(`_pc9menus` at 1280x800); B1's caps were set on 484 landmarks, the world carries 547 (`_declutter` tablet and phone, 3 % headroom);
+too few clear spots with 547 landmarks (`_fanring` M, `_cl11` A4 C7 E1 E4, `_edfc` ST) or a lattice scan that ran tens of
+minutes (`_ctxcard` FU, `_ctxphone` FR: the data test now runs before `hits_at`); a masked sample under a pin (`_ctxpicks` RV);
+seed 2 no longer leaves unclaimed land, seed 99 does (`_ctxcard`, `_ctxphone`); the phone's domain chip over the map's top
+(`_edfc` LB, TC). `_pc9menus` now refuses `--headless`. `cargo test --workspace` on the rebased tree: 10 259 passed, 0 failed, 301 suites.
+
 ### Landmark pins on one cell, the phone's chain, the card's name (2026-12-06)
 
 The three rows Ruling IW's drive left. (1) The pin declutter (`map_overlay.gd::_declutter_set`, rule 3) never thins a

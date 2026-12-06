@@ -23,6 +23,7 @@ extends Node
 ## Result: `RESULT: PASS|FAIL (<n> failed, <m> checks)`. Exit 0 pass, 1 fail, 2 bad argument.
 
 const SEED := 24601
+const ContextNoteScript := preload("res://shell/context_note.gd")   ## `BINDABLE`: the kinds the card's Note row counts (see `_settlement_pos`)
 
 var _fails := 0
 var _checks := 0
@@ -316,7 +317,10 @@ func _find_line_edit(n: Node) -> LineEdit:
 ## Whether host point `hp` is on the phone's own chrome rather than the map: outside the band between the app bar and the
 ## tool row, or on the layers button (top left). Always false off the phone.
 func _phone_chrome(hp: Vector2) -> bool:
-	return DccTheme.is_phone() and (not Rect2(20.0, 230.0, float(_vw) - 40.0, 1390.0).has_point(hp) or Rect2(0.0, 200.0, 160.0, 170.0).has_point(hp))
+	## The band starts at y 320 (was 230): the phone's domain chip ("CARTO", 135..277 x 247..307 at 1080 wide) and the zoom/relief readout
+	## row stand over the map's top, and a Move destination at (239, 295) landed ON the chip, so the tap never reached the map and the label
+	## did not move (LB, then TC, red on the phone until 2026-12-06; the same 8 failures with and without the `app.gd` super call).
+	return DccTheme.is_phone() and (not Rect2(20.0, 320.0, float(_vw) - 40.0, 1300.0).has_point(hp) or Rect2(0.0, 200.0, 160.0, 170.0).has_point(hp))
 
 
 func _pos_of_cell(cell: Vector2) -> Vector2:
@@ -531,7 +535,10 @@ func _map_click(p: Vector2) -> void:
 		await _click_at(p)
 
 
-## The host position over settlement `i` whose first SETTLEMENT hit is `i`, recomputed from the current transform.
+## The host position over settlement `i` whose first SETTLEMENT hit is `i`, recomputed from the current transform, **and under which no
+## other bindable mark lies**: the card's Note, Ask and Bookmark rows exist only for ONE bindable hit (`ContextBroker.note_rows`, Ruling
+## EW item 3), and with 547 landmarks a landmark pin often covers a town, so the first town found made ST's `note.open` check red on
+## the tablet (2026-12-06). A town whose pin is clear is a real subject for the rows the leg asserts.
 func _settlement_pos(i: int) -> Vector2:
 	var s: Dictionary = _app.bridge.settlements()[i]
 	var base := _pos_of_cell(Vector2(float(s["x"]), float(s["y"])))
@@ -542,11 +549,18 @@ func _settlement_pos(i: int) -> Vector2:
 			var p := base + Vector2.from_angle(a * PI / 4.0) * float(r)
 			if not _app.viewport._on_map(p):
 				continue
+			var first_ok := false
+			var seen_settlement := false
+			var others := 0
 			for h in _ov.hits_at(_local(p)):
-				if String((h as Dictionary)["kind"]) == "settlement":
-					if int((h as Dictionary)["id"]) == i:
-						return p
-					break
+				var hk := String((h as Dictionary)["kind"])
+				if hk == "settlement" and not seen_settlement:
+					seen_settlement = true
+					first_ok = int((h as Dictionary)["id"]) == i
+				elif ContextNoteScript.BINDABLE.has(hk) and hk != "faction":
+					others += 1
+			if first_ok and others == 0:
+				return p
 	return Vector2(-1, -1)
 
 

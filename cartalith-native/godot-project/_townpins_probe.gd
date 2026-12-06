@@ -1,5 +1,7 @@
 extends Node
 ## Settlement pins probe (Ruling FF items 1 and 2, `CITY_MAP_LOOK_SCOPE.md` CL-10; `map_overlay.gd` "Settlement pins").
+## A settlement stands at `_settle_pos` (its cell centre moved to the river bank, Ruling HG, 4e273cb2), the point its pin is drawn at; this
+## file read the bare cell centre until 2026-12-06, which put P1's sample and P4's conflict test off the pin on every banked town.
 ## Windowed (refuses --headless): the pixel frames are the evidence. Run under a scratch APPDATA (a FRESH one: bar C1 reads
 ## the default city look before anything is stored).
 ##
@@ -94,12 +96,12 @@ func _drawn(ov, i: int, rect: Rect2, interior: Rect2) -> bool:
 	var s: Dictionary = ov._settlements[i]
 	if ov._hidden_settlement_kinds.has(s["kind"]) or ov._settlement_hidden(s) or ov._tl_ghost_tids.has(int(s.get("tid", 0))):
 		return false
-	return interior.has_point(ov._cell_to_screen(Vector2(s["x"], s["y"]), rect))
+	return interior.has_point(ov._settle_pos(s, rect))
 
 
 func _info(ov, i: int, rect: Rect2) -> Dictionary:
 	var s: Dictionary = ov._settlements[i]
-	var pos: Vector2 = ov._cell_to_screen(Vector2(s["x"], s["y"]), rect)
+	var pos: Vector2 = ov._settle_pos(s, rect)
 	var sc: float = (rect.size.x / ov.PIN_SCALE_REF_PX) * ov._civ_zoom_k()
 	var g: Dictionary = ov._settlement_pin_geom(i, s, pos, rect, sc)
 	g["pos"] = pos
@@ -262,7 +264,7 @@ func _ready() -> void:
 		if not _drawn(ov, k, rc, ic) or ov._settlement_below_lod(String(ov._settlements[k]["kind"])) or ov._settlement_declutter_hidden(k, rc):
 			continue
 		var s: Dictionary = ov._settlements[k]
-		var ps: Vector2 = ov._cell_to_screen(Vector2(s["x"], s["y"]), rc)
+		var ps: Vector2 = ov._settle_pos(s, rc)
 		disc_n += 1
 		if ov._hit_test_settlement(ps + Vector2(1.0, 0.0), ic, rc) >= 0:
 			disc_ok += 1
@@ -306,7 +308,7 @@ func _run_style(style: String, circ_fit: Image, circ_x4: Image) -> void:
 			for k in ov._settlements.size():
 				if String(ov._settle_display_kind(ov._settlements[k])) == "capital" and _drawn(ov, k, r0, ov._interior_rect(r0)):
 					var st: Dictionary = ov._settlements[k]
-					pivot = host.get_global_transform().affine_inverse() * (ov.get_global_transform() * ov._cell_to_screen(Vector2(st["x"], st["y"]), r0))
+					pivot = host.get_global_transform().affine_inverse() * (ov.get_global_transform() * ov._settle_pos(st, r0))
 					break
 			host._zoom_at(pivot, 4.0)
 			await _frames(12)
@@ -428,7 +430,7 @@ func _run_style(style: String, circ_fit: Image, circ_x4: Image) -> void:
 		var canon := Rect2(Vector2.ZERO, rect.size)
 		for h in hidden:
 			var sh: Dictionary = ov._settlements[int(h)]
-			var th: Vector2 = ov._cell_to_screen(Vector2(sh["x"], sh["y"]), canon)
+			var th: Vector2 = ov._settle_pos(sh, canon)
 			var rh: float = ov._settlement_head_r(String(sh["kind"]), canon)
 			var found := false
 			for k in ov._settlements.size():
@@ -437,7 +439,7 @@ func _run_style(style: String, circ_fit: Image, circ_x4: Image) -> void:
 				var s2: Dictionary = ov._settlements[k]
 				if not _drawn(ov, k, rect, Rect2(Vector2(-1e7, -1e7), Vector2(2e7, 2e7))):
 					continue
-				var t2: Vector2 = ov._cell_to_screen(Vector2(s2["x"], s2["y"]), canon)
+				var t2: Vector2 = ov._settle_pos(s2, canon)
 				if _clash(th, rh, t2, ov._settlement_head_r(String(s2["kind"]), canon), ov.PinMarker.STEM_RATIO) \
 						and _rank(ov, k) >= _rank(ov, int(h)):
 					found = true
@@ -469,7 +471,7 @@ func _run_style(style: String, circ_fit: Image, circ_x4: Image) -> void:
 				break
 			lc += 1
 			var sh2: Dictionary = ov._settlements[int(h)]
-			var p2: Vector2 = ov._cell_to_screen(Vector2(sh2["x"], sh2["y"]), rect)
+			var p2: Vector2 = ov._settle_pos(sh2, rect)
 			var hd: Vector2 = p2 + Vector2(0.0, -ov._settlement_head_r(String(sh2["kind"]), rect) * ov.PinMarker.STEM_RATIO)
 			if interior.has_point(p2) and ov._hit_test_settlement(hd, interior, rect) == int(h):
 				leak += 1
@@ -593,14 +595,14 @@ func _count_shown(ov, rect: Rect2, interior: Rect2) -> int:
 func _blocked_by_minor(ov, h: int, rect: Rect2) -> bool:
 	var canon := Rect2(Vector2.ZERO, rect.size)
 	var sh: Dictionary = ov._settlements[h]
-	var th: Vector2 = ov._cell_to_screen(Vector2(sh["x"], sh["y"]), canon)
+	var th: Vector2 = ov._settle_pos(sh, canon)
 	var rh: float = ov._settlement_head_r(String(sh["kind"]), canon)
 	for k in ov._settlements.size():
 		var dk: String = ov._settle_display_kind(ov._settlements[k])
 		if k == h or (dk != "village" and dk != "hamlet") or ov._settlement_declutter_hidden(k, rect):
 			continue
 		var s2: Dictionary = ov._settlements[k]
-		var t2: Vector2 = ov._cell_to_screen(Vector2(s2["x"], s2["y"]), canon)
+		var t2: Vector2 = ov._settle_pos(s2, canon)
 		if _clash(th, rh, t2, ov._settlement_head_r(String(s2["kind"]), canon), ov.PinMarker.STEM_RATIO):
 			return true
 	return false

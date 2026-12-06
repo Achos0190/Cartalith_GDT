@@ -347,7 +347,7 @@ func _free_spots(n: int, clear_r: float = 5.0) -> Array:
 	var others: Array = []
 	for s in _bridge.settlements():
 		others.append(_ov._cell_to_screen(Vector2(float((s as Dictionary)["x"]), float((s as Dictionary)["y"])), rect))
-	for lm in _bridge.landmarks():
+	for lm in (_bridge.landmarks() if _ov._landmarks_visible else []):   ## a hidden layer takes no room (leg M hides it)
 		others.append(_ov._cell_to_screen(Vector2(float((lm as Dictionary)["x"]), float((lm as Dictionary)["y"])), rect))
 	var out: Array = []
 	var step := r * 9.0
@@ -579,6 +579,12 @@ func _leg_m() -> void:
 	app.arm_tool("inspect")
 	await _frames(3)
 	_clear_pois()
+	## The generated landmarks are off for this leg (restored at its end). The world now carries 547 of them (the cultural and raised
+	## kinds), so the cleanest spots left only 6 radii of room and a fan's outer pins stood on landmark pins: `_pick_mark` ranks by the
+	## nearest anchor, so a press on a fan head picked the landmark under it (landmarks 144 and 92, "two fans of 12, 4 radii apart",
+	## red on main until 2026-12-06). What this leg pins is a fan's own picks, not the landmark-over-POI ranking.
+	var lm_was: bool = _ov._landmarks_visible
+	_ov.set_landmarks_visible(false)
 	app.viewport.refresh_annotations()
 	await _frames(6)
 	var spots: Array = []
@@ -589,6 +595,7 @@ func _leg_m() -> void:
 			break
 	_ok("M0: free places for the cases", spots.size() >= 8, str(spots.size()))
 	if spots.size() < 8:
+		_ov.set_landmarks_visible(lm_was)
 		return
 	var r: float = _ov._poi_pin_r()
 	var cases := [5, 12] if _quick else [2, 3, 5, 8, 12, 20]
@@ -681,6 +688,7 @@ func _leg_m() -> void:
 		var tip: Vector2 = _ov._point_to_screen(Vector2(float(_bridge.poi_get(ids_a[0])["x"]), float(_bridge.poi_get(ids_a[0])["y"])), rect)
 		await _crop_shot("fanr_%s_map_%s_two_%d.png" % [_tag, _form(), int(sep)], tip + Vector2(sep * r * 0.5, -r * 4.0), r * 16.0 * _hs())
 	_clear_pois()
+	_ov.set_landmarks_visible(lm_was)
 	app.viewport.refresh_annotations()
 	await _frames(4)
 
