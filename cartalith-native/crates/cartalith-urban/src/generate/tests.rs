@@ -1070,3 +1070,83 @@ fn water_widen_widens_a_coastal_town_and_leaves_land_alone() {
     assert_eq!(land_on.max_rf, 720.0);
     assert_eq!(land_on.buildings.len(), land_off.buildings.len());
 }
+
+/// A hamlet on the map's real water for Ruling IZ item 2: a 77 x 57 raster of 22 m cells whose columns from
+/// `sea_from_col` east are sea (the full height, so the shore is the column west of it), laid out with
+/// `SetbackCtx::harbour_reach` as given and no other rule of the setback acting. The market stands at the box
+/// centre (850, 625), as for every town on real water that no rule moves.
+fn reach_hamlet(sea_from_col: usize, harbour_reach: bool) -> Town {
+    let (mw, mh) = (77usize, 57usize);
+    let mask: Vec<u8> = (0..mw * mh).map(|k| u8::from(k % mw >= sea_from_col)).collect();
+    let w = crate::site::WaterCtx {
+        dt: crate::site::chamfer(&mask, mw, mh),
+        mw,
+        mh,
+        cell_m: 22.0,
+        river_path: None,
+        river_width_m: None,
+        river_order: 0.0,
+        sea_lake_cells: mask.iter().filter(|&&m| m == 1).count() as f64,
+        open_water: Some(mask.clone()),
+        mask,
+    };
+    let sc = crate::setback::SetbackCtx { harbour_reach, mw, mh, cell_m: 22.0, bits: vec![0; mw * mh], ground_m: vec![1.0; mw * mh], sea_m: vec![f32::INFINITY; mw * mh], ..Default::default() };
+    generate(7, &GenOpts { site: Some("landlocked".into()), pop: Some(400.0), water: Some(w), setback: Some(sc), ..GenOpts::default() })
+}
+
+/// Protects Ruling IZ item 2 (`urban_harbour_reach`, `crate::setback::HARBOUR_WALK_M`,
+/// `crate::water::INVALID_OUT_OF_REACH`) through `generate`: harbour works are laid only where the harbour point is
+/// within 600 m of the market. The shore column's centres stand at x 1 441 (sea from column 66) and x 1 463 (from
+/// column 67), so the harbour point, the shore cell nearest the box centre (850, 625), is 591 m and 613 m from the
+/// market: literals either side of 600. With the switch off both have works (the reference asks no distance); with
+/// it on the near one keeps its works and the far one has none, records why, and lays no quay street. A reach
+/// mutated outside 591..613, a flipped comparison or a dropped gate turns this red.
+#[test]
+fn harbour_works_are_laid_only_within_walking_reach_of_the_market() {
+    let quays = |t: &Town| t.graph.edges.iter().filter(|e| e.cls == "quay").count();
+    for col in [66, 67] {
+        let off = reach_hamlet(col, false);
+        assert_eq!((off.anchors.market.x, off.anchors.market.y), (850.0, 625.0), "column {col}: the market is the box centre");
+        assert!(off.harbour.is_some() && quays(&off) > 0 && off.site.harbour_invalid.is_none(), "column {col}, switch off: works at any distance");
+        let d = off.harbour.as_ref().map(|h| h.pt.dist(off.anchors.market)).expect("works");
+        assert!((d - if col == 66 { 591.0 } else { 613.0 }).abs() < 1.0, "column {col}: the premise, {d} m from the market");
+    }
+    let near = reach_hamlet(66, true);
+    assert!(near.harbour.is_some() && quays(&near) > 0, "591 m: in reach, works laid");
+    assert_eq!(hash_model(&near), hash_model(&reach_hamlet(66, false)), "in reach: the switch moves nothing");
+    let far = reach_hamlet(67, true);
+    assert!(far.harbour.is_none(), "613 m: out of reach, no works");
+    assert_eq!(far.site.harbour_invalid, Some("out of reach"));
+    assert_eq!(quays(&far), 0, "no quay street without works");
+}
+
+/// Protects the rule's scope (Ruling IZ item 2, `crate::water::build_harbour`'s `!rk`): a river port is not asked
+/// the distance. A river town on real water whose river runs down the box's east side (x 1 500, order 3, 24 m
+/// wide) has its market at the box centre and its river port over 600 m from it; the switch on lays out the same
+/// town as the switch off, port and all. Dropping `!rk` from the gate turns this red.
+#[test]
+fn a_river_port_is_not_asked_the_harbour_reach() {
+    let town = |harbour_reach: bool| {
+        let (mw, mh) = (77usize, 57usize);
+        let mask: Vec<u8> = (0..mw * mh).map(|k| u8::from((((k % mw) as f64 + 0.5) * 22.0 - 1500.0).abs() <= 23.0)).collect();
+        let w = crate::site::WaterCtx {
+            dt: crate::site::chamfer(&mask, mw, mh),
+            mask,
+            mw,
+            mh,
+            cell_m: 22.0,
+            river_path: Some((0..=25).map(|k| Vec2::new(1500.0, k as f64 * 50.0)).collect()),
+            river_width_m: Some(24.0),
+            river_order: 3.0,
+            sea_lake_cells: 0.0,
+            open_water: Some(vec![0u8; mw * mh]),
+        };
+        let sc = crate::setback::SetbackCtx { harbour_reach, mw, mh, cell_m: 22.0, bits: vec![0; mw * mh], ground_m: vec![1.0; mw * mh], sea_m: vec![f32::INFINITY; mw * mh], ..Default::default() };
+        generate(7, &GenOpts { site: Some("river".into()), pop: Some(400.0), water: Some(w), setback: Some(sc), ..GenOpts::default() })
+    };
+    let (off, on) = (town(false), town(true));
+    let d = off.harbour.as_ref().map(|h| h.pt.dist(off.anchors.market)).expect("premise: the river town has a port");
+    assert!(d > 600.0, "premise: the port is past the reach, {d} m");
+    assert!(on.harbour.is_some() && on.site.harbour_invalid.is_none());
+    assert_eq!(hash_model(&on), hash_model(&off));
+}

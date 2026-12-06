@@ -299,6 +299,7 @@ fn harbour_matches_the_reference() {
         let opts = HarbourOpts {
             harbour_scale: c.opts_scale,
             harbour_defence: c.opts_defence.map(str::to_string),
+            reach_m: None,
         };
         let has_opts = c.opts_scale.is_some() || c.opts_defence.is_some();
         let out = build_harbour(

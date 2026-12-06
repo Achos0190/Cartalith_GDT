@@ -5,7 +5,8 @@
 //!   ([`COAST_FRONT_M`] from the sea), unless that point has a hazard reason (storm surge on an exposed shore, a
 //!   cliff edge, marsh or flood ground). Then the market stands on the nearest reason-free ground no more than
 //!   [`COAST_CAP_M`] from the sea; with none, it stays at the water and the town records "no safe ground in
-//!   reach". The quay stays at the water (`crate::water::build_harbour` reads the shore, not the market) and a
+//!   reach". The quay stays at the water (`crate::water::build_harbour` lays it at the shore, wherever the market
+//!   went; since Ruling IZ item 2 only within [`HARBOUR_WALK_M`] of it) and a
 //!   harbour street joins the two (`crate::generate::harbour_street`).
 //! - **River** (`urban_floodplain_setback`): the bank default of Rulings HG, HM and HN stands. A river town's
 //!   market moves only where it stands on floodplain (its grid cell flagged, and under [`H_FLOOD_M`] above its
@@ -22,6 +23,9 @@
 //! - **The landing** (`urban_landing`, CS-3 under Ruling IX): [`Landing`] is where a town's path from its market
 //!   reaches the water and the walk there ([`walk_minutes`]); a coastal-rule town with no harbour works also gets
 //!   a hard there ([`lay_hard`]). Details and a report only: no market, street or house moves.
+//! - **Harbour works within reach** (`urban_harbour_reach`, Ruling IZ item 2): a sea or lake quay is laid only
+//!   where the harbour point is within [`HARBOUR_WALK_M`] of the market ([`harbour_in_reach`]); past it the town
+//!   has no harbour works (`crate::water::INVALID_OUT_OF_REACH`). No market moves; a river port is not asked.
 //! - **A market moved afterwards** (CS-5): [`moved_record`] keeps the coastal record true where the layout's own
 //!   market rule moved the market off the coastal rule's point.
 //!
@@ -73,6 +77,27 @@ pub const RIVER_CAP_M: f64 = 500.0;
 pub const H_FLOOD_M: f64 = 2.0;
 /// The river walk's step, metres: half the 22 m raster, so no raster cell is stepped over.
 pub const WALK_STEP_M: f64 = 11.0;
+/// **Ruling IZ item 2 (owner, 2026-12-06): "harbour works are laid only within walking reach of the town".** How
+/// far from its market a town's harbour point may stand for a quay, back street and piers to be laid there, metres.
+/// **A labelled judgement on the research's walking limits and a measurement**
+/// (`COASTAL_SETBACK_RESEARCH.md` sections 3.2 and 9.10): the research's 30-minute walk (Marchetti, about 2.5 km on
+/// the flat) is longer than a town's box and so can refuse nothing inside one; the limit that binds inside a box is
+/// the owner's own 600 m ([`COAST_CAP_M`], Ruling HS: the farthest the coastal rule stands a market from its sea,
+/// and Ruling IZ item 1's test of whether a sliver of sea is in reach of a town), 7 minutes on the flat at Tobler's
+/// 5.04 km/h, inside the Lynton-Lynmouth and Schinoussa band (0.26 to 1.2 km) the research cites for a town and
+/// its landing. Measured on seed 483920 at 2 048 x 1 311 the quarters the owner called detached stand 767 and
+/// 849 m from their markets. Written as its own literal: a harbour's reach and the setback's cap are one distance
+/// today by this judgement, not by construction.
+pub const HARBOUR_WALK_M: f64 = 600.0;
+
+/// **Ruling IZ item 2: whether a harbour point is within walking reach of the town**, the straight distance from
+/// `market` to `harbour` (box metres) being no more than `reach` metres (the reach itself is in). Straight, not
+/// walked: the works' own road to the market is laid straight (`crate::water::build_harbour`'s harbour road). Must
+/// never be the test of whether a town is a port on the map (the harbour badge, ports and sea lanes read the box's
+/// sea, `cartalith_civ::urban_adapter::um_box_has_sea`).
+pub fn harbour_in_reach(market: Vec2, harbour: Vec2, reach: f64) -> bool {
+    market.dist(harbour) <= reach
+}
 
 /// The hazard reasons over one town's box, on the town's own water raster (`crate::site::WaterCtx`'s `mw` by
 /// `mh` cells of `cell_m`), from the host. Built by `cartalith_civ::setback::setback_ctx`.
@@ -91,6 +116,10 @@ pub struct SetbackCtx {
     /// `urban_landing` (CS-3, research 3.3): a town the coastal rule placed that has no quay gets a hard at its
     /// harbour street's water end ([`lay_hard`]), and every town with a landing reports it ([`Landing`]).
     pub landing: bool,
+    /// `urban_harbour_reach` (Ruling IZ item 2): a sea or lake harbour's works are laid only where the harbour
+    /// point is within [`HARBOUR_WALK_M`] of the market ([`harbour_in_reach`], `crate::water::build_harbour`).
+    /// Off: the reference, which asks no distance.
+    pub harbour_reach: bool,
     pub mw: usize,
     pub mh: usize,
     pub cell_m: f64,

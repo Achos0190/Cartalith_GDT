@@ -150,6 +150,12 @@ pub struct HarbourOpts {
     /// builds a mole-head fort, which is the reference's own behaviour and is
     /// reproduced rather than validated.
     pub harbour_defence: Option<String>,
+    /// **Not the reference** (Ruling IZ item 2, owner 2026-12-06; `urban_harbour_reach`): how far from the market
+    /// the harbour point may stand for harbour works to be laid, metres
+    /// (`crate::setback::HARBOUR_WALK_M`). `None` (the switch off, and every golden): no distance is asked, by
+    /// control flow. Read only for a shoreline harbour (sea or lake) on the map's real water, never for a river
+    /// port.
+    pub reach_m: Option<f64>,
 }
 
 /// One timber jetty (line 29056). `a` is on the water edge, `b` is `len` metres
@@ -240,7 +246,7 @@ impl HarbourWorks {
 /// What `buildHarbour` produced, including the two ways it declines.
 ///
 /// The reference returns `null` in four places and stamps `site.harbourInvalid`
-/// on two of them. Splitting the stamped cases out is the whole reason this is
+/// on two of them (this port stamps a third, [`INVALID_OUT_OF_REACH`], Ruling IZ item 2). Splitting the stamped cases out is the whole reason this is
 /// a three-way instead of an [`Option`]: `'unnavigable'` and `'cliff'` are
 /// diagnostics the host app displays, and collapsing them into `None` would
 /// throw the only record of *why* a waterfront town has no quay.
@@ -249,7 +255,7 @@ pub enum HarbourOutcome {
     Built(Box<HarbourWorks>),
     /// `site.harbourInvalid = <reason>`, then `return null`. The reason is one
     /// of the reference's two literals, [`INVALID_UNNAVIGABLE`] or
-    /// [`INVALID_CLIFF`].
+    /// [`INVALID_CLIFF`], or this port's [`INVALID_OUT_OF_REACH`].
     Invalid(&'static str),
     /// `return null` with nothing stamped: no harbour point at all (a landlocked
     /// site), or a shore stretch shorter than two points.
@@ -262,6 +268,10 @@ pub const INVALID_UNNAVIGABLE: &str = "unnavigable";
 /// `site.harbourInvalid = 'cliff'` (line 29009) — a steep real shore at the
 /// harbour point.
 pub const INVALID_CLIFF: &str = "cliff";
+/// **Not the reference** (Ruling IZ item 2, owner 2026-12-06: *harbour works are laid only within walking reach of
+/// the town*): the harbour point stands farther from the market than [`HarbourOpts::reach_m`], so no works are
+/// laid. Stamped like the reference's two reasons so the town keeps a record of why it has no quay.
+pub const INVALID_OUT_OF_REACH: &str = "out of reach";
 
 /// `dry(a, b)` (line 29017) — six probes along the segment, rejecting it if any
 /// of them is inside the channel clearance or in the water.
@@ -337,6 +347,17 @@ pub fn build_harbour(
         }
         if site.slope(h_pt) > 0.5 {
             return HarbourOutcome::Invalid(INVALID_CLIFF);
+        }
+        // **Not the reference** (Ruling IZ item 2, `HarbourOpts::reach_m`): no works at a shore the town is not in
+        // walking reach of. After the reference's two guards, so their reasons stand where they applied, and
+        // before the first draw's use and the first street, so a refused harbour leaves the graph untouched.
+        // On seed 483920 at 2 048 x 1 311 hamlets #136 and #149 had a quay, back street and piers 849 and 767 m
+        // from their houses (`COASTAL_SETBACK_RESEARCH.md` section 9.10).
+        // A shoreline harbour only (`!rk`): a river port stands on the town's own river, by the bank rules, and
+        // its distance from the market runs along a town stretched down that river (seed 483920's city #21 has its
+        // port 722 m from its market and inside its streets), so the market's distance is no test of it.
+        if !rk && opts.and_then(|o| o.reach_m).is_some_and(|reach| !crate::setback::harbour_in_reach(anchors.market, h_pt, reach)) {
+            return HarbourOutcome::Invalid(INVALID_OUT_OF_REACH);
         }
     }
 

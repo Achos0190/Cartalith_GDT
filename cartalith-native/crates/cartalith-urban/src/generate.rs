@@ -1441,6 +1441,9 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
     let harbour_opts = HarbourOpts {
         harbour_scale: opts.harbour_scale,
         harbour_defence: opts.harbour_defence.clone(),
+        // Ruling IZ item 2 (`urban_harbour_reach`, carried on the setback's raster as its other riders are): works
+        // only within walking reach of the market. `None` with the switch off or no setback context: the reference.
+        reach_m: opts.setback.as_ref().filter(|s| s.harbour_reach).map(|_| crate::setback::HARBOUR_WALK_M),
     };
 
     let plaza: Option<Plaza>;

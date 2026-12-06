@@ -1694,6 +1694,16 @@ pub struct WorldParams {
     /// (`params::defaults`), off on load for a save without the key (`DECISIONS.md` section 7p), and not offered
     /// (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
     pub urban_coast_any_sea: bool,
+    /// **Ruling IZ item 2 (owner, 2026-12-06; `COASTAL_SETBACK_RESEARCH.md` section 9.10): harbour works are laid
+    /// only within walking reach of the town.** With a setback switch on ([`WorldParams::urban_coastal_setback`] or
+    /// [`WorldParams::urban_floodplain_setback`], whose context carries it), a town on the map's water lays its
+    /// quay, back street and piers only where its harbour point stands within 600 m of its market
+    /// (`cartalith_urban::setback::HARBOUR_WALK_M`); past it the town has no harbour works. Off: the reference,
+    /// which lays them at the shore nearest the box centre however far. The harbour badge, ports and sea lanes read
+    /// the box's sea, not the works, either way. Off here, **on in the app** (`params::defaults`), off on load for
+    /// a save without the key (`DECISIONS.md` section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each
+    /// time a layout is asked for.
+    pub urban_harbour_reach: bool,
     /// **Ruling IN item 3 (owner, 2026-11-30; `ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.16, option D): the
     /// `improvedAgrarian` levy reaches its own mobilization band.** On, a faction on bracket 3
     /// (`alpha_bracket == 3`, the `improvedAgrarian` row) adds
@@ -2026,6 +2036,7 @@ impl WorldParams {
             urban_coarse_terrace: false,
             urban_sheltered_surge: false,
             urban_coast_any_sea: false,
+            urban_harbour_reach: false,
             // Ruling IN item 3: the bracket-3 levy as every earlier reading had it.
             improved_agrarian_levy: false,
             // RR-T1: the raw trace, as every golden had it.

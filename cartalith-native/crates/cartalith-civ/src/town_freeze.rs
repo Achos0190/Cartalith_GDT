@@ -121,7 +121,11 @@ use crate::urban_adapter::{
 /// box holds sea under the harbour badge's 2 % is coastal to the setback rule where that sea stands within the
 /// rule's 600 m cap of the box centre (`cartalith_civ::setback::sliver_coastal`), so its market comes to that water
 /// or stands back from it for a reason; with the switch off nothing moves.
-pub const URBAN_RULES_VERSION: u32 = 18;
+/// `19` (2026-12-06, Ruling IZ item 2, with `urban_harbour_reach` on beside a setback switch): a town's harbour
+/// works (quay, back street, piers, harbour road) are laid only where its harbour point stands within 600 m of its
+/// market (`cartalith_urban::setback::HARBOUR_WALK_M`); past it the town has none
+/// (`cartalith_urban::water::INVALID_OUT_OF_REACH`). With the switch off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 19;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -230,6 +234,8 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         ("urban_landing", setback.is_some_and(|f| f.landing)),
         // Ruling IY item 2: a box with any sea within the cap is coastal to the rule, as in effect.
         ("urban_coast_any_sea", setback.is_some_and(|f| f.any_sea)),
+        // Ruling IZ item 2: harbour works only within walking reach of the market, as in effect.
+        ("urban_harbour_reach", setback.is_some_and(|f| f.harbour_reach)),
         // TL-5: the context's reals snapped to the digest's precision (`snap_world_inputs`).
         ("urban_snap_inputs", snap_inputs),
     ]

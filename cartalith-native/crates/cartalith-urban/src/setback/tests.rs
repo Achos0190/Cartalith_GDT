@@ -427,3 +427,16 @@ fn a_coarse_grid_keeps_a_set_back_layout_only_at_full_housing() {
     assert_eq!(housing_keep(&SetbackCtx { fine: false, coarse_walk: true, ..fine.clone() }), 1.0);
     assert_eq!(housing_keep(&SetbackCtx { fine: false, coarse_walk: false, ..fine }), 1.0);
 }
+
+/// Protects Ruling IZ item 2's reach test and its constant: [`HARBOUR_WALK_M`] is the owner's 600 m (a literal
+/// here, not the constant read back, and not [`COAST_CAP_M`] by construction), the reach itself is in reach, and a
+/// point past it is not. A flipped or strict comparison, or a swapped argument, turns a line red.
+#[test]
+fn a_harbour_is_in_reach_up_to_six_hundred_metres_from_the_market() {
+    assert_eq!(HARBOUR_WALK_M, 600.0);
+    let m = Vec2::new(850.0, 625.0);
+    assert!(harbour_in_reach(m, Vec2::new(850.0, 25.0), 600.0), "600 m: the reach itself is in");
+    assert!(harbour_in_reach(m, Vec2::new(1210.0, 1105.0), 600.0), "a 3-4-5 triangle of 600 m");
+    assert!(!harbour_in_reach(m, Vec2::new(850.0, 24.5), 600.0), "600.5 m: out");
+    assert!(harbour_in_reach(m, Vec2::new(850.0, 24.5), 601.0) && !harbour_in_reach(m, m + Vec2::new(0.0, 10.0), 9.0), "the reach is the third argument");
+}

@@ -1,0 +1,22 @@
+w483920_2048.jsonl: seed 483920 2048x1311: settlements 246, laid 246
+  off against base (the switch forced off is the tree before the change): 0 towns differ []
+  on against off: 2 towns differ [136, 149]
+  housed p10 %: base 98.8 off 98.8 on 98.8; towns with harbour works: base 178 off 178 on 176
+  badged harbours (the map's badge, `coastal`): off 10 on 10; badged with works: off 10 on 10
+  #136 hamlet cell (1401, 968) site landlocked badged False: works True -> False; quay streets 4 -> 0; buildings 109 -> 157; housed 400 -> 400 of 400; street m 2305 -> 1784; market moved 0.0 m; landing False -> False
+  #149 hamlet cell (1670, 764) site landlocked badged False: works True -> False; quay streets 5 -> 0; buildings 129 -> 178; housed 400 -> 400 of 400; street m 2382 -> 1184; market moved 0.0 m; landing False -> False
+w532187_2048.jsonl: seed 532187 2048x1311: settlements 43, laid 43
+  off against base (the switch forced off is the tree before the change): 0 towns differ []
+  on against off: 0 towns differ []
+  housed p10 %: base 98.3 off 98.3 on 98.3; towns with harbour works: base 35 off 35 on 35
+  badged harbours (the map's badge, `coastal`): off 5 on 5; badged with works: off 5 on 5
+w483920_384.jsonl: seed 483920 384x288: settlements 236, laid 236
+  off against base (the switch forced off is the tree before the change): 0 towns differ []
+  on against off: 0 towns differ []
+  housed p10 %: base 95.0 off 95.0 on 95.0; towns with harbour works: base 143 off 143 on 143
+  badged harbours (the map's badge, `coastal`): off 6 on 6; badged with works: off 6 on 6
+w532187_384.jsonl: seed 532187 384x288: settlements 34, laid 34
+  off against base (the switch forced off is the tree before the change): 0 towns differ []
+  on against off: 0 towns differ []
+  housed p10 %: base 97.5 off 97.5 on 97.5; towns with harbour works: base 32 off 32 on 32
+  badged harbours (the map's badge, `coastal`): off 10 on 10; badged with works: off 10 on 10

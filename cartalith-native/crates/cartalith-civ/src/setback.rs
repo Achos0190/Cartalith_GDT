@@ -17,6 +17,9 @@
 //! `urban_coast_any_sea` on (owner Ruling IY item 2, 2026-12-06) one holding any sea where it stands within the
 //! rule's 600 m cap of the box centre ([`sliver_coastal`]).
 //!
+//! **Harbour works within reach** (`SetbackCtx::harbour_reach`, `urban_harbour_reach`, owner Ruling IZ item 2,
+//! 2026-12-06) is carried here as the setback's other riders are; it reads no field of this module.
+//!
 //! Lakes are excluded (research Q5): the sea is the open water that is not a lake. Must never read a field of the
 //! wrong size (it answers no flag there), and must never be the only test: `cartalith_urban::setback` decides.
 
@@ -94,6 +97,10 @@ pub struct SetbackFields {
     /// ([`sliver_coastal`]). Off: only a box over 2 % sea (Ruling HS). The badge, ports and the site kind keep
     /// their 2 % test either way.
     pub any_sea: bool,
+    /// `urban_harbour_reach` (Ruling IZ item 2): harbour works are laid only where the harbour point is within
+    /// walking reach of the market (`SetbackCtx::harbour_reach`, `cartalith_urban::setback::HARBOUR_WALK_M`). Off:
+    /// the reference, which asks no distance.
+    pub harbour_reach: bool,
 }
 
 /// The setback's switches as the host hands them to [`SetbackFields::build`], named so no two can be swapped in a
@@ -112,6 +119,8 @@ pub struct SetbackSwitches {
     pub landing: bool,
     /// `urban_coast_any_sea` (Ruling IY item 2).
     pub any_sea: bool,
+    /// `urban_harbour_reach` (Ruling IZ item 2).
+    pub harbour_reach: bool,
 }
 
 impl SetbackFields {
@@ -140,7 +149,7 @@ impl SetbackFields {
         let wetland = crate::build_wetland_mask(classification, field, rainfall, &soil_slope, sea);
         let flow_hi = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
         let landform = cartalith_terrain::landform::build_landform_field(field, Some(temperature), Some(rainfall), Some(flow), gw, gh, sea, flow_hi);
-        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge, coarse_terrace: sw.coarse_terrace, landing: sw.landing, any_sea: sw.any_sea }
+        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge, coarse_terrace: sw.coarse_terrace, landing: sw.landing, any_sea: sw.any_sea, harbour_reach: sw.harbour_reach }
     }
 }
 
@@ -317,6 +326,7 @@ pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64,
         fine: fine_grid(cell_world_m),
         coarse_walk: f.coarse_terrace,
         landing: f.landing,
+        harbour_reach: f.harbour_reach,
         mw,
         mh,
         cell_m: c,

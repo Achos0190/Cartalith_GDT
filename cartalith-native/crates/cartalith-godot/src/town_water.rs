@@ -121,7 +121,7 @@ pub(crate) fn build_town_water(i: &WaterIn) -> Option<std::sync::Arc<DrawnWater>
 /// a `WorldParams` field becomes a setback switch, read by [`WorldGen::setback_fields`], its cache key and the
 /// markers' job (`bank_site::BankSnap::warm`), so the three cannot disagree. Must never read a switch from anywhere else.
 pub(crate) fn setback_switches(p: &cartalith_engine::WorldParams) -> cartalith_civ::setback::SetbackSwitches {
-    cartalith_civ::setback::SetbackSwitches { coast: p.urban_coastal_setback, river: p.urban_floodplain_setback, sheltered_surge: p.urban_sheltered_surge, coarse_terrace: p.urban_coarse_terrace, landing: p.urban_landing, any_sea: p.urban_coast_any_sea }
+    cartalith_civ::setback::SetbackSwitches { coast: p.urban_coastal_setback, river: p.urban_floodplain_setback, sheltered_surge: p.urban_sheltered_surge, coarse_terrace: p.urban_coarse_terrace, landing: p.urban_landing, any_sea: p.urban_coast_any_sea, harbour_reach: p.urban_harbour_reach }
 }
 
 impl WorldGen {
@@ -222,6 +222,7 @@ mod tests {
         assert_eq!(on(|p| p.urban_coarse_terrace = true), S { coarse_terrace: true, ..S::default() });
         assert_eq!(on(|p| p.urban_landing = true), S { landing: true, ..S::default() });
         assert_eq!(on(|p| p.urban_coast_any_sea = true), S { any_sea: true, ..S::default() });
+        assert_eq!(on(|p| p.urban_harbour_reach = true), S { harbour_reach: true, ..S::default() });
     }
 
     use super::*;

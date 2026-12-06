@@ -1,0 +1,1 @@
+rebased onto main at 49b7e025, seed 483920 at 2048 x 1311 (rebased.sh): settlements 246; on against off differ: [136, 149]; off against the pre-rebase off arm: 0 towns differ

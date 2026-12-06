@@ -1,0 +1,28 @@
+running 1 test
+test town_river_census::cs0_hazard_census ... CS0 params from the dump's header: 178 of 178 set
+CS0 seed 483920 at 2048x1311: 246 settlements; cell heights differing from the probe's: 0; sea 0.4200, peak 5407 m, 390.6 m a cell, lattice 8 m
+CS0 checks: box-to-grid transform vs the census's market offset, worst 0.00 m; lattice sea vs DrawnWater here: 0 of 1307763 samples differ
+CS0 coast seed 483920 at 2048: towns 66; classes a 14 b 41 c 3 d 8 (c with safe ground in the cap: 3); with a reason (the rule moves the core, or holds it back) 17, of them the rule moves the core 10; reasons [surge, cliff, marsh/flood] [6, 3, 7]; height reason splits the land within the cap 57; cell fields vary within the cap 31
+CS0 coast sweep H 4 m: a 14 b 41 c 3 d 8
+CS0 coast sweep H 6 m: a 14 b 28 c 16 d 8
+CS0 coast sweep H 8 m: a 16 b 15 c 29 d 6
+CS0 coast sweep H 4 m, input 1 (no surge band on a sheltered shore): a 14 b 41 c 3 d 8
+CS0 coast sweep H 6 m, input 1 (no surge band on a sheltered shore): a 14 b 28 c 16 d 8
+CS0 coast sweep H 8 m, input 1 (no surge band on a sheltered shore): a 16 b 15 c 29 d 6
+HS coast seed 483920 at 2048: recorded set-back towns 17; set back without a reason 10 ["#29 460 m", "#129 1076 m", "#134 898 m", "#136 815 m", "#149 761 m", "#166 864 m", "#184 1024 m", "#215 955 m", "#219 891 m", "#233 1024 m"]; body past its setback + 23 m 0 []; housing guard refusals 2
+IX coast seed 483920 at 2048: landings 54, longest walk 2.7 min; hards 0, hard's water end over 23 m from the drawn sea 0 []; set back without a reason with the sea past the 600 m cap 9 of 10
+CS0 coast market to the water, m: n 66 min 12 p10 84 median 93 p90 864 max 1076; in-box relief, m: n 66 min 7 p10 36 median 80 p90 188 max 500
+CS0 coast, section 3.2 input 1 (no surge band on a sheltered shore): a 14 b 41 c 3 d 8
+CS0 river seed 483920 at 2048: towns 186; classes a 10 b 73 c 52 d 51 (c with safe ground in the cap: 39); with a reason (the rule moves the core, or holds it back) 72, of them the rule moves the core 64; reasons [floodplain, -, wetland] [51, 0, 43]; height reason splits the land within the cap 164; cell fields vary within the cap 146
+CS0 river sweep H 2 m: a 10 b 73 c 52 d 51
+CS0 river sweep H 4 m: a 11 b 70 c 55 d 50
+CS0 river sweep H 8 m: a 11 b 66 c 59 d 50
+HS river seed 483920 at 2048: recorded set-back towns 53; set back without a reason 10 ["#17 200 m", "#24 331 m", "#37 377 m", "#119 315 m", "#137 823 m", "#150 443 m", "#157 228 m", "#169 488 m", "#176 194 m", "#208 194 m"]; body past its setback + 23 m 0 []; housing guard refusals 0
+IX river seed 483920 at 2048: landings 50, longest walk 6.0 min
+CS0 river market to the water, m: n 186 min 20 p10 32 median 37 p90 347 max 823; in-box relief, m: n 186 min 0 p10 14 median 130 p90 656 max 775
+CS0 river, section 3.4's terrace walk at H_FLOOD 2 m: applies to 46, a terrace found 15; distance from the market, m: n 15 min 4 p10 4 median 28 p90 472 max 476
+CS0 river, section 3.4's terrace walk at H_FLOOD 4 m: applies to 46, a terrace found 12; distance from the market, m: n 12 min 4 p10 16 median 72 p90 256 max 328
+CS0 river, section 3.4's terrace walk at H_FLOOD 8 m: applies to 46, a terrace found 12; distance from the market, m: n 12 min 16 p10 32 median 180 p90 444 max 476
+CS0 quays: 37, over 23 m from the drawn sea 9; quay gap, m: n 37 min 7 p10 14 median 20 p90 583 max 1024; badged harbours with sea in the box: 10, nearest street or building over 23 m 2, with harbour works 10 (works over it 6), nearest street, building, harbour works or hard's end over it (the 23 m reading before Ruling IY) 2; B-FK1 restated, over 54 m: 2
+ok
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1574 filtered out; finished in 8.53s

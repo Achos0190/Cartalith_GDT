@@ -1,0 +1,236 @@
+runs/base/w483920_2048.jsonl: seed 483920 2048x1311: laid 246, with harbour works 178
+  site river/riverthrough: 132 works; market to works m: min 29 median 425 p90 638 max 996; over 600 m: 22
+  site coast/bay: 43 works; market to works m: min 45 median 60 p90 109 max 222; over 600 m: 0
+  site landlocked: 3 works; market to works m: min 54 median 730 p90 782 max 782; over 600 m: 2
+  #4 hamlet site river badged False market->works 996 m housed 400/400 buildings 170 setback [set back 445 m (floodplain)] landing no
+  #52 hamlet site river badged False market->works 925 m housed 400/400 buildings 171 setback [set back 478 m (floodplain)] landing no
+  #119 hamlet site riverthrough badged False market->works 905 m housed 400/400 buildings 188 setback [-] landing yes
+  #137 hamlet site riverthrough badged False market->works 853 m housed 400/400 buildings 170 setback [-] landing yes
+  #216 hamlet site river badged False market->works 815 m housed 390/400 buildings 152 setback [-] landing no
+  #54 hamlet site river badged False market->works 793 m housed 400/400 buildings 165 setback [set back 478 m (floodplain)] landing yes
+  #136 hamlet site landlocked badged False market->works 782 m housed 400/400 buildings 109 setback [-] landing no
+  #149 hamlet site landlocked badged False market->works 730 m housed 400/400 buildings 129 setback [-] landing no
+  #31 hamlet site river badged False market->works 728 m housed 400/400 buildings 127 setback [-] landing no
+  #21 city site river badged False market->works 722 m housed 10930/8757 buildings 2220 setback [set back 332 m (floodplain)] landing yes
+  #23 village site river badged False market->works 719 m housed 489/487 buildings 183 setback [-] landing no
+  #204 hamlet site river badged False market->works 674 m housed 400/400 buildings 167 setback [set back 372 m (floodplain)] landing yes
+  #169 hamlet site riverthrough badged False market->works 663 m housed 400/400 buildings 164 setback [set back 51 m (storm surge)] landing yes
+  #144 hamlet site river badged False market->works 662 m housed 312/400 buildings 111 setback [-] landing no
+  #115 hamlet site river badged False market->works 645 m housed 395/400 buildings 161 setback [-] landing no
+  #76 hamlet site river badged False market->works 638 m housed 395/400 buildings 179 setback [set back 559 m (floodplain)] landing yes
+  #80 hamlet site river badged False market->works 635 m housed 395/400 buildings 172 setback [set back 579 m (floodplain)] landing yes
+  #195 hamlet site river badged False market->works 631 m housed 400/400 buildings 149 setback [-] landing no
+  #101 hamlet site river badged False market->works 628 m housed 400/400 buildings 103 setback [-] landing no
+  #20 hamlet site river badged False market->works 627 m housed 499/400 buildings 186 setback [set back 572 m (floodplain)] landing yes
+  #28 hamlet site river badged False market->works 609 m housed 400/400 buildings 191 setback [set back 395 m (floodplain)] landing yes
+  #150 hamlet site riverthrough badged False market->works 607 m housed 400/400 buildings 150 setback [-] landing yes
+  #82 hamlet site river badged False market->works 605 m housed 400/400 buildings 129 setback [-] landing no
+  #157 hamlet site riverthrough badged False market->works 602 m housed 395/400 buildings 167 setback [-] landing yes
+  #73 hamlet site river badged False market->works 581 m housed 400/400 buildings 136 setback [-] landing no
+  badged coastal towns without works: []
+runs/base/w532187_2048.jsonl: seed 532187 2048x1311: laid 43, with harbour works 35
+  site river/riverthrough: 33 works; market to works m: min 28 median 314 p90 743 max 990; over 600 m: 6
+  site coast/bay: 2 works; market to works m: min 2 median 43 p90 43 max 43; over 600 m: 0
+  #6 hamlet site river badged False market->works 990 m housed 400/400 buildings 163 setback [set back 400 m (floodplain)] landing no
+  #7 capital site river badged False market->works 861 m housed 19672/20000 buildings 4624 setback [set back 661 m (floodplain)] landing yes
+  #4 hamlet site river badged False market->works 753 m housed 400/400 buildings 189 setback [set back 539 m (floodplain)] landing yes
+  #18 hamlet site river badged False market->works 743 m housed 400/400 buildings 162 setback [set back 490 m (floodplain)] landing no
+  #0 capital site river badged False market->works 732 m housed 16645/20000 buildings 3639 setback [set back 371 m (floodplain)] landing yes
+  #32 hamlet site river badged False market->works 630 m housed 400/400 buildings 97 setback [-] landing no
+  #20 village site river badged False market->works 578 m housed 624/628 buildings 235 setback [-] landing no
+  #19 hamlet site river badged False market->works 573 m housed 400/400 buildings 173 setback [-] landing no
+  #10 village site river badged False market->works 563 m housed 634/645 buildings 271 setback [set back 528 m (floodplain)] landing yes
+  #14 village site river badged False market->works 521 m housed 546/544 buildings 216 setback [set back 465 m (floodplain)] landing yes
+  #11 town site river badged False market->works 495 m housed 2148/1868 buildings 456 setback [no terrace in reach (floodplain)] landing no
+  #25 town site river badged False market->works 457 m housed 2678/1948 buildings 518 setback [no terrace in reach (floodplain)] landing no
+  #35 town site river badged False market->works 447 m housed 2527/2307 buildings 561 setback [-] landing no
+  #5 city site riverthrough badged True market->works 406 m housed 11097/9187 buildings 2432 setback [set back 152 m (its roads' bank)] landing no
+  #1 city site river badged False market->works 396 m housed 9038/8860 buildings 1999 setback [no terrace in reach (floodplain)] landing no
+  #16 village site river badged False market->works 360 m housed 520/558 buildings 219 setback [set back 134 m (floodplain)] landing yes
+  #2 town site river badged False market->works 314 m housed 3214/2486 buildings 721 setback [set back 517 m (floodplain)] landing yes
+  #15 hamlet site river badged False market->works 294 m housed 400/400 buildings 142 setback [-] landing no
+  #9 hamlet site river badged False market->works 294 m housed 400/400 buildings 117 setback [no terrace in reach (floodplain)] landing no
+  #17 hamlet site river badged False market->works 270 m housed 400/400 buildings 150 setback [-] landing no
+  #24 hamlet site river badged False market->works 262 m housed 400/400 buildings 174 setback [set back 165 m (floodplain)] landing yes
+  #22 hamlet site river badged False market->works 256 m housed 312/400 buildings 126 setback [no terrace in reach (floodplain)] landing no
+  #12 hamlet site river badged False market->works 225 m housed 400/400 buildings 150 setback [-] landing no
+  #8 village site river badged False market->works 213 m housed 510/509 buildings 160 setback [no terrace in reach (floodplain)] landing no
+  #36 hamlet site river badged False market->works 207 m housed 400/400 buildings 113 setback [set back 139 m (floodplain)] landing yes
+  badged coastal towns without works: []
+runs/base/w483920_384.jsonl: seed 483920 384x288: laid 236, with harbour works 143
+  site river/riverthrough: 137 works; market to works m: min 12 median 443 p90 1143 max 1496; over 600 m: 54
+  site coast/bay: 5 works; market to works m: min 8 median 88 p90 210 max 210; over 600 m: 0
+  site landlocked: 1 works; market to works m: min 6 median 6 p90 6 max 6; over 600 m: 0
+  #48 hamlet site river badged False market->works 1496 m housed 400/400 buildings 172 setback [no terrace in reach (floodplain)] landing no
+  #42 hamlet site river badged False market->works 1483 m housed 307/400 buildings 116 setback [-] landing no
+  #52 hamlet site river badged False market->works 1450 m housed 400/400 buildings 143 setback [no terrace in reach (floodplain)] landing no
+  #51 hamlet site river badged False market->works 1424 m housed 400/400 buildings 163 setback [no terrace in reach (floodplain)] landing no
+  #7 hamlet site river badged False market->works 1358 m housed 400/400 buildings 149 setback [-] landing no
+  #76 hamlet site river badged False market->works 1355 m housed 400/400 buildings 159 setback [-] landing no
+  #215 hamlet site river badged False market->works 1256 m housed 400/400 buildings 130 setback [no terrace in reach (floodplain)] landing no
+  #12 city site river badged False market->works 1225 m housed 10681/8237 buildings 2370 setback [no terrace in reach (floodplain)] landing no
+  #105 hamlet site river badged False market->works 1220 m housed 400/400 buildings 145 setback [no terrace in reach (floodplain)] landing no
+  #4 capital site river badged False market->works 1214 m housed 19921/20000 buildings 4132 setback [no terrace in reach (floodplain)] landing no
+  #78 hamlet site river badged False market->works 1213 m housed 400/400 buildings 164 setback [no terrace in reach (floodplain)] landing no
+  #59 hamlet site river badged False market->works 1208 m housed 260/400 buildings 73 setback [no terrace in reach (floodplain)] landing no
+  #121 hamlet site river badged False market->works 1171 m housed 400/400 buildings 151 setback [-] landing no
+  #91 hamlet site river badged False market->works 1143 m housed 400/400 buildings 172 setback [no terrace in reach (floodplain)] landing no
+  #50 hamlet site river badged False market->works 1137 m housed 400/400 buildings 167 setback [no terrace in reach (floodplain)] landing no
+  #86 hamlet site river badged False market->works 1107 m housed 400/400 buildings 150 setback [no terrace in reach (floodplain)] landing no
+  #36 hamlet site river badged False market->works 1102 m housed 400/400 buildings 151 setback [no terrace in reach (floodplain)] landing no
+  #3 village site river badged False market->works 1094 m housed 484/482 buildings 155 setback [no terrace in reach (floodplain)] landing no
+  #113 hamlet site river badged False market->works 1058 m housed 400/400 buildings 158 setback [set back 397 m (floodplain)] landing yes
+  #182 hamlet site river badged False market->works 1057 m housed 400/400 buildings 133 setback [no terrace in reach (floodplain)] landing no
+  #67 hamlet site river badged False market->works 1056 m housed 400/400 buildings 154 setback [-] landing no
+  #22 hamlet site riverthrough badged True market->works 1044 m housed 400/400 buildings 160 setback [-] landing no
+  #14 capital site river badged False market->works 1041 m housed 22313/20000 buildings 4748 setback [-] landing no
+  #10 hamlet site river badged False market->works 1035 m housed 400/400 buildings 157 setback [-] landing no
+  #106 hamlet site river badged False market->works 1023 m housed 400/400 buildings 154 setback [no terrace in reach (floodplain)] landing no
+  badged coastal towns without works: []
+runs/base/w532187_384.jsonl: seed 532187 384x288: laid 34, with harbour works 32
+  site river/riverthrough: 28 works; market to works m: min 28 median 615 p90 1295 max 1619; over 600 m: 14
+  site coast/bay: 4 works; market to works m: min 2 median 94 p90 94 max 94; over 600 m: 0
+  #12 hamlet site river badged False market->works 1619 m housed 400/400 buildings 175 setback [no terrace in reach (floodplain)] landing no
+  #1 village site river badged False market->works 1343 m housed 593/589 buildings 206 setback [no terrace in reach (floodplain)] landing no
+  #23 village site river badged False market->works 1295 m housed 504/503 buildings 208 setback [-] landing no
+  #27 hamlet site river badged False market->works 1277 m housed 400/400 buildings 140 setback [no terrace in reach (floodplain)] landing no
+  #8 village site river badged False market->works 1041 m housed 510/506 buildings 209 setback [-] landing no
+  #17 city site river badged False market->works 1038 m housed 12475/7722 buildings 2818 setback [set back 672 m (floodplain)] landing yes
+  #4 town site river badged False market->works 942 m housed 26/2564 buildings 5 setback [-] landing no
+  #26 hamlet site river badged False market->works 852 m housed 400/400 buildings 168 setback [no terrace in reach (floodplain)] landing no
+  #21 hamlet site river badged False market->works 663 m housed 400/400 buildings 173 setback [-] landing no
+  #0 capital site riverthrough badged True market->works 657 m housed 16598/20000 buildings 3610 setback [set back 660 m (floodplain)] landing no
+  #9 hamlet site river badged False market->works 644 m housed 400/400 buildings 152 setback [no terrace in reach (floodplain)] landing no
+  #16 hamlet site river badged False market->works 620 m housed 400/400 buildings 95 setback [no terrace in reach (floodplain)] landing no
+  #15 hamlet site river badged False market->works 615 m housed 364/400 buildings 112 setback [no terrace in reach (floodplain)] landing no
+  #30 hamlet site river badged False market->works 615 m housed 400/400 buildings 157 setback [-] landing no
+  #11 village site river badged False market->works 596 m housed 494/498 buildings 164 setback [no terrace in reach (floodplain)] landing no
+  #14 hamlet site river badged False market->works 552 m housed 390/400 buildings 139 setback [no terrace in reach (floodplain)] landing no
+  #19 hamlet site riverthrough badged True market->works 487 m housed 400/400 buildings 160 setback [no terrace in reach (floodplain)] landing no
+  #2 city site river badged False market->works 475 m housed 11310/9906 buildings 2560 setback [no terrace in reach (floodplain)] landing no
+  #22 hamlet site river badged False market->works 428 m housed 499/400 buildings 139 setback [set back 605 m (floodplain)] landing no
+  #7 hamlet site riverthrough badged True market->works 363 m housed 395/400 buildings 143 setback [no terrace in reach (floodplain)] landing no
+  #28 town site riverthrough badged True market->works 324 m housed 2298/2250 buildings 530 setback [-] landing no
+  #29 hamlet site river badged False market->works 301 m housed 400/400 buildings 120 setback [no terrace in reach (floodplain)] landing no
+  #25 hamlet site riverthrough badged True market->works 264 m housed 400/400 buildings 91 setback [-] landing no
+  #31 hamlet site river badged False market->works 202 m housed 400/400 buildings 110 setback [set back 346 m (floodplain)] landing yes
+  #24 hamlet site river badged False market->works 143 m housed 400/400 buildings 126 setback [-] landing no
+  badged coastal towns without works: []
+runs/on/w483920_2048.jsonl: seed 483920 2048x1311: laid 246, with harbour works 176
+  site river/riverthrough: 132 works; market to works m: min 29 median 425 p90 638 max 996; over 600 m: 22
+  site coast/bay: 43 works; market to works m: min 45 median 60 p90 109 max 222; over 600 m: 0
+  site landlocked: 1 works; market to works m: min 54 median 54 p90 54 max 54; over 600 m: 0
+  #4 hamlet site river badged False market->works 996 m housed 400/400 buildings 170 setback [set back 445 m (floodplain)] landing no
+  #52 hamlet site river badged False market->works 925 m housed 400/400 buildings 171 setback [set back 478 m (floodplain)] landing no
+  #119 hamlet site riverthrough badged False market->works 905 m housed 400/400 buildings 188 setback [-] landing yes
+  #137 hamlet site riverthrough badged False market->works 853 m housed 400/400 buildings 170 setback [-] landing yes
+  #216 hamlet site river badged False market->works 815 m housed 390/400 buildings 152 setback [-] landing no
+  #54 hamlet site river badged False market->works 793 m housed 400/400 buildings 165 setback [set back 478 m (floodplain)] landing yes
+  #31 hamlet site river badged False market->works 728 m housed 400/400 buildings 127 setback [-] landing no
+  #21 city site river badged False market->works 722 m housed 10930/8757 buildings 2220 setback [set back 332 m (floodplain)] landing yes
+  #23 village site river badged False market->works 719 m housed 489/487 buildings 183 setback [-] landing no
+  #204 hamlet site river badged False market->works 674 m housed 400/400 buildings 167 setback [set back 372 m (floodplain)] landing yes
+  #169 hamlet site riverthrough badged False market->works 663 m housed 400/400 buildings 164 setback [set back 51 m (storm surge)] landing yes
+  #144 hamlet site river badged False market->works 662 m housed 312/400 buildings 111 setback [-] landing no
+  #115 hamlet site river badged False market->works 645 m housed 395/400 buildings 161 setback [-] landing no
+  #76 hamlet site river badged False market->works 638 m housed 395/400 buildings 179 setback [set back 559 m (floodplain)] landing yes
+  #80 hamlet site river badged False market->works 635 m housed 395/400 buildings 172 setback [set back 579 m (floodplain)] landing yes
+  #195 hamlet site river badged False market->works 631 m housed 400/400 buildings 149 setback [-] landing no
+  #101 hamlet site river badged False market->works 628 m housed 400/400 buildings 103 setback [-] landing no
+  #20 hamlet site river badged False market->works 627 m housed 499/400 buildings 186 setback [set back 572 m (floodplain)] landing yes
+  #28 hamlet site river badged False market->works 609 m housed 400/400 buildings 191 setback [set back 395 m (floodplain)] landing yes
+  #150 hamlet site riverthrough badged False market->works 607 m housed 400/400 buildings 150 setback [-] landing yes
+  #82 hamlet site river badged False market->works 605 m housed 400/400 buildings 129 setback [-] landing no
+  #157 hamlet site riverthrough badged False market->works 602 m housed 395/400 buildings 167 setback [-] landing yes
+  #73 hamlet site river badged False market->works 581 m housed 400/400 buildings 136 setback [-] landing no
+  #24 hamlet site riverthrough badged True market->works 580 m housed 400/400 buildings 172 setback [set back 77 m (marsh or flood)] landing yes
+  #179 hamlet site river badged False market->works 569 m housed 395/400 buildings 91 setback [set back 400 m (floodplain)] landing yes
+  badged coastal towns without works: []
+runs/on/w532187_2048.jsonl: seed 532187 2048x1311: laid 43, with harbour works 35
+  site river/riverthrough: 33 works; market to works m: min 28 median 314 p90 743 max 990; over 600 m: 6
+  site coast/bay: 2 works; market to works m: min 2 median 43 p90 43 max 43; over 600 m: 0
+  #6 hamlet site river badged False market->works 990 m housed 400/400 buildings 163 setback [set back 400 m (floodplain)] landing no
+  #7 capital site river badged False market->works 861 m housed 19672/20000 buildings 4624 setback [set back 661 m (floodplain)] landing yes
+  #4 hamlet site river badged False market->works 753 m housed 400/400 buildings 189 setback [set back 539 m (floodplain)] landing yes
+  #18 hamlet site river badged False market->works 743 m housed 400/400 buildings 162 setback [set back 490 m (floodplain)] landing no
+  #0 capital site river badged False market->works 732 m housed 16645/20000 buildings 3639 setback [set back 371 m (floodplain)] landing yes
+  #32 hamlet site river badged False market->works 630 m housed 400/400 buildings 97 setback [-] landing no
+  #20 village site river badged False market->works 578 m housed 624/628 buildings 235 setback [-] landing no
+  #19 hamlet site river badged False market->works 573 m housed 400/400 buildings 173 setback [-] landing no
+  #10 village site river badged False market->works 563 m housed 634/645 buildings 271 setback [set back 528 m (floodplain)] landing yes
+  #14 village site river badged False market->works 521 m housed 546/544 buildings 216 setback [set back 465 m (floodplain)] landing yes
+  #11 town site river badged False market->works 495 m housed 2148/1868 buildings 456 setback [no terrace in reach (floodplain)] landing no
+  #25 town site river badged False market->works 457 m housed 2678/1948 buildings 518 setback [no terrace in reach (floodplain)] landing no
+  #35 town site river badged False market->works 447 m housed 2527/2307 buildings 561 setback [-] landing no
+  #5 city site riverthrough badged True market->works 406 m housed 11097/9187 buildings 2432 setback [set back 152 m (its roads' bank)] landing no
+  #1 city site river badged False market->works 396 m housed 9038/8860 buildings 1999 setback [no terrace in reach (floodplain)] landing no
+  #16 village site river badged False market->works 360 m housed 520/558 buildings 219 setback [set back 134 m (floodplain)] landing yes
+  #2 town site river badged False market->works 314 m housed 3214/2486 buildings 721 setback [set back 517 m (floodplain)] landing yes
+  #15 hamlet site river badged False market->works 294 m housed 400/400 buildings 142 setback [-] landing no
+  #9 hamlet site river badged False market->works 294 m housed 400/400 buildings 117 setback [no terrace in reach (floodplain)] landing no
+  #17 hamlet site river badged False market->works 270 m housed 400/400 buildings 150 setback [-] landing no
+  #24 hamlet site river badged False market->works 262 m housed 400/400 buildings 174 setback [set back 165 m (floodplain)] landing yes
+  #22 hamlet site river badged False market->works 256 m housed 312/400 buildings 126 setback [no terrace in reach (floodplain)] landing no
+  #12 hamlet site river badged False market->works 225 m housed 400/400 buildings 150 setback [-] landing no
+  #8 village site river badged False market->works 213 m housed 510/509 buildings 160 setback [no terrace in reach (floodplain)] landing no
+  #36 hamlet site river badged False market->works 207 m housed 400/400 buildings 113 setback [set back 139 m (floodplain)] landing yes
+  badged coastal towns without works: []
+runs/on/w483920_384.jsonl: seed 483920 384x288: laid 236, with harbour works 143
+  site river/riverthrough: 137 works; market to works m: min 12 median 443 p90 1143 max 1496; over 600 m: 54
+  site coast/bay: 5 works; market to works m: min 8 median 88 p90 210 max 210; over 600 m: 0
+  site landlocked: 1 works; market to works m: min 6 median 6 p90 6 max 6; over 600 m: 0
+  #48 hamlet site river badged False market->works 1496 m housed 400/400 buildings 172 setback [no terrace in reach (floodplain)] landing no
+  #42 hamlet site river badged False market->works 1483 m housed 307/400 buildings 116 setback [-] landing no
+  #52 hamlet site river badged False market->works 1450 m housed 400/400 buildings 143 setback [no terrace in reach (floodplain)] landing no
+  #51 hamlet site river badged False market->works 1424 m housed 400/400 buildings 163 setback [no terrace in reach (floodplain)] landing no
+  #7 hamlet site river badged False market->works 1358 m housed 400/400 buildings 149 setback [-] landing no
+  #76 hamlet site river badged False market->works 1355 m housed 400/400 buildings 159 setback [-] landing no
+  #215 hamlet site river badged False market->works 1256 m housed 400/400 buildings 130 setback [no terrace in reach (floodplain)] landing no
+  #12 city site river badged False market->works 1225 m housed 10681/8237 buildings 2370 setback [no terrace in reach (floodplain)] landing no
+  #105 hamlet site river badged False market->works 1220 m housed 400/400 buildings 145 setback [no terrace in reach (floodplain)] landing no
+  #4 capital site river badged False market->works 1214 m housed 19921/20000 buildings 4132 setback [no terrace in reach (floodplain)] landing no
+  #78 hamlet site river badged False market->works 1213 m housed 400/400 buildings 164 setback [no terrace in reach (floodplain)] landing no
+  #59 hamlet site river badged False market->works 1208 m housed 260/400 buildings 73 setback [no terrace in reach (floodplain)] landing no
+  #121 hamlet site river badged False market->works 1171 m housed 400/400 buildings 151 setback [-] landing no
+  #91 hamlet site river badged False market->works 1143 m housed 400/400 buildings 172 setback [no terrace in reach (floodplain)] landing no
+  #50 hamlet site river badged False market->works 1137 m housed 400/400 buildings 167 setback [no terrace in reach (floodplain)] landing no
+  #86 hamlet site river badged False market->works 1107 m housed 400/400 buildings 150 setback [no terrace in reach (floodplain)] landing no
+  #36 hamlet site river badged False market->works 1102 m housed 400/400 buildings 151 setback [no terrace in reach (floodplain)] landing no
+  #3 village site river badged False market->works 1094 m housed 484/482 buildings 155 setback [no terrace in reach (floodplain)] landing no
+  #113 hamlet site river badged False market->works 1058 m housed 400/400 buildings 158 setback [set back 397 m (floodplain)] landing yes
+  #182 hamlet site river badged False market->works 1057 m housed 400/400 buildings 133 setback [no terrace in reach (floodplain)] landing no
+  #67 hamlet site river badged False market->works 1056 m housed 400/400 buildings 154 setback [-] landing no
+  #22 hamlet site riverthrough badged True market->works 1044 m housed 400/400 buildings 160 setback [-] landing no
+  #14 capital site river badged False market->works 1041 m housed 22313/20000 buildings 4748 setback [-] landing no
+  #10 hamlet site river badged False market->works 1035 m housed 400/400 buildings 157 setback [-] landing no
+  #106 hamlet site river badged False market->works 1023 m housed 400/400 buildings 154 setback [no terrace in reach (floodplain)] landing no
+  badged coastal towns without works: []
+runs/on/w532187_384.jsonl: seed 532187 384x288: laid 34, with harbour works 32
+  site river/riverthrough: 28 works; market to works m: min 28 median 615 p90 1295 max 1619; over 600 m: 14
+  site coast/bay: 4 works; market to works m: min 2 median 94 p90 94 max 94; over 600 m: 0
+  #12 hamlet site river badged False market->works 1619 m housed 400/400 buildings 175 setback [no terrace in reach (floodplain)] landing no
+  #1 village site river badged False market->works 1343 m housed 593/589 buildings 206 setback [no terrace in reach (floodplain)] landing no
+  #23 village site river badged False market->works 1295 m housed 504/503 buildings 208 setback [-] landing no
+  #27 hamlet site river badged False market->works 1277 m housed 400/400 buildings 140 setback [no terrace in reach (floodplain)] landing no
+  #8 village site river badged False market->works 1041 m housed 510/506 buildings 209 setback [-] landing no
+  #17 city site river badged False market->works 1038 m housed 12475/7722 buildings 2818 setback [set back 672 m (floodplain)] landing yes
+  #4 town site river badged False market->works 942 m housed 26/2564 buildings 5 setback [-] landing no
+  #26 hamlet site river badged False market->works 852 m housed 400/400 buildings 168 setback [no terrace in reach (floodplain)] landing no
+  #21 hamlet site river badged False market->works 663 m housed 400/400 buildings 173 setback [-] landing no
+  #0 capital site riverthrough badged True market->works 657 m housed 16598/20000 buildings 3610 setback [set back 660 m (floodplain)] landing no
+  #9 hamlet site river badged False market->works 644 m housed 400/400 buildings 152 setback [no terrace in reach (floodplain)] landing no
+  #16 hamlet site river badged False market->works 620 m housed 400/400 buildings 95 setback [no terrace in reach (floodplain)] landing no
+  #15 hamlet site river badged False market->works 615 m housed 364/400 buildings 112 setback [no terrace in reach (floodplain)] landing no
+  #30 hamlet site river badged False market->works 615 m housed 400/400 buildings 157 setback [-] landing no
+  #11 village site river badged False market->works 596 m housed 494/498 buildings 164 setback [no terrace in reach (floodplain)] landing no
+  #14 hamlet site river badged False market->works 552 m housed 390/400 buildings 139 setback [no terrace in reach (floodplain)] landing no
+  #19 hamlet site riverthrough badged True market->works 487 m housed 400/400 buildings 160 setback [no terrace in reach (floodplain)] landing no
+  #2 city site river badged False market->works 475 m housed 11310/9906 buildings 2560 setback [no terrace in reach (floodplain)] landing no
+  #22 hamlet site river badged False market->works 428 m housed 499/400 buildings 139 setback [set back 605 m (floodplain)] landing no
+  #7 hamlet site riverthrough badged True market->works 363 m housed 395/400 buildings 143 setback [no terrace in reach (floodplain)] landing no
+  #28 town site riverthrough badged True market->works 324 m housed 2298/2250 buildings 530 setback [-] landing no
+  #29 hamlet site river badged False market->works 301 m housed 400/400 buildings 120 setback [no terrace in reach (floodplain)] landing no
+  #25 hamlet site riverthrough badged True market->works 264 m housed 400/400 buildings 91 setback [-] landing no
+  #31 hamlet site river badged False market->works 202 m housed 400/400 buildings 110 setback [set back 346 m (floodplain)] landing yes
+  #24 hamlet site river badged False market->works 143 m housed 400/400 buildings 126 setback [-] landing no
+  badged coastal towns without works: []

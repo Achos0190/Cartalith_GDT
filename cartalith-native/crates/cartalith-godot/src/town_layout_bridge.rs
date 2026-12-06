@@ -1175,6 +1175,8 @@ pub(crate) fn param_switches(p: &cartalith_engine::WorldParams) -> BTreeMap<Stri
         ("urban_coarse_terrace", sb_on && sb.coarse_terrace),
         // Ruling IY item 2: the same reading (it rides the setback's fields).
         ("urban_coast_any_sea", sb_on && sb.any_sea),
+        // Ruling IZ item 2: the same reading.
+        ("urban_harbour_reach", sb_on && sb.harbour_reach),
         ("urban_parallel_streets", p.urban_parallel_streets),
         ("urban_river_smooth", p.urban_river_smooth),
         ("urban_river_kind_map", p.urban_river_kind_map),

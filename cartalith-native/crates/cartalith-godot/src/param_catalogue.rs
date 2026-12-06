@@ -77,6 +77,7 @@ pub const EXCLUDED: &[&str] = &[
     "urban_coarse_terrace",
     "urban_sheltered_surge",
     "urban_coast_any_sea",
+    "urban_harbour_reach",
     "improved_agrarian_levy",
     "civ.jp_river_current_im",
     "civ.jp_hull_table_io",
@@ -350,7 +351,7 @@ pub fn regen(key: &str) -> Regen {
         Some(PipelineStage::Hydrology) => Regen::RefreshClimate,
         Some(PipelineStage::Climate) => Regen::RefreshSettlements,
         Some(_) => Regen::FullGenerate,
-        None if key == "civ.garrison_exposure_scale" || key == "labels_follow_lines" || key == "landmark_cultural_kinds" || key == "civ.loose_garrisons" || key == "civ.city_states" || key == "urban_wall_hug" || key == "urban_river_kind_map" || key == "urban_riverbank" || key == "urban_street_village" || key == "urban_market_scale" || key == "urban_harbour_front" || key == "urban_river_stretch" || key == "urban_burgage" || key == "urban_market_road_bank" || key == "urban_growth_water_widen" || key == "urban_town_bridge_search" || key == "urban_coastal_setback" || key == "urban_floodplain_setback" || key == "urban_river_smooth" || key == "urban_parallel_streets" || key == "urban_snap_inputs" || key == "urban_landing" || key == "urban_coarse_terrace" || key == "urban_sheltered_surge" || key == "urban_coast_any_sea" || key == "improved_agrarian_levy" || key == "name_unnamed_kinds" => Regen::Live,
+        None if key == "civ.garrison_exposure_scale" || key == "labels_follow_lines" || key == "landmark_cultural_kinds" || key == "civ.loose_garrisons" || key == "civ.city_states" || key == "urban_wall_hug" || key == "urban_river_kind_map" || key == "urban_riverbank" || key == "urban_street_village" || key == "urban_market_scale" || key == "urban_harbour_front" || key == "urban_river_stretch" || key == "urban_burgage" || key == "urban_market_road_bank" || key == "urban_growth_water_widen" || key == "urban_town_bridge_search" || key == "urban_coastal_setback" || key == "urban_floodplain_setback" || key == "urban_river_smooth" || key == "urban_parallel_streets" || key == "urban_snap_inputs" || key == "urban_landing" || key == "urban_coarse_terrace" || key == "urban_sheltered_surge" || key == "urban_coast_any_sea" || key == "urban_harbour_reach" || key == "improved_agrarian_levy" || key == "name_unnamed_kinds" => Regen::Live,
         None => Regen::FullGenerate,
     }
 }

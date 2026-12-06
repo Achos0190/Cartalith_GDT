@@ -155,6 +155,10 @@ fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
     // its centre, with `urban_coast_any_sea` on: its hash pins the sliver path
     // (`a_hamlet_with_a_sliver_of_sea_in_reach_is_coastal_to_the_rule`).
     out.push(("hamlet with a sliver of sea in reach", sliver_hamlet(true).1));
+    // Ruling IZ item 2 (rules v19): a hamlet whose box holds a cove past walking reach of its market, with
+    // `urban_harbour_reach` on: its hash pins a town left without harbour works
+    // (`a_hamlet_past_walking_reach_of_its_cove_lays_no_harbour_works`).
+    out.push(("hamlet with a cove out of reach", far_cove_hamlet(true)));
     out
 }
 
@@ -204,7 +208,7 @@ fn the_parallel_fixture_has_a_grain() {
 
 /// The hand-set fields of the setback fixture (see `fixtures`).
 fn setback_fields() -> crate::setback::SetbackFields {
-    crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M, sheltered_surge: false, coarse_terrace: false, landing: false, any_sea: false }
+    crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M, sheltered_surge: false, coarse_terrace: false, landing: false, any_sea: false, harbour_reach: false }
 }
 
 /// Protects: TL-0's bar: [`URBAN_RULES_VERSION`] and the twelve fixture towns' canonical hashes are committed literals
@@ -237,14 +241,16 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// v17 (2026-12-06, the coarse grid's housing guard) moves none of the fourteen: each is laid out on a fine grid.
 /// v18 (2026-12-06, Ruling IY item 2) moves none of the fourteen: it acts only with `urban_coast_any_sea` on, which
 /// none of their fields carry, and adds the fifteenth, a hamlet with a cove under 2 % of its box and the switch on.
+/// v19 (2026-12-06, Ruling IZ item 2) moves none of the fifteen: it acts only with `urban_harbour_reach` on, which
+/// none of their fields carry, and adds the sixteenth, a hamlet with a cove past walking reach and the switch on.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
 #[test]
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
-    let want: (u32, [(&str, &str); 15]) = (
-        18,
+    let want: (u32, [(&str, &str); 16]) = (
+        19,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -261,6 +267,7 @@ fn the_rules_version_and_fixture_hashes_are_pinned() {
             ("bank river town with snapped inputs", "59b3cf824351f084"),
             ("coastal hamlet with a hard", "19782738c7a62ad6"),
             ("hamlet with a sliver of sea in reach", "8c0e8ffe14628da8"),
+            ("hamlet with a cove out of reach", "d99f135cbab6fd02"),
         ],
     );
     assert_eq!((URBAN_RULES_VERSION, got.iter().map(|(n, h)| (*n, h.as_str())).collect::<Vec<_>>()), (want.0, want.1.to_vec()));
@@ -397,14 +404,14 @@ fn site_hash_moves_on_each_world_input() {
     assert_ne!(site_hash(&c), h2, "a primary-path point");
 }
 
-/// Protects: the switch record: twenty-one names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
-/// TL-5 `urban_snap_inputs`, Ruling IX `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing`, Ruling IY `urban_coast_any_sea`), read from the overrides as in effect, and a switch absent from an
+/// Protects: the switch record: twenty-two names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
+/// TL-5 `urban_snap_inputs`, Ruling IX `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing`, Ruling IY `urban_coast_any_sea`, Ruling IZ `urban_harbour_reach`), read from the overrides as in effect, and a switch absent from an
 /// older recipe reads as off (scope §4.1, §7 MUST).
 #[test]
 fn switch_record_and_absent_as_off() {
     let o = app_switches();
     let r = switch_record(&o, true);
-    assert_eq!(r.len(), 21);
+    assert_eq!(r.len(), 22);
     assert_eq!(r.get("urban_snap_inputs"), Some(&false), "TL-5: off unless the overrides say so");
     assert_eq!(switch_record(&PlaceOverrides { snap_inputs: true, ..o }, true).get("urban_snap_inputs"), Some(&true));
     assert_eq!(r.get("civ_bank_origin"), Some(&false), "Ruling HM: no origin, not laid round the drawn edge");
@@ -428,6 +435,10 @@ fn switch_record_and_absent_as_off() {
     assert_eq!((r.get("urban_coast_any_sea"), hard.get("urban_coast_any_sea")), (Some(&false), Some(&false)));
     let any = switch_record(&PlaceOverrides { setback: Some(&crate::setback::SetbackFields { any_sea: true, ..fields.clone() }), ..o }, true);
     assert_eq!((any.get("urban_coast_any_sea"), any.get("urban_landing")), (Some(&true), Some(&false)));
+    // Ruling IZ item 2: `urban_harbour_reach` likewise.
+    assert_eq!((r.get("urban_harbour_reach"), any.get("urban_harbour_reach")), (Some(&false), Some(&false)));
+    let reach = switch_record(&PlaceOverrides { setback: Some(&crate::setback::SetbackFields { harbour_reach: true, ..fields.clone() }), ..o }, true);
+    assert_eq!((reach.get("urban_harbour_reach"), reach.get("urban_coast_any_sea")), (Some(&true), Some(&false)));
     let moved = PlaceOverrides { origin: Some(crate::urban_adapter::BankOrigin { at: (1.0, 1.0), river_m: 90.0 }), ..o };
     assert_eq!(switch_record(&moved, true).get("civ_bank_origin"), Some(&true));
     assert_eq!(r.get("urban_wall_hug"), Some(&true));
@@ -655,6 +666,43 @@ fn a_hamlet_with_a_sliver_of_sea_in_reach_is_coastal_to_the_rule() {
     // market to 70 m from it. The site kind stays the box's own (`box_water_kind`'s 2 % test is not this switch's).
     assert_eq!(((off.market.x, off.market.y), (on.market.x, on.market.y)), ((850.0, 625.0), (850.0, 1008.0)));
     assert_eq!((off.site_kind.as_str(), on.site_kind.as_str()), ("landlocked", "landlocked"));
+    assert_ne!(layout_hash(&encode(&off)), layout_hash(&encode(&on)), "the switch moves this town");
+}
+
+/// Ruling IZ item 2's fixture: the fixture world with its sea filled in (0.50 from row 48 down) but for a cove in
+/// column 50 (0.36 under the 0.42 sea: a gentler shore than [`sliver_hamlet`]'s, which the layout refuses a quay
+/// as a cliff), with the 200-person hamlet one cell west of it, at (49, 47), so the cove lies in its box's
+/// south-east corner, and `urban_harbour_reach` as given (`urban_coast_any_sea` on, as the app has it: the cove is
+/// past the cap, so the hamlet is not coastal to the rule either way).
+fn far_cove_hamlet(harbour_reach: bool) -> UrbanLayout {
+    let mut w = World::new();
+    for y in 48..GH {
+        for x in 0..GW {
+            w.field[y * GW + x] = if x == 50 { 0.36 } else { 0.50 };
+        }
+    }
+    let fields = crate::setback::SetbackFields { any_sea: true, harbour_reach, ..setback_fields() };
+    let sb = PlaceOverrides { setback: Some(&fields), ..app_switches() };
+    let ctx = um_place_context_with(&w.world(), &settlement(16, 49, 47, 200), &[], &sb);
+    assert!(ctx.setback.as_ref().is_some_and(|s| !s.coast && s.harbour_reach == harbour_reach), "premise: not coastal to the rule; the switch as given");
+    run_layout(&ctx, None).expect("the far-cove hamlet lays out")
+}
+
+/// Protects: Ruling IZ item 2 through the adapter (`urban_harbour_reach`): with the switch off the hamlet lays a
+/// quay at its cove, over 600 m from its market at the box centre (the premise, measured here, and the defect the
+/// owner named on seed 483920's #136 and #149); with it on it lays no harbour works and no quay street, its market
+/// stays, and it still houses its people. So the sixteenth fixture's pinned hash is a town the rule acted on.
+#[test]
+fn a_hamlet_past_walking_reach_of_its_cove_lays_no_harbour_works() {
+    let (off, on) = (far_cove_hamlet(false), far_cove_hamlet(true));
+    let quays = |l: &UrbanLayout| l.edges.iter().filter(|e| e.cls == "quay").count();
+    let h = off.harbour.as_ref().expect("premise: switch off, a quay at the cove");
+    let d = h.pt.dist(off.market);
+    assert!((d - 702.0).abs() < 1.0 && quays(&off) > 0, "premise: the works stand {d} m from the market, past 600");
+    assert_eq!((off.market.x, off.market.y, off.site_kind.as_str()), (850.0, 625.0, "landlocked"));
+    assert!(on.harbour.is_none() && on.harbour_pt.is_none() && quays(&on) == 0, "switch on: no works");
+    assert_eq!((on.market.x, on.market.y), (850.0, 625.0), "no market moves");
+    assert_eq!(on.pop, off.pop, "the hamlet houses the same people without its far quay");
     assert_ne!(layout_hash(&encode(&off)), layout_hash(&encode(&on)), "the switch moves this town");
 }
 

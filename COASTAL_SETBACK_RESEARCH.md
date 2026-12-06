@@ -870,3 +870,84 @@ switch can only add "Coast: no reading" to a sliver box's Inspect; neither 384 w
 not: seed 483920's #7 and #29 and the owner's #5 and #21 have boxes over 2 % sea and are coastal to the rule
 already (set back for surge and cliff, their quays 508 to 1 244 m off). B-FK1 stays 2 of 10 and 2 of 5.
 
+
+### 9.10 Ruling IZ item 2: harbour works only within walking reach of the town (2026-12-06)
+
+Owner, Ruling IZ: (1) section 9.9's cap stands as shipped; (2) *harbour works are laid only within walking reach of
+the town*, for hamlets such as seed 483920's #136 and #149. Built as `urban_harbour_reach` (hidden; on for new
+worlds, off in `WorldParams::defaults` and on load; rules version 19). Evidence:
+`cartalith-native/docs/evidence/coastal-setback-iz2-2026-12-06/`.
+
+**What was wrong, read at the symbols.** A town on the map's water with no river in its box takes its shore from the
+water raster (`cartalith_urban::site::shore_from_mask`) and its harbour point at the shore vertex nearest the **box
+centre** (`build_site`), and `cartalith_urban::water::build_harbour` then lays a quay, a back street, stubs, piers
+and a road to the market there, asking only that the water is navigable (40 open-water cells) and the shore no
+cliff. It never asks how far that is. A box is 1 700 x 1 250 m, so a cove in its corner gives a hamlet at the centre
+a harbour quarter up to a kilometre off, with houses of its own round the quay.
+
+**The reach: 600 m, a labelled judgement** (`cartalith_urban::setback::HARBOUR_WALK_M`). The research's walking
+limit is 30 minutes (section 3.2, Marchetti), about 2.5 km on the flat: longer than a box's diagonal, so it can
+refuse nothing inside one. The limit that binds inside a box is the owner's own 600 m (`COAST_CAP_M`, Ruling HS: the
+farthest the coastal rule stands a market from its sea; Ruling IZ item 1: whether a sliver of sea is in reach of a
+town at all), 7 minutes on the flat at Tobler's 5.04 km/h and inside the Lynton-Lynmouth and Schinoussa band
+(0.26 to 1.2 km, section 0). So one distance now answers both "is this sea in reach of the town" questions. It is
+measured straight from the market to the harbour point, as the works' own road to the market is laid.
+
+**Measured first** (`reach_table.py` over `cs0_probe.gd` dumps of `main` at `51088d18`; market to the nearest point
+of the works, the quay line and the piers):
+
+| World | Shoreline harbours (sea or lake; not a river port) | Their works' distance from the market | Over 600 m |
+|---|---|---|---|
+| seed 483920 at 2 048 x 1 311 | 46 (43 on coast or bay sites, 3 in sliver boxes) | coast and bay 45 to 222 m (median 60); sliver boxes 54, 730 and 782 m | **2: #149 (730 m) and #136 (782 m)** |
+| the owner's 532187 at 2 048 x 1 311 | 2 | 2 and 43 m | 0 |
+| seed 483920 at 384 x 288 | 6 | 6 to 210 m | 0 |
+| the owner's 532187 at 384 x 288 | 4 | 2 to 94 m | 0 |
+
+(Section 9.9 measured those two boxes' sea 767 and 849 m from the box centre, where the market stands; the works
+reach a little toward it by their back street.) Every badged harbour on a coast or bay site has its works within 222 m, so
+the rule takes works from no badged port on these four worlds.
+
+**When no shore is in reach: no harbour works, and no landing.** The hamlet is then an inland hamlet with sea in the
+corner of its box, which is what Ruling IZ item 1 already says of it (its sea is past the cap, so it is not coastal
+to the rule). A hard (CS-3) is a coastal-rule town's harbour street meeting its water; these hamlets have no such
+street, and a hard 750 m from the houses would be the same detached object, smaller. The town keeps a record of why
+it has no quay (`Town::site.harbour_invalid`, `"out of reach"`, beside the reference's `"unnavigable"` and
+`"cliff"`). **Ports and sea lanes are untouched:** the harbour badge, `civ.port_reach` and `civ.sea_lanes` read the
+box's sea (`um_box_has_sea`, over 2 %), never the layout's works, and the two hamlets were never badged.
+
+**Scope: a shoreline harbour, not a river port** (`build_harbour`'s `!rk`). A river town's port is on its own river
+by the bank rules, a little downstream of its bridge point, and a town stretched along its river has its port
+inside its streets at a distance from the market that says nothing: seed 483920's city #21 has its port 722 m
+from its market and among its houses; the owner's capitals #7 and #0 have theirs at 861 and 732 m. The market's
+distance would take those away, so it is not asked of a river port. **For the owner (a finding, not built):** many
+river hamlets do have a bare quay line and piers far from their houses, on another reach or branch of the river
+(plot `plot_river_ports.png`: #216's stand 815 m off on the other tributary, #4's 996 m off at the box's edge). By
+the market-to-works distance over 600 m: 22 of 132 river ports on seed 483920 at 2 048, 6 of 33 on the owner's
+world, and 54 of 137 and 14 of 28 at 384. The cure there is where the port is put (near the market's bank), not
+whether it is laid; it needs its own measure of "inside the town" and is a separate row.
+
+**Bars** (`urban_harbour_reach` forced off against on in one build; the off arm is `main` town for town: 0 of 246,
+43, 236 and 34 rows differ from the dumps of the tree before the change):
+
+| | 483920 at 2 048 x 1 311 | owner's 532187 at 2 048 x 1 311 | 483920 at 384 | 532187 at 384 |
+|---|---|---|---|---|
+| Layouts that move | **2 of 246 (#136, #149)** | 0 of 43 | 0 of 236 | 0 of 34 |
+| Towns with harbour works | 178 -> 176 | 35 -> 35 | 143 -> 143 | 32 -> 32 |
+| Badged harbours, and those with works | 10 and 10 -> 10 and 10 | 5 and 5 | 6 and 6 | 10 and 10 |
+| Housed p10, % | 98.8 -> 98.8 | 98.3 -> 98.3 | 95.0 -> 95.0 | 97.5 -> 97.5 |
+| B-FK1 (over 54 m) | 2 of 10 -> 2 of 10 | 2 of 5 -> 2 of 5 | | |
+| Quays in the hazard census, and those over 23 m from the drawn sea | 37 and 9 -> 35 and 9 | 4 and 3 -> 4 and 3 | | |
+| "Set back without a reason" (coast) | 10 -> 10 | 0 -> 0 | | |
+
+The two hamlets, off -> on: #136 quay streets 4 -> 0, buildings 109 -> 157, streets 2 305 -> 1 784 m; #149 quay
+streets 5 -> 0, buildings 129 -> 178, streets 2 382 -> 1 184 m; both house 400 of 400 either way and neither market
+moves. Without the far quarter taking a share of the growth, each is one hamlet round its road
+(`plot_136_149.png`, opened: buildings and streets in one picture, off beside on).
+
+**B-FK1 is not moved by this, and the reason is now read.** Section 9.9 and the backlog expected this change to
+reach it. It does not: the four badged harbours still over 54 m (seed 483920's #7 and #29, the owner's #5 and #21)
+are all **`riverthrough` sites**, river towns whose box also holds over 2 % sea. Their harbour works are a river
+port on their river, 508 to 1 244 m from the drawn sea, and the bar measures to the sea. **For the owner:** either
+the bar counts a river port as the works of a river town with sea in its box (it then reads 0 on both worlds if
+each port is within 54 m of its river, to be measured), or such a town is given a sea quay as well. Neither is this
+ruling's change.

@@ -58,7 +58,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
   `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing` (hidden, Ruling IX),
-  `urban_coast_any_sea` (hidden, Ruling IY item 2),
+  `urban_coast_any_sea` (hidden, Ruling IY item 2), `urban_harbour_reach` (hidden, Ruling IZ item 2),
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
@@ -731,6 +731,33 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling IZ item 2: harbour works only within walking reach of the town (2026-12-06)
+
+- **Built**, behind the hidden `urban_harbour_reach` (on for new worlds, off in `WorldParams::defaults` and on load;
+  `NOT_OFFERED`; rules version 19 with a sixteenth pinned fixture; it rides the setback's context, so it is in effect
+  with `urban_coastal_setback` or `urban_floodplain_setback` on). A town's sea or lake harbour works (quay, back
+  street, piers, harbour road) are laid only where its harbour point is within 600 m of its market
+  (`cartalith_urban::setback::HARBOUR_WALK_M`, `harbour_in_reach`, asked in `water::build_harbour`); past it the
+  town has no works and no landing and records `"out of reach"` (`water::INVALID_OUT_OF_REACH`).
+- **The reach is a labelled judgement** (`COASTAL_SETBACK_RESEARCH.md` 9.10): the research's 30-minute walk is longer
+  than a town's box, so the distance that binds inside one is the owner's 600 m of Rulings HS and IZ item 1.
+  Measured first: 46 shoreline harbours on seed 483920 at 2 048 x 1 311 stand 45 to 222 m from their market, but for
+  two in sliver boxes at 730 and 782 m.
+- **What moves:** those two hamlets of 246 (#136, #149: quay streets 4 and 5 to 0, buildings 109 to 157 and 129 to
+  178, 400 of 400 housed either way, no market moves); nothing on the owner's 532187 at 2 048 or on either world at
+  384. Housed p10 98.8, 98.3, 95.0 and 97.5 in both arms. No badged harbour loses its works (10, 5, 6 and 10 badged,
+  all with works, both arms); the badge, ports and sea lanes read the box's sea, not the works. The town census's
+  bars are the same in both arms (its reds are `main`'s). Attribution: the switch forced off against on in one
+  build, and the off arm is `main` at `51088d18` town for town on all four worlds.
+- **Not built, for the owner** (`OUTSTANDING_WORK.md` "Owner questions still owed"): (a) a river port is not asked
+  the distance (a town stretched along its river has its port inside its streets, far from its market), yet 22 of
+  132 river ports on seed 483920 at 2 048 (6 of 33 on the owner's world; 54 of 137 and 14 of 28 at 384) are a bare
+  quay and piers over 600 m from their market; (b) **B-FK1 stays 2 of 10 and 2 of 5**: its four are `riverthrough`
+  towns with sea in their box whose works are a river port, so this rule does not reach them (the backlog line
+  that said it would was an expectation, not a measurement).
+- Frames of #136 and #149 in the real shell (map x4 and x16, City Viewer; opened), plots, 24 named mutants killed, evidence:
+  `docs/evidence/coastal-setback-iz2-2026-12-06/`. Verified on the tree rebased onto `main` at `49b7e025`: `cargo test --workspace --no-fail-fast -j 4`, 301 result lines, 10 267 passed, 0 failed, 218 ignored; no `.gd` file touched. The seed 483920 dump at 2 048 was run again on that tree: the same two hamlets move, and `main`'s road change moves no town row.
 
 ### Ruling IY item 2: a box with any sea within the cap is coastal to the setback rule (2026-12-06)
 
