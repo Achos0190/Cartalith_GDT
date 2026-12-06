@@ -320,7 +320,17 @@ func _phone_chrome(hp: Vector2) -> bool:
 	## The band starts at y 320 (was 230): the phone's domain chip ("CARTO", 135..277 x 247..307 at 1080 wide) and the zoom/relief readout
 	## row stand over the map's top, and a Move destination at (239, 295) landed ON the chip, so the tap never reached the map and the label
 	## did not move (LB, then TC, red on the phone until 2026-12-06; the same 8 failures with and without the `app.gd` super call).
-	return DccTheme.is_phone() and (not Rect2(20.0, 320.0, float(_vw) - 40.0, 1300.0).has_point(hp) or Rect2(0.0, 200.0, 160.0, 170.0).has_point(hp))
+	## 2026-12-06: the figures were measured at the 1080-wide host and applied as raw pixels, so at 393x852 the band started at y 320
+	## (over a third of the screen) and 90 px margins ate 180 of 393 px: no clear land spot (ST, LB, RT, TC, NT red). They scale by
+	## `_vp_scale()` (1.0 at 1080, so that form is unchanged; the phone's chrome is laid out in dp and 393 px at density 1 is about the
+	## dp width of the 1080 host at 2.8125).
+	var s := _vp_scale()
+	return DccTheme.is_phone() and (not Rect2(20.0 * s, 320.0 * s, float(_vw) - 40.0 * s, 1300.0 * s).has_point(hp) or Rect2(0.0, 200.0 * s, 160.0 * s, 170.0 * s).has_point(hp))
+
+
+## The probe viewport's width against the 1080 px host the phone chrome figures were measured at.
+func _vp_scale() -> float:
+	return float(_vw) / 1080.0
 
 
 func _pos_of_cell(cell: Vector2) -> Vector2:
@@ -444,7 +454,11 @@ func _lm_cell(i: int) -> Vector2:
 	return Vector2(float(lm.get("x", 0)) + 0.5, float(lm.get("y", 0)) + 0.5)
 
 
-func _landmark_pos(i: int) -> Vector2:
+## `only` (2026-12-06): also require what the CARD needs of a pick, that the landmark is the request's ONLY note-bindable hit
+## (`ContextBroker.note_rows`, Ruling EW item 3: with two or more bindable hits there is no one subject, so no Note row or chip).
+## With landmark generation the world carries ~550 landmarks, so on a touch pick (22 px) a second landmark or settlement is very
+## often within reach and the fixture's first landmark offered no Note chip (TC, tablet 1280x800): the probe, not the shell.
+func _landmark_pos(i: int, only := false) -> Vector2:
 	var lm: Dictionary = _app.bridge.landmarks()[i]
 	var base := _pos_of_cell(Vector2(float(lm.get("x", 0)) + 0.5, float(lm.get("y", 0)) + 0.5))
 	if base.x < 0.0:
@@ -456,17 +470,28 @@ func _landmark_pos(i: int) -> Vector2:
 				continue
 			for h in _ov.hits_at(_local(p)):
 				if String((h as Dictionary)["kind"]) == "landmark":
-					if int((h as Dictionary)["id"]) == i:
+					if int((h as Dictionary)["id"]) == i and (not only or _bindable_hits(p) == 1):
 						return p
 					break
 	return Vector2(-1, -1)
 
 
-## A landmark that can be picked on screen, as `[index, host_pos]`, or `[-1, ...]`.
-func _find_landmark() -> Array:
+## How many hits of the request a tap (touch) or click (mouse) at host `p` makes could carry a note: the count
+## `ContextBroker.note_rows` makes before it picks a subject.
+func _bindable_hits(p: Vector2) -> int:
+	var n := 0
+	for h in _ov.request_at(_local(p), "touch" if _touch else "mouse").get("hits", []):
+		var kind := String((h as Dictionary).get("kind", ""))
+		if ContextNoteScript.BINDABLE.has(kind) and kind != "faction" and int((h as Dictionary).get("id", -1)) >= 0:
+			n += 1
+	return n
+
+
+## A landmark that can be picked on screen, as `[index, host_pos]`, or `[-1, ...]`. `only`: see `_landmark_pos`.
+func _find_landmark(only := false) -> Array:
 	var n: int = _app.bridge.landmarks().size()
 	for i in n:
-		var p := _landmark_pos(i)
+		var p := _landmark_pos(i, only)
 		if p.x >= 0.0:
 			return [i, p]
 	return [-1, Vector2.ZERO]
@@ -657,7 +682,8 @@ func _empty_spot(other: Vector2, away: float) -> Vector2:
 	return _empty_spot_at(other, away * 0.33, false)
 
 
-func _empty_spot_at(other: Vector2, away: float, strict := true) -> Vector2:
+## `step`: the lattice pitch in px (17 by default; a leg that needs a spot with NO hit at all, on a small crowded phone map, asks for a finer one).
+func _empty_spot_at(other: Vector2, away: float, strict := true, step := 17.0) -> Vector2:
 	var rect: Rect2 = _ov._displayed_rect()
 	var inter: Rect2 = _ov._interior_rect(rect).grow(-60.0)
 	var y := inter.position.y
@@ -665,12 +691,12 @@ func _empty_spot_at(other: Vector2, away: float, strict := true) -> Vector2:
 		var x := inter.position.x
 		while x < inter.end.x:
 			var lp := Vector2(x, y)
-			x += 17.0
+			x += step
 			var hp: Vector2 = _ov.get_global_transform() * lp
 			## 90 px off the screen edges: the phone opens its dock sheets on an edge swipe, so a finger that lands there
 			## is not the map's (measured: a Move destination at x = 43 never completed its tap).
 			if (other.x >= 0.0 and hp.distance_to(other) < away) or not _app.viewport._on_map(hp) \
-					or hp.x < 90.0 or hp.x > float(_vw) - 90.0 or _phone_chrome(hp):
+					or hp.x < 90.0 * _vp_scale() or hp.x > float(_vw) - 90.0 * _vp_scale() or _phone_chrome(hp):
 				continue
 			## Never under the chip strip (a tap there is a chip press, not bare ground).
 			if _app.element_chips != null and _app.element_chips.visible and _app.element_chips.get_global_rect().grow(24.0).has_point(hp):
@@ -686,7 +712,7 @@ func _empty_spot_at(other: Vector2, away: float, strict := true) -> Vector2:
 			var cell: Dictionary = _app.bridge.sample_cell(int(g["gx"]), int(g["gy"]))
 			if String(cell.get("water", "")) == "land":
 				return hp
-		y += 17.0
+		y += step
 	return Vector2(-1, -1)
 
 
@@ -848,14 +874,17 @@ A note for a label.
 	_ok(bridge.icon_list().size() == ni, "IC Edit > Undo puts the deleted icon back")
 
 
-func _label_hit_pos(li: int, only := false) -> Vector2:
+## `only` defaults to true (2026-12-06): the card's Note row needs the label to be the request's one bindable hit
+## (`ContextBroker.note_rows`, Ruling EW item 3), and the nearest scan hit used to sit 24 px from a generated landmark, which a
+## touch pick (22 px) counts as a second subject. See `_scan_for` for what `only` requires.
+func _label_hit_pos(li: int, only := true) -> Vector2:
 	var lb: Dictionary = _app.bridge.label_get(li)
 	var cell := Vector2(float(lb.get("x", 0)), float(lb.get("y", 0)))
 	await _centre(cell)
 	return _scan_for("label", li, _pos_of_cell(cell), only)
 
 
-func _icon_hit_pos(ii: int, only := false) -> Vector2:
+func _icon_hit_pos(ii: int, only := true) -> Vector2:
 	var ic: Dictionary = _app.bridge.icon_get(ii)
 	var cell := Vector2(float(ic.get("x", 0)) + 0.5, float(ic.get("y", 0)) + 0.5)
 	await _centre(cell)
@@ -864,7 +893,8 @@ func _icon_hit_pos(ii: int, only := false) -> Vector2:
 
 ## The host position near `base` whose first hit of `kind` has `id`, scanning a small square, or (-1,-1). With `only`,
 ## the position must also be one where a pick SELECTS that element: it is the nearest hit of the request a click (or
-## a tap, on touch) would make, and no settlement or landmark is under it (those win the selection).
+## a tap, on touch) would make, no settlement or landmark is under it (those win the selection), and it is the request's only
+## note-bindable hit (`_bindable_hits`).
 func _scan_for(kind: String, id: int, base: Vector2, only := false) -> Vector2:
 	if base.x < 0.0:
 		return base
@@ -879,6 +909,11 @@ func _scan_for(kind: String, id: int, base: Vector2, only := false) -> Vector2:
 				for h in hits:
 					if String((h as Dictionary)["kind"]) in ["settlement", "landmark"]:
 						clean = false
+				## ... and no second note-bindable hit (another label or icon within a finger's reach): `ContextBroker.note_rows`
+				## shows a Note row or chip only for ONE bindable hit (Ruling EW item 3). NTP's chip check read red on 2026-12-06
+				## when the icon's spot lay within 22 px of the "Early label".
+				if clean and _bindable_hits(p) != 1:
+					clean = false
 				if clean:
 					return p
 				continue
@@ -936,7 +971,7 @@ func _leg_touch(bridge) -> void:
 	_app.arm_tool("inspect")
 	# Landmark: tap shows Rename and Note, not Move or Delete.
 	await _centre(_lm_cell(0))
-	var f := _find_landmark()
+	var f := _find_landmark(true)
 	_ok(int(f[0]) >= 0, "TC a landmark is pickable")
 	var li: int = f[0]
 	var lp: Vector2 = f[1]
@@ -980,9 +1015,16 @@ func _leg_touch(bridge) -> void:
 	await _tap(fs[1])
 	_ok(chips.visible, "TC chips are back after tapping the settlement again")
 	await _centre(_st_cell(si))
-	var empty := _empty_spot(Vector2(-1, -1), 0.0)
+	await _frames(8)   ## the view and the chip strip settle before a spot is chosen against them
+	## A tap on bare ground must have NO hit under a finger's 22 px pick: `_empty_spot`'s fallback allows a way or river under the spot
+	## (right for a destination click) and a tap on a way SELECTS it and shows its chips, which read as "the chips did not hide" on the
+	## phone's 393 px map (a way 12.8 px from the spot, 2026-12-06). The strict spot is searched on a 5 px lattice first.
+	var empty := _empty_spot_at(Vector2(-1, -1), 0.0, true, 5.0)
+	if empty.x < 0.0:
+		empty = _empty_spot(Vector2(-1, -1), 0.0)
+	var empty_hits: Array = _ov.request_at(_local(empty), "touch").get("hits", [])
 	await _tap(empty)
-	_ok(not chips.visible, "TC a tap on bare ground hides the chips")
+	_ok(not chips.visible, "TC a tap on bare ground hides the chips (spot %s, hits at the spot before the tap %s, chips %s)" % [str(empty), str(empty_hits), str(chips.get_global_rect())])
 	# Label: Move, Rename, Delete (not CARTO).
 	await _centre(Vector2(128, 96))
 	var a := _empty_spot(Vector2(-1, -1), 0.0)

@@ -15,7 +15,7 @@ extends Node
 ## field and the free-label buttons are at least 44 dp tall (and tiles 44 wide) as laid out. T3 tap-to-arm then tap-to-drop: the
 ## pin's tip lands within 1 px of the tap, as one undo step. T4 a long-press drag from a tile drops the pin at the finger's lift,
 ## and the same drag WITHOUT the hold drops nothing. T5 a long-press drag on a placed pin moves it (one undo step, the card does
-## not open) and the same drag without the hold only pans the map. T6 Change kind from the card reopens the palette in change mode.
+## not open); the same drag without the hold ALSO moves the pin (the Pins tool grabs any placed pin, a2cb7e4d) and a quick drag from bare map pans. T6 Change kind from the card reopens the palette in change mode.
 ## Phone legs. P1 at the sheet's PEEK detent the tool strip above it shows the recents row (the sheet's own body is hidden there). P2 at half the sheet lists every icon, the chips narrow it to one
 ## category and All brings it back, search finds by substring, chips/tiles/search/heads are at least 44 dp (115 px at this scale)
 ## after a rebuild too. P3 tap an icon, then tap the map: the tip lands within 1 px, one undo step. P4 Change kind from the phone
@@ -214,9 +214,15 @@ func _centre(c: Control) -> Vector2:
 	return c.get_global_rect().get_center()
 
 
-## Free spots on the plate (host coordinates of the pin's tip), clear of settlements, landmarks and pins, with the tip and the
-## head on screen and the tip above `max_y` (the phone's sheet covers the foot of the map) and outside every rect of `excl`
-## (host coordinates: the landscape sheet, strip and buttons cover the sides, not the foot).
+## Free spots on the plate (host coordinates of the pin's tip) where a finger's tap lands on bare ground: the overlay's own touch pick
+## (`MapOverlay.request_at(.., "touch")`, the request the tap itself makes) finds no settlement, landmark, label, icon or way under
+## the tip, and the tip is clear of every placed pin by 5 pin radii (a placed pin is grabbed, not dropped on). The tip and the head are
+## on screen, the tip is above `max_y` (the phone's sheet covers the foot of the map) and outside every rect of `excl` (host
+## coordinates: the landscape sheet, strip and buttons cover the sides, not the foot).
+## 2026-12-06: this was a 5-radius clear disc round every settlement AND landmark on a 9-radius lattice. With landmark generation the
+## world carries ~550 landmarks beside ~240 settlements, so the discs covered the whole plate (tablet: 2 spots kept, then 0 once two
+## pins were placed; landscape phone: none), a probe-fixture fault and not a shell one: the shell drops a pin on any tap its pick
+## calls bare. The lattice is 3 radii and the test is the pick, so the answer follows what the tap does.
 func _free_spots(n: int, max_y: float, excl: Array = []) -> Array:
 	var rect: Rect2 = _ov._displayed_rect()
 	var interior: Rect2 = _ov._interior_rect(rect)
@@ -224,20 +230,17 @@ func _free_spots(n: int, max_y: float, excl: Array = []) -> Array:
 	var r: float = _ov._poi_pin_r()
 	var clear_px := r * 5.0
 	var others: Array = []
-	for s in _bridge.settlements():
-		others.append(_ov._cell_to_screen(Vector2(float((s as Dictionary)["x"]), float((s as Dictionary)["y"])), rect))
-	for lm in _bridge.landmarks():
-		others.append(_ov._cell_to_screen(Vector2(float((lm as Dictionary)["x"]), float((lm as Dictionary)["y"])), rect))
 	for p in _bridge.poi_list():
 		others.append(_ov._point_to_screen(Vector2(float(p["x"]), float(p["y"])), rect))
 	var out: Array = []
-	var step := r * 9.0
+	var step := r * 3.0
 	var y := interior.position.y + step
 	while y < interior.end.y - step:
 		var x := interior.position.x + step
 		while x < interior.end.x - step:
 			var tip := Vector2(x, y)
 			var head := tip + Vector2(0.0, -Pin.STEM_RATIO * r)
+			x += step
 			var near := false
 			for o in others:
 				if (o as Vector2).distance_to(tip) < clear_px or (o as Vector2).distance_to(head) < clear_px:
@@ -247,9 +250,11 @@ func _free_spots(n: int, max_y: float, excl: Array = []) -> Array:
 			for er in excl:
 				if (er as Rect2).has_point(ht):
 					near = true
-			if not near and interior.has_point(tip) and interior.has_point(head) and band.has_point(ht) and band.has_point(_host(head)) and ht.y < max_y:
-				out.append(ht)
-			x += step
+			if near or not (interior.has_point(tip) and interior.has_point(head) and band.has_point(ht) and band.has_point(_host(head)) and ht.y < max_y):
+				continue
+			if not (_ov.request_at(tip, "touch") as Dictionary).get("hits", []).is_empty():
+				continue
+			out.append(ht)
 		y += step
 	var picked: Array = []
 	if out.is_empty():
@@ -492,9 +497,23 @@ func _leg_t5() -> void:
 	var grab := tip + Vector2(0.0, -10.0)
 	var cam0: Vector2 = app.viewport._camera.position
 	var u0 := _undo_n()
-	## Control: a quick finger drag on the pin pans the map (the Pins tool is a tap tool) and does not move the pin.
-	await _drag(grab, grab + Vector2(40.0, 30.0), 0.0)
-	_ok("T5: without the hold the drag pans the camera and leaves the pin", (app.viewport._camera.position as Vector2).distance_to(cam0) > 20.0 and _undo_n() == u0, "camera moved %.1f" % (app.viewport._camera.position as Vector2).distance_to(cam0))
+	## Since a2cb7e4d (2026-11-29, "Touch grab for Icon and Pins") the Pins tool hands a finger that lands on ANY placed pin to the
+	## tool (`CartographyWorkspace._poi_touch_grab` behind `ViewportHost.touch_grab_cb`), so a quick drag from the pin moves it with no hold
+	## (one undo step) and does not pan. The old control here ("the quick drag pans") described the pre-grab shell; the pan control is now
+	## a quick drag that starts on BARE map. `_dismiss_overlays` follows each drag as the later steps do.
+	var quick := Vector2(40.0, 30.0)
+	await _drag(grab, grab + quick, 0.0)
+	var tq := _tip_host(_mv_idx)
+	_ok("T5: without the hold a drag that starts on the pin still moves it (touch grab, a2cb7e4d), by the drag, and does not pan", tq.distance_to(tip + quick) < 1.0 and (app.viewport._camera.position as Vector2).distance_to(cam0) < 1.0 and _undo_n() == u0 + 1, "pin %s -> %s, camera moved %.1f, %d steps" % [str(tip), str(tq), (app.viewport._camera.position as Vector2).distance_to(cam0), _undo_n() - u0])
+	_bridge.undo_last()
+	await _frames(4)
+	_ok("T5: undo puts the pin back after the quick drag", _tip_host(_mv_idx).distance_to(tip) < 1.0 and _undo_n() == u0)
+	await _dismiss_overlays()
+	## Control (the old claim, on its true ground): a quick drag from bare map pans the camera, moves no pin and adds no undo step.
+	var bare: Vector2 = spots[6]
+	var pin_cell := Vector2(float(_bridge.poi_get(_mv_idx)["x"]), float(_bridge.poi_get(_mv_idx)["y"]))   ## grid cell: the pan moves its SCREEN spot, not the pin
+	await _drag(bare, bare + quick, 0.0)
+	_ok("T5: a quick drag from bare map pans the camera and leaves the pin", (app.viewport._camera.position as Vector2).distance_to(cam0) > 20.0 and _undo_n() == u0 and Vector2(float(_bridge.poi_get(_mv_idx)["x"]), float(_bridge.poi_get(_mv_idx)["y"])).is_equal_approx(pin_cell), "camera moved %.1f" % (app.viewport._camera.position as Vector2).distance_to(cam0))
 	await _dismiss_overlays()
 	tip = _tip_host(_mv_idx)
 	grab = tip + Vector2(0.0, -10.0)
@@ -535,7 +554,8 @@ func _leg_t6() -> void:
 	var tile := _tile("Pin_", "harbour")
 	await _reveal(tile)
 	await _tap(_centre(tile))
-	_ok("T6: a tile tap changes the kind, one undo step", String(_bridge.poi_get(idx)["kind"]) == "harbour" and _undo_n() == u0 + 1)
+	_ok("T6: a tile tap changes the kind, one undo step", String(_bridge.poi_get(idx)["kind"]) == "harbour" and _undo_n() == u0 + 1, "kind %s, %d steps, tile %s" % [String(_bridge.poi_get(idx)["kind"]), _undo_n() - u0, str(tile.get_global_rect()) if tile != null else "none"])
+	await _shot("tablet_changed_kind.png")
 	_bridge.undo_last()
 	await _frames(4)
 

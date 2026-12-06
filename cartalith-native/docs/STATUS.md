@@ -795,6 +795,31 @@ the old `!= MOUSE_FILTER_STOP` test turns P3, its undo chip and P4 red. No frame
 the base tree too and not in the row:** tablet T5/T6 and the landscape phone's P3 (row under Open work by area). A tap on that chip is
 a dead patch of map on a touch form (a label has no tooltip there to justify PASS); not changed, no owner call.
 
+### Probe reds at the odd sizes: three stale probes, one real shell fault (2026-12-06)
+
+The two `OUTSTANDING_WORK.md` rows of probe failures red on `main`, run windowed one form at a time and decided at the symbols.
+- **Real shell fault, fixed (`right_dock.gd::on_cursor_sampled`, `_palette_first`).** With the Pins palette as the dock's page no
+  Sample rows exist (`_sample_pos == null`), so every cursor sample rebuilt the dock. On touch the press that moves the pointer from
+  the map onto a tile fires the overlay's MOUSE_EXIT, itself a sample, which freed the tile before it received the press: the first
+  palette tap after touching the map was lost (`_pinpalette_touch_probe` T6, "a tile tap changes the kind"; found with a
+  `tree_exiting` stack trace). The early return uses the same predicate `_rebuild` draws by. Frame: the tablet after the tap, status
+  "Changed the kind of Mover to Harbour". Mutants (Python exact-literal, restored in `finally`): the unconditional `_rebuild()` turns
+  T6 red; the touch grab returned false turns six T5 checks red.
+- **Stale: T5.** a2cb7e4d (2026-11-29, "Touch grab for Icon and Pins": `CartographyWorkspace._poi_touch_grab`) gave a finger on any placed
+  pin to the tool, so a quick drag from a pin moves it (one undo step) and no longer pans; the probe asserts that and keeps the pan
+  control on bare map (comparing the pin's cell, since a pan moves its screen spot).
+- **Stale: P3 (landscape phone) and T5's spots.** `_free_spots` cleared a 5-radius disc round ~550 landmarks and ~240 settlements, which
+  covers the plate; it now uses the overlay's touch pick (`request_at(.., "touch")` without hits) on a 3-radius lattice.
+- **Stale: `_edfc_probe` (tablet 1280x800: LBN, ICN, TC chips).** `ContextBroker.note_rows` gives a Note row or chip only for ONE
+  note-bindable hit (Ruling EW item 3), and with ~550 landmarks a 22 px touch pick usually has a second; the label, icon and landmark
+  fixtures (`_scan_for`, `_landmark_pos`, `_bindable_hits`) now pick a spot where the element is the only bindable hit.
+- **Stale: `_edfc_probe` (phone 393x852).** The phone-chrome band and the 90 px edge margins were pixels measured at the 1080 host
+  (`_phone_chrome`, `_empty_spot_at`) and now scale by `_vp_scale()` (1.0 at 1080); TC's bare-ground tap needs a spot with no hit at all
+  (a way 12.8 px away counted as a tap on the way), found on a 5 px lattice.
+- **Green** (one run each, existing dll): `_pinpalette_touch_probe` tablet 1700x1000 28/28, landscape phone 40/40, portrait phone
+  35/35; `_edfc_probe` desktop 1600x900 153/153, tablet 1280x800 and 1600x1000 183/183, phone 393x852 and 1080x2340 at 2.8125
+  185/185. No Rust touched; parse-clean: both probes, `right_dock.gd`, `app.gd`.
+
 ### Ruling JA: river towns by the sea get a sea quay; a hamlet's far river port moves to the market's bank (2026-12-06)
 
 - **Built**, behind the hidden `urban_sea_quay` and `urban_port_near_market` (on for new worlds, off in

@@ -2233,6 +2233,12 @@ func on_cursor_sampled(gx: float, gy: float, valid: bool) -> void:
 	if _panel_chrome() and not (_effective_tab() in [TAB_INSPECT, "here"]):
 		return
 	if _sample_pos == null:
+		## With the Pins palette as the page no Sample rows are ever built, so this branch ran on EVERY sample and rebuilt the
+		## dock, freeing the palette's tiles: on touch the press that moves the pointer from the map onto a tile (the overlay's
+		## MOUSE_EXIT is itself a sample) freed the tile before it received the press, and the first tile tap after touching the
+		## map was lost (`_pinpalette_touch_probe` T6, 2026-12-06). Nothing to fill and nothing to rebuild for.
+		if _palette_first():
+			return
 		_rebuild()
 		return
 	_fill_sample(gx, gy, valid)
@@ -2756,6 +2762,14 @@ const CTX_TITLES := {
 	CTX_CONFLICT: "Conflict", CTX_CULTURE: "Culture", CTX_LABEL: "Label", CTX_POI: "Pin",
 }
 
+## Ruling FD: with the Pins tool armed and NOTHING selected the palette is the dock's page and comes first (the idle
+## Sample readout alone is 800 px tall and would push it off the screen). A selection still wins, as the ruling says:
+## a picked pin's page is drawn first and the palette appends below it. The one test `_rebuild` draws by and
+## `on_cursor_sampled` skips its rebuild by, so the two cannot disagree about whether Sample rows exist.
+func _palette_first() -> bool:
+	var eff := _effective_tab() if _panel_chrome() else TAB_INSPECT
+	return eff == TAB_INSPECT and _context == CTX_SAMPLE and _tool_section() == TOOL_PINS
+
 ## Tears the dock body down and redraws it: frees every child of `app.right_dock_body`,
 ## nulls the Sample live-update handles (`_sample_*`), then `_dispatch` (the selection), `_append_tool`
 ## (the armed tool) and `_append_layers`, in that order, and refreshes title and collapsed readout.
@@ -2799,10 +2813,7 @@ func _rebuild() -> void:
 	## PC-10: a module tab draws its module where Inspect's page goes; the armed tool and Layers still
 	## append below it, so a tool armed while a module is open still answers (the ruling's order).
 	var eff := _effective_tab() if _panel_chrome() else TAB_INSPECT
-	## Ruling FD: with the Pins tool armed and NOTHING selected the palette is the dock's page and comes first (the idle
-	## Sample readout alone is 800 px tall and would push it off the screen). A selection still wins, as the ruling says:
-	## a picked pin's page is drawn first and the palette appends below it.
-	var palette_first := eff == TAB_INSPECT and _context == CTX_SAMPLE and _tool_section() == TOOL_PINS
+	var palette_first := _palette_first()
 	if palette_first:
 		_append_tool(body)
 	elif eff != TAB_INSPECT and eff != TAB_ASK and eff != TAB_NOTE and eff != TAB_EVENTS:
