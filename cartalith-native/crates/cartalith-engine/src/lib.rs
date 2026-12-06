@@ -1686,6 +1686,14 @@ pub struct WorldParams {
     /// Off here, **on in the app** (`params::defaults`), off on load for a save without the key (`DECISIONS.md`
     /// section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
     pub urban_sheltered_surge: bool,
+    /// **Ruling IY item 2 (owner, 2026-12-06; `COASTAL_SETBACK_RESEARCH.md` section 9.9): a box with any sea is
+    /// coastal to the setback rule.** With [`WorldParams::urban_coastal_setback`] on, a town whose box holds sea
+    /// under the harbour badge's 2 % is coastal to the rule where that sea stands within the rule's 600 m cap of the
+    /// box centre (`cartalith_civ::setback::sliver_coastal`); off, only a box over 2 % sea is (Ruling HS). The
+    /// harbour badge, ports and the site kind keep the 2 % test either way. Off here, **on in the app**
+    /// (`params::defaults`), off on load for a save without the key (`DECISIONS.md` section 7p), and not offered
+    /// (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
+    pub urban_coast_any_sea: bool,
     /// **Ruling IN item 3 (owner, 2026-11-30; `ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.16, option D): the
     /// `improvedAgrarian` levy reaches its own mobilization band.** On, a faction on bracket 3
     /// (`alpha_bracket == 3`, the `improvedAgrarian` row) adds
@@ -2017,6 +2025,7 @@ impl WorldParams {
             urban_landing: false,
             urban_coarse_terrace: false,
             urban_sheltered_surge: false,
+            urban_coast_any_sea: false,
             // Ruling IN item 3: the bracket-3 levy as every earlier reading had it.
             improved_agrarian_levy: false,
             // RR-T1: the raw trace, as every golden had it.

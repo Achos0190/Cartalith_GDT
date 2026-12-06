@@ -627,7 +627,7 @@ Section 8's `coast_market` acts for every town whose box holds sea by the badge'
 | of them: laid round their river's bank (the river rule's towns) | 5 (#5, a badged hamlet, is one: the guard refused its coastal layout) |
 | of them: unbadged hamlets whose box holds under 2 % sea | 7, markets 540 to 955 m from that sea; 6 past the 600 m cap, #101 at 540 m |
 
-Whether a box under 2 % sea counts as coastal stays open (`OUTSTANDING_WORK.md` 2b (c)).
+Whether a box under 2 % sea counts as coastal stayed open here; owner Ruling IY item 2 answered it and section 9.9 builds it.
 
 ### 9.2 Point 2: the sheltered shore and the `H_SURGE` sweep
 
@@ -746,7 +746,8 @@ build and its summary and gate lines are the same, byte for byte (`final/census_
    the works themselves stand over 23 m from the drawn sea in 10 of 15 (the hamlets' nearest street or building at 20
    to 36 m), since the town's water is a 22 m raster that reaches up to a cell's diagonal landward of the drawn shore. Either B-FK1 is restated to 23 m plus that diagonal (54 m), or
    harbour works are carried on to the drawn shore (a change to `build_harbour`'s placement). Default: restate.
-2. **Boxes under 2 % sea (2b (c)).** 7 hamlets on 483920 have a sliver of sea in their box and are not coastal to the
+2. **Boxes under 2 % sea (2b (c)). Answered by Ruling IY item 2: any sea in the box makes a town coastal to the
+   rule; built with the cap's interaction measured, section 9.9.** 7 hamlets on 483920 have a sliver of sea in their box and are not coastal to the
    rule; for 6 the sea is past the 600 m cap. Default: leave them; a town whose sea is past the cap is not coastal.
 3. **The hard lies dormant** on the measured worlds. Default: keep it (it is the answer for a coast too steep for
    harbour works), and do not widen it to towns that already have a pier.
@@ -797,4 +798,75 @@ world's coast count. The four that are still over are all coastal towns whose se
 508 to 1 244 m from the drawn sea, the nearest street or building 145 to 743 m): seed 483920 towns 7 (145 m) and 29 (364 m), the owner's city 5 (743 m) and village 21
 (420 m). They are the cases Ruling IY item 2 (a box with any sea is coastal to the rule) and the 600 m cap measurement
 address, not a raster-diagonal effect, so B-FK1 does **not** read 0 and is not closed by this restatement.
+(**Corrected by section 9.9:** these four boxes hold over 2 % sea and are coastal to the rule already, so Ruling IY
+item 2 does not reach them either; B-FK1 reads 2 and 2 after it.)
+
+### 9.9 Ruling IY item 2: a box with any sea is coastal to the rule, and the 600 m cap (2026-12-06)
+
+Owner: *boxes under 2 % sea are treated as coastal: any sea in the box makes a town coastal to the rule (the 600 m
+cap's interaction to be measured)*. Built as `urban_coast_any_sea` (hidden; on for new worlds, off in
+`WorldParams::defaults` and on load; rules version 18). Evidence: `cartalith-native/docs/evidence/coastal-setback-iy2-2026-12-06/`.
+
+**What a "sliver box" is.** A town box whose own sea count (`UmWater::sea_frac`, the bilinear `field < sea_level`
+cells of its 22 m raster, lakes excluded) is above 0 and at most 2 % (`urban_adapter::BOX_SEA_FRAC`). The harbour
+badge, ports, sea lanes and the site kind keep the 2 % test; only `SetbackCtx::coast` reads the new switch.
+
+**The cap, measured first.** The cap (`COAST_CAP_M`, 600 m) bounds how far from its sea the rule may stand a market
+it sets back. It says nothing about how far a market may travel to reach the water, and a sliver is by its nature at
+the box's edge: the box is 1 700 x 1 250 m, so a sliver on a long side is at least 625 m from the centre. Counted on
+`cs0_probe.gd` dumps of the current tree (`cap_table.py`; a trace line per sliver box, removed before the commit):
+
+| World | Settlements | Sliver boxes | Sea within 600 m of the box centre | Sea past it |
+|---|---|---|---|---|
+| seed 483920 at 2 048 x 1 311 | 246 | 10 (all hamlets) | 1 (#89, 539 m) | 9 (767 to 1 128 m) |
+| seed 483920 at 2 048 x 1 536 (the town census's world) | 243 | 6 | 0 | 6 (780 to 904 m) |
+| the owner's 532187 at 2 048 x 1 311 | 43 | 0 | 0 | 0 |
+| seed 483920 at 384 x 288 | 236 | 0 | 0 | 0 |
+| the owner's 532187 at 384 x 288 | 34 | 0 | 0 | 0 |
+
+Then each arm was laid out on seed 483920 at 2 048 x 1 311 (the same dumps, the switch off against each variant):
+
+| | A: every sliver box is coastal | B: a sliver box is coastal where its sea is within the cap of the box centre |
+|---|---|---|
+| Layouts that differ from the switch off | 10 of 246 | 1 of 246 (#89) |
+| How far the market moves | 467 m (#89); the other nine 680 to 938 m, into the box's corner | 467 m |
+| River hamlets whose market leaves their river for the sliver | 3 (#129, #184, #233; #233 keeps 111 of 186 houses, #184 loses its floodplain record) | 0 |
+| Housing guard refusals among them | 0 (a hamlet houses its 400 either way, so the guard does not see the move) | 0 |
+| Hards laid (`urban_landing`) | 6, each at a box corner | 0 (#89 has harbour works) |
+| "Set back without a reason" in the hazard census (11 with the switch off) | not run | 10, 9 of them with the sea past the cap |
+
+Plots from the dumps (`plot_past_cap_A.png`, opened; #166 and #215 were plotted and looked at too): under A the hamlets of #233, #184, #134, #219, #166 and #215 stand
+against the corner of their box, 700 m and more from the point their roads meet at; #233 was a street village on
+its river's bank and is a cluster by a cove with its river left behind; #219 is a wedge between two roads. Two of
+the nine read well under A (#149 and #136 come to a harbour quarter the layout already builds at their far shore,
+767 and 849 m from the box centre; under B that quarter stays detached from its hamlet, as it is today).
+#89, the one inside the cap, is the case the owner's answer describes (`plot_89_within_cap.png`): with the switch
+off it is a few houses at the box centre and a harbour quarter 540 m off at the shore; with it on the hamlet stands
+at that harbour.
+
+**Built: B** (`cartalith_civ::setback::sliver_coastal`). A box with any sea is coastal to the rule where its
+raster's sea is no more than the cap from the box centre's cell, on the raster the rule itself reads
+(`SetbackCtx::sea_m`). A labelled judgement on the table above: a town whose centre is farther from a sliver than
+the rule may ever stand a market from its sea is not in reach of it, and bringing it there cost three river hamlets
+their river. **For the owner:** if every sliver box should be coastal whatever the distance (A), it is one line
+(`sliver_coastal` answering `true`); the table is what it does.
+
+**Bars** (the switch off against on, the final build):
+
+| | 483920 at 2 048 x 1 311 (dumps) | 483920 at 2 048 x 1 536 (town census) | owner's 532187 at 2 048 | 483920 and 532187 at 384 |
+|---|---|---|---|---|
+| Layouts that move | 1 (#89) | 0 | 0 | 0 and 0 |
+| Housed p10, % | 98.8 -> 98.8 | 100.0 -> 100.0 | 98.3 -> 98.3 | no layout moves |
+| Towns losing their river; markers across from their market at x1, x4, x16, x64; buildings over drawn water | #89 has no river | 0; 0; 0 (both arms) | 0; 0; 0 (both arms) | no layout moves |
+| B-FK1 (over 54 m) | 2 of 10 -> 2 of 10 | | 2 of 5 (no sliver box) | |
+| B-FK3, set back without a reason | 11 -> 10 (9 past the cap) | | 0 | |
+
+The town census exits 1 in both arms for reds that are `main`'s and the same with the switch off (483920: six
+ungated wall runs over the drawn river, one town with no street near its market; the owner's world: one wall run,
+and hamlet #26 under a quarter of its switch-off housing). On a coarse grid the coastal rule does not act, so the
+switch can only add "Coast: no reading" to a sliver box's Inspect; neither 384 world has one.
+
+**What this item does not do.** Section 9.8 expected it to reach the four badged harbours still over B-FK1. It does
+not: seed 483920's #7 and #29 and the owner's #5 and #21 have boxes over 2 % sea and are coastal to the rule
+already (set back for surge and cliff, their quays 508 to 1 244 m off). B-FK1 stays 2 of 10 and 2 of 5.
 

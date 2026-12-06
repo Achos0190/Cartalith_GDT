@@ -1,0 +1,27 @@
+CONTROL cartalith-civ --lib -- setback -> GREEN
+CONTROL cartalith-civ --lib -- town_freeze -> GREEN
+CONTROL cartalith-godot --lib -- town_layout_bridge -> GREEN
+CONTROL cartalith-godot --lib -- town_water -> GREEN
+CONTROL cartalith-godot --test param_catalogue -> GREEN
+CONTROL cartalith-godot --test params_mapping -> GREEN
+cap_test_inverted -> KILLED
+cap_doubled -> KILLED
+cap_exclusive -> KILLED
+no_distance_test -> KILLED
+switch_not_read -> KILLED
+box_count_not_read -> KILLED
+sliver_dropped -> KILLED
+coast_switch_bypassed -> KILLED
+centre_cell_is_the_corner -> KILLED
+build_drops_the_switch -> KILLED
+adapter_keeps_2_percent -> KILLED
+record_reads_another_switch -> KILLED
+rules_version_17 -> KILLED
+host_switch_not_mapped -> KILLED
+bridge_reads_another_switch -> KILLED
+bridge_ignores_fields -> KILLED
+app_default_off -> KILLED
+parity_default_on -> KILLED
+load_default_on -> KILLED
+offered -> KILLED
+TOTAL 20 killed 20 not killed []

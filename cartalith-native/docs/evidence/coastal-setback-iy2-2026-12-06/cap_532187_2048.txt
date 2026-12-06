@@ -1,0 +1,6 @@
+seed 532187 at 2048: 43 settlements, 43 laid; boxes holding sea under 2 %: 0
+  nearest raster sea within 600 m of the box centre: 0 []; past it: 0
+  nearest below-sea-level raster sea within 600 m: 0 []; past it or none: 0
+arm A: layouts that differ from off 0 []; of them not a sliver town []; sliver towns the guard refused []; hards []
+arm C: layouts that differ from off 0 []; of them not a sliver town []; sliver towns the guard refused []; hards []
+arm B: layouts that differ from off 0 []; of them not a sliver town []; sliver towns the guard refused []; hards []

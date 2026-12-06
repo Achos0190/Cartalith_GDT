@@ -1,0 +1,11 @@
+IZTRACE bx 1570.000 by 986.000 box 1700x1250 raster_sea_cells 48 true_sea_cells 48 centre_sea_m Some(904.1533813476563) centre_true_m Some(904.1533599999998) sliver false
+IZTRACE bx 1570.000 by 986.000 box 1700x1250 raster_sea_cells 59 true_sea_cells 48 centre_sea_m Some(882.1533813476563) centre_true_m Some(904.1533599999998) sliver false
+IZTRACE bx 782.000 by 386.000 box 1700x1250 raster_sea_cells 71 true_sea_cells 71 centre_sea_m Some(788.8154907226563) centre_true_m Some(788.8154999999999) sliver false
+IZTRACE bx 782.000 by 386.000 box 1700x1250 raster_sea_cells 83 true_sea_cells 71 centre_sea_m Some(779.702880859375) centre_true_m Some(788.8154999999999) sliver false
+IZTRACE bx 838.000 by 366.000 box 1700x1250 raster_sea_cells 80 true_sea_cells 80 centre_sea_m Some(797.9281005859375) centre_true_m Some(797.92812) sliver false
+IZTRACE bx 838.000 by 366.000 box 1700x1250 raster_sea_cells 94 true_sea_cells 80 centre_sea_m Some(788.8154907226563) centre_true_m Some(797.92812) sliver false
+IZTRACE bx 854.000 by 67.000 box 1700x1250 raster_sea_cells 100 true_sea_cells 82 centre_sea_m Some(825.0) centre_true_m Some(852.3378599999999) sliver false
+IZTRACE bx 854.000 by 67.000 box 1700x1250 raster_sea_cells 82 true_sea_cells 82 centre_sea_m Some(852.3378295898438) centre_true_m Some(852.3378599999999) sliver false
+IZTRACE bx 859.953 by 175.354 box 1880x1430 raster_sea_cells 41 true_sea_cells 25 centre_sea_m Some(870.5631103515625) centre_true_m Some(879.6757199999996) sliver false
+IZTRACE bx 874.000 by 2.000 box 1700x1250 raster_sea_cells 26 true_sea_cells 26 centre_sea_m Some(803.0) centre_true_m Some(803.0) sliver false
+IZTRACE bx 874.000 by 2.000 box 1700x1250 raster_sea_cells 44 true_sea_cells 26 centre_sea_m Some(781.0) centre_true_m Some(803.0) sliver false

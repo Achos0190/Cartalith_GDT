@@ -1,0 +1,3 @@
+final build, seed 483920 at 2048 x 1311, on vs the measurement's B arm: 246 town rows, 0 differ []
+final build, seed 483920 at 2048 x 1311, off vs the measurement's off arm: 246 town rows, 0 differ []
+final build, seed 483920 at 2048 x 1311, on vs off: 246 town rows, 1 differ [89]

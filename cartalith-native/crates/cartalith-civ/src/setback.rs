@@ -3,7 +3,7 @@
 //!
 //! [`SetbackFields`] holds the three world fields the reasons need (the flood field, the wetland mask and the
 //! landform classes), built once per world state by the host as the civ pass and the Sample panel build them, plus
-//! the two switches. [`setback_ctx`] reads them over one town's box onto its 22 m water raster:
+//! the switches. [`setback_ctx`] reads them over one town's box onto its 22 m water raster:
 //!
 //! - **surge**: within [`D_SURGE_M`] of the sea and under [`H_SURGE_M`] above it on an **exposed** shore. On a
 //!   sheltered one (bay, lagoon): under half of it ([`SHELTERED_SURGE_SHARE`], owner Ruling IX, 2026-12-06,
@@ -12,6 +12,10 @@
 //!   or more above it, or a landform class 1 cell there);
 //! - **marsh or flood**: the cell's wetland mask, or its flood field over [`FLOOD_SAFE`];
 //! - for rivers, the cell flags: floodplain (landform class 6 or flood over the line) and wetland.
+//!
+//! **Which boxes are coastal** (`SetbackCtx::coast`): one holding sea over the harbour badge's 2 %, and with
+//! `urban_coast_any_sea` on (owner Ruling IY item 2, 2026-12-06) one holding any sea where it stands within the
+//! rule's 600 m cap of the box centre ([`sliver_coastal`]).
 //!
 //! Lakes are excluded (research Q5): the sea is the open water that is not a lake. Must never read a field of the
 //! wrong size (it answers no flag there), and must never be the only test: `cartalith_urban::setback` decides.
@@ -85,6 +89,11 @@ pub struct SetbackFields {
     /// `urban_landing` (CS-3): a coastal-rule town with no quay gets a hard at its harbour street's end and every
     /// town with a landing reports it (`SetbackCtx::landing`, `cartalith_urban::setback::lay_hard`). Off: none.
     pub landing: bool,
+    /// `urban_coast_any_sea` (Ruling IY item 2): a box holding any sea at all, not only over the harbour badge's
+    /// 2 %, is coastal to the rule where that sea stands within the rule's cap of the box centre
+    /// ([`sliver_coastal`]). Off: only a box over 2 % sea (Ruling HS). The badge, ports and the site kind keep
+    /// their 2 % test either way.
+    pub any_sea: bool,
 }
 
 /// The setback's switches as the host hands them to [`SetbackFields::build`], named so no two can be swapped in a
@@ -101,6 +110,8 @@ pub struct SetbackSwitches {
     pub coarse_terrace: bool,
     /// `urban_landing` (CS-3, Ruling IX).
     pub landing: bool,
+    /// `urban_coast_any_sea` (Ruling IY item 2).
+    pub any_sea: bool,
 }
 
 impl SetbackFields {
@@ -129,7 +140,7 @@ impl SetbackFields {
         let wetland = crate::build_wetland_mask(classification, field, rainfall, &soil_slope, sea);
         let flow_hi = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
         let landform = cartalith_terrain::landform::build_landform_field(field, Some(temperature), Some(rainfall), Some(flow), gw, gh, sea, flow_hi);
-        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge, coarse_terrace: sw.coarse_terrace, landing: sw.landing }
+        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge, coarse_terrace: sw.coarse_terrace, landing: sw.landing, any_sea: sw.any_sea }
     }
 }
 
@@ -214,13 +225,32 @@ pub fn cliff_top(sea_m: f64, ground_m: f64, landform: u8, cell_m: f64) -> bool {
     sea_m <= cell_m && (ground_m >= H_CLIFF_M || landform == LF_CLIFF)
 }
 
+/// **Ruling IY item 2 (owner, 2026-12-06): whether a box under the harbour badge's 2 % of sea is coastal to the
+/// rule**, from `centre_sea_m`: the distance from the box centre's raster cell to the nearest sea cell's edge,
+/// metres, on the raster the coastal rule itself reads (`SetbackCtx::sea_m`). Coastal where that is no more than the
+/// rule's own cap (`cartalith_urban::setback::COAST_CAP_M`, the owner's 600 m).
+///
+/// **Why the cap, a labelled judgement on a measurement** (`COASTAL_SETBACK_RESEARCH.md` section 9.9): a sliver is
+/// at its box's edge, so on seed 483920 at 2 048 x 1 311 nine of ten such boxes have their sea 767 to 1 128 m from
+/// the centre. Made coastal with no distance test, each market went 680 to 924 m into its box's corner: one river
+/// hamlet left its river (186 houses to 111) and the plans stood against the box's edge, 700 m and more from the
+/// box centre their roads meet at. The one inside the cap (539 m) came to its own detached harbour quarter. The
+/// rule never stands a market more than the cap from its sea; a town whose centre is farther than that from a
+/// sliver is not in reach of it. Must never be asked for a box with no sea (there is no distance; the caller tests
+/// that first).
+pub fn sliver_coastal(centre_sea_m: f64) -> bool {
+    centre_sea_m <= cartalith_urban::setback::COAST_CAP_M
+}
+
 /// The hazard raster of one town ([`SetbackCtx`]) on its water raster `water`, for a box of `wm` by `hm` metres
 /// centred on `(bx, by)` (grid cells, this adapter's frame: cell `c` at `c`). `coast_box` is whether the box holds
-/// sea by the harbour badge's own test (`UmWater::sea_frac` over `BOX_SEA_FRAC`): the coastal rule acts only
-/// there. A raster cell reads the grid at its centre (the bilinear height, the nearest cell's flags), as the
+/// sea by the harbour badge's own test (`UmWater::sea_frac` over `BOX_SEA_FRAC`), and `sea_box` whether it holds
+/// any (`sea_frac` above 0). The coastal rule acts for a `coast_box`, and with `urban_coast_any_sea`
+/// ([`SetbackFields::any_sea`], Ruling IY item 2) for a `sea_box` whose raster sea is within the cap of the box
+/// centre ([`sliver_coastal`]); never for a box with no sea. A raster cell reads the grid at its centre (the bilinear height, the nearest cell's flags), as the
 /// layout's own terrain context does.
 #[allow(clippy::too_many_arguments)]
-pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64, by: f64, wm: f64, hm: f64, coast_box: bool) -> SetbackCtx {
+pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64, by: f64, wm: f64, hm: f64, coast_box: bool, sea_box: bool) -> SetbackCtx {
     let (mw, mh, c) = (water.mw, water.mh, water.cell_m);
     let n = mw * mh;
     let cell_world_m = w.map_width_km * 1000.0 / w.gw.max(1) as f64;
@@ -278,8 +308,11 @@ pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64,
         let wet = g.filter(|_| size_ok(f.wetland.len())).is_some_and(|g| f.wetland[g] != 0);
         bits[k] |= land_bits(&LandCell { sea_m: f64::from(sea_m[k]), ground_m: f64::from(ground_m[k]), exposed, h_surge_m: f.h_surge_m, sheltered_surge_m: f.sheltered_surge.then(|| f.h_surge_m * SHELTERED_SURGE_SHARE), cliff_m: cliff_dt[k] * c, flood, wetland: wet, landform: landform_at(k) });
     }
+    // Ruling IY item 2: a box under the badge's 2 % is coastal too where its sea is within the cap of its centre
+    // (the raster cell holding the box centre, where the market stands before any rule moves it).
+    let sliver = f.any_sea && sea_box && !coast_box && sea_mask.contains(&1) && sliver_coastal(f64::from(sea_m[(mh / 2) * mw + mw / 2]));
     SetbackCtx {
-        coast: f.coast && coast_box,
+        coast: f.coast && (coast_box || sliver),
         river: f.river,
         fine: fine_grid(cell_world_m),
         coarse_walk: f.coarse_terrace,

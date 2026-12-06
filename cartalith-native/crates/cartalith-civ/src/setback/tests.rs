@@ -87,6 +87,15 @@ fn ctx(ocean: bool) -> SetbackCtx {
 
 /// [`ctx`] with `urban_sheltered_surge` as given and the land at field height `land` (0.4205: 0.5 m above the sea).
 fn ctx_with(ocean: bool, sheltered_surge: bool, land: f32) -> SetbackCtx {
+    // The town's own raster: 77 x 57 cells of 22 m, sea from row 40 (as the host's water context would say).
+    let mut open = vec![0u8; 77 * 57];
+    open[40 * 77..].iter_mut().for_each(|v| *v = 1);
+    ctx_of(ocean, sheltered_surge, land, false, open, true)
+}
+
+/// [`ctx_with`] over any town raster `open` (1 = open water), with `urban_coast_any_sea` as given and `coast_box`
+/// as the host's 2 % test would answer for it.
+fn ctx_of(ocean: bool, sheltered_surge: bool, land: f32, any_sea: bool, open: Vec<u8>, coast_box: bool) -> SetbackCtx {
     let (mut field, wb) = world(ocean);
     field.iter_mut().filter(|v| **v > 0.42).for_each(|v| *v = land);
     let w = UrbanWorld {
@@ -104,12 +113,9 @@ fn ctx_with(ocean: bool, sheltered_surge: bool, land: f32) -> SetbackCtx {
         river_kind_from_map: false,
         map_water: None,
     };
-    let f = SetbackFields { coast: true, river: true, flood: vec![0.0; 64 * 64], wetland: vec![0; 64 * 64], landform: vec![0; 64 * 64], metres_per_unit: 1000.0, h_surge_m: H_SURGE_M, sheltered_surge, coarse_terrace: false, landing: false };
-    // The town's own raster: 77 x 57 cells of 22 m, sea from row 40 (as the host's water context would say).
-    let mut open = vec![0u8; 77 * 57];
-    open[40 * 77..].iter_mut().for_each(|v| *v = 1);
+    let f = SetbackFields { coast: true, river: true, flood: vec![0.0; 64 * 64], wetland: vec![0; 64 * 64], landform: vec![0; 64 * 64], metres_per_unit: 1000.0, h_surge_m: H_SURGE_M, sheltered_surge, coarse_terrace: false, landing: false, any_sea };
     let water = WaterCtx { mw: 77, mh: 57, cell_m: 22.0, open_water: Some(open), ..Default::default() };
-    setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, true)
+    setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, coast_box, true)
 }
 
 /// Protects: on the fixture, the town raster marks sea cells, sets the surge bit from the shore out to about 100 m (row 35 in, row 34
@@ -144,6 +150,50 @@ fn a_sheltered_shore_takes_half_the_surge_height_with_its_switch() {
     assert_eq!(ctx_with(true, true, 0.4205).bits, ctx(true).bits, "the switch moves nothing on an exposed shore");
 }
 
+/// Test helper: a town raster whose only sea is columns 30 to 46 from row `row` down, 34 cells or fewer of 4 389
+/// (under the badge's 2 %), straight below the box centre's cell (38, 28).
+fn sliver(row: usize) -> Vec<u8> {
+    let mut open = vec![0u8; 77 * 57];
+    for j in row..57 {
+        open[j * 77 + 30..j * 77 + 47].iter_mut().for_each(|v| *v = 1);
+    }
+    open
+}
+
+/// Protects: Ruling IY item 2 through `setback_ctx` (`urban_coast_any_sea`). A box under 2 % sea
+/// (`coast_box` false) is coastal to the rule with the switch on where its sea is within 600 m of the box centre
+/// (sea from row 55: the centre cell's 27 cells of 22 m less half a cell, 583 m) and not where it is past it (row
+/// 56: 605 m); with the switch off, the coastal switch off, or no sea by the box's own count, never; and a box
+/// over 2 % is coastal either way.
+/// The distances are literals worked from the raster, not read back from the cap.
+#[test]
+fn a_box_with_any_sea_within_the_cap_is_coastal_with_its_switch() {
+    let coast = |any_sea: bool, row: usize, coast_box: bool| ctx_of(true, false, 0.4205, any_sea, sliver(row), coast_box);
+    let near = coast(true, 55, false);
+    assert_eq!(near.sea_m[28 * 77 + 38], 583.0, "the fixture's centre-to-sea distance");
+    assert!(near.coast, "583 m: inside the cap, coastal with the switch on");
+    assert!(!coast(false, 55, false).coast, "the switch off: Ruling HS, the 2 % test alone");
+    let far = coast(true, 56, false);
+    assert_eq!(far.sea_m[28 * 77 + 38], 605.0);
+    assert!(!far.coast, "605 m: past the cap, not coastal");
+    assert!(coast(false, 56, true).coast && coast(true, 56, true).coast, "a box over 2 % is coastal whatever the switch");
+    // No sea at all: never coastal, and the distance is no number.
+    let dry = ctx_of(true, false, 0.4205, true, vec![0u8; 77 * 57], false);
+    assert!(!dry.coast && dry.sea_m.iter().all(|d| d.is_infinite()));
+    // The line itself, as literals (the cap is `cartalith_urban::setback::COAST_CAP_M`, the owner's 600 m).
+    assert!(sliver_coastal(600.0) && !sliver_coastal(600.5));
+    // The coastal switch off: the rider alone makes no town coastal.
+    let (field, wb) = world(true);
+    let w = UrbanWorld { field: &field, flow: &[], water_bodies: &wb, order: None, river_polys: &[], gw: 64, gh: 64, sea_level: 0.42, map_width_km: 40.0, flow_thresh: 1.0, world_seed: 1, river_kind_from_map: false, map_water: None };
+    let water = WaterCtx { mw: 77, mh: 57, cell_m: 22.0, open_water: Some(sliver(55)), ..Default::default() };
+    assert!(!setback_ctx(&w, &SetbackFields { any_sea: true, metres_per_unit: 1000.0, ..Default::default() }, &water, 32.0, 37.0, 1700.0, 1250.0, false, true).coast);
+    // A box whose own count holds no sea (`sea_box` false: its raster's open water is not the sea the badge counts)
+    // is not coastal, however near that water is.
+    let f = SetbackFields { coast: true, any_sea: true, metres_per_unit: 1000.0, ..Default::default() };
+    assert!(setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, false, true).coast, "the control: the same call with sea in the box");
+    assert!(!setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, false, false).coast);
+}
+
 /// Protects: [`SetbackFields::build`] hands each of [`SetbackSwitches`]' switches to its own field: with exactly one
 /// switch on, exactly that field is on (a swapped or dropped switch turns one row red), on an 8 x 8 land grid.
 #[test]
@@ -152,15 +202,16 @@ fn build_carries_each_switch_to_its_own_field() {
     let (field, zero, wb) = (vec![0.6f32; n], vec![0.0f32; n], vec![0u8; n]);
     let flags = |sw: SetbackSwitches| {
         let f = SetbackFields::build(&field, &zero, &zero, &zero, &wb, 8, 8, 0.42, false, 40.0, 5_000.0, sw);
-        (f.coast, f.river, f.sheltered_surge, f.coarse_terrace, f.landing)
+        (f.coast, f.river, f.sheltered_surge, f.coarse_terrace, f.landing, f.any_sea)
     };
     let s = SetbackSwitches::default();
-    assert_eq!(flags(s), (false, false, false, false, false));
-    assert_eq!(flags(SetbackSwitches { coast: true, ..s }), (true, false, false, false, false));
-    assert_eq!(flags(SetbackSwitches { river: true, ..s }), (false, true, false, false, false));
-    assert_eq!(flags(SetbackSwitches { sheltered_surge: true, ..s }), (false, false, true, false, false));
-    assert_eq!(flags(SetbackSwitches { coarse_terrace: true, ..s }), (false, false, false, true, false));
-    assert_eq!(flags(SetbackSwitches { landing: true, ..s }), (false, false, false, false, true));
+    assert_eq!(flags(s), (false, false, false, false, false, false));
+    assert_eq!(flags(SetbackSwitches { coast: true, ..s }), (true, false, false, false, false, false));
+    assert_eq!(flags(SetbackSwitches { river: true, ..s }), (false, true, false, false, false, false));
+    assert_eq!(flags(SetbackSwitches { sheltered_surge: true, ..s }), (false, false, true, false, false, false));
+    assert_eq!(flags(SetbackSwitches { coarse_terrace: true, ..s }), (false, false, false, true, false, false));
+    assert_eq!(flags(SetbackSwitches { landing: true, ..s }), (false, false, false, false, true, false));
+    assert_eq!(flags(SetbackSwitches { any_sea: true, ..s }), (false, false, false, false, false, true));
 }
 
 /// Protects: Ruling IX point 3's switch reaches the town's raster: `SetbackFields::coarse_terrace` is
@@ -172,9 +223,9 @@ fn the_coarse_terrace_switch_reaches_the_raster() {
     let w = UrbanWorld { field: &field, flow: &[], water_bodies: &wb, order: None, river_polys: &[], gw: 64, gh: 64, sea_level: 0.42, map_width_km: 40.0, flow_thresh: 1.0, world_seed: 1, river_kind_from_map: false, map_water: None };
     let f = SetbackFields { river: true, coarse_terrace: true, ..Default::default() };
     let water = WaterCtx { mw: 77, mh: 57, cell_m: 22.0, ..Default::default() };
-    let sc = setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, false);
+    let sc = setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, false, false);
     assert!(sc.coarse_walk && !sc.landing, "each switch reaches its own flag");
     // CS-3's switch likewise (`SetbackFields::landing` is `SetbackCtx::landing`), and not the walk's.
-    let sc = setback_ctx(&w, &SetbackFields { river: true, landing: true, ..Default::default() }, &water, 32.0, 37.0, 1700.0, 1250.0, false);
+    let sc = setback_ctx(&w, &SetbackFields { river: true, landing: true, ..Default::default() }, &water, 32.0, 37.0, 1700.0, 1250.0, false, false);
     assert!(sc.landing && !sc.coarse_walk);
 }

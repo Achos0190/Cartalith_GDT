@@ -3218,7 +3218,7 @@ pub fn um_place_context_with(
         };
         // Ruling HS: the hazard raster over this box (the box `water` was read for).
         let (sbw, sbh) = site_box.unwrap_or((SITE_WM, SITE_HM));
-        let setback = o.setback.zip(water.as_ref()).map(|(f, u)| crate::setback::setback_ctx(w, f, &u.ctx, bx, by, sbw, sbh, u.sea_frac > BOX_SEA_FRAC));
+        let setback = o.setback.zip(water.as_ref()).map(|(f, u)| crate::setback::setback_ctx(w, f, &u.ctx, bx, by, sbw, sbh, u.sea_frac > BOX_SEA_FRAC, u.sea_frac > 0.0));
         let mut ctx = UrbanContext {
             setback,
             seed,

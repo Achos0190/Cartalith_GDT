@@ -1,0 +1,6 @@
+2048 off 1
+2048 A 1
+2048 B 1
+owner off 1
+owner on 1
+DONE

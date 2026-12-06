@@ -58,6 +58,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
   `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing` (hidden, Ruling IX),
+  `urban_coast_any_sea` (hidden, Ruling IY item 2),
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
@@ -730,6 +731,27 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling IY item 2: a box with any sea within the cap is coastal to the setback rule (2026-12-06)
+
+- **Built**, behind the hidden `urban_coast_any_sea` (on for new worlds, off in `WorldParams::defaults` and on load;
+  `NOT_OFFERED`; rules version 18 with a fifteenth pinned fixture). A town box holding sea under the harbour badge's 2 %
+  is coastal to the rule where its raster's sea is no more than 600 m from the box centre
+  (`cartalith_civ::setback::sliver_coastal`, read in `setback_ctx`). The badge, ports and the site kind keep the 2 % test.
+- **The cap, measured first** (`COASTAL_SETBACK_RESEARCH.md` 9.9): sliver boxes are 10 on seed 483920 at 2 048 x 1 311
+  (1 within 600 m of the centre, 9 at 767 to 1 128 m), 6 at 2 048 x 1 536 (all past it), 0 on the owner's 532187 at
+  2 048 and 0 on either world at 384. Making every sliver coastal took nine markets 680 to 938 m into their box's
+  corner and three river hamlets off their river, with no guard refusal (a hamlet houses its 400 either way). **So a
+  sliver past the cap is not coastal: a judgement for the owner to confirm** (the other reading is one line).
+- **What moves:** one hamlet of 246 (483920 #89 at 2 048 x 1 311: from a few houses 540 m from its own harbour quarter
+  to a hamlet at that harbour); nothing at 2 048 x 1 536, on the owner's world, or at 384. Housed p10 98.8 -> 98.8,
+  100.0 -> 100.0 and 98.3 -> 98.3; the town census's lines are the same in both arms (its reds are `main`'s).
+  Attribution: every number is the switch forced off against on in one build.
+- **Not closed by it:** B-FK1 stays 2 of 10 and 2 of 5 (those four harbours' boxes are over 2 % sea, coastal already);
+  "set back without a reason" 11 -> 10, 9 with the sea past the cap; two past-cap hamlets keep a harbour quarter
+  detached from their houses (#136, #149).
+- Frames of #89 in the real shell at x4 and x16 (opened), 20 named mutants killed, evidence:
+  `docs/evidence/coastal-setback-iy2-2026-12-06/`. Verified on the tree rebased onto `main` at `233c9ffc`: `cargo test --workspace --no-fail-fast -j 4`, 301 result lines, 10 261 passed, 0 failed, 218 ignored; no `.gd` file touched.
 
 ### Ruling IY items 1, 5 and 6: B-FK1 at 54 m, B1′ alone, the accelerator column (2026-12-06)
 

@@ -117,7 +117,11 @@ use crate::urban_adapter::{
 /// `17` (2026-12-06, Ruling IX point 3's guard): on a coarse grid a set-back layout is kept only where it houses at
 /// least as many as the layout without the rule (`cartalith_urban::setback::housing_keep`, 1.0 there, 0.9 on a fine
 /// grid as before), so a coarse walk that cost housing under v15 and v16 is refused; nothing else moves.
-pub const URBAN_RULES_VERSION: u32 = 17;
+/// `18` (2026-12-06, Ruling IY item 2, with `urban_coast_any_sea` on beside `urban_coastal_setback`): a town whose
+/// box holds sea under the harbour badge's 2 % is coastal to the setback rule where that sea stands within the
+/// rule's 600 m cap of the box centre (`cartalith_civ::setback::sliver_coastal`), so its market comes to that water
+/// or stands back from it for a reason; with the switch off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 18;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -224,6 +228,8 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         ("urban_coarse_terrace", setback.is_some_and(|f| f.coarse_terrace)),
         // CS-3: the landing (a hard for a quay-less coastal town), as in effect.
         ("urban_landing", setback.is_some_and(|f| f.landing)),
+        // Ruling IY item 2: a box with any sea within the cap is coastal to the rule, as in effect.
+        ("urban_coast_any_sea", setback.is_some_and(|f| f.any_sea)),
         // TL-5: the context's reals snapped to the digest's precision (`snap_world_inputs`).
         ("urban_snap_inputs", snap_inputs),
     ]

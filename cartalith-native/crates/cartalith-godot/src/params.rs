@@ -265,6 +265,8 @@ pub fn defaults() -> WorldParams {
     p.urban_coarse_terrace = true;
     // Ruling IX point 2 (owner, 2026-12-06): a sheltered shore's storm band is half `H_SURGE`. Off in `WorldParams::defaults`.
     p.urban_sheltered_surge = true;
+    // Ruling IY item 2 (owner, 2026-12-06): a box with any sea within the cap is coastal to the setback rule. Off in `WorldParams::defaults`.
+    p.urban_coast_any_sea = true;
     // Ruling IN item 3 (2026-11-30): the `improvedAgrarian` levy reaches its own band
     // (`WorldParams::improved_agrarian_levy`, `cartalith_civ::manpower::IMPROVED_AGRARIAN_LEVY_BONUS`). Off in
     // `WorldParams::defaults`; off when a save lacks the key. Not offered (`NOT_OFFERED`).
@@ -518,7 +520,7 @@ pub fn defaults() -> WorldParams {
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
 /// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -728,6 +730,11 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "urban_sheltered_surge", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Sheltered shores take half the surge height", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.urban_sheltered_surge), set_fn: |p, v| p.urban_sheltered_surge = v != 0.0 },
+    // Ruling IY item 2 (owner, 2026-12-06): a box with any sea within the rule's cap is coastal to the setback rule. ON at the app boundary, OFF in
+    // `WorldParams::defaults` and on load without the key; not offered (`NOT_OFFERED`): a row so a save records which rule placed its towns.
+    ParamSpec { key: "urban_coast_any_sea", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Any sea in a town's box makes it coastal", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.urban_coast_any_sea), set_fn: |p, v| p.urban_coast_any_sea = v != 0.0 },
     // Ruling IN item 3 (2026-11-30): the `improvedAgrarian` (bracket 3) levy gains its derived bonus, which clears the
     // logistics-floor class and lifts the levy to its band. ON at the app boundary, OFF in `WorldParams::defaults` and
     // on load without the key; not offered (`NOT_OFFERED`): a row so a save records which levy rule read its armies.
@@ -1606,6 +1613,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("urban_coarse_terrace", ""),
     // Port-only (Ruling IX point 2); the reference has no setback.
     ("urban_sheltered_surge", ""),
+    // Port-only (Ruling IY item 2); the reference has no setback.
+    ("urban_coast_any_sea", ""),
     // Port-only (Ruling IN item 3); the reference has no manpower model.
     ("improved_agrarian_levy", ""),
     // Port-only (RR-T1); the reference's river through a town is the raw trace.
@@ -2023,6 +2032,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("urban_coarse_terrace", Value::Bool(false)),
     // Ruling IX point 2 (owner, 2026-12-06): every save without the key placed its towns without this rule.
     ("urban_sheltered_surge", Value::Bool(false)),
+    // Ruling IY item 2 (owner, 2026-12-06): every save without the key placed its towns without this rule.
+    ("urban_coast_any_sea", Value::Bool(false)),
     // Ruling IN item 3 (2026-11-30): every save without the key read its armies with the levy as it was.
     ("improved_agrarian_levy", Value::Bool(false)),
     // RR-T1 (2026-11-22): every save without the key drew the raw trace.

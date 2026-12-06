@@ -1,0 +1,56 @@
+seed 483920 at 2048: 246 settlements, 246 laid; boxes holding sea under 2 %: 10
+  nearest raster sea within 600 m of the box centre: 1 [89]; past it: 9
+  nearest below-sea-level raster sea within 600 m: 1 [89]; past it or none: 9
+#89 hamlet pop 0 site landlocked box 1700x1250 sea cells 60 (raster 76) centre->sea 539.0 (below sea level 539.0)
+    off: housed 400/400 setback [-] landing False
+    A: housed 400 (100 %) market moved 467 m setback [-] refused False landing yes 65 m buildings 86 (off 84)
+    C: housed 400 (100 %) market moved 467 m setback [-] refused False landing yes 65 m buildings 86 (off 84)
+    B: housed 400 (100 %) market moved 467 m setback [-] refused False landing yes 65 m buildings 86 (off 84)
+#129 hamlet pop 0 site riverthrough box 1881x1431 sea cells 2 (raster 4) centre->sea 1127.9281005859375 (below sea level 1140.8154999999992)
+    off: housed 400/400 setback [-] landing False
+    A: housed 400 (100 %) market moved 896 m setback [set back 334 m (marsh or flood, its roads' bank)] refused False landing no buildings 127 (off 162)
+    C: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 162 (off 162)
+    B: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 162 (off 162)
+#134 hamlet pop 0 site landlocked box 1700x1250 sea cells 28 (raster 32) centre->sea 954.1397705078125 (below sea level 972.3650200000002)
+    off: housed 400/400 setback [-] landing False
+    A: housed 400 (100 %) market moved 680 m setback [set back 227 m (storm surge, marsh or flood)] refused False landing hard 232 m buildings 171 (off 182)
+    C: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 182 (off 182)
+    B: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 182 (off 182)
+#136 hamlet pop 0 site landlocked box 1700x1250 sea cells 63 (raster 71) centre->sea 848.5631103515625 (below sea level 857.67572)
+    off: housed 400/400 setback [-] landing False
+    A: housed 400 (100 %) market moved 725 m setback [-] refused False landing yes 65 m buildings 109 (off 109)
+    C: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 109 (off 109)
+    B: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 109 (off 109)
+#149 hamlet pop 0 site landlocked box 1700x1250 sea cells 85 (raster 98) centre->sea 766.8154907226562 (below sea level 779.70288)
+    off: housed 400/400 setback [-] landing False
+    A: housed 400 (100 %) market moved 702 m setback [set back 64 m (marsh or flood)] refused False landing yes 51 m buildings 120 (off 129)
+    C: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 129 (off 129)
+    B: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 129 (off 129)
+#166 hamlet pop 0 site landlocked box 1700x1250 sea cells 24 (raster 35) centre->sea 916.126220703125 (below sea level 943.4640600000001)
+    off: housed 400/400 setback [-] landing False
+    A: housed 400 (100 %) market moved 778 m setback [-] refused False landing hard 92 m buildings 154 (off 164)
+    C: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 164 (off 164)
+    B: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 164 (off 164)
+#184 hamlet pop 0 site riverthrough box 1916x1466 sea cells 18 (raster 24) centre->sea 1081.7164306640625 (below sea level 1103.7164599999996)
+    off: housed 400/400 setback [set back 257 m (floodplain)] landing True
+    A: housed 400 (100 %) market moved 938 m setback [-] refused False landing hard 89 m buildings 170 (off 176)
+    C: housed 400 (100 %) market moved 0 m setback [set back 257 m (floodplain)] refused False landing yes 228 m buildings 176 (off 176)
+    B: housed 400 (100 %) market moved 0 m setback [set back 257 m (floodplain)] refused False landing yes 228 m buildings 176 (off 176)
+#215 hamlet pop 0 site landlocked box 1700x1250 sea cells 5 (raster 10) centre->sea 1016.364990234375 (below sea level 1043.7028800000003)
+    off: housed 400/400 setback [-] landing False
+    A: housed 400 (100 %) market moved 867 m setback [-] refused False landing hard 98 m buildings 164 (off 166)
+    C: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 166 (off 166)
+    B: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 166 (off 166)
+#219 hamlet pop 0 site landlocked box 1700x1250 sea cells 26 (raster 35) centre->sea 935.91455078125 (below sea level 957.9145399999995)
+    off: housed 400/400 setback [-] landing False
+    A: housed 499 (125 %) market moved 781 m setback [set back 95 m (storm surge)] refused False landing hard 110 m buildings 136 (off 165)
+    C: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 165 (off 165)
+    B: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 165 (off 165)
+#233 hamlet pop 0 site riverthrough box 1700x1250 sea cells 29 (raster 32) centre->sea 954.1397705078125 (below sea level 963.2524000000003)
+    off: housed 400/400 setback [-] landing False
+    A: housed 400 (100 %) market moved 924 m setback [set back 104 m (storm surge)] refused False landing hard 112 m buildings 111 (off 186)
+    C: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 186 (off 186)
+    B: housed 400 (100 %) market moved 0 m setback [-] refused False landing no buildings 186 (off 186)
+arm A: layouts that differ from off 10 [89, 129, 134, 136, 149, 166, 184, 215, 219, 233]; of them not a sliver town []; sliver towns the guard refused []; hards [134, 166, 184, 215, 219, 233]
+arm C: layouts that differ from off 1 [89]; of them not a sliver town []; sliver towns the guard refused []; hards []
+arm B: layouts that differ from off 1 [89]; of them not a sliver town []; sliver towns the guard refused []; hards []

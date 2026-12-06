@@ -305,4 +305,10 @@ fn the_setback_riders_read_as_in_effect() {
     assert!(!get(&p, "urban_landing"));
     p.urban_coastal_setback = true;
     assert!(get(&p, "urban_landing") && !get(&p, "urban_coarse_terrace"));
+    // Ruling IY item 2's `urban_coast_any_sea` likewise.
+    let mut p = base.clone();
+    p.urban_coast_any_sea = true;
+    assert!(!get(&p, "urban_coast_any_sea"));
+    p.urban_coastal_setback = true;
+    assert!(get(&p, "urban_coast_any_sea") && !get(&p, "urban_landing"));
 }
