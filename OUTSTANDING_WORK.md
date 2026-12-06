@@ -187,9 +187,7 @@ None open.
 
 ## Owner questions still owed
 
-**Ruling JB leftovers** (2026-12-06, STATUS "Ruling JB: the town census follow-ups"):
-- **JB-1. The islet hamlet in the census's housed p10.** 912345 #200 at 2 048 x 1 311 lays its plan on its islet (as ruled) and houses 14 % of its 400 target (the islet holds no more; laid on the mainland 1 km away it housed 82 % with `civ.bank_sites` off). It moves that world's housed p10 from 100.0 to 99.8, against the census's "p10 does not drop" bar. Default: accept the 0.2-point drop (the town is what Q3 asked for); or the census leaves towns on an islet out of p10; or the target scales to the islet's land.
-- **JB-2. The rivertown ONE CURVE bar.** `_rivertown_probe.gd --quick` at 384 reads 173 of 194 drawn-river towns within 30 m of the drawn river (89.2 %) against a 90 % bar; it read 177 of 193 at `c2579124` and 173 of 193 at GF-9 (`7b091d22`, karst and carve on for new worlds), which changes the terrain and so the rivers of every new world; no town rule moved it (`docs/evidence/ruling-jb-2026-12-06/rivertown/`). Default: restate the bar at 85 % as the all-towns bar already is (that bar reads 194 of 218); or trace the 21 towns off the curve.
+None open.
 
-Checked against `LARGE_ITEM_RULINGS.md` through Ruling JB (2026-12-06); numbering kept from the rebuild, answered items removed. Running 2026-12-06: the pre-existing red probes (coach tip, PC-9 menus, declutter and eight context/pin probes).
+Checked against `LARGE_ITEM_RULINGS.md` through Ruling JC (2026-12-06); numbering kept from the rebuild, answered items removed. Running 2026-12-06: the pre-existing red probes (coach tip, PC-9 menus, declutter and eight context/pin probes).
 
