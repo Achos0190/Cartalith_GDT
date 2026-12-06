@@ -686,3 +686,68 @@ a wall run over the drawn sea; 83744: a wall run over the drawn river) are the s
 `main`'s, not this rule's. **Frames** (`m2/coarse_walk_frames.png`, three walked hamlets, the map at x1, x4 and x16 and
 the City Viewer, off and on, opened): off, each hamlet is strung along its river's bank; on, it stands back from the
 river on its road with a lane down to the water; the census counts no marker across from its market at any zoom.
+
+### 9.4 CS-3: the landing
+
+`urban_landing` (hidden). **The point** is the water end of the path the layout already lays: the coastal rule's
+harbour street (section 8), or a set-back river town's landing lane. **The walk** is `walk_minutes`, Tobler's function
+over the in-box heights sampled every 11 m, straight from the market. **The hard** (`lay_hard`) is laid only for a
+coastal-rule town with no harbour works: a `landing` detail from the street's end to the nearest point of the map's
+drawn shore within 40 m (else the raster's edge, 5 m on), and one to three `boathouse` details (one per 1 500 people,
+5 x 8 m, left out where they would stand in water or on a house). Inspect: "Landing: 279 m, 3 min on foot" under the
+Setback and Reason rows. `lambda` and the low-slope, cleft and cove preferences of section 3.3 are not built: the
+harbour street already aims at the nearest water a dry line reaches.
+
+| 2 048 x 1 311, the switch on | 483920 | owner's 532187 | 912345 | 246371 | 83744 |
+|---|---|---|---|---|---|
+| Landings | 115 (59 coast, 56 river) | 14 (3 coast, 11 river) | 103 | 80 | 101 |
+| Hards (coastal-rule towns with no harbour works) | 0 | 0 | 0 | 0 | 0 |
+| Longest walk, minutes (bar: 30) | 6.1 | 10.6 | — | — | — |
+| Towns whose market, houses or streets differ from the switch off | 0 of 245 | 0 of 43 | — | — | — |
+
+At 384 (483920) the switch moves 0 of 236 layouts and reports 21 landings (the walked river towns' lanes). **The
+finding for the owner:** no generated town in these five worlds lacks harbour works, so the hard is laid nowhere
+in them. It is pinned by a fixture (a quay-less hamlet on a drawn shore: its hard ends on that shore to a third of a
+millimetre, 71 m from its market) and its drawing is checked on a plate in the real shell on desktop, tablet and
+phone (`inspect/landing_plates.png`).
+
+### 9.5 CS-5: the record and the bars restated
+
+**The record.** `moved_record`: where the layout's ring search moves a market the coastal rule placed (to dry ground
+joined to the host's roads), the record names where the market stands and why ("its roads' bank"), instead of the
+point the rule first chose. Three towns of the owner's world: #21 "set back 407 m (storm surge, its roads' bank)"
+(was "set back 121 m" with its market 420 m from the drawn sea), #5 and #26.
+
+**The census** (`cs0_hazard_census`, final build; `final/cs0_*.txt`):
+
+| Bar (section 3.6 and 3.7) | 483920 at 2 048 | owner's 532187 at 2 048 |
+|---|---|---|
+| B-FK1: badged harbours whose nearest street, building, harbour works or hard's end is over 23 m from the drawn sea | 3 of 15 (5 by streets and buildings alone) | 2 of 5 |
+| Harbour works (quay line, piers) themselves over 23 m from the drawn sea | 10 of 15 | 3 of 5 |
+| B-FK2: a recorded set-back town's body past its setback + 23 m | 0 | 1 (#5: its raster's "sea" is the estuary the map draws as river) |
+| B-FK3: coastal markets set back with no record | 12, 11 of them with the sea past the 600 m cap | 0 |
+| Coastal setback as recorded, p90 / max (bar: 600 m) | 167 / 255 m | 407 / 407 m |
+| River setback as recorded, p90 / max (market to centreline; the walk is capped at 500 m) | 549 / 719 m | 539 / 661 m |
+| Walk from market to landing, maximum (bar: 30 min) | 6.1 min | 10.6 min |
+| Guard refusals | 2 | 0 |
+
+**Town census gates** (`_towncensus_probe.gd`, every Ruling IX switch off against all on; `gates/`): housed p10 98.8
+and 98.8 (483920 at 2 048 x 1 536), 98.3 and 98.3 (owner's world); towns losing their river 0 and 0; markers across
+from their market 0 at x1, x4, x16 and x64; buildings and streets over drawn water 0; every count equal in both arms.
+Both arms exit 1 for reds that do not depend on these switches (two ungated wall runs over the drawn river on 483920;
+on the owner's world one wall run over the drawn river and hamlet #26 at 20 % of its switch-off housing). The two
+arms ran on the CS-3 build before the record-only change of this section; the on arm was run again on the final
+build and its summary and gate lines are the same, byte for byte (`final/census_*.txt`).
+
+### 9.6 For the owner
+
+1. **B-FK1 stays open (2b (b)).** The hard closes nothing here, because every one of these hamlets has harbour works;
+   the works themselves stand over 23 m from the drawn sea in 10 of 15 (the hamlets' nearest street or building at 20
+   to 36 m), since the town's water is a 22 m raster that reaches up to a cell's diagonal landward of the drawn shore. Either B-FK1 is restated to 23 m plus that diagonal (54 m), or
+   harbour works are carried on to the drawn shore (a change to `build_harbour`'s placement). Default: restate.
+2. **Boxes under 2 % sea (2b (c)).** 7 hamlets on 483920 have a sliver of sea in their box and are not coastal to the
+   rule; for 6 the sea is past the 600 m cap. Default: leave them; a town whose sea is past the cap is not coastal.
+3. **The hard lies dormant** on the measured worlds. Default: keep it (it is the answer for a coast too steep for
+   harbour works), and do not widen it to towns that already have a pier.
+4. **A walk at 384 calls a 0.4 % valley slope a terrace** (2 m in 500 m on 2 km cells). That is what point 3 of the
+   ruling asked for; 64 of 621 flagged hamlets move. Say so if a steeper bar is wanted there.

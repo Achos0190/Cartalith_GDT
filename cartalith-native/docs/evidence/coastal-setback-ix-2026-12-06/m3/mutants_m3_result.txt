@@ -1,0 +1,37 @@
+CONTROL cartalith-civ --lib -- setback town_freeze -> GREEN
+CONTROL cartalith-godot --lib -- the_setback_riders each_setback_parameter -> GREEN
+CONTROL cartalith-godot --test params_mapping -> GREEN
+CONTROL cartalith-godot --test params_mapping --test param_catalogue -> GREEN
+CONTROL cartalith-urban --lib -- setback -> GREEN
+tobler_5 -> KILLED
+tobler_k3 -> KILLED
+tobler_no_offset -> KILLED
+walk_sample_22 -> KILLED
+walk_nan_not_flat -> KILLED
+reach_45 -> KILLED
+reach_35 -> KILLED
+shed_pop_1600 -> KILLED
+shed_pop_1400 -> KILLED
+sheds_max_4 -> KILLED
+sheds_max_2 -> KILLED
+shed_wide_6 -> KILLED
+shed_deep_9 -> KILLED
+shed_back_7 -> KILLED
+shed_side_9.5 -> KILLED
+no_raster_fallback -> KILLED
+sheds_in_water -> KILLED
+sheds_on_houses -> KILLED
+sheds_over_small_buildings -> KILLED
+hard_where_a_quay_is -> KILLED
+landing_without_switch -> KILLED
+ctx_reads_river -> KILLED
+build_reads_coast -> KILLED
+record_reads_coarse -> KILLED
+rules_version_15 -> KILLED
+report_frozen -> KILLED
+reader_reads_coarse -> KILLED
+in_effect_plain -> KILLED
+app_default_off -> KILLED
+loads_on_when_absent -> KILLED
+engine_default_on -> KILLED
+TOTAL 31 killed 31 not killed []

@@ -299,4 +299,10 @@ fn the_setback_riders_read_as_in_effect() {
     assert!(!get(&p, "urban_coarse_terrace"));
     p.urban_floodplain_setback = true;
     assert!(get(&p, "urban_coarse_terrace") && !get(&p, "urban_sheltered_surge"), "each rider reads its own parameter");
+    // CS-3's `urban_landing` likewise.
+    let mut p = base.clone();
+    p.urban_landing = true;
+    assert!(!get(&p, "urban_landing"));
+    p.urban_coastal_setback = true;
+    assert!(get(&p, "urban_landing") && !get(&p, "urban_coarse_terrace"));
 }

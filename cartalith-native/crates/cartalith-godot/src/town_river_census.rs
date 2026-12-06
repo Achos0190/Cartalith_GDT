@@ -3494,6 +3494,15 @@ fn cs0_hazard_census() {
     let (mut map_err, mut lat_bad, mut lat_n) = (0f64, 0usize, 0usize);
     let (mut mkt_m, mut quay_m, mut relief): ([Vec<f64>; 2], Vec<f64>, [Vec<f64>; 2]) = (Default::default(), Vec::new(), Default::default());
     let (mut quay_over, mut quay_n, mut landing_over, mut landing_n) = (0usize, 0usize, 0usize, 0usize);
+    // CS-5 (Ruling IX): the layout's own landing (`town_debug_json`'s `landing`, absent before CS-3): how many, how
+    // many are hards, the hards whose water end stands over `REACH_M` from the drawn sea, B-FK1 counted with the
+    // hard's end, the longest walk, and the unreasoned set-backs whose sea is past the coastal rule's cap.
+    let (mut ix_landings, mut ix_hards, mut ix_landing_over) = ([0usize; 2], 0usize, 0usize);
+    // Badged harbours with harbour works (a quay line or a pier), and those whose works stand over `REACH_M` from the drawn sea.
+    let (mut ix_works, mut ix_works_over) = (0usize, 0usize);
+    let mut ix_hard_over: Vec<String> = Vec::new();
+    let mut ix_walk_max = [0f64; 2];
+    let mut ix_no_reason_far = 0usize;
     for r in &rows {
         let Some(d) = r.get("d") else { continue };
         let c = &r["c"];
@@ -3670,6 +3679,25 @@ fn cs0_hazard_census() {
             let rec = d.get("setback").filter(|v| !v.is_null() && v["water"].as_str() == Some(if wk == 0 { "coast" } else { "river" }));
             if d0 > on_t && rec.is_none() {
                 hs_no_reason[wk].push(format!("#{i} {d0:.0} m"));
+                // Past the coastal rule's cap the sea is not this town's water: the rule could not bring it there.
+                ix_no_reason_far += usize::from(wk == 0 && d0 > cs0::CAP_COAST_M);
+            }
+            // The landing this water's rule gave the town (coast: the harbour street's end or the hard; river: the
+            // set-back town's landing lane). A river town's coastal landing is counted under the coast only.
+            let ld = d.get("landing").filter(|v| !v.is_null() && (wk == 0) == d.get("setback").is_none_or(|s| s.is_null() || s["water"].as_str() != Some("river")));
+            let mut hard_gap: Option<f64> = None;
+            if let Some(ld) = ld {
+                ix_landings[wk] += 1;
+                ix_walk_max[wk] = ix_walk_max[wk].max(ld["walk_min"].as_f64().unwrap_or(f64::NAN));
+                if wk == 0 && ld["hard"].as_bool() == Some(true) {
+                    ix_hards += 1;
+                    let at = pt(&ld["at"]);
+                    let gap = dm[k_of(at.0, at.1)];
+                    hard_gap = Some(gap);
+                    if gap > cs0::REACH_M {
+                        ix_hard_over.push(format!("#{i} {gap:.0} m"));
+                    }
+                }
             }
             if let Some(to) = rec.and_then(|r| r["to_m"].as_f64()) {
                 hs_set[wk] += 1;
@@ -3735,6 +3763,21 @@ fn cs0_hazard_census() {
             if wk == 0 && r["coastal"].as_bool().unwrap_or(false) {
                 landing_n += 1;
                 landing_over += usize::from(landing > cs0::REACH_M);
+                // The harbour works' nearest point to the drawn sea (`town_debug_json`'s `harbour`): the quay line and
+                // the piers, sampled every 4 m as the streets are.
+                let works: Vec<(f64, f64, f64, f64, String)> = d.get("harbour").filter(|h| !h.is_null()).map_or(Vec::new(), |h| {
+                    let q: Vec<(f64, f64)> = h["quay"].as_array().map_or(Vec::new(), |a| a.iter().map(pt).collect());
+                    let mut segs: Vec<(f64, f64, f64, f64, String)> = q.windows(2).map(|w| (w[0].0, w[0].1, w[1].0, w[1].1, String::new())).collect();
+                    segs.extend(h["piers"].as_array().into_iter().flatten().map(|p| (p[0].as_f64().unwrap_or(0.0), p[1].as_f64().unwrap_or(0.0), p[2].as_f64().unwrap_or(0.0), p[3].as_f64().unwrap_or(0.0), String::new())));
+                    segs
+                });
+                let works_gap = works.iter().flat_map(&samples).map(|q| dm[k_of(q.0, q.1)]).fold(f64::INFINITY, f64::min);
+                if works_gap.is_finite() {
+                    ix_works += 1;
+                    ix_works_over += usize::from(works_gap > cs0::REACH_M);
+                }
+                // B-FK1 restated (research 3.6): the quay or landing, so the harbour works and a hard's water end count.
+                ix_landing_over += usize::from(landing.min(hard_gap.unwrap_or(f64::INFINITY)).min(works_gap) > cs0::REACH_M);
             }
             let word = |v: [bool; 3]| -> String {
                 let names = if wk == 0 { ["surge", "cliff", "marsh"] } else { ["floodplain", "-", "wetland"] };
@@ -3788,6 +3831,7 @@ fn cs0_hazard_census() {
             }
         }
         println!("HS {name} seed {seed} at {gw}: recorded set-back towns {}; set back without a reason {} {:?}; body past its setback + {} m {} {:?}; housing guard refusals {}", hs_set[wk], hs_no_reason[wk].len(), hs_no_reason[wk], cs0::REACH_M, hs_body_over[wk].len(), hs_body_over[wk], hs_refused[wk]);
+        println!("IX {name} seed {seed} at {gw}: landings {}, longest walk {:.1} min{}", ix_landings[wk], ix_walk_max[wk], if wk == 0 { format!("; hards {ix_hards}, hard's water end over {} m from the drawn sea {} {:?}; set back without a reason with the sea past the {} m cap {ix_no_reason_far} of {}", cs0::REACH_M, ix_hard_over.len(), ix_hard_over, cs0::CAP_COAST_M, hs_no_reason[0].len()) } else { String::new() });
         println!("CS0 {name} market to the water, m: {}; in-box relief, m: {}", cs0_spread(&mut mkt_m[wk]), cs0_spread(&mut relief[wk]));
         if wk == 0 {
             println!("CS0 coast, section 3.2 input 1 (no surge band on a sheltered shore): a {} b {} c {} d {}", cls_strict[0][0], cls_strict[0][1], cls_strict[0][2], cls_strict[0][3]);
@@ -3797,7 +3841,7 @@ fn cs0_hazard_census() {
             }
         }
     }
-    println!("CS0 quays: {quay_n}, over {} m from the drawn sea {quay_over}; quay gap, m: {}; badged harbours with sea in the box: {landing_n}, nearest street or building over {} m {landing_over}", cs0::REACH_M, cs0_spread(&mut quay_m), cs0::REACH_M);
+    println!("CS0 quays: {quay_n}, over {} m from the drawn sea {quay_over}; quay gap, m: {}; badged harbours with sea in the box: {landing_n}, nearest street or building over {} m {landing_over}, with harbour works {ix_works} (works over it {ix_works_over}), nearest street, building, harbour works or hard's end over it (B-FK1 restated) {ix_landing_over}", cs0::REACH_M, cs0_spread(&mut quay_m), cs0::REACH_M);
     if let Some(dir) = out_dir {
         let _ = std::fs::write(format!("{dir}/rows_{seed}_{gw}.tsv"), tsv);
     }

@@ -1,0 +1,4 @@
+desktop ok 6 FAIL 0
+tablet ok 6 FAIL 0
+phone ok 6 FAIL 0
+mutant(desktop, kinds with no branch) ok 3 FAIL 3

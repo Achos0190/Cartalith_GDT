@@ -714,6 +714,11 @@ pub struct Town {
     /// the world's grid is too coarse to read its coast ([`crate::setback::coast_no_reading`]), so the coastal rule
     /// did not act. For Inspect, which says so; not a record. `false` with [`GenOpts::setback`] `None`.
     pub coast_unread: bool,
+    /// **Not the reference** -- CS-3 (Ruling IX, 2026-12-06, `urban_landing`): where this town's path from its
+    /// market reaches the water ([`crate::setback::Landing`]): the harbour street the coastal rule laid (with a
+    /// hard at its end where the town has no quay, [`crate::setback::lay_hard`]), or a set-back river town's landing
+    /// lane. `None` with the switch off and for a town with no such path, never a landing of 0 m.
+    pub landing: Option<crate::setback::Landing>,
     /// **Not the reference** -- Ruling HS: whether [`generate`] laid the town
     /// out with the setback rule and kept the layout without it, because the
     /// rule's layout housed under [`HARBOUR_HOUSING_KEEP`] of it or had fewer
@@ -1157,6 +1162,8 @@ fn sited(seed: u32, opts: &GenOpts, front: bool) -> Sited {
     // Ruling HS: the setback record and whether the coastal rule placed the market.
     let mut setback: Option<crate::setback::Setback> = None;
     let mut coast_front = false;
+    // The point the coastal rule chose, to tell whether a later market rule moved the market off it.
+    let mut coast_pt: Option<Vec2> = None;
     if opts.water.is_some() {
         let mut mc = Vec2::new(wm / 2.0, hm / 2.0);
         // **Not the reference** (Ruling HS, `GenOpts::setback`): a coastal
@@ -1172,6 +1179,7 @@ fn sited(seed: u32, opts: &GenOpts, front: bool) -> Sited {
             front_water = Some(water);
             setback = rec;
             coast_front = true;
+            coast_pt = Some(q);
         } else if opts.harbour_front
             && front
             && let Some((q, water)) = harbour_front(&site, mc)
@@ -1297,6 +1305,13 @@ fn sited(seed: u32, opts: &GenOpts, front: bool) -> Sited {
                 mc = q;
             }
             setback = Some(rec);
+        }
+        // CS-5: a market the coastal rule placed and a later rule moved (the ring search to the roads' bank) is
+        // recorded where it stands, not where the coastal rule put it (`crate::setback::moved_record`).
+        if let (Some(p), Some(sc)) = (coast_pt, opts.setback.as_ref())
+            && p.dist(mc) > 1e-9
+        {
+            setback = crate::setback::moved_record(sc, setback, mc);
         }
         anchors.market = mc;
     }
@@ -1427,6 +1442,10 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
 
     let plaza: Option<Plaza>;
     let harbour_outcome: HarbourOutcome;
+    // CS-3: the water end of the coastal rule's harbour street and of a set-back river town's landing lane, for
+    // the town's landing (`crate::setback::Landing`). `None` where no such street was laid.
+    let mut front_end: Option<Vec2> = None;
+    let mut lane_end: Option<Vec2> = None;
     // **Not the reference** (PS-1, `GenOpts::parallel_streets`,
     // `crate::field`): the town's type, field and ground, read from the site
     // and the graph as they stand before `grow` and changing neither. `None`
@@ -1500,7 +1519,7 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         // street down to the water, before the town grows, so it grows to the
         // water. `None` with the switch off or the market unmoved.
         if let Some(water) = front_water {
-            harbour_street(&site, &mut g, anchors.market, water);
+            front_end = harbour_street(&site, &mut g, anchors.market, water);
         }
         // **Not the reference** (Ruling FN, `crate::stretch::lay_river_spine`):
         // a stretched river town's road along its bank, before it grows, so
@@ -1656,7 +1675,7 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
     // river's edge, laid at the same point of the plan as the street
     // village's.
     if setback.is_some_and(|s| s.water == crate::setback::SetbackWater::River && s.to.is_some()) {
-        crate::village::landing_lane(&site, &mut g, anchors.market);
+        lane_end = crate::village::landing_lane(&site, &mut g, anchors.market);
     }
     // **Not the reference** (Ruling HN, `GenOpts::bank_sites`): beside water as wide as the map
     // draws it, no street stands in the water but a bridge (`cleanup::sweep_wet_streets`). After
@@ -2050,6 +2069,27 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
     // `crate::cleanup::sweep_wet_streets`): a `ferry` detail from the landing on the market's bank to
     // the one on the other, for the renderer's landings and the census. Last, so no sweep reads it.
     details.extend(g.ferries.iter().enumerate().map(|(k, &(a, b))| Detail { id: format!("ferry{k}"), kind: "ferry", geom: DetailGeom::Seg(a, b), rr: None, orchard: false, prov: FERRY_PROV }));
+    // **Not the reference** (CS-3, Ruling IX, `SetbackCtx::landing`): the town's landing. A coastal-rule town whose
+    // harbour street still stands reaches the water at its end, by a hard where it has no quay
+    // (`crate::setback::lay_hard`); a set-back river town at its landing lane's end. Last, as the ferries are, so no
+    // sweep, block or house reads the hard's details.
+    let mut landing: Option<crate::setback::Landing> = None;
+    if opts.setback.as_ref().is_some_and(|s| s.landing) {
+        let stands = |prov: &str| g.edges.iter().any(|e| e.alive && e.prov == prov);
+        let at = if let Some(end) = front_end.filter(|_| coast_front && stands(HARBOUR_STREET_PROV)) {
+            if harbour.is_none() {
+                let polys: Vec<&[Vec2]> = buildings.iter().map(|b| b.poly.as_slice()).collect();
+                let (hard, at) = crate::setback::lay_hard(&site, anchors.market, end, HARBOUR_STREET_INSET_M, &opts.drawn_shore, pop_target, &polys);
+                details.extend(hard);
+                Some((at, true))
+            } else {
+                Some((end, false))
+            }
+        } else {
+            lane_end.filter(|_| stands(crate::village::LANDING_LANE_PROV)).map(|e| (e, false))
+        };
+        landing = at.map(|(at, hard)| crate::setback::Landing { at, walk_m: anchors.market.dist(at), walk_min: crate::setback::walk_minutes(&|p| site.height(p), anchors.market, at), hard });
+    }
 
     // v1.17 (S5). On the FINAL graph — after `removeWaterCrossings`,
     // `privatizeAlleys` AND `clearFortZone`, the last three passes that can kill
@@ -2154,6 +2194,7 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         setback,
         coast_front,
         coast_unread: opts.setback.as_ref().is_some_and(crate::setback::coast_no_reading),
+        landing,
         setback_refused: false,
         burgage,
         parallel,

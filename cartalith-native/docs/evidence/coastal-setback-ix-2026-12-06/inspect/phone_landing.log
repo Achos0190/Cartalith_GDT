@@ -1,0 +1,25 @@
+form phone, window (450.0, 975.0)
+ok    a world exists
+cases: { "record": 1, "walked": 3, "unread": -1, "landing": 6, "none": 0 }
+ok    #1 (record): a row of the settlement page was found to turn the wheel over
+ok    #1 (record): the City layout section was reached by scrolling
+ok    #1 (record): the Setback row reads the engine's phrase  -- row 'no terrace in reach (floodplain)', engine 'no terrace in reach (floodplain)'
+ok    #1 (record): the Coast row is 'no reading' exactly where the coast was not read  -- row ''
+ok    #1 (record): the Landing row reads the engine's walk  -- row '', engine ''
+ok    #3 (walked): a row of the settlement page was found to turn the wheel over
+ok    #3 (walked): the City layout section was reached by scrolling
+ok    #3 (walked): the Setback row reads the engine's phrase  -- row 'set back 603 m (floodplain)', engine 'set back 603 m (floodplain)'
+ok    #3 (walked): the Coast row is 'no reading' exactly where the coast was not read  -- row ''
+ok    #3 (walked): the Landing row reads the engine's walk  -- row '514 m, 6 min on foot', engine '514 m, 6 min on foot'
+skip  no town of case 'unread' among the first 80
+ok    #6 (landing): a row of the settlement page was found to turn the wheel over
+ok    #6 (landing): the City layout section was reached by scrolling
+ok    #6 (landing): the Setback row reads the engine's phrase  -- row 'set back 322 m (floodplain)', engine 'set back 322 m (floodplain)'
+ok    #6 (landing): the Coast row is 'no reading' exactly where the coast was not read  -- row ''
+ok    #6 (landing): the Landing row reads the engine's walk  -- row '279 m, 3 min on foot', engine '279 m, 3 min on foot'
+ok    #0 (none): a row of the settlement page was found to turn the wheel over
+ok    #0 (none): the City layout section was reached by scrolling
+ok    #0 (none): the Setback row reads the engine's phrase  -- row '', engine ''
+ok    #0 (none): the Coast row is 'no reading' exactly where the coast was not read  -- row ''
+ok    #0 (none): the Landing row reads the engine's walk  -- row '', engine ''
+ok    at least one town showed a setback, no-reading or landing row (the positive control)  -- 3

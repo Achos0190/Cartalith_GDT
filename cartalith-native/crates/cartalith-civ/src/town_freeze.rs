@@ -110,7 +110,11 @@ use crate::urban_adapter::{
 /// `15` (2026-12-06, Ruling IX point 3, with `urban_coarse_terrace` on beside `urban_floodplain_setback`): on a coarse
 /// grid (a world cell over 625 m) a river town on floodplain walks to the first ground above flood level by the in-box
 /// heights, where Ruling HS recorded "no terrace in reach" unwalked; with the switch off nothing moves.
-pub const URBAN_RULES_VERSION: u32 = 15;
+/// `16` (2026-12-06, CS-3 under Ruling IX, with `urban_landing` on beside `urban_coastal_setback`): a town the coastal
+/// rule placed that has no quay gets a hard at its harbour street's water end, reaching the shore the map draws, with
+/// one to three boathouses (`landing` and `boathouse` details, `cartalith_urban::setback::lay_hard`); with the switch
+/// off nothing moves. No street, block or house changes with it on either.
+pub const URBAN_RULES_VERSION: u32 = 16;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -215,6 +219,8 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         ("urban_sheltered_surge", setback.is_some_and(|f| f.sheltered_surge)),
         // Ruling IX point 3: the terrace walk on a coarse grid, as in effect.
         ("urban_coarse_terrace", setback.is_some_and(|f| f.coarse_terrace)),
+        // CS-3: the landing (a hard for a quay-less coastal town), as in effect.
+        ("urban_landing", setback.is_some_and(|f| f.landing)),
         // TL-5: the context's reals snapped to the digest's precision (`snap_world_inputs`).
         ("urban_snap_inputs", snap_inputs),
     ]
@@ -652,6 +658,8 @@ pub fn encode(l: &UrbanLayout) -> Value {
         setback_refused: _,
         // Ruling IX: likewise a report (the coast's "no reading"), not part of the town drawn.
         coast_unread: _,
+        // CS-3: the landing's report (its walk) likewise; the hard itself is in `details` and is frozen with them.
+        landing: _,
         wm,
         hm,
         market,
@@ -1326,6 +1334,7 @@ pub fn decode(geom: &Value) -> Result<UrbanLayout, DecodeError> {
         setback: None,
         setback_refused: false,
         coast_unread: false,
+        landing: None,
         wm: m(int(&bx[0], "box")?),
         hm: m(int(&bx[1], "box")?),
         market: dpt(r.get("market")?, "market")?,

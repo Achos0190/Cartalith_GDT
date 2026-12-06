@@ -1168,6 +1168,7 @@ pub(crate) fn param_switches(p: &cartalith_engine::WorldParams) -> BTreeMap<Stri
         ("urban_coastal_setback", p.urban_coastal_setback),
         ("urban_floodplain_setback", p.urban_floodplain_setback),
         ("urban_snap_inputs", p.urban_snap_inputs),
+        ("urban_landing", sb_on && sb.landing),
         // Ruling IX: in effect only where the setback's fields are built (either setback switch on), which is
         // how `town_freeze::switch_record` reads it from those fields; else every town would read as changed.
         ("urban_sheltered_surge", sb_on && sb.sheltered_surge),

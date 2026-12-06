@@ -1,0 +1,11 @@
+off 483920 0
+on 483920 0
+off 532187 0
+on 532187 0
+on 483920@384 0
+DUMPSDONE
+gates 2048 on 1
+gates 2048 off 1
+gates owner on 1
+gates owner off 1
+ALLDONE

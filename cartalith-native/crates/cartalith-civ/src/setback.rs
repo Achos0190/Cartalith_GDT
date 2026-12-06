@@ -82,6 +82,9 @@ pub struct SetbackFields {
     /// `urban_coarse_terrace` (Ruling IX point 3): on a coarse grid ([`fine_grid`] false) the river rule walks to a
     /// terrace on the in-box heights (`SetbackCtx::coarse_walk`). Off: a coarse grid never walks (Ruling HS).
     pub coarse_terrace: bool,
+    /// `urban_landing` (CS-3): a coastal-rule town with no quay gets a hard at its harbour street's end and every
+    /// town with a landing reports it (`SetbackCtx::landing`, `cartalith_urban::setback::lay_hard`). Off: none.
+    pub landing: bool,
 }
 
 /// The setback's switches as the host hands them to [`SetbackFields::build`], named so no two can be swapped in a
@@ -96,6 +99,8 @@ pub struct SetbackSwitches {
     pub sheltered_surge: bool,
     /// `urban_coarse_terrace` (Ruling IX point 3).
     pub coarse_terrace: bool,
+    /// `urban_landing` (CS-3, Ruling IX).
+    pub landing: bool,
 }
 
 impl SetbackFields {
@@ -124,7 +129,7 @@ impl SetbackFields {
         let wetland = crate::build_wetland_mask(classification, field, rainfall, &soil_slope, sea);
         let flow_hi = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
         let landform = cartalith_terrain::landform::build_landform_field(field, Some(temperature), Some(rainfall), Some(flow), gw, gh, sea, flow_hi);
-        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge, coarse_terrace: sw.coarse_terrace }
+        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge, coarse_terrace: sw.coarse_terrace, landing: sw.landing }
     }
 }
 
@@ -278,6 +283,7 @@ pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64,
         river: f.river,
         fine: fine_grid(cell_world_m),
         coarse_walk: f.coarse_terrace,
+        landing: f.landing,
         mw,
         mh,
         cell_m: c,

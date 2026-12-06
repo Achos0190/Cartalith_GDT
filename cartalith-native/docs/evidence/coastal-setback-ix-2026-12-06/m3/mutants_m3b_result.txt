@@ -1,0 +1,8 @@
+CONTROL cartalith-urban --lib -- setback -> GREEN
+no_roads_flag -> KILLED
+keeps_the_old_point -> KILLED
+invents_a_distance -> KILLED
+drops_the_rule_reasons -> KILLED
+roads_phrase -> KILLED
+roads_bit_is_surge -> KILLED
+TOTAL 6 killed 6 not killed []

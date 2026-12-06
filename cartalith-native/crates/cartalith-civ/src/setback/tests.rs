@@ -104,7 +104,7 @@ fn ctx_with(ocean: bool, sheltered_surge: bool, land: f32) -> SetbackCtx {
         river_kind_from_map: false,
         map_water: None,
     };
-    let f = SetbackFields { coast: true, river: true, flood: vec![0.0; 64 * 64], wetland: vec![0; 64 * 64], landform: vec![0; 64 * 64], metres_per_unit: 1000.0, h_surge_m: H_SURGE_M, sheltered_surge, coarse_terrace: false };
+    let f = SetbackFields { coast: true, river: true, flood: vec![0.0; 64 * 64], wetland: vec![0; 64 * 64], landform: vec![0; 64 * 64], metres_per_unit: 1000.0, h_surge_m: H_SURGE_M, sheltered_surge, coarse_terrace: false, landing: false };
     // The town's own raster: 77 x 57 cells of 22 m, sea from row 40 (as the host's water context would say).
     let mut open = vec![0u8; 77 * 57];
     open[40 * 77..].iter_mut().for_each(|v| *v = 1);
@@ -152,14 +152,15 @@ fn build_carries_each_switch_to_its_own_field() {
     let (field, zero, wb) = (vec![0.6f32; n], vec![0.0f32; n], vec![0u8; n]);
     let flags = |sw: SetbackSwitches| {
         let f = SetbackFields::build(&field, &zero, &zero, &zero, &wb, 8, 8, 0.42, false, 40.0, 5_000.0, sw);
-        (f.coast, f.river, f.sheltered_surge, f.coarse_terrace)
+        (f.coast, f.river, f.sheltered_surge, f.coarse_terrace, f.landing)
     };
     let s = SetbackSwitches::default();
-    assert_eq!(flags(s), (false, false, false, false));
-    assert_eq!(flags(SetbackSwitches { coast: true, ..s }), (true, false, false, false));
-    assert_eq!(flags(SetbackSwitches { river: true, ..s }), (false, true, false, false));
-    assert_eq!(flags(SetbackSwitches { sheltered_surge: true, ..s }), (false, false, true, false));
-    assert_eq!(flags(SetbackSwitches { coarse_terrace: true, ..s }), (false, false, false, true));
+    assert_eq!(flags(s), (false, false, false, false, false));
+    assert_eq!(flags(SetbackSwitches { coast: true, ..s }), (true, false, false, false, false));
+    assert_eq!(flags(SetbackSwitches { river: true, ..s }), (false, true, false, false, false));
+    assert_eq!(flags(SetbackSwitches { sheltered_surge: true, ..s }), (false, false, true, false, false));
+    assert_eq!(flags(SetbackSwitches { coarse_terrace: true, ..s }), (false, false, false, true, false));
+    assert_eq!(flags(SetbackSwitches { landing: true, ..s }), (false, false, false, false, true));
 }
 
 /// Protects: Ruling IX point 3's switch reaches the town's raster: `SetbackFields::coarse_terrace` is
@@ -171,5 +172,9 @@ fn the_coarse_terrace_switch_reaches_the_raster() {
     let w = UrbanWorld { field: &field, flow: &[], water_bodies: &wb, order: None, river_polys: &[], gw: 64, gh: 64, sea_level: 0.42, map_width_km: 40.0, flow_thresh: 1.0, world_seed: 1, river_kind_from_map: false, map_water: None };
     let f = SetbackFields { river: true, coarse_terrace: true, ..Default::default() };
     let water = WaterCtx { mw: 77, mh: 57, cell_m: 22.0, ..Default::default() };
-    assert!(setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, false).coarse_walk);
+    let sc = setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, false);
+    assert!(sc.coarse_walk && !sc.landing, "each switch reaches its own flag");
+    // CS-3's switch likewise (`SetbackFields::landing` is `SetbackCtx::landing`), and not the walk's.
+    let sc = setback_ctx(&w, &SetbackFields { river: true, landing: true, ..Default::default() }, &water, 32.0, 37.0, 1700.0, 1250.0, false);
+    assert!(sc.landing && !sc.coarse_walk);
 }

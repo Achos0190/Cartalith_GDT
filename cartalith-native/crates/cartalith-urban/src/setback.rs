@@ -19,6 +19,12 @@
 //!   walk run on the in-box heights: then it moves where the walk finds a terrace and records "no terrace in
 //!   reach" where it does not.
 //!
+//! - **The landing** (`urban_landing`, CS-3 under Ruling IX): [`Landing`] is where a town's path from its market
+//!   reaches the water and the walk there ([`walk_minutes`]); a coastal-rule town with no harbour works also gets
+//!   a hard there ([`lay_hard`]). Details and a report only: no market, street or house moves.
+//! - **A market moved afterwards** (CS-5): [`moved_record`] keeps the coastal record true where the layout's own
+//!   market rule moved the market off the coastal rule's point.
+//!
 //! The host (`cartalith_civ::setback`) reads the world's fields and hands the hazard reasons over as a raster on
 //! the town's own 22 m water raster ([`SetbackCtx`]). This module only chooses points. **No reason means no
 //! record**: a town whose market came to the water has no [`Setback`] at all, never one of 0 m (`MISTAKES.md`).
@@ -43,6 +49,10 @@ pub const WETLAND: u8 = 16;
 pub const SEA: u8 = 32;
 /// The three coast reasons together.
 pub const COAST_REASONS: u8 = SURGE | CLIFF | MARSH;
+/// Record flag, never a raster bit: the coastal rule's market was moved afterwards by the layout's own market rule
+/// (the ring search that sets a market on dry ground a dry line joins to the host's roads), so it stands on its
+/// roads' bank, not where the coastal rule put it ([`moved_record`]).
+pub const ROADS_BANK: u8 = 64;
 
 /// How far from the sea raster a coastal market with no reason stands, metres. **A labelled judgement**: the
 /// engine's market-to-harbour distance (`crate::generate::HARBOUR_FRONT_M`, 100 m) less one raster cell's diagonal
@@ -78,6 +88,9 @@ pub struct SetbackCtx {
     /// `urban_coarse_terrace` (Ruling IX point 3): on a coarse grid the river rule's terrace walk runs on the
     /// in-box heights instead of answering "no terrace in reach" unwalked. Read only where [`Self::fine`] is false.
     pub coarse_walk: bool,
+    /// `urban_landing` (CS-3, research 3.3): a town the coastal rule placed that has no quay gets a hard at its
+    /// harbour street's water end ([`lay_hard`]), and every town with a landing reports it ([`Landing`]).
+    pub landing: bool,
     pub mw: usize,
     pub mh: usize,
     pub cell_m: f64,
@@ -103,9 +116,10 @@ pub enum SetbackWater {
 pub struct Setback {
     pub water: SetbackWater,
     /// The reasons at the point the market would otherwise have stood ([`COAST_REASONS`] bits, or
-    /// [`FLOODPLAIN`] on a river).
+    /// [`FLOODPLAIN`] on a river), and [`ROADS_BANK`] where a later market rule moved it ([`moved_record`]).
     pub reasons: u8,
-    /// Where the market went and how far that is from its water, metres; `None` where no reason-free ground was
+    /// Where the market went and how far that is from its water, metres (with [`ROADS_BANK`]: where it stands and
+    /// its distance from the raster's sea); `None` where no reason-free ground was
     /// in reach (coast: "no safe ground in reach"; river or a coarse grid: "no terrace in reach"), and the market
     /// stayed.
     pub to: Option<(Vec2, f64)>,
@@ -115,7 +129,7 @@ impl Setback {
     /// The record as a short phrase for Inspect and the census: the reasons and the outcome.
     pub fn describe(&self) -> String {
         let mut r: Vec<&str> = Vec::new();
-        for (b, w) in [(SURGE, "storm surge"), (CLIFF, "cliff edge"), (MARSH, "marsh or flood"), (FLOODPLAIN, "floodplain")] {
+        for (b, w) in [(SURGE, "storm surge"), (CLIFF, "cliff edge"), (MARSH, "marsh or flood"), (FLOODPLAIN, "floodplain"), (ROADS_BANK, "its roads' bank")] {
             if self.reasons & b != 0 {
                 r.push(w);
             }
@@ -217,6 +231,19 @@ pub fn coast_market(sc: &SetbackCtx, mc: Vec2, wet: &dyn Fn(Vec2) -> bool) -> Op
     })
 }
 
+/// **The coastal record after a later market rule moved the market** (CS-5, 2026-12-06). The coastal rule writes its
+/// record for the point it chose; the layout's ring search may then move the market to dry ground joined to the
+/// host's roads, hundreds of metres off (the owner's seed 532187 #21 at 2 048: recorded "set back 121 m", its market
+/// 420 m from the drawn sea). `rec` is the coastal rule's record (`None`: no reason) and `mc` the market as it
+/// finally stands, which is not the rule's point. Returns the record of where the market is: the rule's reasons
+/// plus [`ROADS_BANK`], and the market with its real distance from the raster's sea (`SetbackCtx::sea_m`). A town
+/// with no reason gets a record too, since it is now set back for one. `rec` unchanged where `mc` is off the raster
+/// or the raster holds no sea (nothing true can be said). Must never invent a distance.
+pub fn moved_record(sc: &SetbackCtx, rec: Option<Setback>, mc: Vec2) -> Option<Setback> {
+    let Some(d) = sc.cell(mc).and_then(|k| sc.sea_m.get(k)).map(|&d| f64::from(d)).filter(|d| d.is_finite()) else { return rec };
+    Some(Setback { water: SetbackWater::Coast, reasons: rec.map_or(0, |r| r.reasons) | ROADS_BANK, to: Some((mc, d)) })
+}
+
 /// **The river rule** (research 3.4's terrace walk): for a river town whose market stands at `mc`, the market
 /// and its record, or `None` where the rule does not act (the switch off, no river centreline, a market not on
 /// floodplain: its cell unflagged or its ground at least [`H_FLOOD_M`] above the channel).
@@ -271,6 +298,120 @@ pub fn river_market(sc: &SetbackCtx, river: &[Vec2], mc: Vec2, wet: &dyn Fn(Vec2
         }
     }
     Some((mc, stay))
+}
+
+/// Tobler's hiking function, km/h on a slope `dh/dx` (rise over run, uphill positive):
+/// `6 * exp(-3.5 * |slope + 0.05|)`, 5.04 km/h on the flat and fastest (6 km/h) on a 5 % descent. **A source**:
+/// Tobler 1993, the walking speed `COASTAL_SETBACK_RESEARCH.md` section 3.2 names for the landing's walk.
+/// `f64::exp`, not `js_exp`: no reference code computes this, so no V8 value is being matched.
+pub fn tobler_kmh(slope: f64) -> f64 {
+    6.0 * (-3.5 * (slope + 0.05).abs()).exp()
+}
+
+/// The sample spacing of [`walk_minutes`], metres: half the 22 m rasters the heights come from.
+pub const WALK_SAMPLE_M: f64 = 11.0;
+
+/// **The walk from `a` to `b` in minutes**, straight, by [`tobler_kmh`] over the heights `h` (metres), sampled
+/// every [`WALK_SAMPLE_M`] (at least one step). Research 3.2's `walk_min`. A height that is not a number is walked
+/// as flat ground (a site with no terrain context), never as a cliff.
+pub fn walk_minutes(h: &dyn Fn(Vec2) -> f64, a: Vec2, b: Vec2) -> f64 {
+    let d = a.dist(b);
+    let n = (d / WALK_SAMPLE_M).ceil().max(1.0) as usize;
+    let step = d / n as f64;
+    let mut min = 0.0;
+    for i in 0..n {
+        let (p, q) = (a.lerp(b, i as f64 / n as f64), a.lerp(b, (i + 1) as f64 / n as f64));
+        let rise = h(q) - h(p);
+        let slope = if step > 0.0 && rise.is_finite() { rise / step } else { 0.0 };
+        min += step / 1000.0 / tobler_kmh(slope) * 60.0;
+    }
+    min
+}
+
+/// **A town's landing** (CS-3, research 3.3): where its path from the market reaches the water.
+/// Present only where the town has such a path (a harbour street the coastal rule laid, or a set-back river
+/// town's landing lane) and `urban_landing` is on; a town without one has **no** landing, never one of 0 m.
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Landing {
+    /// The path's water end, box metres: the hard's outer end where one was laid, else the street's end.
+    pub at: Vec2,
+    /// Market to [`Self::at`], straight, metres.
+    pub walk_m: f64,
+    /// The same walk in minutes ([`walk_minutes`]).
+    pub walk_min: f64,
+    /// Whether [`lay_hard`] laid a hard there (a coastal town with no quay).
+    pub hard: bool,
+}
+
+/// How far past its street's end a hard may reach for the map's drawn shore, metres. **A labelled judgement**: the
+/// harbour street stops `crate::generate::HARBOUR_STREET_INSET_M` (5 m) short of the 22 m raster's sea, and the
+/// raster calls a cell sea where the map draws sea at its centre or any corner, so the drawn shore stands at most
+/// one cell diagonal (31.1 m) beyond that edge: 36.1 m, rounded up. CS-0 and Ruling HS measured the quay-less
+/// hamlets' nearest building 29 to 36 m from the drawn sea (`COASTAL_SETBACK_RESEARCH.md` section 8.3).
+pub const HARD_REACH_M: f64 = 40.0;
+/// One more shed at a hard per this many people, from one up to [`HARD_SHEDS_MAX`]. **A labelled judgement**
+/// reusing `crate::plaza::PLAZA_MARKET_POP` (1 500), the research's own threshold for a trading port (3.2).
+pub const HARD_SHED_POP: f64 = 1500.0;
+/// The most sheds at a hard: research 3.3's "one to three sheds or boathouses".
+pub const HARD_SHEDS_MAX: usize = 3;
+/// A shed's footprint, metres: across the shore by along the path. **A labelled judgement**: a boathouse for a
+/// 6 to 7 m boat (the Norwegian *naust* of research 1.1), gable to the water.
+pub const HARD_SHED_M: (f64, f64) = (5.0, 8.0);
+/// A shed's place: its centre this far back from the street's water end, and this far to either side of the
+/// path for the first pair (the third stands twice as far out). **Labelled judgements**: back by a shed's own
+/// half length plus 2 m of hard, and to the side by half the street (`HARBOUR_STREET_W` 4 m), half a shed and 4 m.
+pub const HARD_SHED_BACK_M: f64 = 6.0;
+/// See [`HARD_SHED_BACK_M`].
+pub const HARD_SHED_SIDE_M: f64 = 8.5;
+
+/// Provenance of [`lay_hard`]'s `landing` detail.
+pub const HARD_PROV: &str = "Hard (not the reference; CS-3, Ruling IX, 2026-12-06): the landing where a coastal town with no quay meets its water, from its harbour street's end to the shore the map draws.";
+/// Provenance of [`lay_hard`]'s `boathouse` details.
+pub const SHED_PROV: &str = "Boathouse (not the reference; CS-3, Ruling IX, 2026-12-06): a shed at the town's hard.";
+
+/// **The hard** (CS-3, research 3.3: *"a strip of landing plus one to three sheds or boathouses"*) of a coastal
+/// town with no quay, whose harbour street runs from `market` to `end`. Returns its details and its water end.
+///
+/// - One `landing` detail, a segment from `end` on along the street's line to the water: the nearest point of the
+///   map's drawn shore (`drawn_shore`, the host's segments) within [`HARD_REACH_M`] of `end`; with none (a host
+///   with no drawn water, or a shore farther off) the raster's own edge, `inset` metres on.
+/// - One to [`HARD_SHEDS_MAX`] `boathouse` details (one per [`HARD_SHED_POP`] people), rectangles of
+///   [`HARD_SHED_M`] gable to the water beside the path's end, alternating sides. A shed is left out where a
+///   corner or its centre is water or off the box, or it meets a building (`buildings`, each a polygon).
+///
+/// Draws nothing from the seed and lays no street, so no sweep, block or house reads it. Must never put a shed in
+/// the site's water, and must never return a water end farther than [`HARD_REACH_M`] from `end`.
+pub fn lay_hard(site: &crate::site::Site, market: Vec2, end: Vec2, inset: f64, drawn_shore: &[(Vec2, Vec2)], pop: f64, buildings: &[&[Vec2]]) -> (Vec<crate::hinterland::Detail>, Vec2) {
+    use crate::hinterland::{Detail, DetailGeom};
+    let dir = (end - market).norm();
+    let perp = Vec2::new(-dir.y, dir.x);
+    // The nearest point of the drawn shore, by the foot on each segment (ties: the first segment).
+    let mut shore: Option<(f64, Vec2)> = None;
+    for &(a, b) in drawn_shore {
+        let ab = b - a;
+        let l2 = ab.dot(ab);
+        let t = if l2 > 0.0 { ((end - a).dot(ab) / l2).clamp(0.0, 1.0) } else { 0.0 };
+        let f = a + ab * t;
+        let d = f.dist(end);
+        if d <= HARD_REACH_M && shore.is_none_or(|(bd, _)| d < bd) {
+            shore = Some((d, f));
+        }
+    }
+    let at = shore.map_or(end + dir * inset, |(_, f)| f);
+    let mut out = vec![Detail { id: "landing0".to_string(), kind: "landing", geom: DetailGeom::Seg(end, at), rr: None, orchard: false, prov: HARD_PROV }];
+    let sheds = ((1.0 + (pop / HARD_SHED_POP).floor()) as usize).clamp(1, HARD_SHEDS_MAX);
+    let (hw, hl) = (HARD_SHED_M.0 / 2.0, HARD_SHED_M.1 / 2.0);
+    for k in 0..sheds {
+        let side = if k % 2 == 0 { 1.0 } else { -1.0 };
+        let c = end - dir * HARD_SHED_BACK_M + perp * (side * HARD_SHED_SIDE_M * (1 + k / 2) as f64);
+        let poly = [c + perp * hw + dir * hl, c - perp * hw + dir * hl, c - perp * hw - dir * hl, c + perp * hw - dir * hl];
+        let clear = poly.iter().chain([&c]).all(|&p| !site.is_water(p) && !site.off_box(p) && !buildings.iter().any(|b| crate::geom::point_in_poly(p, b)))
+            && !buildings.iter().any(|b| b.iter().any(|&v| crate::geom::point_in_poly(v, &poly)));
+        if clear {
+            out.push(Detail { id: format!("boathouse{k}"), kind: "boathouse", geom: DetailGeom::Poly(poly.to_vec()), rr: None, orchard: false, prov: SHED_PROV });
+        }
+    }
+    (out, at)
 }
 
 #[cfg(test)]

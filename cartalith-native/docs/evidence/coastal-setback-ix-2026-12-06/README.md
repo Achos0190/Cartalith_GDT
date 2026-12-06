@@ -27,3 +27,21 @@ from a fresh worktree needs the owner's `*.import` files and `.godot` folder cop
 | `inspect/si_all.sh`, `inspect/status_point3.txt`, `inspect/*_point3.log` | `tools/setback_inspect_drive.gd` in the real shell on desktop, tablet and phone: 22 checks each, 0 FAIL, the rows read back from the live tree after wheeling the page to them. The mutant (`_build_setback_rows` not called) fails 5 checks. |
 | `inspect/inspect_rows_point3.png` | The City layout section as drawn: a walked hamlet (desktop), then one town with a record and an unread coast on desktop, tablet and phone. Opened and looked at; the first version cut the phrase at "(floo", which is why it is two rows. |
 | `workspace_test_point3.txt` | `cargo test --workspace --no-fail-fast` on this commit's tree. |
+
+## CS-3 the landing, CS-5 the census restated, and the edge cases (`m3/`, `final/`, `gates/`, `inspect/`, `edge/`)
+
+| File | What it is |
+|---|---|
+| `m3/m3_runs.sh`, `m3/status.txt` | Headless, on the CS-3 build: `cs0_probe.gd` dumps of seed 483920 and the owner's 532187 at 2 048 x 1 311 with `urban_landing` off and on, one 384 dump, then the town census gates (below). |
+| `m3/m3_table.py`, `m3/m3_table_*.txt` | From the dumps: the landings and hards, the walk, and proof that the switch moves no market, house or street (asserted). |
+| `m3/m3_scan.sh` | Three more 2 048 worlds (912345, 246371, 83744) dumped to look for a hard: 0 in 284 landings. |
+| `m3/mutants_m3.py`, `m3/mutants_m3_result.txt`, `m3/mutants_m3b.py`, `m3/mutants_m3b_result.txt` | 31 named literal mutants on the landing and the hard, and 6 on `moved_record`: all killed. `moved_record`'s call site is covered by the owner's world (its header says how). |
+| `gates/census_*_off.txt`, `gates/census_*_on.txt` | `_towncensus_probe.gd` with every Ruling IX switch off and with all on: seed 483920 at 2 048 x 1 536 (`--max-quartered 2`) and the owner's world (`--cell-min-housed 90 --max-quartered 0`). Every summary and gate count is the same in both arms; both exit 1 for reds that do not depend on the switches (STATUS "Ruling IX"). |
+| `final/final_runs.sh`, `final/status.txt`, `final/cs0_*.txt`, `final/census_*.txt` | The final build (with the record-only change): the restated hazard census over fresh dumps (the `IX` lines; B-FK1 with harbour works), and the town census again at 2 048 x 1 536, on the owner's world and on the four seeds at 384. Its summary and gate lines equal the earlier on arms byte for byte. |
+| `inspect/win_final.sh`, `inspect/status_landing.txt`, `inspect/*_landing.log`, `inspect/inspect_rows_landing.png` | `tools/setback_inspect_drive.gd` on a 2 048 world (a record, a walked town, a landing) on desktop, tablet and phone: 22 checks each, 0 FAIL; the mutant fails 6. The sheet shows the Setback, Reason and Landing rows on the three forms (opened). |
+| `inspect/status_plate.txt`, `inspect/*_plate.log`, `inspect/landing_plates.png` | `tools/landing_draw_drive.gd`: the hard and a boathouse drawn by `UrbanLayoutDraw._draw_details` on a plate in the real shell, 6 framebuffer checks on desktop, tablet and phone; handed kinds with no branch, 3 checks fail. No generated town carries a hard to frame (section 9.4). |
+| `edge/press_83744_t3_t85.log` | `OUTSTANDING_WORK.md` 2a (c): `tools/town_bank_drive.gd` on seed 83744 at 384, towns 3 and 85 (desktop, zooms 1 and 4): "a press at the drawn point finds it" is `ok` for both on today's world. |
+| `workspace_test_cs3.txt` | `cargo test --workspace --no-fail-fast` on the CS-3 commit's tree before the rebase. |
+
+**Base.** Everything above was measured on the tree at `c2579124` plus these commits. `main` has since turned karst and
+carve on for new worlds (GF-9), so the same seeds make other worlds after the rebase.

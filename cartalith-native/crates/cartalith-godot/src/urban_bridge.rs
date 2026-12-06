@@ -438,6 +438,12 @@ pub(crate) fn layout_dict(index: i64, l: &UrbanLayout) -> VarDictionary {
     if l.coast_unread {
         d.set("coast_unread", true);
     }
+    // CS-3: the town's landing, for Inspect's "Landing: 420 m, 6 min on foot". Absent with none (never 0 m).
+    if let Some(ld) = l.landing {
+        d.set("landing_m", ld.walk_m);
+        d.set("landing_min", ld.walk_min);
+        d.set("landing_hard", ld.hard);
+    }
 
     // Blocks are the opaque urban ground between the streets; parcels are the
     // lots the buildings sit inside.

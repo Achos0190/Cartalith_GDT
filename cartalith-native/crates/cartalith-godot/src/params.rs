@@ -259,6 +259,8 @@ pub fn defaults() -> WorldParams {
     p.urban_floodplain_setback = true;
     // TL-5 (2026-11-30): a town's world-derived inputs at its digest's precision. Off in `WorldParams::defaults`.
     p.urban_snap_inputs = true;
+    // CS-3, Ruling IX (owner, 2026-12-06): a coastal town with no quay lands on a hard, and a town's landing is reported. Off in `WorldParams::defaults`.
+    p.urban_landing = true;
     // Ruling IX point 3 (owner, 2026-12-06): on a coarse map a floodplain river town walks to a terrace where one is in reach. Off in `WorldParams::defaults`.
     p.urban_coarse_terrace = true;
     // Ruling IX point 2 (owner, 2026-12-06): a sheltered shore's storm band is half `H_SURGE`. Off in `WorldParams::defaults`.
@@ -514,9 +516,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -711,6 +713,11 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "urban_snap_inputs", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Town inputs at stored precision", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.urban_snap_inputs), set_fn: |p, v| p.urban_snap_inputs = v != 0.0 },
+    // CS-3, Ruling IX (owner, 2026-12-06): a coastal town with no quay lands on a hard, and a town's landing is reported. ON at the app boundary, OFF in `WorldParams::defaults` and on load
+    // without the key; not offered (`NOT_OFFERED`): a row so a save records which rule placed its towns.
+    ParamSpec { key: "urban_landing", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Towns without a quay land on a hard", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.urban_landing), set_fn: |p, v| p.urban_landing = v != 0.0 },
     // Ruling IX point 3 (owner, 2026-12-06): on a coarse map a floodplain river town walks to a terrace where one is in reach. ON at the app boundary, OFF in `WorldParams::defaults` and on load
     // without the key; not offered (`NOT_OFFERED`): a row so a save records which rule placed its towns.
     ParamSpec { key: "urban_coarse_terrace", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
@@ -1593,6 +1600,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("urban_floodplain_setback", ""),
     // Port-only (TL-5); the reference reads its context unrounded.
     ("urban_snap_inputs", ""),
+    // Port-only (CS-3, Ruling IX); the reference has no setback.
+    ("urban_landing", ""),
     // Port-only (Ruling IX point 3); the reference has no setback.
     ("urban_coarse_terrace", ""),
     // Port-only (Ruling IX point 2); the reference has no setback.
@@ -2008,6 +2017,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("urban_floodplain_setback", Value::Bool(false)),
     // TL-5 (2026-11-30): every save without the key laid its towns out from unrounded inputs.
     ("urban_snap_inputs", Value::Bool(false)),
+    // CS-3, Ruling IX (owner, 2026-12-06): every save without the key placed its towns without this rule.
+    ("urban_landing", Value::Bool(false)),
     // Ruling IX point 3 (owner, 2026-12-06): every save without the key placed its towns without this rule.
     ("urban_coarse_terrace", Value::Bool(false)),
     // Ruling IX point 2 (owner, 2026-12-06): every save without the key placed its towns without this rule.

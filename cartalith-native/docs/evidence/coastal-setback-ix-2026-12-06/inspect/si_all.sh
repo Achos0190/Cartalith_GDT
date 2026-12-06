@@ -4,7 +4,7 @@
 T=$1; O=C:/cw/cs_runs/si_$T; mkdir -p $O
 for form in desktop tablet phone; do
   mkdir -p $O/$form
-  CS_FORM=$form CS_SCRIPT=res://tools/setback_inspect_drive.gd python -I C:/cw/cs_tools/run_frames.py C:/cw/cs_root $O/$form 900 SI_OUT=$O/$form ${SI_EXTRA} > $O/$form.log 2>&1
+  CS_FORM=$form CS_SCRIPT=res://tools/setback_inspect_drive.gd python -I C:/cw/cs_tools/run_frames.py C:/cw/cs_root $O/$form 2400 SI_OUT=$O/$form ${SI_EXTRA} > $O/$form.log 2>&1
   echo "$form exit $? ok $(grep -c 'ok  ' $O/$form.log) FAIL $(grep -c '^FAIL\|FAIL  ' $O/$form.log)" >> $O/status.txt
 done
 python -I - <<'PY'
@@ -15,7 +15,7 @@ assert raw.count(old)==1
 open(p+'.orig','wb').write(raw); open(p,'wb').write(raw.replace(old,b"\tpass"))
 PY
 mkdir -p $O/mutant
-CS_FORM=desktop CS_SCRIPT=res://tools/setback_inspect_drive.gd python -I C:/cw/cs_tools/run_frames.py C:/cw/cs_root $O/mutant 900 SI_OUT=$O/mutant ${SI_EXTRA} > $O/mutant.log 2>&1
+CS_FORM=desktop CS_SCRIPT=res://tools/setback_inspect_drive.gd python -I C:/cw/cs_tools/run_frames.py C:/cw/cs_root $O/mutant 2400 SI_OUT=$O/mutant ${SI_EXTRA} > $O/mutant.log 2>&1
 echo "mutant(desktop, rows not built) exit $? ok $(grep -c 'ok  ' $O/mutant.log) FAIL $(grep -c 'FAIL  ' $O/mutant.log)" >> $O/status.txt
 python -I - <<'PY'
 import os

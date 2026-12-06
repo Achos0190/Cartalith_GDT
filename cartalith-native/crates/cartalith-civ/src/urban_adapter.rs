@@ -3446,6 +3446,9 @@ pub struct UrbanLayout {
     pub setback_refused: bool,
     /// Ruling IX: `cartalith_urban::Town::coast_unread`, a coast the grid is too coarse to read ("no reading").
     pub coast_unread: bool,
+    /// CS-3: `cartalith_urban::Town::landing`, where the town's path from its market reaches the water and the walk
+    /// there. `None` for a town with no landing (and for a frozen town, whose row does not carry the report).
+    pub landing: Option<cartalith_urban::setback::Landing>,
     /// `anchors.prov` — the reference's own derivation string for the market
     /// placement, one of three fixed values.
     pub market_prov: &'static str,
@@ -4062,6 +4065,7 @@ fn layout_from_town(ctx: &UrbanContext, mut t: cartalith_urban::generate::Town) 
         setback: t.setback,
         setback_refused: t.setback_refused,
         coast_unread: t.coast_unread,
+        landing: t.landing,
         market_prov: t.anchors.prov,
         site_kind: t.site.kind,
         orient: ctx.orient,

@@ -4473,8 +4473,9 @@ func _build_settlement_layout(body: Control) -> void:
 ## for its water, under the plan and at the section's full width (the phrases are longer than the column beside
 ## the thumbnail). `l` is the town's `urban_layouts` dictionary. A row is drawn only for a town that has something
 ## to say: `setback` is absent where no hazard reason was found (and for a frozen town, whose row does not carry
-## the record), and `coast_unread` is set only for a coast the world's grid is too coarse to read. Must never
-## draw a dash for a town with no record: no record means the rule had nothing to report.
+## the record), and `coast_unread` is set only for a coast the world's grid is too coarse to read. `landing_m` and
+## `landing_min` (CS-3) are present only for a town whose path from its market reaches the water at a landing.
+## Must never draw a dash for a town with no record: no record means the rule had nothing to report.
 func _build_setback_rows(sec: Control, l: Dictionary) -> void:
 	var unread := bool(l.get("coast_unread", false))
 	if l.has("setback"):
@@ -4492,6 +4493,11 @@ func _build_setback_rows(sec: Control, l: Dictionary) -> void:
 		_field(sec, "Coast", "no reading",
 			"This map's cells are too coarse to read storm surge, cliffs or marsh inside a town's own ground, "
 			+ "so the coastal setback did not act here. A map of 2 048 cells or more across is read.")
+	if l.has("landing_m") and l.has("landing_min"):
+		_field(sec, "Landing", "%d m, %d min on foot" % [roundi(float(l["landing_m"])), maxi(1, roundi(float(l["landing_min"])))],
+			("Where this town's path from its market reaches the water, and the walk there (Tobler's walking "
+			+ "speed over the ground's slope). %s") % ("A hard: the town has no quay, so boats land on the shore."
+				if bool(l.get("landing_hard", false)) else "The path ends at the town's own waterfront."))
 
 ## -- Why here -----------------------------------------------------------------
 ##

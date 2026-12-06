@@ -1649,7 +1649,8 @@ pub struct WorldParams {
     /// **The floodplain setback** (owner Ruling HS, research section 3.4): a
     /// river town whose market stands on floodplain moves back to the first
     /// ground above flood level on its own bank, up to 500 m, on a
-    /// 2 048-class grid (`cartalith_urban::setback::river_market`). Same
+    /// 2 048-class grid (`cartalith_urban::setback::river_market`), and on a
+    /// coarser one with [`WorldParams::urban_coarse_terrace`]. Same
     /// defaults and load rule as [`WorldParams::urban_coastal_setback`].
     pub urban_floodplain_setback: bool,
     /// **TL-5 (Ruling GZ's device leg, 2026-11-30): a town's world-derived inputs at the precision its digest
@@ -1661,6 +1662,14 @@ pub struct WorldParams {
     /// without the key (`DECISIONS.md` section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a
     /// layout is asked for, so it needs no regeneration.
     pub urban_snap_inputs: bool,
+    /// **CS-3 (owner Ruling IX, 2026-12-06; `COASTAL_SETBACK_RESEARCH.md` section 3.3): the landing.** With
+    /// [`WorldParams::urban_coastal_setback`] on, a coastal town the rule placed that has no quay gets a hard at its
+    /// harbour street's water end, reaching the shore the map draws, with one to three boathouses
+    /// (`cartalith_urban::setback::lay_hard`), and every town with a landing reports where it is and the walk to it
+    /// (`cartalith_urban::setback::Landing`). Off: no hard and no report, as before. Off here, **on in the app**
+    /// (`params::defaults`), off on load for a save without the key (`DECISIONS.md` section 7p), and not offered
+    /// (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
+    pub urban_landing: bool,
     /// **Ruling IX point 3 (owner, 2026-12-06; `COASTAL_SETBACK_RESEARCH.md` sections 3.4 and 7.7): on a coarse grid
     /// (a world cell over 625 m, a 384-class map) the floodplain rule acts where its walk finds a terrace.** With
     /// [`WorldParams::urban_floodplain_setback`] on, a river town on floodplain there walks to the first ground above
@@ -2005,6 +2014,7 @@ impl WorldParams {
             urban_floodplain_setback: false,
             // TL-5: the unrounded context, as every golden had it.
             urban_snap_inputs: false,
+            urban_landing: false,
             urban_coarse_terrace: false,
             urban_sheltered_surge: false,
             // Ruling IN item 3: the bracket-3 levy as every earlier reading had it.

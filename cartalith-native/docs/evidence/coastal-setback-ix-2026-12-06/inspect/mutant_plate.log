@@ -1,0 +1,6 @@
+ok    the paper is the plate's colour away from the details (the control)  -- (0.9294, 0.902, 0.8, 1.0)
+FAIL  the hard is timber at its middle  -- (0.9294, 0.902, 0.8, 1.0)
+FAIL  the hard is timber 2 m off its axis (6 m wide)  -- (0.9294, 0.902, 0.8, 1.0)
+ok    6 m off the hard's axis is paper  -- (0.9294, 0.902, 0.8, 1.0)
+FAIL  the boathouse is filled with timber  -- (0.9294, 0.902, 0.8, 1.0)
+ok    2 m outside the boathouse is paper  -- (0.9294, 0.902, 0.8, 1.0)

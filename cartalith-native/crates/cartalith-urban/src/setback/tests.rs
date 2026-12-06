@@ -1,7 +1,9 @@
 //! CS-1's tests (Ruling HS): the two point choosers of [`super`] on hand-built rasters. Every expected point and
 //! distance is a literal worked out from the raster, never read back from a constant, so a changed
 //! [`super::COAST_FRONT_M`], [`super::COAST_CAP_M`], [`super::RIVER_CAP_M`], [`super::H_FLOOD_M`] or a flipped
-//! comparison turns one of them red.
+//! comparison turns one of them red. Since Ruling IX (2026-12-06): the coarse-grid walk, the coast's "no reading",
+//! the landing's walk ([`super::tobler_kmh`], [`super::walk_minutes`]), the hard ([`super::lay_hard`]) and the
+//! record of a market moved afterwards ([`super::moved_record`]).
 
 use super::*;
 
@@ -313,4 +315,105 @@ fn a_grained_town_gates_its_bridge_road_where_the_sweep_would_cut_it() {
     // A gate 20 m from that midpoint already keeps a primary (the sweep's keep radius, 15 + 16 m), so none is added.
     wall.gates = vec![crate::growth::Gate { pt: Vec2::new(300.0, 610.0), water: false, prov: String::new() }];
     assert_eq!(gate_bridges(&site, &h, &mut wall, Some(Vec2::new(300.0, 540.0))), 0);
+}
+
+
+/// Protects: [`tobler_kmh`] is Tobler's function at three literals worked by hand: 6 km/h on a 5 % descent (the
+/// exponent 0), 6 * e^-0.175 = 5.0367 on the flat, 6 * e^-1.05 = 2.0996 on a 25 % climb. A changed 6, 3.5 or 0.05
+/// moves one of them.
+#[test]
+fn toblers_function_at_three_slopes() {
+    assert_eq!(tobler_kmh(-0.05), 6.0);
+    assert!((tobler_kmh(0.0) - 5.0367).abs() < 1e-4, "{}", tobler_kmh(0.0));
+    assert!((tobler_kmh(0.25) - 2.0996).abs() < 1e-4, "{}", tobler_kmh(0.25));
+}
+
+/// Protects: [`walk_minutes`] over flat ground is distance over 5.0367 km/h (1 000 m: 11.913 min; 420 m: 5.003 min),
+/// a steady 25 % climb takes 6 / 2.0996 = 2.858 times a 5 % descent's time (1 000 m at 6 km/h is 10 min), and a
+/// height that is not a number is walked as flat, never as a wall.
+#[test]
+fn the_walk_is_toblers_speed_over_the_sampled_heights() {
+    let (a, b) = (Vec2::new(0.0, 0.0), Vec2::new(1000.0, 0.0));
+    let flat = walk_minutes(&|_| 3.0, a, b);
+    assert!((flat - 11.913).abs() < 1e-3, "{flat}");
+    assert!((walk_minutes(&|_| 3.0, a, Vec2::new(420.0, 0.0)) - 5.003).abs() < 1e-3);
+    assert!((walk_minutes(&|p| -0.05 * p.x, a, b) - 10.0).abs() < 1e-9, "a 5 % descent at 6 km/h");
+    assert!((walk_minutes(&|p| 0.25 * p.x, a, b) - 28.577).abs() < 1e-3, "a 25 % climb");
+    assert_eq!(walk_minutes(&|_| f64::NAN, a, b), flat, "no heights: flat ground");
+    assert_eq!(walk_minutes(&|_| 0.0, a, a), 0.0, "no distance, no time");
+    // The 11 m sampling: 22 m whose second half climbs 5 m is walked as a flat step and a steep one (0.131 + 0.643
+    // minutes, worked by hand), not as one 23 % ramp (0.581 minutes).
+    let step = walk_minutes(&|p| if p.x > 11.0 { (p.x - 11.0) * 5.0 / 11.0 } else { 0.0 }, a, Vec2::new(22.0, 0.0));
+    assert!((step - 0.7742).abs() < 2e-3, "{step}");
+}
+
+/// Protects CS-3's hard ([`lay_hard`]) on the HZ fixture's site (water from y 550, land north of it), for a harbour
+/// street from a market at (300, 300) to an end at (300, 540):
+/// - the `landing` detail runs from the end to the drawn shore's nearest point (a shore along y 560: 20 m on), to
+///   the raster's edge 5 m on with no drawn shore, and likewise when the drawn shore is 45 m off (past the 40 m reach);
+/// - one shed under 1 500 people, two from 1 500, three from 3 000 and never more, each 5 x 8 m, the first centred
+///   6 m back and 8.5 m to the side (291.5, 534), the second on the other side, the third 17 m out;
+/// - a shed that would meet a building, or stand in the water, is left out and the hard stays.
+#[test]
+fn a_hard_reaches_the_drawn_shore_and_keeps_its_sheds_dry_and_clear() {
+    let site = river_site();
+    let (m, end) = (Vec2::new(300.0, 300.0), Vec2::new(300.0, 540.0));
+    let shore = [(Vec2::new(0.0, 560.0), Vec2::new(1700.0, 560.0))];
+    let seg = |d: &crate::hinterland::Detail| match d.geom {
+        crate::hinterland::DetailGeom::Seg(a, b) => ((a.x, a.y), (b.x, b.y)),
+        _ => panic!("the hard is a segment"),
+    };
+    let (d, at) = lay_hard(&site, m, end, 5.0, &shore, 400.0, &[]);
+    assert_eq!((d[0].kind, seg(&d[0]), (at.x, at.y)), ("landing", ((300.0, 540.0), (300.0, 560.0)), (300.0, 560.0)));
+    assert_eq!(d.iter().filter(|x| x.kind == "boathouse").count(), 1, "400 people: one shed");
+    let crate::hinterland::DetailGeom::Poly(p) = &d[1].geom else { panic!("a shed is a polygon") };
+    let (xs, ys): (Vec<f64>, Vec<f64>) = p.iter().map(|v| (v.x, v.y)).unzip();
+    let span = |v: &[f64]| (v.iter().copied().fold(f64::INFINITY, f64::min), v.iter().copied().fold(f64::NEG_INFINITY, f64::max));
+    assert_eq!((span(&xs), span(&ys)), ((289.0, 294.0), (530.0, 538.0)), "5 m across, 8 m deep, centred (291.5, 534)");
+    // No drawn shore, and a drawn shore out of reach: the raster's edge, 5 m on.
+    assert_eq!(lay_hard(&site, m, end, 5.0, &[], 400.0, &[]).1, Vec2::new(300.0, 545.0));
+    let far = [(Vec2::new(0.0, 585.0), Vec2::new(1700.0, 585.0))];
+    assert_eq!(lay_hard(&site, m, end, 5.0, &far, 400.0, &[]).1, Vec2::new(300.0, 545.0), "45 m is past the 40 m reach");
+    let just = [(Vec2::new(0.0, 580.0), Vec2::new(1700.0, 580.0))];
+    assert_eq!(lay_hard(&site, m, end, 5.0, &just, 400.0, &[]).1, Vec2::new(300.0, 580.0), "40 m is in reach");
+    // Sheds by population.
+    let sheds = |pop: f64, b: &[&[Vec2]], end: Vec2| lay_hard(&site, m, end, 5.0, &shore, pop, b).0.iter().filter(|x| x.kind == "boathouse").count();
+    assert_eq!((sheds(1499.0, &[], end), sheds(1500.0, &[], end), sheds(2999.0, &[], end), sheds(3000.0, &[], end), sheds(20000.0, &[], end)), (1, 2, 2, 3, 3));
+    let (d3, _) = lay_hard(&site, m, end, 5.0, &shore, 3000.0, &[]);
+    let cx = |d: &crate::hinterland::Detail| match &d.geom {
+        crate::hinterland::DetailGeom::Poly(p) => p.iter().map(|v| v.x).sum::<f64>() / 4.0,
+        _ => f64::NAN,
+    };
+    assert_eq!((cx(&d3[1]), cx(&d3[2]), cx(&d3[3])), (291.5, 308.5, 283.0), "alternating sides, the third twice as far out");
+    // A house on the first shed's ground: that shed is left out, the other stays.
+    let house = [Vec2::new(288.0, 528.0), Vec2::new(296.0, 528.0), Vec2::new(296.0, 540.0), Vec2::new(288.0, 540.0)];
+    assert_eq!(sheds(1500.0, &[&house], end), 1);
+    // And a hut wholly inside the first shed's ground (no shed corner or centre in it): the shed is still left out.
+    let hut = [Vec2::new(290.0, 531.0), Vec2::new(291.0, 531.0), Vec2::new(291.0, 532.0), Vec2::new(290.0, 532.0)];
+    assert_eq!(sheds(1500.0, &[&hut], end), 1);
+    // A street end past the water's edge: every shed would stand in the water; none is laid, the hard still is.
+    let wet_end = Vec2::new(300.0, 556.0);
+    assert!(site.is_water(Vec2::new(291.5, 553.0)), "control: the fixture's water starts at y 550");
+    assert_eq!(sheds(3000.0, &[], wet_end), 0);
+    assert_eq!(lay_hard(&site, m, wet_end, 5.0, &shore, 3000.0, &[]).0.len(), 1);
+}
+
+/// Protects CS-5's [`moved_record`]: a coastal market a later rule moved is recorded where it stands. On the coast
+/// fixture (sea edge at y 44) a market moved to (220, 407) reads 363 m from the sea whatever the coastal rule
+/// recorded: a surge record set back 121 m becomes "set back 363 m (storm surge, its roads' bank)", and a town with
+/// no record gets one naming the roads' bank alone. Off the raster, or with no sea in it, the record is unchanged.
+#[test]
+fn a_market_moved_after_the_coastal_rule_is_recorded_where_it_stands() {
+    let sc = coast(20, 40);
+    let mc = Vec2::new(220.0, 407.0);
+    let surge = Setback { water: SetbackWater::Coast, reasons: SURGE, to: Some((Vec2::new(231.0, 165.0), 121.0)) };
+    let moved = moved_record(&sc, Some(surge), mc).expect("a record");
+    assert_eq!((moved.reasons, moved.to), (SURGE | ROADS_BANK, Some((mc, 363.0))), "row 18's centre is 407 - 44 m from the sea");
+    assert_eq!(moved.describe(), "set back 363 m (storm surge, its roads' bank)");
+    let plain = moved_record(&sc, None, mc).expect("a town with no reason is now set back for one");
+    assert_eq!((plain.reasons, plain.describe().as_str()), (ROADS_BANK, "set back 363 m (its roads' bank)"));
+    assert_eq!(moved_record(&sc, Some(surge), Vec2::new(-5.0, 10.0)), Some(surge), "off the raster: unchanged");
+    let mut dry_box = sc.clone();
+    dry_box.sea_m.iter_mut().for_each(|d| *d = f32::INFINITY);
+    assert_eq!(moved_record(&dry_box, None, mc), None, "no sea in the raster: no distance is invented");
 }

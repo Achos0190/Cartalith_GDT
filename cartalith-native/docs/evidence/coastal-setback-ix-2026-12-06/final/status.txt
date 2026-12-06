@@ -1,0 +1,7 @@
+dump 483920 0
+dump 532187 0
+DUMPSDONE
+gates 2048 1
+gates owner 1
+gates 384 1
+ALLDONE

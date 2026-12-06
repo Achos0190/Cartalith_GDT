@@ -57,7 +57,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 - **Towns:** `urban_wall_hug`, `urban_river_kind_map`, `urban_riverbank`, `urban_street_village`, `urban_market_scale`,
   `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
-  `urban_sheltered_surge` and `urban_coarse_terrace` (hidden, Ruling IX),
+  `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing` (hidden, Ruling IX),
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
@@ -745,6 +745,35 @@ Evidence for all of it: `docs/evidence/coastal-setback-ix-2026-12-06/` (its `REA
   layout section of Inspect shows them under the plan (`right_dock.gd::_build_setback_rows`: "Setback", "Reason",
   "Coast"). `tools/setback_inspect_drive.gd` reads the rows back from the live tree on desktop, tablet and phone
   (22 checks each; the mutant that skips the rows turns it red). A frozen town shows none (its row carries no record).
+- **CS-3, the landing: built**, behind the hidden `urban_landing` (rules version 16). `Town::landing`
+  (`cartalith_urban::setback::Landing`) is where the town's path from its market reaches the water: the coastal
+  rule's harbour street end, or a set-back river town's landing lane end, with the straight distance and the walk in
+  minutes (`walk_minutes`, Tobler's function over the in-box heights). Inspect shows "Landing: 279 m, 3 min on
+  foot". A coastal-rule town with **no harbour works** also gets a hard (`lay_hard`: a `landing` detail to the shore
+  the map draws, one to three `boathouse` details), drawn by `UrbanLayoutDraw._draw_landings` on the map and in the
+  City Viewer. **A finding:** on seeds 483920, 912345, 246371, 83744 and the owner's 532187 at 2 048 x 1 311 every
+  coastal-rule town has harbour works (413 landings, 0 hards), so the hard is laid for none of them; it is pinned by
+  the fourteenth fixture (a quay-less hamlet whose hard ends on the drawn shore) and drawn on a plate in the real
+  shell (`tools/landing_draw_drive.gd`, 6 checks on desktop, tablet and phone, mutant red). Landings: 115 on 483920
+  (59 coastal, 56 river), walk at most 6.1 minutes; 14 on the owner's world, at most 10.6 minutes. With the switch on
+  no market, house or street differs (0 of 245, 0 of 43, 0 of 236 at 384). 31 + 6 named mutants killed.
+- **CS-5, the record and the census restated.** A coastal record whose market a later rule moved (the ring search
+  to the roads' bank) now names where the market stands (`setback::moved_record`, reason "its roads' bank"): the
+  owner's #21 read "set back 121 m" with its market 420 m from the drawn sea and now reads "set back 407 m (storm
+  surge, its roads' bank)". `cs0_hazard_census` prints the landings, the longest walk, B-FK1 counted with harbour
+  works and a hard's end, and the unreasoned set-backs split at the 600 m cap. Final build, 2 048 x 1 311: on 483920
+  B-FK1 3 of 15 badged harbours over 23 m (5 by streets and buildings alone; the harbour works themselves stand over
+  23 m from the drawn sea in 10 of 15, the raster-to-drawn-shore offset), B-FK2 0, unreasoned 12 (11 past the cap);
+  on the owner's world B-FK1 2 of 5, B-FK2 1 (#5, whose "sea" is the estuary the map draws as river), unreasoned 0.
+- **The town census** (`_towncensus_probe.gd`; every Ruling IX switch off against all on, and the on arm again on
+  the final build with the same summary and gate lines): at 2 048 x 1 536 (483920) housed p10 98.8 and 98.8, at the owner's world 98.3 and 98.3, and every gate
+  count equal in both arms. Both arms exit 1 for reds that are `main`'s: two ungated wall runs over the drawn river
+  (483920), one wall run over the drawn river (#35) and hamlet #26 housing 20 % of its switch-off layout (owner's
+  world). Filed in `OUTSTANDING_WORK.md` (Towns). The gates and bars above were measured on the tree at `c2579124`,
+  before `main` turned karst and carve on for new worlds (GF-9, `7b091d22`), which makes other worlds.
+- **Ruling HU's three edge cases** (`OUTSTANDING_WORK.md` 2a): their towns are other settlements on today's worlds.
+  (c) a press at the drawn point finds 83744 #3 and #85 at 384 (closed); (d) 83744's housed p10 is 93.5 % against
+  HN's 91.0 (closed); (b) the town with no ferry landing pair was not re-traced and stays open.
 
 ### Ruling IU item 4: scoria cones whose floor exceeds 5 km are not stamped (2026-12-05)
 

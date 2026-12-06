@@ -148,6 +148,9 @@ fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
     // precision (`snap_world_inputs`), so its hash pins the switch-on path.
     let ctx = um_place_context_with(&uw, &settlement(13, 20, 30, 5_000), &[], &bank_with(&drawn, true));
     out.push(("bank river town with snapped inputs", run_layout(&ctx, None).expect("the snapped bank town lays out")));
+    // CS-3 (rules v16): a coastal hamlet with no quay on the map-shore world, with `urban_landing` on: its hash pins
+    // the hard (`a_quayless_coastal_hamlet_lands_on_a_hard_at_the_drawn_shore`).
+    out.push(("coastal hamlet with a hard", hard_hamlet(true)));
     out
 }
 
@@ -197,7 +200,7 @@ fn the_parallel_fixture_has_a_grain() {
 
 /// The hand-set fields of the setback fixture (see `fixtures`).
 fn setback_fields() -> crate::setback::SetbackFields {
-    crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M, sheltered_surge: false, coarse_terrace: false }
+    crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M, sheltered_surge: false, coarse_terrace: false, landing: false }
 }
 
 /// Protects: TL-0's bar: [`URBAN_RULES_VERSION`] and the twelve fixture towns' canonical hashes are committed literals
@@ -225,14 +228,16 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// no fixture's fields carry (`setback_fields`).
 /// v15 (2026-12-06, Ruling IX point 3) moves none of the thirteen: it acts only with `urban_coarse_terrace` on, on a
 /// coarse grid, which no fixture's fields carry.
+/// v16 (2026-12-06, CS-3) moves none of the thirteen: it acts only with `urban_landing` on, which none of their
+/// fields carry, and adds the fourteenth, a coastal hamlet with no quay and the switch on, whose hash pins its hard.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
 #[test]
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
-    let want: (u32, [(&str, &str); 13]) = (
-        15,
+    let want: (u32, [(&str, &str); 14]) = (
+        16,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -247,6 +252,7 @@ fn the_rules_version_and_fixture_hashes_are_pinned() {
             ("walled bank town with parallel streets", "0b334fcb4fc679f7"),
             ("walled coastal town on the map's shore", "49a2126a924c5652"),
             ("bank river town with snapped inputs", "59b3cf824351f084"),
+            ("coastal hamlet with a hard", "19782738c7a62ad6"),
         ],
     );
     assert_eq!((URBAN_RULES_VERSION, got.iter().map(|(n, h)| (*n, h.as_str())).collect::<Vec<_>>()), (want.0, want.1.to_vec()));
@@ -383,14 +389,14 @@ fn site_hash_moves_on_each_world_input() {
     assert_ne!(site_hash(&c), h2, "a primary-path point");
 }
 
-/// Protects: the switch record: nineteen names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
-/// TL-5 `urban_snap_inputs`, Ruling IX `urban_sheltered_surge` and `urban_coarse_terrace`), read from the overrides as in effect, and a switch absent from an
+/// Protects: the switch record: twenty names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
+/// TL-5 `urban_snap_inputs`, Ruling IX `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing`), read from the overrides as in effect, and a switch absent from an
 /// older recipe reads as off (scope §4.1, §7 MUST).
 #[test]
 fn switch_record_and_absent_as_off() {
     let o = app_switches();
     let r = switch_record(&o, true);
-    assert_eq!(r.len(), 19);
+    assert_eq!(r.len(), 20);
     assert_eq!(r.get("urban_snap_inputs"), Some(&false), "TL-5: off unless the overrides say so");
     assert_eq!(switch_record(&PlaceOverrides { snap_inputs: true, ..o }, true).get("urban_snap_inputs"), Some(&true));
     assert_eq!(r.get("civ_bank_origin"), Some(&false), "Ruling HM: no origin, not laid round the drawn edge");
@@ -406,6 +412,10 @@ fn switch_record_and_absent_as_off() {
     assert_eq!((r.get("urban_coarse_terrace"), sb.get("urban_coarse_terrace")), (Some(&false), Some(&false)));
     let walk = switch_record(&PlaceOverrides { setback: Some(&crate::setback::SetbackFields { coarse_terrace: true, ..fields.clone() }), ..o }, true);
     assert_eq!((walk.get("urban_coarse_terrace"), walk.get("urban_sheltered_surge")), (Some(&true), Some(&false)));
+    // CS-3: `urban_landing` likewise.
+    assert_eq!((r.get("urban_landing"), walk.get("urban_landing")), (Some(&false), Some(&false)));
+    let hard = switch_record(&PlaceOverrides { setback: Some(&crate::setback::SetbackFields { landing: true, ..fields.clone() }), ..o }, true);
+    assert_eq!((hard.get("urban_landing"), hard.get("urban_coarse_terrace")), (Some(&true), Some(&false)));
     let moved = PlaceOverrides { origin: Some(crate::urban_adapter::BankOrigin { at: (1.0, 1.0), river_m: 90.0 }), ..o };
     assert_eq!(switch_record(&moved, true).get("civ_bank_origin"), Some(&true));
     assert_eq!(r.get("urban_wall_hug"), Some(&true));
@@ -562,6 +572,41 @@ fn a_coarse_grid_river_town_walks_to_its_terrace_only_with_the_switch() {
     assert_eq!(((walk.market.x, walk.market.y), walk.setback), ((993.0, 625.0), Some(Setback { water: SetbackWater::River, reasons: FLOODPLAIN, to: Some((on, 768.0)) })));
     assert!(!stay.setback_refused && !walk.setback_refused, "the guard kept both");
     assert_eq!((n_stay, n_walk), (1, 2), "the host is offered the walked market and the one without the rule");
+}
+
+/// The fourteenth fixture's town (rules v16, CS-3): a hamlet of 200 on the map-shore world (the sea drawn 300 m south
+/// of its cell), laid out with the coastal setback and, as given, `urban_landing`.
+fn hard_hamlet(landing: bool) -> UrbanLayout {
+    let w = World::new();
+    let shore = |_x: f64, y: f64| y > 47.0 + 300.0 / 625.0;
+    let uw = UrbanWorld { map_water: Some(&shore), ..w.world() };
+    let fields = crate::setback::SetbackFields { landing, ..setback_fields() };
+    let sb = PlaceOverrides { setback: Some(&fields), ..app_switches() };
+    let ctx = um_place_context_with(&uw, &settlement(14, 34, 47, 200), &[], &sb);
+    run_layout(&ctx, None).expect("the hamlet lays out")
+}
+
+/// Protects: CS-3 through the adapter (`urban_landing`, `cartalith_urban::setback::lay_hard`): the fixture hamlet has no
+/// quay, and its market stands 70 m from its raster's sea (y 854 of a box whose raster sea starts at y 924). With the
+/// switch on it has a landing whose water end is on the map's drawn shore (y 925: the box centre at 625 plus the 300 m
+/// the fixture draws the sea south of the cell; within the shore line's own third of a millimetre), 71 m from the market, a hard,
+/// with one `landing` and one `boathouse` detail; with it off it has neither, and the same market, streets and
+/// houses (the hard is details only). A frozen row keeps the two details and carries no landing report.
+#[test]
+fn a_quayless_coastal_hamlet_lands_on_a_hard_at_the_drawn_shore() {
+    let (off, on) = (hard_hamlet(false), hard_hamlet(true));
+    let hard = |l: &UrbanLayout| (l.details.iter().filter(|d| d.kind == "landing").count(), l.details.iter().filter(|d| d.kind == "boathouse").count());
+    assert!(on.harbour.is_none() && on.setback.is_none() && !on.setback_refused, "no quay, no reason, kept");
+    assert_eq!((on.market.x, on.market.y), (850.0, 854.0));
+    let ld = on.landing.expect("a landing");
+    assert!(ld.hard && ld.at.x == 850.0 && (ld.at.y - 925.0).abs() < 1e-3, "on the drawn shore: {:?}", ld.at);
+    assert!((ld.walk_m - 71.0).abs() < 1e-3 && ld.walk_min > 0.8 && ld.walk_min < 0.9, "71 m at about 5 km/h: {} m, {} min", ld.walk_m, ld.walk_min);
+    assert_eq!(hard(&on), (1, 1), "one hard, one shed for 200 people");
+    assert_eq!((off.landing, hard(&off)), (None, (0, 0)), "switch off: no landing and no hard");
+    assert_eq!((off.market, off.buildings.len(), off.edges.len()), (on.market, on.buildings.len(), on.edges.len()), "the hard moves no street or house");
+    assert!(off.buildings.iter().zip(&on.buildings).all(|(a, b)| a.poly == b.poly));
+    let back = decode(&encode(&on)).expect("decodes");
+    assert_eq!((hard(&back), back.landing), ((1, 1), None), "frozen: the hard is drawn, the report is not carried");
 }
 
 // ------------------------------------------------------------------------- TL-5: inputs at stored precision ---

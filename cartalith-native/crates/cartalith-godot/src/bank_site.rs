@@ -2112,6 +2112,16 @@ impl WorldGen {
                 "ring_class": ring_class,
                 "setback": setback,
                 "setback_refused": l.setback_refused,
+                // CS-5: the harbour works the layout built (absent: none): the quay line and each pier's two ends, for
+                // the census's "quay or landing at the water" (B-FK1 restated).
+                "harbour": l.harbour.as_ref().map(|h| serde_json::json!({ "quay": h.quay.iter().map(|&v| pt(v)).collect::<Vec<_>>(), "piers": h.piers.iter().map(|p| serde_json::json!([p.a.x, p.a.y, p.b.x, p.b.y])).collect::<Vec<_>>() })),
+                // CS-3: the landing (absent: none): its water end, the walk and whether a hard was laid.
+                "landing": l.landing.map(|ld| serde_json::json!({ "at": pt(ld.at), "walk_m": ld.walk_m, "walk_min": ld.walk_min, "hard": ld.hard })),
+                "details": l.details.iter().filter(|d| d.kind == "landing" || d.kind == "boathouse").map(|d| serde_json::json!({ "kind": d.kind, "pts": match &d.geom {
+                    cartalith_civ::urban_adapter::DetailGeom::Seg(a, b) => vec![pt(*a), pt(*b)],
+                    cartalith_civ::urban_adapter::DetailGeom::Poly(p) => p.iter().map(|&v| pt(v)).collect(),
+                    cartalith_civ::urban_adapter::DetailGeom::Point(p) => vec![pt(*p)],
+                } })).collect::<Vec<_>>(),
                 "over": over,
                 "wm": l.wm, "hm": l.hm, "step": step, "gw": gw, "gh": gh, "grid": grid,
                 "market": pt(l.market), "pin": pt(l.pin), "river_w": l.river_w, "site_kind": l.site_kind, "pop": l.pop, "pop_target": l.pop_target,

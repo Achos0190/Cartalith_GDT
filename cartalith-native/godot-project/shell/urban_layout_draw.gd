@@ -277,7 +277,7 @@ const FENCE := Color(0.471, 0.392, 0.275)       # rgb(120,100,70)
 ## which the host's only reachable culture (`medieval`: `run_layout` passes
 ## `culture: None`) does not set, so it has a branch but no live town reaches it.
 const DETAIL_KINDS_DRAWN := ["well", "cross", "crane", "bollard", "spoilheap",
-	"tree", "dryingrack", "logboom", "fence", "waterway", "ferry"]
+	"tree", "dryingrack", "logboom", "fence", "waterway", "ferry", "landing", "boathouse"]
 
 ## The rooftop base, in HSV. Every roof is this hue with its brightness and
 ## saturation moved together by its own `tone` -- see `_roof_color()`.
@@ -1414,6 +1414,7 @@ static func _draw_details(ci: CanvasItem, layout: Dictionary, to_screen: Callabl
 
 	if not trees:
 		_draw_ferries(ci, kinds, geoms, n, to_screen, m_scale, px_floor, a, ink)
+		_draw_landings(ci, kinds, geoms, n, to_screen, m_scale, px_floor, a, ink)
 		_draw_props(ci, kinds, geoms, radii, flags, n, to_screen, m_scale, px_floor, a, ink, fine)
 		return
 	# Rims then canopies, so overlapping crowns merge into one
@@ -1462,6 +1463,33 @@ static func _draw_ferries(ci: CanvasItem, kinds: PackedStringArray, geoms: Array
 		for e in [p, q]:
 			ci.draw_rect(Rect2(e - Vector2(half, half), Vector2(half, half) * 2.0), a.call(LOGBOOM))
 			ci.draw_rect(Rect2(e - Vector2(half, half), Vector2(half, half) * 2.0), ink, false, maxf(px_floor * 0.5, 0.5 * m_scale))
+
+
+## CS-3 (Ruling IX, `urban_landing`): a quay-less coastal town's hard. A `landing` detail is the strip from its
+## harbour street's end to the shore the map draws (`cartalith_urban::setback::lay_hard`), drawn as a timber slip
+## (the log boom's colour, `HARD_W_M` wide, cased in ink) so the path from the market visibly reaches the water; a
+## `boathouse` is a shed beside it, a filled footprint in the same timber with an ink outline. Drawn at every
+## detail, as the ferries are, after the water mask (the slip's outer end lies on the water's edge). Must never
+## draw a street: the hard is a detail, and no sweep or census reads it as one.
+const HARD_W_M := 6.0  ## The slip's drawn width, metres: a labelled judgement (a boat's beam and a cart's track; wider than the 4 m harbour street it continues).
+static func _draw_landings(ci: CanvasItem, kinds: PackedStringArray, geoms: Array, n: int, to_screen: Callable,
+		m_scale: float, px_floor: float, a: Callable, ink: Color) -> void:
+	var w: float = maxf(px_floor * 1.2, HARD_W_M * m_scale)
+	var ink_w: float = maxf(px_floor * 0.5, 0.5 * m_scale)
+	for i in n:
+		var g: PackedVector2Array = geoms[i]
+		if kinds[i] == "landing" and g.size() >= 2:
+			var p: Vector2 = to_screen.call(g[0])
+			var q: Vector2 = to_screen.call(g[1])
+			ci.draw_line(p, q, ink, w + 2.0 * ink_w)
+			ci.draw_line(p, q, a.call(LOGBOOM), w)
+		elif kinds[i] == "boathouse" and g.size() >= 3:
+			var pts := PackedVector2Array()
+			for v in g:
+				pts.append(to_screen.call(v))
+			ci.draw_colored_polygon(pts, a.call(LOGBOOM))
+			pts.append(pts[0])
+			ci.draw_polyline(pts, ink, ink_w)
 
 
 ## Draws the settlement's point props (for example wells) from parallel `kinds` / `geoms` / `radii` / `flags` arrays of length `n`, only when `fine` is true. `to_screen` projects a point, `a` tints a colour, and glyph radius and ink width scale with `m_scale` with `px_floor` as the minimum.
