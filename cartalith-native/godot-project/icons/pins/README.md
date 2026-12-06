@@ -79,3 +79,11 @@ water a deeper `#2C6CC4`), Terrain green `#8EE473`, Land & hazards orange `#EF79
 maximising the smallest CIELAB difference across normal vision, deuteranopia and protanopia (Machado 2009); no pair
 below 22. The owner's 20 were recoloured by a hue/value remap of their own-colour pixels, drawings kept. Scripts,
 measurements and sheets: `design/pin-icons-2026-11-15/glyph-recolour/`.
+
+## Pilgrimage site, drawn in code (owner pick, 2026-12-06)
+
+`glyph/pilgrimage_site.png` and `painted/pilgrimage_site.png` are option A (a path winding up a hill to a lit hill shrine,
+a sparkle above) of `cartalith-native/docs/evidence/pilgrim-icon-options-2026-12-06/`, picked by the owner (Ruling IW Q9).
+Copied byte for byte from `glyph_A_path_shrine.png` and `painted_A_path_shrine.png`; the generator is `pilgrim_icons.py`
+there. Each set's own file named like the kind wins in `PinMarker.icon_name_for`, so no `KIND_ICON` row. The kind is also in
+`poi::KIND_NAMES` (63 names) and `PinPalette`'s Sacred & historic row, as the folders' union requires.

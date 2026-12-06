@@ -16,11 +16,13 @@ extends RefCounted
 ##      `(unnamed) · landmark` (`ContextBroker.name_landmark_hits`);
 ##   R6 phone only: the hold sheet's "Why it is here" chip (44 dp on both axes) opens the right sheet's Landmark section, and
 ##      it shows the kind, the class and every line of the causal chain (`GlobalTools._landmark_rows`, `el.landmark_why`).
+##   R7 (2026-12-06, Ruling IW Q9) the pilgrimage site at x16 is drawn as its own picture (the owner's pick A, `icons/pins/*/
+##      pilgrimage_site.png`) under the Icons and Painted marker styles: pixels differ from the Pins style, frames `..._icons`/`_painted`.
 ## Forms: desktop 1600x900 (click), tablet (touch; the chain is the dock's, not checked there), phone 393x852 and 1080x2340
 ## (density 2.8125) as well as fennara_drive's 450x975. Frames: the whole map (x1), x4 on the first temple and tomb, x16 on
 ## the monument and the pilgrimage site, each card, and each phone sheet. Mutants that must turn it red: the switch off in
 ## `params::defaults` (R1, R2); rule 3's `continue` removed (R4); `name_landmark_hits` returning its input (R5); the phone
-## row's `DccTheme.is_phone()` gate made false (R6).
+## row's `DccTheme.is_phone()` gate made false (R6); `pilgrimage_site.png` deleted from the project (R7).
 
 var _fails := 0
 var _ctx
@@ -331,6 +333,8 @@ func run(ctx) -> void:
 				target >= 0, "%d tried" % tried)
 			if target >= 0:
 				await _shot("x16_%s" % key)
+				if key == "pilgrimage_site":
+					await _icon_styles(target, at)
 		else:
 			_check("R3 %s: an uncontested one to tap" % key, target >= 0)
 		if target < 0:
@@ -425,6 +429,57 @@ func run(ctx) -> void:
 
 ## The drawn head of landmark pin `j` on the canvas the overlay draws in (its local space): the tip at its cell, lifted and
 ## tilted as Ruling FA lays it out (`PinMarker.geometry`, the shape `hit_styled` tests), or (-1, -1) off the interior.
+## R7 (Ruling IW Q9, owner pick A, 2026-12-06): the pilgrimage site at x16 shows its own picture (a path up a hill to a shrine,
+## `icons/pins/{glyph,painted}/pilgrimage_site.png`) under the Icons and Painted marker styles, not the drawn pin. Measured as
+## the pixels of a box round the drawn head that differ from the same box under the Pins style: the picture is a bigger, other
+## head, so many differ, where a drawn pin (the file missing) changes nothing. A positive control first: two frames of the Pins
+## style differ in almost no pixel, so a nonzero diff is the style and not a moving frame. Frames are saved (`icons`, `painted`)
+## to open and look at. Restores the user's marker style when done; it must never leave the style changed.
+func _icon_styles(j: int, head: Vector2) -> void:
+	var prior: String = DccSettings.marker_style()
+	var r: float = float(_ov._landmark_footprint(_ov._landmarks[j], false)[0])
+	var half: float = maxf(r * 1.6, 24.0)
+	var base: Image = await _style_frame("pins")
+	var again: Image = await _style_frame("pins")
+	var k: float = float(base.get_width()) / _app.get_viewport().get_visible_rect().size.x
+	var box := Rect2i(Vector2i(((head - Vector2(half, half * 1.6)) * k).round()), Vector2i((Vector2(half * 2.0, half * 2.6) * k).round()))
+	box = box.intersection(Rect2i(Vector2i.ZERO, base.get_size()))
+	var ctrl := _diff(base, again, box)
+	_check("R7 pilgrimage_site: control, two frames of the Pins style differ in almost no pixel (%d px)" % ctrl,
+		box.size.x > 8 and box.size.y > 8 and ctrl < 40)
+	for style in ["icons", "painted"]:
+		var img: Image = await _style_frame(style)
+		var n := _diff(base, img, box)
+		_check("R7 pilgrimage_site: under '%s' the head is its own picture, not the drawn pin (%d px differ)" % [style, n], n >= 300)
+		if _shots != "":
+			img.save_png("%s/%s_x16_pilgrimage_site_%s.png" % [_shots, _form, style])
+			var crop: Image = img.get_region(box)   ## the drawn head alone, 4x, so the picture can be judged
+			crop.resize(crop.get_width() * 4, crop.get_height() * 4, Image.INTERPOLATE_NEAREST)
+			crop.save_png("%s/%s_x16_pilgrimage_site_%s_head.png" % [_shots, _form, style])
+	DccSettings.set_marker_style(prior)
+	_app.viewport.refresh_annotations()
+	await _ctx.wait(0.6)
+
+
+func _style_frame(style: String) -> Image:
+	DccSettings.set_marker_style(style)
+	_app.viewport.refresh_annotations()
+	await _ctx.wait(1.0)
+	return await _ctx.frame(4096)
+
+
+## Pixels in `box` whose colour differs by more than 40 (of 255) in any channel between two frames of one size.
+func _diff(a: Image, b: Image, box: Rect2i) -> int:
+	var n := 0
+	for y in range(box.position.y, box.end.y):
+		for x in range(box.position.x, box.end.x):
+			var ca := a.get_pixel(x, y)
+			var cb := b.get_pixel(x, y)
+			if absf(ca.r - cb.r) > 0.157 or absf(ca.g - cb.g) > 0.157 or absf(ca.b - cb.b) > 0.157:
+				n += 1
+	return n
+
+
 func _drawn_head(j: int) -> Vector2:
 	var rect: Rect2 = _ov._displayed_rect()
 	var lm: Dictionary = _ov._landmarks[j]

@@ -142,11 +142,11 @@ impl PoiKind {
 }
 
 /// Every kind name a pin may carry: the union of the file names in `godot-project/icons/pins/glyph/` and
-/// `.../painted/` (62: `rockfall` is glyph-only, `hazard` and `inn` painted-only). Sorted. The legacy `shop` is not here
+/// `.../painted/` (63: `rockfall` is glyph-only, `hazard` and `inn` painted-only). Sorted. The legacy `shop` is not here
 /// (no file); `is_valid_kind_name` accepts it separately. A test
 /// (`kind_names_match_the_icon_folders`) reads both folders and fails when this list and the folders differ, so a pin
 /// kind cannot exist without a picture or the reverse.
-pub const KIND_NAMES: [&str; 62] = [
+pub const KIND_NAMES: [&str; 63] = [
     "ancient_road", "battlefield", "border_marker", "bridge", "camp",
     "capital", "caravan_station", "castle", "cave", "ceremonial_site",
     "city", "cliff", "delta", "desert", "farmland",
@@ -154,12 +154,12 @@ pub const KIND_NAMES: [&str; 62] = [
     "gate", "glacier", "gorge", "guild", "hamlet",
     "harbour", "hazard", "historic_crossing", "inn", "lake",
     "market", "mine", "monument", "mountain", "mountain_pass",
-    "notice", "other", "portage", "quarry", "ridge",
-    "river_confluence", "road_junction", "rock_formation", "rockfall", "ruin",
-    "sacred_grove", "sacred_mountain", "salt_works", "shrine", "smithy",
-    "spring", "tavern", "temple", "tomb", "town",
-    "trade_depot", "village", "volcano", "watchtower", "waterfall",
-    "well", "wildlife",
+    "notice", "other", "pilgrimage_site", "portage", "quarry",
+    "ridge", "river_confluence", "road_junction", "rock_formation", "rockfall",
+    "ruin", "sacred_grove", "sacred_mountain", "salt_works", "shrine",
+    "smithy", "spring", "tavern", "temple", "tomb",
+    "town", "trade_depot", "village", "volcano", "watchtower",
+    "waterfall", "well", "wildlife",
 ];
 
 /// The longest free-text kind label stored, in characters. A labelled judgement: a place's kind in a few words.
@@ -380,7 +380,7 @@ mod tests {
                 }
             }
         }
-        assert_eq!(files.len(), 62, "the sets changed: update KIND_NAMES and the shell's PinPalette table");
+        assert_eq!(files.len(), 63, "the sets changed: update KIND_NAMES and the shell's PinPalette table");
         let listed: Vec<String> = KIND_NAMES.iter().map(|s| s.to_string()).collect();
         let on_disk: Vec<String> = files.into_iter().collect();
         assert_eq!(listed, on_disk);

@@ -146,6 +146,11 @@ func _leg_t() -> void:
 	_ok("T2: glyph monument is its own file, NOT lent the temple", Pin.icon_name_for("glyph", "monument") == "monument")
 	_ok("T2: painted has its own shrine, fort, tomb and tavern files (the extra sheet)", Pin.icon_name_for("painted", "shrine") == "shrine"
 		and Pin.icon_name_for("painted", "fort") == "fort" and Pin.icon_name_for("painted", "tomb") == "tomb" and Pin.icon_name_for("painted", "tavern") == "tavern")
+	# Ruling IW Q9 (owner pick A, 2026-12-06): the pilgrimage site has a file of its own in BOTH sets (the path to a hill shrine),
+	# so the map no longer draws the plain pin for it. Protects against the PNGs or the picked name going missing: with
+	# `glyph/pilgrimage_site.png` deleted the glyph leg reads "" and this goes red.
+	_ok("T2: the pilgrimage site has its own file in glyph and painted (option A, Ruling IW Q9)",
+		Pin.icon_name_for("glyph", "pilgrimage_site") == "pilgrimage_site" and Pin.icon_name_for("painted", "pilgrimage_site") == "pilgrimage_site")
 	_ok("T2: the owner's three named mappings", Pin.icon_name_for("painted", "battlefield_historic") == "battlefield"
 		and Pin.icon_name_for("painted", "destroyed_fortress") == "ruin" and Pin.icon_name_for("painted", "historic_crossing") == "historic_crossing"
 		and Pin.icon_name_for("painted", "other") == "other")

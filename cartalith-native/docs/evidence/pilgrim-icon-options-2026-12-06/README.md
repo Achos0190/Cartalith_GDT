@@ -2,7 +2,9 @@
 
 Ruling IW Q9: *pilgrimage-site icon options drawn in code for the owner to choose, the plain pin until then.*
 `pilgrimage_site` has no file in either set and no `PinMarker.KIND_ICON` row, so the map draws the plain pin.
-**Nothing here is installed.** `icons/pins/` and `KIND_ICON` are unchanged; the owner picks first.
+**Update 2026-12-06: the owner picked option A and it is installed** (`icons/pins/{glyph,painted}/pilgrimage_site.png`; frames in `../pilgrim-icon-installed-2026-12-06/`, where the pins are tilted 45 degrees by the Ruling FA fan, so the picture reads rotated). The text below is the original hand-off.
+
+~~Nothing here is installed.~~ `icons/pins/` and `KIND_ICON` are unchanged; the owner picks first.
 
 ## The four options
 

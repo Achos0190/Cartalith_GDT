@@ -11,7 +11,7 @@ extends Node
 ## what the host (`viewport_host.gd::_is_touch_mouse`) and the overlay (`map_overlay.gd::_gui_input`) treat as a finger.
 ## Sizes are read from LAID-OUT rects (`get_global_rect()`) after two settled frames, never from minimum sizes.
 ##
-## Tablet legs. T1 every icon is listed (62, once each) and search finds by substring. T2 every tile, category head, the search
+## Tablet legs. T1 every icon is listed (63, once each) and search finds by substring. T2 every tile, category head, the search
 ## field and the free-label buttons are at least 44 dp tall (and tiles 44 wide) as laid out. T3 tap-to-arm then tap-to-drop: the
 ## pin's tip lands within 1 px of the tap, as one undo step. T4 a long-press drag from a tile drops the pin at the finger's lift,
 ## and the same drag WITHOUT the hold drops nothing. T5 a long-press drag on a placed pin moves it (one undo step, the card does
@@ -378,7 +378,7 @@ func _leg_t1() -> void:
 	var union := _folder_union()
 	var sorted: Array = kinds.duplicate()
 	sorted.sort()
-	_ok("T1: the grid lists every icon of both folders, once each (62)", sorted == union and union.size() == 62, "%d tiles, %d in the folders" % [kinds.size(), union.size()])
+	_ok("T1: the grid lists every icon of both folders, once each (63)", sorted == union and union.size() == 63, "%d tiles, %d in the folders" % [kinds.size(), union.size()])
 	_search("fort")
 	await _frames(4)
 	var f := _grid_kinds()
@@ -388,7 +388,7 @@ func _leg_t1() -> void:
 	_ok("T1: a search with no match says so and lists no tile", _grid_kinds().is_empty() and _palette().find_child("NoMatch", true, false) != null)
 	_search("")
 	await _frames(4)
-	_ok("T1: clearing the search lists all 62 again", _grid_kinds().size() == 62)
+	_ok("T1: clearing the search lists all 63 again", _grid_kinds().size() == 63)
 
 
 func _search(t: String) -> void:
@@ -681,7 +681,7 @@ func _leg_p2(landscape: bool = false) -> void:
 	var union := _folder_union()
 	var sorted: Array = kinds.duplicate()
 	sorted.sort()
-	_ok("P2: the grid lists every icon of both folders, once each (62)", sorted == union and union.size() == 62, "%d tiles" % kinds.size())
+	_ok("P2: the grid lists every icon of both folders, once each (63)", sorted == union and union.size() == 63, "%d tiles" % kinds.size())
 	var chips: Array = pal.find_children("Chip_*", "Button", true, false)
 	_ok("P2: nine chips (All and the eight categories)", chips.size() == 9, str(chips.size()))
 	## Chips narrow to a category and All brings the rest back.
@@ -689,7 +689,7 @@ func _leg_p2(landscape: bool = false) -> void:
 	var w := _grid_kinds()
 	_ok("P2: the Water chip narrows the grid to the 10 water pins", w.size() == 10 and w.has("harbour") and not w.has("castle"), str(w.size()))
 	await _press_chip("all")
-	_ok("P2: the All chip lists all 62 again", _grid_kinds().size() == 62)
+	_ok("P2: the All chip lists all 63 again", _grid_kinds().size() == 63)
 	_search("fort")
 	await _frames(6)
 	var f := _grid_kinds()

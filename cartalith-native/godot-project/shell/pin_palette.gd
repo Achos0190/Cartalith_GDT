@@ -17,7 +17,7 @@ extends VBoxContainer
 ## exactly one, derived from the glyph set's colour rows (gold settlements, blue built features, green nature, orange
 ## hazards and land) and the painted set's frames, with the military, sacred and water groups split out of the blue and
 ## green rows by what the picture is. A labelled judgement, checked by `_pinpalette_probe.gd`: the union of the table is
-## exactly the two icon folders' union (62 names), no name twice.
+## exactly the two icon folders' union (63 names), no name twice.
 ##
 ## ## What each style shows
 ##
@@ -68,7 +68,7 @@ const CATEGORIES := [
 	{"id": "military", "title": "Military", "kinds": ["castle", "fort", "watchtower", "fortified_pass", "fortified_crossing",
 		"gate", "battlefield", "border_marker", "camp"]},
 	{"id": "sacred", "title": "Sacred & historic", "kinds": ["temple", "shrine", "monument", "ruin", "tomb", "sacred_grove",
-		"sacred_mountain", "ceremonial_site", "ancient_road", "historic_crossing"]},
+		"sacred_mountain", "ceremonial_site", "pilgrimage_site", "ancient_road", "historic_crossing"]},
 	{"id": "water", "title": "Water", "kinds": ["harbour", "lake", "waterfall", "spring", "well", "river_confluence", "delta",
 		"ford", "portage", "bridge"]},
 	{"id": "terrain", "title": "Terrain", "kinds": ["mountain", "mountain_pass", "ridge", "cliff", "gorge", "rock_formation",

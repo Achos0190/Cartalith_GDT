@@ -340,7 +340,7 @@ func _run() -> void:
 func _leg_a() -> void:
 	print("== A. every icon, once ==")
 	var union := _folder_union()
-	_ok("A0: the two icon folders hold 62 distinct names", union.size() == 62, str(union.size()))
+	_ok("A0: the two icon folders hold 63 distinct names", union.size() == 63, str(union.size()))
 	var table: Array = Pal.all_kinds()
 	var sorted_table := table.duplicate()
 	sorted_table.sort()
@@ -356,7 +356,7 @@ func _leg_a() -> void:
 		return
 	var shown := _tiles("Pin_")
 	shown.sort()
-	_ok("A3: the grid shows all 62, once each", shown == union, "%d tiles" % shown.size())
+	_ok("A3: the grid shows all 63, once each", shown == union, "%d tiles" % shown.size())
 	for style in ["painted", "icons", "pins", "circles"]:
 		DccSettings.set_marker_style(style)
 		app.viewport.refresh_annotations()
@@ -499,8 +499,10 @@ func _leg_d() -> void:
 	_ok("D0: the lake tile exists", b != null)
 	var spots := _free_spots(6)
 	var at: Vector2 = spots[3]
-	_ok("D0: the tile is on screen before the drag", get_viewport() != null and Rect2(Vector2.ZERO, Vector2(_vp.size)).encloses(b.get_global_rect()), str(b.get_global_rect()))
+	# Revealed first (the dock scrolls): a category that gains a pin (the 11th Sacred kind, 2026-12-06) pushes the lake tile a row
+	# down, so "on screen" is asked after the scroll, which is what the drag needs, not before it.
 	await _reveal(b)
+	_ok("D0: the tile is on screen (scrolled into view) before the drag", get_viewport() != null and Rect2(Vector2.ZERO, Vector2(_vp.size)).encloses(b.get_global_rect()), str(b.get_global_rect()))
 	var from := b.get_global_rect().get_center()
 	var n0 := _undo_n()
 	await _drag_host(from, _host(at), 12)

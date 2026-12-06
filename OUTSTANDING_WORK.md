@@ -39,7 +39,7 @@ GUI, then engine, then the LLM interface).
 - City Viewer: a bay town's smoothed shore has no shallow band of its own. `urban_shore.gd`.
 - Ruling EX: `um_site_profile`'s half-cell river distance (golden-pinned; needs a re-baseline ruling); the Map view's suitability layer shows the frontage term off. `sample_bridge.rs`.
 - Town pins: a landmark hidden by Ruling FC still suppresses its generated icon at its cell. `PinMarker.KIND_ICON`.
-- Landmark M8, cultural kinds (Ruling IW): CL-0 to CL-5 built 2026-12-06 (`landmark/raised_kinds.rs`). Left: **pilgrimage icon: options ready for the owner's pick** (Q9; four subjects A-D in both sets, `cartalith-native/docs/evidence/pilgrim-icon-options-2026-12-06/sheet_1x2x.png`, README; not installed, the plain pin until the pick); later, adherent towns from the saved belief shares instead of territory (Q7). `cartalith-civ/src/landmark/raised_kinds.rs::pool_pilgrimage`, `godot-project/icons/pins/`.
+- Landmark M8, cultural kinds (Ruling IW): CL-0 to CL-5 built 2026-12-06 (`landmark/raised_kinds.rs`). Left: adherent towns from the saved belief shares instead of territory (Q7). `cartalith-civ/src/landmark/raised_kinds.rs::pool_pilgrimage`.
 - Alignment-audit gaps (D29/H, history in `archive/ALIGNMENT_AUDIT.md`): economy district fills (oreyard, fishery, sawyard, granary, warehouse), generated-but-undrawn urban layers, region export omits `params.json`, `snow_aspect_c` has no control.
 
 ### Rivers, water and terrain generation
