@@ -1032,3 +1032,64 @@ worlds.
 #21 the sea is across or under the river, and B-FK1 can only go green for them if the bar counts their river port, or
 the town is allowed a quay it reaches by its bridge. A moved port can land in drawn water where the map draws the
 river wider than the town's centreline width (#4).
+
+### 9.12 Ruling JD: the river port counted, and moved ports at the drawn river edge (2026-12-06)
+
+Owner, Ruling JD (Ruling JA's two leftovers): (1) for a river-through town whose sea lies across its river or under it,
+B-FK1 counts the river port as its works (a census bar change, no layout change); (2) a river port moved to the
+market's bank is placed at the map's drawn river edge where the drawn river is wider than the town's own river line, so
+its quay street is laid. Opus, by the owner's rule for town placement: the results are for the owner to judge. Evidence:
+`cartalith-native/docs/evidence/coastal-setback-jd-2026-12-06/`.
+
+**Item 1, the census** (`town_river_census::cs0_sea_across_river`, read in `cs0_hazard_census`). A badged town laid out
+`riverthrough` has its sea "across or under its river" where the straight line from its market to the nearest drawn sea
+sample of the dump's lattice passes a sample under a drawn river stroke (the lattice draws a stroke over sea, so a sea
+under the river is the same test). For such a town B-FK1 takes its river port's works (quay line and piers, every 4 m)
+and their gap to the drawn water they stand at, sea or river, beside the gap it already read. It reads exactly the
+three towns the ruling names, and no other, in every arm:
+
+| | B-FK1 before (over 54 m) | B-FK1 with item 1 | Towns it counts (river port's gap to drawn water; the sea works' gap B-FK1 read) |
+|---|---|---|---|
+| seed 483920 at 2 048 x 1 311 | 1 of 10 | **0 of 10** | #29 (0 m; 237 m) |
+| owner's 532187 at 2 048 x 1 311 | 2 of 5 | **1 of 5** | #21 (25 m; 364 m), #5 (**93 m**; 743 m) |
+
+The owner's **#5 stays red**: its river port is counted, but its works stand 93 m from the drawn water. The city's own
+river line is 385 m wide and the map draws its river about 140 m wide there (the drawn stroke ends about 84 m out from
+the centreline on the port's side, the town's 22 m raster about 160 m out), so the reference's quay, laid at half the
+line's width plus 4 m (196 m out), stands on dry land beyond both: the inverse of #4's case below. Counting it green
+regardless of that gap would be counting the existence of a port, not its works at the water; that is the owner's call.
+
+**Item 2, the layout** (`cartalith_urban::water::drawn_edge`, through `HarbourOpts::drawn_rivers`; the existing hidden
+switch `urban_port_near_market`; rules version 23). For a port Ruling JA moved, each quay point on the market's side
+walks out from the centreline along its normal: where the reference quay point (half the line's width plus 4 m) lies
+under one of the map's drawn river strokes, the piers start where the walk leaves those covering strokes, and the quay
+stands at the first point at least 4 m past that edge that the town's own water raster calls dry. The reference's quay
+is kept where the walk runs along a stroke rather than across it (it has not left the covering strokes within the
+widest one's width: seed 483920's #216, a port at a junction, had its quay laid 400 m down its river in the first
+build), where the raster's dry ground is over 62 m past the drawn edge (`QUAY_RASTER_REACH_M`, two cell diagonals of
+the 22 m raster; #4 measured 48 m), and where the straight line from the quay to the market crosses a drawn stroke (the
+quay would not be on the market's bank: #31 and #82, ports at a junction, had it on the trunk's far bank in the first
+build). Found by plotting the first build, as section 9.11's two fixes were.
+
+**Measured** (`on` against Ruling JA's build `ron`; every changed town also differs from the build with the switch
+forced off, so every change is the switch's; no market moves anywhere):
+
+| | 483920 at 2 048 | owner's 532187 at 2 048 | 483920 at 384 | 532187 at 384 |
+|---|---|---|---|---|
+| Layouts that change | 3 of 246 (#4, #28, #52) | 1 of 43 (#6) | 5 of 236 | 2 of 34 |
+| ... with quay streets 0 before and some after | #4 (0 -> 3), #52 (0 -> 2) | none (#6: 2 -> 1) | all 5 (#10, #16, #48, #50, #190) | 2 (#7, #22) |
+| Housed p10, % | 100.0 -> 100.0 | 98.4 -> 98.4 | 98.8 -> 98.8 | 98.8 -> 98.8 |
+
+(At 384: #10 0 -> 2, #16 0 -> 2, #48 0 -> 3, #50 0 -> 5, #190 0 -> 4 quay streets; #190's quay stood across the river
+from its houses and now stands at them; `compare_jd.txt`.) Seed 483920's #4: quay samples on water 13 of 13 -> 6 of 26,
+quay streets 0 -> 3, the quay 390 m from its market; the hamlet is laid round the port as a compact plan (buildings
+179 -> 149, housed 400 -> 499 of 400). #52 lost its western strip (buildings 161 -> 91) and still houses 400 of 400;
+#28 already had quay streets (5 -> 4). The town census gates (`_towncensus_probe.gd`, seed 483920 at 2 048 x 1 536 and
+the owner's world, the switch off and on) exit 0 in all four runs and read the same bars in both arms (housed p10
+100.0 and 98.4). B-FK1 does not move with item 2 (it reads badged harbours; every changed town is a river hamlet).
+
+**For the owner.** (a) The owner's #5: B-FK1 now counts its river port and still reads it red, because the town's
+river line is wider than the river the map draws, so its quay stands 93 m inland of the drawn water; item 2's rule
+covers only the opposite case (the drawn river wider than the line). (b) Item 2 keeps the reference's quay, still in
+drawn water with no street, where the drawn edge is not on the market's bank or the walk runs along a stroke (seed
+483920's #31, #82 and #216 at 2 048 are such ports at a junction).

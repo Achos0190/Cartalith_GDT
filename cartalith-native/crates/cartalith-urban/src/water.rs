@@ -161,7 +161,74 @@ pub struct HarbourOpts {
     /// the side of the channel the market stands on. `None` (the switch off, every port not moved, and every
     /// golden): the reference's side. Read only for a river port (`rk`).
     pub market_bank: Option<Vec2>,
+    /// **Not the reference** (Ruling JD item 2, owner 2026-12-06; `urban_port_near_market`): the map's drawn river
+    /// strokes through the box as `(a, b, width)` in local metres (`crate::generate::GenOpts::drawn_rivers`), read
+    /// only with [`Self::market_bank`] on a river port, by [`drawn_edge`]: where the map draws the river wider than
+    /// the town's own river line, the moved port's quay stands at the drawn edge on the market's side. Empty (the
+    /// switch off, every port not moved, and every golden): the reference's inset.
+    pub drawn_rivers: Vec<(Vec2, Vec2, f64)>,
 }
+
+/// **Ruling JD item 2 (owner, 2026-12-06): how far out from the centreline point `c`, along the unit normal `n`
+/// toward the market's bank, a moved river port's water edge and its quay stand**, metres, as `(edge, quay)`.
+///
+/// The reference's pair, `(river_w / 2, river_w / 2 + 4)`, unless every step below holds:
+/// 1. the reference quay point is under one or more of the map's drawn river `strokes` (the map draws the river
+///    wider than the town's own line there; a port drawn no wider is laid as Ruling JA laid it);
+/// 2. walking out 2 m at a time, the walk leaves those covering strokes (`edge`, the drawn river's edge, where the
+///    piers start) within the widest covering stroke's width of the start: a walk that runs *along* a stroke, as at a
+///    junction where the normal follows a tributary, is not crossing the river (seed 483920's #216 at 2 048: a quay
+///    laid 400 m down its river's stroke);
+/// 3. the first point at least 4 m past `edge` (the reference's margin) that is dry by the town's own water test
+///    (`Site::is_water`, which `build_harbour`'s `dry` asks before it lays a quay street) is within
+///    [`QUAY_RASTER_REACH_M`] of `edge` (`quay`): the town's 22 m raster reaches up to a cell or two landward of the
+///    drawn edge;
+/// 4. the straight line from that quay point to `market` crosses no drawn river stroke: the quay is on the market's
+///    bank (seed 483920's #31 and #82, ports at a junction, had the walk end on the far bank of the trunk).
+///
+/// Seed 483920's hamlet #4 at 2 048 x 1 311 (`COASTAL_SETBACK_RESEARCH.md` section 9.12): river line 188 m wide, the
+/// drawn river about 152 m out from the centreline on the market's side and the raster's water about 48 m more, so
+/// Ruling JA's quay at 98 m stood in the drawn river and got no street. Must never be asked of a sea or lake shore,
+/// nor with the switch off (the caller asks it only with [`HarbourOpts::market_bank`]).
+pub(crate) fn drawn_edge(site: &Site, strokes: &[(Vec2, Vec2, f64)], c: Vec2, n: Vec2, market: Vec2) -> (f64, f64) {
+    let half = site.river_w / 2.0;
+    let reference = (half, half + 4.0);
+    let covers = |s: &(Vec2, Vec2, f64), p: Vec2| crate::geom::dist_pt_seg(p, s.0, s.1) <= s.2 / 2.0;
+    let start = half + 4.0;
+    let cover: Vec<&(Vec2, Vec2, f64)> = strokes.iter().filter(|s| covers(s, c + n * start)).collect();
+    let Some(widest) = cover.iter().map(|s| s.2).max_by(f64::total_cmp) else {
+        return reference;
+    };
+    // ponytail: 2 m linear walks, bounded by the widest covering stroke and the raster reach; asked only for a moved
+    // port's few shore points.
+    let mut e = start;
+    while cover.iter().any(|s| covers(s, c + n * e)) {
+        e += 2.0;
+        if e > start + widest {
+            return reference;
+        }
+    }
+    let mut q = e + 4.0;
+    while site.is_water(c + n * q) {
+        q += 2.0;
+        if q > e + QUAY_RASTER_REACH_M {
+            return reference;
+        }
+    }
+    let at = c + n * q;
+    let steps = (at.dist(market) / crate::setback::WALK_STEP_M).ceil().max(1.0) as usize;
+    let joined = (0..=steps).all(|k| {
+        let p = at.lerp(market, k as f64 / steps as f64);
+        !strokes.iter().any(|s| covers(s, p))
+    });
+    if joined { (e, q) } else { reference }
+}
+
+/// Ruling JD item 2: how far past the drawn river's edge a moved port's quay may stand to reach ground the town's
+/// own water raster calls dry, metres. Two cell diagonals of the 22 m raster (2 x 22 x sqrt 2 = 62.2, taken as 62): a
+/// raster cell straddling the drawn edge is water to the town for up to one diagonal, and a second covers the cell a
+/// bank's chamfer adds. A labelled judgement; measured on seed 483920's #4 at 2 048, 48 m.
+pub const QUAY_RASTER_REACH_M: f64 = 62.0;
 
 /// One timber jetty (line 29056). `a` is on the water edge, `b` is `len` metres
 /// out into the water — `inland[qi] * -len`, so the pier runs *away* from land.
@@ -455,8 +522,17 @@ pub(crate) fn harbour_at(
         } else if site.is_water(shore[i] + nl * (inset + 6.0)) {
             nl = nl * -1.0; // point inland
         }
+        // Ruling JD item 2: a moved river port's water edge at the map's drawn river edge ([`drawn_edge`]); every
+        // other harbour, the reference's (`inset` and half the river width).
+        let (inset, edge) = match opts.filter(|_| rk).and_then(|o| o.market_bank.map(|m| (o, m))) {
+            Some((o, m)) => {
+                let (e, q) = drawn_edge(site, &o.drawn_rivers, shore[i], nl, m);
+                (q, e)
+            }
+            None => (inset, if rk { site.river_w / 2.0 } else { 0.0 }),
+        };
         quay.push(shore[i] + nl * inset);
-        water_edge.push(shore[i] + nl * (if rk { site.river_w / 2.0 } else { 0.0 }));
+        water_edge.push(shore[i] + nl * edge);
         inland.push(nl);
     }
     let quay_s = simplify(&quay, 0.8);

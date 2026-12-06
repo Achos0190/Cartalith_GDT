@@ -138,7 +138,10 @@ use crate::urban_adapter::{
 /// or its own radius where larger (`cartalith_urban::setback::sea_quay`), and a river port of a town under 600 people standing over 600 m from its
 /// market is moved to the river point nearest the market, its quay on the market's bank
 /// (`cartalith_urban::setback::port_near_market`). With both switches off nothing moves.
-pub const URBAN_RULES_VERSION: u32 = 22;
+/// `23` (2026-12-06, Ruling JD item 2, with `urban_port_near_market` on): a moved river port's quay stands at the
+/// map's drawn river edge on the market's side where the map draws the river wider than the town's own river line
+/// (`cartalith_urban::water::drawn_edge`), so its quay street is laid; with the switch off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 23;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).

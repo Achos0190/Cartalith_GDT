@@ -353,8 +353,10 @@ pub struct GenOpts {
     /// viewer's shore, with no guard.
     pub drawn_shore: Vec<(Vec2, Vec2)>,
     /// **Not the reference** -- Ruling IB: the map's drawn river strokes through the box as `(a, b, width)` in local
-    /// metres (the host's `UmWater::strokes`, Ruling HN), read only with [`Self::bank_sites`] by
-    /// [`crate::wallhug::settle_wall_on_shore`], which keeps a settled wall off them. Empty: no stroke to keep off.
+    /// metres (the host's `UmWater::strokes`, Ruling HN), read with [`Self::bank_sites`] by
+    /// [`crate::wallhug::settle_wall_on_shore`], which keeps a settled wall off them, by Ruling JA's sea quay
+    /// (`crate::setback::sea_quay`), and by Ruling JD's moved river port (`crate::water::drawn_edge`, with
+    /// `SetbackCtx::port_near_market`). Empty: no stroke to keep off.
     pub drawn_rivers: Vec<(Vec2, Vec2, f64)>,
 }
 
@@ -1508,6 +1510,8 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         reach_m: opts.setback.as_ref().filter(|s| s.harbour_reach).map(|_| crate::setback::HARBOUR_WALK_M),
         // Ruling JA item 2: the moved port's quay on the market's side of the channel.
         market_bank: port_moved.then_some(anchors.market),
+        // Ruling JD item 2: the moved port's quay at the map's drawn river edge where the map draws the river wider.
+        drawn_rivers: if port_moved { opts.drawn_rivers.clone() } else { Vec::new() },
     };
     // Ruling JA item 1 (`urban_sea_quay`): a river-through town's sea quay, laid right after its river port in
     // either plan ([`crate::setback::sea_quay`]). `None` with the switch off or no setback context, by control flow.

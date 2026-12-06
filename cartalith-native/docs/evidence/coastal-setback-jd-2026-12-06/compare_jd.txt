@@ -1,0 +1,23 @@
+w483920_2048.jsonl: seed 483920 2048x1311: settlements 246, laid 246
+  after against before: 3 towns differ [4, 28, 52]; all of them moved by urban_port_near_market (differ from pnmoff): True
+  housed p10 %: before 100.0 after 100.0 pnmoff 100.0
+  #4 hamlet pop_target 400 site river: quay samples on water 13 of 13 -> 6 of 26; quay streets 0 -> 3; market->quay 407 -> 390 m; buildings 179 -> 149; housed 400 -> 499 of 400; market moved 0.0 m
+  #28 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 20 of 30; quay streets 5 -> 4; market->quay 350 -> 309 m; buildings 164 -> 167; housed 400 -> 400 of 400; market moved 0.0 m
+  #52 hamlet pop_target 400 site river: quay samples on water 13 of 13 -> 15 of 18; quay streets 0 -> 2; market->quay 409 -> 380 m; buildings 161 -> 91; housed 400 -> 400 of 400; market moved 0.0 m
+w532187_2048.jsonl: seed 532187 2048x1311: settlements 43, laid 43
+  after against before: 1 towns differ [6]; all of them moved by urban_port_near_market (differ from pnmoff): True
+  housed p10 %: before 98.4 after 98.4 pnmoff 98.4
+  #6 hamlet pop_target 400 site river: quay samples on water 13 of 13 -> 23 of 31; quay streets 2 -> 1; market->quay 322 -> 252 m; buildings 158 -> 162; housed 400 -> 400 of 400; market moved 0.0 m
+w483920_384.jsonl: seed 483920 384x288: settlements 236, laid 236
+  after against before: 5 towns differ [10, 16, 48, 50, 190]; all of them moved by urban_port_near_market (differ from pnmoff): True
+  housed p10 %: before 98.8 after 98.8 pnmoff 96.2
+  #10 hamlet pop_target 400 site river: quay samples on water 13 of 13 -> 20 of 29; quay streets 0 -> 2; market->quay 303 -> 389 m; buildings 151 -> 149; housed 400 -> 400 of 400; market moved 0.0 m
+  #16 hamlet pop_target 400 site river: quay samples on water 13 of 13 -> 2 of 19; quay streets 0 -> 2; market->quay 90 -> 70 m; buildings 163 -> 152; housed 400 -> 400 of 400; market moved 0.0 m
+  #48 hamlet pop_target 400 site river: quay samples on water 13 of 13 -> 5 of 22; quay streets 0 -> 3; market->quay 195 -> 221 m; buildings 171 -> 189; housed 400 -> 499 of 400; market moved 0.0 m
+  #50 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 0 of 34; quay streets 0 -> 5; market->quay 66 -> 21 m; buildings 168 -> 156; housed 400 -> 400 of 400; market moved 0.0 m
+  #190 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 18 of 18; quay streets 0 -> 4; market->quay 732 -> 117 m; buildings 131 -> 134; housed 400 -> 400 of 400; market moved 0.0 m
+w532187_384.jsonl: seed 532187 384x288: settlements 34, laid 34
+  after against before: 2 towns differ [7, 22]; all of them moved by urban_port_near_market (differ from pnmoff): True
+  housed p10 %: before 98.8 after 98.8 pnmoff 97.5
+  #7 hamlet pop_target 400 site riverthrough: quay samples on water 25 of 25 -> 25 of 25; quay streets 0 -> 3; market->quay 53 -> 46 m; buildings 134 -> 142; housed 400 -> 400 of 400; market moved 0.0 m
+  #22 hamlet pop_target 400 site river: quay samples on water 25 of 25 -> 0 of 33; quay streets 0 -> 4; market->quay 338 -> 253 m; buildings 168 -> 151; housed 400 -> 400 of 400; market moved 0.0 m

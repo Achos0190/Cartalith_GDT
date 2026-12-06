@@ -738,6 +738,28 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Ruling JD: B-FK1 counts the river port where the sea is across the river; moved ports go to the drawn river edge (2026-12-06)
+
+- **Built.** Opus, by the owner's rule for town placement: the results are for the owner to judge.
+- **Item 1, census only** (`town_river_census::cs0_sea_across_river`, read in `cs0_hazard_census`'s new `JD B-FK1`
+  line): a badged `riverthrough` town whose line from market to nearest drawn sea crosses a drawn river stroke has its
+  river port's works counted, by their gap to the drawn water. B-FK1 1 of 10 -> **0 of 10** (seed 483920, #29) and
+  2 of 5 -> **1 of 5** (the owner's 532187: #21 counted at 25 m; **#5 stays red**, its river port 93 m from the drawn
+  water because its 385 m river line is wider than the river the map draws). No layout moves.
+- **Item 2** (`cartalith_urban::water::drawn_edge`, via `HarbourOpts::drawn_rivers`; rides the hidden
+  `urban_port_near_market`; rules version 23, fixture hashes unchanged): a moved river port's quay stands at the map's
+  drawn river edge on the market's side where the drawn river covers the reference quay point, at the first ground the
+  town's raster calls dry within 62 m (`QUAY_RASTER_REACH_M`); the reference's quay is kept where the walk runs along a
+  stroke, the dry ground is past 62 m, or a drawn stroke lies between quay and market. Seed 483920's #4: quay streets
+  0 -> 3. Layouts that change against Ruling JA's build: 3, 1, 5 and 2 on seed 483920 and the owner's world at 2 048,
+  then at 384, all river hamlets, no market moves; housed p10 unchanged on all four (100.0, 98.4, 98.8, 98.8).
+- **For the owner** (`OUTSTANDING_WORK.md`, "Ruling JD leftovers"): the owner's #5, and junction ports that keep the
+  reference's quay (seed 483920 #31, #82, #216).
+- `COASTAL_SETBACK_RESEARCH.md` §9.12; frames of #4 in the real shell (City Viewer x1 and x4, map x4 and x16; opened),
+  plots, town census gates exit 0 in both arms, 12 named mutants killed: `docs/evidence/coastal-setback-jd-2026-12-06/`.
+  Verified on the tree rebased onto `main` at `a3a159bf`: `cargo test --workspace --no-fail-fast -j 4`, 301 result
+  lines, 10 285 passed, 0 failed, 218 ignored; no `.gd` file touched.
+
 ### Ruling JA: river towns by the sea get a sea quay; a hamlet's far river port moves to the market's bank (2026-12-06)
 
 - **Built**, behind the hidden `urban_sea_quay` and `urban_port_near_market` (on for new worlds, off in

@@ -1216,6 +1216,52 @@ fn a_hamlets_far_river_port_moves_to_the_markets_bank() {
     assert_eq!(small.harbour.as_ref().map(|h| (h.pt.x, h.pt.y)), Some((1500.0, 605.0)), "599 people: the port moves");
 }
 
+/// Protects Ruling JD item 2 (`crate::water::drawn_edge`, `crate::water::HarbourOpts::drawn_rivers`) through
+/// `generate`: the hamlet of [`a_hamlets_far_river_port_moves_to_the_markets_bank`], its river line 24 m wide, with
+/// the map drawing that river 200 m wide down x 1 500 (half width 100 m, as seed 483920's #4 draws its river wider
+/// than its line). With `urban_port_near_market` the moved port's quay stands past the drawn edge on the market's
+/// side (every quay vertex at x 1 396 or less, the stroke's edge less the reference's 4 m) and its quay streets are
+/// laid, where Ruling JA's quay stood at x 1 484, inside the drawn river; with a stroke 40 m wide whose edge lies
+/// inside the town's 22 m water raster, the quay stands on the raster's first dry point (x 1 472). A drawn river
+/// between that quay and the market, or a stroke the walk runs along rather than across, leaves Ruling JA's quay. A drawn stroke no wider than the town's
+/// line moves nothing (the same town as with no stroke), and with the switch off the wide stroke moves nothing.
+/// A dropped early return, a walk that ignores the strokes or the town's raster, a dropped width cap or market-bank
+/// test, or a quay not offset by the edge turns this red.
+#[test]
+fn a_moved_river_port_stands_at_the_drawn_river_edge() {
+    let none = |_: usize, _: usize| false;
+    let quays = |t: &Town| t.graph.edges.iter().filter(|e| e.cls == "quay").count();
+    let wide = vec![(Vec2::new(1500.0, -50.0), Vec2::new(1500.0, 1300.0), 200.0)];
+    let narrow = vec![(Vec2::new(1500.0, -50.0), Vec2::new(1500.0, 1300.0), 24.0)];
+    let ja = ja_town_at(1500.0, Vec::new(), "river", true, &none, 400.0, false, true);
+    let jq = &ja.harbour.as_ref().expect("premise: the moved port is built").quay;
+    assert!(jq.iter().all(|q| (q.x - 1484.0).abs() < 1.0), "premise: Ruling JA's quay at 16 m from the centreline: {jq:?}");
+    let on = ja_town_at(1500.0, wide.clone(), "river", true, &none, 400.0, false, true);
+    let h = on.harbour.as_ref().expect("the moved port is built");
+    assert!(!h.quay.is_empty() && h.quay.iter().all(|q| q.x <= 1396.0 && q.x > 1300.0), "the quay at the drawn edge, market side: {:?}", h.quay);
+    assert!(h.piers.iter().all(|p| p.a.x <= 1400.5), "the piers start at the drawn edge: {:?}", h.piers);
+    assert!(quays(&on) > 0, "its quay streets are laid");
+    assert_eq!((on.anchors.market.x, on.anchors.market.y), (850.0, 625.0), "no market moves");
+    assert_eq!(hash_model(&ja_town_at(1500.0, narrow, "river", true, &none, 400.0, false, true)), hash_model(&ja), "a stroke no wider than the line moves nothing");
+    // A stroke 40 m wide (its edge at x 1 480) inside the town's 22 m raster band (water to the cell edge at x 1 474):
+    // the quay stands on the first point dry by the raster too, x 1 472, so its quay streets are laid.
+    let mid = ja_town_at(1500.0, vec![(Vec2::new(1500.0, -50.0), Vec2::new(1500.0, 1300.0), 40.0)], "river", true, &none, 400.0, false, true);
+    let mq = &mid.harbour.as_ref().expect("the moved port is built").quay;
+    assert!(!mq.is_empty() && mq.iter().all(|q| q.x < 1473.0 && q.x > 1470.0), "the quay on the raster's dry ground: {mq:?}");
+    assert!(quays(&mid) > 0, "its quay streets are laid");
+    // A second drawn river between the quay and the market (down x 1 200): the drawn edge is not on the market's
+    // bank, so the reference's quay (Ruling JA's).
+    let between = (Vec2::new(1200.0, -50.0), Vec2::new(1200.0, 1300.0), 30.0);
+    let cut = ja_town_at(1500.0, vec![wide[0], between], "river", true, &none, 400.0, false, true);
+    assert_eq!(cut.harbour.as_ref().map(|h| h.quay.clone()), Some(jq.clone()), "a drawn river between quay and market: the reference's quay");
+    // A stroke 60 m wide running west from the river at the port's height (a tributary along the normal): the walk
+    // runs along it past its width, so the shore points it covers keep the reference's quay, and the rest have no
+    // stroke over them: the town is Ruling JA's.
+    let along = vec![(Vec2::new(1520.0, 605.0), Vec2::new(1000.0, 605.0), 60.0)];
+    assert_eq!(hash_model(&ja_town_at(1500.0, along, "river", true, &none, 400.0, false, true)), hash_model(&ja), "a walk along a stroke is not a crossing");
+    assert_eq!(hash_model(&ja_town_at(1500.0, wide, "river", true, &none, 400.0, false, false)), hash_model(&ja_town("river", true, &none, 400.0, false, false)), "the switch off: nothing moves");
+}
+
 /// Protects the reach of Ruling JA item 2 (`crate::setback::port_near_market` asks `HARBOUR_WALK_M`): a port 598 m
 /// from the market is within walking reach and is not moved; at 601 m it is, to the vertex nearest the market. The
 /// two markets are placed by hand, either side of 600, beside the river site of [`ja_town`].

@@ -1,0 +1,16 @@
+CONTROL cartalith-civ --lib -- town_freeze -> GREEN
+CONTROL cartalith-godot --lib -- the_census_reads_a_sea -> GREEN
+CONTROL cartalith-urban --lib -- generate::tests:: -> GREEN
+no_cover_not_refused -> KILLED
+edge_walk_ignores_strokes -> KILLED
+quay_not_past_edge -> KILLED
+quay_ignores_town_water -> KILLED
+edge_not_used -> KILLED
+strokes_not_passed -> KILLED
+rules_version_22 -> KILLED
+census_river_test_dropped -> KILLED
+census_walk_short -> KILLED
+width_cap_dropped -> KILLED
+market_bank_test_dropped -> KILLED
+raster_reach_tiny -> KILLED
+TOTAL 12 killed 12 not killed []

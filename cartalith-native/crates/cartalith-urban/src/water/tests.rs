@@ -301,6 +301,7 @@ fn harbour_matches_the_reference() {
             harbour_defence: c.opts_defence.map(str::to_string),
             reach_m: None,
             market_bank: None,
+            drawn_rivers: Vec::new(),
         };
         let has_opts = c.opts_scale.is_some() || c.opts_defence.is_some();
         let out = build_harbour(

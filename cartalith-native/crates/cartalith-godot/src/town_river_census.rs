@@ -3240,6 +3240,46 @@ fn cs0_dt1(f: &[f64]) -> Vec<f64> {
     d
 }
 
+/// **Ruling JD item 1 (owner, 2026-12-06): whether a river town's sea lies across its river or under it**, read on
+/// the dump's drawn lattice (`grid`, `w` x `h` samples of `step` metres, `town_debug_json`'s classes: `1` sea, `3`
+/// under a drawn river stroke, which the lattice draws over sea): the straight line from `market` (box metres) to
+/// the nearest drawn sea sample (ties: row order) passes a river sample, sampled every half step. A sea under the
+/// river is the same case, since the lattice marks it `3` and the nearest sea left visible lies past it. `false`
+/// with no sea sample at all (no sea to be across). Seed 483920's #29 and the owner's 532187 #5 and #21 are such
+/// towns (`COASTAL_SETBACK_RESEARCH.md` section 9.11): Ruling JA's sea quay cannot reach their sea by dry ground,
+/// and the ruling counts their river port as their harbour works instead. Must never be asked of a town that is
+/// not a river-through site with a river port (the caller's gate).
+fn cs0_sea_across_river(grid: &[u8], w: usize, h: usize, step: f64, market: (f64, f64)) -> bool {
+    let at = |k: usize| (((k % w) as f64 + 0.5) * step, ((k / w) as f64 + 0.5) * step);
+    let d = |k: usize| { let (x, y) = at(k); (x - market.0).hypot(y - market.1) };
+    let Some(sea) = (0..grid.len().min(w * h)).filter(|&k| grid[k] == b'1').min_by(|&a, &b| d(a).total_cmp(&d(b))) else { return false };
+    let (sx, sy) = at(sea);
+    let n = (d(sea) / (step / 2.0)).ceil().max(1.0) as usize;
+    (0..=n).any(|t| {
+        let f = t as f64 / n as f64;
+        let (x, y) = (market.0 + (sx - market.0) * f, market.1 + (sy - market.1) * f);
+        let (i, j) = ((x / step).floor(), (y / step).floor());
+        i >= 0.0 && j >= 0.0 && (i as usize) < w && (j as usize) < h && grid[j as usize * w + i as usize] == b'3'
+    })
+}
+
+/// Protects Ruling JD item 1's test ([`cs0_sea_across_river`]) on a 10 x 6 lattice of 10 m samples: a river column
+/// (`3`) at x 4 and sea (`1`) from x 7, the market at (15, 25), west of the river: across. The same lattice with the
+/// sea west of the market (x 0) instead: not across. No sea: not across. A sea that is all `3` (under the river) but
+/// one sample past it: across. A dropped river test, a walk that stops short of the sea or the wrong nearest sea
+/// turns this red.
+#[test]
+fn the_census_reads_a_sea_across_or_under_the_river() {
+    let lat = |f: &dyn Fn(usize) -> u8| -> Vec<u8> { (0..60).map(|k| f(k % 10)).collect() };
+    let across = lat(&|i| if i == 4 { b'3' } else if i >= 7 { b'1' } else { b'0' });
+    assert!(cs0_sea_across_river(&across, 10, 6, 10.0, (15.0, 25.0)));
+    let near = lat(&|i| if i == 4 { b'3' } else if i == 0 { b'1' } else { b'0' });
+    assert!(!cs0_sea_across_river(&near, 10, 6, 10.0, (15.0, 25.0)), "the sea on the market's side of the river");
+    assert!(!cs0_sea_across_river(&lat(&|i| if i == 4 { b'3' } else { b'0' }), 10, 6, 10.0, (15.0, 25.0)), "no sea");
+    let under = lat(&|i| if (4..9).contains(&i) { b'3' } else if i == 9 { b'1' } else { b'0' });
+    assert!(cs0_sea_across_river(&under, 10, 6, 10.0, (15.0, 25.0)), "the sea under the river, one sample past it");
+}
+
 /// The Euclidean distance, in lattice steps, from every sample of a `w` x `h` lattice to the nearest sample where
 /// `seed` is true; `INFINITY` everywhere when no sample is a seed (a town box with none of that water: "no value",
 /// never a plausible distance). [`cs0_dt1`] over rows then columns.
@@ -3520,6 +3560,9 @@ fn cs0_hazard_census() {
     let mut ix_hard_over: Vec<String> = Vec::new();
     let mut ix_walk_max = [0f64; 2];
     let mut ix_no_reason_far = 0usize;
+    // Ruling JD item 1: B-FK1 with a river-through town's river port counted where its sea lies across or under its
+    // river, and those towns (the river port's gap to drawn water, and the gap B-FK1 read without it).
+    let (mut jd_over, mut jd_ports) = (0usize, Vec::<String>::new());
     for r in &rows {
         let Some(d) = r.get("d") else { continue };
         let c = &r["c"];
@@ -3798,6 +3841,23 @@ fn cs0_hazard_census() {
                 // `FK1_REACH_M` (54 m, Ruling IY item 1), and the old 23 m reading is kept beside it for the comparison.
                 let fk1_gap = landing.min(hard_gap.unwrap_or(f64::INFINITY)).min(works_gap);
                 ix_landing_over += usize::from(fk1_gap > cs0::FK1_REACH_M);
+                // Ruling JD item 1: a river-through town whose sea lies across or under its river counts its river port
+                // (`harbour`) as its works, by the port's gap to the drawn water (sea or river) it stands at.
+                let jd = d["site_kind"].as_str() == Some("riverthrough") && cs0_sea_across_river(&grid, lw, lh, step, market);
+                let port_gap = if jd {
+                    d.get("harbour").filter(|h| !h.is_null()).map_or(f64::INFINITY, |h| {
+                        let q: Vec<(f64, f64)> = h["quay"].as_array().map_or(Vec::new(), |a| a.iter().map(pt).collect());
+                        let mut segs: Vec<(f64, f64, f64, f64, String)> = q.windows(2).map(|w| (w[0].0, w[0].1, w[1].0, w[1].1, String::new())).collect();
+                        segs.extend(h["piers"].as_array().into_iter().flatten().map(|p| (p[0].as_f64().unwrap_or(0.0), p[1].as_f64().unwrap_or(0.0), p[2].as_f64().unwrap_or(0.0), p[3].as_f64().unwrap_or(0.0), String::new())));
+                        segs.iter().flat_map(&samples).map(|q| edge(dany[k_of(q.0, q.1)])).fold(f64::INFINITY, f64::min)
+                    })
+                } else {
+                    f64::INFINITY
+                };
+                if jd {
+                    jd_ports.push(format!("#{i} port {port_gap:.0} m, sea works {fk1_gap:.0} m"));
+                }
+                jd_over += usize::from(fk1_gap.min(port_gap) > cs0::FK1_REACH_M);
                 ix_landing_over23 += usize::from(fk1_gap > cs0::REACH_M);
             }
             let word = |v: [bool; 3]| -> String {
@@ -3863,6 +3923,7 @@ fn cs0_hazard_census() {
         }
     }
     println!("CS0 quays: {quay_n}, over {} m from the drawn sea {quay_over}; quay gap, m: {}; badged harbours with sea in the box: {landing_n}, nearest street or building over {} m {landing_over}, with harbour works {ix_works} (works over it {ix_works_over}), nearest street, building, harbour works or hard's end over it (the 23 m reading before Ruling IY) {ix_landing_over23}; B-FK1 restated, over {} m: {ix_landing_over}", cs0::REACH_M, cs0_spread(&mut quay_m), cs0::REACH_M, cs0::FK1_REACH_M);
+    println!("JD B-FK1 with the river port counted where the sea is across or under the river, over {} m: {jd_over} (was {ix_landing_over}); such towns {} {:?}", cs0::FK1_REACH_M, jd_ports.len(), jd_ports);
     if let Some(dir) = out_dir {
         let _ = std::fs::write(format!("{dir}/rows_{seed}_{gw}.tsv"), tsv);
     }
