@@ -2831,3 +2831,7 @@ After `dc1da055` (`urban_water_cuts`), all four Opus proposals approved: Q1 the 
 ## Ruling JD: Ruling JA's two leftovers (owner, 2026-12-06)
 
 (1) JA-1: for a river-through town whose sea lies across its river or under it (483920 #29; the owner's 532187 #5, #21), **B-FK1 counts the river port as its works** (a census bar change, no layout change). (2) JA-2: a river port moved to the market's bank is placed at **the map's drawn river edge** where the drawn river is wider than the town's own river line (483920 #4), so its quay street is laid.
+
+## Ruling JE: Ruling JD's leftovers (owner, 2026-12-06)
+
+(a) A river port's quay also **moves to the drawn river edge when the drawn river is narrower than the town's river line** (the owner's 532187 #5: works 93 m from the drawn water, river line 385 m vs ~140 m drawn). (b) **Junction ports are fixed too** (483920 #31, #82, #216 keep their old quay in drawn water with no street): find the right bank at a junction instead of keeping the old quay. Behind `urban_port_near_market`, census measured; Opus.
