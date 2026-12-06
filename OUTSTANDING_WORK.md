@@ -194,5 +194,5 @@ GUI, then engine, then the LLM interface).
 
 None open.
 
-Checked against `LARGE_ITEM_RULINGS.md` through Ruling IY (2026-12-06); numbering kept from the rebuild, answered items removed.
+Checked against `LARGE_ITEM_RULINGS.md` through Ruling IY (2026-12-06); numbering kept from the rebuild, answered items removed. Running 2026-12-06: river names in each culture's style and selectable with the Label tool (Ruling IT/IU 9 follow-up); the pre-existing red probes (coach tip, PC-9 menus, declutter and eight context/pin probes).
 
