@@ -229,6 +229,7 @@ unsafe impl ExtensionLibrary for CartalithExtension {
     /// Must never call into Godot: this runs during engine shutdown.
     fn on_stage_deinit(stage: InitStage) {
         if stage == InitStage::Scene {
+            lod_worker::shutdown_jobs();
             lod_worker::shutdown_pool();
         }
     }

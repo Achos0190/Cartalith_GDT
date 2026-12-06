@@ -1481,6 +1481,72 @@ pub fn shutdown_pool() {
 }
 
 // ---------------------------------------------------------------------------
+// Detached background jobs
+// ---------------------------------------------------------------------------
+
+/// How many threads started by [`spawn_tracked`] have not yet finished their closure.
+static LIVE_JOBS: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
+
+/// Longest [`shutdown_jobs`] waits for a job. A job is seconds long (the slowest measured town context was 40 s at
+/// 40 075 km, MISTAKES.md 2026-11-30); a hung exit is worse than the crash this prevents, so past this it gives up.
+const JOBS_WAIT_MAX: std::time::Duration = std::time::Duration::from_secs(120);
+
+/// Pause after the last job counted itself down: its thread still runs a few instructions of this library (the
+/// closure's return, thread teardown) after the count drops. A labelled judgement, not a measurement.
+const JOBS_GRACE: std::time::Duration = std::time::Duration::from_millis(50);
+
+/// Counts one live job down when its thread's closure ends, by return or by unwind.
+struct LiveJob;
+
+impl Drop for LiveJob {
+    fn drop(&mut self) {
+        LIVE_JOBS.fetch_sub(1, Ordering::SeqCst);
+    }
+}
+
+/// **`std::thread::Builder::spawn` for a job that can outlive the `WorldGen` that started it**, counted so
+/// [`shutdown_jobs`] can wait it out. The markers' table (`market_job_start`), the bank-points table
+/// (`bank_points_marker`) and the EF-9 boost build (`ef9_boost_poll`) hand their `JoinHandle` (or a channel) to the
+/// `WorldGen`; a probe, or a user, that quits mid-job drops the `WorldGen` with the thread still running this
+/// library's code.
+///
+/// Why: the 2026-12-06 "windowed probes exit 139 at teardown" crash. `_edfc_probe` reopens a saved world, which
+/// starts the markers' job, then quits within a second; Godot unmaps the library under the running thread and the
+/// process dies after the probe printed its verdict (the same probe with an 8 s wait before `quit` exits cleanly).
+/// Must never: be used for a job that calls a Godot API (none of these does; they run on snapshots).
+pub(crate) fn spawn_tracked<T, F>(name: &str, f: F) -> std::io::Result<std::thread::JoinHandle<T>>
+where
+    F: FnOnce() -> T + Send + 'static,
+    T: Send + 'static,
+{
+    LIVE_JOBS.fetch_add(1, Ordering::SeqCst);
+    let spawned = std::thread::Builder::new().name(name.into()).spawn(move || {
+        let _live = LiveJob;
+        f()
+    });
+    if spawned.is_err() {
+        // The closure, and `_live` with it, was dropped unrun: nothing else will count this job down.
+        LIVE_JOBS.fetch_sub(1, Ordering::SeqCst);
+    }
+    spawned
+}
+
+/// **Wait for every [`spawn_tracked`] job to finish.** Called from the extension's deinit (`lib.rs`,
+/// `on_stage_deinit`) before Godot unmaps this library, beside [`shutdown_pool`]. Gives up after
+/// [`JOBS_WAIT_MAX`], saying so. Must never call a Godot API (at deinit much of Godot is already down).
+pub fn shutdown_jobs() {
+    let start = std::time::Instant::now();
+    while LIVE_JOBS.load(Ordering::SeqCst) > 0 {
+        if start.elapsed() > JOBS_WAIT_MAX {
+            eprintln!("cartalith: background jobs still running at shutdown; not waiting longer");
+            return;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(5));
+    }
+    std::thread::sleep(JOBS_GRACE);
+}
+
+// ---------------------------------------------------------------------------
 // The worker
 // ---------------------------------------------------------------------------
 
@@ -3585,5 +3651,25 @@ mod tests {
         assert!(red(&b, left.0, left.1) < red(&a, left.0, left.1), "the weak start of the stroke carries less colour");
         assert!(red(&a, left.0, left.1) - red(&b, left.0, left.1) > 1000, "and measurably so");
         assert!(red(&a, right.0, right.1) - red(&b, right.0, right.1) < red(&a, left.0, left.1) - red(&b, left.0, left.1), "the strong end is closer to the full stroke");
+    }
+
+    /// Protects the exit-time crash fix (2026-12-06, `OUTSTANDING_WORK.md` "probes exit 139 at teardown"):
+    /// `shutdown_jobs` must not return while a `spawn_tracked` thread is still inside its closure. A 300 ms job whose
+    /// handle is dropped at once (what a freed `WorldGen` does) must have set its flag when `shutdown_jobs` returns;
+    /// with the wait removed the flag is still false and this fails (the named mutant: an empty `shutdown_jobs`).
+    #[test]
+    fn shutdown_jobs_waits_for_a_detached_job() {
+        let done = Arc::new(std::sync::atomic::AtomicBool::new(false));
+        let flag = Arc::clone(&done);
+        drop(
+            spawn_tracked("test-job", move || {
+                std::thread::sleep(std::time::Duration::from_millis(300));
+                flag.store(true, Ordering::SeqCst);
+            })
+            .expect("spawn"),
+        );
+        assert!(!done.load(Ordering::SeqCst), "the job must still be running when the handle is dropped");
+        shutdown_jobs();
+        assert!(done.load(Ordering::SeqCst), "shutdown_jobs returned with a tracked job still running");
     }
 }

@@ -861,6 +861,25 @@ minutes (`_ctxcard` FU, `_ctxphone` FR: the data test now runs before `hits_at`)
 seed 2 no longer leaves unclaimed land, seed 99 does (`_ctxcard`, `_ctxphone`); the phone's domain chip over the map's top
 (`_edfc` LB, TC). `_pc9menus` now refuses `--headless`. `cargo test --workspace` on the rebased tree: 10 259 passed, 0 failed, 301 suites.
 
+### Windowed probes' exit-time crash (exit 139) fixed (2026-12-06)
+
+The `OUTSTANDING_WORK.md` row "Windowed probes exit 139 at teardown". **Cause: a detached background thread still running
+this library's code when Godot unmapped it.** `bank_site.rs::market_job_start` (the markers' table; an open of a saved world
+starts it), `bank_points_marker` (the bank-points table) and `ef9_bridge.rs::ef9_boost_poll` each start a thread that the
+`WorldGen` owns or listens to; a `quit` within about a second of an open frees the `WorldGen`, the thread runs on, and the
+process dies after the probe printed its verdict. Reproduced on `_edfc_probe` (desktop 1600x1000: 139 twice, the log's last
+engine lines are `markers job: table`) and `_ctxbroker_probe` (139); a bare scene exits 0 on the same build and `_gsw_probe` exited 0 in its one run
+runs here although the row listed it (a job in flight at `quit` is a matter of timing). The same `_edfc` run with an 8 s wait before `quit` exits by its own verdict, not 139. This is the exit
+crash `lod_worker::shutdown_pool` already closed for the LOD tile pool (2026-09-28); the three job threads were the
+uncovered ones. **Fix:** `lod_worker::spawn_tracked` counts each such thread and `lod_worker::shutdown_jobs`, called from
+`on_stage_deinit` beside `shutdown_pool`, waits for the count to reach zero (bounded at 120 s, then 50 ms for the thread's
+last instructions). The three sites use it; behaviour is otherwise unchanged. Regression: the unit test
+`shutdown_jobs_waits_for_a_detached_job` (a 300 ms job whose handle is dropped must have finished when `shutdown_jobs`
+returns; an empty `shutdown_jobs` turns it red), and the windowed probes above exit by their own verdict (`_edfc`, `_ctxbroker`
+exit 1 in a scratch copy of the tree, for checks unrelated to this; the pre-fix dll on the same run exits 139). Not covered,
+and not seen to crash: the generation watchdog (`gen_watch`) and the export threads, which end with their own guards, and
+rayon's global pool, which is only used synchronously. `cargo test --workspace --no-fail-fast -j 4` on the rebased tree: 301 suites, 10 273 passed, 0 failed, 218 ignored.
+
 ### `_edfc` NTI fixture and the UI copy pass's fifth round (2026-12-06)
 
 - **`_edfc_probe.gd` NTI (the phone's "the icon is pickable") is green in the full run.** Cause, found by dumping the raw

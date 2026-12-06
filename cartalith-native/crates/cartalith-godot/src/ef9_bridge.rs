@@ -246,7 +246,7 @@ impl WorldGen {
             // call (after a world exists) starts the build.
             let Some(inputs) = self.ef9_boost_inputs() else { return BoostState::Absent };
             let (tx, rx) = std::sync::mpsc::channel();
-            let spawned = std::thread::Builder::new().name("ef9-boost".into()).spawn(move || {
+            let spawned = crate::lod_worker::spawn_tracked("ef9-boost", move || {
                 // A send error means the slot was reset (key moved): the
                 // result is stale and is dropped.
                 let _ = tx.send(Some(inputs.build()));

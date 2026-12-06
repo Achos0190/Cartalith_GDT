@@ -1326,7 +1326,8 @@ impl WorldGen {
         };
         if self.bank_job.borrow().is_none() {
             let snap = self.bank_snap(ppc, gap_px, markets, true)?;
-            let handle = std::thread::spawn(move || bank_points_job(snap));
+            // `expect` as `std::thread::spawn` itself did: a phone out of threads failed here before this change too.
+            let handle = crate::lod_worker::spawn_tracked("cartalith-bank-points", move || bank_points_job(snap)).expect("bank-points job thread");
             *self.bank_job.borrow_mut() = Some(BankJob { state, at, epoch: self.world_epoch, water_key: self.drawn_water_key(), handle });
             self.bank_jobs.set(self.bank_jobs.get() + 1);
         }
@@ -1642,7 +1643,8 @@ impl WorldGen {
         };
         self.market_snap_ms.set(t_snap.elapsed().as_secs_f64() * 1000.0);
         let (water_key, setback_key) = (self.drawn_water_key(), self.setback_key());
-        let handle = std::thread::spawn(move || {
+        // `expect` as `std::thread::spawn` itself did, and tracked so the exit waits for it (`spawn_tracked`).
+        let handle = crate::lod_worker::spawn_tracked("cartalith-markers", move || {
             let t0 = std::time::Instant::now();
             // The drawn water and the setback's fields are built here, from the snapshot, not on the main thread.
             crate::gen_watch::mark("markers job: drawn water and setback fields");
@@ -1651,7 +1653,8 @@ impl WorldGen {
             let table = market_table(&snap);
             crate::gen_watch::mark("markers job: done");
             (table, t0.elapsed().as_secs_f64() * 1000.0, warmed)
-        });
+        })
+        .expect("markers job thread");
         *self.market_job.borrow_mut() = Some(MarketJob { key, water_key, setback_key, handle });
         self.market_jobs.set(self.market_jobs.get() + 1);
     }
