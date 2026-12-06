@@ -82,6 +82,8 @@ GUI, then engine, then the LLM interface).
 
 ### Civilisation, routes, planner and military
 
+- **A road edge with no drawn way** (found 2026-12-06 by Ruling IU item 4's cull): on `params::defaults()` at 256 x 192, seed 2, with `volc.cinder_floor_cull` on, the rebuilt phase 2 of `civ_pipeline_tests::recovery_road_lengths` fails `assert_endpoints_reach_settlements`: settlement "Kadzafirskadir" has a road edge but no drawn way within 1.5 cells. The test's seed search now runs with the cull off, so it is green; find why the way is missing (a cull-moved world exposing it, or the helper's rule at a junction). `recovery_keeps_every_road_on_the_settlements_it_joined`, `consolidate_ways`.
+
 ### Desktop, tablet and phone shell
 - Godot 4.7.2 delivers `parse_input_event` gestures twice (`580900b5`): the map's magnify and pan and the City Viewer's pinch are guarded (`STATUS.md`, "Touch grab and gesture guards"); confirm on a device whether a real Android pinch doubles.
 - **Owner report 2026-11-23, landmark and every other pin kind did not scale like settlement pins: built** (`STATUS.md`, "Pin size law"; probe `godot-project/_lmsize_probe.gd`, runner and mutant `tools/lmsize_run.py`, frames `docs/evidence/landmark-size-2026-11-23/`). Not yet device-checked on the Pad or phone. Open from it: placed icons now size by the shared law too (`_icon_radius`, no floor), which changes their on-screen size at every zoom and is for the owner's eye; the engine's icon resize handle (`icon_handles`) still has its own formula.

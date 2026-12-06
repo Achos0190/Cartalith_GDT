@@ -321,7 +321,10 @@ mod tests {
         // Restated for Ruling ET: the app's parameters now balance lakes, so the live side must be handed the
         // balance inputs the civ pass takes (`p.lake_balance`, the world's flow and temperature) or it compares
         // two different classifications.
-        let at = |ws: &cartalith_engine::WorldState, s: f64| water_bodies_at(&ws.field, &ws.rainfall, p.gw, p.gh, s, p.world, None, None, crate::render::LakeBalanceInputs::when(p.lake_balance, Some(&ws.flow_discharge), &ws.temperature)).classification;
+        // Restated for Ruling IU item 4 (2026-12-05): the civ pass reads the world's volcano table as `keep` (Ruling DJ
+        // item 2: a maar's lake stands), so the live side is handed it too. This fixture (192 x 128 at the default
+        // width) now draws a maar beside a culled cone, which the old `None` here compared as a different classification.
+        let at = |ws: &cartalith_engine::WorldState, s: f64| water_bodies_at(&ws.field, &ws.rainfall, p.gw, p.gh, s, p.world, None, ws.volcanoes.as_deref().map(|v| v.as_slice()), crate::render::LakeBalanceInputs::when(p.lake_balance, Some(&ws.flow_discharge), &ws.temperature)).classification;
         assert_eq!(at(&ws, base), civ0.water_bodies, "control: the default level reproduces the generated civ copy");
         let (land0, _, _) = water_counts(&civ0.water_bodies);
         for s in [base + 0.06, base - 0.06] {

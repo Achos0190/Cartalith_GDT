@@ -717,7 +717,7 @@ draw are as before. Measured on 71077345 (`docs/evidence/cinder-cull-iu4-2026-12
 (floors 0.98 and 3.66 km); at 40 075 km (19.6 km a cell, floor 48.9 km) all 15 scoria cones are culled, every cinder, strato and shield row is
 equal, `volcanic_field` differs only inside scoria discs, and the one maar moved 7.9 cells (its site test read the changed field). Frames at fit and
 x4 opened: no visible change at fit, a few pixels at the vent at x4. Mutants red: the `cinder_floor_cull &&` gate, the 5.0 constant (to 12.0),
-`>` to `>=`. Pins: see the commit's re-record lines in `g1_baseline.rs` and `fh_r2_baseline.rs`. JS goldens untouched.
+`>` to `>=`. Pins: with the switch forced off all 12 ignored `fh_r2_baseline` and `g1_baseline` tests held on the old pins; with it on, 20 of 20 rows of each table moved (these worlds' grids are coarse enough to bind the cull at 800 km; roster and governments on none) and are re-recorded with each old value in the row's comment, plus `ea0`'s pins: standing verdicts (135, 15, 140) to (128, 14, 148), `eco_above_one` 115 to 112, `capped` 15 to 17, the earlyIndustrial mobilization verdict (26, 0, 264) to (25, 0, 265) and the six ag-tech sweep hashes (every ordered count still 290). Two lib tests moved and were restated: `the_live_classification_equals_a_civ_pass_at_the_new_level` now hands the live side the volcano table as `keep` (the civ pass already did), and `recovery_keeps_every_road_on_the_settlements_it_joined`'s seed search keeps the cull off; a road edge with no drawn way on seed 2 is a new `OUTSTANDING_WORK.md` row. JS goldens untouched.
 
 ### GF-9: karst and carve on for new worlds; B1′ and B2′ measured (2026-12-05, Ruling IU items 1 and 2)
 
