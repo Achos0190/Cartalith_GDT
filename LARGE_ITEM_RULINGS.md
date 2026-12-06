@@ -2807,3 +2807,7 @@ From the proof of concept (artifact "Plates on a Sphere", https://claude.ai/arti
 ## Ruling IX: the coastal setback's three points (owner, 2026-12-06)
 
 `COASTAL_SETBACK_RESEARCH.md` §7.7 answered, CS-1 onward is go at 2 048-class grids: (1) **yes**, a reason-free town's market point comes to the water (extending what `harbour_front_market` does for badged harbours to coastal towns with no setback reason); (2) a **sheltered shore takes half `H_SURGE`** (sweep `H_SURGE` against frames before fixing its value); (3) **agreed**: at 384 the river rule acts only where §3.4's walk finds a terrace and otherwise reports "no terrace in reach". Each behind a hidden switch, new worlds only, `URBAN_RULES_VERSION` bumped where layouts move.
+
+## Ruling IY: coastal setback follow-ups and small calls (owner, 2026-12-06)
+
+`COASTAL_SETBACK_RESEARCH.md` §9.6: (1) **B-FK1 restated to 54 m** (23 m plus the 22 m water raster's cell diagonal); harbour placement unchanged. (2) **Boxes under 2 % sea are treated as coastal** -- any sea in the box makes a town coastal to the rule (departing from the default; the 600 m cap's interaction to be measured). (3) **The landing hard is kept as is**, not widened to towns with a pier. (4) **The 384 terrace bar stays at 0.4 %.** Also: (5) the rock processes are **judged by B1′ alone** (B2′ dropped until weak rock is readable); (6) **draw the accelerator column ourselves** in Godot's own popups so they read "Ctrl+[" / "Ctrl+="; (7) **"Start way here" on open water stays allowed**; (8) **the phone Splat/Biomes probes are kept**.
