@@ -2851,3 +2851,7 @@ After `93e47b5c` (hollows lower on all four seeds, but stratocones less dissecte
 ## Ruling JI: mountain range names (owner, 2026-12-07)
 
 Major mountain ranges get **generated names**, like rivers: from the owning culture's name style and the `Mountains` section's templates ("The {name} Range" ...), laid along their crest through `line_label_layout`, renamable and hideable with the Label tool, behind `labels_follow_lines` (new worlds; deterministic per seed). Today only the Ridge landmark labels a spine, reading "Ridge".
+
+## Ruling JJ: Windows display scaling and UI scale on the PC (owner, 2026-12-07)
+
+On Windows the shell renders 1:1 and ignores the OS display scale (`DccShell._ui_scale()` returns 1.0 off touch; Preferences > UI scale is built only on touch, `menus.gd::_build_ui_scale_submenu`). Now: the PC **starts at Windows' own display scale** (e.g. 150 % on a high-DPI laptop; `DisplayServer.screen_get_scale`/DPI ÷ 96) and **offers Preferences > UI scale on the PC too**, a stored choice overriding the OS figure. Supersedes MQ-4's "the PC keeps its own density sets" (Ruling DY) for the desktop.
