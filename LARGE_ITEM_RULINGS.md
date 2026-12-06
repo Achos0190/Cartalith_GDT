@@ -2835,3 +2835,7 @@ After `dc1da055` (`urban_water_cuts`), all four Opus proposals approved: Q1 the 
 ## Ruling JE: Ruling JD's leftovers (owner, 2026-12-06)
 
 (a) A river port's quay also **moves to the drawn river edge when the drawn river is narrower than the town's river line** (the owner's 532187 #5: works 93 m from the drawn water, river line 385 m vs ~140 m drawn). (b) **Junction ports are fixed too** (483920 #31, #82, #216 keep their old quay in drawn water with no street): find the right bank at a junction instead of keeping the old quay. Behind `urban_port_near_market`, census measured; Opus.
+
+## Ruling JF: offer old worlds the new generation rules (owner, 2026-12-06)
+
+After the owner regenerated a pre-Ruling-GO world and got straight province borders (`civ.border_friction` loads as 0 when absent, `LOADS_WHEN_ABSENT`): when an old world opens and any generation rule is at its load-absent value while `params::defaults` differs (`civ.border_friction` 0.6 and the other §7p rules), the app **offers "Update to the new rules"** — one click, one undo step, then a regenerate. Extends CS-7's existing old-world offer (today two HS switches) to every rule in `LOADS_WHEN_ABSENT` / `NUMERIC_RULES`. Nothing changes without the click; desktop, tablet and phone.
