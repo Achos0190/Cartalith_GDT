@@ -1,0 +1,89 @@
+completed 
+form phone_483920 canvas (393.0, 852.0) touch=true
+ok    setup: a world generated
+ok    R1 temple is listed buildable
+ok    R1 tomb is listed buildable
+ok    R1 monument is listed buildable
+ok    R1 pilgrimage_site is listed buildable
+   field cell 174,294, 36 cells from the nearest settlement or landmark
+ok    setup: the battle was drawn  -- { "ok": true, "id": 1 }
+   timeline years [0, 30], cursor 30; battle at 174,294 sides [1, 2, 5, 3, 4, 6]
+   funnel temple: candidates 1004 placed 1 limit spacing
+   funnel tomb: candidates 392 placed 4 limit spacing
+   funnel monument: candidates 1 placed 1 limit candidates
+   funnel pilgrimage_site: candidates 58 placed 1 limit candidates
+ok    R2 temple placed at least once  -- placed 1
+ok    R2 tomb placed at least once  -- placed 4
+ok    R2 monument placed at least once  -- placed 1
+   pilgrimage sites placed: 1
+   temple @376,65 label=- figure=- :: raised by Korrath (Sun Cult) for Sahmirashrest, 14 km away | Sahmirashrest is a capital of 18 642 people | a hill sanctuary, 190 m above its surroundings | 14 km from the nearest settlement | nearest way 2 km | running water 8 km | Temple
+   tomb @225,324 label=- figure=Valarcica :: Valarcica founded Sevjuniana (a generated name, drawn from Aurelia's names; the world records no persons) | Sevjuniana was founded in year -619 | raised by Aurelia, which holds Sevjuniana (capital of 21 261 people) | 6 km from Sevjuniana, 0 km from a way leaving it | Tomb
+   tomb @444,183 label=- figure=Tambrynbryneshreach :: Tambrynbryneshreach founded Anwesilaeshwash (a generated name, drawn from Sythe Dominion's names; the world records no persons) | Anwesilaeshwash was founded in year -612 | raised by Sythe Dominion, which holds Anwesilaeshwash (capital of 19 997 people) | 7 km from Anwesilaeshwash, 0 km from a way leaving it | Tomb
+   tomb @339,281 label=- figure=Lethlethfaea'eldell :: Lethlethfaea'eldell founded Faeenneaelmirarest (a generated name, drawn from Mirelle's names; the world records no persons) | Faeenneaelmirarest was founded in year -615 | raised by Mirelle, which holds Faeenneaelmirarest (capital of 20 482 people) | 8 km from Faeenneaelmirarest, 0 km from a way leaving it | Tomb
+   tomb @367,61 label=- figure=Tazrahmirmirir :: Tazrahmirmirir founded Sahmirashrest (a generated name, drawn from Korrath's names; the world records no persons) | Sahmirashrest was founded in year -605 | raised by Korrath, which holds Sahmirashrest (capital of 18 642 people) | 8 km from Sahmirashrest, 0 km from a way leaving it | Tomb
+   monument @174,294 label=- figure=Field of Drive :: raised by Aurelia, which held the field of Field of Drive in year 20 | against Veldmark, Mirelle, Korrath, Sythe Dominion, Draumr League | the territory recorded in force at the battle's end, year 20, places the field in its land | nearest settlement 59 km | Monument
+   pilgrimage_site @349,286 label=- figure=- :: the place 4 towns of Old Gods travel to | a Shrine in the land of Mirelle | the farthest, Thalel'abough, is 124 km away | a way 3 km away | Pilgrimage site
+ok    R3 temple: an uncontested one to tap
+   temple: press 1 selected [423] (want 423)
+ok    R3 temple: a press selected it  -- [423]
+ok    R5 temple: the hold card's title is its link name 'Temple near Sahmirashrest'  -- Temple near Sahmirashrest
+ok    R5 temple: no '(unnamed) Â· landmark' on screen
+ok    R6 temple: the hold card offers 'Why it is here'  -- ["Select â–¸ 2", "Why it is here", "Note", "Rename Temple near Sahmirashrestâ€¦"]
+ok    R6 temple: the chip meets the 44 dp floor on both axes (176 x 44 px, unit 1.000)
+ok    R6 temple: the open sheet holds every line of the chain (7 of 7)
+ok    R6 temple: the cause is on screen, '1. raised by Korrath (Sun Cult) for Sahmirashrest, 14'
+ok    R6 temple: the sheet shows its kind 'Temple' and its class 'Cultural'
+ok    R3 tomb: an uncontested one to tap
+   tomb: press 1 selected [442] (want 442)
+ok    R3 tomb: a press selected it  -- [442]
+ok    R5 tomb: the hold card's title is its link name 'Tomb of Tambrynbryneshreach'  -- Tomb of Tambrynbryneshreach
+ok    R5 tomb: no '(unnamed) Â· landmark' on screen
+ok    R6 tomb: the hold card offers 'Why it is here'  -- ["Select â–¸ 2", "Why it is here", "Note", "Rename Tomb of Tambrynbryneshreachâ€¦"]
+ok    R6 tomb: the chip meets the 44 dp floor on both axes (176 x 44 px, unit 1.000)
+ok    R6 tomb: the open sheet holds every line of the chain (5 of 5)
+ok    R6 tomb: the cause is on screen, '1. Tambrynbryneshreach founded Anwesilaeshwash (a gen'
+ok    R6 tomb: the sheet shows its kind 'Tomb' and its class 'Cultural'
+   monument #445 at x4: hidden false, pick at its drawn head 445, tilt -0.79
+     its cell holds 1 other landmark(s), 0 hidden
+   monument #445 at x16: hidden false, pick at its drawn head 445, tilt -0.79
+     its cell holds 1 other landmark(s), 0 hidden
+ok    R4 monument: drawn and picked at its own head at x4 and x16  -- 1 tried
+   monument: press 1 selected [445] (want 445)
+ok    R3 monument: a press selected it  -- [445]
+ok    R5 monument: the hold card's title is its link name 'Field of Drive Monument'  -- Field of Drive Monument
+ok    R5 monument: no '(unnamed) Â· landmark' on screen
+ok    R6 monument: the hold card offers 'Why it is here'  -- ["Select â–¸ 3", "Why it is here", "Rename Field of Drive Monumentâ€¦", "Change kindâ€¦"]
+ok    R6 monument: the chip meets the 44 dp floor on both axes (176 x 44 px, unit 1.000)
+ok    R6 monument: the open sheet holds every line of the chain (5 of 5)
+ok    R6 monument: the cause is on screen, '1. raised by Aurelia, which held the field of Field o'
+ok    R6 monument: the sheet shows its kind 'Monument' and its class 'Cultural'
+   pilgrimage_site #456 at x4: hidden true, pick at its drawn head -1, tilt 0.00
+     #456 pilgrimage_site class cultural importance 0.54 cell 349,286 r 2.7
+     near lm #31 ridge class regional cell 349,300 dist 10.7 hidden false
+     near lm #158 spring class local cell 350,293 dist 5.4 hidden true
+     near lm #160 spring class local cell 349,286 dist 0.0 hidden true
+     near lm #224 ford class local cell 339,286 dist 7.7 hidden true
+     near lm #277 road_junction class local cell 339,277 dist 10.3 hidden true
+     near lm #316 quarry class local cell 343,291 dist 6.0 hidden true
+     near lm #340 resource_extraction_site class local cell 344,282 dist 4.9 hidden true
+     near lm #382 shrine class local cell 350,294 dist 6.2 hidden true
+     near lm #386 shrine class local cell 349,286 dist 0.0 hidden true
+     near lm #443 tomb class cultural cell 339,281 dist 8.6 hidden true
+     near settlement #16 Faeenneaelmirarest capital dist 7.8 thinned false
+     near settlement #101 Taelsaehollow hamlet dist 2.3 thinned false
+     near settlement #232 Ylel'ael'asilshade hamlet dist 10.0 thinned false
+     its cell holds 2 other landmark(s), 2 hidden
+   pilgrimage_site #456 at x16: hidden false, pick at its drawn head 456, tilt 1.05
+     its cell holds 2 other landmark(s), 0 hidden
+ok    R4 pilgrimage_site: drawn and picked at its own head at x16  -- 1 tried
+   pilgrimage_site: press 1 selected [456] (want 456)
+ok    R3 pilgrimage_site: a press selected it  -- [456]
+ok    R5 pilgrimage_site: the hold card's title is its link name 'Pilgrimage site near Taelsaehollow'  -- Pilgrimage site near Taelsaehollow
+ok    R5 pilgrimage_site: no '(unnamed) Â· landmark' on screen
+ok    R6 pilgrimage_site: the hold card offers 'Why it is here'  -- ["Select â–¸ 5", "Why it is here", "Rename Taelsaehollowâ€¦", "Edit Taelsaehollow"]
+ok    R6 pilgrimage_site: the chip meets the 44 dp floor on both axes (176 x 44 px, unit 1.000)
+ok    R6 pilgrimage_site: the open sheet holds every line of the chain (5 of 5)
+ok    R6 pilgrimage_site: the cause is on screen, '1. the place 4 towns of Old Gods travel to'
+ok    R6 pilgrimage_site: the sheet shows its kind 'Pilgrimage site' and its class 'Cultural'
+raised landmarks drive (phone_483920): 0 failure(s)
+EXIT 0

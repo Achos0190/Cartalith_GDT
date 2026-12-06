@@ -340,6 +340,25 @@ static func _landmark_rows(app, li: int) -> Array:
 					after.call()})
 	rows.append({"id": "el.landmark_select", "label": "Select %s" % nm, "section": "info", "enabled": true,
 		"callable": func() -> void: app.select("landmark", li)})
+	## Phone only (2026-12-06, Ruling IW's drive found it): the phone had no way to the causal chain. A tap's chips hide the
+	## right sheet the tap's selection opened (`DccApp._on_element_tapped`, Ruling EO) and the hold card listed verbs only,
+	## while desktop and tablet show the right dock's Landmark section (Kind, Class, "Why it is here") beside the map. This
+	## row, first on the hold card, names the kind, the class and the chain's cause, and opens that same section in the
+	## phone's right sheet (`RightDock._build_landmark`, one definition, its rows at the sheet's own touch sizes). Not a
+	## tap chip: Ruling EO's chips are its four verbs. Never on the card forms, whose dock already shows the section.
+	if DccTheme.is_phone():
+		var chain: Array = Array(lm.get("causal", []))
+		var kind_txt := String(lm.get("kind", "")).capitalize()
+		if app.right_dock_ctrl != null:
+			kind_txt = String(app.right_dock_ctrl._landmark_shown_label(lm))
+		var detail := "%s · %s" % [kind_txt, String(lm.get("class", "")).capitalize()]
+		## The first link is the cause (`Derived::causal_chain`); the engine recording none is said, never left blank.
+		detail += ("\n1. %s" % String(chain[0])) if not chain.is_empty() else "\nThe engine recorded no causal chain for this landmark."
+		rows.push_front({"id": "el.landmark_why", "label": "Why it is here ›", "chip_label": "Why it is here", "chip": 0,
+			"section": "info", "enabled": true, "detail": detail, "callable": func() -> void:
+				app.select("landmark", li)
+				if app.has_method("phone_show_right_sheet"):
+					app.phone_show_right_sheet()})
 	return rows
 
 ## Label rows. Rename (the text, through `label_set`) and Move in every domain; Delete in WORLD and CIVIL (CARTO's

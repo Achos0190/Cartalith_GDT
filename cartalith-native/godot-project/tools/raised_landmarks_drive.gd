@@ -7,10 +7,20 @@ extends RefCounted
 ##   R1 the engine lists all four kinds buildable (the app's hidden switch `landmark_cultural_kinds` is on);
 ##   R2 after a recorded year 0, a battle drawn 10-20 and the cursor moved to year 30, the landmark pass places at least
 ##      one Temple, Tomb and Monument (Pilgrimage site is reported: it needs three towns of one faith near a sacred place);
-##   R3 for one of each placed kind: a real tap/click on its glyph (zoomed to x16 so no town shares its pixel) puts the
+##   R3 for one of each placed kind: a real tap/click on its glyph (at x4, else x16, else x64, where the overlay picks it) puts the
 ##      landmark card up with the kind's shown label and the causal chain's first line, which names the cause.
-## Frames: the whole map (x1) and x4 on the first temple and the first tomb, and each card. A mutant that must turn it red:
-## the switch off in `params::defaults` (R1 and R2 fail).
+##   R4 (2026-12-06) a Monument and a Pilgrimage site, each on the cell of the landmark it reads, are drawn (not thinned by
+##      the declutter) and picked at their own drawn head: the Monument at x4 AND x16, the Pilgrimage site at x16 (at x4 the
+##      towns around it may thin it by the ordinary rule; logged) (`map_overlay.gd::_declutter_set`, rule 3);
+##   R5 the card heads the landmark by its link name (`<name> · landmark`; on the phone the hold sheet's title), never
+##      `(unnamed) · landmark` (`ContextBroker.name_landmark_hits`);
+##   R6 phone only: the hold sheet's "Why it is here" chip (44 dp on both axes) opens the right sheet's Landmark section, and
+##      it shows the kind, the class and every line of the causal chain (`GlobalTools._landmark_rows`, `el.landmark_why`).
+## Forms: desktop 1600x900 (click), tablet (touch; the chain is the dock's, not checked there), phone 393x852 and 1080x2340
+## (density 2.8125) as well as fennara_drive's 450x975. Frames: the whole map (x1), x4 on the first temple and tomb, x16 on
+## the monument and the pilgrimage site, each card, and each phone sheet. Mutants that must turn it red: the switch off in
+## `params::defaults` (R1, R2); rule 3's `continue` removed (R4); `name_landmark_hits` returning its input (R5); the phone
+## row's `DccTheme.is_phone()` gate made false (R6).
 
 var _fails := 0
 var _ctx
@@ -106,7 +116,7 @@ func _zoom_to(z: float, gx: float, gy: float) -> void:
 
 
 func _boot(seed: int) -> void:
-	if _vp.get_visible_rect().size.x < 700.0:
+	if DccTheme.is_phone():   ## the phone's worlds list, whatever the window width (1280 x 800 at density 1 is a phone, Ruling EG)
 		await DriveCtx.click(_ctx, _entry_centre(await _wait_entry("+ NEW WORLD")))
 		await DriveCtx.click(_ctx, _entry_centre(await _wait_entry("CANCEL")))
 	else:
@@ -185,17 +195,38 @@ func run(ctx) -> void:
 	# A recorded past: year 0 as generated, a battle drawn 10-20 near the first settlement, the cursor at year 30.
 	_bridge.civ_add_year(0)
 	_bridge.civ_add_year(30)
-	# The field: the cell of the first Tomb a first pass places (land, in its city's faction's ground), fought
-	# between every faction the world has, so whoever owned that cell in year 0 is a side and holds it.
+	# The field (chosen below, after a first pass has placed the landmarks it must keep clear of) is fought between every
+	# faction the world has, so whoever owned that cell in year 0 is a side and holds it.
 	await _bridge.landmark_run()
 	await _frames(6)
+	# 2026-12-06 (R4): the field is the claimed land cell farthest from every settlement and every placed landmark (a
+	# 6-cell lattice), so its Monument tests the shared CELL (the Monument on its Historic battlefield) and not a town's
+	# pin beside it. CL-5 fought it on the first Tomb's cell, 3 km from a capital, and every Tomb lies 2-8 km from its city:
+	# that city's pin (ranked above every landmark class) thins every pin on the cell at x4 by the declutter's ordinary
+	# rule, heads overlapping, and they part from x16 (measured 2026-12-06, logged by `_log_neighbours`).
 	var bx := 0.0
 	var by := 0.0
+	var best := -1.0
+	var marks: Array = []
+	for st0: Dictionary in _bridge.settlements():
+		marks.append(Vector2(float(st0["x"]), float(st0["y"])))
 	for l0: Dictionary in _bridge.landmarks():
-		if String(l0["kind"]) == "tomb":
-			bx = float(l0["x"])
-			by = float(l0["y"])
-			break
+		marks.append(Vector2(float(l0["x"]), float(l0["y"])))
+	var gw: int = _bridge.world_gen.get_width() if _bridge.world_gen.has_method("get_width") else 512
+	var gh: int = _bridge.world_gen.get_height() if _bridge.world_gen.has_method("get_height") else 328
+	for cy in range(6, gh - 6, 6):
+		for cx in range(6, gw - 6, 6):
+			var smp: Dictionary = _bridge.sample_cell(cx, cy)
+			if not smp.has("controlling_faction") or String(smp.get("water", "land")) != "land":
+				continue
+			var near := INF
+			for m: Vector2 in marks:
+				near = minf(near, m.distance_to(Vector2(cx, cy)))
+			if near > best:
+				best = near
+				bx = float(cx)
+				by = float(cy)
+	ctx.log("   field cell %d,%d, %.0f cells from the nearest settlement or landmark" % [bx, by, best])
 	var sides := []
 	for st: Dictionary in _bridge.settlements():
 		var f := int(st.get("faction", 0))
@@ -242,48 +273,79 @@ func run(ctx) -> void:
 	for key in ["temple", "tomb", "monument", "pilgrimage_site"]:
 		if not by_kind.has(key):
 			continue
-		# The first of this kind the overlay itself would pick at its own point (a river or a town can share the pixel),
-		# at x4, else x16; then a real tap there.
+		# R4 (2026-12-06): a Monument and a Pilgrimage site share a cell with the landmark they read (the Historic battlefield,
+		# the Temple or Shrine), and the declutter used to hide one of the two at every zoom. Now the SAME landmark must be
+		# drawn (not hidden) and picked at its own drawn head at the zooms in `must`, and the real tap is made at x16. The
+		# Monument (on the remote field, nothing else near) must hold at x4 AND x16. A Pilgrimage site always stands among
+		# the towns that travel to it, whose pins outrank a cultural landmark (Ruling FF) and thin it at x4 by the ordinary
+		# rule (measured 2026-12-06 on both worlds, `_log_neighbours` names the town), so it must hold at x16 and x4 is
+		# logged. The other kinds keep CL-5's rule: the first one the overlay picks at x4, else x16, else x64.
+		var overlay_kind: bool = key == "monument" or key == "pilgrimage_site"
+		var zooms: Array = [4.0, 16.0] if overlay_kind else [4.0, 16.0, 64.0]
+		var must: Array = [4.0, 16.0] if key == "monument" else ([16.0] if key == "pilgrimage_site" else [])
 		var l: Dictionary = {}
 		var at := Vector2(-1, -1)
-		for z in [4.0, 16.0, 64.0]:
-			for j in by_kind[key]:
+		var target := -1
+		var tried := 0
+		for j in by_kind[key]:
+			var held := 0
+			for z in zooms:
 				if DccTheme.is_phone():
 					_app.set_phone_detent("peek")
 				await _zoom_to(z, float(lms[j]["x"]), float(lms[j]["y"]))
-				var rect: Rect2 = _ov._displayed_rect()
-				var interior: Rect2 = _ov._interior_rect(rect)
-				var lp: Vector2 = _ov._cell_to_screen(Vector2(float(lms[j]["x"]), float(lms[j]["y"])), rect)
-				# The drawn head: pins sharing a cell (an overlay and the place it reads) are nudged apart.
-				if interior.has_point(lp):
-					lp = _ov._nudged_lm(j, lp, rect)
-				if key == "monument":
-					ctx.log("   monument #%d at x%d: pick %s hidden %s" % [j, int(z), str(_ov._pick_mark(lp, interior, rect)), str(_ov._lm_hidden(j, rect))])
-				if interior.has_point(lp) and int(_ov._pick_mark(lp, interior, rect)["l"]) == j:
-					l = lms[j]
-					at = _ov.get_global_transform_with_canvas() * lp
-					break
-			if not l.is_empty():
+				var head := _drawn_head(j)
+				var hidden: bool = _ov._lm_hidden(j, _ov._displayed_rect())
+				var pick: int = -2 if head.x < 0.0 else int(_ov._pick_mark(head, _ov._interior_rect(_ov._displayed_rect()), _ov._displayed_rect())["l"])
+				if overlay_kind:
+					ctx.log("   %s #%d at x%d: hidden %s, pick at its drawn head %d, tilt %.2f" % [key, j, int(z), str(hidden), pick,
+						float(_ov._tilt_lm(j, _ov._displayed_rect()))])
+					if hidden:
+						_log_neighbours(j)
+				# Rule 3 is about the PAIR: every landmark on this cell (the Historic battlefield, the Temple) is drawn too. With
+				# the rule gone the walk keeps one of them, which can be this one (the mutant showed it), so this is the check.
+				var mates := 0
+				var mates_hidden := 0
+				for o in _ov._landmarks.size():
+					var od: Dictionary = _ov._landmarks[o]
+					if o != j and int(od["x"]) == int(lms[j]["x"]) and int(od["y"]) == int(lms[j]["y"]) and _ov._landmark_shown(od):
+						mates += 1
+						if _ov._lm_hidden(o, _ov._displayed_rect()):
+							mates_hidden += 1
+				if overlay_kind:
+					ctx.log("     its cell holds %d other landmark(s), %d hidden" % [mates, mates_hidden])
+				if overlay_kind and (mates == 0 or mates_hidden > 0):
+					hidden = true   ## the pair is the point; a lone or half-shown cell does not count
+				if not hidden and pick == j:
+					if z in must:
+						held += 1
+					if not overlay_kind or held == must.size():
+						at = _ov.get_global_transform_with_canvas() * head
+						break
+			tried += 1
+			if at.x >= 0.0:
+				target = j
+				l = lms[j]
 				break
-		if l.is_empty() and key == "monument":
-			# Finding 2026-12-06: a Monument shares its battle's cell with the Historic battlefield (an overlay, research
-			# section 26), and the map's declutter hides one of two pins on one cell at every zoom; it is reached through
-			# the context card's Select list, not a pin. Recorded in the evidence README and OUTSTANDING_WORK.md.
-			ctx.log("NOTE  R3 monument: decluttered behind the record sharing its cell at x4, x16 and x64 (finding, not a pass)")
-			continue
-		_check("R3 %s: an uncontested one to tap" % key, not l.is_empty())
-		if l.is_empty():
+		if overlay_kind:
+			_check("R4 %s: drawn and picked at its own head at %s" % [key, " and ".join(must.map(func(z): return "x%d" % int(z)))],
+				target >= 0, "%d tried" % tried)
+			if target >= 0:
+				await _shot("x16_%s" % key)
+		else:
+			_check("R3 %s: an uncontested one to tap" % key, target >= 0)
+		if target < 0:
 			continue
 		# Up to three presses until this landmark is the one selected (a user clicks again): seen on desktop
-		# 2026-12-06, a synthetic click after a zoom sometimes reaches no handler (no `landmark_selected` at all),
-		# and a pilgrimage site shares its cell with the place it promotes, so a press can select that one.
-		# On the phone a tap selects and a HOLD opens the card ("Tap selects · hold opens the card").
-		var target: int = by_kind[key][0]
-		for jj in by_kind[key]:
-			if lms[jj] == l:
-				target = jj
+		# 2026-12-06, a synthetic click after a zoom sometimes reaches no handler (no `landmark_selected` at all).
+		# On a touch form a tap selects and a HOLD opens the card ("Tap selects · hold opens the card").
 		for attempt in 3:
 			_sel.clear()
+			# Aimed at the pin as drawn NOW: a press that selected another pin forces it kept (the declutter's always-keep set),
+			# which can re-lay a fan of pins on one cell (seen on the tablet, 483920: a Spring, its Shrine and the Pilgrimage
+			# site), so the head a user aims at moves.
+			var h_now := _drawn_head(target)
+			if h_now.x >= 0.0:
+				at = _ov.get_global_transform_with_canvas() * h_now
 			await _tap(at)
 			await _ctx.wait(0.8)
 			ctx.log("   %s: press %d selected %s (want %d)" % [key, attempt + 1, str(_sel), target])
@@ -295,24 +357,126 @@ func run(ctx) -> void:
 		for n: Dictionary in _bridge.landmark_names():
 			if String(n["key"]) == key_s:
 				link_name = String(n["name"])
-		if DccTheme.is_phone():
-			# The phone has no inspector card for a landmark: "Tap selects, hold opens the card", the context card,
-			# whose rows name the landmark by its link name (Ruling EI, with Q11's label and Q2's founder).
+		var first := String(l["causal"][0])
+		if _touch:
+			# The long press opens the card: the tablet's ContextCard, the phone's peek sheet.
 			await _hold(at)
 			await _ctx.wait(0.8)
-			var texts: Array = DriveCtx.dump_ui(_ctx, "").map(func(e): return str(e["text"]))
-			_check("R3 %s: the phone's hold card names it '%s'" % [key, link_name],
-				link_name != "" and texts.any(func(t): return String(t).contains(link_name)), str(texts.slice(-8)))
-			await _shot("card_%s" % key)
+		var texts: Array = DriveCtx.dump_ui(_ctx, "").map(func(e): return str(e["text"]))
+		# R5: the card heads the landmark by its link name (the Rename row's name), never "(unnamed) · landmark".
+		if DccTheme.is_phone():
+			var title: String = _app._phone_menu.peek_title_text()
+			_check("R5 %s: the hold card's title is its link name '%s'" % [key, link_name], link_name != "" and title == link_name, title)
+		else:
+			_check("R5 %s: the card heads it '%s · landmark'" % [key, link_name],
+				link_name != "" and texts.any(func(t): return String(t).contains("%s · landmark" % link_name)),
+				str(texts.filter(func(t): return String(t).contains("· landmark"))))
+		_check("R5 %s: no '(unnamed) · landmark' on screen" % key, not texts.any(func(t): return String(t).contains("(unnamed) · landmark")))
+		await _shot("card_%s" % key)
+		if DccTheme.is_phone():
+			# R6: the hold card's first chip opens the right sheet's Landmark section: kind, class, the whole chain.
+			var why := _find_entry("Why it is here")
+			_check("R6 %s: the hold card offers 'Why it is here'" % key, not why.is_empty() and String(why["class"]) == "Button",
+				str(_app._phone_menu.peek_chip_labels()))
+			if why.is_empty():
+				await DriveCtx.tap_key(_ctx, KEY_ESCAPE)
+				await _ctx.wait(0.6)
+				continue
+			var wr: Array = why["rect"]
+			_check("R6 %s: the chip meets the 44 dp floor on both axes (%.0f x %.0f px, unit %.3f)" % [key, wr[2], wr[3], _unit()],
+				wr[2] >= 44.0 * _unit() - 0.5 and wr[3] >= 44.0 * _unit() - 0.5)
+			await _tap(_entry_centre(why))
+			await _ctx.wait(1.0)
+			var shown := String(l.get("label", _app.right_dock_ctrl._landmark_label(key)))
+			var chain: Array = Array(l["causal"])
+			# Every line is in the open sheet (a tall chain scrolls: lines below the fold are in the sheet's scroller, drawn
+			# when scrolled to), and the first, the cause, is on screen as the sheet opens.
+			var dock_texts := _texts_under(_app.right_dock)
+			var lines_ok := 0
+			for n in chain.size():
+				var want := "%d. %s" % [n + 1, String(chain[n])]
+				if dock_texts.any(func(t): return String(t).contains(want.substr(0, 40))):
+					lines_ok += 1
+			_check("R6 %s: the open sheet holds every line of the chain (%d of %d)" % [key, lines_ok, chain.size()],
+				bool(_app._right_sheet_open) and chain.size() > 0 and lines_ok == chain.size())
+			_check("R6 %s: the cause is on screen, '1. %s'" % [key, first.substr(0, 50)],
+				not DriveCtx.dump_ui(_ctx, ("1. " + first).substr(0, 40)).is_empty())
+			_check("R6 %s: the sheet shows its kind '%s' and its class '%s'" % [key, shown, String(l["class"]).capitalize()],
+				not _texts_with(shown).is_empty() and not _texts_with(String(l["class"]).capitalize()).is_empty()
+				and not _texts_with("Why it is here").is_empty())
+			await _shot("sheet_%s" % key)
+			_app.phone_hide_right_sheet()
+			await _ctx.wait(0.4)
+			continue
+		if _touch:
 			await DriveCtx.tap_key(_ctx, KEY_ESCAPE)
 			await _ctx.wait(0.6)
 			continue
-		var shown := String(l.get("label", _app.right_dock_ctrl._landmark_label(key)))
-		var first := String(l["causal"][0])
+		var shown2 := String(l.get("label", _app.right_dock_ctrl._landmark_label(key)))
 		var chain_line := "1. " + first
 		var hits := _texts_with(first.substr(0, 40))
 		_check("R3 %s: the card shows the chain's first line" % key, hits.any(func(t): return String(t).contains(chain_line.substr(0, 40))),
 			"want '%s' got %s; card lines %s" % [chain_line.substr(0, 60), str(hits.slice(0, 3)), str(_texts_with("1. ").slice(0, 3))])
-		_check("R3 %s: the card shows its label '%s'" % [key, shown], not _texts_with(shown).is_empty())
-		await _shot("card_%s" % key)
+		_check("R3 %s: the card shows its label '%s'" % [key, shown2], not _texts_with(shown2).is_empty())
+		await DriveCtx.tap_key(_ctx, KEY_ESCAPE)
+		await _ctx.wait(0.4)
 	ctx.log("raised landmarks drive (%s): %d failure(s)" % [_form, _fails])
+
+
+## The drawn head of landmark pin `j` on the canvas the overlay draws in (its local space): the tip at its cell, lifted and
+## tilted as Ruling FA lays it out (`PinMarker.geometry`, the shape `hit_styled` tests), or (-1, -1) off the interior.
+func _drawn_head(j: int) -> Vector2:
+	var rect: Rect2 = _ov._displayed_rect()
+	var lm: Dictionary = _ov._landmarks[j]
+	var tip: Vector2 = _ov._cell_to_screen(Vector2(float(lm["x"]), float(lm["y"])), rect)
+	if not _ov._interior_rect(rect).has_point(tip):
+		return Vector2(-1, -1)
+	var ang: float = _ov._tilt_lm(j, rect)
+	var r: float = float(_ov._landmark_footprint(lm, false)[0])
+	var g: Dictionary = _ov.PinMarker.geometry(_ov.PinMarker.lifted_tip(tip, ang, _ov._lift_lm(j, rect)), r, ang)
+	return g["head"]
+
+
+## The phone's UI unit, canvas px per reference px: the scale the peek sheet sizes its chips by (`PhoneMenu._scale`, the
+## shell's phone scale), so "44 dp" is 44 x this. Called on the phone only.
+func _unit() -> float:
+	return float(_app._phone_menu._scale)
+
+
+## Diagnosis for a hidden pin: every drawn landmark and settlement pin whose head is within 4 of its radii, with its rank
+## inputs, so a log says what thinned it (a pin on its own cell, a town, a higher class).
+func _log_neighbours(j: int) -> void:
+	var rect: Rect2 = _ov._displayed_rect()
+	var canon := Rect2(Vector2.ZERO, rect.size)
+	var lm: Dictionary = _ov._landmarks[j]
+	var r: float = _ov._landmark_pin_r(lm)
+	var tip: Vector2 = _ov._cell_to_screen(Vector2(float(lm["x"]), float(lm["y"])), canon)
+	_ctx.log("     #%d %s class %s importance %.2f cell %d,%d r %.1f" % [j, lm["kind"], lm.get("class", "?"), float(lm.get("importance", 0.0)), lm["x"], lm["y"], r])
+	for i in _ov._landmarks.size():
+		var o: Dictionary = _ov._landmarks[i]
+		var ot: Vector2 = _ov._cell_to_screen(Vector2(float(o["x"]), float(o["y"])), canon)
+		if i != j and ot.distance_to(tip) < 4.0 * r:
+			_ctx.log("     near lm #%d %s class %s cell %d,%d dist %.1f hidden %s" % [i, o["kind"], o.get("class", "?"), o["x"], o["y"],
+				ot.distance_to(tip), str(_ov._lm_hidden(i, rect))])
+	for i in _ov._settlements.size():
+		var s: Dictionary = _ov._settlements[i]
+		var st: Vector2 = _ov._settle_pos(s, canon)
+		if st.distance_to(tip) < 4.0 * r:
+			_ctx.log("     near settlement #%d %s %s dist %.1f thinned %s" % [i, s.get("name", "?"), _ov._settle_display_kind(s),
+				st.distance_to(tip), str(_ov._settlement_declutter_hidden(i, rect))])
+
+
+## The text of every Label and RichTextLabel visible in the tree under `root` (on screen or scrolled away inside it).
+func _texts_under(root: Node) -> Array:
+	var out: Array = []
+	var stack: Array = [root]
+	while not stack.is_empty():
+		var n: Node = stack.pop_back()
+		if n is CanvasItem and not (n as CanvasItem).is_visible_in_tree():
+			continue
+		if n is Label:
+			out.append((n as Label).text)
+		elif n is RichTextLabel:
+			out.append((n as RichTextLabel).get_parsed_text())
+		stack.append_array(n.get_children(true))
+	return out

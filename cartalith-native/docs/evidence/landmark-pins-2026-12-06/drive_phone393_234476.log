@@ -1,0 +1,102 @@
+completed 
+form phone_234476 canvas (393.0, 852.0) touch=true
+ok    setup: a world generated
+ok    R1 temple is listed buildable
+ok    R1 tomb is listed buildable
+ok    R1 monument is listed buildable
+ok    R1 pilgrimage_site is listed buildable
+   field cell 264,132, 33 cells from the nearest settlement or landmark
+ok    setup: the battle was drawn  -- { "ok": true, "id": 1 }
+   timeline years [0, 30], cursor 30; battle at 264,132 sides [1, 2, 3, 4, 5, 6]
+   funnel temple: candidates 3733 placed 3 limit spacing
+   funnel tomb: candidates 720 placed 9 limit spacing
+   funnel monument: candidates 1 placed 1 limit candidates
+   funnel pilgrimage_site: candidates 58 placed 2 limit candidates
+ok    R2 temple placed at least once  -- placed 3
+ok    R2 tomb placed at least once  -- placed 9
+ok    R2 monument placed at least once  -- placed 1
+   pilgrimage sites placed: 2
+   temple @489,220 label=- figure=- :: raised by Korrath (Sun Cult) for Zafashkadrest, 14 km away | Zafashkadrest is a capital of 25 739 people | a hill sanctuary, 19 m above its surroundings | 8 km from the nearest settlement | nearest way 0 km | running water 2 km | Temple
+   temple @412,129 label=- figure=- :: raised by Veldmark (Sky Pantheon) for Hurngarngarnhaskcairn, 7 km away | Hurngarngarnhaskcairn is a capital of 22 121 people | a hill sanctuary, 370 m above its surroundings | 7 km from the nearest settlement | nearest way 0 km | running water 2 km | Temple
+   temple @447,189 label=- figure=- :: raised by Veldmark (Sky Pantheon) for Haskforngarnhaskhold, 21 km away | Haskforngarnhaskhold is a city of 8 009 people | a hill sanctuary, 19 m above its surroundings | 10 km from the nearest settlement | nearest way 2 km | running water 7 km | Temple
+   tomb @500,302 label=- figure=Ashghalrest :: Ashghalrest founded Abedomarmarch (a generated name, drawn from Korrath's names; the world records no persons) | Abedomarmarch was founded in year -602 | raised by Korrath, which holds Abedomarmarch (capital of 18 050 people) | 4 km from Abedomarmarch, 0 km from a way leaving it | Tomb
+   tomb @332,59 label=- figure=Faewynhollow :: Faewynhollow founded Taeltaelielhollow (a generated name, drawn from Mirelle's names; the world records no persons) | Taeltaelielhollow was founded in year -528 | raised by Mirelle, which holds Taeltaelielhollow (city of 8 943 people) | 7 km from Taeltaelielhollow, 0 km from a way leaving it | Tomb
+   tomb @405,125 label=- figure=Dunthornhaskstone :: Dunthornhaskstone founded Hurngarngarnhaskcairn (a generated name, drawn from Veldmark's names; the world records no persons) | Hurngarngarnhaskcairn was founded in year -623 | raised by Veldmark, which holds Hurngarngarnhaskcairn (capital of 22 121 people) | 7 km from Hurngarngarnhaskcairn, 0 km from a way leaving it | Tomb
+   tomb @161,131 label=- figure=Brynorenmill :: Brynorenmill founded Ovaanwemill (a generated name, drawn from Sythe Dominion's names; the world records no persons) | Ovaanwemill was founded in year -614 | raised by Sythe Dominion, which holds Ovaanwemill (capital of 20 338 people) | 6 km from Ovaanwemill, 0 km from a way leaving it | Tomb
+   tomb @486,228 label=- figure=Farqirmarch :: Farqirmarch founded Zafashkadrest (a generated name, drawn from Korrath's names; the world records no persons) | Zafashkadrest was founded in year -639 | raised by Korrath, which holds Zafashkadrest (capital of 25 739 people) | 5 km from Zafashkadrest, 0 km from a way leaving it | Tomb
+   tomb @325,39 label=- figure=Aelel'ael'ailyshade :: Aelel'ael'ailyshade founded Ennewynilybloom (a generated name, drawn from Mirelle's names; the world records no persons) | Ennewynilybloom was founded in year -613 | raised by Mirelle, which holds Ennewynilybloom (capital of 20 086 people) | 7 km from Ennewynilybloom, 0 km from a way leaving it | Tomb
+   tomb @435,179 label=- figure=Crunkrunfell :: Crunkrunfell founded Haskforngarnhaskhold (a generated name, drawn from Veldmark's names; the world records no persons) | Haskforngarnhaskhold was founded in year -517 | raised by Veldmark, which holds Haskforngarnhaskhold (city of 8 009 people) | 6 km from Haskforngarnhaskhold, 0 km from a way leaving it | Tomb
+   tomb @245,64 label=- figure=Lethlethfaea'eldell :: Lethlethfaea'eldell founded Faeenneaelmirarest (a generated name, drawn from Mirelle's names; the world records no persons) | Faeenneaelmirarest was founded in year -520 | raised by Mirelle, which holds Faeenneaelmirarest (city of 8 253 people) | 8 km from Faeenneaelmirarest, 0 km from a way leaving it | Tomb
+   tomb @193,259 label=- figure=Bjormornhaven :: Bjormornhaven founded Skalbrenulvetorgfjord (a generated name, drawn from Draumr League's names; the world records no persons) | Skalbrenulvetorgfjord was founded in year -609 | raised by Draumr League, which holds Skalbrenulvetorgfjord (capital of 19 328 people) | 2 km from Skalbrenulvetorgfjord, 0 km from a way leaving it | Tomb
+   monument @264,132 label=- figure=Field of Drive :: raised by Sythe Dominion, which held the field of Field of Drive in year 20 | against Aurelia, Veldmark, Korrath, Mirelle, Draumr League | the territory recorded in force at the battle's end, year 20, places the field in its land | nearest settlement 52 km | Monument
+   pilgrimage_site @489,220 label=- figure=- :: the place 3 towns of Sun Cult travel to | a Temple in the land of Korrath | the farthest, Abedomarmarch, is 127 km away | a way 0 km away | Pilgrimage site
+   pilgrimage_site @265,12 label=- figure=- :: the place 3 towns of Old Gods travel to | a Shrine in the land of Mirelle | the farthest, Taeltaelielhollow, is 134 km away | a way 2 km away | Pilgrimage site
+ok    R3 temple: an uncontested one to tap
+   temple: press 1 selected [431] (want 431)
+ok    R3 temple: a press selected it  -- [431]
+ok    R5 temple: the hold card's title is its link name 'Temple near Zafkadwahoasis'  -- Temple near Zafkadwahoasis
+ok    R5 temple: no '(unnamed) Â· landmark' on screen
+ok    R6 temple: the hold card offers 'Why it is here'  -- ["Select â–¸ 3", "Why it is here", "Rename Temple near Zafkadwahoasisâ€¦", "Change kindâ€¦"]
+ok    R6 temple: the chip meets the 44 dp floor on both axes (176 x 44 px, unit 1.000)
+ok    R6 temple: the open sheet holds every line of the chain (7 of 7)
+ok    R6 temple: the cause is on screen, '1. raised by Korrath (Sun Cult) for Zafashkadrest, 14'
+ok    R6 temple: the sheet shows its kind 'Temple' and its class 'Cultural'
+ok    R3 tomb: an uncontested one to tap
+   tomb: press 1 selected [449] (want 449)
+ok    R3 tomb: a press selected it  -- [449]
+ok    R5 tomb: the hold card's title is its link name 'Tomb of Ashghalrest'  -- Tomb of Ashghalrest
+ok    R5 tomb: no '(unnamed) Â· landmark' on screen
+ok    R6 tomb: the hold card offers 'Why it is here'  -- ["Select â–¸ 2", "Why it is here", "Note", "Rename Tomb of Ashghalrestâ€¦"]
+ok    R6 tomb: the chip meets the 44 dp floor on both axes (176 x 44 px, unit 1.000)
+ok    R6 tomb: the open sheet holds every line of the chain (5 of 5)
+ok    R6 tomb: the cause is on screen, '1. Ashghalrest founded Abedomarmarch (a generated nam'
+ok    R6 tomb: the sheet shows its kind 'Tomb' and its class 'Cultural'
+   monument #458 at x4: hidden false, pick at its drawn head 458, tilt -0.79
+     its cell holds 1 other landmark(s), 0 hidden
+   monument #458 at x16: hidden false, pick at its drawn head 458, tilt -0.79
+     its cell holds 1 other landmark(s), 0 hidden
+ok    R4 monument: drawn and picked at its own head at x4 and x16  -- 1 tried
+   monument: press 1 selected [458] (want 458)
+ok    R3 monument: a press selected it  -- [458]
+ok    R5 monument: the hold card's title is its link name 'Field of Drive Monument'  -- Field of Drive Monument
+ok    R5 monument: no '(unnamed) Â· landmark' on screen
+ok    R6 monument: the hold card offers 'Why it is here'  -- ["Select â–¸ 3", "Why it is here", "Rename Field of Drive Monumentâ€¦", "Change kindâ€¦"]
+ok    R6 monument: the chip meets the 44 dp floor on both axes (176 x 44 px, unit 1.000)
+ok    R6 monument: the open sheet holds every line of the chain (5 of 5)
+ok    R6 monument: the cause is on screen, '1. raised by Sythe Dominion, which held the field of '
+ok    R6 monument: the sheet shows its kind 'Monument' and its class 'Cultural'
+   pilgrimage_site #469 at x4: hidden true, pick at its drawn head 417, tilt 0.00
+     #469 pilgrimage_site class cultural importance 0.55 cell 489,220 r 2.7
+     near lm #188 river_confluence class local cell 481,229 dist 9.2 hidden true
+     near lm #189 river_confluence class local cell 492,226 dist 5.1 hidden true
+     near lm #236 ford class local cell 488,232 dist 9.2 hidden true
+     near lm #280 road_junction class local cell 490,216 dist 3.2 hidden true
+     near lm #295 mine class local cell 485,224 dist 4.3 hidden true
+     near lm #296 mine class local cell 477,224 dist 9.7 hidden true
+     near lm #297 mine class local cell 499,225 dist 8.6 hidden true
+     near lm #352 resource_extraction_site class local cell 497,217 dist 6.6 hidden false
+     near lm #354 resource_extraction_site class local cell 483,217 dist 5.1 hidden true
+     near lm #416 border_marker class cultural cell 477,217 dist 9.5 hidden true
+     near lm #417 border_marker class cultural cell 486,214 dist 5.1 hidden false
+     near lm #419 border_marker class cultural cell 492,209 dist 8.8 hidden true
+     near lm #431 temple class cultural cell 489,220 dist 0.0 hidden true
+     near lm #453 tomb class cultural cell 486,228 dist 6.6 hidden true
+     near settlement #4 Zafashkadrest capital dist 6.1 thinned false
+     near settlement #47 Bahrabedoasis hamlet dist 8.1 thinned false
+     near settlement #59 Yusghalbahrashspan hamlet dist 8.2 thinned false
+     near settlement #201 Zafkadwahoasis hamlet dist 4.3 thinned false
+     its cell holds 1 other landmark(s), 1 hidden
+   pilgrimage_site #469 at x16: hidden false, pick at its drawn head 469, tilt 0.79
+     its cell holds 1 other landmark(s), 0 hidden
+ok    R4 pilgrimage_site: drawn and picked at its own head at x16  -- 1 tried
+   pilgrimage_site: press 1 selected [469] (want 469)
+ok    R3 pilgrimage_site: a press selected it  -- [469]
+ok    R5 pilgrimage_site: the hold card's title is its link name 'Pilgrimage site near Zafkadwahoasis'  -- Pilgrimage site near Zafkadwahoasis
+ok    R5 pilgrimage_site: no '(unnamed) Â· landmark' on screen
+ok    R6 pilgrimage_site: the hold card offers 'Why it is here'  -- ["Select â–¸ 3", "Why it is here", "Rename Pilgrimage site near Zafkadwahoasisâ€¦", "Change kindâ€¦"]
+ok    R6 pilgrimage_site: the chip meets the 44 dp floor on both axes (176 x 44 px, unit 1.000)
+ok    R6 pilgrimage_site: the open sheet holds every line of the chain (5 of 5)
+ok    R6 pilgrimage_site: the cause is on screen, '1. the place 3 towns of Sun Cult travel to'
+ok    R6 pilgrimage_site: the sheet shows its kind 'Pilgrimage site' and its class 'Cultural'
+raised landmarks drive (phone_234476): 0 failure(s)
+EXIT 0

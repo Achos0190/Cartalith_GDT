@@ -226,7 +226,31 @@ func build_request(raw: Dictionary) -> Dictionary:
 	req["domain"] = app.active_domain()
 	req["armed_tool"] = app.armed_tool
 	req["form"] = "phone" if DccTheme.is_phone() else ("tablet" if DccTheme.is_tablet() else "desktop")
+	req["hits"] = name_landmark_hits(req.get("hits", []))
+	if req.has("all_hits"):
+		req["all_hits"] = name_landmark_hits(req["all_hits"])
 	return req
+
+
+## The overlay's landmark hits carry no `label` (its `_landmarks` rows hold no name: a generated landmark's name is the
+## engine's link name, `landmark_names()`, Ruling EI), so the card headed one `(unnamed) · landmark` and its Select list
+## and the phone sheet said the same (found by Ruling IW's drive, 2026-12-06). Returns `hits` with each such hit given
+## that link name, the one the Rename row and the vault use. Copies every hit it names (never mutates the overlay's
+## rows); a hit the name list does not hold keeps no label, so the card says `(unnamed)` rather than a guess.
+func name_landmark_hits(hits: Array) -> Array:
+	var names: Array = []
+	var out: Array = []
+	for h in hits:
+		var d: Dictionary = h
+		if String(d.get("kind", "")) == "landmark" and String(d.get("label", "")) == "" and app.bridge != null:
+			if names.is_empty():
+				names = app.bridge.landmark_names()
+			var id := int(d.get("id", -1))
+			if id >= 0 and id < names.size() and String((names[id] as Dictionary).get("name", "")) != "":
+				d = d.duplicate()
+				d["label"] = String(names[id]["name"])
+		out.append(d)
+	return out
 
 
 ## Every provider's rows, merged. Public so a probe can check the merge

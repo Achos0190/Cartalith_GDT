@@ -7903,6 +7903,8 @@ func _near_a_town(p: Vector2, grid: Dictionary, bsz: float) -> bool:
 ##      centres are closer than `DECLUTTER_SPACING` x the sum of their head radii (1.5: a clear gap of half a radius sum
 ##      between heads, "about two pin-heads wide" for a cell), or when one's TIP sits on the other's head (a vertical stack
 ##      at less than ~3.2 radii). The always-keep set is never dropped, only the others yield to it.
+##   3. Except: a landmark is never thinned by a kept landmark on its own CELL (two readings of one place, such as a
+##      Monument on its Historic battlefield); Ruling FA tilts the pair into a heart. 2026-12-06, see the walk.
 ##
 ## **Stable while panning, by construction:** a conflict is a distance between two pins, and a pan translates every pin by the
 ## same vector, so no decision can change. The walk covers every landmark, on screen or not, so a pin sliding in at the edge
@@ -8054,7 +8056,7 @@ func _declutter_set(rect: Rect2) -> Dictionary:
 		for kd: String in SETTLEMENT_CLASS:
 			rmax = maxf(rmax, _settlement_pin_radius(kd, canon) if circles else _settlement_head_r(kd, canon))
 	var bsz := maxf(0.001, rmax * (spacing * 2.0 + 0.5))
-	var grid := {}   ## Vector2i bucket -> Array of [tip, head, r] kept pins
+	var grid := {}   ## Vector2i bucket -> Array of [tip, head, r, is landmark, cell] kept pins
 	for id in order:
 		var is_s: bool = id >= _DC_SETTLE_BASE
 		var i: int = id - _DC_SETTLE_BASE if is_s else id
@@ -8083,11 +8085,21 @@ func _declutter_set(rect: Rect2) -> Dictionary:
 			r = _landmark_radius(lm) if circles else _landmark_pin_r(lm)
 			tip = _cell_to_screen(Vector2(float(lm.get("x", 0)), float(lm.get("y", 0))), canon)
 		var head := tip if circles else tip + Vector2(0.0, -PinMarker.STEM_RATIO * r)
+		## Rule 3 (2026-12-06, the cultural-landmarks drive's finding): a landmark on the very CELL of a kept landmark is
+		## never thinned by it. One cell holding two landmarks is not density but two readings of one place (a Monument on
+		## its Historic battlefield, a Pilgrimage site on the Temple or Shrine it promotes, a Shrine on its Spring: the
+		## engine's overlay pools, `cultural_kinds.rs`, `raised_kinds.rs`), and before this the walk hid one of the two at
+		## EVERY zoom, so the second was reachable only through the card's Select list. Kept together, Ruling FA tilts the
+		## pair into a heart (`_fan`), each its own pickable pin at the pin size law's size. Any other kept pin still thins
+		## it as before, so a pair is thinned together where the map is crowded.
+		var cell := Vector2i(int(_landmarks[i].get("x", 0)), int(_landmarks[i].get("y", 0))) if not is_s else Vector2i.ZERO
 		var k := Vector2i(floori(tip.x / bsz), floori(tip.y / bsz))
 		var clash := false
 		for dx in range(-1, 2):
 			for dy in range(-1, 2):
 				for o in grid.get(Vector2i(k.x + dx, k.y + dy), []):
+					if not is_s and bool(o[3]) and o[4] == cell:
+						continue   ## rule 3: a landmark on this landmark's own cell
 					var orr: float = o[2]
 					if head.distance_to(o[1]) < spacing * (r + orr) \
 							or (not circles and (tip.distance_to(o[1]) < DECLUTTER_TIP_CLEAR * orr \
@@ -8106,7 +8118,7 @@ func _declutter_set(rect: Rect2) -> Dictionary:
 			continue
 		if not grid.has(k):
 			grid[k] = []
-		(grid[k] as Array).append([tip, head, r])
+		(grid[k] as Array).append([tip, head, r, not is_s, cell])   ## [3] is a landmark, [4] its cell (rule 3; unread for a settlement)
 	return hidden
 
 ## The settlement indices the same walk thins at this view (drawn as a dot, not picked, not tilted).
@@ -10100,7 +10112,12 @@ func hits_at(mouse: Vector2) -> Array:
 			lpos = _nudged_lm(i, lpos, rect)   ## the drawn head, as `_hit_test_landmark` reads it
 			var lfp := _landmark_footprint(lm, circles)
 			if PinMarker.hit_styled(lpos, float(lfp[0]), mouse, float(lfp[1]), circles, _tilt_lm(i, rect), landmark_display_kind(lm), iset, _lift_lm(i, rect)):
-				hits.append(_hit("landmark", i, lm.get("name"), mouse.distance_to(PinMarker.lifted_tip(lpos, _tilt_lm(i, rect), _lift_lm(i, rect)))))   ## anchor distance, as `_hit_test_landmark` returns
+				var lh := _hit("landmark", i, lm.get("name"), mouse.distance_to(PinMarker.lifted_tip(lpos, _tilt_lm(i, rect), _lift_lm(i, rect))))   ## anchor distance, as `_hit_test_landmark` returns
+				## How centrally the press is on THIS pin (`rank_distance`, the key `_hit_test_landmark` ranks pins by): breaks a tie
+				## between pins whose anchors coincide, two landmarks on one cell tilted into a heart (2026-12-06), where the anchor
+				## distance is the same for both and the list order used to give a press on the Pilgrimage site to its Temple.
+				lh["axis"] = PinMarker.rank_distance(lpos, float(lfp[0]), mouse, circles, _tilt_lm(i, rect), landmark_display_kind(lm), iset, _lift_lm(i, rect))
+				hits.append(lh)
 	## User-placed points of interest (Ruling EW item 4): the same footprint rule, their own layer, always shown.
 	for i in _pois.size():
 		var pd: Dictionary = _pois[i]
@@ -10133,12 +10150,24 @@ func hits_at(mouse: Vector2) -> Array:
 	## topmost-first) is carried as the tie-break explicitly.
 	for n in hits.size():
 		hits[n]["_ord"] = n
+	## 2026-12-06 (the cultural-landmarks drive): a LINE pick (a river or a way, `engine_picks`) comes after every other hit,
+	## whatever the distances. A marker's distance is to its anchor (a pin's tip) and a line's to its nearest point, so a press
+	## on a pin's head, about two radii above its tip, lost to the river the pin stands on, and the phone's hold card was headed
+	## "River (order 1, ...)" for a Temple. Pins, labels and icons are drawn over the lines, so they are what the press is on;
+	## the line stays in the list (Select). Within each tier the order is the distance order it always was.
 	hits.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var la := 1 if ["river", "way"].has(String(a["kind"])) else 0
+		var lb := 1 if ["river", "way"].has(String(b["kind"])) else 0
+		if la != lb:
+			return la < lb
 		if a["dist"] != b["dist"]:
 			return a["dist"] < b["dist"]
+		if a.has("axis") and b.has("axis") and a["axis"] != b["axis"]:
+			return a["axis"] < b["axis"]   ## two pins on one anchor: the one the press is on (see the landmark hits above)
 		return a["_ord"] < b["_ord"])
 	for h in hits:
 		h.erase("_ord")
+		h.erase("axis")
 	return hits
 
 

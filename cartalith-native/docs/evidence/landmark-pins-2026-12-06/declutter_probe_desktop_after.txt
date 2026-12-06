@@ -1,0 +1,148 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:282)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 46ed82a2eaba
+ERROR: Couldn't open directory at path "C:/cw/lmpin_drive/appdata_p/Godot/app_userdata/cartalith_drive_scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5385)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2844)
+form: desktop, viewport (1600, 900)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.5 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +1.2 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.7 s)
+[INFO cartalith-gen] [generate +1.3 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.9 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.7 s)
+[INFO cartalith-gen] [generate +1.9 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +2.0 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +2.0 s] civ: provinces (previous step 'civ: territory' took 0.1 s)
+[INFO cartalith-gen] [generate +2.0 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +2.0 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +2.0 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +2.0 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 2.0 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' table (settlement_points) (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn water and setback fields (previous step 'warm: markers' table (settlement_points)' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: table (every town's layout context) (previous step 'markers: bank index' took 0.0 s)
+[INFO cartalith-gen] warm finished in 1.3 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 243 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 692 ms on the main thread
+PASS a world generated
+DECL desktop landmarks=547 shown_fit=161 in_view=145 zoom=1.030 declutter=true
+shot real_desktop_fit.png
+PASS landmarks exist (547)
+PASS B1 shown places at fit 154 <= 160 (161 pins)
+PASS B1 pins in the visible window 145 <= 150
+PASS B1 shown at fit 161 >= 8 (the map is not blanked)
+DECL desktop worst_head_overlap=0.0000
+PASS B2 no two shown heads overlap (worst 0.0000)
+PASS B2b no shown tip lies on another shown head (0)
+FAIL B7 every hidden pin (342) has a conflicting shown pin of equal or higher rank (1 without)  
+PASS B8 no hidden pin is tilted by Ruling FA (0)
+PASS B3 hidden set identical under a 1 px rect pan
+PASS B3 hidden set identical under a 37,53 px rect pan
+PASS B3 hidden set identical after the live camera moved 1 px
+PASS some pin is hidden at the fit zoom (342)
+PASS B5 a selected pin is shown
+PASS B5 and hidden again once deselected
+PASS B5 a pin with a linked note is shown
+PASS B5 an un-noted twin stays hidden
+PASS B5b two clashing noted pins (7, 132) are both shown
+PASS B5 a user POI is hit at its head (index 0)
+PASS B6 hidden pin 7 is not picked at its own head (got -1)
+PASS B6 hits_at does not list the hidden pin
+DECL desktop shown_x2=293 (fit 162)
+PASS B4 2x zoom shows more pins (162 -> 293)
+PASS B2 at 2x too: no head overlap (0.0000)
+PASS B6 control: once shown (2x) pin 7 is picked at its head (got 7)
+PASS B4b law off: 2x zoom shows more pins (162 -> 293)
+DECL desktop shown_x4=395
+shot real_desktop_x4.png
+DECL desktop circles shown_landmarks=228 shown_settlements=16 worst_overlap=0.0000 declutter=true
+shot real_desktop_circles_fit.png
+DECL desktop circles_baseline landmarks=503 settlements=17 worst_overlap=0.9226
+PASS C1 Circles baseline overlaps (0.923) so there is something to thin
+PASS C1 Circles shows fewer marks than with the rule off (228+16 < 503+17)
+PASS C1 Circles map is not blanked (228 landmarks, 16 settlements)
+FAIL C1 landmark set equals the independent walk (275 hidden vs 274)  
+PASS C1 settlement set equals the independent walk (1 hidden vs 1)
+PASS C2 no two shown Circles marks overlap (worst 0.0000)
+PASS C3 Circles hidden set identical under 1 px and 37,53 px pans
+PASS C4 some Circles landmark is hidden (275)
+PASS C4 a selected Circles landmark is shown
+PASS C4 and hidden again once deselected
+PASS C4 a noted Circles landmark is shown
+PASS C4 and hidden again once the note is gone
+PASS C5 hidden Circles landmark 7 is not picked at its centre (got -1)
+PASS C5 hits_at does not list the hidden Circles landmark
+PASS C5 control: once selected the same point picks it (got 7)
+PASS C4 every capital settlement is shown in Circles (6 capitals)
+PASS C5 the plan draws all 1 thinned settlements as dots (0 not)
+PASS C5 and no shown settlement disc as a dot (0)
+PASS C5 a thinned Circles settlement is not picked at its centre (got -1)
+PASS C5 hits_at does not list the thinned Circles settlement
+FAIL C6 the Pins set differs from the Circles set (342 vs 275) and equals its own walk  
+PASS C6 and back to Circles gives the Circles set again
+PASS X0 the export copy builds ()
+DECL desktop export_pins px=2048 landmarks=140/547 settlements=173/243 worst_overlap=1.0000 declutter=true
+shot real_desktop_export_pins.png
+DECL desktop export_pins_baseline landmarks=503 settlements=243
+PASS X1 [pins] the export thins (140+173 < 503+243)
+PASS X1 [pins] the export is not blanked (140 landmarks, 173 settlements)
+FAIL X1 [pins] landmark set equals the independent walk  
+FAIL X1 [pins] settlement set equals the independent walk  
+FAIL X2 [pins] no two shown export marks overlap (worst 1.0000)  
+PASS X3 [pins] the export set is the same under a pan of the rect
+PASS X4 [pins] the export draws all 70 thinned settlements as dots (0 not)
+PASS X6 [pins] an export landmark head takes no screen floor (29.36)
+PASS X0 the export copy builds ()
+DECL desktop export_circles px=2048 landmarks=199/547 settlements=199/243 worst_overlap=0.0057 declutter=true
+shot real_desktop_export_circles.png
+DECL desktop export_circles_baseline landmarks=503 settlements=243
+PASS X1 [circles] the export thins (199+199 < 503+243)
+PASS X1 [circles] the export is not blanked (199 landmarks, 199 settlements)
+FAIL X1 [circles] landmark set equals the independent walk  
+FAIL X1 [circles] settlement set equals the independent walk  
+FAIL X2 [circles] no two shown export marks overlap (worst 0.0057)  
+PASS X3 [circles] the export set is the same under a pan of the rect
+PASS X4 [circles] the export draws all 44 thinned settlements as dots (0 not)
+PASS X6 [circles] an export landmark head takes no screen floor (29.36)
+== done: 9 failed ==
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

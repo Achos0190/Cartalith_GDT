@@ -19,6 +19,10 @@ extends Node
 ##   B8  Ruling FA tilts only shown pins (a hidden pin never tilts a neighbour)
 ##   B5b two noted pins that clash are BOTH shown (the always-keep set is never thinned by its own members)
 ##   B4b with the zoom law off, 2x still shows more pins (the cache key carries the zoom itself)
+## Rule 3 (2026-12-06): landmarks on ONE cell never thin each other (a Monument on its Historic battlefield; Ruling FA tilts
+## them into a heart). So B1 counts PLACES (distinct shown cells), and B2, B7, C2, X2 and `_brute` leave same-cell landmark
+## pairs out (`_same_cell`, its literal rule restated here). A mutant that drops the rule shows as fewer shown pins and as
+## `_brute` disagreeing with the overlay.
 ##   B6  a hidden pin is not picked at its own head; the same point picks it once it is shown (positive control)
 ##
 ## 2026-11-16: the Circles style and the export (the leftovers of CL-12 and `92a63f48`), each against `_brute`, an O(n^2) restatement
@@ -88,16 +92,16 @@ func _shown(ov, rect: Rect2) -> Array:
 	return out
 
 
-## How many of `idx` have their tip inside the host's visible rectangle (what the user actually sees).
+## How many PLACES (distinct cells, rule 3) of `idx` have their tip inside the host's visible rectangle (what the user sees).
 func _in_view(ov, host, idx: Array, rect: Rect2) -> int:
 	var vr: Rect2 = host.get_global_rect()
-	var n := 0
+	var cells := {}
 	for i in idx:
 		var lm: Dictionary = ov._landmarks[i]
 		var tip: Vector2 = ov._cell_to_screen(Vector2(float(lm["x"]), float(lm["y"])), rect)
 		if vr.has_point(ov.get_global_transform() * tip):
-			n += 1
-	return n
+			cells[Vector2i(int(lm["x"]), int(lm["y"]))] = true
+	return cells.size()
 
 
 ## Worst head overlap fraction among `idx`, on the canonical rect (the rule's own frame): 1 - dist/(ra+rb), clamped at 0.
@@ -108,10 +112,12 @@ func _worst_overlap(ov, idx: Array, rect: Rect2) -> float:
 		var lm: Dictionary = ov._landmarks[i]
 		var r: float = ov._landmark_pin_r(lm)
 		var tip: Vector2 = ov._cell_to_screen(Vector2(float(lm["x"]), float(lm["y"])), canon)
-		heads.append([tip + Vector2(0.0, -ov.PinMarker.STEM_RATIO * r), r])
+		heads.append([tip + Vector2(0.0, -ov.PinMarker.STEM_RATIO * r), r, Vector2i(int(lm["x"]), int(lm["y"]))])
 	var worst := 0.0
 	for a in heads.size():
 		for b in range(a + 1, heads.size()):
+			if heads[a][2] == heads[b][2]:
+				continue   ## rule 3: one cell's pair tilts into a heart
 			var d: float = (heads[a][0] as Vector2).distance_to(heads[b][0])
 			var rr: float = float(heads[a][1]) + float(heads[b][1])
 			worst = maxf(worst, 1.0 - d / rr)
@@ -166,6 +172,8 @@ func _clashers(ov, i: int, pool: Array, rect: Rect2) -> Array:
 	var ha := ta + Vector2(0.0, -ov.PinMarker.STEM_RATIO * ra)
 	for j in pool:
 		var lb: Dictionary = ov._landmarks[j]
+		if int(lb["x"]) == int(la["x"]) and int(lb["y"]) == int(la["y"]):
+			continue   ## rule 3: a pin on its own cell never thins it
 		var rb: float = ov._landmark_pin_r(lb)
 		var tb: Vector2 = ov._cell_to_screen(Vector2(float(lb["x"]), float(lb["y"])), canon)
 		var hb := tb + Vector2(0.0, -ov.PinMarker.STEM_RATIO * rb)
@@ -190,7 +198,7 @@ func _marks(ov, rect: Rect2, circles: bool, hidden_lm: Dictionary, hidden_st: Di
 			var r: float = ov._landmark_radius(lm) if circles else ov._landmark_pin_r(lm)
 			var tip: Vector2 = ov._cell_to_screen(Vector2(float(lm.get("x", 0)), float(lm.get("y", 0))), canon)
 			var head := tip if circles else tip + Vector2(0.0, -ov.PinMarker.STEM_RATIO * r)
-			out.append({"kind": "lm", "i": i, "tip": tip, "head": head, "r": r,
+			out.append({"kind": "lm", "i": i, "tip": tip, "head": head, "r": r, "cell": Vector2i(int(lm["x"]), int(lm["y"])),
 				"forced": i == ov._lm_pinned or ov.landmark_has_note(i)})
 	if ov._show_settlements:
 		for i in ov._settlements.size():
@@ -210,6 +218,8 @@ func _marks(ov, rect: Rect2, circles: bool, hidden_lm: Dictionary, hidden_st: Di
 
 ## True when marks `a` and `b` conflict by the rule's LITERAL constants (not the overlay's).
 func _conflict(a: Dictionary, b: Dictionary, circles: bool) -> bool:
+	if _same_cell(a, b):
+		return false   ## rule 3
 	var ra: float = a["r"]
 	var rb: float = b["r"]
 	if circles:
@@ -251,6 +261,8 @@ func _worst(ov, rect: Rect2, circles: bool) -> float:
 		for b in range(a + 1, shown.size()):
 			var ma: Dictionary = shown[a]
 			var mb: Dictionary = shown[b]
+			if _same_cell(ma, mb):
+				continue   ## rule 3: one cell's pair tilts (pins) or slides (circles) apart
 			var rr: float = float(ma["r"]) + float(mb["r"])
 			worst = maxf(worst, 1.0 - (ma["head"] as Vector2).distance_to(mb["head"]) / rr)
 			if not circles:
@@ -563,7 +575,10 @@ func _ready() -> void:
 	_ok("landmarks exist (%d)" % n_all, n_all > 40)
 	## B1
 	var cap: int = SHOWN_MAX[_form]
-	_ok("B1 shown at fit %d <= %d" % [shown_fit.size(), cap], shown_fit.size() <= cap)
+	var places := {}   ## rule 3: a cell's pair is one place on the map
+	for a in shown_fit:
+		places[Vector2i(int(ov._landmarks[a]["x"]), int(ov._landmarks[a]["y"]))] = true
+	_ok("B1 shown places at fit %d <= %d (%d pins)" % [places.size(), cap, shown_fit.size()], places.size() <= cap)
 	var vcap: int = VIEW_MAX[_form]
 	var inv := _in_view(ov, host, shown_fit, rect)
 	_ok("B1 pins in the visible window %d <= %d" % [inv, vcap], inv <= vcap)
@@ -739,3 +754,8 @@ func _ready() -> void:
 	await _export_leg(ov, host, false, "circles", 2048)
 	_p("== done: %d failed ==" % _fails)
 	get_tree().quit(1 if _fails > 0 else 0)
+
+
+## Rule 3's literal restatement: two LANDMARK marks on the same grid cell (settlements never share it).
+func _same_cell(a: Dictionary, b: Dictionary) -> bool:
+	return a.has("cell") and b.has("cell") and a["cell"] == b["cell"]
