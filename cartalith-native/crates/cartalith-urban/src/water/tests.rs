@@ -898,3 +898,103 @@ fn dry_rejects_a_segment_that_runs_along_the_channel() {
     }
     assert!(accepted > 0, "some inland offset of this span must come back dry");
 }
+
+/// A real-water river site for Ruling JE's [`crate::water::drawn_edge`] tests: a 77 x 57 raster of 22 m cells (a
+/// 1 694 x 1 254 m box), a river line 24 m wide down x = 1 500 (vertices at y = 5 + 50 k), its 22 m raster band
+/// 23 m either side of the centreline, no sea.
+fn je_site() -> Site {
+    let (mw, mh) = (77usize, 57usize);
+    let mask: Vec<u8> = (0..mw * mh).map(|k| u8::from((((k % mw) as f64 + 0.5) * 22.0 - 1500.0).abs() <= 23.0)).collect();
+    let water = crate::site::WaterCtx {
+        dt: crate::site::chamfer(&mask, mw, mh),
+        mask,
+        mw,
+        mh,
+        cell_m: 22.0,
+        river_path: Some((0..=24).map(|k| Vec2::new(1500.0, 5.0 + k as f64 * 50.0)).collect()),
+        river_width_m: Some(24.0),
+        river_order: 3.0,
+        sea_lake_cells: 0.0,
+        open_water: Some(vec![0u8; mw * mh]),
+    };
+    build_site(7, 1694.0, 1254.0, "river", SiteOpts { water: Some(water), ..Default::default() })
+}
+
+/// Protects Ruling JE (a) (`crate::water::drawn_edge`'s narrower case, owner 2026-12-06): where the map draws the
+/// river narrower than the town's line (a stroke 8 m wide down the 24 m line, as the owner's 532187 #5 draws 140 m
+/// of a 385 m line), the quay stands 4 m past the drawn edge on the market's side for any river port, moved or not:
+/// the walk from the centreline leaves the stroke at 6 m (2 m steps past its 4 m half width), so the quay is at
+/// 10 m, inside the line's 12 m half width (the piers' reach given as 5.9 m, under the 6 m gap). A drawn river
+/// beside the line, behind its centreline from the market, gives its edge behind the centreline. A gap no larger than
+/// the piers' reach (6 m), a stroke as wide as the line, a drawn river more than the line's width behind the
+/// centreline, a second stroke where the quay would stand, or one between the quay and the market leaves the reference's quay (`None`). A dropped narrower
+/// case or pier-reach test, a walk not bounded by the half width, or a dropped market-bank test turns this red.
+#[test]
+fn a_river_drawn_narrower_than_the_line_puts_the_quay_at_its_edge() {
+    use crate::water::drawn_edge;
+    let site = je_site();
+    let (c, n, market) = (Vec2::new(1500.0, 605.0), Vec2::new(-1.0, 0.0), Vec2::new(850.0, 625.0));
+    let line = |w: f64| (Vec2::new(1500.0, -50.0), Vec2::new(1500.0, 1300.0), w);
+    for moved in [false, true] {
+        let got = drawn_edge(&site, &[line(8.0)], c, n, market, moved, 5.9).expect("a narrower drawn river gives an edge");
+        assert_eq!((got.0.x, got.0.y, got.1, got.2), (-1.0, 0.0, 6.0, 10.0), "moved {moved}: the quay 4 m past the drawn edge, along the normal");
+    }
+    assert_eq!(drawn_edge(&site, &[line(8.0)], c, n, market, true, 6.0), None, "the reference's piers reach the drawn water: the reference");
+    assert_eq!(drawn_edge(&site, &[line(24.0)], c, n, market, false, 0.0), None, "a stroke as wide as the line: the reference");
+    // A drawn river beside the line, behind the centreline from the market: 16 m east of it (cover from x 1 516), the
+    // walk goes back to its edge at 14 m and the quay stands 4 m in front of it, still east of the centreline.
+    let beside = drawn_edge(&site, &[(Vec2::new(1520.0, -50.0), Vec2::new(1520.0, 1300.0), 8.0)], c, n, market, false, 0.0).expect("a drawn river beside the line gives an edge");
+    assert_eq!((beside.1, beside.2), (-14.0, -10.0), "the edge behind the centreline");
+    assert_eq!(drawn_edge(&site, &[(Vec2::new(1520.0, -50.0), Vec2::new(1520.0, 1300.0), 8.0)], c, n, market, false, 26.0), None, "the piers reach the drawn river behind the centreline (gap 26 m): the reference");
+    assert_eq!(drawn_edge(&site, &[(Vec2::new(1540.0, -50.0), Vec2::new(1540.0, 1300.0), 8.0)], c, n, market, false, 0.0), None, "a drawn river more than the line's width behind it: the reference");
+    assert_eq!(drawn_edge(&site, &[line(8.0), (Vec2::new(1490.0, -50.0), Vec2::new(1490.0, 1300.0), 2.0)], c, n, market, false, 0.0), None, "a stroke where the quay would stand: the reference");
+    assert_eq!(drawn_edge(&site, &[line(8.0), (Vec2::new(1200.0, -50.0), Vec2::new(1200.0, 1300.0), 30.0)], c, n, market, false, 0.0), None, "a drawn river between quay and market: the reference");
+}
+
+/// Protects Ruling JE (b) (`crate::water::drawn_edge`'s junction fallback, owner 2026-12-06): a moved port at a
+/// junction, the trunk drawn 100 m wide down the line and a tributary 60 m wide drawn west from the port along its
+/// normal, with the market at (1 300, 700) in the corner south of the tributary. Along the normal the walk runs down
+/// the tributary (JD kept the reference's quay in drawn water, as seed 483920's #216). Of the 32 directions the
+/// nearest quay on the market's bank is at 146.25 degrees (toward the corner where the trunk's bank, 50 m out, meets
+/// the tributary's, 30 m out): the walk leaves both strokes at 62 m and the quay stands at 66 m (157.5 degrees gives
+/// 84 m, 135 degrees 76 m; directions north of the tributary are not on the market's bank, south along the trunk run
+/// along it). A port not moved keeps the reference (the wider case and the fallback are a moved port's only). A
+/// dropped fallback, a fallback for ports not moved, or the farthest quay taken instead of the nearest turns this red.
+#[test]
+fn a_moved_port_at_a_junction_takes_the_nearest_drawn_bank_on_the_markets_side() {
+    use crate::water::drawn_edge;
+    let site = je_site();
+    let (c, n, market) = (Vec2::new(1500.0, 605.0), Vec2::new(-1.0, 0.0), Vec2::new(1300.0, 700.0));
+    let strokes = [(Vec2::new(1500.0, -50.0), Vec2::new(1500.0, 1300.0), 100.0), (Vec2::new(1500.0, 605.0), Vec2::new(1100.0, 605.0), 60.0)];
+    let (d, e, q) = drawn_edge(&site, &strokes, c, n, market, true, 13.0).expect("the junction port gets a drawn edge");
+    let a = 146.25f64.to_radians();
+    assert!((d.x - a.cos()).abs() < 1e-12 && (d.y - a.sin()).abs() < 1e-12, "the 146.25 degree direction: {d:?}");
+    assert_eq!((e, q), (62.0, 66.0), "edge where the walk leaves both strokes, quay 4 m past");
+    let at = c + d * q;
+    assert!(strokes.iter().all(|s| crate::geom::dist_pt_seg(at, s.0, s.1) > s.2 / 2.0), "the quay on drawn-dry ground: {at:?}");
+    assert_eq!(drawn_edge(&site, &strokes, c, n, market, false, 13.0), None, "a port not moved: the reference");
+}
+
+/// Protects Rulings JE (a) and (b)'s `keep_quay_points`: with two points at the drawn edge (`found`) only those stay,
+/// in all three lists in step, whatever `ref_ok` says; with fewer than two at the edge, the reference points on the
+/// market's bank stay and those across a drawn river go, if two or more stay; with one on the bank, or every point
+/// fine, every point stands. A dropped filter, a filter on one point, or `found` not preferred turns this red.
+#[test]
+fn a_quay_keeps_its_points_at_the_drawn_edge_or_on_the_markets_bank() {
+    use crate::water::keep_quay_points;
+    let pts = |n: usize| (0..n).map(|k| Vec2::new(k as f64, 0.0)).collect::<Vec<_>>();
+    let xs = |v: &[Vec2]| v.iter().map(|p| p.x).collect::<Vec<_>>();
+    let run = |found: &[bool], ok: &[bool]| {
+        let (mut a, mut b, mut c) = (pts(4), pts(4), pts(4));
+        keep_quay_points(found, ok, [&mut a, &mut b, &mut c]);
+        assert!(a == b && b == c, "the three lists in step");
+        xs(&a)
+    };
+    let t = true;
+    let f = false;
+    assert_eq!(run(&[f, t, t, f], &[t, t, t, f]), vec![1.0, 2.0], "the points at the drawn edge");
+    assert_eq!(run(&[f, t, f, f], &[f, t, t, f]), vec![1.0, 2.0], "one at the edge: the reference points on the market's bank");
+    assert_eq!(run(&[f, t, f, f], &[f, t, f, f]), vec![0.0, 1.0, 2.0, 3.0], "one on the bank: every point");
+    assert_eq!(run(&[t, t, t, t], &[t, t, t, t]), vec![0.0, 1.0, 2.0, 3.0], "all at the edge: every point");
+    assert_eq!(run(&[], &[]), vec![0.0, 1.0, 2.0, 3.0], "no strokes: every point");
+}

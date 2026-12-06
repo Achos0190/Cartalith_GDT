@@ -289,6 +289,10 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// v23 (2026-12-06, Ruling JD item 2) moves none of the eighteen: it acts only with `urban_port_near_market` on,
 /// which none of their fields carry; its path is pinned by `cartalith_urban`'s
 /// `a_moved_river_port_stands_at_the_drawn_river_edge`.
+/// v24 (2026-12-06, Ruling JE) moves none of the eighteen: it acts only with `urban_port_near_market` on, which none
+/// of their fields carry; its paths are pinned by `cartalith_urban`'s
+/// `a_river_port_stands_at_the_edge_of_a_river_drawn_narrower_than_its_line`,
+/// `a_moved_ports_quay_points_across_a_drawn_river_from_the_market_are_dropped` and the `drawn_edge` tests.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
@@ -296,7 +300,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
     let want: (u32, [(&str, &str); 18]) = (
-        23,
+        24,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -947,3 +951,4 @@ fn a_sea_quay_survives_the_freeze() {
     assert!(got.pt.dist(s.pt) <= 0.05);
     assert_eq!(back.harbour.as_ref().map(|h| h.piers.len()), l.harbour.as_ref().map(|h| h.piers.len()), "the river harbour is unchanged");
 }
+

@@ -214,7 +214,9 @@ pub struct SetbackCtx {
     /// `urban_port_near_market` (Ruling JA item 2): a river port of a town under [`PORT_MOVE_MAX_POP`] standing past
     /// [`HARBOUR_WALK_M`] from its market is moved to the market's own bank ([`port_near_market`]). Off: the
     /// reference's port, a little downstream of the bridge however far that is. With it, Ruling JD item 2: the moved
-    /// port's quay stands at the map's drawn river edge where that is wider (`crate::water::drawn_edge`).
+    /// port's quay stands at the map's drawn river edge where that is wider, or toward the market at a junction (Ruling
+    /// JE (b)); and Ruling JE (a): any river port's quay stands at the drawn edge on the market's side where the map
+    /// draws the river narrower than the town's line (`crate::water::drawn_edge`).
     pub port_near_market: bool,
     pub mw: usize,
     pub mh: usize,

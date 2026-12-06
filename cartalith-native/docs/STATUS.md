@@ -756,6 +756,27 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Ruling JE: quays at the drawn edge where the drawn river is narrower; junction ports on the market's bank (2026-12-06)
+
+- **Built.** Opus, by the owner's rule for town placement: the results are for the owner to judge.
+- **(a)** (`cartalith_urban::water::drawn_edge` / `walk_edge`; rides the hidden `urban_port_near_market`; rules
+  version 24, fixture hashes unchanged): any river port's quay stands 4 m past the map's drawn river edge on the
+  market's side where the map draws the river narrower than the town's line and the reference's piers would not
+  reach the drawn water; its quay streets are judged by the drawn strokes, a quay lane (`QUAY_LANE_PROV`) runs inland
+  to the town's dry ground, and a town where only this acted keeps it only where it houses all it did without it
+  (`generate`'s `ja_guard_share`). The owner's 532187 **#5** at 2 048: quay gap to the drawn water 97 -> 20 m, quay
+  streets 11 -> 13; B-FK1 with Ruling JD's count **1 of 5 -> 0 of 5** (#5's river port 93 -> 12 m).
+- **(b)**: a moved port whose quay is in drawn water or across a drawn river from the market takes the nearest drawn
+  bank on the market's side (32 directions); a quay keeps only its points at the drawn edge (`keep_quay_points`).
+  Seed 483920's #31, #82, #216 at 2 048: quay streets 0 -> 1, 2, 1, each on the market's bank.
+- Layouts that change against `main`: 15 of 246 and 5 of 43 at 2 048, 36 of 236 and 7 of 34 at 384; no market moves;
+  housed p10 unchanged on all four (100.0, 98.4, 98.8, 98.8). Census gates exit 0 in both arms.
+- **For the owner** (`OUTSTANDING_WORK.md`, "Ruling JE leftovers"): quay-street losses (the owner's #4 6 -> 0; seed
+  483920 #28, #51; at 384 #5 27 -> 15, #67 6 -> 2) and #5's quay drawn inside the City Viewer's 385 m river band.
+- `COASTAL_SETBACK_RESEARCH.md` §9.13; frames (opened), plots, tables, gates, 26 named mutants, all killed:
+  `docs/evidence/coastal-setback-je-2026-12-06/`. Verified on the tree rebased onto `main` at `6b94341d`:
+  `cargo test --workspace --no-fail-fast -j 4`, 303 result lines, 0 failed.
+
 ### Ruling JD: B-FK1 counts the river port where the sea is across the river; moved ports go to the drawn river edge (2026-12-06)
 
 - **Built.** Opus, by the owner's rule for town placement: the results are for the owner to judge.

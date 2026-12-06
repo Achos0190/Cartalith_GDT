@@ -1093,3 +1093,72 @@ river line is wider than the river the map draws, so its quay stands 93 m inland
 covers only the opposite case (the drawn river wider than the line). (b) Item 2 keeps the reference's quay, still in
 drawn water with no street, where the drawn edge is not on the market's bank or the walk runs along a stroke (seed
 483920's #31, #82 and #216 at 2 048 are such ports at a junction).
+
+### 9.13 Ruling JE: quays at the drawn edge where the drawn river is narrower, and junction ports (2026-12-06)
+
+Owner, Ruling JE (section 9.12's two leftovers): (a) a river port's quay also moves to the drawn river edge where the
+map draws the river narrower than the town's own river line (the owner's 532187 #5); (b) junction ports (seed
+483920's #31, #82, #216) are fixed by finding the right bank instead of keeping the old quay. Behind the existing
+hidden `urban_port_near_market`; rules version 24; Opus, by the owner's rule for town placement: the results are for
+the owner to judge. Evidence: `cartalith-native/docs/evidence/coastal-setback-je-2026-12-06/`.
+
+**The rule** (`cartalith_urban::water::drawn_edge` and `walk_edge`, called from `harbour_at` for every river port when
+the switch hands it the map's drawn strokes; `keep_quay_points`; `generate`'s `ja_guard_share`):
+
+- **(a), any river port, moved or not.** Where the reference quay point (half the line's width plus 4 m out, on the
+  market's side) is under no drawn stroke, the walk from the centreline finds the drawn edge (forward while the
+  centreline is under a stroke, or back to the drawn water where the centreline itself is drawn dry, at most the
+  line's width) and the quay stands 4 m past it. It acts only where the reference's own piers (13 m here, 0.55 of the
+  width up to 13 m, times the harbour scale's root) would not reach the drawn water: without that test 103 of 246
+  towns on seed 483920 at 2 048 moved by a few metres, because the town's line is drawn a few metres wider than the
+  map's river almost everywhere. The quay then stands inside the town's own river band, which the town's water test
+  calls water by construction, so its quay streets are judged by the drawn strokes (`map_dry`), a quay lane runs
+  inland to the town's first dry ground where the harbour road to the market starts (`QUAY_BAND_PROV`,
+  `QUAY_LANE_PROV`), and the wet-quay sweep keeps both.
+- **(b), a moved port.** Where its reference quay point is not on the market's bank (in drawn water, or across a
+  drawn river from the market) and the walk along the normal finds no edge (it runs along a tributary, or ends on the
+  trunk's far bank), the nearest drawn bank on the market's bank is taken over 32 directions (the first build's single
+  direction toward the market drew #31's quay into a 1 m stub at a market that stands at the drawn edge).
+- **One quay, not a comb.** A quay keeps only its shore points at the drawn edge where two or more found it, else
+  only its reference points on the market's bank where two or more are (the first builds drew #5's quay alternately at
+  the drawn edge and 170 m inland, and #82's from the bank by the market out across the trunk).
+- **Housing.** A town where only (a) acted is laid out again with the switch off and keeps the rule's layout only
+  where it houses the whole of that layout's people or its target, whichever is less (share 1, a labelled judgement:
+  the rule moves a quay and nothing else). Measured without it: the owner's 532187 #11 at 2 048 (a town of 1 868
+  whose far port, 500 m off across the river, moved to its own bank) housed 1 804 against 2 148 and took the world's
+  housed p10 from 98.4 to 98.3 %. With it #11 keeps Ruling JD's layout.
+
+**Measured** (`on` against `main` before JE, `base`; every changed town also differs from the build with the switch
+forced off; `je_table.txt`, `compare_je.txt`):
+
+| | 483920 at 2 048 | owner's 532187 at 2 048 | 483920 at 384 | 532187 at 384 |
+|---|---|---|---|---|
+| Layouts that change | 15 of 246 | 5 of 43 | 36 of 236 | 7 of 34 |
+| ... of them the switch-off layout (housing guard) | none | none | 1 (#145) | 1 (#10) |
+| ... of the changed towns, quay gap to the drawn water over 0 m, before -> after | 7 -> 1 | 3 -> 1 | 24 -> 2 | 4 -> 1 |
+| Housed p10, % | 100.0 -> 100.0 | 98.4 -> 98.4 | 98.8 -> 98.8 | 98.8 -> 98.8 |
+| Markets moved | 0 | 0 | 0 | 0 |
+
+(The quay gap is the nearest sample, every 4 m, of the quay line and piers to the dump's drawn sea, lake or river
+cells at 8 m.) The named towns at 2 048: the owner's **#5** quay gap 97 -> 20 m on the dump's lattice (the census's own
+measure, below, 12 m), quay streets 11 -> 13 along the drawn edge with its lane up to the town; seed 483920's **#31**
+quay streets 0 -> 1, **#82** 0 -> 2, **#216** 0 -> 1, each quay on the market's bank of the drawn river by its market.
+Losses, for the owner: the owner's **#4** (a moved hamlet) has its quay at the drawn edge but quay streets 6 -> 0
+(housed 499 -> 400 of 400); seed 483920's #28 4 -> 2 and #51 6 -> 4; at 384 seed 483920's capital #5 27 -> 15 and
+hamlet #67 6 -> 2.
+
+**B-FK1** (`cs0_hazard_census`, `cs0/`): seed 483920 unchanged (1 of 10 as restated, 0 of 10 with Ruling JD's count);
+the owner's 532187 **1 of 5 -> 0 of 5** with Ruling JD's count: #5's river port now 12 m from the drawn water (93 m
+before). The town census gates (`_towncensus_probe.gd`, `gates/`: seed 483920 at 2 048 x 1 536 and the owner's world, the
+switch forced off and on) exit 0 in all four runs and read housed p10 100.0 and 98.4 % in both arms, with 0 buildings
+in water and 0 street edges over the drawn river.
+
+**Frames** (`tools/town_bank_drive.gd` in the real shell, desktop, `frames/`; opened): with the switch on, #31's, #82's
+and #216's piers stand at their own bank by the market in the City Viewer; #5's quay and lane stand inside the river
+the City Viewer draws at the town's own 385 m line (with the switch off its quay ran along that river's edge); the
+map at x4 and x16 draws the marker, not the plan. Each run reads the drive's Ruling HM marker checks red for #31, #82
+and #5 in both arms, so not this rule's.
+
+**For the owner.** In the City Viewer the town draws its river at its own line's width (385 m for #5), so #5's quay
+at the drawn edge draws inside the City Viewer's river; on the map it stands at the drawn water. The quay-street
+losses above.

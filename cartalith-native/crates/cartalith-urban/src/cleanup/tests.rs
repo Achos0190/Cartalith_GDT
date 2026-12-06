@@ -1443,6 +1443,24 @@ fn a_quay_carried_into_the_water_goes_in_the_wet_quay_sweep() {
     assert_eq!((live(&g, "dry quay"), live(&g, "dipping quay"), live(&g, "in the water")), (1, 0, 1));
 }
 
+/// Protects Ruling JE (a)'s exemption in `sweep_wet_quays`, on the same 100 m river: a quay and its lane laid
+/// at the map's drawn river edge inside the town's own river band (`QUAY_BAND_PROV`, `QUAY_LANE_PROV`) stand in what
+/// the town calls water by construction and stay, while a plain quay in the same water goes. MUTATION: the two
+/// provenance tests dropped kill the band quay and its lane.
+#[test]
+fn a_quay_at_the_drawn_edge_inside_the_band_stays_in_the_wet_quay_sweep() {
+    let mut site = build_site(7, 1700.0, 1250.0, "river", SiteOpts::default());
+    site.river = vec![Vec2::new(0.0, 600.0), Vec2::new(850.0, 600.0), Vec2::new(1700.0, 600.0)];
+    site.river_w = 100.0;
+    let mut g = Graph::new();
+    g.add_street(100.0, 580.0, 400.0, 580.0, "quay", 7.0, 0, crate::water::QUAY_BAND_PROV);
+    g.add_street(250.0, 580.0, 250.0, 530.0, "quay", 6.0, 0, crate::water::QUAY_LANE_PROV);
+    g.add_street(900.0, 580.0, 1000.0, 580.0, "quay", 7.0, 0, "plain quay");
+    let live = |g: &Graph, why: &str| g.edges.iter().filter(|e| e.alive && e.prov == why).count();
+    assert_eq!(sweep_wet_quays(&site, &mut g), 1);
+    assert_eq!((live(&g, crate::water::QUAY_BAND_PROV), live(&g, crate::water::QUAY_LANE_PROV), live(&g, "plain quay")), (2, 1, 0));
+}
+
 // ------------------------------------------------- the generate() ordering --
 
 /// **The runtime seam between milestones 9 and 11, walked in `generate()`'s own

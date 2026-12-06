@@ -1,0 +1,29 @@
+CONTROL cartalith-civ --lib -- town_freeze -> GREEN
+CONTROL cartalith-urban --lib -- generate::tests:: water::tests:: cleanup::tests:: -> GREEN
+market_side_not_taken -> KILLED
+pier_reach_zero -> KILLED
+band_quay_judged_by_town_water -> KILLED
+band_lane_dropped -> KILLED
+band_lane_land_search_dropped -> KILLED
+sweep_exemption_dropped -> KILLED
+strokes_only_for_moved_ports -> KILLED
+rules_version_23 -> KILLED
+farthest_bank_taken -> KILLED
+narrow_quay_not_past_edge -> KILLED
+market_bank_test_dropped -> KILLED
+junction_fallback_dropped -> KILLED
+fallback_for_unmoved_ports -> KILLED
+fallback_where_reference_on_bank -> KILLED
+market_bank_walk_skips_line -> KILLED
+back_walk_dropped -> KILLED
+back_walk_unbounded_width -> KILLED
+narrower_case_dropped -> KILLED
+pier_reach_test_dropped -> KILLED
+back_walk_pier_test_dropped -> KILLED
+edge_points_not_preferred -> KILLED
+points_kept_with_one -> KILLED
+far_bank_points_kept -> KILLED
+filter_dropped -> KILLED
+guard_trigger_dropped -> KILLED
+guard_share_setback -> KILLED
+TOTAL 26 killed 26 not killed []

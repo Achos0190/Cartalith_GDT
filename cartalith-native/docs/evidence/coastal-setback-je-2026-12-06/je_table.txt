@@ -1,0 +1,67 @@
+w483920_2048.jsonl: 15 of 246 towns change
+  #0 capital pop 20000 riverthrough: quay streets 13 -> 13; quay gap to drawn water 54 -> 0 m; housed 11799 -> 12038; buildings 2377 -> 2430
+  #13 village pop 520 river: quay streets 4 -> 6; quay gap to drawn water 0 -> 0 m; housed 520 -> 520; buildings 106 -> 192
+  #17 hamlet pop 400 riverthrough: quay streets 4 -> 4; quay gap to drawn water 35 -> 0 m; housed 400 -> 400; buildings 154 -> 199
+  #28 hamlet pop 400 river: quay streets 4 -> 2; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 167 -> 171
+  #31 hamlet pop 400 river: quay streets 0 -> 1; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 135 -> 146
+  #39 hamlet pop 400 river: quay streets 0 -> 7; quay gap to drawn water 10 -> 0 m; housed 400 -> 400; buildings 170 -> 154
+  #48 hamlet pop 400 river: quay streets 2 -> 2; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 136 -> 137
+  #51 hamlet pop 400 river: quay streets 6 -> 4; quay gap to drawn water 67 -> 11 m; housed 400 -> 400; buildings 129 -> 92
+  #68 hamlet pop 400 river: quay streets 6 -> 5; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 176 -> 156
+  #72 hamlet pop 400 river: quay streets 3 -> 8; quay gap to drawn water 10 -> 0 m; housed 374 -> 400; buildings 77 -> 98
+  #82 hamlet pop 400 river: quay streets 0 -> 2; quay gap to drawn water 0 -> 0 m; housed 385 -> 400; buildings 133 -> 115
+  #110 hamlet pop 400 river: quay streets 5 -> 5; quay gap to drawn water 19 -> 0 m; housed 400 -> 400; buildings 163 -> 158
+  #150 hamlet pop 400 riverthrough: quay streets 1 -> 3; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 184 -> 190
+  #205 hamlet pop 400 river: quay streets 7 -> 7; quay gap to drawn water 6 -> 0 m; housed 400 -> 400; buildings 80 -> 108
+  #216 hamlet pop 400 river: quay streets 0 -> 1; quay gap to drawn water 0 -> 0 m; housed 452 -> 400; buildings 87 -> 128
+w532187_2048.jsonl: 5 of 43 towns change
+  #4 hamlet pop 400 river: quay streets 6 -> 0; quay gap to drawn water 0 -> 0 m; housed 499 -> 400; buildings 163 -> 165
+  #5 city pop 9187 riverthrough: quay streets 11 -> 13; quay gap to drawn water 97 -> 20 m; housed 11060 -> 10754; buildings 2428 -> 2309
+  #6 hamlet pop 400 river: quay streets 1 -> 1; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 162 -> 166
+  #19 hamlet pop 400 river: quay streets 5 -> 6; quay gap to drawn water 10 -> 0 m; housed 400 -> 400; buildings 144 -> 131
+  #23 village pop 495 riverthrough: quay streets 4 -> 7; quay gap to drawn water 10 -> 0 m; housed 499 -> 499; buildings 165 -> 162
+w483920_384.jsonl: 36 of 236 towns change
+  #5 capital pop 20000 river: quay streets 27 -> 15; quay gap to drawn water 35 -> 0 m; housed 23223 -> 23982; buildings 5145 -> 5331
+  #6 capital pop 20000 riverthrough: quay streets 20 -> 20; quay gap to drawn water 54 -> 0 m; housed 21793 -> 22630; buildings 4614 -> 4906
+  #7 hamlet pop 400 river: quay streets 6 -> 8; quay gap to drawn water 10 -> 0 m; housed 400 -> 400; buildings 135 -> 159
+  #9 capital pop 20000 river: quay streets 16 -> 18; quay gap to drawn water 27 -> 0 m; housed 21226 -> 21512; buildings 4446 -> 4654
+  #19 hamlet pop 400 river: quay streets 2 -> 8; quay gap to drawn water 10 -> 0 m; housed 400 -> 400; buildings 172 -> 164
+  #26 hamlet pop 400 river: quay streets 8 -> 8; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 126 -> 127
+  #36 hamlet pop 400 river: quay streets 1 -> 12; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 159 -> 125
+  #40 hamlet pop 400 river: quay streets 6 -> 7; quay gap to drawn water 46 -> 0 m; housed 400 -> 400; buildings 129 -> 143
+  #42 hamlet pop 400 river: quay streets 0 -> 0; quay gap to drawn water 0 -> 0 m; housed 307 -> 395; buildings 116 -> 155
+  #43 hamlet pop 400 river: quay streets 5 -> 4; quay gap to drawn water 36 -> 0 m; housed 400 -> 400; buildings 162 -> 146
+  #56 hamlet pop 400 river: quay streets 5 -> 4; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 117 -> 136
+  #60 hamlet pop 400 river: quay streets 6 -> 8; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 131 -> 103
+  #63 hamlet pop 400 river: quay streets 8 -> 10; quay gap to drawn water 7 -> 0 m; housed 442 -> 400; buildings 85 -> 143
+  #66 hamlet pop 400 river: quay streets 1 -> 9; quay gap to drawn water 20 -> 0 m; housed 400 -> 400; buildings 151 -> 154
+  #67 hamlet pop 400 river: quay streets 6 -> 2; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 147 -> 153
+  #68 hamlet pop 400 river: quay streets 4 -> 2; quay gap to drawn water 38 -> 0 m; housed 400 -> 395; buildings 138 -> 130
+  #75 hamlet pop 400 river: quay streets 6 -> 8; quay gap to drawn water 5 -> 0 m; housed 400 -> 400; buildings 149 -> 132
+  #76 hamlet pop 400 river: quay streets 5 -> 3; quay gap to drawn water 82 -> 0 m; housed 400 -> 400; buildings 150 -> 170
+  #81 hamlet pop 400 river: quay streets 0 -> 3; quay gap to drawn water 62 -> 0 m; housed 400 -> 400; buildings 137 -> 147
+  #84 hamlet pop 400 river: quay streets 7 -> 9; quay gap to drawn water 6 -> 0 m; housed 400 -> 400; buildings 131 -> 113
+  #86 hamlet pop 400 river: quay streets 7 -> 7; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 140 -> 122
+  #91 hamlet pop 400 river: quay streets 7 -> 6; quay gap to drawn water 41 -> 5 m; housed 400 -> 400; buildings 131 -> 177
+  #107 hamlet pop 400 river: quay streets 3 -> 2; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 146 -> 156
+  #108 hamlet pop 400 riverthrough: quay streets 1 -> 7; quay gap to drawn water 9 -> 0 m; housed 343 -> 395; buildings 119 -> 114
+  #113 hamlet pop 400 river: quay streets 6 -> 6; quay gap to drawn water 12 -> 0 m; housed 400 -> 400; buildings 126 -> 130
+  #122 hamlet pop 400 river: quay streets 0 -> 1; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 148 -> 163
+  #125 hamlet pop 400 riverthrough: quay streets 6 -> 6; quay gap to drawn water 8 -> 0 m; housed 416 -> 400; buildings 80 -> 118
+  #133 hamlet pop 400 river: quay streets 1 -> 7; quay gap to drawn water 19 -> 0 m; housed 400 -> 400; buildings 144 -> 143
+  #145 hamlet pop 400 river (= switch off: housing guard): quay streets 2 -> 1; quay gap to drawn water 66 -> 71 m; housed 400 -> 400; buildings 131 -> 130
+  #173 hamlet pop 400 river: quay streets 5 -> 5; quay gap to drawn water 45 -> 0 m; housed 400 -> 400; buildings 117 -> 168
+  #174 hamlet pop 400 river: quay streets 2 -> 6; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 154 -> 155
+  #185 hamlet pop 400 river: quay streets 0 -> 8; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 152 -> 141
+  #215 hamlet pop 400 river: quay streets 6 -> 8; quay gap to drawn water 20 -> 0 m; housed 400 -> 400; buildings 131 -> 155
+  #226 hamlet pop 400 river: quay streets 4 -> 6; quay gap to drawn water 33 -> 0 m; housed 400 -> 400; buildings 165 -> 178
+  #229 hamlet pop 400 river: quay streets 2 -> 6; quay gap to drawn water 30 -> 0 m; housed 338 -> 400; buildings 140 -> 160
+  #232 hamlet pop 400 river: quay streets 0 -> 6; quay gap to drawn water 0 -> 0 m; housed 400 -> 400; buildings 118 -> 120
+w532187_384.jsonl: 7 of 34 towns change
+  #9 hamlet pop 400 river: quay streets 4 -> 5; quay gap to drawn water 13 -> 0 m; housed 400 -> 400; buildings 141 -> 144
+  #10 hamlet pop 400 river (= switch off: housing guard): quay streets 10 -> 6; quay gap to drawn water 99 -> 98 m; housed 400 -> 400; buildings 110 -> 85
+  #20 village pop 640 river: quay streets 5 -> 5; quay gap to drawn water 0 -> 0 m; housed 640 -> 640; buildings 202 -> 249
+  #23 village pop 503 river: quay streets 0 -> 1; quay gap to drawn water 0 -> 0 m; housed 504 -> 504; buildings 197 -> 212
+  #26 hamlet pop 400 river: quay streets 2 -> 5; quay gap to drawn water 307 -> 0 m; housed 400 -> 400; buildings 168 -> 163
+  #28 town pop 2250 riverthrough: quay streets 0 -> 3; quay gap to drawn water 0 -> 0 m; housed 2298 -> 2465; buildings 530 -> 509
+  #31 hamlet pop 400 river: quay streets 8 -> 8; quay gap to drawn water 12 -> 0 m; housed 400 -> 400; buildings 110 -> 123

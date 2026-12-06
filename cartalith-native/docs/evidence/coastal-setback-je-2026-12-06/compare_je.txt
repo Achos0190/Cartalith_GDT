@@ -1,0 +1,75 @@
+w483920_2048.jsonl: seed 483920 2048x1311: settlements 246, laid 246
+  after against before: 15 towns differ [0, 13, 17, 28, 31, 39, 48, 51, 68, 72, 82, 110, 150, 205, 216]; all of them moved by urban_port_near_market (differ from pnmoff): True
+  housed p10 %: before 100.0 after 100.0 pnmoff 100.0
+  #0 capital pop_target 20000 site riverthrough: quay samples on water 0 of 73 -> 89 of 100; quay streets 13 -> 13; market->quay 469 -> 506 m; buildings 2377 -> 2430; housed 11799 -> 12038 of 20000; market moved 0.0 m
+  #13 village pop_target 520 site river: quay samples on water 28 of 28 -> 31 of 31; quay streets 4 -> 6; market->quay 309 -> 312 m; buildings 106 -> 192; housed 520 -> 520 of 520; market moved 0.0 m
+  #17 hamlet pop_target 400 site riverthrough: quay samples on water 0 of 21 -> 19 of 26; quay streets 4 -> 4; market->quay 165 -> 202 m; buildings 154 -> 199; housed 400 -> 400 of 400; market moved 0.0 m
+  #28 hamlet pop_target 400 site river: quay samples on water 20 of 30 -> 1 of 10; quay streets 4 -> 2; market->quay 309 -> 309 m; buildings 167 -> 171; housed 400 -> 400 of 400; market moved 0.0 m
+  #31 hamlet pop_target 400 site river: quay samples on water 11 of 11 -> 16 of 16; quay streets 0 -> 1; market->quay 103 -> 54 m; buildings 135 -> 146; housed 400 -> 400 of 400; market moved 0.0 m
+  #39 hamlet pop_target 400 site river: quay samples on water 25 of 25 -> 30 of 30; quay streets 0 -> 7; market->quay 343 -> 278 m; buildings 170 -> 154; housed 400 -> 400 of 400; market moved 0.0 m
+  #48 hamlet pop_target 400 site river: quay samples on water 86 of 86 -> 26 of 26; quay streets 2 -> 2; market->quay 334 -> 243 m; buildings 136 -> 137; housed 400 -> 400 of 400; market moved 0.0 m
+  #51 hamlet pop_target 400 site river: quay samples on water 20 of 20 -> 24 of 24; quay streets 6 -> 4; market->quay 343 -> 373 m; buildings 129 -> 92; housed 400 -> 400 of 400; market moved 0.0 m
+  #68 hamlet pop_target 400 site river: quay samples on water 20 of 20 -> 20 of 20; quay streets 6 -> 5; market->quay 288 -> 299 m; buildings 176 -> 156; housed 400 -> 400 of 400; market moved 0.0 m
+  #72 hamlet pop_target 400 site river: quay samples on water 19 of 23 -> 24 of 24; quay streets 3 -> 8; market->quay 489 -> 491 m; buildings 77 -> 98; housed 374 -> 400 of 400; market moved 0.0 m
+  #82 hamlet pop_target 400 site river: quay samples on water 11 of 11 -> 14 of 14; quay streets 0 -> 2; market->quay 96 -> 21 m; buildings 133 -> 115; housed 385 -> 400 of 400; market moved 0.0 m
+  #110 hamlet pop_target 400 site river: quay samples on water 16 of 20 -> 23 of 23; quay streets 5 -> 5; market->quay 258 -> 264 m; buildings 163 -> 158; housed 400 -> 400 of 400; market moved 0.0 m
+  #150 hamlet pop_target 400 site riverthrough: quay samples on water 21 of 21 -> 8 of 8; quay streets 1 -> 3; market->quay 437 -> 446 m; buildings 184 -> 190; housed 400 -> 400 of 400; market moved 0.0 m
+  #205 hamlet pop_target 400 site river: quay samples on water 33 of 35 -> 17 of 17; quay streets 7 -> 7; market->quay 234 -> 239 m; buildings 80 -> 108; housed 400 -> 400 of 400; market moved 0.0 m
+  #216 hamlet pop_target 400 site river: quay samples on water 11 of 11 -> 23 of 25; quay streets 0 -> 1; market->quay 45 -> 21 m; buildings 87 -> 128; housed 452 -> 400 of 400; market moved 0.0 m
+w532187_2048.jsonl: seed 532187 2048x1311: settlements 43, laid 43
+  after against before: 5 towns differ [4, 5, 6, 19, 23]; all of them moved by urban_port_near_market (differ from pnmoff): True
+  housed p10 %: before 98.4 after 98.4 pnmoff 98.4
+  #4 hamlet pop_target 400 site river: quay samples on water 93 of 104 -> 72 of 80; quay streets 6 -> 0; market->quay 335 -> 345 m; buildings 163 -> 165; housed 499 -> 400 of 400; market moved 0.0 m
+  #5 city pop_target 9187 site riverthrough: quay samples on water 0 of 57 -> 57 of 69; quay streets 11 -> 13; market->quay 406 -> 434 m; buildings 2428 -> 2309; housed 11060 -> 10754 of 9187; market moved 0.0 m
+  #6 hamlet pop_target 400 site river: quay samples on water 23 of 31 -> 5 of 12; quay streets 1 -> 1; market->quay 252 -> 252 m; buildings 162 -> 166; housed 400 -> 400 of 400; market moved 0.0 m
+  #19 hamlet pop_target 400 site river: quay samples on water 20 of 21 -> 21 of 21; quay streets 5 -> 6; market->quay 47 -> 57 m; buildings 144 -> 131; housed 400 -> 400 of 400; market moved 0.0 m
+  #23 village pop_target 495 site riverthrough: quay samples on water 0 of 42 -> 16 of 20; quay streets 4 -> 7; market->quay 194 -> 235 m; buildings 165 -> 162; housed 499 -> 499 of 495; market moved 0.0 m
+w483920_384.jsonl: seed 483920 384x288: settlements 236, laid 236
+  after against before: 36 towns differ [5, 6, 7, 9, 19, 26, 36, 40, 42, 43, 56, 60, 63, 66, 67, 68, 75, 76, 81, 84, 86, 91, 107, 108, 113, 122, 125, 133, 145, 173, 174, 185, 215, 226, 229, 232]; all of them moved by urban_port_near_market (differ from pnmoff): False
+  housed p10 %: before 98.8 after 98.8 pnmoff 96.2
+  #5 capital pop_target 20000 site river: quay samples on water 88 of 88 -> 94 of 94; quay streets 27 -> 15; market->quay 376 -> 399 m; buildings 5145 -> 5331; housed 23223 -> 23982 of 20000; market moved 0.0 m
+  #6 capital pop_target 20000 site riverthrough: quay samples on water 0 of 77 -> 102 of 102; quay streets 20 -> 20; market->quay 320 -> 326 m; buildings 4614 -> 4906; housed 21793 -> 22630 of 20000; market moved 0.0 m
+  #7 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 6 -> 8; market->quay 46 -> 59 m; buildings 135 -> 159; housed 400 -> 400 of 400; market moved 0.0 m
+  #9 capital pop_target 20000 site river: quay samples on water 73 of 73 -> 73 of 73; quay streets 16 -> 18; market->quay 288 -> 309 m; buildings 4446 -> 4654; housed 21226 -> 21512 of 20000; market moved 0.0 m
+  #19 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 2 -> 8; market->quay 501 -> 46 m; buildings 172 -> 164; housed 400 -> 400 of 400; market moved 0.0 m
+  #26 hamlet pop_target 400 site river: quay samples on water 25 of 25 -> 25 of 25; quay streets 8 -> 8; market->quay 26 -> 38 m; buildings 126 -> 127; housed 400 -> 400 of 400; market moved 0.0 m
+  #36 hamlet pop_target 400 site river: quay samples on water 100 of 100 -> 75 of 75; quay streets 1 -> 12; market->quay 24 -> 52 m; buildings 159 -> 125; housed 400 -> 400 of 400; market moved 0.0 m
+  #40 hamlet pop_target 400 site river: quay samples on water 25 of 25 -> 31 of 31; quay streets 6 -> 7; market->quay 53 -> 75 m; buildings 129 -> 143; housed 400 -> 400 of 400; market moved 0.0 m
+  #42 hamlet pop_target 400 site river: quay samples on water 13 of 13 -> 66 of 83; quay streets 0 -> 0; market->quay 915 -> 21 m; buildings 116 -> 155; housed 307 -> 395 of 400; market moved 0.0 m
+  #43 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 5 -> 4; market->quay 47 -> 77 m; buildings 162 -> 146; housed 400 -> 400 of 400; market moved 0.0 m
+  #56 hamlet pop_target 400 site river: quay samples on water 43 of 44 -> 44 of 44; quay streets 5 -> 4; market->quay 41 -> 49 m; buildings 117 -> 136; housed 400 -> 400 of 400; market moved 0.0 m
+  #60 hamlet pop_target 400 site river: quay samples on water 24 of 25 -> 25 of 25; quay streets 6 -> 8; market->quay 29 -> 41 m; buildings 131 -> 103; housed 400 -> 400 of 400; market moved 0.0 m
+  #63 hamlet pop_target 400 site river: quay samples on water 25 of 25 -> 27 of 27; quay streets 8 -> 10; market->quay 162 -> 164 m; buildings 85 -> 143; housed 442 -> 400 of 400; market moved 0.0 m
+  #66 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 1 -> 9; market->quay 664 -> 278 m; buildings 151 -> 154; housed 400 -> 400 of 400; market moved 0.0 m
+  #67 hamlet pop_target 400 site river: quay samples on water 74 of 96 -> 3 of 3; quay streets 6 -> 2; market->quay 30 -> 74 m; buildings 147 -> 153; housed 400 -> 400 of 400; market moved 0.0 m
+  #68 hamlet pop_target 400 site river: quay samples on water 71 of 74 -> 68 of 68; quay streets 4 -> 2; market->quay 51 -> 79 m; buildings 138 -> 130; housed 400 -> 395 of 400; market moved 0.0 m
+  #75 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 6 -> 8; market->quay 305 -> 315 m; buildings 149 -> 132; housed 400 -> 400 of 400; market moved 0.0 m
+  #76 hamlet pop_target 400 site river: quay samples on water 19 of 21 -> 21 of 21; quay streets 5 -> 3; market->quay 46 -> 122 m; buildings 150 -> 170; housed 400 -> 400 of 400; market moved 0.0 m
+  #81 hamlet pop_target 400 site river: quay samples on water 11 of 21 -> 21 of 21; quay streets 0 -> 3; market->quay 600 -> 276 m; buildings 137 -> 147; housed 400 -> 400 of 400; market moved 0.0 m
+  #84 hamlet pop_target 400 site river: quay samples on water 25 of 25 -> 25 of 25; quay streets 7 -> 9; market->quay 206 -> 208 m; buildings 131 -> 113; housed 400 -> 400 of 400; market moved 0.0 m
+  #86 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 7 -> 7; market->quay 48 -> 56 m; buildings 140 -> 122; housed 400 -> 400 of 400; market moved 0.0 m
+  #91 hamlet pop_target 400 site river: quay samples on water 36 of 36 -> 41 of 41; quay streets 7 -> 6; market->quay 51 -> 67 m; buildings 131 -> 177; housed 400 -> 400 of 400; market moved 0.0 m
+  #107 hamlet pop_target 400 site river: quay samples on water 84 of 84 -> 70 of 70; quay streets 3 -> 2; market->quay 31 -> 26 m; buildings 146 -> 156; housed 400 -> 400 of 400; market moved 0.0 m
+  #108 hamlet pop_target 400 site riverthrough: quay samples on water 2 of 23 -> 28 of 28; quay streets 1 -> 7; market->quay 12 -> 26 m; buildings 119 -> 114; housed 343 -> 395 of 400; market moved 0.0 m
+  #113 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 6 -> 6; market->quay 55 -> 70 m; buildings 126 -> 130; housed 400 -> 400 of 400; market moved 0.0 m
+  #122 hamlet pop_target 400 site river: quay samples on water 13 of 13 -> 15 of 16; quay streets 0 -> 1; market->quay 213 -> 51 m; buildings 148 -> 163; housed 400 -> 400 of 400; market moved 0.0 m
+  #125 hamlet pop_target 400 site riverthrough: quay samples on water 0 of 25 -> 26 of 26; quay streets 6 -> 6; market->quay 179 -> 189 m; buildings 80 -> 118; housed 416 -> 400 of 400; market moved 0.0 m
+  #133 hamlet pop_target 400 site river: quay samples on water 25 of 25 -> 25 of 25; quay streets 1 -> 7; market->quay 435 -> 196 m; buildings 144 -> 143; housed 400 -> 400 of 400; market moved 0.0 m
+  #145 hamlet pop_target 400 site river: quay samples on water 22 of 25 -> 14 of 25; quay streets 2 -> 1; market->quay 53 -> 764 m; buildings 131 -> 130; housed 400 -> 400 of 400; market moved 0.0 m
+  #173 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 5 -> 5; market->quay 45 -> 79 m; buildings 117 -> 168; housed 400 -> 400 of 400; market moved 0.0 m
+  #174 hamlet pop_target 400 site river: quay samples on water 25 of 32 -> 9 of 9; quay streets 2 -> 6; market->quay 298 -> 128 m; buildings 154 -> 155; housed 400 -> 400 of 400; market moved 0.0 m
+  #185 hamlet pop_target 400 site river: quay samples on water 29 of 29 -> 37 of 37; quay streets 0 -> 8; market->quay 527 -> 282 m; buildings 152 -> 141; housed 400 -> 400 of 400; market moved 0.0 m
+  #215 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 6 -> 8; market->quay 45 -> 58 m; buildings 131 -> 155; housed 400 -> 400 of 400; market moved 0.0 m
+  #226 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 4 -> 6; market->quay 40 -> 71 m; buildings 165 -> 178; housed 400 -> 400 of 400; market moved 0.0 m
+  #229 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 2 -> 6; market->quay 641 -> 396 m; buildings 140 -> 160; housed 338 -> 400 of 400; market moved 0.0 m
+  #232 hamlet pop_target 400 site river: quay samples on water 79 of 79 -> 21 of 21; quay streets 0 -> 6; market->quay 150 -> 86 m; buildings 118 -> 120; housed 400 -> 400 of 400; market moved 0.0 m
+w532187_384.jsonl: seed 532187 384x288: settlements 34, laid 34
+  after against before: 7 towns differ [9, 10, 20, 23, 26, 28, 31]; all of them moved by urban_port_near_market (differ from pnmoff): False
+  housed p10 %: before 98.8 after 98.8 pnmoff 97.5
+  #9 hamlet pop_target 400 site river: quay samples on water 21 of 21 -> 21 of 21; quay streets 4 -> 5; market->quay 45 -> 60 m; buildings 141 -> 144; housed 400 -> 400 of 400; market moved 0.0 m
+  #10 hamlet pop_target 400 site river: quay samples on water 32 of 32 -> 25 of 25; quay streets 10 -> 6; market->quay 122 -> 143 m; buildings 110 -> 85; housed 400 -> 400 of 400; market moved 0.0 m
+  #20 village pop_target 640 site river: quay samples on water 217 of 218 -> 28 of 28; quay streets 5 -> 5; market->quay 30 -> 42 m; buildings 202 -> 249; housed 640 -> 640 of 640; market moved 0.0 m
+  #23 village pop_target 503 site river: quay samples on water 13 of 13 -> 8 of 9; quay streets 0 -> 1; market->quay 322 -> 92 m; buildings 197 -> 212; housed 504 -> 504 of 503; market moved 0.0 m
+  #26 hamlet pop_target 400 site river: quay samples on water 0 of 25 -> 25 of 25; quay streets 2 -> 5; market->quay 854 -> 381 m; buildings 168 -> 163; housed 400 -> 400 of 400; market moved 0.0 m
+  #28 town pop_target 2250 site riverthrough: quay samples on water 1480 of 1480 -> 7 of 7; quay streets 0 -> 3; market->quay 324 -> 350 m; buildings 530 -> 509; housed 2298 -> 2465 of 2250; market moved 0.0 m
+  #31 hamlet pop_target 400 site river: quay samples on water 25 of 25 -> 25 of 25; quay streets 8 -> 8; market->quay 202 -> 205 m; buildings 110 -> 123; housed 400 -> 400 of 400; market moved 0.0 m

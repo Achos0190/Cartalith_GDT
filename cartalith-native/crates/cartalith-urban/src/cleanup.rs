@@ -468,7 +468,9 @@ pub fn sweep_wet_quays(site: &Site, g: &mut Graph) -> usize {
     let wet: Vec<usize> = g
         .edges
         .iter()
-        .filter(|e| e.alive && e.cls == "quay")
+        // Ruling JE (a): a quay at the drawn river's edge inside the town's own river band, and its lane, stand in
+        // what the town calls water by construction; they are not quays carried into the water.
+        .filter(|e| e.alive && e.cls == "quay" && e.prov != crate::water::QUAY_BAND_PROV && e.prov != crate::water::QUAY_LANE_PROV)
         .filter(|e| {
             let (a, b) = (g.nodes[e.a].pt(), g.nodes[e.b].pt());
             let n = (a.dist(b) / WET_STREET_STEP_M).ceil().max(1.0) as usize;

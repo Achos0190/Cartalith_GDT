@@ -355,8 +355,8 @@ pub struct GenOpts {
     /// **Not the reference** -- Ruling IB: the map's drawn river strokes through the box as `(a, b, width)` in local
     /// metres (the host's `UmWater::strokes`, Ruling HN), read with [`Self::bank_sites`] by
     /// [`crate::wallhug::settle_wall_on_shore`], which keeps a settled wall off them, by Ruling JA's sea quay
-    /// (`crate::setback::sea_quay`), and by Ruling JD's moved river port (`crate::water::drawn_edge`, with
-    /// `SetbackCtx::port_near_market`). Empty: no stroke to keep off.
+    /// (`crate::setback::sea_quay`), and by Rulings JD's and JE's river ports (`crate::water::drawn_edge`,
+    /// with `SetbackCtx::port_near_market`). Empty: no stroke to keep off.
     pub drawn_rivers: Vec<(Vec2, Vec2, f64)>,
 }
 
@@ -855,7 +855,8 @@ pub fn generate(seed: u32, opts: &GenOpts) -> Town {
 
 /// **Not the reference** (Ruling JA, owner 2026-12-06; with `SetbackCtx::sea_quay` or `::port_near_market` on
 /// only): [`generate_road`], and where Ruling JA acted on the town (it laid a sea quay, [`Town::sea_harbour`], or
-/// moved its river port, [`Town::port_moved`]) the town laid out again with both of Ruling JA's switches off; the
+/// moved its river port, [`Town::port_moved`]) or Ruling JE (a) laid a port's quay inside the town's river band (at
+/// a share of 1, below) the town laid out again with both of Ruling JA's switches off; the
 /// Ruling JA layout is kept only where it houses at least the setback's share
 /// ([`crate::setback::housing_keep`]: 0.9 on a fine grid, all of it on a coarse one) of that layout's people or of
 /// its target, whichever is less, as Ruling HS's guard keeps a set-back market. Measured before the guard
@@ -865,11 +866,24 @@ pub fn generate(seed: u32, opts: &GenOpts) -> Town {
 fn generate_ja(seed: u32, opts: &GenOpts) -> Town {
     let town = generate_road(seed, opts);
     let Some(sb) = opts.setback.as_ref() else { return town };
-    if town.sea_harbour.is_none() && !town.port_moved {
-        return town;
-    }
+    let Some(share) = ja_guard_share(&town, sb) else { return town };
     let reference = generate_road(seed, &GenOpts { setback: Some(crate::setback::SetbackCtx { sea_quay: false, port_near_market: false, ..sb.clone() }), ..opts.clone() });
-    if ja_keeps(town.pop, (reference.pop, reference.pop_target), crate::setback::housing_keep(sb)) { town } else { reference }
+    if ja_keeps(town.pop, (reference.pop, reference.pop_target), share) { town } else { reference }
+}
+
+/// [`generate_ja`]'s trigger and share: `None` where neither Ruling JA nor Ruling JE (a) acted on `town` (no layout
+/// is compared); the setback's share ([`crate::setback::housing_keep`]) where Ruling JA did (a sea quay, a moved
+/// port); 1 where only Ruling JE (a) did: a port not moved whose quay was laid at the drawn edge inside the town's
+/// own river band (its quay lane, `crate::water::QUAY_LANE_PROV`, is laid exactly then). Share 1 is the whole of the
+/// reference's housing or the target, whichever is less: the rule moves a quay and nothing else, so it may not cost
+/// the town people. A labelled judgement, from the measurement: the owner's 532187 #11 at 2 048 x 1 311 (a town of
+/// 1 868 whose far port moved to its own bank) housed 1 804 against 2 148, below its target, and took the world's
+/// housed p10 from 98.4 to 98.3 % (`COASTAL_SETBACK_RESEARCH.md` section 9.13).
+fn ja_guard_share(town: &Town, sb: &crate::setback::SetbackCtx) -> Option<f64> {
+    if town.sea_harbour.is_some() || town.port_moved {
+        return Some(crate::setback::housing_keep(sb));
+    }
+    town.graph.edges.iter().any(|e| e.prov == crate::water::QUAY_LANE_PROV).then_some(1.0)
 }
 
 /// [`generate_ja`]'s test: the Ruling JA layout housing `housed` is kept over the layout without the rule
@@ -1510,8 +1524,10 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         reach_m: opts.setback.as_ref().filter(|s| s.harbour_reach).map(|_| crate::setback::HARBOUR_WALK_M),
         // Ruling JA item 2: the moved port's quay on the market's side of the channel.
         market_bank: port_moved.then_some(anchors.market),
-        // Ruling JD item 2: the moved port's quay at the map's drawn river edge where the map draws the river wider.
-        drawn_rivers: if port_moved { opts.drawn_rivers.clone() } else { Vec::new() },
+        // Rulings JD item 2 and JE: a river port's quay at the map's drawn river edge (`crate::water::drawn_edge`):
+        // a moved port's where the map draws the river wider (or, at a junction, toward the market), any river
+        // port's where the map draws it narrower than the town's line. Empty with the switch off: the reference.
+        drawn_rivers: if opts.setback.as_ref().is_some_and(|s| s.port_near_market) { opts.drawn_rivers.clone() } else { Vec::new() },
     };
     // Ruling JA item 1 (`urban_sea_quay`): a river-through town's sea quay, laid right after its river port in
     // either plan ([`crate::setback::sea_quay`]). `None` with the switch off or no setback context, by control flow.
