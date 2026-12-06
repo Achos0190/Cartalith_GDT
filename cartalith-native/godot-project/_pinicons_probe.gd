@@ -455,7 +455,10 @@ func _leg_v() -> void:
 				continue
 			mapped += 1
 			var sh := Pin.shape(pr, kind, iset)
-			var head: Vector2 = cv.pin_tip(k) + (Vector2(0.0, -float(sh["stem"]) * float(sh["r"]))).rotated(cv.pin_tilt(k))
+			## The drawn head stands `pin_lift` out on its tilt axis on an outer ring (339bd1b3, pin rings): a phone's crowded
+			## viewer has lifts and the desktop's none, so the head is measured through `lifted_tip`, the one place draw and pick apply it.
+			var head: Vector2 = Pin.lifted_tip(cv.pin_tip(k), cv.pin_tilt(k), cv.pin_lift(k)) \
+				+ (Vector2(0.0, -float(sh["stem"]) * float(sh["r"]))).rotated(cv.pin_tilt(k))
 			if cv.pin_at(head) == k:
 				picked += 1
 		if iset != "":

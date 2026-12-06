@@ -760,6 +760,23 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   Verified on the tree rebased onto `main` at `a3a159bf`: `cargo test --workspace --no-fail-fast -j 4`, 301 result
   lines, 10 285 passed, 0 failed, 218 ignored; no `.gd` file touched.
 
+### Two phone probes red on main (2026-12-06)
+
+The `OUTSTANDING_WORK.md` row "Phone probes red on main", run windowed on the phone (393x852 and the 1080x2340 host at 2.8125,
+`--force-touch`), decided at the symbols: **both stale probes, no shell fault.** (1) `_pinicons_probe` V1 computed a pin's drawn
+head from `pin_tip` and `pin_tilt` only; since `339bd1b3` (pin rings) a pin on an outer ring of a crowded fan stands
+`pin_lift` px out along its tilt axis, and the phone's smaller viewer crowds pins (lifts 58 and 116 px) where the desktop's does
+not, so `pin_at` rightly returned the neighbour (2 of 10 and 5 of 10 picked). The head now goes through `PinMarker.lifted_tip`,
+the one place draw and pick apply the lift; 10 of 10 on desktop, tablet, phone and host. (2) `_pinpalette_touch_probe` P3's first
+free spot (166, 286 on the host) sat under the phone's CARTO context chip (`viewport_host.gd::_vp_context`, a `Label` with
+`MOUSE_FILTER_PASS`, beside the Layers button, 135..277 x 247..308 px on the host): a PASS control hands the press to its parent, never to the overlay
+beneath it, so no `map_clicked` fired (the host's `gui_input` saw the press, the overlay's did not) and P3 and then P4 read 0
+pins. `_blockers()` now counts every control that is not `MOUSE_FILTER_IGNORE`, and the portrait leg passes it; 35 checks
+PASS on the host. Mutants (Python exact-literal, restored in `finally`): the lift passed as `0.0` turns V1 red on host and phone;
+the old `!= MOUSE_FILTER_STOP` test turns P3, its undo chip and P4 red. No frame: nothing the user sees changed. **Left, red on
+the base tree too and not in the row:** tablet T5/T6 and the landscape phone's P3 (row under Open work by area). A tap on that chip is
+a dead patch of map on a touch form (a label has no tooltip there to justify PASS); not changed, no owner call.
+
 ### Ruling JA: river towns by the sea get a sea quay; a hamlet's far river port moves to the market's bank (2026-12-06)
 
 - **Built**, behind the hidden `urban_sea_quay` and `urban_port_near_market` (on for new worlds, off in

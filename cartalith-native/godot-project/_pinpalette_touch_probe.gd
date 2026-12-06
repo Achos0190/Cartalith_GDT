@@ -581,8 +581,10 @@ func _run_phone() -> void:
 	await _leg_p4()
 
 
-## Every visible Control that eats a finger over the map: the sheet, the strip, buttons, the rail, the header. A Control that
-## holds the overlay, or is most of the screen, is the map's own ancestry and is skipped.
+## Every visible Control that eats a finger over the map: the sheet, the strip, buttons, the rail, the header, and the
+## `MOUSE_FILTER_PASS` HUD chips (a PASS control hands the press to its PARENT, never to the sibling overlay beneath it, so the
+## phone's CARTO context chip beside the Layers button, `viewport_host.gd::_vp_context`, swallowed P3's first free spot on
+## the host, 2026-12-06). A Control that holds the overlay, or is most of the screen, is the map's own ancestry and is skipped.
 func _blockers() -> Array:
 	var out: Array = []
 	var vis := Rect2(Vector2.ZERO, Vector2(_vp.size))
@@ -594,7 +596,7 @@ func _blockers() -> Array:
 		if not (n is Control) or n == _ov or not (n as Control).is_visible_in_tree():
 			continue
 		var ctl := n as Control
-		if ctl.mouse_filter != Control.MOUSE_FILTER_STOP or ctl.is_ancestor_of(_ov):
+		if ctl.mouse_filter == Control.MOUSE_FILTER_IGNORE or ctl.is_ancestor_of(_ov):
 			continue
 		var r := ctl.get_global_rect()
 		if r.size.x * r.size.y > vis.size.x * vis.size.y * 0.5 or r.size.x < 2.0:
@@ -747,7 +749,7 @@ func _leg_p3(landscape: bool = false) -> void:
 	await _reveal(tile)
 	await _tap(_centre(tile))
 	_ok("P3: a tap on a tile arms it (no pin yet)", String(_ws._pin_state["kind"]) == "castle" and _bridge.poi_list().is_empty(), str(_ws._pin_state["kind"]))
-	var spots := _free_spots(6, 1.0e9, _blockers()) if landscape else _free_spots(6, _sheet_rect().position.y - 40.0)
+	var spots := _free_spots(6, 1.0e9, _blockers()) if landscape else _free_spots(6, _sheet_rect().position.y - 40.0, _blockers())
 	_ok("P3: free spots above the sheet exist", spots.size() >= 3, str(spots.size()))
 	if spots.is_empty():
 		return
