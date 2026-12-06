@@ -84,7 +84,7 @@ fn a_point_and_an_open_range_are_distinguished() {
 fn note_and_imported_rows_and_sort_order() {
     let c = detect_forms("```chronos\n* [1204-03-14] Coronation\n- [1190~1195] Flood\n```\n", &[Form::Chronos]).remove(0);
     let mut doc = EventsDoc::default();
-    doc.import(&c, "v", "K.md", "settlement", 42, 0, true);
+    doc.import(&c, "v", "K.md", "settlement", Some(42), 0, true);
     doc.events[0].source_removed = true;
     let src = ItemSources {
         note_events: vec![NoteEventsInput {
@@ -231,7 +231,7 @@ fn linked_and_imported_note_counts_once() {
     let c = detect_forms(&text, &[Form::Chronos]).remove(0);
     assert_eq!(c.events.len(), 21);
     let mut doc = EventsDoc::default();
-    doc.import(&c, "v", "K.md", "settlement", 42, 100, false);
+    doc.import(&c, "v", "K.md", "settlement", Some(42), 100, false);
     let linked = NoteEventsInput {
         link_id: "L1".into(), vault_id: "v".into(), relative_path: "K.md".into(),
         entity: Some((EntityKind::Settlement, 42)), factions: vec![], private: false, events: c.events.clone(),
@@ -345,7 +345,35 @@ fn items_carry_their_chronos_kind_and_colour() {
     let comet = v.iter().find(|i| i.title == "Comet").unwrap();
     assert_eq!((comet.ev_kind, comet.color.as_deref()), (Some(Kind::Point), Some("red")));
     let mut doc = EventsDoc::default();
-    doc.import(&c, "v", "A.md", "settlement", 1, 0, false);
+    doc.import(&c, "v", "A.md", "settlement", Some(1), 0, false);
     let w = build(&ItemSources { imported: doc.events.clone(), ..Default::default() });
     assert_eq!(w.iter().find(|i| i.title == "Age").unwrap().ev_kind, Some(Kind::Period));
+}
+
+/// Protects the owner's report of 2026-12-06: events imported onto **the world** (`WORLD_KIND`, no id) are `Imported` rows
+/// with **no entity** (never settlement 0), so a selected place's entity filter hides them and no filter puts them on an
+/// item; a world-linked note's live line and its world import count once (`also_linked`); a world import and a
+/// settlement-0 import of the same note stay two rows each, since the world is not an item.
+#[test]
+fn world_imports_are_entityless_imported_rows() {
+    use cartalith_vault::timelines::WORLD_KIND;
+    let c = detect_forms("```chronos\n* [10] Great Flood\n* [20] Comet\n```\n", &[Form::Chronos]).remove(0);
+    let mut doc = EventsDoc::default();
+    doc.import(&c, "v", "W.md", WORLD_KIND, None, 0, false);
+    let v = build(&ItemSources { imported: doc.events.clone(), ..Default::default() });
+    assert_eq!(v.len(), 2);
+    assert!(v.iter().all(|i| i.source == ItemSource::Imported && i.entity.is_none()));
+    let place = Filter { entities: vec![(EntityKind::Settlement, 0)], ..Default::default() };
+    assert_eq!(apply(&v, &place).visible.len(), 0, "a selected place does not keep the world's events");
+    let live = NoteEventsInput {
+        link_id: "world:W.md".into(), vault_id: "v".into(), relative_path: "W.md".into(),
+        entity: None, factions: vec![], private: false, events: c.events.clone(),
+    };
+    let both = build(&ItemSources { note_events: vec![live.clone()], imported: doc.events.clone(), ..Default::default() });
+    assert_eq!(both.len(), 2, "world-linked and world-imported: one row per event");
+    assert!(both.iter().all(|i| i.also_linked));
+    doc.import(&c, "v", "W.md", "settlement", Some(0), 0, false);
+    let mixed = build(&ItemSources { note_events: vec![live], imported: doc.events.clone(), ..Default::default() });
+    assert_eq!(mixed.len(), 4, "the settlement-0 copy is not the world's");
+    assert_eq!(mixed.iter().filter(|i| i.entity == Some((EntityKind::Settlement, 0))).count(), 2);
 }

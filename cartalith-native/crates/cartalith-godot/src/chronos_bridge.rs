@@ -78,6 +78,17 @@ fn decision_of(s: &str) -> Option<Decision> {
     }
 }
 
+/// The bound id of a Link or Import target: `Some(None)` for the world ([`tl::WORLD_KIND`]: no item, so no id, and the
+/// `id` the shell passed is ignored rather than stored as a made-up one), `Some(Some(id))` for a kind `EntityKind::parse`
+/// knows, `None` for an unknown kind (the caller refuses it).
+fn target_id(kind: &str, id: i64) -> Option<Option<i64>> {
+    if kind == tl::WORLD_KIND {
+        Some(None)
+    } else {
+        EntityKind::parse(kind).map(|_| Some(id))
+    }
+}
+
 /// Unix seconds of `t`, or `None` when `t` is before 1970. Never `0` for that case: 0 is a real (1970) time, so it would read as a decision made then rather than "time unknown".
 fn epoch_secs(t: std::time::SystemTime) -> Option<i64> {
     t.duration_since(std::time::UNIX_EPOCH).ok().map(|d| d.as_secs() as i64)
@@ -109,7 +120,7 @@ impl WorldGen {
     ///
     /// `{ok, error, next, scanned, candidates: [{rel, form, form_label, ordinal, count, skipped,
     /// year_min?, year_max?, heading?, hash, preview: [String], linked, private?, standing,
-    /// previous}], badge}`. `next` is the offset for the following call, `-1` when the whole list
+    /// previous, decided_kind?, decided_id?}], badge}`. `next` is the offset for the following call, `-1` when the whole list
     /// is covered. `standing` is `undecided`, `decided` or `changed`; `previous` is the saved
     /// decision word (empty when none). `badge` counts the candidates in this slice that still
     /// need attention (the passive "N timelines found" badge, which never opens a prompt).
@@ -166,6 +177,16 @@ impl WorldGen {
                 if let Some(f) = c.founded_year() {
                     d.set("founded", f);
                 }
+                // the target of a saved Link or Import (`world`, or an item's kind and id), so the prompt reopens on it and
+                // its Re-sync names it; absent when the decision binds nothing
+                if let Some(dec) = self.vault.store.timelines.iter().find(|x| x.vault_id == vid && x.relative_path == n.path && x.form == c.form && x.ordinal == c.ordinal) {
+                    if let Some(k) = &dec.entity_kind {
+                        d.set("decided_kind", k.as_str());
+                    }
+                    if let Some(id) = dec.entity_id {
+                        d.set("decided_id", id);
+                    }
+                }
                 // Ruling GT: the events' years, for the prompt's preview on the shared axis. Capped at
                 // `PREVIEW_EVENTS_MAX` so a 10 000-line table cannot bloat the scan page; `count` stays the true total.
                 let ev: Array<VarDictionary> = c
@@ -199,7 +220,9 @@ impl WorldGen {
 
     /// Records the user's choice for one timeline and, for `import`, copies its events onto the map
     /// (CT-4, CT-5). `decision` is `keep`, `ignore`, `link` or `import`; `entity_kind`/`entity_id`
-    /// bind a `link` or `import` (a kind `EntityKind::parse` knows); `epoch_offset` is added to the
+    /// bind a `link` or `import` (a kind `EntityKind::parse` knows, or `world`: the timeline is the world's own, its
+    /// imported rows carry no entity and a world Link shows the note live through `ct_items`; `entity_id` is then ignored
+    /// and stored absent); `epoch_offset` is added to the
     /// note's years on import (default 0). **The note is read, never written.**
     ///
     /// `{ok, error, added: PackedInt64Array, duplicates, undo}`. `undo` is an opaque token for
@@ -221,9 +244,11 @@ impl WorldGen {
         };
         let kind = entity_kind.to_string();
         let bound = matches!(dec, Decision::Link | Decision::Import);
-        if bound && EntityKind::parse(&kind).is_none() {
+        let target = target_id(&kind, entity_id);
+        if bound && target.is_none() {
             return err(format!("unknown entity kind {kind}"));
         }
+        let entity_id = target.flatten();
         let key = (vid.clone(), rel.clone(), form, c.ordinal);
         let prev = self.vault.store.timelines.iter().find(|d| d.vault_id == key.0 && d.relative_path == key.1 && d.form == key.2 && d.ordinal == key.3).cloned();
         let private = cartalith_vault::private::private_marker(&rel, &text).is_some();
@@ -244,7 +269,7 @@ impl WorldGen {
                 block_hash: c.block_hash.clone(),
                 decision: dec,
                 entity_kind: bound.then(|| kind.clone()),
-                entity_id: bound.then_some(entity_id),
+                entity_id: if bound { entity_id } else { None },
                 epoch_offset: (dec == Decision::Import).then_some(epoch_offset),
                 decided: now_secs(),
             },
@@ -419,12 +444,14 @@ impl WorldGen {
 
     /// What a re-sync of the note's imported timeline would do (CT-7): `{ok, added, removed,
     /// changed}` counts, plus `added_rows` (`[{title, year}]`). Shown, never applied silently.
-    /// `entity_kind`/`entity_id` name the item the rows were imported onto.
+    /// `entity_kind`/`entity_id` name the item the rows were imported onto (`world` for the world: the id is ignored).
     #[func]
     fn timeline_resync_plan(&self, rel: GString, form: GString, ordinal: i64, entity_kind: GString, entity_id: i64) -> VarDictionary {
         let Some(vid) = self.ct_vault_id() else { return err("no vault is connected") };
         let Some(c) = self.ct_candidate(&rel.to_string(), &form.to_string(), ordinal) else { return err("that timeline is no longer in the note") };
-        let plan = self.vault.events.resync_plan(&c, &vid, &rel.to_string(), &entity_kind.to_string(), entity_id);
+        let kind = entity_kind.to_string();
+        let Some(id) = target_id(&kind, entity_id) else { return err(format!("unknown entity kind {kind}")) };
+        let plan = self.vault.events.resync_plan(&c, &vid, &rel.to_string(), &kind, id);
         let rows: Array<VarDictionary> = plan.added.iter().map(|e| vdict! { "title" => e.name.as_str(), "year" => e.start }).collect();
         let mut out = ok();
         out.set("added", plan.added.len() as i64);
@@ -443,10 +470,11 @@ impl WorldGen {
         let Some(vid) = self.ct_vault_id() else { return err("no vault is connected") };
         let (rel, kind) = (rel.to_string(), entity_kind.to_string());
         let Some(c) = self.ct_candidate(&rel, &form.to_string(), ordinal) else { return err("that timeline is no longer in the note") };
-        let plan = self.vault.events.resync_plan(&c, &vid, &rel, &kind, entity_id);
+        let Some(id) = target_id(&kind, entity_id) else { return err(format!("unknown entity kind {kind}")) };
+        let plan = self.vault.events.resync_plan(&c, &vid, &rel, &kind, id);
         let before = self.vault.events.to_json();
         let private = self.vault.read(&rel).map(|t| cartalith_vault::private::private_marker(&rel, &t).is_some()).unwrap_or(true);
-        self.vault.events.apply_resync(&plan, take_added, take_changed, take_removed, &vid, &rel, &kind, entity_id, private);
+        self.vault.events.apply_resync(&plan, take_added, take_changed, take_removed, &vid, &rel, &kind, id, private);
         let mut out = ok();
         out.set("undo", before.as_str());
         out
@@ -493,11 +521,9 @@ impl WorldGen {
     #[func]
     fn timeline_duplicates(&self, rel: GString, form: GString, ordinal: i64, entity_kind: GString, entity_id: i64, epoch_offset: i64) -> i64 {
         let kind = entity_kind.to_string();
-        if EntityKind::parse(&kind).is_none() {
-            return 0;
-        }
+        let Some(id) = target_id(&kind, entity_id) else { return 0 };
         let Some(c) = self.ct_candidate(&rel.to_string(), &form.to_string(), ordinal) else { return 0 };
-        self.vault.events.count_duplicates(&c, &kind, entity_id, epoch_offset) as i64
+        self.vault.events.count_duplicates(&c, &kind, id, epoch_offset) as i64
     }
 
     /// The imported events' row count and private count, for the Items list header: `{ok, imported,
@@ -613,6 +639,29 @@ impl WorldGen {
                     events,
                 });
             }
+        }
+        // Timelines linked to the world (owner report 2026-12-06): read live like a linked note, but with no entity and no
+        // `KnowledgeLink`, so the loop above never reaches them. One input per note, whatever number of its blocks.
+        let vid = self.vault.store.vaults.first().map(|v| v.id.clone()).unwrap_or_default();
+        let mut world_notes: Vec<String> = Vec::new();
+        for d in &self.vault.store.timelines {
+            if d.vault_id == vid && d.decision == Decision::Link && d.entity_kind.as_deref() == Some(tl::WORLD_KIND) && !world_notes.contains(&d.relative_path) {
+                world_notes.push(d.relative_path.clone());
+            }
+        }
+        for rel in world_notes {
+            // an unreadable note shows nothing this read (it is not deleted: the decision stays)
+            let Ok(text) = self.vault.read(&rel) else { continue };
+            let private = cartalith_vault::private::private_marker(&rel, &text).is_some();
+            src.note_events.push(ti::NoteEventsInput {
+                link_id: format!("{}:{rel}", tl::WORLD_KIND),
+                vault_id: vid.clone(),
+                relative_path: rel.clone(),
+                entity: None,
+                factions: Vec::new(),
+                private,
+                events: tl::world_linked_events(&self.vault.store.timelines, &vid, &rel, &text),
+            });
         }
         src.imported = self.vault.events.events.clone();
         (ti::build(&src), f)

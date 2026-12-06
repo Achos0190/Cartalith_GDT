@@ -1,0 +1,17 @@
+world_timeline_drive.gd through the real shell (fennara_drive.py --shell), scratch vault C:/cw/vtw_vault, empty APPDATA, 2026-12-06.
+
+Before (origin/main 69d05725 chronos_prompt.gd, new DLL): the picker lists only places and factions.
+  phone 393x852 --force-touch: picker rows (221): settlement · Sevjuniana, ... ; RESULT 36 checks, 12 failed
+  desktop 1600x900 (mutant gd1): same list; 36 checks, 12 failed
+
+After:
+  desktop 1600x900                          RESULT 38 checks, 0 failed
+  tablet 1280x800 --force-touch             RESULT 38 checks, 0 failed (lanes sit below the fold at this size: pre-existing)
+  phone 393x852 --force-touch               RESULT 40 checks, 0 failed (L0 -> L1 by "tap to expand")
+  phone 1080x2340 --density 2.8125          RESULT 38 checks, 0 failed (window clamped to 1080x1031 by the display)
+
+GDScript mutants (gd_mutants.py, desktop): gd1 pre-change prompt KILLED (12 red); gd2 world Link attaches a knowledge link
+KILLED (8); gd3 saved world target not preselected KILLED (2); gd4 closed prompt kept KILLED (1).
+Rust mutants (rs_mutants.py): rs2 absent id written as null KILLED; rs3 world table also under the item KILLED; rs4 any Link
+counts as the world's KILLED; rs5 world row given an entity KILLED. A first rs1 (world id keyed "0" in dedup_key) SURVIVED
+and was dropped as benign: the key carries the kind word, so "world:0" never meets "settlement:0".

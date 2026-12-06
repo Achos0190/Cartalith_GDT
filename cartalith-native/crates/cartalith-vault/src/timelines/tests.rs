@@ -241,16 +241,16 @@ fn import_offsets_dedups_and_undoes() {
     let c = of("```chronos\n- [1204-03-14] Coronation\n@ [100~200] Reign\n```\n", Form::Chronos).remove(0);
     let mut doc = EventsDoc::default();
     let before = doc.to_json();
-    let r = doc.import(&c, "v", "K.md", "settlement", 42, -1000, true);
+    let r = doc.import(&c, "v", "K.md", "settlement", Some(42), -1000, true);
     assert_eq!(r.added, vec![1, 2]);
     assert_eq!(doc.events[0].start, 204);
     assert_eq!(doc.events[0].start_month, Some(3));
     assert_eq!(doc.events[0].start_day, Some(14));
     assert_eq!(doc.events[1].end, Some(-800));
-    assert!(doc.events.iter().all(|e| e.private && e.entity_id == 42));
-    let again = doc.import(&c, "v", "K.md", "settlement", 42, -1000, true);
+    assert!(doc.events.iter().all(|e| e.private && e.entity_id == Some(42)));
+    let again = doc.import(&c, "v", "K.md", "settlement", Some(42), -1000, true);
     assert_eq!((again.added.len(), again.duplicates), (0, 2), "a duplicate import adds nothing");
-    let other = doc.import(&c, "v", "K.md", "settlement", 43, -1000, false);
+    let other = doc.import(&c, "v", "K.md", "settlement", Some(43), -1000, false);
     assert_eq!(other.added.len(), 2, "the same events on another entity are not duplicates");
     doc.remove_ids(&r.added);
     doc.remove_ids(&other.added);
@@ -264,7 +264,7 @@ fn import_offsets_dedups_and_undoes() {
 fn events_doc_round_trip_and_tolerance() {
     let c = of("```chronos\n* [10] a\n* [20] b\n```\n", Form::Chronos).remove(0);
     let mut doc = EventsDoc::default();
-    doc.import(&c, "v", "K.md", "faction", 2, 0, false);
+    doc.import(&c, "v", "K.md", "faction", Some(2), 0, false);
     let (back, dropped) = EventsDoc::from_json(&doc.to_json()).unwrap();
     assert_eq!((back, dropped), (doc.clone(), 0));
     let mut v: serde_json::Value = serde_json::from_str(&doc.to_json()).unwrap();
@@ -281,20 +281,20 @@ fn events_doc_round_trip_and_tolerance() {
 fn resync_added_removed_changed() {
     let c1 = of("```chronos\n* [10] Founded\n* [20] Fire\n* [30] Peace\n```\n", Form::Chronos).remove(0);
     let mut doc = EventsDoc::default();
-    doc.import(&c1, "v", "K.md", "settlement", 1, 5, false);
-    let same = doc.resync_plan(&c1, "v", "K.md", "settlement", 1);
+    doc.import(&c1, "v", "K.md", "settlement", Some(1), 5, false);
+    let same = doc.resync_plan(&c1, "v", "K.md", "settlement", Some(1));
     assert_eq!(same, ResyncPlan::default(), "an unchanged note plans nothing");
     let c2 = of("```chronos\n* [10] Founded\n* [25] Fire\n* [40] Flood\n```\n", Form::Chronos).remove(0);
-    let plan = doc.resync_plan(&c2, "v", "K.md", "settlement", 1);
+    let plan = doc.resync_plan(&c2, "v", "K.md", "settlement", Some(1));
     assert_eq!((plan.added.len(), plan.removed.len(), plan.changed.len()), (1, 1, 1));
     assert_eq!(plan.added[0].start, 45, "added events carry the import's offset");
     assert_eq!(plan.changed[0].1.start, 30);
-    doc.apply_resync(&plan, true, true, true, "v", "K.md", "settlement", 1, false);
+    doc.apply_resync(&plan, true, true, true, "v", "K.md", "settlement", Some(1), false);
     assert_eq!(doc.events.len(), 4, "nothing is deleted: 3 + 1 added");
     assert_eq!(doc.events.iter().filter(|e| e.source_removed).count(), 1);
     assert_eq!(doc.events.iter().find(|e| e.title == "Fire").unwrap().start, 30);
     // after applying, the plan against the same note is only the already-flagged removal, which is excluded
-    let after = doc.resync_plan(&c2, "v", "K.md", "settlement", 1);
+    let after = doc.resync_plan(&c2, "v", "K.md", "settlement", Some(1));
     assert_eq!(after, ResyncPlan::default());
 }
 
@@ -425,11 +425,11 @@ fn f5_html_spans_follow_the_documented_syntax() {
 fn count_duplicates_previews_import_without_adding() {
     let c = of("```chronos\n- [1204-03-14] Coronation\n@ [100~200] Reign\n```\n", Form::Chronos).remove(0);
     let mut doc = EventsDoc::default();
-    assert_eq!(doc.count_duplicates(&c, "settlement", 42, -1000), 0, "an empty timeline has none");
-    doc.import(&c, "v", "K.md", "settlement", 42, -1000, false);
-    assert_eq!(doc.count_duplicates(&c, "settlement", 42, -1000), 2);
-    assert_eq!(doc.count_duplicates(&c, "settlement", 43, -1000), 0, "another entity");
-    assert_eq!(doc.count_duplicates(&c, "settlement", 42, -999), 0, "another offset");
+    assert_eq!(doc.count_duplicates(&c, "settlement", Some(42), -1000), 0, "an empty timeline has none");
+    doc.import(&c, "v", "K.md", "settlement", Some(42), -1000, false);
+    assert_eq!(doc.count_duplicates(&c, "settlement", Some(42), -1000), 2);
+    assert_eq!(doc.count_duplicates(&c, "settlement", Some(43), -1000), 0, "another entity");
+    assert_eq!(doc.count_duplicates(&c, "settlement", Some(42), -999), 0, "another offset");
     assert_eq!(doc.events.len(), 2, "a preview adds nothing");
 }
 
@@ -445,4 +445,89 @@ fn decided_time_may_be_unknown_and_old_saves_load() {
     let unknown: TimelineDecision = serde_json::from_str(&json("")).unwrap();
     assert_eq!(unknown.decided, None);
     assert!(!serde_json::to_string(&unknown).unwrap().contains("decided"));
+}
+
+/// Protects the owner's report of 2026-12-06 (Android: a vault timeline could only be bound to a note's place): an Import
+/// onto **the world** stores `entity_kind: "world"` with **no** `entity_id` in the saved row (never a made-up 0), keeps the
+/// epoch offset, dedups a second world import by (kind, normalised name, start, end) alone, does not collide with the same
+/// events imported onto a settlement, round-trips through `history/events.json`, and re-syncs.
+#[test]
+fn a_world_import_has_no_entity_dedups_and_round_trips() {
+    let c = of("```chronos\n* [10] Great Flood\n@ [100~200] Long Reign\n```\n", Form::Chronos).remove(0);
+    let mut doc = EventsDoc::default();
+    let r = doc.import(&c, "v", "W.md", WORLD_KIND, None, 5, false);
+    assert_eq!(r.added, vec![1, 2]);
+    assert!(doc.events.iter().all(|e| e.entity_kind == "world" && e.entity_id.is_none()));
+    assert_eq!((doc.events[0].start, doc.events[1].end), (15, Some(205)), "the epoch offset applies as for an item");
+    let json = doc.to_json();
+    assert!(!json.contains("entity_id"), "a world row carries no id at all: {json}");
+    assert!(json.contains(r#""entity_kind": "world""#));
+    // the same lines, renamed only by case and spaces, are the same world events
+    let c2 = of("```chronos\n* [10]  great flood \n```\n", Form::Chronos).remove(0);
+    assert_eq!(doc.count_duplicates(&c2, WORLD_KIND, None, 5), 1);
+    let again = doc.import(&c2, "v", "Other.md", WORLD_KIND, None, 5, false);
+    assert_eq!((again.added.len(), again.duplicates), (0, 1), "world dedup ignores the note: (kind, name, start, end)");
+    let place = doc.import(&c, "v", "W.md", "settlement", Some(0), 5, false);
+    assert_eq!(place.added.len(), 2, "settlement 0 is an item, not the world: no collision");
+    let (back, dropped) = EventsDoc::from_json(&doc.to_json()).unwrap();
+    assert_eq!((back, dropped), (doc.clone(), 0));
+    let moved = of("```chronos\n* [12] Great Flood\n@ [100~200] Long Reign\n```\n", Form::Chronos).remove(0);
+    let plan = doc.resync_plan(&moved, "v", "W.md", WORLD_KIND, None);
+    assert_eq!((plan.added.len(), plan.removed.len(), plan.changed.len()), (0, 0, 1), "the world's rows re-sync, not the settlement's");
+}
+
+/// Protects backward compatibility: a `history/events.json` row in the shape written before 2026-12-06 (an integer
+/// `entity_id`; hand-written, as no saved slot is in the tree, in the field order and pretty-print of the old `to_json`,
+/// which the byte-identical re-serialisation confirms) still loads with its id.
+#[test]
+fn an_old_item_row_still_loads_with_its_id() {
+    let old = r#"{
+  "version": 1,
+  "next_id": 2,
+  "events": [
+    {
+      "id": 1,
+      "entity_kind": "settlement",
+      "entity_id": 42,
+      "kind": "event",
+      "start": 10,
+      "title": "a",
+      "vault_id": "v",
+      "relative_path": "K.md",
+      "line_key": "k",
+      "epoch_offset": 0
+    }
+  ]
+}"#;
+    let (doc, dropped) = EventsDoc::from_json(old).unwrap();
+    assert_eq!((doc.events[0].entity_id, dropped), (Some(42), 0));
+    assert_eq!(doc.to_json(), old);
+}
+
+/// Protects: **Link to the world** (owner report 2026-12-06) puts the block's events on the world's timeline live, any form
+/// (a Chronos block included), only for a world Link decision on that note; a world-linked table is **not** also shown
+/// under the note's item (`linked_extra_events`); Link to a settlement and Keep give the world nothing; a changed block
+/// still shows; the decision row's JSON has `entity_kind: "world"` and no `entity_id`.
+#[test]
+fn a_world_link_shows_live_and_only_as_the_worlds() {
+    let t = "```chronos\n* [100] chron\n```\n| Year | Event |\n|---|---|\n| 1204 | Coronation |\n| 1210 | War |\n| 1220 | Peace |\n";
+    let all = detect(t);
+    let table = all.iter().find(|c| c.form == Form::Table).unwrap().clone();
+    let chron = all.iter().find(|c| c.form == Form::Chronos).unwrap().clone();
+    let mk = |c: &Candidate, dec, kind: &str, id: Option<i64>| TimelineDecision {
+        vault_id: "v".into(), relative_path: "W.md".into(), form: c.form, ordinal: c.ordinal,
+        block_hash: c.block_hash.clone(), decision: dec, entity_kind: Some(kind.into()), entity_id: id, epoch_offset: None, decided: Some(5),
+    };
+    let world_chron = mk(&chron, Decision::Link, WORLD_KIND, None);
+    assert_eq!(world_linked_events(&[world_chron.clone()], "v", "W.md", t).iter().map(|e| e.start).collect::<Vec<_>>(), vec![100]);
+    let world_table = mk(&table, Decision::Link, WORLD_KIND, None);
+    assert_eq!(world_linked_events(&[world_table.clone()], "v", "W.md", t).len(), 3);
+    assert!(linked_extra_events(&[world_table.clone()], "v", "W.md", t).is_empty(), "a world table is not also the item's");
+    assert!(world_linked_events(&[mk(&table, Decision::Link, "settlement", Some(3))], "v", "W.md", t).is_empty());
+    assert!(world_linked_events(&[mk(&table, Decision::Keep, WORLD_KIND, None)], "v", "W.md", t).is_empty());
+    assert!(world_linked_events(&[world_table.clone()], "v", "Other.md", t).is_empty(), "another note is another key");
+    assert_eq!(world_linked_events(&[world_table.clone()], "v", "W.md", &format!("{t}| 1230 | Truce |\n")).len(), 4, "live");
+    let s = serde_json::to_string(&world_chron).unwrap();
+    assert!(s.contains(r#""entity_kind":"world""#) && !s.contains("entity_id"), "{s}");
+    assert_eq!(serde_json::from_str::<TimelineDecision>(&s).unwrap(), world_chron);
 }

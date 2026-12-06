@@ -85,6 +85,12 @@ func setup(shell: Node, cands: Array, on_change: Callable, existing: Array = [],
 	# (see `context_window.gd`, "The holder is not a Button"), so its Done could never reach 44 dp: the
 	# stock button is hidden and a Done of our own sits in the content, where its height holds.
 	get_ok_button().hide()
+	# closed by Done, the title bar's close or Esc, the prompt is freed: `ChronosItems._open_prompt` makes a new one each
+	# time, and a hidden one left behind (2026-12-06) piled up under the shell and took the name, so the next was
+	# "ChronosPrompt2"
+	visibility_changed.connect(func():
+		if not visible:
+			queue_free())
 	var pad := MarginContainer.new()
 	for side in ["left", "right", "top", "bottom"]:
 		pad.add_theme_constant_override("margin_" + side, 8)
@@ -505,7 +511,7 @@ func _verdict_sentence(c: Dictionary, key: String) -> String:
 	# Only an Import can duplicate, and only once an entity is named: the count is the import's own dedup test.
 	if String(_choice.get(key, "")) == "import":
 		var off: SpinBox = _offset_pick.get(key)
-		var dup := int(b.world_gen.timeline_duplicates(String(c["rel"]), String(c["form"]), int(c["ordinal"]), String(pk["kind"]), int(pk["id"]), int(off.value) if off != null else 0))
+		var dup := int(b.world_gen.timeline_duplicates(String(c["rel"]), String(c["form"]), int(c["ordinal"]), String(pk["kind"]), int(pk.get("id", 0)), int(off.value) if off != null else 0))
 		if dup > 0:
 			parts.append("%d duplicate%s" % [dup, "" if dup == 1 else "s"])
 	return " · ".join(parts)
@@ -673,7 +679,7 @@ func _show_resync(c: Dictionary, key: String, out: Label, acts: Container) -> vo
 	if b == null or pk.is_empty():
 		out.text = "no map item to re-sync onto"
 		return
-	var plan: Dictionary = b.world_gen.timeline_resync_plan(String(c["rel"]), String(c["form"]), int(c["ordinal"]), String(pk["kind"]), int(pk["id"]))
+	var plan: Dictionary = b.world_gen.timeline_resync_plan(String(c["rel"]), String(c["form"]), int(c["ordinal"]), String(pk["kind"]), int(pk.get("id", 0)))
 	if not bool(plan.get("ok", false)):
 		out.text = "re-sync unavailable: %s" % String(plan.get("error", ""))
 		return
@@ -697,7 +703,7 @@ func _show_resync(c: Dictionary, key: String, out: Label, acts: Container) -> vo
 	apply.name = "ApplyResync"
 	apply.custom_minimum_size.y = maxf(apply.custom_minimum_size.y, float(tap_h()))
 	apply.pressed.connect(func():
-		var got: Dictionary = b.world_gen.timeline_resync_apply(String(c["rel"]), String(c["form"]), int(c["ordinal"]), String(pk["kind"]), int(pk["id"]),
+		var got: Dictionary = b.world_gen.timeline_resync_apply(String(c["rel"]), String(c["form"]), int(c["ordinal"]), String(pk["kind"]), int(pk.get("id", 0)),
 			(takes["added"] as CheckBox).button_pressed, (takes["changed"] as CheckBox).button_pressed, (takes["removed"] as CheckBox).button_pressed)
 		if not bool(got.get("ok", false)):
 			out.text = "not applied: %s" % String(got.get("error", ""))
@@ -775,20 +781,24 @@ func _show_founding(c: Dictionary, key: String, out: Label, acts: Container) -> 
 			out.text = "Founding year restored."
 			_clear(acts)))
 
-## Fills the entity picker with the world's settlements (and the other kinds the engine lists), each carrying its kind,
-## id and label as metadata, and preselects the note's existing link if it has one, else the shell's current selection.
-## Does nothing without a bridge.
+## Fills the entity picker with **the world** first (owner report 2026-12-06, Android: a timeline could only be bound to a
+## place, never taken as the world's own), then the world's settlements and factions, each carrying its kind, id and label
+## as metadata (the world's carries no id: it is no item), and preselects the target of this timeline's saved Link or
+## Import to the world (so its Re-sync names the world), else the note's existing link, else the shell's current
+## selection, else the first settlement as before (the world when there is none). Does nothing without a bridge.
 func _fill_entities(opt: OptionButton, c: Dictionary) -> void:
 	var b := _bridge()
 	if b == null:
 		return
+	opt.add_item("the world (its own timeline)")
+	opt.set_item_metadata(0, {"kind": "world", "label": "the world"})
 	var sel: Variant = _shell.get("selection")
 	var want := -1
 	var linked := _existing_link(b, String(c["rel"]))
 	var i := 0
 	for s in b.settlements():
 		var sd: Dictionary = s
-		opt.add_item("settlement \u00b7 %s" % String(sd.get("name", "")), i)
+		opt.add_item("settlement \u00b7 %s" % String(sd.get("name", "")))
 		opt.set_item_metadata(opt.item_count - 1, {"kind": "settlement", "id": int(sd.get("tid", 0)), "label": String(sd.get("name", ""))})
 		if not linked.is_empty() and String(linked.get("entity_kind", "")) == "settlement" and int(linked.get("entity_id", -1)) == int(sd.get("tid", 0)):
 			want = opt.item_count - 1
@@ -797,14 +807,16 @@ func _fill_entities(opt: OptionButton, c: Dictionary) -> void:
 		i += 1
 	for fa in b.get_factions():
 		var fd: Dictionary = fa
-		opt.add_item("faction \u00b7 %s" % String(fd.get("name", "")), 1000 + int(fd.get("id", 0)))
+		opt.add_item("faction \u00b7 %s" % String(fd.get("name", "")))
 		opt.set_item_metadata(opt.item_count - 1, {"kind": "faction", "id": int(fd.get("id", 0)), "label": String(fd.get("name", ""))})
 		if not linked.is_empty() and String(linked.get("entity_kind", "")) == "faction" and int(linked.get("entity_id", -1)) == int(fd.get("id", 0)):
 			want = opt.item_count - 1
+	if String(c.get("decided_kind", "")) == "world":
+		want = 0
 	if want >= 0:
 		opt.select(want)
-	elif opt.item_count > 0:
-		opt.select(0)
+	else:
+		opt.select(1 if opt.item_count > 1 else 0)
 
 ## Applies the card's choice **on click** (Ruling GT, T7) and shows the one-line result with its Undo. One decision is one
 ## undo step (`timeline_decide_undo`).
@@ -827,8 +839,9 @@ func _apply(c: Dictionary, key: String, stl: Label, undo: Button, warn: Label) -
 				return
 			var md: Dictionary = opt.get_item_metadata(opt.selected)
 			kind = String(md["kind"])
-			id = int(md["id"])
-			if word == "link" and linked_id.is_empty():
+			id = int(md.get("id", 0)) # the world has no id; the engine ignores this argument for it and stores none
+			# a Link to the world is a decision only: no knowledge link (the world is no map item to attach a note to)
+			if word == "link" and linked_id.is_empty() and kind != "world":
 				var att: Dictionary = b.vault_attach(kind, id, String(md["label"]), String(c["rel"]), "")
 				if not bool(att.get("ok", false)):
 					stl.text = "could not link: %s" % String(att.get("error", ""))
@@ -840,6 +853,8 @@ func _apply(c: Dictionary, key: String, stl: Label, undo: Button, warn: Label) -
 		stl.text = "not applied: %s" % String(got.get("error", ""))
 		return
 	var msg: String = {"keep": "Kept in the note", "ignore": "Ignored", "link": "Linked", "import": "Imported"}[word]
+	if kind == "world":
+		msg += " to the world's timeline"
 	if word == "import":
 		msg += ": added %d, already on the timeline %d" % [(got["added"] as PackedInt64Array).size(), int(got["duplicates"])]
 	_undo[key] = String(got["undo"])

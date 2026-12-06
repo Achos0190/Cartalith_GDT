@@ -791,21 +791,53 @@ pub fn linked_extra_events(decisions: &[TimelineDecision], vault_id: &str, rel: 
         .into_iter()
         .filter(|c| !matches!(c.form, Form::Chronos | Form::Frontmatter))
         .filter(|c| matches!(standing(decisions, vault_id, rel, c), Standing::Decided(Decision::Link) | Standing::Changed(Decision::Link)))
+        // a block linked to the world shows as the world's (`world_linked_events`), never also under the note's item
+        .filter(|c| !is_world_link(decisions, vault_id, rel, c))
         .flat_map(|c| c.events)
         .collect()
+}
+
+/// Whether `c` (in `rel` of `vault_id`) carries a **Link to the world** decision ([`WORLD_KIND`]), changed since or not.
+fn is_world_link(decisions: &[TimelineDecision], vault_id: &str, rel: &str, c: &Candidate) -> bool {
+    decisions.iter().any(|d| {
+        d.vault_id == vault_id
+            && d.relative_path == rel
+            && d.form == c.form
+            && d.ordinal == c.ordinal
+            && d.decision == Decision::Link
+            && d.entity_kind.as_deref() == Some(WORLD_KIND)
+    })
+}
+
+/// The events of every timeline in `text` (note `rel`) the user **linked to the world** (owner report 2026-12-06): the
+/// world's own timeline, read **live** from the note like an item's linked note, so an edit to the note shows at the next
+/// read with no re-sync. Any form, Chronos included (a world link has no `KnowledgeLink`, so `entity_chronos` never reads
+/// it). A block that changed since the choice still shows; a block that is gone shows nothing. **Never** a block without
+/// that decision. Read-only.
+pub fn world_linked_events(decisions: &[TimelineDecision], vault_id: &str, rel: &str, text: &str) -> Vec<Event> {
+    detect(text).into_iter().filter(|c| is_world_link(decisions, vault_id, rel, c)).flat_map(|c| c.events).collect()
 }
 
 // ---------------------------------------------------------------------------------------------
 // Imported events (design §5) -- history/events.json
 // ---------------------------------------------------------------------------------------------
 
+/// The target word for a timeline taken as **the world's own** rather than a map item's (owner report 2026-12-06,
+/// Android: Link and Import offered only a settlement or a faction). A row or decision bound to the world carries
+/// `entity_kind: "world"` and **no** `entity_id` (absent, never a made-up 0): a world-level event belongs to no item, so
+/// the read model gives it no entity and an entity filter (a selected place) does not keep it.
+pub const WORLD_KIND: &str = "world";
+
 /// One event copied onto the map. Years are **engine years** (`epoch_offset`
 /// already applied); `epoch_offset` is kept so a re-sync applies it again.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct ImportedEvent {
     pub id: u64,
+    /// The map item's kind word (`settlement`, `faction`, ...), or [`WORLD_KIND`] for a world-level event.
     pub entity_kind: String,
-    pub entity_id: i64,
+    /// The map item's id; **absent for a world-level event** ([`WORLD_KIND`]). Every save before 2026-12-06 has it.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub entity_id: Option<i64>,
     /// Chronos' kind word: `event`, `period`, `point`, `marker`.
     pub kind: String,
     pub start: i64,
@@ -872,10 +904,13 @@ impl ImportedEvent {
 }
 
 /// The design §4.5 identity of an imported event: owner entity, kind, trimmed lower-case name, start and end dates in Chronos's own date text. Two imports of the same line give the same key, which is how a re-import adds nothing.
-fn dedup_key(entity_kind: &str, entity_id: i64, e: &Event) -> String {
+/// A world-level event ([`WORLD_KIND`], no id) is keyed `world:|kind|name|start|end`: (kind, normalised name, start,
+/// end) only, so it never collides with an item's row and two world imports of the same line dedup.
+fn dedup_key(entity_kind: &str, entity_id: Option<i64>, e: &Event) -> String {
     let end = e.end.map(|y| chronos::format_date(y, e.end_md)).unwrap_or_default();
+    let id = entity_id.map(|i| i.to_string()).unwrap_or_default();
     format!(
-        "{entity_kind}:{entity_id}|{}|{}|{}|{end}",
+        "{entity_kind}:{id}|{}|{}|{}|{end}",
         e.kind.as_str(),
         e.name.trim().to_lowercase(),
         chronos::format_date(e.start, e.start_md)
@@ -947,7 +982,7 @@ impl EventsDoc {
         Ok((doc, dropped))
     }
 
-    /// Imports every event of `c` onto `(entity_kind, entity_id)`, shifting years
+    /// Imports every event of `c` onto `(entity_kind, entity_id)` (`entity_id` `None` with [`WORLD_KIND`]: the world), shifting years
     /// by `epoch_offset`. An event whose [`dedup_key`] already exists is counted
     /// in `duplicates` and not added. **Never reads or writes a note.**
     pub fn import(
@@ -956,7 +991,7 @@ impl EventsDoc {
         vault_id: &str,
         rel: &str,
         entity_kind: &str,
-        entity_id: i64,
+        entity_id: Option<i64>,
         epoch_offset: i64,
         private: bool,
     ) -> ImportReport {
@@ -981,7 +1016,7 @@ impl EventsDoc {
     /// How many of `c`'s events an [`Self::import`] with these arguments would skip as duplicates, without
     /// importing: the same [`dedup_key`] test, over the rows already here (and only those, as the events of one
     /// note do not duplicate each other in the preview). Read-only.
-    pub fn count_duplicates(&self, c: &Candidate, entity_kind: &str, entity_id: i64, epoch_offset: i64) -> usize {
+    pub fn count_duplicates(&self, c: &Candidate, entity_kind: &str, entity_id: Option<i64>, epoch_offset: i64) -> usize {
         c.events
             .iter()
             .filter(|src| {
@@ -1002,7 +1037,7 @@ impl EventsDoc {
 
 /// Flattens a parsed [`Event`] and its provenance (vault, note, owner entity, line key) into the stored row. Pure; the caller issues the id.
 #[allow(clippy::too_many_arguments)]
-fn row_of(id: u64, e: &Event, vault_id: &str, rel: &str, entity_kind: &str, entity_id: i64, epoch_offset: i64, private: bool, line_key: String) -> ImportedEvent {
+fn row_of(id: u64, e: &Event, vault_id: &str, rel: &str, entity_kind: &str, entity_id: Option<i64>, epoch_offset: i64, private: bool, line_key: String) -> ImportedEvent {
     ImportedEvent {
         id,
         entity_kind: entity_kind.to_string(),
@@ -1040,7 +1075,7 @@ pub struct ResyncPlan {
 
 impl EventsDoc {
     /// Compares the rows imported from `(vault_id, rel)` onto `entity` with the note's current candidate `c`.
-    pub fn resync_plan(&self, c: &Candidate, vault_id: &str, rel: &str, entity_kind: &str, entity_id: i64) -> ResyncPlan {
+    pub fn resync_plan(&self, c: &Candidate, vault_id: &str, rel: &str, entity_kind: &str, entity_id: Option<i64>) -> ResyncPlan {
         let mine: Vec<&ImportedEvent> = self
             .events
             .iter()
@@ -1084,7 +1119,7 @@ impl EventsDoc {
 
     /// Applies the chosen parts of `plan` (design §4.5: the user takes each group).
     #[allow(clippy::too_many_arguments)]
-    pub fn apply_resync(&mut self, plan: &ResyncPlan, take_added: bool, take_changed: bool, take_removed: bool, vault_id: &str, rel: &str, entity_kind: &str, entity_id: i64, private: bool) {
+    pub fn apply_resync(&mut self, plan: &ResyncPlan, take_added: bool, take_changed: bool, take_removed: bool, vault_id: &str, rel: &str, entity_kind: &str, entity_id: Option<i64>, private: bool) {
         if take_changed {
             for (id, ev) in &plan.changed {
                 if let Some(r) = self.events.iter_mut().find(|r| r.id == *id) {

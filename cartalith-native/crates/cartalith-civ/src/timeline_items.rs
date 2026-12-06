@@ -209,6 +209,12 @@ fn event_item(key: String, source: ItemSource, e: &Event, title: String) -> Time
     it
 }
 
+/// The map item an imported row is bound to, or `None` for a world-level row (`timelines::WORLD_KIND`, no id) and for a
+/// kind this build does not know. A world row is the world's own: no entity, so a selected place's filter does not keep it.
+fn imported_entity(r: &ImportedEvent) -> Option<(EntityKind, i64)> {
+    EntityKind::parse(&r.entity_kind).zip(r.entity_id)
+}
+
 /// Builds the consolidated list, sorted by start date then key (a total order, so a rebuild is
 /// reproducible). Pure; see the module doc.
 pub fn build(src: &ItemSources) -> Vec<TimelineItem> {
@@ -270,7 +276,7 @@ pub fn build(src: &ItemSources) -> Vec<TimelineItem> {
     // The imported row is the one kept; the note's is dropped and the survivor says so.
     let imported_at = |entity: Option<(EntityKind, i64)>, rel: &str, key: &str| {
         src.imported.iter().any(|r| {
-            r.relative_path == rel && r.line_key == key && EntityKind::parse(&r.entity_kind).map(|k| (k, r.entity_id)) == entity
+            r.relative_path == rel && r.line_key == key && imported_entity(r) == entity
         })
     };
     let mut linked_too: Vec<(String, String)> = Vec::new();
@@ -293,7 +299,7 @@ pub fn build(src: &ItemSources) -> Vec<TimelineItem> {
         let e = r.as_event();
         let title = if r.source_removed { format!("{} (source removed)", r.title) } else { r.title.clone() };
         let mut it = event_item(format!("imported:{}", r.id), ItemSource::Imported, &e, title);
-        it.entity = EntityKind::parse(&r.entity_kind).map(|k| (k, r.entity_id));
+        it.entity = imported_entity(r);
         it.private = r.private;
         it.origin = Some(Origin { vault_id: r.vault_id.clone(), relative_path: r.relative_path.clone(), line_key: r.line_key.clone() });
         it.also_linked = linked_too.iter().any(|(p, k)| *p == r.relative_path && *k == r.line_key);

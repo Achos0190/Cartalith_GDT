@@ -381,6 +381,19 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   timeline document (Rulings GD, GE, GT; judged against `design/timeline-designs-2026-11-22/`); dated events in vault
   notes appear on it; vault timelines are offered for linking or import from a passive badge (`chronos_prompt.gd`), and
   the prompt says "N duplicates".
+- **A vault timeline as the world's own** (2026-12-06, owner report from Android). The prompt's Link and Import list
+  "the world (its own timeline)" first (`ChronosPrompt._fill_entities`; the preselected row is unchanged). Import onto
+  the world stores `Imported` rows with `entity_kind` `world` and no `entity_id` (`timelines::WORLD_KIND`,
+  `ImportedEvent::entity_id: Option`), deduplicated by kind, normalised name, start and end, never against an item's
+  rows; Link to the world is a decision with no knowledge link, read live by `timelines::world_linked_events` in
+  `ChronosBridge::ct_items`. Both rows carry no entity on the strip (a selected place hides them); one Undo takes back
+  decision and rows; re-sync and duplicates accept `world`; the scan reports a decision's target (`decided_kind`), so
+  a reopened card names the world. The prompt is now freed when it closes (it was hidden and piled up, the next one
+  named `ChronosPrompt2`). Saves: `history/events.json` and `vault.json` `timelines[]` round-trip
+  (`SAVEFILE_COMPAT.md` 10.3, 13.3). Checked by `godot-project/tools/world_timeline_drive.gd` through the real shell
+  (desktop 1600x900 38 checks, tablet 1280x800 38, phone 393x852 40, phone 1080x2340 at 2.8125 38, 0 failed; the pre-change prompt reproduced the report on the phone: 221 rows, no world; frames and mutants in `cartalith-native/docs/evidence/world-timeline-2026-12-06/`); Rust tests `a_world_import_has_no_entity_dedups_and_round_trips`,
+  `an_old_item_row_still_loads_with_its_id`, `a_world_link_shows_live_and_only_as_the_worlds`,
+  `world_imports_are_entityless_imported_rows`; mutants listed in the commit.
 - **Story menu.** Journeys, conflicts, political and faction history, notes for the selection, the assistant, session
   mode (Story menus SM-1 to SM-7, Ruling CK). Name styles from CSV (Records ▸ Name styles…, Ruling FZ).
 - **L2 and L3 by form:** on the desktop L2 is the Context panel's EVENTS tab beside the live map; the tablet and phone
