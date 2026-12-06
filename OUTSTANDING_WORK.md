@@ -185,8 +185,7 @@ None open.
 
 ## Owner questions still owed
 
-- **Switch `volc.gully_by_kind` on?** (Ruling IU item 3; STATUS "Volcano gullies by kind: the 71077345 hollows located and fixed", evidence `cartalith-native/docs/evidence/volcano-gullies-co2-2026-12-06/`). The hollow bar now clears on all four seeds (gully_off -> by_kind: 90 -> 83, 2423 -> 2400, 570 -> 235, 92 -> 59), but by kind the stratocones draw less dissected than today, most visibly 71077345's big cone at fit and x4 (`frames/pair_s71077345_800_x4.jpg`). Default: leave it off until the owner has looked at the frames.
 - **The phone's CARTO context chip eats taps** (found 2026-12-06 by the phone-probe fix `c277069a`): the chip is a `Label` with `MOUSE_FILTER_PASS` in `viewport_host.gd::_vp_context`, so a tap on it reaches neither the map nor anything useful. Let taps through to the map (`MOUSE_FILTER_IGNORE`)? Default: yes.
 
-Checked against `LARGE_ITEM_RULINGS.md` through Ruling JF (2026-12-06); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.
+Checked against `LARGE_ITEM_RULINGS.md` through Ruling JG (2026-12-06); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.
 
