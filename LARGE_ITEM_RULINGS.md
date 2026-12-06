@@ -2815,3 +2815,7 @@ From the proof of concept (artifact "Plates on a Sphere", https://claude.ai/arti
 ## Ruling IZ: sea slivers within the cap, harbours within reach (owner, 2026-12-06)
 
 After `53bd119d`: (1) Ruling IY item 2 is narrowed to **coastal only where the box's sea lies within the 600 m cap of the box centre** (variant B, as shipped; one layout moves on 483920, #89), not every sliver; (2) **harbour works are laid only within walking reach of the town** (a scoped change to `build_harbour`, behind a switch), for hamlets such as 483920 #136 and #149 whose harbour quarter stands 760-850 m from their houses.
+
+## Ruling JA: river towns by the sea, and far river ports (owner, 2026-12-06)
+
+After `8922f686`: (1) a river-through town with sea in its box (483920 #7, #29; the owner's 532187 #5, #21) **also gets a sea quay** at the drawn sea, beside its river port, so B-FK1 reads its sea works; (2) a river hamlet's port that stands far from its houses (22 of 132 river ports over 600 m on 483920 at 2 048; sometimes on another branch) is **moved to the market's own bank**. Both behind hidden switches, new worlds only, measured with the census.
