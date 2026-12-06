@@ -1,0 +1,5 @@
+Seed 483920 at 384 x 288 on main after GF-9 (cs0_probe dumps; housed = pop / pop_target of every laid town).
+housed p10: urban_coarse_terrace off 95.0 | on, guard 0.9: 92.2 | on, guard 1.0 (final): 95.0
+walked: guard 0.9: 17 | guard 1.0: 14 | guard refusals: 0.9: 1  1.0: 4
+walked towns housing less than with the walk off, guard 0.9: [(71, 97.5, 92.2), (132, 100.0, 96.2), (181, 100.0, 98.8)]
+towns housing less than with the walk off, guard 1.0: []

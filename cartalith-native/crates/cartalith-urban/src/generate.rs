@@ -799,7 +799,8 @@ fn or_str<'a>(s: Option<&'a str>, d: &'a str) -> &'a str {
 /// rule moved, is laid out again without the rule and kept only where it
 /// houses at least [`HARBOUR_HOUSING_KEEP`] of that layout's people or of its
 /// target, whichever is less (research 3.2's housing guard, the harbour
-/// front's own), and keeps as many crossings (detected bridges and ferries):
+/// front's own; all of it on a coarse grid, [`crate::setback::housing_keep`]),
+/// and keeps as many crossings (detected bridges and ferries):
 /// on the census a floodplain town walked back from its river lost its
 /// bridge (seed 483920 #1 at 2 048 x 1 536, 2026-11-23), and no town may
 /// lose its crossing (Rulings HQ, HU); otherwise the layout without it,
@@ -812,7 +813,9 @@ pub fn generate(seed: u32, opts: &GenOpts) -> Town {
     let mut reference = generate_road(seed, &GenOpts { setback: None, ..opts.clone() });
     // Its crossings: the bridges the layout detected and its ferries (Rulings HQ and HU must hold).
     let crossings = |t: &Town| t.site.bridges.as_ref().map_or(0, Vec::len) + t.details.iter().filter(|d| d.kind == "ferry").count();
-    let keeps = |t: &Town| t.pop >= HARBOUR_HOUSING_KEEP * reference.pop.min(reference.pop_target);
+    // The share to keep: 0.9 on a fine grid, all of it on a coarse one (`crate::setback::housing_keep`).
+    let share = opts.setback.as_ref().map_or(HARBOUR_HOUSING_KEEP, crate::setback::housing_keep);
+    let keeps = |t: &Town| t.pop >= share * reference.pop.min(reference.pop_target);
     if keeps(&town) && crossings(&town) >= crossings(&reference) {
         return town;
     }

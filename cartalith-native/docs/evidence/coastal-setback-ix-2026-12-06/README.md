@@ -45,3 +45,16 @@ from a fresh worktree needs the owner's `*.import` files and `.godot` folder cop
 
 **Base.** Everything above was measured on the tree at `c2579124` plus these commits. `main` has since turned karst and
 carve on for new worlds (GF-9), so the same seeds make other worlds after the rebase.
+
+## After the rebase: the coarse grid's housing guard and the bars on `main`'s new worlds (`post/`)
+
+| File | What it is |
+|---|---|
+| `post/post_rebase.sh`, `post/post_dump.sh`, `post/post_final.sh`, `post/status_*.txt` | Headless runs on the tree rebased onto `main` at `f501566b` (karst and carve on for new worlds): the town census with every Ruling IX switch off and with all on at 384 (four seeds) and at 2 048 x 1 536, and `cs0_probe.gd` dumps. |
+| `post/census_384_off.txt`, `post/census_384_on_guard09.txt`, `post/census_384_on.txt` | Seeds 483920 and 83744 at 384: switches off; on with the guard at 0.9 (the three pushed commits: 483920's housed p10 95.0 to 92.3); on with the final guard (95.0). |
+| `post/guard_table.txt` | The cause, from the dumps: which walked hamlets housed less at 0.9, and that none does at 1.0. |
+| `post/census_384b_*.txt`, `post/census_2048_*.txt` | Seeds 912345 and 246371 at 384, and 483920 at 2 048 x 1 536, both arms on the final build. |
+| `post/cs0_483920.txt` | The restated hazard census on the new 483920 world at 2 048 x 1 311. |
+| `post/mutants_guard.py`, `post/mutants_guard_result.txt` | 4 named mutants on `housing_keep` and the version: all killed. Its use in `generate` is covered by `guard_table.txt` (the three hamlets kept at 0.9 are refused at 1.0). |
+| `post/baselines.txt` | The twelve ignored `fh_r2_baseline` and `g1_baseline` tests in release on the rebased tree: 12 passed. |
+| `workspace_test_final.txt` | `cargo test --workspace --no-fail-fast` on the rebased tree and on the final tree. |

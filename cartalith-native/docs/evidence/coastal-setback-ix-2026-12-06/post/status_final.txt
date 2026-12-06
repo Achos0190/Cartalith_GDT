@@ -1,0 +1,9 @@
+dump384 on 0
+384 on 1
+FIRSTDONE
+384b off 1
+384b on 1
+2048 off 1
+2048 on 1
+dump2048 0
+ALLDONE

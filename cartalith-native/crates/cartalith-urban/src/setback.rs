@@ -157,6 +157,20 @@ impl SetbackCtx {
     }
 }
 
+/// The share of the layout-without-the-rule's housing a set-back layout must reach to be kept
+/// (`crate::generate::generate`'s guard). On a fine grid the harbour front's own 0.9
+/// (`crate::generate::HARBOUR_HOUSING_KEEP`, research 3.2). **On a coarse grid 1.0**: there the terrace walk reads
+/// the bilinear of cells wider than the town's box, a slope and not a surveyed terrace, so a move is kept only where
+/// it costs no housing. Measured 2026-12-06 on seed 483920 at 384 x 288 after `main`'s GF-9 worlds: at 0.9 the
+/// walk took housed p10 from 95.0 to 92.3 % (research 3.7's bar allows 1 point); the figure at 1.0 is in
+/// `COASTAL_SETBACK_RESEARCH.md` section 9.7. Owner Ruling HS: a coarse grid does not guess.
+pub fn housing_keep(sc: &SetbackCtx) -> f64 {
+    if sc.fine { crate::generate::HARBOUR_HOUSING_KEEP } else { COARSE_HOUSING_KEEP }
+}
+
+/// See [`housing_keep`]. **A labelled judgement**: no housing lost.
+pub const COARSE_HOUSING_KEEP: f64 = 1.0;
+
 /// **A coast this grid cannot read** (Ruling IX, 2026-12-06: *"treats a 384 coast as 'no reading', saying so"*):
 /// the coastal switch is on and the town's box holds sea ([`SetbackCtx::coast`]), but the grid is coarse, so
 /// [`coast_market`] does not act. The host shows it in Inspect; it is not a [`Setback`] record (nothing was found,

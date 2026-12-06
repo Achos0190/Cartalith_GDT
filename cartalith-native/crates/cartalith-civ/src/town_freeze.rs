@@ -114,7 +114,10 @@ use crate::urban_adapter::{
 /// rule placed that has no quay gets a hard at its harbour street's water end, reaching the shore the map draws, with
 /// one to three boathouses (`landing` and `boathouse` details, `cartalith_urban::setback::lay_hard`); with the switch
 /// off nothing moves. No street, block or house changes with it on either.
-pub const URBAN_RULES_VERSION: u32 = 16;
+/// `17` (2026-12-06, Ruling IX point 3's guard): on a coarse grid a set-back layout is kept only where it houses at
+/// least as many as the layout without the rule (`cartalith_urban::setback::housing_keep`, 1.0 there, 0.9 on a fine
+/// grid as before), so a coarse walk that cost housing under v15 and v16 is refused; nothing else moves.
+pub const URBAN_RULES_VERSION: u32 = 17;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).

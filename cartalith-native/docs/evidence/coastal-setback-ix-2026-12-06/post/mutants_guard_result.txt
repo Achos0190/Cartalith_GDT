@@ -1,0 +1,7 @@
+CONTROL cartalith-civ --lib -- town_freeze -> GREEN
+CONTROL cartalith-urban --lib -- setback -> GREEN
+coarse_keeps_0.9 -> KILLED
+fine_and_coarse_swapped -> KILLED
+reads_the_walk_switch -> KILLED
+rules_version_16 -> KILLED
+TOTAL 4 killed 4 not killed []

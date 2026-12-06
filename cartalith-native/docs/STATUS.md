@@ -731,7 +731,8 @@ Evidence for all of it: `docs/evidence/coastal-setback-ix-2026-12-06/` (its `REA
   so the value stays **4 m**. The half band itself, at 4 m: one town's record gains the surge reason (#27, already
   set back 77 m for its cliff) and no market moves in either world. 14 named mutants killed.
 - **Point 3 (at 384 the river rule acts only where the walk finds a terrace): built**, behind the hidden
-  `urban_coarse_terrace` (`cartalith_urban::setback::river_market`, `SetbackCtx::coarse_walk`; rules version 15). On
+  `urban_coarse_terrace` (`cartalith_urban::setback::river_market`, `SetbackCtx::coarse_walk`; rules version 15,
+  its housing guard tightened in version 17, below). On
   seeds 483920, 912345, 246371 and 83744 at 384 x 288: 621 river towns record floodplain, 64 walk to a terrace (21, 9,
   22 and 12; all hamlets; 197 to 1 100 m from the river's centreline as recorded, the walk itself capped at 500 m), the
   guard refuses 5, and the other 552 still read "no terrace in reach". Town census (`_towncensus_probe.gd`, switch off
@@ -771,6 +772,18 @@ Evidence for all of it: `docs/evidence/coastal-setback-ix-2026-12-06/` (its `REA
   (483920), one wall run over the drawn river (#35) and hamlet #26 housing 20 % of its switch-off layout (owner's
   world). Filed in `OUTSTANDING_WORK.md` (Towns). The gates and bars above were measured on the tree at `c2579124`,
   before `main` turned karst and carve on for new worlds (GF-9, `7b091d22`), which makes other worlds.
+- **After the rebase onto `main`'s GF-9 worlds: a tighter guard on coarse grids, and the re-measure.** On the new
+  seed 483920 at 384 the walk took housed p10 from 95.0 to 92.3 % (three of 17 walked hamlets housed less, one of them
+  the p10 town), past research 3.7's one point. So on a coarse grid a set-back layout is now kept only where it houses
+  at least as many as the layout without the rule (`cartalith_urban::setback::housing_keep`: 1.0 there, 0.9 on a fine
+  grid as before; rules version 17). With it: 14 walk, 4 are refused, no town houses less than with the walk off, and
+  p10 reads 95.0. Town census on the new worlds, every Ruling IX switch off against all on: housed p10 95.0 and 95.0
+  (483920), 91.0 and 92.3 (83744), 84.5 and 84.5 (912345), 89.8 and 91.0 (246371) at 384, and 100.0 and 100.0 at
+  2 048 x 1 536 (483920); every other gate count equal in both arms. Hazard census, 483920 at 2 048 x 1 311: 66
+  coastal towns, 17 recorded, B-FK2 0, B-FK1 restated 2 of 10, unreasoned 11 (9 past the cap), 103 landings, 0 hards,
+  longest walk 6.0 minutes. The reds both arms share on these worlds are in `OUTSTANDING_WORK.md` (Towns). The twelve
+  ignored `fh_r2_baseline` and `g1_baseline` tests pass on the rebased tree in release (0 pins moved). `cargo test
+  --workspace`: 10 255 passed, 0 failed, on the final tree. 4 more named mutants killed.
 - **Ruling HU's three edge cases** (`OUTSTANDING_WORK.md` 2a): their towns are other settlements on today's worlds.
   (c) a press at the drawn point finds 83744 #3 and #85 at 384 (closed); (d) 83744's housed p10 is 93.5 % against
   HN's 91.0 (closed); (b) the town with no ferry landing pair was not re-traced and stays open.

@@ -417,3 +417,13 @@ fn a_market_moved_after_the_coastal_rule_is_recorded_where_it_stands() {
     dry_box.sea_m.iter_mut().for_each(|d| *d = f32::INFINITY);
     assert_eq!(moved_record(&dry_box, None, mc), None, "no sea in the raster: no distance is invented");
 }
+
+/// Protects the housing guard's share ([`housing_keep`]): a fine grid keeps a set-back layout that houses 0.9 of the
+/// layout without the rule, a coarse grid only one that houses all of it (1.0), whatever the walk's switch says.
+#[test]
+fn a_coarse_grid_keeps_a_set_back_layout_only_at_full_housing() {
+    let fine = coast(4, 4);
+    assert_eq!(housing_keep(&fine), 0.9);
+    assert_eq!(housing_keep(&SetbackCtx { fine: false, coarse_walk: true, ..fine.clone() }), 1.0);
+    assert_eq!(housing_keep(&SetbackCtx { fine: false, coarse_walk: false, ..fine }), 1.0);
+}

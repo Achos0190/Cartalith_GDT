@@ -751,3 +751,26 @@ build and its summary and gate lines are the same, byte for byte (`final/census_
    harbour works), and do not widen it to towns that already have a pier.
 4. **A walk at 384 calls a 0.4 % valley slope a terrace** (2 m in 500 m on 2 km cells). That is what point 3 of the
    ruling asked for; 64 of 621 flagged hamlets move. Say so if a steeper bar is wanted there.
+
+### 9.7 After the rebase: the coarse grid's housing guard, and the bars on `main`'s new worlds
+
+Sections 9.1 to 9.5 were measured on the tree at `c2579124`. `main` then turned karst and carve on for new worlds
+(GF-9), so the same seeds make other worlds. Re-measured on them (`post/`, `post2/`):
+
+**The guard.** On the new seed 483920 at 384 x 288 the coarse walk took housed p10 from 95.0 to 92.3 %: three of
+the 17 walked hamlets housed less (97.5 to 92.2, 100 to 96.2, 100 to 98.8), each above the guard's 0.9, and the
+first of them is the p10 town. Section 3.7's bar is one point. A coarse grid's "terrace" is a slope read off cells
+wider than the box, so the guard there now asks for all of the housing (`housing_keep`: 1.0 on a coarse grid, 0.9 on
+a fine one; rules version 17): 14 walk, 4 are refused, no town houses less than with the walk off.
+
+| Every Ruling IX switch off -> all on, final build | 483920 | 83744 | 912345 | 246371 | 483920 at 2 048 x 1 536 |
+|---|---|---|---|---|---|
+| Housed p10, % | 95.0 -> 95.0 | 91.0 -> 92.3 | 84.5 -> 84.5 | 89.8 -> 91.0 | 100.0 -> 100.0 |
+| Towns losing their river | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| Markers across from their market, x1 / x4 / x16 / x64 | 0 | 0 | 0 | 0 | 0 |
+| Buildings over drawn water | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 | 0 -> 0 |
+| Reds both arms share (`main`'s) | none | 1 town with no street near its market | 1 street over the drawn river, 1 ferry shorter than half its river | none | 6 ungated wall runs over the drawn river, 1 town with no street near its market |
+
+Hazard census, 483920 at 2 048 x 1 311 on the new world (`post2/cs0_483920.txt`): 66 coastal towns, 17 with a record,
+B-FK1 restated 2 of 10, B-FK2 0, unreasoned 11 (9 with the sea past the cap), 53 coastal and 50 river landings, 0
+hards, longest walk 6.0 minutes. The two drives pass on the rebased build (Inspect 27 checks, the plate 6; desktop).

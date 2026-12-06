@@ -230,6 +230,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// coarse grid, which no fixture's fields carry.
 /// v16 (2026-12-06, CS-3) moves none of the thirteen: it acts only with `urban_landing` on, which none of their
 /// fields carry, and adds the fourteenth, a coastal hamlet with no quay and the switch on, whose hash pins its hard.
+/// v17 (2026-12-06, the coarse grid's housing guard) moves none of the fourteen: each is laid out on a fine grid.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
@@ -237,7 +238,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
     let want: (u32, [(&str, &str); 14]) = (
-        16,
+        17,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),

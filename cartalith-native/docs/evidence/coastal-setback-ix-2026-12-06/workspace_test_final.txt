@@ -1,0 +1,5 @@
+cargo test --workspace --no-fail-fast -j 4:
+rebased tree at 61590bb6 (the three pushed commits on main at f501566b):
+  suites 301 passed 10254 failed 0 ignored 218
+final tree (with the coarse grid's housing guard):
+  suites 301 passed 10255 failed 0 ignored 218
