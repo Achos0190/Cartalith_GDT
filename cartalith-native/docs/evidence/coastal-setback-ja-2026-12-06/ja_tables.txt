@@ -1,0 +1,32 @@
+base/w483920_2048.jsonl: seed 483920 2048x1311: laid 246
+  river ports over 600 m from the market: 22 (pop_target < 600: 21): #4 hamlet 996, #52 hamlet 925, #119 hamlet 905, #137 hamlet 853, #216 hamlet 815, #54 hamlet 793, #31 hamlet 728, #21 city 722, #23 village 719, #204 hamlet 674, #169 hamlet 663, #144 hamlet 662, #115 hamlet 645, #76 hamlet 638, #80 hamlet 635, #195 hamlet 631, #101 hamlet 628, #20 hamlet 627, #28 hamlet 609, #150 hamlet 607, #82 hamlet 605, #157 hamlet 602
+  riverthrough towns: 18; market within 600 m of the drawn sea: 13; sea quays laid: 0 []
+  badged harbours with no works within 54 m of the drawn sea (B-FK1 from the dump): 5 [(0, 'riverthrough', 183), (7, 'riverthrough', 500), (17, 'riverthrough', 211), (24, 'riverthrough', 604), (29, 'riverthrough', 248)]
+base/w532187_2048.jsonl: seed 532187 2048x1311: laid 43
+  river ports over 600 m from the market: 6 (pop_target < 600: 4): #6 hamlet 990, #7 capital 861, #4 hamlet 753, #18 hamlet 743, #0 capital 732, #32 hamlet 630
+  riverthrough towns: 3; market within 600 m of the drawn sea: 2; sea quays laid: 0 []
+  badged harbours with no works within 54 m of the drawn sea (B-FK1 from the dump): 3 [(5, 'riverthrough', 1234), (21, 'riverthrough', 368), (23, 'riverthrough', 255)]
+base/w483920_384.jsonl: seed 483920 384x288: laid 236
+  river ports over 600 m from the market: 54 (pop_target < 600: 50): #48 hamlet 1496, #42 hamlet 1483, #52 hamlet 1450, #51 hamlet 1424, #7 hamlet 1358, #76 hamlet 1355, #215 hamlet 1256, #12 city 1225, #105 hamlet 1220, #4 capital 1214, #78 hamlet 1213, #59 hamlet 1208, #121 hamlet 1171, #91 hamlet 1143, #50 hamlet 1137, #86 hamlet 1107, #36 hamlet 1102, #3 village 1094, #113 hamlet 1058, #182 hamlet 1057, #67 hamlet 1056, #22 hamlet 1044, #14 capital 1041, #10 hamlet 1035, #106 hamlet 1023, #83 hamlet 941, #73 hamlet 940, #38 hamlet 902, #234 hamlet 893, #20 village 869, #122 hamlet 862, #74 hamlet 857, #57 hamlet 854, #101 hamlet 804, #56 hamlet 796, #162 hamlet 787, #27 hamlet 784, #145 hamlet 764, #176 hamlet 752, #46 hamlet 752, #190 hamlet 732, #62 hamlet 712, #80 hamlet 710, #21 village 701, #68 hamlet 698, #53 hamlet 681, #16 hamlet 679, #130 hamlet 669, #92 hamlet 661, #66 hamlet 658, #229 hamlet 641, #233 hamlet 636, #40 hamlet 615, #54 hamlet 602
+  riverthrough towns: 26; market within 600 m of the drawn sea: 6; sea quays laid: 0 []
+  badged harbours with no works within 54 m of the drawn sea (B-FK1 from the dump): 3 [(6, 'riverthrough', 1491), (22, 'riverthrough', 1486), (28, 'riverthrough', 417)]
+base/w532187_384.jsonl: seed 532187 384x288: laid 34
+  river ports over 600 m from the market: 14 (pop_target < 600: 11): #12 hamlet 1619, #1 village 1343, #23 village 1295, #27 hamlet 1277, #8 village 1041, #17 city 1038, #4 town 942, #26 hamlet 852, #21 hamlet 663, #0 capital 657, #9 hamlet 644, #16 hamlet 620, #15 hamlet 615, #30 hamlet 615
+  riverthrough towns: 6; market within 600 m of the drawn sea: 4; sea quays laid: 0 []
+  badged harbours with no works within 54 m of the drawn sea (B-FK1 from the dump): 6 [(0, 'riverthrough', 712), (7, 'riverthrough', 1031), (19, 'riverthrough', 292), (25, 'riverthrough', 203), (28, 'riverthrough', 388), (32, 'riverthrough', 248)]
+on/w483920_2048.jsonl: seed 483920 2048x1311: laid 246
+  river ports over 600 m from the market: 4 (pop_target < 600: 3): #137 hamlet 817, #21 city 722, #80 hamlet 635, #20 hamlet 627
+  riverthrough towns: 18; market within 600 m of the drawn sea: 13; sea quays laid: 12 [0, 7, 17, 24, 37, 119, 137, 150, 157, 169, 176, 208]
+  badged harbours with no works within 54 m of the drawn sea (B-FK1 from the dump): 1 [(29, 'riverthrough', 248)]
+on/w532187_2048.jsonl: seed 532187 2048x1311: laid 43
+  river ports over 600 m from the market: 2 (pop_target < 600: 0): #7 capital 861, #0 capital 732
+  riverthrough towns: 3; market within 600 m of the drawn sea: 2; sea quays laid: 1 [23]
+  badged harbours with no works within 54 m of the drawn sea (B-FK1 from the dump): 2 [(5, 'riverthrough', 1234), (21, 'riverthrough', 368)]
+on/w483920_384.jsonl: seed 483920 384x288: laid 236
+  river ports over 600 m from the market: 21 (pop_target < 600: 17): #12 city 1225, #4 capital 1214, #59 hamlet 1208, #14 capital 1041, #42 hamlet 915, #20 village 869, #74 hamlet 857, #57 hamlet 854, #162 hamlet 787, #27 hamlet 784, #190 hamlet 732, #62 hamlet 712, #80 hamlet 710, #21 village 701, #53 hamlet 681, #130 hamlet 669, #92 hamlet 661, #66 hamlet 658, #229 hamlet 641, #233 hamlet 636, #54 hamlet 602
+  riverthrough towns: 26; market within 600 m of the drawn sea: 6; sea quays laid: 6 [22, 125, 170, 176, 219, 227]
+  badged harbours with no works within 54 m of the drawn sea (B-FK1 from the dump): 2 [(6, 'riverthrough', 1491), (28, 'riverthrough', 417)]
+on/w532187_384.jsonl: seed 532187 384x288: laid 34
+  river ports over 600 m from the market: 8 (pop_target < 600: 5): #27 hamlet 1277, #17 city 1038, #4 town 942, #26 hamlet 852, #21 hamlet 663, #0 capital 657, #16 hamlet 620, #30 hamlet 615
+  riverthrough towns: 6; market within 600 m of the drawn sea: 4; sea quays laid: 3 [0, 19, 25]
+  badged harbours with no works within 54 m of the drawn sea (B-FK1 from the dump): 3 [(7, 'riverthrough', 1438), (28, 'riverthrough', 388), (32, 'riverthrough', 248)]

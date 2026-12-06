@@ -18,7 +18,9 @@
 //! rule's 600 m cap of the box centre ([`sliver_coastal`]).
 //!
 //! **Harbour works within reach** (`SetbackCtx::harbour_reach`, `urban_harbour_reach`, owner Ruling IZ item 2,
-//! 2026-12-06) is carried here as the setback's other riders are; it reads no field of this module.
+//! 2026-12-06) is carried here as the setback's other riders are; it reads no field of this module. So are Ruling
+//! JA's two (owner, 2026-12-06): `urban_sea_quay` (`SetbackCtx::sea_quay`, which reads this module's [`SEA`] cells
+//! through the context's `bits`) and `urban_port_near_market` (`SetbackCtx::port_near_market`).
 //!
 //! Lakes are excluded (research Q5): the sea is the open water that is not a lake. Must never read a field of the
 //! wrong size (it answers no flag there), and must never be the only test: `cartalith_urban::setback` decides.
@@ -101,6 +103,12 @@ pub struct SetbackFields {
     /// walking reach of the market (`SetbackCtx::harbour_reach`, `cartalith_urban::setback::HARBOUR_WALK_M`). Off:
     /// the reference, which asks no distance.
     pub harbour_reach: bool,
+    /// `urban_sea_quay` (Ruling JA item 1): a river-through town whose river port was built also gets a sea quay
+    /// (`SetbackCtx::sea_quay`, `cartalith_urban::setback::sea_quay`). Off: its only works are the river port.
+    pub sea_quay: bool,
+    /// `urban_port_near_market` (Ruling JA item 2): a small river town's far river port is moved to the market's own
+    /// bank (`SetbackCtx::port_near_market`, `cartalith_urban::setback::port_near_market`). Off: the reference's port.
+    pub port_near_market: bool,
 }
 
 /// The setback's switches as the host hands them to [`SetbackFields::build`], named so no two can be swapped in a
@@ -121,6 +129,10 @@ pub struct SetbackSwitches {
     pub any_sea: bool,
     /// `urban_harbour_reach` (Ruling IZ item 2).
     pub harbour_reach: bool,
+    /// `urban_sea_quay` (Ruling JA item 1).
+    pub sea_quay: bool,
+    /// `urban_port_near_market` (Ruling JA item 2).
+    pub port_near_market: bool,
 }
 
 impl SetbackFields {
@@ -149,7 +161,7 @@ impl SetbackFields {
         let wetland = crate::build_wetland_mask(classification, field, rainfall, &soil_slope, sea);
         let flow_hi = cartalith_hydrology::river_flow_thresh(gw, gh, gw, map_width_km);
         let landform = cartalith_terrain::landform::build_landform_field(field, Some(temperature), Some(rainfall), Some(flow), gw, gh, sea, flow_hi);
-        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge, coarse_terrace: sw.coarse_terrace, landing: sw.landing, any_sea: sw.any_sea, harbour_reach: sw.harbour_reach }
+        SetbackFields { coast: sw.coast, river: sw.river, flood, wetland, landform, metres_per_unit: peak_m / (1.0 - sea).max(1e-6), h_surge_m: H_SURGE_M, sheltered_surge: sw.sheltered_surge, coarse_terrace: sw.coarse_terrace, landing: sw.landing, any_sea: sw.any_sea, harbour_reach: sw.harbour_reach, sea_quay: sw.sea_quay, port_near_market: sw.port_near_market }
     }
 }
 
@@ -327,6 +339,8 @@ pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64,
         coarse_walk: f.coarse_terrace,
         landing: f.landing,
         harbour_reach: f.harbour_reach,
+        sea_quay: f.sea_quay,
+        port_near_market: f.port_near_market,
         mw,
         mh,
         cell_m: c,

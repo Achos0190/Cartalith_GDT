@@ -26,6 +26,12 @@
 //! - **Harbour works within reach** (`urban_harbour_reach`, Ruling IZ item 2): a sea or lake quay is laid only
 //!   where the harbour point is within [`HARBOUR_WALK_M`] of the market ([`harbour_in_reach`]); past it the town
 //!   has no harbour works (`crate::water::INVALID_OUT_OF_REACH`). No market moves; a river port is not asked.
+//! - **River towns by the sea, and far river ports** (Ruling JA, owner 2026-12-06): with `urban_sea_quay`
+//!   ([`SetbackCtx::sea_quay`]) a river-through town whose box holds sea and whose river port was built also gets a
+//!   sea quay at the raster's sea, beside its river port and within [`HARBOUR_WALK_M`] of its market or its own
+//!   radius where larger ([`sea_quay`]); with `urban_port_near_market` ([`SetbackCtx::port_near_market`]) a small river town's port
+//!   that stands past [`HARBOUR_WALK_M`] from its market is moved to the river point nearest the market, on the
+//!   market's bank ([`port_near_market`]). No market moves.
 //! - **A market moved afterwards** (CS-5): [`moved_record`] keeps the coastal record true where the layout's own
 //!   market rule moved the market off the coastal rule's point.
 //!
@@ -99,6 +105,88 @@ pub fn harbour_in_reach(market: Vec2, harbour: Vec2, reach: f64) -> bool {
     market.dist(harbour) <= reach
 }
 
+/// **Ruling JA item 2 (owner, 2026-12-06): the largest target population whose far river port is moved to the
+/// market's own bank.** The ruling names river *hamlets*; this is the layout generator's own hamlet line, the
+/// `pop_target < 600` that `crate::generate`'s amenity pass already uses (a hamlet has no church), so the two
+/// agree on what a hamlet is. Measured on `main` before the change (`COASTAL_SETBACK_RESEARCH.md` section 9.11): of
+/// the river ports over 600 m from their market, 21 of 22 on seed 483920 at 2 048 x 1 311 and 4 of 6 on the owner's
+/// 532187 belong to towns under this line; the others, seed 483920's city #21 (port 722 m off, inside its streets)
+/// and the owner's capitals #7 and #0 (861 and 732 m), are not asked, as Ruling IZ item 2's write-up said a town
+/// stretched along its river has its port inside its streets.
+pub const PORT_MOVE_MAX_POP: f64 = 600.0;
+
+/// **Ruling JA item 2: a river port moved to the market's own bank.** Where a river site's port (`site.harbour`,
+/// the reference's point a little downstream of the bridge) stands farther than [`HARBOUR_WALK_M`] from `market`,
+/// the centreline vertex nearest the market, as a new [`crate::site::Harbour`]; `None` where the port is within
+/// reach already, the site has no centreline of two points or no harbour point, or the nearest vertex is the port
+/// itself. The quay is then laid on the market's side of the channel (`crate::water::HarbourOpts::market_bank`).
+/// Must never be asked of a sea or lake harbour (Ruling IZ item 2 refuses those instead), and must never move a
+/// market.
+pub fn port_near_market(site: &crate::site::Site, market: Vec2) -> Option<crate::site::Harbour> {
+    let pt = site.harbour.pt?;
+    if site.river.len() < 2 || harbour_in_reach(market, pt, HARBOUR_WALK_M) {
+        return None;
+    }
+    let (idx, near) = site.river.iter().enumerate().min_by(|a, b| a.1.dist(market).total_cmp(&b.1.dist(market)))?;
+    (i64::try_from(idx).ok()? != site.harbour.idx).then_some(crate::site::Harbour { idx: idx as i64, pt: Some(*near) })
+}
+
+/// **Ruling JA item 1 (owner, 2026-12-06): a river town by the sea also gets a sea quay.** On a `riverthrough`
+/// site (a river town whose box holds sea) on the map's real water whose river port was built (`port`), lays a
+/// second harbour's works with `crate::water::build_harbour`'s own code (`crate::water::harbour_at`) on the sea's
+/// shore: the shoreline of the raster's sea cells ([`SEA`], lakes excluded) as `crate::site::shore_from_mask`
+/// traces a coastal town's, at the shore point nearest the river port among those within the town's reach of the
+/// market, joined to the market by dry ground, on dry ground and no cliff, off the river's channel and the map's
+/// drawn river strokes: [`HARBOUR_WALK_M`] (Ruling IZ item 2's walking reach, so a small town's sea quay is never a detached
+/// quarter), or the town's own radius `max_rf` where that is larger (a city's streets run past 600 m from its
+/// market; a labelled judgement, `COASTAL_SETBACK_RESEARCH.md` section 9.11). No mole and no defence (the
+/// town's one defence is its river port's), its own draw stream (`"sea_harbour"`, so no other draw moves). `None`
+/// where any of those is missing, or the shore is past the reach; the river port and the town's records stand
+/// either way. Before Ruling JA the four badged harbours B-FK1 read over 54 m (seed 483920's #7 and #29, the
+/// owner's 532187 #5 and #21) were such towns, their only works a river port 508 to 1 244 m from the drawn sea
+/// (`COASTAL_SETBACK_RESEARCH.md` section 9.10). Must never move the market or the river port.
+pub fn sea_quay(seed: u32, site: &crate::site::Site, sb: &SetbackCtx, anchors: &crate::routes::Anchors, g: &mut crate::graph::Graph, opts: &crate::water::HarbourOpts, port: &crate::water::HarbourWorks, max_rf: f64, strokes: &[(Vec2, Vec2, f64)]) -> Option<crate::water::HarbourWorks> {
+    let reach = HARBOUR_WALK_M.max(max_rf);
+    if site.kind != "riverthrough" || !site.uses_real_water || sb.bits.len() != sb.mw * sb.mh {
+        return None;
+    }
+    // The sea, less its cells under a river: the map draws the open water of a river mouth as sea under the
+    // river's stroke (seed 483920's #7: a "sea" quay laid on the river bank, 125 m from the drawn sea; the owner's
+    // 532187 #5: one in its 385 m wide river, 538 m from it), so a cell whose centre is within the river's half
+    // width plus a raster cell of its centreline, or under one of the map's drawn river strokes (`strokes`, the
+    // host's `UmWater::strokes` with `civ.bank_sites`) plus half a cell, is the river's, not the sea's.
+    let channel = site.river_w / 2.0 + sb.cell_m;
+    let river_cell = |k: usize| {
+        let c = Vec2::new((((k % sb.mw) as f64) + 0.5) * sb.cell_m, (((k / sb.mw) as f64) + 0.5) * sb.cell_m);
+        site.river.windows(2).any(|w| dist_pt_seg(c, w[0], w[1]) <= channel)
+            || strokes.iter().any(|&(a, b, w)| dist_pt_seg(c, a, b) <= w / 2.0 + sb.cell_m / 2.0)
+    };
+    let mask: Vec<u8> = sb.bits.iter().enumerate().map(|(k, &b)| u8::from(b & SEA != 0 && !river_cell(k))).collect();
+    let shore = crate::site::shore_from_mask(&crate::site::WaterCtx { mask, mw: sb.mw, mh: sb.mh, cell_m: sb.cell_m, ..Default::default() })?;
+    // A shore point the quay can stand at: dry ground (not the river the mask above left out), joined to the
+    // market by dry ground (no water on the straight line between them, sampled every `WALK_STEP_M`, the last 30 m
+    // at the quay excepted: a quay across the river from the town is a detached quarter, as Ruling IZ item 2's
+    // were; the owner's 532187 #21 had one past its river's mouth), within the reach, and no cliff
+    // (`build_harbour`'s own 0.5, so a cliff nearest the port does not refuse the sea quay a shore beside it).
+    let joined = |q: Vec2| {
+        let d = anchors.market.dist(q);
+        let n = (d / WALK_STEP_M).ceil().max(1.0) as usize;
+        (0..=n).map(|k| anchors.market.lerp(q, k as f64 / n as f64)).filter(|p| p.dist(q) > 30.0).all(|p| !site.is_water(p))
+    };
+    let (idx, pt) = shore
+        .iter()
+        .enumerate()
+        .filter(|(_, q)| !site.is_water(**q) && harbour_in_reach(anchors.market, **q, reach) && site.slope(**q) <= 0.5 && joined(**q))
+        .min_by(|a, b| a.1.dist(port.pt).total_cmp(&b.1.dist(port.pt)))?;
+    let at = crate::water::HarbourAt { line: &shore, idx: idx as i64, pt: *pt, rk: false, coast: false };
+    // The reach was asked above; `reach_m: None` so the body does not ask the market's 600 m of it again.
+    let opts = crate::water::HarbourOpts { harbour_defence: Some("none".into()), market_bank: None, reach_m: None, ..opts.clone() };
+    match crate::water::harbour_at(crate::rng::stream(seed, "sea_harbour"), site, &at, anchors, g, Some(&opts)) {
+        crate::water::HarbourOutcome::Built(h) => Some(*h),
+        _ => None,
+    }
+}
+
 /// The hazard reasons over one town's box, on the town's own water raster (`crate::site::WaterCtx`'s `mw` by
 /// `mh` cells of `cell_m`), from the host. Built by `cartalith_civ::setback::setback_ctx`.
 #[derive(Debug, Clone, Default)]
@@ -120,6 +208,13 @@ pub struct SetbackCtx {
     /// point is within [`HARBOUR_WALK_M`] of the market ([`harbour_in_reach`], `crate::water::build_harbour`).
     /// Off: the reference, which asks no distance.
     pub harbour_reach: bool,
+    /// `urban_sea_quay` (Ruling JA item 1): a river-through town whose river port was built also gets a sea quay
+    /// ([`sea_quay`]). Off: its only works are the river port.
+    pub sea_quay: bool,
+    /// `urban_port_near_market` (Ruling JA item 2): a river port of a town under [`PORT_MOVE_MAX_POP`] standing past
+    /// [`HARBOUR_WALK_M`] from its market is moved to the market's own bank ([`port_near_market`]). Off: the
+    /// reference's port, a little downstream of the bridge however far that is.
+    pub port_near_market: bool,
     pub mw: usize,
     pub mh: usize,
     pub cell_m: f64,

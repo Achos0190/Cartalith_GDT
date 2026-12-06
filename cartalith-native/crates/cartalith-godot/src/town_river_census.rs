@@ -3782,12 +3782,13 @@ fn cs0_hazard_census() {
                 landing_over += usize::from(landing > cs0::REACH_M);
                 // The harbour works' nearest point to the drawn sea (`town_debug_json`'s `harbour`): the quay line and
                 // the piers, sampled every 4 m as the streets are.
-                let works: Vec<(f64, f64, f64, f64, String)> = d.get("harbour").filter(|h| !h.is_null()).map_or(Vec::new(), |h| {
+                // Ruling JA item 1: a river town's sea quay (`sea_harbour`) is its harbour works too.
+                let works: Vec<(f64, f64, f64, f64, String)> = ["harbour", "sea_harbour"].iter().filter_map(|k| d.get(*k).filter(|h| !h.is_null())).flat_map(|h| {
                     let q: Vec<(f64, f64)> = h["quay"].as_array().map_or(Vec::new(), |a| a.iter().map(pt).collect());
                     let mut segs: Vec<(f64, f64, f64, f64, String)> = q.windows(2).map(|w| (w[0].0, w[0].1, w[1].0, w[1].1, String::new())).collect();
                     segs.extend(h["piers"].as_array().into_iter().flatten().map(|p| (p[0].as_f64().unwrap_or(0.0), p[1].as_f64().unwrap_or(0.0), p[2].as_f64().unwrap_or(0.0), p[3].as_f64().unwrap_or(0.0), String::new())));
                     segs
-                });
+                }).collect();
                 let works_gap = works.iter().flat_map(&samples).map(|q| dm[k_of(q.0, q.1)]).fold(f64::INFINITY, f64::min);
                 if works_gap.is_finite() {
                     ix_works += 1;

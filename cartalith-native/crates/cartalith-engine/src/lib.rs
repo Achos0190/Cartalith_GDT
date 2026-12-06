@@ -1704,6 +1704,23 @@ pub struct WorldParams {
     /// a save without the key (`DECISIONS.md` section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each
     /// time a layout is asked for.
     pub urban_harbour_reach: bool,
+    /// **Ruling JA item 1 (owner, 2026-12-06; `COASTAL_SETBACK_RESEARCH.md` section 9.11): a river town by the sea
+    /// also gets a sea quay.** With a setback switch on (whose context carries it), a `riverthrough` town (a river
+    /// town whose box holds sea) whose river port was built also lays a quay, back street and piers at its box's
+    /// sea, at the shore point nearest its river port within 600 m of its market or the town's own radius where
+    /// larger (`cartalith_urban::setback::sea_quay`). Off: its only works are the river port, which B-FK1 measures far from
+    /// the sea. Off here, **on in the app** (`params::defaults`), off on load for a save without the key
+    /// (`DECISIONS.md` section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a layout is asked
+    /// for.
+    pub urban_sea_quay: bool,
+    /// **Ruling JA item 2 (owner, 2026-12-06; `COASTAL_SETBACK_RESEARCH.md` section 9.11): a river hamlet's far port
+    /// is moved to the market's own bank.** With a setback switch on, a river town under 600 people whose river
+    /// port stands over 600 m from its market has the port moved to the river point nearest the market, its quay on
+    /// the market's side of the channel (`cartalith_urban::setback::port_near_market`). Off: the reference's port, a
+    /// little downstream of the bridge however far from the houses. Off here, **on in the app**
+    /// (`params::defaults`), off on load for a save without the key (`DECISIONS.md` section 7p), and not offered
+    /// (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
+    pub urban_port_near_market: bool,
     /// **A town cut by the map's water** (the town census reds, 2026-12-06; `STATUS.md` "Town census reds"):
     /// with `civ.bank_sites`, a town whose market the map's water cuts off from the larger piece of its plan keeps
     /// the market's streets too (seed 483920 #0 at 2 048 x 1 536, 83744 #6 at 384: an empty wall round the market),
@@ -2056,6 +2073,8 @@ impl WorldParams {
             urban_sheltered_surge: false,
             urban_coast_any_sea: false,
             urban_harbour_reach: false,
+            urban_sea_quay: false,
+            urban_port_near_market: false,
             urban_water_cuts: false,
             urban_water_edges: false,
             // Ruling IN item 3: the bracket-3 levy as every earlier reading had it.

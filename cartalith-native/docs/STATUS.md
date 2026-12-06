@@ -60,6 +60,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing` (hidden, Ruling IX),
   `urban_coast_any_sea` (hidden, Ruling IY item 2), `urban_harbour_reach` (hidden, Ruling IZ item 2),
   `urban_water_cuts` (hidden, the town census reds of 2026-12-06), `urban_water_edges` (hidden, Ruling JB),
+  `urban_sea_quay` and `urban_port_near_market` (hidden, Ruling JA),
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
@@ -734,6 +735,37 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling JA: river towns by the sea get a sea quay; a hamlet's far river port moves to the market's bank (2026-12-06)
+
+- **Built**, behind the hidden `urban_sea_quay` and `urban_port_near_market` (on for new worlds, off in
+  `WorldParams::defaults` and on load; `NOT_OFFERED`; rules version 22; both ride the setback's context, as
+  `urban_harbour_reach` does). Opus, by the owner's rule for town placement: the results are for the owner to judge
+  whether Fable is needed.
+- **Item 1** (`cartalith_urban::setback::sea_quay`): a `riverthrough` town whose river port was built also lays a sea
+  quay with `build_harbour`'s own body (`water::harbour_at`; the 58-case harbour golden is green) on its box's sea,
+  at the shore point nearest its river port that is dry, no cliff, within 600 m of its market (or the town's radius
+  where larger), joined to the market by dry ground, and not under the river or a drawn river stroke. Carried as
+  `Town::sea_harbour` / `UrbanLayout::sea_harbour`, frozen as its own `sea_harbour` row key, drawn by adding its
+  piers to the layout's `harbour` piers (`urban_bridge`), and read by the hazard census as harbour works.
+- **Item 2** (`setback::port_near_market`, `PORT_MOVE_MAX_POP` 600, the generator's hamlet line): a river town under
+  600 people whose port stands over 600 m from its market has it moved to the centreline vertex nearest the market,
+  its quay on the market's side of the channel (`water::HarbourOpts::market_bank`). No market moves.
+- **Housing guard** (`generate::generate_ja`, `ja_keeps`): a town either rule acted on is laid out again with both off
+  and keeps the rule's layout only where it houses the setback's share (0.9 fine, 1.0 coarse). Without it the owner's
+  532187 at 384 fell from housed p10 97.5 to 90.4 %.
+- **Measured** (`COASTAL_SETBACK_RESEARCH.md` 9.11; off arm = `main` town for town on all four worlds): layouts that
+  move 31 / 6 / 54 / 12 (seed 483920 and the owner's 532187 at 2 048, then at 384); river ports over 600 m from their
+  market 22 -> 4, 6 -> 2, 54 -> 21, 14 -> 8 (those left: cities and capitals, which are not asked, and 3, 0, 17 and 5
+  towns under 600 people the rule did not move, not traced one by one); sea quays on 12 of 18, 1 of 3, 6 of 26, 3 of 6 river-through towns; housed p10 100.0, 98.4 unchanged, 96.2 ->
+  98.8, 97.5 -> 98.8. B-FK1 stays 1 of 10 and 2 of 5; badged harbours whose works stand over 23 m from the drawn sea
+  6 -> 1 and 3 -> 2. The town census reads the same bars in both arms on both worlds (exit 0).
+- **For the owner** (`OUTSTANDING_WORK.md`, owner questions "Ruling JA leftovers"): seed 483920's #29 and the owner's
+  #5 and #21 get no sea quay, because their sea lies across or under their river; #4's moved quay stands in the drawn
+  river, which the map draws wider than the town's centreline width.
+- Frames of #7, #29, #216 and #4 in the real shell (map x4 and x16, City Viewer; opened), plots, 35 named mutants
+  killed, evidence: `docs/evidence/coastal-setback-ja-2026-12-06/`. Verified on the tree rebased onto `main` at
+  `01d80331`: `cargo test --workspace --no-fail-fast -j 4`, 301 result lines, 10 283 passed, 0 failed, 218 ignored; no `.gd` file touched.
 
 ### Ruling JB: the town census follow-ups (2026-12-06)
 

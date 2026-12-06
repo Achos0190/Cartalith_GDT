@@ -824,10 +824,13 @@ pub(crate) fn layout_dict(index: i64, l: &UrbanLayout) -> VarDictionary {
     // on a river or bay harbour that builds none, never an empty array). Absent altogether exactly when
     // `"harbour_pt"` is. Same local-metre frame as every other point in this dictionary. Nothing generated
     // moves: this is a copy of the value `generate()` already returned, and no existing key is touched.
+    // Ruling JA item 1 (`urban_sea_quay`): a river town's sea quay (`UrbanLayout::sea_harbour`, only ever beside a
+    // built river port, so only inside this branch) adds its piers to the same `"piers"` array, after the river
+    // port's, so every renderer that draws the harbour draws both; it builds no mole.
     if let Some(h) = &l.harbour {
         let mut hd = VarDictionary::new();
         let mut piers: Vec<UVec2> = Vec::with_capacity(h.piers.len() * 2);
-        for p in &h.piers {
+        for p in h.piers.iter().chain(l.sea_harbour.iter().flat_map(|s| s.piers.iter())) {
             piers.push(p.a);
             piers.push(p.b);
         }

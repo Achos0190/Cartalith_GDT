@@ -951,3 +951,84 @@ port on their river, 508 to 1 244 m from the drawn sea, and the bar measures to 
 the bar counts a river port as the works of a river town with sea in its box (it then reads 0 on both worlds if
 each port is within 54 m of its river, to be measured), or such a town is given a sea quay as well. Neither is this
 ruling's change.
+
+### 9.11 Ruling JA: river towns by the sea, and far river ports (2026-12-06)
+
+Owner, Ruling JA (after `8922f686`): (1) a river-through town with sea in its box also gets a **sea quay** at the
+drawn sea, beside its river port, so B-FK1 reads its sea works; (2) a river hamlet's port standing far from its
+houses is **moved to the market's own bank**. Built as two hidden switches, `urban_sea_quay` and
+`urban_port_near_market` (on for new worlds, off in `WorldParams::defaults` and on load, `NOT_OFFERED`; both ride
+the setback's context as Ruling IZ's reach does; rules version 22). Opus, by the owner's rule for town placement
+(2026-12-06): the results below are for the owner to judge whether Fable is needed. Evidence:
+`cartalith-native/docs/evidence/coastal-setback-ja-2026-12-06/`.
+
+**Item 2, read at the symbols.** A river site's port is `site.harbour`, set by `cartalith_urban::site::build_site` a
+little downstream (95 m) of the bridge point, which is the flattest crossing in the middle half of the centreline,
+however far that is from the market; `water::build_harbour` then lays the quay on the centreline's left bank (both
+banks are land, so its water test never turns it). With `urban_port_near_market` a town under 600 people
+(`setback::PORT_MOVE_MAX_POP`, the generator's own hamlet line, where it gives a hamlet no church) whose port stands
+over 600 m (`HARBOUR_WALK_M`) from its market has the port moved to the centreline vertex nearest the market
+(`setback::port_near_market`) and its quay laid on the side of the channel the market stands on
+(`water::HarbourOpts::market_bank`). Cities and capitals are not asked: their ports stand inside their streets.
+
+**Item 1, read at the symbols.** A `riverthrough` site is a river town whose box holds over 2 % sea; its only
+harbour works were the river port. With `urban_sea_quay`, where that river port was built, `setback::sea_quay` lays
+a second harbour's works with `build_harbour`'s own body (split out as `water::harbour_at`; `build_harbour`'s draws
+and output are unchanged, the 58-case golden is green) on the shore of the setback raster's sea cells (lakes
+excluded), as `site::shore_from_mask` traces a coastal town's, on its own draw stream, with no mole and no defence.
+The shore point is the one nearest the river port among those that are dry, no cliff (`build_harbour`'s 0.5),
+within 600 m of the market or the town's own radius where larger, **joined to the market by dry ground** (no
+water on the straight line between them), and not under the river: a sea cell within the river's half width plus
+a cell of its centreline, or under one of the map's drawn river strokes, is the river's. Those last two were
+found by looking: the first build laid seed 483920 #7's "sea" quay on its river bank 125 m from the drawn sea (the
+map draws a river mouth's open water as sea under the river's stroke) and the owner's #5's inside its 385 m wide
+river, and #21's across its river from the town.
+
+**A housing guard** (`generate::generate_ja`): a town the rule acted on is laid out again with both switches off and
+the rule's layout is kept only where it houses the setback's share of that one (0.9 on a fine grid, all of it on a
+coarse one, `setback::housing_keep`), as Ruling HS's guard keeps a set-back market. Measured before it: the owner's
+532187 at 384 x 288 fell from housed p10 97.5 to 90.4 % (its town #28 from 2 298 to 1 804 of 2 250 with a sea quay;
+three small towns with moved ports to 359, 374 and 463 of 400, 400 and 498). With it, 97.5 to 98.8.
+
+**Bars** (both switches forced off against on in one build; the off arm is `main` at `78fc1bb6` town for town on all
+four worlds, 0 rows differ; market to works is the nearest point of the works, quay line and piers):
+
+| | 483920 at 2 048 x 1 311 | owner's 532187 at 2 048 x 1 311 | 483920 at 384 | 532187 at 384 |
+|---|---|---|---|---|
+| Layouts that move | 31 of 246 | 6 of 43 | 54 of 236 | 12 of 34 |
+| ... by `urban_sea_quay` alone / `urban_port_near_market` alone | 12 / 25 | 1 / 5 | 6 / 50 | 3 / 9 |
+| River ports over 600 m from their market | 22 -> 4 | 6 -> 2 | 54 -> 21 | 14 -> 8 |
+| ... of towns under 600 people | 21 -> 3 | 4 -> 0 | 50 -> 17 | 11 -> 5 |
+| River-through towns with a sea quay | 0 -> 12 of 18 | 0 -> 1 of 3 | 0 -> 6 of 26 | 0 -> 3 of 6 |
+| Housed p10, % | 100.0 -> 100.0 | 98.4 -> 98.4 | 96.2 -> 98.8 | 97.5 -> 98.8 |
+| B-FK1 (badged harbours over 54 m, `cs0_hazard_census`) | 1 of 10 -> 1 of 10 | 2 of 5 -> 2 of 5 | | |
+| Badged harbours whose works stand over 23 m from the drawn sea (the same census) | 6 -> 1 | 3 -> 2 | | |
+| Badged harbours with no works within 54 m of the drawn sea (`ja_table.py`, from the dumps) | 5 -> 1 (#29) | 3 -> 2 (#5, #21) | 3 -> 2 | 6 -> 3 |
+| No market moves | yes | yes | yes | yes |
+
+(B-FK1 counts the nearest street, building, hard or harbour works; it reads 1 of 10 on seed 483920 before this
+change, not section 9.10's 2, on `main` at `78fc1bb6`. Read by the works alone, the sea quays take the badged
+harbours without works near the drawn sea from 5 to 1 and from 3 to 2: what is left is #29 on seed 483920 and the
+owner's #5 and #21, whose sea is across or under their river.) The
+town census (`_towncensus_probe.gd`, seed 483920 at 2 048 x 1 536 and the owner's world) reads the same bars in both
+arms and exits 0 in both. After the rebase onto `main` at `01d80331` (Ruling JB) the same towns move on all four
+worlds.
+
+**The named towns** (seed 483920 at 2 048 unless said; plots `plot_*.png`, frames `frames_*`):
+- **#7** (town, riverthrough, badged): a sea quay on the south shore 367 m from its market, its works 1 m from the
+  drawn sea; the town grows to it (buildings 527 -> 750, housed 2 491 -> 3 011 of 2 072); its river port stands.
+- **#29** (town, riverthrough, badged): **no sea quay**: the sea in its box lies across its river's loop from the
+  market, so no shore point is joined to it by dry ground. B-FK1 stays red for it.
+- **#216** (hamlet): port 815 -> 45 m from the market, at the junction; the hamlet is laid round it as a compact
+  cluster (buildings 152 -> 87, housed 390 -> 452 of 400) instead of a strip along the river.
+- **#4** (hamlet, market set back 445 m from its floodplain): port 996 -> 407 m, at the centreline vertex nearest
+  the market; its quay and piers stand in the drawn river in the plot (the map draws the river wider there than the
+  town's centreline width), so no quay street is laid.
+- **The owner's #5** (city) and **#21** (village): **no sea quay**. #21's sea lies past its river's mouth across the
+  river from the market; #5's nearest drawn sea is 985 m from its market, and every sea cell nearer lies under its
+  385 m wide river. B-FK1 stays 2 of 5 for them. The owner's #23 (village) gets one, 65 m from its market.
+
+**For the owner.** The sea quay reaches only river towns whose sea is on the town's side of the river; for #29, #5 and
+#21 the sea is across or under the river, and B-FK1 can only go green for them if the bar counts their river port, or
+the town is allowed a quay it reaches by its bridge. A moved port can land in drawn water where the map draws the
+river wider than the town's centreline width (#4).

@@ -1152,3 +1152,151 @@ fn a_river_port_is_not_asked_the_harbour_reach() {
     assert!(on.harbour.is_some() && on.site.harbour_invalid.is_none());
     assert_eq!(hash_model(&on), hash_model(&off));
 }
+
+/// A river town for Ruling JA on a 77 x 57 raster of 22 m cells (a 1 694 x 1 254 m box, market at its centre,
+/// 850 x 625 m, which no rule here moves): a river 24 m wide (order 3, so navigable) down x = 1 500, its path's
+/// vertices at y = 5 + 50 k (so the vertex nearest the market, y 605, is never a tie) running north with `north`,
+/// south without; sea (open water, and the setback raster's `SEA` cells) wherever `sea(i, j)`; laid out as `kind`
+/// for `pop` people with `SetbackCtx::sea_quay` and `::port_near_market` as given and no other setback rule acting.
+fn ja_town(kind: &str, north: bool, sea: &dyn Fn(usize, usize) -> bool, pop: f64, sea_quay: bool, port_near_market: bool) -> Town {
+    ja_town_at(1500.0, Vec::new(), kind, north, sea, pop, sea_quay, port_near_market)
+}
+
+/// [`ja_town`] with its river down x = `river_x` instead of 1 500, and the map's drawn river strokes `strokes`
+/// (`GenOpts::drawn_rivers`) instead of none.
+#[allow(clippy::too_many_arguments, reason = "a test fixture's knobs, each named at its call")]
+fn ja_town_at(river_x: f64, strokes: Vec<(Vec2, Vec2, f64)>, kind: &str, north: bool, sea: &dyn Fn(usize, usize) -> bool, pop: f64, sea_quay: bool, port_near_market: bool) -> Town {
+    let (mw, mh) = (77usize, 57usize);
+    let sea_m: Vec<u8> = (0..mw * mh).map(|k| u8::from(sea(k % mw, k / mw))).collect();
+    let mask: Vec<u8> = (0..mw * mh).map(|k| u8::from(sea_m[k] == 1 || (((k % mw) as f64 + 0.5) * 22.0 - river_x).abs() <= 23.0)).collect();
+    let mut path: Vec<Vec2> = (0..=24).map(|k| Vec2::new(river_x, 5.0 + k as f64 * 50.0)).collect();
+    if north {
+        path.reverse();
+    }
+    let w = crate::site::WaterCtx {
+        dt: crate::site::chamfer(&mask, mw, mh),
+        mask,
+        mw,
+        mh,
+        cell_m: 22.0,
+        river_path: Some(path),
+        river_width_m: Some(24.0),
+        river_order: 3.0,
+        sea_lake_cells: sea_m.iter().filter(|&&m| m == 1).count() as f64,
+        open_water: Some(sea_m.clone()),
+    };
+    let bits: Vec<u8> = sea_m.iter().map(|&m| if m == 1 { crate::setback::SEA } else { 0 }).collect();
+    let sc = crate::setback::SetbackCtx { sea_quay, port_near_market, mw, mh, cell_m: 22.0, bits, ground_m: vec![1.0; mw * mh], sea_m: vec![f32::INFINITY; mw * mh], ..Default::default() };
+    generate(7, &GenOpts { site: Some(kind.into()), pop: Some(pop), water: Some(w), setback: Some(sc), drawn_rivers: strokes, ..GenOpts::default() })
+}
+
+/// Protects Ruling JA item 2 (`urban_port_near_market`, `crate::setback::port_near_market`, `PORT_MOVE_MAX_POP`,
+/// `crate::water::HarbourOpts::market_bank`) through `generate`. A 400-person river town whose river runs north
+/// down the box's east side has, with the switch off, its port over 650 m from its market (the reference's point a
+/// little downstream of the bridge) and its quay on the centreline's left bank, the east one, away from the town.
+/// With the switch on the port is the centreline vertex nearest the market, (1 500, 605), and every quay vertex
+/// stands west of the river, on the market's bank. At 600 people (the generator's hamlet line, a literal) the
+/// switch moves nothing; at 599 it moves the port. A dropped gate, a flipped comparison, a nearest-vertex search
+/// that picks another vertex or a dropped bank flip turns this red.
+#[test]
+fn a_hamlets_far_river_port_moves_to_the_markets_bank() {
+    let none = |_: usize, _: usize| false;
+    let off = ja_town("river", true, &none, 400.0, false, false);
+    let h = off.harbour.as_ref().expect("premise: the river town has a port");
+    assert_eq!((off.anchors.market.x, off.anchors.market.y), (850.0, 625.0), "premise: the market is the box centre");
+    assert!(h.pt.dist(off.anchors.market) > 650.0, "premise: the port is past walking reach, {} m", h.pt.dist(off.anchors.market));
+    assert!(h.quay.iter().all(|q| q.x > 1500.0), "premise: the reference's quay is on the far (east) bank");
+    let on = ja_town("river", true, &none, 400.0, false, true);
+    let m = on.harbour.as_ref().expect("the moved port is built");
+    assert_eq!((m.pt.x, m.pt.y), (1500.0, 605.0), "the centreline vertex nearest the market");
+    assert!(!m.quay.is_empty() && m.quay.iter().all(|q| q.x < 1500.0), "the quay on the market's (west) bank: {:?}", m.quay);
+    assert_eq!((on.anchors.market.x, on.anchors.market.y), (850.0, 625.0), "no market moves");
+    assert_eq!(hash_model(&ja_town("river", true, &none, 600.0, false, true)), hash_model(&ja_town("river", true, &none, 600.0, false, false)), "600 people: not a hamlet, nothing moves");
+    let small = ja_town("river", true, &none, 599.0, false, true);
+    assert_eq!(small.harbour.as_ref().map(|h| (h.pt.x, h.pt.y)), Some((1500.0, 605.0)), "599 people: the port moves");
+}
+
+/// Protects the reach of Ruling JA item 2 (`crate::setback::port_near_market` asks `HARBOUR_WALK_M`): a port 598 m
+/// from the market is within walking reach and is not moved; at 601 m it is, to the vertex nearest the market. The
+/// two markets are placed by hand, either side of 600, beside the river site of [`ja_town`].
+#[test]
+fn a_river_port_within_walking_reach_is_not_moved() {
+    let (mw, mh) = (77usize, 57usize);
+    let mask: Vec<u8> = (0..mw * mh).map(|k| u8::from((((k % mw) as f64 + 0.5) * 22.0 - 1500.0).abs() <= 23.0)).collect();
+    let water = crate::site::WaterCtx {
+        dt: crate::site::chamfer(&mask, mw, mh),
+        mask,
+        mw,
+        mh,
+        cell_m: 22.0,
+        river_path: Some((0..=24).map(|k| Vec2::new(1500.0, 5.0 + k as f64 * 50.0)).collect()),
+        river_width_m: Some(24.0),
+        river_order: 3.0,
+        sea_lake_cells: 0.0,
+        open_water: Some(vec![0u8; mw * mh]),
+    };
+    let site = crate::site::build_site(7, 1694.0, 1254.0, "river", crate::site::SiteOpts { water: Some(water), ..Default::default() });
+    let p = site.harbour.pt.expect("premise: a port");
+    // 400 m west and 445 or 449 m along the river: 598.3 and 601.3 m from the port, the nearest vertex another.
+    let (near, far) = (Vec2::new(p.x - 400.0, p.y + 445.0), Vec2::new(p.x - 400.0, p.y + 449.0));
+    assert!((near.dist(p) - 598.3).abs() < 0.1 && (far.dist(p) - 601.3).abs() < 0.1, "premise: the two distances");
+    assert!(crate::setback::port_near_market(&site, near).is_none(), "598 m: in reach");
+    let moved = crate::setback::port_near_market(&site, far).expect("601 m: moved");
+    let want = site.river.iter().copied().min_by(|a, b| a.dist(far).total_cmp(&b.dist(far))).expect("a centreline");
+    assert_eq!(moved.pt, Some(want));
+    assert!((want.y - far.y).abs() <= 25.0 && want != p, "premise: the vertex nearest the market is abreast of it, not the port");
+    assert_eq!(moved.pt, site.river.get(moved.idx as usize).copied(), "the point is its own index's vertex");
+}
+
+/// Protects Ruling JA item 1 (`urban_sea_quay`, `crate::setback::sea_quay`) through `generate`. A 400-person
+/// river-through town whose river runs south into a sea filling the box from y 990 (row 45 down) has, with the
+/// switch off, its river port and no sea quay; with it on it keeps the same river port and also lays a sea quay:
+/// works at the shore (row 44's land cells, y 979), within 600 m of the market, beside the river port (the shore
+/// point nearest the port among those in reach), with quay streets of its own. The same town laid as a `river`
+/// site (not by the sea to the layout) gets none, and a sea only in the box's far corner (past 600 m and past the
+/// town's radius) gets none. A dropped kind gate, a dropped reach filter or a sea quay not laid turns this red.
+#[test]
+fn a_river_town_by_the_sea_also_gets_a_sea_quay() {
+    let quays = |t: &Town| t.graph.edges.iter().filter(|e| e.cls == "quay").count();
+    let bay = |_: usize, j: usize| j >= 45;
+    let off = ja_town("riverthrough", false, &bay, 400.0, false, false);
+    let port = off.harbour.as_ref().expect("premise: the river port is built").pt;
+    assert!(off.sea_harbour.is_none());
+    let on = ja_town("riverthrough", false, &bay, 400.0, true, false);
+    assert_eq!(on.harbour.as_ref().map(|h| h.pt), Some(port), "the river port stands");
+    let s = on.sea_harbour.as_ref().expect("a sea quay");
+    assert!((s.pt.y - 979.0).abs() < 1e-9, "on the sea's shore: {:?}", s.pt);
+    assert!(s.pt.dist(on.anchors.market) <= 600.0, "within walking reach of the market: {} m", s.pt.dist(on.anchors.market));
+    assert!(s.pt.x > 1200.0, "beside the river port, not straight below the market: {:?}", s.pt);
+    assert!(!s.piers.is_empty() && s.mole.is_none() && s.defence.is_none(), "piers, no mole, no defence");
+    assert!(quays(&on) > quays(&off), "quay streets of its own: {} -> {}", quays(&off), quays(&on));
+    assert!(ja_town("river", false, &bay, 400.0, true, false).sea_harbour.is_none(), "a river site is not by the sea to the layout");
+    let corner = |i: usize, j: usize| i >= 60 && j >= 51;
+    let far = ja_town("riverthrough", false, &corner, 400.0, true, false);
+    assert!(far.max_rf < 600.0, "premise: the hamlet's radius is under the walk, {}", far.max_rf);
+    assert!(far.sea_harbour.is_none(), "a sea past reach gets no quay");
+    // The river down x 1 100 and the sea only east of it (from column 55, x 1 210, and row 40): its shore is within
+    // 600 m of the market (the nearest about 426 m) but across the river from it, so no sea quay.
+    let across = |i: usize, j: usize| i >= 55 && j >= 40;
+    let t = ja_town_at(1100.0, Vec::new(), "riverthrough", false, &across, 400.0, true, false);
+    assert!(t.harbour.is_some(), "premise: the river port is built");
+    assert!(t.sea_harbour.is_none(), "a sea across the river is not joined to the market: {:?}", t.sea_harbour.as_ref().map(|h| h.pt));
+    // The first town's sea with the map drawing a river 400 m wide along y 1 100 over it (a river mouth drawn over
+    // the sea, as the owner's 532187 #5's): every sea cell is under the stroke, so no sea quay.
+    let drawn = ja_town_at(1500.0, vec![(Vec2::new(0.0, 1100.0), Vec2::new(1694.0, 1100.0), 400.0)], "riverthrough", false, &bay, 400.0, true, false);
+    assert!(drawn.sea_harbour.is_none(), "sea under a drawn river stroke is the river's");
+}
+
+/// Protects Ruling JA's housing guard (`generate_ja`, `ja_keeps`): a layout the rule acted on is kept where it houses
+/// at least the share of the layout without it, counted up to that layout's target. Literals: with the fine grid's
+/// 0.9, 2 025 of a reference housing 2 298 of 2 250 is kept (0.9 x 2 250 = 2 025) and 2 024 is not; on a coarse grid
+/// (1.0) 400 of 400 is kept and 399 is not; a reference housing past its target asks only the target (500 of 400
+/// needs 400). A flipped comparison, a dropped `min` or a share mutated turns this red.
+#[test]
+fn ruling_ja_keeps_a_layout_only_where_it_houses_enough() {
+    assert!(super::ja_keeps(2025.0, (2298.0, 2250.0), 0.9));
+    assert!(!super::ja_keeps(2024.0, (2298.0, 2250.0), 0.9));
+    assert!(super::ja_keeps(400.0, (400.0, 400.0), 1.0));
+    assert!(!super::ja_keeps(399.0, (400.0, 400.0), 1.0));
+    assert!(super::ja_keeps(400.0, (500.0, 400.0), 1.0));
+}

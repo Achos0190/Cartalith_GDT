@@ -113,7 +113,7 @@ fn ctx_of(ocean: bool, sheltered_surge: bool, land: f32, any_sea: bool, open: Ve
         river_kind_from_map: false,
         map_water: None,
     };
-    let f = SetbackFields { coast: true, river: true, flood: vec![0.0; 64 * 64], wetland: vec![0; 64 * 64], landform: vec![0; 64 * 64], metres_per_unit: 1000.0, h_surge_m: H_SURGE_M, sheltered_surge, coarse_terrace: false, landing: false, any_sea, harbour_reach: false };
+    let f = SetbackFields { coast: true, river: true, flood: vec![0.0; 64 * 64], wetland: vec![0; 64 * 64], landform: vec![0; 64 * 64], metres_per_unit: 1000.0, h_surge_m: H_SURGE_M, sheltered_surge, coarse_terrace: false, landing: false, any_sea, harbour_reach: false, sea_quay: false, port_near_market: false };
     let water = WaterCtx { mw: 77, mh: 57, cell_m: 22.0, open_water: Some(open), ..Default::default() };
     setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, coast_box, true)
 }
@@ -207,6 +207,21 @@ fn the_harbour_reach_switch_reaches_the_towns_context() {
     assert!(!ctx(SetbackFields { coast: true, river: true, landing: true, any_sea: true, coarse_terrace: true, sheltered_surge: true, metres_per_unit: 1000.0, ..Default::default() }).harbour_reach);
 }
 
+/// Protects: Ruling JA's two switches reach the layout (`SetbackFields::sea_quay` and `::port_near_market` to the
+/// `SetbackCtx` fields of the same names, where `cartalith_urban::generate` reads them): each on only with its own
+/// field on. A dropped or cross-wired line in [`setback_ctx`] turns this red.
+#[test]
+fn the_ruling_ja_switches_reach_the_towns_context() {
+    let (field, wb) = world(true);
+    let w = UrbanWorld { field: &field, flow: &[], water_bodies: &wb, order: None, river_polys: &[], gw: 64, gh: 64, sea_level: 0.42, map_width_km: 40.0, flow_thresh: 1.0, world_seed: 1, river_kind_from_map: false, map_water: None };
+    let water = WaterCtx { mw: 77, mh: 57, cell_m: 22.0, open_water: Some(sliver(56)), ..Default::default() };
+    let ctx = |f: SetbackFields| setback_ctx(&w, &f, &water, 32.0, 37.0, 1700.0, 1250.0, false, true);
+    let pair = |c: cartalith_urban::setback::SetbackCtx| (c.sea_quay, c.port_near_market);
+    assert_eq!(pair(ctx(SetbackFields { sea_quay: true, metres_per_unit: 1000.0, ..Default::default() })), (true, false));
+    assert_eq!(pair(ctx(SetbackFields { port_near_market: true, metres_per_unit: 1000.0, ..Default::default() })), (false, true));
+    assert_eq!(pair(ctx(SetbackFields { coast: true, river: true, landing: true, any_sea: true, harbour_reach: true, metres_per_unit: 1000.0, ..Default::default() })), (false, false));
+}
+
 /// Protects: [`SetbackFields::build`] hands each of [`SetbackSwitches`]' switches to its own field: with exactly one
 /// switch on, exactly that field is on (a swapped or dropped switch turns one row red), on an 8 x 8 land grid.
 #[test]
@@ -219,6 +234,13 @@ fn build_carries_each_switch_to_its_own_field() {
     };
     let s = SetbackSwitches::default();
     assert_eq!(flags(s), (false, false, false, false, false, false, false));
+    // Ruling JA: the two switches past the seven-field tuple, each to its own field.
+    let ja = |sw: SetbackSwitches| {
+        let f = SetbackFields::build(&field, &zero, &zero, &zero, &wb, 8, 8, 0.42, false, 40.0, 5_000.0, sw);
+        (f.sea_quay, f.port_near_market, f.harbour_reach)
+    };
+    assert_eq!(ja(SetbackSwitches { sea_quay: true, ..s }), (true, false, false));
+    assert_eq!(ja(SetbackSwitches { port_near_market: true, ..s }), (false, true, false));
     assert_eq!(flags(SetbackSwitches { coast: true, ..s }), (true, false, false, false, false, false, false));
     assert_eq!(flags(SetbackSwitches { river: true, ..s }), (false, true, false, false, false, false, false));
     assert_eq!(flags(SetbackSwitches { sheltered_surge: true, ..s }), (false, false, true, false, false, false, false));

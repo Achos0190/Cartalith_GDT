@@ -156,6 +156,11 @@ pub struct HarbourOpts {
     /// control flow. Read only for a shoreline harbour (sea or lake) on the map's real water, never for a river
     /// port.
     pub reach_m: Option<f64>,
+    /// **Not the reference** (Ruling JA item 2, owner 2026-12-06; `urban_port_near_market`): the market, where a
+    /// river port was moved to the market's own bank (`crate::setback::port_near_market`), so its quay is laid on
+    /// the side of the channel the market stands on. `None` (the switch off, every port not moved, and every
+    /// golden): the reference's side. Read only for a river port (`rk`).
+    pub market_bank: Option<Vec2>,
 }
 
 /// One timber jetty (line 29056). `a` is on the water edge, `b` is `len` metres
@@ -328,12 +333,43 @@ pub fn build_harbour(
     g: &mut Graph,
     opts: Option<&HarbourOpts>,
 ) -> HarbourOutcome {
-    let mut r = stream(seed, "harbour");
     // `rk` here is a STRING test on `site.kind`, not `site.river_like()`.
     let rk = site.kind == "river" || site.kind == "riverthrough";
     let Some(h_pt) = site.harbour.pt else {
         return HarbourOutcome::None;
     };
+    let at = HarbourAt { line: &site.river, idx: site.harbour.idx, pt: h_pt, rk, coast: site.kind == "coast" };
+    harbour_at(stream(seed, "harbour"), site, &at, anchors, g, opts)
+}
+
+/// Where [`harbour_at`] lays a harbour: the polyline it walks (`line`), the harbour point's index on it and the
+/// point itself, whether it is a river port (`rk`: the line is a centreline, the quay stands half the river's width
+/// out) and whether the shore is an open coast (`coast`: the mole, and the `auto` defence's `molefort`).
+/// [`build_harbour`] fills it from the site exactly as the reference reads it; Ruling JA's sea quay
+/// (`crate::setback::sea_quay`) fills it with the sea's own shore on a river site. Must never carry a `pt` that is
+/// not `line[idx]` (the reference's `H.pt`).
+pub(crate) struct HarbourAt<'a> {
+    pub line: &'a [Vec2],
+    pub idx: i64,
+    pub pt: Vec2,
+    pub rk: bool,
+    pub coast: bool,
+}
+
+/// The body of `buildHarbour`, at a given shore ([`HarbourAt`]) and on a given draw stream. Split out of
+/// [`build_harbour`] on 2026-12-06 (Ruling JA item 1) so a river town's sea quay is laid by the same code as every
+/// other harbour, on the sea's shore and its own stream; [`build_harbour`]'s draws, guards and output are unchanged
+/// (it hands this its own `site.river`, `site.harbour` and `stream(seed, "harbour")`, and nothing is drawn before
+/// the guards). Must never read `site.river`, `site.harbour` or `site.kind` itself: those are [`HarbourAt`]'s.
+pub(crate) fn harbour_at(
+    mut r: crate::rng::Substream,
+    site: &Site,
+    at: &HarbourAt<'_>,
+    anchors: &Anchors,
+    g: &mut Graph,
+    opts: Option<&HarbourOpts>,
+) -> HarbourOutcome {
+    let (rk, h_pt) = (at.rk, at.pt);
     // RR-T2 (Ruling HE): a stream never gets a river port. Real rivers are laid at 12 m or more.
     if rk && site.uses_real_water && site.river_w < crate::riverbank::RIVER_MIN_W_M {
         return HarbourOutcome::None;
@@ -361,7 +397,7 @@ pub fn build_harbour(
         }
     }
 
-    let line = &site.river;
+    let line = at.line;
     // `(opts && opts.harbourScale) || 1`, then clamped. `js_truthy_num` is what
     // turns a supplied `0` or `NaN` into the default 1.
     let hs_raw = opts
@@ -377,7 +413,7 @@ pub fn build_harbour(
     // shoreline index), and the reference would throw a TypeError on
     // `V.dist(undefined, …)` if it did. Declining is this port's one deviation
     // from that, and it is unreachable from `build_site`.
-    let Ok(start) = usize::try_from(site.harbour.idx) else {
+    let Ok(start) = usize::try_from(at.idx) else {
         return HarbourOutcome::None;
     };
     if start >= line.len() {
@@ -408,7 +444,15 @@ pub fn build_harbour(
         let a = shore[i.saturating_sub(1)];
         let b = shore[usize::min(shore.len() - 1, i + 1)];
         let mut nl = (b - a).norm().rot90();
-        if site.is_water(shore[i] + nl * (inset + 6.0)) {
+        if let Some(m) = opts.and_then(|o| o.market_bank).filter(|_| rk) {
+            // **Not the reference** (Ruling JA item 2, `HarbourOpts::market_bank`): a river port moved to the
+            // market's own bank is laid on that bank, the side of the channel the market stands on here. Both banks
+            // are land on a river, so the reference's water test below leaves the quay on the centreline's left
+            // bank whichever side the town is on.
+            if (m - shore[i]).dot(nl) < 0.0 {
+                nl = nl * -1.0;
+            }
+        } else if site.is_water(shore[i] + nl * (inset + 6.0)) {
             nl = nl * -1.0; // point inland
         }
         quay.push(shore[i] + nl * inset);
@@ -503,7 +547,7 @@ pub fn build_harbour(
 
     // breakwater mole: only the open coast needs artificial shelter.
     let mut mole: Option<[Vec2; 4]> = None;
-    if site.kind == "coast" {
+    if at.coast {
         let ms = js_min(2.0, hs);
         let sea = inland[n_shore - 1] * -1.0;
         let rot = |v: Vec2, a: f64| {
@@ -534,7 +578,7 @@ pub fn build_harbour(
         let mid = e_a.lerp(e_b, 0.5);
         let mouth_out = mid + sd * js_max(28.0, e_a.dist(e_b) * 0.35);
         let mode = if def_mode == "auto" {
-            if site.kind == "coast" {
+            if at.coast {
                 "molefort"
             } else if site.through {
                 "seawall"

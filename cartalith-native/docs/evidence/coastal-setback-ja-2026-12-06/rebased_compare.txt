@@ -1,0 +1,4 @@
+w483920_2048.jsonl: rebased on against off: 31 towns differ; before the rebase 31; the same set: True; only now [], only before []; off rows unchanged by main's rebase: 245 of 246
+w532187_2048.jsonl: rebased on against off: 6 towns differ; before the rebase 6; the same set: True; only now [], only before []; off rows unchanged by main's rebase: 43 of 43
+w483920_384.jsonl: rebased on against off: 54 towns differ; before the rebase 54; the same set: True; only now [], only before []; off rows unchanged by main's rebase: 236 of 236
+w532187_384.jsonl: rebased on against off: 12 towns differ; before the rebase 12; the same set: True; only now [], only before []; off rows unchanged by main's rebase: 33 of 34

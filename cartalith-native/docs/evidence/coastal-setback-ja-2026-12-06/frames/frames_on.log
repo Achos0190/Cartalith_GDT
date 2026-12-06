@@ -1,0 +1,31 @@
+completed 
+form desktop, window (1600.0, 900.0)
+params from C:/cw/ja/runs/on.txt: 0 keys
+ok    a world exists
+ok    the towns to frame exist  -- [7, 29, 216, 4]
+ok    a press at #7's drawn point finds it (at one of the zooms framed)
+ok    a press at #29's drawn point finds it (at one of the zooms framed)
+ok    a press at #216's drawn point finds it (at one of the zooms framed)
+ok    a press at #4's drawn point finds it (at one of the zooms framed)
+ok    each write of civ.bank_sites made the shell forget the towns it drew (urban_params_changed)  -- 2
+ok    with the switch off no framed town is laid off its cell  -- 0
+ok    with the switch on at least one framed town is laid round the drawn edge or has its river at the map's width (the positive control)  -- 4 of 4 reached, 4 moved
+FAIL  #7: the marker and the market are on one bank at x1 and x4
+ok    #7: no building over a river the map draws  -- 0 of 750
+ok    #7: the town has its river and its market is out of it
+ok    #29: the marker and the market are on one bank at x1 and x4
+ok    #29: no building over a river the map draws  -- 0 of 332
+ok    #29: the town has its river and its market is out of it
+ok    #216: the marker and the market are on one bank at x1 and x4
+ok    #216: no building over a river the map draws  -- 0 of 87
+ok    #216: the town has its river and its market is out of it
+ok    #4: the marker and the market are on one bank at x1 and x4
+ok    #4: no building over a river the map draws  -- 0 of 179
+ok    #4: the town has its river and its market is out of it
+ok    the export copy builds
+ok    the export copy asks at its own density (2.00 px per cell against the screen's 0.55)
+ok    the export copy's markers stand at the engine's bank points for that density  -- 156 of 246 moved
+ok    #4 froze with the switch off
+ok    #4 is served unchanged with the switch on (pin, market and every building)
+ok    #4's check says what changed ("civ bank origin is now on", or for a town not moved that the ground under it changed)  -- ["civ bank origin is now on", "the ground or roads under this town changed since it was drawn"]
+RESULT FAIL (1 failed)

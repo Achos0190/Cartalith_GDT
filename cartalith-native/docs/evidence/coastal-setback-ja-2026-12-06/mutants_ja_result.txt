@@ -1,0 +1,45 @@
+CONTROL cartalith-civ --lib -- setback -> GREEN
+CONTROL cartalith-civ --lib -- town_freeze -> GREEN
+CONTROL cartalith-godot --lib -- town_water -> GREEN
+CONTROL cartalith-godot --test param_catalogue -> GREEN
+CONTROL cartalith-godot --test params_mapping -> GREEN
+CONTROL cartalith-urban --lib -- generate::tests:: -> GREEN
+CONTROL cartalith-urban --lib -- water::tests -> GREEN
+pop_line_601 -> KILLED
+pop_line_599 -> KILLED
+pop_gate_inclusive -> KILLED
+port_reach_ignored -> KILLED
+port_nearest_is_farthest -> KILLED
+port_switch_not_read -> KILLED
+port_bank_flip_dropped -> KILLED
+port_bank_flip_inverted -> KILLED
+port_market_bank_not_set -> KILLED
+reference_harbour_moved -> KILLED
+sea_kind_gate_any_river -> KILLED
+sea_reach_filter_dropped -> KILLED
+sea_reach_from_radius_only -> KILLED
+sea_joined_dropped -> KILLED
+sea_strokes_ignored -> KILLED
+sea_switch_not_read -> KILLED
+sea_switch_never_on -> KILLED
+SKIP sea_quay_not_kept old occurs 0
+guard_flipped -> KILLED
+guard_no_min -> KILLED
+guard_strict -> KILLED
+ctx_drops_sea_quay -> KILLED
+ctx_swaps_port -> KILLED
+build_drops_port -> KILLED
+record_sea_quay_other -> KILLED
+rules_version_21 -> KILLED
+freeze_drops_sea_quay -> KILLED
+thaw_drops_sea_quay -> KILLED
+host_sea_quay_not_mapped -> KILLED
+host_port_not_mapped -> KILLED
+app_sea_quay_off -> KILLED
+app_port_off -> KILLED
+parity_sea_quay_on -> KILLED
+load_port_on -> KILLED
+offered -> KILLED
+TOTAL 35 killed 34 not killed ['sea_quay_not_kept']
+sea_quay_not_kept -> KILLED
+TOTAL 1 killed 1 not killed []

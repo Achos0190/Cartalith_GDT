@@ -1181,6 +1181,9 @@ pub(crate) fn param_switches(p: &cartalith_engine::WorldParams) -> BTreeMap<Stri
         ("urban_coast_any_sea", sb_on && sb.any_sea),
         // Ruling IZ item 2: the same reading.
         ("urban_harbour_reach", sb_on && sb.harbour_reach),
+        // Ruling JA: the same reading.
+        ("urban_sea_quay", sb_on && sb.sea_quay),
+        ("urban_port_near_market", sb_on && sb.port_near_market),
         ("urban_parallel_streets", p.urban_parallel_streets),
         ("urban_river_smooth", p.urban_river_smooth),
         ("urban_river_kind_map", p.urban_river_kind_map),

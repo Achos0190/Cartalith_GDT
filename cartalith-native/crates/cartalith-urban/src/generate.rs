@@ -637,6 +637,13 @@ pub struct Town {
     pub anchors: Anchors,
     pub plaza: Option<Plaza>,
     pub harbour: Option<HarbourWorks>,
+    /// **Not the reference** (Ruling JA item 1, `urban_sea_quay`): a river-through town's sea quay, laid beside its
+    /// river port ([`Self::harbour`]) at the sea by `crate::setback::sea_quay`. `None` with the switch off, and on
+    /// every town that is not a river town by the sea with a built river port and sea in walking reach.
+    pub sea_harbour: Option<HarbourWorks>,
+    /// **Not the reference** (Ruling JA item 2, `urban_port_near_market`): the river port was moved to the market's
+    /// own bank (`crate::setback::port_near_market`). Read by [`generate`]'s Ruling JA housing guard.
+    pub port_moved: bool,
     pub markets: Vec<Market>,
     pub civic: Option<Civic>,
     pub games: Vec<GamesBuilding>,
@@ -820,7 +827,7 @@ fn or_str<'a>(s: Option<&'a str>, d: &'a str) -> &'a str {
 /// lose its crossing (Rulings HQ, HU); otherwise the layout without it,
 /// marked [`Town::setback_refused`].
 pub fn generate(seed: u32, opts: &GenOpts) -> Town {
-    let town = generate_road(seed, opts);
+    let town = generate_ja(seed, opts);
     if opts.setback.is_none() || !(town.coast_front || town.setback.is_some_and(|s| s.to.is_some())) {
         return town;
     }
@@ -835,13 +842,39 @@ pub fn generate(seed: u32, opts: &GenOpts) -> Town {
     }
     // Ruling HZ: a set-back layout short of crossings seeks its own from its new market and is compared again.
     if crossings(&town) < crossings(&reference) && !opts.reseek_crossings {
-        let again = generate_road(seed, &GenOpts { reseek_crossings: true, ..opts.clone() });
+        let again = generate_ja(seed, &GenOpts { reseek_crossings: true, ..opts.clone() });
         if keeps(&again) && crossings(&again) >= crossings(&reference) {
             return again;
         }
     }
     reference.setback_refused = true;
     reference
+}
+
+/// **Not the reference** (Ruling JA, owner 2026-12-06; with `SetbackCtx::sea_quay` or `::port_near_market` on
+/// only): [`generate_road`], and where Ruling JA acted on the town (it laid a sea quay, [`Town::sea_harbour`], or
+/// moved its river port, [`Town::port_moved`]) the town laid out again with both of Ruling JA's switches off; the
+/// Ruling JA layout is kept only where it houses at least the setback's share
+/// ([`crate::setback::housing_keep`]: 0.9 on a fine grid, all of it on a coarse one) of that layout's people or of
+/// its target, whichever is less, as Ruling HS's guard keeps a set-back market. Measured before the guard
+/// (`COASTAL_SETBACK_RESEARCH.md` section 9.11): the owner's 532187 at 384 x 288 went from housed p10 97.5 to
+/// 90.4 %, its town #28 from 2 298 to 1 804 of 2 250 with a sea quay. Costs a second layout only for a town the
+/// rule acted on; with both switches off, the one layout as before, by control flow.
+fn generate_ja(seed: u32, opts: &GenOpts) -> Town {
+    let town = generate_road(seed, opts);
+    let Some(sb) = opts.setback.as_ref() else { return town };
+    if town.sea_harbour.is_none() && !town.port_moved {
+        return town;
+    }
+    let reference = generate_road(seed, &GenOpts { setback: Some(crate::setback::SetbackCtx { sea_quay: false, port_near_market: false, ..sb.clone() }), ..opts.clone() });
+    if ja_keeps(town.pop, (reference.pop, reference.pop_target), crate::setback::housing_keep(sb)) { town } else { reference }
+}
+
+/// [`generate_ja`]'s test: the Ruling JA layout housing `housed` is kept over the layout without the rule
+/// (`reference`: housed, target) where it houses at least `share` of the reference's people or of its target,
+/// whichever is less (Ruling HS's guard, the same comparison).
+fn ja_keeps(housed: f64, reference: (f64, f64), share: f64) -> bool {
+    housed >= share * reference.0.min(reference.1)
 }
 
 /// [`generate`] before its Ruling HS housing guard: the
@@ -1452,13 +1485,34 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
     let mut g = Graph::new();
     let mut wall_state = WallState::default();
 
+    // **Not the reference** (Ruling JA item 2, `urban_port_near_market`, carried on the setback's raster as its
+    // other riders are): a small river town's port standing past walking reach of its market is moved to the river
+    // point nearest the market, before any harbour work or route reads it. `false` with the switch off, no setback
+    // context, a larger town, or a port within reach: the reference's port.
+    let port_moved = opts.setback.as_ref().is_some_and(|s| s.port_near_market)
+        && pop_target < crate::setback::PORT_MOVE_MAX_POP
+        && (site.kind == "river" || site.kind == "riverthrough")
+        && site.uses_real_water
+        && match crate::setback::port_near_market(&site, anchors.market) {
+            Some(h) => {
+                site.harbour = h;
+                true
+            }
+            None => false,
+        };
     let harbour_opts = HarbourOpts {
         harbour_scale: opts.harbour_scale,
         harbour_defence: opts.harbour_defence.clone(),
         // Ruling IZ item 2 (`urban_harbour_reach`, carried on the setback's raster as its other riders are): works
         // only within walking reach of the market. `None` with the switch off or no setback context: the reference.
         reach_m: opts.setback.as_ref().filter(|s| s.harbour_reach).map(|_| crate::setback::HARBOUR_WALK_M),
+        // Ruling JA item 2: the moved port's quay on the market's side of the channel.
+        market_bank: port_moved.then_some(anchors.market),
     };
+    // Ruling JA item 1 (`urban_sea_quay`): a river-through town's sea quay, laid right after its river port in
+    // either plan ([`crate::setback::sea_quay`]). `None` with the switch off or no setback context, by control flow.
+    let sea_quay_ctx = opts.setback.as_ref().filter(|s| s.sea_quay);
+    let mut sea_harbour: Option<HarbourWorks> = None;
 
     let plaza: Option<Plaza>;
     let harbour_outcome: HarbourOutcome;
@@ -1478,6 +1532,9 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         // return value is discarded, exactly as at line 31012.
         let _rings = build_radial_streets(seed, &site, &anchors, &mut g, max_rf);
         harbour_outcome = build_harbour(seed, &site, &anchors, &mut g, Some(&harbour_opts));
+        if let (Some(sb), Some(port)) = (sea_quay_ctx, harbour_works(&harbour_outcome)) {
+            sea_harbour = crate::setback::sea_quay(seed, &site, sb, &anchors, &mut g, &harbour_opts, port, max_rf, &opts.drawn_rivers);
+        }
         if site.through {
             add_river_bridges(seed, &site, &anchors, &mut g, 2);
         }
@@ -1535,6 +1592,9 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         // the square sized from the town (organic plan only; this branch).
         plaza = crate::plaza::build_plaza_with(seed, &site, &anchors, &mut g, pop_target, street_village, opts.market_scale);
         harbour_outcome = build_harbour(seed, &site, &anchors, &mut g, Some(&harbour_opts));
+        if let (Some(sb), Some(port)) = (sea_quay_ctx, harbour_works(&harbour_outcome)) {
+            sea_harbour = crate::setback::sea_quay(seed, &site, sb, &anchors, &mut g, &harbour_opts, port, max_rf, &opts.drawn_rivers);
+        }
         // **Not the reference** (Ruling FK item 1): a harbour-front market's
         // street down to the water, before the town grows, so it grows to the
         // water. `None` with the switch off or the market unmoved.
@@ -2192,6 +2252,8 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         anchors,
         plaza,
         harbour,
+        sea_harbour,
+        port_moved,
         markets,
         civic,
         games,

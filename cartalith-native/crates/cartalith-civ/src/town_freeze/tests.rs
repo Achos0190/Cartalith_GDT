@@ -242,7 +242,7 @@ fn the_parallel_fixture_has_a_grain() {
 
 /// The hand-set fields of the setback fixture (see `fixtures`).
 fn setback_fields() -> crate::setback::SetbackFields {
-    crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M, sheltered_surge: false, coarse_terrace: false, landing: false, any_sea: false, harbour_reach: false }
+    crate::setback::SetbackFields { coast: true, river: true, flood: vec![0.0; GW * GH], wetland: vec![0; GW * GH], landform: vec![0; GW * GH], metres_per_unit: 1_000.0, h_surge_m: crate::setback::H_SURGE_M, sheltered_surge: false, coarse_terrace: false, landing: false, any_sea: false, harbour_reach: false, sea_quay: false, port_near_market: false }
 }
 
 /// Protects: TL-0's bar: [`URBAN_RULES_VERSION`] and the twelve fixture towns' canonical hashes are committed literals
@@ -281,6 +281,11 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// none of their overrides carry, and adds the seventeenth, the walled confluence bank town with the switch on.
 /// v21 (2026-12-06, Ruling JB) moves none of the seventeen: it acts only with `urban_water_edges` on, which none of
 /// their overrides carry, and adds the eighteenth, a hamlet on an islet with the switch on.
+/// v22 (2026-12-06, Ruling JA) moves none of the eighteen: it acts only with `urban_sea_quay` or
+/// `urban_port_near_market` on, which none of their fields carry (`setback_fields`); its two paths are pinned by
+/// `cartalith_urban`'s `a_river_town_by_the_sea_also_gets_a_sea_quay` and
+/// `a_hamlets_far_river_port_moves_to_the_markets_bank`, and the sea quay's row by
+/// `a_sea_quay_survives_the_freeze`.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
@@ -288,7 +293,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
     let want: (u32, [(&str, &str); 18]) = (
-        21,
+        22,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -451,7 +456,7 @@ fn site_hash_moves_on_each_world_input() {
 fn switch_record_and_absent_as_off() {
     let o = app_switches();
     let r = switch_record(&o, true);
-    assert_eq!(r.len(), 24);
+    assert_eq!(r.len(), 26);
     // Ruling JB: `urban_water_edges`, recorded as the overrides hold it.
     assert_eq!((r.get("urban_water_edges"), switch_record(&PlaceOverrides { water_edges: true, ..o }, true).get("urban_water_edges")), (Some(&false), Some(&true)));
     // The town census reds: `urban_water_cuts`, recorded as the overrides hold it.
@@ -483,6 +488,12 @@ fn switch_record_and_absent_as_off() {
     assert_eq!((r.get("urban_harbour_reach"), any.get("urban_harbour_reach")), (Some(&false), Some(&false)));
     let reach = switch_record(&PlaceOverrides { setback: Some(&crate::setback::SetbackFields { harbour_reach: true, ..fields.clone() }), ..o }, true);
     assert_eq!((reach.get("urban_harbour_reach"), reach.get("urban_coast_any_sea")), (Some(&true), Some(&false)));
+    // Ruling JA: `urban_sea_quay` and `urban_port_near_market` likewise, each its own field.
+    assert_eq!((r.get("urban_sea_quay"), r.get("urban_port_near_market"), reach.get("urban_sea_quay")), (Some(&false), Some(&false), Some(&false)));
+    let sq = switch_record(&PlaceOverrides { setback: Some(&crate::setback::SetbackFields { sea_quay: true, ..fields.clone() }), ..o }, true);
+    assert_eq!((sq.get("urban_sea_quay"), sq.get("urban_port_near_market"), sq.get("urban_harbour_reach")), (Some(&true), Some(&false), Some(&false)));
+    let pm = switch_record(&PlaceOverrides { setback: Some(&crate::setback::SetbackFields { port_near_market: true, ..fields.clone() }), ..o }, true);
+    assert_eq!((pm.get("urban_sea_quay"), pm.get("urban_port_near_market")), (Some(&false), Some(&true)));
     let moved = PlaceOverrides { origin: Some(crate::urban_adapter::BankOrigin { at: (1.0, 1.0), river_m: 90.0 }), ..o };
     assert_eq!(switch_record(&moved, true).get("civ_bank_origin"), Some(&true));
     assert_eq!(r.get("urban_wall_hug"), Some(&true));
@@ -906,4 +917,30 @@ fn a_hamlet_on_an_islet_lays_a_small_plan_there() {
     assert!(islet_hamlet(false, 0.44).1.is_none(), "refused with the switch off");
     let ((_, dry_sea), sea) = islet_hamlet(true, 0.30);
     assert!(!dry_sea && sea.is_none(), "a hamlet whose own point is in the sea is refused");
+}
+
+/// Protects: Ruling JA item 1's sea quay is frozen with the town (`encode`'s `"sea_harbour"` key, `decode`'s reader
+/// of it): a layout carrying one (the river town fixture, given its own harbour again as a sea quay with every pier
+/// moved 100 m east, so the two cannot be confused) decodes with the sea quay's piers and point within half a
+/// quantum, and its river harbour unchanged; a layout without one has no `"sea_harbour"` key, so every row frozen
+/// before Ruling JA reads back as it was. A dropped key in either direction turns this red.
+#[test]
+fn a_sea_quay_survives_the_freeze() {
+    let (_, mut l) = fixtures().into_iter().find(|(n, _)| *n == "river town").expect("the river town fixture");
+    let mut s = l.harbour.clone().expect("premise: the river town has a harbour");
+    for p in &mut s.piers {
+        p.a.x += 100.0;
+        p.b.x += 100.0;
+    }
+    s.pt.x += 100.0;
+    assert!(!encode(&l).to_string().contains("sea_harbour"), "no sea quay, no key");
+    l.sea_harbour = Some(s.clone());
+    let back = decode(&encode(&l)).expect("decodes");
+    let got = back.sea_harbour.as_ref().expect("the sea quay is read back");
+    assert_eq!(got.piers.len(), s.piers.len());
+    for (g, w) in got.piers.iter().zip(&s.piers) {
+        assert!(g.a.dist(w.a) <= 0.05 && g.b.dist(w.b) <= 0.05, "{g:?} vs {w:?}");
+    }
+    assert!(got.pt.dist(s.pt) <= 0.05);
+    assert_eq!(back.harbour.as_ref().map(|h| h.piers.len()), l.harbour.as_ref().map(|h| h.piers.len()), "the river harbour is unchanged");
 }

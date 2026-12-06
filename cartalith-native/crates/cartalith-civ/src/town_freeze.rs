@@ -133,7 +133,12 @@ use crate::urban_adapter::{
 /// bank lies outside the box takes its far ferry landing from the drawn river's edge, a settlement whose centre stands
 /// on a dry islet lays a small plan there, and a gated wall's sea stretch is routed along the shore; with the switch
 /// off nothing moves.
-pub const URBAN_RULES_VERSION: u32 = 21;
+/// `22` (2026-12-06, Ruling JA, with `urban_sea_quay` or `urban_port_near_market` on beside a setback switch): a
+/// river-through town whose river port was built also gets a sea quay at its box's sea within 600 m of its market
+/// or its own radius where larger (`cartalith_urban::setback::sea_quay`), and a river port of a town under 600 people standing over 600 m from its
+/// market is moved to the river point nearest the market, its quay on the market's bank
+/// (`cartalith_urban::setback::port_near_market`). With both switches off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 22;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -246,6 +251,9 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         ("urban_coast_any_sea", setback.is_some_and(|f| f.any_sea)),
         // Ruling IZ item 2: harbour works only within walking reach of the market, as in effect.
         ("urban_harbour_reach", setback.is_some_and(|f| f.harbour_reach)),
+        // Ruling JA: a river town's sea quay, and a far river port moved to the market's bank, as in effect.
+        ("urban_sea_quay", setback.is_some_and(|f| f.sea_quay)),
+        ("urban_port_near_market", setback.is_some_and(|f| f.port_near_market)),
         // TL-5: the context's reals snapped to the digest's precision (`snap_world_inputs`).
         // The town census reds (2026-12-06): a town cut by the map's water. Recorded as the parameter, like
         // `urban_town_bridge_search` (it acts only where `civ_bank_origin` is on), so the open report's
@@ -708,6 +716,7 @@ pub fn encode(l: &UrbanLayout) -> Value {
         route_ends,
         harbour_pt,
         harbour,
+        sea_harbour,
         edges,
         blocks,
         block_plaza,
@@ -775,14 +784,18 @@ pub fn encode(l: &UrbanLayout) -> Value {
     if let Some(h) = harbour_pt {
         g.insert("harbour_pt".into(), pt(*h));
     }
-    if let Some(h) = harbour {
-        let mut hv = Map::new();
-        hv.insert("piers".into(), pts(&h.piers.iter().flat_map(|p| [p.a, p.b]).collect::<Vec<_>>()));
-        if let Some(m) = &h.mole {
-            hv.insert("mole".into(), pts(m));
+    // The harbour's drawn works, and (Ruling JA item 1, additive: the key is absent with no sea quay) a river
+    // town's sea quay, in the same shape.
+    for (key, works) in [("harbour", harbour), ("sea_harbour", sea_harbour)] {
+        if let Some(h) = works {
+            let mut hv = Map::new();
+            hv.insert("piers".into(), pts(&h.piers.iter().flat_map(|p| [p.a, p.b]).collect::<Vec<_>>()));
+            if let Some(m) = &h.mole {
+                hv.insert("mole".into(), pts(m));
+            }
+            hv.insert("pt".into(), pt(h.pt));
+            g.insert(key.into(), Value::Object(hv));
         }
-        hv.insert("pt".into(), pt(h.pt));
-        g.insert("harbour".into(), Value::Object(hv));
     }
 
     // Streets: a node table plus index pairs, so a street graph's shared nodes are stored once and a segment's id is
@@ -1132,30 +1145,31 @@ pub fn decode(geom: &Value) -> Result<UrbanLayout, DecodeError> {
         }
         None => None,
     };
-    let harbour = match g.get("harbour") {
-        Some(h) => {
-            let piers = dpts(&h["piers"], "harbour.piers")?;
-            if piers.len() % 2 != 0 {
-                return Err("harbour.piers: odd point count".into());
-            }
-            let mole = match h.get("mole") {
-                Some(mv) => {
-                    let mp = dpts(mv, "harbour.mole")?;
-                    Some(<[Vec2; 4]>::try_from(mp.as_slice()).map_err(|_| "harbour.mole: not four points")?)
-                }
-                None => None,
-            };
-            Some(HarbourWorks {
-                quay: Vec::new(),
-                piers: piers.chunks(2).map(|c| cartalith_urban::water::Pier { a: c[0], b: c[1] }).collect(),
-                mole,
-                pt: dpt(&h["pt"], "harbour.pt")?,
-                defence: None,
-                prov: String::new(),
-            })
+    // `harbour`, and Ruling JA item 1's `sea_harbour` in the same shape (absent in every row before it).
+    let works = |key: &str| -> Result<Option<HarbourWorks>, DecodeError> {
+        let Some(h) = g.get(key) else { return Ok(None) };
+        let piers = dpts(&h["piers"], &format!("{key}.piers"))?;
+        if piers.len() % 2 != 0 {
+            return Err(format!("{key}.piers: odd point count"));
         }
-        None => None,
+        let mole = match h.get("mole") {
+            Some(mv) => {
+                let mp = dpts(mv, &format!("{key}.mole"))?;
+                Some(<[Vec2; 4]>::try_from(mp.as_slice()).map_err(|_| format!("{key}.mole: not four points"))?)
+            }
+            None => None,
+        };
+        Ok(Some(HarbourWorks {
+            quay: Vec::new(),
+            piers: piers.chunks(2).map(|c| cartalith_urban::water::Pier { a: c[0], b: c[1] }).collect(),
+            mole,
+            pt: dpt(&h["pt"], &format!("{key}.pt"))?,
+            defence: None,
+            prov: String::new(),
+        }))
     };
+    let harbour = works("harbour")?;
+    let sea_harbour = works("sea_harbour")?;
     let nodes = dpts(r.get("nodes")?, "nodes")?;
     let ev = arr(r.get("edges")?, "edges")?;
     if ev.len() % 4 != 0 {
@@ -1383,6 +1397,7 @@ pub fn decode(geom: &Value) -> Result<UrbanLayout, DecodeError> {
         route_ends: dpts(r.get("route_ends")?, "route_ends")?,
         harbour_pt: g.get("harbour_pt").map(|v| dpt(v, "harbour_pt")).transpose()?,
         harbour,
+        sea_harbour,
         edges,
         blocks,
         block_plaza,

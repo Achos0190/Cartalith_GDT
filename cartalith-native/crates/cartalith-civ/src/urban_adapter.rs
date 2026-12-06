@@ -3537,6 +3537,10 @@ pub struct UrbanLayout {
     /// `the_harbour_works_cross_additively_and_move_no_generated_value` pins a digest of every
     /// earlier field captured before this one existed).
     pub harbour: Option<cartalith_urban::HarbourWorks>,
+    /// **Ruling JA item 1** (`urban_sea_quay`): a river-through town's sea quay beside its river port
+    /// (`cartalith_urban::Town::sea_harbour`), carried through untouched. `None` with the switch off and on every
+    /// other town; drawn and frozen like [`Self::harbour`].
+    pub sea_harbour: Option<cartalith_urban::HarbourWorks>,
     pub edges: Vec<LayoutEdge>,
     /// The town blocks — the faces of the street graph, inset to their
     /// buildable interiors. The polygon only; the face, ids and edge distances
@@ -4149,6 +4153,7 @@ fn layout_from_town(ctx: &UrbanContext, mut t: cartalith_urban::generate::Town) 
         route_ends: t.site.route_ends,
         harbour_pt: t.harbour.as_ref().map(|h| h.pt),
         harbour: t.harbour,
+        sea_harbour: t.sea_harbour,
         edges,
         blocks,
         block_plaza,
