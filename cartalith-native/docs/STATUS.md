@@ -361,8 +361,10 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   viewshed, edge worlds place none and say `no_terrain` (`the_raised_kinds_place_nothing_on_edge_worlds_and_say_why`),
   the landmark card shows the placement's own label; Pilgrimage site draws the plain pin (Q9); a Precinct needs ground above
   its surroundings (an app world put one 239 m below). Shell drive
-  `tools/raised_landmarks_drive.gd`; evidence `cartalith-native/docs/evidence/raised-landmarks-2026-12-06/`. **Open:** the
-  pilgrimage-site icon options (Q9) and belief-share adherents (Q7), `OUTSTANDING_WORK.md`. Pins sharing a cell, the
+  `tools/raised_landmarks_drive.gd`; evidence `cartalith-native/docs/evidence/raised-landmarks-2026-12-06/`. Pilgrimage-site icon options (Q9) drawn
+  2026-12-06, four subjects in both sets, **not installed** (the plain pin still draws): sheets and generator in
+  `cartalith-native/docs/evidence/pilgrim-icon-options-2026-12-06/` (`sheet_1x2x.png`, README). **Open:** the owner's pick
+  of those options, and belief-share adherents (Q7), `OUTSTANDING_WORK.md`. Pins sharing a cell, the
   phone's causal chain and the card's landmark header: landing "Landmark pins on one cell, the phone's chain, the card's name". M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
 - History: `archive/STATUS_2026-11-29.md` ("Landmarks: the 12 remaining M8 kinds …").
 

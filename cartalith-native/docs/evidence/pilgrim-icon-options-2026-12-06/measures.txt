@@ -1,0 +1,19 @@
+pin                      set      ink coverage in disc   contrast of mean ink vs disc (WCAG)
+A path_shrine            glyph     48.5 %                3.4:1
+B staff_gourd            glyph     24.4 %                3.1:1
+C walker                 glyph     32.7 %                3.0:1
+D converging             glyph     28.8 %                3.4:1
+temple                   glyph     35.2 %                3.0:1
+shrine                   glyph     33.8 %                3.3:1
+tomb                     glyph     36.9 %                3.2:1
+monument                 glyph     28.2 %                3.0:1
+sacred_mountain          glyph     33.5 %                4.3:1
+A path_shrine            painted   56.4 %                2.6:1
+B staff_gourd            painted   38.0 %                2.5:1
+C walker                 painted   46.2 %                2.5:1
+D converging             painted   49.1 %                3.2:1
+temple                   painted   54.6 %                4.5:1
+shrine                   painted   47.3 %                5.0:1
+tomb                     painted   49.4 %                5.7:1
+monument                 painted   48.3 %                4.0:1
+sacred_mountain          painted   98.8 %                3.5:1
