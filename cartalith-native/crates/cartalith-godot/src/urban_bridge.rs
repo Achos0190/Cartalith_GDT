@@ -193,6 +193,8 @@ fn place_overrides_in<'a>(
         // Ruling GB (2026-11-17): the water-clipped front and the bridge search.
         water_widen: params.urban_growth_water_widen,
         town_bridge_search: params.urban_town_bridge_search,
+        // The town census reds (2026-12-06): a town cut by the map's water. Read live.
+        water_cuts: params.urban_water_cuts,
         // RR-T1: the map's drawn river curve through the town. Read live; empty (no
         // drawn network, a loaded save) is the raw trace.
         river_smooth: (!drawn_rivers.is_empty()).then_some(drawn_rivers),

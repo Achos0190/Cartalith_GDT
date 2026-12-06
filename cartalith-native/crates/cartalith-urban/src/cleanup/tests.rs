@@ -1678,3 +1678,103 @@ fn a_crossing_longer_than_a_bridge_is_a_ferry_with_a_landing_on_each_bank() {
     assert_eq!(ferries.len(), 1, "a dead-end road still lands: {ferries:?}");
     assert!((ferries[0].1.y - 850.0).abs() < 8.0, "at the water's edge: {ferries:?}");
 }
+
+/// Protects `GenOpts::water_cuts`' dry-part rule in `sweep_wet_streets_with` (the town census reds, 2026-12-06), on
+/// the same 100 m river along `y = 600` (water from 548 to 652): a street from (300, 300) into the water at (300, 580)
+/// and a street from (1400, 300) off the box to (1400, -40) are killed either way, and with `cuts` each keeps its dry
+/// part (about 248 m and 300 m) as a live street; without it nothing of them stays. No stub reaches the water or
+/// leaves the box. MUTATION: the stub loop's `if cuts` read as `if false` keeps neither part (red); `STUB_MIN_M`
+/// raised to 400 keeps neither (red).
+#[test]
+fn a_street_cut_by_the_water_keeps_its_dry_part_with_water_cuts() {
+    let mut site = build_site(7, 1700.0, 1250.0, "river", SiteOpts::default());
+    site.river = vec![Vec2::new(0.0, 600.0), Vec2::new(850.0, 600.0), Vec2::new(1700.0, 600.0)];
+    site.river_w = 100.0;
+    let build = || {
+        let mut g = Graph::new();
+        g.add_street(100.0, 300.0, 1500.0, 300.0, "street", 6.0, 1, "on land");
+        g.add_street(300.0, 300.0, 300.0, 580.0, "street", 6.0, 1, "into the water");
+        g.add_street(1400.0, 300.0, 1400.0, -40.0, "street", 6.0, 1, "off the box");
+        g
+    };
+    let length = |g: &Graph, why: &str| -> f64 {
+        g.edges.iter().filter(|e| e.alive && e.prov == why).map(|e| g.nodes[e.a].pt().dist(g.nodes[e.b].pt())).sum()
+    };
+    let mut off = build();
+    sweep_wet_streets_with(&site, &mut off, Vec2::new(350.0, 300.0), false);
+    assert_eq!((length(&off, "into the water"), length(&off, "off the box")), (0.0, 0.0), "the control: both go whole without the rule");
+    let mut on = build();
+    sweep_wet_streets_with(&site, &mut on, Vec2::new(350.0, 300.0), true);
+    let (wet, offb) = (length(&on, "into the water"), length(&on, "off the box"));
+    assert!((240.0..=248.0).contains(&wet), "the dry part to the bank (548) stays: {wet}");
+    assert!((296.0..=301.0).contains(&offb), "the in-box part to the box edge stays: {offb}");
+    for e in on.edges.iter().filter(|e| e.alive) {
+        let (a, b) = (on.nodes[e.a].pt(), on.nodes[e.b].pt());
+        for i in 0..=20 {
+            let p = a.lerp(b, f64::from(i) / 20.0);
+            assert!(!site.is_water(p) && !site.off_box(p), "no live street stands in the water or off the box: {p:?}");
+        }
+    }
+}
+
+/// Protects `GenOpts::water_cuts`' shoreline rule in `sweep_wet_streets_with`: on a bay site whose line
+/// (`Site::river`) is its shoreline along `y = 600` (the sea below it), a 300 m road from (600, 450) to (600, 750)
+/// runs 150 m into the sea. Without the rule it crossed the "centreline", so it was a bridge of 300 m, under
+/// `BRIDGE_MAX_SPAN_M`, and stayed standing in the sea whole; with `cuts` it is no bridge: it goes, and its dry
+/// part to the shore stays. MUTATION: the site-kind test dropped keeps the road in the sea with `cuts` on (red).
+#[test]
+fn a_bay_town_bridges_no_shoreline_with_water_cuts() {
+    let mut site = build_site(7, 1700.0, 1250.0, "bay", SiteOpts::default());
+    site.river = vec![Vec2::new(0.0, 600.0), Vec2::new(850.0, 600.0), Vec2::new(1700.0, 600.0)];
+    assert!(site.is_water(Vec2::new(600.0, 700.0)) && !site.is_water(Vec2::new(600.0, 500.0)), "the fixture's sea is below the shore");
+    let build = || {
+        let mut g = Graph::new();
+        g.add_street(100.0, 450.0, 1500.0, 450.0, "street", 6.0, 1, "on land");
+        g.add_street(600.0, 450.0, 600.0, 750.0, "street", 6.0, 1, "into the sea");
+        g
+    };
+    let length = |g: &Graph| -> f64 { g.edges.iter().filter(|e| e.alive && e.prov == "into the sea").map(|e| g.nodes[e.a].pt().dist(g.nodes[e.b].pt())).sum() };
+    let mut off = build();
+    sweep_wet_streets_with(&site, &mut off, Vec2::new(350.0, 450.0), false);
+    assert_eq!(length(&off), 300.0, "the control: without the rule the road over the shoreline was a bridge and stood in the sea");
+    let mut on = build();
+    sweep_wet_streets_with(&site, &mut on, Vec2::new(350.0, 450.0), true);
+    let kept = length(&on);
+    assert!((140.0..=150.0).contains(&kept), "only its dry part to the shore stays: {kept}");
+    assert!(on.ferries.is_empty(), "no ferry on a shoreline");
+}
+
+/// Protects `remove_water_crossings_with` (`GenOpts::water_cuts`): on a 300 m river along `y = 600`, a four-street
+/// piece north of it, a two-street piece south of it holding the market, and a street across the water between them.
+/// The crossing goes either way; the reference's prune keeps the larger north piece alone, and with `also_largest`
+/// and the market the south piece stays as well. MUTATION: `prune_components(g, keep, also_largest)` read with
+/// `false` deletes the market's piece (red).
+#[test]
+fn a_market_cut_off_by_the_water_keeps_its_streets_with_water_cuts() {
+    let mut site = build_site(7, 1700.0, 1250.0, "river", SiteOpts::default());
+    site.river = vec![Vec2::new(0.0, 600.0), Vec2::new(850.0, 600.0), Vec2::new(1700.0, 600.0)];
+    site.river_w = 100.0;
+    let build = || {
+        let mut g = Graph::new();
+        for (x0, x1) in [(100.0, 300.0), (300.0, 500.0), (500.0, 700.0), (700.0, 900.0)] {
+            g.add_street(x0, 300.0, x1, 300.0, "street", 6.0, 1, "north");
+        }
+        g.add_street(300.0, 900.0, 500.0, 900.0, "street", 6.0, 1, "south");
+        g.add_street(500.0, 900.0, 700.0, 900.0, "street", 6.0, 1, "south");
+        g.add_street(500.0, 300.0, 500.0, 900.0, "street", 6.0, 1, "across");
+        g
+    };
+    // A wider river here (450 to 750), so the crossing has the reference's two wet interior samples of nine.
+    site.river_w = 300.0;
+    let live = |g: &Graph, why: &str| g.edges.iter().filter(|e| e.alive && e.prov == why).count();
+    let market = Vec2::new(500.0, 905.0);
+    let mut reference = build();
+    remove_water_crossings_with(&site, &mut reference, Some(market), false);
+    assert_eq!((live(&reference, "north"), live(&reference, "south"), live(&reference, "across")), (0, 2, 0), "the control: keep alone keeps the market's piece");
+    let mut largest = build();
+    remove_water_crossings_keeping(&site, &mut largest, None);
+    assert_eq!((live(&largest, "north"), live(&largest, "south")), (4, 0), "the reference keeps the largest piece alone");
+    let mut both = build();
+    remove_water_crossings_with(&site, &mut both, Some(market), true);
+    assert_eq!((live(&both, "north"), live(&both, "south"), live(&both, "across")), (4, 2, 0), "the market's piece and the largest");
+}

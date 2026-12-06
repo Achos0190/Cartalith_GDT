@@ -1011,3 +1011,20 @@ fn a_settled_wall_never_swallows_a_street_outside_it() {
     // A street inside the old wall is no obstacle.
     assert!(settle_on_shore(&ring, &shore, &[], &|_| false, &[Vec2::new(50.0, 50.0)], &[]).is_some());
 }
+
+/// Protects `gate_wet_runs` (`GenOpts::water_cuts`, the town census reds 2026-12-06): a 100 m square ring whose top
+/// and bottom sides cross a river band `40 < x < 60` has two wet runs and gets a gate on each, at the run's middle
+/// (x within the band); a water gate already within `WATER_GATE_KEEP_M` of one run leaves that run alone; a dry ring
+/// gets none. MUTATION: the gate test `<= WATER_GATE_KEEP_M` read as `> WATER_GATE_KEEP_M` gates the gated run and
+/// not the other (red); `out.push` skipped gives none (red).
+#[test]
+fn a_wall_run_still_over_the_water_gets_one_water_gate() {
+    let ring = [Vec2::new(0.0, 0.0), Vec2::new(100.0, 0.0), Vec2::new(100.0, 100.0), Vec2::new(0.0, 100.0)];
+    let wet = |p: Vec2| p.x > 40.0 && p.x < 60.0;
+    let g = gate_wet_runs(&ring, &[], &wet);
+    assert_eq!(g.len(), 2, "two crossings: {g:?}");
+    assert!(g.iter().all(|p| wet(*p) && (p.y == 0.0 || p.y == 100.0)), "each on its crossing: {g:?}");
+    let g = gate_wet_runs(&ring, &[Vec2::new(50.0, 2.0)], &wet);
+    assert_eq!(g, vec![Vec2::new(g[0].x, 100.0)], "the gated run is left alone");
+    assert!(gate_wet_runs(&ring, &[], &|_| false).is_empty(), "a dry ring gets no gate");
+}

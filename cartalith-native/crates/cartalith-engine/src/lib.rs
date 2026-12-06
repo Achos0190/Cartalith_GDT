@@ -1704,6 +1704,16 @@ pub struct WorldParams {
     /// a save without the key (`DECISIONS.md` section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each
     /// time a layout is asked for.
     pub urban_harbour_reach: bool,
+    /// **A town cut by the map's water** (the town census reds, 2026-12-06; `STATUS.md` "Town census reds"):
+    /// with `civ.bank_sites`, a town whose market the map's water cuts off from the larger piece of its plan keeps
+    /// the market's streets too (seed 483920 #0 at 2 048 x 1 536, 83744 #6 at 384: an empty wall round the market),
+    /// a street killed for the water or the box edge keeps its dry part (the owner's 532187 hamlet #26, housed 20 %),
+    /// a coast or bay town's shoreline is bridged by no street (912345 #193 at 384: a 4 m ferry), and a run of the
+    /// wall still over a drawn river gets a water gate (six wall runs over the drawn river on 483920 at 2 048, one
+    /// on the owner's #35). `cartalith_urban::generate::GenOpts::water_cuts`.
+    /// Off here, **on in the app** (`params::defaults`), off on load for a save without the key (`DECISIONS.md`
+    /// section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
+    pub urban_water_cuts: bool,
     /// **Ruling IN item 3 (owner, 2026-11-30; `ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.16, option D): the
     /// `improvedAgrarian` levy reaches its own mobilization band.** On, a faction on bracket 3
     /// (`alpha_bracket == 3`, the `improvedAgrarian` row) adds
@@ -2037,6 +2047,7 @@ impl WorldParams {
             urban_sheltered_surge: false,
             urban_coast_any_sea: false,
             urban_harbour_reach: false,
+            urban_water_cuts: false,
             // Ruling IN item 3: the bracket-3 levy as every earlier reading had it.
             improved_agrarian_levy: false,
             // RR-T1: the raw trace, as every golden had it.

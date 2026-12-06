@@ -1427,6 +1427,52 @@ pub fn ring_round_water(ring: &[Vec2], water_gates: &[Vec2], wet: &dyn Fn(Vec2) 
     (moved && !ring_self_crosses(&out)).then_some(out)
 }
 
+/// **Not the reference** (the town census reds of 2026-12-06; the host calls it with
+/// `GenOpts::water_cuts`, `cartalith_civ::urban_adapter`): where `ring` still runs over the water (`wet`, sampled
+/// every [`crate::cleanup::WET_STREET_STEP_M`] round the closed ring) after [`ring_off_water`], each such run with no water gate (`water_gates`) within [`WATER_GATE_KEEP_M`] of a sample
+/// of it gets one, at its middle sample: the water passes under the wall there, as at the two water gates
+/// `fortify::build_wall` gives a wall round both banks. Returns the new gates' points, in ring order.
+///
+/// Why: the town knows one river line, so a wall laid against the town's own water can still run over a river the
+/// map draws: at a confluence the second river runs through the wedge the wall encloses (seed 483920 #0 at 2 048 x
+/// 1 536), the wall reaches round a piece of the far bank (#7, #17), or it meets the river beside its bridge more
+/// than [`WATER_GATE_KEEP_M`] from the gate there (the owner's 532187 #35, 8 m deep over 68 m). The census counted
+/// those runs as walls standing in the river, six on that world and one on the owner's. **Must never** add a gate to a dry ring, or a
+/// second gate to a run that has one.
+pub fn gate_wet_runs(ring: &[Vec2], water_gates: &[Vec2], wet: &dyn Fn(Vec2) -> bool) -> Vec<Vec2> {
+    let n = ring.len();
+    if n < 2 {
+        return Vec::new();
+    }
+    let step = crate::cleanup::WET_STREET_STEP_M;
+    // The ring's samples in order, each segment's far end left to the next segment.
+    let pts: Vec<Vec2> = (0..n)
+        .flat_map(|k| {
+            let (a, b) = (ring[k], ring[(k + 1) % n]);
+            let m = (a.dist(b) / step).ceil().max(1.0) as usize;
+            (0..m).map(move |t| a.lerp(b, t as f64 / m as f64))
+        })
+        .collect();
+    let w: Vec<bool> = pts.iter().map(|&p| wet(p)).collect();
+    let m = pts.len();
+    // Start after a dry sample so no run is split by the list's seam; a ring wholly wet is one run.
+    let start = (0..m).find(|&i| !w[i]).map_or(0, |i| i + 1);
+    let mut out = Vec::new();
+    let mut run: Vec<Vec2> = Vec::new();
+    for k in 0..=m {
+        let i = (start + k) % m;
+        if k < m && w[i] {
+            run.push(pts[i]);
+        } else if !run.is_empty() {
+            if !run.iter().any(|&p| water_gates.iter().any(|&g| g.dist(p) <= WATER_GATE_KEEP_M)) {
+                out.push(run[run.len() / 2]);
+            }
+            run.clear();
+        }
+    }
+    out
+}
+
 /// [`ring_round_water`]'s route from `a` to `b` over the [`SHORE_ROUTE_CELL_M`]
 /// lattice of their box grown by the margin, through points `dry` accepts:
 /// `a`, the lattice points' centres, `b`. `None` when there is none.

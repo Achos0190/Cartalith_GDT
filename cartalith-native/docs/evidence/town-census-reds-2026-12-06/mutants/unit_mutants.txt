@@ -1,0 +1,10 @@
+control a_market_cut_off GREEN
+M1 market piece dropped KILLED
+control a_street_cut_by_the_water GREEN
+M2 dry part never kept KILLED
+control a_bay_town_bridges GREEN
+M3 shoreline bridged KILLED
+control a_wall_run_still_over GREEN
+M4 gate test inverted KILLED
+control a_street_cut_by_the_water GREEN
+M5 stub floor 400 m KILLED

@@ -159,7 +159,38 @@ fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
     // `urban_harbour_reach` on: its hash pins a town left without harbour works
     // (`a_hamlet_past_walking_reach_of_its_cove_lays_no_harbour_works`).
     out.push(("hamlet with a cove out of reach", far_cove_hamlet(true)));
+    // The town census reds (rules v20): the walled bank town with a second river drawn through its box, with
+    // `urban_water_cuts` on: its hash pins the switch-on path (`the_water_cuts_fixture_moves_with_the_switch`).
+    out.push(("walled confluence bank town with water cuts", wide_cuts(true)));
     out
+}
+
+/// The town census reds' fixture (rules v20): the walled bank river town (the map's river drawn half a cell wide,
+/// laid round its east edge plus 30 m) with a second river drawn through its box, 0.7 cells (437.5 m) south of its
+/// cell and 0.15 cells (94 m) wide, as at a confluence; laid out with `urban_water_cuts` as given. Of the placements
+/// tried (the second river 0.6 and 0.3 cells north, 0.2, 0.4 and 0.7 south, 0.15 and 0.3 cells wide) this one and
+/// the 0.3-wide one at 0.7 south are the two the switch moves; the others lay the same town either way.
+fn wide_cuts(on: bool) -> UrbanLayout {
+    let w = World::new();
+    let drawn = [
+        crate::urban_adapter::DrawnRiver { pts: w.rivers[0].clone(), ranks: Vec::new(), widths: vec![0.5; w.rivers[0].len()] },
+        crate::urban_adapter::DrawnRiver { pts: vec![(17.0, 30.7), (24.0, 30.7)], ranks: Vec::new(), widths: vec![0.15; 2] },
+    ];
+    let o = PlaceOverrides { river_smooth: Some(&drawn), origin: Some(crate::urban_adapter::BankOrigin { at: (20.3, 30.0), river_m: 187.5 }), walls_override: Some(true), water_cuts: on, ..app_switches() };
+    let ctx = um_place_context_with(&w.world(), &settlement(14, 20, 30, 5_000), &[], &o);
+    run_layout(&ctx, None).expect("the walled confluence bank town lays out")
+}
+
+/// Protects: the rules-v19 fixture pins something: the walled confluence bank town is laid out differently with
+/// `urban_water_cuts` on than off (measured 2026-12-06: its streets keep a second primary through the wall, so two
+/// gates against one, 393 street edges against 389, 6 375 people housed against 6 406), else its pinned hash would
+/// only repeat the switch-off path. MUTATION: the generator's `opts.bank_sites && opts.water_cuts` branch and the wet
+/// sweep's `cuts` read as `false` give the switch-off layout (red).
+#[test]
+fn the_water_cuts_fixture_moves_with_the_switch() {
+    let (on, off) = (wide_cuts(true), wide_cuts(false));
+    assert_eq!((off.wall.gates.len(), on.wall.gates.len()), (1, 2), "a second gate with the switch on");
+    assert_ne!(layout_hash(&encode(&on)), layout_hash(&encode(&off)), "another layout");
 }
 
 /// Protects: the twelfth fixture's purpose (Ruling IB): its wall is laid parallel to the shore the City Viewer draws
@@ -243,14 +274,16 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// none of their fields carry, and adds the fifteenth, a hamlet with a cove under 2 % of its box and the switch on.
 /// v19 (2026-12-06, Ruling IZ item 2) moves none of the fifteen: it acts only with `urban_harbour_reach` on, which
 /// none of their fields carry, and adds the sixteenth, a hamlet with a cove past walking reach and the switch on.
+/// v20 (2026-12-06, the town census reds) moves none of the sixteen: it acts only with `urban_water_cuts` on, which
+/// none of their overrides carry, and adds the seventeenth, the walled confluence bank town with the switch on.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
 #[test]
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
-    let want: (u32, [(&str, &str); 16]) = (
-        19,
+    let want: (u32, [(&str, &str); 17]) = (
+        20,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -268,6 +301,7 @@ fn the_rules_version_and_fixture_hashes_are_pinned() {
             ("coastal hamlet with a hard", "19782738c7a62ad6"),
             ("hamlet with a sliver of sea in reach", "8c0e8ffe14628da8"),
             ("hamlet with a cove out of reach", "d99f135cbab6fd02"),
+            ("walled confluence bank town with water cuts", "35d981584943e09b"),
         ],
     );
     assert_eq!((URBAN_RULES_VERSION, got.iter().map(|(n, h)| (*n, h.as_str())).collect::<Vec<_>>()), (want.0, want.1.to_vec()));
@@ -404,14 +438,16 @@ fn site_hash_moves_on_each_world_input() {
     assert_ne!(site_hash(&c), h2, "a primary-path point");
 }
 
-/// Protects: the switch record: twenty-two names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
-/// TL-5 `urban_snap_inputs`, Ruling IX `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing`, Ruling IY `urban_coast_any_sea`, Ruling IZ `urban_harbour_reach`), read from the overrides as in effect, and a switch absent from an
+/// Protects: the switch record: twenty-three names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
+/// TL-5 `urban_snap_inputs`, Ruling IX `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing`, Ruling IY `urban_coast_any_sea`, Ruling IZ `urban_harbour_reach`, the town census reds `urban_water_cuts`), read from the overrides as in effect, and a switch absent from an
 /// older recipe reads as off (scope §4.1, §7 MUST).
 #[test]
 fn switch_record_and_absent_as_off() {
     let o = app_switches();
     let r = switch_record(&o, true);
-    assert_eq!(r.len(), 22);
+    assert_eq!(r.len(), 23);
+    // The town census reds: `urban_water_cuts`, recorded as the overrides hold it.
+    assert_eq!((r.get("urban_water_cuts"), switch_record(&PlaceOverrides { water_cuts: true, ..o }, true).get("urban_water_cuts")), (Some(&false), Some(&true)));
     assert_eq!(r.get("urban_snap_inputs"), Some(&false), "TL-5: off unless the overrides say so");
     assert_eq!(switch_record(&PlaceOverrides { snap_inputs: true, ..o }, true).get("urban_snap_inputs"), Some(&true));
     assert_eq!(r.get("civ_bank_origin"), Some(&false), "Ruling HM: no origin, not laid round the drawn edge");
@@ -824,3 +860,4 @@ fn snapping_keeps_the_site_hash_and_is_idempotent() {
         assert_eq!(snapped_reals(&on), snapped_reals(&once), "town {}: the switch is not snap_world_inputs", s.tid);
     }
 }
+

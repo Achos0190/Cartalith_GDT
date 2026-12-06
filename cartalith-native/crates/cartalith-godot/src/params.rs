@@ -269,6 +269,8 @@ pub fn defaults() -> WorldParams {
     p.urban_coast_any_sea = true;
     // Ruling IZ item 2 (owner, 2026-12-06): harbour works only within walking reach of the market. Off in `WorldParams::defaults`.
     p.urban_harbour_reach = true;
+    // The town census reds (2026-12-06): a town cut by the map's water (`WorldParams::urban_water_cuts`). Off in `WorldParams::defaults`.
+    p.urban_water_cuts = true;
     // Ruling IN item 3 (2026-11-30): the `improvedAgrarian` levy reaches its own band
     // (`WorldParams::improved_agrarian_levy`, `cartalith_civ::manpower::IMPROVED_AGRARIAN_LEVY_BONUS`). Off in
     // `WorldParams::defaults`; off when a save lacks the key. Not offered (`NOT_OFFERED`).
@@ -522,7 +524,7 @@ pub fn defaults() -> WorldParams {
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
 /// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -742,6 +744,13 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "urban_harbour_reach", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Harbour works only within walking reach of the town", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.urban_harbour_reach), set_fn: |p, v| p.urban_harbour_reach = v != 0.0 },
+    // The town census reds (2026-12-06): a town cut by the map's water keeps its market's streets and a street's dry
+    // part, no shoreline is bridged, and a wall over a drawn river gets a water gate. ON at the app boundary, OFF in
+    // `WorldParams::defaults` and on load without the key; not offered (`NOT_OFFERED`): a row so a save records which
+    // rule placed its towns.
+    ParamSpec { key: "urban_water_cuts", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Towns cut by the map's water keep their market", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.urban_water_cuts), set_fn: |p, v| p.urban_water_cuts = v != 0.0 },
     // Ruling IN item 3 (2026-11-30): the `improvedAgrarian` (bracket 3) levy gains its derived bonus, which clears the
     // logistics-floor class and lifts the levy to its band. ON at the app boundary, OFF in `WorldParams::defaults` and
     // on load without the key; not offered (`NOT_OFFERED`): a row so a save records which levy rule read its armies.
@@ -1624,6 +1633,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("urban_coast_any_sea", ""),
     // Port-only (Ruling IZ item 2); the reference lays a harbour at any distance.
     ("urban_harbour_reach", ""),
+    // Port-only (the town census reds, 2026-12-06); the reference has no drawn water.
+    ("urban_water_cuts", ""),
     // Port-only (Ruling IN item 3); the reference has no manpower model.
     ("improved_agrarian_levy", ""),
     // Port-only (RR-T1); the reference's river through a town is the raw trace.
@@ -2045,6 +2056,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     ("urban_coast_any_sea", Value::Bool(false)),
     // Ruling IZ item 2 (owner, 2026-12-06): every save without the key laid its harbours without this rule.
     ("urban_harbour_reach", Value::Bool(false)),
+    // The town census reds (2026-12-06): every save without the key placed its towns without this rule.
+    ("urban_water_cuts", Value::Bool(false)),
     // Ruling IN item 3 (2026-11-30): every save without the key read its armies with the levy as it was.
     ("improved_agrarian_levy", Value::Bool(false)),
     // RR-T1 (2026-11-22): every save without the key drew the raw trace.

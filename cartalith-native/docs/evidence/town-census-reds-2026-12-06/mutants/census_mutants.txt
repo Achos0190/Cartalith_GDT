@@ -1,0 +1,7 @@
+A1 no routing round the drawn river owner exit 0 []
+A1 no routing round the drawn river 2048 exit 0 []
+A2 no water gate on a crossing run owner exit 1 ['TOWN FAIL: a bar is missed with the switch on (lost 0, market in river 0 against 0 off, wet 0, over the river b 0 w 1 s 0, over lake or sea 0, other bank 0, housed p10 98.4 against 96.0 off, targets m']
+A2 no water gate on a crossing run 2048 exit 1 ['TOWN FAIL: a bar is missed with the switch on (lost 0, market in river 0 against 0 off, wet 0, over the river b 0 w 6 s 0, over lake or sea 0, other bank 0, housed p10 100.0 against 95.0 off, targets ']
+G1 market piece not kept in the app 2048 exit 1 ['TOWN FAIL: a bar is missed with the switch on (lost 0, market in river 0 against 0 off, wet 0, over the river b 0 w 0 s 0, over lake or sea 0, other bank 0, housed p10 100.0 against 95.0 off, targets ']
+G1 market piece not kept in the app 384a exit 1 ['TOWN FAIL: a bar is missed with the switch on (lost 0, market in river 0 against 0 off, wet 0, over the river b 0 w 0 s 0, over lake or sea 0, other bank 0, housed p10 95.0 against 84.5 off, targets m']
+restored build 0

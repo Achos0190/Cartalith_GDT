@@ -1165,6 +1165,8 @@ pub(crate) fn param_switches(p: &cartalith_engine::WorldParams) -> BTreeMap<Stri
         ("urban_market_road_bank", p.urban_market_road_bank),
         ("urban_growth_water_widen", p.urban_growth_water_widen),
         ("urban_town_bridge_search", p.urban_town_bridge_search),
+        // The town census reds (2026-12-06), recorded as the parameter (`town_freeze::switch_record`).
+        ("urban_water_cuts", p.urban_water_cuts),
         ("urban_coastal_setback", p.urban_coastal_setback),
         ("urban_floodplain_setback", p.urban_floodplain_setback),
         ("urban_snap_inputs", p.urban_snap_inputs),

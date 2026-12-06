@@ -125,7 +125,11 @@ use crate::urban_adapter::{
 /// works (quay, back street, piers, harbour road) are laid only where its harbour point stands within 600 m of its
 /// market (`cartalith_urban::setback::HARBOUR_WALK_M`); past it the town has none
 /// (`cartalith_urban::water::INVALID_OUT_OF_REACH`). With the switch off nothing moves.
-pub const URBAN_RULES_VERSION: u32 = 19;
+/// `20` (2026-12-06, the town census reds, with `urban_water_cuts` on beside `civ.bank_sites`): a town the map's water
+/// cuts keeps its market's piece of the plan as well as the largest, a street killed for the water or the box edge
+/// keeps its dry part, a coast or bay town's shoreline is bridged by no street, and a run of the wall over a drawn
+/// river gets a water gate; with the switch off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 20;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -201,6 +205,7 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         market_road_bank,
         water_widen,
         town_bridge_search,
+        water_cuts,
         parallel_streets,
         river_smooth,
         origin,
@@ -237,6 +242,10 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         // Ruling IZ item 2: harbour works only within walking reach of the market, as in effect.
         ("urban_harbour_reach", setback.is_some_and(|f| f.harbour_reach)),
         // TL-5: the context's reals snapped to the digest's precision (`snap_world_inputs`).
+        // The town census reds (2026-12-06): a town cut by the map's water. Recorded as the parameter, like
+        // `urban_town_bridge_search` (it acts only where `civ_bank_origin` is on), so the open report's
+        // `param_switches` reads it the same way.
+        ("urban_water_cuts", water_cuts),
         ("urban_snap_inputs", snap_inputs),
     ]
     .into_iter()

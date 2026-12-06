@@ -59,6 +59,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
   `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing` (hidden, Ruling IX),
   `urban_coast_any_sea` (hidden, Ruling IY item 2), `urban_harbour_reach` (hidden, Ruling IZ item 2),
+  `urban_water_cuts` (hidden, the town census reds of 2026-12-06),
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
@@ -304,7 +305,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `PinMarker.fan_layout`); the city map's second style, title and harbour, user-placed POIs (Ruling EW, CL-0 to CL-11).
 - **Frozen towns.** A town's plan can be frozen into the save (from the City Viewer, or by placing a POI, label or
   measurement inside it) and is then kept, not regenerated, until re-laid (Rulings GZ, HA; `town_freeze`,
-  `URBAN_RULES_VERSION` with a fixture-hash guard, now 12). Records ▸ Check frozen towns… names, for a changed town with
+  `URBAN_RULES_VERSION` with a fixture-hash guard, now 20). Records ▸ Check frozen towns… names, for a changed town with
   no cheap reason, where its stored forms first differ (`town_freeze::diff::summary`). A town's world-derived inputs are
   snapped to the precision its `site_hash` stores before it is laid out (`urban_snap_inputs`, `town_freeze::snap_world_inputs`),
   so a frozen town re-lays the same on another machine whenever its digest agrees ("TL-5's arm64 town", below).
@@ -731,6 +732,37 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Town census reds: `urban_water_cuts` (2026-12-06)
+
+- **The census gate probes re-run on `main` after `c15f49ea`** (`_towncensus_probe.gd` on 483920 at 2 048 x 1 536,
+  four seeds at 384, the owner's 532187, and 912345 and 483920 at 2 048 x 1 311). The reds the rows named are other
+  settlements on today's worlds; re-traced as classes, each to its cause (`docs/evidence/town-census-reds-2026-12-06/`).
+- **Built**, behind the hidden `urban_water_cuts` (on for new worlds, off in `WorldParams::defaults` and on load;
+  `NOT_OFFERED`; rules version 20 with a seventeenth pinned fixture), acting only on a town laid round the drawn
+  water (`civ.bank_sites`): (1) a town the water cuts keeps its market's piece of the plan as well as the largest
+  (`cartalith_urban::cleanup::remove_water_crossings_with`; the reference kept the largest alone, so at a confluence
+  the market's streets were deleted and the wall stood round nothing: 483920 #0 at 2 048 housed 46 %, 83744 #6 at
+  384 42 %, both with no street near the market); (2) a street killed for the water or the box edge keeps its dry
+  part, and (3) a coast or bay town's shoreline is bridged by no street (`cleanup::sweep_wet_streets_with`; the owner's
+  hamlet #26 lost its one road past the box edge with its houses, 20 %; 912345 #193 had a 4 m "ferry"); (4) a wall run
+  still over a drawn river gets a water gate (`cartalith_urban::wallhug::gate_wet_runs`, called from
+  `cartalith_civ::urban_adapter::layout_from_town`; six runs on 483920 at 2 048, one on the owner's #35, two on 912345
+  at 2 048 x 1 311). Routing those runs round the river instead was built, measured inert by its mutant, and removed.
+- **Measured, the switch forced off against on in one build** (rebased onto `9bc11de7`; the off arm's lines equal
+  `main`'s own DLL): housed p10 100.0 -> 100.0 (483920 at 2 048), 95.0 -> 96.3, 92.3 -> 95.0, 84.5 -> 91.0 and 91.0
+  -> 93.5 (483920, 83744, 912345, 246371 at 384), 98.3 -> 98.4 (owner), 99.6 -> 100.0 and 98.8 -> 100.0 (912345 and
+  483920 at 2 048 x 1 311). Ungated wall runs over the drawn river 6 -> 0, 1 -> 0 and 2 -> 0; no street near the market
+  1 -> 0 twice; the short ferry 1 -> 0; the owner's quarter-housed hamlet 1 -> 0. No town gained a red.
+- **What is left red** (owner questions, `OUTSTANDING_WORK.md`): 912345 #116 at 384 (one street under a metre inside
+  the drawn edge), 912345 #7 at 384 (Ruling HU's 2a(b) case: no ferry, its far bank outside its box), and at
+  2 048 x 1 311 912345 #200 (a hamlet on an islet, not laid out) and #10 (a wall across a bay from its river gate).
+- `_rivertown_probe.gd --quick` at 384 (desktop, re-run for the `c15f49ea` row): 12 of 13 checks pass; ONE CURVE is red
+  on `main` (174 of 194 towns within 30 m with the switch off, 173 with it on; bar 90 %), filed in `OUTSTANDING_WORK.md`.
+- 5 unit mutants and 3 census-graded mutants killed; frames of 483920 #0 and #7, the owner's #26 and #35, and 912345
+  #116, #7 and #193 in the real shell at x4 and x16 and in the City Viewer, opened (every drive check `ok`).
+- Verified on the tree rebased onto `main` at `0f713718`: `cargo test --workspace --no-fail-fast -j 4`, 301 result lines,
+  10 272 passed, 0 failed, 218 ignored; no `.gd` file touched (`shell/app.gd` parse-checks).
 
 ### Ruling IZ item 2: harbour works only within walking reach of the town (2026-12-06)
 

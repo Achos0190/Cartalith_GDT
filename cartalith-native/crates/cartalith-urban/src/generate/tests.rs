@@ -311,6 +311,7 @@ fn opts_for(c: &golden::Case) -> GenOpts {
         // Nor Ruling HS's setback.
         setback: None,
         reseek_crossings: false,
+        water_cuts: false,
         drawn_shore: Vec::new(),
         drawn_rivers: Vec::new(),
     }

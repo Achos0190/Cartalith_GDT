@@ -331,6 +331,13 @@ pub struct GenOpts {
     /// ([`crate::setback::reseek_crossing`]) before the wet-street sweep. Set by [`generate`] alone, on the second
     /// layout of a set-back town that lost its crossing. `false` is the layout before the ruling.
     pub reseek_crossings: bool,
+    /// **Not the reference** -- the town census reds (2026-12-06; the host's `WorldParams::urban_water_cuts`): with
+    /// [`Self::bank_sites`], a town cut by the map's water keeps its market's piece of the plan as well as the largest
+    /// ([`crate::cleanup::remove_water_crossings_with`]), a street killed for the water keeps its dry part, and a coast
+    /// or bay site's shoreline is bridged by no street ([`crate::cleanup::sweep_wet_streets_with`]). The host also
+    /// gives a water gate to each run of the wall still over a drawn river (`cartalith_civ::urban_adapter`).
+    /// `false` is the layout before it, by control flow.
+    pub water_cuts: bool,
     /// **Not the reference** -- Ruling IB (owner, 2026-11-28; `OUTSTANDING_WORK.md` 1a, the shore-wall staircase):
     /// the map's drawn lake and sea shore through the box, as segments in local metres (the host's
     /// `cartalith_civ::urban_adapter::drawn_shore`). Read only with [`Self::bank_sites`], by
@@ -1637,7 +1644,12 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
     // A street village keeps its market's road (Ruling FE item 2,
     // `crate::cleanup::prune_keeping`); every other town prunes as the
     // reference does.
-    crate::cleanup::remove_water_crossings_keeping(&site, &mut g, street_village.then_some(anchors.market));
+    if opts.bank_sites && opts.water_cuts {
+        // `water_cuts`: the market's piece stays as well as the largest (a village's is the market's already).
+        crate::cleanup::remove_water_crossings_with(&site, &mut g, Some(anchors.market), !street_village);
+    } else {
+        crate::cleanup::remove_water_crossings_keeping(&site, &mut g, street_village.then_some(anchors.market));
+    }
     // **Not the reference** (2026-11-15, `crate::riverbank`): the river town's
     // embankment, after the last street pass and before the faces become
     // blocks, so the riverside blocks it closes are platted like any other.
@@ -1694,7 +1706,7 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         if parallel.as_ref().is_some_and(|p| p.field.is_some()) {
             crate::cleanup::sweep_wet_quays(&site, &mut g);
         }
-        crate::cleanup::sweep_wet_streets(&site, &mut g, anchors.market);
+        crate::cleanup::sweep_wet_streets_with(&site, &mut g, anchors.market, opts.water_cuts);
     }
     let blocks = build_blocks(&g, plaza.as_ref(), &site);
     let mut parcels = crate::blocks::build_parcels_with(seed, &g, &blocks, anchors.market, epochs, &site, Some(&rules), burgage);

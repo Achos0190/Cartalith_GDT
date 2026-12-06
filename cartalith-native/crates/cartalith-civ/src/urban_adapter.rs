@@ -2776,6 +2776,12 @@ pub struct UrbanContext {
     /// `GenOpts::town_bridge_search`: a both-banks town tries other crossings
     /// when the site's own bridge point fails. `false` is the reference.
     pub town_bridge_search: bool,
+    /// The town census reds (2026-12-06), carried to `GenOpts::water_cuts`
+    /// from `WorldParams::urban_water_cuts`: a town cut by the map's water keeps
+    /// its market's streets and a killed street's dry part, a shoreline is
+    /// never bridged, and [`layout_from_town`] gives a water gate to each run
+    /// of the wall still over a drawn river. `false` is the layout before it.
+    pub water_cuts: bool,
     /// [`PlaceOverrides::parallel_streets`], carried to
     /// `GenOpts::parallel_streets` (`PARALLEL_STREETS_SCOPE.md` PS-1).
     pub parallel_streets: bool,
@@ -2937,6 +2943,12 @@ pub struct PlaceOverrides<'a> {
     /// `GenOpts::town_bridge_search`: a both-banks town tries other crossings
     /// when the site's own bridge point fails. `false` is the reference.
     pub town_bridge_search: bool,
+    /// The town census reds (2026-12-06), carried to `GenOpts::water_cuts`
+    /// from `WorldParams::urban_water_cuts`: a town cut by the map's water keeps
+    /// its market's streets and a killed street's dry part, a shoreline is
+    /// never bridged, and [`layout_from_town`] gives a water gate to each run
+    /// of the wall still over a drawn river. `false` is the layout before it.
+    pub water_cuts: bool,
     /// `PARALLEL_STREETS_SCOPE.md` PS-1 (owner Rulings FY, GC, GF): the
     /// town-type rule, the direction field and the ground gate
     /// (`cartalith_urban::field`), reported on [`UrbanLayout::parallel`].
@@ -3246,6 +3258,7 @@ pub fn um_place_context_with(
             market_road_bank: o.market_road_bank,
             water_widen: o.water_widen,
             town_bridge_search: o.town_bridge_search,
+            water_cuts: o.water_cuts,
             parallel_streets: o.parallel_streets,
             harbour_front,
             site_box,
@@ -3971,6 +3984,7 @@ fn layout_opts(ctx: &UrbanContext, rules: Option<&Rules>) -> GenOpts {
         // Ruling HS: the setback's hazard raster and switches.
         setback: ctx.setback.clone(),
         reseek_crossings: false,
+        water_cuts: ctx.water_cuts,
     }
 }
 
@@ -3989,6 +4003,17 @@ fn layout_from_town(ctx: &UrbanContext, mut t: cartalith_urban::generate::Town) 
                 g.pt = cartalith_urban::wallhug::nearest_on_ring(g.pt, &r);
             }
             t.wall.ring = Some(r);
+        }
+        // `water_cuts` (the town census reds, 2026-12-06): a run of the wall still over a drawn river is where the
+        // river passes under the wall, at a water gate (`wallhug::gate_wet_runs`). Routing such a run round the
+        // drawn river instead (`wallhug::ring_round_water` against the strokes) was built and measured inert: the
+        // census reads the same without it on 483920 at 2 048 x 1 536 and the owner's 532187, so it was taken out.
+        if ctx.water_cuts
+            && let Some(ring) = t.wall.ring.as_deref()
+        {
+            let now: Vec<Vec2> = t.wall.gates.iter().filter(|g| g.water).map(|g| g.pt).collect();
+            let add = cartalith_urban::wallhug::gate_wet_runs(ring, &now, &wet);
+            t.wall.gates.extend(add.into_iter().map(|pt| cartalith_urban::growth::Gate { pt, water: true, prov: cartalith_urban::fortify::GATE_PROV_RIVER.to_string() }));
         }
     }
 

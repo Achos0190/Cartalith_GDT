@@ -239,6 +239,22 @@ pub fn remove_water_crossings(site: &Site, g: &mut Graph) {
 /// street village keeps its market's road; Ruling FE item 2). `None` is
 /// [`remove_water_crossings`] exactly.
 pub fn remove_water_crossings_keeping(site: &Site, g: &mut Graph, keep: Option<Vec2>) {
+    remove_water_crossings_with(site, g, keep, false);
+}
+
+/// [`remove_water_crossings_keeping`], and with `also_largest` the largest
+/// piece is kept **as well as** the one holding the live node nearest `keep`
+/// (**not the reference**; the town census reds of 2026-12-06, `GenOpts::water_cuts`, the
+/// pattern [`clear_fort_zone_keeping`] already uses). Why: beside water as wide
+/// as the map draws it, a second river the town's box holds (a confluence) or
+/// its own river can cut the market off from the bigger piece of the plan; the
+/// reference's rule then kept that bigger piece alone and deleted every street
+/// round the market (seed 483920 #0 at 2 048 x 1 536 and 83744 #6 at 384: an
+/// empty wall round the market, the town's houses across the water, housed 46
+/// and 42 %). With `also_largest` false it is [`remove_water_crossings_keeping`]
+/// exactly. Must never keep a street with a sample in the channel that the
+/// reference's two sweeps kill.
+pub fn remove_water_crossings_with(site: &Site, g: &mut Graph, keep: Option<Vec2>, also_largest: bool) {
     if site.no_water {
         return;
     }
@@ -298,7 +314,7 @@ pub fn remove_water_crossings_keeping(site: &Site, g: &mut Graph, keep: Option<V
         }
     }
 
-    prune_keeping(g, keep);
+    prune_components(g, keep, also_largest);
 }
 
 /// How far apart [`sweep_wet_streets`] samples a street, metres. **A
@@ -337,6 +353,28 @@ pub const WET_STREET_STEP_M: f64 = 4.0;
 /// before the faces become blocks, so no lot is platted on a street it kills.
 /// Must never kill a street with no point in the water.
 pub fn sweep_wet_streets(site: &Site, g: &mut Graph, market: Vec2) -> usize {
+    sweep_wet_streets_with(site, g, market, false)
+}
+
+/// [`sweep_wet_streets`], and with `cuts` (**not the reference**; the town
+/// census reds of 2026-12-06, `GenOpts::water_cuts`) two more rules:
+///
+/// - **only a river site bridges** (`Site::kind` `river` or `riverthrough`):
+///   a coast or bay site's `Site::river` is its shoreline, so a street over it
+///   is a street in the sea, never a bridge; with the rule off it became one,
+///   and a long one a ferry with both landings on the same shore (seed 912345
+///   #193 at 384: a 4 m "ferry" at the end of a hamlet's shore road).
+/// - **a killed street keeps its dry part**: a street killed for a point in the
+///   water or off the box, not ferried, is laid again from each end that is dry
+///   and in the box up to its last such sample along it, when that part is
+///   longer than [`STUB_MIN_M`] (the ferry's own stub rule, Ruling HU). With
+///   the rule off the whole street went with the houses on it (the owner's
+///   532187 hamlet #26: its one road ran past the box edge, and the hamlet
+///   housed 20 % of what it houses with `civ.bank_sites` off).
+///
+/// With `cuts` false it is [`sweep_wet_streets`] exactly. Must never lay a
+/// stub with a sample in the water or off the box.
+pub fn sweep_wet_streets_with(site: &Site, g: &mut Graph, market: Vec2, cuts: bool) -> usize {
     let ends = |g: &Graph, id: usize| (g.nodes[g.edges[id].a].pt(), g.nodes[g.edges[id].b].pt());
     let any_sample = |g: &Graph, id: usize, f: &dyn Fn(Vec2) -> bool| {
         let (a, b) = ends(g, id);
@@ -357,7 +395,8 @@ pub fn sweep_wet_streets(site: &Site, g: &mut Graph, market: Vec2) -> usize {
         .copied()
         .filter(|&id| {
             let (a, b) = ends(g, id);
-            site.river.windows(2).any(|w| crate::geom::seg_int(a, b, w[0], w[1]).is_some())
+            // `cuts`: a coast or bay site's line is its shoreline, which no street bridges.
+            (!cuts || site.kind == "river" || site.kind == "riverthrough") && site.river.windows(2).any(|w| crate::geom::seg_int(a, b, w[0], w[1]).is_some())
         })
         .collect();
     stack.sort_unstable();
@@ -374,10 +413,29 @@ pub fn sweep_wet_streets(site: &Site, g: &mut Graph, market: Vec2) -> usize {
         }
     }
     // Ruling HQ: a bridge longer than `BRIDGE_MAX_SPAN_M` is a ferry: its streets go, a landing on each bank.
-    let (ferried, stubs) = ferry_long_bridges(site, g, &bridge, market);
+    let (ferried, mut stubs) = ferry_long_bridges(site, g, &bridge, market);
     let mut victims: Vec<usize> = wet.difference(&bridge).chain(off.iter()).chain(ferried.iter()).copied().collect();
     victims.sort_unstable();
     victims.dedup();
+    // `cuts`: each killed street that was not ferried keeps its dry, in-box part from each end (see the doc above).
+    if cuts {
+        let ferried: HashSet<usize> = ferried.iter().copied().collect();
+        let ok = |p: Vec2| !site.off_box(p) && !site.is_water(p);
+        for &id in victims.iter().filter(|id| !ferried.contains(id)) {
+            let (a, b) = ends(g, id);
+            let n = (a.dist(b) / WET_STREET_STEP_M).ceil().max(1.0) as usize;
+            for (p, q) in [(a, b), (b, a)] {
+                if !ok(p) {
+                    continue;
+                }
+                let to = (0..=n).map(|i| p.lerp(q, i as f64 / n as f64)).take_while(|&x| ok(x)).last().unwrap_or(p);
+                if to.dist(p) > STUB_MIN_M && to.dist(q) > 1e-6 {
+                    let e = &g.edges[id];
+                    stubs.push(Stub { from: p, to, cls: e.cls, w: e.w, epoch: e.epoch, prov: e.prov.clone() });
+                }
+            }
+        }
+    }
     for &id in &victims {
         kill_edge(g, id);
     }
