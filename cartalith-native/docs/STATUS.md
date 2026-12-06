@@ -754,6 +754,7 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   Five literal mutants of `dcc_widgets.gd` (engine colour left visible, hook never installed, engine key name printed, first-row offset dropped, end padding dropped) are each killed by the drive against a green control (`docs/evidence/menu-accel-iy-2026-12-06/`). Known limit: the engine still reserves the width of its own
   longer key name ("Ctrl+BracketLeft"), so those rows are a little wider than the text needs; and the row heights are
   re-derived from the theme (font, icon, separator, `v_separation`), checked against the frame, not read from the engine.
+  Verified on the rebased tree: `cargo test --workspace --no-fail-fast -j 4`, 301 result lines, 10 259 passed, 0 failed, 218 ignored; the `.gd` files touched parse clean (`--check-only`, `shell/app.gd` included).
 
 ### Landmark pins on one cell, the phone's chain, the card's name (2026-12-06)
 
