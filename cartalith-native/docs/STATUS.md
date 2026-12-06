@@ -20,14 +20,18 @@
 - **Phases** (`ROADMAP.md`): 0 to 2, 4 and 5 are complete; phase 3 (rendering) has 2D done and 3D at 3D-3 of 3D-8;
   phase 6's story and tracking features are described in the areas below (its held rows are in `OUTSTANDING_WORK.md`). Detail on zoom past the base grid waits on the world-scale
   terrain plan, which waits on the refactor (`OUTSTANDING_WORK.md`).
-- **Build.** The latest build is **v.26.12.01-002** (`cartalith-native/godot-project/version.txt`), built 2026-12-01
-  from `818e158f`. Code since v.26.12.01-001: New World auto-populate reuses Generate's civ layer (`ddeabe7d`); GF-9,
-  karst and carve decoupled (`85e480fe`); the Data manager's engine-less routes removed (`e81da68d`); volcano gullies by
-  kind behind a switch left off (`3104a7c5`); probe fixes (`78700bb5`, `3d275425`); two phone and vault shell defects
-  (`818e158f`). Release APK (Gradle route, Godot debug keystore, `apksigner` v2 `CN=Godot`, its `.so` equal to the
-  stripped fresh build) and the self-signed installer `Cartalith-Setup-v.26.12.01-002.exe`, both in the drop folder
-  (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there. Not installed on any device. Builds are made only when the
-  owner asks.
+- **Build.** The latest build is **v.26.12.06-001** (`cartalith-native/godot-project/version.txt`), built 2026-12-06
+  from `83ae571e`. Code since v.26.12.01-002: the cultural landmarks CL-0 to CL-5 (`b0153d7a`, `d3979223`, `faaec091`,
+  `f541c54d`, `a4e6e255`, `bf3c34be`) and the pilgrimage-site icon (`9374d92d`); GF-9 karst and carve on for new worlds
+  (`7b091d22`) and the scoria-cone floor cull (`1c957407`, with re-recorded pins `a6490371`, `f501566b`); river names
+  along rivers and in their culture's style (`391d27f8`, `412a3c37`); landmark pins on one cell (`60788c1d`); the
+  coastal and river town rulings IX, IY, IZ, JA, JB, JD (`4d52dbb8`, `b37ffd48`, `61590bb6`, `bc427eea`, `28dc0f5b`,
+  `53bd119d`, `8922f686`, `53cfd021`, `30237278`, `69d05725`), town census water cuts (`dc1da055`), trunk-served road
+  nodes (`49b7e025`), the river sea-reach splice (`c15f49ea`); shell and menu fixes (`d4ac06c9`, `dd7213ad`, `c2728c07`,
+  `f679fb55`, `aca55a93`, `07530ab0`), the probe exit crash (`78fc1bb6`) and the vault timeline taking "the world"
+  (`83ae571e`). Release APK only (Gradle route, Godot debug keystore, `apksigner` v2 `CN=Godot`, its `.so` equal to the
+  stripped fresh build), in the drop folder (`ANDROID_BUILD_SCOPE.md` §3.15) and md5-verified there; no Windows installer
+  this time. Not installed on any device. Builds are made only when the owner asks.
 - **Tests.** `cargo test --workspace --no-fail-fast -j 4` on 2026-12-01 (the main-thread pass rebased onto `91776eb3`): 298 result lines, 10 029 passed, 0 failed, 215 ignored.
 - **The reference.** The port follows the source's DCC line (Ruling AP). `reference/` holds v2.10, v2.11 and v2.71;
   `RC_ENGINE_CHANGES.md` is the porting spec for v2.11 to v2.71; v2.71's function index and drift file do not exist
