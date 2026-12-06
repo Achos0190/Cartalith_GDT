@@ -2843,3 +2843,7 @@ After the owner regenerated a pre-Ruling-GO world and got straight province bord
 ## Ruling JG: volcano gullies by kind stay off (owner, 2026-12-06)
 
 After `93e47b5c` (hollows lower on all four seeds, but stratocones less dissected and the big cone's radial fan softer at fit and x4): `volc.gully_by_kind` **stays off**; today's 4-cell law remains until a version keeps the fan.
+
+## Ruling JH: Ruling JE's leftovers and the CARTO chip (owner, 2026-12-06)
+
+(1) **Keep the quay streets**: a quay moves to the drawn river edge only if it keeps at least as many quay streets as before; otherwise it stays (owner's 532187 #4 6 -> 0, 483920 #28 4 -> 2, #51 6 -> 4, 384 capital #5 27 -> 15 under `acd6a4b3`). (2) The City Viewer **draws a town's river at the map's drawn width** where the town's own river line is wider (owner's #5, line 385 m), so a quay at the drawn edge no longer looks inside the river. (3) The phone's CARTO context chip **passes taps through to the map** (`viewport_host.gd::_vp_context` to `MOUSE_FILTER_IGNORE`).

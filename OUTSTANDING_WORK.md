@@ -90,6 +90,8 @@ None open.
 - Map context: F5 ring slot replacement (later). `MAP_CONTEXT_SCOPE.md`.
 - **Ruling JF (owner report 2026-12-06): regenerating an old world draws straight province borders** because `civ.border_friction` loads as 0 when absent. On opening an old world whose rules are below today's defaults, offer "Update to the new rules" (all `LOADS_WHEN_ABSENT` / `NUMERIC_RULES` rows, incl. border friction 0.6), one undo step, then regenerate; extends CS-7's old-world offer. `params.rs` `restore_new_world_rules`, the CS-7 offer in the shell.
 - `town_bank_drive.gd` reads RESULT FAIL in both arms on its Ruling HM marker checks (483920 #31's press; marker-and-market bank check for #31, #82 and the owner's #5) — found 2026-12-06 by Ruling JE, not caused by it. Decide probe vs shell.
+- Ruling JH (2026-12-06), Opus: (1) a quay moves to the drawn river edge only if it keeps at least as many quay streets (532187 #4; 483920 #28, #51; 384 capital #5); (2) the City Viewer draws a town's river at the map's drawn width where its own line is wider (532187 #5); behind `urban_port_near_market`; census. `cartalith_urban::water::drawn_edge`, `urban_shore.gd`/City Viewer river draw.
+- Ruling JH item 3 (2026-12-06), small: the phone's CARTO context chip passes taps to the map (`viewport_host.gd::_vp_context` → `MOUSE_FILTER_IGNORE`); real touch check, update `_pinpalette_touch_probe` `_blockers` if needed.
 - Point Godot's remote debugger at the Android build to read the node tree off the device (owner suggestion). `ANDROID_BUILD_SCOPE.md`.
 - Phone scaling, left by the 2026-11-30 audit (`STATUS.md`, "Ruling IN item 4 and the phone-scaling leftovers"; audit `godot-project/tools/phscale_audit_drive.gd`, drives `tools/phone_nav_drive.gd`, host `tools/drive_vp_host.tscn` through `cartalith-native/tools/vp_drive.py`): Device check owed for the rest: the tool fan's labels, the HUD readouts and the CIVIL nav on the 6T.
 - **Long menus scroll at common window sizes** (pre-existing, the IA-0 frame shows it; `cartalith-native/docs/evidence/menu-visual-check-2026-12-05/` `desktop1600_04.jpg`, `desktop1280_04.jpg`, `tablet1280_03.jpg`): Preferences holds 36 rows (contents 900 px tall), so its last 8 (Open panels in their own window, Theme, Units, Stylus, Keyboard shortcuts…, Diagnostic trace, Reset to default settings…) sit below the fold at 1600x900 and about 20 at 1280x720; on the 1280x800 tablet File, Edit and Records scroll too, and Lighting rig defaults (35 rows) scrolls at every size. Only a thin scrollbar says so. Owner or design call (an APPLICATION submenu, a shorter rig list). `menus.gd`.
@@ -185,8 +187,7 @@ None open.
 
 ## Owner questions still owed
 
-- **Ruling JE leftovers** (2026-12-06; `COASTAL_SETBACK_RESEARCH.md` §9.13): some towns the rule moves lose quay streets (the owner's 532187 #4 at 2 048, a moved hamlet: 6 -> 0 with its quay at the drawn edge; seed 483920 #28 4 -> 2, #51 6 -> 4; at 384 the capital #5 27 -> 15, #67 6 -> 2); and #5's quay, at the map's drawn edge, draws inside the City Viewer's river because the town draws its river at its own 385 m line. Keep, or ask for a change? `cartalith_urban::water::drawn_edge`.
-- **The phone's CARTO context chip eats taps** (found 2026-12-06 by the phone-probe fix `c277069a`): the chip is a `Label` with `MOUSE_FILTER_PASS` in `viewport_host.gd::_vp_context`, so a tap on it reaches neither the map nor anything useful. Let taps through to the map (`MOUSE_FILTER_IGNORE`)? Default: yes.
+None open.
 
-Checked against `LARGE_ITEM_RULINGS.md` through Ruling JG (2026-12-06); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.
+Checked against `LARGE_ITEM_RULINGS.md` through Ruling JH (2026-12-06); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.
 
