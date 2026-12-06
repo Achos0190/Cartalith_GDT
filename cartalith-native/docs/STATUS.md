@@ -913,8 +913,21 @@ with it on, 20 of 20 rows of each table moved (these worlds' grids are coarse en
 and are re-recorded with each old value in the row's comment, plus `ea0`'s pins: standing verdicts (142, 12, 136) to (132, 14, 144), `eco_above_one`
 114 to 113, the industrial standing verdict (252, 0, 38) to (249, 0, 41) and the six ag-tech sweep hashes (every ordered count still 290). Two lib
 tests were restated: `the_live_classification_equals_a_civ_pass_at_the_new_level` now hands the live side the volcano table as `keep` (the civ pass
-already did), and `recovery_keeps_every_road_on_the_settlements_it_joined`'s seed search keeps the cull off; a road edge with no drawn way on seed 2
-is a new `OUTSTANDING_WORK.md` row. JS goldens untouched.
+already did), and `recovery_keeps_every_road_on_the_settlements_it_joined`'s seed search kept the cull off until the road fix below (2026-12-06)
+restored it to the app's defaults. JS goldens untouched.
+
+Road fix found by the cull, no switch (merged-road pipeline only, like `join_cut_end`): a network node whose road edges all run
+inside a busier edge's path (every cell claimed, so each emits only a hidden way) was served by that trunk alone, and the trunk's
+smoothing (`civ_smooth_path`, RDP at 1.5 cells, pin up to half a cell diagonal off its cell centre) could draw it past the node:
+256 x 192 seed 2's hamlet Ushabedsar 1.58 cells from the drawn road (phase II recovery, and phase 0 without villages), seed 6's
+Hurnvragkragcairn 1.53 (phases I and II). `consolidate_ways` now inserts each node's pin as a vertex into the trunk that first claimed
+its cell (`pin_node_onto_trunk`) unless that trunk already passes through it; inserting only past 1.5 cells left seed 6 missed,
+since the renderer's re-spline bows a line off its segments. Survey (`params::defaults`, cull on and off, villages on and off, phases
+0-II, polyline distance from every road-edge settlement to the drawn ways as `way_render_polyline` draws them): before, the two
+settlements above (7 of the 144 runs) at 256 x 192, all with the cull on; none with it off, and none at 384 x 288 or 512 x 384 either
+way, so the mechanism is generic but was only seen on cull-moved coarse worlds; after, 0 at all three sizes, seeds 1-12. The
+test's seed search uses the app's defaults again. Mutants red: the call dropped (`recovery_keeps_every_road_on_the_settlements_it_joined`),
+the on-line guard widened to 1.5 cells (`pin_node_onto_trunk_tests`). The reference's consolidation is untouched; JS goldens untouched.
 
 ### GF-9: karst and carve on for new worlds; B1′ and B2′ measured (2026-12-05, Ruling IU items 1 and 2)
 

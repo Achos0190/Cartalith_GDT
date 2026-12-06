@@ -10475,6 +10475,49 @@ mod join_cut_end_tests {
     }
 }
 
+/// Tests of `pin_node_onto_trunk`. Test code only.
+#[cfg(test)]
+mod pin_node_onto_trunk_tests {
+    use super::*;
+
+    /// Protects: a node its trunk's line misses is inserted into the nearest segment of that trunk (2.2 cells
+    /// here, like the world that found it; 1.4 cells too, since the renderer's re-spline can bow a line
+    /// within 1.5 cells out past it), and the way's km grows by exactly the detour; a node already on the line
+    /// leaves the trunk as it was; a hidden way is never the target, and a segment across a wrap-seam break is
+    /// never split (its later run start shifts).
+    /// MUTATION: the `d <= 1e-9` guard to `d <= 1.5` (the first cut), or the insert dropped, and this goes red; dropping the call in
+    /// `consolidate_ways` turns `civ_pipeline_tests::recovery_keeps_every_road_on_the_settlements_it_joined` red.
+    #[test]
+    fn a_node_the_trunk_misses_is_put_back_on_it() {
+        let way = |pts: Vec<(f64, f64)>, brks: Vec<usize>, hidden: bool| Way {
+            tid: 0, pts, brks, km: 4.0, name: String::new(), way_type: WayType::Regional, a_idx: 0, b_idx: 1, hidden,
+        };
+        let trunk = way(vec![(0.0, 10.0), (20.0, 10.0), (40.0, 10.0)], vec![], false);
+        let ghost = way(vec![(0.0, 12.0), (40.0, 12.0)], vec![], true);
+
+        let mut on = vec![trunk.clone()];
+        pin_node_onto_trunk(&mut on, (25.0, 10.0), 2.0);
+        assert_eq!(on[0], trunk, "a pin already on the line: untouched");
+        let mut near = vec![trunk.clone()];
+        pin_node_onto_trunk(&mut near, (25.0, 11.4), 2.0);
+        assert_eq!(near[0].pts, vec![(0.0, 10.0), (20.0, 10.0), (25.0, 11.4), (40.0, 10.0)], "1.4 cells off: inserted");
+
+        let mut far = vec![ghost.clone(), trunk.clone()];
+        pin_node_onto_trunk(&mut far, (30.0, 12.2), 2.0);
+        assert_eq!(far[0], ghost, "the hidden way is never the target");
+        assert_eq!(far[1].pts, vec![(0.0, 10.0), (20.0, 10.0), (30.0, 12.2), (40.0, 10.0)]);
+        let detour = 2.0 * (10.0f64.hypot(2.2) * 2.0 - 20.0);
+        assert!((far[1].km - (4.0 + detour)).abs() < 1e-12, "km {} grows by the detour {detour}", far[1].km);
+
+        // Two runs, (0,10)-(20,10) and (20,14)-(40,14): the pin at (20,12.1) is nearest the seam step
+        // (20,10)-(20,14), which is not drawn, so it goes into a run's own segment and the break shifts.
+        let mut seam = vec![way(vec![(0.0, 10.0), (20.0, 10.0), (20.0, 14.0), (40.0, 14.0)], vec![2], false)];
+        pin_node_onto_trunk(&mut seam, (18.0, 12.1), 2.0);
+        assert_eq!(seam[0].pts, vec![(0.0, 10.0), (18.0, 12.1), (20.0, 10.0), (20.0, 14.0), (40.0, 14.0)]);
+        assert_eq!(seam[0].brks, vec![3], "the second run's start moved with the insert");
+    }
+}
+
 /// The body of [`civ_consolidate_and_smooth_ways`] and
 /// [`civ_consolidate_merged_ways`]; `extend_back` is the one difference.
 #[allow(clippy::too_many_arguments)]
@@ -10752,7 +10795,72 @@ fn consolidate_ways(
         }
     }
 
+    // Merged network only: a network node whose own edges are all drawn by a busier edge's trunk
+    // through its cell is put back on that trunk ([`pin_node_onto_trunk`]).
+    if !extend_back {
+        for e in &topology.edges {
+            for (i, ci) in [(e.a, e.path.first()), (e.b, e.path.last())] {
+                let (Some(&ci), Some(pl)) = (ci, places.get(i)) else { continue };
+                let Some(&owner) = claimer.get(&ci) else { continue };
+                let pin = (pl.placement.x as f64, pl.placement.y as f64);
+                pin_node_onto_trunk(&mut ways[edge_ways[owner].clone()], pin, map_width_km / gw as f64);
+            }
+        }
+    }
+
     ways
+}
+
+/// Puts network node `pin` on the trunk that drew its cell: unless a visible way of `trunk` (the ways the
+/// edge that first claimed the node's routing cell emitted) already has the pin on its line, the pin is inserted
+/// as a vertex into the nearest segment of the nearest of them, and that way's km grows by the detour (`km_per_cell` = `map_width_km / gw`, `civ_smooth_path`'s own step factor). Merged network only
+/// (owner Ruling EU item 1).
+///
+/// Why (found 2026-12-06 by Ruling IU item 4's cinder cull, `OUTSTANDING_WORK.md`): when every edge of a node
+/// runs inside a busier edge's path, all of them are claimed and none emits a run, so the only road at the
+/// node is that busier trunk, which passes through the node's cell. `civ_smooth_path` simplifies the trunk at
+/// 1.5 cells (`civ_rdp_simplify`) knowing nothing of the node, and the pin sits up to half a cell diagonal
+/// from its cell centre, so the drawn trunk can miss the place it serves: 1.58 cells (2.24 to its nearest
+/// vertex) on 256 x 192 seed 2's hamlet Ushabedsar (phase II recovery), leaving it with road edges and no road
+/// (`civ_pipeline_tests::recovery_keeps_every_road_on_the_settlements_it_joined`). No reach short of zero is
+/// safe: a first cut that inserted only past 1.5 cells still left seed 6's Hurnvragkragcairn 1.53 cells from
+/// the drawn road, because the renderer re-splines the line (`way_render_polyline`) and bows it off the
+/// straight segments this measures; a vertex at the pin is on the drawn curve, which passes through its
+/// control points.
+///
+/// Must never move a trunk that already passes through the pin, never touch a hidden way, and never insert
+/// into a segment that spans a wrap-seam break (`brks`).
+fn pin_node_onto_trunk(trunk: &mut [Way], pin: (f64, f64), km_per_cell: f64) {
+    let mut best: Option<(usize, usize, f64)> = None; // (way, segment start, distance)
+    for (wi, w) in trunk.iter().enumerate().filter(|(_, w)| !w.hidden) {
+        for j in 0..w.pts.len().saturating_sub(1) {
+            if w.brks.contains(&(j + 1)) {
+                continue;
+            }
+            let (p, q) = (w.pts[j], w.pts[j + 1]);
+            let (sx, sy) = (q.0 - p.0, q.1 - p.1);
+            let l2 = sx * sx + sy * sy;
+            let t = if l2 > 0.0 { (((pin.0 - p.0) * sx + (pin.1 - p.1) * sy) / l2).clamp(0.0, 1.0) } else { 0.0 };
+            let d = (pin.0 - (p.0 + sx * t)).hypot(pin.1 - (p.1 + sy * t));
+            if best.is_none_or(|(_, _, bd)| d < bd) {
+                best = Some((wi, j, d));
+            }
+        }
+    }
+    let Some((wi, j, d)) = best else { return };
+    if d <= 1e-9 {
+        return;
+    }
+    let w = &mut trunk[wi];
+    let (p, q) = (w.pts[j], w.pts[j + 1]);
+    let dist = |a: (f64, f64), b: (f64, f64)| (a.0 - b.0).hypot(a.1 - b.1);
+    w.km += (dist(p, pin) + dist(pin, q) - dist(p, q)) * km_per_cell;
+    w.pts.insert(j + 1, pin);
+    for b in &mut w.brks {
+        if *b > j + 1 {
+            *b += 1;
+        }
+    }
 }
 
 /// A sea-lane route between two coastal settlements (ports) -- reference
