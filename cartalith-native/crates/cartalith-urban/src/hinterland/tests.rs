@@ -221,7 +221,7 @@ fn harbour_at(m: Vec2) -> HarbourWorks {
             b: Vec2::new(m.x - 190.0 + f64::from(k) * 34.0, m.y + 200.0 + f64::from(k) * 11.0),
         })
         .collect();
-    HarbourWorks { quay, piers, mole: None, pt: m, defence: None, prov: String::new() }
+    HarbourWorks { quay, piers, mole: None, pt: m, defence: None, prov: String::new(), drawn_edge: false }
 }
 
 /// Rebuilds one golden [`Case`] into a real town, in `generate()`'s own stage

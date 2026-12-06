@@ -1251,7 +1251,7 @@ func _build_chrome() -> void:
 	## after the Layers button). Empty until `set_viewport_context()` first
 	## writes it, and hidden while empty rather than drawing a bare pill.
 	##
-	## `MOUSE_FILTER_PASS`, not `IGNORE`: the chip carries the one sentence that
+	## `MOUSE_FILTER_PASS`, not `IGNORE` (except on the phone: Ruling JH item 3, `set_viewport_context()`): the chip carries the one sentence that
 	## says which part of the design's string this port cannot answer, and a
 	## `Label` needs to receive the pointer to show a tooltip at all. `PASS`
 	## forwards the event on rather than swallowing it, and `_input()` above --
@@ -4359,6 +4359,10 @@ func set_viewport_context(text: String, tip: String = "") -> void:
 		return
 	_vp_context.text = text
 	_vp_context.tooltip_text = tip
+	## Ruling JH item 3 (owner, 2026-12-06): on the phone the chip passes taps through to the map (`IGNORE`), so a tap
+	## on its area selects what is under it; it has no tooltip to show there. Elsewhere `PASS`, which keeps the
+	## pointer's tooltip (see `_build_chrome`'s note). Decided here, the one writer the shell repeats after every mount.
+	_vp_context.mouse_filter = Control.MOUSE_FILTER_IGNORE if DccTheme.is_phone() else Control.MOUSE_FILTER_PASS
 	_vp_context.visible = text != ""
 	_apply_safe_insets()
 

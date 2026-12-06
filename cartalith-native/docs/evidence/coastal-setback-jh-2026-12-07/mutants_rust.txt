@@ -1,0 +1,11 @@
+control cartalith-civ a_drawn_river_survives_the_freeze GREEN
+control cartalith-urban a_drawn_edge_quay_that_loses_quay_streets_is_not_kept GREEN
+KILLED  guard never compares
+KILLED  guard always keeps the move
+KILLED  guard compares the wrong way
+KILLED  count takes the lane
+KILLED  flag never set
+KILLED  reference keeps the strokes
+KILLED  freeze drops the widths
+KILLED  decode accepts a half row
+KILLED  decode reads width from the end

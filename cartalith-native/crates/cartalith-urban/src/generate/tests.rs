@@ -1173,6 +1173,12 @@ fn ja_town_at(river_x: f64, strokes: Vec<(Vec2, Vec2, f64)>, kind: &str, north: 
 /// instead of 24.
 #[allow(clippy::too_many_arguments, reason = "a test fixture's knobs, each named at its call")]
 fn ja_town_w(river_x: f64, width: f64, strokes: Vec<(Vec2, Vec2, f64)>, kind: &str, north: bool, sea: &dyn Fn(usize, usize) -> bool, pop: f64, sea_quay: bool, port_near_market: bool) -> Town {
+    generate(7, &ja_opts(river_x, width, strokes, kind, north, sea, pop, sea_quay, port_near_market))
+}
+
+/// [`ja_town_w`]'s options, for a test that lays the town out by a step of [`generate`] (Ruling JH).
+#[allow(clippy::too_many_arguments, reason = "a test fixture's knobs, each named at its call")]
+fn ja_opts(river_x: f64, width: f64, strokes: Vec<(Vec2, Vec2, f64)>, kind: &str, north: bool, sea: &dyn Fn(usize, usize) -> bool, pop: f64, sea_quay: bool, port_near_market: bool) -> GenOpts {
     let (mw, mh) = (77usize, 57usize);
     let sea_m: Vec<u8> = (0..mw * mh).map(|k| u8::from(sea(k % mw, k / mw))).collect();
     let mask: Vec<u8> = (0..mw * mh).map(|k| u8::from(sea_m[k] == 1 || (((k % mw) as f64 + 0.5) * 22.0 - river_x).abs() <= width / 2.0 + 11.0)).collect();
@@ -1194,7 +1200,7 @@ fn ja_town_w(river_x: f64, width: f64, strokes: Vec<(Vec2, Vec2, f64)>, kind: &s
     };
     let bits: Vec<u8> = sea_m.iter().map(|&m| if m == 1 { crate::setback::SEA } else { 0 }).collect();
     let sc = crate::setback::SetbackCtx { sea_quay, port_near_market, mw, mh, cell_m: 22.0, bits, ground_m: vec![1.0; mw * mh], sea_m: vec![f32::INFINITY; mw * mh], ..Default::default() };
-    generate(7, &GenOpts { site: Some(kind.into()), pop: Some(pop), water: Some(w), setback: Some(sc), drawn_rivers: strokes, ..GenOpts::default() })
+    GenOpts { site: Some(kind.into()), pop: Some(pop), water: Some(w), setback: Some(sc), drawn_rivers: strokes, ..GenOpts::default() }
 }
 
 /// Protects Ruling JA item 2 (`urban_port_near_market`, `crate::setback::port_near_market`, `PORT_MOVE_MAX_POP`,
@@ -1301,6 +1307,55 @@ fn a_river_port_stands_at_the_edge_of_a_river_drawn_narrower_than_its_line() {
     let off = hash_model(&ja_town_w(1500.0, 200.0, Vec::new(), "river", true, &none, 600.0, false, false));
     assert_eq!(hash_model(&ja_town_w(1500.0, 200.0, line(20.0), "river", true, &none, 600.0, false, false)), off, "the switch off: nothing moves");
     assert_eq!(hash_model(&ja_town_w(1500.0, 200.0, line(180.0), "river", true, &none, 600.0, false, true)), hash_model(&ja_town_w(1500.0, 200.0, Vec::new(), "river", true, &none, 600.0, false, true)), "the piers reach the drawn water: nothing moves");
+}
+
+/// Protects Ruling JH item 1 (`keep_quay_streets`, `crate::water::HarbourWorks::drawn_edge`,
+/// `SetbackCtx::quay_at_reference`) through `generate`: the moved hamlet of [`a_moved_river_port_stands_at_the_drawn_river_edge`],
+/// its 24 m line drawn 200 m wide down x 1 500, on a raster whose river band is only the cells whose centre lies
+/// within the line's half width (12 m), so the reference's quay (x 1 484, 16 m out) stands on dry raster ground and
+/// lays its quay street. With every other cell of raster column 63 (x 1 386 to 1 408, even rows) open water, the
+/// drawn-edge quay (x 1 396) is pushed past that column where its point is wet and stays where it is dry, a zigzag
+/// whose every segment crosses a wet cell, so it lays fewer quay streets than the reference's: the town keeps the
+/// reference's quay, the same town as laid with `quay_at_reference`. Without the wet cells the drawn-edge quay lays
+/// at least as many and is kept. A guard that never compares, compares the wrong way, or counts the quay lane turns
+/// this red.
+#[test]
+fn a_drawn_edge_quay_that_loses_quay_streets_is_not_kept() {
+    let wide = || vec![(Vec2::new(1500.0, -50.0), Vec2::new(1500.0, 1300.0), 200.0)];
+    // The fixture's raster with its river band narrowed to the line's half width (cell centres), wet cells kept.
+    let narrow_band = |mut o: GenOpts| -> GenOpts {
+        let w = o.water.as_mut().expect("premise: real water");
+        let sea = w.open_water.clone().expect("premise: open water");
+        w.mask = (0..w.mw * w.mh).map(|k| u8::from(sea[k] == 1 || (((k % w.mw) as f64 + 0.5) * 22.0 - 1500.0).abs() <= 12.0)).collect();
+        w.dt = crate::site::chamfer(&w.mask, w.mw, w.mh);
+        o
+    };
+    let wet = |i: usize, j: usize| i == 63 && j % 2 == 0;
+    let opts = narrow_band(ja_opts(1500.0, 24.0, wide(), "river", true, &wet, 400.0, false, true));
+    let moved = super::generate_road(7, &opts);
+    let sb = opts.setback.clone().expect("premise: a setback context");
+    let reference = super::generate_road(7, &GenOpts { setback: Some(crate::setback::SetbackCtx { quay_at_reference: true, ..sb }), ..opts.clone() });
+    assert!(moved.harbour.as_ref().is_some_and(|h| h.drawn_edge), "premise: the quay moved to the drawn edge");
+    assert!(reference.harbour.as_ref().is_some_and(|h| !h.drawn_edge), "premise: the compared layout's quay did not");
+    let (m, r) = (super::quay_streets(&moved), super::quay_streets(&reference));
+    assert!(m < r, "premise: the move loses quay streets, {m} against {r}");
+    assert_eq!(hash_model(&generate(7, &opts)), hash_model(&reference), "the reference's quay is kept");
+    // Without the wet cells: the move keeps its streets and stands.
+    let dry = |_: usize, _: usize| false;
+    let opts = narrow_band(ja_opts(1500.0, 24.0, wide(), "river", true, &dry, 400.0, false, true));
+    let moved = super::generate_road(7, &opts);
+    let sb = opts.setback.clone().expect("premise: a setback context");
+    let reference = super::generate_road(7, &GenOpts { setback: Some(crate::setback::SetbackCtx { quay_at_reference: true, ..sb }), ..opts.clone() });
+    let (m, r) = (super::quay_streets(&moved), super::quay_streets(&reference));
+    assert!(moved.harbour.as_ref().is_some_and(|h| h.drawn_edge) && m >= r && m > 0, "premise: the move keeps its quay streets, {m} against {r}");
+    assert_eq!(hash_model(&generate(7, &opts)), hash_model(&moved), "a move that keeps its quay streets stands");
+    // The count leaves Ruling JE's quay lane out: the band quay of
+    // [`a_river_port_stands_at_the_edge_of_a_river_drawn_narrower_than_its_line`] counts its quay streets alone.
+    let none = |_: usize, _: usize| false;
+    let band = ja_town_w(1500.0, 200.0, vec![(Vec2::new(1500.0, -50.0), Vec2::new(1500.0, 1300.0), 20.0)], "river", true, &none, 600.0, false, true);
+    let of = |prov: &str| band.graph.edges.iter().filter(|e| e.cls == "quay" && e.prov == prov).count();
+    assert!(of(crate::water::QUAY_LANE_PROV) > 0, "premise: the band quay has its lane");
+    assert_eq!(super::quay_streets(&band), of(crate::water::QUAY_BAND_PROV), "the lane is not a quay street");
 }
 
 /// Protects the housing guard's trigger for Ruling JE (a) (`generate_ja`'s `ja_guard_share`): the river town of

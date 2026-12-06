@@ -320,6 +320,8 @@ static func _furrows(fp: PackedVector2Array, m_scale: float, dark: PackedVector2
 ## map the base map already paints the water underneath.
 static func _draw_water(ci: CanvasItem, layout: Dictionary, project: Callable, m_scale: float,
 		px_floor: float, tint: Callable) -> void:
+	## Ruling JH item 2: where the layout carries the map's drawn river, that is the river (`water` is then empty).
+	BASE.SHORE.draw_drawn_river(ci, layout, project, m_scale, px_floor, tint.call(SEA))
 	var water: PackedVector2Array = BASE.SHORE.smooth_water_poly(layout)  # drawing only; see `urban_shore.gd`
 	if water.size() >= 3:
 		var wp: PackedVector2Array = project.call(water)

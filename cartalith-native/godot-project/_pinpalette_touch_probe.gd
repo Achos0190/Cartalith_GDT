@@ -19,7 +19,9 @@ extends Node
 ## Phone legs. P1 at the sheet's PEEK detent the tool strip above it shows the recents row (the sheet's own body is hidden there). P2 at half the sheet lists every icon, the chips narrow it to one
 ## category and All brings it back, search finds by substring, chips/tiles/search/heads are at least 44 dp (115 px at this scale)
 ## after a rebuild too. P3 tap an icon, then tap the map: the tip lands within 1 px, one undo step. P4 Change kind from the phone
-## card opens the sheet at half in change mode (the twelve-kind sheet is gone) and a tile pick is one undo step.
+## card opens the sheet at half in change mode (the twelve-kind sheet is gone) and a tile pick is one undo step. P5 (Ruling JH
+## item 3) with a pin armed, a tap on a bare map point under the CARTO context chip (`viewport_host.gd::_vp_context`) drops the
+## pin there, one undo step: the chip passes taps through to the map on the phone.
 ## Landscape phone (`-- --vp 2340x1080 --force-touch --density 2.625`, leg L; the form is the phone, the viewport wider than tall).
 ## The tool sheet docks on the RIGHT edge instead of the foot and the tool strip (recents) stays on the map's left, so the
 ## portrait checks that assume "above the sheet" are replaced: L1 the recents sit on screen and clear of the sheet, L2 every icon
@@ -599,12 +601,14 @@ func _run_phone() -> void:
 	await _leg_p2()
 	await _leg_p3()
 	await _leg_p4()
+	await _leg_p5()
 
 
 ## Every visible Control that eats a finger over the map: the sheet, the strip, buttons, the rail, the header, and the
-## `MOUSE_FILTER_PASS` HUD chips (a PASS control hands the press to its PARENT, never to the sibling overlay beneath it, so the
+## `MOUSE_FILTER_PASS` HUD chips (a PASS control hands the press to its PARENT, never to the sibling overlay beneath it; the
 ## phone's CARTO context chip beside the Layers button, `viewport_host.gd::_vp_context`, swallowed P3's first free spot on
-## the host, 2026-12-06). A Control that holds the overlay, or is most of the screen, is the map's own ancestry and is skipped.
+## the host on 2026-12-06, and is `MOUSE_FILTER_IGNORE` on the phone since Ruling JH item 3, so it is skipped here and leg P5
+## taps it). A Control that holds the overlay, or is most of the screen, is the map's own ancestry and is skipped.
 func _blockers() -> Array:
 	var out: Array = []
 	var vis := Rect2(Vector2.ZERO, Vector2(_vp.size))
@@ -836,3 +840,40 @@ func _leg_p4() -> void:
 	_bridge.undo_last()
 	await _frames(4)
 	_ok("P4: undo restores the castle", String(_bridge.poi_get(0)["kind"]) == "castle")
+
+
+## Ruling JH item 3 (owner, 2026-12-06): the phone's CARTO context chip passes taps through to the map. With the castle pin armed
+## from the sheet, a tap on a bare map point inside the chip's laid-out rect (the overlay's own touch pick finds nothing there)
+## drops the pin with its tip within 1 px of the tap, one undo step. A chip that swallows the tap (`MOUSE_FILTER_PASS` hands it to
+## the host, never to the overlay) drops nothing and turns this red.
+func _leg_p5() -> void:
+	print("== P5. a tap on the CARTO context chip reaches the map ==")
+	var chip := app.viewport.get("_vp_context") as Control
+	_ok("P5: the context chip is shown on the phone's CARTO map", chip != null and chip.is_visible_in_tree(), chip.text if chip is Label else "")
+	if chip == null or not chip.is_visible_in_tree():
+		return
+	var tile := _tile("Pin_", "castle")
+	await _reveal(tile)
+	await _tap(_centre(tile))
+	_ok("P5: the castle is armed", String(_ws._pin_state["kind"]) == "castle", str(_ws._pin_state["kind"]))
+	var r := chip.get_global_rect().grow(-2.0)
+	var to_local := _ov.get_global_transform_with_canvas().affine_inverse()
+	var at := Vector2.INF
+	for fy in [0.5, 0.25, 0.75]:
+		for fx in [0.5, 0.3, 0.7, 0.1, 0.9]:
+			var p: Vector2 = r.position + r.size * Vector2(fx, fy)
+			if at == Vector2.INF and (_ov.request_at(to_local * p, "touch") as Dictionary).get("hits", []).is_empty():
+				at = p
+	_ok("P5: a bare map point under the chip", at != Vector2.INF, str(r))
+	if at == Vector2.INF:
+		return
+	var n0: int = _bridge.poi_list().size()
+	var u0 := _undo_n()
+	await _tap(at)
+	var pl: Array = _bridge.poi_list()
+	_ok("P5: a tap on the chip drops the armed pin there, one undo step", pl.size() == n0 + 1 and _undo_n() == u0 + 1, "%d -> %d pins, %d steps" % [n0, pl.size(), _undo_n() - u0])
+	if pl.size() == n0 + 1:
+		var d := _tip_host(n0).distance_to(at)
+		_ok("P5: the tip lands within 1 px of the tap (%.2f px)" % d, d < 1.0)
+	await _dismiss_overlays()
+	await _shot("phone_chip_tap.png")

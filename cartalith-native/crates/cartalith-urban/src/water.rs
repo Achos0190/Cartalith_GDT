@@ -429,6 +429,12 @@ pub struct HarbourWorks {
     /// The assembled sentence at line 29098, with both of its conditional
     /// clauses resolved.
     pub prov: String,
+    /// **Not the reference** (Ruling JH item 1, owner 2026-12-06; `urban_port_near_market`): at least one of a river
+    /// port's quay points stands where [`drawn_edge`] placed it (the map's drawn river edge), not at the reference's
+    /// inset. Read only by `crate::generate`'s quay-street guard, right after the layout, to decide whether the
+    /// layout without the move is compared. `false` for every harbour the rule did not move (sea, lake, the switch
+    /// off, every golden), and for a frozen town's decoded harbour, which is never re-guarded.
+    pub drawn_edge: bool,
 }
 
 impl HarbourWorks {
@@ -691,6 +697,9 @@ pub(crate) fn harbour_at(
     // Rulings JE (a) and (b): a quay is either at the drawn edge or at the reference's place, never a comb of both
     // ([`keep_quay_points`]).
     keep_quay_points(&found, &ref_ok, [&mut quay, &mut water_edge, &mut inland]);
+    // Ruling JH item 1: a found point always survives [`keep_quay_points`] (its `ref_ok` is true too), so any found
+    // point means the quay moved.
+    let drawn_edge = found.contains(&true);
     let n_shore = quay.len();
     let quay_s = simplify(&quay, 0.8);
 
@@ -871,7 +880,7 @@ pub(crate) fn harbour_at(
         }
     );
 
-    HarbourOutcome::Built(Box::new(HarbourWorks { quay: quay_s, piers, mole, pt: h_pt, defence, prov }))
+    HarbourOutcome::Built(Box::new(HarbourWorks { quay: quay_s, piers, mole, pt: h_pt, defence, prov, drawn_edge }))
 }
 
 // ---------------------------------------------------------------------------

@@ -293,6 +293,8 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// of their fields carry; its paths are pinned by `cartalith_urban`'s
 /// `a_river_port_stands_at_the_edge_of_a_river_drawn_narrower_than_its_line`,
 /// `a_moved_ports_quay_points_across_a_drawn_river_from_the_market_are_dropped` and the `drawn_edge` tests.
+/// v25 (2026-12-07, Ruling JH) moves none of the eighteen: it acts only with `urban_port_near_market` on, which none
+/// of their fields carry; its path is pinned by `cartalith_urban`'s `a_drawn_edge_quay_that_loses_quay_streets_is_not_kept`.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
@@ -300,7 +302,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
     let want: (u32, [(&str, &str); 18]) = (
-        24,
+        25,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -952,3 +954,29 @@ fn a_sea_quay_survives_the_freeze() {
     assert_eq!(back.harbour.as_ref().map(|h| h.piers.len()), l.harbour.as_ref().map(|h| h.piers.len()), "the river harbour is unchanged");
 }
 
+
+/// Protects Ruling JH item 2's drawn river in the freeze (`encode`'s `"drawn_river"` and `"drawn_river_w"` keys,
+/// `decode`'s reader of them): a frozen town keeps the map's drawn strokes its City Viewer draws the river at, so a
+/// frozen quay at the drawn edge is not drawn inside the town's own band again. Two strokes given to the river town
+/// fixture (140 and 96.4 m wide, the owner's 532187 #5 draws about 140 m) read back within half a quantum, ends and
+/// widths; a layout with none has neither key, so every row frozen before Ruling JH reads back as it was; a row with
+/// only one of the two keys is damaged. A dropped key, a width read from the wrong place, or a reader that accepts a
+/// half-written row turns this red.
+#[test]
+fn a_drawn_river_survives_the_freeze() {
+    let (_, mut l) = fixtures().into_iter().find(|(n, _)| *n == "river town").expect("the river town fixture");
+    assert!(l.drawn_river.is_empty(), "premise: the fixture's switches leave no drawn river");
+    assert!(!encode(&l).to_string().contains("drawn_river"), "no drawn river, no key");
+    let want = vec![(Vec2::new(10.0, 20.0), Vec2::new(500.0, 620.0), 140.0), (Vec2::new(500.0, 620.0), Vec2::new(900.0, 700.0), 96.4)];
+    l.drawn_river = want.clone();
+    let enc = encode(&l);
+    let back = decode(&enc).expect("decodes");
+    assert_eq!(back.drawn_river.len(), 2);
+    for (g, w) in back.drawn_river.iter().zip(&want) {
+        assert!(g.0.dist(w.0) <= 0.05 && g.1.dist(w.1) <= 0.05 && (g.2 - w.2).abs() <= 0.05, "{g:?} vs {w:?}");
+    }
+    let mut half = enc.clone();
+    half.as_object_mut().expect("an object").remove("drawn_river_w");
+    assert!(half.to_string() != enc.to_string(), "premise: the key was removed");
+    assert!(decode(&half).is_err(), "ends without widths is damaged");
+}

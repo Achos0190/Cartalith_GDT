@@ -218,6 +218,10 @@ pub struct SetbackCtx {
     /// JE (b)); and Ruling JE (a): any river port's quay stands at the drawn edge on the market's side where the map
     /// draws the river narrower than the town's line (`crate::water::drawn_edge`).
     pub port_near_market: bool,
+    /// **Internal to `crate::generate`** (Ruling JH item 1): lay every river port's quay at the reference's inset,
+    /// as with [`Self::port_near_market`] off, while the port itself still moves. Set only by the generator's
+    /// quay-street guard for the layout it compares against; the host never sets it (`false`, the default).
+    pub quay_at_reference: bool,
     pub mw: usize,
     pub mh: usize,
     pub cell_m: f64,

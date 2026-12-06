@@ -866,9 +866,33 @@ pub fn generate(seed: u32, opts: &GenOpts) -> Town {
 fn generate_ja(seed: u32, opts: &GenOpts) -> Town {
     let town = generate_road(seed, opts);
     let Some(sb) = opts.setback.as_ref() else { return town };
+    let town = keep_quay_streets(seed, opts, sb, town);
     let Some(share) = ja_guard_share(&town, sb) else { return town };
     let reference = generate_road(seed, &GenOpts { setback: Some(crate::setback::SetbackCtx { sea_quay: false, port_near_market: false, ..sb.clone() }), ..opts.clone() });
     if ja_keeps(town.pop, (reference.pop, reference.pop_target), share) { town } else { reference }
+}
+
+/// **Not the reference** (Ruling JH item 1, owner 2026-12-06; `urban_port_near_market`): a river port's quay moved
+/// to the map's drawn river edge (`crate::water::drawn_edge`, Rulings JD item 2 and JE; [`HarbourWorks::drawn_edge`])
+/// is kept only where the town keeps at least as many quay streets ([`quay_streets`]) as the same town laid out with
+/// its quay at the reference's inset (`SetbackCtx::quay_at_reference`; the port still moves where Ruling JA moves
+/// it); otherwise that layout. Ties keep the move. Measured under `acd6a4b3` (Ruling JE), quay streets lost to the
+/// move: the owner's 532187 #4 6 -> 0 at 2 048 x 1 311, seed 483920's #28 4 -> 2 and #51 6 -> 4, the owner's 384 x
+/// 288 capital #5 27 -> 15 (`COASTAL_SETBACK_RESEARCH.md` section 9.14). Costs a second layout only for a town whose
+/// quay moved; must never compare anything else (housing is [`generate_ja`]'s guard, after this one).
+fn keep_quay_streets(seed: u32, opts: &GenOpts, sb: &crate::setback::SetbackCtx, town: Town) -> Town {
+    if !town.harbour.as_ref().is_some_and(|h| h.drawn_edge) {
+        return town;
+    }
+    let reference = generate_road(seed, &GenOpts { setback: Some(crate::setback::SetbackCtx { quay_at_reference: true, ..sb.clone() }), ..opts.clone() });
+    if quay_streets(&town) >= quay_streets(&reference) { town } else { reference }
+}
+
+/// [`keep_quay_streets`]'s count: the town's live quay-class streets, without Ruling JE's quay lane
+/// (`crate::water::QUAY_LANE_PROV`), which is a road from the quay inland, not a quay. The sea quay's streets
+/// (Ruling JA item 1) count too; both layouts lay the same one.
+fn quay_streets(town: &Town) -> usize {
+    town.graph.edges.iter().filter(|e| e.cls == "quay" && e.prov != crate::water::QUAY_LANE_PROV).count()
 }
 
 /// [`generate_ja`]'s trigger and share: `None` where neither Ruling JA nor Ruling JE (a) acted on `town` (no layout
@@ -1527,7 +1551,8 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         // Rulings JD item 2 and JE: a river port's quay at the map's drawn river edge (`crate::water::drawn_edge`):
         // a moved port's where the map draws the river wider (or, at a junction, toward the market), any river
         // port's where the map draws it narrower than the town's line. Empty with the switch off: the reference.
-        drawn_rivers: if opts.setback.as_ref().is_some_and(|s| s.port_near_market) { opts.drawn_rivers.clone() } else { Vec::new() },
+        // Ruling JH item 1: none for the layout the quay-street guard compares against (`quay_at_reference`).
+        drawn_rivers: if opts.setback.as_ref().is_some_and(|s| s.port_near_market && !s.quay_at_reference) { opts.drawn_rivers.clone() } else { Vec::new() },
     };
     // Ruling JA item 1 (`urban_sea_quay`): a river-through town's sea quay, laid right after its river port in
     // either plan ([`crate::setback::sea_quay`]). `None` with the switch off or no setback context, by control flow.

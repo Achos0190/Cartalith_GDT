@@ -1,0 +1,6 @@
+phone393 1
+phone1080 0
+base393 1
+base1080 1
+mut1080 1
+phone1080b 0

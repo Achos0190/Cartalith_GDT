@@ -336,16 +336,45 @@ static func draw(ci: CanvasItem, layout: Dictionary, release: Array, project: Ca
 const STAIRCASE_EDGE_SHARE := 0.8
 
 
-## The layout's `water_poly` for DRAWING: see `_smooth_outline`. The stored polygon is never changed.
+## The layout's `water_poly` for DRAWING: see `_smooth_outline`. The stored polygon is never changed. Empty where the
+## layout carries `drawn_river` (Ruling JH item 2): the town's river is then drawn from the map's strokes
+## (`draw_drawn_river`), not from its own band.
 static func smooth_water_poly(layout: Dictionary, passes: int = CHAIKIN_PASSES, smooth_passes: int = SMOOTH_PASSES) -> PackedVector2Array:
+	if layout.has("drawn_river"):
+		return PackedVector2Array()
 	return _smooth_outline(layout, "water_poly", true, passes, smooth_passes)
 
 
 ## The layout's `river` centreline for DRAWING: on a coastal or lake site the engine's `river` polyline is the traced
 ## shoreline (stroked as the ink plan's water edge), a staircase at the mask's cell; a real river's is not. See
-## `_smooth_outline`. The stored polyline is never changed.
+## `_smooth_outline`. The stored polyline is never changed. Empty where the layout carries `drawn_river` (Ruling JH
+## item 2), so neither look strokes the town's line at its own width as a fallback.
 static func smooth_river(layout: Dictionary, passes: int = CHAIKIN_PASSES, smooth_passes: int = SMOOTH_PASSES) -> PackedVector2Array:
+	if layout.has("drawn_river"):
+		return PackedVector2Array()
 	return _smooth_outline(layout, "river", false, passes, smooth_passes)
+
+
+## Ruling JH item 2 (owner, 2026-12-06): the town's river at the map's drawn width. `layout["drawn_river"]` holds two
+## ends per stroke and `layout["drawn_river_w"]` each stroke's width in metres (the engine's `UrbanLayout::drawn_river`,
+## present only where the town's own river line is wider than every stroke the map draws through its box, with
+## `urban_port_near_market` on); each stroke is drawn as a round-capped band `color`, at least `px_floor` wide, through
+## `project` (local metres to canvas). Returns whether anything was drawn. Why: the owner's 532187 #5 has a 385 m line
+## where the map draws about 140 m, and its quay, at the drawn edge, stood inside the band the City Viewer drew. Must
+## never draw a layout without the key (the town's own water is drawn then, as before).
+static func draw_drawn_river(ci: CanvasItem, layout: Dictionary, project: Callable, m_scale: float, px_floor: float,
+		color: Color) -> bool:
+	var ends: PackedVector2Array = layout.get("drawn_river", PackedVector2Array())
+	var widths: PackedFloat32Array = layout.get("drawn_river_w", PackedFloat32Array())
+	if ends.is_empty() or ends.size() != 2 * widths.size():
+		return false
+	var p: PackedVector2Array = project.call(ends)
+	for k in widths.size():
+		var w := maxf(px_floor, widths[k] * m_scale)
+		ci.draw_line(p[2 * k], p[2 * k + 1], color, w, true)
+		ci.draw_circle(p[2 * k], w * 0.5, color)
+		ci.draw_circle(p[2 * k + 1], w * 0.5, color)
+	return true
 
 
 ## `layout[key]` for drawing: when the layout has mask runs (so a cell size is known) and the polygon or polyline is

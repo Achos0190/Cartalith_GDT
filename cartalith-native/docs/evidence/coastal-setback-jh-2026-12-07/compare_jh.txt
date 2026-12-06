@@ -1,0 +1,36 @@
+w483920_2048.jsonl: seed 483920 2048x1311: 246 settlements; 6 differ [17, 28, 51, 68, 110, 205]; markets moved []
+  housed p10 %: base 100.0 on 100.0
+  #17 hamlet pop 400 riverthrough: quay streets 4 -> 4; housed 400 -> 400; buildings 199 -> 154
+  #28 hamlet pop 400 river: quay streets 2 -> 5; housed 400 -> 400; buildings 171 -> 164
+  #51 hamlet pop 400 river: quay streets 4 -> 6; housed 400 -> 400; buildings 92 -> 129
+  #68 hamlet pop 400 river: quay streets 5 -> 6; housed 400 -> 400; buildings 156 -> 176
+  #110 hamlet pop 400 river: quay streets 5 -> 5; housed 400 -> 400; buildings 158 -> 163
+  #205 hamlet pop 400 river: quay streets 7 -> 7; housed 400 -> 400; buildings 108 -> 80
+w532187_2048.jsonl: seed 532187 2048x1311: 43 settlements; 3 differ [4, 6, 19]; markets moved []
+  housed p10 %: base 98.4 on 98.4
+  #4 hamlet pop 400 river: quay streets 0 -> 6; housed 400 -> 499; buildings 165 -> 163
+  #6 hamlet pop 400 river: quay streets 1 -> 2; housed 400 -> 400; buildings 166 -> 158
+  #19 hamlet pop 400 river: quay streets 6 -> 5; housed 400 -> 400; buildings 131 -> 144
+w483920_384.jsonl: seed 483920 384x288: 236 settlements; 15 differ [5, 6, 7, 26, 43, 56, 67, 68, 76, 86, 91, 107, 113, 125, 173]; markets moved []
+  housed p10 %: base 98.8 on 98.8
+  #5 capital pop 20000 river: quay streets 15 -> 27; housed 23982 -> 23223; buildings 5331 -> 5145
+  #6 capital pop 20000 riverthrough: quay streets 20 -> 20; housed 22630 -> 21793; buildings 4906 -> 4614
+  #7 hamlet pop 400 river: quay streets 8 -> 6; housed 400 -> 400; buildings 159 -> 135
+  #26 hamlet pop 400 river: quay streets 8 -> 8; housed 400 -> 400; buildings 127 -> 126
+  #43 hamlet pop 400 river: quay streets 4 -> 5; housed 400 -> 400; buildings 146 -> 162
+  #56 hamlet pop 400 river: quay streets 4 -> 5; housed 400 -> 400; buildings 136 -> 117
+  #67 hamlet pop 400 river: quay streets 2 -> 6; housed 400 -> 400; buildings 153 -> 147
+  #68 hamlet pop 400 river: quay streets 2 -> 4; housed 395 -> 400; buildings 130 -> 138
+  #76 hamlet pop 400 river: quay streets 3 -> 5; housed 400 -> 400; buildings 170 -> 150
+  #86 hamlet pop 400 river: quay streets 7 -> 7; housed 400 -> 400; buildings 122 -> 140
+  #91 hamlet pop 400 river: quay streets 6 -> 7; housed 400 -> 400; buildings 177 -> 131
+  #107 hamlet pop 400 river: quay streets 2 -> 3; housed 400 -> 400; buildings 156 -> 146
+  #113 hamlet pop 400 river: quay streets 6 -> 6; housed 400 -> 400; buildings 130 -> 126
+  #125 hamlet pop 400 riverthrough: quay streets 6 -> 6; housed 400 -> 416; buildings 118 -> 80
+  #173 hamlet pop 400 river: quay streets 5 -> 5; housed 400 -> 400; buildings 168 -> 117
+w532187_384.jsonl: seed 532187 384x288: 34 settlements; 4 differ [9, 10, 20, 31]; markets moved []
+  housed p10 %: base 98.8 on 98.8
+  #9 hamlet pop 400 river: quay streets 5 -> 4; housed 400 -> 400; buildings 144 -> 141
+  #10 hamlet pop 400 river: quay streets 6 -> 10; housed 400 -> 400; buildings 85 -> 110
+  #20 village pop 640 river: quay streets 5 -> 5; housed 640 -> 640; buildings 249 -> 202
+  #31 hamlet pop 400 river: quay streets 8 -> 8; housed 400 -> 400; buildings 123 -> 110

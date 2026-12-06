@@ -145,7 +145,10 @@ use crate::urban_adapter::{
 /// river edge on the market's side where the map draws the river narrower than the town's own line, and a moved port
 /// at a junction takes its drawn edge toward the market (`cartalith_urban::water::drawn_edge`); with the switch off
 /// nothing moves.
-pub const URBAN_RULES_VERSION: u32 = 24;
+/// `25` (2026-12-07, Ruling JH, with `urban_port_near_market` on): a river port's quay moved to the map's drawn river
+/// edge is kept only where the town keeps at least as many quay streets as with its quay at the reference's inset
+/// (`cartalith_urban::generate`'s `keep_quay_streets`); with the switch off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 25;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -751,6 +754,7 @@ pub fn encode(l: &UrbanLayout) -> Value {
         uses_real_terrain,
         water_mask_runs,
         faith_sites,
+        drawn_river,
     } = l;
     let mut st = Strs::default();
     let mut g = Map::new();
@@ -770,6 +774,12 @@ pub fn encode(l: &UrbanLayout) -> Value {
     g.insert("river".into(), pts(river));
     g.insert("route_ends".into(), pts(route_ends));
     g.insert("mask_runs".into(), pts(&water_mask_runs.iter().flat_map(|(a, b)| [*a, *b]).collect::<Vec<_>>()));
+    // Ruling JH item 2 (additive: the keys are absent with no drawn river, so every row before it reads the same):
+    // the drawn strokes the viewer draws the town's river at, ends then widths, at the 0.1 m quantum.
+    if !drawn_river.is_empty() {
+        g.insert("drawn_river".into(), pts(&drawn_river.iter().flat_map(|(a, b, _)| [*a, *b]).collect::<Vec<_>>()));
+        g.insert("drawn_river_w".into(), Value::Array(drawn_river.iter().map(|s| Value::from(q(s.2))).collect()));
+    }
     if let Some(b) = bridge_pt {
         g.insert("bridge_pt".into(), pt(*b));
     }
@@ -1173,6 +1183,8 @@ pub fn decode(geom: &Value) -> Result<UrbanLayout, DecodeError> {
             pt: dpt(&h["pt"], &format!("{key}.pt"))?,
             defence: None,
             prov: String::new(),
+            // Ruling JH: read only by the generator's guard right after a layout; a frozen town is never re-guarded.
+            drawn_edge: false,
         }))
     };
     let harbour = works("harbour")?;
@@ -1431,6 +1443,18 @@ pub fn decode(geom: &Value) -> Result<UrbanLayout, DecodeError> {
         uses_real_terrain: real[1],
         water_mask_runs: runs.chunks(2).map(|c| (c[0], c[1])).collect(),
         faith_sites,
+        drawn_river: match (g.get("drawn_river"), g.get("drawn_river_w")) {
+            (Some(p), Some(wv)) => {
+                let p = dpts(p, "drawn_river")?;
+                let wv = arr(wv, "drawn_river_w")?;
+                if p.len() != 2 * wv.len() {
+                    return Err("drawn_river: not two ends per width".into());
+                }
+                p.chunks(2).zip(wv).map(|(c, w)| Ok((c[0], c[1], m(int(w, "drawn_river_w")?)))).collect::<Result<Vec<_>, DecodeError>>()?
+            }
+            (None, None) => Vec::new(),
+            _ => return Err("drawn_river: ends and widths not both present".into()),
+        },
     })
 }
 

@@ -3688,6 +3688,30 @@ pub struct UrbanLayout {
     /// item 1), so the rite the ruling faction's religion selects is visible
     /// as its own building form. Empty for a hamlet or a `none` rite.
     pub faith_sites: Vec<cartalith_urban::FaithSite>,
+    /// **Not the reference** (Ruling JH item 2, owner 2026-12-06; `urban_port_near_market`): the map's drawn river
+    /// strokes through the box as `(a, b, width)` in local metres (`UmWater::strokes`), for the City Viewer to draw
+    /// the town's river at instead of its own band ([`Self::water_poly`]), where the town's line is wider than every
+    /// drawn stroke ([`view_river`]): the owner's 532187 #5 at 2 048 x 1 311 has a 385 m line where the map draws
+    /// about 140 m, and Ruling JE's quay at the drawn edge stood inside the band the viewer drew. Drawing only: no
+    /// generation stage reads it. Empty (the switch off, a town not on the riverbank geometry, a line no wider than
+    /// the map's river, no drawn widths): the viewer draws the town's own water, as before.
+    pub drawn_river: Vec<(Vec2, Vec2, f64)>,
+}
+
+/// [`UrbanLayout::drawn_river`]: the map's drawn river strokes, where `urban_port_near_market` is on, the town is
+/// a river town on the riverbank geometry (so its raster runs, [`UrbanLayout::water_mask_runs`], hold no river band,
+/// and the band is [`UrbanLayout::water_poly`] alone), and every drawn stroke through the box is narrower than the
+/// town's own river line; else empty. Comparing against every stroke, not only the town's own river's, is a
+/// labelled ceiling: a box that also holds a wider river keeps the town's band (the viewer would otherwise draw that
+/// wider river from strokes and the town's narrower one too thin). Must never answer strokes the viewer would draw
+/// narrower than a river the town's raster or line does not also hold.
+fn view_river(ctx: &UrbanContext, t: &cartalith_urban::generate::Town) -> Vec<(Vec2, Vec2, f64)> {
+    let on = ctx.setback.as_ref().is_some_and(|s| s.port_near_market);
+    let river = t.site.kind == "river" || t.site.kind == "riverthrough";
+    match ctx.water.as_ref() {
+        Some(w) if on && river && t.riverbank && !w.strokes.is_empty() && w.strokes.iter().all(|s| s.2 < t.site.river_w) => w.strokes.clone(),
+        _ => Vec::new(),
+    }
 }
 
 /// [`cartalith_urban::generate`] — the reference's `generate()` (line 30931),
@@ -4042,6 +4066,8 @@ fn layout_opts(ctx: &UrbanContext, rules: Option<&Rules>) -> GenOpts {
 /// Split out of [`run_layout`] (2026-11-16, Ruling FQ) with
 /// [`layout_opts`].
 fn layout_from_town(ctx: &UrbanContext, mut t: cartalith_urban::generate::Town) -> UrbanLayout {
+    // Ruling JH item 2, read before any of `t`'s fields move.
+    let drawn_river = view_river(ctx, &t);
     // Ruling HN: the wall's vertices off the map's own river strokes (`UmWater::strokes`), but for a gated river
     // wall, by the generator's own rule (`wallhug::ring_off_water`); the gates stay on the moved ring. Nothing
     // with no drawn widths, for a bastioned trace (its ring is the gorge, not the drawn wall) or an unwalled town.
@@ -4202,6 +4228,7 @@ fn layout_from_town(ctx: &UrbanContext, mut t: cartalith_urban::generate::Town) 
             .as_ref()
             .map(|w| if t.riverbank { w.ctx.open_water_runs() } else { w.ctx.water_runs() })
             .unwrap_or_default(),
+        drawn_river,
         faith_sites: t.churches,
     }
 }

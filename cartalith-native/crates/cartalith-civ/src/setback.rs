@@ -341,6 +341,8 @@ pub fn setback_ctx(w: &UrbanWorld, f: &SetbackFields, water: &WaterCtx, bx: f64,
         harbour_reach: f.harbour_reach,
         sea_quay: f.sea_quay,
         port_near_market: f.port_near_market,
+        // Ruling JH: the generator's own comparison sets it; the host never does.
+        quay_at_reference: false,
         mw,
         mh,
         cell_m: c,

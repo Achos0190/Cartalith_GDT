@@ -778,6 +778,29 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Ruling JH: drawn-edge quays keep their quay streets; the City Viewer's river at the drawn width; the CARTO chip passes taps (2026-12-07)
+
+- **Built.** Opus, by the owner's rule for town placement: the results are for the owner to judge.
+- **(1)** (`cartalith_urban::generate`'s `keep_quay_streets` and `quay_streets`, `HarbourWorks::drawn_edge`,
+  `SetbackCtx::quay_at_reference`; rides the hidden `urban_port_near_market`; rules version 25, fixture hashes
+  unchanged): a river port's quay moved to the map's drawn river edge (Rulings JD and JE) is kept only where the town
+  keeps at least as many quay streets (Ruling JE's quay lane not counted) as the same town with its quay at the
+  reference's inset; otherwise that layout. On the census worlds against `main` (dump counts, the lane included): the
+  owner's 532187 **#4 0 -> 6**, seed 483920 **#28 2 -> 5**, **#51 4 -> 6** at 2 048 and its 384 capital **#5 15 -> 27**,
+  #67 2 -> 6; layouts changed 6 of 246, 3 of 43, 15 of 236, 4 of 34; no market moves; housed p10 unchanged
+  (100.0, 98.4, 98.8, 98.8). The owner's **#5 at 2 048 is unchanged** (its drawn-edge quay keeps 13 quay streets), so
+  B-FK1 stays 0 of 5.
+- **(2)** (`cartalith_civ::urban_adapter::view_river` into `UrbanLayout::drawn_river`, frozen with the town; the layout
+  keys `drawn_river` / `drawn_river_w`; `urban_shore.gd::draw_drawn_river`, both looks): where the switch is on, the
+  town is a riverbank river town and its own line is wider than every drawn stroke through its box, the City Viewer
+  draws the river from the map's strokes instead of the town's band. #5 (line 385 m): the river along its south-west
+  wall as the map draws it, the piers at the water's edge, not inside a 385 m band (frames opened).
+- **(3)** (`viewport_host.gd::set_viewport_context`): the CARTO context chip is `MOUSE_FILTER_IGNORE` on the phone (a
+  tap on it reaches the map; desktop and tablet keep `PASS` and the tooltip). `_pinpalette_touch_probe` leg P5 at
+  393 x 852 and 1 080 x 2 340: red before, green after; `_blockers` already skipped `IGNORE` controls.
+- `COASTAL_SETBACK_RESEARCH.md` §9.14; 9 Rust and 3 shell mutants, all killed:
+  `docs/evidence/coastal-setback-jh-2026-12-07/`.
+
 ### Ruling JF: old worlds are offered the new generation rules (2026-12-06)
 
 - **Built.** Opening a world whose save predates generation rules (any `params::LOADS_WHEN_ABSENT` switch, or

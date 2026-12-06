@@ -475,6 +475,15 @@ pub(crate) fn layout_dict(index: i64, l: &UrbanLayout) -> VarDictionary {
         .map(|(lo, hi)| poly(&[*lo, UVec2::new(hi.x, lo.y), *hi, UVec2::new(lo.x, hi.y)]))
         .collect();
     d.set("water_mask_runs", &water_mask_runs);
+    // Ruling JH item 2: the map's drawn river strokes the City Viewer draws the town's river at, in place of its own
+    // band (`UrbanLayout::drawn_river`): `drawn_river` holds each stroke's two ends, `drawn_river_w` its width in
+    // metres. Absent (never empty) where the viewer draws the town's own water.
+    if !l.drawn_river.is_empty() {
+        let ends: Vec<UVec2> = l.drawn_river.iter().flat_map(|(a, b, _)| [*a, *b]).collect();
+        d.set("drawn_river", &poly(&ends));
+        let widths: PackedFloat32Array = l.drawn_river.iter().map(|s| s.2 as f32).collect();
+        d.set("drawn_river_w", &widths);
+    }
 
     // The plaza itself. Absent rather than empty when the site had no primary
     // to widen -- an empty polygon would read as "this town's market square has

@@ -1,0 +1,114 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:282)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build d361abf4c134
+PINTOUCH form: PHONE, viewport (1080, 2340)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.5 s)
+[INFO cartalith-gen] [generate +0.5 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.5 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +1.2 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.6 s)
+[INFO cartalith-gen] [generate +1.2 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.6 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +1.8 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +1.9 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +1.9 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +1.9 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +1.9 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +1.9 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 1.9 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] warm: markers' table (settlement_points) (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn water and setback fields (previous step 'warm: markers' table (settlement_points)' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] [warm +0.2 s] markers: table (every town's layout context) (previous step 'markers: bank index' took 0.0 s)
+[INFO cartalith-gen] warm finished in 1.5 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 243 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 604 ms on the main thread
+PINTOUCH ok    the CARTO workspace owns the Pins tool
+PINTOUCH ok    P0: the phone form
+== P1. the sheet at peek ==
+PINTOUCH ok    P1: the palette is the phone tool sheet's body
+PINTOUCH ok    P1: the sheet is at its peek detent  -- peek
+PINTOUCH ok    P1: the strip's recents row has the three recents, newest first (castle, harbour, tavern)
+PINTOUCH ok    P1: castle is first  -- Recent_castle
+PINTOUCH ok    P1: the recents sit on screen above the peeked sheet (tile [P: (309.0, 1795.0), S: (115.0, 115.0)], sheet top 1946)
+PINTOUCH ok    P1: each recent is at least 115 x 115 px as laid out  -- (115.0, 115.0)
+PINTOUCH ok    P1: a tap on a recent arms that kind  -- harbour
+PINTOUCH shot phone1080_phone_sheet_peek.png
+== P2. the sheet at half: every icon, chips, search, 115 px targets ==
+PINTOUCH ok    P2: 44 dp is 115 px at this scale
+PINTOUCH ok    P2: the grid lists every icon of both folders, once each (63)  -- 63 tiles
+PINTOUCH ok    P2: nine chips (All and the eight categories)  -- 9
+PINTOUCH ok    P2: the Water chip narrows the grid to the 10 water pins  -- 10
+PINTOUCH ok    P2: the All chip lists all 63 again
+PINTOUCH ok    P2: search 'fort' finds by substring  -- ["fort", "fortified_pass", "fortified_crossing"]
+PINTOUCH ok    P2: a search with no match says so
+PINTOUCH ok    P2 chips: 9 controls, each at least 115 px tall as laid out
+PINTOUCH ok    P2: every chip is at least 115 px wide  -- []
+PINTOUCH ok    P2 tiles: 63 controls, each at least 115 px tall as laid out
+PINTOUCH ok    P2: every tile is at least 115 px wide  -- []
+PINTOUCH ok    P2 search and category heads: 9 controls, each at least 115 px tall as laid out
+PINTOUCH shot phone1080_phone_sheet_half.png
+== P3. tap an icon, tap the map ==
+PINTOUCH ok    P3: a tap on a tile arms it (no pin yet)  -- castle
+PINTOUCH ok    P3: free spots above the sheet exist  -- 6
+WARNING: This control can't grab focus. Use set_focus_mode() and set_focus_behavior_recursive() to allow a control to get focus.
+   at: grab_focus (scene/gui/control.cpp:3011)
+PINTOUCH ok    P3: a tap on the map drops one pin of that kind, one undo step  -- 1 pins, 1 steps
+PINTOUCH ok    P3: the tip lands within 1 px of the tap (0.00 px)
+PINTOUCH shot phone1080_phone_drop_name_prompt.png
+PINTOUCH shot phone1080_phone_dropped_pin.png
+PINTOUCH ok    P3: the undo chip (up after the drop) covers no recent pin tile  -- []
+== P4. Change kind from the phone card ==
+PINTOUCH ok    P4: the phone card has one Change kind row, no submenu and no twelve-kind sheet
+PINTOUCH shot phone1080_phone_card.png
+PINTOUCH ok    P4: the card shows a Change kind chip of at least 115 px  -- 1
+PINTOUCH ok    P4: the sheet opens at half  -- half
+PINTOUCH ok    P4: the palette is in change mode in the sheet (banner and Cancel)
+PINTOUCH ok    P4: the old twelve-kind sheet is not shown
+PINTOUCH ok    P4: the banner is scrolled into view in the sheet  -- [P: (37.0, 1317.0), S: (1006.0, 36.0)]
+PINTOUCH shot phone1080_phone_change_kind.png
+PINTOUCH ok    P4: a tile tap changes the kind, one undo step
+PINTOUCH ok    P4: and ends change mode (no banner)
+PINTOUCH ok    P4: undo restores the castle
+== P5. a tap on the CARTO context chip reaches the map ==
+PINTOUCH ok    P5: the context chip is shown on the phone's CARTO map  -- CARTO
+PINTOUCH ok    P5: the castle is armed  -- castle
+PINTOUCH ok    P5: a bare map point under the chip  -- [P: (137.0, 249.0146), S: (138.1845, 56.97087)]
+WARNING: This control can't grab focus. Use set_focus_mode() and set_focus_behavior_recursive() to allow a control to get focus.
+   at: grab_focus (scene/gui/control.cpp:3011)
+PINTOUCH ok    P5: a tap on the chip drops the armed pin there, one undo step  -- 1 -> 2 pins, 1 steps
+PINTOUCH ok    P5: the tip lands within 1 px of the tap (0.00 px)
+PINTOUCH shot phone1080_phone_chip_tap.png
+PINTOUCH ---- 40 checks, PASS ----
+WARNING: 15 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 8 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

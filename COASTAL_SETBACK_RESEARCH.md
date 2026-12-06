@@ -1162,3 +1162,52 @@ and #5 in both arms, so not this rule's.
 **For the owner.** In the City Viewer the town draws its river at its own line's width (385 m for #5), so #5's quay
 at the drawn edge draws inside the City Viewer's river; on the map it stands at the drawn water. The quay-street
 losses above.
+
+### 9.14 Ruling JH: keep the quay streets, the City Viewer's river at the drawn width, the CARTO chip (2026-12-07)
+
+Owner, Ruling JH (section 9.13's leftovers): (1) a quay moves to the drawn river edge only if the town keeps at least as
+many quay streets; (2) the City Viewer draws a town's river at the map's drawn width where the town's own line is wider;
+(3) the phone's CARTO context chip passes taps through to the map. (1) and (2) ride the hidden `urban_port_near_market`;
+rules version 25; Opus, by the owner's rule for town placement: the results are for the owner to judge. Evidence:
+`cartalith-native/docs/evidence/coastal-setback-jh-2026-12-07/`.
+
+**The rule.** (1) `cartalith_urban::generate`'s `keep_quay_streets`, run first in `generate_ja`: where the layout's
+river port has any quay point where `water::drawn_edge` placed it (`HarbourWorks::drawn_edge`), the town is laid out
+again with every quay at the reference's inset (`SetbackCtx::quay_at_reference`, which only withholds the drawn strokes
+from the harbour; Ruling JA's port move still stands) and the drawn-edge layout is kept only where its live quay-class
+streets, Ruling JE's quay lane left out (`quay_streets`), are at least as many; ties keep the move. Ruling JA's housing
+guard then runs as before. (2) `cartalith_civ::urban_adapter::view_river`: with the switch on, for a river town on the
+riverbank geometry (whose raster runs hold no river band) whose line is wider than every drawn stroke through its box,
+the layout carries those strokes (`UrbanLayout::drawn_river`, frozen with the town under `drawn_river` and
+`drawn_river_w`), and both looks draw them as round-capped bands in place of the town's band and of the line fallback
+(`urban_shore.gd::draw_drawn_river`; `smooth_water_poly` and `smooth_river` answer empty then). A box that also holds a
+river drawn wider than the town's line keeps the town's band (a labelled ceiling). (3) `viewport_host.gd::
+set_viewport_context` sets the chip `MOUSE_FILTER_IGNORE` on the phone and `PASS` elsewhere (the tooltip).
+
+**Measured** (`on` against `main` at `c13b6fe5`, Ruling JE's build; `compare_jh.txt`; quay counts from the dumps, which
+include the quay lane, one or two edges):
+
+| | 483920 at 2 048 | owner's 532187 at 2 048 | 483920 at 384 | 532187 at 384 |
+|---|---|---|---|---|
+| Layouts that change | 6 of 246 | 3 of 43 | 15 of 236 | 4 of 34 |
+| Housed p10, % | 100.0 -> 100.0 | 98.4 -> 98.4 | 98.8 -> 98.8 | 98.8 -> 98.8 |
+| Markets moved | 0 | 0 | 0 | 0 |
+
+The named losses come back: the owner's **#4** quay streets 0 -> 6 (housed 400 -> 499 of 400), seed 483920's **#28**
+2 -> 5 and **#51** 4 -> 6 at 2 048, at 384 its capital **#5** 15 -> 27 (housed 23 982 -> 23 223 of 20 000) and #67
+2 -> 6. A town whose dump count reads lower after (532187's #19 6 -> 5, 483920's #7 at 384 8 -> 6, 532187's #9 at 384
+5 -> 4) is one the guard judged without the lane, which the dump counts: #19's JE layout held 4 quay streets and a
+two-edge lane against the reference's 5 (traced; the other two not traced). The owner's **#5 at 2 048 is unchanged** (13 quay streets in both arms; its row identical in both
+dumps), so B-FK1 stays as section 9.13 left it, 0 of 5 with Ruling JD's count.
+
+**Frames** (`frames/`, `tools/town_bank_drive.gd` in the real shell, desktop; opened): #5 in the City Viewer at x1
+draws, before, the town's own 385 m line across the foot of the plan with the piers standing inside it; after, the
+map's drawn river along the town's south-west wall (where the map at x16 draws it, beside the town and into the lake)
+and the lake, the piers at the water's edge and the quay lane running down to them. The map frames match between arms.
+Both runs read the drive's Ruling HM marker check red for #5 in both arms (section 9.13), not this rule's.
+
+**The chip** (`touch/`): `_pinpalette_touch_probe.gd` leg P5, a castle armed and a tap on a bare map point inside the
+chip, drops the pin there (tip 0.00 px off, one undo step) at 393 x 852 and 1 080 x 2 340; red on `main`; red with the
+chip `PASS` on the phone again.
+
+**Mutants**: 9 Rust (`mutants_rust.txt`) and 3 shell, all killed.

@@ -447,6 +447,9 @@ static func draw_layout(ci: CanvasItem, layout: Dictionary, to_screen: Callable,
 	# the fills themselves were < 1 alpha.
 	## Smoothed for drawing only when it is the traced mask staircase (`urban_shore.gd`); the stored polygon is untouched.
 	var water_poly: PackedVector2Array = SHORE.smooth_water_poly(layout)
+	## Ruling JH item 2: where the layout carries the map's drawn river, that is the river (`water_poly` is then empty).
+	if draw_water:
+		SHORE.draw_drawn_river(ci, layout, project, m_scale, px_floor, tint.call(WATER))
 	if draw_water and water_poly.size() >= 3:
 		## Through `_fill_ground_polygon` (Ruling FS, 2026-11-17): a river band that crosses itself at a tight bend
 		## is rejected by the triangulator, and a bare `draw_colored_polygon` then drew no river at all.
