@@ -1212,7 +1212,7 @@ func _finish(seed_value: int, width_km: float, ok: bool) -> void:
 	last_generate_ms = Time.get_ticks_msec() - _gen_start_msec
 
 	if not ok or world_gen.get_width() <= 0:
-		last_summary = "generate failed -- see console"
+		last_summary = "the world could not be generated"
 		## Before the emit, so every listener reads the open world's own rules.
 		_undo_new_world_restore()
 		generation_finished.emit(false)
@@ -1299,7 +1299,7 @@ func _finish_import(path: String, seed_value: int, ok: bool) -> void:
 	last_generate_ms = Time.get_ticks_msec() - _gen_start_msec
 
 	if not ok or world_gen.get_width() <= 0:
-		last_summary = "heightmap import failed -- see console"
+		last_summary = "the heightmap could not be imported"
 		## The engine leaves the previous world untouched on a read or decode error
 		## (`WorldGen::import_heightmap`), so its rules come back with it. Before the
 		## emit, so every listener reads them.
@@ -3426,7 +3426,7 @@ func _open_decode(path: String) -> bool:
 	last_documents = documents
 	if not ok:
 		note_error("open %s failed: %s" % [path,
-			open_err if open_err != "" else "the engine's flat reader refused it too"])
+			open_err if open_err != "" else "the file could not be read as a flat save either"])
 	if ok:
 		has_world = true
 		params_dirty = false
@@ -3670,7 +3670,7 @@ func center_landmasses() -> Dictionary:
 	if generating:
 		return {"ok": false, "reason": _BUSY_TEXT}
 	if not _has("center_landmasses"):
-		return {"ok": false, "reason": "This build of the engine has no centring pass."}
+		return {"ok": false, "reason": "Centring is not available in this version of Cartalith."}
 	var r: Dictionary = world_gen.center_landmasses()
 	if bool(r.get("ok", false)) and int(r.get("offset", 0)) != 0:
 		world_loaded.emit()
@@ -3685,7 +3685,7 @@ func carve_fjords() -> Dictionary:
 	if generating:
 		return {"ok": false, "reason": _BUSY_TEXT}
 	if not _has("carve_fjords"):
-		return {"ok": false, "reason": "This build of the engine has no fjord pass."}
+		return {"ok": false, "reason": "Fjord carving is not available in this version of Cartalith."}
 	var r: Dictionary = world_gen.carve_fjords()
 	if bool(r.get("ok", false)) and int(r.get("cells_carved", 0)) > 0:
 		world_loaded.emit()
@@ -5492,7 +5492,7 @@ func icon_generate(options: Dictionary) -> Dictionary:
 	if generating:
 		return {"ok": false, "reason": _BUSY_TEXT}
 	if not _has("icon_generate"):
-		return {"ok": false, "reason": "This build has no generated placement pass."}
+		return {"ok": false, "reason": "Generated icon placement is not available in this version of Cartalith."}
 	mark_world_dirty()
 	var r: Dictionary = world_gen.icon_generate(options)
 	_annotations_edited()
@@ -5754,7 +5754,7 @@ func civ_delete_settlement(index: int) -> bool:
 ## pretending it was instant.
 func civ_recompute() -> Dictionary:
 	if not _has("recompute_civilisation"):
-		return {"ok": false, "reason": "This build's extension has no recompute_civilisation."}
+		return {"ok": false, "reason": "Recomputing the civilisation is not available in this version of Cartalith."}
 	## Refuse while a generate or a landmark pass holds `world_gen` on the
 	## worker thread. Without this the `bind_mut()` panics across the gdext
 	## boundary -- `Gd<T>::bind_mut() failed, already bound` -- which
@@ -5783,7 +5783,7 @@ func civ_recompute() -> Dictionary:
 ## cannot fail, so they answer with zeroes rather than an `ok` flag.
 func civ_populate() -> Dictionary:
 	if not _has("civ_populate"):
-		return {"ok": false, "reason": "This build's extension has no civ_populate."}
+		return {"ok": false, "reason": "Populating the civilisation is not available in this version of Cartalith."}
 	if generating:
 		return {"ok": false, "reason": "A generation or landmark pass is still running."}
 	mark_world_dirty()
@@ -5794,7 +5794,7 @@ func civ_populate() -> Dictionary:
 ## no settlements or no room. A running generation refuses, as the other civ rebuilds do.
 func civ_seed_villages_now() -> Dictionary:
 	if not _has("civ_seed_villages_now"):
-		return {"ok": false, "added": 0, "reason": "This build's extension has no civ_seed_villages_now."}
+		return {"ok": false, "added": 0, "reason": "Seeding villages is not available in this version of Cartalith."}
 	if generating:
 		return {"ok": false, "added": 0, "reason": "A generation or landmark pass is still running."}
 	mark_world_dirty()
@@ -5807,7 +5807,7 @@ func civ_seed_villages_can_undo() -> bool:
 ## F24: removes the villages the last seeding added (`WorldGen.civ_seed_villages_undo`); `{ok, removed, reason}`.
 func civ_seed_villages_undo() -> Dictionary:
 	if not _has("civ_seed_villages_undo"):
-		return {"ok": false, "removed": 0, "reason": "This build's extension has no civ_seed_villages_undo."}
+		return {"ok": false, "removed": 0, "reason": "Undoing seeded villages is not available in this version of Cartalith."}
 	if generating:
 		return {"ok": false, "removed": 0, "reason": "A generation or landmark pass is still running."}
 	mark_world_dirty()
@@ -5817,7 +5817,7 @@ func civ_seed_villages_undo() -> Dictionary:
 ## `ok` and, when false, a `reason` (also given for no binding or a running generate).
 func civ_auto_routes() -> Dictionary:
 	if not _has("civ_auto_routes"):
-		return {"ok": false, "reason": "This build's extension has no civ_auto_routes."}
+		return {"ok": false, "reason": "Automatic routes are not available in this version of Cartalith."}
 	if generating:
 		return {"ok": false, "reason": "A generation or landmark pass is still running."}
 	mark_world_dirty()
@@ -6169,7 +6169,7 @@ func conflict_add(fields: Dictionary) -> Dictionary:
 	if generating:
 		return {"ok": false, "id": 0, "error": _BUSY_TEXT}
 	if not _has("conflict_add"):
-		return {"ok": false, "id": 0, "error": "This build has no conflict_add binding."}
+		return {"ok": false, "id": 0, "error": "Adding a conflict is not available in this version of Cartalith."}
 	var r: Dictionary = world_gen.conflict_add(fields)
 	if r.get("ok", false):
 		mark_world_dirty()
@@ -6183,7 +6183,7 @@ func conflict_update(id: int, fields: Dictionary) -> Dictionary:
 	if generating:
 		return {"ok": false, "id": id, "error": _BUSY_TEXT}
 	if not _has("conflict_update"):
-		return {"ok": false, "id": id, "error": "This build has no conflict_update binding."}
+		return {"ok": false, "id": id, "error": "Editing a conflict is not available in this version of Cartalith."}
 	var r: Dictionary = world_gen.conflict_update(id, fields)
 	if r.get("ok", false):
 		mark_world_dirty()
@@ -6693,7 +6693,7 @@ func rock_paint_unavailable_reason(st: Dictionary) -> String:
 	if generating:
 		why = "A world is being generated."
 	elif st.is_empty():
-		why = "This build of the engine has no Rock paint (GF-8)."
+		why = "Rock paint is not available in this version of Cartalith."
 	else:
 		why = String(st.get("reason", ""))
 	var note := String(st.get("save_note", ROCK_PAINT_SAVE_NOTE_FALLBACK))
@@ -6703,7 +6703,7 @@ func rock_paint_unavailable_reason(st: Dictionary) -> String:
 ## `lib.rs`, which wins whenever the engine answers). Only a binary from before GF-8's
 ## save slice can fail to answer, and such a binary did not write the geology column, so
 ## this says so rather than repeating the current engine's sentence.
-const ROCK_PAINT_SAVE_NOTE_FALLBACK := "This build of the engine did not say whether Rock paint is saved; a build from before 2026-10-18 does not save the geology column, so reopening the project loses the painted rock (and the whole column)."
+const ROCK_PAINT_SAVE_NOTE_FALLBACK := "This version of Cartalith did not say whether Rock paint is saved; an older one does not save the geology column, so reopening the project loses the painted rock (and the whole column)."
 
 ## GF-8: the eleven rock classes with their `ROCK_PROPS` resistance values
 ## (`WorldGen.get_rock_classes`: `index`, `name`, `s`, `kappa`, `theta_c`, `gamma`,
@@ -7313,7 +7313,7 @@ func region_describe(spec: Dictionary) -> Dictionary:
 	if generating:
 		return {"ok": false, "reason": "A world is generating; the region cannot be read until it finishes."}
 	if not _has("region_describe"):
-		return {"ok": false, "reason": "This build has no region reading. Update the Cartalith library."}
+		return {"ok": false, "reason": "Reading a region is not available in this version of Cartalith. Update Cartalith."}
 	return world_gen.region_describe(spec)
 
 ## LLM-7: previews `ops` (the validated rows of an edit card) on a copy of the region
@@ -7323,7 +7323,7 @@ func region_edit_preview(spec: Dictionary, ops: Array) -> Dictionary:
 	if generating:
 		return {"ok": false, "reason": "A world is generating; the edit cannot be previewed until it finishes."}
 	if not _has("region_edit_preview"):
-		return {"ok": false, "reason": "This build cannot preview edits. Update the Cartalith library."}
+		return {"ok": false, "reason": "Previewing edits is not available in this version of Cartalith. Update Cartalith."}
 	return world_gen.region_edit_preview(spec, ops)
 
 ## LLM-7: applies `ops` to the region as ONE height undo row (`WorldGen.region_edit_apply`). **Callers
@@ -7334,7 +7334,7 @@ func region_edit_apply(spec: Dictionary, ops: Array, label: String) -> Dictionar
 	if generating:
 		return {"ok": false, "reason": "A world is generating; the edit cannot be applied until it finishes."}
 	if not _has("region_edit_apply"):
-		return {"ok": false, "reason": "This build cannot apply edits. Update the Cartalith library."}
+		return {"ok": false, "reason": "Applying edits is not available in this version of Cartalith. Update Cartalith."}
 	var r: Dictionary = world_gen.region_edit_apply(spec, ops, label)
 	if bool(r.get("ok", false)):
 		mark_world_dirty()
@@ -7347,7 +7347,7 @@ func region_paint_marks(spec: Dictionary, paint: Dictionary) -> Dictionary:
 	if generating:
 		return {"ok": false, "reason": "A world is generating; the colour cannot be prepared until it finishes."}
 	if not _has("region_paint_marks"):
-		return {"ok": false, "reason": "This build cannot paint a region. Update the Cartalith library."}
+		return {"ok": false, "reason": "Painting a region is not available in this version of Cartalith. Update Cartalith."}
 	return world_gen.region_paint_marks(spec, paint)
 
 ## Ruling FW item 2: previews the paint operation on the region (`WorldGen.region_paint_preview`,
@@ -7356,7 +7356,7 @@ func region_paint_preview(spec: Dictionary, paint: Dictionary) -> Dictionary:
 	if generating:
 		return {"ok": false, "reason": "A world is generating; the colour cannot be previewed until it finishes."}
 	if not _has("region_paint_preview"):
-		return {"ok": false, "reason": "This build cannot preview a colour. Update the Cartalith library."}
+		return {"ok": false, "reason": "Previewing a colour is not available in this version of Cartalith. Update Cartalith."}
 	return world_gen.region_paint_preview(spec, paint)
 
 ## Clears the marquee (`WorldGen.region_clear`). Does not mark the world dirty.
@@ -7466,7 +7466,7 @@ func _finish_region_new_world(ok: bool) -> void:
 		## world is untouched and its marquee is still set.
 		last_summary = world_gen.region_new_world_error() if _has("region_new_world_error") else ""
 		if last_summary.is_empty():
-			last_summary = "New world from selection failed -- see console"
+			last_summary = "The selection could not be made into a new world."
 		note_error(last_summary)
 		generation_finished.emit(false)
 		return
@@ -8739,7 +8739,7 @@ func as_move_item(uid: String, index: int, to: String) -> Dictionary:
 	if generating:
 		return {"ok": false, "error": "the world is generating; try again when it finishes"}
 	if not _has("as_move_item"):
-		return {"ok": false, "error": "this build cannot move items between slots"}
+		return {"ok": false, "error": "Moving items between slots is not available in this version of Cartalith."}
 	mark_world_dirty()
 	return world_gen.as_move_item(uid, index, to)
 
@@ -8970,7 +8970,7 @@ func as_uniform_lines(n: int) -> PackedFloat64Array:
 ## above).
 const _VAULT_UNAVAILABLE := {
 	"ok": false,
-	"error": "This engine build has no Markdown Vault support — rebuild the GDExtension.",
+	"error": "The Markdown Vault is not available in this version of Cartalith.",
 }
 
 ## Addressable landmasses, largest first (`get_continents()`).
@@ -9073,9 +9073,9 @@ func vault_templates() -> Array:
 func vault_template_source() -> Dictionary:
 	# Mid-generation gate: the worker holds `WorldGen` (see `settlements()`).
 	if generating:
-		return {"ok": false, "error": "this engine build predates Ruling BF"}
+		return {"ok": false, "error": "A world is generating; try again when it finishes."}
 	if not _has("vault_template_source"):
-		return {"ok": false, "error": "this engine build predates Ruling BF"}
+		return {"ok": false, "error": "Note templates are not available in this version of Cartalith."}
 	return world_gen.vault_template_source()
 
 ## Obsidian's Insert template: `{ok, text, caret}` -- `note_text` with the
@@ -9087,7 +9087,7 @@ func vault_insert_template(template_rel: String, note_text: String, caret: int, 
 	if generating:
 		return {"ok": false, "error": _BUSY_TEXT}
 	if not _has("vault_insert_template"):
-		return {"ok": false, "error": "this engine build has no Insert template"}
+		return {"ok": false, "error": "Inserting a template is not available in this version of Cartalith."}
 	return world_gen.vault_insert_template(template_rel, note_text, caret, title)
 
 ## Where a new note for this entity goes -- v3's `Settlements/{name}.md`
@@ -9111,7 +9111,7 @@ func vault_create_from_template(template_rel: String, rel: String, name: String)
 	if generating:
 		return {"ok": false, "error": _BUSY_TEXT}
 	if not _has("vault_create_from_template"):
-		return {"ok": false, "error": "this engine build has no note creator"}
+		return {"ok": false, "error": "Creating a note is not available in this version of Cartalith."}
 	return world_gen.vault_create_from_template(template_rel, rel, name)
 
 ## Which note `target`, written in the note at `source`, names (`WorldGen.vault_resolve_link`, the one
@@ -9123,7 +9123,7 @@ func vault_resolve_link(source: String, target: String) -> Dictionary:
 	if generating:
 		return {"ok": false, "error": _BUSY_TEXT}
 	if not _has("vault_resolve_link"):
-		return {"ok": false, "error": "this engine build has no link resolver"}
+		return {"ok": false, "error": "Following links is not available in this version of Cartalith."}
 	return world_gen.vault_resolve_link(source, target)
 
 ## The link under character `offset` of `text` (`WorldGen.vault_link_at`): `{found: true, target?, heading?,
@@ -9193,7 +9193,7 @@ func vault_note_headings(text: String) -> Array:
 ## properties. Writes nothing; the caller puts `text` back through the editor and the one autosave writer.
 func vault_toggle_task(text: String, line: int) -> Dictionary:
 	if not _has("vault_toggle_task"):
-		return {"ok": false, "error": "this build cannot tick a task"}
+		return {"ok": false, "error": "Ticking a task is not available in this version of Cartalith."}
 	return world_gen.vault_toggle_task(text, line)
 
 ## What an embed turns into (`WorldGen.vault_embed_open`, VE-7): `inner` is the text between `![[` and `]]`
@@ -9214,7 +9214,7 @@ func vault_embed_open(from: String, inner: String, stack: PackedStringArray) -> 
 ## or `{ok: false, error}`. Past a cap the one frame is the first and `note` says which cap.
 func vault_read_gif(rel: String) -> Dictionary:
 	if generating or not _has("vault_read_gif"):
-		return {"ok": false, "error": "this build cannot decode a GIF"}
+		return {"ok": false, "error": "GIF notes are not available in this version of Cartalith."}
 	return world_gen.vault_read_gif(rel)
 
 
@@ -9231,7 +9231,7 @@ func vault_read_image(rel: String) -> PackedByteArray:
 ## `{ok: false}` on a build without it.
 func vault_note_chronos(text: String) -> Dictionary:
 	if not _has("vault_note_chronos"):
-		return {"ok": false, "error": "this build cannot read a chronos block"}
+		return {"ok": false, "error": "Chronos blocks are not available in this version of Cartalith."}
 	return world_gen.vault_note_chronos(text)
 
 ## Every whole-word, case-insensitive mention of `name` in `text` that is not inside a link, code, the
@@ -9666,7 +9666,7 @@ func vault_refresh_backlinks(limit: int = 0) -> Dictionary:
 	if generating:
 		return {"ok": false, "error": _BUSY_TEXT}
 	if not _has("vault_refresh_backlinks"):
-		return {"ok": false, "error": "this build predates the backlink index"}
+		return {"ok": false, "error": "The backlink index is not available in this version of Cartalith."}
 	return world_gen.vault_refresh_backlinks(limit)
 
 ## Throw the index away so the next refresh re-reads everything.
@@ -10570,7 +10570,7 @@ func landmark_run() -> Dictionary:
 	if not _has("landmark_run") or not _has("landmark_last_run"):
 		return {
 			"ok": false, "placed": 0, "seconds": 0.0,
-			"error": "This build's extension has no landmark_run.", "funnels": [],
+			"error": "Landmark generation is not available in this version of Cartalith.", "funnels": [],
 		}
 	busy_kind = "landmarks"
 	generating = true
@@ -10625,7 +10625,7 @@ func landmark_refine_view(x: int, y: int, w: int, h: int) -> Dictionary:
 	if generating:
 		return {"ok": false, "state": "never", "error": "A world generation is already running."}
 	if not _has("landmark_refine_view") or not _has("landmark_refine_status"):
-		return {"ok": false, "state": "never", "error": "This build's extension has no viewshed refine."}
+		return {"ok": false, "state": "never", "error": "Viewshed refinement is not available in this version of Cartalith."}
 	_refine_rect = Rect2i(x, y, w, h)
 	busy_kind = "viewshed"
 	generating = true
@@ -10846,7 +10846,7 @@ func ns_assign_faction(faction: int, key: String) -> bool:
 ## Rename all (one step; never a hand-given name): `{ok, renamed, kept_hand, kept_unknown, continents, provinces}` or `{ok:false, reason}`.
 func ns_rename_all(key: String, include_unknown: bool) -> Dictionary:
 	if generating or not _has("ns_rename_all"):
-		return {"ok": false, "reason": "the engine is busy or has no name styles"}
+		return {"ok": false, "reason": "Name styles are unavailable: a world is generating, or this version of Cartalith has none."}
 	var r: Dictionary = world_gen.ns_rename_all(key, include_unknown)
 	if bool(r.get("ok", false)):
 		mark_world_dirty()

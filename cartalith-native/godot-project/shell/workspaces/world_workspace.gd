@@ -176,7 +176,7 @@ const STAGES: Array = [
 	{"name": "Climate", "needs": "01 Planet, 02 Extent & scale, 06 Erosion",
 	 "produces": "temperature, rainfall, wind, currents → 09 Ecology & biomes, 10 Resources & soils",
 	 "groups": ["climate", "weather"], "keys": [],
-	 "gap": "Ported, and live -- this row said \"not ported\" until 2026-09-03 and was wrong. Köppen-Geiger is cartalith-climate/src/koppen.rs (compute_seasons, build_koppen, classify_koppen, koppen_color, compute_temp_into), golden-tested by tests/golden_parity_koppen.rs, and drawn today as Layers ▸ Climate ▸ Köppen climate. Two narrower things are true, and they are what this row means. Seasons are not computed in THIS stage: compute_seasons runs on demand when that layer is picked (sample_bridge.rs' koppen arm), which is the reference's own lazy build and costs two further temperature+weather solves, one per solstice. And no dial below exposes the classifier's own setting -- KoppenParams.max_rain_mm, the reference's state.climate.maxRainMm -- which that call site passes as a flat 3000."},
+	 "gap": "Köppen-Geiger climate classes are available: pick Layers ▸ Climate ▸ Köppen climate to draw them. Two limits apply. The seasons they need are not worked out in this stage; they are computed when that layer is first picked, which takes two more temperature and weather passes, one for each solstice. And no dial below sets the classifier's rainfall scale, which is fixed at 3000 mm."},
 	{"name": "Ecology & biomes", "needs": "07 Hydrology, 08 Climate",
 	 "produces": "biome classification, ecotones → 10 Resources & soils",
 	 "groups": [], "keys": [],

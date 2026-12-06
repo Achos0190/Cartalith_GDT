@@ -1135,8 +1135,15 @@ func _leg_note(bridge) -> void:
 	# --- NTI: an icon ---
 	var pack: String = ProjectSettings.globalize_path("res://") + "../crates/cartalith-assets/tests/fixtures/reference_pack.zip"
 	_ok(bridge.world_gen.load_asset_pack(pack), "NTI the fixture pack loaded")
+	## `a` is a host position in the view the two spots were chosen in (centred on (128, 96)); the label pick, the sheet and
+	## the NTD step have moved the view since, so a spot taken against the stale `a` mapped to another cell: on the phone
+	## (1080x2340, full run) the icon landed on the "Note label" cell itself, label and icon shared one anchor, and the
+	## label (listed first) won the pick, so "the icon is pickable" read red though the shell was right (alone, `--only NT`,
+	## the view had not moved and it was green). Re-centre first, then choose against `a`, and say so if they still share a cell.
+	await _centre(Vector2(128, 96))
 	var c := _empty_spot(a, 150.0)
 	var cc := _cell_of(c)
+	_ok(cc.distance_to(ca) > 2.0, "NTI the icon's cell is not the Note label's (%s vs %s)" % [str(cc), str(ca)])
 	_ok(bridge.icon_arm("feature", 0, 1.0, 0.0, 0.0), "NTI an icon armed")
 	var ii: int = bridge.icon_place(cc.x, cc.y)
 	bridge.icon_disarm()

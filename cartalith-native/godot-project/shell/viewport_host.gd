@@ -2417,7 +2417,7 @@ func set_overlay_treatment(t: Dictionary) -> void:
 ## `{ok, ...}`; `{ok: false, error}` leaves everything as it was.
 func set_overlay_adjust(json: String) -> Dictionary:
 	if overlay == null or not overlay.has_method("set_overlay_adjust"):
-		return {"ok": false, "error": "no map overlay to hold the stack"}
+		return {"ok": false, "error": "The map is not ready to take these adjustments."}
 	var r: Dictionary = overlay.set_overlay_adjust(json)
 	if bool(r.get("ok", false)):
 		_apply_border_style()

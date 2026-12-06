@@ -810,7 +810,7 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
 The two `OUTSTANDING_WORK.md` rows ("Probes red before `c2728c07`", the `_declutter_probe` row) and the list `60788c1d` called
 already red, each run windowed on the forms it targets and decided at the symbols (`_coachtip`, `_pc9menus`, `_declutter`,
 `_fanring`, `_townpins`, `_ctxpicks`, `_ctxbroker`, `_ctxcard`, `_ctxphone`, `_cl11`, `_edfc`; all green after, on desktop,
-tablet and phone where each applies, except `_edfc` NTI on the phone: one check of 174, left as an `OUTSTANDING_WORK.md` row).
+tablet and phone where each applies; `_edfc` NTI on the phone was fixed later the same day, see the next entry).
 **Two product faults, the rest stale probes.** (1) `shell/app.gd::_input` (the sticky
 ring's press guard, 2026-11-17) replaced `DccShell._input` without `super._input(event)`: for 19 days a map press no longer
 closed a floating dock (Ruling DU Q8) and a tap no longer dismissed the first-run coach tips (`_coachtip` L1); the call is back,
@@ -828,6 +828,27 @@ too few clear spots with 547 landmarks (`_fanring` M, `_cl11` A4 C7 E1 E4, `_edf
 minutes (`_ctxcard` FU, `_ctxphone` FR: the data test now runs before `hits_at`); a masked sample under a pin (`_ctxpicks` RV);
 seed 2 no longer leaves unclaimed land, seed 99 does (`_ctxcard`, `_ctxphone`); the phone's domain chip over the map's top
 (`_edfc` LB, TC). `_pc9menus` now refuses `--headless`. `cargo test --workspace` on the rebased tree: 10 259 passed, 0 failed, 301 suites.
+
+### `_edfc` NTI fixture and the UI copy pass's fifth round (2026-12-06)
+
+- **`_edfc_probe.gd` NTI (the phone's "the icon is pickable") is green in the full run.** Cause, found by dumping the raw
+  picks: the icon landed on the same cell as the "Note label" (the picks listed `label 2` and `icon 1` at one anchor, so the
+  label, listed first, won). The probe chose the icon's spot with `_empty_spot(a, 150.0)` against `a`, a host position from
+  the view the two spots were chosen in; the label pick, the phone sheet and the NTD step had moved the view since, so the
+  stale `a` mapped to a different cell. Not a shell fault, and not "no strict spot": `_leg_note` now re-centres on (128, 96)
+  first and asserts the icon's cell is not the label's (`NTI the icon's cell is not the Note label's`). Full probe, windowed, `RESULT: PASS`: desktop 1600x900 (153 checks),
+  tablet 1600x1000 `--force-touch`, the size its header documents (183), phone 1080x2340 at density 2.8125 (185; was 1 of 175 red).
+  At 1280x800 (tablet) and 393x852 (phone) other legs are red on `HEAD` too, unchanged by this fix (NTP's Note chip was one of
+  the tablet's and is now green); that is an `OUTSTANDING_WORK.md` row. Mutants: dropping the re-centre turns the new cell
+  check and NTI's pick red; restoring the old refusal text turns `_gsw_probe.gd` W red.
+- **UI copy, fifth pass.** The user-visible developer wording the fourth pass left: 35 strings in `engine_bridge.gd`
+  ("this build has no X", "binding", "rebuild the GDExtension", "predates Ruling BF", "see console" on generate, heightmap
+  import and New world from selection), one in `viewport_host.gd` and `adjust_panel.gd` (the stack-adjust refusal), and the
+  two whole-paragraph notes (`data_manager_window.gd` `CHECKS_GEOMETRY_NOTE`, `world_workspace.gd` Koppen gap). A missing
+  feature reads "not available in this version of Cartalith". One probe pin re-pointed (`_gsw_probe.gd`, the template-source
+  refusal while a world generates, which used to say the engine "predates Ruling BF"). Each changed `.gd` equals `HEAD`
+  outside string literals (script, 6 of 6) and parses clean; before and after in
+  `cartalith-native/docs/evidence/ui-copy-2026-10-26/COPY_CHANGES.md`, "Fifth pass".
 
 ### Landmark pins on one cell, the phone's chain, the card's name (2026-12-06)
 

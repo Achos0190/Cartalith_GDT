@@ -239,7 +239,7 @@ func _leg_reads(primed_tex: Texture2D, primed_tier: String) -> void:
 		["continents", func(): return bridge.continents(), []],
 		["vault_list_files", func(): return bridge.vault_list_files(0), PackedStringArray()],
 		["vault_templates", func(): return bridge.vault_templates(), []],
-		["vault_template_source", func(): return bridge.vault_template_source(), {"ok": false, "error": "this engine build predates Ruling BF"}],
+		["vault_template_source", func(): return bridge.vault_template_source(), {"ok": false, "error": "A world is generating; try again when it finishes."}],
 		["vault_suggested_path", func(): return bridge.vault_suggested_path("", ""), ""],
 		["vault_file_headings", func(): return bridge.vault_file_headings(""), []],
 		["vault_read_file", func(): return bridge.vault_read_file(""), ""],

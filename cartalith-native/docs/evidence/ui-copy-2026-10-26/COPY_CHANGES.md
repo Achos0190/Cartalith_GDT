@@ -537,3 +537,61 @@ strings changed, no logic, and no probe pins any of them but the one re-pointed 
 | CIVIL workspace (rivers) | are coastal (get_settlements()'s own field) -- the " | are coastal -- the " |
 | WORLD workspace | which params.rs no longer defines. " | which no longer exists. " |
 | WORLD workspace | only a freshly generated world does (sculpt_bridge.rs's own field doc)." | only a freshly generated world does." |
+
+# Fifth pass, 2026-12-06
+
+Two rows the fourth pass left (`OUTSTANDING_WORK.md`, "UI copy pass, what the fourth pass left"): the user-visible developer
+wording in `engine_bridge.gd` and `viewport_host.gd`, and the two whole-paragraph gap notes. Same rules as the fourth pass.
+It found the `engine_bridge.gd` strings by scanning every string literal in the two files (comments excluded) for section
+signs, ruling and backlog ids, document and crate names, "this build", "binding", "rebuild", `foo()` call syntax and
+"see console" (an exported build has nowhere to look, `app.gd`'s FI-04 note says the same). `viewport_host.gd` held one
+(the stack-adjust refusal; `adjust_panel.gd` carried the same text and was changed with it). **Method:** every edit is a
+literal-for-literal replacement in a script that asserts the old text occurs once in its file; a GDScript-aware tokenizer
+strips every string literal from `HEAD` and the working file and requires the rest to be identical (6 of 6 files:
+`engine_bridge.gd`, `viewport_host.gd`, `adjust_panel.gd`, `data_manager_window.gd`, `world_workspace.gd`, `_gsw_probe.gd`).
+Pinned and re-pointed: `_gsw_probe.gd` pins the template-source refusal while a world generates (the old text said the
+engine "predates Ruling BF" for a world that was only generating, which was untrue; it now says so). Not changed on purpose:
+the `push_warning` and `gen_log` lines (a developer console, not a screen), the LOD debug overlay's `LOD z col,row` /
+`in atlas` labels (a developer overlay, off by default) and the zoom readout's `equirect` (the design's own readout text).
+
+| Surface | Before | After |
+|---|---|---|
+| Adjust panel | "no map overlay to hold the stack | "The map is not ready to take these adjustments. |
+| Data manager | const CHECKS_GEOMETRY_NOTE := "No geometry-validity entry point exists over map layers, and that is a finding rather than a to-do. The one self-intersection check that exists in the engine ... (whole paragraph) | const CHECKS_GEOMETRY_NOTE := "Cartalith has no check for the validity of map geometry, and that is deliberate rather than a to-do. The only self-intersection check it has covers city blocks, not territory, coastline or province outlines, and cannot be run from here. An unclosed outline is normal output for the traced rings ... Ring direction is not checked either ... (whole paragraph) |
+| Engine bridge | "generate failed -- see console | "the world could not be generated |
+| Engine bridge | "heightmap import failed -- see console | "the heightmap could not be imported |
+| Engine bridge | "the engine's flat reader refused it too | "the file could not be read as a flat save either |
+| Engine bridge | "This build of the engine has no centring pass | "Centring is not available in this version of Cartalith |
+| Engine bridge | "This build of the engine has no fjord pass | "Fjord carving is not available in this version of Cartalith |
+| Engine bridge | "This build has no generated placement pass | "Generated icon placement is not available in this version of Cartalith |
+| Engine bridge | "This build's extension has no recompute_civilisation | "Recomputing the civilisation is not available in this version of Cartalith |
+| Engine bridge | "This build's extension has no civ_populate | "Populating the civilisation is not available in this version of Cartalith |
+| Engine bridge | "This build's extension has no civ_seed_villages_now | "Seeding villages is not available in this version of Cartalith |
+| Engine bridge | "This build's extension has no civ_seed_villages_undo | "Undoing seeded villages is not available in this version of Cartalith |
+| Engine bridge | "This build's extension has no civ_auto_routes | "Automatic routes are not available in this version of Cartalith |
+| Engine bridge | "This build has no conflict_add binding | "Adding a conflict is not available in this version of Cartalith |
+| Engine bridge | "This build has no conflict_update binding | "Editing a conflict is not available in this version of Cartalith |
+| Engine bridge | "This build of the engine has no Rock paint (GF-8) | "Rock paint is not available in this version of Cartalith |
+| Engine bridge | "This build of the engine did not say whether Rock paint is saved; a build from before 2026-10-18 | "This version of Cartalith did not say whether Rock paint is saved; an older one |
+| Engine bridge | "This build has no region reading. Update the Cartalith library | "Reading a region is not available in this version of Cartalith. Update Cartalith |
+| Engine bridge | "This build cannot preview edits. Update the Cartalith library | "Previewing edits is not available in this version of Cartalith. Update Cartalith |
+| Engine bridge | "This build cannot apply edits. Update the Cartalith library | "Applying edits is not available in this version of Cartalith. Update Cartalith |
+| Engine bridge | "This build cannot paint a region. Update the Cartalith library | "Painting a region is not available in this version of Cartalith. Update Cartalith |
+| Engine bridge | "This build cannot preview a colour. Update the Cartalith library | "Previewing a colour is not available in this version of Cartalith. Update Cartalith |
+| Engine bridge | "New world from selection failed -- see console | "The selection could not be made into a new world. |
+| Engine bridge | "this build cannot move items between slots | "Moving items between slots is not available in this version of Cartalith. |
+| Engine bridge | "This engine build has no Markdown Vault support — rebuild the GDExtension | "The Markdown Vault is not available in this version of Cartalith |
+| Engine bridge | "this engine build predates Ruling BF | "A world is generating; try again when it finishes. |
+| Engine bridge | "this engine build predates Ruling BF | "Note templates are not available in this version of Cartalith. |
+| Engine bridge | "this engine build has no Insert template | "Inserting a template is not available in this version of Cartalith. |
+| Engine bridge | "this engine build has no note creator | "Creating a note is not available in this version of Cartalith. |
+| Engine bridge | "this engine build has no link resolver | "Following links is not available in this version of Cartalith. |
+| Engine bridge | "this build cannot tick a task | "Ticking a task is not available in this version of Cartalith. |
+| Engine bridge | "this build cannot decode a GIF | "GIF notes are not available in this version of Cartalith. |
+| Engine bridge | "this build cannot read a chronos block | "Chronos blocks are not available in this version of Cartalith. |
+| Engine bridge | "this build predates the backlink index | "The backlink index is not available in this version of Cartalith. |
+| Engine bridge | "This build's extension has no landmark_run | "Landmark generation is not available in this version of Cartalith |
+| Engine bridge | "This build's extension has no viewshed refine | "Viewshed refinement is not available in this version of Cartalith |
+| Engine bridge | "the engine is busy or has no name styles | "Name styles are unavailable: a world is generating, or this version of Cartalith has none. |
+| Map viewport | "no map overlay to hold the stack | "The map is not ready to take these adjustments. |
+| WORLD workspace | "gap": "Ported, and live -- this row said \"not ported\" until 2026-09-03 and was wrong. Köppen-Geiger is cartalith-climate/src/koppen.rs (compute_seasons, build_koppen, ...) ... (whole paragraph) | "gap": "Köppen-Geiger climate classes are available: pick Layers ▸ Climate ▸ Köppen climate to draw them. Two limits apply. The seasons they need are not worked out in this stage; they are computed when that layer is first picked, which takes two more temperature and weather passes, one for each solstice. And no dial below sets the classifier's rainfall scale, which is fixed at 3000 mm." |

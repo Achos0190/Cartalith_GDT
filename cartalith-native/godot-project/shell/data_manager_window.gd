@@ -2253,7 +2253,7 @@ const CHECKS_ASSET_NAME_NOTE := "The pack has not been named. That absence is it
 ## The unclosed-ring behaviour is cartalith-spatial/src/geo.rs (ring_area omits the
 ## closing segment by design; golden_parity_geo.rs asserts the unclosed shape).
 ## Winding is imposed, never checked, by ensure_ccw.
-const CHECKS_GEOMETRY_NOTE := "No geometry-validity entry point exists over map layers, and that is a finding rather than a to-do. The one self-intersection check that exists in the engine is scoped to city blocks, not to territory, coastline or province rings, and is not reachable from this pane. An unclosed ring is NORMAL output elsewhere in the engine's geometry code -- a traced ring is not necessarily closed, and that shape is asserted by its own tests -- so reporting it as an error here would be wrong, not merely absent. Ring orientation is checked nowhere: a winding direction is imposed when rings are built, but nothing reports one as invalid."
+const CHECKS_GEOMETRY_NOTE := "Cartalith has no check for the validity of map geometry, and that is deliberate rather than a to-do. The only self-intersection check it has covers city blocks, not territory, coastline or province outlines, and cannot be run from here. An unclosed outline is normal output for the traced rings, so reporting one as an error would be wrong, not merely missing. Ring direction is not checked either: a winding direction is set when rings are built, and nothing reports one as invalid."
 
 ## The four travel-definition validators, as this pane needs them. The asset
 ## one is a single session rather than a list and is drawn separately.

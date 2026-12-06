@@ -316,7 +316,7 @@ func _write_layer(layer: String, doc: Dictionary) -> Dictionary:
 	var text := JSON.stringify(doc)
 	if layer == OVERLAY:
 		if app == null or app.get("viewport") == null:
-			return {"ok": false, "error": "no map overlay to hold the stack"}
+			return {"ok": false, "error": "The map is not ready to take these adjustments."}
 		var r: Dictionary = app.viewport.set_overlay_adjust(text)
 		if bool(r.get("ok", false)):
 			bridge.mark_world_dirty()
