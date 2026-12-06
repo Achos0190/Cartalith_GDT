@@ -51,7 +51,6 @@ GUI, then engine, then the LLM interface).
 - Lake balance: the owner's 51203 window not re-measured; removed share 93/65/65 % vs harness 74-90 % unexplained; never looked at windowed. `apply_lake_balance`. **Opus xhigh, or an Ultracode workflow where needed (owner 2026-12-06: Fable is for the refactor and world-scale terrain only).**
 - Multi-ridge orogenic belts (v2.36 multi-sheet belt, v2.35 junction fix): scheduled (Ruling AP), not built; scope into batches first. `RC_ENGINE_CHANGES.md` §6b.1-2; `cartalith-terrain` (no multi-sheet field exists). Fit-scale mountain breadth waits on it. **Opus xhigh, or an Ultracode workflow where needed (owner 2026-12-06: Fable is for the refactor and world-scale terrain only).**
 - Landslip and pinnacle landforms (Ruling BG): write the scope first. No scope document exists.
-- Volcano gullies by kind (Ruling IU item 3): stays off; iterate (the lump term) until 71077345 no longer worsens (90→236 hollows). `volc.gully_by_kind`, `cartalith_terrain::Edifice::by_kind`.
 - Volcano leftovers: supervolcano caldera lake an exact ellipse at x4; maars rare from site refusals. `VOLCANO_APPEARANCE_RESEARCH.md`.
 
 ### Rendering, 3D and export
@@ -188,6 +187,7 @@ None open.
 
 ## Owner questions still owed
 
+- **Switch `volc.gully_by_kind` on?** (Ruling IU item 3; STATUS "Volcano gullies by kind: the 71077345 hollows located and fixed", evidence `cartalith-native/docs/evidence/volcano-gullies-co2-2026-12-06/`). The hollow bar now clears on all four seeds (gully_off -> by_kind: 90 -> 83, 2423 -> 2400, 570 -> 235, 92 -> 59), but by kind the stratocones draw less dissected than today, most visibly 71077345's big cone at fit and x4 (`frames/pair_s71077345_800_x4.jpg`). Default: leave it off until the owner has looked at the frames.
 - **The phone's CARTO context chip eats taps** (found 2026-12-06 by the phone-probe fix `c277069a`): the chip is a `Label` with `MOUSE_FILTER_PASS` in `viewport_host.gd::_vp_context`, so a tap on it reaches neither the map nor anything useful. Let taps through to the map (`MOUSE_FILTER_IGNORE`)? Default: yes.
 
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling JF (2026-12-06); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.

@@ -179,6 +179,8 @@ pub const FLANK_CALDERA: u8 = 2;
 /// [`flank_mask_from_volcanic_field`] protects: past the widest summit
 /// depression of the three shipped shapes (a scoria cone's rim at 0.38,
 /// `crate::edifice_shape`), so no caldera is filled. **A labelled judgement**.
+/// Also where Ruling CO item 2's by-kind flank gullies begin
+/// (`crate::Edifice::add_at`), so this fill can drain the hollows cut in them.
 pub const SUMMIT_T: f64 = 0.4;
 
 /// The flank mask [`fill_edifice_flank_pits`] reads, rebuilt from

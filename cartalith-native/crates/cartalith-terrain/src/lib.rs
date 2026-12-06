@@ -1712,8 +1712,10 @@ const EDIFICE_GULLY_FADE_CELLS: (f64, f64) = (2.0, EDIFICE_GULLY_SPACING_CELLS);
 /// above the plain where it runs.
 const EDIFICE_GULLY_CONE_CAP: f64 = 0.5;
 
-/// **Ruling CO item 2**: the share of the flank, from the summit depression's
-/// rim, over which the capped gully's depth ramps in (smoothstep). A labelled
+/// **Ruling CO item 2**: the share of the flank below the summit depression's
+/// rim over which the capped gully's depth ramps in (smoothstep), counted from
+/// where the gullies begin: the rim, or the final pit fill's summit zone
+/// (`edifice_pits::SUMMIT_T`) where that lies lower. A labelled
 /// judgement; the unit test `capped_gullies_leave_no_closed_hollow` checks
 /// that the ramp never out-climbs the cone's fall for any kind.
 const EDIFICE_GULLY_RAMP_U: f64 = 0.25;
@@ -1851,7 +1853,18 @@ impl Edifice {
                 // capped by the cone itself.
                 let wob = EDIFICE_GULLY_MEANDER * (2.0 * pvnoise(ang, t * 1.5, self.salt ^ 0x51d3, self.gullies) - 1.0);
                 let p = pridged(ang - wob, 0.5, self.salt, self.gullies);
-                let ramp = (u / EDIFICE_GULLY_RAMP_U).min(1.0);
+                // The gullies begin no higher than the summit zone the final
+                // pit fill protects (`edifice_pits::SUMMIT_T`), so every
+                // hollow later stages cut in a gully is one the fill drains.
+                // Measured (2026-12-06, `tests/co2_volcano_gullies.rs`): begun
+                // at the rim, 71077345's 157-cell stratocone kept 199 closed
+                // hollows at t 0.2-0.4, all inside that zone (with the lump
+                // term removed: 245 in all, so the lumps were not the cause).
+                // The ramp keeps its width (a share of the flank below the
+                // rim), so it reduces to `u / EDIFICE_GULLY_RAMP_U` wherever
+                // the rim already lies outside the zone.
+                let start = self.s.rim.max(crate::edifice_pits::SUMMIT_T);
+                let ramp = ((t - start) / (EDIFICE_GULLY_RAMP_U * (1.0 - self.s.rim))).clamp(0.0, 1.0);
                 // The gullies converge toward the summit, so their spacing
                 // there falls below the grid even where it holds at
                 // mid-flank: fade them by the spacing at this radius as well
@@ -2042,6 +2055,23 @@ mod edifice_tests {
         e.cone_at(t) + e.h * e.s.rough * 4.0 * u * (1.0 - u) * lumps * 0.35 - e.add_at(t, theta, 3.0, 5.0)
     }
 
+    /// Protects: the by-kind gullies begin no higher than the summit zone the
+    /// final pit fill protects (`edifice_pits::SUMMIT_T`), so the fill can
+    /// drain every hollow later stages cut in them; begun at the rim, the
+    /// 157-cell stratocone of 71077345 kept 199 undrained hollows there
+    /// (2026-12-06, `tests/co2_volcano_gullies.rs`). A stratocone (rim 0.24)
+    /// is checked just inside the zone and just below it.
+    /// MUTATION: `self.s.rim.max(crate::edifice_pits::SUMMIT_T)` -> `self.s.rim`
+    /// cuts gullies at t 0.38 and this goes red.
+    #[test]
+    fn capped_gullies_begin_below_the_fill_summit_zone() {
+        let e = strato().by_kind(EdificeKind::Strato, 40.0, 0.1);
+        let inside = max_incision(&e, 0.38);
+        let below = max_incision(&e, 0.48);
+        assert!(inside.abs() < 1e-12, "a gully cut inside the fill's summit zone: {inside}");
+        assert!(below > 1e-3, "no gully just below the summit zone: {below}");
+    }
+
     /// The largest incision over 1 440 bearings at `t`.
     fn max_incision(e: &Edifice, t: f64) -> f64 {
         (0..1440).map(|k| incision(e, t, -std::f64::consts::PI + k as f64 * std::f64::consts::TAU / 1440.0)).fold(0.0, f64::max)
@@ -2096,7 +2126,9 @@ mod edifice_tests {
             assert!(share <= 0.5 + 1e-9 && share > 0.42, "strato t={t}: incision {share} of the cone");
         }
         let sh = Edifice::new(edifice_shape(EdificeKind::Shield), 0.6, 100.0, 0.0, 0.0, 0.0).by_kind(EdificeKind::Shield, 100.0, 0.5);
-        let at_u = |u: f64| max_incision(&sh, sh.s.rim + u * (1.0 - sh.s.rim));
+        // `u` counted from where the gullies begin (the fill's summit zone on
+        // a shield, whose rim lies inside it), in shares of the flank.
+        let at_u = |u: f64| max_incision(&sh, sh.s.rim.max(crate::edifice_pits::SUMMIT_T) + u * (1.0 - sh.s.rim));
         let full = at_u(0.5) / (sh.h * sh.s.rough);
         assert!(full <= 1.3 + 1e-9 && full > 1.1, "shield mid-flank relief {full} of h*rough");
         let half = at_u(0.125) / at_u(0.5);
@@ -2124,12 +2156,11 @@ mod edifice_tests {
     #[test]
     fn capped_gullies_meander() {
         let sh = Edifice::new(edifice_shape(EdificeKind::Shield), 0.6, 100.0, 0.0, 0.0, 0.0).by_kind(EdificeKind::Shield, 100.0, 0.5);
-        let prof = |u: f64| {
-            let t = sh.s.rim + u * (1.0 - sh.s.rim);
+        let prof = |t: f64| {
             let m = max_incision(&sh, t);
             (0..720).map(|k| incision(&sh, t, -std::f64::consts::PI + k as f64 * std::f64::consts::TAU / 720.0) / m).collect::<Vec<f64>>()
         };
-        let (a, b) = (prof(0.2), prof(0.9));
+        let (a, b) = (prof(0.5), prof(0.95));
         let diff = a.iter().zip(&b).map(|(x, y)| (x - y).abs()).fold(0.0, f64::max);
         assert!(diff > 0.1, "the profile barely moved down the flank: {diff}");
     }

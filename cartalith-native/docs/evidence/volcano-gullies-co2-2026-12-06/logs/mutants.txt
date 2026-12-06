@@ -1,0 +1,4 @@
+KILLED | let start = self.s.rim; | ['test edifice_tests::capped_gullies_begin_below_the_fill_summit_zone ... FAILED', 'test edifice_tests::the_cone_caps_the_gully_depth ... FAILED', 'test result: FAILED. 33 passed; 2 failed; 0 ignored; 0 measured; 278 filtered out; finished in 0.02s']
+KILLED | const EDIFICE_GULLY_RAMP_U: f64 = 0.5; | ['test edifice_tests::the_cone_caps_the_gully_depth ... FAILED', 'test result: FAILED. 34 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 0.02s']
+KILLED | const EDIFICE_GULLY_MEANDER: f64 = 0.0; | ['test edifice_tests::capped_gullies_meander ... FAILED', 'test result: FAILED. 34 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 0.02s']
+KILLED | / (EDIFICE_GULLY_RAMP_U * (1.0 - start))).clamp | ['test edifice_tests::the_cone_caps_the_gully_depth ... FAILED', 'test result: FAILED. 34 passed; 1 failed; 0 ignored; 0 measured; 278 filtered out; finished in 0.03s']

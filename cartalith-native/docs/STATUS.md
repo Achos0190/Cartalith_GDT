@@ -1353,6 +1353,19 @@ fade, the engine wiring). **Item 4** (measure only, behaviour unchanged): at 40 
 2.5-cell cinder floor (48.9 km, H/W 0.009) and every stratocone and shield at the 2-cell floor (39.1 km, H/W 0.045).
 Both owner questions with numbers are in `OUTSTANDING_WORK.md`.
 
+### Volcano gullies by kind: the 71077345 hollows located and fixed; still off (2026-12-06)
+
+`docs/evidence/volcano-gullies-co2-2026-12-06/README.md`. The by-kind law's extra hollows on 71077345 (90 -> 236) were
+not the lump term (removed, 245): every one sat inside the summit zone the final pit fill never touches
+(`edifice_pits::SUMMIT_T`, 0.4 of the recovered radius), 199 of them on the 157-cell stratocone's upper flank, where the
+gullies ramped in from the rim (0.24). `cartalith_terrain::Edifice::add_at` now starts the capped gullies at
+`max(rim, SUMMIT_T)`, ramp width unchanged. Hollows gully_off -> by_kind on the four 800 km seeds: 90 -> 83, 2423 -> 2400,
+570 -> 235, 92 -> 59 (3 000 km 20 -> 14; 40 075 km 2 -> 2): the bar clears on every seed. The frames show the by-kind
+stratocones less dissected than the shipped law (the big cone's fan weak at fit and x4), so **`volc.gully_by_kind`
+stays off** at both boundaries; switching it on is an owner question in `OUTSTANDING_WORK.md`. The harness now splits
+each hollow count by the fill's mask. New test `capped_gullies_begin_below_the_fill_summit_zone`; four literal mutants
+killed. No pin moves.
+
 ### Queue 5a leftovers, touch census coverage and the landscape Stylus tester (2026-12-01)
 
 Three OUTSTANDING rows closed, each with real input on the real shell and a named literal mutant (`tools/ia_leftovers_mutants.py`).

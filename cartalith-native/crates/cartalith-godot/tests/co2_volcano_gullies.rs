@@ -10,13 +10,14 @@
 //!   the ring's length over the count (median km over edifices; an edifice with no counted gully is listed as
 //!   `smooth`, never as a spacing);
 //! - the gully depth: those minima's prominence in metres (median and p90 over all gullies of the kind);
-//! - closed hollows: land cells strictly below their four neighbours inside the edifice (`t < 1`), all kinds.
+//! - closed hollows: land cells strictly below their four neighbours inside the edifice (`t < 1`), all kinds, split
+//!   by the final pit fill's own mask (no recovered edifice, flank, or the summit zone the fill never touches).
 //! With `CO2_OUT` set it writes frames at fit, x4 and x16 of fit about the largest dissected edifice through the
 //! shipped tile path (`pyramid_tile_padded` then `render_biome_tile_rgba_water`, Quality under Natural Vibrant,
 //! the world's `peak_m`) as `<world>_<arm>_<view>.png`; the shell's overlays and rivers are not drawn.
 //!
 //! Run: `CO2_OUT=<dir> cargo test --release -p cartalith-godot --test co2_volcano_gullies -- --ignored --nocapture`.
-//! The input of `docs/evidence/volcano-gullies-co2-2026-12-01/`. Must never assert a number.
+//! The input of `docs/evidence/volcano-gullies-co2-2026-12-01/` and `docs/evidence/volcano-gullies-co2-2026-12-06/`. Must never assert a number.
 
 #[path = "../src/render.rs"]
 #[allow(dead_code)]
@@ -125,6 +126,10 @@ fn measure_co2_volcano_gullies() {
             };
             // Closed hollows inside any edifice footprint, on land.
             let mut hollows = 0usize;
+            // Where each hollow sits: the final fill's own mask (`flank_mask_from_volcanic_field`: summit zone, flank, or
+            // no recovered edifice), so a hollow the fill cannot reach is told apart from one it should have drained.
+            let mask = cartalith_terrain::edifice_pits::flank_mask_from_volcanic_field(&ws.volcanic_field, gw, gh);
+            let mut by_mask = [0usize; 3];
             for e in eds {
                 let r = e.r.ceil() as i64;
                 for dy in -r..=r {
@@ -139,11 +144,12 @@ fn measure_co2_volcano_gullies() {
                         }
                         if [f[i - 1], f[i + 1], f[i - gw], f[i + gw]].iter().all(|&o| o > f[i]) {
                             hollows += 1;
+                            by_mask[mask[i].min(2) as usize] += 1;
                         }
                     }
                 }
             }
-            println!("CO2 {tag} {arm}: cell {cell_km:.3} km, peak {:.0} m, {} edifices, hollows on edifices {hollows}", p.peak_m, eds.len());
+            println!("CO2 {tag} {arm}: cell {cell_km:.3} km, peak {:.0} m, {} edifices, hollows on edifices {hollows} (no recovered edifice {}, flank {}, summit zone {})", p.peak_m, eds.len(), by_mask[0], by_mask[1], by_mask[2]);
             // Ruling CO item 4 (measure only): the radius floor. Per kind, how many edifices stand at exactly the
             // stamp's 2-cell floor (`stamp_one_volcano`'s `rad_cells.max(2.0)`) or the cinder law's 2.5-cell floor
             // (`CINDER_MIN_RADIUS_CELLS`), the stamped radius and summit in ground units, and H/W (summit over basal
