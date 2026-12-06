@@ -312,6 +312,7 @@ fn opts_for(c: &golden::Case) -> GenOpts {
         setback: None,
         reseek_crossings: false,
         water_cuts: false,
+        water_edges: false,
         drawn_shore: Vec::new(),
         drawn_rivers: Vec::new(),
     }

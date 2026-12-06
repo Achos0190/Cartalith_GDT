@@ -1701,10 +1701,10 @@ fn a_street_cut_by_the_water_keeps_its_dry_part_with_water_cuts() {
         g.edges.iter().filter(|e| e.alive && e.prov == why).map(|e| g.nodes[e.a].pt().dist(g.nodes[e.b].pt())).sum()
     };
     let mut off = build();
-    sweep_wet_streets_with(&site, &mut off, Vec2::new(350.0, 300.0), false);
+    sweep_wet_streets_with(&site, &mut off, Vec2::new(350.0, 300.0), false, None);
     assert_eq!((length(&off, "into the water"), length(&off, "off the box")), (0.0, 0.0), "the control: both go whole without the rule");
     let mut on = build();
-    sweep_wet_streets_with(&site, &mut on, Vec2::new(350.0, 300.0), true);
+    sweep_wet_streets_with(&site, &mut on, Vec2::new(350.0, 300.0), true, None);
     let (wet, offb) = (length(&on, "into the water"), length(&on, "off the box"));
     assert!((240.0..=248.0).contains(&wet), "the dry part to the bank (548) stays: {wet}");
     assert!((296.0..=301.0).contains(&offb), "the in-box part to the box edge stays: {offb}");
@@ -1735,10 +1735,10 @@ fn a_bay_town_bridges_no_shoreline_with_water_cuts() {
     };
     let length = |g: &Graph| -> f64 { g.edges.iter().filter(|e| e.alive && e.prov == "into the sea").map(|e| g.nodes[e.a].pt().dist(g.nodes[e.b].pt())).sum() };
     let mut off = build();
-    sweep_wet_streets_with(&site, &mut off, Vec2::new(350.0, 450.0), false);
+    sweep_wet_streets_with(&site, &mut off, Vec2::new(350.0, 450.0), false, None);
     assert_eq!(length(&off), 300.0, "the control: without the rule the road over the shoreline was a bridge and stood in the sea");
     let mut on = build();
-    sweep_wet_streets_with(&site, &mut on, Vec2::new(350.0, 450.0), true);
+    sweep_wet_streets_with(&site, &mut on, Vec2::new(350.0, 450.0), true, None);
     let kept = length(&on);
     assert!((140.0..=150.0).contains(&kept), "only its dry part to the shore stays: {kept}");
     assert!(on.ferries.is_empty(), "no ferry on a shoreline");
@@ -1777,4 +1777,43 @@ fn a_market_cut_off_by_the_water_keeps_its_streets_with_water_cuts() {
     let mut both = build();
     remove_water_crossings_with(&site, &mut both, Some(market), true);
     assert_eq!((live(&both, "north"), live(&both, "south"), live(&both, "across")), (4, 2, 0), "the market's piece and the largest");
+}
+
+/// Protects Ruling JB Q2 (`ferry_long_bridges`' `far_edge`): a river 600 m wide along `y = 1100` in the 1 700 x 1 250
+/// m box (water from 800 m down, on a 50 m raster whose last row is water), so its far bank (y = 1 400) is off the
+/// box and the town's raster, read clamped to the box edge, says the water goes on past it. The bridge road runs
+/// from the market's grid into the river and stops at the box edge. Without `far_edge` (the rule before it) the chain
+/// is taken out and no ferry is laid; with the drawn stroke the far landing is the stroke's edge straight over from
+/// the near landing (y = 1 400, within a sample); with a stroke drawn 700 m wide it is that stroke's edge (y = 1 450),
+/// so the stroke is what is read; with no stroke, half the town's river width past the centreline (y = 1 400).
+/// MUTATION: the `else if let Some(strokes) = far_edge` arm made unreachable leaves no ferry; the `off_box` filter
+/// dropped, or the step past the centreline started on the near side, moves no landing here but a stroke read at
+/// `w` instead of `w / 2.0` lands at y = 1 700 (red).
+#[test]
+fn a_ferry_whose_far_bank_is_off_the_box_lands_at_the_drawn_edge() {
+    let (mw, mh, cell_m) = (34usize, 25usize, 50.0f64);
+    let mask: Vec<u8> = (0..mw * mh).map(|k| u8::from((k / mw) as f64 * cell_m >= 800.0)).collect();
+    let water = WaterCtx { mask, dt: vec![0.0; mw * mh], mw, mh, cell_m, river_path: None, river_width_m: Some(600.0), river_order: 6.0, sea_lake_cells: 0.0, open_water: None };
+    let lay = |far_edge: Option<&[(Vec2, Vec2, f64)]>| {
+        let mut site = build_site(7, 1700.0, 1250.0, "river", SiteOpts { water: Some(water.clone()), ..Default::default() });
+        site.river = vec![Vec2::new(-2000.0, 1100.0), Vec2::new(850.0, 1100.0), Vec2::new(4000.0, 1100.0)];
+        site.river_w = 600.0;
+        let mut g = Graph::new();
+        for k in 0..4 {
+            let y = 100.0 + k as f64 * 50.0;
+            g.add_street(200.0, y, 1000.0, y, "street", 6.0, 1, "north");
+        }
+        g.add_polyline_street(&[Vec2::new(600.0, 250.0), Vec2::new(600.0, 700.0), Vec2::new(600.0, 1248.0)], "primary", 9.0, 1, "the road");
+        sweep_wet_streets_with(&site, &mut g, Vec2::new(400.0, 150.0), false, far_edge);
+        g.ferries.clone()
+    };
+    assert!(lay(None).is_empty(), "without the rule the far bank is never found: {:?}", lay(None));
+    let stroke = [(Vec2::new(-2000.0, 1100.0), Vec2::new(4000.0, 1100.0), 600.0)];
+    for (strokes, far_y) in [(&stroke[..], 1400.0), (&[(Vec2::new(-2000.0, 1100.0), Vec2::new(4000.0, 1100.0), 700.0)][..], 1450.0), (&[][..], 1400.0)] {
+        let f = lay(Some(strokes));
+        assert_eq!(f.len(), 1, "one ferry: {f:?}");
+        let (a, b) = f[0];
+        assert!((a.y - 800.0).abs() < 50.0 && (a.x - 600.0).abs() < 1.0, "the near landing at the raster's bank: {a:?}");
+        assert!((b.y - far_y).abs() < 4.5 && (b.x - 600.0).abs() < 1.0, "the far landing at the drawn edge, y {far_y}: {b:?}");
+    }
 }

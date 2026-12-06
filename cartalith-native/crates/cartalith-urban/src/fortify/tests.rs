@@ -2385,3 +2385,42 @@ fn a_wall_spike_goes_with_its_base_and_a_chord_over_water_goes_round_it() {
     let round = ring_round_water(&small, &[], &pond).expect("the short chord goes round the pond");
     assert!(round.len() > small.len() && !ring_self_crosses(&round), "{round:?}");
 }
+
+/// Protects Ruling JB Q4 (`wallhug::route_sea_runs`): a walled river mouth. The square ring's south side runs at
+/// `y = 500` over a river channel (x 200 to 300, its water gate at x 250) and then over a bay (the sea, x 300 to 700,
+/// everything south of y 446). [`ring_round_water`] leaves the whole side, since its wet stretch carries a gate; with
+/// the sea split off, the river stretch and its gate stay where they were and only the sea stretch is routed, round
+/// the bay's shore and clear of it. A water gate standing in the sea on the run (a sea gate) leaves it; a ring with no
+/// sea under it gives `None`. MUTATION: the run's routing dropped (the `None` arm always) gives `None`;
+/// `SHORE_ROUTE_CLEAR_M` 6 to 0 lets the route pass under 5 m from the bay (asserted); the sea-gate test dropped
+/// routes the gated run; the split sample after the run not kept moves the river stretch's end off `y = 500`.
+#[test]
+fn a_river_walls_sea_stretch_is_split_at_the_shore_and_routed() {
+    use crate::wallhug::{ring_round_water, ring_self_crosses, route_sea_runs};
+    let v = |x: f64, y: f64| Vec2::new(x, y);
+    let river = |p: Vec2| p.x > 200.0 && p.x < 300.0 && p.y > 446.0;
+    let sea = |p: Vec2| p.x > 300.0 && p.x < 700.0 && p.y > 446.0;
+    let ring = vec![v(100.0, 100.0), v(900.0, 100.0), v(900.0, 500.0), v(100.0, 500.0)];
+    let gate = v(250.0, 500.0);
+    assert_eq!(ring_round_water(&ring, &[gate], &|p| river(p) || sea(p)), None, "premise: the gated side is left as it was");
+    let r = route_sea_runs(&ring, &[gate], &sea).expect("the sea stretch is routed");
+    assert!(!ring_self_crosses(&r), "{r:?}");
+    let off_sea = |a: Vec2, b: Vec2, clear: f64| {
+        let k = a.dist(b).ceil().max(1.0) as usize;
+        (0..=k).all(|t| {
+            let p = a.lerp(b, t as f64 / k as f64);
+            [(0.0, 0.0), (clear, 0.0), (-clear, 0.0), (0.0, clear), (0.0, -clear)].iter().all(|&(dx, dy)| !sea(v(p.x + dx, p.y + dy)))
+        })
+    };
+    for k in 0..r.len() {
+        assert!(off_sea(r[k], r[(k + 1) % r.len()], 0.0), "segment {k} of {r:?} is over the sea");
+    }
+    assert!(r.iter().filter(|p| p.y < 499.0 && p.y > 101.0).all(|&p| off_sea(p, p, 5.0)), "the route stands clear of the bay: {r:?}");
+    // The river stretch stays: the ring still runs along y = 500 through the gate, up to the shore at x 300.
+    let on_side = |p: Vec2| (0..r.len()).any(|k| crate::geom::dist_pt_seg(p, r[k], r[(k + 1) % r.len()]) < 0.5);
+    assert!(on_side(gate) && on_side(v(299.0, 500.0)) && on_side(v(100.0, 500.0)), "the river stretch and its gate are where they were: {r:?}");
+    assert!(r.contains(&v(900.0, 500.0)) && r.contains(&v(100.0, 100.0)), "the dry vertices stay: {r:?}");
+    assert_eq!(route_sea_runs(&ring, &[gate, v(500.0, 500.0)], &sea), None, "a sea gate on the run leaves it");
+    let inland = vec![v(100.0, 100.0), v(900.0, 100.0), v(900.0, 300.0), v(100.0, 300.0)];
+    assert_eq!(route_sea_runs(&inland, &[gate], &sea), None, "nothing over the sea");
+}

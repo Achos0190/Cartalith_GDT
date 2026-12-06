@@ -231,6 +231,16 @@ pub(crate) const BRIDGE_ON_EDGE_M: f64 = 1.5;
 /// counted.
 pub(crate) const QUAY_ON_WATERLINE_M: f64 = 2.0;
 
+/// How far inside the water a street (any edge that is not a quay) may reach and still be on the drawn water's
+/// edge ([`footprint_over`]), metres: **Ruling JB Q1** (owner, 2026-12-06), *"the census gives streets a 1 m
+/// tolerance at the drawn water edge (quays keep 2 m)"*. Why: the street the census counted over the drawn river on
+/// seed 912345 #116 at 384 cells stood under a metre inside the stroke's edge, and a 1 m lattice of its box found no
+/// street sample on drawn water (`docs/evidence/town-census-reds-2026-12-06/`): the stroke's rounding, not a street
+/// in the river. A census bar, not a layout rule: nothing here moves a street. Like the quay's, it is read only where
+/// the depth is known (the river measure, `exempt`); against a lake or the sea, whose depth is not known, a street
+/// counts at any depth.
+pub(crate) const STREET_ON_WATERLINE_M: f64 = 1.0;
+
 /// [`footprint_over`]'s counts for one town against one kind of water.
 #[derive(Default, Debug, Clone, PartialEq)]
 pub(crate) struct Over {
@@ -363,8 +373,12 @@ pub(crate) fn footprint_over_parts(
             }
         }
     }
-    // A quay stands on the waterline by design: it is in the water only past [`QUAY_ON_WATERLINE_M`].
-    let wet_edge: Vec<bool> = edges.iter().map(|e| samples(e.0, e.1).any(|p| depth(p).is_some_and(|d| e.2 != "quay" || d > QUAY_ON_WATERLINE_M))).collect();
+    // A quay stands on the waterline by design: it is in the water only past [`QUAY_ON_WATERLINE_M`]. Ruling JB Q1:
+    // against the river (`exempt`, where `depth` is a real depth) any other street only past [`STREET_ON_WATERLINE_M`].
+    let wet_edge: Vec<bool> = edges
+        .iter()
+        .map(|e| samples(e.0, e.1).any(|p| depth(p).is_some_and(|d| if e.2 == "quay" { d > QUAY_ON_WATERLINE_M } else { !exempt || d > STREET_ON_WATERLINE_M })))
+        .collect();
     // Chains of wet edges by shared end (ends keyed to the centimetre), flooded from the edges that carry a crossing.
     let key = |v: (f64, f64)| ((v.0 * 100.0).round() as i64, (v.1 * 100.0).round() as i64);
     let mut at: std::collections::HashMap<(i64, i64), Vec<usize>> = std::collections::HashMap::new();
@@ -477,5 +491,20 @@ mod tests {
         assert!((o.depth_m[0] - 8.0).abs() < 1e-9 && (o.depth_m[2] - 6.0).abs() < 1e-9, "deepest house point 8 m, street (the quay) 6 m: {:?}", o.depth_m);
         let open = footprint_over_parts(&buildings, &ring, &gates, &edges, &bridges, &depth, false);
         assert_eq!((open.b, open.w, open.w_gated, open.s, open.s_bridge), (1, 4, 0, 5, 0), "no exemption over a lake or the sea");
+    }
+
+    /// Protects: Ruling JB Q1's census bar (`STREET_ON_WATERLINE_M`): on the same 40 m river along `y = 0`, a street
+    /// whose deepest sample is 0.5 m inside the drawn edge is on the edge and does not count, one 1.5 m inside counts,
+    /// and a quay 1.5 m inside still does not (quays keep `QUAY_ON_WATERLINE_M`, 2 m). Over a lake or the sea
+    /// (`exempt` false, no depth known) the 0.5 m street counts. MUTATION: `STREET_ON_WATERLINE_M` 1.0 to 2.0 stops
+    /// the 1.5 m street counting; 1.0 to 0.0 counts the 0.5 m one.
+    #[test]
+    fn a_street_under_a_metre_inside_the_drawn_edge_is_on_it() {
+        let depth = |p: (f64, f64)| (p.1.abs() < 20.0).then(|| 20.0 - p.1.abs());
+        let edges = [((0.0, 19.5), (50.0, 19.5), "street"), ((0.0, 18.5), (50.0, 18.5), "lane"), ((100.0, 18.5), (150.0, 18.5), "quay")];
+        let o = footprint_over_parts(&[], &[], &[], &edges, &[], &depth, true);
+        assert_eq!((o.s, o.s_by.as_str()), (1, "lane 1"), "only the lane 1.5 m in counts against the river");
+        let open = footprint_over_parts(&[], &[], &[], &edges[..1], &[], &depth, false);
+        assert_eq!(open.s, 1, "over a lake or the sea the street half a metre in counts");
     }
 }

@@ -1,0 +1,17 @@
+control a_hamlet_on_an_islet_lays_a_small_plan_there PASSED
+control a_ferry_whose_far_bank_is_off_the_box_lands_at_the_drawn_edge PASSED
+control a_street_under_a_metre_inside_the_drawn_edge_is_on_it PASSED
+control a_river_walls_sea_stretch_is_split_at_the_shore_and_routed PASSED
+Q1a street tolerance 1 -> 2 m KILLED
+Q1b street tolerance 1 -> 0 m KILLED
+Q1c tolerance applied over lake and sea too KILLED
+Q2a far-edge arm unreachable KILLED
+Q2b stroke read at its full width KILLED
+Q2c no-stroke fallback at the centreline KILLED
+Q4a sea run never routed KILLED
+Q4b sea gate ignored KILLED
+Q4c route not kept clear of the sea KILLED
+Q4d split sample after the run not kept KILLED
+Q3a centre_dry ignored KILLED
+Q3b switch ignored KILLED
+Q3c centre read as water KILLED

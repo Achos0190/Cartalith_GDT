@@ -338,6 +338,13 @@ pub struct GenOpts {
     /// gives a water gate to each run of the wall still over a drawn river (`cartalith_civ::urban_adapter`).
     /// `false` is the layout before it, by control flow.
     pub water_cuts: bool,
+    /// **Not the reference** -- **Ruling JB** (owner, 2026-12-06; the host's `WorldParams::urban_water_edges`): with
+    /// [`Self::bank_sites`], a long bridge chain whose far bank lies outside the box takes its far ferry landing from
+    /// the river's edge (Q2, `crate::cleanup::ferry_long_bridges`), and a gated wall segment that also runs over the
+    /// sea has its sea stretch routed along the shore (Q4, [`crate::wallhug::ring_round_water`]). The host lays a
+    /// settlement whose centre stands on a dry islet instead of refusing it (Q3, `cartalith_civ::urban_adapter`).
+    /// `false` is the layout before it, by control flow.
+    pub water_edges: bool,
     /// **Not the reference** -- Ruling IB (owner, 2026-11-28; `OUTSTANDING_WORK.md` 1a, the shore-wall staircase):
     /// the map's drawn lake and sea shore through the box, as segments in local metres (the host's
     /// `cartalith_civ::urban_adapter::drawn_shore`). Read only with [`Self::bank_sites`], by
@@ -1706,7 +1713,7 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
         if parallel.as_ref().is_some_and(|p| p.field.is_some()) {
             crate::cleanup::sweep_wet_quays(&site, &mut g);
         }
-        crate::cleanup::sweep_wet_streets_with(&site, &mut g, anchors.market, opts.water_cuts);
+        crate::cleanup::sweep_wet_streets_with(&site, &mut g, anchors.market, opts.water_cuts, opts.water_edges.then_some(opts.drawn_rivers.as_slice()));
     }
     let blocks = build_blocks(&g, plaza.as_ref(), &site);
     let mut parcels = crate::blocks::build_parcels_with(seed, &g, &blocks, anchors.market, epochs, &site, Some(&rules), burgage);
@@ -1743,7 +1750,8 @@ pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, fron
     // draws it, the wall's vertices in the water go, but for a gated river wall
     // (`crate::wallhug::ring_off_water`). After the fit and the shore snap, whichever built the ring.
     if opts.bank_sites {
-        crate::wallhug::wall_off_water(&mut wall_state, &site);
+        // Ruling JB Q4 (`GenOpts::water_edges`): a gated segment's sea stretch is routed too.
+        crate::wallhug::wall_off_water(&mut wall_state, &site, opts.water_edges);
         // **Not the reference** (Ruling IB, owner 2026-11-28; `OUTSTANDING_WORK.md` 1a): the wall where it runs
         // along a lake, sea or river (the circuit's bank walk, the open-water snap and Ruling HQ's route, all on the
         // 22 m raster's cell edges) is laid along the shore the City Viewer draws (on it, or parallel to it behind a

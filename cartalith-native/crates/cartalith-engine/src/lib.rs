@@ -1714,6 +1714,15 @@ pub struct WorldParams {
     /// Off here, **on in the app** (`params::defaults`), off on load for a save without the key (`DECISIONS.md`
     /// section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
     pub urban_water_cuts: bool,
+    /// **Ruling JB** (owner, 2026-12-06; `STATUS.md` "Ruling JB"): with `civ.bank_sites`, a long bridge chain whose far
+    /// bank lies outside the town's box takes its far ferry landing from the drawn river's edge (seed 912345 #7 at
+    /// 384: a 2 063 m chain over a 1 791 m river with a near landing only), a settlement whose centre stands on a dry
+    /// islet lays a small plan there instead of none (912345 #200 at 2 048 x 1 311, an islet of about 0.03 km2), and
+    /// a gated wall segment that also runs over the sea has its sea stretch routed along the shore (912345 #10 at
+    /// 2 048 x 1 311, a wall from its river gate straight across the bay). `cartalith_urban::generate::GenOpts::water_edges`.
+    /// Off here, **on in the app** (`params::defaults`), off on load for a save without the key (`DECISIONS.md`
+    /// section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
+    pub urban_water_edges: bool,
     /// **Ruling IN item 3 (owner, 2026-11-30; `ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.16, option D): the
     /// `improvedAgrarian` levy reaches its own mobilization band.** On, a faction on bracket 3
     /// (`alpha_bracket == 3`, the `improvedAgrarian` row) adds
@@ -2048,6 +2057,7 @@ impl WorldParams {
             urban_coast_any_sea: false,
             urban_harbour_reach: false,
             urban_water_cuts: false,
+            urban_water_edges: false,
             // Ruling IN item 3: the bracket-3 levy as every earlier reading had it.
             improved_agrarian_levy: false,
             // RR-T1: the raw trace, as every golden had it.

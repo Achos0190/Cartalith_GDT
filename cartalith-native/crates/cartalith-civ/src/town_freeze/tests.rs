@@ -162,6 +162,9 @@ fn fixtures() -> Vec<(&'static str, UrbanLayout)> {
     // The town census reds (rules v20): the walled bank town with a second river drawn through its box, with
     // `urban_water_cuts` on: its hash pins the switch-on path (`the_water_cuts_fixture_moves_with_the_switch`).
     out.push(("walled confluence bank town with water cuts", wide_cuts(true)));
+    // Ruling JB (rules v21): a hamlet on an islet with `urban_water_edges` on: its hash pins the small plan laid there
+    // (`a_hamlet_on_an_islet_lays_a_small_plan_there`).
+    out.push(("hamlet on an islet", islet_hamlet(true, 0.44).1.expect("the islet hamlet lays out")));
     out
 }
 
@@ -276,14 +279,16 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// none of their fields carry, and adds the sixteenth, a hamlet with a cove past walking reach and the switch on.
 /// v20 (2026-12-06, the town census reds) moves none of the sixteen: it acts only with `urban_water_cuts` on, which
 /// none of their overrides carry, and adds the seventeenth, the walled confluence bank town with the switch on.
+/// v21 (2026-12-06, Ruling JB) moves none of the seventeen: it acts only with `urban_water_edges` on, which none of
+/// their overrides carry, and adds the eighteenth, a hamlet on an islet with the switch on.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
 #[test]
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
-    let want: (u32, [(&str, &str); 17]) = (
-        20,
+    let want: (u32, [(&str, &str); 18]) = (
+        21,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -302,6 +307,7 @@ fn the_rules_version_and_fixture_hashes_are_pinned() {
             ("hamlet with a sliver of sea in reach", "8c0e8ffe14628da8"),
             ("hamlet with a cove out of reach", "d99f135cbab6fd02"),
             ("walled confluence bank town with water cuts", "35d981584943e09b"),
+            ("hamlet on an islet", "72054effdef80c97"),
         ],
     );
     assert_eq!((URBAN_RULES_VERSION, got.iter().map(|(n, h)| (*n, h.as_str())).collect::<Vec<_>>()), (want.0, want.1.to_vec()));
@@ -438,14 +444,16 @@ fn site_hash_moves_on_each_world_input() {
     assert_ne!(site_hash(&c), h2, "a primary-path point");
 }
 
-/// Protects: the switch record: twenty-three names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
-/// TL-5 `urban_snap_inputs`, Ruling IX `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing`, Ruling IY `urban_coast_any_sea`, Ruling IZ `urban_harbour_reach`, the town census reds `urban_water_cuts`), read from the overrides as in effect, and a switch absent from an
+/// Protects: the switch record: twenty-four names (Ruling HM added `civ_bank_origin`, Ruling HS the two setback switches,
+/// TL-5 `urban_snap_inputs`, Ruling IX `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing`, Ruling IY `urban_coast_any_sea`, Ruling IZ `urban_harbour_reach`, the town census reds `urban_water_cuts`, Ruling JB `urban_water_edges`), read from the overrides as in effect, and a switch absent from an
 /// older recipe reads as off (scope §4.1, §7 MUST).
 #[test]
 fn switch_record_and_absent_as_off() {
     let o = app_switches();
     let r = switch_record(&o, true);
-    assert_eq!(r.len(), 23);
+    assert_eq!(r.len(), 24);
+    // Ruling JB: `urban_water_edges`, recorded as the overrides hold it.
+    assert_eq!((r.get("urban_water_edges"), switch_record(&PlaceOverrides { water_edges: true, ..o }, true).get("urban_water_edges")), (Some(&false), Some(&true)));
     // The town census reds: `urban_water_cuts`, recorded as the overrides hold it.
     assert_eq!((r.get("urban_water_cuts"), switch_record(&PlaceOverrides { water_cuts: true, ..o }, true).get("urban_water_cuts")), (Some(&false), Some(&true)));
     assert_eq!(r.get("urban_snap_inputs"), Some(&false), "TL-5: off unless the overrides say so");
@@ -861,3 +869,41 @@ fn snapping_keeps_the_site_hash_and_is_idempotent() {
     }
 }
 
+
+/// Ruling JB Q3's fixture (rules v21): a hamlet whose cell is a small islet in the sea (the field's one cell at `peak`
+/// among sea cells, the rest of the world's south half sea), with the map's drawn river handed over (so it is laid
+/// round the drawn water, `UrbanContext::origin_m`), laid out with `urban_water_edges` as given. Returns whether the
+/// context reads the islet (its disc mostly water, its own point land) and the layout, if any.
+fn islet_hamlet(on: bool, peak: f32) -> ((bool, bool), Option<UrbanLayout>) {
+    let mut w = World::new();
+    for y in 36..GH {
+        for x in 0..GW {
+            w.field[y * GW + x] = 0.30;
+        }
+    }
+    w.field[42 * GW + 40] = peak;
+    let drawn = [crate::urban_adapter::DrawnRiver { pts: w.rivers[0].clone(), ranks: Vec::new(), widths: vec![0.5; w.rivers[0].len()] }];
+    let o = PlaceOverrides { river_smooth: Some(&drawn), water_edges: on, ..app_switches() };
+    let ctx = um_place_context_with(&w.world(), &settlement(18, 40, 42, 200), &[], &o);
+    let premise = ctx.water.as_ref().map_or((false, false), |u| (u.mostly_water, u.centre_dry));
+    (premise, run_layout(&ctx, None))
+}
+
+/// Protects: Ruling JB Q3 through the adapter (`urban_water_edges`, `urban_adapter::water_refuses`): the fixture hamlet
+/// stands on an islet (field 0.44 at its cell against the sea level's 0.42, sea all round: its ~260 m disc is over 90 %
+/// water, its own point land). With the switch off it gets no layout (the reference's v1.00/v1.03 refusal); with it on
+/// it lays a small plan with its market at its box centre, on the islet (measured 2026-12-06: 14 buildings housing
+/// 99 of a target of 200). A hamlet whose own point is in the sea (field 0.30 there too) is refused either way. So
+/// the eighteenth fixture's pinned hash is a town the rule laid. MUTATION: `centre_dry` read as `true` lays the
+/// sea-point hamlet; `water_edges` ignored in `islet_town` lays the switch-off one.
+#[test]
+fn a_hamlet_on_an_islet_lays_a_small_plan_there() {
+    let ((mostly, dry), on) = islet_hamlet(true, 0.44);
+    assert!(mostly && dry, "premise: the disc mostly water, the hamlet's own point land");
+    let on = on.expect("laid with the switch on");
+    assert_eq!((on.market.x, on.market.y), (850.0, 625.0), "the market at the box centre, on the islet");
+    assert_eq!((on.buildings.len(), on.pop), (14, 99.0), "a few houses");
+    assert!(islet_hamlet(false, 0.44).1.is_none(), "refused with the switch off");
+    let ((_, dry_sea), sea) = islet_hamlet(true, 0.30);
+    assert!(!dry_sea && sea.is_none(), "a hamlet whose own point is in the sea is refused");
+}

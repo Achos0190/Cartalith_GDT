@@ -129,7 +129,11 @@ use crate::urban_adapter::{
 /// cuts keeps its market's piece of the plan as well as the largest, a street killed for the water or the box edge
 /// keeps its dry part, a coast or bay town's shoreline is bridged by no street, and a run of the wall over a drawn
 /// river gets a water gate; with the switch off nothing moves.
-pub const URBAN_RULES_VERSION: u32 = 20;
+/// `21` (2026-12-06, Ruling JB, with `urban_water_edges` on beside `civ.bank_sites`): a long bridge chain whose far
+/// bank lies outside the box takes its far ferry landing from the drawn river's edge, a settlement whose centre stands
+/// on a dry islet lays a small plan there, and a gated wall's sea stretch is routed along the shore; with the switch
+/// off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 21;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -206,6 +210,7 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         water_widen,
         town_bridge_search,
         water_cuts,
+        water_edges,
         parallel_streets,
         river_smooth,
         origin,
@@ -246,6 +251,9 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         // `urban_town_bridge_search` (it acts only where `civ_bank_origin` is on), so the open report's
         // `param_switches` reads it the same way.
         ("urban_water_cuts", water_cuts),
+        // Ruling JB (2026-12-06): the far ferry landing, the islet plan and the sea stretch of a gated wall, recorded
+        // as the parameter like `urban_water_cuts` (it acts only where `civ_bank_origin` is on).
+        ("urban_water_edges", water_edges),
         ("urban_snap_inputs", snap_inputs),
     ]
     .into_iter()

@@ -1,0 +1,14 @@
+  PASS  urban_river_smooth is a registered parameter
+  PASS  urban_river_smooth is ON in the app's parameters (a new world)
+  PASS  the world has drawn rivers (593)
+  PASS  NO PARALLEL DOUBLES: no parallel_of run carries a width, on or off (0, 0)
+  PASS  the switch only adds strokes (470 -> 470)
+  PASS  at least ten river towns measured (silently empty is a failure)
+  PASS  ONE CURVE: at least 90% of the towns beside a DRAWN river have it within 30 m of the drawn river with the switch on (177 of 193; the others sit on a run the map merged into a heavier one)
+  PASS  ONE CURVE (all towns): at least 85% of ALL river towns, merged-run towns included, have the river within 30 m of a drawn run with the switch on (196 of 218)
+  PASS  control: with it off the median town's river is over 50 m from the drawn river (371.4 m)
+  PASS  SMOOTH: no town on the drawn curve has a corner over 30 deg that is not the map curve's own (0; all towns 9)
+  PASS  SMOOTH: the median town's sharpest turn is no sharper than the map curve's own (12.2, map 12.5 deg)
+  PASS  control: with it off the raw trace has corners the map curve does not (77)
+  PASS  nothing collapses: buildings move by under 25% in the median (0.117)
+RESULT: PASS (0 failed) checks=13

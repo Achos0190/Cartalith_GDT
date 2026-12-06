@@ -2329,6 +2329,7 @@ fn box_water(river: bool, sea_frac: f64) -> UmWater {
             open_water: None,
         },
         mostly_water: false,
+        centre_dry: true,
         sea_frac,
         to_sea: None,
         strokes: Vec::new(),

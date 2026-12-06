@@ -20,7 +20,8 @@ extends SceneTree
 ## (`town_measures::footprint_over`, which defines a real bridge and a gated river wall).
 ## Gates (exit 1), with the switch on: a river town without a river; more markets inside their town's river than
 ## with it off (river sites only); a building in the town's own water; a building, an ungated wall run or a street
-## that is no bridge over a drawn river; any of the three over the map's drawn lake or sea; a marker across a drawn
+## that is no bridge over a drawn river (a street more than 1 m inside the drawn edge, Ruling JB Q1, a quay more than
+## 2 m: `town_measures::STREET_ON_WATERLINE_M`, `QUAY_ON_WATERLINE_M`); any of the three over the map's drawn lake or sea; a marker across a drawn
 ## river from its market at x1, x4, x16 or x64; housed p10 under the switch-off p10; a town whose target moved; a
 ## walled town with no street within 150 m of its market that had one with the switch off (Ruling HQ); no town moved at
 ## all; a bridge longer than 400 m with its approaches, a ferry shorter than half its town's river, or a ferry landing

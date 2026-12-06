@@ -353,7 +353,7 @@ pub const WET_STREET_STEP_M: f64 = 4.0;
 /// before the faces become blocks, so no lot is platted on a street it kills.
 /// Must never kill a street with no point in the water.
 pub fn sweep_wet_streets(site: &Site, g: &mut Graph, market: Vec2) -> usize {
-    sweep_wet_streets_with(site, g, market, false)
+    sweep_wet_streets_with(site, g, market, false, None)
 }
 
 /// [`sweep_wet_streets`], and with `cuts` (**not the reference**; the town
@@ -374,7 +374,7 @@ pub fn sweep_wet_streets(site: &Site, g: &mut Graph, market: Vec2) -> usize {
 ///
 /// With `cuts` false it is [`sweep_wet_streets`] exactly. Must never lay a
 /// stub with a sample in the water or off the box.
-pub fn sweep_wet_streets_with(site: &Site, g: &mut Graph, market: Vec2, cuts: bool) -> usize {
+pub fn sweep_wet_streets_with(site: &Site, g: &mut Graph, market: Vec2, cuts: bool, far_edge: Option<&[(Vec2, Vec2, f64)]>) -> usize {
     let ends = |g: &Graph, id: usize| (g.nodes[g.edges[id].a].pt(), g.nodes[g.edges[id].b].pt());
     let any_sample = |g: &Graph, id: usize, f: &dyn Fn(Vec2) -> bool| {
         let (a, b) = ends(g, id);
@@ -413,7 +413,7 @@ pub fn sweep_wet_streets_with(site: &Site, g: &mut Graph, market: Vec2, cuts: bo
         }
     }
     // Ruling HQ: a bridge longer than `BRIDGE_MAX_SPAN_M` is a ferry: its streets go, a landing on each bank.
-    let (ferried, mut stubs) = ferry_long_bridges(site, g, &bridge, market);
+    let (ferried, mut stubs) = ferry_long_bridges(site, g, &bridge, market, far_edge);
     let mut victims: Vec<usize> = wet.difference(&bridge).chain(off.iter()).chain(ferried.iter()).copied().collect();
     victims.sort_unstable();
     victims.dedup();
@@ -514,6 +514,15 @@ pub const BRIDGE_MAX_SPAN_M: f64 = 400.0;
 /// even so is still taken out, with no ferry (the census counts both,
 /// `_towncensus_probe.gd`).
 ///
+/// `far_edge` (**not the reference**, **Ruling JB Q2**, owner 2026-12-06; `GenOpts::water_edges`, carrying the map's
+/// drawn river strokes `GenOpts::drawn_rivers`): a chain still one bank short after the straight-over search, whose
+/// far bank lies outside the box, lands on that bank at the river's drawn edge, straight over from the landing it
+/// has: the first point past the centreline, every [`WET_STREET_STEP_M`], that no drawn stroke covers (within
+/// [`FERRY_REACH_RIVERS`] river widths), or with no strokes half `Site::river_w` past the centreline. The search cannot
+/// find that bank, since the town's water raster covers its box alone and is read clamped to the box's edge
+/// (`site::mask_idx`), so ground past the box reads as the edge cell's water. Seed 912345 #7 at 384 cells: a
+/// 2 063 m chain over a 1 791 m river had a near landing and no ferry. `false` is the rule before it.
+///
 /// Why: the census found towns bridging the map's river with spans up to
 /// 1 788 m (seed 246371 at 384 cells, Ruling HN), and the owner's own town
 /// with a 405 m one. Ruling HQ's first build lost 8 crossings for want of a
@@ -522,7 +531,7 @@ pub const BRIDGE_MAX_SPAN_M: f64 = 400.0;
 /// killed with the chain); Ruling HU's three additions answer those. **Must never** touch a chain of
 /// [`BRIDGE_MAX_SPAN_M`] or less, a street that is no part of `bridge`, or
 /// anything with `bank_sites` off (its only caller runs with the switch on).
-fn ferry_long_bridges(site: &Site, g: &mut Graph, bridge: &HashSet<usize>, market: Vec2) -> (Vec<usize>, Vec<Stub>) {
+fn ferry_long_bridges(site: &Site, g: &mut Graph, bridge: &HashSet<usize>, market: Vec2, far_edge: Option<&[(Vec2, Vec2, f64)]>) -> (Vec<usize>, Vec<Stub>) {
     let mut out = Vec::new();
     let mut kept: Vec<Stub> = Vec::new();
     let mut seen: HashSet<usize> = HashSet::new();
@@ -633,6 +642,19 @@ fn ferry_long_bridges(site: &Site, g: &mut Graph, bridge: &HashSet<usize>, marke
                 let n = ((d.len() + FERRY_REACH_RIVERS * site.river_w.max(1.0)) / WET_STREET_STEP_M) as usize;
                 if let Some(x) = (1..=n).map(|k| from + step * k as f64).skip_while(|&x| x.dist(from) < d.len()).find(|&x| !site.is_water(x)) {
                     if missing_near { near = Some((4, x)); } else { far = Some((4, x)); }
+                } else if let Some(strokes) = far_edge {
+                    // Ruling JB Q2: the far bank is off the box, where the town's raster reads nothing of it: the
+                    // map's drawn edge.
+                    let u = d * (1.0 / d.len());
+                    let x = if strokes.is_empty() {
+                        Some(c + u * (site.river_w / 2.0))
+                    } else {
+                        let covered = |p: Vec2| strokes.iter().any(|&(a, b, w)| crate::geom::dist_pt_seg(p, a, b) < w / 2.0);
+                        (0..=(FERRY_REACH_RIVERS * site.river_w.max(1.0) / WET_STREET_STEP_M) as usize).map(|k| c + u * (k as f64 * WET_STREET_STEP_M)).find(|&p| !covered(p))
+                    };
+                    if let Some(x) = x.filter(|&x| site.off_box(x)) {
+                        if missing_near { near = Some((5, x)); } else { far = Some((5, x)); }
+                    }
                 }
             }
         }

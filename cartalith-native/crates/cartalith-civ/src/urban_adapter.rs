@@ -910,6 +910,11 @@ pub struct UmWater {
     /// test wrongly suppressed small-island towns whose surrounding sea fills
     /// the box even though the settlement is on land.
     pub mostly_water: bool,
+    /// **Not the reference** (Ruling JB Q3, owner 2026-12-06): the raster cell under the box centre (the
+    /// settlement's own point) is land. With [`Self::mostly_water`] it marks a settlement standing on an islet too
+    /// small to clear the 90 % disc test, which [`water_refuses`] lets a layout be laid on under
+    /// `UrbanContext::water_edges`; read nowhere else.
+    pub centre_dry: bool,
     /// The share of the box's 22 m raster that is sea: the bilinear
     /// `field < sea_level` test this function's mask uses, minus the lake
     /// cells. Not a reference field; [`box_water_kind`] reads it, so the site
@@ -1923,6 +1928,8 @@ fn finish_water_ctx(
         }
     }
     let mostly_water = disc_tot > 0 && disc_wet as f64 / disc_tot as f64 > 0.9;
+    // Ruling JB Q3: is the settlement's own point land (`UmWater::centre_dry`)?
+    let centre_dry = mask.get(dcy.floor() as usize * mw + dcx.floor() as usize).is_some_and(|&m| m == 0);
 
     Some(UmWater {
         ctx: WaterCtx {
@@ -1938,6 +1945,7 @@ fn finish_water_ctx(
             open_water: Some(open_water),
         },
         mostly_water,
+        centre_dry,
         sea_frac: sea_cells as f64 / (mw * mh) as f64,
         to_sea: None,
         strokes: Vec::new(),
@@ -2782,6 +2790,12 @@ pub struct UrbanContext {
     /// never bridged, and [`layout_from_town`] gives a water gate to each run
     /// of the wall still over a drawn river. `false` is the layout before it.
     pub water_cuts: bool,
+    /// **Ruling JB** (owner, 2026-12-06), carried to `GenOpts::water_edges` from `WorldParams::urban_water_edges`:
+    /// with `civ.bank_sites`, a long bridge chain whose far bank lies outside the box takes its far ferry landing
+    /// from the drawn river's edge (Q2), a settlement whose centre stands on a dry islet lays a small plan there
+    /// instead of none (Q3), and a gated wall segment that also runs over the sea has its sea stretch routed along
+    /// the shore (Q4). `false` is the layout before it.
+    pub water_edges: bool,
     /// [`PlaceOverrides::parallel_streets`], carried to
     /// `GenOpts::parallel_streets` (`PARALLEL_STREETS_SCOPE.md` PS-1).
     pub parallel_streets: bool,
@@ -2949,6 +2963,12 @@ pub struct PlaceOverrides<'a> {
     /// never bridged, and [`layout_from_town`] gives a water gate to each run
     /// of the wall still over a drawn river. `false` is the layout before it.
     pub water_cuts: bool,
+    /// **Ruling JB** (owner, 2026-12-06), carried to `GenOpts::water_edges` from `WorldParams::urban_water_edges`:
+    /// with `civ.bank_sites`, a long bridge chain whose far bank lies outside the box takes its far ferry landing
+    /// from the drawn river's edge (Q2), a settlement whose centre stands on a dry islet lays a small plan there
+    /// instead of none (Q3), and a gated wall segment that also runs over the sea has its sea stretch routed along
+    /// the shore (Q4). `false` is the layout before it.
+    pub water_edges: bool,
     /// `PARALLEL_STREETS_SCOPE.md` PS-1 (owner Rulings FY, GC, GF): the
     /// town-type rule, the direction field and the ground gate
     /// (`cartalith_urban::field`), reported on [`UrbanLayout::parallel`].
@@ -3259,6 +3279,7 @@ pub fn um_place_context_with(
             water_widen: o.water_widen,
             town_bridge_search: o.town_bridge_search,
             water_cuts: o.water_cuts,
+            water_edges: o.water_edges,
             parallel_streets: o.parallel_streets,
             harbour_front,
             site_box,
@@ -3713,6 +3734,26 @@ pub enum StretchChoice {
     Plain,
 }
 
+/// Whether a layout of `ctx` is refused for standing in the water: the reference's v1.00/v1.03 rule, a settlement
+/// whose ~260 m disc is over 90 % water ([`UmWater::mostly_water`]) gets no town.
+///
+/// **Not the reference** (Ruling JB Q3, owner 2026-12-06: *"a hamlet on a tiny islet lays a few houses there"*):
+/// with `UrbanContext::water_edges`, on a town laid round the map's drawn water (`UrbanContext::origin_m`, the
+/// `civ.bank_sites` path) whose own point is land ([`UmWater::centre_dry`]), the layout is laid: the generator keeps
+/// its market at the box centre on the islet and the island's shore bounds what it builds. Seed 912345 #200 at
+/// 2 048 x 1 311 (an islet of about 0.03 km2) was refused and drew no town at all. No re-siting: the box and the
+/// market point are the settlement's own. **Must never** lay a settlement whose own point is in the water.
+fn water_refuses(ctx: &UrbanContext) -> bool {
+    ctx.water.as_ref().is_some_and(|w| w.mostly_water) && !islet_town(ctx)
+}
+
+/// Ruling JB Q3's islet: under `UrbanContext::water_edges`, a settlement laid round the map's drawn water
+/// (`UrbanContext::origin_m`) whose ~260 m disc is mostly water ([`UmWater::mostly_water`]) while its own point is
+/// land ([`UmWater::centre_dry`]). Read by [`water_refuses`] and [`layout_opts`].
+fn islet_town(ctx: &UrbanContext) -> bool {
+    ctx.water_edges && ctx.origin_m.is_some() && ctx.water.as_ref().is_some_and(|w| w.mostly_water && w.centre_dry)
+}
+
 /// [`run_layout`], also answering which layout a stretched context kept
 /// (`None` for a context that is not stretched, which is laid out once).
 /// The verdict is what [`run_layout_as`] replays with one `generate()`
@@ -3722,7 +3763,7 @@ pub enum StretchChoice {
 /// `urban_parallel_streets` off; with it on, a stretched town takes the
 /// switch-off town's choice (fix E, Ruling HB, below).
 pub fn run_layout_choosing(ctx: &UrbanContext, rules: Option<&Rules>) -> Option<(UrbanLayout, Option<StretchChoice>)> {
-    if ctx.water.as_ref().is_some_and(|w| w.mostly_water) {
+    if water_refuses(ctx) {
         return None;
     }
     // **Not the reference** (fix E, owner Ruling HB Q24, 2026-11-22;
@@ -3861,7 +3902,7 @@ pub fn um_market_offsets(ctx: &UrbanContext, rules: Option<&Rules>) -> Vec<Vec2>
 /// handed another town's verdict it lays out that verdict's box, not the
 /// bars' answer for this one.
 pub fn run_layout_as(ctx: &UrbanContext, rules: Option<&Rules>, choice: StretchChoice) -> Option<UrbanLayout> {
-    if ctx.water.as_ref().is_some_and(|w| w.mostly_water) {
+    if water_refuses(ctx) {
         return None;
     }
     let (Some(_), Some(plain)) = (ctx.river_stretch, ctx.plain.as_deref()) else {
@@ -3903,6 +3944,10 @@ pub fn stretch_choice_key(ctx: &UrbanContext, rules: Option<&Rules>) -> Option<u
 /// (2026-11-16, Ruling FQ) so a stretched town can be laid out again in the
 /// reference's box from its `plain` context.
 fn layout_opts(ctx: &UrbanContext, rules: Option<&Rules>) -> GenOpts {
+    // Ruling JB Q3: a settlement on an islet [`water_refuses`] lets through keeps its market on the islet, so neither
+    // market rule that walks it toward the water's edge or to hazard-free ground (the harbour front, the setback)
+    // is asked: either would take it to the mainland, a re-siting the ruling does not make.
+    let islet = islet_town(ctx);
     GenOpts {
         // `civFactionCulture[p.faction] || 'medieval'` — a naming-culture key
         // that `resolveProfile` sends to `medieval` for every `CIV_CULTURES`
@@ -3970,7 +4015,7 @@ fn layout_opts(ctx: &UrbanContext, rules: Option<&Rules>) -> GenOpts {
         // Ruling HN: the layout rules of a town on the map's wide water, exactly where the host handed
         // that water over (`UrbanContext::origin_m`, `civ.bank_sites`).
         bank_sites: ctx.origin_m.is_some(),
-        harbour_front: ctx.harbour_front,
+        harbour_front: ctx.harbour_front && !islet,
         // Ruling FK item 1: the river carried to the sea, for the harbour
         // front's second layout only.
         // Ruling IB: the map's drawn lake and sea shore (`UmWater::shore`), empty without `civ.bank_sites`.
@@ -3982,9 +4027,10 @@ fn layout_opts(ctx: &UrbanContext, rules: Option<&Rules>) -> GenOpts {
         site_box: ctx.site_box,
         river_stretch: ctx.river_stretch,
         // Ruling HS: the setback's hazard raster and switches.
-        setback: ctx.setback.clone(),
+        setback: if islet { None } else { ctx.setback.clone() },
         reseek_crossings: false,
         water_cuts: ctx.water_cuts,
+        water_edges: ctx.water_edges,
     }
 }
 

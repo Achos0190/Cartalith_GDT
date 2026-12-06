@@ -1,0 +1,27 @@
+control
+  384
+  0
+  []
+  ['TOWN     on  #7 town (21,105) pop 0: FERRY 1 (1955 m) landing 0 m in the drawn river | box 3491x3041 river_w 1791 market-river 976 market Market sited on flat lan at (0.00, 0.00) cells origin - river_m - over b 0/533 w 0 s 0 gated 0 bridge 0 wet 0 fronted 50/72 housed 122% of 2065']
+control
+  1311
+  0
+  []
+  ['TOWN     on  #10 capital (10,662) pop 0: BRIDGE 1 (193 m over the water) | box 1907x1457 river_w 207 market-river 312 market Market sited on flat lan at (-0.07, -0.02) cells origin - river_m - over b 0/3752 w 0 s 0 gated 2 bridge 1 wet 0 fronted 104/168 housed 90% of 20000', 'TOWN     on  #200 hamlet (406,1091) pop 0: HOUSED 14% from 82% | box 1700x1250 river_w 12 market-river 8 market Market sited on the shor at (0.00, 0.00) cells origin - river_m - over b 0/16 w 0 s 0 gated 0 bridge 0 wet 0 fronted 118/195 housed 14% of 400']
+C1 street tolerance 0 m
+  1
+  ['TOWN FAIL: a bar is missed with the switch on (lost 0, market in river 0 against 0 off, wet 0, over the river b 0 w 0 s 1, over lake or sea 0, other bank 0, housed p10 91.0 against 82.0 off, targets moved 0, no street ne']
+  ['TOWN     on  #7 town (21,105) pop 0: FERRY 1 (1955 m) landing 0 m in the drawn river | box 3491x3041 river_w 1791 market-river 976 market Market sited on flat lan at (0.00, 0.00) cells origin - river_m - over b 0/533 w 0 s 0 gated 0 bridge 0 wet 0 fronted 50/72 housed 122% of 2065', 'TOWN     on  #116 hamlet (136,172) pop 0: OVER b 0 w 0 s 1 (street 1; deepest b 0 w 0 (run 0) s 0 m) | box 1895x1445 river_w 685 market-river 375 market Market sited on flat lan at (0.16, 0.09) cells origin 384 river_m 98 over b 0/155 w 0 s 1 gated 0 bridge 0 wet 0 fronted 0/0 housed 100% of 400']
+C2 no far-edge strokes from generate
+  0
+  []
+  ['TOWN     on  #7 town (21,105) pop 0: | box 3491x3041 river_w 1791 market-river 976 market Market sited on flat lan at (0.00, 0.00) cells origin - river_m - over b 0/533 w 0 s 0 gated 0 bridge 0 wet 0 fronted 50/72 housed 122% of 2065']
+C3 no sea split from generate
+  1
+  ['TOWN FAIL: a bar is missed with the switch on (lost 0, market in river 0 against 0 off, wet 0, over the river b 0 w 0 s 0, over lake or sea 1, other bank 0, housed p10 99.8 against 95.0 off, targets moved 0, no street ne']
+  ['TOWN     on  #10 capital (10,662) pop 0: SEA b 0 w 1 s 0 () BRIDGE 1 (193 m over the water) | box 1907x1457 river_w 207 market-river 312 market Market sited on flat lan at (-0.07, -0.02) cells origin - river_m - over b 0/3823 w 0 s 0 gated 2 bridge 1 wet 0 fronted 104/168 housed 92% of 20000', 'TOWN     on  #200 hamlet (406,1091) pop 0: HOUSED 14% from 82% | box 1700x1250 river_w 12 market-river 8 market Market sited on the shor at (0.00, 0.00) cells origin - river_m - over b 0/16 w 0 s 0 gated 0 bridge 0 wet 0 fronted 118/195 housed 14% of 400']
+C4 islet market rules not withheld
+  0
+  []
+  ['TOWN     on  #10 capital (10,662) pop 0: BRIDGE 1 (193 m over the water) | box 1907x1457 river_w 207 market-river 312 market Market sited on flat lan at (-0.07, -0.02) cells origin - river_m - over b 0/3752 w 0 s 0 gated 2 bridge 1 wet 0 fronted 104/168 housed 90% of 20000', 'TOWN     on  #200 hamlet (406,1091) pop 0: | box 1700x1250 river_w 12 market-river 0 market Market sited on the shor at (-0.68, -1.12) cells origin - river_m - over b 0/143 w 0 s 0 gated 0 bridge 0 wet 0 fronted 400/722 housed 100% of 400']
+restored build 0

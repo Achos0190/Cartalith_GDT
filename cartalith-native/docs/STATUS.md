@@ -59,7 +59,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
   `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing` (hidden, Ruling IX),
   `urban_coast_any_sea` (hidden, Ruling IY item 2), `urban_harbour_reach` (hidden, Ruling IZ item 2),
-  `urban_water_cuts` (hidden, the town census reds of 2026-12-06),
+  `urban_water_cuts` (hidden, the town census reds of 2026-12-06), `urban_water_edges` (hidden, Ruling JB),
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
@@ -732,6 +732,36 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling JB: the town census follow-ups (2026-12-06)
+
+- **Built**, the owner's four answers to the town census reds (`LARGE_ITEM_RULINGS.md` Ruling JB). (Q1) the census reads
+  a street as over the drawn river only past 1 m inside the drawn edge (`town_measures::STREET_ON_WATERLINE_M`; quays
+  keep `QUAY_ON_WATERLINE_M`, 2 m; over a lake or the sea, whose depth is not known, a street counts at any depth): a
+  census bar, no layout moves; 912345 #116 at 384 is no longer red. Behind the hidden `urban_water_edges` (on for new
+  worlds, off in `WorldParams::defaults` and on load; `NOT_OFFERED`; rules version 21 with an eighteenth pinned fixture,
+  a hamlet on an islet), acting only on a town laid round the drawn water: (Q2) a long bridge chain still one bank short
+  whose far bank is off the box lands there at the map's drawn river edge, straight over from its near landing
+  (`cartalith_urban::cleanup::ferry_long_bridges`, `far_edge`, reading `GenOpts::drawn_rivers`; the town's raster is
+  read clamped to its box, so past the box it said the water went on); (Q3) a settlement whose ~260 m disc is mostly
+  water while its own point is land lays a plan there instead of none, its market kept on the islet (the harbour front
+  and the setback are not asked for it; `cartalith_civ::urban_adapter::water_refuses`, `islet_town`,
+  `UmWater::centre_dry`); (Q4) a wall with a river water gate has each stretch over open water (the river's mouth into the
+  sea included) routed along the shore, the river crossed on land (`cartalith_urban::wallhug::route_sea_runs`, from
+  `wall_off_water`).
+- **Measured, the switch forced off against on in one build** (`docs/evidence/ruling-jb-2026-12-06/`): four towns
+  move, every other census row is byte for byte the same: 912345 #7 at 384 gets a 1 955 m ferry with its far landing
+  0 m inside the drawn river (none before); 912345 #10 at 2 048 x 1 311 has no wall over the drawn sea (`SEA w 1`
+  before; the census exits 0); 912345 #200 there is laid on its islet, 14 % of
+  its 400 housed (nothing laid before); 483920 #10 there has its wall split the same way (housed 160 -> 156 %). Housed
+  p10 is unchanged on every world but one: 912345 at 2 048 x 1 311 reads **100.0 -> 99.8**, the islet hamlet entering
+  the distribution at 14 % (an owner question, `OUTSTANDING_WORK.md`). Lost river 1 -> 0 there.
+- **The rivertown red** (`_rivertown_probe.gd --quick` at 384, ONE CURVE 173 of 194 against a 90 % bar): bisected to
+  GF-9 (`7b091d22`, karst and carve on for new worlds): 177 of 193 at its parent, 173 of 193 at it. A terrain change
+  moves every new world's rivers and the towns beside them; no town rule moved it. The bar is the owner's (question in
+  `OUTSTANDING_WORK.md`); nothing was changed for it.
+- 13 unit mutants and 4 census-graded mutants killed; frames of 912345 #7, #200 and #10 in the real shell at x4 and x16
+  and in the City Viewer, both arms, opened (`frames/sheet_*.png`; #10's map crops are at the map's edge).
 
 ### Town census reds: `urban_water_cuts` (2026-12-06)
 

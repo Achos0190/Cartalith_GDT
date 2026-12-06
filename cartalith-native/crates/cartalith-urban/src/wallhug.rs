@@ -1325,7 +1325,13 @@ pub fn ring_off_water(ring: &[Vec2], water_gates: &[Vec2], wet: &dyn Fn(Vec2) ->
 /// ([`ring_round_water`]). Nothing for a bastioned
 /// trace (its ring is the gorge, not the drawn wall) or a wall with no ring.
 /// Returns whether it moved the ring.
-pub fn wall_off_water(wall_state: &mut WallState, site: &Site) -> bool {
+///
+/// `sea_split` (**Ruling JB Q4**, `GenOpts::water_edges`): last, a wall with a water gate (a river wall, whose wet
+/// vertices stay and whose gated segments [`ring_round_water`] leaves) has each stretch still over open water (the
+/// sea or a lake, [`Site::open_water_at`], the river's mouth into it included) routed along its shore, the river
+/// crossed on land ([`route_sea_runs`], with only the gates off the river's channel, [`Site::in_channel`], as sea
+/// gates); `false` is the rule before it.
+pub fn wall_off_water(wall_state: &mut WallState, site: &Site, sea_split: bool) -> bool {
     if wall_state.style == "bastioned" {
         return false;
     }
@@ -1337,7 +1343,15 @@ pub fn wall_off_water(wall_state: &mut WallState, site: &Site) -> bool {
     let r0 = snapped.or(cut);
     // Ruling HQ: what is still over the water is taken round it along the shore.
     let routed = ring_round_water(r0.as_deref().unwrap_or(ring), &gates, &|p| site.is_water(p));
-    let Some(r) = routed.or(r0) else {
+    let r1 = routed.or(r0);
+    // Ruling JB Q4: a river wall's stretches over the sea, split from the river at the shore and routed along it. The
+    // sea is every open-water cell, the river's mouth where it runs out into the sea included (912345 #10 at 2 048 x
+    // 1 311: with the mouth left out, the wall still crossed the drawn sea between its river gate and the split); a
+    // gate in the river's channel is the river's, so only a gate off the channel holds a sea run as it is.
+    let sea = |p: Vec2| site.open_water_at(p);
+    let sea_gates: Vec<Vec2> = gates.iter().copied().filter(|&g| !site.in_channel(g)).collect();
+    let split = if sea_split && !gates.is_empty() { route_sea_runs(r1.as_deref().unwrap_or(ring), &sea_gates, &sea) } else { None };
+    let Some(r) = split.or(r1) else {
         return false;
     };
     for gt in wall_state.gates.iter_mut() {
@@ -1471,6 +1485,107 @@ pub fn gate_wet_runs(ring: &[Vec2], water_gates: &[Vec2], wet: &dyn Fn(Vec2) -> 
         }
     }
     out
+}
+
+/// **Not the reference** (**Ruling JB Q4**, owner 2026-12-06: *"a river-mouth capital's wall is split at the shore
+/// and only the sea stretch routed"*; the generator calls it through [`wall_off_water`] with `GenOpts::water_edges`):
+/// `ring` with each run of it over `sea` (sampled every [`crate::cleanup::WET_STREET_STEP_M`] round the closed ring;
+/// the sea or a lake, the river's mouth into it included, never the river's channel on land) replaced by the least-length route clear of `sea` from the ring
+/// sample just before the run to the one just after ([`SHORE_ROUTE_CLEAR_M`], the [`SHORE_ROUTE_CELL_M`] lattice),
+/// pulled straight wherever the straight line stays off `sea`. The two ends are where the ring leaves the land or
+/// the river for the sea: the wall is split there, and its river stretch on land stays as it was. A run with a water
+/// gate of `water_gates` (the caller passes only the gates off the river's channel) standing in `sea` within
+/// [`WATER_GATE_KEEP_M`] of it (a sea gate) is left; so is one with no route,
+/// and the whole result where it would make the ring cross itself. `None` when nothing moved, and for a ring wholly
+/// over `sea` or of fewer than three vertices.
+///
+/// Why: a wall with a river water gate keeps its wet vertices ([`ring_off_water`]) and [`ring_round_water`] leaves
+/// a segment with a gate on its wet stretch, so at a river mouth the wall ran from its river gate straight across
+/// the bay (seed 912345 #10 at 2 048 x 1 311 cells: a capital, its wall over the drawn sea). **Must never** move a
+/// ring sample that is not over `sea` except the run's own replaced stretch, or route through `sea`.
+pub fn route_sea_runs(ring: &[Vec2], water_gates: &[Vec2], sea: &dyn Fn(Vec2) -> bool) -> Option<Vec<Vec2>> {
+    let n = ring.len();
+    if n < 3 {
+        return None;
+    }
+    let step = crate::cleanup::WET_STREET_STEP_M;
+    // The ring's samples in order, each with whether it is one of the ring's own vertices.
+    let pts: Vec<(Vec2, bool)> = (0..n)
+        .flat_map(|k| {
+            let (a, b) = (ring[k], ring[(k + 1) % n]);
+            let m = (a.dist(b) / step).ceil().max(1.0) as usize;
+            (0..m).map(move |t| (a.lerp(b, t as f64 / m as f64), t == 0))
+        })
+        .collect();
+    let w: Vec<bool> = pts.iter().map(|&(p, _)| sea(p)).collect();
+    let m = pts.len();
+    // Start on a sample off the sea, so no run is split by the list's seam.
+    let start = (0..m).find(|&i| !w[i])?;
+    if !w.iter().any(|&x| x) {
+        return None;
+    }
+    let block_on = |a: Vec2, b: Vec2| {
+        let k = (a.dist(b) / step).ceil().max(1.0) as usize;
+        (0..=k).any(|t| sea(a.lerp(b, t as f64 / k as f64)))
+    };
+    let clear = |p: Vec2| {
+        let c = SHORE_ROUTE_CLEAR_M;
+        [(0.0, 0.0), (c, 0.0), (-c, 0.0), (0.0, c), (0.0, -c), (c, c), (-c, c), (c, -c), (-c, -c)].iter().all(|&(dx, dy)| !sea(Vec2::new(p.x + dx, p.y + dy)))
+    };
+    let sea_gates: Vec<Vec2> = water_gates.iter().copied().filter(|&g| sea(g)).collect();
+    let mut out: Vec<Vec2> = Vec::new();
+    let mut moved = false;
+    let mut k = 0;
+    while k < m {
+        let i = (start + k) % m;
+        if !w[i] {
+            // A sample off the sea: kept where it is a vertex, or where the next sample starts a run (its split point).
+            let next_wet = k + 1 < m && w[(i + 1) % m];
+            if pts[i].1 || next_wet {
+                out.push(pts[i].0);
+            }
+            k += 1;
+            continue;
+        }
+        // A run over the sea: from the sample before it (already pushed) to the first sample after it.
+        let run_start = k;
+        while k < m && w[(start + k) % m] {
+            k += 1;
+        }
+        let from = pts[(start + run_start + m - 1) % m].0;
+        let to = pts[(start + k) % m].0;
+        let run: Vec<Vec2> = (run_start..k).map(|r| pts[(start + r) % m].0).collect();
+        let gated = run.iter().any(|&p| sea_gates.iter().any(|&g| g.dist(p) <= WATER_GATE_KEEP_M));
+        let route = if gated { None } else { dry_route(from, to, &clear) };
+        let routed = route.is_some();
+        match route {
+            Some(route) => {
+                // Pulled straight: from each point, on to the farthest route point the straight line reaches off the sea.
+                let mut a = 0;
+                while a + 1 < route.len() {
+                    let b = (a + 1..route.len()).rev().find(|&b| !block_on(route[a], route[b])).unwrap_or(a + 1);
+                    if b < route.len() - 1 {
+                        out.push(route[b]);
+                    }
+                    a = b;
+                }
+                moved = true;
+            }
+            // Left as it was: the run's vertices stay.
+            None => out.extend((run_start..k).filter(|&r| pts[(start + r) % m].1).map(|r| pts[(start + r) % m].0)),
+        }
+        // The sample after the run is its other split point: kept even where it is not a vertex (the loop keeps a
+        // vertex itself; at the seam it is the ring's first sample).
+        if routed && !pts[(start + k) % m].1 {
+            if k < m {
+                out.push(to);
+                k += 1;
+            } else if out.first() != Some(&to) {
+                out.push(to);
+            }
+        }
+    }
+    (moved && out.len() >= 3 && !ring_self_crosses(&out)).then_some(out)
 }
 
 /// [`ring_round_water`]'s route from `a` to `b` over the [`SHORE_ROUTE_CELL_M`]

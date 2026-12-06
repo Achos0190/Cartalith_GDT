@@ -1866,7 +1866,9 @@ impl WorldGen {
     /// - the footprint over water (Ruling HN, `town_measures::footprint_over`,
     ///   lines sampled every 4 m): `over_b`, `over_w`, `over_s` are the
     ///   buildings, the wall-ring runs with no water gate and the street
-    ///   edges that are no part of a bridge, standing in a river stroke the
+    ///   edges that are no part of a bridge (a street deeper than
+    ///   `town_measures::STREET_ON_WATERLINE_M`, Ruling JB Q1, a quay deeper
+    ///   than `QUAY_ON_WATERLINE_M`), standing in a river stroke the
     ///   map draws at its ground width (the default look's;
     ///   [`BankQuery::ground`] with no minimum); `gated_w` and `bridge_s` the
     ///   gated runs and bridge edges, `span_m` the longest bridge; `of_b`,
