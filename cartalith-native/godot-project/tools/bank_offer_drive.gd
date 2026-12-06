@@ -1,5 +1,8 @@
 extends RefCounted
 ## Ruling HN (owner, 2026-11-23): opening a world saved before `civ.bank_sites` offers, once, to turn it on.
+## **Superseded for real old saves by Ruling JF (2026-12-06):** a save from before `civ.bank_sites` also predates
+## `civ.border_friction`, so it now gets JF's card (other sentence, a `-jf` key) and this drive's step 1 reads red on
+## it; `rules_offer_drive.gd` drives that card. This drive still describes a save lacking only the town switches.
 ## Driven through the REAL shell on one form; run once per form (desktop, tablet, phone):
 ##   python -I docs/evidence/town-on-bank-hn-2026-11-23/run_drive.py FORM OUT_DIR TIMEOUT_S res://tools/bank_offer_drive.gd HN_SAVE=<file>
 ## Inputs are environment variables, since the shell reads its own user arguments:

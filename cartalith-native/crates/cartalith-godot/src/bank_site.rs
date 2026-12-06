@@ -2150,13 +2150,13 @@ impl WorldGen {
     /// update to towns on the bank**, as the key the shell records the answer
     /// under; empty when there is nothing to offer.
     ///
-    /// Offered only when every one of these holds: the world was read from a
-    /// save with no `civ.bank_sites` key (an explicit `false` is somebody's
-    /// answer, and a new world has the switch on), the switch is still off,
-    /// the world can lay towns out and has a drawn river for them to stand
-    /// beside (a world opened with its substrate: a legacy flat archive has
-    /// neither, so the switch would do nothing there), and it has a
-    /// settlement.
+    /// Offered when [`Self::town_rules_offer`] lists anything: the world was
+    /// read from a save with no key for a rule (an explicit `false` is
+    /// somebody's answer, and a new world has the rules on), and the rule is
+    /// still at the value an absent key loads. **Since Ruling JF** a world
+    /// opened without its full substrate (`Loaded`, its rasters incomplete) is
+    /// offered too: it is exactly the world a regenerate rebuilds, and the
+    /// owner's straight borders came from one.
     ///
     /// The key names the world, not the file, so a renamed or copied save is
     /// not asked twice: FNV-1a 64 over the seed, the grid, the map width, the
@@ -2174,8 +2174,14 @@ impl WorldGen {
     /// already answered is still asked once about the setback.
     #[func]
     fn bank_sites_offer(&self) -> GString {
-        let (Some(_), Some(crate::WorldSource::Generated(ws))) = (self.civ.as_ref(), self.source.as_ref()) else { return GString::new() };
-        if self.town_rules_offer().is_empty() {
+        // The heights the key samples: the generated field, or a terrain-only world's saved heightmap (Ruling JF).
+        let field: &[f32] = match self.source.as_ref() {
+            Some(crate::WorldSource::Generated(ws)) => &ws.field,
+            Some(crate::WorldSource::Loaded(save)) => &save.fields.heightmap,
+            None => return GString::new(),
+        };
+        let rules = self.offer_rules();
+        if rules.is_empty() {
             return GString::new();
         }
         let mut h: u64 = 0xcbf2_9ce4_8422_2325;
@@ -2189,33 +2195,29 @@ impl WorldGen {
         eat(self.gh as u64);
         eat(self.map_width_km.to_bits());
         eat(self.sea_level.to_bits());
-        for v in ws.field.iter().step_by(61) {
+        for v in field.iter().step_by(61) {
             eat(u64::from(v.to_bits()));
         }
-        let hs = if self.town_rules_offer().contains(&GString::from("civ.bank_sites")) { "" } else { "-hs" };
-        GString::from(&format!("{h:016x}{hs}"))
+        GString::from(&format!("{h:016x}{}", offer_key_suffix(&rules)))
     }
 
-    /// **The switches an Update of the open world's offer writes** (Rulings HN and HS), in order: `civ.bank_sites`
-    /// where [`Self::bank_sites_offer`]'s HN conditions hold (a save without the key, the switch still off, a drawn
-    /// river to stand beside), then `urban_coastal_setback` and `urban_floodplain_setback` where the save carried
-    /// neither key and both are still off. Empty for a world without its generated substrate or a settlement, or
-    /// with nothing to offer.
+    /// **The rules an Update of the open world's offer writes** (Rulings HN, HS and JF), in `LOADS_WHEN_ABSENT`
+    /// order: every generation rule the save carried no key for whose live value is still the one an absent key
+    /// loads while today's `params::defaults` differs (`params::rules_behind`). HN's `civ.bank_sites` and HS's two
+    /// setback switches are among them; since Ruling JF (2026-12-06) so are the rest, `civ.border_friction`
+    /// first in the owner's report. Empty before any world, or with nothing to offer. A world opened without its
+    /// substrate is offered too (Ruling JF): an Update regenerates it.
     #[func]
     fn town_rules_offer(&self) -> PackedStringArray {
-        let mut out = PackedStringArray::new();
-        // A world that can lay towns out at all: its substrate generated (a legacy archive has none) and a settlement.
-        if !matches!(self.source.as_ref(), Some(crate::WorldSource::Generated(_))) || self.civ.as_ref().is_none_or(|c| c.settlements.is_empty()) {
-            return out;
+        self.offer_rules().into_iter().map(GString::from).collect()
+    }
+
+    /// [`Self::town_rules_offer`]'s list as the table's own keys, for [`Self::bank_sites_offer`]'s key too.
+    fn offer_rules(&self) -> Vec<&'static str> {
+        if self.source.is_none() {
+            return Vec::new();
         }
-        if self.bank_sites_absent && !self.params.civ.bank_sites && self.river_geometry_any().is_some() {
-            out.push("civ.bank_sites");
-        }
-        if self.setback_absent && !self.params.urban_coastal_setback && !self.params.urban_floodplain_setback {
-            out.push("urban_coastal_setback");
-            out.push("urban_floodplain_setback");
-        }
-        out
+        crate::params::rules_behind(&self.params, &self.rules_absent)
     }
 
     /// **Ruling HG: where each settlement's marker stands**, as an offset in
@@ -2393,9 +2395,40 @@ impl WorldGen {
 }
 
 /// Tests of the bank-site builds against the in-place path, on a synthetic 96 x 72 world. Test code only.
+/// The three switches the town card offered before Ruling JF: HN's river-bank sites and HS's two setbacks.
+const TOWN_OFFER_RULES: [&str; 3] = ["civ.bank_sites", "urban_coastal_setback", "urban_floodplain_setback"];
+
+/// **The suffix on [`WorldGen::bank_sites_offer`]'s world key, by what the offer holds**, so a world that answered an
+/// earlier, narrower offer is still asked once about the rules that offer did not name (`DccSettings` keeps one answer
+/// per key). `""` (Ruling HN's key, unchanged) when the list holds only the town switches and `civ.bank_sites` is one;
+/// `"-hs"` (Ruling HS) when it holds only the setback switches; `"-jf"` (Ruling JF, 2026-12-06) as soon as any other
+/// generation rule is offered, so a world whose town offer was declined before JF is asked about `civ.border_friction`.
+/// Never empty-keys a list holding a JF rule: that would reuse an answer given to a different question.
+fn offer_key_suffix(rules: &[&str]) -> &'static str {
+    if rules.iter().any(|k| !TOWN_OFFER_RULES.contains(k)) {
+        "-jf"
+    } else if rules.contains(&"civ.bank_sites") {
+        ""
+    } else {
+        "-hs"
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Protects Ruling JF's "asked once": the world key's suffix changes as soon as the offer names a rule beyond
+    /// HN's and HS's town switches, so a world that declined the town card before JF is still asked about
+    /// `civ.border_friction`; HN's and HS's own keys are unchanged, so their recorded answers still hold.
+    #[test]
+    fn offer_key_suffix_separates_the_three_offers() {
+        assert_eq!(offer_key_suffix(&["civ.bank_sites"]), "");
+        assert_eq!(offer_key_suffix(&["civ.bank_sites", "urban_coastal_setback", "urban_floodplain_setback"]), "");
+        assert_eq!(offer_key_suffix(&["urban_coastal_setback", "urban_floodplain_setback"]), "-hs");
+        assert_eq!(offer_key_suffix(&["civ.border_friction"]), "-jf");
+        assert_eq!(offer_key_suffix(&["civ.bank_sites", "civ.border_friction"]), "-jf");
+    }
     use crate::river_stroke::{DrawnRun, ScaleGuard};
 
     /// A 96 x 72 world the drawn-water and setback builds are sensitive to: a ramp with sea in the west, a pit that

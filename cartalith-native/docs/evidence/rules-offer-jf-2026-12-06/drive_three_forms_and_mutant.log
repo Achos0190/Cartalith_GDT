@@ -1,0 +1,21 @@
+=== desktop exit 0
+completed 
+form desktop, window (1600.0, 900.0), touch false
+ok    the card is inside the window  -- [P: (590.0, 64.0), S: (420.0, 167.0)] in (1600.0, 900.0)
+RESULT PASS (0 failed)
+=== tablet exit 0
+completed 
+form tablet, window (1280.0, 800.0), touch true
+ok    the card is inside the window  -- [P: (430.0, 64.0), S: (420.0, 185.0)] in (1280.0, 800.0)
+ok    both buttons are 44 dp tall or more  -- 44.0 and 44.0 px against 44.0
+RESULT PASS (0 failed)
+=== phone exit 0
+completed 
+form phone, window (393.0, 852.0), touch true
+ok    the card is inside the window  -- [P: (16.0, 64.0), S: (361.0, 249.0)] in (393.0, 852.0)
+ok    both buttons are 44 dp tall or more  -- 44.0 and 44.0 px against 44.0
+RESULT PASS (0 failed)
+=== mutant (no grouped undo): KILLED
+FAIL  Edit ▸ Undo names the update
+FAIL  one Ctrl+Z puts every offered rule back as loaded  -- tect.narrow_plate_base_blur=true, rough_routing=true, ws_tect_editable=true, basin_routing=true, urban_wall_hug=true, urban_river_kind_map=true, urban_riverbank=true, urban_street_village=true, urban_market_scale=true, urban_harbour_front=true, urban_river_stretch=true, urban_market_road_bank=true, urban_growth_water_widen=true, urban_town_bridge_search=true, urban_coastal_setback=true, urban_floodplain_setback=true, urban_snap_inputs=true, urban_landing=true, urban_coarse_terrace=true, urban_sheltered_surge=true, urban_coast_any_sea=true, urban_harbour_reach=true, urban_sea_quay=true, urban_port_near_market=true, urban_water_cuts=true, urban_water_edges=true, improved_agrarian_levy=true, urban_river_smooth=true, urban_parallel_streets=true, name_unnamed_kinds=true, labels_follow_lines=true, landmark_cultural_kinds=true, lake_balance=true, tect.orogen_relief=true, tect.high_ceiling=true, tect.orogen_gully_irregular=true, passes.glacial_ela=true, passes.glacial=true, geology_model=true, geology_karst=true, peak_auto=true, peak_earth=true, hypsometry_earth=true, hypsometry_ii=true, hypsometry_il=true, geology_carve=true, climate.rain_bspline=true, volc.fill_edifice_pits=true, volc.morphometry=true, volc.cinder_grid_law=true, volc.cinder_floor_cull=true, volc.dry_active_craters=true, volc.lava_bench=true, volc.kind_dome=true, volc.kind_maar=true, volc.kind_caldera=true, volc.kind_supervolcano=true, volc.kind_flood_basalt=true, civ.merge_ways=true, civ.river_front=true, civ.loose_garrisons=true, civ.border_friction=0.6, civ.city_states=true, civ.map_rivers=true, civ.harbour_box=true, civ.port_shore=true, civ.sea_lanes=true, civ.site_map_terms=true, civ.junction_settlements=true, civ.bank_sites=true, civ.map_crossings=true, civ.port_reach=true, civ.planner_dominant_biome=true, civ.jp_river_current_im=true, civ.jp_hull_table_io=true, civ.founding_year=true
+FAIL  border friction is 0 again  -- 0.6

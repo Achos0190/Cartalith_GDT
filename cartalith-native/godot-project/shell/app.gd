@@ -6393,11 +6393,25 @@ func open_project_busy(path: String) -> bool:
 ## **Not a dialog**: a card over the map's top edge, never exclusive, so the map, the menus and every tool work while
 ## it is up, and it can simply be left. It is a child of the shell, so a class change (MS-1) keeps it.
 ## Asked only where the engine says there is something to offer (`WorldGen.bank_sites_offer`: a save without the key,
-## the switch still off, a world that can lay towns beside a drawn river).
+## the switch still off, a world with its substrate and a settlement).
+## **Since Ruling JF (owner, 2026-12-06)** the card offers every generation rule the save predates whose value is still
+## the one an absent key loads (`WorldGen.town_rules_offer`, `params::rules_behind`), named in plain words; Update
+## writes today's defaults as ONE undo step and regenerates. The owner's case: a save from before Ruling GO loads
+## `civ.border_friction` 0, so a regenerate drew straight province borders.
 const BANK_OFFER_TEXT := "This world was made before towns sat on the bank — update?"
 ## Ruling HS (2026-11-23): the same card for a world made after towns sat on the bank but before the setback
 ## (`WorldGen.town_rules_offer` lists only the two setback switches).
 const SETBACK_OFFER_TEXT := "This world was made before coastal and floodplain markets were placed by their hazards — update?"
+## Ruling JF (owner, 2026-12-06): the same card for a world whose save predates any other generation rule
+## (`WorldGen.town_rules_offer` lists every rule an Update writes; `civ.border_friction`, straight province borders on
+## a regenerate, was the owner's case). Its note names the rules by their table labels (`get_param_info`).
+const RULES_OFFER_TEXT := "This world was made by older generation rules — update to the new rules?"
+const RULES_OFFER_YES := "Update to the new rules"
+## How many rule names the note lists before "and N more". A judgement: six short labels fit the phone card in
+## about four lines; an old save can predate sixty rules.
+const RULES_OFFER_NAMES := 6
+## The three switches the card offered before Ruling JF (Rulings HN, HS); any other key makes it the JF card.
+const TOWN_OFFER_RULES := ["civ.bank_sites", "urban_coastal_setback", "urban_floodplain_setback"]
 const BANK_OFFER_W := 420.0  ## The card's width where the window allows it, dp. A judgement: the sentence in two lines.
 const BANK_OFFER_TOP := 64.0  ## Below the menu bar or the phone's status row, dp. A judgement.
 const BANK_OFFER_TOUCH_MIN := 44.0  ## The touch floor for its two buttons, dp (`DccTheme.PHONE_TAP_MIN`'s rule).
@@ -6426,18 +6440,25 @@ func _offer_bank_sites() -> void:
 	card.add_child(col)
 	var keys: PackedStringArray = bridge.world_gen.town_rules_offer() if bridge.world_gen.has_method("town_rules_offer") else PackedStringArray(["civ.bank_sites"])
 	var bank := keys.has("civ.bank_sites")
-	var msg := DccTheme.label(BANK_OFFER_TEXT if bank else SETBACK_OFFER_TEXT, "text_bright", _pfont(11.5) if _phone else DccTheme.FS_BODY)
+	var jf := _rules_beyond_towns(keys)
+	var msg := DccTheme.label(RULES_OFFER_TEXT if jf else (BANK_OFFER_TEXT if bank else SETBACK_OFFER_TEXT), "text_bright", _pfont(11.5) if _phone else DccTheme.FS_BODY)
 	msg.name = "BankSitesOfferText"
 	msg.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(msg)
-	var note := DccTheme.label(("Towns are laid out again on their river's bank. Frozen towns stay as they are." if keys.size() == 1 else "Towns are laid out again on their river's bank, their markets at the water unless a hazard sets them back. Frozen towns stay as they are.") if bank else "Markets come to the water unless storm surge, a cliff, marsh or a floodplain sets them back. Frozen towns stay as they are.", "text_secondary", _pfont(9.5) if _phone else DccTheme.FS_SMALL)
+	var note_text: String = _rules_offer_note(keys) if jf else (("Towns are laid out again on their river's bank. Frozen towns stay as they are." if keys.size() == 1 else "Towns are laid out again on their river's bank, their markets at the water unless a hazard sets them back. Frozen towns stay as they are.") if bank else "Markets come to the water unless storm surge, a cliff, marsh or a floodplain sets them back. Frozen towns stay as they are.")
+	var note := DccTheme.label(note_text, "text_secondary", _pfont(9.5) if _phone else DccTheme.FS_SMALL)
+	note.name = "BankSitesOfferNote"
+	if jf:
+		## The full list on hover (desktop); a label ignores the mouse by default, so it must stop it to show a tooltip.
+		note.tooltip_text = "\n".join(_rules_offer_names(keys))
+		note.mouse_filter = Control.MOUSE_FILTER_STOP
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	col.add_child(note)
 	## Phone: the two buttons stack; elsewhere they sit in a row.
 	var row: BoxContainer = VBoxContainer.new() if _phone else HBoxContainer.new()
 	row.add_theme_constant_override("separation", 8)
 	col.add_child(row)
-	var yes := DccWidgets.action(row, "Update", _answer_bank_offer.bind(key, true, keys), true)
+	var yes := DccWidgets.action(row, RULES_OFFER_YES if jf else "Update", _answer_bank_offer.bind(key, true, keys), true)
 	yes.name = "BankSitesOfferYes"
 	var no := DccWidgets.action(row, "Keep as it is", _answer_bank_offer.bind(key, false, keys))
 	no.name = "BankSitesOfferNo"
@@ -6474,21 +6495,73 @@ func _close_bank_offer() -> void:
 		_bank_offer.queue_free()
 	_bank_offer = null
 
+## Whether the offered `keys` hold a rule beyond HN's and HS's town switches (Ruling JF's card).
+func _rules_beyond_towns(keys: PackedStringArray) -> bool:
+	for k in keys:
+		if not TOWN_OFFER_RULES.has(k):
+			return true
+	return false
+
+## Ruling JF's note: the rules an Update writes, by their table labels (`EngineBridge.param_info`; the key itself where a
+## build has no label), the first `RULES_OFFER_NAMES` and a count of the rest, then what happens next. The `civ.*` rules
+## are named first: borders, roads and towns are what a regenerate visibly redraws over the same terrain, and the owner's
+## report was one of them (a labelled judgement; a save from September 2026 predates 76 rules, `civ.border_friction` the
+## 62nd in table order). `_rules_offer_names` gives the whole list for the note's tooltip.
+func _rules_offer_note(keys: PackedStringArray) -> String:
+	var names := _rules_offer_names(keys)
+	var shown := names.slice(0, RULES_OFFER_NAMES)
+	var more := names.size() - shown.size()
+	return "Turns on: %s%s. The world is then generated again; Edit ▸ Undo puts the old rules back." % [", ".join(shown), (" and %d more" % more) if more > 0 else ""]
+
+## Every offered rule's label, `civ.*` rules first, then the rest in the engine's order (`_rules_offer_note`).
+func _rules_offer_names(keys: PackedStringArray) -> PackedStringArray:
+	var civ := PackedStringArray()
+	var rest := PackedStringArray()
+	for k in keys:
+		var l := String(bridge.param_info(k).get("label", ""))
+		(civ if k.begins_with("civ.") else rest).append(l if l != "" else k)
+	return civ + rest
+
+## Whether writing `keys` needs a regenerate to show: everything but the town-layout switches (`urban_*` and
+## `civ.bank_sites`, which lay towns out again live, `EngineBridge.param_write`) is read when a world is generated.
+func _rules_need_regenerate(keys: PackedStringArray) -> bool:
+	for k in keys:
+		if not (k.begins_with("urban_") or k == "civ.bank_sites"):
+			return true
+	return false
+
 ## The card's two buttons. The answer is recorded first, so a failed write still does not ask again. `keys` are the
-## switches the engine offered (`WorldGen.town_rules_offer`), each written on through the ordinary parameter write.
+## rules the engine offered (`WorldGen.town_rules_offer`); Update writes today's default for each (`get_param_info`'s
+## `default`: `true` for every switch, 0.6 for `civ.border_friction`) through the grouped undo (`undo_group.gd`), so
+## the whole update is ONE Edit ▸ Undo step (Ruling JF), then regenerates where a rule needs it (Generate world's own
+## path, which asks first when authored work would be lost). Never writes anything on "Keep as it is".
 func _answer_bank_offer(key: String, yes: bool, keys: PackedStringArray = PackedStringArray(["civ.bank_sites"])) -> void:
 	DccSettings.set_bank_offer_answer(key, "yes" if yes else "no")
 	_close_bank_offer()
 	if not yes:
 		return
-	var ok := true
-	for k in keys:
-		ok = bool(bridge.param_write(k, true).get("ok", false)) and ok
-	if ok:
-		bridge.mark_world_dirty()
-		set_status("hint", ("towns now stand on their river's bank; frozen towns are unchanged" if keys.has("civ.bank_sites") else "markets now stand by their hazards; frozen towns are unchanged"), "accent")
-	else:
-		set_status("hint", "the update could not be applied (the engine refused a switch)", "accent")
+	var why: String = undo_groups.begin(RULES_OFFER_YES, maxi(keys.size(), undo_groups.MAX_MEMBERS))
+	if why == "":
+		for k in keys:
+			var info: Dictionary = bridge.param_info(k)
+			if not info.has("default") or not undo_groups.write_param(k, info["default"]):
+				why = undo_groups.last_reason if undo_groups.last_reason != "" else "no default for %s" % k
+				undo_groups.abort(why)
+				break
+	if why == "":
+		var c: Dictionary = undo_groups.commit()
+		why = "" if bool(c.get("ok", false)) else String(c.get("reason", "the change could not be grouped"))
+	if why != "":
+		set_status("hint", "the update could not be applied: %s" % why, "accent")
+		return
+	bridge.mark_world_dirty()
+	if _rules_need_regenerate(keys):
+		set_status("hint", "the new rules are on; generating the world again (Edit ▸ Undo puts the old rules back)", "accent")
+		var ws: WorldWorkspace = _world_workspace()
+		if ws != null:
+			ws._regenerate_live()
+		return
+	set_status("hint", ("towns now stand on their river's bank; frozen towns are unchanged" if keys.has("civ.bank_sites") else "markets now stand by their hazards; frozen towns are unchanged"), "accent")
 
 ## File ▸ Revert to last save. Throws the in-memory world away and reloads
 ## the file, which is exactly `_load_project` on the current path -- the

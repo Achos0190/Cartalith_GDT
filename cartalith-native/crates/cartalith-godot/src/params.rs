@@ -2302,6 +2302,38 @@ pub fn restore_new_world_rules(p: &mut WorldParams, chosen: &dyn Fn(&str) -> Opt
     changed
 }
 
+/// **The generation rules a save predates** (Ruling JF): every rule row of
+/// [`LOADS_WHEN_ABSENT`] (the boolean rows and [`NUMERIC_RULES`], the rows
+/// [`restore_new_world_rules`] restarts) that `state` carries no value for
+/// ([`saved_without`]). Read once by the loader, so the open world can later be
+/// offered exactly these ([`rules_behind`]). Settings rows are never listed.
+pub fn rules_absent_from(state: &serde_json::Value) -> Vec<&'static str> {
+    LOADS_WHEN_ABSENT
+        .iter()
+        .filter(|&&(k, v)| (matches!(v, Value::Bool(_)) || NUMERIC_RULES.contains(&k)) && saved_without(state, k))
+        .map(|&(k, _)| k)
+        .collect()
+}
+
+/// **Ruling JF (owner, 2026-12-06): the rules an "Update to the new rules"
+/// would write for an old world**, in [`LOADS_WHEN_ABSENT`] order: each key of
+/// `absent` (the save's own [`rules_absent_from`]) whose live value in `p` is
+/// still its load-absent value while [`defaults`] holds another. A rule the
+/// user has since changed by hand, or whose load-absent value is already
+/// today's default (`integrate_drainage`), is not listed. The owner's case:
+/// a save from before Ruling GO loads `civ.border_friction` 0, so a regenerate
+/// drew straight province borders; today's default is 0.6.
+///
+/// Reads only; must never write `p` (the offer changes nothing until clicked).
+pub fn rules_behind(p: &WorldParams, absent: &[&str]) -> Vec<&'static str> {
+    let app = defaults();
+    LOADS_WHEN_ABSENT
+        .iter()
+        .filter(|&&(k, v)| absent.contains(&k) && get(p, k) == Some(v) && get(&app, k) != Some(v))
+        .map(|&(k, _)| k)
+        .collect()
+}
+
 /// **Ruling HN: whether a save's `state` was written before parameter `key`
 /// existed**: it carries no value for it in [`NATIVE_PARAMS_KEY`] (or no such
 /// block at all). [`save_state`] writes every key, so absence means an older

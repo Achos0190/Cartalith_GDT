@@ -121,8 +121,11 @@ func is_open() -> bool:
 ## Open a group named `label` (the Edit menu shows "Undo <label>"). Returns ""
 ## on success or the reason it was refused: a group already open, no engine,
 ## a generate running, or an engine build without `undo_commit_seq` (whose
-## commits the group could then not account for).
-func begin(label: String) -> String:
+## commits the group could then not account for). `cap` is the most members the
+## group may hold (`MAX_MEMBERS` unless a caller says why it needs more: Ruling
+## JF's old-world update writes every rule a save predates, up to the length of
+## `params::LOADS_WHEN_ABSENT`, all parameters, which cost no stack room).
+func begin(label: String, cap: int = MAX_MEMBERS) -> String:
 	if is_open():
 		return "another grouped change is still being applied"
 	var b = _bridge()
@@ -142,6 +145,7 @@ func begin(label: String) -> String:
 		"floor": _tops(),
 		"params": [],
 		"heights": 0,
+		"cap": cap,
 	}
 	return ""
 
@@ -210,11 +214,12 @@ func _note_param(key: String, old, new_value) -> void:
 ## writes becomes ONE undo step. Returns `{ok, reason, members}`; on any
 ## failure the group is rolled back first (`ok` false, `reason` in words):
 ## an edit that cannot be undone (a recorded-only engine row), a member the
-## bounded stacks already evicted, or more than `MAX_MEMBERS` members.
+## bounded stacks already evicted, or more members than `begin`'s `cap` (`MAX_MEMBERS` by default).
 ## A group with no members pushes nothing (`members` 0, `ok` true).
 func commit() -> Dictionary:
 	if not is_open():
 		return {"ok": false, "reason": "no grouped change is open", "members": 0}
+	var cap := int(_open.get("cap", MAX_MEMBERS))
 	var c := _collect()
 	if c.has("error"):
 		return abort(String(c["error"]))
@@ -223,8 +228,8 @@ func commit() -> Dictionary:
 	if n == 0:
 		_open = {}
 		return {"ok": true, "reason": "", "members": 0}
-	if n > MAX_MEMBERS:
-		return abort("%d changes in one step is more than the %d one undo step may hold" % [n, MAX_MEMBERS])
+	if n > cap:
+		return abort("%d changes in one step is more than the %d one undo step may hold" % [n, cap])
 	g["id"] = _next_id
 	_next_id += 1
 	_tag(g, int(g["id"]))

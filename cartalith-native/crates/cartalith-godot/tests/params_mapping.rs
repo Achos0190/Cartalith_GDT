@@ -2105,3 +2105,85 @@ fn peak_auto_is_on_in_the_app_off_when_absent_and_cleared_by_an_override() {
     assert_eq!(params::set(&mut p, "peak_auto", Value::Bool(true)), Outcome::Applied);
     assert!(p.peak_auto);
 }
+
+/// A save's `state` as `save_state` writes it for the app's own defaults, with `drop` taken out of its
+/// native block: the shape a build from before those keys existed wrote (Ruling JF's fixture).
+fn old_save_without(drop: &[&str]) -> serde_json::Value {
+    let mut state = params::save_state(&params::defaults());
+    let block = state.get_mut(params::NATIVE_PARAMS_KEY).and_then(|v| v.as_object_mut()).expect("save_state writes its native block");
+    for k in drop {
+        assert!(block.remove(*k).is_some(), "the fixture's save carried {k} before it was dropped");
+    }
+    state
+}
+
+/// Opens `state` the way the loader does (`apply_saved_state` over the live table), and answers what Ruling JF's
+/// offer would list for it.
+fn offer_for(state: &serde_json::Value) -> (cartalith_engine::WorldParams, Vec<&'static str>) {
+    let mut p = params::defaults();
+    params::apply_saved_state(&mut p, state);
+    let absent = params::rules_absent_from(state);
+    let behind = params::rules_behind(&p, &absent);
+    (p, behind)
+}
+
+/// Protects Ruling JF (owner, 2026-12-06): a save from before Ruling GO opens with `civ.border_friction` 0 (straight
+/// province borders on a regenerate), and the offer names exactly that rule; writing today's default for the listed
+/// rules (what the shell's Update does) leaves nothing to offer. Literals: 0 is GO's load-absent value, 0.6 the
+/// app's default (Ruling GO, research Q7).
+#[test]
+fn an_old_save_without_border_friction_is_offered_it() {
+    let state = old_save_without(&["civ.border_friction"]);
+    assert_eq!(params::rules_absent_from(&state), vec!["civ.border_friction"]);
+    let (mut p, behind) = offer_for(&state);
+    assert_eq!(p.civ.border_friction, 0.0, "the old save loads straight borders");
+    assert_eq!(behind, vec!["civ.border_friction"]);
+    let app = params::defaults();
+    for k in &behind {
+        params::set(&mut p, k, params::get(&app, k).unwrap());
+    }
+    assert_eq!(p.civ.border_friction, 0.6, "Update writes today's default");
+    assert!(params::rules_behind(&p, &params::rules_absent_from(&state)).is_empty(), "nothing left to offer once updated");
+}
+
+/// Protects the offer's conditions, one per branch of `rules_absent_from` and `rules_behind`: a save that carries the
+/// key (an explicit 0 is somebody's answer), a rule the user changed by hand since opening, a rule whose load-absent
+/// value is already today's default (`integrate_drainage` loads on), and a settings row (`civ.garrison_exposure_scale`,
+/// never a rule) are none of them offered; boolean rules are (`civ.city_states`, off when absent, on by default).
+#[test]
+fn the_offer_lists_only_rules_the_save_predates_still_at_their_old_value() {
+    let mut explicit = params::save_state(&params::defaults());
+    explicit[params::NATIVE_PARAMS_KEY]["civ.border_friction"] = serde_json::json!(0.0);
+    let (p, behind) = offer_for(&explicit);
+    assert_eq!(p.civ.border_friction, 0.0);
+    assert!(behind.is_empty(), "an explicit 0 is an answer, not an old save: {behind:?}");
+
+    let state = old_save_without(&["civ.border_friction"]);
+    let (mut p, _) = offer_for(&state);
+    p.civ.border_friction = 0.3;
+    assert!(params::rules_behind(&p, &params::rules_absent_from(&state)).is_empty(), "a value set by hand is kept");
+
+    let state = old_save_without(&["integrate_drainage"]);
+    assert_eq!(params::rules_absent_from(&state), vec!["integrate_drainage"]);
+    assert!(offer_for(&state).1.is_empty(), "integrate_drainage loads on, today's default");
+
+    let state = old_save_without(&["civ.garrison_exposure_scale"]);
+    assert!(params::rules_absent_from(&state).is_empty(), "a setting is never a rule");
+
+    let state = old_save_without(&["civ.border_friction", "civ.city_states"]);
+    assert_eq!(offer_for(&state).1, vec!["civ.border_friction", "civ.city_states"], "LOADS_WHEN_ABSENT order");
+}
+
+/// Protects Ruling JF's "in plain words": the old-world card names each offered rule by its `PARAMS` label
+/// (`get_param_info`), so every rule row of `LOADS_WHEN_ABSENT` must have a row in `PARAMS` with a non-empty label.
+#[test]
+fn every_offered_rule_has_a_label() {
+    let mut all = params::save_state(&params::defaults());
+    all[params::NATIVE_PARAMS_KEY] = serde_json::json!({});
+    let rules = params::rules_absent_from(&all);
+    assert!(rules.contains(&"civ.border_friction") && rules.contains(&"civ.bank_sites"), "{rules:?}");
+    for k in rules {
+        let spec = params::PARAMS.iter().find(|s| s.key == k).unwrap_or_else(|| panic!("{k} has no PARAMS row"));
+        assert!(!spec.label.trim().is_empty(), "{k} has no label");
+    }
+}
