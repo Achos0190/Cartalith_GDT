@@ -2381,6 +2381,27 @@ var _live_kept: Array[Rect2] = []
 ## (seen 2026-12-05 on the phone at x16: a river's name ran through a town's pin). Empty with the switch off.
 var _live_obstacles: Array = []
 var _river_key: Array = []
+## Ruling IT item 2 (rest): `WorldGen.river_name_rows()` by `key`: each river name as the Label tool left it (`text`,
+## `size`, `hidden`). A row of `_river_label_rows` with an entry here is drawn with its text and size, or not at all
+## when hidden. Empty with the switch off.
+var _river_names: Dictionary = {}
+
+## `viewport_host.gd`'s push after every refresh and annotation refresh. Re-lays the river names only when an edit
+## changed what is drawn. Never edits anything.
+func set_river_names(rows: Array) -> void:
+	var by := {}
+	for r: Dictionary in rows:
+		by[String(r.get("key", ""))] = r
+	if by == _river_names:
+		return
+	_river_names = by
+	_river_key = []
+	queue_redraw()
+
+## True when `key` names a river's line label (a row of `_river_label_rows`): the Label tool renames and hides such a
+## name but does not drag it, since it is laid along its river, not at a point. Pure.
+func is_river_label_key(key: String) -> bool:
+	return key != "" and _river_names.has(key)
 
 ## The river names for the region this layer is drawn for (`_visible_local`: during a layer build the build's guard
 ## region, so panning inside it keeps them), on top of the live pass's own result. Only rivers whose run meets that
@@ -2529,8 +2550,12 @@ func _place_river_labels(kept: Array[Rect2], rect: Rect2) -> void:
 		var bb: Rect2 = row["bbox"]
 		if not Rect2(_point_to_screen(bb.position, rect), bb.size * cell_px).grow(cell_px.x).intersects(_visible_local):
 			continue
-		var lb := {"text": String(row.get("name", "")), "size": float(row.get("size", 15.0)), "size_mode": "fixed",
-			"tracking_em": float(row.get("tracking_em", 0.0))}
+		## Ruling IT item 2 (rest): the Label tool's rename, size and hide over this river's name.
+		var ed: Dictionary = _river_names.get(String(row.get("key", "")), {})
+		if bool(ed.get("hidden", false)):
+			continue
+		var lb := {"text": String(ed.get("text", row.get("name", ""))), "size": float(ed.get("size", row.get("size", 15.0))),
+			"size_mode": "fixed", "tracking_em": float(row.get("tracking_em", 0.0))}
 		var text: String = lb["text"]
 		if text.is_empty():
 			continue
@@ -2564,7 +2589,7 @@ func _place_river_labels(kept: Array[Rect2], rect: Rect2) -> void:
 			if clash:
 				continue
 			taken.append_array(boxes)
-			_river_glyphs.append({"row": row, "font_px": font_px, "lu": lu, "glyphs": g})
+			_river_glyphs.append({"row": row, "text": text, "font_px": font_px, "lu": lu, "glyphs": g, "boxes": boxes})
 			break
 
 ## The drawn stretches of one river row that this zoom shows (`ranks` at most `share`; every point when the row has no
@@ -2610,7 +2635,7 @@ func _draw_river_labels(rect: Rect2) -> void:
 	_ensure_river_labels(rect)
 	for e: Dictionary in _river_glyphs:
 		var row: Dictionary = e["row"]
-		var text := String(row["name"])
+		var text := String(e["text"])   ## as laid: the generated name, or the Label tool's rename
 		var font := _label_font_for(row)
 		var font_px: int = e["font_px"]
 		var lu: float = e["lu"]
@@ -2657,8 +2682,29 @@ func generated_label_key_at(gx: float, gy: float) -> String:
 		return String(_labels[i]["key"]) if (_labels[i] as Dictionary).has("key") else ""
 	## Ruling IN item 4: a town plan's title is the settlement's name drawn large where the plan replaced the pin, so it is
 	## the same row (`town_title_key_at`), above the pins' names.
+	## Ruling IT item 2 (rest): a river's name, drawn above the labels' layer along its run, answers by its glyphs' boxes.
+	var rk := river_label_key_at(gx, gy)
+	if rk != "":
+		return rk
 	var tk := town_title_key_at(gx, gy)
 	return tk if tk != "" else pin_name_key_at(gx, gy)
+
+## Ruling IT item 2 (rest): the `key` of the river name this view DRAWS under grid point `(gx, gy)` (`_river_glyphs`, each
+## glyph's square as laid), or `""`. The same 8 dp touch slack as `pin_name_key_at`. Must never draw or select.
+func river_label_key_at(gx: float, gy: float) -> String:
+	if _river_glyphs.is_empty():
+		return ""
+	var rect := _displayed_rect()
+	if rect.size.x <= 0.0:
+		return ""
+	var p := _point_to_screen(Vector2(gx, gy), rect)
+	var pad := 8.0 * (DccTheme.phone_scale() if DccTheme.is_phone() else 1.0) if DccTheme.is_touch() else 0.0
+	var pad_local := pad / maxf(_camera_zoom, 0.0001)
+	for e: Dictionary in _river_glyphs:
+		for b: Rect2 in e["boxes"]:
+			if b.grow(pad_local).has_point(p):
+				return String((e["row"] as Dictionary).get("key", ""))
+	return ""
 
 ## Ruling IF: the `key` (`settlement_name_rows`) of the settlement name drawn under grid point `(gx, gy)`, or `""`. It
 ## tests the box each name was drawn in: the front set's placement plan (`_settlement_plan_step`'s entries, in this

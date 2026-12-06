@@ -115,6 +115,15 @@ pub const SECTIONS: &[SectionDef] = &[
     SectionDef { key: "Rivers", label: "Rivers", templates: &[("River {name}", 40.0), ("The {name}", 35.0), ("{name} River", 25.0)], decorate_kind: None },
     SectionDef { key: "Cliffs", label: "Cliffs", templates: &[("{name} Cliffs", 50.0), ("The {name} Scarp", 30.0), ("{name} Bluff", 20.0)], decorate_kind: None },
     SectionDef { key: "Holy sites", label: "Holy sites", templates: &[("The Shrine of {name}", 30.0), ("{name} Temple", 30.0), ("{name} Sanctuary", 20.0), ("The {name} Grove", 20.0)], decorate_kind: None },
+    // Ruling IW Q11 (2026-12-05): a raised temple is labelled Temple, Abbey or Monastery by its faith's institution
+    // (`landmark::raised_kinds::TempleMode`), so each reads as its own kind; with a pilgrimage site, four sections of their
+    // own (owner, 2026-12-06: "update the name generator and its template for the new additions"), routed by
+    // [`section_for_landmark`]. The templates and weights are labelled judgements in the pattern of the sections above:
+    // the kind's word after the stem most often, an "of" form, one older or plainer form.
+    SectionDef { key: "Temples", label: "Temples", templates: &[("{name} Temple", 50.0), ("The Temple of {name}", 30.0), ("{name} Precinct", 20.0)], decorate_kind: None },
+    SectionDef { key: "Abbeys", label: "Abbeys and priories", templates: &[("{name} Abbey", 55.0), ("The Abbey of {name}", 25.0), ("{name} Priory", 20.0)], decorate_kind: None },
+    SectionDef { key: "Monasteries", label: "Monasteries", templates: &[("{name} Monastery", 55.0), ("The Monastery of {name}", 25.0), ("{name} Cloister", 20.0)], decorate_kind: None },
+    SectionDef { key: "Pilgrimage sites", label: "Pilgrimage sites", templates: &[("The Pilgrim Shrine of {name}", 40.0), ("{name} Pilgrimage", 30.0), ("The Holy Way of {name}", 30.0)], decorate_kind: None },
     SectionDef { key: "Seas", label: "Seas and oceans", templates: &[("The {name} Sea", 60.0), ("{name} Ocean", 25.0), ("The {name} Deep", 15.0)], decorate_kind: None },
     SectionDef { key: "Islands", label: "Islands", templates: &[("{name} Isle", 40.0), ("{name} Island", 40.0), ("The {name} Skerries", 20.0)], decorate_kind: None },
     SectionDef { key: "Forests", label: "Forests and groves", templates: &[("The {name} Wood", 40.0), ("{name} Forest", 40.0), ("{name} Weald", 20.0)], decorate_kind: None },
@@ -130,7 +139,10 @@ pub const SECTIONS: &[SectionDef] = &[
     // Ruling IW Q8 (2026-12-05): a tomb's name reads as a person's, so its own section; the weights are a labelled
     // judgement (`CULTURAL_LANDMARKS_DESIGN.md` section 4).
     SectionDef { key: "Tombs", label: "Tombs", templates: &[("Tomb of {name}", 50.0), ("{name} Barrow", 30.0), ("The {name} Mound", 20.0)], decorate_kind: None },
-    SectionDef { key: "Monuments", label: "Monuments and rock formations", templates: &[("The {name} Stone", 40.0), ("{name} Monument", 30.0), ("The {name} Spire", 30.0)], decorate_kind: None },
+    SectionDef { key: "Monuments", label: "Rock formations and standing stones", templates: &[("The {name} Stone", 40.0), ("{name} Monument", 30.0), ("The {name} Spire", 30.0)], decorate_kind: None },
+    // Ruling IW Q4: a monument raised to a battle's victor is not a rock formation (which keeps `Monuments`, its key stable
+    // for saved styles), so it takes its own section; a commemorated figure decorates it ("{name}" is the figure).
+    SectionDef { key: "Memorials", label: "Battle monuments and memorials", templates: &[("{name} Monument", 50.0), ("The {name} Memorial", 30.0), ("The {name} Cairn", 20.0)], decorate_kind: None },
     SectionDef { key: "Harbours", label: "Harbours and portages", templates: &[("{name} Harbour", 60.0), ("{name} Landing", 40.0)], decorate_kind: None },
     SectionDef { key: "Inns", label: "Inns, taverns and camps", templates: &[("The {name} Arms", 40.0), ("The {name} Inn", 40.0), ("The Sleeping {name}", 20.0)], decorate_kind: None },
     SectionDef { key: "Markets", label: "Markets, guilds and depots", templates: &[("{name} Market", 50.0), ("{name} Exchange", 30.0), ("{name} Depot", 20.0)], decorate_kind: None },
@@ -173,6 +185,21 @@ pub fn section_for_kind(kind: &str) -> &'static str {
         "battlefield" | "battlefield_historic" => "Battlefields",
         "hazard" | "rockfall" | "wildlife" => "Hazards",
         _ => "Landmarks",
+    }
+}
+
+/// The section a generated landmark's name is drawn from with Ruling IW's cultural kinds on (`landmark_cultural_kinds`):
+/// [`section_for_kind`], except that a raised temple takes `Abbeys` or `Monasteries` by its placement label (`Landmark::label`,
+/// Q11) and `Temples` otherwise, a pilgrimage site `Pilgrimage sites` and a battle monument `Memorials`. With the switch off
+/// the caller keeps [`section_for_kind`], so a world saved before these sections names its landmarks as it did.
+pub fn section_for_landmark(kind: &str, label: Option<&str>) -> &'static str {
+    match (kind, label) {
+        ("temple", Some("Abbey")) => "Abbeys",
+        ("temple", Some("Monastery")) => "Monasteries",
+        ("temple", _) => "Temples",
+        ("pilgrimage_site", _) => "Pilgrimage sites",
+        ("monument", _) => "Memorials",
+        _ => section_for_kind(kind),
     }
 }
 
@@ -1102,6 +1129,21 @@ a,b\n";
         assert_eq!(section_for_kind("cliff"), "Cliffs");
         assert_eq!(section_for_kind("shrine"), "Holy sites");
         assert_eq!(section_for_kind("custom-x-0123abcd"), "Landmarks");
+        // Ruling IW's kinds with the cultural switch on (owner, 2026-12-06): each its own section, all real.
+        assert_eq!(section_for_landmark("temple", None), "Temples");
+        assert_eq!(section_for_landmark("temple", Some("Abbey")), "Abbeys");
+        assert_eq!(section_for_landmark("temple", Some("Monastery")), "Monasteries");
+        assert_eq!(section_for_landmark("pilgrimage_site", None), "Pilgrimage sites");
+        assert_eq!(section_for_landmark("monument", None), "Memorials");
+        assert_eq!(section_for_landmark("tomb", None), "Tombs");
+        assert_eq!(section_for_landmark("rock_formation", None), "Monuments", "a rock formation keeps its section");
+        assert_eq!(section_for_landmark("shrine", None), "Holy sites");
+        for k in crate::landmark::kinds() {
+            assert!(section_def(section_for_landmark(k.key, None)).is_some(), "{}", k.key);
+        }
+        for l in ["Abbey", "Monastery"] {
+            assert!(section_def(section_for_landmark("temple", Some(l))).is_some(), "{l}");
+        }
         // Every landmark-run kind lands in a named section, never the catch-all.
         for k in crate::landmark::kinds() {
             assert!(section_def(section_for_kind(k.key)).is_some(), "{}", k.key);

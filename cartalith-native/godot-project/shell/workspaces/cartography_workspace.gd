@@ -1991,7 +1991,8 @@ func _on_label_click(gx: float, gy: float) -> void:
 			var fresh := ak != _auto_sel
 			bridge.label_select(-1)
 			_auto_sel = ak
-			_auto_drag = true
+			## Ruling IT item 2 (rest): a river's name is laid along its river, so it is renamed and hidden but not dragged.
+			_auto_drag = not app.viewport.overlay.is_river_label_key(ak)
 			_label_drag_mode = DragMode.NONE
 			_label_drag_index = -1
 			app.viewport.tool_overlay.set_handles([])

@@ -1,0 +1,46 @@
+CENSUS phone ON x1 zoom=3.467 gen=42 hidden=5 point=30 point_hidden=4 shifted=25 rivers=0
+DIGEST phone ON x1 dfdf8a5e2c40f405
+ok    ON x1: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x1: no drawn point label covers a pin or icon  -- 0
+ok    ON x1: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x1: no river glyph lands on a drawn label  -- 0
+ok    ON x1: no river glyph lands on a pin or icon  -- 0
+CENSUS phone OFF x1 zoom=3.467 gen=42 hidden=2 point=30 point_hidden=1 shifted=0 rivers=0
+DIGEST phone OFF x1 39d2911578f412ec
+ok    OFF x1: no row moved and no river named  -- shifted 0 rivers 0
+CENSUS phone ON x4 zoom=13.867 gen=128 hidden=3 point=112 point_hidden=2 shifted=110 rivers=0
+DIGEST phone ON x4 5cb873ff1ef828ba
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+CENSUS phone OFF x4 zoom=13.867 gen=128 hidden=6 point=112 point_hidden=5 shifted=0 rivers=0
+DIGEST phone OFF x4 f03c98d173fbb2d7
+ok    OFF x4: no row moved and no river named  -- shifted 0 rivers 0
+CENSUS phone ON x16 zoom=55.467 gen=128 hidden=10 point=112 point_hidden=1 shifted=111 rivers=2
+DIGEST phone ON x16 7d73cbf74ec8fb97
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 9.61 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+CENSUS phone OFF x16 zoom=55.467 gen=128 hidden=11 point=112 point_hidden=2 shifted=0 rivers=0
+DIGEST phone OFF x16 e5ad5710ab74f097
+ok    OFF x16: no row moved and no river named  -- shifted 0 rivers 0
+CENSUS phone_view ON x4 zoom=13.867 gen=128 hidden=3 point=112 point_hidden=2 shifted=110 rivers=1
+DIGEST phone_view ON x4 fae0449b6df5dfd5
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 15.92 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+CENSUS phone_view ON x16 zoom=55.467 gen=128 hidden=10 point=112 point_hidden=1 shifted=111 rivers=1
+DIGEST phone_view ON x16 530de9019af8a730
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 8.88 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+ok    ON named at least one river at some zoom  -- 4
+ok    ON moved at least one point label to a candidate place  -- 467

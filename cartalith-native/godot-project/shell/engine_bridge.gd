@@ -1651,6 +1651,14 @@ func river_label_lines() -> Array:
 		return []
 	return world_gen.river_label_lines()
 
+## Ruling IT item 2 (rest): each river name `river_label_lines` filed, as the Label tool left it (`{key, text, size, hidden,
+## edited}`, `WorldGen::river_name_rows`); no trace, so it is re-read after every label edit. Empty mid-generation or
+## against an older binary.
+func river_name_rows() -> Array:
+	if generating or not _has("river_name_rows"):
+		return []
+	return world_gen.river_name_rows()
+
 ## Whether `labels_follow_lines` (Ruling IT item 2, an internal switch) is on for this world: `false` mid-generation, on an
 ## older binary, or for a save without the key (it loads off). Read by `map_overlay.gd`'s label pass through
 ## `viewport_host.gd::refresh`.

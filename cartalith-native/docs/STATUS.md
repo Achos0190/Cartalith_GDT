@@ -458,7 +458,29 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   median of 6.8 / 6.9 / 9.8 ms at x1 / x4 / x16 on the desktop with the switch on, against 0.9 / 1.7 / 1.7 ms off (five
   forced passes each, ranges in the evidence, other lanes running). With the switch off every label row's text, class,
   hidden flag and box digests equal to the tree before the change (`6c58e9ec`) on desktop and phone at x1, x4 and x16,
-  and the map area of the frames is pixel-identical. Left (`OUTSTANDING_WORK.md`): names from the owning culture's style, renaming and hiding river names, ridges.
+  and the map area of the frames is pixel-identical. Left (`OUTSTANDING_WORK.md`): ridges, lakes' long-axis labels.
+- **River names in their culture's style, and renamed or hidden with the Label tool (the rest of Ruling IT item 2 and
+  Ruling IU item 9, 2026-12-06; same switch, `labels_follow_lines`).** With the switch on a river is named in the name
+  style of the faction holding the most of its course, the lowest id on a tie, a river no faction holds keeping the
+  world's style (`name_style_bridge.rs` `river_owner`, `river_style_names`; most of the course rather than the mouth
+  because a run's last cell is the sea or its trunk's); the same name in Inspect, `get_rivers` and on the map. Measured
+  on three New World worlds (2048 x 1311): 80 of 134, 88 of 123 and 108 of 139 named rivers change name with the switch.
+  Every river name the line labels lay is a row the override store accepts (`LabelBridge::rivers`, keyed by
+  `auto_key` at the mouth cell; `river_name_rows` re-read on every annotation refresh): a click on its glyphs selects it
+  (`map_overlay.gd` `river_label_key_at`), the form renames it, resizes it and hides it, each one undo step, and it
+  is saved with the labels and survives a reopen; it is not dragged (it is laid along its river: moving it along the
+  river is not built). A name re-keyed by a culture change keeps its edit (re-filed by head and mouth). Real input on
+  desktop and phone (`tools/river_names_drive.gd`, edit and reopen, 30 + 10 / 30 + 11 checks green); with the switch
+  off the label digests equal `origin/main` (`60788c1d`) at x1, x4 and x16 on desktop and phone
+  (`tools/line_labels_drive.gd`). Seven Rust and five shell mutants killed (`tools/river_names_mutants.py`). Evidence
+  `docs/evidence/river-names-2026-12-06/`.
+- **Name-style sections for the new generated names (owner, 2026-12-06).** `name_style::SECTIONS` gains `Temples`,
+  `Abbeys`, `Monasteries`, `Pilgrimage sites` (Ruling IW Q11: each label its own kind) and `Memorials` (a battle monument,
+  which shared `Monuments` with the rock formations; that key is kept, relabelled "Rock formations and standing
+  stones"), each with built-in templates; `Tombs` and `Rivers` were there. With `landmark_cultural_kinds` on a landmark
+  takes its section through `section_for_landmark` (an Abbey or a Monastery by its placement label); off, the sections
+  it always had. No key renamed, so saved styles import as before; **Export template** lists the new sections
+  (`_namestyles_probe.gd`; the exported CSV is in the evidence folder).
 - **Pins.** A CARTO pin palette places any pin kind by hand (Ruling FD, PP-1 to PP-7), including custom pins from the
   asset library (Ruling FP); marker style pins, circles, icon pins or painted pins; landmark, POI, sample and icon pins
   size by the same law as settlement pins (see "Pin size law").

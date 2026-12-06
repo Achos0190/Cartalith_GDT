@@ -174,14 +174,57 @@ pub(crate) fn feature_seed(world_seed: i32, a: usize, b: usize) -> u32 {
 /// One name per feature, in order: each from its own stream (so a feature's name does not depend on how many
 /// features precede it), made unique across the list.
 pub(crate) fn names_for(style: &NameStyle, items: &[(u32, &str)]) -> Vec<String> {
+    names_for_each(&items.iter().map(|&(seed, section)| (style, seed, section)).collect::<Vec<_>>())
+}
+
+/// [`names_for`] with a style per feature (Ruling IT item 2: each river in the style of the culture that holds it).
+/// Same streams and the same uniqueness across the whole list, so with one style throughout it is [`names_for`] exactly.
+pub(crate) fn names_for_each(items: &[(&NameStyle, u32, &str)]) -> Vec<String> {
     let mut seen = BTreeSet::new();
     items
         .iter()
-        .map(|(seed, section)| {
+        .map(|(style, seed, section)| {
             let mut rng = cartalith_rng::Mulberry32::new(*seed);
             style.feature_name(&mut rng, section, &mut seen)
         })
         .collect()
+}
+
+/// Ruling IT item 2 (rest of Ruling IU item 9): the faction whose culture names a river, from `territory` (`civ.territory`,
+/// `0` unowned, one entry per cell of a `gw` x `gh` grid) over the run's own points (`River::pts`, cell centres): the faction
+/// holding **the most of its cells**, the lowest id on a tie; `None` when no point stands on a held cell.
+///
+/// **Why most of its length and not its mouth** (the brief offered both): a run's last point is the sea, a lake shore or
+/// the cell where it joins its trunk, which belongs to the trunk, so the mouth cell is unheld or another river's far more
+/// often than the run's own course; and a river is named by the people who live along it, so a long river that only
+/// reaches the coast through a neighbour's strip keeps the name of the realm it crosses. A plurality also moves with one
+/// border cell only when the counts were tied. Labelled judgement. Must never read a point outside the grid (skipped).
+pub(crate) fn river_owner(pts: &[(f64, f64)], territory: &[i32], gw: usize, gh: usize) -> Option<i32> {
+    if territory.len() != gw * gh {
+        return None;
+    }
+    let mut by: BTreeMap<i32, usize> = BTreeMap::new();
+    for &(x, y) in pts {
+        if !(x >= 0.0 && y >= 0.0) {
+            continue;
+        }
+        let (cx, cy) = (x as usize, y as usize);
+        if cx >= gw || cy >= gh {
+            continue;
+        }
+        let f = territory[cy * gw + cx];
+        if f > 0 {
+            *by.entry(f).or_insert(0) += 1;
+        }
+    }
+    // Ascending ids and a strict `>`: the lowest id wins a tie.
+    let mut best: Option<(i32, usize)> = None;
+    for (f, n) in by {
+        if best.is_none_or(|(_, b)| n > b) {
+            best = Some((f, n));
+        }
+    }
+    best.map(|(f, _)| f)
 }
 
 /// The result of [`rename_all`], for the shell's summary line.
@@ -497,15 +540,43 @@ impl WorldGen {
 }
 
 impl WorldGen {
-    /// The names of `rivers` when `name_unnamed_kinds` is on (else `None`): one per river, in order, from the
-    /// world's style, each seeded by the river's own head and mouth cells.
+    /// The names of `rivers` when `name_unnamed_kinds` is on (else `None`): one per river, in order, each seeded by the
+    /// river's own head and mouth cells. From the world's style, or, with `labels_follow_lines` on (Ruling IT item 2, the
+    /// rest of Ruling IU item 9), from the culture of the faction that holds most of the river's course ([`river_owner`]),
+    /// a river no faction holds keeping the world's style. The same name everywhere it is read (`get_rivers`, `river_at`,
+    /// the line labels). Derived, never saved: a save without the switch reads it off and names as before; a river the
+    /// user renamed keeps its name through the label override (`LabelBridge::rivers`).
     pub(crate) fn river_style_names(&self, rivers: &[cartalith_hydrology::River]) -> Option<Vec<String>> {
         if !self.params.name_unnamed_kinds {
             return None;
         }
-        let st = self.name_styles.feature_style();
-        let items: Vec<(u32, &str)> = rivers.iter().map(|r| (feature_seed(self.seed, r.head as usize, r.mouth as usize), "Rivers")).collect();
-        Some(names_for(&st, &items))
+        let world = self.name_styles.feature_style();
+        let owners: Vec<Option<i32>> = match self.civ.as_ref().filter(|_| self.params.labels_follow_lines) {
+            Some(civ) => {
+                let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
+                rivers.iter().map(|r| river_owner(&r.pts, &civ.territory, gw, gh)).collect()
+            }
+            None => vec![None; rivers.len()],
+        };
+        // One style per faction that owns a river: its roster culture, a library style through the world's copies.
+        let mut styles: BTreeMap<i32, NameStyle> = BTreeMap::new();
+        if let Some(civ) = self.civ.as_ref() {
+            let cultures = civ.faction_roster.cultures();
+            for &f in owners.iter().flatten() {
+                styles.entry(f).or_insert_with(|| {
+                    let key = cultures.get(f as usize).copied().unwrap_or("");
+                    self.name_styles
+                        .resolve(key)
+                        .unwrap_or_else(|| name_style::culture_as_style(cartalith_civ::civ_faction_culture(&cultures, f)))
+                });
+            }
+        }
+        let items: Vec<(&NameStyle, u32, &str)> = rivers
+            .iter()
+            .zip(&owners)
+            .map(|(r, o)| (o.and_then(|f| styles.get(&f)).unwrap_or(&world), feature_seed(self.seed, r.head as usize, r.mouth as usize), "Rivers"))
+            .collect();
+        Some(names_for_each(&items))
     }
 
     /// `landmark key -> style name` for every placed landmark whose kind has a name-style section, when
@@ -517,7 +588,13 @@ impl WorldGen {
         }
         let Some(run) = self.landmark_store.last.as_ref() else { return out };
         let st = self.name_styles.feature_style();
-        let items: Vec<(u32, &str)> = run.landmarks.iter().map(|l| (feature_seed(self.seed, l.x as usize, l.y as usize), name_style::section_for_kind(&l.kind))).collect();
+        // Owner, 2026-12-06: with Ruling IW's cultural kinds on, a Temple, Abbey, Monastery, pilgrimage site and battle
+        // monument each take their own section (`name_style::section_for_landmark`); off, the sections they always had.
+        let cultural = self.params.landmark_cultural_kinds;
+        let section = |l: &cartalith_civ::landmark::Landmark| {
+            if cultural { name_style::section_for_landmark(&l.kind, l.label.as_deref()) } else { name_style::section_for_kind(&l.kind) }
+        };
+        let items: Vec<(u32, &str)> = run.landmarks.iter().map(|l| (feature_seed(self.seed, l.x as usize, l.y as usize), section(l))).collect();
         for (l, n) in run.landmarks.iter().zip(names_for(&st, &items)) {
             // Ruling IW: a landmark that commemorates a figure (a Tomb's founder, Q8's `Tombs` section;
             // a Monument's battle) takes that figure as its stem, decorated by its section from its own
@@ -525,7 +602,7 @@ impl WorldGen {
             let n = match l.figure.as_deref().map(str::trim).filter(|f| !f.is_empty()) {
                 Some(f) => {
                     let mut rng = cartalith_rng::Mulberry32::new(feature_seed(self.seed, l.x, l.y));
-                    st.decorate(f, name_style::section_for_kind(&l.kind), &mut rng)
+                    st.decorate(f, section(l), &mut rng)
                 }
                 None => n,
             };
@@ -708,5 +785,39 @@ Land of {name},1
         assert_eq!(a[2], b[0]);
         assert_eq!(a[1], b[1]);
         assert_ne!(feature_seed(1, 0, 0), 0);
+    }
+
+    /// Protects Ruling IT item 2's culture choice (`river_owner`): the faction holding the most of a river's cells names
+    /// it, not the one at its mouth; the lowest id wins a tie; unheld cells and points off the grid count for nothing; a
+    /// grid of the wrong size answers `None` rather than reading out of bounds.
+    #[test]
+    fn a_river_belongs_to_the_faction_holding_most_of_its_course() {
+        // A 6 x 1 strip: faction 2 holds cells 0..=3, faction 5 cells 4..=5 (the mouth end), cell 5 the sea would be 0.
+        let terr = [2, 2, 2, 2, 5, 0];
+        let run = |xs: &[f64]| xs.iter().map(|&x| (x + 0.5, 0.5)).collect::<Vec<_>>();
+        assert_eq!(river_owner(&run(&[0.0, 1.0, 2.0, 3.0, 4.0, 5.0]), &terr, 6, 1), Some(2), "most of the course, not the mouth");
+        assert_eq!(river_owner(&run(&[3.0, 4.0]), &terr, 6, 1), Some(2), "a tie goes to the lower id");
+        assert_eq!(river_owner(&run(&[4.0, 4.0, 3.0]), &terr, 6, 1), Some(5), "a plurality of 2 to 1");
+        assert_eq!(river_owner(&run(&[5.0]), &terr, 6, 1), None, "an unheld run has no owner");
+        assert_eq!(river_owner(&[(-1.0, 0.5), (9.5, 0.5), (0.5, 3.5)], &terr, 6, 1), None, "off-grid points are skipped");
+        assert_eq!(river_owner(&run(&[0.0]), &terr, 5, 1), None, "a territory of the wrong size is not read");
+    }
+
+    /// Protects: `names_for_each` with one style throughout is `names_for` exactly (the switch-off path names as before),
+    /// and a feature given another style is named from that style while the rest keep theirs.
+    #[test]
+    fn a_style_per_feature_names_each_from_its_own_and_one_style_is_unchanged() {
+        let world = name_style::culture_as_style(&cartalith_civ::CIV_CULTURES[0]);
+        let other = zo_style();
+        let items = [(11u32, "Rivers"), (22, "Rivers"), (33, "Rivers")];
+        let one: Vec<(&NameStyle, u32, &str)> = items.iter().map(|&(s, k)| (&world, s, k)).collect();
+        assert_eq!(names_for_each(&one), names_for(&world, &items));
+        let mixed = [(&world, 11u32, "Rivers"), (&other, 22, "Rivers"), (&world, 33, "Rivers")];
+        let a = names_for(&world, &items);
+        let b = names_for_each(&mixed);
+        assert_eq!((b[0].as_str(), b[2].as_str()), (a[0].as_str(), a[2].as_str()));
+        assert_ne!(b[1], a[1]);
+        // The Zo style has no `[Rivers]` section, so its stem (one of six `Z_` syllables) takes the default river form.
+        assert!(["Zo", "Zu", "Za", "Ze", "Zi", "Zy"].iter().any(|z| b[1].split(' ').any(|w| w == *z)), "the second river is named in the Zo style: {}", b[1]);
     }
 }

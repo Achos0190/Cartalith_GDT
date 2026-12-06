@@ -41,8 +41,13 @@ impl WorldGen {
     /// not draw (`parallel_of`, no `widths`) and one whose least rank is above
     /// [`RIVER_LABEL_MAJOR_U`]. Read-only; one network trace per call, so the
     /// shell asks once per world (`viewport_host.gd::refresh`).
+    ///
+    /// Each row also carries `key`, the river's [`crate::label_bridge::auto_key`] (Ruling IT item 2, the rest of Ruling
+    /// IU item 9): this call files every returned river as a row of `LabelBridge::rivers`, so the Label tool can rename
+    /// and hide it through `auto_label_set` like any generated label; [`Self::river_name_rows`] answers the edits without
+    /// a second trace. `name` here is always the generated one. Writes nothing else.
     #[func]
-    fn river_label_lines(&self) -> Array<VarDictionary> {
+    fn river_label_lines(&mut self) -> Array<VarDictionary> {
         if !self.params.labels_follow_lines {
             return Array::new();
         }
@@ -53,6 +58,7 @@ impl WorldGen {
         let t = self.labels.as_ref().map_or(cartalith_civ::labels::LABEL_TYPOGRAPHY_DEFAULTS[LabelClass::Water.index()], |b| b.typography[LabelClass::Water.index()]);
         let (halo_em, tracking_em) = super::generate::class_multipliers(&t);
         let mut out = Array::new();
+        let mut rows: Vec<((u32, u32), cartalith_civ::labels::MapLabel)> = Vec::new();
         for ((r, dr), name) in rivers.iter().zip(draws.iter()).zip(names.iter()) {
             if name.is_empty() || dr.parallel_of.is_some() || dr.widths.is_none() || dr.rp.len() < 2 {
                 continue;
@@ -62,7 +68,17 @@ impl WorldGen {
             if dr.ranks.len() == dr.rp.len() && least > RIVER_LABEL_MAJOR_U {
                 continue;
             }
+            // The row the Label tool edits: a water-class label at the mouth cell's centre, the run's type spec, `Fixed`
+            // as the line labels draw it (`map_overlay.gd::_place_river_labels`), so the form's size is the drawn one.
+            let (mx, my) = (r.mouth % self.gw.max(1) as u32, r.mouth / self.gw.max(1) as u32);
+            let mut lb = cartalith_civ::labels::MapLabel::new(mx as f64 + cartalith_civ::labels::CELL_CENTRE, my as f64 + cartalith_civ::labels::CELL_CENTRE, name.clone());
+            lb.class = LabelClass::Water;
+            lb.size = t.size;
+            lb.size_mode = cartalith_civ::labels::LabelSizeMode::Fixed;
+            lb.color = Some(t.ink.to_string());
             let mut d = VarDictionary::new();
+            d.set("key", crate::label_bridge::auto_key(&lb).as_str());
+            rows.push(((r.head, r.mouth), lb));
             d.set("name", name.as_str());
             d.set("points", &dr.rp.iter().map(|&(x, y)| Vector2::new(x as f32, y as f32)).collect::<PackedVector2Array>());
             if dr.ranks.len() == dr.rp.len() {
@@ -77,7 +93,30 @@ impl WorldGen {
             d.set("tracking_em", tracking_em);
             out.push(&d);
         }
+        if let Some(b) = self.labels.as_mut() {
+            b.remember_rivers(rows);
+        }
         out
+    }
+
+    /// Ruling IT item 2 (rest): every river name [`Self::river_label_lines`] last filed, as the Label tool left it:
+    /// `{key, text, size, hidden, edited}`, the user's override applied. No trace, so the shell re-reads it after every
+    /// label edit, undo and reopen (`viewport_host.gd::refresh_annotations`). Empty with `labels_follow_lines` off or
+    /// before the first `river_label_lines`. Never edits anything.
+    #[func]
+    fn river_name_rows(&self) -> Array<VarDictionary> {
+        let Some(b) = self.labels.as_ref() else { return Array::new() };
+        b.river_names()
+            .map(|(key, lb, hidden, edited)| {
+                let mut d = VarDictionary::new();
+                d.set("key", key.as_str());
+                d.set("text", lb.name.as_str());
+                d.set("size", lb.size);
+                d.set("hidden", hidden);
+                d.set("edited", edited);
+                d
+            })
+            .collect()
     }
 
     /// The share `f` of the drawn river network the zoom shows at `ppc` screen

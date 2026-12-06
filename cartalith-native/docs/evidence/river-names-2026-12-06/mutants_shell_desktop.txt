@@ -1,0 +1,5 @@
+river_unpicked           KILLED by FAIL  V1 a click on a river name's glyph selects it  -- selected '', wanted 'water|The Ulaavenlorshallows|628.
+river_ignores_rename     KILLED by FAIL  V3b ... and the river is drawn with the new name  -- The Brenkarskstrand
+river_ignores_hidden     KILLED by FAIL  V6b ... and the river's name is not drawn
+river_names_not_reread   KILLED by FAIL  V3b ... and the river is drawn with the new name  -- The Impcasforum
+river_dragged            KILLED by FAIL  V8 a drag on a river's name does not move its label

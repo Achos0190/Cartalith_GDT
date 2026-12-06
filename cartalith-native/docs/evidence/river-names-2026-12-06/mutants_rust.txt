@@ -1,0 +1,8 @@
+python -I cartalith-native/tools/river_names_mutants.py rust C:/cw/rivname/cartalith-native C:/cw/rivname_target   (2026-12-06)
+owner_tie_high           KILLED by a_river_belongs_to_the_faction_holding_most_of_its_course
+owner_counts_unheld      KILLED by a_river_belongs_to_the_faction_holding_most_of_its_course
+each_ignores_style       KILLED by a_style_per_feature_names_each_from_its_own_and_one_style_is_unchanged
+rivers_no_refile         KILLED by a_river_name_takes_an_edit_and_keeps_it_across_a_rebuild
+rivers_not_a_base        KILLED by a_river_name_takes_an_edit_and_keeps_it_across_a_rebuild
+abbey_as_temple          KILLED by every_pin_kind_has_a_real_section
+monument_as_rock         KILLED by every_pin_kind_has_a_real_section

@@ -213,6 +213,16 @@ func _ready() -> void:
 	var back := FileAccess.get_file_as_string("user://ns_probe_template.csv")
 	var pr: Dictionary = bridge.ns_parse(back, false)
 	_check("the exported template imports clean and unchanged", bool(pr.get("ok", false)) and int(pr.get("errors", -1)) == 0 and String(pr["csv"]) == tpl)
+	## Owner, 2026-12-06 ("update the name generator and its template for the new additions"): the template lists the
+	## sections the new generated names draw from (Ruling IW's kinds, the rivers), each with its built-in templates.
+	for sec in ["[Rivers]", "[Temples]", "[Abbeys]", "[Monasteries]", "[Pilgrimage sites]", "[Tombs]", "[Memorials]", "[Monuments]", "[Holy sites]"]:
+		_check("the template lists %s" % sec, tpl.contains(sec + "
+"))
+	_check("... with their built-in templates", tpl.contains("{name} Abbey,") and tpl.contains("{name} Monastery,") and tpl.contains("{name} Monument,"))
+	if _out != "":
+		var tf := FileAccess.open(_out.path_join("export_template_highland.csv"), FileAccess.WRITE)
+		tf.store_string(tpl)
+		tf.close()
 	await _shot("window_end")
 	print("NS RESULT %d checks, %d failed (%s)" % [_checks, _fails, _form])
 	get_tree().quit(1 if _fails > 0 else 0)

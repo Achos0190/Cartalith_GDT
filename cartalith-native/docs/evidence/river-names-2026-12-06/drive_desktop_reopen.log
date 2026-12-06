@@ -1,0 +1,14 @@
+completed 
+form desktop canvas (1600.0, 900.0) touch=false phase=reopen
+ok    setup: the edit phase left its state
+ok    boot: the welcome card shows Continue without a world
+ok    R1a the welcome card lists the saved world  -- world_95335
+ok    R1 the saved world is open again  -- C:/cw/rivname_root/worlds/world_95335.ctl
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+ok    R1 the renamed river's row is there with the new name  -- { "key": "water|The Imparcnovgalica|1673.50|1310.50", "text": "Quillwater", "size": 15.0, "hidden": false, "edited": true }
+ok    R2 ... and shown
+   'Quillwater' drawn at (821.96, 563.5166), in view
+ok    R3 ... and drawn with it  -- ["Quillwater", "The Galregdomarcopolis", "The Kardagrpeak", "River Marcregium"]
+river names drive (desktop, reopen): 10 checks, 0 failure(s)

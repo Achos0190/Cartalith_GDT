@@ -215,6 +215,15 @@ pub struct LabelBridge {
     /// before); only [`Self::auto_all`], [`Self::auto_base`] and [`Self::pin_names`] read them. Rebuilt by every labelling
     /// run, never saved (the overrides are).
     pub pins: Vec<(i64, MapLabel)>,
+    /// Ruling IT item 2 (rest; Ruling IU item 9): one row per river name the map lays along its run
+    /// (`WorldGen::river_label_lines`), `((head, mouth), label)`: the run's head and mouth cells (its identity across a
+    /// rebuild) and a water-class label at the mouth cell's centre carrying the generated name. **Why it exists:** a river's
+    /// name is drawn by `map_overlay.gd`'s line labels, not by the label pass, so it had no [`auto_key`] and the Label tool
+    /// could not rename or hide it. These rows give it one the override store accepts, by the same rule as a pin-name row
+    /// ([`Self::pins`]): never drawn by the label pass, never reserving space, left out of [`Self::render_order_keyed`];
+    /// read only by [`Self::auto_all`], [`Self::auto_base`] and [`Self::river_names`]. Rebuilt by every
+    /// `river_label_lines` call, never saved (the overrides are). Empty with `labels_follow_lines` off.
+    pub rivers: Vec<((u32, u32), MapLabel)>,
 }
 
 /// One user edit over a generated label: the edited copy and whether it is hidden. See [`LabelBridge::overrides`].
@@ -258,6 +267,7 @@ impl LabelBridge {
             gen_settings: LabelGenSettings { cull: Some(LabelCullMetrics::default()), ..Default::default() },
             overrides: Default::default(),
             pins: Vec::new(),
+            rivers: Vec::new(),
         }
     }
 
@@ -392,6 +402,30 @@ impl LabelBridge {
         })
     }
 
+    /// Ruling IT item 2 (rest): replaces the river-name rows ([`Self::rivers`]) with `rows`. A river whose row's key moved
+    /// (its name changed with the culture that holds it, `WorldGen::river_style_names`) takes its edit with it, matched by
+    /// `(head, mouth)` ([`Self::refile_pin_edit`]'s rule: a retyped name is kept). Never touches another row's edit.
+    pub fn remember_rivers(&mut self, rows: Vec<((u32, u32), MapLabel)>) {
+        let old = std::mem::replace(&mut self.rivers, rows);
+        for (id, was) in &old {
+            if let Some(now) = self.rivers.iter().find(|(i, _)| i == id).map(|(_, lb)| lb.clone()) {
+                self.refile_pin_edit(was, &now);
+            }
+        }
+    }
+
+    /// Ruling IT item 2 (rest): each river-name row as `(key, label as it should look, hidden, edited)`, the override
+    /// applied as [`Self::auto_all`] applies it. What the line labels draw a river's name from (`WorldGen::river_name_rows`).
+    pub fn river_names(&self) -> impl Iterator<Item = (String, &MapLabel, bool, bool)> {
+        self.rivers.iter().map(|(_, base)| {
+            let key = auto_key(base);
+            match self.overrides.get(&key) {
+                Some(o) => (key, &o.label, o.hidden, true),
+                None => (key, base, false, false),
+            }
+        })
+    }
+
     /// Every hand-placed label's estimated footprint, or an empty list when
     /// culling is off — measuring boxes nothing will compare against is work
     /// nobody asked for, and `generate_labels` ignores the slice in that case
@@ -433,9 +467,10 @@ impl LabelBridge {
     /// draws can be listed, read and edited by its key; a kept settlement is listed once, as its generated row.
     pub fn auto_all(&self) -> impl Iterator<Item = (String, &MapLabel, bool)> {
         let kept: std::collections::HashSet<String> = self.auto_gen().map(|(k, ..)| k).collect();
-        self.auto_gen().chain(
-            self.pin_names().filter(move |(_, k, ..)| !kept.contains(k)).map(|(_, k, lb, hidden, ..)| (k, lb, hidden)),
-        )
+        self.auto_gen()
+            .chain(self.pin_names().filter(move |(_, k, ..)| !kept.contains(k)).map(|(_, k, lb, hidden, ..)| (k, lb, hidden)))
+            // Ruling IT item 2 (rest): the river names the line labels draw, so a hidden one is listed and can be shown again.
+            .chain(self.river_names().map(|(k, lb, hidden, _)| (k, lb, hidden)))
     }
 
     /// The generated run's own rows only ([`Self::auto_all`] without the pin-name rows), the user's overrides applied,
@@ -460,7 +495,13 @@ impl LabelBridge {
     /// pin-name row ([`Self::pins`]).
     fn auto_base(&self, key: &str) -> Option<&MapLabel> {
         // Ruling IF: a pin-name row the cull left out is a base too, so its name can be edited.
-        self.generated.iter().flat_map(|g| g.labels.iter()).chain(self.pins.iter().map(|(_, lb)| lb)).find(|g| auto_key(g) == key)
+        // Ruling IT item 2 (rest): so is a river-name row ([`Self::rivers`]).
+        self.generated
+            .iter()
+            .flat_map(|g| g.labels.iter())
+            .chain(self.pins.iter().map(|(_, lb)| lb))
+            .chain(self.rivers.iter().map(|(_, lb)| lb))
+            .find(|g| auto_key(g) == key)
     }
 
     /// The editable copy for `key`: the existing override, or a fresh one cloned from the generated label.
@@ -1852,6 +1893,40 @@ mod tests {
         assert!(b.auto_edit("settlement|Freshwick|30.50|7.50").is_some(), "the new row takes an edit before any run");
         b.sync_pin(44, "", None, 50.0);
         assert_eq!(b.pin_names().nth(2).unwrap().2.name, "Freshwick", "an empty name renames nothing");
+    }
+
+    /// Protects Ruling IT item 2 (rest): a river name filed by `river_label_lines` takes an edit through its key (rename,
+    /// hide) like any generated label, is listed by `auto_all` (so a hidden one can be shown again) and never enters the
+    /// label pass's render order; a rebuild that re-names the river (its culture changed) re-files the edit by
+    /// `(head, mouth)`, keeping a retyped name.
+    #[test]
+    fn a_river_name_takes_an_edit_and_keeps_it_across_a_rebuild() {
+        let mut b = LabelBridge::new();
+        let river = |name: &str| {
+            let mut lb = MapLabel::new(7.5, 3.5, name);
+            lb.class = LabelClass::Water;
+            lb
+        };
+        b.remember_rivers(vec![((1, 2), river("Avon")), ((3, 4), river("Ouse"))]);
+        assert_eq!(b.render_order_keyed().count(), 0, "a river name is drawn by the line labels, never by the label pass");
+        assert_eq!(b.auto_all().count(), 2);
+        {
+            let o = b.auto_edit("water|Avon|7.50|3.50").unwrap();
+            o.label.name = "Sabrina".into();
+            o.hidden = true;
+        }
+        let (k, lb, hidden, edited) = b.river_names().next().unwrap();
+        assert_eq!((k.as_str(), lb.name.as_str(), hidden, edited), ("water|Avon|7.50|3.50", "Sabrina", true, true));
+        assert!(b.auto_all().any(|(k, _, h)| k == "water|Avon|7.50|3.50" && h), "a hidden river name is still listed");
+        // The culture that holds the second river changed its generated name: an untouched row simply follows; the edited
+        // first river keeps its retyped name and its hide under the new key.
+        b.remember_rivers(vec![((1, 2), river("Afon")), ((3, 4), river("Usk"))]);
+        let rows: Vec<_> = b.river_names().map(|(k, lb, h, e)| (k, lb.name.clone(), h, e)).collect();
+        assert_eq!(rows[0], ("water|Afon|7.50|3.50".to_string(), "Sabrina".to_string(), true, true));
+        assert_eq!(rows[1], ("water|Usk|7.50|3.50".to_string(), "Usk".to_string(), false, false));
+        assert!(b.auto_edit("water|Ouse|7.50|3.50").is_none(), "a stale key invents no override");
+        b.remember_rivers(Vec::new());
+        assert_eq!(b.auto_all().count(), 0, "the switch off files no river");
     }
 
     /// Protects: an override read back from a save (weight 0, `label_from_dto`) ranks as its generated label again once the

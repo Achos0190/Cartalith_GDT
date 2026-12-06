@@ -1,0 +1,46 @@
+CENSUS desktop ON x1 zoom=1.236 gen=42 hidden=5 point=30 point_hidden=5 shifted=24 rivers=0
+DIGEST desktop ON x1 a3a425789e75c0bb
+ok    ON x1: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x1: no drawn point label covers a pin or icon  -- 0
+ok    ON x1: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x1: no river glyph lands on a drawn label  -- 0
+ok    ON x1: no river glyph lands on a pin or icon  -- 0
+CENSUS desktop OFF x1 zoom=1.236 gen=42 hidden=3 point=30 point_hidden=3 shifted=0 rivers=0
+DIGEST desktop OFF x1 83ec86a3f42c7589
+ok    OFF x1: no row moved and no river named  -- shifted 0 rivers 0
+CENSUS desktop ON x4 zoom=4.945 gen=128 hidden=0 point=112 point_hidden=0 shifted=112 rivers=0
+DIGEST desktop ON x4 552ac1d017e8c3a5
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+CENSUS desktop OFF x4 zoom=4.945 gen=128 hidden=0 point=112 point_hidden=0 shifted=0 rivers=0
+DIGEST desktop OFF x4 ad9a9bc1f3058e94
+ok    OFF x4: no row moved and no river named  -- shifted 0 rivers 0
+CENSUS desktop ON x16 zoom=19.779 gen=128 hidden=9 point=112 point_hidden=0 shifted=112 rivers=3
+DIGEST desktop ON x16 d48872fe6aec8346
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 20.40 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+CENSUS desktop OFF x16 zoom=19.779 gen=128 hidden=9 point=112 point_hidden=0 shifted=0 rivers=0
+DIGEST desktop OFF x16 62afa3a0d0ccec2c
+ok    OFF x16: no row moved and no river named  -- shifted 0 rivers 0
+CENSUS desktop_view ON x4 zoom=4.945 gen=128 hidden=0 point=112 point_hidden=0 shifted=112 rivers=1
+DIGEST desktop_view ON x4 7b2a936a41056b38
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 18.20 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+CENSUS desktop_view ON x16 zoom=19.779 gen=128 hidden=9 point=112 point_hidden=0 shifted=112 rivers=2
+DIGEST desktop_view ON x16 2290ff3af3acf70e
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 20.40 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+ok    ON named at least one river at some zoom  -- 6
+ok    ON moved at least one point label to a candidate place  -- 472

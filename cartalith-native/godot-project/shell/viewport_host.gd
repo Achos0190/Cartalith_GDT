@@ -3558,6 +3558,8 @@ func refresh() -> void:
 	if overlay.has_method("set_line_labels"):
 		var ll_on := _bridge.has_method("line_labels_on") and bool(_bridge.line_labels_on())
 		overlay.set_line_labels(ll_on, _bridge.river_label_lines() if ll_on else [])
+		## The Label tool's edits over those names (filed by the call above), as `refresh_annotations` re-reads them.
+		overlay.set_river_names(_bridge.river_name_rows() if ll_on else [])
 	refresh_faction_colors()
 	refresh_settlement_traits()
 	## A regenerate empties `InfraTools::routes`, so this also *clears* the
@@ -3654,6 +3656,9 @@ func refresh_annotations() -> void:
 	## the CARTO panel re-ran the pass.
 	## Ruling IF: the pins' names as the Label tool left them, pushed with the labels they are edited beside.
 	overlay.set_settlement_names(_bridge.settlement_name_rows())
+	## Ruling IT item 2 (rest): the river names as the Label tool left them (renamed, hidden), no network trace.
+	if overlay.has_method("set_river_names"):
+		overlay.set_river_names(_bridge.river_name_rows())
 	overlay.set_labels(_bridge.labels_render_list())
 	overlay.set_manual_routes(manual_routes())
 	## SP-4 conflicts: a regenerate or project open empties/restores the

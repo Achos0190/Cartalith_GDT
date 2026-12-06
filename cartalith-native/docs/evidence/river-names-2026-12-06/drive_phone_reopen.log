@@ -1,0 +1,15 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true phase=reopen
+ok    setup: the edit phase left its state
+ok    boot: the worlds list shows + NEW WORLD
+ok    R1a the worlds list shows the saved world  -- world_665746
+ok    R1 the saved world is open again  -- C:/cw/rivname_root/worlds/world_665746.ctl
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+ok    R1 the renamed river's row is there with the new name  -- { "key": "water|The Islabrynislawick|1097.50|804.50", "text": "Quillwater", "size": 15.0, "hidden": false, "edited": true }
+ok    R2 ... and shown
+   'Quillwater' drawn at (234.5195, 370.5039), in view
+ok    R3 ... and drawn with it  -- ["Quillwater"]
+river names drive (phone, reopen): 11 checks, 0 failure(s)

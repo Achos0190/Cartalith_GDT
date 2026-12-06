@@ -1,0 +1,38 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true phase=
+ok    boot: the worlds list shows + NEW WORLD
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+CULTURE phone: 88 of 123 river names differ with the switch on (first: ["River Casjuniana/River Casjuniana", "River Aurjuncasforum/River Aurjuncasforum", "River Juntiblucara/River Juntiblucara", "River Tiboctprisoctopolis/River Tiboctprisoctopolis", "Novmarcmarccasum River/Novmarcmarccasum River", "The Novprisquinaurium/The Novprisquinaurium"])
+ok    C1 the switch names some rivers in their culture's style  -- 88
+ok    C2 ... and the same number of rivers either way
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+   x16 about (1162.295, 673.1414): 1 river names drawn, picked The Islabrynislawick
+ok    setup: a river name is drawn in the reachable map
+ok    V1 a click on a river name's glyph selects it  -- selected 'water|The Islabrynislawick|1097.50|804.50', wanted 'water|The Islabrynislawick|1097.50|804.50'
+ok    V1b ... it is a river's name, and no New label was started
+ok    the form's text field is on screen
+ok    V3 typing renames it  -- Quillwater
+ok    V3b ... and the river is drawn with the new name  -- Quillwater
+   'Quillwater' drawn at (234.5195, 345.4727), in view
+ok    V4: Edit > Undo is offered
+ok    V4 undo puts the generated name back  -- The Islabrynislawick
+ok    V4b ... drawn  -- The Islabrynislawick
+   'The Islabrynislawick' drawn at (245.5713, 358.291), in view
+ok    the form's text field is on screen
+ok    V5 renamed again
+ok    V6a the form's Hide button is on screen
+ok    V6 Hide hides it
+ok    V6b ... and the river's name is not drawn
+ok    V7: Edit > Undo is offered
+ok    V7 undo shows it again
+ok    V7b ... drawn, still renamed  -- Quillwater
+   'Quillwater' drawn at (234.5195, 345.4727), in view
+ok    V8 a drag on a river's name does not move its label
+ok    save: File > Save project opens
+ok    save: the save dialog offers Save
+ok    save: the world is saved  -- C:/cw/rivname_root/worlds/world_665746.ctl
+river names drive (phone, edit): 30 checks, 0 failure(s)
