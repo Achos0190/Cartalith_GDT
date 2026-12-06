@@ -95,6 +95,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 - **Also:** New world from selection (a region of the current world, fidelity A), heightmap import with inferred
   tectonics (`import_heightmap`), Centre the world (`CENTRE_TOOLTIP`), multithreaded stages (Rayon; the big.LITTLE
   thread rule at boot), optional GPU (off by default, Ruling HP).
+- **Fill-to-flow precision guard and crate layering check** (2026-12-06, from `RUSTGIS_STUDY.md` §6/§8; tests only, no behaviour change). `crates/cartalith-hydrology/tests/fill_precision_guard.rs`: RustGIS issue #237 (a filled flat flattened again by a lower-precision store) cannot occur as built, since `build_routing_surface_with` raises by `f32::next_up` and every consumer reads the same `f32` slice; the test fills a wide flat basin and checks every non-seed land cell keeps a strictly lower neighbour through every store, and its negative controls (a `u16` store, 1 mm rounding) go red. `crates/cartalith-rng/tests/crate_layering.rs`: the inter-crate normal-dependency graph as an allow-list (`ALLOWED`); a new edge or crate fails with a message pointing at the list (mutant: `cartalith-hydrology` -> `cartalith-rng`).
 - History: `archive/STATUS_2026-11-29.md` (Orientation; the "Phase 1" and "Phase 2" ledger groups).
 
 ### Terrain, geology and volcanoes
