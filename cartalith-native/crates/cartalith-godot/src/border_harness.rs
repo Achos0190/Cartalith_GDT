@@ -494,11 +494,13 @@ fn provinces_follow_terrain_through_reprovince_and_polity_move() {
     // Seed 12345 since Ruling IL (2026-11-29): on IL's world 912345 at 384 gives every faction one province (6 of 6), so
     // nothing grows; 12345 has 8 provinces and the growth moves 1 150 cells (measured). Seed 912345 from Ruling IJ, when
     // 483920 had one province per faction.
-    let (_, a, gh, _) = generate(12345, 384, 0.0);
+    // Seed 912345 again since Ruling IU item 4 (2026-12-05, `volc.cinder_floor_cull`): at 384 cells the default width
+    // binds the cull, 12345 then has 6 provinces and the growth moves none (measured: 0 cells); 912345 has 8 and moves 2 744.
+    let (_, a, gh, _) = generate(912345, 384, 0.0);
     let (vor, _) = cartalith_civ::civ_generate_provinces(&a.settlements, &a.territory, 384, gh);
     assert!(!a.provinces_follow_terrain);
     assert_eq!(a.provinces, vor, "strength 0: the nearest-seat split");
-    let (_, mut b, gh, _) = generate(12345, 384, 0.6);
+    let (_, mut b, gh, _) = generate(912345, 384, 0.6);
     assert!(b.provinces_follow_terrain);
     let (vor, vlist) = cartalith_civ::civ_generate_provinces(&b.settlements, &b.territory, 384, gh);
     assert_eq!(format!("{:?}", b.province_list), format!("{vlist:?}"), "ids, names and seats unchanged");

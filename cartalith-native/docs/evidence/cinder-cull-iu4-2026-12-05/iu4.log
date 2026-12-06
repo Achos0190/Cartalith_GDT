@@ -31,12 +31,11 @@ IU4 s71077345_3000 Strato disc cells 8075, differing between arms 0
 IU4 s71077345_3000 Shield disc cells 1332, differing between arms 0
 IU4 s71077345_3000 frames centred on the largest scoria row (1938, 512)
 IU4 s71077345_40075: cell 19.568 km, floor 48.92 km (over 5 km)
-IU4 s71077345_40075: table identical false | field cells differing 1018396 | volcanic_field cells differing 248 | fields byte-identical false
-IU4 s71077345_40075: differing row off PlacedEdifice { setting: Rift, cx: 1882.4065395233317, cy: 758.1145811229944, r: 2.4000000000000004, h: 0.0019646618349431454, kind: Some(Maar), age: 0.246658646222204, years: Some(432679.5004617023), crater: Some((0.18749999999999997, 0.625)), rift_bearing: No
+IU4 s71077345_40075: table identical true | field cells differing 1017731 | volcanic_field cells differing 248 | fields byte-identical false
 IU4 s71077345_40075: volcanic_field cells differing outside every scoria disc 0
 IU4 s71077345_40075 Strato disc cells 49, moved by more than 1 m 40
 IU4 s71077345_40075 Shield disc cells 14, moved by more than 1 m 11
-IU4 s71077345_40075: rows 22 vs 22; differing by kind (rows, differing) {"Some(Cinder)": (15, 0), "Some(Dome)": (1, 0), "Some(Maar)": (1, 1), "Some(Shield)": (1, 0), "Some(Strato)": (4, 0)}
+IU4 s71077345_40075: rows 22 vs 22; differing by kind (rows, differing) {"Some(Cinder)": (15, 0), "Some(Dome)": (1, 0), "Some(Maar)": (1, 0), "Some(Shield)": (1, 0), "Some(Strato)": (4, 0)}
 IU4 s71077345_40075: sea level off 0.4200 on 0.4200; peak_m off 8451 on 8451; |height difference| m p50 0.000 p90 0.017 max 2365
 IU4 s71077345_40075 cull_off Cinder: 15 rows, 15 with a stamped footprint at the vent, summit m p50 919.948
 IU4 s71077345_40075 cull_off Strato: 4 rows, 4 with a stamped footprint at the vent, summit m p50 3502.811
@@ -47,4 +46,4 @@ IU4 s71077345_40075 cull_on Shield: 1 rows, 1 with a stamped footprint at the ve
 IU4 s71077345_40075 Strato disc cells 49, differing between arms 44
 IU4 s71077345_40075 Shield disc cells 14, differing between arms 14
 IU4 s71077345_40075 frames centred on the largest scoria row (911, 636)
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 38.35s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 59 filtered out; finished in 36.78s
