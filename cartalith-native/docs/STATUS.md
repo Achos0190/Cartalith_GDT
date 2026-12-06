@@ -762,6 +762,8 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   `OUTSTANDING_WORK.md`); nothing was changed for it.
 - 13 unit mutants and 4 census-graded mutants killed; frames of 912345 #7, #200 and #10 in the real shell at x4 and x16
   and in the City Viewer, both arms, opened (`frames/sheet_*.png`; #10's map crops are at the map's edge).
+- Verified on the tree rebased onto `main` at `8e93433a`: `cargo test --workspace --no-fail-fast -j 4`, 301 result lines,
+  10 277 passed, 0 failed, 218 ignored (`workspace_test.txt`); `_towncensus_probe.gd` and `shell/app.gd` parse-check.
 
 ### Town census reds: `urban_water_cuts` (2026-12-06)
 
