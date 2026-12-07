@@ -48,6 +48,8 @@
 //! `cargo test --release -p cartalith-godot --lib river_leg_current_census -- --ignored --nocapture --test-threads 1`.
 //! Env: `IM_SEEDS` (comma list, default the five IL seeds), `IM_GW` (default 384),
 //! `IM_KM` (default 800), `IM_ROUTES` (default 10), `IM_REACH_KM` (default [`REACH_KM`]).
+//! `measure_current_model_im6` also reads `HT_HULLS=1` (Ruling IP's table), `HT_GRID=1` with `HT_GROUPS` / `HT_CARGOS` (the hull census over
+//! party size and cargo, the Ruling IP follow-up), `HT_GRID_V=1` (every offer's ranks) and `HT_PAX=0` (plan without `JpPlan::hull_pax_io`).
 
 use std::collections::{HashMap, HashSet};
 
@@ -766,6 +768,8 @@ fn measure_current_model_im6() {
     // Ruling IP (HT-5): `HT_HULLS=1` plans with the rebalanced hull table (`JpPlan::hull_table_io`) and
     // ranks the new hulls too; bars H1-H4 are printed (`HT` lines). Without it, the IO run as before.
     let ht = std::env::var("HT_HULLS").is_ok_and(|v| v == "1");
+    // `HT_PAX=0` plans without the passengers' mass in the hold (`JpPlan::hull_pax_io`, the census follow-up), the before of its fix.
+    let pax = std::env::var("HT_PAX").is_ok_and(|v| v != "0") || std::env::var("HT_PAX").is_err();
     println!("HT hull table: {}", if ht { "Ruling IP's (hull_table_io on)" } else { "the reference's JP_SHIPS" });
     // H3: recommended-hull leg stages shallower than draft x DRAFT_MARGIN (must be 0), and leg stages
     // with a depth read; H4: Flatboat or Raft recommended on an upstream offer (must be 0).
@@ -777,6 +781,8 @@ fn measure_current_model_im6() {
     let mut hull_by_bin: std::collections::BTreeMap<(String, &str), std::collections::BTreeMap<String, usize>> = Default::default();
     let mut hull_ratio: std::collections::BTreeMap<String, Vec<(f64, f64)>> = Default::default();
     let mut hull_fail: std::collections::BTreeMap<String, usize> = Default::default();
+    // HT_GRID: (grid width, party size, cargo kg) -> (recommended hull -> offers, routes whose on-foot plan failed).
+    let mut grid: std::collections::BTreeMap<(usize, i64, i64), (std::collections::BTreeMap<String, usize>, usize)> = Default::default();
     for seed in seeds {
         let (ws, civ, gh, p) = super::fh_r2_baseline::generate_world(seed, km, 6, gw);
         let n = gw * gh;
@@ -925,8 +931,54 @@ fn measure_current_model_im6() {
         pairs.sort_by(|x, y| x.0.total_cmp(&y.0));
         pairs.truncate(n_routes);
         assert!(!pairs.is_empty(), "seed {seed}: no town pair in range");
-        let walk = JpPlan { transport: "Walking".into(), river_current_im: true, hull_table_io: ht, ..JpPlan::default() };
+        let walk = JpPlan { transport: "Walking".into(), river_current_im: true, hull_table_io: ht, hull_pax_io: ht && pax, ..JpPlan::default() };
         let hulls = river_stretch::jp_hulls_for(ht);
+        // Ruling IP leftover (OUTSTANDING_WORK "Ruling IO / IP"): `HT_GRID=1` re-asks bars H1/H2 over a grid of
+        // party sizes (`HT_GROUPS`, default 4,12,40,150) and cargo in kg (`HT_CARGOS`, default 0,100,1000), the
+        // alternative to the owner's view of the 4-person no-cargo party; it tallies the recommended hull per
+        // (grid width, party, cargo) and skips the rest of the seed (B1-B7 are the default run's).
+        if std::env::var("HT_GRID").is_ok_and(|v| v == "1") {
+            let list = |k: &str, d: &[i64]| -> Vec<i64> {
+                std::env::var(k).ok().map_or(d.to_vec(), |v| v.split(',').filter_map(|s| s.parse().ok()).collect())
+            };
+            let verbose = std::env::var("HT_GRID_V").is_ok_and(|v| v == "1");
+            for g in list("HT_GROUPS", &[4, 12, 40, 150]) {
+                for c in list("HT_CARGOS", &[0, 100, 1000]) {
+                    let party = cartalith_civ::JpParty { group_size: g, cargo_kg: c as f64, ..Default::default() };
+                    let gp = JpPlan { party, ..walk.clone() };
+                    let slot = grid.entry((gw, g, c)).or_default();
+                    for &(_, a, b) in &pairs {
+                        let route = tools::civ_join_dijkstra_segs(&ctx, &[places[a], places[b]], RouteMode::Land);
+                        if route.pts.len() < 2 {
+                            continue;
+                        }
+                        let on_map = world.on_map_points(&route.pts);
+                        let Some(base) = cartalith_civ::jp_plan(&world, &on_map, &gp, &HashMap::new(), &|_, _| 1.0) else {
+                            slot.1 += 1; // the party on foot has no plan: no offer can be made
+                            continue;
+                        };
+                        let Ok(o) = river_stretch::jp_river_offers(&world, &on_map, &gp, &HashMap::new(), &|_, _| 1.0, None, None, &base, &hulls, &[]) else {
+                            continue;
+                        };
+                        for x in &o.offers {
+                            *slot.0.entry(x.recommended.clone()).or_default() += 1;
+                            if verbose {
+                                let r: Vec<String> = x
+                                    .ranks
+                                    .iter()
+                                    .map(|r| match &r.fit {
+                                        Ok((d, c)) => format!("{} {d:.2}d {c:.1}", r.name),
+                                        Err(e) => format!("{} -- {}", r.name, e.chars().take(24).collect::<String>()),
+                                    })
+                                    .collect();
+                                println!("GRIDV {gw} g{g} c{c} {:?} {:.0} km rec {} | {}", x.cand.dir, x.cand.channel_km, x.recommended, r.join(" | "));
+                            }
+                        }
+                    }
+                }
+            }
+            continue;
+        }
         let on_line: HashSet<(u64, u64)> = drawn.lines.iter().flatten().map(|q| (q.0.to_bits(), q.1.to_bits())).collect();
         let (mut legs_pts, mut legs_on, mut ratio): (usize, usize, Vec<(f64, f64)>) = (0, 0, Vec::new());
         let mut arc_err = 0.0f64;
@@ -1042,6 +1094,21 @@ fn measure_current_model_im6() {
             100.0 * legs_on as f64 / legs_pts.max(1) as f64
         );
         println!("B7 leg km / today's channel km: {}", pct(&mut ratio));
+    }
+    for ((w, g, c), (m, noplan)) in &grid {
+        let n: usize = m.values().sum();
+        let sh: Vec<String> = m.iter().map(|(h, k)| format!("{h} {k} ({:.0} %)", 100.0 * *k as f64 / n.max(1) as f64)).collect();
+        println!("GRID {w} party {g} cargo {c} kg: offers {n}, routes with no on-foot plan {noplan}: {}", sh.join(", "));
+    }
+    for w in grid.keys().map(|k| k.0).collect::<std::collections::BTreeSet<_>>() {
+        let mut pool: std::collections::BTreeMap<String, usize> = Default::default();
+        for (m, _) in grid.iter().filter(|(k, _)| k.0 == w).map(|(_, v)| v) {
+            for (h, k) in m {
+                *pool.entry(h.clone()).or_default() += k;
+            }
+        }
+        let n: usize = pool.values().sum();
+        println!("GRID {w} pooled over every cell: offers {n}: {:?}", pool.iter().map(|(h, k)| format!("{h} {:.1} %", 100.0 * *k as f64 / n.max(1) as f64)).collect::<Vec<_>>());
     }
     println!("\nHULL recommended by (direction, discharge): {hull_by_bin:?}");
     for (h, v) in hull_ratio.iter_mut() {

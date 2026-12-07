@@ -12289,6 +12289,14 @@ pub const JP_IO_NEW_HULLS: [&str; 3] = ["Flatboat", "Dugout", "Raft"];
 /// low water and the keel's clearance need more than the bare draft.
 pub const DRAFT_MARGIN: f64 = 1.5;
 
+/// **Ruling IP follow-up**: what one person aboard weighs against a hull's hold, kg, with
+/// `JpPlan::hull_pax_io`: `70`, a labelled judgement (an adult's mass; the reference's own
+/// 30 kg `JP_HUMAN_PORTER` is what a person *carries*, not what they weigh). Read only for
+/// the passengers (`JpParty::group_size`): the hull's crew is inside its table hold. At 70 kg
+/// the Dugout's 600 kg hold carries about 8 passengers, the Raft's and River Galley's 3 t
+/// about 40, the Longship's 5 t about 65 and the Keelboat's 12 t about 150.
+pub const JP_PERSON_KG: f64 = 70.0;
+
 /// **Ruling IP** (HQ4): the River Barge's ground speed upstream, km/h, towed from
 /// the bank: `3.0`, the scope's horse-towing figure (§3, about 3-4 km/h and
 /// 20-30 km a day; recalled, labelled). There is no towpath model, so the barge
@@ -13781,6 +13789,17 @@ pub struct JpPlan {
     /// journey with `river_current_im` measures; without them neither gate fires
     /// (no depth is ever guessed). `false` is the reference's `JP_SHIPS`.
     pub hull_table_io: bool,
+    /// **Ruling IP follow-up** (the hull census over party size and cargo, 2026-12-07;
+    /// `OUTSTANDING_WORK.md`, "Ruling IO / IP"): on a river stage of a hull the rebalanced
+    /// table models ([`jp_hull_io`]), the party's own people count against the hold, at
+    /// [`JP_PERSON_KG`] each, so a hull is refused a party it cannot carry. Without it the
+    /// hold gate is weight of cargo, food and water only, and a 3-crew, 600 kg Dugout was
+    /// recommended for a 150-person party (the census's defect). Per journey, exactly as
+    /// [`Self::hull_table_io`]: a new journey takes the world's hidden
+    /// `civ.jp_hull_pax_io`, a saved one keeps its own, absent on load reads as off.
+    /// Has no effect without `hull_table_io` (no hull is modelled then). `false` is Ruling
+    /// IP as shipped.
+    pub hull_pax_io: bool,
 }
 
 /// One entry of `plan.stageOverrides` (reference: a sparse
@@ -13853,6 +13872,7 @@ impl Default for JpPlan {
             river_legs: Vec::new(),
             river_current_im: false,
             hull_table_io: false,
+            hull_pax_io: false,
         }
     }
 }
@@ -15246,6 +15266,10 @@ pub fn jp_calc_water_ex(
     let i_mod = jp_infra_mod(&st.infra);
     let biome = jp_biome(biome_key);
     let total_aboard = ship.crew as f64 + passengers;
+    // Ruling IP follow-up: the passengers' own mass, only on a river stage of a hull the
+    // rebalanced table models and only with the journey's `hull_pax_io` (else 0, the
+    // reference's hold: cargo, food and water).
+    let pax_kg = if plan.hull_pax_io && hull_io.is_some() { passengers * JP_PERSON_KG } else { 0.0 };
     let human_water_rate = jp_human_water_rate(biome_key);
     let human_food_daily = total_aboard * JP_HUMAN_FOOD;
     let human_water_daily = total_aboard * human_water_rate;
@@ -15347,13 +15371,14 @@ pub fn jp_calc_water_ex(
                     1.10
                 }
         };
-        let total_load = cargo + food_needed + water_needed;
+        let total_load = cargo + pax_kg + food_needed + water_needed;
         if total_load > ship.cargo_kg {
             return Err(blocked(format!(
-                "Hold overloaded: {} exceeds {}'s {} capacity.",
+                "Hold overloaded: {} exceeds {}'s {} capacity{}.",
                 jp_fmt_kg(total_load),
                 plan.vessel,
-                jp_fmt_kg(ship.cargo_kg)
+                jp_fmt_kg(ship.cargo_kg),
+                if pax_kg > 0.0 { format!(" (the load counts the {} aboard at {} each)", js_fixed(passengers, 0), jp_fmt_kg(JP_PERSON_KG)) } else { String::new() }
             )));
         }
         let pen = if is_haste {
@@ -15372,7 +15397,7 @@ pub fn jp_calc_water_ex(
         daily_km = next;
         trip_days = nd;
     }
-    let total_load = cargo + food_needed + water_needed;
+    let total_load = cargo + pax_kg + food_needed + water_needed;
     let load_ratio = total_load / ship.cargo_kg;
     let resupply = if cat == "sea" {
         JpResupply {

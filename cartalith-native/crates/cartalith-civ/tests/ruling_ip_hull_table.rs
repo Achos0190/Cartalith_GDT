@@ -164,3 +164,37 @@ fn the_party_s_days_are_priced_into_a_hull() {
     assert_eq!(d_on, d_off, "the Keelboat's table speed is the same either way");
     assert!((c_on - c_off - 10.0 * d_on).abs() < 1e-9, "{c_on} {c_off} {d_on}");
 }
+
+/// Protects: the Ruling IP follow-up (the hull census over party size and cargo, 2026-12-07): with
+/// `JpPlan::hull_pax_io` the people aboard weigh 70 kg each against the hold, on a river stage of a
+/// hull the table models. Switch off, a 3-crew 600 kg Dugout took a 150-person party on a 6 km
+/// stretch (its food and water for 0.3 days came to under 600 kg), and the census recommended it;
+/// on, it is refused, and the Dugout's own limit on this 6 km stage is 8 passengers (8 x 70 = 560 kg plus
+/// 4.7 kg of food and water, under 600; 9 x 70 = 630, over). A sea hull stage and a hull the table does not model are not touched, and the
+/// Keelboat's 12 t takes the 150 (a literal here: 150 x 70 = 10.5 t plus its food and water).
+/// MUTATION: drop `pax_kg` from either `total_load`, or `JP_PERSON_KG` 70 -> 60 (9 then fits), turns a row red.
+#[test]
+fn the_people_aboard_weigh_on_the_hold() {
+    let st = JpStage { km: 6.0, ..stage(Some(0.0), Some(3.0)) };
+    let party = |v: &str, people: i64, pax: bool| -> Result<JpWaterCalc, String> {
+        let mut p = JpPlan { hull_pax_io: pax, ..plan(v, true) };
+        p.party.group_size = people;
+        jp_calc_water_ex(&st, &p, None).map_err(|b| b.reason)
+    };
+    assert!(party("Dugout", 150, false).is_ok(), "switch off: the weight-only hold took 150 people (the defect)");
+    let e = party("Dugout", 150, true).unwrap_err();
+    assert!(e.contains("Hold overloaded") && e.contains("150 aboard at 70 kg each"), "{e}");
+    assert!(party("Dugout", 8, true).is_ok());
+    assert!(party("Dugout", 9, true).unwrap_err().contains("Hold overloaded"));
+    assert!(party("Keelboat", 150, true).is_ok(), "12 t takes 150 people (10.5 t) and their food");
+    assert!(party("Longship", 150, true).is_err(), "5 t does not");
+    // The mass slows a hull that carries it: the Keelboat at 150 people is slower than at 2 on the same stage.
+    let (full, light) = (party("Keelboat", 150, true).unwrap(), party("Keelboat", 2, true).unwrap());
+    assert!(full.daily_km < light.daily_km, "{} {}", full.daily_km, light.daily_km);
+    // The readout's own load ratio counts them too: 150 x 70 = 10 500 kg of the Keelboat's 12 000 is 0.875 before food and water.
+    assert!(full.load_ratio > 0.875 && full.load_ratio < 0.95, "{}", full.load_ratio);
+    // A hull the table does not model on a river is not gated by it (a sea hull on a river stage is refused anyway).
+    let mut cog = JpPlan { hull_pax_io: true, ..plan("Cog", true) };
+    cog.party.group_size = 150;
+    assert!(!jp_calc_water_ex(&st, &cog, None).unwrap_err().reason.contains("aboard"));
+}

@@ -348,7 +348,7 @@ fn the_civ_group_defaults_are_the_references_own_constants() {
 #[test]
 fn the_civ_group_is_a_real_contiguous_group_of_twenty_five() {
     let rows: Vec<&params::ParamSpec> = params::PARAMS.iter().filter(|s| s.group == "civ").collect();
-    assert_eq!(rows.len(), 33, "the civ group is thirty-three rows"); // 32 until `civ.jp_hull_table_io` (Ruling IP, 2026-11-30); 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
+    assert_eq!(rows.len(), 34, "the civ group is thirty-four rows"); // 33 until `civ.jp_hull_pax_io` (Ruling IP follow-up, 2026-12-07); 32 until `civ.jp_hull_table_io` (Ruling IP, 2026-11-30); 31 until `civ.jp_river_current_im` (Ruling IM, 2026-11-30); 30 until `civ.bank_sites` (Ruling HG, 2026-11-22); 29 until `civ.city_states` (F26, 2026-11-22); 28 until `civ.junction_settlements` (F27, 2026-11-22); 27 until `civ.border_friction` (2026-11-22); 25 until `civ.sea_lanes` and `civ.site_map_terms` (2026-11-22)
     assert!(params::groups().contains(&"civ"), "the GUI builds its sections from groups()");
     assert!(
         rows.iter().all(|s| s.key.starts_with("civ.")),
@@ -1431,6 +1431,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.civ.jp_river_current_im = false;
     // And Ruling IP: a save without the key made its journeys with the reference's hull table.
     expect.civ.jp_hull_table_io = false;
+    // And the Ruling IP follow-up: a save without the key made its journeys with a hold that counts no people.
+    expect.civ.jp_hull_pax_io = false;
     // And RR-T1's river curve: a save without the key drew the raw trace.
     expect.urban_river_smooth = false;
     // And Ruling FZ's names for the unnamed kinds: a save without the key named none.
@@ -1678,6 +1680,10 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
         app.civ.jp_hull_table_io && !parity.civ.jp_hull_table_io,
         "Ruling IP (2026-11-30): new journeys use the rebalanced hull table in the app, the reference's JP_SHIPS at the parity boundary"
     );
+    assert!(
+        app.civ.jp_hull_pax_io && !parity.civ.jp_hull_pax_io,
+        "Ruling IP follow-up (2026-12-07): new journeys count the people aboard against a hull's hold in the app, the weight-only hold at the parity boundary"
+    );
     assert!(app.urban_harbour_reach && !parity.urban_harbour_reach, "Ruling IZ item 2 (owner, 2026-12-06): harbour works are laid only within walking reach of the market, on in the app, off at the parity boundary");
     assert!(app.urban_junction_nearest && !parity.urban_junction_nearest, "2026-12-07 (the owner's 532187 #4 row): a confluence town binds to the drawn run nearest it, on in the app, off at the parity boundary");
     assert!(app.urban_water_edges && !parity.urban_water_edges, "Ruling JB (owner, 2026-12-06): a far ferry landing from the drawn edge, an islet plan and a gated wall's sea stretch routed, on in the app, off at the parity boundary");
@@ -1743,6 +1749,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.urban_port_near_market = false;
     neutral.civ.jp_river_current_im = false;
     neutral.civ.jp_hull_table_io = false;
+    neutral.civ.jp_hull_pax_io = false;
     neutral.urban_river_smooth = false;
     neutral.name_unnamed_kinds = false;
     neutral.labels_follow_lines = false; // Ruling IT item 2 (2026-12-05)

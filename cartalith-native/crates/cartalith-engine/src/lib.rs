@@ -1151,6 +1151,15 @@ pub struct CivParams {
     /// **`false` here, `true` in the shipped app** (`params::defaults`), the `DECISIONS.md`
     /// §7p split; a save without the key loads it off. Hidden (`params::NOT_OFFERED`).
     pub jp_hull_table_io: bool,
+    /// **Ruling IP follow-up** (2026-12-07, the hull census over party size and cargo): on a
+    /// river stage of a hull the rebalanced table models, the party's own people count against
+    /// the hold (`cartalith_civ::JP_PERSON_KG` each), so a 600 kg Dugout is no longer
+    /// recommended for a 150-person party. Read only when a journey is **created** (copied into
+    /// `cartalith_civ::JpPlan::hull_pax_io`); a saved journey keeps its own. Changes no world output.
+    ///
+    /// **`false` here, `true` in the shipped app** (`params::defaults`), the `DECISIONS.md`
+    /// §7p split; a save without the key loads it off. Hidden (`params::NOT_OFFERED`).
+    pub jp_hull_pax_io: bool,
     /// Owner findings F16 and F39 (2026-11-21): sea lanes call at the ports they
     /// sail past, stop running side by side, and merge into
     /// shared trunks (`cartalith_civ::sea_lanes`), the treatment
@@ -2293,6 +2302,8 @@ impl WorldParams {
                 jp_river_current_im: false,
                 // Ruling IP: the reference's `JP_SHIPS`.
                 jp_hull_table_io: false,
+                // Ruling IP follow-up: the hold is weight of cargo, food and water only.
+                jp_hull_pax_io: false,
                 // Ruling FO item 1: the reference has no founding year.
                 founding_year: false,
                 // The reference's own default tech level for every faction (`traditionalAgrarian`, index 1).

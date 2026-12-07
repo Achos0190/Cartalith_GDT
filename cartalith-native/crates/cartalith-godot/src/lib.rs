@@ -23552,6 +23552,7 @@ impl WorldGen {
         let plan = cartalith_civ::JpPlan {
             river_current_im: self.params.civ.jp_river_current_im,
             hull_table_io: self.params.civ.jp_hull_table_io,
+            hull_pax_io: self.params.civ.jp_hull_pax_io,
             ..Default::default()
         };
         let mut d = jp_pairs_dict(&journey_bridge::plan_to_pairs(&plan));
@@ -23687,7 +23688,7 @@ impl WorldGen {
                     .iter()
                     .map(|&(cat, terrain)| cartalith_civ::jp_vessel_day_km(r.name, cat, terrain).unwrap_or(-1.0))
                     .collect();
-                vdict! {
+                let mut d = vdict! {
                     "name" => r.name,
                     "cruise_kmh" => r.cruise_kmh,
                     "cargo_kg" => r.cargo_kg,
@@ -23697,11 +23698,21 @@ impl WorldGen {
                     "best_kmday" => r.best_kmday,
                     "best_water" => r.best_water.unwrap_or(""),
                     "cells" => &cells,
+                };
+                // Ruling IP (HT-4): the hull's draft, m, for the reference table's draft column
+                // (`HULL_TABLE_SCOPE.md` §7). Present only for a hull the table models on a river
+                // (`jp_hull_io`); a sea hull never works a river, so it has no draft and the key is
+                // omitted (never a 0), which the shell prints as a dash with its reason. The column
+                // itself shows only for a journey with `hull_table_io`; this is the table's own data.
+                if let Some(h) = cartalith_civ::jp_hull_io(r.name) {
+                    d.set("draft_m", h.draft_m);
                 }
+                d
             })
             .collect();
 
-        vdict! { "waters" => &water_rows, "vessels" => &vessels }
+        // Ruling IP (HT-4): the depth gate's margin, so the draft column's legend quotes the engine's figure.
+        vdict! { "waters" => &water_rows, "vessels" => &vessels, "draft_margin" => cartalith_civ::DRAFT_MARGIN }
     }
 
     /// The **route-aware** default plan -- `_jpEnsurePlan(jn)` in full
@@ -23806,6 +23817,8 @@ impl WorldGen {
         plan.river_current_im = self.params.civ.jp_river_current_im;
         // Ruling IP: likewise the hull table.
         plan.hull_table_io = self.params.civ.jp_hull_table_io;
+        // Ruling IP follow-up: likewise the passengers' mass in the hold.
+        plan.hull_pax_io = self.params.civ.jp_hull_pax_io;
         let mut d = jp_pairs_dict(&journey_bridge::plan_to_pairs(&plan));
         let party: PackedStringArray =
             journey_bridge::party_count_pairs(&plan.party).iter().map(|(k, _)| GString::from(*k)).collect();

@@ -5479,11 +5479,20 @@ func _build_vessel_matrix_groups(body: Control, plan: Dictionary, has_water: boo
 	## that names the unit for the whole hull x water table, so it follows the
 	## preference with them.
 	DccWidgets.note(g, "%s per water type: cruise x that water's sailing window x the fraction of cruise the hull realises. A dash is a hull not rated for that water at all -- a different statement from slow. Lit = fastest hull for that water." % _rate_suffix("day"))
+	## Ruling IP (HT-4, `HULL_TABLE_SCOPE.md` §7): a draft column, only for a journey planned with the
+	## rebalanced hull table (`hull_table_io`), whose depth gate reads it; without the switch the
+	## reference has no draft and no column is drawn. A hull the table does not model on a river (a sea
+	## hull: no `draft_m` key from the engine) gets a dash, never a 0.
+	var show_draft := bool(_plan_values.get("hull_table_io", false)) and vessels.any(func(v): return (v as Dictionary).has("draft_m"))
+	if show_draft and vm.has("draft_margin"):
+		DccWidgets.note(g, "Draft (m): a river hull works a stage only where the river is at least %.1f x its draft deep, a planner number the map never draws. A dash is a sea hull: the table never takes one up a river." % float(vm["draft_margin"]))
 	var grid := GridContainer.new()
-	grid.columns = waters.size() + 1
+	grid.columns = waters.size() + 1 + (1 if show_draft else 0)
 	grid.add_theme_constant_override("h_separation", 4)
 	grid.add_theme_constant_override("v_separation", 3)
 	grid.add_child(DccTheme.mono_label("vessel", "text_dim", DccTheme.FS_MICRO, 1, true))
+	if show_draft:
+		grid.add_child(DccTheme.mono_label("draft m", "text_dim", DccTheme.FS_MICRO, 1, true))
 	for w in waters:
 		grid.add_child(DccTheme.mono_label(_water_column_label(w), "text_dim", DccTheme.FS_MICRO, 1, true))
 	for v in vessels:
@@ -5491,6 +5500,11 @@ func _build_vessel_matrix_groups(body: Control, plan: Dictionary, has_water: boo
 		var vname := String(vd.get("name", ""))
 		var is_current := vname == current
 		grid.add_child(DccTheme.mono_label(("%s%s" % ["> " if is_current else "", vname]), "accent" if is_current else "text", DccTheme.FS_MICRO))
+		if show_draft:
+			if vd.has("draft_m"):
+				grid.add_child(DccTheme.mono_label("%.1f" % float(vd["draft_m"]), "text", DccTheme.FS_MICRO))
+			else:
+				grid.add_child(DccTheme.mono_label("—", "text_ghost", DccTheme.FS_MICRO))
 		var cells: PackedFloat64Array = vd.get("cells", PackedFloat64Array())
 		for ci in waters.size():
 			var km: float = cells[ci] if ci < cells.size() else -1.0

@@ -81,6 +81,7 @@ pub const EXCLUDED: &[&str] = &[
     "improved_agrarian_levy",
     "civ.jp_river_current_im",
     "civ.jp_hull_table_io",
+    "civ.jp_hull_pax_io",
     "passes.glacial_ela",
     "tect.orogen_gully_irregular",
     "volc.gully_by_kind",

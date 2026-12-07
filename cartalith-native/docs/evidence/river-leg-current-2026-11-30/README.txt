@@ -52,3 +52,12 @@ ht_off_384_800km.txt          the same harness with the switch off: identical to
 frames/htrv_{desktop,phone}_*.png  _htriver_probe.gd (HT-4) on the IP tree's debug dll, desktop 1600 x 1000 and phone
                               450 x 975 (density 1.094): the offer note with the depth, the hull menu with drafts (desktop
                               hullmenu frame: the menu open), the accepted leg, the trace's depth row and closing note
+
+Ruling IP follow-up (2026-12-07): the hull census over party size and cargo, and the passengers' mass in the hold
+(`river_leg_current_census::measure_current_model_im6`, `HT_HULLS=1 HT_GRID=1 HT_CARGOS=0,100,1000,4000`; `HT_GROUPS`
+default 4,12,40,150; `HT_PAX=0` plans without the fix; five IL seeds, 10 routes, 800 km; origin/main 8930871a):
+ht_grid_384_before.txt, ht_grid_2048_before.txt   the grid with `hull_pax_io` off (the 2048 file has no GRIDV lines)
+ht_grid_384_after.txt, ht_grid_2048_after.txt     the same with it on; GRID lines = offers by recommended hull per cell,
+                                                    GRIDV lines = every hull's days and cost on each offer
+frames/htdraft_desktop_1600x900.png               HT-4: the vessel reference table's draft column, the real shell at
+                                                    1600 x 900 (tools/htdraft_drive.gd); log htdraft_drive_desktop.txt

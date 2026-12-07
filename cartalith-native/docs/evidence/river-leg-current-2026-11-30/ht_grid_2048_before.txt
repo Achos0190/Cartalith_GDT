@@ -1,0 +1,18 @@
+# HT_GRID=1 HT_HULLS=1 HT_CARGOS=0,100,1000,4000 IM_GW=2048 (800 km, 5 seeds, 10 routes), origin/main 8930871a + the census grid; GRID lines per (party, cargo kg) cell, then the GRIDV offer ranks (days, cost).
+GRID 2048 party 4 cargo 0 kg: offers 9, routes with no on-foot plan 0: Dugout 7 (78 %), River Barge 2 (22 %)
+GRID 2048 party 4 cargo 100 kg: offers 10, routes with no on-foot plan 0: Dugout 8 (80 %), River Barge 2 (20 %)
+GRID 2048 party 4 cargo 1000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 4 cargo 4000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 12 cargo 0 kg: offers 12, routes with no on-foot plan 0: Dugout 9 (75 %), River Barge 3 (25 %)
+GRID 2048 party 12 cargo 100 kg: offers 12, routes with no on-foot plan 0: Dugout 9 (75 %), River Barge 3 (25 %)
+GRID 2048 party 12 cargo 1000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 12 cargo 4000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 40 cargo 0 kg: offers 13, routes with no on-foot plan 0: Dugout 10 (77 %), River Barge 3 (23 %)
+GRID 2048 party 40 cargo 100 kg: offers 13, routes with no on-foot plan 0: Dugout 10 (77 %), River Barge 3 (23 %)
+GRID 2048 party 40 cargo 1000 kg: offers 10, routes with no on-foot plan 0: Flatboat 3 (30 %), Longship 1 (10 %), River Barge 3 (30 %), River Galley 3 (30 %)
+GRID 2048 party 40 cargo 4000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 150 cargo 0 kg: offers 13, routes with no on-foot plan 0: Dugout 8 (62 %), Flatboat 2 (15 %), River Barge 3 (23 %)
+GRID 2048 party 150 cargo 100 kg: offers 13, routes with no on-foot plan 0: Dugout 8 (62 %), Flatboat 2 (15 %), River Barge 3 (23 %)
+GRID 2048 party 150 cargo 1000 kg: offers 10, routes with no on-foot plan 0: Flatboat 3 (30 %), Longship 2 (20 %), River Barge 3 (30 %), River Galley 2 (20 %)
+GRID 2048 party 150 cargo 4000 kg: offers 11, routes with no on-foot plan 0: Flatboat 4 (36 %), Keelboat 1 (9 %), Longship 2 (18 %), River Barge 4 (36 %)
+GRID 2048 pooled over every cell: offers 126: ["Dugout 54.8 %", "Flatboat 11.1 %", "Keelboat 0.8 %", "Longship 4.0 %", "River Barge 25.4 %", "River Galley 4.0 %"]

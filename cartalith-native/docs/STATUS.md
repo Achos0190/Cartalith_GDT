@@ -56,7 +56,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
   (0.6 in the app, 0 in the baseline), `civ.city_states`, `civ.map_rivers`, `civ.harbour_box`, `civ.port_shore`,
   `civ.sea_lanes`, `civ.site_map_terms`, `civ.junction_settlements`, `civ.bank_sites`, `civ.map_crossings`,
-  `civ.port_reach`, `civ.planner_dominant_biome`, `civ.founding_year`.
+  `civ.port_reach`, `civ.planner_dominant_biome`, `civ.founding_year`, `civ.jp_river_current_im`, `civ.jp_hull_table_io` and `civ.jp_hull_pax_io` (hidden; the journey planner's switches, Rulings IM and IP, the last the 2026-12-07 follow-up).
 - **Towns:** `urban_wall_hug`, `urban_river_kind_map`, `urban_riverbank`, `urban_street_village`, `urban_market_scale`,
   `urban_harbour_front`, `urban_market_road_bank`, `urban_growth_water_widen`, `urban_town_bridge_search`,
   `urban_coastal_setback`, `urban_floodplain_setback`, `urban_river_smooth`, `urban_river_stretch`,
@@ -282,7 +282,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   Ruling IO (same switch): the current capped at 4 m/s, and River Transport routing, stages, offers and legs all on the
   map's river network; see "Ruling IO: current capped, one river network, hull table scoped". Ruling IP (hidden
   `civ.jp_hull_table_io`, per journey): the rebalanced river hulls, drafts and a depth gate, the Flatboat, Dugout and
-  Raft; see "Ruling IP: the river hull table rebalanced".
+  Raft; see "Ruling IP: the river hull table rebalanced". Its follow-up (hidden `civ.jp_hull_pax_io`, per journey): the
+  passengers weigh on a hull's hold, and the vessel reference table has a draft column; see "Ruling IP follow-up".
 - History: `archive/STATUS_2026-11-29.md` ("Shared road trunks (Ruling EU item 1)", "The planner joins ways …",
   Journey Planner and Travel Library groups).
 
@@ -884,6 +885,45 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Ruling IP follow-up: the hull census over party size and cargo, passengers in the hold, the draft column (2026-12-07)
+
+- **Census** (`river_leg_current_census::measure_current_model_im6` with `HT_HULLS=1 HT_GRID=1`, `HT_GROUPS` 4,12,40,150, `HT_CARGOS` 0,100,1000,4000 kg;
+  five IL seeds, 10 routes, 800 km; origin/main `8930871a`; logs `docs/evidence/river-leg-current-2026-11-30/ht_grid_*`).
+  The row's recorded 14 offers at 384 and 3 at 2048 had drifted: the 4-person, no-cargo cell now reads 5 offers (Dugout 4,
+  Raft 1) at 384 and 9 (Dugout 7, River Barge 2) at 2048. Heavy cargo for a small party gives no offer (a party on foot
+  cannot carry it, and a river stretch is offered only to a Walking party). **A real defect showed in the larger parties:**
+  the hold gate counted cargo, food and water only, so a 3-crew 600 kg Dugout took a 150-person party on a short stretch;
+  before the fix the Dugout was recommended on 53 % of 64 offers at 384 and 55 % of 126 at 2048 pooled, and on 62-83 %
+  of every 12-, 40- and 150-person cell with no or light cargo.
+- **Fix** (hidden `civ.jp_hull_pax_io`, on in `params::defaults`, off in `WorldParams::defaults` and when absent on load;
+  `NOT_OFFERED`, `EXCLUDED`; copied into each new journey as `JpPlan::hull_pax_io`, written to a save only when on): in
+  `jp_calc_water_ex`, on a river stage of a hull the rebalanced table models, the passengers (`group_size`) weigh
+  `JP_PERSON_KG` 70 kg each (a labelled judgement) against the hold, in the overload gate, the load ratio and the load
+  penalty; the refusal says "the load counts the 150 aboard at 70 kg each". The Dugout then takes about 8 people, the
+  Raft and River Galley about 40, the Longship about 65, the Keelboat about 150. Switch off, `HT_PAX=0` reproduces the
+  before grid line for line.
+- **After:** pooled over the grid the largest share is the Flatboat 42 % of 64 offers at 384 and the River Barge 31 % of
+  105 at 2048; every river hull (Keelboat, River Barge, River Galley, Longship, Flatboat, Raft, Dugout) is recommended
+  somewhere at both widths. **H1 per cell is still over 60 % in** the 4-person cells (Dugout 78-80 % of 5-10 offers, the
+  cheapest hull for a small party at the Galley's speed: left as the owner's view) and, at 384 only, the 150-person
+  cells (Flatboat 4 of 6, downstream only; 44-56 % at 2048). Cells hold 5-13 offers, so a share moves 8-20 points per
+  offer.
+- **HT-4's draft column:** the planner's "vessel reference" table gains a "draft m" column for a journey with
+  `hull_table_io` (`journey_planner_view.gd::_build_vessel_matrix_groups`; `jp_vessel_matrix` sends `draft_m` for a
+  hull `jp_hull_io` models and the margin as `draft_margin`, omitted for a sea hull, which shows a dash with its legend,
+  never a 0). Real shell, desktop 1600 x 900, `tools/htdraft_drive.gd` (a generated world, a route offered a river
+  stretch, the group opened with a real click): Longship 0.8, River Galley 0.8, Keelboat 0.9, River Barge 1.2, the Cog a
+  dash, the legend quoting 1.5; 13 checks ok; frame `frames/htdraft_desktop_1600x900.png` opened. Tablet and phone not run.
+- **Not built:** the Travel Library vessel's draft and upstream fields (scope §6; not small: `VesselDef`, its save, field
+  pairs, form, resolver and the name lookup in `jp_calc_water_ex`); the reference table still lists the reference's 11
+  hulls at their reference speeds (no Flatboat, Dugout or Raft row). The "largest discharge" gate note stands: the grid
+  did not show it mattering.
+- Tests: `ruling_ip_hull_table.rs::the_people_aboard_weigh_on_the_hold` (literals: Dugout 8 fits and 9 does not on a 6 km
+  stage, Keelboat 150 fits, Longship 150 does not, the load ratio above 0.875); `params_mapping.rs` (civ group 34 rows, the
+  on/off split, the restore), `param_catalogue.rs` (184 rows, `NOT_OFFERED`). Mutants (exact literal, restored): the
+  overload gate without `pax_kg`, the load ratio without it, `JP_PERSON_KG` 70 to 60, the switch ignored: 4 of 4
+  killed (the load-ratio one only after its assertion was added). Shell mutants on the drive: column hidden, plan flag
+  off, the sea hull's dash printed as 0.0: 3 of 3 killed.
 ### A confluence town binds to the river it stands beside (2026-12-07)
 
 - **Built, behind the hidden `urban_junction_nearest`** (on in `params::defaults`, off in `WorldParams::defaults` and

@@ -240,6 +240,8 @@ pub fn plan_from_pairs(pairs: &[(String, JpValue)]) -> (JpPlan, Vec<String>) {
             "river_current_im" => v.flag().map(|b| plan.river_current_im = b).is_some(),
             // Ruling IP: the journey's own copy of the hull-table switch (absent = off).
             "hull_table_io" => v.flag().map(|b| plan.hull_table_io = b).is_some(),
+            // Ruling IP follow-up: the journey's own copy of the passengers-in-the-hold switch (absent = off).
+            "hull_pax_io" => v.flag().map(|b| plan.hull_pax_io = b).is_some(),
             // ---- party ----
             "group_size" => v.int().map(|n| plan.party.group_size = n).is_some(),
             "cargo_kg" => v.num().map(|n| plan.party.cargo_kg = n).is_some(),
@@ -308,6 +310,10 @@ pub fn plan_to_pairs(plan: &JpPlan) -> Vec<(&'static str, JpValue)> {
     // Ruling IP: likewise written only when on.
     if plan.hull_table_io {
         pairs.push(("hull_table_io", JpValue::Bool(true)));
+    }
+    // Ruling IP follow-up: likewise written only when on.
+    if plan.hull_pax_io {
+        pairs.push(("hull_pax_io", JpValue::Bool(true)));
     }
     pairs
 }
@@ -790,6 +796,8 @@ mod tests {
             river_current_im: true,
             // Ruling IP: the hull-table switch round-trips too.
             hull_table_io: true,
+            // Ruling IP follow-up: so does the passengers-in-the-hold switch.
+            hull_pax_io: true,
             party: JpParty { group_size: 12, cargo_kg: 900.0, donkey: 3, mule: 4, camel: 0, horse: 1, carts: 2, wagons: 0, sleds: 1, travois: 5 },
         };
         let (round, rejected) = plan_from_pairs(&flattened(&original));
