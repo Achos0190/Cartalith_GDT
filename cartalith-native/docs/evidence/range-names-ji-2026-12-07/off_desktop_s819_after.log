@@ -1,0 +1,88 @@
+completed 
+landmark run ok true placed 461
+markers ready true, landmarks 461
+LABELS by class { "continental/gen": 2, "region/gen": 8, "settlement/gen": 99, "water/gen": 5, "landmark/gen": 95 }
+form canvas (1600.0, 900.0) seed 819252 grid ["2048", "1311"] km 800 labels 209 named major rivers 255
+pivot on the largest river (The Orathalwynbough) at (1004.968, 861.1943)
+TIMING off_desktop_s819_after ON x1 live pass median 3.3 ms (3.3..3.5)
+CENSUS off_desktop_s819_after ON x1 zoom=1.207 gen=15 hidden=3 point=3 point_hidden=2 shifted=1 rivers=0
+DIGEST off_desktop_s819_after ON x1 b519745c8a94c346
+ok    ON x1: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x1: no drawn point label covers a pin or icon  -- 0
+ok    ON x1: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x1: no river glyph lands on a drawn label  -- 0
+ok    ON x1: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 1.207 -> 1.207
+GENCOST OFF labels_generate median 5 ms (5..6)
+RANGES OFF 0
+TIMING off_desktop_s819_after OFF x1 live pass median 0.5 ms (0.5..0.6)
+CENSUS off_desktop_s819_after OFF x1 zoom=1.207 gen=42 hidden=2 point=30 point_hidden=1 shifted=0 rivers=0
+DIGEST off_desktop_s819_after OFF x1 ca92b3572fb53915
+ok    OFF x1: no row moved and no river named  -- shifted 0 rivers 0
+OFF x1: 29 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 1.207 -> 1.207
+GENCOST ON labels_generate median 19 ms (18..20)
+RANGES ON 1
+TIMING off_desktop_s819_after ON x4 live pass median 6.5 ms (6.5..6.6)
+CENSUS off_desktop_s819_after ON x4 zoom=4.828 gen=110 hidden=1 point=95 point_hidden=1 shifted=91 rivers=0
+DIGEST off_desktop_s819_after ON x4 812ea8c4e3581e4d
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 4.828 -> 4.828
+GENCOST OFF labels_generate median 5 ms (5..6)
+RANGES OFF 0
+TIMING off_desktop_s819_after OFF x4 live pass median 1.0 ms (0.9..1.0)
+CENSUS off_desktop_s819_after OFF x4 zoom=4.828 gen=109 hidden=0 point=94 point_hidden=0 shifted=0 rivers=0
+DIGEST off_desktop_s819_after OFF x4 03bdae651c4b2474
+ok    OFF x4: no row moved and no river named  -- shifted 0 rivers 0
+OFF x4: 93 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 4.828 -> 4.828
+GENCOST ON labels_generate median 19 ms (18..20)
+RANGES ON 1
+TIMING off_desktop_s819_after ON x16 live pass median 6.7 ms (6.6..6.7)
+CENSUS off_desktop_s819_after ON x16 zoom=19.312 gen=110 hidden=10 point=95 point_hidden=0 shifted=94 rivers=2
+DIGEST off_desktop_s819_after ON x16 8fc7d80b75d78986
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+   river River Aelorafaea'elleaf: 23 glyphs, first at (514.5, 452.8)
+   river River Taelfaerest: 17 glyphs, first at (482.7, 487.8)
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 13.24 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 19.312 -> 19.312
+GENCOST OFF labels_generate median 5 ms (5..5)
+RANGES OFF 0
+TIMING off_desktop_s819_after OFF x16 live pass median 0.9 ms (0.9..0.9)
+CENSUS off_desktop_s819_after OFF x16 zoom=19.312 gen=109 hidden=10 point=94 point_hidden=0 shifted=0 rivers=0
+DIGEST off_desktop_s819_after OFF x16 d06ac409f8444c9a
+ok    OFF x16: no row moved and no river named  -- shifted 0 rivers 0
+OFF x16: 94 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 19.312 -> 19.312
+GENCOST ON labels_generate median 19 ms (18..20)
+RANGES ON 1
+VIEW x4: no river name placed at this zoom
+VIEW x16 on River Aelorafaea'elleaf at cell (1116.801, 831.989)
+TIMING off_desktop_s819_after_view ON x16 live pass median 6.7 ms (6.6..6.8)
+CENSUS off_desktop_s819_after_view ON x16 zoom=19.312 gen=110 hidden=10 point=95 point_hidden=0 shifted=94 rivers=4
+DIGEST off_desktop_s819_after_view ON x16 66314e0b6cac8237
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+   river River Aelorafaea'elleaf: 23 glyphs, first at (514.5, 452.8)
+   river The Wynsaethorn: 15 glyphs, first at (536.4, 455.9)
+   river Ieliththorn River: 17 glyphs, first at (545.2, 442.7)
+   river The Taelsaeenneithbough: 23 glyphs, first at (523.2, 475.8)
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 21.74 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 19.312 -> 19.312
+GENCOST OFF labels_generate median 5 ms (5..5)
+RANGES OFF 0
+   arm ON: switch reads true, zoom 19.312 -> 19.312
+GENCOST ON labels_generate median 19 ms (18..20)
+RANGES ON 1
+ok    ON named at least one river at some zoom  -- 6
+ok    ON moved at least one point label to a candidate place  -- 280
+line labels drive off_desktop_s819_after: 0 failing check(s)

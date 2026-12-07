@@ -54,38 +54,24 @@ pub struct FollowLine {
 ///
 /// `None` when fewer than two slices qualify (a lake too small or too ragged to carry a line). Pure and deterministic.
 pub fn lake_axis_line(cells: &[usize], gw: usize) -> Option<FollowLine> {
-    if cells.len() < 2 || gw == 0 {
-        return None;
-    }
-    let n = cells.len() as f64;
+    axis_line(cells, gw, &|_| 1.0)
+}
+
+/// [`lake_axis_line`] with each cell's offset across the axis weighted by `weight(cell)` (finite, positive) in its
+/// slice's mean, so the line keeps to the heavy cells of each slice: Ruling JI's range spine weights a cell by its height
+/// above the range floor, which draws the line toward the crest. Weight 1 everywhere is [`lake_axis_line`] exactly
+/// (`t * 1.0` is `t`, and a sum of ones is the count). The slice widths (the wide-stretch rule, `width`) stay cell counts.
+pub(super) fn axis_line(cells: &[usize], gw: usize, weight: &dyn Fn(usize) -> f64) -> Option<FollowLine> {
+    let (mx, my, l1, l2, axis) = principal_axis(cells, gw)?;
     let pt = |i: usize| ((i % gw) as f64, (i / gw) as f64);
-    let (mut mx, mut my) = (0.0, 0.0);
-    for &i in cells {
-        let (x, y) = pt(i);
-        mx += x;
-        my += y;
-    }
-    mx /= n;
-    my /= n;
-    let (mut sxx, mut syy, mut sxy) = (0.0, 0.0, 0.0);
-    for &i in cells {
-        let (x, y) = pt(i);
-        sxx += (x - mx) * (x - mx);
-        syy += (y - my) * (y - my);
-        sxy += (x - mx) * (y - my);
-    }
-    // Principal variances of a symmetric 2x2: half the trace plus and minus the discriminant.
-    let half_tr = (sxx + syy) / 2.0;
-    let disc = (((sxx - syy) / 2.0).powi(2) + sxy * sxy).sqrt();
-    let (l1, l2) = (half_tr + disc, half_tr - disc);
     let elongated = l2 <= 0.0 || (l1 / l2).sqrt() >= LAKE_AXIS_MIN_ELONGATION;
-    let theta = if elongated { 0.5 * (2.0 * sxy).atan2(sxx - syy) } else { 0.0 };
+    let theta = if elongated { axis } else { 0.0 };
     let (u, v) = ((theta.cos(), theta.sin()), (-theta.sin(), theta.cos()));
-    let st: Vec<(f64, f64)> = cells
+    let st: Vec<(f64, f64, f64)> = cells
         .iter()
         .map(|&i| {
             let (x, y) = pt(i);
-            ((x - mx) * u.0 + (y - my) * u.1, (x - mx) * v.0 + (y - my) * v.1)
+            ((x - mx) * u.0 + (y - my) * u.1, (x - mx) * v.0 + (y - my) * v.1, weight(i))
         })
         .collect();
     let smin = st.iter().map(|p| p.0).fold(f64::INFINITY, f64::min);
@@ -93,10 +79,12 @@ pub fn lake_axis_line(cells: &[usize], gw: usize) -> Option<FollowLine> {
     let nb = (smax - smin).floor() as usize + 1;
     let mut count = vec![0usize; nb];
     let mut tsum = vec![0.0f64; nb];
-    for &(s, t) in &st {
+    let mut wsum = vec![0.0f64; nb];
+    for &(s, t, w) in &st {
         let b = ((s - smin).floor() as usize).min(nb - 1);
         count[b] += 1;
-        tsum[b] += t;
+        tsum[b] += t * w;
+        wsum[b] += w;
     }
     let smooth: Vec<Option<f64>> = (0..nb)
         .map(|b| {
@@ -107,7 +95,7 @@ pub fn lake_axis_line(cells: &[usize], gw: usize) -> Option<FollowLine> {
             let (mut acc, mut k) = (0.0, 0.0);
             for j in lo..=hi {
                 if count[j] > 0 {
-                    acc += tsum[j] / count[j] as f64;
+                    acc += tsum[j] / wsum[j];
                     k += 1.0;
                 }
             }
@@ -151,6 +139,37 @@ pub fn lake_axis_line(cells: &[usize], gw: usize) -> Option<FollowLine> {
     });
     let width = (best.0..best.1).map(|b| count[b] as f64).fold(f64::INFINITY, f64::min);
     Some(FollowLine { points: points.collect(), width: Some(width) })
+}
+
+/// The principal axis of a cell cloud on a `gw`-wide grid: `(mean x, mean y, long variance sum, short variance sum,
+/// long axis angle in radians)`, cell coordinates at the cell index (no half-cell offset). Shared by
+/// [`lake_axis_line`] and Ruling JI's `range_features` (which judges a range's elongation by it). `None` for fewer
+/// than two cells or `gw == 0`. Pure.
+pub(super) fn principal_axis(cells: &[usize], gw: usize) -> Option<(f64, f64, f64, f64, f64)> {
+    if cells.len() < 2 || gw == 0 {
+        return None;
+    }
+    let n = cells.len() as f64;
+    let pt = |i: usize| ((i % gw) as f64, (i / gw) as f64);
+    let (mut mx, mut my) = (0.0, 0.0);
+    for &i in cells {
+        let (x, y) = pt(i);
+        mx += x;
+        my += y;
+    }
+    mx /= n;
+    my /= n;
+    let (mut sxx, mut syy, mut sxy) = (0.0, 0.0, 0.0);
+    for &i in cells {
+        let (x, y) = pt(i);
+        sxx += (x - mx) * (x - mx);
+        syy += (y - my) * (y - my);
+        sxy += (x - mx) * (y - my);
+    }
+    // Principal variances of a symmetric 2x2: half the trace plus and minus the discriminant.
+    let half_tr = (sxx + syy) / 2.0;
+    let disc = (((sxx - syy) / 2.0).powi(2) + sxy * sxy).sqrt();
+    Some((mx, my, half_tr + disc, half_tr - disc, 0.5 * (2.0 * sxy).atan2(sxx - syy)))
 }
 
 /// The eight grid steps, counter-clockwise on a y-down grid from east: index `k` and `k + 4` are opposite.

@@ -89,7 +89,6 @@ None open.
 - BUILD_ANSWERS §4: content descriptions, dynamic type, the 48 dp sweep, screenshots.
 - Map context: F5 ring slot replacement (later). `MAP_CONTEXT_SCOPE.md`.
 - `town_bank_drive.gd` reads RESULT FAIL in both arms on its Ruling HM marker checks (483920 #31's press; marker-and-market bank check for #31, #82 and the owner's #5) — found 2026-12-06 by Ruling JE, not caused by it. Decide probe vs shell.
-- Ruling JI (2026-12-07): generated names for major mountain ranges (culture style, `Mountains` templates), laid along their crest, editable with the Label tool, behind `labels_follow_lines`. `cartalith-civ/src/labels/follow.rs` (`crest_line`), naming machinery, `map_overlay.gd::_lay_follow_line`.
 - Ruling JJ (2026-12-07): on Windows follow the OS display scale by default and offer Preferences > UI scale on the PC (stored choice overrides); test at 100/125/150/200 % with `--ui-scale` and a simulated high-DPI window; clipping check with `tools/menu_visual_drive.gd`. `dcc_shell.gd::_ui_scale`, `_apply_unit`, `menus.gd::_build_ui_scale_submenu`.
 - Ruling JF leftovers (2026-12-06, `c013c0e3`): the phone card's note says "Edit ▸ Undo" (the phone uses the map's undo chip); `DriveCtx`'s phone menu-row match skips rows above y 100; `tools/bank_offer_drive.gd` now fails on real pre-HN saves (they get the JF card). Small.
 - `_pinpalette_touch_probe` P2 ("44 dp is 44 px at this scale") fails at 393x852 on main (found 2026-12-07 by Ruling JH, not caused by it). Probe vs shell. Small.

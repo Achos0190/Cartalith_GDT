@@ -227,6 +227,25 @@ pub(crate) fn river_owner(pts: &[(f64, f64)], territory: &[i32], gw: usize, gh: 
     best.map(|(f, _)| f)
 }
 
+/// Ruling JI: one name per range, in order, from the `Mountains` section: in the style of `owners[i]`'s culture
+/// (`styles`), else `world`'s; each from its own stream seeded by `seed` and the range's first and last cell (so a
+/// range's name does not depend on the ranges before it), unique across the list ([`names_for_each`]). Pure.
+pub(crate) fn range_style_names(
+    ranges: &[cartalith_civ::labels::RangeFeature],
+    owners: &[Option<i32>],
+    styles: &BTreeMap<i32, NameStyle>,
+    world: &NameStyle,
+    seed: i32,
+) -> Vec<String> {
+    let items: Vec<(&NameStyle, u32, &str)> = ranges
+        .iter()
+        .zip(owners)
+        .filter(|(r, _)| !r.cells.is_empty())
+        .map(|(r, o)| (o.and_then(|f| styles.get(&f)).unwrap_or(world), feature_seed(seed, r.cells[0], r.cells[r.cells.len() - 1]), "Mountains"))
+        .collect();
+    names_for_each(&items)
+}
+
 /// The result of [`rename_all`], for the shell's summary line.
 #[derive(Debug, Clone, Default, PartialEq, Eq)]
 pub(crate) struct RenameReport {
@@ -579,6 +598,57 @@ impl WorldGen {
         Some(names_for_each(&items))
     }
 
+    /// Ruling JI (owner, 2026-12-07): the world's major mountain ranges (`cartalith_civ::labels::range_features` over the
+    /// height field the map draws), each named from the `Mountains` section in the style of the culture of the faction
+    /// holding most of its cells ([`river_owner`]'s rule over the range's cells: the people who live on a range name it),
+    /// a range no faction holds taking the world's style. Each name is drawn from its own stream, seeded by the world seed
+    /// and the range's first and last cell, so it does not depend on how many ranges precede it; names are unique across
+    /// the ranges. With each, the line its name follows (grid cells). Empty with `labels_follow_lines` off or without a
+    /// generated world. Derived, never saved: a rename lives in the label override store. Never edits anything.
+    pub(crate) fn range_names(&self) -> Vec<(cartalith_civ::labels::RangeName, Vec<(f64, f64)>)> {
+        if !self.params.labels_follow_lines {
+            return Vec::new();
+        }
+        let Some(f) = self.sample_refs() else { return Vec::new() };
+        let ranges = cartalith_civ::labels::range_features(f.field, f.gw, f.gh, f.sea_level, f.peak_m, f.map_width_km);
+        if ranges.is_empty() {
+            return Vec::new();
+        }
+        let gw = f.gw;
+        let owners: Vec<Option<i32>> = match self.civ.as_ref() {
+            Some(civ) => ranges
+                .iter()
+                .map(|r| {
+                    let pts: Vec<(f64, f64)> = r.cells.iter().map(|&i| ((i % gw) as f64, (i / gw) as f64)).collect();
+                    river_owner(&pts, &civ.territory, gw, f.gh)
+                })
+                .collect(),
+            None => vec![None; ranges.len()],
+        };
+        let world = self.name_styles.feature_style();
+        let mut styles: BTreeMap<i32, NameStyle> = BTreeMap::new();
+        if let Some(civ) = self.civ.as_ref() {
+            let cultures = civ.faction_roster.cultures();
+            for &o in owners.iter().flatten() {
+                styles.entry(o).or_insert_with(|| {
+                    let key = cultures.get(o as usize).copied().unwrap_or("");
+                    self.name_styles
+                        .resolve(key)
+                        .unwrap_or_else(|| name_style::culture_as_style(cartalith_civ::civ_faction_culture(&cultures, o)))
+                });
+            }
+        }
+        let names = range_style_names(&ranges, &owners, &styles, &world, self.seed);
+        ranges
+            .into_iter()
+            .zip(names)
+            .map(|(r, name)| {
+                let (x, y) = r.anchor();
+                (cartalith_civ::labels::RangeName { name, x, y, cells: r.cells }, r.line.points)
+            })
+            .collect()
+    }
+
     /// `landmark key -> style name` for every placed landmark whose kind has a name-style section, when
     /// `name_unnamed_kinds` is on. Empty otherwise. A user-given name is the caller's business (it wins).
     pub(crate) fn landmark_style_names(&self) -> BTreeMap<String, String> {
@@ -621,6 +691,38 @@ impl WorldGen {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Protects: Ruling JI's naming: range names come from the `Mountains` section's templates; the same ranges, owners
+    /// and seed give the same names (determinism per seed); a range's name depends on its own cells, not on the ranges
+    /// listed before it; an owned range takes its owner's culture style while an unheld one takes the world's; and the
+    /// names are unique. MUTATION: seeding from the list index instead of the cells changes the second range's name when
+    /// the first is dropped; naming from "Rivers" fails the template check.
+    #[test]
+    fn range_names_are_deterministic_per_seed_and_in_their_owners_style() {
+        use cartalith_civ::labels::{FollowLine, RangeFeature};
+        let r = |a: usize, b: usize| RangeFeature { cells: vec![a, a + 1, b], line: FollowLine { points: vec![(0.5, 0.5), (1.5, 0.5)], width: None }, length_km: 200.0 };
+        let ranges = vec![r(10, 500), r(2000, 2600), r(9000, 9100)];
+        let world = name_style::culture_as_style(name_style::builtin_culture("common").unwrap());
+        let desert = name_style::culture_as_style(name_style::builtin_culture("desert").unwrap());
+        let styles: BTreeMap<i32, NameStyle> = BTreeMap::from([(3, desert.clone())]);
+        let owners = vec![None, Some(3), None];
+        let a = range_style_names(&ranges, &owners, &styles, &world, 4242);
+        assert_eq!(a, range_style_names(&ranges, &owners, &styles, &world, 4242), "same world, same names");
+        assert_ne!(a, range_style_names(&ranges, &owners, &styles, &world, 4243), "another seed, other names");
+        assert_eq!(a.len(), 3);
+        assert_eq!(a.iter().collect::<BTreeSet<_>>().len(), 3, "unique: {a:?}");
+        for n in &a {
+            let ok = (n.starts_with("The ") && (n.ends_with(" Range") || n.ends_with(" Mountains"))) || n.ends_with(" Heights");
+            assert!(ok, "'{n}' is not a Mountains template");
+        }
+        // The second range alone keeps its name: its stream is its own cells'.
+        assert_eq!(range_style_names(&ranges[1..2], &owners[1..2], &styles, &world, 4242), vec![a[1].clone()]);
+        // Held by faction 3, it is named in the desert style: the same stream in the world style names it differently.
+        let in_world = range_style_names(&ranges[1..2], &[None], &styles, &world, 4242);
+        let mut rng = cartalith_rng::Mulberry32::new(feature_seed(4242, 2000, 2600));
+        assert_eq!(a[1], desert.feature_name(&mut rng, "Mountains", &mut BTreeSet::new()));
+        assert_ne!(a[1], in_world[0], "owner style and world style differ on this stream");
+    }
 
     /// Test helper: parses `csv` as a name style and fails the test if the parse reports any error.
     fn style(csv: &str) -> NameStyle {

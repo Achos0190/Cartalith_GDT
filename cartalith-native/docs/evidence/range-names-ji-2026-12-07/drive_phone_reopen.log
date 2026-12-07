@@ -1,0 +1,15 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true phase=reopen
+ok    setup: the edit phase left its state
+ok    boot: the worlds list shows + NEW WORLD
+ok    R1a the worlds list shows the saved world  -- world_316324
+ok    R1 the saved world is open again  -- C:/cw/ji_scratch/home/world_316324.ctl
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+follow lines after 10101 ms
+REOPENED switch true, 580 generated rows, lines { "lake": 14, "ridge": 9, "range": 2 }, range keys ["landmark|The Aurimpnovprisportus Mountains|1274.48|274.62", "landmark|The Lethilybough Range|108.55|829.21"], wanted landmark|The Aurimpnovprisportus Mountains|1274.48|274.62
+ok    G1 the renamed range's row has the new name  -- { "x": 1274.47882230497, "y": 274.61767559192, "text": "Thornspine", "angle": 0.0, "arc": 0.0, "size": 11.0, "size_mode": "zoom", "font": "Georgia, serif", "color": "#8d9296", "weight": 1.0, "key": "landmark|The Aurimpnovprisportus Mountains|1274.48|274.62", "class": "landmark", "hidden": false, "edited": true }
+ok    G2 ... and it is laid along its line with it  -- ["Thornspine"]
+range names drive (phone, reopen): 10 checks, 0 failure(s)

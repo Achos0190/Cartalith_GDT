@@ -1,0 +1,12 @@
+completed 
+form desktop canvas (1600.0, 900.0) touch=false phase=reopen
+ok    setup: the edit phase left its state
+ok    boot: the welcome card shows Continue without a world
+ok    R1a the welcome card lists the saved world  -- world_819252
+ok    R1 the saved world is open again  -- C:/cw/ji_scratch/home/world_819252.ctl
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+ok    G1 the renamed range's row has the new name  -- { "x": 591.358034090494, "y": 613.355675346551, "text": "Thornspine", "angle": 0.0, "arc": 0.0, "size": 11.0, "size_mode": "zoom", "font": "Georgia, serif", "color": "#8d9296", "weight": 1.0, "key": "landmark|The Anweilamiraovaford Range|591.36|613.36", "class": "landmark", "hidden": false, "edited": true }
+ok    G2 ... and it is laid along its line with it  -- ["Ridge", "Ridge", "Ridge", "Thornspine"]
+range names drive (desktop, reopen): 9 checks, 0 failure(s)

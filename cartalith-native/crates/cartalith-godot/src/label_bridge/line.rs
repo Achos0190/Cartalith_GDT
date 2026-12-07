@@ -131,13 +131,14 @@ impl WorldGen {
     /// The rest of Ruling IT item 2 (Ruling IU item 9): the line each generated lake and ridge name may follow, for
     /// `map_overlay.gd`'s live label pass. One dictionary per name: `{key, kind, points, ax, ay}` plus `width` for a
     /// lake -- `key` the generated row's [`crate::label_bridge::auto_key`] (what `labels_render_list` stamps on it, so
-    /// the Label tool's rename, size and hide reach the same row), `kind` `"lake"` or `"ridge"`, `points` the line in
+    /// the Label tool's rename, size and hide reach the same row), `kind` `"lake"`, `"ridge"` or `"range"`, `points` the line in
     /// grid cells, `ax`/`ay` the generated anchor (a row the user moved off it is drawn at its point), `width` the
     /// lake's narrowest width across the line in cells (a name taller than that is not laid along it).
     ///
     /// A lake's line is `cartalith_civ::labels::lake_axis_line` over the drawn lake under the generated label's anchor
     /// (`lake_label_anchors` guarantees the anchor is on its lake); a ridge's is `crest_line` from its landmark's
-    /// cell over the height field. Empty when `labels_follow_lines` is off, before a labelling pass, or with no
+    /// cell over the height field; a named major range's (Ruling JI) is its spine as the labelling run kept it
+    /// (`LabelBridge::ranges`, matched by the row's anchor). Empty when `labels_follow_lines` is off, before a labelling pass, or with no
     /// generated world. Read-only: one flood fill per named lake and one short walk per named ridge, so the shell asks
     /// only when the generated rows change (`map_overlay.gd::_sync_follow_lines`). Must never change a label.
     #[func]
@@ -154,6 +155,8 @@ impl WorldGen {
             (cx >= 0.0 && cy >= 0.0 && (cx as usize) < gw && (cy as usize) < gh).then(|| cy as usize * gw + cx as usize)
         };
         let water = if generated.labels.iter().any(|l| l.class == LabelClass::Water) { self.drawn_water_classification() } else { None };
+        // Ruling JI: each named range's spine, by its row's anchor (`LabelBridge::ranges`).
+        let ranges = self.labels.as_ref().map_or(&[][..], |b| b.ranges.as_slice());
         let ridges: Vec<(usize, usize)> = self
             .landmark_store
             .last
@@ -161,10 +164,14 @@ impl WorldGen {
             .map_or_else(Vec::new, |r| r.landmarks.iter().filter(|l| l.kind == "ridge").map(|l| (l.x, l.y)).collect());
         for lb in &generated.labels {
             let Some(i) = cell(lb.x, lb.y) else { continue };
+            let range_pts = ranges.iter().find(|(a, _)| *a == (lb.x, lb.y)).map(|(_, pts)| pts);
             let (kind, line) = match lb.class {
                 LabelClass::Water => {
                     let Some(w) = water.as_deref().filter(|w| w.len() >= gw * gh && w[i] == 2) else { continue };
                     ("lake", cartalith_civ::labels::lake_axis_line(&lake_cells(w, gw, gh, i), gw))
+                }
+                LabelClass::Landmark if range_pts.is_some() => {
+                    ("range", range_pts.map(|pts| cartalith_civ::labels::FollowLine { points: pts.clone(), width: None }))
                 }
                 LabelClass::Landmark if ridges.contains(&(i % gw, i / gw)) => {
                     ("ridge", cartalith_civ::labels::crest_line(f.field, gw, gh, f.sea_level, i % gw, i / gw))

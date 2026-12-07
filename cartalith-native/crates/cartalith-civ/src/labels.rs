@@ -493,6 +493,9 @@ fn place_along(pts: &[(f64, f64)], cum: &[f64], c: f64, advances: &[f64], len: f
 // this file's tests stay where they are.
 mod follow;
 pub use follow::{crest_line, lake_axis_line, FollowLine, CREST_KEEP_FRAC, CREST_MAX_STEPS, LAKE_AXIS_MIN_ELONGATION, LAKE_AXIS_SMOOTH_BINS, LAKE_AXIS_WIDE_FRAC};
+// Ruling JI: the major mountain ranges whose generated names follow their spine.
+mod range;
+pub use range::{range_features, range_min_len_km, RangeFeature, RANGE_MIN_ELONGATION, RANGE_MIN_LEN_KM, RANGE_MIN_LEN_MAP_FRAC, RANGE_MIN_M};
 
 // ---------------------------------------------------------------------------
 // Box geometry
@@ -1700,7 +1703,27 @@ pub struct LabelWorld<'a> {
     /// `civ.bank_sites` switch off) anchors every one at its cell centre, as
     /// before the ruling.
     pub settlement_at: &'a [(f64, f64)],
+    /// Ruling JI (owner, 2026-12-07): the named major mountain ranges, each a landmark-class candidate at its anchor
+    /// ([`RangeName`]). Empty (the `Default`, and a host with `labels_follow_lines` off) offers none and leaves every
+    /// ridge's descriptor as before.
+    pub ranges: &'a [RangeName],
 }
+
+/// Ruling JI: one named range for the candidate sweep: its generated name, its label anchor (a point, cell centre at
+/// `x + 0.5`; [`RangeFeature::anchor`]) and its cells (ascending), which say which ridge landmarks stand on it.
+#[derive(Debug, Clone, PartialEq)]
+pub struct RangeName {
+    pub name: String,
+    pub x: f64,
+    pub y: f64,
+    pub cells: Vec<usize>,
+}
+
+/// Ruling JI: a range name's rank within the Landmark class. Landmark weights are importances clamped to `0..=1`, so
+/// 1.0 ranks a range with the most important landmarks (it is culled last and, in the shell's zoom floor
+/// `map_overlay.gd::_label_weight_bias`, drawn from the class's own floor) without stretching the class's weight
+/// range, which would push every other landmark name to a deeper zoom. A labelled judgement.
+pub const RANGE_LABEL_WEIGHT: f64 = 1.0;
 
 /// Half a cell: the offset from a **cell index** -- the frame every feature
 /// source below is in (a settlement's `placement`, a landmark's `x`/`y`, a
@@ -1779,8 +1802,17 @@ pub fn label_candidates(world: &LabelWorld<'_>) -> Vec<LabelCandidate> {
         }
     }
 
+    // Ruling JI: a range's name, and only it, on a ridge that stands on the range. One spine carries one name: the
+    // range's proper name supersedes the generic "Ridge" descriptor (the ridge's pin stays). A ridge off every named
+    // range keeps its descriptor.
+    for r in world.ranges {
+        out.push(LabelCandidate { class: LabelClass::Landmark, name: r.name.clone(), x: r.x, y: r.y, weight: RANGE_LABEL_WEIGHT });
+    }
     for lm in world.landmarks {
         let Some(spec) = crate::landmark::kind_spec(&lm.kind) else { continue };
+        if lm.kind == "ridge" && world.ranges.iter().any(|r| r.cells.binary_search(&(lm.y * world.gw + lm.x)).is_ok()) {
+            continue;
+        }
         out.push(LabelCandidate {
             class: LabelClass::Landmark,
             name: spec.label.to_string(),
@@ -3062,6 +3094,7 @@ mod tests {
             lake_min_cells: 0, // -> LAKE_LABEL_MIN_CELLS
             lake_style: None,
             settlement_at: &[],
+            ranges: &[],
         };
         let cands = label_candidates(&world);
         let by_class = |c: LabelClass| cands.iter().filter(|k| k.class == c).count();
@@ -3142,6 +3175,7 @@ mod tests {
             lake_min_cells: 0,
             lake_style: None,
             settlement_at: &[],
+            ranges: &[],
         };
         let cands = label_candidates(&world);
         let at = |c: LabelClass| cands.iter().find(|k| k.class == c).map(|k| (k.x, k.y)).expect("one per class");
@@ -3226,6 +3260,35 @@ mod tests {
         }];
         let world = LabelWorld { landmarks: &landmarks, ..Default::default() };
         assert!(label_candidates(&world).is_empty());
+    }
+
+    /// Protects: Ruling JI's one-name-per-spine rule: a named range is offered as a landmark-class candidate at its anchor
+    /// with [`RANGE_LABEL_WEIGHT`], a ridge landmark standing on one of its cells loses its "Ridge" descriptor, and a ridge
+    /// off the range keeps it; with no ranges (the switch off) both ridges keep it. MUTATION: dropping the `ridge` skip
+    /// offers three ridge rows; dropping the range push offers no range.
+    #[test]
+    fn a_ridge_on_a_named_range_gives_its_spine_to_the_range_name() {
+        let ridge = |x: usize, y: usize| crate::landmark::Landmark {
+            id: 1,
+            kind: "ridge".to_string(),
+            class: crate::landmark::LandmarkClass::Local,
+            x,
+            y,
+            elevation: 0.0,
+            score: 0.0,
+            importance: 0.4,
+            causal: Vec::new(),
+            seed: 0,
+            label: None,
+            figure: None,
+        };
+        let landmarks = vec![ridge(3, 2), ridge(8, 8)];
+        let ranges = vec![RangeName { name: "The Ash Range".into(), x: 5.5, y: 2.5, cells: vec![2 * 10 + 2, 2 * 10 + 3, 2 * 10 + 4, 2 * 10 + 5] }];
+        let names = |w: &LabelWorld<'_>| label_candidates(w).into_iter().map(|c| (c.name, c.x, c.y, c.weight)).collect::<Vec<_>>();
+        let on = names(&LabelWorld { landmarks: &landmarks, ranges: &ranges, gw: 10, gh: 10, ..Default::default() });
+        assert_eq!(on, vec![("The Ash Range".to_string(), 5.5, 2.5, 1.0), ("Ridge".to_string(), 8.5, 8.5, 0.4)]);
+        let off = names(&LabelWorld { landmarks: &landmarks, gw: 10, gh: 10, ..Default::default() });
+        assert_eq!(off, vec![("Ridge".to_string(), 3.5, 2.5, 0.4), ("Ridge".to_string(), 8.5, 8.5, 0.4)]);
     }
     /// Protects: Ruling HM's label anchor: with `settlement_at` a settlement's label and its region's seat are
     /// anchored at the point given (the bank its town is on), and with none at the cell centre (cell + 0.5).

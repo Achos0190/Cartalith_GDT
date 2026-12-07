@@ -1,0 +1,102 @@
+completed 
+landmark run ok true placed 461
+markers ready true, landmarks 461
+LABELS by class { "continental/gen": 2, "region/gen": 8, "settlement/gen": 99, "water/gen": 5, "landmark/gen": 94 }
+form canvas (450.0, 975.0) seed 819252 grid ["2048", "1311"] km 800 labels 208 named major rivers 255
+pivot on the largest river (The Orathalwynbough) at (1004.968, 861.1943)
+TIMING off_phone_s819_before ON x1 live pass median 3.8 ms (3.7..3.9)
+CENSUS off_phone_s819_before ON x1 zoom=3.385 gen=42 hidden=3 point=30 point_hidden=1 shifted=29 rivers=0
+DIGEST off_phone_s819_before ON x1 6e1a845efba1de2d
+ok    ON x1: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x1: no drawn point label covers a pin or icon  -- 0
+ok    ON x1: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x1: no river glyph lands on a drawn label  -- 0
+ok    ON x1: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 3.385 -> 3.385
+GENCOST OFF labels_generate median 5 ms (5..6)
+RANGES OFF 0
+TIMING off_phone_s819_before OFF x1 live pass median 0.5 ms (0.5..0.6)
+CENSUS off_phone_s819_before OFF x1 zoom=3.385 gen=42 hidden=4 point=30 point_hidden=2 shifted=0 rivers=0
+DIGEST off_phone_s819_before OFF x1 dd2fe300f1f4a4ce
+ok    OFF x1: no row moved and no river named  -- shifted 0 rivers 0
+OFF x1: 28 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 3.385 -> 3.385
+GENCOST ON labels_generate median 5 ms (5..5)
+RANGES ON 0
+TIMING off_phone_s819_before ON x4 live pass median 6.0 ms (5.9..8.9)
+CENSUS off_phone_s819_before ON x4 zoom=13.539 gen=109 hidden=3 point=94 point_hidden=3 shifted=89 rivers=0
+DIGEST off_phone_s819_before ON x4 f8326868e1321b3f
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 0.00 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 13.539 -> 13.539
+GENCOST OFF labels_generate median 5 ms (5..5)
+RANGES OFF 0
+TIMING off_phone_s819_before OFF x4 live pass median 0.9 ms (0.9..1.0)
+CENSUS off_phone_s819_before OFF x4 zoom=13.539 gen=109 hidden=2 point=94 point_hidden=2 shifted=0 rivers=0
+DIGEST off_phone_s819_before OFF x4 afa61e70bd6020ef
+ok    OFF x4: no row moved and no river named  -- shifted 0 rivers 0
+OFF x4: 91 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 13.539 -> 13.539
+GENCOST ON labels_generate median 5 ms (5..5)
+RANGES ON 0
+TIMING off_phone_s819_before ON x16 live pass median 6.0 ms (6.0..6.1)
+CENSUS off_phone_s819_before ON x16 zoom=54.155 gen=109 hidden=11 point=94 point_hidden=1 shifted=93 rivers=2
+DIGEST off_phone_s819_before ON x16 d0e639b668862b63
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+   river River Aelorafaea'elleaf: 23 glyphs, first at (244.4, 527.2)
+   river River Taelfaerest: 17 glyphs, first at (229.6, 546.5)
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 11.88 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 54.155 -> 54.155
+GENCOST OFF labels_generate median 5 ms (5..6)
+RANGES OFF 0
+TIMING off_phone_s819_before OFF x16 live pass median 0.9 ms (0.9..0.9)
+CENSUS off_phone_s819_before OFF x16 zoom=54.155 gen=109 hidden=11 point=94 point_hidden=1 shifted=0 rivers=0
+DIGEST off_phone_s819_before OFF x16 03dfa984e97296de
+ok    OFF x16: no row moved and no river named  -- shifted 0 rivers 0
+OFF x16: 93 drawn point labels cover a pin or icon
+   arm ON: switch reads true, zoom 54.155 -> 54.155
+GENCOST ON labels_generate median 5 ms (5..5)
+RANGES ON 0
+VIEW x4 on River Anwevesmill at cell (416.8573, 995.3392)
+TIMING off_phone_s819_before_view ON x4 live pass median 5.9 ms (5.8..6.1)
+CENSUS off_phone_s819_before_view ON x4 zoom=13.539 gen=109 hidden=3 point=94 point_hidden=3 shifted=90 rivers=1
+DIGEST off_phone_s819_before_view ON x4 13dcb66f1b477efd
+ok    ON x4: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x4: no drawn point label covers a pin or icon  -- 0
+   river River Anwevesmill: 17 glyphs, first at (91.3, 556.3)
+ok    ON x4: river names turn at most 25 degrees between glyphs  -- worst 14.35 deg
+ok    ON x4: no river glyph lands on a drawn label  -- 0
+ok    ON x4: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 13.539 -> 13.539
+GENCOST OFF labels_generate median 5 ms (5..5)
+RANGES OFF 0
+   arm ON: switch reads true, zoom 13.539 -> 13.539
+GENCOST ON labels_generate median 5 ms (5..5)
+RANGES ON 0
+VIEW x16 on River Aelorafaea'elleaf at cell (1118.123, 830.6161)
+TIMING off_phone_s819_before_view ON x16 live pass median 6.0 ms (6.0..6.1)
+CENSUS off_phone_s819_before_view ON x16 zoom=54.155 gen=109 hidden=11 point=94 point_hidden=1 shifted=93 rivers=3
+DIGEST off_phone_s819_before_view ON x16 41dc67e826e0bf29
+ok    ON x16: drawn generated labels overlap none of each other  -- 0 pairs
+ok    ON x16: no drawn point label covers a pin or icon  -- 0
+   river River Aelorafaea'elleaf: 23 glyphs, first at (244.4, 527.2)
+   river The Letha'elbloom: 17 glyphs, first at (246.3, 541.9)
+   river The Wynsaethorn: 15 glyphs, first at (258.1, 542.8)
+ok    ON x16: river names turn at most 25 degrees between glyphs  -- worst 14.39 deg
+ok    ON x16: no river glyph lands on a drawn label  -- 0
+ok    ON x16: no river glyph lands on a pin or icon  -- 0
+   arm OFF: switch reads false, zoom 54.155 -> 54.155
+GENCOST OFF labels_generate median 5 ms (5..5)
+RANGES OFF 0
+   arm ON: switch reads true, zoom 54.155 -> 54.155
+GENCOST ON labels_generate median 5 ms (5..6)
+RANGES ON 0
+ok    ON named at least one river at some zoom  -- 6
+ok    ON moved at least one point label to a candidate place  -- 394
+line labels drive off_phone_s819_before: 0 failing check(s)

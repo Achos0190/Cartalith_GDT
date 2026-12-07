@@ -512,8 +512,8 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   their point labels and a large lake takes its line at x4/x16. A name that cannot be laid is placed at its point as
   before. The row is the Label tool's: a click on its glyphs selects it, rename, resize, hide and undo act on it, a
   renamed or resized name that was not moved stays on its line, and the edit is saved and survives a reopen
-  (`WorldGen::follow_label_lines`, `label_bridge/line.rs`). **Ranges have no proper names:** the only generated spine
-  labels are the Ridge landmark's, which read "Ridge"; those are what follow their crests. Real input on desktop and
+  (`WorldGen::follow_label_lines`, `label_bridge/line.rs`). A ridge on a named major range gives its spine to the
+  range's name (Ruling JI, next entry). Real input on desktop and
   phone, New World defaults (2048 x 1311; `tools/follow_labels_drive.gd`, edit and reopen, 49 + 9 / 49 + 10 checks
   green): 6-15 lake lines and 11-17 ridge lines per world; at the fit no lake name fits its lake, one large lake per
   world laid at x4 or x16, 1-4 ridge names laid at x4. With the switch off every label digest equals `69b112cc`'s at
@@ -521,6 +521,27 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (desktop 3.8 -> 4.4 ms, phone 3.9 -> 4.2, medians of five on a loaded machine) and x4/x16 move within their noise.
   Ten Rust tests; seven Rust and five shell mutants killed (`tools/follow_labels_mutants.py`). Evidence
   `docs/evidence/follow-labels-2026-12-06/`.
+- **Major mountain ranges have generated names, laid along their spine (Ruling JI, 2026-12-07; same switch,
+  `labels_follow_lines`).** A range is an 8-connected component of land at least 1 500 m above sea, at least 150 km long
+  along its principal axis (or 15 % of a narrower map's width) and at least 2:1 elongated
+  (`cartalith_civ::labels::range_features`, `labels/range.rs`; from the height field the map draws, not the tectonic
+  belts, which mark uplift before erosion and the hypsometry remap). Each is named from the `Mountains` section ("The
+  {name} Range", "The {name} Mountains", "{name} Heights") in the culture of the faction holding most of its cells, else
+  the world's style, from its own stream (world seed and its first and last cell), unique across ranges
+  (`name_style_bridge::range_style_names`, `WorldGen::range_names`). Its row is a generated landmark-class label at the
+  middle of its spine, kept past the engine's point-box cull (`LabelBridge::place`; the shell's live pass checks the laid
+  glyphs instead), and `follow_label_lines` hands its spine to the shell as kind `range`: the lake slice-and-smooth line
+  over the range's cells with each cell weighted by its height above the floor, so it keeps toward the crest
+  (`follow::axis_line`). A Ridge landmark standing on a named range no longer offers its "Ridge" descriptor: one spine,
+  one name (the ridge pin stays). Rename, resize, hide and undo act on it with the Label tool, saved and reopened, like a
+  lake's. Real input, New World defaults (2048 x 1311, 800 km; `tools/range_names_drive.gd`): desktop 41 + 9 checks and
+  phone 41 + 10 green; 1-3 ranges per world; at the fit a range name stays at its point (its line crosses the mountain
+  pins), laid along its spine at x4 and x16 on desktop and at x16 on the phone. Switch off: every label digest equals
+  `origin/main`'s at x1, x4 and x16 on desktop and phone on seed 819252 (`tools/range_off_drive.gd`, which re-runs the
+  labelling pass per arm). Cost on that world: the engine's labelling pass 5 -> 19 ms (medians of five), the live pass
+  about 0.7 ms more at x4/x16. Thirteen Rust mutants killed (`tools/range_names_mutants.py`). Range names use the
+  Landmark class's small ink and read faintly on snow (frames); a range-name type spec is not built. Evidence
+  `docs/evidence/range-names-ji-2026-12-07/`.
 - **Name-style sections for the new generated names (owner, 2026-12-06).** `name_style::SECTIONS` gains `Temples`,
   `Abbeys`, `Monasteries`, `Pilgrimage sites` (Ruling IW Q11: each label its own kind) and `Memorials` (a battle monument,
   which shared `Monuments` with the rock formations; that key is kept, relabelled "Rock formations and standing

@@ -1,0 +1,15 @@
+python -I tools/range_names_mutants.py (CARGO_TARGET_DIR=C:/cw/ji_target), 2026-12-07
+KILLED       height floor 1 000 m
+KILLED       length floor 100 km
+KILLED       regional floor half the map
+KILLED       massifs are ranges
+KILLED       4-connected ranges
+KILLED       spine is the plain centre line
+KILLED       weighted slice mean ignores weights
+KILLED       ridge on a range keeps its descriptor
+KILLED       range ranked as a minor landmark
+BUILD_ERROR  range rows culled at their point   (first literal did not infer a type; re-run with the typed literal now in the script:)
+KILLED       range rows culled at their point
+KILLED       range named from the list index
+KILLED       range named from the Rivers section
+KILLED       owner style ignored

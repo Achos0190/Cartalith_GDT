@@ -2554,6 +2554,8 @@ func _place_with_candidates(gen: Array, kept: Array[Rect2], rect: Rect2, edited_
 ## each generated ridge name its crest (`cartalith_civ::labels::lake_axis_line`, `crest_line`); the live pass lays the
 ## name along it glyph by glyph (`line_label_layout`, as the rivers) when it fits, else the row is placed at its point as
 ## before. The row, its key, its text and its size are the Label tool's, so rename, resize, hide and undo reach it.
+## Ruling JI (2026-12-07): a named major mountain range's row (a generated landmark-class row, kind "range") follows its
+## spine the same way; no code here tells it from a ridge's except that it has no own mark to except.
 
 ## Row key the live pass sets on a lake or ridge name it laid along its line: `{glyphs: PackedFloat64Array [x, y, angle]
 ## in local px, boxes: Array[Rect2], font_px, lu}`. Erased at the top of every pass; never sent back to the engine.

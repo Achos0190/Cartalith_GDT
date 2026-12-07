@@ -224,6 +224,11 @@ pub struct LabelBridge {
     /// read only by [`Self::auto_all`], [`Self::auto_base`] and [`Self::river_names`]. Rebuilt by every
     /// `river_label_lines` call, never saved (the overrides are). Empty with `labels_follow_lines` off.
     pub rivers: Vec<((u32, u32), MapLabel)>,
+    /// Ruling JI (owner, 2026-12-07): the line each named major range's name follows, `((anchor x, anchor y), points)`,
+    /// both in grid cells: the anchor is the range's generated landmark-class row's own point (how
+    /// `WorldGen::follow_label_lines` finds its line), the points the spine from `cartalith_civ::labels::range_features`.
+    /// Written by every labelling run, never saved (the row's edits are overrides). Empty with `labels_follow_lines` off.
+    pub ranges: Vec<((f64, f64), Vec<(f64, f64)>)>,
 }
 
 /// One user edit over a generated label: the edited copy and whether it is hidden. See [`LabelBridge::overrides`].
@@ -268,6 +273,7 @@ impl LabelBridge {
             overrides: Default::default(),
             pins: Vec::new(),
             rivers: Vec::new(),
+            ranges: Vec::new(),
         }
     }
 
@@ -288,9 +294,37 @@ impl LabelBridge {
     /// they are measured here rather than in the pass — a reservation's
     /// tracking comes from *this* bridge's live typography table, the same
     /// table `labels_render_list` stamps on the label when it draws it.
+    ///
+    /// Ruling JI: a named range's candidate (a landmark-class candidate at one of [`Self::ranges`]' anchors) is **not
+    /// culled here**: its name is laid along the range's spine by the shell's live pass, which checks every glyph against
+    /// what is drawn, so the point box this culler measures says nothing about where it will stand (the first build culled
+    /// them with the rest: on a New World with three qualifying ranges, 0 range rows survived, 2026-12-07 desktop drive). It is stamped as a kept landmark-class
+    /// label and appended after the run, counted as drawn; with the Landmark class off it is left out like the rest.
+    /// With [`Self::ranges`] empty (the switch off) the pass is exactly as before.
     pub fn place(&mut self, candidates: &[cartalith_civ::labels::LabelCandidate]) -> &GeneratedLabels {
         let reserved = self.reserved_rects();
-        let g = cartalith_civ::labels::generate_labels(candidates, &self.gen_settings, &self.typography, &reserved);
+        let is_range = |c: &cartalith_civ::labels::LabelCandidate| c.class == LabelClass::Landmark && self.ranges.iter().any(|(a, _)| *a == (c.x, c.y));
+        let (lines, rest): (Vec<_>, Vec<_>) = if self.ranges.is_empty() {
+            (Vec::new(), Vec::new())
+        } else {
+            candidates.iter().cloned().partition(is_range)
+        };
+        let mut g = cartalith_civ::labels::generate_labels(if self.ranges.is_empty() { candidates } else { &rest }, &self.gen_settings, &self.typography, &reserved);
+        let li = LabelClass::Landmark.index();
+        g.counts[li].available += lines.len();
+        if self.gen_settings.enabled[li] {
+            let ty = self.typography[li];
+            for c in lines.into_iter().filter(|c| !c.name.is_empty()) {
+                let mut lb = MapLabel::new(c.x, c.y, c.name);
+                lb.class = LabelClass::Landmark;
+                lb.size = ty.size;
+                lb.size_mode = self.gen_settings.size_mode;
+                lb.color = Some(ty.ink.to_string());
+                lb.weight = c.weight;
+                g.labels.push(lb);
+                g.counts[li].drawn += 1;
+            }
+        }
         // An override ranks as the label it replaces. A saved override is read back with weight 0 (`label_from_dto`: the
         // save carries no candidate weight), and the shell's zoom floor ranks a generated row by its weight within its class
         // (`map_overlay.gd::_label_weight_bias`), so a reopened edit sat at the lightest rank and was not drawn at the zoom it
@@ -1756,6 +1790,25 @@ mod tests {
         assert_eq!(b.render_order().count(), 0);
     }
 
+    /// Protects: Ruling JI: a named range's row survives the engine's point-box cull (its name is laid along its spine by
+    /// the shell), while an ordinary landmark at the same overlap is suppressed; with no ranges the range-named candidate
+    /// is culled like any other. Three overlapping landmark candidates, the one at the range's anchor named as a range.
+    /// MUTATION: dropping the `partition` (culling every candidate) suppresses the range row.
+    #[test]
+    fn a_range_row_is_not_culled_by_its_point_box() {
+        let land = cartalith_civ::labels::LabelClass::Landmark;
+        let cands = [gen_cand(land, "Falls", 5.3), gen_cand(land, "The Ash Range", 5.0), gen_cand(land, "Ridge", 5.6)];
+        let names = |b: &LabelBridge| b.generated.as_ref().unwrap().labels.iter().map(|l| l.name.clone()).collect::<Vec<_>>();
+        let mut b = LabelBridge::new();
+        b.place(&cands);
+        assert_eq!(names(&b).len(), 1, "with the cull on, one of three overlapping names survives: {:?}", names(&b));
+        b.ranges = vec![((5.0, 0.0), vec![(4.0, 0.0), (6.0, 0.0)])];
+        b.place(&cands);
+        assert!(names(&b).contains(&"The Ash Range".to_string()), "{:?}", names(&b));
+        let c = b.generated.as_ref().unwrap().counts[land.index()];
+        assert_eq!((c.available, c.drawn, c.suppressed), (3, 2, 1));
+    }
+
     /// Protects: `place` leaves the hand-placed list, its indices and the edit session untouched.
     #[test]
     fn placing_generated_labels_never_touches_the_hand_placed_list() {
@@ -2117,6 +2170,7 @@ mod cull_vs_drawn_tests {
             gh: p.gh,
             lake_min_cells: LAKE_LABEL_MIN_CELLS,
             lake_style: None,
+            ranges: &[],
         };
         let cands = label_candidates(&world);
         for ppc in [0.464, 0.928, 1.856] {

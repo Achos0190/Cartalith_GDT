@@ -173,7 +173,16 @@ impl WorldGen {
     /// `at` is where each settlement stands on the map (Ruling HM,
     /// [`Self::settlement_points`]), owned by the caller for the same reason;
     /// empty anchors every settlement label at its cell centre.
-    fn label_world<'a>(&'a self, water: Option<&'a [u8]>, lake_min_cells: usize, at: &'a [(f64, f64)]) -> LabelWorld<'a> {
+    ///
+    /// `ranges` is Ruling JI's named ranges ([`Self::range_names`]), owned by the caller for the same reason; empty
+    /// (the switch off) offers none.
+    fn label_world<'a>(
+        &'a self,
+        water: Option<&'a [u8]>,
+        lake_min_cells: usize,
+        at: &'a [(f64, f64)],
+        ranges: &'a [cartalith_civ::labels::RangeName],
+    ) -> LabelWorld<'a> {
         let civ = self.civ.as_ref();
         LabelWorld {
             continents: civ.map_or(&[][..], |c| c.continents.as_slice()),
@@ -187,6 +196,7 @@ impl WorldGen {
             lake_min_cells,
             // Ruling FZ: the world default style names the lakes; none means the built-in lake names.
             lake_style: self.name_styles.resolved_default.as_ref(),
+            ranges,
         }
     }
 }
@@ -331,11 +341,15 @@ impl WorldGen {
         let water = if want_water { self.drawn_water_classification() } else { None };
         // Ruling HM: a settlement label is anchored on the bank its town stands on.
         let at = self.settlement_points();
-        let candidates = label_candidates(&self.label_world(water.as_deref(), lake_min_cells, &at));
+        // Ruling JI: the named major ranges (none with `labels_follow_lines` off), offered as landmark-class candidates;
+        // their lines are kept for `follow_label_lines`.
+        let (ranges, range_lines): (Vec<_>, Vec<_>) = self.range_names().into_iter().unzip();
+        let candidates = label_candidates(&self.label_world(water.as_deref(), lake_min_cells, &at, &ranges));
         // Ruling IF: each settlement's `tid`, in the order `label_candidates` read them, so the pins can find their names.
         let tids: Vec<i64> = self.civ.as_ref().map_or_else(Vec::new, |c| c.settlements.iter().map(|s| s.tid as i64).collect());
         let bridge = self.labels.as_mut().expect("checked above");
         bridge.remember_pins(&candidates, &tids);
+        bridge.ranges = ranges.iter().zip(range_lines).map(|(r, line)| ((r.x, r.y), line)).collect();
         let g = bridge.place(&candidates);
         let classes: Array<VarDictionary> = g.counts.iter().map(count_dict).collect();
         let total = g.labels.len() as i64;
