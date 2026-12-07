@@ -2867,3 +2867,7 @@ Owner: *"I agree"* to the default: range names (Ruling JI) get their own label c
 ## Ruling JM: the Label manager's verification on Opus xhigh, its fixes on Fable (owner, 2026-12-07)
 
 Owner: *"I want the checks for the label manager on xhigh and the fix if needed on fable"*. An independent verifier (Opus, xhigh effort) checks LM-0 to LM-2 once built; any fix it finds needed runs on Fable (`FABLE-ALLOWED`). A one-off exception to the Fable rule of 2026-12-06 (refactor and world-scale terrain only), for this work alone.
+
+## Ruling JN: shallow pools fill in proportion to their inflow, behind a hidden switch (owner, 2026-12-07)
+
+Owner: *"Default yes for the lake, hidden switch"*. `lake_balance::lake_pools`'s second `LAKE_DEPTH` margin (a shallow non-spilling pool all lake or all playa) is dropped behind a new hidden §7p switch (on in `params::defaults`, off in `WorldParams::defaults` and when absent); `RUNOFF_SHARE` is re-picked with the harness sweep (`lake_removed_share_measurement.rs`) so whole-map lake totals stay near the 2026-11-13 calibration; `g1_baseline` / `fh_r2_baseline` re-recorded keeping old values. Evidence `cartalith-native/docs/evidence/lake-balance-2026-12-07/`.
