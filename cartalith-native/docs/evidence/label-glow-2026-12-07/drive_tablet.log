@@ -1,0 +1,62 @@
+6538 form tablet canvas (1684.0, 1000.0) touch=true
+6548 ok    boot: the welcome card shows Continue without a world
+7232 ok    File > New world opens
+8819 ok    New World offers its generate button
+37861 ok    a world from New World's defaults exists  -- (2048, 1311)
+37875 ok    the rail offers CARTO
+39251 ok    CARTO's tool strip shows Label (L)
+40205 ok    the Label tool is armed  -- label
+40206 ok    S4 nothing glows before a selection
+40207 ok    S5a with nothing selected the label layers' build keys carry nothing of it  -- <null> / []
+41924    pin names drawn 24 (24 with a key, 219 in the label pass), picked { "key": "settlement|Abedomarmarch|809.57|805.13", "box": [P: (756.6372, 600.8126), S: (68.0, 11.70001)], "i": 3, "text": "Abedomarmarch", "culled": true }
+42045 ok    setup: a settlement name is drawn by its pin in the reachable map
+42046 settlement name 'Abedomarmarch'
+45371 ok    settlement S1 a tap selects it and the map holds its key  -- keys ["settlement|Abedomarmarch|809.57|805.13"] wanted 'settlement|Abedomarmarch|809.57|805.13'
+45413 ok    settlement: it is still drawn after the tap  -- [P: (756.6372, 600.8126), S: (68.0, 11.70001)]
+48847 GLOW tablet settlement: 242 frame px change when the glow goes (13 glyphs), 0 between two frames without it (box [P: (756.6372, 600.8126), S: (68.0, 11.70001)])
+48848 ok    settlement S2 the glow is on screen while selected (>= 78 px change without it)  -- 242
+48849 ok    settlement S2b ... and the box is steady without it (the control)  -- 0
+49938 ok    settlement S3 Escape takes it away  -- keys [] tool inspect
+49948 ok    the rail offers CARTO
+51219 ok    CARTO's tool strip shows Label (L)
+52293 ok    the Label tool is armed  -- label
+56724 landmark run ok true placed 478
+65010 ok    setup: a generated region, water or continent name is drawn in the reachable map
+65011 generated name 'Vesorenmere Province'
+68332 ok    region S1 a tap selects it and the map holds its key  -- keys ["region|Vesorenmere Province|1309.57|1047.52"] wanted 'region|Vesorenmere Province|1309.57|1047.52'
+68374 ok    region: it is still drawn after the tap  -- [P: (1036.761, 755.5627), S: (251.4, 23.40002)]
+71830 GLOW tablet region: 3453 frame px change when the glow goes (20 glyphs), 0 between two frames without it (box [P: (1036.761, 755.5627), S: (251.4, 23.40002)])
+71831 ok    region S2 the glow is on screen while selected (>= 120 px change without it)  -- 3453
+71831 ok    region S2b ... and the box is steady without it (the control)  -- 0
+72957 ok    region S3 Escape takes it away  -- keys [] tool inspect
+72974 ok    the rail offers CARTO
+74594 ok    CARTO's tool strip shows Label (L)
+75748 ok    the Label tool is armed  -- label
+76768 ok    setup: bare map to place a hand label on
+77823 ok    setup: a click on bare ground asks for a New label  -- New settlement label
+79366 ok    setup: the hand label is placed  -- 0 -> 1
+80297 ok    the rail offers CARTO
+81715 ok    CARTO's tool strip shows Label (L)
+82860 ok    the Label tool is armed  -- label
+87144 ok    hand S1 a tap selects it and the map holds its key  -- keys ["hand:0"] wanted 'hand:0'
+87183 ok    hand: it is still drawn after the tap  -- [P: (953.8036, 688.9307), S: (109.14, 16.90002)]
+90602 GLOW tablet hand: 1255 frame px change when the glow goes (14 glyphs), 0 between two frames without it (box [P: (953.8036, 688.9307), S: (109.14, 16.90002)])
+90603 ok    hand S2 the glow is on screen while selected (>= 84 px change without it)  -- 1255
+90603 ok    hand S2b ... and the box is steady without it (the control)  -- 0
+91760 ok    hand S3 Escape takes it away  -- keys [] tool inspect
+91776 ok    the rail offers CARTO
+93409 ok    CARTO's tool strip shows Label (L)
+94606 ok    the Label tool is armed  -- label
+100922 river name 'River Velaeloraglen' picked at x16
+100927 ok    setup: a river name is drawn in the reachable map
+104304 ok    river S1 a tap selects it and the map holds its key  -- keys ["water|River Velaeloraglen|1191.50|653.50"] wanted 'water|River Velaeloraglen|1191.50|653.50'
+104345 ok    river: it is still drawn after the tap  -- [P: (972.7246, 446.917), S: (149.248, 132.752)]
+107908 GLOW tablet river: 1269 frame px change when the glow goes (19 glyphs), 0 between two frames without it (box [P: (972.7246, 446.917), S: (149.248, 132.752)])
+107909 ok    river S2 the glow is on screen while selected (>= 114 px change without it)  -- 1269
+107910 ok    river S2b ... and the box is steady without it (the control)  -- 0
+109155 ok    river S3 Escape takes it away  -- keys [] tool inspect
+109169 ok    the rail offers CARTO
+110490 ok    CARTO's tool strip shows Label (L)
+111651 ok    the Label tool is armed  -- label
+113469 ok    S5 after the last Escape nothing glows and the layers' build keys carry nothing of it  -- [] / <null>
+113475 label glow drive (tablet): 51 checks, 0 failure(s)

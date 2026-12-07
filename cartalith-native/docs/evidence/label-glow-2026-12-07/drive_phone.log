@@ -1,0 +1,68 @@
+9346 form phone canvas (393.0, 852.0) touch=true
+9357 ok    boot: the worlds list shows + NEW WORLD
+10989 ok    New World offers its generate button
+35662 ok    a world from New World's defaults exists  -- (2048, 1311)
+37886 ok    phone: the domain tab reaches CARTO  -- CARTO
+37896 ok    phone: CARTO's sheet offers the Label tool
+39830 ok    phone: the sheet is dragged down to peek  -- peek
+39831 ok    the Label tool is armed  -- label
+40429 ok    S4 nothing glows before a selection
+40430 ok    S5a with nothing selected the label layers' build keys carry nothing of it  -- <null> / []
+42007    pin names drawn 23 (23 with a key, 234 in the label pass), picked {  }
+43279    pin names drawn 23 (23 with a key, 234 in the label pass), picked { "key": "settlement|Octcoriana|547.78|250.94", "box": [P: (72.92548, 320.0468), S: (45.0, 11.70001)], "i": 7, "text": "Octcoriana", "culled": false }
+43279 ok    setup: a settlement name is drawn by its pin in the reachable map
+43280 settlement name 'Octcoriana'
+47611 ok    settlement S1 a tap selects it and the map holds its key  -- keys ["settlement|Octcoriana|547.78|250.94"] wanted 'settlement|Octcoriana|547.78|250.94'
+47639 ok    settlement: it is still drawn after the tap  -- [P: (72.92548, 320.0468), S: (45.0, 11.70001)]
+50905 GLOW phone settlement: 178 frame px change when the glow goes (10 glyphs), 0 between two frames without it (box [P: (72.92548, 320.0468), S: (45.0, 11.70001)])
+50923 ok    settlement S2 the glow is on screen while selected (>= 60 px change without it)  -- 178
+50924 ok    settlement S2b ... and the box is steady without it (the control)  -- 0
+51880 ok    settlement S3 Escape takes it away  -- keys [] tool inspect
+52885 ok    phone: the domain tab reaches CARTO  -- CARTO
+52896 ok    phone: CARTO's sheet offers the Label tool
+54980 ok    phone: the sheet is dragged down to peek  -- peek
+54983 ok    the Label tool is armed  -- label
+60428 landmark run ok true placed 477
+70023 ok    setup: a generated region, water or continent name is drawn in the reachable map
+70065 generated name 'Orentamwash'
+74304 ok    region S1 a tap selects it and the map holds its key  -- keys ["continental|Orentamwash|877.59|724.14"] wanted 'continental|Orentamwash|877.59|724.14'
+74345 ok    region: it is still drawn after the tap  -- [P: (72.20874, 282.3896), S: (248.5824, 35.2215)]
+77598 GLOW phone region: 4633 frame px change when the glow goes (11 glyphs), 0 between two frames without it (box [P: (72.20874, 282.3896), S: (248.5824, 35.2215)])
+77598 ok    region S2 the glow is on screen while selected (>= 66 px change without it)  -- 4633
+77599 ok    region S2b ... and the box is steady without it (the control)  -- 0
+78481 ok    region S3 Escape takes it away  -- keys [] tool inspect
+79497 ok    phone: the domain tab reaches CARTO  -- CARTO
+79510 ok    phone: CARTO's sheet offers the Label tool
+81585 ok    phone: the sheet is dragged down to peek  -- peek
+81586 ok    the Label tool is armed  -- label
+82602 ok    setup: bare map to place a hand label on
+83507 ok    setup: a click on bare ground asks for a New label  -- New settlement label
+84887 ok    setup: the hand label is placed  -- 0 -> 1
+86696 ok    phone: the domain tab reaches CARTO  -- CARTO
+86706 ok    phone: CARTO's sheet offers the Label tool
+88807 ok    phone: the sheet is dragged down to peek  -- peek
+88808 ok    the Label tool is armed  -- label
+93078 ok    hand S1 a tap selects it and the map holds its key  -- keys ["hand:0"] wanted 'hand:0'
+93119 ok    hand: it is still drawn after the tap  -- [P: (245.43, 181.15), S: (109.14, 16.89999)]
+96306 GLOW phone hand: 766 frame px change when the glow goes (14 glyphs), 0 between two frames without it (box [P: (245.43, 181.15), S: (109.14, 16.89999)])
+96307 ok    hand S2 the glow is on screen while selected (>= 84 px change without it)  -- 766
+96308 ok    hand S2b ... and the box is steady without it (the control)  -- 0
+97231 ok    hand S3 Escape takes it away  -- keys [] tool inspect
+98246 ok    phone: the domain tab reaches CARTO  -- CARTO
+98260 ok    phone: CARTO's sheet offers the Label tool
+100296 ok    phone: the sheet is dragged down to peek  -- peek
+100297 ok    the Label tool is armed  -- label
+107345 river name 'Ulveskersound River' picked at x16
+107346 ok    setup: a river name is drawn in the reachable map
+111708 ok    river S1 a tap selects it and the map holds its key  -- keys ["water|Ulveskersound River|1472.50|607.50"] wanted 'water|Ulveskersound River|1472.50|607.50'
+111749 ok    river: it is still drawn after the tap  -- [P: (146.1621, 287.291), S: (203.3555, 30.55078)]
+115136 GLOW phone river: 1004 frame px change when the glow goes (19 glyphs), 0 between two frames without it (box [P: (146.1621, 287.291), S: (203.3555, 30.55078)])
+115137 ok    river S2 the glow is on screen while selected (>= 114 px change without it)  -- 1004
+115138 ok    river S2b ... and the box is steady without it (the control)  -- 0
+116268 ok    river S3 Escape takes it away  -- keys [] tool inspect
+117271 ok    phone: the domain tab reaches CARTO  -- CARTO
+117284 ok    phone: CARTO's sheet offers the Label tool
+119459 ok    phone: the sheet is dragged down to peek  -- peek
+119474 ok    the Label tool is armed  -- label
+121245 ok    S5 after the last Escape nothing glows and the layers' build keys carry nothing of it  -- [] / <null>
+121246 label glow drive (phone): 56 checks, 0 failure(s)

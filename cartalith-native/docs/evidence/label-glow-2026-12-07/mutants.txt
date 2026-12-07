@@ -1,0 +1,16 @@
+Ruling JK item 2, shell mutants of the scratch copy's map_overlay.gd (mutants.py: exact literal, occurs once, restored in a
+finally), each run through tools/label_glow_drive.gd on desktop 1600x900, New World defaults:
+settlement  _draw_settlement_name's `if _label_key_selected(...)` -> `if false`     KILLED: settlement S2 (0 px < 132)
+            (a first run read the name's box as empty after the tap, a background plan rebuild; `_pin_box` now re-reads
+            for up to 4 s and the re-run killed it)
+region      _resolve_selected_label_rows' generated branch -> `if false`             KILLED: region S2 (0 px), E2 (0 px)
+hand        _resolve_selected_label_rows' `"hand:%d" % rank` test -> `if false`      KILLED: hand S2 (0 px < 84)
+river       _draw_river_labels' glow argument -> `false`                             KILLED: river S2 (0 px < 150)
+export      prepare_export's selection clear -> `pass`                               KILLED: E1 (copy holds the key), E2 (0 px)
+Real runs (no mutant): desktop 58 checks 0 failures (0 script errors), tablet 1700x1000 51/0, phone 393x852 --force-touch 56/0.
+Every GLOW control (two frames without the glow) measured 0 px. Frames opened: *_glow.png / *_noglow.png crops (x3),
+*_river_selected / *_river_deselected full frames, desktop_export_tile(.png / _forced.png).
+The dll is target/debug/cartalith_godot.dll as built from origin/main (no Rust change in this work).
+Nothing selected: tools/line_labels_drive.gd (seed 4242, desktop) on this tree and on origin/main 652360af prints the same
+eight DIGEST lines (ON/OFF x1 x4 x16, view x4 x16), and the map area of its ten frames is pixel-identical (622 px differ in
+each frame, all in the left dock at x < 300 and the status bar's timings at y >= 880).

@@ -300,14 +300,35 @@ var _label_drag_index := -1
 var _auto_sel := "":
 	set(v):
 		_auto_sel = v
-		_push_line_sel(app != null and String(app.armed_tool) == "label")
+		_push_label_sel(app != null and String(app.armed_tool) == "label")
 var _auto_drag := false
 
-## Tells the map which generated name to outline (`MapOverlay.set_selected_line_label`): the selected one while the Label tool
-## is armed, none otherwise. A name laid along a line has no handles and no point to mark, so the outline is its only cue.
-func _push_line_sel(armed: bool) -> void:
-	if app != null and app.viewport != null and app.viewport.overlay != null:
-		app.viewport.overlay.set_selected_line_label(_auto_sel if armed else "")
+## Ruling JK item 2: tells the map which labels glow (`MapOverlay.set_selected_labels`): while the Label tool is armed, the
+## generated name it holds (`_auto_sel`), else every hand-placed label in the engine's selection (`"hand:<i>"`); none while
+## another tool is armed. Pushed when `_auto_sel` or the armed tool changes and from `_update_label_handles_overlay`, which
+## every hand-label selection change reaches. Never selects or edits a label.
+func _push_label_sel(armed: bool) -> void:
+	if app == null or app.viewport == null or app.viewport.overlay == null:
+		return
+	var keys := PackedStringArray()
+	if armed and _auto_sel != "":
+		keys.append(_auto_sel)
+	elif armed:
+		for i in bridge.label_get_selection():
+			keys.append("hand:%d" % i)
+	app.viewport.overlay.set_selected_labels(keys)
+
+## Edit ▸ Deselect (`DccApp.clear_selection`, which calls every workspace's `on_deselect`): drops the generated name the
+## Label tool holds, and pushes the map's glow again once the app has cleared the hand-placed selection too (deferred: it
+## clears that after this call), so no label glows after a Deselect (Ruling JK item 2). True when it cleared a name.
+func on_deselect() -> bool:
+	var had := _auto_sel != ""
+	if had:
+		_auto_sel = ""
+		_auto_drag = false
+		_rebuild_label_panel()
+	_push_label_sel.call_deferred(String(app.armed_tool) == "label")
+	return had
 var _label_drag_cx := 0.0   ## Grid-space label centre, `lb.x + 0.5` -- see
 	## `_begin_label_handle_drag()`'s own comment for why the +0.5 matters.
 var _label_drag_cy := 0.0
@@ -1324,7 +1345,7 @@ func _on_any_tool_armed(id: String) -> void:
 	if id != "icon":
 		bridge.icon_disarm()
 	app.viewport.overlay.label_tool_armed = id == "label"
-	_push_line_sel(id == "label")
+	_push_label_sel(id == "label")
 	## `05-right-dock-and-bars.md` §1.10/§1.9, GUI replacement stage 5.
 	## `rdMode4()`'s own fall-through: Label/Icon (rule 3) always win the
 	## right dock over Stops (rule 6), which is why the Anno calls sit inside
@@ -4623,6 +4644,7 @@ func _rebuild_label_edit_form() -> void:
 ## these three handles write `size`/`angle`/`arc` into one label and there is
 ## no defined meaning for rotating a set about nothing in particular.
 func _update_label_handles_overlay() -> void:
+	_push_label_sel(String(app.armed_tool) == "label")
 	var idx := bridge.label_get_selected()
 	if idx < 0 or bridge.label_get_selection().size() != 1:
 		app.viewport.tool_overlay.set_handles([])

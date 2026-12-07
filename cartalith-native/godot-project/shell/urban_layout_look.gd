@@ -461,7 +461,8 @@ static func title_fit_size(text: String, want: float, max_w: float) -> float:
 ## it covered (the stroke included), so a caller can place something beside it or assert on it.
 ## `k` (default 1.0) is the scale of `ci`'s local space over screen px (the map's camera zoom, see `map_title_place`): `size` is
 ## screen px, `top_left` and the returned rect are local, and the text is drawn through a `1 / k` transform about `top_left`.
-static func _draw_title_at(ci: CanvasItem, text: String, top_left: Vector2, size: float, alpha: float, k: float = 1.0) -> Rect2:
+static func _draw_title_at(ci: CanvasItem, text: String, top_left: Vector2, size: float, alpha: float, k: float = 1.0,
+		glow := false) -> Rect2:
 	var f := title_font()
 	var stroke := title_stroke_px(size)
 	var isz := int(size)
@@ -471,6 +472,8 @@ static func _draw_title_at(ci: CanvasItem, text: String, top_left: Vector2, size
 		origin = Vector2.ZERO
 	var base := origin + Vector2(stroke * 0.5, f.get_ascent(isz) + stroke * 0.5)
 	var w := f.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz).x
+	if glow:   ## Ruling JK item 2: the selected name's glow, behind its stroke (`_draw_map_title` passes it).
+		DccTheme.draw_label_glow(ci, f, base, text, isz, int(stroke))
 	ci.draw_string_outline(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz, int(stroke),
 		Color(TITLE_STROKE.r, TITLE_STROKE.g, TITLE_STROKE.b, alpha))
 	ci.draw_string(f, base, text, HORIZONTAL_ALIGNMENT_LEFT, -1, isz,
@@ -509,11 +512,13 @@ static func draw_title(ci: CanvasItem, layout: Dictionary, town_rect: Rect2, can
 ## `TITLE_MIN_BOX_PX`. The "town" is the wall circuit's bounding box (else the buildings', else the site box), the
 ## City Viewer's own fit box without its padding, taken through `to_screen` so a rotated layout (the map rotates
 ## every town by its terrain orientation) still has its title upright at the screen-space top-left corner of the
-## town. Never draws without a `place_name`.
+## town. Never draws without a `place_name`. `layout["title_glow"]` (set by `MapOverlay._town_title_layout` while the Label tool
+## holds the settlement's name, Ruling JK item 2) draws the selection glow behind it.
 static func _draw_map_title(ci: CanvasItem, layout: Dictionary, to_screen: Callable, alpha: float) -> void:
 	var place := map_title_place(layout, to_screen)
 	if not place.is_empty():
-		_draw_title_at(ci, String(place["text"]), place["top_left"], float(place["size"]), alpha, float(place["k"]))
+		_draw_title_at(ci, String(place["text"]), place["top_left"], float(place["size"]), alpha, float(place["k"]),
+			bool(layout.get("title_glow", false)))
 
 
 ## Where [method _draw_map_title] puts the title and how big, as `{text, size, top_left, rect}` (`rect` is the stroke-inclusive

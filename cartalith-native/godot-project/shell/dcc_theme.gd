@@ -2233,3 +2233,43 @@ static func spacer() -> Control:
 	s.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	s.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	return s
+
+## Ruling JK item 2 (owner, 2026-12-07: *"make sure every selected label always gets a glow"*): how far the selection glow
+## reaches past a name's own halo, as a share of the glyph size on screen, so it scales with zoom, UI scale and text size
+## the way the glyphs do. A labelled judgement, read off the selected-name frames on desktop, tablet and phone
+## (`cartalith-native/docs/evidence/label-glow-2026-12-07/`).
+const LABEL_GLOW_EM := 0.9
+## Floor of that reach in screen px: a small name still shows a visible glow (labelled judgement, the same frames).
+const LABEL_GLOW_MIN_PX := 6.0
+## The glow is this many stacked outline passes, widest first, each at `LABEL_GLOW_ALPHA`: where they overlap, next to the
+## glyphs, the glow is strongest, and it fades outwards (soft without a blur shader). Labelled judgement.
+const LABEL_GLOW_PASSES := 3
+const LABEL_GLOW_ALPHA := 0.4
+## Below this luminance the accent is lightened for the glow (the light palette's accent is 0.45; the dark one's 0.68).
+## Labelled judgement from the same frames.
+const LABEL_GLOW_MIN_LUMA := 0.55
+## A faint dark rim one pass wider than the glow, at this alpha: the accent glow alone all but vanished on orange sand at x25
+## (tablet frame, 2026-12-07), the terrain being the accent's own hue; the rim separates it there and is lost in dark ground,
+## where the accent stands out on its own. Labelled judgement.
+const LABEL_GLOW_RIM_ALPHA := 0.35
+
+## Draws the selection glow of one string (or glyph) on `ci`, BEHIND its halo and ink, which the caller draws next: `font`,
+## `at`, `text` and `px` are exactly the arguments of the caller's own `draw_string`, under the transform it is drawn with,
+## where `px` is the glyph size on screen; `base_w` is the name's own halo outline width in the same units. An accent-coloured
+## halo of `LABEL_GLOW_PASSES` outline passes over a faint dark rim (`LABEL_GLOW_*`). The one glow every label kind draws (`MapOverlay`'s point,
+## hand-placed and line-laid names, settlement names, `UrbanLayoutLook`'s town titles), so they all look alike. Must never be
+## called for an export: `MapOverlay.prepare_export` clears the selection it is drawn from.
+static func draw_label_glow(ci: CanvasItem, font: Font, at: Vector2, text: String, px: int, base_w: int) -> void:
+	## The accent, lifted where it is dark (the light palette's `#a4650f` all but vanished on forest and sea at 0.3 alpha in the
+	## first frames), so the glow reads as a warm light on dark and on pale terrain alike.
+	var col := c("accent")
+	if col.get_luminance() < LABEL_GLOW_MIN_LUMA:
+		col = col.lightened(0.4)
+	col.a = LABEL_GLOW_ALPHA
+	var reach := maxf(LABEL_GLOW_MIN_PX, float(px) * LABEL_GLOW_EM)
+	## Near-black whatever the palette (the light palette's `bg` is near-white, which would be no rim on pale ground).
+	var rim := Color(0.05, 0.05, 0.06, LABEL_GLOW_RIM_ALPHA)
+	ci.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, base_w + int(round(reach)) + 3, rim)
+	for i in LABEL_GLOW_PASSES:
+		var w := base_w + int(round(reach * float(LABEL_GLOW_PASSES - i) / float(LABEL_GLOW_PASSES)))
+		ci.draw_string_outline(font, at, text, HORIZONTAL_ALIGNMENT_LEFT, -1, px, w, col)

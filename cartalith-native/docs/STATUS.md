@@ -510,14 +510,25 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   off the label digests equal `origin/main` (`60788c1d`) at x1, x4 and x16 on desktop and phone
   (`tools/line_labels_drive.gd`). Seven Rust and five shell mutants killed (`tools/river_names_mutants.py`). Evidence
   `docs/evidence/river-names-2026-12-06/`.
-- **Line name selection outline (2026-12-07).** A river, lake or ridge name laid along its line, selected with the Label
-  tool, draws a closed outline around its glyphs (a band half a label box either side of the glyph centres, turned with
-  each glyph, in the accent over a dark halo, 1.5 screen px; `map_overlay.gd` `_line_label_outline`,
-  `_draw_line_label_outline`, in the "top" layer, whose build key carries `_selected_line_key`). It shows only while the
-  Label tool is armed and the name is the selection (`CartographyWorkspace._auto_sel`'s setter and `_on_any_tool_armed`
-  push `set_selected_line_label`), is never exported (`prepare_export` clears it) and never saved. Generated point labels
-  draw no selection frame either (a hand-placed label shows its three handles); this outline is the only cue for a
-  line name. Moving a name along its line is still not built. Real input, New World defaults, x16 (`tools/line_select_drive.gd`).
+- **Selected labels glow (Ruling JK item 2, 2026-12-07).** Every label the Label tool selects glows on the map while it is
+  selected, whatever its kind: a settlement name (drawn by its pin, `_draw_settlement_name`) and a town plan's title
+  (`UrbanLayoutLook._draw_map_title`, `title_glow`), a generated region, continent, water or landmark name and a
+  hand-placed label (`_draw_labels`), and a river, lake or ridge name laid along its line (`_draw_glyph_run`). One style
+  for all, `DccTheme.draw_label_glow`: three stacked outline passes in the accent (lightened where the palette's accent is
+  dark) at 0.4 alpha over a faint near-black rim (so it still separates on sand, the accent's own hue), drawn behind the name's own halo and reaching 0.9 em (at least 6 px) past it, sized from the glyph
+  size on screen so it follows zoom, UI scale and text size. It replaces the line names' outline of `9cd6b791`. The
+  selection is `MapOverlay._sel_label_keys` (a generated name's key, `"hand:<i>"` for a hand-placed label), set through
+  `set_selected_labels` / `set_selected_label(key)` (the entry the Label manager's Locate is meant to use); the
+  workspace pushes it (`CartographyWorkspace._push_label_sel`, from `_auto_sel`'s setter, `_on_any_tool_armed`,
+  `_update_label_handles_overlay` and a new `on_deselect` for Edit > Deselect), and only while the Label tool is armed.
+  It is in the "top" and "settlements" layers' build keys only when non-empty, so with nothing selected every label
+  digest is unchanged (`tools/line_labels_drive.gd`, seed 4242, desktop: its eight DIGEST lines equal origin/main
+  `652360af`'s, and the map area of its ten frames is pixel-identical); the glow lands with the layer's next build (about a second at x16). Never saved; never
+  exported (`prepare_export` clears it). Found on the way: an export copy with `labels_follow_lines` on raised a script
+  error per lake or ridge name in every tile (`_lay_follow_line` called `has_method` on the `_river_source` that
+  `prepare_export` drops); now guarded, and those names fall back to their points in an export as before. Real input on desktop 1600x900, tablet 1700x1000 and phone 393x852
+  (`tools/label_glow_drive.gd`, which replaces `tools/line_select_drive.gd`); five shell mutants killed. Evidence
+  `docs/evidence/label-glow-2026-12-07/`.
 - **Lake names along their long axis, ridge names along their crest (the rest of Ruling IT item 2 and Ruling IU item 9,
   2026-12-06; same switch, `labels_follow_lines`).** A generated lake name is laid glyph by glyph along its lake's
   centre line: one-cell slices across the principal axis of the drawn lake's cells (the horizontal for a lake rounder
