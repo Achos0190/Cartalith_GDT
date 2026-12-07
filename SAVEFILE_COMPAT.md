@@ -349,6 +349,7 @@ entities/                             discrete, id-bearing things — see §9
   landmarks.json              MAY
   conflicts.json              MAY
   religions.json              MAY       FH-R1, since 2026-10-05 (§9.9)
+  belief.json                 MAY       Ruling EA item 1, since 2026-12-07 (§9.11)
   town_layouts.json           MAY       Rulings GZ, HA, since 2026-11-22 (§9.10)
 
 history/                              recorded past states — see §10
@@ -1987,10 +1988,9 @@ membership, a trade-diaspora influx). The profile is **engine vocabulary, not
 saved data**: no member is added to a `religions[]` row or to the roster, and
 an archive written before or after is byte-identical. A custom religion still
 behaved exactly as its `base_key`, profile included, until R2-3 (below). The belief layer
-itself is still **not persisted** (`project_bridge.rs` restores
-`belief: Vec::new()`), so R2-2's changed diffusion output reaches no saved
-file; an older build opening an archive simply runs its own (single-winner)
-model when the user next presses Run.
+itself was **not persisted** until 2026-12-07 (§9.11 since), so R2-2's changed
+diffusion output reached no saved file then; an older build opening an archive
+ignores §9.11's member and runs its own model when the user next presses Run.
 
 **Custom religion beliefs, 2026-10-24 (FH-R2 R2-3, `FH_R2_PLAN.md` Q6's
 default under Ruling CW).** The additive `religions[].axes` member above.
@@ -2096,6 +2096,40 @@ touched.
 
 **Sizes, measured 2026-11-22** (TL-1 census: 64 towns of seeds 483920 and 912345 at 384 columns, deflated rows): see
 `TOWN_LAYOUT_SAVE_SCOPE.md` TL-1 and `STATUS.md`.
+
+### 9.11 `entities/belief.json` — the belief layer
+
+**Written since 2026-12-07** (Ruling EA item 1, 2026-11-01: *"Your saved simulation"*). Engine-owned: the payload is
+`CivData::belief`, the per-settlement religion shares a diffusion run (CIVIL ▸ Religion's Run, `civ_belief_run`)
+left, which `project_bridge.rs` writes and restores (`BeliefDoc`) and lists in `ENGINE_OWNED_SLOTS`. **Additive**:
+written only when a run's layer is still current (`CivData::belief_current`: no settlement added, deleted or moved to
+another faction, and no faction religion changed since the run), so a world nobody simulated, and every archive
+written before, carry no such member and are byte-identical to before. No `format_version` change. Pilgrimage sites
+(Ruling IW Q7, `landmark_pilgrim_belief`) count their towns from this layer, so they survive a reload with it.
+
+```json
+{
+  "religions": ["none", "sun_cult", "...the other CIV_RELIGIONS keys"],
+  "settlements": [7, 8],
+  "shares": [[0.0, 0.97, 0.03, ...], [0.0, 0.0, 1.0, ...]]
+}
+```
+
+| Member | Type | Required | Meaning |
+|---|---|---|---|
+| `religions` | array of strings | MUST | The share columns, each a built-in religion key (`cartalith_civ::roster::CIV_RELIGIONS`), in the order the writer used. A reader maps columns by key, so a column order or a vocabulary grown since (a key absent here reads 0) still opens. |
+| `settlements` | array of integers | MUST | Each row's settlement `tid` (§9.1), in `settlements.json`'s order. The layer is positional over the settlement list. |
+| `shares` | array of arrays of numbers | MUST | One row per settlement, one fraction per `religions` column: the share of its people holding that faith (f64, written shortest-round-trip and read back exactly). |
+
+A reader MUST treat an absent document as "no belief layer" (the state of a fresh world) and MUST NOT warn about
+it. It MUST NOT re-align a layer to other settlements: a document whose `settlements` are not the restored list's
+tids in the same order, that names a religion key the reader does not know, that has a row of the wrong width or a
+non-finite share, or that does not parse, restores **no** layer, and this implementation warns once (the user runs
+the simulation again; the model is deterministic). The layer's staleness key is not stored: a writer writes only a
+current layer, so the reader re-derives it from the restored roster and settlements.
+
+**Older build, newer save.** A build before this section ignores the member (§6.3) and opens the world with no belief
+layer, as it always did; a re-save from it drops the member.
 
 ---
 
@@ -3503,7 +3537,9 @@ weaker answer to a question two existing mechanisms already answer.
   2026-09-24.
 - §6.5's partition is `project_bridge.rs`'s `ENGINE_OWNED_SLOTS` — the
   fifteen documents this port models (`entities/religions.json` joined
-  2026-10-05, FH-R1) — against the six of `cartalith-io`'s
+  2026-10-05, FH-R1; **twenty-one of `DOCUMENT_SLOTS`' thirty-one** when
+  `entities/belief.json` joined 2026-12-07, counted from the two lists, so
+  the figures in the rest of this bullet are of 2026-09-24) — against the six of `cartalith-io`'s
   twenty-one `DOCUMENT_SLOTS` it carries (`annotations/measurements.json`,
   `library/settlement_types.json`, `library/assets.json`,
   `library/travel.json`, `drafts/paint.json`, `drafts/sculpt.json`). Counted

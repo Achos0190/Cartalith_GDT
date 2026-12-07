@@ -220,6 +220,9 @@ const SLOT_CONFLICTS: &str = "entities/conflicts.json";
 /// `FACTION_HUB_DESIGN.md` §6 R1, `SAVEFILE_COMPAT.md` §9.9: the custom
 /// religion library (`CivData::religions`).
 const SLOT_RELIGIONS: &str = "entities/religions.json";
+/// Ruling EA item 1 (2026-11-01), `SAVEFILE_COMPAT.md` §9.11: the belief layer (`CivData::belief`), written only when
+/// a current layer exists, so a world nobody ran the simulator on saves exactly as before.
+const SLOT_BELIEF: &str = "entities/belief.json";
 /// `COLOUR_PAINT_SCOPE.md` CP-3 (Ruling CN): the colour-paint layer
 /// (`WorldGen::colour_paint`), written only when it has marks.
 const SLOT_COLOUR_PAINT: &str = "appearance_paint.json";
@@ -288,6 +291,9 @@ const ENGINE_OWNED_SLOTS: &[&str] = &[
     // which GDScript only reaches through the `civ_*_religion` funcs -- the
     // landmarks slot's reason again.
     SLOT_RELIGIONS,
+    // Ruling EA item 1: the payload is `CivData::belief`, which GDScript only reaches through `civ_belief_run` and
+    // `get_settlements` -- the landmarks slot's reason.
+    SLOT_BELIEF,
     // CP-3: the payload is `WorldGen::colour_paint`, engine state the shell
     // reaches only through the `colour_paint_*` funcs -- the landmarks
     // slot's reason.
@@ -931,6 +937,91 @@ fn religions_from_data(
             lib
         }
     }
+}
+
+/// `entities/belief.json`, `SAVEFILE_COMPAT.md` §9.11 (Ruling EA item 1, *"Your saved simulation"*): the belief
+/// layer a diffusion run left, so a run and the pilgrimage sites Ruling IW Q7 counts from it survive a reload.
+///
+/// - `religions` names each share column by its `roster::CIV_RELIGIONS` key, in the order written. The reader maps
+///   by key, so a later build that appends a religion still reads this layer (the new column reads 0, which is true:
+///   nobody followed a faith that did not exist when the run was made).
+/// - `settlements` is each row's settlement `tid`, in `entities/settlements.json`'s order. The layer is indexed by
+///   position in the settlement list (`CivData::belief`'s doc), so the reader requires these to equal the restored
+///   list's tids in order; anything else is a layer for another list and is dropped with a warning, never re-aligned.
+/// - `shares` is one row per settlement, one fraction per column (`SettlementReligionState::share`, f64, exact:
+///   `cartalith-io` parses with `float_roundtrip`).
+///
+/// It must never be written for a stale layer: [`civ_documents`] writes it only when `CivData::belief_current` says
+/// the layer still matches the settlements and roster, which is what lets the reader re-derive the seed key from the
+/// restored data instead of storing it.
+#[derive(Debug, Clone, Default, Serialize, Deserialize, PartialEq)]
+struct BeliefDoc {
+    #[serde(default)]
+    religions: Vec<String>,
+    #[serde(default)]
+    settlements: Vec<u64>,
+    #[serde(default)]
+    shares: Vec<Vec<f64>>,
+}
+
+/// The document for `civ`'s belief layer, or `None` when there is no current layer (nobody ran the simulator, or a
+/// settlement or religion edit since the run made it stale): the slot is then absent, the religions slot's rule.
+fn belief_doc(civ: &CivData) -> Option<BeliefDoc> {
+    let belief = civ.belief_current()?;
+    Some(BeliefDoc {
+        religions: cartalith_civ::roster::CIV_RELIGIONS.iter().map(|&(k, _)| k.to_string()).collect(),
+        settlements: civ.settlements.iter().map(|s| s.tid).collect(),
+        shares: belief.iter().map(|s| s.share.to_vec()).collect(),
+    })
+}
+
+/// Reads `entities/belief.json` back for the restored `settlements`. **Absent is "no layer" with no warning** --
+/// every project saved before Ruling EA item 1 was built, and every world nobody simulated -- exactly the state a
+/// fresh world starts in. A document that does not parse, names a religion this build does not know, carries a row
+/// of the wrong width or a non-finite share, or whose `settlements` are not the restored list's tids in order, is
+/// dropped whole with a warning (§6.4a rung 3: it costs itself, never the archive). It never guesses a partial
+/// layer: a stale layer is wrong information, not partial information (`CivData::belief_current`).
+fn belief_from_data(
+    data: &project::ProjectData,
+    settlements: &[cartalith_civ::NamedSettlement],
+    warnings: &mut Vec<String>,
+) -> Vec<cartalith_civ::belief::SettlementReligionState> {
+    use cartalith_civ::belief::{SettlementReligionState, CIV_RELIGION_COUNT};
+    const LOST: &str = "the belief layer was not restored; run the religion simulation again to rebuild it";
+    let doc = match data.parse::<BeliefDoc>(SLOT_BELIEF) {
+        None => return Vec::new(),
+        Some(Err(_)) => {
+            warnings.push(format!("{SLOT_BELIEF}: unreadable -- {LOST}"));
+            return Vec::new();
+        }
+        Some(Ok(doc)) => doc,
+    };
+    let keys = &cartalith_civ::roster::CIV_RELIGIONS;
+    let cols: Option<Vec<usize>> =
+        doc.religions.iter().map(|r| keys.iter().position(|&(k, _)| k == r.as_str())).collect();
+    let Some(cols) = cols else {
+        warnings.push(format!("{SLOT_BELIEF}: names a religion this build does not know -- {LOST}"));
+        return Vec::new();
+    };
+    let tids_match = doc.settlements.len() == settlements.len()
+        && doc.settlements.iter().zip(settlements).all(|(t, s)| *t == s.tid);
+    if !tids_match || doc.shares.len() != settlements.len() {
+        warnings.push(format!("{SLOT_BELIEF}: its rows do not match the saved settlements -- {LOST}"));
+        return Vec::new();
+    }
+    let mut out = Vec::with_capacity(doc.shares.len());
+    for row in &doc.shares {
+        if row.len() != cols.len() || row.iter().any(|v| !v.is_finite()) {
+            warnings.push(format!("{SLOT_BELIEF}: a row of the wrong width or with a non-finite share -- {LOST}"));
+            return Vec::new();
+        }
+        let mut share = [0.0; CIV_RELIGION_COUNT];
+        for (&c, &v) in cols.iter().zip(row) {
+            share[c] = v;
+        }
+        out.push(SettlementReligionState { share });
+    }
+    out
 }
 
 /// `entities/journeys.json`, `SAVEFILE_COMPAT.md` §9.6. `next_id` mirrors
@@ -2668,6 +2759,11 @@ fn civ_documents(civ: &CivData, name_stream: Option<u32>, out: &mut BTreeMap<Str
     if let Some(doc) = religions_doc(&civ.religions) {
         insert_doc(out, SLOT_RELIGIONS, &doc);
     }
+    // Ruling EA item 1: beside the settlements its rows are indexed by. Absent unless a current layer exists, so a
+    // world nobody simulated saves byte-identically to before.
+    if let Some(doc) = belief_doc(civ) {
+        insert_doc(out, SLOT_BELIEF, &doc);
+    }
 
     let ways = WaysDoc {
         roads: civ.ways.iter().map(road_to_dto).collect(),
@@ -3396,7 +3492,8 @@ fn civ_from_project(data: &cartalith_io::ProjectData, n: usize, warnings: &mut V
         _ => Vec::new(),
     };
 
-    Some(CivData {
+    let belief = belief_from_data(data, &settlements, warnings);
+    let mut civ = CivData {
         // Ruling HR: `project_open` sets it from the restored params.
         provinces_follow_terrain: false,
         settlements,
@@ -3427,13 +3524,19 @@ fn civ_from_project(data: &cartalith_io::ProjectData, n: usize, warnings: &mut V
         names_tracked: data.parse::<crate::name_style_bridge::NameStylesDoc>(SLOT_NAME_STYLES).and_then(|r| r.ok()).is_some_and(|d| d.names_tracked),
         place_extras: civ_roster_bridge::PlaceExtrasTable(place_extras),
         village_tids,
-        // Not persisted: `CivData::belief`'s own doc states the decision and
-        // its one cost. A restored project starts with no belief layer, the
-        // same as a freshly generated world.
-        belief: Vec::new(),
+        // Ruling EA item 1: `entities/belief.json`, empty when absent (no
+        // layer, as a fresh world). The seed key is set just below.
+        belief,
         belief_seed_key: Vec::new(),
         territory_year,
-    })
+    };
+    // The key is re-derived, not stored: the writer only ever saves a layer
+    // `belief_current` accepted, and the settlements and roster it was keyed
+    // on are the ones restored above, so the restored layer reads as current.
+    if !civ.belief.is_empty() {
+        civ.belief_seed_key = civ.belief_key();
+    }
+    Some(civ)
 }
 
 /// The Territory/Settlement tools' model for a reopened project, as `absorb`
@@ -7836,6 +7939,94 @@ mod tests {
             back.faction_roster.tariff_rows(),
             vec![cartalith_civ::trade::Tariff { importer: 4, exporter: 1, rate: 0.2 }]
         );
+    }
+
+    /// Protects: Ruling EA item 1's slot (`entities/belief.json`, `SAVEFILE_COMPAT.md` §9.11). A diffusion run
+    /// survives a real archive round trip bit for bit, reads as current after reopening (the next run continues
+    /// instead of re-seeding), and continues to the same adherence the unsaved world reaches. Mutant: drop the
+    /// read in `civ_from_project` (`belief_from_data` -> `Vec::new()`) and the first assertion goes red.
+    #[test]
+    fn a_belief_run_survives_a_real_archive_round_trip() {
+        let mut civ = sample_civ();
+        let (n, seeded, any_faith) = civ.civ_belief_run(25, &[]);
+        assert!(n == 2 && seeded && any_faith, "premise: a seeded layer with a faith in it");
+        let before = civ.belief_current().expect("premise: a current layer").to_vec();
+        assert!(
+            before.iter().any(|s| s.share.iter().filter(|&&v| v > 0.0).count() > 1),
+            "premise: 25 years spread a second faith somewhere, so the saved shares are not just the seed: {before:?}"
+        );
+        let mut docs = BTreeMap::new();
+        civ_documents(&civ, None, &mut docs);
+        assert!(docs.contains_key(SLOT_BELIEF), "a current layer is written");
+
+        let mut back = round_trip(&civ, 4, 3);
+        assert_eq!(back.belief_current(), Some(&before[..]), "the layer comes back, bit for bit, and current");
+        let (_, reseeded, _) = back.civ_belief_run(10, &[]);
+        assert!(!reseeded, "a restored layer is continued, not re-seeded");
+        civ.civ_belief_run(10, &[]);
+        assert_eq!(back.belief_current(), civ.belief_current(), "and continues where the unsaved world does");
+    }
+
+    /// Protects: the slot's "written only when current" and "dropped, never re-aligned" rules. A world nobody
+    /// simulated, and a layer made stale by an edit after the run, write no `entities/belief.json`; a document whose
+    /// rows name other settlements, or a religion this build does not know, restores no layer and says so once.
+    #[test]
+    fn a_stale_or_mismatched_belief_layer_is_neither_written_nor_restored() {
+        let mut docs = BTreeMap::new();
+        civ_documents(&sample_civ(), None, &mut docs);
+        assert!(!docs.contains_key(SLOT_BELIEF), "an unsimulated world writes no slot");
+
+        let mut civ = sample_civ();
+        civ.civ_belief_run(5, &[]);
+        civ.settlements[1].placement.faction = 2;
+        assert!(civ.belief_current().is_none(), "premise: the reassignment made the layer stale");
+        let mut docs = BTreeMap::new();
+        civ_documents(&civ, None, &mut docs);
+        assert!(!docs.contains_key(SLOT_BELIEF), "a stale layer is not written");
+
+        let mut civ = sample_civ();
+        civ.civ_belief_run(5, &[]);
+        let good = serde_json::to_value(belief_doc(&civ).unwrap()).unwrap();
+        for (what, bad) in [
+            ("other settlements", { let mut b = good.clone(); b["settlements"] = serde_json::json!([7, 9]); b }),
+            ("an unknown religion", { let mut b = good.clone(); b["religions"][0] = serde_json::json!("future_faith"); b }),
+            ("unreadable", serde_json::json!({"shares": "x"})),
+        ] {
+            let mut data = round_trip_data(&civ, 4, 3, 1.0);
+            data.documents.insert(SLOT_BELIEF.to_string(), bad);
+            let mut warnings = Vec::new();
+            let back = civ_from_project(&data, 12, &mut warnings).unwrap();
+            assert!(back.belief.is_empty() && back.belief_current().is_none(), "{what}: no layer");
+            assert_eq!(warnings.iter().filter(|w| w.contains(SLOT_BELIEF)).count(), 1, "{what}: {warnings:?}");
+        }
+    }
+
+    /// Protects: old saves load unchanged (Ruling EA item 1: "bump nothing a save without it needs"). The two real
+    /// archives committed as fixtures (2026-09-24 and 2026-09-28, long before the slot; `MISTAKES.md`: never a
+    /// fixture of empty collections) open with no belief layer and no warning about one, and re-save without the
+    /// slot; a run made on the reopened world then saves and reopens with its layer.
+    #[test]
+    fn a_project_saved_before_the_belief_slot_opens_with_no_layer_and_saves_one_after_a_run() {
+        for (name, bytes) in [
+            ("pre_substrate", &include_bytes!("../tests/fixtures/project_pre_substrate_2026-09-24.zip")[..]),
+            ("384cap", &include_bytes!("../tests/fixtures/project_384cap_512x328_2026-09-28.zip")[..]),
+        ] {
+            let data = project::read_project(std::io::Cursor::new(bytes)).expect("the fixture reads");
+            assert!(data.text_of(SLOT_BELIEF).is_none(), "{name}: premise, an archive from before the slot");
+            let (gw, gh) = (data.save.params.gw, data.save.params.gh);
+            let mut warnings = Vec::new();
+            let mut civ = civ_from_project(&data, gw * gh, &mut warnings).expect("its civ layer restores");
+            assert!(civ.belief.is_empty(), "{name}: no layer");
+            assert!(!warnings.iter().any(|w| w.contains("belief")), "{name}: {warnings:?}");
+            let mut docs = BTreeMap::new();
+            civ_documents(&civ, None, &mut docs);
+            assert!(!docs.contains_key(SLOT_BELIEF), "{name}: re-saves without the slot");
+
+            let (n, _, any_faith) = civ.civ_belief_run(20, &[]);
+            assert!(n > 1 && any_faith, "{name}: premise, a real layer over real settlements");
+            let back = round_trip(&civ, gw, gh);
+            assert_eq!(back.belief_current(), civ.belief_current(), "{name}: the run survives a save");
+        }
     }
 
     /// Protects: R1's save format (`entities/religions.json`). Custom

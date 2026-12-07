@@ -4003,7 +4003,7 @@ func _religion_state(places: Array) -> Dictionary:
 				+ "the model is deterministic, so nothing is lost but the time."}
 		return {"state": "not_run", "reason":
 			"No diffusion has been run in this world. The belief layer is built on demand and "
-			+ "is not saved with the project -- press Run below. It is deterministic, so the "
+			+ "saved with the world once run -- press Run below. It is deterministic, so the "
 			+ "same world and roster always reproduce the same adherence."}
 	for p in places:
 		var d: Dictionary = p

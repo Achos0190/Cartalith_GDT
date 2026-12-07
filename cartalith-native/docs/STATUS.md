@@ -376,10 +376,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   **Q7, adherent towns by belief, built 2026-12-07** (`raised_kinds::adheres`, `CivSite::belief_faith` from
   `landmark_bridge::civ_site` over `CivData::belief_current`, hidden switch `landmark_pilgrim_belief`): with a current
   belief layer a town counts for the faith most of its people hold (its plurality key; a town whose faction holds the
-  same base key keeps its faction's custom label), with none it counts by faction as CL-4 built. **The belief layer is
-  not saved** (`project_bridge.rs` restores `belief: Vec::new()`; Ruling EA item 1's save slot was decided and never
-  built), so only a landmark run after a belief run in the same session reads it; a fresh world places the same
-  pilgrimage sites. Measured on the three M8 seeds (`q7_measure_pilgrimage_sites_moved_by_belief`, 256 x 192, 15
+  same base key keeps its faction's custom label), with none it counts by faction as CL-4 built. The belief layer is
+  saved with the world since 2026-12-07 (Ruling EA item 1, "Saves, files and export" below), so a landmark run on a
+  reopened world reads it too; a fresh world places the same pilgrimage sites. Measured on the three M8 seeds (`q7_measure_pilgrimage_sites_moved_by_belief`, 256 x 192, 15
   settlements, belief seeded from faction faiths and run 100 and 1 000 years): 4 to 8 of 15 settlements' plurality left
   their faction's faith, and 0 of 2 pilgrimage sites moved (none appeared or vanished; the third seed places none).
   Tests `belief_moves_a_converted_town_between_faiths`, `belief_without_a_layer_changes_nothing_and_none_counts_for_no_faith`,
@@ -643,6 +642,24 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   483920, 512x328, `civ.border_friction` 0, 2 048 px exports): province-line pixels on coast cells 0 of about 76 200 with
   coast on and the layer off (before: 76 896 of 153 151), 77 116 with coast off (control) and with coast off while the layer
   is on (before: 0). Three literal mutants killed. Evidence `docs/evidence/coast-export-raster-2026-11-29/`.
+- **The belief layer is saved with the world (Ruling EA item 1, built 2026-12-07).** `entities/belief.json`
+  (`SAVEFILE_COMPAT.md` §9.11; `project_bridge.rs` `SLOT_BELIEF`, `belief_doc`, `belief_from_data`) holds each
+  settlement's religion shares, keyed by religion key and settlement `tid`; it is written only when
+  `CivData::belief_current` holds (a stale layer is not saved) and read back with its staleness key re-derived from the
+  restored roster and settlements. Absent (every older save, every unsimulated world) is no layer, with no warning; a
+  document for other settlements, an unknown religion key, a bad row or unparsable text restores no layer and warns
+  once. No `format_version` change. Tests `a_belief_run_survives_a_real_archive_round_trip` (bit-for-bit, and the next
+  run continues rather than re-seeding), `a_stale_or_mismatched_belief_layer_is_neither_written_nor_restored`,
+  `a_project_saved_before_the_belief_slot_opens_with_no_layer_and_saves_one_after_a_run` (the two committed real
+  pre-slot archives); mutants (drop the read, drop the re-derived key, write a stale layer) each turn a test red. Real
+  shell, desktop 1600 x 900 (`godot-project/tools/belief_save_drive.gd`, seed 483920, 512 x 328, 242 settlements):
+  200 years run, saved through `EngineBridge.save_project`, another world generated, reopened through
+  `DccApp.open_project_busy`: all 242 settlements' religion and adherents equal, a zero-year run does not re-seed,
+  CIVIL ▸ Religion counts faiths, and the re-run landmark pass places the same pilgrimage site (1, "the place 4 towns of
+  Old Gods travel to"); the drop-the-read mutant dll turns three checks red (adherents, re-seed, the Religion count;
+  the pilgrimage site is the same either way on this world, as Q7 measured, so that check is consistency only). The shell's three "not saved" sentences (Religion,
+  the faction Faith tab, the right dock) now say a run is saved. `cargo test --workspace --no-fail-fast -j 4`: 303
+  result lines, 10 349 passed, 0 failed, 219 ignored (on `3991c651`).
 - **Open:** Android tile measurement. (`EXPORT_URBAN_MIN_BOX_PX` is 32, Ruling IU item 6: "Ruling IU items 6 to 8" below.)
 - History: `archive/STATUS_2026-11-29.md` (Save file and Export groups; "Ruling GX and Ruling GW").
 

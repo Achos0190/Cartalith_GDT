@@ -4247,8 +4247,7 @@ func _build_settlement_faith(body: Control, snapshot: Dictionary) -> void:
 	if not live.has("religion"):
 		_faith_absent(body,
 			"The belief layer does not cover this settlement. Either no diffusion has been "
-			+ "run in this world -- the layer is built on demand and is not saved with the "
-			+ "project -- or the last run was discarded because something it was seeded from "
+			+ "run in this world -- the layer is built on demand -- or the last run was discarded because something it was seeded from "
 			+ "changed. CIVIL > Religion tells the two apart, and runs it.")
 		return
 

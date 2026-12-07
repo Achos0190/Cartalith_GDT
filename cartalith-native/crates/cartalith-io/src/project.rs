@@ -590,6 +590,16 @@ pub const CORE_RASTERS: [&str; 6] = [
 /// only once a religion has been created, so older archives and untouched
 /// projects carry no such member.
 ///
+/// # `entities/belief.json` is engine-owned
+///
+/// Registered 2026-12-07 (Ruling EA item 1, `SAVEFILE_COMPAT.md` §9.11). The
+/// payload is `cartalith-godot`'s `CivData::belief`, the per-settlement
+/// religion shares a diffusion run left, so `project_bridge.rs` writes and
+/// reads it and lists it in `ENGINE_OWNED_SLOTS`. Additive: written only when
+/// a current layer exists, so older archives and unsimulated worlds carry no
+/// such member and stay byte-identical; an older build ignores it (§14.3) and
+/// opens the world with no layer, as it always did.
+///
 /// # `appearance_overlay_adjust.json` is caller-owned
 ///
 /// Registered 2026-10-11 (`EDITING_TOOLS_SCOPE.md` ET-C3/ET-C4). The payload
@@ -652,6 +662,8 @@ pub const DOCUMENT_SLOTS: &[&str] = &[
     "entities/landmarks.json",
     "entities/conflicts.json",
     "entities/religions.json",
+    // Ruling EA item 1 (registered 2026-12-07): the belief layer, engine-owned (`project_bridge.rs`, see the doc above).
+    "entities/belief.json",
     "entities/name_styles.json",
     // TOWN_LAYOUT_SAVE_SCOPE.md TL-2 (Rulings GZ, HA; registered 2026-11-22): the frozen towns, engine-owned
     // (`town_layout_bridge.rs`). Written only when a town is frozen, so older archives stay byte-identical.

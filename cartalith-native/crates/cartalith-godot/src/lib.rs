@@ -715,13 +715,15 @@ struct CivData {
     ///   settlement list they re-derive is what this is indexed by. `Routes`
     ///   keeps `old`, whose belief is still valid — right, because `Routes`
     ///   does not touch settlements.
-    /// - **Nothing is persisted.** `SAVEFILE_COMPAT.md` gains no document
-    ///   slot and no tree array. The cost is real and is stated rather than
-    ///   hidden: a diffusion run does not survive a save/load. It is also
-    ///   small, because the model is fully deterministic — the same world,
-    ///   ways and roster re-run to the same adherence, bit for bit
-    ///   (`the_same_world_produces_the_same_adherence_bit_for_bit` in
-    ///   `cartalith_civ::belief`).
+    /// - **Saved when current, since 2026-12-07** (Ruling EA item 1, *"Your
+    ///   saved simulation"*): `project_bridge`'s `entities/belief.json`
+    ///   (`SAVEFILE_COMPAT.md` §9.11) is written only when
+    ///   [`Self::belief_current`] holds, and read back with
+    ///   `belief_seed_key` re-derived from the restored roster and
+    ///   settlements. Absent (every older save, every unsimulated world)
+    ///   restores this empty, the fresh-world state. Until then a run was
+    ///   lost on reload, and with it the pilgrimage sites Ruling IW Q7
+    ///   counts from it.
     ///
     /// Kept parallel to `settlements` by length check rather than by
     /// construction: the Settlement tool appends and deletes, so a run

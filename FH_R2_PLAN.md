@@ -296,7 +296,8 @@ them.
   - S3b (R2-5) reads it when it is built. A world nobody simulated falls back to the ruler's faith, as towns read
     it today (`urban_bridge.rs::town_faith`). Fresh worlds do not change.
   - The ruling checked the premise: belief is not saved today (`project_bridge.rs` restores `belief: Vec::new()`),
-    so a run made in the simulator is lost on reload.
+    so a run made in the simulator is lost on reload. **The slot is built (2026-12-07):** `entities/belief.json`
+    (`SAVEFILE_COMPAT.md` §9.11), written when the layer is current; see `STATUS.md`.
   - The answer does not schedule S3b. R2-5 still needs the go-ahead that Ruling CY withheld, and its deity siting
     needs S5.
 - **Q8 (Ruling EA item 2): *"Yes, and add an S7 row"*.**

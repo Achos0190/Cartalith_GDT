@@ -1454,7 +1454,7 @@ func _stance_chip(parent: Control, stance: String) -> Label:
 ## cannot print two ways.
 ##
 ## **Never runs the model.** The `religion` / `adherents` keys exist only after
-## `civ_belief_run` (`CivData::belief` is built on demand and not saved), so a
+## `civ_belief_run` (`CivData::belief` is built on demand; saved with the project since Ruling EA item 1), so a
 ## world nobody has run reads "not run" here, with the Run button the Religion
 ## category also offers; opening this tab calls nothing heavy. The button emits
 ## `belief_run_requested` and the workspace's `_religion_run` does the run, so
@@ -1495,7 +1495,7 @@ func _build_faith_group(pane: VBoxContainer) -> void:
 	if not any_key:
 		var nr := DccWidgets.note(sec,
 			"The belief model has not been run in this world, or its last run was discarded when "
-			+ "a settlement, faction or religion changed. It is built on demand and not saved; "
+			+ "a settlement, faction or religion changed. A run is saved with the world; "
 			+ "running it is deterministic, so the same world reproduces the same adherence.")
 		nr.name = "FaithNotRun"
 		_faith_run_button(sec)
