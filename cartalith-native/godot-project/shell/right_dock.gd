@@ -3564,8 +3564,17 @@ func _build_sample(body: Control) -> void:
 	## per rebuild for one answer that cannot change between rows.
 	var stale := _stale_now()
 	for f in SAMPLE_FIELDS:
-		_sample_rows[f["label"]] = _field(sec, f["label"], "—",
+		var row_v := _field(sec, f["label"], "—",
 			_tip_with(String(f["tip"]), _stale_reason(f["label"], stale)), false)
+		## A reading with its reason ("— single-layer column", "transform (shear) · on it") is longer than the value column
+		## at 150 % text size, and at 100 % on the tablet: it wraps to a second line rather than ending in an ellipsis
+		## (OUTSTANDING "Text size leftovers", 2026-12-07). Two lines is the longest reading the engine writes
+		## (measured by `tools/dock_value_wrap_drive.gd`); a third would still end in the ellipsis `_field` set. An
+		## autowrapped Label's minimum width is tiny, like an ellipsised one, so the "pane width is an input" rule
+		## above `_field` holds. Sample rows only: the other dock rows keep the one-line ellipsis they had.
+		row_v.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		row_v.max_lines_visible = 2
+		_sample_rows[f["label"]] = row_v
 
 	## "Nearest settlement" was this dock's single widest row -- and its value
 	## changes on every mouse-move, which is what made the whole pane breathe

@@ -874,14 +874,24 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   puts every font back exactly. Three literal mutants (`tools/text_size_mutant.py`: setting not applied, choice not stored, 100 %
   not restored) are each killed on desktop. `tools/menu_visual_drive.gd` at 150 %: desktop 212 -> 15 findings and tablet 145 -> 13
   after the dock, label-column and bar-line fixes (desktop at 100 %: 0).
-- **Left, measured.** (1) Two long free-text values in the right dock still ellipsise at 150 % ("single-layer column" needs 171 px,
-  has 167; "transform (shear) - on it" 184 / 167), and on a tablet the same row ellipsises at 100 % too. (2) `menu_visual_drive`'s
+- **Left, measured.** (1) Fixed 2026-12-07, see "Right-dock Sample values wrap" below. (2) `menu_visual_drive`'s
   accelerator-column check reads the "Ctrl+J" / "Shift+A" ink 1 to 2 px off at 150 % (alignment, not clipping; the check was
   calibrated at 11 and 14 px). (3) The phone's header subtitle and tool-strip hint end in an ellipsis by design (`dcc_shell.gd`'s
   `_phone_sheet_subtitle`), so at 150 % "settlements - territory - ways - conflicts" is cut. (4) Text drawn on canvases (map labels,
   the planner's and the City Viewer's `draw_string`, 3D) is not UI text and is not scaled. (5) On Android the system font scale
   (`_os_text_scale`) multiplies phone type on its own, so the two compound. (6) The phone parts of `menu_visual_drive` (coach tip,
   Window row) cannot reach rows below the fold at 150 %, a harness limit.
+
+### Right-dock Sample values wrap (2026-12-07)
+
+- **Built.** A Sample row's value Label (`RightDock._build_sample`) autowraps to at most two lines instead of ending in an ellipsis,
+  so "- single-layer column" (Beneath) and "transform (shear) - on it" (Boundary + distance) read whole at 150 % and on the tablet at
+  100 %. The other dock rows keep their one-line ellipsis; a wrapped Label's minimum width is tiny, so the dock's width is still an input.
+- **Checked** with `tools/dock_value_wrap_drive.gd` (real mouse motion over the map, Preferences > Text size picked with real input;
+  the two engine strings written into the real value Labels, then every line visible and no more than 2 lines, a short value on one
+  line, frames opened) on desktop 1600 x 900 at 100 % and 150 % and tablet 1280 x 800 (its right dock folds at 150 %: opened with its
+  chevron) at 100 % and 150 %. Mutant (`AUTOWRAP_WORD_SMART` to `AUTOWRAP_OFF`): red on desktop at 150 % and on the tablet at both
+  sizes. `text_size_drive.gd` on desktop stays green (0 fails). Not run: phone (the Sample rows are not on its dock), tablet 1700 x 1000 at 150 %.
 ### Ruling JH: drawn-edge quays keep their quay streets; the City Viewer's river at the drawn width; the CARTO chip passes taps (2026-12-07)
 
 - **Built.** Opus, by the owner's rule for town placement: the results are for the owner to judge.
