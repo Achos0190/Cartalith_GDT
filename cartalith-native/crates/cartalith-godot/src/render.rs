@@ -2702,6 +2702,15 @@ pub struct TerrainAppearance {
     #[serde(skip)]
     pub lake_balance: bool,
 
+    /// **Ruling JN (2026-12-07): with the balance on, a pool the inflow cannot
+    /// fill holds every cell its inflow pays for** (`WorldParams::
+    /// lake_inflow_fill`). Carried beside [`TerrainAppearance::lake_balance`]
+    /// for the same reason and set at the same place
+    /// (`WorldGen::appearance_rebased`); never serialised, `false` in every
+    /// preset, and read only where `lake_balance` is on.
+    #[serde(skip)]
+    pub lake_inflow_fill: bool,
+
     /// How the raster's three separable categories stack, blend and order
     /// ([`LayerStack`], `GUI_GAP_REGISTER.md` CA-03/CA-04, RD-10).
     ///
@@ -2982,6 +2991,7 @@ impl Default for TerrainAppearance {
             grade_field_geology: 0.0,
             npr: Npr::default(),
             lake_balance: false,
+            lake_inflow_fill: false,
             layers: LayerStack::DEFAULT,
             // ET-C2: no adjustment by default -- empty stacks, skipped by
             // control flow in `finish_rgb` and omitted from the saved form.
@@ -5200,7 +5210,7 @@ impl GridPrecompute {
                 river_sdf = build_river_sdf(flow, gw, gh, river_thresh);
             }
             if appearance.sdf_biomes > 0.0 {
-                biome_bd = grid_biome_boundary_dist(water, temperature, rainfall, gw, gh, sea_level, world, forced_lakes, LakeBalanceInputs::when(appearance.lake_balance, flow, temperature));
+                biome_bd = grid_biome_boundary_dist(water, temperature, rainfall, gw, gh, sea_level, world, forced_lakes, LakeBalanceInputs::when(appearance.lake_balance, appearance.lake_inflow_fill, flow, temperature));
             }
         }
         GridPrecompute { sea_h, sea_shade, ao, coast_sdf, river_sdf, biome_bd, hydro_wet, lights, coast_d, crest, relief_h, river_thresh, map_width_km, gw, gh }
@@ -5517,7 +5527,7 @@ impl<'a> RenderCtx<'a> {
         if self.appearance.sdf_biomes > 0.0 {
             // The world's height, not the shaded one (RV-3): this classifies
             // water bodies.
-            self.biome_bd = Cow::Owned(grid_biome_boundary_dist(self.water_height(), self.temperature, self.rainfall, gw, gh, self.sea_level, self.world, forced_lakes, LakeBalanceInputs::when(self.appearance.lake_balance, self.flow, self.temperature)));
+            self.biome_bd = Cow::Owned(grid_biome_boundary_dist(self.water_height(), self.temperature, self.rainfall, gw, gh, self.sea_level, self.world, forced_lakes, LakeBalanceInputs::when(self.appearance.lake_balance, self.appearance.lake_inflow_fill, self.flow, self.temperature)));
         }
         self
     }
@@ -13009,7 +13019,7 @@ impl<'a> TileFields<'a> {
         // pond the base map dropped is not drawn back in the tiles. `None`:
         // the forced lakes arrive later through `with_forced_lakes`, and the
         // floor does not read them.
-        let wb = water_bodies_floored_balanced(ctx.water_height(), ctx.rainfall, gw, gh, ctx.sea_level, ctx.world, None, None, LakeBalanceInputs::when(ctx.appearance.lake_balance, ctx.flow, ctx.temperature));
+        let wb = water_bodies_floored_balanced(ctx.water_height(), ctx.rainfall, gw, gh, ctx.sea_level, ctx.world, None, None, LakeBalanceInputs::when(ctx.appearance.lake_balance, ctx.appearance.lake_inflow_fill, ctx.flow, ctx.temperature));
 
         TileFields {
             gw,
@@ -15255,19 +15265,24 @@ pub fn water_bodies_floored_keep(field: &[f32], rainfall: &[f32], gw: usize, gh:
 
 /// **Ruling ET: the fields the lake water balance reads** (`cartalith_civ::
 /// lake_balance`): the world's routed discharge and its temperature, both
-/// `gw * gh` long. Carried only when the world's `lake_balance` is on and
-/// the world has a flow field -- a loaded `.zip` save has none, and then the
-/// lakes stay as the rain test made them (no value is not a plausible value).
+/// `gw * gh` long, and which rule fills a pool the inflow cannot fill (Ruling
+/// JN). Carried only when the world's `lake_balance` is on and the world has a
+/// flow field -- a loaded `.zip` save has none, and then the lakes stay as the
+/// rain test made them (no value is not a plausible value).
 #[derive(Clone, Copy)]
 pub struct LakeBalanceInputs<'a> {
     pub flow: &'a [f32],
     pub temperature: &'a [f32],
+    /// `WorldParams::lake_inflow_fill` (Ruling JN): every paid cell of a pool that does not spill is lake, at
+    /// `RUNOFF_SHARE_FILL`; `false` the margin rule at `RUNOFF_SHARE`.
+    pub inflow_fill: bool,
 }
 
 impl<'a> LakeBalanceInputs<'a> {
-    /// `Some` only when `on` and a flow field exists.
-    pub fn when(on: bool, flow: Option<&'a [f32]>, temperature: &'a [f32]) -> Option<Self> {
-        if on { flow.map(|flow| LakeBalanceInputs { flow, temperature }) } else { None }
+    /// `Some` only when `on` and a flow field exists. `inflow_fill` is the world's `lake_inflow_fill`, taken at
+    /// every call so no classification can run one lake rule while the map beside it draws the other.
+    pub fn when(on: bool, inflow_fill: bool, flow: Option<&'a [f32]>, temperature: &'a [f32]) -> Option<Self> {
+        if on { flow.map(|flow| LakeBalanceInputs { flow, temperature, inflow_fill }) } else { None }
     }
 }
 
@@ -15302,7 +15317,9 @@ pub fn water_bodies_floored_balanced(field: &[f32], rainfall: &[f32], gw: usize,
         }
     });
     if let Some(b) = balance {
-        cartalith_civ::lake_balance::apply_lake_balance(&mut wb, field, b.flow, b.temperature, gw, gh, sea, world, cartalith_civ::lake_balance::RUNOFF_SHARE);
+        // Each rule reads the share calibrated for it (Ruling JN: `RUNOFF_SHARE_FILL` with the inflow fill).
+        let share = if b.inflow_fill { cartalith_civ::lake_balance::RUNOFF_SHARE_FILL } else { cartalith_civ::lake_balance::RUNOFF_SHARE };
+        cartalith_civ::lake_balance::apply_lake_balance(&mut wb, field, b.flow, b.temperature, gw, gh, sea, world, share, b.inflow_fill);
     }
     cartalith_civ::apply_lake_area_floor(&mut wb, field, gw, gh, sea, world, floor);
     if let (Some(v), Some(b)) = (maars, before.as_deref()) {
@@ -15645,7 +15662,7 @@ fn is_lake_pixel(tf: &TileFields, ctx: &RenderCtx, wx: f64, wy: f64, ht: f64, fi
         let forced = Some(&tf.lake_forced[..]).filter(|m| m.len() == gw * gh);
         // The lake rule `TileFields::new` classified these lakes by (the same
         // `ctx`), so a balanced lake's tile shore is the base map's smooth one.
-        let rain_gated = lakes_rain_gated(LakeBalanceInputs::when(ctx.appearance.lake_balance, ctx.flow, ctx.temperature));
+        let rain_gated = lakes_rain_gated(LakeBalanceInputs::when(ctx.appearance.lake_balance, ctx.appearance.lake_inflow_fill, ctx.flow, ctx.temperature));
         let d = |x: usize, y: usize| shore_depth_forced_with(ctx.water_height(), lake, &tf.lake_fill, ctx.rainfall, rain_gated, forced, gw, gh, ctx.sea_level, ctx.world, x, y);
         let s = (1.0 - tx) * (1.0 - ty) * d(x0, y0) + tx * (1.0 - ty) * d(x1, y0) + (1.0 - tx) * ty * d(x0, y1) + tx * ty * d(x1, y1);
         return s > 0.0;
@@ -15921,7 +15938,7 @@ mod shore_tests {
         let flow = vec![60f32; gw * gh];
         let a = TerrainAppearance { smooth_shores: true, lake_balance: true, ..TerrainAppearance::default() };
         let ctx = RenderCtx::with_appearance(&field, &temp, &rain, Some(&flow), gw, gh, SL, false, 70.0, -70.0, a);
-        let balance = LakeBalanceInputs::when(true, Some(&flow), &temp);
+        let balance = LakeBalanceInputs::when(true, false, Some(&flow), &temp);
         let wb = water_bodies_floored_balanced(&field, &rain, gw, gh, SL, false, None, None, balance);
         assert!(wb.classification.iter().any(|&c| c == 2), "premise: the balance keeps a lake in the dry bowl");
         assert!(!lakes_rain_gated(balance), "premise: a balanced world");

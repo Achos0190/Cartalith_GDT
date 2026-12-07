@@ -119,7 +119,7 @@ pub(crate) fn civ_for(ws: &cartalith_engine::WorldState, p: &cartalith_engine::W
     let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
     compute_civilisation(
         ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w),
-        None, p.lake_balance,
+        None, p.lake_balance, p.lake_inflow_fill,
     )
 }
 

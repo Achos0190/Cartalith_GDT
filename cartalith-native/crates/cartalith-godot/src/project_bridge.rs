@@ -5638,7 +5638,7 @@ impl WorldGen {
         // lakes under the floor, as the drawn map does.
         let (field, rain, table, balance): (&[f32], &[f32], Option<&[cartalith_terrain::PlacedEdifice]>, Option<crate::render::LakeBalanceInputs>) = match self.source.as_ref() {
             Some(WorldSource::Loaded(save)) => (&save.fields.heightmap, &save.fields.rainfall, None, None),
-            Some(WorldSource::Generated(ws)) => (&ws.field, &ws.rainfall, ws.volcanoes.as_deref().map(|v| v.as_slice()), crate::render::LakeBalanceInputs::when(self.params.lake_balance, Some(&ws.flow_discharge), &ws.temperature)),
+            Some(WorldSource::Generated(ws)) => (&ws.field, &ws.rainfall, ws.volcanoes.as_deref().map(|v| v.as_slice()), crate::render::LakeBalanceInputs::when(self.params.lake_balance, self.params.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature)),
             // No world: nothing to classify.
             None => return std::sync::Arc::from(vec![0u8; n].as_slice()),
         };
@@ -8216,7 +8216,7 @@ mod tests {
         let bytes: &[u8] = include_bytes!("../tests/fixtures/project_pre_substrate_2026-09-24.zip");
         let data = project::read_project(std::io::Cursor::new(bytes)).expect("the fixture reads");
         let native = data.save.state.get(crate::params::NATIVE_PARAMS_KEY).and_then(|v| v.as_object()).expect("a native block");
-        for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank", "urban_street_village", "urban_market_scale", "urban_harbour_front", "urban_river_stretch", "civ.map_rivers", "civ.harbour_box", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.loose_garrisons", "civ.city_states", "peak_auto", "civ.founding_year", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_snap_inputs", "urban_landing", "urban_coarse_terrace", "urban_sheltered_surge", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "improved_agrarian_levy", "urban_river_smooth", "name_unnamed_kinds", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "civ.jp_river_current_im"] {
+        for k in ["rough_routing", "basin_routing", "lake_balance", "civ.merge_ways", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank", "urban_street_village", "urban_market_scale", "urban_harbour_front", "urban_river_stretch", "civ.map_rivers", "civ.harbour_box", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.loose_garrisons", "civ.city_states", "peak_auto", "civ.founding_year", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_snap_inputs", "urban_landing", "urban_coarse_terrace", "urban_sheltered_surge", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "improved_agrarian_levy", "urban_river_smooth", "name_unnamed_kinds", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "civ.jp_river_current_im", "lake_inflow_fill"] {
             assert!(!native.contains_key(k), "premise: the archive predates {k}");
         }
         assert_eq!(native.get("passes.glacial"), Some(&serde_json::json!(false)), "premise: an explicit false");
@@ -8306,7 +8306,7 @@ mod tests {
             "volc.kind_supervolcano", "volc.kind_flood_basalt", "urban_wall_hug", "civ.river_front", "urban_river_kind_map", "urban_riverbank",
             "urban_street_village", "urban_market_scale", "civ.map_rivers", "civ.harbour_box", "civ.port_shore", "civ.map_crossings",
             "urban_harbour_front", "civ.port_reach", "civ.sea_lanes", "civ.site_map_terms", "civ.junction_settlements", "civ.bank_sites", "civ.planner_dominant_biome", "civ.founding_year", "urban_river_stretch", "urban_market_road_bank", "urban_growth_water_widen", "urban_town_bridge_search", "urban_coastal_setback", "urban_floodplain_setback", "urban_river_smooth", "name_unnamed_kinds", "ws_tect_editable",
-            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "volc.cinder_floor_cull", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "civ.border_friction", "urban_snap_inputs", "urban_landing", "urban_coarse_terrace", "urban_sheltered_surge", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "geology_karst", "geology_carve",
+            "urban_parallel_streets", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "lake_inflow_fill", "volc.cinder_floor_cull", "civ.loose_garrisons", "civ.city_states", "peak_auto", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_il", "civ.border_friction", "urban_snap_inputs", "urban_landing", "urban_coarse_terrace", "urban_sheltered_surge", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "geology_karst", "geology_carve",
         ];
         want.sort_unstable();
         assert_eq!(changed, want, "the restore reports exactly the rules it put back");
@@ -10682,7 +10682,7 @@ mod substrate_tests {
             let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
             let civ = crate::compute_civilisation(
                 &ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w),
-                None, p.lake_balance,
+                None, p.lake_balance, p.lake_inflow_fill,
             );
             (p, ws, civ)
         })

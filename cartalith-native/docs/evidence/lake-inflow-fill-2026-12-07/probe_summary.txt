@@ -1,0 +1,76 @@
+[margin] parameters: 124 from ../crates/cartalith-godot/tests/fixtures/owner_world_51203_params.txt, overrides {"lake_balance":true,"lake_inflow_fill":false}
+[margin]   OK   every parameter written as given (rejected [], clamped [])
+[margin] generated seed 51203 2048x1024 40075 km in 25.3 s
+[margin]   FAIL every parameter reads back as asked after the run (124 checked; differing ["tect.plates=16 (asked 36.0)", "tect.vel=1.2 (asked 1.8)", "volc.count=12 (asked 13.0)"])
+[margin] settlements 40, roads 45, river mouths 2553, fan-eligible 163, delta fans 129
+[margin]   whole  traced      total 130161.0  comb  14.5 % (longest  59.0)  straight  22.2 % (longest  47.0)
+[margin]   whole  traced_lake total   1798.0  comb   0.0 % (longest   0.0)  straight  16.0 % (longest  23.0)
+[margin]   whole  z1          total   3220.0  comb   1.0 % (longest  16.0)  straight  32.9 % (longest  20.2)
+[margin]   whole  z4          total  10126.0  comb   0.7 % (longest  19.0)  straight  27.1 % (longest  20.2)
+[margin]   whole  z16         total  30511.0  comb   1.6 % (longest  28.0)  straight  23.8 % (longest  25.5)
+[margin]   whole  traced network under a drawn lake: 1798.0 of 130161.0 cells (1.4 %)
+[margin]   window traced      total  10758.0  comb   5.9 % (longest  21.0)  straight  20.9 % (longest  27.0)
+[margin]   window traced_lake total    513.0  comb   0.0 % (longest   0.0)  straight  28.4 % (longest  23.0)
+[margin]   window z1          total    735.0  comb   0.0 % (longest   0.0)  straight  39.8 % (longest  20.2)
+[margin]   window z4          total   1202.0  comb   0.0 % (longest   0.0)  straight  34.2 % (longest  20.2)
+[margin]   window z16         total   2924.0  comb   0.4 % (longest  12.0)  straight  26.9 % (longest  20.2)
+[margin]   window traced network under a drawn lake: 513.0 of 10758.0 cells (4.8 %)
+[margin] shore field in the window: 29531 water cells, 11 at the class clamp (0.0 %)
+[margin]   OK   a balanced world's lakes are contoured by depth: 11 of 29531 water cells at the clamp
+[margin]   OK   the world has traced rivers (positive control: an empty measure cannot pass)
+[margin]   OK   rivers are drawn at zoom 1.0
+[margin]   OK   rivers are drawn at zoom 4.0
+[margin]   OK   rivers are drawn at zoom 16.0
+[margin]   OK   the relief view is drawn
+[margin]   OK   frame relief x1.0 grabbed
+[margin]   frame relief zoom 1.00 (readout 100 %) saved
+[margin]   OK   frame relief x4.0 grabbed
+[margin]   frame relief zoom 4.00 (readout 400 %) saved
+[margin]   OK   frame relief x16.0 grabbed
+[margin]   frame relief zoom 16.00 (readout 1600 %) saved
+[margin]   OK   the flow view is drawn
+[margin]   OK   frame flow x1.0 grabbed
+[margin]   frame flow zoom 1.00 (readout 100 %) saved
+[margin]   OK   frame flow x4.0 grabbed
+[margin]   frame flow zoom 4.00 (readout 400 %) saved
+[margin]   OK   frame flow x16.0 grabbed
+[margin]   frame flow zoom 16.00 (readout 1600 %) saved
+[margin] RESULT margin fail=1 checks=15
+[fill] parameters: 124 from ../crates/cartalith-godot/tests/fixtures/owner_world_51203_params.txt, overrides {"lake_balance":true,"lake_inflow_fill":true}
+[fill]   OK   every parameter written as given (rejected [], clamped [])
+[fill] generated seed 51203 2048x1024 40075 km in 23.8 s
+[fill]   FAIL every parameter reads back as asked after the run (124 checked; differing ["tect.plates=16 (asked 36.0)", "tect.vel=1.2 (asked 1.8)", "volc.count=12 (asked 13.0)"])
+[fill] settlements 40, roads 46, river mouths 2579, fan-eligible 165, delta fans 130
+[fill]   whole  traced      total 130161.0  comb  14.5 % (longest  59.0)  straight  22.2 % (longest  47.0)
+[fill]   whole  traced_lake total   2225.0  comb   0.0 % (longest   0.0)  straight  16.2 % (longest  23.0)
+[fill]   whole  z1          total   3162.0  comb   1.0 % (longest  16.0)  straight  32.3 % (longest  20.2)
+[fill]   whole  z4          total  10055.0  comb   0.7 % (longest  19.0)  straight  26.9 % (longest  20.2)
+[fill]   whole  z16         total  30364.0  comb   1.6 % (longest  28.0)  straight  23.7 % (longest  25.5)
+[fill]   whole  traced network under a drawn lake: 2225.0 of 130161.0 cells (1.7 %)
+[fill]   window traced      total  10758.0  comb   5.9 % (longest  21.0)  straight  20.9 % (longest  27.0)
+[fill]   window traced_lake total    513.0  comb   0.0 % (longest   0.0)  straight  28.4 % (longest  23.0)
+[fill]   window z1          total    735.0  comb   0.0 % (longest   0.0)  straight  39.8 % (longest  20.2)
+[fill]   window z4          total   1202.0  comb   0.0 % (longest   0.0)  straight  34.2 % (longest  20.2)
+[fill]   window z16         total   2924.0  comb   0.4 % (longest  12.0)  straight  26.9 % (longest  20.2)
+[fill]   window traced network under a drawn lake: 513.0 of 10758.0 cells (4.8 %)
+[fill] shore field in the window: 29553 water cells, 11 at the class clamp (0.0 %)
+[fill]   OK   a balanced world's lakes are contoured by depth: 11 of 29553 water cells at the clamp
+[fill]   OK   the world has traced rivers (positive control: an empty measure cannot pass)
+[fill]   OK   rivers are drawn at zoom 1.0
+[fill]   OK   rivers are drawn at zoom 4.0
+[fill]   OK   rivers are drawn at zoom 16.0
+[fill]   OK   the relief view is drawn
+[fill]   OK   frame relief x1.0 grabbed
+[fill]   frame relief zoom 1.00 (readout 100 %) saved
+[fill]   OK   frame relief x4.0 grabbed
+[fill]   frame relief zoom 4.00 (readout 400 %) saved
+[fill]   OK   frame relief x16.0 grabbed
+[fill]   frame relief zoom 16.00 (readout 1600 %) saved
+[fill]   OK   the flow view is drawn
+[fill]   OK   frame flow x1.0 grabbed
+[fill]   frame flow zoom 1.00 (readout 100 %) saved
+[fill]   OK   frame flow x4.0 grabbed
+[fill]   frame flow zoom 4.00 (readout 400 %) saved
+[fill]   OK   frame flow x16.0 grabbed
+[fill]   frame flow zoom 16.00 (readout 1600 %) saved
+[fill] RESULT fill fail=1 checks=15

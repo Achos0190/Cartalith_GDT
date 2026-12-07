@@ -189,7 +189,7 @@ fn measure_planner_way_join_and_river_offers() {
         assert!(civ.ways.len() > 3, "{}: no network", s.tag);
         let (gw, gh) = (p.gw, p.gh);
         let inputs = infra_tools_bridge::RouteInputs::build(
-            &ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, false,
+            &ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, p.lake_inflow_fill, false,
         );
         let credited = tools::civ_credited_road_edges(&civ.ways, &civ.road_edges);
         let edge_polys = tools::civ_road_edge_polylines(&credited, gw);
@@ -427,7 +427,7 @@ fn find_v_detours() {
         let civ = civ_for(&ws, &p);
         let (gw, gh) = (p.gw, p.gh);
         let inputs = infra_tools_bridge::RouteInputs::build(
-            &ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, false,
+            &ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, p.lake_inflow_fill, false,
         );
         let credited = tools::civ_credited_road_edges(&civ.ways, &civ.road_edges);
         let edge_polys = tools::civ_road_edge_polylines(&credited, gw);

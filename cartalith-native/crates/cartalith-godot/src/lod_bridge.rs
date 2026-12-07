@@ -1132,6 +1132,12 @@ pub(crate) fn appearance_fingerprint(a: &render::TerrainAppearance) -> u64 {
         h ^= 0xB1;
         h = h.wrapping_mul(0x0000_0100_0000_01b3);
     }
+    // Ruling JN: `lake_inflow_fill` is skipped from the JSON for the same reason and changes the same water, so the
+    // same rule with its own arbitrary tag byte (`0xB2`): a world made by the other lake rule never reads these tiles.
+    if a.lake_inflow_fill {
+        h ^= 0xB2;
+        h = h.wrapping_mul(0x0000_0100_0000_01b3);
+    }
     h
 }
 
@@ -1279,7 +1285,8 @@ mod tests {
 
     /// Protects: Ruling ET's tile-cache rule: `lake_balance` is `#[serde(skip)]`, so the
     /// fingerprint must still move when it is on (or a toggled world would keep serving tiles
-    /// drawn with the other water), and must not move when it is off (every pre-existing key).
+    /// drawn with the other water), and must not move when it is off (every pre-existing key);
+    /// and Ruling JN's `lake_inflow_fill` the same way (mutant: its block dropped).
     #[test]
     fn the_appearance_fingerprint_sees_the_lake_balance_only_when_on() {
         let off = render::TerrainAppearance::default();
@@ -1295,6 +1302,9 @@ mod tests {
             h
         };
         assert_eq!(appearance_fingerprint(&off), json_only, "with it off the fingerprint is the unchanged FNV of the JSON");
+        // Ruling JN's switch, skipped from the JSON too: it must move the key on its own (beside the balance).
+        let fill = render::TerrainAppearance { lake_balance: true, lake_inflow_fill: true, ..render::TerrainAppearance::default() };
+        assert_ne!(appearance_fingerprint(&on), appearance_fingerprint(&fill), "Ruling JN's lake rule must reach the tile cache key");
     }
 
     /// Same shape amplify.rs's own `synthetic_field` test helper uses (pure

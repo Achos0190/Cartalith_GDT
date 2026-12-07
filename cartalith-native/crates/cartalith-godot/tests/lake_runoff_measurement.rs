@@ -53,11 +53,12 @@ fn count(class: &[u8], gw: usize, gh: usize, wrap: bool) -> (usize, usize) {
     (cells, lakes)
 }
 
-/// The floored lake classification of one field at inflow share `share` (class 0 land, 1 ocean, 2 lake).
+/// The floored lake classification of one field at inflow share `share` (class 0 land, 1 ocean, 2 lake), under the
+/// margin rule (the 2026-11-13 calibration's rule; Ruling JN's arm is [`figure`]'s `fill`).
 fn classes(ws: &WorldState, p: &WorldParams, share: f64) -> Vec<u8> {
     let (gw, gh, wrap, sea) = (p.gw, p.gh, p.world, ws.sea_level);
     let mut wb = cartalith_civ::build_water_bodies(&ws.field, gw, gh, sea, wrap, Some(&ws.rainfall));
-    cartalith_civ::lake_balance::apply_lake_balance(&mut wb, &ws.field, &ws.flow_discharge, &ws.temperature, gw, gh, sea, wrap, share);
+    cartalith_civ::lake_balance::apply_lake_balance(&mut wb, &ws.field, &ws.flow_discharge, &ws.temperature, gw, gh, sea, wrap, share, false);
     cartalith_civ::apply_lake_area_floor(&mut wb, &ws.field, gw, gh, sea, wrap, cartalith_civ::lake_area_floor_cells(gw, gh));
     wb.classification
 }
@@ -90,11 +91,12 @@ fn frame(path: &std::path::Path, ws: &WorldState, class: &[u8], ghost: &[u8], gw
     enc.write_header().expect("png header").write_image_data(&rgb).expect("png data");
 }
 
-/// The floored, balanced lake figure of one field at inflow share `share` (1.0 Ruling ET's whole discharge).
-fn figure(ws: &WorldState, p: &WorldParams, share: f64) -> (usize, usize, usize) {
+/// The floored, balanced lake figure of one field at inflow share `share` (1.0 Ruling ET's whole discharge), under
+/// the margin rule (`fill` false, the rule the 2026-11-13 calibration was made with) or Ruling JN's inflow fill.
+fn figure(ws: &WorldState, p: &WorldParams, share: f64, fill: bool) -> (usize, usize, usize) {
     let (gw, gh, wrap, sea) = (p.gw, p.gh, p.world, ws.sea_level);
     let mut wb = cartalith_civ::build_water_bodies(&ws.field, gw, gh, sea, wrap, Some(&ws.rainfall));
-    let rep = cartalith_civ::lake_balance::apply_lake_balance(&mut wb, &ws.field, &ws.flow_discharge, &ws.temperature, gw, gh, sea, wrap, share);
+    let rep = cartalith_civ::lake_balance::apply_lake_balance(&mut wb, &ws.field, &ws.flow_discharge, &ws.temperature, gw, gh, sea, wrap, share, fill);
     cartalith_civ::apply_lake_area_floor(&mut wb, &ws.field, gw, gh, sea, wrap, cartalith_civ::lake_area_floor_cells(gw, gh));
     let (cells, lakes) = count(&wb.classification, gw, gh, wrap);
     (cells, lakes, rep.pools)
@@ -121,11 +123,11 @@ fn lake_area_before_and_after_the_runoff_share() {
         let mut before = world(name);
         before.basin_routing = false;
         let wsb = generate_terrain(&before);
-        let (bc, bl, bp) = figure(&wsb, &before, 1.0);
+        let (bc, bl, bp) = figure(&wsb, &before, 1.0, false);
         let mut after = world(name);
         after.basin_routing = true;
         let wsa = generate_terrain(&after);
-        let (ac, al, ap) = figure(&wsa, &after, 1.0);
+        let (ac, al, ap) = figure(&wsa, &after, 1.0, false);
         if let Ok(dir) = std::env::var("LR_DIR") {
             // The frame pair (x1 and x4): Ruling ET's whole discharge on the basin-routed field against the runoff share.
             let (gw, gh) = (after.gw, after.gh);
@@ -143,7 +145,7 @@ fn lake_area_before_and_after_the_runoff_share() {
             }
             println!("   frames written to {} (x4 crop {crop:?}, {} lake cells lost)", dir.display(), lost.len());
         }
-        let (rc, rl, rp) = figure(&wsa, &after, cartalith_civ::lake_balance::RUNOFF_SHARE);
+        let (rc, rl, rp) = figure(&wsa, &after, cartalith_civ::lake_balance::RUNOFF_SHARE, false);
         println!(
             "== {name} (gpu {}): lake cells / lakes / pools | before basin routing, whole rain {bc} / {bl} / {bp} | basin routing, whole rain {ac} / {al} / {ap} | basin routing, runoff share {rc} / {rl} / {rp} | share over before {:+.1} %, whole rain over before {:+.1} %",
             before.use_gpu,
@@ -152,9 +154,25 @@ fn lake_area_before_and_after_the_runoff_share() {
         );
         // Sensitivity: a flat share k of the whole discharge on the basin-routed field.
         let row: Vec<String> = [0.2f64, 0.3, 0.4, 0.5, 0.52, 0.55, 0.58, 0.6, 0.8].iter().map(|&k| {
-            let (c, l, _) = figure(&wsa, &after, k);
+            let (c, l, _) = figure(&wsa, &after, k, false);
             format!("k {k}: {c} / {l} ({:+.0} %)", 100.0 * (c as f64 / bc as f64 - 1.0))
         }).collect();
         println!("   flat share sweep: {}", row.join(" | "));
+        // Ruling JN (2026-12-07): the inflow fill's sweep on the same field, against the same before-basin-routing
+        // area (`bc`, the margin rule at the whole discharge, what the owner calibrated against) and against the
+        // margin rule at `RUNOFF_SHARE` (`rc`, the totals the 2026-11-13 calibration shipped). `RUNOFF_SHARE_FILL`
+        // was chosen from these lines.
+        let fill_row: Vec<String> = [0.25f64, 0.3, 0.33, 0.35, 0.38, 0.4, 0.42, 0.45, 0.5, cartalith_civ::lake_balance::RUNOFF_SHARE].iter().map(|&k| {
+            let (c, l, _) = figure(&wsa, &after, k, true);
+            format!("k {k}: {c} / {l} ({:+.0} % on before, {:+.0} % on shipped)", 100.0 * (c as f64 / bc as f64 - 1.0), 100.0 * (c as f64 / rc as f64 - 1.0))
+        }).collect();
+        println!("   inflow fill (Ruling JN) share sweep: {}", fill_row.join(" | "));
+        let (fc, fl, _) = figure(&wsa, &after, cartalith_civ::lake_balance::RUNOFF_SHARE_FILL, true);
+        println!(
+            "   inflow fill at RUNOFF_SHARE_FILL {}: {fc} / {fl} | {:+.1} % on before basin routing, {:+.1} % on the margin rule at RUNOFF_SHARE",
+            cartalith_civ::lake_balance::RUNOFF_SHARE_FILL,
+            100.0 * (fc as f64 / bc as f64 - 1.0),
+            100.0 * (fc as f64 / rc as f64 - 1.0)
+        );
     }
 }

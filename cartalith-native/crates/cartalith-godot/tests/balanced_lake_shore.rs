@@ -56,7 +56,7 @@ fn water(balanced: bool) -> (cartalith_civ::WaterBodies, Vec<f32>, Vec<f32>) {
     let rain = vec![DRY_RAIN; GW * GH];
     let flow = vec![INFLOW; GW * GH];
     let temp = vec![25.0f32; GW * GH];
-    let wb = render::water_bodies_floored_balanced(&field, &rain, GW, GH, SEA, false, None, None, LakeBalanceInputs::when(balanced, Some(&flow), &temp));
+    let wb = render::water_bodies_floored_balanced(&field, &rain, GW, GH, SEA, false, None, None, LakeBalanceInputs::when(balanced, false, Some(&flow), &temp));
     (wb, flow, temp)
 }
 
@@ -66,9 +66,9 @@ fn water(balanced: bool) -> (cartalith_civ::WaterBodies, Vec<f32>, Vec<f32>) {
 fn only_a_balanced_world_drops_the_rain_gate() {
     let (flow, temp) = (vec![1.0f32; 4], vec![25.0f32; 4]);
     assert!(render::lakes_rain_gated(None));
-    assert!(render::lakes_rain_gated(LakeBalanceInputs::when(false, Some(&flow), &temp)));
-    assert!(!render::lakes_rain_gated(LakeBalanceInputs::when(true, Some(&flow), &temp)));
-    assert!(render::lakes_rain_gated(LakeBalanceInputs::when(true, None, &temp)), "no flow field: the balance cannot run, the rain test stands");
+    assert!(render::lakes_rain_gated(LakeBalanceInputs::when(false, false, Some(&flow), &temp)));
+    assert!(!render::lakes_rain_gated(LakeBalanceInputs::when(true, false, Some(&flow), &temp)));
+    assert!(render::lakes_rain_gated(LakeBalanceInputs::when(true, false, None, &temp)), "no flow field: the balance cannot run, the rain test stands");
 }
 
 /// Protects: the fixture's premises, worked by hand: the rain rule leaves the dry bowl without a lake, and the
@@ -93,7 +93,7 @@ fn a_balanced_lake_in_dry_country_is_contoured_by_its_depth() {
     let field = bowl();
     let rain = vec![DRY_RAIN; GW * GH];
     let (wb, flow, temp) = water(true);
-    let gated = render::lakes_rain_gated(LakeBalanceInputs::when(true, Some(&flow), &temp));
+    let gated = render::lakes_rain_gated(LakeBalanceInputs::when(true, false, Some(&flow), &temp));
     assert!(!gated, "premise: this world's lakes are the balance's");
     let new = render::shore_field_forced_with(&field, &wb.classification, &wb.fill_level, &rain, gated, None, GW, GH, SEA, false);
     let old = render::shore_field_forced(&field, &wb.classification, &wb.fill_level, &rain, None, GW, GH, SEA, false);

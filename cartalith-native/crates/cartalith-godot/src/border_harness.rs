@@ -50,7 +50,7 @@ fn generate(seed: i32, gw: usize, strength: f64) -> (cartalith_engine::WorldStat
     let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
     let t0 = std::time::Instant::now();
     let civ = crate::compute_civilisation(
-        &ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance,
+        &ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
     );
     let secs = t0.elapsed().as_secs_f64();
     (ws, civ, gh, secs)

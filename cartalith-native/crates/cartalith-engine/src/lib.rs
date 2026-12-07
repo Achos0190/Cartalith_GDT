@@ -1845,6 +1845,18 @@ pub struct WorldParams {
     /// 7p): every golden and every world before the ruling classifies lakes by
     /// the reference's per-cell rain test. A save without the key loads it off.
     pub lake_balance: bool,
+    /// **Owner Ruling JN (2026-12-07): a pool the inflow cannot fill holds every cell its inflow pays for.**
+    /// Read only where [`WorldParams::lake_balance`] runs (`cartalith_civ::lake_balance::lake_pools`). Off, a
+    /// balanced cell of a pool that does not spill must also stand `LAKE_DEPTH` under the lowered level, a second
+    /// margin on top of the one that defines the pool, so a shallow pool is all lake (it spills) or all playa
+    /// whatever its inflow (seed 51203: a 1 255-cell pool 85 % paid held 0 cells; evidence
+    /// `docs/evidence/lake-balance-2026-12-07/`). On, it holds every paid cell strictly under the level its budget
+    /// reaches, and the balance reads `RUNOFF_SHARE_FILL` instead of `RUNOFF_SHARE` (the share re-picked for this
+    /// rule). Moves the water classification only, like `lake_balance`; no engine stage reads it.
+    ///
+    /// **`false` here and `true` in the shipped app** (`params::defaults`, `DECISIONS.md` section 7p), off on load
+    /// for a save without the key, and not offered (`params::NOT_OFFERED`).
+    pub lake_inflow_fill: bool,
     /// The geology-first lithology model (`GEOLOGY_FIRST_SCOPE.md`, owner
     /// Rulings BH and BJ): run the geology stage and store its column on
     /// [`WorldState::geology`].
@@ -2119,6 +2131,8 @@ impl WorldParams {
             // Off: the reference's per-cell rain test. On at the app boundary
             // (Ruling ET) -- see the field's own doc comment.
             lake_balance: false,
+            // Off: the second `LAKE_DEPTH` margin, as every world before Ruling JN.
+            lake_inflow_fill: false,
             // Off: the parity baseline. On at the app boundary (§6.1).
             geology_model: false,
             // Off: the parity baseline, and off in the app too until §5.6's

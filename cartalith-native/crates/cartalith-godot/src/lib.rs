@@ -2485,7 +2485,7 @@ mod forced_lake_tests {
         let ws = cartalith_engine::generate_terrain(&p);
         let run = |forced: Option<&[u8]>| {
             let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
-            compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), forced, p.lake_balance)
+            compute_civilisation(&ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), forced, p.lake_balance, p.lake_inflow_fill)
         };
         let plain = run(None);
         let s = plain.settlements.first().expect("premise: the fixture world places settlements");
@@ -2569,7 +2569,7 @@ mod civ_pipeline_tests {
         let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
         compute_civilisation(
             ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, cultures, None, (&o, &w),
-            None, p.lake_balance,
+            None, p.lake_balance, p.lake_inflow_fill,
         )
     }
 
@@ -2802,7 +2802,7 @@ mod civ_pipeline_tests {
         };
         compute_civilisation(
             ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], Some(keep), (&o, &w),
-            None, p.lake_balance,
+            None, p.lake_balance, p.lake_inflow_fill,
         )
     }
 
@@ -3372,7 +3372,7 @@ mod civ_pipeline_tests {
             let (o, w) = coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, p);
             compute_civilisation(
                 ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w),
-                None, p.lake_balance,
+                None, p.lake_balance, p.lake_inflow_fill,
             )
         };
         let mut p = base.clone();
@@ -5484,6 +5484,9 @@ fn compute_civilisation(
     // lakes the map draws (the balance runs inside
     // `render::water_bodies_floored_balanced`, the one body both share).
     lake_balance: bool,
+    // Ruling JN: `WorldParams::lake_inflow_fill`, the balance's rule for a pool its inflow cannot fill, for the same
+    // reason (read only with `lake_balance`).
+    lake_inflow_fill: bool,
 ) -> CivData {
     gen_watch::mark("civ: water bodies, biome, soil, carrying capacity");
     let keeping = keep.is_some();
@@ -5497,7 +5500,7 @@ fn compute_civilisation(
     // what this pass would have built at that level.
     // Owner Ruling DJ item 2: the world's own table, so a maar's lake stands
     // under the lake-area floor here as on the drawn map.
-    let mut wb = sea_live_bridge::water_bodies_at(&ws.field, &ws.rainfall, gw, gh, sea_level, world, forced_lakes, ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(lake_balance, Some(&ws.flow_discharge), &ws.temperature));
+    let mut wb = sea_live_bridge::water_bodies_at(&ws.field, &ws.rainfall, gw, gh, sea_level, world, forced_lakes, ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(lake_balance, lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature));
     let biome = cartalith_civ::build_biome_raster(&wb.classification, &ws.temperature, &ws.rainfall);
 
     let soil_slope = cartalith_civ::build_slope_field(&ws.field, gw, gh, world);
@@ -8639,7 +8642,7 @@ impl WorldGen {
         // which only a generated (or substrate-reopened) world carries; a loaded
         // `.zip` save has no flow field and keeps its rain-test lakes.
         let (field, rainfall, table, balance) = match self.source.as_ref()? {
-            WorldSource::Generated(ws) => (ws.field.as_slice(), ws.rainfall.as_slice(), ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(self.params.lake_balance, Some(&ws.flow_discharge), &ws.temperature)),
+            WorldSource::Generated(ws) => (ws.field.as_slice(), ws.rainfall.as_slice(), ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(self.params.lake_balance, self.params.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature)),
             WorldSource::Loaded(save) => (save.fields.heightmap.as_slice(), save.fields.rainfall.as_slice(), None, None),
         };
         let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
@@ -8658,7 +8661,7 @@ impl WorldGen {
     /// keeps its rain-test lakes, and with no world.
     pub(crate) fn drawn_lakes_rain_gated(&self) -> bool {
         match self.source.as_ref() {
-            Some(WorldSource::Generated(ws)) => render::lakes_rain_gated(render::LakeBalanceInputs::when(self.params.lake_balance, Some(&ws.flow_discharge), &ws.temperature)),
+            Some(WorldSource::Generated(ws)) => render::lakes_rain_gated(render::LakeBalanceInputs::when(self.params.lake_balance, self.params.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature)),
             _ => true,
         }
     }
@@ -9085,7 +9088,7 @@ impl WorldGen {
             // A new world: nothing has been forced on it yet (`absorb` resets
             // `forced_lakes`).
             None,
-            p.lake_balance,
+            p.lake_balance, p.lake_inflow_fill,
         ));
         drop(civ_span);
         if let (Some(k), Some(civ)) = (default_key.as_deref(), self.civ.as_mut()) {
@@ -11412,7 +11415,7 @@ impl WorldGen {
         // before the mask was kept on `WorldGen`).
         let computed = compute_civilisation(
             ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &cultures, keep, (&ocean_f, &wind_f),
-            self.forced_lake_mask(), p.lake_balance,
+            self.forced_lake_mask(), p.lake_balance, p.lake_inflow_fill,
         );
         // SP-4: auto-populate reissues every `tid` from 1, so an anchor kept
         // across it would re-bind to an unrelated town. Detach first, while
@@ -12742,7 +12745,8 @@ impl WorldGen {
         };
         // Ruling ET: the generation switch rides the look so the tiles and the
         // export session classify the water the screen does.
-        let mut a = TerrainAppearance { npr, lake_balance: self.params.lake_balance, ..base };
+        // Ruling JN: and its rule for a pool the inflow cannot fill, for the same reason.
+        let mut a = TerrainAppearance { npr, lake_balance: self.params.lake_balance, lake_inflow_fill: self.params.lake_inflow_fill, ..base };
         if edits && let Some(ramp) = self.appearance_ramp.as_ref() {
             a.ramp = ramp.clone();
         }
@@ -16925,7 +16929,7 @@ impl WorldGen {
         // `build_color_texture` draws, so the preview does not make a forced
         // lake vanish (or a floored pond appear) while a stroke is drafted.
         // Owner Ruling DJ item 2: and the maar lakes the floor would drop.
-        let wb_preview = render::water_bodies_floored_balanced(&scratch, &ws.rainfall, gw, gh, self.sea_level, self.world, self.forced_lake_mask(), ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(self.params.lake_balance, Some(&ws.flow_discharge), &ws.temperature));
+        let wb_preview = render::water_bodies_floored_balanced(&scratch, &ws.rainfall, gw, gh, self.sea_level, self.world, self.forced_lake_mask(), ws.volcanoes.as_deref().map(|v| v.as_slice()), render::LakeBalanceInputs::when(self.params.lake_balance, self.params.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature));
         let (lakes, preview_fill, preview_playa) = (wb_preview.classification, wb_preview.fill_level, wb_preview.playa);
         let ctx = RenderCtx::with_appearance(
             &scratch,
@@ -19233,7 +19237,7 @@ impl WorldGen {
         let inputs = infra_tools_bridge::RouteInputs::build(
             ws, self.gw as usize, self.gh as usize, self.world, self.map_width_km, self.params.river_density, mode,
             self.forced_lakes.as_deref(),
-            self.params.lake_balance,
+            self.params.lake_balance, self.params.lake_inflow_fill,
             self.params.civ.jp_river_current_im,
         );
         // An owned clone, not a borrow of `self.infra.ways` -- so that
@@ -19394,7 +19398,7 @@ impl WorldGen {
         let inputs = infra_tools_bridge::RouteInputs::build(
             ws, self.gw as usize, self.gh as usize, self.world, self.map_width_km, self.params.river_density, route_mode,
             self.forced_lakes.as_deref(),
-            self.params.lake_balance,
+            self.params.lake_balance, self.params.lake_inflow_fill,
             self.params.civ.jp_river_current_im,
         );
         let manual_ways = self.infra.as_ref().map(|i| i.ways.clone()).unwrap_or_default();
@@ -19522,7 +19526,7 @@ impl WorldGen {
         let inputs = infra_tools_bridge::RouteInputs::build(
             ws, self.gw as usize, self.gh as usize, self.world, self.map_width_km, self.params.river_density, mode,
             self.forced_lakes.as_deref(),
-            self.params.lake_balance,
+            self.params.lake_balance, self.params.lake_inflow_fill,
             self.params.civ.jp_river_current_im,
         );
         let manual_ways = self.infra.as_ref().map(|i| i.ways.clone()).unwrap_or_default();
@@ -24205,7 +24209,7 @@ impl WorldGen {
         let inputs = infra_tools_bridge::RouteInputs::build(
             ws, self.gw as usize, self.gh as usize, self.world, self.map_width_km, self.params.river_density, mode,
             self.forced_lakes.as_deref(),
-            self.params.lake_balance,
+            self.params.lake_balance, self.params.lake_inflow_fill,
             self.params.civ.jp_river_current_im,
         );
         let manual_ways = self.infra.as_ref().map(|t| t.ways.clone()).unwrap_or_default();

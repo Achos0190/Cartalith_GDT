@@ -2414,7 +2414,7 @@ mod cull_vs_drawn_tests {
         let ws = cartalith_engine::generate_terrain(&p);
         let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, p.gw, p.gh, p.world, ws.sea_level, &p);
         let civ = crate::compute_civilisation(
-            &ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance,
+            &ws, p.gw, p.gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
         );
         let world = LabelWorld {
             continents: civ.continents.as_slice(),

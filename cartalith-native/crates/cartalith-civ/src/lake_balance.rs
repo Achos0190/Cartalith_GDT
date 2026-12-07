@@ -22,7 +22,11 @@
 //!   in the same cell-units;
 //! * the balanced lake is the lowest `k` cells (by height) with
 //!   `sum(e) <= I`; all cells means the pool spills and keeps its level; a
-//!   balanced lake cell must stand `LAKE_DEPTH` under the balanced level.
+//!   balanced lake cell must stand `LAKE_DEPTH` under the balanced level
+//!   (the margin rule), or, under owner Ruling JN (2026-12-07,
+//!   `WorldParams::lake_inflow_fill`), merely under it: a pool that does not
+//!   spill holds every cell its inflow pays for, so its lake grows with its
+//!   inflow instead of jumping from all playa to all lake.
 //!
 //! **One implementation.** [`lake_pools`] is called by [`apply_lake_balance`]
 //! (generation) and by `cartalith-godot/tests/lake_balance_harness.rs` (the
@@ -79,6 +83,22 @@ const T_REF: f64 = 25.0;
 /// constant sits near its top.
 pub const RUNOFF_SHARE: f64 = 0.58;
 
+/// The runoff share under owner Ruling JN's rule (`WorldParams::lake_inflow_fill`, a pool that does not spill
+/// holds every cell its inflow pays for). Dropping the second `LAKE_DEPTH` margin keeps water [`RUNOFF_SHARE`]'s
+/// calibration had thrown away (+53 % on 246371, +19 % on 483920 at 40 075 km, about 0 on 912345 at 0.58;
+/// `docs/evidence/lake-balance-2026-12-07/`), so the share is re-picked for this rule with the same target the
+/// owner set on 2026-11-13: lake area on 246371, 483920 and 912345 (GPU on, floored, as the app draws it) near
+/// its size before basin routing and near what the margin rule draws at [`RUNOFF_SHARE`]. **Calibrated
+/// judgement**, measured on 2026-12-07 by `cartalith-godot/tests/lake_runoff_measurement.rs` (`BR_GPU=1`, its
+/// "inflow fill share sweep" line over 0.25..0.58): 0.45 is the share whose worst world is closest on both
+/// counts, cells against before basin routing / against the margin rule: 246371 158 633 (+7.1 % / +5.1 %),
+/// 483920 91 321 (+1.7 % / +1.0 %), 912345 17 692 (+2.0 % / -6.8 %). At 0.40 912345 reads -14.4 % against the
+/// margin rule; at 0.50 246371 reads +9.1 % against before. The area moves smoothly with the share (no step
+/// between 0.25 and 0.58 on any world). Figures in `docs/evidence/lake-inflow-fill-2026-12-07/README.md`.
+/// [`RUNOFF_SHARE`] stays what the margin rule reads, so a world made before the ruling regenerates with the
+/// lakes it had.
+pub const RUNOFF_SHARE_FILL: f64 = 0.45;
+
 /// Evaporation from one lake cell at mean temperature `t`, in cell-units.
 pub fn lake_evaporation(t: f32) -> f64 {
     EVAP_AT_25 * (t as f64).clamp(0.0, T_MAX) / T_REF
@@ -117,9 +137,15 @@ fn nb4(i: usize, gw: usize, gh: usize, wrap: bool) -> impl Iterator<Item = usize
 /// [`RUNOFF_SHARE`] in production, `1.0` the whole discharge (Ruling ET's
 /// model, which the harness and the measurement's before arm name explicitly).
 /// A `share` that is not finite and in `(0, 1]` returns no pools: nothing is
-/// balanced on a guessed value.
+/// balanced on a guessed value. `inflow_fill` is owner Ruling JN's rule
+/// (`WorldParams::lake_inflow_fill`): a pool that does not spill holds every
+/// paid cell strictly under its balanced level; `false` keeps the margin rule
+/// (a balanced cell must stand `LAKE_DEPTH` under that level), which empties a
+/// pool shallower than two `LAKE_DEPTH`s whatever its inflow. A spilling pool
+/// is the same under both: every one of its cells already stands `LAKE_DEPTH`
+/// under the spill level. Must never hold a cell its inflow does not pay for.
 #[allow(clippy::too_many_arguments)]
-pub fn lake_pools(field: &[f32], flow: &[f32], temp: &[f32], fill: &[f32], gw: usize, gh: usize, sea: f64, wrap: bool, ek: f64, share: f64) -> Vec<LakePool> {
+pub fn lake_pools(field: &[f32], flow: &[f32], temp: &[f32], fill: &[f32], gw: usize, gh: usize, sea: f64, wrap: bool, ek: f64, share: f64, inflow_fill: bool) -> Vec<LakePool> {
     let n = gw * gh;
     if !(share.is_finite() && share > 0.0 && share <= 1.0) {
         return Vec::new();
@@ -160,10 +186,30 @@ pub fn lake_pools(field: &[f32], flow: &[f32], temp: &[f32], fill: &[f32], gw: u
         }
         let spills = keep == by_h.len();
         let level = if spills { cells.iter().map(|&i| fill[i]).fold(f32::MIN, f32::max) } else { field[by_h[keep]] };
-        let balanced: Vec<usize> = by_h[..keep].iter().copied().filter(|&i| (level - field[i]) as f64 > LAKE_DEPTH).collect();
+        // Ruling JN: the paid cells under the level the budget reaches, judged by the very surface the map will draw
+        // for them (`fill - LAKE_DEPTH` after `apply_lake_balance` lowers `fill`), so the classification and the drawn
+        // shore cannot disagree by an f32 step; a cell AT the level (a tie with the first dry cell) stands in no
+        // water. Otherwise the margin rule, the second `LAKE_DEPTH` the ruling drops. A spilling pool holds every cell
+        // under either filter (each pool cell stands `LAKE_DEPTH` under its own fill, and `drawn` is above the spill).
+        let balanced: Vec<usize> = if inflow_fill {
+            let drawn = inflow_fill_level(level);
+            by_h[..keep].iter().copied().filter(|&i| fill[i].min(drawn) as f64 - LAKE_DEPTH > field[i] as f64).collect()
+        } else {
+            by_h[..keep].iter().copied().filter(|&i| (level - field[i]) as f64 > LAKE_DEPTH).collect()
+        };
         out.push(LakePool { cells, balanced, inflow, e_spill, spills, level });
     }
     out
+}
+
+/// Ruling JN's fill level for a pool balanced at `level`: the largest `f32` whose drawn surface
+/// (`fill - LAKE_DEPTH` in `f64`, the arithmetic of `render::shore_margins_with`) does not stand above `level`, so
+/// the first dry cell is never drawn wet and every cell the surface stands above is lake. Rounding
+/// `level + LAKE_DEPTH` to the nearest `f32` alone can land one step high (a tie at the level then reads wet on
+/// the map and dry in the classification). Must never return a level whose surface is above `level`.
+pub fn inflow_fill_level(level: f32) -> f32 {
+    let d = (level as f64 + LAKE_DEPTH) as f32;
+    if d as f64 - LAKE_DEPTH > level as f64 { d.next_down() } else { d }
 }
 
 /// What [`apply_lake_balance`] changed.
@@ -181,22 +227,29 @@ pub struct LakeBalanceReport {
 /// Applies the balance to a freshly built [`WaterBodies`] (before Ruling CC's
 /// floor and the forced lakes, so those see the balanced water): every pool
 /// cell is lake exactly when the balance holds it, and a pool that does not
-/// spill gets its `fill_level` lowered to the balanced surface so the drawn
-/// shoreline (`fill_level - LAKE_DEPTH`) contours the same water this
-/// classification holds. `flow` and `temp` must be `gw * gh` long or nothing
-/// changes and the default report returns. `share` is [`lake_pools`]'s:
-/// production passes [`RUNOFF_SHARE`], the measurement's before arm `1.0`.
+/// spill gets its `fill_level` lowered so the drawn shoreline
+/// (`fill_level - LAKE_DEPTH`) contours the same water this classification
+/// holds: to the balanced level under the margin rule, to the level plus one
+/// `LAKE_DEPTH` under Ruling JN's `inflow_fill` (its cells stand merely under
+/// the level, so the drawn surface is the level itself, to within one `f32`
+/// step). `flow` and `temp` must be `gw * gh` long or nothing changes and the
+/// default report returns. `share` and `inflow_fill` are [`lake_pools`]'s:
+/// production passes [`RUNOFF_SHARE`] with the margin rule and
+/// [`RUNOFF_SHARE_FILL`] with Ruling JN's, the measurement's before arm `1.0`.
 #[allow(clippy::too_many_arguments)]
-pub fn apply_lake_balance(wb: &mut WaterBodies, field: &[f32], flow: &[f32], temp: &[f32], gw: usize, gh: usize, sea: f64, world: bool, share: f64) -> LakeBalanceReport {
+pub fn apply_lake_balance(wb: &mut WaterBodies, field: &[f32], flow: &[f32], temp: &[f32], gw: usize, gh: usize, sea: f64, world: bool, share: f64, inflow_fill: bool) -> LakeBalanceReport {
     let n = gw * gh;
     let mut rep = LakeBalanceReport::default();
     if n == 0 || field.len() < n || flow.len() != n || temp.len() != n || wb.classification.len() != n || wb.fill_level.len() != n {
         return rep;
     }
-    let pools = lake_pools(field, flow, temp, &wb.fill_level, gw, gh, sea, world, 1.0, share);
+    let pools = lake_pools(field, flow, temp, &wb.fill_level, gw, gh, sea, world, 1.0, share, inflow_fill);
     rep.pools = pools.len();
     for q in &pools {
         let keep: std::collections::HashSet<usize> = q.balanced.iter().copied().collect();
+        // The drawn surface is `fill_level - LAKE_DEPTH`: the level itself under Ruling JN (cells merely under it are
+        // lake), one `LAKE_DEPTH` below it under the margin rule (cells that far under it are lake).
+        let drawn = if inflow_fill { inflow_fill_level(q.level) } else { q.level };
         for &i in &q.cells {
             let was = wb.classification[i] == 2;
             let now = keep.contains(&i);
@@ -207,7 +260,7 @@ pub fn apply_lake_balance(wb: &mut WaterBodies, field: &[f32], flow: &[f32], tem
                 rep.cells_flooded += 1;
             }
             if !q.spills {
-                wb.fill_level[i] = wb.fill_level[i].min(q.level);
+                wb.fill_level[i] = wb.fill_level[i].min(drawn);
             }
         }
     }
@@ -246,7 +299,7 @@ mod tests {
         let mut wb = build_water_bodies(&field, GW, GH, SEA, false, Some(&rainfall));
         let mut flow = vec![0.0f32; GW * GH];
         flow[cells[0]] = inflow;
-        let rep = apply_lake_balance(&mut wb, &field, &flow, &vec![temp; GW * GH], GW, GH, SEA, false, 1.0);
+        let rep = apply_lake_balance(&mut wb, &field, &flow, &vec![temp; GW * GH], GW, GH, SEA, false, 1.0, false);
         (wb, rep, cells)
     }
 
@@ -335,7 +388,7 @@ mod tests {
         let rain = vec![1.0f32; GW * GH];
         let mut wb = build_water_bodies(&field, GW, GH, SEA, false, Some(&rain));
         let before = wb.classification.clone();
-        let rep = apply_lake_balance(&mut wb, &field, &[], &vec![25.0; GW * GH], GW, GH, SEA, false, 1.0);
+        let rep = apply_lake_balance(&mut wb, &field, &[], &vec![25.0; GW * GH], GW, GH, SEA, false, 1.0, true);
         assert_eq!(rep, LakeBalanceReport::default());
         assert_eq!(wb.classification, before);
     }
@@ -354,7 +407,7 @@ mod tests {
         let temp = vec![25.0f32; GW * GH];
         let run = |share: f64| {
             let mut wb = build_water_bodies(&field, GW, GH, SEA, false, Some(&rain));
-            let rep = apply_lake_balance(&mut wb, &field, &flow, &temp, GW, GH, SEA, false, share);
+            let rep = apply_lake_balance(&mut wb, &field, &flow, &temp, GW, GH, SEA, false, share, false);
             (lakes(&wb, cells), rep.pools)
         };
         assert_eq!(run(1.0).0, [true, true, true]);
@@ -372,5 +425,136 @@ mod tests {
     #[test]
     fn the_shipped_share_is_inside_the_measured_window() {
         assert!((0.56..0.59).contains(&RUNOFF_SHARE));
+    }
+
+    /// Protects: Ruling JN's share against drifting out of the window its
+    /// sweep measured (`RUNOFF_SHARE_FILL`'s doc; `lake_runoff_measurement`,
+    /// 2026-12-07): from about 0.43 to 0.50 every calibration world stays
+    /// within 10 % of both its area before basin routing and the margin rule's
+    /// area at `RUNOFF_SHARE`; at 0.42 912345 reads -11.4 % against the margin
+    /// rule. The bounds are the measurement's, not read back from the constant.
+    #[test]
+    fn the_inflow_fill_share_is_inside_the_measured_window() {
+        assert!((0.43..=0.50).contains(&RUNOFF_SHARE_FILL));
+    }
+
+    /// A shallow pool for Ruling JN: the 9x5 plateau at 0.6 with six bowl
+    /// cells in the middle row at 0.5900 to 0.5935 (0.0007 apart). Every cell
+    /// is deeper than `LAKE_DEPTH` under the rim (0.0065 to 0.0100), the
+    /// deepest under two `LAKE_DEPTH`s, and the whole span (0.0035) is under
+    /// one `LAKE_DEPTH`, so the margin rule can hold no cell of a pool that
+    /// does not spill: the cliff found on seed 51203 (a 1 255-cell pool, 85 %
+    /// paid, 2.05 `LAKE_DEPTH` deep, held 0). No comparison sits within
+    /// 0.0005 of a threshold, so f32 rounding cannot decide a case.
+    fn shallow_pool() -> (Vec<f32>, [usize; 6]) {
+        let mut f = vec![0.6f32; GW * GH];
+        let at = |x: usize| 2 * GW + x + 1;
+        let cells = [at(0), at(1), at(2), at(3), at(4), at(5)];
+        for (k, &i) in cells.iter().enumerate() {
+            f[i] = 0.5900 + 0.0007 * k as f32;
+        }
+        (f, cells)
+    }
+
+    /// Test helper: the shallow pool balanced at 25 C (2.0 a cell, 12.0 for all six) with inflow 12.0 on its
+    /// deepest cell scaled by `share`; returns the water bodies and how many pool cells are lake.
+    fn shallow_run(share: f64, inflow_fill: bool) -> (WaterBodies, usize) {
+        let (field, cells) = shallow_pool();
+        let rain = vec![1.0f32; GW * GH];
+        let mut wb = build_water_bodies(&field, GW, GH, SEA, false, Some(&rain));
+        assert!(cells.iter().all(|&i| wb.classification[i] == 2), "premise: the flood pools all six cells");
+        let mut flow = vec![0.0f32; GW * GH];
+        flow[cells[0]] = 12.0;
+        apply_lake_balance(&mut wb, &field, &flow, &vec![25.0f32; GW * GH], GW, GH, SEA, false, share, inflow_fill);
+        let held = cells.iter().filter(|&&i| wb.classification[i] == 2).count();
+        (wb, held)
+    }
+
+    /// Protects: Ruling JN's rule against its cliff. Sweeping the share from
+    /// 0.01 to 1.00, the margin rule holds 0 cells until the pool spills and
+    /// then all six (the premise: the fixture reaches the second margin); the
+    /// inflow-fill rule holds exactly the cells the inflow pays for
+    /// (`floor(12 * share / 2)`, six once it spills), so the count rises one
+    /// cell at a time. Mutants: the inflow-fill branch never taken (the
+    /// `held == paid` check), the switch ignored so the margin arm fills too
+    /// (the staircase premise).
+    #[test]
+    fn a_shallow_pool_holds_what_its_inflow_pays_for_with_no_staircase() {
+        let (mut fill_seen, mut margin_seen) = (Vec::new(), Vec::new());
+        for s in 1..=100 {
+            let share = s as f64 / 100.0;
+            let paid = ((12.0 * share / 2.0).floor() as usize).min(6);
+            let (_, held) = shallow_run(share, true);
+            assert_eq!(held, paid, "inflow fill at share {share}: held {held}, paid {paid}");
+            fill_seen.push(held);
+            margin_seen.push(shallow_run(share, false).1);
+        }
+        assert!(fill_seen.windows(2).all(|w| w[1] >= w[0] && w[1] - w[0] <= 1), "monotone, one cell at a time: {fill_seen:?}");
+        assert_eq!(fill_seen.first(), Some(&0));
+        assert_eq!(fill_seen.last(), Some(&6));
+        // The margin rule's staircase, the premise: nothing until the pool spills at share 1.0.
+        assert!(margin_seen[..99].iter().all(|&h| h == 0), "{margin_seen:?}");
+        assert_eq!(margin_seen[99], 6);
+    }
+
+    /// Protects: the drawn shore agrees with the classification under Ruling
+    /// JN: for every pool cell, lake exactly when `fill_level - LAKE_DEPTH`
+    /// (the surface `render::shore_margins_with` draws) stands above its bed,
+    /// in the shore's own f64 arithmetic; a pool that spills keeps the flood's
+    /// spill level. Mutant: the drawn level without `+ LAKE_DEPTH` (the margin
+    /// rule's `q.level`) leaves held cells within `LAKE_DEPTH` of the level
+    /// drawn dry, and fails here.
+    #[test]
+    fn the_inflow_fill_shore_contours_the_water_it_holds() {
+        let (field, cells) = shallow_pool();
+        for share in [0.2, 0.45, 0.7, 0.9] {
+            let (wb, held) = shallow_run(share, true);
+            assert!(held > 0 && held < 6, "premise: a partial pool at share {share} ({held})");
+            for &i in &cells {
+                let drawn_wet = wb.fill_level[i] as f64 - LAKE_DEPTH > field[i] as f64;
+                assert_eq!(wb.classification[i] == 2, drawn_wet, "share {share}, cell {i}");
+            }
+        }
+        let (wb, held) = shallow_run(1.0, true);
+        assert_eq!(held, 6);
+        let flood = build_water_bodies(&field, GW, GH, SEA, false, Some(&vec![1.0f32; GW * GH]));
+        assert!(cells.iter().all(|&i| wb.fill_level[i] == flood.fill_level[i]), "a spilling pool keeps its spill level");
+    }
+
+    /// Protects: [`inflow_fill_level`]'s promise on every bed height of the
+    /// shallow pool and across a sweep of levels: the drawn surface never
+    /// stands above the level and is within one `f32` step of it. Mutant: the
+    /// `next_down` branch dropped (plain rounding) fails on a level whose
+    /// `level + LAKE_DEPTH` rounds up.
+    #[test]
+    fn the_inflow_fill_level_draws_the_surface_at_the_level() {
+        let mut rounded_up = 0;
+        for k in 0..20_000 {
+            let level = 0.30f32 + k as f32 * 3.1e-5;
+            let d = inflow_fill_level(level);
+            let surface = d as f64 - LAKE_DEPTH;
+            assert!(surface <= level as f64, "level {level}: surface {surface} above it");
+            assert!(d.next_up() as f64 - LAKE_DEPTH > level as f64, "level {level}: not the largest such f32");
+            rounded_up += usize::from((level as f64 + LAKE_DEPTH) as f32 != d);
+        }
+        assert!(rounded_up > 0, "premise: some levels round up, so the branch is reached");
+    }
+
+    /// Protects: a paid cell AT the balanced level (a tie with the first dry
+    /// cell) holds no water under Ruling JN: two cells at 0.5907, inflow 5.0
+    /// pays for two cells, the level is the second 0.5907, so only 0.5900 is
+    /// lake. Mutant: the inflow-fill branch holding every paid cell
+    /// (`by_h[..keep]` unfiltered) holds the tied cell.
+    #[test]
+    fn a_cell_at_the_level_is_the_shore_not_the_lake() {
+        let (mut field, cells) = shallow_pool();
+        field[cells[2]] = field[cells[1]];
+        let rain = vec![1.0f32; GW * GH];
+        let mut wb = build_water_bodies(&field, GW, GH, SEA, false, Some(&rain));
+        let mut flow = vec![0.0f32; GW * GH];
+        flow[cells[0]] = 5.0;
+        apply_lake_balance(&mut wb, &field, &flow, &vec![25.0f32; GW * GH], GW, GH, SEA, false, 1.0, true);
+        let lake: Vec<bool> = cells.iter().map(|&i| wb.classification[i] == 2).collect();
+        assert_eq!(lake, [true, false, false, false, false, false]);
     }
 }

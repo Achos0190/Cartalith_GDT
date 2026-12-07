@@ -762,6 +762,8 @@ pub(crate) struct ColdWater {
     volcanoes: Option<std::sync::Arc<Vec<cartalith_terrain::PlacedEdifice>>>,
     forced: Option<Vec<u8>>,
     lake_balance: bool,
+    /// `WorldParams::lake_inflow_fill` (Ruling JN), carried beside `lake_balance`.
+    lake_inflow_fill: bool,
     world: bool,
 }
 
@@ -776,6 +778,7 @@ impl ColdWater {
             volcanoes: self.volcanoes.as_deref().map(|v| v.as_slice()),
             forced: self.forced.as_deref(),
             lake_balance: self.lake_balance,
+            lake_inflow_fill: self.lake_inflow_fill,
             gw,
             gh,
             sea_level,
@@ -1775,7 +1778,7 @@ impl WorldGen {
 
     /// [`ColdWater`] for the world as it stands: what a job needs to build the drawn water itself.
     fn cold_water(&self, ws: &cartalith_engine::WorldState) -> ColdWater {
-        ColdWater { rainfall: ws.rainfall.clone(), temperature: ws.temperature.clone(), flow: ws.flow_discharge.clone(), volcanoes: ws.volcanoes.clone(), forced: self.forced_lakes.clone(), lake_balance: self.params.lake_balance, world: self.world }
+        ColdWater { rainfall: ws.rainfall.clone(), temperature: ws.temperature.clone(), flow: ws.flow_discharge.clone(), volcanoes: ws.volcanoes.clone(), forced: self.forced_lakes.clone(), lake_balance: self.params.lake_balance, lake_inflow_fill: self.params.lake_inflow_fill, world: self.world }
     }
 
     /// Stores what the markers' job built ([`Warmed`]) under the keys it was started for, when the slot does not hold
@@ -2471,7 +2474,7 @@ mod tests {
             Box::leak(temp.to_vec().into_boxed_slice()),
             Box::leak(forced.clone().into_boxed_slice()),
         );
-        let in_place = crate::town_water::WaterIn { field: f, rainfall: r, flow: fl, temperature: t, volcanoes: None, forced: Some(fo), lake_balance: true, gw, gh, sea_level: sea, world: false };
+        let in_place = crate::town_water::WaterIn { field: f, rainfall: r, flow: fl, temperature: t, volcanoes: None, forced: Some(fo), lake_balance: true, lake_inflow_fill: false, gw, gh, sea_level: sea, world: false };
         let water_bodies = vec![0u8; gw * gh];
         let snap = MarketSnap {
             field,
@@ -2498,7 +2501,7 @@ mod tests {
             bank: None,
             stretch: HashMap::new(),
             frozen: Vec::new(),
-            cold: Some(Cold { w: ColdWater { rainfall: rain, temperature: temp, flow: flow_cold, volcanoes: None, forced: Some(forced.clone()), lake_balance: true, world: false }, water: true, setback: true }),
+            cold: Some(Cold { w: ColdWater { rainfall: rain, temperature: temp, flow: flow_cold, volcanoes: None, forced: Some(forced.clone()), lake_balance: true, lake_inflow_fill: false, world: false }, water: true, setback: true }),
         };
         (snap, in_place, water_bodies)
     }
@@ -2560,7 +2563,7 @@ mod tests {
             field[10 * gw + x] = -2.0;
         }
         let sea = 0.5;
-        let w_in = crate::town_water::WaterIn { field: &field, rainfall: &vec![0.6; gw * gh], flow: &vec![0.0; gw * gh], temperature: &vec![12.0; gw * gh], volcanoes: None, forced: None, lake_balance: false, gw, gh, sea_level: sea, world: false };
+        let w_in = crate::town_water::WaterIn { field: &field, rainfall: &vec![0.6; gw * gh], flow: &vec![0.0; gw * gh], temperature: &vec![12.0; gw * gh], volcanoes: None, forced: None, lake_balance: false, lake_inflow_fill: false, gw, gh, sea_level: sea, world: false };
         let expected_water = crate::town_water::build_town_water(&w_in).expect("the in-place drawn water");
         let mut r = run(&[(2.5, 10.5), (8.5, 10.5), (14.5, 10.5)], 0.4);
         r.ranks = vec![1.0; 3];
@@ -2580,7 +2583,7 @@ mod tests {
             ppc: 1.0,
             gap_px: 0.0,
             law: (1.0, 1.0),
-            cold_water: cold.then(|| ColdWater { rainfall: std::sync::Arc::new(vec![0.6; gw * gh]), temperature: std::sync::Arc::new(vec![12.0; gw * gh]), flow: std::sync::Arc::new(vec![0.0; gw * gh]), volcanoes: None, forced: None, lake_balance: false, world: false }),
+            cold_water: cold.then(|| ColdWater { rainfall: std::sync::Arc::new(vec![0.6; gw * gh]), temperature: std::sync::Arc::new(vec![12.0; gw * gh]), flow: std::sync::Arc::new(vec![0.0; gw * gh]), volcanoes: None, forced: None, lake_balance: false, lake_inflow_fill: false, world: false }),
         };
         let in_place = bank_points_in(&snap(Some(expected_water.clone()), false));
         let without = bank_points_in(&snap(None, false));
@@ -3129,7 +3132,7 @@ mod tests {
         cartalith_engine::resolve_peak(&mut p);
         let ws = cartalith_engine::generate_terrain(&p);
         let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
-        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance);
+        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
         let n = civ.settlements.len();
         let snap = MarketSnap {
             field: ws.field.clone(),
@@ -3180,7 +3183,7 @@ mod tests {
         p.civ.bank_sites = true;
         let ws = cartalith_engine::generate_terrain(&p);
         let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
-        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance);
+        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
         let n = civ.settlements.len();
         let snap = || MarketSnap {
             field: ws.field.clone(),

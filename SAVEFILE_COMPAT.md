@@ -1071,6 +1071,14 @@ MUST preserve it verbatim (§6.2). A flat archive with no `flow_discharge` (a
 reference export) cannot be balanced and keeps its rain-test lakes whatever the
 key says.
 
+**`lake_inflow_fill`** (a boolean in `params.json` → `cartalith`, owner Ruling JN,
+2026-12-07; hidden). Read only with `lake_balance` on: a pool that does not spill
+holds every cell its inflow pays for, at its own runoff share
+(`RUNOFF_SHARE_FILL`), instead of the second `LAKE_DEPTH` margin. Like
+`lake_balance` it adds no grid and is applied on load. **An absent key means
+off**: an archive written before the ruling reopens with the lakes it had. A
+reader that does not know the key MUST preserve it verbatim (§6.2).
+
 **`civ.merge_ways`** (a boolean in `params.json` → `cartalith`, owner Ruling EU
 item 1, 2026-11-12). Whether the world's generated road network was built with
 shared trunks (`cartalith_civ::way_merge`). It adds no grid and no member to

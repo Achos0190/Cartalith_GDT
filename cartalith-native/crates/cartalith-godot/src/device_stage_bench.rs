@@ -262,7 +262,7 @@ fn device_stage_bench() {
         let civ = if do_civ {
             let (o, w) = coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
             Some(compute_civilisation(
-                &ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance,
+                &ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
             ))
         } else {
             None

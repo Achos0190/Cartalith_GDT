@@ -1,0 +1,69 @@
+== h246371: seed 246371, 2048x1311, 40075 km, density 1.55, gpu true, basin_routing true, sea 0.4200, LAKE_DEPTH 0.004, generated in 6 s
+  whole map share 1.00: pools 403 | rain-test lake cells 67820, kept 43875, dried 23945 (35 %), flooded 8368 | lakes 246: vanish 37 (15 %), shrink-or-vanish 39 (16 %) | pool cells 82158, not held 29915 (36 %) | non-spilling pools 147 (36 % of pools, 86 % of pool cells, 89 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 57729 cells, the LAKE_DEPTH margin then holds 41038 (71 % of what was paid); 14 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 52243; Ruling JN's inflow fill at share 0.45: 36762 (-30 %), 4 non-spilling pools with a paid cell hold none; the rain test held 67820
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 25912 cells, the rule holds 25906 (100 % of what was paid)
+  whole map share 0.58: pools 403 | rain-test lake cells 67820, kept 24722, dried 43098 (64 %), flooded 4262 | lakes 246: vanish 72 (29 %), shrink-or-vanish 74 (30 %) | pool cells 82158, not held 53174 (65 %) | non-spilling pools 193 (48 % of pools, 87 % of pool cells, 89 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 33375 cells, the LAKE_DEPTH margin then holds 18011 (54 % of what was paid); 17 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 28984; Ruling JN's inflow fill at share 0.45: 36762 (+27 %), 4 non-spilling pools with a paid cell hold none; the rain test held 67820
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 25912 cells, the rule holds 25906 (100 % of what was paid)
+  share sweep, total lake cells margin rule / inflow fill (Ruling JN): k 0.25: 11167 / 23871 | k 0.30: 12891 / 27638 | k 0.33: 18313 / 29718 | k 0.35: 19037 / 30887 | k 0.38: 20101 / 32665 | k 0.40: 20800 / 33832 | k 0.42: 21460 / 35000 | k 0.45: 22385 / 36762 | k 0.50: 24293 / 39688 | k 0.55: 26950 / 42595 | k 0.58: 28984 / 44344 | k 0.70: 37837 / 51344 | k 1.00: 52243 / 68934
+== h483920: seed 483920, 1024x656, 1200 km, density 1, gpu true, basin_routing true, sea 0.4200, LAKE_DEPTH 0.004, generated in 2 s
+  whole map share 1.00: pools 78 | rain-test lake cells 5768, kept 5766, dried 2 (0 %), flooded 4426 | lakes 57: vanish 2 (4 %), shrink-or-vanish 2 (4 %) | pool cells 10248, not held 56 (1 %) | non-spilling pools 5 (6 % of pools, 1 % of pool cells, 0 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 11 cells, the LAKE_DEPTH margin then holds 1 (9 % of what was paid); 0 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 10192; Ruling JN's inflow fill at share 0.45: 10128 (-1 %), 0 non-spilling pools with a paid cell hold none; the rain test held 5768
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 4719 cells, the rule holds 4719 (100 % of what was paid)
+  whole map share 0.58: pools 78 | rain-test lake cells 5768, kept 5765, dried 3 (0 %), flooded 4420 | lakes 57: vanish 3 (5 %), shrink-or-vanish 3 (5 %) | pool cells 10248, not held 63 (1 %) | non-spilling pools 7 (9 % of pools, 1 % of pool cells, 0 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 9 cells, the LAKE_DEPTH margin then holds 0 (0 % of what was paid); 2 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 10185; Ruling JN's inflow fill at share 0.45: 10128 (-1 %), 0 non-spilling pools with a paid cell hold none; the rain test held 5768
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 4719 cells, the rule holds 4719 (100 % of what was paid)
+  share sweep, total lake cells margin rule / inflow fill (Ruling JN): k 0.25: 5267 / 7862 | k 0.30: 7356 / 8463 | k 0.33: 7744 / 8800 | k 0.35: 8081 / 9022 | k 0.38: 8429 / 9352 | k 0.40: 8661 / 9570 | k 0.42: 8907 / 9792 | k 0.45: 9229 / 10128 | k 0.50: 10182 / 10189 | k 0.55: 10182 / 10190 | k 0.58: 10185 / 10194 | k 0.70: 10185 / 10196 | k 1.00: 10192 / 10202
+== h912345: seed 912345, 1024x656, 1200 km, density 1, gpu true, basin_routing true, sea 0.4200, LAKE_DEPTH 0.004, generated in 1 s
+  whole map share 1.00: pools 24 | rain-test lake cells 17234, kept 17233, dried 1 (0 %), flooded 9451 | lakes 13: vanish 1 (8 %), shrink-or-vanish 1 (8 %) | pool cells 26782, not held 98 (0 %) | non-spilling pools 4 (17 % of pools, 0 % of pool cells, 0 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 13 cells, the LAKE_DEPTH margin then holds 1 (8 % of what was paid); 1 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 26684; Ruling JN's inflow fill at share 0.45: 18977 (-29 %), 0 non-spilling pools with a paid cell hold none; the rain test held 17234
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 13898 cells, the rule holds 13898 (100 % of what was paid)
+  whole map share 0.58: pools 24 | rain-test lake cells 17234, kept 11587, dried 5647 (33 %), flooded 7604 | lakes 13: vanish 2 (15 %), shrink-or-vanish 2 (15 %) | pool cells 26782, not held 7591 (28 %) | non-spilling pools 6 (25 % of pools, 81 % of pool cells, 76 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 17923 cells, the LAKE_DEPTH margin then holds 14112 (79 % of what was paid); 2 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 19191; Ruling JN's inflow fill at share 0.45: 18977 (-1 %), 0 non-spilling pools with a paid cell hold none; the rain test held 17234
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 13898 cells, the rule holds 13898 (100 % of what was paid)
+  share sweep, total lake cells margin rule / inflow fill (Ruling JN): k 0.25: 9991 / 12828 | k 0.30: 11103 / 14361 | k 0.33: 12083 / 15280 | k 0.35: 12727 / 15897 | k 0.38: 13610 / 16822 | k 0.40: 14215 / 17438 | k 0.42: 14845 / 18054 | k 0.45: 15593 / 18977 | k 0.50: 16875 / 20522 | k 0.55: 18234 / 22072 | k 0.58: 19191 / 23002 | k 0.70: 26682 / 26690 | k 1.00: 26684 / 26696
+== a483920: seed 483920, 1024x656, 40075 km, density 1, gpu true, basin_routing true, sea 0.4200, LAKE_DEPTH 0.004, generated in 1 s
+  whole map share 1.00: pools 78 | rain-test lake cells 6498, kept 4128, dried 2370 (36 %), flooded 3365 | lakes 53: vanish 4 (8 %), shrink-or-vanish 4 (8 %) | pool cells 10801, not held 3308 (31 %) | non-spilling pools 11 (14 % of pools, 31 % of pool cells, 36 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 1807 cells, the LAKE_DEPTH margin then holds 0 (0 % of what was paid); 2 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 7493; Ruling JN's inflow fill at share 0.45: 8195 (+9 %), 0 non-spilling pools with a paid cell hold none; the rain test held 6498
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 884 cells, the rule holds 883 (100 % of what was paid)
+  whole map share 0.58: pools 78 | rain-test lake cells 6498, kept 4126, dried 2372 (37 %), flooded 3200 | lakes 53: vanish 5 (9 %), shrink-or-vanish 6 (11 %) | pool cells 10801, not held 3475 (32 %) | non-spilling pools 16 (21 % of pools, 32 % of pool cells, 37 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 1155 cells, the LAKE_DEPTH margin then holds 7 (1 % of what was paid); 4 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 7326; Ruling JN's inflow fill at share 0.45: 8195 (+12 %), 0 non-spilling pools with a paid cell hold none; the rain test held 6498
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 884 cells, the rule holds 883 (100 % of what was paid)
+  share sweep, total lake cells margin rule / inflow fill (Ruling JN): k 0.25: 7281 / 7769 | k 0.30: 7288 / 7878 | k 0.33: 7292 / 7943 | k 0.35: 7298 / 7986 | k 0.38: 7305 / 8051 | k 0.40: 7313 / 8090 | k 0.42: 7313 / 8131 | k 0.45: 7317 / 8195 | k 0.50: 7325 / 8299 | k 0.55: 7325 / 8407 | k 0.58: 7326 / 8474 | k 0.70: 7327 / 8733 | k 1.00: 7493 / 9300
+== a912345: seed 912345, 1024x656, 40075 km, density 1, gpu true, basin_routing true, sea 0.4200, LAKE_DEPTH 0.004, generated in 1 s
+  whole map share 1.00: pools 25 | rain-test lake cells 13696, kept 13694, dried 2 (0 %), flooded 5298 | lakes 19: vanish 2 (11 %), shrink-or-vanish 2 (11 %) | pool cells 19005, not held 13 (0 %) | non-spilling pools 4 (16 % of pools, 0 % of pool cells, 0 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 7 cells, the LAKE_DEPTH margin then holds 0 (0 % of what was paid); 2 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 18992; Ruling JN's inflow fill at share 0.45: 17688 (-7 %), 0 non-spilling pools with a paid cell hold none; the rain test held 13696
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 12986 cells, the rule holds 12986 (100 % of what was paid)
+  whole map share 0.58: pools 25 | rain-test lake cells 13696, kept 13694, dried 2 (0 %), flooded 5293 | lakes 19: vanish 2 (11 %), shrink-or-vanish 2 (11 %) | pool cells 19005, not held 18 (0 %) | non-spilling pools 5 (20 % of pools, 0 % of pool cells, 0 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 8 cells, the LAKE_DEPTH margin then holds 0 (0 % of what was paid); 3 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 18987; Ruling JN's inflow fill at share 0.45: 17688 (-7 %), 0 non-spilling pools with a paid cell hold none; the rain test held 13696
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 12986 cells, the rule holds 12986 (100 % of what was paid)
+  share sweep, total lake cells margin rule / inflow fill (Ruling JN): k 0.25: 9240 / 11944 | k 0.30: 10365 / 13389 | k 0.33: 11000 / 14247 | k 0.35: 11603 / 14819 | k 0.38: 12469 / 15679 | k 0.40: 12964 / 16255 | k 0.42: 13520 / 16828 | k 0.45: 14456 / 17688 | k 0.50: 18987 / 18993 | k 0.55: 18987 / 18995 | k 0.58: 18987 / 18995 | k 0.70: 18992 / 18997 | k 1.00: 18992 / 18999
+== o51203: seed 51203, 2048x1024, 40075 km, density 2.5, gpu true, basin_routing true, sea 0.5599, LAKE_DEPTH 0.004, generated in 18 s
+  whole map share 1.00: pools 151 | rain-test lake cells 3173, kept 2814, dried 359 (11 %), flooded 4927 | lakes 67: vanish 20 (30 %), shrink-or-vanish 21 (31 %) | pool cells 10094, not held 2353 (23 %) | non-spilling pools 54 (36 % of pools, 24 % of pool cells, 12 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 388 cells, the LAKE_DEPTH margin then holds 84 (22 % of what was paid); 17 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 7741; Ruling JN's inflow fill at share 0.45: 7310 (-6 %), 0 non-spilling pools with a paid cell hold none; the rain test held 3173
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 1123 cells, the rule holds 1123 (100 % of what was paid)
+  whole map share 0.58: pools 151 | rain-test lake cells 3173, kept 1390, dried 1783 (56 %), flooded 4842 | lakes 67: vanish 25 (37 %), shrink-or-vanish 26 (39 %) | pool cells 10094, not held 3862 (38 %) | non-spilling pools 65 (43 % of pools, 39 % of pool cells, 57 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 1452 cells, the LAKE_DEPTH margin then holds 42 (3 % of what was paid); 14 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 6232; Ruling JN's inflow fill at share 0.45: 7310 (+17 %), 0 non-spilling pools with a paid cell hold none; the rain test held 3173
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 1123 cells, the rule holds 1123 (100 % of what was paid)
+  share sweep, total lake cells margin rule / inflow fill (Ruling JN): k 0.25: 5313 / 6613 | k 0.30: 5798 / 6877 | k 0.33: 5819 / 6990 | k 0.35: 6185 / 7052 | k 0.38: 6209 / 7129 | k 0.40: 6210 / 7178 | k 0.42: 6211 / 7232 | k 0.45: 6214 / 7310 | k 0.50: 6220 / 7437 | k 0.55: 6230 / 7563 | k 0.58: 6232 / 7642 | k 0.70: 7499 / 7911 | k 1.00: 7741 / 8045
+  owner window share 1.00: pools 17 | rain-test lake cells 334, kept 38, dried 296 (89 %), flooded 2428 | lakes 6: vanish 2 (33 %), shrink-or-vanish 3 (50 %) | pool cells 4426, not held 1960 (44 %) | non-spilling pools 5 (29 % of pools, 46 % of pool cells, 95 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 118 cells, the LAKE_DEPTH margin then holds 83 (70 % of what was paid); 1 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 2466; Ruling JN's inflow fill at share 0.45: 2428 (-2 %), 0 non-spilling pools with a paid cell hold none; the rain test held 334
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 52 cells, the rule holds 52 (100 % of what was paid)
+  owner window share 0.58: pools 17 | rain-test lake cells 334, kept 23, dried 311 (93 %), flooded 2394 | lakes 6: vanish 3 (50 %), shrink-or-vanish 4 (67 %) | pool cells 4426, not held 2009 (45 %) | non-spilling pools 7 (41 % of pools, 46 % of pool cells, 96 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 67 cells, the LAKE_DEPTH margin then holds 41 (61 % of what was paid); 0 pools are paid for at least one cell and hold none
+    total balanced lake cells: margin rule 2417; Ruling JN's inflow fill at share 0.45: 2428 (+0 %), 0 non-spilling pools with a paid cell hold none; the rain test held 334
+    inflow fill at share 0.45, non-spilling pools: the inflow pays for 52 cells, the rule holds 52 (100 % of what was paid)
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 45.13s

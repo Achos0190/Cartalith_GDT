@@ -7,7 +7,9 @@
 //!   world with the switch off (every golden, every old save) is untouched;
 //! * with the balance, every lake cell the production funnel returns lies in
 //!   a pool the shared `lake_pools` holds (one implementation, not two), and
-//!   every cell `lake_pools` holds is lake there;
+//!   every cell `lake_pools` holds is lake there, under each lake rule with
+//!   the share calibrated for it (the margin rule at `RUNOFF_SHARE`, Ruling
+//!   JN's inflow fill at `RUNOFF_SHARE_FILL`);
 //! * the fixture reaches the code: the switch changes the classification;
 //! * no cell outside a pool, and no ocean or below-sea cell, is changed.
 //!
@@ -26,12 +28,13 @@ use cartalith_civ::lake_balance::lake_pools;
 use cartalith_engine::generate_terrain;
 use render::LakeBalanceInputs;
 
-/// Protects: Ruling ET's generation path on seed 483920 at 512 x 328: `balance: None` is exactly the plain funnel, every lake cell the production funnel returns lies in a pool the shared `lake_pools` holds and every cell it holds is lake there, the switch changes the classification, and no cell outside a pool or below sea is changed. Mutant: a funnel that balances differently from `lake_pools` turns the pool-cell assertion red.
+/// Protects: Ruling ET's generation path on seed 483920 at 512 x 328: `balance: None` is exactly the plain funnel, every lake cell the production funnel returns lies in a pool the shared `lake_pools` holds and every cell it holds is lake there, the switch changes the classification, and no cell outside a pool or below sea is changed; under both lake rules (Ruling JN), each paired with its own share. Mutants: a funnel that balances differently from `lake_pools`, or that pairs a rule with the other rule's share, turns the pool-cell assertion red.
 #[test]
 fn production_funnel_equals_the_shared_balance() {
     let (gw, gh) = (512usize, 328usize);
     let mut p = params::defaults();
     assert!(p.lake_balance, "the app default is ON (Ruling ET)");
+    assert!(p.lake_inflow_fill, "the app default is ON (Ruling JN)");
     p.gw = gw;
     p.gh = gh;
     p.tect.seed = 483_920;
@@ -45,33 +48,37 @@ fn production_funnel_equals_the_shared_balance() {
     assert_eq!(plain.classification, off.classification, "None is the plain path");
     assert_eq!(plain.fill_level, off.fill_level);
 
-    let inputs = LakeBalanceInputs::when(true, Some(&ws.flow_discharge), &ws.temperature);
-    assert!(inputs.is_some());
-    assert!(LakeBalanceInputs::when(false, Some(&ws.flow_discharge), &ws.temperature).is_none(), "switch off carries nothing");
-    assert!(LakeBalanceInputs::when(true, None, &ws.temperature).is_none(), "no flow field, no balance");
-    let on = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, p.world, None, None, inputs);
-
+    assert!(LakeBalanceInputs::when(false, true, Some(&ws.flow_discharge), &ws.temperature).is_none(), "switch off carries nothing");
+    assert!(LakeBalanceInputs::when(true, true, None, &ws.temperature).is_none(), "no flow field, no balance");
     let flood = cartalith_civ::build_water_bodies(&ws.field, gw, gh, sea, p.world, Some(&ws.rainfall));
-    let pools = lake_pools(&ws.field, &ws.flow_discharge, &ws.temperature, &flood.fill_level, gw, gh, sea, p.world, 1.0, cartalith_civ::lake_balance::RUNOFF_SHARE);
-    assert!(!pools.is_empty(), "the fixture world has pools");
-    let mut in_pool = vec![false; gw * gh];
-    let mut held = vec![false; gw * gh];
-    for q in &pools {
-        for &i in &q.cells {
-            in_pool[i] = true;
+    let mut by_rule = Vec::new();
+    for (fill, share) in [(false, cartalith_civ::lake_balance::RUNOFF_SHARE), (true, cartalith_civ::lake_balance::RUNOFF_SHARE_FILL)] {
+        let inputs = LakeBalanceInputs::when(true, fill, Some(&ws.flow_discharge), &ws.temperature);
+        assert!(inputs.is_some());
+        let on = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, p.world, None, None, inputs);
+        let pools = lake_pools(&ws.field, &ws.flow_discharge, &ws.temperature, &flood.fill_level, gw, gh, sea, p.world, 1.0, share, fill);
+        assert!(!pools.is_empty(), "the fixture world has pools");
+        let mut in_pool = vec![false; gw * gh];
+        let mut held = vec![false; gw * gh];
+        for q in &pools {
+            for &i in &q.cells {
+                in_pool[i] = true;
+            }
+            for &i in &q.balanced {
+                held[i] = true;
+            }
         }
-        for &i in &q.balanced {
-            held[i] = true;
+        for i in 0..gw * gh {
+            if in_pool[i] {
+                assert_eq!(on.classification[i] == 2, held[i], "inflow fill {fill}: pool cell {i}: lake exactly when the shared balance holds it");
+            } else {
+                assert_eq!(on.classification[i], plain.classification[i], "inflow fill {fill}: cell {i} outside every pool is untouched");
+            }
         }
+        assert_ne!(on.classification, plain.classification, "the switch must move this world's lakes");
+        by_rule.push(on.classification);
     }
-    for i in 0..gw * gh {
-        if in_pool[i] {
-            assert_eq!(on.classification[i] == 2, held[i], "pool cell {i}: lake exactly when the shared balance holds it");
-        } else {
-            assert_eq!(on.classification[i], plain.classification[i], "cell {i} outside every pool is untouched");
-        }
-    }
-    assert_ne!(on.classification, plain.classification, "the switch must move this world's lakes");
+    assert_ne!(by_rule[0], by_rule[1], "premise: the two lake rules differ on this world, so a swapped share is seen");
 }
 
 /// Protects: **The re-measurement** (Ruling ET): the production funnel, switch off then
@@ -100,16 +107,17 @@ fn lake_balance_remeasure() {
         let ws = generate_terrain(&p);
         let sea = ws.sea_level;
         let before = render::water_bodies_floored_keep(&ws.field, &ws.rainfall, gw, gh, sea, p.world, None, None);
-        let after = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, p.world, None, None, LakeBalanceInputs::when(p.lake_balance, Some(&ws.flow_discharge), &ws.temperature));
+        let after = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, p.world, None, None, LakeBalanceInputs::when(p.lake_balance, p.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature));
         let flood = cartalith_civ::build_water_bodies(&ws.field, gw, gh, sea, p.world, Some(&ws.rainfall));
-        let pools = lake_pools(&ws.field, &ws.flow_discharge, &ws.temperature, &flood.fill_level, gw, gh, sea, p.world, 1.0, cartalith_civ::lake_balance::RUNOFF_SHARE);
+        let share = if p.lake_inflow_fill { cartalith_civ::lake_balance::RUNOFF_SHARE_FILL } else { cartalith_civ::lake_balance::RUNOFF_SHARE };
+        let pools = lake_pools(&ws.field, &ws.flow_discharge, &ws.temperature, &flood.fill_level, gw, gh, sea, p.world, 1.0, share, p.lake_inflow_fill);
         let lakes = |c: &[u8]| pools.iter().filter(|q| q.cells.iter().any(|&i| c[i] == 2)).count();
         let cells = |c: &[u8], f: &dyn Fn(usize) -> bool| (0..gw * gh).filter(|&i| c[i] == 2 && f(i) && ws.field[i] as f64 > sea).count();
         // The harness's own rows: before Ruling CC's lake-area floor (active from 1 006 848 cells), which is why
         // the owner world's floored count above is lower than the harness's 322 -> 356.
         let mut unfloored = cartalith_civ::build_water_bodies(&ws.field, gw, gh, sea, p.world, Some(&ws.rainfall));
         let before_u = lakes(&unfloored.classification);
-        cartalith_civ::lake_balance::apply_lake_balance(&mut unfloored, &ws.field, &ws.flow_discharge, &ws.temperature, gw, gh, sea, p.world, cartalith_civ::lake_balance::RUNOFF_SHARE);
+        cartalith_civ::lake_balance::apply_lake_balance(&mut unfloored, &ws.field, &ws.flow_discharge, &ws.temperature, gw, gh, sea, p.world, share, p.lake_inflow_fill);
         println!("  before the Ruling CC floor (the harness's rows): lakes {before_u} -> {}", lakes(&unfloored.classification));
         let dried = (0..gw * gh).filter(|&i| before.classification[i] == 2 && after.classification[i] != 2).count();
         let flooded = (0..gw * gh).filter(|&i| before.classification[i] != 2 && after.classification[i] == 2).count();

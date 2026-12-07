@@ -52,7 +52,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   **Built but off in the app too:** `geology_processes`, `relief_model` (they fail B1′, the only bar since Ruling IY item 5, 2026-12-06; see
   Terrain, geology and volcanoes), and
   `volc.gully_by_kind` (hidden, Ruling CO item 2, 2026-12-01; below).
-- **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `name_unnamed_kinds`.
+- **Water:** `integrate_drainage`, `rough_routing`, `basin_routing`, `lake_balance`, `lake_inflow_fill` (hidden, Ruling JN), `name_unnamed_kinds`.
 - **Civilisation and routes:** `civ.merge_ways`, `civ.river_front`, `civ.loose_garrisons`, `civ.border_friction`
   (0.6 in the app, 0 in the baseline), `civ.city_states`, `civ.map_rivers`, `civ.harbour_box`, `civ.port_shore`,
   `civ.sea_lanes`, `civ.site_map_terms`, `civ.junction_settlements`, `civ.bank_sites`, `civ.map_crossings`,
@@ -147,14 +147,17 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   §7o); rivers wander on smooth slopes (`rough_routing`, Ruling ER); filled basins route floor-first (`basin_routing`,
   Ruling EV). Water bodies are classified by hydrological topology (Rulings Q, T; `build_water_bodies`).
 - **Lakes.** A basin holds a lake only where inflow, including a runoff share of rain, beats evaporation; otherwise a
-  dry playa (`lake_balance`, Ruling ET; `apply_lake_balance`). Older worlds keep the basin-area floor (Ruling CC).
+  dry playa (`lake_balance`, Ruling ET; `apply_lake_balance`). A pool that does not spill fills as far as its inflow
+  pays, at the runoff share 0.45 (`lake_inflow_fill`, Ruling JN, 2026-12-07; "Ruling JN: a shallow pool fills as far as
+  its inflow pays"). Older worlds keep the basin-area floor (Ruling CC).
 - **Rivers on the map.** Rivers are painted into the map as water, not a line on top (Ruling BU, RIM-1 to RIM-7), ranked
   by discharge and drawn by zoom, about half the network at the opening view (Ruling EN, RZ-0 to RZ-7 except RZ-5);
   width from volume, subtle colour, falls from slope and rock (Ruling ES, RR-0 to RR-4, RR-6, RR-8; `channel_disc`);
   deltas readable at x16; short stubs hidden. River towns and the map share one smoothed river curve (RR-T1).
 - **Named features.** Rivers and other unnamed features get names in the world's naming style (`name_unnamed_kinds`).
 - **Open:** basin capture and the confluence knots (`DELTA_GEOMETRY_RESEARCH.md` §14.8),
-  RR milestones not built, the shallow-pool cliff in the lake balance (`OUTSTANDING_WORK.md`; measured 2026-12-07, "Lake balance re-measured").
+  RR milestones not built (`OUTSTANDING_WORK.md`). The shallow-pool cliff measured 2026-12-07 ("Lake balance
+  re-measured") is fixed by Ruling JN.
 - History: `archive/STATUS_2026-11-29.md` ("River combs resolved (Ruling EV)", "Lake water balance (Ruling ET)",
   "River realism (Ruling ES)", "Zoom-dependent river drawing (Ruling EN …)").
 
@@ -884,6 +887,43 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling JN: a shallow pool fills as far as its inflow pays (2026-12-07)
+
+- **Built, behind the hidden `lake_inflow_fill`** (on in `params::defaults`, off in `WorldParams::defaults` and on load
+  without the key; `NOT_OFFERED`, `param_catalogue::EXCLUDED`; changing it regenerates from the climate stage, like
+  `lake_balance`; the tile cache's appearance key reads it). With `lake_balance` on, a pool that does not spill holds
+  every cell its inflow pays for whose drawn surface stands above its bed (`cartalith_civ::lake_balance::lake_pools`,
+  `inflow_fill_level`), and `apply_lake_balance` lowers its fill to that surface, so the drawn shore contours the held
+  water. The margin rule it replaces also asked a second `LAKE_DEPTH` under the balanced level, so a shallow pool was
+  all lake or all playa and the lake total moved in steps with the share. A spilling pool is unchanged.
+- **Share.** The rule reads `RUNOFF_SHARE_FILL` = 0.45, re-picked with `lake_runoff_measurement`'s sweep (0.25 to 0.58)
+  against the owner's 2026-11-13 target, lake area as drawn (GPU on) near its size before basin routing: 246371 +7.1 %,
+  483920 +1.7 %, 912345 +2.0 %; against the margin rule at 0.58, +5.1 %, +1.0 %, -6.8 % (worst world 7.1 %; the
+  shipped rule's own worst against before basin routing is 9.5 %). `RUNOFF_SHARE` stays 0.58 for the margin rule, so a
+  world made before the ruling regenerates with its lakes (the brief said re-pick `RUNOFF_SHARE`; one constant would
+  have moved every pre-ruling world on regeneration).
+- **Measured** (`lake_removed_share_measurement`, GPU, every pool above sea, margin at 0.58 against fill at 0.45): the
+  owner's 51203 holds 6 232 -> 7 310 lake cells; its non-spilling pools are paid for 1 452 cells and held 42 before,
+  1 123 and 1 123 after; pools paid for a cell yet holding none 14 -> 0.
+  The owner window reads 2 417 -> 2 428. 246371 28 984 -> 36 762, 483920 (40 075 km) 7 326 -> 8 195, 912345 18 987 ->
+  17 688. Held equals paid on every world but for cells whose bed is exactly at the level (7 cells, drawn as shore).
+- **Pins.** `fh_r2_baseline::AT_CURRENT` relations moved on 7 of 20 rows and `G1_0` manpower on 8 of 20, the EA-0
+  standing triple (132, 14, 144) -> (133, 14, 143) and its six sweep hashes; governments, roster, belief and urban did
+  not move. Attributed by forcing the switch off in `params::defaults()` (restored, hash checked): every pin held except
+  one, which was already red on main: 12345 / 800 / 24's belief column (same value with the switch on or off, and on
+  `cff5c36e` without this change; moved between `f501566b` and `cff5c36e`, not bisected; routed in `OUTSTANDING_WORK.md`).
+  Re-recorded with every old value kept in the row's comment; all 12 ignored tests green after. The knowledge fixture
+  of seed 71077345 regenerated (`regenerate_knowledge_fixtures`; with the switch forced off it matched; 24601 and 9137
+  did not move).
+- Tests: `a_shallow_pool_holds_what_its_inflow_pays_for_with_no_staircase`, `the_inflow_fill_shore_contours_the_water_it_holds`,
+  `the_inflow_fill_level_draws_the_surface_at_the_level`, `a_cell_at_the_level_is_the_shore_not_the_lake`,
+  `the_inflow_fill_share_is_inside_the_measured_window`, the production funnel against `lake_pools` under both rules,
+  the param registry, catalogue and mapping rows; 12 named mutants, 12 killed. Windowed relief frames of 51203 at x1,
+  x4 and x16 on the desktop at 1 600 x 900, margin against fill, opened: the 1 255-cell pool at (252, 483) is a playa
+  under the margin rule and a lake with a thin playa rim under the fill, its shore finer at x16; nothing else in the
+  frames differs. Seen, not changed: such a pool keeps its routed river running out of it (Ruling ET moves no flow).
+  Evidence `docs/evidence/lake-inflow-fill-2026-12-07/`.
 
 ### Ruling IP follow-up: the hull census over party size and cargo, passengers in the hold, the draft column (2026-12-07)
 

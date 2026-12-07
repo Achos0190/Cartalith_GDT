@@ -221,7 +221,7 @@ fn zero_factions_recompute_keeps_the_world_loose() {
     };
     let cultures = civ.faction_roster.cultures();
     let fresh = crate::compute_civilisation(
-        &ws, GW, gh, p.world, p.map_width_km, p.river_density, &p.civ, &cultures, Some(keep), (&o, &w), None, p.lake_balance,
+        &ws, GW, gh, p.world, p.map_width_km, p.river_density, &p.civ, &cultures, Some(keep), (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
     );
     let (merged, _) = crate::civ_merge(crate::CivRebuild::Downstream, fresh, civ);
     assert_eq!(merged.faction_roster.count(), 0);

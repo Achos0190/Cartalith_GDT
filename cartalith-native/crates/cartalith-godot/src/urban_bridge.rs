@@ -1807,7 +1807,7 @@ mod tests {
         p.use_gpu = false;
         let ws = cartalith_engine::generate_terrain(&p);
         let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
-        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance);
+        let civ = crate::compute_civilisation(&ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill);
         let polys = trace_polys(ws.stream_order.as_deref(), ws.channels.as_ref().map(|c| c.recv.as_slice()), gw, gh);
         let world = UrbanWorld {
             field: &ws.field,

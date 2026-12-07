@@ -54,7 +54,7 @@ use crate::params;
 /// a row so a save records which peak law and cone cap made its world. `hypsometry_earth` (Ruling IH,
 /// 2026-11-29) too: which height distribution made it; `hypsometry_ii` (Ruling II, 2026-11-29): which remap; and
 /// `hypsometry_climate` (Ruling IJ, 2026-11-29): which climate base; `hypsometry_il` (Ruling IL, 2026-11-29): how gentle
-/// the remap; `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies; `civ.jp_river_current_im` (Ruling IM, 2026-11-30): how new journeys read a river's current; `civ.jp_hull_table_io` (Ruling IP, 2026-11-30): which hull table new journeys use; `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ, 2026-12-01): which snowline and gully lattice made the world. `volc.gully_by_kind` (Ruling CO item 2, 2026-12-01): which volcano gully law made it. `labels_follow_lines` (Ruling IT item 2, 2026-12-05): whether its map lays river names along their rivers. `landmark_cultural_kinds` (Ruling IW, 2026-12-05): whether its landmark pass raises temples, tombs, monuments and pilgrimage sites. `landmark_pilgrim_belief` (Ruling IW Q7, 2026-12-07): whether that pass counts a pilgrimage site's towns by belief.
+/// the remap; `improved_agrarian_levy` (Ruling IN item 3, 2026-11-30): which levy rule read its armies; `civ.jp_river_current_im` (Ruling IM, 2026-11-30): how new journeys read a river's current; `civ.jp_hull_table_io` (Ruling IP, 2026-11-30): which hull table new journeys use; `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ, 2026-12-01): which snowline and gully lattice made the world. `volc.gully_by_kind` (Ruling CO item 2, 2026-12-01): which volcano gully law made it. `labels_follow_lines` (Ruling IT item 2, 2026-12-05): whether its map lays river names along their rivers. `landmark_cultural_kinds` (Ruling IW, 2026-12-05): whether its landmark pass raises temples, tombs, monuments and pilgrimage sites. `landmark_pilgrim_belief` (Ruling IW Q7, 2026-12-07): whether that pass counts a pilgrimage site's towns by belief. `lake_inflow_fill` (Ruling JN, 2026-12-07): which rule decided how much of a basin the inflow fills (the owner's "hidden switch"; `lake_balance` itself stays offered).
 pub const EXCLUDED: &[&str] = &[
     "use_gpu",
     "geology_model",
@@ -89,6 +89,7 @@ pub const EXCLUDED: &[&str] = &[
     "landmark_cultural_kinds",
     "landmark_pilgrim_belief",
     "volc.cinder_floor_cull",
+    "lake_inflow_fill",
 ];
 
 /// One line per registry group: what a user means by it, in their words (scope

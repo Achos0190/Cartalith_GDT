@@ -48,7 +48,7 @@ fn water(inflow: f32, balanced: bool) -> cartalith_civ::WaterBodies {
     let rain = vec![1.0f32; GW * GH];
     let flow = vec![inflow; GW * GH];
     let temp = vec![25.0f32; GW * GH];
-    let b = LakeBalanceInputs::when(balanced, Some(&flow), &temp);
+    let b = LakeBalanceInputs::when(balanced, false, Some(&flow), &temp);
     render::water_bodies_floored_balanced(&field, &rain, GW, GH, SEA, false, None, None, b)
 }
 

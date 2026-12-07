@@ -1384,6 +1384,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.basin_routing = false;
     // And Ruling ET's lake balance: a save without the key kept its rain-test lakes.
     expect.lake_balance = false;
+    // And Ruling JN's inflow fill: a save without the key balanced its lakes with the second `LAKE_DEPTH` margin.
+    expect.lake_inflow_fill = false;
     // And Ruling EU item 1's shared trunks: a save without the key keeps its roads.
     expect.civ.merge_ways = false;
     // And Ruling EW item 1's wall hug: a save without the key kept the reference's walls.
@@ -1646,6 +1648,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     assert!(app.rough_routing && !parity.rough_routing, "rough routing for new worlds, Ruling ER");
     assert!(app.ws_tect_editable && !parity.ws_tect_editable, "plates and drift editable under World Structure, F28");
     assert!(app.lake_balance && !parity.lake_balance, "lake water balance for new worlds, Ruling ET");
+    assert!(app.lake_inflow_fill && !parity.lake_inflow_fill, "a pool fills as far as its inflow pays, Ruling JN (2026-12-07)");
     assert!(app.civ.merge_ways && !parity.civ.merge_ways, "shared road trunks for new worlds, Ruling EU item 1");
     assert!(app.basin_routing && !parity.basin_routing, "basin routing for new worlds, Ruling EV");
     assert!(app.urban_wall_hug && !parity.urban_wall_hug, "town walls hug the built-up area for new worlds, Ruling EW item 1");
@@ -1725,6 +1728,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.basin_routing = false;
     neutral.urban_wall_hug = false;
     neutral.lake_balance = false;
+    neutral.lake_inflow_fill = false; // Ruling JN (2026-12-07)
     neutral.civ.merge_ways = false;
     neutral.civ.river_front = false;
     neutral.urban_river_kind_map = false;

@@ -95,6 +95,8 @@ pub(crate) struct WaterIn<'a> {
     /// `WorldGen::forced_lakes` as stored; the shore field takes it only when it is a whole grid.
     pub forced: Option<&'a [u8]>,
     pub lake_balance: bool,
+    /// `WorldParams::lake_inflow_fill` (Ruling JN), read only with `lake_balance`.
+    pub lake_inflow_fill: bool,
     pub gw: usize,
     pub gh: usize,
     pub sea_level: f64,
@@ -110,7 +112,7 @@ pub(crate) fn build_town_water(i: &WaterIn) -> Option<std::sync::Arc<DrawnWater>
     if gw == 0 || gh == 0 || i.field.len() < gw * gh {
         return None;
     }
-    let balance = render::LakeBalanceInputs::when(i.lake_balance, Some(i.flow), i.temperature);
+    let balance = render::LakeBalanceInputs::when(i.lake_balance, i.lake_inflow_fill, Some(i.flow), i.temperature);
     let b = crate::sea_live_bridge::water_bodies_at(i.field, i.rainfall, gw, gh, i.sea_level, i.world, i.forced, i.volcanoes, balance);
     let forced_mask = i.forced.filter(|m| m.len() == gw * gh);
     let shore = render::shore_field_forced_with(i.field, &b.classification, &b.fill_level, i.rainfall, render::lakes_rain_gated(balance), forced_mask, gw, gh, i.sea_level, i.world);
@@ -156,6 +158,7 @@ impl WorldGen {
             volcanoes: ws.volcanoes.as_deref().map(|v| v.as_slice()),
             forced: self.forced_lakes.as_deref(),
             lake_balance: self.params.lake_balance,
+            lake_inflow_fill: self.params.lake_inflow_fill,
             gw: self.gw.max(0) as usize,
             gh: self.gh.max(0) as usize,
             sea_level: self.sea_level,

@@ -18,14 +18,15 @@
 //!   it is the largest;
 //! - `non_spilling pool share`: pools whose inflow cannot cover the evaporation at the spill level.
 //!
-//! Two further columns price a variant without building it: how much of the water the inflow pays for the shipped
-//! `LAKE_DEPTH` margin then discards in non-spilling pools (`pools: the inflow pays for N cells`), and the lake
-//! total if a non-spilling pool held every paid cell under its level (`without the second margin`), plus a
-//! share sweep of both. Finding (2026-12-07, `STATUS.md`): the margin is applied twice, once to define the pool
-//! under its spill level and again under the lowered balanced level, so a shallow pool is all lake (it spills) or
-//! all playa whatever its inflow (on seed 51203 the pools of 1 255 and 199 cells whose inflow pays for 85 % and 79 %
-//! of their area hold nothing; their deepest cells are 2.05 and 1.75 `LAKE_DEPTH` under the spill); the shipped
-//! total is a staircase in the share.
+//! Two further columns: how much of the water the inflow pays for the margin rule's second `LAKE_DEPTH` then
+//! discards in non-spilling pools (`pools: the inflow pays for N cells`), and the lake total under owner Ruling JN's
+//! rule (`lake_pools(.., inflow_fill: true)`, every paid cell of a non-spilling pool under its level), plus a share
+//! sweep of both. Finding (2026-12-07, `STATUS.md`): the margin is applied twice, once to define the pool under its
+//! spill level and again under the lowered balanced level, so a shallow pool is all lake (it spills) or all playa
+//! whatever its inflow (on seed 51203 the pools of 1 255 and 199 cells whose inflow pays for 85 % and 79 % of their
+//! area hold nothing; their deepest cells are 2.05 and 1.75 `LAKE_DEPTH` under the spill); the margin rule's total
+//! is a staircase in the share. Until Ruling JN was built this harness priced the inflow-fill rule with its own walk;
+//! since then both arms are the shipped `lake_pools`, so the figures are the shipped balance's.
 //!
 //! **Must never** pin a value or change generated output: it only reports. Never un-ignore it (it generates
 //! large worlds).
@@ -43,7 +44,7 @@
 #[path = "../src/params.rs"]
 mod params;
 
-use cartalith_civ::lake_balance::{RUNOFF_SHARE, lake_pools};
+use cartalith_civ::lake_balance::{RUNOFF_SHARE, RUNOFF_SHARE_FILL, lake_pools};
 use cartalith_civ::{LAKE_DEPTH, build_water_bodies};
 use cartalith_engine::{WorldParams, generate_terrain};
 
@@ -92,22 +93,59 @@ fn config(name: &str) -> WorldParams {
 }
 
 /// One row of numbers for one world, one share, over the cells `keep` selects (the whole map, or the owner's window).
-fn report(label: &str, ws: &cartalith_engine::WorldState, p: &WorldParams, share: f64, keep: &dyn Fn(usize) -> bool) {
+/// The columns are the margin rule's (the balance before Ruling JN); `fill_share` prices Ruling JN's rule beside it,
+/// pool by pool, at its own share (`RUNOFF_SHARE_FILL` in the app).
+fn report(label: &str, ws: &cartalith_engine::WorldState, p: &WorldParams, share: f64, fill_share: f64, keep: &dyn Fn(usize) -> bool) {
     let (gw, gh, wrap, sea) = (p.gw, p.gh, p.world, ws.sea_level);
     let flood = build_water_bodies(&ws.field, gw, gh, sea, wrap, Some(&ws.rainfall));
-    let pools = lake_pools(&ws.field, &ws.flow_discharge, &ws.temperature, &flood.fill_level, gw, gh, sea, wrap, 1.0, share);
+    let pools = lake_pools(&ws.field, &ws.flow_discharge, &ws.temperature, &flood.fill_level, gw, gh, sea, wrap, 1.0, share, false);
+    // Ruling JN's rule at its share: the same pools (the pool walk reads neither the share nor the rule), in order.
+    let filled = lake_pools(&ws.field, &ws.flow_discharge, &ws.temperature, &flood.fill_level, gw, gh, sea, wrap, 1.0, fill_share, true);
+    assert_eq!(pools.len(), filled.len(), "one pool walk under both rules");
     let rain_lake = |i: usize| flood.classification[i] == 2 && ws.field[i] as f64 > sea;
     let (mut l0, mut b_in_l0, mut dried, mut flooded) = (0usize, 0usize, 0usize, 0usize);
     let (mut lakes, mut vanish, mut shrunk) = (0usize, 0usize, 0usize);
     let (mut pool_cells, mut held_cells, mut nonspill, mut nonspill_cells, mut l0_in_nonspill) = (0usize, 0usize, 0usize, 0usize, 0usize);
     let mut npools = 0usize;
-    let (mut paid, mut held_nonspill, mut paid_none_held, mut paid_strict) = (0usize, 0usize, 0usize, 0usize);
-    for q in &pools {
+    let (mut paid, mut held_nonspill, mut paid_none_held) = (0usize, 0usize, 0usize);
+    let (mut fill_held, mut fill_pools_paid_none) = (0usize, 0usize);
+    let (mut fill_paid, mut fill_held_nonspill) = (0usize, 0usize);
+    // The cells a non-spilling pool's inflow can pay for, before any filter: the same walk as `lake_pools` (cells by
+    // height, evaporation accumulated against the inflow), so the gap between this and what a rule holds is exactly that
+    // rule's cost. Counted over the pool's cells in `keep`.
+    let paid_of = |q: &cartalith_civ::lake_balance::LakePool| -> usize {
+        let mut by_h: Vec<usize> = q.cells.clone();
+        by_h.sort_by(|&a, &b| ws.field[a].total_cmp(&ws.field[b]));
+        let mut acc = 0.0;
+        let mut k = 0usize;
+        for &i in &by_h {
+            let e = cartalith_civ::lake_balance::lake_evaporation(ws.temperature[i]);
+            if acc + e > q.inflow {
+                break;
+            }
+            acc += e;
+            k += 1;
+        }
+        by_h[..k].iter().filter(|&&i| keep(i)).count()
+    };
+    for (q, f) in pools.iter().zip(&filled) {
         let sel: Vec<usize> = q.cells.iter().copied().filter(|&i| keep(i)).collect();
         if sel.is_empty() {
             continue;
         }
         npools += 1;
+        let fill_now = f.balanced.iter().filter(|&&i| keep(i)).count();
+        fill_held += fill_now;
+        // A pool whose inflow pays for its lowest cell (the walk's first step) and that holds nothing: the margin rule's
+        // cliff; under Ruling JN's rule it can only be a tie at the level, so this column should read 0.
+        let lowest = f.cells.iter().copied().min_by(|&a, &b| ws.field[a].total_cmp(&ws.field[b])).expect("a pool has a cell");
+        if !f.spills && f.balanced.is_empty() && f.inflow >= cartalith_civ::lake_balance::lake_evaporation(ws.temperature[lowest]) {
+            fill_pools_paid_none += 1;
+        }
+        if !f.spills {
+            fill_paid += paid_of(f);
+            fill_held_nonspill += fill_now;
+        }
         let held: std::collections::HashSet<usize> = q.balanced.iter().copied().collect();
         let today = sel.iter().filter(|&&i| rain_lake(i)).count();
         let now = sel.iter().filter(|&&i| held.contains(&i)).count();
@@ -119,26 +157,9 @@ fn report(label: &str, ws: &cartalith_engine::WorldState, p: &WorldParams, share
         pool_cells += sel.len();
         held_cells += now;
         if !q.spills {
-            // The cells the inflow can pay for, before the `LAKE_DEPTH` margin `lake_pools` then applies to them: the
-            // same walk as `lake_pools` (cells by height, evaporation accumulated against the inflow), so the gap
-            // between `paid` and `held` is exactly the margin's cost. Counted over the pool's cells in `keep`.
-            let mut by_h: Vec<usize> = q.cells.clone();
-            by_h.sort_by(|&a, &b| ws.field[a].total_cmp(&ws.field[b]));
-            let mut acc = 0.0;
-            let mut k = 0usize;
-            for &i in &by_h {
-                let e = cartalith_civ::lake_balance::lake_evaporation(ws.temperature[i]);
-                if acc + e > q.inflow {
-                    break;
-                }
-                acc += e;
-                k += 1;
-            }
-            paid += by_h[..k].iter().filter(|&&i| keep(i)).count();
-            // The variant this harness prices without building it: a non-spilling pool holds every paid cell that
-            // stands strictly under its balanced level (no second `LAKE_DEPTH`), the drawn shore then contouring at the level.
-            let level_h = ws.field[by_h[k]];
-            paid_strict += by_h[..k].iter().filter(|&&i| keep(i) && ws.field[i] < level_h).count();
+            // The margin rule's cost: what the inflow pays for (`paid_of`) against what the `LAKE_DEPTH` margin holds.
+            let k = paid_of(q);
+            paid += k;
             held_nonspill += sel.iter().filter(|&&i| held.contains(&i)).count();
             if k > 0 && q.balanced.is_empty() {
                 paid_none_held += 1;
@@ -171,8 +192,12 @@ fn report(label: &str, ws: &cartalith_engine::WorldState, p: &WorldParams, share
     if label == "whole map" {
         assert!(l0 > 0 && npools > 0, "{label}: no rain-test lake or no pool -- the fixture did not reach the code");
         let mut wb = build_water_bodies(&ws.field, gw, gh, sea, wrap, Some(&ws.rainfall));
-        let rep = cartalith_civ::lake_balance::apply_lake_balance(&mut wb, &ws.field, &ws.flow_discharge, &ws.temperature, gw, gh, sea, wrap, share);
+        let rep = cartalith_civ::lake_balance::apply_lake_balance(&mut wb, &ws.field, &ws.flow_discharge, &ws.temperature, gw, gh, sea, wrap, share, false);
         assert_eq!((npools, dried, flooded), (rep.pools, rep.cells_dried, rep.cells_flooded), "the harness's walk must equal apply_lake_balance's report");
+        let mut wf = build_water_bodies(&ws.field, gw, gh, sea, wrap, Some(&ws.rainfall));
+        cartalith_civ::lake_balance::apply_lake_balance(&mut wf, &ws.field, &ws.flow_discharge, &ws.temperature, gw, gh, sea, wrap, fill_share, true);
+        let lake_in_pools = filled.iter().flat_map(|q| q.cells.iter()).filter(|&&i| wf.classification[i] == 2).count();
+        assert_eq!(lake_in_pools, fill_held, "Ruling JN's arm: the pools' lake cells must equal apply_lake_balance's classification");
     }
     let pc = |a: usize, b: usize| 100.0 * a as f64 / b.max(1) as f64;
     println!(
@@ -192,40 +217,25 @@ fn report(label: &str, ws: &cartalith_engine::WorldState, p: &WorldParams, share
         pc(held_nonspill, paid)
     );
     println!(
-        "    total balanced lake cells: shipped {held_cells}; without the second margin {} ({:+.0} %); the rain test held {l0}",
-        held_cells - held_nonspill + paid_strict,
-        100.0 * ((held_cells - held_nonspill + paid_strict) as f64 / held_cells.max(1) as f64 - 1.0)
+        "    total balanced lake cells: margin rule {held_cells}; Ruling JN's inflow fill at share {fill_share:.2}: {fill_held} ({:+.0} %), {fill_pools_paid_none} non-spilling pools with a paid cell hold none; the rain test held {l0}",
+        100.0 * (fill_held as f64 / held_cells.max(1) as f64 - 1.0)
+    );
+    println!(
+        "    inflow fill at share {fill_share:.2}, non-spilling pools: the inflow pays for {fill_paid} cells, the rule holds {fill_held_nonspill} ({:.0} % of what was paid)",
+        pc(fill_held_nonspill, fill_paid)
     );
 }
 
-/// Total lake cells over every pool (above-sea, no area floor) at inflow share `share`: as shipped, and for the variant
-/// that drops the second `LAKE_DEPTH` margin (a non-spilling pool holds every paid cell strictly under its level).
-/// Used for the share sweep that prices the variant against the owner's calibration of [`RUNOFF_SHARE`].
+/// Total lake cells over every pool (above-sea, no area floor) at inflow share `share`: under the margin rule and
+/// under Ruling JN's inflow fill, both the shipped `lake_pools`. Used for the share sweep behind
+/// [`RUNOFF_SHARE_FILL`] (the inflow fill's share against the margin rule's [`RUNOFF_SHARE`] calibration).
 fn totals(ws: &cartalith_engine::WorldState, p: &WorldParams, share: f64) -> (usize, usize) {
     let (gw, gh, wrap, sea) = (p.gw, p.gh, p.world, ws.sea_level);
     let flood = build_water_bodies(&ws.field, gw, gh, sea, wrap, Some(&ws.rainfall));
-    let (mut shipped, mut variant) = (0usize, 0usize);
-    for q in lake_pools(&ws.field, &ws.flow_discharge, &ws.temperature, &flood.fill_level, gw, gh, sea, wrap, 1.0, share) {
-        shipped += q.balanced.len();
-        if q.spills {
-            variant += q.balanced.len();
-        } else {
-            let mut by_h = q.cells.clone();
-            by_h.sort_by(|&a, &b| ws.field[a].total_cmp(&ws.field[b]));
-            let (mut acc, mut k) = (0.0, 0usize);
-            for &i in &by_h {
-                let e = cartalith_civ::lake_balance::lake_evaporation(ws.temperature[i]);
-                if acc + e > q.inflow {
-                    break;
-                }
-                acc += e;
-                k += 1;
-            }
-            let level_h = ws.field[by_h[k]];
-            variant += by_h[..k].iter().filter(|&&i| ws.field[i] < level_h).count();
-        }
-    }
-    (shipped, variant)
+    let held = |fill: bool| -> usize {
+        lake_pools(&ws.field, &ws.flow_discharge, &ws.temperature, &flood.fill_level, gw, gh, sea, wrap, 1.0, share, fill).iter().map(|q| q.balanced.len()).sum()
+    };
+    (held(false), held(true))
 }
 
 /// Protects: only the harness's own validity (rain-test lakes and pools exist, and over the whole map its walk equals `apply_lake_balance`'s own report). An `#[ignore]`d measurement otherwise: it prints one block per configuration (the module doc lists the columns).
@@ -242,18 +252,18 @@ fn lake_removed_share_by_measure() {
             p.tect.seed, p.gw, p.gh, p.map_width_km, p.river_density, p.use_gpu, ws.basin_routing, ws.sea_level, t.elapsed().as_secs_f64()
         );
         for share in [1.0, RUNOFF_SHARE] {
-            report("whole map", &ws, &p, share, &|_| true);
+            report("whole map", &ws, &p, share, RUNOFF_SHARE_FILL, &|_| true);
         }
-        let row: Vec<String> = [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, RUNOFF_SHARE, 0.70, 1.0].iter().map(|&k| {
+        let row: Vec<String> = [0.25, 0.30, 0.33, 0.35, 0.38, 0.40, 0.42, 0.45, 0.50, 0.55, RUNOFF_SHARE, 0.70, 1.0].iter().map(|&k| {
             let (a, b) = totals(&ws, &p, k);
             format!("k {k:.2}: {a} / {b}")
         }).collect();
-        println!("  share sweep, total lake cells shipped / without the second margin: {}", row.join(" | "));
+        println!("  share sweep, total lake cells margin rule / inflow fill (Ruling JN): {}", row.join(" | "));
         if name == "o51203" {
             let (x0, y0, x1, y1) = OWNER_WINDOW;
             let gw = p.gw;
             for share in [1.0, RUNOFF_SHARE] {
-                report("owner window", &ws, &p, share, &|i| (x0..=x1).contains(&(i % gw)) && (y0..=y1).contains(&(i / gw)));
+                report("owner window", &ws, &p, share, RUNOFF_SHARE_FILL, &|i| (x0..=x1).contains(&(i % gw)) && (y0..=y1).contains(&(i / gw)));
             }
         }
     }

@@ -366,7 +366,7 @@ fn measure_river_leg_current() {
         );
 
         // ---- 3. the offered stretches ----------------------------------------
-        let inputs = infra_tools_bridge::RouteInputs::build(&ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, false);
+        let inputs = infra_tools_bridge::RouteInputs::build(&ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, p.lake_inflow_fill, false);
         let credited = tools::civ_credited_road_edges(&civ.ways, &civ.road_edges);
         let edge_polys = tools::civ_road_edge_polylines(&credited, gw);
         let way_refs = tools::civ_network_way_refs(&civ.ways, &[], &edge_polys);
@@ -906,7 +906,7 @@ fn measure_current_model_im6() {
         );
 
         // ---- B5-B7: the offers, switch on ----
-        let inputs = infra_tools_bridge::RouteInputs::build(&ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, false);
+        let inputs = infra_tools_bridge::RouteInputs::build(&ws, gw, gh, p.world, p.map_width_km, p.river_density, RouteMode::Land, None, p.lake_balance, p.lake_inflow_fill, false);
         let credited = tools::civ_credited_road_edges(&civ.ways, &civ.road_edges);
         let edge_polys = tools::civ_road_edge_polylines(&credited, gw);
         let way_refs = tools::civ_network_way_refs(&civ.ways, &[], &edge_polys);

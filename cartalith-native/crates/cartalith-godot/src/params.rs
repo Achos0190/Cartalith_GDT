@@ -318,6 +318,10 @@ pub fn defaults() -> WorldParams {
     // where inflow covers evaporation, else a playa). Off in
     // `WorldParams::defaults`, the reference's per-cell rain test.
     p.lake_balance = true;
+    // Owner Ruling JN (2026-12-07): a pool the inflow cannot fill holds every cell its inflow pays for, at
+    // `lake_balance::RUNOFF_SHARE_FILL` (`WorldParams::lake_inflow_fill`). Off in `WorldParams::defaults`; off when a
+    // save lacks the key. Not offered (`NOT_OFFERED`).
+    p.lake_inflow_fill = true;
     // Source v2.57 (`RC_ENGINE_CHANGES.md` §6i; `DECISIONS.md` §7n registers
     // it, Ruling AP authorises carrying it): the plate-base blur narrows from
     // 0.35 to 0.18 of `tect.blur_r`, so the coastline stops tracing the plate
@@ -535,9 +539,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_junction_nearest` (the 532187 #4 row, 2026-12-07) and `lake_inflow_fill` (Ruling JN) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "civ.jp_hull_pax_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market", "urban_junction_nearest", "lake_inflow_fill"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -840,6 +844,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "lake_balance", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Lake water balance (dry basins become playas)", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.lake_balance), set_fn: |p, v| p.lake_balance = v != 0.0 },
+    // Ruling JN (2026-12-07): a pool the inflow cannot fill holds every cell its inflow pays for (no second
+    // `LAKE_DEPTH` margin). ON at the app boundary, OFF in `WorldParams::defaults` and on load without the key; not
+    // offered (`NOT_OFFERED`): a row so a save records which lake rule classified its water.
+    ParamSpec { key: "lake_inflow_fill", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "A pool fills as far as its inflow pays", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.lake_inflow_fill), set_fn: |p, v| p.lake_inflow_fill = v != 0.0 },
     // Ruling BH's switch (`GEOLOGY_FIRST_SCOPE.md` §6.1): ON at the app
     // boundary, OFF in `WorldParams::defaults`. A row so a save records which
     // model its world was generated with; **no GUI control** (§6.1) -- no
@@ -1705,6 +1715,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("landmark_pilgrim_belief", ""),
     // Port-only (Ruling ET); the reference classifies lakes by per-cell rain.
     ("lake_balance", ""),
+    // Port-only (Ruling JN); the reference has no lake water balance.
+    ("lake_inflow_fill", ""),
     // Port-only (Ruling BH); the reference has no lithology model.
     ("geology_model", ""),
     // Port-only (GF-2); the reference has no lithology model.
@@ -2144,6 +2156,8 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // The lake water balance (Ruling ET, 2026-11-12): every save without the
     // key kept the per-cell rain-test lakes.
     ("lake_balance", Value::Bool(false)),
+    // Ruling JN (2026-12-07): every save without the key balanced its lakes with the second `LAKE_DEPTH` margin.
+    ("lake_inflow_fill", Value::Bool(false)),
     // The orogen relief term (Ruling CU item 1, 2026-10-19): every save
     // without the key was generated with smooth belts and clipped summits.
     ("tect.orogen_relief", Value::Bool(false)),
@@ -2529,6 +2543,8 @@ pub fn invalidates(key: &str) -> Option<PipelineStage> {
         // balance, and nothing upstream of civ does -- the same node and the
         // same reasoning as `river_density`.
         "lake_balance" => Some(PipelineStage::Climate),
+        // Ruling JN: the same water classification, read at the same places.
+        "lake_inflow_fill" => Some(PipelineStage::Climate),
         // The four non-`climate.` fields `climate_params_for`/
         // `weather_params_for` read. `sea_level` and `world` are the two
         // documented exclusions above.

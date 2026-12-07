@@ -115,7 +115,7 @@ fn river_lake_followup_measurement() {
         let ws = generate_terrain(&p);
         let (sea, wrap, n) = (ws.sea_level, p.world, gw * gh);
         let table = ws.volcanoes.as_deref().map(|v| v.as_slice());
-        let bal = LakeBalanceInputs::when(true, Some(&ws.flow_discharge), &ws.temperature);
+        let bal = LakeBalanceInputs::when(true, false, Some(&ws.flow_discharge), &ws.temperature);
         let wb = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, wrap, None, table, bal);
         let old = render::water_bodies_floored_balanced(&ws.field, &ws.rainfall, gw, gh, sea, wrap, None, table, None);
         let lake_cells = wb.classification.iter().filter(|&&c| c == 2).count();

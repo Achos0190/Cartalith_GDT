@@ -147,7 +147,7 @@ fn generate_world(
     let ws = cartalith_engine::generate_terrain(&p);
     let (o, w) = crate::coarse_ocean_wind_fields(&ws.field, gw, gh, p.world, ws.sea_level, &p);
     let civ = crate::compute_civilisation(
-        &ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance,
+        &ws, gw, gh, p.world, p.map_width_km, p.river_density, &p.civ, &[], None, (&o, &w), None, p.lake_balance, p.lake_inflow_fill,
     );
     (ws, civ, gh, p)
 }
@@ -3487,7 +3487,7 @@ fn cs0_hazard_census() {
     let flood = cartalith_civ::build_flood_field(field, &ws.flow_discharge, &raw_slope, gw, gh, sea);
     let flow_hi = cartalith_hydrology::river_flow_thresh(gw, gh, gw, p.map_width_km);
     let landform = cartalith_terrain::landform::build_landform_field(field, Some(&ws.temperature), Some(&ws.rainfall), Some(&ws.flow_discharge), gw, gh, sea, flow_hi);
-    let balance = crate::render::LakeBalanceInputs::when(p.lake_balance, Some(&ws.flow_discharge), &ws.temperature);
+    let balance = crate::render::LakeBalanceInputs::when(p.lake_balance, p.lake_inflow_fill, Some(&ws.flow_discharge), &ws.temperature);
     let b = crate::sea_live_bridge::water_bodies_at(field, &ws.rainfall, gw, gh, sea, p.world, None, ws.volcanoes.as_deref().map(|v| v.as_slice()), balance);
     let soil_slope = cartalith_civ::build_slope_field(field, gw, gh, p.world);
     let wetland = cartalith_civ::build_wetland_mask(&b.classification, field, &ws.rainfall, &soil_slope, sea);
