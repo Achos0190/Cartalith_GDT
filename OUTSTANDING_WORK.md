@@ -188,7 +188,7 @@ None open.
 
 ## Owner questions still owed
 
-None open.
+- **Range names read faintly on snow** (Ruling JI, `0cf0104a`): they use the Landmark class's 11 px ink; give ranges their own label style (larger, spaced capitals, a halo) like a classic map's mountain names? Default: yes, a range style. Also: the labelling pass went 5 → 19 ms per run (not per frame). Frames `cartalith-native/docs/evidence/range-names-ji-2026-12-07/`.
 
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling JJ (2026-12-07); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.
 
