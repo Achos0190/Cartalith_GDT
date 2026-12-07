@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cartalith - Label manager (mockup, 2026-12-07)</title>
+<!--
+  Mockup for LABEL_MANAGER_SCOPE.md. Not the shell, not shipped code: it shows the layout, the controls and the
+  behaviour the scope proposes, over an invented world (no real places). Tokens are DESIGN_HANDOFF.md's dark theme.
+  The device switch re-lays the window with container queries, so the phone form is the real narrow layout, not a zoom.
+  Self-contained: inline CSS and JS; the only external request is Google Fonts (IBM Plex Mono, Fira Sans, Cinzel).
+-->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500&family=Fira+Code&family=Fira+Sans:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0d0e0f; --panel:#121314; --panel-alt:#111210; --raised:#17191a; --sunken:#191c1e;
+  --text-bright:#e8ebec; --text:#c8cbcd; --text-2:#a9adb0; --text-dim:#8d9296; --text-faint:#6f7478; --text-ghost:#5f6468;
+  --accent:#e0a34a; --accent-hover:#f0bd72; --accent-dim:#a4650f; --accent-ink:#141005;
+  --line:rgba(255,255,255,.10); --line-soft:rgba(255,255,255,.07); --border:rgba(255,255,255,.16);
+  --wash:rgba(224,163,74,.09); --wash2:rgba(224,163,74,.16);
+  --good:#6fae7d; --block:#c96a5a; --water:#6a9bc4; --warn:#e0a840; --stale:#b9a878;
+  --mono:"IBM Plex Mono",ui-monospace,monospace; --sans:"Fira Sans",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#070808;color:var(--text);font:13px/1.35 var(--sans);padding:14px}
+button,input,select{font:inherit;color:inherit}
+.stage{max-width:1240px;margin:0 auto}
+.mock-bar{display:flex;gap:10px;align-items:center;margin-bottom:10px;flex-wrap:wrap}
+.mock-bar h1{font:500 12px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--accent);margin:0 12px 0 0}
+.mock-bar .note{color:var(--text-faint);font-size:12px}
+.seg{display:inline-flex;border:1px solid var(--border);border-radius:0}
+.seg button{background:transparent;border:0;border-right:1px solid var(--border);padding:5px 12px;cursor:pointer;color:var(--text-dim);font:12px var(--mono)}
+.seg button:last-child{border-right:0}
+.seg button.on{background:var(--wash2);color:var(--accent-hover)}
+
+/* the window frame; container queries do the reflow */
+.frame{margin:0 auto;width:100%;container-type:inline-size;transition:width .15s}
+.frame[data-dev=tablet]{width:820px}
+.frame[data-dev=phone]{width:390px}
+.win{background:var(--panel);border:1px solid var(--border);display:flex;flex-direction:column;height:760px;position:relative;overflow:hidden}
+.titlebar{display:flex;align-items:center;gap:10px;padding:0 12px;height:34px;border-bottom:1px solid var(--line);background:var(--panel-alt);flex:none}
+.titlebar .t{font:500 11px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--text-bright)}
+.titlebar .sub{color:var(--text-faint);font-size:11px;font-family:var(--mono)}
+.titlebar .sp{flex:1}
+.x{width:26px;height:26px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--text-dim)}
+.tabs{display:none;border-bottom:1px solid var(--line);flex:none}
+.tabs button{flex:1;height:44px;background:transparent;border:0;border-bottom:2px solid transparent;font:11px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--text-dim);cursor:pointer}
+.tabs button.on{color:var(--accent-hover);border-bottom-color:var(--accent)}
+.body{flex:1;display:grid;grid-template-columns:208px minmax(0,1fr) 330px;min-height:0}
+.col{min-height:0;min-width:0;overflow:auto;border-right:1px solid var(--line)}
+.col:last-child{border-right:0}
+.sect{padding:10px 12px;border-bottom:1px solid var(--line-soft)}
+.sect h3{margin:0 0 8px;font:500 10px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--text-faint)}
+.inp{width:100%;background:var(--sunken);border:1px solid var(--border);padding:6px 8px;height:30px;outline:none}
+.inp:focus{border-color:var(--accent)}
+.chips{display:flex;flex-wrap:wrap;gap:5px}
+.chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);background:transparent;padding:4px 8px;cursor:pointer;color:var(--text-2);font-size:12px;min-height:26px}
+.chip .n{font:11px var(--mono);color:var(--text-faint)}
+.chip.on{background:var(--wash2);color:var(--accent-hover);border-color:rgba(224,163,74,.5)}
+.chip .dot{width:8px;height:8px;border-radius:50%}
+.chk{display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer;color:var(--text-2)}
+.chk input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.btn{background:transparent;border:1px solid var(--border);border-radius:8px;padding:4px 10px;cursor:pointer;color:var(--text-2);min-height:28px;font-size:12px}
+.btn:hover:not(:disabled){background:var(--wash);color:var(--text-bright)}
+.btn.pri{background:var(--accent);border-color:var(--accent);color:var(--accent-ink);font-weight:500}
+.btn.pri:hover:not(:disabled){background:var(--accent-hover);color:var(--accent-ink)}
+.btn.danger:hover:not(:disabled){background:rgba(201,106,90,.15);color:var(--block);border-color:var(--block)}
+.btn:disabled{opacity:.38;cursor:not-allowed}
+.hint{color:var(--text-faint);font-size:11.5px}
+.later{font:9px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--stale);border:1px solid rgba(185,168,120,.5);padding:1px 5px;margin-left:6px}
+
+/* list */
+.listcol{display:flex;flex-direction:column;overflow:hidden}
+.listhead{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.listhead .count{font:11px var(--mono);color:var(--text-dim);margin-left:auto}
+.bulk{display:none;gap:6px;align-items:center;padding:7px 12px;background:var(--wash);border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.bulk.show{display:flex}
+.bulk .sel{font:11px var(--mono);color:var(--accent-hover);margin-right:auto}
+.rows{flex:1;overflow:auto}
+.grp{display:flex;align-items:center;gap:8px;padding:6px 12px;background:var(--panel-alt);border-bottom:1px solid var(--line-soft);border-top:1px solid var(--line-soft);position:sticky;top:0;z-index:2;cursor:pointer}
+.grp .caret{width:12px;color:var(--text-faint);font-size:10px}
+.grp .gname{font:500 10.5px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text-2)}
+.grp .gn{font:11px var(--mono);color:var(--text-faint)}
+.grp input{accent-color:var(--accent)}
+.row{display:grid;grid-template-columns:22px 26px minmax(0,1fr) auto;gap:8px;align-items:center;padding:5px 12px;border-bottom:1px solid var(--line-soft);min-height:38px}
+.row:hover{background:var(--wash)}
+.row.sel{background:var(--wash2)}
+.row.hid .nm{color:var(--text-ghost);text-decoration:line-through}
+.row input{accent-color:var(--accent);width:15px;height:15px;margin:0}
+.kdot{width:22px;height:22px;display:grid;place-items:center;border:1px solid var(--border);font:500 10px var(--mono);color:var(--text-2)}
+.nm{color:var(--text-bright);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.meta{color:var(--text-faint);font-size:11px;font-family:var(--mono);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font:9.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;border:1px solid var(--border);padding:0 5px;margin-left:6px;color:var(--text-dim)}
+.tag.ed{color:var(--accent-hover);border-color:rgba(224,163,74,.5)}
+.tag.ln{color:var(--water);border-color:rgba(106,155,196,.5)}
+.tag.lk{color:var(--stale);border-color:rgba(185,168,120,.5)}
+.acts{display:flex;gap:4px}
+.acts .btn{padding:2px 8px;min-height:26px}
+.rowmain{min-width:0}
+.empty{padding:30px;text-align:center;color:var(--text-faint)}
+
+/* style column */
+.stylecol{background:var(--panel)}
+.field{display:grid;grid-template-columns:78px 1fr 42px;gap:8px;align-items:center;margin:7px 0}
+.field label{color:var(--text-dim);font-size:12px}
+.field output{font:11px var(--mono);color:var(--text-dim);text-align:right}
+.field input[type=range]{width:100%;accent-color:var(--accent)}
+.field select,.field input[type=color]{grid-column:2 / 4;background:var(--sunken);border:1px solid var(--border);height:28px;width:100%}
+.field input[type=color]{padding:1px;cursor:pointer}
+.preview{width:100%;height:150px;display:block;background:#2a3a2c;border:1px solid var(--border)}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;width:150px}
+.pgrid button{height:34px;border:1px solid var(--border);background:transparent;cursor:pointer;color:var(--text-faint);font:11px var(--mono)}
+.pgrid button.on{background:var(--wash2);color:var(--accent-hover);border-color:rgba(224,163,74,.5)}
+.pgrid button.auto{grid-column:1 / 4;height:30px}
+.pgrid button.mid::after{content:"";display:block;width:6px;height:6px;border-radius:50%;background:currentColor;margin:auto}
+.foot{display:flex;gap:8px;align-items:center;padding:8px 12px;border-top:1px solid var(--line);flex:none;background:var(--panel-alt)}
+.foot .sp{flex:1}
+.status{font:11px var(--mono);color:var(--text-dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.undo{font:11px var(--mono)}
+.toast{position:absolute;left:50%;bottom:52px;transform:translateX(-50%);background:var(--raised);border:1px solid var(--border);padding:7px 14px;font-size:12px;color:var(--text-bright);opacity:0;transition:opacity .15s;pointer-events:none;max-width:90%;z-index:20}
+.toast.show{opacity:1}
+.confirm{position:absolute;inset:0;background:rgba(0,0,0,.55);display:none;place-items:center;z-index:30}
+.confirm.show{display:grid}
+.confirm .card{background:var(--raised);border:1px solid var(--border);padding:16px;width:min(380px,92%)}
+.confirm h4{margin:0 0 8px;font:500 11px var(--mono);letter-spacing:.18em;text-transform:uppercase;color:var(--text-bright)}
+.confirm .r{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+
+/* tablet: filters fold over the list, style is a tab */
+@container (max-width: 900px){
+  .body{grid-template-columns:190px minmax(0,1fr)}
+  .tabs{display:flex}
+  .stylecol{display:none}
+  .win[data-tab=style] .stylecol{display:block;grid-column:1 / -1}
+  .win[data-tab=style] .filtcol,.win[data-tab=style] .listcol{display:none}
+  .btn,.chip,.chk{min-height:44px}
+  .acts .btn{min-height:44px}
+  .row{min-height:48px}
+}
+/* phone: one column; filters are a scroller above the list; actions are a second line under the name */
+@container (max-width: 560px){
+  .body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}
+  .filtcol{border-right:0;border-bottom:1px solid var(--line);overflow:visible;max-height:none}
+  .filtcol .sect{padding:8px 10px}
+  .filtcol .typechips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+  .filtcol .chip{flex:none}
+  .filtcol .hidephone{display:none}
+  .win[data-tab=list] .stylecol{display:none}
+  .row{grid-template-columns:44px 26px minmax(0,1fr);row-gap:0;padding:2px 10px}
+  .row>input{width:22px;height:22px;margin:auto}
+  .acts{grid-column:1 / 4;padding:0 0 6px 44px}
+  .acts .btn{flex:1;min-height:44px}
+  .row:not(.open) .acts{display:none}
+  .grp{min-height:44px}
+  .titlebar .sub{display:none}
+  .foot .status{display:none}
+  .win{height:780px}
+  .field{grid-template-columns:70px 1fr 40px}
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="mock-bar">
+    <h1>Label manager - mockup</h1>
+    <div class="seg" id="devseg">
+      <button data-dev="desktop" class="on">Desktop 1180</button>
+      <button data-dev="tablet">Tablet 820</button>
+      <button data-dev="phone">Phone 390</button>
+    </div>
+    <span class="note">Invented world "Vael Orrin". Click rows, filters, the grouping toggle and the style controls; Locate, Edit, Hide and Delete answer in the status line. Nothing is saved.</span>
+  </div>
+
+  <div class="frame" id="frame" data-dev="desktop">
+    <div class="win" id="win" data-tab="list">
+      <div class="titlebar">
+        <span class="t">Label manager</span><span class="sub" id="sub">-</span><span class="sp"></span>
+        <button class="x" title="Close">x</button>
+      </div>
+      <div class="tabs" id="tabs"><button data-tab="list" class="on">Labels</button><button data-tab="style">Style</button></div>
+
+      <div class="body">
+        <!-- filters -->
+        <div class="col filtcol">
+          <div class="sect">
+            <h3>Find</h3>
+            <input class="inp" id="q" placeholder="Search names" autocomplete="off">
+          </div>
+          <div class="sect">
+            <h3>Group by</h3>
+            <div class="seg" id="groupseg" style="width:100%"><button data-g="type" class="on" style="flex:1">Type</button><button data-g="faction" style="flex:1">Faction</button></div>
+          </div>
+          <div class="sect">
+            <h3>Type</h3>
+            <div class="chips typechips" id="typechips"></div>
+          </div>
+          <div class="sect hidephone" id="facsect">
+            <h3>Faction</h3>
+            <div class="chips" id="facchips"></div>
+          </div>
+          <div class="sect hidephone">
+            <h3>Show</h3>
+            <label class="chk"><input type="checkbox" id="showHidden" checked> Hidden labels</label>
+            <label class="chk"><input type="checkbox" id="onlyEdited"> Edited only</label>
+            <label class="chk"><input type="checkbox" id="onlyHand"> Hand-placed only</label>
+          </div>
+        </div>
+
+        <!-- list -->
+        <div class="col listcol">
+          <div class="listhead">
+            <label class="chk" style="margin:0"><input type="checkbox" id="selAll"> Select all shown</label>
+            <button class="btn" id="expandAll">Collapse all</button>
+            <span class="count" id="count"></span>
+          </div>
+          <div class="bulk" id="bulk">
+            <span class="sel" id="bulkSel"></span>
+            <button class="btn" id="bHide">Hide</button>
+            <button class="btn" id="bShow">Show</button>
+            <button class="btn" id="bReset" title="Generated labels: drop your edits and let the generator place them again">Reset edits</button>
+            <button class="btn danger" id="bDelete" title="Hand-placed labels only">Delete hand-placed</button>
+            <button class="btn" id="bStyle">Style selection...</button>
+            <button class="btn" id="bClear">Clear</button>
+          </div>
+          <div class="rows" id="rows"></div>
+        </div>
+
+        <!-- style -->
+        <div class="col stylecol">
+          <div class="sect">
+            <h3>Style for</h3>
+            <select class="inp" id="scope"></select>
+            <div class="hint" style="margin-top:6px" id="scopeHint"></div>
+          </div>
+          <div class="sect">
+            <h3>Preview</h3>
+            <svg class="preview" id="pv" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg"></svg>
+          </div>
+          <div class="sect">
+            <h3>Type</h3>
+            <div class="field"><label>Font</label>
+              <select id="fFont"><option value="">Default (Fira Sans)</option><option>IBM Plex Mono</option><option>Fira Code</option><option>Cinzel</option><option>Fira Sans</option></select></div>
+            <div class="field"><label>Size</label><input type="range" id="fSize" min="8" max="34" step="1"><output id="oSize"></output></div>
+            <div class="field"><label>Colour</label><input type="color" id="fColor"></div>
+            <div class="field"><label>Halo</label><input type="range" id="fHalo" min="0" max="4" step="0.1"><output id="oHalo"></output></div>
+            <div class="field"><label>Case</label>
+              <select id="fCase"><option value="none">As written</option><option value="upper">UPPERCASE</option><option value="lower">lowercase</option><option value="title">Title Case</option></select></div>
+            <div class="field"><label>Spacing</label><input type="range" id="fTrack" min="0" max="0.4" step="0.01"><output id="oTrack"></output></div>
+            <label class="chk"><input type="checkbox" id="fItalic"> Italic</label>
+            <div class="hint" id="cascadeHint" style="margin-top:6px"></div>
+            <div style="display:flex;gap:6px;margin-top:10px;flex-wrap:wrap">
+              <button class="btn" id="rScope">Reset this scope</button>
+              <button class="btn" id="rAll">Reset all styles</button>
+            </div>
+          </div>
+          <div class="sect" id="placeSect">
+            <h3>Placement</h3>
+            <div id="pointPlace">
+              <div class="hint" style="margin-bottom:6px">Where the name stands beside its mark (point labels).</div>
+              <div class="pgrid" id="pgrid"></div>
+            </div>
+            <div id="linePlace">
+              <div class="field" style="grid-template-columns:78px 1fr 52px"><label>Offset</label><input type="range" id="fOff" min="-1.5" max="1.5" step="0.05"><output id="oOff"></output></div>
+              <div class="hint">Above or below the line, in the label's own heights (positive reads as above).</div>
+              <label class="chk"><input type="checkbox" id="fOther" checked> Try other places along the line</label>
+            </div>
+            <label class="chk"><input type="checkbox" id="fLock"> Lock this scope's placements</label>
+            <div class="hint" id="lockHint">Keeps where each label stood when you locked it; a regenerate or a new world stops moving them.</div>
+            <label class="chk" style="opacity:.55"><input type="checkbox" id="fWrap" disabled> Wrap long names onto two lines<span class="later">later</span></label>
+          </div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span class="status" id="status">Ready.</span><span class="sp"></span>
+        <button class="btn undo" id="undo" disabled>Undo</button>
+        <button class="btn pri" id="done">Done</button>
+      </div>
+      <div class="toast" id="toast"></div>
+      <div class="confirm" id="confirm"><div class="card"><h4 id="cTitle"></h4><div id="cBody" class="hint" style="color:var(--text)"></div>
+        <div class="r"><button class="btn" id="cNo">Cancel</button><button class="btn pri" id="cYes">Confirm</button></div></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ---- invented world: Vael Orrin (every name below is made up) ---- */
+const KINDS = [
+  {k:"continental", n:"Continent",  g:"C", col:"#e0a34a", point:false, line:false, d:{size:26,halo:2.5,track:.28,italic:false,color:"#e0a34a"}},
+  {k:"region",      n:"Region",     g:"R", col:"#c8cbcd", point:false, line:false, d:{size:18,halo:2,track:.20,italic:false,color:"#c8cbcd"}},
+  {k:"settlement",  n:"Settlement", g:"S", col:"#a9adb0", point:true,  line:false, d:{size:13,halo:1.5,track:.06,italic:false,color:"#a9adb0"}},
+  {k:"lake",        n:"Lake",       g:"L", col:"#6f9fb5", point:false, line:true,  d:{size:15,halo:1.5,track:.14,italic:true,color:"#6f9fb5"}},
+  {k:"river",       n:"River",      g:"~", col:"#6f9fb5", point:false, line:true,  d:{size:15,halo:1.5,track:.14,italic:true,color:"#6f9fb5"}},
+  {k:"range",       n:"Range",      g:"^", col:"#8d9296", point:false, line:true,  d:{size:11,halo:1.2,track:.06,italic:false,color:"#8d9296"}},
+  {k:"landmark",    n:"Landmark",   g:"*", col:"#8d9296", point:true,  line:false, d:{size:11,halo:1.2,track:.06,italic:false,color:"#8d9296"}},
+  {k:"hand",        n:"Hand-placed",g:"H", col:"#e8ebec", point:true,  line:false, d:{size:13,halo:1.5,track:.06,italic:false,color:"#f0e4c8"}},
+];
+const KIND = Object.fromEntries(KINDS.map(x=>[x.k,x]));
+const FACTIONS = ["Varnholt Compact","Ostrel League","Kesh-Amar","Sunderhaven Crown","Unclaimed"];
+const FCOL = ["#c96a5a","#6a9bc4","#6fae7d","#e0a840","#6f7478"];
+let _id=0;
+const mk=(name,kind,fac,o={})=>({id:++_id,name,kind,fac,hidden:false,edited:false,hand:kind==="hand",x:0,y:0,...o});
+const LABELS=[
+  mk("Aldremar","continental",4),mk("Westmark Isles","continental",4),mk("Orrin Shelf","continental",4),
+  mk("Varnholt March","region",0),mk("The Ostrel Reaches","region",1),mk("Kesh-Amar Plateau","region",2),mk("Sunderhaven","region",3),mk("Greywater Fen","region",4),
+  mk("Harrowmere","settlement",0),mk("Tessavin","settlement",0),mk("Oldcairn","settlement",0),mk("Brightwater Reach","settlement",1),
+  mk("Quillon","settlement",1),mk("Marrowgate","settlement",1),mk("Ankhet-Sul","settlement",2),mk("Dun Ravel","settlement",2),
+  mk("Sunderhaven Quay","settlement",3),mk("Pellimar","settlement",3),mk("Hollin Ford","settlement",3),mk("Vessa","settlement",0,{edited:true}),
+  mk("Lake Ilmeran","lake",1,{line:true}),mk("The Mirrormere","lake",0,{line:true}),mk("Tarn of Sedrick","lake",4),
+  mk("River Ashvane","river",0,{line:true}),mk("The Silverrun","river",1,{line:true}),mk("Corvale","river",2,{line:true,edited:true}),mk("Ostrel Water","river",1,{line:true}),
+  mk("The Karthosk Range","range",2,{line:true}),mk("Dun Teeth Mountains","range",0,{line:true}),mk("Ormund Heights","range",3,{line:true}),
+  mk("Falls of Irelle","landmark",1),mk("The Weeping Pass","landmark",2),mk("Greywatch Tower","landmark",0),mk("Hollow Barrow","landmark",4),mk("The Sundered Stair","landmark",3),
+  mk("Here be wyrms","hand",4),mk("Dead Man's Ford","hand",0),mk("Camp of the Third Host","hand",1),
+];
+/* make the list long enough to feel the virtual-list question: a flag, not real rows */
+const GLOBAL_DEFAULT = {font:"",size:null,color:null,halo:null,case:"none",track:null,italic:null};
+const state = {
+  group:"type", q:"", types:new Set(KINDS.map(k=>k.k)), facs:new Set(FACTIONS.map((_,i)=>i)),
+  showHidden:true, onlyEdited:false, onlyHand:false, sel:new Set(), anchor:null, collapsed:new Set(), open:null,
+  scope:"global",
+  style:{global:{...GLOBAL_DEFAULT}},     /* scope -> only the fields the user changed */
+  place:{},                                /* scope -> {pos, off, other, lock} */
+  undo:[],
+};
+KINDS.forEach(k=>{state.style[k.k]={}; state.place[k.k]={pos:"auto",off:.75,other:true,lock:false};});
+state.place.global={pos:"auto",off:.75,other:true,lock:false};
+
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---- style resolution: a label's own edit, then its category, then global, then the class default ---- */
+function effective(kind){
+  const d=KIND[kind].d, g=state.style.global, c=state.style[kind]||{};
+  const pick=f=> (c[f]!==undefined&&c[f]!==null)?c[f]:(g[f]!==undefined&&g[f]!==null&&g[f]!=="")?g[f]:d[f];
+  return {font:(c.font!==undefined&&c.font!=="")?c.font:(g.font||""),size:pick("size"),color:pick("color"),halo:pick("halo"),
+    case:(c.case&&c.case!=="none")?c.case:(g.case||"none"),track:pick("track"),italic:pick("italic")};
+}
+function applyCase(s,m){return m==="upper"?s.toUpperCase():m==="lower"?s.toLowerCase():m==="title"?s.replace(/\b([a-z])/g,(a)=>a.toUpperCase()):s}
+function fontCss(f){return f==="Cinzel"?'"Cinzel",serif':f==="Fira Code"?'"Fira Code",monospace':f==="IBM Plex Mono"?'"IBM Plex Mono",monospace':'"Fira Sans",sans-serif'}
+
+/* ---- toast, status, undo, confirm ---- */
+let tt; function toast(m){const t=$("#toast");t.textContent=m;t.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>t.classList.remove("show"),2200)}
+function status(m){$("#status").textContent=m}
+function snap(){return JSON.stringify({L:LABELS.map(l=>[l.id,l.hidden,l.edited]),S:state.style,P:state.place,keep:LABELS.map(l=>l.id)})}
+function pushUndo(name,deleted){state.undo.push({name,s:snap(),deleted:deleted||[]});$("#undo").disabled=false;$("#undo").title="Undo: "+name}
+$("#undo").onclick=()=>{
+  const u=state.undo.pop(); if(!u)return;
+  const s=JSON.parse(u.s); s.L.forEach(([id,h,e])=>{const l=LABELS.find(x=>x.id===id); if(l){l.hidden=h;l.edited=e}});
+  u.deleted.forEach(l=>{if(!LABELS.includes(l))LABELS.push(l)});
+  state.style=s.S; state.place=s.P; status("Undid: "+u.name); $("#undo").disabled=!state.undo.length; render(); syncStyle();
+};
+function confirmBox(title,body,yes){const c=$("#confirm");$("#cTitle").textContent=title;$("#cBody").innerHTML=body;c.classList.add("show");
+  $("#cYes").onclick=()=>{c.classList.remove("show");yes()};$("#cNo").onclick=()=>c.classList.remove("show")}
+
+/* ---- filtering and grouping ---- */
+function shown(){
+  const q=state.q.trim().toLowerCase();
+  return LABELS.filter(l=>state.types.has(l.kind)&&state.facs.has(l.fac)&&(state.showHidden||!l.hidden)&&(!state.onlyEdited||l.edited)&&(!state.onlyHand||l.hand)&&(!q||l.name.toLowerCase().includes(q)));
+}
+function groups(rows){
+  const m=new Map();
+  if(state.group==="type"){KINDS.forEach(k=>m.set(k.k,{title:k.n,items:[]}))}
+  else{FACTIONS.forEach((f,i)=>m.set(i,{title:f,items:[],col:FCOL[i]}))}
+  rows.forEach(l=>m.get(state.group==="type"?l.kind:l.fac).items.push(l));
+  rows.length&&m.forEach(g=>g.items.sort((a,b)=>a.name.localeCompare(b.name)));
+  return [...m.entries()].filter(([,g])=>g.items.length);
+}
+
+/* ---- render ---- */
+function render(){
+  const rows=shown(), gs=groups(rows), box=$("#rows");
+  let h="";
+  gs.forEach(([key,g])=>{
+    const gk=state.group+":"+key, col=state.collapsed.has(gk), allSel=g.items.every(l=>state.sel.has(l.id));
+    h+=`<div class="grp" data-gk="${gk}"><span class="caret">${col?"&#9656;":"&#9662;"}</span><input type="checkbox" data-gsel="${gk}" ${allSel?"checked":""} title="Select the group"><span class="gname">${esc(g.title)}</span><span class="gn">${g.items.length}</span></div>`;
+    if(!col)g.items.forEach(l=>{
+      const k=KIND[l.kind], s=state.sel.has(l.id);
+      const tags=(l.edited?'<span class="tag ed">edited</span>':"")+(l.line?'<span class="tag ln">on a line</span>':"")+(state.place[l.kind].lock?'<span class="tag lk">locked</span>':"");
+      const gen=!l.hand;
+      h+=`<div class="row${s?" sel":""}${l.hidden?" hid":""}${state.open===l.id?" open":""}" data-id="${l.id}">
+        <input type="checkbox" data-sel="${l.id}" ${s?"checked":""} aria-label="Select ${esc(l.name)}">
+        <span class="kdot" style="color:${k.col}">${k.g}</span>
+        <div class="rowmain"><div class="nm">${esc(l.name)}${tags}</div><div class="meta">${esc(k.n)} &middot; ${esc(FACTIONS[l.fac])}${l.hidden?" &middot; hidden":""}</div></div>
+        <div class="acts">
+          <button class="btn" data-a="locate">Locate</button>
+          <button class="btn" data-a="edit">Edit</button>
+          <button class="btn" data-a="hide">${l.hidden?"Show":"Hide"}</button>
+          ${gen?`<button class="btn" data-a="reset" ${l.edited?"":"disabled"} title="Drop your edits; the generator places it again">Reset</button>`
+               :`<button class="btn danger" data-a="del">Delete</button>`}
+        </div></div>`;
+    });
+  });
+  box.innerHTML=h||'<div class="empty">No label matches. Clear the search or switch a type back on.</div>';
+  $("#count").textContent=`${rows.length} of ${LABELS.length} shown`;
+  $("#sub").textContent=`${LABELS.length} labels  |  ${LABELS.filter(l=>l.hidden).length} hidden  |  ${LABELS.filter(l=>l.edited).length} edited`;
+  const n=state.sel.size; $("#bulk").classList.toggle("show",n>0); $("#bulkSel").textContent=n+" selected";
+  const picked=LABELS.filter(l=>state.sel.has(l.id));
+  $("#bDelete").disabled=!picked.some(l=>l.hand); $("#bReset").disabled=!picked.some(l=>!l.hand&&l.edited);
+  $("#selAll").checked=rows.length>0&&rows.every(l=>state.sel.has(l.id));
+  renderChips();
+}
+function renderChips(){
+  $("#typechips").innerHTML=KINDS.map(k=>`<button class="chip${state.types.has(k.k)?" on":""}" data-t="${k.k}"><span class="dot" style="background:${k.col}"></span>${k.n}<span class="n">${LABELS.filter(l=>l.kind===k.k).length}</span></button>`).join("");
+  $("#facchips").innerHTML=FACTIONS.map((f,i)=>`<button class="chip${state.facs.has(i)?" on":""}" data-f="${i}"><span class="dot" style="background:${FCOL[i]}"></span>${esc(f)}<span class="n">${LABELS.filter(l=>l.fac===i).length}</span></button>`).join("");
+}
+
+/* ---- events: list ---- */
+$("#rows").addEventListener("click",e=>{
+  const row=e.target.closest(".row"), grp=e.target.closest(".grp");
+  if(grp){
+    const gk=grp.dataset.gk;
+    if(e.target.dataset.gsel){ // select the whole group
+      const rows=shown().filter(l=>(state.group==="type"?l.kind:String(l.fac))===gk.split(":")[1]);
+      const all=rows.every(l=>state.sel.has(l.id)); rows.forEach(l=>all?state.sel.delete(l.id):state.sel.add(l.id)); render(); return;
+    }
+    state.collapsed.has(gk)?state.collapsed.delete(gk):state.collapsed.add(gk); render(); return;
+  }
+  if(!row)return; const id=+row.dataset.id, l=LABELS.find(x=>x.id===id);
+  const a=e.target.dataset.a;
+  if(a){act(a,l);return}
+  if(e.target.dataset.sel!==undefined||e.shiftKey||e.ctrlKey||e.metaKey){
+    if(e.shiftKey&&state.anchor!==null){
+      const ids=[...document.querySelectorAll(".row")].map(r=>+r.dataset.id);
+      const i=ids.indexOf(state.anchor), j=ids.indexOf(id); const [lo,hi]=[Math.min(i,j),Math.max(i,j)];
+      ids.slice(lo,hi+1).forEach(x=>state.sel.add(x));
+    }else{state.sel.has(id)?state.sel.delete(id):state.sel.add(id); state.anchor=id}
+  }else{ // a plain click selects it alone and (phone) opens its action line
+    state.sel=new Set([id]); state.anchor=id; state.open=state.open===id?null:id;
+    state.scope=l.kind; syncStyle();
+  }
+  render();
+});
+function act(a,l){
+  if(a==="locate"){status(`Locate: centred on "${l.name}" at x16 and selected on the map.`);toast("Centred on "+l.name)}
+  if(a==="edit"){status(`Edit: the Label tool is armed on "${l.name}"; its form is open in the dock.`);toast("Label tool: editing "+l.name)}
+  if(a==="hide"){pushUndo((l.hidden?"Show ":"Hide ")+l.name);l.hidden=!l.hidden;if(!l.hand)l.edited=true;status((l.hidden?"Hidden: ":"Shown: ")+l.name+(l.hand?"":" (a generated label stays listed so it can come back)"));render()}
+  if(a==="reset"){pushUndo("Reset "+l.name);l.edited=false;l.hidden=false;status(`Reset: "${l.name}" is where the generator puts it again.`);render()}
+  if(a==="del"){confirmBox("Delete hand-placed label",`Delete <b>${esc(l.name)}</b>? This removes it from the map; Undo brings it back.`,()=>{
+      pushUndo("Delete "+l.name,[l]);LABELS.splice(LABELS.indexOf(l),1);state.sel.delete(l.id);status("Deleted: "+l.name);render()})}
+}
+/* ---- bulk ---- */
+const picked=()=>LABELS.filter(l=>state.sel.has(l.id));
+$("#bHide").onclick=()=>{const p=picked();pushUndo("Hide "+p.length+" labels");p.forEach(l=>{l.hidden=true;if(!l.hand)l.edited=true});status("Hid "+p.length+" labels as one step.");render()};
+$("#bShow").onclick=()=>{const p=picked();pushUndo("Show "+p.length+" labels");p.forEach(l=>l.hidden=false);status("Showed "+p.length+" labels as one step.");render()};
+$("#bReset").onclick=()=>{const p=picked().filter(l=>!l.hand&&l.edited);pushUndo("Reset "+p.length+" labels");p.forEach(l=>{l.edited=false;l.hidden=false});status("Reset "+p.length+" generated labels.");render()};
+$("#bDelete").onclick=()=>{const p=picked().filter(l=>l.hand),skip=picked().length-p.length;
+  confirmBox("Delete hand-placed labels",`Delete <b>${p.length}</b> hand-placed label${p.length===1?"":"s"}?`+(skip?` The ${skip} generated one${skip===1?"":"s"} in the selection are left alone: use Hide or Reset for them.`:""),()=>{
+    pushUndo("Delete "+p.length+" labels",p);p.forEach(l=>{LABELS.splice(LABELS.indexOf(l),1);state.sel.delete(l.id)});status("Deleted "+p.length+" hand-placed labels as one step.");render()})};
+$("#bClear").onclick=()=>{state.sel.clear();render()};
+$("#bStyle").onclick=()=>{const kinds=[...new Set(picked().map(l=>l.kind))];
+  if(kinds.length===1){state.scope=kinds[0]}else{state.scope="global"}
+  syncStyle(); $("#win").dataset.tab="style"; syncTabs(); toast(kinds.length===1?"Styling the "+KIND[kinds[0]].n.toLowerCase()+" category":"Selection spans several types: styling every label (global)")};
+$("#selAll").onchange=e=>{shown().forEach(l=>e.target.checked?state.sel.add(l.id):state.sel.delete(l.id));render()};
+let allCollapsed=false;
+$("#expandAll").onclick=()=>{allCollapsed=!allCollapsed;state.collapsed=new Set();if(allCollapsed)groups(shown()).forEach(([k])=>state.collapsed.add(state.group+":"+k));$("#expandAll").textContent=allCollapsed?"Expand all":"Collapse all";render()};
+
+/* ---- events: filters ---- */
+$("#q").oninput=e=>{state.q=e.target.value;render()};
+$("#groupseg").onclick=e=>{const b=e.target.closest("button");if(!b)return;state.group=b.dataset.g;state.collapsed=new Set();allCollapsed=false;$$("#groupseg button").forEach(x=>x.classList.toggle("on",x===b));render()};
+$("#typechips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const t=b.dataset.t;state.types.has(t)?state.types.delete(t):state.types.add(t);render()};
+$("#facchips").onclick=e=>{const b=e.target.closest(".chip");if(!b)return;const f=+b.dataset.f;state.facs.has(f)?state.facs.delete(f):state.facs.add(f);render()};
+["showHidden","onlyEdited","onlyHand"].forEach(id=>$("#"+id).onchange=e=>{state[id]=e.target.checked;render()});
+
+/* ---- style panel ---- */
+function scopes(){return [["global","Every label (global)"],...KINDS.map(k=>[k.k,k.n+" labels"])]}
+$("#scope").innerHTML=scopes().map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+$("#scope").onchange=e=>{state.scope=e.target.value;syncStyle()};
+function curStyle(){return state.scope==="global"?effectiveGlobal():effective(state.scope)}
+function effectiveGlobal(){const g=state.style.global;return {font:g.font||"",size:g.size??13,color:g.color??"#c8cbcd",halo:g.halo??1.5,case:g.case||"none",track:g.track??.06,italic:g.italic??false}}
+function setField(f,v){
+  pushUndoStyle(f);
+  const tgt=state.style[state.scope]; tgt[f]=v; render(); syncStyle(true);
+}
+let lastUndoKey="",lastUndoAt=0;
+function pushUndoStyle(f){const key=state.scope+f,now=Date.now(); if(key===lastUndoKey&&now-lastUndoAt<1500){lastUndoAt=now;return} lastUndoKey=key;lastUndoAt=now;pushUndo("Style "+(state.scope==="global"?"all labels":KIND[state.scope].n.toLowerCase())+": "+f)}
+function syncStyle(keepFocus){
+  const s=curStyle(), sc=state.scope;
+  $("#scope").value=sc;
+  $("#fFont").value=s.font; $("#fSize").value=s.size; $("#oSize").textContent=Math.round(s.size)+" px";
+  $("#fColor").value=s.color; $("#fHalo").value=s.halo; $("#oHalo").textContent=(+s.halo).toFixed(1)+" px";
+  $("#fCase").value=s.case; $("#fTrack").value=s.track; $("#oTrack").textContent=(+s.track).toFixed(2)+" em"; $("#fItalic").checked=!!s.italic;
+  const k=KIND[sc]; const own=sc==="global"?Object.keys(state.style.global).filter(f=>state.style.global[f]!==GLOBAL_DEFAULT[f]):Object.keys(state.style[sc]);
+  $("#scopeHint").textContent=sc==="global"?"Fills every field a category has not set itself.":`${k.n} labels: ${own.length?own.length+" field"+(own.length===1?"":"s")+" set here":"inherits the global style and the class default"}. A single edited label keeps its own.`;
+  $("#cascadeHint").textContent="Order: a label's own edit, then this category, then global, then the shipped class default.";
+  const pl=state.place[sc]||state.place.global;
+  $("#pointPlace").style.display=(sc==="global"||k.point)?"":"none";
+  $("#linePlace").style.display=(sc==="global"||k.line)?"":"none";
+  $("#fOff").value=pl.off; $("#oOff").textContent=(pl.off>=0?"above ":"below ")+Math.abs(pl.off).toFixed(2);
+  $("#fOther").checked=pl.other; $("#fLock").checked=pl.lock;
+  $("#pgrid").innerHTML=gridHtml(pl.pos);
+  drawPreview(s,pl,sc);
+}
+const POS=[["tl","top left"],["t","above"],["tr","top right"],["l","left"],["c","on the mark"],["r","right"],["bl","bottom left"],["b","below"],["br","bottom right"]];
+function gridHtml(cur){return `<button class="auto${cur==="auto"?" on":""}" data-p="auto" title="The engine's own order: top right, top left, bottom right, bottom left, right, left, above, below">Automatic (try each)</button>`+POS.map(([p,t])=>`<button class="${p==="c"?"mid ":""}${cur===p?"on":""}" data-p="${p}" title="${t}">${p==="c"?"":p.toUpperCase()}</button>`).join("")}
+$("#pgrid").onclick=e=>{const b=e.target.closest("button");if(!b)return;pushUndo("Placement position");state.place[state.scope].pos=b.dataset.p;syncStyle()};
+$("#fFont").onchange=e=>setField("font",e.target.value);
+$("#fSize").oninput=e=>setField("size",+e.target.value);
+$("#fColor").oninput=e=>setField("color",e.target.value);
+$("#fHalo").oninput=e=>setField("halo",+e.target.value);
+$("#fCase").onchange=e=>setField("case",e.target.value);
+$("#fTrack").oninput=e=>setField("track",+e.target.value);
+$("#fItalic").onchange=e=>setField("italic",e.target.checked);
+$("#fOff").oninput=e=>{state.place[state.scope].off=+e.target.value;syncStyle()};
+$("#fOther").onchange=e=>{pushUndo("Try other places");state.place[state.scope].other=e.target.checked;syncStyle()};
+$("#fLock").onchange=e=>{pushUndo("Lock placements");const sc=state.scope;(sc==="global"?KINDS.map(k=>k.k):[sc]).forEach(k=>state.place[k].lock=e.target.checked);state.place.global.lock=e.target.checked;
+  status(e.target.checked?"Locked: each label of this scope keeps the place it stands in now.":"Unlocked: placements follow the generator again.");render();syncStyle()};
+$("#rScope").onclick=()=>{pushUndo("Reset style: "+state.scope);state.style[state.scope]=state.scope==="global"?{...GLOBAL_DEFAULT}:{};status("Reset the style of "+(state.scope==="global"?"the global scope":KIND[state.scope].n.toLowerCase()+" labels")+" to the shipped default.");render();syncStyle()};
+$("#rAll").onclick=()=>confirmBox("Reset all styles","Return every category and the global style to the shipped defaults? Hand edits to single labels are kept. Undo brings the styles back.",()=>{
+  pushUndo("Reset all styles");state.style.global={...GLOBAL_DEFAULT};KINDS.forEach(k=>state.style[k.k]={});status("Reset every style to the shipped default.");render();syncStyle()});
+
+/* ---- preview ---- */
+function drawPreview(s,pl,sc){
+  const k=sc==="global"?KIND.settlement:KIND[sc];
+  const sample=picked().find(l=>sc==="global"||l.kind===sc)||LABELS.find(l=>l.kind===k.k);
+  const txt=esc(applyCase(sample.name,s.case)), px=Math.max(8,Math.min(30,s.size*1.0));
+  const sty=`font-family:${fontCss(s.font)};font-size:${px}px;font-style:${s.italic?"italic":"normal"};letter-spacing:${(s.track*px).toFixed(2)}px;fill:${s.color};stroke:#101310;stroke-width:${(s.halo*2).toFixed(2)}px;paint-order:stroke fill;stroke-linejoin:round`;
+  let svg=`<rect width="300" height="150" fill="#2a3a2c"/><path d="M0 120 C60 90 90 135 150 100 S250 70 300 95 L300 150 L0 150Z" fill="#3a4c3b"/>`;
+  const line=(sc!=="global"&&k.line);
+  if(line){
+    const path="M10 105 C70 40 130 130 190 70 S260 50 292 30";
+    const off=-pl.off*px; // positive offset reads as above the line
+    svg+=`<path id="pvp" d="${path}" fill="none" stroke="${k.k==="range"?"#6c6a5c":"#4f86a8"}" stroke-width="${k.k==="range"?9:3}" stroke-linecap="round" opacity=".85"/>
+      <text style="${sty}"><textPath href="#pvp" startOffset="50%" text-anchor="middle"><tspan dy="${off.toFixed(1)}">${txt}</tspan></textPath></text>`;
+  }else{
+    const cx=150,cy=78, p=pl.pos==="auto"?"tr":pl.pos, g=px*.7;
+    const dx=p.includes("l")?-g:p.includes("r")?g:0, dy=p==="c"?px*.35:p.includes("t")?-g*.6:p.includes("b")?g+px*.5:px*.35;
+    const anchor=p.includes("l")?"end":p.includes("r")?"start":"middle";
+    svg+=`<circle cx="${cx}" cy="${cy}" r="5" fill="#e0a34a" stroke="#141005" stroke-width="1.5"/><text x="${cx+dx}" y="${cy+dy}" text-anchor="${anchor}" style="${sty}">${txt}</text>`;
+  }
+  $("#pv").innerHTML=svg;
+}
+
+/* ---- tabs and device ---- */
+function syncTabs(){$$("#tabs button").forEach(b=>b.classList.toggle("on",b.dataset.tab===$("#win").dataset.tab))}
+$("#tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#win").dataset.tab=b.dataset.tab;syncTabs();syncStyle()};
+$("#devseg").onclick=e=>{const b=e.target.closest("button");if(!b)return;$("#frame").dataset.dev=b.dataset.dev;$$("#devseg button").forEach(x=>x.classList.toggle("on",x===b));$("#win").dataset.tab="list";syncTabs()};
+$("#done").onclick=()=>toast("Closed (mockup). The window keeps no state of its own: everything above is already in the world.");
+(function(){const d=new URLSearchParams(location.search).get("dev"),t=new URLSearchParams(location.search).get("tab");
+  if(d){const b=document.querySelector('#devseg button[data-dev="'+d+'"]');if(b)b.click()}
+  if(t){$("#win").dataset.tab=t;syncTabs()}})();
+render();syncStyle();
+</script>
+</body>
+</html>
