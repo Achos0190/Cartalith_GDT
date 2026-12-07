@@ -2855,3 +2855,7 @@ Major mountain ranges get **generated names**, like rivers: from the owning cult
 ## Ruling JJ: Windows display scaling and UI scale on the PC (owner, 2026-12-07)
 
 On Windows the shell renders 1:1 and ignores the OS display scale (`DccShell._ui_scale()` returns 1.0 off touch; Preferences > UI scale is built only on touch, `menus.gd::_build_ui_scale_submenu`). Now: the PC **starts at Windows' own display scale** (e.g. 150 % on a high-DPI laptop; `DisplayServer.screen_get_scale`/DPI ÷ 96) and **offers Preferences > UI scale on the PC too**, a stored choice overriding the OS figure. Supersedes MQ-4's "the PC keeps its own density sets" (Ruling DY) for the desktop.
+
+## Ruling JK: the Label manager approved; every selected label glows (owner, 2026-12-07)
+
+Owner: *"the label thing looks good. implement it. also make sure every selected label always gets a glow"*. (1) `LABEL_MANAGER_SCOPE.md` is **approved at its defaults** (Q1-Q13 as drafted): build LM-0 to LM-6 (LM-7 two-line wrapping stays later), mockup `design/label-manager-2026-12-07/label-manager.html` as the target. (2) **Every selected label always gets a glow** on the map, whatever its kind (generated point labels, hand-placed labels, river/lake/range/ridge names laid along a line), on desktop, tablet and phone, while it is selected (Label tool or the manager's Locate), never exported or saved; replaces the line-label outline of `9cd6b791` with the same glow for consistency.
