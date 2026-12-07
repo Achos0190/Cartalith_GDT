@@ -1,0 +1,30 @@
+LOAD procs=0 cpu_pct=12
+
+running 1 test
+test device_stage_bench::device_stage_bench ... CONFIG gw=2048 gh=1311 seed=12345 use_gpu=false reps=2 warm=1 rayon_threads=16 available_parallelism=Some(16)
+CORE_MAX_FREQ_KHZ 
+RUN_START rep=-1 unix_ms=1796681029810
+RUN_START rep=0 unix_ms=1796681037982
+STAGE rep=0  3 Tectonics                 2799.9 ms unix_ms=1796681037983..1796681040783
+STAGE rep=0  4 Volcanism & impacts        779.1 ms unix_ms=1796681040783..1796681041562
+STAGE rep=0  5 Erosion                    499.8 ms unix_ms=1796681041562..1796681042062
+STAGE rep=0  6 Hydrology                  189.3 ms unix_ms=1796681042062..1796681042251
+STAGE rep=0  7 Climate                   1075.9 ms unix_ms=1796681042251..1796681043327
+STAGE rep=0 -- terrain total             5345.5 ms
+STAGE rep=0 -- civilisation              2870.5 ms
+TOTAL rep=0 8216.0 ms
+DIGEST terrain=9b2a4a8a45c5dba0 civ=b9af87aad3fc9260 settlements=47 ways=65 gpu_stages_used=[]
+RUN_START rep=1 unix_ms=1796681046240
+STAGE rep=1  3 Tectonics                 2785.0 ms unix_ms=1796681046240..1796681049025
+STAGE rep=1  4 Volcanism & impacts        789.9 ms unix_ms=1796681049025..1796681049814
+STAGE rep=1  5 Erosion                    506.8 ms unix_ms=1796681049814..1796681050321
+STAGE rep=1  6 Hydrology                  174.2 ms unix_ms=1796681050321..1796681050495
+STAGE rep=1  7 Climate                   1051.8 ms unix_ms=1796681050495..1796681051547
+STAGE rep=1 -- terrain total             5307.7 ms
+STAGE rep=1 -- civilisation              2738.5 ms
+TOTAL rep=1 8046.3 ms
+ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 1595 filtered out; finished in 24.48s
+
+LOAD procs=0 cpu_pct=2

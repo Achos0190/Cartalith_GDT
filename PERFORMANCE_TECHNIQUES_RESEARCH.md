@@ -90,6 +90,8 @@ codebase already uses.
 
 ## 3. Ranked: the sites where a technique applies
 
+> **Landed 2026-12-07 (Ruling JP):** ranks 1 to 3 and the wrap of rank 4 at the `v1` sites are in the tree, bit-identical; the before/after figures on `b5e8574d` are in `cartalith-native/docs/evidence/perf-jp-landed-2026-12-07/README.md` and `PERFORMANCE_BENCHMARKS.md` section 14. The digests of section 7.4 below predate Ruling JN and are stale; that README has the current ones. Status is `STATUS.md`'s.
+
 Ranked by measured (or, failing that, estimated) gain per unit of effort and risk. Effort: **S** under a day with its
 bit-identity test, **M** a few days, **L** a week or more. "Exact" rows can land without a ruling; their proof is
 named in §6.

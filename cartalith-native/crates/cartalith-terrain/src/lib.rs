@@ -593,6 +593,14 @@ pub fn assign_plates(
 /// blur. The running sum (`acc`) stays `f64` throughout — matching JS,
 /// where `acc` is a plain number even though it sums `Float32Array`
 /// reads — and is only rounded to `f32` at the point of writing `dst`.
+///
+/// The wrapped window ends use [`cartalith_jsmath::wrap_index`] rather than
+/// `((v % w) + w) % w` (Ruling JP, `PERFORMANCE_TECHNIQUES_RESEARCH.md`
+/// section 6.1: two 64-bit divisions a pixel, four a pixel with both ends).
+/// It is the same integer for every offset, so every operand and its order
+/// are untouched; `blur_tests::box_h_matches_the_division_form` holds it to
+/// the old expression. Must never change which cell is read, only how the
+/// index is computed.
 fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
     debug_assert_eq!(src.len(), w * h);
     debug_assert_eq!(dst.len(), w * h);
@@ -607,7 +615,7 @@ fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
             let mut acc = 0.0f64;
             if wrap {
                 for k in -r..=r {
-                    let idx = (((k % wi) + wi) % wi) as usize;
+                    let idx = cartalith_jsmath::wrap_index(k, wi) as usize;
                     acc += src_row[idx] as f64;
                 }
             } else {
@@ -625,8 +633,8 @@ fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
                 dst_row[x] = (acc * norm) as f32;
                 let xi = x as i64;
                 if wrap {
-                    let o = (((xi - r) % wi) + wi) % wi;
-                    let i = (((xi + r + 1) % wi) + wi) % wi;
+                    let o = cartalith_jsmath::wrap_index(xi - r, wi);
+                    let i = cartalith_jsmath::wrap_index(xi + r + 1, wi);
                     acc += src_row[i as usize] as f64 - src_row[o as usize] as f64;
                 } else {
                     let o = (xi - r).clamp(0, wi - 1) as usize;
@@ -640,39 +648,73 @@ fn box_h(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64, wrap: bool) {
 /// `boxV()` (reference HTML line 2512): vertical sliding-window box blur.
 /// Always clamps at the top/bottom edge — maps don't wrap pole-to-pole,
 /// only (optionally) east-west, so unlike `box_h` there's no wrap variant.
+///
+/// **Cache-blocked (Ruling JP, `PERFORMANCE_TECHNIQUES_RESEARCH.md` sections
+/// 6.5 and 7.2).** The old form gave one task one column, so each of its
+/// `h` steps read one `f32` from a row `w * 4` bytes away from the last:
+/// every read pulled a 64-byte line to use 4 bytes of it, and the
+/// column-major scratch then needed a serial strided copy back. This form
+/// gives one task [`BOX_V_BLOCK`] adjacent columns, so every source read is
+/// a contiguous run of one row, and each column keeps its **own** `f64`
+/// running sum, initialised over the same `k` sequence and updated with the
+/// same `acc += src[i] as f64 - src[o] as f64` in the same `y` order. Lanes
+/// never mix, so every output is the old output bit for bit
+/// (`blur_tests::box_v_matches_the_column_at_a_time_form`); only which task
+/// computes which column, and in what memory order, changed. The scratch is
+/// block-major (`block * BOX_V_BLOCK * h + y * BOX_V_BLOCK + lane`) and is
+/// copied back one destination row per task, in parallel, with `f32` moves
+/// and no arithmetic. Measured about 8 times faster on the whole three-pass
+/// blur at 2048 wide; the figures are in
+/// `evidence/perf-jp-landed-2026-12-07/README.md`.
+///
+/// Must never mix lanes (a shared accumulator would reorder the additions),
+/// and must handle a last block narrower than [`BOX_V_BLOCK`] (`bw`).
 fn box_v(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
     let norm = 1.0 / (2.0 * r as f64 + 1.0);
     let hi = h as i64;
-    // Columns are independent, but `dst`'s row-major layout makes a single
-    // column a strided (non-contiguous) write target -- rather than reach
-    // for unsafe to split disjoint strided slices, compute each column
-    // (contiguous in this column-major scratch buffer) in parallel, then
-    // scatter into `dst` in one cheap sequential pass. The scatter is
-    // O(w*h) and memory-bound, negligible next to the O(w*h*(2r+1))-shaped
-    // work it replaces (CPU_MULTITHREADING_SCOPE.md).
-    let mut cols = vec![0f32; w * h];
-    cols.par_chunks_mut(h).enumerate().for_each(|(x, col)| {
-        let mut acc = 0.0f64;
+    let nb = w.div_ceil(BOX_V_BLOCK);
+    let mut scratch = vec![0f32; nb * BOX_V_BLOCK * h];
+    scratch.par_chunks_mut(BOX_V_BLOCK * h).enumerate().for_each(|(bi, blk)| {
+        let x0 = bi * BOX_V_BLOCK;
+        let bw = BOX_V_BLOCK.min(w - x0);
+        let mut acc = [0f64; BOX_V_BLOCK];
         for k in -r..=r {
             let idx = k.clamp(0, hi - 1) as usize;
-            acc += src[idx * w + x] as f64;
+            let row = &src[idx * w + x0..idx * w + x0 + bw];
+            for (a, &v) in acc.iter_mut().zip(row) {
+                *a += v as f64;
+            }
         }
-        #[allow(clippy::needless_range_loop)] // y also drives the running-sum update below
         for y in 0..h {
-            col[y] = (acc * norm) as f32;
+            let out = &mut blk[y * BOX_V_BLOCK..y * BOX_V_BLOCK + bw];
+            for (o, &a) in out.iter_mut().zip(&acc) {
+                *o = (a * norm) as f32;
+            }
             let yi = y as i64;
             let o = (yi - r).clamp(0, hi - 1) as usize;
             let i = (yi + r + 1).clamp(0, hi - 1) as usize;
-            acc += src[i * w + x] as f64 - src[o * w + x] as f64;
+            let row_in = &src[i * w + x0..i * w + x0 + bw];
+            let row_out = &src[o * w + x0..o * w + x0 + bw];
+            for ((a, &vi), &vo) in acc.iter_mut().zip(row_in).zip(row_out) {
+                *a += vi as f64 - vo as f64;
+            }
         }
     });
-    for x in 0..w {
-        let col = &cols[x * h..x * h + h];
-        for y in 0..h {
-            dst[y * w + x] = col[y];
+    dst[..w * h].par_chunks_mut(w).enumerate().for_each(|(y, drow)| {
+        for bi in 0..nb {
+            let x0 = bi * BOX_V_BLOCK;
+            let bw = BOX_V_BLOCK.min(w - x0);
+            let from = bi * BOX_V_BLOCK * h + y * BOX_V_BLOCK;
+            drow[x0..x0 + bw].copy_from_slice(&scratch[from..from + bw]);
         }
-    }
+    });
 }
+
+/// Columns one [`box_v`] task blurs together: 16 `f32` is one 64-byte cache
+/// line of a source row, so each row read is a whole line. Chosen by the
+/// micro-benchmark of `PERFORMANCE_TECHNIQUES_RESEARCH.md` section 7.2
+/// (a measurement, not a derivation); it changes speed only, never a value.
+const BOX_V_BLOCK: usize = 16;
 
 /// `gaussBlur()` (reference HTML line 2513), the CPU/golden-parity path —
 /// JS's own reference falls back to exactly this code when its GPU path is
@@ -5428,6 +5470,151 @@ mod orogen_soft_top_tests {
         for (a, b) in clip.iter().zip(&soft) {
             if *b <= 1.0 {
                 assert_eq!(a.to_bits(), b.to_bits());
+            }
+        }
+    }
+}
+
+/// Tests that the blocked vertical blur and the division-free horizontal wrap
+/// are the old implementations' output bit for bit (Ruling JP).
+#[cfg(test)]
+mod blur_tests {
+    use super::*;
+
+    /// The old `box_h`, kept test-only: `((v % w) + w) % w` at every wrap.
+    // `x`/`y` also drive the running-sum updates, as in the originals (an enumerate rewrite is no clearer).
+    #[allow(clippy::needless_range_loop)]
+    fn box_h_reference(src: &[f32], dst: &mut [f32], w: usize, r: i64, wrap: bool) {
+        let norm = 1.0 / (2.0 * r as f64 + 1.0);
+        let wi = w as i64;
+        for (dst_row, src_row) in dst.chunks_mut(w).zip(src.chunks(w)) {
+            let mut acc = 0.0f64;
+            for k in -r..=r {
+                let idx = if wrap { (((k % wi) + wi) % wi) as usize } else { k.clamp(0, wi - 1) as usize };
+                acc += src_row[idx] as f64;
+            }
+            for x in 0..w {
+                dst_row[x] = (acc * norm) as f32;
+                let xi = x as i64;
+                if wrap {
+                    let o = (((xi - r) % wi) + wi) % wi;
+                    let i = (((xi + r + 1) % wi) + wi) % wi;
+                    acc += src_row[i as usize] as f64 - src_row[o as usize] as f64;
+                } else {
+                    let o = (xi - r).clamp(0, wi - 1) as usize;
+                    let i = (xi + r + 1).clamp(0, wi - 1) as usize;
+                    acc += src_row[i] as f64 - src_row[o] as f64;
+                }
+            }
+        }
+    }
+
+    /// The old `box_v`, kept test-only: one column a task into a column-major
+    /// scratch, then a strided copy back.
+    #[allow(clippy::needless_range_loop)]
+    fn box_v_reference(src: &[f32], dst: &mut [f32], w: usize, h: usize, r: i64) {
+        let norm = 1.0 / (2.0 * r as f64 + 1.0);
+        let hi = h as i64;
+        let mut cols = vec![0f32; w * h];
+        for (x, col) in cols.chunks_mut(h).enumerate() {
+            let mut acc = 0.0f64;
+            for k in -r..=r {
+                acc += src[k.clamp(0, hi - 1) as usize * w + x] as f64;
+            }
+            for y in 0..h {
+                col[y] = (acc * norm) as f32;
+                let yi = y as i64;
+                let o = (yi - r).clamp(0, hi - 1) as usize;
+                let i = (yi + r + 1).clamp(0, hi - 1) as usize;
+                acc += src[i * w + x] as f64 - src[o * w + x] as f64;
+            }
+        }
+        for x in 0..w {
+            for y in 0..h {
+                dst[y * w + x] = cols[x * h + y];
+            }
+        }
+    }
+
+    /// A rough field with ties, sea-level steps and a wide value range, so a
+    /// rounding difference in the running sum would show: quantised noise
+    /// plus a ramp, from a fixed xorshift so the test is deterministic.
+    fn field(w: usize, h: usize, seed: u64) -> Vec<f32> {
+        let mut s = seed | 1;
+        (0..w * h)
+            .map(|i| {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                let q = ((s >> 40) % 64) as f32 / 64.0;
+                (i % w) as f32 * 0.37 - (i / w) as f32 * 0.11 + q * 5.0e3 + if s & 7 == 0 { 1.0e-3 } else { 0.0 }
+            })
+            .collect()
+    }
+
+    fn same_bits(a: &[f32], b: &[f32]) -> bool {
+        a.len() == b.len() && a.iter().zip(b).all(|(x, y)| x.to_bits() == y.to_bits())
+    }
+
+    /// Shapes that matter to the blocking: narrower than a block, exactly one
+    /// block, a ragged last block, a height below the radius, and a width
+    /// below it (the wrap's far path).
+    const SHAPES: [(usize, usize); 8] = [(1, 1), (5, 3), (15, 9), (16, 16), (17, 9), (33, 40), (64, 7), (97, 61)];
+
+    /// Protects: `box_v` (blocked) writes the old column-at-a-time `box_v`'s
+    /// bits on every shape and radius, including a last block narrower than 16
+    /// and radii past the grid's height. A mutant that sizes the last block as
+    /// a full one, or shares an accumulator between lanes, fails here.
+    #[test]
+    fn box_v_matches_the_column_at_a_time_form() {
+        for (si, &(w, h)) in SHAPES.iter().enumerate() {
+            let src = field(w, h, 0x9E37_79B9 + si as u64);
+            for r in [1i64, 2, 8, 20] {
+                let (mut a, mut b) = (vec![0f32; w * h], vec![0f32; w * h]);
+                box_v(&src, &mut a, w, h, r);
+                box_v_reference(&src, &mut b, w, h, r);
+                assert!(same_bits(&a, &b), "box_v differs at {w}x{h} r {r}");
+            }
+        }
+    }
+
+    /// Protects: `box_h` with the division-free wrap writes the old
+    /// expression's bits with wrap on and off, including a radius wider than
+    /// the row (the helper's far path). A mutant that moves either window end
+    /// by one column fails here.
+    #[test]
+    fn box_h_matches_the_division_form() {
+        for (si, &(w, h)) in SHAPES.iter().enumerate() {
+            let src = field(w, h, 0xC0FF_EE00 + si as u64);
+            for r in [1i64, 2, 8, 20] {
+                for wrap in [false, true] {
+                    let (mut a, mut b) = (vec![0f32; w * h], vec![0f32; w * h]);
+                    box_h(&src, &mut a, w, h, r, wrap);
+                    box_h_reference(&src, &mut b, w, r, wrap);
+                    assert!(same_bits(&a, &b), "box_h differs at {w}x{h} r {r} wrap {wrap}");
+                }
+            }
+        }
+    }
+
+    /// Protects: `gauss_blur` as a whole (three H+V passes, the radius
+    /// rounding, wrap on and off) equals the same three passes built from the
+    /// old two functions, which is the form the golden tests also hold it to.
+    #[test]
+    fn gauss_blur_matches_the_old_passes() {
+        for (si, &(w, h)) in SHAPES.iter().enumerate() {
+            let src = field(w, h, 0xABCD_0000 + si as u64);
+            for r in [1.0f64, 3.0, 12.0, 30.0] {
+                for wrap in [false, true] {
+                    let pr = js_round(r / 1.6).max(1.0) as i64;
+                    let mut a = src.clone();
+                    let mut b = vec![0f32; src.len()];
+                    for _ in 0..3 {
+                        box_h_reference(&a, &mut b, w, pr, wrap);
+                        box_v_reference(&b, &mut a, w, h, pr);
+                    }
+                    assert!(same_bits(&gauss_blur(&src, r, w, h, wrap), &a), "gauss_blur differs at {w}x{h} r {r} wrap {wrap}");
+                }
             }
         }
     }

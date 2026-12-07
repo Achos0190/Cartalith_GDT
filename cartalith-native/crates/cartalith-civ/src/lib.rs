@@ -611,7 +611,7 @@ fn wb_visit(
     basin_outlet: &mut Vec<usize>,
 ) {
     let nx = if world {
-        ((nx % gw) + gw) % gw
+        cartalith_jsmath::wrap_index(nx as i64, gw as i64) as isize
     } else {
         if nx < 0 || nx >= gw {
             return;
@@ -662,7 +662,7 @@ fn cc_visit(
     stack: &mut Vec<usize>,
 ) {
     let nx = if world {
-        ((nx % gw) + gw) % gw
+        cartalith_jsmath::wrap_index(nx as i64, gw as i64) as isize
     } else {
         if nx < 0 || nx >= gw {
             return;
@@ -7513,7 +7513,7 @@ pub(crate) fn road_dijkstra_multi(
                     continue;
                 }
                 let nx = if world {
-                    (((x + dx) % gw as isize) + gw as isize) % gw as isize
+                    cartalith_jsmath::wrap_index((x + dx) as i64, gw as i64) as isize
                 } else {
                     let v = x + dx;
                     if v < 0 || v >= gw as isize {

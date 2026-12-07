@@ -1078,3 +1078,55 @@ executable to `benchgen.exe`. Run from the evidence folder: `./run.sh r16k_cpu 1
 GPU on/off, then optional key substrings and mode, e.g. `./run.sh r16k_multi 16384 1 0 1 "7800,Radeon(TM)" split_tiles`),
 and `./run32.sh` for 32k. `python fits.py`, `python stagemem2.py <tag>` and `python tables.py <tags>` produce the tables above.
 Close down: every process this pass started was its own; the worktree and target were removed afterwards.
+
+
+## 14. Ruling JP landed: the blocked blur, the branch-light heap pop, the packed routing key (2026-12-07)
+
+**What and why.** The three exact speed-ups of `PERFORMANCE_TECHNIQUES_RESEARCH.md` section 3 (ranks 1 to 3, with rank 4's
+division-free wrap at the 14 hot sites of its `v1` list), built under Ruling JP at the owner's request ("I'd rather have
+the speedups now"); the output is bit-identical. Full method, gates, mutants and per-run load are in
+`cartalith-native/docs/evidence/perf-jp-landed-2026-12-07/README.md`; what was built is `STATUS.md` "Ruling JP landed".
+
+**Method.** Base tree `origin/main` `b5e8574d` (after Ruling JN). `base` and `new` are two release builds of
+`cartalith_godot`'s test binary (`lto = "fat"`, `codegen-units = 1`), run as `device_stage_bench` (`params::defaults()`,
+seed 12345, CPU path, 16 rayon threads, `SNAP_REPS=2 SNAP_WARM=1`), **five rounds, both frames, the two builds
+alternating in each round** (odd rounds base first), each run its own process, 5 s apart: 10 samples a build a frame.
+Region is 2048 x 1311 at 800 km, world 2048 x 1024 at 40 075 km. AMD Ryzen 7 9800X3D. **The machine was shared**: two
+foreign processes ran in round 1 and none in rounds 2 to 5, with the CPU read between 2 and 100 % around runs; the
+per-run `LOAD` lines are in the evidence folder. Digests, `base` against `new`, equal in all 5 runs of each frame and
+in six more configurations (seeds 777 and 4242, a 36-plate app world; both frames).
+
+**Stage benchmark (s, median (min..max)); same-round pairs are rounds of 5 where `new`'s round median is below `base`'s / both `new` samples are below both `base` samples.**
+
+| Frame | Stage | base | new | Change | Same-round pairs below / apart |
+|---|---|---|---|---|---|
+| region | Tectonics | 3.070 (2.785..4.098) | 2.373 (2.316..4.140) | -22.7 % | 4 / 2 |
+| | Erosion | 0.521 (0.500..0.647) | 0.456 (0.424..0.974) | -12.4 % | 4 / 4 |
+| | Climate | 1.074 (1.046..1.401) | 0.964 (0.948..1.538) | -10.2 % | 4 / 4 |
+| | terrain total | 5.826 (5.308..7.018) | 5.068 (4.577..6.721) | -13.0 % | 5 / 2 |
+| | civilisation | 3.051 (2.739..3.515) | 2.892 (2.618..3.888) | -5.2 % | 3 / 2 |
+| | **TOTAL** | 8.838 (8.046..10.218) | 7.954 (7.292..10.025) | **-10.0 %** | 4 / 2 |
+| world | Tectonics | 2.951 (2.568..3.554) | 2.071 (2.045..2.770) | -29.8 % | 5 / 5 |
+| | Erosion | 0.448 (0.408..0.901) | 0.323 (0.313..0.342) | -27.8 % | 5 / 5 |
+| | Climate | 0.921 (0.896..1.742) | 0.778 (0.769..1.057) | -15.5 % | 5 / 5 |
+| | terrain total | 5.286 (4.695..6.528) | 3.902 (3.873..5.052) | -26.2 % | 5 / 5 |
+| | civilisation | 2.940 (2.880..4.198) | 2.820 (2.770..3.387) | -4.1 % | 3 / 3 |
+| | **TOTAL** | 8.326 (7.595..10.726) | 6.793 (6.680..8.439) | **-18.4 %** | 5 / 5 |
+
+World: established on the same-round rule (the pooled ranges still overlap through a few slow `base` samples). Region:
+likely, not established. Civilisation: not established. The other stages are in the evidence folder.
+
+**Micro-benchmarks (ms, median (min..max), 9 reps, two passes A / B, old and new copied verbatim into one scratch process and interleaved; every output bit-identical).**
+
+| Loop | Frame | Old | New | Change |
+|---|---|---|---|---|
+| Stream-power fill (`stream_power_routing`: wrap and `MinHeap::pop`) | world | 194.1 (191.3..199.4) / 193.5 (190.8..207.0) | 133.5 (132.9..134.6) / 133.6 (131.2..135.9) | -31.2 % / -31.0 % |
+| same | region | 219.3 (217.0..225.3) / 223.5 (218.3..271.1) | 179.8 (177.6..180.9) / 191.6 (178.8..230.4) | -18.0 % / -14.3 % |
+| Routing surface (`build_routing_surface_with`: packed key and wrap) | world | 86.7 (86.0..89.1) / 88.8 (88.1..90.6) | 63.6 (63.1..64.3) / 65.4 (64.0..66.1) | -26.6 % / -26.3 % |
+| same | region | 107.6 (107.2..108.4) / 108.8 (106.5..118.6) | 89.3 (88.3..89.8) / 89.8 (88.8..91.0) | -17.0 % / -17.4 % |
+| Gaussian blur 3 x (H+V), radius 12 (`gauss_blur`: blocked `box_v`, `box_h` wrap) | world | 38.8 (37.8..39.8) / 40.0 (38.0..40.2) | 5.2 (4.7..5.5) / 5.1 (4.9..5.6) | -86.7 % / -87.2 % |
+| same | region | 47.6 (46.6..49.0) / 48.0 (47.5..49.9) | 6.1 (5.6..6.2) / 5.9 (5.8..6.1) | -87.2 % / -87.6 % |
+
+The micro input is a synthetic 6-octave fBm (a proxy, not the tectonic field). **Not measured:** the OnePlus 6T and Pad 3
+(where division costs more and caches are smaller; the research expected a larger gain, which is an expectation), and a
+profile of the terrain gain's split between the blur and the heap.

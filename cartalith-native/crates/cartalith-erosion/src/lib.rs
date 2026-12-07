@@ -547,7 +547,14 @@ impl MinHeap {
     /// entry being sifted, which a swap would have carried along), so every
     /// entry ends in the slot the swap form leaves it in, with fewer writes.
     /// `minheap_matches_the_swap_form_pop_for_pop` holds it to the swap form.
+    ///
+    /// **A priority must never be NaN** (Ruling JP): [`MinHeap::pop`]'s
+    /// branch-light sift is the old sift's choice only for NaN-free
+    /// priorities, so a debug build refuses one here, at the place it enters,
+    /// rather than letting a release build pick another slot silently. The
+    /// fill pushes terrain heights, which the engine never lets go NaN.
     pub(crate) fn push(&mut self, prio: f32, val: i32) {
+        debug_assert!(!prio.is_nan(), "MinHeap::push of a NaN priority (value {val})");
         let mut i = self.len;
         self.len += 1;
         while i > 0 {
@@ -562,13 +569,27 @@ impl MinHeap {
     }
 
     /// Removes and returns the minimum-priority value: takes the last entry
-    /// as the one to sift, shrinks `len`, then sifts it down from the root by
-    /// picking the smaller child at each step -- the same left-child-first,
-    /// then-right-child comparison order as the JS `MinHeap.pop`, which is
-    /// what makes the fill order (and therefore lake shape) reproducible. A
-    /// moving hole, as in [`MinHeap::push`]: each child is compared with the
-    /// sifted entry's priority, exactly as the swap form compares it with
-    /// the slot the entry currently occupies.
+    /// as the one to sift, shrinks `len`, then sifts it down from the root,
+    /// moving the smaller child up while it is strictly below the sifted
+    /// entry. Ties keep the left child (strict `<` on the right), which is
+    /// the tie order of the JS `MinHeap.pop`, and what makes the fill order
+    /// (and therefore lake shape) reproducible. A moving hole, as in
+    /// [`MinHeap::push`].
+    ///
+    /// **Branch-light (Ruling JP, `PERFORMANCE_TECHNIQUES_RESEARCH.md`
+    /// sections 6.4 and 7.2).** The previous form made two data-dependent
+    /// branches a level (is the left child below the sifted entry, then is the
+    /// right below the smaller so far), and a sift of random priorities
+    /// mispredicts about half of them. This form picks the smaller child with
+    /// a compare that compiles to a select, then makes one branch a level. For
+    /// priorities that are not NaN the two choose the same slot in every
+    /// case: when `e[l] < x` both take the right child exactly when
+    /// `e[r] < e[l]`; when `e[l] >= x` both move to the right exactly when
+    /// `e[r] < x`, which forces `e[r] < e[l]`, and both stop otherwise.
+    /// **With a NaN they can differ**, which is why [`MinHeap::push`] refuses
+    /// one in a debug build. `minheap_matches_the_previous_pop_for_pop` holds
+    /// it to the previous form and `minheap_matches_the_swap_form_pop_for_pop`
+    /// to the reference's.
     /// Must never be called on an empty heap (indexes `e[0]`
     /// unconditionally); callers guard with [`MinHeap::size`].
     pub(crate) fn pop(&mut self) -> i32 {
@@ -577,26 +598,22 @@ impl MinHeap {
         let last = self.len;
         if last > 0 {
             let x = self.e[last];
+            let e = &mut self.e[..last];
             let mut i = 0usize;
             loop {
                 let l = 2 * i + 1;
-                let r = 2 * i + 2;
-                let mut s = i;
-                let mut sp = x.0;
-                if l < last && self.e[l].0 < sp {
-                    s = l;
-                    sp = self.e[l].0;
-                }
-                if r < last && self.e[r].0 < sp {
-                    s = r;
-                }
-                if s == i {
+                if l >= last {
                     break;
                 }
-                self.e[i] = self.e[s];
-                i = s;
+                let r = l + 1;
+                let c = if r < last { l + usize::from(e[r].0 < e[l].0) } else { l };
+                if e[c].0 >= x.0 {
+                    break;
+                }
+                e[i] = e[c];
+                i = c;
             }
-            self.e[i] = x;
+            e[i] = x;
         }
         rv
     }
@@ -1230,7 +1247,7 @@ fn mfd_area_scatter_serial(area: &mut [f32], order: &[i32], filled: &[f32], w: u
                 let mut nx = x + dx;
                 let ny = y + dy;
                 if wrap {
-                    nx = ((nx % w as i64) + w as i64) % w as i64;
+                    nx = cartalith_jsmath::wrap_index(nx, w as i64);
                 } else if nx < 0 || nx >= w as i64 {
                     continue;
                 }
@@ -1253,7 +1270,7 @@ fn mfd_area_scatter_serial(area: &mut [f32], order: &[i32], filled: &[f32], w: u
                     let mut nx = x + dx;
                     let ny = y + dy;
                     if wrap {
-                        nx = ((nx % w as i64) + w as i64) % w as i64;
+                        nx = cartalith_jsmath::wrap_index(nx, w as i64);
                     } else if nx < 0 || nx >= w as i64 {
                         continue;
                     }
@@ -1308,7 +1325,7 @@ fn mfd_area_scatter_blocked(
                     let mut nx = x + dx;
                     let ny = y + dy;
                     if wrap {
-                        nx = ((nx % w as i64) + w as i64) % w as i64;
+                        nx = cartalith_jsmath::wrap_index(nx, w as i64);
                     } else if nx < 0 || nx >= w as i64 {
                         continue;
                     }
@@ -1653,7 +1670,7 @@ fn stream_power_routing(
                 let mut nx = x + dx;
                 let ny = y + dy;
                 if wrap {
-                    nx = ((nx % w as i64) + w as i64) % w as i64;
+                    nx = cartalith_jsmath::wrap_index(nx, w as i64);
                 } else if nx < 0 || nx >= w as i64 {
                     continue;
                 }
@@ -1699,7 +1716,7 @@ fn stream_power_routing(
                 let mut nx = x + dx;
                 let ny = y + dy;
                 if wrap {
-                    nx = ((nx % w as i64) + w as i64) % w as i64;
+                    nx = cartalith_jsmath::wrap_index(nx, w as i64);
                 } else if nx < 0 || nx >= w as i64 {
                     continue;
                 }
@@ -2094,6 +2111,88 @@ mod minheap_tests {
             }
             rv
         }
+    }
+
+    /// The hole-sift `pop` as it stood before Ruling JP (two branches a
+    /// level), kept test-only as the old implementation for
+    /// `minheap_matches_the_previous_pop_for_pop`.
+    fn pop_previous(h: &mut MinHeap) -> i32 {
+        let rv = h.e[0].1;
+        h.len -= 1;
+        let last = h.len;
+        if last > 0 {
+            let x = h.e[last];
+            let mut i = 0usize;
+            loop {
+                let l = 2 * i + 1;
+                let r = 2 * i + 2;
+                let mut s = i;
+                let mut sp = x.0;
+                if l < last && h.e[l].0 < sp {
+                    s = l;
+                    sp = h.e[l].0;
+                }
+                if r < last && h.e[r].0 < sp {
+                    s = r;
+                }
+                if s == i {
+                    break;
+                }
+                h.e[i] = h.e[s];
+                i = s;
+            }
+            h.e[i] = x;
+        }
+        rv
+    }
+
+    /// Protects: the branch-light `pop` removes the same value as the
+    /// previous two-branch `pop` and leaves the **whole heap array** the
+    /// same (entries compared slot for slot, not just the popped values), on
+    /// random priorities with heavy ties (eight levels), with `-0.0` and
+    /// `+0.0` both present (equal under `<`, distinct in bits), infinities,
+    /// and heaps whose last parent has one child. A mutant that takes the
+    /// right child on a tie (`<=`) or stops on `>` instead of `>=` fails.
+    #[test]
+    fn minheap_matches_the_previous_pop_for_pop() {
+        let mut r = Mulberry32::new(11);
+        for levels in [3.0f64, 8.0, 1000.0] {
+            let cap = 600;
+            let mut a = MinHeap::new(cap);
+            let mut b = MinHeap::new(cap);
+            let mut next = 0i32;
+            for step in 0..6_000 {
+                if a.size() < cap && (a.size() == 0 || r.next_f64() < 0.55) {
+                    let q = (r.next_f64() * levels).floor() / levels;
+                    let prio = match step % 97 {
+                        0 => f32::INFINITY,
+                        1 => -0.0,
+                        2 => 0.0,
+                        _ => q as f32,
+                    };
+                    a.push(prio, next);
+                    b.push(prio, next);
+                    next += 1;
+                } else {
+                    assert_eq!(a.pop(), pop_previous(&mut b), "step {step} levels {levels}");
+                }
+                assert_eq!(a.size(), b.len);
+                assert!(
+                    a.e[..a.len].iter().zip(&b.e[..b.len]).all(|(x, y)| x.0.to_bits() == y.0.to_bits() && x.1 == y.1),
+                    "heap arrays differ at step {step} levels {levels}"
+                );
+            }
+        }
+    }
+
+    /// Protects: a NaN priority is refused at `push` in a debug build, the
+    /// guard `pop`'s branch-light sift depends on. A mutant that drops the
+    /// `debug_assert!` fails here.
+    #[cfg(debug_assertions)]
+    #[test]
+    #[should_panic(expected = "NaN priority")]
+    fn minheap_push_refuses_a_nan_priority() {
+        MinHeap::new(2).push(f32::NAN, 0);
     }
 
     /// Protects: the hole-sift, paired-array heap pops values in exactly the

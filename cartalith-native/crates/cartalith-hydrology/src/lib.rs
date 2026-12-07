@@ -336,6 +336,18 @@ fn next_up_by(v: f32, k: u32) -> f32 {
 /// raises 577 to 1 991 cells Breadth leaves at their terrain and Breadth none
 /// that Floor leaves, and 0.056 to 0.090 % of land cells drain to another seed.
 ///
+/// **The `open` queue holds one packed `u64` a cell** (Ruling JP,
+/// `PERFORMANCE_TECHNIQUES_RESEARCH.md` sections 6.2 and 7.2): the order key
+/// in the high 32 bits, the cell index in the low 32. `(key << 32) | index`
+/// orders exactly as the pair `(key, index)` did (the key is compared first,
+/// then the index, for every key and index below 2^32, which the grid sizes
+/// this port offers stay under), so the heap makes the same comparisons and
+/// pops the same cell sequence; it is one 8-byte compare instead of a
+/// two-field one, and the heap's entries are half the size. A pit-queue
+/// comparison reads the key back with `>> 32`. `routing_surface_tests` holds
+/// the whole surface to the previous form on noisy fields, both tilts, wrapped
+/// and not.
+///
 /// **Must never** lower a cell, change a cell no fill reaches (a cell more
 /// than a tilt step above every raised cell beside it when the fill comes to
 /// it, which on a field with nothing enclosed is every cell: those come back
@@ -374,7 +386,7 @@ pub fn build_routing_surface_with(field: &[f32], gw: usize, gh: usize, sea: f64,
                 }
                 let mut nx = x + dx;
                 if world {
-                    nx = nx.rem_euclid(gw as i64);
+                    nx = cartalith_jsmath::wrap_index(nx, gw as i64);
                 } else if nx < 0 || nx >= gw as i64 {
                     continue;
                 }
@@ -396,12 +408,14 @@ pub fn build_routing_surface_with(field: &[f32], gw: usize, gh: usize, sea: f64,
         *c = (field[i] as f64) < sea || y == 0 || y + 1 == gh || (!world && (x == 0 || x + 1 == gw));
     }
     let mut nb = [0usize; 8];
-    let mut open: BinaryHeap<Reverse<(u32, u32)>> = BinaryHeap::new();
+    let mut open: BinaryHeap<Reverse<u64>> = BinaryHeap::new();
+    // See the function's doc: one comparison orders (key, index) as the pair did.
+    let pack = |k: u32, i: u32| -> u64 { ((k as u64) << 32) | i as u64 };
     for i in 0..n {
         if closed[i] {
             let k = neighbours(i, &mut nb);
             if nb[..k].iter().any(|&j| !closed[j]) {
-                open.push(Reverse((key(surf[i]), i as u32)));
+                open.push(Reverse(pack(key(surf[i]), i as u32)));
             }
         }
     }
@@ -418,9 +432,9 @@ pub fn build_routing_surface_with(field: &[f32], gw: usize, gh: usize, sea: f64,
             // RichDEM's tie rule: an open cell at exactly the pit front's
             // height goes first, so a flat that meets unraised ground of the
             // same height drains into it rather than being raised over it.
-            (Some(p), Some(Reverse((k, o)))) if k == key(surf[p as usize]) => {
+            (Some(p), Some(Reverse(top))) if (top >> 32) as u32 == key(surf[p as usize]) => {
                 open.pop();
-                o
+                top as u32
             }
             (Some(p), _) => {
                 if floor {
@@ -430,9 +444,9 @@ pub fn build_routing_surface_with(field: &[f32], gw: usize, gh: usize, sea: f64,
                 }
                 p
             }
-            (None, Some(Reverse((_, o)))) => {
+            (None, Some(Reverse(top))) => {
                 open.pop();
-                o
+                top as u32
             }
             (None, None) => break,
         } as usize;
@@ -448,7 +462,7 @@ pub fn build_routing_surface_with(field: &[f32], gw: usize, gh: usize, sea: f64,
                     surf[j] = up;
                     pit.push_back(j as u32);
                 } else {
-                    open.push(Reverse((key(surf[j]), j as u32)));
+                    open.push(Reverse(pack(key(surf[j]), j as u32)));
                 }
             }
         } else {
@@ -465,7 +479,7 @@ pub fn build_routing_surface_with(field: &[f32], gw: usize, gh: usize, sea: f64,
                     surf[j] = up;
                     floor_pit.push(Reverse((key(field[j]), key(up), j as u32)));
                 } else {
-                    open.push(Reverse((key(surf[j]), j as u32)));
+                    open.push(Reverse(pack(key(surf[j]), j as u32)));
                 }
             }
         }
@@ -623,7 +637,7 @@ pub(crate) fn d8_receiver(field: &[f32], gw: usize, gh: usize, i: usize, world: 
             let mut nx = x + dx;
             let ny = y + dy;
             if world {
-                nx = ((nx % gw as i64) + gw as i64) % gw as i64;
+                nx = cartalith_jsmath::wrap_index(nx, gw as i64);
             } else if nx < 0 || nx >= gw as i64 {
                 continue;
             }
@@ -1088,7 +1102,7 @@ pub(crate) fn build_channels_core(
                         let mut nx = x as i64 + dx;
                         let ny = y as i64 + dy;
                         if wrap {
-                            nx = ((nx % w as i64) + w as i64) % w as i64;
+                            nx = cartalith_jsmath::wrap_index(nx, w as i64);
                         } else if nx < 0 || nx >= w as i64 {
                             continue;
                         }
@@ -5957,5 +5971,214 @@ mod tests {
         let b = plan.bridge[2].expect("the lighter run arrives");
         assert!(plan.extension[1].contains(&b) || b.1 > 13.0, "and the lighter run's join is on that extension, not a second line down to the trunk: {b:?}");
         assert!(plan.extension[2].len() < 7, "it stopped at the first claimed cell within reach");
+    }
+}
+
+/// Tests that the packed-key routing surface and the division-free wrap are
+/// the previous implementation's output bit for bit (Ruling JP).
+#[cfg(test)]
+mod routing_surface_tests {
+    use super::*;
+
+    /// The routing surface exactly as it stood before Ruling JP: the `open`
+    /// queue a `(u32, u32)` pair, the wrap `rem_euclid`. Kept test-only as the
+    /// old implementation; the body below is a verbatim copy of it.
+    fn build_routing_surface_with_reference(field: &[f32], gw: usize, gh: usize, sea: f64, world: bool, tilt: FillTilt) -> Vec<f32> {
+        use std::cmp::Reverse;
+        use std::collections::{BinaryHeap, VecDeque};
+
+        let n = gw * gh;
+        let mut surf = field[..n].to_vec();
+        if n == 0 {
+            return surf;
+        }
+        let key = |v: f32| -> u32 {
+            let mut b = v.to_bits();
+            if b == 0x8000_0000 {
+                b = 0;
+            }
+            if b & 0x8000_0000 != 0 { !b } else { b | 0x8000_0000 }
+        };
+        // Up to eight neighbours of `i`, `x` wrapping under `world`; returns the count.
+        let neighbours = |i: usize, out: &mut [usize; 8]| -> usize {
+            let (x, y) = ((i % gw) as i64, (i / gw) as i64);
+            let mut k = 0;
+            for dy in -1i64..=1 {
+                let ny = y + dy;
+                if ny < 0 || ny >= gh as i64 {
+                    continue;
+                }
+                for dx in -1i64..=1 {
+                    if dx == 0 && dy == 0 {
+                        continue;
+                    }
+                    let mut nx = x + dx;
+                    if world {
+                        nx = nx.rem_euclid(gw as i64);
+                    } else if nx < 0 || nx >= gw as i64 {
+                        continue;
+                    }
+                    let j = (ny * gw as i64 + nx) as usize;
+                    // A 1- or 2-wide wrapped grid reaches a cell through both
+                    // sides; visiting it twice is harmless, but never itself.
+                    if j != i {
+                        out[k] = j;
+                        k += 1;
+                    }
+                }
+            }
+            k
+        };
+
+        let mut closed = vec![false; n];
+        for (i, c) in closed.iter_mut().enumerate() {
+            let (x, y) = (i % gw, i / gw);
+            *c = (field[i] as f64) < sea || y == 0 || y + 1 == gh || (!world && (x == 0 || x + 1 == gw));
+        }
+        let mut nb = [0usize; 8];
+        let mut open: BinaryHeap<Reverse<(u32, u32)>> = BinaryHeap::new();
+        for i in 0..n {
+            if closed[i] {
+                let k = neighbours(i, &mut nb);
+                if nb[..k].iter().any(|&j| !closed[j]) {
+                    open.push(Reverse((key(surf[i]), i as u32)));
+                }
+            }
+        }
+
+        // Breadth's first-in-first-out pit queue, or Floor's pit queue ordered by
+        // (terrain height, raised height, index) -- the terrain height read from
+        // `field`, which raising never touches. Only the tilt's own one is used.
+        let floor = tilt == FillTilt::Floor;
+        let mut pit: VecDeque<u32> = VecDeque::new();
+        let mut floor_pit: BinaryHeap<Reverse<(u32, u32, u32)>> = BinaryHeap::new();
+        loop {
+            let front = if floor { floor_pit.peek().map(|&Reverse((_, _, p))| p) } else { pit.front().copied() };
+            let c = match (front, open.peek().copied()) {
+                // RichDEM's tie rule: an open cell at exactly the pit front's
+                // height goes first, so a flat that meets unraised ground of the
+                // same height drains into it rather than being raised over it.
+                (Some(p), Some(Reverse((k, o)))) if k == key(surf[p as usize]) => {
+                    open.pop();
+                    o
+                }
+                (Some(p), _) => {
+                    if floor {
+                        floor_pit.pop();
+                    } else {
+                        pit.pop_front();
+                    }
+                    p
+                }
+                (None, Some(Reverse((_, o)))) => {
+                    open.pop();
+                    o
+                }
+                (None, None) => break,
+            } as usize;
+            let k = neighbours(c, &mut nb);
+            if !floor {
+                let up = surf[c].next_up();
+                for &j in &nb[..k] {
+                    if closed[j] {
+                        continue;
+                    }
+                    closed[j] = true;
+                    if surf[j] <= up {
+                        surf[j] = up;
+                        pit.push_back(j as u32);
+                    } else {
+                        open.push(Reverse((key(surf[j]), j as u32)));
+                    }
+                }
+            } else {
+                let (up_orth, up_diag) = (next_up_by(surf[c], FLOOR_TILT_ORTH_ULPS), next_up_by(surf[c], FLOOR_TILT_DIAG_ULPS));
+                for &j in &nb[..k] {
+                    if closed[j] {
+                        continue;
+                    }
+                    closed[j] = true;
+                    // Diagonal when both coordinates differ (on a wrapped grid the
+                    // seam's x step is still a different column).
+                    let up = if j % gw != c % gw && j / gw != c / gw { up_diag } else { up_orth };
+                    if surf[j] <= up {
+                        surf[j] = up;
+                        floor_pit.push(Reverse((key(field[j]), key(up), j as u32)));
+                    } else {
+                        open.push(Reverse((key(surf[j]), j as u32)));
+                    }
+                }
+            }
+        }
+        surf
+    }
+
+    /// A noisy field with pits, flats (eight height levels), a sea and a
+    /// ridge, so the fill meets ties, raises, and cells at the open queue's
+    /// equal-key tie rule. Deterministic from the seed.
+    fn field(w: usize, h: usize, seed: u32) -> Vec<f32> {
+        let mut s = seed as u64 | 1;
+        (0..w * h)
+            .map(|i| {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                let x = (i % w) as f32;
+                let q = ((s >> 41) % 8) as f32 / 8.0;
+                0.3 + 0.2 * (x * 0.9).sin() + q * 0.4 + (i / w) as f32 * 0.002
+            })
+            .collect()
+    }
+
+    /// A field of a few coarse levels whose cells sit 0, 1 or 2 `f32` steps
+    /// above their level, so a cell the fill raises to `next_up` of its
+    /// neighbour lands **exactly** on the height of an unraised cell in the
+    /// open queue: the equal-key case RichDEM's tie rule (and the packed
+    /// key's `>> 32` read of it) exists for. The smooth `field` above almost
+    /// never makes that tie.
+    fn field_ulp(w: usize, h: usize, seed: u32) -> Vec<f32> {
+        let mut s = seed as u64 | 1;
+        (0..w * h)
+            .map(|i| {
+                s ^= s << 13;
+                s ^= s >> 7;
+                s ^= s << 17;
+                let level = 0.3 + ((s >> 40) % 3) as f32 * 0.1 + (i / w) as f32 * 0.0;
+                f32::from_bits(level.to_bits() + ((s >> 20) % 3) as u32)
+            })
+            .collect()
+    }
+
+    /// Protects: `build_routing_surface_with` returns the previous form's
+    /// surface bit for bit, for both tilts, wrapped and not, on shapes that
+    /// include 1- and 2-wide grids (a wrapped step reaches a cell through
+    /// both sides) and a wide one. A mutant that packs the index above the
+    /// key, drops the `>> 32` of the tie rule, or moves the wrap by one
+    /// column fails here.
+    #[test]
+    fn the_packed_key_surface_matches_the_pair_key_surface() {
+        let mut nonflat = 0;
+        for (si, &(w, h)) in [(1usize, 9usize), (2, 9), (3, 3), (17, 11), (64, 33), (97, 61)].iter().enumerate() {
+            // 40 more tie-rich seeds a shape: the equal-key case is rare per field.
+            let tie_rich = (0..40u32).map(|k| field_ulp(w, h, 0x7E57_0000 + k * 101 + si as u32));
+            for f in [field(w, h, 0x1234_5678 + si as u32 * 977), field_ulp(w, h, 0x0BAD_CAFE + si as u32 * 31)].into_iter().chain(tie_rich) {
+                for world in [false, true] {
+                    for tilt in [FillTilt::Breadth, FillTilt::Floor] {
+                        for sea in [0.0, 0.45] {
+                            let new = build_routing_surface_with(&f, w, h, sea, world, tilt);
+                            let old = build_routing_surface_with_reference(&f, w, h, sea, world, tilt);
+                            assert!(
+                                new.iter().zip(&old).all(|(a, b)| a.to_bits() == b.to_bits()),
+                                "surface differs at {w}x{h} world {world} sea {sea}"
+                            );
+                            if new.iter().zip(&f).any(|(a, b)| a.to_bits() != b.to_bits()) {
+                                nonflat += 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        assert!(nonflat > 10, "the fixtures must make the fill raise cells ({nonflat} did)");
     }
 }

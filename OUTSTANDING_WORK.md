@@ -108,7 +108,6 @@ None open.
 - 16k/32k: 32k not completed (commit limit); the unbroken-out 150 s of Tectonics; GPU at 32k (2 GiB limit). `PERFORMANCE_BENCHMARKS.md` §13.
 - Stream power on GPU: SP-G0 measure first. `GPU_STREAM_POWER_SCOPE.md`. **[after refactor]**
 - `build_water_bodies` on GPU (large, research). `GPU_LAYER_INTEGRATION_SCOPE.md`. **[after refactor]**
-- Low-level exact speed-ups, measured on the PC with the digest unchanged (blocked `box_v`, branch-light erosion `MinHeap::pop`, division-free wrap, packed routing-surface key): owner to choose when (before the refactor, or per family in R3); first a `profiling` Cargo profile and an idle-machine and 6T rerun. `PERFORMANCE_TECHNIQUES_RESEARCH.md` §3, §8.
 - Tiled GPU compute beyond `gpu_warp`'s band split. `HARDWARE_ACCELERATION.md` §18.
 - Multi-GPU "Split tiles": nothing left to split since Ruling EZ item 3 moved the domain warp to the CPU; a mode needs a stage that splits. Was a disabled `Preferences ▸ Multi-GPU mode` radio until IA-3 (Q5; its id `ID_LIST_GPU_MODE + 1` stays reserved). `menus.gd::_build_gpu_mode_menu`.
 - Multi-GPU "Alternate frames": not built (only the 3D view could use it). Was a disabled radio until IA-3 (Q5; `ID_LIST_GPU_MODE + 2` reserved). `menus.gd::_build_gpu_mode_menu`.

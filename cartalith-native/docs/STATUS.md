@@ -887,6 +887,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   result is vetted; device reuse with explicit device-loss handling (Ruling Y). Serial stages parallelised bit-identically;
   release builds use LTO; generation may freeze the main thread, zoom and sharpen must be fast (Ruling BP). The previous
   world is freed before the next (`release_world`).
+- **Three exact speed-ups are in (Ruling JP, 2026-12-07):** the blocked `cartalith_terrain::box_v`, the branch-light
+  `cartalith_erosion::MinHeap::pop` and the packed `u64` key of `cartalith_hydrology::build_routing_surface_with`, with the
+  division-free wrap (`cartalith_jsmath::wrap_index`) at 14 hot sites; output bit-identical. See "Ruling JP landed" below.
 - Measured figures live in `PERFORMANCE_BENCHMARKS.md` (16k on the PC, Pad 3 and 6T timing); the open rows (the serial
   floor, 32k, SP-G0, `build_water_bodies` on GPU, the zoom residual) are in `OUTSTANDING_WORK.md`.
 - History: `archive/STATUS_2026-11-29.md` (GPU, CPU multithreading and memory groups).
@@ -909,6 +912,29 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling JP landed: the three exact speed-ups (2026-12-07)
+
+- **Built, no switch** (output is bit-identical, so §7p does not apply). `cartalith_terrain::box_v` runs 16 adjacent
+  columns a task (`BOX_V_BLOCK`), each column keeping its own `f64` running sum in the old order, and `box_h`'s wraps are
+  division-free, so `gauss_blur` is about 8x faster (micro: 38.8 -> 5.2 ms world, 47.6 -> 6.1 ms region at 2048 wide).
+  `cartalith_erosion::MinHeap::pop` picks the smaller child by a select and branches once a level (`push` refuses a NaN
+  priority in a debug build: the guard the branch-light sift needs). `cartalith_hydrology::build_routing_surface_with`
+  keeps its `open` queue as one packed `u64` `(key << 32) | index`. `cartalith_jsmath::wrap_index` replaces
+  `((nx % w) + w) % w` and `rem_euclid` at 14 hot sites in `-erosion`, `-hydrology` and `-civ` (the research's `v1`
+  list; `road_dijkstra_at_head` untouched).
+- **Gates, all held.** `device_stage_bench` digests `base` against `new` on the same tree (`b5e8574d`, after Ruling JN):
+  equal in region and world, 5 runs each, and in six more configurations (seeds 777, 4242 and a 36-plate "app" world,
+  both frames). `cargo test --workspace --no-fail-fast`: 0 failed; the 12 ignored `fh_r2_baseline::`/`g1_baseline::`
+  tests pass. One equality test a change against the old form kept test-only (`blur_tests::*`,
+  `minheap_matches_the_previous_pop_for_pop`, `routing_surface_tests::*`, `test_wrap_index_equals_the_division_form`);
+  24 mutants (one literal each, plus each of the 14 wrap sites), all killed, control green. The routing test needed
+  tie-rich fixtures: the first one let the equal-height tie-rule mutant survive.
+- **Measured on the PC, shared machine** (`evidence/perf-jp-landed-2026-12-07/README.md`, five interleaved rounds):
+  terrain stages **-13.0 %** (region 2048 x 1311, 5.826 -> 5.068 s) and **-26.2 %** (world 2048 x 1024, 5.286 -> 3.902 s);
+  whole generation **-10.0 %** (8.838 -> 7.954 s) and **-18.4 %** (8.326 -> 6.793 s). World: all five same-round pairs
+  apart; region: likely, not established (pooled ranges overlap). Civilisation -4 to -5 %, not established. The 6T and
+  the Pad 3 are not measured. Figures in `PERFORMANCE_BENCHMARKS.md` section 14.
 
 ### Ruling JN: a shallow pool fills as far as its inflow pays (2026-12-07)
 

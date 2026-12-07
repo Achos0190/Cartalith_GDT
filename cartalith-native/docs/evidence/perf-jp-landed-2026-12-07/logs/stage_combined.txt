@@ -1,0 +1,36 @@
+== region
+  digests base: 5 runs-reps, distinct: ['DIGEST terrain=9b2a4a8a45c5dba0 civ=b9af87aad3fc9260 settlements=47 ways=65']
+  digests new: 5 runs-reps, distinct: ['DIGEST terrain=9b2a4a8a45c5dba0 civ=b9af87aad3fc9260 settlements=47 ways=65']
+  stage                  base med (min..max)            new med (min..max)                change  same-round: below / apart / rounds
+  Tectonics                3.070 (2.785..4.098)          2.373 (2.316..4.140)        -22.7 %   4 / 2 / 5
+  Volcanism & impacts      0.798 (0.770..1.245)          0.736 (0.700..1.049)         -7.7 %   4 / 3 / 5
+  Erosion                  0.521 (0.500..0.647)          0.456 (0.424..0.974)        -12.4 %   4 / 4 / 5
+  Hydrology                0.185 (0.174..0.246)          0.171 (0.167..0.240)         -7.6 %   5 / 3 / 5
+  Climate                  1.074 (1.046..1.401)          0.964 (0.948..1.538)        -10.2 %   4 / 4 / 5
+  -- terrain total         5.826 (5.308..7.018)          5.068 (4.577..6.721)        -13.0 %   5 / 2 / 5
+  -- civilisation          3.051 (2.739..3.515)          2.892 (2.618..3.888)         -5.2 %   3 / 2 / 5
+  TOTAL                    8.838 (8.046..10.218)          7.954 (7.292..10.025)        -10.0 %   4 / 2 / 5
+  load (procs, cpu %) per run, before/after:
+    r1 base: procs=2 cpu_pct=39 -> procs=2 cpu_pct=59 | new: procs=2 cpu_pct=12 -> procs=2 cpu_pct=74
+    r2 base: procs=0 cpu_pct=17 -> procs=0 cpu_pct=5 | new: procs=2 cpu_pct=28 -> procs=0 cpu_pct=3
+    r3 base: procs=0 cpu_pct=57 -> procs=0 cpu_pct=65 | new: procs=0 cpu_pct=37 -> procs=0 cpu_pct=62
+    r4 base: procs=0 cpu_pct=12 -> procs=0 cpu_pct=2 | new: procs=0 cpu_pct=51 -> procs=0 cpu_pct=3
+    r5 base: procs=0 cpu_pct=3 -> procs=0 cpu_pct=22 | new: procs=0 cpu_pct=11 -> procs=0 cpu_pct=38
+== world
+  digests base: 5 runs-reps, distinct: ['DIGEST terrain=8291e2d4492fe203 civ=f939826c6b330d52 settlements=49 ways=75']
+  digests new: 5 runs-reps, distinct: ['DIGEST terrain=8291e2d4492fe203 civ=f939826c6b330d52 settlements=49 ways=75']
+  stage                  base med (min..max)            new med (min..max)                change  same-round: below / apart / rounds
+  Tectonics                2.951 (2.568..3.554)          2.071 (2.045..2.770)        -29.8 %   5 / 5 / 5
+  Volcanism & impacts      0.657 (0.626..1.207)          0.567 (0.553..0.678)        -13.6 %   5 / 5 / 5
+  Erosion                  0.448 (0.408..0.901)          0.323 (0.313..0.342)        -27.8 %   5 / 5 / 5
+  Hydrology                0.193 (0.180..0.332)          0.170 (0.165..0.217)        -11.8 %   5 / 4 / 5
+  Climate                  0.921 (0.896..1.742)          0.778 (0.769..1.057)        -15.5 %   5 / 5 / 5
+  -- terrain total         5.286 (4.695..6.528)          3.902 (3.873..5.052)        -26.2 %   5 / 5 / 5
+  -- civilisation          2.940 (2.880..4.198)          2.820 (2.770..3.387)         -4.1 %   3 / 3 / 5
+  TOTAL                    8.326 (7.595..10.726)          6.793 (6.680..8.439)        -18.4 %   5 / 5 / 5
+  load (procs, cpu %) per run, before/after:
+    r1 base: procs=2 cpu_pct=24 -> procs=2 cpu_pct=100 | new: procs=2 cpu_pct=66 -> procs=2 cpu_pct=5
+    r2 base: procs=0 cpu_pct=15 -> procs=0 cpu_pct=26 | new: procs=0 cpu_pct=7 -> procs=0 cpu_pct=8
+    r3 base: procs=0 cpu_pct=42 -> procs=0 cpu_pct=83 | new: procs=0 cpu_pct=87 -> procs=0 cpu_pct=8
+    r4 base: procs=0 cpu_pct=6 -> procs=0 cpu_pct=37 | new: procs=0 cpu_pct=7 -> procs=0 cpu_pct=4
+    r5 base: procs=0 cpu_pct=3 -> procs=0 cpu_pct=6 | new: procs=0 cpu_pct=3 -> procs=0 cpu_pct=13

@@ -454,6 +454,42 @@ pub fn u8_clamped(v: f64) -> u8 {
 }
 
 
+/// `v` brought into `0..w` by adding or subtracting `w` instead of dividing:
+/// the same integer as `((v % w) + w) % w` and `v.rem_euclid(w)` for every
+/// `v` and every `w >= 1`, with no division on the paths a grid walk takes.
+///
+/// **Why it exists.** `PERFORMANCE_TECHNIQUES_RESEARCH.md` section 6.1 and
+/// Ruling JP (2026-12-07): the east-west wrap of a neighbour walk was written
+/// `((nx % w) + w) % w` at the hottest sites of terrain, erosion, hydrology
+/// and civilisation, which is two 64-bit integer divisions for a result that
+/// is `nx` itself everywhere but at the seam. A neighbour column is `x + dx` with `dx` in
+/// `-1..=1`, so it is at most one `w` outside `0..w`, and one compare per side
+/// settles it. Ruling JP measured the saving in
+/// `evidence/perf-jp-landed-2026-12-07/README.md`.
+///
+/// **Exact for any `v`, not only a neighbour column.** The fast arms cover
+/// `-w <= v < 2w`; anything farther out (a blur window `r` wider than a small
+/// test grid, a seam of a 1- or 2-wide grid) takes `rem_euclid`, which is the
+/// definition. `test_wrap_index_equals_the_division_form` holds all three
+/// arms to the division form.
+///
+/// **Must never** be handed `w <= 0` (the division form it replaces panics
+/// there too; a debug build asserts), and is for integer indices only: a
+/// float wrap such as `x - round(x / w) * w` is another operation entirely.
+#[inline(always)]
+pub fn wrap_index(v: i64, w: i64) -> i64 {
+    debug_assert!(w > 0, "wrap_index needs a positive width, got {w}");
+    let u = if v < 0 {
+        v + w
+    } else if v >= w {
+        v - w
+    } else {
+        return v;
+    };
+    if (0..w).contains(&u) { u } else { v.rem_euclid(w) }
+}
+
+
 /// Unit and golden-parity tests for every helper in this crate.
 ///
 /// Most of these pin a measured V8-vs-Rust divergence (`JS_SEMANTICS_AUDIT.md`)
@@ -1400,6 +1436,28 @@ mod tests {
             (0.0, f64::NAN),
         ] {
             assert!(js_atan2(y, x).is_nan(), "js_atan2({y}, {x}) should be NaN");
+        }
+    }
+
+    /// Protects: `wrap_index` is the division form's integer for every offset
+    /// a grid walk can produce and for far-out offsets too. The reference here
+    /// is the expression the helper replaced (`((v % w) + w) % w`), kept as
+    /// the test-only old implementation; widths 1 and 2 are the seam cases
+    /// where one step lands on the cell itself, and `i64` extremes check that
+    /// the fast arms cannot overflow. A mutant that turns `v >= w` into
+    /// `v > w` fails at `v == w`.
+    #[test]
+    fn test_wrap_index_equals_the_division_form() {
+        let division_form = |v: i64, w: i64| ((v % w) + w) % w;
+        for w in [1i64, 2, 3, 7, 16, 2048, 4096] {
+            for v in (-3 * w - 5)..=(3 * w + 5) {
+                assert_eq!(wrap_index(v, w), division_form(v, w), "v {v} w {w}");
+            }
+        }
+        for w in [1i64, 5, 2048] {
+            for v in [i64::MIN, i64::MIN + 1, -1_000_003, 1_000_003, i64::MAX - 1, i64::MAX] {
+                assert_eq!(wrap_index(v, w), v.rem_euclid(w), "v {v} w {w}");
+            }
         }
     }
 }

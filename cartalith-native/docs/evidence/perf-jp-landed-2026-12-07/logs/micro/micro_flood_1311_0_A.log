@@ -1,0 +1,7 @@
+LOAD procs=0 cpu_pct=23
+threads=16 reps=9
+flood 2048x1311 world=false: cond bit-identical=true cond+branch-light-pop bit-identical=true
+  orig (two i64 % per neighbour)     219.29 ms (216.97..225.31)
+  cond (compare-and-add wrap)        224.01 ms (220.68..235.30)
+  cond + branch-light heap pop       179.84 ms (177.56..180.93)
+LOAD procs=0 cpu_pct=5

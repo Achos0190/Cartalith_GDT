@@ -845,7 +845,7 @@ fn glacial_core(fld: &mut [f32], temp: &[f32], w: usize, h: usize, p: &GlacialPa
                 let mut nx = x + dx;
                 let ny = y + dy;
                 if wrap {
-                    nx = ((nx % w as i64) + w as i64) % w as i64;
+                    nx = cartalith_jsmath::wrap_index(nx, w as i64);
                 } else if nx < 0 || nx >= w as i64 {
                     continue;
                 }
@@ -1021,7 +1021,7 @@ fn lowest_neighbour(fld: &[f32], w: usize, h: usize, world: bool, x: usize, y: u
             }
             let mut nx = x as i64 + dx;
             if world {
-                nx = nx.rem_euclid(w as i64);
+                nx = cartalith_jsmath::wrap_index(nx, w as i64);
             } else if nx < 0 || nx >= w as i64 {
                 continue;
             }
@@ -1321,7 +1321,7 @@ pub fn route_sediment(
                     let mut nx = x as i64 + dx;
                     let ny = y as i64 + dy;
                     if world {
-                        nx = ((nx % w as i64) + w as i64) % w as i64;
+                        nx = cartalith_jsmath::wrap_index(nx, w as i64);
                     } else if nx < 0 || nx >= w as i64 {
                         continue;
                     }

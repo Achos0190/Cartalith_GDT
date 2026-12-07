@@ -1,0 +1,7 @@
+LOAD procs=0 cpu_pct=6
+threads=16 reps=9
+blur 2048x1024 world=true pr=12: hcond bit-identical=true hcond+vblocked bit-identical=true
+  orig (box_h % wrap, box_v per column + serial scatter)    39.98 ms (37.99..40.17)
+  box_h compare-and-add wrap                               37.24 ms (35.75..37.74)
+  + box_v 16-column blocks, parallel copy-back              5.13 ms (4.92..5.62)
+LOAD procs=0 cpu_pct=3
