@@ -291,6 +291,8 @@ pub fn defaults() -> WorldParams {
     p.labels_follow_lines = true;
     // See `WorldParams::landmark_cultural_kinds` (Ruling IW, 2026-12-05).
     p.landmark_cultural_kinds = true;
+    // See `WorldParams::landmark_pilgrim_belief` (Ruling IW Q7, 2026-12-07).
+    p.landmark_pilgrim_belief = true;
     // Ruling FN (owner 2026-11-16): river towns stretch along their river.
     // On since Ruling FS (owner 2026-11-17), which accepted the riverside
     // share Ruling FQ's fix reached (4.1 % at 384, 3.7 % at 2 048, against
@@ -528,9 +530,9 @@ pub fn defaults() -> WorldParams {
 /// `offered: false`, the shell's command search skips it (`command_index.gd::_add_parameters`), and
 /// `param_catalogue::EXCLUDED` withholds it from the assistant. `urban_parallel_streets`, `peak_earth` (Ruling IE) and
 /// `hypsometry_earth` (Ruling IH), `hypsometry_ii` (Ruling II), `hypsometry_il` (Ruling IL) and `urban_snap_inputs`
-/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
+/// (TL-5), `improved_agrarian_levy` (Ruling IN item 3), `civ.jp_river_current_im` (Ruling IM) and `civ.jp_hull_table_io` (Ruling IP), `passes.glacial_ela` and `tect.orogen_gully_irregular` (Ruling IQ) `labels_follow_lines` (Ruling IT item 2), `landmark_cultural_kinds` (Ruling IW) and `landmark_pilgrim_belief` (Ruling IW Q7) and `geology_karst` and `geology_carve` (Ruling IU item 1) and `urban_sheltered_surge` (Ruling IX point 2) and `urban_coarse_terrace` (Ruling IX point 3) and `urban_landing` (CS-3, Ruling IX) and `urban_coast_any_sea` (Ruling IY item 2) and `urban_harbour_reach` (Ruling IZ item 2) and `urban_water_cuts` (the town census reds) and `urban_water_edges` (Ruling JB) and `urban_sea_quay` and `urban_port_near_market` (Ruling JA) are on at the app boundary, `urban_burgage`, `hypsometry_climate` (Ruling IJ, off since Ruling IL) and `volc.cinder_floor_cull` (Ruling IU item 4, 2026-12-05) on, and `volc.gully_by_kind` (Ruling CO item 2, built, not yet switched on) off. Must never hold a key a
 /// user must be able to set.
-pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market"];
+pub const NOT_OFFERED: &[&str] = &["urban_burgage", "urban_parallel_streets", "peak_earth", "hypsometry_earth", "hypsometry_ii", "hypsometry_climate", "hypsometry_il", "urban_snap_inputs", "improved_agrarian_levy", "civ.jp_river_current_im", "civ.jp_hull_table_io", "passes.glacial_ela", "tect.orogen_gully_irregular", "volc.gully_by_kind", "labels_follow_lines", "landmark_cultural_kinds", "landmark_pilgrim_belief", "geology_karst", "geology_carve", "volc.cinder_floor_cull", "urban_sheltered_surge", "urban_coarse_terrace", "urban_landing", "urban_coast_any_sea", "urban_harbour_reach", "urban_water_cuts", "urban_water_edges", "urban_sea_quay", "urban_port_near_market"];
 
 /// Every exposed generation parameter, in the order the GUI should show them
 /// (grouped, and within a group in the reference's own panel order).
@@ -813,6 +815,12 @@ pub const PARAMS: &[ParamSpec] = &[
     ParamSpec { key: "landmark_cultural_kinds", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
         label: "Temples, tombs, monuments and pilgrimage sites", unit: "", reference_control: "",
         get_fn: |p| Value::Bool(p.landmark_cultural_kinds), set_fn: |p, v| p.landmark_cultural_kinds = v != 0.0 },
+    // Ruling IW Q7 (2026-12-07): Pilgrimage site counts a town by the faith most of its people hold in the belief
+    // layer. ON at the app boundary, OFF in `WorldParams::defaults`; internal (`NOT_OFFERED`). A save without the key
+    // loads OFF (`LOADS_WHEN_ABSENT`). Read when the user runs the landmark pass, so it moves no generated field.
+    ParamSpec { key: "landmark_pilgrim_belief", group: "world", kind: Kind::Bool, min: 0.0, max: 1.0, step: 1.0,
+        label: "Pilgrims counted by belief", unit: "", reference_control: "",
+        get_fn: |p| Value::Bool(p.landmark_pilgrim_belief), set_fn: |p, v| p.landmark_pilgrim_belief = v != 0.0 },
     // Ruling ET (2026-11-12): the lake water balance. ON at the app boundary,
     // OFF in `WorldParams::defaults`; no reference control (the reference
     // classifies lakes by per-cell rain). A save without the key loads OFF
@@ -1674,6 +1682,8 @@ const JS_PATHS: &[(&str, &str)] = &[
     ("labels_follow_lines", ""),
     // Port-only (Ruling IW); the reference generates no landmarks.
     ("landmark_cultural_kinds", ""),
+    // Port-only (Ruling IW Q7); the reference generates no landmarks.
+    ("landmark_pilgrim_belief", ""),
     // Port-only (Ruling ET); the reference classifies lakes by per-cell rain.
     ("lake_balance", ""),
     // Port-only (Ruling BH); the reference has no lithology model.
@@ -2105,6 +2115,9 @@ pub const LOADS_WHEN_ABSENT: &[(&str, Value)] = &[
     // The raised cultural landmark kinds (Ruling IW, 2026-12-05): every save without the key had them
     // not generated.
     ("landmark_cultural_kinds", Value::Bool(false)),
+    // Pilgrimage site's adherent towns by belief (Ruling IW Q7, 2026-12-07): every save without the key counted them by
+    // faction.
+    ("landmark_pilgrim_belief", Value::Bool(false)),
     // The lake water balance (Ruling ET, 2026-11-12): every save without the
     // key kept the per-cell rain-test lakes.
     ("lake_balance", Value::Bool(false)),

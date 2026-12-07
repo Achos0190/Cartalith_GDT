@@ -131,10 +131,13 @@ pub fn settlement_to_site(s: &cartalith_civ::NamedSettlement) -> cartalith_civ::
 /// [`cartalith_civ::landmark::LandmarkInputs::civ_sites`]' own element (Ruling IW, N1): the
 /// settlement's cell, people, faction, tier, `tid`, name and founding year. `founded` is the
 /// place-extras table's own `Option` (Ruling FO item 1), passed through: `None` stays `None`,
-/// never a year 0.
+/// never a year 0. `belief` is this settlement's row of the current belief layer
+/// (`CivData::belief_current`), `None` when there is none; its plurality becomes `belief_faith`
+/// (Ruling IW Q7), and `None` stays `None` rather than being filled from the faction's faith.
 pub fn civ_site(
     s: &cartalith_civ::NamedSettlement,
     extras: &crate::civ_roster_bridge::PlaceExtrasTable,
+    belief: Option<&cartalith_civ::belief::SettlementReligionState>,
 ) -> cartalith_civ::landmark::CivSite {
     cartalith_civ::landmark::CivSite {
         x: s.placement.x,
@@ -145,6 +148,7 @@ pub fn civ_site(
         tid: s.tid,
         name: s.name.clone(),
         founded: extras.0.get(&s.tid).and_then(|e| e.founded),
+        belief_faith: belief.and_then(|b| cartalith_civ::belief::religion_key(b.plurality())),
     }
 }
 

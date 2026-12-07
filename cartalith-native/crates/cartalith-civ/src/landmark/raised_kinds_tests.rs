@@ -133,7 +133,7 @@ fn faith_row(key: &str, inst: Option<crate::religion_profile::Institution>) -> F
 
 /// Test helper: a CivSite literal.
 fn civ_at(x: usize, y: usize, kind: crate::SettlementKind, faction: i32, tid: u64) -> CivSite {
-    CivSite { x, y, population: 6_000.0, faction, kind, tid, name: format!("City{tid}"), founded: None }
+    CivSite { x, y, population: 6_000.0, faction, kind, tid, name: format!("City{tid}"), founded: None, belief_faith: None }
 }
 
 /// The temple fixture: an 80 x 80 flat plain at 1 km a cell, all of it faction 1's, with three
@@ -476,6 +476,91 @@ fn a_faith_promotes_one_sacred_place_its_towns_travel_to() {
 }
 
 
+// -- Ruling IW Q7: adherent towns by the belief layer ----------------------------------------
+
+/// Test helper: [`run_pilgrim`] with faiths `none`, `sky_pantheon` (faction 1) and `one_god` (faction 2), and the
+/// `landmark_pilgrim_belief` switch at `by_belief`.
+fn run_pilgrim_belief(towns: &[CivSite], by_belief: bool) -> LandmarkResult {
+    let w = temple_world();
+    let mut sites = vec![civ_at(20, 40, crate::SettlementKind::City, 1, 7)];
+    sites.extend_from_slice(towns);
+    let ways = [straight((0, 40), (79, 40), crate::WayType::Road)];
+    let faiths = vec![faith_row("none", None), faith_row("sky_pantheon", None), faith_row("one_god", None)];
+    let mut inp = LandmarkInputs::new(&w.field, 80, 80, SEA, false, 80.0);
+    inp.territory = Some(&w.territory);
+    inp.faiths = &faiths;
+    inp.civ_sites = &sites;
+    inp.ways = &ways;
+    inp.cultural_kinds = true;
+    inp.pilgrim_belief = by_belief;
+    generate(&inp, &only_kinds(&["temple", "pilgrimage_site"]), 5)
+}
+
+/// Test helper: `t` with the belief layer's plurality set to `key`.
+fn believing(mut t: CivSite, key: &'static str) -> CivSite {
+    t.belief_faith = Some(key);
+    t
+}
+
+/// Protects: Ruling IW Q7 on the two towns it moves. A Sky Pantheon town whose people mostly hold One God stops
+/// counting for Sky Pantheon (three towns become two, below `PILGRIM_MIN_TOWNS`: no pilgrimage), and a One God
+/// faction's town whose people mostly hold Sky Pantheon starts counting for it (two become three: one pilgrimage).
+/// With the switch off both read by faction, as CL-4 shipped. Mutants: `s.belief_faith.filter(|_| by_belief)` to
+/// `filter(|_| false)` in `adheres` turns both switch-on halves red; to `filter(|_| true)` turns both switch-off
+/// halves red.
+#[test]
+fn belief_moves_a_converted_town_between_faiths() {
+    let lapsed = [
+        civ_at(70, 70, crate::SettlementKind::Town, 1, 8),
+        believing(civ_at(75, 5, crate::SettlementKind::Town, 1, 9), "one_god"),
+    ];
+    assert_eq!(run_pilgrim_belief(&lapsed, false).placed("pilgrimage_site"), 1, "off: by faction, three towns");
+    assert_eq!(run_pilgrim_belief(&lapsed, true).placed("pilgrimage_site"), 0, "on: the lapsed town no longer travels");
+
+    let converts = [
+        civ_at(70, 70, crate::SettlementKind::Town, 1, 8),
+        believing(civ_at(75, 5, crate::SettlementKind::Town, 2, 9), "sky_pantheon"),
+    ];
+    assert_eq!(run_pilgrim_belief(&converts, false).placed("pilgrimage_site"), 0, "off: the One God town is not counted");
+    let on = run_pilgrim_belief(&converts, true);
+    assert_eq!(on.placed("pilgrimage_site"), 1, "on: the converted town makes three: {:?}", on.funnel("pilgrimage_site"));
+    let p = on.landmarks.iter().find(|l| l.kind == "pilgrimage_site").unwrap();
+    assert!(p.causal[0].starts_with("the place 3 towns of sky_pantheon travel to"), "{:?}", p.causal);
+}
+
+/// Protects: the switch moves nothing where no town carries a belief reading (a world whose diffusion never ran, which
+/// is every freshly generated world), and a town whose plurality is unaffiliated (`"none"`) counts for no faith rather
+/// than falling back to its faction's. Mutant: `None => own.is_some_and(..)` in `adheres` returning `false` turns the
+/// first half red.
+#[test]
+fn belief_without_a_layer_changes_nothing_and_none_counts_for_no_faith() {
+    let towns = [civ_at(70, 70, crate::SettlementKind::Town, 1, 8), civ_at(75, 5, crate::SettlementKind::Town, 1, 9)];
+    let off = run_pilgrim_belief(&towns, false);
+    let on = run_pilgrim_belief(&towns, true);
+    assert_eq!(off.placed("pilgrimage_site"), 1);
+    assert_eq!(on.landmarks, off.landmarks, "no layer: identical placements");
+    let secular = [towns[0].clone(), believing(towns[1].clone(), "none")];
+    assert_eq!(run_pilgrim_belief(&secular, true).placed("pilgrimage_site"), 0, "a mostly unaffiliated town is no pilgrim");
+}
+
+/// Protects: two custom religions on one base share an engine key in the belief layer (Ruling EA item 1, Q8), so
+/// `adheres` keeps a town whose own faction holds that key with its faction's label, while a town that converted from
+/// another key counts for every faith with the key. Mutant: dropping `o.religion != key ||` from `adheres` turns the
+/// convert's line red.
+#[test]
+fn belief_keeps_custom_variants_of_one_base_apart() {
+    let mut north = faith_row("sky_pantheon", None);
+    north.religion_label = "Northern Sky".into();
+    let mut south = faith_row("sky_pantheon", None);
+    south.religion_label = "Southern Sky".into();
+    let one_god = faith_row("one_god", None);
+    let town = |faction: i32| believing(civ_at(1, 1, crate::SettlementKind::Town, faction, 1), "sky_pantheon");
+    assert!(raised_kinds::adheres(&town(1), Some(&north), &north, true), "its own variant");
+    assert!(!raised_kinds::adheres(&town(1), Some(&north), &south, true), "not the other variant of its base");
+    assert!(raised_kinds::adheres(&town(2), Some(&one_god), &south, true), "a convert counts for the key it holds");
+    assert!(raised_kinds::adheres(&town(0), None, &north, true), "an unclaimed town by its people alone");
+}
+
 /// Protects: "one per faith" and "a second faith gets its own": with two temple-raising cities of one
 /// faith (two temples) Sky Pantheon still promotes one place; with the map split between Sky Pantheon
 /// (west) and One God (east), each with three towns, each faith promotes its own. Mutant: removing
@@ -574,3 +659,64 @@ fn the_raised_kinds_place_nothing_on_edge_worlds_and_say_why() {
     inp.civ_sites = &sites;
     check(&generate(&inp, &all, 1), "no territory");
 }
+
+/// Measurement, not a bar (run with `--ignored --nocapture`): Ruling IW Q7 on the three M8 seeds. Each world's belief
+/// layer is seeded from its factions' faiths and diffused `Q7_YEARS` years over its own ways (the shell's
+/// `civ_belief_run` steps with no trade flows and the uniform regime), then the landmark pass runs with
+/// `landmark_pilgrim_belief` off and on. Prints how many towns' plurality left their faction's faith and how many
+/// pilgrimage sites appear, vanish or stay. Asserts only that the fixture has towns and faiths to read.
+#[test]
+#[ignore]
+fn q7_measure_pilgrimage_sites_moved_by_belief() {
+    use crate::belief;
+    for years in Q7_YEARS {
+        for seed in RAISED_SEEDS {
+            let r = real_world(256, 192, seed);
+            let res = real_resource_pairs(&r.resources);
+            let faction_of: Vec<i32> = r.civ.iter().map(|s| s.faction).collect();
+            let religions: Vec<&str> = r.faiths.iter().map(|f| f.religion.as_str()).collect();
+            let mut states = belief::belief_seed(&faction_of, &religions);
+            let pops: Vec<u32> = r.civ.iter().map(|s| s.population.max(0.0) as u32).collect();
+            let net = belief::BeliefNetwork::build(&pops, &belief::belief_links_from_ways(&r.ways));
+            let cultures: Vec<&str> = r.civ.iter().map(|_| "").collect();
+            let regime = belief::BeliefRegime::default();
+            for _ in 0..years {
+                belief::belief_step_in(&mut states, &net, &cultures, belief::BELIEF_STEP_RATE, &regime);
+            }
+            let sites: Vec<CivSite> = r
+                .civ
+                .iter()
+                .zip(&states)
+                .map(|(s, b)| CivSite { belief_faith: belief::religion_key(b.plurality()), ..s.clone() })
+                .collect();
+            let converted = sites
+                .iter()
+                .filter(|s| s.belief_faith != r.faiths.get(s.faction.max(0) as usize).map(|f| f.religion.as_str()))
+                .count();
+            assert!(!sites.is_empty() && r.faiths.len() > 1, "seed {seed}: the fixture has towns and faiths");
+            let mut inp = real_inputs(&r, &res);
+            inp.civ_sites = &sites;
+            inp.cultural_kinds = true;
+            let settings = LandmarkSettings::default();
+            let cells = |on: bool, inp: &mut LandmarkInputs| -> std::collections::BTreeSet<(usize, usize)> {
+                inp.pilgrim_belief = on;
+                generate(inp, &settings, 7).landmarks.iter().filter(|l| l.kind == "pilgrimage_site").map(|l| (l.x, l.y)).collect()
+            };
+            let off = cells(false, &mut inp);
+            let on = cells(true, &mut inp);
+            println!(
+                "Q7 years {years} seed {seed}: settlements {}, plurality off their faction's faith {converted}; pilgrimage sites off {} on {}, kept {}, gone {}, new {}",
+                sites.len(),
+                off.len(),
+                on.len(),
+                off.intersection(&on).count(),
+                off.difference(&on).count(),
+                on.difference(&off).count()
+            );
+        }
+    }
+}
+
+/// The diffusion lengths [`q7_measure_pilgrimage_sites_moved_by_belief`] reads: a century and a millennium of the
+/// shell's yearly step, a labelled judgement (the Faith window's run box takes any count).
+const Q7_YEARS: [u32; 2] = [100, 1000];

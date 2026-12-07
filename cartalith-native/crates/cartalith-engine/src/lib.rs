@@ -1804,6 +1804,15 @@ pub struct WorldParams {
     /// **`false` here** (every golden); **`true` in the app** (`params::defaults`), and off on load
     /// for a save without the key (`DECISIONS.md` section 7p). Not a user control (`params::NOT_OFFERED`).
     pub landmark_cultural_kinds: bool,
+    /// **Pilgrimage site's adherent towns by belief** (Ruling IW Q7, `CULTURAL_LANDMARKS_DESIGN.md` Q7,
+    /// 2026-12-07): a town counts for a faith by the faith most of its people hold in the belief layer
+    /// (`civ_belief_run`) rather than by its faction's faith. Read only when the user runs the landmark
+    /// pass, and only for a town the current belief layer covers, so it moves no terrain, civ field or
+    /// golden, and a world whose belief diffusion was never run places the same pilgrimage sites.
+    ///
+    /// **`false` here** (every golden); **`true` in the app** (`params::defaults`), and off on load
+    /// for a save without the key (`DECISIONS.md` section 7p). Not a user control (`params::NOT_OFFERED`).
+    pub landmark_pilgrim_belief: bool,
     /// **The per-basin lake water balance** (`RIVER_REALISM_SCOPE.md` RR-6,
     /// owner Ruling ET, 2026-11-12: *"In regards to the lakes, make it the new
     /// default on setting"*): a lake holds water only where its inflow covers
@@ -2087,6 +2096,7 @@ impl WorldParams {
             name_unnamed_kinds: false,
             labels_follow_lines: false,
             landmark_cultural_kinds: false,
+            landmark_pilgrim_belief: false,
             // Off: the reference's per-cell rain test. On at the app boundary
             // (Ruling ET) -- see the field's own doc comment.
             lake_balance: false,

@@ -7522,6 +7522,23 @@ func _ringed_cells() -> Dictionary:
 	return ringed
 
 
+## `_ringed_cells()` as drawn at view `rect`: without the cell of a landmark Ruling FC hides there (`_lm_town_hidden`, a
+## town's pin while the town is not shown). That landmark draws no ring, so it must not shadow the generated icon at its
+## cell either, or the cell would show no mark at all (`OUTSTANDING_WORK.md` "Town pins", fixed 2026-12-07; it was a known
+## left of Ruling FC's block). The draw and the icon hit test both read this, so what is drawn is what can be picked.
+## A landmark the declutter rule thins still shadows its icon: that rule exists to thin the marks, not to swap one for
+## another. Must never be cached across views: the gate is a function of `rect`.
+func _drawn_ring_cells(rect: Rect2) -> Dictionary:
+	var ringed := {}
+	var gated := not _town_layer_zoom_reached(rect)
+	var in_town: Dictionary = _town_pin_membership()["lm"] if gated else {}
+	for li in _landmarks.size():
+		var lm: Dictionary = _landmarks[li]
+		if _landmark_shown(lm) and not in_town.has(li):
+			ringed[_mark_cell(float(lm.get("x", 0)), float(lm.get("y", 0)))] = true
+	return ringed
+
+
 ## Whether a landmark ring already marks this icon's cell, so its own glyph is
 ## suppressed -- the "which mark wins where both would have drawn" rule below,
 ## factored out for the same reason `_icon_layer_hidden()` was: a named
@@ -7605,7 +7622,7 @@ func _icon_shadowed_by_ring(ic: Dictionary, ringed: Dictionary) -> bool:
 ## re-run after the placement -- and dropping it would erase a mark for
 ## something the icon list still holds and the user can still select.
 func _draw_annotation_marks(rect: Rect2, interior: Rect2) -> void:
-	var ringed := _ringed_cells()
+	var ringed := _drawn_ring_cells(rect)   ## a landmark Ruling FC hides at this view shadows nothing
 
 	## Landmarks FIRST since Ruling AL, so a hand-placed icon standing on the same cell still wins the pixel (measured
 	## then: `_vfy_iconmerge_probe.gd`'s authored icon at (21,0) went from poi=32 to poi=0). Since CL-2 the mark is a
@@ -8089,8 +8106,8 @@ func _poi_footprint(_circles: bool) -> Array:
 ## The GATE is a function of the view alone, not of whether the layout has finished generating, so a pin never flickers
 ## while a layout loads, and it is true even with the Town plans layer switched off (that switch hides a layer, it must not
 ## strand pins forever).
-## **Known left:** a landmark hidden here still suppresses the generated icon at its cell (`_ringed_cells`, `_lm_hidden_cells`,
-## rebuilt by setters, not per frame), so that one glyph stays hidden while the town is not shown.
+## A landmark hidden here does not shadow the generated icon at its cell (`_drawn_ring_cells`, 2026-12-07): while the town
+## is not shown, that icon's own glyph is the cell's mark.
 const TOWN_PIN_RADIUS_KM := URBAN_SITE_BOX_KM * 0.5
 
 var _town_pin_key: Array = []
@@ -10200,7 +10217,7 @@ func _hit_test_landmark(mouse: Vector2, interior: Rect2, rect: Rect2) -> Array:
 func _hit_test_icon(mouse: Vector2, interior: Rect2, rect: Rect2) -> Array:
 	var closest := -1
 	var closest_dist := INF
-	var ringed := _ringed_cells()
+	var ringed := _drawn_ring_cells(rect)   ## the draw's own set, so a glyph drawn is a glyph pickable
 	for i in _manual_icons.size():
 		var ic: Dictionary = _manual_icons[i]
 		if _icon_layer_hidden(ic) or _icon_shadowed_by_ring(ic, ringed):

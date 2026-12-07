@@ -67,7 +67,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
-- **Landmarks:** `landmark_cultural_kinds` (hidden, Ruling IW, 2026-12-06).
+- **Landmarks:** `landmark_cultural_kinds` (hidden, Ruling IW, 2026-12-06); `landmark_pilgrim_belief` (hidden, Ruling IW Q7, 2026-12-07).
 - **Also set there:** `streak` (the spike's parameters at their defaults, every variant off).
 
 ## What the app does, by area
@@ -306,7 +306,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   Towns of a grain lay out with parallel streets (`urban_parallel_streets`, hidden; Ruling IB, PS-1, PS-2, PS-7).
   Deep burgage plots stay a prototype (`urban_burgage`, off).
 - **The town look.** Teardrop pins at every zoom (Ruling FF), shown inside a town only when the town itself can be seen
-  (Ruling FC); overlapping pins tilt about their tips into a heart or fan, with rings past four (Ruling FA;
+  (Ruling FC); while hidden, a town's landmark no longer shadows the generated POI icon at its cell, so that icon's
+  glyph is the cell's mark (`map_overlay.gd::_drawn_ring_cells`, 2026-12-07; windowed probe `_fcicon_probe.gd`);
+  overlapping pins tilt about their tips into a heart or fan, with rings past four (Ruling FA;
   `PinMarker.fan_layout`); the city map's second style, title and harbour, user-placed POIs (Ruling EW, CL-0 to CL-11).
 - **Frozen towns.** A town's plan can be frozen into the save (from the City Viewer, or by placing a POI, label or
   measurement inside it) and is then kept, not regenerated, until re-laid (Rulings GZ, HA; `town_freeze`,
@@ -371,7 +373,17 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `cartalith-native/docs/evidence/pilgrim-icon-options-2026-12-06/`); the kind is in `poi::KIND_NAMES` (63 names, test
   `kind_names_match_the_icon_folders`) and `PinPalette`'s Sacred & historic row, so a user can drop one; the Icons and
   Painted styles draw it (`raised_landmarks_drive.gd` R7, frames in `cartalith-native/docs/evidence/pilgrim-icon-installed-2026-12-06/`), Pins keeps the spire pictogram.
-  **Open:** belief-share adherents (Q7), `OUTSTANDING_WORK.md`. Pins sharing a cell, the
+  **Q7, adherent towns by belief, built 2026-12-07** (`raised_kinds::adheres`, `CivSite::belief_faith` from
+  `landmark_bridge::civ_site` over `CivData::belief_current`, hidden switch `landmark_pilgrim_belief`): with a current
+  belief layer a town counts for the faith most of its people hold (its plurality key; a town whose faction holds the
+  same base key keeps its faction's custom label), with none it counts by faction as CL-4 built. **The belief layer is
+  not saved** (`project_bridge.rs` restores `belief: Vec::new()`; Ruling EA item 1's save slot was decided and never
+  built), so only a landmark run after a belief run in the same session reads it; a fresh world places the same
+  pilgrimage sites. Measured on the three M8 seeds (`q7_measure_pilgrimage_sites_moved_by_belief`, 256 x 192, 15
+  settlements, belief seeded from faction faiths and run 100 and 1 000 years): 4 to 8 of 15 settlements' plurality left
+  their faction's faith, and 0 of 2 pilgrimage sites moved (none appeared or vanished; the third seed places none).
+  Tests `belief_moves_a_converted_town_between_faiths`, `belief_without_a_layer_changes_nothing_and_none_counts_for_no_faith`,
+  `belief_keeps_custom_variants_of_one_base_apart`; four literal mutants of `adheres` each turn one red. Pins sharing a cell, the
   phone's causal chain and the card's landmark header: landing "Landmark pins on one cell, the phone's chain, the card's name". M9 is built in the form the 2026-11-12 design chose (verified 2026-11-29 at the symbols: `temporal_kinds::landmark_phase`, `LandmarkPhase` and `era_alias_key`, `temporal_kinds::pool_ruin` and `pool_historic_crossing`, `cultural_kinds::pool_interpreted` behind `sacred_mountain`, `sacred_grove`, `shrine` and `ceremonial_site`, `pool_battlefield_historic`; the shell's Phase row in `right_dock.gd` over `EngineBridge.landmark_phase` over `WorldGen.landmark_phase`; user-given names in `entities/landmarks.json`, `LandmarksDoc::user_names`; tests in `landmark/m9_tests.rs`). Research section 25's Discovered, Named and Rediscovered stay un-derived by design, since naming is authored (Ruling EL).
 - History: `archive/STATUS_2026-11-29.md` ("Landmarks: the 12 remaining M8 kinds …").
 

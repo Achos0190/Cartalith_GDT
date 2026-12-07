@@ -1437,6 +1437,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.labels_follow_lines = false;
     // And Ruling IW's raised cultural landmark kinds: a save without the key generated none of them.
     expect.landmark_cultural_kinds = false;
+    // And Ruling IW Q7's belief-read pilgrims: a save without the key counted a pilgrimage site's towns by faction.
+    expect.landmark_pilgrim_belief = false;
     // And Ruling FF items 5 and 6: a save without the keys sited on the rebuilt
     // river network and badged harbours on the radius alone.
     expect.civ.map_rivers = false;
@@ -1688,6 +1690,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     assert!(app.name_unnamed_kinds && !parity.name_unnamed_kinds, "names for rivers and the other unnamed kinds, Ruling FZ item 5 (2026-11-17)");
     assert!(app.labels_follow_lines && !parity.labels_follow_lines, "river names along their rivers and point-label candidates, Ruling IT item 2 (2026-12-05)");
     assert!(app.landmark_cultural_kinds && !parity.landmark_cultural_kinds, "temples, tombs, monuments and pilgrimage sites, Ruling IW (2026-12-05)");
+    assert!(app.landmark_pilgrim_belief && !parity.landmark_pilgrim_belief, "a pilgrimage site's towns by the belief layer, Ruling IW Q7 (2026-12-07)");
     // The streak spike's two ablations are NOT divergences: off at both
     // boundaries (`StreakSpikeParams`). Literals, not `Default`.
     assert_eq!(app.streak, cartalith_engine::StreakSpikeParams { skip_light_pass: false, skip_channel_carve: false });
@@ -1740,6 +1743,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.name_unnamed_kinds = false;
     neutral.labels_follow_lines = false; // Ruling IT item 2 (2026-12-05)
     neutral.landmark_cultural_kinds = false; // Ruling IW (2026-12-05)
+    neutral.landmark_pilgrim_belief = false; // Ruling IW Q7 (2026-12-07)
     neutral.ws_tect_editable = false; // F28
     neutral.civ.map_rivers = false;
     neutral.civ.harbour_box = false;

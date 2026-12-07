@@ -54,6 +54,13 @@ pub struct CivSite {
     /// `PlaceExtras::founded` (Ruling FO item 1). `None` = not recorded (an old save, or
     /// `civ.founding_year` off), which a chain says in words and never replaces with a year.
     pub founded: Option<i64>,
+    /// The engine religion key holding the plurality of this settlement's people in the belief
+    /// layer (`SettlementReligionState::plurality`, `"none"` for a mostly unaffiliated town),
+    /// which Pilgrimage site reads with `landmark_pilgrim_belief` on (Ruling IW Q7). `None` = no
+    /// current belief layer (diffusion never run this session, or run before a settlement or
+    /// faith edit), and the town then counts by its faction's faith as before. Never filled
+    /// from the faction's faith: that would hide "no layer" behind a plausible value.
+    pub belief_faith: Option<&'static str>,
 }
 
 /// What the dock says about a raised kind in a world whose switch is off (a save from before
@@ -668,6 +675,29 @@ pub(super) const PILGRIM_TERMS: [(&str, f64); 1] = [("pilgrim gravity", 1.0)];
 /// after Ceremonial site), which `the_kind_table_matches_the_research_and_the_design` relies on.
 pub(super) const PILGRIM_BASES: [&str; 5] = ["shrine", "sacred_mountain", "sacred_grove", "ceremonial_site", "temple"];
 
+/// Whether town `s`, whose faction holds `own` (`None` = no real faith), is an adherent of `faith`
+/// for Pilgrimage site.
+///
+/// With `by_belief` off, or no belief layer for the town (`belief_faith` `None`), it is the
+/// territory rule CL-4 shipped: the faction's faith carries `faith`'s label. With it on and a
+/// layer present (Ruling IW Q7, `CULTURAL_LANDMARKS_DESIGN.md` Q7), it is the faith most of the
+/// town's people hold: the plurality key must be `faith`'s engine key. The belief layer counts a
+/// custom religion as its base (Ruling EA item 1, Q8: until S7 two custom variants of one base are
+/// one faith in the spread), so a town whose own faction holds that same key keeps its faction's
+/// label to tell two such variants apart; a town that converted away from its faction's faith
+/// counts for every faith with the key it converted to.
+///
+/// Must never count a town whose plurality is `"none"` (no real faith reads `none`) nor fall back
+/// to the faction when a layer is present: a converted town would then be counted twice or never.
+pub(super) fn adheres(s: &CivSite, own: Option<&FactionFaith>, faith: &FactionFaith, by_belief: bool) -> bool {
+    match s.belief_faith.filter(|_| by_belief) {
+        Some(key) => {
+            key == faith.religion && own.is_none_or(|o| o.religion != key || o.religion_label == faith.religion_label)
+        }
+        None => own.is_some_and(|o| o.religion_label == faith.religion_label),
+    }
+}
+
 /// §29's **Pilgrimage site** (`CULTURAL_LANDMARKS_DESIGN.md` section 6): not a new place but a role a
 /// sacred place takes on. Of the sacred landmarks already placed this run (`placed`, N4), each faith
 /// promotes the one its towns travel to, as an **overlay** on that cell.
@@ -675,8 +705,9 @@ pub(super) const PILGRIM_BASES: [&str; 5] = ["shrine", "sacred_mountain", "sacre
 /// A placed sacred landmark S in faction F's land (faith R, by `religion_label`) is eligible when R
 /// has at least [`PILGRIM_MIN_TOWNS`] towns (rank Town or above) within [`PILGRIM_REACH_KM`], one of
 /// them farther than [`PILGRIM_JOURNEY_KM`], and a way passes within [`PILGRIM_ROAD_KM`]. The choice
-/// is by pilgrim gravity, **one per faith** (`Pool::group`). Adherent towns are read from territory
-/// and faith now; the saved belief shares are the later upgrade (Ruling IW Q7). `None` without
+/// is by pilgrim gravity, **one per faith** (`Pool::group`). Which towns are R's adherents is
+/// [`adheres`]'s answer: by the town's faction's faith, or, with `landmark_pilgrim_belief` on and a
+/// belief layer present, by the faith most of its people hold (Ruling IW Q7). `None` without
 /// territory, faiths or settlements. Never places off a placed base's cell.
 pub(super) fn pool_pilgrimage(c: &Ctx<'_>, placed: &[Landmark]) -> Option<Pool> {
     let territory = c.territory?;
@@ -687,10 +718,11 @@ pub(super) fn pool_pilgrimage(c: &Ctx<'_>, placed: &[Landmark]) -> Option<Pool> 
     let (gw, gh, n) = (c.inp.gw, c.inp.gh, c.n);
     let cell = if c.cell_km > 0.0 { c.cell_km } else { 1.0 };
     let way_d = c.ways.as_ref().map(|g| chamfer(gw, gh, (0..n).filter(|&i| g.ways_here[i] > 0).map(|i| (i, 0))).0);
-    let towns: Vec<(&CivSite, &str)> = sites
+    let by_belief = c.inp.pilgrim_belief;
+    let towns: Vec<(&CivSite, Option<&FactionFaith>)> = sites
         .iter()
         .filter(|s| s.x < gw && s.y < gh && (city_or_above(s.kind) || s.kind == crate::SettlementKind::Town))
-        .filter_map(|s| faith_of(c, s.faction).filter(|f| !matches!(f.religion.as_str(), "" | "none")).map(|f| (s, f.religion_label.as_str())))
+        .map(|s| (s, faith_of(c, s.faction).filter(|f| !matches!(f.religion.as_str(), "" | "none"))))
         .collect();
     let mut p = Pool::new();
     p.overlay = true;
@@ -706,7 +738,7 @@ pub(super) fn pool_pilgrimage(c: &Ctx<'_>, placed: &[Landmark]) -> Option<Pool> 
         };
         let mut reach: Vec<(f64, &CivSite)> = towns
             .iter()
-            .filter(|(_, r)| *r == faith.religion_label)
+            .filter(|(s, own)| adheres(s, *own, faith, by_belief))
             .map(|(s, _)| {
                 let (dx, dy) = (s.x as f64 - lm.x as f64, s.y as f64 - lm.y as f64);
                 ((dx * dx + dy * dy).sqrt() * cell, *s)

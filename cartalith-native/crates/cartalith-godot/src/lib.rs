@@ -29788,7 +29788,17 @@ impl WorldGen {
         let civ_sites: Vec<cartalith_civ::landmark::CivSite> = self
             .civ
             .as_ref()
-            .map(|civ| civ.settlements.iter().map(|s| landmark_bridge::civ_site(s, &civ.place_extras)).collect())
+            .map(|civ| {
+                // Ruling IW Q7: each settlement's row of the belief layer, only while that layer is
+                // current (`belief_current`'s length and roster check); a stale or never-run layer
+                // gives every site `None`, and Pilgrimage site counts by faction as before.
+                let belief = civ.belief_current();
+                civ.settlements
+                    .iter()
+                    .enumerate()
+                    .map(|(k, s)| landmark_bridge::civ_site(s, &civ.place_extras, belief.and_then(|b| b.get(k))))
+                    .collect()
+            })
             .unwrap_or_default();
         let icon_marks: Vec<cartalith_civ::landmark::ManualIconMark> = self
             .icons
@@ -29892,6 +29902,8 @@ impl WorldGen {
         // kinds run at all (off for a save without the key, `DECISIONS.md` section 7p).
         inputs.civ_sites = &civ_sites;
         inputs.cultural_kinds = self.params.landmark_cultural_kinds;
+        // Ruling IW Q7's hidden switch: Pilgrimage site's adherent towns by the belief layer.
+        inputs.pilgrim_belief = self.params.landmark_pilgrim_belief;
         // Glacial feature (2026-11-12): the snowline of the pass that ran, and only if it ran. The
         // app generates with `passes.glacial` on, so app worlds read it; `WorldParams::defaults`
         // (JS parity) has it off and the kind reports `no_terrain` there. Same `recompute_params()`

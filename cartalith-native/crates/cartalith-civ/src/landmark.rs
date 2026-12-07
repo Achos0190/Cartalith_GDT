@@ -1733,6 +1733,12 @@ pub struct LandmarkInputs<'a> {
     /// Pilgrimage site run; `false` reports them `NotBuildable`, exactly as every
     /// world before Ruling IW had them. `false` here, like every input predating it.
     pub cultural_kinds: bool,
+    /// **The hidden section 7p switch for Ruling IW Q7** (`WorldParams::landmark_pilgrim_belief`):
+    /// `true` makes Pilgrimage site count a town as an adherent by the faith most of its people
+    /// hold ([`CivSite::belief_faith`]) where a belief layer exists; `false` counts it by its
+    /// faction's faith, as CL-4 shipped. Moves nothing where no town carries a belief reading.
+    /// `false` here, like every input predating it.
+    pub pilgrim_belief: bool,
 }
 
 /// `RESOURCE_KEYS` entries a Mine is generated from — the metallic and
@@ -1809,6 +1815,7 @@ impl<'a> LandmarkInputs<'a> {
             faiths: &[],
             civ_sites: &[],
             cultural_kinds: false,
+            pilgrim_belief: false,
         }
     }
 
@@ -7369,6 +7376,7 @@ mod tests {
                 tid: k as u64 + 1,
                 name: s.name.clone(),
                 founded: None,
+                belief_faith: None,
             })
             .collect();
         let sites = settlements
@@ -7949,6 +7957,7 @@ mod tests {
                 tid: k as u64 + 1,
                 name: format!("Fixture {k}"),
                 founded: None,
+                belief_faith: None,
             })
             .collect();
         inp.civ_sites = &civ;
