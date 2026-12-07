@@ -1722,9 +1722,30 @@ func _ui_scale() -> float:
 		return arg.to_float()
 	if _touch:
 		return DccSettings.ui_scale()
-	if DccSettings.has_ui_scale():
-		return DccSettings.ui_scale()
-	return _os_ui_scale()
+	var want := DccSettings.ui_scale() if DccSettings.has_ui_scale() else _os_ui_scale()
+	return minf(want, _desktop_max_scale())
+
+## Ruling JJ leftovers (2026-12-07): the layout's floor in units, the welcome card's `min_size` (880 x 560,
+## `OpenProjectDialog`), which is the largest floor any PC window sets. A UI scale S shows the window as
+## (px / S) units, so a scale that leaves fewer units than this cannot lay the card out (200 % on a 1600 x 900
+## window is 800 x 450: its "Continue without a world" missed a real click).
+const DESKTOP_MIN_UNITS := Vector2(880.0, 560.0)
+
+## The largest `DccSettings.UI_SCALES` entry that leaves the window at least `DESKTOP_MIN_UNITS`, never below the
+## smallest entry (a window already under the floor at 100 % is the window's own problem, not a reason to shrink
+## the UI below 1:1). Read live from the window, so shrinking the window clamps a stored 200 % and growing it
+## restores it (`_on_window_resized` re-applies when `_ui_scale()` moves). Used by `_ui_scale()` (the clamp) and by
+## Preferences > UI scale (which disables the rows above it). Must never write a setting: the stored choice
+## survives a clamp and returns on a larger window. The PC only; touch classifies by dp instead.
+func _desktop_max_scale() -> float:
+	var px := _host_px()
+	var best: float = DccSettings.UI_SCALES[0]
+	if px.x <= 0.0 or px.y <= 0.0:
+		return DccSettings.UI_SCALES[DccSettings.UI_SCALES.size() - 1]
+	for v in DccSettings.UI_SCALES:
+		if px.x / v >= DESKTOP_MIN_UNITS.x and px.y / v >= DESKTOP_MIN_UNITS.y:
+			best = maxf(best, v)
+	return best
 
 ## Ruling JJ: the OS display scale of the screen the window is on, snapped to the nearest `DccSettings.UI_SCALES`
 ## entry (ties go down, so 175 % reads 150 %: more of the map stays on screen). Snapped, not exact, because the

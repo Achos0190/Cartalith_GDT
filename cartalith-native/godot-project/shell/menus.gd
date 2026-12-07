@@ -4547,6 +4547,10 @@ func _on_stylus_choice(id: int) -> void:
 	if _host != null and _host.viewport != null and _host.viewport.has_method("refresh_stylus_mode"):
 		_host.viewport.refresh_stylus_mode()
 
+## The tooltip every UI-scale row carries unless the PC disables it (`_refresh_ui_scale_menu`).
+func _ui_scale_tip() -> String:
+	return "Scales the whole interface. Stored on this device, never in a world. At 100 % a screen of 900 dp or more of shortest width uses the tablet layout." if DccTheme.is_touch() 			else "Scales the whole interface. Follow Windows uses the display scale set in Windows for this screen; a percentage chosen here overrides it. Stored on this computer, never in a world."
+
 ## MS-1 S5: each UI-scale menu id's factor (spec §3.6's four values, `DccSettings.UI_SCALES`).
 const _UI_SCALE_IDS := {930: 1.0, 931: 1.25, 932: 1.5, 933: 2.0}
 
@@ -4584,10 +4588,8 @@ func _build_ui_scale_submenu(p: PopupMenu) -> void:
 	_ui_scale_popup.add_radio_check_item("125 %", ID_PREF_UI_SCALE_125)
 	_ui_scale_popup.add_radio_check_item("150 %", ID_PREF_UI_SCALE_150)
 	_ui_scale_popup.add_radio_check_item("200 %", ID_PREF_UI_SCALE_200)
-	for i in _ui_scale_popup.item_count:
-		_ui_scale_popup.set_item_tooltip(i, "Scales the whole interface. Stored on this device, never in a world. At 100 % a screen of 900 dp or more of shortest width uses the tablet layout." if DccTheme.is_touch()
-			else "Scales the whole interface. Follow Windows uses the display scale set in Windows for this screen; a percentage chosen here overrides it. Stored on this computer, never in a world.")
 	_refresh_ui_scale_menu()
+	_ui_scale_popup.about_to_popup.connect(_refresh_ui_scale_menu)   ## the window may have been resized since it was built
 	_ui_scale_popup.id_pressed.connect(_on_ui_scale_choice)
 	_shell.style_popup(_ui_scale_popup)
 	p.add_child(_ui_scale_popup)
@@ -4682,11 +4684,19 @@ func _refresh_ui_scale_menu() -> void:
 	for i in _ui_scale_popup.item_count:
 		var id := _ui_scale_popup.get_item_id(i)
 		if id == ID_PREF_UI_SCALE_OS:
+			_ui_scale_popup.set_item_tooltip(i, _ui_scale_tip())
 			_ui_scale_popup.set_item_checked(i, follow)
 			if _shell != null and _shell.has_method("_os_ui_scale"):
 				_ui_scale_popup.set_item_text(i, "Follow Windows (%d %%)" % roundi(float(_shell._os_ui_scale()) * 100.0))
 		else:
 			_ui_scale_popup.set_item_checked(i, not follow and is_equal_approx(float(_UI_SCALE_IDS[id]), v))
+			## Ruling JJ leftovers: on the PC a choice that would leave the window under the layout's floor is
+			## disabled with its reason (`DccShell._desktop_max_scale`); the tick still shows a stored choice.
+			var too_big := not DccTheme.is_touch() and _shell != null and _shell.has_method("_desktop_max_scale") 				and float(_UI_SCALE_IDS[id]) > float(_shell._desktop_max_scale()) + 0.001
+			_ui_scale_popup.set_item_disabled(i, too_big)
+			_ui_scale_popup.set_item_tooltip(i, ("Too large for this window: the layout needs at least %d x %d units, and this window would leave %d x %d. Make the window larger, or choose a smaller scale." % [
+				int(_shell.DESKTOP_MIN_UNITS.x), int(_shell.DESKTOP_MIN_UNITS.y),
+				int(_shell._host_px().x / float(_UI_SCALE_IDS[id])), int(_shell._host_px().y / float(_UI_SCALE_IDS[id]))]) if too_big else _ui_scale_tip())
 
 ## Serves Preferences ▸ UI scale: stores the scale, re-ticks, and asks the shell to re-apply its unit. An
 ## unknown id is ignored.

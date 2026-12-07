@@ -830,6 +830,20 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
 
 - **Built.** The old-world rules card's note and the post-Update status line name the form's own undo (`app.gd` `_undo_where`: the phone says "the undo button on the map", the other forms "Edit ▸ Undo"). `DriveCtx._row` (drive harness) looks only inside the phone menu's own list while that menu is open (`_phone_menu_bodies`), not at everything below y 100. `tools/bank_offer_drive.gd` follows Ruling JF (`c013c0e3`): a real pre-HN save is offered JF's card, whose Update regenerates the world; it passes on desktop, tablet and phone against `project_384cap_512x328_2026-09-28.zip`. `_pinpalette_touch_probe` P2 compared 44 dp against 100 px, true only at 1080x2340; the shell's phone unit is `max(1, min(density, short / 412))`, so at 393x852 it is 1 and 44 dp is 44 px. The probe now expects that from its own viewport and `--density` (passes at 393x852 and at 1080x2340, a unit mutant is killed). Verified on a debug DLL built from this tree with no Rust change. Harness and probe changes only; no shell behaviour moved except the two strings.
 
+### Ruling JJ leftovers: the PC's UI scale fits the window; the chip and readout no longer meet (2026-12-07)
+
+- **Built.** `DccShell._ui_scale()` on the PC is clamped to `_desktop_max_scale()`: the largest of `DccSettings.UI_SCALES` that leaves the window at
+  least `DESKTOP_MIN_UNITS` (880 x 560, the welcome card's floor), never below 100 %. The stored choice is untouched and returns when the window grows
+  (`_on_window_resized` already re-applies when `_ui_scale()` moves). Preferences > UI scale disables the rows above that with a tooltip saying why
+  (refreshed each time the submenu opens). `ViewportHost._apply_safe_insets` now drops the zoom readout below the context chip on every form when the
+  two would meet (it was phone-only, `dd7213ad`).
+- **Checked** with `tools/uiscale_pc_drive.gd` on desktop 1600 x 900: `JJ_MODE=clamp` (200 % pre-stored; the welcome card's Continue really clicked,
+  boot at 1.5, the 2.0 kept in the file, 200 % disabled with its tooltip, 100/125/150 % enabled, a window shrunk to 1000 x 640 clamps 125 % to 1.0 and
+  grown back restores 1.25) and, at a simulated 150 % with a world up, the chip and readout rects not intersecting (frame `uiscale_nooverlap` opened: the
+  readout sits under the chip). Three literal mutants killed (readout drop phone-only, no clamp, rows never disabled). The old 200 % step of the drive is
+  now 125 % (200 % no longer fits that window).
+- **Left.** `menu_visual_drive`'s px/unit mixing and a monitor at another scale on hardware stay in `OUTSTANDING_WORK.md`.
+
 ### Text size setting (2026-12-07)
 
 - **Built** (owner request 2026-12-07). `Preferences > Text size`, 90 / 100 / 115 / 130 / 150 %, fonts only, on desktop, tablet

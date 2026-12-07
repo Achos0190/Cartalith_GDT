@@ -2666,13 +2666,15 @@ func _apply_safe_insets() -> void:
 	## reserve (`b`: the sheet at its detent, the timeline and the gesture inset); at a portrait sheet's `full` detent
 	## (`_sheet_covers_map()`: `b` is clamped there, so it cannot be believed) or in a short landscape band, it falls
 	## back to a label-only bottom corner (saying only km per cell) rather than overlap.
-	## **The zoom readout drops below the Layers row when the context chip would reach it** (phone only). a879e3cc grew
+	## **The zoom readout drops below the Layers row when the context chip would reach it** (phone, and since the Ruling JJ
+	## leftovers 2026-12-07 every form: at 1600 x 900 and UI 150 % the map is ~415 units wide and the chip ran into the
+	## readout there too; where the two fit nothing moves). a879e3cc grew
 	## both by the unit (2.62 on the 6T), and on a 384-393 dp phone "WORLD · RESOLVED" beside the Layers button then ran
 	## into "equirect · zoom 338% · relief · Default" in the top-right corner (menu visual check 2026-12-05,
 	## `docs/evidence/menu-visual-check-2026-12-05/`). Measured from the chip's own row, as placed further down; the
 	## scale unit under the readout (`top_clear`) follows it. Never moves the readout on a phone where the two fit.
 	var readout_top := t
-	if phone and _vp_context != null and _vp_context.visible and size.x > 0.0:   ## size 0: not laid out yet, decided on the next pass
+	if _vp_context != null and _vp_context.visible and size.x > 0.0:   ## size 0: not laid out yet, decided on the next pass
 		var chip_right := maxf(l, float(NAVPAD_EDGE)) + _layers_btn.custom_minimum_size.x + float(VP_CONTEXT_GAP) 			+ _vp_context.get_combined_minimum_size().x
 		if chip_right + float(VP_CONTEXT_GAP) > size.x - r - _readout_label.get_minimum_size().x:
 			readout_top = t + _layers_btn.custom_minimum_size.y + float(NAVPAD_GAP)
