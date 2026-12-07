@@ -2859,3 +2859,7 @@ On Windows the shell renders 1:1 and ignores the OS display scale (`DccShell._ui
 ## Ruling JK: the Label manager approved; every selected label glows (owner, 2026-12-07)
 
 Owner: *"the label thing looks good. implement it. also make sure every selected label always gets a glow"*. (1) `LABEL_MANAGER_SCOPE.md` is **approved at its defaults** (Q1-Q13 as drafted): build LM-0 to LM-6 (LM-7 two-line wrapping stays later), mockup `design/label-manager-2026-12-07/label-manager.html` as the target. (2) **Every selected label always gets a glow** on the map, whatever its kind (generated point labels, hand-placed labels, river/lake/range/ridge names laid along a line), on desktop, tablet and phone, while it is selected (Label tool or the manager's Locate), never exported or saved; replaces the line-label outline of `9cd6b791` with the same glow for consistency.
+
+## Ruling JL: mountain ranges get their own label style (owner, 2026-12-07)
+
+Owner: *"I agree"* to the default: range names (Ruling JI) get their own label category and style, larger, spaced capitals and a halo, so they read on snow. Built as part of the Label manager's per-category style (LM-3), not separately.
