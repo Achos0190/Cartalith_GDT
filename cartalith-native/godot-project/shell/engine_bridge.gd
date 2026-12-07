@@ -1676,16 +1676,19 @@ func line_labels_on() -> bool:
 		return false
 	return param_get("labels_follow_lines") == true
 
-## `river_stroke::visible_share` at `ppc` screen px a cell; `1.0` (everything shown) against an older binary.
+## `river_stroke::visible_share` at `ppc` screen px a cell; `1.0` (everything shown) against an older binary, and
+## mid-generation: the call binds `WorldGen`, which the worker holds (the `Gd<T>::bind()` reason `rivers()` gives).
 func river_label_visible_share(ppc: float) -> float:
-	if not _has("river_label_visible_share"):
+	if generating or not _has("river_label_visible_share"):
 		return 1.0
 	return world_gen.river_label_visible_share(ppc)
 
-## `cartalith_civ::labels::line_label_layout` (`[x, y, angle, ...]` per glyph, empty when nothing fits). Pure; allowed
-## mid-generation since it reads no world.
+## `cartalith_civ::labels::line_label_layout` (`[x, y, angle, ...]` per glyph, empty when nothing fits). Pure, but
+## refused mid-generation all the same: the call still binds `WorldGen`, which the worker holds, and gdext panicked
+## "Gd<T>::bind() failed, already bound" 15 times in one generate (found 2026-12-07 by the belief-slot drive). Empty
+## reads as "nothing fits", so `_lay_follow_line` keeps the name at its point until the run ends.
 func line_label_layout(points: PackedVector2Array, advances: PackedFloat64Array, offset: float) -> PackedFloat64Array:
-	if not _has("line_label_layout"):
+	if generating or not _has("line_label_layout"):
 		return PackedFloat64Array()
 	return world_gen.line_label_layout(points, advances, offset)
 
