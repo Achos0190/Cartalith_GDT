@@ -1948,7 +1948,7 @@ mod tests {
         assert_eq!(b.pin_names().nth(2).unwrap().2.name, "Freshwick", "an empty name renames nothing");
     }
 
-    /// Protects Ruling IT item 2 (rest): a river name filed by `river_label_lines` takes an edit through its key (rename,
+    /// Protects: Ruling IT item 2 (rest): a river name filed by `river_label_lines` takes an edit through its key (rename,
     /// hide) like any generated label, is listed by `auto_all` (so a hidden one can be shown again) and never enters the
     /// label pass's render order; a rebuild that re-names the river (its culture changed) re-files the edit by
     /// `(head, mouth)`, keeping a retyped name.

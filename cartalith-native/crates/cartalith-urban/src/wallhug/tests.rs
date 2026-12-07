@@ -22,6 +22,7 @@ const CASES: [(u32, f64, &str); 6] = [
     (2024, 14000.0, "river"),
 ];
 
+/// One walled town of `pop` on a synthetic `site`, `hug` being `wall_hug`: the switch under test, so `town(.., false)` is the reference circuit it is compared with.
 fn town(seed: u32, pop: f64, site: &str, hug: bool) -> Town {
     generate(
         seed,
@@ -36,12 +37,14 @@ fn town(seed: u32, pop: f64, site: &str, hug: bool) -> Town {
     )
 }
 
+/// The wall-to-building gap of `t`'s wall ring over its buildings ([`wall_gap`]); `None` for a town with no ring, which must not be read as a gap of 0.
 fn gap_of(t: &Town) -> Option<WallGap> {
     let ring = t.wall.ring.as_deref()?;
     let polys: Vec<&[Vec2]> = t.buildings.iter().map(|b| b.poly.as_slice()).collect();
     wall_gap(ring, t.wall.land_arc.as_deref(), &polys)
 }
 
+/// Whether `t`'s wall was refitted by [`hug_wall`] (outcome `Refit`), as against kept (with a reason) or not run.
 fn refit(t: &Town) -> bool {
     matches!(t.wall_hug, Some(HugOutcome::Refit { .. }))
 }
@@ -92,7 +95,7 @@ fn a_refitted_wall_stands_a_few_metres_from_the_first_buildings() {
     assert!(refits >= 5, "only {refits} of 6 towns refit");
 }
 
-/// Protects the taut circuit as the circuit builder draws it
+/// Protects: the taut circuit as the circuit builder draws it
 /// (`BuiltMass::taut`: no Chaikin rounding, outward simplify, towers every
 /// 90 m at most): on every refit case the ring is at most 15 % longer than
 /// its convex hull (the judgement's p90 bar; measured up to 1.106, the 12 000
@@ -314,7 +317,7 @@ fn the_wall_gap_matches_a_hand_computed_square() {
     assert!(wall_gap(&ring[..2], None, &[&bld[..]]).is_none());
 }
 
-/// Protects Ruling FB's span test, `one_bank_by_lots` (literals): 100 lots
+/// Protects: Ruling FB's span test, `one_bank_by_lots` (literals): 100 lots
 /// on the market's bank and 32 on the other span the river (32 is 32 %); 31
 /// do not, and the circuit keeps the market's bank; 5 (or none) on the
 /// market's bank and 100 across span the river, so the market stays inside
@@ -347,7 +350,7 @@ fn lot_grid(rect: (f64, f64, f64, f64)) -> Vec<Vec<Vec2>> {
     out
 }
 
-/// Protects `outline` (2026-11-15, defect (b); literals): a U of lots, two
+/// Protects: `outline` (2026-11-15, defect (b); literals): a U of lots, two
 /// 100 m arms 200 m apart joined by a base, is outlined round the arms and
 /// the base and not across the 200 m bay between them (wider than twice
 /// `CLOSE_R_M`); every lot corner stands inside it; the outline is the pad
@@ -393,7 +396,7 @@ fn the_outline_follows_a_bend_and_does_not_wall_the_bay() {
     assert!(outline(&polys, &[], 8.0, Some(Vec2::new(150.0, 150.0))).is_some());
 }
 
-/// Protects `untangle` (2026-11-15; literals): a 100 m square whose right
+/// Protects: `untangle` (2026-11-15; literals): a 100 m square whose right
 /// side has a 2 m bow-tie sliver (a loop of 2 m2, under 2 % of 10 000 m2) is
 /// returned without the crossing and with its area within 10 m2; a figure
 /// of eight with two equal halves (a loop of half the area) is refused.
@@ -420,7 +423,7 @@ fn a_sliver_loop_is_cut_and_a_fold_is_refused() {
     assert!(!ring_self_crosses(&square));
 }
 
-/// Protects `outline`'s closing radius (`CLOSE_R_M` 40 m; literals): two
+/// Protects: `outline`'s closing radius (`CLOSE_R_M` 40 m; literals): two
 /// 100 m blocks of lots with a 64 m gap between them (under twice 40 m) are
 /// one quarter, the gap closed over and inside the loop; at a 10 m radius
 /// they would be two quarters and no loop at all.
@@ -434,7 +437,7 @@ fn a_gap_under_twice_the_closing_radius_is_walled_over() {
     assert!(point_in_poly(Vec2::new(128.0, 50.0), &ring), "the 64 m gap is not walled over");
 }
 
-/// Protects `untangle`'s refusal (`UNTANGLE_MAX_SHARE` 2 %; literals): a
+/// Protects: `untangle`'s refusal (`UNTANGLE_MAX_SHARE` 2 %; literals): a
 /// 100 m square whose right side is folded into a bow-tie 40 m deep crosses
 /// itself in a loop of 800 m2, 8 % of its 10 000 m2, which is a fold, not a
 /// sliver, so it is refused rather than cut.
@@ -454,7 +457,7 @@ fn a_fold_over_two_percent_is_refused() {
     assert!(untangle(&fold).is_none());
 }
 
-/// Protects `BuiltMass::exact` in `build_wall_from_mass` (2026-11-15;
+/// Protects: `BuiltMass::exact` in `build_wall_from_mass` (2026-11-15;
 /// literals): a circuit across the river (`spans_water`) built on a U-shaped
 /// hull open to the north keeps the bay at (850, 500) outside it when
 /// `exact`, and walls it, the reference's convex hull, when not.
@@ -482,6 +485,7 @@ fn an_exact_circuit_keeps_the_town_shape() {
 // `largest_open_m2` and `taut_hull`, on hand-built shapes whose answers are
 // known without the code under test.
 
+/// The length of the closed loop `r`, metres (its last vertex joins its first).
 fn loop_len(r: &[Vec2]) -> f64 {
     (0..r.len()).map(|i| r[i].dist(r[(i + 1) % r.len()])).sum()
 }
@@ -660,7 +664,7 @@ fn a_taut_run_never_walls_an_empty_field() {
 }
 
 
-/// Protects `TAUT_MIN_RUN_M` (40 m) on its own: a regular 36-gon of radius
+/// Protects: `TAUT_MIN_RUN_M` (40 m) on its own: a regular 36-gon of radius
 /// 200 m has 34.9 m runs, which are merged (a 30 m minimum would keep all 36).
 #[test]
 fn runs_under_forty_metres_are_merged() {
@@ -675,7 +679,7 @@ fn runs_under_forty_metres_are_merged() {
     }
 }
 
-/// Protects `tauten`'s two refusals, the crossing and swallowed-vertex test
+/// Protects: `tauten`'s two refusals, the crossing and swallowed-vertex test
 /// and the forward test on a merge, by property: 300 random star-shaped
 /// outlines (a fixed LCG; 40-120 vertices, radius 60-260 m with deep
 /// notches) pulled taut never cross themselves and never move a point of the
@@ -718,7 +722,7 @@ fn sea_site(sea_row: usize) -> crate::site::Site {
     crate::site::build_site(7, 1700.0, 1250.0, "coast", crate::site::SiteOpts { water: Some(w), ..Default::default() })
 }
 
-/// Protects [`shore_snap`] (2026-11-17, Ruling FK's left item (iii);
+/// Protects: [`shore_snap`] (2026-11-17, Ruling FK's left item (iii);
 /// literals on a sea whose shore is the line y = 660, row 30 of 22 m cells):
 /// a square ring whose south side stands 15 m out in the sea (y = 675) comes
 /// back to the shore, every vertex within `SHORE_INSET_M` (0.5 m) of y = 660
@@ -752,7 +756,7 @@ fn a_wall_over_the_sea_is_set_on_the_shore_and_only_there() {
     assert!(shore_snap(&deep, &site).is_none(), "60 m out: kept, not dragged");
 }
 
-/// Protects [`nearest_on_ring`] (literals): a point off a square ring goes
+/// Protects: [`nearest_on_ring`] (literals): a point off a square ring goes
 /// to the nearest point of its nearest side, a point on the ring stays.
 #[test]
 fn a_gate_goes_to_the_nearest_point_of_its_wall() {
@@ -776,7 +780,7 @@ fn stair_site(k: usize) -> crate::site::Site {
     crate::site::build_site(7, 1700.0, 1250.0, "coast", crate::site::SiteOpts { water: Some(w), ..Default::default() })
 }
 
-/// Protects [`shore_snap`]'s passes on a staircased shore (the 22 m raster's
+/// Protects: [`shore_snap`]'s passes on a staircased shore (the 22 m raster's
 /// diagonal, `i + j >= 70`), where a chord between two snapped points clips
 /// the corners of wet cells: the result has no sample, every eighth of a
 /// metre, in an open-water cell (one pass, or passes at a fixed 4 m step,
@@ -800,7 +804,7 @@ fn a_wall_on_a_staircased_shore_is_dry_and_tidy() {
     assert!(r.len() <= 60, "{} vertices", r.len());
 }
 
-/// Protects [`snap_wall_to_shore`] (literals): the ring goes to the shore,
+/// Protects: [`snap_wall_to_shore`] (literals): the ring goes to the shore,
 /// a gate on the moved side goes onto the new ring and a gate on a dry side
 /// stays where it was; a bastioned trace is left alone.
 #[test]
@@ -815,7 +819,7 @@ fn the_gates_stay_on_a_wall_set_on_the_shore() {
     assert!(!snap_wall_to_shore(&mut fort, &site), "a bastioned trace is left alone");
 }
 
-/// Protects [`shore_snap`]'s corner detour (2026-11-17, literals on the
+/// Protects: [`shore_snap`]'s corner detour (2026-11-17, literals on the
 /// `i + j >= 70` staircase): the ring's own chord from (836.5, 703.5) to
 /// (835.5, 704.5) joins two dry cells that touch only at the corner
 /// (836, 704) of a wet one, so no point between them is dry; the result
@@ -838,7 +842,7 @@ fn a_chord_through_a_wet_corner_goes_round_it() {
     }
 }
 
-/// Protects `ring_is_jagged` (PS-2 step 0b, the owner's wall question; limits derived from today's walls in
+/// Protects: `ring_is_jagged` (PS-2 step 0b, the owner's wall question; limits derived from today's walls in
 /// `PARALLEL_STREETS_SCOPE.md` 12): a ring is jagged at more than 6 vertices turning over 60 degrees, or over 1.15 of its
 /// convex hull's length. Literals: a square (4 sharp, ratio 1.0), an L (6 sharp, 1.079) and a under-four-point ring are
 /// not; a rectangle with one narrow tooth (7 sharp, ratio under 1.15), a 16-point star (16 sharp) and a crescent (2 sharp,
@@ -859,7 +863,7 @@ fn a_ring_is_jagged_over_six_sharp_turns_or_a_hull_ratio_of_one_fifteen() {
     assert!(ring_is_jagged(&crescent), "2 sharp turns but 1.33 of its hull");
 }
 
-/// Protects `hug_wall`'s jag guard (PS-2 step 0b): on a walled town with a grain (switch on) a refit ring that
+/// Protects: `hug_wall`'s jag guard (PS-2 step 0b): on a walled town with a grain (switch on) a refit ring that
 /// `ring_is_jagged` is refused (`Kept(Jagged)`) and the grown circuit stays, the two fixtures found by scanning seeds 1 to 59
 /// (seed 17 at 1 800 and seed 56 at 3 000); with the switch off the same towns are refitted as today (no guard), and a
 /// kept circuit is the one that was grown (the wall of the switch-on town is not the off one's).
@@ -875,7 +879,7 @@ fn a_jagged_refit_of_a_town_with_a_grain_is_refused_and_the_grown_circuit_kept()
     }
 }
 
-/// Protects that the jag guard is the switch's alone: seed 9 at 3 000 with the switch OFF is refitted (`Refit`) to a ring
+/// Protects: that the jag guard is the switch's alone: seed 9 at 3 000 with the switch OFF is refitted (`Refit`) to a ring
 /// that `ring_is_jagged` calls jagged (today's walls reach 8 sharp vertices), and stays so; the guard never acts on it.
 #[test]
 fn the_switch_off_refit_is_untouched_by_the_jag_guard() {
@@ -898,7 +902,7 @@ fn stair_fixture() -> (Vec<Vec2>, Vec<(Vec2, Vec2)>) {
     (ring, shore)
 }
 
-/// Protects Ruling IB: the staircase a wall on the 22 m raster drew is set on the drawn shore, a metre inland of it,
+/// Protects: Ruling IB: the staircase a wall on the 22 m raster drew is set on the drawn shore, a metre inland of it,
 /// as one straight run (no step left), met on a slant from the two corners beyond the reach (105.3 m off), which do not
 /// move; the side (1 m inland), where the reach (30 m) starts and the 40 m taper are literals.
 #[test]
@@ -914,7 +918,7 @@ fn a_raster_staircase_is_set_on_the_drawn_shore() {
     }
 }
 
-/// Protects Ruling IB's guards: a run standing on the map's water (a vertex past it) keeps its vertices, while one
+/// Protects: Ruling IB's guards: a run standing on the map's water (a vertex past it) keeps its vertices, while one
 /// standing only past the drawn shore is set on it; with no shore, or a shore just beyond the reach (a literal 30 m), nothing moves.
 #[test]
 fn a_run_across_the_shore_and_a_wall_with_no_shore_are_left() {
@@ -941,7 +945,7 @@ fn a_run_across_the_shore_and_a_wall_with_no_shore_are_left() {
     assert_eq!(settle_on_shore(&ring, &far, &[], &|_| false, &[], &[]), None);
 }
 
-/// Protects Ruling IB's guard: where the map draws its water further inland than the viewer's shore (here at
+/// Protects: Ruling IB's guard: where the map draws its water further inland than the viewer's shore (here at
 /// `y = 103.0`, inside the 105.3 shore), the settled wall stands a metre inland of the map's water instead (102.0).
 #[test]
 fn a_settled_wall_never_stands_on_the_maps_water() {
@@ -952,7 +956,7 @@ fn a_settled_wall_never_stands_on_the_maps_water() {
     assert_eq!(r.iter().filter(|p| (p.y - 102.0).abs() < 1e-9).count(), 2, "{r:?}");
 }
 
-/// Protects the port of the City Viewer's shore (`urban_shore.gd`): a 16 x 14 raster of 22 m cells, water in the
+/// Protects: the port of the City Viewer's shore (`urban_shore.gd`): a 16 x 14 raster of 22 m cells, water in the
 /// bottom six rows, gives a shore along `y = 176` (the traced edge, a straight line the smoothing leaves straight but for the
 /// box corners' rounding, under half a metre),
 /// every segment with the water on its left (west to east, water at larger `y`), and none within four cells of the
@@ -984,7 +988,7 @@ fn the_viewers_shore_is_traced_and_smoothed_off_the_raster() {
     assert!(drawn_town_shore(&step, mw, mh + 1, 22.0).is_empty(), "a raster of the wrong size");
 }
 
-/// Protects Ruling IB's graze rule: a wall whose corner only comes within the reach of the shore (here 25.3 m off, for
+/// Protects: Ruling IB's graze rule: a wall whose corner only comes within the reach of the shore (here 25.3 m off, for
 /// about 30 m of ring, under the two 40 m tapers) runs past the shore rather than along it, and is left as it was
 /// rather than pulled out to the water in a V.
 #[test]
@@ -994,7 +998,7 @@ fn a_wall_grazing_the_shore_is_left() {
     assert_eq!(settle_on_shore(&ring, &shore, &[], &|_| false, &[], &[]), None);
 }
 
-/// Protects Ruling IB's street rule: a quay between the staircase and the shore (here at `y = 100`, 5.3 m off it,
+/// Protects: Ruling IB's street rule: a quay between the staircase and the shore (here at `y = 100`, 5.3 m off it,
 /// outside the wall) would be taken inside the wall set on the shore, its gate gone; the run is laid parallel to the
 /// shore 8 m (the wall's clearance) inland of the quay instead, at `y = 92`, and 4 m inland (`y = 96`) where that
 /// line would leave a lot outside.
@@ -1012,7 +1016,7 @@ fn a_settled_wall_never_swallows_a_street_outside_it() {
     assert!(settle_on_shore(&ring, &shore, &[], &|_| false, &[Vec2::new(50.0, 50.0)], &[]).is_some());
 }
 
-/// Protects `gate_wet_runs` (`GenOpts::water_cuts`, the town census reds 2026-12-06): a 100 m square ring whose top
+/// Protects: `gate_wet_runs` (`GenOpts::water_cuts`, the town census reds 2026-12-06): a 100 m square ring whose top
 /// and bottom sides cross a river band `40 < x < 60` has two wet runs and gets a gate on each, at the run's middle
 /// (x within the band); a water gate already within `WATER_GATE_KEEP_M` of one run leaves that run alone; a dry ring
 /// gets none. MUTATION: the gate test `<= WATER_GATE_KEEP_M` read as `> WATER_GATE_KEEP_M` gates the gated run and

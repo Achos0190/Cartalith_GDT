@@ -38,11 +38,12 @@ fn plan(v: &str, io: bool) -> JpPlan {
     p
 }
 
+/// The water calculation of `st` on vessel `v` with the Ruling IP hull table on or off (`io`), its error as the refusal's text.
 fn calc(st: &JpStage, v: &str, io: bool) -> Result<JpWaterCalc, String> {
     jp_calc_water_ex(st, &plan(v, io), None).map_err(|b| b.reason)
 }
 
-/// Protects the §4 table at its literals (HQ1, HQ2, HQ3, HQ4, HQ6), and that the
+/// Protects: the §4 table at its literals (HQ1, HQ2, HQ3, HQ4, HQ6), and that the
 /// reference's `JP_SHIPS` rows are untouched (H6). MUTATION: any figure in
 /// `jp_hull_io` or `jp_ship_stats_io` changed turns its row red.
 #[test]
@@ -72,7 +73,7 @@ fn the_rebalanced_table_holds_the_scopes_figures() {
     assert_eq!(jp_hulls_for(true).len(), jp_builtin_hulls().len() + 3);
 }
 
-/// Protects HQ1: on a river stage the Longship moves at its rowed 5.5 km/h, said in
+/// Protects: HQ1: on a river stage the Longship moves at its rowed 5.5 km/h, said in
 /// the trace's base row; with the switch off it is the reference's 11. MUTATION: read
 /// `ship.speed_kmh` instead of `speed_kmh` in the chain and the 5.5 row goes red.
 #[test]
@@ -87,7 +88,7 @@ fn the_longship_is_rowed_on_a_river() {
     assert!((off.daily_km / on.daily_km - 2.0).abs() < 1e-9, "{} {}", off.daily_km, on.daily_km);
 }
 
-/// Protects HQ2 / bar H3: a hull is refused where the depth is under 1.5 x its draft,
+/// Protects: HQ2 / bar H3: a hull is refused where the depth is under 1.5 x its draft,
 /// and the refusal names both; at the gate it sails, and the trace names the depth.
 /// The Keelboat draws 0.9 m, so it needs 1.35 m. Off, no depth is read. MUTATION:
 /// `DRAFT_MARGIN` 1.5 -> 1.0, or `<` -> `>`, turns a row red.
@@ -106,7 +107,7 @@ fn the_draft_gate_refuses_shallow_water_and_says_why() {
     assert!(calc(&stage(Some(0.0), None), "Keelboat", true).is_ok());
 }
 
-/// Protects HQ3 / bars H4 and H5: a Flatboat or Raft sails only with the current
+/// Protects: HQ3 / bars H4 and H5: a Flatboat or Raft sails only with the current
 /// (refused upstream, on still water and without a measured current, with its
 /// reason), and a Flatboat's day on a 1 m/s river is 60-90 km (the cited 64-84). A
 /// Keelboat's tracked upstream day stays 18 km (Ruling IM). MUTATION: `vc > 0.0` ->
@@ -126,7 +127,7 @@ fn downstream_only_hulls_drift_with_the_current() {
     assert!(calc(&stage(Some(3.6), Some(2.0)), "Flatboat", false).is_err(), "switch off: no such hull");
 }
 
-/// Protects HQ4: upstream the River Barge is towed at 3 km/h over its sailing window,
+/// Protects: HQ4: upstream the River Barge is towed at 3 km/h over its sailing window,
 /// whatever the current, and the trace says there is no towpath model; switch off it is
 /// the reference's 2 km/h hull, tracked at Ruling IM's 18 km a day. MUTATION: drop the
 /// `towed` branch and the barge is tracked (18 km) instead of towed.
@@ -145,7 +146,7 @@ fn the_barge_is_towed_upstream() {
     assert!(!d.tracking && (d.daily_km - 5.0 * d.sailing_window_h).abs() < 1e-9);
 }
 
-/// Protects HQ5: with the switch, a hull's cost adds the party's own days (group size x
+/// Protects: HQ5: with the switch, a hull's cost adds the party's own days (group size x
 /// days x 1.0 day-wage), so a slower hull pays for its days; without it the cost is
 /// crew and cargo only. MUTATION: drop the `if eff.hull_table_io` term and the delta
 /// row goes red.

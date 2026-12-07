@@ -24,7 +24,7 @@ fn two_parallels() -> (Site, Graph, WallState) {
     (site, g, WallState::default())
 }
 
-/// Protects `cross_lane`'s acceptance: from a point on the near parallel, heading square (+y) at the far one 90 m
+/// Protects: `cross_lane`'s acceptance: from a point on the near parallel, heading square (+y) at the far one 90 m
 /// away, the lane is laid whole (one edge, a "lane" of width 2.6), and every refusal of 9.1 is its own case: a far
 /// street 10 degrees off square (over [`CROSS_SQUARE_RAD`]'s 5), an end within [`CROSS_NODE_CLEAR_M`] of a node, and
 /// no street within 1.25 depths (112.5 m).
@@ -71,7 +71,7 @@ fn a_cross_lane_closes_square_and_is_refused_oblique_near_a_node_or_with_nothing
     assert!(cross_lane(&site2, &mut g4, &ws, Vec2::new(200.0, 100.0), PI / 2.0, 1).is_none(), "a street beyond 112.5 m is not met");
 }
 
-/// Protects the grain's switch in `grow`: with the switch off a town has no back street and no cross lane; with it on
+/// Protects: the grain's switch in `grow`: with the switch off a town has no back street and no cross lane; with it on
 /// the 6 000-person organic town of seed 4242 (a grain, per `field/tests.rs`) lays back streets and cross lanes (the
 /// literal counts below, which a mutation of the share, the depth or the square test moves) and a different layout.
 #[test]
@@ -89,7 +89,7 @@ fn a_town_with_a_grain_lays_back_streets_and_cross_lanes_and_one_without_does_no
     assert_eq!((count(&village, BACK_MARK), count(&village, CROSS_MARK)), (0, 0));
 }
 
-/// Protects `GrowOpts::field`'s default: `None` is the reference (the goldens hold it), and the gain and thresholds
+/// Protects: `GrowOpts::field`'s default: `None` is the reference (the goldens hold it), and the gain and thresholds
 /// are the labelled judgements of Ruling GM (the gain 0.4 of step 0c).
 #[test]
 fn the_constants_are_step_0cs() {
@@ -103,7 +103,7 @@ fn field_along(a: Vec2, b: Vec2) -> DirectionField {
     DirectionField { sources: vec![Source { kind: SourceKind::Spine, line: vec![a, b], weight: 1.0, reach_m: 5000.0 }], core_m: 0.0, ramp_m: 0.0 }
 }
 
-/// Protects `legalize_street`'s far-end oblique refusal (9.1): a 120 m street from (200, 100) heading +y meets the
+/// Protects: `legalize_street`'s far-end oblique refusal (9.1): a 120 m street from (200, 100) heading +y meets the
 /// horizontal street y = 190 as a T (`pierce_chance` set to 0 so the draw is fixed). With no field it is laid; with a
 /// strong grain at 45 degrees, to which the horizontal street is 45 degrees off every axis (over
 /// [`PARALLEL_OBLIQUE_RAD`]'s 0.35), it is refused; with a grain along the horizontal street it is laid. The returned
@@ -125,7 +125,7 @@ fn a_street_does_not_end_as_a_t_on_a_street_oblique_to_a_strong_grain() {
     assert!(try_street(Some(&field_along(Vec2::new(0.0, 0.0), Vec2::new(1000.0, 0.0)))).is_some(), "laid: the T is on a street with the grain");
 }
 
-/// Protects `lay_back_street`'s geometry on an empty flat site: from a rib start (200, 100) the back street is a rib of
+/// Protects: `lay_back_street`'s geometry on an empty flat site: from a rib start (200, 100) the back street is a rib of
 /// exactly [`BACK_DEPTH_M`] square to the tapped frontage (+y here), and the street along it runs both ways from the rib's end
 /// (200, 190), so its edges lie on y = 190 and the rib on x = 200. Every edge carries the PS-2 text (a rib and its streets are back-street text, the lane cross-lane text; stream seed 0 lays one cross lane, the stations of 9.1 being rare: about one back street in thirty); a rib that meets a
 /// street first (a street across the rib at y = 150) is kept as the ordinary short rib only.
@@ -153,7 +153,7 @@ fn a_back_street_is_a_rib_of_one_depth_and_a_street_along_the_grain() {
     assert_eq!(short.len(), 1, "a rib that meets a street first is the only edge laid");
 }
 
-/// Protects `generate`'s hand-over of the grain to `lane_pass_with`: seed 13 at 12 000 with the switch on keeps its closed
+/// Protects: `generate`'s hand-over of the grain to `lane_pass_with`: seed 13 at 12 000 with the switch on keeps its closed
 /// rectangular blocks whole (534 edges); cutting them as the reference's pass does would give 547 (measured with the
 /// flag forced off), so a layout of 534 means `keep_rect` reached the pass. Off, the same town is today's.
 #[test]

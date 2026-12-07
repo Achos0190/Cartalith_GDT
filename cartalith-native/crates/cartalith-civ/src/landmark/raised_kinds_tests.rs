@@ -25,7 +25,7 @@ fn faiths_with_n2() -> Vec<FactionFaith> {
         .collect()
 }
 
-/// Protects CL-0's bar: the new inputs (N1 `civ_sites`, N2 `culture`/`axes`, N3 `sides`/`held_by`)
+/// Protects: CL-0's bar: the new inputs (N1 `civ_sites`, N2 `culture`/`axes`, N3 `sides`/`held_by`)
 /// change no existing kind's placements, on the three M8 seeds. With the switch off the whole result
 /// (every landmark, every funnel) is identical to a run without the new inputs; with it on, every
 /// placement and funnel of a kind that predates Ruling IW is still identical (importance aside: it is
@@ -95,7 +95,7 @@ fn the_new_inputs_move_no_existing_placement() {
     }
 }
 
-/// Protects N3's reading: `with_holder` keeps the owner of the battle's cell in the territory in
+/// Protects: N3's reading: `with_holder` keeps the owner of the battle's cell in the territory in
 /// force at its end year only when that owner is a side, and answers `None` (not a guess) for an
 /// unfinished battle, a battle before any recorded year, a point off the grid and a third party's
 /// cell. Literal territory, literal years. Mutant (run 2026-12-06, killed): dropping
@@ -170,7 +170,7 @@ fn run_temple(w: &TempleWorld, faith: FactionFaith, sites: &[CivSite]) -> Landma
     generate(&inp, &only_kinds(&["temple"]), 5)
 }
 
-/// Protects CL-1's bar for the Precinct mode: a Sky Pantheon city raises one temple, on the hill 12 km
+/// Protects: CL-1's bar for the Precinct mode: a Sky Pantheon city raises one temple, on the hill 12 km
 /// out, and not on the taller hill 2 km out (inside the 5 km clear ring) nor the tallest beyond a day's walk;
 /// its chain begins with the cause (faction, faith, patron, distance). Mutants: `TEMPLE_CLEAR_KM`
 /// 5.0 -> 2.0 moves it to the 2 km hill, `TEMPLE_PATRON_KM` 30.0 -> 40.0 to the 35 km one.
@@ -187,7 +187,7 @@ fn a_precinct_temple_stands_on_the_hill_a_day_from_its_patron() {
     assert!(t[0].causal[0].starts_with("raised by Hallmark (sky_pantheon) for City7, 12 km away"), "{:?}", t[0].causal);
 }
 
-/// Protects CL-1's "nowhere with the cause removed": the same world places no temple when the patron
+/// Protects: CL-1's "nowhere with the cause removed": the same world places no temple when the patron
 /// is a Town (rank below City), when the faith raises none (Earth Mother's small shrines), when a
 /// Precinct faith finds no ground standing above its surroundings (an Abbey's faith still does), when the
 /// ground is nobody's, and when the switch is off (`NotBuildable`, as before Ruling IW).
@@ -213,7 +213,7 @@ fn no_temple_without_its_cause() {
     assert_eq!(off.funnel("temple").unwrap().limit, LandmarkLimit::NotBuildable, "switch off");
 }
 
-/// Protects Q11 and the mode table: One God raises an Abbey, The Path a Monastery, each labelled so
+/// Protects: Q11 and the mode table: One God raises an Abbey, The Path a Monastery, each labelled so
 /// and so in the chain's last element; and a custom religion whose base raises nothing (Earth Mother)
 /// raises a temple when its institution override is a temple priesthood (the first reader of that
 /// axis, Q6). Mutant: dropping the `axes.institution` read (`or_else` only) turns the custom row red.
@@ -239,7 +239,7 @@ fn the_siting_mode_names_the_label_and_a_custom_institution_is_read() {
     assert_eq!(raised_kinds::TempleMode::of(&faith_row("none", None)), None);
 }
 
-/// Protects "a patron raises at most one" and that two patrons raise two: two cities 40 km apart each
+/// Protects: "a patron raises at most one" and that two patrons raise two: two cities 40 km apart each
 /// raise one temple (cap 16 is not the limit), and the group rule's turned-away cells are counted as
 /// constraint rejects so the funnel still closes. Mutant: removing the group check in `generate`
 /// places more than one per patron.
@@ -256,7 +256,7 @@ fn each_patron_raises_one_temple() {
     assert_eq!(patrons.len(), 2, "one each: {patrons:?}");
 }
 
-/// Protects the chamfer helper the raised kinds measure with: exact on the axes, sqrt 2 on a diagonal,
+/// Protects: the chamfer helper the raised kinds measure with: exact on the axes, sqrt 2 on a diagonal,
 /// the nearest seed's label, infinity with no seed. Literal values.
 #[test]
 fn the_chamfer_distance_is_exact_on_axes_and_diagonals() {
@@ -268,7 +268,7 @@ fn the_chamfer_distance_is_exact_on_axes_and_diagonals() {
     assert!(d.iter().all(|v| v.is_infinite()) && l.iter().all(|&v| v == u32::MAX));
 }
 
-/// Protects the Category C constants of the four raised kinds at their literals
+/// Protects: the Category C constants of the four raised kinds at their literals
 /// (`CULTURAL_LANDMARKS_DESIGN.md` sections 3-6); each is a labelled judgement, and a change must be
 /// a decision. Mutant: any literal changed turns this red.
 #[test]
@@ -308,7 +308,7 @@ fn run_tomb(rises: &[(usize, usize, f32)], sites: &[CivSite], faith: FactionFait
     generate(&inp, &only_kinds(&["tomb"]), 5)
 }
 
-/// Protects CL-2's placement bar: a founder city with a road places its tomb 2-8 km out, beside the
+/// Protects: CL-2's placement bar: a founder city with a road places its tomb 2-8 km out, beside the
 /// road (on a flat plain, some road cell in that band; `TOMB_NEAR_KM` is pinned at its literal in
 /// `the_raised_kind_constants_are_the_designs`); with rises the one 7 km out on the road wins over a taller one 10 km out (mutant
 /// `TOMB_FAR_KM` 8.0 -> 12.0) and the tallest, 4 km off the road (mutant `TOMB_ROAD_KM` 1.0 -> 5.0).
@@ -327,7 +327,7 @@ fn a_founders_tomb_stands_beside_the_road_two_to_eight_km_out() {
     assert!(l.causal[0].contains("a generated name") && l.causal[0].contains("the world records no persons"), "{:?}", l.causal);
 }
 
-/// Protects Q2's two determinism promises and the year rule: the founder's name is a pure function of
+/// Protects: Q2's two determinism promises and the year rule: the founder's name is a pure function of
 /// the city's `tid` (the same `tid` on another cell names the same figure; another `tid` another), a
 /// city with no recorded founding year says so and invents none, and a recorded year is quoted.
 #[test]
@@ -346,7 +346,7 @@ fn the_founder_is_named_by_the_city_and_the_year_is_never_invented() {
     assert_eq!(names[0].source, NameSource::Commemorated);
 }
 
-/// Protects Q3: a Town gets a tomb only under a faith that holds its dead sacred (Ancestor Rites, God
+/// Protects: Q3: a Town gets a tomb only under a faith that holds its dead sacred (Ancestor Rites, God
 /// King, or a custom religion whose object override is ancestor veneration), never under Sun Cult.
 #[test]
 fn a_town_has_a_tomb_only_where_the_dead_are_sacred() {
@@ -384,7 +384,7 @@ fn fought(x: f64, end: Option<i64>, held_by: Option<i32>) -> BattleMark {
     BattleMark { x, y: 10.0, name: format!("Battle {x}"), start_year: 40, end_year: end, sides: vec![1, 2], held_by }
 }
 
-/// Protects CL-3's bar: a past battle with a recorded holder places its monument on its own cell (the
+/// Protects: CL-3's bar: a past battle with a recorded holder places its monument on its own cell (the
 /// Historic battlefield's), its chain saying *held the field*, never *won*, and naming the other side;
 /// the same battle with no recorded holder, a battle still being fought, and one ending after the
 /// present year (held or not), place none, and with
@@ -407,7 +407,7 @@ fn a_monument_stands_on_a_field_its_holder_kept() {
     assert_eq!((f.placed, f.limit, f.rejected_constraint), (0, LandmarkLimit::NoTerrain, 1));
 }
 
-/// Protects "the outcome text never changes a placement": `BattleMark::from_conflict` copies no part
+/// Protects: "the outcome text never changes a placement": `BattleMark::from_conflict` copies no part
 /// of `Conflict::outcome`, so two conflicts differing only in it give equal marks.
 #[test]
 fn the_outcome_text_never_reaches_the_monument() {
@@ -455,7 +455,7 @@ fn run_pilgrim_road(towns: &[CivSite], pilgrim: bool, road_y: usize) -> Landmark
     generate(&inp, &only_kinds(kinds), 5)
 }
 
-/// Protects CL-4's bar: with three adherent towns in reach (one farther than a day) and a road, the
+/// Protects: CL-4's bar: with three adherent towns in reach (one farther than a day) and a road, the
 /// faith promotes exactly one sacred place, on the temple's own cell; with two towns (below
 /// `PILGRIM_MIN_TOWNS`) it promotes none; and arming Pilgrimage site moves no base placement.
 #[test]
@@ -476,7 +476,7 @@ fn a_faith_promotes_one_sacred_place_its_towns_travel_to() {
 }
 
 
-/// Protects "one per faith" and "a second faith gets its own": with two temple-raising cities of one
+/// Protects: "one per faith" and "a second faith gets its own": with two temple-raising cities of one
 /// faith (two temples) Sky Pantheon still promotes one place; with the map split between Sky Pantheon
 /// (west) and One God (east), each with three towns, each faith promotes its own. Mutant: removing
 /// the group check in `generate` makes the first case two.
@@ -524,7 +524,7 @@ fn each_faith_promotes_its_own_and_only_one() {
 
 // -- CL-5: edge worlds -----------------------------------------------------------------------
 
-/// Protects CL-5's edge-world bar: on an all-ocean world, a one-cell world, a world with no civ layer
+/// Protects: CL-5's edge-world bar: on an all-ocean world, a one-cell world, a world with no civ layer
 /// (no settlements, faiths or territory) and one with settlements but no territory, none of the four
 /// raised kinds places, each funnel closes, and each says `no_terrain` (the absent input), never a
 /// guess; no case panics (the pass runs on the gdext boundary's worker).

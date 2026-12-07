@@ -226,6 +226,7 @@ fn lake_cells(water: &[u8], gw: usize, gh: usize, start: usize) -> Vec<usize> {
     seen.into_iter().collect()
 }
 
+/// Tests of the lake-cell flood that a named lake's label line is drawn over.
 #[cfg(test)]
 mod tests {
     /// Protects: a named lake's line is drawn over that lake only: the flood stops at land and does not cross to a

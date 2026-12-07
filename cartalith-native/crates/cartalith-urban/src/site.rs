@@ -330,6 +330,7 @@ struct BankCtx {
 #[allow(clippy::approx_constant, reason = "the reference's own five-digit literal; see the doc comment")]
 pub fn chamfer(mask: &[u8], mw: usize, mh: usize) -> Vec<f64> {
     let mut dt: Vec<f64> = mask.iter().map(|&m| if m == 1 { 0.0 } else { f64::INFINITY }).collect();
+    /// The diagonal step of the chamfer, in cells: the reference's own five-digit literal (not `SQRT_2`), kept so the transform matches it digit for digit.
     const D: f64 = 1.41421;
     for j in 0..mh {
         for i in 0..mw {

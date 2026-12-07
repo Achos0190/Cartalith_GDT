@@ -201,3 +201,64 @@ Next, in this order: `cartalith-urban` (26 / 192 / 24) and `cartalith-civ`'s `to
 `cartalith-terrain/src/hypsometry.rs` once the hypsometry lane closes; the generated files, at their capture scripts. The shell's
 `func` gap is closed; the scan does not see shell constants or tests, so `.gd` constants without a source remain an unmeasured
 gap (extend the scan before claiming the shell is annotated).
+
+## Batch 38 (2026-12-07)
+
+Scope: the order the batch 37 entry set. `cartalith-urban` (whole crate), `cartalith-civ` (`town_freeze.rs` and its tests, the `labels`
+module declarations, `urban_adapter`, the test helpers), `cartalith-engine` (`lib.rs`, `elevation.rs` and the
+hypsometry, peak and volcano-record test files), `cartalith-terrain/src/hypsometry.rs`, `cartalith-vault/src/lib.rs`,
+`cartalith-godot` (the non-town-layout items and the `tests/` constants) and the five shell `func`s other lanes added since batch 37.
+Comments only: no code line changed (a few comment blocks were moved; see the misplaced docs below).
+
+Counts before (a fresh `find_gaps.py` at `origin/main` `c532a36a`; other lanes had added to the figures batch 37 recorded):
+124 items / 335 tests / 75 consts, shell 5 `func`s. After: **26 items / 3 tests / 22 consts**, shell 0.
+
+| crate | before | after |
+|---|---|---|
+| `cartalith-urban` | 26 / 217 / 24 | 0 / 0 / 0 |
+| `cartalith-engine` | 21 / 17 / 6 | 0 / 0 / 0 |
+| `cartalith-civ` | 55 / 78 / 5 | 15 / 2 / 1 |
+| `cartalith-godot` | 20 / 16 / 40 | 11 / 1 / 21 |
+| `cartalith-terrain`, `cartalith-vault` | 1 / 5 / 0, 1 / 2 / 0 | 0 / 0 / 0 |
+
+How the test figure fell, said plainly. **About 290 of the 332 tests closed** (191 in urban, 99 elsewhere, mostly civ) already carried
+a sentence "Protects the X..." / "Protects `f`'s ..." in their doc; the scan wants `Protects:` with the colon, so the colon was added
+and nothing else (the same step batch 35 took). They were checked by the script that finds the first `Protects` in the comment run
+above each flagged `#[test]`, not read one by one. **The other ~40 were written or moved** after reading the test body: the seven
+`setback/tests.rs` tests and the 18 `field/tests.rs` tests (whose docs described the check and now open with `Protects:`), the
+hypsometry, `peak_f29` and `volcano_record` files, and the ignored measurement harnesses, which say "Protects: nothing, by design"
+and what they print. Every constant that was flagged names a source or says "labelled judgement" or "source not recorded"
+(for example `volcano_record.rs`'s `GW`/`GH`, and `SCREEN_H` in the four volcano and snow measurement tests, which is 730 where the
+ladder it was copied from uses 858).
+
+Misplaced docs found and fixed (the doc was on the wrong item, so the item beside it scanned as undocumented and the doc read
+as a lie there). Each moved comment line was compared by the strip check; no attribute or code line moved:
+
+- `cartalith-civ/src/urban_adapter.rs`: `roads_on_the_bank`'s doc sat above `ROAD_BANK_CLEAR_CELLS`, so the const carried the function's
+  Ruling HM paragraph and the function none.
+- `cartalith-engine/src/lib.rs`: `refresh_climate`'s whole doc (the 2026-09-29 order divergence the file's other docs point to as
+  "its own doc says why") was stacked on `roughness_for`, and its first paragraph on `climate_params_for`; `generate_terrain_inner`'s
+  doc on `orogen_dissect`; the streak-switch test's `Protects:` on the basin-routing test, and the fill-edifice-pits test's on the
+  gully-by-kind test.
+- `cartalith-native/godot-project/shell/dcc_shell.gd`: `_on_tablet_node_added`'s doc sat above `_planner_centre`.
+
+Defect noticed, not fixed because fixing it is a code line: `#[allow(clippy::too_many_arguments)]` was written for `refresh_climate` (8
+parameters) and now stands above `roughness_for` (one), because the displaced docs pushed it there; moving it back is a one-line code
+change a clippy run will ask for. Left as found.
+
+How it was checked: every changed `.rs` and the `.gd` equals its `HEAD` text with every comment line removed, line for line (71 `.rs` files and one `.gd`, 0
+differences; moved comment lines are ignored by design). `cargo check --workspace --tests -j 4` (target under `C:/cw/`) finished with no error and no
+`unused doc comment` warning (doc comments on constants and an enum inside function bodies compile as items); `cargo test --doc` for
+`cartalith-urban`, `-civ`, `-engine`, `-terrain` and `-vault` ran 0 failed. The `.gd` parse check against the 4.7.2 exe could not run to the
+end: the worktree has no built DLL, so it stops at an unrelated `world_gen` member (`dcc_shell.gd` line 2941, far from any edit); a comment
+cannot change a parse, and the strip check above holds.
+
+Left on purpose (the 26 / 3 / 22): the generated files, `civ/tests/golden_parity_urban_adapter.rs` (16, from
+`tools/um_block2_golden_header.js`, a JS function that emits the Rust text) and `golden_parity_centrality_feedback.rs` (2), and
+`godot/tests/fixtures/tile_biome_fixture.rs` (19): their docs belong in the capture scripts, and a JS template literal makes every backtick an
+escape, so they were not edited. The `cartalith-godot` `town_layout_bridge*` files (14: `anchor_json`, `anchor_from`, `report_dict`, the
+census and the test helpers): the TL-5 arm64 town's device leg is still open in `STATUS.md`. `cartalith-civ`'s `town_freeze.rs` was done although the batch 37 note
+said to wait: its code has not changed since the inputs-at-stored-precision fix, and the docs are about the codec, not the open question.
+
+Next, in this order: the capture scripts' templates (so the three generated files scan clean when regenerated), `town_layout_bridge*`
+once the arm64 town investigation closes, then extending the scan to shell constants and to what a doc says.

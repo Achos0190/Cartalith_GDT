@@ -1399,5 +1399,6 @@ fn lay_span(site: &Site, anchors: &Anchors, g: &mut Graph, bp: Vec2, dir: Vec2) 
     Some(far)
 }
 
+/// The riverbank geometry's gate (`riverbank/tests.rs`): a straight river over a stamped raster, every number checkable by hand.
 #[cfg(test)]
 mod tests;

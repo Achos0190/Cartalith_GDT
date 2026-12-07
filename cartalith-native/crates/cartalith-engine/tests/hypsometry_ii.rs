@@ -10,6 +10,7 @@
 use cartalith_engine::*;
 use cartalith_terrain::hypsometry::{spill_and_basin_weight, BasinGrid};
 
+/// The fixture world's parameters (as `hypsometry_ih.rs`): `earth` is Ruling IH's remap, `ii` the Ruling II follow-ups on top of it.
 fn params(earth: bool, ii: bool) -> WorldParams {
     let mut p = WorldParams::defaults(192, 128, 483920);
     p.map_width_km = 1200.0;
@@ -28,6 +29,7 @@ fn deep_pooled(ws: &WorldState, p: &WorldParams) -> usize {
     (0..ws.field.len()).filter(|&i| ws.field[i] as f64 > ws.sea_level && (fill[i] - ws.field[i]) as f64 > 0.004).count()
 }
 
+/// Every cell's height in metres above the sea, floored at 0 (sea cells read 0, not negative).
 fn metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
     ws.field.iter().map(|&h| ((h as f64 - ws.sea_level) / (1.0 - ws.sea_level) * p.peak_m).max(0.0)).collect()
 }
@@ -35,6 +37,7 @@ fn metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
 /// MUTATION: set `hypsometry_ii: true` in `WorldParams::defaults`, drop the `basins` argument or the skirt in
 /// `generate_terrain_inner`, set `SKIRT_KM` to 0, or give each basin cell its own weight in
 /// `spill_and_basin_weight`, and this goes red.
+/// Protects: Ruling II: the switch is off in `WorldParams::defaults` and does nothing without the remap; on, the world keeps far more closed basins deeper than the lake classifier's depth than the remap alone, the belt's fade band is less steep and its broad plateaus keep their height.
 #[test]
 fn basins_kept_skirt_softened_plateaus_held() {
     assert!(!WorldParams::defaults(64, 64, 1).hypsometry_ii, "the parity baseline has no Ruling II remap");

@@ -27,6 +27,7 @@ use crate::geom::{dist_pt_seg, Vec2};
 use crate::graph::Graph;
 use crate::site::Site;
 
+/// PS-1's tests (`field/tests.rs`): the direction field, the type rule and the ground gate against literal values.
 #[cfg(test)]
 mod tests;
 

@@ -21,6 +21,7 @@ fn one_road() -> Graph {
     g
 }
 
+/// The market: the box centre (850, 625) of the 1 700 x 1 250 m layout box, where the reference puts it on a dry site.
 const MARKET: Vec2 = Vec2::new(850.0, 625.0);
 
 /// Protects: the tofts stopping at the target and lining the road from the
@@ -103,6 +104,7 @@ fn a_toft_never_overlaps_a_lot() {
     }
 }
 
+/// One generated village on a synthetic `site`, `sv` being `street_village`: the switch under test, so the same call with it off is the reference's village for the comparisons.
 fn village(seed: u32, site: &str, pop: f64, sv: bool) -> Town {
     // Unwalled, as the app's wall ladder leaves almost every village
     // (`cartalith_civ::military::um_wall_spec`; 2 of 650 at 384 on the census).
@@ -179,7 +181,7 @@ fn a_town_is_not_a_street_village() {
     assert!(v.parcels.iter().any(|p| p.par.id.starts_with("toft")));
 }
 
-/// Protects the lanes staying by the road (`ROAD_REACH_M`, 40 m) and the
+/// Protects: the lanes staying by the road (`ROAD_REACH_M`, 40 m) and the
 /// village keeping strip lots, not the towns' courtyard ranges (Ruling FE
 /// item 2). Every grown edge's nearer end stands within 40 m of a primary
 /// (measured 0-34 m; the reference's villages from the same seeds, 129-184 m),

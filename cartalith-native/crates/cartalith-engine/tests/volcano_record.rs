@@ -19,7 +19,9 @@
 use cartalith_engine::{generate_terrain, WorldParams};
 use cartalith_terrain::volcano_attr;
 
+/// The test world's width in cells: a labelled judgement; source not recorded.
 const GW: usize = 256;
+/// The test world's height in cells: a judgement, as [`GW`]; source not recorded.
 const GH: usize = 164;
 
 /// The app boundary's volcano-relevant divergences (`cartalith-godot`'s
@@ -34,11 +36,12 @@ fn params(seed: i32, geology: bool) -> WorldParams {
     p
 }
 
+/// The raw bit patterns of `v`: compares two fields byte for byte, where `==` on `f32` would call two NaNs different and `-0.0` and `0.0` equal.
 fn bits(v: &[f32]) -> Vec<u32> {
     v.iter().map(|x| x.to_bits()).collect()
 }
 
-/// Protects "recording only": the field and `volcanic_field` do not move
+/// Protects: "recording only": the field and `volcanic_field` do not move
 /// when the record is kept, on three seeds.
 #[test]
 fn recording_the_table_moves_no_generated_byte() {
@@ -52,7 +55,7 @@ fn recording_the_table_moves_no_generated_byte() {
     }
 }
 
-/// Protects that the table is the stamp's own: the owner rule evaluated from
+/// Protects: that the table is the stamp's own: the owner rule evaluated from
 /// the recorded centres, radii and ages alone reproduces `volcanic_field` at
 /// every cell (rounded to `f32` as the stamp stores it), and every edifice
 /// carries a kind and an age inside the draw's range.
@@ -80,7 +83,7 @@ fn the_table_reproduces_volcanic_field_exactly() {
     }
 }
 
-/// Protects owner Ruling CX item 2 on real worlds: every recorded edifice
+/// Protects: owner Ruling CX item 2 on real worlds: every recorded edifice
 /// carries its years under the re-spread map (`years == respread(age)`, so the
 /// draw itself, which shapes the stamp, is what it always was: arc and rift
 /// draws stay `rng * 0.40` at the default slider), and the arc and rift

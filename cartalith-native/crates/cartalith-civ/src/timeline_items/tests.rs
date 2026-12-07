@@ -350,7 +350,7 @@ fn items_carry_their_chronos_kind_and_colour() {
     assert_eq!(w.iter().find(|i| i.title == "Age").unwrap().ev_kind, Some(Kind::Period));
 }
 
-/// Protects the owner's report of 2026-12-06: events imported onto **the world** (`WORLD_KIND`, no id) are `Imported` rows
+/// Protects: the owner's report of 2026-12-06: events imported onto **the world** (`WORLD_KIND`, no id) are `Imported` rows
 /// with **no entity** (never settlement 0), so a selected place's entity filter hides them and no filter puts them on an
 /// item; a world-linked note's live line and its world import count once (`also_linked`); a world import and a
 /// settlement-0 import of the same note stay two rows each, since the world is not an item.

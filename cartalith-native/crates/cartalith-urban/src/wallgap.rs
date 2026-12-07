@@ -65,6 +65,7 @@ struct SegGrid {
 }
 
 impl SegGrid {
+    /// Buckets every edge of every polygon into the [`CELL_M`] cells it crosses (by bounding box, so an edge is listed in each cell its box touches). Never drops an edge: [`SegGrid::nearest`] is exact only if none is missing.
     fn new(polys: &[&[Vec2]]) -> Self {
         let mut cells: std::collections::HashMap<(i32, i32), Vec<(Vec2, Vec2)>> =
             std::collections::HashMap::new();

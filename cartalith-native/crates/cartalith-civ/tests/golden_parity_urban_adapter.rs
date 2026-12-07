@@ -427,7 +427,7 @@ fn eq(what: &str, got: f64, want: f64) {
     );
 }
 
-/// Protects against a silently-empty golden: it re-asserts the captured row counts (2 worlds, 22 ages, 12
+/// Protects: against a silently-empty golden: it re-asserts the captured row counts (2 worlds, 22 ages, 12
 /// harbours, 10 rays, 241 kinds, 22 ores, 18 profiles) and that each world really has sea, land, river flow,
 /// >=2 traced stems, a coast distance field reaching the shore and a non-uniform biome raster. Without it an
 /// emptied table would make every `for c in ...` loop below pass over nothing and report a healthy `ok`.
@@ -475,7 +475,7 @@ fn eqf(a: f64, b: f64) -> bool {
     a.to_bits() == b.to_bits()
 }
 
-/// Protects the three scalar distances every later site rule is scaled by (`_umSiteBoxKm`, `_umWaterNearKm`,
+/// Protects: the three scalar distances every later site rule is scaled by (`_umSiteBoxKm`, `_umWaterNearKm`,
 /// `_umWaterReachKm`) against the value captured for each world. A drift here shifts every coast/river
 /// classification downstream while each downstream test could still look locally plausible.
 #[test]
@@ -491,7 +491,7 @@ fn site_box_ladder_matches_reference() {
     }
 }
 
-/// Protects `_umInferAge`'s log mapping (60 + 240*log10(pop/100)) at the 22 captured populations, including
+/// Protects: `_umInferAge`'s log mapping (60 + 240*log10(pop/100)) at the 22 captured populations, including
 /// the 1000 cap, the 60 floor that `max(1, pop/100)` produces (the `max(30, ...)` arm is unreachable, so 30 is
 /// never returned), and zero, negative and NaN inputs. Age feeds wall and street-style choices, so a wrong step
 /// or clamp would only show up later as a visual change.
@@ -502,7 +502,7 @@ fn infer_age_matches_reference() {
     }
 }
 
-/// Protects `_umHarbourScale`: quay extent grows sub-linearly with population (`(pop/3000)^0.4`), clamped to
+/// Protects: `_umHarbourScale`: quay extent grows sub-linearly with population (`(pop/3000)^0.4`), clamped to
 /// 0.6..3, and a landlocked site returns 1. The 12 captured cases cover both clamp ends, so a linear scale or
 /// a dropped clamp fails here.
 #[test]
@@ -529,7 +529,7 @@ fn ray_box_exit_matches_reference() {
     }
 }
 
-/// Protects `_umSiteKindFromTerrain`'s river / riverthrough / bay / coast / landlocked classification at 241
+/// Protects: `_umSiteKindFromTerrain`'s river / riverthrough / bay / coast / landlocked classification at 241
 /// captured points on both worlds' real terrain. It is the first branch every settlement layout takes, so a
 /// misclassified point changes the whole town; it also pins the km-derived radius going through
 /// `_umWaterReachKm` (the reference note records that the near-radius produced zero coast settlements).
@@ -550,7 +550,7 @@ fn site_kind_matches_reference() {
     }
 }
 
-/// Protects `_umOreBearing`: the bearing toward the strongest resource potential in the scan window (above
+/// Protects: `_umOreBearing`: the bearing toward the strongest resource potential in the scan window (above
 /// the reference's 0.25 floor), or `None` when there is none. Each case plants one potential at an offset on
 /// an otherwise empty field, so both the found and the nothing-in-range outcomes (including an off-grid
 /// plant) are exercised; a `None` instead of a bearing would silently drop the ore-yard district rule.
@@ -574,7 +574,7 @@ fn ore_bearing_matches_reference() {
     }
 }
 
-/// Protects the assembled `_umSiteProfile` record (kind, elevation, slope, aspect, river order, road count,
+/// Protects: the assembled `_umSiteProfile` record (kind, elevation, slope, aspect, river order, road count,
 /// nearby resources, coast distance, carrying capacity, defensibility, buildable fraction) for 18 sites,
 /// plus the wall decision `_umInferWalls`, against the reference field by field. It is the integration point
 /// of every earlier adapter function, so it catches a wrong wiring even when each helper test passes.

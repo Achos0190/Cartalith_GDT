@@ -334,6 +334,7 @@ pub const OUTLINE_OPEN_CELLS: u32 = 2;
 /// Euclidean, ample at a 40 m radius). Shared by [`outline`] and
 /// [`largest_open_m2`].
 fn chamfer_grid(nx: usize, ny: usize, seed: &dyn Fn(usize) -> bool) -> Vec<u32> {
+    /// "Not reached yet" for the chamfer grid. Half of `u32::MAX` so adding a step to an unreached cell cannot overflow.
     const INF: u32 = u32::MAX / 2;
     let mut d: Vec<u32> = (0..nx * ny).map(|k| if seed(k) { 0 } else { INF }).collect();
     for j in 0..ny {
@@ -629,6 +630,7 @@ pub fn outline(polys: &[&[Vec2]], pts: &[Vec2], pad: f64, keep: Option<Vec2>) ->
     // screen (y down), stopping on Jacob's criterion.
     let start = (0..nx * ny).find(|&k| comp[k] == best)?;
     let (si, sj) = ((start % nx) as i64, (start / nx) as i64);
+    /// The eight Moore neighbours as `(di, dj)`, east first and then clockwise on the screen (y down); the trace's direction index counts round this table.
     const DIRS: [(i64, i64); 8] = [(1, 0), (1, 1), (0, 1), (-1, 1), (-1, 0), (-1, -1), (0, -1), (1, -1)];
     let mut loop_cells: Vec<(i64, i64)> = vec![(si, sj)];
     let (mut ci, mut cj, mut back) = (si, sj, 4usize);
@@ -794,6 +796,7 @@ pub fn tauten(ring: &[Vec2], pocket_max: f64) -> Vec<Vec2> {
     };
     // One step: `Fill(i)` drops reflex vertex `i`; `Merge(i, x)` replaces
     // run `i` (vertices `i`, `i + 1`) by the meeting point `x`.
+    /// One move of the taut-wall loop: `Fill(i)` drops reflex vertex `i`; `Merge(i, x)` replaces the run of vertices `i` and `i + 1` by the meeting point `x`.
     #[derive(Clone, Copy)]
     enum Step {
         Fill(usize),

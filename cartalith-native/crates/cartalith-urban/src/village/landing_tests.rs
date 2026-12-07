@@ -10,8 +10,11 @@ use super::*;
 use crate::generate::{GenOpts, generate};
 use crate::site::{SiteOpts, WaterCtx, build_site};
 
+/// The water raster's cell edge, metres: the host's 22 m raster (`cartalith_civ`'s `finish_water_ctx`), so the fixture reads as the app's towns do.
 const CELL: f64 = 22.0;
+/// The raster's width in cells: 77 x 22 m = 1 694 m, the layout box's 1 700 m rounded to whole cells.
 const MW: usize = 77;
+/// The raster's height in cells: 57 x 22 m = 1 254 m, the layout box's 1 250 m rounded to whole cells.
 const MH: usize = 57;
 /// The river's width, metres (`um_water_ctx`'s `10 + 7 * order` at order 2).
 const RW: f64 = 24.0;
@@ -64,7 +67,7 @@ fn bank_site(river_y: f64) -> Site {
 /// The river 33 cells down (726 m), 101 m south of the box centre.
 const RIVER_Y: f64 = 33.0 * CELL;
 
-/// Protects `landing_market`'s distance and its trigger (literals): a market
+/// Protects: `landing_market`'s distance and its trigger (literals): a market
 /// 101 m from the centreline (89 m from the 12 m half-width edge) moves
 /// straight toward the river until it stands `LANDING_M` (32 m) from the
 /// edge, at y = 726 - 12 - 32 = 682; one already within that stays; a site
@@ -85,7 +88,7 @@ fn the_landing_takes_a_village_down_to_its_river_and_no_closer() {
 /// A market 14 m north of the channel's edge (y = 700), for the road-bank tests.
 const NEAR: Vec2 = Vec2::new(850.0, 700.0);
 
-/// Protects `road_bank_market`'s choice of bank (literals): a road running
+/// Protects: `road_bank_market`'s choice of bank (literals): a road running
 /// south from the market across the river (200 m of it on the south bank
 /// within `max_rf` 200, none on the north) takes the market to the south
 /// bank, onto the first ring point (60 m out, 15-degree steps from east: 45
@@ -114,7 +117,7 @@ fn a_village_market_goes_to_the_bank_its_road_is_on() {
     assert!(road_bank_market(&dry, NEAR, NEAR, &[south], 200.0).is_none(), "no river line: nothing to cross");
 }
 
-/// Protects `road_bank_market`'s reach and its offsets (literals): road
+/// Protects: `road_bank_market`'s reach and its offsets (literals): road
 /// beyond `ROAD_BANK_REACH_RF * max_rf` of the market does not count (the
 /// road below keeps the market at `max_rf` 40 and moves it at 200), and the
 /// paths are offsets from `origin`, not from the market: the same road laid
@@ -131,7 +134,7 @@ fn only_the_road_near_the_market_counts() {
     assert!(road_bank_market(&site, NEAR, east, &[far_south], 200.0).is_none(), "laid from the origin 300 m east: out of reach");
 }
 
-/// Protects `bank_behind` through `plat_tofts` (literal): a road along the
+/// Protects: `bank_behind` through `plat_tofts` (literal): a road along the
 /// bank, 20 m north of the channel's edge (centre y = 694, 6 m wide), gets
 /// tofts on its river side too, cut back `TOFT_BANK_CLEAR_M` (1 m) short of
 /// the edge: front line at 694 + 3 + 1.4 = 698.4, and the last whole metre
@@ -152,7 +155,7 @@ fn a_road_along_the_bank_has_tofts_on_its_river_side() {
     assert!(t.iter().any(|p| p.poly[0].y < 694.0 && (p.depth - 30.0).abs() < 1e-9), "the land side keeps full depth");
 }
 
-/// Protects the `generate` path (rides `urban_street_village`): a street
+/// Protects: the `generate` path (rides `urban_street_village`): a street
 /// village whose box centre stands 375 m north of its river (y = 1 000) takes
 /// its market down to the landing, `LANDING_M` (32 m) from the channel's edge
 /// at the most (the ring search may set it a step further on dry ground
@@ -177,7 +180,7 @@ fn a_street_village_inland_of_its_river_is_laid_out_at_the_landing() {
     assert!(on.pop >= 0.8 * on.pop_target, "on: housed {} of {}", on.pop, on.pop_target);
 }
 
-/// Protects `road_bank_market`'s river-end rule (`abeam`, literals): a river
+/// Protects: `road_bank_market`'s river-end rule (`abeam`, literals): a river
 /// that ends 100 m short of the market (the fixture's line from x = 0 to
 /// 750, market at x = 850) has no other bank there, so a road running off
 /// toward the line's far side moves nothing; the same road abeam of the line
@@ -192,7 +195,7 @@ fn there_is_no_other_bank_beyond_the_river_end() {
     assert!(road_bank_market(&site, abeam_m, abeam_m, &[south], 200.0).is_some(), "abeam of the river");
 }
 
-/// Protects each of `road_bank_market`'s three `abeam` guards on its own
+/// Protects: each of `road_bank_market`'s three `abeam` guards on its own
 /// (literals; the river line cut at x = 750, its resampled end at about
 /// (744-750, 726)):
 /// - the market's: a market beyond the end (850, 700) whose road runs off
@@ -220,7 +223,7 @@ fn each_abeam_guard_holds_on_its_own() {
     assert!(road_bank_market(&site, near_end, near_end, &[east], 200.0).is_none(), "road past the river's end counts for no bank");
 }
 
-/// Protects `generate_pass`'s `pin.get_or_insert` (the map pin through both
+/// Protects: `generate_pass`'s `pin.get_or_insert` (the map pin through both
 /// moves): a street village whose box centre stands 375 m north of its river
 /// (y = 1 000) and whose only road lies across it (the host's road from 350 m
 /// south of the pin onward) is taken down to the landing and then across to
@@ -244,7 +247,7 @@ fn the_map_pin_survives_both_moves() {
     assert_eq!(t.pin, Vec2::new(850.0, 625.0), "the pin is the box centre");
 }
 
-/// Protects `landing_lane` (2026-11-17, literals on the fixture's straight
+/// Protects: `landing_lane` (2026-11-17, literals on the fixture's straight
 /// river along y = 726, half-width 12): a market 32 m from the channel's edge
 /// (y = 682) gets a `LANDING_LANE_W` street ending `LANDING_LANE_CLEAR_M`
 /// short of the edge (y = 712), laid from the bank up (its first node at the
@@ -287,7 +290,7 @@ fn a_landing_lane_runs_from_the_bank_up_to_the_market() {
     assert!(landing_lane(&wet, &mut Graph::new(), Vec2::new(850.0, 682.0)).is_none(), "a lane across open water is not laid");
 }
 
-/// Protects the landing's tofts in `plat_tofts` (2026-11-17): on a landing
+/// Protects: the landing's tofts in `plat_tofts` (2026-11-17): on a landing
 /// lane, up to `LANDING_TOFTS` (2) tofts go first, nearest the water, even
 /// in a village its block lots already house (one dry lot for a target of
 /// 5 people), and a house there stands within two street widths (10.8 m) of
@@ -325,7 +328,7 @@ fn the_landing_gets_its_houses_even_in_a_housed_village() {
     assert!(!plat_tofts(1, &harbour, &site, &[], std::slice::from_ref(&lot), Vec2::new(850.0, 682.0), 200.0, 5.0, 8, false).is_empty(), "Ruling FK's harbour street is a landing too");
 }
 
-/// Protects the `generate` path of the landing lane (rides
+/// Protects: the `generate` path of the landing lane (rides
 /// `urban_street_village`): a street village at a river's head (the river
 /// line ends 100 m west of the box centre, `there_is_no_other_bank_beyond_the_river_end`'s
 /// cut at x = 750) is laid out with a house within two street widths
@@ -341,7 +344,7 @@ fn a_village_at_a_river_head_has_a_house_at_the_water() {
     assert!(gap <= 10.8, "the nearest house {gap:.1} m from the water");
 }
 
-/// Protects the `generate` path of [`landing_lane`] (rides
+/// Protects: the `generate` path of [`landing_lane`] (rides
 /// `urban_street_village`, 2026-11-17): a street village whose box centre
 /// stands 101 m north of its river and whose only road runs north from the
 /// map pin is laid out with its market at the landing and a lane down to the

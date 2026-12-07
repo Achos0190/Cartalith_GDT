@@ -16429,6 +16429,7 @@ mod planet_look_tests {
     /// A 40 075 km world on 2 048 cells: 19.57 km per cell, the owner's.
     const PLANET_KM_PER_CELL: f64 = 40075.0 / 2048.0;
 
+    /// A [`GrainScale`] with the relief fade on, for the planet-look tests: `km_per_cell` is the world's kilometres per cell, `cells_per_px` the zoom.
     fn gs(km_per_cell: f64, cells_per_px: f64) -> GrainScale {
         GrainScale { km_per_cell, cells_per_px, relief_fade: true }
     }

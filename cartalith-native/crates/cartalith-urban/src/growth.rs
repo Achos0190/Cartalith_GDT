@@ -1051,7 +1051,9 @@ pub const CROSS_NODE_CLEAR_M: f64 = 30.0;
 /// A cross lane must meet the far parallel within this of square, radians
 /// (scope 9.1: 5 degrees).
 pub const CROSS_SQUARE_RAD: f64 = 5.0 * PI / 180.0;
+/// The provenance tail of a back street (PS-2). It is appended to the street's own provenance, so it opens with a space; labelled "not the reference" because the reference has no such street.
 const BACK_PROV: &str = " Back street (not the reference; PARALLEL_STREETS_SCOPE.md PS-2): one block depth behind its frontage, along the grain.";
+/// The provenance of a cross lane (PS-2), the whole string, not a tail; "not the reference" for the same reason as [`BACK_PROV`].
 const CROSS_PROV: &str = "Cross lane (not the reference; PARALLEL_STREETS_SCOPE.md PS-2): closes a block square between two parallels.";
 
 /// **Not the reference** (PS-2, scope 9.1): the back-street candidate. A rib

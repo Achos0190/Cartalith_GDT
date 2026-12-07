@@ -447,7 +447,7 @@ fn decided_time_may_be_unknown_and_old_saves_load() {
     assert!(!serde_json::to_string(&unknown).unwrap().contains("decided"));
 }
 
-/// Protects the owner's report of 2026-12-06 (Android: a vault timeline could only be bound to a note's place): an Import
+/// Protects: the owner's report of 2026-12-06 (Android: a vault timeline could only be bound to a note's place): an Import
 /// onto **the world** stores `entity_kind: "world"` with **no** `entity_id` in the saved row (never a made-up 0), keeps the
 /// epoch offset, dedups a second world import by (kind, normalised name, start, end) alone, does not collide with the same
 /// events imported onto a settlement, round-trips through `history/events.json`, and re-syncs.
@@ -476,7 +476,7 @@ fn a_world_import_has_no_entity_dedups_and_round_trips() {
     assert_eq!((plan.added.len(), plan.removed.len(), plan.changed.len()), (0, 0, 1), "the world's rows re-sync, not the settlement's");
 }
 
-/// Protects backward compatibility: a `history/events.json` row in the shape written before 2026-12-06 (an integer
+/// Protects: backward compatibility: a `history/events.json` row in the shape written before 2026-12-06 (an integer
 /// `entity_id`; hand-written, as no saved slot is in the tree, in the field order and pretty-print of the old `to_json`,
 /// which the byte-identical re-serialisation confirms) still loads with its id.
 #[test]

@@ -1004,7 +1004,7 @@ fn the_faubourg_is_ragged_and_better_off_beside_its_gate() {
     assert!(wobbling * 3 > pairs, "back lines wobble: {wobbling} of {pairs} neighbouring pairs");
 }
 
-/// Protects Ruling GB cause A's arithmetic on literals: the radius is left
+/// Protects: Ruling GB cause A's arithmetic on literals: the radius is left
 /// alone at a land share of 0.8 or more (and for NaN), is divided by the
 /// square root of the share below that (720 / sqrt(0.64) = 900), and is
 /// capped at 1.6 times (a share of 0.25 would be 2x; zero is finite).
@@ -1020,7 +1020,7 @@ fn widened_reach_is_the_square_root_rule_capped_and_gated() {
     assert!((widened_reach(720.0, 0.0) - 1152.0).abs() < 1e-9);
 }
 
-/// Protects `disc_land_share` against hand geometry: a 300 m disc on a straight
+/// Protects: `disc_land_share` against hand geometry: a 300 m disc on a straight
 /// 24 m river is about 5 % water (0.95 land); the same disc centred 100 m from
 /// the box's top edge loses the part above `y = 40` (the 40 m edge rule of
 /// `grow`): a circular segment 260 m ... 60 m from the centre, 0.374 of the
@@ -1053,7 +1053,7 @@ fn disc_land_share_reads_water_and_the_box_edge() {
     let at_edge = super::disc_land_share(&site, Vec2::new(850.0, 100.0), 300.0);
     assert!((0.60..0.65).contains(&at_edge), "{at_edge}");
 }
-/// Protects `GenOpts::water_widen`'s wiring (Ruling GB cause A) through
+/// Protects: `GenOpts::water_widen`'s wiring (Ruling GB cause A) through
 /// `generate`: on a synthetic coastal site of 20 000 (seed 7) the reported
 /// `max_rf` is widened to between 900 and 1 100 m (measured 971.9; the cap is
 /// 1.6 x 720 = 1 152) and the town houses more buildings (3 733 against 2 681);
@@ -1096,7 +1096,7 @@ fn reach_hamlet(sea_from_col: usize, harbour_reach: bool) -> Town {
     generate(7, &GenOpts { site: Some("landlocked".into()), pop: Some(400.0), water: Some(w), setback: Some(sc), ..GenOpts::default() })
 }
 
-/// Protects Ruling IZ item 2 (`urban_harbour_reach`, `crate::setback::HARBOUR_WALK_M`,
+/// Protects: Ruling IZ item 2 (`urban_harbour_reach`, `crate::setback::HARBOUR_WALK_M`,
 /// `crate::water::INVALID_OUT_OF_REACH`) through `generate`: harbour works are laid only where the harbour point is
 /// within 600 m of the market. The shore column's centres stand at x 1 441 (sea from column 66) and x 1 463 (from
 /// column 67), so the harbour point, the shore cell nearest the box centre (850, 625), is 591 m and 613 m from the
@@ -1122,7 +1122,7 @@ fn harbour_works_are_laid_only_within_walking_reach_of_the_market() {
     assert_eq!(quays(&far), 0, "no quay street without works");
 }
 
-/// Protects the rule's scope (Ruling IZ item 2, `crate::water::build_harbour`'s `!rk`): a river port is not asked
+/// Protects: the rule's scope (Ruling IZ item 2, `crate::water::build_harbour`'s `!rk`): a river port is not asked
 /// the distance. A river town on real water whose river runs down the box's east side (x 1 500, order 3, 24 m
 /// wide) has its market at the box centre and its river port over 600 m from it; the switch on lays out the same
 /// town as the switch off, port and all. Dropping `!rk` from the gate turns this red.
@@ -1203,7 +1203,7 @@ fn ja_opts(river_x: f64, width: f64, strokes: Vec<(Vec2, Vec2, f64)>, kind: &str
     GenOpts { site: Some(kind.into()), pop: Some(pop), water: Some(w), setback: Some(sc), drawn_rivers: strokes, ..GenOpts::default() }
 }
 
-/// Protects Ruling JA item 2 (`urban_port_near_market`, `crate::setback::port_near_market`, `PORT_MOVE_MAX_POP`,
+/// Protects: Ruling JA item 2 (`urban_port_near_market`, `crate::setback::port_near_market`, `PORT_MOVE_MAX_POP`,
 /// `crate::water::HarbourOpts::market_bank`) through `generate`. A 400-person river town whose river runs north
 /// down the box's east side has, with the switch off, its port over 650 m from its market (the reference's point a
 /// little downstream of the bridge) and its quay on the centreline's left bank, the east one, away from the town.
@@ -1229,7 +1229,7 @@ fn a_hamlets_far_river_port_moves_to_the_markets_bank() {
     assert_eq!(small.harbour.as_ref().map(|h| (h.pt.x, h.pt.y)), Some((1500.0, 605.0)), "599 people: the port moves");
 }
 
-/// Protects Ruling JD item 2 (`crate::water::drawn_edge`, `crate::water::HarbourOpts::drawn_rivers`) through
+/// Protects: Ruling JD item 2 (`crate::water::drawn_edge`, `crate::water::HarbourOpts::drawn_rivers`) through
 /// `generate`: the hamlet of [`a_hamlets_far_river_port_moves_to_the_markets_bank`], its river line 24 m wide, with
 /// the map drawing that river 200 m wide down x 1 500 (half width 100 m, as seed 483920's #4 draws its river wider
 /// than its line). With `urban_port_near_market` the moved port's quay stands past the drawn edge on the market's
@@ -1279,7 +1279,7 @@ fn a_moved_river_port_stands_at_the_drawn_river_edge() {
     assert_eq!(hash_model(&ja_town_at(1500.0, wide, "river", true, &none, 400.0, false, false)), hash_model(&ja_town("river", true, &none, 400.0, false, false)), "the switch off: nothing moves");
 }
 
-/// Protects Ruling JE (a) through `generate` (`crate::water::drawn_edge`'s narrower case, `crate::water::map_dry`):
+/// Protects: Ruling JE (a) through `generate` (`crate::water::drawn_edge`'s narrower case, `crate::water::map_dry`):
 /// the river town of [`ja_town`] at 600 people (so its port is not moved: Ruling JA's hamlets only), its river line
 /// 200 m wide, with the map drawing that river 20 m wide down x = 1 500 (the owner's 532187 #5 draws 140 m of a 385 m
 /// line). With `urban_port_near_market` its quay stands on the market's (west) bank 4 m past the drawn edge (the
@@ -1309,7 +1309,7 @@ fn a_river_port_stands_at_the_edge_of_a_river_drawn_narrower_than_its_line() {
     assert_eq!(hash_model(&ja_town_w(1500.0, 200.0, line(180.0), "river", true, &none, 600.0, false, true)), hash_model(&ja_town_w(1500.0, 200.0, Vec::new(), "river", true, &none, 600.0, false, true)), "the piers reach the drawn water: nothing moves");
 }
 
-/// Protects Ruling JH item 1 (`keep_quay_streets`, `crate::water::HarbourWorks::drawn_edge`,
+/// Protects: Ruling JH item 1 (`keep_quay_streets`, `crate::water::HarbourWorks::drawn_edge`,
 /// `SetbackCtx::quay_at_reference`) through `generate`: the moved hamlet of [`a_moved_river_port_stands_at_the_drawn_river_edge`],
 /// its 24 m line drawn 200 m wide down x 1 500, on a raster whose river band is only the cells whose centre lies
 /// within the line's half width (12 m), so the reference's quay (x 1 484, 16 m out) stands on dry raster ground and
@@ -1358,7 +1358,7 @@ fn a_drawn_edge_quay_that_loses_quay_streets_is_not_kept() {
     assert_eq!(super::quay_streets(&band), of(crate::water::QUAY_BAND_PROV), "the lane is not a quay street");
 }
 
-/// Protects the housing guard's trigger for Ruling JE (a) (`generate_ja`'s `ja_guard_share`): the river town of
+/// Protects: the housing guard's trigger for Ruling JE (a) (`generate_ja`'s `ja_guard_share`): the river town of
 /// [`a_river_port_stands_at_the_edge_of_a_river_drawn_narrower_than_its_line`], its quay inside its band, is compared
 /// at a share of 1; the same town with no stroke (nothing acted) is not compared; a moved hamlet takes the setback's
 /// share (0.9 on this fine grid). A dropped trigger, or the setback's share for Ruling JE (a), turns this red.
@@ -1373,7 +1373,7 @@ fn a_quay_moved_into_the_band_is_guarded_on_the_towns_whole_housing() {
     assert!((crate::setback::housing_keep(&sb) - 0.9).abs() < 1e-12, "premise: the fine grid's share");
 }
 
-/// Protects Ruling JE (b)'s far-bank points (`crate::water::keep_quay_points`, `on_market_bank`) through `generate`:
+/// Protects: Ruling JE (b)'s far-bank points (`crate::water::keep_quay_points`, `on_market_bank`) through `generate`:
 /// the moved hamlet of [`ja_town`], its river drawn 8 m wide down its 24 m line (so no quay point moves), with a
 /// second drawn river 20 m wide down x = 1 460 from y 300 to 590, between the northern quay points (Ruling JA's quay
 /// at x 1 484, y about 530 to 680) and the market (850, 625). The quay points whose line to the market crosses it
@@ -1392,7 +1392,7 @@ fn a_moved_ports_quay_points_across_a_drawn_river_from_the_market_are_dropped() 
     assert!(q.len() >= 2 && q.iter().all(|p| p.y > 590.0), "only the points on the market's bank: {q:?}");
 }
 
-/// Protects the reach of Ruling JA item 2 (`crate::setback::port_near_market` asks `HARBOUR_WALK_M`): a port 598 m
+/// Protects: the reach of Ruling JA item 2 (`crate::setback::port_near_market` asks `HARBOUR_WALK_M`): a port 598 m
 /// from the market is within walking reach and is not moved; at 601 m it is, to the vertex nearest the market. The
 /// two markets are placed by hand, either side of 600, beside the river site of [`ja_town`].
 #[test]
@@ -1424,7 +1424,7 @@ fn a_river_port_within_walking_reach_is_not_moved() {
     assert_eq!(moved.pt, site.river.get(moved.idx as usize).copied(), "the point is its own index's vertex");
 }
 
-/// Protects Ruling JA item 1 (`urban_sea_quay`, `crate::setback::sea_quay`) through `generate`. A 400-person
+/// Protects: Ruling JA item 1 (`urban_sea_quay`, `crate::setback::sea_quay`) through `generate`. A 400-person
 /// river-through town whose river runs south into a sea filling the box from y 990 (row 45 down) has, with the
 /// switch off, its river port and no sea quay; with it on it keeps the same river port and also lays a sea quay:
 /// works at the shore (row 44's land cells, y 979), within 600 m of the market, beside the river port (the shore
@@ -1463,7 +1463,7 @@ fn a_river_town_by_the_sea_also_gets_a_sea_quay() {
     assert!(drawn.sea_harbour.is_none(), "sea under a drawn river stroke is the river's");
 }
 
-/// Protects Ruling JA's housing guard (`generate_ja`, `ja_keeps`): a layout the rule acted on is kept where it houses
+/// Protects: Ruling JA's housing guard (`generate_ja`, `ja_keeps`): a layout the rule acted on is kept where it houses
 /// at least the share of the layout without it, counted up to that layout's target. Literals: with the fine grid's
 /// 0.9, 2 025 of a reference housing 2 298 of 2 250 is kept (0.9 x 2 250 = 2 025) and 2 024 is not; on a coarse grid
 /// (1.0) 400 of 400 is kept and 399 is not; a reference housing past its target asks only the target (500 of 400

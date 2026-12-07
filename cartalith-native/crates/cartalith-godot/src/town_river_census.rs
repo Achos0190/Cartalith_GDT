@@ -3263,7 +3263,7 @@ fn cs0_sea_across_river(grid: &[u8], w: usize, h: usize, step: f64, market: (f64
     })
 }
 
-/// Protects Ruling JD item 1's test ([`cs0_sea_across_river`]) on a 10 x 6 lattice of 10 m samples: a river column
+/// Protects: Ruling JD item 1's test ([`cs0_sea_across_river`]) on a 10 x 6 lattice of 10 m samples: a river column
 /// (`3`) at x 4 and sea (`1`) from x 7, the market at (15, 25), west of the river: across. The same lattice with the
 /// sea west of the market (x 0) instead: not across. No sea: not across. A sea that is all `3` (under the river) but
 /// one sample past it: across. A dropped river test, a walk that stops short of the sea or the wrong nearest sea

@@ -249,6 +249,7 @@ pub fn crest_line(field: &[f32], gw: usize, gh: usize, sea: f64, x: usize, y: us
     Some(FollowLine { points, width: None })
 }
 
+/// Tests of the lake-axis and crest lines on filled ellipses (lakes) and a ridge field, whose long axis is known by construction.
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -265,6 +266,7 @@ mod tests {
             .collect()
     }
 
+    /// The direction of the line from its first point to its last, radians (`atan2`): what the tests compare with the ellipse's known axis.
     fn angle(l: &FollowLine) -> f64 {
         let (a, b) = (l.points[0], *l.points.last().unwrap());
         (b.1 - a.1).atan2(b.0 - a.0)

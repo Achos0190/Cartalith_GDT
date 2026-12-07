@@ -90,6 +90,7 @@ pub(super) fn chamfer(gw: usize, gh: usize, seeds: impl Iterator<Item = (usize, 
             l[i] = lab;
         }
     }
+    /// The diagonal step of the chamfer (a neighbour across a corner is the square root of 2 cells away).
     const D: f32 = std::f32::consts::SQRT_2;
     /// One chamfer step: cell `i` takes `j`'s distance plus `w` when that is nearer.
     fn relax(d: &mut [f32], l: &mut [u32], i: usize, j: usize, w: f32) {

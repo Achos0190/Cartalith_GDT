@@ -8,8 +8,11 @@ use crate::generate::{GenOpts, generate, hash_model};
 use crate::geom::Vec2;
 use crate::site::{SiteOpts, WaterCtx, build_site};
 
+/// The water raster's cell edge, metres: the host's 22 m raster (`cartalith_civ`'s `finish_water_ctx`), so the fixture reads as the app's towns do.
 const CELL: f64 = 22.0;
+/// The raster's width in cells: 77 x 22 m = 1 694 m, the layout box's 1 700 m rounded to whole cells.
 const MW: usize = 77;
+/// The raster's height in cells: 57 x 22 m = 1 254 m, the layout box's 1 250 m rounded to whole cells.
 const MH: usize = 57;
 /// The river's width in the fixture, metres (`um_water_ctx`'s `10 + 7 * order`
 /// at order 2).
@@ -54,6 +57,7 @@ fn water(open: bool) -> WaterCtx {
     }
 }
 
+/// Options for a 6 000-person river town on [`water`]`(open)`; `riverbank` is the switch under test, `open` whether the host supplied the open-water raster.
 fn opts(riverbank: bool, open: bool) -> GenOpts {
     GenOpts {
         site: Some("river".into()),
@@ -73,7 +77,7 @@ fn built_to_bank(t: &crate::generate::Town) -> f64 {
         .fold(f64::INFINITY, f64::min)
 }
 
-/// Protects the switch's off state and its two refusals: with the option off,
+/// Protects: the switch's off state and its two refusals: with the option off,
 /// with no open-water raster, and on a synthetic site, the town is the
 /// reference's byte for byte (the same `hashModel`) and reports no riverbank.
 #[test]
@@ -89,7 +93,7 @@ fn riverbank_changes_nothing_off_without_open_water_or_on_a_synthetic_site() {
     assert_eq!(hash_model(&synth_on), hash_model(&synth_off));
 }
 
-/// Protects what the site measures with the riverbank geometry: the water is
+/// Protects: what the site measures with the riverbank geometry: the water is
 /// the channel (the centreline within half the width, 12 m here), not the
 /// stamped band (23 m), and the river distance is the distance to the
 /// centreline (literals, worked from the fixture by hand).
@@ -109,7 +113,7 @@ fn the_channel_is_the_water_and_distance_is_from_the_centreline() {
     assert_eq!(site.river_dist(Vec2::new(x, RIVER_Y - 25.0)), 25.0);
 }
 
-/// Protects the open-water half of the riverbank site: an open-water cell is
+/// Protects: the open-water half of the riverbank site: an open-water cell is
 /// water, and the river distance near it is half the river's width plus the
 /// distance to that cell (so every `riverW/2 + x` margin means x from it).
 #[test]
@@ -128,7 +132,7 @@ fn open_water_is_still_read_off_the_raster() {
     assert!((site.river_dist(Vec2::new(12.5 * CELL, 7.5 * CELL)) - 74.22524).abs() < 1e-9);
 }
 
-/// Protects `use_riverbank`'s two other refusals: a site whose water has no
+/// Protects: `use_riverbank`'s two other refusals: a site whose water has no
 /// river path (a shoreline site: `real_river` is false), and an open-water
 /// raster of the wrong size, both keep the reference's water.
 #[test]
@@ -142,7 +146,7 @@ fn riverbank_refuses_a_site_without_a_river_or_with_a_misfit_raster() {
     assert!(!site.riverbank());
 }
 
-/// Protects the defect's fix end to end on the fixture: off, the town stands
+/// Protects: the defect's fix end to end on the fixture: off, the town stands
 /// back from its river further than its widest street (the reference's gap);
 /// on, a house stands within a street's width of the bank, an embankment runs
 /// along it at exactly half the width plus 1 m plus half of 4 m from the
@@ -203,7 +207,7 @@ fn a_river_town_builds_to_its_bank_and_never_into_the_channel() {
     }
 }
 
-/// Protects `WaterCtx::open_water_runs`: it runs over the open-water raster
+/// Protects: `WaterCtx::open_water_runs`: it runs over the open-water raster
 /// only (one lake cell is one run, the river band none), the mask's own runs
 /// are unchanged, and a context with no open-water raster has none.
 #[test]
@@ -216,7 +220,7 @@ fn open_water_runs_are_the_sea_and_lake_only() {
     assert!(water(false).open_water_runs().is_empty());
 }
 
-/// Protects `fine_river_path`: a path kilometres past the box keeps its own
+/// Protects: `fine_river_path`: a path kilometres past the box keeps its own
 /// vertices, and only its stretch inside the box grown by 300 m is resampled
 /// every 8 m or less along the same line; a river that leaves the grown box
 /// and comes back keeps its real course (no chord across the gap); a path
@@ -242,7 +246,7 @@ fn a_coarse_real_river_is_resampled_near_the_box_and_keeps_its_vertices() {
     assert!(crate::riverbank::fine_river_path(&far, 1700.0, 1250.0).is_none());
 }
 
-/// Protects the embankment's wall guard (`crosses_wall`): a segment through a
+/// Protects: the embankment's wall guard (`crosses_wall`): a segment through a
 /// ring crosses it, one inside it does not, and no ring is no wall.
 #[test]
 fn the_embankment_never_crosses_the_wall() {
@@ -252,7 +256,7 @@ fn the_embankment_never_crosses_the_wall() {
     assert!(!super::crosses_wall(Vec2::new(50.0, 50.0), Vec2::new(150.0, 50.0), None));
 }
 
-/// Protects `Site::poly_in_water`, the exact guard `generate` sweeps houses
+/// Protects: `Site::poly_in_water`, the exact guard `generate` sweeps houses
 /// on: a 10 m square 0.5 m from the channel's edge is in the water, one 0.5 m
 /// clear of it is not; a square whose corner reaches 1 m into an open-water
 /// cell is, one 1 m short of the cell is not; and a site the riverbank
@@ -276,7 +280,7 @@ fn a_house_in_the_water_is_found_exactly() {
     assert!(site.poly_in_water(&small));
 }
 
-/// Protects `generate`'s farmland sweep on a riverbank site: on the fixture at
+/// Protects: `generate`'s farmland sweep on a riverbank site: on the fixture at
 /// seed 4 and 3 000 people (found by scanning seeds 1-399, the first that lays
 /// a strip across the river), field strips that span the channel are swept,
 /// and none is left spanning it.
@@ -297,7 +301,7 @@ fn a_field_strip_across_the_river_is_swept() {
     assert_eq!(across, 0);
 }
 
-/// Protects the embankment's bank test (`dry_on_side`): a 200 m segment from
+/// Protects: the embankment's bank test (`dry_on_side`): a 200 m segment from
 /// 100 m north of the centreline to 100 m south has every one of its six
 /// probes clear of the 24 m channel (the nearest are 20 m out), so only the
 /// side check refuses it; a segment along one bank is accepted.
@@ -328,7 +332,7 @@ fn bank_site_and_streets(streets: &[(Vec2, Vec2)]) -> (crate::site::Site, crate:
     (site, g)
 }
 
-/// Protects RR-T2 (Ruling HE): a real watercourse laid out at stream width (5 m, under the 12 m floor) gets no
+/// Protects: RR-T2 (Ruling HE): a real watercourse laid out at stream width (5 m, under the 12 m floor) gets no
 /// quay street, no bank stretches and no river port, and the same town at a river's width (24 m) still does.
 /// MUTATIONS: removing the width test in `build_embankment_with` fails the first assertion; removing it in
 /// `build_harbour` fails the second; raising the floor above 12 fails the third.
@@ -363,7 +367,7 @@ fn a_stream_has_no_quay_and_no_river_port_but_a_river_does() {
     assert!(!e2.runs.is_empty(), "control: the same town at a 24 m river gets its quay ({} runs)", e2.runs.len());
 }
 
-/// Protects both wall guards in `build_embankment` (literals): with a wall
+/// Protects: both wall guards in `build_embankment` (literals): with a wall
 /// whose side crosses the bank line, no embankment segment crosses it; with a
 /// wall whose bottom lies between a street end and the bank, the tie is not
 /// laid, though without a wall it is.
@@ -410,7 +414,7 @@ fn minority_share(t: &crate::generate::Town) -> f64 {
     k.min(t.buildings.len() - k) as f64 / n as f64
 }
 
-/// Protects Ruling FB end to end on the fixture, and its size class: a town
+/// Protects: Ruling FB end to end on the fixture, and its size class: a town
 /// of 6 000, which its first layout houses under target, is laid out again
 /// with a far-bank pass, has a crossing at its bridge point and houses on
 /// both banks (each bank at least 10 % of them); a town of
@@ -436,7 +440,7 @@ fn a_big_river_town_bridges_its_river_and_builds_on_both_banks() {
     assert_eq!(off.town_bridge, None);
 }
 
-/// Protects the 6 000-person fixture town's far bank against the reference's
+/// Protects: the 6 000-person fixture town's far bank against the reference's
 /// bridgehead: with the switch on its smaller bank holds more of its houses
 /// than the reference's town, which confines the far bank to 190 m of the
 /// bridge, and the town houses at least as many (literal bar: 10 %).
@@ -448,7 +452,7 @@ fn the_far_bank_grows_past_the_bridgehead() {
     assert!(minority_share(&on) > minority_share(&off), "on {:.3} off {:.3}", minority_share(&on), minority_share(&off));
 }
 
-/// Protects `far_bank_buildable` (literals worked from the fixture's flat
+/// Protects: `far_bank_buildable` (literals worked from the fixture's flat
 /// analytic relief, slope under 0.1): 15 m from the centreline the flood
 /// factor is 15 / 42 and the ground is refused (a marsh bank); 100 m out it is
 /// accepted.
@@ -460,7 +464,7 @@ fn a_marsh_bank_is_not_buildable_and_dry_ground_is() {
     assert!(super::far_bank_buildable(&site, Vec2::new(850.0, RIVER_Y + 100.0)));
 }
 
-/// Protects `lay_town_bridge`'s three outcomes on the fixture: with a street
+/// Protects: `lay_town_bridge`'s three outcomes on the fixture: with a street
 /// on the north bank it lays a 6 m `primary` across the bridge point, joined
 /// to that street, and a far approach on the south bank; with a road already
 /// across the river it adds nothing (`Existing`); with the bridge point
@@ -513,7 +517,7 @@ fn a_town_bridge_is_laid_joined_or_refused() {
     assert_eq!(super::lay_town_bridge(&site, &anchors, &mut g, 400.0), super::TownBridge::Laid, "222 m away is within 240 m");
 }
 
-/// Protects Ruling EZ item 1's mixed frontage (literals from the fixture):
+/// Protects: Ruling EZ item 1's mixed frontage (literals from the fixture):
 /// with a frontage seed, the riverside is cut into embankment `quay` stretches
 /// whose every vertex is 15 m from the centreline (12 + 1 + 2) and `bank`
 /// stretches whose interior vertices are 13.5 m from it (12 + 1 + 0.5), each
@@ -556,7 +560,7 @@ fn the_riverside_mixes_quays_and_houses_on_the_water() {
     assert!(built_to_bank(&t) <= 5.4, "nearest house {} m", built_to_bank(&t));
 }
 
-/// Protects `lot_suitability`: on a riverbank site a lot fronting a `bank` or
+/// Protects: `lot_suitability`: on a riverbank site a lot fronting a `bank` or
 /// `quay` edge 3.4 m off the channel is judged on its slope alone (the flood
 /// factor would score it 0.47 at its centroid, 19.9 m out: vacant), a lot
 /// in the same place fronting a `street` keeps the reference's score, and on a
@@ -596,7 +600,7 @@ fn a_riverside_lot_is_judged_on_its_slope() {
 }
 
 
-/// Protects the run-end ties (literals): a U-shaped street whose corners
+/// Protects: the run-end ties (literals): a U-shaped street whose corners
 /// stand 40 m from the river and whose ends are 200 m back has no dead end
 /// near the bank, so only the ends of the riverside runs laid by its corners
 /// can be tied to it; they are (at least one tie), which closes the faces
@@ -615,7 +619,7 @@ fn a_riverside_run_is_tied_at_its_ends() {
     assert!(e.ties >= 1, "{e:?}");
 }
 
-/// Protects `trim_overbuilt` (literals): ten built lots in a row 10-100 m
+/// Protects: `trim_overbuilt` (literals): ten built lots in a row 10-100 m
 /// from the market, the two farthest fronting a `quay` and a `bank` edge; a
 /// town of 20.8 people may house `floor(20.8 * 1.25 / 5.2)` = 5 lots, so the
 /// five farthest inland lots (40-80 m) are emptied with their buildings and
@@ -687,7 +691,7 @@ fn an_overbuilt_river_town_empties_its_farthest_inland_lots() {
     assert_eq!(built, ["p5", "p6", "p7", "p9", "p10"]);
 }
 
-/// Protects `generate`'s call of the housing cap and its village gate: the
+/// Protects: `generate`'s call of the housing cap and its village gate: the
 /// 400-person fixture village houses at most 500 (125 %) with the switch on, where the same
 /// village with the riverbank geometry but no cap would house more (its
 /// streets plat more lots than 400 people need: the reference's 1 600 m
@@ -704,7 +708,7 @@ fn a_river_village_is_not_overbuilt() {
     assert!(town.pop > 1875.0, "a chartered town keeps its houses: {}", town.pop);
 }
 
-/// Protects `bank_street_lengths`, which `grow` reads against
+/// Protects: `bank_street_lengths`, which `grow` reads against
 /// `FAR_BANK_MAX_RATIO`: a 100 m street north of the river and a 30 m one
 /// south of it split by bank (literals). The cap's call site in `grow` is not
 /// pinned by a test (its mutant survives: the far bank's final street length
@@ -734,7 +738,7 @@ fn bank_lengths(g: &crate::graph::Graph) -> (f64, f64) {
     (n, s)
 }
 
-/// Protects the far-bank pass's cap at its call site (2026-11-15; the
+/// Protects: the far-bank pass's cap at its call site (2026-11-15; the
 /// coordinator's item 5, the survivor of `88fb0ef3`'s mutants): asked for
 /// ten times the market bank's street length (`share` 10.0, past anything
 /// `second_pass` asks), `crate::growth::grow_far_bank` grows the south bank
@@ -761,7 +765,7 @@ fn the_far_bank_pass_is_capped_and_grows_only_the_far_bank() {
     assert!((n1 - n0).abs() < 1e-6, "the market's bank changed: {n0} -> {n1}");
 }
 
-/// Protects Ruling HQ's raised cap for a bank-site town
+/// Protects: Ruling HQ's raised cap for a bank-site town
 /// (`BANK_SITES_FAR_BANK_MAX_RATIO` 2.0): the same fixture and ask as the
 /// test above, with `bank_sites`, grows the far bank past the market bank's
 /// 2 660 m (Ruling FB's cap of 1.0 stops it by 2 785 m) and stops by 2.0
@@ -790,7 +794,7 @@ fn a_bank_site_far_bank_may_grow_to_twice_the_market_bank() {
 
 // ------------------------------------- 2026-11-15, the both-banks rework --
 
-/// Protects `second_pass`'s three answers (literals; the 6 000-person
+/// Protects: `second_pass`'s three answers (literals; the 6 000-person
 /// fixture town's first layout, its head count set by hand): a both-banks
 /// town housing 2 000 of 6 000 (a shortfall of 2.0 times what it housed) is
 /// given `FarBank` at the cap (`share` 1.0), 4 000 of 6 000 a share of 0.5,
@@ -831,7 +835,7 @@ fn second_pass_asks_for_the_shortfall_and_the_village_refit() {
     assert_eq!(second_pass(&again), None);
 }
 
-/// Protects the coordinator's defect (c) (2026-11-15): the far bank is grown
+/// Protects: the coordinator's defect (c) (2026-11-15): the far bank is grown
 /// after the market's bank and from a budget of its own, so the second
 /// layout of the 6 000-person fixture town houses at least 95 % (a literal)
 /// as many on the market's bank as its first layout did, and more in all.
@@ -850,7 +854,7 @@ fn growing_the_far_bank_does_not_shrink_the_market_bank() {
     assert!(both.buildings.len() > first.buildings.len(), "{} -> {}", first.buildings.len(), both.buildings.len());
 }
 
-/// Protects `fit_village`'s search and its trim fallback, on stand-in
+/// Protects: `fit_village`'s search and its trim fallback, on stand-in
 /// layouts (the fixture town with its head count set by `lay`; target 400,
 /// so the band is 320..=500): a head count of `1 000 * scale` lands in the
 /// band on the first try (scale 0.4, untrimmed); a head count that no scale
@@ -895,7 +899,7 @@ fn a_village_is_refit_by_its_street_scale_and_trimmed_only_as_a_last_resort() {
     assert_eq!(t.pop, 500.0);
 }
 
-/// Protects defect (a) end to end on the fixture (2026-11-15): with the wall
+/// Protects: defect (a) end to end on the fixture (2026-11-15): with the wall
 /// hug on, the 6 000-person river town's market square stands inside its
 /// circuit, and the refit circuit does not cross itself.
 #[test]
@@ -907,7 +911,7 @@ fn the_market_square_stays_inside_the_wall() {
     assert!(!crate::wallhug::ring_self_crosses(ring));
 }
 
-/// Protects `plaza::riverbank_square` (2026-11-15, defect (a); literals from
+/// Protects: `plaza::riverbank_square` (2026-11-15, defect (a); literals from
 /// the fixture's straight river at `RIVER_Y`, 24 m wide): a market on the
 /// north bank at the foot of a 600 m primary running north gets its 60 by 30
 /// square on that primary, wholly north of the channel by at least 15 m
@@ -929,7 +933,7 @@ fn a_riverbank_square_stands_by_its_market_on_its_bank() {
     assert!(mid.dist(anchors.market) < 80.0, "{mid:?}");
 }
 
-/// Protects `fit_village`'s secant step, its aim and its layout count
+/// Protects: `fit_village`'s secant step, its aim and its layout count
 /// (`VILLAGE_AIM_SHARE` 1.1, `VILLAGE_FITS` 4; literals worked by hand): a
 /// village of target 400 whose head count is `1 000 * scale^2` misses on the
 /// first rescale (scale 0.4: 160, under the band) and the secant through
@@ -956,7 +960,7 @@ fn a_village_refit_follows_the_secant_to_its_aim() {
     assert!((t.pop - 360.0).abs() < 1e-6, "{}", t.pop);
 }
 
-/// Protects `fit_village`'s choice among over-cap layouts (literals): when no
+/// Protects: `fit_village`'s choice among over-cap layouts (literals): when no
 /// layout lands in the band, the one trimmed is the over-cap layout that
 /// housed the fewest (the first rescale's 520 here, against 900 after it),
 /// laid out again at its own scale (0.4).
@@ -981,7 +985,7 @@ fn an_unfittable_village_trims_the_layout_nearest_the_cap() {
     assert!(last.1 && (last.0 - 0.4).abs() < 1e-9, "{c:?}");
 }
 
-/// Protects `far_bridge_end` (literals from the fixture: the river along
+/// Protects: `far_bridge_end` (literals from the fixture: the river along
 /// `RIVER_Y`, 24 m wide, so the span's half-length is 12 + 16 = 28 m): with
 /// the market on the north bank the far end stands 28 m south of the bridge
 /// point, and with the market on the south bank 28 m north.
@@ -995,7 +999,7 @@ fn the_far_bridge_end_is_across_the_river_from_the_market() {
     assert!((north.y - (bp.y - 28.0)).abs() < 1.0, "{north:?} from {bp:?}");
 }
 
-/// Protects the riverbank square at its call site in `build_plaza`
+/// Protects: the riverbank square at its call site in `build_plaza`
 /// (2026-11-15; literals from the fixture, river 24 m wide along `RIVER_Y`):
 /// the 6 000-person river town's market square stands wholly on the
 /// market's bank with every corner at least 12 + 15 m from the centreline
@@ -1020,7 +1024,7 @@ fn the_market_square_stands_back_from_the_water_on_its_bank() {
 
 // ------------------------------- Ruling FE item 2, the street village (2026-11-15) --
 
-/// Protects the street village's green placement (`plaza::square_near` and
+/// Protects: the street village's green placement (`plaza::square_near` and
 /// `GREEN_RIVER_CLEAR_M`; literals from the fixture's straight river at
 /// `RIVER_Y`, 24 m wide). A road along the north bank 22 m from the
 /// centreline (10 m from the channel's edge): a town's square, which keeps
@@ -1059,7 +1063,7 @@ fn a_village_green_stands_at_the_landing() {
     assert!(mid.dist(anchors.market) < 25.0, "{mid:?}");
 }
 
-/// Protects `cleanup::prune_keeping` (Ruling FE item 2): of two pieces of
+/// Protects: `cleanup::prune_keeping` (Ruling FE item 2): of two pieces of
 /// road, the larger far from the market, `prune_largest` keeps the larger
 /// and `prune_keeping` with the market keeps the market's.
 #[test]
@@ -1082,7 +1086,7 @@ fn a_street_village_keeps_its_market_road() {
     assert!(alive_near(&g) && g.edges.iter().filter(|e| e.alive).count() == 1);
 }
 
-/// Protects `second_pass`'s street-village answer and `fit_short_village`
+/// Protects: `second_pass`'s street-village answer and `fit_short_village`
 /// (literals worked by hand). A street village of target 400 housing 200
 /// (under the 80 % `VILLAGE_LOW_SHARE`) is laid out again at scale 2.0
 /// (400 / 200); housing nothing, at `VILLAGE_MAX_SCALE` (8); housing 330, not
@@ -1132,7 +1136,7 @@ fn stand_back_town() -> Vec<(Vec2, Vec2)> {
     }).collect()
 }
 
-/// Protects `lay_back_street` (literals): on the fixture's straight river a
+/// Protects: `lay_back_street` (literals): on the fixture's straight river a
 /// town whose cross streets stop 70 m from the water gets a back street on its
 /// own (north) bank only, every vertex `river_w / 2` + 35..45 m from the
 /// centreline (one depth per bank), water lanes down to the embankment's line
@@ -1160,7 +1164,7 @@ fn a_town_standing_back_gets_a_waterfront_back_street() {
     }
 }
 
-/// Protects `lay_back_street`'s refusals (literals): no back street where the
+/// Protects: `lay_back_street`'s refusals (literals): no back street where the
 /// town's nearest edge is over `EMBANKMENT_REACH` (46 m) from the back
 /// street's line (streets ending 140 m from the water), where the town already
 /// has a street along the river nearer the channel than `BACK_EXISTING_M.0`
@@ -1205,7 +1209,7 @@ fn a_back_street_is_refused_far_from_the_town_beside_a_riverside_street_or_acros
     assert!(super::lay_back_street(&site, &mut g, None, Some(&sq), 5).water_pts.is_empty(), "a back street through the square");
 }
 
-/// Protects `BACK_EXISTING_M` (literals): a street along the river 40 m from
+/// Protects: `BACK_EXISTING_M` (literals): a street along the river 40 m from
 /// the channel's edge (52 m out) is the waterfront's back line, so no new back
 /// street is laid beside it (only on past its ends, within the town's 46 m
 /// reach), the water lanes run from it down to the embankment's line
@@ -1248,7 +1252,7 @@ fn an_existing_riverside_street_is_the_back_line() {
     assert!(run_len >= 560.0, "the embankment runs along the waterfront: {run_len} m");
 }
 
-/// Protects `BACK_STREET_M` (literals): over twenty seeds every back street
+/// Protects: `BACK_STREET_M` (literals): over twenty seeds every back street
 /// stands 35-45 m from the channel's edge, never outside.
 #[test]
 fn the_back_street_depth_is_drawn_from_35_to_45_metres() {
@@ -1264,7 +1268,7 @@ fn the_back_street_depth_is_drawn_from_35_to_45_metres() {
     assert!(lo < 37.0 && hi > 43.0, "premise: twenty draws span the range ({lo}..{hi})");
 }
 
-/// Protects `BACK_EXISTING_M` and `BACK_PARALLEL_DEG` at their edges
+/// Protects: `BACK_EXISTING_M` and `BACK_PARALLEL_DEG` at their edges
 /// (literals): a street along the river 18 m from the channel's edge means the
 /// town is at the water (nothing laid); at 22 m and at 66 m it is the back
 /// line (lanes from it, no new street beside it); at 74 m it is too far back,
@@ -1301,7 +1305,7 @@ fn the_back_line_window_and_angle_are_exact() {
     assert!(spans(&wf, 690.0), "a 40-degree street is a cross street, not the back line: {:?}", wf.streets);
 }
 
-/// Protects `BACK_RUN_MIN_M` and the town-streets-only reach (literals): a
+/// Protects: `BACK_RUN_MIN_M` and the town-streets-only reach (literals): a
 /// single street stub ending 90 m from the centreline reaches 52 m of back
 /// line, under the 60 m minimum, so nothing is laid; and a primary road alone
 /// within reach (no street, lane or ring road) does not make a waterfront.
@@ -1318,7 +1322,7 @@ fn a_short_reach_or_a_primary_alone_makes_no_waterfront() {
     assert!(super::lay_back_street(&site, &mut g, None, None, 5).water_pts.is_empty(), "primaries alone are not the town");
 }
 
-/// Protects `generate`'s call of `lay_back_street` (literals, the fixture's
+/// Protects: `generate`'s call of `lay_back_street` (literals, the fixture's
 /// straight river): a chartered town (6 000) lays water lanes on some of the
 /// twelve seeds 4240-4251, and a village (400) on none of them; and
 /// `urban_market_scale` sizes a riverbank town's square from its population:
@@ -1348,7 +1352,7 @@ fn a_chartered_river_town_gets_its_waterfront_and_a_scaled_square() {
     assert!(grown * 2 >= checked, "{grown} of {checked} squares at the full scale");
 }
 
-/// Protects the riverside tofts (`village::plat_tofts`, change 5): a street
+/// Protects: the riverside tofts (`village::plat_tofts`, change 5): a street
 /// village on a riverbank site plats some of its tofts along the embankment's
 /// quay or bank edges (houses on the quay or on the water) on at least one of
 /// twelve seeds, and none of them stands in the channel.
@@ -1365,7 +1369,7 @@ fn a_river_village_plats_tofts_on_its_waterfront() {
     assert!(on_water > 0, "no toft on the waterfront");
 }
 
-/// Protects the joined-run rule and the inside-the-wall rule in
+/// Protects: the joined-run rule and the inside-the-wall rule in
 /// `lay_back_street` (literals): a town street running along the river 78 m
 /// from the channel's edge reaches a new back street (47-57 m out) along its
 /// whole length, and the back street is tied in at its ends. With a wall
@@ -1392,7 +1396,7 @@ fn a_back_street_joined_to_nothing_or_outside_the_wall_is_not_laid() {
     }
 }
 
-/// Protects `build_embankment_with`'s waterfront points (literals): with a
+/// Protects: `build_embankment_with`'s waterfront points (literals): with a
 /// wall whose water side runs 20 m out, between the back line (47-57 m out,
 /// inside it) and the embankment's line (15 m out), no water lane can be laid,
 /// so only the waterfront points carry the embankment along the new back
@@ -1413,7 +1417,7 @@ fn the_waterfront_points_carry_the_embankment() {
     assert!(with >= 560.0 && without < with - 200.0, "embankment {with} m with the waterfront points, {without} m without");
 }
 
-/// Protects the inside-the-wall rule for an existing back line (literals): a
+/// Protects: the inside-the-wall rule for an existing back line (literals): a
 /// riverside street 40 m from the channel's edge outside a wall that starts
 /// 60 m out is not taken as a back line, so no water lane runs from it.
 #[test]
@@ -1428,7 +1432,7 @@ fn an_existing_back_line_outside_the_wall_is_not_used() {
     assert!(wf.lanes == 0 && wf.water_pts.is_empty(), "{wf:?}");
 }
 
-/// Protects the riverbank-only gate on waterfront tofts (`village::plat_tofts`,
+/// Protects: the riverbank-only gate on waterfront tofts (`village::plat_tofts`,
 /// literals): a street village on a coast site with the riverbank geometry
 /// off plats no toft along a harbour quay, on any of twelve seeds where its
 /// harbour has one.
@@ -1443,7 +1447,7 @@ fn a_village_off_the_riverbank_never_plats_a_harbour_quay() {
     assert!(quays > 0, "premise: a harbour quay on some seed");
 }
 
-/// Protects the riverbank square's fit test at the scaled size
+/// Protects: the riverbank square's fit test at the scaled size
 /// (`plaza::build_plaza_with`, literals): on the fixture's bank a city's
 /// square (20 000 people, `square_scale` 1.59) on a primary 1.2 times the
 /// reference's drawn length (plus 2 m) is tried at each shrinking size and
@@ -1486,7 +1490,7 @@ fn search_fixture(x0: f64, x1: f64, market_x: f64) -> (crate::site::Site, crate:
     (site, anchors, g)
 }
 
-/// Protects Ruling GB cause B's search: the site's bridge point is 277 m from
+/// Protects: Ruling GB cause B's search: the site's bridge point is 277 m from
 /// a market at `bp.x + 250` (beyond `max_r` 200 m), so with the search off
 /// the bridge is refused and the graph untouched; with it on, the nearest
 /// centreline vertex (the one under the market) takes a span, the far end is
@@ -1522,7 +1526,7 @@ fn the_bridge_search_crosses_where_the_sites_point_is_out_of_reach() {
     assert_eq!(super::lay_town_bridge(&site2, &anchors2, &mut g2, 200.0), super::TownBridge::None);
 }
 
-/// Protects the search's two restraints: a town whose own bridge point lays
+/// Protects: the search's two restraints: a town whose own bridge point lays
 /// is identical on or off (same far end, no alternative point, same graph),
 /// and where no vertex within `max_r` has a street to join, nothing is laid
 /// and the graph is untouched even with the search on.
@@ -1547,7 +1551,7 @@ fn the_bridge_search_leaves_a_working_point_alone_and_a_joinless_town_unbridged(
     assert_eq!(g.edges.len(), edges);
 }
 
-/// Protects `Site::alt_bridge_pt` in the real-water sweep: a `primary` span
+/// Protects: `Site::alt_bridge_pt` in the real-water sweep: a `primary` span
 /// across the channel 300 m from the site's bridge point is removed (open
 /// water beyond the bridge radius) when no alternative point is set, and kept
 /// when the span stands at `alt_bridge_pt`.
@@ -1572,7 +1576,7 @@ fn the_water_sweep_keeps_a_span_at_the_alternative_bridge_point() {
     assert!(g.edges.iter().any(|e| e.alive && e.cls == "primary"), "the span at the alternative point is kept");
 }
 
-/// Protects `second_pass`'s grain slack (PS-2 step 0b, `PARALLEL_FAR_BANK_SLACK` 1.25): a both-banks town with a
+/// Protects: `second_pass`'s grain slack (PS-2 step 0b, `PARALLEL_FAR_BANK_SLACK` 1.25): a both-banks town with a
 /// grain (switch on) housing 7 000 of 6 000 is given the far bank, `share` = 6 000 * 1.25 / 7 000 - 1 (about 0.0714), where
 /// the same town without a grain, or at 7 600 (over 1.25 of its target), is not.
 #[test]
@@ -1597,7 +1601,7 @@ fn a_town_with_a_grain_is_judged_against_a_quarter_over_its_target() {
     assert_eq!(second_pass(&no_grain), None, "no grain, no slack");
 }
 
-/// Protects Ruling HN's `generate::market_only`: for every pass it answers the market and the roads'-bank flag the
+/// Protects: Ruling HN's `generate::market_only`: for every pass it answers the market and the roads'-bank flag the
 /// layout itself ends with (`generate_pass`'s `anchors.market` and `road_bank_moved`), over three seeds, a town and a
 /// street village, a road on the far bank (which moves a street village's market there), the harbour front and
 /// `market_road_bank`, with the market allowed to move (`front`) and not. The control: the market is not always the
@@ -1631,7 +1635,7 @@ fn market_only_is_the_laid_markets() {
     assert!(moved >= 3, "the control: a market that left the box centre in at least three layouts, got {moved}");
 }
 
-/// Protects Ruling HN's village band as literals: a town laid out with `GenOpts::bank_sites` is accepted from 97 %
+/// Protects: Ruling HN's village band as literals: a town laid out with `GenOpts::bank_sites` is accepted from 97 %
 /// of its target, any other from 80 %, and `second_pass` sends a street village housing 90 % of its target back
 /// to be fitted only in the first case. MUTATION: `BANK_SITES_LOW_SHARE` 0.97 to 0.5, or `village_low_share`
 /// ignoring the flag, fails a literal.
@@ -1648,7 +1652,7 @@ fn a_village_on_the_maps_wide_water_is_fitted_from_ninety_seven_per_cent() {
     assert!(matches!(second_pass(&t), Some(RiverbankPass::Village { trim: false, .. })), "on the wide water it is fitted again");
 }
 
-/// Protects that `GenOpts::bank_sites` reaches `generate`: a walled street village (seed 7) whose fitted wall has a
+/// Protects: that `GenOpts::bank_sites` reaches `generate`: a walled street village (seed 7) whose fitted wall has a
 /// vertex in the channel is laid out differently with the flag on (the wall is taken off the water,
 /// `wallhug::wall_off_water`, and laid along the channel, `wallhug::settle_wall_on_shore`, so the houses the
 /// sweeps keep change); a village with nothing in the water (seed 4242), the same town to the model hash until rules
@@ -1672,7 +1676,7 @@ fn the_bank_site_rules_reach_the_layout() {
     assert_eq!((c.buildings.len(), d.buildings.len()), (192, 187), "seed 4242's houses off and on");
 }
 
-/// Protects PS-6's far-bank replay (`generate::generate_laid`): a both-banks town whose grain houses it past
+/// Protects: PS-6's far-bank replay (`generate::generate_laid`): a both-banks town whose grain houses it past
 /// `PARALLEL_FAR_BANK_SLACK` on the market's bank (seed 10 at 4 000: 5 320 against the slack's 5 000) takes the
 /// far-bank pass where the switch-off town does (3 999 of 4 000), with `share` 0, so it keeps its town bridge and
 /// grows no far bank (it houses 5 320 still); the switch-off town is untouched. MUTATION: dropping the replay

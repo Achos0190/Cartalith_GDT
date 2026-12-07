@@ -2127,7 +2127,7 @@ fn offer_for(state: &serde_json::Value) -> (cartalith_engine::WorldParams, Vec<&
     (p, behind)
 }
 
-/// Protects Ruling JF (owner, 2026-12-06): a save from before Ruling GO opens with `civ.border_friction` 0 (straight
+/// Protects: Ruling JF (owner, 2026-12-06): a save from before Ruling GO opens with `civ.border_friction` 0 (straight
 /// province borders on a regenerate), and the offer names exactly that rule; writing today's default for the listed
 /// rules (what the shell's Update does) leaves nothing to offer. Literals: 0 is GO's load-absent value, 0.6 the
 /// app's default (Ruling GO, research Q7).
@@ -2146,7 +2146,7 @@ fn an_old_save_without_border_friction_is_offered_it() {
     assert!(params::rules_behind(&p, &params::rules_absent_from(&state)).is_empty(), "nothing left to offer once updated");
 }
 
-/// Protects the offer's conditions, one per branch of `rules_absent_from` and `rules_behind`: a save that carries the
+/// Protects: the offer's conditions, one per branch of `rules_absent_from` and `rules_behind`: a save that carries the
 /// key (an explicit 0 is somebody's answer), a rule the user changed by hand since opening, a rule whose load-absent
 /// value is already today's default (`integrate_drainage` loads on), and a settings row (`civ.garrison_exposure_scale`,
 /// never a rule) are none of them offered; boolean rules are (`civ.city_states`, off when absent, on by default).
@@ -2174,7 +2174,7 @@ fn the_offer_lists_only_rules_the_save_predates_still_at_their_old_value() {
     assert_eq!(offer_for(&state).1, vec!["civ.border_friction", "civ.city_states"], "LOADS_WHEN_ABSENT order");
 }
 
-/// Protects the HN-only branch of the offer, which no real save reaches since Ruling JF (every real pre-HN save also
+/// Protects: the HN-only branch of the offer, which no real save reaches since Ruling JF (every real pre-HN save also
 /// predates `civ.border_friction` and the rest, so it gets JF's card): a synthetic save written with every rule
 /// EXCEPT the three town switches (Ruling HN's `civ.bank_sites`, Ruling HS's `urban_coastal_setback` and
 /// `urban_floodplain_setback`) is offered exactly those three, in `LOADS_WHEN_ABSENT` order (the setbacks first), and nothing from JF's
@@ -2191,7 +2191,7 @@ fn a_save_lacking_only_the_town_switches_is_offered_only_those() {
     assert_eq!(offer_for(&state).1, vec!["civ.bank_sites"], "HN alone");
 }
 
-/// Protects Ruling JF's "in plain words": the old-world card names each offered rule by its `PARAMS` label
+/// Protects: Ruling JF's "in plain words": the old-world card names each offered rule by its `PARAMS` label
 /// (`get_param_info`), so every rule row of `LOADS_WHEN_ABSENT` must have a row in `PARAMS` with a non-empty label.
 #[test]
 fn every_offered_rule_has_a_label() {

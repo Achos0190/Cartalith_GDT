@@ -591,6 +591,7 @@ fn the_planned_grid_variance_terminates() {
 ///
 /// **What it must never do.** Assert: its numbers are evidence for a
 /// decision record, and the decision is pinned by the tests that follow it.
+/// Protects: nothing, by design: it asserts nothing (see "What it must never do" above), so a red here would mean a panic, not a regression.
 #[test]
 #[ignore = "measurement harness for Ruling CF item 7, not a regression test"]
 fn measure_parcel_water_footprint_tests() {

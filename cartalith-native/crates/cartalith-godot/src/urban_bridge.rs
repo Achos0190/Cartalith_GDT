@@ -1786,11 +1786,12 @@ impl crate::CivData {
     }
 }
 
+/// Tests of the box judging that runs on rayon's threads against the serial loop.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects the 2026-12-01 move of `urban_layout_boxes`' contexts onto rayon's threads ([`judged_boxes`]): the
+    /// Protects: the 2026-12-01 move of `urban_layout_boxes`' contexts onto rayon's threads ([`judged_boxes`]): the
     /// boxes judged in parallel are the serial loop's, town for town and in order. A generated world (seed 483920 at
     /// 128 cells, 800 km, the app's parameters: `urban_river_stretch` on), every settlement a job with its default
     /// overrides, judged against a verdict table that keeps the plain layout for every second stretched town, so the

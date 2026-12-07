@@ -1499,6 +1499,7 @@ const JOBS_GRACE: std::time::Duration = std::time::Duration::from_millis(50);
 struct LiveJob;
 
 impl Drop for LiveJob {
+    /// Counts the job down on every way out of its thread's closure (return or unwind), so [`shutdown_jobs`] waits for a job that panicked as well as one that finished. Must never be skipped by an early return in the closure.
     fn drop(&mut self) {
         LIVE_JOBS.fetch_sub(1, Ordering::SeqCst);
     }
@@ -3653,7 +3654,7 @@ mod tests {
         assert!(red(&a, right.0, right.1) - red(&b, right.0, right.1) < red(&a, left.0, left.1) - red(&b, left.0, left.1), "the strong end is closer to the full stroke");
     }
 
-    /// Protects the exit-time crash fix (2026-12-06, `OUTSTANDING_WORK.md` "probes exit 139 at teardown"):
+    /// Protects: the exit-time crash fix (2026-12-06, `OUTSTANDING_WORK.md` "probes exit 139 at teardown"):
     /// `shutdown_jobs` must not return while a `spawn_tracked` thread is still inside its closure. A 300 ms job whose
     /// handle is dropped at once (what a freed `WorldGen` does) must have set its flag when `shutdown_jobs` returns;
     /// with the wait removed the flag is still false and this fails (the named mutant: an empty `shutdown_jobs`).

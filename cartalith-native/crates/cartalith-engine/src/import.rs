@@ -445,7 +445,7 @@ mod tests {
         }
     }
 
-    /// Protects Ruling IJ's import rule: an imported image was never remapped onto Earth's curve, so
+    /// Protects: Ruling IJ's import rule: an imported image was never remapped onto Earth's curve, so
     /// its parameters carry `hypsometry_climate` off even when the base world's are on, and every
     /// later climate refresh keeps the parameters' own sea-level base. MUTATION: delete the
     /// `params.hypsometry_climate = false` line in `import_heightmap` and this goes red.

@@ -2414,11 +2414,12 @@ fn offer_key_suffix(rules: &[&str]) -> &'static str {
     }
 }
 
+/// Tests of the offer key, the warm-up build against the in-place path, the bank job's drawn water and the bank-point choice on a drawn river (each test says what it protects).
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects Ruling JF's "asked once": the world key's suffix changes as soon as the offer names a rule beyond
+    /// Protects: Ruling JF's "asked once": the world key's suffix changes as soon as the offer names a rule beyond
     /// HN's and HS's town switches, so a world that declined the town card before JF is still asked about
     /// `civ.border_friction`; HN's and HS's own keys are unchanged, so their recorded answers still hold.
     #[test]
@@ -3113,7 +3114,7 @@ mod tests {
     /// A measurement, not a gate (2026-11-30, the 004 generation-hang report): what `warm_render_caches`' last step
     /// (`settlement_points`, i.e. [`market_table`] over every settlement) costs on a whole-planet world at the app's
     /// own parameters, and how many settlements there are. `SNAP_GW` (default 2048), `SNAP_SEED`, `SNAP_PLATES`.
-    /// Protects nothing. Run alone, release: `cargo test --release -p cartalith-godot --lib market_table_cost -- --ignored --nocapture`.
+    /// Protects: nothing. Run alone, release: `cargo test --release -p cartalith-godot --lib market_table_cost -- --ignored --nocapture`.
     #[test]
     #[ignore = "a measurement, minutes long"]
     fn market_table_cost_at_world_scale() {
@@ -3162,7 +3163,7 @@ mod tests {
         println!("MARKET_TABLE seed={seed} gw={gw} settlements={n} entries={} ms={:.0}", out.len(), t0.elapsed().as_secs_f64() * 1e3);
     }
 
-    /// Protects queue item 2a (2026-11-30): the live map's roads are finished at their towns' markets from the table the
+    /// Protects: queue item 2a (2026-11-30): the live map's roads are finished at their towns' markets from the table the
     /// markers' job builds on its own thread (`WorldGen::market_points_ready`, `market_job_start`), where until then
     /// opening a world built it on the main thread through `get_roads`. That is only right if the table a thread builds
     /// is the one the calling thread builds: [`market_table`] over one snapshot of a generated world (seed 483920 at

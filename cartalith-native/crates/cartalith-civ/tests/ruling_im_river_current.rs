@@ -327,6 +327,7 @@ fn a_leg_line_never_walks_back_along_the_curve() {
 #[test]
 fn a_journey_with_the_switch_rides_the_map_network() {
     let mut r = river();
+    /// The second channel's row: three rows from the fixture network's own row ([`ROW`]), so it is out of `channel_at`'s one-cell reach and only the map's network can supply it.
     const ROW2: usize = 11;
     let (mut order2, mut recv2) = (vec![0i16; W * H], vec![-1i32; W * H]);
     for x in 2..=37 {

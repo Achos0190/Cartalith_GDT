@@ -9,6 +9,7 @@
 //! `cartalith-godot`'s `peak_refit_harness::measure_height_distribution` (ignored).
 use cartalith_engine::*;
 
+/// The fixture world (seed 483920, 1 200 km, 192 x 128, 6 000 m peak, orogen relief and higher ceiling on) generated with Ruling IH's remap `on` or off, with its parameters.
 fn world(on: bool) -> (WorldState, WorldParams) {
     let mut p = WorldParams::defaults(192, 128, 483920);
     p.map_width_km = 1200.0;
@@ -19,6 +20,7 @@ fn world(on: bool) -> (WorldState, WorldParams) {
     (generate_terrain(&p), p)
 }
 
+/// The heights in metres of the land cells only (above the sea), sorted ascending, so `v[len / 2]` is the land median.
 fn land_metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
     let mut m: Vec<f64> = ws.field.iter().filter(|&&h| h as f64 > ws.sea_level).map(|&h| (h as f64 - ws.sea_level) / (1.0 - ws.sea_level) * p.peak_m).collect();
     m.sort_by(f64::total_cmp);
@@ -28,6 +30,7 @@ fn land_metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
 /// MUTATION: set `hypsometry_earth: true` in `WorldParams::defaults`, move `EARTH_MEDIAN_LAND_M`, drop the remap call
 /// or the end-of-run coast guard in `generate_terrain_inner`, or drop the volcanic weight from the protection, and this
 /// goes red (each killed 2026-11-29).
+/// Protects: Ruling IH: the switch is off in `WorldParams::defaults`; on, the land median falls to within 25 % of Earth's 420.5 m from well above it, the coast is held, volcanic edifices keep their height and the highest point keeps its height within 1 %.
 #[test]
 fn remap_lowers_the_median_and_keeps_the_coast_and_the_crest() {
     assert!(!WorldParams::defaults(64, 64, 1).hypsometry_earth, "the parity baseline keeps the linear land heights");

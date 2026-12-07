@@ -9,6 +9,7 @@
 //! measurement is `cartalith-godot`'s `peak_refit_harness::measure_lowland_remap_il` (ignored).
 use cartalith_engine::*;
 
+/// The fixture world's parameters (as `hypsometry_ii.rs`): `earth` turns on the Ruling IH/II remap, `il` Ruling IL's gentler lowland on top.
 fn params(earth: bool, il: bool) -> WorldParams {
     let mut p = WorldParams::defaults(192, 128, 483920);
     p.map_width_km = 1200.0;
@@ -21,10 +22,12 @@ fn params(earth: bool, il: bool) -> WorldParams {
     p
 }
 
+/// Every cell's height in metres above the sea (negative under it).
 fn metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
     ws.field.iter().map(|&h| (h as f64 - ws.sea_level) / (1.0 - ws.sea_level) * p.peak_m).collect()
 }
 
+/// The median of the land cells of `m` (those above 0 m); `m` must have some land.
 fn median_land(m: &[f64]) -> f64 {
     let mut v: Vec<f64> = m.iter().copied().filter(|&x| x > 0.0).collect();
     v.sort_by(f64::total_cmp);
@@ -33,6 +36,7 @@ fn median_land(m: &[f64]) -> f64 {
 
 /// MUTATION: set `hypsometry_il: true` in `WorldParams::defaults`, pass `0.0` instead of `IL_KEEP_SHARE` in
 /// `generate_terrain_inner`'s remap call, or set `IL_KEEP_SHARE` to 0, and this goes red.
+/// Protects: Ruling IL: the switch is off in `WorldParams::defaults` and moves nothing without the remap; on, the land median sits between the remap's and the substrate's, the coast does not move, the belt's plateaus keep their height and the lowland is cooler than under Ruling II.
 #[test]
 fn gentler_remap_keeps_more_height_and_the_coast() {
     assert!(!WorldParams::defaults(64, 64, 1).hypsometry_il, "the parity baseline has no Ruling IL remap");

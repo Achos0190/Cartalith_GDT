@@ -178,11 +178,12 @@ pub fn stall_reports() -> u64 {
     STALLS.load(Ordering::SeqCst)
 }
 
+/// Tests of the stall watchdog's bookkeeping: a held step is reported and a finished run cleared.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects the watchdog's one job: a step that holds on past the interval is reported (the stall counter moves
+    /// Protects: the watchdog's one job: a step that holds on past the interval is reported (the stall counter moves
     /// and the held step is the one named), a step that moves on is not reported again, and the run is cleared when
     /// its guard drops. One test, because the run state is process-global and a parallel test would share it.
     #[test]

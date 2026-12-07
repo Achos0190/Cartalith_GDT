@@ -652,7 +652,7 @@ fn quad_area(p: &crate::plaza::Plaza) -> f64 {
     crate::geom::poly_area(&p.poly).abs()
 }
 
-/// Protects `square_scale` against its constants (literals, computed by hand
+/// Protects: `square_scale` against its constants (literals, computed by hand
 /// from the law 0.12 N^0.714 ha and the draw mean 67.5 x 33 m): a city of
 /// 20 000 gets 0.4 % of 141.2 ha, 5 647 m2, a factor of 1.592; a town of 5 000
 /// 0.4 % of 52.4 ha, a factor of 0.970; a town of 1 500 0.4 % of 22.3 ha, a
@@ -666,7 +666,7 @@ fn the_square_scale_follows_the_settled_area_law() {
     near(square_scale(1500.0), 0.633);
 }
 
-/// Protects the switch's off state: `build_plaza_with(.., scale: false)` is
+/// Protects: the switch's off state: `build_plaza_with(.., scale: false)` is
 /// `build_plaza` exactly on every captured scenario (the golden's quads), so
 /// the reference's square is untouched with `urban_market_scale` off.
 #[test]
@@ -680,7 +680,7 @@ fn an_unscaled_square_is_the_references() {
     }
 }
 
-/// Protects the scaled square's size and its fallbacks (literals): on a
+/// Protects: the scaled square's size and its fallbacks (literals): on a
 /// landlocked fixture with one long primary through the market, a city's
 /// square is `square_scale(20 000)`^2 = 2.53 times the reference's drawn area,
 /// placed nearest the market point; a hamlet's green (400), a village's
@@ -721,7 +721,7 @@ fn a_scaled_square_grows_with_the_town_and_shrinks_to_fit() {
     assert_eq!(none, refq, "no room: the reference's square, no larger");
 }
 
-/// Protects `scale_tries` and `SQUARE_SHRINK` (literals): a city's factor of
+/// Protects: `scale_tries` and `SQUARE_SHRINK` (literals): a city's factor of
 /// 1.592 is tried at 1.592, then 0.85 times each last (1.3532, 1.1502) while
 /// over 1, then at 1 (the reference's size), and a factor of 1 or under once.
 #[test]
@@ -736,7 +736,7 @@ fn the_square_tries_shrink_by_fifteen_percent_to_the_reference() {
     assert_eq!(super::scale_tries(0.7), vec![0.7]);
 }
 
-/// Protects the street village's green shrink (2026-11-16, `GREEN_SHRINK`,
+/// Protects: the street village's green shrink (2026-11-16, `GREEN_SHRINK`,
 /// `GREEN_NEAR_M`): on a road that leaves the market east for 30 m and then
 /// turns south, a green drawn too long for the 30 m leg stands on the south
 /// leg, and for the seeds where that puts its centre more than 60 m from the
@@ -773,7 +773,7 @@ fn a_village_green_too_far_at_its_drawn_size_is_laid_smaller_near_the_market() {
     assert!(exercised > 0, "premise: some drawn green stands over 60 m off on this road");
 }
 
-/// Protects the green shrink's fallback (`first`, literal): on a road that
+/// Protects: the green shrink's fallback (`first`, literal): on a road that
 /// starts 100 m from the market point no size of green can stand within
 /// 60 m, so the green keeps its drawn length (not the smallest size tried).
 #[test]

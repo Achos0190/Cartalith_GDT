@@ -2226,7 +2226,7 @@ fn two_river_crossings_merge_into_one_water_gate_only_inside_40_metres() {
     assert_eq!(gates(39.5).len(), 1, "39.5 m apart: one");
 }
 
-/// Protects `town_bank`'s riverbank branch (2026-11-16, the wall over the
+/// Protects: `town_bank`'s riverbank branch (2026-11-16, the wall over the
 /// river): on a site with the riverbank geometry every bank point stands on
 /// the market's bank (`Site::bank_side`), where the reference's per-vertex
 /// test flips. The fixture is a staircased river running straight at the
@@ -2263,7 +2263,7 @@ fn a_riverbank_town_bank_stays_on_the_market_bank() {
     assert!(flips >= 5, "premise: the reference's offsets alternate banks here ({flips} on the other bank)");
 }
 
-/// Protects Ruling HN's `Site::bank_side` under `Site::bank_ref`: on a river that runs west to east along
+/// Protects: Ruling HN's `Site::bank_side` under `Site::bank_ref`: on a river that runs west to east along
 /// `y = 600` and ENDS at `x = 850`, a point beside the river keeps the reference's side whatever the reference
 /// point is, while a point past the end takes the market's side on both sides of the line carried on. With no
 /// reference point (the reference) the carried-on line splits the land past the end, as it always did.
@@ -2291,7 +2291,7 @@ fn ground_past_a_rivers_end_is_the_markets_bank() {
     assert_eq!(site.bank_side(past_n), site.bank_side(south));
 }
 
-/// Protects Ruling HN's `wallhug::ring_off_water`: a square wall on the north bank with a two-vertex spike run
+/// Protects: Ruling HN's `wallhug::ring_off_water`: a square wall on the north bank with a two-vertex spike run
 /// out into the river loses the spike (the wall runs straight between the dry vertices either side), keeps every
 /// dry vertex in order, keeps the spike when a water gate stands on it, and is left alone (`None`) with no wet
 /// vertex or with every vertex wet. MUTATION: `gated` forced false drops the gated run; `!w[i]` inverted keeps
@@ -2324,7 +2324,7 @@ fn a_walls_vertices_in_the_water_are_taken_out_unless_a_water_gate_stands_there(
     assert_eq!(ring_off_water(&ring, &[], &|_| true), None, "all wet: no dry ground to run between");
 }
 
-/// Protects Ruling HQ's two wall rules on water `y > 600`. (1) `ring_off_water`'s spike base: a wall whose
+/// Protects: Ruling HQ's two wall rules on water `y > 600`. (1) `ring_off_water`'s spike base: a wall whose
 /// south side runs out to a wet tip at (300, 900) between dry vertices at (480, 590) and (100, 590), with a fold
 /// just above the water before them ((300, 584) to (430, 595)) so the tip alone cannot go (the chord from
 /// (480, 590) to (100, 590) would cross the fold; a fixture found by search): the tip goes with its base before
@@ -2386,7 +2386,7 @@ fn a_wall_spike_goes_with_its_base_and_a_chord_over_water_goes_round_it() {
     assert!(round.len() > small.len() && !ring_self_crosses(&round), "{round:?}");
 }
 
-/// Protects Ruling JB Q4 (`wallhug::route_sea_runs`): a walled river mouth. The square ring's south side runs at
+/// Protects: Ruling JB Q4 (`wallhug::route_sea_runs`): a walled river mouth. The square ring's south side runs at
 /// `y = 500` over a river channel (x 200 to 300, its water gate at x 250) and then over a bay (the sea, x 300 to 700,
 /// everything south of y 446). [`ring_round_water`] leaves the whole side, since its wet stretch carries a gate; with
 /// the sea split off, the river stretch and its gate stay where they were and only the sea stretch is routed, round

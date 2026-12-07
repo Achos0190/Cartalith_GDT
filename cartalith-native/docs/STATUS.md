@@ -2816,6 +2816,7 @@ consts. Left on purpose: `cartalith-urban`, the frozen-town files, `cartalith-en
 Batch 37 (same day, 63 files, comments only, no `.rs` touched so no `cargo test`): the GDScript shell's 388 undocumented `func`s are documented
 (scan: 388 to 0); checked by stripping `#` lines against `HEAD` in every touched `.gd` and by a Godot 4.7.2 `--check-only` parse of each plus `shell/app.gd`.
 The scan counts only a `func` with no comment above it, not shell constants or whether a comment is right; the Rust figures are as after batch 36.
+Batch 38 (2026-12-07, comments only, 71 `.rs` files and one `.gd`, stripped-comment check against `HEAD`, `cargo check --workspace --tests` clean): `cartalith-urban`, `-engine`, `-terrain` and `-vault` now scan at 0; the Rust scan went from 124 items / 335 tests / 75 consts (measured fresh at `c532a36a`) to 26 / 3 / 22, shell 5 to 0. About 290 of the test gaps were the `Protects:` colon added to an existing sentence. Six docs were found on the wrong item and moved (`refresh_climate`'s among them). What is left is generated files and `town_layout_bridge*`; the log is `cartalith-native/docs/evidence/bk-annotation-batches.md`.
 
 ## Milestone index (from the frozen ledger)
 

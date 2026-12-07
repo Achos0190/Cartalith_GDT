@@ -283,6 +283,7 @@ impl SetbackCtx {
         (i < self.mw && j < self.mh).then_some(j * self.mw + i)
     }
 
+    /// The centre of raster cell `k` (row-major), in box metres: the inverse of [`SetbackCtx::cell`] up to the half-cell. `k` must be below `mw * mh`.
     fn centre(&self, k: usize) -> Vec2 {
         Vec2::new(((k % self.mw) as f64 + 0.5) * self.cell_m, ((k / self.mw) as f64 + 0.5) * self.cell_m)
     }
@@ -559,6 +560,7 @@ pub fn lay_hard(site: &crate::site::Site, market: Vec2, end: Vec2, inset: f64, d
     (out, at)
 }
 
+/// CS-1 to CS-5's tests (`setback/tests.rs`): the point choosers on hand-built rasters, with literal expected points.
 #[cfg(test)]
 mod tests;
 

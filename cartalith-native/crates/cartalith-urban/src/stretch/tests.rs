@@ -11,10 +11,14 @@ use super::*;
 use crate::generate::{GenOpts, generate};
 use crate::site::{SiteOpts, TerrainCtx, WaterCtx, build_site};
 
+/// The fixture site's side, metres: a 6 km square (the module head's fixture), flat and with its river across the middle.
 const BOX: f64 = 6000.0;
+/// The open-water raster's cell edge, metres: the host's 22 m raster.
 const CELL: f64 = 22.0;
+/// The river's centreline, metres: the middle of the [`BOX`] square.
 const RIVER_Y: f64 = 3000.0;
 
+/// The raster's side in cells: [`BOX`] over [`CELL`], rounded.
 fn cells() -> usize {
     (BOX / CELL).round() as usize
 }
@@ -50,15 +54,17 @@ fn flat() -> TerrainCtx {
     TerrainCtx { grid: vec![0.5; n * n], mw: n, mh: n, cell_m: CELL, h_min: 0.5, h_max: 0.5 }
 }
 
+/// The fixture site: a river through flat ground over [`water`]'s raster. Asserts the premise that the riverbank geometry is taken, so a failure here is the fixture's, not a test's.
 fn site(open: &dyn Fn(usize, usize) -> bool) -> Site {
     let mut s = build_site(7, BOX, BOX, "river", SiteOpts { water: Some(water(open)), terrain: Some(flat()), economy: None });
     assert!(s.use_riverbank(), "premise: the fixture takes the riverbank geometry");
     s
 }
 
+/// The market on the river's centreline at the box's middle: every literal distance in these tests is measured from it.
 const MARKET: Vec2 = Vec2 { x: 3000.0, y: RIVER_Y };
 
-/// Protects the plan's target: a 20 000 town (`max_rf` 720) on an open river
+/// Protects: the plan's target: a 20 000 town (`max_rf` 720) on an open river
 /// reaches `min(720^2 / 450, 1.5 x 720)` = 1 080 m each way, and its depth is
 /// `720^2 / 1 080` = 480 m (the area kept).
 #[test]
@@ -67,7 +73,7 @@ fn an_open_river_stretches_a_big_town_to_its_cap_both_ways() {
     assert_eq!(p, StretchPlan { ahead_m: 1080.0, behind_m: 1080.0, across_m: 480.0 });
 }
 
-/// Protects the walk's open-water cut: a lake from x = 3 608 m on (cells
+/// Protects: the walk's open-water cut: a lake from x = 3 608 m on (cells
 /// `i >= 164`) ends the reach downstream at the last step before it (600 m),
 /// the depth widens to keep the area (`720^2 / ((600 + 1 080) / 2)`), and the
 /// cut side is held at that depth so the town's end stays round.
@@ -85,7 +91,7 @@ fn open_water_downstream_cuts_the_reach_on_that_side() {
     assert_eq!(p.ahead_m, p.across_m, "the river entering open water ends the reach: {p:?}");
 }
 
-/// Protects the neighbour cuts. A neighbour 3 km upstream with a 2 km reach
+/// Protects: the neighbour cuts. A neighbour 3 km upstream with a 2 km reach
 /// stops the walk where it comes within 2 000 + 120 m (x = 2 120, 880 m from
 /// the market); one 1.6 km upstream with no reach stops it at the half-way
 /// line (800 m).
@@ -101,7 +107,7 @@ fn a_neighbour_stops_the_stretch_short_of_its_reach_and_the_half_way_line() {
     assert_eq!(p.behind_m, 800.0, "{p:?}");
 }
 
-/// Protects the bank-gap cut: both banks under water (the probe points 57 m
+/// Protects: the bank-gap cut: both banks under water (the probe points 57 m
 /// off the centreline) for x in [2 100, 2 400) upstream is a gap over
 /// `STRETCH_GAP_M`, so the reach stops at the last buildable step before it
 /// (600 m: the depth keeps the area over the mean reach (1 080 + 600) / 2,
@@ -129,7 +135,7 @@ fn a_long_unbuildable_bank_ends_the_stretch_and_a_short_one_does_not() {
     assert_eq!(one.behind_m, 1080.0, "one bank buildable carries the town on ({one:?})");
 }
 
-/// Protects the three refusals: a village, a town no deeper than the target
+/// Protects: the three refusals: a village, a town no deeper than the target
 /// depth, and a site with no centreline.
 #[test]
 fn small_towns_and_riverless_sites_are_not_stretched() {
@@ -145,7 +151,7 @@ fn small_towns_and_riverless_sites_are_not_stretched() {
     assert!(plan_river_stretch(&dry, MARKET, 720.0, 20000.0, &[]).is_none(), "no centreline");
 }
 
-/// Protects the gain floor: a town whose walk reaches only about half
+/// Protects: the gain floor: a town whose walk reaches only about half
 /// `max_rf` each way (neighbours 800 m up and down with no reach: the
 /// half-way lines at 400 m) is not stretched.
 #[test]
@@ -155,7 +161,7 @@ fn a_stretch_that_gains_too_little_is_dropped() {
     assert!(plan_river_stretch(&s, MARKET, 720.0, 20000.0, &n).is_none());
 }
 
-/// Protects the frame's distance: `max_rf` at each reach and at the depth,
+/// Protects: the frame's distance: `max_rf` at each reach and at the depth,
 /// 0 at the market's foot, and the two sides scaled by their own reach.
 #[test]
 fn the_frame_reads_along_and_across_the_river_at_their_own_scales() {
@@ -169,7 +175,7 @@ fn the_frame_reads_along_and_across_the_river_at_their_own_scales() {
     assert!((d(3720.0, RIVER_Y - 180.0) - 720.0 * 0.5f64.hypot(0.5)).abs() < 1e-9);
 }
 
-/// Protects the layout box: the stretched region's extent from the market
+/// Protects: the layout box: the stretched region's extent from the market
 /// plus the 150 m margin, never under the reference's half box.
 #[test]
 fn the_box_holds_the_stretched_region_and_never_shrinks() {
@@ -190,7 +196,7 @@ fn spread(t: &crate::generate::Town) -> (f64, f64) {
     (q(&xs, 0.9) - q(&xs, 0.1), q(&ys, 0.9))
 }
 
-/// Protects the growth's read of the frame (`GrowOpts::stretch`, set in
+/// Protects: the growth's read of the frame (`GrowOpts::stretch`, set in
 /// `generate_pass` from `GenOpts::river_stretch`): the same town laid out in
 /// the same box with the plan reaches farther along its river and less far
 /// inland than without it, and houses about as many people.
@@ -255,7 +261,7 @@ fn a_stretched_town_grows_along_its_river_not_inland() {
 }
 
 
-/// Protects Ruling FQ's milder retry (`StretchPlan::milder`): each side's
+/// Protects: Ruling FQ's milder retry (`StretchPlan::milder`): each side's
 /// reach beyond `max_rf` halved (720 + 360 / 2 = 900 m), the depth widened to
 /// keep the area (720^2 / 900 = 576 m), a side already short kept but never
 /// shorter than the new depth, and a plan whose milder form gains under
@@ -279,7 +285,7 @@ fn measures(housed: f64, wall: Option<(f64, bool, f64)>) -> StretchMeasures {
     StretchMeasures { housed, wall }
 }
 
-/// Protects Ruling FQ's gate (`stretch_holds`), each bar on its own: inside
+/// Protects: Ruling FQ's gate (`stretch_holds`), each bar on its own: inside
 /// the bound alone it holds; past a bound it fails without the unstretched
 /// layout, and holds against one no better on that bar (and only that bar).
 #[test]
@@ -327,7 +333,7 @@ fn house(c: Vec2, side: f64) -> crate::districts::Building {
     }
 }
 
-/// Protects the unbuilt-patch measure (`unbuilt_patch_m2`): an empty 200 m
+/// Protects: the unbuilt-patch measure (`unbuilt_patch_m2`): an empty 200 m
 /// square wall encloses its whole 4 ha; a house at its centre leaves a ring
 /// of open ground (smaller, and still one patch); a grid of houses every 50 m
 /// leaves no cell 40 m from them all; a river through the middle splits the
@@ -364,7 +370,7 @@ fn water_along(path: Vec<Vec2>) -> WaterCtx {
     WaterCtx { river_path: Some(path), ..water(&|_, _| false) }
 }
 
-/// Protects the spine's stop at a tight bend (`lay_river_spine`): a market
+/// Protects: the spine's stop at a tight bend (`lay_river_spine`): a market
 /// inside a 30 degree V of the river. Walking toward the apex, the offset
 /// point 52 m inside the near arm closes on the far arm, so the spine must
 /// stop before it: it is laid (not dropped), every point stands on the
@@ -399,7 +405,7 @@ fn the_spine_stops_where_a_tight_bend_would_carry_it_across_the_river() {
     assert!(reach > 3000.0 && reach < apex.x - 100.0, "it runs toward the apex and stops short of it: {reach:.0}");
 }
 
-/// Protects the interior-lane cut-off's read of the frame (`cleanup::lane_pass`
+/// Protects: the interior-lane cut-off's read of the frame (`cleanup::lane_pass`
 /// through `Site::market_dist`; the prototype's surviving mutant "lane-dist",
 /// `496c7a2d`): a 2 ha face 700 m along the river from the market and 100 m
 /// off it is 707 m from the market (past the 520 m cut-off) but 490 m in the

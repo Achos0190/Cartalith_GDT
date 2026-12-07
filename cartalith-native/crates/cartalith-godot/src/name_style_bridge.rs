@@ -889,7 +889,7 @@ Land of {name},1
         assert_ne!(feature_seed(1, 0, 0), 0);
     }
 
-    /// Protects Ruling IT item 2's culture choice (`river_owner`): the faction holding the most of a river's cells names
+    /// Protects: Ruling IT item 2's culture choice (`river_owner`): the faction holding the most of a river's cells names
     /// it, not the one at its mouth; the lowest id wins a tie; unheld cells and points off the grid count for nothing; a
     /// grid of the wrong size answers `None` rather than reading out of bounds.
     #[test]

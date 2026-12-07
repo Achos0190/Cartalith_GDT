@@ -920,7 +920,7 @@ fn je_site() -> Site {
     build_site(7, 1694.0, 1254.0, "river", SiteOpts { water: Some(water), ..Default::default() })
 }
 
-/// Protects Ruling JE (a) (`crate::water::drawn_edge`'s narrower case, owner 2026-12-06): where the map draws the
+/// Protects: Ruling JE (a) (`crate::water::drawn_edge`'s narrower case, owner 2026-12-06): where the map draws the
 /// river narrower than the town's line (a stroke 8 m wide down the 24 m line, as the owner's 532187 #5 draws 140 m
 /// of a 385 m line), the quay stands 4 m past the drawn edge on the market's side for any river port, moved or not:
 /// the walk from the centreline leaves the stroke at 6 m (2 m steps past its 4 m half width), so the quay is at
@@ -951,7 +951,7 @@ fn a_river_drawn_narrower_than_the_line_puts_the_quay_at_its_edge() {
     assert_eq!(drawn_edge(&site, &[line(8.0), (Vec2::new(1200.0, -50.0), Vec2::new(1200.0, 1300.0), 30.0)], c, n, market, false, 0.0), None, "a drawn river between quay and market: the reference");
 }
 
-/// Protects Ruling JE (b) (`crate::water::drawn_edge`'s junction fallback, owner 2026-12-06): a moved port at a
+/// Protects: Ruling JE (b) (`crate::water::drawn_edge`'s junction fallback, owner 2026-12-06): a moved port at a
 /// junction, the trunk drawn 100 m wide down the line and a tributary 60 m wide drawn west from the port along its
 /// normal, with the market at (1 300, 700) in the corner south of the tributary. Along the normal the walk runs down
 /// the tributary (JD kept the reference's quay in drawn water, as seed 483920's #216). Of the 32 directions the
@@ -975,7 +975,7 @@ fn a_moved_port_at_a_junction_takes_the_nearest_drawn_bank_on_the_markets_side()
     assert_eq!(drawn_edge(&site, &strokes, c, n, market, false, 13.0), None, "a port not moved: the reference");
 }
 
-/// Protects Rulings JE (a) and (b)'s `keep_quay_points`: with two points at the drawn edge (`found`) only those stay,
+/// Protects: Rulings JE (a) and (b)'s `keep_quay_points`: with two points at the drawn edge (`found`) only those stay,
 /// in all three lists in step, whatever `ref_ok` says; with fewer than two at the edge, the reference points on the
 /// market's bank stay and those across a drawn river go, if two or more stay; with one on the bank, or every point
 /// fine, every point stands. A dropped filter, a filter on one point, or `found` not preferred turns this red.

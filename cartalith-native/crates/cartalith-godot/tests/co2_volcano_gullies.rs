@@ -35,9 +35,13 @@ use cartalith_spatial::{tile_dims, Region};
 use cartalith_terrain::EdificeKind;
 use render::{GridPrecompute, QualityTier, RenderCtx, TerrainAppearance, TileBounds, TileFields, LOOK_VIBRANT};
 
+/// The app's tile edge in pixels, `lod_bridge::TILE_PX` restated (a test target cannot share it; `zoom_detail_ladder.rs` does the same).
 const TILE_PX: usize = 256;
+/// The deepest pyramid level measured: `lod_bridge::BASE_MAX_LEVEL`'s restatement, as in `zoom_detail_ladder.rs`.
 const MAX_LEVEL: i32 = 10;
+/// The frame width in pixels: the render assessment's own capture width (`zoom_detail_ladder.rs`'s `SCREEN_W`, the map viewport at its window).
 const SCREEN_W: usize = 950;
+/// The frame height in pixels. A labelled judgement (this harness's own frame; `zoom_detail_ladder.rs` uses 858): not the assessment's height, so a figure from here is not comparable with the ladder's.
 const SCREEN_H: usize = 730;
 /// The ring's normalised radius: the lower mid-flank of every kind (past a stratocone's 0.24 rim). A choice of
 /// where to measure, not a constant of the law.
@@ -50,6 +54,7 @@ const MIN_PROMINENCE_M: f64 = 2.0;
 /// The Archipelago archetype's five sliders, quoted from the shell's table (as `terrain_streak_spike.rs`).
 const ARCHIPELAGO: [f64; 5] = [0.15, 0.90, 0.80, 0.30, 0.50];
 
+/// The `q` quantile of `v` (sorted in place, nearest rank) printed to three decimals, or `-` for an empty list: an empty measurement must read as absent, not as 0.
 fn quant(v: &mut [f64], q: f64) -> String {
     if v.is_empty() {
         return "-".into();

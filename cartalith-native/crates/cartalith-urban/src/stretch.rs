@@ -625,6 +625,7 @@ pub fn unbuilt_patch_m2_within(reach_m: f64, ring: &[Vec2], buildings: &[crate::
     let ny = ((y1 - y0) / UNBUILT_CELL_M).ceil() as usize + 1;
     let ctr = |i: usize, j: usize| Vec2::new(x0 + (i as f64 + 0.5) * UNBUILT_CELL_M, y0 + (j as f64 + 0.5) * UNBUILT_CELL_M);
     let ci = |x: f64, n: usize, o: f64| (((x - o) / UNBUILT_CELL_M).floor().max(0.0) as usize).min(n - 1);
+    /// "Not reached yet" for the chamfer below. Half of `u32::MAX` so adding a step to an unreached cell cannot overflow; no real distance on this grid comes near it.
     const INF: u32 = u32::MAX / 2;
     let mut d = vec![INF; nx * ny];
     for b in buildings.iter().filter(|b| b.poly.len() >= 3) {
@@ -714,5 +715,6 @@ pub fn unbuilt_patch_m2_within(reach_m: f64, ring: &[Vec2], buildings: &[crate::
     best as f64 * UNBUILT_CELL_M * UNBUILT_CELL_M
 }
 
+/// Ruling FN's tests (`stretch/tests.rs`): the plan's target and cuts on a straight river through a 6 km site.
 #[cfg(test)]
 mod tests;

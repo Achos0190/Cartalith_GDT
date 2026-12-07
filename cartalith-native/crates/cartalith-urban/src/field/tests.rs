@@ -14,7 +14,7 @@ fn one(a: Vec2, b: Vec2) -> DirectionField {
     DirectionField { sources: vec![Source { kind: SourceKind::Road, line: vec![a, b], weight: 1.0, reach_m: 80.0 }], core_m: 0.0, ramp_m: 0.0 }
 }
 
-/// The blend takes a source's own bearing, as an axis: a road running east
+/// Protects: the blend takes a source's own bearing, as an axis: a road running east
 /// gives axis 0 on it at full strength, the same road drawn west gives the
 /// same axis (opposite bearings are one grain), and a 45-degree road gives
 /// pi/4.
@@ -28,7 +28,7 @@ fn the_field_takes_a_sources_bearing_as_an_axis() {
     assert!((g.axis - PI / 4.0).abs() < 1e-12, "{g:?}");
 }
 
-/// Strength falls with distance as `1 / (1 + (d / reach)^2)`: 0.5 at the
+/// Protects: strength falls with distance as `1 / (1 + (d / reach)^2)`: 0.5 at the
 /// reach (80 m), 0.2 at twice it.
 #[test]
 fn strength_falls_with_distance_from_the_source() {
@@ -37,7 +37,7 @@ fn strength_falls_with_distance_from_the_source() {
     assert!((f.at(Vec2::new(0.0, 160.0), 500.0).strength - 0.2).abs() < 1e-12);
 }
 
-/// Two equal sources crossing at right angles cancel (no grain where two
+/// Protects: two equal sources crossing at right angles cancel (no grain where two
 /// grains meet square); two parallel ones reinforce, capped at 1.
 #[test]
 fn crossing_sources_cancel_and_parallel_ones_agree() {
@@ -63,7 +63,7 @@ fn crossing_sources_cancel_and_parallel_ones_agree() {
     assert!(g.axis.abs() < 1e-12 && (g.strength - 1.0).abs() < 1e-12, "two parallel roads, total weight capped at 1: {g:?}");
 }
 
-/// The organic core (Q3): no grain inside `core_m`, half at the ramp's
+/// Protects: the organic core (Q3): no grain inside `core_m`, half at the ramp's
 /// middle, full past its end.
 #[test]
 fn the_core_has_no_grain_and_the_ramp_is_linear() {
@@ -76,14 +76,14 @@ fn the_core_has_no_grain_and_the_ramp_is_linear() {
     assert!((f.at(p, 400.0).strength - 1.0).abs() < 1e-12);
 }
 
-/// No source, no grain: strength 0, never a plausible default.
+/// Protects: No source, no grain: strength 0, never a plausible default.
 #[test]
 fn a_field_with_no_source_has_no_grain() {
     let f = DirectionField { sources: Vec::new(), core_m: 0.0, ramp_m: 0.0 };
     assert_eq!(f.at(Vec2::new(5.0, 5.0), 500.0), Grain { axis: 0.0, strength: 0.0 });
 }
 
-/// The type rule's order (scope section 4): the radial plan never takes a
+/// Protects: the type rule's order (scope section 4): the radial plan never takes a
 /// grain; river-front before market-street (the stricter cap wins a tie);
 /// market-street before organic-core; no road at all is no grain.
 #[test]
@@ -95,7 +95,7 @@ fn the_type_rule_in_the_scopes_order() {
     assert_eq!(town_type(true, false, false, 0), TownType::NoGrain);
 }
 
-/// Ruling GC's split of FS-2 (and Q12 (a)'s delta): market-street 0.35 per
+/// Protects: Ruling GC's split of FS-2 (and Q12 (a)'s delta): market-street 0.35 per
 /// town and 0.30 delta; river-front and organic-core 0.25 median, 0.45 p90,
 /// 0.20 delta; no grain no cap.
 #[test]
@@ -108,7 +108,7 @@ fn each_type_carries_ruling_gcs_caps() {
     assert_eq!([TownType::MarketStreet.key(), TownType::RiverFront.key(), TownType::OrganicCore.key(), TownType::NoGrain.key()], ["market_street", "river_front", "organic_core", "none"]);
 }
 
-/// The core grows with age (Q3): 0.38 of the reach at 300 years, 0.50 at
+/// Protects: the core grows with age (Q3): 0.38 of the reach at 300 years, 0.50 at
 /// 1 000, 0.33 at the floor.
 #[test]
 fn the_core_grows_with_the_towns_age() {
@@ -117,14 +117,14 @@ fn the_core_grows_with_the_towns_age() {
     assert!((core_radius(1000.0, 0.0) - 330.0).abs() < 1e-9);
 }
 
-/// Section 9.3's two requirements, worked by hand: 1.4 / 1.25 and 1.68 / 1.4.
+/// Protects: Section 9.3's two requirements, worked by hand: 1.4 / 1.25 and 1.68 / 1.4.
 #[test]
 fn the_footprint_requirements_are_section_9_3s() {
     assert!((F_REQ_MEDIAN - 1.12).abs() < 1e-12);
     assert!((F_REQ_P90 - 1.2).abs() < 1e-12);
 }
 
-/// The approach roads are read on a circle round the market: three primaries
+/// Protects: the approach roads are read on a circle round the market: three primaries
 /// from a market at (500, 500), east, west (slightly bent) and north, give
 /// three bearings, and the east-west pair is a road through the market (about
 /// 177 degrees apart); east and north alone are not (90 degrees).
@@ -146,7 +146,7 @@ fn approach_roads_and_a_through_road() {
     assert!(through_pair(&[0.0, 2.7]).is_some(), "155 degrees runs through");
 }
 
-/// Two crossings of the probe circle within 20 degrees are one road,
+/// Protects: two crossings of the probe circle within 20 degrees are one road,
 /// including across the wrap at pi.
 #[test]
 fn near_crossings_merge_into_one_road() {
@@ -157,7 +157,7 @@ fn near_crossings_merge_into_one_road() {
     assert_eq!(b.len(), 1, "two roads leaving west 3 degrees apart are one approach: {b:?}");
 }
 
-/// The town-type and ground pass on generated towns: with the switch on, a
+/// Protects: the town-type and ground pass on generated towns: with the switch on, a
 /// town with a grain grows a different layout (PS-2, `crate::growth`) and has
 /// a plan with a type and a ground figure; a town with no grain keeps the
 /// switch-off layout (the reference's `hash_model` and the building count);
@@ -189,7 +189,7 @@ fn only_a_town_with_a_grain_changes_layout() {
     }
 }
 
-/// The ground gate on the synthetic river site: the far bank counts only for
+/// Protects: the ground gate on the synthetic river site: the far bank counts only for
 /// a both-banks town, and then no more than the market's bank
 /// (`FAR_BANK_MAX_RATIO`); a building at the market is settled in the region
 /// (one building, nine 20 m cells, 3 600 m2) and one 2 km away is not.
@@ -211,7 +211,7 @@ fn the_ground_gate_counts_the_far_bank_only_for_both_banks() {
     assert_eq!(settled_in_region(&one_bank, &site, &[far.as_slice()]), 0.0);
 }
 
-/// A plan's ratio and fit (section 9.3): `g = growable / settled`, a fit at
+/// Protects: a plan's ratio and fit (section 9.3): `g = growable / settled`, a fit at
 /// `g >= f_req`; nothing settled is no ratio and no fit.
 #[test]
 fn the_ratio_and_the_fit() {
@@ -224,7 +224,7 @@ fn the_ratio_and_the_fit() {
     assert!(!p.fits(0.0));
 }
 
-/// Total weight is capped at 1 before it scales the coherence, not after:
+/// Protects: total weight is capped at 1 before it scales the coherence, not after:
 /// two equal roads 60 degrees apart through the same point have coherence
 /// cos 60 = 0.5 and total weight 2, so strength 0.5 (uncapped it would clamp
 /// to 1).
@@ -242,7 +242,7 @@ fn the_weight_cap_applies_before_the_coherence() {
     assert!((g.strength - 0.5).abs() < 1e-9 && (g.axis - PI / 6.0).abs() < 1e-9, "{g:?}");
 }
 
-/// The river-front test (scope section 4): a real river and a market square
+/// Protects: the river-front test (scope section 4): a real river and a market square
 /// within two street widths (10.8 m) of the bank, measured from the square's
 /// outline where there is one; a market 300 m off is not; a synthetic river
 /// (no host water, `real_river` false) never is.
@@ -269,7 +269,7 @@ fn river_front_is_a_real_river_with_the_market_at_the_bank() {
     assert!(is_river_front(&site, off, None), "stretched along its river");
 }
 
-/// One grain under 5 000, the roads too from 5 000 (scope section 4, era and
+/// Protects: one grain under 5 000, the roads too from 5 000 (scope section 4, era and
 /// size): a small organic-core town has one straight source through the
 /// market; at 6 000 it has one per primary edge besides; a market-street
 /// town's spine is a bent line through the market (three points).
@@ -293,7 +293,7 @@ fn one_grain_under_5000_and_the_roads_above() {
     assert!(sources_for(TownType::NoGrain, 6000.0, &site, &g, m, None, &b, 600.0).is_none());
 }
 
-/// Two crossings either side of the bearing wrap (179 and -179 degrees) are
+/// Protects: two crossings either side of the bearing wrap (179 and -179 degrees) are
 /// one road, not two, so a road leaving due west is not read twice.
 #[test]
 fn crossings_across_the_bearing_wrap_merge() {
@@ -305,7 +305,7 @@ fn crossings_across_the_bearing_wrap_merge() {
     assert_eq!(b.len(), 2, "west (wrapping) and east: {b:?}");
 }
 
-/// Protects `axis_off`, `block_corners` and `rectangularity` (PS-2's closed-block and grain tests, moved from the census):
+/// Protects: `axis_off`, `block_corners` and `rectangularity` (PS-2's closed-block and grain tests, moved from the census):
 /// literals. A bearing 0.1 rad off an axis, or off its cross-direction, is 0.1 from the grain, and 45 degrees is the most
 /// (pi / 4); a 100 m square has four corners and rectangularity 1.0, a right triangle three corners and 0.5, a pentagon
 /// (a square with its corner cut) five.
@@ -326,7 +326,7 @@ fn the_grain_and_block_shape_measures_read_literals() {
     assert!(rectangularity(&[]) == 0.0, "a degenerate outline reads 0");
 }
 
-/// Protects PS-3's measure of scope 9.2's access rule (`rear_served`, `rear_access_m`): a 10 m wide lot whose front
+/// Protects: PS-3's measure of scope 9.2's access rule (`rear_served`, `rear_access_m`): a 10 m wide lot whose front
 /// is on y = 0 and whose rear edge is at y = 40 (40 m deep, over the 30 m line). A street along y = 70 is 30 m behind
 /// it: served. One along y = 71, 31 m behind: not served. A lot 30 m deep (rear at y = 30) is not over the line, so it
 /// has no answer whatever streets there are, and neither has a lot that is not four-cornered; one 30.5 m deep is over it. The distance itself is

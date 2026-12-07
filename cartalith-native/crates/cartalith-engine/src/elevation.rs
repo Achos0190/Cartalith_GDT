@@ -1626,6 +1626,7 @@ mod tests {
     /// position-coded and distinct per channel, so a swapped axis or channel
     /// cannot pass by symmetry.
     fn colour_fixture() -> (ChunkId, Vec<u8>, Vec<u8>, cartalith_spatial::FloatRegion) {
+        /// The fixture tile's edge in texels: 2^4 + 1, odd so a parent texel `(i / 2, j / 2)` coincides with every even child index. A labelled judgement, not a production tile size.
         const N: usize = 17;
         let id = ChunkId::new(2, 2, 1);
         let own: Vec<u8> = (0..N * N).flat_map(|t| [200u8, 10 + (t % 7) as u8, 100, 255]).collect();
@@ -1643,6 +1644,7 @@ mod tests {
     /// child, or a blend weight that never reaches 1 all fail it.
     #[test]
     fn a_colour_conformed_edge_draws_the_coarser_levels_pixels() {
+        /// The fixture tile's edge in texels: 2^4 + 1, odd so a parent texel `(i / 2, j / 2)` coincides with every even child index. A labelled judgement, not a production tile size.
         const N: usize = 17;
         let (id, mut rgba, parent, west) = colour_fixture();
         assert!(conform_colour_in_place(65, 33, id, N, N, &mut rgba, &parent, N, N, &[west], 4.0));
@@ -1670,6 +1672,7 @@ mod tests {
     /// that drifted from `band_texels`, or a rule that wrote every texel, fails.
     #[test]
     fn the_colour_blend_uses_the_height_band_and_leaves_the_rest_alone() {
+        /// The fixture tile's edge in texels: 2^4 + 1, odd so a parent texel `(i / 2, j / 2)` coincides with every even child index. A labelled judgement, not a production tile size.
         const N: usize = 17;
         let (id, own, parent, west) = colour_fixture();
         let mut rgba = own.clone();
@@ -1699,6 +1702,7 @@ mod tests {
     /// never panics and never half-writes a tile.
     #[test]
     fn colour_conform_refusals_leave_the_tile_untouched() {
+        /// The fixture tile's edge in texels: 2^4 + 1, odd so a parent texel `(i / 2, j / 2)` coincides with every even child index. A labelled judgement, not a production tile size.
         const N: usize = 17;
         let (id, own, parent, west) = colour_fixture();
         let mut d = own.clone();

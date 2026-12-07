@@ -73,7 +73,7 @@ fn derived_bracket3_bonus() -> (f64, &'static str) {
     (centre * d.citizen_fraction / MILITARY_AGE_FRACTION - base, era.name)
 }
 
-/// Protects nothing (a measurement): prints, for each candidate bracket-3 levy
+/// Protects: nothing (a measurement): prints, for each candidate bracket-3 levy
 /// term, the class count, the mobilization verdicts and Kingdom B's levy and
 /// field army, after the control has held on every reading. Must never pin a
 /// candidate's number or touch a shipped constant.

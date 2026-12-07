@@ -1455,6 +1455,10 @@ pub fn market_only(seed: u32, opts: &GenOpts, front: bool) -> (Vec2, bool) {
     (s.anchors.market, s.road_bank_moved)
 }
 
+/// One layout pass of one town: [`sited`] decides the site, market and anchors, then the streets, wall, houses and
+/// details are grown for `pass` ([`RiverbankPass`]), with the harbour front's market move on or off (`front`).
+/// [`generate`] calls it once or more and keeps one result. Must stay a pure function of `(seed, opts, pass, front)`:
+/// [`market_only`] answers the same market from [`sited`] without running it.
 #[allow(clippy::too_many_lines)]
 pub(crate) fn generate_pass(seed: u32, opts: &GenOpts, pass: RiverbankPass, front: bool) -> Town {
     // The site and the market, decided before any street ([`sited`]; split out for [`market_only`], Ruling HN).

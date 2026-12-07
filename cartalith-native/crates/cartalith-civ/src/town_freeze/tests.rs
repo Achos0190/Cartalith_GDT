@@ -17,10 +17,13 @@ struct World {
     rivers: Vec<Vec<(f64, f64)>>,
 }
 
+/// The synthetic world's width in cells; the whole fixture is 64 x 64 so a generation-side change cannot move these literals.
 const GW: usize = 64;
+/// The synthetic world's height in cells (see [`GW`]).
 const GH: usize = 64;
 
 impl World {
+    /// Builds the synthetic world: land rising north with a small ripple, sea from row 48 down, one traced river along column 20.
     fn new() -> Self {
         let mut field = vec![0.0f32; GW * GH];
         let mut flow = vec![0.0f32; GW * GH];
@@ -39,6 +42,7 @@ impl World {
         Self { field, flow, water_bodies: vec![0u8; GW * GH], order, rivers }
     }
 
+    /// The [`UrbanWorld`] view of this fixture: sea level 0.42, a 40 km map, world seed 7, and the map's own river test (`river_kind_from_map`).
     fn world(&self) -> UrbanWorld<'_> {
         UrbanWorld {
             field: &self.field,
@@ -58,6 +62,7 @@ impl World {
     }
 }
 
+/// A non-capital, inland town placement at cell `(x, y)` with `pop`, named "Fixture", for the layouts these tests freeze.
 fn settlement(tid: u64, x: usize, y: usize, pop: u32) -> NamedSettlement {
     NamedSettlement {
         tid,
@@ -955,7 +960,7 @@ fn a_sea_quay_survives_the_freeze() {
 }
 
 
-/// Protects Ruling JH item 2's drawn river in the freeze (`encode`'s `"drawn_river"` and `"drawn_river_w"` keys,
+/// Protects: Ruling JH item 2's drawn river in the freeze (`encode`'s `"drawn_river"` and `"drawn_river_w"` keys,
 /// `decode`'s reader of them): a frozen town keeps the map's drawn strokes its City Viewer draws the river at, so a
 /// frozen quay at the drawn edge is not drawn inside the town's own band again. Two strokes given to the river town
 /// fixture (140 and 96.4 m wide, the owner's 532187 #5 draws about 140 m) read back within half a quantum, ends and

@@ -1358,7 +1358,7 @@ fn fort_zone_prunes_last() {
     assert!(after > 0);
 }
 
-/// Protects Ruling HN's rampart sweep ([`crate::cleanup::clear_fort_zone_keeping`]): a walled town of 24 streets
+/// Protects: Ruling HN's rampart sweep ([`crate::cleanup::clear_fort_zone_keeping`]): a walled town of 24 streets
 /// round its market and an unwalled far bank of 49 streets with no street between them. The reference's sweep
 /// keeps the larger piece only, so the walled town loses every street; with the market given both are kept, and
 /// a third, smaller stray piece (17 streets, neither the largest nor the market's) still goes. MUTATION:
@@ -1386,7 +1386,7 @@ fn the_rampart_sweep_keeps_the_markets_streets_as_well_as_the_largest_piece() {
     assert_eq!((near(&g, 160.0, 155.0), near(&g, 990.0, 210.0), near(&g, 130.0, 955.0)), (24, 49, 0), "the market's piece and the largest, and no other");
 }
 
-/// Protects Ruling HN's `sweep_wet_streets` on a river 100 m wide along `y = 600` (water from 548 to 652): a
+/// Protects: Ruling HN's `sweep_wet_streets` on a river 100 m wide along `y = 600` (water from 548 to 652): a
 /// street wholly on land stays; a street whose end alone is in the water, 4 m in, goes; a road that crosses the
 /// river in five pieces stays whole (its middle piece crosses the centreline and the two beside it join it in the
 /// water: a bridge, 120 m with its approaches); a street in the water joined to nothing that crosses goes; a quay that runs from the bank
@@ -1424,7 +1424,7 @@ fn only_a_bridge_stands_in_the_water_after_the_wet_street_sweep() {
     assert_eq!(killed, before.1 + before.3 + 1);
 }
 
-/// Protects PS-6's `sweep_wet_quays` on the same 100 m river along `y = 600` (water from 548 to 652): a quay whose
+/// Protects: PS-6's `sweep_wet_quays` on the same 100 m river along `y = 600` (water from 548 to 652): a quay whose
 /// end alone is 4 m in the water goes (the sample at its end), a quay wholly on land stays, and a street in the water
 /// is not this pass's (it is `sweep_wet_streets`'s). MUTATION: the class test dropped kills the street; sampling
 /// without the ends keeps the dipping quay; `any` read as `all` keeps it too.
@@ -1443,7 +1443,7 @@ fn a_quay_carried_into_the_water_goes_in_the_wet_quay_sweep() {
     assert_eq!((live(&g, "dry quay"), live(&g, "dipping quay"), live(&g, "in the water")), (1, 0, 1));
 }
 
-/// Protects Ruling JE (a)'s exemption in `sweep_wet_quays`, on the same 100 m river: a quay and its lane laid
+/// Protects: Ruling JE (a)'s exemption in `sweep_wet_quays`, on the same 100 m river: a quay and its lane laid
 /// at the map's drawn river edge inside the town's own river band (`QUAY_BAND_PROV`, `QUAY_LANE_PROV`) stand in what
 /// the town calls water by construction and stay, while a plain quay in the same water goes. MUTATION: the two
 /// provenance tests dropped kill the band quay and its lane.
@@ -1573,7 +1573,7 @@ fn the_generate_ordering_seam() {
     }
 }
 
-/// Protects `lane_pass_with`'s `keep_rect` (PS-2, `PARALLEL_STREETS_SCOPE.md` 9.1): the 200 x 180 m cells of the
+/// Protects: `lane_pass_with`'s `keep_rect` (PS-2, `PARALLEL_STREETS_SCOPE.md` 9.1): the 200 x 180 m cells of the
 /// oversized grid are closed four-cornered blocks of rectangularity 1.0, so with `keep_rect` the pass cuts none of them
 /// (0 lanes), where the reference pass (`keep_rect` false) lays at least one on the same grid; and a grid whose cells
 /// are skewed to 0.5 rectangularity (a parallelogram, area 36 000 m2 over a bounding rectangle of 72 000) is cut as before.
@@ -1597,7 +1597,7 @@ fn keep_rect_leaves_closed_rectangular_blocks_whole_and_cuts_the_rest() {
     assert!(run(1.0, true) > 0, "a sheared (parallelogram) block is not rectangular enough to keep");
 }
 
-/// Protects Ruling HU's two landings for a ferry whose chain stops in the water (`ferry_long_bridges`), on a river
+/// Protects: Ruling HU's two landings for a ferry whose chain stops in the water (`ferry_long_bridges`), on a river
 /// 500 m wide along `y = 600` (water from 350 to 850) with no street on its far bank. (1) A road that slants into the
 /// river and stops 90 m short of the far bank: the far landing is where its line, carried on, reaches the far bank
 /// (x past 800 m), not straight across from the near landing (x near 620 m). (2) A road that slants into the river
@@ -1631,7 +1631,7 @@ fn a_ferry_whose_road_stops_in_the_water_still_lands_on_the_far_bank() {
     assert!((a.y - 350.0).abs() < 8.0 && (b.y - 850.0).abs() < 8.0 && (b.x - a.x).abs() < 1.0, "(2) square across: {a:?} {b:?}");
 }
 
-/// Protects Ruling HQ's ferry rule (`ferry_long_bridges` through `sweep_wet_streets`, `BRIDGE_MAX_SPAN_M` 400 m),
+/// Protects: Ruling HQ's ferry rule (`ferry_long_bridges` through `sweep_wet_streets`, `BRIDGE_MAX_SPAN_M` 400 m),
 /// measured since Ruling HU on the whole bridge, approaches included, on a river along `y = 600`: the bridge road's
 /// piece in the water reaches 30 m onto each bank, so its chain is the channel plus 60 m. Over a channel 300 m wide
 /// (chain 360 m) the road stays whole; over one 360 m wide (chain 420 m: the water alone is under the limit, the
@@ -1697,7 +1697,7 @@ fn a_crossing_longer_than_a_bridge_is_a_ferry_with_a_landing_on_each_bank() {
     assert!((ferries[0].1.y - 850.0).abs() < 8.0, "at the water's edge: {ferries:?}");
 }
 
-/// Protects `GenOpts::water_cuts`' dry-part rule in `sweep_wet_streets_with` (the town census reds, 2026-12-06), on
+/// Protects: `GenOpts::water_cuts`' dry-part rule in `sweep_wet_streets_with` (the town census reds, 2026-12-06), on
 /// the same 100 m river along `y = 600` (water from 548 to 652): a street from (300, 300) into the water at (300, 580)
 /// and a street from (1400, 300) off the box to (1400, -40) are killed either way, and with `cuts` each keeps its dry
 /// part (about 248 m and 300 m) as a live street; without it nothing of them stays. No stub reaches the water or
@@ -1735,7 +1735,7 @@ fn a_street_cut_by_the_water_keeps_its_dry_part_with_water_cuts() {
     }
 }
 
-/// Protects `GenOpts::water_cuts`' shoreline rule in `sweep_wet_streets_with`: on a bay site whose line
+/// Protects: `GenOpts::water_cuts`' shoreline rule in `sweep_wet_streets_with`: on a bay site whose line
 /// (`Site::river`) is its shoreline along `y = 600` (the sea below it), a 300 m road from (600, 450) to (600, 750)
 /// runs 150 m into the sea. Without the rule it crossed the "centreline", so it was a bridge of 300 m, under
 /// `BRIDGE_MAX_SPAN_M`, and stayed standing in the sea whole; with `cuts` it is no bridge: it goes, and its dry
@@ -1762,7 +1762,7 @@ fn a_bay_town_bridges_no_shoreline_with_water_cuts() {
     assert!(on.ferries.is_empty(), "no ferry on a shoreline");
 }
 
-/// Protects `remove_water_crossings_with` (`GenOpts::water_cuts`): on a 300 m river along `y = 600`, a four-street
+/// Protects: `remove_water_crossings_with` (`GenOpts::water_cuts`): on a 300 m river along `y = 600`, a four-street
 /// piece north of it, a two-street piece south of it holding the market, and a street across the water between them.
 /// The crossing goes either way; the reference's prune keeps the larger north piece alone, and with `also_largest`
 /// and the market the south piece stays as well. MUTATION: `prune_components(g, keep, also_largest)` read with
@@ -1797,7 +1797,7 @@ fn a_market_cut_off_by_the_water_keeps_its_streets_with_water_cuts() {
     assert_eq!((live(&both, "north"), live(&both, "south"), live(&both, "across")), (4, 2, 0), "the market's piece and the largest");
 }
 
-/// Protects Ruling JB Q2 (`ferry_long_bridges`' `far_edge`): a river 600 m wide along `y = 1100` in the 1 700 x 1 250
+/// Protects: Ruling JB Q2 (`ferry_long_bridges`' `far_edge`): a river 600 m wide along `y = 1100` in the 1 700 x 1 250
 /// m box (water from 800 m down, on a 50 m raster whose last row is water), so its far bank (y = 1 400) is off the
 /// box and the town's raster, read clamped to the box edge, says the water goes on past it. The bridge road runs
 /// from the market's grid into the river and stops at the box edge. Without `far_edge` (the rule before it) the chain

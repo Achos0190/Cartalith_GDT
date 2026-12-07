@@ -3653,13 +3653,6 @@ pub(crate) fn tectonic_substrate(
     Substrate { plates, plate_id, stress, base_raw, age_field, field, oro }
 }
 
-/// `generate_terrain`'s body, with one test-only escape hatch:
-/// `force_precarve_flow` restores the reference's own literal call order
-/// (the pre-carve `computeFlow(true)` that the carve path never reads --
-/// see its call site below and `DECISIONS.md` §7f). Nothing but
-/// `precarve_flow_skip_leaves_generation_bit_identical` passes `true`; it
-/// exists so that "the skip changes nothing" is a proof this crate can run
-/// rather than an argument in a comment.
 /// **Orogen dissection** (owner Ruling CU item 1; the investigation's H1 step
 /// (b), "stream power with uplift > 0 on the orogeny mask"): stream-power
 /// incision run inside the belt only
@@ -3731,6 +3724,13 @@ fn orogen_dissect(
     }
 }
 
+/// `generate_terrain`'s body, with one test-only escape hatch:
+/// `force_precarve_flow` restores the reference's own literal call order
+/// (the pre-carve `computeFlow(true)` that the carve path never reads --
+/// see its call site below and `DECISIONS.md` §7f). Nothing but
+/// `precarve_flow_skip_leaves_generation_bit_identical` passes `true`; it
+/// exists so that "the skip changes nothing" is a proof this crate can run
+/// rather than an argument in a comment.
 fn generate_terrain_inner(p: &WorldParams, force_precarve_flow: bool) -> WorldState {
     // **Engine init** -- see this module's "CPU worker threads" section
     // above. Must run before any `par_iter()` this function (or anything it
@@ -5144,12 +5144,6 @@ pub fn sea_level_base_temps(p: &WorldParams) -> (f64, f64) {
     if d == 0.0 { (p.climate.equator_temp, p.climate.pole_temp) } else { (p.climate.equator_temp - d, p.climate.pole_temp - d) }
 }
 
-/// `computeFlow(true); refreshClimate();` (reference HTML line 5154) — the
-/// tail every terrain-changing op in the reference runs: re-derive discharge
-/// on the new surface, then temperature, rainfall, the moisture correctors
-/// and (when enabled) ocean currents over it. [`refresh_climate`] is that
-/// tail, with the discharge step moved after the weather (its doc says why).
-///
 /// The [`ClimateParams`] `generate_terrain` builds, as a function so any
 /// other caller of [`refresh_climate`] gets *the same* struct rather than a
 /// hand-copied second literal that can drift field-by-field. A pure
@@ -5207,45 +5201,6 @@ pub fn weather_params_for(p: &WorldParams, sea_level: f64) -> WeatherParams {
     }
 }
 
-/// `GUI_GAP_REGISTER.md` MS-04 named this as the one genuinely missing engine
-/// function: `generate_terrain` used to sequence
-/// `compute_temperature`/`simulate_weather` inline, so nothing could re-derive
-/// climate over a surface that changed afterwards. It is `pub` because that
-/// is the point — any future post-generation op needs exactly this.
-///
-/// **A function of the surface and the parameters, and nothing else.** The
-/// three `&mut` fields are outputs only: nothing here reads the values they
-/// arrive with.
-///
-/// **A deliberate divergence from the reference's order** (`DECISIONS.md`
-/// §7p). The reference's tail is `computeFlow(true); refreshClimate();`, and
-/// `computeFlow(true)` weights discharge by the rain field *already in the
-/// module global* -- the rainfall from before this refresh, i.e. from
-/// whatever ran last. This port did the same until 2026-09-29, and it made
-/// every recompute depend on history: an `erode_op`, an undo that restores
-/// the height field alone, and the same `erode_op` again gave a different
-/// `flow_discharge` on every cell and a different rainfall on thousands, with
-/// the elevation bit-identical (`GPU_STREAM_POWER_SCOPE.md` §7;
-/// `staleness.rs`'s `erode_undo_erode_recomputes_bit_identical_drainage_and_climate`).
-///
-/// So the weather runs first and discharge is routed with **this** surface's
-/// uncorrected rainfall. That breaks the one real cycle cleanly: the moisture
-/// correctors then read the new discharge, exactly as before, and nothing
-/// reads a value this call has not produced. `computeSeasons()` stays
-/// deferred, as it is in `generate_terrain` itself.
-///
-/// What it moves: every caller of this function. `generate_terrain` calls it
-/// only when an erosion pass is on (`ErosionPassParams::any`), which
-/// `WorldParams::defaults` -- and so every golden -- leaves off, so the
-/// reference path is bit-identical by control flow. The shipped default
-/// (`passes.glacial`, Ruling AU) does end here, and its drainage and rainfall
-/// move. The carve block's own inline climate in `generate_terrain` keeps the
-/// reference order, because it is golden-pinned; see `STATUS.md`.
-///
-/// CPU only. `p.use_gpu` selects GPU paths inside `generate_terrain` where a
-/// device handle is in scope; per `HARDWARE_ACCELERATION.md` §27 a CPU path
-/// is always a valid outcome for any stage, and `WorldState.gpu_stages_used`
-/// reports what actually ran rather than what was asked for.
 #[allow(clippy::too_many_arguments)]
 /// **The routing roughness generation uses for parameters `p`**: `Some`
 /// exactly when [`WorldParams::rough_routing`] and
@@ -5289,6 +5244,51 @@ fn roughness_seed_bits(seed: i64) -> u64 {
     seed as u64
 }
 
+/// `computeFlow(true); refreshClimate();` (reference HTML line 5154) — the
+/// tail every terrain-changing op in the reference runs: re-derive discharge
+/// on the new surface, then temperature, rainfall, the moisture correctors
+/// and (when enabled) ocean currents over it. [`refresh_climate`] is that
+/// tail, with the discharge step moved after the weather (the third paragraph below says why).
+///
+/// `GUI_GAP_REGISTER.md` MS-04 named this as the one genuinely missing engine
+/// function: `generate_terrain` used to sequence
+/// `compute_temperature`/`simulate_weather` inline, so nothing could re-derive
+/// climate over a surface that changed afterwards. It is `pub` because that
+/// is the point — any future post-generation op needs exactly this.
+///
+/// **A function of the surface and the parameters, and nothing else.** The
+/// three `&mut` fields are outputs only: nothing here reads the values they
+/// arrive with.
+///
+/// **A deliberate divergence from the reference's order** (`DECISIONS.md`
+/// §7p). The reference's tail is `computeFlow(true); refreshClimate();`, and
+/// `computeFlow(true)` weights discharge by the rain field *already in the
+/// module global* -- the rainfall from before this refresh, i.e. from
+/// whatever ran last. This port did the same until 2026-09-29, and it made
+/// every recompute depend on history: an `erode_op`, an undo that restores
+/// the height field alone, and the same `erode_op` again gave a different
+/// `flow_discharge` on every cell and a different rainfall on thousands, with
+/// the elevation bit-identical (`GPU_STREAM_POWER_SCOPE.md` §7;
+/// `staleness.rs`'s `erode_undo_erode_recomputes_bit_identical_drainage_and_climate`).
+///
+/// So the weather runs first and discharge is routed with **this** surface's
+/// uncorrected rainfall. That breaks the one real cycle cleanly: the moisture
+/// correctors then read the new discharge, exactly as before, and nothing
+/// reads a value this call has not produced. `computeSeasons()` stays
+/// deferred, as it is in `generate_terrain` itself.
+///
+/// What it moves: every caller of this function. `generate_terrain` calls it
+/// only when an erosion pass is on (`ErosionPassParams::any`), which
+/// `WorldParams::defaults` -- and so every golden -- leaves off, so the
+/// reference path is bit-identical by control flow. The shipped default
+/// (`passes.glacial`, Ruling AU) does end here, and its drainage and rainfall
+/// move. The carve block's own inline climate in `generate_terrain` keeps the
+/// reference order, because it is golden-pinned; see `STATUS.md`.
+///
+/// CPU only. `p.use_gpu` selects GPU paths inside `generate_terrain` where a
+/// device handle is in scope; per `HARDWARE_ACCELERATION.md` §27 a CPU path
+/// is always a valid outcome for any stage, and `WorldState.gpu_stages_used`
+/// reports what actually ran rather than what was asked for.
 pub fn refresh_climate(
     p: &WorldParams,
     sea_level: f64,
@@ -5386,18 +5386,12 @@ Cpus_allowed_list:	0-7
     }
 }
 
+/// Tests of the engine's own wiring: that each generation switch reaches `generate_terrain` and moves only what it claims to (and is off in the parity defaults). Golden parity is in `tests/golden_parity_*.rs`.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects: both streak-spike ablations (`StreakSpikeParams`) and the
-    /// shipped rain up-sample switch (`ClimateInputParams::rain_bspline`,
-    /// Ruling CM) reach generation -- each one, alone, moves the world it
-    /// claims to move on a small app-like world (integrated drainage on, as in
-    /// the app) -- and the parity defaults leave all three off (literals). A
-    /// switch whose wiring was lost would read as "no effect" in the spike's
-    /// measurements; this makes that a failure.
-    /// Protects owner Ruling EV's switch (`WorldParams::basin_routing`) reaching generation and doing
+    /// Protects: owner Ruling EV's switch (`WorldParams::basin_routing`) reaching generation and doing
     /// only what it says, on a small app-like world (integrated drainage on): it is off in the parity
     /// defaults (a literal); on, the world records it (`WorldState::basin_routing`, which every
     /// consumer rebuilds its receiver tree from) and its discharge moves (the world has a depression
@@ -5432,6 +5426,13 @@ mod tests {
         assert!(raw_on.field == raw_off.field && raw_on.flow_discharge == raw_off.flow_discharge, "inert without integrated drainage");
     }
 
+    /// Protects: both streak-spike ablations (`StreakSpikeParams`) and the
+    /// shipped rain up-sample switch (`ClimateInputParams::rain_bspline`,
+    /// Ruling CM) reach generation -- each one, alone, moves the world it
+    /// claims to move on a small app-like world (integrated drainage on, as in
+    /// the app) -- and the parity defaults leave all three off (literals). A
+    /// switch whose wiring was lost would read as "no effect" in the spike's
+    /// measurements; this makes that a failure.
     #[test]
     fn every_streak_switch_reaches_generation() {
         let mut base = WorldParams::defaults(192, 124, 314_159);
@@ -5455,13 +5456,6 @@ mod tests {
         }
     }
 
-    /// Protects: Ruling CO's `VolcanismParams::fill_edifice_pits` reaching
-    /// generation and doing only what it says: on a small morphological-edifice
-    /// world it moves the height field, only upward, only on edifice ground
-    /// (`volcanic_field > 0`), and leaves every other output (placement,
-    /// flow, channels, climate) bit-identical, because it runs after them. With
-    /// `edifice_model` off it is inert (the gate the doc states). And it is off
-    /// in `WorldParams::defaults`, a literal.
     /// Protects: owner Ruling CO item 2's switch reaches generation -- off in
     /// `WorldParams::defaults` (a literal); on, under the morphometry, it
     /// moves the field and redraws no volcano (positions, kinds, radii and ages equal); and it is
@@ -5592,6 +5586,13 @@ mod tests {
         assert_eq!(run(&no_law, false).field, run(&no_law, true).field, "without the grid law there is no floor to cull");
     }
 
+    /// Protects: Ruling CO's `VolcanismParams::fill_edifice_pits` reaching
+    /// generation and doing only what it says: on a small morphological-edifice
+    /// world it moves the height field, only upward, only on edifice ground
+    /// (`volcanic_field > 0`), and leaves every other output (placement,
+    /// flow, channels, climate) bit-identical, because it runs after them. With
+    /// `edifice_model` off it is inert (the gate the doc states). And it is off
+    /// in `WorldParams::defaults`, a literal.
     #[test]
     fn fill_edifice_pits_raises_only_edifice_ground() {
         let mut base = WorldParams::defaults(256, 164, 71_077_345);
@@ -6931,7 +6932,7 @@ mod tests {
         assert!(ws.river_floor.is_none());
     }
 
-    /// Protects F28: with `ws_tect_editable` off the archetype overrides plates / drift /
+    /// Protects: F28: with `ws_tect_editable` off the archetype overrides plates / drift /
     /// volcanoes at generate time (the golden rule: 26, 1.6, 30 for 0.9 / 0.8 / 0.5);
     /// with it on, `apply_world_structure_derivation` writes those literals once into
     /// `p.tect` / `p.volc`, a later hand edit (plates 9) survives, and with World Structure

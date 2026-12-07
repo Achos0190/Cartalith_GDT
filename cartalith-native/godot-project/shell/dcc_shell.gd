@@ -1788,6 +1788,7 @@ func _install_text_size() -> void:
 	if not is_equal_approx(DccSettings.text_size(), 1.0):
 		_ts_boot_apply.call_deferred()   ## `apply_text_size` sees a change from 1.0 and walks the whole tree
 
+## Deferred half of boot's text-size apply: runs once the shell is built, when `apply_text_size` sees the stored factor differ from the 1.0 `_ts_k` started at and walks the whole tree.
 func _ts_boot_apply() -> void:
 	apply_text_size()
 
@@ -1809,6 +1810,7 @@ func apply_text_size() -> void:
 	if _tablet_row != null and is_instance_valid(_tablet_row):
 		_apply_dock_plan()
 
+## `node_added` listener for the text size: while the factor is 1.0 it returns at once (a default install walks nothing); otherwise it queues `n` and defers ONE `_ts_flush`, so a burst of nodes is scaled once, after their builders have set their own sizes.
 func _ts_node_added(n: Node) -> void:
 	if is_equal_approx(_ts_k, 1.0):
 		return
@@ -1827,6 +1829,7 @@ func _dock_w(is_left: bool) -> float:
 	var top := float(DccTheme.W_LEFT_DOCK_MAX if is_left else DccTheme.W_RIGHT_DOCK_MAX)
 	return minf(base * (1.0 + (maxf(_ts_k, 1.0) - 1.0) * 0.8), maxf(top, base))
 
+## Scales the queued nodes (those still valid and in the tree) by the current factor. After a big flush (20 or more nodes: a rebuild) it also arms the settle walk, whose deadline each such flush pushes back.
 func _ts_flush() -> void:
 	_ts_flush_pending = false
 	var q := _ts_queue
@@ -1845,6 +1848,7 @@ func _ts_flush() -> void:
 			_ts_settle_pending = true
 			get_tree().create_timer(0.55).timeout.connect(_ts_settle)
 
+## One whole-tree walk after the deadline set by [method _ts_flush] passes, to rebase font sizes the shell's own deferred fit passes wrote after the flush. If the deadline moved while this timer ran it re-arms instead. `DccTextSize.apply` is idempotent, so nodes already scaled are unchanged.
 func _ts_settle() -> void:
 	if Time.get_ticks_msec() < _ts_settle_at:
 		get_tree().create_timer(float(_ts_settle_at - Time.get_ticks_msec()) / 1000.0 + 0.05).timeout.connect(_ts_settle)
@@ -4355,9 +4359,6 @@ func _run_window_arbitrate(w: Window) -> void:
 ## phone's -- one deferred pass per frame however many nodes arrive.
 var _tablet_arb_pending := false
 
-## `node_added` hook (tablet only): when a `Control` arrives anywhere inside either dock,
-## schedules ONE deferred arbitration pass (`_tablet_arb_pending` coalesces a burst of
-## additions). Ignores nodes outside the docks.
 ## The Journey planner's centre panel, or null (a bare `DccShell` has no planner; the planner may not be built yet).
 func _planner_centre() -> Node:
 	var jp = get("journey_planner_view")
@@ -4365,6 +4366,9 @@ func _planner_centre() -> Node:
 		return null
 	return jp.center_panel()
 
+## `node_added` hook (tablet only): when a `Control` arrives anywhere inside either dock,
+## schedules ONE deferred arbitration pass (`_tablet_arb_pending` coalesces a burst of
+## additions). Ignores nodes outside the docks.
 func _on_tablet_node_added(node: Node) -> void:
 	if _tablet_arb_pending or not (node is Control):
 		return

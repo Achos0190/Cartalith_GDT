@@ -295,6 +295,7 @@ pub fn switch_diff(recorded: &BTreeMap<String, bool>, now: &BTreeMap<String, boo
 struct Stream(Vec<u8>);
 
 impl Stream {
+    /// One integer as eight little-endian bytes: the fixed width the digest depends on, so the same layout hashes the same on every architecture.
     fn i(&mut self, v: i64) {
         self.0.extend_from_slice(&v.to_le_bytes());
     }
@@ -306,9 +307,11 @@ impl Stream {
     fn h(&mut self, v: f64) {
         self.i((v * Q_PER_H).round() as i64);
     }
+    /// One separator or kind byte, so two adjacent variable-length members can never run together into the same bytes.
     fn tag(&mut self, t: u8) {
         self.0.push(t);
     }
+    /// A vertex list as its count and then each vertex at the 0.1 m quantum ([`Stream::m`]); the count keeps a short list followed by a long one from hashing like their concatenation.
     fn pts(&mut self, v: &[Vec2]) {
         self.i(v.len() as i64);
         for p in v {
@@ -537,6 +540,7 @@ struct Strs {
 }
 
 impl Strs {
+    /// The table index of `s`, adding it at the end on first use. Indices only ever grow in first-use order, which is what makes the stored table stable for a given layout.
     fn of(&mut self, s: &str) -> Value {
         let n = self.list.len();
         let i = *self.at.entry(s.to_string()).or_insert_with(|| {
@@ -593,6 +597,7 @@ fn polys(v: &[Vec<Vec2>]) -> Value {
     json!({ "n": v.iter().map(Vec::len).collect::<Vec<_>>(), "d": d })
 }
 
+/// Booleans as an array of 0 and 1 (smaller than JSON `true`/`false` in a row's text); [`dflags`] reads it back.
 fn flags(v: impl Iterator<Item = bool>) -> Value {
     Value::Array(v.map(|b| Value::from(u8::from(b))).collect())
 }
@@ -607,6 +612,7 @@ fn hug(h: &HugOutcome) -> Value {
     }
 }
 
+/// The [`KeptReason`] whose `Debug` name is `s` (how [`hug`] wrote it), or `None` for a name this build does not know. A new reason added to the enum must be added here too, or a frozen row naming it fails to decode.
 fn kept_reason(s: &str) -> Option<KeptReason> {
     Some(match s {
         "NoWall" => KeptReason::NoWall,
@@ -984,22 +990,27 @@ struct Rd<'a> {
     strs: Vec<&'static str>,
 }
 
+/// The JSON integer `v`, or an error naming `what`. Never coerces: a float or string in an integer slot is a bad row, not a zero.
 fn int(v: &Value, what: &str) -> Result<i64, DecodeError> {
     v.as_i64().ok_or_else(|| format!("{what}: not an integer"))
 }
 
+/// The JSON array `v`, or an error naming `what`.
 fn arr<'a>(v: &'a Value, what: &str) -> Result<&'a Vec<Value>, DecodeError> {
     v.as_array().ok_or_else(|| format!("{what}: not an array"))
 }
 
+/// Stored steps back to metres: the inverse of the encoder's quantiser, dividing by [`Q_PER_M`].
 fn m(v: i64) -> f64 {
     v as f64 / Q_PER_M
 }
 
+/// Stored steps back to a dimensionless value, dividing by [`Q_UNIT`].
 fn u(v: i64) -> f64 {
     v as f64 / Q_UNIT
 }
 
+/// Reads a delta-coded vertex list back to absolute metres (the inverse of [`pts`]). An odd number of coordinates is an error, never a dropped half-point.
 fn dpts(v: &Value, what: &str) -> Result<Vec<Vec2>, DecodeError> {
     let a = arr(v, what)?;
     if a.len() % 2 != 0 {
@@ -1015,6 +1026,7 @@ fn dpts(v: &Value, what: &str) -> Result<Vec<Vec2>, DecodeError> {
     Ok(out)
 }
 
+/// Reads one `[x, y]` point back to metres (the inverse of [`pt`]); fewer than two numbers is an error.
 fn dpt(v: &Value, what: &str) -> Result<Vec2, DecodeError> {
     let a = arr(v, what)?;
     if a.len() < 2 {
@@ -1023,11 +1035,13 @@ fn dpt(v: &Value, what: &str) -> Result<Vec2, DecodeError> {
     Ok(Vec2 { x: m(int(&a[0], what)?), y: m(int(&a[1], what)?) })
 }
 
+/// Reads an `f64` stored as its hex bit pattern ([`bits`]), exactly: no rounding, so `orient` comes back as it went in.
 fn dbits(v: &Value, what: &str) -> Result<f64, DecodeError> {
     let s = v.as_str().ok_or_else(|| format!("{what}: not a hex string"))?;
     u64::from_str_radix(s, 16).map(f64::from_bits).map_err(|_| format!("{what}: bad hex"))
 }
 
+/// Reads a [`polys`] stream back: the chained deltas and the parallelogram prediction from the fourth vertex on, run forward on the integers. The counts are checked against the stream (overflow, running past the end, vertices left over) so a damaged row is an error and not a panic or a shifted polygon.
 fn dpolys(v: &Value, what: &str) -> Result<Vec<Vec<Vec2>>, DecodeError> {
     let n = arr(v.get("n").ok_or_else(|| format!("{what}: no counts"))?, what)?;
     let d = arr(v.get("d").ok_or_else(|| format!("{what}: no vertices"))?, what)?;
@@ -1055,21 +1069,26 @@ fn dpolys(v: &Value, what: &str) -> Result<Vec<Vec<Vec2>>, DecodeError> {
     Ok(out)
 }
 
+/// Reads a [`flags`] array back; any non-zero integer is `true`.
 fn dflags(v: &Value, what: &str) -> Result<Vec<bool>, DecodeError> {
     arr(v, what)?.iter().map(|b| int(b, what).map(|i| i != 0)).collect()
 }
 
 impl Rd<'_> {
+    /// The member `k` of the row, or an error naming it.
     fn get(&self, k: &str) -> Result<&Value, DecodeError> {
         self.g.get(k).ok_or_else(|| format!("missing member {k}"))
     }
+    /// The string at the index `v` of the row's own string table (scope §4.3); an index out of range is an error, never a guessed string.
     fn s(&self, v: &Value, what: &str) -> Result<&'static str, DecodeError> {
         let i = usize::try_from(int(v, what)?).map_err(|_| format!("{what}: negative string index"))?;
         self.strs.get(i).copied().ok_or_else(|| format!("{what}: string index {i} out of range"))
     }
+    /// A member that is a plain string rather than a table index, interned like the table's.
     fn str_member(&self, k: &str) -> Result<&'static str, DecodeError> {
         self.get(k)?.as_str().map(intern).ok_or_else(|| format!("{k}: not a string"))
     }
+    /// Reads a [`details`] column set back into [`Detail`]s: kind, geometry (point, segment or polygon by its type code) and vertices. Mismatched column lengths or a geometry whose vertex count does not fit its code is an error. Ids, `rr` and provenance are not stored, so a decoded detail has an empty id and the provenance `"frozen"`.
     fn details(&self, k: &str) -> Result<Vec<Detail>, DecodeError> {
         let d = self.get(k)?;
         let kind = arr(&d["kind"], k)?;
@@ -1575,18 +1594,22 @@ pub fn reattach_bar_m(k: FeatKind) -> f64 {
 /// A gate re-attaches to a new gate whose bearing from the market differs by at most this many degrees (scope §4.4).
 pub const GATE_BEARING_DEG: f64 = 15.0;
 
+/// `a - b`.
 fn sub(a: Vec2, b: Vec2) -> Vec2 {
     Vec2 { x: a.x - b.x, y: a.y - b.y }
 }
 
+/// `a + b`.
 fn add(a: Vec2, b: Vec2) -> Vec2 {
     Vec2 { x: a.x + b.x, y: a.y + b.y }
 }
 
+/// The length of `a`.
 fn len(a: Vec2) -> f64 {
     a.x.hypot(a.y)
 }
 
+/// `p` rotated by `a` radians about the origin, in the map's own sense (the same rotation [`to_town`] undoes with the negative angle).
 fn rot(p: Vec2, a: f64) -> Vec2 {
     let (s, c) = a.sin_cos();
     Vec2 { x: p.x * c - p.y * s, y: p.x * s + p.y * c }
@@ -1604,12 +1627,14 @@ pub fn from_town(l: &UrbanLayout, t: Vec2) -> Vec2 {
     add(l.pin, rot(t, -l.orient))
 }
 
+/// The mean of the vertices (not the area centroid): an anchor point only has to be stable and inside a convex-ish house or lot, and it is the same on every build.
 fn centroid(p: &[Vec2]) -> Vec2 {
     let n = p.len().max(1) as f64;
     let (x, y) = p.iter().fold((0.0, 0.0), |(x, y), q| (x + q.x, y + q.y));
     Vec2 { x: x / n, y: y / n }
 }
 
+/// Even-odd point-in-polygon test; a point exactly on an edge may fall either side, which anchors do not depend on.
 fn inside(p: Vec2, poly: &[Vec2]) -> bool {
     let mut c = false;
     let n = poly.len();
@@ -1622,6 +1647,7 @@ fn inside(p: Vec2, poly: &[Vec2]) -> bool {
     c
 }
 
+/// The polygon's absolute area, square metres, from `cartalith_urban::geom::poly_area`.
 fn area(p: &[Vec2]) -> f64 {
     cartalith_urban::geom::poly_area(p).abs()
 }
@@ -1654,6 +1680,7 @@ fn feature_frame(l: &UrbanLayout, k: FeatKind, fid: Option<usize>, u: Option<i64
     })
 }
 
+/// The attribute string a pin's anchor keeps with feature `i` of kind `k`, so a re-attach matches only a feature of the same sort: a building's `kind|district`, a plot's district, a street's class, a gate's `water` or `land`, a market's name; none for a bridge, plaza or ground. Empty for an index out of range, which must not be read as a match to an untagged feature.
 fn tag_of(l: &UrbanLayout, k: FeatKind, i: usize) -> String {
     match k {
         FeatKind::Building => l.buildings.get(i).map_or_else(String::new, |b| format!("{}|{}", b.kind, b.district)),
@@ -1750,6 +1777,7 @@ pub fn anchor_point(l: &UrbanLayout, a: &Anchor) -> Option<Vec2> {
     Some(Vec2 { x: o.x + ax.x * dx + ay.x * dy, y: o.y + ax.y * dx + ay.y * dy })
 }
 
+/// The angle of `t` from the x axis, radians (`atan2`), for matching a gate by its bearing from the market.
 fn bearing(t: Vec2) -> f64 {
     t.y.atan2(t.x)
 }
@@ -1812,5 +1840,6 @@ pub fn reattach(old: &UrbanLayout, a: &Anchor, new: &UrbanLayout) -> Option<Anch
     Some(Anchor { kind: a.kind, fid: Some(i), off: a.off, tag: a.tag.clone(), u: a.u })
 }
 
+/// `town_freeze/tests.rs`: the codec round trip, the pinned rules version and fixture hashes, and the anchor re-attach cases.
 #[cfg(test)]
 mod tests;

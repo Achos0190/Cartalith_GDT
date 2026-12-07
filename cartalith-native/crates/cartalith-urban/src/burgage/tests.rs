@@ -29,7 +29,7 @@ fn mean_block(t: &Town) -> f64 {
     a.iter().sum::<f64>() / a.len() as f64
 }
 
-/// Protects the prototype's whole effect on a town of 6 000: lots deeper for
+/// Protects: the prototype's whole effect on a town of 6 000: lots deeper for
 /// their frontage (median depth / frontage and the share over 40 m both rise
 /// past literals the reference stays under), on blocks at least half as large
 /// again (streets further apart), with fewer interior lanes. MUTATION:
@@ -63,7 +63,7 @@ fn burgage_plats_deeper_lots_on_larger_blocks() {
     assert!(lanes_on * 2 < lanes_off, "interior lanes {lanes_off} -> {lanes_on}");
 }
 
-/// Protects the gate: a street village (its tofts are its own plan) and the
+/// Protects: the gate: a street village (its tofts are its own plan) and the
 /// radial plan (which never calls `grow`) are byte-identical with the switch
 /// on, and a town with it off is the reference (`hash_model`).
 #[test]
@@ -106,7 +106,7 @@ fn deepest(xs: &[f64], ys: &[f64], burgage: bool, rules: Option<&crate::rules::R
     lots.iter().map(|p| p.depth).fold(0.0, f64::max)
 }
 
-/// Protects the platting's two limits on blocks drawn for them: the waist
+/// Protects: the platting's two limits on blocks drawn for them: the waist
 /// (lots reach [`crate::burgage::WAIST`] of a 70 m block's width, not the
 /// reference's 0.42) and the depth cap (on 400 m blocks a widely varying
 /// target reaches past the reference's 46 m). MUTATION: the reference's 0.42
@@ -150,7 +150,7 @@ fn back_lanes(g: &crate::graph::Graph) -> Vec<(crate::geom::Vec2, crate::geom::V
     g.edges.iter().filter(|e| e.alive && e.prov == crate::burgage::BACK_LANE_PROV).map(|e| (g.nodes[e.a].pt(), g.nodes[e.b].pt())).collect()
 }
 
-/// Protects `ray_to_boundary` by hand: from the centre of a 20 m square the
+/// Protects: `ray_to_boundary` by hand: from the centre of a 20 m square the
 /// boundary is 10 m away along an axis and 10 * sqrt 2 along a diagonal;
 /// pointing out of an open polyline's reach, nothing.
 #[test]
@@ -163,7 +163,7 @@ fn a_ray_meets_the_boundary_where_hand_arithmetic_says() {
     assert!(super::ray_to_boundary(Vec2::new(30.0, 0.0), Vec2::new(1.0, 0.0), &sq).is_none());
 }
 
-/// Protects the back lane's placement on a block whose answer is hand
+/// Protects: the back lane's placement on a block whose answer is hand
 /// arithmetic: a 300 x 130 m block 400 m from the market (beyond 160 m, so
 /// the plot depth is `DEPTH_M`, 42 m) gets one lane parallel to its long
 /// streets, 2 x 42 = 84 m behind one of them (46 m from the other, at least
@@ -197,7 +197,7 @@ fn a_back_lane_runs_two_plot_depths_behind_the_longest_street() {
     assert_eq!(super::back_lane_pass(&site, market, &mut g3, 8, 720.0, None, None), 0);
 }
 
-/// Protects the gates: no back lane beyond `max_rf` of the market, through
+/// Protects: the gates: no back lane beyond `max_rf` of the market, through
 /// the market square, or across the wall; and near the market (within 160
 /// m) the core depth `DEPTH_CORE_M`, 30 m, so the lane is 60 m behind.
 #[test]
@@ -223,7 +223,7 @@ fn a_back_lane_respects_reach_square_wall_and_the_core_depth() {
     assert!((y - 620.0).abs() < 1e-6 || (y - 630.0).abs() < 1e-6, "60 m behind one long street: y {y}");
 }
 
-/// Protects `GrowOpts::whole_budget` and the back lanes as `generate` wires
+/// Protects: `GrowOpts::whole_budget` and the back lanes as `generate` wires
 /// them: a deep-plot town of 6 000 lays back lanes (none with the prototype
 /// off) and lays more street than it does without the carried budget.
 #[test]
@@ -246,7 +246,7 @@ fn a_deep_plot_town_lays_back_lanes_and_its_carried_budget() {
     }
 }
 
-/// Protects the later passes: a block 250 m deep is cut once 84 m behind a
+/// Protects: the later passes: a block 250 m deep is cut once 84 m behind a
 /// long street, and the 166 m left behind that lane (still over 84 + 15) is
 /// cut again on the next pass, so two lanes.
 #[test]
@@ -258,7 +258,7 @@ fn a_deep_block_is_cut_again_on_the_next_pass() {
     assert_eq!(n, 2, "two passes, one lane each: {:?}", back_lanes(&g));
 }
 
-/// Protects the water gates: on the synthetic river site, a block laid across
+/// Protects: the water gates: on the synthetic river site, a block laid across
 /// the river gets no back lane (its centroid, or the lane, would be wet).
 #[test]
 fn no_back_lane_is_laid_in_the_river() {
@@ -271,7 +271,7 @@ fn no_back_lane_is_laid_in_the_river() {
     assert_eq!(super::back_lane_pass(&site, Vec2::new(wet.x, wet.y - 400.0), &mut g, 8, 720.0, None, None), 0, "{:?}", back_lanes(&g));
 }
 
-/// Protects the deep-plot reach in the stretch gate
+/// Protects: the deep-plot reach in the stretch gate
 /// (`stretch::StretchMeasures::of`): for walled deep-plot towns the unbuilt
 /// patch is read at `UNBUILT_REACH_M` (40 x 42 / 30 = 56 m), never larger than
 /// at the reference's 40 m, and smaller for at least one of three towns (a

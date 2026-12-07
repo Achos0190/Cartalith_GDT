@@ -680,6 +680,7 @@ mod tests {
     }
 }
 
+/// Tests of [`epoch_secs`]: a time before 1970 is unknown, never 0.
 #[cfg(test)]
 mod epoch_tests {
     use super::epoch_secs;

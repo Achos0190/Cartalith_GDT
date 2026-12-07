@@ -1023,7 +1023,7 @@ fn both_non_wall_generation_fallbacks_are_dead() {
     assert_eq!(a, run(&with_cc), "carryingCapacityWeight moved a town with wallGenerations off");
 }
 
-/// Protects `GrowOpts::whole_budget` (owner Ruling FW item 4's second lever):
+/// Protects: `GrowOpts::whole_budget` (owner Ruling FW item 4's second lever):
 /// over the captured scenarios with the deep-plot street rules (60 m spacing),
 /// each epoch aims at the budget so far less what is laid, so the town lays
 /// close to its whole budget: an early overshoot is taken off later epochs

@@ -491,9 +491,11 @@ fn place_along(pts: &[(f64, f64)], cum: &[f64], c: f64, advances: &[f64], len: f
 
 // The lines a lake's and a ridge's name follow (the rest of Ruling IT item 2): `labels/follow.rs`, a child module so
 // this file's tests stay where they are.
+/// The lines a lake's and a ridge's name follow (`labels/follow.rs`), kept as a child module so this file's tests stay where they are.
 mod follow;
 pub use follow::{crest_line, lake_axis_line, FollowLine, CREST_KEEP_FRAC, CREST_MAX_STEPS, LAKE_AXIS_MIN_ELONGATION, LAKE_AXIS_SMOOTH_BINS, LAKE_AXIS_WIDE_FRAC};
 // Ruling JI: the major mountain ranges whose generated names follow their spine.
+/// The major mountain ranges whose generated names follow their spine (Ruling JI; `labels/range.rs`).
 mod range;
 pub use range::{range_features, range_min_len_km, RangeFeature, RANGE_MIN_ELONGATION, RANGE_MIN_LEN_KM, RANGE_MIN_LEN_MAP_FRAC, RANGE_MIN_M};
 
@@ -3314,7 +3316,7 @@ mod tests {
         (0..=n).map(|k| (-deg / 2.0 + k as f64).to_radians()).map(|t| (r * t.sin(), -r * t.cos())).collect()
     }
 
-    /// Protects the source of the turn limit: RustGIS's `MAX_TURN`, which it cites as QGIS's 25 degree default.
+    /// Protects: the source of the turn limit: RustGIS's `MAX_TURN`, which it cites as QGIS's 25 degree default.
     /// Pinned to the cited degrees, not to the constant.
     #[test]
     fn the_turn_limit_is_the_cited_25_degrees_and_the_spread_floor_0_8() {
@@ -3322,7 +3324,7 @@ mod tests {
         assert_eq!(LINE_LABEL_MIN_SPREAD, 0.8);
     }
 
-    /// Protects the turn limit. Five 10-unit glyphs on a dome: the smoothed course of a radius-30 arc (about 27.8
+    /// Protects: the turn limit. Five 10-unit glyphs on a dome: the smoothed course of a radius-30 arc (about 27.8
     /// after the two-advance box average) turns them about 0.36 rad a pair and is laid; a radius-20 arc (about 16.8
     /// smoothed, 0.6 rad a pair) is refused at every window. Arcs, not corners, so the course's stray limit cannot be
     /// what refuses. MUTATION: `LINE_LABEL_MAX_TURN` 0.436 -> 0.65 lays the radius-20 arc and this goes red.
@@ -3336,7 +3338,7 @@ mod tests {
         assert_eq!(line_label_layout(&dome(20.0, 180.0), &adv, 0.0), None);
     }
 
-    /// Protects the smoothing: a straight run with a one-unit zigzag every 4 units (a drawn river's cell-scale wiggle
+    /// Protects: the smoothing: a straight run with a one-unit zigzag every 4 units (a drawn river's cell-scale wiggle
     /// under 8-unit glyphs) turns the raw line 26 degrees at every vertex, and is laid flat on its smoothed course.
     /// MUTATION: `LINE_LABEL_SMOOTH_ADV` 2.0 -> 0.0 (no smoothing) refuses it and this goes red.
     #[test]
@@ -3346,7 +3348,7 @@ mod tests {
         assert!(g.iter().all(|c| c.angle.abs() < 0.1), "{g:?}");
     }
 
-    /// Protects the upright flip. A run traced right to left still reads left to right (glyph x rising, angle 0),
+    /// Protects: the upright flip. A run traced right to left still reads left to right (glyph x rising, angle 0),
     /// and a run traced upward reads downward (angle +90 degrees, glyph y rising).
     /// MUTATION: `let flip = dx < -1e-9 * len || ...` -> `let flip = false && ...` and this goes red.
     #[test]
@@ -3360,7 +3362,7 @@ mod tests {
         assert!(up.iter().all(|c| (c.angle - std::f64::consts::FRAC_PI_2).abs() < 1e-9), "{up:?}");
     }
 
-    /// Protects the spacing floor. A dome of radius 30 (centre below the run, the run read left to right) carries
+    /// Protects: the spacing floor. A dome of radius 30 (centre below the run, the run read left to right) carries
     /// five 10-unit glyphs within the turn limit (10/30 rad a pair). Set 10 units above it (outside the bend)
     /// the glyphs spread to 4/3 of their spacing along the line and are laid; set 10 below (inside), they close
     /// to 2/3, under the 0.8 floor, and every window is refused.
@@ -3379,7 +3381,7 @@ mod tests {
         assert_eq!(line_label_layout(&dome, &adv, -10.0), None);
     }
 
-    /// Protects the choice of stretch: a run that bends gently (a quarter circle of radius 40, layable: 6/40 rad a
+    /// Protects: the choice of stretch: a run that bends gently (a quarter circle of radius 40, layable: 6/40 rad a
     /// glyph pair) and then runs straight puts the name on the straight reach, not on the bend. MUTATION: sort
     /// ascending by straightness (`a.0` and `b.0` swapped) and the label lands on the bend.
     #[test]
@@ -3390,7 +3392,7 @@ mod tests {
         assert!(g.iter().all(|c| c.x > 0.0 && (c.y + 40.0).abs() < 1e-9), "{g:?}");
     }
 
-    /// Protects the refusals that are not rules: a run shorter than the name, a single point, a non-finite
+    /// Protects: the refusals that are not rules: a run shorter than the name, a single point, a non-finite
     /// vertex. Each answers `None`, never a partial label.
     #[test]
     fn a_run_too_short_or_degenerate_carries_no_name() {

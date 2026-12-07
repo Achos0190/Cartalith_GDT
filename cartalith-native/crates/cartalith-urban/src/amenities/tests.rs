@@ -1038,7 +1038,7 @@ fn js_log10_is_v8s_own_log10() {
     assert!((js_log10(5e-324) + 323.306_215_343_115_8).abs() < 1e-9);
 }
 
-/// Protects `build_markets_within` (2026-11-15, riverbank sites; literals):
+/// Protects: `build_markets_within` (2026-11-15, riverbank sites; literals):
 /// on the band fixture's one junction 170 m east of the market, `None` and a
 /// test that accepts everything place the market there as `build_markets`
 /// does, and a test that refuses that junction places none.

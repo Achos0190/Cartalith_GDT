@@ -77,8 +77,11 @@ const GRAD_EDGES: [f64; 7] = [0.0, 0.1, 0.5, 2.0, 8.0, 35.0, f64::INFINITY];
 /// `n = 0.035` (Chow 1959, natural main channels); `S` the bed gradient floored
 /// at `S_MIN` (filled flats read 0, which no flowing river has).
 fn manning_current_ms(q_m3s: f64, s: f64) -> f64 {
+    /// The depth coefficient: a labelled judgement, chosen so a Rhine-sized 2 200 m3/s gives about 6 m (see the function's doc).
     const C: f64 = 0.27;
+    /// The depth exponent: Leopold and Maddock (1953)'s `f`, about 0.4 (see the function's doc).
     const F: f64 = 0.4;
+    /// Manning's roughness for a natural main channel: Chow (1959), as the function's doc cites.
     const N: f64 = 0.035;
     let d = C * q_m3s.max(0.0).powf(F);
     d.powf(2.0 / 3.0) * s.max(S_MIN).sqrt() / N
@@ -573,6 +576,7 @@ fn measure_river_leg_current() {
 /// flatten). Run alone, release:
 /// `cargo test --release -p cartalith-godot --lib river_leg_current_census::measure_level_flats -- --ignored --nocapture`.
 /// Env `IM_SEEDS`, `IM_GW` (default 2048), `IM_KM` (800).
+/// Protects: nothing, by design: an ignored measurement (IM-1, Q8) that prints the share of navigable km whose slope is still zero or less under three readings; it asserts only its premise (some navigable channel exists), no bar.
 #[test]
 #[ignore = "measurement for RIVER_LEG_CURRENT_SCOPE.md IM-1 (Q8); run alone in release"]
 fn measure_level_flats() {
@@ -749,6 +753,7 @@ fn wspearman(v: &[(f64, f64, f64)]) -> Option<f64> {
 /// cannot build. Run alone, release:
 /// `cargo test --release -p cartalith-godot --lib river_leg_current_census::measure_current_model_im6 -- --ignored --nocapture --exact`.
 /// Env as [`measure_river_leg_current`].
+/// Protects: nothing, by design: an ignored measurement (IM-6) of the current model on the census worlds; it prints figures for the scope and asserts only its premises (a channel and a town pair in range), no bar.
 #[test]
 #[ignore = "measurement for RIVER_LEG_CURRENT_SCOPE.md IM-6; run alone in release"]
 fn measure_current_model_im6() {

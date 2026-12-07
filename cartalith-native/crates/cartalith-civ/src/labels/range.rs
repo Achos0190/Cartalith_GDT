@@ -137,6 +137,7 @@ pub fn range_features(field: &[f32], gw: usize, gh: usize, sea: f64, peak_m: f64
     out
 }
 
+/// Tests of the range finder on small hand-built height fields: bars of raised cells on lowland.
 #[cfg(test)]
 mod tests {
     use super::*;

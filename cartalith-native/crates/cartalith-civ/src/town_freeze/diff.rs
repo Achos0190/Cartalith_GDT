@@ -88,6 +88,7 @@ fn short(v: &Value) -> String {
     }
 }
 
+/// Tests of the diff report: it names the member, the index and both values for a one-integer difference.
 #[cfg(test)]
 mod tests {
     use super::*;

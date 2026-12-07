@@ -6,6 +6,7 @@
 //! monotonically to `tect.vel`. `measure_f29` (ignored) prints the report numbers.
 use cartalith_engine::*;
 
+/// A 384 x 256 world of `seed` with `plates` plates, drift `vel` and a `km` wide map, with `peak_auto` on so the peak is the one the law derives.
 fn p(seed: i32, plates: usize, vel: f64, km: f64) -> WorldParams {
     let mut p = WorldParams::defaults(384, 256, seed);
     p.tect.plates = plates;
@@ -15,6 +16,7 @@ fn p(seed: i32, plates: usize, vel: f64, km: f64) -> WorldParams {
     p
 }
 
+/// Protects: the peak law's anchors as literal metres (so a changed constant goes red) and that the derived peak never falls as collision energy rises.
 #[test]
 fn law_anchors_are_literal_and_monotone() {
     // (cm/yr, km) -> metres: Alps-like 1 cm/yr and Himalaya-like 5 cm/yr on a continent-sized map.
@@ -35,6 +37,7 @@ fn law_anchors_are_literal_and_monotone() {
     }
 }
 
+/// Protects: `peak_auto` is off in `WorldParams::defaults` (the goldens' baseline) and `resolve_peak` leaves the parameters exactly as they were when it is off.
 #[test]
 fn parity_baseline_is_off_and_resolve_is_a_noop_when_off() {
     let base = WorldParams::defaults(64, 64, 1);
@@ -44,6 +47,7 @@ fn parity_baseline_is_off_and_resolve_is_a_noop_when_off() {
     assert_eq!(q, base);
 }
 
+/// Protects: the derived peak is the same for the same inputs, does not change with the grid's resolution, and responds monotonically to `tect.vel` (zero drift giving the base peak).
 #[test]
 fn derived_peak_is_deterministic_and_grid_independent_and_responds_to_velocity() {
     let a = derived_peak_m(&p(483920, 14, 1.0, 3000.0));
@@ -61,6 +65,7 @@ fn derived_peak_is_deterministic_and_grid_independent_and_responds_to_velocity()
     assert_eq!(derived_peak_m(&p(912345, 14, 0.0, 3000.0)), PEAK_BASE_M);
 }
 
+/// Protects: nothing, by design: an ignored measurement that prints the report's numbers over three seeds and nine plate, drift and width settings.
 #[test]
 #[ignore]
 fn measure_f29() {
@@ -96,6 +101,7 @@ fn measure_f29() {
     }
 }
 
+/// Protects: `resolve_peak` writes the derived peak when `peak_auto` is on (seed 483920 pinned to a literal band, 6 170-6 270 m) and leaves a typed peak alone when it is off.
 #[test]
 fn resolve_writes_the_derived_peak_when_on_and_pins_a_literal_world() {
     let mut q = p(483920, 14, 1.0, 3000.0);
@@ -110,6 +116,7 @@ fn resolve_writes_the_derived_peak_when_on_and_pins_a_literal_world() {
 }
 
 /// Ruling GQ's fit data: land share below 0 C against a fixed peak, per seed (ignored; prints).
+/// Protects: nothing, by design: an ignored sweep that prints the land share below 0 C against a fixed peak, the data behind Ruling GQ's fit.
 #[test]
 #[ignore]
 fn sweep_cold_share() {

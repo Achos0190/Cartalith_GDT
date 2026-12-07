@@ -7,6 +7,7 @@
 
 use super::*;
 
+/// The raster cell edge, metres: the host's 22 m water raster the setback reads (`SetbackCtx::cell_m`).
 const C: f64 = 22.0;
 
 /// A `mw` by `mh` raster of 22 m cells with sea in its first two rows (y < 44 m), flat ground 1 m above sea
@@ -24,10 +25,14 @@ fn coast(mw: usize, mh: usize) -> SetbackCtx {
     sc
 }
 
+/// A `wet` test that finds no water anywhere, for the tests whose subject is not water.
 fn dry(_: Vec2) -> bool {
     false
 }
 
+/// Protects: the coastal rule's plain case ([`coast_market`], [`COAST_FRONT_M`]): with no hazard reason the market comes to 70 m from the sea edge
+/// (a literal worked from the raster, 44 m + 70 m) with no record, since a town that simply came to the water has nothing to report; and a market already
+/// nearer than that stays where it is.
 #[test]
 fn a_coastal_market_with_no_reason_comes_to_seventy_metres_from_the_sea() {
     let sc = coast(20, 40);
@@ -40,6 +45,9 @@ fn a_coastal_market_with_no_reason_comes_to_seventy_metres_from_the_sea() {
     assert_eq!((m2.x, m2.y), (220.0, 90.0));
 }
 
+/// Protects: the coastal hazard walk: a market whose 70 m point is under storm surge moves to the nearest reason-free cell, ties going to the higher
+/// ground, and the record carries the reason, the new point and its distance from the sea; a cell that [`coast_market`]'s `wet` test calls water
+/// is never chosen.
 #[test]
 fn a_surge_band_sets_the_market_back_to_the_nearest_free_cell_preferring_higher_ground() {
     let mut sc = coast(20, 40);
@@ -64,6 +72,8 @@ fn a_surge_band_sets_the_market_back_to_the_nearest_free_cell_preferring_higher_
     assert_eq!(m.y, 187.0);
 }
 
+/// Protects: [`COAST_CAP_M`] (600 m) as an inclusive limit on the coast: safe ground at exactly 600 m is taken, at 600.5 m it is out of reach and the
+/// market stays at the water with the record "no safe ground in reach". A flipped `<=` turns the first half red.
 #[test]
 fn the_coastal_cap_is_six_hundred_metres_inclusive() {
     let mut sc = coast(20, 40);
@@ -86,6 +96,8 @@ fn the_coastal_cap_is_six_hundred_metres_inclusive() {
     assert_eq!(rec.describe(), "no safe ground in reach (marsh or flood)");
 }
 
+/// Protects: the coastal rule's three refusals ([`coast_market`] returns `None`): the switch off, a coarse grid (no per-cell reading, Ruling HS), and a
+/// raster with no sea cell. The layout before the ruling is `None` by control flow, never a market placed at a default point.
 #[test]
 fn the_coastal_rule_does_not_act_switched_off_on_a_coarse_grid_or_with_no_sea() {
     let mc = Vec2::new(220.0, 440.0);
@@ -111,6 +123,9 @@ fn river(terrace: f32) -> (SetbackCtx, Vec<Vec2>) {
     (sc, vec![Vec2::new(0.0, 100.0), Vec2::new(440.0, 100.0)])
 }
 
+/// Protects: the terrace walk ([`river_market`], [`H_FLOOD_M`]): a floodplain market walks straight away from its river in 11 m steps to the first
+/// ground 2 m or more above the channel (literal y 315, 215 m from the centreline), and ground only 1.9 m up is still flood ground, so the market
+/// stays and the record says "no terrace in reach".
 #[test]
 fn a_floodplain_market_walks_away_from_its_river_to_the_first_ground_two_metres_up() {
     let (sc, rv) = river(2.0);
@@ -126,6 +141,8 @@ fn a_floodplain_market_walks_away_from_its_river_to_the_first_ground_two_metres_
     assert_eq!(rec.describe(), "no terrace in reach (floodplain)");
 }
 
+/// Protects: the walk's three stops: a wetland terrace is skipped, water on the way ends the walk with no terrace, and [`RIVER_CAP_M`] (500 m from
+/// the market) bounds it, a terrace in the last row inside it found and the same terrace one row further not.
 #[test]
 fn the_walk_skips_wetland_stops_at_water_and_at_five_hundred_metres() {
     let (mut sc, rv) = river(2.0);
@@ -151,6 +168,8 @@ fn the_walk_skips_wetland_stops_at_water_and_at_five_hundred_metres() {
     assert_eq!(river_market(&far.0, &far.1, Vec2::new(220.0, 150.0), &dry).unwrap().1.to, None, "row 30 is past 500 m");
 }
 
+/// Protects: the river rule's guards ([`river_market`]): the switch, a floodplain flag on the market's own cell, and the market being under
+/// [`H_FLOOD_M`] above the channel; and that a coarse grid without `coarse_walk` records "no terrace in reach" without moving the market.
 #[test]
 fn the_river_rule_needs_floodplain_low_ground_and_the_switch_and_never_walks_on_a_coarse_grid() {
     let mc = Vec2::new(220.0, 150.0);
@@ -211,7 +230,7 @@ fn river_site() -> crate::site::Site {
     site
 }
 
-/// Protects Ruling HZ's wall rule: a street that crosses the river and meets the wall with no gate within
+/// Protects: Ruling HZ's wall rule: a street that crosses the river and meets the wall with no gate within
 /// [`GATE_NEAR_M`] gets one; one with a gate 5 m away gets none, one 15 m away gets one (the bar is the 12 m).
 #[test]
 fn a_bridge_road_at_the_wall_gets_a_gate_unless_one_is_near() {
@@ -228,7 +247,7 @@ fn a_bridge_road_at_the_wall_gets_a_gate_unless_one_is_near() {
     assert_eq!(gate_bridges(&site, &g, &mut wall, None), 1);
 }
 
-/// Protects Ruling HZ's street rule: with none of the market's streets across the river, one is laid from the street
+/// Protects: Ruling HZ's street rule: with none of the market's streets across the river, one is laid from the street
 /// end nearest it to the first dry ground past the centreline; with one already across, none; with the street end
 /// off the market's own streets (a different component), the market's end is the one used.
 #[test]
@@ -253,7 +272,7 @@ fn a_town_without_a_crossing_lays_one_from_its_street_end() {
     assert!((h.nodes[e.a].pt().y - 440.0).abs() < 1e-6);
 }
 
-/// Protects Ruling HZ's wall rule for a road that stands outside the ring within the clear distance (a graze, no true
+/// Protects: Ruling HZ's wall rule for a road that stands outside the ring within the clear distance (a graze, no true
 /// crossing): the gate goes at its midpoint when the land arc is 10 m away, not when it is 40 m away.
 #[test]
 fn a_bridge_road_grazing_the_wall_gets_a_gate_at_its_midpoint() {
@@ -270,7 +289,7 @@ fn a_bridge_road_grazing_the_wall_gets_a_gate_at_its_midpoint() {
 }
 
 
-/// Protects Ruling IB's bridge road (PS-7): the streets joining a crossing to the market are the shortest way from the
+/// Protects: Ruling IB's bridge road (PS-7): the streets joining a crossing to the market are the shortest way from the
 /// market to the bridge's nearer end, a branch off it is not, and a quay is walked but never returned.
 #[test]
 fn the_bridge_road_is_the_way_from_the_market_to_the_crossing() {
@@ -289,7 +308,7 @@ fn the_bridge_road_is_the_way_from_the_market_to_the_crossing() {
     assert!(bridge_roads(&site, &g, Vec2::new(1600.0, 100.0)).is_empty(), "no street within 200 m of the market");
 }
 
-/// Protects Ruling IB's gates (PS-7, 483920 #19 and #30 at 2 048): with the market given, the wall is gated where the
+/// Protects: Ruling IB's gates (PS-7, 483920 #19 and #30 at 2 048): with the market given, the wall is gated where the
 /// bridge road passes it (here the approach, which crosses the ring; HZ alone gates only the crossing street, so
 /// none), and a crossing whose end alone grazes the wall is gated at its midpoint, as the rampart sweep judges it.
 #[test]
@@ -347,7 +366,7 @@ fn the_walk_is_toblers_speed_over_the_sampled_heights() {
     assert!((step - 0.7742).abs() < 2e-3, "{step}");
 }
 
-/// Protects CS-3's hard ([`lay_hard`]) on the HZ fixture's site (water from y 550, land north of it), for a harbour
+/// Protects: CS-3's hard ([`lay_hard`]) on the HZ fixture's site (water from y 550, land north of it), for a harbour
 /// street from a market at (300, 300) to an end at (300, 540):
 /// - the `landing` detail runs from the end to the drawn shore's nearest point (a shore along y 560: 20 m on), to
 ///   the raster's edge 5 m on with no drawn shore, and likewise when the drawn shore is 45 m off (past the 40 m reach);
@@ -398,7 +417,7 @@ fn a_hard_reaches_the_drawn_shore_and_keeps_its_sheds_dry_and_clear() {
     assert_eq!(lay_hard(&site, m, wet_end, 5.0, &shore, 3000.0, &[]).0.len(), 1);
 }
 
-/// Protects CS-5's [`moved_record`]: a coastal market a later rule moved is recorded where it stands. On the coast
+/// Protects: CS-5's [`moved_record`]: a coastal market a later rule moved is recorded where it stands. On the coast
 /// fixture (sea edge at y 44) a market moved to (220, 407) reads 363 m from the sea whatever the coastal rule
 /// recorded: a surge record set back 121 m becomes "set back 363 m (storm surge, its roads' bank)", and a town with
 /// no record gets one naming the roads' bank alone. Off the raster, or with no sea in it, the record is unchanged.
@@ -418,7 +437,7 @@ fn a_market_moved_after_the_coastal_rule_is_recorded_where_it_stands() {
     assert_eq!(moved_record(&dry_box, None, mc), None, "no sea in the raster: no distance is invented");
 }
 
-/// Protects the housing guard's share ([`housing_keep`]): a fine grid keeps a set-back layout that houses 0.9 of the
+/// Protects: the housing guard's share ([`housing_keep`]): a fine grid keeps a set-back layout that houses 0.9 of the
 /// layout without the rule, a coarse grid only one that houses all of it (1.0), whatever the walk's switch says.
 #[test]
 fn a_coarse_grid_keeps_a_set_back_layout_only_at_full_housing() {
@@ -428,7 +447,7 @@ fn a_coarse_grid_keeps_a_set_back_layout_only_at_full_housing() {
     assert_eq!(housing_keep(&SetbackCtx { fine: false, coarse_walk: false, ..fine }), 1.0);
 }
 
-/// Protects Ruling IZ item 2's reach test and its constant: [`HARBOUR_WALK_M`] is the owner's 600 m (a literal
+/// Protects: Ruling IZ item 2's reach test and its constant: [`HARBOUR_WALK_M`] is the owner's 600 m (a literal
 /// here, not the constant read back, and not [`COAST_CAP_M`] by construction), the reach itself is in reach, and a
 /// point past it is not. A flipped or strict comparison, or a swapped argument, turns a line red.
 #[test]

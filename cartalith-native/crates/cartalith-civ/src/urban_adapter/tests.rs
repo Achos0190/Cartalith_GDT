@@ -180,7 +180,7 @@ fn site_kind_reads_the_real_field() {
     assert_eq!(um_site_kind_from_terrain(&w, 20.0, 46.0), "riverthrough");
 }
 
-/// Protects Ruling EX's follow-up (c) (2026-11-15): with
+/// Protects: Ruling EX's follow-up (c) (2026-11-15): with
 /// `UrbanWorld::river_kind_from_map` on, `um_site_kind_from_terrain` calls a town
 /// a river town from the map's river (`order >= 1`), not from flow: the fixture's
 /// flow column at `x == 20` carries no map river, and a map river of order
@@ -2197,7 +2197,7 @@ fn the_harbour_works_cross_additively_and_move_no_generated_value() {
     assert!(inland.harbour_pt.is_none() && inland.harbour.is_none());
 }
 
-/// Protects the owner's town-on-its-river report (2026-11-14: *"The river
+/// Protects: the owner's town-on-its-river report (2026-11-14: *"The river
 /// passes below it. It's not on the river."*): a town whose own cell the traced
 /// river runs through gets that river through its market, and reads the
 /// river's Strahler order at the river's own cell.
@@ -2227,7 +2227,7 @@ fn a_town_on_its_traced_river_has_the_river_through_its_market() {
     assert_eq!(water.ctx.river_width_m, Some(38.0), "max(12, min(46, 10 + 4 * 7))");
 }
 
-/// Protects RR-T1 (`urban_river_smooth`, Ruling FE item 4): given the polylines the map draws, the
+/// Protects: RR-T1 (`urban_river_smooth`, Ruling FE item 4): given the polylines the map draws, the
 /// town's river IS the drawn curve through the box, not the raw trace. The drawn run here wanders
 /// 0.03 cell (375 m at this fixture's 12.5 km cells) either side of the stem; the layout's river
 /// must lie on it to a metre, must really leave the stem's column (a positive control: an empty diff
@@ -2279,7 +2279,7 @@ fn a_town_river_follows_the_drawn_curve_when_given_one() {
     assert!(off.ctx.river_path.as_ref().expect("a path").iter().all(|p| (p.x - SITE_WM / 2.0).abs() < 1e-6), "None is the raw stem");
 }
 
-/// Protects the second half of the owner's town-on-its-river report
+/// Protects: the second half of the owner's town-on-its-river report
 /// (2026-11-14): a town the flow proxy calls `river` (the fixture's flow column
 /// at `x == 20` is two cells, 25 km, from the town and inside
 /// `um_site_kind_from_terrain`'s two-cell window) but whose 1.7 km box no real
@@ -2337,7 +2337,7 @@ fn box_water(river: bool, sea_frac: f64) -> UmWater {
     }
 }
 
-/// Protects Ruling EX's follow-up (owner 2026-11-14): the site kind agrees with
+/// Protects: Ruling EX's follow-up (owner 2026-11-14): the site kind agrees with
 /// the box's real water both ways, cell for cell of `box_water_kind`'s table: a
 /// town is `river`/`riverthrough` only with the map's river in its box,
 /// `coast`/`bay` only with sea in it, and the proxy's word stands wherever the
@@ -2376,7 +2376,7 @@ fn the_site_kind_follows_the_water_in_the_box() {
     assert_eq!(box_water_kind(&bare, "bay", Some(&box_water(false, 0.0))), "bay");
 }
 
-/// Protects Ruling EX's follow-up (owner 2026-11-14): a traced stem inside
+/// Protects: Ruling EX's follow-up (owner 2026-11-14): a traced stem inside
 /// `um_water_ctx`'s stem search (1.8 cells at this fixture's 12.5 km cells) but
 /// wholly outside the 1.7 x 1.25 km town box is not the town's river: no river
 /// path, so the box is dry, the town is laid out `landlocked` and draws no
@@ -2401,7 +2401,7 @@ fn a_river_that_misses_the_box_is_not_the_towns_river() {
     assert_eq!(um_place_context(&w, &settlement(21, 24, 4_000), &[]).site_kind, "river");
 }
 
-/// Protects the riverbank switch's two adapter halves (2026-11-15): the water
+/// Protects: the riverbank switch's two adapter halves (2026-11-15): the water
 /// context carries its sea and lake as a raster of its own (`open_water`, the
 /// mask before the river band is stamped: all dry here, a river and no sea),
 /// and a town laid out with `PlaceOverrides::riverbank` on uses the riverbank
@@ -2432,7 +2432,7 @@ fn a_riverbank_town_carries_open_water_and_draws_its_river_as_the_channel() {
     assert!(on.edges.iter().any(|e| e.cls == "quay"), "on: the embankment is laid");
 }
 
-/// Protects `path_touches_box`: a segment crossing the box with both ends
+/// Protects: `path_touches_box`: a segment crossing the box with both ends
 /// outside touches it, one passing beside it does not, a point inside does.
 /// Literals.
 #[test]
@@ -2446,7 +2446,7 @@ fn a_path_touches_the_box_only_where_it_enters_it() {
     assert!(!path_touches_box(&[], wm, hm));
 }
 
-/// Protects Ruling FF item 6 (owner 2026-11-15): `um_box_has_sea`, the harbour
+/// Protects: Ruling FF item 6 (owner 2026-11-15): `um_box_has_sea`, the harbour
 /// badge's box test, answers exactly what the town layout's own water context
 /// says (`um_water_ctx`'s `sea_frac` above `BOX_SEA_FRAC`), over a sweep of
 /// boxes across the fixture's shoreline (the bilinear sea line sits at
@@ -2502,7 +2502,7 @@ fn mouth_stem() -> Vec<(f64, f64)> {
     (30..=45).map(|y| traced(20, y)).collect()
 }
 
-/// Protects Ruling FK item 1's river half (`um_water_ctx_with`, `river_to_sea`):
+/// Protects: Ruling FK item 1's river half (`um_water_ctx_with`, `river_to_sea`):
 /// a town at the river's last cell (20, 45), whose box holds sea at its south
 /// edge (local y over 1 161 m, 7 % of the box), gets its river carried on to the
 /// sea with `to_sea`: the path ends inside the sea, the new points run south
@@ -2537,7 +2537,7 @@ fn a_river_ending_in_a_seaside_box_is_carried_to_the_sea() {
     assert!(um_water_ctx_with(&w, 20.0, 45.0, false).is_some_and(|u| u.to_sea.is_none()), "off: no second context");
 }
 
-/// Protects OUTSTANDING 2(a) (`urban_river_smooth` with `to_sea`): the river carried on to its sea starts on the map's
+/// Protects: OUTSTANDING 2(a) (`urban_river_smooth` with `to_sea`): the river carried on to its sea starts on the map's
 /// drawn curve, not the raw trace, so the sea context and the plain one agree where they overlap, and the carried-on
 /// tail (the reach to the sea) is the same as without a drawn curve. The drawn run here wanders 0.2 cell (40 m) either
 /// side of the stem. MUTATION: leaving `river_ext` on the raw path (dropping the `split_off` splice in
@@ -2560,7 +2560,7 @@ fn the_river_carried_to_the_sea_follows_the_drawn_curve_too() {
     assert_eq!(&sea[plain.len()..], &raw_sea[raw_len..], "the reach to the sea is the raw tail");
 }
 
-/// Protects the hairpin found by the census on seed 483920 (towns #22, #24, #74: 178 degree turns): a drawn stretch that
+/// Protects: the hairpin found by the census on seed 483920 (towns #22, #24, #74: 178 degree turns): a drawn stretch that
 /// runs on past the raw trace's end (the parent run of a merged tributary met on its trunk) is not spliced to the raw
 /// reach to the sea, which would double back along the trunk; the raw reach is kept as it was (dropping it moved
 /// seed 83744's capital #6 over the sea). MUTATION:
@@ -2580,7 +2580,7 @@ fn a_drawn_run_past_the_raw_end_is_not_spliced_to_the_raw_sea_reach() {
     assert_eq!(on.to_sea.as_ref().and_then(|c| c.river_path.clone()), raw.to_sea.as_ref().and_then(|c| c.river_path.clone()), "the raw sea reach is kept as it was, not spliced onto the longer drawn run");
 }
 
-/// Protects the splice of OUTSTANDING 2 (2026-12-05): a drawn run that runs on past the raw end by LESS than the
+/// Protects: the splice of OUTSTANDING 2 (2026-12-05): a drawn run that runs on past the raw end by LESS than the
 /// splice's gap (0.4 cell, 80 m here; the gap is `DRAWN_BIND_CELLS`, 150 m) is spliced, and the raw reach to the sea
 /// joins where it first runs on forward from the drawn curve's end, so the river never doubles back on itself (the
 /// probe measured 180 degree turns at seed 483920 towns #61 and #223 at 384 cells, where the map draws the mouth on
@@ -2613,7 +2613,7 @@ fn a_drawn_run_a_little_past_the_raw_end_joins_the_sea_reach_without_doubling_ba
     assert_eq!(&sea[..plain.len()], &plain[..], "the sea reach starts on the drawn curve");
 }
 
-/// Protects the same join's raster-cell clause (OUTSTANDING 2, 2026-12-05): a drawn curve that ends a few metres
+/// Protects: the same join's raster-cell clause (OUTSTANDING 2, 2026-12-05): a drawn curve that ends a few metres
 /// short of a point of the raw reach to the sea, and a few metres beside it, joins the reach a raster cell on, not at
 /// that point, so the river has no metre-scale jog (seed 483920 town #223 at 384 cells read a 2 m jog as two 40 degree
 /// corners). The run here stands 4 m east of the stem and stops about 2 m short of the reach's fourth point.
@@ -2648,7 +2648,7 @@ fn a_drawn_run_ending_beside_a_sea_reach_point_joins_without_a_jog() {
     assert_eq!(sea.last(), raw_sea.last(), "the reach still ends where the raw reach ends");
 }
 
-/// Protects the sea guard of OUTSTANDING 2(c): a town whose box holds map sea keeps the raw path even where a parent
+/// Protects: the sea guard of OUTSTANDING 2(c): a town whose box holds map sea keeps the raw path even where a parent
 /// drawn run could be bound (seed 83744's capital #6 got an ungated wall over the sea otherwise). The fixture's sea
 /// starts at row 48; a town at (20, 46.6) has it in its box. MUTATION: dropping the `sea_frac > 0.0` retry in
 /// `um_water_ctx_box_smooth` fails the assertion; the premise asserts keep the test from passing vacuously.
@@ -2669,7 +2669,7 @@ fn a_box_holding_sea_keeps_the_raw_path_instead_of_a_parent_run() {
     assert_eq!(on.ctx.river_path, raw.ctx.river_path, "the raw path is kept where the box holds sea");
 }
 
-/// Protects the drawn-water half of that guard: no raster sea in the box (`sea_frac` 0) but the map draws a lake across
+/// Protects: the drawn-water half of that guard: no raster sea in the box (`sea_frac` 0) but the map draws a lake across
 /// its south part (`UrbanWorld::map_water`): the raw path is kept as well. MUTATION: dropping `drawn_water_in_box()`
 /// from the retry in `um_water_ctx_box_smooth` fails the assertion.
 #[test]
@@ -2690,7 +2690,7 @@ fn a_box_holding_drawn_water_keeps_the_raw_path_instead_of_a_parent_run() {
     assert_eq!(on.ctx.river_path, raw.ctx.river_path, "the raw path is kept where the map draws water in the box");
 }
 
-/// Protects OUTSTANDING 2(c): a town whose own water the map merged into a heavier run (`parallel_of`, so no run of its
+/// Protects: OUTSTANDING 2(c): a town whose own water the map merged into a heavier run (`parallel_of`, so no run of its
 /// own) binds to the parent's drawn run, which carries widths, up to `PARENT_BIND_CELLS` away; a run with no drawn width
 /// is never taken for a parent, and one past the bound is refused. MUTATION: dropping the `or_else` fallback fails the first
 /// assertion; dropping `need_widths` fails the second; `PARENT_BIND_M` of 1 400 fails the third.
@@ -2716,7 +2716,7 @@ fn a_town_on_merged_water_binds_to_the_parent_drawn_run() {
     assert!((at(22.8, true) - SITE_WM / 2.0).abs() < 1e-6, "2.3 cells (900 m) away, past half the box (850 m), is another river");
 }
 
-/// Protects the junction half (`river_downstream`): a stem that stops on a
+/// Protects: the junction half (`river_downstream`): a stem that stops on a
 /// trunk (the trunk along row 45 passes through the stem's last cell) is
 /// carried down the trunk, eastward to the edge of the search radius (6.375
 /// cells, so cells 21..26), and not to the sea from there, since the radius
@@ -2753,7 +2753,7 @@ fn a_river_that_stops_on_a_trunk_follows_it_downstream() {
     assert!(q[off.len() + 1].y > 625.0, "south to the sea, not north up the tributary: {:?}", &q[off.len()..]);
 }
 
-/// Protects the cut-trunk refusal (`um_water_ctx_with`'s `at_end`): on a
+/// Protects: the cut-trunk refusal (`um_water_ctx_with`'s `at_end`): on a
 /// finer map (25 km over 64 cells, 390.6 m a cell, so the 1 275 m search
 /// radius is 3.26 cells and the box's half-diagonal 2.70) a stem stopping on a
 /// trunk that runs west is followed to (18, 45), the last trunk point inside
@@ -2773,7 +2773,7 @@ fn a_trunk_cut_by_the_search_radius_is_not_carried_to_the_sea() {
     assert!((last.x - 69.0).abs() < 1.0 && (last.y - 98.0).abs() < 1.0, "ends where the radius cut the trunk: {last:?}");
 }
 
-/// Protects `river_to_sea`'s refusals: a box with only a sliver of sea (2 %
+/// Protects: `river_to_sea`'s refusals: a box with only a sliver of sea (2 %
 /// or less, `BOX_SEA_FRAC`), a lake nearer than the sea (the river feeds the
 /// lake), and an end outside the box each leave the path as traced.
 /// MUTATION: dropping the sea share, the lake test or the in-box test fails
@@ -2802,7 +2802,7 @@ fn a_river_is_not_carried_on_at_a_sliver_a_lake_or_outside_the_box() {
     assert_eq!(p.len(), 2, "an end outside the box: not carried on");
 }
 
-/// Protects the adapter's harbour-front flag (Ruling FK item 1): carried to
+/// Protects: the adapter's harbour-front flag (Ruling FK item 1): carried to
 /// the layout only for a box that holds sea, so an inland river town's market
 /// stays where the reference puts it; and the layout of the river-mouth town
 /// moves its market off the pin toward the sea, onto dry land, while the pin
@@ -2827,7 +2827,7 @@ fn the_harbour_front_reaches_only_seaside_boxes_and_moves_the_market_to_the_wate
     assert_eq!(off.pin, off.market, "off: the pin is the market (the reference)");
 }
 
-/// Protects Ruling FN's adapter half (`um_place_context_with`'s stretch gate,
+/// Protects: Ruling FN's adapter half (`um_place_context_with`'s stretch gate,
 /// `river_stretch_plan`): on the fine river world (a stem down the whole
 /// `x == 20` column to the sea at row 48, 200 m cells), a town of 20 000 at
 /// (20, 20) is stretched along its river only with both the switch and
@@ -2883,7 +2883,7 @@ fn a_river_town_stretches_only_with_the_switch_and_stops_short_of_a_neighbour() 
     assert!(shore.river_stretch.is_none(), "a seaside river town is not stretched");
 }
 
-/// Protects Ruling FQ's fallback in `run_layout`: a stretched context whose
+/// Protects: Ruling FQ's fallback in `run_layout`: a stretched context whose
 /// stretched layout fails `cartalith_urban::stretch::stretch_holds` (here a
 /// plan of 100 m each way, so the town cannot grow: it houses a fraction of
 /// its target, and has no milder form) is laid out in the reference's box
@@ -2915,7 +2915,7 @@ fn a_stretched_layout_that_fails_the_bars_is_laid_out_in_the_reference_box() {
 /// reports which layout a stretched context kept, `run_layout_as` replays it
 /// with one `generate()` to the same town, and `stretch_choice_key` is a
 /// content key: equal for the same context, different when an input the
-/// verdict reads changes, absent for a context with no verdict. Protects the
+/// verdict reads changes, absent for a context with no verdict. Protects: the
 /// app's box cache (`cartalith_godot::urban_bridge`), which reports the box
 /// from the cached verdict and lays the town out from it.
 #[test]
@@ -2957,7 +2957,7 @@ fn a_stretch_verdict_replays_to_the_same_town_and_is_keyed_by_content() {
     assert_ne!(stretch_choice_key(&walled, None), Some(k), "the plain context is in the key too");
 }
 
-/// Protects fix E, Ruling HB's stretch rule (`run_layout_choosing`, `PARALLEL_STREETS_SCOPE.md` sections 16-17): with
+/// Protects: fix E, Ruling HB's stretch rule (`run_layout_choosing`, `PARALLEL_STREETS_SCOPE.md` sections 16-17): with
 /// `urban_parallel_streets` on, a stretched town takes the switch-off town's choice, not its own. On the fixture's
 /// straight river, the town of 20 000 with a plan of 900 m each way and 450 m across is kept stretched (`Full`) when
 /// the grain's layout judges itself, but the switch-off layout fails Ruling FQ's bars and is laid out in the
@@ -2998,7 +2998,7 @@ fn drawn_stem(polys: &[Vec<(f64, f64)>], width: f32) -> Vec<DrawnRiver> {
     vec![DrawnRiver { pts: polys[0].clone(), ranks: Vec::new(), widths: vec![width; polys[0].len()] }]
 }
 
-/// Protects Ruling HM's box rule ([`um_keep_river_box`]) as literals: no
+/// Protects: Ruling HM's box rule ([`um_keep_river_box`]) as literals: no
 /// origin is the reference's box; an origin 500 m from its river grows each
 /// side by 1 000 m (2 700 x 2 250), so the centreline is inside and the bank
 /// keeps the reference's depth of land.
@@ -3009,7 +3009,7 @@ fn a_bank_town_box_grows_by_twice_its_distance_from_the_river() {
     assert_eq!(um_keep_river_box(Some(BankOrigin { at: (0.0, 0.0), river_m: 60.0 })), Some((1820.0, 1370.0)));
 }
 
-/// Protects Ruling HM's adapter half (`um_place_context_with`,
+/// Protects: Ruling HM's adapter half (`um_place_context_with`,
 /// `layout_from_town`): a river town on the stem's own cell (20, 20), given
 /// the map's drawn river 1.5 cells (300 m) wide and an origin 180 m east of
 /// the cell, is laid out in a box grown by 360 m, with a river 300 m wide
@@ -3062,7 +3062,7 @@ fn a_bank_origin_moves_the_box_keeps_the_river_and_reports_the_cell_as_the_pin()
     assert_eq!(l.pin, l.market, "the generator's own pin");
 }
 
-/// Protects Ruling HM's width half for the rivers that are not the town's
+/// Protects: Ruling HM's width half for the rivers that are not the town's
 /// own: a second drawn run crossing the box (west to east, 400 m south of the
 /// town, one cell = 200 m wide) is open water in the town's raster, where
 /// without drawn widths the same ground is dry.
@@ -3088,7 +3088,7 @@ fn another_drawn_river_in_the_box_is_open_water_to_the_town() {
     assert_eq!(wet_at(&runs), 0, "with no drawn width it is not stamped");
 }
 
-/// Protects [`roads_on_the_bank`]: on the 300 m river of the test above, a
+/// Protects: [`roads_on_the_bank`]: on the 300 m river of the test above, a
 /// road from the market that runs west across the river has its points in
 /// the water and on the far bank moved to the market's bank (dry cells east
 /// of the river's east edge), and its dry points on the market's bank are
@@ -3115,7 +3115,7 @@ fn a_road_over_the_wide_river_is_pressed_to_the_markets_bank() {
     }
 }
 
-/// Protects Ruling HN's lake and sea raster (`UrbanWorld::map_water`, `MAP_WATER_TAPS`): with the host's test of
+/// Protects: Ruling HN's lake and sea raster (`UrbanWorld::map_water`, `MAP_WATER_TAPS`): with the host's test of
 /// the map's drawn water saying "wet east of local x = 985 m" (the middle of raster cell 44, whose centre is at
 /// 979 m), cell 44 is water though its centre is dry (its east corners are wet), cell 45 is water, cell 43 is
 /// land; and the sea share that names a town seaside (`sea_frac`) is the reference's own, unmoved. With no test
@@ -3140,7 +3140,7 @@ fn the_towns_lake_and_sea_cells_are_where_the_map_draws_water() {
     assert_eq!(u.sea_frac, 0.0, "the sea share keeps the reference's test: no site kind or port moves");
 }
 
-/// Protects Ruling HN's junction rule (`drawn_stretch`): of two drawn runs that both pass within
+/// Protects: Ruling HN's junction rule (`drawn_stretch`): of two drawn runs that both pass within
 /// `DRAWN_BIND_CELLS` of the vertex the town binds to, the town's river is the one the map draws wider there
 /// through the box (the trunk whose bank it stands on), not the nearer, even where the narrow run takes the
 /// trunk's width at the one point nearest the town (the map tapers a tributary into its trunk); with no drawn
@@ -3175,7 +3175,7 @@ fn at_a_junction_the_towns_river_is_the_wider_drawn_run() {
     assert!((x - 850.0).abs() < 1e-6, "with no drawn width, the nearer run: {x}");
 }
 
-/// Protects Ruling HN's `um_market_offsets`: for a town and for a street village on a river as wide as the map
+/// Protects: Ruling HN's `um_market_offsets`: for a town and for a street village on a river as wide as the map
 /// draws it, the market the layout ends with (`run_layout`), measured from its box centre, is one of the offsets
 /// answered without laying the town out, and the first of them when there is only one (a town on the bank, a
 /// village on it, and a town left on the centreline, whose market the layout moves to dry ground); a town with no water in
@@ -3211,7 +3211,7 @@ fn the_market_is_known_without_laying_the_town_out() {
     assert_eq!(um_market_offsets(&dry, None), vec![Vec2::new(0.0, 0.0)]);
 }
 
-/// Protects where Ruling HN's layout rules are turned on (`GenOpts::bank_sites`): exactly for a town the host
+/// Protects: where Ruling HN's layout rules are turned on (`GenOpts::bank_sites`): exactly for a town the host
 /// handed the map's drawn river widths (`civ.bank_sites` on), whether it is laid round a bank point or stays
 /// round its cell, and never for a town with no drawn width (the switch off, the reference). MUTATION:
 /// `bank_sites: false` in `layout_opts` fails the first two.
@@ -3233,7 +3233,7 @@ fn the_bank_site_layout_rules_are_on_exactly_where_the_map_s_widths_are_given() 
     assert!(!flag(&unwidthed, None), "no drawn width: the reference's rules");
 }
 
-/// Protects Ruling IB's hand-off: [`drawn_shore`] traces the map's own shore (here the line `y = 50 + 0.3 x`, water
+/// Protects: Ruling IB's hand-off: [`drawn_shore`] traces the map's own shore (here the line `y = 50 + 0.3 x`, water
 /// past it, at larger `y`) through a 10 x 10 box of 22 m cells, every vertex on it to the halving's precision, the water on each
 /// segment's left, unbroken from the box's west edge to its east edge; a box with no shore gives none.
 #[test]
@@ -3253,7 +3253,7 @@ fn the_drawn_shore_is_traced_onto_the_maps_own_line() {
     assert!(drawn_shore(&|_, _| false, 10, 10, 22.0).is_empty());
 }
 
-/// Protects Ruling IB's refinement: a notch of the map's water 6 m wide and 8 m deep between two lattice corners (the
+/// Protects: Ruling IB's refinement: a notch of the map's water 6 m wide and 8 m deep between two lattice corners (the
 /// sharp bend a bilinear shore makes at a map cell's edge, 912345 #31 at 384 x 288) is traced to its tip, which the
 /// 22 m chords alone cut off: some vertex stands within 0.5 m of the tip at (99, 52).
 #[test]
@@ -3298,7 +3298,7 @@ fn stamp_band_unclipped(mask: &mut [u8], water_cells: &mut u64, mw: usize, mh: u
     }
 }
 
-/// Protects the clip in [`stamp_band`]: it marks exactly the cells (and counts exactly the water cells) the unclipped
+/// Protects: the clip in [`stamp_band`]: it marks exactly the cells (and counts exactly the water cells) the unclipped
 /// walk marks, for strokes that cross the raster, lie wholly off it, run along an edge or start outside it, at widths
 /// from one cell to about two kilometres (the unclipped walk is affordable there). Output must not move: the fix
 /// for the 004 hang report is a §7p-free speed-up, so it has to be bit-identical. Controls: the cases mark something,
@@ -3332,7 +3332,7 @@ fn the_clipped_river_band_marks_the_cells_the_unclipped_walk_marks() {
     assert!(left_empty, "control: some case leaves the raster empty");
 }
 
-/// Protects the cost bound of [`stamp_band`], the cause of the 004 hang report's "stage 10": at 40 075 km a cell is
+/// Protects: the cost bound of [`stamp_band`], the cause of the 004 hang report's "stage 10": at 40 075 km a cell is
 /// 19.5 km, so a drawn river a few kilometres wide is hundreds of 22 m raster cells wide, and a window walked without
 /// being clipped cost (width / 22 m)^2 a step: one town's context took 28 to 40 s on seed 123 (town 26). Here a band
 /// 35 km wide (a window of about 1 600 cells a side) is stamped along 100 steps over a 40 x 30 raster, and the cells

@@ -14,8 +14,11 @@ use super::{GenOpts, generate, hash_model, keep_road_bank_move};
 use crate::geom::Vec2;
 use crate::site::WaterCtx;
 
+/// The water raster's cell edge, metres: the host's 22 m raster (`cartalith_civ`'s `finish_water_ctx`), so the fixture reads as the app's towns do.
 const CELL: f64 = 22.0;
+/// The raster's width in cells: 77 x 22 m = 1 694 m, the layout box's 1 700 m rounded to whole cells.
 const MW: usize = 77;
+/// The raster's height in cells: 57 x 22 m = 1 254 m, the layout box's 1 250 m rounded to whole cells.
 const MH: usize = 57;
 /// The river's width, metres (`um_water_ctx`'s `10 + 7 * order` at order 2).
 const RW: f64 = 24.0;
@@ -60,6 +63,7 @@ fn north_road() -> Vec<Vec<Vec2>> {
     vec![(0..=6).map(|k| Vec2::new(0.0, -600.0 + 100.0 * k as f64)).collect()]
 }
 
+/// Options for a 6 000-person river town on [`river`]`(river_y)` with the riverbank geometry on; `on` is `market_road_bank` (the switch under test) and `roads` whether the host's north road is supplied.
 fn opts(river_y: f64, on: bool, roads: bool) -> GenOpts {
     GenOpts {
         site: Some("river".into()),
@@ -72,7 +76,7 @@ fn opts(river_y: f64, on: bool, roads: bool) -> GenOpts {
     }
 }
 
-/// Protects the fix itself: with the switch off the market is the
+/// Protects: the fix itself: with the switch off the market is the
 /// reference's first dry ring point on the south bank (a literal, by hand
 /// above); on, it goes across to the north bank its road holds, the town's
 /// map pin stays the reference's market, and the town houses more people.
@@ -89,7 +93,7 @@ fn a_wet_centre_market_goes_to_the_bank_its_road_holds() {
     assert!(on.pop > off.pop, "on the road's bank the town houses more: {} against {}", on.pop, off.pop);
 }
 
-/// Protects the scope: a dry box centre is the reference's own market choice
+/// Protects: the scope: a dry box centre is the reference's own market choice
 /// and is left exactly alone, even with its road on the other bank (the river
 /// at y = 605 m runs 8 m north of the centre's bank, and the road comes from
 /// the north across it); and a town with no host roads has nothing to join.
@@ -104,7 +108,7 @@ fn a_dry_centre_or_a_roadless_town_is_untouched() {
     assert_eq!(hash_model(&generate(5, &opts(627.0, false, false))), hash_model(&generate(5, &opts(627.0, true, false))));
 }
 
-/// Protects the street village's own rule from a second move: a village of
+/// Protects: the street village's own rule from a second move: a village of
 /// 400 under `street_village` already takes its roads' bank
 /// (`crate::village::road_bank_market`), and this switch adds nothing to it.
 #[test]
@@ -113,7 +117,7 @@ fn a_street_village_is_left_to_its_own_rule() {
     assert_eq!(hash_model(&generate(5, &v(false))), hash_model(&generate(5, &v(true))));
 }
 
-/// Protects the riverbank gate: without the riverbank geometry (the
+/// Protects: the riverbank gate: without the riverbank geometry (the
 /// reference's stamped-mask site) the switch moves nothing.
 #[test]
 fn without_the_riverbank_geometry_nothing_moves() {
@@ -121,7 +125,7 @@ fn without_the_riverbank_geometry_nothing_moves() {
     assert_eq!(hash_model(&generate(5, &o(false))), hash_model(&generate(5, &o(true))));
 }
 
-/// Protects `generate`'s keep-or-revert test for a moved market: a move that
+/// Protects: `generate`'s keep-or-revert test for a moved market: a move that
 /// houses fewer is dropped, a tie keeps it, and housing past the target counts
 /// only up to it (literals, by hand).
 #[test]

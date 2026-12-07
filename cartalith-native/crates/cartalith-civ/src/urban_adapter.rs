@@ -3065,6 +3065,15 @@ pub fn um_keep_river_box(origin: Option<BankOrigin>) -> Option<(f64, f64)> {
     Some((SITE_WM + grow, SITE_HM + grow))
 }
 
+/// How far from the water, in cells of the town's 22 m water raster, a road
+/// point [`roads_on_the_bank`] moves is put. **A labelled judgement**, two
+/// cells (44 m): the raster's edge is up to a cell off the channel the
+/// layout measures exactly (`cartalith_urban::Site::use_riverbank`), and the
+/// layout smooths a road's corners (`chaikin`), which cuts them toward the
+/// water; at the edge itself the layout struck the pressed road as a water
+/// crossing (seed 912345 #53 at 384 cells: one 12 m street).
+pub const ROAD_BANK_CLEAR_CELLS: f64 = 2.0;
+
 /// **Ruling HM: a town's roads keep to its market's bank.** The host's roads
 /// (`paths`: metre offsets from the box centre, [`um_primary_paths_reach`])
 /// with every point that falls in the town's water (`water`'s mask: sea, lake
@@ -3088,15 +3097,6 @@ pub fn um_keep_river_box(origin: Option<BankOrigin>) -> Option<(f64, f64)> {
 /// Leaves a path untouched when the box centre itself is in water (no bank to
 /// keep to) and points outside the box (the layout drops them). Must never
 /// move a dry point.
-/// How far from the water, in cells of the town's 22 m water raster, a road
-/// point [`roads_on_the_bank`] moves is put. **A labelled judgement**, two
-/// cells (44 m): the raster's edge is up to a cell off the channel the
-/// layout measures exactly (`cartalith_urban::Site::use_riverbank`), and the
-/// layout smooths a road's corners (`chaikin`), which cuts them toward the
-/// water; at the edge itself the layout struck the pressed road as a water
-/// crossing (seed 912345 #53 at 384 cells: one 12 m street).
-pub const ROAD_BANK_CLEAR_CELLS: f64 = 2.0;
-
 fn roads_on_the_bank(paths: Vec<Vec<Vec2>>, water: &WaterCtx, wm: f64, hm: f64) -> Vec<Vec<Vec2>> {
     let (mw, mh, cm) = (water.mw, water.mh, water.cell_m);
     let cell = |x: f64, y: f64| -> Option<usize> {

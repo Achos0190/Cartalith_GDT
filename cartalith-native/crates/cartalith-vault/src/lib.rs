@@ -617,6 +617,10 @@ impl VaultSession {
         &self.pins_status
     }
 
+    /// The migration itself, without the status sentence ([`VaultSession::migrate_pins_folder`] sets that). Lists the vault's notes once and compares
+    /// the old and new pins folders: only the old holds notes, the folder is renamed with its links rewritten (a refusal is [`PinsMigration::Skipped`]);
+    /// both hold notes, nothing is touched; neither, only stale entity links are re-pointed. Never deletes a note, and an unlistable or unbound vault is
+    /// [`PinsMigration::NotNeeded`], not an error.
     fn migrate_pins_inner(&mut self) -> PinsMigration {
         let (old, new) = (template::POI_FOLDER_OLD, template::POI_FOLDER);
         let Ok(paths) = self.bound().and_then(|v| Ok(v.list_markdown(LIST_CAP)?)) else {

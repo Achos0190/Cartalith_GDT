@@ -12,8 +12,11 @@ use crate::geom::Vec2;
 use crate::routes::{Anchors, build_primaries_from_paths, build_primaries_from_paths_at};
 use crate::site::{SiteOpts, WaterCtx, build_site};
 
+/// The water raster's cell edge, metres: the host's 22 m raster (`cartalith_civ`'s `finish_water_ctx`), so the fixture reads as the app's towns do.
 const CELL: f64 = 22.0;
+/// The raster's width in cells: 77 x 22 m = 1 694 m, the layout box's 1 700 m rounded to whole cells.
 const MW: usize = 77;
+/// The raster's height in cells: 57 x 22 m = 1 254 m, the layout box's 1 250 m rounded to whole cells.
 const MH: usize = 57;
 
 /// A coast box whose westmost `cols` raster columns are sea. `open` decides
@@ -36,6 +39,7 @@ fn coast(cols: usize, open: bool) -> WaterCtx {
     }
 }
 
+/// Options for a 2 500-person coastal town on [`coast`]`(cols, true)`, `front` being `harbour_front`: the switch under test.
 fn opts(cols: usize, front: bool) -> GenOpts {
     GenOpts { site: Some("coast".into()), pop: Some(2500.0), water: Some(coast(cols, true)), harbour_front: front, ..GenOpts::default() }
 }
@@ -46,7 +50,7 @@ fn built_to_sea(t: &Town, cols: usize) -> f64 {
     t.buildings.iter().flat_map(|b| b.poly.iter()).map(|v| (v.x - CELL * cols as f64).max(0.0)).fold(f64::INFINITY, f64::min)
 }
 
-/// Protects the switch's off state: with `harbour_front` off the market is the
+/// Protects: the switch's off state: with `harbour_front` off the market is the
 /// box centre and the pin is the market (the reference), and with it on a town
 /// whose sea is already within [`HARBOUR_FRONT_M`] of the box centre is the
 /// reference byte for byte (the same `hashModel`). Literals.
@@ -62,7 +66,7 @@ fn the_harbour_front_changes_nothing_off_or_when_the_sea_is_already_near() {
     assert_eq!(near_on.pin, near_on.anchors.market);
 }
 
-/// Protects Ruling FK item 1 on a coast: the owner's case of a sea strip 198 m
+/// Protects: Ruling FK item 1 on a coast: the owner's case of a sea strip 198 m
 /// wide at the box's west edge (483920 359:258 in `cfa1cf0d`'s frames, 650 m
 /// from the walls). On, the market moves due west to [`HARBOUR_FRONT_M`] from
 /// the sea, x = 198 + 100 = 298 (a literal), the pin stays at the box centre,
@@ -91,7 +95,7 @@ fn a_harbour_town_lays_out_to_its_sea() {
     assert!(at_shore, "the harbour street runs down toward the water");
 }
 
-/// Protects the two-pass rule (`generate`): a town whose reference layout
+/// Protects: the two-pass rule (`generate`): a town whose reference layout
 /// already has a house of its body (`town_reaches_water`) within
 /// [`HARBOUR_REACH_M`] of its water keeps that
 /// layout byte for byte even with its box centre far from the sea (a city of
@@ -113,7 +117,7 @@ fn a_town_already_built_to_its_water_keeps_the_references_layout() {
     assert_ne!(h_on.pin, h_on.anchors.market, "the hamlet is laid out again from the water");
 }
 
-/// Protects [`houses_reach_water`] with literals: one 10 m square house whose
+/// Protects: [`houses_reach_water`] with literals: one 10 m square house whose
 /// west side stands 23 m east of the 198 m strip reaches it (the line is
 /// inclusive), 24 m does not; a house whose only near point is an edge
 /// midpoint (over a single lake cell) reaches it too; no raster, or no house, is `false`.
@@ -157,7 +161,7 @@ fn test_building() -> crate::districts::Building {
     }
 }
 
-/// Protects [`harbour_front_market`]'s own rules, on `build_site` directly:
+/// Protects: [`harbour_front_market`]'s own rules, on `build_site` directly:
 /// a `river` site keeps [`HARBOUR_FRONT_RIVER_M`] from its water, a coast
 /// [`HARBOUR_FRONT_M`] (literals 318 and 298 on the 198 m strip); no
 /// open-water raster, or one of the wrong size, or no open water at all, moves
@@ -193,7 +197,7 @@ fn the_market_keeps_the_references_distance_from_its_water() {
     assert!((q.x - (748.0 + dx / n * 100.0)).abs() < 1e-9 && (q.y - (132.0 + dy / n * 100.0)).abs() < 1e-9, "toward the cell's nearest point: {q:?}");
 }
 
-/// Protects the host's roads under the harbour front
+/// Protects: the host's roads under the harbour front
 /// (`build_primaries_from_paths_at`): a road's offsets are laid from the given
 /// origin, so with the pin as origin the road stays where the map draws it
 /// while its inner end is still anchored on the moved market; with the market
@@ -217,7 +221,7 @@ fn the_hosts_roads_stay_on_the_map_when_the_market_moves() {
     assert_eq!(a.iter().map(|r| r.pts.clone()).collect::<Vec<_>>(), b.iter().map(|r| r.pts.clone()).collect::<Vec<_>>(), "with the market as origin, the reference");
 }
 
-/// Protects `crate::routes::dry_join`, the moved market's join to a road
+/// Protects: `crate::routes::dry_join`, the moved market's join to a road
 /// (Ruling FK item 1): a lake (cells 23..32 by 23..34, x 506..726 and y
 /// 506..770) stands between the market (298, 625) and the road's first two
 /// points, so the join skips them and takes the third, (850, 225), the nearest
@@ -255,7 +259,7 @@ fn the_moved_market_joins_a_road_by_a_dry_line() {
     assert!(r[0].pts.iter().all(|p| !site.is_water(*p)), "the laid road stays out of the lake: {:?}", r[0].pts);
 }
 
-/// Protects `harbour_street` (Ruling FK item 1, "its streets reaching the
+/// Protects: `harbour_street` (Ruling FK item 1, "its streets reaching the
 /// water"): from the market (298, 625) to the 198 m strip it lays one street
 /// ending 5 m short of the water, at (203, 625) (a literal); when a wet band
 /// that is not open water (a stamped river band, mask only: cells 11..12 by
@@ -291,7 +295,7 @@ fn the_harbour_street_runs_from_the_market_to_the_water() {
     assert!((e.x - 298.0).abs() < 1e-9 && (e.y - 467.0).abs() < 1e-9, "{e:?}");
 }
 
-/// Protects the second layout's river (`GenOpts::water_to_sea`, Ruling FK
+/// Protects: the second layout's river (`GenOpts::water_to_sea`, Ruling FK
 /// item 1): a city already built to its 440 m strip keeps its market, but
 /// when the host carried a river on to that sea the town is laid out again
 /// from that river and keeps it when it houses enough (the river runs east

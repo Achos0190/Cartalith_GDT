@@ -334,11 +334,12 @@ pub fn soften_belt_skirt(belt: &[f32], gw: usize, gh: usize, r: i64, wrap: bool)
     out.iter().zip(&w).map(|(&s, &w)| s.max(w) * PROTECT_FULL_AT).collect()
 }
 
+/// Tests of [`remap_land_heights`] and the belt protection on synthetic ramps, against literal heights and medians.
 #[cfg(test)]
 mod tests {
     use super::*;
 
-    /// Protects the remap's contract: the land mask is unchanged, the highest point keeps its
+    /// Protects: the remap's contract: the land mask is unchanged, the highest point keeps its
     /// height, no cell rises, unprotected cells keep their order, a fully protected cell keeps its
     /// height exactly (at weight `PROTECT_FULL_AT`), a half-weight cell sits halfway, and the land
     /// median lands on the target. MUTATION: drop the linear share, swap the bisection's branches,
@@ -380,7 +381,7 @@ mod tests {
         }
     }
 
-    /// Protects Ruling II's basin rule on a 60 x 60 ramp rising east with one 0.004-deep basin (the lake
+    /// Protects: Ruling II's basin rule on a 60 x 60 ramp rising east with one 0.004-deep basin (the lake
     /// classifier's own depth, about 41 m here) whose sill is the cell west of it: with `basins` the basin keeps
     /// its depth below its sill, with and without a protection gradient across it, and no cell rises or goes
     /// under the sea; without, the curve flattens it; and a field with no basin remaps to the same bits with and
@@ -416,7 +417,7 @@ mod tests {
         }
     }
 
-    /// Protects Ruling II's skirt: protection is never lowered (a belt interior stays fully protected), it is
+    /// Protects: Ruling II's skirt: protection is never lowered (a belt interior stays fully protected), it is
     /// carried outward over about two radii and no further, and `r = 0` changes nothing. MUTATION: take `min`
     /// instead of `max`, drop the blur passes, or scale back by 1 instead of `PROTECT_FULL_AT`, and this goes red.
     #[test]
@@ -434,7 +435,7 @@ mod tests {
         assert_eq!(soften_belt_skirt(&belt, gw, gh, 0, false), belt.iter().map(|&b| (b / PROTECT_FULL_AT).clamp(0.0, 1.0) * PROTECT_FULL_AT).collect::<Vec<_>>());
     }
 
-    /// Protects Ruling IL's blend: with `keep` = `IL_KEEP_SHARE` every land cell sits a quarter of the way from the
+    /// Protects: Ruling IL's blend: with `keep` = `IL_KEEP_SHARE` every land cell sits a quarter of the way from the
     /// unblended curve's height (same fitted gamma) to its own, protected cells and the crest do not move, no cell
     /// rises or reaches the sea, and the median ends between the curve's and the substrate's. MUTATION: set
     /// `IL_KEEP_SHARE` to 0.2 or 0.3, blend with `1 - keep`, or drop the blend, and this goes red.
@@ -471,6 +472,7 @@ mod tests {
     }
 
     /// A world already at or under the target is not touched (no lifting toward it).
+    /// Protects: the remap's no-lift rule: a world already at or under the target median is returned unchanged (the call answers 1.0), so the remap only ever lowers land.
     #[test]
     fn low_world_is_untouched() {
         let mut f: Vec<f32> = (0..100).map(|i| (0.4 + 0.05 * i as f64 / 99.0) as f32).collect();

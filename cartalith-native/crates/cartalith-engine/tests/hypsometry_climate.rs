@@ -9,6 +9,7 @@
 //! `peak_refit_harness::measure_lowland_climate` (ignored).
 use cartalith_engine::*;
 
+/// The fixture world's parameters (seed 483920, 1 200 km, 192 x 128, 6 000 m peak, orogen relief and higher ceiling on): `earth` is the Ruling IH/II remap, `climate` Ruling IJ's re-anchored climate base.
 fn params(earth: bool, climate: bool) -> WorldParams {
     let mut p = WorldParams::defaults(192, 128, 483920);
     p.map_width_km = 1200.0;
@@ -21,6 +22,7 @@ fn params(earth: bool, climate: bool) -> WorldParams {
     p
 }
 
+/// Every cell's height in metres above the sea (negative under it): `(h - sea) / (1 - sea) * peak_m`, the engine's own linear scale.
 fn metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
     ws.field.iter().map(|&h| (h as f64 - ws.sea_level) / (1.0 - ws.sea_level) * p.peak_m).collect()
 }
@@ -28,6 +30,7 @@ fn metres(ws: &WorldState, p: &WorldParams) -> Vec<f64> {
 /// MUTATION: set `hypsometry_climate: true` in `WorldParams::defaults`, drop `sea_level_base_temps` from
 /// `climate_params_for`, or move `LOWLAND_SUBSTRATE_SHARE` (0.342 -> 0.30) or `LOWLAND_EARTH_MEAN_M` (302 -> 0)
 /// and this goes red.
+/// Protects: Ruling IJ: the switch is off in `WorldParams::defaults` and moves nothing without the remap; on, the land the remap puts below 1 000 m has the mean temperature it had before the remap, and height still cools (the lapse is unchanged).
 #[test]
 fn lowlands_keep_their_warmth_and_height_still_cools() {
     assert!(!WorldParams::defaults(64, 64, 1).hypsometry_climate, "the parity baseline has the parameters' own climate base");
