@@ -1,0 +1,6 @@
+CENSUS desktop x1 lines=21 lakes_laid=0 ridges_laid=0 worst_turn=0.00 deg live pass median 4.8 ms (4.3..5.1)
+CENSUS desktop x4 lines=21 lakes_laid=0 ridges_laid=1 worst_turn=0.00 deg live pass median 9.8 ms (9.6..11.1)
+CENSUS desktop x16 lines=21 lakes_laid=1 ridges_laid=0 worst_turn=17.20 deg live pass median 10.2 ms (10.2..10.3)
+CENSUS desktop x4 lines=21 lakes_laid=0 ridges_laid=1 worst_turn=4.49 deg live pass median 6.4 ms (6.3..6.5)
+CENSUS desktop x16 lines=21 lakes_laid=0 ridges_laid=1 worst_turn=2.68 deg live pass median 9.5 ms (9.2..9.7)
+FAIL  setup: a lake name laid along its line is drawn in the reachable map

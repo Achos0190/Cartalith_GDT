@@ -1,0 +1,212 @@
+completed 
+INFO mode extra form phone=false tablet=false root scale 1.00 text size 1.00 ui scale 1.00
+ok    boot: Continue without a world offered
+ok    File > New world opens
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+INFO E1 continental from the fit view, zoom 1.21
+ok    K continental: Locate pressed on 'Orentamwash'
+ok    K continental: Locate leaves the anchor inside the map view  -- anchor (1009.661, 426.3409) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K continental: Locate selects it (glow key held)  -- ["continental|Orentamwash|1493.70|554.30"]
+ok    K continental: the Label tool is armed  -- label
+INFO K continental: zoom 1.21 -> 1.21; anchor (1009.661, 426.3409); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K continental: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K continental: Hide pressed
+ok    K continental: Hide keeps the row listed, hidden  -- flags 11
+ok    K continental: the row's second line says hidden and the verb reads Show
+ok    K continental: Hide really takes the name off the map (pixels moved near it)  -- moved 1139 px in [P: (839.6612, 376.3409), S: (340.0, 100.0)], control corner 0
+ok    K continental: Show pressed
+ok    K continental: Show clears the hidden flag  -- flags 10
+ok    K continental: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 1139
+INFO E1 region from the fit view, zoom 1.21
+ok    K region: Locate pressed on 'Welawelanessrevshallows Province'
+ok    K region: Locate leaves the anchor inside the map view  -- anchor (845.0, 189.0449) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K region: Locate selects it (glow key held)  -- ["region|Welawelanessrevshallows Province|1160.09|130.47"]
+ok    K region: the Label tool is armed  -- label
+INFO K region: zoom 1.21 -> 1.21; anchor (845.0, 189.0449); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K region: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K region: Hide pressed
+ok    K region: Hide keeps the row listed, hidden  -- flags 11
+ok    K region: the row's second line says hidden and the verb reads Show
+ok    K region: Hide really takes the name off the map (pixels moved near it)  -- moved 6167 px in [P: (675.0, 139.0449), S: (340.0, 100.0)], control corner 0
+ok    K region: Show pressed
+ok    K region: Show clears the hidden flag  -- flags 10
+ok    K region: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 6167
+INFO E1 settlement from the fit view, zoom 1.21
+ok    K settlement: Locate pressed on 'Faeilyrest'
+ok    K settlement: Locate leaves the anchor inside the map view  -- anchor (845.0, 482.998) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K settlement: Locate selects it (glow key held)  -- ["settlement|Faeilyrest|1539.49|1033.37"]
+ok    K settlement: the Label tool is armed  -- label
+INFO K settlement: zoom 1.21 -> 44.23; anchor (845.0, 482.998); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K settlement: Hide pressed
+ok    K settlement: Hide keeps the row listed, hidden  -- flags 11
+ok    K settlement: the row's second line says hidden and the verb reads Show
+ok    K settlement: Hide really takes the name off the map (pixels moved near it)  -- moved 831 px in [P: (675.0, 432.998), S: (340.0, 100.0)], control corner 1014
+INFO K settlement: pixels moved at the pin's own 6x6 cell on Hide: 0 (the pin must stay)
+ok    K settlement: Show pressed
+ok    K settlement: Show clears the hidden flag  -- flags 10
+FAIL  K settlement: Show brings it back (A vs C much closer than A vs B)  -- A-C 853 vs A-B 831
+INFO E1 lake from the fit view, zoom 1.21
+ok    K lake: Locate pressed on 'Lake Valarccastra'
+ok    K lake: Locate leaves the anchor inside the map view  -- anchor (1071.134, 479.0809) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K lake: Locate selects it (glow key held)  -- ["water|Lake Valarccastra|1603.50|648.50"]
+ok    K lake: the Label tool is armed  -- label
+INFO K lake: zoom 1.21 -> 1.21; anchor (1071.134, 479.0809); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K lake: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K lake: Hide pressed
+ok    K lake: Hide keeps the row listed, hidden  -- flags 11
+ok    K lake: the row's second line says hidden and the verb reads Show
+ok    K lake: Hide really takes the name off the map (pixels moved near it)  -- moved 1337 px in [P: (741.1343, 279.0809), S: (660.0, 400.0)], control corner 0
+ok    K lake: Show pressed
+ok    K lake: Show clears the hidden flag  -- flags 10
+ok    K lake: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 1337
+INFO E1 river from the fit view, zoom 1.21
+ok    K river: Locate pressed on 'Islaelywick River'
+ok    K river: Locate leaves the anchor inside the map view  -- anchor (910.4493, 116.2799) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K river: Locate selects it (glow key held)  -- ["water|Islaelywick River|1316.50|0.50"]
+ok    K river: the Label tool is armed  -- label
+INFO K river: zoom 1.21 -> 1.21; anchor (910.4493, 116.2799); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+FAIL  K river: after Locate the river's NAME is laid inside the view
+ok    K river: Hide pressed
+ok    K river: Hide keeps the row listed, hidden  -- flags 15
+ok    K river: the row's second line says hidden and the verb reads Show
+FAIL  K river: Hide really takes the name off the map (pixels moved near it)  -- moved 0 px in [P: (580.4493, -83.72006), S: (660.0, 400.0)], control corner 0
+ok    K river: Show pressed
+ok    K river: Show clears the hidden flag  -- flags 14
+FAIL  K river: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 0
+INFO E1 range from the fit view, zoom 1.21
+ok    K range: Locate pressed on 'The Lethorathalleaf Range'
+ok    K range: Locate leaves the anchor inside the map view  -- anchor (845.0, 483.0) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K range: Locate selects it (glow key held)  -- ["landmark|The Lethorathalleaf Range|982.22|579.04"]
+ok    K range: the Label tool is armed  -- label
+INFO K range: zoom 1.21 -> 1.63; anchor (845.0, 483.0); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K range: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K range: Hide pressed
+ok    K range: Hide keeps the row listed, hidden  -- flags 15
+ok    K range: the row's second line says hidden and the verb reads Show
+ok    K range: Hide really takes the name off the map (pixels moved near it)  -- moved 2214 px in [P: (515.0, 283.0), S: (660.0, 400.0)], control corner 0
+ok    K range: Show pressed
+ok    K range: Show clears the hidden flag  -- flags 14
+FAIL  K range: Show brings it back (A vs C much closer than A vs B)  -- A-C 2898 vs A-B 2214
+INFO E1 landmark from the fit view, zoom 1.21
+ok    K landmark: Locate pressed on 'Market site'
+ok    K landmark: Locate leaves the anchor inside the map view  -- anchor (845.0, 305.3367) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K landmark: Locate selects it (glow key held)  -- ["landmark|Market site|1141.50|250.50"]
+ok    K landmark: the Label tool is armed  -- label
+INFO K landmark: zoom 1.21 -> 1.63; anchor (845.0, 305.3367); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K landmark: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K landmark: Hide pressed
+ok    K landmark: Hide keeps the row listed, hidden  -- flags 11
+ok    K landmark: the row's second line says hidden and the verb reads Show
+ok    K landmark: Hide really takes the name off the map (pixels moved near it)  -- moved 1394 px in [P: (675.0, 255.3367), S: (340.0, 100.0)], control corner 0
+ok    K landmark: Show pressed
+ok    K landmark: Show clears the hidden flag  -- flags 10
+FAIL  K landmark: Show brings it back (A vs C much closer than A vs B)  -- A-C 4545 vs A-B 1394
+INFO E1 hand from the fit view, zoom 1.21
+ok    K hand: Locate pressed on 'LMV Hand A'
+ok    K hand: Locate leaves the anchor inside the map view  -- anchor (1240.777, 771.3372) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K hand: Locate selects it (glow key held)  -- ["hand:0"]
+ok    K hand: the Label tool is armed  -- label
+INFO K hand: zoom 1.21 -> 1.21; anchor (1240.777, 771.3372); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K hand: Hide pressed
+ok    K hand: Hide keeps the row listed, hidden  -- flags 9
+ok    K hand: the row's second line says hidden and the verb reads Show
+ok    K hand: Hide really takes the name off the map (pixels moved near it)  -- moved 691 px in [P: (1070.777, 721.3372), S: (340.0, 100.0)], control corner 0
+ok    K hand: Show pressed
+ok    K hand: Show clears the hidden flag  -- flags 8
+ok    K hand: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 691
+INFO E2 Locate settlement -> zoom 44.23, then Locate continent -> zoom 160.00; continent drawn: false
+FAIL  E2 a continent Located after a settlement Locate is drawn  -- zoom 160.00
+ok    G1 the located label glows on the map (selection on vs off differs near it)  -- 4729 px
+ok    X0 an export overlay copy builds
+ok    X1 the export copy holds no selection (no glow)
+ok    X2 the export copy draws no hidden label  -- 0 of 0 hidden names present
+ok    X3 positive control: forcing the glow onto the export copy changes its tile  -- 2332 px (tile 281,0)
+INFO E4 window after a real drag to the smallest: (1000, 460) (min_size (1000, 460))
+ok    E4 at the smallest size every footer, head and bulk control lies inside the window  -- window [P: (210.0, 70.0), S: (1000.0, 460.0)]; []
+ok    E4 the drag reached a size below the default 1180x760  -- (1000, 460)
+ok    C1 every type chip's count equals the read model's  -- []
+ok    C2 every faction chip's count equals the read model's  -- []
+ok    C3 the summary reads the whole world  -- 488 labels  |  0 hidden  |  7 edited
+ok    C4 '488 of 488 shown' with no filter  -- 488 of 488 shown
+ok    C5 no faction chip for id 0
+ok    C6 search 'URN' (typed upper case) lists 24 rows  -- 24 of 488 shown
+FAIL  C7 Settlement chip off hides exactly the settlement rows  -- 20 of 488 shown
+ok    C8 other chips keep their whole-world counts  -- Region  8
+FAIL  C9 chip back on restores the list  -- 24 of 488 shown
+ok    C10 Group by Faction: every row sits under its own faction  -- 0
+ok    C11 Unclaimed is the last group, once  -- ["Veldmark", "Mirelle"]
+INFO faction groups: ["Veldmark", "Mirelle"]
+ok    B1 Select all shown selects every listed row  -- 488 of 488
+ok    B2 bulk Hide (>= 200 rows) hides them all, none removed  -- 488 hidden of 488
+ok    B3 bulk Hide is ONE undo step named for the count  -- Hide 488 labels
+ok    B4 the map drops the hidden point labels  -- 205 -> 0
+ok    B5 one Undo shows all of them again  -- 0
+ok    B5 and the step under it is the one before  -- Show label â€œLMV Hand Aâ€� vs Show label â€œLMV Hand Aâ€�
+ok    B6 the map draws them again after the window's Undo  -- 205 vs 205
+ok    S1 click then Shift-click selects the 4 rows between, inclusive  -- 4
+ok    S2 Ctrl-click toggles one off
+GAP  S3 keyboard: Down arrow does not move the row selection (no keyboard navigation in the list)
+INFO S3 focus owner after the clicks: /root/App/@AcceptDialog@11446/@VBoxContainer@11448/@HBoxContainer@11453/LmFiltersScroll/LmFilters/@MarginContainer@11456/@VBoxContainer@11457/LmSearch
+ok    S4 a wheel scroll moves the list and shows the sticky group header  -- scroll 903 sticky true
+ok    S5 the pool stays at most 60 row nodes  -- 21
+INFO X settlement rows not in the generated run (pin-name rows): 15
+ok    K settlement_pin: Locate pressed on 'Velielshade'
+ok    K settlement_pin: Locate leaves the anchor inside the map view  -- anchor (962.4065, 649.7321) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K settlement_pin: Locate selects it (glow key held)  -- ["settlement|Velielshade|1409.30|953.30"]
+ok    K settlement_pin: the Label tool is armed  -- label
+INFO K settlement_pin: zoom 1.21 -> 1.21; anchor (962.4065, 649.7321); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K settlement_pin: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K settlement_pin: Hide pressed
+ok    K settlement_pin: Hide keeps the row listed, hidden  -- flags 11
+ok    K settlement_pin: the row's second line says hidden and the verb reads Show
+ok    K settlement_pin: Hide really takes the name off the map (pixels moved near it)  -- moved 478 px in [P: (792.4065, 599.7321), S: (340.0, 100.0)], control corner 0
+ok    K settlement_pin: Show pressed
+ok    K settlement_pin: Show clears the hidden flag  -- flags 10
+ok    K settlement_pin: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 478
+ok    K river_fromfit: Locate pressed on 'Islaelywick River'
+ok    K river_fromfit: Locate leaves the anchor inside the map view  -- anchor (910.4493, 116.2799) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K river_fromfit: Locate selects it (glow key held)  -- ["water|Islaelywick River|1316.50|0.50"]
+ok    K river_fromfit: the Label tool is armed  -- label
+INFO K river_fromfit: zoom 1.21 -> 1.21; anchor (910.4493, 116.2799); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K river_fromfit: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K river_fromfit: Hide pressed
+ok    K river_fromfit: Hide keeps the row listed, hidden  -- flags 15
+ok    K river_fromfit: the row's second line says hidden and the verb reads Show
+FAIL  K river_fromfit: Hide really takes the name off the map (pixels moved near it)  -- moved 0 px in [P: (740.4493, 66.27994), S: (340.0, 100.0)], control corner 0
+ok    K river_fromfit: Show pressed
+ok    K river_fromfit: Show clears the hidden flag  -- flags 14
+FAIL  K river_fromfit: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 0
+ok    K lake_fromfit: Locate pressed on 'Lake Valarccastra'
+ok    K lake_fromfit: Locate leaves the anchor inside the map view  -- anchor (1071.134, 479.0809) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K lake_fromfit: Locate selects it (glow key held)  -- ["water|Lake Valarccastra|1603.50|648.50"]
+ok    K lake_fromfit: the Label tool is armed  -- label
+INFO K lake_fromfit: zoom 1.21 -> 1.21; anchor (1071.134, 479.0809); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K lake_fromfit: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K lake_fromfit: Hide pressed
+ok    K lake_fromfit: Hide keeps the row listed, hidden  -- flags 11
+ok    K lake_fromfit: the row's second line says hidden and the verb reads Show
+ok    K lake_fromfit: Hide really takes the name off the map (pixels moved near it)  -- moved 1337 px in [P: (901.1343, 429.0809), S: (340.0, 100.0)], control corner 0
+ok    K lake_fromfit: Show pressed
+ok    K lake_fromfit: Show clears the hidden flag  -- flags 10
+ok    K lake_fromfit: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 1337
+ok    K range_fromfit: Locate pressed on 'The Lethorathalleaf Range'
+ok    K range_fromfit: Locate leaves the anchor inside the map view  -- anchor (845.0, 440.1894) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K range_fromfit: Locate selects it (glow key held)  -- ["landmark|The Lethorathalleaf Range|982.22|579.04"]
+ok    K range_fromfit: the Label tool is armed  -- label
+INFO K range_fromfit: zoom 1.21 -> 1.21; anchor (845.0, 440.1894); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K range_fromfit: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K range_fromfit: Hide pressed
+ok    K range_fromfit: Hide keeps the row listed, hidden  -- flags 15
+ok    K range_fromfit: the row's second line says hidden and the verb reads Show
+ok    K range_fromfit: Hide really takes the name off the map (pixels moved near it)  -- moved 2078 px in [P: (675.0, 390.1894), S: (340.0, 100.0)], control corner 0
+ok    K range_fromfit: Show pressed
+ok    K range_fromfit: Show clears the hidden flag  -- flags 14
+ok    K range_fromfit: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 2078
+ok    U1 window Hide set the hand label hidden
+ok    U2 after Edit > Undo the open window's row reads shown again  -- window flags 8 engine 8
+ok    H1 Locate on a hidden row says it is hidden  -- Located "LMV Hand C": it is hidden, so it is not drawn. Show it to see it on the map.
+INFO G during generation: status after Hide = 'Shown: LMV Hand C' (engine refused: generating=true)
+ok    G1 a Hide refused while generating is not reported as done  -- Shown: LMV Hand C
+RESULT extra checks=180 fails=11
+EXIT 1

@@ -1,0 +1,123 @@
+diff --git a/cartalith-native/crates/cartalith-godot/src/label_bridge.rs b/cartalith-native/crates/cartalith-godot/src/label_bridge.rs
+index c55ec38c..0b55764e 100644
+--- a/cartalith-native/crates/cartalith-godot/src/label_bridge.rs
++++ b/cartalith-native/crates/cartalith-godot/src/label_bridge.rs
+@@ -2657,3 +2657,118 @@ mod manager_tests {
+         assert_eq!(parse_hand_key("h:x"), None);
+     }
+ }
++
++/// VERIFIER (Ruling JM), scratch only, never committed: adversarial checks of the Label manager's read model and verbs on
++/// odd worlds (no generated run, all hand-placed, deleted-then-undone, stale keys, renamed settlements).
++#[cfg(test)]
++mod lmv_adversarial {
++    use super::*;
++    use cartalith_civ::labels::LabelCandidate;
++
++    fn cand(class: LabelClass, name: &str, x: f64, y: f64, weight: f64) -> LabelCandidate {
++        LabelCandidate { class, name: name.into(), x, y, weight }
++    }
++
++    #[test]
++    fn an_empty_bridge_lists_nothing() {
++        let b = LabelBridge::new();
++        assert!(b.manager_rows().is_empty());
++    }
++
++    #[test]
++    fn an_all_hand_world_lists_hand_rows_in_index_order_and_is_unclaimed_without_territory() {
++        let mut b = LabelBridge::new();
++        for (i, n) in ["A", "B", "C"].iter().enumerate() {
++            b.labels.push(MapLabel::new(i as f64 + 0.5, 0.5, *n));
++        }
++        let rows = b.manager_rows();
++        let keys: Vec<&str> = rows.iter().map(|r| r.key.as_str()).collect();
++        assert_eq!(keys, vec!["h:0", "h:1", "h:2"]);
++        assert!(rows.iter().all(|r| r.kind == LabelKind::Hand));
++        for r in &rows {
++            assert_eq!(row_faction(r, None, &[], 10, 10), None);
++            // a raster of the wrong size answers Unclaimed, never panics
++            assert_eq!(row_faction(r, None, &[5; 7], 10, 10), None);
++        }
++    }
++
++    #[test]
++    fn a_hidden_hand_label_keeps_its_flag_across_a_delete_and_an_undo_snapshot() {
++        let mut b = LabelBridge::new();
++        for n in ["A", "B", "C", "D"] {
++            b.labels.push(MapLabel::new(1.5, 1.5, n));
++        }
++        assert_eq!(b.manager_set_hidden(&["h:2".into()], true), 1);
++        let snap = (b.labels.clone(), b.overrides.clone());
++        assert_eq!(b.manager_delete(&["h:0".into()]), 1);
++        let rows = b.manager_rows();
++        let got: Vec<(&str, &str, bool)> = rows.iter().map(|r| (r.key.as_str(), r.label.name.as_str(), r.hidden)).collect();
++        assert_eq!(got, vec![("h:0", "B", false), ("h:1", "C", true), ("h:2", "D", false)]);
++        assert_eq!(b.shown_hand_indices().collect::<Vec<_>>(), vec![0, 2]);
++        let drawn: Vec<&str> = b.render_order().map(|(l, _)| l.name.as_str()).collect();
++        assert_eq!(drawn, vec!["B", "D"]);
++        // what anno_apply writes back for an Undo
++        b.labels = snap.0;
++        b.overrides = snap.1;
++        let back: Vec<(String, bool)> = b.manager_rows().iter().map(|r| (r.label.name.clone(), r.hidden)).collect();
++        assert_eq!(back, vec![("A".into(), false), ("B".into(), false), ("C".into(), true), ("D".into(), false)]);
++    }
++
++    #[test]
++    fn stale_and_unknown_keys_change_nothing() {
++        let mut b = LabelBridge::new();
++        b.labels.push(MapLabel::new(1.5, 1.5, "Only"));
++        b.select(0, SelectMode::Replace);
++        assert_eq!(b.manager_set_hidden(&["h:9".into(), "h:".into(), "h:-1".into()], true), 0);
++        assert_eq!(b.manager_set_hidden(&["landmark|Nope|1.00|1.00".into()], true), 0);
++        assert!(b.overrides.is_empty(), "an unknown generated key files no override");
++        assert_eq!(b.manager_delete(&["h:9".into(), "landmark|Nope|1.00|1.00".into()]), 0);
++        assert_eq!(b.selected(), Some(0), "a delete that removed nothing keeps the selection");
++        assert_eq!(b.manager_reset(&["h:0".into(), "landmark|Nope|1.00|1.00".into()]), 0);
++        assert_eq!(b.labels.len(), 1);
++    }
++
++    #[test]
++    fn a_renamed_settlement_is_still_one_row_found_by_its_drawn_name() {
++        let mut b = LabelBridge::new();
++        let cands = [cand(LabelClass::Settlement, "Big", 5.5, 5.5, 900.0), cand(LabelClass::Settlement, "Small", 5.5, 5.5, 10.0)];
++        b.remember_pins(&cands, &[11, 22]);
++        b.place(&cands);
++        b.auto_edit("settlement|Big|5.50|5.50").unwrap().label.name = "Bigger".into();
++        b.auto_edit("settlement|Small|5.50|5.50").unwrap().hidden = true;
++        let rows = b.manager_rows();
++        let got: Vec<(&str, &str, bool, bool)> =
++            rows.iter().map(|r| (r.key.as_str(), r.label.name.as_str(), r.hidden, r.edited)).collect();
++        assert_eq!(got, vec![("settlement|Big|5.50|5.50", "Bigger", false, true), ("settlement|Small|5.50|5.50", "Small", true, true)]);
++    }
++
++    #[test]
++    fn duplicate_keys_in_a_bulk_call_count_once() {
++        let mut b = LabelBridge::new();
++        b.labels.push(MapLabel::new(1.5, 1.5, "A"));
++        b.labels.push(MapLabel::new(2.5, 1.5, "B"));
++        assert_eq!(b.manager_set_hidden(&["h:1".into(), "h:1".into()], true), 1);
++        assert_eq!(b.manager_delete(&["h:1".into(), "h:1".into()]), 1);
++        assert_eq!(b.labels.iter().map(|l| l.name.as_str()).collect::<Vec<_>>(), vec!["A"]);
++    }
++
++    #[test]
++    fn hiding_every_generated_row_then_showing_restores_the_render_order() {
++        let mut b = LabelBridge::new();
++        let cands = [
++            cand(LabelClass::Region, "Ostrel", 120.5, 40.5, 300.0),
++            cand(LabelClass::Water, "Mere", 40.5, 40.5, 50.0),
++            cand(LabelClass::Landmark, "Barrow", 70.5, 40.5, 1.0),
++        ];
++        b.place(&cands);
++        let before: Vec<String> = b.render_order().map(|(l, _)| l.name.clone()).collect();
++        let keys: Vec<String> = b.manager_rows().iter().map(|r| r.key.clone()).collect();
++        assert_eq!(b.manager_set_hidden(&keys, true), 3);
++        assert_eq!(b.render_order().count(), 0);
++        assert_eq!(b.manager_set_hidden(&keys, false), 3);
++        let after: Vec<String> = b.render_order().map(|(l, _)| l.name.clone()).collect();
++        assert_eq!(before, after);
++        // Show leaves an override behind (edited) -- the row now offers Reset although nothing but a hide/show happened
++        assert!(b.manager_rows().iter().all(|r| r.edited), "a hide then show leaves every row marked edited");
++    }
++}

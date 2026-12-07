@@ -1,0 +1,1655 @@
+extends RefCounted
+## Independent verifier's drive of the Label manager (Ruling JM, 2026-12-07): LM-0..LM-2 of `LABEL_MANAGER_SCOPE.md` checked
+## in the REAL shell with real input, against the scope and the mockup, not the builder's probe. Not shipped: evidence only.
+## Run: python -I tools/lmv_drive.py GODOT --shell <form> res://tools/lmv_check.gd --dll DLL --out DIR --root C:/cw/lmv_drive
+## Env: LMV_MODE desktop | form | scale | oldsave; LMV_SHOTS frames dir; LMV_SAVE a scratch save dir; LMV_OLD the old save.
+## Logs `ok`/`FAIL`/`GAP`/`INFO` lines; a FAIL makes the launcher exit 1.
+
+var _ctx
+var _app
+var _b
+var _fails := 0
+var _n := 0
+var _shots := ""
+var _mode := ""
+
+
+func _check(what: String, cond: bool, detail: String = "") -> bool:
+	_n += 1
+	if not cond:
+		_fails += 1
+	_ctx.log("%s  %s%s" % ["ok  " if cond else "FAIL", what, ("  -- " + detail) if detail != "" else ""])
+	return cond
+
+
+func _info(s: String) -> void:
+	_ctx.log("INFO " + s)
+
+
+func _gap(s: String) -> void:
+	_ctx.log("GAP  " + s)
+
+
+func _env(k: String, d: String) -> String:
+	var v := OS.get_environment(k)
+	return v if v != "" else d
+
+
+func _frames(n: int) -> void:
+	await DriveCtx._frames(_ctx, n)
+
+
+func _shot(label: String) -> Image:
+	await _frames(3)
+	var img: Image = await _ctx.frame(4096)
+	if img != null and _shots != "":
+		DirAccess.make_dir_recursive_absolute(_shots)
+		img.save_png("%s/%s_%s.png" % [_shots, _env("LMV_TAG", _mode), label])
+	return img
+
+
+func _centre(e: Dictionary) -> Vector2:
+	var r: Array = e["rect"]
+	return Vector2(r[0] + r[2] / 2.0, r[1] + r[3] / 2.0)
+
+
+func _entries(pred: Callable) -> Array:
+	var out: Array = []
+	for e in DriveCtx.dump_ui(_ctx):
+		if pred.call(e):
+			out.append(e)
+	return out
+
+
+func _wait_entry(pred: Callable, secs: float = 30.0) -> Dictionary:
+	var end := Time.get_ticks_msec() + int(secs * 1000)
+	while Time.get_ticks_msec() < end:
+		var es := _entries(pred)
+		if not es.is_empty():
+			return es[0]
+		await _ctx.wait(0.25)
+	return {}
+
+
+func _text_is(t: String) -> Callable:
+	return func(e): return str(e["text"]).strip_edges() == t
+
+
+## A real click on control `c` (centre in click space), with modifiers.
+func _click(c: Control, shift := false, ctrl := false) -> void:
+	var at := DriveCtx.rect_of(c).get_center()
+	if not shift and not ctrl:
+		await DriveCtx.click(_ctx, at)
+		await _frames(2)
+		return
+	DriveCtx._motion(_ctx, at)
+	await _frames(2)
+	for down in [true, false]:
+		var e := InputEventMouseButton.new()
+		e.button_index = MOUSE_BUTTON_LEFT
+		e.pressed = down
+		e.shift_pressed = shift
+		e.ctrl_pressed = ctrl
+		e.position = at
+		e.global_position = at
+		e.button_mask = 1 if down else 0
+		DriveCtx._vp(_ctx).push_input(e)
+		await _frames(2)
+	await _frames(2)
+
+
+func _key(code: Key) -> void:
+	await DriveCtx.tap_key(_ctx, code)
+	await _frames(2)
+
+
+# ------------------------------------------------------------------------------------------------- world
+
+func _wait_world() -> void:
+	await _ctx.wait(2.0)
+	var end := Time.get_ticks_msec() + 600000
+	while Time.get_ticks_msec() < end and (_b.generating or not _b.has_world \
+			or (_app.busy_overlay != null and _app.busy_overlay.visible)):
+		await _ctx.wait(1.0)
+	await _ctx.wait(4.0)
+	await _frames(20)
+
+
+func _is_phone() -> bool:
+	return _app.is_phone()
+
+
+## Past the welcome card / worlds list, then New World with its defaults through the menu (MISTAKES row 166).
+func _new_world() -> void:
+	if _is_phone():
+		var nw := await _wait_entry(_text_is("+ NEW WORLD"), 40.0)
+		_check("boot: phone worlds list shows + NEW WORLD", not nw.is_empty())
+		for _i in 3:
+			await DriveCtx.click(_ctx, _centre(nw))
+			await _ctx.wait(1.5)
+			if _entries(_text_is("+ NEW WORLD")).is_empty():
+				break
+	else:
+		var cont := await _wait_entry(_text_is("Continue without a world"), 40.0)
+		_check("boot: Continue without a world offered", not cont.is_empty())
+		await DriveCtx.click(_ctx, _centre(cont))
+		await _ctx.wait(0.8)
+		var ok: bool = await DriveCtx.menu_open(_ctx, "File", "New world")
+		_check("File > New world opens", ok)
+		await _ctx.wait(1.5)
+	var gen := await _wait_entry(func(e): return e["class"].contains("Button") and e["enabled"] \
+		and str(e["text"]).strip_edges().to_lower() in ["generate world", "create", "create world"] \
+		and (_is_phone() or (_app.get_node(NodePath(e["path"])) as Node).get_window() != _app.get_window()), 20.0)
+	_check("New World offers its generate button", not gen.is_empty())
+	if gen.is_empty():
+		return
+	await DriveCtx.click(_ctx, _centre(gen))
+	await _wait_world()
+	_check("a world from New World's defaults exists", _b.has_world and _b.grid_size().x >= 1024, str(_b.grid_size()))
+
+
+## Hand labels placed for the checks (engine calls, setup only): two in faction land if any, one in the sea.
+var _hand_names := ["LMV Hand A", "LMV Hand B", "LMV Hand C", "LMV Sea Note"]
+func _add_hand_labels() -> void:
+	var g: Vector2i = _b.grid_size()
+	var d := _rows()
+	var keys: PackedStringArray = d["keys"]
+	var fl: PackedByteArray = d["flags"]
+	var xs: PackedFloat64Array = d["x"]
+	var ys: PackedFloat64Array = d["y"]
+	var kinds: PackedByteArray = d["kind"]
+	var kk: PackedStringArray = d["kind_keys"]
+	# beside a claimed settlement (land, likely owned): 3 cells east of it
+	var spots: Array = []
+	for i in keys.size():
+		if kk[kinds[i]] == "settlement" and (fl[i] & 8) != 0:
+			spots.append(Vector2(xs[i] + 3.0, ys[i] + 2.0))
+		if spots.size() >= 3:
+			break
+	while spots.size() < 3:
+		spots.append(Vector2(g.x * 0.5 + spots.size() * 10, g.y * 0.5))
+	spots.append(Vector2(2.5, 2.5))   # the map's corner: sea or unowned on the default world
+	for k in 4:
+		_b.world_gen.label_create(spots[k].x, spots[k].y, _hand_names[k])
+	_b.world_gen.label_select(-1)
+	_app.viewport.refresh_annotations()
+	await _frames(5)
+
+
+# ------------------------------------------------------------------------------------------------- read model
+
+func _rows() -> Dictionary:
+	return _b.label_manager_rows()
+
+
+func _lm():
+	return _app.get("label_manager_window")
+
+
+func _kind_of(d: Dictionary, i: int) -> String:
+	return String((d["kind_keys"] as PackedStringArray)[(d["kind"] as PackedByteArray)[i]])
+
+
+func _idx(d: Dictionary, key: String) -> int:
+	return (d["keys"] as PackedStringArray).find(key)
+
+
+func _flags(key: String) -> int:
+	var d := _rows()
+	var i := _idx(d, key)
+	return int((d["flags"] as PackedByteArray)[i]) if i >= 0 else -1
+
+
+func _key_named(name: String) -> String:
+	var d := _rows()
+	var t: PackedStringArray = d["text"]
+	var i := t.find(name)
+	return (d["keys"] as PackedStringArray)[i] if i >= 0 else ""
+
+
+## LM-0/LM-1 contract on the live world, from independent reads where one exists.
+func _contract(tag: String) -> void:
+	var d := _rows()
+	var keys: PackedStringArray = d["keys"]
+	var n := keys.size()
+	_check(tag + ": the read model lists rows", n > 0, str(n))
+	var cols_ok := true
+	for c in ["kind", "text", "x", "y", "flags", "faction"]:
+		cols_ok = cols_ok and (d[c] as Variant).size() == n
+	_check(tag + ": every column has one entry per row", cols_ok)
+	var uniq := {}
+	var empty := 0
+	for k in keys:
+		uniq[k] = true
+		empty += 1 if k == "" else 0
+	_check(tag + ": every row has a key, keys unique", empty == 0 and uniq.size() == n, "empty %d uniq %d of %d" % [empty, uniq.size(), n])
+	var per := {}
+	for i in n:
+		per[_kind_of(d, i)] = int(per.get(_kind_of(d, i), 0)) + 1
+	var sum := 0
+	for k in per:
+		sum += int(per[k])
+	_check(tag + ": category counts sum to the row count", sum == n, "%d vs %d %s" % [sum, n, str(per)])
+	# independent: the override store's own listing (auto_all) plus the hand list
+	var auto_n: int = _b.auto_label_list().size()
+	var hand_n: int = _b.label_list().size()
+	_check(tag + ": rows = auto_label_list + label_list (independent reads)", n == auto_n + hand_n, "%d vs %d + %d" % [n, auto_n, hand_n])
+	_check(tag + ": hand rows = label_list()", int(per.get("hand", 0)) == hand_n, "%d vs %d" % [int(per.get("hand", 0)), hand_n])
+	# settlements: one row per settlement record
+	var setts: Array = _b.settlements()
+	var named := 0
+	for s in setts:
+		named += 1 if String((s as Dictionary).get("name", "")) != "" else 0
+	_check(tag + ": one settlement row per named settlement record", int(per.get("settlement", 0)) == named,
+		"%d rows, %d named of %d records" % [int(per.get("settlement", 0)), named, setts.size()])
+	# faction column
+	var fl: PackedByteArray = d["flags"]
+	var fac: PackedInt32Array = d["faction"]
+	var bad_unclaimed := 0
+	var bad_claimed := 0
+	var claimed := 0
+	for i in n:
+		if (fl[i] & 8) == 0:
+			bad_unclaimed += 1 if fac[i] != -1 else 0
+		else:
+			claimed += 1
+			bad_claimed += 1 if fac[i] <= 0 else 0
+	_check(tag + ": an Unclaimed row carries -1, never 0", bad_unclaimed == 0, str(bad_unclaimed))
+	_check(tag + ": a claimed row carries a positive faction id", bad_claimed == 0, str(bad_claimed))
+	var factions := {}
+	for f in _b.get_factions():
+		factions[int((f as Dictionary).get("id", -9))] = true
+	var unknown := 0
+	for i in n:
+		if (fl[i] & 8) != 0 and not factions.has(fac[i]):
+			unknown += 1
+	_check(tag + ": every claimed faction id is in get_factions()", unknown == 0, "%d unknown; ids %s" % [unknown, str(factions.keys())])
+	_info("%s rows=%d per_kind=%s claimed=%d factions=%d" % [tag, n, str(per), claimed, factions.size()])
+	# settlement row faction vs the settlement record's own faction (Q11 says territory rule; agreement is informational)
+	var by_name := {}
+	for s in setts:
+		by_name[String((s as Dictionary).get("name", ""))] = int((s as Dictionary).get("faction", -99))
+	var agree := 0
+	var tot := 0
+	var t: PackedStringArray = d["text"]
+	for i in n:
+		if _kind_of(d, i) == "settlement" and by_name.has(t[i]):
+			tot += 1
+			var mine := fac[i] if (fl[i] & 8) != 0 else 0
+			agree += 1 if mine == int(by_name[t[i]]) else 0
+	_info("%s settlement row faction == settlement record faction: %d of %d" % [tag, agree, tot])
+	# region rows vs province faction
+	var provs: Array = _b.provinces()
+	var pf := {}
+	for p in provs:
+		pf[String((p as Dictionary).get("name", ""))] = int((p as Dictionary).get("faction", -99))
+	var ragree := 0
+	var rtot := 0
+	var rmiss := []
+	for i in n:
+		if _kind_of(d, i) == "region" and pf.has(t[i]):
+			rtot += 1
+			var mine := fac[i] if (fl[i] & 8) != 0 else 0
+			if mine == int(pf[t[i]]) or (int(pf[t[i]]) <= 0 and mine == 0):
+				ragree += 1
+			elif rmiss.size() < 4:
+				rmiss.append("%s row %d prov %d" % [t[i], mine, int(pf[t[i]])])
+	if not provs.is_empty():
+		_check(tag + ": a region row keeps its province's faction", ragree == rtot, "%d of %d %s" % [ragree, rtot, str(rmiss)])
+	else:
+		_info("no get_provinces on the bridge: region faction not cross-checked")
+
+
+# ------------------------------------------------------------------------------------------------- window helpers
+
+func _open_from_menu() -> bool:
+	var ok: bool = await DriveCtx.menu_open(_ctx, "Records", "Label manager")
+	await _ctx.wait(0.8)
+	var w = _lm()
+	return ok and w != null and w.visible
+
+
+func _close_window() -> void:
+	var w = _lm()
+	if w == null or not w.visible:
+		return
+	await _click(w.get_ok_button())
+	await _ctx.wait(0.4)
+
+
+func _ensure_open() -> void:
+	var w = _lm()
+	if w == null or not w.visible:
+		await _open_from_menu()
+
+
+## Finds row `key` by typing its name into the window's search (real keys), returns its slot or null.
+func _find_row(key: String, name: String) -> Control:
+	var w = _lm()
+	await DriveCtx.type_text(_ctx, w.get("_search"), name)
+	await _frames(3)
+	var s: Control = w.slot_for_key(key)
+	return s
+
+
+func _verb(key: String, name: String, verb: String) -> bool:
+	var s := await _find_row(key, name)
+	if s == null:
+		_ctx.log("     no slot for %s (%s)" % [key, name])
+		return false
+	var b: Button = s.get_node("Row/Acts/" + ("Hide" if verb == "Show" else verb))
+	if not b.is_visible_in_tree() or b.disabled:
+		_ctx.log("     %s on %s is %s" % [verb, key, "hidden" if not b.is_visible_in_tree() else "disabled"])
+		return false
+	await _click(b)
+	await _ctx.wait(0.4)
+	return true
+
+
+func _confirm() -> ConfirmationDialog:
+	for nd in _app.get_tree().root.find_children("*", "ConfirmationDialog", true, false):
+		if (nd as ConfirmationDialog).visible:
+			return nd
+	return null
+
+
+## Canvas rect of the window (embedded subwindow: canvas units of the root).
+func _win_rect() -> Rect2:
+	var w = _lm()
+	return Rect2(Vector2(w.position), Vector2(w.size))
+
+
+## Canvas position of grid point (x, y) on the map.
+func _grid_canvas(x: float, y: float) -> Vector2:
+	var vp: Control = _app.viewport
+	return vp.get_screen_transform() * vp.grid_to_view(x, y)
+
+
+func _vp_rect() -> Rect2:
+	var vp: Control = _app.viewport
+	return vp.get_screen_transform() * Rect2(Vector2.ZERO, vp.size)
+
+
+## Pixels (of `a` vs `b`) inside canvas rect `r` whose max channel differs by more than 24/255. Root scale k applied.
+func _diff(a: Image, b: Image, r: Rect2) -> int:
+	if a == null or b == null:
+		return -1
+	var k: float = _app.get_tree().root.content_scale_factor
+	var x0 := clampi(int(r.position.x * k), 0, a.get_width() - 1)
+	var y0 := clampi(int(r.position.y * k), 0, a.get_height() - 1)
+	var x1 := clampi(int(r.end.x * k), 0, a.get_width())
+	var y1 := clampi(int(r.end.y * k), 0, a.get_height())
+	var n := 0
+	for y in range(y0, y1):
+		for x in range(x0, x1):
+			var p := a.get_pixel(x, y)
+			var q := b.get_pixel(x, y)
+			if maxf(maxf(absf(p.r - q.r), absf(p.g - q.g)), absf(p.b - q.b)) > 24.0 / 255.0:
+				n += 1
+	return n
+
+
+func _sel_has(key: String) -> bool:
+	var ov = _app.viewport.overlay
+	var keys: PackedStringArray = ov.get("_sel_label_keys")
+	if key.begins_with("h:"):
+		return keys.has("hand:" + key.trim_prefix("h:"))
+	return keys.has(key)
+
+
+# ------------------------------------------------------------------------------------------------- legs
+
+func _leg_entry_points() -> void:
+	# Records menu
+	var ok := await _open_from_menu()
+	_check("E1 Records > Label manager... opens the window (real clicks)", ok)
+	var w = _lm()
+	if w == null:
+		return
+	_check("E1 the window is non-modal on the desktop (exclusive false)", not w.exclusive, "exclusive=%s" % str(w.exclusive))
+	await _shot("open")
+	await _close_window()
+	_check("E1 Close closes it", not w.visible)
+	# CARTO dock button
+	var rail := await _wait_entry(func(e): return e["class"] == "Button" and str(e["tooltip"]).begins_with("Cartography --"), 5.0)
+	if not rail.is_empty():
+		await DriveCtx.click(_ctx, _centre(rail))
+		await _ctx.wait(0.8)
+	var ws = null
+	for x in _app._workspaces:
+		if x is CartographyWorkspace:
+			ws = x
+	var cat := await _wait_entry(func(e): return e["class"].contains("Button") and str(e["text"]).strip_edges().to_lower() == "labels", 3.0)
+	if not cat.is_empty() and _entries(func(e): return str(e["text"]).strip_edges() == "Label manager…").is_empty():
+		await DriveCtx.click(_ctx, _centre(cat))
+		await _ctx.wait(0.5)
+	if _entries(func(e): return str(e["text"]).strip_edges() == "Label manager…").is_empty() and ws != null:
+		_info("E2 the Labels category header was not found by its text; opened it through open_category")
+		ws.open_category("Labels")
+		await _ctx.wait(0.5)
+	var btn := await _wait_entry(func(e): return e["class"].contains("Button") and str(e["text"]).strip_edges() == "Label manager…", 5.0)
+	_check("E2 CARTO dock Labels offers Label manager…", not btn.is_empty())
+	if not btn.is_empty():
+		await DriveCtx.click(_ctx, _centre(btn))
+		await _ctx.wait(0.8)
+		_check("E2 the CARTO dock button opens the window", w.visible)
+		await _close_window()
+	# command index
+	var idx = _app._ensure_command_index()
+	var hits: Array = idx.search("label manager")
+	var found := false
+	for h in hits:
+		if String((h as Dictionary).get("title", "")).to_lower().contains("label manager"):
+			found = true
+	_check("E3 the command index finds Label manager", found, "%d hits" % hits.size())
+	# a label's context card (Q1 default): right-click a drawn generated label and read the card
+	var ov = _app.viewport.overlay
+	var target := {}
+	for lb in ov.get("_labels"):
+		var dd: Dictionary = lb
+		if bool(dd.get("generated", false)) and String(dd.get("class", "")) == "region" and not ov._label_hidden(dd):
+			target = dd
+			break
+	if not target.is_empty():
+		var at: Vector2 = _grid_canvas(float(target["x"]), float(target["y"])) * float(_app.get_tree().root.content_scale_factor)
+		DriveCtx._motion(_ctx, at)
+		await _frames(2)
+		await DriveCtx._button(_ctx, at, true, MOUSE_BUTTON_RIGHT)
+		await DriveCtx._button(_ctx, at, false, MOUSE_BUTTON_RIGHT)
+		await _ctx.wait(0.8)
+		await _shot("context_card")
+		var lm_rows := _entries(func(e): return str(e["text"]).to_lower().contains("label manager"))
+		if lm_rows.is_empty():
+			_gap("E4 a label's context card has no Label manager entry (Q1 default lists it); right-clicked '%s'" % String(target.get("text", "")))
+		else:
+			_info("E4 context card offers: %s" % str(lm_rows[0]["text"]))
+		await _key(KEY_ESCAPE)
+		await _ctx.wait(0.3)
+
+
+func _leg_counts() -> void:
+	await _ensure_open()
+	var w = _lm()
+	var d := _rows()
+	var n: int = (d["keys"] as PackedStringArray).size()
+	var per := {}
+	var perf := {}
+	var fl: PackedByteArray = d["flags"]
+	var fac: PackedInt32Array = d["faction"]
+	var hidden := 0
+	var edited := 0
+	for i in n:
+		per[_kind_of(d, i)] = int(per.get(_kind_of(d, i), 0)) + 1
+		var f := fac[i] if (fl[i] & 8) != 0 else -1
+		perf[f] = int(perf.get(f, 0)) + 1
+		hidden += 1 if (fl[i] & 1) != 0 else 0
+		edited += 1 if (fl[i] & 2) != 0 else 0
+	var names := {"continental": "Continent", "region": "Region", "settlement": "Settlement", "lake": "Lake", "river": "River",
+		"range": "Range", "landmark": "Landmark", "hand": "Hand-placed"}
+	var bad := []
+	for k in names:
+		var chip: Button = w.find_child("LmType_" + k, true, false)
+		var want := "%s  %d" % [names[k], int(per.get(k, 0))]
+		if chip == null or chip.text != want:
+			bad.append("%s: %s vs %s" % [k, chip.text if chip != null else "missing", want])
+	_check("C1 every type chip's count equals the read model's", bad.is_empty(), str(bad))
+	var fbad := []
+	for f in perf:
+		var chip: Button = w.find_child("LmFaction_%d" % int(f), true, false)
+		if chip == null or not chip.text.ends_with("  %d" % int(perf[f])):
+			fbad.append("%d: %s vs %d" % [int(f), chip.text if chip != null else "missing", int(perf[f])])
+	_check("C2 every faction chip's count equals the read model's", fbad.is_empty(), str(fbad))
+	var sub: Label = w.find_child("LmSummary", true, false)
+	_check("C3 the summary reads the whole world", sub != null and sub.text == "%d labels  |  %d hidden  |  %d edited" % [n, hidden, edited], sub.text if sub else "")
+	var cnt: Label = w.find_child("LmCount", true, false)
+	_check("C4 '%d of %d shown' with no filter" % [n, n], cnt != null and cnt.text == "%d of %d shown" % [n, n], cnt.text if cnt else "")
+	# a faction chip id 0 must never exist
+	_check("C5 no faction chip for id 0", w.find_child("LmFaction_0", true, false) == null)
+	# search: case-insensitive substring over the drawn name
+	var t: PackedStringArray = d["text"]
+	var q := ""
+	for i in n:
+		if _kind_of(d, i) == "settlement" and t[i].length() >= 5:
+			q = t[i].substr(1, 3)
+			break
+	var want := 0
+	for i in n:
+		want += 1 if t[i].to_lower().contains(q.to_lower()) else 0
+	await DriveCtx.type_text(_ctx, w.get("_search"), q.to_upper())
+	await _frames(3)
+	_check("C6 search '%s' (typed upper case) lists %d rows" % [q.to_upper(), want], cnt.text == "%d of %d shown" % [want, n], cnt.text)
+	await _shot("search")
+	await DriveCtx.type_text(_ctx, w.get("_search"), "")
+	await _frames(3)
+	# a type chip off: the shown count drops by exactly that kind, the chip counts stay whole-world
+	var sc: Button = w.find_child("LmType_settlement", true, false)
+	await _click(sc)
+	await _frames(3)
+	_check("C7 Settlement chip off hides exactly the settlement rows", cnt.text == "%d of %d shown" % [n - int(per.get("settlement", 0)), n], cnt.text)
+	var rc: Button = w.find_child("LmType_region", true, false)
+	_check("C8 other chips keep their whole-world counts", rc != null and rc.text == "Region  %d" % int(per.get("region", 0)), rc.text if rc else "")
+	sc = w.find_child("LmType_settlement", true, false)
+	await _click(sc)
+	await _frames(3)
+	_check("C9 chip back on restores the list", cnt.text == "%d of %d shown" % [n, n], cnt.text)
+	# group by faction
+	var gf: Button = w.find_child("LmGroupFaction", true, false)
+	if gf.disabled:
+		_info("C10 Faction grouping disabled: %s" % gf.tooltip_text)
+	else:
+		await _click(gf)
+		await _frames(3)
+		await _shot("by_faction")
+		var flat: Array = w.get("_flat")
+		var titles := []
+		var group_of := -2
+		var mis := 0
+		for e in flat:
+			if e is Dictionary:
+				titles.append(String(e["title"]))
+				var gk: String = e["gk"]
+				group_of = int(gk.split(":")[1])
+				for i in (e["rows"] as PackedInt32Array):
+					var f := fac[i] if (fl[i] & 8) != 0 else -1
+					mis += 1 if f != group_of else 0
+		_check("C10 Group by Faction: every row sits under its own faction", mis == 0, str(mis))
+		_check("C11 Unclaimed is the last group, once", titles.count("Unclaimed") <= 1 and (titles.is_empty() or titles.find("Unclaimed") in [-1, titles.size() - 1]), str(titles))
+		_info("faction groups: %s" % str(titles))
+		await _click(w.find_child("LmGroupType", true, false))
+		await _frames(3)
+
+
+## One category: Locate (window open: covered?), close and frame A, Hide and frame B, Show and frame C.
+func _leg_kind(kind: String, key: String, name: String, x: float, y: float) -> void:
+	await _ensure_open()
+	var w = _lm()
+	var z0: float = _app.viewport.zoom()
+	var ok := await _verb(key, name, "Locate")
+	_check("K %s: Locate pressed on '%s'" % [kind, name], ok)
+	await _frames(4)
+	var z1: float = _app.viewport.zoom()
+	var p := _grid_canvas(x, y)
+	var vr := _vp_rect()
+	var located := vr.has_point(p)
+	var sel := _sel_has(key)
+	_check("K %s: Locate leaves the anchor inside the map view" % kind, located, "anchor %s view %s" % [str(p), str(vr)])
+	_check("K %s: Locate selects it (glow key held)" % kind, sel, str(_app.viewport.overlay.get("_sel_label_keys")))
+	_check("K %s: the Label tool is armed" % kind, _app.armed_tool == "label", str(_app.armed_tool))
+	var covered := _win_rect().has_point(p)
+	_info("K %s: zoom %.2f -> %.2f; anchor %s; window %s; covered by the window: %s" % [kind, z0, z1, str(p), str(_win_rect()), str(covered)])
+	if kind == "river":
+		var on_screen := false
+		var ov = _app.viewport.overlay
+		for e in ov.get("_river_glyphs"):
+			if String(((e as Dictionary)["row"] as Dictionary).get("key", "")) == key:
+				for bx in (e as Dictionary)["boxes"]:
+					var r: Rect2 = ov.get_screen_transform() * (bx as Rect2)
+					on_screen = on_screen or vr.intersects(r)
+		_check("K river: after Locate the river's NAME is laid inside the view", on_screen)
+	if kind != "hand" and kind != "river" and kind != "settlement":
+		var und: PackedStringArray = _app.viewport.overlay.undrawn_label_keys()
+		_check("K %s: after Locate the name is drawn (not in undrawn_label_keys)" % kind, not und.has(key))
+	await _shot("k_%s_located_window_open" % kind)
+	await _close_window()
+	var A := await _shot("k_%s_A_located" % kind)
+	# Hide
+	await _ensure_open()
+	ok = await _verb(key, name, "Hide")
+	_check("K %s: Hide pressed" % kind, ok)
+	var f := _flags(key)
+	_check("K %s: Hide keeps the row listed, hidden" % kind, f >= 0 and (f & 1) != 0, "flags %d" % f)
+	var s: Control = w.slot_for_key(key)
+	_check("K %s: the row's second line says hidden and the verb reads Show" % kind, s != null \
+		and (s.get_node("Row/Main/Meta") as Label).text.ends_with("hidden") and (s.get_node("Row/Acts/Hide") as Button).text == "Show")
+	await _close_window()
+	var B := await _shot("k_%s_B_hidden" % kind)
+	var box := Rect2(p - Vector2(170, 50), Vector2(340, 100))
+	if kind == "river" or kind == "range" or kind == "lake":
+		box = Rect2(p - Vector2(330, 200), Vector2(660, 400))
+	var corner := Rect2(vr.position + Vector2(8, 8), Vector2(80, 60))
+	var dab := _diff(A, B, box)
+	var dctl := _diff(A, B, corner)
+	_check("K %s: Hide really takes the name off the map (pixels moved near it)" % kind, dab > 40, "moved %d px in %s, control corner %d" % [dab, str(box), dctl])
+	if kind == "settlement":
+		var pin := Rect2(p - Vector2(3, 3), Vector2(6, 6))
+		_info("K settlement: pixels moved at the pin's own 6x6 cell on Hide: %d (the pin must stay)" % _diff(A, B, pin))
+	# Show
+	await _ensure_open()
+	ok = await _verb(key, name, "Show")
+	_check("K %s: Show pressed" % kind, ok)
+	f = _flags(key)
+	_check("K %s: Show clears the hidden flag" % kind, f >= 0 and (f & 1) == 0, "flags %d" % f)
+	await _close_window()
+	var C := await _shot("k_%s_C_shown" % kind)
+	var dac := _diff(A, C, box)
+	_check("K %s: Show brings it back (A vs C much closer than A vs B)" % kind, dac >= 0 and dac * 4 < dab, "A-C %d vs A-B %d" % [dac, dab])
+	await _ensure_open()
+	await DriveCtx.type_text(_ctx, w.get("_search"), "")
+
+
+func _pick_rows() -> Dictionary:
+	var d := _rows()
+	var keys: PackedStringArray = d["keys"]
+	var t: PackedStringArray = d["text"]
+	var xs: PackedFloat64Array = d["x"]
+	var ys: PackedFloat64Array = d["y"]
+	var fl: PackedByteArray = d["flags"]
+	var out := {}
+	var gx: float = _b.grid_size().x
+	for i in keys.size():
+		var k := _kind_of(d, i)
+		if out.has(k) or t[i] == "" or (fl[i] & 1) != 0:
+			continue
+		# unique names only, so the search finds one row; away from the map's edge so centring is exact
+		if t.count(t[i]) != 1:
+			continue
+		if k != "hand" and (xs[i] < gx * 0.15 or xs[i] > gx * 0.85):
+			continue
+		if k == "hand" and not t[i].begins_with("LMV Hand"):
+			continue
+		out[k] = {"key": keys[i], "name": t[i], "x": xs[i], "y": ys[i]}
+	return out
+
+
+func _leg_edit(row: Dictionary, kind: String) -> void:
+	await _ensure_open()
+	var ok := await _verb(row["key"], row["name"], "Edit")
+	_check("ED %s: Edit pressed" % kind, ok)
+	await _ctx.wait(0.6)
+	_check("ED %s: Edit arms the Label tool" % kind, _app.armed_tool == "label", str(_app.armed_tool))
+	var fields := _entries(func(e): return e["class"] == "LineEdit" and str(e["text"]) == String(row["name"]))
+	_check("ED %s: the label's form shows its name in an editable field" % kind, not fields.is_empty())
+	await _shot("edit_%s" % kind)
+
+
+func _leg_delete_undo() -> void:
+	await _ensure_open()
+	var w = _lm()
+	var before: Array = _b.label_list()
+	var bkey := _key_named("LMV Hand B")
+	var ok := await _verb(bkey, "LMV Hand B", "Delete")
+	_check("D1 Delete pressed on a hand label", ok)
+	await _ctx.wait(0.4)
+	var cf := _confirm()
+	_check("D1 a confirm opens", cf != null, "")
+	if cf == null:
+		return
+	_info("D1 confirm text: " + cf.dialog_text)
+	await _shot("delete_confirm")
+	await _click(cf.get_ok_button())
+	await _ctx.wait(0.6)
+	var after: Array = _b.label_list()
+	var names_after := after.map(func(l): return String((l as Dictionary).get("text", (l as Dictionary).get("name", ""))))
+	_check("D2 Delete removes exactly that label", after.size() == before.size() - 1 and not names_after.has("LMV Hand B") \
+		and names_after.has("LMV Hand A") and names_after.has("LMV Hand C"), str(names_after))
+	var drawn := false
+	for lb in _app.viewport.overlay.get("_labels"):
+		drawn = drawn or String((lb as Dictionary).get("text", "")) == "LMV Hand B"
+	_check("D2 the map no longer draws it", not drawn)
+	_info("D2 status: " + (w.get("_status") as Label).text + " | undo target: " + _app.undo_target_label())
+	await _click(w.get("_undo_btn"))
+	await _ctx.wait(0.6)
+	var back: Array = _b.label_list()
+	var sig := func(arr: Array) -> String:
+		return str(arr.map(func(l): return [String((l as Dictionary).get("text", "")), float((l as Dictionary).get("x", 0.0)), float((l as Dictionary).get("y", 0.0))]))
+	_check("D3 one Undo restores it, at its index and point", back.size() == before.size() and sig.call(back) == sig.call(before), "%d vs %d" % [back.size(), before.size()])
+	drawn = false
+	for lb in _app.viewport.overlay.get("_labels"):
+		drawn = drawn or String((lb as Dictionary).get("text", "")) == "LMV Hand B"
+	_check("D3 the map draws it again after the window's Undo", drawn)
+	_check("D3 the list lists it again", _key_named("LMV Hand B") != "")
+
+
+func _leg_bulk() -> void:
+	await _ensure_open()
+	var w = _lm()
+	await DriveCtx.type_text(_ctx, w.get("_search"), "")
+	var undo0: String = _app.undo_target_label()
+	var drawn0: int = (_app.viewport.overlay.get("_labels") as Array).size()
+	await _click(w.get("_sel_all"))
+	await _frames(3)
+	var nsel: int = (w.get("_sel") as Dictionary).size()
+	var n: int = (_rows()["keys"] as PackedStringArray).size()
+	_check("B1 Select all shown selects every listed row", nsel == n, "%d of %d" % [nsel, n])
+	await _shot("bulk_selected")
+	var bh: Button = w.get("_b_hide")
+	await _click(bh)
+	await _ctx.wait(0.8)
+	var d := _rows()
+	var hid := 0
+	for f in (d["flags"] as PackedByteArray):
+		hid += 1 if (f & 1) != 0 else 0
+	_check("B2 bulk Hide (>= 200 rows) hides them all, none removed", hid == n and (d["keys"] as PackedStringArray).size() == n, "%d hidden of %d" % [hid, n])
+	var lab: String = _app.undo_target_label()
+	_check("B3 bulk Hide is ONE undo step named for the count", lab == "Hide %d labels" % n, lab)
+	var drawn1: int = (_app.viewport.overlay.get("_labels") as Array).size()
+	_check("B4 the map drops the hidden point labels", drawn1 < drawn0, "%d -> %d" % [drawn0, drawn1])
+	await _close_window()
+	await _shot("bulk_hidden_map")
+	await _ensure_open()
+	await _click(w.get("_undo_btn"))
+	await _ctx.wait(0.8)
+	d = _rows()
+	hid = 0
+	for f in (d["flags"] as PackedByteArray):
+		hid += 1 if (f & 1) != 0 else 0
+	_check("B5 one Undo shows all of them again", hid == 0, str(hid))
+	_check("B5 and the step under it is the one before", _app.undo_target_label() == undo0, "%s vs %s" % [_app.undo_target_label(), undo0])
+	var drawn2: int = (_app.viewport.overlay.get("_labels") as Array).size()
+	_check("B6 the map draws them again after the window's Undo", drawn2 == drawn0, "%d vs %d" % [drawn2, drawn0])
+	# clear selection
+	if (w.get("_sel") as Dictionary).size() > 0:
+		await _click(w.find_child("LmBulkClear", true, false))
+
+
+func _leg_mixed_delete(rows: Dictionary) -> void:
+	await _ensure_open()
+	var w = _lm()
+	await DriveCtx.type_text(_ctx, w.get("_search"), "LMV")
+	await _frames(3)
+	var hand_keys := []
+	for nm in ["LMV Hand A", "LMV Hand C"]:
+		hand_keys.append(_key_named(nm))
+	var first := true
+	for k in hand_keys:
+		var s: Control = w.slot_for_key(k)
+		if s != null:
+			await _click(s.get_node("Row/Select"))
+	# two generated rows by name search + ctrl-click their select boxes
+	var gen_keys := []
+	for kind in ["region", "lake"]:
+		if rows.has(kind):
+			var r: Dictionary = rows[kind]
+			var s := await _find_row(r["key"], r["name"])
+			if s != null:
+				await _click(s.get_node("Row/Select"))
+				gen_keys.append(r["key"])
+	var sel: Dictionary = w.get("_sel")
+	_check("M1 a mixed selection: 2 hand + %d generated" % gen_keys.size(), sel.size() == 2 + gen_keys.size(), str(sel.keys()))
+	await _click(w.get("_b_delete"))
+	await _ctx.wait(0.4)
+	var cf := _confirm()
+	_check("M2 a mixed Delete asks", cf != null)
+	if cf == null:
+		return
+	_check("M2 the confirm names the generated rows it leaves", cf.dialog_text.contains("%d generated label" % gen_keys.size()) and cf.dialog_text.contains("left alone"), cf.dialog_text)
+	await _shot("mixed_delete_confirm")
+	await _click(cf.get_ok_button())
+	await _ctx.wait(0.6)
+	var st: String = (w.get("_status") as Label).text
+	_check("M3 the status line reports the generated rows left", st.contains("%d generated label" % gen_keys.size()) and st.contains("left alone"), st)
+	var d := _rows()
+	var still := 0
+	for k in gen_keys:
+		still += 1 if _idx(d, k) >= 0 else 0
+	_check("M4 the generated rows are still listed", still == gen_keys.size())
+	_check("M4 the hand rows are gone", _key_named("LMV Hand A") == "" and _key_named("LMV Hand C") == "")
+	await _click(w.get("_undo_btn"))
+	await _ctx.wait(0.6)
+	_check("M5 one Undo restores both hand labels", _key_named("LMV Hand A") != "" and _key_named("LMV Hand C") != "")
+	await DriveCtx.type_text(_ctx, w.get("_search"), "")
+
+
+func _leg_reset(row: Dictionary) -> void:
+	await _ensure_open()
+	var w = _lm()
+	var k: String = row["key"]
+	await _verb(k, row["name"], "Hide")
+	var f := _flags(k)
+	_check("R1 Hide on a generated row marks it edited and hidden", (f & 3) == 3, str(f))
+	var s: Control = w.slot_for_key(k)
+	var rb: Button = s.get_node("Row/Acts/Reset") if s else null
+	_check("R1 its Reset is now enabled", rb != null and rb.is_visible_in_tree() and not rb.disabled)
+	var ok := await _verb(k, row["name"], "Reset")
+	_check("R2 Reset pressed", ok)
+	f = _flags(k)
+	_check("R2 Reset keeps the row, unedited and shown", f >= 0 and (f & 3) == 0, str(f))
+	# Delete is never offered on a generated row
+	s = w.slot_for_key(k)
+	_check("R3 a generated row shows no Delete", s != null and not (s.get_node("Row/Acts/Delete") as Button).is_visible_in_tree())
+	await DriveCtx.type_text(_ctx, w.get("_search"), "")
+
+
+func _leg_select_and_keys() -> void:
+	await _ensure_open()
+	var w = _lm()
+	await DriveCtx.type_text(_ctx, w.get("_search"), "")
+	var pool: Array = w.get("_pool")
+	var rows_vis: Array = []
+	for s in pool:
+		var fi: int = (s as Control).get_meta("flat", -1)
+		if (s as Control).visible and fi >= 0 and (w.get("_flat") as Array)[fi] is int:
+			rows_vis.append(s)
+	rows_vis.sort_custom(func(a, b): return a.position.y < b.position.y)
+	if rows_vis.size() < 5:
+		_check("S0 enough rows on screen to test selection", false, str(rows_vis.size()))
+		return
+	await _click(rows_vis[1].get_node("Row/Main"))
+	await _click(rows_vis[4].get_node("Row/Main"), true)
+	var sel: Dictionary = w.get("_sel")
+	_check("S1 click then Shift-click selects the 4 rows between, inclusive", sel.size() == 4, str(sel.size()))
+	await _click(rows_vis[2].get_node("Row/Main"), false, true)
+	_check("S2 Ctrl-click toggles one off", (w.get("_sel") as Dictionary).size() == 3)
+	await _shot("selection")
+	# keyboard: Down arrow / Delete key / Ctrl+A in the list
+	var before: Dictionary = (w.get("_sel") as Dictionary).duplicate()
+	await _key(KEY_DOWN)
+	await _key(KEY_DOWN)
+	var after: Dictionary = w.get("_sel")
+	if str(before.keys()) == str(after.keys()):
+		_gap("S3 keyboard: Down arrow does not move the row selection (no keyboard navigation in the list)")
+	else:
+		_info("S3 Down arrow moved the selection")
+	var focus = w.get_viewport().gui_get_focus_owner()
+	_info("S3 focus owner after the clicks: %s" % (str(focus.get_path()) if focus else "none"))
+	await _click(w.find_child("LmBulkClear", true, false))
+	# scroll with the wheel: sticky header, pool bound
+	var scroll: ScrollContainer = w.get("_scroll")
+	var at := DriveCtx.rect_of(scroll).get_center()
+	DriveCtx._motion(_ctx, at)
+	var maxpool := 0
+	for _k in 12:
+		await DriveCtx._button(_ctx, at, true, MOUSE_BUTTON_WHEEL_DOWN)
+		await DriveCtx._button(_ctx, at, false, MOUSE_BUTTON_WHEEL_DOWN)
+		await _frames(2)
+		maxpool = maxi(maxpool, int(w.probe_counts()["pool"]))
+	var sticky: Control = w.get("_sticky")
+	_check("S4 a wheel scroll moves the list and shows the sticky group header", scroll.scroll_vertical > 0 and sticky.visible, "scroll %d sticky %s" % [scroll.scroll_vertical, str(sticky.visible)])
+	_check("S5 the pool stays at most 60 row nodes", maxpool <= 60, str(maxpool))
+	await _shot("scrolled_sticky")
+	scroll.scroll_vertical = 0
+
+
+func _leg_min_size() -> void:
+	await _ensure_open()
+	var w = _lm()
+	# select a row so the bulk bar shows at its widest
+	var pool: Array = w.get("_pool")
+	for s in pool:
+		var fi: int = (s as Control).get_meta("flat", -1)
+		if (s as Control).visible and fi >= 0 and (w.get("_flat") as Array)[fi] is int:
+			await _click(s.get_node("Row/Main"))
+			break
+	var grip: Control = null
+	for c in w.get_ok_button().get_parent().get_children():
+		if c is Control and (c as Control).tooltip_text == "Drag to resize":
+			grip = c
+	_check("Z0 the window has a resize grip", grip != null)
+	if grip != null:
+		var g0 := DriveCtx.rect_of(grip).get_center()
+		DriveCtx._motion(_ctx, g0)
+		await _frames(2)
+		await DriveCtx._button(_ctx, g0, true)
+		for k in range(1, 11):
+			DriveCtx._motion(_ctx, g0 - Vector2(60, 40) * k)
+			await _frames(2)
+		await DriveCtx._button(_ctx, g0 - Vector2(600, 400), false)
+		await _ctx.wait(0.5)
+	_info("Z1 window after drag to the smallest: %s (min_size %s)" % [str(w.size), str(w.min_size)])
+	await _shot("min_size")
+	var wr := _win_rect()
+	var outside := []
+	for nm in ["LmUndo", "LmBulkHide", "LmBulkShow", "LmBulkReset", "LmBulkDelete", "LmBulkClear", "LmCount", "LmCollapseAll"]:
+		var c: Control = w.find_child(nm, true, false)
+		if c == null or not c.is_visible_in_tree():
+			continue
+		var r: Rect2 = c.get_screen_transform() * Rect2(Vector2.ZERO, c.size)
+		if not wr.grow(1).encloses(r):
+			outside.append("%s %s" % [nm, str(r)])
+	_check("Z2 at the smallest size every footer, head and bulk control lies inside the window", outside.is_empty(), "window %s; %s" % [str(wr), str(outside)])
+	var cm: Vector2 = w.get_contents_minimum_size()
+	_info("Z2 contents minimum %s vs window %s" % [str(cm), str(w.size)])
+	await _click(w.find_child("LmBulkClear", true, false))
+	w.size = Vector2i(1180, 760)
+	w.popup_centered()
+
+
+func _leg_glow_and_export(row: Dictionary) -> void:
+	# select via Locate, close, then compare the map with and without the selection; then an export copy
+	await _ensure_open()
+	await _verb(row["key"], row["name"], "Locate")
+	await _close_window()
+	var p := _grid_canvas(float(row["x"]), float(row["y"]))
+	var box := Rect2(p - Vector2(170, 50), Vector2(340, 100))
+	var A := await _shot("glow_on")
+	var ov = _app.viewport.overlay
+	var keep: PackedStringArray = ov.get("_sel_label_keys")
+	ov.set_selected_labels(PackedStringArray())
+	var B := await _shot("glow_off_control")
+	var dg := _diff(A, B, box)
+	_check("G1 the located label glows on the map (selection on vs off differs near it)", dg > 20, "%d px" % dg)
+	ov.set_selected_labels(keep)
+	await _frames(3)
+	# export copy: no glow, no hidden label
+	var EO = load("res://shell/export_overlay.gd")
+	var eo = EO.new()
+	_app.add_child(eo)
+	var g: Vector2i = _b.grid_size()
+	var why: String = eo.setup(ov, g.x, g.y, {"labels": true, "settlements": true})
+	_check("X0 an export overlay copy builds", why == "", why)
+	if why == "":
+		_check("X1 the export copy holds no selection (no glow)", (eo.overlay.get("_sel_label_keys") as PackedStringArray).is_empty())
+		var hidden_in := 0
+		var d := _rows()
+		var hk := {}
+		for i in (d["keys"] as PackedStringArray).size():
+			if ((d["flags"] as PackedByteArray)[i] & 1) != 0:
+				hk[String((d["text"] as PackedStringArray)[i])] = true
+		for lb in eo.overlay.get("_labels"):
+			hidden_in += 1 if hk.has(String((lb as Dictionary).get("text", ""))) else 0
+		_check("X2 the export copy draws no hidden label", hidden_in == 0, "%d of %d hidden names present" % [hidden_in, hk.size()])
+		# pixels: render the tile around the selected label with the copy as built, then with the glow forced on
+		var lay: Dictionary = eo.get("_layout")
+		var s: Vector2 = lay["scale"]
+		var o: Vector2 = lay["origin"]
+		var local: Vector2 = ov.displayed_rect().position + Vector2(float(row["x"]) / g.x, float(row["y"]) / g.y) * ov.displayed_rect().size
+		var ep := local * s + o
+		var tx := clampi(int(ep.x) - 256, 0, g.x - 512)
+		var ty := clampi(int(ep.y) - 128, 0, g.y - 256)
+		var t0: PackedByteArray = await eo.render_tile(tx, ty, 512, 256)
+		eo.overlay.set_selected_labels(keep)
+		var t1: PackedByteArray = await eo.render_tile(tx, ty, 512, 256)
+		var nd := 0
+		if t0.size() == t1.size():
+			for i in range(0, t0.size(), 4):
+				if absi(t0[i] - t1[i]) + absi(t0[i + 1] - t1[i + 1]) + absi(t0[i + 2] - t1[i + 2]) > 30:
+					nd += 1
+		_check("X3 positive control: forcing the glow onto the export copy changes its tile", nd > 20, "%d px (tile %d,%d)" % [nd, tx, ty])
+		if t0.size() > 0:
+			Image.create_from_data(512, 256, false, Image.FORMAT_RGBA8, t0).save_png("%s/%s_export_tile_noglow.png" % [_shots, _mode])
+			Image.create_from_data(512, 256, false, Image.FORMAT_RGBA8, t1).save_png("%s/%s_export_tile_forcedglow.png" % [_shots, _mode])
+	eo.queue_free()
+
+
+func _leg_save_reload() -> void:
+	await _ensure_open()
+	var w = _lm()
+	# hide hand label A and a region row through the window
+	var ka := _key_named("LMV Hand A")
+	await _verb(ka, "LMV Hand A", "Hide")
+	var region := ""
+	var rname := ""
+	var d := _rows()
+	for i in (d["keys"] as PackedStringArray).size():
+		if _kind_of(d, i) == "region" and (d["text"] as PackedStringArray).count((d["text"] as PackedStringArray)[i]) == 1:
+			region = (d["keys"] as PackedStringArray)[i]
+			rname = (d["text"] as PackedStringArray)[i]
+			break
+	await _verb(region, rname, "Hide")
+	await DriveCtx.type_text(_ctx, w.get("_search"), "")
+	await _close_window()
+	var dir := _env("LMV_SAVE", "")
+	var path := dir + "/lmv_hidden.ctl"
+	_app._write_project(path)
+	await _ctx.wait(1.0)
+	_check("V1 the world saved", FileAccess.file_exists(path), path)
+	var ok: bool = await _app.open_project_busy(path)
+	await _wait_world()
+	_check("V2 the saved world reopened", ok)
+	_check("V3 the hand label is still hidden after a reopen", (_flags(_key_named("LMV Hand A")) & 1) != 0, str(_flags(_key_named("LMV Hand A"))))
+	_check("V3 the region is still hidden after a reopen", (_flags(region) & 1) != 0, "%s %d" % [region, _flags(region)])
+	var drawn := false
+	for lb in _app.viewport.overlay.get("_labels"):
+		drawn = drawn or String((lb as Dictionary).get("text", "")) == "LMV Hand A"
+	_check("V4 the reopened map does not draw the hidden hand label", not drawn)
+	_info("V saved to %s" % path)
+
+
+func _leg_timing_5000() -> void:
+	var g: Vector2i = _b.grid_size()
+	var have: int = (_rows()["keys"] as PackedStringArray).size()
+	var k := 0
+	while have + k < 5000:
+		_b.world_gen.label_create(float((k * 37) % g.x) + 0.5, float((k * 53) % g.y) + 0.5, "Synth %04d" % k)
+		k += 1
+	_b.world_gen.label_select(-1)
+	_app.viewport.refresh_annotations()
+	await _ctx.wait(1.0)
+	var w = _lm()
+	var opens := []
+	for _i in 7:
+		if w != null and w.visible:
+			w.hide()
+			await _frames(2)
+		var t0 := Time.get_ticks_usec()
+		_app.open_label_manager()
+		opens.append((Time.get_ticks_usec() - t0) / 1000.0)
+		await _frames(3)
+		w = _lm()
+	opens.sort()
+	_check("T1 %d rows open in at most 150 ms (median of 7)" % (have + k), opens[3] <= 150.0, "%.1f ms (%.1f..%.1f)" % [opens[3], opens[0], opens[6]])
+	var scroll: ScrollContainer = w.get("_scroll")
+	var at := DriveCtx.rect_of(scroll).get_center()
+	DriveCtx._motion(_ctx, at)
+	var binds := []
+	var maxpool := 0
+	for _i in 7:
+		await DriveCtx._button(_ctx, at, true, MOUSE_BUTTON_WHEEL_DOWN)
+		await DriveCtx._button(_ctx, at, false, MOUSE_BUTTON_WHEEL_DOWN)
+		await _frames(2)
+		binds.append(float(w.last_bind_ms))
+		maxpool = maxi(maxpool, int(w.probe_counts()["pool"]))
+	binds.sort()
+	_check("T2 a scroll step re-binds in at most 8 ms (median of 7)", binds[3] <= 8.0, "%.2f ms (%.2f..%.2f)" % [binds[3], binds[0], binds[6]])
+	_check("T3 at most 60 row nodes at 5000 rows", maxpool <= 60, str(maxpool))
+	# a big scroll jump to the end
+	scroll.scroll_vertical = int(scroll.get_v_scroll_bar().max_value)
+	await _frames(3)
+	_check("T4 at the end of the list the pool still holds at most 60", int(w.probe_counts()["pool"]) <= 60, str(w.probe_counts()))
+	await _shot("t_5000_end")
+
+
+# ------------------------------------------------------------------------------------------------- forms
+
+func _leg_form() -> void:
+	var w = null
+	if _mode == "scale":
+		_app.open_label_manager()
+		await _ctx.wait(0.8)
+		_info("F1 scale: opened through app.open_label_manager() (the menu clicks are verified at 100 %)")
+	else:
+		await _shot("before_menu")
+		var ok := await _open_from_menu()
+		_check("F1 %s: the menu opens the Label manager" % _form_name(), ok)
+		if not ok:
+			await _shot("menu_attempt")
+			var rows_seen := _entries(func(e): return str(e["text"]).to_lower().contains("label"))
+			_info("F1 %s: controls whose text says label after the attempt: %s" % [_form_name(), str(rows_seen.map(func(e): return str(e["text"])))])
+			await _key(KEY_ESCAPE)
+			await _ctx.wait(0.4)
+			_app.open_label_manager()
+			await _ctx.wait(0.8)
+			_info("F1 %s: opened through app.open_label_manager() to examine the form" % _form_name())
+	w = _lm()
+	if w == null:
+		return
+	await _ctx.wait(0.6)
+	await _shot("open")
+	var screen: Vector2 = _app.get_viewport().get_visible_rect().size
+	var wr := _win_rect()
+	_info("F %s: screen %s window %s exclusive %s row_h %s phone %s tablet %s" % [_form_name(), str(screen), str(wr), str(w.exclusive),
+		str(w.get("_row_h")), str(_app.is_phone()), str(DccTheme.is_tablet())])
+	_check("F2 %s: the window lies on the screen" % _form_name(), Rect2(Vector2.ZERO, screen).grow(1).encloses(wr), "window %s screen %s" % [str(wr), str(screen)])
+	# every visible button and check inside the window: laid size on both axes (touch floor 44 dp on tablet/phone)
+	var small := []
+	var off := []
+	var nbtn := 0
+	for c in w.find_children("*", "BaseButton", true, false):
+		var b := c as BaseButton
+		if not b.is_visible_in_tree():
+			continue
+		nbtn += 1
+		var r: Rect2 = b.get_screen_transform() * Rect2(Vector2.ZERO, b.size)
+		if r.size.x < 43.5 or r.size.y < 43.5:
+			if small.size() < 12:
+				small.append("%s '%s' %.0fx%.0f" % [b.name, b.get("text") if "text" in b else "", r.size.x, r.size.y])
+		var sc_anc: Node = b.get_parent()
+		var clipped := false
+		while sc_anc != null and sc_anc != w:
+			if sc_anc is ScrollContainer:
+				var sr: Rect2 = (sc_anc as Control).get_screen_transform() * Rect2(Vector2.ZERO, (sc_anc as Control).size)
+				clipped = not sr.encloses(r)
+				break
+			sc_anc = sc_anc.get_parent()
+		if clipped:
+			continue
+		if not wr.grow(1).encloses(r) or not Rect2(Vector2.ZERO, screen).grow(1).encloses(r):
+			if off.size() < 12:
+				off.append("%s %s" % [b.name, str(r)])
+	_info("F %s: %d visible buttons" % [_form_name(), nbtn])
+	if small.is_empty():
+		_ctx.log("ok    F3 %s: every visible button is at least 44 x 44" % _form_name())
+	else:
+		_gap("F3 %s: buttons under the 44 dp floor (LM-4): %s" % [_form_name(), str(small)])
+	_check("F4 %s: no button lies off the window or the screen" % _form_name(), off.is_empty(), str(off))
+	# horizontal overflow of the content
+	var cm: Vector2 = w.get_contents_minimum_size()
+	_info("F %s: contents minimum %s" % [_form_name(), str(cm)])
+	var name_lbls := 0
+	var name_zero := 0
+	for s in (w.get("_pool") as Array):
+		if (s as Control).visible:
+			var nm: Label = (s as Control).get_node("Row/Main").get_child(0).get_node("Name")
+			if nm.is_visible_in_tree():
+				name_lbls += 1
+				name_zero += 1 if nm.size.x < 40.0 else 0
+	_check("F5 %s: every listed row leaves room for its name (>= 40 px)" % _form_name(), name_zero == 0, "%d of %d names narrower than 40 px" % [name_zero, name_lbls])
+	# F7: a row's text fits its fixed height (text size 150 % grows the labels, not the pitch)
+	var tall := []
+	var rh: float = float(w.get("_row_h"))
+	for s in (w.get("_pool") as Array):
+		if (s as Control).visible and (s as Control).has_node("Row/Main"):
+			var mn: Control = (s as Control).get_node("Row/Main")
+			var need: float = mn.get_combined_minimum_size().y
+			if need > rh + 0.5 and tall.size() < 5:
+				tall.append("%.0f > %.0f" % [need, rh])
+	_check("F7 %s: every row's name and second line fit the row height" % _form_name(), tall.is_empty(), str(tall))
+	# F8: the filter column's three SHOW toggles reachable (scrolled into view) and the footer inside the window
+	var foot_out := []
+	for nm in ["LmUndo"]:
+		var c: Control = w.find_child(nm, true, false)
+		if c != null and c.is_visible_in_tree():
+			var r2: Rect2 = c.get_screen_transform() * Rect2(Vector2.ZERO, c.size)
+			if not wr.grow(1).encloses(r2) or not Rect2(Vector2.ZERO, screen).grow(1).encloses(r2):
+				foot_out.append("%s %s" % [nm, str(r2)])
+	var okb: Button = w.get_ok_button()
+	var ro: Rect2 = okb.get_screen_transform() * Rect2(Vector2.ZERO, okb.size)
+	if not Rect2(Vector2.ZERO, screen).grow(1).encloses(ro):
+		foot_out.append("Close %s" % str(ro))
+	_check("F8 %s: the footer (Undo, Close) is on the screen" % _form_name(), foot_out.is_empty(), str(foot_out))
+	# Locate from this form
+	var rows := _pick_rows()
+	if rows.has("region"):
+		var r: Dictionary = rows["region"]
+		var okl := await _verb(r["key"], r["name"], "Locate")
+		_check("F6 %s: Locate pressed" % _form_name(), okl)
+		await _frames(4)
+		var p := _grid_canvas(float(r["x"]), float(r["y"]))
+		_info("F6 %s: located anchor %s; window %s covers it: %s; window still open: %s" % [_form_name(), str(p), str(_win_rect()), str(_win_rect().has_point(p)), str(w.visible)])
+		await _shot("located")
+	# the CARTO dock door on this form
+	await _close_window()
+
+
+func _form_name() -> String:
+	if _app.is_phone():
+		return "phone"
+	return "tablet" if DccTheme.is_tablet() else "desktop"
+
+
+# ------------------------------------------------------------------------------------------------- runs
+
+func run(ctx) -> void:
+	_ctx = ctx
+	_app = ctx.get_scene_root()
+	_b = _app.bridge
+	_shots = _env("LMV_SHOTS", "")
+	_mode = _env("LMV_MODE", "desktop")
+	_info("mode %s form phone=%s tablet=%s root scale %.2f text size %.2f ui scale %.2f" % [_mode, str(_app.is_phone()), str(DccTheme.is_tablet()),
+		_app.get_tree().root.content_scale_factor, DccSettings.text_size(), DccSettings.ui_scale()])
+	if _mode == "phonemenu":
+		await _run_phonemenu()
+		_ctx.log("RESULT %s checks=%d fails=%d" % [_mode, _n, _fails])
+		return
+	if _mode == "export":
+		await _run_export()
+		_ctx.log("RESULT %s checks=%d fails=%d" % [_mode, _n, _fails])
+		return
+	if _mode == "extra":
+		await _run_extra()
+		_ctx.log("RESULT %s checks=%d fails=%d" % [_mode, _n, _fails])
+		return
+	if _mode == "oldsave":
+		await _run_oldsave()
+		_ctx.log("RESULT %s checks=%d fails=%d" % [_mode, _n, _fails])
+		return
+	await _new_world()
+	if not _b.has_world:
+		_ctx.log("RESULT %s checks=%d fails=%d (no world)" % [_mode, _n, _fails + 1])
+		_fails += 1
+		return
+	await _add_hand_labels()
+	_contract("world")
+	if _mode == "scale":
+		DccSettings.set_ui_scale(1.5)
+		DccSettings.set_text_size(1.5)
+		var sh = _app
+		if sh.has_method("ui_scale_changed"):
+			sh.ui_scale_changed()
+		if sh.has_method("apply_text_size"):
+			sh.apply_text_size()
+		await _ctx.wait(1.5)
+		_info("scale applied live: root scale %.2f text %.2f ui %.2f visible %s" % [_app.get_tree().root.content_scale_factor, DccSettings.text_size(), DccSettings.ui_scale(), str(_app.get_viewport().get_visible_rect().size)])
+	if _mode == "form" or _mode == "scale":
+		await _leg_form()
+		if _mode == "scale":
+			_app.open_label_manager()
+			await _ctx.wait(0.8)
+			await _shot("open_again")
+			DccSettings.set_ui_scale(1.0)
+			DccSettings.set_text_size(1.0)
+		_ctx.log("RESULT %s checks=%d fails=%d" % [_mode, _n, _fails])
+		return
+	await _leg_entry_points()
+	await _leg_counts()
+	var rows := _pick_rows()
+	_info("picked: %s" % str(rows))
+	for kind in ["continental", "region", "settlement", "lake", "river", "range", "landmark", "hand"]:
+		if rows.has(kind):
+			var r: Dictionary = rows[kind]
+			await _leg_kind(kind, r["key"], r["name"], float(r["x"]), float(r["y"]))
+		else:
+			_gap("no %s row on this world to test" % kind)
+	if rows.has("region"):
+		await _leg_edit(rows["region"], "region")
+	if rows.has("hand"):
+		await _leg_edit(rows["hand"], "hand")
+	await _leg_delete_undo()
+	if rows.has("lake"):
+		await _leg_reset(rows["lake"])
+	elif rows.has("landmark"):
+		await _leg_reset(rows["landmark"])
+	await _leg_mixed_delete(rows)
+	await _leg_bulk()
+	await _leg_select_and_keys()
+	await _leg_min_size()
+	if rows.has("region"):
+		await _leg_glow_and_export(rows["region"])
+	await _leg_save_reload()
+	await _leg_timing_5000()
+	_ctx.log("RESULT %s checks=%d fails=%d" % [_mode, _n, _fails])
+
+
+func _run_extra() -> void:
+	await _new_world()
+	if not _b.has_world:
+		_fails += 1
+		return
+	await _add_hand_labels()
+	# E1: every kind again, each Locate started from the fit view (the desktop run inherits each Locate's zoom)
+	var rows0 := _pick_rows()
+	for kind in ["continental", "region", "settlement", "lake", "river", "range", "landmark", "hand"]:
+		if rows0.has(kind):
+			var r0: Dictionary = rows0[kind]
+			await _close_window()
+			_app.viewport.reset_view()
+			await _frames(4)
+			_info("E1 %s from the fit view, zoom %.2f" % [kind, _app.viewport.zoom()])
+			await _leg_kind(kind, r0["key"], r0["name"], float(r0["x"]), float(r0["y"]))
+	# E2: Locate twice in a row on two different rows: does the second start from the first's zoom?
+	if rows0.has("settlement") and rows0.has("continental"):
+		await _close_window()
+		_app.viewport.reset_view()
+		await _frames(4)
+		await _ensure_open()
+		await _verb(rows0["settlement"]["key"], rows0["settlement"]["name"], "Locate")
+		var za: float = _app.viewport.zoom()
+		await _verb(rows0["continental"]["key"], rows0["continental"]["name"], "Locate")
+		var zb: float = _app.viewport.zoom()
+		var und: PackedStringArray = _app.viewport.overlay.undrawn_label_keys()
+		_info("E2 Locate settlement -> zoom %.2f, then Locate continent -> zoom %.2f; continent drawn: %s" % [za, zb, str(not und.has(rows0["continental"]["key"]))])
+		_check("E2 a continent Located after a settlement Locate is drawn", not und.has(rows0["continental"]["key"]), "zoom %.2f" % zb)
+		await _close_window()
+		await _shot("e2_continent_after_settlement")
+	# E3: glow and export from the fit view
+	if rows0.has("region"):
+		await _close_window()
+		_app.viewport.reset_view()
+		await _frames(4)
+		await _leg_glow_and_export(rows0["region"])
+	# E4: resize to the minimum with a real drag (motion events carry the button mask and the relative move)
+	await _ensure_open()
+	var w0 = _lm()
+	var grip: Control = null
+	for c in w0.get_ok_button().get_parent().get_children():
+		if c is Control and (c as Control).tooltip_text == "Drag to resize":
+			grip = c
+	if grip != null:
+		var g0 := DriveCtx.rect_of(grip).get_center()
+		DriveCtx._motion(_ctx, g0)
+		await _frames(2)
+		await DriveCtx._button(_ctx, g0, true)
+		var at := g0
+		for k in 20:
+			var m := InputEventMouseMotion.new()
+			m.relative = Vector2(-40, -30)
+			at += m.relative
+			m.position = at
+			m.global_position = at
+			m.button_mask = MOUSE_BUTTON_MASK_LEFT
+			_ctx.get_scene_root().get_viewport().push_input(m)
+			await _frames(2)
+		await DriveCtx._button(_ctx, at, false)
+		await _ctx.wait(0.5)
+		_info("E4 window after a real drag to the smallest: %s (min_size %s)" % [str(w0.size), str(w0.min_size)])
+		await _shot("min_size_real_drag")
+		var wr := _win_rect()
+		var outside := []
+		for nm in ["LmUndo", "LmBulkHide", "LmBulkShow", "LmBulkReset", "LmBulkDelete", "LmBulkClear", "LmCount", "LmCollapseAll"]:
+			var c2: Control = w0.find_child(nm, true, false)
+			if c2 == null or not c2.is_visible_in_tree():
+				continue
+			var r2: Rect2 = c2.get_screen_transform() * Rect2(Vector2.ZERO, c2.size)
+			if not wr.grow(1).encloses(r2):
+				outside.append("%s %s" % [nm, str(r2)])
+		_check("E4 at the smallest size every footer, head and bulk control lies inside the window", outside.is_empty(), "window %s; %s" % [str(wr), str(outside)])
+		_check("E4 the drag reached a size below the default 1180x760", w0.size.x < 1180 and w0.size.y < 760, str(w0.size))
+		w0.size = Vector2i(1180, 760)
+		w0.popup_centered()
+	# E5: counts, search, chips and group by faction, then select-all and the 200-row bulk Hide, each from a clear search
+	# (the desktop run's context-card popup stayed open and took these clicks; its search box was left filled)
+	await _ensure_open()
+	var se: LineEdit = _lm().get("_search")
+	se.text = ""
+	se.text_changed.emit("")
+	await _frames(3)
+	await _leg_counts()
+	se.text = ""
+	se.text_changed.emit("")
+	await _frames(3)
+	await _leg_bulk()
+	await _ensure_open()
+	se.text = ""
+	se.text_changed.emit("")
+	await _frames(3)
+	await _leg_select_and_keys()
+	var d := _rows()
+	var keys: PackedStringArray = d["keys"]
+	var t: PackedStringArray = d["text"]
+	var xs: PackedFloat64Array = d["x"]
+	var ys: PackedFloat64Array = d["y"]
+	var gx: float = _b.grid_size().x
+	var gy: float = _b.grid_size().y
+	var drawn_keys := {}
+	for r in _b.labels_render_list():
+		if (r as Dictionary).has("key"):
+			drawn_keys[String(r["key"])] = true
+	var pin_only := 0
+	var pick := -1
+	for i in keys.size():
+		if _kind_of(d, i) == "settlement" and not drawn_keys.has(keys[i]):
+			pin_only += 1
+			if pick < 0 and t.count(t[i]) == 1 and xs[i] > gx * 0.2 and xs[i] < gx * 0.8 and ys[i] > gy * 0.2 and ys[i] < gy * 0.8:
+				pick = i
+	_info("X settlement rows not in the generated run (pin-name rows): %d" % pin_only)
+	if pick >= 0:
+		_app.viewport.reset_view()
+		await _frames(4)
+		await _leg_kind("settlement_pin", keys[pick], t[pick], xs[pick], ys[pick])
+	else:
+		_gap("no pin-only settlement row away from the edges")
+	# a river from the fit view: the longest-named river row near the middle
+	var best := -1
+	for i in keys.size():
+		if _kind_of(d, i) == "river" and t.count(t[i]) == 1 and xs[i] > gx * 0.2 and xs[i] < gx * 0.8:
+			best = i
+			break
+	if best >= 0:
+		_app.viewport.reset_view()
+		await _frames(4)
+		await _leg_kind("river_fromfit", keys[best], t[best], xs[best], ys[best])
+	# a lake and a range from the fit view
+	for kind in ["lake", "range"]:
+		var r := -1
+		for i in keys.size():
+			if _kind_of(d, i) == kind and t.count(t[i]) == 1:
+				r = i
+				break
+		if r >= 0:
+			_app.viewport.reset_view()
+			await _frames(4)
+			await _leg_kind(kind + "_fromfit", keys[r], t[r], xs[r], ys[r])
+	# Ctrl+Z with the window open after a window Hide: does the list follow?
+	await _ensure_open()
+	var w = _lm()
+	var hk := _key_named("LMV Hand C")
+	await _verb(hk, "LMV Hand C", "Hide")
+	_check("U1 window Hide set the hand label hidden", (_flags(hk) & 1) != 0)
+	_app.undo_last()   # Edit > Undo's single entry point (Ctrl+Z routes here)
+	await _ctx.wait(0.6)
+	var wi: int = (w.get("_keys") as PackedStringArray).find(hk)
+	var wf: int = int((w.get("_flags") as PackedByteArray)[wi]) if wi >= 0 else -1
+	_check("U2 after Edit > Undo the open window's row reads shown again", wi >= 0 and (wf & 1) == 0, "window flags %d engine %d" % [wf, _flags(hk)])
+	# Locate on a hidden row says so
+	await _verb(hk, "LMV Hand C", "Hide")
+	await _verb(hk, "LMV Hand C", "Locate")
+	var st: String = (w.get("_status") as Label).text
+	_check("H1 Locate on a hidden row says it is hidden", st.contains("hidden"), st)
+	await _verb(hk, "LMV Hand C", "Show")
+	# Hide pressed while the world regenerates
+	var rk := ""
+	var rn := ""
+	for i in keys.size():
+		if _kind_of(d, i) == "region" and t.count(t[i]) == 1:
+			rk = keys[i]
+			rn = t[i]
+			break
+	var s := await _find_row(rk, rn)
+	_b.generate({"seed": 777, "width_km": 1200.0, "grid_w": 1024, "grid_h": 656, "archetype": "", "villages": true, "sea_level": 0.42}, true)
+	await _frames(2)
+	if _b.generating and s != null:
+		var hb: Button = s.get_node("Row/Acts/Hide")
+		await _click(hb)
+		await _frames(2)
+		var st2: String = (w.get("_status") as Label).text
+		_info("G during generation: status after Hide = '%s' (engine refused: generating=%s)" % [st2, str(_b.generating)])
+		_check("G1 a Hide refused while generating is not reported as done", not st2.begins_with("Hidden:"), st2)
+		await _shot("hide_while_generating")
+	else:
+		_info("G could not press Hide while generating (generating=%s, slot=%s)" % [str(_b.generating), str(s)])
+	while _b.generating:
+		await _ctx.wait(0.5)
+	await _ctx.wait(2.0)
+
+
+func _export_names(eo) -> Dictionary:
+	var out := {}
+	for lb in eo.overlay.get("_labels"):
+		out[String((lb as Dictionary).get("text", ""))] = true
+	return out
+
+
+func _export_tile_at(eo, x: float, y: float) -> PackedByteArray:
+	var ov = _app.viewport.overlay
+	var g: Vector2i = _b.grid_size()
+	var lay: Dictionary = eo.get("_layout")
+	var s: Vector2 = lay["scale"]
+	var o: Vector2 = lay["origin"]
+	var dr: Rect2 = eo.overlay.displayed_rect()   # the COPY's own local space (its size is the export layout's)
+	var local: Vector2 = dr.position + Vector2(x / g.x, y / g.y) * dr.size
+	var ep := local * s + o
+	var tx := clampi(int(ep.x) - 256, 0, g.x - 512)
+	var ty := clampi(int(ep.y) - 128, 0, g.y - 256)
+	_info("XT tile for grid (%.1f, %.1f): export px %s, tile at %d,%d" % [x, y, str(ep), tx, ty])
+	return await eo.render_tile(tx, ty, 512, 256)
+
+
+func _tile_diff(a: PackedByteArray, b: PackedByteArray) -> int:
+	if a.size() != b.size() or a.is_empty():
+		return -1
+	var nd := 0
+	for i in range(0, a.size(), 4):
+		if absi(a[i] - b[i]) + absi(a[i + 1] - b[i + 1]) + absi(a[i + 2] - b[i + 2]) + absi(a[i + 3] - b[i + 3]) > 30:
+			nd += 1
+	return nd
+
+
+func _new_export():
+	var eo = load("res://shell/export_overlay.gd").new()
+	_app.add_child(eo)
+	var g: Vector2i = _b.grid_size()
+	var why: String = eo.setup(_app.viewport.overlay, g.x, g.y, {"labels": true, "settlements": true})
+	_check("XE export overlay copy builds", why == "", why)
+	return eo
+
+
+func _run_export() -> void:
+	await _new_world()
+	if not _b.has_world:
+		_fails += 1
+		return
+	await _add_hand_labels()
+	var rows := _pick_rows()
+	# EX0: Edit pressed while the WORLD dock is the one showing
+	var active = _app.get("_active_ws") if "_active_ws" in _app else null
+	_info("EX0 armed before Edit: %s" % str(_app.armed_tool))
+	await _ensure_open()
+	await _verb(rows["region"]["key"], rows["region"]["name"], "Edit")
+	await _ctx.wait(0.8)
+	var fields := _entries(func(e): return e["class"] == "LineEdit" and str(e["text"]) == String(rows["region"]["name"]) and not str(e["path"]).contains("LmSearch"))
+	_check("EX0 Edit from a fresh world (WORLD dock) brings the label's form into view", not fields.is_empty(), "%d fields" % fields.size())
+	await _shot("edit_from_world_dock")
+	await _close_window()
+	_app.viewport.reset_view()
+	await _frames(4)
+	# pick a pin-only settlement row (its name drawn by the pin)
+	var d := _rows()
+	var keys: PackedStringArray = d["keys"]
+	var tx: PackedStringArray = d["text"]
+	var xs: PackedFloat64Array = d["x"]
+	var ys: PackedFloat64Array = d["y"]
+	var drawn_keys := {}
+	for r in _b.labels_render_list():
+		if (r as Dictionary).has("key"):
+			drawn_keys[String(r["key"])] = true
+	var pin := -1
+	var g: Vector2i = _b.grid_size()
+	for i in keys.size():
+		if _kind_of(d, i) == "settlement" and not drawn_keys.has(keys[i]) and tx.count(tx[i]) == 1 and xs[i] > 300 and xs[i] < g.x - 300 and ys[i] > 150 and ys[i] < g.y - 150:
+			pin = i
+			break
+	var reg: Dictionary = rows["region"]
+	var hand_b := _key_named("LMV Hand B")
+	# shown baseline export tiles
+	var eo0 = _new_export()
+	var names0 := _export_names(eo0)
+	_check("XE0 positive control: the region and hand label are in the export copy when shown", names0.has(String(reg["name"])) and names0.has("LMV Hand B"))
+	var t_reg0: PackedByteArray = await _export_tile_at(eo0, float(reg["x"]), float(reg["y"]))
+	var t_pin0 := PackedByteArray()
+	if pin >= 0:
+		t_pin0 = await _export_tile_at(eo0, xs[pin], ys[pin])
+	if t_reg0.size() > 0:
+		Image.create_from_data(512, 256, false, Image.FORMAT_RGBA8, t_reg0).save_png("%s/%s_tile_region_shown.png" % [_shots, _mode])
+	eo0.queue_free()
+	# hide them in the window
+	await _ensure_open()
+	await _verb(reg["key"], reg["name"], "Hide")
+	await _verb(hand_b, "LMV Hand B", "Hide")
+	if pin >= 0:
+		await _verb(keys[pin], tx[pin], "Hide")
+	await _close_window()
+	await _frames(4)
+	var eo1 = _new_export()
+	var names1 := _export_names(eo1)
+	_check("XE1 a hidden region is not in the export copy's labels", not names1.has(String(reg["name"])))
+	_check("XE1 a hidden hand label is not in the export copy's labels", not names1.has("LMV Hand B"))
+	var t_reg1: PackedByteArray = await _export_tile_at(eo1, float(reg["x"]), float(reg["y"]))
+	var dr := _tile_diff(t_reg0, t_reg1)
+	_check("XE2 the export tile loses the hidden region's name (shown vs hidden tiles differ)", dr > 20, "%d px" % dr)
+	if t_reg1.size() > 0:
+		Image.create_from_data(512, 256, false, Image.FORMAT_RGBA8, t_reg1).save_png("%s/%s_tile_region_hidden.png" % [_shots, _mode])
+	if pin >= 0:
+		var t_pin1: PackedByteArray = await _export_tile_at(eo1, xs[pin], ys[pin])
+		var dp := _tile_diff(t_pin0, t_pin1)
+		_check("XE3 the export tile loses a hidden settlement's pin name '%s'" % tx[pin], dp > 10, "%d px" % dp)
+		Image.create_from_data(512, 256, false, Image.FORMAT_RGBA8, t_pin0).save_png("%s/%s_tile_pin_shown.png" % [_shots, _mode])
+		Image.create_from_data(512, 256, false, Image.FORMAT_RGBA8, t_pin1).save_png("%s/%s_tile_pin_hidden.png" % [_shots, _mode])
+	else:
+		_gap("XE3 no pin-only settlement row away from the edges")
+	# the glow: select via Locate, then an export copy
+	await _ensure_open()
+	var lk := ""
+	var ln := ""
+	for i in keys.size():
+		if _kind_of(d, i) == "continental" and tx.count(tx[i]) == 1:
+			lk = keys[i]
+			ln = tx[i]
+			break
+	if lk != "":
+		await _verb(lk, ln, "Locate")
+		await _close_window()
+		_check("XE4 the located continent is selected on the live map", _sel_has(lk))
+		var eo2 = _new_export()
+		_check("XE4 the export copy holds no selection", (eo2.overlay.get("_sel_label_keys") as PackedStringArray).is_empty())
+		eo2.queue_free()
+	eo1.queue_free()
+
+
+func get_node_or_null_abs(path: String) -> Node:
+	return _ctx.get_scene_root().get_tree().root.get_node_or_null(NodePath(path))
+
+
+func _run_phonemenu() -> void:
+	await _new_world()
+	if not _b.has_world:
+		_fails += 1
+		return
+	await _ctx.wait(1.0)
+	var tabs := _entries(func(e): return str(e["text"]) == "MENU")
+	tabs.sort_custom(func(a, b): return a["rect"][1] > b["rect"][1])
+	_info("PM MENU tabs found: %d %s" % [tabs.size(), str(tabs.map(func(e): return str(e["rect"])))])
+	if tabs.is_empty():
+		_fails += 1
+		return
+	await DriveCtx._click_text(_ctx, tabs[0])
+	await _frames(20)
+	await _shot("pm_1_menu")
+	var rec := _entries(func(e): return str(e["text"]).strip_edges() == "Records")
+	_info("PM 'Records' rows: %s" % str(rec.map(func(e): return "%s %s" % [str(e["class"]), str(e["rect"])])))
+	if rec.is_empty():
+		_check("PM the phone MENU lists Records", false)
+		return
+	rec.sort_custom(func(a, b): return a["rect"][1] < b["rect"][1])
+	await DriveCtx._click_text(_ctx, rec[rec.size() - 1])
+	await _frames(20)
+	await _shot("pm_2_records")
+	var lm := _entries(func(e): return str(e["text"]).strip_edges().to_lower().begins_with("label manager"))
+	_info("PM 'Label manager' rows: %s" % str(lm.map(func(e): return "%s %s %s" % [str(e["class"]), str(e["text"]), str(e["rect"])])))
+	_check("PM phone MENU > Records lists Label manager", not lm.is_empty())
+	if lm.is_empty():
+		var all_rows := _entries(func(e): return e["rect"][1] > 100.0 and str(e["text"]) != "")
+		_info("PM rows on screen: %s" % str(all_rows.map(func(e): return str(e["text"])).slice(0, 40)))
+		return
+	var is_lm := func(e): return str(e["text"]).strip_edges().to_lower().begins_with("label manager")
+	for _i in 12:
+		if lm.is_empty() or float(lm[0]["rect"][1]) + float(lm[0]["rect"][3]) < 690.0:
+			break
+		for down in [true, false]:
+			var wh := InputEventMouseButton.new()
+			wh.button_index = MOUSE_BUTTON_WHEEL_DOWN
+			wh.pressed = down
+			wh.factor = 1.0
+			wh.position = Vector2(196, 400)
+			wh.global_position = Vector2(196, 400)
+			DriveCtx._vp(_ctx).push_input(wh)
+		await _frames(6)
+		lm = _entries(is_lm)
+	_info("PM after wheel scrolling: %s" % str(lm.map(func(e): return str(e["rect"]))))
+	if not lm.is_empty():
+		var row_node := get_node_or_null_abs(str(lm[0]["path"]))
+		var sc: Node = row_node
+		while sc != null and not (sc is ScrollContainer):
+			sc = sc.get_parent()
+		if sc != null:
+			var scr := sc as ScrollContainer
+			var vb := scr.get_v_scroll_bar()
+			_info("PM scroll container %s rect %s value %.1f max %.1f page %.1f" % [str(scr.get_path()), str(DriveCtx.rect_of(scr)), vb.value, vb.max_value, vb.page])
+			scr.ensure_control_visible(row_node as Control)
+			await _frames(6)
+			_info("PM after ensure_control_visible: value %.1f; row rect %s" % [vb.value, str(DriveCtx.rect_of(row_node as Control))])
+			lm = _entries(is_lm)
+		else:
+			_info("PM the row has no ScrollContainer ancestor")
+	await _shot("pm_2b_scrolled")
+	if lm.is_empty():
+		_check("PM the row is still listed after scrolling", false)
+		return
+	await DriveCtx._click_text(_ctx, lm[0])
+	await _ctx.wait(1.0)
+	await _shot("pm_3_after_tap")
+	var w = _lm()
+	_check("PM tapping it opens the Label manager", w != null and w.visible)
+
+
+func _run_oldsave() -> void:
+	var cont := await _wait_entry(_text_is("Continue without a world"), 40.0)
+	if not cont.is_empty():
+		await DriveCtx.click(_ctx, _centre(cont))
+		await _ctx.wait(0.8)
+	var old := _env("LMV_OLD", "")
+	var ok: bool = await _app.open_project_busy(old)
+	await _wait_world()
+	_check("O1 the old save opens", ok and _b.has_world, old)
+	var d := _rows()
+	var t: PackedStringArray = d["text"]
+	var i := t.find("The Howling Dessert")
+	_check("O2 its hand label is listed as hand-placed and shown", i >= 0 and _kind_of(d, i) == "hand" and ((d["flags"] as PackedByteArray)[i] & 1) == 0)
+	_contract("oldsave")
+	var ok2 := await _open_from_menu()
+	_check("O3 the manager opens on the old world", ok2)
+	await _shot("open")
+	await _close_window()
+	var path := _env("LMV_SAVE", "") + "/old_resaved.ctl"
+	_app._write_project(path)
+	await _ctx.wait(1.0)
+	_check("O4 the old world re-saved", FileAccess.file_exists(path), path)

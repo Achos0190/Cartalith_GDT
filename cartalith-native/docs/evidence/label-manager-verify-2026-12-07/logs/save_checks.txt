@@ -1,0 +1,5 @@
+annotations/labels.json 288 288 IDENTICAL 3b154d4be64cc06d 3b154d4be64cc06d
+hidden key in old: False in resaved: False
+lmv_hidden labels.json top keys ['labels', 'auto_overrides']
+[(None, True), (None, None), (None, None), (None, None)]
+overrides [{"key": "continental|Abedsahmarch|1408.80|667.50", "hidden": false, "label": {"x": 1408.8028790271474, "y": 667.5018872292425, "name": "Abedsahmarch", "angle": 0.0, "arc": 0.0, "size": 26.0, "font": null, "color": "#e0a34a", "size_mode": "zoom", "class": "continental"}}, {"key": "landmark|Delta|1475.50|464.50", "hidden": false, "label": {"x": 1475.5, "y": 464.5, "name": "Delta", "angle": 0.0, "arc": 0.0, "size": 11.0, "font": null, "color": "#8d9296", "size_mode": "zoom", "class": "landmark"}}, {"key": "landmark|The Taelmirasaehollow Range|1392.52|1097.78", "hidden": false, "label": {"x": 139

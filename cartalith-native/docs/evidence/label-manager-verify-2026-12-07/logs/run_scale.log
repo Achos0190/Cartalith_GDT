@@ -1,0 +1,34 @@
+completed 
+INFO mode scale form phone=false tablet=false root scale 1.00 text size 1.00 ui scale 1.00
+ok    boot: Continue without a world offered
+ok    File > New world opens
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+ok    world: the read model lists rows  -- 549
+ok    world: every column has one entry per row
+ok    world: every row has a key, keys unique  -- empty 0 uniq 549 of 549
+ok    world: category counts sum to the row count  -- 549 vs 549 { "continental": 1, "region": 10, "settlement": 42, "lake": 17, "landmark": 157, "range": 2, "river": 316, "hand": 4 }
+ok    world: rows = auto_label_list + label_list (independent reads)  -- 549 vs 545 + 4
+ok    world: hand rows = label_list()  -- 4 vs 4
+ok    world: one settlement row per named settlement record  -- 42 rows, 42 named of 42 records
+ok    world: an Unclaimed row carries -1, never 0  -- 0
+ok    world: a claimed row carries a positive faction id  -- 0
+ok    world: every claimed faction id is in get_factions()  -- 0 unknown; ids [1, 2, 3, 4, 5, 6]
+INFO world rows=549 per_kind={ "continental": 1, "region": 10, "settlement": 42, "lake": 17, "landmark": 157, "range": 2, "river": 316, "hand": 4 } claimed=547 factions=6
+INFO world settlement row faction == settlement record faction: 40 of 42
+ok    world: a region row keeps its province's faction  -- 10 of 10 []
+INFO scale applied live: root scale 1.50 text 1.50 ui 1.50 visible (1066.667, 600.0)
+INFO F1 scale: opened through app.open_label_manager() (the menu clicks are verified at 100 %)
+INFO F desktop: screen (1066.667, 600.0) window [P: (0.0, 36.0), S: (1066.0, 564.0)] exclusive false row_h 38.0 phone false tablet false
+ok    F2 desktop: the window lies on the screen  -- window [P: (0.0, 36.0), S: (1066.0, 564.0)] screen (1066.667, 600.0)
+INFO F desktop: 87 visible buttons
+GAP  F3 desktop: buttons under the 44 dp floor (LM-4): ["LmGroupType \'Type\' 111x27", "LmGroupFaction \'Faction\' 111x27", "LmType_continental \'Continent  1\' 151x32", "LmType_region \'Region  10\' 131x32", "LmType_settlement \'Settlement  42\' 171x32", "LmType_lake \'Lake  17\' 110x32", "LmType_river \'River  316\' 131x32", "LmType_range \'Range  2\' 110x32", "LmType_landmark \'Landmark  157\' 161x32", "LmType_hand \'Hand-placed  4\' 171x32", "LmFaction_1 \'Aurelia  97\' 141x32", "LmFaction_2 \'Veldmark  92\' 151x32"]
+ok    F4 desktop: no button lies off the window or the screen  -- []
+INFO F desktop: contents minimum (802.0, 186.0)
+ok    F5 desktop: every listed row leaves room for its name (>= 40 px)  -- 0 of 12 names narrower than 40 px
+FAIL  F7 desktop: every row's name and second line fit the row height  -- ["46 > 38", "46 > 38", "46 > 38", "46 > 38", "46 > 38"]
+ok    F8 desktop: the footer (Undo, Close) is on the screen  -- []
+ok    F6 desktop: Locate pressed
+INFO F6 desktop: located anchor (751.5789, 335.0); window [P: (0.0, 36.0), S: (1066.0, 564.0)] covers it: true; window still open: true
+RESULT scale checks=21 fails=1
+EXIT 1

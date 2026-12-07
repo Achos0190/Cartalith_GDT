@@ -1,0 +1,21 @@
+== cull
+EQUAL (16 lines)
+== line_desktop
+EQUAL (8 lines)
+== line_phone
+EQUAL (8 lines)
+== follow
+1,5c1,5
+< CENSUS desktop x1 lines=21 lakes_laid=0 ridges_laid=0 worst_turn=0.00 deg 
+< CENSUS desktop x4 lines=21 lakes_laid=0 ridges_laid=1 worst_turn=0.00 deg 
+< CENSUS desktop x16 lines=21 lakes_laid=1 ridges_laid=0 worst_turn=17.20 deg 
+< CENSUS desktop x4 lines=21 lakes_laid=0 ridges_laid=1 worst_turn=4.49 deg 
+< CENSUS desktop x16 lines=21 lakes_laid=0 ridges_laid=1 worst_turn=2.68 deg 
+---
+> CENSUS desktop x1 lines=23 lakes_laid=0 ridges_laid=0 worst_turn=0.00 deg 
+> CENSUS desktop x4 lines=23 lakes_laid=0 ridges_laid=3 worst_turn=11.88 deg 
+> CENSUS desktop x16 lines=23 lakes_laid=1 ridges_laid=0 worst_turn=8.97 deg 
+> CENSUS desktop x4 lines=23 lakes_laid=0 ridges_laid=2 worst_turn=3.76 deg 
+> CENSUS desktop x16 lines=23 lakes_laid=0 ridges_laid=1 worst_turn=0.00 deg 
+
+[exited with code 0]

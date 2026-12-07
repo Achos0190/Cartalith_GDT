@@ -1,0 +1,11 @@
+shell/app.gd: PARSE OK
+shell/label_manager_window.gd: PARSE OK
+shell/menus.gd: PARSE OK
+shell/command_index.gd: PARSE OK
+shell/engine_bridge.gd: PARSE OK
+map_overlay.gd: PARSE OK
+shell/workspaces/cartography_workspace.gd: PARSE OK
+tools/lm_drive.gd: PARSE OK
+shell/dcc_theme.gd: PARSE OK
+shell/urban_layout_look.gd: PARSE OK
+tools/label_glow_drive.gd: PARSE OK

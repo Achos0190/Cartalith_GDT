@@ -1,0 +1,15 @@
+completed 
+INFO mode phonemenu form phone=true tablet=false root scale 1.00 text size 1.00 ui scale 1.00
+ok    boot: phone worlds list shows + NEW WORLD
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+INFO PM MENU tabs found: 1 ["[294.0, 780.0, 99.0, 14.0]"]
+INFO PM 'Records' rows: ["Label [46.0, 425.0, 276.0, 17.0]"]
+INFO PM 'Label manager' rows: ["Label Label managerâ€¦ [16.0, 737.0, 353.0, 17.0]"]
+ok    PM phone MENU > Records lists Label manager
+INFO PM after wheel scrolling: ["[16.0, 737.0, 353.0, 17.0]"]
+INFO PM scroll container /root/App/@Control@3/@Control@145/@PanelContainer@160/@VBoxContainer@146/@ScrollContainer@159 rect [P: (0.0, 85.0), S: (393.0, 654.0)] value 0.0 max 1217.0 page 654.0
+INFO PM after ensure_control_visible: value 15.0; row rect [P: (16.0, 722.0), S: (353.0, 17.0)]
+ok    PM tapping it opens the Label manager
+RESULT phonemenu checks=5 fails=0
+EXIT 0

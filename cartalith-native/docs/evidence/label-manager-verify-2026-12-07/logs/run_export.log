@@ -1,0 +1,24 @@
+completed 
+INFO mode export form phone=false tablet=false root scale 1.00 text size 1.00 ui scale 1.00
+ok    boot: Continue without a world offered
+ok    File > New world opens
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+INFO EX0 armed before Edit: inspect
+FAIL  EX0 Edit from a fresh world (WORLD dock) brings the label's form into view  -- 0 fields
+ok    XE export overlay copy builds
+ok    XE0 positive control: the region and hand label are in the export copy when shown
+INFO XT tile for grid (602.0, 465.0): export px (601.4978, 464.4978), tile at 345,336
+INFO XT tile for grid (1412.5, 772.1): export px (1411.96, 771.5613), tile at 1155,643
+ok    XE export overlay copy builds
+ok    XE1 a hidden region is not in the export copy's labels
+ok    XE1 a hidden hand label is not in the export copy's labels
+INFO XT tile for grid (602.0, 465.0): export px (601.4978, 464.4978), tile at 345,336
+ok    XE2 the export tile loses the hidden region's name (shown vs hidden tiles differ)  -- 7657 px
+INFO XT tile for grid (1412.5, 772.1): export px (1411.96, 771.5613), tile at 1155,643
+ok    XE3 the export tile loses a hidden settlement's pin name 'Yusirsirskadmarch'  -- 1063 px
+ok    XE4 the located continent is selected on the live map
+ok    XE export overlay copy builds
+ok    XE4 the export copy holds no selection
+RESULT export checks=15 fails=1
+EXIT 1

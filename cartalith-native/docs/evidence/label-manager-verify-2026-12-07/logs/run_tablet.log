@@ -1,0 +1,33 @@
+completed 
+INFO mode form form phone=false tablet=true root scale 1.00 text size 1.00 ui scale 1.00
+ok    boot: Continue without a world offered
+ok    File > New world opens
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+ok    world: the read model lists rows  -- 444
+ok    world: every column has one entry per row
+ok    world: every row has a key, keys unique  -- empty 0 uniq 444 of 444
+ok    world: category counts sum to the row count  -- 444 vs 444 { "continental": 7, "region": 9, "settlement": 47, "lake": 9, "landmark": 145, "range": 2, "river": 221, "hand": 4 }
+ok    world: rows = auto_label_list + label_list (independent reads)  -- 444 vs 440 + 4
+ok    world: hand rows = label_list()  -- 4 vs 4
+ok    world: one settlement row per named settlement record  -- 47 rows, 47 named of 47 records
+ok    world: an Unclaimed row carries -1, never 0  -- 0
+ok    world: a claimed row carries a positive faction id  -- 0
+ok    world: every claimed faction id is in get_factions()  -- 0 unknown; ids [1, 2, 3, 4, 5, 6]
+INFO world rows=444 per_kind={ "continental": 7, "region": 9, "settlement": 47, "lake": 9, "landmark": 145, "range": 2, "river": 221, "hand": 4 } claimed=434 factions=6
+INFO world settlement row faction == settlement record faction: 45 of 47
+ok    world: a region row keeps its province's faction  -- 9 of 9 []
+ok    F1 tablet: the menu opens the Label manager
+INFO F tablet: screen (1684.0, 1000.0) window [P: (252.0, 120.0), S: (1180.0, 760.0)] exclusive true row_h 48.0 phone false tablet true
+ok    F2 tablet: the window lies on the screen  -- window [P: (252.0, 120.0), S: (1180.0, 760.0)] screen (1684.0, 1000.0)
+INFO F tablet: 96 visible buttons
+GAP  F3 tablet: buttons under the 44 dp floor (LM-4): ["LmGroupType \'Type\' 69x37", "LmGroupFaction \'Faction\' 87x37", "LmType_continental \'Continent  7\' 108x24", "LmType_region \'Region  9\' 88x24", "LmType_settlement \'Settlement  47\' 121x24", "LmType_lake \'Lake  9\' 75x24", "LmType_river \'River  221\' 94x24", "LmType_range \'Range  2\' 81x24", "LmType_landmark \'Landmark  145\' 114x24", "LmType_hand \'Hand-placed  4\' 121x24", "LmFaction_1 \'Aurelia  105\' 108x24", "LmFaction_2 \'Veldmark  41\' 108x24"]
+ok    F4 tablet: no button lies off the window or the screen  -- []
+INFO F tablet: contents minimum (613.0, 209.0)
+ok    F5 tablet: every listed row leaves room for its name (>= 40 px)  -- 0 of 14 names narrower than 40 px
+ok    F7 tablet: every row's name and second line fit the row height  -- []
+ok    F8 tablet: the footer (Undo, Close) is on the screen  -- []
+ok    F6 tablet: Locate pressed
+INFO F6 tablet: located anchor (985.9241, 430.352); window [P: (252.0, 120.0), S: (1180.0, 760.0)] covers it: true; window still open: true
+RESULT form checks=22 fails=0
+EXIT 0

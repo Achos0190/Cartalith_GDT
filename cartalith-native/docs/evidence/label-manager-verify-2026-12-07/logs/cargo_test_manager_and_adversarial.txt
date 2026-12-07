@@ -1,0 +1,20 @@
+test label_bridge::lmv_adversarial::duplicate_keys_in_a_bulk_call_count_once ... ok
+test label_bridge::lmv_adversarial::a_hidden_hand_label_keeps_its_flag_across_a_delete_and_an_undo_snapshot ... ok
+test label_bridge::lmv_adversarial::stale_and_unknown_keys_change_nothing ... ok
+test label_bridge::manager_tests::a_hidden_hand_label_reserves_no_space ... ok
+test label_bridge::lmv_adversarial::an_all_hand_world_lists_hand_rows_in_index_order_and_is_unclaimed_without_territory ... ok
+test label_bridge::lmv_adversarial::hiding_every_generated_row_then_showing_restores_the_render_order ... ok
+test label_bridge::manager_tests::hide_and_show_never_remove_a_row ... ok
+test label_bridge::manager_tests::every_label_is_one_row_with_its_category_and_faction ... ok
+test label_bridge::manager_tests::hand_keys_round_trip_and_generated_keys_are_not_hand_keys ... ok
+test label_bridge::manager_tests::delete_removes_only_the_hand_labels_named ... ok
+test label_bridge::manager_tests::two_builds_of_one_world_list_identical_rows ... ok
+test label_bridge::manager_tests::a_generated_rows_key_is_the_override_stores_key ... ok
+test label_bridge::lmv_adversarial::an_empty_bridge_lists_nothing ... ok
+test label_bridge::manager_tests::the_category_counts_close_and_each_settlement_is_one_row ... ok
+test label_bridge::lmv_adversarial::a_renamed_settlement_is_still_one_row_found_by_its_drawn_name ... ok
+test label_bridge::manager_tests::reset_drops_an_override_and_keeps_the_row ... ok
+test label_bridge::manager_tests::with_no_territory_every_row_is_unclaimed ... ok
+test project_bridge::tests::a_hidden_hand_label_round_trips_and_an_old_labels_document_is_unchanged ... ok
+test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 1582 filtered out; finished in 0.00s
+EXIT 0

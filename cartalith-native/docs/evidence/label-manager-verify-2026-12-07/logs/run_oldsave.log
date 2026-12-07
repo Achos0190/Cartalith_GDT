@@ -1,0 +1,21 @@
+completed 
+INFO mode oldsave form phone=false tablet=false root scale 1.00 text size 1.00 ui scale 1.00
+ok    O1 the old save opens  -- C:/cw/lmv_saves/old_51203.ctl
+ok    O2 its hand label is listed as hand-placed and shown
+ok    oldsave: the read model lists rows  -- 318
+ok    oldsave: every column has one entry per row
+ok    oldsave: every row has a key, keys unique  -- empty 0 uniq 318 of 318
+ok    oldsave: category counts sum to the row count  -- 318 vs 318 { "continental": 67, "settlement": 240, "lake": 10, "hand": 1 }
+ok    oldsave: rows = auto_label_list + label_list (independent reads)  -- 318 vs 317 + 1
+ok    oldsave: hand rows = label_list()  -- 1 vs 1
+ok    oldsave: one settlement row per named settlement record  -- 240 rows, 240 named of 240 records
+ok    oldsave: an Unclaimed row carries -1, never 0  -- 0
+ok    oldsave: a claimed row carries a positive faction id  -- 0
+ok    oldsave: every claimed faction id is in get_factions()  -- 0 unknown; ids [1]
+INFO oldsave rows=318 per_kind={ "continental": 67, "settlement": 240, "lake": 10, "hand": 1 } claimed=140 factions=1
+INFO oldsave settlement row faction == settlement record faction: 240 of 240
+ok    oldsave: a region row keeps its province's faction  -- 0 of 0 []
+ok    O3 the manager opens on the old world
+ok    O4 the old world re-saved  -- C:/cw/lmv_saves/old_resaved.ctl
+RESULT oldsave checks=15 fails=0
+EXIT 0

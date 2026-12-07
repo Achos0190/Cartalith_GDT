@@ -553,6 +553,19 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   are in `LABEL_MANAGER_SCOPE.md` §6.1 (default world 693 rows, 244 settlements; the columnar read at 5 000 rows 2.03 ms).
   Eleven Rust mutants and five probe mutants (bulk as one call per row, no centring, a 760 px floor, the glow counting by rank, no map re-pull) turned red; the line-label digests (desktop and phone, x1/x4/x16) are equal
   before and after. Left: LM-3 to LM-6, and two LM-2 leftovers in `OUTSTANDING_WORK.md`.
+  **Independent verification (Ruling JM, 2026-12-07, at `3991c651`): LM-2 is not yet green.** Two High defects: Locate on
+  a generated settlement row zooms the full 12 steps (x1.21 to x44) and the name is never drawn (`undrawn_label_keys`
+  always holds generated settlement keys), and later Locates inherit that zoom; river Locate centres on the whole river's
+  bounding box and never raises the zoom, so the name is not in view. So the claim above that Locate "raises the zoom
+  until it is drawn" holds for continent, region, lake, range, landmark and hand rows only. Medium: the window covers the
+  Locate target; Edit from the WORLD domain leaves the form off screen; text size 150 % clips each row's second line;
+  the Delete confirm's text is clipped at 380 px. Low-Medium: Hide then Show leaves an override that marks the label
+  edited. Seven Low, among them no context-card entry (Q1) and no sort choice (Q12). Tablet and phone forms are LM-4, not
+  built. Passed: the full workspace tests (10 353, 0 failed), seven adversarial Rust tests, the counts and faction rule,
+  every verb's effect on the map, bulk Hide as one undo step, the old save re-saved byte-identical, export without glow or
+  hidden labels, the 5 000-row timings, and the line-label and cull digests (equal before and after; the follow-labels
+  census picks a random seed per run, so it compares nothing). Defects with frames and steps:
+  `docs/evidence/label-manager-verify-2026-12-07/README.md`.
 - **Lake names along their long axis, ridge names along their crest (the rest of Ruling IT item 2 and Ruling IU item 9,
   2026-12-06; same switch, `labels_follow_lines`).** A generated lake name is laid glyph by glyph along its lake's
   centre line: one-cell slices across the principal axis of the drawn lake's cells (the horizontal for a lake rounder

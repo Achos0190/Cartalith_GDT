@@ -1,0 +1,202 @@
+completed 
+INFO mode desktop form phone=false tablet=false root scale 1.00 text size 1.00 ui scale 1.00
+ok    boot: Continue without a world offered
+ok    File > New world opens
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+ok    world: the read model lists rows  -- 475
+ok    world: every column has one entry per row
+ok    world: every row has a key, keys unique  -- empty 0 uniq 475 of 475
+ok    world: category counts sum to the row count  -- 475 vs 475 { "continental": 3, "region": 9, "settlement": 43, "lake": 19, "landmark": 145, "range": 2, "river": 250, "hand": 4 }
+ok    world: rows = auto_label_list + label_list (independent reads)  -- 475 vs 471 + 4
+ok    world: hand rows = label_list()  -- 4 vs 4
+ok    world: one settlement row per named settlement record  -- 43 rows, 43 named of 43 records
+ok    world: an Unclaimed row carries -1, never 0  -- 0
+ok    world: a claimed row carries a positive faction id  -- 0
+ok    world: every claimed faction id is in get_factions()  -- 0 unknown; ids [1, 2, 3, 4, 5, 6]
+INFO world rows=475 per_kind={ "continental": 3, "region": 9, "settlement": 43, "lake": 19, "landmark": 145, "range": 2, "river": 250, "hand": 4 } claimed=467 factions=6
+INFO world settlement row faction == settlement record faction: 41 of 43
+ok    world: a region row keeps its province's faction  -- 9 of 9 []
+ok    E1 Records > Label manager... opens the window (real clicks)
+ok    E1 the window is non-modal on the desktop (exclusive false)  -- exclusive=false
+ok    E1 Close closes it
+INFO E2 the Labels category header was not found by its text; opened it through open_category
+ok    E2 CARTO dock Labels offers Label managerâ€¦
+ok    E2 the CARTO dock button opens the window
+ok    E3 the command index finds Label manager  -- 2 hits
+INFO E4 context card offers: Label managerâ€¦
+FAIL ctx.error: click_popup_item: Down never reached row 'Label manager'
+ok    C1 every type chip's count equals the read model's  -- []
+ok    C2 every faction chip's count equals the read model's  -- []
+ok    C3 the summary reads the whole world  -- 475 labels  |  0 hidden  |  0 edited
+ok    C4 '475 of 475 shown' with no filter  -- 475 of 475 shown
+ok    C5 no faction chip for id 0
+FAIL ctx.error: type_text: /root/App/@AcceptDialog@11443/@VBoxContainer@11445/@HBoxContainer@11450/LmFiltersScroll/LmFilters/@MarginContainer@11453/@VBoxContainer@11454/LmSearch did not take focus from a click
+FAIL  C6 search 'L'A' (typed upper case) lists 11 rows  -- 475 of 475 shown
+FAIL ctx.error: type_text: /root/App/@AcceptDialog@11443/@VBoxContainer@11445/@HBoxContainer@11450/LmFiltersScroll/LmFilters/@MarginContainer@11453/@VBoxContainer@11454/LmSearch did not take focus from a click
+FAIL  C7 Settlement chip off hides exactly the settlement rows  -- 475 of 475 shown
+ok    C8 other chips keep their whole-world counts  -- Region  9
+ok    C9 chip back on restores the list  -- 475 of 475 shown
+FAIL  C10 Group by Faction: every row sits under its own faction  -- 423
+ok    C11 Unclaimed is the last group, once  -- ["Continent", "Region", "Settlement", "Lake", "River", "Range", "Landmark", "Hand-placed"]
+INFO faction groups: ["Continent", "Region", "Settlement", "Lake", "River", "Range", "Landmark", "Hand-placed"]
+INFO picked: { "continental": { "key": "continental|Abedsahmarch|1408.80|667.50", "name": "Abedsahmarch", "x": 1408.80287902715, "y": 667.501887229242 }, "region": { "key": "region|Wahwahmirqirspan Province|1354.42|437.19", "name": "Wahwahmirqirspan Province", "x": 1354.41915134849, "y": 437.194305303014 }, "settlement": { "key": "settlement|El\'avellethmiradell|1403.40|837.40", "name": "El\'avellethmiradell", "x": 1403.40043936521, "y": 837.400439365209 }, "lake": { "key": "water|Lake Impvalcastra|1188.72|726.20", "name": "Lake Impvalcastra", "x": 1188.72454915649, "y": 726.198662012798 }, "landmark": { "key": "landmark|Delta|1475.50|464.50", "name": "Delta", "x": 1475.5, "y": 464.5 }, "range": { "key": "landmark|The Taelmirasaehollow Range|1392.52|1097.78", "name": "The Taelmirasaehollow Range", "x": 1392.51517815305, "y": 1097.77666556384 }, "river": { "key": "water|The Haryussahoasis|1355.50|215.50", "name": "The Haryussahoasis", "x": 1355.5, "y": 215.5 }, "hand": { "key": "h:0", "name": "LMV Hand A", "x": 1406.400390625, "y": 839.400451660156 } }
+ok    K continental: Locate pressed on 'Abedsahmarch'
+ok    K continental: Locate leaves the anchor inside the map view  -- anchor (962.1276, 489.7196) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K continental: Locate selects it (glow key held)  -- ["continental|Abedsahmarch|1408.80|667.50"]
+ok    K continental: the Label tool is armed  -- label
+INFO K continental: zoom 1.21 -> 1.21; anchor (962.1276, 489.7196); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K continental: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K continental: Hide pressed
+ok    K continental: Hide keeps the row listed, hidden  -- flags 11
+ok    K continental: the row's second line says hidden and the verb reads Show
+ok    K continental: Hide really takes the name off the map (pixels moved near it)  -- moved 1177 px in [P: (792.1276, 439.7196), S: (340.0, 100.0)], control corner 0
+ok    K continental: Show pressed
+ok    K continental: Show clears the hidden flag  -- flags 10
+ok    K continental: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 1177
+ok    K region: Locate pressed on 'Wahwahmirqirspan Province'
+ok    K region: Locate leaves the anchor inside the map view  -- anchor (931.6794, 360.7755) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K region: Locate selects it (glow key held)  -- ["region|Wahwahmirqirspan Province|1354.42|437.19"]
+ok    K region: the Label tool is armed  -- label
+INFO K region: zoom 1.21 -> 1.21; anchor (931.6794, 360.7755); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K region: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K region: Hide pressed
+ok    K region: Hide keeps the row listed, hidden  -- flags 11
+ok    K region: the row's second line says hidden and the verb reads Show
+ok    K region: Hide really takes the name off the map (pixels moved near it)  -- moved 6281 px in [P: (761.6794, 310.7755), S: (340.0, 100.0)], control corner 0
+ok    K region: Show pressed
+ok    K region: Show clears the hidden flag  -- flags 10
+ok    K region: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 6281
+ok    K settlement: Locate pressed on 'El'avellethmiradell'
+ok    K settlement: Locate leaves the anchor inside the map view  -- anchor (845.0, 482.998) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K settlement: Locate selects it (glow key held)  -- ["settlement|El\'avellethmiradell|1403.40|837.40"]
+ok    K settlement: the Label tool is armed  -- label
+INFO K settlement: zoom 1.21 -> 44.23; anchor (845.0, 482.998); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K settlement: Hide pressed
+ok    K settlement: Hide keeps the row listed, hidden  -- flags 11
+ok    K settlement: the row's second line says hidden and the verb reads Show
+FAIL  K settlement: Hide really takes the name off the map (pixels moved near it)  -- moved 0 px in [P: (675.0, 432.998), S: (340.0, 100.0)], control corner 0
+INFO K settlement: pixels moved at the pin's own 6x6 cell on Hide: 0 (the pin must stay)
+ok    K settlement: Show pressed
+ok    K settlement: Show clears the hidden flag  -- flags 10
+FAIL  K settlement: Show brings it back (A vs C much closer than A vs B)  -- A-C 443 vs A-B 0
+ok    K lake: Locate pressed on 'Lake Impvalcastra'
+ok    K lake: Locate leaves the anchor inside the map view  -- anchor (845.0, 483.0) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K lake: Locate selects it (glow key held)  -- ["water|Lake Impvalcastra|1188.72|726.20"]
+ok    K lake: the Label tool is armed  -- label
+INFO K lake: zoom 44.23 -> 44.23; anchor (845.0, 483.0); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K lake: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K lake: Hide pressed
+ok    K lake: Hide keeps the row listed, hidden  -- flags 11
+ok    K lake: the row's second line says hidden and the verb reads Show
+ok    K lake: Hide really takes the name off the map (pixels moved near it)  -- moved 2977 px in [P: (515.0, 283.0), S: (660.0, 400.0)], control corner 0
+ok    K lake: Show pressed
+ok    K lake: Show clears the hidden flag  -- flags 10
+ok    K lake: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 2977
+ok    K river: Locate pressed on 'The Haryussahoasis'
+FAIL  K river: Locate leaves the anchor inside the map view  -- anchor (3368.496, 2100.806) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K river: Locate selects it (glow key held)  -- ["water|The Haryussahoasis|1355.50|215.50"]
+ok    K river: the Label tool is armed  -- label
+INFO K river: zoom 44.23 -> 44.23; anchor (3368.496, 2100.806); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: false
+FAIL  K river: after Locate the river's NAME is laid inside the view
+ok    K river: Hide pressed
+ok    K river: Hide keeps the row listed, hidden  -- flags 15
+ok    K river: the row's second line says hidden and the verb reads Show
+FAIL  K river: Hide really takes the name off the map (pixels moved near it)  -- moved 0 px in [P: (3038.496, 1900.806), S: (660.0, 400.0)], control corner 0
+ok    K river: Show pressed
+ok    K river: Show clears the hidden flag  -- flags 14
+FAIL  K river: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 0
+ok    K range: Locate pressed on 'The Taelmirasaehollow Range'
+ok    K range: Locate leaves the anchor inside the map view  -- anchor (845.0, 483.0) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K range: Locate selects it (glow key held)  -- ["landmark|The Taelmirasaehollow Range|1392.52|1097.78"]
+ok    K range: the Label tool is armed  -- label
+INFO K range: zoom 44.23 -> 44.23; anchor (845.0, 483.0); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K range: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K range: Hide pressed
+ok    K range: Hide keeps the row listed, hidden  -- flags 15
+ok    K range: the row's second line says hidden and the verb reads Show
+ok    K range: Hide really takes the name off the map (pixels moved near it)  -- moved 3115 px in [P: (515.0, 283.0), S: (660.0, 400.0)], control corner 0
+ok    K range: Show pressed
+ok    K range: Show clears the hidden flag  -- flags 14
+FAIL  K range: Show brings it back (A vs C much closer than A vs B)  -- A-C 3115 vs A-B 3115
+ok    K landmark: Locate pressed on 'Delta'
+ok    K landmark: Locate leaves the anchor inside the map view  -- anchor (845.0, 483.0) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K landmark: Locate selects it (glow key held)  -- ["landmark|Delta|1475.50|464.50"]
+ok    K landmark: the Label tool is armed  -- label
+INFO K landmark: zoom 44.23 -> 44.23; anchor (845.0, 483.0); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K landmark: after Locate the name is drawn (not in undrawn_label_keys)
+ok    K landmark: Hide pressed
+ok    K landmark: Hide keeps the row listed, hidden  -- flags 11
+ok    K landmark: the row's second line says hidden and the verb reads Show
+ok    K landmark: Hide really takes the name off the map (pixels moved near it)  -- moved 303 px in [P: (675.0, 433.0), S: (340.0, 100.0)], control corner 0
+ok    K landmark: Show pressed
+ok    K landmark: Show clears the hidden flag  -- flags 10
+FAIL  K landmark: Show brings it back (A vs C much closer than A vs B)  -- A-C 642 vs A-B 303
+ok    K hand: Locate pressed on 'LMV Hand A'
+ok    K hand: Locate leaves the anchor inside the map view  -- anchor (845.0, 483.0) view [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    K hand: Locate selects it (glow key held)  -- ["hand:0"]
+ok    K hand: the Label tool is armed  -- label
+INFO K hand: zoom 44.23 -> 44.23; anchor (845.0, 483.0); window [P: (210.0, 70.0), S: (1180.0, 760.0)]; covered by the window: true
+ok    K hand: Hide pressed
+ok    K hand: Hide keeps the row listed, hidden  -- flags 9
+ok    K hand: the row's second line says hidden and the verb reads Show
+ok    K hand: Hide really takes the name off the map (pixels moved near it)  -- moved 22476 px in [P: (675.0, 433.0), S: (340.0, 100.0)], control corner 0
+ok    K hand: Show pressed
+ok    K hand: Show clears the hidden flag  -- flags 8
+ok    K hand: Show brings it back (A vs C much closer than A vs B)  -- A-C 0 vs A-B 22476
+ok    ED region: Edit pressed
+ok    ED region: Edit arms the Label tool  -- label
+ok    ED region: the label's form shows its name in an editable field
+ok    ED hand: Edit pressed
+ok    ED hand: Edit arms the Label tool  -- label
+ok    ED hand: the label's form shows its name in an editable field
+ok    D1 Delete pressed on a hand label
+ok    D1 a confirm opens
+INFO D1 confirm text: Delete "LMV Hand B"? This removes it from the map; Undo brings it back.
+ok    D2 Delete removes exactly that label  -- ["LMV Hand A", "LMV Hand C", "LMV Sea Note"]
+ok    D2 the map no longer draws it
+INFO D2 status: Deleted 1 hand-placed label as one step. | undo target: Delete label â€œLMV Hand Bâ€�
+ok    D3 one Undo restores it, at its index and point  -- 4 vs 4
+ok    D3 the map draws it again after the window's Undo
+ok    D3 the list lists it again
+ok    R1 Hide on a generated row marks it edited and hidden  -- 11
+ok    R1 its Reset is now enabled
+ok    R2 Reset pressed
+ok    R2 Reset keeps the row, unedited and shown  -- 8
+ok    R3 a generated row shows no Delete
+ok    M1 a mixed selection: 2 hand + 2 generated  -- ["h:0", "h:2", "region|Wahwahmirqirspan Province|1354.42|437.19", "water|Lake Impvalcastra|1188.72|726.20"]
+ok    M2 a mixed Delete asks
+ok    M2 the confirm names the generated rows it leaves  -- Delete 2 hand-placed labels? Undo brings them back as one step. The 2 generated labels in the selection are left alone: use Hide or Reset for them.
+ok    M3 the status line reports the generated rows left  -- Deleted 2 hand-placed labels as one step. 2 generated labels left alone.
+ok    M4 the generated rows are still listed
+ok    M4 the hand rows are gone
+ok    M5 one Undo restores both hand labels
+FAIL  B1 Select all shown selects every listed row  -- 1 of 475
+FAIL  B2 bulk Hide (>= 200 rows) hides them all, none removed  -- 1 hidden of 475
+FAIL  B3 bulk Hide is ONE undo step named for the count  -- Hide label â€œLake Impvalcastraâ€�
+ok    B4 the map drops the hidden point labels  -- 210 -> 209
+ok    B5 one Undo shows all of them again  -- 0
+ok    B5 and the step under it is the one before  -- Restore label â€œLake Impvalcastraâ€� vs Restore label â€œLake Impvalcastraâ€�
+ok    B6 the map draws them again after the window's Undo  -- 210 vs 210
+FAIL  S0 enough rows on screen to test selection  -- 1
+ok    Z0 the window has a resize grip
+INFO Z1 window after drag to the smallest: (1180, 760) (min_size (1000, 460))
+ok    Z2 at the smallest size every footer, head and bulk control lies inside the window  -- window [P: (210.0, 70.0), S: (1180.0, 760.0)]; []
+INFO Z2 contents minimum (785.0, 196.0) vs window (1180, 760)
+FAIL  G1 the located label glows on the map (selection on vs off differs near it)  -- 0 px
+ok    X0 an export overlay copy builds
+ok    X1 the export copy holds no selection (no glow)
+ok    X2 the export copy draws no hidden label  -- 0 of 0 hidden names present
+FAIL  X3 positive control: forcing the glow onto the export copy changes its tile  -- 0 px (tile 370,137)
+ok    V1 the world saved  -- C:/cw/lmv_saves/lmv_hidden.ctl
+ok    V2 the saved world reopened
+ok    V3 the hand label is still hidden after a reopen  -- 9
+ok    V3 the region is still hidden after a reopen  -- region|Wahwahmirqirspan Province|1354.42|437.19 11
+ok    V4 the reopened map does not draw the hidden hand label
+INFO V saved to C:/cw/lmv_saves/lmv_hidden.ctl
+ok    T1 5000 rows open in at most 150 ms (median of 7)  -- 39.8 ms (37.1..43.7)
+ok    T2 a scroll step re-binds in at most 8 ms (median of 7)  -- 0.22 ms (0.22..0.22)
+ok    T3 at most 60 row nodes at 5000 rows  -- 21
+ok    T4 at the end of the list the pool still holds at most 60  -- { "rows": 5000, "flat": 2, "pool": 21, "visible_slots": 2 }
+RESULT desktop checks=175 fails=17
+EXIT 1
