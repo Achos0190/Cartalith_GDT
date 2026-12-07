@@ -2745,7 +2745,17 @@ func _create_now() -> void:
 ##
 ## `populate` (MS-8) is the passes to run once the world has generated (`auto_populate_plan()`); only Create passes
 ## one. Empty for every other route, so a regenerate never repopulates over a hand-built world.
+##
+## **Ruling JR:** every route here but Create regenerates the open world, so on a sculpted world that has not been
+## unlocked (`EngineBridge.generate_locked()`) it refuses with the lock's explanation and generates nothing. The
+## backstop for routes that do not pass `world_workspace.gd::_regenerate_live()` (the tool-options `_run_pipeline`).
+## Create (`new_world`) replaces the world with a different one and is not a Generate of this one.
 func generate_checked(on_cancel: Callable = Callable(), new_world: bool = false, populate: Array = []) -> void:
+	if not new_world and bridge.generate_locked():
+		var host := get_parent()
+		if host != null and host.has_method("set_status"):
+			host.set_status("hint", EngineBridge.GENERATE_LOCK_TIP, "accent")
+		return
 	var r := generate_request()
 	confirm_phone_memory_then(int(r["grid_w"]), int(r["grid_h"]),
 		func(): _generate_then_populate(r, new_world, populate), on_cancel)

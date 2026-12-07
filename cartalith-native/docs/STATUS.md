@@ -471,6 +471,10 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   (`cartalith-terrain/src/sculpt.rs` `Feature`, `sculpt_bridge.rs`); drainage and climate update after each edit; labels
   do not regenerate after a sculpt (Ruling BB). **Biome & Terrain Paint** (B) with falloff (§7k) and the original raster
   under a painted layer on an opacity slider (Ruling BR). Tablet brush edge sliders (F5b).
+- **Generate lock on a sculpted world** (Ruling JR, 2026-12-08; see "Ruling JR" below): once a world holds sculpt
+  stamps (a draft, or one committed this session) every regenerate route refuses until the user ticks "I understand
+  generating discards my sculpting" under WORLD ▸ Generate world; the next stamp locks it again. Session state only
+  (`EngineBridge.generate_locked`), never saved.
 - **Brush engine and pens.** Pen pressure and tilt shape the brush where a stylus is present (Ruling EE;
   `StylusInput`), with pressure per tool for colour paint (Ruling EQ); a read-only Stylo 2 Bluetooth link with its tester
   (Ruling EK; `android/pen-plugin`). Device passes are owed.
@@ -912,6 +916,27 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling JR: a sculpted world locks Generate (2026-12-08)
+
+- **Built** (shell only, no engine change). `EngineBridge.generate_locked()` is true while a world is open, holds
+  sculpting (a live draft, or a stamp pushed this session and since committed) and the unlock box is not ticked; the
+  state resets on every change of world (`world_epoch`) and re-arms on any rise of the draft's stamp count. The WORLD
+  dock's Generate world is disabled with a drawn padlock (`DccIcons` `lock`) and `GENERATE_LOCK_TIP`; a click, tap or
+  long-press on it shows the same text as a note; the "I understand generating discards my sculpting" box (44 px)
+  unlocks. File / World ▸ Generate world (710) is disabled with the padlock (so `CommandIndex` reports it unavailable).
+  Refused, with the explanation in the status bar: `world_workspace.gd::_regenerate_live` (the dock button, the menu
+  row, Ctrl+R, a quick-bar pin or command-index run, live dial edits, the rules offer, the assistant) and
+  `NewWorldDialog.generate_checked` for every non-Create route (`app.gd::_run_pipeline`). The assistant's card reads
+  as a settings-only Apply while locked. The discard question stays the second step.
+- **Not locked, by design or ceiling:** File ▸ New world's Create and New world from selection (they make a different
+  world), heightmap import, sea level live and the cheap Recompute (no height rebuild). A committed sculpt is
+  remembered only in the session it was made: a commit bakes the stamps into the heightmap and the save records no
+  trace (a saved draft does reopen locked); recording one is a save-format change the ruling's "not saved" rules out.
+- **Probe** `tools/jr_lock_drive.gd` (real shell, real input; launcher kept out of the tree): 39 to 41 checks on desktop
+  1600 x 900, tablet 1700 x 1000, phone 393 x 852 and 1080 x 2340 at density 2.8125, text size 150 % and UI scale 1.5;
+  each route refused while locked and reaches the discard question (or a generation) once unlocked (Ctrl+R not on the
+  phone, which has no menu bar). 13 mutants, one literal each in the five shell files, all turn it red; control green.
 
 ### Ruling JP landed: the three exact speed-ups (2026-12-07)
 

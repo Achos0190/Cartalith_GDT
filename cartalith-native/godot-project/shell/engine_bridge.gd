@@ -99,6 +99,9 @@ signal annotations_edited()
 ## too, deferred and gated on the count having moved, as a backstop that costs
 ## nothing on the covered paths. See `_sculpt_draft_backstop()` there.
 signal sculpt_draft_changed()
+## Ruling JR: `generate_locked()` may have changed its answer (a new sculpt stamp, the unlock box, a different world).
+## Listeners re-read `generate_locked()`; the signal carries nothing so it can never carry a stale answer.
+signal generate_lock_changed()
 signal project_saved(path: String) ## A `.zip` was written.
 ## A landmark pass finished, carrying that run's own reply dictionary.
 ## Deliberately not `generation_finished` -- see `landmark_run()` far below
@@ -331,6 +334,11 @@ func _ready() -> void:
 	## worker count only means anything while nothing has run a `par_iter()`
 	## yet. See `_restore_cpu_pref` for the full reasoning.
 	_restore_cpu_pref()
+	## Ruling JR: the Generate lock follows the sculpt draft and every change of world. `world_loaded` and
+	## `generation_finished` fire after `world_epoch` moved, so a listener re-reading `generate_locked()` sees the new world.
+	sculpt_draft_changed.connect(_on_draft_for_generate_lock)
+	world_loaded.connect(generate_lock_changed.emit)
+	generation_finished.connect(func(_ok: bool): generate_lock_changed.emit())
 	_town_rev_api = world_gen.has_method("town_layouts_rev")
 	sized_api = _has("generate_sized") \
 		and _has("reference_grid_height") \
@@ -4074,6 +4082,79 @@ func sculpt_stamp_count() -> int:
 	if generating or not _has("sculpt_stamp_count"):
 		return -1
 	return world_gen.sculpt_stamp_count()
+
+# -- Ruling JR: the Generate lock on a sculpted world ---------------------------
+#
+# Owner, 2026-12-07: once a world holds sculpt stamps (draft or committed) every Generate entry point is locked, with
+# a lock symbol and an explanation that generating undoes all sculpting; an "I understand" box unlocks it for that
+# world, and the next stamp locks it again. The state lives here because every route reaches the bridge and the
+# bridge sees every stamp (`sculpt_draft_changed`) and every change of world (`world_epoch`).
+#
+# MUST NEVER: be written into a save, an export or the settings file (owner: "Not saved into exports"). It is session
+# state: three fields below, reset whenever `world_epoch` moves (a generate, an open, a close, an import, a region).
+#
+# Known ceiling: a COMMITTED sculpt is remembered only for the session it was made in. The save keeps the draft
+# (`drafts/sculpt.json`, restored on open, so a reopened draft locks) but a commit bakes the stamps into the
+# heightmap and leaves no record the shell could read after a reopen. Recording one would be a save-format change,
+# which the ruling's "not saved" rules out without the owner.
+
+## The one explanation, used by the dock's tooltip and note, the menu row's tooltip and every refused route's hint.
+const GENERATE_LOCK_TIP := "Generate is locked: this world holds sculpting, and generating rebuilds the terrain from stage 01, which undoes all of it. Tick \"I understand generating discards my sculpting\" under WORLD ▸ Generate world to unlock it; the next sculpt stamp locks it again."
+
+## `world_epoch` the three fields below belong to; `-1` before any world. When it differs, they are stale and reset.
+var _jr_epoch := -1
+## A stamp was pushed in this world during this session (it may since have been committed, so the draft is empty).
+var _jr_sculpted := false
+## The user ticked the unlock box since the last stamp.
+var _jr_unlocked := false
+## The draft's stamp count the last time it was read here: a rise is a new stamp (a stroke, a mirror, a redo, a paste).
+var _jr_stamps := 0
+
+## Drops the per-world lock state when the world changed under it. Called by every reader and writer below.
+func _jr_sync_epoch() -> void:
+	if _jr_epoch == world_epoch:
+		return
+	_jr_epoch = world_epoch
+	_jr_sculpted = false
+	_jr_unlocked = false
+	_jr_stamps = maxi(0, sculpt_stamp_count())
+
+## True while Generate must refuse: a world is open, it holds sculpting (a live draft, or a stamp pushed this
+## session and since committed), and the user has not ticked the unlock box since the last stamp.
+## Answers from the shell's own fields while `generating` (the draft count reads -1 then, never a stamp).
+func generate_locked() -> bool:
+	if not has_world:
+		return false
+	_jr_sync_epoch()
+	return (_jr_sculpted or sculpt_stamp_count() > 0) and not _jr_unlocked
+
+## Whether the world holds sculpting at all, unlocked or not: the unlock box is shown only then.
+func generate_lock_applies() -> bool:
+	if not has_world:
+		return false
+	_jr_sync_epoch()
+	return _jr_sculpted or sculpt_stamp_count() > 0
+
+## The unlock box: `true` unlocks Generate for this world until the next stamp, `false` locks it again.
+func set_generate_unlocked(on: bool) -> void:
+	_jr_sync_epoch()
+	if _jr_unlocked == on:
+		return
+	_jr_unlocked = on
+	generate_lock_changed.emit()
+
+## `sculpt_draft_changed`: a rise in the stamp count is a new stamp, which marks the world sculpted and re-arms the
+## lock (the ruling: "the lock comes back after the next sculpt stamp"). A fall (undo, delete, commit, discard) changes
+## nothing: a commit keeps the sculpting, and a discard or undo is the user's own choice the lock need not second-guess.
+func _on_draft_for_generate_lock() -> void:
+	_jr_sync_epoch()
+	var n := sculpt_stamp_count()
+	if n > _jr_stamps:
+		_jr_sculpted = true
+		_jr_unlocked = false
+	if n >= 0:
+		_jr_stamps = n
+	generate_lock_changed.emit()
 
 ## The draft's stamps newest-first, each carrying its real draft `index`
 ## (`WorldGen.sculpt_list_stamps`). `[]` for an empty draft or no API. ET-D3: an entry

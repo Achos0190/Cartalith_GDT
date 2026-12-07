@@ -3070,6 +3070,8 @@ func _apply_effect_text(info: Dictionary) -> String:
 		return "Applying changes the settings only; they take effect at once."
 	if not _regen_on_apply():
 		return "Applying changes the settings only. Press Generate afterwards to rebuild the world."
+	if _regen_locked(info):
+		return "Applying changes the settings only: Generate is locked because this world holds sculpting, which a rebuild would undo. Unlock it under WORLD â–¸ Generate world to rebuild."
 	if plan == "climate":
 		return "Applying changes the settings, then refreshes the climate. The world itself is not replaced."
 	return "Applying changes the settings, then rebuilds the whole world with them. If you have hand edits, you are asked first."
@@ -3077,10 +3079,16 @@ func _apply_effect_text(info: Dictionary) -> String:
 
 ## "Apply and regenerate" whenever Apply will rebuild something, else the old count button.
 func _apply_button_text(info: Dictionary) -> String:
-	if _regen_on_apply() and _regen_plan(info) != "none":
+	if _regen_on_apply() and _regen_plan(info) != "none" and not _regen_locked(info):
 		return "Apply and regenerate"
 	var n: int = (info.get("valid", []) as Array).size()
 	return "Apply %d change%s" % [n, "" if n == 1 else "s"]
+
+
+## Ruling JR: true when this card's changes need a full Generate and the world's Generate is locked (a sculpted world
+## not unlocked, `EngineBridge.generate_locked()`): the card then reads as a settings-only Apply.
+func _regen_locked(info: Dictionary) -> bool:
+	return bridge != null and _regen_plan(info) == "generate" and bridge.generate_locked()
 
 
 ## Starts the rebuild through the app's own user paths, AFTER the settings are written and
@@ -3091,6 +3099,10 @@ func _apply_button_text(info: Dictionary) -> String:
 func _regenerate_after_apply(plan: String) -> void:
 	if plan == "climate":
 		app._recompute_stale()
+		return
+	## Ruling JR: a sculpted, still-locked world keeps the applied settings and rebuilds nothing; the hint says why.
+	if bridge != null and bridge.generate_locked():
+		app.set_status("hint", "Settings applied. " + EngineBridge.GENERATE_LOCK_TIP)
 		return
 	var ww = app._world_workspace()
 	if ww == null:

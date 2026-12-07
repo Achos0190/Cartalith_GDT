@@ -62,6 +62,9 @@ const PATHS := {
 
 	# ── Everything else the spec names ────────────────────────────────────────
 	"layers": '<path d="M8 2 L14.4 5.4 L8 8.8 L1.6 5.4 Z"/><path d="M1.6 8.2 L8 11.6 L14.4 8.2"/><path d="M1.6 11 L8 14.4 L14.4 11"/>',
+	## Ruling JR (2026-12-07): the Generate lock on a sculpted world. A padlock in the set's own hand (16 x 16, 1.2 px
+	## stroke, round joins): a shackle arc over a rounded body with a keyhole stem. Distinct from SYMBOLS' text "locked".
+	"lock": '<path d="M5 7.2 V5.2 C5 3.4 6.3 2.2 8 2.2 C9.7 2.2 11 3.4 11 5.2 V7.2"/><rect x="3.4" y="7.2" width="9.2" height="6.8" rx="1.2"/><path d="M8 9.8 V11.4"/>',
 	"dice": '<rect x="2.4" y="2.4" width="11.2" height="11.2" rx="2"/><circle cx="5.6" cy="5.6" r="0.7" fill="#ffffff" stroke="none"/><circle cx="10.4" cy="10.4" r="0.7" fill="#ffffff" stroke="none"/><circle cx="8" cy="8" r="0.7" fill="#ffffff" stroke="none"/>',
 	"window": '<rect x="1.6" y="4" width="9.6" height="9.6" rx="1"/><path d="M5.2 4 V2.4 H14.4 V11.6 H12.8"/>',
 

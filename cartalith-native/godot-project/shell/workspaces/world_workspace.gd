@@ -953,6 +953,7 @@ func _build_generate_head(parent: Control) -> void:
 	var sec := DccWidgets.section(parent, "Run")
 	var gen := DccWidgets.action(sec, "Generate world", _on_generate_pressed, true)
 	gen.tooltip_text = "The reference's #genBtn. Runs all ten stages against the current parameters and the current seed. The same button sits in the tool options bar above the map."
+	_build_generate_lock(sec, gen)
 	## Ruling EH item 1: the phone's GENERATE column (seed row, dice) is retired and this section is where the
 	## phone now rolls and reads the seed. The readout is phone-only (the desktop's seed lives in File > New
 	## world and the tool bar), so the desktop dock is byte-for-byte what it was.
@@ -2858,6 +2859,13 @@ func _stale_note_text() -> String:
 func _regenerate_live() -> void:
 	if app == null or app.new_world_dialog == null or bridge.generating:
 		return
+	## Ruling JR: a sculpted world refuses before the discard question, which stays the second step once unlocked.
+	## Every regenerate route reaches here or `NewWorldDialog.generate_checked()`, which refuses the same way.
+	if bridge.generate_locked():
+		app.set_status("hint", EngineBridge.GENERATE_LOCK_TIP, "accent")
+		if is_instance_valid(_gen_lock_note):
+			_gen_lock_note.visible = true
+		return
 	var at_stake := _authored_inventory()
 	if at_stake.is_empty():
 		_regenerate_now()
@@ -3090,6 +3098,82 @@ func push_dock_readout() -> void:
 		app.set_dock_readout("left", "generating…")
 	else:
 		app.set_dock_readout("left", "resolved")
+
+# -- Ruling JR: the Generate lock (state in `EngineBridge.generate_locked()`) --------------------------------
+
+## The dock's Generate world button, its tooltip while unlocked, the unlock box and the explanation note.
+## Rebuilt with the section; `_refresh_generate_lock` checks each is still alive.
+var _gen_btn: Button
+var _gen_tip := ""
+var _gen_lock_cb: CheckBox
+var _gen_lock_note: Label
+
+## Ruling JR (owner, 2026-12-07): under Generate world, the box that unlocks it on a sculpted world and the note that
+## explains the lock. The note is hidden until the locked button is pressed (a click, a tap or the start of a
+## long-press): touch has no hover to raise the tooltip, and the owner asked for the explanation on tap there.
+## The box is a 44 px row on every form, the touch-target floor (`DccTheme.role_px("btn_min_h")` on the tablet).
+## Must never: unlock anything itself beyond `bridge.set_generate_unlocked` (the routes ask the bridge), or keep
+## its tick across a new stamp (the bridge re-arms and `_refresh_generate_lock` repaints it unticked).
+func _build_generate_lock(sec: Control, gen: Button) -> void:
+	_gen_btn = gen
+	_gen_tip = gen.tooltip_text
+	gen.gui_input.connect(_on_generate_btn_input)
+	## A Button icon is not a node and has no transform of its own, so the raster is refitted from the button's
+	## screen scale at draw time, as `DccIcons.rect()` does for a TextureRect (sharp in a phone's scaled window).
+	gen.draw.connect(_refit_generate_lock_icon)
+	_gen_lock_cb = CheckBox.new()
+	_gen_lock_cb.name = "GenerateUnlock"
+	_gen_lock_cb.text = "I understand generating discards my sculpting"
+	_gen_lock_cb.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_gen_lock_cb.focus_mode = Control.FOCUS_NONE
+	## The dock's own toggle size (`DccWidgets.toggle`): prose on the tablet, the small size elsewhere.
+	_gen_lock_cb.add_theme_font_size_override("font_size", DccTheme.role_px("fs_prose") if DccTheme.is_tablet() else DccTheme.FS_SMALL)
+	## 44 px: the touch-target floor the brief and the tablet's `btn_min_h` both name; a desktop row of 44 is merely roomy.
+	_gen_lock_cb.custom_minimum_size.y = maxf(44.0, float(DccTheme.role_px("btn_min_h")) if DccTheme.is_tablet() else 44.0)
+	_gen_lock_cb.tooltip_text = EngineBridge.GENERATE_LOCK_TIP
+	_gen_lock_cb.toggled.connect(func(on: bool): bridge.set_generate_unlocked(on))
+	sec.add_child(_gen_lock_cb)
+	_gen_lock_note = DccWidgets.note(sec, EngineBridge.GENERATE_LOCK_TIP)
+	_gen_lock_note.name = "GenerateLockNote"
+	if not bridge.generate_lock_changed.is_connected(_refresh_generate_lock):
+		bridge.generate_lock_changed.connect(_refresh_generate_lock)
+	_refresh_generate_lock()
+
+## Repaints the lock from `bridge.generate_locked()`: the button disabled with the padlock and the lock tooltip while
+## locked; the box shown whenever the world holds sculpting, ticked exactly while unlocked; the note hidden once unlocked.
+func _refresh_generate_lock() -> void:
+	if not is_instance_valid(_gen_btn) or not is_instance_valid(_gen_lock_cb) or not is_instance_valid(_gen_lock_note):
+		return
+	var locked: bool = bridge.generate_locked()
+	var applies: bool = bridge.generate_lock_applies()
+	_gen_btn.disabled = locked
+	_gen_btn.tooltip_text = EngineBridge.GENERATE_LOCK_TIP if locked else _gen_tip
+	_gen_btn.set_meta("jr_lock_mag", 0.0)
+	_gen_btn.icon = DccIcons.get_icon("lock", 14) if locked else null
+	_gen_btn.queue_redraw()
+	_gen_lock_cb.visible = applies
+	_gen_lock_cb.set_pressed_no_signal(applies and not locked)
+	_gen_lock_note.visible = _gen_lock_note.visible and locked
+
+## Re-rasterises the padlock at the button's drawn magnification (quantised to 1/16, so a jittering transform cannot
+## re-raster every frame); a no-op once settled or while unlocked.
+func _refit_generate_lock_icon() -> void:
+	if _gen_btn == null or _gen_btn.icon == null:
+		return
+	var mag: float = round(maxf(1.0, _gen_btn.get_screen_transform().get_scale().x) * 16.0) / 16.0
+	if is_equal_approx(float(_gen_btn.get_meta("jr_lock_mag", 0.0)), mag):
+		return
+	_gen_btn.set_meta("jr_lock_mag", mag)
+	_gen_btn.icon = DccIcons.get_icon("lock", 14, mag)
+
+## A press on the LOCKED button (mouse, tap, or the start of a long-press) shows the explanation under it; the button
+## itself does nothing, since it is disabled. Never starts a generate.
+func _on_generate_btn_input(ev: InputEvent) -> void:
+	if not bridge.generate_locked():
+		return
+	var pressed := (ev is InputEventMouseButton and (ev as InputEventMouseButton).pressed) or (ev is InputEventScreenTouch and (ev as InputEventScreenTouch).pressed)
+	if pressed and is_instance_valid(_gen_lock_note):
+		_gen_lock_note.visible = true
 
 ## The dock's own primary action, mirroring the tool options bar's "Generate
 ## world" (`app.gd`'s `_run_pipeline`, `#genBtn` in the reference) -- the same

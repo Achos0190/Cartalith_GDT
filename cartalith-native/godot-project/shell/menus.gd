@@ -3475,6 +3475,12 @@ func _build_generate_world_row(p: PopupMenu) -> void:
 	_live(p, "Generate world", ID_WORLD_RUN_PIPELINE, KEY_MASK_CTRL | KEY_R)
 	_session_gate_row(p, p.item_count - 1)
 	p.set_item_tooltip(p.item_count - 1, RUN_PIPELINE_TIP)
+	## Ruling JR: the row carries the Generate lock (padlock, disabled, the lock's tooltip) on a sculpted world.
+	_jr_rows.append({"p": p, "i": p.item_count - 1})
+	p.about_to_popup.connect(_refresh_generate_rows)
+	if _bridge != null and not _bridge.generate_lock_changed.is_connected(_refresh_generate_rows):
+		_bridge.generate_lock_changed.connect(_refresh_generate_rows)
+	_refresh_generate_rows()
 	## `_on_file()` has no arm for 710 and `_on_world()` matches only 710-713, none of which is a File id,
 	## so the two dispatchers share File's popup the way `_overflow()`'s four do.
 	p.id_pressed.connect(_on_world)
@@ -3487,7 +3493,7 @@ func _build_generate_world_row(p: PopupMenu) -> void:
 ## "The engine has no partial recompute" removed 2026-09-24 (ALIGNMENT_
 ## AUDIT Part 2 B6): `recompute_stale_stages`/`recompute_civilisation`
 ## exist; Generate itself always runs every stage.
-const RUN_PIPELINE_TIP := "Runs the whole generation pipeline -- the same path the WORLD dock's own Generate button uses: it asks first if the world holds hand-authored work (sculpt stamps, icons, labels, paint, routes, hand-drawn ways) a regenerate would discard. Every stage runs, from the start."
+const RUN_PIPELINE_TIP := "Runs the whole generation pipeline -- the same path the WORLD dock's own Generate button uses: it asks first if the world holds hand-authored work (sculpt stamps, icons, labels, paint, routes, hand-drawn ways) a regenerate would discard. Every stage runs, from the start. On a sculpted world it is locked until you tick \"I understand generating discards my sculpting\" under the WORLD dock's Generate world (Ruling JR)."
 
 ## Records ▸ Factions…'s tooltip while the window opens on the last faction viewed (shipped
 ## behaviour, until the host has `current_faction()`). The shipped string, moved here unchanged.
@@ -7493,6 +7499,28 @@ const SESSION_BUSY := "A generation is running. Session mode waits for it: turn 
 ## Refusal: an uncommitted draft. Its Commit and Discard live in WORLD, which
 ## the mode hides -- §7 risk 6 ("the draft is stranded"), answered by refusing.
 const SESSION_DRAFT := "A sculpt or paint draft is not committed yet, and its Commit and Discard are in WORLD, which Session mode hides. Commit or discard it first."
+
+## Ruling JR: every built Generate world row (710), as `{p, i}`; rows of a freed popup are skipped.
+var _jr_rows: Array = []
+
+## Ruling JR: paints every Generate world row from `EngineBridge.generate_locked()`: disabled with the padlock and
+## `GENERATE_LOCK_TIP` while locked, enabled with `RUN_PIPELINE_TIP` otherwise. Runs on each popup's `about_to_popup`
+## and on `generate_lock_changed`, so `CommandIndex` (which reads `is_item_disabled`) and the menu's own accelerator
+## see the lock while the menu is closed. Leaves the rows alone while Session mode is on: that mode owns them then
+## (`_reapply_session_rows`) and restores its own record when it goes off.
+func _refresh_generate_rows() -> void:
+	if _bridge == null or (_shell != null and _shell.is_session_mode()):
+		return
+	var locked: bool = _bridge.generate_locked()
+	_jr_rows = _jr_rows.filter(func(r): return is_instance_valid(r["p"]))
+	for r in _jr_rows:
+		var p: PopupMenu = r["p"]
+		var i := int(r["i"])
+		if not is_instance_valid(p) or i >= p.item_count:
+			continue
+		p.set_item_disabled(i, locked)
+		p.set_item_tooltip(i, EngineBridge.GENERATE_LOCK_TIP if locked else RUN_PIPELINE_TIP)
+		p.set_item_icon(i, DccIcons.get_icon("lock", 12) if locked else null)
 
 ## Every row Session mode disables, as `{p, i}`, plus the state it had when the
 ## mode came on (`dis`, `tip`), restored verbatim when it goes off.
