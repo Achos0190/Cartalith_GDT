@@ -8,6 +8,11 @@
     },
     {
       "file": "cartography_workspace.gd",
+      "id": "carto.label_manager",
+      "label": "Label manager…"
+    },
+    {
+      "file": "cartography_workspace.gd",
       "id": "carto.region_start",
       "label": "Start export region here"
     },

@@ -701,6 +701,8 @@ pub const DESC_ONLY: &[(&str, &str)] = &[
     // cartography_workspace.gd context rows.
     ("carto.style_preset", "Pick a style preset from the context card's submenu; it changes the map's whole look."),
     ("carto.view_field", "Choose which data field the map displays, from the context card's submenu."),
+    // cartography_workspace.gd::context_actions, on a hand-placed label only (LABEL_MANAGER_SCOPE.md Q1, 2026-12-07).
+    ("carto.label_manager", "Open the Label manager with the hand-placed label under the pointer selected in its list."),
     // civilization_workspace.gd context rows.
     ("civ.open_city_layout", "Open the city viewer for the settlement under the pointer."),
     ("civ.settlement_class", "Step the settlement class that the Settlement tool will place next."),

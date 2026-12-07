@@ -3026,6 +3026,120 @@ func undrawn_label_keys() -> PackedStringArray:
 			out.append(String(lb["key"]))
 	return out
 
+## The Label manager's Locate (`LABEL_MANAGER_SCOPE.md` 4.3 and Q13; the verifier's defects D1 and D2 of 2026-12-07,
+## `docs/evidence/label-manager-verify-2026-12-07/`): is the generated name `key` on the map at this zoom, and where.
+## `undrawn_label_keys()` cannot answer it: that list holds every generated settlement row at every zoom (the pin draws
+## those names, `_label_below_lod`) and no river row at all (a river's name is not a row of `_labels`), so a Locate that
+## read it zoomed a settlement to the end of its steps and never zoomed a river.
+##
+## Answers `{}` for a key this map draws no name for (a hand-placed label's, an unknown key, no world); otherwise
+## `{"drawn": bool}` and
+##   * drawn: `"box"`, the name's box as drawn, in grid cells: a settlement name's placed box, a river's, lake's or
+##     ridge's glyph run when it is laid along its line, else the label's own box;
+##   * not drawn: `"too_close": true` when only zooming OUT brings it back (a continent's or region's name faded under
+##     `LOCATE_FADE_MIN` by its `LABEL_CLASS_FADE_OUT`, a settlement whose pin stood down for its revealed town plan);
+##     `"off": true` when no zoom draws it (the settlement layer or its tier is hidden, a landmark the filter hides);
+##     neither when it is simply not placed at this zoom (its zoom floor, the declutter rule, a collision with another
+##     name: usually more zoom places it, but a name crowded out by a hand-placed label that grows with the map is
+##     placed only further out, so a caller that finds nothing closer in must try the other way too).
+## Each kind is asked of the pass that draws it, run for the live zoom and the region that pass is built for: the live
+## view for a settlement's name (its layer is not culled and plans against the view it is built under), the cached top
+## layer's guard for every other name (`_locate_guard`). So the answer is what the next built frame shows. Runs those
+## passes if their inputs moved; never draws, never selects, never edits a label.
+func label_draw_state(key: String) -> Dictionary:
+	var rect := _displayed_rect()
+	if key == "" or rect.size.x <= 0.0 or _gw <= 0 or _gh <= 0 or not is_inside_tree():
+		return {}
+	var saved := _visible_local
+	_visible_local = _visible_local_rect()
+	var out := _label_draw_state_local(key, rect)
+	_visible_local = saved
+	if out.has("box"):
+		var cell := Vector2(_gw, _gh) / rect.size
+		var b: Rect2 = out["box"]
+		out["box"] = Rect2((b.position - rect.position) * cell, b.size * cell)
+	return out
+
+## The region the "top" layer (labels, river names) is or will be built for at the live view: its front set's guard while
+## that set is still the right build and covers the view (`_refresh_layer` keeps it then), else the guard a new build
+## takes (`_desired_key`). `_visible_local` must hold the live view. Pure.
+func _locate_guard() -> Rect2:
+	var want := _desired_key("top")
+	var L: Dictionary = _layers.get("top", {})
+	if not L.is_empty():
+		var front: Dictionary = L["keys"][L["front"]]
+		if _same_build(front, want) and (front["guard"] as Rect2).encloses(_visible_local):
+			return front["guard"]
+	return want["guard"]
+
+## A fading name counts as drawn for `label_draw_state` only at this opacity or more. A labelled judgement: at half
+## strength a continent's or region's name is still read at a glance over terrain (frames in
+## `docs/evidence/label-manager-fix-2026-12-07/`); the fade's own end, opacity 0, is one the eye cannot find, so a Locate
+## that stopped there would show the user nothing.
+const LOCATE_FADE_MIN := 0.5
+
+## `label_draw_state`'s answer with the box in this control's local px. `_visible_local` holds the live view on entry;
+## this function moves it to the top layer's guard for the names that layer draws, and the caller restores it.
+func _label_draw_state_local(key: String, rect: Rect2) -> Dictionary:
+	## A settlement's name is its pin's: laid out now, by the plan the settlement layer draws from, for this zoom
+	## (`_settlement_plan_step`: the tier's zoom floor, the declutter rule and the name's own collision stepping).
+	for i in _settlements.size():
+		if String(_pin_name_row(_settlements[i]).get("key", "")) != key:
+			continue
+		if not _show_settlements or _hidden_settlement_kinds.has(_settlements[i]["kind"]):
+			return {"drawn": false, "off": true}
+		if _urban_revealed.has(i):
+			return {"drawn": false, "too_close": true}
+		## The pins where this zoom step puts them, not where the last one left them (`_bank_sync`'s `exact`).
+		_bank_sync(true)
+		var plan := _settlement_plan_begin(rect, _urban_revealed.keys())
+		var interior := _interior_rect(rect)
+		for step in SETTLE_PLAN_CHUNKS:
+			_settlement_plan_step(plan, rect, interior, step, SETTLE_PLAN_CHUNKS)
+		for en: Dictionary in plan["entries"]:
+			if int(en["i"]) == i and not bool(en["dot"]) and en.get("box") is Rect2 and String(en.get("name", "")) != "":
+				return {"drawn": true, "box": en["box"]}
+		return {"drawn": false}
+	_visible_local = _locate_guard()
+	if is_river_label_key(key):
+		_ensure_river_labels(rect)
+		for e: Dictionary in _river_glyphs:
+			if String((e["row"] as Dictionary).get("key", "")) == key:
+				return {"drawn": true, "box": _boxes_bounds(e["boxes"])}
+		return {"drawn": false}
+	_ensure_live_label_cull()
+	for lb: Dictionary in _labels:
+		if String(lb.get("key", "")) != key:
+			continue
+		if _landmark_label_hidden(lb):
+			return {"drawn": false, "off": true}
+		if String(lb.get("text", "")).is_empty() or _label_hidden(lb) or _label_fade_alpha(lb) < LOCATE_FADE_MIN:
+			return {"drawn": false, "too_close": _label_fade_alpha(lb) < LOCATE_FADE_MIN}
+		if lb.has(LIVE_LINE_KEY):
+			return {"drawn": true, "box": _boxes_bounds(lb[LIVE_LINE_KEY]["boxes"])}
+		return {"drawn": true, "box": _label_local_box(lb, rect)}
+	return {}
+
+## The bounding box of a glyph run's boxes (`_river_glyphs`' and `LIVE_LINE_KEY`'s `boxes`, never empty). Pure.
+func _boxes_bounds(boxes: Array) -> Rect2:
+	var out: Rect2 = boxes[0]
+	for b: Rect2 in boxes:
+		out = out.merge(b)
+	return out
+
+## The keys of the names the last label pass laid ALONG A LINE: each river name with a glyph run (`_river_glyphs`) and each
+## lake, ridge or range name the live pass laid on its line (`LIVE_LINE_KEY`). The Label manager's per-label "on a line"
+## tag (verifier defect D13: a per-category tag marked an unlaid river and missed a lake laid along its axis). Reads what
+## the last pass left; never runs a pass, so it costs one walk of the rows and may trail a zoom by a frame.
+func laid_line_keys() -> Dictionary:
+	var out := {}
+	for e: Dictionary in _river_glyphs:
+		out[String((e["row"] as Dictionary).get("key", ""))] = true
+	for lb: Dictionary in _labels:
+		if lb.has(LIVE_LINE_KEY) and lb.has("key"):
+			out[String(lb["key"])] = true
+	return out
+
 ## `STORY_PLANNING_SCOPE.md` SP-2: one party marker per saved journey at the
 ## cursor date, in `journey_positions()`'s own dictionary shape. An entry with
 ## no `x`/`y` (a blocked plan) draws nothing -- there is no honest place for
@@ -5320,7 +5434,17 @@ func bank_stale() -> void:
 	queue_redraw()
 
 ## Stamps each settlement's bank offset for the density the map is drawn at, when that density or the roster changed.
-func _bank_sync() -> void:
+##
+## `exact` (the Label manager's Locate, `label_draw_state`) asks for the offsets of THIS zoom step now, waiting for
+## them as an export copy does, even when the step was already asked for: the live ask answers the LAST step's
+## offsets while the engine builds the new step's on a thread, so for a few frames after a zoom a pin beside a river
+## stands where the last zoom put it, and a name laid out around it in the frame of the zoom was not the name the
+## map drew once the offsets landed (measured, `tools/lm_fix_drive.gd` seed 490060: "Thalilybloom" fitted beside a
+## neighbour's pin in the frame of the zoom and was crowded out two frames later, so Locate stopped at a zoom that
+## does not draw it). The wait is the engine's 9 to 84 ms a step at 2 048 cells (`EngineBridge.settlement_bank_offsets`),
+## paid once a step (the engine keeps each step). When that moves a marker the fan and declutter layouts built from
+## the old positions are dropped, as `bank_stale` drops them.
+func _bank_sync(exact := false) -> void:
 	_bank_dirty = false
 	if _gw <= 0 or not _bank_cb.is_valid():
 		return
@@ -5328,6 +5452,17 @@ func _bank_sync() -> void:
 	if ppc <= 0.0:
 		return
 	ppc = pow(2.0, floorf(log(ppc) / log(2.0) * BANK_ZOOM_STEPS) / BANK_ZOOM_STEPS)
+	if exact and _bank_cb.get_argument_count() >= 3:
+		_bank_ppc = ppc
+		var now: PackedVector2Array = _bank_cb.call(ppc, -1.0, true)
+		for i in _settlements.size():
+			var b: Vector2 = now[i] if i < now.size() else Vector2.ZERO
+			var was = (_settlements[i] as Dictionary).get("bank")
+			if not (was is Vector2) or not (was as Vector2).is_equal_approx(b):
+				(_settlements[i] as Dictionary)["bank"] = b
+				_fan_rev += 1
+				queue_redraw()
+		return
 	if is_equal_approx(ppc, _bank_ppc):
 		return
 	_bank_ppc = ppc

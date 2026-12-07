@@ -24,8 +24,10 @@ use crate::WorldGen;
 pub const FLAG_HIDDEN: u8 = 1;
 /// Bit of `flags`: a generated row the user edited (an override exists), so Reset has something to drop.
 pub const FLAG_EDITED: u8 = 2;
-/// Bit of `flags`: the name is laid along a line (a river's or a range's), the mockup's "on a line" tag.
-pub const FLAG_ON_LINE: u8 = 4;
+// Bit 4 was `FLAG_ON_LINE`, set for every river and range row. Retired 2026-12-07 (the verifier's defect D13): whether
+// a name is laid along its line is decided per label by the map's own pass at the current zoom (a lake's name can be, a
+// range's can fail to be), so the window asks the map (`map_overlay.gd::laid_line_keys`) and the category bit, which
+// disagreed with it, is gone. The value 4 stays unused so an old reader of the column never mistakes a new bit for it.
 /// Bit of `flags`: a faction holds the row, so its `faction` entry is a real faction id. **Absent means Unclaimed**, and
 /// the `faction` entry is then `-1`, never `0` (`MISTAKES.md`: never encode "no value" as a plausible value).
 pub const FLAG_CLAIMED: u8 = 8;
@@ -40,7 +42,7 @@ impl WorldGen {
     /// - `kind` (`PackedByteArray`): the category, an index into `kind_keys`;
     /// - `text` (`PackedStringArray`): the name as it is drawn (an edited name is found by what is on the map);
     /// - `x`, `y` (`PackedFloat64Array`): where the label stands, in grid cells (the override's point for a moved one);
-    /// - `flags` (`PackedByteArray`): [`FLAG_HIDDEN`], [`FLAG_EDITED`], [`FLAG_ON_LINE`], [`FLAG_CLAIMED`];
+    /// - `flags` (`PackedByteArray`): [`FLAG_HIDDEN`], [`FLAG_EDITED`], [`FLAG_CLAIMED`];
     /// - `faction` (`PackedInt32Array`): the faction id when `FLAG_CLAIMED` is set, else `-1` (Unclaimed, never `0`);
     ///
     /// plus `kind_keys` (`PackedStringArray`, [`LabelKind::ALL`] in group order) and `count`. Empty columns (and `count` 0)
@@ -60,9 +62,8 @@ impl WorldGen {
             let territory: &[i32] = self.civ.as_ref().map_or(&[][..], |c| c.territory.as_slice());
             let provinces = self.civ.as_ref().map_or(&[][..], |c| c.province_list.as_slice());
             for row in b.manager_rows() {
-                // A region's row is its province's name at its seat (`label_candidates`); matched by name, the first wins.
                 let province = (row.kind == LabelKind::Region)
-                    .then(|| provinces.iter().find(|p| p.name == row.base.name).map(|p| p.faction))
+                    .then(|| label_bridge::province_faction(provinces.iter().map(|p| (p.name.as_str(), p.faction)), &row.base.name))
                     .flatten();
                 let f = label_bridge::row_faction(&row, province, territory, gw, gh);
                 let mut bits = 0u8;
@@ -71,9 +72,6 @@ impl WorldGen {
                 }
                 if row.edited {
                     bits |= FLAG_EDITED;
-                }
-                if matches!(row.kind, LabelKind::River | LabelKind::Range) {
-                    bits |= FLAG_ON_LINE;
                 }
                 if f.is_some() {
                     bits |= FLAG_CLAIMED;

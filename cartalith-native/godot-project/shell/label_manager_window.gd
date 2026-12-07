@@ -14,16 +14,24 @@ extends AcceptDialog
 ## selection, **as row keys** (never as list indices, which a delete shifts; scope 4.3's hand-label identity rule).
 ##
 ## **The list is virtualised** (scope 4.7): the filtered, grouped rows are flattened once per change into `_flat` (group
-## headers and rows in one array, fixed row height, so a row's y is its index times the height), and a fixed pool of row
+## headers and rows in one array, one row pitch for all, `_row_h`, so a row's y is its index times the pitch), and a fixed pool of row
 ## nodes (`_pool`, the visible count plus a margin, never more than `POOL_CAP`) is re-bound as the list scrolls. Nothing
 ## here is built per label. A sticky copy of the current group's header sits over the top of the list.
 ##
 ## **What it must never do**: call `WorldGen` while `bridge.generating` (the bridge's forwarders answer empty then); delete
 ## a generated row (Delete is offered on hand rows only; a mixed bulk delete reports the generated rows it left); hold a
 ## list index across an engine call; draw a label or move the map other than through Locate.
+##
+## **Locate and Edit show the label** (scope 4.3, 4.6, Q13; the verifier's defects of 2026-12-07,
+## `docs/evidence/label-manager-verify-2026-12-07/`): the map goes to the nearest zoom that draws the name (`_seek`, asking
+## `MapOverlay.label_draw_state`), with the name's own drawn box in the part of the map this window leaves free, and on
+## the desktop the window docks itself to half the map when it would otherwise cover the name (`_dock`). Checked by
+## `tools/lm_fix_drive.gd`.
 ## Preloaded by `app.gd` (`LABEL_MANAGER_WINDOW`) rather than given a `class_name` (no `--import` pass: CLAUDE.md).
 
 const ContextWindow := preload("res://shell/context_window.gd")
+## The shell's text-size factor (Preferences ▸ Text size), read for the row pitch (`_font_row_h`).
+const TextSize := preload("res://shell/dcc_text_size.gd")
 
 ## The category vocabulary in group order: the engine's `kind_keys` (`LabelKind::ALL`) and the mockup's names, glyphs (ASCII,
 ## so every bundled face draws them: `MISTAKES.md`, non-ASCII symbols) and inks (the mockup's `KINDS` table).
@@ -33,31 +41,63 @@ const KIND_GLYPHS := {"continental": "C", "region": "R", "settlement": "S", "lak
 	"landmark": "*", "hand": "H"}
 const KIND_INKS := {"continental": "#e0a34a", "region": "#c8cbcd", "settlement": "#a9adb0", "lake": "#6f9fb5",
 	"river": "#6f9fb5", "range": "#8d9296", "landmark": "#8d9296", "hand": "#e8ebec"}
-## `label_manager_rows`' `flags` bits (`label_bridge/manager.rs`).
+## `label_manager_rows`' `flags` bits (`label_bridge/manager.rs`). Bit 4 was a per-category "on a line" bit, retired:
+## the tag is per label now, from the map (`_on_line`).
 const FLAG_HIDDEN := 1
 const FLAG_EDITED := 2
-const FLAG_ON_LINE := 4
 const FLAG_CLAIMED := 8
 ## The faction group of a row no faction holds: listed last under "Unclaimed" (scope 4.1), never as faction 0.
 const UNCLAIMED := -1
 ## The kind code of a hand-placed row (`LabelKind::Hand`, last in `kind_keys`), read from the engine at refresh.
 var _hand_code := 7
-## Fixed row height (scope 4.7: 38 dp on the desktop, 48 dp at the touch floor); headers use the same pitch so a row's y is
-## its flat index times this. The mockup's `.row{min-height:38px}`.
+## The least row height (scope 4.7: 38 dp on the desktop, 48 dp at the touch floor); headers use the same pitch so a row's y
+## is its flat index times the pitch. The mockup's `.row{min-height:38px}`. The pitch in force is `_row_h`, which grows
+## past this with the text size (`_font_row_h`).
 const ROW_H_DESKTOP := 38.0
 const ROW_H_TOUCH := 48.0
-## Rows bound beyond the visible count, so a scroll step never shows an unbound slot.
+## Space kept above and below a row's two text lines when the font, not the floor above, sets the pitch. A labelled
+## judgement: at 100 % the two lines measure 32 px in the 38 px row (`tools/lm_fix_drive.gd`, ROWH line), 3 px each side;
+## the same 3 px each side at 150 %, where the lines need 46 px (the verifier's defect D5: clipped at 38), gives 52.
+const ROW_PAD_Y := 6.0
+## Rows bound beyond the visible count. A list scrolled part of a row shows `ceil(height / pitch) + 1` rows, so 1 is the
+## least that is right; the other three are a labelled judgement, spare slots for a resize that lands between the scroll
+## container's `resized` and this window's re-bind. LM-2 measured 21 slots at 1180 x 760 against `POOL_CAP`.
 const POOL_MARGIN := 4
 ## The most row nodes the window ever holds (LM-2's bar: at most 60 at any scroll position).
 const POOL_CAP := 60
-## Locate raises the zoom (scope Q13) by the navpad's step until the name is drawn, at most this many steps; never lowers it.
-const LOCATE_MAX_STEPS := 12
-const LOCATE_ZOOM_STEP := 1.35
+## A guard on Locate's search for the zoom that draws a name (scope Q13), not its rule: the search goes one
+## `ViewportHost.ZOOM_BUTTON_STEP` at a time (the navpad's own step, 1.35, so a Locate lands on a zoom the + button
+## reaches) and ends at the end of the map's zoom range, which is 17 steps where the range is the least there is
+## (`ViewportHost.ZOOM_MIN` 0.4 to `ZOOM_MAX_FLOOR` 64) and 33 on a 40 000 km world (x8000). It was 12 until the probe
+## world of seed 490060 (`tools/lm_fix_drive.gd`, LOCATE lines): a river five cells long first has room for its name
+## at zoom 80.6, 14 steps in from the opening view, and a 12-step Locate reported that no zoom draws it.
+const LOCATE_MAX_STEPS := 40
+## Docked by Locate / Edit (desktop), the window keeps this many px clear of the half of the map it leaves free, and a
+## located name counts as clear of the window only this far from it. A labelled judgement: the 8 px grid the shell's
+## paddings use.
+const LOCATE_CLEAR_PX := 8.0
+## The free part of the map a Locate needs beside the window to leave the window where it is: wide and tall enough for a
+## name as the map draws it (a generated name is 100 to 300 px wide, `map_overlay.gd::hand_label_index_at`'s note, and
+## 1.3 em tall). Smaller than this and the window docks to half the map instead. A labelled judgement.
+const LOCATE_FREE_MIN := Vector2(320.0, 120.0)
+
+## The mockup's 1180 x 760. The least is 1000 wide (the filters column plus the bulk bar's five buttons, measured: at 760
+## the bar, the count and Undo ran past the right edge) and 300 tall: everything but the list measures 158 px at 100 %
+## (`get_contents_minimum_size`, `tools/lm_fix_drive.gd`'s MINH line), so 300 leaves the list three 38 px rows under its
+## group header. It was 460 until Locate had to fit the window beside its target (`_dock`: 323 px on a 1600 x 900
+## desktop, and 300 at UI scale 1.5).
+const DEFAULT_SIZE := Vector2i(1180, 760)
+const MIN_SIZE := Vector2i(1000, 300)
 
 var _host
 var _bridge: EngineBridge
 var _phone := false
 var _row_h := ROW_H_DESKTOP
+## The window's size before a Locate docked it (`_dock`), put back when the window closes (`_undock_on_close`);
+## `Vector2i.ZERO` while it is not docked (absent, not a size: `MISTAKES.md`, never encode "no value" as a plausible value).
+var _undocked_size := Vector2i.ZERO
+## The keys of the names the map has laid along a line (`MapOverlay.laid_line_keys`), re-read by every `_bind`.
+var _on_line := {}
 
 ## The engine's columns (`label_manager_rows`), re-read by `refresh()`.
 var _keys := PackedStringArray()
@@ -128,19 +168,20 @@ var _binding := false
 ## and bind, and the last re-bind on scroll. Read-only for callers.
 var last_refresh_ms := 0.0
 var last_bind_ms := 0.0
+## The zoom steps the last `_seek` took: positive in, negative out, 0 none. Read-only, for the Locate probe.
+var last_locate_steps := 0
 
-## One-time construction: stores the host and the bridge, sizes the window (the mockup's 1180 x 760, at least 1000 x 460:
-## the filters column plus the bulk bar's five buttons, measured: at 760 the bar, the count and Undo ran past the right edge), builds the header, the filters column,
-## the list column and the footer, and re-reads the rows when the labels change, a world loads or a generation finishes
-## while the window is open. Call once.
+## One-time construction: stores the host and the bridge, sizes the window (`DEFAULT_SIZE`, at least `MIN_SIZE`), builds
+## the header, the filters column, the list column and the footer, and re-reads the rows when the labels change, a world
+## loads or a generation finishes while the window is open. Call once.
 func setup(host, bridge: EngineBridge) -> void:
 	_host = host
 	_bridge = bridge
 	title = "Label manager"
-	size = Vector2i(1180, 760)
-	min_size = Vector2i(1000, 460)
+	size = DEFAULT_SIZE
+	min_size = MIN_SIZE
 	_phone = DccWidgets.phone_window(self, host)
-	_row_h = ROW_H_TOUCH if (_phone or DccTheme.is_tablet()) else ROW_H_DESKTOP
+	_row_h = _font_row_h()
 	ContextWindow.make_context(self, host, false)
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 0)
@@ -174,18 +215,36 @@ func setup(host, bridge: EngineBridge) -> void:
 	_status = DccTheme.mono_label("Ready.", "text_dim", DccTheme.FS_SMALL)
 	_status.name = "LmStatus"
 	_status.clip_text = true
+	_status.mouse_filter = Control.MOUSE_FILTER_PASS   ## so the label shows its tooltip (`_say`)
 	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	foot.add_child(_status)
 	_undo_btn = DccWidgets.action(foot, "Undo", _on_undo)
 	_undo_btn.name = "LmUndo"
+	## The tags that read the map (ON A LINE) and the Undo button follow what happened while the user was on the map.
+	focus_entered.connect(func() -> void: if visible: _after_selection())
 	bridge.annotations_edited.connect(func() -> void: if visible: refresh())
 	bridge.generation_finished.connect(func(_ok: bool) -> void: if visible: refresh())
 	bridge.world_loaded.connect(func() -> void:
 		_sel.clear()
 		if visible:
 			refresh())
+	visibility_changed.connect(_undock_on_close)
 
-## Shows the window and reads the rows. Pops up centred unless the phone form already presents it.
+## On close, gives the window back the size it had before a Locate docked it, and stores that size as the remembered
+## one. The shell remembers a tool window's size when it closes (`DccWidgets._desktop_window_size`); without this the
+## docked half-height was what it remembered, and the next session's window opened at 1000 x 323 (measured,
+## `tools/lm_fix_drive.gd` W1: the probe's own scratch settings held that size after a run). Written here as well, so
+## the result does not depend on which of the two close handlers runs first. Never runs while the window is shown or
+## was never docked.
+func _undock_on_close() -> void:
+	if visible or _undocked_size == Vector2i.ZERO:
+		return
+	size = _undocked_size
+	_undocked_size = Vector2i.ZERO
+	DccSettings.set_window_size(DccWidgets.window_key(self), size)
+
+## Shows the window and reads the rows. Pops up centred unless the phone form already presents it; a window a Locate
+## docked (`_dock`) opens at the size it had before, which `_undock_on_close` gave it back when it closed.
 func open() -> void:
 	if not DccWidgets.phone_present(self, _host):
 		popup_centered()
@@ -363,11 +422,14 @@ func _fill_chips() -> void:
 			_rebuild_view())
 		chip.name = "LmFaction_%d" % int(f)
 
-## A filter chip: a dot in `dot`, the text and the count (the mockup's `.chip`); lit when `on`.
+## A filter chip: a dot in `dot`, the text and the count (the mockup's `.chip`); lit when `on`. Set in the interface's
+## proportional face, as the mockup's chips are (`.chip{font-size:12px}` in the body face), not the shell chip's Plex
+## Mono: in mono every type chip took a line of its own in the 208 px column (the verifier's defect D12), where the
+## mockup's short ones share a line ("Lake" with "River").
 func _chip(parent: Control, text: String, n: int, dot: Color, on: bool, on_press: Callable) -> Button:
-	var b := DccWidgets.chip(parent, "%s  %d" % [text, n], on_press, on, 8, 4)
+	var b := DccWidgets.chip(parent, "%s %d" % [text, n], on_press, on, 6, 4)
 	b.icon = DccWidgets._round_dot(8, dot)
-	b.add_theme_font_override("font", DccTheme.mono(0))
+	b.remove_theme_font_override("font")
 	b.add_theme_color_override("font_color", DccTheme.c("accent") if on else DccTheme.c("text_dim"))
 	b.tooltip_text = ("Hide " if on else "Show ") + text + " labels in the list."
 	return b
@@ -464,6 +526,29 @@ func _build_list(parent: Control) -> void:
 	_scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: _bind())
 	_scroll.resized.connect(func() -> void: _bind())
 	_canvas.resized.connect(func() -> void: _bind())
+
+## The row pitch for the text size in force: the floor for the form (`ROW_H_DESKTOP` / `ROW_H_TOUCH`), or the height of a
+## row's two text lines (the name in the interface face at `FS_BODY`, the second line in Plex Mono at `FS_SMALL`, both
+## times the Preferences ▸ Text size factor, as `DccTextSize` scales them) plus `ROW_PAD_Y` when that is more. The
+## verifier's defect D5: at 150 % the rows kept 38 px and clipped the second line. Computed from the fonts, not read off
+## a slot's labels, because the shell scales a new node's font a frame after it is built (`DccShell._ts_flush`). Pure.
+func _font_row_h() -> float:
+	var base := ROW_H_TOUCH if (_phone or DccTheme.is_tablet()) else ROW_H_DESKTOP
+	var k := maxf(TextSize.factor, 1.0)
+	var lines := get_theme_default_font().get_height(int(round(DccTheme.FS_BODY * k))) 		+ DccTheme.mono(0).get_height(int(round(DccTheme.FS_SMALL * k)))
+	return maxf(base, ceilf(lines + ROW_PAD_Y))
+
+## Applies `_font_row_h()` when the text size moved since the pitch was set: every slot's height and the list's full
+## height follow, so the next bind places the rows at the new pitch. Called by every `_bind`, so a text size changed while
+## the window is open is picked up at the next scroll, selection or refresh; costs two font metric reads when nothing moved.
+func _sync_row_h() -> void:
+	var h := _font_row_h()
+	if is_equal_approx(h, _row_h):
+		return
+	_row_h = h
+	for s in _pool + [_sticky]:
+		(s as Control).custom_minimum_size.y = h
+	_canvas.custom_minimum_size.y = _flat.size() * _row_h
 
 ## One pooled slot: a fixed-height `Control` holding a group-header box and a row box, one of them visible. Built once;
 ## `_bind_slot` fills it. Its children are named so a probe finds the verbs.
@@ -769,12 +854,15 @@ func _after_selection() -> void:
 
 ## Re-binds the pool to the rows under the scroll position: grows the pool to the visible count plus `POOL_MARGIN` (never
 ## past `POOL_CAP`), places each slot at its flat index times the row height and fills it, and keeps the current group's
-## header stuck to the top. Records `last_bind_ms`.
+## header stuck to the top. First brings the pitch up to the text size (`_sync_row_h`) and re-reads which names the map
+## has laid along a line (`_on_line`, the ON A LINE tag). Records `last_bind_ms`.
 func _bind() -> void:
 	if _binding or _canvas == null:
 		return
 	_binding = true
 	var t0 := Time.get_ticks_usec()
+	_sync_row_h()
+	_on_line = _host.viewport.overlay.laid_line_keys() if _host.viewport != null else {}
 	var top := _scroll.scroll_vertical
 	var view_h := maxf(_scroll.size.y, _row_h)
 	var want := mini(int(ceil(view_h / _row_h)) + POOL_MARGIN, POOL_CAP)
@@ -806,7 +894,8 @@ func _bind() -> void:
 	_binding = false
 
 ## Fills one slot for flat entry `fi`: a group header (caret, tri-state select box, title, count) or a label row (select
-## box, category glyph, name, second line, tags, verbs). A hidden row stays listed, its name dimmed and its second
+## box, category glyph, name, second line, tags, verbs). The ON A LINE tag shows on a row whose name the map has laid
+## along a line in its current view (a river's, and a lake's, ridge's or range's when it fits its line), not on a category. A hidden row stays listed, its name dimmed and its second
 ## line ending "hidden" (a Godot `Label` has no strike-through, the mockup's `.row.hid .nm`). Delete shows on hand rows only, Reset on generated rows (enabled only when
 ## the row has an override).
 func _bind_slot(slot: Control, fi: int) -> void:
@@ -850,7 +939,8 @@ func _bind_slot(slot: Control, fi: int) -> void:
 	nm.add_theme_color_override("font_color", DccTheme.c("text_ghost") if hidden else DccTheme.c("text_bright"))
 	var line: Control = row.get_node("Main").get_child(0)
 	(line.get_node("TagEdited") as Control).visible = (fl & FLAG_EDITED) != 0
-	(line.get_node("TagLine") as Control).visible = (fl & FLAG_ON_LINE) != 0
+	## Per label, from the map (the verifier's defect D13): the name is laid along its line in the view the map shows now.
+	(line.get_node("TagLine") as Control).visible = _on_line.has(key)
 	(row.get_node("Main/Meta") as Label).text = "%s · %s%s" % [String(KIND_NAMES.get(kk, kk)), _faction_name(_faction_of(i)), " · hidden" if hidden else ""]
 	var acts: HBoxContainer = row.get_node("Acts")
 	var hand := int(_kind[i]) == _hand_code
@@ -1025,10 +1115,15 @@ func delete_now(keys: PackedStringArray) -> Dictionary:
 		(" %d generated label%s left alone." % [s, "" if s == 1 else "s"]) if s > 0 else ""])
 	return r
 
-## Locate (`edit` false) or Edit (`edit` true) the row `key` (scope 4.3, Q13): arms the Label tool and hands it the label
-## (`CartographyWorkspace.select_label_for_manager`, which also opens the label's form for Edit), centres the map on it (a
-## river's name on its course), then raises the zoom, never lowers it, until the name is drawn, at most `LOCATE_MAX_STEPS`
-## navpad steps. A hidden row is centred and the status line says it is hidden. The window stays open (desktop).
+## Locate (`edit` false) or Edit (`edit` true) the row `key` (scope 4.3, Q13): hands the label to the Label tool
+## (`CartographyWorkspace.select_label_for_manager`), which selects it (the glow) and, for Edit, opens its form; Edit
+## first switches the shell to CARTO ▸ Labels, where that form is (the verifier's defect D4: from WORLD the form was
+## never on screen). Then it shows the name on the map (`_seek`): the view goes to the zoom that draws it and the name
+## stands in the part of the map this window leaves free. On the desktop, a window that leaves too little of the map
+## free, or would still cover the name, docks itself to the lower half of the map, or the upper half when the name
+## cannot be brought into the other (`_dock`; defect D3: the 1180 x 760 window covered every target). A hidden row is
+## only centred and the status line says it is hidden. The status line says what happened, including a name no zoom
+## draws. The tablet and phone forms (LM-4) are not built: there the name is centred in the map as before.
 func locate(key: String, edit: bool) -> void:
 	var i: int = _index_of.get(key, -1)
 	if i < 0 or _host.viewport == null:
@@ -1037,30 +1132,213 @@ func locate(key: String, edit: bool) -> void:
 	if ws == null:
 		_say("Not done: the map's label tools are not built yet.", "warn")
 		return
+	if edit:
+		_host.select_domain_category(ws.domain_id, "Labels")
+	## False only when the shell refused the switch (Session mode hides CARTO): the status line then says where the form is.
+	var form_shown: bool = _host.active_domain() == ws.domain_id
 	_host.arm_tool("label")
 	ws.select_label_for_manager(key, edit)
-	var at := Vector2(_x[i], _y[i])
+	var vp: ViewportHost = _host.viewport
+	var anchor := Vector2(_x[i], _y[i])
 	if _kind_keys[int(_kind[i])] == "river":
-		for r in _host.viewport.overlay.get("_river_label_rows"):
-			if String((r as Dictionary).get("key", "")) == key and r.get("bbox") is Rect2:
-				at = (r["bbox"] as Rect2).get_center()
+		## A river's row stands at its mouth; its name is laid somewhere along its course. Start at the middle point of
+		## the course so the map lays this river's name (it lays the rivers whose run meets the view), then `_seek`
+		## follows the name to where it is laid.
+		for r in vp.overlay.get("_river_label_rows"):
+			var pts: PackedVector2Array = (r as Dictionary).get("points", PackedVector2Array())
+			if String((r as Dictionary).get("key", "")) == key and not pts.is_empty():
+				anchor = pts[pts.size() / 2]
 				break
-	## `move_view_to` centres a cell index (it adds the half cell); a label's x/y are already a point.
-	_host.viewport.move_view_to(at.x - 0.5, at.y - 0.5)
 	var hidden := (_flags[i] & FLAG_HIDDEN) != 0
-	if not hidden and int(_kind[i]) != _hand_code:
-		for _s in LOCATE_MAX_STEPS:
-			if not _host.viewport.overlay.undrawn_label_keys().has(key):
-				break
-			_host.viewport.zoom_step(LOCATE_ZOOM_STEP)
-			_host.viewport.move_view_to(at.x - 0.5, at.y - 0.5)
+	var desktop := ContextWindow.applies(_host)
+	var pane := vp.get_global_rect()
+	var st := {}
+	var clear := false
+	var sought := false
+	var steps := 0
+	last_locate_steps = 0
+	## The window where it is, then docked to the lower half of the map, then to the upper half: the first that leaves
+	## the name clear of the window wins. Off the desktop only the first, with the whole map as the free part. Edit on a
+	## screen where the window cannot stand beside the left dock tries the upper half first: the label's form is scrolled
+	## to the lower part of that dock (`CartographyWorkspace._rebuild_label_panel`), which a window over the lower half
+	## would cover (measured at UI scale 1.5, `tools/lm_fix_drive.gd` E5).
+	var docks := ["bottom", "top"]
+	if edit and pane.position.x + float(min_size.x) > get_parent().get_viewport().get_visible_rect().size.x:
+		docks = ["top", "bottom"]
+	for mode in ((["keep"] + docks) if desktop else ["keep"]):
+		if mode != "keep":
+			_dock(mode == "top", pane)
+		var free := _free_part(pane) if desktop else pane
+		if desktop and (free.size.x < LOCATE_FREE_MIN.x or free.size.y < LOCATE_FREE_MIN.y):
+			continue
+		sought = true
+		st = _show_at(key, anchor, free.get_center() - pane.position, hidden)
+		steps += last_locate_steps
+		var target := _target_rect(st, anchor, pane)
+		clear = not desktop or not _frame_rect().grow(LOCATE_CLEAR_PX).intersects(target) 			or (mode != "keep" and _dock_short_of(mode == "top", target))
+		if clear:
+			break
+	if not sought:
+		## A map too small to leave `LOCATE_FREE_MIN` beside the window in any of the three: the name is still brought
+		## to the map's centre at its zoom, and the status line says the window covers it.
+		st = _show_at(key, anchor, pane.size * 0.5, hidden)
+		steps += last_locate_steps
+	## Over every placement tried: a second placement starts from the zoom the first one found.
+	last_locate_steps = steps
+	_bind()
 	var name_text := _text[i]
+	var tail := "" if clear else " This window covers it: move the window to see it."
 	if hidden:
-		_say("Located \"%s\": it is hidden, so it is not drawn. Show it to see it on the map." % name_text)
+		_say("Located \"%s\": it is hidden, so it is not drawn. Show it to see it on the map.%s" % [name_text, tail])
+	elif bool(st.get("off", false)):
+		_say("Located \"%s\": its layer is switched off on the map, so the name is not drawn.%s" % [name_text, tail], "warn")
+	elif not st.is_empty() and not bool(st.get("drawn", false)):
+		_say("Located \"%s\": no zoom tried draws its name (other names take its place); the view is on its spot.%s" % [name_text, tail], "warn")
+	elif edit and form_shown:
+		_say("Edit: the Label tool holds \"%s\"; its form is open in the CARTO dock's Labels category.%s" % [name_text, tail])
 	elif edit:
-		_say("Edit: the Label tool holds \"%s\"; its form is in the CARTO dock's Labels category." % name_text)
+		_say("Edit: the Label tool holds \"%s\"; its form is in the CARTO dock's Labels category, which this mode hides.%s" % [name_text, tail], "warn")
 	else:
-		_say("Located \"%s\" and selected it with the Label tool." % name_text)
+		_say("Located \"%s\" and selected it with the Label tool.%s" % [name_text, tail])
+
+## One placement of `locate`: a hidden row's spot `anchor` is put at `at_view` (nothing to look for: it is not drawn at
+## any zoom), any other row is sought (`_seek`). Returns `_seek`'s answer, `{}` for a hidden row.
+func _show_at(key: String, anchor: Vector2, at_view: Vector2, hidden: bool) -> Dictionary:
+	if hidden:
+		_host.viewport.move_view_to(anchor.x - 0.5, anchor.y - 0.5, at_view)
+		return {}
+	return _seek(key, anchor, at_view)
+
+## Brings the name `key` to where the map draws it (scope 4.3 and Q13; the verifier's defects D1 and D2), with the name
+## at `at_view` (the map node's own coordinates). If the map draws the name at the zoom the view is at, the zoom is not
+## touched (Q13: never lower a zoom that shows the name). Otherwise it looks for the nearest zoom that draws it, one
+## navpad step at a time (`ViewportHost.ZOOM_BUTTON_STEP`, so the result is a zoom the + and - buttons reach), to the
+## end of the zoom range each way (`LOCATE_MAX_STEPS` is only a guard): first the way the map points (out when the name only draws further out: a continent's
+## name fades as the view closes in, so a Locate that follows a deep one must come back out; in otherwise), then, from
+## the starting zoom again, the other way (a name crowded out at every closer zoom draws further out). It stops at the
+## first zoom that draws the name, so the result is the least change from where the view was; each direction ends early
+## at the end of the zoom range, and the way in ends when the map says the name only draws further out. When no zoom
+## tried draws it, the zoom is put back where it was with `anchor` at `at_view`. Returns the map's last answer: `{}` for
+## a row the map holds no generated name for (a hand-placed label: always drawn, at its anchor), else
+## `{drawn, box?, off?}`. Sets `last_locate_steps`. Never edits or selects anything.
+func _seek(key: String, anchor: Vector2, at_view: Vector2) -> Dictionary:
+	var vp: ViewportHost = _host.viewport
+	var z0 := vp.zoom()
+	last_locate_steps = 0
+	var st := _settle_on(key, anchor, at_view)
+	if st.is_empty() or bool(st.get("off", false)) or bool(st.get("drawn", false)):
+		return st
+	var first := -1 if bool(st.get("too_close", false)) else 1
+	for dir in [first, -first]:
+		for n in range(1, LOCATE_MAX_STEPS + 1):
+			var z := vp.zoom()
+			vp.zoom_step(ViewportHost.ZOOM_BUTTON_STEP if dir > 0 else 1.0 / ViewportHost.ZOOM_BUTTON_STEP)
+			if is_equal_approx(vp.zoom(), z):
+				break
+			st = _settle_on(key, anchor, at_view)
+			if bool(st.get("drawn", false)):
+				last_locate_steps = n * dir
+				return st
+			if dir > 0 and bool(st.get("too_close", false)):
+				break
+		vp.zoom_step(z0 / vp.zoom())
+	return _settle_on(key, anchor, at_view)
+
+## One look at the current zoom for `_seek`: puts `anchor` at `at_view` and asks the map for the name
+## (`MapOverlay.label_draw_state`); when it is drawn, what goes to `at_view` is the name's own drawn box (a settlement's
+## name stands beside its pin, a river's is laid somewhere along its course, not at the row's anchor), asked again
+## after each move because a move can re-place a name, three times at most. A name the move itself un-places (one that
+## only just fits) is left where it was last drawn. `move_view_to` centres a cell index (it adds the half cell); a
+## label's x and y are already a point, hence the half cell taken off. Returns the map's answer for the view it leaves.
+func _settle_on(key: String, anchor: Vector2, at_view: Vector2) -> Dictionary:
+	var vp: ViewportHost = _host.viewport
+	var at := anchor
+	vp.move_view_to(at.x - 0.5, at.y - 0.5, at_view)
+	var st: Dictionary = vp.overlay.label_draw_state(key)
+	for _turn in 3:
+		if not (st.get("box") is Rect2):
+			break
+		var c := (st["box"] as Rect2).get_center()
+		if c.is_equal_approx(at):
+			break
+		vp.move_view_to(c.x - 0.5, c.y - 0.5, at_view)
+		var moved: Dictionary = vp.overlay.label_draw_state(key)
+		if not bool(moved.get("drawn", false)):
+			vp.move_view_to(at.x - 0.5, at.y - 0.5, at_view)
+			return vp.overlay.label_draw_state(key)
+		at = c
+		st = moved
+	return st
+
+## The window with its title bar, in the root's coordinates (an embedded window's `position` is its content's corner; the
+## title bar sits `title_height` above it).
+func _frame_rect() -> Rect2:
+	var th := float(get_theme_constant("title_height"))
+	return Rect2(Vector2(position) - Vector2(0, th), Vector2(size) + Vector2(0, th))
+
+## The largest part of the map `pane` (root coordinates) this window leaves free: the whole pane when the window is off
+## it, else the widest of the four strips beside the window (kept `LOCATE_CLEAR_PX` off it). May be empty. Pure.
+func _free_part(pane: Rect2) -> Rect2:
+	var win := _frame_rect().grow(LOCATE_CLEAR_PX)
+	if not win.intersects(pane):
+		return pane
+	var best := Rect2()
+	for strip in [Rect2(pane.position, Vector2(win.position.x - pane.position.x, pane.size.y)),
+			Rect2(Vector2(win.end.x, pane.position.y), Vector2(pane.end.x - win.end.x, pane.size.y)),
+			Rect2(pane.position, Vector2(pane.size.x, win.position.y - pane.position.y)),
+			Rect2(Vector2(pane.position.x, win.end.y), Vector2(pane.size.x, pane.end.y - win.end.y))]:
+		var r: Rect2 = strip
+		if r.size.x > 0.0 and r.size.y > 0.0 and r.get_area() > best.get_area():
+			best = r
+	return best
+
+## Where the located name is on screen, in the root's coordinates: the box the map draws it in (`st["box"]`, grid cells),
+## or a point at `anchor` when the map gave none (a hand-placed or hidden label, a name not drawn).
+func _target_rect(st: Dictionary, anchor: Vector2, pane: Rect2) -> Rect2:
+	var vp: ViewportHost = _host.viewport
+	if not (st.get("box") is Rect2):
+		return Rect2(pane.position + vp.grid_to_view(anchor.x, anchor.y), Vector2.ZERO)
+	var b: Rect2 = st["box"]
+	var p0 := vp.grid_to_view(b.position.x, b.position.y)
+	return Rect2(pane.position + p0, vp.grid_to_view(b.end.x, b.end.y) - p0)
+
+## Docks the window (desktop) so a Locate can show its name: over the lower half of the map `pane`, or its upper half
+## with `top`, half the pane tall less the title bar and `LOCATE_CLEAR_PX`, so the other half of the map is free
+## whatever the window's width. `min_size` is the floor: on a map shorter than two such windows (UI scale 1.5 on a
+## 1600 x 900 screen leaves a 430 px map) the window keeps its edge `LOCATE_CLEAR_PX` from the pane's middle line and
+## runs out over the bars below the map, or above it, as far as the screen's edge, rather than over more of the map.
+## Its left edge goes to the map's left edge when the window fits beside the left dock (Edit's form is in that dock:
+## the verifier's defect D3), else it keeps to the screen's right edge. Remembers the size it had for the next
+## `open()`. Changes nothing but this window's rectangle.
+func _dock(top: bool, pane: Rect2) -> void:
+	if _undocked_size == Vector2i.ZERO:
+		_undocked_size = size
+	var screen: Vector2 = get_parent().get_viewport().get_visible_rect().size
+	var th := float(get_theme_constant("title_height"))
+	var h := maxi(int(pane.size.y * 0.5 - th - LOCATE_CLEAR_PX), min_size.y)
+	var w := clampi(int(screen.x - pane.position.x), min_size.x, mini(size.x, int(screen.x)))
+	var mid := pane.position.y + pane.size.y * 0.5
+	## The content's top edge: the frame (title bar and content) starts, or ends, `LOCATE_CLEAR_PX` from the middle line.
+	var y := clampf(mid - LOCATE_CLEAR_PX - h, th, pane.position.y + th) if top 		else clampf(mid + LOCATE_CLEAR_PX + th + h, pane.end.y, screen.y) - h
+	size = Vector2i(w, h)
+	position = Vector2i(int(pane.position.x) if pane.position.x + w <= screen.x else int(screen.x) - w, int(y))
+
+## Shortens the docked window (`_dock`, `top` as there) so that it ends `LOCATE_CLEAR_PX` short of `target` (root
+## coordinates), keeping the edge it is docked to. For a name the view cannot bring to the free half's middle: at a
+## zoom near the whole map the view has almost no room to pan (`ViewportHost._keep_map_covering`), so a name near the
+## map's middle line stays there, under the edge of either half-height dock (measured on seed 490060: "Lake
+## Valarccastra" at zoom 1.2, 2.6 px under the lower dock and 10 px under the upper). True when the window now leaves
+## `target` clear; false, with the window untouched, when that needs a window under `min_size`.
+func _dock_short_of(top: bool, target: Rect2) -> bool:
+	var th := float(get_theme_constant("title_height"))
+	var fr := _frame_rect()
+	var h := int((target.position.y - LOCATE_CLEAR_PX - fr.position.y if top else fr.end.y - target.end.y - LOCATE_CLEAR_PX) - th - 1.0)
+	if h < min_size.y or h >= size.y:
+		return false
+	if not top:
+		position = Vector2i(position.x, position.y + size.y - h)
+	size = Vector2i(size.x, h)
+	return not _frame_rect().grow(LOCATE_CLEAR_PX).intersects(target)
 
 ## Re-pulls the map's labels after a verb changed them (`ViewportHost.refresh_annotations`, what every other label editor
 ## calls): the bridge's `annotations_edited` refreshes this list, not the map. Found by the LM-2 probe: a label hidden here
@@ -1083,10 +1361,40 @@ func _on_undo() -> void:
 	refresh()
 	_say("Undid: " + what if what != "" else "Nothing to undo.")
 
-## Writes the status line, coloured by a theme token. The only place the window reports a result or a refusal.
+## Writes the status line, coloured by a theme token. The only place the window reports a result or a refusal. The line
+## clips at the window's width, so its tooltip carries the whole sentence.
 func _say(text: String, token: String = "text_dim") -> void:
 	_status.text = text
+	_status.tooltip_text = text
 	_status.add_theme_color_override("font_color", DccTheme.c(token))
+
+## Shows row `key` in the list, selected alone: clears the search and any filter that hides it, opens its group and
+## scrolls to it. The context card's "Label manager…" on a label lands here (scope Q1, 4.6). False for a key the world
+## does not hold. Changes only the window's view.
+func reveal(key: String) -> bool:
+	var i: int = _index_of.get(key, -1)
+	if i < 0:
+		return false
+	if not _passes(i):
+		_search.text = ""
+		_query = ""
+		_types_off.clear()
+		_facs_off.clear()
+		_show_hidden = true
+		_only_edited = false
+		_only_hand = false
+		_show_hidden_cb.set_pressed_no_signal(true)
+		_only_edited_cb.set_pressed_no_signal(false)
+		_only_hand_cb.set_pressed_no_signal(false)
+		_fill_chips()
+	_collapsed.clear()
+	_all_collapsed = false
+	_collapse_btn.text = "Collapse all"
+	_sel.clear()
+	_sel[key] = true
+	_anchor = key
+	_rebuild_view()
+	return scroll_to_key(key)
 
 ## Row count and pool size, for the LM-2 probe: `{rows, flat, pool, visible_slots}`.
 func probe_counts() -> Dictionary:

@@ -1,0 +1,16 @@
+CENSUS after ON x1 zoom=3.467 gen=14 hidden=1 point=2 point_hidden=0 shifted=2 rivers=0
+DIGEST after ON x1 3a7b24ad5f699c84
+CENSUS after OFF x1 zoom=3.467 gen=14 hidden=1 point=2 point_hidden=0 shifted=0 rivers=0
+DIGEST after OFF x1 ac2b94a14f52f69e
+CENSUS after ON x4 zoom=13.867 gen=129 hidden=3 point=113 point_hidden=2 shifted=110 rivers=0
+DIGEST after ON x4 8e9202882c4b2f44
+CENSUS after OFF x4 zoom=13.867 gen=129 hidden=6 point=113 point_hidden=5 shifted=0 rivers=0
+DIGEST after OFF x4 d13dd572c91b907d
+CENSUS after ON x16 zoom=55.467 gen=129 hidden=10 point=113 point_hidden=1 shifted=111 rivers=2
+DIGEST after ON x16 017ffd1caebbd105
+CENSUS after OFF x16 zoom=55.467 gen=129 hidden=11 point=113 point_hidden=2 shifted=0 rivers=0
+DIGEST after OFF x16 e4c3b018f15729e9
+CENSUS after_view ON x4 zoom=13.867 gen=129 hidden=3 point=113 point_hidden=2 shifted=110 rivers=1
+DIGEST after_view ON x4 20d726860e6f9201
+CENSUS after_view ON x16 zoom=55.467 gen=129 hidden=10 point=113 point_hidden=1 shifted=111 rivers=2
+DIGEST after_view ON x16 017ffd1caebbd105

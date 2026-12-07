@@ -1,0 +1,41 @@
+D1_settlement_never_drawn KILLED (1 FAIL lines, 1 on "L deep")
+    FAIL  L deep: after Locate the map says the name is drawn  -- { "drawn": false }
+D1_locate_never_zooms KILLED (2 FAIL lines, 1 on "L deep")
+    FAIL  L deep: after Locate the map says the name is drawn  -- { "drawn": false }
+D1_pins_where_the_last_zoom_left_them KILLED (1 FAIL lines, 1 on "L deep")
+    FAIL  L deep: after Locate the map says the name is drawn  -- { "drawn": false }
+D1_twelve_steps_only KILLED (1 FAIL lines, 1 on "T Locate from the opening view")
+    FAIL  T Locate from the opening view ends with the river's name laid along its line  -- zoom 1.207 -> 1.207, 0 steps
+D2_river_state_unknown KILLED (2 FAIL lines, 2 on "L river")
+    FAIL  L river_unlaid: after Locate the map says the name is drawn  -- {  }
+    FAIL  L river: after Locate the map says the name is drawn  -- {  }
+D2_never_follows_the_laid_run KILLED (3 FAIL lines, 3 on "L river")
+    FAIL  L river_unlaid: the name lies inside the map  -- name [P: (-467.7002, -61.96094), S: (295.4937, 50.60645)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+    FAIL  L river_unlaid: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 0 px in [P: (0.0, 0.0), S: (0.0, 0.0)]; control 0 px in [P: (378.0, 124.0), S: (80.0, 50.0)]
+    FAIL  L river_unlaid: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 0
+D3_window_never_docks KILLED (3 FAIL lines, 3 on "L region")
+    FAIL  L region: the window does not cover the name  -- name [P: (564.2307, 560.2556), S: (238.4, 23.40002)] window [P: (210.0, 34.0), S: (1180.0, 796.0)]
+    FAIL  L region: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 0 px in [P: (560.2307, 556.2556), S: (246.4, 31.40002)]; control 0 px in [P: (378.0, 792.0), S: (80.0, 50.0)]
+    FAIL  L region: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 0
+D3_dock_never_shortens KILLED (1 FAIL lines, 1 on "L lake")
+    FAIL  L lake: the window does not cover the name  -- name [P: (796.1656, 473.0871), S: (97.6687, 12.55258)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+D3_docked_size_remembered KILLED (2 FAIL lines, 1 on "W1")
+    FAIL  W1 a docked window closes with its own size remembered, not the docked one  -- remembered (1180, 323), docked (1180, 323), first opened at (1180, 760)
+D4_edit_keeps_the_domain KILLED (2 FAIL lines, 1 on "E2")
+    FAIL  E2 Edit switched the shell to CARTO  -- world
+D5_row_pitch_fixed KILLED (2 FAIL lines, 1 on "R2")
+    FAIL  text150-live R2 every row's name and second line fit inside its row  -- ["needs 46 in 38, second line 218..242 in row 196..234", "needs 46 in 38, second line 256..280 in row 234..272", "needs 46 in 38, second line 332..356 in row 310..348", "needs 46 in 38, second line 370..394 in row 348..386"]
+D6_confirm_no_wrap KILLED (3 FAIL lines, 1 on "Q4")
+    FAIL  Q4 the question wraps: more than one line, every line visible  -- 1 lines, 1 visible
+D8_no_context_row KILLED (1 FAIL lines, 1 on "X1")
+    FAIL  X1 a hand-placed label's context card offers Label manager…  -- ["click empty ground to create a label, or an existing one to edit — full form in the dock below Label /root/App/@VBoxContainer@3/@PanelContainer@28/@MarginContainer@27/@HBoxContainer@26/@Label@12546", "▾  Labels Button /root/App/@VBoxContainer@3/@HBoxCo
+D12_chips_in_mono: first run graded against check C1 (which a 7-line layout still passes); the mutant is caught by C2, re-run below
+    FAIL  desktop C2 the type chips take at most 5 lines (the mockup's eight take 4)  -- 7 lines
+D13_tag_on_every_row KILLED (2 FAIL lines, 2 on "T the")
+    FAIL  T the settlement 'Fjorbrenlundnordskerry' does not show the ON A LINE tag
+    FAIL  T the unlaid river 'The Crunkraggormgrimcairn' does not show the ON A LINE tag
+D12_chips_in_mono KILLED (1 FAIL lines, 1 on "C2")
+    FAIL  desktop C2 the type chips take at most 5 lines (the mockup's eight take 4)  -- 7 lines
+D6_confirm_no_wrap, re-run on the final probe (it clears the remembered confirm sizes before measuring):
+D6_confirm_no_wrap KILLED (3 FAIL lines, 1 on "Q4")
+    FAIL  Q4 the question wraps: more than one line, every line visible  -- 1 lines, 1 visible

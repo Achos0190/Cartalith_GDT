@@ -4847,7 +4847,8 @@ static func reparent_over(win: Window, home: Node) -> void:
 ##     the first thing a naive conversion loses.
 ##   * `phone_window()` drops the decoration, taking the OS title bar and with
 ##     it `title`. On a phone the question therefore carries its own
-##     `phone_head()`; on desktop the stock `dialog_text` path is untouched.
+##     `phone_head()`; on desktop it is the stock `dialog_text` path, which wraps
+##     the question at `width` since 2026-12-07 (see the body).
 static func confirm(host: Node, title: String, text: String, ok_text: String,
 		on_confirm: Callable, on_cancel: Callable = Callable(),
 		width: int = 380) -> ConfirmationDialog:
@@ -4860,6 +4861,13 @@ static func confirm(host: Node, title: String, text: String, ok_text: String,
 	else:
 		dlg.dialog_text = text
 		dlg.min_size = Vector2i(width, 0)
+		## The question wraps at the dialog's width and the dialog grows down to hold it. Until 2026-12-07 a sentence
+		## wider than `width` ran off the right edge unwrapped (`phone_window` switches `wrap_controls` off, so the
+		## dialog did not grow either): the Label manager's mixed Delete lost the sentence naming the labels it leaves
+		## alone (`docs/evidence/label-manager-verify-2026-12-07/`, D6). A question that fits one line is laid out as
+		## before: same width, one line, the same height.
+		dlg.dialog_autowrap = true
+		dlg.wrap_controls = true
 	stack_host(host).add_child(dlg)
 	_wire_dismiss(dlg, on_confirm, on_cancel)
 	if phone and host.has_method("phone_fit"):

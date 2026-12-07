@@ -575,6 +575,21 @@ impl LabelBridge {
         self.overrides.remove(key).is_some()
     }
 
+    /// Drops `key`'s override when it no longer says anything: the label is shown and equal, field for field, to the
+    /// generated one. Called after a Show ([`Self::manager_set_hidden`], `auto_label_set({hidden: false})`), so Hide then
+    /// Show of a label nobody edited leaves the world as it was: the row is not marked edited, Reset has nothing to offer
+    /// and `annotations/labels.json` carries no override for it (the verifier's defect D7, 2026-12-07,
+    /// `docs/evidence/label-manager-verify-2026-12-07/`). `true` if it dropped one. Never drops a hidden override, an
+    /// override whose label differs from the generated one in any field, or the override of a key the current run does
+    /// not hold (its base is unknown here, so it is kept for the run that has it).
+    pub fn auto_prune(&mut self, key: &str) -> bool {
+        let says_nothing = match (self.overrides.get(key), self.auto_base(key)) {
+            (Some(o), Some(base)) => !o.hidden && o.label == *base,
+            _ => false,
+        };
+        says_nothing && self.overrides.remove(key).is_some()
+    }
+
     /// The topmost visible generated label whose box contains `(gx, gy)` — [`Self::pick_all`]'s one-box-at-a-time scan
     /// over the generated labels, so the containment rule is `label_hit_test`'s. Selects nothing.
     ///
@@ -982,8 +997,9 @@ impl LabelBridge {
     /// `LABEL_MANAGER_SCOPE.md` section 4.3, Hide / Show over manager `keys`: a hand row's [`MapLabel::hidden`] is set; a
     /// generated row gets (or keeps) an override with `hidden` set, as `auto_label_set({hidden})` writes, and stays listed.
     /// Show on a generated row with no override does nothing (it is already shown, and an override filed for it would mark
-    /// it edited with nothing edited). A key this world does not hold is skipped. Returns how many rows changed. Never
-    /// removes a label.
+    /// it edited with nothing edited), and Show on a row whose override held nothing but the hiding drops that override
+    /// ([`Self::auto_prune`]). A key this world does not hold is skipped. Returns how many rows changed. Never removes a
+    /// label.
     pub fn manager_set_hidden(&mut self, keys: &[String], hidden: bool) -> usize {
         let mut n = 0;
         for k in keys {
@@ -1000,6 +1016,9 @@ impl LabelBridge {
             {
                 o.hidden = hidden;
                 n += 1;
+                if !hidden {
+                    self.auto_prune(k);
+                }
             }
         }
         n
@@ -1042,6 +1061,8 @@ impl LabelBridge {
 /// chosen by, so the list agrees with the name). A region keeps its own province's faction (`province`, when one matched
 /// and is held). `None` is **Unclaimed**: no faction holds the cell or any point, the world has no territory, or the raster
 /// is the wrong size. Never answers `Some(0)` or a negative id (`territory` uses `0` for unowned).
+///
+/// `province` is [`province_faction`]'s answer for a region row.
 pub fn row_faction(row: &ManagerRow<'_>, province: Option<i32>, territory: &[i32], gw: usize, gh: usize) -> Option<i32> {
     if row.kind == LabelKind::Region
         && let Some(f) = province.filter(|f| *f > 0)
@@ -1054,6 +1075,17 @@ pub fn row_faction(row: &ManagerRow<'_>, province: Option<i32>, territory: &[i32
         _ => &anchor,
     };
     crate::name_style_bridge::river_owner(pts, territory, gw, gh).filter(|f| *f > 0)
+}
+
+/// The faction of the province a region label names, for [`row_faction`]: a region's label is its province's name at
+/// its seat (`label_candidates`), and carries no province id, so the province is found **by name** among `provinces`
+/// (`(name, faction)` pairs in the civ's province order). The first province with that name answers, whatever it is, so
+/// two provinces sharing a name give both labels the first one's faction (a known limit of matching by name; the
+/// generator's names are distinct in practice). `None` when no province has the name: the row then falls back to the
+/// territory under its anchor. Returns the faction as stored, `0` (unowned) included: [`row_faction`] is what refuses a
+/// non-positive id. Pure.
+pub fn province_faction<'a>(provinces: impl IntoIterator<Item = (&'a str, i32)>, name: &str) -> Option<i32> {
+    provinces.into_iter().find(|(n, _)| *n == name).map(|(_, f)| f)
 }
 
 /// `map_overlay.gd::LABEL_ZOOM_BASE_PX_PER_CELL`/`LABEL_FONT_PX_MIN`/
@@ -2612,6 +2644,49 @@ mod manager_tests {
         assert_eq!(b.shown_hand_indices().collect::<Vec<_>>(), vec![0]);
         assert_eq!(b.manager_set_hidden(&["landmark|Barrow|70.50|40.50".into()], false), 0);
         assert!(!b.overrides.contains_key("landmark|Barrow|70.50|40.50"), "Show filed no override");
+    }
+
+    /// Protects: the verifier's defect D7 (2026-12-07): Hide then Show of a generated label nobody edited leaves no
+    /// override behind (the row is unedited again and the save carries nothing for it), while a label that WAS edited keeps
+    /// its override through the same Hide and Show, and a still-hidden one is never dropped. MUTATION: removing the
+    /// `self.auto_prune(k)` call in `manager_set_hidden` leaves Mere's override (first assert); `auto_prune` without its
+    /// `o.label == *base` test drops the renamed Barrow's (the "Cairn" assert).
+    #[test]
+    fn show_drops_an_override_that_only_hid() {
+        let mut b = world();
+        let before = b.overrides.clone();
+        let mere = "water|Mere|40.50|40.50".to_string();
+        let barrow = "landmark|Barrow|70.50|40.50".to_string();
+        assert_eq!(b.manager_set_hidden(&[mere.clone()], true), 1);
+        assert!(b.overrides.contains_key(&mere), "hidden: the override is what hides it");
+        assert!(!b.auto_prune(&mere), "a hidden override is never pruned");
+        assert_eq!(b.manager_set_hidden(&[mere.clone()], false), 1);
+        assert!(!b.overrides.contains_key(&mere), "Hide then Show left an override behind");
+        assert_eq!(b.overrides, before, "the overrides are what they were before the Hide");
+        let row = b.manager_rows().into_iter().find(|r| r.key == mere).unwrap();
+        assert!(!row.hidden && !row.edited);
+        // An edited label: the override survives Hide and Show, edit intact.
+        b.auto_edit(&barrow).unwrap().label.name = "Cairn".into();
+        assert_eq!(b.manager_set_hidden(&[barrow.clone()], true), 1);
+        assert_eq!(b.manager_set_hidden(&[barrow.clone()], false), 1);
+        let o = b.overrides.get(&barrow).expect("an edited label keeps its override");
+        assert!(o.label.name == "Cairn" && !o.hidden);
+        // A key the run does not hold: nothing to compare against, so nothing is dropped.
+        assert!(!b.auto_prune("water|Nowhere|1.00|1.00"));
+    }
+
+    /// Protects: `province_faction`, the by-name lookup behind a region row's faction (the verifier's D14: it was inline
+    /// in the `#[func]` and untested): the FIRST province with the name answers, a name no province has is `None` (not a
+    /// faction), and an unowned province's `0` is passed on for `row_faction` to refuse. MUTATION: `rfind` for `find`
+    /// answers 9 for "Vale"; `==` turned to `!=` answers 3 for "Vale" and something for "Nowhere".
+    #[test]
+    fn a_region_finds_its_province_by_name_first_match_wins() {
+        let provinces = [("Marches", 3), ("Vale", 5), ("Vale", 9), ("Waste", 0)];
+        assert_eq!(province_faction(provinces, "Vale"), Some(5));
+        assert_eq!(province_faction(provinces, "Marches"), Some(3));
+        assert_eq!(province_faction(provinces, "Nowhere"), None);
+        assert_eq!(province_faction(provinces, "Waste"), Some(0));
+        assert_eq!(province_faction([], "Vale"), None);
     }
 
     /// Protects: a hidden hand label reserves no space from the generated pass (it is not drawn).

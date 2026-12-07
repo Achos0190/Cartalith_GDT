@@ -1,0 +1,4 @@
+D7_dock_show_keeps_the_override KILLED (1 FAIL lines, 1 on "E8")
+    FAIL  E8 the dock form's Show after it leaves the label unedited (no override left)  -- flags 10
+RESTORED source; rebuild ok
+dllmut-done

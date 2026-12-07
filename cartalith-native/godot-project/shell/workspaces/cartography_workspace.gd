@@ -1008,6 +1008,8 @@ func _build_layer_gaps(parent: Control) -> void:
 ##   label hit    Edit text of "…"…    the label list's `edit` button
 ##                                     (`label_select` + the edit form)
 ##                Delete label "…"     its `×` button (`label_delete`)
+##                Label manager…       the Labels category's own button
+##                                     (`app.open_label_manager`), on its row
 ##   icon hit     Delete icon "…"      the icon list's `×` (`icon_delete`)
 ##   named hit    Label this: "…"      `_create_label`, the New-label dialog's
 ##                                     own Create body, with the hit's name
@@ -1070,6 +1072,13 @@ func context_actions(req: Dictionary) -> Array:
 				app.viewport.refresh_annotations()
 				app.set_tool_options(_build_label_tool_options_row)
 				_rebuild_label_panel()})
+		## `LABEL_MANAGER_SCOPE.md` Q1 and 4.6 ("opened from ... a label's context card"; the verifier's defect D8): the
+		## manager opens with this label's row selected and in view. Its key is the manager's `h:<label_list index>`.
+		rows.append({"id": "carto.label_manager", "label": "Label manager…", "section": "object",
+			"enabled": true, "callable": func() -> void:
+				var lm = app.open_label_manager()
+				if lm != null:
+					lm.reveal("h:%d" % li)})
 	if first.has("icon"):
 		var ii := int(first["icon"]["id"])
 		var it := String(first["icon"].get("label", "icon"))

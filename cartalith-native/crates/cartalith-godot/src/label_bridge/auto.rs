@@ -141,6 +141,14 @@ impl WorldGen {
                 label_bridge::Outcome::Rejected => rejected.push(&GString::from(&k)),
             }
         }
+        // A Show that leaves the override saying nothing (shown, equal to the generated label) drops it, so the dock's
+        // show/hide toggle agrees with the Label manager's (`LabelBridge::auto_prune`). Only on a `hidden` write: an
+        // edit that happens to restore every field is left for Reset, as before.
+        if values.contains_key("hidden")
+            && let Some(b) = self.labels.as_mut()
+        {
+            b.auto_prune(key);
+        }
         dict! { "ok" => true, "rejected" => &rejected, "clamped" => &clamped }
     }
 

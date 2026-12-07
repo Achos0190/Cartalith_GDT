@@ -570,6 +570,28 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   hidden labels, the 5 000-row timings, and the line-label and cull digests (equal before and after; the follow-labels
   census picks a random seed per run, so it compares nothing). Defects with frames and steps:
   `docs/evidence/label-manager-verify-2026-12-07/README.md`.
+  **Fixes (Ruling JM, 2026-12-07): LM-2 is green on the desktop.** Locate now asks the map whether the name is drawn
+  (`map_overlay.gd::label_draw_state`: the settlement pass's own answer for a settlement, the laid run for a river,
+  lake or range) and, when it is not, goes to the nearest zoom that draws it: in first, or out first when the map says
+  the view is too close, then the other way, to the end of the zoom range; a zoom that already draws the name is never
+  changed (the reading taken of Q13). A river is centred on its name's laid run, not the river's bounding box. Measured
+  on seed 490060 at 1600 x 900: a settlement hidden at the opening zoom, 4 steps in (x1.21 to x4.01); a continent after
+  a deep zoom, 7 steps back out (x32.8 to x4.01); a crowded settlement, 6 steps out; the shortest named river, 14 steps
+  (to x80.6). The window docks to the lower or upper half of the map, out of the name's way, and is shortened when the
+  name sits under its edge; its own size is what the shell remembers (first open 1180 x 760, docked 1180 x 323). Edit
+  switches to CARTO, so the label's form is on screen. The row pitch follows the text size (38 px at 100 %, 52 px at
+  150 %). `DccWidgets.confirm` wraps its question (the mixed Delete: three lines in 380 px; a one-line question is
+  laid out as before). Show on a label that was only hidden drops its override. Of the Low items: the context card on
+  a hand-placed label offers "Label manager…", the footer Undo is disabled with nothing to undo, the type chips flow
+  (8 on 5 lines at 100 %), ON A LINE is per label, the three constants name their sources, and the province lookup has
+  a test. One cause found on the way: the settlement markers' river-bank offsets for a new zoom step are computed on a
+  thread, so a same-frame answer could differ from the drawn frame; Locate now waits for them (`_bank_sync(true)`;
+  `MISTAKES.md` entry 29). Checked windowed with real input at UI scale 1.0 (200 checks) and at UI scale 1.5 with text
+  size 150 % (181 checks), frames opened; 16 mutants (15 in the shell, 1 in the dll) each turn their named check red,
+  and 4 more turn the two new Rust tests red; the line-label (desktop, phone) and cull digests are identical before and
+  after with nothing selected; the old save's `annotations/labels.json` re-saves byte-identical (288 bytes); workspace
+  tests 10 358 passed, 0 failed. Leftovers are in `OUTSTANDING_WORK.md`. Evidence:
+  `docs/evidence/label-manager-fix-2026-12-07/README.md`.
 - **Lake names along their long axis, ridge names along their crest (the rest of Ruling IT item 2 and Ruling IU item 9,
   2026-12-06; same switch, `labels_follow_lines`).** A generated lake name is laid glyph by glyph along its lake's
   centre line: one-cell slices across the principal axis of the drawn lake's cells (the horizontal for a lake rounder

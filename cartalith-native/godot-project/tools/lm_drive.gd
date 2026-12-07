@@ -339,11 +339,12 @@ func _window() -> void:
 	vbar.value = 0
 	await DriveCtx._frames(_ctx, 2)
 	# -- every category and faction count in the window equals the read model's
+	# (a chip reads "<name> <count>" with one space since the Ruling JM fixes narrowed the chips; it was two)
 	var kc := _kind_counts(d)
 	var bad := []
 	for k in kc:
 		var chip: Button = w.find_child("LmType_" + String(k), true, false)
-		if chip == null or not chip.text.ends_with("  %d" % int(kc[k])):
+		if chip == null or not chip.text.ends_with(" %d" % int(kc[k])):
 			bad.append("%s=%d chip %s" % [k, int(kc[k]), chip.text if chip != null else "missing"])
 	var per_fac := {}
 	for i in n:
@@ -351,7 +352,7 @@ func _window() -> void:
 		per_fac[f] = int(per_fac.get(f, 0)) + 1
 	for f in per_fac:
 		var chip: Button = w.find_child("LmFaction_%d" % int(f), true, false)
-		if chip == null or not chip.text.ends_with("  %d" % int(per_fac[f])):
+		if chip == null or not chip.text.ends_with(" %d" % int(per_fac[f])):
 			bad.append("faction %d=%d chip %s" % [int(f), int(per_fac[f]), chip.text if chip != null else "missing"])
 	_check("every category and faction chip count equals the read model's", bad.is_empty(), str(bad))
 	# -- Hide and Reset never delete a generated row
@@ -517,7 +518,7 @@ func _window() -> void:
 	_check("Group by Faction lists faction groups", String(w.get("_group")) == "faction" and heads >= 1, "%d groups" % heads)
 	await _click(w.get("_group_type"))
 	await _ctx.wait(0.3)
-	# -- risk 2: scroll and select with real input at three window sizes (below the floor, so the window's 1000 x 460 floor
+	# -- risk 2: scroll and select with real input at three window sizes (narrower than the floor, so the window's 1000 px width floor
 	# applies; the mockup's; a larger one). Asked 760 wide, the window must stay at least 1000 or the bulk bar overflows.
 	for sz in [Vector2i(760, 460), Vector2i(1180, 760), Vector2i(1500, 860)]:
 		w.size = sz

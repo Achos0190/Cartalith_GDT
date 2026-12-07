@@ -1,0 +1,11 @@
+cargo test --workspace --no-fail-fast -j 4, on origin/main b5e8574d plus this change (2026-12-07), the tree that was pushed
+passed 10358 failed 0 ignored 220
+result lines: 304; lines not '0 failed': 0
+exit 0
+
+The same run one base earlier (5230a845 plus this change): 10353 passed, 0 failed, 220 ignored.
+
+The first run on this change failed three tests in crates/cartalith-godot/tests/ac2_actions.rs and one in
+crates/cartalith-llm/tests/ac1_static_sources.rs: the new context row carto.label_manager was not yet in the assistant's
+action catalogue. Fixed by regenerating data/action_static_sources.json, writing its description in actions.rs DESC_ONLY
+and moving the three count literals 28 -> 29.

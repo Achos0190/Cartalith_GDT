@@ -1,0 +1,228 @@
+completed 
+ok    boot: Continue without a world offered
+ok    File > New world opens
+ok    New World offers its generate button
+ok    New World has its Seed field
+ok    the Seed field holds the typed seed  -- 490060
+ok    a world from New World's defaults exists  -- (2048, 1311)
+INFO world: seed typed 490060 (the field read 490060); grid (2048, 1311); label rows 484
+INFO mode desktop root scale 1.00 text size 1.00 ui scale 1.00 screen (1600.0, 900.0) map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    the Records menu opens the Label manager (real clicks)
+INFO MINH window (1180, 760) min (1000, 300) contents minimum (591.0, 158.0)
+ok    U1 nothing to undo: the footer's Undo is disabled
+ok    U2 after a Hide the footer's Undo is enabled
+ok    U3 Undo (real click) shows the label again  -- flags 8
+ok    U4 with the step undone the footer's Undo is disabled again
+INFO picked: { "continental": { "key": "continental|Ylaelbloom|938.07|613.78", "name": "Ylaelbloom", "x": 938.070649506821, "y": 613.783547941042, "kind": "continental" }, "region": { "key": "region|Velielshade Province|559.82|814.38", "name": "Velielshade Province", "x": 559.819658852437, "y": 814.383924305792, "kind": "region" }, "settlement": { "key": "settlement|Fjorbrenlundnordskerry|935.51|369.50", "name": "Fjorbrenlundnordskerry", "x": 935.5112, "y": 369.5, "kind": "settlement" }, "lake": { "key": "water|Lake Valarccastra|1118.77|649.01", "name": "Lake Valarccastra", "x": 1118.77343257087, "y": 649.005266647418, "kind": "lake" }, "range": { "key": "landmark|The Mirsahghalrahrest Mountains|1481.37|819.33", "name": "The Mirsahghalrahrest Mountains", "x": 1481.36949483154, "y": 819.330795312517, "kind": "range" }, "crowded": { "key": "settlement|Ulpaurluciana|1268.53|1213.12", "name": "Ulpaurluciana", "x": 1268.53156627941, "y": 1213.11647840393, "kind": "settlement" }, "deep": { "key": "settlement|Thalilybloom|603.50|813.50", "name": "Thalilybloom", "x": 603.5, "y": 813.5, "kind": "settlement" }, "river_unlaid": { "key": "water|River Karskyornvannvannskerry|647.50|322.50", "name": "River Karskyornvannvannskerry", "x": 647.5, "y": 322.5, "kind": "river" }, "river": { "key": "water|The Bjortorgskerfjalfjord|648.50|316.50", "name": "The Bjortorgskerfjalfjord", "x": 648.5, "y": 316.5, "kind": "river" }, "hand": { "key": "h:0", "name": "LMF Hand A", "x": 1271.53161621094, "y": 1215.11645507813, "kind": "hand" }, "landmark": { "key": "landmark|Lake|1191.50|855.50", "name": "Lake", "x": 1191.5, "y": 855.5, "kind": "landmark" }, "river_short": { "key": "water|Aelel\'ashade River|94.50|556.50", "name": "Aelel\'ashade River", "x": 94.5, "y": 556.5, "kind": "river", "length": 7.78886760771275 } }
+ok    desktop C1 the type chips flow: at least two share a line (8 chips on 5 lines)  -- 8 chips, 5 lines
+ok    desktop C2 the type chips take at most 5 lines (the mockup's eight take 4)  -- 5 lines
+ok    desktop C3 no chip runs past the filters column  -- 0
+INFO desktop ROWH pitch 38, two text lines need 32, 18 rows listed, text size 1.00
+ok    desktop R1 rows are listed  -- 18
+ok    desktop R2 every row's name and second line fit inside its row  -- []
+ok    desktop R3 at text size 100 % the row pitch is the mockup's 38 px  -- 38.0
+INFO desktop LM-2 { "rows": 488, "flat": 496, "pool": 21, "visible_slots": 21 } last_bind_ms 1.08
+ok    desktop R4 LM-2: at most 60 row nodes  -- { "rows": 488, "flat": 496, "pool": 21, "visible_slots": 21 }
+ok    desktop R5 LM-2: the last re-bind took at most 8 ms  -- 1.078
+ok    L region: Locate pressed on 'Velielshade Province'
+INFO L region LOCATE zoom 1.207 -> 1.207 (0 steps); state { "drawn": true, "box": [P: (346.9161, 793.4865), S: (425.8071, 41.79482)] }; window [P: (370.0, 116.0), S: (1180.0, 359.0)]; status: Located "Velielshade Province" and selected it with the Label tool.
+ok    L region: after Locate the map says the name is drawn  -- { "drawn": true, "box": [P: (346.9161, 793.4865), S: (425.8071, 41.79482)] }
+ok    L region: the BUILT map holds the name (the pick path of its own layer)
+ok    L region: the name lies inside the map  -- name [P: (564.2307, 560.2556), S: (238.4, 23.40002)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L region: the window does not cover the name  -- name [P: (564.2307, 560.2556), S: (238.4, 23.40002)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+ok    L region: the window is still open, on the screen  -- window [P: (370.0, 116.0), S: (1180.0, 359.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L region: Locate selects it and arms the Label tool  -- label
+ok    L region: a name already drawn at this zoom is located without a zoom change  -- 1.207 -> 1.207, 0 steps
+ok    L region: Hide pressed
+ok    L region: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 4370 px in [P: (560.2307, 556.2556), S: (246.4, 31.40002)]; control 0 px in [P: (378.0, 792.0), S: (80.0, 50.0)]
+ok    L region: Show pressed
+ok    L region: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 4370
+ok    L region: Hide then Show leaves the row unedited (flags without EDITED, bit 2)  -- flags 8
+ok    L region: the override store agrees (auto_label_list: not edited, not hidden)  -- false
+ok    L deep: Locate pressed on 'Thalilybloom'
+INFO L deep LOCATE zoom 1.207 -> 4.009 (4 steps); state { "drawn": true, "box": [P: (588.981, 791.4757), S: (29.03791, 6.291546)] }; window [P: (370.0, 116.0), S: (1180.0, 359.0)]; status: Located "Thalilybloom" and selected it with the Label tool.
+ok    L deep: after Locate the map says the name is drawn  -- { "drawn": true, "box": [P: (588.981, 791.4757), S: (29.03791, 6.291546)] }
+ok    L deep: the BUILT map holds the name (the pick path of its own layer)
+ok    L deep: the name lies inside the map  -- name [P: (817.9999, 660.65), S: (54.00012, 11.69995)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L deep: the window does not cover the name  -- name [P: (817.9999, 660.65), S: (54.00012, 11.69995)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+ok    L deep: the window is still open, on the screen  -- window [P: (370.0, 116.0), S: (1180.0, 359.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L deep: Locate selects it and arms the Label tool  -- label
+ok    L deep: Locate raised the zoom to reach the name  -- 1.207 -> 4.009, 4 steps
+ok    L deep: Hide pressed
+ok    L deep: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 616 px in [P: (813.9999, 656.65), S: (62.00012, 19.69995)]; control 0 px in [P: (378.0, 792.0), S: (80.0, 50.0)]
+ok    L deep: Show pressed
+ok    L deep: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 616
+ok    L deep: Hide then Show leaves the row unedited (flags without EDITED, bit 2)  -- flags 8
+ok    L deep: the override store agrees (auto_label_list: not edited, not hidden)  -- false
+ok    L deep: one step further out the name is not drawn, so Locate stopped at the least zoom that draws it  -- state { "drawn": false } built false
+ok    L river_unlaid: Locate pressed on 'River Karskyornvannvannskerry'
+INFO L river_unlaid LOCATE zoom 4.009 -> 24.268 (6 steps); state { "drawn": true, "box": [P: (390.4245, 202.7717), S: (26.24928, 4.495461)] }; window [P: (370.0, 116.0), S: (1180.0, 359.0)]; status: Located "River Karskyornvannvannskerry" and selected it with the Label tool.
+ok    L river_unlaid: after Locate the map says the name is drawn  -- { "drawn": true, "box": [P: (390.4245, 202.7717), S: (26.24928, 4.495461)] }
+ok    L river_unlaid: the BUILT map holds the name (the pick path of its own layer)
+ok    L river_unlaid: the name lies inside the map  -- name [P: (697.2534, 641.1963), S: (295.4937, 50.60645)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L river_unlaid: the window does not cover the name  -- name [P: (697.2534, 641.1963), S: (295.4937, 50.60645)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+ok    L river_unlaid: the window is still open, on the screen  -- window [P: (370.0, 116.0), S: (1180.0, 359.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L river_unlaid: Locate selects it and arms the Label tool  -- label
+ok    L river_unlaid: Hide pressed
+ok    L river_unlaid: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 4157 px in [P: (693.2534, 637.1963), S: (303.4937, 58.60645)]; control 0 px in [P: (378.0, 792.0), S: (80.0, 50.0)]
+ok    L river_unlaid: Show pressed
+ok    L river_unlaid: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 4157
+ok    L river_unlaid: Hide then Show leaves the row unedited (flags without EDITED, bit 2)  -- flags 8
+ok    L river_unlaid: the override store agrees (auto_label_list: not edited, not hidden)  -- false
+ok    L river: Locate pressed on 'The Bjortorgskerfjalfjord'
+INFO L river LOCATE zoom 24.268 -> 32.762 (1 steps); state { "drawn": true, "box": [P: (594.0126, 247.704), S: (15.09178, 4.669671)] }; window [P: (370.0, 116.0), S: (1180.0, 359.0)]; status: Located "The Bjortorgskerfjalfjord" and selected it with the Label tool.
+ok    L river: after Locate the map says the name is drawn  -- { "drawn": true, "box": [P: (594.0126, 247.704), S: (15.09178, 4.669671)] }
+ok    L river: the BUILT map holds the name (the pick path of its own layer)
+ok    L river: the name lies inside the map  -- name [P: (730.3223, 631.0166), S: (229.3535, 70.9668)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L river: the window does not cover the name  -- name [P: (730.3223, 631.0166), S: (229.3535, 70.9668)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+ok    L river: the window is still open, on the screen  -- window [P: (370.0, 116.0), S: (1180.0, 359.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L river: Locate selects it and arms the Label tool  -- label
+ok    L river: Hide pressed
+ok    L river: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 3845 px in [P: (726.3223, 627.0166), S: (237.3535, 78.9668)]; control 0 px in [P: (378.0, 792.0), S: (80.0, 50.0)]
+ok    L river: Show pressed
+ok    L river: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 3845
+ok    L river: Hide then Show leaves the row unedited (flags without EDITED, bit 2)  -- flags 8
+ok    L river: the override store agrees (auto_label_list: not edited, not hidden)  -- false
+ok    L continental: Locate pressed on 'Ylaelbloom'
+INFO L continental LOCATE zoom 32.762 -> 4.009 (-7 steps); state { "drawn": true, "box": [P: (871.0687, 602.5734), S: (134.0039, 22.42021)] }; window [P: (370.0, 116.0), S: (1180.0, 359.0)]; status: Located "Ylaelbloom" and selected it with the Label tool.
+ok    L continental: after Locate the map says the name is drawn  -- { "drawn": true, "box": [P: (871.0687, 602.5734), S: (134.0039, 22.42021)] }
+ok    L continental: the BUILT map holds the name (the pick path of its own layer)
+ok    L continental: the name lies inside the map  -- name [P: (720.4006, 645.6531), S: (249.1986, 41.6936)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L continental: the window does not cover the name  -- name [P: (720.4006, 645.6531), S: (249.1986, 41.6936)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+ok    L continental: the window is still open, on the screen  -- window [P: (370.0, 116.0), S: (1180.0, 359.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L continental: Locate selects it and arms the Label tool  -- label
+ok    L continental: Locate came back OUT to where the name draws (it does not inherit the last zoom)  -- 32.762 -> 4.009, -7 steps
+ok    L continental: Hide pressed
+ok    L continental: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 8457 px in [P: (716.4006, 641.6531), S: (257.1986, 49.6936)]; control 0 px in [P: (378.0, 792.0), S: (80.0, 50.0)]
+ok    L continental: Show pressed
+ok    L continental: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 8457
+ok    L continental: Hide then Show leaves the row unedited (flags without EDITED, bit 2)  -- flags 0
+ok    L continental: the override store agrees (auto_label_list: not edited, not hidden)  -- false
+INFO L crowded: before Locate, at zoom 32.76, the map says { "drawn": false }
+ok    L crowded: Locate pressed on 'Ulpaurluciana'
+INFO L crowded LOCATE zoom 32.762 -> 5.412 (-6 steps); state { "drawn": true, "box": [P: (1257.348, 1196.076), S: (23.10286, 4.660405)] }; window [P: (370.0, 116.0), S: (1180.0, 359.0)]; status: Located "Ulpaurluciana" and selected it with the Label tool.
+ok    L crowded: after Locate the map says the name is drawn  -- { "drawn": true, "box": [P: (1257.348, 1196.076), S: (23.10286, 4.660405)] }
+ok    L crowded: the BUILT map holds the name (the pick path of its own layer)
+ok    L crowded: the name lies inside the map  -- name [P: (816.0, 660.6499), S: (58.0, 11.69995)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L crowded: the window does not cover the name  -- name [P: (816.0, 660.6499), S: (58.0, 11.69995)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+ok    L crowded: the window is still open, on the screen  -- window [P: (370.0, 116.0), S: (1180.0, 359.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L crowded: Locate selects it and arms the Label tool  -- label
+ok    L crowded: Hide pressed
+ok    L crowded: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 713 px in [P: (812.0, 656.6499), S: (66.0, 19.69995)]; control 0 px in [P: (378.0, 792.0), S: (80.0, 50.0)]
+ok    L crowded: Show pressed
+ok    L crowded: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 713
+ok    L crowded: Hide then Show leaves the row unedited (flags without EDITED, bit 2)  -- flags 8
+ok    L crowded: the override store agrees (auto_label_list: not edited, not hidden)  -- false
+ok    L settlement: Locate pressed on 'Fjorbrenlundnordskerry'
+INFO L settlement LOCATE zoom 1.207 -> 1.207 (0 steps); state { "drawn": true, "box": [P: (958.8569, 328.1552), S: (175.0381, 20.89741)] }; window [P: (370.0, 491.0), S: (1180.0, 359.0)]; status: Located "Fjorbrenlundnordskerry" and selected it with the Label tool.
+ok    L settlement: after Locate the map says the name is drawn  -- { "drawn": true, "box": [P: (958.8569, 328.1552), S: (175.0381, 20.89741)] }
+ok    L settlement: the BUILT map holds the name (the pick path of its own layer)
+ok    L settlement: the name lies inside the map  -- name [P: (796.0, 299.7269), S: (98.0, 11.70001)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L settlement: the window does not cover the name  -- name [P: (796.0, 299.7269), S: (98.0, 11.70001)] window [P: (370.0, 491.0), S: (1180.0, 359.0)]
+ok    L settlement: the window is still open, on the screen  -- window [P: (370.0, 491.0), S: (1180.0, 359.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L settlement: Locate selects it and arms the Label tool  -- label
+ok    L settlement: Hide pressed
+ok    L settlement: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 867 px in [P: (792.0, 295.7269), S: (106.0, 19.70001)]; control 0 px in [P: (378.0, 124.0), S: (80.0, 50.0)]
+ok    L settlement: Show pressed
+ok    L settlement: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 867
+ok    L settlement: Hide then Show leaves the row unedited (flags without EDITED, bit 2)  -- flags 8
+ok    L settlement: the override store agrees (auto_label_list: not edited, not hidden)  -- false
+ok    L lake: Locate pressed on 'Lake Valarccastra'
+INFO L lake LOCATE zoom 1.207 -> 1.207 (0 steps); state { "drawn": true, "box": [P: (1031.55, 637.7951), S: (174.4465, 22.42021)] }; window [P: (370.0, 495.0), S: (1180.0, 355.0)]; status: Located "Lake Valarccastra" and selected it with the Label tool.
+ok    L lake: after Locate the map says the name is drawn  -- { "drawn": true, "box": [P: (1031.55, 637.7951), S: (174.4465, 22.42021)] }
+ok    L lake: the BUILT map holds the name (the pick path of its own layer)
+ok    L lake: the name lies inside the map  -- name [P: (796.1656, 473.0874), S: (97.6687, 12.55261)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L lake: the window does not cover the name  -- name [P: (796.1656, 473.0874), S: (97.6687, 12.55261)] window [P: (370.0, 495.0), S: (1180.0, 355.0)]
+ok    L lake: the window is still open, on the screen  -- window [P: (370.0, 495.0), S: (1180.0, 355.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L lake: Locate selects it and arms the Label tool  -- label
+ok    L lake: Hide pressed
+ok    L lake: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 1219 px in [P: (792.1656, 469.0874), S: (105.6687, 20.55261)]; control 0 px in [P: (378.0, 124.0), S: (80.0, 50.0)]
+ok    L lake: Show pressed
+ok    L lake: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 1219
+ok    L lake: Hide then Show leaves the row unedited (flags without EDITED, bit 2)  -- flags 0
+ok    L lake: the override store agrees (auto_label_list: not edited, not hidden)  -- false
+ok    L range: Locate pressed on 'The Mirsahghalrahrest Mountains'
+INFO L range LOCATE zoom 1.207 -> 4.009 (4 steps); state { "drawn": true, "box": [P: (1383.321, 826.6232), S: (82.13776, 80.89874)] }; window [P: (370.0, 495.0), S: (1180.0, 355.0)]; status: Located "The Mirsahghalrahrest Mountains" and selected it with the Label tool.
+ok    L range: after Locate the map says the name is drawn  -- { "drawn": true, "box": [P: (1383.321, 826.6232), S: (82.13776, 80.89874)] }
+ok    L range: the BUILT map holds the name (the pick path of its own layer)
+ok    L range: the name lies inside the map  -- name [P: (768.6267, 226.2788), S: (152.7468, 150.4423)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L range: the window does not cover the name  -- name [P: (768.6267, 226.2788), S: (152.7468, 150.4423)] window [P: (370.0, 495.0), S: (1180.0, 355.0)]
+ok    L range: the window is still open, on the screen  -- window [P: (370.0, 495.0), S: (1180.0, 355.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L range: Locate selects it and arms the Label tool  -- label
+ok    L range: Hide pressed
+ok    L range: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 2358 px in [P: (764.6267, 222.2788), S: (160.7468, 158.4423)]; control 0 px in [P: (378.0, 124.0), S: (80.0, 50.0)]
+ok    L range: Show pressed
+ok    L range: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 2358
+ok    L range: Hide then Show leaves the row unedited (flags without EDITED, bit 2)  -- flags 8
+ok    L range: the override store agrees (auto_label_list: not edited, not hidden)  -- false
+ok    L landmark: Locate pressed on 'Lake'
+INFO L landmark LOCATE zoom 1.207 -> 1.629 (1 steps); state { "drawn": true, "box": [P: (1205.69, 860.2299), S: (34.37257, 18.91947)] }; window [P: (370.0, 116.0), S: (1180.0, 359.0)]; status: Located "Lake" and selected it with the Label tool.
+ok    L landmark: after Locate the map says the name is drawn  -- { "drawn": true, "box": [P: (1205.69, 860.2299), S: (34.37257, 18.91947)] }
+ok    L landmark: the BUILT map holds the name (the pick path of its own layer)
+ok    L landmark: the name lies inside the map  -- name [P: (832.0101, 659.3499), S: (25.97992, 14.30011)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L landmark: the window does not cover the name  -- name [P: (832.0101, 659.3499), S: (25.97992, 14.30011)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+ok    L landmark: the window is still open, on the screen  -- window [P: (370.0, 116.0), S: (1180.0, 359.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L landmark: Locate selects it and arms the Label tool  -- label
+ok    L landmark: Hide pressed
+ok    L landmark: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 404 px in [P: (828.0101, 655.3499), S: (33.97992, 22.30011)]; control 0 px in [P: (378.0, 792.0), S: (80.0, 50.0)]
+ok    L landmark: Show pressed
+ok    L landmark: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 404
+ok    L landmark: Hide then Show leaves the row unedited (flags without EDITED, bit 2)  -- flags 0
+ok    L landmark: the override store agrees (auto_label_list: not edited, not hidden)  -- false
+ok    L hand: Locate pressed on 'LMF Hand A'
+INFO L hand LOCATE zoom 1.207 -> 1.207 (0 steps); state {  }; window [P: (370.0, 116.0), S: (1180.0, 359.0)]; status: Located "LMF Hand A" and selected it with the Label tool.
+ok    L hand: the name lies inside the map  -- name [P: (856.7154, 790.0406), S: (57.1142, 12.55261)] map [P: (370.0, 116.0), S: (950.0, 734.0)]
+ok    L hand: the window does not cover the name  -- name [P: (856.7154, 790.0406), S: (57.1142, 12.55261)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+ok    L hand: the window is still open, on the screen  -- window [P: (370.0, 116.0), S: (1180.0, 359.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    L hand: Locate selects it and arms the Label tool  -- label
+ok    L hand: Hide pressed
+ok    L hand: the name is really on screen: hiding it moves pixels in its box, not in the control patch  -- moved 497 px in [P: (852.7154, 786.0406), S: (65.1142, 20.55261)]; control 0 px in [P: (378.0, 792.0), S: (80.0, 50.0)]
+ok    L hand: Show pressed
+ok    L hand: Show brings it back (A against C far closer than A against B)  -- A-C 0, A-B 497
+ok    T Locate pressed on the river 'Aelel'ashade River'
+ok    T Locate from the opening view ends with the river's name laid along its line  -- zoom 1.207 -> 80.607, 14 steps
+INFO T names laid along a line in this view: 3; status: Located "Aelel'ashade River" and selected it with the Label tool.
+ok    T the settlement 'Fjorbrenlundnordskerry' does not show the ON A LINE tag
+ok    T the unlaid river 'The Crunkraggormgrimcairn' does not show the ON A LINE tag
+ok    T the laid river 'The Oralorieldell' shows the ON A LINE tag
+ok    H1 Locate on a hidden row says it is hidden  -- Located "Lake": it is hidden, so it is not drawn. Show it to see it on the map.
+ok    H2 and leaves the zoom alone  -- 80.607 -> 80.607
+ok    H3 its spot is in the map, clear of the window  -- spot (845.0, 666.5) window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+ok    E0 the shell is in WORLD before Edit  -- world
+ok    E1 Edit pressed on 'Velielshade Province'
+ok    E2 Edit switched the shell to CARTO  -- cartography
+ok    E3 Edit arms the Label tool  -- label
+ok    E4 the label's form shows its name in an editable field
+ok    E5 the form's name field is not under the window  -- field [P: (89.0, 772.0), S: (256.0, 29.0)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+ok    E6 the edited label is on the map, clear of the window  -- name [P: (723.8051, 653.6663), S: (238.4001, 23.3999)] window [P: (370.0, 116.0), S: (1180.0, 359.0)]
+INFO E status: Edit: the Label tool holds "Velielshade Province"; its form is open in the CARTO dock's Labels category.
+ok    E7 the dock form's Hide hides the label  -- flags 11
+ok    E8 the dock form's Show after it leaves the label unedited (no override left)  -- flags 8
+ok    W1 a docked window closes with its own size remembered, not the docked one  -- remembered (1180, 760), docked (1180, 323), first opened at (1180, 760)
+ok    W2 and reopens at its own size  -- (1180, 760), first opened at (1180, 760)
+ok    Q1 a mixed selection: 2 hand-placed and 2 generated  -- ["h:0", "h:2", "region|Velielshade Province|559.82|814.38", "water|Lake Valarccastra|1118.77|649.01"]
+ok    Q2 a mixed Delete asks
+INFO Q dialog [P: (610.0, 400.0), S: (380.0, 100.0)] label [P: (610.0, 400.0), S: (380.0, 61.0)] lines 3 visible 3; the sentence on one line is 869 px; text: Delete 2 hand-placed labels? Undo brings them back as one step. The 2 generated labels in the selection are left alone: use Hide or Reset for them.
+ok    Q3 the question is wider than the dialog on one line (so it must wrap)  -- 869 vs 380
+ok    Q4 the question wraps: more than one line, every line visible  -- 3 lines, 3 visible
+ok    Q5 the question's text lies inside the dialog  -- label [P: (610.0, 400.0), S: (380.0, 61.0)] dialog [P: (610.0, 400.0), S: (380.0, 100.0)]
+ok    Q6 the dialog keeps its 380 px width (at this UI scale) and lies on the screen  -- dialog [P: (610.0, 400.0), S: (380.0, 100.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)]
+ok    Q7 the sentence naming the generated labels left alone is in the question
+INFO Q short question dialog (380, 100) label (380.0, 61.0) lines 1
+ok    Q8 a short question (another caller of the shared confirm) stays one line in a 380 px dialog  -- 1 lines, (380, 100)
+ok    Q9 its confirm button still answers  -- 1
+ok    X1 a hand-placed label's context card offers Label managerâ€¦  -- ["editing generated label Label /root/App/@VBoxContainer@3/@PanelContainer@28/@MarginContainer@27/@HBoxContainer@26/@Label@16245", "Suppression is by rank: within a class the heavier feature keeps its name, and a bigger class wins over a smaller one under it. Labels you placed by hand are never suppressed -- they take space from the pass, not the other way round.\nBoxes are estimated from this font\'s average glyph width, not measured per name, so an unusually wide name can still touch its neighbour. Label /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@101/@HBoxContainer@83/@VBoxContainer@81/@ScrollContainer@100/@VBoxContainer@99/CartographyWorkspace/@VBoxContainer@7740/@VBoxContainer@7742/@MarginContainer@7748/@VBoxContainer@7747/@MarginContainer@7803/@VBoxContainer@7802/@Label@7837", "These are the role\'s own defaults for the labels you place by hand. A new label takes them at the moment it is created; labels already on the map keep whatever they have until you press Apply, which says how many it will change. Nothing here rewrites a size you set yourself without being asked. The base size is the size dial above, so the role\'s generated names and its new hand-placed ones start at the same figure. Label /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@101/@HBoxContainer@83/@VBoxContainer@81/@ScrollContainer@100/@VBoxContainer@99/CartographyWorkspace/@VBoxContainer@7740/@VBoxContainer@7742/@MarginContainer@7748/@VBoxContainer@7747/@MarginContainer@7840/@VBoxContainer@7839/@Label@7841", "Clear all labels (4) Button /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@101/@HBoxContainer@83/@VBoxContainer@81/@ScrollContainer@100/@VBoxContainer@99/CartographyWorkspace/@VBoxContainer@7740/@VBoxContainer@7742/@MarginContainer@7872/@VBoxContainer@7871/@Button@7874", "Generated region label. Your changes sit over it and survive a regenerate; â†º restores it. Label /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@101/@HBoxContainer@83/@VBoxContainer@81/@ScrollContainer@100/@VBoxContainer@99/CartographyWorkspace/@VBoxContainer@7740/@VBoxContainer@7742/@MarginContainer@7872/@VBoxContainer@7871/@VBoxContainer@7876/@Label@16706", "Labels Label /root/App/@VBoxContainer@3/@HBoxContainer@29/@PanelContainer@119/@HBoxContainer@106/@VBoxContainer@105/@ScrollContainer@118/@VBoxContainer@117/@MarginContainer@17264/@VBoxContainer@17263/@HBoxContainer@17267/@Label@17265", "undid hide label â€œvelielshade provinceâ€� Label /root/App/@VBoxContainer@3/@PanelContainer@139/@MarginContainer@124/@HBoxContainer@123/Slot_pass/@Label@126", "Label armed â€” Esc to release Label /root/App/@VBoxContainer@3/@PanelContainer@139/@MarginContainer@124/@HBoxContainer@123/StatusTail/StatusTailRow/@Label@138", "LMF Hand B Â· label Label /root/App/ContextCard/@ScrollContainer@17403/@VBoxContainer@17404/@MarginContainer@17406/@VBoxContainer@17405/Title", "Label managerâ€¦ Label /root/App/ContextCard/@ScrollContainer@17403/@VBoxContainer@17404/@PanelContainer@17431/@MarginContainer@17430/@HBoxContainer@17429/Text", "Delete label â€œLMF Hand Bâ€� Label /root/App/ContextCard/@ScrollContainer@17403/@VBoxContainer@17404/@PanelContainer@17435/@MarginContainer@17434/@HBoxContainer@17433/Text", "Label this: â€œPeak near Torvulveholmâ€� Label /root/App/ContextCard/@ScrollContainer@17403/@VBoxContainer@17404/@PanelContainer@17441/@MarginContainer@17440/@HBoxContainer@17439/Text", "Add label hereâ€¦ Label /root/App/ContextCard/@ScrollContainer@17403/@VBoxContainer@17404/@PanelContainer@17444/@MarginContainer@17443/@HBoxContainer@17442/Text"]
+ok    X2 the entry opens the Label manager
+ok    X3 with that label's row selected and listed  -- ["h:1"]
+INFO text150-live chips: 8 on 8 lines at text size 1.50 (a 150 % chip is wider than half the 208 px column)
+ok    text150-live C3 no chip runs past the filters column  -- 0
+INFO text150-live ROWH pitch 52, two text lines need 46, 16 rows listed, text size 1.50
+ok    text150-live R1 rows are listed  -- 16
+ok    text150-live R2 every row's name and second line fit inside its row  -- []
+ok    text150-live R3 at text size 150 % the row pitch grew past 38 px to hold the 46 px the lines need  -- 52.0
+INFO text150-live LM-2 { "rows": 488, "flat": 496, "pool": 21, "visible_slots": 16 } last_bind_ms 0.65
+ok    text150-live R4 LM-2: at most 60 row nodes  -- { "rows": 488, "flat": 496, "pool": 21, "visible_slots": 16 }
+ok    text150-live R5 LM-2: the last re-bind took at most 8 ms  -- 0.646
+ok    R6 back at 100 % the row pitch is 38 px again  -- 38.0
+RESULT desktop checks=200 fails=0
+exit 0

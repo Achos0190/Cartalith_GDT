@@ -2007,7 +2007,12 @@ func _kill_tap_zoom() -> void:
 ## already in exactly that space. Solving that for "put this local point at
 ## the viewport centre" is the one line below; no other pan/zoom state is
 ## touched, so a following wheel-zoom still pivots correctly.
-func move_view_to(gx: float, gy: float) -> void:
+##
+## `at` (this node's own coordinates) is where the cell is put instead of the centre: the Label manager's Locate puts a
+## name in the part of the map its own window leaves free (`label_manager_window.gd::_seek`). `Vector2.INF`, the
+## default, is the centre, so every other caller is unchanged. Either way the map is kept covering the node
+## (`_keep_map_covering`), so the cell may land short of `at` near a world edge; `grid_to_view` says where it is.
+func move_view_to(gx: float, gy: float, at: Vector2 = Vector2.INF) -> void:
 	var rect: Rect2 = overlay.displayed_rect()
 	if rect.size.x <= 0.0:
 		return
@@ -2015,7 +2020,7 @@ func move_view_to(gx: float, gy: float) -> void:
 	if g.x <= 0 or g.y <= 0:
 		return
 	var local := rect.position + Vector2((gx + 0.5) / float(g.x), (gy + 0.5) / float(g.y)) * rect.size
-	_camera.position = _keep_map_covering(size * 0.5 - local * _zoom, rect)
+	_camera.position = _keep_map_covering((size * 0.5 if at == Vector2.INF else at) - local * _zoom, rect)
 	_update_lod()
 
 ## The grid point under this node's centre, for the touch planner's fixed crosshair (`journey_crosshair.gd`): the inverse of
