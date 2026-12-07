@@ -2875,3 +2875,7 @@ Owner: *"Default yes for the lake, hidden switch"*. `lake_balance::lake_pools`'s
 ## Ruling JO: the junction rule's three losers are accepted (owner, 2026-12-07)
 
 Owner: *"I'm fine with the villages. The percentage is good"*. `urban_junction_nearest` (`8c56dc01`) stays as built; 483920 #97 (260 to 156 of 400), 532187 #20 (640 to 582) and 483920 #31 at 2048 (400 to 390) are accepted, no follow-up.
+
+## Ruling JP: the three exact speed-ups land now, before the refactor (owner, 2026-12-07)
+
+Owner: *"I'd rather have the speedups now"*. From `PERFORMANCE_TECHNIQUES_RESEARCH.md`: the cache-blocked `cartalith_terrain::box_v`, the branch-light `cartalith_erosion::MinHeap::pop` with the division-free wrap (a `debug_assert!` against NaN priorities at `push`), and the packed `u64` key in `cartalith_hydrology::build_routing_surface_with`. Bit-identical output is the gate (every golden, every §7p switch, world digests); no ruling needed for the output. Timings re-measured before/after on the PC, quiet if possible.
