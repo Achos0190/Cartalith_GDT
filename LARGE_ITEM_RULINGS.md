@@ -2871,3 +2871,7 @@ Owner: *"I want the checks for the label manager on xhigh and the fix if needed 
 ## Ruling JN: shallow pools fill in proportion to their inflow, behind a hidden switch (owner, 2026-12-07)
 
 Owner: *"Default yes for the lake, hidden switch"*. `lake_balance::lake_pools`'s second `LAKE_DEPTH` margin (a shallow non-spilling pool all lake or all playa) is dropped behind a new hidden §7p switch (on in `params::defaults`, off in `WorldParams::defaults` and when absent); `RUNOFF_SHARE` is re-picked with the harness sweep (`lake_removed_share_measurement.rs`) so whole-map lake totals stay near the 2026-11-13 calibration; `g1_baseline` / `fh_r2_baseline` re-recorded keeping old values. Evidence `cartalith-native/docs/evidence/lake-balance-2026-12-07/`.
+
+## Ruling JO: the junction rule's three losers are accepted (owner, 2026-12-07)
+
+Owner: *"I'm fine with the villages. The percentage is good"*. `urban_junction_nearest` (`8c56dc01`) stays as built; 483920 #97 (260 to 156 of 400), 532187 #20 (640 to 582) and 483920 #31 at 2048 (400 to 390) are accepted, no follow-up.
