@@ -2863,3 +2863,7 @@ Owner: *"the label thing looks good. implement it. also make sure every selected
 ## Ruling JL: mountain ranges get their own label style (owner, 2026-12-07)
 
 Owner: *"I agree"* to the default: range names (Ruling JI) get their own label category and style, larger, spaced capitals and a halo, so they read on snow. Built as part of the Label manager's per-category style (LM-3), not separately.
+
+## Ruling JM: the Label manager's verification on Opus xhigh, its fixes on Fable (owner, 2026-12-07)
+
+Owner: *"I want the checks for the label manager on xhigh and the fix if needed on fable"*. An independent verifier (Opus, xhigh effort) checks LM-0 to LM-2 once built; any fix it finds needed runs on Fable (`FABLE-ALLOWED`). A one-off exception to the Fable rule of 2026-12-06 (refactor and world-scale terrain only), for this work alone.

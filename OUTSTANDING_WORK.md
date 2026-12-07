@@ -88,7 +88,7 @@ None open.
 - `town_bank_drive.gd` reads RESULT FAIL in both arms on its Ruling HM marker checks (483920 #31's press; marker-and-market bank check for #31, #82 and the owner's #5) — found 2026-12-06 by Ruling JE, not caused by it. Decide probe vs shell.
 - Ruling JJ leftovers, what remains (2026-12-07, STATUS "Ruling JJ" and "Ruling JJ leftovers"): `menu_visual_drive.gd` mixes window px and units at a root scale other than 1 (OFFSCREEN, ACCEL, NAV); moving to a monitor at another scale untested on hardware (one monitor here).
 - Text size leftovers (2026-12-07, `48a7c1f8`): canvas-drawn text (map labels, planner, City Viewer, 3D) is not scaled; Android's system font scale compounds on phone type; `menu_visual_drive` can't reach phone rows below the fold at 150 %. Small each.
-- **Label manager (Ruling JK, approved 2026-12-07):** build `LABEL_MANAGER_SCOPE.md` LM-0 to LM-6 at its defaults (LM-7 wrapping later); Ruling JL: LM-3 gives mountain ranges their own style (larger, spaced capitals, halo); mockup `design/label-manager-2026-12-07/label-manager.html`.
+- **Label manager (Ruling JK, approved 2026-12-07):** build `LABEL_MANAGER_SCOPE.md` LM-0 to LM-6 at its defaults (LM-7 wrapping later); Ruling JM: verified by Opus xhigh, fixes on Fable; Ruling JL: LM-3 gives mountain ranges their own style (larger, spaced capitals, halo); mockup `design/label-manager-2026-12-07/label-manager.html`.
 - Point Godot's remote debugger at the Android build to read the node tree off the device (owner suggestion). `ANDROID_BUILD_SCOPE.md`.
 - Phone scaling, left by the 2026-11-30 audit (`STATUS.md`, "Ruling IN item 4 and the phone-scaling leftovers"; audit `godot-project/tools/phscale_audit_drive.gd`, drives `tools/phone_nav_drive.gd`, host `tools/drive_vp_host.tscn` through `cartalith-native/tools/vp_drive.py`): Device check owed for the rest: the tool fan's labels, the HUD readouts and the CIVIL nav on the 6T.
 - **Long menus scroll at common window sizes** (pre-existing, the IA-0 frame shows it; `cartalith-native/docs/evidence/menu-visual-check-2026-12-05/` `desktop1600_04.jpg`, `desktop1280_04.jpg`, `tablet1280_03.jpg`): Preferences holds 36 rows (contents 900 px tall), so its last 8 (Open panels in their own window, Theme, Units, Stylus, Keyboard shortcuts…, Diagnostic trace, Reset to default settings…) sit below the fold at 1600x900 and about 20 at 1280x720; on the 1280x800 tablet File, Edit and Records scroll too, and Lighting rig defaults (35 rows) scrolls at every size. Only a thin scrollbar says so. Owner or design call (an APPLICATION submenu, a shorter rig list). `menus.gd`.
@@ -185,5 +185,5 @@ None open.
 ## Owner questions still owed
 
 
-Checked against `LARGE_ITEM_RULINGS.md` through Ruling JL (2026-12-07); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.
+Checked against `LARGE_ITEM_RULINGS.md` through Ruling JM (2026-12-07); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.
 
