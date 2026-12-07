@@ -92,6 +92,9 @@ const OVERLAY_SCRIPT := preload("res://map_overlay.gd")
 ## `class_name` so this file parses in a tree whose `.godot` class cache
 ## predates 3D-1 (a new `class_name` registers only on an import pass).
 const View3DScene := preload("res://shell/view3d.gd")
+## Preferences > Text size: the phone's HUD labels write their authored size on every re-inset, so they re-apply the factor
+## after that write (`DccTextSize.apply` rebases on a size it did not write), or the next inset would reset them to 100 %.
+const _TextSize := preload("res://shell/dcc_text_size.gd")
 const PinMarker := preload("res://shell/pin_marker.gd")
 ## AP-3's switch, as the app sets it (Ruling CQ Q2, owner, 2026-10-18: draw
 ## settlement, POI, sea-mark and custom pack art on the map "behind a switch,
@@ -2641,6 +2644,7 @@ func _apply_safe_insets() -> void:
 	if phone and _scale_valid:
 		_scale_label.text = _scale_bar_text   ## Sized, and fitted below, as the stacked unit; the fallback re-texts it.
 		_scale_label.add_theme_font_size_override("font_size", int(round(DccTheme.FS_SMALL * k)))
+		_TextSize.apply(_scale_label, _TextSize.factor)
 		var lsb0 := _scale_label.get_theme_stylebox("normal")
 		if lsb0 is StyleBoxFlat:
 			var sb0 := lsb0 as StyleBoxFlat
@@ -3458,6 +3462,7 @@ func _scale_hud_label(l: Label, k: float) -> void:
 	if l == null:
 		return
 	l.add_theme_font_size_override("font_size", int(round(DccTheme.FS_SMALL * k)))
+	_TextSize.apply(l, _TextSize.factor)
 	var sb := l.get_theme_stylebox("normal")
 	if sb is StyleBoxFlat:
 		var f := sb as StyleBoxFlat

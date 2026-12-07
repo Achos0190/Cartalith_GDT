@@ -1,6 +1,9 @@
 extends RefCounted
 class_name DccWidgets
 
+## `style_popup` re-applies Preferences > Text size after its own font writes (see `DccTextSize`).
+const _TextSize := preload("res://shell/dcc_text_size.gd")
+
 ## The disclosure grammar (`UI_SHELL_DESIGN.md`) and the row vocabulary every
 ## dock is built from.
 ##
@@ -1091,6 +1094,9 @@ static func style_popup(popup: PopupMenu) -> void:
 	if not popup.has_meta("_dcc_restyle_on_open"):
 		popup.set_meta("_dcc_restyle_on_open", true)
 		popup.about_to_popup.connect(func() -> void: style_popup(popup))
+	## Preferences > Text size: the two font sizes written above are the base ones, and this runs again on every open, so
+	## the factor is re-applied here or an opened menu would draw at 100 % (measured 2026-12-07: fs 11 under a 150 % factor).
+	_TextSize.apply(popup, _TextSize.factor)
 
 ## Ruling IY item 6 (owner, 2026-12-06): every popup's accelerator column reads "Ctrl+[", "Ctrl+=" and "Ctrl+-" as a
 ## keyboard prints them, where Godot prints its key names ("Ctrl+BracketLeft", "Ctrl+Equal", "Ctrl+Minus"). The engine has

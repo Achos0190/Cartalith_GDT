@@ -1590,11 +1590,16 @@ static func tablet_dock_plan(row_w: float, fixed_w: float, left_w: float, right_
 		return {"left": true, "right": false, "map": left_only}
 	return {"left": false, "right": false, "map": row_w - fixed_w - 2.0 * tab}
 
+const _TextSize := preload("res://shell/dcc_text_size.gd")
+
 ## True when a tablet of this width in dp shows the whole bar. Pure. `was` is the bar the shell has now: -1 for
 ## none (a boot or a remount, the plain line), 0 for the short bar, 1 for the whole bar. A live window then needs to
 ## pass the line by `BAND_DP` to change its bar, the same hysteresis the phone/tablet line has (`classify()`).
 static func tablet_bar_whole(width_dp: float, was: int = -1) -> bool:
-	var line := TABLET_WHOLE_BAR_DP
+	## Preferences > Text size: the eight titles need more room in bigger type, so the line rises with the factor (1 180 dp at
+	## 100 %, 1 770 dp at 150 %: a 1 280 dp tablet's bar ran 4 px past its window at 150 %, `text_size_drive.gd` EDGE, and
+	## takes the short bar there). Never lowered for a factor under 1.0: the short/whole choice at 100 % is the shipped one.
+	var line := TABLET_WHOLE_BAR_DP * maxf(_TextSize.factor, 1.0)
 	if was == 0:
 		line += BAND_DP
 	elif was == 1:

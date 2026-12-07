@@ -888,6 +888,7 @@ func _ready() -> void:
 	## Published for the static widget factories -- `DccWidgets.style_popup()`
 	## sizes a menu off it and has no node to reach this one through.
 	DccTheme.set_touch(_touch)
+	_install_text_size()
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	var ground := ColorRect.new()
 	ground.color = DccTheme.c("bg")
@@ -1486,7 +1487,7 @@ func _apply_dock_plan() -> void:
 	var row_w := _tablet_row.size.x
 	if row_w <= 0.0:
 		row_w = get_viewport_rect().size.x
-	var plan := DccTheme.tablet_dock_plan(row_w, _tablet_fixed_w(), _left_width, _right_width)
+	var plan := DccTheme.tablet_dock_plan(row_w, _tablet_fixed_w(), _dock_w(true), _dock_w(false))
 	last_dock_plan = plan
 	_set_dock_floating(true, not bool(plan["left"]))
 	_set_dock_floating(false, not bool(plan["right"]))
@@ -1517,7 +1518,7 @@ func _sync_dock_slot(is_left: bool) -> void:
 		return
 	var floating := _left_floating if is_left else _right_floating
 	var collapsed := is_dock_collapsed("left" if is_left else "right")
-	var width := _left_width if is_left else _right_width
+	var width := _dock_w(is_left)
 	var overlay := floating and not collapsed
 	## A closed floating dock is not drawn at all: its collapsed content has a minimum width of its own (127 dp on a
 	## 1 000 dp tablet, measured by `_ms7_probe.gd` before this was hidden) that would spill out of a 44 dp slot over
@@ -1717,6 +1718,93 @@ func _ui_scale() -> float:
 	if _touch:
 		return DccSettings.ui_scale()
 	return 1.0
+
+## Preferences ▸ Text size (owner request 2026-12-07): `DccTextSize` walks the tree and multiplies every font size by
+## `DccSettings.text_size()`; this is the shell's half. `_ts_k` is the factor currently applied; nodes that enter the tree
+## while it is not 1.0 are queued and scaled once, at idle, after their builder has set its own sizes (a builder sets
+## overrides after `add_child`, so scaling inside `node_added` would read the size before it was set).
+const _DccTextSize := preload("res://shell/dcc_text_size.gd")
+var _ts_k := 1.0
+var _ts_queue: Array[Node] = []
+var _ts_flush_pending := false
+var _ts_settle_pending := false
+var _ts_settle_at := 0   ## Time.get_ticks_msec() before which the settle walk waits
+
+## Boot: reads the stored factor and listens for new nodes. At 1.0 the listener returns at once and nothing is walked, so a
+## default install behaves exactly as before the setting existed.
+func _install_text_size() -> void:
+	get_tree().node_added.connect(_ts_node_added)
+	_ts_k = 1.0
+	## The published factor is read by code that runs while the shell is still being built (`DccTheme.tablet_bar_whole`,
+	## `style_popup`, the phone HUD labels), so it is set now; `_ts_k` stays 1.0 until the first walk, which then sees a change.
+	_DccTextSize.factor = DccSettings.text_size()
+	if not is_equal_approx(DccSettings.text_size(), 1.0):
+		_ts_boot_apply.call_deferred()   ## `apply_text_size` sees a change from 1.0 and walks the whole tree
+
+func _ts_boot_apply() -> void:
+	apply_text_size()
+
+## Applies the stored text size to the whole tree live (every window, popup and dialog). Called by Preferences ▸ Text
+## size and by Reset to default settings. Idempotent; a no-op when the factor did not change since the last call.
+func apply_text_size() -> void:
+	var k := DccSettings.text_size()
+	if is_equal_approx(k, _ts_k):
+		return
+	_ts_k = k
+	_DccTextSize.factor = k
+	_ts_queue.clear()
+	_DccTextSize.apply_tree(get_tree().root, k)
+	_apply_dock_widths()   ## the docks' drawn width follows the text size (`_dock_w`)
+	if _touch:
+		## The tablet's whole-bar line moves with the factor (`DccTheme.tablet_bar_whole`): ask the class question again, deferred
+		## for the reason `ui_scale_changed()` gives (a swap frees the composition the menu choice came from).
+		_on_resize_settled.call_deferred()
+	if _tablet_row != null and is_instance_valid(_tablet_row):
+		_apply_dock_plan()
+
+func _ts_node_added(n: Node) -> void:
+	if is_equal_approx(_ts_k, 1.0):
+		return
+	_ts_queue.append(n)
+	if not _ts_flush_pending:
+		_ts_flush_pending = true
+		_ts_flush.call_deferred()
+
+## Dock widths ride on the text size (owner request 2026-12-07, "controls grow to fit"): a dock is a fixed column, so at 150 %
+## its labels and readouts were ellipsised ("Nothin..." for "Nothing selected", measured by `menu_visual_drive.gd`). The
+## stored `_left_width` / `_right_width` stay the BASE widths (they are saved per layout and dragged), and every read of them
+## goes through `_dock_w()`, which multiplies by 0.8 of the growth in text size (a judgement: 0.6 left "single-layer column"
+## and "transform (shear) - on it" ellipsised at 150 %, measured; full proportion would take 570 px of a 1 600 px window) and never shrinks a dock below its base for a text size under 100 %.
+func _dock_w(is_left: bool) -> float:
+	var base := _left_width if is_left else _right_width
+	var top := float(DccTheme.W_LEFT_DOCK_MAX if is_left else DccTheme.W_RIGHT_DOCK_MAX)
+	return minf(base * (1.0 + (maxf(_ts_k, 1.0) - 1.0) * 0.8), maxf(top, base))
+
+func _ts_flush() -> void:
+	_ts_flush_pending = false
+	var q := _ts_queue
+	_ts_queue = []
+	for n in q:
+		if is_instance_valid(n) and n.is_inside_tree():
+			_DccTextSize.apply(n, _ts_k)
+	## A rebuild (a composition swap, a dialog) is followed by the shell's own deferred fit passes (`tablet_fit`, `dock_fit`),
+	## which write font sizes after this flush and so put some labels back at their base (measured 2026-12-07: 13 -> 14 on the
+	## tablet's pipeline-status rows after the whole bar became the short one). One settle walk, half a second after the LAST
+	## sizeable flush (each flush pushes the deadline back), rebases them; `DccTextSize.apply` is idempotent, so a walk over
+	## nodes already scaled changes nothing.
+	if q.size() >= 20:
+		_ts_settle_at = Time.get_ticks_msec() + 500
+		if not _ts_settle_pending:
+			_ts_settle_pending = true
+			get_tree().create_timer(0.55).timeout.connect(_ts_settle)
+
+func _ts_settle() -> void:
+	if Time.get_ticks_msec() < _ts_settle_at:
+		get_tree().create_timer(float(_ts_settle_at - Time.get_ticks_msec()) / 1000.0 + 0.05).timeout.connect(_ts_settle)
+		return
+	_ts_settle_pending = false
+	if not is_equal_approx(_ts_k, 1.0):
+		_DccTextSize.apply_tree(get_tree().root, _ts_k)
 
 ## MS-1 S5: re-runs the class question and the unit after the UI scale changed (`Preferences ▸ UI scale`).
 ## The same path as a settled resize, so a scale that crosses the line requests a class swap instead of
@@ -2214,9 +2302,9 @@ func _on_tablet_resized() -> void:
 ## picked up there.
 func _apply_dock_widths() -> void:
 	if left_dock != null and not _left_collapsed:
-		left_dock.custom_minimum_size.x = _left_width
+		left_dock.custom_minimum_size.x = _dock_w(true)
 	if right_dock != null and not _right_collapsed:
-		right_dock.custom_minimum_size.x = _right_width
+		right_dock.custom_minimum_size.x = _dock_w(false)
 	## MS-7: on the tablet the dock sits in a slot whose width follows it (and a floating dock's overlay width).
 	_sync_dock_slot(true)
 	_sync_dock_slot(false)
@@ -4307,8 +4395,10 @@ func _tablet_fit_walk(node: Node) -> void:
 					if ctl.has_meta(DccTheme.ROLE_META) \
 					else ("fs_readout" if ctl.has_theme_font_override("font") else "fs_prose")
 				var floor_fs := DccTheme.role_px(role)
-				if ctl.get_theme_font_size("font_size") < floor_fs:
+				## The floor is judged on the size BEFORE Preferences > Text size scaled it, and the scale is put back on top.
+				if _DccTextSize.base_size(ctl) < floor_fs:
 					ctl.add_theme_font_size_override("font_size", floor_fs)
+					_DccTextSize.apply(ctl, _ts_k)
 		_tablet_fit_walk(child)
 
 ## What one unit of `phone_fit()`'s own space is worth in physical pixels.
@@ -5657,7 +5747,7 @@ func _dock_head_h(pad_bottom: int) -> int:
 func _build_left_dock(as_sheet: bool = false) -> Control:
 	left_dock = PanelContainer.new()
 	if not as_sheet:
-		left_dock.custom_minimum_size.x = _left_width
+		left_dock.custom_minimum_size.x = _dock_w(true)
 	left_dock.add_theme_stylebox_override("panel",
 		DccTheme.panel("panel") if as_sheet else DccTheme.panel("panel", {"right": 1}))
 
@@ -5726,7 +5816,7 @@ func _build_left_dock(as_sheet: bool = false) -> Control:
 func _build_right_dock(as_sheet: bool = false) -> Control:
 	right_dock = PanelContainer.new()
 	if not as_sheet:
-		right_dock.custom_minimum_size.x = _right_width
+		right_dock.custom_minimum_size.x = _dock_w(false)
 	right_dock.add_theme_stylebox_override("panel",
 		DccTheme.panel("panel") if as_sheet else DccTheme.panel("panel", {"left": 1}))
 
@@ -5844,15 +5934,16 @@ func _on_dock_drag_input(ev: InputEvent, is_left: bool) -> void:
 	elif ev is InputEventMouseMotion and _dragging_dock == side:
 		## Dragging right widens the left dock (its handle sits on its right
 		## edge) but narrows the right dock (its handle sits on its left edge).
-		var delta: float = ev.relative.x if is_left else -ev.relative.x
+		## The drag moves the DRAWN width, so the base width moves by the delta over the text-size growth (1.0 at 100 %).
+		var delta: float = (ev.relative.x if is_left else -ev.relative.x) / (_dock_w(is_left) / maxf(_left_width if is_left else _right_width, 1.0))
 		if is_left:
 			_left_width = clampf(_left_width + delta,
 				float(DccTheme.W_LEFT_DOCK_MIN), float(DccTheme.W_LEFT_DOCK_MAX))
-			left_dock.custom_minimum_size.x = _left_width
+			left_dock.custom_minimum_size.x = _dock_w(true)
 		else:
 			_right_width = clampf(_right_width + delta,
 				float(DccTheme.W_RIGHT_DOCK_MIN), float(DccTheme.W_RIGHT_DOCK_MAX))
-			right_dock.custom_minimum_size.x = _right_width
+			right_dock.custom_minimum_size.x = _dock_w(false)
 		## MS-7: the tablet's slot (and a floating dock's overlay) follows the dragged width.
 		_sync_dock_slot(is_left)
 
@@ -6219,7 +6310,7 @@ func _toggle_dock(is_left: bool) -> void:
 	var dock := left_dock if is_left else right_dock
 	var side := "left" if is_left else "right"
 	var collapsed := not (_left_collapsed if is_left else _right_collapsed)
-	dock.custom_minimum_size.x = float(DccTheme.W_RAIL_COLLAPSED) if collapsed else (_left_width if is_left else _right_width)
+	dock.custom_minimum_size.x = float(DccTheme.W_RAIL_COLLAPSED) if collapsed else _dock_w(is_left)
 	## `dock.get_child(0)` is the drag-handle `HBoxContainer` (`_dock_drag_handle()`
 	## wraps `col` and the grip together), not the `ScrollContainer` -- which sits
 	## one level deeper, inside `col`. Hiding the wrong child left the real
@@ -7235,6 +7326,7 @@ func _fit_status_tail() -> void:
 		return
 	var hint: Label = _status_labels["hint"]
 	var mid: Label = _status_labels["mid"]
+	hint.set_meta(_DccTextSize.NO_COLUMN_META, true)   ## its minimum width is this function's, not a column's
 	_status_tail.tooltip_text = hint.text
 	var natural := 0.0
 	if hint.text != "":

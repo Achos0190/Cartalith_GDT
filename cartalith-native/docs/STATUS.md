@@ -598,7 +598,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `ViewportHost._apply_safe_insets` (`_scale_vert`) / `_draw_scale_rule` / `_nice_length`; `_phonescale_probe.gd` checks
   orientation, side, label, length, painted segments, clearances, a real drawer open and a live rotation on phone (393 x
   852 and 1080 x 2340 portrait, landscape), plus tablet and desktop unchanged.
-- **Every form:** theme, units, UI scale 100-200 %, handedness, saved layouts, session mode, undo history with a memory
+- **Every form:** theme, units, text size 90-150 %, UI scale 100-200 %, handedness, saved layouts, session mode, undo history with a memory
   budget, Find on map, a diagnostics overlay, a diagnostic trace (`cartalith-trace`, off by default) and a diagnostic
   report.
 - **Also built, by name** (each a dated entry in the frozen copy): PC-1 one selection, PC-2 one year, PC-3 the strip at
@@ -778,6 +778,37 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Text size setting (2026-12-07)
+
+- **Built** (owner request 2026-12-07). `Preferences > Text size`, 90 / 100 / 115 / 130 / 150 %, fonts only, on desktop, tablet
+  and phone (the phone's MENU sheet mirrors the popup). Stored per user (`DccSettings.TEXT_SIZES`, `text_size()`,
+  `set_text_size()`, `[text_size]` in the settings file; a reset to defaults drops it), never in a world; separate from UI scale.
+- **How.** The shell has no `Theme`: every size is an `add_theme_font_size_override` at a call site, so `shell/dcc_text_size.gd`
+  rewrites the override on each node in one place (`apply`, `apply_tree`), remembering `[base, applied]` in node meta so it never
+  compounds and puts 100 % back exactly; at 1.0 it is the identity by control flow. `DccShell._install_text_size` / `apply_text_size`
+  / `_ts_flush` walk the tree on a change and scale nodes as they enter it. Code that RE-writes a base size after the walk
+  re-applies the factor: `DccWidgets.style_popup` (every popup open), the phone HUD labels (`ViewportHost._scale_hud_label`),
+  the tablet legibility floor (`DccShell._tablet_fit_walk`, judged on `DccTextSize.base_size`).
+- **Controls grow.** Docks widen by 0.8 of the growth (`DccShell._dock_w`: 304 -> 425 px at 150 %, left capped at its 520 max); a
+  fixed-width ellipsising Label (a dock row's label column) widens with the text (`DccTextSize._scale_label_column`); the tablet's
+  whole-bar line rises with the factor (`DccTheme.tablet_bar_whole`: a 1 280 dp tablet takes the short bar at 150 %, where the whole
+  bar ran 4 px past its window).
+- **Checked** with `tools/text_size_drive.gd` (real input: the menu, the submenu, the phone's MENU sheet; a census of every
+  visible text control's font and every popup's, the settings FILE read back, frames at 100 % and 150 % of the dock, the Preferences
+  menu, a dialog and the phone sheet) on desktop 1600 x 900, tablet 1700 x 1000 and 1280 x 800, phone 450 x 975, 393 x 852 and
+  the 1080 x 2340 host at 2.8125: every control present at both sizes grew to 1.5x +-1, nothing shrank, an open popup draws at
+  1.5x, no control is squeezed under its content minimum or cut by the window's edge that was not at 100 %, and picking 100 %
+  puts every font back exactly. Three literal mutants (`tools/text_size_mutant.py`: setting not applied, choice not stored, 100 %
+  not restored) are each killed on desktop. `tools/menu_visual_drive.gd` at 150 %: desktop 212 -> 15 findings and tablet 145 -> 13
+  after the dock, label-column and bar-line fixes (desktop at 100 %: 0).
+- **Left, measured.** (1) Two long free-text values in the right dock still ellipsise at 150 % ("single-layer column" needs 171 px,
+  has 167; "transform (shear) - on it" 184 / 167), and on a tablet the same row ellipsises at 100 % too. (2) `menu_visual_drive`'s
+  accelerator-column check reads the "Ctrl+J" / "Shift+A" ink 1 to 2 px off at 150 % (alignment, not clipping; the check was
+  calibrated at 11 and 14 px). (3) The phone's header subtitle and tool-strip hint end in an ellipsis by design (`dcc_shell.gd`'s
+  `_phone_sheet_subtitle`), so at 150 % "settlements - territory - ways - conflicts" is cut. (4) Text drawn on canvases (map labels,
+  the planner's and the City Viewer's `draw_string`, 3D) is not UI text and is not scaled. (5) On Android the system font scale
+  (`_os_text_scale`) multiplies phone type on its own, so the two compound. (6) The phone parts of `menu_visual_drive` (coach tip,
+  Window row) cannot reach rows below the fold at 150 %, a harness limit.
 ### Ruling JH: drawn-edge quays keep their quay streets; the City Viewer's river at the drawn width; the CARTO chip passes taps (2026-12-07)
 
 - **Built.** Opus, by the owner's rule for town placement: the results are for the owner to judge.

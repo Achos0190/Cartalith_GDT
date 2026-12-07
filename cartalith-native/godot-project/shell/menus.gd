@@ -238,6 +238,9 @@ const ID_PREF_UI_SCALE_100 := 930
 const ID_PREF_UI_SCALE_125 := 931
 const ID_PREF_UI_SCALE_150 := 932
 const ID_PREF_UI_SCALE_200 := 933
+## Preferences ▸ Text size (owner request 2026-12-07): five radio rows 952-956, one per `DccSettings.TEXT_SIZES` entry, in order;
+## free by grep of `shell/` (950-951 are the stylus rows, 960+ the pen link).
+const ID_PREF_TEXT_SIZE_FIRST := 952
 const ID_PREF_HAND_RIGHT := 718  ## Preferences ▸ Handedness ▸ Right.
 ## SH-3 (Ruling EE, standard stylus input): Preferences ▸ Stylus. 940-949 are this submenu's; grepped for 94x across
 ## `shell/` before taking them (an id must be free everywhere, `78` was once issued twice).
@@ -651,6 +654,7 @@ var _theme_popup: PopupMenu
 var _edge_sliders_pref_row := -1   ## `Preferences ▸ Brush edge sliders (tablet)` row index, -1 until built
 var _trace_popup: PopupMenu   ## `Preferences ▸ Diagnostic trace` (TR-4)
 var _popout_pref_row := -1   ## `Preferences ▸ Open panels in their own window` row index (PW-1), -1 where absent
+var _text_size_popup: PopupMenu  ## `Preferences ▸ Text size` (every form).
 var _ui_scale_popup: PopupMenu  ## MS-1 S5: `Preferences ▸ UI scale` (touch builds only).
 var _stylus_popup: PopupMenu   ## `Preferences ▸ Stylus` (SH-3): the stylus input preferences, per install.
 var _penlink_popup: PopupMenu  ## Preferences > Stylus > Pen link (Ruling EK): the Stylo 2 BLE link's settings.
@@ -4627,6 +4631,40 @@ static func apply_trace_level(level: String) -> void:
 	if level != "":
 		Trace.start(level, ProjectSettings.globalize_path("user://logs"))
 
+## `Preferences ▸ Text size` (owner request 2026-12-07): a five-item radio submenu, 90 / 100 / 115 / 130 / 150 %, built the way
+## UI scale is but offered on every form (a phone and a PC want bigger type as much as a tablet does). It scales fonts only:
+## UI scale scales every dimension and stays touch-only. Stored per user (`DccSettings.text_size()`), applied live
+## through `DccShell.apply_text_size()`; the rows are `DccSettings.TEXT_SIZES` in order, never a literal list here.
+func _build_text_size_submenu(p: PopupMenu) -> void:
+	_text_size_popup = PopupMenu.new()
+	_text_size_popup.name = "TextSizeChoice"
+	for i in DccSettings.TEXT_SIZES.size():
+		_text_size_popup.add_radio_check_item("%d %%" % roundi(DccSettings.TEXT_SIZES[i] * 100.0), ID_PREF_TEXT_SIZE_FIRST + i)
+		_text_size_popup.set_item_tooltip(i, "Makes the interface's text smaller or larger without resizing the rest (UI scale does that). Stored on this device, never in a world.")
+	_refresh_text_size_menu()
+	_text_size_popup.id_pressed.connect(_on_text_size_choice)
+	_shell.style_popup(_text_size_popup)
+	p.add_child(_text_size_popup)
+	p.add_submenu_item("Text size", "TextSizeChoice")
+
+## Ticks Preferences ▸ Text size from `DccSettings.text_size()`. Reads settings only.
+func _refresh_text_size_menu() -> void:
+	if _text_size_popup == null:
+		return
+	var v := DccSettings.text_size()
+	for i in _text_size_popup.item_count:
+		_text_size_popup.set_item_checked(i, is_equal_approx(DccSettings.TEXT_SIZES[i], v))
+
+## Serves Preferences ▸ Text size: stores the factor, re-ticks, and applies it to the whole tree now. An unknown id is ignored.
+func _on_text_size_choice(id: int) -> void:
+	var i := id - ID_PREF_TEXT_SIZE_FIRST
+	if i < 0 or i >= DccSettings.TEXT_SIZES.size():
+		return
+	DccSettings.set_text_size(DccSettings.TEXT_SIZES[i])
+	_refresh_text_size_menu()
+	if _shell != null and _shell.has_method("apply_text_size"):
+		_shell.apply_text_size()
+
 ## Ticks Preferences ▸ UI scale from `DccSettings.ui_scale()`. Reads settings only.
 func _refresh_ui_scale_menu() -> void:
 	var v := DccSettings.ui_scale()
@@ -5008,6 +5046,9 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 		_build_theme_submenu(p)
 	if full:
 		_build_units_submenu(p)
+	## Owner request 2026-12-07: Text size sits with Theme and Units (the look of the text), on every form and in the
+	## tablet overflow too (`full` only decides Units), so it is reachable without scrolling to UI scale at the foot.
+	_build_text_size_submenu(p)
 	## CM-4 residual: unconditional, unlike the two rows above -- see this
 	## function's own header comment for why.
 	## F19 (owner findings 2026-11-21): Handedness and the brush edge sliders only do anything on a touch form (a tablet's
@@ -6673,6 +6714,9 @@ func _reset_settings() -> void:
 				if OS.get_environment("CARTALITH_TRACE") == "":
 					apply_trace_level(DccSettings.trace_level())
 				_refresh_trace_menu()
+				_refresh_text_size_menu()
+				if _shell != null and _shell.has_method("apply_text_size"):
+					_shell.apply_text_size()
 				_host.set_status("hint", "settings reset to defaults -- the old file is at %s" % String(r.get("backup", "")), "text_dim")
 			else:
 				_host.set_status("hint", "settings were not reset: %s" % String(r.get("error", "unknown")), "text_dim"))

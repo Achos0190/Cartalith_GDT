@@ -83,6 +83,8 @@ const _SEC_HANDEDNESS := "handedness"
 const _SEC_STYLUS := "stylus"
 ## MS-1 S5 (`MOBILE_SHELL_MS1_SPEC.md` §3.6) -- the touch shell's UI scale, per device, never in a world.
 const _SEC_UI_SCALE := "ui_scale"
+## Owner request 2026-12-07 -- the interface's text size (fonts only, separate from the UI scale), per user, never in a world.
+const _SEC_TEXT_SIZE := "text_size"
 ## 3D-1 (`3D_VIEWPORT_SCOPE.md` §4.2): the 3D capability gate's measured result
 ## and the user's forced tier. Machine state: it names this device's GPU.
 const _SEC_VIEW3D := "view3d"
@@ -1013,6 +1015,33 @@ static func set_ui_scale(v: float) -> void:
 	_ensure_loaded()
 	_cfg.set_value(_SEC_UI_SCALE, "scale", v)
 	_save()
+
+# -- Text size (owner request 2026-12-07) --------------------------------------
+
+## The five offered text sizes, as factors on every font size the shell draws: 90 / 100 / 115 / 130 / 150 %. The list is
+## the owner's example (`OUTSTANDING_WORK.md`, "a text size setting"); 150 % is the ceiling because the phone's fixed
+## 64/56/28 dp chrome rows grow with their text and `tools/menu_visual_drive.gd` was run clean there. Anything else read
+## back or offered to `set_text_size()` is rejected, so a hand-edited file cannot set a factor nothing was checked at.
+const TEXT_SIZES: Array[float] = [0.9, 1.0, 1.15, 1.3, 1.5]
+
+## The stored text size; unset or not one of `TEXT_SIZES` reads as 1.0 (`DccTextSize` is then the identity). Applied by
+## `DccShell.apply_text_size()`.
+static func text_size() -> float:
+	_ensure_loaded()
+	var v := float(_cfg.get_value(_SEC_TEXT_SIZE, "scale", 1.0))
+	for s in TEXT_SIZES:
+		if is_equal_approx(s, v):
+			return s
+	return 1.0
+
+## Stores the text size and saves. A value outside `TEXT_SIZES` is ignored, not stored.
+static func set_text_size(v: float) -> void:
+	for s in TEXT_SIZES:
+		if is_equal_approx(s, v):
+			_ensure_loaded()
+			_cfg.set_value(_SEC_TEXT_SIZE, "scale", s)
+			_save()
+			return
 
 # -- §2.5 Application > Theme --------------------------------------------------
 
