@@ -789,6 +789,20 @@ static func _area(p: PackedVector2Array) -> float:
 ## comment sizes a drawn span (`rw/2 + 10`ish), widened a little further
 ## because this is releasing an AREA around the point rather than striking a
 ## single span from it.
+## The release discs (`[centre, radius]` pairs, local metres) the smooth mask subtracts: one per bridge and ford, of
+## radius `river_w / 2 + 20` (see `_draw_water_mask`). One function so the mask fill and the map look's shallow band
+## (`urban_layout_look.gd::_draw_shore_band`) hand `urban_shore.gd` the same list, and so share its cached build:
+## its cache key hashes this list, and two callers building it apart would rebuild the shore on every draw.
+static func mask_release(layout: Dictionary) -> Array:
+	var r: float = float(layout.get("river_w", 20.0)) * 0.5 + 20.0
+	var release: Array = []
+	for p in layout.get("bridges", PackedVector2Array()):
+		release.append([p, r])
+	if layout.has("ford"):
+		release.append([layout["ford"], r])
+	return release
+
+
 static func _draw_water_mask(ci: CanvasItem, layout: Dictionary, project: Callable,
 		tint: Callable) -> void:
 	var runs: Array = layout.get("water_mask_runs", [])
@@ -809,10 +823,7 @@ static func _draw_water_mask(ci: CanvasItem, layout: Dictionary, project: Callab
 	## polygons cached on the layout (`urban_shore.gd`) instead of one rectangle a row. DRAWING ONLY: what counts as
 	## water for placement is still the runs, untouched. The release discs below are subtracted inside the polygons.
 	## Falls back to the rectangles when the mask could not be traced (an over-large grid).
-	var release: Array = []
-	for p in release_pts:
-		release.append([p, release_r])
-	if SHORE.draw(ci, layout, release, project, water):
+	if SHORE.draw(ci, layout, mask_release(layout), project, water):
 		return
 
 	## Each run is one mask row, `quad[0]` its low corner and `quad[2]` its high

@@ -829,6 +829,32 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### A bay town's shore gets its shallow band; the far-port growth row re-measured and closed unchanged (2026-12-07)
+
+- **Shallow band (built; drawing only).** In the map look the shallow band (`SEA_SHORE`, `SHORE_BAND_M` 8 m, 3-22 px)
+  now also runs along the smoothed sea and lake shore of `water_mask_runs` (`urban_shore.gd::mask_band_lines`, drawn
+  by `urban_layout_look.gd::_draw_shore_band`): each smooth fill piece pulled half a band toward the water and cut
+  open within `BOX_EDGE_CELLS` (0.75 cell) of the town box, where the mask stops at the box and not at a shore;
+  cached per inset. Before, the band followed `water_poly` only, which a bay or lake town does not have.
+  `urban_layout_draw.gd::mask_release` is the one release list both draws hand the shore cache. Windowed
+  `_shoreband_probe.tscn` at 1 600 x 900 on seed 483920 at 384 x 288 (towns #1, #101, #129 of the app's world; the
+  look picked with a real click and keys, x4.4 by nine real wheel steps): band samples reading the band colour 0 of
+  130 / 74 / 131 before, 120 / 68 / 125 after at x1 and 34 / 20 / 22 of 38 / 22 / 24 at x4; no band vertex on land
+  or at the box edge; far-water palette controls read `SEA`. Mutants killed: band not drawn, inset turned outward,
+  box-edge cut removed (`docs/evidence/port-growth-shore-band-2026-12-07/`, frames opened). The frames also show a
+  pre-existing sand-coloured strip between #129's stroked shoreline and its mask water, the same before and after;
+  not traced.
+- **Settlement #6's far river port (closed, no code change).** The row's case does not reproduce: in the census
+  world it was measured on (483920 at 384 x 288, villages on, `town_housing_audit`) #6 is now a river hamlet of 147
+  buildings off and 118 on, housed 400 of 400 both ways (was 118 off, 43 on). On the app's worlds (483920 and the
+  owner's 532187 at 384, 483920 at 2 048) river towns whose quay stands over 500 m from the market put 0.9, 0.1 and
+  0.5 % of their buildings within 80 m of the box edge, housed p10 99.6, 1.0 and 98.8 % (the 1.0 is the owner's
+  #4, a 1 641 m-wide river town with 5 buildings, not a port cluster: routed). The row's reading, that `grow`'s
+  quay term (`d_m = min(market, quay + 35)`) costs houses, is refuted by ablation: with the quay term removed (an
+  experiment build, not committed) the far-port towns house fewer, not more: 483920 #0 at 2 048 12 038 -> 8 590,
+  the owner's #0 at 384 18 086 -> 12 100, 483920 #5 and #6 at 384 23 223 -> 19 360 and 21 793 -> 18 106 (of 20 000).
+  Same evidence folder (`noquay_vs_control.txt`, `port_edge_census.txt`).
+
 ### Ruling JJ: the PC follows Windows' display scale; Preferences > UI scale on the PC (2026-12-07)
 
 - **Built.** Off touch, `DccShell._ui_scale()` is the stored UI scale when one is stored (`DccSettings.has_ui_scale()`), else

@@ -1,0 +1,12 @@
+diff --git a/C:/cw/wt_rb6/cartalith-native/crates/cartalith-urban/src/growth.rs b/crates/cartalith-urban/src/growth.rs
+index fc30f12..fe0d962 100644
+--- a/C:/cw/wt_rb6/cartalith-native/crates/cartalith-urban/src/growth.rs
++++ b/crates/cartalith-urban/src/growth.rs
+@@ -712,6 +712,7 @@ pub fn grow(
+             // across its river; unstretched, the reference's distance.
+             let d_mkt = site.market_dist(o, anchors.market);
+             let d_m = match &opts.harbour {
++                Some(_) if std::env::var("RB6_NOQUAY").is_ok() => d_mkt,
+                 Some(h) => js_min(d_mkt, dist_to_line(o, &h.quay) + 35.0),
+                 None => d_mkt,
+             };

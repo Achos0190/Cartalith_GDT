@@ -338,17 +338,25 @@ static func _draw_water(ci: CanvasItem, layout: Dictionary, project: Callable, m
 
 ## The shallow band along the water's edge, on the WATER side (CL-9): the water polygon's outline pulled half a band
 ## inward and stroked one band wide, in the lighter shore tone. Drawn after the water mask, which repaints flat deep
-## water over the layout and would otherwise hide the band. Only where `water_poly` is a body; a river-only site
+## water over the layout and would otherwise hide the band. This part only where `water_poly` is a body (the mask's shore is below); a river-only site
 ## has none and keeps its single stroke. The inset is a `Geometry2D.offset_polygon` in screen space, so the band is
 ## a constant number of pixels at every zoom (`SHORE_BAND_MIN_PX` to `SHORE_BAND_MAX_PX`); it may return no polygon
 ## (a body thinner than the band) or several, and either is drawn as it comes. Never draws on land, never changes
 ## the layout.
+##
+## The smoothed sea and lake shore of `water_mask_runs` (a bay or lake town, whose `water_poly` is empty) gets the same
+## band (2026-12-07; the City Viewer row, now in `archive/OUTSTANDING_DONE_LOG.md`): `urban_shore.gd::mask_band_lines`, inset half a band in
+## local metres and cut open along the town box's edge, stroked one band wide. The mask itself is filled flat by
+## `_draw_water_mask` just before this, so the band lies on top of it.
 static func _draw_shore_band(ci: CanvasItem, layout: Dictionary, project: Callable, m_scale: float,
 		px_floor: float, tint: Callable) -> void:
+	var band := clampf(SHORE_BAND_M * m_scale, SHORE_BAND_MIN_PX * px_floor, SHORE_BAND_MAX_PX * px_floor)
+	if m_scale > 0.0:
+		for line in BASE.SHORE.mask_band_lines(layout, BASE.mask_release(layout), band * 0.5 / m_scale):
+			ci.draw_polyline(project.call(line), tint.call(SEA_SHORE), band, true)
 	var water: PackedVector2Array = BASE.SHORE.smooth_water_poly(layout)  # drawing only; see `urban_shore.gd`
 	if water.size() < 3:
 		return
-	var band := clampf(SHORE_BAND_M * m_scale, SHORE_BAND_MIN_PX * px_floor, SHORE_BAND_MAX_PX * px_floor)
 	var wp: PackedVector2Array = project.call(water)
 	for inner in Geometry2D.offset_polygon(wp, -band * 0.5, Geometry2D.JOIN_ROUND):
 		var ring: PackedVector2Array = inner

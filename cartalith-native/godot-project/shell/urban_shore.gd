@@ -330,6 +330,71 @@ static func draw(ci: CanvasItem, layout: Dictionary, release: Array, project: Ca
 	return true
 
 
+## The shallow band's centre lines along the SMOOTHED mask shore (the City Viewer row "a bay town's
+## smoothed shore has no shallow band of its own", 2026-12-07, now in `archive/OUTSTANDING_DONE_LOG.md`), in the layout's local metres: each filled piece of
+## `cached(layout, release)` pulled `inset_m` toward the water (`Geometry2D.offset_polygon`), cut open wherever it runs
+## within `inset_m` plus `BOX_EDGE_CELLS` cells of the town box's edge (`layout["wm"]`, `layout["hm"]`; the mask grid
+## starts at 0, `cartalith_urban::site::WaterCtx::runs_of`), since there the mask stops at the box, not at a shore.
+## Open polylines, at least two points each; a closed loop that never meets the box is returned closed (first point
+## repeated). Empty when the mask has no smooth shore, `inset_m` is not positive, or the layout has no box size (no
+## band rather than a band along a guessed box). Cached on the layout per `inset_m` to a quarter metre. Why: a bay or
+## lake town's water is the mask alone (its `water_poly` is empty on the real-water coastal path), and the map look's
+## band followed `water_poly` only, so its shore was flat deep water up to the sand. DRAWING ONLY: must never change
+## what counts as water, and never return a line on the land side of the smoothed shore.
+static func mask_band_lines(layout: Dictionary, release: Array, inset_m: float) -> Array:
+	var wm := float(layout.get("wm", 0.0))
+	var hm := float(layout.get("hm", 0.0))
+	if inset_m <= 0.0 or wm <= 0.0 or hm <= 0.0:
+		return []
+	var b := cached(layout, release)
+	var pieces: Array = b.get("pieces", [])
+	if pieces.is_empty():
+		return []
+	var key := [b["key"], snappedf(inset_m, 0.25)]
+	var hit: Dictionary = layout.get(BAND_CACHE_KEY, {})
+	if not hit.is_empty() and hit["key"] == key:
+		return hit["lines"]
+	var cell := float((b["rings"] as Dictionary).get("cell", 1.0))
+	var tol := inset_m + BOX_EDGE_CELLS * cell
+	var off_box := func(p: Vector2) -> bool:
+		return p.x < tol or p.y < tol or p.x > wm - tol or p.y > hm - tol
+	var lines: Array = []
+	for piece in pieces:
+		for inner in Geometry2D.offset_polygon(piece, -inset_m, Geometry2D.JOIN_ROUND):
+			var ring: PackedVector2Array = inner
+			var n := ring.size()
+			if n < 3:
+				continue
+			## Start the walk at a vertex on the box edge, so a stretch crossing the ring's first vertex is not split.
+			var s := 0
+			for k in n:
+				if off_box.call(ring[k]):
+					s = k
+					break
+			var cur := PackedVector2Array()
+			for t in n + 1:
+				var p := ring[(s + t) % n]
+				if off_box.call(p):
+					if cur.size() >= 2:
+						lines.append(cur)
+					cur = PackedVector2Array()
+				else:
+					cur.append(p)
+			if cur.size() >= 2:
+				lines.append(cur)
+	layout[BAND_CACHE_KEY] = {"key": key, "lines": lines}
+	return lines
+
+
+## How near the town box's edge (in mask cells, beyond the band's own inset) the band is cut open. LABELLED JUDGEMENT:
+## 0.75. The mask grid ends at the first whole cell past the box (`runs_of` counts cells from 0), so the traced ring
+## there stands up to one cell outside `wm`/`hm` and the smoothing pulls it in by at most `PULL_LIMIT_CELLS`; 0.75 of
+## a cell catches that edge and costs only the last metres of a real shore that runs into the box edge.
+const BOX_EDGE_CELLS := 0.75
+
+const BAND_CACHE_KEY := "_shore_band_cache"
+
+
 ## Share of a `water_poly`'s or `river`'s edges that must be axis-aligned or exactly 45 degrees for it to count as a
 ## traced mask staircase. LABELLED JUDGEMENT: 0.8; a traced cell path is all such edges bar a box clip, while a river
 ## channel or a synthetic body is almost none (its edges run at arbitrary angles), so the line sits well clear of both (measured by the probe on real bay towns).

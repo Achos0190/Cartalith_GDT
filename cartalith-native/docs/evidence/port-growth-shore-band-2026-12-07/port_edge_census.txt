@@ -1,0 +1,76 @@
+== w483920_384.jsonl, urban_riverbank on (app defaults)
+far: towns 21, buildings 14137, within 80 m of the box edge 123 (0.9 %), housed p10 99.6 %, under 95 %: []
+near: towns 116, buildings 33817, within 80 m of the box edge 117 (0.3 %), housed p10 99.4 %, under 95 %: [(0, 89.4, 31), (11, 88.5, 443), (97, 65.0, 417), (195, 87.0, 301)]
+== w483920_384.jsonl, urban_riverbank off
+far: towns 15, buildings 12706, within 80 m of the box edge 0 (0.0 %), housed p10 100.0 %, under 95 %: []
+near: towns 88, buildings 31699, within 80 m of the box edge 58 (0.2 %), housed p10 71.5 %, under 95 %: [(5, 69.4, 43), (9, 93.9, 261), (11, 71.5, 190), (57, 93.5, 11), (59, 91.0, 334), (64, 93.5, 189), (70, 53.2, 38), (73, 52.0, 43), (74, 46.8, 43), (79, 61.0, 47), (80, 87.0, 47), (105, 20.8, 47), (116, 14.2, 41), (170, 88.5, 34), (215, 32.5, 156)]
+== w483920_384.jsonl, far ports (>500 m), on
+  #  4 capital  pop_t  20000 market->quay  1214 m: buildings  4132, at the port 1031 (25.0 %), median to market   432 m
+  # 12 city     pop_t   8237 market->quay  1243 m: buildings  2370, at the port   50 ( 2.1 %), median to market   316 m
+  # 14 capital  pop_t  20000 market->quay  1041 m: buildings  4748, at the port  876 (18.4 %), median to market   328 m
+  # 20 village  pop_t    628 market->quay   869 m: buildings   258, at the port    0 ( 0.0 %), median to market   204 m
+  # 21 village  pop_t    589 market->quay   701 m: buildings   238, at the port    0 ( 0.0 %), median to market   170 m
+  # 27 hamlet   pop_t    400 market->quay   787 m: buildings   173, at the port    0 ( 0.0 %), median to market   127 m
+  # 28 hamlet   pop_t    400 market->quay   584 m: buildings   154, at the port    0 ( 0.0 %), median to market   162 m
+  # 53 hamlet   pop_t    400 market->quay   681 m: buildings   174, at the port    0 ( 0.0 %), median to market   139 m
+  # 54 hamlet   pop_t    400 market->quay   602 m: buildings   139, at the port    0 ( 0.0 %), median to market    99 m
+  # 57 hamlet   pop_t    400 market->quay   863 m: buildings   125, at the port    0 ( 0.0 %), median to market    84 m
+  # 59 hamlet   pop_t    400 market->quay  1208 m: buildings   132, at the port    0 ( 0.0 %), median to market    81 m
+  # 62 hamlet   pop_t    400 market->quay   718 m: buildings   126, at the port    0 ( 0.0 %), median to market    65 m
+  # 74 hamlet   pop_t    400 market->quay   869 m: buildings   125, at the port    0 ( 0.0 %), median to market    80 m
+  # 80 hamlet   pop_t    400 market->quay   724 m: buildings   155, at the port    0 ( 0.0 %), median to market   127 m
+  # 90 hamlet   pop_t    400 market->quay   596 m: buildings   166, at the port    0 ( 0.0 %), median to market   118 m
+  # 92 hamlet   pop_t    400 market->quay   661 m: buildings   109, at the port    0 ( 0.0 %), median to market   106 m
+  #130 hamlet   pop_t    400 market->quay   676 m: buildings   178, at the port    5 ( 2.8 %), median to market   115 m
+  #145 hamlet   pop_t    400 market->quay   764 m: buildings   130, at the port    0 ( 0.0 %), median to market   101 m
+  #162 hamlet   pop_t    400 market->quay   788 m: buildings   177, at the port    0 ( 0.0 %), median to market   134 m
+  #194 hamlet   pop_t    400 market->quay   527 m: buildings   164, at the port    0 ( 0.0 %), median to market   165 m
+  #233 hamlet   pop_t    400 market->quay   636 m: buildings   164, at the port    0 ( 0.0 %), median to market   193 m
+total: 1962 of 14137 buildings at a far port (13.9 %)
+== w532187_384.jsonl, urban_riverbank on (app defaults)
+far: towns 9, buildings 7616, within 80 m of the box edge 7 (0.1 %), housed p10 1.0 %, under 95 %: [(0, 90.4, 657), (4, 1.0, 942)]
+near: towns 19, buildings 5728, within 80 m of the box edge 0 (0.0 %), housed p10 100.0 %, under 95 %: []
+== w532187_384.jsonl, urban_riverbank off
+far: towns 11, buildings 6949, within 80 m of the box edge 0 (0.0 %), housed p10 99.4 %, under 95 %: [(4, 30.4, 958)]
+near: towns 16, buildings 7370, within 80 m of the box edge 3 (0.0 %), housed p10 89.5 %, under 95 %: [(2, 89.5, 53), (29, 84.5, 30)]
+== w532187_384.jsonl, far ports (>500 m), on
+  #  0 capital  pop_t  20000 market->quay   657 m: buildings  3925, at the port 1753 (44.7 %), median to market   464 m
+  #  4 town     pop_t   2564 market->quay   942 m: buildings     5, at the port    0 ( 0.0 %), median to market    46 m
+  # 11 village  pop_t    498 market->quay   596 m: buildings   164, at the port    6 ( 3.7 %), median to market    98 m
+  # 14 hamlet   pop_t    400 market->quay   552 m: buildings   139, at the port    0 ( 0.0 %), median to market   103 m
+  # 16 hamlet   pop_t    400 market->quay   634 m: buildings    95, at the port    0 ( 0.0 %), median to market    43 m
+  # 17 city     pop_t   7722 market->quay  1040 m: buildings  2818, at the port    0 ( 0.0 %), median to market   252 m
+  # 21 hamlet   pop_t    400 market->quay   669 m: buildings   173, at the port    0 ( 0.0 %), median to market   145 m
+  # 27 hamlet   pop_t    400 market->quay  1277 m: buildings   140, at the port    0 ( 0.0 %), median to market   107 m
+  # 30 hamlet   pop_t    400 market->quay   615 m: buildings   157, at the port    0 ( 0.0 %), median to market   104 m
+total: 1759 of 7616 buildings at a far port (23.1 %)
+== w483920_2048.jsonl, urban_riverbank on (app defaults)
+far: towns 22, buildings 10982, within 80 m of the box edge 53 (0.5 %), housed p10 98.8 %, under 95 %: [(0, 60.2, 506)]
+near: towns 110, buildings 30724, within 80 m of the box edge 36 (0.1 %), housed p10 100.0 %, under 95 %: [(29, 93.9, 115)]
+== w483920_2048.jsonl, urban_riverbank off
+far: towns 8, buildings 6220, within 80 m of the box edge 5 (0.1 %), housed p10 75.6 %, under 95 %: [(2, 75.6, 527)]
+near: towns 110, buildings 33016, within 80 m of the box edge 134 (0.4 %), housed p10 88.5 %, under 95 %: [(0, 65.3, 190), (5, 72.2, 126), (7, 75.0, 52), (8, 76.8, 130), (25, 88.5, 124), (53, 93.5, 170), (77, 92.2, 10), (78, 75.5, 16), (79, 93.5, 11), (82, 75.5, 96), (95, 4.0, 68), (110, 93.5, 110), (128, 84.5, 13), (140, 49.5, 75), (160, 91.0, 289), (196, 83.2, 48), (204, 79.2, 23), (220, 93.5, 129)]
+== w483920_2048.jsonl, far ports (>500 m), on
+  #  0 capital  pop_t  20000 market->quay   506 m: buildings  2430, at the port 1689 (69.5 %), median to market   669 m
+  #  7 town     pop_t   2072 market->quay   586 m: buildings   750, at the port  422 (56.3 %), median to market   376 m
+  # 19 city     pop_t   9214 market->quay   539 m: buildings  2703, at the port    0 ( 0.0 %), median to market   328 m
+  # 20 hamlet   pop_t    400 market->quay   639 m: buildings   186, at the port   23 (12.4 %), median to market   235 m
+  # 21 city     pop_t   8757 market->quay   722 m: buildings  2220, at the port  729 (32.8 %), median to market   317 m
+  # 35 hamlet   pop_t    400 market->quay   545 m: buildings   146, at the port    0 ( 0.0 %), median to market    93 m
+  # 46 hamlet   pop_t    400 market->quay   501 m: buildings   179, at the port    0 ( 0.0 %), median to market   100 m
+  # 49 hamlet   pop_t    400 market->quay   531 m: buildings   172, at the port    5 ( 2.9 %), median to market   121 m
+  # 56 hamlet   pop_t    400 market->quay   525 m: buildings   115, at the port   69 (60.0 %), median to market   279 m
+  # 66 hamlet   pop_t    400 market->quay   552 m: buildings   177, at the port    0 ( 0.0 %), median to market   147 m
+  # 67 hamlet   pop_t    400 market->quay   517 m: buildings   168, at the port    5 ( 3.0 %), median to market   102 m
+  # 69 hamlet   pop_t    400 market->quay   543 m: buildings   172, at the port    4 ( 2.3 %), median to market   126 m
+  # 75 hamlet   pop_t    400 market->quay   516 m: buildings   191, at the port    0 ( 0.0 %), median to market   101 m
+  # 76 hamlet   pop_t    400 market->quay   501 m: buildings   147, at the port   21 (14.3 %), median to market    89 m
+  # 80 hamlet   pop_t    400 market->quay   649 m: buildings   172, at the port    0 ( 0.0 %), median to market   124 m
+  # 95 hamlet   pop_t    400 market->quay   514 m: buildings   140, at the port   16 (11.4 %), median to market   107 m
+  # 97 hamlet   pop_t    400 market->quay   508 m: buildings   149, at the port    0 ( 0.0 %), median to market   143 m
+  #137 hamlet   pop_t    400 market->quay   817 m: buildings   155, at the port   26 (16.8 %), median to market    89 m
+  #140 hamlet   pop_t    400 market->quay   567 m: buildings   155, at the port    0 ( 0.0 %), median to market   138 m
+  #165 hamlet   pop_t    400 market->quay   532 m: buildings   169, at the port    0 ( 0.0 %), median to market   125 m
+  #168 hamlet   pop_t    400 market->quay   530 m: buildings   157, at the port    0 ( 0.0 %), median to market   143 m
+  #173 hamlet   pop_t    400 market->quay   511 m: buildings   129, at the port   30 (23.3 %), median to market   132 m
+total: 3039 of 10982 buildings at a far port (27.7 %)

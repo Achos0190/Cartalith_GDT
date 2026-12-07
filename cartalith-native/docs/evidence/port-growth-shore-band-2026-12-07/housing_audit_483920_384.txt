@@ -1,0 +1,3 @@
+  #  6 off:        river bld   147 housed    400/   400 (100.0 %) wet 0 | on:        river bld   118 housed    400/   400 (100.0 %) wet 0
+all seeds at 384, civ.river_front true, urban_riverbank off: 234 towns, buildings 56237, in water 0; housed % of pop_target n 234 min 0 p10 47 median 100 p90 100 max 528; under 80 %: 47; river-kind n 227 min 0 p10 47 median 100 p90 100 max 528
+all seeds at 384, civ.river_front true, urban_riverbank on: 234 towns, buildings 65543, in water 0; housed % of pop_target n 234 min 2 p10 84 median 100 p90 100 max 210; under 80 %: 10; river-kind n 227 min 2 p10 84 median 100 p90 100 max 133

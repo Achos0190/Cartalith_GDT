@@ -1,0 +1,175 @@
+w483920_384.jsonl: 0 of 236 layouts differ between xctl and main
+w483920_384.jsonl: 56 of 236 layouts differ between noquay and xctl
+  #  0 capital  market->quay     31 m: housed   17883 ->   14888 of  20000; buildings  3808 ->  3209
+  #  2 village  market->quay     98 m: housed     655 ->     640 of    659; buildings   195 ->   230
+  #  5 capital  market->quay    376 m: housed   23223 ->   19360 of  20000; buildings  5145 ->  4201
+  #  6 capital  market->quay    320 m: housed   21793 ->   18106 of  20000; buildings  4614 ->  3782
+  #  8 hamlet   market->quay    210 m: housed     400 ->     400 of    400; buildings   160 ->   125
+  #  9 capital  market->quay    309 m: housed   21512 ->   19022 of  20000; buildings  4654 ->  3871
+  # 11 hamlet   market->quay    443 m: housed     354 ->     374 of    400; buildings   134 ->    72
+  # 15 hamlet   market->quay     38 m: housed     400 ->     400 of    400; buildings   140 ->   144
+  # 17 village  market->quay    424 m: housed     504 ->     504 of    504; buildings   190 ->   205
+  # 20 village  market->quay    869 m: housed     624 ->     624 of    628; buildings   258 ->   253
+  # 26 hamlet   market->quay     26 m: housed     400 ->     400 of    400; buildings   126 ->   137
+  # 28 hamlet   market->quay    584 m: housed     400 ->     400 of    400; buildings   154 ->   153
+  # 36 hamlet   market->quay     49 m: housed     400 ->     400 of    400; buildings   125 ->    91
+  # 37 hamlet   market->quay     28 m: housed     395 ->     442 of    400; buildings   137 ->    85
+  # 39 hamlet   market->quay    248 m: housed     400 ->     400 of    400; buildings   157 ->   168
+  # 41 hamlet   market->quay     25 m: housed     400 ->     395 of    400; buildings   106 ->   125
+  # 47 hamlet   market->quay     28 m: housed     400 ->     400 of    400; buildings   133 ->   131
+  # 48 hamlet   market->quay    221 m: housed     499 ->     400 of    400; buildings   189 ->   141
+  # 50 hamlet   market->quay      1 m: housed     400 ->     400 of    400; buildings   156 ->   107
+  # 65 hamlet   market->quay     28 m: housed     400 ->     400 of    400; buildings   141 ->   134
+  # 67 hamlet   market->quay     26 m: housed     400 ->     400 of    400; buildings   147 ->   155
+  # 69 hamlet   market->quay    104 m: housed     400 ->     400 of    400; buildings   126 ->   110
+  # 71 hamlet   market->quay    304 m: housed     400 ->     400 of    400; buildings    89 ->    90
+  # 72 hamlet   market->quay    472 m: housed     400 ->     400 of    400; buildings   142 ->   138
+  # 75 hamlet   market->quay    313 m: housed     400 ->     400 of    400; buildings   132 ->   131
+  # 77 hamlet   market->quay    156 m: housed     432 ->     400 of    400; buildings    83 ->   146
+  # 81 hamlet   market->quay    276 m: housed     400 ->     400 of    400; buildings   147 ->   140
+  # 96 hamlet   market->quay    374 m: housed     400 ->     400 of    400; buildings   156 ->   156
+  # 97 hamlet   market->quay    417 m: housed     260 ->     380 of    400; buildings    85 ->   133
+  #103 hamlet   market->quay    231 m: housed     400 ->     400 of    400; buildings   157 ->   156
+  #107 hamlet   market->quay     26 m: housed     400 ->     400 of    400; buildings   146 ->   130
+  #117 hamlet   market->quay    156 m: housed     400 ->     400 of    400; buildings    91 ->    86
+  #122 hamlet   market->quay     51 m: housed     400 ->     400 of    400; buildings   163 ->   134
+  #130 hamlet   market->quay    676 m: housed     400 ->     400 of    400; buildings   178 ->   180
+  #132 hamlet   market->quay    325 m: housed     400 ->     400 of    400; buildings   169 ->   173
+  #137 hamlet   market->quay    116 m: housed     400 ->     400 of    400; buildings   129 ->   118
+  #142 hamlet   market->quay     21 m: housed     400 ->     400 of    400; buildings   141 ->   112
+  #145 hamlet   market->quay    764 m: housed     400 ->     400 of    400; buildings   130 ->   144
+  #159 hamlet   market->quay    255 m: housed     380 ->     395 of    400; buildings   145 ->   136
+  #164 hamlet   market->quay     46 m: housed     400 ->     400 of    400; buildings   122 ->   120
+  #173 hamlet   market->quay     45 m: housed     400 ->     400 of    400; buildings   117 ->   112
+  #174 hamlet   market->quay    128 m: housed     400 ->     400 of    400; buildings   155 ->   133
+  #176 hamlet   market->quay     29 m: housed     400 ->     400 of    400; buildings   151 ->   150
+  #177 hamlet   market->quay     46 m: housed     400 ->     400 of    400; buildings   128 ->    79
+  #179 hamlet   market->quay    483 m: housed     395 ->     400 of    400; buildings   146 ->    92
+  #184 hamlet   market->quay    235 m: housed     400 ->     400 of    400; buildings   140 ->   139
+  #188 hamlet   market->quay     91 m: housed     400 ->     400 of    400; buildings   153 ->   150
+  #190 hamlet   market->quay    117 m: housed     400 ->     400 of    400; buildings   134 ->   131
+  #196 hamlet   market->quay    248 m: housed     400 ->     400 of    400; buildings   138 ->   125
+  #199 hamlet   market->quay    112 m: housed     452 ->     458 of    400; buildings    87 ->    88
+  #203 hamlet   market->quay    187 m: housed     395 ->     400 of    400; buildings   158 ->   122
+  #205 hamlet   market->quay    374 m: housed     400 ->     400 of    400; buildings   169 ->   140
+  #212 hamlet   market->quay    345 m: housed     473 ->     395 of    400; buildings    92 ->    98
+  #219 hamlet   market->quay    441 m: housed     400 ->     395 of    400; buildings   135 ->   162
+  #227 hamlet   market->quay    195 m: housed     400 ->     400 of    400; buildings    86 ->   102
+  #229 hamlet   market->quay    396 m: housed     400 ->     400 of    400; buildings   160 ->   120
+w532187_384.jsonl: 0 of 34 layouts differ between xctl and main
+w532187_384.jsonl: 15 of 34 layouts differ between noquay and xctl
+  #  0 capital  market->quay    657 m: housed   18086 ->   12100 of  20000; buildings  3925 ->  2553
+  #  1 village  market->quay     29 m: housed     593 ->     593 of    589; buildings   234 ->   232
+  #  2 city     market->quay    475 m: housed   11310 ->   12116 of   9906; buildings  2560 ->  2673
+  #  6 town     market->quay      8 m: housed    2543 ->    2340 of   2459; buildings   523 ->   492
+  # 10 hamlet   market->quay    121 m: housed     400 ->     400 of    400; buildings   110 ->   103
+  # 11 village  market->quay    596 m: housed     494 ->     494 of    498; buildings   164 ->   135
+  # 20 village  market->quay     28 m: housed     640 ->     640 of    640; buildings   202 ->   196
+  # 22 hamlet   market->quay    253 m: housed     400 ->     400 of    400; buildings   151 ->   149
+  # 24 hamlet   market->quay    143 m: housed     400 ->     400 of    400; buildings   126 ->   115
+  # 25 hamlet   market->quay    264 m: housed     400 ->     400 of    400; buildings   138 ->   102
+  # 27 hamlet   market->quay   1277 m: housed     400 ->     400 of    400; buildings   140 ->   140
+  # 28 town     market->quay    350 m: housed    2465 ->    3120 of   2250; buildings   509 ->   620
+  # 29 hamlet   market->quay    301 m: housed     400 ->     400 of    400; buildings   120 ->   128
+  # 31 hamlet   market->quay    202 m: housed     400 ->     400 of    400; buildings   110 ->   146
+  # 32 hamlet   market->quay     38 m: housed     395 ->     395 of    400; buildings   147 ->   144
+w483920_2048.jsonl: 0 of 246 layouts differ between xctl and main
+w483920_2048.jsonl: 98 of 246 layouts differ between noquay and xctl
+  #  0 capital  market->quay    506 m: housed   12038 ->    8590 of  20000; buildings  2430 ->  1720
+  #  1 town     market->quay    480 m: housed    3234 ->    2486 of   2222; buildings   738 ->   486
+  #  2 city     market->quay    242 m: housed   10572 ->   13406 of   9976; buildings  2342 ->  2899
+  #  4 hamlet   market->quay    390 m: housed     499 ->     499 of    400; buildings   149 ->   149
+  #  5 capital  market->quay     96 m: housed   20259 ->   20670 of  20000; buildings  4394 ->  4382
+  #  6 hamlet   market->quay    251 m: housed     400 ->     400 of    400; buildings   132 ->   103
+  #  7 town     market->quay    586 m: housed    3011 ->    3000 of   2072; buildings   750 ->   562
+  #  8 capital  market->quay    299 m: housed   20046 ->   20498 of  19034; buildings  4247 ->  4361
+  # 10 town     market->quay     52 m: housed    3770 ->    4337 of   2421; buildings   784 ->   970
+  # 11 hamlet   market->quay    320 m: housed     400 ->     400 of    400; buildings   167 ->   159
+  # 12 city     market->quay    304 m: housed   10421 ->   10332 of   8295; buildings  2251 ->  2280
+  # 13 village  market->quay    312 m: housed     520 ->     520 of    520; buildings   192 ->   171
+  # 14 village  market->quay    394 m: housed     676 ->     676 of    544; buildings   198 ->   145
+  # 16 hamlet   market->quay    424 m: housed     400 ->     400 of    400; buildings   171 ->   164
+  # 17 hamlet   market->quay    160 m: housed     400 ->     400 of    400; buildings   154 ->   152
+  # 18 hamlet   market->quay    497 m: housed     452 ->     499 of    400; buildings   123 ->   146
+  # 19 city     market->quay    539 m: housed   12293 ->   13198 of   9214; buildings  2703 ->  3027
+  # 21 city     market->quay    722 m: housed   10930 ->   10062 of   8757; buildings  2220 ->  2158
+  # 24 hamlet   market->quay    260 m: housed     400 ->     400 of    400; buildings   108 ->   152
+  # 26 hamlet   market->quay    439 m: housed     400 ->     400 of    400; buildings   143 ->   143
+  # 28 hamlet   market->quay    348 m: housed     400 ->     400 of    400; buildings   164 ->   174
+  # 29 town     market->quay    115 m: housed    1654 ->    2766 of   1762; buildings   332 ->   571
+  # 31 hamlet   market->quay     54 m: housed     400 ->     400 of    400; buildings   146 ->   136
+  # 32 town     market->quay    224 m: housed    2449 ->    2590 of   1801; buildings   508 ->   545
+  # 33 capital  market->quay     75 m: housed   13218 ->   12584 of  16945; buildings  2740 ->  2633
+  # 34 hamlet   market->quay     49 m: housed     400 ->     400 of    400; buildings   149 ->   149
+  # 36 town     market->quay    365 m: housed    3661 ->    2330 of   1714; buildings   736 ->   543
+  # 37 hamlet   market->quay    434 m: housed     400 ->     400 of    400; buildings   170 ->   179
+  # 38 capital  market->quay     65 m: housed   13692 ->   15002 of  16073; buildings  2896 ->  3129
+  # 46 hamlet   market->quay    501 m: housed     400 ->     400 of    400; buildings   179 ->   183
+  # 47 hamlet   market->quay    322 m: housed     400 ->     400 of    400; buildings   147 ->   149
+  # 49 hamlet   market->quay    531 m: housed     400 ->     400 of    400; buildings   172 ->   171
+  # 50 hamlet   market->quay    424 m: housed     499 ->     499 of    400; buildings   101 ->   101
+  # 51 hamlet   market->quay    343 m: housed     400 ->     400 of    400; buildings   129 ->   158
+  # 54 hamlet   market->quay    275 m: housed     400 ->     400 of    400; buildings   155 ->   154
+  # 55 hamlet   market->quay    265 m: housed     400 ->     400 of    400; buildings   130 ->   134
+  # 56 hamlet   market->quay    525 m: housed     499 ->     499 of    400; buildings   115 ->   112
+  # 57 hamlet   market->quay    346 m: housed     400 ->     400 of    400; buildings   122 ->   154
+  # 58 hamlet   market->quay    469 m: housed     400 ->     400 of    400; buildings   162 ->   184
+  # 60 hamlet   market->quay     45 m: housed     400 ->     400 of    400; buildings   171 ->   165
+  # 63 hamlet   market->quay    395 m: housed     400 ->     400 of    400; buildings   172 ->   164
+  # 65 hamlet   market->quay    456 m: housed     390 ->     437 of    400; buildings   135 ->    87
+  # 68 hamlet   market->quay    286 m: housed     400 ->     400 of    400; buildings   176 ->   165
+  # 70 hamlet   market->quay    476 m: housed     400 ->     400 of    400; buildings   141 ->   147
+  # 72 hamlet   market->quay    491 m: housed     400 ->     380 of    400; buildings    98 ->    75
+  # 73 hamlet   market->quay    226 m: housed     400 ->     400 of    400; buildings   156 ->   144
+  # 75 hamlet   market->quay    516 m: housed     400 ->     400 of    400; buildings   191 ->   197
+  # 77 hamlet   market->quay     78 m: housed     411 ->     400 of    400; buildings    79 ->    80
+  # 78 hamlet   market->quay    214 m: housed     400 ->     400 of    400; buildings   173 ->   176
+  # 79 hamlet   market->quay    234 m: housed     400 ->     489 of    400; buildings   102 ->    94
+  # 84 hamlet   market->quay    227 m: housed     400 ->     400 of    400; buildings   117 ->   124
+  # 86 hamlet   market->quay    252 m: housed     400 ->     400 of    400; buildings   153 ->   160
+  # 87 hamlet   market->quay    379 m: housed     400 ->     395 of    400; buildings   176 ->   179
+  # 88 hamlet   market->quay    463 m: housed     416 ->     395 of    400; buildings    88 ->   107
+  # 92 hamlet   market->quay    489 m: housed     400 ->     400 of    400; buildings   159 ->   162
+  # 93 hamlet   market->quay    224 m: housed     400 ->     400 of    400; buildings    81 ->   114
+  # 95 hamlet   market->quay    514 m: housed     400 ->     400 of    400; buildings   140 ->   128
+  # 99 hamlet   market->quay    150 m: housed     400 ->     400 of    400; buildings   177 ->   152
+  #104 hamlet   market->quay     72 m: housed     400 ->     400 of    400; buildings   166 ->   165
+  #106 hamlet   market->quay     69 m: housed     400 ->     400 of    400; buildings   168 ->   149
+  #107 hamlet   market->quay    129 m: housed     400 ->     400 of    400; buildings   161 ->   163
+  #108 hamlet   market->quay     69 m: housed     400 ->     400 of    400; buildings   159 ->   161
+  #109 hamlet   market->quay    143 m: housed     400 ->     400 of    400; buildings   115 ->   114
+  #110 hamlet   market->quay    258 m: housed     400 ->     400 of    400; buildings   163 ->   133
+  #113 hamlet   market->quay    174 m: housed     400 ->     400 of    400; buildings   176 ->   181
+  #114 hamlet   market->quay    231 m: housed     400 ->     400 of    400; buildings   167 ->   178
+  #116 hamlet   market->quay    146 m: housed     400 ->     400 of    400; buildings   159 ->   153
+  #117 hamlet   market->quay     56 m: housed     400 ->     400 of    400; buildings   129 ->   123
+  #118 hamlet   market->quay    485 m: housed     400 ->     400 of    400; buildings   141 ->   158
+  #119 hamlet   market->quay    415 m: housed     400 ->     400 of    400; buildings   187 ->   166
+  #126 hamlet   market->quay     81 m: housed     400 ->     400 of    400; buildings   115 ->   114
+  #130 hamlet   market->quay    344 m: housed     400 ->     400 of    400; buildings    97 ->   102
+  #131 hamlet   market->quay     65 m: housed     400 ->     400 of    400; buildings   133 ->   141
+  #139 hamlet   market->quay     75 m: housed     400 ->     400 of    400; buildings   161 ->   154
+  #140 hamlet   market->quay    567 m: housed     400 ->     400 of    400; buildings   155 ->   162
+  #146 hamlet   market->quay     98 m: housed     400 ->     400 of    400; buildings   154 ->   168
+  #150 hamlet   market->quay    446 m: housed     400 ->     400 of    400; buildings   190 ->   183
+  #152 hamlet   market->quay     86 m: housed     400 ->     400 of    400; buildings   130 ->   135
+  #156 hamlet   market->quay    455 m: housed     400 ->     400 of    400; buildings   137 ->    99
+  #158 hamlet   market->quay    450 m: housed     400 ->     400 of    400; buildings   105 ->   131
+  #160 hamlet   market->quay    199 m: housed     400 ->     400 of    400; buildings   136 ->    94
+  #165 hamlet   market->quay    532 m: housed     400 ->     400 of    400; buildings   169 ->   170
+  #168 hamlet   market->quay    530 m: housed     400 ->     390 of    400; buildings   157 ->   135
+  #169 hamlet   market->quay    437 m: housed     390 ->     390 of    400; buildings   115 ->   120
+  #173 hamlet   market->quay    511 m: housed     395 ->     400 of    400; buildings   129 ->   130
+  #176 hamlet   market->quay    217 m: housed     400 ->     400 of    400; buildings    98 ->   152
+  #177 hamlet   market->quay     56 m: housed     400 ->     400 of    400; buildings   141 ->   122
+  #179 hamlet   market->quay    292 m: housed     400 ->     400 of    400; buildings   133 ->   126
+  #183 hamlet   market->quay     69 m: housed     400 ->     400 of    400; buildings   146 ->   151
+  #194 hamlet   market->quay    436 m: housed     499 ->     499 of    400; buildings   161 ->   145
+  #199 hamlet   market->quay     69 m: housed     400 ->     400 of    400; buildings   168 ->   171
+  #205 hamlet   market->quay    234 m: housed     400 ->     432 of    400; buildings    80 ->    85
+  #208 hamlet   market->quay    345 m: housed     400 ->     400 of    400; buildings   131 ->   145
+  #211 hamlet   market->quay     74 m: housed     499 ->     499 of    400; buildings   166 ->   178
+  #221 hamlet   market->quay     30 m: housed     400 ->     400 of    400; buildings   156 ->   140
+  #236 hamlet   market->quay    305 m: housed     400 ->     400 of    400; buildings   160 ->   154
+  #242 hamlet   market->quay    399 m: housed     400 ->     400 of    400; buildings   102 ->   133
+  #245 hamlet   market->quay     75 m: housed     400 ->     400 of    400; buildings   171 ->   160

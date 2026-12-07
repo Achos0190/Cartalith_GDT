@@ -1,0 +1,100 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+mask_band_lines present: true
+Cartalith shell build 23b2c7802d6a
+ERROR: Couldn't open directory at path "C:/cw/rb6/band_ad_after/Godot/app_userdata/CartalithRb6Pc/Worlds".
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5389)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2848)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 0.3 s)
+[INFO cartalith-gen] [generate +0.3 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +0.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +0.4 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.0 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.2 s)
+[INFO cartalith-gen] [generate +0.6 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.3 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: provinces (previous step 'civ: territory' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +0.9 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 0.9 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.0 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river network (previous step 'warm: valley shading' took 0.1 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: river detail field (previous step 'warm: river colour field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] warm: markers' table (settlement_points) (previous step 'warm: river detail field' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn water and setback fields (previous step 'warm: markers' table (settlement_points)' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] [warm +0.1 s] markers: table (every town's layout context) (previous step 'markers: bank index' took 0.0 s)
+[INFO cartalith-gen] warm finished in 1.3 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 236 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 430 ms on the main thread
+towns: [1, 101, 129]
+  PASS  #1: the click opened the look dropdown
+  PASS  #1: the dropdown left the map look chosen (map)
+#1: 2 band lines, 470 vertices, inset 4.0 m, cell 22.0 m, box 2250 x 1800
+  PASS  #1 B2: band vertices outside the smoothed water 0 of 470
+  PASS  #1 B3: band vertices at the box edge 0 of 470
+  PASS  after_1_x1: at least 10 band samples on screen (130)
+  PASS  after_1_x1: band samples reading SEA_SHORE 120 of 130 (bar 60 %)
+  PASS  after_1_x1: far-water control at (26, 58) reads SEA ((0.0588, 0.1686, 0.3608, 1.0))
+  PASS  #1: nine real wheel steps zoomed the viewer past x4 (4.44)
+  PASS  after_1_x4: at least 10 band samples on screen (38)
+  PASS  after_1_x4: band samples reading SEA_SHORE 34 of 38 (bar 60 %)
+  note  after_1_x4: no far-water control on screen at this zoom
+  PASS  #101: the click opened the look dropdown
+  PASS  #101: the dropdown left the map look chosen (map)
+#101: 1 band lines, 543 vertices, inset 4.0 m, cell 22.0 m, box 1700 x 1250
+  PASS  #101 B2: band vertices outside the smoothed water 0 of 543
+  PASS  #101 B3: band vertices at the box edge 0 of 543
+  PASS  after_101_x1: at least 10 band samples on screen (74)
+  PASS  after_101_x1: band samples reading SEA_SHORE 68 of 74 (bar 60 %)
+  PASS  after_101_x1: far-water control at (43, 81) reads SEA ((0.0588, 0.1686, 0.3608, 1.0))
+  PASS  #101: nine real wheel steps zoomed the viewer past x4 (4.44)
+  PASS  after_101_x4: at least 10 band samples on screen (22)
+  PASS  after_101_x4: band samples reading SEA_SHORE 20 of 22 (bar 60 %)
+  note  after_101_x4: no far-water control on screen at this zoom
+  PASS  #129: the click opened the look dropdown
+  PASS  #129: the dropdown left the map look chosen (map)
+#129: 1 band lines, 501 vertices, inset 4.0 m, cell 22.0 m, box 1700 x 1250
+  PASS  #129 B2: band vertices outside the smoothed water 0 of 501
+  PASS  #129 B3: band vertices at the box edge 0 of 501
+  PASS  after_129_x1: at least 10 band samples on screen (131)
+  PASS  after_129_x1: band samples reading SEA_SHORE 125 of 131 (bar 60 %)
+  PASS  after_129_x1: far-water control at (1294, 432) reads SEA ((0.0588, 0.1686, 0.3608, 1.0))
+  PASS  #129: nine real wheel steps zoomed the viewer past x4 (4.44)
+  PASS  after_129_x4: at least 10 band samples on screen (24)
+  PASS  after_129_x4: band samples reading SEA_SHORE 22 of 24 (bar 60 %)
+  PASS  after_129_x4: far-water control at (1313, 805) reads SEA ((0.0588, 0.1686, 0.3608, 1.0))
+  PASS  urban_shore.gd has mask_band_lines
+  PASS  B1: at least one mask-only water town has a band line
+  PASS  palette control: a far-water point was on screen and read (4)
+  PASS  B3 control: some town's smoothed water reaches its box edge
+RESULT: PASS (0 failed) checks=35
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+exit 0
