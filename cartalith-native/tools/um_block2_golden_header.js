@@ -111,6 +111,9 @@ use cartalith_hydrology::trace_river_polylines;
 
 // =============================== the fixture ===============================
 
+/// One captured fixture world: its grid size, map width, sea level and the scalars the harness read back from the
+/// reference for it (flow threshold, cell size, the three site distances). The two worlds exist so every
+/// \`max(floor, GW/k)\` radius is observed on its floor and off it; see the table in the module doc.
 pub struct World {
     pub id: &'static str,
     pub gw: usize,
@@ -152,6 +155,10 @@ fn tri(x: i64) -> i64 {
     if t < 520 { t } else { 1040 - t }
 }
 
+/// The height of cell \`(i, j)\` in thousandths: the same integer expression as \`heightMillis\` in
+/// \`um_block2_capture.js\` (a sea strip west of the ragged shore, a triangle-wave land ramp, and a trunk and a
+/// tributary channel cut 15 and 9 thousandths deep). Integer-only on purpose, so one final \`/1000.0\` makes the
+/// Rust and JS \`f32\`s bit-identical. Must never drift from the harness's copy.
 fn height_millis(i: usize, j: usize, gw: usize, gh: usize) -> i64 {
     let s = shore_col(j, gw);
     if (i as i64) < s {
@@ -167,6 +174,9 @@ fn height_millis(i: usize, j: usize, gw: usize, gh: usize) -> i64 {
     v
 }
 
+// The flow written on river-channel cells: far above every world's \`flow_thresh\`, so a channel cell is
+// always a river and every other cell (0.0) never is. Labelled judgement, not a captured value; it must match
+// the harness's own \`FLOW_HIGH\` (which the harness asserts exceeds \`riverFlowThresh\`).
 const FLOW_HIGH: f32 = 5000.0;
 
 /// Every raster the capture installed, rebuilt from the same integers.
@@ -187,6 +197,8 @@ pub struct Fixture {
     pub polys: Vec<Vec<(f64, f64)>>,
 }
 
+/// The potentials vector for a resource key, mutable: how the ore cases plant a single deposit by the key the
+/// harness named. Panics on an unknown key rather than planting nothing, so a typo cannot make a case vacuous.
 fn pots_field<'a>(pots: &'a mut ResourcePotentials, key: &str) -> &'a mut Vec<f32> {
     match key {
         "copper" => &mut pots.copper,
@@ -208,6 +220,8 @@ fn pots_field<'a>(pots: &'a mut ResourcePotentials, key: &str) -> &'a mut Vec<f3
     }
 }
 
+/// A \`ResourcePotentials\` with all 15 keys present and zero over \`n\` cells: the starting point for the
+/// background potentials and for the ore cases, which must seed exactly one key against a zero field.
 fn zero_pots(n: usize) -> ResourcePotentials {
     let z = || vec![0.0f32; n];
     ResourcePotentials {
@@ -242,6 +256,10 @@ fn background_pots(w: &World) -> ResourcePotentials {
     p
 }
 
+/// Rebuilds one world's rasters from the same integers the harness used: height, flow (channel cells at
+/// [\`FLOW_HIGH\`]), temperature, rainfall, the memos (carrying capacity, flood, water bodies, biome), the flow
+/// order and receivers, the potentials, the ways, the coast distance field and the traced river polylines.
+/// It feeds the Rust functions' own explicit parameters and must never read anything the reference did not.
 pub fn build_world(w: &World) -> Fixture {
     let (gw, gh) = (w.gw, w.gh);
     let n = gw * gh;
@@ -314,14 +332,19 @@ fn build_ways(w: &World) -> Vec<Way> {
     ]
 }
 
+/// Borrows a built [\`Fixture\`] as the [\`UrbanWorld\`] the adapter functions take, with the world's captured
+/// scalars; \`world_seed\` 12345 is the harness's seed.
 fn urban_world<'a>(w: &World, f: &'a Fixture) -> UrbanWorld<'a> {
+    // \`river_kind_from_map: false\`: the reference's flow-cell river test, which these captures pin
+    // (the app's map-river test is \`WorldParams::urban_river_kind_map\`, DECISIONS.md section 7p).
     UrbanWorld {
         field: &f.field, flow: &f.flow, water_bodies: &f.wb, order: Some(&f.order),
         river_polys: &f.polys, gw: w.gw, gh: w.gh, sea_level: w.sea_level,
-        map_width_km: w.map_width_km, flow_thresh: w.flow_thresh, world_seed: 12345,
+        map_width_km: w.map_width_km, flow_thresh: w.flow_thresh, world_seed: 12345, river_kind_from_map: false, map_water: None,
     }
 }
 
+/// The fixture world named \`id\`; panics when there is none, so a case naming a missing world fails loudly.
 fn find_world(id: &str) -> &'static World {
     WORLDS.iter().find(|w| w.id == id).unwrap_or_else(|| panic!("no world {id}"))
 }
@@ -344,6 +367,7 @@ fn settlement_kind(kind: &str) -> SettlementKind {
 
 // ================================ case types ===============================
 
+/// One \`_umHarbourScale\` case: the site kind and population in, the captured scale out.
 pub struct HarbourCase {
     pub name: &'static str,
     pub site: &'static str,
@@ -351,6 +375,7 @@ pub struct HarbourCase {
     pub scale: f64,
 }
 
+/// One \`_umRayBoxExit\` case: a ray direction \`(dx, dy)\` in and the captured exit point \`(x, y)\` on the site box out.
 pub struct RayCase {
     pub name: &'static str,
     pub dx: f64,
@@ -359,6 +384,7 @@ pub struct RayCase {
     pub y: f64,
 }
 
+/// One \`_umSiteKindFromTerrain\` probe: a world and a cell \`(px, py)\` in, the captured site kind out.
 pub struct KindCase {
     pub world: &'static str,
     pub px: f64,
@@ -366,6 +392,8 @@ pub struct KindCase {
     pub kind: &'static str,
 }
 
+/// One \`_umOreBearing\` case: a world, a probe point and heading, the single deposit planted (or none), and
+/// the bearing the reference returned.
 pub struct OreCase {
     pub world: &'static str,
     pub name: &'static str,
@@ -385,6 +413,8 @@ pub struct OreCase {
     pub bearing: Option<f64>,
 }
 
+/// One assembled \`_umSiteProfile\` record: the settlement in, and every field the reference returned (each
+/// compared bit for bit by \`site_profile_matches_reference\`).
 pub struct ProfileCase {
     pub world: &'static str,
     pub name: &'static str,
@@ -437,7 +467,7 @@ fn eq(what: &str, got: f64, want: f64) {
     );
 }
 
-/// Protects against a silently-empty golden: it re-asserts the captured row counts (2 worlds, 22 ages, 12
+/// Protects: against a silently-empty golden: it re-asserts the captured row counts (2 worlds, 22 ages, 12
 /// harbours, 10 rays, 241 kinds, 22 ores, 18 profiles) and that each world really has sea, land, river flow,
 /// >=2 traced stems, a coast distance field reaching the shore and a non-uniform biome raster. Without it an
 /// emptied table would make every \`for c in ...\` loop below pass over nothing and report a healthy \`ok\`.
@@ -481,11 +511,12 @@ fn the_fixture_is_not_degenerate() {
     assert!(PROFILES.iter().any(|c| c.coast_dist_km.is_finite()), "no profile has a finite coast distance");
 }
 
+/// True when two \`f64\`s have identical bit patterns: bit-exact like \`eq\`, but a bool for the optional fields.
 fn eqf(a: f64, b: f64) -> bool {
     a.to_bits() == b.to_bits()
 }
 
-/// Protects the three scalar distances every later site rule is scaled by (\`_umSiteBoxKm\`, \`_umWaterNearKm\`,
+/// Protects: the three scalar distances every later site rule is scaled by (\`_umSiteBoxKm\`, \`_umWaterNearKm\`,
 /// \`_umWaterReachKm\`) against the value captured for each world. A drift here shifts every coast/river
 /// classification downstream while each downstream test could still look locally plausible.
 #[test]
@@ -501,7 +532,7 @@ fn site_box_ladder_matches_reference() {
     }
 }
 
-/// Protects \`_umInferAge\`'s log mapping (60 + 240*log10(pop/100)) at the 22 captured populations, including
+/// Protects: \`_umInferAge\`'s log mapping (60 + 240*log10(pop/100)) at the 22 captured populations, including
 /// the 1000 cap, the 60 floor that \`max(1, pop/100)\` produces (the \`max(30, ...)\` arm is unreachable, so 30 is
 /// never returned), and zero, negative and NaN inputs. Age feeds wall and street-style choices, so a wrong step
 /// or clamp would only show up later as a visual change.
@@ -512,7 +543,7 @@ fn infer_age_matches_reference() {
     }
 }
 
-/// Protects \`_umHarbourScale\`: quay extent grows sub-linearly with population (\`(pop/3000)^0.4\`), clamped to
+/// Protects: \`_umHarbourScale\`: quay extent grows sub-linearly with population (\`(pop/3000)^0.4\`), clamped to
 /// 0.6..3, and a landlocked site returns 1. The 12 captured cases cover both clamp ends, so a linear scale or
 /// a dropped clamp fails here.
 #[test]
@@ -522,7 +553,7 @@ fn harbour_scale_matches_reference() {
     }
 }
 
-/// The capture calls \`_umRayBoxExit(dx,dy,UME.SITE_WM,UME.SITE_HM)\`, so the
+/// Protects: the ray/box exit against the reference. The capture calls \`_umRayBoxExit(dx,dy,UME.SITE_WM,UME.SITE_HM)\`, so the
 /// box passed here is [\`SITE_WM\`]/[\`SITE_HM\`] and **not** the literals \`1700\`
 /// / \`1250\`. That is the difference between a live and a dead assertion:
 /// mutating \`SITE_HM\` to \`1251.0\` survived the whole matrix while these were
@@ -539,7 +570,7 @@ fn ray_box_exit_matches_reference() {
     }
 }
 
-/// Protects \`_umSiteKindFromTerrain\`'s river / riverthrough / bay / coast / landlocked classification at 241
+/// Protects: \`_umSiteKindFromTerrain\`'s river / riverthrough / bay / coast / landlocked classification at 241
 /// captured points on both worlds' real terrain. It is the first branch every settlement layout takes, so a
 /// misclassified point changes the whole town; it also pins the km-derived radius going through
 /// \`_umWaterReachKm\` (the reference note records that the near-radius produced zero coast settlements).
@@ -560,7 +591,7 @@ fn site_kind_matches_reference() {
     }
 }
 
-/// Protects \`_umOreBearing\`: the bearing toward the strongest resource potential in the scan window (above
+/// Protects: \`_umOreBearing\`: the bearing toward the strongest resource potential in the scan window (above
 /// the reference's 0.25 floor), or \`None\` when there is none. Each case plants one potential at an offset on
 /// an otherwise empty field, so both the found and the nothing-in-range outcomes (including an off-grid
 /// plant) are exercised; a \`None\` instead of a bearing would silently drop the ore-yard district rule.
@@ -584,7 +615,7 @@ fn ore_bearing_matches_reference() {
     }
 }
 
-/// Protects the assembled \`_umSiteProfile\` record (kind, elevation, slope, aspect, river order, road count,
+/// Protects: the assembled \`_umSiteProfile\` record (kind, elevation, slope, aspect, river order, road count,
 /// nearby resources, coast distance, carrying capacity, defensibility, buildable fraction) for 18 sites,
 /// plus the wall decision \`_umInferWalls\`, against the reference field by field. It is the integration point
 /// of every earlier adapter function, so it catches a wrong wiring even when each helper test passes.
@@ -665,7 +696,7 @@ fn site_profile_matches_reference() {
     }
 }
 
-/// The 15 keys \`_civPlaceResourceContext\` sums over -- pinned here because
+/// Protects: the 15 keys \`_civPlaceResourceContext\` sums over -- pinned here because
 /// the captured \`resources\` maps are keyed by them and a reorder or a rename
 /// would otherwise pass silently.
 #[test]

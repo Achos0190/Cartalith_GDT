@@ -13,10 +13,15 @@
 
 use cartalith_civ::SettlementKind as K;
 
+/// A placement of the given tier with every other field neutral (origin cell, no suitability, faction 1,
+/// not a capital, not coastal): the centrality feedback reads only `kind`, so the rest must not matter.
 fn place(kind: K) -> cartalith_civ::SettlementPlacement {
     cartalith_civ::SettlementPlacement { x: 0, y: 0, suit: 0.0, faction: 1, capital: false, kind, coastal: false }
 }
 
+/// Runs one captured case: asserts the Rust betweenness equals the reference's bit for bit (`btw_bits`
+/// holds the f64 bit patterns, so a last-place difference fails), applies the tier feedback to places built
+/// from `before`, and asserts the tiers equal `after`, the reference's own result. Panics with `name`.
 fn check(name: &str, before: &[K], pairs: &[(usize, usize)], btw_bits: &[u64], after: &[K]) {
     let btw = cartalith_civ::civ_network_betweenness(before.len(), pairs);
     let got: Vec<u64> = btw.iter().map(|b| b.to_bits()).collect();

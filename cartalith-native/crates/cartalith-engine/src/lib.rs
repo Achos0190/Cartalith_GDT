@@ -5201,7 +5201,6 @@ pub fn weather_params_for(p: &WorldParams, sea_level: f64) -> WeatherParams {
     }
 }
 
-#[allow(clippy::too_many_arguments)]
 /// **The routing roughness generation uses for parameters `p`**: `Some`
 /// exactly when [`WorldParams::rough_routing`] and
 /// [`WorldParams::integrate_drainage`] are both on (Ruling ER acts only over
@@ -5289,6 +5288,7 @@ fn roughness_seed_bits(seed: i64) -> u64 {
 /// device handle is in scope; per `HARDWARE_ACCELERATION.md` §27 a CPU path
 /// is always a valid outcome for any stage, and `WorldState.gpu_stages_used`
 /// reports what actually ran rather than what was asked for.
+#[allow(clippy::too_many_arguments)]
 pub fn refresh_climate(
     p: &WorldParams,
     sea_level: f64,
