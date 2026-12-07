@@ -184,6 +184,8 @@ pub(crate) fn import(legacy: &LegacyProject, gw: usize, gh: usize) -> Imported {
                 // "Region name:" (v2.11 lines 9804-9809).
                 class: cartalith_civ::labels::LabelClass::Region,
                 weight: 0.0,
+                // The reference has no hidden label: every imported one is shown.
+                hidden: false,
             })
             .collect();
         bridge

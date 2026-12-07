@@ -317,6 +317,32 @@ check of every touched `.gd` file and `shell/app.gd` are green on the final tree
 - **LM-8 Close-out.** STATUS entry, the OUTSTANDING row removed, `FEATURES.md` line, a coverage pass on the new strings
   (`DccWidgets.note` text through `ux-copy` review), the digests re-run on the final tree after the last rebase.
 
+### 6.1 LM-0 as measured (2026-12-07)
+
+Measured in the real desktop shell (1600 x 900, scratch APPDATA) by `godot-project/tools/lm_drive.gd` (`LM_MODE=measure`),
+after the shell's own world sequence (generate, markers, the landmark run, the labelling pass). Logs in
+`cartalith-native/docs/evidence/label-manager-lm0-lm2-2026-12-07/`. Timings are medians of 7 with min..max, run alone,
+debug build of the extension (`dev` profile, optimised).
+
+| World | Rows | Continent | Region | Settlement | Lake | River | Range | Landmark | Hand | Claimed by a faction |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Default (483920, 2048 x 1311, 1 200 km, sea 0.42) | 693 | 2 | 10 | 244 | 9 | 315 | 2 | 111 | 0 | 688 |
+| New world (7731, 2048 x 1311, 1 200 km, sea 0.45) | 749 | 3 | 8 | 244 | 7 | 371 | 3 | 113 | 0 | 742 |
+| Default plus 4 307 hand labels | 5 000 | 2 | 10 | 244 | 9 | 315 | 2 | 111 | 4 307 | 3 266 |
+
+- **Keys and counts close** on all three: every row has a key, keys are unique, the categories sum to the row count, and no
+  Unclaimed row carries faction 0.
+- **Settlement merge.** The default world now has **244** named settlements (not the 240 of §4.1 and §4.7, which came from an
+  older `map_overlay.gd` note; generation has moved since), and the read model lists exactly **244** settlement rows: one per
+  settlement, pins and generated rows merged by `auto_key`.
+- **Timings at 5 000 rows:** `label_list` 13.04 ms (12.93..14.47), `auto_label_list` 2.65 ms (2.64..2.80),
+  `labels_render_list` 16.92 ms (16.77..18.13), the columnar `label_manager_rows` **2.03 ms (2.02..2.91)**, against the
+  40 ms bar: the columnar shape stands. On the default world (693 rows) the four reads take 0.00, 2.70, 0.92 and 0.87 ms.
+- **Typography:** confirmed. `project_bridge.rs` has no typography in any DTO (a grep for `typograph` finds nothing), and
+  `cartography_workspace.gd` stores no class style through `DccSettings`; the dock's dials are the only home, as §2 says.
+- **The list size:** a real 2048 x 1311 world lists about 700 labels, so the thousands of §4.7 come only from hand labels; the
+  window was measured at 5 000 (§6, LM-2 bars) all the same.
+
 ## 7. Risks
 
 1. **Two UIs for one dial.** The dock's "Role defaults" and the manager both write class typography. Mitigation: one slot,

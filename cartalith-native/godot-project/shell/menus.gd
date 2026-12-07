@@ -148,6 +148,7 @@ const ID_NAME_STYLES := 736  ## Records ▸ Name styles… (Ruling FZ).
 ## index lists because it walks this menu.
 const ID_SETTLEMENT_TYPES := 739  ## Records ▸ RULES ▸ Settlement types… (IA-3, P-4): `app.open_settlement_types()`.
 const ID_GENERATION_RULES := 740  ## Records ▸ RULES ▸ Generation rules… (IA-3, P-3): `GenerationRulesWindow.open()`.
+const ID_LABEL_MANAGER := 741  ## Records ▸ Label manager… (Ruling JK, `LABEL_MANAGER_SCOPE.md` Q1): `app.open_label_manager()`.
 const ID_CHECK_FROZEN_TOWNS := 737  ## Records ▸ Check frozen towns….
 const ID_RELAY_FROZEN_TOWNS := 738  ## Records ▸ Re-lay all frozen towns….
 ## SM-1 (`STORY_MENUS_PROPOSAL.md` §3.2, Ruling CK): Records ▸ RECORDS ▸ Places… (World ▸ until Ruling DY),
@@ -3423,6 +3424,9 @@ func _data(p: PopupMenu) -> void:
 	## Ruling FZ: the owner called it `Data > Name styles…`; the Data menu is Records since Ruling DY.
 	_live(p, "Name styles…", ID_NAME_STYLES)
 	p.set_item_tooltip(p.item_count - 1, "Import a CSV name style, preview it per section, give it to the world or a faction, and Rename all with it. Hand-given names are never touched.")
+	## Ruling JK (`LABEL_MANAGER_SCOPE.md` Q1 at its default): the list of the world's names sits with its other records.
+	_live(p, "Label manager…", ID_LABEL_MANAGER)
+	p.set_item_tooltip(p.item_count - 1, "Every label on the map in one list, by type or faction: find, locate, edit, hide, reset or delete hand-placed ones. Each change is one undo step.")
 	## IA-3 (P-3, P-4): the two rule windows that had one door each get a menu home. Each row runs the very call
 	## its other door makes: `app.open_settlement_types()` (the CIVIL ▸ Factions button) and the Generation rules
 	## window's `open()` (the place editor's link).
@@ -3644,6 +3648,7 @@ func _on_data(id: int) -> void:
 		ID_DATA_MANAGER: _host.open_data_manager()
 		ID_WORLD_DATA: _host.open_world_data()
 		ID_NAME_STYLES: _host.open_name_styles()
+		ID_LABEL_MANAGER: _host.open_label_manager()
 		ID_CHECK_FROZEN_TOWNS: _host.open_frozen_towns_report(false)
 		ID_RELAY_FROZEN_TOWNS: _host.open_frozen_towns_report(true)
 		## PC-9 (finding W6): through `_open_factions()`, which opens on the

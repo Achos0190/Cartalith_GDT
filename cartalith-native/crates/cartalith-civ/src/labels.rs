@@ -128,6 +128,15 @@ pub struct MapLabel {
     /// `map_overlay.gd::_apply_generated_size_mode_override` already only
     /// touches `generated == true` rows.
     pub weight: f64,
+    /// `LABEL_MANAGER_SCOPE.md` section 4.3 (Ruling JK, Q3 at its default): a **hand-placed** label the user hid. A hidden
+    /// label is neither drawn nor picked, takes no space from the generated pass, and stays in the hand-placed list so the
+    /// Label manager lists it and can show it again. `false` on every label [`MapLabel::new`] makes and on every saved label
+    /// written before the field existed (absent = shown), so nothing an older world drew changes.
+    ///
+    /// Not used for a **generated** label: hiding one is an override's `hidden` flag in the shell's bridge
+    /// (`LabelBridge::overrides`), because a regenerate rebuilds the generated row itself. Not a snapshot field either
+    /// ([`LabelStyleSnapshot`]): like a reposition, a hide commits at once.
+    pub hidden: bool,
 }
 
 impl MapLabel {
@@ -147,6 +156,7 @@ impl MapLabel {
             size_mode: LabelSizeMode::Zoom,
             class: LabelClass::Settlement,
             weight: 0.0,
+            hidden: false,
         }
     }
 

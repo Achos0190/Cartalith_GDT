@@ -106,6 +106,10 @@ mod auto;
 /// Ruling IT item 2: river names laid along their drawn runs -- `label_bridge/line.rs`, a child module for the same reason.
 mod line;
 
+/// `LABEL_MANAGER_SCOPE.md` LM-1 and LM-2 (Ruling JK): the Label manager's read model and its bulk verbs --
+/// `label_bridge/manager.rs`, a child module for the same reason.
+mod manager;
+
 // Re-exported so `lib.rs` can build a drag loop (`label_resize_size`/
 // `label_rotate_deg`/`label_arc_value` are pure per-call math, no session to
 // hold on this side — the caller keeps `cx`/`cy`/`start_size`/`start_dist`/
@@ -229,6 +233,12 @@ pub struct LabelBridge {
     /// `WorldGen::follow_label_lines` finds its line), the points the spine from `cartalith_civ::labels::range_features`.
     /// Written by every labelling run, never saved (the row's edits are overrides). Empty with `labels_follow_lines` off.
     pub ranges: Vec<((f64, f64), Vec<(f64, f64)>)>,
+    /// `LABEL_MANAGER_SCOPE.md` section 4.1 (Ruling JK): the course of each river in [`Self::rivers`], by the same
+    /// `(head, mouth)` id, as the trace gave it (`River::pts`, grid cells). Read only by [`Self::manager_rows`], so the
+    /// Label manager names a river's faction by the plurality of its course ([`crate::name_style_bridge::river_owner`],
+    /// the rule its name was chosen by) without a second network trace. Written with `rivers` by every
+    /// `river_label_lines` call, never saved.
+    pub river_pts: std::collections::BTreeMap<(u32, u32), Vec<(f64, f64)>>,
 }
 
 /// One user edit over a generated label: the edited copy and whether it is hidden. See [`LabelBridge::overrides`].
@@ -274,6 +284,7 @@ impl LabelBridge {
             pins: Vec::new(),
             rivers: Vec::new(),
             ranges: Vec::new(),
+            river_pts: Default::default(),
         }
     }
 
@@ -468,7 +479,8 @@ impl LabelBridge {
         let Some(m) = self.gen_settings.cull.as_ref() else { return Vec::new() };
         self.labels
             .iter()
-            .filter(|lb| !lb.name.is_empty())
+            // A hidden hand label (Ruling JK, `MapLabel::hidden`) is not drawn, so it holds no space.
+            .filter(|lb| !lb.name.is_empty() && !lb.hidden)
             .map(|lb| label_cull_rect(lb, self.typography[lb.class.index()].tracking, m))
             .collect()
     }
@@ -488,10 +500,20 @@ impl LabelBridge {
 
     /// [`Self::render_order`] with each generated row's [`auto_key`] (`None` for a hand-placed one), so the shell can tell
     /// the engine which generated rows its live collision cull suppressed (`auto_hit`'s `skip`).
+    ///
+    /// A hidden hand-placed label ([`MapLabel::hidden`], Ruling JK) is left out like a hidden generated one, so nothing that
+    /// reads this order (the renderer, the icon reservation) draws or reserves it. `labels_render_list` therefore stamps
+    /// each hand row with its `label_list()` index, because a row's rank among the hand rows is no longer its index.
     pub fn render_order_keyed(&self) -> impl Iterator<Item = (Option<String>, &MapLabel, bool)> {
         self.auto_visible()
             .map(|(k, lb)| (Some(k), lb, true))
-            .chain(self.labels.iter().map(|lb| (None, lb, false)))
+            .chain(self.labels.iter().filter(|lb| !lb.hidden).map(|lb| (None, lb, false)))
+    }
+
+    /// The hand-placed labels [`Self::render_order_keyed`] yields, as their `label_list()` indices, in the same order.
+    /// What `labels_render_list` stamps on each hand row as `index`. Never includes a hidden label.
+    pub fn shown_hand_indices(&self) -> impl Iterator<Item = usize> + '_ {
+        self.labels.iter().enumerate().filter(|(_, lb)| !lb.hidden).map(|(i, _)| i)
     }
 
     /// Every generated label with its [`auto_key`] and the label as it should look: the user's override where one exists,
@@ -729,9 +751,9 @@ impl LabelBridge {
     /// every mode (`IconEditor::hit_test`'s own note on why a modified click
     /// on empty ground is not a deselect gesture).
     pub fn hit_test(&mut self, gx: f64, gy: f64, px_per_cell: f64, zoom: f64, mode: SelectMode) -> Option<usize> {
-        let boxes: Vec<LabelBox> = self.labels.iter().map(|lb| shell_label_box(lb, px_per_cell, zoom)).collect();
-        let hit = cartalith_civ::labels::label_hit_test(&boxes, &LabelHandles::default(), gx, gy)?;
-        let index = hit.index?;
+        // Ruling JK: a hidden label is not on the map, so it answers no click. `pick_all` is the same one-box-at-a-time
+        // `label_hit_test` scan, topmost first, with hidden labels skipped; its first answer is the topmost hit.
+        let index = *self.pick_all(gx, gy, px_per_cell, zoom).first()?;
         self.selection.apply(mode, index);
         self.sync_session();
         Some(index)
@@ -754,6 +776,8 @@ impl LabelBridge {
         let none = LabelHandles::default();
         (0..self.labels.len())
             .rev()
+            // Ruling JK: a hidden hand label (`MapLabel::hidden`) is not drawn, so it is not picked.
+            .filter(|&i| !self.labels[i].hidden)
             .filter(|&i| {
                 let b = [shell_label_box(&self.labels[i], px_per_cell, zoom)];
                 cartalith_civ::labels::label_hit_test(&b, &none, gx, gy).is_some_and(|h| h.index.is_some())
@@ -797,6 +821,239 @@ impl Default for LabelBridge {
     fn default() -> Self {
         Self::new()
     }
+}
+
+/// `LABEL_MANAGER_SCOPE.md` section 4.1 (Ruling JK, Q2 at its default): the Label manager's **category** of a label, finer
+/// than the engine's five [`LabelClass`]es. It is derived from where a row comes from, never stored: Water splits into lake
+/// (a generated row) and river (a [`LabelBridge::rivers`] row), Landmark into range (a generated row standing at a
+/// [`LabelBridge::ranges`] anchor) and landmark (the rest), and a label the user placed is `Hand` whatever its class.
+///
+/// The declaration order is the list's group order (section 4.2, "Group by Type") and `code()` is what crosses to the
+/// shell, so the two cannot disagree. Must never be saved: a category is a reading of the world, not a fact about a label.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord)]
+pub enum LabelKind {
+    /// A continent's name (class Continental).
+    Continental,
+    /// A province's name (class Region).
+    Region,
+    /// A settlement's name: a generated row or a pin-name row (class Settlement).
+    Settlement,
+    /// A lake's name: a generated Water row.
+    Lake,
+    /// A river's name: a [`LabelBridge::rivers`] row.
+    River,
+    /// A major range's name: a generated Landmark row at a [`LabelBridge::ranges`] anchor.
+    Range,
+    /// Any other generated Landmark row.
+    Landmark,
+    /// A label the user placed with the Label tool.
+    Hand,
+}
+
+impl LabelKind {
+    /// Every category, in group order.
+    pub const ALL: [LabelKind; 8] = [
+        LabelKind::Continental,
+        LabelKind::Region,
+        LabelKind::Settlement,
+        LabelKind::Lake,
+        LabelKind::River,
+        LabelKind::Range,
+        LabelKind::Landmark,
+        LabelKind::Hand,
+    ];
+
+    /// The category's key (`label_manager_rows`' `kind_keys`), the scope's own words.
+    pub fn key(self) -> &'static str {
+        match self {
+            LabelKind::Continental => "continental",
+            LabelKind::Region => "region",
+            LabelKind::Settlement => "settlement",
+            LabelKind::Lake => "lake",
+            LabelKind::River => "river",
+            LabelKind::Range => "range",
+            LabelKind::Landmark => "landmark",
+            LabelKind::Hand => "hand",
+        }
+    }
+
+    /// Position in [`Self::ALL`]: the byte `label_manager_rows`' `kind` column carries.
+    pub fn code(self) -> u8 {
+        self as u8
+    }
+
+    /// The category of a **generated** row of class `class` standing at `(x, y)`: Water is a lake (a river is never a row
+    /// of the generated run; it comes from [`LabelBridge::rivers`]), Landmark is a range when `(x, y)` is one of the
+    /// `ranges` anchors (Ruling JI's rule: `LabelBridge::place` and `follow_label_lines` find a range's row by its anchor),
+    /// a landmark otherwise. Pure.
+    pub fn of_generated(class: LabelClass, x: f64, y: f64, ranges: &[((f64, f64), Vec<(f64, f64)>)]) -> LabelKind {
+        match class {
+            LabelClass::Continental => LabelKind::Continental,
+            LabelClass::Region => LabelKind::Region,
+            LabelClass::Settlement => LabelKind::Settlement,
+            LabelClass::Water => LabelKind::Lake,
+            LabelClass::Landmark if ranges.iter().any(|(a, _)| *a == (x, y)) => LabelKind::Range,
+            LabelClass::Landmark => LabelKind::Landmark,
+        }
+    }
+}
+
+/// The key prefix of a hand-placed row in the Label manager: `h:<index>`, `index` its `label_list()` index. A generated
+/// row's key is its [`auto_key`], which starts with a class key and a `|`, so the two never collide.
+pub const HAND_KEY_PREFIX: &str = "h:";
+
+/// The Label manager key of hand-placed label `index`.
+pub fn hand_key(index: usize) -> String {
+    format!("{HAND_KEY_PREFIX}{index}")
+}
+
+/// The hand-placed index a manager key names, or `None` for a generated row's key or anything malformed.
+pub fn parse_hand_key(key: &str) -> Option<usize> {
+    key.strip_prefix(HAND_KEY_PREFIX)?.parse().ok()
+}
+
+/// One row of the Label manager (`LABEL_MANAGER_SCOPE.md` section 4.1): every label the map can show is exactly one row.
+#[derive(Debug)]
+pub struct ManagerRow<'a> {
+    /// The row's identity: a generated row's [`auto_key`] (what the override store holds), a hand row's [`hand_key`].
+    pub key: String,
+    /// Its category.
+    pub kind: LabelKind,
+    /// The label as it should look: the user's override over a generated row where one exists, else the row itself.
+    pub label: &'a MapLabel,
+    /// The row as the generator (or the user, for a hand label) placed it: its anchor is where the faction is read.
+    pub base: &'a MapLabel,
+    /// Hidden by the user (an override's flag, or a hand label's [`MapLabel::hidden`]); the row stays listed.
+    pub hidden: bool,
+    /// A generated row with an override over it. Always `false` for a hand row (it has nothing to be reset to).
+    pub edited: bool,
+    /// The line its faction is read along: a river's course ([`LabelBridge::river_pts`]) or a range's spine
+    /// ([`LabelBridge::ranges`]); `None` for a point label (its anchor is read instead).
+    pub line: Option<&'a [(f64, f64)]>,
+}
+
+impl LabelBridge {
+    /// `LABEL_MANAGER_SCOPE.md` LM-1: every label the map can show, once each, in the order the shell lists them before
+    /// it groups: the generated run's rows, then the settlement pin-name rows the run's cull left out, then the river-name
+    /// rows, then the hand-placed labels.
+    ///
+    /// **Counts close** (scope 4.1): a key already listed is never listed again, so a settlement the cull kept is one row
+    /// (its generated row; its pin-name row has the same [`auto_key`], Ruling IF) and the category counts sum to the row
+    /// count. Hidden rows are included (listed so they can be shown again). Reads only; deterministic over the bridge's own
+    /// state, so the same world and the same edits give the same rows.
+    pub fn manager_rows(&self) -> Vec<ManagerRow<'_>> {
+        let mut seen: std::collections::HashSet<String> = std::collections::HashSet::new();
+        let mut out = Vec::new();
+        let over = |key: &str, base| self.shown_over(key, base);
+        for g in self.generated.iter().flat_map(|g| g.labels.iter()) {
+            let key = auto_key(g);
+            let kind = LabelKind::of_generated(g.class, g.x, g.y, &self.ranges);
+            let line = if kind == LabelKind::Range {
+                self.ranges.iter().find(|(a, _)| *a == (g.x, g.y)).map(|(_, p)| p.as_slice())
+            } else {
+                None
+            };
+            let (label, hidden, edited) = over(&key, g);
+            if seen.insert(key.clone()) {
+                out.push(ManagerRow { key, kind, label, base: g, hidden, edited, line });
+            }
+        }
+        for (_, base) in &self.pins {
+            let key = auto_key(base);
+            let (label, hidden, edited) = over(&key, base);
+            if seen.insert(key.clone()) {
+                out.push(ManagerRow { key, kind: LabelKind::Settlement, label, base, hidden, edited, line: None });
+            }
+        }
+        for (id, base) in &self.rivers {
+            let key = auto_key(base);
+            let (label, hidden, edited) = over(&key, base);
+            let line = self.river_pts.get(id).map(|p| p.as_slice());
+            if seen.insert(key.clone()) {
+                out.push(ManagerRow { key, kind: LabelKind::River, label, base, hidden, edited, line });
+            }
+        }
+        for (i, lb) in self.labels.iter().enumerate() {
+            out.push(ManagerRow { key: hand_key(i), kind: LabelKind::Hand, label: lb, base: lb, hidden: lb.hidden, edited: false, line: None });
+        }
+        out
+    }
+
+    /// `LABEL_MANAGER_SCOPE.md` section 4.3, Hide / Show over manager `keys`: a hand row's [`MapLabel::hidden`] is set; a
+    /// generated row gets (or keeps) an override with `hidden` set, as `auto_label_set({hidden})` writes, and stays listed.
+    /// Show on a generated row with no override does nothing (it is already shown, and an override filed for it would mark
+    /// it edited with nothing edited). A key this world does not hold is skipped. Returns how many rows changed. Never
+    /// removes a label.
+    pub fn manager_set_hidden(&mut self, keys: &[String], hidden: bool) -> usize {
+        let mut n = 0;
+        for k in keys {
+            if let Some(i) = parse_hand_key(k) {
+                if let Some(lb) = self.labels.get_mut(i)
+                    && lb.hidden != hidden
+                {
+                    lb.hidden = hidden;
+                    n += 1;
+                }
+            } else if (hidden || self.overrides.contains_key(k.as_str()))
+                && let Some(o) = self.auto_edit(k)
+                && o.hidden != hidden
+            {
+                o.hidden = hidden;
+                n += 1;
+            }
+        }
+        n
+    }
+
+    /// `LABEL_MANAGER_SCOPE.md` section 4.3, Reset over manager `keys`: drops the override of every generated row listed
+    /// (it returns to the generator's look and place, shown); hand rows are skipped (nothing to reset to). Returns how
+    /// many overrides were dropped. The row itself is never removed.
+    pub fn manager_reset(&mut self, keys: &[String]) -> usize {
+        keys.iter().filter(|k| parse_hand_key(k).is_none()).filter(|k| self.auto_reset(k)).count()
+    }
+
+    /// `LABEL_MANAGER_SCOPE.md` section 4.3, Delete over manager `keys`: removes the **hand-placed** labels named, highest
+    /// index first so no index shifts under a later one, and ends the selection when any went. Generated rows in `keys`
+    /// are left alone (the caller counts them). Returns how many labels were removed.
+    pub fn manager_delete(&mut self, keys: &[String]) -> usize {
+        let mut idx: Vec<usize> = keys.iter().filter_map(|k| parse_hand_key(k)).collect();
+        idx.sort_unstable_by(|a, b| b.cmp(a));
+        idx.dedup();
+        let n = idx.into_iter().filter(|&i| self.delete(i)).count();
+        if n > 0 {
+            self.deselect();
+        }
+        n
+    }
+
+    /// The generated row `base` (key `key`) as it should look: `(the override's label, its hidden flag, true)` when the user
+    /// has one, `(base, false, false)` otherwise. The rule [`Self::auto_all`] applies, for one row.
+    fn shown_over<'s>(&'s self, key: &str, base: &'s MapLabel) -> (&'s MapLabel, bool, bool) {
+        match self.overrides.get(key) {
+            Some(o) => (&o.label, o.hidden, true),
+            None => (base, false, false),
+        }
+    }
+}
+
+/// `LABEL_MANAGER_SCOPE.md` section 4.1's faction rule, one rule for every row (Q11 at its default): the faction holding
+/// the territory raster at the row's anchor, or, for a row read along a line (a river's course, a range's spine), the
+/// faction holding most of the line ([`crate::name_style_bridge::river_owner`], the rule a river's and a range's name were
+/// chosen by, so the list agrees with the name). A region keeps its own province's faction (`province`, when one matched
+/// and is held). `None` is **Unclaimed**: no faction holds the cell or any point, the world has no territory, or the raster
+/// is the wrong size. Never answers `Some(0)` or a negative id (`territory` uses `0` for unowned).
+pub fn row_faction(row: &ManagerRow<'_>, province: Option<i32>, territory: &[i32], gw: usize, gh: usize) -> Option<i32> {
+    if row.kind == LabelKind::Region
+        && let Some(f) = province.filter(|f| *f > 0)
+    {
+        return Some(f);
+    }
+    let anchor = [(row.base.x, row.base.y)];
+    let pts: &[(f64, f64)] = match row.line {
+        Some(l) if !l.is_empty() => l,
+        _ => &anchor,
+    };
+    crate::name_style_bridge::river_owner(pts, territory, gw, gh).filter(|f| *f > 0)
 }
 
 /// `map_overlay.gd::LABEL_ZOOM_BASE_PX_PER_CELL`/`LABEL_FONT_PX_MIN`/
@@ -2202,5 +2459,201 @@ mod cull_vs_drawn_tests {
             }
         }
         let _ = LabelClass::Water;
+    }
+}
+
+/// `LABEL_MANAGER_SCOPE.md` LM-1 and LM-2 (Ruling JK): the Label manager's read model (categories, the settlement merge,
+/// the faction rule) and its verbs, over a constructed world whose every answer is written out as a literal.
+#[cfg(test)]
+mod manager_tests {
+    use super::*;
+    use cartalith_civ::labels::LabelCandidate;
+
+    /// Territory of a 200 x 60 grid: faction 2 west of x 50, unowned (0) from 50 to 100, faction 7 east of 100.
+    const GW: usize = 200;
+    const GH: usize = 60;
+    fn territory() -> Vec<i32> {
+        (0..GW * GH).map(|i| match i % GW { x if x < 50 => 2, x if x < 100 => 0, _ => 7 }).collect()
+    }
+
+    fn cand(class: LabelClass, name: &str, x: f64, y: f64, weight: f64) -> LabelCandidate {
+        LabelCandidate { class, name: name.into(), x, y, weight }
+    }
+
+    /// One of every category, far apart so the cull keeps them, plus two settlements on one point (the cull keeps the
+    /// heavier, so the lighter one is a pin-name row only), a river row and two hand labels, one hidden.
+    fn world() -> LabelBridge {
+        let mut b = LabelBridge::new();
+        // A range's anchor, its spine mostly inside faction 7 (the anchor itself is unowned).
+        b.ranges = vec![((70.5, 5.5), vec![(105.0, 5.0), (110.0, 5.0), (60.0, 5.0)])];
+        let cands = [
+            cand(LabelClass::Continental, "Aldremar", 150.5, 20.5, 5000.0),
+            cand(LabelClass::Region, "Ostrel", 120.5, 40.5, 300.0),
+            cand(LabelClass::Settlement, "Big", 5.5, 5.5, 900.0),
+            cand(LabelClass::Settlement, "Small", 5.5, 5.5, 10.0),
+            cand(LabelClass::Water, "Mere", 40.5, 40.5, 50.0),
+            cand(LabelClass::Landmark, "Teeth", 70.5, 5.5, 1.0),
+            cand(LabelClass::Landmark, "Barrow", 70.5, 40.5, 1.0),
+        ];
+        b.remember_pins(&cands, &[11, 22]);
+        b.place(&cands);
+        let mut river = MapLabel::new(60.5, 30.5, "Ashvane");
+        river.class = LabelClass::Water;
+        b.remember_rivers(vec![((1, 2), river)]);
+        b.river_pts.insert((1, 2), vec![(10.0, 30.0), (20.0, 30.0), (60.0, 30.0)]);
+        b.labels.push(MapLabel::new(180.5, 50.5, "Here be wyrms"));
+        let mut hid = MapLabel::new(55.5, 50.5, "Dead Man's Ford");
+        hid.hidden = true;
+        b.labels.push(hid);
+        b
+    }
+
+    /// Each row as `(key, category, faction)`, the faction by the manager's rule with province "Ostrel" held by 3.
+    fn listing(b: &LabelBridge) -> Vec<(String, &'static str, Option<i32>)> {
+        let t = territory();
+        b.manager_rows()
+            .iter()
+            .map(|r| {
+                let province = (r.base.name == "Ostrel").then_some(3);
+                (r.key.clone(), r.kind.key(), row_faction(r, province, &t, GW, GH))
+            })
+            .collect()
+    }
+
+    /// Protects: LM-1's category rule, the settlement merge and the faction rule, pinned against the constructed world
+    /// (literals, not the function's own output): lake and range split off Water and Landmark; the kept settlement is one
+    /// row and the culled one is listed once after the run; the region takes its province's faction (3) over the
+    /// territory under it (7); the river and the range take the plurality of their line (2 and 7) over their unowned
+    /// anchors; an unowned point is Unclaimed (`None`), never `Some(0)`; hand rows are `h:<index>`, hidden ones included.
+    /// MUTATIONS: Water mapped to River, the range guard dropped, the pin-row `seen` check removed (Big listed twice), the
+    /// line rule or the province rule removed -- each turns a row below red.
+    #[test]
+    fn every_label_is_one_row_with_its_category_and_faction() {
+        let got = listing(&world());
+        let want: Vec<(String, &str, Option<i32>)> = vec![
+            ("continental|Aldremar|150.50|20.50".into(), "continental", Some(7)),
+            ("region|Ostrel|120.50|40.50".into(), "region", Some(3)),
+            ("settlement|Big|5.50|5.50".into(), "settlement", Some(2)),
+            ("water|Mere|40.50|40.50".into(), "lake", Some(2)),
+            ("landmark|Barrow|70.50|40.50".into(), "landmark", None),
+            // A range's row is appended after the run (`LabelBridge::place`, Ruling JI), so it lists after the landmarks.
+            ("landmark|Teeth|70.50|5.50".into(), "range", Some(7)),
+            ("settlement|Small|5.50|5.50".into(), "settlement", Some(2)),
+            ("water|Ashvane|60.50|30.50".into(), "river", Some(2)),
+            ("h:0".into(), "hand", Some(7)),
+            ("h:1".into(), "hand", None),
+        ];
+        assert_eq!(got, want);
+    }
+
+    /// Protects: LM-0's "counts close": every row has a key, keys are unique, and the category counts sum to the row count;
+    /// a settlement the cull kept is not listed twice (two settlements, two settlement rows, not three).
+    #[test]
+    fn the_category_counts_close_and_each_settlement_is_one_row() {
+        let b = world();
+        let rows = b.manager_rows();
+        let keys: std::collections::HashSet<&str> = rows.iter().map(|r| r.key.as_str()).collect();
+        assert_eq!(keys.len(), rows.len(), "keys are unique");
+        assert!(rows.iter().all(|r| !r.key.is_empty()));
+        let per: usize = LabelKind::ALL.iter().map(|k| rows.iter().filter(|r| r.kind == *k).count()).sum();
+        assert_eq!(per, rows.len());
+        assert_eq!(rows.iter().filter(|r| r.kind == LabelKind::Settlement).count(), 2);
+    }
+
+    /// Protects: the read model is deterministic: two builds of the same world list the same rows in the same order.
+    #[test]
+    fn two_builds_of_one_world_list_identical_rows() {
+        assert_eq!(listing(&world()), listing(&world()));
+    }
+
+    /// Protects: a row's key is the key the override store answers to (`auto_edit` accepts every generated row's key and
+    /// refuses a hand key), so Hide, Reset and the Label tool reach the same label the list shows.
+    #[test]
+    fn a_generated_rows_key_is_the_override_stores_key() {
+        let mut b = world();
+        let keys: Vec<(String, LabelKind)> = b.manager_rows().iter().map(|r| (r.key.clone(), r.kind)).collect();
+        for (k, kind) in keys {
+            assert_eq!(b.auto_edit(&k).is_some(), kind != LabelKind::Hand, "{k}");
+        }
+    }
+
+    /// Protects: a world with no territory (no civilisation) lists every row as Unclaimed, never as faction 0, and an
+    /// all-unowned territory does the same.
+    #[test]
+    fn with_no_territory_every_row_is_unclaimed() {
+        let b = world();
+        let zeros = vec![0; GW * GH];
+        for r in b.manager_rows() {
+            assert_eq!(row_faction(&r, None, &[], GW, GH), None, "{}", r.key);
+            assert_eq!(row_faction(&r, None, &zeros, GW, GH), None, "{}", r.key);
+        }
+    }
+
+    /// Protects: scope 4.3's Hide / Show: a generated row hides through an override and stays listed (hidden, edited); a
+    /// hand row hides through `MapLabel::hidden`, leaves the render order and stops answering a pick, and is shown again;
+    /// Show on a generated row with no override files nothing. MUTATION: dropping the `hidden ||` guard files an override
+    /// on Show.
+    #[test]
+    fn hide_and_show_never_remove_a_row() {
+        let mut b = world();
+        let n0 = b.manager_rows().len();
+        assert_eq!(b.manager_set_hidden(&["water|Mere|40.50|40.50".into(), "h:0".into()], true), 2);
+        let rows = b.manager_rows();
+        assert_eq!(rows.len(), n0, "hiding removes no row");
+        let mere = rows.iter().find(|r| r.key == "water|Mere|40.50|40.50").unwrap();
+        assert!(mere.hidden && mere.edited);
+        assert!(rows.iter().find(|r| r.key == "h:0").unwrap().hidden);
+        let drawn: Vec<&str> = b.render_order().map(|(l, _)| l.name.as_str()).collect();
+        assert!(!drawn.contains(&"Mere") && !drawn.contains(&"Here be wyrms"), "{drawn:?}");
+        assert_eq!(b.shown_hand_indices().count(), 0, "both hand labels are hidden now");
+        assert!(b.pick_all(180.5, 50.5, 1.0, 1.0).is_empty(), "a hidden hand label is not picked");
+        assert_eq!(b.manager_set_hidden(&["h:0".into()], false), 1);
+        assert_eq!(b.pick_all(180.5, 50.5, 1.0, 1.0), vec![0]);
+        assert_eq!(b.shown_hand_indices().collect::<Vec<_>>(), vec![0]);
+        assert_eq!(b.manager_set_hidden(&["landmark|Barrow|70.50|40.50".into()], false), 0);
+        assert!(!b.overrides.contains_key("landmark|Barrow|70.50|40.50"), "Show filed no override");
+    }
+
+    /// Protects: a hidden hand label reserves no space from the generated pass (it is not drawn).
+    #[test]
+    fn a_hidden_hand_label_reserves_no_space() {
+        let b = world();
+        assert_eq!(b.reserved_rects().len(), 1, "only the shown hand label reserves");
+    }
+
+    /// Protects: scope 4.3's Reset: it drops a generated row's override (the row is listed after it, unedited, shown) and
+    /// never touches a hand row.
+    #[test]
+    fn reset_drops_an_override_and_keeps_the_row() {
+        let mut b = world();
+        b.manager_set_hidden(&["water|Mere|40.50|40.50".into(), "h:1".into()], true);
+        assert_eq!(b.manager_reset(&["water|Mere|40.50|40.50".into(), "h:1".into()]), 1);
+        let rows = b.manager_rows();
+        let mere = rows.iter().find(|r| r.key == "water|Mere|40.50|40.50").unwrap();
+        assert!(!mere.hidden && !mere.edited);
+        assert!(rows.iter().find(|r| r.key == "h:1").unwrap().hidden, "Reset leaves a hand label alone");
+    }
+
+    /// Protects: scope 4.3's Delete: it removes exactly the hand labels named, highest index first (deleting `h:0` and
+    /// `h:1` together removes both, not `h:0` and then whatever slid into index 1), never a generated row, and ends the
+    /// selection. MUTATION: sorting ascending deletes index 0 then finds no index 1.
+    #[test]
+    fn delete_removes_only_the_hand_labels_named() {
+        let mut b = world();
+        b.labels.push(MapLabel::new(190.5, 10.5, "Third"));
+        b.select(2, SelectMode::Replace);
+        let gen_before = b.manager_rows().iter().filter(|r| r.kind != LabelKind::Hand).count();
+        assert_eq!(b.manager_delete(&["h:0".into(), "h:1".into(), "water|Mere|40.50|40.50".into()]), 2);
+        assert_eq!(b.labels.iter().map(|l| l.name.as_str()).collect::<Vec<_>>(), vec!["Third"]);
+        assert_eq!(b.manager_rows().iter().filter(|r| r.kind != LabelKind::Hand).count(), gen_before);
+        assert_eq!(b.selected(), None);
+    }
+
+    /// Protects: the key vocabulary: a hand key round-trips, a generated key is never read as a hand index.
+    #[test]
+    fn hand_keys_round_trip_and_generated_keys_are_not_hand_keys() {
+        assert_eq!(parse_hand_key(&hand_key(12)), Some(12));
+        assert_eq!(parse_hand_key("water|Mere|40.50|40.50"), None);
+        assert_eq!(parse_hand_key("h:x"), None);
     }
 }

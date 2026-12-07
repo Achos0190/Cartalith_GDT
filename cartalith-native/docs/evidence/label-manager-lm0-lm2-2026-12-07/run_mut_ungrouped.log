@@ -1,0 +1,42 @@
+completed 
+landmark run ok true placed 522
+synth: 4307 hand labels added in 68782 ms
+ok    Records > Label manager... opens the window
+TIME open n=5000 29.39 ms (29.03..29.53, n=7)
+ok    5000 rows open in at most 150 ms (median of 7)  -- 29.39 ms (29.03..29.53, n=7)
+ok    a wheel step scrolls the list  -- scroll 526
+TIME rebind 1.14 ms (1.05..1.40, n=7)
+ok    a scroll step re-binds in at most 8 ms (median of 7)  -- 1.14 ms (1.05..1.40, n=7)
+ok    at most 60 row nodes at any scroll position  -- max pool 21, { "rows": 5000, "flat": 5008, "pool": 21, "visible_slots": 16 }
+ok    every category and faction chip count equals the read model's  -- []
+ok    Hide on a generated row (water|Lake Valarccastra|1443.50|321.50) is pressed
+ok    Hide keeps the generated row listed, hidden and edited  -- flags 11 count 5000
+ok    Reset on it is pressed
+ok    Reset keeps the generated row listed, shown, unedited  -- flags 8
+ok    Delete on a hand row is pressed
+ok    Delete asks first
+ok    Delete removed exactly that hand label  -- 4307 -> 4306
+ok    one Undo restores it  -- 4307 labels
+ok    a click then a Shift-click selects 200 rows  -- 200 selected
+ok    bulk Hide hid 200 rows  -- 0 -> 200
+FAIL  bulk Hide is one undo step  -- next undo: Hide label â€œSynth 0199â€�
+FAIL  one Undo restores all 200  -- 199 hidden after Undo
+ok    the search clears with real keys  -- text '' { "rows": 5000, "flat": 5008, "pool": 21, "visible_slots": 20 }
+ok    a click and a select box make a mixed selection of 2  -- 2
+ok    the mixed Delete's confirm names the generated row it leaves  -- Delete "Synth 0000"? This removes it from the map; Undo brings it back. The 1 generated label in the selection is left alone: use Hide or Reset for them.
+ok    the mixed Delete removed the hand label only and reports the generated one  -- Deleted 1 hand-placed label as one step. 1 generated label left alone.
+ok    Locate on a region row is pressed
+ok    Locate leaves the label inside the view  -- label at (433.9668, 325.9678) in [P: (0.0, 0.0), S: (950.0, 734.0)]
+ok    Locate selects it with the Label tool  -- tool label sel region|Zafashkadrest Province|161.52|4.93
+ok    Locate on a hand row is pressed
+ok    Locate selects the hand label  -- selected 3
+ok    Edit on a region row is pressed
+ok    Edit holds the label in the Label tool
+ok    Group by Faction lists faction groups  -- 7 groups
+ok    at (760, 460) a wheel scroll then a click selects exactly the clicked row  -- scroll 569 selected ["settlement|A\'ela\'elbloom|1673.50|764.50"] want settlement|A'ela'elbloom|1673.50|764.50
+ok    at (760, 460) the pool stays at most 60 nodes  -- { "rows": 5000, "flat": 5008, "pool": 21, "visible_slots": 12 }
+ok    at (1180, 760) a wheel scroll then a click selects exactly the clicked row  -- scroll 780 selected ["settlement|Abedfarharabad|111.70|172.70"] want settlement|Abedfarharabad|111.70|172.70
+ok    at (1180, 760) the pool stays at most 60 nodes  -- { "rows": 5000, "flat": 5008, "pool": 21, "visible_slots": 20 }
+ok    at (1500, 860) a wheel scroll then a click selects exactly the clicked row  -- scroll 1029 selected ["settlement|Arcjunjunlucforum|89.25|356.00"] want settlement|Arcjunjunlucforum|89.25|356.00
+ok    at (1500, 860) the pool stays at most 60 nodes  -- { "rows": 5000, "flat": 5008, "pool": 22, "visible_slots": 22 }
+window done, fails 2

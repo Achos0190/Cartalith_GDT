@@ -1,0 +1,12 @@
+('water-is-river', 'KILLED')
+('no-range-guard', 'KILLED')
+('no-merge', 'KILLED')
+('no-line-rule', 'KILLED')
+('no-province-rule', 'KILLED')
+('render-hidden', 'KILLED')
+('pick-hidden', 'KILLED')
+('reserve-hidden', 'KILLED')
+('show-files-override', 'KILLED')
+('delete-ascending', 'KILLED')
+('dto-always-hidden', 'KILLED')
+DONE [('water-is-river', 'KILLED'), ('no-range-guard', 'KILLED'), ('no-merge', 'KILLED'), ('no-line-rule', 'KILLED'), ('no-province-rule', 'KILLED'), ('render-hidden', 'KILLED'), ('pick-hidden', 'KILLED'), ('reserve-hidden', 'KILLED'), ('show-files-override', 'KILLED'), ('delete-ascending', 'KILLED'), ('dto-always-hidden', 'KILLED')]

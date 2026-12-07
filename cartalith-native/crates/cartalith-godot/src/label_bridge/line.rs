@@ -59,6 +59,8 @@ impl WorldGen {
         let (halo_em, tracking_em) = super::generate::class_multipliers(&t);
         let mut out = Array::new();
         let mut rows: Vec<((u32, u32), cartalith_civ::labels::MapLabel)> = Vec::new();
+        // Ruling JK (`LABEL_MANAGER_SCOPE.md` 4.1): each named run's course, for the Label manager's faction rule.
+        let mut pts: std::collections::BTreeMap<(u32, u32), Vec<(f64, f64)>> = std::collections::BTreeMap::new();
         for ((r, dr), name) in rivers.iter().zip(draws.iter()).zip(names.iter()) {
             if name.is_empty() || dr.parallel_of.is_some() || dr.widths.is_none() || dr.rp.len() < 2 {
                 continue;
@@ -79,6 +81,7 @@ impl WorldGen {
             let mut d = VarDictionary::new();
             d.set("key", crate::label_bridge::auto_key(&lb).as_str());
             rows.push(((r.head, r.mouth), lb));
+            pts.insert((r.head, r.mouth), r.pts.clone());
             d.set("name", name.as_str());
             d.set("points", &dr.rp.iter().map(|&(x, y)| Vector2::new(x as f32, y as f32)).collect::<PackedVector2Array>());
             if dr.ranks.len() == dr.rp.len() {
@@ -95,6 +98,7 @@ impl WorldGen {
         }
         if let Some(b) = self.labels.as_mut() {
             b.remember_rivers(rows);
+            b.river_pts = pts;
         }
         out
     }

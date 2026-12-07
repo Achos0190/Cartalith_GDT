@@ -1,0 +1,12 @@
+completed 
+landmark run ok true placed 528
+LM0 world rows=749 per_kind={ "continental": 3, "region": 8, "settlement": 244, "lake": 7, "landmark": 113, "range": 3, "river": 371 } claimed=742 settlements_named=244 render_rows=220 auto_rows=749 hand=0
+ok    world: every row has a key, keys unique  -- empty 0 unique 749 of 749
+ok    world: category counts sum to the row count  -- 749 vs 749
+ok    world: one settlement row per named settlement  -- 244 rows, 244 settlements
+ok    world: no Unclaimed row carries faction 0  -- 0
+TIME world n=749 label_list 0.00 ms (0.00..0.01, n=7)
+TIME world n=749 auto_label_list 2.86 ms (2.85..3.09, n=7)
+TIME world n=749 labels_render_list 0.94 ms (0.92..0.97, n=7)
+TIME world n=749 label_manager_rows(columnar) 0.92 ms (0.91..1.40, n=7)
+measure done, fails 0

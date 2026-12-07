@@ -7463,6 +7463,21 @@ func _frozen_report_dialog(title_text: String, text: String) -> AcceptDialog:
 		d.popup_centered()
 	return d
 
+## `shell/label_manager_window.gd` (Ruling JK, `LABEL_MANAGER_SCOPE.md` LM-2), preloaded for the reason `SAVED_JOURNEYS_WINDOW` is.
+const LABEL_MANAGER_WINDOW := preload("res://shell/label_manager_window.gd")
+## The one Label manager window, built on first open and kept (its filters, grouping and selection survive between opens).
+var label_manager_window: AcceptDialog = null
+
+## Records ▸ Label manager… and the CARTO Labels category's button (Ruling JK, Q1): every label in one list. Returns the
+## window (the probes drive it). LM-4 adds it to `REPRESENTED_WINDOWS` with its tablet and phone forms.
+func open_label_manager() -> AcceptDialog:
+	if label_manager_window == null:
+		label_manager_window = LABEL_MANAGER_WINDOW.new()
+		add_child(label_manager_window)
+		label_manager_window.setup(self, bridge)
+	label_manager_window.open()
+	return label_manager_window
+
 ## Opens the Name styles window, creating it on first use, and returns it.
 func open_name_styles() -> AcceptDialog:
 	if name_styles_window == null:

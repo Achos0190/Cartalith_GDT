@@ -547,6 +547,9 @@ func _build() -> void:
 	## engine's own class table -- see `_build_label_classes()`), then this
 	## shell's own hand-placed region-label list, which is live.
 	var labels_cat := DccWidgets.category(self, "Labels", categories)
+	## Ruling JK (`LABEL_MANAGER_SCOPE.md` 4.6, Q1): the Label manager's door from the tool, beside Records ▸ Label manager….
+	var lm_btn := DccWidgets.action(labels_cat, "Label manager…", func() -> void: app.open_label_manager())
+	lm_btn.tooltip_text = "Every label on the map in one list, by type or faction: find, locate, edit, hide, reset or delete."
 	_build_label_classes(labels_cat)
 	_build_label_panel(labels_cat)
 	## F4 (owner findings 2026-11-21: "not able to drag labels around when in this mode"): labels can only be dragged by the
@@ -2133,6 +2136,32 @@ func _hand_label_hit(gx: float, gy: float, sel_mode: int) -> int:
 		return i if bridge.label_select(i) else -1
 	var lb := bridge.label_get(i)
 	return bridge.label_hit_test_mode(float(lb.get("x", gx)), float(lb.get("y", gy)), app.viewport.label_px_per_cell(), sel_mode, app.viewport.zoom())
+
+
+## `LABEL_MANAGER_SCOPE.md` section 4.3 (Ruling JK): the Label manager's Locate and Edit hand one label to the Label tool.
+## `key` is a manager row key: `h:<index>` for a hand-placed label (selected through `label_select`, as a plain click on it
+## does), else a generated row's engine key (held as `_auto_sel`, as a click on a generated name does). The Label tool must
+## already be armed (the caller arms it). `open_form` also opens the Labels category so the label's form shows (Edit);
+## Locate leaves the dock where it is. The selection glow follows from the Label tool's own push (`_push_label_sel`, reached through the `_auto_sel` setter for a generated name and the handles update for a hand label; the LM-2 probe checks both glow). Never drags, never edits the label, never moves the view. False for a hand index the
+## engine refuses.
+func select_label_for_manager(key: String, open_form: bool) -> bool:
+	_label_drag_mode = DragMode.NONE
+	_label_drag_index = -1
+	_auto_drag = false
+	if key.begins_with("h:"):
+		var i := int(key.trim_prefix("h:"))
+		_auto_sel = ""
+		if not bridge.label_select(i):
+			return false
+	else:
+		bridge.label_select(-1)
+		_auto_sel = key
+		app.viewport.tool_overlay.set_handles([])
+	app.set_tool_options(_build_label_tool_options_row)
+	_rebuild_label_panel()
+	if open_form:
+		open_category("Labels")
+	return true
 
 
 ## The generated label drawn under grid point `(gx, gy)`, as its key, or `""`: the overlay's pick over the boxes it draws

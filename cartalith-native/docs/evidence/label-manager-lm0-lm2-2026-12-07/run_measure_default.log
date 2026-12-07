@@ -1,0 +1,23 @@
+completed 
+landmark run ok true placed 522
+LM0 world rows=693 per_kind={ "continental": 2, "region": 10, "settlement": 244, "lake": 9, "landmark": 111, "range": 2, "river": 315 } claimed=688 settlements_named=244 render_rows=216 auto_rows=693 hand=0
+ok    world: every row has a key, keys unique  -- empty 0 unique 693 of 693
+ok    world: category counts sum to the row count  -- 693 vs 693
+ok    world: one settlement row per named settlement  -- 244 rows, 244 settlements
+ok    world: no Unclaimed row carries faction 0  -- 0
+TIME world n=693 label_list 0.00 ms (0.00..0.19, n=7)
+TIME world n=693 auto_label_list 2.70 ms (2.67..3.15, n=7)
+TIME world n=693 labels_render_list 0.92 ms (0.92..1.05, n=7)
+TIME world n=693 label_manager_rows(columnar) 0.87 ms (0.85..1.09, n=7)
+synth: 4307 hand labels added in 69292 ms
+LM0 synth rows=5000 per_kind={ "continental": 2, "region": 10, "settlement": 244, "lake": 9, "landmark": 111, "range": 2, "river": 315, "hand": 4307 } claimed=3266 settlements_named=244 render_rows=4523 auto_rows=693 hand=4307
+ok    synth: every row has a key, keys unique  -- empty 0 unique 5000 of 5000
+ok    synth: category counts sum to the row count  -- 5000 vs 5000
+ok    synth: one settlement row per named settlement  -- 244 rows, 244 settlements
+ok    synth: no Unclaimed row carries faction 0  -- 0
+TIME synth n=5000 label_list 13.04 ms (12.93..14.47, n=7)
+TIME synth n=5000 auto_label_list 2.65 ms (2.64..2.80, n=7)
+TIME synth n=5000 labels_render_list 16.92 ms (16.77..18.13, n=7)
+TIME synth n=5000 label_manager_rows(columnar) 2.03 ms (2.02..2.91, n=7)
+ok    synth: the columnar read at 5000 rows is at most 40 ms (median of 7)  -- 2.03 ms (2.02..2.91, n=7)
+measure done, fails 0

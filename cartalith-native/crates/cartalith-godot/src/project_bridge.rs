@@ -1308,6 +1308,7 @@ fn label_to_dto(l: &cartalith_civ::labels::MapLabel) -> LabelDto {
         color: l.color.clone(),
         size_mode: label_size_mode_key(l.size_mode).to_string(),
         class: l.class.key().to_string(),
+        hidden: l.hidden,
     }
 }
 
@@ -1328,6 +1329,7 @@ fn label_from_dto(d: &LabelDto) -> cartalith_civ::labels::MapLabel {
         // Restored labels carry no candidate weight: hand-placed ones never had one, and an override's weight only ranked
         // the generated label it replaces, which the pass re-ranks on every run.
         weight: 0.0,
+        hidden: d.hidden,
     }
 }
 
@@ -1359,6 +1361,12 @@ struct LabelDto {
     /// contract every other field here ships on.
     #[serde(default)]
     class: String,
+    /// `LABEL_MANAGER_SCOPE.md` section 4.3 (Ruling JK, Q3): a hand-placed label the user hid
+    /// (`MapLabel::hidden`). Written only when `true`, so every save with no hidden label is byte-identical to one written
+    /// before the field existed, and absent on load reads as shown. Always `false` on an override's label (a generated
+    /// label hides through `AutoOverrideDto::hidden`), so it is never written there.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    hidden: bool,
 }
 
 /// `annotations/icons.json` — every icon in `IconEditor::icons`.
@@ -9330,6 +9338,25 @@ mod tests {
         let old: LabelsDoc = serde_json::from_str(r#"{"labels":[]}"#).unwrap();
         assert!(old.auto_overrides.is_empty());
         assert!(!serde_json::to_string(&old).unwrap().contains("auto_overrides"));
+    }
+
+    /// Protects: Ruling JK (`LABEL_MANAGER_SCOPE.md` 4.3, Q3): a hidden hand-placed label survives a save and a reopen, and
+    /// `hidden` is written only when true, so a `labels.json` written before the field existed (the literal below is the
+    /// pre-change writer's exact output for one hand label) opens with the label shown and re-serialises byte-identically.
+    /// MUTATION: dropping `skip_serializing_if` writes `"hidden":false` into every old document.
+    #[test]
+    fn a_hidden_hand_label_round_trips_and_an_old_labels_document_is_unchanged() {
+        let old = r#"{"labels":[{"x":12.5,"y":7.0,"name":"Ford","angle":0.0,"arc":0.0,"size":16.0,"font":null,"color":null,"size_mode":"zoom","class":"settlement"}]}"#;
+        let doc: LabelsDoc = serde_json::from_str(old).unwrap();
+        assert!(!label_from_dto(&doc.labels[0]).hidden, "absent reads as shown");
+        assert_eq!(serde_json::to_string(&doc).unwrap(), old, "an old document re-serialises byte-identically");
+        let mut lb = label_from_dto(&doc.labels[0]);
+        lb.hidden = true;
+        let hid = LabelsDoc { labels: vec![label_to_dto(&lb)], auto_overrides: vec![] };
+        let text = serde_json::to_string(&hid).unwrap();
+        assert!(text.contains(r#""hidden":true"#), "{text}");
+        let back: LabelsDoc = serde_json::from_str(&text).unwrap();
+        assert!(label_from_dto(&back.labels[0]).hidden);
     }
 
     /// Protects: SAVEFILE_COMPAT.md 13.2 -- an appearance document with no members, or with

@@ -1,0 +1,1115 @@
+extends AcceptDialog
+
+## Records ▸ Label manager… -- Ruling JK (owner, 2026-12-07), `LABEL_MANAGER_SCOPE.md` LM-2: every label on the map in one
+## window, grouped by type or by faction, with search, filters, multi-select and the verbs Locate / Edit / Hide-Show /
+## Reset (generated rows) / Delete (hand-placed rows), each with a bulk form that is one undo step. The target is the
+## mockup `design/label-manager-2026-12-07/label-manager.html`, desktop form: a filters column (208 px), the list, a footer
+## with the status line and Undo. The mockup's Done is the dialog's own button, which reads "Close" in every shell window
+## (`DccWidgets.phone_window`, hoisted to all forms). The style column (LM-3), the tablet and phone forms (LM-4) and placement (LM-5,
+## LM-6) are later milestones and are not drawn: a control that did nothing would be a lie.
+##
+## **What it holds.** Nothing of the world's: the rows are `WorldGen.label_manager_rows()` (columns, re-read after every
+## change, undo and world load), and every verb is an engine call (`label_manager_hide` / `_reset` / `_delete`, the Label
+## tool for Edit). The window keeps only its view: the filters, the grouping, the collapsed groups, the scroll and the
+## selection, **as row keys** (never as list indices, which a delete shifts; scope 4.3's hand-label identity rule).
+##
+## **The list is virtualised** (scope 4.7): the filtered, grouped rows are flattened once per change into `_flat` (group
+## headers and rows in one array, fixed row height, so a row's y is its index times the height), and a fixed pool of row
+## nodes (`_pool`, the visible count plus a margin, never more than `POOL_CAP`) is re-bound as the list scrolls. Nothing
+## here is built per label. A sticky copy of the current group's header sits over the top of the list.
+##
+## **What it must never do**: call `WorldGen` while `bridge.generating` (the bridge's forwarders answer empty then); delete
+## a generated row (Delete is offered on hand rows only; a mixed bulk delete reports the generated rows it left); hold a
+## list index across an engine call; draw a label or move the map other than through Locate.
+## Preloaded by `app.gd` (`LABEL_MANAGER_WINDOW`) rather than given a `class_name` (no `--import` pass: CLAUDE.md).
+
+const ContextWindow := preload("res://shell/context_window.gd")
+
+## The category vocabulary in group order: the engine's `kind_keys` (`LabelKind::ALL`) and the mockup's names, glyphs (ASCII,
+## so every bundled face draws them: `MISTAKES.md`, non-ASCII symbols) and inks (the mockup's `KINDS` table).
+const KIND_NAMES := {"continental": "Continent", "region": "Region", "settlement": "Settlement", "lake": "Lake",
+	"river": "River", "range": "Range", "landmark": "Landmark", "hand": "Hand-placed"}
+const KIND_GLYPHS := {"continental": "C", "region": "R", "settlement": "S", "lake": "L", "river": "~", "range": "^",
+	"landmark": "*", "hand": "H"}
+const KIND_INKS := {"continental": "#e0a34a", "region": "#c8cbcd", "settlement": "#a9adb0", "lake": "#6f9fb5",
+	"river": "#6f9fb5", "range": "#8d9296", "landmark": "#8d9296", "hand": "#e8ebec"}
+## `label_manager_rows`' `flags` bits (`label_bridge/manager.rs`).
+const FLAG_HIDDEN := 1
+const FLAG_EDITED := 2
+const FLAG_ON_LINE := 4
+const FLAG_CLAIMED := 8
+## The faction group of a row no faction holds: listed last under "Unclaimed" (scope 4.1), never as faction 0.
+const UNCLAIMED := -1
+## The kind code of a hand-placed row (`LabelKind::Hand`, last in `kind_keys`), read from the engine at refresh.
+var _hand_code := 7
+## Fixed row height (scope 4.7: 38 dp on the desktop, 48 dp at the touch floor); headers use the same pitch so a row's y is
+## its flat index times this. The mockup's `.row{min-height:38px}`.
+const ROW_H_DESKTOP := 38.0
+const ROW_H_TOUCH := 48.0
+## Rows bound beyond the visible count, so a scroll step never shows an unbound slot.
+const POOL_MARGIN := 4
+## The most row nodes the window ever holds (LM-2's bar: at most 60 at any scroll position).
+const POOL_CAP := 60
+## Locate raises the zoom (scope Q13) by the navpad's step until the name is drawn, at most this many steps; never lowers it.
+const LOCATE_MAX_STEPS := 12
+const LOCATE_ZOOM_STEP := 1.35
+
+var _host
+var _bridge: EngineBridge
+var _phone := false
+var _row_h := ROW_H_DESKTOP
+
+## The engine's columns (`label_manager_rows`), re-read by `refresh()`.
+var _keys := PackedStringArray()
+var _kind := PackedByteArray()
+var _text := PackedStringArray()
+var _x := PackedFloat64Array()
+var _y := PackedFloat64Array()
+var _flags := PackedByteArray()
+var _faction := PackedInt32Array()
+var _kind_keys := PackedStringArray()
+## Each row's name in lower case (the search reads it), and its group-order sort key.
+var _lower := PackedStringArray()
+## Faction id -> `{name, color}` from `get_factions()`; empty when the world has no factions (the Faction toggle hides).
+var _factions := {}
+## Row index by key, rebuilt with the columns, so a selection held as keys maps back without a scan.
+var _index_of := {}
+
+## The view (the only state the window keeps).
+var _query := ""
+var _group := "type"
+var _types_off := {}      ## kind code -> true for a type chip switched off (absent = on)
+var _facs_off := {}       ## faction id -> true for a faction chip switched off
+var _show_hidden := true
+var _only_edited := false
+var _only_hand := false
+var _sel := {}            ## row key -> true
+var _anchor := ""         ## the key a shift-click extends from
+var _collapsed := {}      ## group key -> true
+var _all_collapsed := false
+
+## The flattened view: a row index (int >= 0), or a header `{gk, title, n, rows: PackedInt32Array, color}`.
+var _flat: Array = []
+## For each `_flat` entry, the `_flat` index of the header it sits under.
+var _head_of := PackedInt32Array()
+var _shown_rows := 0
+
+## Widgets.
+var _sub: Label
+var _status: Label
+var _search: LineEdit
+var _group_type: Button
+var _group_fac: Button
+var _type_flow: HFlowContainer
+var _fac_sect: VBoxContainer
+var _fac_flow: HFlowContainer
+var _show_hidden_cb: CheckBox
+var _only_edited_cb: CheckBox
+var _only_hand_cb: CheckBox
+var _sel_all: CheckBox
+var _collapse_btn: Button
+var _count: Label
+var _bulk: HBoxContainer
+var _bulk_sel: Label
+var _b_hide: Button
+var _b_show: Button
+var _b_reset: Button
+var _b_delete: Button
+var _scroll: ScrollContainer
+var _canvas: Control
+var _empty: Label
+var _sticky: Control
+var _undo_btn: Button
+## The row node pool: each slot is a `Control` with a header box and a row box (`_make_slot`).
+var _pool: Array = []
+var _binding := false
+
+## Measured by `refresh()` and `_bind()` for the LM-2 probe's bars (ms, `Time.get_ticks_usec`): the last full read, flatten
+## and bind, and the last re-bind on scroll. Read-only for callers.
+var last_refresh_ms := 0.0
+var last_bind_ms := 0.0
+
+## One-time construction: stores the host and the bridge, sizes the window (the mockup's 1180 x 760, at least 1000 x 460:
+## the filters column plus the bulk bar's five buttons, measured: at 760 the bar, the count and Undo ran past the right edge), builds the header, the filters column,
+## the list column and the footer, and re-reads the rows when the labels change, a world loads or a generation finishes
+## while the window is open. Call once.
+func setup(host, bridge: EngineBridge) -> void:
+	_host = host
+	_bridge = bridge
+	title = "Label manager"
+	size = Vector2i(1180, 760)
+	min_size = Vector2i(1000, 460)
+	_phone = DccWidgets.phone_window(self, host)
+	_row_h = ROW_H_TOUCH if (_phone or DccTheme.is_tablet()) else ROW_H_DESKTOP
+	ContextWindow.make_context(self, host, false)
+	var outer := VBoxContainer.new()
+	outer.add_theme_constant_override("separation", 0)
+	add_child(outer)
+	_sub = DccTheme.mono_label("", "text_faint", DccTheme.FS_SMALL)
+	_sub.name = "LmSummary"
+	_sub.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	if _phone:
+		DccWidgets.phone_head(outer, "Label manager", "every label on the map")
+		DccWidgets.pad(outer, 14, 4, 14, 4).add_child(_sub)
+	else:
+		## The mockup's title bar: the tracked title, then the whole-world summary on the same line.
+		var head_row := HBoxContainer.new()
+		head_row.add_theme_constant_override("separation", 12)
+		DccWidgets.pad(outer, 12, 6, 12, 6).add_child(head_row)
+		head_row.add_child(DccTheme.mono_label("LABEL MANAGER", "text_bright", DccTheme.FS_HEADER, 2, true))
+		head_row.add_child(_sub)
+		outer.add_child(DccTheme.rule())
+	var body: BoxContainer = VBoxContainer.new() if _phone else HBoxContainer.new()
+	body.add_theme_constant_override("separation", 0)
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(body)
+	_build_filters(body)
+	if not _phone:
+		body.add_child(DccTheme.rule(true))
+	_build_list(body)
+	outer.add_child(DccTheme.rule())
+	var foot := HBoxContainer.new()
+	foot.add_theme_constant_override("separation", 8)
+	DccWidgets.pad(outer, 12, 6, 12, 6).add_child(foot)
+	_status = DccTheme.mono_label("Ready.", "text_dim", DccTheme.FS_SMALL)
+	_status.name = "LmStatus"
+	_status.clip_text = true
+	_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foot.add_child(_status)
+	_undo_btn = DccWidgets.action(foot, "Undo", _on_undo)
+	_undo_btn.name = "LmUndo"
+	bridge.annotations_edited.connect(func() -> void: if visible: refresh())
+	bridge.generation_finished.connect(func(_ok: bool) -> void: if visible: refresh())
+	bridge.world_loaded.connect(func() -> void:
+		_sel.clear()
+		if visible:
+			refresh())
+
+## Shows the window and reads the rows. Pops up centred unless the phone form already presents it.
+func open() -> void:
+	if not DccWidgets.phone_present(self, _host):
+		popup_centered()
+	if _phone:
+		_host.phone_fit(self, 1.0)
+	refresh()
+	_search.grab_focus()
+
+# ---------------------------------------------------------------------------- filters column
+
+## The filters column: Find, Group by, Type chips, Faction chips and the three Show toggles (the mockup's `.filtcol`).
+func _build_filters(parent: Control) -> void:
+	## The column scrolls on its own (the mockup's `.filtcol{overflow:auto}`): without it the chips' height sets the window's
+	## minimum and pushes the footer off a 900 px screen (measured in the first LM-2 run: the footer was clipped).
+	var fs := ScrollContainer.new()
+	fs.name = "LmFiltersScroll"
+	fs.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	if not _phone:
+		fs.custom_minimum_size.x = 208
+	else:
+		fs.custom_minimum_size.y = 220
+	parent.add_child(fs)
+	var col := VBoxContainer.new()
+	col.name = "LmFilters"
+	col.add_theme_constant_override("separation", 0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	fs.add_child(col)
+	var find := _sect(col, "Find")
+	_search = LineEdit.new()
+	_search.name = "LmSearch"
+	_search.placeholder_text = "Search names"
+	_search.clear_button_enabled = true
+	_search.text_changed.connect(func(t: String) -> void:
+		_query = t.strip_edges().to_lower()
+		_rebuild_view())
+	find.add_child(_search)
+	var grp := _sect(col, "Group by")
+	var seg := HBoxContainer.new()
+	seg.add_theme_constant_override("separation", 0)
+	grp.add_child(seg)
+	_group_type = DccWidgets.segment(seg, "Type", func() -> void: _set_group("type"))
+	_group_type.name = "LmGroupType"
+	_group_type.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_group_fac = DccWidgets.segment(seg, "Faction", func() -> void: _set_group("faction"))
+	_group_fac.name = "LmGroupFaction"
+	_group_fac.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var types := _sect(col, "Type")
+	_type_flow = HFlowContainer.new()
+	_type_flow.name = "LmTypeChips"
+	_type_flow.add_theme_constant_override("h_separation", 5)
+	_type_flow.add_theme_constant_override("v_separation", 5)
+	types.add_child(_type_flow)
+	_fac_sect = _sect(col, "Faction")
+	_fac_flow = HFlowContainer.new()
+	_fac_flow.name = "LmFactionChips"
+	_fac_flow.add_theme_constant_override("h_separation", 5)
+	_fac_flow.add_theme_constant_override("v_separation", 5)
+	_fac_sect.add_child(_fac_flow)
+	var show := _sect(col, "Show")
+	_show_hidden_cb = _check(show, "Hidden labels", true, func(on: bool) -> void:
+		_show_hidden = on
+		_rebuild_view())
+	_show_hidden_cb.name = "LmShowHidden"
+	_only_edited_cb = _check(show, "Edited only", false, func(on: bool) -> void:
+		_only_edited = on
+		_rebuild_view())
+	_only_edited_cb.name = "LmOnlyEdited"
+	_only_hand_cb = _check(show, "Hand-placed only", false, func(on: bool) -> void:
+		_only_hand = on
+		_rebuild_view())
+	_only_hand_cb.name = "LmOnlyHand"
+
+## One filters section: a faint tracked header over a padded body (the mockup's `.sect h3`); returns the body.
+func _sect(parent: Control, title_text: String) -> VBoxContainer:
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 6)
+	DccWidgets.pad(parent, 12, 10, 12, 10).add_child(v)
+	v.add_child(DccTheme.mono_label(title_text.to_upper(), "text_faint", DccTheme.FS_MICRO, 2, true))
+	return v
+
+## A check box with the window's text style; `on_toggle` receives the new state.
+func _check(parent: Control, text: String, on: bool, on_toggle: Callable) -> CheckBox:
+	var cb := CheckBox.new()
+	cb.text = text
+	cb.button_pressed = on
+	cb.focus_mode = Control.FOCUS_NONE
+	cb.add_theme_font_size_override("font_size", DccTheme.FS_BODY)
+	cb.add_theme_color_override("font_color", DccTheme.c("text_secondary"))
+	cb.toggled.connect(on_toggle)
+	_paint_box(cb)
+	parent.add_child(cb)
+	return cb
+
+## Paints `cb` as the mockup's square check box (`.chk`, 15 px: a hairline square, filled with the accent when checked) on
+## an empty ground. The theme's own CheckBox draws a field slab and no visible unchecked mark in this palette (measured in
+## the first LM-2 frames: the row boxes were empty slabs), and the shell's `DccWidgets.toggle` paints a switch, which the
+## mockup does not use for a row selection.
+## ponytail: the textures are drawn once with the palette of the moment; a theme flip while the window exists keeps the old
+## inks until the next open builds new slots (the window rebuilds nothing else on a flip either).
+static func _paint_box(cb: CheckBox) -> void:
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		cb.add_theme_stylebox_override(state, DccTheme.empty())
+	var off := _box_tex(false)
+	var on := _box_tex(true)
+	cb.add_theme_icon_override("unchecked", off)
+	cb.add_theme_icon_override("unchecked_disabled", off)
+	cb.add_theme_icon_override("checked", on)
+	cb.add_theme_icon_override("checked_disabled", on)
+	cb.add_theme_color_override("checkbox_checked_color", Color(1, 1, 1))
+	cb.add_theme_color_override("checkbox_unchecked_color", Color(1, 1, 1))
+
+## A 15 px square: a 1 px edge in the control-edge ink, filled with the accent and a dark centre mark when `on`.
+static func _box_tex(on: bool) -> ImageTexture:
+	const N := 15
+	var img := Image.create(N, N, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var edge: Color = DccTheme.c("accent") if on else DccTheme.c("text_faint")
+	for i in N:
+		for p in [[i, 0], [i, N - 1], [0, i], [N - 1, i]]:
+			img.set_pixel(p[0], p[1], edge)
+	if on:
+		img.fill_rect(Rect2i(1, 1, N - 2, N - 2), DccTheme.c("accent"))
+		img.fill_rect(Rect2i(5, 5, N - 10, N - 10), DccTheme.c("panel"))
+	return ImageTexture.create_from_image(img)
+
+## Switches the grouping (`"type"` or `"faction"`): the grouping only, never the filters or the selection (scope 4.2).
+func _set_group(g: String) -> void:
+	_group = g
+	_collapsed.clear()
+	_all_collapsed = false
+	_rebuild_view()
+
+## Refills the type and faction chips with their counts over the whole world, not the filtered view, so a chip never reads
+## 0 because of another chip (scope 4.2). The faction section is hidden when no row has a faction and the world has none
+## (risk 6: a map with no civilisation has no factions).
+func _fill_chips() -> void:
+	## Removed before freeing, so a new chip can take the old one's name now (a queued node still holds it until the frame
+	## ends, and Godot would rename the new one: the first LM-2 run found every chip renamed that way).
+	for flow in [_type_flow, _fac_flow]:
+		for c in (flow as Node).get_children():
+			flow.remove_child(c)
+			c.queue_free()
+	var per_kind := {}
+	var per_fac := {}
+	for i in _keys.size():
+		per_kind[_kind[i]] = int(per_kind.get(_kind[i], 0)) + 1
+		var f := _faction_of(i)
+		per_fac[f] = int(per_fac.get(f, 0)) + 1
+	for code in _kind_keys.size():
+		var k := String(_kind_keys[code])
+		var chip := _chip(_type_flow, String(KIND_NAMES.get(k, k)), int(per_kind.get(code, 0)), Color(String(KIND_INKS.get(k, "#8d9296"))),
+			not _types_off.has(code), func() -> void:
+				if _types_off.has(code):
+					_types_off.erase(code)
+				else:
+					_types_off[code] = true
+				_fill_chips()
+				_rebuild_view())
+		chip.name = "LmType_" + k
+	var any_claimed := per_fac.keys().any(func(f) -> bool: return int(f) != UNCLAIMED)
+	_fac_sect.get_parent().visible = any_claimed or not _factions.is_empty()
+	_group_fac.disabled = not _fac_sect.get_parent().visible
+	_group_fac.tooltip_text = "" if not _group_fac.disabled else "This world has no factions to group by."
+	var ids: Array = _factions.keys()
+	ids.sort()
+	ids.append(UNCLAIMED)
+	for f in ids:
+		var name_text := _faction_name(int(f))
+		var chip := _chip(_fac_flow, name_text, int(per_fac.get(f, 0)), _faction_color(int(f)), not _facs_off.has(f), func() -> void:
+			if _facs_off.has(f):
+				_facs_off.erase(f)
+			else:
+				_facs_off[f] = true
+			_fill_chips()
+			_rebuild_view())
+		chip.name = "LmFaction_%d" % int(f)
+
+## A filter chip: a dot in `dot`, the text and the count (the mockup's `.chip`); lit when `on`.
+func _chip(parent: Control, text: String, n: int, dot: Color, on: bool, on_press: Callable) -> Button:
+	var b := DccWidgets.chip(parent, "%s  %d" % [text, n], on_press, on, 8, 4)
+	b.icon = DccWidgets._round_dot(8, dot)
+	b.add_theme_font_override("font", DccTheme.mono(0))
+	b.add_theme_color_override("font_color", DccTheme.c("accent") if on else DccTheme.c("text_dim"))
+	b.tooltip_text = ("Hide " if on else "Show ") + text + " labels in the list."
+	return b
+
+# ---------------------------------------------------------------------------- list column
+
+## The list column: the list head (Select all shown, Collapse all, the count), the bulk bar (shown while anything is
+## selected) and the virtualised rows (the mockup's `.listcol`).
+func _build_list(parent: Control) -> void:
+	var col := VBoxContainer.new()
+	col.name = "LmList"
+	col.add_theme_constant_override("separation", 0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	parent.add_child(col)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", 8)
+	DccWidgets.pad(col, 12, 6, 12, 6).add_child(head)
+	_sel_all = _check(head, "Select all shown", false, func(on: bool) -> void:
+		for i in _visible_rows():
+			if on:
+				_sel[_keys[i]] = true
+			else:
+				_sel.erase(_keys[i])
+		_after_selection())
+	_sel_all.name = "LmSelectAll"
+	_collapse_btn = DccWidgets.action(head, "Collapse all", func() -> void:
+		_all_collapsed = not _all_collapsed
+		_collapsed.clear()
+		if _all_collapsed:
+			for e in _flat:
+				if e is Dictionary:
+					_collapsed[e["gk"]] = true
+		_collapse_btn.text = "Expand all" if _all_collapsed else "Collapse all"
+		_rebuild_view())
+	_collapse_btn.name = "LmCollapseAll"
+	head.add_child(DccTheme.spacer())
+	_count = DccTheme.mono_label("", "text_dim", DccTheme.FS_SMALL)
+	_count.name = "LmCount"
+	head.add_child(_count)
+	col.add_child(DccTheme.rule())
+	_bulk = HBoxContainer.new()
+	_bulk.name = "LmBulk"
+	_bulk.add_theme_constant_override("separation", 6)
+	## The mockup's `.bulk`: the accent wash behind the bar, 12 x 7 px padding.
+	var bulk_pad := PanelContainer.new()
+	var wash := StyleBoxFlat.new()
+	wash.bg_color = DccTheme.c("accent_wash")
+	wash.content_margin_left = 12
+	wash.content_margin_right = 12
+	wash.content_margin_top = 6
+	wash.content_margin_bottom = 6
+	bulk_pad.add_theme_stylebox_override("panel", wash)
+	col.add_child(bulk_pad)
+	bulk_pad.add_child(_bulk)
+	_bulk_sel = DccTheme.mono_label("", "accent", DccTheme.FS_SMALL)
+	_bulk_sel.name = "LmBulkCount"
+	_bulk_sel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_bulk.add_child(_bulk_sel)
+	_b_hide = DccWidgets.action(_bulk, "Hide", func() -> void: _hide(_selected_keys(), true))
+	_b_hide.name = "LmBulkHide"
+	_b_show = DccWidgets.action(_bulk, "Show", func() -> void: _hide(_selected_keys(), false))
+	_b_show.name = "LmBulkShow"
+	_b_reset = DccWidgets.action(_bulk, "Reset edits", func() -> void: _reset(_selected_keys()))
+	_b_reset.name = "LmBulkReset"
+	_b_reset.tooltip_text = "Generated labels: drop your edits and let the generator place them again."
+	_b_delete = DccWidgets.action(_bulk, "Delete hand-placed", func() -> void: _confirm_delete(_selected_keys()))
+	_b_delete.name = "LmBulkDelete"
+	_b_delete.tooltip_text = "Hand-placed labels only. Generated labels in the selection are left alone: hide or reset them."
+	var clear := DccWidgets.action(_bulk, "Clear", func() -> void:
+		_sel.clear()
+		_after_selection())
+	clear.name = "LmBulkClear"
+	_scroll = ScrollContainer.new()
+	_scroll.name = "LmScroll"
+	_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	col.add_child(_scroll)
+	_canvas = Control.new()
+	_canvas.name = "LmCanvas"
+	_canvas.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_canvas.mouse_filter = Control.MOUSE_FILTER_PASS
+	_scroll.add_child(_canvas)
+	_empty = DccTheme.label("", "text_faint", DccTheme.FS_BODY)
+	_empty.name = "LmEmpty"
+	_empty.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	_empty.position = Vector2(0, 30)
+	_canvas.add_child(_empty)
+	_sticky = _make_slot()
+	_sticky.name = "LmSticky"
+	_sticky.z_index = 1
+	_canvas.add_child(_sticky)
+	_scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: _bind())
+	_scroll.resized.connect(func() -> void: _bind())
+	_canvas.resized.connect(func() -> void: _bind())
+
+## One pooled slot: a fixed-height `Control` holding a group-header box and a row box, one of them visible. Built once;
+## `_bind_slot` fills it. Its children are named so a probe finds the verbs.
+func _make_slot() -> Control:
+	var slot := Control.new()
+	slot.custom_minimum_size.y = _row_h
+	slot.mouse_filter = Control.MOUSE_FILTER_STOP
+	slot.clip_contents = true
+	slot.set_meta("flat", -1)
+	var bg := Panel.new()
+	bg.name = "Bg"
+	bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(bg)
+	# The group header.
+	var hb := HBoxContainer.new()
+	hb.name = "Head"
+	hb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	hb.offset_left = 12
+	hb.offset_right = -12
+	hb.add_theme_constant_override("separation", 8)
+	hb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(hb)
+	var caret := DccTheme.mono_label("v", "text_faint", DccTheme.FS_TINY)
+	caret.name = "Caret"
+	caret.custom_minimum_size.x = 12
+	hb.add_child(caret)
+	var gsel := CheckBox.new()
+	gsel.name = "GroupSelect"
+	gsel.focus_mode = Control.FOCUS_NONE
+	gsel.tooltip_text = "Select the group"
+	_paint_box(gsel)
+	gsel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	gsel.pressed.connect(func() -> void: _on_group_select(slot))
+	hb.add_child(gsel)
+	var gname := DccTheme.mono_label("", "text_secondary", DccTheme.FS_TINY, 2, true)
+	gname.name = "GroupName"
+	gname.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hb.add_child(gname)
+	var gn := DccTheme.mono_label("", "text_faint", DccTheme.FS_SMALL)
+	gn.name = "GroupCount"
+	gn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hb.add_child(gn)
+	# The label row.
+	var rb := HBoxContainer.new()
+	rb.name = "Row"
+	rb.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	rb.offset_left = 12
+	rb.offset_right = -12
+	rb.add_theme_constant_override("separation", 8)
+	rb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(rb)
+	var sel := CheckBox.new()
+	sel.name = "Select"
+	_paint_box(sel)
+	sel.focus_mode = Control.FOCUS_NONE
+	sel.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	sel.pressed.connect(func() -> void: _on_row_check(slot))
+	rb.add_child(sel)
+	var glyph := DccTheme.mono_label("", "text_secondary", DccTheme.FS_TINY, 0, true)
+	glyph.name = "Glyph"
+	glyph.custom_minimum_size = Vector2(22, 22)
+	glyph.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	glyph.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	glyph.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	var gbox := StyleBoxFlat.new()
+	gbox.bg_color = Color(0, 0, 0, 0)
+	gbox.border_color = DccTheme.c("border")
+	gbox.set_border_width_all(1)
+	glyph.add_theme_stylebox_override("normal", gbox)
+	rb.add_child(glyph)
+	var main := VBoxContainer.new()
+	main.name = "Main"
+	main.add_theme_constant_override("separation", 0)
+	main.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	main.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	rb.add_child(main)
+	var line := HBoxContainer.new()
+	line.add_theme_constant_override("separation", 6)
+	line.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	main.add_child(line)
+	var nm := DccTheme.label("", "text_bright", DccTheme.FS_BODY)
+	nm.name = "Name"
+	nm.clip_text = true
+	nm.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	nm.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	nm.mouse_filter = Control.MOUSE_FILTER_PASS
+	line.add_child(nm)
+	for t in [["TagEdited", "EDITED", "accent"], ["TagLine", "ON A LINE", "water"]]:
+		var tag := DccTheme.mono_label(String(t[1]), String(t[2]), DccTheme.FS_MICRO, 1)
+		tag.name = String(t[0])
+		var tb := StyleBoxFlat.new()
+		tb.bg_color = Color(0, 0, 0, 0)
+		tb.border_color = DccTheme.c(String(t[2]))
+		tb.set_border_width_all(1)
+		tb.content_margin_left = 5
+		tb.content_margin_right = 5
+		tag.add_theme_stylebox_override("normal", tb)
+		tag.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(tag)
+	var meta := DccTheme.mono_label("", "text_faint", DccTheme.FS_SMALL)
+	meta.name = "Meta"
+	meta.clip_text = true
+	meta.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	main.add_child(meta)
+	var acts := HBoxContainer.new()
+	acts.name = "Acts"
+	acts.add_theme_constant_override("separation", 4)
+	acts.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	rb.add_child(acts)
+	for v in [["Locate", "locate"], ["Edit", "edit"], ["Hide", "hide"], ["Reset", "reset"], ["Delete", "delete"]]:
+		var verb := String(v[1])
+		var b := _small_button(acts, String(v[0]), func() -> void: _on_verb(slot, verb))
+		b.name = String(v[0])
+	slot.gui_input.connect(func(ev: InputEvent) -> void: _on_slot_input(slot, ev))
+	return slot
+
+## A row verb button: the shell's secondary button at the row's compact size (the mockup's `.acts .btn`, 26 px).
+func _small_button(parent: Control, text: String, on_press: Callable) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.focus_mode = Control.FOCUS_NONE
+	b.custom_minimum_size.y = 44.0 if _row_h >= ROW_H_TOUCH else 26.0
+	b.add_theme_font_size_override("font_size", DccTheme.FS_SMALL)
+	b.add_theme_color_override("font_color", DccTheme.c("text_secondary"))
+	b.add_theme_color_override("font_hover_color", DccTheme.c("accent"))
+	b.add_theme_color_override("font_disabled_color", DccTheme.c("text_ghost"))
+	for state in ["normal", "hover", "pressed", "disabled"]:
+		b.add_theme_stylebox_override(state, DccTheme.button_box(false, state, 8, 2))
+	b.pressed.connect(on_press)
+	parent.add_child(b)
+	return b
+
+# ---------------------------------------------------------------------------- data and view
+
+## Re-reads the rows from the engine and rebuilds the chips and the view; drops selected keys the world no longer holds.
+## Records `last_refresh_ms`. Never writes to the engine.
+func refresh() -> void:
+	var t0 := Time.get_ticks_usec()
+	var d: Dictionary = _bridge.label_manager_rows()
+	_keys = d.get("keys", PackedStringArray())
+	_kind = d.get("kind", PackedByteArray())
+	_text = d.get("text", PackedStringArray())
+	_x = d.get("x", PackedFloat64Array())
+	_y = d.get("y", PackedFloat64Array())
+	_flags = d.get("flags", PackedByteArray())
+	_faction = d.get("faction", PackedInt32Array())
+	_kind_keys = d.get("kind_keys", PackedStringArray())
+	_hand_code = maxi(_kind_keys.find("hand"), 0)
+	_lower = PackedStringArray()
+	_lower.resize(_keys.size())
+	_index_of = {}
+	for i in _keys.size():
+		_lower[i] = _text[i].to_lower()
+		_index_of[_keys[i]] = i
+	for k in _sel.keys():
+		if not _index_of.has(k):
+			_sel.erase(k)
+	_factions = {}
+	for f in _bridge.get_factions():
+		var fd: Dictionary = f
+		_factions[int(fd.get("id", 0))] = {"name": String(fd.get("name", "")),
+			"color": Color8(int(fd.get("color_r", 128)), int(fd.get("color_g", 128)), int(fd.get("color_b", 128)))}
+	_fill_chips()
+	_rebuild_view()
+	if d.is_empty():
+		_say("No labels to list: generate or open a world first." if not _bridge.generating else "The world is generating; the list fills when it finishes.")
+	last_refresh_ms = (Time.get_ticks_usec() - t0) / 1000.0
+
+## The faction group of row `i`: its faction id, or `UNCLAIMED` when no faction holds it (`FLAG_CLAIMED` clear).
+func _faction_of(i: int) -> int:
+	return _faction[i] if (_flags[i] & FLAG_CLAIMED) != 0 else UNCLAIMED
+
+## A faction's display name; "Unclaimed" for `UNCLAIMED`, and the id with its reason for a faction the roster does not list.
+func _faction_name(f: int) -> String:
+	if f == UNCLAIMED:
+		return "Unclaimed"
+	return String(_factions[f]["name"]) if _factions.has(f) else "Faction %d (not in the roster)" % f
+
+## A faction's swatch, the territory map's own (`get_factions`' `color_*`); a grey for Unclaimed.
+func _faction_color(f: int) -> Color:
+	return _factions[f]["color"] if _factions.has(f) else DccTheme.c("text_faint")
+
+## True when row `i` passes every filter (type, faction, the three Show toggles, the search).
+func _passes(i: int) -> bool:
+	if _types_off.has(int(_kind[i])) or _facs_off.has(_faction_of(i)):
+		return false
+	var fl := int(_flags[i])
+	if not _show_hidden and (fl & FLAG_HIDDEN) != 0:
+		return false
+	if _only_edited and (fl & FLAG_EDITED) == 0:
+		return false
+	if _only_hand and int(_kind[i]) != _hand_code:
+		return false
+	return _query == "" or _lower[i].contains(_query)
+
+## Re-flattens the filtered rows into groups (type order or faction id order, Unclaimed last), each sorted by name A to Z
+## (Q12's default), then re-binds the pool. O(n log n) per filter change, never per frame.
+func _rebuild_view() -> void:
+	var buckets := {}
+	_shown_rows = 0
+	for i in _keys.size():
+		if not _passes(i):
+			continue
+		_shown_rows += 1
+		var g: int = int(_kind[i]) if _group == "type" else _faction_of(i)
+		if not buckets.has(g):
+			buckets[g] = []
+		(buckets[g] as Array).append(i)
+	var order: Array = []
+	if _group == "type":
+		for code in _kind_keys.size():
+			order.append(code)
+	else:
+		var ids: Array = _factions.keys()
+		for g in buckets.keys():
+			if int(g) != UNCLAIMED and not ids.has(g):
+				ids.append(g)
+		ids.sort()
+		ids.append(UNCLAIMED)
+		order = ids
+	_flat = []
+	_head_of = PackedInt32Array()
+	for g in order:
+		if not buckets.has(g):
+			continue
+		var rows: Array = buckets[g]
+		rows.sort_custom(func(a: int, b: int) -> bool: return _lower[a] < _lower[b] if _lower[a] != _lower[b] else a < b)
+		var gk := "%s:%d" % [_group, int(g)]
+		var title_text: String
+		var color: Color
+		if _group == "type":
+			var k := String(_kind_keys[int(g)])
+			title_text = String(KIND_NAMES.get(k, k))
+			color = Color(String(KIND_INKS.get(k, "#8d9296")))
+		else:
+			title_text = _faction_name(int(g))
+			color = _faction_color(int(g))
+		var h := _flat.size()
+		_flat.append({"gk": gk, "title": title_text, "n": rows.size(), "rows": PackedInt32Array(rows), "color": color})
+		_head_of.append(h)
+		if not _collapsed.has(gk):
+			for i in rows:
+				_flat.append(i)
+				_head_of.append(h)
+	_canvas.custom_minimum_size.y = _flat.size() * _row_h
+	_empty.visible = _flat.is_empty()
+	_empty.text = "No label matches. Clear the search or switch a type back on." if not _keys.is_empty() else "No labels to list."
+	var hidden_n := 0
+	var edited_n := 0
+	for fl in _flags:
+		hidden_n += 1 if (fl & FLAG_HIDDEN) != 0 else 0
+		edited_n += 1 if (fl & FLAG_EDITED) != 0 else 0
+	_sub.text = "%d labels  |  %d hidden  |  %d edited" % [_keys.size(), hidden_n, edited_n]
+	_count.text = "%d of %d shown" % [_shown_rows, _keys.size()]
+	DccWidgets.set_segment_on(_group_type, _group == "type")
+	DccWidgets.set_segment_on(_group_fac, _group == "faction")
+	_after_selection()
+
+## Every row index the filters let through, in list order (collapsed groups included: "Select all shown" means the filter).
+func _visible_rows() -> PackedInt32Array:
+	var out := PackedInt32Array()
+	for e in _flat:
+		if e is Dictionary:
+			out.append_array(e["rows"])
+	return out
+
+## The selected keys, in list order where shown, as the engine calls take them.
+func _selected_keys() -> PackedStringArray:
+	var out := PackedStringArray()
+	for k in _sel.keys():
+		out.append(String(k))
+	return out
+
+## Updates everything that reads the selection (the bulk bar, Select all shown) and re-binds the rows.
+func _after_selection() -> void:
+	var n := _sel.size()
+	_bulk.get_parent().visible = n > 0
+	_bulk_sel.text = "%d selected" % n
+	var any_hand := false
+	var any_edited := false
+	for k in _sel.keys():
+		var i: int = _index_of.get(k, -1)
+		if i < 0:
+			continue
+		if int(_kind[i]) == _hand_code:
+			any_hand = true
+		elif (_flags[i] & FLAG_EDITED) != 0:
+			any_edited = true
+	_b_delete.disabled = not any_hand
+	_b_reset.disabled = not any_edited
+	var vis := _visible_rows()
+	var all_sel := vis.size() > 0
+	for i in vis:
+		if not _sel.has(_keys[i]):
+			all_sel = false
+			break
+	_sel_all.set_pressed_no_signal(all_sel)
+	_undo_btn.disabled = not _host.can_undo_any()
+	_undo_btn.tooltip_text = ("Undo: " + _host.undo_target_label()) if not _undo_btn.disabled else "Nothing to undo."
+	_bind()
+
+## Re-binds the pool to the rows under the scroll position: grows the pool to the visible count plus `POOL_MARGIN` (never
+## past `POOL_CAP`), places each slot at its flat index times the row height and fills it, and keeps the current group's
+## header stuck to the top. Records `last_bind_ms`.
+func _bind() -> void:
+	if _binding or _canvas == null:
+		return
+	_binding = true
+	var t0 := Time.get_ticks_usec()
+	var top := _scroll.scroll_vertical
+	var view_h := maxf(_scroll.size.y, _row_h)
+	var want := mini(int(ceil(view_h / _row_h)) + POOL_MARGIN, POOL_CAP)
+	while _pool.size() < want:
+		var s := _make_slot()
+		s.name = "LmSlot%d" % _pool.size()
+		_canvas.add_child(s)
+		_pool.append(s)
+	var first := int(floor(top / _row_h))
+	var w := _canvas.size.x
+	for j in _pool.size():
+		var slot: Control = _pool[j]
+		var fi := first + j
+		if fi >= _flat.size() or j >= want:
+			slot.visible = false
+			slot.set_meta("flat", -1)
+			continue
+		slot.visible = true
+		slot.position = Vector2(0, fi * _row_h)
+		slot.size = Vector2(w, _row_h)
+		_bind_slot(slot, fi)
+	var sticky_on := first < _flat.size() and not _flat.is_empty() and top > 0.0
+	_sticky.visible = sticky_on
+	if sticky_on:
+		_sticky.position = Vector2(0, top)
+		_sticky.size = Vector2(w, _row_h)
+		_bind_slot(_sticky, _head_of[first])
+	last_bind_ms = (Time.get_ticks_usec() - t0) / 1000.0
+	_binding = false
+
+## Fills one slot for flat entry `fi`: a group header (caret, tri-state select box, title, count) or a label row (select
+## box, category glyph, name, second line, tags, verbs). A hidden row stays listed, its name dimmed and its second
+## line ending "hidden" (a Godot `Label` has no strike-through, the mockup's `.row.hid .nm`). Delete shows on hand rows only, Reset on generated rows (enabled only when
+## the row has an override).
+func _bind_slot(slot: Control, fi: int) -> void:
+	slot.set_meta("flat", fi)
+	var e = _flat[fi]
+	var head: HBoxContainer = slot.get_node("Head")
+	var row: HBoxContainer = slot.get_node("Row")
+	var bg: Panel = slot.get_node("Bg")
+	if e is Dictionary:
+		head.visible = true
+		row.visible = false
+		bg.add_theme_stylebox_override("panel", DccTheme.flat(DccTheme.c("panel_alt")))
+		(head.get_node("Caret") as Label).text = ">" if _collapsed.has(e["gk"]) else "v"
+		var rows: PackedInt32Array = e["rows"]
+		var n_sel := 0
+		for i in rows:
+			if _sel.has(_keys[i]):
+				n_sel += 1
+		var gsel: CheckBox = head.get_node("GroupSelect")
+		gsel.set_pressed_no_signal(n_sel == rows.size() and rows.size() > 0)
+		gsel.modulate.a = 0.6 if (n_sel > 0 and n_sel < rows.size()) else 1.0
+		var gname: Label = head.get_node("GroupName")
+		gname.text = String(e["title"]).to_upper()
+		(head.get_node("GroupCount") as Label).text = str(int(e["n"]))
+		return
+	var i: int = e
+	head.visible = false
+	row.visible = true
+	var key := _keys[i]
+	var selected := _sel.has(key)
+	bg.add_theme_stylebox_override("panel", DccTheme.flat(DccTheme.c("accent_wash_2")) if selected else DccTheme.empty())
+	var kk := String(_kind_keys[int(_kind[i])])
+	var fl := int(_flags[i])
+	var hidden := (fl & FLAG_HIDDEN) != 0
+	(row.get_node("Select") as CheckBox).set_pressed_no_signal(selected)
+	var glyph: Label = row.get_node("Glyph")
+	glyph.text = String(KIND_GLYPHS.get(kk, "?"))
+	glyph.add_theme_color_override("font_color", Color(String(KIND_INKS.get(kk, "#8d9296"))))
+	var nm: Label = row.get_node("Main").get_child(0).get_node("Name")
+	nm.text = _text[i] if _text[i] != "" else "(unnamed)"
+	nm.add_theme_color_override("font_color", DccTheme.c("text_ghost") if hidden else DccTheme.c("text_bright"))
+	var line: Control = row.get_node("Main").get_child(0)
+	(line.get_node("TagEdited") as Control).visible = (fl & FLAG_EDITED) != 0
+	(line.get_node("TagLine") as Control).visible = (fl & FLAG_ON_LINE) != 0
+	(row.get_node("Main/Meta") as Label).text = "%s · %s%s" % [String(KIND_NAMES.get(kk, kk)), _faction_name(_faction_of(i)), " · hidden" if hidden else ""]
+	var acts: HBoxContainer = row.get_node("Acts")
+	var hand := int(_kind[i]) == _hand_code
+	(acts.get_node("Hide") as Button).text = "Show" if hidden else "Hide"
+	var reset: Button = acts.get_node("Reset")
+	reset.visible = not hand
+	reset.disabled = (fl & FLAG_EDITED) == 0
+	reset.tooltip_text = "Drop your edits; the generator places it again." if not reset.disabled else "Nothing to reset: this label is as the generator made it."
+	(acts.get_node("Delete") as Button).visible = hand
+
+# ---------------------------------------------------------------------------- input
+
+## A press on a row: a plain click selects it alone and remembers it as the shift anchor; Ctrl (Cmd) toggles it; Shift
+## extends from the anchor over the rows as listed. A press on a group header collapses or expands the group.
+func _on_slot_input(slot: Control, ev: InputEvent) -> void:
+	var mb := ev as InputEventMouseButton
+	if mb == null or not mb.pressed or mb.button_index != MOUSE_BUTTON_LEFT:
+		return
+	var fi: int = slot.get_meta("flat", -1)
+	if fi < 0 or fi >= _flat.size():
+		return
+	slot.accept_event()
+	var e = _flat[fi]
+	if e is Dictionary:
+		var gk: String = e["gk"]
+		if _collapsed.has(gk):
+			_collapsed.erase(gk)
+		else:
+			_collapsed[gk] = true
+		_rebuild_view()
+		return
+	var key := _keys[int(e)]
+	if mb.shift_pressed and _anchor != "" and _index_of.has(_anchor):
+		_extend_to(fi)
+	elif mb.ctrl_pressed or mb.meta_pressed:
+		_toggle(key)
+	else:
+		_sel.clear()
+		_sel[key] = true
+		_anchor = key
+	_after_selection()
+
+## The row's select box toggles its row (as a Ctrl-click does) and makes it the anchor.
+func _on_row_check(slot: Control) -> void:
+	var fi: int = slot.get_meta("flat", -1)
+	if fi < 0 or not (_flat[fi] is int):
+		return
+	_toggle(_keys[int(_flat[fi])])
+	_after_selection()
+
+## Adds or removes `key` from the selection and makes it the anchor.
+func _toggle(key: String) -> void:
+	if _sel.has(key):
+		_sel.erase(key)
+	else:
+		_sel[key] = true
+	_anchor = key
+
+## Selects every row listed between the anchor and flat entry `fi`, inclusive (headers skipped).
+func _extend_to(fi: int) -> void:
+	var a := -1
+	for j in _flat.size():
+		if _flat[j] is int and _keys[int(_flat[j])] == _anchor:
+			a = j
+			break
+	if a < 0:
+		return
+	for j in range(mini(a, fi), maxi(a, fi) + 1):
+		if _flat[j] is int:
+			_sel[_keys[int(_flat[j])]] = true
+
+## The group header's select box: selects the whole group, or clears it when every row of it is selected.
+func _on_group_select(slot: Control) -> void:
+	var fi: int = slot.get_meta("flat", -1)
+	if fi < 0 or not (_flat[fi] is Dictionary):
+		return
+	var rows: PackedInt32Array = _flat[fi]["rows"]
+	var all := true
+	for i in rows:
+		if not _sel.has(_keys[i]):
+			all = false
+			break
+	for i in rows:
+		if all:
+			_sel.erase(_keys[i])
+		else:
+			_sel[_keys[i]] = true
+	_after_selection()
+
+## A row verb: Locate, Edit, Hide (Show), Reset or Delete on that row alone.
+func _on_verb(slot: Control, verb: String) -> void:
+	var fi: int = slot.get_meta("flat", -1)
+	if fi < 0 or not (_flat[fi] is int):
+		return
+	var i: int = _flat[fi]
+	var key := _keys[i]
+	match verb:
+		"locate":
+			locate(key, false)
+		"edit":
+			locate(key, true)
+		"hide":
+			_hide(PackedStringArray([key]), (_flags[i] & FLAG_HIDDEN) == 0)
+		"reset":
+			_reset(PackedStringArray([key]))
+		"delete":
+			_confirm_delete(PackedStringArray([key]))
+
+# ---------------------------------------------------------------------------- verbs
+
+## Hide (`hidden` true) or Show the rows `keys`: one engine call, one undo step, whatever the count (scope 4.3).
+func _hide(keys: PackedStringArray, hidden: bool) -> void:
+	if keys.is_empty():
+		return
+	var n := _bridge.label_manager_hide(keys, hidden)
+	_redraw_map()
+	refresh()
+	if keys.size() == 1:
+		var i: int = _index_of.get(keys[0], -1)
+		var name_text := _text[i] if i >= 0 else ""
+		var gen := i >= 0 and int(_kind[i]) != _hand_code
+		_say(("Hidden: %s%s" % [name_text, " (a generated label stays listed so it can come back)" if gen else ""]) if hidden else "Shown: %s" % name_text)
+	else:
+		_say("%s %d labels as one step." % ["Hid" if hidden else "Showed", n])
+
+## Reset the generated rows among `keys` (drop their overrides): one undo step. Hand rows are not touched.
+func _reset(keys: PackedStringArray) -> void:
+	if keys.is_empty():
+		return
+	var n := _bridge.label_manager_reset(keys)
+	_redraw_map()
+	refresh()
+	if keys.size() == 1 and n == 1:
+		var i: int = _index_of.get(keys[0], -1)
+		_say("Reset: \"%s\" is where the generator puts it again." % (_text[i] if i >= 0 else ""))
+	else:
+		_say("Reset %d generated label%s as one step." % [n, "" if n == 1 else "s"])
+
+## Asks before deleting the hand-placed rows among `keys` (the confirm names any generated rows it will leave), then
+## deletes them as one undo step and clears the selection.
+func _confirm_delete(keys: PackedStringArray) -> void:
+	var hand := PackedStringArray()
+	for k in keys:
+		var i: int = _index_of.get(k, -1)
+		if i >= 0 and int(_kind[i]) == _hand_code:
+			hand.append(k)
+	if hand.is_empty():
+		_say("Nothing to delete: only hand-placed labels can be deleted. Hide or reset a generated one.", "warn")
+		return
+	var skip := keys.size() - hand.size()
+	var text: String
+	if hand.size() == 1:
+		text = "Delete \"%s\"? This removes it from the map; Undo brings it back." % _text[int(_index_of[hand[0]])]
+	else:
+		text = "Delete %d hand-placed labels? Undo brings them back as one step." % hand.size()
+	if skip > 0:
+		text += " The %d generated label%s in the selection %s left alone: use Hide or Reset for them." % [skip, "" if skip == 1 else "s", "is" if skip == 1 else "are"]
+	DccWidgets.confirm(self, "Delete hand-placed label" + ("" if hand.size() == 1 else "s"), text, "Delete",
+		func() -> void: delete_now(keys))
+
+## Deletes the hand-placed rows among `keys` without asking (the confirm's answer; a probe calls it after pressing the
+## confirm's button). One undo step; the selection is cleared, since every hand index after a delete may have moved.
+func delete_now(keys: PackedStringArray) -> Dictionary:
+	var r := _bridge.label_manager_delete(keys)
+	_redraw_map()
+	_sel.clear()
+	_anchor = ""
+	refresh()
+	var d := int(r.get("deleted", 0))
+	var s := int(r.get("skipped", 0))
+	_say("Deleted %d hand-placed label%s as one step.%s" % [d, "" if d == 1 else "s",
+		(" %d generated label%s left alone." % [s, "" if s == 1 else "s"]) if s > 0 else ""])
+	return r
+
+## Locate (`edit` false) or Edit (`edit` true) the row `key` (scope 4.3, Q13): arms the Label tool and hands it the label
+## (`CartographyWorkspace.select_label_for_manager`, which also opens the label's form for Edit), centres the map on it (a
+## river's name on its course), then raises the zoom, never lowers it, until the name is drawn, at most `LOCATE_MAX_STEPS`
+## navpad steps. A hidden row is centred and the status line says it is hidden. The window stays open (desktop).
+func locate(key: String, edit: bool) -> void:
+	var i: int = _index_of.get(key, -1)
+	if i < 0 or _host.viewport == null:
+		return
+	var ws = _carto_workspace()
+	if ws == null:
+		_say("Not done: the map's label tools are not built yet.", "warn")
+		return
+	_host.arm_tool("label")
+	ws.select_label_for_manager(key, edit)
+	var at := Vector2(_x[i], _y[i])
+	if _kind_keys[int(_kind[i])] == "river":
+		for r in _host.viewport.overlay.get("_river_label_rows"):
+			if String((r as Dictionary).get("key", "")) == key and r.get("bbox") is Rect2:
+				at = (r["bbox"] as Rect2).get_center()
+				break
+	## `move_view_to` centres a cell index (it adds the half cell); a label's x/y are already a point.
+	_host.viewport.move_view_to(at.x - 0.5, at.y - 0.5)
+	var hidden := (_flags[i] & FLAG_HIDDEN) != 0
+	if not hidden and int(_kind[i]) != _hand_code:
+		for _s in LOCATE_MAX_STEPS:
+			if not _host.viewport.overlay.undrawn_label_keys().has(key):
+				break
+			_host.viewport.zoom_step(LOCATE_ZOOM_STEP)
+			_host.viewport.move_view_to(at.x - 0.5, at.y - 0.5)
+	var name_text := _text[i]
+	if hidden:
+		_say("Located \"%s\": it is hidden, so it is not drawn. Show it to see it on the map." % name_text)
+	elif edit:
+		_say("Edit: the Label tool holds \"%s\"; its form is in the CARTO dock's Labels category." % name_text)
+	else:
+		_say("Located \"%s\" and selected it with the Label tool." % name_text)
+
+## Re-pulls the map's labels after a verb changed them (`ViewportHost.refresh_annotations`, what every other label editor
+## calls): the bridge's `annotations_edited` refreshes this list, not the map. Found by the LM-2 probe: a label hidden here
+## stayed drawn (and its rank stayed in the glow's count) until something else refreshed the map.
+func _redraw_map() -> void:
+	if _host.viewport != null:
+		_host.viewport.refresh_annotations()
+
+## The CARTO workspace (the Label tool's owner), or null before the shell built it.
+func _carto_workspace():
+	for ws in _host.get("_workspaces"):
+		if ws is CartographyWorkspace:
+			return ws
+	return null
+
+## The footer's Undo: the shell's own Undo (the same step Edit ▸ Undo takes), then a re-read.
+func _on_undo() -> void:
+	var what: String = _host.undo_target_label()
+	_host.undo_last()
+	refresh()
+	_say("Undid: " + what if what != "" else "Nothing to undo.")
+
+## Writes the status line, coloured by a theme token. The only place the window reports a result or a refusal.
+func _say(text: String, token: String = "text_dim") -> void:
+	_status.text = text
+	_status.add_theme_color_override("font_color", DccTheme.c(token))
+
+## Row count and pool size, for the LM-2 probe: `{rows, flat, pool, visible_slots}`.
+func probe_counts() -> Dictionary:
+	var vis := 0
+	for s in _pool:
+		if (s as Control).visible:
+			vis += 1
+	return {"rows": _keys.size(), "flat": _flat.size(), "pool": _pool.size(), "visible_slots": vis}
+
+## The slot currently bound to row `key`, or null when it is scrolled out of view (the probe clicks its verbs).
+func slot_for_key(key: String) -> Control:
+	for s in _pool:
+		var fi: int = (s as Control).get_meta("flat", -1)
+		if (s as Control).visible and fi >= 0 and fi < _flat.size() and _flat[fi] is int and _keys[int(_flat[fi])] == key:
+			return s
+	return null
+
+## Scrolls the list so row `key` is in view (the probe's "find a row"); false when the filters hide it or its group is
+## collapsed.
+func scroll_to_key(key: String) -> bool:
+	for j in _flat.size():
+		if _flat[j] is int and _keys[int(_flat[j])] == key:
+			_scroll.scroll_vertical = int(maxf(0.0, j * _row_h - _row_h))
+			_bind()
+			return true
+	return false

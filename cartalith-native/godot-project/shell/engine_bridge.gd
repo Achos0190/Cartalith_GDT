@@ -7646,6 +7646,44 @@ func auto_label_reset_all() -> int:
 	_annotations_edited()
 	return r
 
+## `LABEL_MANAGER_SCOPE.md` LM-1 (Ruling JK): every label the map can show, once each, as columns (`keys`, `kind`, `text`,
+## `x`, `y`, `flags`, `faction`, `kind_keys`, `count`; `WorldGen::label_manager_rows`). `{}` while generating or on an
+## older cdylib, which the Label manager shows as "no labels to list" with that reason.
+func label_manager_rows() -> Dictionary:
+	if generating or not _has("label_manager_rows"):
+		return {}
+	return world_gen.label_manager_rows()
+
+## LM-2: Hide (`hidden` true) or Show the manager rows `keys`, one undo step; how many changed. 0 while generating.
+func label_manager_hide(keys: PackedStringArray, hidden: bool) -> int:
+	if generating or not _has("label_manager_hide"):
+		return 0
+	mark_world_dirty()
+	var r: int = world_gen.label_manager_hide(keys, hidden)
+	_annotations_edited()
+	return r
+
+## LM-2: Reset the generated rows among `keys` (drops their overrides), one undo step; how many were reset.
+func label_manager_reset(keys: PackedStringArray) -> int:
+	if generating or not _has("label_manager_reset"):
+		return 0
+	mark_world_dirty()
+	var r: int = world_gen.label_manager_reset(keys)
+	_annotations_edited()
+	return r
+
+## LM-2: Delete the hand-placed rows among `keys`, one undo step: `{deleted, skipped}` (`skipped` the generated rows left
+## alone). `{}` while generating.
+func label_manager_delete(keys: PackedStringArray) -> Dictionary:
+	if generating or not _has("label_manager_delete"):
+		return {}
+	mark_world_dirty()
+	var r: Dictionary = world_gen.label_manager_delete(keys)
+	_annotations_edited()
+	if int(r.get("deleted", 0)) > 0:
+		annotations_removed.emit("label")
+	return r
+
 ## One hand-placed label's class key, or `""` out of range / on an older
 ## cdylib -- which the panel resolves to the design's own default class.
 ##

@@ -404,11 +404,17 @@ impl WorldGen {
     ///   `label_list()`, so an index from this list is not one of theirs; that
     ///   is why the flag is here rather than an index.
     ///
+    /// - `index` — on a hand-placed row only: its `label_list()` index (Ruling JK). A hidden hand label is not in this
+    ///   list, so the shell must read this rather than count the row's rank among the hand rows.
+    ///
     /// A hand-placed label keeps its own `color`, which is a user choice; a
     /// generated one carries its class's ink because it never had one.
     #[func]
     fn labels_render_list(&self) -> Array<VarDictionary> {
         let Some(bridge) = self.labels.as_ref() else { return Array::new() };
+        // Ruling JK: a hidden hand label is left out of the order, so a hand row's rank is no longer its `label_list()`
+        // index; each hand row carries its index (`index`), in the order `render_order_keyed` yields them.
+        let mut hand = bridge.shown_hand_indices();
         bridge
             .render_order_keyed()
             .map(|(key, lb, generated)| {
@@ -427,6 +433,8 @@ impl WorldGen {
                     // vanished under a heavier one after reopening).
                     d.set("edited", bridge.overrides.contains_key(&k));
                     d.set("key", k.as_str());
+                } else if let Some(i) = hand.next() {
+                    d.set("index", i as i64);
                 }
                 d
             })

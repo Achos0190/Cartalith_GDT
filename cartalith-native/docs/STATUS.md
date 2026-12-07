@@ -529,6 +529,31 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   `prepare_export` drops); now guarded, and those names fall back to their points in an export as before. Real input on desktop 1600x900, tablet 1700x1000 and phone 393x852
   (`tools/label_glow_drive.gd`, which replaces `tools/line_select_drive.gd`); five shell mutants killed. Evidence
   `docs/evidence/label-glow-2026-12-07/`.
+- **Label manager, LM-0 to LM-2 (Ruling JK, 2026-12-07).** Records ▸ Label manager… (also a button at the top of CARTO's
+  Labels category, and the command index) opens one window listing every label on the map, `shell/label_manager_window.gd`
+  against the mockup `design/label-manager-2026-12-07/label-manager.html` (desktop form; the style column is LM-3, the
+  tablet and phone forms LM-4). **Read model (LM-1):** `WorldGen::label_manager_rows` (`label_bridge/manager.rs`,
+  `LabelBridge::manager_rows`) gives columns `keys, kind, text, x, y, flags, faction`: eight categories (`LabelKind`:
+  continent, region, settlement, lake, river, range, landmark, hand-placed), one row per settlement (pins and generated rows
+  merged by `auto_key`), rivers from the line-label store, hand rows keyed `h:<index>`; the faction is a region's province
+  owner, else the plurality of territory along a river's course or under the anchor (`row_faction`), Unclaimed never faction
+  0. **Window (LM-2):** grouped by type or faction, search, type and faction chips with whole-world counts, Hidden / Edited /
+  Hand-placed filters, click, Ctrl- and Shift-click and group select boxes, a virtualised list (one flat array, fixed 38 px
+  rows, a pool of at most 60 nodes, a sticky group header), the verbs Locate / Edit / Hide-Show / Reset (generated) /
+  Delete (hand-placed, with a confirm that names any generated rows a mixed selection leaves) and their bulk forms, each one
+  undo step (`label_manager_hide` / `_reset` / `_delete` under `anno_scope`). Locate and Edit arm the Label tool, hand it
+  the label (`CartographyWorkspace.select_label_for_manager`, which pushes the selection glow), centre the map on it and
+  raise the zoom until it is drawn. **New saved field:** a hand label's `hidden` (`MapLabel::hidden`, written to
+  `labels.json` only when true, so an old save re-saves unchanged); a hidden hand label leaves the render list, the pick and
+  the reserved rectangles, and `labels_render_list` stamps each hand row's `index` (`hand_label_index_at` and the glow's
+  `_resolve_selected_label_rows` read it). **Measured** (`tools/lm_drive.gd`, desktop 1600 x 900, real input; evidence
+  `cartalith-native/docs/evidence/label-manager-lm0-lm2-2026-12-07/`): 5 000 rows open in 31.06 ms (30.72..31.66), a scroll
+  step re-binds in 1.47 ms (1.25..1.57), pool 21 nodes; Delete then one Undo restores the label; Hide and Reset keep
+  the generated row; a 200-row bulk Hide is one undo step; Locate leaves the label in view, selected and glowing; every chip
+  count equals the read model's; scroll and click select at the 1000 x 460 floor, 1180 x 760 and 1500 x 860; a hidden hand label leaves the map at once (each verb re-pulls the map's labels). LM-0's counts and timings
+  are in `LABEL_MANAGER_SCOPE.md` §6.1 (default world 693 rows, 244 settlements; the columnar read at 5 000 rows 2.03 ms).
+  Eleven Rust mutants and five probe mutants (bulk as one call per row, no centring, a 760 px floor, the glow counting by rank, no map re-pull) turned red; the line-label digests (desktop and phone, x1/x4/x16) are equal
+  before and after. Left: LM-3 to LM-6, and two LM-2 leftovers in `OUTSTANDING_WORK.md`.
 - **Lake names along their long axis, ridge names along their crest (the rest of Ruling IT item 2 and Ruling IU item 9,
   2026-12-06; same switch, `labels_follow_lines`).** A generated lake name is laid glyph by glyph along its lake's
   centre line: one-cell slices across the principal axis of the drawn lake's cells (the horizontal for a lake rounder
