@@ -498,6 +498,14 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   off the label digests equal `origin/main` (`60788c1d`) at x1, x4 and x16 on desktop and phone
   (`tools/line_labels_drive.gd`). Seven Rust and five shell mutants killed (`tools/river_names_mutants.py`). Evidence
   `docs/evidence/river-names-2026-12-06/`.
+- **Line name selection outline (2026-12-07).** A river, lake or ridge name laid along its line, selected with the Label
+  tool, draws a closed outline around its glyphs (a band half a label box either side of the glyph centres, turned with
+  each glyph, in the accent over a dark halo, 1.5 screen px; `map_overlay.gd` `_line_label_outline`,
+  `_draw_line_label_outline`, in the "top" layer, whose build key carries `_selected_line_key`). It shows only while the
+  Label tool is armed and the name is the selection (`CartographyWorkspace._auto_sel`'s setter and `_on_any_tool_armed`
+  push `set_selected_line_label`), is never exported (`prepare_export` clears it) and never saved. Generated point labels
+  draw no selection frame either (a hand-placed label shows its three handles); this outline is the only cue for a
+  line name. Moving a name along its line is still not built. Real input, New World defaults, x16 (`tools/line_select_drive.gd`).
 - **Lake names along their long axis, ridge names along their crest (the rest of Ruling IT item 2 and Ruling IU item 9,
   2026-12-06; same switch, `labels_follow_lines`).** A generated lake name is laid glyph by glyph along its lake's
   centre line: one-cell slices across the principal axis of the drawn lake's cells (the horizontal for a lake rounder

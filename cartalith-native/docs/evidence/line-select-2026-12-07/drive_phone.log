@@ -1,0 +1,39 @@
+completed 
+form phone canvas (450.0, 975.0) touch=true
+ok    boot: the worlds list shows + NEW WORLD
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+landmark run ok true placed 489
+ok    setup: labels_follow_lines is on with 328 river rows and 18 lines
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+river name 'River Nordvikfjord' picked at x16
+ok    setup: a river name is drawn in the reachable map
+ok    S4 no name is outlined before a selection
+ok    river S1 a tap on the name selects it  -- auto_sel 'water|River Nordvikfjord|1394.50|640.50' overlay 'water|River Nordvikfjord|1394.50|640.50' wanted 'water|River Nordvikfjord|1394.50|640.50'
+ok    river: the name is still drawn after the tap
+OUTLINE phone river: 60 % of the 37 outline vertices' pixels change when the outline goes, 0 % between two frames without it
+ok    river S2 the outline is on screen while selected (>= 40 % of its pixels change when it goes)  -- 0.60
+ok    river S2b ... and the ring is steady without it (the control: two frames, no change)  -- 0.00
+ok    river S3 Escape takes it away  -- overlay '' tool inspect
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+lake name 'Lake Lucnovcasiana' picked at x16
+ok    setup: a lake or ridge name laid along its line is drawn in the reachable map
+ok    lake S1 a tap on the name selects it  -- auto_sel 'water|Lake Lucnovcasiana|691.04|532.52' overlay 'water|Lake Lucnovcasiana|691.04|532.52' wanted 'water|Lake Lucnovcasiana|691.04|532.52'
+ok    lake: the name is still drawn after the tap
+OUTLINE phone lake: 68 % of the 37 outline vertices' pixels change when the outline goes, 0 % between two frames without it
+ok    lake S2 the outline is on screen while selected (>= 40 % of its pixels change when it goes)  -- 0.68
+ok    lake S2b ... and the ring is steady without it (the control: two frames, no change)  -- 0.00
+ok    lake S3 Escape takes it away  -- overlay '' tool inspect
+ok    phone: the domain tab reaches CARTO  -- CARTO
+ok    phone: CARTO's sheet offers the Label tool
+ok    phone: the sheet is dragged down to peek  -- peek
+ok    the Label tool is armed  -- label
+ok    S5 with nothing selected the top layer's build key carries nothing extra
+ok    S6 switch off: the line names are off (`_draw_river_labels` draws none, lakes and ridges are at their points) and none is outlined  -- on false, 0 lines, key ''
+line select drive (phone): 31 checks, 0 failure(s)

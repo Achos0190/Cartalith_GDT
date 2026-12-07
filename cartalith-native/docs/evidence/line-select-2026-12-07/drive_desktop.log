@@ -1,0 +1,37 @@
+completed 
+form desktop canvas (1600.0, 900.0) touch=false
+ok    boot: the welcome card shows Continue without a world
+ok    File > New world opens
+ok    New World offers its generate button
+ok    a world from New World's defaults exists  -- (2048, 1311)
+landmark run ok true placed 476
+ok    setup: labels_follow_lines is on with 309 river rows and 37 lines
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+river name 'Mirasaedell River' picked at x16
+ok    setup: a river name is drawn in the reachable map
+ok    S4 no name is outlined before a selection
+ok    river S1 a tap on the name selects it  -- auto_sel 'water|Mirasaedell River|997.50|570.50' overlay 'water|Mirasaedell River|997.50|570.50' wanted 'water|Mirasaedell River|997.50|570.50'
+ok    river: the name is still drawn after the tap
+OUTLINE desktop river: 100 % of the 35 outline vertices' pixels change when the outline goes, 0 % between two frames without it
+ok    river S2 the outline is on screen while selected (>= 40 % of its pixels change when it goes)  -- 1.00
+ok    river S2b ... and the ring is steady without it (the control: two frames, no change)  -- 0.00
+ok    river S3 Escape takes it away  -- overlay '' tool inspect
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+lake name 'Lake Valarccastra' picked at x16
+ok    setup: a lake or ridge name laid along its line is drawn in the reachable map
+ok    lake S1 a tap on the name selects it  -- auto_sel 'water|Lake Valarccastra|1583.45|781.87' overlay 'water|Lake Valarccastra|1583.45|781.87' wanted 'water|Lake Valarccastra|1583.45|781.87'
+ok    lake: the name is still drawn after the tap
+OUTLINE desktop lake: 81 % of the 35 outline vertices' pixels change when the outline goes, 0 % between two frames without it
+ok    lake S2 the outline is on screen while selected (>= 40 % of its pixels change when it goes)  -- 0.81
+ok    lake S2b ... and the ring is steady without it (the control: two frames, no change)  -- 0.00
+ok    lake S3 Escape takes it away  -- overlay '' tool inspect
+ok    the rail offers CARTO
+ok    CARTO's tool strip shows Label (L)
+ok    the Label tool is armed  -- label
+ok    S5 with nothing selected the top layer's build key carries nothing extra
+ok    S6 switch off: the line names are off (`_draw_river_labels` draws none, lakes and ridges are at their points) and none is outlined  -- on false, 0 lines, key ''
+line select drive (desktop): 29 checks, 0 failure(s)

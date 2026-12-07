@@ -297,8 +297,17 @@ var _label_drag_mode := DragMode.NONE
 var _label_drag_index := -1
 ## F3/F4: the generated label (its engine key) selected for editing, `""` for none. Mutually exclusive with a
 ## hand-placed selection; `_auto_drag` is true while the pointer is dragging it.
-var _auto_sel := ""
+var _auto_sel := "":
+	set(v):
+		_auto_sel = v
+		_push_line_sel(app != null and String(app.armed_tool) == "label")
 var _auto_drag := false
+
+## Tells the map which generated name to outline (`MapOverlay.set_selected_line_label`): the selected one while the Label tool
+## is armed, none otherwise. A name laid along a line has no handles and no point to mark, so the outline is its only cue.
+func _push_line_sel(armed: bool) -> void:
+	if app != null and app.viewport != null and app.viewport.overlay != null:
+		app.viewport.overlay.set_selected_line_label(_auto_sel if armed else "")
 var _label_drag_cx := 0.0   ## Grid-space label centre, `lb.x + 0.5` -- see
 	## `_begin_label_handle_drag()`'s own comment for why the +0.5 matters.
 var _label_drag_cy := 0.0
@@ -1315,6 +1324,7 @@ func _on_any_tool_armed(id: String) -> void:
 	if id != "icon":
 		bridge.icon_disarm()
 	app.viewport.overlay.label_tool_armed = id == "label"
+	_push_line_sel(id == "label")
 	## `05-right-dock-and-bars.md` §1.10/§1.9, GUI replacement stage 5.
 	## `rdMode4()`'s own fall-through: Label/Icon (rule 3) always win the
 	## right dock over Stops (rule 6), which is why the Anno calls sit inside

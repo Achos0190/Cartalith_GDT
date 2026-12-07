@@ -2773,6 +2773,70 @@ func _draw_river_labels(rect: Rect2) -> void:
 		var row: Dictionary = e["row"]
 		## As laid: the generated name, or the Label tool's rename.
 		_draw_glyph_run(row, String(e["text"]), e, label_inks({"color": String(row.get("color", "#6f9fb5")), "generated": true}))
+		if _selected_line_key != "" and String(row.get("key", "")) == _selected_line_key:
+			_draw_line_label_outline(e)
+
+## The generated name the Label tool has selected, by its row `key` (`CartographyWorkspace._auto_sel`), or `""`. Only a name
+## laid along a line (a river, lake or ridge name) reads it: it draws an outline around its glyphs while it matches. Part of
+## the "top" layer's build key (`_desired_key`), so a change rebuilds that layer. Never saved, never exported
+## (`prepare_export` clears it).
+var _selected_line_key := ""
+
+## Marks the generated name `key` as the Label tool's selection (`""` clears it) and rebuilds the top layer if it changed.
+## `CartographyWorkspace` pushes this whenever its selection or the armed tool changes; it passes `""` while another tool is
+## armed, so the outline shows only while the Label tool holds the name. Never edits a label.
+func set_selected_line_label(key: String) -> void:
+	if key == _selected_line_key:
+		return
+	_selected_line_key = key
+	if _layers.has("top") and is_inside_tree():
+		_refresh_layer("top", false)
+	queue_redraw()
+
+## The closed outline (local px) around one laid name: a band half a label box (`0.65` em, the box `_lay_follow_line` and
+## `_place_river_labels` reserve) either side of the glyph centres, turned with each glyph, its ends squared off a little
+## past the first and last glyph. `e` is `{glyphs [x, y, angle], font_px, lu}`. Empty for an empty run. Pure.
+func _line_label_outline(e: Dictionary) -> PackedVector2Array:
+	var g: PackedFloat64Array = e["glyphs"]
+	var n := g.size() / 3
+	var out := PackedVector2Array()
+	if n == 0:
+		return out
+	var h: float = float(e["lu"]) * float(e["font_px"]) * 0.65
+	var tops := PackedVector2Array()
+	var bots := PackedVector2Array()
+	for i in n:
+		var c := Vector2(g[3 * i], g[3 * i + 1])
+		var a: float = g[3 * i + 2]
+		var t := Vector2(cos(a), sin(a))
+		var nrm := Vector2(-t.y, t.x) * h
+		var ext := Vector2.ZERO
+		if i == 0:
+			ext = -t * h * 0.6
+		elif i == n - 1:
+			ext = t * h * 0.6
+		tops.append(c + nrm + ext)
+		bots.append(c - nrm + ext)
+		if n == 1:   ## a one-glyph name: both ends squared off
+			tops.append(c + nrm - ext - t * h * 0.6)
+			bots.append(c - nrm - ext - t * h * 0.6)
+	out.append_array(tops)
+	bots.reverse()
+	out.append_array(bots)
+	out.append(out[0])
+	return out
+
+## Draws `_line_label_outline(e)` in the accent over a dark halo, 1.5 screen px wide (`e["lu"]` turns screen px into local
+## px for a fixed-size name), the sample pin's two-pass ink so it reads on any terrain. Draws nothing in an export.
+func _draw_line_label_outline(e: Dictionary) -> void:
+	if _export_mode:
+		return
+	var pts := _line_label_outline(e)
+	if pts.size() < 3:
+		return
+	var lu: float = e["lu"]
+	_cv.draw_polyline(pts, DccTheme.c("bg"), 3.0 * lu, true)
+	_cv.draw_polyline(pts, DccTheme.c("accent"), 1.5 * lu, true)
 
 ## Draws one name laid glyph by glyph (`e`: `glyphs` [x, y, angle] in local px, `font_px`, `lu`), each glyph turned to its
 ## own angle and rasterised at its on-screen size like every other label (`_draw_labels`' `raster_px`/`sk`/`kk`
@@ -6156,6 +6220,9 @@ func _desired_key(name: String) -> Dictionary:
 			var rev: Array = _urban_revealed.keys()
 			rev.sort()
 			key["extra"] = rev
+		## The selected line name's outline is drawn in this layer, so a change of selection is a change of build.
+		"top":
+			key["extra"] = _selected_line_key
 	if CULLED_LAYERS.has(name):
 		var g := _visible_local.size * LAYER_GUARD_FRAC
 		key["guard"] = _visible_local.grow_individual(g.x, g.y, g.x, g.y)
@@ -8696,6 +8763,8 @@ func _draw_labels(rect: Rect2, interior: Rect2, from: int = 0, to: int = -1) -> 
 			halo_l.a *= fade_l
 			inks_l = [fill_l, halo_l]
 			_draw_glyph_run(lb, text, lb[LIVE_LINE_KEY], inks_l)
+			if _selected_line_key != "" and String(lb.get("key", "")) == _selected_line_key:
+				_draw_line_label_outline(lb[LIVE_LINE_KEY])
 			continue
 		var pos := _point_to_screen(Vector2(lb["x"], lb["y"]), rect)
 		if not interior.has_point(pos):
@@ -11507,6 +11576,7 @@ func copy_state_from(live: Control) -> void:
 ## draw them a second time.
 func prepare_export(gain: float, content: Dictionary) -> void:
 	_export_mode = true
+	_selected_line_key = ""
 	_sym_gain = gain
 	_way_scale *= gain
 	_camera_zoom = 1.0

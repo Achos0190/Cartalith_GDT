@@ -1,0 +1,8 @@
+Shell mutants of the scratch copy (exact-literal, restored after each run), tools/line_select_drive.gd on desktop, New World defaults, x16:
+no_outline     map_overlay.gd _draw_line_label_outline: `if _export_mode:` -> `if true:` (draws nothing)
+               KILLED: river S2 (33 % < 40 %), lake S2 (0 %)
+armed_ignored  cartography_workspace.gd _push_line_sel: `_auto_sel if armed else ""` -> `_auto_sel` (outline stays after Escape)
+               KILLED: lake S2, lake S3 (overlay key still set after Escape), S5, S6 (5 failures, 23 checks)
+Real runs (no mutant): desktop 29 checks 0 failures, phone 31 checks 0 failures (drive_desktop.log, drive_phone.log).
+Frames (opened and looked at): *_lake_selected.png / *_river_selected.png show the outline around the laid glyphs; *_deselected.png without.
+The scratch run used cartalith_godot.dll rebuilt from origin/main (no Rust change): `cargo build -p cartalith-godot` in the main checkout.
