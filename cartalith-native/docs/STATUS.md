@@ -843,6 +843,9 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   readout sits under the chip). Three literal mutants killed (readout drop phone-only, no clamp, rows never disabled). The old 200 % step of the drive is
   now 125 % (200 % no longer fits that window).
 - **Left.** `menu_visual_drive`'s px/unit mixing and a monitor at another scale on hardware stay in `OUTSTANDING_WORK.md`.
+### Two findings from the JF leftovers pass (2026-12-07)
+
+- **Built.** (1) Opening the September fixture on the phone showed "the saved substrate is incomplete: rasters/flow_discharge.f32, ... missing or damaged" in the toast and status line: true (the save has none of those rasters), but a list of file paths. `app.gd::_plain_open_warning` shows "this older save lacks the saved terrain data ..." (and "no territory or province map" for the claim and province grids) plus the remedy (the JF card's Update when it is offered, else Recompute civilisation); the raw warning stays whole in `last_open_warnings` and the Rust tests. Checked by `tools/open_warning_drive.gd`. (2) The HN-only offer branch was covered only by `offer_key_suffix`'s key test; `params_mapping.rs::a_save_lacking_only_the_town_switches_is_offered_only_those` now pins `rules_behind` for a synthetic save lacking only the three town switches (and HN's `civ.bank_sites` alone).
 
 ### Text size setting (2026-12-07)
 

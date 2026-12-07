@@ -5590,6 +5590,24 @@ func _restore_project_documents() -> PackedStringArray:
 			notes.append(st_note)
 	return notes
 
+## **Plain words for the first open warning** (Ruling JF leftovers, 2026-12-07). `project_open` reports what an
+## older save never wrote as a list of raster file paths: the September fixture raised "the saved substrate is
+## incomplete: rasters/flow_discharge.f32, rasters/plate_id.i32, ... missing or damaged -- ...", and the phone toast
+## showed it verbatim (the claim and province grids, `rasters/territory.i32` / `provinces.i32: absent`, are the same
+## kind). Those reports are TRUE (the files are missing; Ruling JF's Update regenerates them) and stay whole in
+## `bridge.last_open_warnings` and the Rust tests; only the sentence shown to the person changes. When JF's card is
+## about to be offered (`town_rules_offer` non-empty) the remedy it carries is named, otherwise the one the engine's
+## own text gave. Any other warning passes through untouched. Must never hide a warning: a rasters line becomes a
+## plainer sentence, never nothing.
+func _plain_open_warning(w: String) -> String:
+	var offered: bool = bridge.world_gen != null and bridge.world_gen.has_method("town_rules_offer") and not bridge.world_gen.town_rules_offer().is_empty()
+	if w.begins_with("the saved substrate is incomplete"):
+		return "this older save lacks the saved terrain data that journey planning, trade flows, military, town layouts and the faction economy need" + (" — Update to the new rules, offered next, regenerates it" if offered else " — regenerate the world to use them")
+	if w.begins_with("rasters/territory.i32: absent") or w.begins_with("rasters/provinces.i32: absent"):
+		return "this older save has no territory or province map" + (" — Update to the new rules, offered next, rebuilds it" if offered else " — Recompute civilisation rebuilds it")
+	return w
+
+
 ## Shared by the file-picker path above and `Data ▸ Recent worlds` / the
 ## Data manager window's own Import ▸ World Data route -- one place remembers
 ## `current_project_path` and updates the recent-projects list
@@ -5646,7 +5664,7 @@ func _load_project(path: String, warm_on_worker: bool = false) -> bool:
 				notes.insert(1, "%s%s" % [String(bridge.last_open_warnings[0]),
 					(" (+%d more import notes)" % (nw - 1)) if nw > 1 else ""])
 		elif not bridge.last_open_warnings.is_empty():
-			notes.insert(0, String(bridge.last_open_warnings[0]))
+			notes.insert(0, _plain_open_warning(String(bridge.last_open_warnings[0])))
 		if not notes.is_empty():
 			var line := "opened %s — %s" % [path.get_file(), " · ".join(notes)]
 			set_status("hint", line, "accent")

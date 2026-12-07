@@ -2174,6 +2174,23 @@ fn the_offer_lists_only_rules_the_save_predates_still_at_their_old_value() {
     assert_eq!(offer_for(&state).1, vec!["civ.border_friction", "civ.city_states"], "LOADS_WHEN_ABSENT order");
 }
 
+/// Protects the HN-only branch of the offer, which no real save reaches since Ruling JF (every real pre-HN save also
+/// predates `civ.border_friction` and the rest, so it gets JF's card): a synthetic save written with every rule
+/// EXCEPT the three town switches (Ruling HN's `civ.bank_sites`, Ruling HS's `urban_coastal_setback` and
+/// `urban_floodplain_setback`) is offered exactly those three, in `LOADS_WHEN_ABSENT` order (the setbacks first), and nothing from JF's
+/// list; one lacking only `civ.bank_sites` is offered only it (HN's own key, `offer_key_suffix`'s `""`). The three
+/// loaded values are the absent ones (off), so the rows would be offered; the literals are the keys themselves.
+#[test]
+fn a_save_lacking_only_the_town_switches_is_offered_only_those() {
+    let town = ["civ.bank_sites", "urban_coastal_setback", "urban_floodplain_setback"];
+    let state = old_save_without(&town);
+    let (p, behind) = offer_for(&state);
+    assert!(!p.civ.bank_sites && !p.urban_coastal_setback && !p.urban_floodplain_setback, "absent loads the old, off behaviour");
+    assert_eq!(behind, vec!["urban_coastal_setback", "urban_floodplain_setback", "civ.bank_sites"], "only the town switches, in `LOADS_WHEN_ABSENT` order (HS's two rows precede HN's), nothing beyond HN and HS");
+    let state = old_save_without(&["civ.bank_sites"]);
+    assert_eq!(offer_for(&state).1, vec!["civ.bank_sites"], "HN alone");
+}
+
 /// Protects Ruling JF's "in plain words": the old-world card names each offered rule by its `PARAMS` label
 /// (`get_param_info`), so every rule row of `LOADS_WHEN_ABSENT` must have a row in `PARAMS` with a non-empty label.
 #[test]
