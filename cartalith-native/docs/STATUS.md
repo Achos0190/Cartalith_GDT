@@ -154,7 +154,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   deltas readable at x16; short stubs hidden. River towns and the map share one smoothed river curve (RR-T1).
 - **Named features.** Rivers and other unnamed features get names in the world's naming style (`name_unnamed_kinds`).
 - **Open:** basin capture and the confluence knots (`DELTA_GEOMETRY_RESEARCH.md` §14.8),
-  RR milestones not built, the lake-balance re-measure (`OUTSTANDING_WORK.md`).
+  RR milestones not built, the shallow-pool cliff in the lake balance (`OUTSTANDING_WORK.md`; measured 2026-12-07, "Lake balance re-measured").
 - History: `archive/STATUS_2026-11-29.md` ("River combs resolved (Ruling EV)", "Lake water balance (Ruling ET)",
   "River realism (Ruling ES)", "Zoom-dependent river drawing (Ruling EN …)").
 
@@ -896,6 +896,30 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   experiment build, not committed) the far-port towns house fewer, not more: 483920 #0 at 2 048 12 038 -> 8 590,
   the owner's #0 at 384 18 086 -> 12 100, 483920 #5 and #6 at 384 23 223 -> 19 360 and 21 793 -> 18 106 (of 20 000).
   Same evidence folder (`noquay_vs_control.txt`, `port_edge_census.txt`).
+
+### Lake balance re-measured: the "removed share" figures, the owner's window, a shallow-pool cliff (2026-12-07)
+
+No generation or save change; one new ignored harness. Opened at the symbols: `cartalith_civ::lake_balance::{lake_pools,
+apply_lake_balance, RUNOFF_SHARE}`, `render::water_bodies_floored_balanced`, the four existing lake harnesses.
+- **The "93/65/65 vs 74-90 %" row was two measures on different inputs, not two implementations.** Its figures are in no
+  log (they first appear in audit C's row, 2026-11-12) and "removed share" was never defined, so the run is not
+  reproducible. `tests/lake_removed_share_measurement.rs` (ignored; asserts that its walk equals `apply_lake_balance`'s own
+  report cell for cell, two mutants killed) prints five readings per world and share. Inputs that differ: the harnesses'
+  1 200 km for 483920 and 912345 against the app's 40 075 km, GPU, basin routing (after 2026-11-13) and the share (1.0
+  against 0.58). Dried share of the rain-test lake cells on 246371: 58 % (basin routing off, share 1.0), 35 % (on), 73 %
+  (off, 0.58), 64 % (on, 0.58). The owner's 51203 window (cells 35..295 x 50..463, GPU on, 0.58) dries 311 of 334 rain-test
+  lake cells (**93 %**) and holds 2 394 others: 334 becomes 2 417. So "removed" says little: the window's lake area is 7x.
+- **A real cliff, not fixed.** The balanced cell must stand `LAKE_DEPTH` under the lowered level, a second margin. A shallow
+  non-spilling pool therefore flips from a full lake to a full playa: seed 51203, share 0.58, the 1 255-cell pool at
+  (252, 483) (inflow pays for 85 % of its area, deepest cell 2.05 `LAKE_DEPTH`) holds 0; the pool at (1913, 795)
+  (79 %, 1.75) holds 0. Non-spilling pools are paid for 1 452 cells and hold 42. Dropping the margin raises the lake total
+  by 23 % (51203), 53 % (246371), 20 % (912345 at 1 200 km), 19 % (483920 at 40 075 km) and 0 on two worlds, which would
+  break the owner's calibration of `RUNOFF_SHARE`; routed as an owner question (`OUTSTANDING_WORK.md`).
+- **Windowed** (`_rivercomb_probe.tscn`, release DLL of `cb01d5f4`, GPU on, relief view, x1 / x4 / x16 at four centres,
+  lake balance off against on): the balanced world has a chain of new lakes in the interior of the left continent, a
+  smooth x16 shore, and the cliff pool drawn as a pale playa with its river running through (`frames/*_d_*`). The probe's
+  read-back check fails on `tect.plates`, `tect.vel`, `volc.count` (World Structure rewrites them; not a lake fault).
+- **Evidence:** `cartalith-native/docs/evidence/lake-balance-2026-12-07/` (README with every number, tables, 12 frames).
 
 ### Ruling JJ: the PC follows Windows' display scale; Preferences > UI scale on the PC (2026-12-07)
 

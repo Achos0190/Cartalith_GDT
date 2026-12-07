@@ -1,0 +1,106 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards balanced)
+ERROR: Error loading GDExtension configuration file: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: parse_gdextension_file (core/extension/gdextension_library_loader.cpp:282)
+ERROR: GDExtension dynamic library not found: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: open_library (core/extension/gdextension.cpp:810)
+ERROR: Error loading extension: 'res://addons/godotsteam/godotsteam.gdextension'.
+   at: load_extensions (core/extension/gdextension_manager.cpp:333)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+[on_d] parameters: 124 from ../crates/cartalith-godot/tests/fixtures/owner_world_51203_params.txt, overrides {"basin_routing":true,"civ.merge_ways":true,"lake_balance":true,"rough_routing":true}
+Cartalith shell build 8e6e52ed634c
+ERROR: Couldn't open directory at path "C:/cw/lakebal_scratch/appdata/Godot/app_userdata/Cartalith Terrain Generator/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5389)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2848)
+[on_d]   OK   every parameter written as given (rejected [], clamped [])
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+[INFO wgpu_hal::vulkan::adapter] Found 3 cooperative matrix configurations supported by wgpu
+[WARN cartalith-gen] STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 5 s (generate running 5 s; engine stage 4 Tectonics; 16 rayon threads)
+[WARN cartalith-gen] STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 10 s (generate running 10 s; engine stage 4 Tectonics; 16 rayon threads)
+[WARN cartalith-gen] STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 15 s (generate running 15 s; engine stage 4 Tectonics; 16 rayon threads)
+[WARN cartalith-gen] STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 20 s (generate running 20 s; engine stage 5 Volcanism & impacts; 16 rayon threads)
+[INFO cartalith-gen] [generate +22.2 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 22.2 s)
+[INFO cartalith-gen] [generate +22.2 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +22.2 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +22.6 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.4 s)
+[INFO cartalith-gen] [generate +22.7 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.1 s)
+[INFO cartalith-gen] [generate +22.8 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.1 s)
+[INFO cartalith-gen] [generate +22.8 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.1 s)
+[INFO cartalith-gen] [generate +22.9 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.1 s)
+[INFO cartalith-gen] [generate +23.2 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 0.3 s)
+[INFO cartalith-gen] [generate +23.2 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.0 s)
+[INFO cartalith-gen] [generate +23.3 s] civ: trade balances (previous step 'civ: consolidate ways' took 0.1 s)
+[INFO cartalith-gen] [generate +23.3 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +23.6 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.3 s)
+[INFO cartalith-gen] [generate +23.9 s] civ: provinces (previous step 'civ: territory' took 0.3 s)
+[INFO cartalith-gen] [generate +23.9 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +23.9 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.0 s)
+[INFO cartalith-gen] [generate +23.9 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +23.9 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 23.9 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.4 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.4 s)
+[INFO cartalith-gen] [warm +1.1 s] warm: river network (previous step 'warm: valley shading' took 0.7 s)
+[INFO cartalith-gen] [warm +1.1 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +1.1 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +1.6 s] warm: river detail field (previous step 'warm: river colour field' took 0.5 s)
+[INFO cartalith-gen] [warm +2.1 s] warm: markers' table (settlement_points) (previous step 'warm: river detail field' took 0.5 s)
+[INFO cartalith-gen] [warm +2.1 s] markers: drawn water and setback fields (previous step 'warm: markers' table (settlement_points)' took 0.0 s)
+[INFO cartalith-gen] [warm +2.5 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.3 s)
+[INFO cartalith-gen] [warm +2.5 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +2.5 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] [warm +2.5 s] markers: table (every town's layout context) (previous step 'markers: bank index' took 0.0 s)
+[WARN cartalith-gen] STILL IN 'markers: table (every town's layout context)' for 3 s (warm running 5 s; engine stage 10 Resources & soils; 16 rayon threads)
+[WARN cartalith-gen] town tid 34 took 1.19 s in a batch of 48 (overrides 0.00 s, context 1.15 s, callback 0.04 s)
+[INFO cartalith-gen] warm finished in 6.2 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 48 built in 0.00 s (drawn river index 0.00 s, town water 0.00 s, origins 0.00 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 2362 ms on the main thread
+[on_d] generated seed 51203 2048x1024 40075 km in 33.2 s
+[on_d]   FAIL every parameter reads back as asked after the run (124 checked; differing ["tect.plates=16 (asked 36.0)", "tect.vel=1.2 (asked 1.8)", "volc.count=12 (asked 13.0)"])
+[on_d] settlements 48, roads 43, river mouths 2486, fan-eligible 231, delta fans 163
+[on_d]   whole  traced      total 112005.0  comb   0.6 % (longest  23.0)  straight   6.7 % (longest  21.0)
+[on_d]   whole  traced_lake total   1773.0  comb   0.0 % (longest   0.0)  straight   6.2 % (longest  14.1)
+[on_d]   whole  z4          total  11257.0  comb   0.1 % (longest  12.0)  straight  14.8 % (longest  15.5)
+[on_d]   whole  z16         total  33998.0  comb   0.2 % (longest  15.0)  straight  11.9 % (longest  18.7)
+[on_d]   whole  traced network under a drawn lake: 1773.0 of 112005.0 cells (1.6 %)
+[on_d]   window traced      total  10652.0  comb   0.7 % (longest  15.0)  straight   7.1 % (longest  20.0)
+[on_d]   window traced_lake total    493.0  comb   0.0 % (longest   0.0)  straight   7.2 % (longest  14.1)
+[on_d]   window z4          total   1383.0  comb   0.0 % (longest   0.0)  straight  17.1 % (longest  14.4)
+[on_d]   window z16         total   3080.0  comb   0.0 % (longest   0.0)  straight  14.4 % (longest  14.4)
+[on_d]   window traced network under a drawn lake: 493.0 of 10652.0 cells (4.6 %)
+[on_d] shore field in the window: 29566 water cells, 13 at the class clamp (0.0 %)
+[on_d]   OK   a balanced world's lakes are contoured by depth: 13 of 29566 water cells at the clamp
+[on_d]   OK   the world has traced rivers (positive control: an empty measure cannot pass)
+[on_d]   OK   rivers are drawn at zoom 4.0
+[on_d]   OK   rivers are drawn at zoom 16.0
+[on_d]   OK   the relief view is drawn
+[on_d]   OK   frame relief x4.0 grabbed
+[on_d]   frame relief zoom 4.00 (readout 400 %) saved
+[on_d]   OK   frame relief x16.0 grabbed
+[on_d]   frame relief zoom 16.00 (readout 1600 %) saved
+[on_d]   OK   the flow view is drawn
+[on_d]   OK   frame flow x4.0 grabbed
+[on_d]   frame flow zoom 4.00 (readout 400 %) saved
+[on_d]   OK   frame flow x16.0 grabbed
+[on_d]   frame flow zoom 16.00 (readout 1600 %) saved
+[on_d] RESULT on_d fail=1 checks=12
+WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 5 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)
+exit=1

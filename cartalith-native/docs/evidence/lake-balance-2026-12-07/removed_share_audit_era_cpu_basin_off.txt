@@ -1,0 +1,55 @@
+== h246371: seed 246371, 2048x1311, 40075 km, density 1.55, gpu false, basin_routing false, sea 0.4200, LAKE_DEPTH 0.004, generated in 8 s
+  whole map share 1.00: pools 400 | rain-test lake cells 46207, kept 19492, dried 26715 (58 %), flooded 6623 | lakes 247: vanish 36 (15 %), shrink-or-vanish 38 (15 %) | pool cells 66464, not held 40349 (61 %) | non-spilling pools 151 (38 % of pools, 85 % of pool cells, 85 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 32190 cells, the LAKE_DEPTH margin then holds 16216 (50 % of what was paid); 17 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 26115; without the second margin 42089 (+61 %); the rain test held 46207
+  whole map share 0.58: pools 400 | rain-test lake cells 46207, kept 12681, dried 33526 (73 %), flooded 4262 | lakes 247: vanish 69 (28 %), shrink-or-vanish 72 (29 %) | pool cells 66464, not held 49521 (75 %) | non-spilling pools 192 (48 % of pools, 85 % of pool cells, 86 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 18607 cells, the LAKE_DEPTH margin then holds 7224 (39 % of what was paid); 20 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 16943; without the second margin 28322 (+67 %); the rain test held 46207
+  share sweep, total lake cells shipped / without the second margin: k 0.30: 9303 / 18796 | k 0.35: 13482 / 20772 | k 0.40: 14240 / 22428 | k 0.45: 14989 / 24062 | k 0.50: 15717 / 25701 | k 0.55: 16457 / 27331 | k 0.58: 16943 / 28322 | k 0.70: 19281 / 32261 | k 1.00: 26115 / 42089
+== h483920: seed 483920, 1024x656, 1200 km, density 1, gpu false, basin_routing false, sea 0.4200, LAKE_DEPTH 0.004, generated in 3 s
+  whole map share 1.00: pools 77 | rain-test lake cells 5433, kept 5431, dried 2 (0 %), flooded 3665 | lakes 57: vanish 2 (4 %), shrink-or-vanish 2 (4 %) | pool cells 9186, not held 90 (1 %) | non-spilling pools 6 (8 % of pools, 1 % of pool cells, 0 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 29 cells, the LAKE_DEPTH margin then holds 4 (14 % of what was paid); 1 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 9096; without the second margin 9121 (+0 %); the rain test held 5433
+  whole map share 0.58: pools 77 | rain-test lake cells 5433, kept 5430, dried 3 (0 %), flooded 3656 | lakes 57: vanish 3 (5 %), shrink-or-vanish 3 (5 %) | pool cells 9186, not held 100 (1 %) | non-spilling pools 8 (10 % of pools, 1 % of pool cells, 0 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 19 cells, the LAKE_DEPTH margin then holds 0 (0 % of what was paid); 3 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 9086; without the second margin 9105 (+0 %); the rain test held 5433
+  share sweep, total lake cells shipped / without the second margin: k 0.30: 6318 / 7367 | k 0.35: 6951 / 7918 | k 0.40: 7535 / 8466 | k 0.45: 8124 / 9025 | k 0.50: 9083 / 9099 | k 0.55: 9083 / 9101 | k 0.58: 9086 / 9105 | k 0.70: 9087 / 9109 | k 1.00: 9096 / 9121
+== h912345: seed 912345, 1024x656, 1200 km, density 1, gpu false, basin_routing false, sea 0.4200, LAKE_DEPTH 0.004, generated in 2 s
+  whole map share 1.00: pools 43 | rain-test lake cells 15218, kept 15217, dried 1 (0 %), flooded 9534 | lakes 14: vanish 1 (7 %), shrink-or-vanish 1 (7 %) | pool cells 24864, not held 113 (0 %) | non-spilling pools 7 (16 % of pools, 0 % of pool cells, 0 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 11 cells, the LAKE_DEPTH margin then holds 5 (45 % of what was paid); 2 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 24751; without the second margin 24757 (+0 %); the rain test held 15218
+  whole map share 0.58: pools 43 | rain-test lake cells 15218, kept 6844, dried 8374 (55 %), flooded 6295 | lakes 14: vanish 2 (14 %), shrink-or-vanish 3 (21 %) | pool cells 24864, not held 11725 (47 %) | non-spilling pools 10 (23 % of pools, 86 % of pool cells, 83 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 13872 cells, the LAKE_DEPTH margin then holds 9636 (69 % of what was paid); 3 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 13139; without the second margin 17375 (+32 %); the rain test held 15218
+  share sweep, total lake cells shipped / without the second margin: k 0.30: 7611 / 10627 | k 0.35: 8327 / 11837 | k 0.40: 9158 / 13051 | k 0.45: 10208 / 14276 | k 0.50: 11359 / 15466 | k 0.55: 12449 / 16658 | k 0.58: 13139 / 17375 | k 0.70: 15372 / 20241 | k 1.00: 24751 / 24757
+== a483920: seed 483920, 1024x656, 40075 km, density 1, gpu false, basin_routing false, sea 0.4200, LAKE_DEPTH 0.004, generated in 2 s
+  whole map share 1.00: pools 72 | rain-test lake cells 6214, kept 5313, dried 901 (14 %), flooded 3144 | lakes 53: vanish 3 (6 %), shrink-or-vanish 4 (8 %) | pool cells 10055, not held 1598 (16 %) | non-spilling pools 10 (14 % of pools, 25 % of pool cells, 22 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 1668 cells, the LAKE_DEPTH margin then holds 882 (53 % of what was paid); 2 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 8457; without the second margin 9243 (+9 %); the rain test held 6214
+  whole map share 0.58: pools 72 | rain-test lake cells 6214, kept 3933, dried 2281 (37 %), flooded 2729 | lakes 53: vanish 5 (9 %), shrink-or-vanish 7 (13 %) | pool cells 10055, not held 3393 (34 %) | non-spilling pools 14 (19 % of pools, 34 % of pool cells, 37 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 1527 cells, the LAKE_DEPTH margin then holds 34 (2 % of what was paid); 4 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 6662; without the second margin 8155 (+22 %); the rain test held 6214
+  share sweep, total lake cells shipped / without the second margin: k 0.30: 6597 / 7396 | k 0.35: 6617 / 7530 | k 0.40: 6620 / 7661 | k 0.45: 6624 / 7797 | k 0.50: 6627 / 7935 | k 0.55: 6633 / 8073 | k 0.58: 6662 / 8155 | k 0.70: 7054 / 8475 | k 1.00: 8457 / 9243
+== a912345: seed 912345, 1024x656, 40075 km, density 1, gpu false, basin_routing false, sea 0.4200, LAKE_DEPTH 0.004, generated in 2 s
+  whole map share 1.00: pools 29 | rain-test lake cells 11746, kept 11744, dried 2 (0 %), flooded 5548 | lakes 23: vanish 2 (9 %), shrink-or-vanish 2 (9 %) | pool cells 17301, not held 9 (0 %) | non-spilling pools 4 (14 % of pools, 0 % of pool cells, 0 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 8 cells, the LAKE_DEPTH margin then holds 4 (50 % of what was paid); 1 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 17292; without the second margin 17296 (+0 %); the rain test held 11746
+  whole map share 0.58: pools 29 | rain-test lake cells 11746, kept 8124, dried 3622 (31 %), flooded 4691 | lakes 23: vanish 2 (9 %), shrink-or-vanish 3 (13 %) | pool cells 17301, not held 4486 (26 %) | non-spilling pools 7 (24 % of pools, 85 % of pool cells, 78 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 14532 cells, the LAKE_DEPTH margin then holds 10234 (70 % of what was paid); 3 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 12815; without the second margin 17113 (+34 %); the rain test held 11746
+  share sweep, total lake cells shipped / without the second margin: k 0.30: 6985 / 10142 | k 0.35: 7854 / 11393 | k 0.40: 8681 / 12629 | k 0.45: 9863 / 13873 | k 0.50: 10989 / 15124 | k 0.55: 12215 / 16368 | k 0.58: 12815 / 17113 | k 0.70: 17288 / 17293 | k 1.00: 17292 / 17296
+== o51203: seed 51203, 2048x1024, 40075 km, density 2.5, gpu false, basin_routing false, sea 0.5599, LAKE_DEPTH 0.004, generated in 28 s
+  whole map share 1.00: pools 151 | rain-test lake cells 2580, kept 2200, dried 380 (15 %), flooded 4876 | lakes 71: vanish 22 (31 %), shrink-or-vanish 23 (32 %) | pool cells 9804, not held 2728 (28 %) | non-spilling pools 57 (38 % of pools, 29 % of pool cells, 16 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 560 cells, the LAKE_DEPTH margin then holds 84 (15 % of what was paid); 17 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 7076; without the second margin 7552 (+7 %); the rain test held 2580
+  whole map share 0.58: pools 151 | rain-test lake cells 2580, kept 998, dried 1582 (61 %), flooded 2159 | lakes 71: vanish 29 (41 %), shrink-or-vanish 30 (42 %) | pool cells 9804, not held 6647 (68 %) | non-spilling pools 74 (49 % of pools, 68 % of pool cells, 62 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 3374 cells, the LAKE_DEPTH margin then holds 42 (1 % of what was paid); 18 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 3157; without the second margin 6489 (+106 %); the rain test held 2580
+  share sweep, total lake cells shipped / without the second margin: k 0.30: 2369 / 4587 | k 0.35: 2453 / 4971 | k 0.40: 2490 / 5341 | k 0.45: 2946 / 5676 | k 0.50: 2981 / 5994 | k 0.55: 3155 / 6313 | k 0.58: 3157 / 6489 | k 0.70: 5269 / 7059 | k 1.00: 7076 / 7552
+  owner window share 1.00: pools 16 | rain-test lake cells 312, kept 20, dried 292 (94 %), flooded 2526 | lakes 3: vanish 2 (67 %), shrink-or-vanish 3 (100 %) | pool cells 4506, not held 1960 (43 %) | non-spilling pools 6 (38 % of pools, 45 % of pool cells, 100 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 117 cells, the LAKE_DEPTH margin then holds 83 (71 % of what was paid); 0 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 2546; without the second margin 2580 (+1 %); the rain test held 312
+  owner window share 0.58: pools 16 | rain-test lake cells 312, kept 11, dried 301 (96 %), flooded 1168 | lakes 3: vanish 2 (67 %), shrink-or-vanish 3 (100 %) | pool cells 4506, not held 3327 (74 %) | non-spilling pools 10 (62 % of pools, 75 % of pool cells, 100 % of rain-test lake cells)
+    non-spilling pools: the inflow pays for 1205 cells, the LAKE_DEPTH margin then holds 41 (3 % of what was paid); 3 pools are paid for at least one cell and hold none
+    total balanced lake cells: shipped 1179; without the second margin 2343 (+99 %); the rain test held 312
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 60.09s
