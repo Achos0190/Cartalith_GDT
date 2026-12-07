@@ -1,0 +1,5 @@
+threads=16 reps=9
+routing 2048x1024 world=true: raised cells 73145; packed bit-identical=true packed+cond bit-identical=true
+  orig (tuple key, rem_euclid)        89.75 ms (88.96..91.19)
+  packed u64 key                      74.98 ms (74.15..76.47)
+  packed u64 key + cond wrap          70.96 ms (69.80..72.75)

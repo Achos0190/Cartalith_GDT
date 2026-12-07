@@ -1,0 +1,5 @@
+threads=16 reps=9
+dijkstra 2048x1024 world=true: reached 1738519; pair bit-identical=true pair+cond bit-identical=true
+  orig (SoA heap, swaps, % wrap)     300.56 ms (236.68..316.79)
+  pair heap, moving hole             301.35 ms (238.66..310.84)
+  pair heap + cond wrap              276.05 ms (226.63..286.97)

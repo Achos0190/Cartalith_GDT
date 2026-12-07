@@ -1,0 +1,5 @@
+threads=16 reps=9
+flood 2048x1024 world=true: cond bit-identical=true cond+branch-light-pop bit-identical=true
+  orig (two i64 % per neighbour)     234.88 ms (192.45..248.76)
+  cond (compare-and-add wrap)        199.29 ms (170.63..217.75)
+  cond + branch-light heap pop       166.63 ms (138.02..177.88)

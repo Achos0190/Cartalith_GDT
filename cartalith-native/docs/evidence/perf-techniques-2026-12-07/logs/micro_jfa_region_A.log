@@ -1,0 +1,4 @@
+threads=16 reps=5
+jfa 2048x1311: seeds 798170; aos bit-identical=true
+  orig (SoA sx, sy)                  311.05 ms (309.25..466.69)
+  aos  ([i32; 2] per cell)           327.32 ms (300.66..465.70)

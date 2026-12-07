@@ -1,0 +1,5 @@
+threads=16 reps=9
+blur 2048x1024 world=true pr=12: hcond bit-identical=true hcond+vblocked bit-identical=true
+  orig (box_h % wrap, box_v per column + serial scatter)    39.28 ms (38.69..41.78)
+  box_h compare-and-add wrap                               36.35 ms (36.16..37.29)
+  + box_v 16-column blocks, parallel copy-back              4.99 ms (4.72..5.20)
