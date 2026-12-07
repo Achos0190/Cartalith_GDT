@@ -108,6 +108,7 @@ None open.
 - 16k/32k: 32k not completed (commit limit); the unbroken-out 150 s of Tectonics; GPU at 32k (2 GiB limit). `PERFORMANCE_BENCHMARKS.md` §13.
 - Stream power on GPU: SP-G0 measure first. `GPU_STREAM_POWER_SCOPE.md`. **[after refactor]**
 - `build_water_bodies` on GPU (large, research). `GPU_LAYER_INTEGRATION_SCOPE.md`. **[after refactor]**
+- Ruling JP follow-ups (landed `0efea15e`, STATUS "Ruling JP landed"): the 6T and Pad 3 rerun of the speed-ups (the micro-bench for `aarch64-linux-android`, `PERFORMANCE_TECHNIQUES_RESEARCH.md` §8) and a `profiling` Cargo profile for a `samply` split of Tectonics. Device-run; the region gain (2 of 5 same-round pairs) wants an idle-machine rerun.
 - Tiled GPU compute beyond `gpu_warp`'s band split. `HARDWARE_ACCELERATION.md` §18.
 - Multi-GPU "Split tiles": nothing left to split since Ruling EZ item 3 moved the domain warp to the CPU; a mode needs a stage that splits. Was a disabled `Preferences ▸ Multi-GPU mode` radio until IA-3 (Q5; its id `ID_LIST_GPU_MODE + 1` stays reserved). `menus.gd::_build_gpu_mode_menu`.
 - Multi-GPU "Alternate frames": not built (only the 3D view could use it). Was a disabled radio until IA-3 (Q5; `ID_LIST_GPU_MODE + 2` reserved). `menus.gd::_build_gpu_mode_menu`.
