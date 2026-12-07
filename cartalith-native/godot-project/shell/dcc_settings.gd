@@ -1001,12 +1001,26 @@ static func set_pen_low_battery_chip(on: bool) -> void:
 ## `set_ui_scale()` is rejected, so a hand-edited file cannot set a factor no layout was checked at.
 const UI_SCALES: Array[float] = [1.0, 1.25, 1.5, 2.0]
 
-## The stored UI scale; unset or not one of `UI_SCALES` reads as 1.0. Read by `DccShell._ui_scale()` on
-## touch builds only: the PC gets no UI scale (MQ-4, Ruling DY), and the phone's unit ignores it (MQ-3 (a)).
+## The stored UI scale; unset or not one of `UI_SCALES` reads as 1.0. Read by `DccShell._ui_scale()`: on touch
+## builds always, on the PC only when `has_ui_scale()` (Ruling JJ; otherwise the PC follows Windows' scale). The
+## phone's unit ignores it (MQ-3 (a)).
 static func ui_scale() -> float:
 	_ensure_loaded()
 	var v := float(_cfg.get_value(_SEC_UI_SCALE, "scale", 1.0))
 	return v if UI_SCALES.has(v) else 1.0
+
+## Ruling JJ: true when the user chose a UI scale (one of `UI_SCALES` is stored). The PC follows Windows' display
+## scale while this is false; `ui_scale()`'s 1.0 for "unset" must never be read as a choice of 100 %.
+static func has_ui_scale() -> bool:
+	_ensure_loaded()
+	return UI_SCALES.has(float(_cfg.get_value(_SEC_UI_SCALE, "scale", 0.0)))
+
+## Ruling JJ: Preferences > UI scale > Follow Windows. Erases the stored choice and saves, so `has_ui_scale()` is false.
+static func clear_ui_scale() -> void:
+	_ensure_loaded()
+	if _cfg.has_section_key(_SEC_UI_SCALE, "scale"):
+		_cfg.erase_section_key(_SEC_UI_SCALE, "scale")
+		_save()
 
 ## Stores the UI scale and saves. A value outside `UI_SCALES` is ignored, not stored.
 static func set_ui_scale(v: float) -> void:

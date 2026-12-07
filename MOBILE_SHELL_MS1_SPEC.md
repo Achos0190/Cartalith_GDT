@@ -377,7 +377,7 @@ do after the build. `_unmount_composition()` is its inverse. A swap is: unmount,
 - `Preferences ▸ UI scale ▸ 100 % · 125 % · 150 % · 200 %`, a radio submenu built the way
   `menus.gd::_build_handedness_submenu()` builds Handedness. The proposal's Touch & gestures panel, where it ends up, is
   later work.
-- Touch builds only (MQ-4: the PC gets no UI scale, Ruling DY). On the phone, under MQ-3's default, the row is shown disabled with its reason: phones follow
+- Touch builds only (MQ-4: the PC gets no UI scale, Ruling DY). Superseded for the PC by Ruling JJ (2026-12-07): the PC follows Windows' display scale and offers the row with a Follow Windows choice. On the phone, under MQ-3's default, the row is shown disabled with its reason: phones follow
   Android's Display size until the phone layout reflows below 412 dp.
 - Changing it re-runs `classify()` and re-applies the unit. Since Ruling EM a scale can no longer cross the phone/tablet line (§2.2): the class reads the density alone.
 - Probes use a `--ui-scale S` user argument, which overrides the setting for the run without writing it.

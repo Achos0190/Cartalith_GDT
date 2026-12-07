@@ -233,11 +233,12 @@ const ID_PREF_CLEAR_CACHES := 59  ## Preferences ▸ Clear caches….
 ## (`ID_TABLET_TOGGLE_THEME`'s own note above), already spoken for by a live
 ## row rather than sitting open.
 const ID_PREF_HAND_LEFT := 717
-## MS-1 S5: Preferences ▸ UI scale ▸ 100 % · 125 % · 150 % · 200 % (touch builds only). 930-933 were free.
+## MS-1 S5: Preferences ▸ UI scale ▸ 100 % · 125 % · 150 % · 200 % (touch builds, and the PC since Ruling JJ). 930-933 were free.
 const ID_PREF_UI_SCALE_100 := 930
 const ID_PREF_UI_SCALE_125 := 931
 const ID_PREF_UI_SCALE_150 := 932
 const ID_PREF_UI_SCALE_200 := 933
+const ID_PREF_UI_SCALE_OS := 937  ## Ruling JJ: Preferences ▸ UI scale ▸ Follow Windows (the PC only; 934-936 were taken).
 ## Preferences ▸ Text size (owner request 2026-12-07): five radio rows 952-956, one per `DccSettings.TEXT_SIZES` entry, in order;
 ## free by grep of `shell/` (950-951 are the stylus rows, 960+ the pen link).
 const ID_PREF_TEXT_SIZE_FIRST := 952
@@ -655,7 +656,7 @@ var _edge_sliders_pref_row := -1   ## `Preferences ▸ Brush edge sliders (table
 var _trace_popup: PopupMenu   ## `Preferences ▸ Diagnostic trace` (TR-4)
 var _popout_pref_row := -1   ## `Preferences ▸ Open panels in their own window` row index (PW-1), -1 where absent
 var _text_size_popup: PopupMenu  ## `Preferences ▸ Text size` (every form).
-var _ui_scale_popup: PopupMenu  ## MS-1 S5: `Preferences ▸ UI scale` (touch builds only).
+var _ui_scale_popup: PopupMenu  ## MS-1 S5: `Preferences ▸ UI scale` (touch, and the PC since Ruling JJ; null on the phone's disabled row).
 var _stylus_popup: PopupMenu   ## `Preferences ▸ Stylus` (SH-3): the stylus input preferences, per install.
 var _penlink_popup: PopupMenu  ## Preferences > Stylus > Pen link (Ruling EK): the Stylo 2 BLE link's settings.
 var _pen_kind_popups: Dictionary = {}  ## "tap_<kind>" / "slide_<kind>" -> that kind's action PopupMenu.
@@ -4550,8 +4551,8 @@ func _on_stylus_choice(id: int) -> void:
 const _UI_SCALE_IDS := {930: 1.0, 931: 1.25, 932: 1.5, 933: 2.0}
 
 ## `Preferences ▸ UI scale` (MS-1 S5, `MOBILE_SHELL_MS1_SPEC.md` §3.6): a four-item radio submenu built the
-## way Handedness is. **Touch builds only**: the PC gets no UI scale (MQ-4, Ruling DY), so on a pointer
-## build nothing is added and the PC's Preferences is unchanged (B9). **On the phone the row is drawn
+## way Handedness is. It was touch builds only until Ruling JJ (below; MQ-4's "the PC gets no UI scale" is
+## superseded for the desktop). **On the phone the row is drawn
 ## disabled with its reason** (MQ-3 (a)): phones follow Android's Display size until the phone layout
 ## reflows below 412 dp (MS-2 to MS-6). On the tablet a choice is stored and re-runs the shell's class
 ## question and unit (`DccShell.ui_scale_changed()`).
@@ -4564,9 +4565,11 @@ const _UI_SCALE_IDS := {930: 1.0, 931: 1.25, 932: 1.5, 933: 2.0}
 ## choice re-runs the class question exactly as on the tablet (`ui_scale_changed()`), so 100 % crosses back
 ## to the tablet shell when the screen's density says it is one. At 100 % on a real phone the row stays
 ## disabled, unchanged. Never hide or disable the only control that can undo a stored setting.
+##
+## **Ruling JJ (owner, 2026-12-07) brings the row to the PC**, with a first radio choice, "Follow Windows (N %)",
+## ticked while no scale is stored: the PC then renders at Windows' display scale (`DccShell._os_ui_scale()`), and a
+## stored percentage overrides it. Applied live on the PC (`DccShell._desktop_unit_changed()`); no class can change.
 func _build_ui_scale_submenu(p: PopupMenu) -> void:
-	if not DccTheme.is_touch():
-		return
 	if DccTheme.is_phone() and is_equal_approx(DccSettings.ui_scale(), 1.0):
 		p.add_item("UI scale", ID_PREF_UI_SCALE_100)
 		var idx := p.item_count - 1
@@ -4575,12 +4578,15 @@ func _build_ui_scale_submenu(p: PopupMenu) -> void:
 		return
 	_ui_scale_popup = PopupMenu.new()
 	_ui_scale_popup.name = "UiScaleChoice"
+	if not DccTheme.is_touch():
+		_ui_scale_popup.add_radio_check_item("Follow Windows", ID_PREF_UI_SCALE_OS)
 	_ui_scale_popup.add_radio_check_item("100 %", ID_PREF_UI_SCALE_100)
 	_ui_scale_popup.add_radio_check_item("125 %", ID_PREF_UI_SCALE_125)
 	_ui_scale_popup.add_radio_check_item("150 %", ID_PREF_UI_SCALE_150)
 	_ui_scale_popup.add_radio_check_item("200 %", ID_PREF_UI_SCALE_200)
-	for i in 4:
-		_ui_scale_popup.set_item_tooltip(i, "Scales the whole interface. Stored on this device, never in a world. At 100 % a screen of 900 dp or more of shortest width uses the tablet layout.")
+	for i in _ui_scale_popup.item_count:
+		_ui_scale_popup.set_item_tooltip(i, "Scales the whole interface. Stored on this device, never in a world. At 100 % a screen of 900 dp or more of shortest width uses the tablet layout." if DccTheme.is_touch()
+			else "Scales the whole interface. Follow Windows uses the display scale set in Windows for this screen; a percentage chosen here overrides it. Stored on this computer, never in a world.")
 	_refresh_ui_scale_menu()
 	_ui_scale_popup.id_pressed.connect(_on_ui_scale_choice)
 	_shell.style_popup(_ui_scale_popup)
@@ -4665,18 +4671,32 @@ func _on_text_size_choice(id: int) -> void:
 	if _shell != null and _shell.has_method("apply_text_size"):
 		_shell.apply_text_size()
 
-## Ticks Preferences ▸ UI scale from `DccSettings.ui_scale()`. Reads settings only.
+## Ticks Preferences ▸ UI scale from `DccSettings.ui_scale()`. Reads settings only. On the PC (Ruling JJ) "Follow
+## Windows" is ticked while nothing is stored, and its label carries the scale Windows reports now; a percentage row is
+## ticked only for a stored choice, never for the 1.0 that `ui_scale()` answers when unset.
 func _refresh_ui_scale_menu() -> void:
+	if _ui_scale_popup == null:   ## not built: the phone's disabled row
+		return
+	var follow := not DccTheme.is_touch() and not DccSettings.has_ui_scale()
 	var v := DccSettings.ui_scale()
 	for i in _ui_scale_popup.item_count:
-		_ui_scale_popup.set_item_checked(i, is_equal_approx(float(_UI_SCALE_IDS[_ui_scale_popup.get_item_id(i)]), v))
+		var id := _ui_scale_popup.get_item_id(i)
+		if id == ID_PREF_UI_SCALE_OS:
+			_ui_scale_popup.set_item_checked(i, follow)
+			if _shell != null and _shell.has_method("_os_ui_scale"):
+				_ui_scale_popup.set_item_text(i, "Follow Windows (%d %%)" % roundi(float(_shell._os_ui_scale()) * 100.0))
+		else:
+			_ui_scale_popup.set_item_checked(i, not follow and is_equal_approx(float(_UI_SCALE_IDS[id]), v))
 
 ## Serves Preferences ▸ UI scale: stores the scale, re-ticks, and asks the shell to re-apply its unit. An
 ## unknown id is ignored.
 func _on_ui_scale_choice(id: int) -> void:
-	if not _UI_SCALE_IDS.has(id):
+	if id == ID_PREF_UI_SCALE_OS:
+		DccSettings.clear_ui_scale()
+	elif not _UI_SCALE_IDS.has(id):
 		return
-	DccSettings.set_ui_scale(float(_UI_SCALE_IDS[id]))
+	else:
+		DccSettings.set_ui_scale(float(_UI_SCALE_IDS[id]))
 	_refresh_ui_scale_menu()
 	if _shell != null and _shell.has_method("ui_scale_changed"):
 		_shell.ui_scale_changed()
@@ -6717,6 +6737,10 @@ func _reset_settings() -> void:
 				_refresh_text_size_menu()
 				if _shell != null and _shell.has_method("apply_text_size"):
 					_shell.apply_text_size()
+				## Ruling JJ: the reset erased any stored UI scale, so the PC follows Windows again, at once.
+				_refresh_ui_scale_menu()
+				if not DccTheme.is_touch() and _shell != null and _shell.has_method("ui_scale_changed"):
+					_shell.ui_scale_changed()
 				_host.set_status("hint", "settings reset to defaults -- the old file is at %s" % String(r.get("backup", "")), "text_dim")
 			else:
 				_host.set_status("hint", "settings were not reset: %s" % String(r.get("error", "unknown")), "text_dim"))

@@ -231,7 +231,7 @@ map looks). The menus are File, Edit, Assets, Records, Story, Preferences, Windo
   rebound, and Help has a gesture reference. *Shortcuts: desktop; the rest: all.*
 - **Panels in their own windows**, for a second monitor (Preferences ▸ Open panels in their own window). *Desktop only;
   off by default.*
-- **Theme** (dark, light or follow the system), **units**, **UI scale** (100-200 %), **handedness** on touch forms,
+- **Theme** (dark, light or follow the system), **units**, **UI scale** (100-200 %; on the PC it follows Windows' display scale until a percentage is chosen), **handedness** on touch forms,
   saved layouts and session mode (Window menu). *All.*
 - **Undo** with an undo history window and a memory budget you can set. *All.*
 

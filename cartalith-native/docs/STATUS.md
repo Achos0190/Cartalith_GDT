@@ -799,6 +799,33 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### Ruling JJ: the PC follows Windows' display scale; Preferences > UI scale on the PC (2026-12-07)
+
+- **Built.** Off touch, `DccShell._ui_scale()` is the stored UI scale when one is stored (`DccSettings.has_ui_scale()`), else
+  `_os_ui_scale()`: `screen_get_dpi() / 96` of the window's screen (`screen_get_scale()` answers 1.0 on Windows), snapped to the
+  nearest of `DccSettings.UI_SCALES` (ties down: 175 % runs at 150 %), so the menu can tick the row in use and no unchecked factor
+  is drawn. `_unit_factor()` gives the PC that scale, applied through `_apply_unit` (root content scale and `DccIcons.canvas_unit`,
+  so icons are rasterised at it). The narrow-laptop set is re-asked in units after the unit is applied (boot and live). A resize
+  that finds the OS figure changed (a window moved to a monitor at another scale) re-applies it. `--os-scale F` simulates the OS
+  figure for probes; this PC is 96 DPI, so a plain desktop run is still 1:1 and no existing probe moves.
+- **Menu.** Preferences > UI scale now exists on the PC: "Follow Windows (N %)" (default, ticked while nothing is stored),
+  100 / 125 / 150 / 200 %; a choice applies live (`DccShell._desktop_unit_changed`), Follow Windows erases the stored key
+  (`DccSettings.clear_ui_scale`), and Reset to default settings returns the PC to Follow Windows at once. Tablet and phone rows
+  and paths are unchanged (the Follow row is PC-only). Text size composes: fonts only, multiplied on top of the unit.
+- **Checked** with `tools/uiscale_pc_drive.gd` (real clicks on the bar, Down/Enter in the popups, the settings file read back) on
+  desktop 1600 x 900 at a simulated OS scale of 100 (the real 96 DPI read), 125, 150, 175 (runs 150) and 200 %: boot unit and icon
+  unit, the row, its tick and label, 200 % live, text 130 % over UI 200 %, Follow Windows restoring the OS figure; all green except
+  200 % boot (below). Seven literal mutants each killed (`_unit_factor` PC line, the /96 read, the snap, `has_ui_scale`, the Follow
+  row, its clear, the live desktop path). `DriveCtx.rect_of` now multiplies by the root's content scale (it missed the bar at 150 %).
+  `tools/menu_visual_drive.gd` at 1600 x 900: 100 % 0 findings; 150 % frames opened and read clean (menus, submenus, popups scroll
+  inside the window, the card capped at the screen), its 144 findings being the drive's own unit mix at a root scale other than 1
+  (popup rects in window px against a screen in units; accelerator ink measured in frame px), except one real one, below.
+- **Left, measured.** (1) At 1600 x 900 and 150 % the map is about 415 units wide and its top-left chip ("WORLD · RESOLVED") overlaps
+  the zoom readout (`menu_visual_drive` `_hud_overlap`). (2) At 200 % on a 1600 x 900 window (800 x 450 units) the welcome card's
+  880 x 560 floor does not fit, its "Continue without a world" missed a real click, and the docks crowd the map out; Windows does not
+  offer 200 % at that size, but Preferences does. (3) `menu_visual_drive` measures in mixed units at a root content scale other than
+  1 (OFFSCREEN, ACCEL, NAV below the fold). (4) Moving the window to another monitor is untested on real hardware (one monitor here).
+
 ### Text size setting (2026-12-07)
 
 - **Built** (owner request 2026-12-07). `Preferences > Text size`, 90 / 100 / 115 / 130 / 150 %, fonts only, on desktop, tablet

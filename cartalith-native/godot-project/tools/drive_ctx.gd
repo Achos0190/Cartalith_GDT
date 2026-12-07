@@ -70,8 +70,12 @@ static func _all(ctx) -> Array:
 ## window, and the shell's dialogs are embedded `Window`s with an offset AND a content scale (the phone's 1.09), so a
 ## rect read inside one is not a click position. `get_screen_transform()` folds both in. Found 2026-11-22: the welcome
 ## card's "Continue" read (525, 438) and sat at (735, 507); on the phone the seed field read (117, 478) and sat at (185, 546).
+## The root window's own content scale is NOT in that transform (MISTAKES: read `DccIcons.canvas_unit`), while
+## `push_input` on the root takes window pixels and divides by it, so the rect is multiplied by it here: at the PC's
+## UI scale 150 % (Ruling JJ) an unscaled rect clicked two thirds of the way to the target and missed the menu bar.
 static func rect_of(c: Control) -> Rect2:
-	return c.get_screen_transform() * Rect2(Vector2.ZERO, c.size)
+	var k := c.get_tree().root.content_scale_factor
+	return Transform2D(0.0, Vector2(k, k), 0.0, Vector2.ZERO) * (c.get_screen_transform() * Rect2(Vector2.ZERO, c.size))
 
 
 static func _text_of(c: Control) -> String:

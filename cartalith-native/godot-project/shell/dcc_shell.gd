@@ -908,6 +908,10 @@ func _ready() -> void:
 	## MS-1 S2: the tablet's dp unit, before either composition is built so every figure is laid out in
 	## it. Needs `set_phone()` above (`_unit_factor()` reads `DccTheme.is_tablet()`).
 	_apply_unit(_unit_factor())
+	## Ruling JJ: on the PC the unit can now be other than 1, and the narrow-laptop test above read the width before
+	## it was applied; ask again so it reads units, as the live path (`_desktop_unit_changed()`) does.
+	if not _touch:
+		_compute_layout_mode()
 	_style_window_chrome()
 
 	## Hand the Android back gesture to `_notification()` below instead of
@@ -1708,16 +1712,38 @@ func _density() -> Dictionary:
 	return {"value": _legacy_density(), "known": false}
 
 ## The UI scale (spec §3.6). `--ui-scale S` (S > 0) overrides for a probe run without writing anything.
-## Otherwise, on a touch build, `DccSettings.ui_scale()` (MS-1 S5); on the PC always 1.0 (MQ-4, Ruling DY:
-## the PC keeps its own density sets). On the phone it still enters the classification, because a scale
-## can cross the line, but the phone's unit ignores it (`_phone_scale_for()`, MQ-3 (a)).
+## Otherwise, on a touch build, `DccSettings.ui_scale()` (MS-1 S5). On the PC (Ruling JJ, 2026-12-07, which
+## supersedes MQ-4's "the PC keeps its own density sets" for the desktop) the stored choice when the user made
+## one, else Windows' own display scale (`_os_ui_scale()`). On the phone it still enters the classification,
+## because a scale can cross the line, but the phone's unit ignores it (`_phone_scale_for()`, MQ-3 (a)).
 func _ui_scale() -> float:
 	var arg := _user_arg_value("--ui-scale")
 	if arg != "" and arg.to_float() > 0.0:
 		return arg.to_float()
 	if _touch:
 		return DccSettings.ui_scale()
-	return 1.0
+	if DccSettings.has_ui_scale():
+		return DccSettings.ui_scale()
+	return _os_ui_scale()
+
+## Ruling JJ: the OS display scale of the screen the window is on, snapped to the nearest `DccSettings.UI_SCALES`
+## entry (ties go down, so 175 % reads 150 %: more of the map stays on screen). Snapped, not exact, because the
+## offered list is the set of factors the layouts were checked at (`UI_SCALES`' own rule), and the menu can then
+## tick the row the shell is really using. Read as `screen_get_dpi() / 96`: Windows' 100 % is 96 DPI, and
+## `screen_get_scale()` is not implemented on Windows (Godot docs: macOS, Wayland, Android, iOS, Web only), where it
+## answers 1.0 at any scale. `--os-scale F` (F > 0) stands in for the OS figure in a probe, since this PC is 96 DPI.
+## A DPI of zero or less is unknown and reads 1.0, the 1:1 the PC rendered at before this ruling: never a guess.
+## Must never write a setting.
+func _os_ui_scale() -> float:
+	var arg := _user_arg_value("--os-scale")
+	var raw := arg.to_float() if arg != "" and arg.to_float() > 0.0 		else float(DisplayServer.screen_get_dpi(DisplayServer.window_get_current_screen())) / 96.0
+	if raw <= 0.0:
+		return 1.0
+	var best := 1.0
+	for v in DccSettings.UI_SCALES:
+		if absf(v - raw) < absf(best - raw) - 0.001:
+			best = v
+	return best
 
 ## Preferences ▸ Text size (owner request 2026-12-07): `DccTextSize` walks the tree and multiplies every font size by
 ## `DccSettings.text_size()`; this is the shell's half. `_ts_k` is the factor currently applied; nodes that enter the tree
@@ -1819,8 +1845,23 @@ func _ts_settle() -> void:
 ## the emission end first; the result is the same swap one idle step later.
 func ui_scale_changed() -> void:
 	if not _touch:
+		_desktop_unit_changed()
 		return
 	_on_resize_settled.call_deferred()
+
+## Ruling JJ: the PC's half of `ui_scale_changed()`, also run when a resize finds the OS scale moved (a window dragged
+## to a monitor at another Windows scale, `_on_window_resized()`). Re-applies the unit, then re-asks the layout
+## question, whose narrow-laptop test reads the width in units, so a 2560 px monitor at 150 % (1 707 units) takes the
+## narrow set as a 1 707 px window would; when that set flips, the docks take its role widths. No class swap: the PC
+## is never a phone or a tablet. Inline, not deferred: nothing here frees the popup that called it.
+func _desktop_unit_changed() -> void:
+	var was_laptop := DccTheme.is_laptop()
+	_apply_unit(_unit_factor())
+	_compute_layout_mode()
+	if DccTheme.is_laptop() != was_laptop:
+		_left_width = float(DccTheme.role_px("w_left_dock"))
+		_right_width = float(DccTheme.role_px("w_right_dock"))
+	_apply_dock_widths()
 
 ## S2 (spec §3.3, MQ-3 (a), Ruling DY's answer): the phone's unit from density. It is capped at today's
 ## short/412, so a phone narrower than 412 dp keeps its 412-unit layout until MS-2 to MS-6 rebuild those
@@ -1863,12 +1904,15 @@ func _apply_unit(factor: float) -> void:
 		sv.size_2d_override_stretch = true
 
 ## S2: what `_ready()` calls after the layout is published, and what S3 calls after a resize: the tablet
-## takes density x UI scale; everything else takes 1. Off a device without `--density` the tablet's
-## density is the legacy 1.0, so no existing probe moves.
+## takes density x UI scale; the PC takes the UI scale (Ruling JJ: stored choice, else Windows' scale; 1.0 on a
+## 96 DPI screen, so every existing desktop probe on this PC is unchanged); the phone takes 1 (its unit is
+## `_phone_scale`). Off a device without `--density` the tablet's density is the legacy 1.0.
 func _unit_factor() -> float:
 	if DccTheme.is_tablet():
 		var d := _density()
 		return float(d["value"]) * _ui_scale()
+	if not _touch:
+		return _ui_scale()
 	return 1.0
 
 ## Classifies the viewport as phone, tablet or desktop and sets `_phone`, `_landscape`
@@ -1968,6 +2012,10 @@ var _resize_timer: Timer
 ## screen, a foldable or a UI-scale change, which is what MS-1 exists for.
 func _on_window_resized() -> void:
 	if not _touch:
+		## Ruling JJ: a window moved to a monitor at another Windows scale arrives here (Windows resizes it on
+		## WM_DPICHANGED). Only a changed factor does anything; a plain resize costs one DPI read.
+		if not is_equal_approx(_ui_scale(), DccIcons.canvas_unit):
+			_desktop_unit_changed()
 		return
 	if _phone:
 		var was_landscape := _landscape
