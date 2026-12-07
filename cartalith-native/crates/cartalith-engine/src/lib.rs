@@ -1740,6 +1740,15 @@ pub struct WorldParams {
     /// Off here, **on in the app** (`params::defaults`), off on load for a save without the key (`DECISIONS.md`
     /// section 7p), and not offered (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
     pub urban_water_edges: bool,
+    /// **Not the reference** (2026-12-07, the owner's 532187 #4 row; `STATUS.md` "A confluence town binds to the
+    /// river it stands beside"): where two of the map's drawn runs pass the vertex a town binds to (a junction), the
+    /// town's river is the run whose centreline runs nearest its box centre (the river the host stood it beside)
+    /// before Ruling HN's widest-run rule (`cartalith_civ::urban_adapter::PlaceOverrides::junction_nearest`). On a
+    /// coarse grid every drawn river is about as wide in cells, so the widest-run rule bound the owner's #4 at
+    /// 384 x 288 to a tributary ending on the trunk it stood beside: it housed 26 of 2 564. Off here, **on in the
+    /// app** (`params::defaults`), off on load for a save without the key (`DECISIONS.md` section 7p), and not
+    /// offered (`params::NOT_OFFERED`). Read fresh each time a layout is asked for.
+    pub urban_junction_nearest: bool,
     /// **Ruling IN item 3 (owner, 2026-11-30; `ECOLOGICAL_ARMY_TERM_SCOPE.md` section 10.16, option D): the
     /// `improvedAgrarian` levy reaches its own mobilization band.** On, a faction on bracket 3
     /// (`alpha_bracket == 3`, the `improvedAgrarian` row) adds
@@ -2086,6 +2095,7 @@ impl WorldParams {
             urban_port_near_market: false,
             urban_water_cuts: false,
             urban_water_edges: false,
+            urban_junction_nearest: false,
             // Ruling IN item 3: the bracket-3 levy as every earlier reading had it.
             improved_agrarian_levy: false,
             // RR-T1: the raw trace, as every golden had it.

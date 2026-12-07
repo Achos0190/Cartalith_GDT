@@ -1169,6 +1169,8 @@ pub(crate) fn param_switches(p: &cartalith_engine::WorldParams) -> BTreeMap<Stri
         ("urban_water_cuts", p.urban_water_cuts),
         // Ruling JB (2026-12-06), recorded as the parameter (`town_freeze::switch_record`).
         ("urban_water_edges", p.urban_water_edges),
+        // 2026-12-07, recorded as the parameter (`town_freeze::switch_record`).
+        ("urban_junction_nearest", p.urban_junction_nearest),
         ("urban_coastal_setback", p.urban_coastal_setback),
         ("urban_floodplain_setback", p.urban_floodplain_setback),
         ("urban_snap_inputs", p.urban_snap_inputs),

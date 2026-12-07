@@ -1422,6 +1422,8 @@ fn a_state_this_port_does_not_recognise_is_survivable() {
     expect.urban_water_cuts = false;
     // And Ruling JB: a save without the key placed its towns without this rule.
     expect.urban_water_edges = false;
+    // And 2026-12-07 (the 532187 #4 row): a save without the key bound its confluence towns without this rule.
+    expect.urban_junction_nearest = false;
     // And Ruling JA: a save without the keys laid its harbours without these rules.
     expect.urban_sea_quay = false;
     expect.urban_port_near_market = false;
@@ -1677,6 +1679,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
         "Ruling IP (2026-11-30): new journeys use the rebalanced hull table in the app, the reference's JP_SHIPS at the parity boundary"
     );
     assert!(app.urban_harbour_reach && !parity.urban_harbour_reach, "Ruling IZ item 2 (owner, 2026-12-06): harbour works are laid only within walking reach of the market, on in the app, off at the parity boundary");
+    assert!(app.urban_junction_nearest && !parity.urban_junction_nearest, "2026-12-07 (the owner's 532187 #4 row): a confluence town binds to the drawn run nearest it, on in the app, off at the parity boundary");
     assert!(app.urban_water_edges && !parity.urban_water_edges, "Ruling JB (owner, 2026-12-06): a far ferry landing from the drawn edge, an islet plan and a gated wall's sea stretch routed, on in the app, off at the parity boundary");
     assert!(app.urban_sea_quay && !parity.urban_sea_quay, "Ruling JA item 1 (owner, 2026-12-06): a river town by the sea also gets a sea quay, on in the app, off at the parity boundary");
     assert!(app.urban_port_near_market && !parity.urban_port_near_market, "Ruling JA item 2 (owner, 2026-12-06): a river hamlet's far port moves to the market's bank, on in the app, off at the parity boundary");
@@ -1735,6 +1738,7 @@ fn exactly_the_ruled_divergences_ship_at_the_app_boundary() {
     neutral.urban_harbour_reach = false;
     neutral.urban_water_cuts = false;
     neutral.urban_water_edges = false;
+    neutral.urban_junction_nearest = false;
     neutral.urban_sea_quay = false;
     neutral.urban_port_near_market = false;
     neutral.civ.jp_river_current_im = false;

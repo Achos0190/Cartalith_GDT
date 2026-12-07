@@ -197,6 +197,8 @@ fn place_overrides_in<'a>(
         water_cuts: params.urban_water_cuts,
         // Ruling JB (2026-12-06): far ferry landing, islet plan, a gated wall's sea stretch. Read live.
         water_edges: params.urban_water_edges,
+        // 2026-12-07 (the 532187 #4 row): a confluence town binds to the drawn run nearest it. Read live.
+        junction_nearest: params.urban_junction_nearest,
         // RR-T1: the map's drawn river curve through the town. Read live; empty (no
         // drawn network, a loaded save) is the raw trace.
         river_smooth: (!drawn_rivers.is_empty()).then_some(drawn_rivers),

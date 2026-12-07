@@ -148,7 +148,10 @@ use crate::urban_adapter::{
 /// `25` (2026-12-07, Ruling JH, with `urban_port_near_market` on): a river port's quay moved to the map's drawn river
 /// edge is kept only where the town keeps at least as many quay streets as with its quay at the reference's inset
 /// (`cartalith_urban::generate`'s `keep_quay_streets`); with the switch off nothing moves.
-pub const URBAN_RULES_VERSION: u32 = 25;
+/// `26` (2026-12-07, with `urban_junction_nearest` on beside `urban_river_smooth`): where two drawn runs pass the
+/// vertex a town binds to, its river is the run whose centreline runs nearest its box centre before the widest
+/// (`crate::urban_adapter`'s `drawn_stretch`); with the switch off nothing moves.
+pub const URBAN_RULES_VERSION: u32 = 26;
 
 /// The row encoding tag (scope §4.3): quantum 10 per metre, delta-coded vertex lists, version 1. A reader that does
 /// not know a row's `enc` keeps the row verbatim and generates the town (scope §7).
@@ -226,6 +229,7 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         town_bridge_search,
         water_cuts,
         water_edges,
+        junction_nearest,
         parallel_streets,
         river_smooth,
         origin,
@@ -272,6 +276,9 @@ pub fn switch_record(o: &PlaceOverrides, river_kind_from_map: bool) -> BTreeMap<
         // Ruling JB (2026-12-06): the far ferry landing, the islet plan and the sea stretch of a gated wall, recorded
         // as the parameter like `urban_water_cuts` (it acts only where `civ_bank_origin` is on).
         ("urban_water_edges", water_edges),
+        // 2026-12-07: a confluence town binds to the drawn run nearest its centre, recorded as the parameter (it acts
+        // only with `urban_river_smooth` and `urban_riverbank` in effect).
+        ("urban_junction_nearest", junction_nearest),
         ("urban_snap_inputs", snap_inputs),
     ]
     .into_iter()

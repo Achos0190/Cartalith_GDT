@@ -1,0 +1,5 @@
+control: GREEN
+M1 nearest key ignored -> KILLED
+M2 switch not passed to the bind -> KILLED
+M3 farther run first -> KILLED
+restored: GREEN

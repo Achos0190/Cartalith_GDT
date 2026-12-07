@@ -1,0 +1,8 @@
+completed 
+params from C:/cw/rbw/params/own.txt: 155 keys
+ok    the towns exist  -- [4] of 234
+off #4: housed 26.0 of 2564.0, buildings 5, river_w 1641.2, market_river_m 935.0
+on #4: housed 3952.0 of 2564.0, buildings 836, river_w 1642.2, market_river_m 890.009648552175
+ok    #4: the viewer's x1 frame changes with the switch (read live)  -- 81342 sampled pixels differ
+ok    #4: houses more with the switch on  -- 26.0 -> 3952.0
+RESULT: PASS

@@ -1,0 +1,61 @@
+w483920_2048.jsonl: towns 246, moved 12, better 0, worse 1
+  off: housed 219014 / 233325 = 93.9 %, p10 100.0 %
+  on : housed 219004 / 233325 = 93.9 %, p10 100.0 %
+  #2 river: housed 10572 -> 12808 of 9976; river_w 207.4 -> 130.7
+  #28 river: housed 400 -> 400 of 400; river_w 88.0 -> 39.0
+  #31 river: housed 400 -> 390 of 400; river_w 93.6 -> 93.7
+  #46 river: housed 400 -> 400 of 400; river_w 189.7 -> 24.7
+  #52 river: housed 400 -> 499 of 400; river_w 164.4 -> 186.5
+  #82 river: housed 400 -> 400 of 400; river_w 97.1 -> 97.1
+  #91 river: housed 400 -> 400 of 400; river_w 54.8 -> 34.3
+  #92 river: housed 400 -> 400 of 400; river_w 80.3 -> 31.2
+  #118 river: housed 400 -> 400 of 400; river_w 35.6 -> 43.0
+  #125 river: housed 400 -> 400 of 400; river_w 97.6 -> 98.6
+  #174 river: housed 400 -> 400 of 400; river_w 142.8 -> 36.1
+  #216 river: housed 400 -> 400 of 400; river_w 33.0 -> 33.7
+w483920_384.jsonl: towns 236, moved 24, better 4, worse 1
+  off: housed 220601 / 224112 = 98.4 %, p10 98.8 %
+  on : housed 220581 / 224112 = 98.4 %, p10 98.8 %
+  #1 river: housed 588 -> 593 of 588; river_w 1864.2 -> 131.7
+  #2 river: housed 655 -> 655 of 659; river_w 730.1 -> 125.9
+  #13 river: housed 400 -> 400 of 400; river_w 421.0 -> 255.7
+  #15 river: housed 400 -> 406 of 400; river_w 499.9 -> 323.9
+  #16 river: housed 400 -> 400 of 400; river_w 513.2 -> 513.2
+  #20 river: housed 624 -> 624 of 628; river_w 335.9 -> 370.7
+  #21 river: housed 582 -> 593 of 589; river_w 504.9 -> 412.7
+  #36 river: housed 400 -> 400 of 400; river_w 973.0 -> 247.6
+  #48 river: housed 499 -> 400 of 400; river_w 1130.3 -> 1159.2
+  #50 river: housed 400 -> 400 of 400; river_w 1043.6 -> 95.4
+  #53 river: housed 400 -> 400 of 400; river_w 431.8 -> 431.8
+  #68 river: housed 400 -> 400 of 400; river_w 653.5 -> 312.7
+  #92 river: housed 400 -> 400 of 400; river_w 582.2 -> 621.0
+  #93 river: housed 400 -> 400 of 400; river_w 415.1 -> 343.0
+  #97 river: housed 260 -> 156 of 400; river_w 296.0 -> 114.5
+  #99 river: housed 400 -> 400 of 400; river_w 551.4 -> 403.5
+  #107 river: housed 400 -> 400 of 400; river_w 527.5 -> 58.5
+  #122 river: housed 400 -> 400 of 400; river_w 250.0 -> 250.0
+  #154 river: housed 380 -> 400 of 400; river_w 196.1 -> 196.1
+  #179 river: housed 395 -> 400 of 400; river_w 265.8 -> 188.4
+  #185 river: housed 400 -> 400 of 400; river_w 252.5 -> 62.8
+  #190 river: housed 400 -> 400 of 400; river_w 416.5 -> 416.5
+  #195 riverthrough: housed 348 -> 400 of 400; river_w 265.2 -> 210.5
+  #223 river: housed 400 -> 400 of 400; river_w 1064.3 -> 199.1
+w532187_2048.jsonl: towns 43, moved 5, better 0, worse 0
+  off: housed 78150 / 81974 = 95.3 %, p10 98.4 %
+  on : housed 78150 / 81974 = 95.3 %, p10 98.4 %
+  #6 river: housed 400 -> 400 of 400; river_w 148.6 -> 148.6
+  #8 river: housed 510 -> 510 of 509; river_w 194.4 -> 56.1
+  #9 river: housed 400 -> 499 of 400; river_w 262.3 -> 211.6
+  #13 river: housed 400 -> 400 of 400; river_w 194.6 -> 35.2
+  #14 river: housed 546 -> 546 of 544; river_w 118.4 -> 38.6
+w532187_384.jsonl: towns 34, moved 8, better 1, worse 1
+  off: housed 53767 / 58238 = 92.3 %, p10 98.8 %
+  on : housed 56247 / 58238 = 96.6 %, p10 98.8 %
+  #1 river: housed 593 -> 593 of 589; river_w 1290.1 -> 184.5
+  #4 river: housed 26 -> 3952 of 2564; river_w 1641.2 -> 1642.2
+  #8 river: housed 510 -> 510 of 506; river_w 903.4 -> 358.7
+  #20 river: housed 640 -> 582 of 640; river_w 780.5 -> 580.1
+  #22 river: housed 400 -> 400 of 400; river_w 531.3 -> 473.8
+  #23 river: housed 504 -> 504 of 503; river_w 538.7 -> 673.8
+  #26 river: housed 400 -> 400 of 400; river_w 736.9 -> 518.5
+  #27 river: housed 400 -> 406 of 400; river_w 918.8 -> 1167.3

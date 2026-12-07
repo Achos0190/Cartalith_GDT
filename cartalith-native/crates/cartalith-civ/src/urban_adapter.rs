@@ -1089,7 +1089,22 @@ pub const STREAM_RANK_U: f32 = 0.5;
 /// when no run qualifies ([`um_water_ctx_box_smooth`]). `bound` is the traced
 /// vertex the town binds to (traced frame), `at` the settlement's cell. With
 /// it: the map's rank at the bound point, the run's index in `runs`, and the
-/// widest [`DrawnRiver::widths`] entry along the stretch, cells.
+/// widest [`DrawnRiver::widths`] entry along the stretch, cells. `nearest`
+/// ([`PlaceOverrides::junction_nearest`]) picks, among the runs that pass the
+/// bound vertex, the one whose centreline runs nearest `at` before the widest
+/// ([`run_dist_cells`]).
+/// How far drawn run `r`'s centreline passes from `at`, grid cells, this adapter's frame (each point
+/// through [`traced_to_cell`]). [`drawn_stretch`]'s junction key with [`PlaceOverrides::junction_nearest`].
+/// `INFINITY` for a run of fewer than two points; must never read a width.
+fn run_dist_cells(r: &DrawnRiver, at: (f64, f64)) -> f64 {
+    let c = Vec2::new(at.0, at.1);
+    let v = |q: (f64, f64)| {
+        let p = traced_to_cell(q);
+        Vec2::new(p.0, p.1)
+    };
+    r.pts.windows(2).map(|s| cartalith_urban::geom::dist_pt_seg(c, v(s[0]), v(s[1]))).fold(f64::INFINITY, f64::min)
+}
+
 fn drawn_stretch(
     runs: &[DrawnRiver],
     bound: (f64, f64),
@@ -1098,6 +1113,7 @@ fn drawn_stretch(
     grid_to_local: &impl Fn(f64, f64) -> Vec2,
     bind_cells: f64,
     need_widths: bool,
+    nearest: bool,
 ) -> Option<(Vec<Vec2>, f32, usize, f32)> {
     let near = |run: &[(f64, f64)]| run.iter().map(|&q| js_hypot(q.0 - bound.0, q.1 - bound.1)).enumerate().fold((0usize, f64::INFINITY), |b, (i, d)| if d < b.1 { (i, d) } else { b });
     // Ruling HN: where two drawn runs pass the bound vertex (a junction: the tributary's trace ends on
@@ -1124,7 +1140,20 @@ fn drawn_stretch(
         .filter(|(_, r)| r.pts.len() >= 2 && (!need_widths || r.widths.len() == r.pts.len()))
         .map(|(ri, r)| (ri, r, near(&r.pts)))
         .filter(|(_, _, (_, d))| *d <= bind_cells)
-        .min_by(|a, b| mean_width(b.1).total_cmp(&mean_width(a.1)).then(a.2.1.total_cmp(&b.2.1)))
+        // `nearest` (Ruling HN's junction rule as the host reads it, 2026-12-07): the run whose
+        // centreline runs nearest the box centre first, and only then the widest. The host stood the
+        // box centre off the drawn centreline nearest it (`cartalith-godot`'s `bank_site::origin_point`,
+        // `StrokeIndex::nearest`, its `river_m`), so that is the river whose bank the town is on. The
+        // mean width alone fails on a coarse grid, where the map draws every river at about the same
+        // width in cells: the owner's 532187 #4 at 384 x 288 stood 890 m off the trunk's centreline was
+        // bound to a tributary ending on the trunk (935 m away; the trunk's run carries a narrower
+        // upstream branch, so its mean was the lower), laid its port and quay inside the trunk's drawn
+        // water and housed 26 of 2 564. Equal distances (both runs nearest at the junction vertex itself)
+        // fall through to the width, as before.
+        .min_by(|a, b| {
+            let near_first = if nearest { run_dist_cells(a.1, at).total_cmp(&run_dist_cells(b.1, at)) } else { std::cmp::Ordering::Equal };
+            near_first.then(mean_width(b.1).total_cmp(&mean_width(a.1))).then(a.2.1.total_cmp(&b.2.1))
+        })
         .map(|(ri, r, (i, _))| (ri, r, i))?;
     let rank = dr.ranks.get(bi).copied().unwrap_or(0.0);
     let run = &dr.pts;
@@ -1154,10 +1183,18 @@ fn drawn_stretch(
 /// carried on to the sea (`to_sea`'s [`UmWater::to_sea`] context, built only
 /// where the river ends in the box) keeps the raw path and its extension. `None` is [`um_water_ctx_box`] exactly.
 pub fn um_water_ctx_box_smooth(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, wm: f64, hm: f64, drawn: Option<&[DrawnRiver]>) -> Option<UmWater> {
+    um_water_ctx_box_bind(w, px, py, to_sea, wm, hm, drawn, false)
+}
+
+/// [`um_water_ctx_box_smooth`] with `nearest` ([`PlaceOverrides::junction_nearest`]): at a junction of drawn
+/// runs the town binds to the run whose centreline runs nearest its box centre before the widest
+/// ([`drawn_stretch`]). `false` is [`um_water_ctx_box_smooth`] exactly; with `drawn` `None` it changes nothing.
+#[allow(clippy::too_many_arguments)]
+pub fn um_water_ctx_box_bind(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, wm: f64, hm: f64, drawn: Option<&[DrawnRiver]>, nearest: bool) -> Option<UmWater> {
     // OUTSTANDING 2(c): a town whose box holds map sea or drawn lake or sea keeps the raw path even where a parent run could be bound
     // (measured: seed 83744's capital #6 at 384 cells, bound to a 398 m parent beside the sea, got an ungated wall run
     // over the drawn sea; the shore, not the river, decides there).
-    let (u, used_parent) = um_water_ctx_box_smooth_in(w, px, py, to_sea, wm, hm, drawn, true);
+    let (u, used_parent) = um_water_ctx_box_smooth_in(w, px, py, to_sea, wm, hm, drawn, true, nearest);
     // `map_water` is the map's own drawn lake or sea (`civ.bank_sites`); sampled on a 25 x 19 lattice over the box.
     let drawn_water_in_box = || {
         w.map_water.is_some_and(|drawn| {
@@ -1166,7 +1203,7 @@ pub fn um_water_ctx_box_smooth(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, w
         })
     };
     if used_parent && u.as_ref().is_some_and(|u| u.sea_frac > 0.0 || drawn_water_in_box()) {
-        return um_water_ctx_box_smooth_in(w, px, py, to_sea, wm, hm, drawn, false).0;
+        return um_water_ctx_box_smooth_in(w, px, py, to_sea, wm, hm, drawn, false, nearest).0;
     }
     u
 }
@@ -1174,7 +1211,7 @@ pub fn um_water_ctx_box_smooth(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, w
 /// [`um_water_ctx_box_smooth`]'s body; `parent_bind` allows the merged-run fallback ([`PARENT_BIND_M`]), and the second
 /// value is whether that fallback was the run taken.
 #[allow(clippy::too_many_arguments)]
-fn um_water_ctx_box_smooth_in(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, wm: f64, hm: f64, drawn: Option<&[DrawnRiver]>, parent_bind: bool) -> (Option<UmWater>, bool) {
+fn um_water_ctx_box_smooth_in(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, wm: f64, hm: f64, drawn: Option<&[DrawnRiver]>, parent_bind: bool, nearest: bool) -> (Option<UmWater>, bool) {
     let mut used_parent = false;
     if w.field.is_empty() {
         return (None, false);
@@ -1272,11 +1309,11 @@ fn um_water_ctx_box_smooth_in(w: &UrbanWorld, px: f64, py: f64, to_sea: bool, wm
                         // above `STREAM_RANK_U`), the watercourse is a stream: laid at `STREAM_WIDTH_M`,
                         // never at a river's width.
                         let local = match drawn {
-                            Some(runs) => match drawn_stretch(runs, traced[bi], (px, py), box_rad_g, &grid_to_local, DRAWN_BIND_CELLS, false)
+                            Some(runs) => match drawn_stretch(runs, traced[bi], (px, py), box_rad_g, &grid_to_local, DRAWN_BIND_CELLS, false, nearest)
                                 // The map merged this water into a heavier neighbour (`parallel_of`): bind to the
                                 // parent's drawn run, which is where the water is drawn (OUTSTANDING 2(c)).
                                 .or_else(|| {
-                                    let p = if parent_bind { drawn_stretch(runs, traced[bi], (px, py), box_rad_g, &grid_to_local, js_min(PARENT_BIND_CELLS, PARENT_BIND_M * gpm), true) } else { None };
+                                    let p = if parent_bind { drawn_stretch(runs, traced[bi], (px, py), box_rad_g, &grid_to_local, js_min(PARENT_BIND_CELLS, PARENT_BIND_M * gpm), true, nearest) } else { None };
                                     used_parent = p.is_some();
                                     p
                                 })
@@ -2969,6 +3006,12 @@ pub struct PlaceOverrides<'a> {
     /// instead of none (Q3), and a gated wall segment that also runs over the sea has its sea stretch routed along
     /// the shore (Q4). `false` is the layout before it.
     pub water_edges: bool,
+    /// **Not the reference** (2026-12-07, `WorldParams::urban_junction_nearest`): where two drawn runs pass the
+    /// vertex a town binds to (a junction), its river is the run whose centreline runs nearest its box centre,
+    /// the river the host stood it beside (`cartalith-godot`'s `bank_site::origin_point`), before Ruling HN's
+    /// widest-run rule ([`drawn_stretch`]). Read only with [`PlaceOverrides::river_smooth`] and
+    /// [`PlaceOverrides::riverbank`]. `false` is the layout before it.
+    pub junction_nearest: bool,
     /// `PARALLEL_STREETS_SCOPE.md` PS-1 (owner Rulings FY, GC, GF): the
     /// town-type rule, the direction field and the ground gate
     /// (`cartalith_urban::field`), reported on [`UrbanLayout::parallel`].
@@ -3173,7 +3216,7 @@ pub fn um_place_context_with(
     let wide_water = o.riverbank && o.river_smooth.is_some_and(|r| r.iter().any(|d| !d.widths.is_empty()));
     let keep_box = um_keep_river_box(o.origin);
     let (kw, kh) = keep_box.unwrap_or((SITE_WM, SITE_HM));
-    let water = um_water_ctx_box_smooth(w, bx, by, o.harbour_front, kw, kh, o.river_smooth.filter(|_| o.riverbank));
+    let water = um_water_ctx_box_bind(w, bx, by, o.harbour_front, kw, kh, o.river_smooth.filter(|_| o.riverbank), o.junction_nearest);
     // Ruling HM: a town that stays round its cell (clear of the drawn river, so no origin) beside a
     // river the map draws wider than a town's own channel loses that width of its box to water; its
     // box grows by the river's width, read again. (`um_keep_river_box` does the same for a town with
@@ -3183,7 +3226,7 @@ pub fn um_place_context_with(
         Some(rw) => (Some((SITE_WM + rw, SITE_HM + rw)), (SITE_WM + rw, SITE_HM + rw)),
         None => (keep_box, (kw, kh)),
     };
-    let water = if wide_m.is_some() { um_water_ctx_box_smooth(w, bx, by, o.harbour_front, kw, kh, o.river_smooth.filter(|_| o.riverbank)) } else { water };
+    let water = if wide_m.is_some() { um_water_ctx_box_bind(w, bx, by, o.harbour_front, kw, kh, o.river_smooth.filter(|_| o.riverbank), o.junction_nearest) } else { water };
     let harbour_front = o.harbour_front && water.as_ref().is_some_and(|u| u.sea_frac > BOX_SEA_FRAC);
     let site_kind = box_water_kind(w, um_site_kind_from_terrain(w, px, py), water.as_ref());
     let terrain = um_terrain_ctx_box(w, bx, by, kw, kh);
@@ -3196,7 +3239,7 @@ pub fn um_place_context_with(
         if !ok {
             return None;
         }
-        river_stretch_plan(w, (bx, by), (px, py), seed, site_kind, pop, others, o.river_smooth.filter(|_| o.riverbank))
+        river_stretch_plan(w, (bx, by), (px, py), seed, site_kind, pop, others, o.river_smooth.filter(|_| o.riverbank), o.junction_nearest)
     });
     // Ruling FQ (owner, 2026-11-16): the context is built for the
     // reference's box first; a stretched town's context is built for its
@@ -3303,7 +3346,7 @@ pub fn um_place_context_with(
         // Ruling HM: never smaller than the box that keeps the town's river.
         Some((plan, (bw, bh))) => {
             let (bw, bh) = (js_max(bw, kw), js_max(bh, kh));
-            match um_water_ctx_box_smooth(w, bx, by, false, bw, bh, o.river_smooth.filter(|_| o.riverbank)) {
+            match um_water_ctx_box_bind(w, bx, by, false, bw, bh, o.river_smooth.filter(|_| o.riverbank), o.junction_nearest) {
                 Some(sw) => build(Some(sw), um_terrain_ctx_box(w, bx, by, bw, bh), Some((bw, bh)), Some(plan), Some(Box::new(plain))),
                 None => plain,
             }
@@ -3374,7 +3417,7 @@ fn site_kind_stretches(kind: &str) -> bool {
 /// `cartalith_urban::generate::town_reach_m` of its clamped population.
 /// Must never stretch a town under `STRETCH_MIN_POP` (the plan refuses) nor
 /// return a box smaller than the reference's.
-fn river_stretch_plan(w: &UrbanWorld, (px, py): (f64, f64), cell: (f64, f64), seed: u32, kind: &str, pop: f64, others: &[(f64, f64, f64)], smooth: Option<&[DrawnRiver]>) -> Option<(cartalith_urban::stretch::StretchPlan, (f64, f64))> {
+fn river_stretch_plan(w: &UrbanWorld, (px, py): (f64, f64), cell: (f64, f64), seed: u32, kind: &str, pop: f64, others: &[(f64, f64, f64)], smooth: Option<&[DrawnRiver]>, nearest: bool) -> Option<(cartalith_urban::stretch::StretchPlan, (f64, f64))> {
     use cartalith_urban::stretch::{STRETCH_ALONG_MAX_RF, STRETCH_BOX_MARGIN_M, StretchNeighbour, plan_river_stretch, stretch_half_box};
     let pop_target = js_max(400.0, js_min(20000.0, pop));
     let max_rf = cartalith_urban::generate::town_reach_m(pop_target);
@@ -3386,7 +3429,7 @@ fn river_stretch_plan(w: &UrbanWorld, (px, py): (f64, f64), cell: (f64, f64), se
     }
     let half = max_rf * (STRETCH_ALONG_MAX_RF + 1.0) + STRETCH_BOX_MARGIN_M;
     let (pw, ph) = (2.0 * half, 2.0 * half);
-    let water = um_water_ctx_box_smooth(w, px, py, false, pw, ph, smooth)?;
+    let water = um_water_ctx_box_bind(w, px, py, false, pw, ph, smooth, nearest)?;
     let mut ctx = water.ctx;
     let fine = ctx.river_path.as_deref().filter(|p| p.len() >= 2).and_then(|p| cartalith_urban::riverbank::fine_river_path(p, pw, ph));
     if let Some(f) = fine {

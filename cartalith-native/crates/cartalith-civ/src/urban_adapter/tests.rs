@@ -2663,7 +2663,7 @@ fn a_box_holding_sea_keeps_the_raw_path_instead_of_a_parent_run() {
     let runs = [DrawnRiver { pts, ranks: vec![], widths: vec![0.5; n] }];
     let raw = um_water_ctx_box_smooth(&w, 20.0, 46.6, false, SITE_WM, SITE_HM, None).expect("water");
     assert!(raw.sea_frac > 0.0, "premise: the box holds sea ({})", raw.sea_frac);
-    let (free, used) = um_water_ctx_box_smooth_in(&w, 20.0, 46.6, false, SITE_WM, SITE_HM, Some(&runs), true);
+    let (free, used) = um_water_ctx_box_smooth_in(&w, 20.0, 46.6, false, SITE_WM, SITE_HM, Some(&runs), true, false);
     assert!(used && free.is_some_and(|u| u.ctx.river_path != raw.ctx.river_path), "premise: unguarded, the parent run is bound");
     let on = um_water_ctx_box_smooth(&w, 20.0, 46.6, false, SITE_WM, SITE_HM, Some(&runs)).expect("water");
     assert_eq!(on.ctx.river_path, raw.ctx.river_path, "the raw path is kept where the box holds sea");
@@ -2684,7 +2684,7 @@ fn a_box_holding_drawn_water_keeps_the_raw_path_instead_of_a_parent_run() {
     let runs = [DrawnRiver { pts, ranks: vec![], widths: vec![0.5; n] }];
     let raw = um_water_ctx_box_smooth(&w, 20.0, 40.0, false, SITE_WM, SITE_HM, None).expect("water");
     assert!(raw.sea_frac == 0.0, "premise: no raster sea in the box ({})", raw.sea_frac);
-    let (free, used) = um_water_ctx_box_smooth_in(&w, 20.0, 40.0, false, SITE_WM, SITE_HM, Some(&runs), true);
+    let (free, used) = um_water_ctx_box_smooth_in(&w, 20.0, 40.0, false, SITE_WM, SITE_HM, Some(&runs), true, false);
     assert!(used && free.is_some_and(|u| u.ctx.river_path != raw.ctx.river_path), "premise: unguarded, the parent run is bound");
     let on = um_water_ctx_box_smooth(&w, 20.0, 40.0, false, SITE_WM, SITE_HM, Some(&runs)).expect("water");
     assert_eq!(on.ctx.river_path, raw.ctx.river_path, "the raw path is kept where the map draws water in the box");
@@ -3173,6 +3173,45 @@ fn at_a_junction_the_towns_river_is_the_wider_drawn_run() {
     assert!((x - 910.0).abs() < 1e-6, "still the run that is wider through the box: {x}");
     let (x, _) = x_of(&[run(0.0, None), run(0.3, None)]);
     assert!((x - 850.0).abs() < 1e-6, "with no drawn width, the nearer run: {x}");
+}
+
+/// Protects: the junction rule under `PlaceOverrides::junction_nearest` (`drawn_stretch`, the owner's 532187 #4 at
+/// 384 x 288, 2026-12-07): a stem traced to a junction, where a tributary run ends on a trunk run that carries on
+/// east past it, and a town stood 300 m off the trunk's east reach (1.5 cells of 200 m) and 854 m from the junction.
+/// The tributary is drawn the wider (0.25 cells against 0.1), so Ruling HN's widest-run rule binds the town to it, as
+/// on a coarse grid where every river is drawn about as wide; with the switch on the town's river is the trunk, the
+/// run whose centreline runs nearest its centre. MUTATION: `if nearest` read as `if false` (or the switch not
+/// passed through `um_water_ctx_box_bind`) binds the tributary with the switch on; ordering by the farther run
+/// binds the tributary too. The widths are literals of the fixture: 38 m is the order-4 channel (`10 + 7 x 4`, the
+/// reference's), 58 m the tributary's 0.25 cells and the 8 m margin.
+#[test]
+fn at_a_junction_the_switch_binds_the_run_nearest_the_town() {
+    let f = Fixture::new();
+    let order = vec![4i16; GW * GH];
+    // The raw trace stops at the junction, (20, 24): the tributary's end on the trunk.
+    let polys = vec![(0..=24).map(|y| traced(20, y)).collect::<Vec<_>>()];
+    let w = mouth_world(&f, &order, &polys);
+    let trunk = DrawnRiver { pts: (0..=24).map(|y| traced(20, y)).chain((21..=40).map(|x| traced(x, 24))).collect(), ranks: Vec::new(), widths: vec![0.1; 45] };
+    let tributary = DrawnRiver { pts: (10..=20).map(|x| traced(x, x + 4)).collect(), ranks: Vec::new(), widths: vec![0.25; 11] };
+    let runs = [tributary, trunk];
+    let bound = |nearest: bool| {
+        let u = um_water_ctx_box_bind(&w, 24.0, 25.5, false, SITE_WM, SITE_HM, Some(&runs), nearest).expect("water");
+        let path = u.ctx.river_path.expect("a path");
+        let c = Vec2::new(SITE_WM / 2.0, SITE_HM / 2.0);
+        let d = path.windows(2).map(|s| cartalith_urban::geom::dist_pt_seg(c, s[0], s[1])).fold(f64::INFINITY, f64::min);
+        (d, u.ctx.river_width_m)
+    };
+    let (d, width) = bound(true);
+    assert!((d - 300.0).abs() < 1e-6, "the trunk, 300 m from the centre: {d}");
+    assert_eq!(width, Some(38.0), "the order-4 channel: the trunk is drawn narrower than that");
+    let (d, width) = bound(false);
+    assert!(d > 800.0, "switch off: Ruling HN's wider run, the tributary ending 854 m away: {d}");
+    assert_eq!(width, Some(58.0), "at the tributary's drawn width");
+    assert_eq!(bound(false), {
+        let u = um_water_ctx_box_smooth(&w, 24.0, 25.5, false, SITE_WM, SITE_HM, Some(&runs)).expect("water");
+        let c = Vec2::new(SITE_WM / 2.0, SITE_HM / 2.0);
+        (u.ctx.river_path.expect("a path").windows(2).map(|s| cartalith_urban::geom::dist_pt_seg(c, s[0], s[1])).fold(f64::INFINITY, f64::min), u.ctx.river_width_m)
+    }, "switch off is `um_water_ctx_box_smooth` exactly");
 }
 
 /// Protects: Ruling HN's `um_market_offsets`: for a town and for a street village on a river as wide as the map

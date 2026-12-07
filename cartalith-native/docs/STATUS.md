@@ -63,7 +63,7 @@ the app and off in `WorldParams::defaults`** unless marked. This is the one list
   `urban_sheltered_surge`, `urban_coarse_terrace` and `urban_landing` (hidden, Ruling IX),
   `urban_coast_any_sea` (hidden, Ruling IY item 2), `urban_harbour_reach` (hidden, Ruling IZ item 2),
   `urban_water_cuts` (hidden, the town census reds of 2026-12-06), `urban_water_edges` (hidden, Ruling JB),
-  `urban_sea_quay` and `urban_port_near_market` (hidden, Ruling JA),
+  `urban_sea_quay` and `urban_port_near_market` (hidden, Ruling JA), `urban_junction_nearest` (hidden, 2026-12-07),
   `urban_parallel_streets` (hidden, Ruling IB), `urban_snap_inputs` (hidden, TL-5), `improved_agrarian_levy` (hidden, Ruling IN item 3). **Off in the app:** `urban_burgage` (hidden; deep plots stay a
   prototype).
 - **Map labels:** `labels_follow_lines` (hidden, Ruling IT item 2, 2026-12-05).
@@ -870,6 +870,25 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### A confluence town binds to the river it stands beside (2026-12-07)
+
+- **Built, behind the hidden `urban_junction_nearest`** (on in `params::defaults`, off in `WorldParams::defaults` and
+  on load without the key; `URBAN_RULES_VERSION` 26). Where two of the map's drawn runs pass the vertex a town binds
+  to, `urban_adapter::drawn_stretch` now takes the run whose centreline runs nearest the box centre
+  (`run_dist_cells`), the river the host stood the town beside (`bank_site::origin_point`'s `river_m`), before Ruling
+  HN's widest-run rule; equal distances fall through to it. Cause of the owner's 532187 #4 at 384 x 288 housing 26 of
+  2 564: on a coarse grid every river is drawn about 0.78 cells wide, the trunk's run also carries a narrower upstream
+  branch, so the widest-run rule bound the tributary ending on the trunk; the trunk became stamped water with the
+  town's port and quay inside it, and nothing grew. The 1 641 m `river_w` is the map's drawn width, not a lake.
+- **Measured** (`cs0_probe.gd` dumps, switch off against on): the owner's 532187 at 384 housed 92.3 -> 96.6 % (#4 26 ->
+  3 952 of 2 564; 8 towns moved), at 2 048 x 1 311 95.3 -> 95.3 % (5 moved); 483920 at 384 98.4 -> 98.4 % (24 moved,
+  4 better, 1 worse), at 2 048 x 1 311 93.9 -> 93.9 % (12 moved, 1 worse); housed p10 unchanged on all four. In every
+  moved town the bound river is the one the host measured `river_m` to. Housed less: 483920 #97 at 384 (260 -> 156 of
+  400), the owner's #20 at 384 (640 -> 582 of 640), 483920 #31 at 2 048 (400 -> 390): routed in `OUTSTANDING_WORK.md`.
+  Test `at_a_junction_the_switch_binds_the_run_nearest_the_town`; three mutants killed. Windowed City Viewer frames of
+  #4 off and on at 1 600 x 900 (`tools/junction_drive.gd`, the switch set live), opened. Evidence
+  `docs/evidence/junction-bind-2026-12-07/`.
 
 ### A bay town's shore gets its shallow band; the far-port growth row re-measured and closed unchanged (2026-12-07)
 

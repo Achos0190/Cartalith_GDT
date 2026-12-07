@@ -300,6 +300,9 @@ fn setback_fields() -> crate::setback::SetbackFields {
 /// `a_moved_ports_quay_points_across_a_drawn_river_from_the_market_are_dropped` and the `drawn_edge` tests.
 /// v25 (2026-12-07, Ruling JH) moves none of the eighteen: it acts only with `urban_port_near_market` on, which none
 /// of their fields carry; its path is pinned by `cartalith_urban`'s `a_drawn_edge_quay_that_loses_quay_streets_is_not_kept`.
+/// v26 (2026-12-07, `urban_junction_nearest`) moves none of the eighteen: it acts only with `junction_nearest` on, which
+/// none of them sets (`app_switches`); its path is pinned by `urban_adapter`'s
+/// `at_a_junction_the_switch_binds_the_run_nearest_the_town`. The hashes below are the v25 values, unchanged.
 /// A behavioural change to the generator or the adapter moves a hash and turns this red; mutating the version alone
 /// turns it red too. The fix for a red here is to bump the version **and** re-pin the hashes in the same change
 /// (scope §4.1, R5).
@@ -307,7 +310,7 @@ fn setback_fields() -> crate::setback::SetbackFields {
 fn the_rules_version_and_fixture_hashes_are_pinned() {
     let got: Vec<(&str, String)> = fixtures().iter().map(|(n, l)| (*n, layout_hash(&encode(l)))).collect();
     let want: (u32, [(&str, &str); 18]) = (
-        25,
+        26,
         [
             ("hamlet", "f73d0b225a9deadc"),
             ("walled town", "e35063368a67a961"),
@@ -470,7 +473,9 @@ fn site_hash_moves_on_each_world_input() {
 fn switch_record_and_absent_as_off() {
     let o = app_switches();
     let r = switch_record(&o, true);
-    assert_eq!(r.len(), 26);
+    assert_eq!(r.len(), 27);
+    // 2026-12-07: `urban_junction_nearest`, recorded as the overrides hold it.
+    assert_eq!((r.get("urban_junction_nearest"), switch_record(&PlaceOverrides { junction_nearest: true, ..o }, true).get("urban_junction_nearest")), (Some(&false), Some(&true)));
     // Ruling JB: `urban_water_edges`, recorded as the overrides hold it.
     assert_eq!((r.get("urban_water_edges"), switch_record(&PlaceOverrides { water_edges: true, ..o }, true).get("urban_water_edges")), (Some(&false), Some(&true)));
     // The town census reds: `urban_water_cuts`, recorded as the overrides hold it.
