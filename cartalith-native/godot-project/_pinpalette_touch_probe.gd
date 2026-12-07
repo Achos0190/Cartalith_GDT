@@ -45,6 +45,9 @@ var _tag := "pinpal_touch"
 var _legs := "TPL"
 var _phone := false
 var _last_mouse := Vector2.ZERO
+## The `--density` this run was given (the shell's own source of the phone's unit); 0 when none, which the shell reads as
+## "no cap" (`DccShell._phone_scale_for`: a legacy run is exactly `max(1, short / 412)`).
+var _density_arg := 0.0
 
 
 func _frames(n: int) -> void:
@@ -293,6 +296,7 @@ func _ready() -> void:
 			_tag = String(args[i + 1])
 			i += 2
 		elif a == "--density":
+			_density_arg = float(args[i + 1])
 			i += 2
 		elif a == "--force-touch" or a.begins_with("--density="):
 			i += 1
@@ -702,7 +706,13 @@ func _leg_p2(landscape: bool = false) -> void:
 	await _frames(24)
 	var pal := _palette()
 	var floor_px := _phone_floor_px()
-	_ok("P2: 44 dp is %d px at this scale" % int(floor_px), floor_px >= 100.0)
+	## What 44 dp is at THIS run's form, from the run's own inputs and not from `phone_scale()` (which would hold for any
+	## value): the phone's unit is `max(1, min(density, short side / 412))` (Ruling DY MQ-3 (a), `_phone_scale_for`). The old
+	## check, `floor_px >= 100`, held only on the 1080 x 2340 form, where the unit is 2.62; at 393 x 852 the unit is 1 and 44 dp
+	## is 44 px, the shell right and the check stale (found 2026-12-07, fixed with the JF leftovers).
+	var unit := maxf(1.0, minf(_density_arg if _density_arg > 0.0 else INF, minf(float(_vp.size.x), float(_vp.size.y)) / 412.0))
+	var expect_px := float(int(round(44.0 * unit)))
+	_ok("P2: 44 dp is %d px at this scale (expected %d from viewport %s and density %s)" % [int(floor_px), int(expect_px), str(_vp.size), str(_density_arg)], floor_px == expect_px)
 	var kinds := _grid_kinds()
 	var union := _folder_union()
 	var sorted: Array = kinds.duplicate()

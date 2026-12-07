@@ -6511,7 +6511,12 @@ func _rules_offer_note(keys: PackedStringArray) -> String:
 	var names := _rules_offer_names(keys)
 	var shown := names.slice(0, RULES_OFFER_NAMES)
 	var more := names.size() - shown.size()
-	return "Turns on: %s%s. The world is then generated again; Edit ▸ Undo puts the old rules back." % [", ".join(shown), (" and %d more" % more) if more > 0 else ""]
+	return "Turns on: %s%s. The world is then generated again; %s puts the old rules back." % [", ".join(shown), (" and %d more" % more) if more > 0 else "", _undo_where()]
+
+## Where this form's undo lives, for prose: the phone has no menu bar, so Edit ▸ Undo is no place it can send a reader to;
+## it undoes from the undo button on the map (the owner's follow-up to Ruling JF, `OUTSTANDING_WORK.md`'s JF leftovers).
+func _undo_where() -> String:
+	return "the undo button on the map" if is_phone() else "Edit ▸ Undo"
 
 ## Every offered rule's label, `civ.*` rules first, then the rest in the engine's order (`_rules_offer_note`).
 func _rules_offer_names(keys: PackedStringArray) -> PackedStringArray:
@@ -6556,7 +6561,7 @@ func _answer_bank_offer(key: String, yes: bool, keys: PackedStringArray = Packed
 		return
 	bridge.mark_world_dirty()
 	if _rules_need_regenerate(keys):
-		set_status("hint", "the new rules are on; generating the world again (Edit ▸ Undo puts the old rules back)", "accent")
+		set_status("hint", "the new rules are on; generating the world again (%s puts the old rules back)" % _undo_where(), "accent")
 		var ws: WorldWorkspace = _world_workspace()
 		if ws != null:
 			ws._regenerate_live()

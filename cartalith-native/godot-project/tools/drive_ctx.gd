@@ -316,14 +316,44 @@ static func _phone_menu(ctx, name: String, item: String) -> bool:
 	return true
 
 
+## The row of a list whose text is `label`: an exact match first, then a prefix. While the phone's drill-down menu is open
+## the row is looked for ONLY inside that menu's own list (the body of its full-screen panel or sheet), so the header that
+## repeats the name of the menu just opened, and the shell's controls drawn under the panel (a domain tab called WORLD
+## sits at y 87), can never be taken for a row, wherever on the screen the row is (the JF leftovers: the old rule skipped
+## everything above y 100, which was right for the header and wrong for a row that sits higher at a small scale). With no
+## phone menu open the old rule holds, since a bar or a title above y 100 is what it was there to skip.
 static func _row(ctx, label: String) -> Dictionary:
 	var l := label.to_lower().trim_suffix("…")
+	var bodies := _phone_menu_bodies(ctx)
 	for pass_exact in [true, false]:
 		for e in dump_ui(ctx):
 			var t := str(e["text"]).to_lower().trim_suffix("…")
-			if t != "" and ((t == l) if pass_exact else t.begins_with(l)) and e["rect"][1] > 100.0:
+			if t == "" or not ((t == l) if pass_exact else t.begins_with(l)):
+				continue
+			if bodies.is_empty():
+				if e["rect"][1] > 100.0:
+					return e
+			elif bodies.any(func(b): return str(e["path"]).begins_with(b + "/")):
 				return e
 	return {}
+
+
+## The node paths of the lists of the phone menu's visible panels (`_screen_body`, `_sheet_body`); empty when the phone
+## menu is absent or closed (the shell is not the phone, or no menu is open), which `_row` reads as "use the y rule".
+static func _phone_menu_bodies(ctx) -> Array:
+	var app: Node = ctx.get_scene_root()
+	if not ("_phone_menu" in app):
+		app = app.find_child("App", true, false)
+	var pm: Variant = app.get("_phone_menu") if app != null else null
+	if pm == null or not pm.has_method("is_open") or not pm.is_open():
+		return []
+	var out: Array = []
+	for pair in [["_screen", "_screen_body"], ["_sheet", "_sheet_body"]]:
+		var panel: Variant = pm.get(pair[0])
+		var body: Variant = pm.get(pair[1])
+		if panel is Control and body is Control and (panel as Control).visible:
+			out.append(str((body as Control).get_path()))
+	return out
 
 
 static func _click_text(ctx, e: Dictionary) -> void:

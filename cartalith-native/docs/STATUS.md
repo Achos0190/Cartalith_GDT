@@ -826,6 +826,10 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   offer 200 % at that size, but Preferences does. (3) `menu_visual_drive` measures in mixed units at a root content scale other than
   1 (OFFSCREEN, ACCEL, NAV below the fold). (4) Moving the window to another monitor is untested on real hardware (one monitor here).
 
+### Ruling JF leftovers and the pin-palette P2 check (2026-12-07)
+
+- **Built.** The old-world rules card's note and the post-Update status line name the form's own undo (`app.gd` `_undo_where`: the phone says "the undo button on the map", the other forms "Edit ▸ Undo"). `DriveCtx._row` (drive harness) looks only inside the phone menu's own list while that menu is open (`_phone_menu_bodies`), not at everything below y 100. `tools/bank_offer_drive.gd` follows Ruling JF (`c013c0e3`): a real pre-HN save is offered JF's card, whose Update regenerates the world; it passes on desktop, tablet and phone against `project_384cap_512x328_2026-09-28.zip`. `_pinpalette_touch_probe` P2 compared 44 dp against 100 px, true only at 1080x2340; the shell's phone unit is `max(1, min(density, short / 412))`, so at 393x852 it is 1 and 44 dp is 44 px. The probe now expects that from its own viewport and `--density` (passes at 393x852 and at 1080x2340, a unit mutant is killed). Verified on a debug DLL built from this tree with no Rust change. Harness and probe changes only; no shell behaviour moved except the two strings.
+
 ### Text size setting (2026-12-07)
 
 - **Built** (owner request 2026-12-07). `Preferences > Text size`, 90 / 100 / 115 / 130 / 150 %, fonts only, on desktop, tablet

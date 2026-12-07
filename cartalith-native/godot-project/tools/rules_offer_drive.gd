@@ -162,6 +162,8 @@ func run(ctx) -> void:
 	_check(ctx, "it asks the ruling's question, word for word", text != null and text.text == SENTENCE, text.text if text != null else "no label")
 	var note: Label = card.find_child("BankSitesOfferNote", true, false)
 	_check(ctx, "its note names the rule in plain words", note != null and note.text.find("Borders follow terrain") >= 0, note.text if note != null else "no note")
+	## The undo place the note names is the form's own: the phone has no Edit menu (JF leftovers), so it points at the map's button.
+	_check(ctx, "its note sends undo where this form has it", note != null and ((note.text.find("the undo button on the map puts") >= 0 and note.text.find("Edit ▸") < 0) if _form == "phone" else note.text.find("Edit ▸ Undo puts") >= 0), note.text if note != null else "no note")
 	var r := card.get_global_rect()
 	_check(ctx, "the card is inside the window", r.position.x >= 0.0 and r.end.x <= size.x and r.position.y >= 0.0 and r.end.y <= size.y, "%s in %s" % [str(r), str(size)])
 	var yes: Button = card.find_child("BankSitesOfferYes", true, false)
@@ -225,6 +227,15 @@ func run(ctx) -> void:
 	## (`PhoneUndoChip`, its undo control). Not `DriveCtx.menu_open(ctx, "Edit", "Undo")`: its row match skips rows
 	## above y 100, where the phone's "Undo <label>" row sits, and took "Undo history…" by prefix (2026-12-07).
 	if _form == "phone":
+		## The helper's own regression (JF leftovers): the phone's Edit list holds an "Undo <label>" row that
+		## `DriveCtx._row("Undo")` must return, never the "Undo history…" row the old rule fell to by prefix. Looked
+		## at, not clicked: the chip below is the undo under test.
+		if await DriveCtx.menu_open(ctx, "Edit", ""):
+			var urow := DriveCtx._row(ctx, "Undo")
+			var utext := str(urow.get("text", "")).to_lower()
+			_check(ctx, "the phone menu's row helper finds the Undo row, not Undo history", utext.begins_with("undo ") and not utext.begins_with("undo history"), utext)
+			app._phone_menu.close()
+			await ctx.wait(0.5)
 		var chip: Button = app.find_child("PhoneUndoChip", true, false)
 		_check(ctx, "the phone's undo chip is on screen and enabled", chip != null and chip.is_visible_in_tree() and not chip.disabled)
 		if chip != null:

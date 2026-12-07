@@ -1,8 +1,11 @@
 extends RefCounted
 ## Ruling HN (owner, 2026-11-23): opening a world saved before `civ.bank_sites` offers, once, to turn it on.
-## **Superseded for real old saves by Ruling JF (2026-12-06):** a save from before `civ.bank_sites` also predates
-## `civ.border_friction`, so it now gets JF's card (other sentence, a `-jf` key) and this drive's step 1 reads red on
-## it; `rules_offer_drive.gd` drives that card. This drive still describes a save lacking only the town switches.
+## **Since Ruling JF (2026-12-06, `c013c0e3`) a real pre-HN save gets JF's card**, not HN's own: it also predates
+## `civ.border_friction` and seventy-odd other rules, so the card asks JF's sentence under a `-jf` key, its Update is
+## "Update to the new rules", and it writes every offered rule (`civ.bank_sites` among them) and regenerates the world.
+## This drive follows that: it drives the town-on-the-bank effect through that card. The card's own wording, its note
+## and its undo step are `rules_offer_drive.gd`'s; the HN-only card (a save lacking only the town switches, key of 16
+## characters, button "Update") is no longer reachable from a real save and is covered by the engine's tests.
 ## Driven through the REAL shell on one form; run once per form (desktop, tablet, phone):
 ##   python -I docs/evidence/town-on-bank-hn-2026-11-23/run_drive.py FORM OUT_DIR TIMEOUT_S res://tools/bank_offer_drive.gd HN_SAVE=<file>
 ## Inputs are environment variables, since the shell reads its own user arguments:
@@ -18,14 +21,15 @@ extends RefCounted
 ##      not marked changed and a New World would still be made with the switch on), and records "no" for this world.
 ##   3. NEVER AGAIN: the same save opened again shows no card. A COPY of it under another name shows none either (the
 ##      record is the world's, not the file's).
-##   4. YES: with the record cleared the card returns; a real click on "Update" turns the switch on, marks the world
-##      changed, and the towns move: at least one town is laid round a point that is not its cell, while a town frozen
-##      before the click is served unchanged, building for building, and its check names the change.
+##   4. YES: with the record cleared the card returns; a real click on "Update to the new rules" regenerates the world
+##      with the switch on, marks it changed, and the towns are laid on the bank: at least one town is laid round a
+##      point that is not its cell. (The frozen-town check this step had before Ruling JF cannot hold through a regenerate.)
 ##   5. A NEW SAVE IS SILENT (the control): the world saved now and reopened, with the record cleared, shows no card
 ##      and loads the switch on; and a save with an explicit `false` shows none either.
 ## The frames `<form>_offer.png` (the card over the map) and `<form>_after_yes.png` are for looking at.
 
-const SENTENCE := "This world was made before towns sat on the bank — update?"
+const SENTENCE := "This world was made by older generation rules — update to the new rules?"
+const YES_TEXT := "Update to the new rules"
 const TOUCH_MIN_DP := 44.0
 
 var _fails := 0
@@ -85,6 +89,25 @@ func _open(ctx, path: String) -> bool:
 	return ok
 
 
+## Waits until a generate started by the click has finished (or `secs` pass); the same wait as `rules_offer_drive.gd`'s,
+## with a real click on the "Regenerate this world?" confirm if the world carries authored work.
+func _await_regenerate(ctx, secs: float = 240.0) -> bool:
+	var end := Time.get_ticks_msec() + int(secs * 1000)
+	var started := false
+	while Time.get_ticks_msec() < end:
+		if bridge.generating:
+			started = true
+		elif started:
+			return true
+		else:
+			for d in app.get_tree().root.find_children("*", "ConfirmationDialog", true, false):
+				var cd := d as ConfirmationDialog
+				if cd.visible and cd.title == "Regenerate this world?":
+					await DriveCtx.click(ctx, DriveCtx.rect_of(cd.get_ok_button()).get_center())
+		await ctx.wait(0.5)
+	return false
+
+
 func _shot(ctx, name: String) -> void:
 	await ctx.wait(0.4)
 	var img: Image = app.get_viewport().get_texture().get_image()
@@ -113,8 +136,13 @@ func run(ctx) -> void:
 	## 1. the offer
 	_check(ctx, "the old save opens", await _open(ctx, old))
 	var key := String(bridge.world_gen.bank_sites_offer())
-	_check(ctx, "the engine offers this world the update (a save without the key, a world that lays towns beside a drawn river)", key.length() == 16, "key '%s'" % key)
+	_check(ctx, "the engine offers this world the update, under Ruling JF's key (a save without the rules' keys)", key.length() == 19 and key.ends_with("-jf"), "key '%s'" % key)
 	_check(ctx, "the switch loaded off", bridge.param_get("civ.bank_sites") == false)
+	## An answer an earlier run left in this APPDATA (`rules_offer_drive.gd` answers the same world) is cleared and the save
+	## opened again: the record is the world's, so a second run on one scratch root would otherwise be rightly silent.
+	if DccSettings.bank_offer_answer(key) != "":
+		DccSettings.set_bank_offer_answer(key, "")
+		await _open(ctx, old)
 	var card := _card()
 	_check(ctx, "one offer card is shown", card != null and card.visible)
 	if card == null:
@@ -131,7 +159,7 @@ func run(ctx) -> void:
 	_check(ctx, "no exclusive window is open with it", exclusive == 0, "%d" % exclusive)
 	var yes: Button = card.find_child("BankSitesOfferYes", true, false)
 	var no: Button = card.find_child("BankSitesOfferNo", true, false)
-	_check(ctx, "it has its two buttons", yes != null and no != null and yes.text == "Update" and no.text == "Keep as it is")
+	_check(ctx, "it has its two buttons", yes != null and no != null and yes.text == YES_TEXT and no.text == "Keep as it is")
 	if _form != "desktop":
 		## The phone draws at its own scale: 44 dp is 44 times it.
 		var floor_px: float = TOUCH_MIN_DP * (float(app._pscale(1000)) / 1000.0 if _form == "phone" else 1.0)
@@ -170,7 +198,9 @@ func run(ctx) -> void:
 	_check(ctx, "a renamed copy opens", await _open(ctx, copy))
 	_check(ctx, "and is not asked either (the record is the world's)", _card() == null and String(bridge.world_gen.bank_sites_offer()) == key)
 
-	## 4. yes
+	## 4. yes. Ruling JF's Update writes every offered rule, `civ.bank_sites` among them, and generates the world again,
+	## so the towns are laid out again on the bank. (Before JF this step froze the largest town and checked it was served
+	## unchanged: a regenerate rebuilds every settlement, so that check cannot hold through this card and is not made.)
 	DccSettings.set_bank_offer_answer(key, "")
 	_check(ctx, "with the record cleared the save opens", await _open(ctx, old))
 	card = _card()
@@ -178,36 +208,23 @@ func run(ctx) -> void:
 	if card == null:
 		ctx.log("RESULT FAIL (%d failed)" % _fails)
 		return
-	var places: Array = bridge.settlements()
-	var all := PackedInt32Array()
-	for k in places.size():
-		all.append(k)
-	_check(ctx, "no town is moved before the answer", bridge.world_gen.urban_layout_boxes().is_empty() or not bridge.world_gen.town_bank_census(all, 1150.0, 800.0).any(func(row): return row.has("origin_m")))
-	## The largest settlement is frozen before the click.
-	var fk := 0
-	for k in places.size():
-		if int(places[k].get("pop", 0)) > int(places[fk].get("pop", 0)):
-			fk = k
-	var froze: bool = bridge.town_freeze(fk)
-	var before: Array = bridge.urban_layouts(PackedInt32Array([fk]))
-	_check(ctx, "#%d is frozen before the answer" % fk, froze and before.size() == 1 and bool(before[0].get("frozen", false)))
 	yes = card.find_child("BankSitesOfferYes", true, false)
 	await DriveCtx.click(ctx, DriveCtx.rect_of(yes).get_center())
-	await ctx.wait(1.0)
+	_check(ctx, "Update regenerates the world", await _await_regenerate(ctx))
+	await ctx.wait(1.5)
 	_check(ctx, "Update closes the card", _card() == null)
 	_check(ctx, "Update turns the switch on", bridge.param_get("civ.bank_sites") == true)
 	_check(ctx, "Update marks the world changed", bool(bridge.world_dirty))
 	_check(ctx, "the answer is recorded", DccSettings.bank_offer_answer(key) == "yes")
+	var places: Array = bridge.settlements()
+	var all := PackedInt32Array()
+	for k in places.size():
+		all.append(k)
 	var rows: Array = bridge.world_gen.town_bank_census(all, 1150.0, 800.0)
 	var moved := 0
 	for row in rows:
 		moved += int((row as Dictionary).has("origin_m"))
-	_check(ctx, "unfrozen towns are laid out again on the bank", moved > 0, "%d of %d laid round a point that is not their cell" % [moved, rows.size()])
-	var after: Array = bridge.urban_layouts(PackedInt32Array([fk]))
-	_check(ctx, "the frozen town #%d is served unchanged (pin, market and every building)" % fk, after.size() == 1 and bool(after[0].get("frozen", false))
-		and after[0]["pin"] == before[0]["pin"] and after[0]["market"] == before[0]["market"] and str(after[0]["buildings"]) == str(before[0]["buildings"]))
-	var why := str(bridge.town_state(fk, true).get("reasons", ""))
-	_check(ctx, "and its check reports the rules change", why.find("civ bank origin is now on") >= 0 or why.find("the ground or roads under this town changed") >= 0 or why.find("rules") >= 0, why.left(240))
+	_check(ctx, "towns are laid out again on the bank", moved > 0, "%d of %d laid round a point that is not their cell" % [moved, rows.size()])
 	await _shot(ctx, "after_yes")
 
 	## 5. a new save is silent
