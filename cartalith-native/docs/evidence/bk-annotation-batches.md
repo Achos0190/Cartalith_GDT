@@ -279,3 +279,9 @@ Counts: **26 items / 3 tests / 22 consts to 11 / 1 / 2**; what is left is `town_
 - Check: every changed `.rs` equals `HEAD` with comment lines removed (`lib.rs` as a multiset, the one moved attribute); `cargo check --workspace --tests -j 4` target under `C:/cw/`.
 
 Next: `town_layout_bridge*` once the arm64 town investigation closes, then extending the scan to shell constants and to what a doc says.
+
+## Census re-run after the `find_gaps.py` module-resolution fix (2026-12-07)
+
+`resolve_mod_target` followed only a sibling `x.rs` or `x/mod.rs`, so a `mod tests;` in `foo.rs` whose file is `foo/tests.rs`, or one under `#[path = "..."]`, was counted undocumented even though the file opens with `//!`. It now resolves as rustc does (`#[path]` relative to the declaring file; `foo/x.rs` and `foo/x/mod.rs` for `foo.rs`; the sibling for `mod.rs`, `lib.rs`, `main.rs`).
+
+Re-run (`python -I -X utf8 cartalith-native/tools/find_gaps.py .`), `TOTAL_RUST`, measured on the tree after batch 39 (batches 38 and 39 had already put a `///` above most `mod tests;` lines, so the fix shows less than it would have on the batch 37 tree, where it took items undocumented from 124 to 115): items undocumented 11 to 9, tests without `Protects:` 1 to 1, numeric consts without a source 2 to 2. By crate: only `cartalith-godot` moved; every other crate unchanged (the shell `func` scan stays at 5 of 6 007). The 2 that fell are `mod x;` declarations whose files open with `//!` and were not found; the remaining 9 were not re-read here, and batch 39's figure is the one before this fix.

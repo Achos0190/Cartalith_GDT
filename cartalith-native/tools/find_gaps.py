@@ -163,17 +163,40 @@ def test_fn_window_and_body_protects(lines, idx):
     body = '\n'.join(window)
     return bool(PROTECTS_RE.search(body))
 
-def resolve_mod_target(path, modname):
-    """Rule 2: where a `mod x;` declaration's target file lives, relative
-    to the declaring file -- `x.rs` or `x/mod.rs` next to it, or (for a
-    declaration inside a crate root lib.rs/main.rs) also checked directly
-    under that same directory. Returns the resolved path or None."""
+PATH_ATTR_RE = re.compile(r'^\s*#\[path\s*=\s*"([^"]+)"\s*\]')
+
+def resolve_mod_target(path, modname, lines=None, idx=None):
+    """Rule 2: the file a `mod x;` declaration points at, resolved the way
+    rustc does it, or None when no such file exists.
+      1. A `#[path = "..."]` attribute directly above the declaration (a run
+         of attribute/comment/blank lines is walked upward) names the file
+         relative to the declaring file's directory.
+      2. Otherwise, in a `mod.rs`/`lib.rs`/`main.rs` the module is the
+         sibling `x.rs` or `x/mod.rs`; in any other file `foo.rs` it is
+         `foo/x.rs` or `foo/x/mod.rs` (the `<mod>/tests.rs` layout).
+    The old sibling-only rule missed (1) and the `foo/x.rs` half of (2), so
+    it flagged a `mod tests;` whose file opens with `//!` as undocumented.
+    Never returns a guess: an unresolved declaration stays None so the
+    caller counts it undocumented rather than assuming a doc exists."""
     d = os.path.dirname(path)
-    candidates = [
-        os.path.join(d, modname + '.rs'),
-        os.path.join(d, modname, 'mod.rs'),
-    ]
-    for c in candidates:
+    if lines is not None and idx is not None:
+        i = idx - 1
+        while i >= 0:
+            s = lines[i].strip()
+            if s == '' or s.startswith('//') or s.startswith('#['):
+                m = PATH_ATTR_RE.match(lines[i])
+                if m:
+                    p = os.path.normpath(os.path.join(d, m.group(1)))
+                    return p if os.path.isfile(p) else None
+                i -= 1
+                continue
+            break
+    base = os.path.basename(path)
+    if base in ('mod.rs', 'lib.rs', 'main.rs'):
+        root = d
+    else:
+        root = os.path.join(d, base[:-3])
+    for c in (os.path.join(root, modname + '.rs'), os.path.join(root, modname, 'mod.rs')):
         if os.path.isfile(c):
             return c
     return None
@@ -232,7 +255,7 @@ def scan_rust_file(path):
         mdecl = MOD_DECL_RE.match(line)
         if mdecl:
             items_total += 1
-            target = resolve_mod_target(path, mdecl.group(3))
+            target = resolve_mod_target(path, mdecl.group(3), lines, idx)
             documented = preceded_by_doc(lines, idx)
             if not documented and target:
                 documented = file_opens_with_module_doc(target)

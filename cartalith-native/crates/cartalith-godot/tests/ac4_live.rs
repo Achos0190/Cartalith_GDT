@@ -92,19 +92,25 @@ fn view() -> ViewCatalogue {
     .unwrap()
 }
 
-/// Decodes an HTTP/1.1 chunked body: each chunk is a hex length, CRLF, that many bytes, CRLF, ending at a zero-length chunk. A malformed length reads as zero and ends the body, never a panic.
-fn dechunk(mut b: &[u8]) -> Vec<u8> {
+/// Decodes an HTTP/1.1 chunked body: each chunk is a hex length (an optional `;extension` is ignored), CRLF, that many bytes, CRLF, ending at a zero-length chunk.
+/// Never encodes "no value" as a plausible one: an unparsable length, a chunk cut short, a missing CRLF after the data, or a body that ends without its zero-length chunk is an `Err`, so a garbled or truncated reply fails the harness loudly instead of passing as a short complete one (the old reading took a bad length as 0 and ended the body there).
+fn dechunk(mut b: &[u8]) -> Result<Vec<u8>, String> {
     let mut out = Vec::new();
     loop {
-        let Some(p) = b.windows(2).position(|w| w == b"\r\n") else { break };
-        let n = usize::from_str_radix(std::str::from_utf8(&b[..p]).unwrap_or("0").trim(), 16).unwrap_or(0);
+        let p = b.windows(2).position(|w| w == b"\r\n").ok_or("chunked body ended without its zero-length chunk")?;
+        let line = std::str::from_utf8(&b[..p]).map_err(|_| "chunk length line is not UTF-8".to_string())?;
+        let hex = line.split(';').next().unwrap_or("").trim();
+        let n = usize::from_str_radix(hex, 16).map_err(|e| format!("unparsable chunk length {hex:?}: {e}"))?;
         if n == 0 {
-            break;
+            return Ok(out);
         }
-        out.extend_from_slice(&b[p + 2..p + 2 + n]);
-        b = &b[p + 2 + n + 2..];
+        let end = (p + 2).checked_add(n).ok_or("chunk length overflows")?;
+        if b.len() < end + 2 || &b[end..end + 2] != b"\r\n" {
+            return Err(format!("chunk of {n} bytes is cut short or lacks its closing CRLF"));
+        }
+        out.extend_from_slice(&b[p + 2..end]);
+        b = &b[end + 2..];
     }
-    out
 }
 
 /// One POST; returns (status, body).
@@ -120,7 +126,7 @@ fn post(addr: &str, path: &str, body: &[u8]) -> (u16, Vec<u8>) {
     let head = String::from_utf8_lossy(&raw[..split]).to_lowercase();
     let status: u16 = head.split_whitespace().nth(1).and_then(|x| x.parse().ok()).unwrap_or(0);
     let body = &raw[split + 4..];
-    (status, if head.contains("transfer-encoding: chunked") { dechunk(body) } else { body.to_vec() })
+    (status, if head.contains("transfer-encoding: chunked") { dechunk(body).expect("garbled chunked reply from LM Studio") } else { body.to_vec() })
 }
 
 /// One conversation's record: the request, a log of each step, the number of requests, the peak prompt tokens the server reported and the peak the app's own estimate gave, and the outcome in words.
@@ -306,4 +312,13 @@ fn live_score_on_ac0s_thirty_tasks() {
         fs::write(f, &out).unwrap();
     }
     println!("{out}");
+}
+
+/// Protects: the harness against a garbled reply passing as a short complete one: well-formed chunks decode (with a chunk extension), and an unparsable length, a truncated chunk and a body missing its zero-length chunk are each an error, never an empty or partial `Ok`.
+#[test]
+fn dechunk_rejects_garbled_bodies() {
+    assert_eq!(dechunk(b"5\r\nhello\r\n3;x=1\r\nabc\r\n0\r\n\r\n").unwrap(), b"helloabc");
+    assert!(dechunk(b"5\r\nhello\r\nZZ\r\nabc\r\n0\r\n\r\n").is_err(), "an unparsable length must not read as the end of the body");
+    assert!(dechunk(b"5\r\nhel").is_err(), "a truncated chunk must not read as complete");
+    assert!(dechunk(b"5\r\nhello\r\n").is_err(), "a body with no zero-length chunk must not read as complete");
 }

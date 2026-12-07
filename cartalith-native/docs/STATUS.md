@@ -846,6 +846,11 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
 
 - **Built.** (1) Opening the September fixture on the phone showed "the saved substrate is incomplete: rasters/flow_discharge.f32, ... missing or damaged" in the toast and status line: true (the save has none of those rasters), but a list of file paths. `app.gd::_plain_open_warning` shows "this older save lacks the saved terrain data ..." (and "no territory or province map" for the claim and province grids) plus the remedy (the JF card's Update when it is offered, else Recompute civilisation); the raw warning stays whole in `last_open_warnings` and the Rust tests. Checked by `tools/open_warning_drive.gd`. (2) The HN-only offer branch was covered only by `offer_key_suffix`'s key test; `params_mapping.rs::a_save_lacking_only_the_town_switches_is_offered_only_those` now pins `rules_behind` for a synthetic save lacking only the three town switches (and HN's `civ.bank_sites` alone).
 
+### Annotation-pass defects fixed (2026-12-07)
+
+- **Built.** `cartalith-godot/tests/ac2_live.rs` and `ac4_live.rs`: `dechunk` returns `Result` and an unparsable chunk length, a chunk cut short or a body with no zero-length chunk is an error (`post` panics with the reason), where a bad length used to read as `0` and end the body as if complete. `cartalith-native/tools/find_gaps.py`: `resolve_mod_target` follows `#[path]` and rustc's `foo/x.rs` layout, so a `mod tests;` whose file opens with `//!` is no longer a false gap.
+- **Checked.** `dechunk_rejects_garbled_bodies` (in both files; runs in `cargo test -p cartalith-godot --test ac2_live --test ac4_live`, the live tests stay `#[ignore]`d) and a mutant restoring `unwrap_or(0)` turns it red. Census re-run: items undocumented 11 to 9 (only `cartalith-godot` moved; 124 to 115 on the pre-batch-38 tree), tests without `Protects:` 1 and numeric consts without a source 2, unchanged (`bk-annotation-batches.md`).
+
 ### Text size setting (2026-12-07)
 
 - **Built** (owner request 2026-12-07). `Preferences > Text size`, 90 / 100 / 115 / 130 / 150 %, fonts only, on desktop, tablet
