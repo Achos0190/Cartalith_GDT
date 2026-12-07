@@ -21,14 +21,13 @@ comes first.**
 *The goal text is the owner's (2026-09-12), with its agent count removed: the
 count is set separately and changes often, so it lives in the next paragraph.*
 
-**Agent cap: ONE agent at a time unless the owner says otherwise.** That is the
-owner's latest instruction (given near a usage limit, 2026-10-17). The cap has
-moved many times — up to five and down to one — so **re-read the owner's most
-recent message about it before every dispatch**; the latest message always wins
-over this file. When more than one agent is allowed, lanes must be
-**file-disjoint and measurement-disjoint** (a lane that moves a quantity another
-lane is measuring corrupts that evidence with no file shared), and the verifier
-is never the thing cut.
+**Agent cap, model and effort are set by the budget guard hook** (`.claude/hooks/guard.py` with
+`.claude/hooks/budget_policy.json`, since 2026-11-29): it paces toward 92 % of each 5-hour window and refuses a launch
+over its cap, so read its refusal rather than counting yourself. An owner message about the cap still wins. When more
+than one agent runs, lanes must be **file-disjoint and measurement-disjoint** (a lane that moves a quantity another
+lane is measuring corrupts that evidence with no file shared), and the verifier is never the thing cut. Builder briefs
+carry the probes an independent verifier would write (real input, real zoom, text size 150 %, UI scale 1.5, every
+form the row touches) — the 2026-12-07 Label manager passed its own probe and failed the verifier's.
 
 **Model per task, by judgement (owner, 2026-09-26).** Sonnet at max effort for
 tightly specified work with a named symbol and a clear done-means (doc and record
