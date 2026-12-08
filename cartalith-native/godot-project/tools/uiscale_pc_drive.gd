@@ -48,7 +48,11 @@ func _stored() -> float:
 
 ## Opens Preferences, then its "UI scale" submenu (Enter on the row), and returns the submenu, or null.
 func _open_scale_menu() -> PopupMenu:
-	if not await DriveCtx.menu_open(_ctx, "Preferences", "UI scale"):
+	## Ruling JQ item 1: the APPLICATION band (Text size, UI scale, Stylus, Storage locations…) is under Preferences > Application.
+	if not await DriveCtx.menu_open(_ctx, "Preferences", "Application"):
+		return null
+	await _ctx.wait(0.3)
+	if not await DriveCtx.menu_open(_ctx, DccMenus.APP_PREFS_NODE, "UI scale"):
 		return null
 	await _ctx.wait(0.3)
 	for n in _app.get_tree().root.find_children("UiScaleChoice", "PopupMenu", true, false):
@@ -199,7 +203,7 @@ func run(ctx) -> void:
 	await ctx.capture("uiscale_200", 4000)
 
 	## Text size composes with the UI scale: fonts only, the unit untouched.
-	if await DriveCtx.menu_open(ctx, "Preferences", "Text size"):
+	if await DriveCtx.menu_open(ctx, "Preferences", "Application") and await DriveCtx.menu_open(ctx, DccMenus.APP_PREFS_NODE, "Text size"):
 		await ctx.wait(0.3)
 		for n in _app.get_tree().root.find_children("*", "PopupMenu", true, false):
 			var tp := n as PopupMenu

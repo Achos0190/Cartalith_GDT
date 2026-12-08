@@ -438,7 +438,7 @@ func _phone_open(labels: Array) -> bool:
 ## Preferences > Text size > `label` with real input; true when the row was reached.
 func _pick(label: String) -> bool:
 	if DccTheme.is_phone():
-		if not await _phone_open(["Preferences", "Text size"]):
+		if not await _phone_open(["Preferences", "Application", "Text size"]):
 			await _shot("pick_failed_sheet")
 			return false
 		var row := DriveCtx._row(_ctx, label)
@@ -446,12 +446,13 @@ func _pick(label: String) -> bool:
 			return false
 		await _press(_c(row))
 		return true
-	var chain: Array = ["Text size"]
+	## Ruling JQ item 1: the APPLICATION band (Text size, UI scale, Stylus, Storage locations…) is under Preferences > Application.
+	var chain: Array = ["Application", "Text size"]
 	var mb := DriveCtx._menu_button(_ctx, "Preferences")
 	if mb == null:
 		## The tablet's short bar (a text size past the whole-bar line) keeps Preferences under the overflow square.
 		mb = DriveCtx._menu_button(_ctx, "☰")
-		chain = ["Preferences", "Text size"]
+		chain = ["Preferences", "Application", "Text size"]
 	if mb == null:
 		_l("PICK|no Preferences menu and no ☰ overflow on the bar")
 		return false

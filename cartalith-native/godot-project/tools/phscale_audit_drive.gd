@@ -782,7 +782,7 @@ func _quick_pass() -> void:
 		await _tap(_phys(lb as Control).get_center())
 		await _ctx.wait(0.8)
 		await _audit("layers-popover-from-button")
-	for path in [["Records", "Generation rules…"], ["Preferences", "Stylus", "Stylus tester…"],
+	for path in [["Records", "Generation rules…"], ["Preferences", "Application", "Stylus", "Stylus tester…"],
 			["Preferences", "Fallback when VRAM full"], ["Edit", "Search…"]]:
 		await _open_menu_sheet()
 		var ok := true

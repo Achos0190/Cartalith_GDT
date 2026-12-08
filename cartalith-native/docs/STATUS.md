@@ -979,6 +979,38 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   Still seen, not fixed: on desktop and tablet the card stands from the top of the window to the bottom with empty
   space under its buttons (frames `desktop_04`, `tablet_u1.5_04`); its buttons and text are on screen.
 
+### Ruling JQ item 1: Preferences ▸ Application, and Lighting rig defaults by kind (2026-12-08)
+
+- **Built** in `menus.gd`. `_preferences` builds the whole APPLICATION band (Storage locations, Assistant, Quick bar,
+  Open panels in their own window, Theme, Units, Text size, Handedness and Brush edge sliders on touch, Stylus, UI scale,
+  Keyboard shortcuts, Diagnostic trace, Reset to default settings) into an `Application` submenu (`APP_PREFS_NODE`), on
+  every form and in the tablet's ☰ copy. The whole band moved, not only the seven rows the ruling names, because the band
+  heading already made them one group. Every row keeps its id, so its accelerator, `CommandIndex` row (still group
+  "Preferences"), quick-bar `pin_key` and the action catalogue are unchanged (`cargo test --workspace` green with no
+  catalogue regenerated). `_light_ladder` puts each of the four lighting ladders back in its own submenu (this undoes finding
+  M7's bands); the popup is 7 rows, the longest ladder 8, and each ladder row shows its rung. The phone's MENU mirrors both
+  (frames below). Tooltips and command-index blurbs that named the old paths now say `Preferences ▸ Application ▸ …`; the
+  drives that opened moved rows (`uiscale_pc_drive`, `text_size_drive`, `ia3_menu_drive`, `phscale_audit_drive`,
+  `_tabletparity_probe`) follow the new path.
+- **Measured** with `tools/jq1_menu_drive.gd` (real shell, scratch APPDATA, real input: bar clicks, Down and Enter in
+  popups, finger clicks in the phone's sheets), the popup's own ScrollContainer read for its bar and rows height:
+  desktop 1600 x 900 Preferences 26 rows, rows 712 px in a 712 px view, no bar (origin/main: 38 rows, 1 047 px in
+  787, bar); Lighting 7 rows, 183 in 183 (origin/main: 34 rows, 935 in 890, bar); Application 13 rows, 351 in 351. At 1600 x 900 with Text size 150 % (885 in 783) or UI scale 1.5 (712 in 487) Preferences scrolls
+  again; Lighting and Application fit at both. Desktop 1280 x 720: Lighting and Application fit; Preferences still scrolls
+  (712 in 607). Tablet 1700 x 1000: Lighting (7 rows) and Application (15 rows) fit, also at Text size 150 % and UI scale
+  1.5; **Preferences still scrolls on the tablet** (26 rows at the 44 dp touch height; before: 40 rows and Lighting 34 rows,
+  both scrolling). Phone 393 x 852: MENU ▸ Preferences ▸ Application and ▸ Lighting rig defaults ▸ Azimuth open.
+- **Every moved row pressed** on desktop 1600 and 1280, tablet and phone: Storage locations, Assistant, Quick bar,
+  Keyboard shortcuts and Reset to default settings open their windows; Theme, Units (not the tablet's overflow, which keeps
+  its own top-level Units row) and Diagnostic trace store their choice; Stylus opens; Open panels in their own window flips
+  the setting and its own tick (desktop); Text size 150 % and UI scale 150 % store theirs; Lighting ▸ Azimuth ▸ 270 deg stores
+  270, the Azimuth row then reads it, Use the engine's own rig forgets it. Frames opened: Preferences, Lighting and
+  Application at each size, the phone's three sheets.
+- **Mutants**, each red: the band's handler bound to the parent popup (the pop-out tick check); a ladder submenu without
+  `_on_lighting` (the 270 deg store check); the ladder-row stamp removed (the Azimuth row check); origin/main's `menus.gd`
+  (the scroll checks, tablet and desktop).
+- **Left**, as an owner question in `OUTSTANDING_WORK.md`: Preferences still scrolls on the tablet and at 1280 x 720.
+
 ### Ruling JQ item 2: the planner recommends the faster hull (2026-12-08)
 
 - **Built.** Under the hull table (`JpPlan::hull_table_io`, saved with the journey) `river_stretch::jp_recommend` takes the

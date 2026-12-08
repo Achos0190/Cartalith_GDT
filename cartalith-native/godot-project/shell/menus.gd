@@ -422,6 +422,8 @@ const ID_PREF_TRACE_OFF := 906  ## Preferences ▸ Diagnostic trace ▸ Off (TR-
 const ID_PREF_TRACE_INFO := 907  ## ... Info.
 const ID_PREF_TRACE_DEBUG := 908  ## ... Debug.
 const ID_PREF_RESET_SETTINGS := 905  ## Preferences ▸ Reset to default settings… (owner, 2026-11-21, F40).
+## Node name of `Preferences ▸ Application` (Ruling JQ item 1), the submenu holding the APPLICATION band.
+const APP_PREFS_NODE := "AppPrefs"
 ## PC-9's rows (`PC_SHELL_PROPOSAL.md` §3.8, §3.9; mockup `design/mobile-shell-2026-10-31/Shell.dc.html`'s
 ## desktop menus). 910-918 were unused, measured 2026-11-01 at `a38e0ac`: no `ID_` constant in this
 ## file is above 903 (`grep -n -E '^const ID_[A-Z_0-9]+ := 9[0-9]{2}' shell/menus.gd` lists 900-903
@@ -851,8 +853,8 @@ const PHONE_ABSENT := {
 	"context_trail": "Edit ▸ Previous / Next context window: no trail on touch (`ContextWindow.applies()`)",
 	"context_modules": "Window ▸ Context panel ▸ the modules and Reset panel: Ruling DY (no panel to add a tab to)",
 	"context_pin_follow": "Window ▸ Context panel ▸ Pin, Follow: X-16 (`pin_context_panel` answers false on the phone)",
-	"edge_sliders": "Preferences ▸ Brush edge sliders: X-9 (a tablet control)",
-	"popout": "Preferences ▸ Open panels in their own window: `PopoutHost.unsupported_reason`",
+	"edge_sliders": "Preferences ▸ Application ▸ Brush edge sliders: X-9 (a tablet control)",
+	"popout": "Preferences ▸ Application ▸ Open panels in their own window: `PopoutHost.unsupported_reason`",
 }
 ## Rows only the phone carries (4.3's last line): Help ▸ Gesture reference….
 const PHONE_ONLY := {
@@ -3869,9 +3871,9 @@ const STORY_NOTE_SEL_TIP := "Opens the Context panel's Note tab on the selection
 ## bar ("opening, closing or reselecting never empties the transcript"), so the tooltip says so. The same
 ## answer adds an option to save the conversation inside the world file, off by default and asked at first
 ## use; that needs a save slot nothing has built, so the tooltip does not claim it.
-const STORY_ASK_TIP := "Opens the Context panel's Ask tab with the cursor in its input. One conversation lasts the session: it stays while you select other things, and New starts another. The chips above the input show what goes with your next message (the selection and the year), read when you press Send; tick Send: selection and year in Preferences ▸ Assistant to send them. Off until you turn the assistant on there; nothing is sent until then."
+const STORY_ASK_TIP := "Opens the Context panel's Ask tab with the cursor in its input. One conversation lasts the session: it stays while you select other things, and New starts another. The chips above the input show what goes with your next message (the selection and the year), read when you press Send; tick Send: selection and year in Preferences ▸ Application ▸ Assistant to send them. Off until you turn the assistant on there; nothing is sent until then."
 ## "Assistant panel…"'s tooltip: the shipped string, moved here unchanged.
-const STORY_ASSISTANT_TIP := "Optional language-model help with prose for a place, its story, or a Vault note. Off until you turn it on in Preferences ▸ Assistant; saved only when you click."
+const STORY_ASSISTANT_TIP := "Optional language-model help with prose for a place, its story, or a Vault note. Off until you turn it on in Preferences ▸ Application ▸ Assistant; saved only when you click."
 ## Faction history…'s tooltip before PC-1: the shipped string, moved here unchanged.
 const FACTION_HISTORY_TIP := "Opens the Factions window on its History tab: each faction's recorded years, territory and conflicts."
 ## Faction history…'s tooltip once the host has `current_faction()` (finding W6). Says what that
@@ -4185,7 +4187,9 @@ func _sole_checked_text(sub: PopupMenu, first_group_only := false) -> String:
 func _stamp_pref_values(p: PopupMenu) -> void:
 	for i in p.item_count:
 		var sub_name := p.get_item_submenu(i)
-		if sub_name == "":
+		## Ruling JQ item 1: `Application` is a group of rows, not a value group; its sole checked row (the pop-out
+		## switch) would otherwise be stamped onto it as if it were the group's value.
+		if sub_name == "" or sub_name == APP_PREFS_NODE:
 			continue
 		var sub := p.get_node_or_null(NodePath(sub_name))
 		if not (sub is PopupMenu):
@@ -5042,23 +5046,35 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## strand the world read-only for no reason.
 	## IA-3 (D-27): the label says its scope, beside the other three "clear" rows that each say theirs.
 	_live(p, "Clear caches (all worlds)…", ID_PREF_CLEAR_CACHES)
-	p.add_separator("APPLICATION")
+	## Ruling JQ item 1 (owner, 2026-12-07): the APPLICATION band's rows live in an `Application` submenu, so
+	## Preferences fits at 1600x900 and on the tablet without scrolling (it held 36 rows, 900 px of contents, and
+	## its last eight sat below the fold; `docs/evidence/menu-visual-check-2026-12-05/desktop1600_04.jpg`). The
+	## whole band moves, not only the seven rows the ruling names: the band's heading already said these rows are
+	## one group, and a half-moved band would leave an `Application` row under an APPLICATION heading. Every row
+	## keeps its id, so its accelerator, its `CommandIndex` row (`_walk_popup` recurses under the same "Preferences"
+	## group), its quick-bar `pin_key` ("menu:<id>") and the action catalogue are unchanged. `_on_preferences` is
+	## bound to this popup too, so a check row's index (`_popout_pref_row`, `_edge_sliders_pref_row`) is read where
+	## it was built. Must never move a row's id or add a second copy of a row at the top level.
+	p.add_separator()
+	var a := PopupMenu.new()
+	a.name = APP_PREFS_NODE
+	_shell.style_popup(a)
 
 	## §2.5's Application group: "Storage locations… — Same modal as File."
 	## Genuinely the same dialog `File ▸ Storage locations` opens --
 	## `DccApp.open_storage_locations()` is the one method both call.
-	_live(p, "Storage locations…", ID_PREF_STORAGE)
+	_live(a, "Storage locations…", ID_PREF_STORAGE)
 	## LLM-2: the optional assistant's settings. One row, in the APPLICATION band beside
 	## Storage locations (scope s.6: "beside the Preferences and Performance groups");
 	## the dialog it opens is `LlmSettingsWindow`. It reaches the phone's Preferences screen
 	## the way every row does -- by being in this popup.
-	_live(p, "Assistant…", ID_PREF_ASSISTANT)
+	_live(a, "Assistant…", ID_PREF_ASSISTANT)
 	## CQ-3: the Customise window for the user's pinned quick-bar commands. CQ-3 withheld it from the phone
 	## (a window editing an invisible list is a dead control); CQ-6 gives the phone its two consumers -- the
 	## MAP sheet's chip row and MORE's Quick section -- so the row is on every form now. On the phone it is
 	## also the ONLY way to a first pin when nothing is pinned, because an empty bar draws no row and no
 	## section (`quick_bar_phone.gd`'s header: the pixel-identity bar).
-	_live(p, "Quick bar…", ID_PREF_QUICK_BAR)
+	_live(a, "Quick bar…", ID_PREF_QUICK_BAR)
 	## PW-1: the pop-out switch (Ruling DK Q1: off by default). Desktop only -- the phone and the
 	## tablet keep every window embedded (`PopoutHost.supported()`); the tablet's disabled-with-
 	## reason row is PW-5's (the `else` below). The tooltip says what the switch does TODAY: only the windows in
@@ -5066,10 +5082,10 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## busy-overlay and shortcut holes PW-0 measured; the other six v1 windows since PW-3); Data
 	## Manager, Asset Library and the file dialogs stay docked by decision (scope Q4).
 	if PopoutHost.supported():
-		p.add_check_item("Open panels in their own window", ID_PREF_POPOUT)
-		var popout_idx := p.item_count - 1
-		p.set_item_checked(popout_idx, DccSettings.popout_enabled())
-		p.set_item_tooltip(popout_idx,
+		a.add_check_item("Open panels in their own window", ID_PREF_POPOUT)
+		var popout_idx := a.item_count - 1
+		a.set_item_checked(popout_idx, DccSettings.popout_enabled())
+		a.set_item_tooltip(popout_idx,
 			"Opens the listed panels as separate operating-system windows you can move to a second monitor. Off keeps every panel inside this window. Applies to the Factions, Settlement types, Place editor, Generation rules, City viewer, Vault and Assistant panels (the Data Manager, the Asset Library and file dialogs stay inside this window), and each one's own Pop out button works with this off. Stored per device, never in a world.")
 		_popout_pref_row = popout_idx
 	else:
@@ -5081,15 +5097,15 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 			DisplayServer.has_feature(DisplayServer.FEATURE_SUBWINDOWS),
 			OS.has_feature("mobile"), DccTheme.is_phone(), DccTheme.is_tablet()))
 		if why != "" and not _phone_omits("popout"):
-			_todo(p, "Open panels in their own window", why)
+			_todo(a, "Open panels in their own window", why)
 
 	if full or include_theme:
-		_build_theme_submenu(p)
+		_build_theme_submenu(a)
 	if full:
-		_build_units_submenu(p)
+		_build_units_submenu(a)
 	## Owner request 2026-12-07: Text size sits with Theme and Units (the look of the text), on every form and in the
 	## tablet overflow too (`full` only decides Units), so it is reachable without scrolling to UI scale at the foot.
-	_build_text_size_submenu(p)
+	_build_text_size_submenu(a)
 	## CM-4 residual: unconditional, unlike the two rows above -- see this
 	## function's own header comment for why.
 	## F19 (owner findings 2026-11-21): Handedness and the brush edge sliders only do anything on a touch form (a tablet's
@@ -5097,17 +5113,17 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## X-9 (Ruling IK, `MENU_REORGANISATION_PROPOSAL.md` section 4.3), since `edge_sliders.gd` never mounts on the
 	## phone and the row's own tooltip says it has no effect there.
 	if DccTheme.is_touch():
-		_build_handedness_submenu(p)
+		_build_handedness_submenu(a)
 	if DccTheme.is_touch() and not _phone_omits("edge_sliders"):
-		p.add_check_item("Brush edge sliders (tablet)", ID_PREF_EDGE_SLIDERS)
-		p.set_item_checked(p.item_count - 1, DccSettings.edge_sliders_enabled())
-		p.set_item_tooltip(p.item_count - 1,
-			"On a tablet, while a brush is armed, two thin sliders (radius and strength) sit on the screen edge nearest your non-dominant hand (Preferences > Handedness). They change the same settings as the tool options bar. A pen stroke never moves them. Stored on this device. No effect on desktop or phone.")
-		_edge_sliders_pref_row = p.item_count - 1
+		a.add_check_item("Brush edge sliders (tablet)", ID_PREF_EDGE_SLIDERS)
+		a.set_item_checked(a.item_count - 1, DccSettings.edge_sliders_enabled())
+		a.set_item_tooltip(a.item_count - 1,
+			"On a tablet, while a brush is armed, two thin sliders (radius and strength) sit on the screen edge nearest your non-dominant hand (Preferences > Application > Handedness). They change the same settings as the tool options bar. A pen stroke never moves them. Stored on this device. No effect on desktop or phone.")
+		_edge_sliders_pref_row = a.item_count - 1
 	else:
 		_edge_sliders_pref_row = -1   ## not built on this form: a rebuild must not keep a row index from another form
-	_build_stylus_submenu(p)
-	_build_ui_scale_submenu(p)
+	_build_stylus_submenu(a)
+	_build_ui_scale_submenu(a)
 	## **Built.** This row was a `_todo` reading "SS2.5 asks for an editable,
 	## per-context table... what is missing is rebinding: a per-context store
 	## in DccSettings that both the menu accelerators here and app.gd's own
@@ -5120,12 +5136,18 @@ func _preferences(p: PopupMenu, full: bool = true, include_theme: bool = false) 
 	## header). Opens `ShortcutsDialog` in its editable mode -- the same
 	## live-menu walk Help's read-only row uses, so the two can never disagree
 	## about what the list *is*, only about whether it can be clicked.
-	_live(p, "Keyboard shortcuts…", ID_PREF_SHORTCUTS)
-	_build_trace_submenu(p)
+	_live(a, "Keyboard shortcuts…", ID_PREF_SHORTCUTS)
+	_build_trace_submenu(a)
 	## F40 (owner, 2026-11-21): *"make an option to Reset to base settings in Preferences."* Last in the popup, after a
 	## separator, so it is never one slip from a row people use.
-	p.add_separator()
-	_live(p, "Reset to default settings…", ID_PREF_RESET_SETTINGS)
+	a.add_separator()
+	_live(a, "Reset to default settings…", ID_PREF_RESET_SETTINGS)
+	a.id_pressed.connect(_on_preferences.bind(a))
+	## The value suffixes (Theme, Units, Text size, UI scale, Stylus, Diagnostic trace) are stamped where the rows now
+	## are; `_stamp_pref_values` on Preferences itself skips this row (see there).
+	a.about_to_popup.connect(func(): _stamp_pref_values(a))
+	p.add_child(a)
+	p.add_submenu_item("Application", APP_PREFS_NODE)
 	p.id_pressed.connect(_on_preferences.bind(p))
 
 ## Tooltip of `Try the GPU again` while no readback failure is on record (row disabled).
@@ -5945,20 +5967,28 @@ func _build_lighting_menu(p: PopupMenu) -> void:
 	## safety net to begin with, so it is fixed here too.
 	_refresh_lighting_menu()
 
-## Adds one radio ladder of the lighting rig (`steps` rungs with ids from `first_id`) to the lighting popup
-## itself, under a captioned band named `label`, and returns that popup so the caller can keep it. **Finding
-## M7 (`PC_SHELL_PROPOSAL.md` s.3.8):** each ladder was a third-level submenu
-## (`Preferences > Lighting rig defaults > Azimuth > rung`); the four are bands of one popup now, with the same
-## ids, so `_on_lighting` (connected once, on the popup) serves them as before. A band cannot carry a tooltip, so
-## `tip`, which the parent row used to carry, is on every rung. `node_name` is kept only to name the band's
-## owner in the caller; no node is created. `key` names the engine key the rungs write.
+## Adds one radio ladder of the lighting rig (`steps` rungs with ids from `first_id`) as its own submenu of the
+## lighting popup, under a row named `label`, and returns that submenu so the caller can keep it (`_light_ladders`).
+## **Ruling JQ item 1 (owner, 2026-12-07) undoes finding M7 here.** M7 (`PC_SHELL_PROPOSAL.md` s.3.8) flattened the
+## four ladders into captioned bands of one popup to save a click; that popup grew to 35 rows and scrolled at every
+## window size (`docs/evidence/menu-visual-check-2026-12-05/`), so the owner asked for it shortened. Back to one
+## submenu per kind: the lighting popup is seven rows, the longest ladder eight. The rung ids are unchanged, so
+## pins, accelerators and the command index are too; each submenu routes to `_on_lighting` as the band did, and
+## `_refresh_lighting_menu` stamps the chosen rung onto this row (`_stamp_pref_values`). `tip`, which a band could not
+## carry, stays on every rung and goes on the row too. Must never renumber a rung.
 func _light_ladder(node_name: String, label: String, steps: Array,
 		first_id: int, key: String, tip: String) -> PopupMenu:
-	_lighting_popup.add_separator(label.to_upper())
+	var sub := PopupMenu.new()
+	sub.name = node_name
 	for i in steps.size():
-		_lighting_popup.add_radio_check_item(_light_rung_text(key, float(steps[i])), first_id + i)
-		_lighting_popup.set_item_tooltip(_lighting_popup.item_count - 1, tip)
-	return _lighting_popup
+		sub.add_radio_check_item(_light_rung_text(key, float(steps[i])), first_id + i)
+		sub.set_item_tooltip(sub.item_count - 1, tip)
+	sub.id_pressed.connect(_on_lighting)
+	_shell.style_popup(sub)
+	_lighting_popup.add_child(sub)
+	_lighting_popup.add_submenu_item(label, node_name)
+	_lighting_popup.set_item_tooltip(_lighting_popup.item_count - 1, tip)
+	return sub
 
 ## Display text of one lighting rung: degrees for the two sun angles, a light count for
 ## `relief_lights`, otherwise two decimals. Display only; the stored value is the float.
@@ -6051,6 +6081,8 @@ func _refresh_lighting_menu() -> void:
 				if stored < 4 else
 			"All four rungs are stored here and are sent on the next Generate, overriding the "
 				+ "engine's own values. Use the engine's own rig below forgets them."))
+	## Ruling JQ item 1: each ladder is a submenu again, so its row shows the rung it starts a new world from.
+	_stamp_pref_values(_lighting_popup)
 
 ## Serves the lighting ladders: the reset id forgets every stored default; any other id is
 ## matched to the ladder that owns it and stores that rung. Applies on the next Generate
@@ -8048,7 +8080,7 @@ const CTX_FOLLOW_TODO := "Not built yet: there is no pin to release, because the
 ## string changes with it.
 const CTX_INSPECT_TIP := "Shows the Context panel's Inspect page: the selection, or what the panel is pinned to, with its facts and history. Every name there selects it; every year moves the timeline."
 const CTX_NOTE_TIP := "Shows the Context panel's Note tab: the subject's own note, open in Write as every note opens. Preview (Ctrl+E) renders it."
-const CTX_ASK_TIP := "Shows the Context panel's Ask tab with the cursor in its input. Off until you turn the assistant on in Preferences ▸ Assistant."
+const CTX_ASK_TIP := "Shows the Context panel's Ask tab with the cursor in its input. Off until you turn the assistant on in Preferences ▸ Application ▸ Assistant."
 const CTX_PIN_TIP := "Keeps the panel on what it shows now while you select other things. A banner then offers to pin it to the new selection or to follow again."
 const CTX_FOLLOW_TIP := "Releases a pin: the panel shows the selection again and follows each new one."
 ## Status line when Pin finds nothing to hold (`pin_context_panel()` answered false).
@@ -8395,7 +8427,7 @@ func _on_open_window(id: int) -> void:
 ## Help ▸ Keyboard reference…'s tooltip: what it lists and where the editor is, so the two rows that
 ## open one dialog say which way each opens it. Enabled rows' tooltips do not enter the command index
 ## (its blurb for a live row is the menu's name), so this changes no search result.
-const HELP_KEYBOARD_REFERENCE_TIP := "Every keyboard shortcut, read from the menus each time it opens, and the keys no menu carries. Read-only: Preferences ▸ Keyboard shortcuts… changes them."
+const HELP_KEYBOARD_REFERENCE_TIP := "Every keyboard shortcut, read from the menus each time it opens, and the keys no menu carries. Read-only: Preferences ▸ Application ▸ Keyboard shortcuts… changes them."
 
 ## Help ▸ Gesture reference…'s tooltip, which the phone draws as the row's second line. Says what the screen is,
 ## in the words its own header uses (`phone_menu.gd::SCREEN_TITLES`' "the gestures Cartalith understands").

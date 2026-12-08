@@ -291,7 +291,8 @@ func _desktop() -> void:
 	await _close_all()
 	await _hide_windows()
 	## Preferences.
-	ok = await _menu("Preferences", "Storage locations…")
+	## Ruling JQ item 1: the APPLICATION band (Text size, UI scale, Stylus, Storage locations…) is under Preferences > Application.
+	ok = await _sub_row("Preferences", "Application", "Storage locations…")
 	await _ctx.wait(0.8)
 	_check(ok and _visible_window("Storage locations"), "Preferences ▸ Storage locations… opened the storage dialog")
 	await _ctx.capture("ia3_desktop_storage")

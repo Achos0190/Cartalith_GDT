@@ -2751,7 +2751,7 @@ func _build_menu_bar() -> Control:
 	var theme_sq := _menu_square(GLYPH_THEME, toggle_theme)
 	theme_sq.accessibility_name = "Switch theme"
 	theme_sq.tooltip_text = ("Switch between the dark and light palettes. The same two "
-		+ "palettes Preferences > Theme picks from; this square is the one-tap form of "
+		+ "palettes Preferences > Application > Theme picks from; this square is the one-tap form of "
 		+ "it and does not change the dark/light/follow-system mode stored there.")
 	row.add_child(theme_sq)
 	return bar

@@ -171,14 +171,14 @@ class_name CommandIndex
 const EXTRAS: Array = [
 	{"title": "Zoom to fit", "blurb": "Window ▸ Fit world (Ctrl+0): frames the whole world in the view.", "group": "Window", "runs": "menu:67"},
 	{"title": "Find on map", "blurb": "Now Edit ▸ Search… (Ctrl+F), the same dialog under the name it has on every form.", "group": "Edit", "alias": true, "runs": "menu:23"},
-	{"title": "Change locations", "blurb": "Now Preferences ▸ Storage locations… (File's storage band was removed: it opened the same dialog).", "group": "Preferences", "alias": true, "runs": "menu:56"},
+	{"title": "Change locations", "blurb": "Now Preferences ▸ Application ▸ Storage locations… (File's storage band was removed: it opened the same dialog).", "group": "Preferences", "alias": true, "runs": "menu:56"},
 	{"title": "Draw a conflict", "blurb": "Now the CIVIL palette's Conflict tool; Story ▸ Draw a conflict was removed. This row arms the tool.", "group": "Story", "alias": true, "runs": "tool:conflict"},
 	## IA-6 (Ruling IK, P-12): the tool and its marks are "Pins" everywhere a user reads them; the old names stay findable.
 	{"title": "Point of interest", "blurb": "Now Pins: the CARTO palette's Pins tool places a pin of the chosen kind. This row arms the tool.", "group": "Tools", "alias": true, "runs": "tool:poi"},
 	{"title": "POI", "blurb": "Now Pins: the CARTO palette's Pins tool places a pin of the chosen kind. This row arms the tool.", "group": "Tools", "alias": true, "runs": "tool:poi"},
 	{"title": "Records ▸ Import", "blurb": "Moved: File ▸ Import ▸ (Maps, Heightmaps, GIS / GeoJSON, World Data, Assets), beside File ▸ Export.", "group": "File", "alias": true},
 	{"title": "Point sample", "blurb": "Read elevation, biome and climate under one cell", "group": "View"},
-	{"title": "Theme", "blurb": "Dark, Light or Follow system. Preferences ▸ Theme -- ☰ ▸ Preferences ▸ Theme on tablet, which also has a one-tap dark/light flip at ☰ ▸ Toggle theme", "group": "Preferences"},
+	{"title": "Theme", "blurb": "Dark, Light or Follow system. Preferences ▸ Application ▸ Theme -- ☰ ▸ Preferences ▸ Application ▸ Theme on tablet, which also has a one-tap dark/light flip at ☰ ▸ Toggle theme", "group": "Preferences"},
 	{"title": "Import image", "blurb": "Moved: Assets ▸ ⧉ Asset library (Shift+A; ☰ on a tablet) opens the library, and its own Import image… in the rail foot imports into the focused slot.", "group": "Assets", "alias": true},
 	{"title": "Notes for this place", "blurb": "Now Story ▸ Note for the selection (Ctrl+Shift+N): the Context panel's Note tab, for the selected place or faction (any other subject says why it has no note).", "group": "Story", "alias": true},
 	{"title": "Right dock", "blurb": "Now the Context panel: Window ▸ Context panel (☰ ▸ Window on a tablet; on a phone, the selection sheet) shows or hides it, and the submenu under it opens Inspect, Note and Ask (Ctrl+1, Ctrl+2, Ctrl+3).", "group": "Window", "alias": true},

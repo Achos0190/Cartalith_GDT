@@ -1546,7 +1546,7 @@ func _build_measure_options(row: HBoxContainer) -> void:
 			"multi-segment / point-to-point: the six mode buttons above are that choice. " +
 			"path ▸ great circle: this map is a flat projection, so there is no spherical path to offer. " +
 			"snap ▸ settlements/rivers: the design spec lists no snap modifier for Measure, unlike Way/Route. " +
-			"units ▸ km is BUILT, and is why this reads 3 rather than 4: Preferences ▸ Units carries km / mi / nmi, and every reading below converts accordingly.")
+			"units ▸ km is BUILT, and is why this reads 3 rather than 4: Preferences ▸ Application ▸ Units carries km / mi / nmi, and every reading below converts accordingly.")
 	row.add_child(DccTheme.spacer())
 	row.add_child(DccTheme.mono_label(GlobalTools.measure_status_text(), "text_dim", DccTheme.FS_SMALL))
 	DccWidgets.chip(row, "Clear", func(): GlobalTools.measure_reset(app))

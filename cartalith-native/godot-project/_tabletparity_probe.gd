@@ -644,8 +644,9 @@ func _ready() -> void:
 
 	var prefs_sub := _submenu_by_title(overflow_popup, "Preferences") if overflow_popup != null else null
 	_ok("☰ still has a nested Preferences submenu", prefs_sub != null, true)
-	var theme_sub := _submenu_by_title(prefs_sub, "Theme") if prefs_sub != null else null
-	_ok("Follow system's real home: ☰ ▸ Preferences ▸ Theme exists", theme_sub != null, true)
+	## Ruling JQ item 1: Theme sits in Preferences ▸ Application now, with the rest of the APPLICATION band.
+	var theme_sub := _submenu_by_title(_submenu_by_title(prefs_sub, "Application"), "Theme") if prefs_sub != null else null
+	_ok("Follow system's real home: ☰ ▸ Preferences ▸ Application ▸ Theme exists", theme_sub != null, true)
 	var theme_item_titles: Array = []
 	if theme_sub != null:
 		for i in theme_sub.item_count:
