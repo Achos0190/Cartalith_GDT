@@ -1003,14 +1003,18 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   (`print_sheet::symbol_gain`, effective dpi / 96, from `print_sheet::layout` shared with `print_sheet_plan`; the dialog
   hands it to `ExportOverlay.symbol_gain_override`; image exports unchanged); exported pins are the screen's pins again
   (`map_overlay.gd::_pin_w`: the stroke weight had carried the export gain twice, so the outline covered the faction fill
-  and every pin printed black); the CONTENT switches start from the screen's layers and tier (`export_dialog.gd::
+  and every pin printed black); landmark pins take the one pin law (`_landmark_pin_r` no longer uses the old ring radius
+  in an export, and `_pin_head_r` keeps the screen's floor magnified by the gain); the CONTENT switches start from the screen's layers and tier (`export_dialog.gd::
   match_screen`) and are 44 px rows on touch. The sheet was always the whole grid; names cut at the left and right edges
   straddle the wrapped seam (open row). Checks in `tools/print_sheet_drive.gd`: `GAIN` (the copy's gain equals the
-  sheet's dpi / 96, A4 4.36, A2 3.78), `PINART` (capital pins rendered alone at a sheet's gain hold 2 398-2 453 px of
-  their faction colour; the double-gain mutant 1 699-1 753, bar 2 100, red), `TOGGLE` (each switch flipped by a real
+  sheet's dpi / 96, A4 4.36, A2 3.78), `PINART` (capital pins rendered alone at a sheet's gain hold 10 257-10 354 px of
+  their faction colour; the double-gain mutant 5 668-5 790, bar 8 000, red), `PINSIZE` (the largest landmark pin 1.29 x
+  a town pin; the old-radius mutant 2.02, bar 1.6, red), `ROWS` (44 px on phone 393 and tablet), `TOGGLE` (each switch flipped by a real
   click changes the sheet's bytes: rivers, ways, labels, borders, coast, settlements; routes, colour paint and icons have
   nothing to draw on the test world and are logged; a labels-ignored mutant turns it red). `print_sheet::tests` 9 (adds
-  `symbol_gain_keeps_screen_size_on_paper`, two literal mutants killed).
+  `symbol_gain_keeps_screen_size_on_paper`, two literal mutants killed). Samples (seed 51203, Earth-like, planet):
+  8K grid generated in 187 s, A3 landscape 6.4 MB at 520 dpi in 12.9 s; 2K grid in 16.5 s, A4 landscape 1.7 MB at 376 dpi
+  in 1.8 s (`C:/cw/pdf_sample/cartalith_51203_8k_planet_v2.pdf`, `..._2k_planet_a4_v2.pdf`, PNG renders beside them).
 - **Left** (`OUTSTANDING_WORK.md` "Print sheet (PDF), what is left"): a vector sheet with embedded Unicode fonts, a north
   arrow and a look-aware legend; SVG.
 

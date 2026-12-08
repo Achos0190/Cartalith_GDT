@@ -970,7 +970,9 @@ Latin-1 only; a non-Latin world name prints `?` (`print_sheet::win_ansi`).
   - *Pin art.* Every exported pin came out black: `PinMarker` draws a pin's
     strokes as `w * r / 9`, and the overlay passed a `w` that already carried the
     export gain, so the outline grew with the gain squared and covered the faction
-    fill (`map_overlay.gd::_pin_w`). The export now draws the screen's pin.
+    fill (`map_overlay.gd::_pin_w`). The export now draws the screen's pin. Landmark pins
+    used the old ring radius in an export (twice a town); they now take the one
+    pin law, with the screen's floor magnified by the gain (`_pin_head_r`).
   - *Layers.* The CONTENT switches (Rivers, Roads and ways, Labels, Icons,
     Borders, Coastline, Journey routes, Colour paint, Settlements and its tier)
     start from what the screen shows when the dialog is opened without a preset
