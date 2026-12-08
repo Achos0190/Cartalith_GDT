@@ -3089,11 +3089,23 @@ slices halved the river-name placement (median 11.3 to 5.2 ms; `line_labels_driv
 without moving the count (61, 93, 61 against 59, 64, 67); with the re-key on top, 58, 68, 57 at about a third of the
 worst frame per notch (70 to 25-30 ms). Kept as `stretches_rekey_unlanded_2026-12-08.patch`.
 
+### Zoom regression: the rest attributed, no fix (2026-12-08, late)
+
+Traced on `27ef1f33` (one run per question, quiet): the render-time counter reports the frame 6 frames earlier
+(correlation with wall time 0.97 at that offset, under 0.6 at 0-2), so the earlier "11 ms outside rendering" was the
+lag. Aligned, every frame over 16.7 ms is accounted for: 36-51 a run are mostly the canvas rendering on the CPU (median
+14 ms at notches 4-11, up to 40 ms at notch 7 while LOD tiles install, draw calls 1 900 -> 3 750); 10-13 are one layer
+item's `_draw` of 10-24 ms, almost always the top layer's chunk 0, where `_draw_river_labels` (its `_ensure_river_labels`
+placement) took 7.4 ms on average (max 15) and `_label_chunk_bounds` (the live label cull) 2.4 ms. Not fixed: neither
+cause has a one-line answer (spreading the river-name placement over frames, or fewer canvas draw calls). Evidence:
+`evidence/zoom-regression-2026-11-23/frame_attribution_2026-12-08.txt`.
+
 ### Zoom regression: render time and the glyph pre-warm listing (2026-12-08)
 
 Measured with the render-time counters (`viewport_get_measured_render_time_cpu`/`_gpu`): the idle frame at the fit is
-the overlay's canvas rendering on the CPU (8.7 of 9.0 ms; 0.6 with overlays hidden; GPU under 1 ms), and the frames over
-budget at notches 4-11 carry about 11 ms of main-thread work outside rendering. One frame a notch was the glyph pre-warm
+the overlay's canvas rendering on the CPU (8.7 of 9.0 ms; 0.6 with overlays hidden; GPU under 1 ms). (The "about 11 ms
+outside rendering" first written here for the over-budget frames was the counter's 6-frame lag; corrected in the entry
+above.) One frame a notch was the glyph pre-warm
 listing (`MapOverlay._list_warm_queue`): `_list_label_glyphs` asked for the live label cull at each of three zooms, so the
 cull re-ran three times and once more at the next draw, 5.9-18.2 ms against the 1 ms it is budgeted. Fixed: the listing
 takes the cull once at the zoom on screen (2.3-7.4 ms after). Frames over, interleaved: base 56/62/56, fix 39/45/66;

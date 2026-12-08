@@ -38,3 +38,7 @@ _place_chunks, _warm_step, _list_warm_queue, ViewportHost._process and EngineBri
    on the real desktop shell, 0 FAIL both ways, every DIGEST equal with and without the fix (ac856eb5's map_overlay.gd):
      w ON x1 4c0506f087b9a526  w OFF x1 96256435e37dc9ae  w ON x4 b6354e55e0514b81  w OFF x4 75c1006fa72c2ea2
      w ON x16 638365c624432b69 w OFF x16 41e0692816acae7d w_view ON x4 dfa60371de14bf3a w_view ON x16 76fc42ea5049f812
+
+Correction (same night, frame_attribution_2026-12-08.txt): viewport_get_measured_render_time_cpu reports the frame 6
+frames earlier. Set beside the same frame's wall time, as in section 1 above, it hid the render cost; the "about 11 ms
+outside rendering" is that lag. The listing fix (section 3) stands: it was timed directly.

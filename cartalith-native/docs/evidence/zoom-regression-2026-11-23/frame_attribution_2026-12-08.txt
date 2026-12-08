@@ -1,0 +1,33 @@
+Zoom regression, late 2026-12-08: the rest of the over-budget frames attributed. No code changed.
+Tree 27ef1f33 + release DLL, _zoomcost_probe desktop 1600x900, vsync off, 2048x1311 seed 24601, --notches 12; three
+traced runs, one per question, 0 cargo/rustc before and after each. Scratch-only edits:
+frame_attribution_trace_edit_2026-12-08.py (per frame: wall time; time from the previous post-draw to process_frame;
+render CPU/GPU time; MapOverlay._draw and every _LayerItem._draw summed; Performance object, node, draw-call and texture
+counters; LOD and overlay pending), then two extra prints (a layer item draw over 5 ms; the parts of top chunk 0).
+Analysis: frame_attribution_analyze_2026-12-08.py.
+
+1. The render-time counter lags. Correlation of (wall - layer draw) with render CPU at frame offset k, notch frames:
+   k=0 0.57, 1 0.64, 2 0.71, 3 0.77, 4 0.83, 5 0.88, 6 0.97, 7 0.88. So the value read at frame i is frame i-6's.
+   Performance.TIME_PROCESS refreshed about once a second (one value over dozens of frames): not usable per frame.
+   The time from post-draw to the next process_frame is 0.4 ms (input, physics: nothing).
+
+2. Aligned (render CPU taken 6 frames later), medians, ms:
+                         n    wall  render CPU  layer draw  rest   draw calls  LOD pending
+   idle (fit)            60   9.1    8.7         0.0         0.4    1720        0
+   notch 4-11 over       45   20.4   14.3        3.3         1.0    2202        14
+   notch 4-11 under     309   11.2   9.4         0.6         0.5    2210        3
+   notch 12-24 under     30   5.5    2.8         1.3         0.5    2439        0
+   Over-budget frames by the larger term: run 1 (49 over) render 36, one layer draw 12, neither 1; run 2 (65 over)
+   render 51, layer draw 10, neither 2. Notch 7, while LOD tiles install 4 a frame (texture memory +0.9 MB a frame), runs
+   frames of 30-42 ms whose render CPU is 28-40 ms; draw calls go from ~1 930 to 3 752 when the tiles land.
+
+3. The layer draws over 5 ms (run 2): top chunk 0 24 times (mean 12.8 ms, max 23.7), settlements 11 (mean 7.1, max
+   9.4: the plan chunks), sea 1 (65.8, once). Top chunk 0's parts (run 3, 33 draws): _draw_river_labels mean 7.4 ms
+   (max 15.1), _label_chunk_bounds (whose _ensure_live_label_cull re-runs at the new zoom) 2.4 (max 4.1), annotation
+   marks 0.04, rejects and river trace ~0.
+
+4. Not fixed, no single clear change. Candidates for the next owner or design call:
+   - Move the river-name placement (_ensure_river_labels) out of top chunk 0 into its own budgeted steps, as the settlement
+     plan is (SETTLE_PLAN_CHUNKS), or reuse the previous zoom's placement until the new one is ready.
+   - Cut the CPU canvas render: the overlay's ~1 700-2 400 draw calls cost 8.7-14 ms a frame on GLES3, and LOD tile
+     nodes nearly double them at notch 7 (bake settled layers to a texture, fewer chunk items, install fewer tiles a frame).
