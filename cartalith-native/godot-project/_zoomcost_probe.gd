@@ -66,7 +66,18 @@ extends Node
 ## ms: ...`, `  overlay redraw at fit, ms/frame: ...`, per-notch `call / first / worst / sharp in <n> frames` rows, `
 ## pan at x16 frame ms: ...`, `  frames over <ms> ms: <n>` (or per-layer redraw medians with `--layer-costs`, or `shot
 ## ... -> <path>` lines with `--shots`) and `PROBE-RESULT: DONE`; it writes JSON and PNG output into `--out`. Exit 0
-## after `PROBE-RESULT: DONE` whatever it measured; 2 for headless, an unknown flag, or `PROBE-RESULT: ABORT no world`.
+## after `PROBE-RESULT: DONE` whatever it measured, except the one check below (exit 1); 2 for headless, an unknown flag,
+## or `PROBE-RESULT: ABORT no world`.
+## **One check** (2026-12-08): `river_stretches <where>: rows <n> stretches <m> max dpx <d> ...`, at the fit and after the
+## last notch, then `FAIL: ...` and exit 1 if `MapOverlay._river_stretches` (one native transform and slices) differs
+## from the per-point `_point_to_screen` walk it replaced (`_stretches_ref` below, that walk verbatim): a different cut,
+## a point more than 0.01 px off, or a length more than 0.01 px off. Positive control: some rows and stretches compared
+## (0 of either fails). Mutant: the transform's origin dropped (`rect.position` -> `Vector2.ZERO`) turns it red.
+## **Second check** (2026-12-08): `content redraws during notches: <n> (bank landings <m>)`, then `FAIL: ...` and exit 1
+## when a landed bank answer cost a content redraw. It protects `MapOverlay.bank_stale`: a landed answer (one per new zoom
+## step) must re-key the marker layers for a background rebuild, never bump `_content_gen` (a synchronous rebuild of every
+## cached layer: one 38-117 ms frame per notch before). `m > 0` is the positive control; with `--bank off` there are no
+## landings and the check is skipped. Mutant: `bank_stale` back to `queue_redraw()` turns it red.
 
 ## `--bank off` (ablation, 2026-11-23): the overlay gets no bank resolver, so `_bank_sync` never calls the engine and every marker
 ## stands on its cell (Ruling HG's cost removed, to measure it).
@@ -197,6 +208,7 @@ func _run() -> int:
 	if _shots:
 		return await _run_shots()
 
+	var stretch_bad := _check_stretches("fit")
 	## idle
 	var idle := PackedFloat64Array()
 	for k in 60:
@@ -216,6 +228,8 @@ func _run() -> int:
 		await _frame()
 	var notches := []
 	var breaches := []
+	var gen0: int = _vh.overlay._content_gen
+	var bank0: int = _vh.overlay._bank_rev
 	for n in _notches:
 		var t0 := Time.get_ticks_usec()
 		_vh.zoom_step(WHEEL)
@@ -244,6 +258,13 @@ func _run() -> int:
 		print("  notch %2d  zoom %6.2f lod %-5s  call %6.2f ms  first %6.2f  worst %6.2f (process %6.2f)  sharp in %3d frames (overlay %2d) / %7.1f ms" % [
 			n + 1, row["zoom"], str(row["lod"]), call_ms, row["first_frame_ms"], row["worst_frame_ms"], row["worst_process_ms"], f, ov_frames, row["ms_to_sharp"]])
 	out["notches"] = notches
+	out["content_redraws"] = int(_vh.overlay._content_gen) - gen0
+	out["bank_landings"] = int(_vh.overlay._bank_rev) - bank0
+	print("  content redraws during notches: %d (bank landings %d)" % [out["content_redraws"], out["bank_landings"]])
+	var redraw_bad: bool = _bank and (out["bank_landings"] == 0 or out["content_redraws"] > 0)
+	if redraw_bad:
+		print("FAIL: a landed bank answer must re-key the marker layers, never redraw the content (or no bank job landed)")
+	stretch_bad = _check_stretches("deep") or stretch_bad
 
 	## pan at zoom 16, pyramid up
 	_vh.reset_view()
@@ -296,7 +317,7 @@ func _run() -> int:
 	var f := FileAccess.open(_out.path_join("zoomcost_%s_%dx%d_%s.json" % [_tag, _grid.x, _grid.y, "ov" if _overlays else "noov"]), FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "  "))
 	print("PROBE-RESULT: DONE")
-	return 0
+	return 1 if stretch_bad or redraw_bad else 0
 
 
 ## `--layer-costs`: which overlay layer the per-move redraw belongs to.
@@ -378,3 +399,78 @@ func _run_shots() -> int:
 		print("  shot %-6s zoom %6.2f sharp %s (tiles pending %d) -> %s" % [sh[0], _vh.zoom(), str(_sharp()), _vh.lod_pending(), path])
 	print("PROBE-RESULT: DONE")
 	return 0
+
+
+## The check in the header: `MapOverlay._river_stretches` against the per-point walk, every river-name row, at the
+## overlay's own share for this zoom and at share 1 (every point). True when it failed.
+func _check_stretches(where: String) -> bool:
+	var ov = _vh.overlay
+	var rect: Rect2 = ov._displayed_rect()
+	var rows: Array = ov._river_label_rows
+	var share := 1.0
+	if ov._river_source != null and ov._river_source.has_method("river_label_visible_share"):
+		share = float(ov._river_source.river_label_visible_share(rect.size.x / float(ov._gw) * ov._camera_zoom))
+	var n_rows := 0
+	var n_st := 0
+	var worst := 0.0
+	var bad := ""
+	for sh in [share, 1.0]:
+		for row: Dictionary in rows:
+			var got: Array = ov._river_stretches(row, sh, rect)
+			var want: Array = _stretches_ref(ov, row, sh, rect)
+			n_rows += 1
+			if got.size() != want.size():
+				bad = "row %s: %d stretches, the walk %d" % [row.get("key", "?"), got.size(), want.size()]
+				continue
+			for k in got.size():
+				var g: PackedVector2Array = got[k][0]
+				var w: PackedVector2Array = want[k][0]
+				n_st += 1
+				if g.size() != w.size():
+					bad = "row %s stretch %d: %d points, the walk %d" % [row.get("key", "?"), k, g.size(), w.size()]
+					continue
+				for j in g.size():
+					worst = maxf(worst, g[j].distance_to(w[j]))
+				worst = maxf(worst, absf(float(got[k][1]) - float(want[k][1])))
+	if bad == "" and worst > 0.01:
+		bad = "max difference %.5f px" % worst
+	if bad == "" and (n_rows == 0 or n_st == 0):
+		bad = "nothing compared (rows %d, stretches %d)" % [n_rows, n_st]
+	print("  river_stretches %s: rows %d stretches %d max dpx %.6f share %.3f" % [where, n_rows, n_st, worst, share])
+	if bad != "":
+		print("FAIL: river_stretches %s: %s" % [where, bad])
+	return bad != ""
+
+
+## `MapOverlay._river_stretches` as it was before 2026-12-08, verbatim but for `ov.`: the reference the check holds the
+## faster one to. Never call the overlay's own helpers here except `_point_to_screen`, the per-point definition.
+func _stretches_ref(ov, row: Dictionary, share: float, rect: Rect2) -> Array:
+	var pts: PackedVector2Array = row["points"]
+	var ranks: PackedFloat32Array = row.get("ranks", PackedFloat32Array())
+	var pc: PackedInt32Array = row.get("pieces", PackedInt32Array())
+	var pieces: Array = []
+	if pc.is_empty():
+		pieces.append(Vector2i(0, pts.size()))
+	for j in range(0, pc.size() - 1, 2):
+		pieces.append(Vector2i(pc[j], mini(pc[j + 1], pts.size())))
+	var out: Array = []
+	for pr: Vector2i in pieces:
+		var cur := PackedVector2Array()
+		var length := 0.0
+		for i in range(pr.x, pr.y):
+			var shown := ranks.is_empty() or (i < ranks.size() and ranks[i] <= share)
+			var jump: bool = i > pr.x and absf(pts[i].x - pts[i - 1].x) > float(ov._gw) * 0.5
+			if not shown or jump:
+				if cur.size() >= 2:
+					out.append([cur, length])
+				cur = PackedVector2Array()
+				length = 0.0
+				if not shown:
+					continue
+			var p: Vector2 = ov._point_to_screen(pts[i], rect)
+			if not cur.is_empty():
+				length += cur[cur.size() - 1].distance_to(p)
+			cur.append(p)
+		if cur.size() >= 2:
+			out.append([cur, length])
+	return out

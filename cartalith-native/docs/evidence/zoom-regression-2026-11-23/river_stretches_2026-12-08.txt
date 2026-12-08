@@ -40,3 +40,25 @@ change), vsync off, 2048x1311 seed 24601, 24 notches. "loaded" = idle median ove
 
 4. What is left at notches 4-11 (44-58 frames a run in every arm): background-build frames of 17-30 ms beside LOD tile
    installs, i.e. measure (d) in the row: the pump's chunk estimates against real costs. That is the next measure.
+
+LANDED later the same evening (coordinator's call: the ~3x lower worst frame per notch at an equal count is the hitch
+the owner feels). The patch above, plus: bank_stale's doc comment rewritten for the re-key, and a second probe check.
+   - _zoomcost_probe on the final tree (6 then 3 cargo/rustc, idle 9.1 ms: lightly loaded): frames over 67;
+     river_stretches fit/deep max 0.00045/0.00053 px; content redraws during notches 0 (bank landings 24).
+   - Mutant A (scratch copy, bank_stale back to queue_redraw(), --notches 6): content redraws 6 (bank landings 6) ->
+     FAIL. Mutant B (scratch copy, the stretch transform's origin shifted by 0.5 px, a deliberately moved label
+     position): max difference 0.50003 px at fit and deep -> FAIL. Both killed.
+   - Final tree through the real desktop shell: tools/line_labels_drive.gd, 0 FAIL, every DIGEST equal to 68f155a4's
+     (x1, x4, x16, ON and OFF, both view arms; frame fin_view_ON_x4 opened: names, pins, rivers and relief at 1.17
+     km/cell); tools/bank_async_drive.gd (seed 483920): 5 of 5 ok, 0 of 18 settled zoom steps with a marker elsewhere,
+     0 of 236 after a sea-level move.
+
+Cause (d), traced the same evening (scratch TR prints in _place_chunks, _chunk_done and ViewportHost._process; 12
+notches; 3 cargo/rustc, idle 11.3 ms, so lightly loaded): of the 69 frames over 16.7 ms at notches 4-11, 65 carried
+under 4 ms of measured chunk drawing and under 1 ms of LOD drain and tile builds (3 carried one chunk of 6-14 ms, all
+of them forced placements after starvation; 1 carried 4-6 ms of chunks). 67 of the 69 had an overlay build pending,
+41 a tile pending. The pump's estimates are mostly high, not low (real cost / estimate, median and p90: sea 0.80/1.91,
+roads 0.16/1.03, settlements 0.89/1.78, top 0.29/0.87). So the pump's estimates are not the cause: the time in those
+frames is outside the script work the chunks and the tile installs measure. Not fixed (no clear cause). Next measure:
+per-frame render time, RenderingServer.viewport_set_measure_render_time with viewport_get_measured_render_time_cpu/gpu
+and RenderingServer.get_frame_setup_time_cpu, on those frames, building against idle.

@@ -3020,6 +3020,20 @@ Later the same day (`river_stretches_2026-12-08.txt`, not landed either): `_rive
 slices halved the river-name placement (median 11.3 to 5.2 ms; `line_labels_drive.gd` digests identical at x1/x4/x16)
 without moving the count (61, 93, 61 against 59, 64, 67); with the re-key on top, 58, 68, 57 at about a third of the
 worst frame per notch (70 to 25-30 ms). Kept as `stretches_rekey_unlanded_2026-12-08.patch`.
+
+### Zoom regression: the bank re-key and the river-name stretches (2026-12-08)
+
+Landed on the coordinator's call (the hitch the owner feels is the worst frame): `MapOverlay.bank_stale` no longer
+redraws the content; it bumps `_bank_rev`, part of every cached layer's key but the rivers', and the marker layers
+rebuild in the background like a zoom's (`_refresh_layers(false)`). `_river_stretches` converts a river once
+(`_river_screen_points`, `Transform2D * PackedVector2Array`) and cuts stretches with `slice()`. Measured
+(`river_stretches_2026-12-08.txt`, interleaved, 0-3 cargo/rustc, another lane's Godot open): `_zoomcost_probe` frames
+over 16.7 ms 58, 68, 57 against 59, 64, 67, 58 before (the bar is still not met); worst frame per notch 24-33 / 26-28 /
+16-17 ms at notches 1-3 / 4-11 / 12-24 against 65-72 / 70-76 / 45-46; river-name placement median 11.3 to 5.2 ms.
+Labels unmoved: `tools/line_labels_drive.gd` digests identical at x1, x4 and x16 on the real desktop shell. Two checks
+in `_zoomcost_probe` (exit 1): `_river_stretches` against the per-point walk on all 902 rows at fit and deep (max
+0.0005 px), and 0 content redraws for 24 bank landings. Mutants: re-key back to `queue_redraw()` and a 0.5 px shifted
+transform, both red. Cause (d) traced the same evening: not the pump's estimates (see the row).
 ### Documentation restructure, Ruling IG (2026-11-29)
 
 Applied `archive/DOCS_RESTRUCTURE_PLAN_2026-11-29.md` with the owner's answers: 221 files moved into `archive/` with

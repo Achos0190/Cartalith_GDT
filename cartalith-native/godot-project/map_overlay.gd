@@ -2801,6 +2801,12 @@ func _place_river_labels(kept: Array[Rect2], rect: Rect2) -> void:
 ## The drawn stretches of one river row that this zoom shows (`ranks` at most `share`; every point when the row has no
 ## ranks), split at its `pieces` and where a step crosses more than half the map (a wrapped world's seam), as
 ## `[PackedVector2Array local px, length]`. Pure.
+##
+## Zoom regression (2026-12-08, `docs/evidence/zoom-regression-2026-11-23/river_stretches_2026-12-08.txt`): this ran
+## 9-15 ms of the top layer's chunk 0 per zoom step at 2 048 cells, converting every point through `_point_to_screen`
+## and growing each stretch one `append` at a time. Now the row is converted once (`_river_screen_points`, native), and
+## each stretch is cut out of it with one `slice`; the loop only finds the cuts and sums the lengths. Must keep giving
+## the same points as `_point_to_screen` (the probe's `river_stretches` check compares the two).
 func _river_stretches(row: Dictionary, share: float, rect: Rect2) -> Array:
 	var pts: PackedVector2Array = row["points"]
 	var ranks: PackedFloat32Array = row.get("ranks", PackedFloat32Array())
@@ -2810,27 +2816,36 @@ func _river_stretches(row: Dictionary, share: float, rect: Rect2) -> Array:
 		pieces.append(Vector2i(0, pts.size()))
 	for j in range(0, pc.size() - 1, 2):
 		pieces.append(Vector2i(pc[j], mini(pc[j + 1], pts.size())))
+	var scr := _river_screen_points(pts, rect)
+	var all_shown := ranks.is_empty()
+	var half_w := _gw * 0.5
 	var out: Array = []
 	for pr: Vector2i in pieces:
-		var cur := PackedVector2Array()
+		var start := -1   ## first point of the open stretch, -1 for none
 		var length := 0.0
 		for i in range(pr.x, pr.y):
-			var shown := ranks.is_empty() or (i < ranks.size() and ranks[i] <= share)
-			var jump := i > pr.x and absf(pts[i].x - pts[i - 1].x) > _gw * 0.5
+			var shown := all_shown or (i < ranks.size() and ranks[i] <= share)
+			var jump := i > pr.x and absf(pts[i].x - pts[i - 1].x) > half_w
 			if not shown or jump:
-				if cur.size() >= 2:
-					out.append([cur, length])
-				cur = PackedVector2Array()
+				if start >= 0 and i - start >= 2:
+					out.append([scr.slice(start, i), length])
+				start = -1
 				length = 0.0
 				if not shown:
 					continue
-			var p := _point_to_screen(pts[i], rect)
-			if not cur.is_empty():
-				length += cur[cur.size() - 1].distance_to(p)
-			cur.append(p)
-		if cur.size() >= 2:
-			out.append([cur, length])
+			if start < 0:
+				start = i
+			else:
+				length += scr[i - 1].distance_to(scr[i])
+		if start >= 0 and pr.y - start >= 2:
+			out.append([scr.slice(start, pr.y), length])
 	return out
+
+## A row's points in local px, all at once: `_point_to_screen` as one native `Transform2D * PackedVector2Array`
+## (scale `rect.size / grid`, origin `rect.position`). The product rounds differently from `_point_to_screen`'s
+## divide-then-multiply by well under a thousandth of a pixel; the probe check bounds it. Pure.
+func _river_screen_points(pts: PackedVector2Array, rect: Rect2) -> PackedVector2Array:
+	return Transform2D(Vector2(rect.size.x / _gw, 0.0), Vector2(0.0, rect.size.y / _gh), rect.position) * pts
 
 ## Draws `_river_glyphs`, each glyph turned to its own angle and rasterised at its on-screen size like every other label
 ## (`_draw_labels`' `raster_px`/`sk`/`kk` discipline), in the water class's ink and halo. Draws nothing with the switch
@@ -5495,13 +5510,26 @@ func set_roads(roads: Array) -> void:
 
 ## The answer changed for the same roster and zoom: the switch flipped, or the river the map draws changed (a repaint
 ## after a sculpt or an erode, a look with another river width, the window the zoom law reads). The offsets are asked
-## for again, the pins are redrawn in this frame like any content change, and the declutter and fan layouts built
-## from their positions are rebuilt.
+## for again, and the layers that draw a marker's position (pins, routes, labels) are rebuilt in the background with the
+## declutter and fan layouts built from them.
+##
+## **Not a content redraw** (zoom regression, 2026-12-08, `docs/evidence/zoom-regression-2026-11-23/arms_2026-12-08.txt`
+## and `river_stretches_2026-12-08.txt`). This used to `queue_redraw()`: `_draw()` bumps `_content_gen` and rebuilds every
+## cached layer in one frame, and a bank job lands once per new zoom step, so every wheel notch paid one 38-117 ms frame.
+## Re-keyed (`_bank_rev` in `_desired_key`) the rebuild is chunked like a zoom's, and the worst frame per notch fell about
+## 3x (median 65-76 to 24-33 ms; deep notches 45 to 16) at an equal count of frames over 16.7 ms (`_zoomcost_probe`, seed
+## 24601 2048x1311). The old pins stay drawn for the few frames the rebuild takes, as they already did while the bank job
+## ran. Must never go back to a content redraw; `_zoomcost_probe`'s content-redraw check guards it.
 func bank_stale() -> void:
 	_bank_ppc = -1.0
 	_bank_dirty = true
 	_fan_rev += 1
-	queue_redraw()
+	_bank_rev += 1
+	_refresh_layers(false)
+
+## Bumped by `bank_stale`: part of every cached layer's key but the rivers' (which never read a marker position), so a
+## landed bank answer rebuilds the markers, routes and labels in the background instead of in one frame.
+var _bank_rev := 0
 
 ## Stamps each settlement's bank offset for the density the map is drawn at, when that density or the roster changed.
 ##
@@ -6419,7 +6447,8 @@ func _refresh_layers(sync: bool) -> void:
 ## reads that can differ between two builds of it must be in here, or a
 ## rebuild would be skipped when it was needed (`_same_build`).
 func _desired_key(name: String) -> Dictionary:
-	var key := {"gen": _content_gen, "zoom": _camera_zoom, "size": size, "extra": null, "guard": Rect2()}
+	var key := {"gen": _content_gen, "zoom": _camera_zoom, "size": size, "extra": null, "guard": Rect2(),
+		"bank": 0 if name == "rivers" else _bank_rev}
 	match name:
 		"rivers":
 			key["extra"] = [_lod_up, _debug_active, _rivers_painted()]
@@ -6442,7 +6471,7 @@ func _desired_key(name: String) -> Dictionary:
 ## pixels wherever both guards cover.
 func _same_build(a: Dictionary, b: Dictionary) -> bool:
 	return not a.is_empty() and not b.is_empty() and a["gen"] == b["gen"] \
-		and a["zoom"] == b["zoom"] and a["size"] == b["size"] and a["extra"] == b["extra"]
+		and a["zoom"] == b["zoom"] and a["size"] == b["size"] and a["extra"] == b["extra"] and a["bank"] == b["bank"]
 
 
 ## Is this layer going to draw nothing at all? Such a build is too cheap to
