@@ -70,15 +70,18 @@ func _tap(p: Vector2) -> void:
 			t.index = 0
 			t.pressed = down
 			t.position = p
-			_vp.push_input(t)
-		var m := InputEventMouseButton.new()
-		m.device = InputEvent.DEVICE_ID_EMULATION if _touch else 0
-		m.button_index = MOUSE_BUTTON_LEFT
-		m.pressed = down
-		m.position = p
-		m.global_position = p
-		m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
-		_vp.push_input(m)
+			Input.parse_input_event(t)
+		# One finger: the touch goes through Input.parse_input_event and the engine emulates the mouse itself (as asl_cards_drive.gd::_tap, 2026-12-08);
+		# a hand-made mouse event pushed as well is a second click.
+		if not _touch:
+			var m := InputEventMouseButton.new()
+			m.device = InputEvent.DEVICE_ID_EMULATION if _touch else 0
+			m.button_index = MOUSE_BUTTON_LEFT
+			m.pressed = down
+			m.position = p
+			m.global_position = p
+			m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
+			_vp.push_input(m)
 		await _frames(2)
 	await _frames(6)
 
@@ -142,28 +145,34 @@ func _hold(p: Vector2) -> void:
 	t.index = 0
 	t.pressed = true
 	t.position = p
-	_vp.push_input(t)
-	var m := InputEventMouseButton.new()
-	m.device = InputEvent.DEVICE_ID_EMULATION
-	m.button_index = MOUSE_BUTTON_LEFT
-	m.pressed = true
-	m.position = p
-	m.global_position = p
-	m.button_mask = MOUSE_BUTTON_MASK_LEFT
-	_vp.push_input(m)
+	Input.parse_input_event(t)
+	# One finger: the touch goes through Input.parse_input_event and the engine emulates the mouse itself (as asl_cards_drive.gd::_tap, 2026-12-08);
+	# a hand-made mouse event pushed as well is a second click.
+	if not _touch:
+		var m := InputEventMouseButton.new()
+		m.device = InputEvent.DEVICE_ID_EMULATION
+		m.button_index = MOUSE_BUTTON_LEFT
+		m.pressed = true
+		m.position = p
+		m.global_position = p
+		m.button_mask = MOUSE_BUTTON_MASK_LEFT
+		_vp.push_input(m)
 	await _ctx.wait(0.9)
 	var t2 := InputEventScreenTouch.new()
 	t2.index = 0
 	t2.pressed = false
 	t2.position = p
-	_vp.push_input(t2)
-	var m2 := InputEventMouseButton.new()
-	m2.device = InputEvent.DEVICE_ID_EMULATION
-	m2.button_index = MOUSE_BUTTON_LEFT
-	m2.pressed = false
-	m2.position = p
-	m2.global_position = p
-	_vp.push_input(m2)
+	Input.parse_input_event(t2)
+	# One finger: the touch goes through Input.parse_input_event and the engine emulates the mouse itself (as asl_cards_drive.gd::_tap, 2026-12-08);
+	# a hand-made mouse event pushed as well is a second click.
+	if not _touch:
+		var m2 := InputEventMouseButton.new()
+		m2.device = InputEvent.DEVICE_ID_EMULATION
+		m2.button_index = MOUSE_BUTTON_LEFT
+		m2.pressed = false
+		m2.position = p
+		m2.global_position = p
+		_vp.push_input(m2)
 	await _frames(8)
 
 

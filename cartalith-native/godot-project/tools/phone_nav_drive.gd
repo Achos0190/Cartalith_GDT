@@ -78,15 +78,7 @@ func _touch(vp: Viewport, p: Vector2, down: bool) -> void:
 	t.index = 0
 	t.pressed = down
 	t.position = p
-	vp.push_input(t)
-	var m := InputEventMouseButton.new()
-	m.device = InputEvent.DEVICE_ID_EMULATION
-	m.button_index = MOUSE_BUTTON_LEFT
-	m.pressed = down
-	m.position = p
-	m.global_position = p
-	m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
-	vp.push_input(m)
+	Input.parse_input_event(t)
 
 
 func _drag_to(vp: Viewport, p: Vector2, from: Vector2) -> void:
@@ -94,14 +86,7 @@ func _drag_to(vp: Viewport, p: Vector2, from: Vector2) -> void:
 	d.index = 0
 	d.position = p
 	d.relative = p - from
-	vp.push_input(d)
-	var m := InputEventMouseMotion.new()
-	m.device = InputEvent.DEVICE_ID_EMULATION
-	m.position = p
-	m.global_position = p
-	m.relative = p - from
-	m.button_mask = MOUSE_BUTTON_MASK_LEFT
-	vp.push_input(m)
+	Input.parse_input_event(d)
 
 
 ## The tool fan (phone audit leftover (e)): with a tool armed the chip is on screen; a finger pressed on it and slid up opens the half fan,

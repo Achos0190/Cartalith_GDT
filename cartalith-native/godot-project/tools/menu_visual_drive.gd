@@ -71,15 +71,7 @@ func _touch_at(p: Vector2, secs: float) -> void:
 		t.index = 0
 		t.pressed = down
 		t.position = p
-		_vp.push_input(t)
-		var m := InputEventMouseButton.new()
-		m.device = InputEvent.DEVICE_ID_EMULATION
-		m.button_index = MOUSE_BUTTON_LEFT
-		m.pressed = down
-		m.position = p
-		m.global_position = p
-		m.button_mask = MOUSE_BUTTON_MASK_LEFT if down else 0
-		_vp.push_input(m)
+		Input.parse_input_event(t)
 		if down:
 			await _app.get_tree().create_timer(secs).timeout
 		await _frames(3)

@@ -1176,6 +1176,27 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   `ia1_menu_drive.gd`, `hand_labels_drive.gd` and others, found by `InputEventScreenTouch.new()`); on them it only shows where
   a handler is not idempotent. An `OUTSTANDING_WORK.md` row names the swap.
 
+### Probe helpers: one touch per tap (2026-12-08)
+
+- **Done.** Fifteen drives in `godot-project/tools/` built a tap on a touch form from an `InputEventScreenTouch` AND a hand-made
+  `InputEventMouseButton` pushed into the viewport (two clicks; the cause of the library Report card's "lost first tap"). Each now
+  sends the touch alone through `Input.parse_input_event` (the path an Android finger takes; the engine emulates the mouse), as
+  `asl_cards_drive.gd::_tap` does: `jr_lock`, `generated_labels`, `hand_labels`, `labels_touch`, `market_terrain`, `stale_cue`,
+  `town_title`, `settlement_names`, `touch_grab`, `raised_landmarks`, `icon_move` (each `_dn`/`_mv`/`_up`, the hand-made mouse event
+  kept for the pointer forms: `if not _touch`), `phone_nav` (`_touch`, `_drag_to`), `ia5_ring_card::_touch_at`, `menu_visual::_touch_at`
+  and `text_size::_touch_at` (the mouse half deleted: those run on touch forms only). `phscale_audit_drive.gd` keeps its pair on purpose
+  (inside the `--vp` SubViewport nothing emulates a mouse); `ia1`, `ia2`, `ia3`, `g15`, `x19` and `shell_batch_b*` never sent both.
+  Desktop is unchanged by construction (the pointer branch was not touched), so it was not re-run.
+- **Measured** (real shell, `fennara_drive.py --shell`, scratch APPDATA, DLL built once from `4a2881fd`; tablet 1700 x 1000, phone
+  393 x 852 and, where the 393 boot failed, 450 x 975). After the swap, green on every form it ran on: `jr_lock` tablet 63 checks and
+  phone 59, `generated_labels` tablet 29, `hand_labels` tablet 16, `settlement_names` tablet 30, `stale_cue` tablet 12, `market_terrain`
+  tablet and phone, `menu_visual` tablet, `text_size` tablet and phone, 0 failures each. Every other run failed, and **each was
+  re-run on unmodified `origin/main` and failed with the same FAIL lines** (`town_title` tablet 2 before, 1 after; the phone runs of the label
+  drives stop before any tap). **No check that passed before failed after**; nothing was masked. The pre-existing failures are one row in
+  `OUTSTANDING_WORK.md`. Passes "before" for the green runs were not re-run (nothing to compare).
+- **Not done.** The 47 older `_*_probe.gd` scenes (38 host the shell in a SubViewport, where the touch plus mouse pair is the right
+  sequence; nine on the main window were not swapped), a row in `OUTSTANDING_WORK.md`. No mutant: the change moves no assertion.
+
 ### Ruling JQ item 2: the planner recommends the faster hull (2026-12-08)
 
 - **Built.** Under the hull table (`JpPlan::hull_table_io`, saved with the journey) `river_stretch::jp_recommend` takes the
