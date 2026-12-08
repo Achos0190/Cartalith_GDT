@@ -3089,6 +3089,18 @@ slices halved the river-name placement (median 11.3 to 5.2 ms; `line_labels_driv
 without moving the count (61, 93, 61 against 59, 64, 67); with the re-key on top, 58, 68, 57 at about a third of the
 worst frame per notch (70 to 25-30 ms). Kept as `stretches_rekey_unlanded_2026-12-08.patch`.
 
+### Zoom regression: render time and the glyph pre-warm listing (2026-12-08)
+
+Measured with the render-time counters (`viewport_get_measured_render_time_cpu`/`_gpu`): the idle frame at the fit is
+the overlay's canvas rendering on the CPU (8.7 of 9.0 ms; 0.6 with overlays hidden; GPU under 1 ms), and the frames over
+budget at notches 4-11 carry about 11 ms of main-thread work outside rendering. One frame a notch was the glyph pre-warm
+listing (`MapOverlay._list_warm_queue`): `_list_label_glyphs` asked for the live label cull at each of three zooms, so the
+cull re-ran three times and once more at the next draw, 5.9-18.2 ms against the 1 ms it is budgeted. Fixed: the listing
+takes the cull once at the zoom on screen (2.3-7.4 ms after). Frames over, interleaved: base 56/62/56, fix 39/45/66;
+notches 12-24 drop to 0-2 frames with a 9-11 ms worst frame. Checked by `_zoomcost_probe`'s third check (base and the
+mutant FAIL, fix ok); labels unmoved (`line_labels_drive` digests equal before and after). The bar is still not met;
+the rest is in `OUTSTANDING_WORK.md`. Evidence: `evidence/zoom-regression-2026-11-23/render_time_2026-12-08.txt`.
+
 ### Zoom regression: the bank re-key and the river-name stretches (2026-12-08)
 
 Landed on the coordinator's call (the hitch the owner feels is the worst frame): `MapOverlay.bank_stale` no longer

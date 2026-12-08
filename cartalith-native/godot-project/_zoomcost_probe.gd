@@ -78,6 +78,10 @@ extends Node
 ## step) must re-key the marker layers for a background rebuild, never bump `_content_gen` (a synchronous rebuild of every
 ## cached layer: one 38-117 ms frame per notch before). `m > 0` is the positive control; with `--bank off` there are no
 ## landings and the check is skipped. Mutant: `bank_stale` back to `queue_redraw()` turns it red.
+## **Third check** (2026-12-08): `warm listing: jobs <n> cull key kept <bool>`, then `FAIL: ...` and exit 1 when listing
+## the glyph pre-warm (`MapOverlay._list_warm_queue`, at the fit) moved the live label cull's key: the listing must take
+## the cull once at the zoom on screen, not re-run it for each neighbouring zoom (8.5-14.6 ms a notch at 2 048 cells
+## before). `n > 0` is the positive control. Mutant: `_ensure_live_label_cull()` back in `_list_label_glyphs` turns it red.
 
 ## `--bank off` (ablation, 2026-11-23): the overlay gets no bank resolver, so `_bank_sync` never calls the engine and every marker
 ## stands on its cell (Ruling HG's cost removed, to measure it).
@@ -209,6 +213,7 @@ func _run() -> int:
 		return await _run_shots()
 
 	var stretch_bad := _check_stretches("fit")
+	var warm_bad := _check_warm_listing()
 	## idle
 	var idle := PackedFloat64Array()
 	for k in 60:
@@ -317,7 +322,7 @@ func _run() -> int:
 	var f := FileAccess.open(_out.path_join("zoomcost_%s_%dx%d_%s.json" % [_tag, _grid.x, _grid.y, "ov" if _overlays else "noov"]), FileAccess.WRITE)
 	f.store_string(JSON.stringify(out, "  "))
 	print("PROBE-RESULT: DONE")
-	return 1 if stretch_bad or redraw_bad else 0
+	return 1 if stretch_bad or redraw_bad or warm_bad else 0
 
 
 ## `--layer-costs`: which overlay layer the per-move redraw belongs to.
@@ -474,3 +479,18 @@ func _stretches_ref(ov, row: Dictionary, share: float, rect: Rect2) -> Array:
 		if cur.size() >= 2:
 			out.append([cur, length])
 	return out
+
+
+## The third check in the header: the pre-warm listing leaves the live label cull keyed to the zoom on screen. True
+## when it failed.
+func _check_warm_listing() -> bool:
+	var ov = _vh.overlay
+	ov._ensure_live_label_cull()
+	var before = ov._live_cull_key.duplicate()
+	var q: Array = ov._list_warm_queue()
+	var kept: bool = ov._live_cull_key == before
+	print("  warm listing: jobs %d cull key kept %s" % [q.size(), str(kept)])
+	if q.is_empty() or not kept:
+		print("FAIL: warm listing: %s" % ("no glyph jobs listed" if q.is_empty() else "the live label cull was re-run for a neighbouring zoom"))
+		return true
+	return false

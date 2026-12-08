@@ -6666,10 +6666,18 @@ const LABEL_WARM_LIST_US := 1000.0
 
 
 ## The glyph queue for the current zoom and one notch either side.
+##
+## The live label cull is taken once, at the zoom and view on screen, and its skips are reused for the two neighbouring
+## zooms (zoom regression, 2026-12-08, `docs/evidence/zoom-regression-2026-11-23/render_time_2026-12-08.txt`). Asking for
+## it at each listed zoom re-ran the whole cull three times (its key holds the zoom and, with follow lines, the view) and
+## left it keyed to a neighbour, so the next draw ran it a fourth time: 8.5-14.6 ms in one frame per notch at 2 048 cells,
+## against the 1 ms `LABEL_WARM_LIST_US` budgets for. A neighbour's skips being the current zoom's only makes the warm-up
+## approximate, which `_list_label_glyphs` already allows; it never changes a pixel. Must not call the cull per zoom again.
 func _list_warm_queue() -> Array:
 	var rect := _displayed_rect()
 	if rect.size.x <= 0.0:
 		return []
+	_ensure_live_label_cull()
 	var jobs := {}
 	var step := float(ViewportHost.ZOOM_WHEEL_STEP)
 	var saved_zoom := _camera_zoom
@@ -6698,7 +6706,7 @@ func _list_warm_queue() -> Array:
 ## and must be kept in step with it -- a size listed wrong only wastes the
 ## warm-up (the draw then rasterises as before); it can never change a pixel.
 func _list_label_glyphs(rect: Rect2, jobs: Dictionary) -> void:
-	_ensure_live_label_cull()
+	## No `_ensure_live_label_cull()` here: the caller took it once at the real zoom (see `_list_warm_queue`).
 	for lb: Dictionary in _labels:
 		var text: String = lb["text"]
 		if text.is_empty() or _label_hidden(lb):
