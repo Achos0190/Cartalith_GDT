@@ -170,6 +170,8 @@ None open.
 
 ## Owner questions still owed
 
+- **Ruling JR follow-ups (2026-12-08, from the build `c922646a`):** (1) a *committed* sculpt is remembered only for the session; a world saved after a commit reopens unlocked, since the save keeps no trace of the stamps. Default: add a small `sculpted: true` marker to the save so it reopens locked (a save-format change, which the ruling's "not saved" wording rules out without the owner). (2) File ▸ New world's Create, New world from selection and Heightmap import are not locked (they make a different world). Default: leave them unlocked.
+
 
 Checked against `LARGE_ITEM_RULINGS.md` through Ruling JS (2026-12-07); numbering kept from the rebuild, answered items removed. Running 2026-12-06: Ruling JE (drawn-edge quays, junction ports), APK v.26.12.06-001.
 
