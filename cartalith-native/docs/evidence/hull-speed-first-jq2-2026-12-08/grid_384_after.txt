@@ -1,0 +1,16 @@
+HT hull table: Ruling IP's (hull_table_io on)
+GRID 384 party 4 cargo 0 kg: offers 2, routes with no on-foot plan 0: Longship 2 (100 %)
+GRID 384 party 4 cargo 100 kg: offers 2, routes with no on-foot plan 0: Longship 2 (100 %)
+GRID 384 party 4 cargo 1000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 384 party 12 cargo 0 kg: offers 3, routes with no on-foot plan 0: Longship 3 (100 %)
+GRID 384 party 12 cargo 100 kg: offers 3, routes with no on-foot plan 0: Longship 3 (100 %)
+GRID 384 party 12 cargo 1000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 384 party 40 cargo 0 kg: offers 4, routes with no on-foot plan 0: Longship 4 (100 %)
+GRID 384 party 40 cargo 100 kg: offers 4, routes with no on-foot plan 0: Longship 4 (100 %)
+GRID 384 party 40 cargo 1000 kg: offers 4, routes with no on-foot plan 0: Longship 4 (100 %)
+GRID 384 party 150 cargo 0 kg: offers 4, routes with no on-foot plan 0: Flatboat 2 (50 %), Keelboat 2 (50 %)
+GRID 384 party 150 cargo 100 kg: offers 4, routes with no on-foot plan 0: Flatboat 2 (50 %), Keelboat 2 (50 %)
+GRID 384 party 150 cargo 1000 kg: offers 4, routes with no on-foot plan 0: Flatboat 2 (50 %), Keelboat 1 (25 %), River Barge 1 (25 %)
+GRID 384 pooled over every cell: offers 34: ["Flatboat 17.6 %", "Keelboat 14.7 %", "Longship 64.7 %", "River Barge 2.9 %"]
+HT H3 recommended-hull leg stages with a depth 0, shallower than draft x 1.5 0; a depth refusal: None
+HT H4 Flatboat or Raft recommended upstream: 0

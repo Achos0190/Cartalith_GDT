@@ -1,0 +1,16 @@
+HT hull table: Ruling IP's (hull_table_io on)
+GRID 2048 party 4 cargo 0 kg: offers 9, routes with no on-foot plan 0: Dugout 7 (78 %), River Barge 2 (22 %)
+GRID 2048 party 4 cargo 100 kg: offers 10, routes with no on-foot plan 0: Dugout 8 (80 %), River Barge 2 (20 %)
+GRID 2048 party 4 cargo 1000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 12 cargo 0 kg: offers 10, routes with no on-foot plan 0: Longship 1 (10 %), Raft 3 (30 %), River Barge 3 (30 %), River Galley 3 (30 %)
+GRID 2048 party 12 cargo 100 kg: offers 10, routes with no on-foot plan 0: Longship 1 (10 %), Raft 3 (30 %), River Barge 3 (30 %), River Galley 3 (30 %)
+GRID 2048 party 12 cargo 1000 kg: offers 0, routes with no on-foot plan 0: 
+GRID 2048 party 40 cargo 0 kg: offers 10, routes with no on-foot plan 0: Flatboat 3 (30 %), Longship 4 (40 %), River Barge 3 (30 %)
+GRID 2048 party 40 cargo 100 kg: offers 10, routes with no on-foot plan 0: Flatboat 3 (30 %), Longship 4 (40 %), River Barge 3 (30 %)
+GRID 2048 party 40 cargo 1000 kg: offers 10, routes with no on-foot plan 0: Flatboat 3 (30 %), Longship 4 (40 %), River Barge 3 (30 %)
+GRID 2048 party 150 cargo 0 kg: offers 9, routes with no on-foot plan 0: Flatboat 4 (44 %), Keelboat 2 (22 %), River Barge 3 (33 %)
+GRID 2048 party 150 cargo 100 kg: offers 9, routes with no on-foot plan 0: Flatboat 4 (44 %), Keelboat 2 (22 %), River Barge 3 (33 %)
+GRID 2048 party 150 cargo 1000 kg: offers 9, routes with no on-foot plan 0: Flatboat 4 (44 %), Keelboat 2 (22 %), River Barge 3 (33 %)
+GRID 2048 pooled over every cell: offers 96: ["Dugout 15.6 %", "Flatboat 21.9 %", "Keelboat 6.2 %", "Longship 14.6 %", "Raft 6.2 %", "River Barge 29.2 %", "River Galley 6.2 %"]
+HT H3 recommended-hull leg stages with a depth 0, shallower than draft x 1.5 0; a depth refusal: None
+HT H4 Flatboat or Raft recommended upstream: 0

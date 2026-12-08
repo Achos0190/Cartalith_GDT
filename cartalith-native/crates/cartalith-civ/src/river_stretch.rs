@@ -39,7 +39,8 @@
 //! - [`jp_rank_river_vessels`] costs every hull on a leg's own stages through
 //!   `jp_calc_water_ex` (so the current, the rapids and the hold all count) and
 //!   recommends one ([`jp_recommend`]): the cheapest within [`RECOMMEND_MARGIN`]
-//!   of the fastest.
+//!   of the fastest, or, under Ruling IP's hull table (`JpPlan::hull_table_io`), the
+//!   fastest ([`RECOMMEND_MARGIN_SPEED_FIRST`], owner Ruling JQ item 2).
 //! - [`jp_river_offers`] turns candidates into offers: the saving an offer shows
 //!   is an exact re-plan with the leg against the plan as computed, never an
 //!   estimate, and an offer that saves no time is not made. A party with pack
@@ -81,6 +82,15 @@ pub const MIN_SAVING_DAYS: f64 = 0.05;
 /// reference rates it 11 km/h on rivers); pure "first that fits" is today's
 /// `jp_auto_pick_vessel`. A labelled judgement (owner question EU3-Q5).
 pub const RECOMMEND_MARGIN: f64 = JP_STAGE_PICK_MARGIN;
+
+/// The margin under owner Ruling JQ item 2 (2026-12-07, *"weigh speed above cost"*): `0.0`, so a recommended hull is
+/// the **fastest** fitting one and cost only breaks an exact tie in days. With [`RECOMMEND_MARGIN`] a small party was
+/// handed the Dugout on 78-80 % of offers at 2048 cells because it costs least and sails within 10 % of the fastest;
+/// the owner wants the faster hull offered. Used only with `JpPlan::hull_table_io` (a journey made under Ruling IP's
+/// table), so a journey that predates it keeps the cheapest-within-10 % rule it was planned with. A labelled
+/// judgement: the owner's ordering of speed over cost, taken literally; the cost still decides between hulls that
+/// take the same days.
+pub const RECOMMEND_MARGIN_SPEED_FIRST: f64 = 0.0;
 
 /// The widest corridor, in cells, searched for channel either side of the route,
 /// whatever one day of travel spans. A labelled judgement that bounds the search
@@ -671,14 +681,17 @@ pub fn jp_rank_river_vessels(
 }
 
 /// The recommended hull among `ranks`: the cheapest whose days are within
-/// [`RECOMMEND_MARGIN`] of the fastest fitting hull's, ties to the earlier name.
-/// `None` when no hull fits.
-pub fn jp_recommend(ranks: &[JpVesselRank]) -> Option<&JpVesselRank> {
+/// [`RECOMMEND_MARGIN`] of the fastest fitting hull's, ties to the earlier name; with `speed_first`
+/// (a journey's `JpPlan::hull_table_io`, owner Ruling JQ item 2) the margin is
+/// [`RECOMMEND_MARGIN_SPEED_FIRST`], so the fastest fitting hull, the cheaper of two that take the same days.
+/// `None` when no hull fits. Must never pick a hull that did not fit: only `Ok` fits are read.
+pub fn jp_recommend(ranks: &[JpVesselRank], speed_first: bool) -> Option<&JpVesselRank> {
+    let margin = if speed_first { RECOMMEND_MARGIN_SPEED_FIRST } else { RECOMMEND_MARGIN };
     let fastest = ranks.iter().filter_map(|r| r.fit.as_ref().ok().map(|f| f.0)).min_by(f64::total_cmp)?;
     let mut best: Option<&JpVesselRank> = None;
     for r in ranks {
         let Ok((d, c)) = r.fit else { continue };
-        if d > fastest * (1.0 + RECOMMEND_MARGIN) {
+        if d > fastest * (1.0 + margin) {
             continue;
         }
         if best.is_none_or(|b| c < b.fit.as_ref().map_or(f64::INFINITY, |f| f.1)) {
@@ -863,7 +876,7 @@ pub fn jp_river_offers_bounded(
             .map(|(i, s)| (s.to_stage(forage(s.mx, s.my)), first.results[i].eff.clone()))
             .collect();
         let ranks = jp_rank_river_vessels(&leg_stages, hulls, vessels);
-        let Some(best) = jp_recommend(&ranks).map(|r| r.name.clone()) else { continue };
+        let Some(best) = jp_recommend(&ranks, plan.hull_table_io).map(|r| r.name.clone()) else { continue };
         // Second pass: the exact plan the user gets on accepting it.
         leg.vessel = Some(best.clone());
         let mut with = plan.clone();

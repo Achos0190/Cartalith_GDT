@@ -203,7 +203,9 @@ prose with the actions that resolve it. Then collapsible groups:
 > the Flatboat and Raft only go with the current; the River Barge goes upstream
 > on the tow line at 3 km/h, which the trace says (no towpath model). The
 > recommended hull is the cheapest within 10 % of the fastest, its cost now
-> including the party's own days. *River stretches* prints the stretch's depth
+> including the party's own days. (Ruling JQ item 2, 2026-12-08: for a journey under the
+> hull table the recommended hull is the fastest fitting hull, cost breaking only a tie in
+> days; a journey without the table keeps this rule.) *River stretches* prints the stretch's depth
 > as a number ("depth ~1.9 m"; owner: depth is a number for the planner, never
 > drawn on the map), the hull menu names each hull's draft and "downstream
 > only", and a leg stage's trace carries a factor-1 "depth vs draft" row. The

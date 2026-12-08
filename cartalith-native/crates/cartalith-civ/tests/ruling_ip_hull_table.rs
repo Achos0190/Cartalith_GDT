@@ -198,3 +198,24 @@ fn the_people_aboard_weigh_on_the_hold() {
     cog.party.group_size = 150;
     assert!(!jp_calc_water_ex(&st, &cog, None).unwrap_err().reason.contains("aboard"));
 }
+
+/// Protects: owner Ruling JQ item 2's rule in `jp_recommend` on ranks written by hand. Days 1.00 / 0.95 / 0.90 / 0.90
+/// at costs 10 / 20 / 30 / 25, plus a hull that does not fit and claims nothing. Without `speed_first` the cheapest within
+/// 10 % of 0.90 d (so up to 0.99 d) is the 0.95 d hull at 20; with it the fastest is picked and, of the two hulls at 0.90 d,
+/// the cheaper (25); the 1.00 d hull is never picked either way, and no fit at all answers `None`.
+/// MUTATION: ignore `speed_first`, or set `RECOMMEND_MARGIN_SPEED_FIRST` to 0.10, and the speed-first assertion is red.
+#[test]
+fn speed_first_recommends_the_fastest_hull_and_cost_only_breaks_a_tie_in_days() {
+    use cartalith_civ::river_stretch::jp_recommend;
+    let rank = |n: &str, fit: Result<(f64, f64), String>| JpVesselRank { name: n.into(), fit };
+    let ranks = vec![
+        rank("Slow", Ok((1.00, 10.0))),
+        rank("Mid", Ok((0.95, 20.0))),
+        rank("FastDear", Ok((0.90, 30.0))),
+        rank("FastCheap", Ok((0.90, 25.0))),
+        rank("Refused", Err("too shallow".into())),
+    ];
+    assert_eq!(jp_recommend(&ranks, false).map(|r| r.name.as_str()), Some("Mid"));
+    assert_eq!(jp_recommend(&ranks, true).map(|r| r.name.as_str()), Some("FastCheap"));
+    assert!(jp_recommend(&[rank("Refused", Err("no".into()))], true).is_none());
+}

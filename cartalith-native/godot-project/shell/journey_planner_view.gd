@@ -5276,7 +5276,10 @@ func _build_river_group(body: Control, plan: Dictionary) -> void:
 				_river_legs.append(leg2)
 			app.set_status("hint", "Accepted %d river stretches with their recommended hulls." % open.size(), "accent")
 			_compute())
-	DccWidgets.note(g, "Each saving is a full re-plan with that one stretch sailed. The recommended hull is the cheapest within 10% of the fastest that can work the whole stretch.")
+	## Ruling JQ item 2: a journey planned with the rebalanced hull table (`hull_table_io`) is recommended the fastest hull
+	## that can work the whole stretch (cost decides only a tie in days); an older journey keeps the 10% rule.
+	var pick_rule := "the fastest" if bool(_plan_values.get("hull_table_io", false)) else "the cheapest within 10% of the fastest"
+	DccWidgets.note(g, "Each saving is a full re-plan with that one stretch sailed. The recommended hull is %s that can work the whole stretch." % pick_rule)
 
 ## Ruling EU item 2: `way_spans`' `class` keys as the words the stretch list
 ## prints (`ancient` is the generated village connector, drawn as a track).

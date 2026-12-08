@@ -19188,7 +19188,7 @@ pub fn jp_plan_full(
                         .map(|(i, _)| (jp_stages[i].clone(), jp_effective_stage_plan(plan, ov_at(i))))
                         .collect();
                     let ranks = river_stretch::jp_rank_river_vessels(&legs, &river_stretch::jp_hulls_for(plan.hull_table_io), vessels);
-                    river_stretch::jp_recommend(&ranks).map(|r| r.name.clone())
+                    river_stretch::jp_recommend(&ranks, plan.hull_table_io).map(|r| r.name.clone())
                 })
             })
             .collect();

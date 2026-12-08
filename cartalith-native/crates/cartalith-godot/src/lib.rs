@@ -24135,7 +24135,7 @@ impl WorldGen {
                     if journey.results.first().is_some_and(|r| r.eff.river_current_im) {
                         d.set("on_drawn", journey.river_legs_on_drawn.get(l).copied().unwrap_or(false));
                     }
-                    if let Some(r) = cartalith_civ::river_stretch::jp_recommend(&ranks) {
+                    if let Some(r) = cartalith_civ::river_stretch::jp_recommend(&ranks, plan.hull_table_io) {
                         d.set("recommended", r.name.as_str());
                     }
                     d.set("hulls", &jp_hull_rows(&ranks, plan.hull_table_io));

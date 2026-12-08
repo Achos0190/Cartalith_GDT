@@ -120,7 +120,9 @@ Rules that come with it:
   (`cos θ > 0`); on any upstream stage it is refused with its reason, never tracked.
 - **The river speed of a sea-capable hull** is its rowed speed on a river stage and its table speed at sea: one new
   field, `river_speed_kmh`, absent for the river-only hulls (their one speed is a river speed).
-- **The recommendation** keeps `jp_recommend`'s rule (cheapest within 10 % of the fastest) but prices the party's time:
+- **The recommendation** (superseded by Ruling JQ item 2, 2026-12-08: under the hull table it is the fastest fitting hull,
+  `RECOMMEND_MARGIN_SPEED_FIRST` = 0, cost only breaking a tie in days; the paragraph below is the rule as proposed)
+  keeps `jp_recommend`'s rule (cheapest within 10 % of the fastest) but prices the party's time:
   a hull's cost adds the travelling party's own wages over its days (`JP_COST_WAGE_DAY` per person-day), so a slow hull
   pays for the days it adds. With the proposed speeds the Longship (5.5) and the River Galley (5.0) are within 10 % of
   each other on still water; on the measured currents the Galley is then the cheaper of the two (30 crew against 40),

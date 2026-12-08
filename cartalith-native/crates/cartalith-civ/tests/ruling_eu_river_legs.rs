@@ -385,7 +385,7 @@ fn hulls_are_ranked_on_the_legs_own_stages() {
         .min_by(|a, b| a.1.1.total_cmp(&b.1.1))
         .map(|f| f.0)
         .unwrap();
-    assert_eq!(jp_recommend(&ranks).map(|r| r.name.as_str()), Some(want));
+    assert_eq!(jp_recommend(&ranks, false).map(|r| r.name.as_str()), Some(want));
 }
 
 /// The fixture with two terrains along the route (biome 5 west of x = 25, biome
@@ -666,4 +666,69 @@ fn a_declined_stretch_frees_its_slot_for_the_next_candidate() {
     // A key that names no candidate is ignored.
     let stray = run(&["river:1-2".to_string()], 1).expect("offers");
     assert_eq!(stray, first);
+}
+
+/// Protects: owner Ruling JQ item 2 end to end through `jp_river_offers`. For a journey planned under Ruling IP's hull
+/// table (`JpPlan::hull_table_io`) the offered stretch's recommended hull is the fastest fitting hull of its own
+/// `ranks` (the cheaper of two that take the same days), worked out here by an independent pass over the ranks; for a
+/// journey without the table it is the cheapest within 10 % of the fastest, as before. The premise asserts the two rules
+/// disagree on this fixture, so a recommendation that ignored the flag could not pass both halves.
+/// MUTATION: pass `false` for `speed_first` in `jp_river_offers` and the first half is red; `RECOMMEND_MARGIN_SPEED_FIRST`
+/// 0.0 to 0.10 and it is red as well. Passing `true` always is NOT caught here (see the known gap below).
+#[test]
+fn a_hull_table_journey_is_recommended_the_fastest_hull_and_an_older_one_the_cheapest_within_ten_percent() {
+    let r = river(4);
+    let road = HashMap::new();
+    let w = r.world(&road);
+    let pts: Vec<(f64, f64)> = (4..=35).map(|x| (x as f64, 7.0)).collect();
+    let none = HashMap::new();
+    let plan_for = |io: bool| {
+        let mut plan = walking();
+        plan.hull_table_io = io;
+        plan.river_current_im = true;
+        plan.party.group_size = 4;
+        plan
+    };
+    let offers_on = |io: bool, pts: &[(f64, f64)]| {
+        let plan = plan_for(io);
+        let base = cartalith_civ::jp_plan(&w, pts, &plan, &none, &|_, _| 1.0).unwrap();
+        let hulls = cartalith_civ::river_stretch::jp_hulls_for(io);
+        cartalith_civ::river_stretch::jp_river_offers(&w, pts, &plan, &none, &|_, _| 1.0, None, None, &base, &hulls, &[]).expect("an offer")
+    };
+    let offers_for = |io: bool| offers_on(io, &pts);
+    let fits = |o: &cartalith_civ::river_stretch::JpRiverOffer| -> Vec<(String, f64, f64)> {
+        o.ranks.iter().filter_map(|r| r.fit.as_ref().ok().map(|f| (r.name.clone(), f.0, f.1))).collect()
+    };
+    // The independent rule: the least days, the least cost among equal days, the earlier name after that.
+    let fastest_of = |f: &[(String, f64, f64)]| f.iter().min_by(|a, b| a.1.total_cmp(&b.1).then(a.2.total_cmp(&b.2))).unwrap().0.clone();
+    let cheapest_within = |f: &[(String, f64, f64)], m: f64| {
+        let least = f.iter().map(|x| x.1).fold(f64::INFINITY, f64::min);
+        f.iter().filter(|x| x.1 <= least * (1.0 + m)).min_by(|a, b| a.2.total_cmp(&b.2)).unwrap().0.clone()
+    };
+    let io = offers_for(true);
+    assert!(!io.offers.is_empty());
+    let mut differ = false;
+    for o in &io.offers {
+        let f = fits(o);
+        differ |= fastest_of(&f) != cheapest_within(&f, 0.10);
+        assert_eq!(o.recommended, fastest_of(&f), "under the hull table the fastest fitting hull is recommended: {:?}", o.ranks);
+    }
+    assert!(differ, "premise: on this fixture the two rules pick different hulls, or the test cannot tell them apart");
+    // Known gap, said: on this fixture the old four-hull table's Longship beats every other hull by more than 10 %
+    // (probed over river orders 3 to 8, party sizes 1 to 40 and both directions), so the old rule and the fastest agree
+    // here and this half cannot catch a call site that always passed `true`. `jp_recommend`'s own test in
+    // `ruling_ip_hull_table.rs` covers both rules on ranks built to differ.
+    for o in &offers_for(false).offers {
+        assert_eq!(o.recommended, cheapest_within(&fits(o), 0.10), "without the table the rule is the old one: {:?}", o.ranks);
+    }
+    // The planner's own caller (`jp_plan_full`'s leg with no hull of its own) reads the same rule from the same flag:
+    // an accepted leg left without a vessel sails the hull the offer recommended, under each setting.
+    for io in [true, false] {
+        let o = offers_for(io).offers.remove(0);
+        let mut plan = plan_for(io);
+        plan.river_legs = vec![JpRiverLeg { vessel: None, ..o.leg.clone() }];
+        let planned = cartalith_civ::jp_plan(&w, &pts, &plan, &none, &|_, _| 1.0).expect("plans");
+        let (i, _) = planned.stages.iter().enumerate().find(|(_, s)| s.river_leg == Some(0)).expect("a river stage");
+        assert_eq!(planned.results[i].eff.vessel, o.recommended, "a leg with no hull sails the recommended one (hull_table_io {io})");
+    }
 }

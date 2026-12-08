@@ -1,0 +1,7 @@
+J1 flag ignored KILLED
+J2 margin 0.10 KILLED
+J3 offers pass false KILLED
+J4 offers pass true SURVIVED
+J5 planner caller false KILLED
+J6 planner caller true SURVIVED
+J7 cost tie-break dropped KILLED
