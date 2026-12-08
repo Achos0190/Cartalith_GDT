@@ -997,8 +997,20 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
 - **Owner sample** (seed 51303, 8K grid, planet 40 075 km): made through the New World dialog (World extent, Planet, 8K, seed typed with real keys;
   World structure **Earth-like**, since the picker has no row called Continents, `new_world_dialog.gd::ARCHETYPE_LABELS`),
   8 192 x 4 096 cells generated in 244 s (286 s on a first run), then the sheet on A3 landscape: 5 207 777 bytes, map
-  8 192 x 4 096 px at 520 dpi, 1 : 100 000 000 along the equator, bar 5 000 km, 13.9 s. The page is fine; the map's own
-  pins and labels are drawn very large on an 8K-grid export, an export-overlay matter, not the sheet's.
+  8 192 x 4 096 px at 520 dpi, 1 : 100 000 000 along the equator, bar 5 000 km, 13.9 s. That sample had the wrong seed
+  (the owner meant 51203) and showed three faults, fixed the same day (next bullet).
+- **Follow-up, 2026-12-08** (`EXPORT_SCOPE.md` §9.2's last bullet): marks print at their on-screen physical size
+  (`print_sheet::symbol_gain`, effective dpi / 96, from `print_sheet::layout` shared with `print_sheet_plan`; the dialog
+  hands it to `ExportOverlay.symbol_gain_override`; image exports unchanged); exported pins are the screen's pins again
+  (`map_overlay.gd::_pin_w`: the stroke weight had carried the export gain twice, so the outline covered the faction fill
+  and every pin printed black); the CONTENT switches start from the screen's layers and tier (`export_dialog.gd::
+  match_screen`) and are 44 px rows on touch. The sheet was always the whole grid; names cut at the left and right edges
+  straddle the wrapped seam (open row). Checks in `tools/print_sheet_drive.gd`: `GAIN` (the copy's gain equals the
+  sheet's dpi / 96, A4 4.36, A2 3.78), `PINART` (capital pins rendered alone at a sheet's gain hold 2 398-2 453 px of
+  their faction colour; the double-gain mutant 1 699-1 753, bar 2 100, red), `TOGGLE` (each switch flipped by a real
+  click changes the sheet's bytes: rivers, ways, labels, borders, coast, settlements; routes, colour paint and icons have
+  nothing to draw on the test world and are logged; a labels-ignored mutant turns it red). `print_sheet::tests` 9 (adds
+  `symbol_gain_keeps_screen_size_on_paper`, two literal mutants killed).
 - **Left** (`OUTSTANDING_WORK.md` "Print sheet (PDF), what is left"): a vector sheet with embedded Unicode fonts, a north
   arrow and a look-aware legend; SVG.
 

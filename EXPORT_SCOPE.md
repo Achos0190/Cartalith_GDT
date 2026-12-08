@@ -952,3 +952,26 @@ Latin-1 only; a non-Latin world name prints `?` (`print_sheet::win_ansi`).
   PDF declares DeviceRGB). The map is exported through `ExportOverlay.run` as a
   JPEG to a temporary file beside the destination, the page is laid out around
   it, and the temporary file is removed.
+- **Follow-up of 2026-12-08** (the owner's sample, three faults):
+  - *Whole world.* The sheet always exported the whole grid (the image is
+    `bake_dims` of the grid, 8 192 x 4 096 for an 8 192 x 4 096 planet; it never
+    follows the view). The cut names at the left and right edges are names that
+    straddle a wrapped world's seam: the overlay clips at the picture's edge and
+    does not draw the other half at the far side, on screen as in the export.
+    `Center landmasses` (WORLD) moves the seam to the emptiest meridian; drawing
+    seam-crossing names and pins on both sides is an open row.
+  - *Mark size.* A print sheet's pins, strokes and fixed labels are drawn at
+    their on-screen physical size: the overlay's gain is the sheet's effective dpi
+    over 96 (CSS's reference pixel), `print_sheet::symbol_gain`, from the layout
+    the PDF will use (`print_sheet::layout`, shared by `build` and
+    `WorldGen::print_sheet_plan`). A4 landscape at 4 096 px: gain 4.36; A3 at
+    8 192 px: 5.42 (the image export's own gain, export width over the live fit
+    width, was about 13 there). Image exports are unchanged.
+  - *Pin art.* Every exported pin came out black: `PinMarker` draws a pin's
+    strokes as `w * r / 9`, and the overlay passed a `w` that already carried the
+    export gain, so the outline grew with the gain squared and covered the faction
+    fill (`map_overlay.gd::_pin_w`). The export now draws the screen's pin.
+  - *Layers.* The CONTENT switches (Rivers, Roads and ways, Labels, Icons,
+    Borders, Coastline, Journey routes, Colour paint, Settlements and its tier)
+    start from what the screen shows when the dialog is opened without a preset
+    (`export_dialog.gd::match_screen`), and are 44 px rows on a touch form.

@@ -201,6 +201,9 @@ var _stop: Button
 var _bar: ProgressBar
 var _status: Label
 var _runner: Node = null
+## The overlay magnification the last export drew its marks at (`ExportOverlay.gain_used`), kept after the runner is
+## freed for `tools/print_sheet_drive.gd`'s check. Never read to size anything.
+var last_symbol_gain := 0.0
 var _running := false
 ## The last `bridge.generating` this dialog drew, so `_process` redraws only on a change.
 var _was_generating := false
@@ -304,6 +307,9 @@ func setup(app: Node) -> void:
 		cb.text = String(l[1])
 		cb.button_pressed = bool(l[2])
 		cb.tooltip_text = String(l[3])
+		## Owner, 2026-12-08: the layer list is a touch checklist too; 44 px rows on a tablet or a phone.
+		if DccTheme.is_touch():
+			cb.custom_minimum_size.y = 44
 		grid.add_child(cb)
 		_layer_boxes[String(l[0])] = cb
 	body.add_child(grid)
@@ -388,6 +394,33 @@ func _tier_index(tier_name: String) -> int:
 			return i
 	return 0
 
+## The live map's layer switch behind each export switch that has one (`ViewportHost.layer_visible`'s keys). The
+## export's `icons` draws landmarks with the hand-placed icons, so it follows the Landmarks layer; `labels`,
+## `routes` and `colour_paint` have no live switch and keep what the user last set.
+const SCREEN_LAYERS := {"ways": "roads", "territory": "territory", "coast": "coast", "icons": "landmarks", "rivers": "rivers"}
+
+## Owner, 2026-12-08: an export opened plainly (no preset) starts from what the screen shows -- every switch with a
+## live layer behind it (`SCREEN_LAYERS`, plus Settlements and its tier) is set from that layer. Does nothing without a map view
+## or while an export runs.
+func match_screen() -> void:
+	var vp: Node = _app.get("viewport") if _app != null else null
+	if _running or vp == null or not vp.has_method("layer_visible"):
+		return
+	for k in SCREEN_LAYERS:
+		if _layer_boxes.has(k):
+			(_layer_boxes[k] as CheckBox).button_pressed = bool(vp.layer_visible(SCREEN_LAYERS[k]))
+	_settle.button_pressed = bool(vp.layer_visible("settlements"))
+	## The tier: the smallest settlement class the screen shows (its per-class filter, `_hidden_settlement_kinds`), so
+	## the export draws the same kinds of pin; unchanged when the overlay does not say.
+	var hidden = vp.overlay.get("_hidden_settlement_kinds") if vp.get("overlay") != null else null
+	if hidden is Dictionary:
+		var last := -1
+		for i in TIERS.size() - 1:
+			if not (hidden as Dictionary).has(String(TIERS[i][0])):
+				last = i
+		if last >= 0:
+			_tier.select(last)
+
 ## Sets the content switches for `preset` (a `PRESETS` key) and names it in the
 ## title and the preset note; `""` or an unknown key clears the title and note
 ## and leaves the switches as the user last set them (Export map image…). Does
@@ -399,6 +432,7 @@ func apply_preset(preset: String) -> void:
 	if not PRESETS.has(preset):
 		title = "Export map image"
 		_preset_note.visible = false
+		match_screen()
 		return
 	var spec: Dictionary = PRESETS[preset]
 	var off: Array = spec["off"]
@@ -749,6 +783,13 @@ func _begin_export() -> void:
 	_redraw_state()
 	_runner = EXPORT_OVERLAY.new()
 	add_child(_runner)
+	## Ruling JV follow-up: a print sheet's marks keep their on-screen physical size on paper (`print_sheet.rs::
+	## symbol_gain`); the plan omits the gain without a world, and the runner then keeps the image export's own.
+	if format_name() == "pdf" and _bridge.world_gen.has_method("print_sheet_plan"):
+		var page := page_options()
+		var plan: Dictionary = _bridge.world_gen.print_sheet_plan(page["page"], page["landscape"])
+		if plan.has("symbol_gain"):
+			_runner.symbol_gain_override = float(plan["symbol_gain"])
 	_runner.progress.connect(func(f: float, text: String):
 		_bar.value = f
 		_status.text = text)
@@ -760,6 +801,7 @@ func _begin_export() -> void:
 	var target := (_path.get_basename() + ".map-tmp.jpg") if pdf else _path
 	var r: Dictionary = await _runner.run(_bridge, target, options(), vp.overlay,
 		[vp.territory_view, vp.province_view])
+	last_symbol_gain = _runner.gain_used
 	_runner.queue_free()
 	_runner = null
 	if pdf:

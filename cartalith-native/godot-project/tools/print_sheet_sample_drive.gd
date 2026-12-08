@@ -1,9 +1,9 @@
 extends RefCounted
-## The owner's sample print sheet (2026-12-08): seed 51303, 8K grid (8192 wide), World structure Continents, planet
+## The owner's sample print sheet (2026-12-08): seed 51203 (the owner corrected 51303 the same day; PS_SEED overrides), 8K grid (8192 wide), World structure Continents, planet
 ## scale (40 075 km), made through the REAL New World dialog (opened from File ▸ New world… with real input; its pickers
 ## set through their own `item_selected` signals, the seed typed with real keys, Generate pressed with a real click), then
 ## File ▸ Export ▸ Print sheet (PDF)… on A3 landscape (PS_PAGE overrides, e.g. `a2:landscape`). Env: PS_OUT (the PDF's
-## full path, required). Logs generation wall time and the sheet's figures.
+## full path, required), PS_RES (the grid's picker row, default `8K`; `2K` is 2048 wide). Logs generation wall time and the sheet's figures.
 
 
 func _pick(ob: OptionButton, contains: String) -> bool:
@@ -42,17 +42,19 @@ func run(ctx) -> void:
 	## "Continents": the World structure picker has no row of that name (Classic, Earth-like, Supercontinent,
 	## Archipelago, Volcanic, Rift: `new_world_dialog.gd::ARCHETYPE_LABELS`); Earth-like, the several-continents
 	## preset, is the nearest (labelled judgement, reported).
+	var seed := OS.get_environment("PS_SEED") if OS.get_environment("PS_SEED") != "" else "51203"
+	var res := OS.get_environment("PS_RES") if OS.get_environment("PS_RES") != "" else "8K"
 	var picks := {"extent": _pick(nw.extent_input, "World"), "size": _pick(nw.size_preset_input, "Planet"),
-		"res": _pick(nw.resolution_input, "8K"), "arch": _pick(nw.archetype_input, "Earth-like")}
+		"res": _pick(nw.resolution_input, res), "arch": _pick(nw.archetype_input, "Earth-like")}
 	var ok := picks.values().all(func(v): return bool(v))
 	await ctx.wait(0.3)
-	var typed: String = await DriveCtx.type_text(ctx, nw.seed_input.get_line_edit(), "51303")
+	var typed: String = await DriveCtx.type_text(ctx, nw.seed_input.get_line_edit(), seed)
 	await DriveCtx.tap_key(ctx, KEY_ENTER)
 	await ctx.wait(0.3)
 	var req: Dictionary = nw.request()
 	ctx.log("REQUEST %s typed=%s picks=%s archetype=%s extent=%s" % [str(req), typed, str(picks), nw._archetype,
 		nw.extent_input.get_item_text(nw.extent_input.selected)])
-	if not ok or int(req["seed"]) != 51303 or int(req["grid_w"]) != 8192 or absf(float(req["width_km"]) - 40075.0) > 0.5 \
+	if not ok or int(req["seed"]) != int(seed) or int(req["grid_w"]) != int(res.trim_suffix("K")) * 1024 or absf(float(req["width_km"]) - 40075.0) > 0.5 \
 			or nw._archetype != "earth":
 		ctx.error("FAIL the form does not hold the requested world: %s" % str(req))
 		return
@@ -121,5 +123,11 @@ func run(ctx) -> void:
 	var r: Dictionary = got[0]
 	ctx.log("SHEET bytes=%d image=%s dpi=%.0f scale=1:%.0f bar_km=%s wall_s=%.1f" % [int(r["bytes"]), str(r["image_px"]),
 		float(r["dpi"]), float(r["scale_denominator"]), str(r["bar_km"]), (Time.get_ticks_msec() - t1) / 1000.0])
+	## The marks' rule (print_sheet.rs::symbol_gain): the gain the overlay copy used must be the sheet's own effective
+	## dpi over 96, read back from what the sheet drew, so the plan's layout and the PDF's agree.
+	var want_gain := float((r["image_px"] as Array)[0]) / (float((r["map_mm"] as Array)[0]) / 25.4) / 96.0
+	ctx.log("GAIN used=%.4f want=%.4f" % [dlg.last_symbol_gain, want_gain])
+	if absf(dlg.last_symbol_gain - want_gain) > 1e-3:
+		ctx.error("FAIL %s: overlay gain %.4f, the sheet wants %.4f" % [str(r["image_px"]), dlg.last_symbol_gain, want_gain])
 	ctx.log("STATUS " + dlg._status.text)
 	await ctx.capture("sample_done")

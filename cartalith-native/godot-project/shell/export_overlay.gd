@@ -62,6 +62,16 @@ signal progress(fraction: float, text: String)
 
 const OVERLAY_SCRIPT := preload("res://map_overlay.gd")
 
+## When above 0, the symbol magnification `setup` uses instead of `symbol_gain()` (export width over the live fit
+## width). The print sheet sets it (`export_dialog.gd`, from `WorldGen.print_sheet_plan`'s `symbol_gain`) so pins,
+## strokes and fixed labels print at their on-screen physical size whatever the export width (`print_sheet.rs::
+## symbol_gain` states the rule); every image export leaves it at 0 and is unchanged. Must never be negative.
+var symbol_gain_override := 0.0
+
+## The magnification the last `setup` used (0 before one): read by `tools/print_sheet_drive.gd` to check the override
+## reached the copy. Never read to size anything.
+var gain_used := 0.0
+
 ## The widest/tallest tile `render_tile` will make, and `run`'s default tile.
 ## A 32 768 px `SubViewport` read back a null image on this Godot version
 ## (`EXPORT_SCOPE.md` §5 point 1), so tiles are bounded on both axes.
@@ -188,9 +198,10 @@ func setup(live: Control, export_w: int, export_h: int, content: Dictionary, bor
 	var lay := layout(export_w, export_h, int(live.get("_gw")), int(live.get("_gh")))
 	if lay.is_empty():
 		return "degenerate export %dx%d of a %dx%d grid" % [export_w, export_h, live.get("_gw"), live.get("_gh")]
-	var gain := symbol_gain(lay, live.displayed_rect().size.x)
+	var gain := symbol_gain_override if symbol_gain_override > 0.0 else symbol_gain(lay, live.displayed_rect().size.x)
 	if gain <= 0.0:
 		return "the live overlay has no displayed rect to size symbols against"
+	gain_used = gain
 	_layout = lay
 	_vp = SubViewport.new()
 	_vp.transparent_bg = true

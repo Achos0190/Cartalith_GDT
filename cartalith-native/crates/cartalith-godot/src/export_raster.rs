@@ -1162,13 +1162,26 @@ impl WorldGen {
     /// to `BAKE_WIDTHS`) and `page_mm` `[w, h]`. `{ok: false, error}` for an
     /// unknown page, never a default page. Needs no world: the dialog asks it
     /// before pricing.
+    ///
+    /// With a world it also answers `symbol_gain` (`print_sheet::symbol_gain`): the overlay magnification that prints
+    /// the map's pins, strokes and fixed labels at their on-screen physical size, from the layout `export_print_sheet`
+    /// will use (the export's `bake_dims` at `width`, the legend's row count). Absent without a world, never a
+    /// stand-in: the dialog then keeps the image export's own gain.
     #[func]
     fn print_sheet_plan(&self, page: GString, landscape: bool) -> VarDictionary {
         let Some((w, h)) = crate::print_sheet::page_mm(&page.to_string(), landscape) else {
             return vdict! { "ok" => false, "error" => format!("unknown page size {page}") };
         };
         let width = crate::print_sheet::ladder_width(w, &BAKE_WIDTHS).unwrap_or(BAKE_WIDTHS[0]);
-        vdict! { "ok" => true, "width" => width, "page_mm" => &varray![w, h] }
+        let mut d = vdict! { "ok" => true, "width" => width, "page_mm" => &varray![w, h] };
+        if let Some(legend) = self.print_sheet_legend() {
+            let (iw, ih) = render::bake_dims(width as usize, self.gw.max(0) as usize, self.gh.max(0) as usize);
+            if let Ok(l) = crate::print_sheet::layout((w, h), (iw as u32, ih as u32), legend.len()) {
+                d.set("symbol_gain", crate::print_sheet::symbol_gain(iw as u32, l.mw));
+                d.set("map_mm", &varray![l.mw, l.mh]);
+            }
+        }
+        d
     }
 
     /// Writes the print sheet PDF at `pdf_path` around `jpeg_path` (the JPEG the
@@ -1189,23 +1202,7 @@ impl WorldGen {
         let Some(page_mm) = crate::print_sheet::page_mm(&page, landscape) else {
             return fail(format!("unknown page size {page:?}"));
         };
-        let Some(f) = self.sample_refs() else { return fail("no world yet".into()) };
-        // Classes present, by `sample_bridge`'s own `bclass` mapping (0 -> the last row).
-        let mut present = [false; 15];
-        if let Some(wb) = f.water_bodies {
-            let cb = cartalith_civ::build_cart_biome(
-                f.field, wb, f.temperature, f.rainfall, f.gw, f.gh, f.world, f.sea_level,
-            );
-            for &b in &cb {
-                present[(if b == 0 { 15 } else { b as usize } - 1).min(14)] = true;
-            }
-        }
-        let legend: Vec<_> = crate::sample_bridge::legend_with("bclass", &self.appearance().biome_cols)
-            .into_iter()
-            .enumerate()
-            .filter(|(k, _)| present[*k])
-            .map(|(_, row)| row)
-            .collect();
+        let Some(legend) = self.print_sheet_legend() else { return fail("no world yet".into()) };
         let name = self.world_name.clone().unwrap_or_default();
         let title = if name.is_empty() { format!("World {}", self.seed) } else { name };
         let date = opts.get("date").map(|v| v.to::<GString>().to_string()).unwrap_or_default();
@@ -4490,5 +4487,29 @@ mod band_identity_tests {
         let (river, differ) = layer_mismatch(w, h, |o, n| river_stroke::rasterize_with_at(&g, None, &a, w, n, map, o));
         assert!(river > 10_000, "silent-empty guard: only {river} river texels at 16K");
         assert_eq!(differ, 0, "{differ} of {river} stroked-river texels differ between a band and the whole image");
+    }
+}
+
+impl WorldGen {
+    /// The print sheet's legend: the Biomes view's rows (`sample_bridge::legend_with("bclass", ...)`, the user's biome
+    /// colours) **filtered to the classes this world has** (`build_cart_biome`, by `sample_bridge`'s own `bclass`
+    /// mapping, 0 -> the last row), so it names no colour the map cannot contain. `None` before a world exists.
+    fn print_sheet_legend(&self) -> Option<Vec<(u8, u8, u8, String)>> {
+        let f = self.sample_refs()?;
+        let mut present = [false; 15];
+        if let Some(wb) = f.water_bodies {
+            let cb = cartalith_civ::build_cart_biome(f.field, wb, f.temperature, f.rainfall, f.gw, f.gh, f.world, f.sea_level);
+            for &b in &cb {
+                present[(if b == 0 { 15 } else { b as usize } - 1).min(14)] = true;
+            }
+        }
+        Some(
+            sample_bridge::legend_with("bclass", &self.appearance().biome_cols)
+                .into_iter()
+                .enumerate()
+                .filter(|(k, _)| present[*k])
+                .map(|(_, row)| row)
+                .collect(),
+        )
     }
 }

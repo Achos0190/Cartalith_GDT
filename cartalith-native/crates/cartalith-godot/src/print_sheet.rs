@@ -202,6 +202,60 @@ fn km_text(v: f64) -> String {
     s.trim_end_matches('0').trim_end_matches('.').to_string()
 }
 
+/// Where everything sits on the page, mm from the bottom-left corner (PDF's y runs up).
+#[derive(Debug, Clone, Copy, PartialEq)]
+pub struct Layout {
+    /// The map picture's left, bottom, width and height.
+    pub mx: f64,
+    pub my: f64,
+    pub mw: f64,
+    pub mh: f64,
+    /// The bottom band's lower edge and height (title block and legend).
+    pub base: f64,
+    pub band_h: f64,
+    /// Legend rows per column.
+    pub rows: usize,
+}
+
+/// The page layout for a picture of `image_px` and `legend_rows` legend rows on `page_mm`. One definition shared by
+/// [`build`] and the dialog's plan (`WorldGen::print_sheet_plan`, which needs the map's drawn width before the
+/// export runs, to size its symbols, [`symbol_gain`]). `Err` when the page has no room for the map.
+pub fn layout(page_mm: (f64, f64), image_px: (u32, u32), legend_rows: usize) -> Result<Layout, String> {
+    let (pw, ph) = page_mm;
+    let inner_w = pw - 2.0 * MARGIN_MM;
+    // Bottom band: the title block on the left, the legend in columns to its right.
+    let legend_w = (inner_w - TITLE_W_MM - GAP_MM).max(0.0);
+    let cols = ((legend_w / LEGEND_COL_W_MM).floor() as usize).max(1);
+    let rows = legend_rows.div_ceil(cols);
+    let legend_h = if legend_rows == 0 { 0.0 } else { 6.0 + rows as f64 * LEGEND_ROW_H_MM };
+    let band_h = TITLE_H_MM.max(legend_h);
+    // The map frame: everything above the band, the picture fitted by aspect and centred across. A map shorter than
+    // its area keeps the band right under it and the pair is centred down the page, so the spare paper is split
+    // above and below rather than left as a gap between the map and its title.
+    let area_w = inner_w;
+    let area_h = ph - 2.0 * MARGIN_MM - band_h - GAP_MM;
+    if area_w <= 0.0 || area_h <= 0.0 || image_px.0 == 0 || image_px.1 == 0 {
+        return Err(format!("a {pw} x {ph} mm page has no room for the map after its margins and legend"));
+    }
+    let aspect = image_px.0 as f64 / image_px.1 as f64;
+    let (mw, mh) = if area_w / area_h > aspect { (area_h * aspect, area_h) } else { (area_w, area_w / aspect) };
+    let base = MARGIN_MM + (area_h - mh) / 2.0;
+    Ok(Layout { mx: MARGIN_MM + (area_w - mw) / 2.0, my: base + band_h + GAP_MM, mw, mh, base, band_h, rows })
+}
+
+/// The screen's reference pixel on paper: CSS's 1/96 inch (W3C CSS Values 4, "the reference pixel"), the density
+/// a desktop map at 100 % is drawn for. Labelled judgement that the shell's dp matches it closely enough.
+pub const SCREEN_PX_PER_INCH: f64 = 96.0;
+
+/// The overlay's symbol magnification for a print sheet: export pixels per screen pixel such that a pin, a stroke or a
+/// fixed label drawn `n` px on screen prints `n` reference pixels (n / 96 in) tall on the paper, i.e. the map's
+/// effective dpi on the page over [`SCREEN_PX_PER_INCH`]. **The rule** (coordinator fault 2, 2026-12-08): marks keep
+/// their on-screen physical size on paper, whatever the export width; the image export's own gain (export width over
+/// the live fit width, `export_overlay.gd::symbol_gain`) is unchanged.
+pub fn symbol_gain(image_w_px: u32, map_w_mm: f64) -> f64 {
+    image_w_px as f64 / (map_w_mm / 25.4) / SCREEN_PX_PER_INCH
+}
+
 /// Writes the sheet: `jpeg` (the export's file, embedded unchanged) laid out on
 /// `sheet`'s page. Refuses a buffer that is not an RGB JPEG (a CMYK or grey one
 /// would need another colour space, and the export never writes one), a page
@@ -215,28 +269,7 @@ pub fn build(jpeg: &[u8], sheet: &Sheet) -> Result<SheetOut, String> {
         return Err("the world has no width in km, so no scale can be drawn".into());
     }
     let (pw, ph) = sheet.page_mm;
-    let inner_w = pw - 2.0 * MARGIN_MM;
-
-    // Bottom band: the title block on the left, the legend in columns to its right.
-    let legend_w = (inner_w - TITLE_W_MM - GAP_MM).max(0.0);
-    let cols = ((legend_w / LEGEND_COL_W_MM).floor() as usize).max(1);
-    let rows = sheet.legend.len().div_ceil(cols);
-    let legend_h = if sheet.legend.is_empty() { 0.0 } else { 6.0 + rows as f64 * LEGEND_ROW_H_MM };
-    let band_h = TITLE_H_MM.max(legend_h);
-
-    // The map frame: everything above the band, the picture fitted by aspect and centred across. A map shorter than
-    // its area keeps the band right under it and the pair is centred down the page, so the spare paper is split
-    // above and below rather than left as a gap between the map and its title.
-    let area_w = inner_w;
-    let area_h = ph - 2.0 * MARGIN_MM - band_h - GAP_MM;
-    if area_w <= 0.0 || area_h <= 0.0 {
-        return Err(format!("a {pw} x {ph} mm page has no room for the map after its margins and legend"));
-    }
-    let aspect = iw as f64 / ih as f64;
-    let (mw, mh) = if area_w / area_h > aspect { (area_h * aspect, area_h) } else { (area_w, area_w / aspect) };
-    let mx = MARGIN_MM + (area_w - mw) / 2.0;
-    let base = MARGIN_MM + (area_h - mh) / 2.0; // the band's bottom edge (PDF y runs up from the bottom edge)
-    let my = base + band_h + GAP_MM;
+    let Layout { mx, my, mw, mh, base, band_h, rows } = layout(sheet.page_mm, (iw, ih), sheet.legend.len())?;
 
     // Scale: the picture's width is the world's width.
     let mm_per_km = mw / sheet.map_width_km;
@@ -478,6 +511,20 @@ mod tests {
         // A tall picture on the same page is height-limited: narrower, so a larger denominator.
         let tall = build(&jpeg(200, 400), &sheet(page_mm("a4", true).unwrap(), &lg)).unwrap();
         assert!(tall.map_mm.0 < 277.0 && tall.scale_denominator > out.scale_denominator);
+    }
+
+    /// Protects the print sheet's symbol rule against hand arithmetic: an 8 192 x 4 096 map with 13 legend rows on A3
+    /// landscape is width-limited at 400 mm (the band is 26 mm, the area 246 mm tall), so 8 192 px over 15.748 in is
+    /// 520.2 dpi and the gain is 520.2 / 96 = 5.419; on A4 landscape a 4 096 x 2 620 map is height-limited (159 mm tall,
+    /// 248.6 mm wide), 418.5 dpi, gain 4.359.
+    #[test]
+    fn symbol_gain_keeps_screen_size_on_paper() {
+        let a3 = layout(page_mm("a3", true).unwrap(), (8192, 4096), 13).unwrap();
+        assert!((a3.mw - 400.0).abs() < 1e-9 && (a3.band_h - 26.0).abs() < 1e-9, "{a3:?}");
+        assert!((symbol_gain(8192, a3.mw) - 5.419).abs() < 0.001, "{}", symbol_gain(8192, a3.mw));
+        let a4 = layout(page_mm("a4", true).unwrap(), (4096, 2620), 13).unwrap();
+        assert!((a4.mh - 159.0).abs() < 1e-9, "{a4:?}");
+        assert!((symbol_gain(4096, a4.mw) - 4.359).abs() < 0.001, "{}", symbol_gain(4096, a4.mw));
     }
 
     /// Protects the refusals: no PNG passed off as a JPEG, no zero-width world,

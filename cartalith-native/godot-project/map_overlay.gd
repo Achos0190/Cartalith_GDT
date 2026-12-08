@@ -5799,14 +5799,17 @@ func _settlement_head_r(kind: String, rect: Rect2) -> float:
 ## the displayed map rect. Result in local px: the tier size `size_units * sc` (`sc` per `PIN_SCALE_REF_PX`, divided by the zoom, so
 ## it is the same SCREEN size at every zoom) or, when `floored`, the readable floor `PIN_HEAD_MIN_PX` screen px per UI unit grown
 ## by `SETTLE_PIN_RANK_GROW` per tier above 4 (capped at the metropolis tier), whichever is larger. An export has no camera and takes
-## the tier size. Never reads generation data.
+## the tier size floored at the magnified floor. Never reads generation data.
 func _pin_head_r(size_units: float, rect: Rect2, floored: bool = true) -> float:
 	var sc: float = (rect.size.x / PIN_SCALE_REF_PX) * _civ_zoom_k()
 	var r := size_units * sc
-	if _export_mode or not floored:
+	if not floored:
 		return r
 	var rank := clampf(size_units - 4.0, 0.0, 5.0)
-	return maxf(r, PIN_HEAD_MIN_PX * _pin_unit() * (1.0 + SETTLE_PIN_RANK_GROW * rank) / maxf(_camera_zoom, 0.001))
+	## An export keeps the screen's floor magnified like everything else (`_sym_gain`, one screen px = gain export px), so a
+	## pin prints at the size the fit view draws it (owner, 2026-12-08); it used to skip the floor and print smaller.
+	var px := _sym_gain if _export_mode else _pin_unit() / maxf(_camera_zoom, 0.001)
+	return maxf(r, PIN_HEAD_MIN_PX * px * (1.0 + SETTLE_PIN_RANK_GROW * rank))
 
 ## The tilt (radians about the tip) of settlement pin `i`; 0 for a lone pin and in the Circles style.
 func _tilt_s(i: int, rect: Rect2) -> float:
@@ -5875,7 +5878,7 @@ func _draw_settlement_pin_marker(e: Dictionary, s: Dictionary, color: Color, sc:
 	var angle: float = pe["angle"]
 	## The pictogram's ink against the faction fill, by the same two-candidate contrast rule `pin_glyph_ink` uses.
 	var ink := Color.WHITE if contrast_ratio(Color.WHITE, color) >= contrast_ratio(PIN_GLYPH_DARK, color) else PIN_GLYPH_DARK
-	PinMarker.draw(_cv, pos, float(pe["hr"]), String(pe["kind"]), false, _sym_gain * _landmark_zoom_k(), 1.0, PinMarker.INK,
+	PinMarker.draw(_cv, pos, float(pe["hr"]), String(pe["kind"]), false, _pin_w(), 1.0, PinMarker.INK,
 		angle, DccSettings.marker_icon_set(), color, ink, 1.0 / maxf(_camera_zoom, 0.001), float(pe.get("lift", 0.0)))
 	if String(pe["icon"]) != "":
 		## An icon picture carries its own colours: the faction rides on a small badge at the head's upper-left rim.
@@ -8240,7 +8243,7 @@ func _icon_radius(ic: Dictionary) -> float:
 func _draw_landmark_pin(pos: Vector2, lm: Dictionary, index: int, angle: float = 0.0, lift: float = 0.0) -> void:
 	var inks := landmark_inks(String(lm.get("class", "local")).to_lower())
 	PinMarker.draw(_cv, pos, _landmark_pin_r(lm), landmark_display_kind(lm), landmark_has_note(index),
-		_sym_gain * _landmark_zoom_k(), 1.0, inks["outline"], angle, DccSettings.marker_icon_set(),
+		_pin_w(), 1.0, inks["outline"], angle, DccSettings.marker_icon_set(),
 		Color(0, 0, 0, 0), Color(0, 0, 0, 0), _pin_line_floor(), lift)
 
 
@@ -8264,7 +8267,7 @@ func _draw_landmark_ring(pos: Vector2, lm: Dictionary, glyph_scale: float = 1.0)
 	if glyph == "" and lm.has("kind_override"):
 		## Ruling FD item 3: a user-chosen kind with no landmark glyph of its own (most pin names) draws as the pin's
 		## own pictogram in a disc, the circle style's mark for every pin, never the bare ring of an unmapped kind.
-		PinMarker.draw_ring(_cv, pos, r, landmark_display_kind(lm), false, _sym_gain * _landmark_zoom_k(), 1.0, inks["outline"], _pin_line_floor())
+		PinMarker.draw_ring(_cv, pos, r, landmark_display_kind(lm), false, _pin_w(), 1.0, inks["outline"], _pin_line_floor())
 		return
 	if glyph != "":
 		_cv.draw_circle(pos, r, inks["plate"], true, -1.0, true)
@@ -8307,11 +8310,12 @@ static func landmark_display_kind(lm: Dictionary) -> String:
 ## The pin head's radius in this control's local px: the class-and-importance radius (`_landmark_radius`), floored so
 ## a head is at least `PIN_HEAD_MIN_PX` screen px (times the phone's UI unit) in radius. The floor converts
 ## through the camera's zoom because this control is an ancestor-scaled child (`_camera_zoom`); an export has no camera
-## and takes the unfloored radius, which already carries `_sym_gain`. The ONE definition `_draw_landmark_pin` and the
+## and takes the floor magnified by `_sym_gain` (`_pin_head_r`). The ONE definition `_draw_landmark_pin` and the
 ## three hit tests share, so the picked footprint is the drawn one.
 func _landmark_pin_r(lm: Dictionary) -> float:
-	if _export_mode:
-		return _landmark_radius(lm)
+	## Owner, 2026-12-08: an export used the old ring radius here (`_landmark_radius`, class size times
+	## `LANDMARK_MARK_SCALE` and the gain), so landmark pins printed two to three times the size of town pins; it now takes the
+	## one pin law the screen uses.
 	return _pin_head_r(_landmark_size_units(lm), _displayed_rect())
 
 
@@ -8328,6 +8332,16 @@ func _landmark_size_units(lm: Dictionary) -> float:
 ## first zoom (x38) a pin's black outline was 38 px wide, wider than its head, and a placed pin or a town's landmark drew as a
 ## dark teardrop smudge (2026-11-17; the settlement pins already passed this). An export has no camera (`_camera_zoom` is 1), so
 ## its strokes are unchanged by construction. Never below 1 screen px.
+## The stroke weight `w` handed to `PinMarker.draw` / `draw_ring` / `draw_styled` / `draw_leader`: the zoom law's `k`
+## and never `_sym_gain`. Those functions draw every stroke as `w * r / 9`, and `r` already carries the export's
+## magnification, so a `w` with the gain in it squared it: at a print sheet's gain of about 4 the pin's outline was ~25 px
+## on a ~39 px head and swallowed the faction fill, which is why every exported pin came out black with only its
+## pictogram showing (owner, 2026-12-08: "not at all what we have when looking in the app"). Strokes drawn here with an
+## absolute width (`2.4 * wk` on a ring) keep the gain; this is only for the callees that scale by `r` themselves.
+func _pin_w() -> float:
+	return _landmark_zoom_k()
+
+
 func _pin_line_floor() -> float:
 	return 1.0 / maxf(_camera_zoom, 0.001)
 
@@ -8740,7 +8754,7 @@ func _draw_poi_marks(rect: Rect2, interior: Rect2) -> void:
 		if _poi_town_hidden(pi, rect):
 			continue   ## Ruling FC
 		pos = _nudged_poi(pi, pos, rect)
-		PinMarker.draw_styled(_cv, pos, r, String(pd.get("kind", "")), poi_has_note(pd), circles, _sym_gain * _landmark_zoom_k(),
+		PinMarker.draw_styled(_cv, pos, r, String(pd.get("kind", "")), poi_has_note(pd), circles, _pin_w(),
 			1.0, PinMarker.INK, _tilt_poi(pi, rect), iset, _lift_poi(pi, rect), _pin_line_floor())
 
 ## Nearest user-placed POI whose footprint holds `mouse`, as `[index, anchor_distance]` (`-1`, `INF` on a miss). Same
@@ -8899,7 +8913,7 @@ func _nudged_poi(i: int, pos: Vector2, rect: Rect2) -> Vector2:
 func _draw_fan_leaders(rect: Rect2, interior: Rect2) -> void:
 	var f := _fan(rect)
 	var circles := DccSettings.markers_are_circles()
-	var w := _sym_gain * _landmark_zoom_k()
+	var w := _pin_w()
 	for i: int in f["lm"]:
 		var lm: Dictionary = _landmarks[i]
 		var t := _cell_to_screen(Vector2(float(lm.get("x", 0)), float(lm.get("y", 0))), rect)
