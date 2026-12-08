@@ -1,0 +1,42 @@
+Zoom regression, next measure #1 (and #3 on top of it), 2026-12-08 evening. Nothing landed; the combined change is kept
+as stretches_rekey_unlanded_2026-12-08.patch (against 68f155a4; map_overlay.gd and _zoomcost_probe.gd).
+
+Change measured: MapOverlay._river_stretches converts a row once (_river_screen_points: Transform2D * PackedVector2Array,
+native) and cuts each stretch with one slice(), the loop only finding cuts and summing lengths (no per-point
+_point_to_screen, no per-point append). The callers already skip a row whose bbox misses the view, so no cull was added.
+#3: bank_stale re-keys the marker layers (_bank_rev in _desired_key, _refresh_layers(false)) instead of queue_redraw().
+
+Same setup as arms_2026-12-08.txt: _zoomcost_probe desktop 1600x900, release DLL of 68f155a4 (one DLL, GDScript-only
+change), vsync off, 2048x1311 seed 24601, 24 notches. "loaded" = idle median over 10 ms or cargo/rustc > 3.
+
+1. Exactness.
+   - Probe check (new in the patch): _river_stretches against the old per-point walk on all 902 river-name rows at the
+     fit (share 0.282 and 1.0) and after the last notch (0.851 and 1.0): same cuts, same point counts; 695 and 979
+     stretches compared; max difference 0.00045-0.00053 px (the product rounds differently from divide-then-multiply).
+     Old code against itself: 0.000000 (positive control). Mutant (origin dropped) not run, since nothing landed.
+   - tools/line_labels_drive.gd through the real desktop shell (seed 4242, 1024x640, real magnify gestures; base =
+     68f155a4, fix = the change): every DIGEST line identical (every label row's text, class, hidden flag and drawn box
+     to 0.01 px, plus the river names placed), at x1, x4 and x16, switch ON and OFF, and the two view arms. 0 FAIL in
+     both. Frames opened: fix_ON_x1 (whole map, names and pins), fix_view_ON_x16 (river name following the river, relief
+     and river detail at 1.17 km/cell): zoom still gains detail.
+   - Scratch trace (digest of _river_glyphs to 0.01 px per build, keyed by zoom and view): 32 of 34 builds identical,
+     2 differ with the same glyph count (a 0.01 px rounding flip from the ~0.0005 px difference above).
+
+2. _place_river_labels per top-layer build (scratch TR prints, 45 builds each, 8 notches):
+     before: median 11.3 ms, p90 16.2, max 22.3        after: median 5.2 ms, p90 11.6, max 23.9
+
+3. Frames over 16.7 ms, interleaved (b = 68f155a4, f = stretches only, c = stretches + #3 re-key):
+     b: 59  64  67  (quiet; another lane's Godot open, 0-3 cargo/rustc)   58 (quiet)   151, 82 (loaded, idle 14-15 ms)
+     f: 61  93  61
+     c: 58  68  57
+   by notch range [1-3, 4-11, 12-24] and median worst frame per notch in those ranges, ms:
+     b: [3-5, 42-49, 13-15]   worst 65-72 / 70-76 / 45-46
+     f: [3-5, 44-74, 13-14]   worst 62-70 / 69-89 / 45-48
+     c: [7-9, 44-58, 2-5]     worst 24-33 / 26-28 / 16-17
+   So: #1 alone halves the river-name placement but does not move the count or the worst frames (the bank_stale content
+   redraw still rebuilds everything in one frame). #1 + #3 leaves the count where it was (57-68 against 58-67) but cuts the
+   worst frame of every notch about 3x (70 -> 25-30 ms; deep notches 45 -> 16) and the deep notches' frames over from 13
+   to 2-5. (#3 alone, earlier today: 56, 94, 296.) The bar counts frames, so neither met "the count improves"; not landed.
+
+4. What is left at notches 4-11 (44-58 frames a run in every arm): background-build frames of 17-30 ms beside LOD tile
+   installs, i.e. measure (d) in the row: the pump's chunk estimates against real costs. That is the next measure.

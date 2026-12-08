@@ -1,0 +1,223 @@
+diff --git a/cartalith-native/godot-project/_zoomcost_probe.gd b/cartalith-native/godot-project/_zoomcost_probe.gd
+index 177cf45f..61f91e93 100644
+--- a/cartalith-native/godot-project/_zoomcost_probe.gd
++++ b/cartalith-native/godot-project/_zoomcost_probe.gd
+@@ -66,7 +66,13 @@ extends Node
+ ## ms: ...`, `  overlay redraw at fit, ms/frame: ...`, per-notch `call / first / worst / sharp in <n> frames` rows, `
+ ## pan at x16 frame ms: ...`, `  frames over <ms> ms: <n>` (or per-layer redraw medians with `--layer-costs`, or `shot
+ ## ... -> <path>` lines with `--shots`) and `PROBE-RESULT: DONE`; it writes JSON and PNG output into `--out`. Exit 0
+-## after `PROBE-RESULT: DONE` whatever it measured; 2 for headless, an unknown flag, or `PROBE-RESULT: ABORT no world`.
++## after `PROBE-RESULT: DONE` whatever it measured, except the one check below (exit 1); 2 for headless, an unknown flag,
++## or `PROBE-RESULT: ABORT no world`.
++## **One check** (2026-12-08): `river_stretches <where>: rows <n> stretches <m> max dpx <d> ...`, at the fit and after the
++## last notch, then `FAIL: ...` and exit 1 if `MapOverlay._river_stretches` (one native transform and slices) differs
++## from the per-point `_point_to_screen` walk it replaced (`_stretches_ref` below, that walk verbatim): a different cut,
++## a point more than 0.01 px off, or a length more than 0.01 px off. Positive control: some rows and stretches compared
++## (0 of either fails). Mutant: the transform's origin dropped (`rect.position` -> `Vector2.ZERO`) turns it red.
+ 
+ ## `--bank off` (ablation, 2026-11-23): the overlay gets no bank resolver, so `_bank_sync` never calls the engine and every marker
+ ## stands on its cell (Ruling HG's cost removed, to measure it).
+@@ -197,6 +203,7 @@ func _run() -> int:
+ 	if _shots:
+ 		return await _run_shots()
+ 
++	var stretch_bad := _check_stretches("fit")
+ 	## idle
+ 	var idle := PackedFloat64Array()
+ 	for k in 60:
+@@ -244,6 +251,7 @@ func _run() -> int:
+ 		print("  notch %2d  zoom %6.2f lod %-5s  call %6.2f ms  first %6.2f  worst %6.2f (process %6.2f)  sharp in %3d frames (overlay %2d) / %7.1f ms" % [
+ 			n + 1, row["zoom"], str(row["lod"]), call_ms, row["first_frame_ms"], row["worst_frame_ms"], row["worst_process_ms"], f, ov_frames, row["ms_to_sharp"]])
+ 	out["notches"] = notches
++	stretch_bad = _check_stretches("deep") or stretch_bad
+ 
+ 	## pan at zoom 16, pyramid up
+ 	_vh.reset_view()
+@@ -296,7 +304,7 @@ func _run() -> int:
+ 	var f := FileAccess.open(_out.path_join("zoomcost_%s_%dx%d_%s.json" % [_tag, _grid.x, _grid.y, "ov" if _overlays else "noov"]), FileAccess.WRITE)
+ 	f.store_string(JSON.stringify(out, "  "))
+ 	print("PROBE-RESULT: DONE")
+-	return 0
++	return 1 if stretch_bad else 0
+ 
+ 
+ ## `--layer-costs`: which overlay layer the per-move redraw belongs to.
+@@ -378,3 +386,78 @@ func _run_shots() -> int:
+ 		print("  shot %-6s zoom %6.2f sharp %s (tiles pending %d) -> %s" % [sh[0], _vh.zoom(), str(_sharp()), _vh.lod_pending(), path])
+ 	print("PROBE-RESULT: DONE")
+ 	return 0
++
++
++## The check in the header: `MapOverlay._river_stretches` against the per-point walk, every river-name row, at the
++## overlay's own share for this zoom and at share 1 (every point). True when it failed.
++func _check_stretches(where: String) -> bool:
++	var ov = _vh.overlay
++	var rect: Rect2 = ov._displayed_rect()
++	var rows: Array = ov._river_label_rows
++	var share := 1.0
++	if ov._river_source != null and ov._river_source.has_method("river_label_visible_share"):
++		share = float(ov._river_source.river_label_visible_share(rect.size.x / float(ov._gw) * ov._camera_zoom))
++	var n_rows := 0
++	var n_st := 0
++	var worst := 0.0
++	var bad := ""
++	for sh in [share, 1.0]:
++		for row: Dictionary in rows:
++			var got: Array = ov._river_stretches(row, sh, rect)
++			var want: Array = _stretches_ref(ov, row, sh, rect)
++			n_rows += 1
++			if got.size() != want.size():
++				bad = "row %s: %d stretches, the walk %d" % [row.get("key", "?"), got.size(), want.size()]
++				continue
++			for k in got.size():
++				var g: PackedVector2Array = got[k][0]
++				var w: PackedVector2Array = want[k][0]
++				n_st += 1
++				if g.size() != w.size():
++					bad = "row %s stretch %d: %d points, the walk %d" % [row.get("key", "?"), k, g.size(), w.size()]
++					continue
++				for j in g.size():
++					worst = maxf(worst, g[j].distance_to(w[j]))
++				worst = maxf(worst, absf(float(got[k][1]) - float(want[k][1])))
++	if bad == "" and worst > 0.01:
++		bad = "max difference %.5f px" % worst
++	if bad == "" and (n_rows == 0 or n_st == 0):
++		bad = "nothing compared (rows %d, stretches %d)" % [n_rows, n_st]
++	print("  river_stretches %s: rows %d stretches %d max dpx %.6f share %.3f" % [where, n_rows, n_st, worst, share])
++	if bad != "":
++		print("FAIL: river_stretches %s: %s" % [where, bad])
++	return bad != ""
++
++
++## `MapOverlay._river_stretches` as it was before 2026-12-08, verbatim but for `ov.`: the reference the check holds the
++## faster one to. Never call the overlay's own helpers here except `_point_to_screen`, the per-point definition.
++func _stretches_ref(ov, row: Dictionary, share: float, rect: Rect2) -> Array:
++	var pts: PackedVector2Array = row["points"]
++	var ranks: PackedFloat32Array = row.get("ranks", PackedFloat32Array())
++	var pc: PackedInt32Array = row.get("pieces", PackedInt32Array())
++	var pieces: Array = []
++	if pc.is_empty():
++		pieces.append(Vector2i(0, pts.size()))
++	for j in range(0, pc.size() - 1, 2):
++		pieces.append(Vector2i(pc[j], mini(pc[j + 1], pts.size())))
++	var out: Array = []
++	for pr: Vector2i in pieces:
++		var cur := PackedVector2Array()
++		var length := 0.0
++		for i in range(pr.x, pr.y):
++			var shown := ranks.is_empty() or (i < ranks.size() and ranks[i] <= share)
++			var jump: bool = i > pr.x and absf(pts[i].x - pts[i - 1].x) > float(ov._gw) * 0.5
++			if not shown or jump:
++				if cur.size() >= 2:
++					out.append([cur, length])
++				cur = PackedVector2Array()
++				length = 0.0
++				if not shown:
++					continue
++			var p: Vector2 = ov._point_to_screen(pts[i], rect)
++			if not cur.is_empty():
++				length += cur[cur.size() - 1].distance_to(p)
++			cur.append(p)
++		if cur.size() >= 2:
++			out.append([cur, length])
++	return out
+diff --git a/cartalith-native/godot-project/map_overlay.gd b/cartalith-native/godot-project/map_overlay.gd
+index a3c21f35..75c47364 100644
+--- a/cartalith-native/godot-project/map_overlay.gd
++++ b/cartalith-native/godot-project/map_overlay.gd
+@@ -2801,6 +2801,12 @@ func _place_river_labels(kept: Array[Rect2], rect: Rect2) -> void:
+ ## The drawn stretches of one river row that this zoom shows (`ranks` at most `share`; every point when the row has no
+ ## ranks), split at its `pieces` and where a step crosses more than half the map (a wrapped world's seam), as
+ ## `[PackedVector2Array local px, length]`. Pure.
++##
++## Zoom regression (2026-12-08, `docs/evidence/zoom-regression-2026-11-23/river_stretches_2026-12-08.txt`): this ran
++## 9-15 ms of the top layer's chunk 0 per zoom step at 2 048 cells, converting every point through `_point_to_screen`
++## and growing each stretch one `append` at a time. Now the row is converted once (`_river_screen_points`, native), and
++## each stretch is cut out of it with one `slice`; the loop only finds the cuts and sums the lengths. Must keep giving
++## the same points as `_point_to_screen` (the probe's `river_stretches` check compares the two).
+ func _river_stretches(row: Dictionary, share: float, rect: Rect2) -> Array:
+ 	var pts: PackedVector2Array = row["points"]
+ 	var ranks: PackedFloat32Array = row.get("ranks", PackedFloat32Array())
+@@ -2810,28 +2816,37 @@ func _river_stretches(row: Dictionary, share: float, rect: Rect2) -> Array:
+ 		pieces.append(Vector2i(0, pts.size()))
+ 	for j in range(0, pc.size() - 1, 2):
+ 		pieces.append(Vector2i(pc[j], mini(pc[j + 1], pts.size())))
++	var scr := _river_screen_points(pts, rect)
++	var all_shown := ranks.is_empty()
++	var half_w := _gw * 0.5
+ 	var out: Array = []
+ 	for pr: Vector2i in pieces:
+-		var cur := PackedVector2Array()
++		var start := -1   ## first point of the open stretch, -1 for none
+ 		var length := 0.0
+ 		for i in range(pr.x, pr.y):
+-			var shown := ranks.is_empty() or (i < ranks.size() and ranks[i] <= share)
+-			var jump := i > pr.x and absf(pts[i].x - pts[i - 1].x) > _gw * 0.5
++			var shown := all_shown or (i < ranks.size() and ranks[i] <= share)
++			var jump := i > pr.x and absf(pts[i].x - pts[i - 1].x) > half_w
+ 			if not shown or jump:
+-				if cur.size() >= 2:
+-					out.append([cur, length])
+-				cur = PackedVector2Array()
++				if start >= 0 and i - start >= 2:
++					out.append([scr.slice(start, i), length])
++				start = -1
+ 				length = 0.0
+ 				if not shown:
+ 					continue
+-			var p := _point_to_screen(pts[i], rect)
+-			if not cur.is_empty():
+-				length += cur[cur.size() - 1].distance_to(p)
+-			cur.append(p)
+-		if cur.size() >= 2:
+-			out.append([cur, length])
++			if start < 0:
++				start = i
++			else:
++				length += scr[i - 1].distance_to(scr[i])
++		if start >= 0 and pr.y - start >= 2:
++			out.append([scr.slice(start, pr.y), length])
+ 	return out
+ 
++## A row's points in local px, all at once: `_point_to_screen` as one native `Transform2D * PackedVector2Array`
++## (scale `rect.size / grid`, origin `rect.position`). The product rounds differently from `_point_to_screen`'s
++## divide-then-multiply by well under a thousandth of a pixel; the probe check bounds it. Pure.
++func _river_screen_points(pts: PackedVector2Array, rect: Rect2) -> PackedVector2Array:
++	return Transform2D(Vector2(rect.size.x / _gw, 0.0), Vector2(0.0, rect.size.y / _gh), rect.position) * pts
++
+ ## Draws `_river_glyphs`, each glyph turned to its own angle and rasterised at its on-screen size like every other label
+ ## (`_draw_labels`' `raster_px`/`sk`/`kk` discipline), in the water class's ink and halo. Draws nothing with the switch
+ ## off (the list is empty). Must never place or move anything.
+@@ -5501,7 +5516,12 @@ func bank_stale() -> void:
+ 	_bank_ppc = -1.0
+ 	_bank_dirty = true
+ 	_fan_rev += 1
+-	queue_redraw()
++	_bank_rev += 1
++	_refresh_layers(false)
++
++## Bumped by `bank_stale`: part of every cached layer's key but the rivers' (which never read a marker position), so a
++## landed bank answer rebuilds the markers, routes and labels in the background instead of in one frame.
++var _bank_rev := 0
+ 
+ ## Stamps each settlement's bank offset for the density the map is drawn at, when that density or the roster changed.
+ ##
+@@ -6419,7 +6439,8 @@ func _refresh_layers(sync: bool) -> void:
+ ## reads that can differ between two builds of it must be in here, or a
+ ## rebuild would be skipped when it was needed (`_same_build`).
+ func _desired_key(name: String) -> Dictionary:
+-	var key := {"gen": _content_gen, "zoom": _camera_zoom, "size": size, "extra": null, "guard": Rect2()}
++	var key := {"gen": _content_gen, "zoom": _camera_zoom, "size": size, "extra": null, "guard": Rect2(),
++		"bank": 0 if name == "rivers" else _bank_rev}
+ 	match name:
+ 		"rivers":
+ 			key["extra"] = [_lod_up, _debug_active, _rivers_painted()]
+@@ -6442,7 +6463,7 @@ func _desired_key(name: String) -> Dictionary:
+ ## pixels wherever both guards cover.
+ func _same_build(a: Dictionary, b: Dictionary) -> bool:
+ 	return not a.is_empty() and not b.is_empty() and a["gen"] == b["gen"] \
+-		and a["zoom"] == b["zoom"] and a["size"] == b["size"] and a["extra"] == b["extra"]
++		and a["zoom"] == b["zoom"] and a["size"] == b["size"] and a["extra"] == b["extra"] and a["bank"] == b["bank"]
+ 
+ 
+ ## Is this layer going to draw nothing at all? Such a build is too cheap to

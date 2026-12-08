@@ -3016,6 +3016,10 @@ content redraw, one 38-117 ms frame per notch; the top layer's chunk 0 at 16-32 
 place of the content redraw cut the worst frames (deep notches 45 to 16 ms) but not the count (56, 94, 296 against 59,
 70, 92) and was reverted. The next measures are in `OUTSTANDING_WORK.md` "Zoom regression". Evidence:
 `docs/evidence/zoom-regression-2026-11-23/arms_2026-12-08.txt` and its runner scripts.
+Later the same day (`river_stretches_2026-12-08.txt`, not landed either): `_river_stretches` as one native transform and
+slices halved the river-name placement (median 11.3 to 5.2 ms; `line_labels_drive.gd` digests identical at x1/x4/x16)
+without moving the count (61, 93, 61 against 59, 64, 67); with the re-key on top, 58, 68, 57 at about a third of the
+worst frame per notch (70 to 25-30 ms). Kept as `stretches_rekey_unlanded_2026-12-08.patch`.
 ### Documentation restructure, Ruling IG (2026-11-29)
 
 Applied `archive/DOCS_RESTRUCTURE_PLAN_2026-11-29.md` with the owner's answers: 221 files moved into `archive/` with
