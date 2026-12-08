@@ -18,6 +18,12 @@ extends RefCounted
 ##   C4  a new stamp locks again and unticks the box (checked BEFORE the C3b generate, which clears the state anyway).
 ##   C5  a committed sculpt (empty draft) stays locked.
 ##   C6  a world saved with a draft and reopened (after a fresh generate) is locked; the fresh world was not.
+##   C7  (2026-12-08) the discard question is usable on this form: its title drawn, every line inside the screen, both
+##       answers on screen and tappable; a real tap on Cancel leaves the world and its stamp, a real tap on
+##       "Regenerate and discard" regenerates. Red on the phone while it was a stock `ConfirmationDialog`.
+##   C8  (2026-12-08, desktop and tablet) the start screen's "Continue without a world" is listed by `DriveCtx.dump_ui`
+##       and one real tap at its `rect_of` centre dismisses it. Red on the tablet at UI scale 1.5 while `dump_ui`'s
+##       on-screen test was in canvas units.
 ## Env JR_SHOTS: where frames and the log go; JR_TAG: a suffix for the form name. Launched through
 ## `tools/fennara_drive.py`'s `drive_shell` with the form's window args (desktop 1600x900, tablet 1700x1000 --density=1.0,
 ## phone 393x852 --force-touch; `--ui-scale 1.5` and a settings file with `[text_size] scale=1.5` for the scaled runs).
@@ -193,20 +199,86 @@ func _wait_idle() -> void:
 
 # ---- the shell state the checks read ---------------------------------------------------------------------------------
 
-## The discard question `world_workspace.gd::_confirm_discard` raises, if one is showing.
-func _discard_dialog() -> ConfirmationDialog:
-	for n in _app.find_children("*", "ConfirmationDialog", true, false):
-		if (n as ConfirmationDialog).visible and (n as ConfirmationDialog).title == "Regenerate this world?":
-			return n as ConfirmationDialog
+## The discard question `world_workspace.gd::_confirm_discard` raises, if one is showing. Searched as `AcceptDialog`
+## from the tree's root: since 2026-12-08 it is `app.gd::_confirm`'s `DccWidgets.modal_card` (an `AcceptDialog` parked
+## under `DccWidgets.stack_host`), and before that a stock `ConfirmationDialog` (a subclass, so still found: the C7
+## checks, not this lookup, are what tell the two apart).
+func _discard_dialog() -> AcceptDialog:
+	for n in _app.get_tree().root.find_children("*", "AcceptDialog", true, false):
+		var d := n as AcceptDialog
+		if d.visible and not d.is_queued_for_deletion() and d.title == "Regenerate this world?":
+			return d
 	return null
 
 
-## Closes any discard question (its Cancel), so the next route starts clean.
+## How many discard questions are showing (C7: one press must raise exactly one).
+func _discard_count() -> int:
+	var n := 0
+	for w in _app.get_tree().root.find_children("*", "AcceptDialog", true, false):
+		var d := w as AcceptDialog
+		if d.visible and not d.is_queued_for_deletion() and d.title == "Regenerate this world?":
+			n += 1
+	return n
+
+
+## A visible button inside `d` whose text is `text` (stripped), or null.
+func _button_in(d: Window, text: String) -> Button:
+	for b in d.find_children("*", "Button", true, false):
+		if (b as Button).is_visible_in_tree() and (b as Button).text.strip_edges() == text:
+			return b as Button
+	return null
+
+
+## Closes any discard question (its Cancel), so the next route starts clean. Setup only: the real tap on Cancel is
+## C7's check, so here the button's own signal is enough (a stock dialog without one is hidden instead).
 func _close_discard() -> void:
 	var d := _discard_dialog()
 	if d != null:
-		d.hide()
+		var c := _button_in(d, "Cancel")
+		if c != null:
+			c.pressed.emit()
+		else:
+			d.hide()
 		await _frames(4)
+
+
+## C7 (`OUTSTANDING_WORK.md` "Found by the Ruling JR probe", 2026-12-08): the discard question is readable and
+## answerable on this form. In click space (window px: `DriveCtx.rect_of`), against the window's own size, so it holds
+## at a UI scale too: the title is drawn, every label of the question lies inside the screen (wrapped, not running off
+## the right edge), both answers are on screen and tappable (44 px tall on a touch form, `DccTheme.PHONE_TAP_MIN`).
+## Before the fix the phone drew a stock `ConfirmationDialog`: an empty title bar, prose off the right edge and no
+## buttons on screen (`phone_04_discard_question.png`). Returns the two buttons, or {} when the question is unusable.
+func _check_discard_layout(d: AcceptDialog) -> Dictionary:
+	var screen := Rect2(Vector2.ZERO, Vector2(_app.get_tree().root.size))
+	var title_drawn := false
+	var prose_seen := false
+	var outside: Array[String] = []
+	for l in d.find_children("*", "Label", true, false):
+		var lab := l as Label
+		if not lab.is_visible_in_tree() or lab.text.strip_edges() == "":
+			continue
+		var r := DriveCtx.rect_of(lab)
+		if lab.text.strip_edges().to_upper() == "REGENERATE THIS WORLD?":
+			title_drawn = true
+		if lab.text.begins_with("Generating rebuilds the world"):
+			prose_seen = true
+		if not screen.encloses(r.grow(-0.5)):
+			outside.append("%s @ %s" % [lab.text.left(24), str(r)])
+	_check("C7 the discard question draws its title (\"Regenerate this world?\") inside the card", title_drawn)
+	_check("C7 positive control: the question's prose label was found", prose_seen)
+	_check("C7 every line of the question lies inside the screen (%s)" % str(screen.size), outside.is_empty(), ", ".join(outside).left(200))
+	var out := {}
+	var floor_px := 44.0 if _touch else 1.0
+	for t in ["Cancel", "Regenerate and discard"]:
+		var b := _button_in(d, t)
+		var r := DriveCtx.rect_of(b) if b != null else Rect2()
+		## A touch form's floor is 44 dp, which is 44 window px times the root's content scale.
+		var need: float = floor_px * _app.get_tree().root.content_scale_factor
+		var ok: bool = b != null and screen.encloses(r) and r.size.y >= need - 0.5 and not b.disabled
+		_check("C7 the \"%s\" answer is on screen and tappable" % t, ok, "rect=%s need_h=%.1f" % [str(r), need])
+		if ok:
+			out[t] = b
+	return out
 
 
 ## Makes one stamp on the draft through the bridge's own stroke calls (setup; the sculpt tool is not under test).
@@ -229,13 +301,22 @@ func _small_world(s: int) -> void:
 
 ## The dock's Generate button brought on screen (the phone's sheet pulled up first).
 func _gen_btn() -> Button:
-	if _form == "phone" and _app.has_method("phone_detent") and _app.phone_detent() != "full":
+	## `DccTheme.is_phone()`, not `_form == "phone"`: `_form` carries the run's tag ("phone_t1.5"), so a tagged phone
+	## run skipped this and never opened the sheet (every C0 check red at text size 150 %, 2026-12-08).
+	if DccTheme.is_phone() and _app.has_method("phone_detent") and _app.phone_detent() != "full":
 		var grab: Control = _app.get("_phone_sheet_grab")
 		var sheet: Control = _app.get("_phone_tool_sheet")
 		if grab != null and sheet != null and grab.is_visible_in_tree():
 			var g0 := DriveCtx.rect_of(grab).get_center()
 			var dy: float = DriveCtx.rect_of(sheet).size.y - float(_app._phone_detent_height("full"))
 			await _drag(g0, g0 + Vector2(0.0, dy), 10)
+			await _ctx.wait(0.8)
+		## Setup, not under test: at text size 150 % the drag above left the sheet at its peek (2026-12-08, frame
+		## `phone_t1.5_00_fresh_unlocked.png`: the first-run "Drag this handle" hint sits over the grab), so the sheet
+		## is opened the way its own detent setter does rather than skipping every check below.
+		if _app.phone_detent() != "full":
+			_log("   setup: the sheet drag left it at '%s'; opening it with set_phone_detent" % _app.phone_detent())
+			_app.set_phone_detent("full")
 			await _ctx.wait(0.8)
 	var b: Button = _ww._gen_btn
 	if b != null:
@@ -327,22 +408,28 @@ func run(ctx) -> void:
 			if not cancel.is_empty():
 				await _tap(_centre(cancel))
 	else:
+		## C8 (2026-12-08): the start screen's "Continue without a world" is listed by `DriveCtx.dump_ui` and a real tap
+		## at its `rect_of` centre dismisses it, on every form and at a UI scale (no emitted signal any more). Red at the
+		## tablet's UI scale 1.5 while `dump_ui` judged "on screen" in canvas units against `rect_of`'s window px.
+		var listed := false
 		for _i in 3:   # a tap while the welcome screen is still settling can be lost; a person taps again
 			var cont := await _wait_entry(func(e): return str(e["text"]).strip_edges() == "Continue without a world", 10.0)
 			if cont.is_empty():
 				break
-			if _i < 2:
-				await _tap(_centre(cont))
-			else:   # the last try a plain mouse click: a scaled tablet window has dropped the synthetic touch here
-				await DriveCtx.click(_ctx, _centre(cont))
+			listed = true
+			await _tap(_centre(cont))
 			await _ctx.wait(1.5)
-		## Setup only, never a check: at a tablet UI scale of 1.5 the worlds grid's "Continue" sits where `DriveCtx.rect_of`
-		## does not map (the click lands off the grid, measured 2026-12-08), so its own signal is emitted if three presses missed.
-		for b in _app.find_children("*", "BaseButton", true, false):
+		var still := false
+		for b in _app.get_tree().root.find_children("*", "BaseButton", true, false):
 			if (b as BaseButton).is_visible_in_tree() and str(b.get("text")).strip_edges() == "Continue without a world":
-				_log("   boot: the Continue press missed three times; emitting its pressed (setup)")
-				(b as BaseButton).pressed.emit()
-				break
+				still = true
+		_check("C8 the start screen's Continue without a world is listed on screen by dump_ui", listed)
+		_check("C8 a real tap on it dismisses the start screen", listed and not still, "listed=%s still_up=%s" % [str(listed), str(still)])
+		if still:   # setup only, so the later checks still run: close it as its own button would
+			for b in _app.get_tree().root.find_children("*", "BaseButton", true, false):
+				if (b as BaseButton).is_visible_in_tree() and str(b.get("text")).strip_edges() == "Continue without a world":
+					(b as BaseButton).pressed.emit()
+					break
 	await _ctx.wait(1.0)
 	await _small_world(4242)
 	_check("setup: a world exists", _bridge.has_world and _bridge.grid_size().x == 256, str(_bridge.grid_size()))
@@ -441,6 +528,17 @@ func run(ctx) -> void:
 	var dq := _discard_dialog()
 	_check("C3 unlocked Generate asks the discard question first and does not generate yet", dq != null and _gen_starts == s3, "asked=%s starts %d->%d" % [str(dq != null), s3, _gen_starts])
 	await _shot("04_discard_question")
+	_check("C7 one press asks the question once (one card, not a stack)", _discard_count() == 1, "cards=%d" % _discard_count())
+	if dq != null:
+		var answers := _check_discard_layout(dq)
+		if answers.has("Cancel"):
+			var stamps_before: int = _bridge.sculpt_stamp_count()
+			var s7 := _gen_starts
+			await _tap(DriveCtx.rect_of(answers["Cancel"]).get_center())
+			await _ctx.wait(0.6)
+			_check("C7 a real tap on Cancel closes the question and leaves the world (no generation, the stamp kept)",
+				_discard_dialog() == null and _gen_starts == s7 and not _bridge.generating and _bridge.sculpt_stamp_count() == stamps_before,
+				"open=%s starts %d->%d stamps %d->%d" % [str(_discard_dialog() != null), s7, _gen_starts, stamps_before, _bridge.sculpt_stamp_count()])
 	await _close_discard()
 	# C3b positive controls: each route that refused above reaches the discard question (or, for the tool-options
 	# route, which never asked, a generation) once unlocked, so none of the C2 refusals was vacuous.
@@ -479,6 +577,31 @@ func run(ctx) -> void:
 	_check("C3b positive control: the tool-options _run_pipeline generates once unlocked", _gen_starts == s3b + 1, "starts %d->%d" % [s3b, _gen_starts])
 	await _wait_idle()
 	_check("C3b a generate clears the lock state (the world holds no sculpting now)", not _bridge.generate_locked() and not _ww._gen_lock_cb.visible)
+
+	# C7 the discard question's destructive answer, by a real tap: stamp, unlock by the box, Generate, then
+	# "Regenerate and discard" regenerates (one generation, the stamp gone).
+	await _stamp(0.35)
+	gb = await _gen_btn()
+	await _reveal(cb)
+	await _tap(DriveCtx.rect_of(cb).get_center())
+	await _frames(6)
+	await _reveal(gb)
+	var s7b := _gen_starts
+	await _tap(DriveCtx.rect_of(gb).get_center())
+	await _ctx.wait(0.8)
+	var dq2 := _discard_dialog()
+	_check("C7 setup: the unlocked Generate asks the discard question again", dq2 != null and _gen_starts == s7b)
+	var ok_btn: Button = _button_in(dq2, "Regenerate and discard") if dq2 != null else null
+	if ok_btn != null:
+		await _tap(DriveCtx.rect_of(ok_btn).get_center())
+		await _ctx.wait(0.5)
+		_check("C7 a real tap on \"Regenerate and discard\" closes the question and regenerates",
+			_discard_dialog() == null and _gen_starts == s7b + 1, "open=%s starts %d->%d" % [str(_discard_dialog() != null), s7b, _gen_starts])
+		await _wait_idle()
+		_check("C7 ... and the regenerated world holds no stamp", _bridge.sculpt_stamp_count() == 0, str(_bridge.sculpt_stamp_count()))
+	else:
+		_check("C7 the \"Regenerate and discard\" answer exists", false)
+	await _close_discard()
 
 	# C5 commit keeps it locked
 	await _stamp(0.45)

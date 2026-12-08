@@ -108,7 +108,13 @@ static func _enabled_of(c: Control) -> bool:
 static func dump_ui(ctx, contains: String = "") -> Array:
 	var out: Array = []
 	var q := contains.to_lower()
-	var screen: Rect2 = ctx.get_scene_root().get_viewport().get_visible_rect()
+	## The screen in the SAME space as `rect_of()`: window px, the root's own size. Until 2026-12-08 this was the
+	## root's `get_visible_rect()`, which is in root canvas units, so at a root content scale k (a UI scale, Ruling
+	## JJ) every control past 1/k of the window's width or height was dropped as off-screen: on the tablet at UI
+	## scale 1.5 (1700 x 1000, canvas 1123 x 667) the worlds grid's "Continue without a world" at x = 1413 px was
+	## never listed, so `jr_lock_drive.gd` never tapped it and read that as "the tap missed" (OUTSTANDING_WORK,
+	## "Found by the Ruling JR probe"). `rect_of()` was right: a real click at its centre presses the button.
+	var screen := Rect2(Vector2.ZERO, Vector2(ctx.get_scene_root().get_tree().root.size))
 	for n in _all(ctx):
 		if n is Control:
 			var c := n as Control

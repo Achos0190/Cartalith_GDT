@@ -6987,8 +6987,11 @@ func _close_world() -> void:
 ## action sits last because there is nothing safer to put after it, and it is
 ## never given the accent fill, which in this pattern means "the safe answer".
 ## `foot`, when given, is the artboard's "states what is *not* destroyed" line.
+## Returns the card's dialog, so a caller can tell whether its question is still
+## up (`world_workspace.gd::_confirm_discard` asks once at a time); callers that
+## do not need it ignore it.
 func _confirm(prompt_title: String, body: String, ok_text: String,
-		on_ok: Callable, foot: String = "") -> void:
+		on_ok: Callable, foot: String = "") -> AcceptDialog:
 	var card := DccWidgets.modal_card(self, prompt_title, DccWidgets.MODAL_DESTRUCTIVE)
 	DccWidgets.modal_prose(card["body"], body)
 	if foot != "":
@@ -6998,6 +7001,7 @@ func _confirm(prompt_title: String, body: String, ok_text: String,
 		"destructive": {"text": ok_text, "on": on_ok},
 	})
 	DccWidgets.modal_present(card, self)
+	return card["dialog"]
 
 ## Assets ▸ Import pack… Deliberately *not* the gallery above: the mockup's
 ## Open-project screen is world-shaped throughout (it captions tiles with a

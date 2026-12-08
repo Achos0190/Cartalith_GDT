@@ -937,6 +937,27 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   1600 x 900, tablet 1700 x 1000, phone 393 x 852 and 1080 x 2340 at density 2.8125, text size 150 % and UI scale 1.5;
   each route refused while locked and reaches the discard question (or a generation) once unlocked (Ctrl+R not on the
   phone, which has no menu bar). 13 mutants, one literal each in the five shell files, all turn it red; control green.
+- **Probe follow-ups, fixed 2026-12-08.** (a) The discard question (`world_workspace.gd::_confirm_discard`) is now
+  `app.gd::_confirm`'s `DccWidgets.modal_card` (destructive variant, Cancel and "Regenerate and discard"), the form the
+  New-world route's own discard question (`app.gd::confirm_unsaved_world`) already used. On the phone the stock
+  `ConfirmationDialog` had drawn an empty title bar, prose off the right edge and no buttons on screen. One tap on
+  Generate also raised two stacked questions on the phone and the tablet (the button emitted `pressed` again from
+  inside the card's presentation), so Cancel left one up; `_confirm_discard` now asks once at a time
+  (`_discard_opening`, `_discard_card`). The other
+  questions on the generate path were already phone-safe (`NewWorldDialog._confirm_phone_memory` through
+  `DccWidgets.confirm`, the unsaved-world card); `app.gd::open_frozen_towns_report`'s plain `ConfirmationDialog` is
+  not on that path. (b) At the tablet's UI scale 1.5 the worlds grid and `DriveCtx.rect_of` were both right (a real
+  click at its centre presses "Continue without a world"); `DriveCtx.dump_ui` was wrong: it judged "on screen" in
+  root canvas units against `rect_of`'s window px, so a control past 1/k of the window was never listed and the probe
+  never tapped it. It now uses the root window's size. The probe's C7 (title, every line inside the screen, both
+  answers on screen and 44 px on touch, a real tap on Cancel keeps the world, one on the destructive answer
+  regenerates, one card per press) and C8 (Continue listed and dismissed by one real tap; the emitted-signal fallback
+  is gone; desktop and tablet) all hold: 53 checks on desktop 1600 x 900 (and at text size 150 %, and UI scale 1.5),
+  tablet 1700 x 1000 (and UI scale 1.5, and both together), 51 on the phone 393 x 852 (and text size 150 %). Seven
+  mutants, one literal each (the once-at-a-time guard, a 900 px card, no drawn title, Cancel wired to regenerate, the
+  destructive answer a no-op, `dump_ui` back in canvas units, Continue not closing the grid), all turn it red.
+  Still seen, not fixed: on desktop and tablet the card stands from the top of the window to the bottom with empty
+  space under its buttons (frames `desktop_04`, `tablet_u1.5_04`); its buttons and text are on screen.
 
 ### Ruling JQ item 2: the planner recommends the faster hull (2026-12-08)
 

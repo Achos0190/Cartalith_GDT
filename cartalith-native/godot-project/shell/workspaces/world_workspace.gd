@@ -2932,30 +2932,61 @@ func _authored_inventory() -> PackedStringArray:
 		out.append("%d hand-drawn way%s" % [ways, "" if ways == 1 else "s"])
 	return out
 
+## The discard question while it is up (`_confirm_discard`), else null or freed.
+## **One question at a time.** On the phone (and on the tablet, measured the same
+## day) `DccWidgets.modal_present()` opens the card (on the phone through
+## `phone_present()`'s `dlg.popup()`) inside the Generate button's own release, and the button
+## emitted `pressed` a second time from inside that call (the stack read
+## `_up -> _on_generate_pressed -> ... -> phone_present -> pressed`; the cause in
+## Godot's popup handling is inferred, not read): one tap stacked two cards,
+## so Cancel closed the top one and left the question on screen (measured
+## 2026-12-08, `tools/jr_lock_drive.gd` C7 "one press asks the question once").
+## A second request while the card is up (that, or a real double tap) is dropped.
+var _discard_card: AcceptDialog = null
+## True while `_confirm_discard` is still building and presenting its card: the
+## second `pressed` arrives from inside that call, before `_discard_card` is set,
+## so the card reference alone cannot catch it (measured: the first guard, on the
+## reference only, still stacked two cards on the phone).
+var _discard_opening := false
+
 ## The destructive answer is named after what it does, never "OK" -- the same
-## wording rule `app.gd`'s own `_confirm()` follows. Built here rather than
-## borrowed from `app.gd` because that helper is private to that file and this
-## pass does not own it.
+## wording rule `app.gd`'s own `_confirm()` follows, and since 2026-12-08 that
+## helper draws it: a `DccWidgets.modal_card` (destructive variant) with Cancel
+## and "Regenerate and discard".
+##
+## **Why the card and not the stock `ConfirmationDialog` this used to build**
+## (`OUTSTANDING_WORK.md`, "Found by the Ruling JR probe", 2026-12-08): on a
+## phone (393 x 852) the stock dialog drew an empty title bar, its prose ran
+## off the right edge and neither button was on screen
+## (`tools/jr_lock_drive.gd`'s `phone_04_discard_question.png`). Ruling JR's
+## unlock makes this question reachable there. The card wraps its prose, is
+## sized by `DccWidgets.modal_present()`'s phone path and floors its buttons at
+## `DccTheme.PHONE_TAP_MIN`; it is also the form the New-world route's own
+## discard question already uses (`app.gd::confirm_unsaved_world`), so the two
+## questions on the generate path now look alike on every form.
+##
+## Must never: regenerate on Cancel, Esc or the card's close box (only the
+## destructive button calls `_regenerate_now`), or name the answer "OK", or stack
+## a second card over one already up (see `_discard_card`).
 func _confirm_discard(at_stake: PackedStringArray) -> void:
-	var dlg := ConfirmationDialog.new()
-	dlg.title = "Regenerate this world?"
+	if _discard_opening or (is_instance_valid(_discard_card) and _discard_card.visible and not _discard_card.is_queued_for_deletion()):
+		return
+	_discard_opening = true
 	## GF-8: "save first" keeps painted rock only on an engine that saves the geology
 	## column (`saved`, GF-8's save slice). On an older binary the advice says so
 	## whenever painted rock is at stake (the engine's own `save_note`, not a second
 	## wording); on this one the plain advice is true and needs no rider.
 	var st := bridge.rock_paint_status()
 	var rock_note := ("\n" + String(st.get("save_note", EngineBridge.ROCK_PAINT_SAVE_NOTE_FALLBACK))) if int(st.get("painted_cells", 0)) > 0 and not bool(st.get("saved", false)) else ""
-	dlg.dialog_text = ("Generating rebuilds the world from stage 01 and starts every "
+	_discard_card = app._confirm("Regenerate this world?",
+		"Generating rebuilds the world from stage 01 and starts every "
 		+ "hand-authored layer over it empty again: sculpt drafts, painted cells, painted "
 		+ "rock, map icons and labels, hand-drawn ways and routes. None of it is recoverable -- "
 		+ "there is no undo across a generate.\n\nOn this world right now:\n  • "
-		+ "\n  • ".join(at_stake)
-		+ "\n\nSave the project first if you want to keep it." + rock_note)
-	dlg.ok_button_text = "Regenerate and discard"
-	dlg.confirmed.connect(_regenerate_now)
-	dlg.visibility_changed.connect(func(): if not dlg.visible: dlg.queue_free())
-	add_child(dlg)
-	dlg.popup_centered()
+		+ "\n  • ".join(at_stake),
+		"Regenerate and discard", _regenerate_now,
+		"Save the project first if you want to keep it." + rock_note)
+	_discard_opening = false
 
 ## Clears per-stage timing and the log, then repaints -- for the start of a
 ## NEW run (`generation_started`) or a freshly loaded world (`world_loaded`),
