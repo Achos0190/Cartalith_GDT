@@ -330,6 +330,11 @@ pub struct SnapshotInputs {
     pub paint_splat: Option<Vec<u8>>,
     pub grid_rgb: Option<Vec<u8>>,
     pub glacial_snowline: f64,
+    /// `WorldParams::glacier_ela_draw` (Ruling JQ item 4): the glacier layer is built from the snowline in metres per
+    /// row ([`cartalith_engine::glacial_ela_rows_at`] over this snapshot's own `gh`, `world`, `sea_level`, `lat_n`,
+    /// `lat_s` and `peak_m`) and `glacial_snowline` is then not read. Folded into the fingerprint only where the ice
+    /// is drawn (`appearance.ice_strength > 0`), like `glacial_snowline`.
+    pub glacial_ela: bool,
     pub peak_m: f64,
     pub lapse_rate: f64,
     pub gravity: f64,
@@ -548,6 +553,7 @@ impl SnapshotInputs {
             paint_splat,
             grid_rgb,
             glacial_snowline,
+            glacial_ela,
             peak_m,
             lapse_rate,
             gravity,
@@ -752,6 +758,10 @@ impl SnapshotInputs {
             d.bytes(b);
         }
         d.f64(if appearance.ice_strength > 0.0 { *glacial_snowline } else { 0.0 });
+        // Mixed in only when on, so a switch-off snapshot's fingerprint is the one it was before Ruling JQ item 4.
+        if appearance.ice_strength > 0.0 && *glacial_ela {
+            d.tag(true);
+        }
         d.f64(*peak_m);
         d.f64(*lapse_rate);
         d.f64(*gravity);
@@ -908,6 +918,7 @@ impl LodSnapshot {
             paint_splat,
             grid_rgb,
             glacial_snowline,
+            glacial_ela,
             peak_m,
             lapse_rate,
             gravity,
@@ -966,7 +977,15 @@ impl LodSnapshot {
             // branch here**: `flow` is already `None` for a loaded save and
             // `build_glacier_potential` returns an empty field for a `None`
             // flow, with that reason in its own doc comment.
-            let glacier = render::build_glacier_potential(shaded, &temperature, flow.as_ref().map(|v| v.as_slice()), gw, gh, sea_level, glacial_snowline, map_width_km / gw.max(1) as f64, world);
+            let km_per_cell = map_width_km / gw.max(1) as f64;
+            let flow_slice = flow.as_ref().map(|v| v.as_slice());
+            let glacier = if glacial_ela {
+                // Ruling JQ item 4: the snowline in metres, the line the glacial pass carved at.
+                let rows = cartalith_engine::glacial_ela_rows_at(gh, world, sea_level, lat_n, lat_s, peak_m);
+                render::build_glacier_potential_rows(shaded, &temperature, flow_slice, gw, gh, &rows, km_per_cell, world)
+            } else {
+                render::build_glacier_potential(shaded, &temperature, flow_slice, gw, gh, sea_level, glacial_snowline, km_per_cell, world)
+            };
             let cryo = TileCryo {
                 lapse_rate,
                 g: gravity,
@@ -2221,6 +2240,7 @@ mod tests {
             paint_splat: None,
             grid_rgb: None,
             glacial_snowline: 0.55,
+            glacial_ela: false,
             peak_m: 4000.0,
             lapse_rate: 6.5,
             gravity: 1.0,
@@ -3301,6 +3321,34 @@ mod tests {
             i.fingerprint()
         };
         assert_ne!(at(5), at(6), "the forced cells must move the digest");
+    }
+
+    /// Protects: Ruling JQ item 4's wiring in the snapshot. On a world whose land stands 2 620 m above the sea at every
+    /// cell and is below freezing, the share-of-the-peak snowline (0.55, 2 200 m) puts glacier potential in every row,
+    /// and `glacial_ela` puts it only where the latitude's equilibrium line (`ela_m_at_latitude`: 2 000 m at 55 N, 4 270 m
+    /// at 32 N) is under that height: the northern row has ice and the middle row has none. The fingerprint moves with
+    /// the switch only while ice is drawn. MUTATION: take the `glacial_ela` branch out of `LodSnapshot::build` (always the
+    /// share) and the middle-row assertion goes red; drop the fingerprint's tag and the last assertion does.
+    #[test]
+    fn the_glacier_layer_reads_the_snowline_in_metres_when_the_switch_is_on() {
+        let (gw, gh) = (16usize, 12usize);
+        let make = |ela: bool, ice: f64| {
+            let mut i = inputs(gw, gh);
+            Arc::make_mut(&mut i.field).iter_mut().for_each(|v| *v = 0.80);
+            Arc::make_mut(&mut i.temperature).iter_mut().for_each(|v| *v = -5.0);
+            Arc::make_mut(i.flow.as_mut().unwrap()).iter_mut().for_each(|v| *v = 500.0);
+            i.appearance.ice_strength = ice;
+            i.glacial_ela = ela;
+            i
+        };
+        let row_sum = |s: &LodSnapshot, y: usize| s.fields.glacier_field()[y * gw..(y + 1) * gw].iter().sum::<f32>();
+        let share = LodSnapshot::build(make(false, 1.0)).expect("the fixture builds");
+        assert!(row_sum(&share, 0) > 0.0 && row_sum(&share, 5) > 0.0, "premise: the share line (0.739) is under the 0.80 land in every row");
+        let metres = LodSnapshot::build(make(true, 1.0)).expect("the fixture builds");
+        assert!(row_sum(&metres, 0) > 0.0, "55 N: the equilibrium line (2 000 m) is under the 2 620 m land");
+        assert_eq!(row_sum(&metres, 5), 0.0, "32 N: the equilibrium line (4 270 m) is over the land, so no ice is drawn");
+        assert_ne!(make(true, 1.0).fingerprint(), make(false, 1.0).fingerprint(), "the switch is a tile input while ice is drawn");
+        assert_eq!(make(true, 0.0).fingerprint(), make(false, 0.0).fingerprint(), "and not while ice is off, as `glacial_snowline`");
     }
 
     /// The inputs of a coastal world with one order-4 river due east into the

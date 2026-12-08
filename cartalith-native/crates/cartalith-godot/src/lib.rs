@@ -22304,7 +22304,7 @@ impl WorldGen {
             // visibility reads; a resize that moves it is a new snapshot (its cost: `DELTA_GEOMETRY_RESEARCH.md` 12).
             // `rr`: RR-1's width scale and RR-3/RR-4's marks switch (Ruling ES; `set_river_width_max_cells`,
             // `set_river_realism_marks`), which the tiles' river geometry reads and no stage version moves.
-            "e{};h{};c{};y{};{}x{};s{};w{};n{};u{};km{};a{:016x};cs{:?};pk{};pt{};gl{};pm{};lr{};gg{};rv{};fl{};dl{};rd{}{};vf{:08x};rr{:016x}{}",
+            "e{};h{};c{};y{};{}x{};s{};w{};n{};u{};km{};a{:016x};cs{:?};pk{};pt{};gl{};ge{};pm{};lr{};gg{};rv{};fl{};dl{};rd{}{};vf{:08x};rr{:016x}{}",
             self.world_epoch,
             self.stages.version(PipelineStage::Height.id(), 0),
             self.stages.version(PipelineStage::Climate.id(), 0),
@@ -22321,6 +22321,8 @@ impl WorldGen {
             self.pack_epoch,
             self.paint.as_ref().map(|p| p.epoch()).unwrap_or(0),
             if a.ice_strength > 0.0 { self.params.passes.glacial_snowline.to_bits() } else { 0 },
+            // `ge`: Ruling JQ item 4's switch, read where `gl` is (ice drawn at all), so it needs the same gate.
+            u8::from(a.ice_strength > 0.0 && self.params.glacier_ela_draw),
             self.params.peak_m.to_bits(),
             self.params.climate.lapse_rate.to_bits(),
             self.params.planet.g.to_bits(),
@@ -22469,6 +22471,7 @@ impl WorldGen {
             paint_splat: paint.and_then(|p| p.layer_cells(paint_bridge::PaintTarget::Splat)).map(|c| c.to_vec()),
             grid_rgb,
             glacial_snowline: self.params.passes.glacial_snowline,
+            glacial_ela: self.params.glacier_ela_draw,
             peak_m: self.params.peak_m,
             lapse_rate: self.params.climate.lapse_rate,
             gravity: self.params.planet.g,
@@ -29891,6 +29894,8 @@ impl WorldGen {
             (civ.water_bodies.len() == ws.temperature.len() && ws.temperature.len() == ws.rainfall.len())
                 .then(|| cartalith_civ::build_biome_raster(&civ.water_bodies, &ws.temperature, &ws.rainfall))
         });
+        // Ruling JQ item 4: the per-row snowline `inputs.glacial_snow_rows` borrows, so it outlives `inputs`.
+        let glacial_rows: Option<Vec<f64>>;
         let mut inputs = cartalith_civ::landmark::LandmarkInputs::new(
             &ws.field, gwu, ghu, self.sea_level, self.world, self.map_width_km,
         );
@@ -29935,6 +29940,10 @@ impl WorldGen {
             } else {
                 None
             };
+            // Ruling JQ item 4: with the hidden switch on, the height test reads the latitude's equilibrium line in
+            // metres per row (the line the pass carved at), not that one height. Only where the pass ran.
+            glacial_rows = landmark_bridge::glacial_snow_rows(&rp, self.gh.max(0) as usize, self.world, ws.sea_level);
+            inputs.glacial_snow_rows = glacial_rows.as_deref();
         }
         inputs.resources = &resource_pairs;
         inputs.settlements = &sites;

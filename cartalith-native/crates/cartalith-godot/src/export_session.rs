@@ -1014,6 +1014,7 @@ mod tests {
             paint_splat: None,
             grid_rgb: None,
             glacial_snowline: 0.55,
+            glacial_ela: false,
             peak_m: 4000.0,
             lapse_rate: 6.5,
             gravity: 1.0,

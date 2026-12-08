@@ -1857,6 +1857,15 @@ pub struct WorldParams {
     /// **`false` here and `true` in the shipped app** (`params::defaults`, `DECISIONS.md` section 7p), off on load
     /// for a save without the key, and not offered (`params::NOT_OFFERED`).
     pub lake_inflow_fill: bool,
+    /// **The drawn glacier layer and the Glacial feature landmark gate on the snowline in metres** (owner Ruling JQ
+    /// item 4, 2026-12-07; Ruling IQ item 1 moved the glacial *pass* and left these two on the share of the peak).
+    /// Off, `render::build_glacier_potential` and the landmark pool read `passes.glacial_snowline`'s share of the
+    /// above-sea range, which rises with `peak_m` (5.4 km at an 8.3 km peak). On, both read the latitude's
+    /// equilibrium-line altitude per row ([`glacial_ela_rows_at`]), the line the pass carves at, so the ice drawn and
+    /// the feature named sit where the trough was cut. It moves the tile renderer's ice and the landmark table only;
+    /// no engine stage reads it. **`false` here and `true` in the shipped app** (`params::defaults`, `DECISIONS.md`
+    /// section 7p), off on load for a save without the key, and not offered (`params::NOT_OFFERED`).
+    pub glacier_ela_draw: bool,
     /// The geology-first lithology model (`GEOLOGY_FIRST_SCOPE.md`, owner
     /// Rulings BH and BJ): run the geology stage and store its column on
     /// [`WorldState::geology`].
@@ -2133,6 +2142,8 @@ impl WorldParams {
             lake_balance: false,
             // Off: the second `LAKE_DEPTH` margin, as every world before Ruling JN.
             lake_inflow_fill: false,
+            // Off: the glacier layer and landmark read the share of the peak, as before Ruling JQ item 4.
+            glacier_ela_draw: false,
             // Off: the parity baseline. On at the app boundary (§6.1).
             geology_model: false,
             // Off: the parity baseline, and off in the app too until §5.6's
@@ -3414,10 +3425,17 @@ pub fn derived_peak_m(p: &WorldParams) -> f64 {
 /// all cold land is above it, the same degenerate case the share form has at
 /// snowline 0).
 pub fn glacial_ela_rows(gh: usize, world: bool, sea: f64, p: &WorldParams) -> Vec<f64> {
+    glacial_ela_rows_at(gh, world, sea, p.climate.lat_n, p.climate.lat_s, p.peak_m)
+}
+
+/// [`glacial_ela_rows`] from the numbers it reads, for the callers that hold a snapshot and no
+/// `WorldParams` (the tile renderer's worker, Ruling JQ item 4). Same rule, same must-never: not for a
+/// `peak_m` that is not positive.
+pub fn glacial_ela_rows_at(gh: usize, world: bool, sea: f64, lat_n: f64, lat_s: f64, peak_m: f64) -> Vec<f64> {
     (0..gh)
         .map(|y| {
-            let lat = cartalith_climate::lat_at(y, gh, world, p.climate.lat_n, p.climate.lat_s);
-            sea + cartalith_terrain::geology::m_to_norm(cartalith_erosion::ela_m_at_latitude(lat), sea, p.peak_m)
+            let lat = cartalith_climate::lat_at(y, gh, world, lat_n, lat_s);
+            sea + cartalith_terrain::geology::m_to_norm(cartalith_erosion::ela_m_at_latitude(lat), sea, peak_m)
         })
         .collect()
 }

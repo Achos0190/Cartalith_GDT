@@ -1079,6 +1079,14 @@ holds every cell its inflow pays for, at its own runoff share
 off**: an archive written before the ruling reopens with the lakes it had. A
 reader that does not know the key MUST preserve it verbatim (§6.2).
 
+**`glacier_ela_draw`** (a boolean in `params.json` → `cartalith`, owner Ruling JQ item 4,
+2026-12-08; hidden). Whether the drawn glacier layer and the Glacial feature landmark
+read the latitude's equilibrium-line altitude in metres (on) or `passes.glacial_snowline`'s
+share of the peak (off). It adds no grid, no entity member and stores no ice: the layer
+is built on load from the temperature, flow and height fields, and the landmark table is
+regenerated. **An absent key means off**: an archive written before the ruling reopens with
+the ice it drew. A reader that does not know the key MUST preserve it verbatim (§6.2).
+
 **`civ.merge_ways`** (a boolean in `params.json` → `cartalith`, owner Ruling EU
 item 1, 2026-11-12). Whether the world's generated road network was built with
 shared trunks (`cartalith_civ::way_merge`). It adds no grid and no member to

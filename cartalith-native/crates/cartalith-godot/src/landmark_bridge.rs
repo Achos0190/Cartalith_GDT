@@ -179,11 +179,43 @@ pub fn icon_to_mark(
     }
 }
 
-/// Unit tests for the settings setters and the two pure mappings above; none
+/// The per-row snowline the Glacial feature landmark gates on, or `None` for the one share-of-the-peak height
+/// (owner Ruling JQ item 4). `Some` only for a world whose glacial pass ran (`passes.glacial`) **and** whose
+/// `WorldParams::glacier_ela_draw` is on: the rows are the latitude's equilibrium line in metres
+/// (`cartalith_engine::glacial_ela_rows_at`), the line that pass carved at. Pure so the wiring in `landmark_run()`
+/// can be tested without Godot. Must never invent rows for a world whose pass did not run: `pool_glacial` then keeps
+/// reporting `NoTerrain`.
+pub fn glacial_snow_rows(rp: &cartalith_engine::WorldParams, gh: usize, world: bool, sea: f64) -> Option<Vec<f64>> {
+    (rp.passes.glacial && rp.glacier_ela_draw)
+        .then(|| cartalith_engine::glacial_ela_rows_at(gh, world, sea, rp.climate.lat_n, rp.climate.lat_s, rp.peak_m))
+}
+
+/// Unit tests for the settings setters and the pure mappings above; none
 /// needs Godot, which is the point of keeping this module free of it.
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Protects: Ruling JQ item 4's landmark wiring. The rows exist only with both the glacial pass and the switch on,
+    /// are the metres line (equator 4 500 m at a 4 000 m peak is above the whole 0.58 range, so its row is above 1.0,
+    /// a pole's row is the sea), and one per grid row. MUTATION: `&&` to `||`, or dropping either operand, turns an
+    /// `is_none` assertion red; the latitude arguments swapped turns the pole assertion red.
+    #[test]
+    fn the_glacial_snow_rows_need_the_pass_and_the_switch() {
+        let mut rp = cartalith_engine::WorldParams::defaults(16, 181, 1);
+        rp.peak_m = 4000.0;
+        rp.passes.glacial = true;
+        rp.glacier_ela_draw = true;
+        let rows = glacial_snow_rows(&rp, 181, true, 0.42).expect("both on");
+        assert_eq!(rows.len(), 181);
+        assert!(rows[90] > 1.0, "the equator's 4 500 m is over a 4 000 m peak: {}", rows[90]);
+        assert!((rows[0] - 0.42).abs() < 1e-12 && (rows[180] - 0.42).abs() < 1e-12, "the poles sit at the sea");
+        rp.glacier_ela_draw = false;
+        assert!(glacial_snow_rows(&rp, 181, true, 0.42).is_none(), "the switch off keeps the one height");
+        rp.glacier_ela_draw = true;
+        rp.passes.glacial = false;
+        assert!(glacial_snow_rows(&rp, 181, true, 0.42).is_none(), "no pass, no claim about ice");
+    }
 
     /// Protects: unknown-key rejection -- a typo'd key must not grow `caps` into a
     /// fiftieth landmark type.

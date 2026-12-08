@@ -1713,6 +1713,13 @@ pub struct LandmarkInputs<'a> {
     /// world whose ice never carved, or a save from before the pass -- leaves Glacial feature
     /// `NoTerrain`: with the pass off, "inside the glacial domain" says nothing about ice.
     pub glacial_snow_el: Option<f64>,
+    /// **Ruling JQ item 4** (`WorldParams::glacier_ela_draw`): the snowline height of each grid row, absolute
+    /// normalised heights (`cartalith_engine::glacial_ela_rows_at`), the line a world generated with
+    /// `passes.glacial_ela` carved at. `Some` **replaces** [`glacial_snow_el`](Self::glacial_snow_el)'s one height for
+    /// the height test and the "above the snowline" figure; `glacial_snow_el` stays the "the pass ran" gate, so a
+    /// world whose pass did not run still reports `NoTerrain`. `None` (the switch off, or a save without the key)
+    /// keeps the one height. Fewer than `gh` rows reads as `None`, never as a guessed row.
+    pub glacial_snow_rows: Option<&'a [f64]>,
     /// **Each faction's faith, indexed by faction id** (the roster's numbering, `0` unclaimed):
     /// the cultural half of M9, read with [`territory`](Self::territory) by Sacred mountain,
     /// Sacred grove, Shrine and Ceremonial site and nothing else. Empty leaves all four
@@ -1812,6 +1819,7 @@ impl<'a> LandmarkInputs<'a> {
             biome: None,
             temperature: None,
             glacial_snow_el: None,
+            glacial_snow_rows: None,
             faiths: &[],
             civ_sites: &[],
             cultural_kinds: false,

@@ -12512,6 +12512,28 @@ pub fn build_glacier_potential(
     km_per_cell: f64,
     world: bool,
 ) -> Vec<f32> {
+    // The kernel's own `snow_el`, spelled the same way it spells it, one height for every row.
+    let snow_el = sea_level + (1.0 - sea_level) * snowline;
+    build_glacier_potential_rows(field, temperature, flow, gw, gh, &vec![snow_el; gh], km_per_cell, world)
+}
+
+/// [`build_glacier_potential`] with **one snowline height per grid row** (`snow_el_rows`, absolute normalised
+/// heights, `gh` of them), which is how the glacial pass reads the real-world equilibrium line in metres
+/// (`cartalith_erosion::glacial_kernel_rows`, Ruling IQ item 1) and so how the drawn ice follows it
+/// (`WorldParams::glacier_ela_draw`, Ruling JQ item 4: the rows are `cartalith_engine::glacial_ela_rows_at`).
+/// Everything else is [`build_glacier_potential`]'s, byte for byte: the same gate, weight and blur, and the same
+/// empty answer for a missing flow, a short field or fewer than `gh` rows (never a row guessed for a missing one).
+#[allow(clippy::too_many_arguments)]
+pub fn build_glacier_potential_rows(
+    field: &[f32],
+    temperature: &[f32],
+    flow: Option<&[f32]>,
+    gw: usize,
+    gh: usize,
+    snow_el_rows: &[f64],
+    km_per_cell: f64,
+    world: bool,
+) -> Vec<f32> {
     let n = gw * gh;
     let flow = match flow {
         Some(f) if n > 0 && f.len() >= n && field.len() >= n && temperature.len() >= n => f,
@@ -12520,12 +12542,13 @@ pub fn build_glacier_potential(
     if !(km_per_cell.is_finite() && km_per_cell > 0.0) {
         return Vec::new();
     }
-    // The kernel's own `snow_el`, spelled the same way it spells it.
-    let snow_el = sea_level + (1.0 - sea_level) * snowline;
+    if snow_el_rows.len() < gh {
+        return Vec::new();
+    }
     let cell_km2 = km_per_cell * km_per_cell;
     let mut p = vec![0f32; n];
     p.par_iter_mut().enumerate().for_each(|(i, v)| {
-        if (field[i] as f64) < snow_el || temperature[i] as f64 >= 0.0 {
+        if (field[i] as f64) < snow_el_rows[i / gw] || temperature[i] as f64 >= 0.0 {
             return;
         }
         // `flow` is in cells of upslope contributing area; one cell is
@@ -13107,6 +13130,13 @@ impl<'a> TileFields<'a> {
         self.glacier = glacier.into();
         self.cryo = Some(cryo);
         self
+    }
+
+    /// The glacier potential [`Self::with_cryo`] attached (empty when none was): read-only, so a test can ask which
+    /// snowline a snapshot built its ice from (Ruling JQ item 4). Never a setter and never a gate.
+    #[cfg(test)]
+    pub(crate) fn glacier_field(&self) -> &[f32] {
+        &self.glacier
     }
 
     /// Encode finished tiles for a display device other than sRGB.

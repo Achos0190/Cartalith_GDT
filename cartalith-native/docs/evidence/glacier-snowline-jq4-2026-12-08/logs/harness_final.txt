@@ -1,0 +1,2 @@
+JQ world40k: peak_m 8327 sea 0.420 share line 5413 m | potential>0.05 before 37758 (3.08% of land) after 417302 (34.03% of land)
+JQ region800: peak_m 5912 sea 0.420 share line 3843 m | potential>0.05 before 8863 (0.43% of land) after 6255 (0.30% of land)

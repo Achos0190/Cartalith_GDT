@@ -516,7 +516,9 @@ const GLACIAL_TERMS: [(&str, f64); 4] =
 /// What this reads instead is the pass's *own activation test* — `glacial_core` erodes a cell
 /// only where it is above the snowline `sea + (1 − sea)·snowline` **and** below freezing — and
 /// requires the hollow to sit inside that domain, on a world generated with the pass on
-/// ([`LandmarkInputs::glacial_snow_el`] is `Some` only then). Inside the domain the pass
+/// ([`LandmarkInputs::glacial_snow_el`] is `Some` only then). With the hidden `glacier_ela_draw`
+/// (Ruling JQ item 4) the snowline is [`LandmarkInputs::glacial_snow_rows`], the latitude's equilibrium
+/// line in metres that the pass carved at, instead of the one share-of-the-peak height. Inside the domain the pass
 /// removed material from every such cell, so a hollow there has ice in its history by the
 /// engine's own rule.
 ///
@@ -528,6 +530,9 @@ const GLACIAL_TERMS: [(&str, f64); 4] =
 /// least [`GLACIAL_HEAD_FLOW`] cells with relief at least [`GLACIAL_MIN_RELIEF_M`]).
 pub(super) fn pool_glacial(c: &Ctx<'_>) -> Option<Pool> {
     let snow_el = c.inp.glacial_snow_el.filter(|v| v.is_finite())?;
+    // Ruling JQ item 4: one height per row when the world's snowline is the metres line.
+    let rows = c.inp.glacial_snow_rows.filter(|r| r.len() >= c.inp.gh);
+    let snow_at = |i: usize| rows.map_or(snow_el, |r| r[i / c.inp.gw]);
     let temp = c.temp?;
     if c.d.tpi_broad.is_empty() || c.d.hmax.is_empty() {
         return None;
@@ -538,7 +543,7 @@ pub(super) fn pool_glacial(c: &Ctx<'_>) -> Option<Pool> {
     let mut p = Pool::new();
     let (mut t_h, mut t_r, mut t_c, mut t_a) = (vec![], vec![], vec![], vec![]);
     for i in 0..c.n {
-        if !c.is_land(i) || !(temp[i] < 0.0) || (c.inp.field[i] as f64) < snow_el {
+        if !c.is_land(i) || !(temp[i] < 0.0) || (c.inp.field[i] as f64) < snow_at(i) {
             continue;
         }
         let tpi = c.inp.dh_m(c.d.tpi_broad(i) as f64);
@@ -555,7 +560,7 @@ pub(super) fn pool_glacial(c: &Ctx<'_>) -> Option<Pool> {
             continue;
         }
         let (x, y) = (i % gw, i / gw);
-        let above = (c.inp.field[i] as f64 - snow_el) * c.inp.mpu();
+        let above = (c.inp.field[i] as f64 - snow_at(i)) * c.inp.mpu();
         p.cands.push(Cand {
             i,
             x,

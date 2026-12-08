@@ -384,3 +384,42 @@ fn a_glacial_hollow_needs_depth_and_a_headwall() {
     assert!(f.rejected_constraint > 0, "a hollow without a headwall is rejected, not absent: {f:?}");
     assert!(run_glacial_depth(0.05).placed("glacial_feature") > 0);
 }
+
+/// Protects: Ruling JQ item 4 in `pool_glacial`. The plateau at 0.70 is under the share-of-the-peak snowline
+/// (0.797) and has no candidate; with `glacial_snow_rows` at a metres line of 0.60 it does, with fewer when only the
+/// northern half of the rows is that low (each cell reads its own row), none when the rows are 0.99, and a row list
+/// shorter than `gh` reads as absent (the one height). The pass-ran gate stays: `glacial_snow_el` `None` is
+/// `NoTerrain` whatever the rows say. MUTATION: ignore `glacial_snow_rows` and the first count is 0; index the rows
+/// by `i % gw` and the half-low count equals the full one.
+#[test]
+fn glacial_snow_rows_replace_the_one_snowline_height_row_by_row() {
+    let (gw, gh) = (40usize, 40usize);
+    let mut field = vec![0.70f32; gw * gh];
+    for y in 0..gh {
+        for x in 0..gw {
+            if (x as f64 - 20.0).powi(2) + (y as f64 - 20.0).powi(2) < 9.0 {
+                field[y * gw + x] -= 0.05;
+            }
+        }
+    }
+    let temp = vec![-8.0f32; gw * gh];
+    let snow = Some(SEA + (1.0 - SEA) * 0.65);
+    let cands = |snow_el: Option<f64>, rows: Option<&[f64]>| {
+        let mut inp = LandmarkInputs::new(&field, gw, gh, SEA, false, 160.0);
+        inp.temperature = Some(&temp);
+        inp.glacial_snow_el = snow_el;
+        inp.glacial_snow_rows = rows;
+        let r = generate(&inp, &only("glacial_feature"), 1);
+        (r.funnel("glacial_feature").unwrap().candidates, r.funnel("glacial_feature").unwrap().limit)
+    };
+    assert_eq!(cands(snow, None).0, 0, "premise: the one height (0.797) is over the 0.70 plateau");
+    let low = vec![0.60f64; gh];
+    let all_low = cands(snow, Some(&low)).0;
+    assert!(all_low > 0, "a metres line under the plateau makes the hollow a candidate");
+    let half: Vec<f64> = (0..gh).map(|y| if y < 20 { 0.60 } else { 0.99 }).collect();
+    let half_low = cands(snow, Some(&half)).0;
+    assert!(half_low > 0 && half_low < all_low, "each cell reads its own row: {half_low} of {all_low}");
+    assert_eq!(cands(snow, Some(&vec![0.99f64; gh])).0, 0, "a metres line over the plateau leaves no candidate");
+    assert_eq!(cands(snow, Some(&low[..gh - 1])).0, 0, "a short row list reads as absent: the one height, no candidate");
+    assert_eq!(cands(None, Some(&low)).1, LandmarkLimit::NoTerrain, "the pass did not run: the rows alone claim nothing");
+}

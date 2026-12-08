@@ -1452,3 +1452,29 @@ fn a_km_law_tile_draws_snow_on_its_own_shaded_faces() {
     println!("mean on-off luma: north-facing {dn:+.2}, south-facing {ds:+.2}");
     assert!(dn > 2.0 && ds < -2.0, "north-facing {dn:+.2} should brighten and south-facing {ds:+.2} darken");
 }
+
+/// Protects: Ruling JQ item 4's row-wise snowline in `build_glacier_potential_rows`. (1) One snowline height for
+/// every row is the scalar form byte for byte, so the shipped path is unchanged with the switch off. (2) A snowline
+/// raised out of reach (2.0) for the 12 northernmost rows empties those rows, and rows 14 and below, which the blur
+/// cannot reach, keep exactly the scalar's potential: each row reads its own height. (3) Fewer than `gh` rows is an
+/// empty field, never a row guessed for a missing one. MUTATION: index the rows by `i % gw` or by `0` instead of
+/// `i / gw` and (2) goes red; skip the length guard and (3) panics.
+#[test]
+fn a_row_wise_snowline_gates_each_row_by_its_own_height() {
+    let (field, temp, _rain, flow) = glaciated_world();
+    let snow_el = SEA + (1.0 - SEA) * SNOWLINE;
+    let scalar = render::build_glacier_potential(&field, &temp, Some(&flow), GW, GH, SEA, SNOWLINE, KM_PER_CELL, false);
+    let same = render::build_glacier_potential_rows(&field, &temp, Some(&flow), GW, GH, &vec![snow_el; GH], KM_PER_CELL, false);
+    assert_eq!(scalar, same, "one height for every row must be the scalar form, bit for bit");
+
+    let north: f32 = scalar[..12 * GW].iter().sum();
+    assert!(north > 1.0, "premise: the share line leaves ice in the 12 northern rows ({north})");
+    let mut rows = vec![snow_el; GH];
+    rows[..12].iter_mut().for_each(|r| *r = 2.0);
+    let cut = render::build_glacier_potential_rows(&field, &temp, Some(&flow), GW, GH, &rows, KM_PER_CELL, false);
+    assert!(cut[..11 * GW].iter().all(|v| *v == 0.0), "a row whose snowline is out of reach still has ice");
+    assert_eq!(&cut[14 * GW..], &scalar[14 * GW..], "rows the blur does not reach keep the scalar's potential");
+
+    let short = render::build_glacier_potential_rows(&field, &temp, Some(&flow), GW, GH, &rows[..GH - 1], KM_PER_CELL, false);
+    assert!(short.is_empty(), "a missing row is no field, not a guessed snowline");
+}
