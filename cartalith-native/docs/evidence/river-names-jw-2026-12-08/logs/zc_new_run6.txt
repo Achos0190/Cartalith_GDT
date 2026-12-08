@@ -1,0 +1,28 @@
+  notch  1  zoom   1.58 lod false  call   0.30 ms  first  13.60  worst  14.29 (process 145.60)  sharp in  24 frames (overlay 23) /   286.0 ms
+  notch  2  zoom   1.81 lod false  call   0.33 ms  first  16.18  worst  16.18 (process  14.29)  sharp in  25 frames (overlay 24) /   295.7 ms
+  notch  3  zoom   2.09 lod false  call   0.33 ms  first  16.70  worst  16.70 (process  14.29)  sharp in  27 frames (overlay 26) /   330.5 ms
+  notch  4  zoom   2.40 lod true   call  10.16 ms  first  26.36  worst  26.36 (process  20.77)  sharp in 107 frames (overlay 29) /  1171.8 ms
+  notch  5  zoom   2.76 lod true   call   0.82 ms  first  23.87  worst  23.87 (process  25.52)  sharp in  38 frames (overlay 37) /   504.5 ms
+  notch  6  zoom   3.17 lod true   call   0.91 ms  first  18.14  worst  18.14 (process  25.52)  sharp in  25 frames (overlay 24) /   269.0 ms
+  notch  7  zoom   3.65 lod true   call   1.41 ms  first  20.16  worst  40.64 (process  36.37)  sharp in  53 frames (overlay 52) /  1049.0 ms
+  notch  8  zoom   4.20 lod true   call   1.25 ms  first  19.33  worst  19.33 (process  40.61)  sharp in  38 frames (overlay 37) /   508.0 ms
+  notch  9  zoom   4.82 lod true   call   1.07 ms  first  18.20  worst  18.20 (process  40.61)  sharp in  30 frames (overlay 29) /   356.5 ms
+  notch 10  zoom   5.55 lod true   call   0.86 ms  first  14.23  worst  15.84 (process  40.61)  sharp in  31 frames (overlay 30) /   310.8 ms
+  notch 11  zoom   6.38 lod true   call   1.40 ms  first  13.57  worst  19.18 (process  40.61)  sharp in  41 frames (overlay 32) /   435.8 ms
+  notch 12  zoom   7.34 lod true   call   1.01 ms  first  11.64  worst  11.64 (process  16.98)  sharp in  30 frames (overlay 29) /   158.6 ms
+  notch 13  zoom   8.44 lod true   call   0.86 ms  first   7.43  worst   9.54 (process  16.98)  sharp in  30 frames (overlay 29) /   152.2 ms
+  notch 14  zoom   9.70 lod true   call   0.79 ms  first   7.63  worst   9.30 (process  16.98)  sharp in  30 frames (overlay 29) /   144.2 ms
+  notch 15  zoom  11.16 lod true   call   0.68 ms  first   6.37  worst   9.14 (process  16.98)  sharp in  30 frames (overlay 29) /   137.4 ms
+  notch 16  zoom  12.83 lod true   call   0.96 ms  first   8.58  worst  11.98 (process  19.17)  sharp in  31 frames (overlay 30) /   171.6 ms
+  notch 17  zoom  14.76 lod true   call   0.81 ms  first   6.23  worst   9.02 (process  19.17)  sharp in  31 frames (overlay 30) /   135.1 ms
+  notch 18  zoom  16.97 lod true   call   0.70 ms  first   5.96  worst   8.75 (process  19.17)  sharp in  29 frames (overlay 28) /   123.5 ms
+  notch 19  zoom  19.52 lod true   call   0.60 ms  first   5.83  worst   8.67 (process  19.17)  sharp in  29 frames (overlay 28) /   121.3 ms
+  notch 20  zoom  22.45 lod true   call   0.66 ms  first   5.58  worst   8.56 (process  19.17)  sharp in  29 frames (overlay 28) /   117.8 ms
+  notch 21  zoom  25.81 lod true   call   0.69 ms  first   7.48  worst  12.12 (process  19.17)  sharp in  32 frames (overlay 31) /   176.8 ms
+  notch 22  zoom  29.68 lod true   call   0.88 ms  first   5.96  worst   9.96 (process  19.17)  sharp in  29 frames (overlay 28) /   119.2 ms
+  notch 23  zoom  34.14 lod true   call   0.75 ms  first   6.03  worst   8.45 (process  19.17)  sharp in  32 frames (overlay 31) /   125.2 ms
+  notch 24  zoom  39.26 lod true   call   0.64 ms  first   5.62  worst   9.17 (process  12.10)  sharp in  30 frames (overlay 29) /   125.3 ms
+  content redraws during notches: 0 (bank landings 24)
+  idle frame ms: { "median": 8.722, "min": 8.656, "max": 149.291, "n": 60 }
+  notch: zoom_step call ms { "median": 0.816, "min": 0.304, "max": 10.156, "n": 24 }  first frame ms { "median": 11.638, "min": 5.584, "max": 26.357, "n": 24 }  worst frame while sharpening ms { "median": 12.116, "min": 8.453, "max": 40.639, "n": 24 }
+  frames over 16.7 ms: 41

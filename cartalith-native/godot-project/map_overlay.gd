@@ -2373,7 +2373,8 @@ func _ensure_live_label_cull() -> void:
 ##     `POINT_LABEL_CANDIDATES` around its point before it is hidden (today it is only hidden);
 ##   * every named major river (`WorldGen.river_label_lines`) is named along the straightest stretch of its drawn run
 ##     the zoom shows, glyph by glyph (`cartalith_civ::labels::line_label_layout`: 25 degree turn limit, spacing floor,
-##     upright), giving way to every other label.
+##     upright), giving way to every other label; from `RIVER_LABEL_VIEW_ZOOM` (Ruling JW) along the part of its run in
+##     the view, its course generalised as far as the name needs, at the form's size (`_pin_unit`).
 ## The rules RustGIS's `line_labels.rs` taught (Apache-2.0; `PROVENANCE.md`) live in the Rust; this half only measures
 ## the glyphs (Rust has no font) and draws.
 
@@ -2413,9 +2414,12 @@ var _line_labels_on := false
 ## `WorldGen.river_label_lines()`'s rows for this world (each `{name, points, ranks?, pieces, discharge}` plus the water
 ## class's type spec); empty with the switch off.
 var _river_label_rows: Array = []
-## This view's placed river names, from `_place_river_labels`: `{row, font_px, lu, glyphs: PackedFloat64Array [x, y,
+## This view's placed river names, from `_place_river_label`: `{row, ci, font_px, lu, glyphs: PackedFloat64Array [x, y,
 ## angle] in local px}` per name. Rebuilt by `_ensure_river_labels` when the live pass or the drawn region moves.
 var _river_glyphs: Array = []
+## Ruling JW: the river-name plan for `_river_key` (`_river_plan_begin`: `cands`, `next`, `taken`, `cell_px`, `share`,
+## `clip`), which `_ensure_river_labels` advances one river at a time; `{}` when nothing can be laid.
+var _river_plan: Dictionary = {}
 ## Every box the live pass kept (labels, as placed), which the river names give way to. Empty with the switch off.
 var _live_kept: Array[Rect2] = []
 ## `[grid, cell]` of the marks (`_label_obstacle_grid`) the live pass built, which the river names give way to as well
@@ -2447,17 +2451,31 @@ func is_river_label_key(key: String) -> bool:
 ## The river names for the region this layer is drawn for (`_visible_local`: during a layer build the build's guard
 ## region, so panning inside it keeps them), on top of the live pass's own result. Only rivers whose run meets that
 ## region are laid: measured 2026-12-05 on seed 4242 at 1024 x 640, laying all 395 named major rivers cost a median of
-## 219 ms (200..224, five passes) at x16 (`tools/line_labels_drive.gd` TIMING). A river's own placement does not depend on the region (its whole
-## run is laid), only which rivers are tried. Must never shift or hide a label row.
-func _ensure_river_labels(rect: Rect2) -> void:
+## 219 ms (200..224, five passes) at x16 (`tools/line_labels_drive.gd` TIMING). Below `RIVER_LABEL_VIEW_ZOOM` a river's
+## own placement does not depend on the region (its whole run is laid), only which rivers are tried; from it, the name is
+## laid on the part of the run in the view (`_river_view_clip`, Ruling JW).
+##
+## Ruling JW (zoom regression, `frame_attribution_2026-12-08.txt`: this cost 7.4 ms mean, 15 max, inside the top layer's
+## chunk 0): the pass is incremental. A new key starts a plan (`_river_plan_begin`: the rivers to try, in order) and
+## `upto` places only the first `upto` of them, so the top layer's chunks each place and draw their own share
+## (`_draw_river_labels`); `upto` -1 (every other caller: hit tests, Locate, probes) finishes the plan. The result is the
+## same whichever way it is split, since the rivers are tried in the same order against the same accumulating boxes.
+## Must never shift or hide a label row.
+func _ensure_river_labels(rect: Rect2, upto: int = -1) -> void:
 	_ensure_live_label_cull()
-	var key := [_live_cull_key, _visible_local]
-	if key == _river_key:
+	var key := [_live_cull_key, _visible_local, _pin_unit()]
+	if key != _river_key:
+		_river_key = key
+		_river_glyphs = []
+		_river_plan = _river_plan_begin(_live_kept, rect) if _line_labels_on else {}
+	if _river_plan.is_empty():
 		return
-	_river_key = key
-	_river_glyphs = []
-	if _line_labels_on:
-		_place_river_labels(_live_kept, rect)
+	var cands: PackedInt32Array = _river_plan["cands"]
+	var end := cands.size() if upto < 0 else mini(upto, cands.size())
+	while int(_river_plan["next"]) < end:
+		var ci := int(_river_plan["next"])
+		_river_plan["next"] = ci + 1
+		_place_river_label(ci, rect)
 
 ## `viewport_host.gd::refresh`'s push: the switch and the river rows, once per world. Invalidates the live pass.
 func set_line_labels(on: bool, rows: Array) -> void:
@@ -2653,7 +2671,7 @@ func _lay_follow_line(lb: Dictionary, kept: Array[Rect2], rect: Rect2, grid: Dic
 		return false
 	var text := String(lb.get("text", ""))
 	var font := _label_font_for(lb)
-	## A lake's name laid along its axis is set `fixed`, as a river's is (`_place_river_labels`): a `zoom` name grows with
+	## A lake's name laid along its axis is set `fixed`, as a river's is (`_place_river_label`): a `zoom` name grows with
 	## the lake it names, so one too tall for its lake at the fit is too tall at every zoom (measured 2026-12-06 on a
 	## New World at 2048 x 1311: 0 of 11 named lakes laid at x1, x4 or x16). Measured only here; the row keeps its mode.
 	var ml := lb
@@ -2720,16 +2738,21 @@ func _box_hits_grid_except(box: Rect2, grid: Dictionary, cs: float, own: Vector2
 					return true
 	return false
 
-## Lays each named river (`_river_label_rows`, largest first) whose run meets `_visible_local` along the longest
-## stretch of its drawn run that this zoom shows at full strength (rank `u` at most `river_label_visible_share`, the
-## map's own fade law) and that can carry the name, through `EngineBridge.line_label_layout`; a name whose glyphs would
-## land on a kept label box, a pin or icon (`_live_obstacles`), a settlement name the pins drew, or a river name
-## already placed, is not drawn. Fills `_river_glyphs`, appends nothing to `kept` (nothing ranks after rivers).
-## Must never shift or hide a label row.
-func _place_river_labels(kept: Array[Rect2], rect: Rect2) -> void:
+## Ruling JW: the camera zoom (`_camera_zoom`, 1 at the fit view: the "x4" the owner reads) from which a river's name is
+## laid on the part of its run in the view rather than on the best place along its whole run. Below it today's rule
+## stands. Owner, 2026-12-08: *"render river names when they are within the viewport starting from 4x or 6x"*; 4 is the
+## ruling's default (frames at 4 and 6 in `docs/evidence/river-names-jw-2026-12-08/`). Why the old rule failed there:
+## `line_label_layout` picks the one best place along the whole stretch, and once the view holds a small part of a long
+## river that place is almost always off screen, so the name "disappeared when zooming in".
+const RIVER_LABEL_VIEW_ZOOM := 4.0
+
+## Starts a river-name plan for this key: the rivers to try (`cands`, indices into `_river_label_rows`, largest first)
+## whose run's box meets `_visible_local`, the boxes every name gives way to (`kept`, the kept label boxes, plus the
+## settlement names the pins drew), the zoom's share, and from `RIVER_LABEL_VIEW_ZOOM` the view clip. Places nothing;
+## `_place_river_label` lays one candidate at a time. Empty when nothing can be laid.
+func _river_plan_begin(kept: Array[Rect2], rect: Rect2) -> Dictionary:
 	if _river_label_rows.is_empty() or _river_source == null or not _river_source.has_method("line_label_layout") or _gw <= 0:
-		return
-	var share := float(_river_source.river_label_visible_share(rect.size.x / float(_gw) * _camera_zoom))
+		return {}
 	var taken: Array[Rect2] = kept.duplicate()
 	## The settlement names the pins drew (the front placement plan's boxes, local px), so a river's name does not run
 	## through a town's.
@@ -2741,73 +2764,147 @@ func _place_river_labels(kept: Array[Rect2], rect: Rect2) -> void:
 				if en.get("box") is Rect2:
 					taken.append(en["box"])
 	var cell_px := Vector2(rect.size.x / float(_gw), rect.size.y / float(_gh))
-	for row: Dictionary in _river_label_rows:
-		var bb: Rect2 = row["bbox"]
-		if not Rect2(_point_to_screen(bb.position, rect), bb.size * cell_px).grow(cell_px.x).intersects(_visible_local):
-			continue
-		## Ruling IT item 2 (rest): the Label tool's rename, size and hide over this river's name.
-		var ed: Dictionary = _river_names.get(String(row.get("key", "")), {})
-		if bool(ed.get("hidden", false)):
-			continue
-		## LM-3 / LM-6: the river category's style over the generated row (`river_name_rows` carries each key only when a
-		## tier of the Label manager's style sets it), used to lay and to draw the name.
-		var sty := row
-		for k in ["font", "color", "own_ink", "halo_em", "tracking_em", "italic"]:
-			if ed.has(k):
-				if sty == row:
-					sty = row.duplicate()
-				sty[k] = ed[k]
-		var lb := {"text": String(ed.get("text", row.get("name", ""))), "size": float(ed.get("size", row.get("size", 15.0))),
-			"size_mode": "fixed", "tracking_em": float(sty.get("tracking_em", 0.0))}
-		var text: String = lb["text"]
-		if text.is_empty():
-			continue
-		var font := _label_font_for(sty)
-		var font_px := _label_font_px(lb, rect)
-		var lu := _label_unit(lb)
-		var widths := _glyph_advances(font, text, font_px, font_px * float(lb["tracking_em"]))
-		var adv := PackedFloat64Array()
-		for i in text.length():
-			adv.append(lu * (widths[i + 1] - widths[i]))
-		var need: float = lu * widths[text.length()]
-		if float(row["len_cells"]) * cell_px.x < need:
-			continue
-		var stretches := _river_stretches(row, share, rect)
-		stretches.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) > float(b[1]))
-		for st: Array in stretches:
-			if float(st[1]) < need:
-				break
-			var off_em := float(ed.get("line_off", RIVER_LABEL_OFFSET_EM))
-			var placed := false
-			for g: PackedFloat64Array in _line_places(st[0], adv, lu * font_px * off_em, bool(ed.get("line_other", false))):
+	var cands := PackedInt32Array()
+	for i in _river_label_rows.size():
+		var bb: Rect2 = _river_label_rows[i]["bbox"]
+		if Rect2(_point_to_screen(bb.position, rect), bb.size * cell_px).grow(cell_px.x).intersects(_visible_local):
+			cands.append(i)
+	return {"cands": cands, "next": 0, "taken": taken, "cell_px": cell_px,
+		"share": float(_river_source.river_label_visible_share(rect.size.x / float(_gw) * _camera_zoom)),
+		"clip": _river_view_clip()}
+
+## Ruling JW: the part of `_visible_local` that is the view, from `RIVER_LABEL_VIEW_ZOOM` on; an empty `Rect2` below it
+## and in an export (no camera), which keeps today's whole-run rule. During a layer build `_visible_local` is the build's
+## guard (the view grown by `LAYER_GUARD_FRAC` a side), so the view is the guard's middle `1 / (1 + 2 f)`; outside a build
+## it is the view itself and the clip is a little inside it, which only keeps a name further from the screen's edge.
+func _river_view_clip() -> Rect2:
+	## The tolerance: a pinch or the wheel lands a few thousandths off a whole zoom (the readout rounds to a percent).
+	if _export_mode or _camera_zoom < RIVER_LABEL_VIEW_ZOOM - 0.005:
+		return Rect2()
+	var inner := _visible_local.size / (1.0 + 2.0 * LAYER_GUARD_FRAC)
+	return Rect2(_visible_local.get_center() - inner * 0.5, inner)
+
+## Lays candidate `ci` of `_river_plan` (`_river_label_rows`, largest first) along the longest stretch of its drawn run
+## that this zoom shows at full strength (rank `u` at most `river_label_visible_share`, the map's own fade law) and that
+## can carry the name, through `EngineBridge.line_label_layout`; a name whose glyphs would land on a kept label box, a pin
+## or icon (`_live_obstacles`), a settlement name the pins drew, or a river name already placed, is not drawn. From
+## `RIVER_LABEL_VIEW_ZOOM` (Ruling JW) the stretches are the run's parts in the view (`_river_stretches`' `clip`) and the
+## places along each are tried in rank order (`line_label_layouts`) until one lies wholly in the view and is free, so
+## every named river on screen gets its name where it can be read. Appends to `_river_glyphs` (with `ci`, which
+## `_draw_river_labels` draws by) and to the plan's `taken`. Must never shift or hide a label row.
+func _place_river_label(ci: int, rect: Rect2) -> void:
+	var row: Dictionary = _river_label_rows[(_river_plan["cands"] as PackedInt32Array)[ci]]
+	var taken: Array[Rect2] = _river_plan["taken"]
+	var cell_px: Vector2 = _river_plan["cell_px"]
+	var clip: Rect2 = _river_plan["clip"]
+	var deep := clip.has_area()
+	## Ruling IT item 2 (rest): the Label tool's rename, size and hide over this river's name.
+	var ed: Dictionary = _river_names.get(String(row.get("key", "")), {})
+	if bool(ed.get("hidden", false)):
+		return
+	## LM-3 / LM-6: the river category's style over the generated row (`river_name_rows` carries each key only when a
+	## tier of the Label manager's style sets it), used to lay and to draw the name.
+	var sty := row
+	for k in ["font", "color", "own_ink", "halo_em", "tracking_em", "italic"]:
+		if ed.has(k):
+			if sty == row:
+				sty = row.duplicate()
+			sty[k] = ed[k]
+	## Ruling JW item 1: the size times this form's map unit (`_pin_unit`: the phone's density scale, 1 on desktop and
+	## tablet), the law the settlement names already follow through the pin floor (`_pin_head_r`), so a river's name reads
+	## at the size a town's does on that form. An export has no form: its gain is `_sym_gain`, inside `_label_font_px`.
+	var form := 1.0 if _export_mode else _pin_unit()
+	var lb := {"text": String(ed.get("text", row.get("name", ""))), "size": float(ed.get("size", row.get("size", 15.0))) * form,
+		"size_mode": "fixed", "tracking_em": float(sty.get("tracking_em", 0.0))}
+	var text: String = lb["text"]
+	if text.is_empty():
+		return
+	var font := _label_font_for(sty)
+	var font_px := _label_font_px(lb, rect)
+	var lu := _label_unit(lb)
+	var widths := _glyph_advances(font, text, font_px, font_px * float(lb["tracking_em"]))
+	var adv := PackedFloat64Array()
+	for i in text.length():
+		adv.append(lu * (widths[i + 1] - widths[i]))
+	var need: float = lu * widths[text.length()]
+	if float(row["len_cells"]) * cell_px.x < need:
+		return
+	var stretches := _river_stretches(row, float(_river_plan["share"]), rect, clip)
+	stretches.sort_custom(func(a: Array, b: Array) -> bool: return float(a[1]) > float(b[1]))
+	var half := lu * font_px * 0.65   ## the glyph's square, `LABEL_BOX_LINE_HEIGHT` 1.3 em tall
+	for st: Array in stretches:
+		if float(st[1]) < need:
+			break
+		var off_em := float(ed.get("line_off", RIVER_LABEL_OFFSET_EM))
+		## Ruling JW: from the view zoom the course is also tried generalised (`_generalise_run`), least first. A name
+		## shrinks in local px as the zoom grows while the drawn run keeps its meanders, so at x4 a river's bends are
+		## tighter than its letters and `line_label_layout`'s 25 degree turn limit refused every place: the second reason
+		## names vanished on zooming in (seed 51203, 2026-12-08: a 111 px stretch of 893 points, no place at x4 or x6).
+		for gen_em: float in (RIVER_LABEL_GENERALISE_EM if deep else [0.0]):
+			var line: PackedVector2Array = st[0] if gen_em <= 0.0 else _generalise_run(st[0], 0.25 * lu * font_px, int(gen_em * 4.0))
+			for g: PackedFloat64Array in _line_places(line, adv, lu * font_px * off_em, deep or bool(ed.get("line_other", false))):
 				var boxes: Array[Rect2] = []
-				var half := lu * font_px * 0.65   ## the glyph's square, `LABEL_BOX_LINE_HEIGHT` 1.3 em tall
-				for k in range(0, g.size(), 3):
-					boxes.append(Rect2(g[k] - half, g[k + 1] - half, 2.0 * half, 2.0 * half))
 				var clash := false
-				for b in boxes:
-					if _box_hits_any(b, taken) or (not _live_obstacles.is_empty() and _box_hits_grid(b, _live_obstacles[0], _live_obstacles[1])):
+				for k in range(0, g.size(), 3):
+					var b := Rect2(g[k] - half, g[k + 1] - half, 2.0 * half, 2.0 * half)
+					## Ruling JW: in the view or not at all (a stretch keeps one point past the view's edge at each end).
+					if (deep and not clip.has_point(Vector2(g[k], g[k + 1]))) or _box_hits_any(b, taken) \
+							or (not _live_obstacles.is_empty() and _box_hits_grid(b, _live_obstacles[0], _live_obstacles[1])):
 						clash = true
 						break
+					boxes.append(b)
 				if clash:
 					continue
 				taken.append_array(boxes)
-				_river_glyphs.append({"row": row, "style": sty, "text": text, "font_px": font_px, "lu": lu, "glyphs": g, "boxes": boxes})
-				placed = true
-				break
-			if placed:
-				break
+				_river_glyphs.append({"row": row, "style": sty, "text": text, "font_px": font_px, "lu": lu, "glyphs": g, "boxes": boxes, "ci": ci})
+				return
+
+## Ruling JW: how far a river's course is generalised for its name from `RIVER_LABEL_VIEW_ZOOM`, tried in order, in the
+## name's own ems either side (0 = the drawn run as it is). The first that yields a free place in the view wins, so a
+## name departs from its river's bends only as far as it must to stay readable. Labelled judgements: one em evens out a
+## bend the size of a letter; eight (about a whole name either side) lays a meandering lowland river's name along its
+## general course, as a printed map does. Measured on seed 51203 at x4: a 111 px stretch whose chord is 58 px placed
+## nothing up to four ems.
+const RIVER_LABEL_GENERALISE_EM := [0.0, 1.0, 2.0, 4.0, 8.0]
+
+## `pts` resampled every `step` (local px) along its length, then box-averaged over `half` samples either side, the
+## window shrinking symmetrically at the two ends so they stay put. The course a name follows at deep zoom (Ruling JW),
+## never the run that is drawn. Pure.
+func _generalise_run(pts: PackedVector2Array, step: float, half: int) -> PackedVector2Array:
+	if pts.size() < 2 or step <= 0.0 or half <= 0:
+		return pts
+	var rs := PackedVector2Array([pts[0]])
+	var t := step   ## distance from the current segment's start to the next sample
+	for i in range(1, pts.size()):
+		var d := pts[i - 1].distance_to(pts[i])
+		while t <= d:
+			rs.append(pts[i - 1].lerp(pts[i], t / d))
+			t += step
+		t -= d
+	rs.append(pts[pts.size() - 1])
+	var n := rs.size()
+	var out := PackedVector2Array()
+	out.resize(n)
+	for i in n:
+		var w := mini(half, mini(i, n - 1 - i))
+		var acc := Vector2.ZERO
+		for j in range(i - w, i + w + 1):
+			acc += rs[j]
+		out[i] = acc / float(2 * w + 1)
+	return out
 
 ## The drawn stretches of one river row that this zoom shows (`ranks` at most `share`; every point when the row has no
 ## ranks), split at its `pieces` and where a step crosses more than half the map (a wrapped world's seam), as
-## `[PackedVector2Array local px, length]`. Pure.
+## `[PackedVector2Array local px, length]`. With a `clip` (Ruling JW, `_river_view_clip`) a point counts only when it or a
+## neighbour lies in it, so each stretch is the run's part in the view plus one point past each edge (the step that
+## crosses it, so a view between two far-apart points still holds a stretch). Pure.
 ##
 ## Zoom regression (2026-12-08, `docs/evidence/zoom-regression-2026-11-23/river_stretches_2026-12-08.txt`): this ran
 ## 9-15 ms of the top layer's chunk 0 per zoom step at 2 048 cells, converting every point through `_point_to_screen`
 ## and growing each stretch one `append` at a time. Now the row is converted once (`_river_screen_points`, native), and
 ## each stretch is cut out of it with one `slice`; the loop only finds the cuts and sums the lengths. Must keep giving
 ## the same points as `_point_to_screen` (the probe's `river_stretches` check compares the two).
-func _river_stretches(row: Dictionary, share: float, rect: Rect2) -> Array:
+func _river_stretches(row: Dictionary, share: float, rect: Rect2, clip: Rect2 = Rect2()) -> Array:
 	var pts: PackedVector2Array = row["points"]
 	var ranks: PackedFloat32Array = row.get("ranks", PackedFloat32Array())
 	var pc: PackedInt32Array = row.get("pieces", PackedInt32Array())
@@ -2819,12 +2916,16 @@ func _river_stretches(row: Dictionary, share: float, rect: Rect2) -> Array:
 	var scr := _river_screen_points(pts, rect)
 	var all_shown := ranks.is_empty()
 	var half_w := _gw * 0.5
+	var clipped := clip.has_area()
 	var out: Array = []
 	for pr: Vector2i in pieces:
 		var start := -1   ## first point of the open stretch, -1 for none
 		var length := 0.0
 		for i in range(pr.x, pr.y):
 			var shown := all_shown or (i < ranks.size() and ranks[i] <= share)
+			if shown and clipped and not clip.has_point(scr[i]):
+				## The step to either neighbour crosses the view (its box meets the clip): kept, so the run reaches the edge.
+				shown = (i > pr.x and Rect2(scr[i], Vector2.ZERO).expand(scr[i - 1]).intersects(clip, true)) 					or (i + 1 < pr.y and Rect2(scr[i], Vector2.ZERO).expand(scr[i + 1]).intersects(clip, true))
 			var jump := i > pr.x and absf(pts[i].x - pts[i - 1].x) > half_w
 			if not shown or jump:
 				if start >= 0 and i - start >= 2:
@@ -2847,14 +2948,24 @@ func _river_stretches(row: Dictionary, share: float, rect: Rect2) -> Array:
 func _river_screen_points(pts: PackedVector2Array, rect: Rect2) -> PackedVector2Array:
 	return Transform2D(Vector2(rect.size.x / _gw, 0.0), Vector2(0.0, rect.size.y / _gh), rect.position) * pts
 
-## Draws `_river_glyphs`, each glyph turned to its own angle and rasterised at its on-screen size like every other label
-## (`_draw_labels`' `raster_px`/`sk`/`kk` discipline), in the water class's ink and halo. Draws nothing with the switch
-## off (the list is empty). Must never place or move anything.
-func _draw_river_labels(rect: Rect2) -> void:
+## Draws the river names of the top layer's chunk `idx` of `count`, each glyph turned to its own angle and rasterised at
+## its on-screen size like every other label (`_draw_labels`' `raster_px`/`sk`/`kk` discipline), in the water class's ink
+## and halo. Ruling JW (frame budget): chunk `idx` first places its share of the plan's rivers (`_ensure_river_labels`'s
+## `upto`, the candidates `[n * idx / count, n * (idx + 1) / count)`) and then draws the names laid for exactly those, so
+## the placement that cost 7.4 ms in chunk 0 is spread over the layer's chunks, which the pump runs over frames. Draws
+## nothing with the switch off (the list is empty). Must never move a placed name.
+func _draw_river_labels(rect: Rect2, idx: int, count: int) -> void:
 	if not _line_labels_on:
 		return
-	_ensure_river_labels(rect)
+	_ensure_river_labels(rect, 0)
+	var n: int = (_river_plan["cands"] as PackedInt32Array).size() if not _river_plan.is_empty() else 0
+	var lo := n * idx / count
+	var hi := n * (idx + 1) / count
+	_ensure_river_labels(rect, hi)
 	for e: Dictionary in _river_glyphs:
+		var ci := int(e.get("ci", -1))
+		if ci < lo or ci >= hi:
+			continue
 		var row: Dictionary = e["row"]
 		## As laid: the generated name, or the Label tool's rename.
 		var sty: Dictionary = e.get("style", row)
@@ -7096,9 +7207,12 @@ func _draw_top_chunk(rect: Rect2, interior: Rect2, idx: int, count: int, bounds:
 		## the map's own symbols.
 		_draw_river_trace(rect)
 		## Ruling IT item 2: river names, over the marks and under every other label (they gave way to them in the
-		## live pass, `_place_river_labels`).
-		_draw_river_labels(rect)
+		## live pass, `_place_river_label`). Ruling JW: each chunk places and draws its own share of them.
+		_draw_river_labels(rect, 0, count)
 		return
+	## Ruling JW: this chunk's share of the river names, before its labels. A name never overlaps a label (it gave way
+	## to every kept box), so drawing it in a later chunk than chunk 0 changes no pixel's winner but at a halo's edge.
+	_draw_river_labels(rect, idx, count)
 	_draw_labels(rect, interior, bounds[idx - 1], bounds[idx])
 	if idx == count - 1:
 		_draw_top_cards(rect, interior)

@@ -1,0 +1,43 @@
+completed 
+form phone_393_new canvas (393.0, 852.0) phone true unit 1.000 seed 51203 grid ["2048", "1311"] switch true rows 232
+pivots [(1298.929, 821.6581), (614.3196, 17.95625), (1218.586, 1174.302)]
+zoom 2.000 (goal 2.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 142.6 px local, name 61.1 px local (places 0, in view 0, on a kept box 0, on a mark 0), no free place
+RIVERS phone_393_new_v0 x2 zoom=2.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 clip=[P: (0.0, 0.0), S: (0.0, 0.0)]
+SIZE phone_393_new_v0 x2 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+ok    x2: below RIVER_LABEL_VIEW_ZOOM the whole-run rule stands (no view clip)  -- [P: (0.0, 0.0), S: (0.0, 0.0)]
+zoom 4.000 (goal 4.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 142.6 px local, name 30.5 px local (places 1, in view 1, on a kept box 1, on a mark 1), no free place
+RIVERS phone_393_new_v0 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 clip=[P: (199.0772, 350.7471), S: (98.25, 213.0)]
+SIZE phone_393_new_v0 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+zoom 6.000 (goal 6.0)
+   in view The Lucnovvalica (key water|The Lucnovvalica|1353.50|820.50): run 53.3 px local, name 26.1 px local (places 0, in view 0, on a kept box 0, on a mark 0), no free place
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 53.2 px local, name 20.4 px local (places 14, in view 14, on a kept box 11, on a mark 5), no free place
+   placed The Sevtibum key water|The Sevtibum|1233.50|906.50 on screen true
+RIVERS phone_393_new_v0 x6 zoom=6.000 eligible=0 named_on_screen=0 placed=1 off_screen=0 clip=[P: (216.4371, 386.8423), S: (65.50002, 142.0)]
+SIZE phone_393_new_v0 x6 em_screen=15.0 cap_screen=10.6 settle_em_screen=9.0 unit=1.000 scale=1.000
+ok    x6: phone river name em >= 15 x unit on screen  -- 15.0 vs 15.0
+zoom 4.000 (goal 4.0)
+RIVERS phone_393_new_v1 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 clip=[P: (81.88982, 212.5772), S: (98.25, 213.0)]
+SIZE phone_393_new_v1 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+zoom 6.000 (goal 6.0)
+   in view River Revavenwick (key water|River Revavenwick|593.50|34.50): run 63.7 px local, name 28.3 px local (places 5, in view 5, on a kept box 4, on a mark 0)
+   placed River Revavenwick key water|River Revavenwick|593.50|34.50 on screen true
+RIVERS phone_393_new_v1 x6 zoom=6.000 eligible=1 named_on_screen=1 placed=1 off_screen=0 clip=[P: (86.0099, 233.6867), S: (65.50001, 142.0)]
+SIZE phone_393_new_v1 x6 em_screen=15.0 cap_screen=10.6 settle_em_screen=9.0 unit=1.000 scale=1.000
+ok    x6: phone river name em >= 15 x unit on screen  -- 15.0 vs 15.0
+zoom 4.000 (goal 4.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 142.6 px local, name 30.5 px local (places 1, in view 1, on a kept box 1, on a mark 1), no free place
+RIVERS phone_393_new_v2 x4 zoom=4.000 eligible=0 named_on_screen=0 placed=0 off_screen=0 clip=[P: (173.2069, 396.9684), S: (98.25, 213.0)]
+SIZE phone_393_new_v2 x4 em_screen=0.0 cap_screen=0.0 settle_em_screen=9.0 unit=1.000 scale=1.000
+zoom 6.000 (goal 6.0)
+   in view The Tibarcica (key water|The Tibarcica|1352.50|982.50): run 142.6 px local, name 20.4 px local (places 13, in view 13, on a kept box 10, on a mark 5), no free place
+   placed The Sevtibum key water|The Sevtibum|1233.50|906.50 on screen true
+RIVERS phone_393_new_v2 x6 zoom=6.000 eligible=0 named_on_screen=0 placed=1 off_screen=0 clip=[P: (200.3227, 453.0829), S: (65.5, 142.0)]
+SIZE phone_393_new_v2 x6 em_screen=15.0 cap_screen=10.6 settle_em_screen=9.0 unit=1.000 scale=1.000
+ok    x6: phone river name em >= 15 x unit on screen  -- 15.0 vs 15.0
+TOTAL phone_393_new x4+x6 eligible=1 named_on_screen=1 off_screen=0
+ok    x4/x6: the probe found eligible rivers in view  -- 1
+ok    x4/x6: at least 2 of 3 eligible rivers named with every glyph on screen  -- 1 of 1
+ok    x4/x6: no placed river name has a glyph off screen  -- 0
+river names jw drive phone_393_new: 0 failing check(s)

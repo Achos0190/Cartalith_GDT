@@ -513,7 +513,7 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   median of 6.8 / 6.9 / 9.8 ms at x1 / x4 / x16 on the desktop with the switch on, against 0.9 / 1.7 / 1.7 ms off (five
   forced passes each, ranges in the evidence, other lanes running). With the switch off every label row's text, class,
   hidden flag and box digests equal to the tree before the change (`6c58e9ec`) on desktop and phone at x1, x4 and x16,
-  and the map area of the frames is pixel-identical. Lakes' long-axis and ridges' crest labels were built after ("Lake names along their long axis" below).
+  and the map area of the frames is pixel-identical. Lakes' long-axis and ridges' crest labels were built after ("Lake names along their long axis" below). From x4 river names are laid in the view at the form's size (see "Ruling JW" below).
 - **River names in their culture's style, and renamed or hidden with the Label tool (the rest of Ruling IT item 2 and
   Ruling IU item 9, 2026-12-06; same switch, `labels_follow_lines`).** With the switch on a river is named in the name
   style of the faction holding the most of its course, the lowest id on a tie, a river no faction holds keeping the
@@ -967,6 +967,24 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling JW: river names readable on mobile and named in the view from x4 (2026-12-08)
+
+- **Built.** From camera zoom 4 (`map_overlay.gd` `RIVER_LABEL_VIEW_ZOOM`, the readout's 400 %) a named river's name is
+  laid on the part of its run in the view (`_river_view_clip`, `_river_stretches`' clip), its course generalised only as
+  far as the name needs (`_generalise_run`, `RIVER_LABEL_GENERALISE_EM`), the places along it tried until one lies in
+  the view and clear of every other label, mark and river name; below 4 the whole-run rule stands. Two causes of the
+  vanishing were found: the one best place along a long river's whole run was off screen, and at x4 a river's meanders
+  are tighter than its shrunken letters, so the 25 degree turn limit refused every place. A river name's size takes the
+  phone's map unit (`_pin_unit`, as the pins and their names do; 1 on desktop and tablet): on the 6T 15 px becomes 39 px
+  (14 dp, computed). The placement is a plan spread over the top layer's 12 chunks (`_river_plan_begin`,
+  `_place_river_label`, `_draw_river_labels(rect, idx, count)`).
+- **Measured** (seed 51203, 2048 x 1311; `docs/evidence/river-names-jw-2026-12-08/`): names on screen at x4 + x6 over
+  three views, base -> new: desktop 0 -> 8, tablet 1 -> 13, phone 0 -> 5, 393-wide phone 0 -> 3; none off screen. On
+  the phone at x4 these views had no room (every place hit a town's name), so names appear there from x6. Zoom bar
+  (`_zoomcost_probe`, interleaved, six runs each): frames over 16.7 ms 41-47 (median 44) -> 35-42 (median 37.5); the
+  river-name call max 14.8 ms -> 5.0 ms, none over 5 ms. Mutants (no view clip, no generalisation, no form unit) each
+  turn `tools/river_names_jw_drive.gd` red; `line_labels_drive.gd` 0 FAIL on desktop and phone.
 
 ### Ruling JV: the print sheet (PDF), step one (2026-12-08)
 

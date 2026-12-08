@@ -71,7 +71,8 @@ impl WorldGen {
                 continue;
             }
             // The row the Label tool edits: a water-class label at the mouth cell's centre, the run's type spec, `Fixed`
-            // as the line labels draw it (`map_overlay.gd::_place_river_labels`), so the form's size is the drawn one.
+            // as the line labels draw it (`map_overlay.gd::_place_river_label`), so the form's size is the drawn one (times
+            // the phone's map unit there, Ruling JW: `_pin_unit`, 1 on desktop and tablet).
             let (mx, my) = (r.mouth % self.gw.max(1) as u32, r.mouth / self.gw.max(1) as u32);
             let mut lb = cartalith_civ::labels::MapLabel::new(mx as f64 + cartalith_civ::labels::CELL_CENTRE, my as f64 + cartalith_civ::labels::CELL_CENTRE, name.clone());
             lb.class = LabelClass::Water;
