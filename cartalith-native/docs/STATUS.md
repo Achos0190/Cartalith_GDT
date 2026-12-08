@@ -1155,7 +1155,7 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   standing triple (132, 14, 144) -> (133, 14, 143) and its six sweep hashes; governments, roster, belief and urban did
   not move. Attributed by forcing the switch off in `params::defaults()` (restored, hash checked): every pin held except
   one, which was already red on main: 12345 / 800 / 24's belief column (same value with the switch on or off, and on
-  `cff5c36e` without this change; moved between `f501566b` and `cff5c36e`, not bisected; routed in `OUTSTANDING_WORK.md`).
+  `cff5c36e` without this change; bisected 2026-12-08 to `49b7e025`, the road fix `pin_node_onto_trunk`, an intended change with no switch whose commit did not re-record this pin; see the row's comment in `fh_r2_baseline`).
   Re-recorded with every old value kept in the row's comment; all 12 ignored tests green after. The knowledge fixture
   of seed 71077345 regenerated (`regenerate_knowledge_fixtures`; with the switch forced off it matched; 24601 and 9137
   did not move).
