@@ -1,0 +1,44 @@
+lock waited 0 s
+completed 
+ok  shell up, welcome passed: true
+JOB seed 810621 km 40075 grid 2048x1024
+  generated in 23.5 s
+WORLD 810621_40075_base: world=true sea_level=0.42 peak_m=8327.03868543756 peak_auto=true peak_earth=true hypsometry_earth=true hypsometry_ii=true hypsometry_il=true hypsometry_climate=false tect.orogen_relief=true tect.plates=36 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=8.0 zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (616,552) water land elev_m 8357.23267539034 T -24.746057510376 biome ice slope 0.18540745308887
+  low  cell (1768,184) water land elev_m 920.228488974146 T -1.53066945075989 biome tundra slope 0.0
+  LODDIAG zoom 1.545 px/cell 0.7168 level_for_zoom 3 lod_max_level 16 tier_max 16 levels_present {  }
+  frame 810621_40075_base_fit zoom 1.545 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  LODDIAG zoom 6.181 px/cell 2.8672 level_for_zoom 5 lod_max_level 16 tier_max 16 levels_present { "5": 54, "4": 20, "6": 100 }
+  frame 810621_40075_base_k4 zoom 6.181 lod pending 0 backlog 0 tiles 174 after 3.0 s
+  LODDIAG zoom 24.724 px/cell 11.4688 level_for_zoom 7 lod_max_level 16 tier_max 16 levels_present { "6": 20, "7": 63, "8": 201 }
+  frame 810621_40075_base_k16 zoom 24.724 lod pending 0 backlog 0 tiles 284 after 3.0 s
+  LODDIAG zoom 98.897 px/cell 45.8750 level_for_zoom 9 lod_max_level 16 tier_max 16 levels_present { "8": 20, "9": 54, "10": 204 }
+  frame 810621_40075_base_k64 zoom 98.897 lod pending 0 backlog 0 tiles 278 after 3.0 s
+  LODDIAG zoom 6.181 px/cell 2.8672 level_for_zoom 5 lod_max_level 16 tier_max 16 levels_present { "4": 20, "5": 54, "6": 105 }
+  frame 810621_40075_base_low_k4 zoom 6.181 lod pending 0 backlog 0 tiles 179 after 3.0 s
+  LODDIAG zoom 24.724 px/cell 11.4688 level_for_zoom 7 lod_max_level 16 tier_max 16 levels_present { "6": 20, "7": 63 }
+  frame 810621_40075_base_low_k16 zoom 24.724 lod pending 0 backlog 0 tiles 83 after 3.0 s
+  LODDIAG zoom 60.574 px/cell 28.0984 level_for_zoom 8 lod_max_level 16 tier_max 16 levels_present { "7": 12, "8": 48 }
+  frame 810621_40075_base_w_low_k39 zoom 60.574 lod pending 0 backlog 0 tiles 60 after 3.0 s
+  LODDIAG zoom 98.897 px/cell 45.8750 level_for_zoom 9 lod_max_level 16 tier_max 16 levels_present { "8": 20, "9": 54 }
+  frame 810621_40075_base_low_k64 zoom 98.897 lod pending 0 backlog 0 tiles 74 after 3.0 s
+JOB seed 810621 km 800 grid 2048x1311
+  generated in 20.7 s
+WORLD 810621_800_base: world=false sea_level=0.42 peak_m=5912.33517489686 peak_auto=true peak_earth=true hypsometry_earth=true hypsometry_ii=true hypsometry_il=true hypsometry_climate=false tect.orogen_relief=true tect.plates=14 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=8.0 zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (840,776) water land elev_m 7686.03598012367 T -25.2682514190674 biome ice slope 0.0
+  low  cell (1032,1064) water land elev_m 1296.98952212428 T 20.1816749572754 biome desert slope 0.00008911970799
+  LODDIAG zoom 1.207 px/cell 0.5599 level_for_zoom 2 lod_max_level 10 tier_max 10 levels_present {  }
+  frame 810621_800_base_fit zoom 1.207 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  LODDIAG zoom 4.828 px/cell 2.2395 level_for_zoom 4 lod_max_level 10 tier_max 10 levels_present { "4": 25, "3": 9, "5": 72 }
+  frame 810621_800_base_k4 zoom 4.828 lod pending 0 backlog 0 tiles 106 after 3.0 s
+  LODDIAG zoom 19.312 px/cell 8.9580 level_for_zoom 6 lod_max_level 10 tier_max 10 levels_present { "5": 6, "6": 20, "7": 63 }
+  frame 810621_800_base_k16 zoom 19.312 lod pending 0 backlog 0 tiles 89 after 3.0 s
+  LODDIAG zoom 77.247 px/cell 35.8322 level_for_zoom 8 lod_max_level 10 tier_max 10 levels_present { "7": 9, "8": 20, "9": 60 }
+  frame 810621_800_base_k64 zoom 77.247 lod pending 0 backlog 0 tiles 89 after 3.0 s
+  LODDIAG zoom 4.828 px/cell 2.2395 level_for_zoom 4 lod_max_level 10 tier_max 10 levels_present { "3": 6, "4": 20, "5": 70 }
+  frame 810621_800_base_low_k4 zoom 4.828 lod pending 0 backlog 0 tiles 96 after 3.0 s
+  LODDIAG zoom 19.312 px/cell 8.9580 level_for_zoom 6 lod_max_level 10 tier_max 10 levels_present { "5": 6, "6": 20, "7": 47 }
+  frame 810621_800_base_low_k16 zoom 19.312 lod pending 0 backlog 0 tiles 73 after 3.0 s
+  LODDIAG zoom 77.247 px/cell 35.8322 level_for_zoom 8 lod_max_level 10 tier_max 10 levels_present { "7": 9, "8": 20, "9": 60 }
+  frame 810621_800_base_low_k64 zoom 77.247 lod pending 0 backlog 0 tiles 89 after 3.0 s
+ok  done

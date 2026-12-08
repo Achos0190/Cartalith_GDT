@@ -1,0 +1,18 @@
+lock waited 406 s
+completed 
+ok  shell up, welcome passed: true
+JOB seed 810621 km 40075 grid 2048x1024
+  generated in 21.8 s
+ARM a:zoom_detail_floor_km:0.02: appearance zoom_detail_floor_km 0.002 -> 0.02 (recognised 1)
+WORLD 810621_40075_a-zoom_detail_floor_km-0_02: world=true sea_level=0.42 peak_m=8327.03868543756 peak_auto=true peak_earth=true hypsometry_earth=true hypsometry_ii=true hypsometry_il=true hypsometry_climate=false tect.orogen_relief=true tect.plates=36 passes.glacial=true passes.glacial_snowline=0.65 geology_model=true geology_processes=false use_gpu=true climate.equator_temp=30.0 climate.pole_temp=-25.0 climate.lapse_rate=6.5 climate_ecotone_c=8.0 zoom_detail_km=2.0 toon_strength=0.0 exag=3.4 land_grain_warp=1.0 local_contrast=0.55
+  peak cell (616,552) water land elev_m 8357.23267539034 T -24.746057510376 biome ice slope 0.18540745308887
+  low  cell (1768,184) water land elev_m 920.228488974146 T -1.53066945075989 biome tundra slope 0.0
+  frame 810621_40075_a-zoom_detail_floor_km-0_02_fit zoom 1.545 lod pending 0 backlog 0 tiles 0 after 3.0 s
+  frame 810621_40075_a-zoom_detail_floor_km-0_02_k4 zoom 6.181 lod pending 0 backlog 0 tiles 154 after 3.5 s
+  frame 810621_40075_a-zoom_detail_floor_km-0_02_k16 zoom 24.724 lod pending 0 backlog 0 tiles 264 after 4.0 s
+  frame 810621_40075_a-zoom_detail_floor_km-0_02_k64 zoom 98.897 lod pending 0 backlog 0 tiles 258 after 4.0 s
+  frame 810621_40075_a-zoom_detail_floor_km-0_02_low_k4 zoom 6.181 lod pending 0 backlog 0 tiles 159 after 3.0 s
+  frame 810621_40075_a-zoom_detail_floor_km-0_02_low_k16 zoom 24.724 lod pending 0 backlog 0 tiles 63 after 3.0 s
+  frame 810621_40075_a-zoom_detail_floor_km-0_02_w_low_k39 zoom 60.574 lod pending 0 backlog 0 tiles 48 after 3.0 s
+  frame 810621_40075_a-zoom_detail_floor_km-0_02_low_k64 zoom 98.897 lod pending 0 backlog 0 tiles 54 after 3.0 s
+ok  done

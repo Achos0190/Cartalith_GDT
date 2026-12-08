@@ -1,0 +1,22 @@
+diff --git a/cartalith-native/crates/cartalith-godot/src/render.rs b/cartalith-native/crates/cartalith-godot/src/render.rs
+index 63f186c2..ccffbf94 100644
+--- a/cartalith-native/crates/cartalith-godot/src/render.rs
++++ b/cartalith-native/crates/cartalith-godot/src/render.rs
+@@ -14032,7 +14032,7 @@ pub fn zoom_detail_km_law(map_width_km: Option<f64>, gw: usize, strength: f64, s
+     match map_width_km {
+         Some(w) if strength > 0.0 && w.is_finite() && w > 0.0 && gw > 0 => Some(KmZoomDetail {
+             km_per_cell: cartalith_spatial::cell_km(w, gw),
+-            octave_gain: ZOOM_DETAIL_KM_OCTAVE_GAIN,
++            octave_gain: std::env::var("JQ3_H").ok().and_then(|s| s.parse::<f64>().ok()).map_or(ZOOM_DETAIL_KM_OCTAVE_GAIN, |h| (-h).exp2()),
+             strength,
+             relief_gain: ZOOM_DETAIL_KM_RELIEF_GAIN,
+             // Planet look item 2: the larger of the per-cell floor and the per-kilometre one
+@@ -14042,7 +14042,7 @@ pub fn zoom_detail_km_law(map_width_km: Option<f64>, gw: usize, strength: f64, s
+             nyquist_margin: ZOOM_DETAIL_KM_NYQUIST_MARGIN,
+             // A sea level at or above 1 leaves no land range: no cap rather
+             // than a zero one (a zero cap is "none" to `soft_cap` anyway).
+-            cap: if sea < 1.0 { ZOOM_DETAIL_KM_CAP_FRAC * (1.0 - sea) } else { f64::INFINITY },
++            cap: if sea < 1.0 { std::env::var("JQ3_CAP").ok().and_then(|s| s.parse::<f64>().ok()).unwrap_or(ZOOM_DETAIL_KM_CAP_FRAC) * (1.0 - sea) } else { f64::INFINITY },
+         }),
+         _ => None,
+     }
