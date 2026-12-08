@@ -2899,3 +2899,7 @@ Owner answers. (1) **The done log**: `archive/OUTSTANDING_DONE_LOG.md` stays whe
 ## Ruling JU: the planet look keeps the detail cap at 0.1 (owner, 2026-12-08)
 
 Owner, after the six-arm side-by-sides (`cartalith-native/docs/evidence/planet-look-jq3-2026-12-08/`): *"Keep at 0.1"*. `ZOOM_DETAIL_KM_CAP_FRAC` stays 0.1 and `H` stays 1; arm B (cap 0.25 on coarse maps) is not built. Closes the Planet look row's item (a). The jump-entry finding that shrank the measured gap is fixed separately (`91bdb7af`).
+
+## Ruling JV: towns and multi-ridge belts deferred; the PDF print sheet is next, from an existing Rust crate (owner, 2026-12-08)
+
+Owner: *"Defer towns for a later moment. Prioritise the pdf export and find a rust implementation on github. Same for the multiridge, we can do that in another session."* (1) Every Towns and urban layout row is **deferred** to a later session (the markers-vs-market build was stopped before it committed). (2) **Multi-ridge orogenic belts** are deferred to another session. (3) **The PDF print sheet is the priority**: survey existing Rust PDF implementations on GitHub (licence, maintenance, raster image support, page size in mm, text and fonts, vector drawing, size), pick one, and build step one (a raster-page PDF with title block, scale bar and legend, `RUSTGIS_STUDY.md` §3 row 10) on it rather than writing a PDF writer.
