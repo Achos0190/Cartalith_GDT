@@ -110,14 +110,25 @@ impl WorldGen {
     #[func]
     fn river_name_rows(&self) -> Array<VarDictionary> {
         let Some(b) = self.labels.as_ref() else { return Array::new() };
-        b.river_names()
-            .map(|(key, lb, hidden, edited)| {
+        let place = b.style.kind_place(crate::label_bridge::LabelKind::River);
+        b.rivers
+            .iter()
+            .map(|(_, base)| {
+                let key = crate::label_bridge::auto_key(base);
+                let (lb, hidden, edited) = match b.overrides.get(&key) {
+                    Some(o) => (&o.label, o.hidden, true),
+                    None => (base, false, false),
+                };
                 let mut d = VarDictionary::new();
                 d.set("key", key.as_str());
                 d.set("text", lb.name.as_str());
                 d.set("size", lb.size);
                 d.set("hidden", hidden);
                 d.set("edited", edited);
+                // LM-3 and LM-6 (`LABEL_MANAGER_SCOPE.md`): the river category's style (`font`, `color`, `size`, `halo_em`,
+                // `tracking_em`, `italic`, the cased `text`) and its line offset and other-places choice, each only when set.
+                super::style_api::put_row_style(&mut d, &b.row_style(crate::label_bridge::LabelKind::River, lb, Some(base)), &lb.name);
+                super::style_api::put_row_place(&mut d, &place, crate::label_bridge::LabelKind::River);
                 d
             })
             .collect()

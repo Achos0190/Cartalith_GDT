@@ -98,11 +98,16 @@ impl AnnoStore {
     }
 }
 
+/// The labels store's style half (`AnnoSnap::Labels`' third member): the Label manager's style store and the class slots.
+pub type LabelStyleSnap = (crate::label_bridge::style::LabelStyleStore, [cartalith_civ::labels::LabelTypography; 5]);
+
 /// A whole store, cloned.
 #[derive(Debug, Clone, PartialEq)]
 pub enum AnnoSnap {
-    /// The hand-placed labels, and the user's edits over generated ones (F3: `LabelBridge::overrides`).
-    Labels(Vec<MapLabel>, BTreeMap<String, crate::label_bridge::AutoOverride>),
+    /// The hand-placed labels, the user's edits over generated ones (F3: `LabelBridge::overrides`), and (Ruling JK,
+    /// `LABEL_MANAGER_SCOPE.md` LM-3) the Label manager's style store with the five class slots it shares with the CARTO
+    /// dock (`LabelBridge::style`, `LabelBridge::typography`), so a style, placement or lock change is one undo step too.
+    Labels(Vec<MapLabel>, BTreeMap<String, crate::label_bridge::AutoOverride>, Box<LabelStyleSnap>),
     /// The placed icons.
     Icons(Vec<ManualIcon>),
     /// Landmark key to the user's name for it.
@@ -130,7 +135,7 @@ impl AnnoSnap {
     /// later indices shifted, which is what the shell must be told.
     pub fn len(&self) -> usize {
         match self {
-            AnnoSnap::Labels(v, _) => v.len(),
+            AnnoSnap::Labels(v, ..) => v.len(),
             AnnoSnap::Icons(v) => v.len(),
             AnnoSnap::Names(m) => m.len(),
             AnnoSnap::Pois(v) => v.len(),
@@ -611,7 +616,8 @@ mod tests {
         assert_eq!(u.len(), 0);
         let mut v = AnnoUndo::new();
         v.push(entry(1, AnnoStore::Names, names(&[]), names(&[("a", "A")]), None));
-        v.push(entry(2, AnnoStore::Labels, AnnoSnap::Labels(vec![], Default::default()), AnnoSnap::Labels(vec![], Default::default()), None));
+        let snap = || AnnoSnap::Labels(vec![], Default::default(), Box::new((Default::default(), cartalith_civ::labels::LABEL_TYPOGRAPHY_DEFAULTS)));
+        v.push(entry(2, AnnoStore::Labels, snap(), snap(), None));
         let live = v.live_seqs(&|s| s.store() == AnnoStore::Labels);
         v.retain_seqs(&live);
         assert_eq!(v.len(), 1);

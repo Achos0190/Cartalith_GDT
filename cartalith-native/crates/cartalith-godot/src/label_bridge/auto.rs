@@ -44,6 +44,7 @@ impl WorldGen {
     #[func]
     fn settlement_name_rows(&self) -> Array<VarDictionary> {
         let Some(b) = self.labels.as_ref() else { return Array::new() };
+        let place = b.style.kind_place(label_bridge::LabelKind::Settlement);
         b.pin_names()
             .map(|(tid, key, lb, hidden, edited, base)| {
                 let mut d = row(&key, lb, hidden, edited);
@@ -51,6 +52,22 @@ impl WorldGen {
                 d.set("anchor_x", base.x);
                 d.set("anchor_y", base.y);
                 d.set("base_text", base.name.as_str());
+                // LM-3 (scope 4.4): the settlement category's style for the name the pin draws. Its size is the pin's own
+                // (from the pin's radius) unless the user resized the name, so a style size travels as `style_size`, not
+                // `size`, which the pin reads only for a resize; every other key only when a tier sets it.
+                let mut rs = b.row_style(label_bridge::LabelKind::Settlement, lb, Some(base));
+                if let Some(sz) = rs.size.take() {
+                    d.set("style_size", sz);
+                }
+                super::style_api::put_row_style(&mut d, &rs, &lb.name);
+                // LM-5: a fixed grid place, and a lock (the name stands where it stood when the category was locked, the
+                // pin's rule for a name the user moved).
+                super::style_api::put_row_place(&mut d, &place, label_bridge::LabelKind::Settlement);
+                if let Some(&(x, y)) = b.style.locks.get(&key) {
+                    d.set("x", x);
+                    d.set("y", y);
+                    d.set("locked", true);
+                }
                 d
             })
             .collect()

@@ -57,6 +57,10 @@ impl WorldGen {
         let mut ys = PackedFloat64Array::new();
         let mut flags = PackedByteArray::new();
         let mut faction = PackedInt32Array::new();
+        // Q12 (the LM-2 leftover D9): the generator's within-class rank (`MapLabel::weight`: a settlement's population, a
+        // continent's or lake's area, a landmark's importance), for the list's "sort by weight" choice. Read off the base
+        // row, so an edit does not move it; a hand label's is 0, meaningless and never compared across classes.
+        let mut weight = PackedFloat64Array::new();
         if let Some(b) = self.labels.as_ref() {
             let (gw, gh) = (self.gw.max(0) as usize, self.gh.max(0) as usize);
             let territory: &[i32] = self.civ.as_ref().map_or(&[][..], |c| c.territory.as_slice());
@@ -83,13 +87,14 @@ impl WorldGen {
                 ys.push(row.label.y);
                 flags.push(bits);
                 faction.push(f.unwrap_or(-1));
+                weight.push(row.base.weight);
             }
         }
         let kind_keys: PackedStringArray = LabelKind::ALL.iter().map(|k| GString::from(k.key())).collect();
         let count = keys.len() as i64;
         vdict! {
             "keys" => &keys, "kind" => &kind, "text" => &text, "x" => &xs, "y" => &ys, "flags" => &flags,
-            "faction" => &faction, "kind_keys" => &kind_keys, "count" => count,
+            "faction" => &faction, "weight" => &weight, "kind_keys" => &kind_keys, "count" => count,
         }
     }
 

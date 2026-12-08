@@ -1,0 +1,18 @@
+completed 
+DUMP ppc=0.00 cull=true total=143 ok=true classes={ "continental": 1, "region": 7, "settlement": 134, "landmark": 1 }
+DUMP ppc=0.30 cull=true total=22 ok=true classes={ "continental": 1, "region": 5, "settlement": 15, "landmark": 1 }
+DUMP ppc=0.60 cull=true total=60 ok=true classes={ "continental": 1, "region": 7, "settlement": 51, "landmark": 1 }
+DUMP ppc=1.00 cull=true total=118 ok=true classes={ "continental": 1, "region": 7, "settlement": 109, "landmark": 1 }
+DUMP ppc=1.30 cull=true total=147 ok=true classes={ "continental": 1, "region": 7, "settlement": 138, "landmark": 1 }
+DUMP ppc=1.67 cull=true total=149 ok=true classes={ "continental": 1, "region": 7, "settlement": 140, "landmark": 1 }
+DUMP ppc=2.00 cull=true total=140 ok=true classes={ "continental": 1, "region": 7, "settlement": 131, "landmark": 1 }
+DUMP ppc=4.00 cull=true total=140 ok=true classes={ "continental": 1, "region": 7, "settlement": 131, "landmark": 1 }
+DUMP ppc=0.00 cull=false total=252 ok=true classes={ "continental": 1, "region": 7, "settlement": 241, "water": 2, "landmark": 1 }
+DUMP ppc=0.30 cull=false total=252 ok=true classes={ "continental": 1, "region": 7, "settlement": 241, "water": 2, "landmark": 1 }
+DUMP ppc=0.60 cull=false total=252 ok=true classes={ "continental": 1, "region": 7, "settlement": 241, "water": 2, "landmark": 1 }
+DUMP ppc=1.00 cull=false total=252 ok=true classes={ "continental": 1, "region": 7, "settlement": 241, "water": 2, "landmark": 1 }
+DUMP ppc=1.30 cull=false total=252 ok=true classes={ "continental": 1, "region": 7, "settlement": 241, "water": 2, "landmark": 1 }
+DUMP ppc=1.67 cull=false total=252 ok=true classes={ "continental": 1, "region": 7, "settlement": 241, "water": 2, "landmark": 1 }
+DUMP ppc=2.00 cull=false total=252 ok=true classes={ "continental": 1, "region": 7, "settlement": 241, "water": 2, "landmark": 1 }
+DUMP ppc=4.00 cull=false total=252 ok=true classes={ "continental": 1, "region": 7, "settlement": 241, "water": 2, "landmark": 1 }
+dump done

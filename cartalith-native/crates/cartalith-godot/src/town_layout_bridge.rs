@@ -639,7 +639,7 @@ impl WorldGen {
                     }
                 }
             }
-            (AnnoSnap::Labels(a, _), AnnoSnap::Labels(b, _)) => {
+            (AnnoSnap::Labels(a, ..), AnnoSnap::Labels(b, ..)) => {
                 placed.extend(b.iter().filter(|l| !a.iter().any(|q| q.x == l.x && q.y == l.y)).map(|l| (None, l.x, l.y)));
             }
             (AnnoSnap::Icons(a), AnnoSnap::Icons(b)) => {

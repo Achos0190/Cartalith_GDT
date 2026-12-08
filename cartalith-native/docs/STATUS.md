@@ -596,6 +596,26 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   after with nothing selected; the old save's `annotations/labels.json` re-saves byte-identical (288 bytes); workspace
   tests 10 358 passed, 0 failed. Leftovers are in `OUTSTANDING_WORK.md`. Evidence:
   `docs/evidence/label-manager-fix-2026-12-07/README.md`.
+  **LM-3 to LM-6 (Rulings JK and JL, built 2026-12-08).** *Style (LM-3):* global and per-category font (Default, IBM Plex
+  Mono, Fira Code, Fira Sans, Cinzel), size, colour, halo, case, spacing and italic in the window's Style column
+  (`label_bridge/style.rs` `LabelStyleStore`, `label_bridge/style_api.rs` `label_style_set`/`label_style_reset`);
+  precedence own edit, category, global, the range default, class slot; a class category's size, halo and spacing are the
+  CARTO dock's typography slots (one source, Q4); a slider drag is one undo step; saved as the `style` member of
+  `annotations/labels.json` only when something is set. Ruling JL: mountain ranges draw at 16 px in spaced capitals with
+  a halo by default (`style::range_default`). *Forms (LM-4):* Labels and Style tabs on the tablet (not modal), the phone
+  and a desktop narrower than the three-column window (UI scale 1.5); on the phone an action line under the list and a
+  wrapping list head and bulk bar (a selected row had widened the window off the screen). *Placement (LM-5):* a 3 x 3
+  grid plus Automatic for landmark and settlement names (the chosen place first, Automatic's order as the fallback) and
+  Lock, which records where each name of the category is drawn and keeps it there. *Lines (LM-6):* an offset in em and
+  "Try other places along the line" for river, lake and range names (`cartalith_civ::labels::line_label_layouts`). Also
+  A-Z / Weight sorting and keyboard navigation in the list (LM-2's Q12/D9 and D10). Checked windowed with real input by
+  `tools/lm36_drive.gd`: desktop 37, UI scale 1.5 with text 150 % 41, tablet 41, phone 450 x 975 46, phone 393 x 852 46
+  checks, 0 failing, frames opened; 12 Rust mutants and 37 of 39 shell mutants turn their check red. The two survivors:
+  L4 (a regenerate of the same world leaves region names in place, so the shell's use of a lock is not proven; the lock
+  records are, by a Rust test) and F3 (the phone verbs reach 44 dp from the theme alone). With no style the line-label and cull digests equal the base once JL's range
+  default is off (with it on, only the range names change, as ruled); an old save's `labels.json` re-saves
+  byte-identical (288 bytes); workspace tests 10 444 passed, 0 failed. Leftovers are in `OUTSTANDING_WORK.md`. Evidence:
+  `docs/evidence/label-manager-lm3-lm6-2026-12-08/README.md`.
 - **Lake names along their long axis, ridge names along their crest (the rest of Ruling IT item 2 and Ruling IU item 9,
   2026-12-06; same switch, `labels_follow_lines`).** A generated lake name is laid glyph by glyph along its lake's
   centre line: one-cell slices across the principal axis of the drawn lake's cells (the horizontal for a lake rounder

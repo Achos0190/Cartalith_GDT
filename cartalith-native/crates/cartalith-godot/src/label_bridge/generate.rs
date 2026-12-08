@@ -291,9 +291,12 @@ impl WorldGen {
 
         // ---- fold `options` into the retained settings ----
         let mut lake_min_cells = LAKE_LABEL_MIN_CELLS;
-        {
-            let bridge = self.labels.as_mut().expect("checked above");
-            if let Some(t) = options.get("typography").and_then(|v| v.try_to::<VarDictionary>().ok()) {
+        // `LABEL_MANAGER_SCOPE.md` LM-3 (Q4, one source): the class slots are part of the labels undo snapshot now (the
+        // Label manager writes them too), so the dock's dials write them inside one undo step. A push that changes nothing
+        // (every run after a world opens, since the dock re-reads the slots then) records no step.
+        if let Some(t) = options.get("typography").and_then(|v| v.try_to::<VarDictionary>().ok()) {
+            self.anno_scope(crate::annotation_undo::AnnoStore::Labels, "Label role dials".to_string(), None, None, |s| {
+                let bridge = s.labels.as_mut().expect("checked above");
                 for class in LABEL_CLASSES {
                     let Some(row) = t.get(class.key()).and_then(|v| v.try_to::<VarDictionary>().ok()) else {
                         continue;
@@ -305,7 +308,10 @@ impl WorldGen {
                         }
                     }
                 }
-            }
+            });
+        }
+        {
+            let bridge = self.labels.as_mut().expect("checked above");
             if let Some(e) = options.get("enabled").and_then(|v| v.try_to::<VarDictionary>().ok()) {
                 for class in LABEL_CLASSES {
                     if let Some(on) = e.get(class.key()).and_then(|v| v.try_to::<bool>().ok()) {
@@ -350,7 +356,13 @@ impl WorldGen {
         let bridge = self.labels.as_mut().expect("checked above");
         bridge.remember_pins(&candidates, &tids);
         bridge.ranges = ranges.iter().zip(range_lines).map(|(r, line)| ((r.x, r.y), line)).collect();
-        let g = bridge.place(&candidates);
+        bridge.place(&candidates);
+        // LM-5 (scope risk 4): a lock whose label this run no longer holds (renamed, its feature gone) is dropped and
+        // counted, never left to pin a label that does not exist. River names are not lockable, so the run's own rows,
+        // the pin names and the hand labels are every key a lock can name.
+        let live: std::collections::HashSet<String> = bridge.manager_rows().into_iter().map(|r| r.key).collect();
+        let locks_dropped = bridge.style.prune_locks(&live) as i64;
+        let g = bridge.generated.as_ref().expect("placed above");
         let classes: Array<VarDictionary> = g.counts.iter().map(count_dict).collect();
         let total = g.labels.len() as i64;
 
@@ -359,6 +371,7 @@ impl WorldGen {
             "reason" => "",
             "total" => total,
             "elapsed_ms" => t0.elapsed().as_millis() as i64,
+            "locks_dropped" => locks_dropped,
         };
         out.set("classes", &classes);
         out
@@ -415,6 +428,9 @@ impl WorldGen {
         // Ruling JK: a hidden hand label is left out of the order, so a hand row's rank is no longer its `label_list()`
         // index; each hand row carries its index (`index`), in the order `render_order_keyed` yields them.
         let mut hand = bridge.shown_hand_indices();
+        // LM-3 to LM-6: the Label manager's style, placement and locks, put on each row by the one resolver
+        // (`label_bridge/style.rs`); with nothing set every row is exactly as before (Ruling JL's range style aside).
+        let ranges = bridge.range_keys();
         bridge
             .render_order_keyed()
             .map(|(key, lb, generated)| {
@@ -426,6 +442,10 @@ impl WorldGen {
                 d.set("tracking_em", tracking_em);
                 d.set("italic", t.italic);
                 d.set("generated", generated);
+                let kind = match &key {
+                    Some(k) => bridge.kind_of_generated_key(k, lb.class, &ranges),
+                    None => super::LabelKind::Hand,
+                };
                 // The generated row's identity (`auto_key`), so the shell names its live-culled rows to `auto_label_hit`.
                 if let Some(k) = key {
                     // `edited`: the user has changed this generated label (an override exists), so the shell's live cull
@@ -433,8 +453,22 @@ impl WorldGen {
                     // vanished under a heavier one after reopening).
                     d.set("edited", bridge.overrides.contains_key(&k));
                     d.set("key", k.as_str());
+                    let rs = bridge.row_style(kind, lb, Some(bridge.auto_base(&k).unwrap_or(lb)));
+                    super::style_api::put_row_style(&mut d, &rs, &lb.name);
+                    // LM-5: a locked row stands where it stood when its category was locked, placed as by hand.
+                    if let Some(&(x, y)) = bridge.style.locks.get(&k) {
+                        d.set("x", x);
+                        d.set("y", y);
+                        d.set("locked", true);
+                    }
+                    super::style_api::put_row_place(&mut d, &bridge.style.kind_place(kind), kind);
+                    // The Label manager's category (a range is a landmark-class row at a range anchor), for the shell's lock
+                    // and placement reads and the probes; carried, never drawn.
+                    d.set("kind", kind.key());
                 } else if let Some(i) = hand.next() {
                     d.set("index", i as i64);
+                    let rs = bridge.row_style(kind, lb, None);
+                    super::style_api::put_row_style(&mut d, &rs, &lb.name);
                 }
                 d
             })

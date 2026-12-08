@@ -572,6 +572,8 @@ func _build() -> void:
 	_register_tools()
 	bridge.generation_finished.connect(func(ok: bool): if ok: _on_world_changed())
 	bridge.world_loaded.connect(_on_world_changed)
+	## LM-3 (Q4, one source): the class slots the Label manager writes (and an undo of one) show on these dials too.
+	bridge.annotations_edited.connect(_reload_label_class_specs)
 	## Ruling IF: a place renamed in the place editor moves its name row to a new key (`WorldGen.sync_pin_name`). The
 	## list re-reads (the edited name shows its new text), and the form lets go of a selected key the rename retired
 	## (`_build_auto_edit_form` clears `_auto_sel` for a key the engine no longer holds), so it never edits nothing.
@@ -1534,6 +1536,9 @@ func _regenerate_labels_when_ready() -> void:
 		waits += 1
 		if waits >= 100 and waits % 20 == 0:
 			bridge.gen_log("labels still waiting for the markers' table after %d s" % [waits / 20])
+	## LM-3 (Q4): the world's own saved class dials, read before the run pushes the dials back as its typography, so an
+	## opened world keeps its sizes rather than taking the last world's.
+	_reload_label_class_specs()
 	_regenerate_labels()
 
 ## Re-read every layer checkbox from `app.viewport.layer_visible()` -- the
@@ -3029,9 +3034,9 @@ const LABEL_NEW_SIZE_MODE := "zoom"
 ## `""` is `set_font`'s own "reset to default" sentinel (`label_bridge.rs`);
 ## it round-trips as `"Georgia, serif"` (`font_or_default()`), which is why a
 ## label loaded from disk still resolves to index 0 below rather than -1.
-const LABEL_FONT_CHOICE_LABELS := ["Default", "IBM Plex Mono", "Fira Code"]
+const LABEL_FONT_CHOICE_LABELS := ["Default", "IBM Plex Mono", "Fira Code", "Fira Sans", "Cinzel"]
 ## The exact font values written by the per-label font picker, parallel to `LABEL_FONT_CHOICE_LABELS`; `""` is `set_font`'s reset-to-default sentinel.
-const LABEL_FONT_CHOICE_VALUES := ["", "IBM Plex Mono", "Fira Code"]
+const LABEL_FONT_CHOICE_VALUES := ["", "IBM Plex Mono", "Fira Code", "Fira Sans", "Cinzel"]
 
 ## The practical default this panel seeds `_label_role_size_mode` with,
 ## per class, rather than `LABEL_NEW_SIZE_MODE` uniformly. Owner-approved,
@@ -3162,6 +3167,24 @@ func _label_class_specs_from_engine() -> Array:
 		return {"key": c["id"], "label": c["label"], "size": c["size"],
 			"halo": c["halo"], "tracking": c["track"], "italic": c["id"] == "water",
 			"ink": c["swatch"]})
+
+## `LABEL_MANAGER_SCOPE.md` LM-3 (Q4 at its default: one source). Re-reads the five class slots' size, halo and spacing from
+## the engine's live table into `_label_class_specs` and re-syncs the dials, so the dock shows what the world holds: the
+## world's saved dials after an open, the Label manager's writes, an undo of either. Nothing else in a spec moves; the run
+## that follows pushes these same values back, which records no undo step since nothing changed. Never writes the engine.
+func _reload_label_class_specs() -> void:
+	var rows: Array = bridge.label_class_table().get("classes", [])
+	var moved := false
+	for row: Dictionary in rows:
+		for spec: Dictionary in _label_class_specs:
+			if String(spec.get("key", "")) != String(row.get("key", "")):
+				continue
+			for f in ["size", "halo", "tracking"]:
+				if row.has(f) and float(spec.get(f, 0.0)) != float(row[f]):
+					spec[f] = float(row[f])
+					moved = true
+	if moved:
+		_sync_label_class()
 
 ## `parts.js:363`'s own compact notation, rebuilt from the live numbers rather
 ## than carried as a frozen string -- a dial the user moved has to show in the
@@ -3502,12 +3525,13 @@ func _build_label_classes(parent: Control) -> void:
 	## typography record only carries size/halo/tracking/italic/ink, and the
 	## per-label font choice lives on the label's own edit form
 	## (`map_overlay.gd::_label_font_for()`), not here.
-	_dead_text_row(defaults, "Font family",
-		"There is no role-level default for this yet. Set a font for an individual label on its own edit form below.")
+	## LM-3: a category's font, colour, case and italic live in the Label manager's Style (per world, one resolver in Rust);
+	## the two dead rows that stood here are its pointer now. Weight stays dead: no field holds one.
+	var to_style := DccWidgets.action(defaults, "Font, colour and case: Label manager",
+		func() -> void: app.open_label_manager("style"))
+	to_style.tooltip_text = "Opens the Label manager on its Style column, where each label category (and all labels) takes a font, colour, case, size, halo and spacing."
 	_dead_text_row(defaults, "Weight",
-		"The same two gaps: no weight field on LabelTypography or MapLabel, and every loaded face this picker offers has no weight axis to select from.")
-	_dead_text_row(defaults, "Case",
-		"Nothing records a case rule and nothing applies one -- the string goes from MapLabel.name to draw_string untouched.")
+		"No weight field on LabelTypography or MapLabel, and every loaded face this picker offers has no weight axis to select from.")
 	_sync_label_class()
 
 

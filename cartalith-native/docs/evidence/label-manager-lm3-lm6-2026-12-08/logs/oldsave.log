@@ -1,0 +1,11 @@
+completed 
+ok    O1 the old save opens  -- C:/cw/lm36_scratch/old_copy.ctl
+ok    O2 the Records menu opens the Label manager on it
+ok    O3 a generated row to hide and show  -- ["continental", "settlement", "deep", "lake"]
+ok    O4 Hide pressed on 'Eshtamshallows'
+ok    O5 the row is hidden, and edited while hidden  -- flags 3
+ok    O6 Show pressed
+ok    O7 the row's flags are what they were before the Hide  -- 0 -> 0
+ok    O8 a scratch save folder is given
+ok    O9 the world re-saved to the scratch folder  -- C:/cw/lm36_scratch/save_old/old_resaved.ctl
+RESULT oldsave checks=9 fails=0

@@ -1,0 +1,7 @@
+completed 
+ok    a world exists  -- (2048, 1311)
+ok    O1 Records > Label manager opens it
+ok    L3 Lock records the drawn region names  -- locked 6
+ok    L4 after a regenerate every locked region name is where it was locked  -- 6 of 6
+ok    L5 Unlock clears the records and the category's lock
+RESULT desktop checks=5 fails=0

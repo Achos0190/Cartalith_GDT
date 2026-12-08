@@ -789,8 +789,28 @@ func _label_font_for(lb: Dictionary) -> Font:
 			return DccTheme.FONT_MONO
 		"Fira Code":
 			return FONT_CODE
+		"Fira Sans":
+			return FONT_FIRA_SANS
+		"Cinzel":
+			return _cinzel_label_font()
 		_:
 			return get_theme_default_font()
+
+## `LABEL_MANAGER_SCOPE.md` LM-3 (Q5 at its default): the two bundled faces the Label manager's style offers beside the two
+## above. Fira Sans Regular is the shell's own UI face (`dcc_theme.gd`, SIL OFL 1.1, `fonts/FiraSans-OFL.txt`); Cinzel is the
+## variable serif the town-plan title already bundles (`urban_layout_look.gd`, `fonts/Cinzel-OFL.txt`), set here at its
+## regular weight (400, the face's default instance) with Fira Sans behind it for the glyphs it lacks (it is Latin only), so a
+## name never draws a tofu box. Never the OS's fonts: the same faces on Android.
+const FONT_FIRA_SANS := preload("res://fonts/FiraSans-Regular.ttf")
+const FONT_CINZEL := preload("res://fonts/Cinzel-Variable.ttf")
+static var _cinzel_cached: Font = null
+static func _cinzel_label_font() -> Font:
+	if _cinzel_cached == null:
+		var fv := FontVariation.new()
+		fv.base_font = FONT_CINZEL
+		fv.fallbacks = [FONT_FIRA_SANS]
+		_cinzel_cached = fv
+	return _cinzel_cached
 
 ## `drawArcLabel`'s three layout numbers. **`cartalith-civ/src/labels.rs` is
 ## the source of truth for all three** -- `ARC_STRAIGHT_THRESHOLD` (`:179`,
@@ -2310,9 +2330,11 @@ func _ensure_live_label_cull() -> void:
 		## A generated row the user edited (`edited`, `labels_render_list`) is placed like a hand-placed one: moved or resized
 		## on purpose, it must not vanish under a heavier name (owner report 2026-11-28, "changes don't stick"). A renamed or
 		## resized lake or ridge name that was not moved keeps following its line (the rest of Ruling IT item 2).
-		if bool(lb.get("generated", false)) and bool(lb.get("edited", false)) and not _follow_line_for(lb).is_empty():
+		## LM-5: a row of a locked category (`locked`, its place recorded when the user locked it) is placed as an edited one.
+		var by_hand := bool(lb.get("edited", false)) or bool(lb.get("locked", false))
+		if bool(lb.get("generated", false)) and by_hand and not _follow_line_for(lb).is_empty():
 			edited_lines.append(lb)
-		elif not bool(lb.get("generated", false)) or bool(lb.get("edited", false)):
+		elif not bool(lb.get("generated", false)) or by_hand:
 			kept.append(_label_local_box(lb, rect))
 		elif String(lb.get("class", "")) != "settlement":
 			gen.append(lb)
@@ -2368,6 +2390,12 @@ const POINT_LABEL_CLASSES := {"landmark": true}
 ## after Imhof's preference for names right of and above their symbol), recalled and not re-read: a labelled judgement.
 const POINT_LABEL_CANDIDATES := [Vector2(1, -1), Vector2(-1, -1), Vector2(1, 1), Vector2(-1, 1),
 	Vector2(1, 0), Vector2(-1, 0), Vector2(0, -1), Vector2(0, 1)]
+
+## LM-5 (`LABEL_MANAGER_SCOPE.md` 4.5, the ten-place grid): each grid place's signs of the label box's half-size beyond its
+## point, `x` right and `y` down, the centre `c` on the point itself (`style.rs::PLACE_POSITIONS` names the nine; Automatic
+## is no `place` key). The same signs as `POINT_LABEL_CANDIDATES`, so a chosen place is one the automatic order also tries.
+const PLACE_SIGNS := {"tl": Vector2(-1, -1), "t": Vector2(0, -1), "tr": Vector2(1, -1), "l": Vector2(-1, 0), "c": Vector2.ZERO,
+	"r": Vector2(1, 0), "bl": Vector2(-1, 1), "b": Vector2(0, 1), "br": Vector2(1, 1)}
 
 ## How far a candidate's near edge stands from its point, in the label's own heights: a quarter above or below, so the
 ## name reads as the mark's and not as a neighbour's, and three quarters to either side, which clears the mark's own pin
@@ -2536,6 +2564,11 @@ func _place_with_candidates(gen: Array, kept: Array[Rect2], rect: Rect2, edited_
 			var gy := box.size.y * POINT_LABEL_GAP_H
 			for c: Vector2 in POINT_LABEL_CANDIDATES:
 				tries.append(Vector2(c.x * (box.size.x * 0.5 + gx), c.y * (box.size.y * 0.5 + gy)))
+			## LM-5: the category's chosen grid place (`place`, the Label manager's ten-place grid) is tried first; the
+			## automatic order follows it, so a name that cannot take its place still finds one rather than vanishing.
+			var want: Vector2 = PLACE_SIGNS.get(String(lb.get("place", "")), Vector2(INF, INF))
+			if want.x != INF:
+				tries.push_front(Vector2(want.x * (box.size.x * 0.5 + gx), want.y * (box.size.y * 0.5 + gy)) if want != Vector2.ZERO else Vector2.ZERO)
 		var placed := false
 		for off: Vector2 in tries:
 			var b := Rect2(box.position + off, box.size)
@@ -2638,22 +2671,45 @@ func _lay_follow_line(lb: Dictionary, kept: Array[Rect2], rect: Rect2, grid: Dic
 	var pts := PackedVector2Array()
 	for p: Vector2 in fl["points"]:
 		pts.append(_point_to_screen(p, rect))
-	var g: PackedFloat64Array = _river_source.line_label_layout(pts, adv, 0.0)
-	if g.is_empty():
+	## LM-6: the category's line offset (`line_off`, em; 0 = on the line, today's) and "try other places along the line"
+	## (`line_other`: the next places in rank order, each tried until one is free; off = the one best place, today's).
+	var cands := _line_places(pts, adv, lu * font_px * float(lb.get("line_off", 0.0)), bool(lb.get("line_other", false)))
+	if cands.is_empty():
 		return false
 	var own := Vector2(INF, INF)
 	if String(fl.get("kind", "")) == "ridge":
 		own = _cell_to_screen(Vector2(floorf(float(fl["ax"])), floorf(float(fl["ay"]))), rect)
-	var boxes: Array[Rect2] = []
 	var half := lu * font_px * 0.65   ## the glyph's square, `LABEL_BOX_LINE_HEIGHT` 1.3 em tall, as the river names
-	for k in range(0, g.size(), 3):
-		var b := Rect2(g[k] - half, g[k + 1] - half, 2.0 * half, 2.0 * half)
-		if _box_hits_any(b, kept) or _box_hits_grid_except(b, grid, cs, own):
-			return false
-		boxes.append(b)
-	kept.append_array(boxes)
-	lb[LIVE_LINE_KEY] = {"glyphs": g, "boxes": boxes, "font_px": font_px, "lu": lu}
-	return true
+	for g: PackedFloat64Array in cands:
+		var boxes: Array[Rect2] = []
+		var clash := false
+		for k in range(0, g.size(), 3):
+			var b := Rect2(g[k] - half, g[k + 1] - half, 2.0 * half, 2.0 * half)
+			if _box_hits_any(b, kept) or _box_hits_grid_except(b, grid, cs, own):
+				clash = true
+				break
+			boxes.append(b)
+		if clash:
+			continue
+		kept.append_array(boxes)
+		lb[LIVE_LINE_KEY] = {"glyphs": g, "boxes": boxes, "font_px": font_px, "lu": lu}
+		return true
+	return false
+
+## The places a name may take along one stretch `pts` (local px) with glyph advances `adv`, offset `off_px` from the line
+## (positive = above): the one best place (`line_label_layout`, today's rule) or, with `other` on (LM-6, the Label manager's
+## "Try other places along the line"), up to `LINE_OTHER_PLACES` in rank order (`line_label_layouts`), tried by the caller
+## until one is free. Empty when none fits.
+func _line_places(pts: PackedVector2Array, adv: PackedFloat64Array, off_px: float, other: bool) -> Array:
+	if other and _river_source.has_method("line_label_layouts"):
+		return _river_source.line_label_layouts(pts, adv, off_px, LINE_OTHER_PLACES)
+	var g: PackedFloat64Array = _river_source.line_label_layout(pts, adv, off_px)
+	return [] if g.is_empty() else [g]
+
+## LM-6: how many places along one stretch "try other places" offers before giving up: a labelled judgement (scope 4.5
+## names no number). Twelve covers a long river's stretch at the 4-glyph spacing `line_label_layouts` steps by without
+## making the live pass's cost unbounded on a crowded map.
+const LINE_OTHER_PLACES := 12
 
 ## `_box_hits_grid`, skipping the marks whose box holds `own` (a ridge's own landmark mark). Pure.
 func _box_hits_grid_except(box: Rect2, grid: Dictionary, cs: float, own: Vector2) -> bool:
@@ -2693,12 +2749,20 @@ func _place_river_labels(kept: Array[Rect2], rect: Rect2) -> void:
 		var ed: Dictionary = _river_names.get(String(row.get("key", "")), {})
 		if bool(ed.get("hidden", false)):
 			continue
+		## LM-3 / LM-6: the river category's style over the generated row (`river_name_rows` carries each key only when a
+		## tier of the Label manager's style sets it), used to lay and to draw the name.
+		var sty := row
+		for k in ["font", "color", "own_ink", "halo_em", "tracking_em", "italic"]:
+			if ed.has(k):
+				if sty == row:
+					sty = row.duplicate()
+				sty[k] = ed[k]
 		var lb := {"text": String(ed.get("text", row.get("name", ""))), "size": float(ed.get("size", row.get("size", 15.0))),
-			"size_mode": "fixed", "tracking_em": float(row.get("tracking_em", 0.0))}
+			"size_mode": "fixed", "tracking_em": float(sty.get("tracking_em", 0.0))}
 		var text: String = lb["text"]
 		if text.is_empty():
 			continue
-		var font := _label_font_for(row)
+		var font := _label_font_for(sty)
 		var font_px := _label_font_px(lb, rect)
 		var lu := _label_unit(lb)
 		var widths := _glyph_advances(font, text, font_px, font_px * float(lb["tracking_em"]))
@@ -2713,23 +2777,26 @@ func _place_river_labels(kept: Array[Rect2], rect: Rect2) -> void:
 		for st: Array in stretches:
 			if float(st[1]) < need:
 				break
-			var g: PackedFloat64Array = _river_source.line_label_layout(st[0], adv, lu * font_px * RIVER_LABEL_OFFSET_EM)
-			if g.is_empty():
-				continue
-			var boxes: Array[Rect2] = []
-			var half := lu * font_px * 0.65   ## the glyph's square, `LABEL_BOX_LINE_HEIGHT` 1.3 em tall
-			for k in range(0, g.size(), 3):
-				boxes.append(Rect2(g[k] - half, g[k + 1] - half, 2.0 * half, 2.0 * half))
-			var clash := false
-			for b in boxes:
-				if _box_hits_any(b, taken) or (not _live_obstacles.is_empty() and _box_hits_grid(b, _live_obstacles[0], _live_obstacles[1])):
-					clash = true
-					break
-			if clash:
-				continue
-			taken.append_array(boxes)
-			_river_glyphs.append({"row": row, "text": text, "font_px": font_px, "lu": lu, "glyphs": g, "boxes": boxes})
-			break
+			var off_em := float(ed.get("line_off", RIVER_LABEL_OFFSET_EM))
+			var placed := false
+			for g: PackedFloat64Array in _line_places(st[0], adv, lu * font_px * off_em, bool(ed.get("line_other", false))):
+				var boxes: Array[Rect2] = []
+				var half := lu * font_px * 0.65   ## the glyph's square, `LABEL_BOX_LINE_HEIGHT` 1.3 em tall
+				for k in range(0, g.size(), 3):
+					boxes.append(Rect2(g[k] - half, g[k + 1] - half, 2.0 * half, 2.0 * half))
+				var clash := false
+				for b in boxes:
+					if _box_hits_any(b, taken) or (not _live_obstacles.is_empty() and _box_hits_grid(b, _live_obstacles[0], _live_obstacles[1])):
+						clash = true
+						break
+				if clash:
+					continue
+				taken.append_array(boxes)
+				_river_glyphs.append({"row": row, "style": sty, "text": text, "font_px": font_px, "lu": lu, "glyphs": g, "boxes": boxes})
+				placed = true
+				break
+			if placed:
+				break
 
 ## The drawn stretches of one river row that this zoom shows (`ranks` at most `share`; every point when the row has no
 ## ranks), split at its `pieces` and where a step crosses more than half the map (a wrapped world's seam), as
@@ -2775,7 +2842,8 @@ func _draw_river_labels(rect: Rect2) -> void:
 	for e: Dictionary in _river_glyphs:
 		var row: Dictionary = e["row"]
 		## As laid: the generated name, or the Label tool's rename.
-		_draw_glyph_run(row, String(e["text"]), e, label_inks({"color": String(row.get("color", "#6f9fb5")), "generated": true}),
+		var sty: Dictionary = e.get("style", row)
+		_draw_glyph_run(sty, String(e["text"]), e, label_inks({"color": String(sty.get("color", "#6f9fb5")), "generated": true, "own_ink": sty.get("own_ink", false)}),
 			_label_key_selected(String(row.get("key", ""))))
 
 ## Ruling JK item 2 (owner, 2026-12-07: *"make sure every selected label always gets a glow"*): the labels selected on the map,
@@ -4626,7 +4694,9 @@ func _label_inks_preset(lb: Dictionary) -> Array:
 	if not (ink is Color):
 		return [base, LABEL_STROKE_COLOR]
 	var halo: Color = _style_treatment["label_halo"] if _style_treatment.get("label_halo") is Color else LABEL_STROKE_COLOR
-	if bool(lb.get("generated", false)):
+	## LM-3: a colour the user chose in the Label manager's style (`own_ink`, put on the row by the engine's resolver) is
+	## theirs and stands, as a hand label's own colour does; only the class ink a generated row carries is mixed.
+	if bool(lb.get("generated", false)) and not bool(lb.get("own_ink", false)):
 		var m: float = clampf(float(_style_treatment.get("label_mix", 0.75)), 0.0, 1.0)
 		return [Color(lerpf(base.r, ink.r, m), lerpf(base.g, ink.g, m), lerpf(base.b, ink.b, m), base.a), halo]
 	if String(lb["color"]).to_lower() == LABEL_DEFAULT_COLOR_HEX:
@@ -7298,13 +7368,30 @@ func _settlement_plan_step(plan: Dictionary, rect: Rect2, interior: Rect2, step:
 		## `fixed` with a size in screen px, the rule `_apply_generated_size_mode_override` reads as the user's), moved.
 		var nrow := _pin_name_row(s)
 		var moved := false
+		## LM-3: the settlement category's style for this name (`font`, `color`, `halo_em`), each only when set.
+		var nsty := {}
+		var nfont := font
 		if not nrow.is_empty():
 			name = "" if bool(nrow.get("hidden", false)) else String(nrow.get("text", name))
 			if bool(nrow.get("edited", false)) and String(nrow.get("size_mode", "")) == "fixed":
 				label_px = maxi(1, int(round(float(nrow.get("size", label_px)))))
+			else:
+				## LM-3: a style size (`style_size`) or the settlement class slot (`size`, the dock's and the manager's dial)
+				## scales the pin's own size by its ratio to the shipped 13 (`LABEL_TYPOGRAPHY_DEFAULTS`' settlement row),
+				## so the name keeps growing with its pin and an untouched world draws exactly as before.
+				var nominal := float(nrow.get("style_size", nrow.get("size", PIN_NAME_NOMINAL)))
+				if nominal != PIN_NAME_NOMINAL and nominal > 0.0:
+					label_px = maxi(9, int(float(label_px) * nominal / PIN_NAME_NOMINAL))
 			moved = absf(float(nrow.get("x", 0.0)) - float(nrow.get("anchor_x", 0.0))) > 1e-6 				or absf(float(nrow.get("y", 0.0)) - float(nrow.get("anchor_y", 0.0))) > 1e-6
+			## LM-5: a locked name stands where it was recorded, as a moved one does.
+			moved = moved or bool(nrow.get("locked", false))
+			for kk in ["font", "color", "halo_em"]:
+				if nrow.has(kk):
+					nsty[kk] = nrow[kk]
+			if nsty.has("font"):
+				nfont = _label_font_for(nsty)
 		if not name.is_empty():
-			var lw := font.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, label_px).x / k
+			var lw := nfont.get_string_size(name, HORIZONTAL_ALIGNMENT_LEFT, -1, label_px).x / k
 			var lh := float(label_px) * 1.3 / k
 			## The `drop` argument is `isPoi?0:_civTraitDrop(p,sz,lsc)` in
 			## the reference (line 15770) -- see `_trait_drop()` for why
@@ -7321,6 +7408,13 @@ func _settlement_plan_step(plan: Dictionary, rect: Rect2, interior: Rect2, step:
 				cands = _pin_label_candidates(pe["bbox"], sc, lw, lh, _trait_drop(s, radius, sc))
 			else:
 				cands = _settlement_label_candidates(pos, radius, sc, lw, lh, _trait_drop(s, radius, sc))
+			## LM-5: the settlement category's chosen grid place, tried before the automatic four.
+			if not moved and PLACE_SIGNS.has(String(nrow.get("place", ""))):
+				var anchor: Rect2 = pe["bbox"] if pins else Rect2(pos - Vector2(radius, radius), Vector2(radius, radius) * 2.0)
+				var sg: Vector2 = PLACE_SIGNS[String(nrow["place"])]
+				var gap := 2.0 * sc
+				var cc := anchor.get_center() + Vector2(sg.x * (anchor.size.x / 2.0 + gap + lw / 2.0), sg.y * (anchor.size.y / 2.0 + gap + lh / 2.0))
+				cands.push_front(Rect2(cc - Vector2(lw, lh) / 2.0, Vector2(lw, lh)))
 			for box in cands:
 				if placed != null:
 					break
@@ -7343,9 +7437,9 @@ func _settlement_plan_step(plan: Dictionary, rect: Rect2, interior: Rect2, step:
 		if pins:
 			## The pin reserves its own box, so a name placed after it (a lower tier's) steps around it.
 			occupied.append(pe["bbox"])
-			entries.append({"i": i, "pos": pos, "dot": false, "radius": radius, "box": placed, "pin": pe, "name": name, "label_px": label_px})
+			entries.append({"i": i, "pos": pos, "dot": false, "radius": radius, "box": placed, "pin": pe, "name": name, "label_px": label_px, "style": nsty})
 		else:
-			entries.append({"i": i, "pos": pos, "dot": false, "radius": radius, "box": placed, "name": name, "label_px": label_px})
+			entries.append({"i": i, "pos": pos, "dot": false, "radius": radius, "box": placed, "name": name, "label_px": label_px, "style": nsty})
 
 
 ## Drawing chunk `idx` of `count` of the settlement layer: that slice of the
@@ -7511,19 +7605,33 @@ func _draw_settlement_name(e: Dictionary, s: Dictionary, radius: float, sc: floa
 	var name: String = e.get("name", s.get("name", ""))
 	var box: Rect2 = e["box"]
 	var label_px: int = int(e.get("label_px", maxi(9, int((radius + sc) * k))))
+	## LM-3: the settlement category's style the plan carried (`style`: `font`, `color`, `halo_em`), each only when set.
+	var sty: Dictionary = e.get("style", {})
+	if sty.has("font"):
+		font = _label_font_for(sty)
 	var v_center: float = (font.get_ascent(label_px) - font.get_descent(label_px)) / 2.0
 	var draw_pos := Vector2(box.position.x, box.position.y + box.size.y / 2.0) * k + Vector2(0.0, v_center)
 	var outline_w: int = maxi(1, int(2.5 * sc * k))
+	if sty.has("halo_em"):
+		## The halo as a ratio of the shipped settlement halo (1.5 over a 13 nominal size), so 0 is no halo.
+		outline_w = maxi(0, int(round(2.5 * sc * k * float(sty["halo_em"]) / (1.5 / PIN_NAME_NOMINAL))))
 	_crisp_begin()
 	## Ink pair from the preset's treatment -- the shipped cream and outline when
-	## there is none (`settlement_name_inks()`).
+	## there is none (`settlement_name_inks()`); a style colour replaces the fill.
 	var name_inks := settlement_name_inks()
+	if sty.has("color"):
+		name_inks = [Color(String(sty["color"])), name_inks[1]]
 	## Ruling JK item 2: the Label tool's selected settlement name glows (`_pin_name_row`'s key, as `pin_name_key_at` picks it).
 	if _label_key_selected(String(_pin_name_row(s).get("key", ""))):
 		DccTheme.draw_label_glow(_cv, font, draw_pos, name, label_px, outline_w)
-	_cv.draw_string_outline(font, draw_pos, name, HORIZONTAL_ALIGNMENT_LEFT, -1, label_px, outline_w, name_inks[1])
+	if outline_w > 0:
+		_cv.draw_string_outline(font, draw_pos, name, HORIZONTAL_ALIGNMENT_LEFT, -1, label_px, outline_w, name_inks[1])
 	_cv.draw_string(font, draw_pos, name, HORIZONTAL_ALIGNMENT_LEFT, -1, label_px, name_inks[0])
 	_crisp_end()
+
+## LM-3: the settlement class's shipped nominal size (`LABEL_TYPOGRAPHY_DEFAULTS`' settlement row, 13): a pin's name is
+## sized from its pin, and a style or class size scales it by its ratio to this, so 13 is "as the pin sizes it".
+const PIN_NAME_NOMINAL := 13.0
 
 
 ## CM-5 (`MAP_CONTEXT_SCOPE.md` §8.1): the phone's sample pin, drawn as a

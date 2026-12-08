@@ -1,0 +1,54 @@
+completed 
+ok    a world exists  -- (1024, 640), screen (393.0, 852.0)
+ok    O1 Records > Label manager opens it
+ok    T1 Labels and Style tabs are shown
+ok    T2 the window is not modal off the phone (the map stays live)  -- exclusive true
+INFO touch floor 44.0 px, root scale 1.00
+ok    T3 the tabs meet the 44 dp floor on both axes  -- []
+ok    T4 the Style tab shows the style and hides the list
+ok    T5 the placement grid's buttons meet the 44 dp floor  -- []
+ok    T6 nothing in the Style tab runs past the screen's right edge  -- []
+ok    T7 the Labels tab shows the list again
+ok    F1 a tapped row opens its action line
+ok    F2 the rows carry no verbs of their own on the phone
+ok    F3 the action line's verbs meet the 44 dp floor  -- []
+ok    F4 every verb of the action line is on screen  -- []
+ok    F5 with a row selected the window still fits the screen (the Style tab is on it)  -- Style tab ends at 393, screen 393
+ok    J1 every range name is drawn in capitals with tracking and a halo by default (Ruling JL)  -- [["THE IRSSAHBAHRDAHNOASIS RANGE", 0.3, 0.15625], ["THE HOLVNORDVANNSTRAND MOUNTAINS", 0.3, 0.15625]]
+ok    S0 the world has region rows
+ok    S1 Style for: Region chosen with real keys
+ok    S2 Font: Cinzel chosen with real keys
+ok    S3 every region row now carries the Cinzel face  -- ["Cinzel", "Cinzel", "Cinzel", "Cinzel", "Cinzel", "Cinzel", "Cinzel", "Cinzel"]
+ok    S4 the shell's next undo is the font step  -- Style region labels: font
+ok    S5 the drawn region name changed face on the map (pixels in its box)  -- box [P: (201.851, 115.6715), S: (451.3999, 23.3999)] changed px 944
+ok    S6 the size slider moved the region class slot (one source with the dock)  -- 18.0 -> 34.0
+ok    S7 the CARTO dock's region dial reads the same size  -- dock 34.0 engine 34.0
+ok    S8 the region rows are drawn at the new size
+ok    S9 undo gives the font back
+ok    S10 the window follows the undo (Font reads Default)  -- 0
+ok    S11 undo gives the class size back  -- 18.0
+ok    C1 Case: UPPERCASE chosen with real keys
+ok    C2 every lake row is drawn in capitals, its name kept  -- [["LAKE VALARCCASTRA", "Lake Valarccastra"], ["LAKE IMPVALCASTRA", "Lake Impvalcastra"]]
+ok    C3 Reset this scope pressed
+ok    C4 the reset gives the written case back
+ok    P1 the settlement name rows carry the chosen place
+ok    P2 more settlement names stand below-left of their pin than under Automatic  -- 23 of 35 (Automatic: 0 of 35)
+ok    P3 Automatic drops the place
+INFO zoom now 55.499 (goal 55.499)
+ok    R1 the river offset reached the engine rows
+ok    R2 the laid river names moved with the offset  -- 28 names before, 52 after
+INFO R rows 385, names now 52, river_name_rows 385
+INFO R after a drawn frame: names 0
+ok    R3 Try other places reached the engine rows
+ok    R4 with it on, the map has more than one place along a long river to try  -- places 12
+ok    L3 Lock records the drawn region names  -- locked 8
+ok    L4 after a regenerate every locked region name is where it was locked  -- 8 of 8
+ok    L5 Unlock clears the records
+ok    K1 Weight sorts every group heaviest first
+ok    K2 a row to start from
+INFO K focus window <Object#null>, focus owner <Object#null>, anchor at 0
+INFO K after one Down: 1
+ok    K3 Down twice moves the selection two rows on  -- 0 -> 2
+ok    K4 Shift+Up extends the selection
+ok    K5 Home goes to the first row
+RESULT phone checks=46 fails=0

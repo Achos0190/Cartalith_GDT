@@ -28,7 +28,10 @@ ADDON = pathlib.Path(__file__).resolve().parents[1] / "godot-project" / "addons"
 # Window size and user args per form (Ruling GP item 2). The shell decides its form once at boot from these.
 FORMS = {"desktop": ["--resolution", "1600x900"],
          "tablet": ["--resolution", "1700x1000", "--", "--force-touch", "--density=1.0"],
-         "phone": ["--resolution", "450x975", "--", "--force-touch", "--density", "1.094"]}
+         "phone": ["--resolution", "450x975", "--", "--force-touch", "--density", "1.094"],
+         # The playtest skill's phone (393 x 852 at density 1: an iPhone-class 393 dp portrait), beside the 450 x 975
+         # form above. (The 6T's own 1080 x 2340 does not fit this PC's 900 px tall screen, so it is not offered.)
+         "phone_393": ["--resolution", "393x852", "--", "--force-touch", "--density", "1.0"]}
 LOCK = pathlib.Path("C:/cw/.win_lock")
 
 

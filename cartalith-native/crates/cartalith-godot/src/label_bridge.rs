@@ -110,6 +110,13 @@ mod line;
 /// `label_bridge/manager.rs`, a child module for the same reason.
 mod manager;
 
+/// `LABEL_MANAGER_SCOPE.md` LM-3, LM-5 and LM-6 (Ruling JK, Ruling JL): the per-world style, placement and lock store and
+/// its one resolver -- `label_bridge/style.rs`, pure Rust; public so the save (`project_bridge.rs`) can carry it.
+pub mod style;
+
+/// The `#[func]` surface over [`style`] (`label_bridge/style_api.rs`), a child module for the reason `generate.rs` gives.
+mod style_api;
+
 // Re-exported so `lib.rs` can build a drag loop (`label_resize_size`/
 // `label_rotate_deg`/`label_arc_value` are pure per-call math, no session to
 // hold on this side — the caller keeps `cx`/`cy`/`start_size`/`start_dist`/
@@ -239,6 +246,11 @@ pub struct LabelBridge {
     /// the rule its name was chosen by) without a second network trace. Written with `rivers` by every
     /// `river_label_lines` call, never saved.
     pub river_pts: std::collections::BTreeMap<(u32, u32), Vec<(f64, f64)>>,
+    /// `LABEL_MANAGER_SCOPE.md` LM-3, LM-5, LM-6 (Ruling JK): the user's per-world label style, placements and locks
+    /// ([`style::LabelStyleStore`]); empty until the user sets something, so a world that never touched it draws and saves
+    /// as before. Saved in `annotations/labels.json`'s `style` member with the class slots of [`Self::typography`] that
+    /// differ from the shipped table; part of the labels undo snapshot, so every write is one undo step.
+    pub style: style::LabelStyleStore,
 }
 
 /// One user edit over a generated label: the edited copy and whether it is hidden. See [`LabelBridge::overrides`].
@@ -285,6 +297,24 @@ impl LabelBridge {
             rivers: Vec::new(),
             ranges: Vec::new(),
             river_pts: Default::default(),
+            style: Default::default(),
+        }
+    }
+
+    /// `LABEL_MANAGER_SCOPE.md` LM-3 (Q4, one source): re-stamps the size of every generated row and every settlement
+    /// pin-name row from its class slot in [`Self::typography`], as `generate_labels` and [`Self::pin_label`] stamp them,
+    /// so a class size the Label manager (or an undo of one) changed is drawn at once rather than at the next labelling
+    /// run. Touches nothing else: the engine's own cull boxes stay the last run's until the next run, and the shell's live
+    /// cull, which measures what is drawn, decides what fits meanwhile. Never touches an override or a hand label.
+    pub fn restamp_class_sizes(&mut self) {
+        let ty = self.typography;
+        if let Some(g) = self.generated.as_mut() {
+            for lb in g.labels.iter_mut() {
+                lb.size = ty[lb.class.index()].size;
+            }
+        }
+        for (_, lb) in self.pins.iter_mut() {
+            lb.size = ty[lb.class.index()].size;
         }
     }
 

@@ -2496,7 +2496,7 @@ const REPRESENTED_WINDOWS := ["place_editor_window", "faction_roster_window", "w
 		"settlement_types_window", "gen_info_dialog", "conflicts_window", "saved_journeys_window",
 		"shortcuts_dialog", "generation_rules_window", "layers_popover", "_credits_dialog", "export_dialog",
 		"quick_bar_window", "assistant_settings_window", "travel_library_window", "data_manager_window", "open_project_dialog",
-		"new_world_dialog", "asset_library_window", "vault_window"]
+		"new_world_dialog", "asset_library_window", "vault_window", "label_manager_window"]
 ## **The windows that are KEPT across a swap** (MS-1 S4.5, `S4_INVENTORY.md` section 18.11): the same two methods, but the
 ## instance is never freed, because its content and its running work are connected to the instance
 ## (`llm_assistant_window.gd`, "MS-1 S4.5"). `represent_restore()` re-lays it out for the new class in place.
@@ -2504,7 +2504,7 @@ const KEPT_WINDOWS := ["assistant_window"]
 ## The represented windows that are built on first use (`open_conflicts_list()`, `open_saved_journeys()`) and are null until
 ## then: the swap leaves a never-built one unbuilt (its first open builds it for the class it is then in, as before) and
 ## rebuilds one that exists.
-const LAZY_WINDOWS := ["conflicts_window", "saved_journeys_window", "_credits_dialog", "export_dialog"]
+const LAZY_WINDOWS := ["conflicts_window", "saved_journeys_window", "_credits_dialog", "export_dialog", "label_manager_window"]
 
 ## What `_capture_windows()` read, by field name, until `_represent_windows()` and `_restore_windows()` have used it.
 var _window_bags: Dictionary = {}
@@ -2522,6 +2522,11 @@ func _make_window(field: String) -> Node:
 	match field:
 		"place_editor_window":
 			w = PlaceEditorWindow.new()
+			add_child(w)
+			w.setup(self, bridge)
+		"label_manager_window":
+			## LM-4: built on first use (`open_label_manager`, LAZY_WINDOWS), re-presented for the new class on a swap.
+			w = LABEL_MANAGER_WINDOW.new()
 			add_child(w)
 			w.setup(self, bridge)
 		"faction_roster_window":
@@ -7473,13 +7478,14 @@ const LABEL_MANAGER_WINDOW := preload("res://shell/label_manager_window.gd")
 var label_manager_window: AcceptDialog = null
 
 ## Records ▸ Label manager… and the CARTO Labels category's button (Ruling JK, Q1): every label in one list. Returns the
-## window (the probes drive it). LM-4 adds it to `REPRESENTED_WINDOWS` with its tablet and phone forms.
-func open_label_manager() -> AcceptDialog:
+## window (the probes drive it). `tab` "style" opens it on the Style column (the CARTO dock's pointer); it is in
+## `REPRESENTED_WINDOWS` (LM-4), so a form swap rebuilds it for the new class with its view carried.
+func open_label_manager(tab: String = "") -> AcceptDialog:
 	if label_manager_window == null:
 		label_manager_window = LABEL_MANAGER_WINDOW.new()
 		add_child(label_manager_window)
 		label_manager_window.setup(self, bridge)
-	label_manager_window.open()
+	label_manager_window.open(tab)
 	return label_manager_window
 
 ## Opens the Name styles window, creating it on first use, and returns it.

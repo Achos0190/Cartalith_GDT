@@ -1,0 +1,56 @@
+Shell mutants (gd_mutants.py), final verdict per check. Earlier verdicts that were superseded: L2's first mutant (a 1900 px DEFAULT_SIZE) survived because the shell keeps the window on screen, so L2 now also reads the style column's controls; S1's first mutant (Region renamed 'regionx') survived because the picker matches by prefix; S10's first literal occurred twice; L5's first run survived, so L5 now also reads the category's lock flag; F4's first mutant targeted a wrapping action line that was reverted.
+
+KILLED       T1   narrow desktop keeps three columns
+KILLED       T2   tablet window stays modal
+KILLED       L1   desktop takes the tabs
+KILLED       S5   Cinzel resolves to the default face
+KILLED       S3   the font pick writes nothing
+KILLED       S7   the dock does not re-read the class sizes
+KILLED       C2   UPPERCASE writes lower
+KILLED       P2   bottom-left is top-right
+KILLED       R2   the river offset is not read
+KILLED       R1   the offset slider writes nothing
+KILLED       R4   one place only
+SURVIVED     L4   a locked row is culled like a generated one
+KILLED       L3   Lock records no point
+KILLED       K1   Weight sorts lightest first
+KILLED       K3   Down does not move
+KILLED       T4   the Style tab keeps the list
+KILLED       T3   the tabs lose their 44 dp floor
+KILLED       T5   the grid buttons lose their 44 dp floor
+KILLED       T6   the style tab is wider than the screen
+KILLED       F5   the phone list head does not wrap
+KILLED       F1   the phone action line never shows
+KILLED       L2   the style column outgrows the window
+KILLED       S10  the window does not follow an edit
+KILLED       F4   the action verbs too wide for the line
+KILLED       S6   the size slider writes no field
+KILLED       S9   the footer Undo undoes nothing
+KILLED       C1   UPPERCASE renamed
+KILLED       C4   Reset this scope resets nothing
+KILLED       P1   a grid place writes nothing
+KILLED       P3   Automatic writes nothing
+KILLED       R3   Try other places writes nothing
+KILLED       K4   Shift never extends
+KILLED       K5   Home stays put
+KILLED       T7   the Labels tab never comes back
+KILLED       F2   phone rows keep their verbs
+SURVIVED     F3   the action verbs lose their floor
+KILLED       O1   Records loses the Label manager row
+KILLED       S1   Region missing from Style for (a second Lake in its place)
+KILLED       L5   Unlock locks again
+
+Rust mutants (rust_mutants.py, rust_mutants2.py):
+KILLED       range default loses its capitals (Ruling JL)
+KILLED       an old labels.json writes style:null
+KILLED       a class size write does not restamp
+KILLED       a generated row's class ink counts as its own colour
+KILLED       the line offset sign flips
+
+KILLED       other places repeat a placement (re-run against a_middle_on_the_grid_is_one_place)
+KILLED       category under global
+KILLED       global ignored
+KILLED       own font ignored
+KILLED       an unlock leaves its records
+KILLED       a non-finite lock point is kept
+KILLED       prune keeps every lock

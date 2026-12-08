@@ -7768,6 +7768,66 @@ func label_manager_delete(keys: PackedStringArray) -> Dictionary:
 		annotations_removed.emit("label")
 	return r
 
+## `LABEL_MANAGER_SCOPE.md` LM-3 (Ruling JK, JL): the Label manager's style panel state (`WorldGen::label_style_state`:
+## `global`, `kinds`, `effective`, `place`, `locked_n` and the vocabularies). `{}` while generating or on an older cdylib,
+## which the panel shows as "style unavailable".
+func label_style_state() -> Dictionary:
+	if generating or not _has("label_style_state"):
+		return {}
+	return world_gen.label_style_state()
+
+## LM-3: one style field of `scope` (`"global"` or a category) to `value` (`null` inherits again), one undo step (a slider's
+## samples merge inside `annotation_stream_begin`/`_end`). `{ok, changed, reason}`; refused mid-generation.
+func label_style_set(scope: String, field: String, value: Variant) -> Dictionary:
+	if generating or not _has("label_style_set"):
+		return {"ok": false, "changed": false, "reason": "Labels are busy; try again when the world has finished."}
+	var r: Dictionary = world_gen.label_style_set(scope, field, value)
+	if bool(r.get("changed", false)):
+		mark_world_dirty()
+		_annotations_edited()
+	return r
+
+## LM-3: Reset this scope (a category or `"global"`) or every style (`"all"`), one undo step; whether anything changed.
+func label_style_reset(scope: String) -> bool:
+	if generating or not _has("label_style_reset"):
+		return false
+	var r: bool = world_gen.label_style_reset(scope)
+	if r:
+		mark_world_dirty()
+		_annotations_edited()
+	return r
+
+## LM-5 / LM-6: one placement field (`pos`, `off`, `other`) of category `kind`, one undo step. `{ok, changed, reason}`.
+func label_place_set(kind: String, field: String, value: Variant) -> Dictionary:
+	if generating or not _has("label_place_set"):
+		return {"ok": false, "changed": false, "reason": "Labels are busy; try again when the world has finished."}
+	var r: Dictionary = world_gen.label_place_set(kind, field, value)
+	if bool(r.get("changed", false)):
+		mark_world_dirty()
+		_annotations_edited()
+	return r
+
+## LM-5: Lock (`on`, with `points` key -> grid-cell `Vector2` as drawn now) or unlock category `kind`, one undo step; how
+## many labels the category then holds locked. 0 mid-generation.
+func label_lock_set(kind: String, on: bool, points: Dictionary) -> int:
+	if generating or not _has("label_lock_set"):
+		return 0
+	var r: int = world_gen.label_lock_set(kind, on, points)
+	mark_world_dirty()
+	_annotations_edited()
+	return r
+
+## LM-6: up to `max_n` placements of a name along one stretch in rank order (`line_label_layouts`), each as
+## `line_label_layout` answers one. Falls back to the one best place against an older cdylib; empty mid-generation (the
+## `line_label_layout` reason above).
+func line_label_layouts(points: PackedVector2Array, advances: PackedFloat64Array, offset: float, max_n: int) -> Array:
+	if generating:
+		return []
+	if not _has("line_label_layouts"):
+		var one := line_label_layout(points, advances, offset)
+		return [] if one.is_empty() else [one]
+	return world_gen.line_label_layouts(points, advances, offset, max_n)
+
 ## One hand-placed label's class key, or `""` out of range / on an older
 ## cdylib -- which the panel resolves to the design's own default class.
 ##

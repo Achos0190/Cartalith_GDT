@@ -324,17 +324,32 @@ pub struct LineGlyph {
 /// Pure and deterministic. Must never return glyphs off the line's own extent
 /// (no extrapolation past an end) and never a partial label.
 pub fn line_label_layout(line: &[(f64, f64)], advances: &[f64], offset: f64) -> Option<Vec<LineGlyph>> {
+    line_label_layouts(line, advances, offset, 1).into_iter().next()
+}
+
+/// `LABEL_MANAGER_SCOPE.md` LM-6, "try other places along the line" (RustGIS PR #1411's idea, learned and not copied):
+/// up to `max` placements of the name along `line`, in [`line_label_layout`]'s own rank order (straightest first, ties
+/// nearest the middle), each passing every refusal that function states. The first is exactly [`line_label_layout`]'s
+/// answer, so a caller that takes only the first changes nothing; a caller whose first place collides with something
+/// already drawn may try the next. Candidate centres a quarter of the name apart overlap, so the placements returned
+/// overlap each other: the caller keeps one. Empty when no place passes or `max` is 0. Pure and deterministic; must never
+/// return a partial label or a duplicate placement.
+pub fn line_label_layouts(line: &[(f64, f64)], advances: &[f64], offset: f64, max: usize) -> Vec<Vec<LineGlyph>> {
+    let mut found: Vec<Vec<LineGlyph>> = Vec::new();
+    if max == 0 {
+        return found;
+    }
     let mut pts: Vec<(f64, f64)> = Vec::with_capacity(line.len());
     for &p in line {
         if !(p.0.is_finite() && p.1.is_finite()) {
-            return None;
+            return found;
         }
         if pts.last() != Some(&p) {
             pts.push(p);
         }
     }
     if pts.len() < 2 || advances.is_empty() || advances.iter().any(|a| !a.is_finite() || *a < 0.0) {
-        return None;
+        return found;
     }
     let len: f64 = advances.iter().sum();
     // Glyphs are laid on a smoothed course of the run, not on the raw line (RustGIS's rule: a drawn river's
@@ -344,10 +359,10 @@ pub fn line_label_layout(line: &[(f64, f64)], advances: &[f64], offset: f64) -> 
     let mean = len / advances.len() as f64;
     let pts = smooth_course(&raw, mean);
     let cum = cumulative(&pts);
-    let total = *cum.last()?;
+    let Some(&total) = cum.last() else { return found };
     // A relative slack so a line exactly one name long is not refused by a rounding.
     if len <= 0.0 || len > total * (1.0 + 1e-9) {
-        return None;
+        return found;
     }
     let step = len / 4.0;
     let mut centres: Vec<f64> = Vec::new();
@@ -376,11 +391,17 @@ pub fn line_label_layout(line: &[(f64, f64)], advances: &[f64], offset: f64) -> 
         } else {
             place_along(&pts, &cum, c, advances, len, offset, &raw, mean)
         };
-        if placed.is_some() {
-            return placed;
+        // The middle is pushed once more after the quarter-step grid and may land on it: one place is one answer.
+        if let Some(g) = placed
+            && !found.contains(&g)
+        {
+            found.push(g);
+            if found.len() >= max {
+                break;
+            }
         }
     }
-    None
+    found
 }
 
 /// How far either side of a point the course is averaged, and how far the course may stray from the raw run, both in
@@ -3389,6 +3410,54 @@ mod tests {
         let gap = (out[1].x - out[0].x).hypot(out[1].y - out[0].y);
         assert!(gap > 12.5 && gap < 14.0, "spread to ~4/3 of 10: {gap}");
         assert_eq!(line_label_layout(&dome, &adv, -10.0), None);
+    }
+
+    /// Protects (`LABEL_MANAGER_SCOPE.md` LM-6): "try other places along the line". The first of `line_label_layouts`
+    /// is `line_label_layout`'s own answer (so "other places" off changes nothing), later ones are other, distinct places
+    /// along the same line in rank order, and `max` bounds the count. A straight 100-unit line under a 24-unit name: the
+    /// quarter-step grid gives centres 12, 18, ... 84 and the middle, 14 distinct places, all equally straight, tried
+    /// nearest the middle first. MUTATION: `if found.len() >= max { break; }` removed lets `max` 3 return 14 and this
+    /// goes red. (The middle, 50, is not on this grid; `a_middle_on_the_grid_is_one_place` covers the repeat.)
+    #[test]
+    fn other_places_along_the_line_follow_the_first_in_rank_order() {
+        let line = [(0.0, 50.0), (100.0, 50.0)];
+        let adv = [8.0; 3];
+        let all = line_label_layouts(&line, &adv, 0.0, usize::MAX);
+        assert_eq!(all.len(), 14, "{all:?}");
+        assert_eq!(Some(all[0].clone()), line_label_layout(&line, &adv, 0.0));
+        assert!((all[0][1].x - 50.0).abs() < 1e-9, "the middle first: {:?}", all[0]);
+        for (i, a) in all.iter().enumerate() {
+            assert!(all[i + 1..].iter().all(|b| b != a), "place {i} repeated");
+        }
+        assert_eq!(line_label_layouts(&line, &adv, 0.0, 3).len(), 3);
+        assert!(line_label_layouts(&line, &adv, 0.0, 0).is_empty());
+    }
+
+    /// Protects LM-6's "one place is one answer": a 40-unit name on a straight 100-unit line has quarter-step centres 20,
+    /// 30, ... 80, and the middle (50) pushed after the grid lands on it, so the middle would be offered twice. Seven
+    /// distinct places, never eight. MUTATION: `!found.contains(&g)` dropped offers eight (the middle twice); red.
+    #[test]
+    fn a_middle_on_the_grid_is_one_place() {
+        let line = [(0.0, 50.0), (100.0, 50.0)];
+        let all = line_label_layouts(&line, &[10.0; 4], 0.0, 99);
+        assert_eq!(all.len(), 7, "centres 20..80 by 10, the middle once");
+        for (i, a) in all.iter().enumerate() {
+            assert!(all[i + 1..].iter().all(|b| b != a), "place {i} repeats");
+        }
+    }
+
+    /// Protects (LM-6): the line offset's sign, the scope's "positive above, negative below". On a line read left to
+    /// right (y down, as on screen) an offset of +0.75 em of a 10-unit name puts every glyph 7.5 units above the line
+    /// (y 42.5) and -0.75 em 7.5 below (y 57.5); the glyphs stay upright (angle 0). MUTATION: `y: m.1 - offset *
+    /// angle.cos()` -> `y: m.1 + offset * angle.cos()` and this goes red.
+    #[test]
+    fn a_positive_offset_sets_the_name_above_its_line_and_a_negative_one_below() {
+        let line = [(0.0, 50.0), (100.0, 50.0)];
+        let adv = [8.0; 3];
+        let above = line_label_layout(&line, &adv, 7.5).expect("laid");
+        let below = line_label_layout(&line, &adv, -7.5).expect("laid");
+        assert!(above.iter().all(|g| (g.y - 42.5).abs() < 1e-9 && g.angle.abs() < 1e-9), "{above:?}");
+        assert!(below.iter().all(|g| (g.y - 57.5).abs() < 1e-9 && g.angle.abs() < 1e-9), "{below:?}");
     }
 
     /// Protects: the choice of stretch: a run that bends gently (a quarter circle of radius 40, layable: 6/40 rad a

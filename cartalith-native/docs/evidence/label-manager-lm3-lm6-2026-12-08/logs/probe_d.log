@@ -1,0 +1,44 @@
+completed 
+ok    a world exists  -- (2048, 1311)
+ok    O1 Records > Label manager opens it
+ok    L1 the Style column is drawn beside the list on the desktop  -- style [P: (1060.0, 99.0), S: (330.0, 653.0)] list [P: (419.0, 99.0), S: (640.0, 653.0)]
+ok    L2 the window, with its third column, fits the screen  -- window [P: (210.0, 70.0), S: (1180.0, 760.0)] screen [P: (0.0, 0.0), S: (1600.0, 900.0)], past the edge []
+ok    J1 every range name is drawn in capitals with tracking and a halo by default (Ruling JL)  -- [["THE YISTTORVLUNDFJORD RANGE", 0.3, 0.15625], ["THE QIRHAROASIS MOUNTAINS", 0.3, 0.15625]]
+ok    S0 the world has region rows
+ok    S1 Style for: Region chosen with real keys
+ok    S2 Font: Cinzel chosen with real keys
+ok    S3 every region row now carries the Cinzel face  -- ["Cinzel", "Cinzel", "Cinzel", "Cinzel", "Cinzel", "Cinzel"]
+ok    S4 the shell's next undo is the font step  -- Style region labels: font
+ok    S5 the drawn region name changed face on the map (pixels in its box)  -- box [P: (790.2121, 191.6133), S: (463.6002, 23.40001)] changed px 3977
+ok    S6 the size slider moved the region class slot (one source with the dock)  -- 18.0 -> 31.0
+ok    S7 the CARTO dock's region dial reads the same size  -- dock 31.0 engine 31.0
+ok    S8 the region rows are drawn at the new size
+ok    S9 undo gives the font back
+ok    S10 the window follows the undo (Font reads Default)  -- 0
+ok    S11 undo gives the class size back  -- 18.0
+ok    C1 Case: UPPERCASE chosen with real keys
+ok    C2 every lake row is drawn in capitals, its name kept  -- [["LAKE VALARCCASTRA", "Lake Valarccastra"], ["LAKE IMPVALCASTRA", "Lake Impvalcastra"]]
+ok    C3 Reset this scope pressed
+ok    C4 the reset gives the written case back
+ok    P1 the settlement name rows carry the chosen place
+ok    P2 more settlement names stand below-left of their pin than under Automatic  -- 14 of 22 (Automatic: 0 of 20)
+ok    P3 Automatic drops the place
+INFO zoom now 19.312 (goal 19.312)
+ok    R1 the river offset reached the engine rows
+ok    R2 the laid river names moved with the offset  -- 23 names before, 32 after
+INFO R rows 269, names now 32, river_name_rows 269
+INFO R after a drawn frame: names 0
+ok    R3 Try other places reached the engine rows
+ok    R4 with it on, the map has more than one place along a long river to try  -- places 12
+ok    L3 Lock records the drawn region names  -- locked 6
+ok    L4 after a regenerate every locked region name is where it was locked  -- 6 of 6
+ok    L5 Unlock clears the records
+ok    K1 Weight sorts every group heaviest first
+ok    K2 a row to start from
+INFO K focus window <Object#null>, focus owner <Object#null>, anchor at 0
+INFO K after one Down: 1
+ok    K3 Down twice moves the selection two rows on  -- 0 -> 2
+ok    K4 Shift+Up extends the selection
+ok    K5 Home goes to the first row
+ok    V1 a styled world reopens with its style  -- { "continental": {  }, "region": {  }, "settlement": { "font": "Fira Sans" }, "lake": {  }, "river": { "color": "#336699" }, "range": {  }, "landmark": {  }, "hand": {  } }
+RESULT desktop checks=37 fails=0

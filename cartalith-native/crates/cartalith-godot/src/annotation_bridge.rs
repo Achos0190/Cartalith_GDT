@@ -87,7 +87,7 @@ impl WorldGen {
     /// exist (no world yet, or no label bridge).
     pub(crate) fn anno_snap(&self, store: AnnoStore) -> Option<AnnoSnap> {
         match store {
-            AnnoStore::Labels => self.labels.as_ref().map(|l| AnnoSnap::Labels(l.labels.clone(), l.overrides.clone())),
+            AnnoStore::Labels => self.labels.as_ref().map(|l| AnnoSnap::Labels(l.labels.clone(), l.overrides.clone(), Box::new((l.style.clone(), l.typography)))),
             AnnoStore::Icons => self.icons.as_ref().map(|i| AnnoSnap::Icons(i.icons.clone())),
             AnnoStore::Names => Some(AnnoSnap::Names(self.landmark_user_names.clone())),
             AnnoStore::Pois => Some(AnnoSnap::Pois(self.pois.clone())),
@@ -99,7 +99,7 @@ impl WorldGen {
     /// liveness and redo-readiness check asks.
     pub(crate) fn anno_matches(&self, s: &AnnoSnap) -> bool {
         match s {
-            AnnoSnap::Labels(v, o) => self.labels.as_ref().is_some_and(|l| l.labels == *v && l.overrides == *o),
+            AnnoSnap::Labels(v, o, s) => self.labels.as_ref().is_some_and(|l| l.labels == *v && l.overrides == *o && l.style == s.0 && l.typography == s.1),
             AnnoSnap::Icons(v) => self.icons.as_ref().is_some_and(|i| i.icons == *v),
             AnnoSnap::Names(m) => self.landmark_user_names == *m,
             AnnoSnap::Pois(v) => self.pois == *v,
@@ -114,10 +114,18 @@ impl WorldGen {
     fn anno_apply(&mut self, s: &AnnoSnap) {
         let was = self.anno_snap(s.store()).map_or(0, |c| c.len());
         match s {
-            AnnoSnap::Labels(v, o) => {
+            AnnoSnap::Labels(v, o, s) => {
                 if let Some(l) = self.labels.as_mut() {
                     l.labels = v.clone();
                     l.overrides = o.clone();
+                    // LM-3: the style store and the class slots come back with the labels; a class size moved by the undo
+                    // is re-stamped on the generated rows, as the manager's own write does.
+                    let sizes_moved = l.typography.iter().zip(s.1.iter()).any(|(a, b)| a.size != b.size);
+                    l.style = s.0.clone();
+                    l.typography = s.1;
+                    if sizes_moved {
+                        l.restamp_class_sizes();
+                    }
                     l.deselect();
                 }
             }

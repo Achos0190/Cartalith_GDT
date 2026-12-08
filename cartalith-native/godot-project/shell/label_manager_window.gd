@@ -5,8 +5,17 @@ extends AcceptDialog
 ## Reset (generated rows) / Delete (hand-placed rows), each with a bulk form that is one undo step. The target is the
 ## mockup `design/label-manager-2026-12-07/label-manager.html`, desktop form: a filters column (208 px), the list, a footer
 ## with the status line and Undo. The mockup's Done is the dialog's own button, which reads "Close" in every shell window
-## (`DccWidgets.phone_window`, hoisted to all forms). The style column (LM-3), the tablet and phone forms (LM-4) and placement (LM-5,
-## LM-6) are later milestones and are not drawn: a control that did nothing would be a lie.
+## (`DccWidgets.phone_window`, hoisted to all forms).
+##
+## **LM-3 to LM-6** (built 2026-12-07): the Style column (`_build_style`: a scope, All labels or one category, with font,
+## size, colour, halo, case, spacing and italic, and the category's placement: the ten-place grid for point labels, the
+## line offset and "try other places along the line" for line labels, Lock for every category; two-line wrapping is drawn
+## disabled, "later", LM-7). Every value is the engine's (`EngineBridge.label_style_state`) and every write one undo step
+## (`label_style_set`, `label_place_set`, `label_lock_set`); the precedence lives in Rust (`label_bridge/style.rs`), never
+## here. **The forms** (LM-4): the desktop shows filters, list and style side by side; the tablet and the phone show
+## Labels and Style as two tabs (the mockup's `.tabs`), and on the phone a tapped row's verbs sit in one action line under
+## the list at 44 dp (the per-row verbs run off a 393 dp screen). The list sorts by name or by the generator's weight
+## (Q12) and is driven from the keyboard (`_unhandled_key_input`, D10).
 ##
 ## **What it holds.** Nothing of the world's: the rows are `WorldGen.label_manager_rows()` (columns, re-read after every
 ## change, undo and world load), and every verb is an engine call (`label_manager_hide` / `_reset` / `_delete`, the Label
@@ -32,6 +41,7 @@ extends AcceptDialog
 const ContextWindow := preload("res://shell/context_window.gd")
 ## The shell's text-size factor (Preferences ▸ Text size), read for the row pitch (`_font_row_h`).
 const TextSize := preload("res://shell/dcc_text_size.gd")
+const WindowRepresent := preload("res://shell/window_represent.gd")
 
 ## The category vocabulary in group order: the engine's `kind_keys` (`LabelKind::ALL`) and the mockup's names, glyphs (ASCII,
 ## so every bundled face draws them: `MISTAKES.md`, non-ASCII symbols) and inks (the mockup's `KINDS` table).
@@ -149,7 +159,7 @@ var _only_hand_cb: CheckBox
 var _sel_all: CheckBox
 var _collapse_btn: Button
 var _count: Label
-var _bulk: HBoxContainer
+var _bulk: Container
 var _bulk_sel: Label
 var _b_hide: Button
 var _b_show: Button
@@ -162,6 +172,35 @@ var _sticky: Control
 var _undo_btn: Button
 ## The row node pool: each slot is a `Control` with a header box and a row box (`_make_slot`).
 var _pool: Array = []
+## Q12 / D9: how rows sort inside a group: `"name"` (A to Z, the default) or `"weight"` (the generator's within-class rank,
+## heaviest first: a settlement's population, a lake's area; hand labels, which carry none, follow by name).
+var _sort := "name"
+var _weight := PackedFloat64Array()
+var _sort_name: Button
+var _sort_weight: Button
+## LM-4: the tab shown on the tablet and phone (`"list"` or `"style"`); the desktop shows both and ignores it.
+var _tab := "list"
+var _tabbed := false
+var _tab_list: Button
+var _tab_style: Button
+var _list_side: Control
+var _style_side: Control
+## LM-4 (phone): the tapped row's action line under the list, and its verbs.
+var _phone_acts: Control
+var _phone_acts_name: Label
+## LM-3: the Style column's scope (`"global"` or a category key), the engine's last state, and the controls by name.
+var _scope := "global"
+var _style_state := {}
+var _sw := {}
+var _style_binding := false
+const SCOPES := ["global", "continental", "region", "settlement", "lake", "river", "range", "landmark", "hand"]
+const POINT_KINDS := ["landmark", "settlement"]
+const LINE_KINDS := ["lake", "river", "range"]
+const CASE_LABELS := ["As written", "UPPERCASE", "lowercase", "Title Case"]
+const CASE_VALUES := ["", "upper", "lower", "title"]
+## The grid's nine places in reading order (`style.rs::PLACE_POSITIONS`), and the glyph each button shows.
+const GRID := ["tl", "t", "tr", "l", "c", "r", "bl", "b", "br"]
+const GRID_GLYPHS := {"tl": "TL", "t": "T", "tr": "TR", "l": "L", "c": "C", "r": "R", "bl": "BL", "b": "B", "br": "BR"}
 var _binding := false
 
 ## Measured by `refresh()` and `_bind()` for the LM-2 probe's bars (ms, `Time.get_ticks_usec`): the last full read, flatten
@@ -183,6 +222,10 @@ func setup(host, bridge: EngineBridge) -> void:
 	_phone = DccWidgets.phone_window(self, host)
 	_row_h = _font_row_h()
 	ContextWindow.make_context(self, host, false)
+	if DccTheme.is_tablet() and not _phone:
+		## LM-4 (scope 4.6): on the tablet the window is not modal either, so the map stays live beside it for Locate and
+		## Edit; `make_context` clears `exclusive` on the desktop only (measured: `tools/lm36_drive.gd` T2 read true).
+		exclusive = false
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 0)
 	add_child(outer)
@@ -200,14 +243,42 @@ func setup(host, bridge: EngineBridge) -> void:
 		head_row.add_child(DccTheme.mono_label("LABEL MANAGER", "text_bright", DccTheme.FS_HEADER, 2, true))
 		head_row.add_child(_sub)
 		outer.add_child(DccTheme.rule())
+	## LM-4: the tablet and the phone show Labels and Style as two tabs (the mockup's `.tabs`, 44 px tall); the desktop
+	## shows the style as a third column, unless the screen is too narrow for the three-column window (DEFAULT_SIZE.x
+	## plus a 40 px margin, in UI units): at UI scale 1.5 on a 1600 px screen (1067 units) the style column ran past the
+	## right edge and its pickers could not be reached (measured, `tools/lm36_drive.gd` scale mode, 2026-12-08).
+	var screen_w: float = host.get_viewport().get_visible_rect().size.x if host is Node else 1600.0
+	_tabbed = _phone or DccTheme.is_tablet() or screen_w < DEFAULT_SIZE.x + 40.0
+	if _tabbed:
+		var tabs := HBoxContainer.new()
+		tabs.name = "LmTabs"
+		tabs.add_theme_constant_override("separation", 0)
+		outer.add_child(tabs)
+		_tab_list = DccWidgets.segment(tabs, "Labels", func() -> void: _set_tab("list"))
+		_tab_list.name = "LmTabLabels"
+		_tab_style = DccWidgets.segment(tabs, "Style", func() -> void: _set_tab("style"))
+		_tab_style.name = "LmTabStyle"
+		for t: Button in [_tab_list, _tab_style]:
+			t.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			t.custom_minimum_size.y = maxf(t.custom_minimum_size.y, 44.0)
+	var area := HBoxContainer.new()
+	area.add_theme_constant_override("separation", 0)
+	area.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	outer.add_child(area)
 	var body: BoxContainer = VBoxContainer.new() if _phone else HBoxContainer.new()
+	body.name = "LmBody"
 	body.add_theme_constant_override("separation", 0)
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	outer.add_child(body)
+	body.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	area.add_child(body)
+	_list_side = body
 	_build_filters(body)
 	if not _phone:
 		body.add_child(DccTheme.rule(true))
 	_build_list(body)
+	if not _tabbed:
+		area.add_child(DccTheme.rule(true))
+	_build_style(area)
 	outer.add_child(DccTheme.rule())
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
@@ -222,13 +293,18 @@ func setup(host, bridge: EngineBridge) -> void:
 	_undo_btn.name = "LmUndo"
 	## The tags that read the map (ON A LINE) and the Undo button follow what happened while the user was on the map.
 	focus_entered.connect(func() -> void: if visible: _after_selection())
-	bridge.annotations_edited.connect(func() -> void: if visible: refresh())
+	bridge.annotations_edited.connect(func() -> void:
+		if visible:
+			refresh()
+			_sync_style())
 	bridge.generation_finished.connect(func(_ok: bool) -> void: if visible: refresh())
 	bridge.world_loaded.connect(func() -> void:
 		_sel.clear()
 		if visible:
-			refresh())
+			refresh()
+			_sync_style())
 	visibility_changed.connect(_undock_on_close)
+	_set_tab(_tab)
 
 ## On close, gives the window back the size it had before a Locate docked it, and stores that size as the remembered
 ## one. The shell remembers a tool window's size when it closes (`DccWidgets._desktop_window_size`); without this the
@@ -245,13 +321,19 @@ func _undock_on_close() -> void:
 
 ## Shows the window and reads the rows. Pops up centred unless the phone form already presents it; a window a Locate
 ## docked (`_dock`) opens at the size it had before, which `_undock_on_close` gave it back when it closed.
-func open() -> void:
+func open(tab: String = "") -> void:
 	if not DccWidgets.phone_present(self, _host):
+		## LM-4: the tablet's window is not modal (scope 4.6), so the map stays live beside it, as on the desktop.
 		popup_centered()
 	if _phone:
 		_host.phone_fit(self, 1.0)
 	refresh()
-	_search.grab_focus()
+	if tab == "style":
+		## The dock's "Font, colour and case" pointer: the Style column (a tab on the tablet and phone).
+		_set_tab("style")
+	_sync_style()
+	if not _phone:
+		_search.grab_focus()
 
 # ---------------------------------------------------------------------------- filters column
 
@@ -445,8 +527,19 @@ func _build_list(parent: Control) -> void:
 	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	col.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	parent.add_child(col)
-	var head := HBoxContainer.new()
-	head.add_theme_constant_override("separation", 8)
+	## LM-4: on the phone the head wraps (an `HFlowContainer`): Select all, Collapse all, the sort segment and the count
+	## need 477 px in one line, and on a 393 dp screen that line widened the whole window off the screen
+	## (`tools/lm36_drive.gd` F5, 2026-12-08).
+	var head: Container
+	if _phone:
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 8)
+		flow.add_theme_constant_override("v_separation", 4)
+		head = flow
+	else:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 8)
+		head = row
 	DccWidgets.pad(col, 12, 6, 12, 6).add_child(head)
 	_sel_all = _check(head, "Select all shown", false, func(on: bool) -> void:
 		for i in _visible_rows():
@@ -466,14 +559,34 @@ func _build_list(parent: Control) -> void:
 		_collapse_btn.text = "Expand all" if _all_collapsed else "Collapse all"
 		_rebuild_view())
 	_collapse_btn.name = "LmCollapseAll"
+	## Q12 / D9: the sort choice inside each group, in the list's header.
+	var sort_seg := HBoxContainer.new()
+	sort_seg.add_theme_constant_override("separation", 0)
+	head.add_child(sort_seg)
+	_sort_name = DccWidgets.segment(sort_seg, "A-Z", func() -> void: _set_sort("name"))
+	_sort_name.name = "LmSortName"
+	_sort_name.tooltip_text = "Sort each group by name, A to Z."
+	_sort_weight = DccWidgets.segment(sort_seg, "Weight", func() -> void: _set_sort("weight"))
+	_sort_weight.name = "LmSortWeight"
+	_sort_weight.tooltip_text = "Sort each group by the generator's weight, heaviest first: a settlement's population, a lake's or continent's area, a landmark's importance. Hand-placed labels have none and follow by name."
 	head.add_child(DccTheme.spacer())
 	_count = DccTheme.mono_label("", "text_dim", DccTheme.FS_SMALL)
 	_count.name = "LmCount"
 	head.add_child(_count)
 	col.add_child(DccTheme.rule())
-	_bulk = HBoxContainer.new()
+	## LM-4: on the phone the bar wraps (an `HFlowContainer`): its five verbs and the count in one line are wider than a
+	## 393 dp screen, and the line widened the whole window past the screen's right edge, taking the Style tab and the
+	## action line's verbs off it (measured, `tools/lm36_drive.gd` phone frame `phone_phone_actions.png`, 2026-12-08).
+	if _phone:
+		var flow := HFlowContainer.new()
+		flow.add_theme_constant_override("h_separation", 6)
+		flow.add_theme_constant_override("v_separation", 6)
+		_bulk = flow
+	else:
+		var row := HBoxContainer.new()
+		row.add_theme_constant_override("separation", 6)
+		_bulk = row
 	_bulk.name = "LmBulk"
-	_bulk.add_theme_constant_override("separation", 6)
 	## The mockup's `.bulk`: the accent wash behind the bar, 12 x 7 px padding.
 	var bulk_pad := PanelContainer.new()
 	var wash := StyleBoxFlat.new()
@@ -523,6 +636,26 @@ func _build_list(parent: Control) -> void:
 	_sticky.name = "LmSticky"
 	_sticky.z_index = 1
 	_canvas.add_child(_sticky)
+	if _phone:
+		## LM-4: the tapped row's verbs, one line under the list, each a share of the width and 44 dp tall.
+		var pa := VBoxContainer.new()
+		pa.name = "LmPhoneActs"
+		pa.add_theme_constant_override("separation", 2)
+		pa.visible = false
+		DccWidgets.pad(col, 8, 4, 8, 4).add_child(pa)
+		_phone_acts = pa
+		_phone_acts_name = DccTheme.mono_label("", "text_dim", DccTheme.FS_SMALL)
+		_phone_acts_name.clip_text = true
+		pa.add_child(_phone_acts_name)
+		var line := HBoxContainer.new()
+		line.add_theme_constant_override("separation", 4)
+		pa.add_child(line)
+		for v in [["Locate", "locate"], ["Edit", "edit"], ["Hide", "hide"], ["Reset", "reset"], ["Delete", "delete"]]:
+			var verb := String(v[1])
+			var bt := _small_button(line, String(v[0]), func() -> void: _on_phone_verb(verb))
+			bt.name = "LmAct" + String(v[0])
+			bt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			bt.custom_minimum_size = Vector2(44.0, 44.0)
 	_scroll.get_v_scroll_bar().value_changed.connect(func(_v: float) -> void: _bind())
 	_scroll.resized.connect(func() -> void: _bind())
 	_canvas.resized.connect(func() -> void: _bind())
@@ -698,6 +831,7 @@ func refresh() -> void:
 	_flags = d.get("flags", PackedByteArray())
 	_faction = d.get("faction", PackedInt32Array())
 	_kind_keys = d.get("kind_keys", PackedStringArray())
+	_weight = d.get("weight", PackedFloat64Array())
 	_hand_code = maxi(_kind_keys.find("hand"), 0)
 	_lower = PackedStringArray()
 	_lower.resize(_keys.size())
@@ -777,7 +911,14 @@ func _rebuild_view() -> void:
 		if not buckets.has(g):
 			continue
 		var rows: Array = buckets[g]
-		rows.sort_custom(func(a: int, b: int) -> bool: return _lower[a] < _lower[b] if _lower[a] != _lower[b] else a < b)
+		if _sort == "weight" and _weight.size() == _keys.size():
+			## Heaviest first; a tie (every hand label's 0) falls back to the name, then the engine's order.
+			rows.sort_custom(func(a: int, b: int) -> bool:
+				if _weight[a] != _weight[b]:
+					return _weight[a] > _weight[b]
+				return _lower[a] < _lower[b] if _lower[a] != _lower[b] else a < b)
+		else:
+			rows.sort_custom(func(a: int, b: int) -> bool: return _lower[a] < _lower[b] if _lower[a] != _lower[b] else a < b)
 		var gk := "%s:%d" % [_group, int(g)]
 		var title_text: String
 		var color: Color
@@ -805,6 +946,8 @@ func _rebuild_view() -> void:
 		edited_n += 1 if (fl & FLAG_EDITED) != 0 else 0
 	_sub.text = "%d labels  |  %d hidden  |  %d edited" % [_keys.size(), hidden_n, edited_n]
 	_count.text = "%d of %d shown" % [_shown_rows, _keys.size()]
+	DccWidgets.set_segment_on(_sort_name, _sort == "name")
+	DccWidgets.set_segment_on(_sort_weight, _sort == "weight")
 	DccWidgets.set_segment_on(_group_type, _group == "type")
 	DccWidgets.set_segment_on(_group_fac, _group == "faction")
 	_after_selection()
@@ -850,6 +993,7 @@ func _after_selection() -> void:
 	_sel_all.set_pressed_no_signal(all_sel)
 	_undo_btn.disabled = not _host.can_undo_any()
 	_undo_btn.tooltip_text = ("Undo: " + _host.undo_target_label()) if not _undo_btn.disabled else "Nothing to undo."
+	_sync_phone_acts()
 	_bind()
 
 ## Re-binds the pool to the rows under the scroll position: grows the pool to the visible count plus `POOL_MARGIN` (never
@@ -950,6 +1094,434 @@ func _bind_slot(slot: Control, fi: int) -> void:
 	reset.disabled = (fl & FLAG_EDITED) == 0
 	reset.tooltip_text = "Drop your edits; the generator places it again." if not reset.disabled else "Nothing to reset: this label is as the generator made it."
 	(acts.get_node("Delete") as Button).visible = hand
+	## LM-4: on the phone the verbs are the action line under the list (`_sync_phone_acts`), not five buttons per row.
+	acts.visible = not _phone
+
+## Q12: the sort inside each group (`"name"` or `"weight"`); re-flattens the view.
+func _set_sort(s: String) -> void:
+	_sort = s
+	_rebuild_view()
+
+## LM-4: shows tab `t` (`"list"` or `"style"`) on the tablet and phone; the desktop shows both columns whatever it holds.
+func _set_tab(t: String) -> void:
+	_tab = t if t in ["list", "style"] else "list"
+	if not _tabbed or _list_side == null:
+		return
+	_list_side.visible = _tab == "list"
+	_style_side.visible = _tab == "style"
+	DccWidgets.set_segment_on(_tab_list, _tab == "list")
+	DccWidgets.set_segment_on(_tab_style, _tab == "style")
+	if _tab == "list":
+		_bind()
+
+## LM-4 (phone): the action line follows the anchor row (the row last tapped), named, with Hide reading Show for a hidden
+## row, Reset on generated rows and Delete on hand rows. Hidden when no row is the anchor or the anchor is not selected.
+func _sync_phone_acts() -> void:
+	if _phone_acts == null:
+		return
+	var i: int = _index_of.get(_anchor, -1)
+	_phone_acts.visible = i >= 0 and _sel.has(_anchor)
+	if not _phone_acts.visible:
+		return
+	var hand := int(_kind[i]) == _hand_code
+	var hidden := (_flags[i] & FLAG_HIDDEN) != 0
+	_phone_acts_name.text = _text[i] if _text[i] != "" else "(unnamed)"
+	var line := _phone_acts.get_child(1)
+	(line.get_node("LmActHide") as Button).text = "Show" if hidden else "Hide"
+	(line.get_node("LmActReset") as Button).visible = not hand
+	(line.get_node("LmActReset") as Button).disabled = (_flags[i] & FLAG_EDITED) == 0
+	(line.get_node("LmActDelete") as Button).visible = hand
+
+## A verb of the phone's action line, on the anchor row.
+func _on_phone_verb(verb: String) -> void:
+	var i: int = _index_of.get(_anchor, -1)
+	if i < 0:
+		return
+	var key := _keys[i]
+	match verb:
+		"locate":
+			locate(key, false)
+		"edit":
+			locate(key, true)
+		"hide":
+			_hide(PackedStringArray([key]), (_flags[i] & FLAG_HIDDEN) == 0)
+		"reset":
+			_reset(PackedStringArray([key]))
+		"delete":
+			_confirm_delete(PackedStringArray([key]))
+
+## D10: the list from the keyboard while the window has focus and no text field holds it (`handle_list_key`). Never acts
+## while the search field is being typed in, or while the Style tab is showing on the tablet and phone. `_input`, not
+## `_unhandled_key_input`: with no control focused, the GUI's own focus navigation takes the first arrow key to focus a
+## control, so the first Down never reached the list (measured, `tools/lm36_drive.gd` K3: Down twice moved one row).
+func _input(ev: InputEvent) -> void:
+	var k := ev as InputEventKey
+	if k == null or not k.pressed or not visible or (_tabbed and _tab != "list"):
+		return
+	var f := gui_get_focus_owner()
+	if f is OptionButton or f is HSlider:
+		return
+	if f is LineEdit or f is TextEdit:
+		return
+	if handle_list_key(k):
+		set_input_as_handled()
+
+## `_unhandled_key_input`'s body: Up and Down move the selection one row (Shift extends it), Home and End jump to the first
+## and last row, Space toggles the anchor row, Enter locates it (Shift+Enter edits it), Ctrl+A selects every row shown, H
+## hides the selection (or shows it, when every selected row is hidden). A group header is stepped over. True when the key
+## was the list's.
+func handle_list_key(k: InputEventKey) -> bool:
+	var rows := PackedInt32Array()   ## flat indices of the rows (headers skipped), in list order
+	for j in _flat.size():
+		if _flat[j] is int:
+			rows.append(j)
+	if rows.is_empty():
+		return false
+	var at := -1
+	for r in rows.size():
+		if _keys[int(_flat[rows[r]])] == _anchor:
+			at = r
+			break
+	match k.keycode:
+		KEY_UP, KEY_DOWN, KEY_HOME, KEY_END:
+			var to: int
+			match k.keycode:
+				KEY_UP: to = maxi(at - 1, 0) if at >= 0 else 0
+				KEY_DOWN: to = mini(at + 1, rows.size() - 1)
+				KEY_HOME: to = 0
+				_: to = rows.size() - 1
+			var key := _keys[int(_flat[rows[to]])]
+			if not (k.shift_pressed and at >= 0):
+				_sel.clear()
+			_sel[key] = true
+			_anchor = key
+			scroll_to_key(key)
+			_after_selection()
+			return true
+		KEY_SPACE:
+			if at >= 0:
+				_toggle(_anchor)
+				_after_selection()
+				return true
+		KEY_ENTER, KEY_KP_ENTER:
+			if at >= 0:
+				locate(_anchor, k.shift_pressed)
+				return true
+		KEY_A:
+			if k.ctrl_pressed or k.meta_pressed:
+				for i in _visible_rows():
+					_sel[_keys[i]] = true
+				_after_selection()
+				return true
+		KEY_H:
+			if not _sel.is_empty():
+				var any_shown := false
+				for key in _sel.keys():
+					var i: int = _index_of.get(key, -1)
+					if i >= 0 and (_flags[i] & FLAG_HIDDEN) == 0:
+						any_shown = true
+				_hide(_selected_keys(), any_shown)
+				return true
+	return false
+
+# ---------------------------------------------------------------------------- style column (LM-3, LM-5, LM-6)
+
+## The Style column (the mockup's `.stylecol`): Style for (the scope), Type (font, size, colour, halo, case, spacing,
+## italic, the two resets) and Placement (the category's grid place, line offset, other places, lock, and the disabled
+## wrapping row). A third column 330 px wide on the desktop, the Style tab on the tablet and phone. Every control reads the
+## engine (`_sync_style`) and writes it; nothing is held here but the scope.
+func _build_style(parent: Control) -> void:
+	var sc := ScrollContainer.new()
+	sc.name = "LmStyleScroll"
+	sc.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	sc.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	if _tabbed:
+		sc.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	else:
+		sc.custom_minimum_size.x = 330
+	parent.add_child(sc)
+	_style_side = sc
+	var col := VBoxContainer.new()
+	col.name = "LmStyle"
+	col.add_theme_constant_override("separation", 0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sc.add_child(col)
+	var scope := _sect(col, "Style for")
+	var ob := OptionButton.new()
+	ob.name = "LmScope"
+	ob.add_item("All labels")
+	for s in SCOPES.slice(1):
+		ob.add_item(String(KIND_NAMES.get(s, s)))
+	ob.selected = 0
+	if _tabbed:
+		ob.custom_minimum_size.y = 44.0
+	ob.item_selected.connect(func(i: int) -> void:
+		_scope = SCOPES[i]
+		_sync_style())
+	scope.add_child(ob)
+	_sw["scope"] = ob
+	_sw["scope_hint"] = _hint(scope, "LmScopeHint")
+	var ty := _sect(col, "Type")
+	_sw["font"] = DccWidgets.choice(ty, "Font", ["Default"], 0, func(i: int) -> void:
+		var fonts: Array = Array(_style_state.get("fonts", PackedStringArray()))
+		_style_write("font", null if i == 0 else String(fonts[i - 1])))
+	(_sw["font"] as OptionButton).name = "LmFont"
+	_sw["size"] = _style_slider(ty, "Size", 8.0, 34.0, 1.0, "size", "LmSize")
+	var crow := HBoxContainer.new()
+	crow.add_theme_constant_override("separation", 8)
+	ty.add_child(crow)
+	crow.add_child(DccTheme.label("Colour", "text_secondary", DccTheme.FS_SMALL))
+	crow.add_child(DccTheme.spacer())
+	var pick := ColorPickerButton.new()
+	pick.name = "LmColor"
+	pick.edit_alpha = false
+	pick.custom_minimum_size = Vector2(64.0, 44.0 if _tabbed else 24.0)
+	pick.popup_closed.connect(func() -> void: _style_write("color", "#" + pick.color.to_html(false)))
+	crow.add_child(pick)
+	_sw["color"] = pick
+	_sw["halo"] = _style_slider(ty, "Halo", 0.0, 4.0, 0.1, "halo", "LmHalo")
+	_sw["case"] = DccWidgets.choice(ty, "Case", CASE_LABELS, 0, func(i: int) -> void:
+		_style_write("case", null if i == 0 else CASE_VALUES[i]))
+	(_sw["case"] as OptionButton).name = "LmCase"
+	_sw["tracking"] = _style_slider(ty, "Spacing", 0.0, 0.4, 0.01, "tracking", "LmSpacing")
+	var it := _check(ty, "Italic", false, func(on: bool) -> void: _style_write("italic", on))
+	it.name = "LmItalic"
+	_sw["italic"] = it
+	_sw["cascade"] = _hint(ty, "LmCascadeHint")
+	var rr := HFlowContainer.new()
+	rr.add_theme_constant_override("h_separation", 6)
+	ty.add_child(rr)
+	var r1 := DccWidgets.action(rr, "Reset this scope", func() -> void:
+		if _bridge.label_style_reset(_scope):
+			_say("Style reset for %s. Undo brings it back." % _scope_name())
+		_redraw_map()
+		_sync_style())
+	r1.name = "LmResetScope"
+	var r2 := DccWidgets.action(rr, "Reset all styles", func() -> void:
+		DccWidgets.confirm(self, "Reset all label styles", "Every category and All labels go back to the shipped style, and the class dials to their defaults. Placements and locks are kept. Undo brings the styles back as one step.", "Reset all",
+			func() -> void: reset_all_styles_now()))
+	r2.name = "LmResetAll"
+	var pl := _sect(col, "Placement")
+	_sw["place_sect"] = pl.get_parent()
+	var point := VBoxContainer.new()
+	point.name = "LmPointPlace"
+	point.add_theme_constant_override("separation", 4)
+	pl.add_child(point)
+	_hint(point, "", "Where the name stands beside its mark. The automatic order follows if the chosen place is taken.")
+	var grid := GridContainer.new()
+	grid.name = "LmPlaceGrid"
+	grid.columns = 3
+	grid.add_theme_constant_override("h_separation", 4)
+	grid.add_theme_constant_override("v_separation", 4)
+	point.add_child(grid)
+	for pos in GRID:
+		var gb := _small_button(grid, String(GRID_GLYPHS[pos]), func() -> void: _place_write("pos", pos))
+		gb.name = "LmPos_" + pos
+		gb.toggle_mode = true
+		gb.custom_minimum_size = Vector2(44.0, 44.0) if _tabbed else Vector2(40.0, 26.0)
+	var auto := _small_button(point, "Automatic", func() -> void: _place_write("pos", "auto"))
+	auto.name = "LmPosAuto"
+	auto.toggle_mode = true
+	_sw["point"] = point
+	var line := VBoxContainer.new()
+	line.name = "LmLinePlace"
+	line.add_theme_constant_override("separation", 4)
+	pl.add_child(line)
+	_sw["off"] = DccWidgets.slider(line, "Offset", -1.5, 1.5, 0.05, 0.0, " em",
+		func(v: float) -> void:
+			if not _style_binding:
+				_bridge.annotation_stream_begin()
+				_place_write("off", v),
+		"Above (positive) or below (negative) the line, in the label's own font size.",
+		func() -> void: _bridge.annotation_stream_end())
+	(_sw["off"]["slider"] as HSlider).name = "LmOffset"
+	var oth := _check(line, "Try other places along the line", false, func(on: bool) -> void: _place_write("other", on))
+	oth.name = "LmOther"
+	_sw["other"] = oth
+	_sw["line"] = line
+	var lock := _check(pl, "Lock this category's placements", false, _lock_write)
+	lock.name = "LmLock"
+	_sw["lock"] = lock
+	_sw["lock_hint"] = _hint(pl, "LmLockHint")
+	var wrap := _check(pl, "Wrap long names onto two lines (later)", false, func(_on: bool) -> void: pass)
+	wrap.name = "LmWrap"
+	wrap.disabled = true
+	wrap.tooltip_text = "LM-7, a later milestone: not built yet."
+
+## "Reset all styles" once confirmed (the confirm's answer; a probe calls it after pressing the confirm's button).
+func reset_all_styles_now() -> void:
+	if _bridge.label_style_reset("all"):
+		_say("Every label style reset. Undo brings them back.")
+	_redraw_map()
+	_sync_style()
+
+## A faint wrapped hint line in the style column; returns it.
+func _hint(parent: Control, node_name: String, text: String = "") -> Label:
+	var l := DccTheme.label(text, "text_faint", DccTheme.FS_SMALL)
+	if node_name != "":
+		l.name = node_name
+	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	l.custom_minimum_size.x = 120
+	parent.add_child(l)
+	return l
+
+## A style slider: every sample writes the engine inside one gesture (`annotation_stream_begin` before the first sample,
+## `_end` on release; begin is harmless when one is open), so a drag is one undo step.
+func _style_slider(parent: Control, text: String, lo: float, hi: float, step: float, field: String, node_name: String) -> Dictionary:
+	var d := DccWidgets.slider(parent, text, lo, hi, step, lo, "",
+		func(v: float) -> void:
+			if not _style_binding:
+				_bridge.annotation_stream_begin()
+				_style_write(field, v),
+		"", func() -> void: _bridge.annotation_stream_end())
+	(d["slider"] as HSlider).name = node_name
+	return d
+
+## The scope's display name for the status line.
+func _scope_name() -> String:
+	return "all labels" if _scope == "global" else String(KIND_NAMES.get(_scope, _scope)).to_lower() + " labels"
+
+## Writes one style field of the current scope (`null` inherits again); says a refusal in the status line.
+func _style_write(field: String, value: Variant) -> void:
+	if _style_binding:
+		return
+	var r := _bridge.label_style_set(_scope, field, value)
+	if not bool(r.get("ok", false)):
+		_say(String(r.get("reason", "That style was refused.")), "warn")
+	elif bool(r.get("changed", false)):
+		_say("%s: %s set. Undo takes it back." % [_scope_name().capitalize(), field])
+	_redraw_map()
+
+## Writes one placement field of the current category.
+func _place_write(field: String, value: Variant) -> void:
+	if _style_binding or _scope == "global":
+		return
+	var r := _bridge.label_place_set(_scope, field, value)
+	if not bool(r.get("ok", false)):
+		_say(String(r.get("reason", "That placement was refused.")), "warn")
+	_redraw_map()
+	_sync_style()
+
+## Lock (or unlock) the current category: records where each of its labels is drawn now, as the map answers it
+## (`MapOverlay.label_draw_state`, the box's centre in grid cells); a label not drawn at this view is left automatic, and
+## the status line says how many were locked.
+func _lock_write(on: bool) -> void:
+	if _style_binding or _scope == "global":
+		return
+	var pts := {}
+	var skipped := 0
+	if on:
+		var code := _kind_keys.find(_scope)
+		var ov = _host.viewport.overlay if _host.viewport != null else null
+		for i in _keys.size():
+			if int(_kind[i]) != code:
+				continue
+			var st: Dictionary = ov.label_draw_state(_keys[i]) if ov != null else {}
+			if bool(st.get("drawn", false)) and st.get("box") is Rect2:
+				pts[_keys[i]] = (st["box"] as Rect2).get_center()
+			else:
+				skipped += 1
+	var n := _bridge.label_lock_set(_scope, on, pts)
+	if on:
+		_say("Locked %d %s where they are drawn now%s. Undo unlocks." % [n, _scope_name(), "" if skipped == 0 else "; %d not drawn at this view stay automatic" % skipped])
+	else:
+		_say("Unlocked %s: they are placed automatically again." % _scope_name())
+	_redraw_map()
+	_sync_style()
+
+## Re-reads the engine's style state and shows the current scope's values in force, which fields this scope sets itself
+## (the cascade hint), and the placement section for the category's kind (grid for point labels, offset and other places
+## for line labels, Lock for every category, nothing for All labels). Never writes.
+func _sync_style() -> void:
+	if _sw.is_empty():
+		return
+	_style_state = _bridge.label_style_state()
+	var ok := not _style_state.is_empty()
+	_style_side.modulate.a = 1.0 if ok else 0.5
+	if not ok:
+		(_sw["scope_hint"] as Label).text = "Style is unavailable until a world is open."
+		return
+	_style_binding = true
+	var eff: Dictionary = (_style_state["effective"] as Dictionary).get(_scope, {})
+	var own: Dictionary = _style_state["global"] if _scope == "global" else (_style_state["kinds"] as Dictionary).get(_scope, {})
+	var fonts: Array = Array(_style_state.get("fonts", PackedStringArray()))
+	var fo: OptionButton = _sw["font"]
+	if fo.item_count != fonts.size() + 1:
+		fo.clear()
+		fo.add_item("Default")
+		for f in fonts:
+			fo.add_item(String(f))
+	fo.selected = fonts.find(String(eff.get("font", ""))) + 1
+	for f in ["size", "halo", "tracking"]:
+		(_sw[f]["slider"] as HSlider).set_value_no_signal(float(eff.get(f, 0.0)))
+		(_sw[f]["readout"] as Label).text = _sw[f]["format"].call(float(eff.get(f, 0.0)))
+	(_sw["color"] as ColorPickerButton).color = Color(String(eff.get("color", "#f0e4c8")))
+	(_sw["case"] as OptionButton).selected = maxi(CASE_VALUES.find(String(eff.get("case", ""))), 0)
+	(_sw["italic"] as CheckBox).set_pressed_no_signal(bool(eff.get("italic", false)))
+	(_sw["scope"] as OptionButton).selected = SCOPES.find(_scope)
+	var hint := "The %s; its own values win over All labels, and a label's own edit wins over both." % _scope_name()
+	if _scope == "global":
+		hint = "Every label, under each category's own style."
+	elif _scope == "range":
+		hint = "Mountain range names have their own style: larger, spaced capitals with a halo, so they read on snow and rock."
+	(_sw["scope_hint"] as Label).text = hint
+	var set_names := PackedStringArray()
+	for x in own.keys():
+		set_names.append(String(x))
+	(_sw["cascade"] as Label).text = ("Set here: " + ", ".join(set_names)) if not set_names.is_empty() else "Nothing set here: every value is inherited."
+	(_sw["place_sect"] as Control).visible = _scope != "global"
+	(_sw["point"] as Control).visible = POINT_KINDS.has(_scope)
+	(_sw["line"] as Control).visible = LINE_KINDS.has(_scope)
+	if _scope != "global":
+		var pl: Dictionary = (_style_state["place"] as Dictionary).get(_scope, {})
+		var pos := String(pl.get("pos", "auto"))
+		var grid: Control = (_sw["point"] as Control).get_node("LmPlaceGrid")
+		for g in GRID:
+			(grid.get_node("LmPos_" + g) as Button).set_pressed_no_signal(pos == g)
+		((_sw["point"] as Control).get_node("LmPosAuto") as Button).set_pressed_no_signal(pos == "auto")
+		(_sw["off"]["slider"] as HSlider).set_value_no_signal(float(pl.get("off", 0.0)))
+		(_sw["off"]["readout"] as Label).text = _sw["off"]["format"].call(float(pl.get("off", 0.0)))
+		(_sw["other"] as CheckBox).set_pressed_no_signal(bool(pl.get("other", false)))
+		var locked := bool(pl.get("lock", false))
+		(_sw["lock"] as CheckBox).set_pressed_no_signal(locked)
+		var n := int((_style_state["locked_n"] as Dictionary).get(_scope, 0))
+		(_sw["lock_hint"] as Label).text = ("%d locked: they stay where they were drawn when you locked them." % n) if locked \
+			else "Keeps where each label of this category is drawn now; regenerating stops moving them."
+	_style_binding = false
+
+## LM-4 window contract (`window_represent.gd`): what a form swap carries to the rebuilt window: open, tab, scroll,
+## filters, grouping, sort, selection (as keys) and the style scope.
+func represent_capture() -> Dictionary:
+	return {"open": visible, "tab": _tab, "scroll": WindowRepresent.scroll_value(_scroll) if _scroll != null else 0,
+		"query": _query, "group": _group, "sort": _sort, "types_off": _types_off.duplicate(), "facs_off": _facs_off.duplicate(),
+		"show_hidden": _show_hidden, "only_edited": _only_edited, "only_hand": _only_hand, "sel": _sel.keys(), "anchor": _anchor,
+		"scope": _scope}
+
+## The other half, on the window built for the new form: the view is put back, then the window opens on its tab if it was
+## open. A coroutine: the scroll waits for the new layout.
+func represent_restore(bag: Dictionary) -> void:
+	_query = String(bag.get("query", ""))
+	_search.text = _query
+	_group = String(bag.get("group", "type"))
+	_sort = String(bag.get("sort", "name"))
+	_types_off = bag.get("types_off", {})
+	_facs_off = bag.get("facs_off", {})
+	_show_hidden = bool(bag.get("show_hidden", true))
+	_only_edited = bool(bag.get("only_edited", false))
+	_only_hand = bool(bag.get("only_hand", false))
+	_show_hidden_cb.set_pressed_no_signal(_show_hidden)
+	_only_edited_cb.set_pressed_no_signal(_only_edited)
+	_only_hand_cb.set_pressed_no_signal(_only_hand)
+	_sel = {}
+	for k in bag.get("sel", []):
+		_sel[String(k)] = true
+	_anchor = String(bag.get("anchor", ""))
+	_scope = String(bag.get("scope", "global")) if SCOPES.has(String(bag.get("scope", ""))) else "global"
+	_tab = String(bag.get("tab", "list"))
+	if bool(bag.get("open", false)):
+		open(_tab)
+		_set_tab(_tab)
+		await WindowRepresent.restore_scroll(_scroll, int(bag.get("scroll", 0)))
 
 # ---------------------------------------------------------------------------- input
 
@@ -973,6 +1545,11 @@ func _on_slot_input(slot: Control, ev: InputEvent) -> void:
 		_rebuild_view()
 		return
 	var key := _keys[int(e)]
+	## D10: a press in the list gives the keyboard to the list: whatever held focus (the search field, a style dropdown)
+	## lets it go, or the first arrow key would go to that control (measured, `tools/lm36_drive.gd` K3).
+	var fo := gui_get_focus_owner()
+	if fo != null:
+		fo.release_focus()
 	if mb.shift_pressed and _anchor != "" and _index_of.has(_anchor):
 		_extend_to(fi)
 	elif mb.ctrl_pressed or mb.meta_pressed:

@@ -1372,6 +1372,11 @@ struct LabelsDoc {
     /// opens exactly as before; omitted when there are none, so a save without any is unchanged.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     auto_overrides: Vec<AutoOverrideDto>,
+    /// `LABEL_MANAGER_SCOPE.md` LM-3 (Ruling JK): the Label manager's per-world style, placements and locks, with the class
+    /// slots that differ from the shipped table (`label_bridge::style::StyleDoc`). Absent in an older archive, which then
+    /// opens exactly as before; omitted when nothing is set, so a save that never touched it is byte-identical.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    style: Option<label_bridge::style::StyleDoc>,
 }
 
 /// One override over a generated label: its `auto_key`, whether it is hidden, and the edited label.
@@ -3903,8 +3908,10 @@ impl WorldGen {
             }
         }
 
-        // The gate asks the whole store: a world whose only labels are edits over generated ones must still save them.
-        if let Some(labels) = self.labels.as_ref().filter(|l| !l.labels.is_empty() || !l.overrides.is_empty()) {
+        // The gate asks the whole store: a world whose only labels are edits over generated ones must still save them, and
+        // (LM-3) a world whose only label change is a style must save that.
+        let style_doc = self.labels.as_ref().and_then(|l| label_bridge::style::StyleDoc::from_store(&l.style, &l.typography));
+        if let Some(labels) = self.labels.as_ref().filter(|l| !l.labels.is_empty() || !l.overrides.is_empty() || style_doc.is_some()) {
             insert_doc(
                 &mut documents,
                 SLOT_LABELS,
@@ -3915,6 +3922,7 @@ impl WorldGen {
                         .iter()
                         .map(|(k, o)| AutoOverrideDto { key: k.clone(), hidden: o.hidden, label: label_to_dto(&o.label) })
                         .collect(),
+                    style: style_doc,
                 },
             );
         }
@@ -4456,6 +4464,10 @@ impl WorldGen {
                 .iter()
                 .map(|d| (d.key.clone(), label_bridge::AutoOverride { label: label_from_dto(&d.label), hidden: d.hidden }))
                 .collect();
+            // LM-3: the style store and the class slots it saved (the shipped table when the member is absent).
+            if let Some(s) = doc.style.clone() {
+                (bridge.style, bridge.typography) = s.into_store();
+            }
             self.labels = Some(bridge);
             restored.push("labels");
         }
@@ -9521,6 +9533,7 @@ mod tests {
         let doc = LabelsDoc {
             labels: vec![],
             auto_overrides: vec![AutoOverrideDto { key: "settlement|Auto|5.00|0.00".into(), hidden: true, label: label_to_dto(&lb) }],
+            style: None,
         };
         let back: LabelsDoc = serde_json::from_str(&serde_json::to_string(&doc).unwrap()).unwrap();
         assert_eq!(back.auto_overrides.len(), 1);
@@ -9544,11 +9557,35 @@ mod tests {
         assert_eq!(serde_json::to_string(&doc).unwrap(), old, "an old document re-serialises byte-identically");
         let mut lb = label_from_dto(&doc.labels[0]);
         lb.hidden = true;
-        let hid = LabelsDoc { labels: vec![label_to_dto(&lb)], auto_overrides: vec![] };
+        let hid = LabelsDoc { labels: vec![label_to_dto(&lb)], auto_overrides: vec![], style: None };
         let text = serde_json::to_string(&hid).unwrap();
         assert!(text.contains(r#""hidden":true"#), "{text}");
         let back: LabelsDoc = serde_json::from_str(&text).unwrap();
         assert!(label_from_dto(&back.labels[0]).hidden);
+    }
+
+    /// Protects LM-3 (`LABEL_MANAGER_SCOPE.md` 4.4): the `style` member. An older `labels.json` (the pre-change writer's
+    /// exact output for one hand label) parses with no style and re-serialises byte-identically; a style written by the
+    /// manager survives a JSON round trip of the whole document and lands back in the bridge's store and class slots.
+    /// MUTATION: `skip_serializing_if = "Option::is_none"` dropped from `style` writes `"style":null` into every old
+    /// document and the first assert goes red.
+    #[test]
+    fn the_label_style_member_round_trips_and_an_old_document_is_unchanged() {
+        use label_bridge::style::{LabelStyleStore, StyleDoc, StyleValue};
+        let old = r#"{"labels":[{"x":12.5,"y":7.0,"name":"Ford","angle":0.0,"arc":0.0,"size":16.0,"font":null,"color":null,"size_mode":"zoom","class":"settlement"}]}"#;
+        let doc: LabelsDoc = serde_json::from_str(old).unwrap();
+        assert!(doc.style.is_none());
+        assert_eq!(serde_json::to_string(&doc).unwrap(), old);
+        let mut typo = cartalith_civ::labels::LABEL_TYPOGRAPHY_DEFAULTS;
+        let mut st = LabelStyleStore::default();
+        st.set_style("river", "color", StyleValue::Text("#7fb0cc".into()), &mut typo).unwrap();
+        st.set_style("settlement", "size", StyleValue::Num(15.0), &mut typo).unwrap();
+        let with = LabelsDoc { labels: vec![], auto_overrides: vec![], style: StyleDoc::from_store(&st, &typo) };
+        let text = serde_json::to_string(&with).unwrap();
+        assert!(text.contains(r##""style":{"v":1,"classes":{"settlement":{"size":15.0}},"kinds":{"river":{"color":"#7fb0cc"}}}"##), "{text}");
+        let back: LabelsDoc = serde_json::from_str(&text).unwrap();
+        let (st2, typo2) = back.style.unwrap().into_store();
+        assert_eq!((st2, typo2), (st, typo));
     }
 
     /// Protects: SAVEFILE_COMPAT.md 13.2 -- an appearance document with no members, or with
