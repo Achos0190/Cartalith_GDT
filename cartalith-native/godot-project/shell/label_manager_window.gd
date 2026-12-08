@@ -65,6 +65,9 @@ var _hand_code := 7
 ## past this with the text size (`_font_row_h`).
 const ROW_H_DESKTOP := 38.0
 const ROW_H_TOUCH := 48.0
+## Phone only (judgement, measured on a 393 x 852 frame): the filters strip's height in dp. 140 shows Find with its box and
+## leaves the list room for 4 rows beside the action line (the owner's floor for a usable list).
+const PHONE_FILTERS_H := 140.0
 ## Space kept above and below a row's two text lines when the font, not the floor above, sets the pitch. A labelled
 ## judgement: at 100 % the two lines measure 32 px in the 38 px row (`tools/lm_fix_drive.gd`, ROWH line), 3 px each side;
 ## the same 3 px each side at 150 %, where the lines need 46 px (the verifier's defect D5: clipped at 38), gives 52.
@@ -347,7 +350,11 @@ func _build_filters(parent: Control) -> void:
 	if not _phone:
 		fs.custom_minimum_size.x = 208
 	else:
-		fs.custom_minimum_size.y = 220
+		## Phone: the filters scroll inline above the list and used to hold 220 dp, which with the action line and the
+		## wrapped bulk bar left the list one row tall on a 393 x 852 screen (`phone_phone_actions.png`, 2026-12-08).
+		## `PHONE_FILTERS_H` keeps Find in view and scrolls the rest; the list must keep 4 rows
+		## (`tools/lm36_drive.gd` P5). The Filters sheet that would remove this is an open row.
+		fs.custom_minimum_size.y = PHONE_FILTERS_H
 	parent.add_child(fs)
 	var col := VBoxContainer.new()
 	col.name = "LmFilters"
@@ -970,7 +977,10 @@ func _selected_keys() -> PackedStringArray:
 ## Updates everything that reads the selection (the bulk bar, Select all shown) and re-binds the rows.
 func _after_selection() -> void:
 	var n := _sel.size()
-	_bulk.get_parent().visible = n > 0
+	## Phone: one selected row's verbs are the action line (`_sync_phone_acts`: Locate, Edit, Hide, Reset, Delete), so
+	## the wrapped bulk bar would only repeat them in 115 dp the list needs; it appears from two rows on. It must
+	## never hide with two or more selected: that bar is the only way to act on them together.
+	_bulk.get_parent().visible = n > (1 if _phone else 0)
 	_bulk_sel.text = "%d selected" % n
 	var any_hand := false
 	var any_edited := false
@@ -1533,6 +1543,13 @@ func _on_slot_input(slot: Control, ev: InputEvent) -> void:
 		return
 	var fi: int = slot.get_meta("flat", -1)
 	if fi < 0 or fi >= _flat.size():
+		return
+	## A press on the row's own select box belongs to the box (`_on_row_check` toggles). On the touch forms the same press
+	## also reached this handler first, which selected the row alone, and the box then toggled it off: a tick selected
+	## nothing and a second row could never be added (measured, `tools/lm36_drive.gd` T8: 0 selected on the tablet and the
+	## phone, 2 on the desktop, 2026-12-08). Never act on a press the box covers.
+	var box := slot.get_node_or_null("Row/Select") as Control
+	if box != null and box.is_visible_in_tree() and Rect2(box.global_position - slot.global_position, box.size).has_point(mb.position):
 		return
 	slot.accept_event()
 	var e = _flat[fi]

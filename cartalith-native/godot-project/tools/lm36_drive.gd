@@ -689,10 +689,52 @@ func _leg_touch() -> void:
 					_info("F5 wide: %s %s min %.0f" % [cc.get_class(), str(w.get_path_to(cc)), cc.get_combined_minimum_size().x])
 		_check("F5 with a row selected the window still fits the screen (the Style tab is on it)", tab_end <= scr.end.x + 1.0,
 			"Style tab ends at %.0f, screen %.0f" % [tab_end, scr.end.x])
+		## P5 (2026-12-08): with a row selected, the list keeps at least 4 slots (rows and group headers) fully inside the
+		## scroll's rect, counted from the drawn slots by `DriveCtx.rect_of`, not from the layout constants. Red (1) while
+		## the wrapped bulk bar and a 220 dp filters strip stood above the list (`phone_phone_actions.png`).
+		var bulk: Control = _node("LmBulk").get_parent()
+		var vp := DriveCtx.rect_of(_node("LmScroll"))
+		var fit := 0
+		var tall := 0.0
+		for sl in w.get("_pool"):
+			var sc := sl as Control
+			if sc.is_visible_in_tree() and int(sc.get_meta("flat", -1)) >= 0:
+				var sr := DriveCtx.rect_of(sc)
+				if vp.grow(1.0).encloses(sr):
+					fit += 1
+					tall = sr.size.y
+		_check("P5 positive control: the bulk bar is hidden with one row selected (its verbs are the action line)", not bulk.visible)
+		_check("P5 with a row selected the list shows at least 4 slots", fit >= 4, "%d slots of %.0f px in a %.0f px list" % [fit, tall, vp.size.y])
 		await _shot("phone_actions")
 
 
-## LM36_LEGS, a comma list (layout, touch, range, style, case, place, line, lock, keys, save), runs only those legs: the
+## T8 (2026-12-08, every form): a real click on a row's select box adds that row to the selection (the box is the
+## touch form's only multi-select), so after one tapped row and one ticked box exactly two are selected and the bulk bar
+## shows. Red while a press on the box also reached the row's own handler, which selected the row alone and let the box
+## then toggle it off (0 selected). Runs after P5, which needs the single-selection state, and leaves two rows selected.
+func _leg_tick() -> void:
+	var w = _lm()
+	var rows: Array[Control] = []
+	for sl in w.get("_pool"):
+		var sc := sl as Control
+		if sc.is_visible_in_tree() and int(sc.get_meta("flat", -1)) >= 0 and w.get("_flat")[int(sc.get_meta("flat"))] is int:
+			rows.append(sc)
+	rows.sort_custom(func(a: Control, b: Control) -> bool: return DriveCtx.rect_of(a).position.y < DriveCtx.rect_of(b).position.y)
+	_check("T8 positive control: two row slots are on screen to tick", rows.size() >= 2, str(rows.size()))
+	if rows.size() < 2:
+		return
+	var r := DriveCtx.rect_of(rows[0])
+	await DriveCtx.click(_ctx, Vector2(r.position.x + r.size.x * 0.5, r.get_center().y))
+	await _frames(4)
+	_check("T8 setup: a tap on the first row selects it alone", w.get("_sel").size() == 1, str(w.get("_sel").size()))
+	await _click(rows[1].get_node("Row/Select"))
+	var bulk: Control = _node("LmBulk").get_parent()
+	_check("T8 a real click on a second row's box selects it too (two selected, the bulk bar shows)",
+		w.get("_sel").size() == 2 and bulk.is_visible_in_tree() and _node("LmBulkCount").text == "2 selected", "%d selected, bar %s" % [w.get("_sel").size(), str(bulk.is_visible_in_tree())])
+	await _shot("two_selected")
+
+
+## LM36_LEGS, a comma list (layout, touch, tick, range, style, case, place, line, lock, keys, save), runs only those legs: the
 ## mutant runner's way to spend one launch on the checks a mutant aims at. Empty runs them all.
 func _leg_on(leg: String) -> bool:
 	var want := _env("LM36_LEGS", "")
@@ -725,6 +767,7 @@ func run(ctx) -> void:
 		if _leg_on("layout"): await _leg_layout()
 	elif _leg_on("touch"):
 		await _leg_touch()
+	if _leg_on("tick"): await _leg_tick()
 	if _leg_on("range"): await _leg_range()
 	if _leg_on("style"): await _leg_style()
 	if _leg_on("case"): await _leg_case()

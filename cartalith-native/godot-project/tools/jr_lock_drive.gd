@@ -267,6 +267,7 @@ func _check_discard_layout(d: AcceptDialog) -> Dictionary:
 	_check("C7 the discard question draws its title (\"Regenerate this world?\") inside the card", title_drawn)
 	_check("C7 positive control: the question's prose label was found", prose_seen)
 	_check("C7 every line of the question lies inside the screen (%s)" % str(screen.size), outside.is_empty(), ", ".join(outside).left(200))
+	_check_card_hugs_content(d)
 	var out := {}
 	var floor_px := 44.0 if _touch else 1.0
 	for t in ["Cancel", "Regenerate and discard"]:
@@ -279,6 +280,54 @@ func _check_discard_layout(d: AcceptDialog) -> Dictionary:
 		if ok:
 			out[t] = b
 	return out
+
+
+## C9 (2026-12-08, desktop and tablet; the phone's card is a full-screen sheet by design): the card is as tall as its
+## content. Three readings, because one alone can be fooled: the card window is shorter than `CARD_H_MAX` of the screen;
+## the gap from the lowest text line down to the top of the answer buttons is at most `CARD_GAP_MAX` px; and the card's
+## bottom edge lies within `CARD_PAD_MAX` px of the lowest button's bottom (the body's own 14 px pad, the border and the
+## dialog's hidden button bar, with slack for font rounding). All in window px by `DriveCtx.rect_of`, times the root's content scale. Red while
+## `modal_present` left the window at the 5 787 px `AcceptDialog` took when its prose had no width yet: the box then
+## stretches the buttons to the bottom, so the third reading alone passed (measured by the `_fit_card_height` mutant).
+## The positive control is that the lowest item found is below the title, so the scan reached the buttons.
+const CARD_PAD_MAX := 40.0
+const CARD_GAP_MAX := 40.0
+const CARD_H_MAX := 0.75
+
+func _check_card_hugs_content(d: AcceptDialog) -> void:
+	if DccTheme.is_phone():
+		return
+	var f: float = _app.get_tree().root.content_scale_factor
+	var low := 0.0
+	var text_low := 0.0
+	var btn_top := INF
+	var title_bottom := 0.0
+	for c in d.find_children("*", "Control", true, false):
+		var ctl := c as Control
+		## `AcceptDialog` keeps an empty message `Label` the size of the whole card: it holds no text, so it is no content.
+		if not ctl.is_visible_in_tree() or not (ctl is Label or ctl is Button) or ctl.get("text").strip_edges() == "":
+			continue
+		var r := DriveCtx.rect_of(ctl)
+		low = maxf(low, r.end.y)
+		if ctl is Label:
+			## A button's own caption is a Label child: it is the button, not the text above it.
+			var in_button := false
+			var up := ctl.get_parent()
+			while up != null and up != d:
+				in_button = in_button or up is BaseButton
+				up = up.get_parent()
+			if not in_button:
+				text_low = maxf(text_low, r.end.y)
+			if (ctl as Label).text.strip_edges().to_upper() == "REGENERATE THIS WORLD?":
+				title_bottom = r.end.y
+		elif (ctl as Button).text.strip_edges() in ["Cancel", "Regenerate and discard"]:
+			btn_top = minf(btn_top, r.position.y)
+	var card_bottom := float(d.position.y + d.size.y) * f
+	var screen_h: float = _app.get_tree().root.size.y
+	_check("C9 positive control: the lowest label or button found lies below the card's title, and the buttons were found", title_bottom > 0.0 and low > title_bottom + 20.0 and btn_top < INF, "low=%.1f title=%.1f btn_top=%.1f" % [low, title_bottom, btn_top])
+	_check("C9 the discard card ends within its content and padding, not at the screen's bottom",
+		card_bottom - low <= CARD_PAD_MAX * f and card_bottom >= low and float(d.size.y) * f <= CARD_H_MAX * screen_h and btn_top - text_low <= CARD_GAP_MAX * f,
+		"card_h=%.1f (max %.1f) bottom-gap=%.1f (max %.1f) text-to-buttons=%.1f (max %.1f)" % [float(d.size.y) * f, CARD_H_MAX * screen_h, card_bottom - low, CARD_PAD_MAX * f, btn_top - text_low, CARD_GAP_MAX * f])
 
 
 ## Makes one stamp on the draft through the bridge's own stroke calls (setup; the sculpt tool is not under test).

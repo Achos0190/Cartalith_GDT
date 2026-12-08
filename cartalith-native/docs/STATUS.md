@@ -608,7 +608,18 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   grid plus Automatic for landmark and settlement names (the chosen place first, Automatic's order as the fallback) and
   Lock, which records where each name of the category is drawn and keeps it there. *Lines (LM-6):* an offset in em and
   "Try other places along the line" for river, lake and range names (`cartalith_civ::labels::line_label_layouts`). Also
-  A-Z / Weight sorting and keyboard navigation in the list (LM-2's Q12/D9 and D10). Checked windowed with real input by
+  A-Z / Weight sorting and keyboard navigation in the list (LM-2's Q12/D9 and D10). **Phone follow-up (2026-12-08):** with one row selected the list had been one row tall on a 393 x 852 phone (the
+  filters strip 220 dp, the wrapped bulk bar, the action line). The bulk bar now shows from two selected rows on (one
+  row's verbs are the action line), and the phone's filters strip is 140 dp (`PHONE_FILTERS_H`): the list keeps 5 slots
+  of 48 px at 100 % text and 4 at 150 % (`lm36_drive.gd` P5; 148 px and 2 slots, and 182 px and 3, with each change
+  reverted). **A real bug found on the way:** on the tablet and the phone a tap on a row's select box selected the row
+  alone and the box then toggled it off (0 selected), so a second row could not be added; `_on_slot_input` now ignores
+  a press the box covers (`lm36_drive.gd` T8, every form; red without the guard). Checks now: desktop 39, UI scale 1.5
+  with text 150 % 44, tablet 44, phone 393 x 852 51, all 0 failing; at text 150 % the phone fails F5 only (the window
+  ends 3 px past the screen, 396 against 393, the same on origin/main; `OUTSTANDING_WORK.md`). Four mutants (the bulk
+  bar back at one row, the strip back at 220, the bar never showing, the box press reaching the row) all turn P5 or T8
+  red. Frames: `docs/evidence/card-fit-2026-12-08/` (`before_phone_actions.png`, `after_phone_actions.png`,
+  `after_phone_two_selected.png`, `after_phone_t15_actions.png`). Checked windowed with real input by
   `tools/lm36_drive.gd`: desktop 37, UI scale 1.5 with text 150 % 41, tablet 41, phone 450 x 975 46, phone 393 x 852 46
   checks, 0 failing, frames opened; 12 Rust mutants and 37 of 39 shell mutants turn their check red. The two survivors:
   L4 (a regenerate of the same world leaves region names in place, so the shell's use of a lock is not proven; the lock
@@ -991,8 +1002,20 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   tablet 1700 x 1000 (and UI scale 1.5, and both together), 51 on the phone 393 x 852 (and text size 150 %). Seven
   mutants, one literal each (the once-at-a-time guard, a 900 px card, no drawn title, Cancel wired to regenerate, the
   destructive answer a no-op, `dump_ui` back in canvas units, Continue not closing the grid), all turn it red.
-  Still seen, not fixed: on desktop and tablet the card stands from the top of the window to the bottom with empty
-  space under its buttons (frames `desktop_04`, `tablet_u1.5_04`); its buttons and text are on screen.
+  **The card's height, fixed 2026-12-08.** On desktop and tablet a `DccWidgets.modal_card` with wrapped prose stood from
+  the top of the window to the bottom (frames `desktop_04`, `tablet_u1.5_04`). Cause, measured: `AcceptDialog` with
+  `wrap_controls` takes its first size when an autowrap label has no width yet (one word a line: 5 787 px on the
+  desktop, clamped by the screen on the way up), and a `Window` never shrinks. `DccWidgets.modal_present` now calls
+  `_fit_card_height` after `PopoutHost.present` (two frames, `reset_size()`, `PopoutHost.reshape`); the phone's
+  full-screen sheet is left alone. Every `modal_card` caller presents through `modal_present` (opened: `app.gd`
+  `_confirm` and the prompt card, the 14 in `asset_library_window.gd`, `diagnostic_review_dialog.gd`, `llm_consent.gd`,
+  `llm_profiles.gd`, `world_delete.gd`; `menus.gd` names it only in comments), so all get the fit; the asset
+  library's own `_settle_card` on eight of them is now redundant (`OUTSTANDING_WORK.md`). `jr_lock_drive.gd` C9 (card
+  shorter than 75 % of the screen, at most 40 px from the lowest text line to the buttons, at most 40 px of card under
+  them; times the root scale) holds on desktop 1600 x 900 (also text 150 %, UI scale 1.5), tablet 1700 x 1000 (also UI
+  scale 1.5, and both): 55 checks each, phone 393 x 852 (also text 150 %) 51; with `_fit_card_height` removed the
+  card reads 5 787 px (desktop) and 5 803 px (tablet) and C9 is red. Frames `docs/evidence/card-fit-2026-12-08/`
+  (`before_desktop_04.png`, `after_desktop_04.png`, `after_tablet_t1.5_u1.5_04.png`).
 
 ### Ruling JQ item 1: Preferences ▸ Application, and Lighting rig defaults by kind (2026-12-08)
 

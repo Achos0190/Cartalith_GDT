@@ -5562,3 +5562,23 @@ static func modal_present(card: Dictionary, host) -> void:
 		phone_window(dlg, host)
 	if not phone_present(dlg, host):
 		PopoutHost.present(dlg, host, Vector2i(int((card["root"] as Control).custom_minimum_size.x), 0))
+		_fit_card_height(dlg)
+
+## Shrinks a just-shown desktop or tablet `modal_card()` to its content and re-centres it (2026-12-08, the
+## `OUTSTANDING_WORK.md` row on `app.gd::_confirm`). **Why it is needed:** `AcceptDialog` with `wrap_controls` takes its
+## first size from the content's minimum at the moment it opens, when an autowrap `Label` has no width yet and so asks
+## for one line per word; `popup_centered()` clamps that height to the screen, and a `Window` only ever grows to its
+## minimum, so after the label wraps at the card's 340 px the window kept the tall size and the card stood from the top
+## of the screen to the bottom with empty space under its buttons (frames `desktop_04`, `tablet_u1.5_04`).
+## **Two frames, not one:** the first lets the layout pass wrap the text at the real width, the second lets the window
+## see the label's new minimum. `reset_size()` then drops the window to that minimum, and `PopoutHost.reshape` seats it
+## centred again (embedded or pop-out). Never called on the phone, whose card is a full-screen sheet by design
+## (`phone_window`), and it must never change the width, which `modal_card`'s `width` fixed.
+static func _fit_card_height(dlg: AcceptDialog) -> void:
+	for _i in 2:
+		await dlg.get_tree().process_frame
+		if not is_instance_valid(dlg) or not dlg.visible:
+			return
+	dlg.reset_size()
+	PopoutHost.reshape(dlg, dlg.size)
+
