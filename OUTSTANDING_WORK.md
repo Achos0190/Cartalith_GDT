@@ -169,6 +169,8 @@ None open.
 
 ## Owner questions still owed
 
+- **The done log vs the archive guard (2026-12-08):** the owner's rule of 2026-12-06 sends finished rows to `archive/OUTSTANDING_DONE_LOG.md`, but `.claude/hooks/guard_rules.json` forbids edits under `archive/*` (Ruling IG, "append nothing"). The Edit tool is refused; shell appends were not caught and have been used since 12-06. Paused from 2026-12-08 02:15 (the probe follow-up row `d6ab7330` is recorded in STATUS only). Default: move the done log out of `archive/` (e.g. `OUTSTANDING_DONE_LOG.md` at the root) or add a guard exception for that one file -- the owner's call, since the guard is the owner's.
+
 - **Ruling JR follow-ups (2026-12-08, from the build `c922646a`):** (1) a *committed* sculpt is remembered only for the session; a world saved after a commit reopens unlocked, since the save keeps no trace of the stamps. Default: add a small `sculpted: true` marker to the save so it reopens locked (a save-format change, which the ruling's "not saved" wording rules out without the owner). (2) File ▸ New world's Create, New world from selection and Heightmap import are not locked (they make a different world). Default: leave them unlocked.
 
 
