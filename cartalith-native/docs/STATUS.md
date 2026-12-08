@@ -3003,6 +3003,19 @@ separate build's; frames at the fit and at x16 on Zafashkadrest opened (roads me
 (`tools/roads_landed_mutant.py`, no `roads_landed`): KILLED, 236 roads left pending. `tools/market_terrain_mutant.py`'s
 literal follows the poll's new end test. Evidence: `docs/evidence/zoom-regression-2026-11-23/open_roads_2026-11-30.txt`.
 
+
+### Zoom regression: the residual attributed (2026-12-08)
+
+Measured, not fixed (no code changed). `_zoomcost_probe` (desktop 1600x900, release DLLs, vsync off, 2048x1311 seed 24601,
+24 notches, frames over 16.7 ms; bar 17 or fewer) on a quiet machine, arms interleaved: this tree (`77f8e5e3`) 53, 57, 59;
+the September tree (`7063f4d7`) 20, 27, 19; with `--overlays hidden` 7, 7, 8 against 0, 0, 0; this tree with `--bank off`
+53, 54, 54. The bar is NOT met. The idle floor gap is gone (8.7 ms here, 10.1 on September; the earlier 10.9-11.8 were
+loaded readings). Four measured causes: the map's own frame at notches 1-11 (not traced); `MapOverlay.bank_stale`'s
+content redraw, one 38-117 ms frame per notch; the top layer's chunk 0 at 16-32 ms, mostly `_place_river_labels`'
+`_river_stretches` (9-15 ms); background-build chunks over the pump's budget at notches 4-11. A `bank_stale` re-key in
+place of the content redraw cut the worst frames (deep notches 45 to 16 ms) but not the count (56, 94, 296 against 59,
+70, 92) and was reverted. The next measures are in `OUTSTANDING_WORK.md` "Zoom regression". Evidence:
+`docs/evidence/zoom-regression-2026-11-23/arms_2026-12-08.txt` and its runner scripts.
 ### Documentation restructure, Ruling IG (2026-11-29)
 
 Applied `archive/DOCS_RESTRUCTURE_PLAN_2026-11-29.md` with the owner's answers: 221 files moved into `archive/` with
