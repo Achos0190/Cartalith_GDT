@@ -1,0 +1,11 @@
+completed 
+     world 2048x1024 peak (616, 552) low (1768, 184)
+ok    route wheel      { "active": true, "z": 8, "pz": 7, "due": true, "tiles_z": 30, "tiles_pz": 12, "under_parent": true, "zoom": 67.2735180890928 }
+FAIL  wheel entry keeps the fade (parents not due on the entry call): [{ "notch": 2, "z": 3, "due": true, "zoom": 2.35015210526316 }]
+ok    route invalidate { "active": true, "z": 8, "pz": 7, "due": true, "tiles_z": 30, "tiles_pz": 12, "under_parent": true, "zoom": 67.2735180890928 }
+ok    route pan        { "active": true, "z": 8, "pz": 7, "due": true, "tiles_z": 28, "tiles_pz": 12, "under_parent": true, "zoom": 67.2735180890928 }
+     keys: 13 presses, zoom 1.545 -> 76.444
+ok    route keys       { "active": true, "z": 8, "pz": 7, "due": true, "tiles_z": 24, "tiles_pz": 12, "under_parent": true, "zoom": 76.4436544591882 }
+ok    route assistant  { "active": true, "z": 8, "pz": 7, "due": true, "tiles_z": 48, "tiles_pz": 12, "under_parent": true, "zoom": 60.5743157894737 }
+ok    route fit        { "active": false, "z": -1, "pz": -1, "due": false, "tiles_z": 0, "tiles_pz": 0, "under_parent": false, "zoom": 1.54526315789474 }
+ok  done

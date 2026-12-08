@@ -1,0 +1,173 @@
+Initialize godot-rust (API v4.7.stable.official, runtime v4.7.2.stable.official, safeguards strict)
+Godot Engine v4.7.2.stable.official.ed1daf0bf - https://godotengine.org
+OpenGL API 3.3.0 Core Profile Context 26.7.1.260716 - Compatibility - Using Device: ATI Technologies Inc. - AMD Radeon RX 7800 XT
+
+Cartalith shell build 1c7f27415176
+ERROR: Couldn't open directory at path "C:/cw/je_root/appdata/Godot/app_userdata/cartalith_drive_scratch/Worlds".
+   at: get_files_at (core/io/dir_access.cpp:578)
+   GDScript backtrace (most recent call first):
+       [0] _paths (res://shell/open_project_dialog.gd:969)
+       [1] _welcome_paths (res://shell/open_project_dialog.gd:999)
+       [2] _refresh_picker (res://shell/open_project_dialog.gd:1070)
+       [3] _refresh (res://shell/open_project_dialog.gd:1029)
+       [4] open_welcome (res://shell/open_project_dialog.gd:355)
+       [5] open_welcome (res://shell/app.gd:5394)
+       [6] _open_welcome_when_drawn (res://shell/app.gd:2853)
+[INFO cartalith-gen] generate started
+[INFO cartalith-gen] [generate +0.0 s] terrain (generate_terrain, engine stages 1-10) (previous step 'start' took 0.0 s)
+[WARN cartalith-gen] STILL IN 'terrain (generate_terrain, engine stages 1-10)' for 5 s (generate running 5 s; engine stage 8 Climate; 16 rayon threads)
+[INFO cartalith-gen] [generate +5.9 s] absorb: ocean and wind fields (previous step 'terrain (generate_terrain, engine stages 1-10)' took 5.9 s)
+[INFO cartalith-gen] [generate +5.9 s] absorb: compute_civilisation (previous step 'absorb: ocean and wind fields' took 0.0 s)
+[INFO cartalith-gen] [generate +5.9 s] civ: water bodies, biome, soil, carrying capacity (previous step 'absorb: compute_civilisation' took 0.0 s)
+[INFO cartalith-gen] [generate +6.3 s] civ: resource potentials (previous step 'civ: water bodies, biome, soil, carrying capacity' took 0.4 s)
+[INFO cartalith-gen] [generate +6.5 s] civ: corridors, landmass, coast reach, flood (previous step 'civ: resource potentials' took 0.2 s)
+[INFO cartalith-gen] [generate +6.7 s] civ: river network and river terms (previous step 'civ: corridors, landmass, coast reach, flood' took 0.2 s)
+[INFO cartalith-gen] [generate +6.7 s] civ: settlement suitability (previous step 'civ: river network and river terms' took 0.0 s)
+[INFO cartalith-gen] [generate +6.9 s] civ: settlement placement and road network (civ_iterative_network_with) (previous step 'civ: settlement suitability' took 0.3 s)
+[INFO cartalith-gen] [generate +8.8 s] civ: travel cost, names, settlements (previous step 'civ: settlement placement and road network (civ_iterative_network_with)' took 1.8 s)
+[INFO cartalith-gen] [generate +8.9 s] civ: consolidate ways (previous step 'civ: travel cost, names, settlements' took 0.1 s)
+[WARN cartalith-gen] STILL IN 'civ: consolidate ways' for 1 s (generate running 10 s; engine stage 10 Resources & soils; 16 rayon threads)
+[INFO cartalith-gen] [generate +11.1 s] civ: trade balances (previous step 'civ: consolidate ways' took 2.2 s)
+[INFO cartalith-gen] [generate +11.1 s] civ: coast distance, settlement explanations (previous step 'civ: trade balances' took 0.0 s)
+[INFO cartalith-gen] [generate +11.5 s] civ: territory (previous step 'civ: coast distance, settlement explanations' took 0.4 s)
+[INFO cartalith-gen] [generate +12.3 s] civ: provinces (previous step 'civ: territory' took 0.9 s)
+[INFO cartalith-gen] [generate +12.3 s] civ: continents, ports, sea routes (previous step 'civ: provinces' took 0.0 s)
+[INFO cartalith-gen] [generate +12.5 s] civ: agrarian density, place extras, assembly (previous step 'civ: continents, ports, sea routes' took 0.2 s)
+[INFO cartalith-gen] [generate +12.6 s] absorb: editors and bookkeeping (previous step 'civ: agrarian density, place extras, assembly' took 0.0 s)
+[INFO cartalith-gen] [generate +12.6 s] absorb: re-snap carried journeys (previous step 'absorb: editors and bookkeeping' took 0.0 s)
+[INFO cartalith-gen] generate finished in 12.6 s
+[INFO cartalith-gen] warm started
+[INFO cartalith-gen] [warm +0.0 s] warm: drawn water bodies (previous step 'start' took 0.0 s)
+[INFO cartalith-gen] [warm +0.4 s] warm: valley shading (previous step 'warm: drawn water bodies' took 0.4 s)
+[INFO cartalith-gen] [warm +0.9 s] warm: river network (previous step 'warm: valley shading' took 0.5 s)
+[INFO cartalith-gen] [warm +0.9 s] warm: delta fans (previous step 'warm: river network' took 0.0 s)
+[INFO cartalith-gen] [warm +0.9 s] warm: river colour field (previous step 'warm: delta fans' took 0.0 s)
+[INFO cartalith-gen] [warm +1.4 s] warm: river detail field (previous step 'warm: river colour field' took 0.5 s)
+[INFO cartalith-gen] [warm +1.8 s] warm: markers' table (settlement_points) (previous step 'warm: river detail field' took 0.5 s)
+[INFO cartalith-gen] [warm +1.8 s] markers: drawn water and setback fields (previous step 'warm: markers' table (settlement_points)' took 0.0 s)
+[INFO cartalith-gen] [warm +2.3 s] markers: ore potentials, drawn river runs, bank index (previous step 'markers: drawn water and setback fields' took 0.5 s)
+[INFO cartalith-gen] [warm +2.3 s] markers: drawn river runs (previous step 'markers: ore potentials, drawn river runs, bank index' took 0.0 s)
+[INFO cartalith-gen] [warm +2.3 s] markers: bank index (previous step 'markers: drawn river runs' took 0.0 s)
+[INFO cartalith-gen] [warm +2.3 s] markers: table (every town's layout context) (previous step 'markers: bank index' took 0.0 s)
+[INFO cartalith-gen] warm finished in 4.0 s
+[INFO cartalith-gen] shell: generate: the worker returned (ok=true); the main thread's handlers start
+[INFO cartalith-gen] town origins: drawn river index
+[INFO cartalith-gen] town origins: town water
+[INFO cartalith-gen] town origins: origins
+[INFO cartalith-gen] town origins: 245 built in 0.02 s (drawn river index 0.00 s, town water 0.00 s, origins 0.01 s)
+[INFO cartalith-gen] shell: generate: generation_finished handlers done after 2680 ms on the main thread
+  notch  1  zoom   1.58 lod false  call   0.33 ms  first  13.62  worst  63.51 (process  16.81)  sharp in  10 frames (overlay  9) /   173.7 ms
+  notch  2  zoom   1.81 lod false  call   0.37 ms  first  13.09  worst  67.92 (process  16.81)  sharp in   5 frames (overlay  4) /   121.4 ms
+  notch  3  zoom   2.09 lod false  call   0.43 ms  first  11.22  worst  69.50 (process  16.81)  sharp in   9 frames (overlay  8) /   172.9 ms
+  notch  4  zoom   2.40 lod true   call  11.63 ms  first  24.13  worst  70.93 (process  81.52)  sharp in 127 frames (overlay  8) /  1375.4 ms
+  notch  5  zoom   2.76 lod true   call   0.81 ms  first  25.18  worst  72.44 (process  16.65)  sharp in  23 frames (overlay  6) /   405.7 ms
+  notch  6  zoom   3.17 lod true   call   0.88 ms  first  13.12  worst  54.78 (process  16.65)  sharp in   5 frames (overlay  4) /   111.4 ms
+  notch  7  zoom   3.65 lod true   call   1.52 ms  first  16.45  worst 125.69 (process 125.67)  sharp in  33 frames (overlay  7) /   836.4 ms
+  notch  8  zoom   4.20 lod true   call   1.24 ms  first  18.60  worst  82.61 (process 125.67)  sharp in   6 frames (overlay  5) /   167.1 ms
+  notch  9  zoom   4.82 lod true   call   1.12 ms  first  13.64  worst  76.51 (process 125.67)  sharp in   6 frames (overlay  5) /   134.3 ms
+  notch 10  zoom   5.55 lod true   call   0.96 ms  first  13.09  worst  70.48 (process 125.67)  sharp in   6 frames (overlay  5) /   119.1 ms
+  notch 11  zoom   6.38 lod true   call   1.34 ms  first  12.37  worst  69.39 (process 125.67)  sharp in  54 frames (overlay  4) /   526.8 ms
+  notch 12  zoom   7.34 lod true   call   1.06 ms  first  11.98  worst  57.43 (process  84.10)  sharp in   7 frames (overlay  6) /   109.0 ms
+  notch 13  zoom   8.44 lod true   call   1.02 ms  first   6.79  worst  52.09 (process  84.10)  sharp in  12 frames (overlay 11) /   115.1 ms
+  notch 14  zoom   9.70 lod true   call   0.91 ms  first   6.69  worst  49.31 (process  84.10)  sharp in  12 frames (overlay 11) /   100.1 ms
+  notch 15  zoom  11.16 lod true   call   0.73 ms  first   5.69  worst  46.55 (process  84.10)  sharp in  13 frames (overlay 12) /   104.9 ms
+  notch 16  zoom  12.83 lod true   call   0.81 ms  first   6.22  worst  48.46 (process  84.10)  sharp in  24 frames (overlay 10) /   174.4 ms
+  notch 17  zoom  14.76 lod true   call   0.81 ms  first   6.24  worst  44.59 (process  58.90)  sharp in  14 frames (overlay 13) /   100.7 ms
+  notch 18  zoom  16.97 lod true   call   0.75 ms  first   4.90  worst  42.13 (process  58.90)  sharp in  14 frames (overlay 13) /    99.1 ms
+  notch 19  zoom  19.52 lod true   call   0.65 ms  first   4.58  worst  43.79 (process  58.90)  sharp in  15 frames (overlay 14) /   102.8 ms
+  notch 20  zoom  22.45 lod true   call   0.65 ms  first   4.27  worst  43.35 (process  58.90)  sharp in  15 frames (overlay 14) /   101.7 ms
+  notch 21  zoom  25.81 lod true   call   0.77 ms  first   5.67  worst  45.85 (process  58.90)  sharp in  28 frames (overlay 12) /   176.0 ms
+  notch 22  zoom  29.68 lod true   call   0.82 ms  first   6.03  worst  41.88 (process  58.90)  sharp in  13 frames (overlay 12) /    94.0 ms
+  notch 23  zoom  34.14 lod true   call   0.74 ms  first   4.29  worst  45.47 (process  58.90)  sharp in  17 frames (overlay 16) /   112.7 ms
+  notch 24  zoom  39.26 lod true   call   0.66 ms  first   4.00  worst  45.39 (process  58.90)  sharp in  17 frames (overlay 16) /   112.4 ms
+  idle frame ms: { "median": 8.81, "min": 8.621, "max": 9.155, "n": 60 }
+  overlay redraw at fit, ms/frame: { "median": 54.019, "min": 53.746, "max": 62.867, "n": 10 }
+  notch: zoom_step call ms { "median": 0.812, "min": 0.329, "max": 11.632, "n": 24 }  first frame ms { "median": 11.223, "min": 4.003, "max": 25.18, "n": 24 }  worst frame while sharpening ms { "median": 54.783, "min": 41.882, "max": 125.693, "n": 24 }
+  pan at x16 frame ms: { "median": 2.6, "min": 2.013, "max": 7.475, "n": 120 }  process ms: { "median": 46.583, "min": 46.583, "max": 46.583, "n": 120 }  settle after pan ms: { "median": 3.248, "min": 2.819, "max": 5.006, "n": 3 }
+  frames over 16.7 ms: 62
+PROBE-RESULT: DONE
+WARNING: 35 RIDs of type "CanvasItem" were leaked.
+   at: _free_rids (servers/rendering/renderer_canvas_cull.cpp:2735)
+ERROR: 1 shaders of type CanvasShaderGLES3 were never freed
+   at: ~ShaderGLES3 (drivers/gles3/shader_gles3.cpp:838)
+ERROR: Texture with GL ID of 889: leaked 10735737 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 599: leaked 349524 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 630: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 632: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 633: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 634: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 638: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 639: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 641: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 642: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 643: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 645: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 646: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 647: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 649: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 655: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 656: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 657: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 660: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 661: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 662: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 665: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 668: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 669: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 671: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 681: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 685: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 686: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 688: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 696: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 698: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 699: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 703: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 709: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/ERROR: 35 RID allocations of type 'N5GLES38MaterialE' were leaked at exit.
+ERROR: 1 RID allocations of type 'N5GLES36ShaderE' were leaked at exit.
+ERROR: 37 RID allocations of type 'N5GLES37TextureE' were leaked at exit.
+utilities.cpp:82)
+ERROR: Texture with GL ID of 710: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 716: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+ERROR: Texture with GL ID of 722: leaked 223820 bytes.
+   at: ~Utilities (drivers/gles3/storage/utilities.cpp:82)
+WARNING: 118 ObjectDB instances were leaked at exit (run with `--verbose` for details).
+   at: cleanup (core/object/object.cpp:2536)
+ERROR: 6 resources still in use at exit (run with --verbose for details).
+   at: clear (core/io/resource.cpp:822)

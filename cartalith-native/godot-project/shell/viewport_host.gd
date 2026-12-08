@@ -455,6 +455,23 @@ const LOD_PX_PER_CELL_THRESHOLD := 1.0
 ## with no zoom action at all. Both conditions must hold, as in the reference:
 ## px-per-cell says the detail is *resolvable*, this says it was *asked for*.
 const LOD_AUTO_ZOOM := 2.2
+## **Jump entry** (2026-12-08, `OUTSTANDING_WORK.md` "Jump-entry pyramid level";
+## `docs/evidence/planet-look-jq3-2026-12-08/README.md` section 4). How far past the
+## px-per-cell at which the layer comes up (`LOD_PX_PER_CELL_THRESHOLD` and
+## `LOD_AUTO_ZOOM`, whichever binds) an ENTRY call may land and still be treated
+## as the gradual entry `_lod_parents_due` describes. `2.0` is one pyramid level
+## (a level's px-per-cell doubles per level, `lod_bridge::level_px_per_cell`), so
+## it is not a tuning: below it the entry level is the one a gradual zoom would
+## have come up at, whose fade against the base map is the scope's entry rule;
+## at or above it the camera has skipped at least one whole level, and fading the
+## deep level against the coarse base map draws the base map (the level's `morph`
+## is near 0 at its own entry, `mix(base, tile, morph)` in `lod_tile.gdshader`).
+## No product zoom step reaches it from below the threshold in one call (wheel
+## 1.15, button and key 1.35, a double-tap frame at most 1.7); what reaches it is
+## a direct zoom (the assistant's `zoom_to`) and, far more often,
+## `invalidate_lod_tiles()` at a deep zoom (an appearance, layer or sculpt change
+## frees the tiles and the next call is an entry at the same zoom).
+const LOD_JUMP_ENTRY_RATIO := 2.0
 ## A real bound, not a cache: right at the threshold crossing is where the
 ## *most* tiles are visible at once (zooming in further shows fewer, larger
 ## ones), and synthesizing an unbounded burst in one call the instant a fast
@@ -634,7 +651,9 @@ var _lod_child_level := -1
 var _lod_parent_level := -1
 
 ## Whether a parent level is wanted at all -- **false until the camera has
-## changed pyramid level at least once since the pyramid came up.**
+## changed pyramid level at least once since the pyramid came up**, or true
+## from the first call when the pyramid came up a whole level or more past its
+## own threshold (a jump entry, `LOD_JUMP_ENTRY_RATIO`, 2026-12-08).
 ##
 ## This is the scope's entry rule, kept as one flag rather than inferred from
 ## the levels: *"the entry level's parent is `map_view.texture` sampled
@@ -4868,7 +4887,17 @@ func _update_lod() -> void:
 	## assertion earning its place; the pop rule and the level-boundary ratio
 	## both passed straight through it.
 	var level_changed := _lod_child_level >= 0 and z != _lod_child_level
-	if level_changed:
+	## **Jump entry** (`LOD_JUMP_ENTRY_RATIO`'s own comment): an entry call
+	## (`_lod_child_level < 0`) that lands a whole level or more past where the
+	## layer comes up is not the gradual entry the rule above is for. Its parents
+	## are due at once, so level `z - 1` (morph 1, drawn whole over the base map)
+	## is built under the deep level; before 2026-12-08 such a view drew the
+	## smooth base map (89-96 % flat on the planet lowland) until the next level
+	## change. Must never fire inside the entry band itself, or the layer pops in
+	## opaque at a gradual entry (the `_d3morph_probe.gd` regression above).
+	var px_entry := maxf(LOD_PX_PER_CELL_THRESHOLD, native_scale * LOD_AUTO_ZOOM * get_viewport().get_final_transform().x.x)
+	var jumped_in := _lod_child_level < 0 and screen_px_per_cell >= LOD_JUMP_ENTRY_RATIO * px_entry
+	if level_changed or jumped_in:
 		_lod_parents_due = true
 	var pz := -1
 	if z >= 1 and _lod_parents_due:
@@ -5793,7 +5822,9 @@ func _clear_lod_tiles() -> void:
 	_lod_parent_level = -1
 	## The next `_update_lod()` is an entry again, so the entry rule applies
 	## again: the layer fades in against the base map before any parent level
-	## is wanted.
+	## is wanted -- within one level of the threshold only; an entry deeper than
+	## that (an invalidate at a deep zoom) wants its parents at once
+	## (`LOD_JUMP_ENTRY_RATIO`).
 	_lod_parents_due = false
 	_lod_morph.clear()
 	set_process(false)

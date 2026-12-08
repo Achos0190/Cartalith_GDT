@@ -1,0 +1,16 @@
+== before
+name land% colours/10k tex locsd flat% hue_sd jump%
+route_assistant 95.84 1.45 5.41 7.81 3.68 1.79 0.58
+route_fit 61.54 12.26 19.90 18.02 0.59 6.64 10.48
+route_invalidate 96.06 1.75 8.20 13.54 1.46 2.96 1.61
+route_keys 96.12 2.92 11.00 24.71 0.26 5.35 7.41
+route_pan 99.33 2.87 28.01 37.30 0.38 4.36 22.35
+route_wheel 95.81 2.89 10.17 24.53 0.12 5.47 6.33
+== fix
+name land% colours/10k tex locsd flat% hue_sd jump%
+route_assistant 95.51 2.97 9.60 25.25 0.07 5.73 6.32
+route_fit 61.54 12.26 19.90 18.02 0.59 6.64 10.48
+route_invalidate 95.81 2.89 10.17 24.53 0.12 5.47 6.33
+route_keys 96.12 2.92 11.00 24.71 0.26 5.35 7.41
+route_pan 99.33 2.87 28.01 37.30 0.38 4.36 22.35
+route_wheel 95.81 2.89 10.17 24.53 0.12 5.47 6.33

@@ -937,6 +937,21 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
 
+### A view that jumps to a deep zoom loads its parent level (2026-12-08)
+- **Cause, confirmed at the shader:** an entry call of `ViewportHost._update_lod` wanted no parent level, and a tile
+  with no parent draws `mix(base, tile, morph)` over the base map (`lod_tile.gdshader`), `morph` near 0 at its level's
+  entry. Any route that comes up a whole level past the threshold in one call drew the smooth base map until the next
+  level change: the assistant's `zoom_to`, and far more often `invalidate_lod_tiles()` at a deep zoom (every appearance,
+  layer and sculpt control), whose wash then persisted through pans (search, go-to, Locate). Wheel, keys, pinch,
+  double-tap and the Label manager's Locate step gradually and were never affected; fit turns the layer off.
+- **Fix:** `LOD_JUMP_ENTRY_RATIO` (2.0, one pyramid level): an entry at or past twice the threshold's px per cell
+  raises `_lod_parents_due` at once. A gradual entry still fades against the base map.
+- **Checked:** `tools/jump_entry_drive.gd` (real desktop shell, seed 810621 at 40 075 km): all six routes ok; mutant
+  ratio 1e9 (the old code) turns assistant, invalidate and pan red, ratio 0 turns the gradual-entry check red. Planet
+  lowland x39.2 via the assistant route: texture 5.41 to 9.60, colours 1.45 to 2.97 (`richness.py`); after an
+  invalidate 8.20 to 10.17. `_zoomcost_probe` 61 / 62 frames over 16.7 ms before / after (noise). Frames and logs:
+  `docs/evidence/jump-entry-2026-12-08/`.
+
 ### Ruling JR: a sculpted world locks Generate (2026-12-08)
 
 - **Built** (shell only, no engine change). `EngineBridge.generate_locked()` is true while a world is open, holds
