@@ -661,7 +661,8 @@ rediscover it. Status is in `cartalith-native/docs/STATUS.md`, not here.
   text like its siblings (`_gsw_probe` expectation updated). On a phone, a
   card wider than `MODAL_W` ran off the screen, and on desktop an
   autowrapped card ballooned to the full window height; both are handled
-  for these cards only (`_card_width`, `_settle_card`), not in
+  for these cards only (`_card_width`; the height fix was `_settle_card`, since removed for
+  `DccWidgets.modal_present`'s `_fit_card_height`), not in
   `DccWidgets.modal_card`, which other cards share.
 
 ### AP-3: settlement, POI, sea-mark and custom art on the map (Q2)

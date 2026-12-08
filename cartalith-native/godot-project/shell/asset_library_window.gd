@@ -4646,7 +4646,6 @@ func _confirm_blank_licence_export() -> void:
 		"safe": {"text": "Export as CC0", "on": func(): _export_pack_confirmed()},
 	})
 	DccWidgets.modal_present(card, _host)
-	_settle_card(card)
 
 ## The export itself, once any licence question is answered: engine bytes,
 ## a save path, the overwrite guard and the write.
@@ -4731,24 +4730,6 @@ func _replace_card(source: String, conflicts: PackedStringArray, foot: String,
 		"destructive": {"text": "Replace", "on": on_replace},
 	})
 	DccWidgets.modal_present(card, _host)
-	_settle_card(card)
-
-## Shrinks a just-presented card to its content, once its labels know their
-## width. Measured 2026-10-18 (`_packopen_probe.gd` capture 02): the card was
-## drawn the full window height with its content in the top half. An
-## autowrapped label laid out at zero width first reports a minimum height of
-## one word per line, `AcceptDialog.wrap_controls` grows the window to that,
-## and it never shrinks. One frame later the widths are real, so
-## `reset_size()` returns it to its true minimum. Not on a phone, where
-## `phone_present()` sizes the card to the screen on purpose.
-func _settle_card(card: Dictionary) -> void:
-	if DccTheme.is_phone():
-		return
-	var dlg: AcceptDialog = card["dialog"]
-	await get_tree().process_frame
-	if is_instance_valid(dlg) and dlg.visible:
-		dlg.reset_size()
-		dlg.move_to_center()
 
 ## A card's reference width: `desktop` everywhere but a phone, where it falls
 ## back to the artboard's own `MODAL_W` (340). Measured 2026-10-18
@@ -4851,7 +4832,6 @@ func _show_pack_import_card(r: Dictionary, source: String, applied_to_map: bool,
 		_host.set_status("hint", "pack import report copied", "accent"))
 	actions.move_child(copy, 0)
 	DccWidgets.modal_present(card, _host)
-	_settle_card(card)
 
 # ---------------------------------------------------------------------------
 # AP-8: a folder of art into the library
@@ -4905,7 +4885,6 @@ func show_folder_empty(dry: Dictionary, path: String) -> void:
 			DccWidgets.modal_list_row(list, "accent", String(notes[i]))
 	DccWidgets.modal_choices(card, {"safe": {"text": "Done", "on": func(): pass}})
 	DccWidgets.modal_present(card, _host)
-	_settle_card(card)
 
 # ---------------------------------------------------------------------------
 # AP-9: compare a pack with the library, and merge it
@@ -4937,7 +4916,6 @@ func compare_pack_bytes(bytes: PackedByteArray, source: String) -> void:
 			"%s and the library hold the same images in the same slots, with the same pack name, author and licence." % source)
 		DccWidgets.modal_choices(same, {"safe": {"text": "Done", "on": func(): pass}})
 		DccWidgets.modal_present(same, _host)
-		_settle_card(same)
 		_host.set_status("hint", "%s: no differences from the library" % source, "accent")
 		return
 	var counts := {"only_pack": 0, "only_library": 0, "differs": 0}
@@ -5005,7 +4983,6 @@ func compare_pack_bytes(bytes: PackedByteArray, source: String) -> void:
 		"safe": {"text": "Keep library", "on": func(): _merge_pack(bytes, source, "keep_library")},
 	})
 	DccWidgets.modal_present(card, _host)
-	_settle_card(card)
 
 ## Runs one merge (`as_pack_merge`), refreshes what reads the library, and
 ## shows what it did: slots added, replaced, given new variants or kept, the
@@ -5038,7 +5015,6 @@ func _merge_pack(bytes: PackedByteArray, source: String, policy: String) -> void
 	DccWidgets.modal_foot(card["body"], "the map is unchanged: Apply to map uses the library's art")
 	DccWidgets.modal_choices(card, {"safe": {"text": "Done", "on": func(): pass}})
 	DccWidgets.modal_present(card, _host)
-	_settle_card(card)
 
 ## A list long enough to overflow the card goes inside a vertical scroller of
 ## bounded height. Vertical scrolling stays enabled (AUTO): a ScrollContainer
@@ -5160,7 +5136,6 @@ func _on_report() -> void:
 		_host.set_status("hint", "pack report copied", "accent"))
 	actions.move_child(copy, 0)
 	DccWidgets.modal_present(card, _host)
-	_settle_card(card)
 
 ## Where a picker that reads a loose image should open. All three stock
 ## `FileDialog`s this window used to raise set no `current_dir`, and a

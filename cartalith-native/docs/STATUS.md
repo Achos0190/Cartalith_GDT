@@ -1010,12 +1010,25 @@ what it built in a few lines; the full entry (causes, measurements, mutants, fra
   full-screen sheet is left alone. Every `modal_card` caller presents through `modal_present` (opened: `app.gd`
   `_confirm` and the prompt card, the 14 in `asset_library_window.gd`, `diagnostic_review_dialog.gd`, `llm_consent.gd`,
   `llm_profiles.gd`, `world_delete.gd`; `menus.gd` names it only in comments), so all get the fit; the asset
-  library's own `_settle_card` on eight of them is now redundant (`OUTSTANDING_WORK.md`). `jr_lock_drive.gd` C9 (card
+  library's own one-frame `_settle_card` on eight of them was redundant and is removed (below). `jr_lock_drive.gd` C9 (card
   shorter than 75 % of the screen, at most 40 px from the lowest text line to the buttons, at most 40 px of card under
   them; times the root scale) holds on desktop 1600 x 900 (also text 150 %, UI scale 1.5), tablet 1700 x 1000 (also UI
   scale 1.5, and both): 55 checks each, phone 393 x 852 (also text 150 %) 51; with `_fit_card_height` removed the
   card reads 5 787 px (desktop) and 5 803 px (tablet) and C9 is red. Frames `docs/evidence/card-fit-2026-12-08/`
   (`before_desktop_04.png`, `after_desktop_04.png`, `after_tablet_t1.5_u1.5_04.png`).
+
+  **`_settle_card` removed, 2026-12-08.** `asset_library_window.gd::_settle_card` and its eight calls are deleted
+  (`_confirm_blank_licence_export`, `_replace_card`, `_show_pack_import_card`, `show_folder_empty`, `compare_pack_bytes`
+  twice, `_merge_pack`, `_on_report`); `DccWidgets.modal_present`'s `_fit_card_height` is the one fit. New probe
+  `godot-project/tools/asl_cards_drive.gd` (real input, scratch APPDATA) opens four of the cards (Report by a real tap on
+  its chip; the licence, empty-folder and replace cards through the window's own functions, as they need a picker or a pack)
+  and holds, per card: shorter than 75 % of the screen, lowest label or button within 40 px of the card's bottom, the
+  answer button on screen and a real tap on it closes the card. Green on desktop 1600 x 900, tablet 1700 x 1000 and phone
+  393 x 852 (the phone's card is the full-screen sheet by design: on screen, no 75 % reading), with `_settle_card` removed;
+  with `_fit_card_height` disabled it reads 3 480 to 4 205 px and is red (8 checks) on desktop and tablet. Frames opened:
+  `docs/evidence/card-fit-2026-12-08/asl_after_*.png`. Found on the way, not caused by this change (identical before and
+  after): on the tablet the first tap on Done of a Report card opened by a tap on its chip is lost (`OUTSTANDING_WORK.md`).
+  Not covered: the other four call sites were not raised (`_show_pack_import_card`'s result card, the compare card's "No differences" and with-differences cards, `_merge_pack`'s result card).
 
 ### Ruling JQ item 1: Preferences ▸ Application, and Lighting rig defaults by kind (2026-12-08)
 
