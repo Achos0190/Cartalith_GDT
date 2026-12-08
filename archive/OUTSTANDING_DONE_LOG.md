@@ -81,3 +81,4 @@ Owner, 2026-12-06: done items go to the archive. Each entry is the row as it sto
 - FH-R2 pin, unattributed move: bisected to `49b7e025` (`pin_node_onto_trunk`, an intended road fix) (`d6d70e01`).
 - Ruling JR's two owner questions: (1) a committed sculpt gets a save marker so the world reopens locked (owner yes, 2026-12-08; work row added); (2) New world / from selection / heightmap import stay unlocked (default kept).
 - The done log vs the archive guard: the owner chose a guard exception for this one file (`.claude/hooks/guard_rules.json` `except`).
+- Planet look (a), the km law's cap on planet lowland: closed by Ruling JU (owner kept 0.1 after the side-by-sides, ).

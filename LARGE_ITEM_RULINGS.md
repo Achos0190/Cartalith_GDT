@@ -2895,3 +2895,7 @@ Owner: *"Map/canvas items should ignore the text size from the program"*. Prefer
 ## Ruling JT: the done log gets a guard exception; sculpt marker in the save; Performance submenu; planet-look side-by-sides first (owner, 2026-12-08)
 
 Owner answers. (1) **The done log**: `archive/OUTSTANDING_DONE_LOG.md` stays where it is and gets an exception in `.claude/hooks/guard_rules.json` (`except`), the only file under `archive/` that may be edited; the rest of `archive/` stays frozen (Ruling IG). (2) **Sculpt marker**: a committed sculpt leaves a small marker in the save so a reopened world keeps Generate locked (Ruling JR); old saves without it reopen unlocked. (3) **Preferences**: the PERFORMANCE band (8 rows, GPU acceleration included) moves into a Performance submenu. (4) **Planet look**: the owner wants side-by-side frames before deciding on arm B (cap 0.25 on coarse maps).
+
+## Ruling JU: the planet look keeps the detail cap at 0.1 (owner, 2026-12-08)
+
+Owner, after the six-arm side-by-sides (`cartalith-native/docs/evidence/planet-look-jq3-2026-12-08/`): *"Keep at 0.1"*. `ZOOM_DETAIL_KM_CAP_FRAC` stays 0.1 and `H` stays 1; arm B (cap 0.25 on coarse maps) is not built. Closes the Planet look row's item (a). The jump-entry finding that shrank the measured gap is fixed separately (`91bdb7af`).
