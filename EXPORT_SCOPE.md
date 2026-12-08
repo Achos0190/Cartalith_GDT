@@ -895,3 +895,60 @@ reviewable. Where each stands is `cartalith-native/docs/STATUS.md`'s.
 - `export_layer_previews` and `export_channel_atlas`, which share the file and
   the `export_render` helper but none of this problem.
 - The reference HTML, which is read-only.
+
+## 9. Print sheet (PDF), Ruling JV (2026-12-08)
+
+> Ruling JV: *build on an existing Rust PDF crate found on GitHub*, not a PDF
+> writer of our own. Step one (a raster-page sheet) is built; what is left (a
+> vector sheet, SVG) is `OUTSTANDING_WORK.md`'s. This section records the crate
+> survey and the design; where the work stands is `STATUS.md`'s.
+
+### 9.1 The crate survey (read 2026-12-08)
+
+Licence from each crate's published metadata and its `LICENSE` file where
+fetched; release dates and dependency lists from the crates.io API
+(`https://crates.io/api/v1/crates/<name>` and `.../<version>/dependencies`);
+behaviour from the crate source named.
+
+| Crate | Licence | Latest release | Required deps | JPEG embed | Text | Fit |
+|---|---|---|---|---|---|---|
+| **`pdf-writer`** 0.15.0 (github.com/typst/pdf-writer) | MIT OR Apache-2.0 (`LICENSE-MIT`, `LICENSE-APACHE` read) | 2026-05-27; the Typst project's writer, 6.8 M recent downloads | 4: `bitflags`, `itoa`, `memchr`, `ryu` (the first three already in our `Cargo.lock`) | the caller's bytes as a `DCTDecode` image stream, no decode (`examples/image.rs`) | base-14 fonts by name, or the caller embeds a font program | **picked** |
+| `krilla` 0.8.2 (github.com/LaurenzV/krilla) | MIT OR Apache-2.0 | 2026-06-04 | 14, among them `pdf-writer`, `skrifa`, `subsetter`, `flate2`, `tiny-skia-path`; default features add `png`, `zune-jpeg`, `gif`, `image-webp`, `rustybuzz` | `Image::from_jpeg` keeps the DCT stream (`src/stream.rs`, an unapplied `Dct` filter) | embedded, subset fonts with shaping | the step-two candidate: a vector sheet with Unicode text |
+| `printpdf` 0.13.1 (github.com/fschutt/printpdf) | MIT AND BSD-3-Clause (crates.io); `LICENSE` is MIT | 2026-12-03 | 16 required, among them `lopdf`, `allsorts-azul`, `time`, `getrandom`, `wasm-bindgen` | through its own image path | embedded fonts (`allsorts`) | heavier than the job; web-oriented deps |
+| `lopdf` 0.48.0 (github.com/J-F-Liu/lopdf) | MIT (`LICENSE` read) | 2026-12-04 | 18, among them `nom`, `aes`, `cbc`, `sha2`, `md-5`, `brotli-decompressor` | object-level only | object-level only | a reader and editor; **used as the tests' second reader** (dev-dependency) |
+| `genpdf` 0.2.0 (git.sr.ht/~ireas/genpdf-rs) | Apache-2.0 OR MIT | 2021-06-17 | 4, on `printpdf` 0.3 and `lopdf` 0.26 | via `printpdf` 0.3 | document layout | unmaintained for five years |
+| RustGIS `crates/render/src/pdf.rs` (github.com/opengeos/RustGIS) | Apache-2.0 (`LICENSE` read) | not a published crate | its render crate | Flate pictures (`miniz_oxide`) | subset fonts (`subsetter`) | copying ~120 KB out of an application; the study's own row 10 preferred a crate |
+
+**Why `pdf-writer`.** The sheet is one page holding one picture the export
+already encoded, some text and a few rectangles. `pdf-writer` is exactly that
+layer: a typed object writer with no layout opinions, MIT OR Apache-2.0, pure
+Rust (the arm64 Android check compiles), one new package plus `ryu`, and it
+takes the export's JPEG bytes unchanged, so the sheet's map is the JPEG export
+at that width, never re-encoded. krilla is the same authors' high-level layer
+over it; its value is font embedding and shaping, which step two needs and step
+one does not. Its ceiling: base-14 Helvetica with WinAnsiEncoding carries
+Latin-1 only; a non-Latin world name prints `?` (`print_sheet::win_ansi`).
+
+### 9.2 Step one as built
+
+- **Rust** (`crates/cartalith-godot/src/print_sheet.rs`, Godot-free): `PAGES`
+  (A4, A3, A2, Letter in mm), `page_mm`, `ladder_width` (the page's map width at
+  `TARGET_DPI` 300, rounded up to `BAKE_WIDTHS`), `jpeg_size` (the SOF header),
+  and `build`: a 10 mm margin, a bottom band with the title block (world name,
+  date and seed, `Scale 1 : N` and the effective dpi, a four-segment 1-2-5 km
+  scale bar) and the legend in columns, and the map fitted by aspect above it
+  with a hairline frame; a map shorter than its area keeps the band under it and the pair is centred down the page. The scale is `map_width_km` across the picture's drawn
+  width; a whole-planet map says "along the equator". `WorldGen::print_sheet_plan`
+  and `WorldGen::export_print_sheet` (`export_raster.rs`) are the two `#[func]`s.
+- **The legend** is `sample_bridge::legend_with("bclass", biome_cols)`, the
+  Biomes view's rows in the user's biome colours, **filtered to the classes the
+  world has** (`build_cart_biome`), so it names no colour the map cannot contain.
+  The map itself is the shaded material look, so the swatches are the classes'
+  base colours, not sampled pixels (labelled judgement).
+- **Shell.** `File ▸ Export ▸ Print sheet (PDF)…` (`menus.gd`
+  `ID_EXPORT_PRINT_SHEET`) opens the export dialog on a third FORMAT row
+  (`export_dialog.gd`): PAGE (paper, orientation) replaces SIZE; the content,
+  style and JPEG quality controls apply; the colour space is held at sRGB (the
+  PDF declares DeviceRGB). The map is exported through `ExportOverlay.run` as a
+  JPEG to a temporary file beside the destination, the page is laid out around
+  it, and the temporary file is removed.

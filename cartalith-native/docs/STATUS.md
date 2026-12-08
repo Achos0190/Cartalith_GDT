@@ -720,6 +720,9 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
   one), tile sets (XYZ, TMS, WMTS) and GeoJSON; the export no longer stalls when the window is not presented; GeoJSON
   import creates an unknown faction (Ruling V); the Data manager is one window for import, export and validation
   (`data_manager_window.gd`).
+- **Print sheet (PDF), step one (Ruling JV, 2026-12-08):** `File ▸ Export ▸ Print sheet (PDF)…`, one page (A4, A3, A2,
+  Letter) with the map, title, date, scale, scale bar and biome legend, on the `pdf-writer` crate (`print_sheet.rs`);
+  "Ruling JV: the print sheet (PDF), step one" below. A vector sheet and SVG are open.
 - **A region export carries the world's `params.json` (2026-12-08, ALIGNMENT_AUDIT D29/H).** Data manager ▸ grid +
   index.json (`WorldGen::region_export_tiles`) used to zip its tiles with no `params.json`; it now puts the save's own
   (`cartalith_io::params_json` over `WorldGen::save_params` and `params::save_state`, the builder `save_project` uses)
@@ -964,6 +967,40 @@ and phone (the phone's MENU mirrors the desktop menus row for row, `phone_menu.g
 `OUTSTANDING_WORK.md`, `FEATURES.md` and other documents cite these entries by name. Each keeps its heading here, with
 what it built in a few lines; the full entry (causes, measurements, mutants, frames) is in
 `archive/STATUS_2026-11-29.md` under the same title. Newest first.
+
+### Ruling JV: the print sheet (PDF), step one (2026-12-08)
+
+- **Built.** `File ▸ Export ▸ Print sheet (PDF)…` (`menus.gd` `ID_EXPORT_PRINT_SHEET` 742; desktop and tablet bar, the
+  phone's MENU ▸ File ▸ Export) opens the export dialog on its third format (`export_dialog.gd` `select_format`): PAGE
+  (A4, A3, A2, Letter; landscape or portrait) replaces SIZE; content, look and JPEG quality apply; colour space held at
+  sRGB. The map goes through the ordinary export (`ExportOverlay.run`) as a JPEG at the ladder width for 300 dpi
+  (`WorldGen::print_sheet_plan`, `print_sheet::ladder_width`: A4 4 096 px, A2 8 192 px) to a temporary file that is
+  removed on every path, and `WorldGen::export_print_sheet` lays out one page around it (`print_sheet.rs::build`, on the
+  `pdf-writer` crate, MIT OR Apache-2.0, chosen by the survey in `EXPORT_SCOPE.md` §9.1): the JPEG embedded unchanged as
+  `DCTDecode`, a hairline frame, the title (world name, else its seed), date and seed, `Scale 1 : N` (from
+  `map_width_km` across the drawn width; "along the equator" on a planet) with the effective dpi, a 1-2-5 km scale bar,
+  and the Biomes legend in the user's colours filtered to the classes the world has. Text is base-14 Helvetica
+  (WinAnsi; a non-Latin character prints `?`). `credits.gd` lists `pdf-writer`.
+- **Tests.** `print_sheet::tests` (8): the sheet re-read by `lopdf` (MediaBox 841.89 x 595.28 pt for A4 landscape, the
+  image XObject's width, height and `DCTDecode` with its bytes equal to the JPEG, the title, scale, bar and legend text in
+  the content stream), the scale against an independent figure (4 000 km over 277 mm = 1 : 14 440 433, bar 500 km), page
+  sizes, ladder rounding, the SOF reader, 1-2-5 rounding, WinAnsi, refusals (not a JPEG, a grey JPEG, no width, a page
+  too small). Eight literal mutants, each killed (ladder `>=`, `DctDecode`, the scale's width, landscape swap, SOF
+  order, the 1-2-5 set, the en-dash code, the RGB check; the last survived first and got the grey-JPEG test).
+- **Real shell** (`godot-project/tools/print_sheet_drive.gd`, scratch APPDATA, the row opened by real clicks and keys,
+  Export clicked): desktop 1600 x 900 (seed 20260906, 2 048 grid, 4 000 km): A4 landscape 1 923 392 bytes, map 4 096 x
+  2 620 px at 419 dpi, 2.9 s wall from the click; A2 landscape 5 243 467 bytes, 8 192 x 5 240 px at 363 dpi, 7.0 s
+  (one run each, this PC, before the map-and-band pair was centred down the page, which moves coordinates only). Tablet 1700 x 1000 and phone 393 x 852 (1 024 grid): A4 portrait written, 1.9 and 2.0 MB; on the phone the row is reached through MENU ▸ File ▸ Export, the form fits the screen and its header follows the format. Each run checks `%PDF-`, the
+  file size against the reported bytes, and the temporary JPEG gone; the temporary JPEG left in place (the `remove_absolute` line replaced) turns the desktop run red. The pages were rendered with PDFium
+  (`pypdfium2`) and looked at: map, frame, title block, bar and legend placed as designed; PDFium's text extraction
+  reads the title, date, scale and every legend row.
+- **Owner sample** (seed 51303, 8K grid, planet 40 075 km): made through the New World dialog (World extent, Planet, 8K, seed typed with real keys;
+  World structure **Earth-like**, since the picker has no row called Continents, `new_world_dialog.gd::ARCHETYPE_LABELS`),
+  8 192 x 4 096 cells generated in 244 s (286 s on a first run), then the sheet on A3 landscape: 5 207 777 bytes, map
+  8 192 x 4 096 px at 520 dpi, 1 : 100 000 000 along the equator, bar 5 000 km, 13.9 s. The page is fine; the map's own
+  pins and labels are drawn very large on an 8K-grid export, an export-overlay matter, not the sheet's.
+- **Left** (`OUTSTANDING_WORK.md` "Print sheet (PDF), what is left"): a vector sheet with embedded Unicode fonts, a north
+  arrow and a look-aware legend; SVG.
 
 ### A view that jumps to a deep zoom loads its parent level (2026-12-08)
 - **Cause, confirmed at the shader:** an entry call of `ViewportHost._update_lod` wanted no parent level, and a tile

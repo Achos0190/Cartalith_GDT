@@ -131,6 +131,16 @@ moxcms = "0.8.1"
 # CPU the export runs on.
 jpeg-encoder = "0.7.1"
 
+# `EXPORT_SCOPE.md` / Ruling JV (2026-12-08, "build on an existing Rust PDF
+# crate"): the print sheet's PDF writer (`print_sheet.rs`). Chosen over krilla,
+# printpdf, lopdf and genpdf in the survey recorded in `EXPORT_SCOPE.md` (Print
+# sheet section): a low-level, typed object writer from the Typst project, MIT OR
+# Apache-2.0, pure Rust, four dependencies (`bitflags`, `itoa`, `memchr` already
+# in `Cargo.lock`; `ryu` new), so the Android cross-build is unaffected. It takes
+# the export's own JPEG bytes as a `DCTDecode` image stream unchanged (no
+# decode, no re-encode) and writes base-14 fonts by name, so nothing is embedded.
+pdf-writer = "0.15.0"
+
 # `LLM_ASSISTANT_SCOPE.md` milestone LLM-2: the settings gate, address
 # classification and the GPU rule are pure functions in the protocol crate; this
 # crate only exposes them to the shell (`llm_bridge.rs`). The crate has no
@@ -162,6 +172,11 @@ flate2 = "1"
 # Apache-2.0. `default-features = false` drops its `rayon` feature, which a
 # decode of a test fixture does not need.
 jpeg-decoder = { version = "0.3.2", default-features = false }
+# `print_sheet.rs`' tests re-read every sheet with a second, independent PDF
+# implementation (the writer's own bytes are not evidence that they parse):
+# page MediaBox, the image's /Width and /Height, and the text in the content
+# stream. Test-only; MIT.
+lopdf = { version = "0.48.0", default-features = false }
 # `tests/gf0_geology_harness.rs` (GEOLOGY_FIRST_SCOPE.md GF-0, bar B6)
 # re-runs `glacial_kernel` alone on the pre-glacial field, so it measures the
 # kernel's lowering without the isostatic rebound that follows it, and checks

@@ -106,6 +106,8 @@ mod export_options;
 mod export_raster;
 mod export_session;
 mod export_stream;
+/// The print sheet PDF (Ruling JV): page layout around the export's JPEG.
+mod print_sheet;
 mod geojson_apply;
 mod geojson_bridge;
 mod icon_bridge;

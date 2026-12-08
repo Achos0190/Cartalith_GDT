@@ -464,9 +464,12 @@ func _sm3(fexp: PopupMenu) -> void:
 	var listed: Array = app.shortcuts_dialog._collect_from_menus()
 	_check("Help ▸ Keyboard shortcuts lists Player map…",
 		listed.any(func(e): return String(e[2]) == "Player map…"), "")
-	## IA-3 (Q5): the two unbuilt writers left the menu (they are backlog rows).
-	for t in ["Print sheet (PDF)…", "VTT battle map (grid + walls)…"]:
-		_check("%s is not in File ▸ Export (IA-3)" % t, _index_of(fexp, t) < 0)
+	## IA-3 (Q5): the unbuilt VTT writer left the menu (a backlog row). The print sheet came back built (Ruling JV)
+	## and shares the image rows' no-world refusal.
+	_check("VTT battle map (grid + walls)… is not in File ▸ Export (IA-3)", _index_of(fexp, "VTT battle map (grid + walls)…") < 0)
+	var ps := _index_of(fexp, "Print sheet (PDF)…")
+	_check("Print sheet (PDF)… is in File ▸ Export and refused with no world (Ruling JV)",
+		ps >= 0 and fexp.is_item_disabled(ps) and fexp.get_item_tooltip(ps).begins_with("No world"), str(ps))
 	_check("no world: Player / DM are refused with the No-world reason",
 		fexp.is_item_disabled(pl) and fexp.is_item_disabled(dm)
 			and fexp.get_item_tooltip(pl).begins_with("No world"), fexp.get_item_tooltip(pl))

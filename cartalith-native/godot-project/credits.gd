@@ -89,6 +89,9 @@ func _bbcode() -> String:
 	## audit above: the IJG licence's one condition is this acknowledgement, in
 	## the IJG's own words (deny.toml allows `IJG` on that basis).
 	s += "• [b]jpeg-encoder[/b] (the JPEG map export) -- MIT OR Apache-2.0, with its forward DCT, ported from mozjpeg, under the Independent JPEG Group licence: this software is based in part on the work of the Independent JPEG Group.\n"
+	## Added 2026-12-08 with the print sheet (Ruling JV, `print_sheet.rs`), after the audit above.
+	s += "• [b]pdf-writer[/b] (the print sheet PDF) -- MIT OR Apache-2.0, from the Typst project (github.com/typst/pdf-writer).
+"
 	s += "No GPL, LGPL, AGPL, or other strong-copyleft dependency was found anywhere in the workspace (all features, all platforms).\n\n"
 
 	s += "[i]Detailed, per-method citations and derivations: docs/research/ in the reference project. Algorithms studied, not copied -- original implementations throughout, in both the original HTML app and this port.[/i]"

@@ -148,6 +148,7 @@ const ID_NAME_STYLES := 736  ## Records ▸ Name styles… (Ruling FZ).
 ## index lists because it walks this menu.
 const ID_SETTLEMENT_TYPES := 739  ## Records ▸ RULES ▸ Settlement types… (IA-3, P-4): `app.open_settlement_types()`.
 const ID_GENERATION_RULES := 740  ## Records ▸ RULES ▸ Generation rules… (IA-3, P-3): `GenerationRulesWindow.open()`.
+const ID_EXPORT_PRINT_SHEET := 742  ## File ▸ Export ▸ Print sheet (PDF)… (Ruling JV): `app.open_export_dialog("", "pdf")`.
 const ID_LABEL_MANAGER := 741  ## Records ▸ Label manager… (Ruling JK, `LABEL_MANAGER_SCOPE.md` Q1): `app.open_label_manager()`.
 const ID_CHECK_FROZEN_TOWNS := 737  ## Records ▸ Check frozen towns….
 const ID_RELAY_FROZEN_TOWNS := 738  ## Records ▸ Re-lay all frozen towns….
@@ -284,6 +285,8 @@ const ID_FACTIONS := 719
 const ID_EXPORT_MAP_IMAGE := 720
 ## Disabled-row reasons for `Export map image…`, refreshed on `about_to_popup`.
 const EXPORT_MAP_IMAGE_TIP := "One flat PNG of the whole map, 2K to 32K, with the overlays you pick (settlements down to towns by default), written off the main thread with progress and cancel."
+## Ruling JV: the Print sheet (PDF) row's tooltip.
+const EXPORT_PRINT_SHEET_TIP := "One printable page (A4, A3, A2 or Letter) as a PDF: the map at about 300 dpi with a title, the date, its scale, a scale bar and a biome legend."
 const EXPORT_MAP_IMAGE_NO_WORLD := "No world yet. Generate or open one, then export it."
 const EXPORT_MAP_IMAGE_BUSY := "A generation is running. The export snapshots a finished world; wait for it to finish."
 const EXPORT_MAP_IMAGE_NO_API := "This version of the app can't do that yet -- an update is needed to add it (the engine has no export_session_begin)."
@@ -3586,11 +3589,12 @@ const EXPORT_DM_TIP := "The map image dialog with every layer switched on, Journ
 ##                  E5 dialog opened with a layer preset
 ##                  (`app.open_export_dialog(preset)`)
 ##   SHARE          Export map image… (`ID_EXPORT_MAP_IMAGE`, moved unchanged
-##                  from World ▸ Export); IA-3 (Q5) removed the two unbuilt
-##                  rows that followed it (Print sheet, VTT battle map)
+##                  from World ▸ Export), then Print sheet (PDF)…
+##                  (`ID_EXPORT_PRINT_SHEET`, Ruling JV: the same dialog on its
+##                  PDF format). IA-3 (Q5) removed VTT battle map (unbuilt)
 ##   DATA           the four `DataManagerWindow.ROUTES` Export routes, same
 ##                  ids as before (`_add_route_rows()`)
-## The three dialog rows share `export_map_image_refusal()` (no API, a
+## The four dialog rows share `export_map_image_refusal()` (no API, a
 ## generation running, no world), refreshed on the submenu's `about_to_popup`.
 ## They are re-enabled when it closes so Ctrl+Shift+E is never swallowed by a
 ## refusal that has since cleared; `_on_file_export` re-checks and says why in
@@ -3613,11 +3617,15 @@ func _build_file_export(p: PopupMenu) -> void:
 	## description (`ID_NEW_WORLD_FROM_SELECTION`'s comment gives that reason).
 	_live(sub, "Export map image…", ID_EXPORT_MAP_IMAGE)
 	var image_idx := sub.item_count - 1
-	## IA-3 (Q5, X-1): Print sheet (PDF)… and VTT battle map (grid + walls)… were `_todo` rows here (no PDF writer;
-	## no grid, wall or light data). They left the menu and are `OUTSTANDING_WORK.md` rows.
+	## Ruling JV (2026-12-08): the print sheet is back, built (`print_sheet.rs`); it opens the same dialog on
+	## its PDF format. IA-3 (Q5, X-1) had taken it out as a `_todo` row. VTT battle map (grid + walls)… stays
+	## out (no grid, wall or light data) and is an `OUTSTANDING_WORK.md` row.
+	_live(sub, "Print sheet (PDF)…", ID_EXPORT_PRINT_SHEET)
+	var sheet_idx := sub.item_count - 1
 	sub.add_separator("DATA")
 	_add_route_rows(sub, "Export")
-	var tips := {player_idx: EXPORT_PLAYER_TIP, dm_idx: EXPORT_DM_TIP, image_idx: EXPORT_MAP_IMAGE_TIP}
+	var tips := {player_idx: EXPORT_PLAYER_TIP, dm_idx: EXPORT_DM_TIP, image_idx: EXPORT_MAP_IMAGE_TIP,
+		sheet_idx: EXPORT_PRINT_SHEET_TIP}
 	for i in tips:
 		sub.set_item_tooltip(int(i), String(tips[i]))
 	sub.about_to_popup.connect(func() -> void:
@@ -3633,7 +3641,7 @@ func _build_file_export(p: PopupMenu) -> void:
 ## File ▸ Export ▸'s dispatcher: the two presets here, everything else (the
 ## image row and the route ids) through `_on_data`, which owns them.
 func _on_file_export(id: int) -> void:
-	if id == ID_EXPORT_PLAYER or id == ID_EXPORT_DM or id == ID_EXPORT_MAP_IMAGE:
+	if id == ID_EXPORT_PLAYER or id == ID_EXPORT_DM or id == ID_EXPORT_MAP_IMAGE or id == ID_EXPORT_PRINT_SHEET:
 		var why := export_map_image_refusal()
 		if why != "":
 			_host.set_status("hint", why, "text_ghost")
@@ -3641,6 +3649,7 @@ func _on_file_export(id: int) -> void:
 	match id:
 		ID_EXPORT_PLAYER: _host.open_export_dialog("player")
 		ID_EXPORT_DM: _host.open_export_dialog("dm")
+		ID_EXPORT_PRINT_SHEET: _host.open_export_dialog("", "pdf")
 		_: _on_data(id)
 
 ## The Records menu's dispatcher (the World menu until Ruling DY, the Data menu

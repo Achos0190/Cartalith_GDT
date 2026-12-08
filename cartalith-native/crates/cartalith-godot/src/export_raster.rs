@@ -1156,6 +1156,93 @@ impl WorldGen {
         BAKE_WIDTHS.iter().map(|&w| w as i32).collect()
     }
 
+    /// The print sheet's plan (Ruling JV, `print_sheet.rs`): for `page` (`"a4"`,
+    /// `"a3"`, `"a2"`, `"letter"`) and `landscape`, the ladder `width` the map
+    /// picture is exported at (300 dpi across the page's map width, rounded up
+    /// to `BAKE_WIDTHS`) and `page_mm` `[w, h]`. `{ok: false, error}` for an
+    /// unknown page, never a default page. Needs no world: the dialog asks it
+    /// before pricing.
+    #[func]
+    fn print_sheet_plan(&self, page: GString, landscape: bool) -> VarDictionary {
+        let Some((w, h)) = crate::print_sheet::page_mm(&page.to_string(), landscape) else {
+            return vdict! { "ok" => false, "error" => format!("unknown page size {page}") };
+        };
+        let width = crate::print_sheet::ladder_width(w, &BAKE_WIDTHS).unwrap_or(BAKE_WIDTHS[0]);
+        vdict! { "ok" => true, "width" => width, "page_mm" => &varray![w, h] }
+    }
+
+    /// Writes the print sheet PDF at `pdf_path` around `jpeg_path` (the JPEG the
+    /// dialog just exported through `ExportOverlay.run`, embedded unchanged).
+    /// `opts`: `page`, `landscape`, `date` (the shell's local date; this crate
+    /// has no clock). The title is the world's generated name, else its seed;
+    /// the scale comes from `map_width_km`; the legend is the Biomes view's rows
+    /// (`sample_bridge::legend_with("bclass", ...)`, the user's biome colours)
+    /// **filtered to the classes this world has**, so it names no colour the
+    /// map cannot contain. Returns `{ok, path, bytes, page_mm, image_px,
+    /// map_mm, scale_denominator, bar_km, dpi}` or `{ok: false, error}`. Never
+    /// deletes `jpeg_path`: the caller owns its temporary file.
+    #[func]
+    fn export_print_sheet(&self, jpeg_path: GString, pdf_path: GString, opts: VarDictionary) -> VarDictionary {
+        let fail = |e: String| vdict! { "ok" => false, "error" => e };
+        let page = opts.get("page").map(|v| v.to::<GString>().to_string()).unwrap_or_default();
+        let landscape = opts.get("landscape").is_some_and(|v| v.to::<bool>());
+        let Some(page_mm) = crate::print_sheet::page_mm(&page, landscape) else {
+            return fail(format!("unknown page size {page:?}"));
+        };
+        let Some(f) = self.sample_refs() else { return fail("no world yet".into()) };
+        // Classes present, by `sample_bridge`'s own `bclass` mapping (0 -> the last row).
+        let mut present = [false; 15];
+        if let Some(wb) = f.water_bodies {
+            let cb = cartalith_civ::build_cart_biome(
+                f.field, wb, f.temperature, f.rainfall, f.gw, f.gh, f.world, f.sea_level,
+            );
+            for &b in &cb {
+                present[(if b == 0 { 15 } else { b as usize } - 1).min(14)] = true;
+            }
+        }
+        let legend: Vec<_> = crate::sample_bridge::legend_with("bclass", &self.appearance().biome_cols)
+            .into_iter()
+            .enumerate()
+            .filter(|(k, _)| present[*k])
+            .map(|(_, row)| row)
+            .collect();
+        let name = self.world_name.clone().unwrap_or_default();
+        let title = if name.is_empty() { format!("World {}", self.seed) } else { name };
+        let date = opts.get("date").map(|v| v.to::<GString>().to_string()).unwrap_or_default();
+        let subtitle = if date.is_empty() { format!("seed {}", self.seed) } else { format!("{date} · seed {}", self.seed) };
+        let jpeg = match std::fs::read(jpeg_path.to_string()) {
+            Ok(b) => b,
+            Err(e) => return fail(format!("cannot read the map picture {jpeg_path}: {e}")),
+        };
+        let sheet = crate::print_sheet::Sheet {
+            page_mm,
+            title: &title,
+            subtitle: &subtitle,
+            map_width_km: self.map_width_km,
+            world: self.world,
+            legend_title: "Biomes",
+            legend: &legend,
+        };
+        let out = match crate::print_sheet::build(&jpeg, &sheet) {
+            Ok(o) => o,
+            Err(e) => return fail(e),
+        };
+        if let Err(e) = std::fs::write(pdf_path.to_string(), &out.pdf) {
+            return fail(format!("cannot write {pdf_path}: {e}"));
+        }
+        vdict! {
+            "ok" => true,
+            "path" => &pdf_path,
+            "bytes" => out.pdf.len() as i64,
+            "page_mm" => &varray![page_mm.0, page_mm.1],
+            "image_px" => &varray![out.image_px.0 as i64, out.image_px.1 as i64],
+            "map_mm" => &varray![out.map_mm.0, out.map_mm.1],
+            "scale_denominator" => out.scale_denominator,
+            "bar_km" => out.bar_km,
+            "dpi" => out.dpi,
+        }
+    }
+
     /// What an export at `width` would produce, without producing it —
     /// `bakeDims`, the peak memory the run would hold, and the size of the
     /// file it would leave. Lets the UI show "8192 x 5244 · 943 MB peak ·

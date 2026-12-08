@@ -52,6 +52,16 @@ extends AcceptDialog
 ## asks first through `DccWidgets.confirm` (the shell's text confirmation, which
 ## has a phone body); Cancel returns here with nothing written. The partial-file
 ## cleanup in `ExportOverlay` never sees a declined export because none starts.
+##
+## **PRINT SHEET (PDF), Ruling JV (2026-12-08).** A third FORMAT row, opened by
+## `File ▸ Export ▸ Print sheet (PDF)…` (`select_format("pdf")`). The SIZE list
+## gives way to a PAGE choice (A4/A3/A2/Letter, landscape or portrait); the map
+## is exported exactly as a JPEG would be (same content, look and quality
+## slider; sRGB only, the PDF declares DeviceRGB) at the ladder width
+## `WorldGen::print_sheet_plan` picks for 300 dpi, to a temporary `.jpg` beside
+## the destination, and `WorldGen::export_print_sheet` lays the page out around
+## it (title, date, scale, scale bar, the world's biome legend;
+## `print_sheet.rs`). The temporary file is removed on every exit path.
 
 ## Emitted when an export started from this dialog ends, with
 ## `ExportOverlay.run`'s dictionary (`ok`, `path`, ..., or `error` and
@@ -76,9 +86,13 @@ const DEFAULT_WIDTH := 16384
 const FORMATS := [
 	["png", "PNG", "Lossless: every line and letter exactly as rendered. The larger file."],
 	["jpeg", "JPEG", "Smaller, and lossy: fine lines and lettering soften slightly, more at lower quality. Full-resolution colour (no 4:2:0 subsampling), so thin coloured routes keep their hue."],
+	["pdf", "Print sheet (PDF)", "One printable page: the map with a title, the date, its scale, a scale bar and a biome legend. The map is embedded as a JPEG at about 300 dpi for the page, in sRGB."],
 ]
+## The PAGE picker's rows for a print sheet, `[engine name, label]`
+## (`print_sheet.rs::PAGES`' names).
+const PAPERS := [["a4", "A4 (210 x 297 mm)"], ["a3", "A3 (297 x 420 mm)"], ["a2", "A2 (420 x 594 mm)"], ["letter", "Letter (8.5 x 11 in)"]]
 ## The file extension each format's destination gets.
-const FORMAT_EXT := {"png": "png", "jpeg": "jpg"}
+const FORMAT_EXT := {"png": "png", "jpeg": "jpg", "pdf": "pdf"}
 ## Must equal `export_stream.rs::JPEG_QUALITY_DEFAULT` (90, a labelled judgement
 ## there); the slider starts here and the engine applies the same default when
 ## no `quality` is sent.
@@ -150,6 +164,9 @@ var _bridge: Node = null
 ## The preset line under CONTENT; hidden when the dialog was opened plainly.
 var _preset_note: Label
 var _phone := false
+## The phone header's title label (`DccWidgets.phone_head`), kept so a change of title (a preset, the print sheet)
+## reaches the header too; null off the phone.
+var _phone_title: Label = null
 var _presented_once := false
 
 var _sizes: OptionButton
@@ -167,6 +184,11 @@ var _format_note: Label
 var _quality_row: Control
 var _quality: HSlider
 var _look: OptionButton
+## The SIZE section (hidden for a print sheet) and the PAGE section (shown only for one).
+var _size_box: VBoxContainer
+var _page_box: VBoxContainer
+var _paper: OptionButton
+var _orient: OptionButton
 ## The names behind `_look`'s rows after the first ("Current look"), from
 ## `EngineBridge.looks()` at build time.
 var _look_names: Array = []
@@ -202,7 +224,7 @@ func setup(app: Node) -> void:
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if _phone:
-		DccWidgets.phone_head(host, "Export map image", "one flat PNG or JPEG of the whole map")
+		_phone_title = DccWidgets.phone_head(host, "Export map image", "one flat PNG or JPEG of the whole map")
 	host.add_child(scroll)
 	scroll.add_child(body)
 
@@ -223,11 +245,37 @@ func setup(app: Node) -> void:
 	_format_note = _note(String(FORMATS[0][2]))
 	body.add_child(_format_note)
 
-	body.add_child(_heading("SIZE"))
+	_page_box = VBoxContainer.new()
+	_page_box.add_theme_constant_override("separation", 8)
+	_page_box.visible = false
+	body.add_child(_page_box)
+	_page_box.add_child(_heading("PAGE"))
+	var page_row: BoxContainer = VBoxContainer.new() if _phone else HBoxContainer.new()
+	page_row.add_theme_constant_override("separation", 8)
+	_paper = OptionButton.new()
+	_paper.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for pp in PAPERS:
+		_paper.add_item(String(pp[1]))
+	_paper.select(0)
+	_paper.item_selected.connect(func(_i: int): _redraw_state())
+	page_row.add_child(_paper)
+	_orient = OptionButton.new()
+	_orient.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_orient.add_item("Landscape")
+	_orient.add_item("Portrait")
+	_orient.select(0)
+	_orient.item_selected.connect(func(_i: int): _redraw_state())
+	page_row.add_child(_orient)
+	_page_box.add_child(page_row)
+
+	_size_box = VBoxContainer.new()
+	_size_box.add_theme_constant_override("separation", 8)
+	body.add_child(_size_box)
+	_size_box.add_child(_heading("SIZE"))
 	_sizes = OptionButton.new()
 	_sizes.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_sizes.item_selected.connect(func(_i: int): _redraw_state())
-	body.add_child(_sizes)
+	_size_box.add_child(_sizes)
 	_size_note = _note("")
 	body.add_child(_size_note)
 
@@ -358,6 +406,7 @@ func apply_preset(preset: String) -> void:
 	for k in _layer_boxes:
 		(_layer_boxes[k] as CheckBox).button_pressed = not off.has(String(k))
 	title = "Export map image · %s" % String(spec["title"])
+	_sync_phone_head()
 	_preset_note.text = String(spec["note"])
 	_preset_note.visible = true
 
@@ -391,28 +440,74 @@ func format_name() -> String:
 	return String(FORMATS[_format.selected][0])
 
 ## The `format` / `quality` keys for the chosen format: `quality` only for a
-## JPEG (the engine refuses it on a PNG).
+## JPEG (the engine refuses it on a PNG). A print sheet's map is a JPEG.
 func _format_options() -> Dictionary:
 	var f := format_name()
+	if f == "pdf":
+		f = "jpeg"
 	var o := {"format": f}
 	if f == "jpeg":
 		o["quality"] = int(_quality.value)
 	return o
 
+## Switches the FORMAT picker to `kind` and re-prices: `"pdf"` for the Print
+## sheet row; `"image"` leaves PNG or JPEG as the user last set them but leaves
+## a print sheet for PNG (the image rows must not open a PDF form). Does nothing
+## while an export runs.
+func select_format(kind: String) -> void:
+	if _running:
+		return
+	var want := -1
+	if kind == "pdf":
+		want = FORMATS.size() - 1
+	elif format_name() == "pdf":
+		want = 0
+	if want >= 0 and want != _format.selected:
+		_format.select(want)
+		_on_format_changed()
+	if format_name() == "pdf":
+		title = "Print sheet (PDF)"
+	elif title == "Print sheet (PDF)":
+		title = "Export map image"
+	_sync_phone_head()
+
+## The phone header follows the window title, and its subtitle the format (the header is built once in `setup`).
+func _sync_phone_head() -> void:
+	if _phone_title == null:
+		return
+	_phone_title.text = title.to_upper()
+	var col := _phone_title.get_parent()
+	if col.get_child_count() > 1:
+		(col.get_child(1) as Label).text = "one printable page, as a PDF" if format_name() == "pdf" else "one flat PNG or JPEG of the whole map"
+
+## The `{page, landscape}` of the PAGE picker, as `print_sheet_plan` and
+## `export_print_sheet` take them.
+func page_options() -> Dictionary:
+	return {"page": String(PAPERS[_paper.selected][0]), "landscape": _orient.selected == 0}
+
 ## Shows the quality row for JPEG only, swaps the destination's extension to the
 ## format's, and re-prices every size for the new format.
 func _on_format_changed() -> void:
 	var f := format_name()
-	_quality_row.visible = f == "jpeg"
+	_quality_row.visible = f == "jpeg" or f == "pdf"
+	_page_box.visible = f == "pdf"
+	_size_box.visible = f != "pdf"
+	if f == "pdf":
+		## The PDF declares DeviceRGB, so the picture must be sRGB.
+		for i in _space.item_count:
+			if _space.get_item_text(i) == "sRGB":
+				_space.select(i)
 	_format_note.text = String(FORMATS[_format.selected][2])
 	if _path != "":
 		var ext := _path.get_extension().to_lower()
-		if ext in ["png", "jpg", "jpeg"] and ext != FORMAT_EXT[f] and not (f == "jpeg" and ext == "jpeg"):
+		if ext in ["png", "jpg", "jpeg", "pdf"] and ext != FORMAT_EXT[f] and not (f == "jpeg" and ext == "jpeg"):
 			set_destination(_path.get_basename() + "." + String(FORMAT_EXT[f]))
 	refresh()
 
 ## The measured-run line for `width` in the chosen format, or `""`.
 func _measured(width: int) -> String:
+	if format_name() == "pdf":
+		return ""
 	return String((MEASURED_JPEG if format_name() == "jpeg" else MEASURED).get(width, ""))
 
 ## Why an export priced by `est` (`export_image_estimate`) cannot run on this
@@ -496,6 +591,10 @@ func refresh() -> void:
 
 ## The pixel width of the selected size, or 0 when none is selected. 0 is the "no size" value and must never be exported.
 func _selected_width() -> int:
+	if format_name() == "pdf" and _paper != null and _bridge != null and _bridge.world_gen != null \
+			and _bridge.world_gen.has_method("print_sheet_plan"):
+		var plan: Dictionary = _bridge.world_gen.print_sheet_plan(String(PAPERS[_paper.selected][0]), _orient.selected == 0)
+		return int(plan.get("width", 0)) if bool(plan.get("ok", false)) else 0
 	if _sizes == null or _sizes.selected < 0 or _sizes.selected >= _widths.size():
 		return 0
 	return _widths[_sizes.selected]
@@ -544,15 +643,18 @@ func _redraw_state() -> void:
 	_go.disabled = why != ""
 	_go.tooltip_text = why
 	_stop.disabled = not _running
-	for c in [_sizes, _settle, _space, _look, _format]:
+	for c in [_sizes, _settle, _space, _look, _format, _paper, _orient]:
 		c.disabled = _running
+	_space.disabled = _running or format_name() == "pdf"
 	_quality.editable = not _running
 	_tier.disabled = _running or not _settle.button_pressed
 	for k in _layer_boxes:
 		(_layer_boxes[k] as CheckBox).disabled = _running
 	var w := _selected_width()
 	var note := _measured(w)
-	if note == "":
+	if format_name() == "pdf":
+		note = "The map is exported %d px wide for this page (about 300 dpi)." % w
+	elif note == "":
 		note = "Not measured at this width%s." % (" as a JPEG" if format_name() == "jpeg" else "")
 	var est: Dictionary = _estimates.get(w, {})
 	if est.has("bands"):
@@ -581,10 +683,10 @@ func _process(_d: float) -> void:
 ## `menus.gd::_export_atlas` does) under the `exports` storage root.
 func _choose_path() -> void:
 	var ext: String = FORMAT_EXT[format_name()]
-	var fname := "map_%d.%s" % [_selected_width(), ext]
+	var fname := ("map_%s.pdf" % String(PAPERS[_paper.selected][0])) if ext == "pdf" else "map_%d.%s" % [_selected_width(), ext]
 	DccBrowseDialog.choose_save_path(_app, "Export map image", ext,
 		DccSettings.storage_root("exports"),
-		"One %s of the whole map. You are asked before an existing file is replaced." % ("JPEG" if ext == "jpg" else "PNG"),
+		"One %s of the whole map. You are asked before an existing file is replaced." % {"jpg": "JPEG", "png": "PNG", "pdf": "print sheet (PDF)"}[ext],
 		fname, func(p: String): set_destination(p))
 
 ## Sets the file the export writes (an absolute OS path; its extension is the
@@ -652,12 +754,30 @@ func _begin_export() -> void:
 		_status.text = text)
 	var vp = _app.viewport
 	var t0 := Time.get_ticks_msec()
-	var r: Dictionary = await _runner.run(_bridge, _path, options(), vp.overlay,
+	## A print sheet: the map goes to a temporary JPEG beside the destination
+	## (same volume, same permissions), then the page is laid out around it.
+	var pdf := format_name() == "pdf"
+	var target := (_path.get_basename() + ".map-tmp.jpg") if pdf else _path
+	var r: Dictionary = await _runner.run(_bridge, target, options(), vp.overlay,
 		[vp.territory_view, vp.province_view])
 	_runner.queue_free()
 	_runner = null
+	if pdf:
+		if bool(r.get("ok", false)):
+			_status.text = "Laying out the page"
+			var opts := page_options()
+			opts["date"] = Time.get_date_string_from_system()
+			r = _bridge.world_gen.export_print_sheet(target, _path, opts)
+		if FileAccess.file_exists(target):
+			DirAccess.remove_absolute(target)
 	_running = false
-	if bool(r.get("ok", false)):
+	if pdf and bool(r.get("ok", false)):
+		var ip: Array = r["image_px"]
+		_status.text = "Wrote the %s %s sheet, %.1f MB (map %d x %d px, %.0f dpi), in %.1f s: %s" % [
+			_paper.get_item_text(_paper.selected).get_slice(" ", 0), _orient.get_item_text(_orient.selected).to_lower(),
+			float(r.get("bytes", 0)) / 1e6, int(ip[0]), int(ip[1]), float(r.get("dpi", 0)),
+			(Time.get_ticks_msec() - t0) / 1000.0, r.get("path", _path)]
+	elif bool(r.get("ok", false)):
 		_status.text = "Wrote %s x %s px, %.1f MB, in %.1f s: %s" % [r.get("width"), r.get("height"),
 			float(r.get("bytes", 0)) / 1e6, (Time.get_ticks_msec() - t0) / 1000.0, r.get("path", _path)]
 	elif bool(r.get("cancelled", false)):
@@ -700,6 +820,7 @@ func represent_capture() -> Dictionary:
 		"layers": layers, "space": _space.get_item_text(_space.selected), "format": _format.selected,
 		"quality": _quality.value, "look": _look.get_item_text(_look.selected), "path": _path,
 		"title": title, "note": _preset_note.text, "note_on": _preset_note.visible,
+		"paper": _paper.selected, "orient": _orient.selected,
 		"scroll": WindowRepresent.scroll_value(_status)}
 
 ## The other half, on the NEW dialog. The format goes first (its change handler shows the quality row and re-prices), the size is
@@ -707,6 +828,8 @@ func represent_capture() -> Dictionary:
 ## are put back (a closed form reopened later must show them too, as it did before the swap).
 func represent_restore(bag: Dictionary) -> void:
 	_format.select(int(bag["format"]))
+	_paper.select(int(bag.get("paper", 0)))
+	_orient.select(int(bag.get("orient", 0)))
 	_on_format_changed()
 	for k in bag["layers"]:
 		if _layer_boxes.has(k):

@@ -7529,10 +7529,14 @@ var export_dialog: AcceptDialog = null
 ## `preset` (SM-3, File ▸ Export ▸ FOR THE TABLE): `"player"` or `"dm"` sets
 ## the dialog's layer switches first (`export_dialog.gd::apply_preset`); `""`
 ## (Export map image…) leaves them as the user last set them.
-func open_export_dialog(preset: String = "") -> AcceptDialog:
+## `kind` (Ruling JV): `"pdf"` opens it on the print sheet (File ▸ Export ▸
+## Print sheet (PDF)…); `"image"`, the default, leaves a print sheet for PNG
+## (`export_dialog.gd::select_format`).
+func open_export_dialog(preset: String = "", kind: String = "image") -> AcceptDialog:
 	if export_dialog == null or not is_instance_valid(export_dialog):
 		export_dialog = _make_window("export_dialog")
 	export_dialog.apply_preset(preset)
+	export_dialog.select_format(kind)
 	export_dialog.present()
 	return export_dialog
 
